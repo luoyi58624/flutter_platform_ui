@@ -1,7 +1,9 @@
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/foundation.dart' show ValueListenable, internal, protected, visibleForTesting;
 import 'package:flutter/gestures.dart' show PointerEnterEvent, PointerExitEvent;
 import 'package:flutter/rendering.dart'
-    show BoxHitTestEntry, BoxHitTestResult, HitTestEntry, RenderErrorBox, PipelineOwner;
+    show BoxHitTestEntry, BoxHitTestResult, HitTestEntry, RenderErrorBox, PipelineOwner, SemanticsConfiguration;
 import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:flutter/services.dart' show PointerEnterEventListener, PointerExitEventListener;
 import 'package:flutter/widgets.dart' hide Animation, Semantics;

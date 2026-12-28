@@ -110,18 +110,27 @@ extension RenderDivBinding on RenderDiv {
   /// 内容实际需要混入前景的 alpha。合成层处理时保持原色，不改写继承样式。
   int contentAlpha(ResolvedStyle style) => _resolveOpacity(style).content;
 
-  /// 同步焦点语义配置。
-  void setFocusSemantics({required bool includeSemantics, required bool focusable, bool focused = false}) {
-    _checkAlive();
-    final focusedForSemantics = focusable && focused;
-    if (_includeFocusSemantics == includeSemantics &&
-        _focusableForSemantics == focusable &&
-        _focusedForSemantics == focusedForSemantics) {
-      return;
-    }
-    _includeFocusSemantics = includeSemantics;
-    _focusableForSemantics = focusable;
-    _focusedForSemantics = focusedForSemantics;
+  /// 提交已匹配内容结构的语义，包括输入框的即时值与选区。
+  void commitSemantics(Semantics? value) {
+    if (_semantics == value) return;
+    _semantics = value;
     markNeedsSemanticsUpdate();
+  }
+
+  /// 把本节点的 padding 交给后代 [consumer] 施加，例如编辑器把它作为滚动视口内的内容内边距。
+  ///
+  /// 移交后本节点的布局与 intrinsic 不再按 padding 内缩，子内容铺满视觉盒；背景、边框与 margin 不变。
+  /// [consumer] 通过 [resolvedPadding] 读取已解析的值（含主题、状态变体与过渡），padding 变化时
+  /// 本节点在自己的布局中标记后代重新布局。同一时刻只能移交给一个后代，传 null 收回。
+  void delegatePadding(RenderObject? consumer) {
+    if (identical(_paddingConsumer, consumer)) return;
+    _paddingConsumer = consumer;
+    _consumedPadding = null;
+    markNeedsLayout();
+  }
+
+  /// [consumer] 不再施加本节点的 padding 时调用；已移交给其他后代时不受影响。
+  void releasePadding(RenderObject consumer) {
+    if (identical(_paddingConsumer, consumer)) delegatePadding(null);
   }
 }

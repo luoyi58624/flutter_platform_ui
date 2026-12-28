@@ -64,6 +64,7 @@ void main() {
     expect(EventEngin.of(node.renderObject), isNull);
     expect(() => node.renderObject.applyStyle(.initial), throwsStateError);
     expect(() => node.renderObject.updateContent('illegal'), throwsStateError);
+    expect(() => node.renderObject.semantics = null, throwsStateError);
     expect(node.currentStyle, same(initial));
   });
 

@@ -39,7 +39,6 @@ extension _FocusSources on DivElement {
     if (!_needsFocus) {
       if (focus == null) return;
       focus.dispose();
-      renderObject.setFocusSemantics(includeSemantics: false, focusable: false);
       return;
     }
     final desired = widget.focusNode;
@@ -97,6 +96,8 @@ final class _DivFocus implements EventFocusTarget {
 
   FocusOnKeyEventCallback? _previousOnKeyEvent;
   bool _keyHandlerWrapped = false;
+  // null：不参与；none：有语义边界但不可聚焦。只有启用焦点的节点持有这份状态。
+  Tristate? _semanticFocus;
   bool _hadPrimaryFocus = false;
   bool _hadFocusWithin = false;
 
@@ -121,7 +122,7 @@ final class _DivFocus implements EventFocusTarget {
 
   RenderDiv get _render => element.renderObject;
 
-  /// 把视图当前的声明同步到节点与渲染层；[nodeChanged] 表示节点刚换过身份。
+  /// 把视图当前的声明同步到焦点节点；[nodeChanged] 表示节点刚换过身份。
   void sync({required bool nodeChanged}) {
     final interactive = element._interactiveFocus;
     final disabled = element.disabled;
@@ -130,11 +131,6 @@ final class _DivFocus implements EventFocusTarget {
       FocusUtil.unfocus(node, reason: .lifecycle);
     }
     acceptsPointer = interactive && !disabled;
-    _render.setFocusSemantics(
-      includeSemantics: interactive,
-      focusable: interactive && node.canRequestFocus && !disabled,
-      focused: node.hasPrimaryFocus,
-    );
     _syncKeyEventHandler();
     // 后代由 Focus 的继承关系自动重挂，不再越过原生焦点边界扫描整棵子树。
     if (nodeChanged) reparent();
@@ -294,26 +290,24 @@ final class _DivFocus implements EventFocusTarget {
 
   void _handleFocusChange() => syncFocusState();
 
-  bool get _canSyncRender {
-    if (!element.mounted || !element._isActiveInTree || !_render.attached) return false;
-    var disposed = false;
-    assert(() {
-      disposed = _render.debugDisposed == true;
-      return true;
-    }());
-    return !disposed;
-  }
+  // 调用方持有的焦点可以比元素更长寿，换父和卸载期间不再更新已脱树的盒子。
+  bool get _canSyncRender => element.mounted && element._isActiveInTree && _render.attached;
 
   /// 把节点的 focus / focusWithin / focusVisible 同步给 Element；[force] 时即使未变化也重发。
   void syncFocusState({bool force = false}) {
     if (!_canSyncRender) return;
-    final interactive = element._interactiveFocus;
     final primary = node.hasPrimaryFocus;
-    _render.setFocusSemantics(
-      includeSemantics: interactive,
-      focusable: interactive && node.canRequestFocus && !element.disabled,
-      focused: primary,
-    );
+    final Tristate? next = !element._interactiveFocus
+        ? null
+        : element.disabled || !node.canRequestFocus
+        ? .none
+        : primary
+        ? .isTrue
+        : .isFalse;
+    if (_semanticFocus != next) {
+      _semanticFocus = next;
+      _render.markNeedsSemanticsUpdate();
+    }
     final primaryChanged = primary != _hadPrimaryFocus;
     if (force || primaryChanged) {
       _hadPrimaryFocus = primary;
@@ -367,9 +361,10 @@ final class _DivFocus implements EventFocusTarget {
     // 环位与全局登记与「当前能否同步渲染状态」无关，必须无条件清掉。
     _setRing(false);
     if (_canSyncRender) {
-      // 先撤语义再清视觉状态：includeFocusSemantics 关掉后 setFocus 不会再
-      // 额外标脏语义，避免同一帧重复提交语义更新。
-      _render.setFocusSemantics(includeSemantics: false, focusable: false);
+      if (_semanticFocus != null) {
+        _semanticFocus = null;
+        _render.markNeedsSemanticsUpdate();
+      }
       if (_hadPrimaryFocus) element.setFocus(false, reason: FocusReason.lifecycle);
       if (_hadFocusWithin) element.setFocusWithin(false);
     }

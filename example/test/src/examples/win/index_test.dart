@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'test_app.dart';
 
+import '../../../../../packages/core_widgets/test/testing.dart' show RenderDivTestAccess;
+
 void main() {
   final windows = TargetPlatformVariant.only(TargetPlatform.windows);
   testWidgets('桌面不创建应用外壳，开始菜单独立于桌面右键菜单', (tester) async {

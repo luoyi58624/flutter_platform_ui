@@ -1,4 +1,4 @@
-import 'package:core_widgets/src/cores/div/render/div.dart' show RenderDivBinding;
+import 'package:core_widgets/src/cores/div/render/div.dart' show RenderDivBinding, RenderDivTestAccess;
 import 'package:core_widgets/cores.dart' show DivElement, EventEngin, RenderDiv;
 import 'package:core_widgets/style.dart' show Dimension, ResolvedStyle;
 import 'package:flutter/rendering.dart';

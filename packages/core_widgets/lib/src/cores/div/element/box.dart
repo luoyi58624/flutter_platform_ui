@@ -13,6 +13,16 @@ final class _DivBox extends RenderDiv implements EventHost, EventFocusHost, Even
   @override
   OnSelectionPaint get selectionPaint => _element?.resolveSelectionPaint() ?? super.selectionPaint;
 
+  /// 只有组件盒有焦点来源。排除语义时不补边界，显式 focused 优先。
+  @override
+  void describeContainerSemantics(SemanticsConfiguration config) {
+    super.describeContainerSemantics(config);
+    final focus = _element?._focus?._semanticFocus;
+    if (focus == null || semantics?.exclude == true) return;
+    if (semantics?.properties.focused == null) config.isFocused = focus.toBoolOrNull();
+    config.isSemanticBoundary = true;
+  }
+
   @override
   bool get disabled => _element?.disabled ?? false;
 

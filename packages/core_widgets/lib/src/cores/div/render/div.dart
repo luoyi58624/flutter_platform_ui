@@ -193,26 +193,19 @@ class RenderDiv extends RenderBox
     return defaultHitTestChildren(result, position: position);
   }
 
-  bool _includeFocusSemantics = false;
-  bool _focusableForSemantics = false;
-  bool _focusedForSemantics = false;
   Semantics? _semantics;
 
   int _debugLayoutCount = 0;
 
-  /// layout 次数（测试用：锁定 paint-only 字段不触发 layout）。
-  int get debugLayoutCount => _debugLayoutCount;
-
   /// 当前语义配置。
   Semantics? get semantics => _semantics;
 
-  /// 语义配置推送，变更标 semantics 脏。
+  /// 更新手工盒子的语义。组件的语义及其容器结构归 DivElement 管理。
   set semantics(Semantics? value) {
     _checkAlive();
-    if (!managesSlots) DivContent.validateManual(_content?.payload, value);
-    if (_semantics == value) return;
-    _semantics = value;
-    markNeedsSemanticsUpdate();
+    if (managesSlots) throw StateError('Div 的语义由 DivElement 提交。');
+    DivContent.validateManual(_content?.payload, value);
+    commitSemantics(value);
   }
 
   /// 从全局坐标转换到当前帧的内容区，包含自身绘制变换和像素对齐偏移。
@@ -282,25 +275,6 @@ class RenderDiv extends RenderBox
 
   RenderObject? _paddingConsumer;
   EdgeInsets? _consumedPadding;
-
-  /// 把本节点的 padding 交给后代 [consumer] 施加，例如编辑器把它作为滚动视口内的内容内边距。
-  ///
-  /// 移交后本节点的布局与 intrinsic 不再按 padding 内缩，子内容铺满视觉盒；背景、边框与 margin 不变。
-  /// [consumer] 通过 [resolvedPadding] 读取已解析的值（含主题、状态变体与过渡），padding 变化时
-  /// 本节点在自己的布局中标记后代重新布局。同一时刻只能移交给一个后代，传 null 收回。
-  @internal
-  void delegatePadding(RenderObject? consumer) {
-    if (identical(_paddingConsumer, consumer)) return;
-    _paddingConsumer = consumer;
-    _consumedPadding = null;
-    markNeedsLayout();
-  }
-
-  /// [consumer] 不再施加本节点的 padding 时调用；已移交给其他后代时不受影响。
-  @internal
-  void releasePadding(RenderObject consumer) {
-    if (identical(_paddingConsumer, consumer)) delegatePadding(null);
-  }
 
   /// 已按方向解析的 padding；移交与否都返回样式声明的值。
   /// 组件实现层可据此计算调整尺寸时的内容边界。
@@ -521,15 +495,6 @@ class RenderDiv extends RenderBox
 
   double _availableHeightFor(double boxMaxH) =>
       boxMaxH.isFinite ? boxMaxH : (_LayoutReferenceBox.ancestorReferenceHeight(this) ?? double.infinity);
-
-  /// 布局时判断外框高度是否由父约束、显式高度或宽高比确定，而非由内容撑开。
-  /// 自定义内容可据此决定是否填满外框给予的宽松高度。
-  bool hasDefiniteHeight(BoxConstraints outer) {
-    final box = committedResolvedStyle.box;
-    return outer.hasTightHeight ||
-        box.height?.resolve(_availableHeightFor(outer.maxHeight)) != null ||
-        (box.aspectRatio != null && box.width?.resolve(_availableWidthFor(outer.maxWidth)) != null);
-  }
 
   /// 视觉盒相对包含 margin 的节点原点。
   Offset _boxOrigin = Offset.zero;
@@ -868,7 +833,7 @@ class RenderDiv extends RenderBox
     describeContainerSemantics(config);
   }
 
-  /// 内部容器坐标宿主复用本视图的语义、动作与焦点配置。
+  /// 外框与容器共用同一组内容和显式语义；组件盒另外补齐焦点。
   @internal
   void describeContainerSemantics(SemanticsConfiguration config) {
     if (!DivSemanticsConfiguration.excludesChildren(_semantics)) _content?.describeSemantics(config);
@@ -876,9 +841,6 @@ class RenderDiv extends RenderBox
       config,
       semantics: _semantics,
       textDirection: _committedResolved.inheritedBox.direction,
-      includeFocusSemantics: _includeFocusSemantics,
-      focusableForSemantics: _focusableForSemantics,
-      focusedForSemantics: _focusedForSemantics,
     );
   }
 

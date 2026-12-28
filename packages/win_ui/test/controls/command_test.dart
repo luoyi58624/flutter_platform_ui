@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_ui/win_ui.dart';
 
+import '../../../core_widgets/test/testing.dart' show RenderDivTestAccess;
 import '../support/stage.dart';
 
 void main() {

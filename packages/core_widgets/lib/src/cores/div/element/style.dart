@@ -74,7 +74,7 @@ extension DivElementBinding on DivElement {
       if (_linkParent(styleParent) || _remount) _requestInput();
       _replaceStyle(style, interest);
       if (_disposed || revision != _revision) return;
-      renderObject.semantics = semantics;
+      renderObject.commitSemantics(semantics);
       _updateEvent(event);
       if (themeSwitch != null && !_disposed && revision == _revision && _pendingInputs == DivElement._resolveInput) {
         _ensureTimeline().markTheme(themeSwitch);
