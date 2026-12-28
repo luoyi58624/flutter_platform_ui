@@ -1,3 +1,5 @@
+import 'package:core_widgets/cores.dart' show Popup;
+import 'package:flutter/gestures.dart' show PointerScrollEvent;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_example/src/desktop/catalog.dart';
 import 'package:win_example/src/desktop/preferences.dart';
@@ -27,7 +29,26 @@ void main() {
     await d.click(d.command('立即关闭'));
     expect(p.nightLight, isFalse);
     await d.click(d.key('settings-back'));
-    await d.choose('display-resolution', 5);
+    // 当前分辨率是首项，触发框靠近任务栏。滚动候选而不是向上平移整张菜单。
+    Future<void> chooseResolution(int index) async {
+      final field = d.key('display-resolution');
+      await d.hit(field);
+      final selected = d.choice(0);
+      final rect = t.getRect(field);
+      expect(t.getRect(selected), rect);
+      final popup = Popup.of(t.element(selected));
+      final panel = popup.geometry!.panelRect;
+      expect(panel.bottom, d.session.workArea.height);
+      final option = d.choice(index).hitTestable();
+      expect(option, findsNothing);
+      await t.sendEventToBinding(PointerScrollEvent(position: rect.center, scrollDelta: .new(0, rect.height * index)));
+      await d.settle();
+      expect(popup.geometry!.panelRect, panel);
+      expect(option, findsOne);
+      await d.click(option);
+    }
+
+    await chooseResolution(5);
     expect(p.display.resolution, const Size(1366, 768));
     expect(d.key('display-keep'), findsOne);
     await d.save('settings-resolution');
@@ -35,7 +56,7 @@ void main() {
     await d.settle();
     expect(p.display.resolution, isNull);
     expect(d.key('display-revert'), findsNothing);
-    await d.choose('display-resolution', 7);
+    await chooseResolution(7);
     await d.click(d.key('display-keep'));
     expect(p.display.resolution, const Size(1024, 768));
     expect(d.session.workArea, const Size(1024, 728));
