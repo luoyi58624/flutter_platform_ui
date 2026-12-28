@@ -4,7 +4,7 @@
 
 ## 1. 添加本地依赖
 
-使用 **Flutter 3.50.0 或更高版本**，Dart SDK 需满足 `^3.14.3`。`win_ui` 是仓库内的本地包，保留它和 `core_widgets` 在 `packages/` 下的相对位置。应用只需直接依赖 `win_ui`。
+使用 **Flutter 3.50.0 或更高版本**，Dart SDK 需满足 `^3.14.3`。本页示例使用 `win_ui` 的 Windows 控件和 `core_widgets` 的基础组件，保留两者在 `packages/` 下的相对位置。
 
 假设应用目录与 `packages/` 同级，把下面的配置合并进应用的 `pubspec.yaml`。如果应用在别处，按这个文件的位置调整 `path`。
 
@@ -12,6 +12,8 @@
 dependencies:
   flutter:
     sdk: flutter
+  core_widgets:
+    path: ../packages/core_widgets
   win_ui:
     path: ../packages/win_ui
 ```
@@ -21,6 +23,10 @@ dependencies:
 ## 2. 运行第一个按钮
 
 把下方源码完整复制到 `lib/main.dart`，执行 `flutter run`。先点两次按钮，文字应从「已点击 0 次」变成「已点击 2 次」。
+
+示例从 `package:core_widgets/flutter_widgets.dart` 引入经过过滤的 Flutter 接口，从 `package:core_widgets/cores.dart` 按需引入 `Div`、`Text` 等组件。复制时保留这两个入口，避免引入同名的 Flutter 组件。
+
+要同时试用多个控件，在仓库的 `packages/win_ui/example` 目录运行 `flutter run -d windows`，双击桌面的「Windows 控件」。按 Ctrl+F 搜索类名或中文名，按回车即可打开对应的演示窗口。
 
 <flutter-preview name="winStart">
 

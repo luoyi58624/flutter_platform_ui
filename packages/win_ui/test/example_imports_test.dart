@@ -18,7 +18,7 @@ void main() {
     expect(indexed, unorderedEquals(exported));
   });
 
-  test('桌面示例和示例测试只使用内核过滤后的组件入口', () {
+  test('桌面示例、示例测试和 Windows 文档预览只使用内核过滤后的组件入口', () {
     // 直接读取内核声明，新增 hide 项时同步生效。Text 等合法同名组件不能靠源码字符匹配判断。
     final barrel = File('../core_widgets/lib/flutter_widgets.dart').readAsStringSync();
     final hidden = RegExp(r'\bhide\s+([^;]+);').allMatches(barrel).expand((match) {
@@ -32,7 +32,12 @@ void main() {
       multiLine: true,
     );
     final failures = <String>[];
-    for (final root in ['example/lib', 'example/test']) {
+    // 独立使用 packages/ 时不要求同时检出文档站。
+    for (final root in [
+      'example/lib',
+      'example/test',
+      if (Directory('../../docs/lib/examples').existsSync()) '../../docs/lib/examples/win_ui',
+    ]) {
       for (final file in Directory(root).listSync(recursive: true, followLinks: false).whereType<File>()) {
         if (!file.path.endsWith('.dart')) continue;
         final code = file.readAsStringSync();
@@ -48,6 +53,6 @@ void main() {
         }
       }
     }
-    expect(failures, isEmpty, reason: '统一从 package:win_example/src/ui.dart 获取控件，不直接引入 Flutter 组件库。');
+    expect(failures, isEmpty, reason: '桌面示例使用 win_example 的 ui.dart，文档预览使用 core_widgets 过滤入口，不直接引入 Flutter 组件库。');
   });
 }

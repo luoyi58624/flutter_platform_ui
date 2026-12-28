@@ -1,4 +1,5 @@
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/cores.dart' show Div;
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:win_ui/win_ui.dart';
 
 void main() => runApp(const WinStartExample());
@@ -21,12 +22,15 @@ class WinStartExample extends StatelessWidget {
       final dark = ThemeModeProvider.isDark(context);
       return ComponentProvider(
         components: const WinComponents(),
-        child: ColoredBox(
-          color: .new(dark ? 0xff202124 : 0xffffffff),
-          child: DefaultTextStyle(
-            style: .new(color: .new(dark ? 0xffffffff : 0xff202124), fontSize: 14),
-            child: navigator!,
+        child: Div(
+          style: .new(
+            bgColor: .new(dark ? 0xff202124 : 0xffffffff),
+            color: .new(dark ? 0xffffffff : 0xff202124),
+            fontSize: 14,
+            fontFamily: 'Segoe UI',
+            fontFamilyFallback: WinComponents.fontFallback,
           ),
+          child: navigator!,
         ),
       );
     },

@@ -1,4 +1,5 @@
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/cores.dart' show Div, Text;
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:win_ui/win_ui.dart';
 
 /// 色板与自定义颜色。
@@ -29,7 +30,7 @@ class _WinColorExampleState extends State<WinColorExample> {
         colors: const [.new(0xff0078d4), .new(0xff744da9), .new(0xff107c10), .new(0xffca5010)],
         onChanged: (v) => setState(() => color = v),
       ),
-      ColoredBox(color: color, child: const SizedBox(width: 152, height: 30)),
+      Div(style: .new(bgColor: color, width: 152, height: 30)),
       Text(WinColorPalette.hex(color)),
       WinHyperlink('自定义颜色…', onPressed: customize),
     ],
