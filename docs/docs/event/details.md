@@ -103,6 +103,7 @@ MotionEventDetails({
 | `PointerEvent get pointerEvent` | 对应的指针输入，非指针激活时为空。 |
 | `Offset get remainingDelta` | 尚未消费的全局位移。 |
 | `Offset get remainingLocalDelta` | 尚未消费的局部位移，随全局余额同步变化。 |
+| `VoidCallback? lockMouseDrag()` | **内部协作** · 滚动条、正文滚动等在手势胜出后显式锁住鼠标，返回交给该活动收尾的释放函数。 普通 eager 只决定当前指针的归属，不影响其他命中；触摸与触控板不申请鼠标锁。 |
 | `double remainingPrimaryDelta(Axis axis)` | 读取指定轴向的剩余位移。 |
 | `Offset consumeDelta(Offset requested)` | 只扣除有限、同向且不超过余额的位移，返回本层实际消费量。 |
 | `double consumePrimaryDelta(Axis axis, double delta)` | 消费指定轴向的位移，返回实际消费的有符号标量。 |
