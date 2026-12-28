@@ -1,5 +1,7 @@
 # 最近的 DivElement：沿树找，还是查 Scope？
 
+这里比较两种查找算法。内核改为直接继承后，实际的挂载成本和两类读者的表现见[新旧版本对照](../inheritance/README.md)。
+
 Windows Release 下，**直接父级到第 3 层，沿树找在 8 个进程里都更快；第 5～6 层接近；第 7～100 层每次都是查 Scope 更快**。这是同一棵树反复读取的结果，不是建议在第 6 层切换算法。
 
 [逐层数据和各进程读数](lookup_results.csv) · [共用场景与 Release 入口](lookup.dart) · [Flutter 测试](lookup_test.dart) · [包含变量读取与订阅的另一组基准](READS.md)
