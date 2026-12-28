@@ -1,6 +1,8 @@
 import 'package:flutter/gestures.dart' show DragStartBehavior;
 
 import '../../flutter_widgets.dart';
+import '../cores/component/index.dart' show ComponentProvider;
+import '../cores/scroll/physics/physics.dart';
 import '../cores/scroll/position.dart';
 import '../cores/scroll/virtual/list.dart';
 import '../cores/scroll/virtual/internal/render.dart' show RenderVirtualItems;
@@ -66,6 +68,7 @@ class PageView extends StatefulWidget {
     this.reverse = false,
     this.controller,
     this.physics,
+    this.overscrollBuilder,
     this.pageSnapping = true,
     this.onPageChanged,
     this.children = const [],
@@ -87,6 +90,7 @@ class PageView extends StatefulWidget {
     this.reverse = false,
     this.controller,
     this.physics,
+    this.overscrollBuilder,
     this.pageSnapping = true,
     this.onPageChanged,
     required IndexedWidgetBuilder this.itemBuilder,
@@ -132,8 +136,11 @@ class PageView extends StatefulWidget {
   /// 用于定位页码和读取进度。未传入时由视口自行维护。
   final PageDriver? controller;
 
-  /// 拖动边界策略，默认按目标平台选择。
-  final ScrollMode? physics;
+  /// 拖动和回弹算法，默认取 Components.scrollPhysics。整页吸附由 pageSnapping 单独控制。
+  final ScrollPhysics? physics;
+
+  /// 首尾两页的硬边界效果，默认由 Components.overscrollBuilder 提供。
+  final OverscrollBuilder? overscrollBuilder;
 
   /// 最接近当前位置的页码变化时调用，参数从零开始。
   final ValueChanged<int>? onPageChanged;
@@ -195,11 +202,13 @@ class _PageState extends State<PageView> {
         widget.scrollDirection,
         widget.reverse,
       );
+      final behavior = widget.scrollBehavior ?? ScrollConfiguration.of(context);
+      final components = ComponentProvider.of(context);
       return ScrollHost(
         driver: _driver,
         direction: direction,
-        physics: widget.physics,
-        behavior: widget.scrollBehavior,
+        physics: widget.physics ?? components.scrollPhysics(behavior.getPlatform(context)),
+        behavior: behavior,
         dragStart: widget.dragStartBehavior,
         restorationId: widget.restorationId,
         hitTest: widget.hitTestBehavior,
@@ -221,22 +230,25 @@ class _PageState extends State<PageView> {
             findChildIndexCallback: widget.findChildIndexCallback,
             itemBuilder: widget.itemBuilder ?? (_, i) => widget.children[i],
           );
-          return VirtualViewport(
-            key: key,
-            axisDirection: direction,
-            dragDevices: devices,
-            offset: position,
-            clipBehavior: widget.clipBehavior,
-            hitTestBehavior: widget.hitTestBehavior,
-            scrollCacheExtent: widget.scrollCacheExtent,
-            segments: [
-              pad <= 0
-                  ? items
-                  : VirtualPadding(
-                      padding: vertical ? .symmetric(vertical: pad) : .symmetric(horizontal: pad),
-                      child: items,
-                    ),
-            ],
+          return position.decorateOverscroll(
+            widget.overscrollBuilder ?? components.overscrollBuilder,
+            VirtualViewport(
+              key: key,
+              axisDirection: direction,
+              dragDevices: devices,
+              offset: position,
+              clipBehavior: widget.clipBehavior,
+              hitTestBehavior: widget.hitTestBehavior,
+              scrollCacheExtent: widget.scrollCacheExtent,
+              segments: [
+                pad <= 0
+                    ? items
+                    : VirtualPadding(
+                        padding: vertical ? .symmetric(vertical: pad) : .symmetric(horizontal: pad),
+                        child: items,
+                      ),
+              ],
+            ),
           );
         },
       );

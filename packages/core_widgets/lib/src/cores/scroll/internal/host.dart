@@ -24,12 +24,12 @@ class ScrollHost extends StatefulWidget {
     this.crossDirection,
     required this.direction,
     required this.builder,
-    this.physics,
+    required this.physics,
     this.restorationId,
     this.adjust,
     this.pinToEnd = false,
     this.keyboard = false,
-    this.behavior,
+    required this.behavior,
     this.dragStart = .start,
     this.hitTest = .opaque,
     this.dismiss,
@@ -40,9 +40,9 @@ class ScrollHost extends StatefulWidget {
   final ScrollDriver? driver, secondary;
   final AxisDirection direction;
   final AxisDirection? crossDirection;
-  final ScrollMode? physics;
+  final ScrollPhysics physics;
   final bool pinToEnd, keyboard;
-  final ScrollBehavior? behavior;
+  final ScrollBehavior behavior;
   final DragStartBehavior dragStart;
   final HitTestBehavior hitTest;
   final ScrollViewKeyboardDismissBehavior? dismiss;
@@ -73,10 +73,10 @@ class _HostState extends State<ScrollHost> with TickerProviderStateMixin, Restor
   ScrollDriver? _own, _ownCross;
   ScrollDriver get _driver => widget.driver ?? (_own ??= ScrollDriver());
   ScrollDriver get _secondary => widget.secondary ?? (_ownCross ??= ScrollDriver());
-  late final _main = ScrollHostPosition._(context, this, _driver, widget.direction);
+  late final _main = ScrollHostPosition._(context, this, _driver, widget.direction, widget.physics);
   late final _cross = widget.crossDirection == null
       ? null
-      : ScrollHostPosition._(context, this, _secondary, widget.crossDirection!);
+      : ScrollHostPosition._(context, this, _secondary, widget.crossDirection!, widget.physics);
   late final _input = _ScrollInput(_main, _cross);
   bool _loaded = false;
   ScrollObserver? _observer;
@@ -173,18 +173,13 @@ class _HostState extends State<ScrollHost> with TickerProviderStateMixin, Restor
 
   @override
   Widget build(BuildContext context) {
-    final behavior = widget.behavior ?? ScrollConfiguration.of(context);
+    final behavior = widget.behavior;
     final devices = behavior.dragDevices;
-    final mode =
-        widget.physics ??
-        switch (behavior.getPlatform(context)) {
-          .iOS || .macOS => .bounce,
-          _ => .clamp,
-        };
     _main
       .._bind(_driver)
       ..axisDirection = widget.direction
-      ..mode = mode
+      .._primary = widget.keyboard
+      .._physics = widget.physics
       .._modifiers = behavior.pointerAxisModifiers
       ..semanticChildCount = widget.semanticChildCount
       .._pinToEnd = widget.pinToEnd
@@ -192,7 +187,7 @@ class _HostState extends State<ScrollHost> with TickerProviderStateMixin, Restor
     _cross
       ?.._bind(_secondary)
       ..axisDirection = widget.crossDirection!
-      ..mode = mode
+      .._physics = widget.physics
       .._modifiers = behavior.pointerAxisModifiers;
     _input.dismissKeyboard = widget.dismiss == .onDrag;
     final body = ScrollScope(

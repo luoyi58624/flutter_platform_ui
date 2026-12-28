@@ -51,6 +51,7 @@ import 'examples/scroll/list.dart';
 import 'examples/scroll/mixed.dart';
 import 'examples/scroll/nested.dart';
 import 'examples/scroll/pages.dart';
+import 'examples/scroll/physics.dart';
 import 'examples/scroll/position.dart';
 import 'examples/scroll/recycle.dart';
 import 'examples/scroll/refresh.dart';
@@ -187,6 +188,10 @@ Widget scrollBasic() => const ScrollBasic();
 /// 正文短时收缩，长时滚动。
 @Preview(name: '短文与长文', group: 'Scroll', size: .new(640, 296))
 Widget scrollSingle() => const ScrollSingle();
+
+/// 同一组内容，比较安卓触边拉伸与 iOS 回弹。
+@Preview(name: '拉伸与回弹', group: 'Scroll', size: .new(640, 284))
+Widget scrollPhysics() => const ScrollPhysicsExample();
 
 /// 定位到开头和末尾。
 @Preview(name: '定位到开头和末尾', group: 'Scroll', size: .new(640, 286))

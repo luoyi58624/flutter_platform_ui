@@ -32,26 +32,27 @@ Widget _box(double extent, {Axis axis = .vertical, Widget? child}) => SizedBox(
 );
 
 // 外层视口 400、可滚 1300；内层视口 300、可滚 600。
-Widget _nested(ScrollDriver? outer, ScrollDriver? inner, {ScrollMode? outerPhysics, bool innerReverse = false}) => _app(
-  Scroll.virtual(
-    controller: outer,
-    physics: outerPhysics ?? .clamp,
-    segments: [
-      _box(200),
-      _box(
-        300,
-        child: Scroll.virtual(
-          key: _innerKey,
-          controller: inner,
-          reverse: innerReverse,
-          physics: .clamp,
-          segments: [_box(900)],
-        ),
+Widget _nested(ScrollDriver? outer, ScrollDriver? inner, {ScrollPhysics? outerPhysics, bool innerReverse = false}) =>
+    _app(
+      Scroll.virtual(
+        controller: outer,
+        physics: outerPhysics ?? .clamp,
+        segments: [
+          _box(200),
+          _box(
+            300,
+            child: Scroll.virtual(
+              key: _innerKey,
+              controller: inner,
+              reverse: innerReverse,
+              physics: .clamp,
+              segments: [_box(900)],
+            ),
+          ),
+          _box(1200),
+        ],
       ),
-      _box(1200),
-    ],
-  ),
-);
+    );
 
 // 每笔 moveBy 都产生更新；同样的事件在基础滚动视口 下也会消费第一笔 30px。
 Future<TestGesture> _drag(WidgetTester tester, List<double> steps, {Axis axis = .vertical, Finder? on}) async {

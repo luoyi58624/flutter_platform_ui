@@ -40,6 +40,70 @@
 
 如果父级是 `Column`，通常用 `Expanded` 包住滚动区，让它使用剩余高度。**别把 `Expanded` 放在纵向滚动的正文中**：正文可以一直向下排，没有确定的“剩余高度”可供分配。
 
+## 惯性、拉伸与回弹 {#physics}
+
+在两边的**第一行按住往下拉**，再松手。左边第一行贴着顶部，画面会拉长再恢复；右边整列会被拉下来，松手后弹回去。再往上甩一次，比较松手后各自滑了多远。桌面上用鼠标按住拖，滚轮不会触发这两种效果。
+
+<flutter-preview name="scrollPhysics">
+
+::: code-group
+
+<<< @/../lib/examples/scroll/physics.dart#platforms [选择物理实现]
+
+<<< @/../lib/examples/scroll/physics.dart#scroll [应用到列表]
+
+<<< @/../lib/examples/scroll/physics.dart [完整示例]
+
+:::
+
+</flutter-preview>
+
+不传 `physics` 时，普通列表、虚拟列表、双轴视口和分页都用最近的 `Components.scrollPhysics(platform)`。编辑器单独覆盖时，参数叫 `scrollPhysics`。
+
+| 默认平台 | 使用的实现 | 滑到边缘时 |
+| --- | --- | --- |
+| Android、Fuchsia | `AndroidScrollPhysics()` | 偏移停在边界，拖动或惯性撞边会拉伸画面 |
+| iOS、Windows、Linux | `IosScrollPhysics()` | 可以拉过边界。趁回弹没结束反向快甩，能直接滑回列表 |
+| macOS | `IosScrollPhysics(fast: true)` | 同样回弹，松手后减速更快 |
+
+**只改一个列表**，给它传 `physics`。例如 `const AndroidScrollPhysics(stopVelocity: 20)` 会比默认值更早停下。安卓惯性降到 60 逻辑像素/秒后才进入缓停阶段，`stopVelocity` 默认是 1。
+
+**只换触边效果**，改 `overscrollBuilder`，不用改惯性。下面直接把 Flutter 官方 `StretchEffect` 的构造函数交给列表，这也是默认写法。
+
+```dart
+Scroll(
+  physics: const AndroidScrollPhysics(),
+  overscrollBuilder: StretchEffect.new,
+  children: rows,
+)
+```
+
+自己的 Widget 接收三个命名参数：`axis`、`stretchStrength` 和 `child`。强度为零时显示原内容，正值向下或向右，负值向上或向左。只有正文和刷新器都没用完的位移才会产生拉伸。iOS 直接移动正文，不再叠加这个效果。
+
+**让整个页面使用同一种手感**，在页面外包一层 `ComponentProvider`。下面的预设让短列表也能下拉回弹，不用为了这件事开启键盘主滚动区。
+
+```dart
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+
+class PageComponents extends Components {
+  const PageComponents();
+
+  @override
+  ScrollPhysics scrollPhysics(TargetPlatform platform) =>
+      const IosScrollPhysics(alwaysScrollable: true);
+}
+
+Widget page(Widget child) => ComponentProvider(
+  components: const PageComponents(),
+  child: child,
+);
+```
+
+页面内所有硬边界列表都不需要效果时，覆写 `Components.overscrollBuilder` 并返回 `null`。单个列表仍可传入自己的构造函数。
+
+内置的两种物理都支持 `allowUserScrolling: false`。这会关闭用户滑动，但仍可以用控制器定位。[查看物理接口与所有参数](./api#scrollphysics)。
+
 ## 回到开头，滚到末尾 {#position}
 
 把 `ScrollDriver` 交给 `controller`。`jumpTo` 立即移动，`animateTo` 按指定时长移动。点“滚到末尾”，动画没结束时再点“回到开头”，后一次操作会打断前一次。
@@ -97,7 +161,7 @@ Widget article(Widget body, ValueChanged<bool> showTop) => ScrollObserver(
 
 滚动和 `Div` 使用同一个 [EventEngin](../event/)。单独的 Flutter 应用按事件引擎的说明在入口初始化一次。不要给每一层列表再装一遍事件根，也不用在外面套 `GestureDetector` 来转发拖动。
 
-这里的 `controller` 接收 `ScrollDriver`；`physics` 接收 `ScrollMode`。`.clamp` 到边界停下，`.bounce` 允许拉过边界再回弹，`.locked` 禁止用户滚动但保留代码定位，`.always` 允许短内容接收拖动。默认 iOS 和 macOS 使用回弹，其他平台限制在边界内。
+这里的 `controller` 接收 `ScrollDriver`，`physics` 接收本库的 [ScrollPhysics](./api#scrollphysics)。如果同时直接导入 Flutter 的 `widgets.dart`，请隐藏同名的 `ScrollPhysics` 或用导入前缀区分。
 
 只想隐藏滚动条，传 `scrollbar: const NoScrollbar()`。滚动条不会决定内容能不能滚动。
 

@@ -1,0 +1,270 @@
+import 'dart:math' as math;
+
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+class _Preset extends Components {
+  const _Preset();
+
+  @override
+  ScrollPhysics scrollPhysics(TargetPlatform platform) => const IosScrollPhysics(alwaysScrollable: true);
+
+  @override
+  OverscrollBuilder? get overscrollBuilder => null;
+}
+
+void main() {
+  Future<ScrollDriver> mount(
+    WidgetTester tester, {
+    TargetPlatform platform = .android,
+    Components components = const .new(),
+    ScrollPhysics? physics,
+    OverscrollBuilder? overscrollBuilder,
+    bool reverse = false,
+    bool short = false,
+    bool virtual = false,
+    Future<void> Function()? refresh,
+  }) async {
+    final driver = ScrollDriver();
+    addTearDown(driver.dispose);
+    final behavior = const ScrollBehavior().copyWith(platform: platform);
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: .ltr,
+        child: ComponentProvider(
+          components: components,
+          child: virtual
+              ? Scroll.virtual(
+                  controller: driver,
+                  physics: physics,
+                  scrollBehavior: behavior,
+                  segments: [
+                    VirtualList.builder(itemCount: 10000, itemExtent: 40, itemBuilder: (_, _) => const SizedBox()),
+                  ],
+                )
+              : Scroll(
+                  controller: driver,
+                  physics: physics,
+                  overscrollBuilder: overscrollBuilder,
+                  scrollBehavior: behavior,
+                  reverse: reverse,
+                  onRefresh: refresh,
+                  children: [SizedBox(height: short ? 40 : 10000)],
+                ),
+        ),
+      ),
+    );
+    return driver;
+  }
+
+  double stretch(WidgetTester tester) => tester.widget<StretchEffect>(find.byType(StretchEffect)).stretchStrength;
+
+  testWidgets('默认平台、子树、单个列表依次覆盖；短内容可拖不改变回弹算法', (tester) async {
+    for (final platform in TargetPlatform.values) {
+      final driver = await mount(tester, platform: platform);
+      final physics = driver.position.physics;
+      if (platform == .android || platform == .fuchsia) {
+        expect(physics, isA<AndroidScrollPhysics>());
+        expect(stretch(tester), 0);
+      } else {
+        expect((physics as IosScrollPhysics).fast, platform == .macOS);
+        expect(find.byType(StretchEffect), findsNothing);
+      }
+    }
+    final short = await mount(tester, components: const _Preset(), short: true);
+    expect(short.position.acceptsInput, isTrue);
+    final drag = await tester.startGesture(const .new(80, 140));
+    await drag.moveBy(const .new(0, 60));
+    expect(short.offset, isNegative);
+    await drag.up();
+    await tester.pumpAndSettle();
+    expect(short.offset, 0);
+
+    const local = AndroidScrollPhysics(stopVelocity: 15);
+    final overridden = await mount(tester, components: const _Preset(), physics: local);
+    expect(overridden.position.physics, same(local));
+    expect(find.byType(StretchEffect), findsNothing);
+  });
+
+  testWidgets('列表能单独提供边界 Widget；子树不提供效果时仍可覆盖，不改滚动物理', (tester) async {
+    double strength = 0;
+    const physics = AndroidScrollPhysics();
+    final driver = await mount(
+      tester,
+      components: const _Preset(),
+      physics: physics,
+      overscrollBuilder: ({required axis, required stretchStrength, required child}) {
+        expect(axis, Axis.vertical);
+        strength = stretchStrength;
+        return SizedBox(key: const ValueKey('effect'), child: child);
+      },
+    );
+    expect(find.byKey(const ValueKey('effect')), findsOneWidget);
+    expect(find.byType(StretchEffect), findsNothing);
+    final finger = await tester.startGesture(const .new(100, 160));
+    await finger.moveBy(const .new(0, 72));
+    await tester.pump();
+    expect(strength, isPositive);
+    expect(driver.offset, 0);
+    await finger.up();
+    await tester.pumpAndSettle();
+    expect(strength, 0);
+    expect(driver.position.physics, same(physics));
+  });
+
+  testWidgets('安卓主段、60 px/s 接点、指数尾段及固定终点与旧曲线一致', (tester) async {
+    final p = (await mount(tester)).position;
+    final rate = math.log(.78) / math.log(.9);
+    double duration(double v) => ClampingScrollSimulation(position: 0, velocity: v).x(double.infinity) * rate / v;
+    final tau = duration(60) / (rate - 1);
+    final join = duration(1800) - duration(60);
+    for (final v in [1800.0, -1800.0]) {
+      final reference = ClampingScrollSimulation(position: 0, velocity: v);
+      final flight = p.physics.createFling(p, v)!;
+      for (final t in [0.0, .05, .2, join]) {
+        expect(flight.x(t), closeTo(reference.x(t), 1e-8));
+        expect(flight.dx(t), closeTo(reference.dx(t), 1e-8));
+      }
+      expect(flight.dx(join + tau), closeTo(v.sign * 60 / math.e, 1e-8));
+      final end = join + math.log(60) * tau;
+      expect(flight.isDone(end - .001), isFalse);
+      expect(flight.isDone(end + .001), isTrue);
+      expect(flight.x(end + .001), closeTo(reference.x(join) + v.sign * 59 * tau, 1e-8));
+      expect(flight.x(end + .001), flight.x(end + .02));
+    }
+    final slow = const AndroidScrollPhysics(stopVelocity: 20).createFling(p, 30)!;
+    expect(slow.x(1), closeTo(10 * tau, 1e-8));
+    expect(p.physics.createFling(p, .9), isNull);
+    expect(p.physics.createFling(p, 1)!.isDone(0), isTrue);
+  });
+
+  testWidgets('同一次 2000 px/s 甩动，真实偏移逐帧匹配安卓、iOS 与 macOS 的轨迹', (tester) async {
+    for (final platform in [TargetPlatform.android, TargetPlatform.iOS, TargetPlatform.macOS]) {
+      final driver = await mount(tester, platform: platform, virtual: true);
+      await tester.fling(find.byType(Scroll), const .new(0, -120), 2000);
+      final velocity = driver.position.velocity;
+      expect(velocity, closeTo(2000, 1));
+      final start = driver.offset;
+      final reference = platform == .android
+          ? ClampingScrollSimulation(position: start, velocity: velocity)
+          : BouncingScrollSimulation(
+              position: start,
+              velocity: velocity,
+              leadingExtent: 0,
+              trailingExtent: driver.position.maxScrollExtent,
+              spring: const BouncingScrollPhysics().spring,
+              constantDeceleration: platform == .macOS ? 1400 : 0,
+            );
+      await tester.pump();
+      for (var i = 1; i <= 12; i++) {
+        await tester.pump(const .new(milliseconds: 16));
+        expect(driver.offset, closeTo(reference.x(i * .016), .001), reason: '$platform 第 $i 帧');
+      }
+      await tester.pumpAndSettle();
+      if (platform == .iOS) expect(driver.offset - start, inInclusiveRange(980, 1000));
+      if (platform == .macOS) expect(driver.offset - start, lessThan(800));
+    }
+  });
+
+  testWidgets('iOS 惯性冲出两端后弹回，新的定位命令能立即接管', (tester) async {
+    final driver = await mount(tester, platform: .iOS);
+    for (final sign in [-1.0, 1.0]) {
+      final edge = sign < 0 ? 0.0 : driver.position.maxScrollExtent;
+      driver.jumpTo(edge - sign * 240);
+      await tester.fling(find.byType(Scroll), .new(0, -sign * 100), 2200);
+      await tester.pump();
+      await tester.pump(const .new(milliseconds: 100));
+      expect((driver.offset - edge) * sign, isPositive);
+      if (sign < 0) driver.jumpTo(800);
+      await tester.pumpAndSettle();
+      expect(driver.offset, sign < 0 ? 800 : edge);
+    }
+  });
+
+  testWidgets('安卓上下两端拉伸官方组件，不改变位置；反向列表调换拉伸方向', (tester) async {
+    for (final reverse in [false, true]) {
+      final driver = await mount(tester, reverse: reverse);
+      for (final start in [true, false]) {
+        final edge = start ? 0.0 : driver.position.maxScrollExtent;
+        driver.jumpTo(edge);
+        final sign = start != reverse ? 1.0 : -1.0;
+        final drag = await tester.startGesture(const .new(200, 300));
+        await drag.moveBy(.new(0, sign * 80));
+        await tester.pump();
+        expect(driver.offset, edge);
+        expect(stretch(tester) * sign, isPositive);
+        await drag.up();
+        await tester.pumpAndSettle();
+        expect(stretch(tester), 0);
+      }
+    }
+  });
+
+  testWidgets('安卓下拉刷新吃掉拖动余量，惯性触顶只拉伸不刷新', (tester) async {
+    var refreshes = 0;
+    final driver = await mount(
+      tester,
+      refresh: () async {
+        refreshes++;
+      },
+    );
+    final drag = await tester.startGesture(const .new(200, 200));
+    await drag.moveBy(const .new(0, 40));
+    await tester.pump();
+    expect(stretch(tester), 0);
+    await drag.up();
+    await tester.pumpAndSettle();
+    driver.jumpTo(240);
+    await tester.fling(find.byType(Scroll), const .new(0, 100), 2200);
+    expect(driver.offset, isPositive);
+    await tester.pump();
+    await tester.pump(const .new(milliseconds: 110));
+    await tester.pump(const .new(milliseconds: 32));
+    expect(driver.offset, 0);
+    expect(stretch(tester), isPositive);
+    await tester.pumpAndSettle();
+    expect(stretch(tester), 0);
+    expect(refreshes, 0);
+  });
+
+  testWidgets('iOS 虚拟列表：越界释放后逐帧回弹；反向快甩直接回到正文', (tester) async {
+    final driver = await mount(tester, platform: .iOS, virtual: true);
+    final drag = await tester.startGesture(const .new(300, 200));
+    await drag.moveBy(const .new(0, 90));
+    await drag.moveBy(const .new(0, 40));
+    final start = driver.offset;
+    expect(start, inExclusiveRange(-130, -90));
+    await drag.up();
+    await tester.pump();
+    await tester.pump(const .new(milliseconds: 70));
+    expect(driver.offset, closeTo(start / 2, .1));
+    await tester.pumpAndSettle();
+    expect(driver.offset, 0);
+    final pull = await tester.startGesture(const .new(300, 200));
+    await pull.moveBy(const .new(0, 170));
+    await pull.up();
+    await tester.pump();
+    await tester.fling(find.byType(Scroll), const .new(0, -70), 2000);
+    expect(driver.offset, isNegative);
+    await tester.pumpAndSettle();
+    expect(driver.offset, greaterThan(600));
+    expect(driver.position.motion, ScrollMotion.idle);
+  });
+
+  testWidgets('iOS 反向低速不足以穿回正文时归边；向外连续甩动不放大拉伸', (tester) async {
+    final driver = await mount(tester, platform: .iOS);
+    final p = driver.position;
+    final physics = p.physics;
+    final drag = await tester.startGesture(const .new(200, 100));
+    await drag.moveBy(const .new(0, 180));
+    expect(physics.createFling(p, 200), isNull);
+    expect(physics.createFling(p, 2000), isNotNull);
+    expect(physics.releaseVelocity(p, -8000, -2000), -8000);
+    await drag.up();
+    await tester.pumpAndSettle();
+    driver.jumpTo(500);
+    expect(physics.releaseVelocity(p, 2000, 1000), greaterThan(2000));
+    expect(physics.releaseVelocity(p, -2000, 1000), -2000);
+  });
+}

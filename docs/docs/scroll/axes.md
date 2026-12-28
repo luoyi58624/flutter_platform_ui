@@ -20,7 +20,8 @@ const TwoAxisScroll({
   Key? key,
   ScrollDriver? horizontalController,
   ScrollDriver? verticalController,
-  ScrollMode? physics,
+  ScrollPhysics? physics,
+  OverscrollBuilder? overscrollBuilder,
   bool scrollbars = true,
   Scrollbar? scrollbar,
   bool viewportPlacesScrollbars = false,
@@ -32,7 +33,8 @@ const TwoAxisScroll.virtual({
   Key? key,
   ScrollDriver? horizontalController,
   ScrollDriver? verticalController,
-  ScrollMode? physics,
+  ScrollPhysics? physics,
+  OverscrollBuilder? overscrollBuilder,
   bool scrollbars = true,
   Scrollbar? scrollbar,
   required double Function(double viewportWidth) contentWidth,
@@ -52,7 +54,8 @@ const TwoAxisScroll.virtual({
 | `final bool reverseHorizontal` | 纵向区段的横向零点是否从右边缘开始。编辑器默认仍按物理坐标滚动。 |
 | `final ScrollDriver? horizontalController` | 横向滚动位置，缺省由内部持有。 |
 | `final ScrollDriver? verticalController` | 纵向滚动位置，缺省由内部持有。 |
-| `final ScrollMode? physics` | 两个方向共用的滚动物理，缺省读取环境 ScrollConfiguration。 |
+| `final ScrollPhysics? physics` | 两个方向共用的滚动物理，默认使用 Components.scrollPhysics。 |
+| `final OverscrollBuilder? overscrollBuilder` | 覆盖硬边界组件。横纵轴各自持有形变进度，不共享动画。 |
 | `final bool scrollbars` | 是否允许安装滚动条，关闭时不读取组件预设。 |
 | `final Scrollbar? scrollbar` | 两个方向共用的滚动条策略，未指定时使用最近的组件预设。 |
 | `final bool viewportPlacesScrollbars` | 两条滚动条是否交给视口自己摆放。 视口里只有一部分区域滚动时（例如表格钉住表头与合计行，只有数据区滚动）设为 true， 并在视口内把两个方向的 `TwoAxisScrollbar` 各自排在那块区域上，滚动条的轨道就只覆盖它。 为 false 时滚动条覆盖整个视口。 |

@@ -33,6 +33,7 @@ const exampleIndex = [
   (id: 'eventScale', preview: Preview(name: '双指缩放与旋转', group: 'EventEngin', size: .new(640, 264)), build: eventScale),
   (id: 'scrollBasic', preview: Preview(name: '上下滚，左右滚', group: 'Scroll', size: .new(640, 288)), build: scrollBasic),
   (id: 'scrollSingle', preview: Preview(name: '短文与长文', group: 'Scroll', size: .new(640, 296)), build: scrollSingle),
+  (id: 'scrollPhysics', preview: Preview(name: '拉伸与回弹', group: 'Scroll', size: .new(640, 284)), build: scrollPhysics),
   (id: 'scrollPosition', preview: Preview(name: '定位到开头和末尾', group: 'Scroll', size: .new(640, 286)), build: scrollPosition),
   (id: 'scrollList', preview: Preview(name: '十万行，按行号跳转', group: 'Scroll', size: .new(640, 348)), build: scrollList),
   (id: 'scrollMixed', preview: Preview(name: '标题和高低不同的段落', group: 'Scroll', size: .new(640, 304)), build: scrollMixed),

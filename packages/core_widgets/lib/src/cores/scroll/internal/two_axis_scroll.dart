@@ -3,6 +3,7 @@ import 'package:flutter/rendering.dart';
 import '../../../../flutter_widgets.dart';
 import '../../component/index.dart';
 import '../scrollbar/scrollbar.dart';
+import '../physics/physics.dart';
 import '../position.dart';
 import '../viewport.dart' show VirtualViewport, ScrollAxisPort;
 
@@ -27,6 +28,7 @@ class TwoAxisScroll extends StatelessWidget {
     this.horizontalController,
     this.verticalController,
     this.physics,
+    this.overscrollBuilder,
     this.scrollbars = true,
     this.scrollbar,
     this.viewportPlacesScrollbars = false,
@@ -44,6 +46,7 @@ class TwoAxisScroll extends StatelessWidget {
     this.horizontalController,
     this.verticalController,
     this.physics,
+    this.overscrollBuilder,
     this.scrollbars = true,
     this.scrollbar,
     required double Function(double viewportWidth) this.contentWidth,
@@ -64,8 +67,11 @@ class TwoAxisScroll extends StatelessWidget {
   /// 纵向滚动位置，缺省由内部持有。
   final ScrollDriver? verticalController;
 
-  /// 两个方向共用的滚动物理，缺省读取环境 ScrollConfiguration。
-  final ScrollMode? physics;
+  /// 两个方向共用的滚动物理，默认使用 Components.scrollPhysics。
+  final ScrollPhysics? physics;
+
+  /// 覆盖硬边界组件。横纵轴各自持有形变进度，不共享动画。
+  final OverscrollBuilder? overscrollBuilder;
 
   /// 是否允许安装滚动条，关闭时不读取组件预设。
   final bool scrollbars;
@@ -102,13 +108,16 @@ class TwoAxisScroll extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bar = scrollbars ? scrollbar ?? ComponentProvider.of(context).scrollbarBuilder?.call(context) : null;
+    final components = ComponentProvider.of(context);
+    final bar = scrollbars ? scrollbar ?? components.scrollbarBuilder?.call(context) : null;
+    final behavior = ScrollConfiguration.of(context);
     return ScrollHost(
       driver: verticalController,
       secondary: horizontalController,
       direction: .down,
       crossDirection: reverseHorizontal ? .left : .right,
-      physics: physics,
+      behavior: behavior,
+      physics: physics ?? components.scrollPhysics(behavior.getPlatform(context)),
       builder: (context, vertical, cross, devices, key) {
         final horizontal = cross!;
         final builder = viewportBuilder;
@@ -129,7 +138,9 @@ class TwoAxisScroll extends StatelessWidget {
           content = ScrollAxisPort(position: vertical, dragDevices: devices, child: content);
         }
         content = ScrollAxisPort(position: horizontal, dragDevices: devices, child: content);
-        content = KeyedSubtree(key: key, child: content);
+        final effect = overscrollBuilder ?? components.overscrollBuilder;
+        content = horizontal.decorateOverscroll(effect, KeyedSubtree(key: key, child: content));
+        content = vertical.decorateOverscroll(effect, content);
         if (viewportPlacesScrollbars) return _AxisBars(bar: bar, child: content);
         if (bar == null) return content;
         content = bar.build(context, content, vertical.driver, .down);

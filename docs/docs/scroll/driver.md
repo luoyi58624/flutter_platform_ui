@@ -62,7 +62,6 @@ Future<void> ensureVisible(
 | `final BuildContext context` | 创建该位置的滚动宿主，不是某个列表项的上下文。 |
 | `final TickerProvider vsync` | **内部协作** · 供惯性、刷新和滚轮动画使用的宿主时钟。 |
 | `AxisDirection axisDirection` | 偏移增大时沿内容前进的方向，已考虑 reverse 和阅读方向。 |
-| `ScrollMode mode` | 当前的边界和输入策略。通常通过 Scroll.physics 指定。 |
 | `int? semanticChildCount` | **内部协作** · 读屏使用的业务项总数，不包含纯装饰节点。未知时为 null。 |
 | `bool allowImplicitScrolling` | **内部协作** · 后代请求显示自己时是否允许视口自动移动。分页默认为 false。 |
 | `double Function(double pixels, double velocity)? snap` | **内部协作** · 松手后用当前偏移和速度计算目标偏移。未指定时自由滑行。 |
@@ -73,6 +72,7 @@ Future<void> ensureVisible(
 | `Axis get axis` | 本位置对应的水平轴或垂直轴。 |
 | `double get devicePixelRatio` | 所在视图的设备像素比，用于计算物理像素的容差。 |
 | `bool get reversed` | 主轴方向是否朝上或朝左。 |
+| `ScrollPhysics get physics` | 当前轴实际采用的物理实现。先取组件的 physics，再取 Components.scrollPhysics。 |
 | `bool get alive` | 位置未释放且宿主仍然挂载，异步回调中可据此判断是否还能发命令。 |
 | `bool get hasDimensions` | 是否已经完成第一次可用的视口测量。 |
 | `double get viewportDimension` | 主轴可视长度，单位为逻辑像素。 |

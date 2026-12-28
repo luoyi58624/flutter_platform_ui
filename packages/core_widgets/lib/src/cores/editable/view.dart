@@ -22,7 +22,7 @@ import '../scroll/index.dart'
         NoScrollbar,
         Scroll,
         VirtualPadding,
-        ScrollMode,
+        ScrollPhysics,
         ScrollDriver,
         ScrollHostPosition,
         VirtualList,
@@ -184,7 +184,7 @@ class Editable extends StatefulWidget {
   final TextInputConfiguration? inputConfiguration;
 
   /// 正文滚动物理策略。
-  final ScrollMode? scrollPhysics;
+  final ScrollPhysics? scrollPhysics;
 
   /// 外部纵向滚动控制器，由调用方释放；省略时由 State 管理。
   final ScrollDriver? verticalScrollController;

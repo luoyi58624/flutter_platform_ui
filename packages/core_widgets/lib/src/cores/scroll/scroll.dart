@@ -11,6 +11,7 @@ import '../../../flutter_widgets.dart';
 import '../component/index.dart';
 import 'nested/chain.dart' show NestedScrollParent;
 import 'nested/delta_source.dart' show ScrollDeltaSource;
+import 'physics/physics.dart';
 import 'position.dart';
 import 'refresh/refresher.dart';
 import 'scrollbar/scrollbar.dart';
@@ -44,6 +45,7 @@ class Scroll extends StatelessWidget {
     this.refresher,
     this.refreshController,
     this.physics,
+    this.overscrollBuilder,
     this.adjust,
     this.pinToEnd = false,
     this.scrollDirection = .vertical,
@@ -83,6 +85,7 @@ class Scroll extends StatelessWidget {
     this.refresher,
     this.refreshController,
     this.physics,
+    this.overscrollBuilder,
     this.adjust,
     this.pinToEnd = false,
     this.scrollDirection = .vertical,
@@ -119,6 +122,7 @@ class Scroll extends StatelessWidget {
     this.refresher,
     this.refreshController,
     this.physics,
+    this.overscrollBuilder,
     this.adjust,
     this.pinToEnd = false,
     this.scrollDirection = .vertical,
@@ -171,8 +175,11 @@ class Scroll extends StatelessWidget {
   /// 用于程序化触发刷新或收起刷新指示器。
   final RefreshController? refreshController;
 
-  /// 滚动边界策略。默认 iOS、macOS 回弹，其余平台限制在首尾之间。
-  final ScrollMode? physics;
+  /// 覆盖 Components.scrollPhysics。默认 Android、Fuchsia 触边拉伸，其他平台回弹，macOS 减速更快。
+  final ScrollPhysics? physics;
+
+  /// 覆盖 Components.overscrollBuilder 的硬边界效果，默认使用 Flutter 的 StretchEffect。
+  final OverscrollBuilder? overscrollBuilder;
 
   /// 尺寸变化时重新计算定位，例如使选项保持居中。返回目标像素值。
   final double Function(ScrollHostPosition position, double pixels)? adjust;
@@ -203,7 +210,7 @@ class Scroll extends StatelessWidget {
   final Clip clipBehavior;
 
   /// 设为 true 时允许用方向键、Page Up/Down、Home/End 滚动。
-  /// 未指定 physics 时，主滚动区即使不足一屏也接受拖动。
+  /// 主滚动区即使不足一屏也接受拖动，仍保留平台的边界行为。禁用用户滚动时除外。
   final bool? primary;
 
   /// 读取拖动设备、滚轮换轴键和目标平台；不安装平台手势识别器。
@@ -242,13 +249,15 @@ class Scroll extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final direction = getAxisDirectionFromAxisReverseAndDirectionality(context, scrollDirection, reverse);
-    final bar = scrollbar ?? ComponentProvider.of(context).scrollbarBuilder?.call(context);
+    final components = ComponentProvider.of(context);
+    final bar = scrollbar ?? components.scrollbarBuilder?.call(context);
+    final behavior = scrollBehavior ?? ScrollConfiguration.of(context);
     return ScrollHost(
       driver: controller,
       direction: direction,
-      behavior: scrollBehavior,
+      behavior: behavior,
       keyboard: primary == true,
-      physics: physics ?? (primary == true ? .always : null),
+      physics: physics ?? components.scrollPhysics(behavior.getPlatform(context)),
       dragStart: dragStartBehavior,
       hitTest: hitTestBehavior,
       dismiss: keyboardDismissBehavior,
@@ -258,7 +267,7 @@ class Scroll extends StatelessWidget {
       semanticChildCount: semanticChildCount ?? children?.length,
       builder: (context, position, _, devices, key) {
         final explicit = refresher;
-        final builder = onRefresh == null || explicit != null ? null : ComponentProvider.of(context).refresherBuilder;
+        final builder = onRefresh == null || explicit != null ? null : components.refresherBuilder;
         final refresh = onRefresh == null || (explicit == null && builder == null)
             ? null
             : _ScrollRefresh(
@@ -306,7 +315,10 @@ class Scroll extends StatelessWidget {
             child: child == null || inset == .zero ? child : Padding(padding: inset, child: child),
           );
         }
-        final content = KeyedSubtree(key: key, child: viewportDecorator?.call(context, body) ?? body);
+        final content = position.decorateOverscroll(
+          overscrollBuilder ?? components.overscrollBuilder,
+          KeyedSubtree(key: key, child: viewportDecorator?.call(context, body) ?? body),
+        );
         return bar?.build(context, content, position.driver, direction) ?? content;
       },
     );

@@ -68,6 +68,7 @@ export 'package:flutter/widgets.dart'
         AnimatedSlide,
         AnimatedPhysicalModel,
         // 滚动
+        ScrollPhysics,
         SingleChildScrollView,
         ListView,
         GridView,

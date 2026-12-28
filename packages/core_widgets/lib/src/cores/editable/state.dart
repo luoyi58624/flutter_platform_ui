@@ -55,7 +55,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
 
   /// 正文滚动物理策略。
   @protected
-  ScrollMode? get scrollPhysics => widget.scrollPhysics;
+  ScrollPhysics? get scrollPhysics => widget.scrollPhysics;
 
   /// 宿主的输入法配置；null 时沿用组件与内核缺省值。
   @protected

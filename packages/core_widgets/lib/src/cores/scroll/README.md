@@ -16,7 +16,7 @@
 - `Scroll.sliver(slivers: …)` → `Scroll.virtual(segments: …)`。区段是盒子，普通组件直接传入；不再使用 `SliverToBoxAdapter`、`CustomScrollView` 或 SDK Sliver。
 - `SliverList`、`SliverGrid`、`SliverMasonry`、`SliverPadding` → `VirtualList`、`VirtualGrid`、`VirtualMasonry`、`VirtualPadding`。留白里的 `sliver:` 改成 `child:`。
 - `ScrollDriver(initialPixels: …)` 驱动像素，`VirtualListController` 负责列表序号和增删锚点。原来读 `hasClients` 的地方检查 `attached`；需要范围时再看 `position.hasDimensions`。
-- 边界策略用 `ScrollMode`。`ScrollBehavior` 只提供允许拖动的设备、切换轴的按键和目标平台。
+- `physics` 接收本库的 [ScrollPhysics](physics/physics.dart)，未指定时调用 `Components.scrollPhysics(platform)`。`ScrollBehavior` 只提供允许拖动的设备、切换轴的按键和目标平台。
 - 读最近的位置用 `ScrollScope.maybeOf(context, axis: .vertical)`；显露后代用 `ScrollScope.reveal(context)`。固定装饰通过 `viewportDecorator` 放在内容平移之外。
 - 不监听 SDK 滚动通知。用 `ScrollObserver` 观察下一层滚动宿主的位移与尺寸，用 `ScrollDriver.addListener` 跟踪自己持有的位置。
 
@@ -40,6 +40,11 @@
 需要多层分摊同一笔位移时，用 `NestedScroll` 注册 `NestedScrollParent`。正文前从外向内调用 `onNestedPreScroll`，正文走不完的余量从内向外交给 `onNestedPostScroll`，两者都返回**消费量**。松手时 `onNestedPreFling` 返回**剩余速度**。反向列表可在 `onNestedScrollStartFrom` 读取实际方向。
 
 ## 平台预设
+
+- [AndroidScrollPhysics](physics/android.dart) 在 Android 和 Fuchsia 上生效。位置停在首尾之间，速度降到 60 px/s 后衔接指数尾段，默认以 1 px/s 收尾。
+- [硬边界效果](internal/overscroll.dart) 独立于惯性模型。`Components.overscrollBuilder` 默认提供 `StretchEffect.new`，可换成自己的 Widget 构造函数或返回 null。只接收正文、刷新等协作方都没用掉的越界量，不派发系统滚动通知。
+- [IosScrollPhysics](physics/ios.dart) 在 iOS、Windows、Linux 上使用普通减速率，macOS 使用 `fast: true`。向外拉有阻力，向内甩得足够快时会穿过边界继续滑行。短内容需要回弹时使用 `alwaysScrollable: true`。
+- [运动调度](physics/motion.dart) 只维护当前轴的时钟与实际位移。双轴可共用同一个不可变物理对象，但不能共用一条正在运行的惯性曲线。
 
 `ComponentProvider` 的 `scrollbarBuilder` 与 `refresherBuilder` 提供默认实现。每个视口可以单独覆盖；全局设置返回 null 表示不安装该项。直接传入 `onRefresh` 即可启用平台刷新器，`RefreshController.show()` 主动刷新，`close()` 只收起指示器。
 

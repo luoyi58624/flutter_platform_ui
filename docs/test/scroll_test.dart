@@ -49,6 +49,23 @@ void main() {
     expect(driver.offset, 0);
   });
 
+  testWidgets('在同一页向下拖，安卓拉伸画面，iOS 移动正文', (t) async {
+    await show(t, 'scrollPhysics');
+    final lists = find.byType(Scroll);
+    final axes = t.widgetList<ScrollScope>(find.byType(ScrollScope)).toList();
+    for (var i = 0; i < 2; i++) {
+      final drag = await t.startGesture(t.getCenter(lists.at(i)));
+      await drag.moveBy(const .new(0, 64));
+      await t.pump();
+      final stretch = t.widget<StretchEffect>(find.byType(StretchEffect));
+      expect(stretch.stretchStrength, i == 0 ? isPositive : isZero);
+      expect(axes[i].main.pixels, i == 0 ? isZero : isNegative);
+      await drag.up();
+      await t.pumpAndSettle();
+      expect(axes[i].main.pixels, 0);
+    }
+  });
+
   testWidgets('整段文字只在超过上限时滚动，切回短文位置归零', (t) async {
     await show(t, 'scrollSingle');
     final view = find.byType(Scroll);

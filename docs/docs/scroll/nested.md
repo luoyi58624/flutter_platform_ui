@@ -63,7 +63,8 @@ const PageView({
   Axis scrollDirection = .horizontal,
   bool reverse = false,
   PageDriver? controller,
-  ScrollMode? physics,
+  ScrollPhysics? physics,
+  OverscrollBuilder? overscrollBuilder,
   bool pageSnapping = true,
   ValueChanged<int>? onPageChanged,
   List<Widget> children = const [],
@@ -81,7 +82,8 @@ const PageView.builder({
   Axis scrollDirection = .horizontal,
   bool reverse = false,
   PageDriver? controller,
-  ScrollMode? physics,
+  ScrollPhysics? physics,
+  OverscrollBuilder? overscrollBuilder,
   bool pageSnapping = true,
   ValueChanged<int>? onPageChanged,
   required IndexedWidgetBuilder itemBuilder,
@@ -112,7 +114,8 @@ const PageView.builder({
 | `final bool allowImplicitScrolling` | 允许后代请求将自己移入视口，并在首尾各预留一屏缓存。 |
 | `final bool padEnds` | 单页窄于视口时，给首尾留出使页面可居中的空白。 |
 | `final PageDriver? controller` | 用于定位页码和读取进度。未传入时由视口自行维护。 |
-| `final ScrollMode? physics` | 拖动边界策略，默认按目标平台选择。 |
+| `final ScrollPhysics? physics` | 拖动和回弹算法，默认取 Components.scrollPhysics。整页吸附由 pageSnapping 单独控制。 |
+| `final OverscrollBuilder? overscrollBuilder` | 首尾两页的硬边界效果，默认由 Components.overscrollBuilder 提供。 |
 | `final ValueChanged<int>? onPageChanged` | 最接近当前位置的页码变化时调用，参数从零开始。 |
 | `final DragStartBehavior dragStartBehavior` | 从按下处还是从识别成功处计算初始位移，默认后者。 |
 | `final String? restorationId` | 在当前恢复作用域内标识这组页面。为空时不登记恢复数据。 |

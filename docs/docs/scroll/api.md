@@ -24,7 +24,8 @@ const Scroll({
   Future<void> Function()? onRefresh,
   Refresher? refresher,
   RefreshController? refreshController,
-  ScrollMode? physics,
+  ScrollPhysics? physics,
+  OverscrollBuilder? overscrollBuilder,
   double Function(ScrollHostPosition position, double pixels)? adjust,
   bool pinToEnd = false,
   Axis scrollDirection = .vertical,
@@ -50,7 +51,8 @@ const Scroll.single({
   Future<void> Function()? onRefresh,
   Refresher? refresher,
   RefreshController? refreshController,
-  ScrollMode? physics,
+  ScrollPhysics? physics,
+  OverscrollBuilder? overscrollBuilder,
   double Function(ScrollHostPosition position, double pixels)? adjust,
   bool pinToEnd = false,
   Axis scrollDirection = .vertical,
@@ -75,7 +77,8 @@ const Scroll.virtual({
   Future<void> Function()? onRefresh,
   Refresher? refresher,
   RefreshController? refreshController,
-  ScrollMode? physics,
+  ScrollPhysics? physics,
+  OverscrollBuilder? overscrollBuilder,
   double Function(ScrollHostPosition position, double pixels)? adjust,
   bool pinToEnd = false,
   Axis scrollDirection = .vertical,
@@ -110,7 +113,8 @@ const Scroll.virtual({
 | `final Future<void> Function()? onRefresh` | 下拉刷新回调。为 null 时不启用刷新，返回的 Future 完成后收起指示器。 |
 | `final Refresher? refresher` | 传入 `onRefresh` 后默认使用平台刷新器。显式指定的刷新器优先于组件预设。 |
 | `final RefreshController? refreshController` | 用于程序化触发刷新或收起刷新指示器。 |
-| `final ScrollMode? physics` | 滚动边界策略。默认 iOS、macOS 回弹，其余平台限制在首尾之间。 |
+| `final ScrollPhysics? physics` | 覆盖 Components.scrollPhysics。默认 Android、Fuchsia 触边拉伸，其他平台回弹，macOS 减速更快。 |
+| `final OverscrollBuilder? overscrollBuilder` | 覆盖 Components.overscrollBuilder 的硬边界效果，默认使用 Flutter 的 StretchEffect。 |
 | `final double Function(ScrollHostPosition position, double pixels)? adjust` | 尺寸变化时重新计算定位，例如使选项保持居中。返回目标像素值。 |
 | `final bool pinToEnd` | 当前已在尾部时，追加内容后继续跟随尾部。 |
 | `final Axis scrollDirection` | 滚动主轴。 |
@@ -120,7 +124,7 @@ const Scroll.virtual({
 | `final bool shrinkWrap` | 仅 `Scroll.virtual` 使用，是否按内容尺寸收缩主轴。 |
 | `final ScrollCacheExtent? scrollCacheExtent` | 仅 `Scroll.virtual` 使用，默认前后各预留 250 逻辑像素。 连续滑动中，列表和网格在同一预算内按行移动缓存窗口；设为零则不预取。 |
 | `final Clip clipBehavior` | 视口裁剪行为。 |
-| `final bool? primary` | 设为 true 时允许用方向键、Page Up/Down、Home/End 滚动。 未指定 physics 时，主滚动区即使不足一屏也接受拖动。 |
+| `final bool? primary` | 设为 true 时允许用方向键、Page Up/Down、Home/End 滚动。 主滚动区即使不足一屏也接受拖动，仍保留平台的边界行为。禁用用户滚动时除外。 |
 | `final ScrollBehavior? scrollBehavior` | 读取拖动设备、滚轮换轴键和目标平台；不安装平台手势识别器。 |
 | `final DragStartBehavior dragStartBehavior` | 拖动起点的取值方式。 |
 | `final ScrollViewKeyboardDismissBehavior? keyboardDismissBehavior` | 设为 onDrag 时在起拖后收起软键盘；默认不主动收起。 |
@@ -133,17 +137,77 @@ const Scroll.virtual({
 | `final Widget Function(BuildContext context, Widget viewport)? viewportDecorator` | 在滚动宿主内包装实际视口，供固定装饰或自定义视口尺寸布局使用。 接收到的约束已扣除平台滚动条占位；返回组件应给 viewport 有界约束。 包装内容与正文共用滚轮路由，滚动条仍围绕整个返回组件布局。 |
 | `Widget build(BuildContext context)` | 由 Flutter 构建作用域及其子树。 |
 
-## ScrollMode {#scrollmode}
+## ScrollPhysics {#scrollphysics}
 
-边界策略。locked 只关闭用户输入，代码定位仍然可用。
+单轴滚动物理。实现可在多个视口间共享，每次松手独立创建运动曲线。 通过 Components.scrollPhysics 设置子树默认值，也可以单独传给 Scroll.physics。 拖动以手指方向为正负，速度、惯性和回弹均以偏移增加为正。
 
 | 声明 | 说明 |
 | --- | --- |
-| `static const ScrollMode clamp` | 位移限制在首尾之间；内容不足一屏时默认不接收滑动。 |
-| `static const ScrollMode bounce` | 拖过边界后随松手回弹，适合触屏。 |
-| `static const ScrollMode locked` | 禁止用户滑动，仍可通过控制器定位。 |
-| `static const ScrollMode always` | 与 clamp 相同，但短内容也可以开始拖动。 |
-| `static const List<ScrollMode> values` | 按声明顺序列出全部枚举值。 |
+| `const ScrollPhysics({bool allowUserScrolling = true, bool alwaysScrollable = false})` | 短内容是否接受拖动与边界算法无关，禁用用户滚动优先。 |
+| `static const ScrollPhysics clamp` | 默认的安卓硬边界惯性。 |
+| `static const ScrollPhysics bounce` | 标准减速率的 iOS 回弹。 |
+| `static const ScrollPhysics locked` | 禁用用户滚动，保留控制器定位。 |
+| `final bool allowUserScrolling` | 是否接受用户输入，不限制控制器定位。 |
+| `final bool alwaysScrollable` | 内容不足一屏时是否仍允许用户拖动。 |
+| `bool get allowOverscroll` | 是否允许真实偏移越过边界。允许时应实现 createRebound。 |
+| `double applyDrag(ScrollHostPosition position, double delta)` | 嵌套协作之后，正文实际响应的手指位移。 |
+| `double releaseVelocity(ScrollHostPosition position, double velocity, double previous)` | 松手速度。previous 是本次按下打断的惯性速度，不连续时为零。 |
+| `Simulation? createFling(ScrollHostPosition position, double velocity)` | 创建惯性曲线，x(0) 为零，x(t) 是累计行程。返回 null 表示直接停下或回弹。 |
+| `Simulation? createRebound(ScrollHostPosition position, double start, double edge, double velocity)` | 越界松手或惯性撞边后，返回从 start 回到 edge 的绝对位置曲线。 |
+
+## AndroidScrollPhysics {#androidscrollphysics}
+
+安卓硬边界滚动。触边时偏移不变，拖动和惯性产生的余量用于拉伸画面。
+
+继承 `ScrollPhysics` 的成员；下列为本类型声明或覆写的接口。
+
+::: details 展开 AndroidScrollPhysics 的完整长签名与默认参数
+```dart
+const AndroidScrollPhysics({
+  double stopVelocity = 1,
+  bool allowUserScrolling = true,
+  bool alwaysScrollable = false,
+})
+```
+:::
+
+| 声明 | 说明 |
+| --- | --- |
+| `AndroidScrollPhysics(…)` | stopVelocity 是停止速度，单位为逻辑像素/秒，必须是有限正数。 |
+| `final double stopVelocity` | 惯性衰减至这个速度即停止，默认 1。 |
+| `Simulation? createFling(ScrollHostPosition position, double velocity)` | 从松手速度开始，先按安卓曲线滑动，再按 stopVelocity 收尾。 |
+
+## IosScrollPhysics {#iosscrollphysics}
+
+iOS 回弹滚动。连续甩动可叠加动量，已越界时反向甩动可以直接滑回正文。
+
+继承 `ScrollPhysics` 的成员；下列为本类型声明或覆写的接口。
+
+::: details 展开 IosScrollPhysics 的完整长签名与默认参数
+```dart
+const IosScrollPhysics({
+  bool fast = false,
+  bool allowUserScrolling = true,
+  bool alwaysScrollable = false,
+})
+```
+:::
+
+| 声明 | 说明 |
+| --- | --- |
+| `IosScrollPhysics(…)` | macOS 使用 fast，其余回弹平台使用普通减速率。 |
+| `final bool fast` | 加快减速，减小向外拖动的幅度，反向收回时不打折。 |
+| `bool get allowOverscroll` | 直接移动正文，不叠加硬边界的拉伸组件。 |
+| `double applyDrag(ScrollHostPosition position, double delta)` | 越界后向外拖动阻力逐渐增大，回拉穿过边界的剩余位移不再打折。 |
+| `double releaseVelocity(ScrollHostPosition position, double velocity, double previous)` | 续接同方向快速甩动的动量，但不给边缘橡皮筋叠加额外速度。 |
+| `Simulation? createFling(ScrollHostPosition position, double velocity)` | 反向甩动时先判断摩擦终点，能穿过边界才继续惯性。 |
+| `Simulation createRebound(ScrollHostPosition position, double start, double edge, double velocity)` | 慢放时收回橡皮筋，惯性撞边时衔接入弹速度。 |
+
+## OverscrollBuilder {#overscrollbuilder}
+
+构建硬边界效果，签名与 Flutter 的 StretchEffect.new 对应。 stretchStrength 位于 -1 到 1 之间，正值向下或向右，零表示静止。
+
+`typedef OverscrollBuilder = Widget Function({required Axis axis, required Widget child, required double stretchStrength})`
 
 ## ScrollMotion {#scrollmotion}
 
