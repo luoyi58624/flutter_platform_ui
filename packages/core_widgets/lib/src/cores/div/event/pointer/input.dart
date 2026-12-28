@@ -110,15 +110,6 @@ abstract final class EventInput {
   /// 滚动活动只能在当前信号的同步回调内消费余量。
   static PointerEventDetails? activeSignal(PointerSignalEvent event) => EventEngin._current(event);
 
-  /// 只有实际参与本次触摸拖动的滚动区才推迟后代的按压色。按下、点击回调照常派发。
-  static void deferTouchFeedback(DragEventDetails down) {
-    if (down.pointerEvent.kind != .touch) return;
-    final route = _Route.byPointer(down.pointer);
-    final host = down._source;
-    if (route == null || !route._feedback || host == null) return;
-    route._drags?.deferBefore = route.hosts.indexOf(host);
-  }
-
   /// 只返回信号是否被消费；停止传播不等于拒绝平台默认动作。
   static bool dispatch(PointerEvent input, Iterable<HitTestEntry>? path) => _dispatch(input, path, const []);
 

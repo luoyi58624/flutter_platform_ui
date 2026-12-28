@@ -4,10 +4,9 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, precisionErrorTolerance, internal;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/physics.dart' show FrictionSimulation, ScrollSpringSimulation, Simulation, SpringDescription;
-import 'package:flutter/rendering.dart' show RenderAbstractViewport, RevealedOffset;
+import 'package:flutter/rendering.dart' show BoxHitTestResult, RenderAbstractViewport, RenderClipRect, RevealedOffset;
 import 'package:flutter/scheduler.dart' show Ticker, SchedulerBinding;
 import 'package:flutter/services.dart' show HardwareKeyboard, LogicalKeyboardKey;
-import 'package:flutter/widgets.dart' show ClipRect;
 
 import '../../../flutter_widgets.dart';
 import '../../events/event.dart' show Event;

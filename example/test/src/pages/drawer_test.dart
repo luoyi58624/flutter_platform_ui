@@ -4,7 +4,7 @@ import 'package:example/main.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('首页从抽屉卡片起滑、触顶后连续下拉，卡片不闪按压色', (tester) async {
+  testWidgets('首页静止时抽屉卡片立即响应，拉伸回缩中连续下拉不再命中卡片', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const .new(380, 834);
     addTearDown(tester.view.reset);
@@ -17,20 +17,26 @@ void main() {
     final box = tester.renderObject<RenderDiv>(card);
     final initial = box.committedResolvedStyle.box.bgColor;
     final point = tester.getCenter(drawer);
-    for (final wait in [40, 108, 34]) {
+    double stretch() => tester.widget<StretchEffect>(find.byType(StretchEffect)).stretchStrength;
+    for (var i = 0; i < 3; i++) {
+      if (i > 0) {
+        expect(stretch(), isPositive);
+        expect(card.hitTestable(), findsNothing);
+      }
       final drag = await tester.startGesture(point);
-      await tester.pump(.new(milliseconds: wait));
-      expect(box.committedResolvedStyle.box.bgColor, initial, reason: '按住 $wait ms 后起滑');
+      await tester.pump();
+      expect(box.committedResolvedStyle.box.bgColor, i == 0 ? isNot(initial) : equals(initial));
       await drag.moveBy(const .new(0, 36));
       await drag.moveBy(const .new(0, 90));
       await tester.pump();
-      expect(tester.widget<StretchEffect>(find.byType(StretchEffect)).stretchStrength, isPositive);
+      expect(stretch(), isPositive);
       expect(box.committedResolvedStyle.box.bgColor, initial);
       await drag.up();
       await tester.pump();
       await tester.pump(const .new(milliseconds: 120));
     }
     await tester.pumpAndSettle();
+    expect(card.hitTestable(), findsOneWidget);
     await tester.tap(drawer);
     await tester.pumpAndSettle();
     expect(find.byWidgetPredicate((w) => w is Div && w.child == '从右侧打开'), findsOneWidget);

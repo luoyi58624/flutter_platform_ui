@@ -310,28 +310,64 @@ void main() {
   });
 
   testWidgets('安卓位置已停但拉伸还在回缩时，手指能继续拉，正文不收到按下', (tester) async {
-    var downs = 0;
+    var effects = 0, downs = 0, taps = 0;
     final driver = await mount(
       tester,
-      row: Listener(
-        onPointerDown: (_) => downs++,
-        child: Div(event: .new(onTap: (_) {})),
+      overscrollBuilder: ({required axis, required stretchStrength, required child}) => Listener(
+        onPointerDown: (_) => effects++,
+        child: StretchEffect(axis: axis, stretchStrength: stretchStrength, child: child),
+      ),
+      row: Div(
+        event: .new(onPointerDown: (_) => downs++, onTap: (_) => taps++),
       ),
     );
     final center = tester.getCenter(find.byType(Scroll));
-    for (var i = 0; i < 2; i++) {
+    for (var i = 0; i < 3; i++) {
       final drag = await tester.startGesture(center);
-      expect(downs, 1);
+      expect((effects, downs, taps), (1, 1, 0));
       await drag.moveBy(const .new(0, 40));
       await drag.moveBy(const .new(0, 90));
-      await tester.pump();
+      if (i > 0) await tester.pump();
       expect(driver.position.motion, ScrollMotion.drag);
       await drag.up();
+      // 松手和下一帧之间也不能透传。此时还没有机会重建拉伸组件。
+      await tester.tapAt(center);
+      expect((effects, downs, taps), (1, 1, 0));
       await tester.pump();
       await tester.pump(const .new(milliseconds: 120));
       expect(driver.position.motion, ScrollMotion.idle);
       expect(stretch(tester), isPositive);
     }
+    await tester.pumpAndSettle();
+    expect(stretch(tester), 0);
+    await tester.tapAt(center);
+    expect((effects, downs, taps), (2, 2, 1));
+  });
+
+  testWidgets('安卓惯性触底后，重新定位不让尚未恢复的列表项收到指针', (tester) async {
+    var downs = 0;
+    final driver = await mount(
+      tester,
+      virtual: true,
+      row: Listener(behavior: .opaque, onPointerDown: (_) => downs++),
+    );
+    final edge = driver.position.maxScrollExtent;
+    driver.jumpTo(edge - 240);
+    await tester.pump();
+    final view = find.byType(Scroll);
+    final center = tester.getCenter(view);
+    await tester.fling(view, const .new(0, -100), 2200);
+    expect(downs, 1);
+    await tester.pump();
+    await tester.pump(const .new(milliseconds: 110));
+    expect(driver.offset, edge);
+    expect(driver.position.motion, ScrollMotion.idle);
+    driver.jumpTo(edge);
+    await tester.tapAt(center);
+    await tester.pump(const .new(milliseconds: 32));
+    expect(stretch(tester), isNegative);
+    await tester.tapAt(center);
+    expect(downs, 1);
     await tester.pumpAndSettle();
     await tester.tapAt(center);
     expect(downs, 2);

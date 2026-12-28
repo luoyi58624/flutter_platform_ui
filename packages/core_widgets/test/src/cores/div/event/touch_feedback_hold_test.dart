@@ -167,54 +167,6 @@ void main() {
     expect(dispatcher.pressVisible, isFalse);
   });
 
-  testWidgets('能滚动时只等按压色，按下和点击照常派发；短列表和显式零延迟立即反馈', (tester) async {
-    final key = UniqueKey();
-    final log = <String>[];
-    Future<RenderDiv> mount(double height, {Duration? delay}) async {
-      await pumpEventDiv(
-        tester,
-        Div(
-          style: const .new(width: 200, height: 200),
-          child: Scroll.single(
-            child: Div(
-              key: key,
-              style: .new(
-                width: 200,
-                height: height,
-                onTap: const .new(bgColor: .new(0xff008800)),
-              ),
-              event: .new(
-                config: .new(delayTouchDown: delay),
-                onPointerDown: (_) => log.add('down'),
-                onTapDown: (_) => log.add('tapDown'),
-                onTap: (_) => log.add('tap'),
-              ),
-            ),
-          ),
-        ),
-      );
-      return tester.renderObject<RenderDiv>(find.byKey(key));
-    }
-
-    final row = await mount(600);
-    final tap = await tester.startGesture(const .new(50, 50));
-    expect(log, ['down', 'tapDown']);
-    await tester.pump(const .new(milliseconds: 40));
-    expect(row.eventInput!.pressVisible, isFalse);
-    await tap.up();
-    expect(log, ['down', 'tapDown', 'tap']);
-    expect(row.eventInput!.pressVisible, isTrue);
-    await tester.pump(const .new(milliseconds: 60));
-    expect(row.eventInput!.pressVisible, isFalse);
-
-    for (final (height, delay) in [(600.0, Duration.zero), (100.0, null)]) {
-      final immediate = await mount(height, delay: delay);
-      final touch = await tester.startGesture(const .new(50, 50));
-      expect(immediate.eventInput!.pressVisible, isTrue);
-      await touch.cancel();
-    }
-  });
-
   testWidgets('纯 onTap 样式无需事件声明也能保留轻触，滚动接管立即清理', (tester) async {
     final key = UniqueKey();
     await pumpEventDiv(
@@ -239,15 +191,13 @@ void main() {
     final render = tester.renderObject<RenderDiv>(find.byKey(key));
     final first = await tester.startGesture(Offset(50, 100));
     await tester.pump(Duration(milliseconds: 20));
-    expect(render.committedResolvedStyle.box.bgColor, const Color(0xff00ff00));
     await first.up();
     await tester.pump();
     expect(render.committedResolvedStyle.box.bgColor, Color(0xffff0000));
     await tester.pump(Duration(milliseconds: 80));
     expect(render.committedResolvedStyle.box.bgColor, Color(0xff00ff00));
     final second = await tester.startGesture(Offset(50, 100));
-    await tester.pump(kPressTimeout);
-    expect(render.committedResolvedStyle.box.bgColor, const Color(0xffff0000));
+    await tester.pump(Duration(milliseconds: 10));
     await second.moveBy(Offset(0, -60));
     await second.moveBy(Offset(0, -30));
     await tester.pump();

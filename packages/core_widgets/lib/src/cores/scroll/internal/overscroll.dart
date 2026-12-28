@@ -20,11 +20,36 @@ extension ScrollOverscroll on ScrollHostPosition {
     return AnimatedBuilder(
       animation: effect,
       child: child,
-      builder: (context, body) => ClipRect(
-        clipBehavior: effect.value == 0 ? .none : .hardEdge,
+      builder: (context, body) => _StretchClip(
+        effect: effect,
         child: builder(axis: axis, stretchStrength: -_sign * effect.value, child: body!),
       ),
     );
+  }
+}
+
+/// 复用拉伸外层的裁剪节点拦截新指针，范围包含自定义效果和视口装饰，不挡外层滚动宿主。
+class const _StretchClip({required final _Stretch effect, required super.child}) extends SingleChildRenderObjectWidget {
+  @override
+  _RenderStretchClip createRenderObject(BuildContext context) => _RenderStretchClip()..effect = effect;
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderStretchClip renderObject) => renderObject.effect = effect;
+}
+
+class _RenderStretchClip extends RenderClipRect {
+  late _Stretch _effect;
+
+  set effect(_Stretch controller) {
+    _effect = controller;
+    clipBehavior = controller.value == 0 ? .none : .hardEdge;
+  }
+
+  /// 松手和下一帧之间就可能再次落指。直接读拉伸量和弹簧，不依赖滚动位置的活动状态。
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    if (_effect.value != 0 || _effect.isAnimating) return size.contains(position);
+    return super.hitTest(result, position: position);
   }
 }
 

@@ -60,25 +60,18 @@ extension _TapEvents on EventEngin {
         (Offset.zero & _render.size).contains(_render.globalToLocal(global));
   }
 
-  /// 仅在滚动区尚未判定点击还是拖动时等待。显式延迟（包括零）优先。
-  void _press(PointerDownEvent down, bool waitForDrag) {
+  /// 显示延迟与最短反馈时长都从按下开始；鼠标、笔和零延迟不创建计时器。
+  void _press(PointerDownEvent down) {
     if (_pressed != null || down.buttons != kPrimaryButton) return;
     final state = _pressState ??= _PressState();
     state.pointer = down.pointer;
     final touch = down.kind == PointerDeviceKind.touch;
     state.pressTimer?.cancel();
     state.holdTimer?.cancel();
-    final configured = touch ? _delayTouchDown : Duration.zero;
-    state.showOnTap = waitForDrag && configured == null;
-    final delay = configured ?? (state.showOnTap ? kPressTimeout : Duration.zero);
+    final delay = touch ? _delayTouchDown : Duration.zero;
     final hold = touch ? _delayTouchUp : Duration.zero;
-    // 默认共用一个 100ms 计时器：仍按住则亮起，已确认轻点则结束反馈。
-    state.pressTimer = delay > Duration.zero ? Timer(delay, () => _show(state.pointer != null)) : null;
-    state.holdTimer = state.showOnTap && delay == hold
-        ? state.pressTimer
-        : hold > Duration.zero
-        ? Timer(hold, () => state.pointer == null ? _show(false) : null)
-        : null;
+    state.holdTimer = hold > Duration.zero ? Timer(hold, () => state.pointer == null ? _show(false) : null) : null;
+    state.pressTimer = delay > Duration.zero ? Timer(delay, () => _show(true)) : null;
     if (state.pressTimer == null) _show(true);
   }
 
@@ -87,11 +80,10 @@ extension _TapEvents on EventEngin {
     final state = _pressState;
     if (state == null || state.pointer == null) return;
     state.pointer = null;
-    if (tapped && (state.shown || state.showOnTap) && state.holdTimer?.isActive == true) {
+    if (tapped && state.shown && state.holdTimer?.isActive == true) {
       // 按下期间沿活跃路线即可取消。只有松手后确实还在显示的反馈才登记。
       EventEngin._retaining.add(this);
-      if (state.pressTimer != state.holdTimer) state.pressTimer?.cancel();
-      if (!state.shown) _show(true);
+      state.pressTimer?.cancel();
       return;
     }
     _show(false);
@@ -194,7 +186,7 @@ final class _RouteTaps extends _TapTarget {
         if (candidate) reseed(host, true);
         if (_primary && (candidate || host.onTapChanged != null)) {
           if (!candidate) route._feedback = true;
-          host._press(input, i < (route._drags?.deferBefore ?? 0));
+          host._press(input);
         }
         if (!candidate || !host._live || !eligible(host)) continue;
         if (_primary && host._shape.maxTaps > 1) _multiple = true;
@@ -410,7 +402,7 @@ final class _PressState {
   _PressState() : assert(++BenchmarkProbe.eventPressStateInstantiateCount > 0);
 
   int? pointer;
-  bool shown = false, showOnTap = false;
+  bool shown = false;
   Timer? pressTimer, holdTimer;
 }
 

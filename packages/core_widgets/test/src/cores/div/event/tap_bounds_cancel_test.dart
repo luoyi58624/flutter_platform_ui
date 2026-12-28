@@ -238,7 +238,11 @@ void main() {
     expect(cancels, 1);
   });
 
-  testWidgets('TAP-B11: 按住按钮再滚动，移回按钮时不再亮起，松手也不触发点击', (tester) async {
+  testWidgets('TAP-B11: 官方 SingleChildScrollView 滚动后，子按钮不得复燃变体也不得 tap', (tester) async {
+    // 用户实机报告（button 页用官方 SingleChildScrollView）：按压 → 滚动 →
+    // 手指移回按钮 → 变体又亮了、松手还触发点击。官方 Scrollable 在 gesture
+    // arena 里独立获胜，Event 闭环收不到任何拖拽信号，只能靠"内容在手指
+    // 底下漂移"反推手势归属已定。
     var taps = 0;
     var cancels = 0;
     final controller = ScrollDriver();
@@ -279,16 +283,14 @@ void main() {
     final g = await tester.createGesture();
     await g.down(const Offset(100, 100));
     await tester.pump();
-    expect(bg(), const Color(0xFFFF0000), reason: '落指时不闪按压色');
-    await tester.pump(kPressTimeout);
-    expect(bg(), const Color(0xFF0000FF), reason: '按住不动显示按压色');
+    expect(bg(), const Color(0xFF0000FF), reason: '按下进 active');
 
     await g.moveBy(const Offset(0, -60));
     await tester.pump();
     await g.moveBy(const Offset(0, -60));
     await tester.pump();
-    expect(controller.offset, greaterThan(0), reason: '确认列表已经滚动');
-    expect(bg(), const Color(0xFFFF0000), reason: '开始滚动后清除按压色');
+    expect(controller.offset, greaterThan(0), reason: '确认官方滚动真的动了');
+    expect(bg(), const Color(0xFFFF0000), reason: '内容被搬走 → 按压态必须熄灭');
     expect(cancels, 1);
 
     // 手指移回按钮区域：不得复燃（手势归属已定，不是"拖出又拖回"）

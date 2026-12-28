@@ -141,8 +141,6 @@ final class _RouteDrags {
   // 同一份拖拽状态随驱动指交接，旧路线仍指向它，因而不需要另一份待命名单。
   final _slots = <EventEngin, _Drag?>{};
   Axis? lockedAxis;
-  // 路径从内向外排列，最外层参与滚动的宿主之前才是需要等待的后代。
-  int deferBefore = 0;
 
   // 一次抬起可能先结束实际拖拽，再为其余候选补发轻扫，两段共用 DragEnd 的传播范围。
   bool _endStopped = false;

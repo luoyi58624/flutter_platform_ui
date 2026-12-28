@@ -311,7 +311,7 @@ final class EventEngin {
   double get _longPressCancelDistance =>
       _e.config?.longPressCancelDistance ?? Event.defaultConfig.longPressCancelDistance ?? kTouchSlop;
   double? get _tapCancelDistance => _e.config?.tapCancelDistance ?? Event.defaultConfig.tapCancelDistance;
-  Duration? get _delayTouchDown => _e.config?.delayTouchDown ?? Event.defaultConfig.delayTouchDown;
+  Duration get _delayTouchDown => _e.config?.delayTouchDown ?? Event.defaultConfig.delayTouchDown ?? Duration.zero;
   Duration get _delayTouchUp =>
       _e.config?.delayTouchUp ?? Event.defaultConfig.delayTouchUp ?? const Duration(milliseconds: 100);
   Duration get _keyRepeatInterval =>
