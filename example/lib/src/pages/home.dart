@@ -82,6 +82,13 @@ class HomePage extends StatelessWidget {
                     ],
                   ),
                   const _Entry(
+                    title: '大肥鱼 UI',
+                    component: 'Div · 基础组件',
+                    route: '/dafeiyu-ui',
+                    color: Color(0xffff6b57),
+                    path: 'M3 12c4-6 11-6 15 0-4 6-11 6-15 0Z M18 12l4-3v6Z M8 11h.01',
+                  ),
+                  const _Entry(
                     title: 'IDE 面板',
                     component: 'Div · Split Pane',
                     route: '/ide',
