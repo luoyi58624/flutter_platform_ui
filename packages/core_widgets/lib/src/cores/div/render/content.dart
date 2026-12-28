@@ -25,8 +25,11 @@ abstract interface class DivContent {
   }
 
   /// 创建实际载荷需要的内容模块，普通 Widget 子树由 Element 管理。
-  static DivContent? create(RenderDiv host, Object? payload) =>
-      payload is VectorIconData ? IconEngine(host, payload) : TextEngine.create(host, payload);
+  static DivContent? create(RenderDiv host, Object? payload) => switch (payload) {
+    null => null,
+    VectorIconData icon => IconEngine(host, icon),
+    _ => TextEngine(host, payload),
+  };
 
   /// 字体图标仍为文本字形，只有显式矢量载荷切换内容模块。普通字符串始终是文本。
   static bool canUpdate(DivContent current, Object? payload) => (current is IconEngine) == (payload is VectorIconData);

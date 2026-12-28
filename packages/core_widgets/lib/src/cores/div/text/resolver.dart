@@ -148,10 +148,10 @@ extension _ResolveDisplay on TextEngine {
     }
   }
 
-  /// 首次 create 可能发生在已挂载空宿主上，此时 host.content 还没有赋值。
+  /// 首次创建可能发生在已挂载的空宿主上，此时 host.content 还没有赋值。
   String? _resolveText({Object? previous}) {
     final resolver = _TextResolution.current;
-    final source = _TextResolution.sourceOf(rawChild);
+    final source = _TextResolution.sourceOf(_source);
     if (resolver == null || source == null || !_host!.attached) {
       _unbindText();
       return null;
@@ -182,8 +182,8 @@ extension _ResolveDisplay on TextEngine {
   }
 
   void _updateDisplay(String? value) {
-    final display = value ?? _TextResolution.sourceOf(rawChild);
+    final display = value ?? _TextResolution.sourceOf(_source);
     if (display == null || display == _plain) return;
-    _commitDisplay(rawChild, display, translated: true);
+    _commitDisplay(_source, display, translated: true);
   }
 }

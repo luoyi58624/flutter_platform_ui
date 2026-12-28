@@ -32,7 +32,7 @@ void main() {
       expect(paragraph.painterForTest.inlinePlaceholderBoxes!.single.toRect().size, Size.square(20));
       final render = tester.renderObject<RenderDiv>(find.byWidget(span.child));
       final glyph = render.content as TextEngine;
-      expect(glyph.rawChild, same(arrow));
+      expect(glyph.payload, same(arrow));
       final style = glyph.painterForTest.text!.style!;
       expect(style.color, color);
       expect(style.fontWeight, FontWeight.normal);

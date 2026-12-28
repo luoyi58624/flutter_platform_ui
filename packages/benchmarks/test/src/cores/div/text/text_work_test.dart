@@ -13,7 +13,7 @@ void main() {
     final key = GlobalKey();
     await tester.pumpWidget(TextWork.scene(key));
     final host = tester.renderObject<RenderDiv>(find.byKey(key));
-    final engine = ObservedTextEngine()..bindHost(host: host);
+    final engine = ObservedTextEngine(host);
     addTearDown(engine.dispose);
     engine.setPayload('Item - 999');
     engine.layoutContent(BoxConstraints(maxWidth: 240), TextWork.input(host));
@@ -24,8 +24,9 @@ void main() {
       engine.setPayload('Item - $index');
       engine.layoutContent(BoxConstraints(maxWidth: 240), TextWork.input(host));
       expect(engine.painterForTest, same(painter));
-      expect(engine.selectionTextLength, 'Item - $index'.length);
-      expect(engine.selectionTextForRange(TextRange(start: 0, end: engine.selectionTextLength)), 'Item - $index');
+      final content = engine.selectionContent;
+      expect(content.selectionTextLength, 'Item - $index'.length);
+      expect(content.selectionTextForRange(.new(start: 0, end: content.selectionTextLength)), 'Item - $index');
     }
     debugPrint('TEXT_UPDATE_WORK ${jsonEncode({'updates': 24, 'selection_ownership_syncs': engine.syncCalls})}');
     expect(engine.syncCalls, 0);

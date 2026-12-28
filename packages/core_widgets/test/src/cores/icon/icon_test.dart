@@ -131,10 +131,10 @@ void main() {
     );
     final text = engine(tester);
     expect(text.semanticsTextLabel, '甲乙丙');
-    expect(text.selectionTextLength, 6);
-    expect(text.selectionTextForRange(TextRange(start: 0, end: 6)), '甲乙丙');
-    expect(text.selectionTextForRange(TextRange(start: 3, end: 4)), '乙');
-    expect(text.captureSelectionText().textForRange(TextRange(start: 2, end: 6)), '乙丙');
+    expect(text.selectionContent.selectionTextLength, 6);
+    expect(text.selectionContent.selectionTextForRange(.new(start: 0, end: 6)), '甲乙丙');
+    expect(text.selectionContent.selectionTextForRange(.new(start: 3, end: 4)), '乙');
+    expect(text.selectionContent.captureSelectionText().textForRange(TextRange(start: 2, end: 6)), '乙丙');
     selection.selectAll();
     await tester.pump();
     expect(selection.text, '甲乙丙');

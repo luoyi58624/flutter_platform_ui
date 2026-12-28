@@ -488,9 +488,9 @@ void main() {
     expect(engine.structure.spans, hasLength(1));
     expect(find.byKey(_richAtomKey), findsOneWidget);
 
-    final firstBox = (render.content as TextEngine?)!.getBoxesForSelectionForTest(0, 1).first.toRect();
+    final firstBox = (render.content as TextEngine?)!.boxesForRange(0, 1).first.toRect();
     final atomEnd = text.indexOf('atom') + 'atom'.length;
-    final lastBox = (render.content as TextEngine?)!.getBoxesForSelectionForTest(atomEnd - 1, atomEnd).last.toRect();
+    final lastBox = (render.content as TextEngine?)!.boxesForRange(atomEnd - 1, atomEnd).last.toRect();
     await _mouseDrag(
       tester,
       render.localToGlobal(render.contentOrigin + firstBox.centerLeft + const Offset(1, 0)),

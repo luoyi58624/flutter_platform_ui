@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
@@ -1358,7 +1357,7 @@ void main() {
     Rect glyphBounds(RenderDiv render, int length) {
       final engine = (render.content as TextEngine?)!;
       return engine
-          .getBoxesForSelectionForTest(0, length)
+          .boxesForRange(0, length)
           .map((box) => box.toRect().shift(engine.textPaintOrigin))
           .reduce((a, b) => a.expandToInclude(b));
     }
@@ -1382,7 +1381,7 @@ void main() {
         expect(host.contentOrigin, const Offset(11, 7));
 
         final engine = host.content as TextEngine;
-        final rects = engine.selectionPaintRectsForRange(const ui.TextRange(start: 0, end: 4));
+        final rects = engine.selectionContent.selectionPaintRectsForRange(const .new(start: 0, end: 4));
         expect(engine.selectionParticipant, isNull, reason: '独立文字几何查询不启用选区参与者');
         expect(rects, isNotEmpty);
         final bounds = rects.reduce((a, b) => a.expandToInclude(b));
@@ -1410,7 +1409,9 @@ void main() {
         );
 
         final host = renderOf(tester);
-        final rects = (host.content as TextEngine).selectionPaintRectsForRange(const ui.TextRange(start: 0, end: 3));
+        final rects = (host.content as TextEngine).selectionContent.selectionPaintRectsForRange(
+          const .new(start: 0, end: 3),
+        );
         final bounds = rects.reduce((a, b) => a.expandToInclude(b));
         final contentOrigin = host.contentOrigin;
         final contentSize = Size(host.boxSize.width - 10 - 18, host.boxSize.height - 6 - 14);
@@ -1432,7 +1433,9 @@ void main() {
 
         final host = renderOf(tester);
         expect(host.contentOrigin, const Offset(9, 5));
-        final rects = (host.content as TextEngine).selectionPaintRectsForRange(const ui.TextRange(start: 0, end: 2));
+        final rects = (host.content as TextEngine).selectionContent.selectionPaintRectsForRange(
+          const .new(start: 0, end: 2),
+        );
         expect(rects, isNotEmpty);
         final bounds = rects.reduce((a, b) => a.expandToInclude(b));
         expect(bounds.left, closeTo(host.contentOrigin.dx, 1.0));

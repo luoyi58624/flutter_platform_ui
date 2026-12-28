@@ -48,8 +48,8 @@ void main() {
     final painter = (render.content as TextEngine?)!;
     const range = TextRange(start: 3, end: 5); // 'py'，含下伸部
 
-    final tight = painter.getBoxesForSelectionForTest(range.start, range.end).single.toRect();
-    final band = painter.adjustedSelectionPaintRectsForRange(range, nodeSize: render.size).single;
+    final tight = painter.boxesForRange(range.start, range.end).single.toRect();
+    final band = painter.selectionContent.adjustedSelectionPaintRectsForRange(range, nodeSize: render.size).single;
 
     // 判别性前提：压缩行高下字体内容区（tight 高 = 1em）确实高于行盒。
     expect(tight.height, greaterThan(56 * 0.8 + 1), reason: '判别配置失效：tight 盒必须高于压缩行盒');
@@ -74,7 +74,7 @@ void main() {
     final painter = (render.content as TextEngine?)!;
     const range = TextRange(start: 3, end: 5);
 
-    final band = painter.adjustedSelectionPaintRectsForRange(range, nodeSize: render.size).single;
+    final band = painter.selectionContent.adjustedSelectionPaintRectsForRange(range, nodeSize: render.size).single;
     // 行盒 strip = 56×1.5 = 84；内容区（56 高居中）⊂ strip → 并集 = 行盒。
     expect(band.top, closeTo(0, 0.01));
     expect(band.bottom, closeTo(84, 0.01));
@@ -85,9 +85,9 @@ void main() {
     // 1px；tight 内容区仍完整落在 painter 盒内，不能把它误判成墨迹溢出。
     final render = await pumpText(tester, fontSize: 13, lineHeight: 1.55, child: 'normal');
     final painter = (render.content as TextEngine?)!;
-    final tight = painter.getBoxesForSelectionForTest(0, 6).single.toRect();
-    final band = painter
-        .adjustedSelectionPaintRectsForRange(const TextRange(start: 0, end: 6), nodeSize: render.size)
+    final tight = painter.boxesForRange(0, 6).single.toRect();
+    final band = painter.selectionContent
+        .adjustedSelectionPaintRectsForRange(const .new(start: 0, end: 6), nodeSize: render.size)
         .single;
 
     expect(tight.top, greaterThan(0), reason: '判别配置失效：正常行高的内容区应在 painter 盒内');
@@ -98,8 +98,8 @@ void main() {
     final render = await pumpText(tester, fontSize: 14, lineHeight: 0.8, child: 'My py');
     final painter = (render.content as TextEngine?)!;
     const range = TextRange(start: 3, end: 5);
-    final tight = painter.getBoxesForSelectionForTest(range.start, range.end).single.toRect();
-    final band = painter.adjustedSelectionPaintRectsForRange(range, nodeSize: render.size).single;
+    final tight = painter.boxesForRange(range.start, range.end).single.toRect();
+    final band = painter.selectionContent.adjustedSelectionPaintRectsForRange(range, nodeSize: render.size).single;
 
     expect(tight.top, lessThan(0), reason: '判别配置失效：压缩行高下内容区应真实越出 painter 顶');
     expect(band.top, lessThan(0), reason: 'top limit 不得切掉压缩行高的上伸墨迹');
@@ -122,8 +122,8 @@ void main() {
     final painter = (render.content as TextEngine?)!;
     const range = TextRange(start: 3, end: 5); // inline span 'py'
 
-    final boxes = painter.getBoxesForSelectionForTest(range.start, range.end);
-    final bands = painter.adjustedSelectionPaintRectsForRange(range, nodeSize: render.size);
+    final boxes = painter.boxesForRange(range.start, range.end);
+    final bands = painter.selectionContent.adjustedSelectionPaintRectsForRange(range, nodeSize: render.size);
     expect(bands, hasLength(boxes.length));
     for (var i = 0; i < boxes.length; i++) {
       expect(bands[i].bottom, greaterThanOrEqualTo(boxes[i].toRect().bottom));

@@ -2,6 +2,8 @@
 
 **状态**　引擎和[独立示例](../../../../../../../../element_plus/examples/translation_example/README.md)已落地。原方案基于 `f87de3d8`；当前契约见 [README](README.md#textresolver)。显示替换按浏览器的端点规则处理，区别于业务内容换绑。第 7.3 节为真机 Profile 验收方案，并非实测数据。
 
+源码阅读提示：下文基线的 `TextEngine.create` 和 `rawChild` 在现行实现中分别对应 [`TextEngine(host, value)`](engine.dart#L38) 和只读 `payload`（内部字段 `_source`）。
+
 ## 1. 决策摘要
 
 给使用 `core_widgets` 的应用提供一个全局文本解析入口。应用在入口处注册外部解析器，现有 `Div(child: 'Submit')` 和 `Text('Submit')` 无需改写。翻译插件可以独立发包，框架不依赖翻译服务、网络库或模型 SDK。这里的“外部”指在应用进程内通过公开 API 安装的插件，无法接管没有接入该版本框架的第三方应用。

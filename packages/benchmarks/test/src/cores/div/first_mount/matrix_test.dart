@@ -142,6 +142,7 @@ void main() {
         }
         expect(BenchmarkProbe.textLayerInstantiateCount, useDiv && text ? n : 0);
         expect(BenchmarkProbe.textPainterConfigureCount, useDiv && text ? n : 0);
+        expect(BenchmarkProbe.textPainterInvalidationCount, 0, reason: '$name · $mode · $arm 首挂不作废空排版器');
         expect(BenchmarkProbe.textInputCount, useDiv && text ? n : 0, reason: '静态首绘不重复组装文字输入');
         expect(BenchmarkProbe.eventDispatcherInstantiateCount, 0);
         expect(BenchmarkProbe.paintControllerInstantiateCount, 0, reason: name);
