@@ -22,7 +22,7 @@ void main() {
 
   Finder button(String name) => find.byWidgetPredicate((w) => w is WinCommandButton && w.tooltip == name);
 
-  Widget host({bool aero = false, ValueChanged<WinWindow>? onSnap}) => WidgetsApp(
+  Widget host({bool aero = false, bool snap = true, ValueChanged<WinWindow>? onSnap}) => WidgetsApp(
     color: const Color(0xff0078d4),
     debugShowCheckedModeBanner: false,
     pageRouteBuilder: <T>(settings, builder) =>
@@ -31,7 +31,7 @@ void main() {
       data: const ThemeModeData(brightness: .light),
       child: ComponentProvider(
         components: WinComponents(win7: aero),
-        child: WinWindowHost(manager: manager, onSnap: onSnap),
+        child: WinWindowHost(manager: manager, snap: snap, onSnap: onSnap),
       ),
     ),
   );
@@ -301,6 +301,137 @@ void main() {
     expect(w.boundsFor(area).topLeft, original.topLeft);
     w.arrange(.right);
     expect(arranged, [WinWindowMode.left]);
+  });
+
+  testWidgets('拖动标题栏四边越界仍跟随抓点，离开热区松手保留露出的位置', (t) async {
+    t.view.devicePixelRatio = 1;
+    t.view.physicalSize = const .new(800, 600);
+    addTearDown(t.view.reset);
+    final key = GlobalKey();
+    final w = open('文件', child: SizedBox.expand(key: key));
+    final snaps = <WinWindowMode>[];
+    var updates = 0;
+    manager.addListener(() => updates++);
+    await t.pumpWidget(host(onSnap: (w) => snaps.add(w.mode)));
+    await t.pumpAndSettle();
+    final client = find.byKey(key);
+    final initial = t.getRect(client);
+    final element = t.element(client);
+    const start = Offset(250, 76);
+    final mouse = await t.startGesture(start, kind: .mouse);
+    for (final point in <Offset>[.new(1, 220), .new(799, 152), .new(400, 599), .new(432, 1), .new(90, 546)]) {
+      await mouse.moveTo(point);
+      await t.pump();
+      expect(t.getRect(client), initial.shift(point - start), reason: '抓点 $point');
+      expect(updates, 0);
+    }
+    final before = t.getRect(client);
+    await mouse.up();
+    await t.pumpAndSettle();
+    expect(t.getRect(client), before);
+    expect(t.element(client), same(element));
+    expect(snaps, isEmpty);
+    expect(updates, 1);
+    const area = Size(800, 600);
+    final saved = w.boundsFor(area);
+    expect(saved, const Rect.fromLTWH(-80, 530, 450, 320));
+    expect(w.boundsFor(const .new(390, 250)), const Rect.fromLTWH(0, 0, 390, 250));
+    expect(w.boundsFor(area), saved);
+    w.maximize();
+    w.restore();
+    expect(w.boundsFor(area), saved);
+    expect(manager.currentWorkspace.arrange(.cascade, area), isTrue);
+    expect(manager.currentWorkspace.undoArrangement(), isTrue);
+    expect(w.boundsFor(area), saved);
+    await t.pumpAndSettle();
+    await t.dragFrom(const .new(90, 546), const .new(160, -470), kind: .mouse);
+    await t.pumpAndSettle();
+    expect(t.getRect(client), initial);
+  });
+
+  testWidgets('贴靠必须先触边；沿边轻微回移保留目标，远离后松手不贴靠', (t) async {
+    final w = open('资源');
+    final snaps = <WinWindowMode>[];
+    await t.pumpWidget(host(onSnap: (w) => snaps.add(w.mode)));
+    await t.pumpAndSettle();
+    for (final x in [9, 18]) {
+      w.setBounds(const .fromLTWH(80, 60, 450, 320));
+      await t.pumpAndSettle();
+      final mouse = await t.startGesture(const .new(250, 76), kind: .mouse);
+      await mouse.moveTo(const .new(0, 238));
+      await t.pump();
+      await mouse.moveTo(.new(x.toDouble(), 192));
+      await t.pump();
+      await mouse.up();
+      await t.pumpAndSettle();
+      expect(w.mode, x == 9 ? WinWindowMode.left : WinWindowMode.normal);
+    }
+    // 再往回走，但未真正触边，不能误触发。
+    await t.dragFrom(const .new(18, 192), const .new(-13, 50), kind: .mouse);
+    await t.pumpAndSettle();
+    expect(snaps, [WinWindowMode.left]);
+    expect(w.mode, WinWindowMode.normal);
+  });
+
+  testWidgets('拖离最大化时按标题栏比例还原，指针取消和失活不提交临时位置', (t) async {
+    final key = GlobalKey();
+    final w = open('资源', child: SizedBox.expand(key: key));
+    w.maximize();
+    await t.pumpWidget(host());
+    await t.pumpAndSettle();
+    final body = find.byKey(key);
+    final before = t.getRect(body);
+    final element = t.element(body);
+    final mouse = await t.startGesture(const .new(400, 16), kind: .mouse);
+    await mouse.moveTo(const .new(100, 252));
+    await t.pump();
+    expect(t.getRect(body).center.dx, closeTo(100, .0001));
+    expect(button('最大化'), findsOne);
+    await mouse.moveTo(const .new(0, 146));
+    await t.pump();
+    await mouse.cancel();
+    await t.pumpAndSettle();
+    expect(t.getRect(body), before);
+    expect(t.element(body), same(element));
+    expect(button('还原'), findsOne);
+    final next = await t.startGesture(const .new(400, 16), kind: .mouse);
+    await next.moveTo(const .new(799, 246));
+    await t.pump();
+    manager.deactivate();
+    await t.pumpAndSettle();
+    await next.up();
+    expect(w.mode, WinWindowMode.maximized);
+    expect(t.getRect(body), before);
+    expect(manager.active, isNull);
+  });
+
+  testWidgets('关闭贴靠后仍可越界；拉伸贴边的最小窗口和露出的角不会丢掉标题栏', (t) async {
+    const area = Size(800, 600);
+    final w = open('资源');
+    w.setBounds(const .fromLTWH(80, 60, 280, 140));
+    await t.pumpWidget(host(snap: false));
+    await t.pumpAndSettle();
+    await t.dragFrom(const .new(150, 76), const .new(-80.4, 0), kind: .mouse);
+    await t.pumpAndSettle();
+    expect(w.boundsFor(area).left, closeTo(-.4, .0001));
+    await t.dragFrom(const .new(0, 105), const .new(100, 0), kind: .mouse);
+    await t.pumpAndSettle();
+    expect(w.boundsFor(area).size, w.minimumSize);
+    w.setBounds(const .fromLTWH(80, 60, 450, 320));
+    await t.pumpAndSettle();
+    await t.dragFrom(const .new(150, 76), const .new(650, 460), kind: .mouse);
+    await t.pumpAndSettle();
+    final rect = w.boundsFor(area);
+    expect(rect.right, greaterThan(area.width));
+    expect(rect.bottom, greaterThan(area.height));
+    await t.dragFrom(rect.topLeft, const .new(155, 155), kind: .mouse);
+    await t.pumpAndSettle();
+    final resized = w.boundsFor(area);
+    expect(resized.bottomRight, rect.bottomRight);
+    expect(resized.left, lessThan(area.width));
+    expect(resized.top, greaterThan(rect.top), reason: '允许缩小越界后的窗体，不能把最小尺寸套在露出的部分上');
+    expect(resized.top + w.titleBar.height, lessThanOrEqualTo(area.height));
+    expect(w.mode, WinWindowMode.normal);
   });
 
   testWidgets('窗口的图层只按需生成缩略图，最小化时不会重复挂载客户区', (tester) async {

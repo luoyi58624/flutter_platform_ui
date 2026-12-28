@@ -6,6 +6,166 @@ import '../support/pixels.dart';
 import '../support/stage.dart';
 
 void main() {
+  testWidgets('触边光圈留在初触点，贴靠框从后方展开并淡出，任务栏只在拖动时被覆盖', (t) async {
+    t.view.devicePixelRatio = 1;
+    t.view.physicalSize = const .new(800, 600);
+    addTearDown(t.view.reset);
+    final key = GlobalKey();
+    final manager = WinWindowManager();
+    addTearDown(manager.dispose);
+    final window = manager.open(
+      id: 'move',
+      title: '移动',
+      position: const .new(80, 60),
+      size: const .new(450, 320),
+      child: const ColoredBox(color: .new(0xffffffff)),
+    );
+    const work = Rect.fromLTWH(0, 0, 800, 560);
+    await t.pumpWidget(
+      WinStage.build(
+        RepaintBoundary(
+          key: key,
+          child: WinWindowHost(
+            manager: manager,
+            workArea: work,
+            background: const ColoredBox(color: .new(0xff102040)),
+            foreground: const Align(
+              alignment: .bottomCenter,
+              child: SizedBox(
+                height: 40,
+                width: .infinity,
+                child: ColoredBox(color: .new(0xff222222)),
+              ),
+            ),
+          ),
+        ),
+        width: 800,
+      ),
+    );
+    await t.pumpAndSettle();
+    final mouse = await t.startGesture(const .new(250, 76), kind: .mouse);
+    await mouse.moveTo(const .new(0, 320));
+    await t.pump();
+    await mouse.moveTo(const .new(0, 232));
+    await t.pump(const .new(milliseconds: 100));
+    var image = await Pixels.read(t, key);
+    int red(int x, int y) => image.rgba.getUint8(4 * (y * image.width + x));
+    expect(red(5, 320), inInclusiveRange(190, 225), reason: '光圈在初触点上方绘制');
+    image.check(5, 365, 0xffffff);
+    expect(red(75, 195), greaterThan(16), reason: '预览框从触边处展开');
+    image.check(300, 80, 0x102040);
+    await t.pump(const .new(milliseconds: 130));
+    image = await Pixels.read(t, key);
+    image.check(5, 320, 0xffffff);
+    image.check(168, 341, 0xffffff);
+    final full = red(300, 80);
+    expect(full, inInclusiveRange(24, 28));
+    expect(red(392, 80), greaterThan(full), reason: '预览框的右侧内缩 7 像素，细边位于框内');
+    expect(red(393, 80), lessThan(16), reason: '投影只画在框外');
+    image.check(430, 80, 0x102040);
+    await mouse.moveTo(const .new(400, 590));
+    await t.pump();
+    await t.pump(const .new(milliseconds: 100));
+    image = await Pixels.read(t, key);
+    expect(red(300, 80), inExclusiveRange(16, full));
+    image.check(400, 584, 0xffffff);
+    await t.pump(const .new(milliseconds: 120));
+    image = await Pixels.read(t, key);
+    image.check(300, 80, 0x102040);
+    await mouse.up();
+    await t.pumpAndSettle();
+    image = await Pixels.read(t, key);
+    image.check(400, 584, 0x222222);
+    final placed = window.boundsFor(work.size);
+    expect(placed.top + window.titleBar.height, lessThanOrEqualTo(work.bottom));
+    expect(placed.bottom, greaterThan(work.bottom));
+    await t.dragFrom(placed.topLeft + const .new(170, 16), const .new(-150, -320), kind: .mouse);
+    await t.pumpAndSettle();
+    expect(window.boundsFor(work.size).topLeft, placed.topLeft + const .new(-150, -320));
+  });
+
+  testWidgets('左边任务栏使用工作区相对坐标；关闭动画时立即显示和撤下预览', (t) async {
+    t.view.devicePixelRatio = 1;
+    t.view.physicalSize = const .new(800, 600);
+    addTearDown(t.view.reset);
+    final key = GlobalKey();
+    final body = GlobalKey();
+    final manager = WinWindowManager();
+    addTearDown(manager.dispose);
+    final window = manager.open(
+      id: 'move',
+      title: '移动',
+      position: const .new(80, 60),
+      size: const .new(450, 320),
+      child: SizedBox.expand(key: body),
+    );
+    const work = Rect.fromLTWH(56, 0, 744, 600);
+    await t.pumpWidget(
+      WinStage.build(
+        RepaintBoundary(
+          key: key,
+          child: WinWindowHost(
+            manager: manager,
+            workArea: work,
+            background: const ColoredBox(color: .new(0xff102040)),
+          ),
+        ),
+        width: 800,
+        animations: false,
+      ),
+    );
+    await t.pumpAndSettle();
+    final client = find.byKey(body);
+    final start = t.getTopLeft(client);
+    final mouse = await t.startGesture(const .new(306, 76), kind: .mouse);
+    await mouse.moveTo(const .new(20, 256));
+    await t.pump();
+    expect(t.getTopLeft(client), start + const .new(-250, 180));
+    var image = await Pixels.read(t, key);
+    image.check(60, 256, 0xffffff);
+    expect(image.rgba.getUint8(4 * (80 * image.width + 400)), inInclusiveRange(24, 28));
+    await mouse.moveTo(const .new(105, 256));
+    await t.pump();
+    image = await Pixels.read(t, key);
+    image.check(400, 80, 0x102040);
+    await mouse.moveTo(const .new(56, 220));
+    await mouse.up();
+    await t.pumpAndSettle();
+    expect(window.mode, WinWindowMode.left);
+    expect(window.boundsFor(work.size), const Rect.fromLTWH(0, 0, 372, 600));
+    expect(t.getRect(client).left, work.left + 1);
+  });
+
+  testWidgets('125% 程序定位到右下角时，不因位置和尺寸同时进位切掉一像素的边框', (t) async {
+    t.view.devicePixelRatio = 1.25;
+    t.view.physicalSize = const .new(1000, 750);
+    addTearDown(t.view.reset);
+    final manager = WinWindowManager();
+    addTearDown(manager.dispose);
+    final key = GlobalKey();
+    final window = manager.open(
+      id: 'fit',
+      title: '右下',
+      position: const .new(600, 500),
+      size: const .new(343.6, 208.4),
+      child: SizedBox.expand(key: key),
+    );
+    await t.pumpWidget(WinStage.build(WinWindowHost(manager: manager), width: 800));
+    await t.pumpAndSettle();
+    final client = t.getRect(find.byKey(key));
+    expect(client.right * 1.25, closeTo(999, .0001));
+    expect(client.bottom * 1.25, closeTo(749, .0001));
+    final start = client.topLeft + const .new(100, -14);
+    final mouse = await t.startGesture(start, kind: .mouse);
+    await mouse.moveBy(const .new(8, 8));
+    await t.pump();
+    expect(t.getRect(find.byKey(key)), client.shift(const .new(8, 8)));
+    await mouse.cancel();
+    await t.pumpAndSettle();
+    expect(t.getRect(find.byKey(key)), client);
+    expect(window.boundsFor(const .new(800, 600)).bottomRight, const Offset(800, 600));
+  });
+
   testWidgets('175% 三列平铺共享物理边界，恢复后不修改用户的逻辑尺寸', (t) async {
     const ratio = 1.75;
     const size = Size(1000, 384);
@@ -162,6 +322,32 @@ void main() {
         expect(layouts, count);
         await verify();
       }
+
+      // 把同一扇窗拖出左边缘，再每次移动一个物理像素，检验坐标与边框厚度而非仅检查句柄。
+      final client = find.byKey(const ValueKey('client'));
+      final initial = t.getRect(client);
+      final start = initial.topLeft + const .new(117, -15);
+      final mouse = await t.startGesture(start, kind: .mouse);
+      // 起始窗框本身可能取整过，计算抓点时不能把这个取整误差再叠加一次。
+      await mouse.moveTo(start + .new(-89.4 / ratio, 0));
+      await t.pump();
+      expect((t.getRect(client).left - initial.left) * ratio, closeTo(-89, .0001));
+      for (final dx in [-90, -91, -92]) {
+        await mouse.moveTo(start + .new(dx / ratio, 0));
+        await t.pump();
+        final box = t.getRect(client);
+        expect((box.left - initial.left) * ratio, closeTo(dx, .0001));
+        expect(box.left, lessThan(0));
+        expect(layouts, count);
+      }
+      final moved = t.getRect(client);
+      await mouse.up();
+      await t.pumpAndSettle();
+      expect(t.getRect(client), moved);
+      expect(layouts, count);
+      final p = await Pixels.read(t, key);
+      p.check(px(moved.right), px(moved.center.dy), 0x6f6f6f);
+      p.check(px(moved.right) - 1, px(moved.center.dy), 0xffffff);
     });
   }
 }

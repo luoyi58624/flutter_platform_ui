@@ -47,11 +47,19 @@ class const _Frame({
           boxShadow: !floating
               ? null
               : [
-                  BoxShadow(
-                    color: Color(window.active ? 0x46000000 : 0x25000000),
-                    blurRadius: window.active ? 26 : 14,
-                    offset: const Offset(0, 7),
-                  ),
+                  // 经典窗框的投影紧贴边缘，右下略重。拖动与停下时使用同一层，不切换阴影。
+                  if (skin.classic)
+                    .new(
+                      color: .new(window.active ? 0x54000000 : 0x29000000),
+                      blurRadius: 8,
+                      offset: const .new(1.25, 2),
+                    )
+                  else
+                    .new(
+                      color: .new(window.active ? 0x46000000 : 0x25000000),
+                      blurRadius: window.active ? 26 : 14,
+                      offset: const .new(0, 7),
+                    ),
                 ],
         ),
         child: Padding(
@@ -128,12 +136,12 @@ class const _Frame({
                               if (bar.showMinMax) ...[
                                 _button(_Caption.minimize, window.minimize, ink, width, barHeight, aero),
                                 _button(
-                                  window.maximized ? _Caption.restore : _Caption.maximize,
+                                  floating ? _Caption.maximize : _Caption.restore,
                                   !window.resizable
                                       ? null
-                                      : window.maximized
-                                      ? window.restore
-                                      : window.maximize,
+                                      : floating
+                                      ? window.maximize
+                                      : window.restore,
                                   ink,
                                   width,
                                   barHeight,

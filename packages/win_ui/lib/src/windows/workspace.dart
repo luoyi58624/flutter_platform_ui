@@ -7,7 +7,7 @@ final class WinWorkspace {
 
   final WinWindowManager manager;
   final _hidden = <WinWindow>{};
-  final _undo = <WinWindow, (WinWindowMode, Offset?, Size)>{};
+  final _undo = <WinWindow, (WinWindowMode, _WindowPosition?, Size)>{};
   WinWindowLayout? _lastLayout;
   WinWindow? _active;
   String _name;
@@ -52,7 +52,7 @@ final class WinWorkspace {
       w._forgetPlacement();
       _undo[w] = (w.mode, w._position, w._size);
       w._mode = .normal;
-      w._position = rect.topLeft;
+      w._position = (origin: rect.topLeft, draggedIn: null);
       w._size = rect.size;
     }
     manager._changed();

@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:core_widgets/cores.dart' show Div, MenuItem, PopupState;
+import 'package:core_widgets/cores.dart' as core show Positioned, Stack;
 import 'package:core_widgets/foundation.dart' show Shortcut;
 import 'package:core_widgets/style.dart' as core show Style;
 
@@ -18,6 +19,7 @@ import '../controls/symbol.dart';
 import '../menus/index.dart';
 
 part 'host.dart';
+part 'snap.dart';
 part 'frame.dart';
 part 'thumbnail.dart';
 part 'workspace.dart';
@@ -171,7 +173,7 @@ class WinWindowManager extends ChangeNotifier {
       titleBar: titleBar,
       size: size,
       minimumSize: minimumSize,
-      position: position,
+      position: position == null ? null : (origin: position, draggedIn: null),
       mode: resizable ? mode : .normal,
       resizable: resizable,
       alwaysOnTop: alwaysOnTop,
@@ -282,6 +284,9 @@ class WinWindowManager extends ChangeNotifier {
   }
 }
 
+/// 只有手动拖放才允许把部分窗体留在屏外。记录当时的工作区，缩屏时能找回整个窗口。
+typedef _WindowPosition = ({Offset origin, Size? draggedIn});
+
 /// [WinWindowManager.open] 返回的窗口句柄。窗口被关闭后，旧句柄的操作不影响同名新窗口。
 class WinWindow {
   WinWindow._({
@@ -329,7 +334,7 @@ class WinWindow {
   final int _cascade;
   final _previewKey = GlobalKey();
   Size _size;
-  Offset? _position;
+  _WindowPosition? _position;
   String _title;
   bool _alwaysOnTop;
   bool _minimized = false;
@@ -439,12 +444,14 @@ class WinWindow {
   }
 
   /// 以工作区左上角为原点移动并缩放普通窗口。最终显示范围由 [boundsFor] 约束。
-  void setBounds(Rect rect) {
+  void setBounds(Rect rect) => _setBounds(rect);
+
+  void _setBounds(Rect rect, {Size? draggedIn, bool resize = true}) {
     if (closed || !rect.isFinite || rect.isEmpty) return;
     _forgetPlacement();
     _mode = .normal;
-    _position = rect.topLeft;
-    if (resizable) _size = rect.size;
+    _position = (origin: rect.topLeft, draggedIn: draggedIn);
+    if (resize && resizable) _size = rect.size;
     manager._changed();
   }
 
@@ -462,7 +469,7 @@ class WinWindow {
     return true;
   }
 
-  /// 纯计算；工作区临时缩小不会覆盖原始窗口尺寸。贴靠以相邻像素为边界。
+  /// 工作区相对坐标。手动拖放的普通窗口可部分越界；工作区临时缩小不会覆盖保存的位置和尺寸。
   Rect boundsFor(Size area) => mode.areaFor(area) ?? _normalBounds(area);
 
   Rect _normalBounds(Size area) {
@@ -471,7 +478,14 @@ class WinWindow {
       math.min(math.max(_size.height, minimumSize.height), area.height),
     );
     final dx = area.width - size.width, dy = area.height - size.height;
-    final pos = _position ?? Offset(dx / 2 + _cascade * 26, dy * .41 + _cascade * 26);
+    final pos = _position?.origin ?? Offset(dx / 2 + _cascade * 26, dy * .41 + _cascade * 26);
+    if (_position?.draggedIn case final saved?) {
+      return Offset(
+            area.width < saved.width ? pos.dx.clamp(0, dx) : pos.dx,
+            area.height < saved.height ? pos.dy.clamp(0, dy) : pos.dy,
+          ) &
+          size;
+    }
     return Offset(pos.dx.roundToDouble().clamp(0, dx), pos.dy.roundToDouble().clamp(0, dy)) & size;
   }
 }

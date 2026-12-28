@@ -134,6 +134,85 @@ void main() {
     expect(d.key('snap-assist'), findsNothing, reason: '另一侧已经贴靠，无需再给建议');
   });
 
+  testWidgets('控件演示窗连续越过左右和任务栏，拖回时不触发贴靠助手', (t) async {
+    await setup(t);
+    s.launch(.controls);
+    final w = s.launch(.controls, page: 'actions');
+    await d.settle();
+    final before = w.boundsFor(s.workArea);
+    final start = before.topCenter + const .new(0, 14);
+    final pin = d.key('pin');
+    final origin = t.getTopLeft(pin);
+    final mouse = await t.startGesture(start, kind: .mouse);
+    for (final (name, point) in [
+      ('left', const Offset(0, 256)),
+      ('right', const Offset(1279, 322)),
+      ('bottom', const Offset(590, 756)),
+      ('top', const Offset(610, 0)),
+    ]) {
+      await mouse.moveTo(point);
+      if (name == 'left') {
+        await t.pump();
+        await t.pump(const .new(milliseconds: 100));
+        await d.save('drag-contact');
+      }
+      await d.settle();
+      await d.save('drag-$name');
+      final grab = Offset(point.dx, point.dy.clamp(0, s.workBounds.bottom));
+      expect(t.getTopLeft(pin), origin + (grab - start));
+      expect(w.boundsFor(s.workArea), before);
+      expect(d.key('snap-assist'), findsNothing);
+    }
+    await mouse.moveTo(start);
+    await mouse.up();
+    await d.settle();
+    expect(w.mode, WinWindowMode.normal);
+    expect(w.boundsFor(s.workArea), before);
+    expect(d.key('snap-assist'), findsNothing);
+  });
+
+  testWidgets('175% 资源管理器连续掠过四边，客户区相对抓点的漂移不超过半个物理像素', (t) async {
+    const display = Size(2560, 1600);
+    const ratio = 1.75;
+    // 录屏宽度 1920，取标题栏上距窗框左上角 (752, 20) 的同一抓点。
+    const scale = ratio * .75;
+    await setup(t, size: display / ratio);
+    t.view.devicePixelRatio = ratio;
+    t.view.physicalSize = display;
+    await d.settle();
+    final files = s.launch(.explorer)..setBounds(.fromLTWH(274, 77, 1350 / scale, 865 / scale));
+    await d.settle();
+    final client = find.byWidget(files.child);
+    final initial = t.getTopLeft(client);
+    final start = const Offset(1112, 121) / scale;
+    final mouse = await t.startGesture(start, kind: .mouse);
+    for (final point in const <Offset>[
+      .new(1161, 0),
+      .new(1381, 264),
+      .new(0, 448),
+      .new(0, 224),
+      .new(1920, 250),
+      .new(1920, 322),
+      .new(727, 1147),
+      .new(448, 1147),
+      .new(0, 895),
+      .new(197, 0),
+      .new(1071, 174),
+    ]) {
+      final to = point / scale;
+      await mouse.moveTo(to);
+      await t.pump(const .new(microseconds: 33333));
+      final drift = (t.getTopLeft(client) - initial - (to - start)) * ratio;
+      expect(drift.dx.abs(), lessThanOrEqualTo(.500001), reason: '横向 $point');
+      expect(drift.dy.abs(), lessThanOrEqualTo(.500001), reason: '纵向 $point');
+    }
+    final placed = t.getRect(client);
+    await mouse.up();
+    await d.settle();
+    expect(t.getRect(client), placed);
+    expect(files.mode, WinWindowMode.normal);
+  });
+
   testWidgets('按键贴靠与助手可分别关闭，Esc 取消不撤销原窗口，移动候选后用回车确认', (t) async {
     await setup(t);
     final files = s.launch(.explorer);

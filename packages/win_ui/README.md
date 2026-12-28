@@ -72,6 +72,8 @@ WinWindow openNotes(WinWindowManager manager) => manager.open(
 
 重复打开同一 id 会唤回窗口。要创建多个实例，给每个实例不同的 id。窗口内容通过 `WinWindow.of(context)` 更新标题或切换状态。任务栏监听 `manager.windows`，无需维护第二份顺序表。最小化只隐藏窗口，不重建表单；关闭会卸载客户区。宿主不创建操作系统窗口，也不会接管原生进程。
 
+桌面有任务栏时，让 `WinWindowHost` 占满桌面，用 `workArea` 指定去掉任务栏后的工作区，把任务栏放进 `foreground`。拖动标题栏时只有抓点受工作区限制，窗体可以移出屏幕或暂时盖住任务栏。触边后贴靠框在窗口后方展开，松手才提交位置或贴靠，按 Esc 则恢复拖动前的状态。`snap: false` 只关闭贴靠，不限制越界移动。
+
 ```dart
 Widget fileRow(String name, VoidCallback remove) => WinContextMenu(
   items: [

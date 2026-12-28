@@ -282,24 +282,28 @@ class _WorkspaceState extends State<DesktopWorkspace> {
     );
   }
 
-  Widget _desk() => Stack(
-    clipBehavior: Clip.hardEdge,
-    children: [
-      Positioned.fill(
-        child: ValueListenableBuilder(
-          valueListenable: session.peek,
-          child: const DesktopGrid(),
-          builder: (context, peek, desktop) => WinWindowHost(
-            peek: peek,
-            manager: session.windows,
-            snap: prefs.snapping,
-            onSnap: (w) => _choices.currentState?.assist(w),
-            background: desktop,
-          ),
+  Widget _desk(DockLayout dock, ShellPanel panel) => ValueListenableBuilder(
+    valueListenable: session.peek,
+    child: Stack(
+      fit: .expand,
+      children: [
+        Positioned.fromRect(
+          rect: dock.work,
+          child: DesktopWindowPicker(key: _choices),
         ),
-      ),
-      Positioned.fill(child: DesktopWindowPicker(key: _choices)),
-    ],
+        Positioned.fromRect(rect: dock.panels, child: _panels(panel, dock.panels.size)),
+        TaskbarDock(layout: dock, barKey: _bar),
+      ],
+    ),
+    builder: (context, peek, foreground) => WinWindowHost(
+      peek: peek,
+      manager: session.windows,
+      snap: prefs.snapping,
+      onSnap: (w) => _choices.currentState?.assist(w),
+      workArea: dock.work,
+      background: const DesktopGrid(),
+      foreground: foreground,
+    ),
   );
 
   Widget _panels(ShellPanel panel, Size area) => Stack(
@@ -388,14 +392,7 @@ class _WorkspaceState extends State<DesktopWorkspace> {
                   }
                 },
               ),
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Positioned.fromRect(rect: dock.work, child: _desk()),
-                  Positioned.fromRect(rect: dock.panels, child: _panels(panel, dock.panels.size)),
-                  TaskbarDock(layout: dock, barKey: _bar),
-                ],
-              ),
+              child: _desk(dock, panel),
             );
           },
         ),
