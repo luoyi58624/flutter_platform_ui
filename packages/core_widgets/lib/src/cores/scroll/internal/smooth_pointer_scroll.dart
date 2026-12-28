@@ -6,6 +6,7 @@ final class SmoothPointerScrollController(final ScrollHostPosition _position) {
   static const _epsilon = .01;
 
   Ticker? _ticker;
+  Timer? _finishTimer;
   int? _session;
   Duration? _origin, _lastWheel;
   Duration _elapsed = .zero, _start = .zero, _end = .zero;
@@ -43,6 +44,8 @@ final class SmoothPointerScrollController(final ScrollHostPosition _position) {
     final target = _bound(base + delta * (1 + _burst * .5));
     if ((target - previous).abs() <= _epsilon) return;
 
+    _finishTimer?.cancel();
+    _finishTimer = null;
     if (_session != _position._generation) {
       final id = _position.begin(.wheel, onStop: _clear);
       if (id != _position._generation) return;
@@ -97,16 +100,35 @@ final class SmoothPointerScrollController(final ScrollHostPosition _position) {
     _position.velocity = velocity;
     final excess = _position.setPixels(value);
     if (id != _session) return;
-    // 末端保留 150 ms 的续接期，让慢速逐格滚动也只产生一次活动开始和结束。
-    if (excess.abs() > precisionErrorTolerance || elapsed >= _end + const Duration(milliseconds: 150)) reset();
+    if (excess.abs() > precisionErrorTolerance) {
+      reset();
+      return;
+    }
+    if (elapsed < _end) return;
+    // 续滚期只保留活动，不再为静止的画面请求帧。晚到的末帧也计入这 150 ms。
+    final remaining = _end + const .new(milliseconds: 150) - elapsed;
+    if (remaining <= .zero) {
+      reset();
+      return;
+    }
+    _stopTicks();
+    _finishTimer = Timer(remaining, reset);
+  }
+
+  /// 下一格会重新启动 ticker，时间和位置均从新段的起点计算。
+  void _stopTicks() {
+    _ticker?.stop();
+    _target = null;
+    _origin = null;
+    _elapsed = .zero;
   }
 
   void _clear() {
-    _ticker?.stop();
+    _stopTicks();
+    _finishTimer?.cancel();
+    _finishTimer = null;
     _session = null;
-    _target = null;
-    _origin = _lastWheel = null;
-    _elapsed = .zero;
+    _lastWheel = null;
   }
 
   void reset() {

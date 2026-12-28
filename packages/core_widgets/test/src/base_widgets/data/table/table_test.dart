@@ -37,7 +37,50 @@ List<Offset> _checkboxCenters(WidgetTester tester) {
     ..sort((a, b) => a.dy.compareTo(b.dy));
 }
 
+class _ParentPainter extends CustomPainter {
+  int paints = 0;
+
+  @override
+  void paint(Canvas canvas, Size size) => paints++;
+
+  @override
+  bool shouldRepaint(_ParentPainter oldDelegate) => false;
+}
+
 void main() {
+  testWidgets('表格纵向平移和换行不重绘视口外的内容', (tester) async {
+    final controller = TableController(
+      rowKey: 'id',
+      columns: const [.new(title: '名称', prop: 'name', width: 200)],
+      data: [
+        for (var i = 0; i < 100; i++) {'id': i, 'name': '第 $i 行'},
+      ],
+    );
+    addTearDown(controller.dispose);
+    final parent = _ParentPainter();
+    await tester.pumpWidget(
+      _host(
+        CustomPaint(
+          painter: parent,
+          child: Table(controller: controller),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final before = parent.paints;
+    expect(before, greaterThan(0));
+    final vertical = tester.widget<TwoAxisScroll>(find.byType(TwoAxisScroll)).verticalController!;
+    final start = tester.getTopLeft(_text('第 1 行'));
+    vertical.jumpTo(3);
+    await tester.pump();
+    expect(tester.getTopLeft(_text('第 1 行')), start - const .new(0, 3));
+    expect(parent.paints, before);
+    vertical.jumpTo(vertical.position.maxScrollExtent);
+    await tester.pump();
+    expect(_text('第 99 行'), findsOneWidget);
+    expect(parent.paints, before);
+  });
+
   testWidgets('千列分组表头只挂载固定列和当前窗口，跨整组平移后列标题与单元格仍对齐', (tester) async {
     final built = <int>{};
     final controller = TableController(

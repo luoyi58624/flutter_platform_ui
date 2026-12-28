@@ -16,6 +16,7 @@ Widget _app(ScrollDriver controller) => Directionality(
         child: Scroll.virtual(
           key: ValueKey('smooth-scroll'),
           controller: controller,
+          scrollbar: const NoScrollbar(),
           physics: .clamp,
           segments: [SizedBox(child: Div(style: .new(height: 1800)))],
         ),
@@ -87,6 +88,52 @@ void main() {
     await _wheel(tester, 120, ms: 50);
     await tester.pumpAndSettle();
     expect(controller.offset, closeTo(440, 0.01));
+  }, variant: windows);
+
+  testWidgets('滚轮到位后不再逐帧等待，续滚仍属于同一次活动', (tester) async {
+    final controller = ScrollDriver();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(_app(controller));
+    final activity = controller.position.isScrollingNotifier;
+    final changes = <bool>[];
+    activity.addListener(() => changes.add(activity.value));
+
+    await _wheel(tester, 120);
+    await tester.pump();
+    await tester.pump(const .new(milliseconds: 200));
+    expect(controller.offset, 120);
+    expect(tester.binding.transientCallbackCount, 0);
+    expect(changes, [true]);
+
+    await tester.pump(const .new(milliseconds: 100));
+    await _wheel(tester, 120, ms: 300);
+    await tester.pump();
+    await tester.pump(const .new(milliseconds: 75));
+    expect(controller.offset, inExclusiveRange(120, 240));
+    expect(changes, [true]);
+    await tester.pump(const .new(milliseconds: 150));
+    expect(controller.offset, 240);
+    expect(tester.binding.transientCallbackCount, 0);
+    await tester.pump(const .new(milliseconds: 124));
+    expect(changes, [true]);
+    await tester.pump(const .new(milliseconds: 1));
+    expect(changes, [true, false]);
+  }, variant: windows);
+
+  testWidgets('续滚等待期间启动的定位动画不会被旧活动中断', (tester) async {
+    final controller = ScrollDriver();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(_app(controller));
+    await _wheel(tester, 120);
+    await tester.pump();
+    await tester.pump(const .new(milliseconds: 200));
+    final moving = controller.animateTo(500, duration: const .new(milliseconds: 300), curve: Curves.linear);
+    await tester.pump();
+    await tester.pump(const .new(milliseconds: 175));
+    expect(controller.offset, inExclusiveRange(120, 500));
+    await tester.pump(const .new(milliseconds: 125));
+    await moving;
+    expect(controller.offset, 500);
   }, variant: windows);
 
   testWidgets('Android 的滚轮直接更新位置', (tester) async {
