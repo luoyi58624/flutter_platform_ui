@@ -402,7 +402,6 @@ class PopupState extends State<Popup> with TickerProviderStateMixin {
     final panel = _active;
     _active = null;
     if (panel == null) return;
-    panel.target = panel.geometry?.anchorRect;
     panel.animation.reverse();
     if (panel.animation.isDismissed) _remove(panel);
   }
@@ -541,7 +540,7 @@ class PopupState extends State<Popup> with TickerProviderStateMixin {
       _parent = parent;
       if (_panels.isNotEmpty) _parent?._children.add(this);
     }
-    // 仅刷新打开的面板。退场保留原内容，避免关闭回调清空数据时焦点控件提前卸载。
+    // 仅刷新打开的面板。退场保留原配置和内容，关闭回调可立即重排触发器或清空数据。
     final active = _active;
     if (_open && active != null) {
       active.content = null;
@@ -619,10 +618,10 @@ class PopupState extends State<Popup> with TickerProviderStateMixin {
   }
 
   Widget _layoutPanel(BuildContext context, _Panel panel, Rect target, Rect viewport) {
-    if (panel == _active) panel.configuration = widget;
     final config = panel.configuration;
     final media = config.transition is PopupLayoutTiming ? MediaQuery.of(context) : null;
-    final anchor = panel.target ?? target;
+    // 元素重排和指针换位都不应带走正在退场的面板。重开复用面板时立即恢复跟随。
+    final anchor = _open && panel == _active ? target : panel.geometry?.anchorRect ?? target;
     var placement = config.placement;
     var offset = config.offset;
     double? sideWidth;
@@ -664,7 +663,7 @@ class PopupState extends State<Popup> with TickerProviderStateMixin {
       heightLimit: heightLimit,
       crossOffset: config.crossOffset,
       positionBuilder: config.positionBuilder,
-      followTarget: !config._pointer && panel.target == null && config.positionBuilder == null,
+      followTarget: !config._pointer && config.positionBuilder == null,
       onResolved: (geometry) => panel.resolve(geometry, media),
       builder: (_, geometry) {
         final limit =
@@ -722,7 +721,6 @@ class PopupState extends State<Popup> with TickerProviderStateMixin {
   Widget _content(_Panel panel, bool atHeightLimit) {
     final active = panel == _active;
     final interactive = active && _open;
-    if (active) panel.configuration = widget;
     final config = panel.configuration;
     Widget content = panel.content ??= _buildPanel(panel);
     if ((atHeightLimit || _readingPointer != null) && !config.longPressIntent.keepOpenOnPress) {
@@ -788,7 +786,6 @@ class _Panel {
   _Panel(this.configuration, this.position, this.animation);
   Popup configuration;
   Offset? position;
-  Rect? target;
   PopupGeometry? geometry;
   final AnimationController animation;
   Animation<double>? exitOpacity;
