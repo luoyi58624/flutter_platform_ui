@@ -195,10 +195,11 @@ void main() {
       t.view.devicePixelRatio = ratio;
       t.view.physicalSize = const Size(600, 450) * ratio;
       await t.pumpWidget(
-        WinStage.build(
-          RepaintBoundary(
-            key: boundary,
-            child: Padding(
+        // 用根视图的物理网格取样。把居中的子树单独导出，会在分数原点上再取整一次。
+        RepaintBoundary(
+          key: boundary,
+          child: WinStage.build(
+            Padding(
               padding: const .only(top: 1.17),
               child: Column(
                 mainAxisSize: .min,
@@ -216,14 +217,17 @@ void main() {
         ),
       );
       await t.pumpAndSettle();
-      final top = t.getTopLeft(find.byKey(boundary));
-      final first = t.getRect(row(0)).shift(-top);
-      expect(t.getTopLeft(row(1)).dy - top.dy, closeTo(first.bottom, .001));
-      final snapshot = await Pixels.read(t, boundary);
-      final join = (first.bottom * ratio).round();
+      final first = t.getRect(row(0));
+      expect(t.getTopLeft(row(1)).dy, closeTo(first.bottom, .001));
+      final join = (first.bottom * ratio + 1e-10).round();
       final x = (first.right * ratio).floor() - 8;
+      final snapshot = await Pixels.read(
+        t,
+        boundary,
+        region: .fromLTWH(x / ratio, (join - 3) / ratio, 1 / ratio, 6 / ratio),
+      );
       for (var dy = -3; dy <= 2; dy++) {
-        snapshot.check(x, join + dy, dy == -1 || dy == 0 ? 0x99d1ff : 0xcce8ff);
+        snapshot.check(0, 3 + dy, dy == -1 || dy == 0 ? 0x99d1ff : 0xcce8ff);
       }
     }
   });

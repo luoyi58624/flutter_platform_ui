@@ -40,33 +40,31 @@ class const WinListItem({
           ? 0xff84acdd
           : 0xff99d1ff,
     );
-    return Style(
+    return .new(
       minHeight: compact ? 26 : 36,
-      options: .new(physicalPixels: true, isAntiAlias: aero),
-      padding: EdgeInsets.symmetric(horizontal: 8, vertical: compact ? 2 : 5),
-      borderRadius: aero ? BorderRadius.circular(3) : null,
-      border: Border.all(borderColor: const Color(0x00000000)),
-      onHover: onTap == null ? null : Style(bgColor: Color(dark ? 0xff343a40 : 0xffe5f3ff)),
+      options: .new(physicalPixels: true, snapDecoration: !aero, isAntiAlias: aero),
+      padding: .symmetric(horizontal: 8, vertical: compact ? 2 : 5),
+      borderRadius: aero ? .circular(3) : null,
+      // 空闲行不画透明描边；仅有可见装饰时才需要换算物理坐标。
+      onHover: onTap == null ? null : .new(bgColor: .new(dark ? 0xff343a40 : 0xffe5f3ff)),
       // 按下与持久选中分离，抬起前不改变业务选择。只读展示行不暗示可激活。
       onTap: onTap == null
           ? null
-          : Style(
-              bgColor: Color(dark ? 0xff315774 : 0xffb9ddfa),
-              border: Border.all(borderColor: outline),
+          : .new(
+              bgColor: .new(dark ? 0xff315774 : 0xffb9ddfa),
+              border: .all(borderColor: outline),
               gradient: aero && !dark
-                  ? const LinearGradient(angle: 180, colors: [Color(0xffc5def4), Color(0xffdbedff)])
+                  ? const LinearGradient(angle: 180, colors: [.new(0xffc5def4), .new(0xffdbedff)])
                   : null,
             ),
-      onSelected: Style(
+      onSelected: .new(
         bgColor: fill,
-        border: Border.all(borderColor: outline),
-        gradient: !aero || dark
-            ? null
-            : const LinearGradient(angle: 180, colors: [Color(0xfff2f9ff), Color(0xffcce5fb)]),
+        border: .all(borderColor: outline),
+        gradient: !aero || dark ? null : const LinearGradient(angle: 180, colors: [.new(0xfff2f9ff), .new(0xffcce5fb)]),
       ),
       // 焦点框放在选择边框内侧。展示行不声明焦点变体，Tab 直接到下一项或行内控件。
-      onFocusVisible: onTap == null ? null : Style(outline: skin.focus.outline?.copyWith(outlineOffset: -2)),
-      onDisabled: const Style(opacity: .48),
+      onFocusVisible: onTap == null ? null : .new(outline: skin.focus.outline?.copyWith(outlineOffset: -2)),
+      onDisabled: const .new(opacity: .48),
     );
   }
 
