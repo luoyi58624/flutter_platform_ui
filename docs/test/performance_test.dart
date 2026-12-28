@@ -67,7 +67,11 @@ void main() {
     expect(tester.element(find.byType(Table)), same(table));
     expect(find.text('开始测试'), findsOneWidget);
     expect(result, findsNWidgets(6));
-    expect(find.textContaining(RegExp(r'^[+-]?\d+\.\d%$')), findsNWidgets(3));
+    final comparisons = find.textContaining(RegExp(r'^[+-]?\d+\.\d%$'));
+    expect(comparisons, findsNWidgets(3));
+    // 直接读按钮这一轮的表格，不另起一条计时路径，也不把 Debug/JIT 耗时用作断言。
+    final changes = tester.widgetList<Text>(comparisons).map((text) => text.data).toList();
+    debugPrint('100 行首挂相对 Flutter：宽高 ${changes[0]}，背景色 ${changes[1]}，文字 ${changes[2]}');
   });
 
   testWidgets('重建保留原有结果，再点同一个按钮才开始下一轮', (tester) async {
