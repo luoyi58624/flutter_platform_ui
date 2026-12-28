@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:core_widgets/cores.dart' show Div;
 import 'package:flutter/widgets.dart';
 
 import '../components.dart';
@@ -28,23 +29,19 @@ class const WinGroupBox({
         children: [
           Positioned.fill(
             top: (h / 2).floorToDouble(),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                border: .all(
-                  color: skin.contrast
-                      ? skin.ink
-                      : .new(
-                          skin.dark
-                              ? 0xff666666
-                              : skin.classic
-                              ? 0xffdcdcdc
-                              : 0xffd1d1d1,
-                        ),
-                  width: pixel,
-                ),
-                borderRadius: .circular(skin.aero ? 3 : 0),
-              ),
-            ),
+            child: skin.classic
+                ? Div(
+                    style: .new(
+                      options: const .new(pixelSnap: true, physicalPixels: true, isAntiAlias: false),
+                      border: .all(borderColor: .new(skin.dark ? 0xff666666 : 0xffdcdcdc)),
+                    ),
+                  )
+                : DecoratedBox(
+                    decoration: BoxDecoration(
+                      border: .all(color: skin.contrast ? skin.ink : .new(skin.dark ? 0xff666666 : 0xffd1d1d1)),
+                      borderRadius: .circular(skin.aero ? 3 : 0),
+                    ),
+                  ),
           ),
           Column(
             mainAxisSize: .min,
@@ -53,13 +50,13 @@ class const WinGroupBox({
               SizedBox(
                 height: h,
                 child: Padding(
-                  padding: .symmetric(horizontal: skin.classic ? 4 : 8),
+                  padding: .symmetric(horizontal: skin.classic ? 5 * pixel : 8),
                   child: Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: ColoredBox(
                       color: background ?? skin.paper,
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        padding: .symmetric(horizontal: skin.classic ? 3 * pixel : 4),
                         child: ExcludeSemantics(
                           child: Text(
                             title,

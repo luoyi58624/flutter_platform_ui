@@ -195,7 +195,7 @@ class _PrintState extends State<_PrintSheet> {
       value: _bounds[i],
       maxLength: 10,
       error: _mode == .span && (page < 1 || page > widget.count || _page(0) > _page(1)),
-      style: d == null ? null : .new(height: d.y(12), minHeight: 0),
+      style: d?.editStyle,
       onFocus: (_) {
         if (_mode != .span) setState(() => _mode = .span);
       },

@@ -27,6 +27,15 @@ class DialogUnits(final double dpi, final int width, final int height) {
   double y(int n) => (n * height / 8).round() / dpi;
   double get editHeight => y(10) + (dpi < 1.5 ? 3 / dpi : 0);
 
+  /// 标准 12 DLU 单行 EDIT。EM_GETRECT 量到的左、上、右留白为固定物理像素，
+  /// 正文和选区只占一行系统字高，多余空间在下方，而不是把文字在整个框里居中。
+  Style get editStyle => .new(
+    minHeight: 0,
+    height: y(12),
+    lineHeight: height / (12 * dpi),
+    padding: .fromLTRB(4 / dpi, 3 / dpi, 5 / dpi, (y(12) - (height + 3) / dpi).clamp(0.0, double.infinity)),
+  );
+
   /// 控件的左上角和尺寸按各自的 DLU 单独取整，避免缩放后使相邻编辑框错位。
   Widget slot(int left, int top, int w, Widget child, {int? h}) =>
       Positioned(left: x(left), top: y(top), width: x(w), height: h == null ? null : y(h), child: child);
@@ -34,8 +43,11 @@ class DialogUnits(final double dpi, final int width, final int height) {
   /// 确认按钮蓝框只表示默认动作，不夺走编辑框的焦点。
   Style buttonStyle(ControlSkin skin, {int columns = 48, bool primary = false}) => .new(
     minWidth: 0,
-    width: x(columns),
-    height: y(14),
+    minHeight: 0,
+    // Win32 按钮的可见外框比模板边界向内缩一个物理像素。
+    margin: .all(1 / dpi),
+    width: x(columns) - 2 / dpi,
+    height: y(14) - 2 / dpi,
     padding: .zero,
     border: primary ? .all(borderWidth: 2, borderColor: skin.hotEdge) : null,
   );

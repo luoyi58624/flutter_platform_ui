@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_ui/win_ui.dart';
 
+import '../support/pixels.dart';
 import '../support/stage.dart';
 
 void main() {
@@ -66,6 +67,54 @@ void main() {
     await t.sendKeyUpEvent(.altLeft);
     await t.pumpAndSettle();
   }
+
+  testWidgets('175% 查找框按 EM_GETRECT 保留 4、3 物理像素起点，选区高 28，按钮缩进一个像素', (t) async {
+    addTearDown(t.view.reset);
+    const dpi = 1.75;
+    t.view.devicePixelRatio = dpi;
+    t.view.physicalSize = const Size(790, 620) * dpi;
+    final boundary = GlobalKey();
+    final editor = GlobalKey<InputState>();
+    await t.pumpWidget(
+      RepaintBoundary(
+        key: boundary,
+        child: WinStage.build(
+          Column(
+            mainAxisSize: .min,
+            children: [
+              WinInput(key: editor),
+              Builder(
+                builder: (context) => WinButton(
+                  child: '查找',
+                  onTap: (_) => WinFindReplaceDialog.show(
+                    context,
+                    editor: editor.currentState!,
+                    search: WinTextSearch(term: '   '),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          animations: false,
+        ),
+      ),
+    );
+    await t.tap(find.byType(WinButton));
+    await t.pumpAndSettle();
+    final bounds = t.getRect(find.byType(WinDialog)).deflate(1);
+    final left = (bounds.left * dpi).round();
+    final top = ((bounds.top + 30) * dpi).round();
+    final pixels = await Pixels.read(t, boundary);
+    pixels.check(left + 156, top + 28, 0xffffff);
+    pixels.check(left + 157, top + 27, 0xffffff);
+    pixels.check(left + 157, top + 28, 0x0078d7);
+    pixels.check(left + 157, top + 55, 0x0078d7);
+    pixels.check(left + 157, top + 56, 0xffffff);
+    pixels.check(left + 618, top + 19, 0xf0f0f0);
+    pixels.check(left + 619, top + 19, 0x0078d7);
+    await t.sendKeyEvent(.escape);
+    await t.pumpAndSettle();
+  }, variant: TargetPlatformVariant.only(.windows));
 
   testWidgets('FindTextW 和 ReplaceTextW 的客户区尺寸，Enter 不丢焦点，F3 在同一份正文中前进', (t) async {
     addTearDown(t.view.reset);

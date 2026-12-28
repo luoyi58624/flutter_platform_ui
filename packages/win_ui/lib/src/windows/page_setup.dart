@@ -135,7 +135,7 @@ class _PageSetupState extends State<_PageSetup> {
     value: _text[i],
     maxLength: 6,
     error: _bad.contains(i),
-    style: d == null ? null : .new(height: d.y(12), minHeight: 0),
+    style: d?.editStyle,
     onChanged: (v) => _change(() => _text[i] = v),
     onSubmitted: (_) => _accept(),
   );

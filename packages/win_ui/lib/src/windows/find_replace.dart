@@ -141,7 +141,7 @@ class _FindState extends State<_FindPanel> {
       autofocus: !second,
       focusNode: _focus[second ? 1 : 0],
       value: second ? search.replacement : search.term,
-      style: d == null ? null : .new(minHeight: 0, height: d.y(12)),
+      style: d?.editStyle,
       onChanged: (v) => _edit(() {
         if (second) {
           search.replacement = v;

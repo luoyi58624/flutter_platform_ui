@@ -26,13 +26,17 @@ void main() {
 
   testWidgets('分组框标题顺应方向，属性行共享标签列，编辑器能独立交互', (t) async {
     var taps = 0;
+    addTearDown(t.view.reset);
     for (final (rtl, fluent) in [(false, false), (true, false), (false, true), (true, true)]) {
+      final dpi = rtl ? 1.75 : 1.0;
+      t.view.devicePixelRatio = dpi;
+      t.view.physicalSize = const Size(800, 600) * dpi;
       await t.pumpWidget(
         WinStage.build(
           WinGroupBox(
             title: '服务',
             child: Column(
-              mainAxisSize: MainAxisSize.min,
+              mainAxisSize: .min,
               children: [
                 const WinPropertyRow('服务名称', 'Spooler'),
                 const WinPropertyRow('PID', 2272),
@@ -49,8 +53,8 @@ void main() {
       await t.pumpAndSettle();
       final box = t.getRect(find.byType(WinGroupBox));
       final title = t.getRect(find.text('服务'));
-      // PageSetupDlgW 和 ChooseFontW 的 Win10 组框标题均距起始边约 8 像素。
-      expect(rtl ? box.right - title.right : title.left - box.left, closeTo(fluent ? 12 : 8, .01));
+      // Win10 组框标题距起始边固定 8 个物理像素，设置页仍按逻辑像素布局。
+      expect(rtl ? box.right - title.right : title.left - box.left, closeTo(fluent ? 12 : 8 / dpi, .01));
       expect(find.bySemanticsLabel('服务'), findsOne);
       expect(t.getTopLeft(find.text('Spooler')).dx, t.getTopLeft(find.text('2272')).dx);
       expect(t.getTopLeft(find.text('Spooler')).dy, t.getTopLeft(find.text('服务名称')).dy);
