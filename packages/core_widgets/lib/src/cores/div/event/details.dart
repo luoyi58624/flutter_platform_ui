@@ -142,6 +142,27 @@ sealed class MotionEventDetails({
   @override
   PointerEvent get pointerEvent => originalEvent;
 
+  /// 滚动条、正文滚动等在手势胜出后显式锁住鼠标，返回交给该活动收尾的释放函数。
+  /// 普通 eager 只决定当前指针的归属，不影响其他命中；触摸与触控板不申请鼠标锁。
+  @internal
+  VoidCallback? lockMouseDrag() {
+    final owner = _source?._render;
+    final input = originalEvent;
+    if (owner == null || input.kind != .mouse) return null;
+    final view = input.viewId, device = input.device;
+    DragPointerLock.claim(owner, viewId: view);
+    // 普通绑定的设备移除只经过 PointerRouter，不经过按下路径。独立根已统一处理。
+    final stop = EventEngin.ownsView(view)
+        ? null
+        : EventEngin.observe((event) {
+            if (event is PointerRemovedEvent && event.device == device) EventInput.cancelDevices(view, event);
+          }, viewId: view);
+    return () {
+      stop?.call();
+      DragPointerLock.release(owner);
+    };
+  }
+
   /// 尚未消费的全局位移。
   Offset get remainingDelta => _remaining;
   Offset _remaining = remainingDelta ?? delta;

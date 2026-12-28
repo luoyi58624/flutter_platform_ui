@@ -188,8 +188,11 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
       return;
     }
     final grab = onThumb ? ((main - start) / _painter.thumbLength).clamp(0.0, 1.0) : .5;
+    final unlock = event.lockMouseDrag();
     late final _ThumbDrag drag;
     drag = _ThumbDrag(position, event.pointer, grab, () {
+      // 卸载或禁用时 _drag 会先被清空，活动收尾仍须解锁。
+      unlock?.call();
       if (_drag != drag) return;
       _drag = null;
       _style();

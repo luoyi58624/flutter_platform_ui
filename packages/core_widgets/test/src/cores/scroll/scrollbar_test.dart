@@ -1,5 +1,6 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/src/cores/div/event/drag_pointer_lock.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -25,6 +26,73 @@ void main() {
     );
     await tester.pump();
   }
+
+  testWidgets('普通绑定拖动滑块，取消或程序接管都在原地恢复正文光标', (tester) async {
+    final driver = ScrollDriver();
+    addTearDown(driver.dispose);
+    var enters = 0;
+    await mount(
+      tester,
+      Scroll.single(
+        controller: driver,
+        scrollbar: visible,
+        child: SizedBox(
+          height: 1000,
+          child: Div(
+            event: .new(cursor: SystemMouseCursors.text, onPointerEnter: (_) => enters++),
+          ),
+        ),
+      ),
+    );
+    final mouse = await tester.createGesture(kind: .mouse, pointer: 1);
+    addTearDown(mouse.removePointer);
+    final thumb = tester.getTopRight(bars) + const Offset(-3, 10);
+    await mouse.addPointer(location: thumb);
+    for (final cancel in [false, true]) {
+      await mouse.moveTo(thumb);
+      await mouse.down(thumb);
+      final before = enters;
+      await mouse.moveTo(tester.getCenter(bars));
+      await tester.pump();
+      expect(enters, before);
+      expect(tester.binding.mouseTracker.debugDeviceActiveCursor(1), MouseCursor.uncontrolled);
+      if (cancel) {
+        await mouse.cancel();
+      } else {
+        driver.jumpTo(0);
+      }
+      await tester.pump();
+      expect(enters, before + 1);
+      expect(tester.binding.mouseTracker.debugDeviceActiveCursor(1), SystemMouseCursors.text);
+      if (!cancel) await mouse.up();
+    }
+  });
+
+  testWidgets('触摸滑块不锁鼠标，鼠标按轨道跳转后设备移除也要结束拖动', (tester) async {
+    final controller = ScrollDriver();
+    addTearDown(controller.dispose);
+    await mount(
+      tester,
+      Scroll.single(
+        controller: controller,
+        scrollbar: const .new(alwaysVisible: true, trackTap: .jump),
+        child: const SizedBox(height: 1000),
+      ),
+    );
+    final touch = await tester.startGesture(tester.getTopRight(bars) + const Offset(-3, 10));
+    expect(controller.position.motion, ScrollMotion.thumb);
+    expect(DragPointerLock.isActive, isFalse);
+    await touch.up();
+    final track = tester.getRect(bars).centerRight - const Offset(3, 0);
+    final mouse = await tester.createGesture(kind: .mouse);
+    await mouse.addPointer(location: track);
+    await mouse.down(track);
+    expect(DragPointerLock.isActive, isTrue);
+    await mouse.removePointer();
+    await tester.pump();
+    expect(DragPointerLock.isActive, isFalse);
+    expect(controller.position.motion, ScrollMotion.idle);
+  });
 
   testWidgets('原地切换滑块形状和默认圆角不影响命中、位置和拖动', (tester) async {
     final controller = ScrollDriver();
@@ -156,7 +224,9 @@ void main() {
         child: const SizedBox(height: 3000),
       ),
     );
-    await tester.tapAt(tester.getRect(bars).centerRight - const Offset(5, 0), kind: .mouse);
+    final mouse = await tester.startGesture(tester.getRect(bars).centerRight - const Offset(5, 0), kind: .mouse);
+    expect(DragPointerLock.isActive, isFalse);
+    await mouse.up();
     await tester.pumpAndSettle();
     expect(controller.offset, closeTo(160, .01));
   });
@@ -331,6 +401,7 @@ void main() {
     expect(bars, findsOneWidget);
     await show(const NoScrollbar());
     expect(bars, findsNothing);
+    expect(DragPointerLock.isActive, isFalse);
     await show(const .new(alwaysVisible: true, interactive: false));
     final thumb = tester.getTopRight(bars) + const Offset(-3, 10);
     await tester.tapAt(thumb, kind: .mouse);

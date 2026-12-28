@@ -179,7 +179,7 @@ final class _ScrollInput {
     _drag = target;
     _cancelled = false;
     _lastMotion = e.timeStamp;
-    _id = target._startDrag(e.pointerEvent.kind);
+    _id = target._startDrag(e);
     if (_includeStart && down?.pointer == e.pointer && delta != 0 && _id == target._generation) target._dragBy(delta);
   }
 

@@ -95,6 +95,29 @@ void main() {
     return (x, y);
   }
 
+  testWidgets('允许鼠标拖动正文时，只在滚动胜出后锁光标，按下和取消不锁', (tester) async {
+    final (_, y) = await mount(
+      tester,
+      devices: {.mouse},
+      body: const .new(cursor: SystemMouseCursors.click),
+    );
+    final point = tester.getCenter(view);
+    final mouse = await tester.createGesture(kind: .mouse, pointer: 1);
+    addTearDown(mouse.removePointer);
+    final tracker = tester.binding.mouseTracker;
+    await mouse.addPointer(location: point);
+    await mouse.down(point);
+    await tester.pump();
+    expect(tracker.debugDeviceActiveCursor(1), SystemMouseCursors.click);
+    await mouse.moveBy(const .new(0, -40));
+    await tester.pump();
+    expect(y.offset, greaterThan(0));
+    expect(tracker.debugDeviceActiveCursor(1), MouseCursor.uncontrolled);
+    await mouse.cancel();
+    await tester.pumpAndSettle();
+    expect(tracker.debugDeviceActiveCursor(1), SystemMouseCursors.click);
+  });
+
   testWidgets('平滑横滚只合并帧尾悬停，真实移鼠和按下仍然命中正文', (tester) async {
     var enters = 0, exits = 0, downs = 0;
     final (x, y) = await mount(

@@ -8,6 +8,10 @@ mixin EventInputBinding on RendererBinding {
   /// 查询期间只收集实际几何，不再追加组件树的输入目标。
   @override
   void hitTestInView(HitTestResult result, Offset position, int viewId) {
+    if (DragPointerLock.blocksView(viewId) && _views.contains(viewId)) {
+      result.add(HitTestEntry(dragPointerLockBarrier));
+      return;
+    }
     final previous = EventInput.collecting;
     EventInput.collecting = _views.contains(viewId);
     try {

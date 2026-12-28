@@ -37,6 +37,8 @@ Windows 的[平滑滚轮](internal/smooth_pointer_scroll.dart)只在帧尾把静
 
 ## 拖动接力
 
+鼠标抓住滑块（包括 `.jump` 轨道定位）或在允许鼠标拖动的正文中赢得滚动手势后，显式申请[拖动指针锁](../div/event/drag_pointer_lock.dart)。已按下的指针沿原路线继续拖动，新命中不能让途经元素亮起或改写光标。松手、取消、设备移除或活动被接管时解锁，按当前位置恢复悬停。普通 `eagerGesture()` 只独占当前指针，不申请此锁；翻页点击、触摸和触控板也不锁鼠标。
+
 同轴列表只在起手已贴边时把拖动交给仍有行程的外层。一旦某层开始滚动，反向移动和松手惯性仍归它。连续滚轮在同一输入区域保持接收权，移出区域或停顿约 500 毫秒后重新选择。
 
 需要多层分摊同一笔位移时，用 `NestedScroll` 注册 `NestedScrollParent`。正文前从外向内调用 `onNestedPreScroll`，正文走不完的余量从内向外交给 `onNestedPostScroll`，两者都返回**消费量**。松手时 `onNestedPreFling` 返回**剩余速度**。反向列表可在 `onNestedScrollStartFrom` 读取实际方向。

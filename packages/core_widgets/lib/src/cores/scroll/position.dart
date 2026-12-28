@@ -480,9 +480,9 @@ final class ScrollHostPosition extends ChangeNotifier {
   }
 
   /// 新序列持有唯一代号；回调里发出的同步跳转可使该代号立即失效。
-  int _startDrag(PointerDeviceKind kind) {
-    _dragBlocksHits = kind != .trackpad;
-    final id = begin(.drag);
+  int _startDrag(DragEventDetails event) {
+    _dragBlocksHits = event.pointerEvent.kind != .trackpad;
+    final id = begin(.drag, onStop: event.lockMouseDrag());
     if (id != _generation) return id;
     _chain = _buildChain();
     _chain?.start(this, .touchDrag);
