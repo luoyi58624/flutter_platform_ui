@@ -1,6 +1,6 @@
 # StyleEngin 计划审核稿
 
-> 以下保留实施前的审核意见和基线代码位置。当前入口及验收证据见[实施记录](README.md)。
+> 这是历史提案，保留当时的类名与行号。其中“首版只提供静态入口”的建议不是现行决定，实例 API 已交付。当前源码见[迁移对照](migration.md)，验收见[实施记录](README.md)。
 
 2026-12-27 · 审核基线 `dev@7b31313` · **建议有条件通过架构方案，重订性能验收条件。**
 
@@ -37,7 +37,7 @@
 
 ### 2.1 抽出解析器能减少多少工作
 
-沿 [RenderDiv._reresolve](../../../packages/core_widgets/lib/src/cores/div/render/div.dart#L889) → [CascadeTick.tick](../../../packages/core_widgets/lib/src/cores/div/style/internal/cascade/tick.dart#L59) → [StyleResolver.resolve](../../../packages/core_widgets/lib/src/cores/div/style/cascade/resolver.dart#L34) 跟一次固定宽高首挂，当前每个节点已经只求一次目标。将调用移出 tick 可以明确职责，单凭这项改动没有减少求值次数。
+沿 `RenderDiv._reresolve`（`render/div.dart:889`）→ `CascadeTick.tick`（`style/cascade/tick.dart:59`）→ `StyleResolver.resolve`（`style/cascade/resolver.dart:34`）跟一次固定宽高首挂，审核基线每个节点已经只求一次目标。将调用移出 tick 可以明确职责，单凭这项改动没有减少求值次数。[当前首挂流程](../../../packages/core_widgets/lib/src/cores/div/element/README.md)
 
 本次审阅用现有 [first_mount_test.dart](../../../packages/benchmarks/test/src/cores/div/first_mount/first_mount_test.dart) 做了一次 Windows Debug/JIT 正序诊断。设置 `MOUNT_PAIR=sized`、`MOUNT_N=64`，固定 48 × 8，复用预建的常量 Widget，每轮新挂节点，取 15 次整批 pump 的中位数。
 
@@ -47,15 +47,15 @@
 
 该批 Div 共执行了 64 次级联、64 次结果构建和 64 次布局，事件派发器、焦点资源、动画驱动和变量源均为 0。继续延迟这些资源的创建，对这组输入没有收益。**2.94 不能与原稿的 1.35 直接比较**，后者要求 Profile AOT、同轮空树校正和置信区间。本次堆采样超时，没有有效的新留存数据。
 
-[StyleSpec](../../../packages/core_widgets/lib/src/cores/div/style/cascade/spec.dart#L26) 已按声明对象身份缓存。相同 const 声明可以命中缓存，逐行新建的等值声明仍可能重复校验、扫描和构建。原稿在另一组 48 个定尺寸纯色盒的 Debug 试验中观察到新建慢 26.7%–36.8%，其中包含构造和缓存未命中等多项成本。这个比例不能当成抽出引擎的预计收益。
+[StyleSpec](../../../packages/core_widgets/lib/src/cores/div/style/engin/spec.dart) 已按声明对象身份缓存。相同 const 声明可以命中缓存，逐行新建的等值声明仍可能重复校验、扫描和构建。原稿在另一组 48 个定尺寸纯色盒的 Debug 试验中观察到新建慢 26.7%–36.8%，其中包含构造和缓存未命中等多项成本。这个比例不能当成抽出引擎的预计收益。
 
 ### 2.2 “同批一次”还缺少跨通道的合并规则
 
-[父级提交](../../../packages/core_widgets/lib/src/cores/div/render/div.dart#L974)先传播变量，再由 [DamageRouter](../../../packages/core_widgets/lib/src/cores/div/style/internal/damage.dart) 传播可继承字段。存在以下静态可见的重复求值风险，需要新增持久测试确认。
+基线的父级提交（`render/div.dart:974`）先传播变量，再由 `DamageRouter` 传播可继承字段。存在以下静态可见的重复求值风险，需要新增持久测试确认。
 
 1. 父级同一次提交把 `vars[#x]` 从 1 改为 2，正文颜色从红改为蓝。
-2. 子级继承颜色，声明 `onHover: Style(vars: {#x: 3})`，当前未悬停。变量路径的 [hasVariantVarsOf](../../../packages/core_widgets/lib/src/cores/div/style/cascade/spec.dart#L96) 会命中，触发一次完整求值。
-3. 颜色路径随后进入 [reresolveFromInheritance](../../../packages/core_widgets/lib/src/cores/div/render/div.dart#L1100)，可能再次求值。第二次还可能带来继承的主题动画信息，直接跳过会丢语义。
+2. 子级继承颜色，声明 `onHover: Style(vars: {#x: 3})`，当前未悬停。变量路径的 [hasVariantVarsOf](../../../packages/core_widgets/lib/src/styles/style/variants.dart) 会命中，触发一次完整求值。
+3. 颜色路径随后进入 `reresolveFromInheritance`（`render/div.dart:1100`），可能再次求值。第二次还可能带来继承的主题动画信息，直接跳过会丢语义。
 
 **同批指父级的一次提交。** 在访问同一个直接继承子节点前，收齐新父快照、变量变化、有效继承字段及主题动画掩码。若子级只收到变量变化且没有变体变量，保留现有局部合并路径。需要完整求值时最多执行一次，再按实际变化分别通知。被遮挡的字段可以停止向下传播，但该子节点仍须能取得最新父值。
 
@@ -63,10 +63,10 @@
 
 ### 2.3 独立渲染需要完整的输入
 
-[paint](../../../packages/core_widgets/lib/src/cores/div/render/div.dart#L1540) 回读原始 `options.pixelSnap`，[TextEngine](../../../packages/core_widgets/lib/src/cores/div/text/engine.dart#L261) 回读 `textOptions`。只把现有结果传给手工盒子会丢失信息。原稿已经识别了这个问题，建议把迁移决策提前到公开入口定型前。
+`paint`（`render/div.dart:1540`） 回读原始 `options.pixelSnap`，`TextEngine`（`text/engine.dart:261`） 回读 `textOptions`。只把现有结果传给手工盒子会丢失信息。原稿已经识别了这个问题，建议把迁移决策提前到公开入口定型前。
 
 - **采用完整结果相等、继承部分单独比较。** 本地选项、userSelect 和本地选区贡献参与完整结果的相等与 hashCode，按各自规则传播。不得把原始 Style 或宿主引用塞回结果。同步检查清空、复制、生成代码、缓存键、图标、选择与编辑器读者。
-- [options_test.dart](../../../packages/core_widgets/test/src/cores/div/style/options_test.dart#L36) 明确要求仅 pixelSnap 不同的结果相等。这是能被外部观察到的语义变化，单独提交迁移说明与替代断言。只改像素对齐应更新绘制、无需重新布局，后代不继承该开关。只改文字基线时验证实际排版输出。
+- 基线 `style/options_test.dart:36` 明确要求仅 pixelSnap 不同的结果相等（[现行语义](migration.md#完整快照的比较)）。这是能被外部观察到的语义变化，单独提交迁移说明与替代断言。只改像素对齐应更新绘制、无需重新布局，后代不继承该开关。只改文字基线时验证实际排版输出。
 - **分开目标、当前帧和布局尺寸。** 无动画时目标与当前帧共用同一对象。父级传递当前帧结果。宽度从 100 过渡到 auto 后，改变子内容仍可改变最终尺寸。引擎不测量盒子，渲染测量结果只用于当前过渡。
 
 ## 3. 哪些边界必须守住

@@ -1,6 +1,8 @@
-# StyleEngin 拆分：实施与验收
+# Div 拆分：实施与验收
 
-**[原计划](PLAN.md#2-持续更新状态从外面送进来)要求引擎能持续更新，[审核稿](REVIEW.md)第 1 节建议首版只交付两个静态入口。** `0f58621c` 只实现了后者；`ca3ee238` 补齐实例，把原来在 `StyleSpec.resolve` 里的求值移回 [StyleEngin](../../../packages/core_widgets/lib/src/cores/div/style/engin/engin.dart)。审核基线 `7b31313`，本轮从 `dbe89d36` 开始。
+**跟一个普通节点，从 [DivElement.createBox](../../../packages/core_widgets/lib/src/cores/div/element/style.dart) 开始。读独立引擎，从 [style/index.dart](../../../packages/core_widgets/lib/src/cores/div/style/index.dart) 开始。** [五步跟读一个 100 × 100 的盒子](../../../packages/core_widgets/lib/src/cores/div/element/README.md) · [旧路径与破坏性变更](migration.md) · [体积对账](SIZE.md)
+
+`DivElement` 在建盒前读环境、父级当前帧和状态，调用 `StyleEngin.evaluate` 求目标，需要入场才合成第一帧。`RenderDiv` 常驻的是**当前已解析帧**，没有 `Style`、`Event` 声明、样式父链或时间线。向 `auto` 过渡时，盒子临时接收一次布局测量请求，消费、取消或离树后就清除。`StyleEngin` 的实例 API 已交付；普通 Div 复用求值逻辑，不额外实例化引擎。
 
 只改输入、读取结果不需要 RenderBox、事件根或代替 RenderBox 的 Host 接口。下面四行放在能读取环境依赖的阶段：
 
@@ -11,10 +13,6 @@ engine.selected = true;
 assert(engine.value.box.width == null); // 清除固定宽度，哪一帧多宽由布局决定。
 ```
 
-只算一次用 `resolve` 或 `resolveWith`。普通 Div 本身就有输入，不为每个节点另存一份实例。结构验证和[性能实测](../../../packages/benchmarks/test/src/cores/div/first_mount/style_engin/CURRENT.md)分别报告：功能可用，UI 回归尚未通过校准。
-
-读引擎从 [div/style/index.dart](../../../packages/core_widgets/lib/src/cores/div/style/index.dart) 第一条导出进入 [engin/](../../../packages/core_widgets/lib/src/cores/div/style/engin/README.md)。沿计划里的旧文件名查源码？看[旧路径 → 当前实现](migration.md#按旧计划找当前源码)。从一行 Div 出发？看[48 × 8 的四个断点](../../../packages/core_widgets/lib/src/cores/div/style/README.md)。
-
 ## 先选使用方式
 
 | 你手上已经有什么 | 入口 | 可运行证据 |
@@ -24,48 +22,124 @@ assert(engine.value.box.width == null); // 清除固定宽度，哪一帧多宽�
 | 一只需要接收事件的 RenderBox | [EventEngin](../../../packages/core_widgets/lib/src/cores/div/event/README.md)，宿主负责命中、焦点和生命周期 | [独立按压、键盘和取消](../../../packages/core_widgets/test/src/cores/div/event/dispatcher_public_api_test.dart)，不创建 Div |
 | 当前帧的完整样式 | [RenderDiv.resolved → applyStyle](../../../packages/core_widgets/lib/src/cores/div/render/div.dart)，直接作为子 RenderBox | [普通代理盒](../../../packages/core_widgets/test/src/cores/div/render/resolved_test.dart) 只传字面量快照；[离树、换父和释放](../../../packages/core_widgets/test/src/cores/div/render/resolved_boundary_test.dart) |
 | 想自己把三者串起来 | [手工开关](../../../example/lib/main_engines.dart)：父盒接输入，子盒消费帧 | [按压、取消、选中和拆除](../../../example/test/src/pages/event_test.dart)，不用 Div |
-| 需要事件、父级、主题、过渡一起工作 | 沿用 [Div](../../../packages/core_widgets/lib/src/cores/div/div.dart) 和原有构造器 | [组合输入](../../../packages/core_widgets/test/src/cores/div/style/internal/state/inputs_test.dart)、[时序](../../../packages/core_widgets/test/src/cores/div/style/internal/animation/snapshot_test.dart) |
+| 需要环境、事件、继承、动画一起工作 | 使用 [Div](../../../packages/core_widgets/lib/src/cores/div/div.dart)；从 `Div.of(context).element` 或自身 Key 读取 [DivElement](../../../packages/core_widgets/lib/src/cores/div/element/element.dart) | [组件输入](../../../packages/core_widgets/test/src/cores/div/element/inputs_test.dart)、[首帧与通知](../../../packages/core_widgets/test/src/cores/div/element/public_api_test.dart)、[目标和当前帧示例](../../lib/examples/div/element.dart) |
 
-**从一行声明读源码**：在 [engin.dart](../../../packages/core_widgets/lib/src/cores/div/style/engin/engin.dart) 找 `evaluate`。一次性解析、实例更新和 Div 都从这里继承父值，按[声明优先级](../../../packages/core_widgets/lib/src/styles/style/variants.dart)把[非空字段](../../../packages/core_widgets/lib/src/cores/div/style/engin/spec.dart)写入 [ResolvedStyle](../../../packages/core_widgets/lib/src/styles/style/resolved.dart)。要跟踪 `width`，看[声明读取、覆盖和结果缓存](../../../packages/core_widgets/lib/src/cores/div/style/engin/README.md)；要跟踪什么时候布局或重绘，看[组合层](../../../packages/core_widgets/lib/src/cores/div/style/README.md)。[文档示例](../../lib/examples/div/engines.dart)让 Flutter 和 RenderDiv 使用同一份结果，不需要 Div。
+[无需 Div 的组合回归](../../../packages/core_widgets/test/src/cores/div/render/independent_test.dart) 把三个公开入口接到一个真实盒子，送入指针，验证悬停、按下、选中与解绑。[传递依赖检查](../../../packages/core_widgets/test/imports_test.dart) 分别从三个入口遍历本包的导入、导出、条件分支与 part。聚合导出不是引擎之间的依赖。
 
-- **环境和交互都是输入。** 不保存 context，不自动找父盒。`resolve`、实例构造和 `update` 按声明读取明暗和断点；`resolveWith` 的两个环境参数都必传。实例保留七种交互事实，按需重新求值。`e8193921` 修复嵌套声明的空算：只有 `onSelected.onHover` 时，未选中先悬停，组合与实例合计求值次数由 2 降到 0；选中后两边各算一次。
-- **结果不是布局。** `'auto'` 清除已声明宽度，百分比保留比例。目标、当前帧、布局尺寸分开；无动画时前两个共用同一对象。过渡用的 auto 测量只在渲染侧，取消或换代会撤销。`RenderDiv.resolved` 不读取组合层输入、不建动画时钟，不会把两帧自动补间。
-- **解耦的边界。** [依赖检查](../../../packages/core_widgets/test/imports_test.dart) 从两个引擎实现入口追踪包内 import、export、条件分支和 part；公共聚合导出另测。RenderDiv 仍有原来的声明构造器和事件兼容行为，独立的是快照模式的运行行为，不承诺整个渲染库能在删除事件目录后编译。两种输入终身互斥，发布模式也会拒绝混用。
-- **兼容性变化。** 本地绘制、文字、选区和 userSelect 进入完整快照及相等比较。仅关心继承时改用 `inheritedValuesDiffer`。详见[迁移说明](migration.md)。
-
-## 原计划的三条路径，实际在哪里执行
+## 一次输入如何到达屏幕
 
 ```text
-一次解析：resolve(context, style) 或 resolveWith(style, …) ─┐
-持续更新：构造 / selected / setStates / update → _commit ───┼→ StyleEngin.evaluate → ResolvedStyle
-Div 组合：声明、父级当前帧、环境和交互 → _reresolve ─────────┘
-
-手工宿主：当前帧 → RenderDiv.resolved / applyStyle → 提交 → 布局或重绘
-Div 组合：目标   → 有动画才采样                    → 提交 → 布局或重绘
+StyleEngin.resolve / resolveWith ──────────────┐
+StyleEngin(...) → update / setStates / selected ├→ evaluate → 目标快照
+DivElement → 声明、逻辑父级、环境、交互 ──────────┘
+  首挂：目标 → 可选入场采样 → 直接构造唯一的 RenderDiv
+  更新：目标 → 可选时间线 → 当前帧 → 比较一次 → 本地失效 + 继承传播
+手工宿主：RenderDiv.resolved(首帧) → applyStyle(新帧) → 本地失效
 ```
 
-- **只算样式**：`ca3ee238` 将级联主体从 `StyleSpec.resolve` 搬回 [StyleEngin.evaluate](../../../packages/core_widgets/lib/src/cores/div/style/engin/engin.dart)，不是再加一次转发。实例通过 `_commit` 合批、验证输入、按命中变化求值、按结果变化通知。`2607e819` 覆盖七项布尔输入全部 128 种组合，并验证互斥规则，不只对比两个入口是否相等。
-- **只画样式**：`aec8fbfc` 将组件配置、环境和父级更新收进[包内绑定](../../../packages/core_widgets/lib/src/cores/div/render/binding.dart)。手工盒直接从 `applyStyle` 到 `_commitResolved`。只有声明组合模式才从[时间线](../../../packages/core_widgets/lib/src/cores/div/render/timeline.dart)向引擎要目标，逐帧采样不重新求值。两种路径不会争抢输出。
-- **按需接入事件**：在[组合方](../../../packages/core_widgets/lib/src/cores/div/render/input.dart)根据声明与读者决定是否需要事件派发器。独立事件入口不依赖样式；独立样式不要求注册输入根。[独立开关](../../../example/lib/main_engines.dart)中 `input.onTapChanged` 传按压事实，`style.onChanged` 传当前结果。两条线可以分别断开。
+| 要查什么 | 源码与验证 |
+| --- | --- |
+| 哪些样式激活 | [StyleEngin](../../../packages/core_widgets/lib/src/cores/div/style/engin/engin.dart) → [分支顺序](../../../packages/core_widgets/lib/src/styles/style/variants.dart) → [声明读取](../../../packages/core_widgets/lib/src/cores/div/style/engin/spec.dart)。`resolve`、构造与 `update` 必传 context；`resolveWith` 必传明暗和断点宽度，不丢弃环境变体。 |
+| 换父、透明夹层或捕获的主题 | [逻辑继承](../../../packages/core_widgets/lib/src/cores/div/element/inheritance.dart) 与 [作用域](../../../packages/core_widgets/lib/src/cores/div/style/internal/dependency_scope.dart)。显式覆盖截断对应字段，变量按键更新；[换父回归](../../../packages/core_widgets/test/src/cores/div/element/inheritance_test.dart)。 |
+| 点击与焦点 | [物理命中](../../../packages/core_widgets/lib/src/cores/div/element/box.dart) → [交互状态](../../../packages/core_widgets/lib/src/cores/div/element/input.dart)、[焦点](../../../packages/core_widgets/lib/src/cores/div/focus/binding.dart)。普通空盒不分配派发器或焦点，显式语义优先；[真实焦点](../../../packages/core_widgets/test/src/cores/div/semantics/annotation_test.dart)。 |
+| `auto`、百分比与入场 | [时间线](../../../packages/core_widgets/lib/src/cores/div/element/timeline.dart) 只请求测量；[真实布局](../../../packages/core_widgets/lib/src/cores/div/render/div.dart) 给出几何。`auto` 不被写成像素目标，百分比保留比例。[同时测量两轴和测量中换值](../../../packages/core_widgets/test/src/cores/div/style/internal/animation/snapshot_test.dart)。 |
+| 换色是否重排 | [帧提交](../../../packages/core_widgets/lib/src/cores/div/render/frame.dart) 处理局部失效。[文字测试](../../../packages/core_widgets/test/src/cores/div/text/text_test.dart) 分别数盒布局和主排版器的 `layout` 调用，不能由它们推断底层段落重建次数。 |
 
-## 复现、修复与验证
+## 这次切换的顺序
+
+| 变更 | 落点 |
+| --- | --- |
+| `4bfa9dd8` | 先求值再建盒；把声明、事件集成、逻辑继承、动画和内容订阅移到组件节点，迁移调用方并删除原绑定。 |
+| `a08ee9b8` | 拆开选区、正文的反向依赖；入场第一帧在构造前确定，按需回报自然尺寸。 |
+| `8bf14047`、`bce0a5a4` | 正文实现不对外泄露。提供 `isContentClipped`、[源码阅读入口](../../../packages/core_widgets/lib/src/cores/div/README.md)和[可交互示例](../../docs/div/engines.md)。 |
+| `9b12cbfc`、`2fa8c739` | 复用文字布局输入；盒快照只记录字段组，布局和绘制策略仍由渲染层决定。 |
+| `1f5d7efc`、`67e62a87` | 直接测主排版调用，换色不重复调用 `layout`；隐式焦点语义在组件侧补齐，公开入口不再提供测试计数和编辑器接线。 |
+| `efc0d97c` | 仅靠主题切换创建的临时时间线，在最后一个字段停表时释放。[连续明暗切换](../../../packages/core_widgets/test/src/cores/div/environment_test.dart)检查下一次仍可播放。 |
+| `014b433e` | 区分声明写入与实际换绑：取消回调中重新指定旧事件也能阻止外层撤销，不丢原手势的取消通知。[引擎测试](../../../packages/core_widgets/test/src/cores/div/event/dispatch_reentrancy_test.dart)、[组件测试](../../../packages/core_widgets/test/src/cores/div/element/inputs_test.dart)。 |
+| `fd838d1f` | 纯变量变化由时间线维护目标和待测尺寸，不让继承模块写入动画终点。连续换变量不重启时钟。 |
+| `9f1b8c7e` | 节点协调卸载，输入模块负责释放。换父、退订、卸载分开验证，五个按需订阅通道维持现状。 |
+| `9d8837e3` | [只有焦点来源的重建](../../../packages/core_widgets/test/src/cores/div/event/lifecycle_contract_test.dart)不等于撤掉事件。已按需创建的输入继续复用，焦点来源消失时再释放。 |
+| `93f78c50` | 删除未被使用的裁剪探针和二次包装 Flutter `debugLayer` 的 getter，直接断言实际透明图层的复用和移除。见[体积对账](SIZE.md)。 |
+
+## 为什么这样划分职责
+
+| 位置 | 当前规则 | 容易误改的地方 |
+| --- | --- | --- |
+| [继承](../../../packages/core_widgets/lib/src/cores/div/element/inheritance.dart) → [时间线](../../../packages/core_widgets/lib/src/cores/div/element/timeline.dart) | 无变体变量时，只合并变量。已有时间线自己更新目标，并在需要时续接待测尺寸。 | 旧测量按目标身份校验。只替换目标不重新登记，会丢失 `auto` 终点；拿中间帧替换整个目标，也会改变终点。 |
+| [组件输入](../../../packages/core_widgets/lib/src/cores/div/element/input.dart) → [事件引擎](../../../packages/core_widgets/lib/src/cores/div/event/engin.dart) | 撤声明可触发同步取消。区分“最近一次写入”和“是否更换回调”：重申原声明可以打断外层撤销，仍要结清同一手势的其他取消通知。 | 测试先复现了同一对象被误当成无操作的错误。反过来，`null → null` 并非撤声明，不得提前释放只有焦点来源的输入。 |
+| [节点卸载](../../../packages/core_widgets/lib/src/cores/div/element/element.dart) | 失活可以重挂；退订只撤掉无人需要的反馈。永久卸载才依次断开焦点和继承边、解绑输入、清理时间线与订阅。 | 永久释放前先断开按压反馈。不要把仍在树上的退订改成销毁，不要让焦点的清理过程再要求重绘。 |
+
+**订阅存储没有改。** 状态、变量、正文、选区、逐帧通知是五个可空引用，不是五个预建对象。未做混合场景的留存 A/B 测量，不主张合并比现状省内存。两处职责整理的[结构对照](../../../packages/benchmarks/test/src/cores/div/first_mount/style_engin/STRUCTURE.md)不等于堆或速度结论。
+
+## 首次挂载性能
+
+本轮只记录[文档示例](../../lib/examples/div/performance.dart)里直接对照 Div 的三组：`SizedBox`、`SizedBox + ColoredBox`、`Text`。点击一次「开始测试」，每项从 `EmptyWidget` 换入 100 个新节点。清空不计时；不做预热，不丢首轮，不在计时区间遍历对象。下表对应的版本测完这六项后一起更新表格。比较 `(Div / Flutter − 1) × 100%`，正值表示 Div 较慢。
+
+[结构检查](../../../packages/benchmarks/test/src/cores/div/first_mount/matrix_test.dart) 单独跑 17 个静态场景与列表，不改上面的测试路径。宽高与底色不建可变盒、稀疏字段表、绘制控制器、交互状态源或时钟。100 行文字的主排版器各布局一次；静态组件的排版输入从 200 份降到 100 份。100 个共享宽高盒子的完整绘制效果分类从 100 次降到 0 次。以上是操作次数，**不是时间降幅**。[结构复跑入口](../../../packages/benchmarks/test/src/cores/div/first_mount/style_engin/STRUCTURE.md) · [原验收预算](budget.md)
+
+同样有 100 个盒子，工作量也不同：
+
+- **宽高**：本机 Flutter 的 `SizedBox` 直接给 `RenderConstrainedBox` 固定约束，叶子用父约束收紧即可。Div 还要确定逻辑父级和输入，查[声明缓存](../../../packages/core_widgets/lib/src/cores/div/style/engin/engin.dart)，在[简单叶子布局](../../../packages/core_widgets/lib/src/cores/div/render/div.dart)维护外框、内容原点和后代可用的百分比参照。命中缓存不等于跳过节点挂载。
+- **底色**：这个对照是 `SizedBox → ColoredBox` 两个渲染对象对一个 Div，不能把相对耗时差全部归给样式计算。
+- **文字**：两侧各有 200 个 Element、100 个渲染对象。Div 还要安装[自绘内容](../../../packages/core_widgets/lib/src/cores/div/render/content.dart)并登记[文字环境](../../../packages/core_widgets/lib/src/cores/div/text/binding.dart)。已验证静态文字只调用主排版器一次，但没有把整批差值归因到某个函数。
+
+### 这次按钮的读数
+
+Windows x64，Flutter 3.50.3 / Dart 3.14.3，`flutter_tester` Debug/JIT。两次分别用独立进程跑[同一个按钮用例](../../test/performance_test.dart)，记录首次点击时表格的三项耗时差。每项复用一个声明，切入 100 个新节点。每组固定先 Flutter、后 Div；不是轮换取优、不是扣减空树、不是多轮统计。
+
+| 相对同轮 Flutter，正数较慢 | 宽高 | 宽高 + 底色 | 文字 |
+| --- | ---: | ---: | ---: |
+| 重构前 `8cf986b1` | +131.4% | −3.8% | +80.2% |
+| 重构后 `a701a0d9` | +108.2% | −36.0% | +95.3% |
+
+同一候选在文档全量测试中也会经过这个按钮，记录为 +106.6%、−32.1%、+69.4%；集成至 `eecfdc41` 的全量测试记录为 +104.1%、−29.3%、+98.7%。**这不是第二套计时路径，也不拿它换掉上表的独立运行结果。** 单次样本中宽高、文字仍慢，文字在两次执行中波动明显。不能由此证明稳定改善或退化；未启动桌面应用，未作本次 Profile/AOT、分配总量与 GC 后留存验收。结构、功能、代码量可以分别判断，性能放行条件仍未验证。
+
+在对应提交的 `docs/` 下只运行这个按钮用例：
+
+```powershell
+flutter test --no-pub test/performance_test.dart --plain-name "打开和重建时"
+```
+
+## 本轮回归
+
+在隔离副本分别执行以下 8 个目录的全部测试，未重复累计复跑次数。以 `eecfdc41` 为起点，已纳入同期的样式选项和滚动条修复；`93f78c50` 只删除两个渲染测试探针并调整相应断言，`core_widgets` 全量在这一步之后运行。未纳入其后其他会话的工作区修改。
+
+| 测试目录 | 通过 |
+| --- | ---: |
+| `packages/core_widgets` | 3,810 |
+| `packages/benchmarks` | 53 |
+| `docs` | 37 |
+| `example` | 73 |
+| `packages/material2_ui` | 471 |
+| `packages/material2_ui/example` | 127 |
+| `packages/win_ui` | 350 |
+| `packages/win_ui/example` | 418 |
+| 合计 | **5,339** |
+
+- 静态分析在副本根目录运行 `dart analyze .`，无诊断。副本与 `93f78c50` 的受跟踪文件逐一核对，只有 `pubspec.lock` 因本地路径依赖 `el_docs` 从 0.0.1 解析为 0.0.2 而不同。没有改动仓库锁文件。
+- `packages/benchmarks` 设置 `MOUNT_N=100`、`MOUNT_MODE=shared`、`MOUNT_COUNTS=1`、`VAR_N=100`，关闭 `MOUNT_HEAP` 和 `VAR_HEAP`。与两处职责整理前的 `014b433e` 相比，42 条结构记录逐字段一致。不代表存活堆相同。
+- 本页和[迁移示例](migration.md)开头的两个 Dart 片段另用 `package:core_widgets/cores.dart` 的公开导入执行，两项通过，不计入上表。
+- `docs` 下运行 `dart tool/api.dart --check`，17 页、100 个导出、1,205 个成员。Flutter Web Release 预览和 VitePress 站点均构建成功；检查 54 个 HTML 文件、74 处预览引用和 3,291 个站内链接及锚点，没有找不到的预览或目标。这是静态产物检查，不是桌面应用实机测试。
+
+## 历史记录：不是本次候选的耗时与回归结果
+
+**[原计划](PLAN.md#2-持续更新状态从外面送进来)要求引擎能持续更新，[审核稿](REVIEW.md)第 1 节建议首版只交付两个静态入口。** `0f58621c` 只实现了后者；`ca3ee238` 补齐实例，把原来在 `StyleSpec.resolve` 里的求值移回 [StyleEngin](../../../packages/core_widgets/lib/src/cores/div/style/engin/engin.dart)。审核基线 `7b31313`，本轮从 `dbe89d36` 开始。
 
 [首个提交](../../../packages/core_widgets/test/src/cores/div/style/internal/cascade/commit_test.dart) `09148d04` 只做复现和计数，表中前三例在修复前都失败。后三例是实现实例入口后补的百节点回归。
 
 | 反例 | 原结果 | 现在 |
 |---|---|---|
-| 父红 → 子绿遮挡 → 父蓝 → 撤下绿 | 子级回到旧红 | `292c17c1` 遮挡时刷新父快照，不因被遮挡的颜色而布局；撤下后为蓝 |
+| 父红 → 子绿遮挡 → 父蓝 → 撤下绿 | 子级回到旧红 | 以前 `292c17c1` 刷新父快照；现在不缓存旧父帧，撤下时直接读父节点的蓝色 |
 | 同一读者依次只读 hasTap、isSelected、hasTap | 最后缺按压通知 | `5425f5e4` 读者集合按本次依赖更新，派发器 1 → 0 → 1；按下、释放各通知一次 |
 | 一次父提交同时改变量和颜色，子有变体变量 | 同一子两次求值、两次提交，第二次才带主题信息 | `3cd9e90f` 合并字段、变量和主题掩码，一次访问、至多一次完整求值。无关读者不重建；新提交和其他根不被挡住 |
 | 逐行新建 100 个显式空样式 | 100 次结果构建 | `269c0a6a` 共享初始快照，0 次构建，仍有 100 个真实挂载、100 次布局。[空和非空来回切换](../../../packages/core_widgets/test/src/cores/div/style/internal/cascade/commit_test.dart)四次都重新布局 |
 | 一份静态声明放到 100 个非默认父级下 | 100 份本地盒 | `0d76aedf` 只保留 1 份本地盒，宽高各 1 份尺寸，逐个父级核对文字、图标、变量。作为变体仍逐字段覆盖，不能拿整盒替换基础层 |
 | 逐行新建 100 个静态宽高声明 | 每份声明先建一张字段表 | `a4139e25` 默认继承下直接写入，0 张表。缓存仍按声明身份区分，再用作变体时首次建表。[核对表的创建时机](../../../packages/core_widgets/test/src/cores/div/style/engin/spec_test.dart)和[全部 52 个字段的结果](../../../packages/core_widgets/test/src/cores/div/style/style_test.dart) |
 
-[状态排序](../../../packages/core_widgets/test/src/cores/div/style/engin/spec_test.dart) 枚举 8,192 种原始掩码；[52 个字段](../../../packages/core_widgets/test/src/cores/div/style/engin/bit_mask_test.dart) 单独校验声明、删除、覆盖、继承、损伤及分段边界。[Web 核验](../../../packages/benchmarks/test/src/cores/div/first_mount/verify_web.dart) 在 Chrome Release 检查 60 个位置、32 组环境和交互、3 个发布模式保护。核心库、基准包、文档、根示例、两套品牌及各自示例的回归记录见下文。
 
-## 首次挂载性能
+### 历史 Profile 与检查
 
-**[100 个新节点实测](../../../packages/benchmarks/test/src/cores/div/first_mount/style_engin/CURRENT.md)**（`a4139e25`，Windows Profile，完整 UI 帧 P50）。比同轮 Flutter 慢记为正数，快记为负数：
+**[旧版 100 个新节点实测](../../../packages/benchmarks/test/src/cores/div/first_mount/style_engin/CURRENT.md)**（`a4139e25`，Windows Profile，完整 UI 帧 P50）。比同轮 Flutter 慢记为正数，快记为负数：
 
 | 每次从空树切入 | 宽高 vs SizedBox | 宽高加背景 vs SizedBox 包 ColoredBox | 单行文字 vs Text |
 |---|---:|---:|---:|
@@ -75,7 +149,7 @@ Div 组合：目标   → 有动画才采样                    → 提交 → �
 
 复用宽高的完整帧约为官方的 1.40 倍；按[原稿](budget.md)扣同轮空对照后的比值约为 1.70，超过原目标 1.35。逐行新建同值宽高的完整帧仍是官方的 **2.04 倍**。实际列表首屏、滚入各只挂 10 行，分别比官方多 17、6 µs，不能当成 100 行的成绩。13 项 UI 均未通过同版自比校准；13 项 raster 满足帧预算。[按需建表前](../../../packages/benchmarks/test/src/cores/div/first_mount/style_engin/DIRECT.md)和[最初的实例版](../../../packages/benchmarks/test/src/cores/div/first_mount/style_engin/RESULTS.md)单独保留。
 
-## 确定性检查和资源
+### 旧版回归检查和资源
 
 | 范围 | 结果 |
 |---|---:|

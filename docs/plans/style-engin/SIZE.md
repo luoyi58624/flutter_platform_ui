@@ -2,7 +2,57 @@
 
 口径见 [budget.md 第 2 节](budget.md#2-代码量基线)。使用 Git 对象计数，手写行包含注释、空行；“辅助”剔除空行和整行 `//`。沿用原稿上限，不用审核稿放宽后的口径。
 
-## 当前实现：从一次解析到持续更新
+## DivElement 切换点：声明与时间线移出渲染盒
+
+重构前为 `8cf986b1`。**仅本轮**按提交清单统计；**集成**为 `93f78c50` 的实际目录，包含并行的样式选项删除和鼠标拖动改动。两列都计入同一份目录外接线。测试探针、移出的实现和全部 part 均在统计内。
+
+| 指标 | 重构前 | 仅本轮 | 集成 | 原稿上限 |
+| --- | ---: | ---: | ---: | ---: |
+| 范围内手写文件 / 行 | 104 / 19,348 | 103 / 19,019 | 103 / 19,033 | — |
+| 范围内辅助行 | 14,395 | 14,206 | 14,219 | — |
+| 手写，包含本次范围外接线净额 | 19,348 | 18,998 | 19,012 | 19,100 |
+| 辅助，包含本次范围外接线净额 | 14,395 | 14,185 | 14,198 | 14,200 |
+| 生成文件 / 行 | 4 / 1,223 | 4 / 1,223 | 4 / 1,203 | 1,350 |
+| 手写含接线 + 生成 | 20,571 | 20,221 | 20,215 | 20,450 |
+| 手写 class 声明 | 160 | 152 | 152 | 163 |
+| [StyleEngin 入口](../../../packages/core_widgets/lib/src/cores/div/style/engin/engin.dart) | 295 | 295 | 295 | 300 |
+| [RenderDiv 主文件](../../../packages/core_widgets/lib/src/cores/div/render/div.dart) | 1,500 | 906 | 906 | 1,500 |
+| [DivElement 主文件](../../../packages/core_widgets/lib/src/cores/div/element/element.dart) | 345 | 342 | 342 | — |
+
+`93f78c50` 的辅助行只余 **2 行**，不包括后续工作区改动。合入并行改动后一度是 14,203，删除未使用的裁剪探针和二次包装 `debugLayer` 的测试入口，净减 5 行辅助代码。现在[透明度测试](../../../packages/core_widgets/test/src/cores/div/render/opacity_test.dart)与[文字测试](../../../packages/core_widgets/test/src/cores/div/text/text_test.dart)直接检查 Flutter 的真实图层，其他类型的残留层不再被过滤为 null。
+
+目录外的净额为 −21 手写 / −21 辅助。下面是全部混合文件（相对 `packages/core_widgets/lib/src/cores`），不重复扣除历史接线：
+
+| 路径 | 手写增减 | 辅助增减 |
+| --- | ---: | ---: |
+| `editable/state.dart`、`editable/view.dart`、`menu/menu.dart`、`selection/box/index.dart`（各 +1） | +4 | +4 |
+| `selection/box/selectable.dart` | −8 | −7 |
+| `selection/core/core.dart` | +25 | +16 |
+| `selection/core/participant.dart` | −68 | −55 |
+| `selection/core/types.dart` | +26 | +21 |
+
+### 职责变了多少
+
+- 包括全部 part，`div/render/` 4,284 → 3,207，`div/element/` 383 → 1,417，`div/style/` 3,674 → 3,438，`div/text/` 2,061 → 2,040。渲染目录与 Element 合起来只减少 43 行，主要变化是**谁负责求值、继承和时间线**，不是把一个大文件拆短。
+- 仅本轮 `div/event/` 3,443 → 3,447。实际创建的事件引擎多一个写入序号，未接入事件的节点不创建它。组件一侧的接线在 [input.dart](../../../packages/core_widgets/lib/src/cores/div/element/input.dart) 和 [box.dart](../../../packages/core_widgets/lib/src/cores/div/element/box.dart)。现行入口直接导出已有的 `DivElement`，撤掉 `DivRenderObserver` 和 `DivStyleBinding`，没有新增宿主协议。
+- 整个 `core_widgets/lib` 只计本次改动：手写 394 文件 / 71,839 行 → 393 文件 / 71,489 行，生成仍是 8 文件 / 1,686 行。`93f78c50` 含同期其他提交的总量为手写 393 文件 / 71,607 行、生成 8 文件 / 1,666 行。
+- 复核清单：从 `8cf986b1` 起逐次应用[实施记录](README.md#这次切换的顺序)中的运行时提交。另计 `8cf986b1`、`ce43bafc`、`ce9abbcf` 的测试及 `a701a0d9` 的导读。用 `git diff-tree --no-commit-id --no-renames -r --numstat <sha>` 查增删，用 `git ls-tree -r` 和 `git cat-file --batch` 读 Dart 文件。范围内含 `src/foundation/benchmark_probe.dart`；历史 `src/cores/style/` 和 `src/cores/event/` 的迁移文件只计算一次。
+
+### 本轮代码与验证规模
+
+从首个测试提交到 `93f78c50`，按上面的提交清单逐笔累计（文件数去重，移动计为删除和新增）。不混入并行提交，也不含单独同步并行改动的 `e206ce64`、`eecfdc41` 以及当前计划文件。这里的改动行数不是最终文件大小。
+
+| 范围 | 路径数 | 新增 | 删除 |
+| --- | ---: | ---: | ---: |
+| core_widgets/lib 下的 Dart | 67 | 2,552 | 2,902 |
+| core_widgets/test | 55 | 1,704 | 1,306 |
+| 其他包的测试 | 6 | 10 | 5 |
+| 基准 Dart | 12 | 100 | 43 |
+| 文档站示例、测试与工具 | 6 | 105 | 14 |
+| 文档站生成的示例目录 | 1 | 1 | 0 |
+| Markdown（不含本目录） | 23 | 369 | 544 |
+
+## 历史：从一次解析到持续更新
 
 | 同一职责范围 | 基线 `7b31313` | 一次解析 `0f58621c` | 实例 `0d76aedf` | 直接取值 `965e3b78` | 延后建表 `a4139e25` | 原稿上限 |
 |---|---:|---:|---:|---:|---:|---:|
@@ -36,7 +86,7 @@
 
 - [StyleEngin](../../../packages/core_widgets/lib/src/cores/div/style/engin/engin.dart) 现在持有持续更新的输入和结果，直接实现 `evaluate`。删掉 `StyleSpec.resolve`，没有给普通 Div 增加实例。[StyleSpec](../../../packages/core_widgets/lib/src/cores/div/style/engin/spec.dart) 只管稀疏声明、位图和复用：每份已编译声明增加一个可空盒子引用，不复制父快照。
 - 删除 `FieldSpec` 类、运行时元数据表和每字段的读写闭包。现有 `TransitionField` 自带继承和刷新标记，[字段读写](../../../packages/core_widgets/lib/src/cores/div/style/engin/field_spec.dart)用穷尽匹配。没有用生成代码补回被删掉的表。
-- [绑定](../../../packages/core_widgets/lib/src/cores/div/render/binding.dart)沿用包内扩展，普通调用方不再看见组件的配置、时钟、父级和环境位入口。输入与时间线是两个库内私有扩展，不产生节点对象。测试扩展也算入行数。`aec8fbfc` 单次提交主文件少 807 行，所有 Dart 实现合计只少 33 行。
+- [绑定](../../../packages/core_widgets/lib/src/cores/div/element/style.dart)沿用包内扩展，普通调用方不再看见组件的配置、时钟、父级和环境位入口。输入与时间线是两个库内私有扩展，不产生节点对象。测试扩展也算入行数。该绑定现已移入 DivElement。`aec8fbfc` 单次提交主文件少 807 行，所有 Dart 实现合计只少 33 行。
 
 ### 本轮新增的验证代码（不计入运行时上限）
 

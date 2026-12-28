@@ -1,6 +1,6 @@
 # 计算边界和行为验收
 
-> 本文保留原提案和当时的源码路径。[审核意见](REVIEW.md)建议暂缓的实例更新、重入、解绑行为已补回，见[实施记录](README.md)和[独立实例测试](../../../packages/core_widgets/test/src/cores/div/style/engin/instance_test.dart)。
+> 这是历史提案，保留当时的类名与行号。[审核意见](REVIEW.md)建议暂缓的实例更新、重入、解绑行为均有[独立实例测试](../../../packages/core_widgets/test/src/cores/div/style/engin/instance_test.dart)。当前源码见[迁移对照](migration.md)，验收见[实施记录](README.md)。
 
 [入口与示例](PLAN.md) · [性能预算](budget.md)
 
@@ -12,7 +12,7 @@
 
 | 输入序列 | 当前观察 | 处理 |
 |---|---|---|
-| 父红 → 子显式绿 → 父改蓝 → 同一子移除绿，child 为文本 | 最后是旧红，预期蓝 | **先修复。** [propagator](../../../packages/core_widgets/lib/src/cores/div/style/inheritance/propagator.dart) 剪枝跳过了缓存刷新，[RenderDiv](../../../packages/core_widgets/lib/src/cores/div/render/div.dart) 后续仍用旧的父快照。 |
+| 父红 → 子显式绿 → 父改蓝 → 同一子移除绿，child 为文本 | 最后是旧红，预期蓝 | **先修复。** 旧版 `propagator` 剪枝跳过了缓存刷新，`RenderDiv` 后续仍用旧的父快照。见[当前继承逻辑](../../../packages/core_widgets/lib/src/cores/div/element/inheritance.dart)。 |
 | 同一 ValueListenableBuilder 跨帧依次只读 `Div.of(context).hasTap → isSelected → hasTap`，无 Event，每轮鼠标按下和松开 | 按压需求/派发器为 1/1 → 0/0 → 1/0；首轮读到 true、false，末轮没有反馈 | **先修复。** [DivStateSource](../../../packages/core_widgets/lib/src/cores/div/style/internal/state/state.dart) 以历史并集判断“新增”会漏掉恢复订阅。最后一轮应为 1/1，且只收到一次 true、false。 |
 | 同时 hover + selected + dark；hover.selected 声明绿、dark 声明蓝，两个分支都给正文和 onSelection 设色 | 正文绿，选区蓝 | 普通变体按层覆盖；[选区提取](../../../packages/core_widgets/lib/src/cores/selection/core/participant.dart) 目前深度优先。按两套现状保护，统一顺序属于另一个行为变更。 |
 | 真的 RenderProxyBox 持有旧 RenderDiv，外有暗色作用域，没有 Div Widget | 基础红，显式 `setDark(true)` 后蓝；2 次级联、1 次布局；无 EventEngin | 当前手工宿主不会自动获得 Element 环境。新路径把已计算的蓝色快照直接交给盒子，期望盒内 0 次级联。 |
@@ -42,16 +42,16 @@
 
 建议读取面为 `value.options`、`value.textOptions`、`value.userSelect`、`value.selectionColor`、`value.selectionBackgroundColor`，不要求用户解包内部缓存。本地项全部缺省不分配额外对象。比较三种成本：内联可空字段对每个快照的留存、一个可空具名 record 在罕见节点的分配、缓存复用。默认先用**一个可空本地槽和类型化 getter**，没有数据时为 null；是否保留取决于实测。同步更新构造、相等、hashCode、copyWith/清空、生成文件和 `fromExisting`；`fromParent` **不复制**该槽。若生成器不支持记录，改用已有字段类型，不再发明一个类。不把 Style 本体、BuildContext、渲染节点、订阅者塞进结果。
 
-**兼容性决策，S2 前单独评审。** [options_test.dart](../../../packages/core_widgets/test/src/cores/div/style/options_test.dart) 第 36–39 行明确要求仅 pixelSnap 不同的旧级联结果相等。若继续沿用这一点，外部只比较结果就会漏掉重绘。建议让**完整输出**的相等与 hashCode 纳入本地项，而**继承投影**仍相等；作为语义变化记录迁移说明，审计集合键、缓存、生成器和所有相等早退。把原测试拆为“继承组不变、后代没得到本地项、整体结果不同、换值只重绘、非法变体仍报错”，不直接删除测试。若要求旧相等性一字不变，则必须放弃单一 ResolvedStyle 输出或另传本地项，两者不能同时承诺；不推荐靠隐式读取原 Style 绕过去。
+**兼容性决策，S2 前单独评审。** `7b31313` 的 `style/options_test.dart:36–39` 明确要求仅 pixelSnap 不同的旧级联结果相等（[现行断言](../../../packages/core_widgets/test/src/cores/div/style/options_test.dart)）。若继续沿用这一点，外部只比较结果就会漏掉重绘。建议让**完整输出**的相等与 hashCode 纳入本地项，而**继承投影**仍相等；作为语义变化记录迁移说明，审计集合键、缓存、生成器和所有相等早退。把原测试拆为“继承组不变、后代没得到本地项、整体结果不同、换值只重绘、非法变体仍报错”，不直接删除测试。若要求旧相等性一字不变，则必须放弃单一 ResolvedStyle 输出或另传本地项，两者不能同时承诺；不推荐靠隐式读取原 Style 绕过去。
 
 **必须迁走的回读**：Div 绘制和 [paint_controller](../../../packages/core_widgets/lib/src/cores/div/render/paint_controller.dart) 的 options、[TextEngine](../../../packages/core_widgets/lib/src/cores/div/text/engine.dart) 与 [Icon](../../../packages/core_widgets/lib/src/cores/icon/element.dart) 的 textOptions、[文本选择](../../../packages/core_widgets/lib/src/cores/div/text/selection.dart) 和选区参与者的 userSelect、[编辑器](../../../packages/core_widgets/lib/src/cores/editable/state.dart) 对祖先选项和过渡覆盖的查询。内容自身的 Widget 声明、选区范围、当前焦点、语义、图片资源、DPR 并不是 Style 计算结果，不混入快照。
 
 ## 3. 一份算法，两个环境入口
 
 1. 先验证声明树，编译稀疏字段和变体依赖。未命中的 onDark、onSelection、starting、关键帧也要执行已有配置检查；禁止把 options 或 textOptions 放进变体。保留现有深度保护并补边界测试。共享声明按路径应用，不能用一次全局 visited 去重掉第二条有效路径。
-2. Widget 路径只在声明（含嵌套）需要时调用 [ThemeModeProvider.isDark](../../../packages/core_widgets/lib/src/cores/div/theme_mode.dart) 和 [BreakpointProvider.matchOf](../../../packages/core_widgets/lib/src/cores/div/breakpoint.dart)。无 provider 时沿用 MediaQuery 回退；需要但环境缺失时给出可定位的错误，不默认为亮色或无断点。显式入口用给定亮暗和 BreakpointData.match，无依赖订阅。
+2. Widget 路径只在声明（含嵌套）需要时调用 [ThemeModeProvider.isDark](../../../packages/core_widgets/lib/src/cores/div/style/theme_mode.dart) 和 [BreakpointProvider.matchOf](../../../packages/core_widgets/lib/src/cores/div/style/breakpoint.dart)。无 provider 时沿用 MediaQuery 回退；需要但环境缺失时给出可定位的错误，不默认为亮色或无断点。显式入口用给定亮暗和 BreakpointData.match，无依赖订阅。
 3. 父输入只取可继承投影。应用基础声明，再按层应用所有匹配的路径；每条路径的条件必须全部成立。同层顺序为 `xs → sm → md → lg → xl → hover → tap → focusWithin → focus → focusVisible → selected → dark → disabled`。断点是可同时命中的上界，不是单选枚举。嵌套层后写覆盖；“disabled 最后”只对同层成立。
-4. 仅非 null 的声明进入字段写入。普通字段按现有 [FieldSpecs](../../../packages/core_widgets/lib/src/cores/div/style/internal/field_spec.dart) 解析。变量是独立通道；局部选项和选区有自己的比较规则。不要在热点上先 merge 一串 Style 再解析。旧 `Style.resolveEnvironment` 继续返回声明，`Style.hasFocusStyle` 保留仅 focus / focusVisible 的判据。
+4. 仅非 null 的声明进入字段写入。普通字段按现有 [FieldSpecs](../../../packages/core_widgets/lib/src/cores/div/style/engin/field_spec.dart) 解析。变量是独立通道；局部选项和选区有自己的比较规则。不要在热点上先 merge 一串 Style 再解析。旧 `Style.resolveEnvironment` 继续返回声明，`Style.hasFocusStyle` 保留仅 focus / focusVisible 的判据。
 5. 批量更新先收齐新输入，再计算一次。状态变化不命中变体时仍更新事实，但不重算目标；局部字段或父快照变化不能被状态短路挡住。先更新 value 再通知，回调内重入合并为下一轮最新输入，不递归发布中间值；等值回写停止，订阅方不得无限翻转。异常用 finally 解除更新锁；无效声明不得留下半更新状态。
 
 ## 4. 谁启动什么
@@ -74,8 +74,8 @@
 
 **三个具体接线点：**
 
-- [按压](../../../packages/core_widgets/lib/src/cores/event/tap/tap.dart)：只在需要反馈时装一个 onTapChanged。EventEngin 负责虚拟按压、延迟与取消；Div 转换成 pressed 位。不靠包装或替换用户的 onTap。纯样式解析不拥有任何输入。
-- [焦点与键盘](../../../packages/core_widgets/lib/src/cores/event/keyboard/keyboard.dart)：现有通知从当前盒沿 _keyPath 向父级找处理者。优先试验“纯 within 只观察 FocusNode；纯焦点样式在真正获得主焦点、需要向祖先派发时才确保输入入口”。完整送完 blur、清理按键后再按存活需求释放。验证没有改变空白区命中、焦点恢复、冒泡目标及顺序，否则保留已有桥接并标记性能未达标。
+- [按压](../../../packages/core_widgets/lib/src/cores/div/event/tap/tap.dart)：只在需要反馈时装一个 onTapChanged。EventEngin 负责虚拟按压、延迟与取消；Div 转换成 pressed 位。不靠包装或替换用户的 onTap。纯样式解析不拥有任何输入。
+- [焦点与键盘](../../../packages/core_widgets/lib/src/cores/div/event/keyboard/keyboard.dart)：现有通知从当前盒沿 _keyPath 向父级找处理者。优先试验“纯 within 只观察 FocusNode；纯焦点样式在真正获得主焦点、需要向祖先派发时才确保输入入口”。完整送完 blur、清理按键后再按存活需求释放。验证没有改变空白区命中、焦点恢复、冒泡目标及顺序，否则保留已有桥接并标记性能未达标。
 - **几何**：局部坐标、内容原点、真实边界测试复用 EventEngin 现有可选回调，由渲染持有者接入。变换、裁剪、圆角、margin、padding、像素平移各应用一次。pointerEvents.none、自身/后代重新允许命中、禁用表面拦截及 translucent 不能简化成同一个 bool。独立输入根和兼容 InputPath 对一次命中只能派发一次。
 
 ### 同一轮更新
@@ -105,7 +105,7 @@
 
 - **共同落点**：构造、applyStyle、继承、主题、动画都进入同一个提交实现。内部路径已有可信差异时复用；公开 applyStyle 没有 mask 时从旧 committed 和新快照比较，调用者不提供脏位。先按引用和组短路，再比较变化组。声明稀疏表只描述新声明，不能据此忽略被删除的旧字段。
 - **变化分开算**：52 个 TransitionField = 21 文字 + 5 继承盒 + 26 普通盒；其中 21 个可继承，28 个带布局影响，两者有重叠。沿用两个 30 位分段，别与 13 个状态位混在一起。本地选项、选区、变量、动画配置另比较，不能因为 changedMask 为空就全部早退。
-- **物理副作用**：沿用 [DamageRouter](../../../packages/core_widgets/lib/src/cores/div/style/internal/damage.dart) 的字段路由。尺寸/文字度量触发布局；纯色只绘制；光标和 pointerEvents 更新命中；变换与裁剪同步命中范围、语义与坐标；透明度、滤镜切换检查合成/图层；clipper、图片、描边、像素对齐和 DPR 更新各自处理旧监听及缓存。逻辑继承传播由组合方做，不让解析器标脏。不能用“全量 markNeedsLayout”兜底。
+- **物理副作用**：沿用 `DamageRouter` 的字段路由（[现行实现](../../../packages/core_widgets/lib/src/cores/div/render/frame.dart)）。尺寸/文字度量触发布局；纯色只绘制；光标和 pointerEvents 更新命中；变换与裁剪同步命中范围、语义与坐标；透明度、滤镜切换检查合成/图层；clipper、图片、描边、像素对齐和 DPR 更新各自处理旧监听及缓存。逻辑继承传播由组合方做，不让解析器标脏。不能用“全量 markNeedsLayout”兜底。
 - **首挂不能靠对象身份猜**：当前 tick 用 `identical(oldCommitted, ResolvedStyle.initial)` 判断初次提交。将来共享默认结果前改为明确的首次提交状态，否则空 → 非空会漏标脏。首次合成过滤、已有内容或预装子树、挂载前写值和重挂必须单测，不能仅凭 firstChild 为空跳过后续内容。
 - **继承只处理真实边**：组合模式逻辑父优先，缺失时才查物理最近 InheritableNode；穿过普通 RenderBox、Portal、captureAll、GlobalKey 换父、跨 view 时去旧边、建新边，避免双投递。字段、变量和按需选区通知分别传播；嵌套投递不能让另一个根的同字段被误剪枝。独立输入的 RenderDiv 拒收上游自动改写，作为显式边界；若允许在它下方接旧的组合节点，只能从其 committed 向下继承，不得倒灌到自身。
 - **手工盒子的环境来源**：不绑 Element 时，physicalPixels 沿用所属 RenderView 的 devicePixelRatio（无视图时比例 1），文字优先显式 textOptions，其次按现有渲染路径读取所属视图可用的语言和缩放。没有 Widget 时无法自动获得局部 MediaQuery、主题或 FocusScope 的覆盖；宿主需在环境变化时更新输入、使相应布局/绘制失效。不能从全局第一个 view 偷取配置。
@@ -118,13 +118,13 @@
 | 入口 / 起点 | 必须增加或保留的断言 |
 |---|---|
 | **只用 StyleEngin**（新），[旧公开 API](../../../packages/core_widgets/test/src/cores/div/style/public_api_test.dart) | 不造 RenderBox、不接输入根。手动与 context 对照亮/暗、容器与窗口；同一 context 亮→暗→亮，移除再加变体。setter、批量、更新父值、重入、回调解绑、等值不通知。 |
-| **只用 EventEngin**，[公共入口](../../../packages/core_widgets/test/src/cores/event/dispatcher_public_api_test.dart)、[真实交互](../../../example/test/src/pages/event_test.dart) | 独立 RenderBox 真实命中、业务 tap 恰一次、拖动接力、键盘激活、取消、detach/reparent/dispose。无 Style 和 Div；重绑同一盒必须失败，旧指针不能唤醒新实例。 |
+| **只用 EventEngin**，[公共入口](../../../packages/core_widgets/test/src/cores/div/event/dispatcher_public_api_test.dart)、[真实交互](../../../example/test/src/pages/event_test.dart) | 独立 RenderBox 真实命中、业务 tap 恰一次、拖动接力、键盘激活、取消、detach/reparent/dispose。无 Style 和 Div；重绑同一盒必须失败，旧指针不能唤醒新实例。 |
 | **只用 RenderDiv**，[手工宿主](../../../packages/core_widgets/test/src/cores/div/render/render_test.dart) | 用字面量 ResolvedStyle，不导入引擎类、不套 Div。创建→写值→挂接→改字→改色→改宽→换父→离树写值→重挂→释放。记录 size、绘制命令、坐标、hit test、语义、layout 次数和是否残留资源；混用入口须失败。 |
 | 单字段与组合，[级联](../../../packages/core_widgets/test/src/cores/div/style/internal/cascade/cascade_test.dart)、[选项](../../../packages/core_widgets/test/src/cores/div/style/options_test.dart) | 逐个字段做声明、覆盖、删除、等值、继承或隔离、损伤分类；枚举 13 位排序及 29/30 分段边界。比较的是固定参考值，不让新旧两侧都调用同一个新函数充当正确性证明。 |
 | [环境](../../../packages/core_widgets/test/src/cores/div/environment_test.dart)、[主题](../../../packages/core_widgets/test/src/cores/div/theme_mode_test.dart)、[多 view](../../../packages/core_widgets/test/src/cores/div/style/internal/cascade/responsive_multiview_test.dart) | 自定义断点等于/跨越上界、多个档同时命中、相同档内改变宽度、无 Provider 的 MediaQuery 回退、作用域嵌套、同帧语言与 DPR 切换。 |
-| [禁用](../../../packages/core_widgets/test/src/cores/div/disabled_test.dart)、[焦点](../../../packages/core_widgets/test/src/cores/div/element/focus_visible_test.dart)、[重入](../../../packages/core_widgets/test/src/cores/event/dispatch_reentrancy_test.dart) | 抬起前禁用父、替换事件、取消中销毁，hover 不残留，键盘/鼠标焦点环切换；按压视觉早于或晚于真实按键的情形。加减读者不篡改回调和命中。 |
+| [禁用](../../../packages/core_widgets/test/src/cores/div/disabled_test.dart)、[焦点](../../../packages/core_widgets/test/src/cores/div/element/focus_visible_test.dart)、[重入](../../../packages/core_widgets/test/src/cores/div/event/dispatch_reentrancy_test.dart) | 抬起前禁用父、替换事件、取消中销毁，hover 不残留，键盘/鼠标焦点环切换；按压视觉早于或晚于真实按键的情形。加减读者不篡改回调和命中。 |
 | [订阅清理](../../../packages/core_widgets/test/src/cores/div/style/internal/cascade/reader_cleanup_test.dart)、[变量](../../../packages/core_widgets/test/src/cores/div/style/internal/state/vars_dispatch_test.dart)、[选区](../../../packages/core_widgets/test/src/cores/selection/core/on_selection_extract_test.dart) | 遮挡解除与订阅恢复两个反例；缺键→新增→删除、混读状态和变量、父只换变量、Portal/Overlay 关闭、选区两色分别回退、userSelect.none/text/all 嵌套。 |
-| [动画](../../../packages/core_widgets/test/src/cores/div/style/internal/animation/)、[布局](../../../packages/core_widgets/test/src/cores/div/render/layout_test.dart)、[损伤](../../../packages/core_widgets/test/src/cores/div/style/internal/damage_test.dart) | 进入/退出样式、帧中重定向、主题继承不重播、auto 双向与内容变化、TickerMode、滤镜和裁剪切换、纯 paint 不 layout；原有手工宿主与 Widget 路径并行对照。 |
+| [动画](../../../packages/core_widgets/test/src/cores/div/style/internal/animation/)、[布局](../../../packages/core_widgets/test/src/cores/div/render/layout_test.dart)、[损伤](../../../packages/core_widgets/test/src/cores/div/render/frame_test.dart) | 进入/退出样式、帧中重定向、主题继承不重播、auto 双向与内容变化、TickerMode、滤镜和裁剪切换、纯 paint 不 layout；原有手工宿主与 Widget 路径并行对照。 |
 
 公共导出回归还要覆盖 Edit、Icon、Image、输入选区、菜单/浮层、Material 2 水波纹和 Windows 示例中对 RenderDiv 或 DivRenderObserver 的读取。检查所有 `runtimeType ==/!= RenderDiv` 快路径；不能用子类替换全部 Div 节点后无声失去命中矩阵、变量剪枝和鼠标优化。
 

@@ -1,6 +1,6 @@
 # StyleEngin：先算样式，再决定怎么渲染
 
-> 本文保留规划时的代码路径和提案。第 2 节的持续更新 API 与两个一次性入口均已实现，实际源码、示例和验收进度见[实施记录](README.md)。
+> 这是历史提案，保留当时的类名与行号。第 2 节的持续更新 API 与两个一次性入口均已实现。当前源码见[迁移对照](migration.md)，验收见[实施记录](README.md)。
 
 **原始设计，基线 `7b31313`。** 以下签名是当时的提案，不是发布清单。只把能用公共入口验证的独立使用方式算作解耦。
 
@@ -129,15 +129,17 @@ input.onTapChanged = (visible) => engine.setStates(pressed: visible);
 
 不要在同一个盒子上同时使用旧 `RenderDiv(event: …)` 的自动绑定和手工 EventEngin。若独立盒还要交互，最简单是像上例把输入绑在自己的 RenderProxyBox 上，由它决定命中和转发；不要假设空白 RenderDiv 会自动拦下指针。透明监听需要有命中记录但允许后方继续命中。
 
-单独使用看 [main_event.dart](../../../example/lib/main_event.dart) 和 [事件入口](../../../packages/core_widgets/lib/src/cores/event/README.md)：独立输入域须在 binding 前初始化、为相应 view 登记 root、让盒子进入命中表，随盒子 attach/detach/dispose。不能为了接样式强制全应用挂输入根：接管的 view 会改变原有 Flutter 指针派发，普通 Div 还要保留已有兼容路径。EventEngin 不需要样式；上例连线属于调用方，不是引擎之间的 import。只有按压反馈有这条线，hover、焦点、选中和禁用都不是从 onTap 推断。
+单独使用看 [main_event.dart](../../../example/lib/main_event.dart) 和 [事件入口](../../../packages/core_widgets/lib/src/cores/div/event/README.md)：独立输入域须在 binding 前初始化、为相应 view 登记 root、让盒子进入命中表，随盒子 attach/detach/dispose。不能为了接样式强制全应用挂输入根：接管的 view 会改变原有 Flutter 指针派发，普通 Div 还要保留已有兼容路径。EventEngin 不需要样式；上例连线属于调用方，不是引擎之间的 import。只有按压反馈有这条线，hover、焦点、选中和禁用都不是从 onTap 推断。
 
 ## 先认清旧入口
 
-**第一次断点只跟 `Style(width: 48, height: 8, bgColor: c)`**。沿 [createRenderObject](../../../packages/core_widgets/lib/src/cores/div/div.dart#L103) → [attach](../../../packages/core_widgets/lib/src/cores/div/render/div.dart#L1883) → [_reresolve](../../../packages/core_widgets/lib/src/cores/div/render/div.dart#L889) → [tick](../../../packages/core_widgets/lib/src/cores/div/style/internal/cascade/tick.dart#L43) → [resolve](../../../packages/core_widgets/lib/src/cores/div/style/cascade/resolver.dart#L34) → [_commitResolved](../../../packages/core_widgets/lib/src/cores/div/render/div.dart#L952) 看一遍。第二遍只改颜色，核对宽高没变、没有二次布局。最后才加 onTap 或 transition。行号对应计划基线。
+**旧版断点只跟 `Style(width: 48, height: 8, bgColor: c)`。** 以下位置只对应 `7b31313`，可按[迁移对照](migration.md)用 `git show` 查看。当前版本请走 [createBox → evaluate → 建盒](../../../packages/core_widgets/lib/src/cores/div/element/README.md)，不再从 `RenderDiv.attach` 进入。
+
+旧版：`createRenderObject`（`div.dart:103`）→ `attach`（`render/div.dart:1883`）→ `_reresolve`（同文件 889）→ `tick`（`style/cascade/tick.dart:43`）→ `resolve`（`style/cascade/resolver.dart:34`）→ `_commitResolved`（`render/div.dart:952`）。第二遍只改颜色，核对宽高没变、没有二次布局。最后才加 onTap 或 transition。
 
 1. [Div.createRenderObject / updateRenderObject](../../../packages/core_widgets/lib/src/cores/div/div.dart) 读环境与逻辑父节点。[RenderDiv.attach](../../../packages/core_widgets/lib/src/cores/div/render/div.dart) 补物理父节点后首次计算。
-2. [StyleSpec](../../../packages/core_widgets/lib/src/cores/div/style/cascade/spec.dart) 编译声明、排列变体 → [StyleResolver.resolve](../../../packages/core_widgets/lib/src/cores/div/style/cascade/resolver.dart) 得到目标 → [CascadeTick](../../../packages/core_widgets/lib/src/cores/div/style/internal/cascade/tick.dart) 处理差异和动画 → RenderDiv 提交、传播和标脏。读源码不要从 700 行的字段表开始。
-3. [EventEngin](../../../packages/core_widgets/lib/src/cores/event/engin.dart) 已有独立入口；当前还从 Div 样式目录引入调试计数器。[RenderDiv](../../../packages/core_widgets/lib/src/cores/div/render/div.dart) 在样式需要按压或焦点跟踪时也会建派发器。把 `event` 留空，不代表切断了这条联系。
+2. [StyleSpec](../../../packages/core_widgets/lib/src/cores/div/style/engin/spec.dart) 编译声明、排列变体 → `StyleResolver.resolve` 得到目标 → [CascadeTick](../../../packages/core_widgets/lib/src/cores/div/style/internal/cascade/tick.dart) 处理差异和动画 → RenderDiv 提交、传播和标脏。读源码不要从 700 行的字段表开始。
+3. [EventEngin](../../../packages/core_widgets/lib/src/cores/div/event/engin.dart) 已有独立入口；当前还从 Div 样式目录引入调试计数器。[RenderDiv](../../../packages/core_widgets/lib/src/cores/div/render/div.dart) 在样式需要按压或焦点跟踪时也会建派发器。把 `event` 留空，不代表切断了这条联系。
 4. [Style.resolveEnvironment](../../../packages/core_widgets/lib/src/styles/style/style.dart) 只返回合并后的声明，不能当最终样式。反过来，[ResolvedStyle](../../../packages/core_widgets/lib/src/styles/style/resolved.dart) 也还不是完整渲染输入：只改变本地 `textOptions.textBaseline` 就能让两个相等的旧快照画出不同的文字。
 
 ## 真正要断开的依赖
@@ -162,8 +164,8 @@ input.onTapChanged = (visible) => engine.setStates(pressed: visible);
 | 现有连接 | 拆分动作 |
 |---|---|
 | `Style → StyleResolver / StyleSpec → state.dart → RenderDiv → EventEngin` | 把纯位序、变体顺序和环境判定与 Element 订阅分开。沿用现有枚举，内部可改名 StyleState，不公开第二套状态类型；DivStateSource 仍只在有读者时创建。 |
-| `ResolvedStyle → InheritedVars → BenchmarkProbe → FocusRing 所在库 → EventEngin`；EventEngin 也反向引入该探针 | 把 [BenchmarkProbe](../../../packages/core_widgets/lib/src/cores/div/style/internal/benchmark_probe.dart) 下沉为无业务 import 的断言计数器，焦点模块在操作点写计数，不能让计数器反查焦点。只移动文件名解决不了这个环。 |
-| [StyleResolver](../../../packages/core_widgets/lib/src/cores/div/style/cascade/resolver.dart) 同时提供环境读和计算；[Style](../../../packages/core_widgets/lib/src/styles/style/style.dart) 的旧帮助方法也依赖它 | 环境选择、变体扫描放到 Style 与引擎共享的声明侧；旧帮助方法复用同一处规则。把现有 resolve 的算法并入 StyleEngin，不留同义 Resolver 外壳。 |
+| `ResolvedStyle → InheritedVars → BenchmarkProbe → FocusRing 所在库 → EventEngin`；EventEngin 也反向引入该探针 | 把 [BenchmarkProbe](../../../packages/core_widgets/lib/src/foundation/benchmark_probe.dart) 下沉为无业务 import 的断言计数器，焦点模块在操作点写计数，不能让计数器反查焦点。只移动文件名解决不了这个环。 |
+| `StyleResolver` 同时提供环境读和计算；[Style](../../../packages/core_widgets/lib/src/styles/style/style.dart) 的旧帮助方法也依赖它 | 环境选择、变体扫描放到 Style 与引擎共享的声明侧；旧帮助方法复用同一处规则。把现有 resolve 的算法并入 [StyleEngin](../../../packages/core_widgets/lib/src/cores/div/style/engin/engin.dart)，不留同义 Resolver 外壳。 |
 | 当前 [CascadeTick.tick](../../../packages/core_widgets/lib/src/cores/div/style/internal/cascade/tick.dart) 内部再次决定如何求目标 | 改为直接接收目标，旧结果中的 newTarget 不再由 tick 计算。共享差异比较；只有存在动画才进入时间处理。 |
 | `RenderDiv → DivContent → ContentElementBinding`，`RenderDiv → selection/core → Div` | 内容渲染只读 committed 和环境；Widget 解包、绑定、读者与选择策略留在 Div 一侧。不能只查 render/div.dart 的直接 import 就宣布所有源码环消失。 |
 

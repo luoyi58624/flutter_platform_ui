@@ -1,23 +1,51 @@
 # StyleEngin 迁移记录
 
+## 从上一版迁移
+
+应用声明 `Div(style: …, event: …)` 仍由 Widget 接收。变化在**节点访问方式**和**手工渲染**。没有双模式构造器、旧观察协议或转发别名。
+
+| 需求 | 现行做法 |
+| --- | --- |
+| 看当前样式、目标和交互状态 | 后代取 `Div.of(context).element`，允许没有父级用 `Div.maybeOf(context)?.element`。自身 Key 对应的 `currentContext` 已经是 `DivElement`。从物理命中目标用 `DivElement.from(target)`，手工盒和已释放盒返回 null。 |
+| 以前从渲染盒监听样式或状态 | 去掉 `DivRenderObserver`、`DivStyleBinding` 和渲染宿主接口。读取 `node.currentStyle`、`node.targetStyle`、`node.pressed` 等不会订阅。逐帧监听 `node.styleChanges`，交互用 `addInteractionListener` 与 `removeInteractionListener` 成对管理；构建只关心一个变量时优先 `Div.of(context).getVar<T>(key)`。 |
+| 手工创建 RenderDiv | 删除 `RenderDiv(style: …, event: …)`。调用方用 `StyleEngin` 得到目标或自行构造 `ResolvedStyle`；用 `RenderDiv.resolved(frame, child: …)` 建盒，后续用 `applyStyle` 和 `updateContent`。已挂载的组件盒拒绝直接写入样式、内容与语义。 |
+| 手工交互 | 由调用方持有 `EventEngin` 并处理命中与生命周期，把回调写入独立样式实例或业务代码。没有输入就不必创建它。参见[真实组合测试](../../../packages/core_widgets/test/src/cores/div/render/independent_test.dart)。 |
+| 只需要几何、溢出或语义 | 读 `node.renderObject.boxSize`、`contentOrigin`、`isContentClipped`，不要取内部正文模块。旧的高度猜测方法已删除，使用实际约束与布局结果；编辑器留白和测试探针不经组件入口转导。 |
+| 新增或传递结果 | `ResolvedBox` 是不可继承的值类型，直接构造而不是子类覆写字段。变量对外是只读 Map，不需要导入内部变量表。 |
+
+```dart
+final engine = StyleEngin(context, const .new(width: 100, onSelected: .new(width: 'auto')));
+final box = RenderDiv.resolved(engine.value);
+engine.onChanged = box.applyStyle;
+engine.selected = true;
+assert(box.committedResolvedStyle.box.width == null);
+engine.onChanged = null;
+box.dispose(); // 这里没有挂入任何父盒。已经挂载时先从父盒移除。
+```
+
+`StyleEngin` 不保留 context；在依赖变化时调用 `update(context, style, parent: …)`。如果需要传入父级，传的是父级**当前帧**，不是渲染对象。上述示例只演示输入与提交，不虚构布局后的尺寸。
+
 ## 按旧计划找当前源码
 
 [原计划](PLAN.md)、[审核稿](REVIEW.md)和[边界说明](contracts.md)引用的是规划时的目录和行号。排查当前行为时按下表查找，不要拿旧行号在新文件里下断点。
 
 | 以前在找什么 | 现在从哪里读 |
 |---|---|
-| `cores/style/` 的独立引擎与 `cores/div/style/` 的组合逻辑 | 统一从 [div/style/index.dart](../../../packages/core_widgets/lib/src/cores/div/style/index.dart) 进入。[engin/](../../../packages/core_widgets/lib/src/cores/div/style/engin/README.md) 包含求值所需的声明缓存、字段读写、结果构造与变量快照；[Div 的订阅、动画和刷新](../../../packages/core_widgets/lib/src/cores/div/style/README.md) 在 `internal/`。环境和 `StyleContext` 留在索引旁。 |
+| `cores/style/` 的独立引擎与 `cores/div/style/` 的组合逻辑 | 统一从 [div/style/index.dart](../../../packages/core_widgets/lib/src/cores/div/style/index.dart) 进入。[engin/](../../../packages/core_widgets/lib/src/cores/div/style/engin/README.md) 包含求值所需的声明缓存、字段读写、结果构造与变量快照；[Div 的组合入口](../../../packages/core_widgets/lib/src/cores/div/element/README.md) 在 `element/`，`style/internal/` 提供订阅、采样等实现。环境和 `StyleContext` 留在索引旁。 |
 | `div/style/cascade/resolver.dart` 的求值 | [StyleEngin.evaluate](../../../packages/core_widgets/lib/src/cores/div/style/engin/engin.dart)：原来的 `StyleResolver` 已删除。一次解析、实例更新和 Div 共用这一处。实例的输入、合批和通知在同文件的 `_commit`。 |
 | `div/style/cascade/spec.dart` 的声明编译和变体顺序 | [StyleSpec](../../../packages/core_widgets/lib/src/cores/div/style/engin/spec.dart) 只存声明和缓存。[StyleVariants](../../../packages/core_widgets/lib/src/styles/style/variants.dart) 负责环境读取、状态规则和分支顺序。不要从 `CascadeTick.tick` 找解析，它收到的已经是目标。 |
 | `div/style/internal/field_spec.dart` 的字段表 | [TransitionField](../../../packages/core_widgets/lib/src/styles/style/transition.dart) 声明继承和刷新标记，[字段操作](../../../packages/core_widgets/lib/src/cores/div/style/engin/field_spec.dart) 负责读写和插值。新增字段时还要更新稀疏声明提取。 |
 | `div/theme_mode.dart`、`div/breakpoint.dart` | 对应[明暗](../../../packages/core_widgets/lib/src/cores/div/style/theme_mode.dart)和[断点](../../../packages/core_widgets/lib/src/cores/div/style/breakpoint.dart)作用域。环境是输入，布局参照不从这里取。 |
-| `div/style/inheritance/propagator.dart` | [DamageRouter.route](../../../packages/core_widgets/lib/src/cores/div/style/internal/damage.dart) 合并一批变化，交给[子树遍历](../../../packages/core_widgets/lib/src/cores/div/style/internal/inheritance/subtree_walker.dart)。[RenderDiv.reresolveFromInheritance](../../../packages/core_widgets/lib/src/cores/div/render/div.dart) 决定子节点需要什么更新。 |
+| `render/binding.dart`、`render/input.dart`、`render/timeline.dart` | [声明与批提交](../../../packages/core_widgets/lib/src/cores/div/element/style.dart)、[输入](../../../packages/core_widgets/lib/src/cores/div/element/input.dart)、[过渡和关键帧](../../../packages/core_widgets/lib/src/cores/div/element/timeline.dart)。在 `createBox` 里跟第一次解析，在 `_commit` 里跟后续帧。 |
+| `DamageRouter`、`SubtreeWalker`、`RenderDiv.reresolveFromInheritance` | 原实现已删除。[渲染局部失效](../../../packages/core_widgets/lib/src/cores/div/render/frame.dart)与[逻辑继承](../../../packages/core_widgets/lib/src/cores/div/element/inheritance.dart)分开；共享本帧的变化字段。物理树仍用于尺寸参照与命中。 |
 | `cores/event/` 下的实现和测试 | 目录改为 `cores/div/event/`。[入口](../../../packages/core_widgets/lib/src/cores/div/event/engin.dart)、[按压](../../../packages/core_widgets/lib/src/cores/div/event/tap/tap.dart)、[键盘](../../../packages/core_widgets/lib/src/cores/div/event/keyboard/keyboard.dart)；[独立派发](../../../packages/core_widgets/test/src/cores/div/event/dispatcher_public_api_test.dart)和[重入](../../../packages/core_widgets/test/src/cores/div/event/dispatch_reentrancy_test.dart)。目录名不表示必须先建 Div。 |
 | `div/style/internal/benchmark_probe.dart` | [断言计数器](../../../packages/core_widgets/lib/src/foundation/benchmark_probe.dart) 供各模块写入，不从事件或渲染器反查。 |
 
-实际跟一次调用看[从 48 × 8 开始的断点顺序](../../../packages/core_widgets/lib/src/cores/div/style/README.md)。如果要核对评审当时的实现，可在仓库根目录只读查看，不用切换分支：
+实际跟一次调用看[普通盒子首挂与更新](../../../packages/core_widgets/lib/src/cores/div/element/README.md)。如果要核对评审当时的实现，可在仓库根目录只读查看，不用切换分支：
 
 ```powershell
+# 旧版 _reresolve 从 render/div.dart 第 889 行开始，行号只对应这个提交。
+git show 7b31313:packages/core_widgets/lib/src/cores/div/render/div.dart | Select-Object -Skip 888 -First 12
 git show 7b31313:packages/core_widgets/lib/src/cores/div/style/cascade/resolver.dart
 ```
 
