@@ -1090,7 +1090,7 @@ class _TableViewportElement extends _LazyElement with NotifiableElementMixin, Vi
   _TableViewportElement(_TableViewport super.widget);
 }
 
-class _RenderTableViewport extends _RenderLazyBox {
+class _RenderTableViewport extends _RenderLazyBox implements WheelHoverRegion {
   _RenderTableViewport(this._grid, this._vertical, this._horizontal);
 
   // 行线的边界只复用单元格；行平移、裁剪和悬停底色也应止于表格，不重画整个客户区。
@@ -1194,6 +1194,11 @@ class _RenderTableViewport extends _RenderLazyBox {
   double get _pixels => _bounded ? _vertical.pixels : 0;
 
   Rect get _bodyRect => Rect.fromLTWH(0, _topHeight, size.width, _bodyViewport);
+
+  @override
+  bool movesWithAxis(Axis axis, Offset position) => axis == .vertical
+      ? _bodyRect.contains(position)
+      : position.dx >= _grid.leftWidth && position.dx < _grid.rightBandX;
 
   @override
   void attach(PipelineOwner owner) {

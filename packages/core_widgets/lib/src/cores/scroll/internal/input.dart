@@ -1,8 +1,22 @@
 part of '../position.dart';
 
+/// 有固定区域的双轴视口自行指出随本轴移动的部分，固定表头、列等仍正常跟踪鼠标。
+abstract interface class WheelHoverRegion implements RenderBox {
+  /// 本地坐标 [position] 所在的内容是否会随 [axis] 滚动。
+  bool movesWithAxis(Axis axis, Offset position);
+}
+
 /// 按下时直接读当前活动，不等下一帧。只有直接拖动及其惯性、回弹、吸附屏蔽正文。
 extension ScrollHitTest on ScrollHostPosition {
   bool get blocksContentHits => _dragBlocksHits && (_motion == .drag || _motion == .fling);
+
+  /// 与拖动屏障分开：滚轮只在帧尾合并悬停，不能阻止按下、移动或下一次滚轮。
+  bool deferWheelHover(WheelHoverRegion viewport, Offset point) =>
+      _motion == .wheel &&
+      SchedulerBinding.instance.schedulerPhase == .postFrameCallbacks &&
+      viewport.size.contains(point) &&
+      viewport.movesWithAxis(axis, point) &&
+      _smooth?._deferHover() == true;
 }
 
 /// 一个视口只维护一份指针序列和拖动活动，锁轴、换指及速度由 EventEngin 处理。

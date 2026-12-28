@@ -7,6 +7,8 @@ final class SmoothPointerScrollController(final ScrollHostPosition _position) {
 
   Ticker? _ticker;
   Timer? _finishTimer;
+  VoidCallback? _stopWatchingMouse;
+  bool _hoverDeferred = false;
   int? _session;
   Duration? _origin, _lastWheel;
   Duration _elapsed = .zero, _start = .zero, _end = .zero;
@@ -68,8 +70,33 @@ final class SmoothPointerScrollController(final ScrollHostPosition _position) {
     _from = from;
     _target = target;
     _position.velocity = speed;
+    // 只在有鼠标的平滑滚轮段观察真实移动。续滚复用订阅，不给每行或每帧挂监听。
+    if (_stopWatchingMouse == null && WidgetsBinding.instance.mouseTracker.mouseIsConnected) {
+      _stopWatchingMouse = EventEngin.observe(_onPointer, viewId: event.viewId);
+    }
     final ticker = _ticker ??= _position.vsync.createTicker(_tick);
     if (!ticker.isActive) ticker.start();
+  }
+
+  /// 仅推迟静止鼠标在帧尾的重命中。真实输入仍命中正文，移动后一直放行到下一格。
+  bool _deferHover() {
+    if (_stopWatchingMouse == null) return false;
+    _hoverDeferred = true;
+    return true;
+  }
+
+  void _onPointer(PointerEvent event) {
+    if (event.kind != .mouse || event is PointerSignalEvent) return;
+    _restoreHover();
+  }
+
+  /// 续滚等待用 Timer 收尾，届时可能已没有下一帧。只在实际拦过命中时补一次帧尾检查，
+  /// 不缓存旧行：虚拟视口可能已经回收它，按最新布局与指针位置重新命中即可。
+  void _restoreHover() {
+    _stopWatchingMouse?.call();
+    _stopWatchingMouse = null;
+    if (_hoverDeferred && _position.alive) SchedulerBinding.instance.ensureVisualUpdate();
+    _hoverDeferred = false;
   }
 
   // 在本帧的 ticker 之前也可能收到新输入，不能拿设备时间戳和帧时钟相减。
@@ -124,6 +151,7 @@ final class SmoothPointerScrollController(final ScrollHostPosition _position) {
   }
 
   void _clear() {
+    _restoreHover();
     _stopTicks();
     _finishTimer?.cancel();
     _finishTimer = null;

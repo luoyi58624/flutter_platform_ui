@@ -120,6 +120,56 @@ void main() {
     expect(changes, [true, false]);
   }, variant: windows);
 
+  testWidgets('静止鼠标下续滚不点亮中途行，停止或跳转后只恢复真实落点', (tester) async {
+    final controller = ScrollDriver();
+    addTearDown(controller.dispose);
+    final entries = <int>[];
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: .ltr,
+        child: Scroll.virtual(
+          key: const ValueKey('smooth-scroll'),
+          controller: controller,
+          scrollbar: const NoScrollbar(),
+          segments: [
+            VirtualList.builder(
+              itemCount: 100,
+              itemExtent: 40,
+              itemBuilder: (_, i) => Div(
+                style: const .new(onHover: .new(bgColor: .new(0xffe5f3ff))),
+                event: .new(onPointerEnter: (_) => entries.add(i)),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    final mouse = await tester.createGesture(kind: .mouse);
+    final point = tester.getCenter(find.byType(Scroll));
+    await mouse.addPointer(location: point);
+    await tester.pump();
+    final first = (point.dy / 40).floor();
+    expect(entries, [first]);
+    for (final ms in [0, 300]) {
+      await _wheel(tester, 120, ms: ms);
+      await tester.pump();
+      await tester.pump(const .new(milliseconds: 200));
+      await tester.pump(const .new(milliseconds: 100));
+      expect(tester.binding.hasScheduledFrame, isFalse);
+      expect(entries, [first]);
+    }
+    await tester.pump(const .new(milliseconds: 50));
+    expect(entries, [first, first + 6]);
+
+    await _wheel(tester, 120, ms: 700);
+    await tester.pump();
+    await tester.pump(const .new(milliseconds: 64));
+    controller.jumpTo(400);
+    await tester.pump();
+    expect(entries, [first, first + 6, first + 10]);
+    await mouse.removePointer();
+  }, variant: windows);
+
   testWidgets('续滚等待期间启动的定位动画不会被旧活动中断', (tester) async {
     final controller = ScrollDriver();
     addTearDown(controller.dispose);

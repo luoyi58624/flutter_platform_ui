@@ -2,7 +2,7 @@ import 'package:core_widgets/base_widgets.dart';
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
-import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/gestures.dart' show PointerDeviceKind, PointerScrollEvent;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -48,6 +48,40 @@ class _ParentPainter extends CustomPainter {
 }
 
 void main() {
+  testWidgets('鼠标在固定表头上滚动正文，表头悬停不中断', (tester) async {
+    final controller = TableController(
+      rowKey: 'id',
+      columns: const [.new(title: '名称', prop: 'id', width: 200)],
+      data: [
+        for (var i = 0; i < 50; i++) {'id': i},
+      ],
+    );
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      _host(
+        Table(
+          controller: controller,
+          style: const .new(
+            headerCell: .new(onHover: .new(bgColor: .new(0xffd9ebf9))),
+          ),
+        ),
+      ),
+    );
+    final header = tester.element<DivElement>(_text('名称'));
+    final point = tester.getCenter(_text('名称'));
+    final mouse = await tester.createGesture(kind: .mouse);
+    await mouse.addPointer(location: point);
+    await tester.pump();
+    expect(header.hovered, isTrue);
+    await tester.sendEventToBinding(PointerScrollEvent(position: point, scrollDelta: const .new(0, 120)));
+    await tester.pump();
+    await tester.pump(const .new(milliseconds: 64));
+    expect(tester.widget<TwoAxisScroll>(find.byType(TwoAxisScroll)).verticalController!.offset, greaterThan(0));
+    expect(header.hovered, isTrue);
+    await mouse.removePointer();
+    await tester.pumpWidget(const SizedBox.shrink());
+  }, variant: TargetPlatformVariant.only(.windows));
+
   testWidgets('表格纵向平移和换行不重绘视口外的内容', (tester) async {
     final controller = TableController(
       rowKey: 'id',
