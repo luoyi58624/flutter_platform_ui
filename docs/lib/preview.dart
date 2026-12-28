@@ -143,8 +143,8 @@ Widget divElement() => const ElementExample();
 @Preview(name: '独立解析和渲染', group: 'Div', size: .new(640, 156))
 Widget divEngines() => const EnginesExample();
 
-/// 点击按钮，对照 Flutter 与 Div 的 100 行挂载耗时。
-@Preview(name: '挂载性能：100 行', group: 'Div', size: .new(640, 224))
+/// 点击开始测试，对照 Flutter 与 Div、Button 的 100 行挂载耗时。
+@Preview(name: '挂载性能：100 行', group: 'Div', size: .new(640, 256))
 Widget divPerformance() => const PerformanceExample();
 
 /// 预览使用现有 Flutter binding；外层 Div 只提供输入路径，点击由 RenderInputBox 接收。
