@@ -211,29 +211,4 @@ extension DivElementBinding on DivElement {
     }
     if (!_disposed && _pendingInputs == null) _styleChanges?.value = currentStyle;
   }
-
-  void _disposeStyle() {
-    _unlinkParent();
-    _visitStyleChildren((child) {
-      child._styleParent = null;
-      child._requestInput();
-    });
-    _styleChildren = null;
-    _input?.onTapChanged = null;
-    _input?.dispose();
-    _input = null;
-    _timeline?.dispose();
-    _timeline = null;
-    _stateSource?.dispose();
-    _stateSource = null;
-    _varsBuildDeps?.dispose();
-    _varsBuildDeps = null;
-    _textStyleBuildDeps?.dispose();
-    _textStyleBuildDeps = null;
-    _selectionBuildDeps?.dispose();
-    _selectionBuildDeps = null;
-    _styleChanges?.dispose();
-    _styleChanges = null;
-    _style = null;
-  }
 }

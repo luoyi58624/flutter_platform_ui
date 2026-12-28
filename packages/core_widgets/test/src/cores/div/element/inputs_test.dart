@@ -203,6 +203,60 @@ void main() {
     expect(taps, 3);
   });
 
+  testWidgets('按住换父保留输入，最后一个读者只撤反馈，永久卸载断开反馈后只取消一次', (tester) async {
+    final key = GlobalKey();
+    final calls = <String>[];
+    late final EventEngin input;
+    final leaf = Div(
+      key: key,
+      style: plain,
+      event: .new(
+        onTap: (_) => calls.add('tap'),
+        onTapCancel: (_) => calls.add(input.onTapChanged == null ? 'cancel' : 'still bound'),
+      ),
+    );
+    Widget tree(int branch) => Directionality(
+      textDirection: .ltr,
+      child: Stack(
+        children: [
+          for (final i in [0, 1]) SizedBox(key: ValueKey(i), width: 80, height: 20, child: i == branch ? leaf : null),
+        ],
+      ),
+    );
+    void observe() {}
+
+    await tester.pumpWidget(tree(0));
+    final node = key.currentContext! as DivElement;
+    final box = node.renderObject;
+    input = EventEngin.of(box)!;
+    node.addInteractionListener(observe);
+    final first = await tester.startGesture(const .new(20, 10), kind: .mouse);
+    await tester.pumpWidget(tree(1));
+    expect(key.currentContext, same(node));
+    expect(EventEngin.of(box), same(input));
+    expect(node.pressed, isTrue);
+    expect(calls, isEmpty);
+
+    node.removeInteractionListener(observe);
+    expect(node.pressed, isFalse);
+    expect(input.onTapChanged, isNull);
+    expect(EventEngin.of(box), same(input));
+    await first.up();
+    expect(calls, ['tap']);
+
+    node.addInteractionListener(observe);
+    final second = await tester.startGesture(const .new(20, 10), kind: .mouse);
+    expect(node.pressed, isTrue);
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(EventEngin.of(box), isNull);
+    expect(input.event, isNull);
+    expect(input.debugRetainedStates, isEmpty);
+    expect(calls, ['tap', 'cancel']);
+    await second.up();
+    await tester.pump();
+    expect(calls, ['tap', 'cancel']);
+  });
+
   for (final reuse in [true, false]) {
     testWidgets('撤掉事件时取消回调重新指定${reuse ? '原' : '新'}声明，按压结束后仍接收下一次点击', (tester) async {
       final calls = <String>[];

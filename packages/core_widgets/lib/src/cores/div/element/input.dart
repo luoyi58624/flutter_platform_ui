@@ -65,6 +65,14 @@ extension DivInput on DivElement {
       _stateSource?.hasListenerFor(.pressed) == true ||
       (StyleVariants.variantStatesMaskOf(_style) & (1 << DivState.pressed.index)) != 0;
 
+  /// 永久卸载先断开按压反馈。dispose 会同步结清旧手势，不能再回写或请求重绘。
+  void _disposeInput() {
+    _input?.onTapChanged = null;
+    _input?.dispose();
+    _input = null;
+  }
+
+  /// 在树上退订时，业务手势优先。先让出本节点的引用，不在取消后覆盖新输入。
   void _releaseInputIfUnused() {
     final dispatcher = _input;
     if (dispatcher == null || dispatcher.event != null || _needsInput) return;

@@ -247,7 +247,21 @@ class DivElement extends RenderObjectElement {
     _unsubscribeChildListenable();
     _childNeedsUpdate = false;
     _focus?.dispose();
-    _disposeStyle();
+    _disconnectInheritance();
+    _disposeInput();
+    _timeline?.dispose();
+    _timeline = null;
+    _stateSource?.dispose();
+    _stateSource = null;
+    _varsBuildDeps?.dispose();
+    _varsBuildDeps = null;
+    _textStyleBuildDeps?.dispose();
+    _textStyleBuildDeps = null;
+    _selectionBuildDeps?.dispose();
+    _selectionBuildDeps = null;
+    _styleChanges?.dispose();
+    _styleChanges = null;
+    _style = null;
     super.unmount();
     _child = null;
   }

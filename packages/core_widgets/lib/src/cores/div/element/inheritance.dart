@@ -42,6 +42,16 @@ extension DivInheritance on DivElement {
     }
   }
 
+  /// 捕获的子树可能比原宿主活得更久，断开边后用剩余声明重新求值。
+  void _disconnectInheritance() {
+    _unlinkParent();
+    _visitStyleChildren((child) {
+      child._styleParent = null;
+      child._requestInput();
+    });
+    _styleChildren = null;
+  }
+
   /// 后代提交可以同步换父，迭代快照不能让已经失效的边继续传播。
   void _visitStyleChildren(void Function(DivElement child) visit) {
     final children = _styleChildren;
