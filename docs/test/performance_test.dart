@@ -1,4 +1,3 @@
-import 'package:core_widgets/base_widgets.dart' show Button;
 import 'package:core_widgets/cores.dart' show Div, DivElement;
 // ignore: implementation_imports
 import 'package:core_widgets/src/widgets/base.dart' show EmptyWidget;
@@ -24,42 +23,49 @@ void main() {
     );
   }
 
-  // 沿用同一轮的两个挂载帧，对照实际布局和解析后的样式，不预先构建按钮。
+  // 沿用同一轮的两个挂载帧，核对按钮外观和布局，不预先构建样本。
   Future<void> checkButtons(WidgetTester tester) async {
     final labels = find.text('确认');
-    final buttons = find.byType(Button);
+    final divs = find.byType(Div);
     expect(empty, findsOneWidget);
-    expect(buttons, findsNothing);
+    expect(divs, findsNothing);
 
     await tester.pump();
     expect(empty, findsNothing);
     expect(labels, findsNWidgets(100));
-    expect(buttons, findsNothing);
+    expect(divs, findsNothing);
     final label = tester.element(labels.first);
     final text = label.widget as Text;
-    final tap = label.findAncestorWidgetOfExactType<GestureDetector>()!;
+    // 只检查样本行本身，不把预览容器或「开始测试」按钮计入对照。
+    final layers = <Type>[];
+    label.visitAncestorElements((element) {
+      if (element.widget is Column) return false;
+      layers.add(element.widget.runtimeType);
+      return true;
+    });
+    expect(layers, [Center, Padding, DecoratedBox, SizedBox]);
+    final box = label.findAncestorWidgetOfExactType<SizedBox>()!;
     final padding = label.findAncestorWidgetOfExactType<Padding>()!.padding;
     final decoration = label.findAncestorWidgetOfExactType<DecoratedBox>()!.decoration as BoxDecoration;
-    final bounds = tester.getRect(find.byWidget(tap).first);
-    expect(tap.onTap, isNotNull);
-    expect(Focus.of(label, createDependency: false).skipTraversal, isTrue);
+    final bounds = tester.getRect(find.byWidget(box).first);
     expect(bounds.size, const Size(112, 44));
     expect(tester.getCenter(labels.first), bounds.center);
 
     await tester.pump();
     expect(empty, findsOneWidget);
     expect(labels, findsNothing);
-    expect(buttons, findsNothing);
+    expect(divs, findsNothing);
 
     await tester.pump();
     expect(empty, findsNothing);
-    expect(buttons, findsNWidgets(100));
-    final button = tester.element<DivElement>(buttons.first);
-    final style = button.currentStyle;
-    expect(button.widget.child, text.data);
-    expect(button.widget.event?.onTap, isNotNull);
-    expect(button.focusNode?.skipTraversal, isTrue);
-    expect(tester.getRect(buttons.first), bounds);
+    expect(divs, findsNWidgets(100));
+    final div = tester.element<DivElement>(divs.first);
+    final style = div.currentStyle;
+    expect(div.widget.child, text.data);
+    expect(div.widget.event, isNull);
+    expect(div.widget.semantics, isNull);
+    expect(div.focusNode, isNull);
+    expect(tester.getRect(divs.first), bounds);
     expect(style.box.alignment, Alignment.center);
     expect(style.box.padding, padding);
     expect(style.box.borderRadius, decoration.borderRadius);
@@ -72,7 +78,7 @@ void main() {
     expect(result, findsNothing);
 
     await tester.pump();
-    expect(buttons, findsNothing);
+    expect(divs, findsNothing);
   }
 
   testWidgets('打开和重建时不测量，点击后依次挂载八项，项间留一帧空占位', (tester) async {
@@ -82,23 +88,23 @@ void main() {
     expect(find.text('开始测试'), findsOneWidget);
     final table = tester.element(find.byType(Table));
     expect(find.text('—'), findsNWidgets(12));
-    expect(find.text('Div / Button'), findsOneWidget);
-    expect(find.text('按钮').hitTestable(), findsOneWidget);
-    expect(find.byType(Button), findsNothing);
+    expect(find.text('Div'), findsOneWidget);
+    expect(find.text('Button').hitTestable(), findsOneWidget);
+    expect(find.byType(Div), findsNothing);
     expect(find.text('确认'), findsNothing);
     expect(result, findsNothing);
     await tester.tap(find.text('开始测试'));
     await tester.pump();
     expect(tester.element(find.byType(Table)), same(table));
-    for (final scene in ['宽高', '背景色', '文字']) {
+    for (final scene in ['SizedBox', 'ColoredBox', 'Text']) {
       expect(find.text(scene), findsOneWidget);
       expect(empty, findsOneWidget);
       expect(find.byType(Div), findsNothing);
 
       await tester.pump();
       expect(empty, findsNothing);
-      expect(scene == '文字' ? find.text('Ag') : boxes, findsNWidgets(100));
-      expect(blue, scene == '背景色' ? findsNWidgets(100) : findsNothing);
+      expect(scene == 'Text' ? find.text('Ag') : boxes, findsNWidgets(100));
+      expect(blue, scene == 'ColoredBox' ? findsNWidgets(100) : findsNothing);
 
       await tester.pump();
       expect(empty, findsOneWidget);
@@ -110,9 +116,9 @@ void main() {
       expect(find.byType(Div), findsNWidgets(100));
       expect(tester.element(find.byType(Table)), same(table));
       final row = tester.widget<Div>(find.byType(Div).first);
-      expect(row.style?.bgColor, scene == '背景色' ? const Color(0xff0066cc) : null);
-      expect(row.child, scene == '文字' ? 'Ag' : null);
-      if (scene == '文字') {
+      expect(row.style?.bgColor, scene == 'ColoredBox' ? const Color(0xff0066cc) : null);
+      expect(row.child, scene == 'Text' ? 'Ag' : null);
+      if (scene == 'Text') {
         final context = tester.element(find.byType(Div).first);
         expect(MediaQuery.textScalerOf(context), TextScaler.noScaling);
       }
@@ -130,8 +136,8 @@ void main() {
     final times = tester.widgetList<Text>(result).map((text) => text.data).toList();
     final changes = tester.widgetList<Text>(comparisons).map((text) => text.data).toList();
     debugPrint(
-      '100 行首挂相对 Flutter：宽高 ${changes[0]}，背景色 ${changes[1]}，文字 ${changes[2]}，'
-      '按钮 ${changes[3]}（Flutter ${times[6]}，Button ${times[7]}）',
+      '100 行首挂相对 Flutter：SizedBox ${changes[0]}，ColoredBox ${changes[1]}，Text ${changes[2]}，'
+      'Button ${changes[3]}（Flutter ${times[6]}，Div ${times[7]}）',
     );
   });
 
