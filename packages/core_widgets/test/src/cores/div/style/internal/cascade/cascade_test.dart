@@ -876,7 +876,7 @@ void main() {
         final inner = divs.last;
         final outerBefore = outer.debugLayoutCount;
         final innerBefore = inner.debugLayoutCount;
-        final textBefore = (((inner.content as TextEngine?)?.stringPainterLayoutCountForTest) ?? 0);
+        final textBefore = (inner.content as TextEngine).painterForTest.debugLayoutCount;
 
         await tester.pumpWidget(
           const ElTestApp(
@@ -888,14 +888,11 @@ void main() {
         );
         await tester.pump();
 
-        // color 对父子 Div 都是 paint-only，不触发 performLayout；
-        // **T21**：painter 侧也走 paint-only 分级，painter.layout 计数**不**再增——
-        // ensureStringPainterFresh 内 compareTo 判定 paint 级，SDK TextPainter
-        // 内部保 layout cache（_rebuildParagraphForPaint 惰性重建 paragraph）。
+        // 分别核对两级盒子的布局和主排版器的调用。仅换色时由 Flutter 在 paint 时更新段落。
         expect(outer.debugLayoutCount, outerBefore, reason: '父 Div color 是 paint-only，不重 layout');
         expect(inner.debugLayoutCount, innerBefore, reason: '子 Div color 是 paint-only，不重 performLayout');
         expect(
-          (((inner.content as TextEngine?)?.stringPainterLayoutCountForTest) ?? 0),
+          (inner.content as TextEngine).painterForTest.debugLayoutCount,
           textBefore,
           reason: 'T21：子文本 color paint-only 分级，不再触发 painter.layout()',
         );
@@ -2589,7 +2586,7 @@ void main() {
     });
 
     group('T22 与 T21 协同：借用路径下 paint-only 文本失效路由不重排', () {
-      testWidgets('root color 翻转（借用路径）→ 文本子 stringPainterLayoutCount 不增', (tester) async {
+      testWidgets('根节点 color 翻转 → 文字后代的主排版器不显式重排', (tester) async {
         const rootKey = ValueKey('root');
         const childKey = ValueKey('child');
 
@@ -2605,13 +2602,13 @@ void main() {
         await tester.pump();
 
         final child = renderDivOf(tester, childKey);
-        final baselineLayout = (((child.content as TextEngine?)?.stringPainterLayoutCountForTest) ?? 0);
+        final baselineLayout = (child.content as TextEngine).painterForTest.debugLayoutCount;
 
         await tester.pumpWidget(build(const Color(0xffff0000)));
         await tester.pump();
 
         expect(
-          (((child.content as TextEngine?)?.stringPainterLayoutCountForTest) ?? 0),
+          (child.content as TextEngine).painterForTest.debugLayoutCount,
           baselineLayout,
           reason: '借用路径下 changedFields={color} 仍走 paint-only 分级，painter 不 relayout',
         );

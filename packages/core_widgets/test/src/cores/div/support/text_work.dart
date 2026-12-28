@@ -3,7 +3,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
 import '../../../../support/layout.dart';
-import 'div_test_api.dart' show RenderDivBinding, TextEngine, TextPaintInput, defaultTextAccessibility;
+import 'div_test_api.dart' show ParagraphLayout, RenderDivBinding, TextEngine, TextPaintInput, defaultTextAccessibility;
 
 /// 文本功能测试与性能基准共用相同的测量输入、媒体环境和宿主尺寸。
 abstract final class TextWork {
@@ -12,6 +12,9 @@ abstract final class TextWork {
     TextEngine engine => engine,
     _ => null,
   };
+
+  /// 只统计真实的主排版调用，不由宿主布局或文字配置次数推算。没有文字时返回 null。
+  static int? primaryLayouts(RenderDiv box) => engineOf(box)?.painterForTest.debugLayoutCount;
 
   /// 按宿主已提交的样式构造无额外缩放的排版输入。
   static TextPaintInput input(RenderDiv host) => (

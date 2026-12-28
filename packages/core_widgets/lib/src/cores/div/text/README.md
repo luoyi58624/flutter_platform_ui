@@ -90,6 +90,10 @@ void main() {
 `_matchesPainter` 对照上次使用的排版输入，同时检查可能独立变化的合成透明度和全局字重策略。
 排版配置未变时，dry layout 与固有尺寸直接复制正式排版器已解析的文本，不会替换主排版器的输入。
 
+`RenderDiv.performLayout`、主 `TextPainter.layout` 和底层段落重建是三件事。仅换颜色时，
+Flutter 保留排版几何，绘制阶段不再主动调用主排版器的 `layout`；底层仍可能重建段落。
+字号、字体变更、行宽基准变化等导致几何失效时才需要重排。参见[真实排版计数测试](../../../../../test/src/cores/div/text/painter_test.dart)。
+
 绘制时，引擎管理溢出裁剪、渐隐与真实行内 Widget；适配对象在该裁剪范围内
 通过 `paintWithSelection` 绘制文本、选区背景和选中覆盖层。
 选择手势、自动滚动、句柄和菜单仍由 [选区模块](../../selection/README.md) 的公共运行时负责。

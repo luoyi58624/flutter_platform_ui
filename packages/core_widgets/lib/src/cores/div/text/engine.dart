@@ -171,9 +171,7 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
   String _plain = '';
   Size _size = Size.zero;
   Offset _alignment = Offset.zero;
-  BoxConstraints? _constraints;
   ui.Shader? overflowShader;
-  double _minWidth = 0;
   int debugSelectionUnclippedOverlayCount = 0;
   int debugSelectionClipRectOverlayCount = 0;
   bool get _icon => rawChild is IconData;
@@ -200,7 +198,6 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
   TextContent get structure => _content ??= TextContent.parse(_plain);
   @override
   SelectionParticipant? get selectionParticipant => _selectionOrNull?.participant;
-  int get stringPainterLayoutCountForTest => _host!.debugLayoutCount;
   TextPainter get painterForTest => _painter;
   Offset get textPaintOrigin {
     final center = _icon
@@ -212,7 +209,7 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
   String? get semanticsTextLabel => _icon ? null : (_content?.span.toPlainText() ?? _plain).replaceAll('\ufffc', '');
   TextOverflow get _overflow => _icon ? TextOverflow.visible : _input!.style.textOverflow ?? TextOverflow.visible;
   bool get textOverflows =>
-      _constraints != null &&
+      _painter.hasLayout &&
       (_painter.didExceedMaxLines || _painter.width > _size.width || _painter.height > _size.height);
   bool get overflowNeedsClipping => _overflow != TextOverflow.visible && textOverflows;
 
@@ -355,7 +352,6 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
 
   /// 字体或几何变化使当前排版失效。
   void invalidateLayout() {
-    _constraints = null;
     invalidatePaint();
     _painter.markNeedsLayout();
   }
@@ -401,8 +397,9 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
             a.textDecorationLine != b.textDecorationLine ||
             a.textBackgroundColor != b.textBackgroundColor ||
             a.inheritedBox != b.inheritedBox ||
-            a.textOptions != b.textOptions))
+            a.textOptions != b.textOptions)) {
       return false;
+    }
     return old.textDirection == next.textDirection &&
         old.textScaler == next.textScaler &&
         old.locale == next.locale &&
@@ -512,11 +509,8 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
     _updatePainter(input);
     final inline = widgetSpans.isNotEmpty;
     if (inline) _painter.setPlaceholderDimensions(_placeholders(_painter, constraints, dry: false));
-    _minWidth = fillWidth && input.style.box.alignment == null && constraints.hasBoundedWidth
-        ? constraints.maxWidth
-        : 0;
-    _painter.layout(minWidth: _minWidth, maxWidth: _maxWidth(input, constraints.maxWidth));
-    _constraints = constraints;
+    final tight = fillWidth && input.style.box.alignment == null && constraints.hasBoundedWidth;
+    _painter.layout(minWidth: tight ? constraints.maxWidth : 0, maxWidth: _maxWidth(input, constraints.maxWidth));
     _input = input;
     final measured = _icon ? Size.square(_iconExtent(input)) : _painter.size;
     _size = measured.width <= constraints.maxWidth && measured.height <= constraints.maxHeight
@@ -572,11 +566,11 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
   double? computeDistanceToActualBaseline(TextBaseline baseline) =>
       textPaintOrigin.dy + _painter.computeDistanceToActualBaseline(baseline);
   void _refresh(TextPaintInput input) {
-    if (_constraints == null) return;
+    if (!_painter.hasLayout) return;
     final changed = _updatePainter(input);
     _input = input;
     if (!changed) return;
-    _painter.layout(minWidth: _minWidth, maxWidth: _maxWidth(input, _constraints!.maxWidth));
+    _painter.refreshLayout();
     _selectionOrNull?.clearPaintCache();
   }
 
@@ -666,7 +660,7 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
 
   /// 按官方 span 字符位置交给框架派发事件，先命中真实占位子项。
   bool hitTestContent(BoxHitTestResult result, Offset position) {
-    if (_constraints == null) return false;
+    if (!_painter.hasLayout) return false;
     final local = position - textPaintOrigin;
     for (final child in _children().reversed) {
       final data = child.parentData! as DivTextParentData;
@@ -844,7 +838,7 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
     final reuse =
         layout != null &&
         _environment != null &&
-        _constraints != null &&
+        _painter.hasLayout &&
         identical(layout.style, _host!.committedResolvedStyle);
     paintContent(
       context,
@@ -872,7 +866,7 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
   bool get needsCompositing => false;
 
   @override
-  bool get clipsHitBounds => _constraints != null && overflowNeedsClipping;
+  bool get clipsHitBounds => _painter.hasLayout && overflowNeedsClipping;
 
   @override
   void visitHitBoundsChildren(void Function(RenderBox child, Offset offset) visitor) {

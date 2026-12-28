@@ -100,7 +100,7 @@ final class _TextSelectionAdapter extends SelectionContent {
 
   @override
   int selectionOffsetForLocalPosition(Offset position, {required double fallbackHalfWidth}) =>
-      _engine._constraints == null
+      !_engine._painter.hasLayout
       ? (position.dx <= fallbackHalfWidth / 2 ? 0 : _engine._plain.length)
       : _engine._painter
             .getPositionForOffset(position - _engine.textPaintOrigin)
@@ -136,14 +136,14 @@ final class _TextSelectionAdapter extends SelectionContent {
     for (final match in CjkRun._pattern.allMatches(_engine._plain)) {
       if (match.start <= probe && probe < match.end) return TextRange(start: match.start, end: match.end);
     }
-    return _engine._constraints == null
+    return !_engine._painter.hasLayout
         ? TextRange.collapsed(probe)
         : _engine._painter.getWordBoundary(TextPosition(offset: offset.clamp(0, _engine._plain.length)));
   }
 
   @override
   SelectionCaretGeometry? selectionCaretGeometryAt(int offset) {
-    if (_engine._constraints == null || _engine._plain.isEmpty) return null;
+    if (!_engine._painter.hasLayout || _engine._plain.isEmpty) return null;
     final position = TextPosition(offset: offset.clamp(0, _engine._plain.length));
     return SelectionCaretGeometry(
       position: _engine.textPaintOrigin + _engine._painter.getOffsetForCaret(position, Rect.zero),
@@ -173,7 +173,7 @@ final class _TextSelectionAdapter extends SelectionContent {
   }
 
   List<_TextLine> _lineBands() {
-    if (_engine._constraints == null) return const [];
+    if (!_engine._painter.hasLayout) return const [];
     if (_bands != null) return _bands!;
     final metrics = _engine._painter.computeLineMetrics();
     final boxes = getBoxesForSelectionForTest(0, _engine._plain.length);
@@ -210,7 +210,7 @@ final class _TextSelectionAdapter extends SelectionContent {
     return _bands = bands;
   }
 
-  List<TextBox> getBoxesForSelectionForTest(int start, int end) => _engine._constraints == null
+  List<TextBox> getBoxesForSelectionForTest(int start, int end) => !_engine._painter.hasLayout
       ? const []
       : _engine._painter.getBoxesForSelection(TextSelection(baseOffset: start, extentOffset: end));
   @override
@@ -267,7 +267,7 @@ final class _TextSelectionAdapter extends SelectionContent {
   }
 
   List<Rect> _selectionBreakRects(TextRange range) {
-    if (_engine._constraints == null) return const [];
+    if (!_engine._painter.hasLayout) return const [];
     final safe = _range(range);
     if (safe.isCollapsed) return const [];
     final plain = _engine._plain;

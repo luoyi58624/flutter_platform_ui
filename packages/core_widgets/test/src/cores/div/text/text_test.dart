@@ -361,7 +361,7 @@ void main() {
       );
     });
 
-    testWidgets('父 color 非动画切换：直文本 Div 不主动刷 TextPainter.layout（T21 paint-only 分级）', (tester) async {
+    testWidgets('只切换 color：直文本 Div 不重复调用 TextPainter.layout', (tester) async {
       await tester.pumpWidget(
         shell(
           const TestBox(
@@ -374,7 +374,7 @@ void main() {
         ),
       );
       final child = tester.renderObject<RenderDiv>(find.byType(Div));
-      final before = (((child.content as TextEngine?)?.stringPainterLayoutCountForTest) ?? 0);
+      final before = (child.content as TextEngine).painterForTest.debugLayoutCount;
 
       await tester.pumpWidget(
         shell(
@@ -389,10 +389,9 @@ void main() {
       );
       await tester.pump();
 
-      // **T21**：ensureStringPainterFresh 内 compareTo 分级把 paint-only 差异只 set text
-      // 不 layout（SDK TextPainter 内部保 _layoutCache，paint 时惰性重建 paragraph）。
+      // 这里统计主排版器的真实 layout 调用，不拿 RenderDiv.performLayout 的次数代替。
       expect(
-        (((child.content as TextEngine?)?.stringPainterLayoutCountForTest) ?? 0),
+        (child.content as TextEngine).painterForTest.debugLayoutCount,
         before,
         reason: 'T21：paint-only color 差异走 compareTo=paint 分档，painter.layout() 不再被显式调用',
       );
@@ -408,7 +407,7 @@ void main() {
       await tester.pump();
 
       expect(
-        (((child.content as TextEngine?)?.stringPainterLayoutCountForTest) ?? 0),
+        (child.content as TextEngine).painterForTest.debugLayoutCount,
         before,
         reason: '后续 selection / hit-test / paint 复用已刷新的 painter，不应继续主动 layout。',
       );
@@ -427,13 +426,13 @@ void main() {
 
       await tester.pumpWidget(build(14));
       final child = tester.renderObject<RenderDiv>(find.byType(Div));
-      final before = (((child.content as TextEngine?)?.stringPainterLayoutCountForTest) ?? 0);
+      final before = (child.content as TextEngine).painterForTest.debugLayoutCount;
 
       await tester.pumpWidget(build(24));
       await tester.pump();
 
       expect(
-        (((child.content as TextEngine?)?.stringPainterLayoutCountForTest) ?? 0),
+        (child.content as TextEngine).painterForTest.debugLayoutCount,
         greaterThan(before),
         reason: 'fontSize 影响 text metrics，必须刷新 TextPainter.layout。',
       );
@@ -516,21 +515,17 @@ void main() {
         await tester.pumpWidget(build(const Color(0xff000000)));
         await tester.pump();
         final child = renderDivOf(tester, childKey);
-        final baselineLayoutCount = (((child.content as TextEngine?)?.stringPainterLayoutCountForTest) ?? 0);
+        final baselineLayoutCount = (child.content as TextEngine).painterForTest.debugLayoutCount;
         final baselineDebugLayout = child.debugLayoutCount;
 
         await tester.pumpWidget(build(const Color(0xffff0000)));
         await tester.pump();
 
         final span = ((child.content as TextEngine?)?.painterForTest.text) as TextSpan?;
-        expect(
-          span?.style?.color,
-          const Color(0xffff0000),
-          reason: 'paint-only 失效路径下 ensureStringPainterFresh 仍必须把新 color 同步到 painter.text',
-        );
+        expect(span?.style?.color, const Color(0xffff0000), reason: '只重绘时仍必须把新 color 同步到 painter.text');
 
         expect(
-          (((child.content as TextEngine?)?.stringPainterLayoutCountForTest) ?? 0),
+          (child.content as TextEngine).painterForTest.debugLayoutCount,
           baselineLayoutCount,
           reason: 'paint-only color 变化必须走 markTextPaintDirty，不主动 painter.layout()',
         );
@@ -551,13 +546,13 @@ void main() {
         await tester.pumpWidget(build(14));
         await tester.pump();
         final child = renderDivOf(tester, childKey);
-        final baselineLayoutCount = (((child.content as TextEngine?)?.stringPainterLayoutCountForTest) ?? 0);
+        final baselineLayoutCount = (child.content as TextEngine).painterForTest.debugLayoutCount;
 
         await tester.pumpWidget(build(24));
         await tester.pump();
 
         expect(
-          (((child.content as TextEngine?)?.stringPainterLayoutCountForTest) ?? 0),
+          (child.content as TextEngine).painterForTest.debugLayoutCount,
           greaterThan(baselineLayoutCount),
           reason: 'fontSize 影响 metrics，必须重新 layout（回归保护 T21 不误伤）',
         );
@@ -584,14 +579,14 @@ void main() {
         final render = renderDivOf(tester, key);
         await tester.pumpWidget(build(const Color(0xff2563eb)));
         await tester.pump();
-        final atStartLayoutCount = (((render.content as TextEngine?)?.stringPainterLayoutCountForTest) ?? 0);
+        final atStartLayoutCount = (render.content as TextEngine).painterForTest.debugLayoutCount;
 
         await tester.pump(const Duration(milliseconds: 40));
-        final at40 = (((render.content as TextEngine?)?.stringPainterLayoutCountForTest) ?? 0);
+        final at40 = (render.content as TextEngine).painterForTest.debugLayoutCount;
         await tester.pump(const Duration(milliseconds: 40));
-        final at80 = (((render.content as TextEngine?)?.stringPainterLayoutCountForTest) ?? 0);
+        final at80 = (render.content as TextEngine).painterForTest.debugLayoutCount;
         await tester.pump(const Duration(milliseconds: 40));
-        final at120 = (((render.content as TextEngine?)?.stringPainterLayoutCountForTest) ?? 0);
+        final at120 = (render.content as TextEngine).painterForTest.debugLayoutCount;
 
         expect(at40, atStartLayoutCount, reason: 'color transition 中段不应 relayout');
         expect(at80, atStartLayoutCount, reason: 'color transition 中段不应 relayout');
@@ -604,7 +599,7 @@ void main() {
     });
 
     group('T21 paint-only 文本失效路由（rich inline 子）', () {
-      testWidgets('父字面 color 翻转 → richtext_fc relayout 计数不增', (tester) async {
+      testWidgets('父字面 color 翻转 → 富文本主排版次数不增', (tester) async {
         // 单 const TextSpan 作 raw child——setTextPayload 的 identical rawChild 早退
         // 让 rich-inline 路径的 IFC 不被 child 变化误伤，我们只想观察 color 变化
         // 单独触发的失效路径。
@@ -631,7 +626,7 @@ void main() {
         await tester.pump();
         final render = renderDivOf(tester, key);
         final fc = (render.content as TextEngine?)!;
-        final baselineRelayout = fc.stringPainterLayoutCountForTest;
+        final baselineRelayout = fc.painterForTest.debugLayoutCount;
         final baselineDebugLayout = render.debugLayoutCount;
 
         await tester.pumpWidget(build(const Color(0xffff0000)));
@@ -639,7 +634,7 @@ void main() {
         await tester.pump();
 
         expect(
-          fc.stringPainterLayoutCountForTest,
+          fc.painterForTest.debugLayoutCount,
           baselineRelayout,
           reason: 'rich inline paint-only 失效路径，painter.layout() 不应被调用',
         );
@@ -1137,14 +1132,14 @@ void main() {
       await tester.pump();
 
       final text = renderOf(tester, textKey);
-      final baselinePainterLayout = (text.content as TextEngine?)!.stringPainterLayoutCountForTest;
+      final baselinePainterLayout = (text.content as TextEngine).painterForTest.debugLayoutCount;
       final baselineNodeLayout = text.debugLayoutCount;
 
       await sendFontsChange(tester);
       await tester.pump();
 
       expect(
-        (text.content as TextEngine?)!.stringPainterLayoutCountForTest,
+        (text.content as TextEngine).painterForTest.debugLayoutCount,
         greaterThan(baselinePainterLayout),
         reason: '字体表换代后必须重新 shape（否则非英文字形不刷新）',
       );
@@ -1172,13 +1167,13 @@ void main() {
       await tester.pump();
 
       final para = renderOf(tester, paraKey);
-      final baseline = (para.content as TextEngine?)!.stringPainterLayoutCountForTest;
+      final baseline = (para.content as TextEngine).painterForTest.debugLayoutCount;
 
       await sendFontsChange(tester);
       await tester.pump();
 
       expect(
-        (para.content as TextEngine?)!.stringPainterLayoutCountForTest,
+        (para.content as TextEngine).painterForTest.debugLayoutCount,
         greaterThan(baseline),
         reason: '富文本同样重新 shape',
       );

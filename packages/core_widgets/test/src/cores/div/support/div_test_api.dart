@@ -17,6 +17,7 @@ export 'package:core_widgets/src/cores/div/style/engin/field_spec.dart';
 export 'package:core_widgets/src/styles/style/resolved.dart';
 export 'package:core_widgets/src/cores/div/style/internal/state/state.dart';
 export 'package:core_widgets/src/cores/div/text/engine.dart';
+export 'package:core_widgets/src/cores/div/text/painter.dart' show ParagraphLayout;
 export 'package:core_widgets/src/cores/scroll/index.dart' show Scroll;
 export 'package:core_widgets/src/cores/selection/core/core.dart';
 export 'package:core_widgets/src/cores/selection/core/host.dart' show SelectionChromeUnitLayer;

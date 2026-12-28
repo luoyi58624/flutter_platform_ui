@@ -107,6 +107,7 @@ void main() {
             }
             expect(DivElement.from(box), same(node));
             expect(node.targetStyle, same(box.committedResolvedStyle));
+            expect(TextWork.primaryLayouts(box), text ? 1 : null, reason: '主排版器只在布局时调用一次 layout');
             expect(EventEngin.of(box), isNull);
             expect(node.focusNode, isNull);
             final resources = node.resourcesForTest;
