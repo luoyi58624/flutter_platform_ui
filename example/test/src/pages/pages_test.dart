@@ -16,6 +16,7 @@ void main() {
   Future<void> open(WidgetTester tester, String name) async {
     await tester.pumpWidget(const MainApp());
     await tester.pumpAndSettle();
+    await ScrollScope.reveal(tester.element(label(name)));
     await tester.tap(label(name));
     await tester.pumpAndSettle();
   }

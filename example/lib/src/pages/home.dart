@@ -82,6 +82,13 @@ class HomePage extends StatelessWidget {
                     ],
                   ),
                   const _Entry(
+                    title: 'IDE 面板',
+                    component: 'Div · Split Pane',
+                    route: '/ide',
+                    color: .new(0xff147c87),
+                    path: 'M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z M3 15h18 M9 4v11 M17 4v11',
+                  ),
+                  const _Entry(
                     title: '按钮',
                     component: 'Button',
                     route: '/button',

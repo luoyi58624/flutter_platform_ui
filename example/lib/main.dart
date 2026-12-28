@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWid
 
 import 'main_event.dart' show RenderBoxEventDemo;
 import 'src/commons/shortcuts/index.dart';
+import 'src/examples/ide/index.dart';
 import 'src/pages/button.dart';
 import 'src/pages/checkbox.dart';
 import 'src/pages/context_menu.dart';
@@ -74,6 +75,7 @@ class _MainAppState extends State<MainApp> {
             // 目录保留 Flutter 默认派发，由 Scroll 提交这条命中路径，不接管整个 view。
             child: Center(child: Scroll.single(child: RenderBoxEventDemo())),
           ),
+          '/ide': (_) => const IdePanelPage(),
           '/input': (_) => const InputPage(),
           '/large-editor': (_) => const LargeEditorPage(),
           '/radio': (_) => const RadioPage(),
