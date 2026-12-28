@@ -15,30 +15,12 @@ import 'dialog_units.dart';
 
 /// Windows 字体选择对话框。字号以磅或中文字号输入，返回的 [WinTextFormat.size] 为逻辑像素。
 abstract final class WinFontDialog {
-  /// 常用桌面字体。只作为候选，不扫描设备；有嵌入字体的应用可直接传入自己的列表。
-  static const families = <String>[
-    'Arial',
-    'Calibri',
-    'Cambria',
-    'Consolas',
-    'Courier New',
-    'Georgia',
-    'Microsoft YaHei UI',
-    'Microsoft YaHei',
-    'Segoe UI',
-    'SimHei',
-    'SimSun',
-    'Tahoma',
-    'Times New Roman',
-    'Verdana',
-    '仿宋',
-    '宋体',
-    '楷体',
-    '黑体',
-  ];
+  /// 不预设设备或语言相关的候选。额外选项由调用方提供。
+  static const families = <String>[];
+  static const _system = '系统默认';
 
   /// 仅按“确定”、在合法输入框中回车或双击有效候选时返回新格式。Esc 和取消返回 null。
-  /// [fontFamilies] 不包含当前字体时，会将其补入列表。字符集选项只改变预览文字。
+  /// 默认继承宿主文本样式，不写入具体字族。[fontFamilies] 只补充应用提供的候选。
   static Future<WinTextFormat?> show(
     BuildContext context, {
     WinTextFormat initial = const .new(),
@@ -46,11 +28,11 @@ abstract final class WinFontDialog {
     List<String> fontFamilies = families,
   }) {
     final choices = <String>{
+      _system,
       for (final name in fontFamilies)
         if (name.trim().isNotEmpty) name.trim(),
       if (initial.family case final name? when name.trim().isNotEmpty) name.trim(),
     };
-    if (choices.isEmpty) throw ArgumentError.value(fontFamilies, 'fontFamilies', '字体列表不能为空');
     return WinDialog.show<WinTextFormat>(
       context,
       widthBuilder: (context) => ControlSkin.of(context).classic ? DialogUnits.of(context).x(287) + 2 : 560,
@@ -120,19 +102,11 @@ class _FontState extends State<_FontDialog> {
       ),
   ];
 
-  late final _fontNames = <SelectOption<String>>[
-    for (final name in widget.names)
-      .new(
-        value: name,
-        label: Text(
-          name,
-          style: .new(fontFamily: name, maxLines: 1, textOverflow: .ellipsis),
-        ),
-      ),
-  ];
-  late String _family =
-      widget.initial.family ??
-      (widget.names.contains('Microsoft YaHei UI') ? 'Microsoft YaHei UI' : widget.names.first);
+  late final _fontNames = <SelectOption<String>>[for (final name in widget.names) .new(value: name)];
+  late String _family = switch (widget.initial.family?.trim()) {
+    null || '' => WinFontDialog._system,
+    final name => name,
+  };
   late String _face = _styles[_weights.indexOf(widget.initial.weight ?? .w400) + (widget.initial.italic ? 3 : 0)];
   late String _size = _sizeLabel((widget.initial.size ?? 16) * .75);
   late Color? _ink = widget.initial.color;
@@ -171,7 +145,7 @@ class _FontState extends State<_FontDialog> {
     final face = _styles.indexOf(_face), family = _name, pt = _pt;
     if (family == null || face < 0 || pt == null) return null;
     return .new(
-      family: family,
+      family: family == WinFontDialog._system ? null : family,
       size: pt / .75,
       color: _ink,
       bold: face % 3 == 2,
@@ -218,12 +192,7 @@ class _FontState extends State<_FontDialog> {
         title: widget.title,
         padding: .zero,
         child: Div(
-          style: .new(
-            bgColor: paper,
-            fontFamily: skin.controlFamily,
-            fontSize: skin.controlFontSize,
-            color: skin.controlInk,
-          ),
+          style: .new(bgColor: paper, fontSize: skin.controlFontSize, color: skin.controlInk),
           child: LayoutBuilder(
             builder: (context, box) {
               final compact = regular && box.maxWidth + .1 >= d.x(287);

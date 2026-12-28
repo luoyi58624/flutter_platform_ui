@@ -145,7 +145,7 @@ class _TerminalState extends State<TerminalApp> {
                       output,
                       controller: _selection,
                       contextMenuEnabled: false,
-                      style: Style(fontFamily: 'Consolas', fontSize: 16, lineHeight: 1.25, color: ink),
+                      style: .new(fontSize: 16, lineHeight: 1.25, color: ink),
                     ),
                   WinCommandLine(
                     key: _input,

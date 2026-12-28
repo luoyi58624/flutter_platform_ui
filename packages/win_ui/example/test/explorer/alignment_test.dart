@@ -5,12 +5,9 @@ import 'package:win_ui/win_ui.dart';
 
 import '../../../test/support/pixels.dart';
 import '../support/desktop.dart';
-import '../support/evidence.dart';
 import '../support/labels.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
-
   for (final (ratio, dark) in [(1.0, false), (1.25, false), (1.5, false), (1.75, false), (2.0, false), (1.75, true)]) {
     testWidgets('快速访问 ${(ratio * 100).round()}% 缩放下相邻选中与悬停行贴合，交界处没有白缝或鼠标死区（深色 $dark）', (t) async {
       final d = DeskHarness(t, ExplorerApp.open, dark: dark);

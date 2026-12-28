@@ -3,7 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/rendering.dart' show OffsetLayer, RenderRepaintBoundary;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
-import 'package:flutter/widgets.dart' hide Icon;
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
@@ -12,7 +12,6 @@ import 'package:material2_ui/material2_ui.dart';
 import 'support/evidence.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   for (final rtl in [false, true]) {
     testWidgets('随内容增高的树：外层画廊滚到当前文件，不把整个目录推回顶部 rtl=$rtl', (tester) async {
       final root = await Evidence.mount(
@@ -74,8 +73,8 @@ void main() {
               data: ThemeModeData(brightness: rtl ? .dark : .light),
               child: ComponentProvider(
                 components: const M2Components(),
-                child: ColoredBox(
-                  color: Color(rtl ? 0xff252525 : 0xffffffff),
+                child: Div(
+                  style: .new(bgColor: .new(rtl ? 0xff252525 : 0xffffffff)),
                   child: M2Tree(
                     controller: data,
                     height: 336,
@@ -169,8 +168,8 @@ void main() {
               data: ThemeModeData(brightness: rtl ? .dark : .light),
               child: ComponentProvider(
                 components: const M2Components(),
-                child: ColoredBox(
-                  color: Color(rtl ? 0xff252525 : 0xffffffff),
+                child: Div(
+                  style: .new(bgColor: .new(rtl ? 0xff252525 : 0xffffffff)),
                   child: M2Tree(controller: data, height: 336),
                 ),
               ),

@@ -1,9 +1,12 @@
 import 'dart:math';
 
+import 'package:core_widgets/cores.dart' show Div, Text;
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/widgets.dart' hide Text;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_ui/win_ui.dart';
+
+import '../support/text.dart';
 
 void main() {
   Widget stage(Widget child, {double width = 326, bool rtl = false, bool dark = false}) => WidgetsApp(
@@ -119,7 +122,7 @@ void main() {
     await t.pumpWidget(view(value: false));
     final item = find.byType(WinQuickAction);
     expect(t.getSize(item), const Size(82, 66));
-    expect(find.text('夜间模式'), findsOne);
+    expect(find.winText('夜间模式'), findsOne);
     expect(t.getTopRight(find.byType(WinIcon)).dx, t.getTopRight(item).dx - 8);
     focus.requestFocus();
     await t.pumpAndSettle();
@@ -128,8 +131,8 @@ void main() {
     expect(hits, 1);
     expect(t.widget<WinQuickAction>(item).value, isFalse);
     await t.pumpWidget(view(value: true, width: 38, height: 40));
-    expect(find.text('夜间模式'), findsNothing);
-    expect(find.byWidgetPredicate((w) => w is Semantics && w.properties.toggled == true), findsOne);
+    expect(find.winText('夜间模式'), findsNothing);
+    expect(find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.toggled == true), findsOne);
     final command = t.widget<WinCommandButton>(find.byType(WinCommandButton));
     expect(command.semanticLabel, '夜间模式');
     expect(command.tooltip, '夜间模式');
@@ -137,7 +140,7 @@ void main() {
     await t.pumpAndSettle();
     expect(hits, 2);
     await t.pumpWidget(view(enabled: false));
-    expect(find.byWidgetPredicate((w) => w is Semantics && w.properties.toggled != null), findsNothing);
+    expect(find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.toggled != null), findsNothing);
     await t.tap(item);
     expect(hits, 2);
   });
@@ -165,8 +168,8 @@ void main() {
       dark: true,
     );
     await t.pumpWidget(view(.small));
-    expect(find.text('日历'), findsNothing);
-    expect(find.text('1'), findsNothing);
+    expect(find.winText('日历'), findsNothing);
+    expect(find.winText('1'), findsNothing);
     expect(t.widget<WinCommandButton>(find.byType(WinCommandButton)).semanticLabel, '日历');
     focus.requestFocus();
     await t.pumpAndSettle();
@@ -175,8 +178,8 @@ void main() {
     expect(hits, 1);
     await t.pumpWidget(view(.large, enabled: false));
     await t.pumpAndSettle();
-    expect(find.text('日历'), findsOne);
-    expect(find.text('1'), findsOne);
+    expect(find.winText('日历'), findsOne);
+    expect(find.winText('1'), findsOne);
     await t.tap(find.byType(WinTileButton));
     expect(hits, 1);
   });

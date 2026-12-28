@@ -1,4 +1,5 @@
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/cores.dart' show Text;
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:material2_ui/material2_ui.dart';
 
 /// 预约日期与时间。
@@ -34,7 +35,9 @@ class _M2ScheduleExampleState extends State<M2ScheduleExample> {
           if (v != null) setState(() => time = v);
         },
       ),
-      Text("${day.month} 月 ${day.day} 日 ${time.inHours}:${(time.inMinutes % 60).toString().padLeft(2, '0')}"),
+      Text(
+        "${day.month} 月 ${day.day} 日 ${time.inHours}:${(time.inMinutes % 60).toString().padLeft(2, '0')}",
+      ),
     ],
   );
 }

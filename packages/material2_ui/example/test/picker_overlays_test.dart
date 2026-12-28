@@ -1,14 +1,13 @@
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
-import 'package:material2_ui/material2_ui.dart' show M2Button, M2DatePicker, M2TimePicker;
+import 'package:material2_ui/material2_ui.dart' show M2Button, M2IconButton, M2DatePicker, M2TimePicker;
 
+import 'support/gallery_find.dart';
 import 'support/evidence.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
-
   Finder action(String name) => find.byWidgetPredicate((w) => w is M2Button && w.child == name);
 
   Future<GlobalKey> open(WidgetTester tester, String id, Type type) async {
@@ -29,9 +28,9 @@ void main() {
     final key = await open(tester, 'date_picker', M2DatePicker);
     final field = find.byType(M2DatePicker);
     await Evidence.save(tester, key, 'm2-calendar-large');
-    await tester.tap(find.byTooltip('下个月'));
+    await tester.tap(find.byWidgetPredicate((w) => w is M2IconButton && w.tooltip == '下个月'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('1').last);
+    await tester.tap(GalleryFind.text('1').last);
     await tester.pumpAndSettle();
     expect(tester.widget<M2DatePicker>(field).value, DateTime(2026, 12, 26));
     await Evidence.save(tester, key, 'm2-new-year-large');

@@ -9,12 +9,9 @@ import 'package:win_example/src/tasks/resources.dart';
 import 'package:win_ui/win_ui.dart';
 
 import '../support/desktop.dart';
-import '../support/evidence.dart';
 import '../support/labels.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
-
   testWidgets('进程复选框和表头全选、数值排序、折叠展开、调整分组高度保留选择', (t) async {
     final d = DeskHarness(t, Applications.build);
     await d.mount(size: const Size(1120, 736));

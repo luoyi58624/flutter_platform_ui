@@ -6,9 +6,9 @@ import 'package:core_widgets/foundation.dart' show FocusUtil, Shortcut;
 import 'package:core_widgets/style.dart';
 import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:flutter/services.dart' show HardwareKeyboard, KeyDownEvent, KeyEvent, KeyUpEvent, LogicalKeyboardKey;
-import 'package:flutter/widgets.dart' show IconTheme;
 
 import '../components.dart';
+import '../controls/symbol.dart' show WinIcon;
 
 part 'menu_bar.dart';
 part 'menu_style.dart';
@@ -70,7 +70,7 @@ class const WinMenu({
       children: [
         TextSpan(
           text: title[index],
-          style: const .new(decoration: .underline),
+          style: Style.toTextStyle(const .new(textDecorationLine: .underline)),
         ),
         if (index + 1 < title.length) TextSpan(text: title.substring(index + 1)),
       ],

@@ -4,10 +4,8 @@ import 'package:win_example/src/desktop/session.dart';
 import 'package:win_example/src/ui.dart';
 
 import '../support/desktop.dart';
-import '../support/evidence.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   WindowContent create(DesktopSession s, AppInstance a) => WindowContent(
     child: Center(
       child: a.app == .notepad ? const SizedBox(width: 200, child: WinInput(autofocus: true)) : Text(a.app.title),

@@ -16,8 +16,10 @@ class WinStartExample extends StatelessWidget {
     debugShowCheckedModeBanner: false,
     color: const .new(0xff0078d4),
     initialRoute: '/',
-    pageRouteBuilder: <T>(settings, builder) =>
-        PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
+    pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
+      settings: settings,
+      pageBuilder: (context, _, _) => builder(context),
+    ),
     builder: (context, navigator) {
       final dark = ThemeModeProvider.isDark(context);
       return ComponentProvider(
@@ -27,8 +29,6 @@ class WinStartExample extends StatelessWidget {
             bgColor: .new(dark ? 0xff202124 : 0xffffffff),
             color: .new(dark ? 0xffffffff : 0xff202124),
             fontSize: 14,
-            fontFamily: 'Segoe UI',
-            fontFamilyFallback: WinComponents.fontFallback,
           ),
           child: navigator!,
         ),
@@ -49,6 +49,9 @@ class _CounterState extends State<_Counter> {
   int count = 0;
 
   @override
-  Widget build(BuildContext context) =>
-      WinButton(primary: true, onTap: (_) => setState(() => count++), child: '已点击 $count 次');
+  Widget build(BuildContext context) => WinButton(
+    primary: true,
+    onTap: (_) => setState(() => count++),
+    child: '已点击 $count 次',
+  );
 }

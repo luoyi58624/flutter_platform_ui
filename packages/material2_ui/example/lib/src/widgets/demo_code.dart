@@ -1,8 +1,9 @@
 import 'dart:async';
+import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show kIsWeb, LicenseRegistry, LicenseEntryWithLineBreaks;
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart' hide Icon;
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/cores.dart' show Text, DocsSelection;
 import 'package:material2_ui/material2_ui.dart';
 
 import 'dart_highlight.dart';
@@ -10,25 +11,8 @@ import 'dart_highlight.dart';
 /// 从正在演示的源文件读取代码。相对导入只限画廊的三份共享辅助文件：
 /// 展开公开依赖并在末尾附上实际用到的外壳，使复制结果能独立放进用户的 M2 工程。
 abstract final class DemoSource {
-  static Future<void>? _mono;
-
-  /// CanvasKit 无法直接读取浏览器的等宽字体。只有展开代码才加载额外字库。
-  static Future<void> _loadMono() async {
-    LicenseRegistry.addLicense(() async* {
-      yield LicenseEntryWithLineBreaks(['Roboto Mono'], await rootBundle.loadString('assets/web/RobotoMono-OFL.txt'));
-    });
-    try {
-      await (FontLoader('Roboto Mono')..addFont(rootBundle.load('assets/web/RobotoMono.ttf'))).load();
-    } on Exception catch (error) {
-      debugPrint('Roboto Mono: $error');
-    } on FlutterError catch (error) {
-      debugPrint('Roboto Mono: $error');
-    }
-  }
-
   /// 展示和复制共享同一个字符串。Windows 的 CRLF 统一为 LF，避免跨行着色留下孤立控制符。
   static Future<String> load(AssetBundle bundle, String path) async {
-    if (kIsWeb) await (_mono ??= _loadMono());
     Future<String> readFile(String name) async =>
         (await bundle.loadString(name, cache: false)).replaceAll('\r\n', '\n');
     final source = await readFile(path);
@@ -95,11 +79,11 @@ class _DemoCodeState extends State<DemoCode> {
     mainAxisSize: .min,
     crossAxisAlignment: .stretch,
     children: [
-      Align(
-        alignment: AlignmentDirectional.centerStart,
+      Div(
+        style: .new(alignment: .centerStart),
         child: MergeSemantics(
-          child: Semantics(
-            expanded: _open,
+          child: Div(
+            semantics: .new(expanded: _open),
             child: M2Button(
               key: ValueKey('code-toggle:${widget.path}'),
               type: .primary,
@@ -114,9 +98,11 @@ class _DemoCodeState extends State<DemoCode> {
                   children: [
                     const Icon(Icons.code),
                     Flexible(child: Div(child: _open ? '收起代码' : '查看代码')),
-                    AnimatedRotation(
-                      turns: _open ? .5 : 0,
-                      duration: const Duration(milliseconds: 160),
+                    Div(
+                      style: .new(
+                        transform: .rotate(_open ? math.pi : 0),
+                        transition: const [.field(.transform, .new(milliseconds: 160), Curves.linear)],
+                      ),
                       child: const Icon(Icons.expand_more),
                     ),
                   ],
@@ -192,10 +178,10 @@ class _SourcePanelState extends State<_SourcePanel> {
     final hairline = theme.textColor.withValues(alpha: dark ? .22 : .14);
     return Padding(
       padding: const EdgeInsets.only(top: 4, bottom: 12),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: dark ? const Color(0xff191920) : const Color(0xfffdfdff),
-          border: Border.all(color: hairline),
+      child: Div(
+        style: .new(
+          bgColor: dark ? const .new(0xff191920) : const .new(0xfffdfdff),
+          border: .all(borderColor: hairline),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Padding(
@@ -211,10 +197,13 @@ class _SourcePanelState extends State<_SourcePanel> {
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       child: Text(
                         _copied ? '已复制' : widget.filename,
-                        textDirection: .ltr,
-                        maxLines: 1,
-                        overflow: .ellipsis,
-                        style: TextStyle(fontSize: 13, color: _copied ? theme.primary : theme.textColor),
+                        style: .new(
+                          fontSize: 13,
+                          color: _copied ? theme.primary : theme.textColor,
+                          direction: .ltr,
+                          maxLines: 1,
+                          textOverflow: .ellipsis,
+                        ),
                       ),
                     ),
                   ),
@@ -235,8 +224,8 @@ class _SourcePanelState extends State<_SourcePanel> {
               const M2Divider(),
               Directionality(
                 textDirection: .ltr,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(maxHeight: (MediaQuery.heightOf(context) * .46).clamp(104, 420)),
+                child: Div(
+                  style: .new(maxHeight: (MediaQuery.heightOf(context) * .46).clamp(104, 420)),
                   child: _DartBody(source: widget.source, dark: dark, wrap: _wrap),
                 ),
               ),
@@ -257,18 +246,16 @@ class _DartBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = SelectableRegion(
-      selectionControls: emptyTextSelectionControls,
+    final text = DocsSelection(
       child: Text.rich(
         TextSpan(children: DartHighlight.spans(source, dark: dark)),
-        softWrap: wrap,
-        selectionColor: Div.of(context).primary.withValues(alpha: .24),
-        style: TextStyle(
+        style: .new(
           color: dark ? const Color(0xffecebf5) : const Color(0xff242333),
-          fontFamily: kIsWeb ? 'Roboto Mono' : 'Consolas',
-          fontFamilyFallback: const ['monospace', 'Roboto', 'Microsoft YaHei', 'Gallery SC'],
           fontSize: 13,
-          height: 1.6,
+          lineHeight: 1.6,
+          softWrap: wrap,
+          direction: .ltr,
+          userSelect: .text,
         ),
       ),
     );

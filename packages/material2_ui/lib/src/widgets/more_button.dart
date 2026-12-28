@@ -1,9 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:material2_ui/src/core.dart'
-    show Div, MenuItem, MenuStyle, Popup, PopupState, PopupTransition, Style, TokenExt;
+import 'package:material2_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show PopupMenu;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_hooks/flutter_hooks.dart' show HookBuilder, useRef;
 import 'package:material_ui/material_ui.dart' show Icons, MaterialLocalizations;
 
@@ -66,10 +64,10 @@ class M2MoreButton extends StatelessWidget {
   /// 顶栏更多菜单与自定义内容使用同一张卡面。普通浮层的海拔提亮不叠加到这里。
   static Widget _buildCommands(BuildContext context, List<MenuItem> items) {
     final vars = Div.of(context);
+    final panel = vars.getVar<MenuStyle>(M2Menu)?.style?.resolveEnvironment(context);
     M2MenuThemeData? card;
     if (vars.isDark) {
       // 显式换底时必须让菜单按合成后的颜色选字色，不能把深色主题的白字压上去。
-      final panel = vars.getVar<MenuStyle>(M2Menu)?.style?.resolveEnvironment(context);
       final theme = (vars.getVar<M2MenuThemeData>(M2MenuThemeData) ?? const M2MenuThemeData()).merge(
         panel?.vars?[M2MenuThemeData] as M2MenuThemeData?,
       );
@@ -77,7 +75,15 @@ class M2MoreButton extends StatelessWidget {
         card = .new(bgColor: vars.cardColor, color: theme.color ?? vars.textColor);
       }
     }
-    return M2Menu.popup(context, items: items, viewportPadding: _edges, themeData: card);
+    // 长标题或放大文字也不要把顶栏菜单铺成整屏。宿主显式设置的宽度与自定义内容不受影响。
+    final autoWidth = panel?.width == null && panel?.minWidth == null && panel?.maxWidth == null;
+    return M2Menu.popup(
+      context,
+      items: items,
+      viewportPadding: _edges,
+      themeData: card,
+      style: autoWidth ? const .new(style: .new(maxWidth: 280)) : null,
+    );
   }
 
   /// 将顶栏的前景和图标按钮高度隔离在菜单之外，卡面的圆角和阴影由展开动画绘制。
@@ -88,25 +94,13 @@ class M2MoreButton extends StatelessWidget {
       clipBehavior: .none,
       color: M2MenuInk.foreground(theme),
       iconColor: theme.iconColor,
-      fontFamily: 'Roboto',
-      fontFamilyFallback: M2MenuInk.fallback(theme),
       fontSize: 16,
       fontWeight: .w500,
       letterSpacing: .15,
       vars: {M2IconButton: const Style(), M2ListTile: theme.menuTileStyle},
     );
     return IntrinsicWidth(
-      child: M2Card(
-        variant: .flat,
-        style: style,
-        child: DefaultTextStyle.merge(
-          style: Style.toTextStyle(style),
-          child: IconTheme.merge(
-            data: IconThemeData(color: theme.iconColor),
-            child: child,
-          ),
-        ),
-      ),
+      child: M2Card(variant: .flat, style: style, child: child),
     );
   }
 }
@@ -121,7 +115,7 @@ class _Reveal extends PopupTransition {
   static double _fade(double t) => (1 - math.cos(math.pi * t)) / 2;
 
   @override
-  Widget build(BuildContext context, Animation<double> animation, Widget child) => HookBuilder(
+  Widget build(BuildContext context, animation, Widget child) => HookBuilder(
     builder: (context) {
       // 前 100ms 淡入，提前关闭时在最后一次实际展开的位置淡出。
       final opened = useRef(0.0);
@@ -143,25 +137,30 @@ class _Reveal extends PopupTransition {
         start.bottom + (end.bottom - start.bottom) * y,
       );
       // 测量前后保持同一棵内容子树，移动正文而非缩放文字。阴影放在裁剪区域外。
-      return Opacity(
-        opacity: opacity,
+      return Div(
+        style: .new(opacity: opacity),
         child: Stack(
           clipBehavior: .none,
           fit: .passthrough,
           children: [
             Positioned.fromRect(
               rect: clip,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
+              child: Div(
+                style: .new(
+                  pointerEvents: .ignore,
                   borderRadius: BorderRadius.circular(4),
                   boxShadow: revealed ? null : M2Shadow.scale(M2Shadow.menu, y),
                 ),
               ),
             ),
-            ClipRRect(
-              clipBehavior: revealed ? .none : .antiAlias,
-              clipper: _SurfaceClipper(geometry == null ? null : clip),
-              child: Transform.translate(offset: clip.center - end.center, child: child),
+            Div(
+              style: revealed
+                  ? null
+                  : .new(clipBehavior: .antiAlias, clipPath: _SurfaceClipper(geometry == null ? null : clip)),
+              child: Div(
+                style: .new(transform: .translate(clip.center.dx - end.center.dx, clip.center.dy - end.center.dy)),
+                child: child,
+              ),
             ),
           ],
         ),
@@ -170,13 +169,14 @@ class _Reveal extends PopupTransition {
   );
 }
 
-class _SurfaceClipper extends CustomClipper<RRect> {
+class _SurfaceClipper extends CustomClipper<Path> {
   const _SurfaceClipper(this.rect);
 
   final Rect? rect;
 
   @override
-  RRect getClip(Size size) => RRect.fromRectAndRadius(rect ?? (Offset.zero & size), const Radius.circular(4));
+  Path getClip(Size size) =>
+      Path()..addRRect(RRect.fromRectAndRadius(rect ?? (Offset.zero & size), const .circular(4)));
 
   @override
   bool shouldReclip(_SurfaceClipper oldClipper) => rect != oldClipper.rect;

@@ -1,7 +1,6 @@
 import 'package:core_widgets/base_widgets.dart' show PopupBubble;
 import 'package:flutter/gestures.dart' show PointerDeviceKind, PointerScrollEvent;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
-import 'package:flutter/widgets.dart' as flutter show Align, Semantics;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material2_ui/material2_ui.dart';
 import 'package:material2_ui/src/core.dart';
@@ -57,7 +56,7 @@ void main() {
     expect(panel.top, 8);
     expect(panel.right, lessThanOrEqualTo(272));
     expect(before.hasPrimaryFocus, isTrue);
-    final tooltip = find.byWidgetPredicate((w) => w is flutter.Semantics && w.properties.tooltip == text);
+    final tooltip = find.semantics.byPredicate((node) => node.tooltip == text);
     expect(tooltip, findsOneWidget);
     expect(Directionality.of(t.element(body)), TextDirection.rtl);
     expect(position(t).maxScrollExtent, greaterThan(0));
@@ -127,8 +126,8 @@ void main() {
     final tip = GlobalKey<PopupState>();
     await t.pumpWidget(
       M2TestHost.build(
-        flutter.Align(
-          alignment: Alignment.centerLeft,
+        Div(
+          style: const .new(alignment: .centerLeft),
           child: M2Tooltip(
             message: text,
             arrow: true,

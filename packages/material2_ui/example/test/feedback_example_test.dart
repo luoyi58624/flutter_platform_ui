@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
@@ -7,7 +7,6 @@ import 'package:material2_ui/material2_ui.dart' show ScrollScope, Div, M2Message
 import 'support/evidence.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   final message = find.byType(M2Message);
   final toast = find.byType(M2Toast);
   Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);

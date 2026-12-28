@@ -1,7 +1,6 @@
 import 'package:material2_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart'
     show ButtonGroup, ButtonGroupItemBuilder, ButtonGroupItemState, ButtonGroupItemStyleBuilder;
-import 'package:flutter/widgets.dart' show ColoredBox, IgnorePointer;
 
 import '../../commons/ripple.dart';
 import '../../theme.dart';
@@ -169,8 +168,11 @@ class M2ButtonGroup<T> extends ButtonGroup<T> {
       bottom: horizontal ? inset : null,
       width: horizontal ? width : null,
       height: horizontal ? null : width,
-      child: IgnorePointer(
-        child: ColoredBox(color: active ? Div.of(context).primary : _outline(context, theme, disabled)),
+      child: Div(
+        style: .new(
+          pointerEvents: .ignore,
+          bgColor: active ? Div.of(context).primary : _outline(context, theme, disabled),
+        ),
       ),
     );
   }

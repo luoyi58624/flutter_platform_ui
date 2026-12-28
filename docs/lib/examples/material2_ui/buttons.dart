@@ -1,4 +1,5 @@
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/cores.dart' show Text;
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:material2_ui/material2_ui.dart';
 
 /// 选择份数与加入清单。
@@ -29,9 +30,23 @@ class _M2ButtonsExampleState extends State<M2ButtonsExample> {
         crossAxisAlignment: .center,
         spacing: 8,
         children: [
-          M2Button(type: .primary, child: '加入清单', onTap: (_) => setState(() => total += copies)),
-          M2IconButton(icon: Icons.undo, tooltip: '减一份', disabled: total == 0, onTap: (_) => setState(() => total--)),
-          M2Button(variant: .text, disabled: total == 0, child: '清空', onTap: (_) => setState(() => total = 0)),
+          M2Button(
+            type: .primary,
+            child: '加入清单',
+            onTap: (_) => setState(() => total += copies),
+          ),
+          M2IconButton(
+            icon: Icons.undo,
+            tooltip: '减一份',
+            disabled: total == 0,
+            onTap: (_) => setState(() => total--),
+          ),
+          M2Button(
+            variant: .text,
+            disabled: total == 0,
+            child: '清空',
+            onTap: (_) => setState(() => total = 0),
+          ),
         ],
       ),
       Text('清单共 $total 份'),

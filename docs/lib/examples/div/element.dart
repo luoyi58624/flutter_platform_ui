@@ -1,5 +1,5 @@
-import 'package:core_widgets/cores.dart' show Div;
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/cores.dart' show Div, Text;
+import 'package:core_widgets/flutter_widgets.dart';
 
 /// 点击改变声明。只有数值标签需要逐帧读取节点，外层不监听动画。
 class ElementExample extends StatefulWidget {
@@ -41,11 +41,7 @@ class _ElementExampleState extends State<ElementExample> {
               final target = node.targetStyle.box.width!.pxPart.round();
               return Text(
                 '$current → $target',
-                style: const .new(
-                  inherit: false,
-                  fontSize: 14,
-                  color: .new(0xffffffff),
-                ),
+                style: const .new(fontSize: 14, color: .new(0xffffffff)),
               );
             },
           );

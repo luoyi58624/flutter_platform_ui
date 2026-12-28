@@ -1,10 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:core_widgets/base_widgets.dart' as base show ButtonGroup, ButtonGroupItem, ButtonGroupItemState;
-import 'package:core_widgets/cores.dart' show Div, Scroll, ScrollDriver;
+import 'package:core_widgets/cores.dart' show Div, Scroll, ScrollDriver, Stack, Text;
 import 'package:core_widgets/style.dart' show Style;
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 
 import 'command.dart';
 import 'skin.dart';
@@ -165,7 +165,7 @@ class WinNavigationViewState<T extends Object> extends State<WinNavigationView<T
                 SizedBox(
                   width: 4,
                   height: 24,
-                  child: item.value == widget.value ? ColoredBox(color: skin.accent) : null,
+                  child: item.value == widget.value ? Div(style: .new(bgColor: skin.accent)) : null,
                 ),
                 if (item.icon != null)
                   Padding(
@@ -176,14 +176,12 @@ class WinNavigationViewState<T extends Object> extends State<WinNavigationView<T
                 Expanded(
                   child: Text(
                     item.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: skin.ink, fontSize: 14, height: 1.35),
+                    style: .new(color: skin.ink, fontSize: 14, lineHeight: 1.35, maxLines: 1, textOverflow: .ellipsis),
                   ),
                 ),
                 if (item.badge case final badge?)
-                  ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: widget.paneWidth * .25),
+                  Div(
+                    style: .new(maxWidth: widget.paneWidth * .25),
                     child: badge,
                   ),
                 const SizedBox(width: 16),
@@ -194,8 +192,8 @@ class WinNavigationViewState<T extends Object> extends State<WinNavigationView<T
     ],
   );
 
-  Widget _pane(ControlSkin skin, double rowHeight) => ColoredBox(
-    color: widget.paneColor ?? WinNavigationView.paneColorOf(context),
+  Widget _pane(ControlSkin skin, double rowHeight) => Div(
+    style: .new(bgColor: widget.paneColor ?? WinNavigationView.paneColorOf(context)),
     child: FocusScope(
       node: _scope,
       onKeyEvent: (_, e) {

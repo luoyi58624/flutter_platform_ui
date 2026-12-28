@@ -1,5 +1,5 @@
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
@@ -9,7 +9,6 @@ import 'support/evidence.dart';
 
 void main() {
   Evidence.enableShadows();
-  setUpAll(Evidence.loadFonts);
   final field = find.byWidgetPredicate((w) => w is M2Input && w.placeholder == '搜索开发技术');
   final clear = find.byWidgetPredicate((w) => w is M2IconButton && w.tooltip == '清除');
   final active = find.byWidgetPredicate((w) => w is M2ListTile && w.selected);

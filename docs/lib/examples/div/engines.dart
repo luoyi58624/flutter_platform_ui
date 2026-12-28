@@ -1,6 +1,8 @@
 import 'package:core_widgets/cores.dart' show RenderDiv, StyleEngin;
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart' show Style;
-import 'package:flutter/widgets.dart';
+
+import '../host.dart' show BoxLabel, InputBox;
 
 /// 不创建 Div，把同一次计算的结果分别交给 Flutter 盒子与 RenderDiv。
 class EnginesExample extends StatefulWidget {
@@ -19,7 +21,11 @@ class _EnginesExampleState extends State<EnginesExample> {
     onSelected: .new(width: 128, height: 14, bgColor: .new(0xff087565)),
   );
   // #endregion rule
-  static const label = TextStyle(inherit: false, fontSize: 13, height: 1.2, color: .new(0xff506077));
+  static const label = Style(
+    fontSize: 13,
+    lineHeight: 1.2,
+    color: .new(0xff506077),
+  );
   // #region engine
   StyleEngin? _engine;
 
@@ -54,35 +60,38 @@ class _EnginesExampleState extends State<EnginesExample> {
     final flutter = SizedBox(
       width: value.box.width!.pxPart,
       height: value.box.height!.pxPart,
-      child: ColoredBox(color: value.box.bgColor!),
+      child: PhysicalModel(color: value.box.bgColor!),
     );
     // #endregion resolve
 
     Widget row(String name, Widget bar) => Row(
       children: [
-        SizedBox(width: 80, child: Text(name, style: label)),
+        SizedBox(width: 80, child: BoxLabel(name, style: label)),
         bar,
       ],
     );
 
     return Center(
-      child: Semantics(
-        button: true,
-        selected: selected,
-        child: GestureDetector(
-          behavior: .opaque,
-          onTap: _toggle,
-          child: SizedBox(
-            width: 212,
-            child: Column(
-              mainAxisSize: .min,
-              spacing: 12,
-              children: [
-                Text(selected ? '已选中，点击恢复' : '点击选中', style: label),
-                row('Flutter', flutter),
-                row('RenderDiv', _render),
-              ],
-            ),
+      child: InputBox(
+        event: .new(onTap: (_) => _toggle()),
+        child: SizedBox(
+          width: 212,
+          child: Column(
+            mainAxisSize: .min,
+            spacing: 12,
+            children: [
+              BoxLabel(
+                selected ? '已选中，点击恢复' : '点击选中',
+                style: label,
+                semantics: .new(
+                  button: true,
+                  selected: selected,
+                  onTap: _toggle,
+                ),
+              ),
+              row('Flutter', flutter),
+              row('RenderDiv', _render),
+            ],
           ),
         ),
       ),

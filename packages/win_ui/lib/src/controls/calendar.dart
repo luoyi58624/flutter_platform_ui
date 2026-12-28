@@ -1,8 +1,8 @@
-import 'package:core_widgets/cores.dart' show Div, PointerEventDetails;
+import 'package:core_widgets/cores.dart' show Div, PointerEventDetails, Positioned, Stack, Text;
 import 'package:core_widgets/style.dart' show Style;
 import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 
 import 'command.dart';
 import 'skin.dart';
@@ -263,14 +263,14 @@ class _CalendarState extends State<WinCalendar> {
             ),
             onPressed: enabled ? () => _choose(date) : null,
             child: SizedBox.expand(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
+              child: Div(
+                style: .new(
                   border: range != null && now
-                      ? .all(color: solid ? face : tint, width: 2)
+                      ? .all(borderColor: solid ? face : tint, borderWidth: 2)
                       : selected && range == null
-                      ? .all(color: now ? face : tint, width: 2)
+                      ? .all(borderColor: now ? face : tint, borderWidth: 2)
                       : focused
-                      ? .all(color: ink)
+                      ? .all(borderColor: ink)
                       : null,
                 ),
                 child: Stack(
@@ -280,18 +280,18 @@ class _CalendarState extends State<WinCalendar> {
                       padding: EdgeInsets.only(bottom: marked ? (compact ? 5 : 3) : 0),
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
-                        child: Text('${date.day}', style: TextStyle(color: face, fontSize: 14)),
+                        child: Text('${date.day}', style: .new(color: face, fontSize: 14)),
                       ),
                     ),
                     if (marked)
                       Positioned(
                         bottom: compact ? 2.5 : 4,
-                        child: Container(
-                          width: compact ? 3 : 4,
-                          height: compact ? 3 : 4,
-                          decoration: BoxDecoration(
-                            color: solid || range != null && selected ? face : tint,
-                            shape: .circle,
+                        child: Div(
+                          style: .new(
+                            width: compact ? 3 : 4,
+                            height: compact ? 3 : 4,
+                            bgColor: solid || range != null && selected ? face : tint,
+                            borderRadius: .circular(999),
                           ),
                         ),
                       ),
@@ -327,7 +327,7 @@ class _CalendarState extends State<WinCalendar> {
           onPressed: enabled ? () => _choose(target) : null,
           child: FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text(text, style: TextStyle(color: color)),
+            child: Text(text, style: .new(color: color)),
           ),
         ),
       );
@@ -344,8 +344,8 @@ class _CalendarState extends State<WinCalendar> {
         Row(
           children: [
             Expanded(
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
+              child: Div(
+                style: .new(alignment: AlignmentDirectional.centerStart.resolve(Directionality.of(context))),
                 child: WinCommandButton(
                   key: const ValueKey('calendar-period'),
                   height: 38,
@@ -363,7 +363,7 @@ class _CalendarState extends State<WinCalendar> {
                   },
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text(title, style: TextStyle(color: ink, fontSize: 14)),
+                    child: Text(title, style: .new(color: ink, fontSize: 14)),
                   ),
                 ),
               ),
@@ -392,11 +392,13 @@ class _CalendarState extends State<WinCalendar> {
             if (mounted) setState(() {});
           },
           descendantsAreFocusable: false,
-          child: Semantics(
-            container: true,
-            explicitChildNodes: true,
-            label: title,
-            value: _level == .day ? '${_cursor.year}年${_cursor.month}月${_cursor.day}日' : null,
+          child: Div(
+            semantics: .new(
+              container: true,
+              explicitChildNodes: true,
+              label: title,
+              value: _level == .day ? '${_cursor.year}年${_cursor.month}月${_cursor.day}日' : null,
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -418,7 +420,7 @@ class _CalendarState extends State<WinCalendar> {
                                 fit: BoxFit.scaleDown,
                                 child: Text(
                                   _dayNames[(widget.firstWeekday + i - 1) % 7],
-                                  style: TextStyle(color: ink, fontSize: 13),
+                                  style: .new(color: ink, fontSize: 13),
                                 ),
                               ),
                             ),

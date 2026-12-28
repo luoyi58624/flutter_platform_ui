@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:material2_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show Select, SelectOptionState, SelectState;
-import 'package:flutter/animation.dart' as flutter show Animation;
 import 'package:flutter/services.dart' show TextInputConfiguration;
 import 'package:material_ui/material_ui.dart' show Icons;
 
@@ -351,7 +350,7 @@ class _M2SelectState<T extends Object> extends SelectState<T> {
 class _SelectTransition extends PopupTransition {
   const _SelectTransition();
   @override
-  Widget build(BuildContext context, flutter.Animation<double> animation, Widget child) {
+  Widget build(BuildContext context, animation, Widget child) {
     final progress = animation.drive(CurveTween(curve: Curves.easeOut));
     return FadeTransition(
       opacity: progress,

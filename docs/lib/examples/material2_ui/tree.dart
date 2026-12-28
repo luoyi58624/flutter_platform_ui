@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:material2_ui/material2_ui.dart';
 
 /// 展开项目目录。
@@ -41,8 +41,16 @@ class _M2TreeExampleState extends State<M2TreeExample> {
     children: [
       Wrap(
         children: [
-          M2Button(variant: .text, child: '展开全部', onTap: (_) => project.expandAll()),
-          M2Button(variant: .text, child: '收起全部', onTap: (_) => project.collapseAll()),
+          M2Button(
+            variant: .text,
+            child: '展开全部',
+            onTap: (_) => project.expandAll(),
+          ),
+          M2Button(
+            variant: .text,
+            child: '收起全部',
+            onTap: (_) => project.collapseAll(),
+          ),
         ],
       ),
       Flexible(child: M2Tree(controller: project)),

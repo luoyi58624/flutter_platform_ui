@@ -135,7 +135,6 @@ class const WinPagerControl({
                     width: horizontal ? length : edge,
                     height: horizontal ? edge : length,
                     fontSize: s.controlFontSize,
-                    fontFamily: s.controlFamily,
                     maxLines: 1,
                     lineHeight: 1.2,
                     alignment: .center,

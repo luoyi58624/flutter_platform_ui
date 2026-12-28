@@ -1,8 +1,7 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/extensions.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart' hide Animation;
-import 'package:flutter/animation.dart' show Animation;
+import 'package:core_widgets/style.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 
 /// Material 菜单动画，仅在成品层选择平台预设。
@@ -32,7 +31,7 @@ class _DesktopContextMenuTransition extends PopupTransition {
     : super(duration: const Duration(milliseconds: 130), reverseDuration: Duration.zero);
 
   @override
-  Widget build(BuildContext context, Animation<double> animation, Widget child) {
+  Widget build(BuildContext context, animation, Widget child) {
     final progress = Curves.easeOut.transform(animation.value);
     return MaterialMenuTransitions._frame(context, child, scale: .97 + .03 * progress, opacity: progress);
   }
@@ -44,14 +43,15 @@ class _MobileContextMenuTransition extends PopupTransition {
     : super(duration: const Duration(milliseconds: 260), reverseDuration: const Duration(milliseconds: 200));
 
   @override
-  Widget build(BuildContext context, Animation<double> animation, Widget child) =>
-      _MobileContextMenuFrame(animation, child);
+  Widget build(BuildContext context, animation, Widget child) =>
+      _MobileContextMenuFrame(animation.value, animation.isForwardOrCompleted, child);
 }
 
 class _MobileContextMenuFrame extends StatefulWidget {
-  const _MobileContextMenuFrame(this.animation, this.child);
+  const _MobileContextMenuFrame(this.value, this.entering, this.child);
 
-  final Animation<double> animation;
+  final double value;
+  final bool entering;
   final Widget child;
 
   @override
@@ -67,9 +67,8 @@ class _MobileContextMenuFrameState extends State<_MobileContextMenuFrame> {
 
   @override
   Widget build(BuildContext context) {
-    final animation = widget.animation;
-    if (animation.isForwardOrCompleted) _progress = animation.value;
-    final fade = _progress == 0 ? 0.0 : Curves.ease.transform((animation.value / _progress).clamp(0.0, 1.0));
+    if (widget.entering) _progress = widget.value;
+    final fade = _progress == 0 ? 0.0 : Curves.ease.transform((widget.value / _progress).clamp(0.0, 1.0));
     return MaterialMenuTransitions._frame(
       context,
       widget.child,
@@ -85,10 +84,11 @@ class _PopupMenuTransition extends PopupTransition {
     : super(duration: const .new(milliseconds: 300), reverseDuration: const .new(milliseconds: 125));
 
   @override
-  Widget build(BuildContext context, Animation<double> animation, Widget child) => _PopupMenuFrame(animation, child);
+  Widget build(BuildContext context, animation, Widget child) =>
+      _PopupMenuFrame(animation.value, animation.isForwardOrCompleted, child);
 
   @override
-  Widget buildContent(BuildContext context, Animation<double> animation, Widget child) => FadeTransition(
+  Widget buildContent(BuildContext context, animation, Widget child) => FadeTransition(
     opacity: AlwaysStoppedAnimation(Curves.easeInSine.transform(animation.value)),
     alwaysIncludeSemantics: true,
     child: child,
@@ -96,9 +96,10 @@ class _PopupMenuTransition extends PopupTransition {
 }
 
 class _PopupMenuFrame extends StatefulWidget {
-  const _PopupMenuFrame(this.animation, this.child);
+  const _PopupMenuFrame(this.value, this.entering, this.child);
 
-  final Animation<double> animation;
+  final double value;
+  final bool entering;
   final Widget child;
 
   @override
@@ -111,10 +112,9 @@ class _PopupMenuFrameState extends State<_PopupMenuFrame> {
 
   @override
   Widget build(BuildContext context) {
-    final animation = widget.animation;
-    if (animation.isForwardOrCompleted) _progress = animation.value;
+    if (widget.entering) _progress = widget.value;
     final progress = Curves.decelerate.transform(_progress);
-    final fade = _progress == 0 ? 0.0 : Curves.easeIn.transform((animation.value / _progress).clamp(0.0, 1.0));
+    final fade = _progress == 0 ? 0.0 : Curves.easeIn.transform((widget.value / _progress).clamp(0.0, 1.0));
     // 主轴固定在靠近目标的边，交叉轴使用边界避让后的实际落点。
     final geometry = Popup.watch(context)?.geometry;
     final origin = geometry?.origin ?? Alignment.center;

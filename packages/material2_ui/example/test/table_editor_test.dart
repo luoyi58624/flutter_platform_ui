@@ -1,5 +1,5 @@
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
@@ -9,7 +9,6 @@ import 'support/evidence.dart';
 
 void main() {
   Evidence.enableShadows();
-  setUpAll(Evidence.loadFonts);
 
   final name = find.byType(M2Input);
   final count = find.byType(M2InputNumber);

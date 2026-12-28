@@ -1,6 +1,7 @@
-import 'package:flutter/foundation.dart' show LicenseEntryWithLineBreaks, LicenseRegistry, kIsWeb;
-import 'package:flutter/services.dart' show BrowserContextMenu, FontLoader, TextInputConfiguration, rootBundle;
-import 'package:flutter/widgets.dart' hide Icon;
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/services.dart' show BrowserContextMenu, TextInputConfiguration;
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/cores.dart' show Text;
 import 'package:material2_ui/material2_ui.dart';
 
 import 'src/catalog.dart';
@@ -9,38 +10,17 @@ import 'src/overview.dart';
 import 'src/widgets/demo_code.dart';
 
 Future<void> main() async {
-  LicenseRegistry.addLicense(() async* {
-    yield LicenseEntryWithLineBreaks(['Roboto'], await rootBundle.loadString('assets/roboto/LICENSE.txt'));
-  });
   // 由示例宿主选择显示自定义右键菜单，组件库不改动全局浏览器设置。
   if (kIsWeb) {
     WidgetsFlutterBinding.ensureInitialized();
-    await Future.wait([BrowserContextMenu.disableContextMenu(), GalleryApp._loadWebFont()]);
+    await BrowserContextMenu.disableContextMenu();
   }
   runApp(const GalleryApp());
 }
 
-/// 画廊从公开入口使用 Material 2；「更多菜单」还能切到官方 Material 按钮对照。
+/// 画廊从公开入口使用 Material 2；「更多菜单」在同一组按钮上切换两套样式。
 class GalleryApp extends StatefulWidget {
   const GalleryApp({super.key, this.initialPage, this.initialDark = false, this.initialRtl = false});
-
-  static const _webFamily = 'Gallery SC';
-  static const _family = kIsWeb ? 'Roboto' : 'Microsoft YaHei';
-  static const _fallback = kIsWeb ? [_webFamily] : null;
-
-  /// CanvasKit 不读取系统中文字体。首帧前加载画廊字集，避免内网首次访问全是缺字框。
-  static Future<void> _loadWebFont() async {
-    LicenseRegistry.addLicense(() async* {
-      yield LicenseEntryWithLineBreaks([_webFamily], await rootBundle.loadString('assets/web/OFL.txt'));
-    });
-    try {
-      final loader = FontLoader(_webFamily)..addFont(rootBundle.load('assets/web/GallerySC.ttf'));
-      await loader.load();
-    } catch (error) {
-      // 部署漏文件不应卡住启动；允许引擎尝试常规字体回退。
-      debugPrint('Gallery SC: $error');
-    }
-  }
 
   final Exhibit? initialPage;
   final bool initialDark;
@@ -92,19 +72,12 @@ class _GalleryAppState extends State<GalleryApp> {
             style: Style(
               vars: colors,
               onDark: Style(vars: colors),
-              fontFamily: GalleryApp._family,
-              fontFamilyFallback: GalleryApp._fallback,
+              direction: _rtl ? .rtl : .ltr,
+              fontSize: 14,
+              color: ink,
+              textDecorationLine: .none,
             ),
-            child: DefaultTextStyle(
-              style: TextStyle(
-                fontFamily: GalleryApp._family,
-                fontFamilyFallback: GalleryApp._fallback,
-                fontSize: 14,
-                color: ink,
-                decoration: TextDecoration.none,
-              ),
-              child: child!,
-            ),
+            child: child!,
           ),
         ),
       ),
@@ -153,10 +126,15 @@ class _GalleryAppState extends State<GalleryApp> {
                   final compact = space.maxWidth < 5.3 * MediaQuery.textScalerOf(context).scale(20);
                   return Text(
                     compact ? 'M2' : 'Material 2',
-                    semanticsLabel: 'Material 2',
-                    textDirection: .ltr,
-                    maxLines: 1,
-                    style: TextStyle(color: ink, fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.4),
+                    semantics: const .new(label: 'Material 2'),
+                    style: .new(
+                      color: ink,
+                      fontSize: 20,
+                      fontWeight: .w700,
+                      letterSpacing: -.4,
+                      direction: .ltr,
+                      maxLines: 1,
+                    ),
                   );
                 },
               ),
@@ -189,10 +167,10 @@ class _GalleryAppState extends State<GalleryApp> {
                   child: Scroll.single(
                     key: ValueKey(page?.id ?? 'home'),
                     padding: .all(wide ? 32 : 16),
-                    child: Align(
-                      alignment: Alignment.topCenter,
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(maxWidth: page?.maxWidth ?? 1112),
+                    child: Div(
+                      style: .new(alignment: .topCenter),
+                      child: Div(
+                        style: .new(maxWidth: page?.maxWidth ?? 1112),
                         child: page == null
                             ? Overview(open: (id) => _select(Exhibit.named(id)))
                             // 侧栏与演示区各自连续遍历，不能按屏幕纵坐标在两栏之间来回跳。
@@ -201,8 +179,8 @@ class _GalleryAppState extends State<GalleryApp> {
                                   crossAxisAlignment: .stretch,
                                   spacing: 16,
                                   children: [
-                                    Align(
-                                      alignment: AlignmentDirectional.centerStart,
+                                    Div(
+                                      style: .new(alignment: .centerStart),
                                       child: M2Button(
                                         key: const .new('back'),
                                         // 打开详情后直接进入示例区，不必先遍历整列目录。
@@ -355,9 +333,12 @@ class _NavigationState extends State<_Navigation> {
               Expanded(
                 child: Text(
                   entry?.title ?? '组件总览',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: color, fontWeight: selected ? .bold : .normal),
+                  style: .new(
+                    color: color,
+                    fontWeight: selected ? .bold : .normal,
+                    maxLines: 1,
+                    textOverflow: .ellipsis,
+                  ),
                 ),
               ),
             ],
@@ -375,11 +356,11 @@ class _NavigationState extends State<_Navigation> {
         rows.add(
           Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(14, 0, 0, 8),
-            child: Align(
-              alignment: AlignmentDirectional.bottomStart,
+            child: Div(
+              style: .new(alignment: .bottomStart),
               child: Text(
                 entry.section,
-                style: TextStyle(fontSize: 12, fontWeight: .w600, color: vars.textColor.withValues(alpha: .58)),
+                style: .new(fontSize: 12, fontWeight: .w600, color: vars.textColor.withValues(alpha: .58)),
               ),
             ),
           ),
@@ -388,8 +369,8 @@ class _NavigationState extends State<_Navigation> {
       rows.add(item(entry));
     }
 
-    return ColoredBox(
-      color: vars.cardColor,
+    return Div(
+      style: .new(bgColor: vars.cardColor),
       child: Column(
         children: [
           Padding(

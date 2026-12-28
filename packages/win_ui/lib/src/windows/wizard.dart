@@ -165,12 +165,7 @@ class _WizardState extends State<_Wizard> {
     final page = widget.pages[_step];
     return Div(
       key: _body,
-      style: .new(
-        padding: const .fromLTRB(22, 14, 22, 20),
-        fontSize: skin.controlFontSize,
-        fontFamily: skin.controlFamily,
-        color: skin.controlInk,
-      ),
+      style: .new(padding: const .fromLTRB(22, 14, 22, 20), fontSize: skin.controlFontSize, color: skin.controlInk),
       child: Column(
         mainAxisSize: .min,
         crossAxisAlignment: .stretch,

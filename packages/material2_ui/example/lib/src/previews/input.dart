@@ -1,4 +1,5 @@
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/cores.dart' show Text;
 import 'package:material2_ui/material2_ui.dart';
 
 /// 带前缀图标和清除操作的项目名称输入框。
@@ -13,7 +14,7 @@ class InputPreview extends StatelessWidget {
       mainAxisSize: .min,
       spacing: 8,
       children: [
-        Text('项目名称', style: TextStyle(color: muted, fontSize: 13)),
+        Text('项目名称', style: .new(color: muted, fontSize: 13)),
         const M2Input(
           key: Key('name'),
           // 居中时将 1px 描边对齐到像素。

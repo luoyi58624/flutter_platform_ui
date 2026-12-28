@@ -6,11 +6,9 @@ import 'package:win_example/src/files/store.dart';
 import 'package:win_ui/win_ui.dart';
 
 import '../support/desktop.dart';
-import '../support/evidence.dart';
 import '../support/labels.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   late DeskHarness d;
   late ExplorerModel model;
   late FileStore fs;

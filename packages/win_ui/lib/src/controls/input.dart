@@ -6,7 +6,6 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart' show ConstrainedBox;
 
 import 'input_frame.dart';
 import 'skin.dart';
@@ -151,8 +150,8 @@ class _WinInputState extends InputState {
       final limit = (free - action) / math.max(slots, 1);
       final edge = math.min(ControlSkin.prefixPadding.start, limit / 5);
       final gap = math.min(ControlSkin.prefixPadding.end, limit / 12);
-      Widget slot(Widget child, bool prefix) => ConstrainedBox(
-        constraints: .new(maxWidth: limit),
+      Widget slot(Widget child, bool prefix) => Div(
+        style: .new(maxWidth: limit),
         child: Padding(
           padding: EdgeInsetsDirectional.only(start: prefix ? edge : gap, end: prefix ? gap : edge),
           child: child,

@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/cores.dart' show Div;
+import 'package:core_widgets/style.dart' show Style;
+import 'package:core_widgets/cores.dart' show Div, TextPainter;
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:flutter/painting.dart' as painting show TextPainter;
 
 /// 常见纸张的纵向尺寸，单位为毫米。横向时只交换纸张宽高，页边距按页面方向计。
 enum WinPaperSize {
@@ -131,10 +131,10 @@ class _PagePainter extends CustomPainter {
     }
     final content = rect.deflate(3);
     if (content.width < 8 || content.height < 7) return;
-    final text = painting.TextPainter(
-      text: const TextSpan(
+    final text = TextPainter(
+      text: TextSpan(
         text: _sample,
-        style: .new(fontFamily: 'Arial', fontSize: 7, height: 1.12, color: .new(0xff000000)),
+        style: Style.toTextStyle(const .new(fontSize: 7, lineHeight: 1.12, color: .new(0xff000000))),
       ),
       textDirection: .ltr,
     )..layout();

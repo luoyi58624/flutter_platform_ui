@@ -6,7 +6,7 @@ import 'package:example/main_engines.dart' as engines;
 import 'package:example/main_event.dart' as standalone;
 import 'package:flutter/gestures.dart' show kLongPressTimeout, kSecondaryMouseButton;
 import 'package:flutter/rendering.dart' show RenderProxyBox;
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Binding extends AutomatedTestWidgetsFlutterBinding with EventInputBinding {}
@@ -18,16 +18,16 @@ void main() {
   Future<void> checkSecondaryTapAndLongPress(WidgetTester tester) async {
     await tester.tap(target, kind: .mouse, buttons: kSecondaryMouseButton);
     await tester.pump();
-    expect(find.text('右键 1 次'), findsOneWidget);
-    expect(find.text('长按 0 次'), findsOneWidget);
+    expect(find.semantics.byLabel('右键 1 次'), findsOneWidget);
+    expect(find.semantics.byLabel('长按 0 次'), findsOneWidget);
 
     final press = await tester.startGesture(tester.getCenter(target));
     await tester.pump(kLongPressTimeout);
-    expect(find.text('长按 1 次'), findsOneWidget);
+    expect(find.semantics.byLabel('长按 1 次'), findsOneWidget);
     await press.up();
     await tester.pump();
-    expect(find.text('右键 1 次'), findsOneWidget);
-    expect(find.text('长按 1 次'), findsOneWidget);
+    expect(find.semantics.byLabel('右键 1 次'), findsOneWidget);
+    expect(find.semantics.byLabel('长按 1 次'), findsOneWidget);
   }
 
   testWidgets('独立入口无 Div 或 Scroll，矩形分别接收点击、右键和长按', (tester) async {
@@ -40,15 +40,15 @@ void main() {
     final input = EventEngin.of(box)!;
     final tap = await tester.startGesture(tester.getTopLeft(target) + Offset(4, 4));
     expect(input.pressVisible, isTrue);
-    expect(find.text('点击 0 次'), findsOneWidget);
+    expect(find.semantics.byLabel('点击 0 次'), findsOneWidget);
     await tap.up();
     await tester.pump(Duration(milliseconds: 100));
     expect(input.pressVisible, isFalse);
     await checkSecondaryTapAndLongPress(tester);
-    expect(find.text('点击 1 次'), findsOneWidget);
+    expect(find.semantics.byLabel('点击 1 次'), findsOneWidget);
     await tester.tap(target);
     await tester.pump();
-    expect(find.text('点击 2 次'), findsOneWidget);
+    expect(find.semantics.byLabel('点击 2 次'), findsOneWidget);
     expect(EventEngin.of(tester.renderObject(target)), same(input));
 
     await tester.pumpWidget(SizedBox.shrink());
@@ -103,7 +103,7 @@ void main() {
     await tester.tap(target, kind: .mouse);
     await tester.pump();
     await checkSecondaryTapAndLongPress(tester);
-    expect(find.text('点击 1 次'), findsOneWidget);
+    expect(find.semantics.byLabel('点击 1 次'), findsOneWidget);
     await tester.tap(find.byKey(ValueKey('back')));
     await tester.pumpAndSettle();
     expect(target, findsNothing);

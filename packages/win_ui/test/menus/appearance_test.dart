@@ -248,7 +248,7 @@ void main() {
       await t.pumpAndSettle();
       final normal = Color(dark ? 0xffffffff : 0xff000000);
       final inverse = Color(dark ? 0xff000000 : 0xffffffff);
-      Color? ink() => IconTheme.of(icon.currentContext!).color;
+      Color ink() => (icon.currentWidget! as WinIcon).effectiveColor(icon.currentContext!);
       expect(ink(), normal);
       await t.sendKeyEvent(.arrowDown);
       await t.pumpAndSettle();

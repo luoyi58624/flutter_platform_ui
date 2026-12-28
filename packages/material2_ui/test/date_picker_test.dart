@@ -1,10 +1,9 @@
 import 'package:material2_ui/src/core.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart' show RichText;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material2_ui/material2_ui.dart';
-import 'package:material_ui/material_ui.dart' as material show CalendarDatePicker, Theme;
 
+import 'support/calendar.dart';
 import 'support/host.dart';
 
 void main() {
@@ -64,8 +63,7 @@ void main() {
     key.currentState!.open();
     await tester.pumpAndSettle();
     for (final label in ['2026年2月', '一', '日']) {
-      final rich = find.descendant(of: find.text(label).first, matching: find.byType(RichText));
-      final style = tester.widget<RichText>(rich).text.style!;
+      final style = Div.of(tester.element(CalendarProbe.text(label).first)).textStyle;
       expect(style.fontFamily, 'Host', reason: label);
       expect(style.fontFamilyFallback, fonts, reason: label);
     }
@@ -90,13 +88,21 @@ void main() {
     for (final confirm in [false, true]) {
       await tester.tap(frame(key.currentState!));
       await tester.pumpAndSettle();
-      final calendar = tester.widget<material.CalendarDatePicker>(find.byType(material.CalendarDatePicker));
-      expect(
-        (calendar.firstDate, calendar.lastDate, calendar.initialDate),
-        (DateTime(2026, 2, 3), DateTime(2026, 2, 9), DateTime(2026, 2, 6)),
-      );
-      expect(tester.getSize(find.byType(material.CalendarDatePicker)).height, 340);
-      expect(material.Theme.of(tester.element(find.byType(material.CalendarDatePicker))).useMaterial3, false);
+      expect(tester.getSize(CalendarProbe.panel).height, 340);
+      expect(find.descendant(of: CalendarProbe.panel, matching: find.byType(PageView)), findsOneWidget);
+      for (var n = 1; n <= 28; n++) {
+        final props = tester.widget<Div>(CalendarProbe.cell('$n')).semantics!.properties;
+        expect(props.enabled, n >= 3 && n <= 9, reason: '日期 $n');
+        expect(props.onTap != null, props.enabled);
+        expect(props.selected, n == 6);
+        if (n == 1 || n == 6 || n == 7) {
+          // 可用、选中和禁用日期都应读出完整年月日，而不只是一个孤立数字。
+          expect(
+            find.semantics.byPredicate((node) => node.label == props.label && node.flagsCollection.isButton),
+            findsOne,
+          );
+        }
+      }
       final header = find.byWidgetPredicate((w) => w is Div && w.style?.minHeight == 100);
       expect(
         find.descendant(of: header, matching: find.byWidgetPredicate((w) => w is Div && w.child == '2026-02-06')),
@@ -104,7 +110,7 @@ void main() {
       );
       expect(tester.getSize(header).height, 100);
       expect(tester.widget<Div>(header).style!.fontSize, 28);
-      await tester.tap(find.text('7').last);
+      await tester.tap(CalendarProbe.text('7').last);
       await tester.pumpAndSettle();
       expect(changes, isEmpty);
       expect(find.byWidgetPredicate((w) => w is Div && w.child == '2026-02-07'), findsOneWidget);
@@ -186,20 +192,20 @@ void main() {
       of: find.byWidgetPredicate((w) => w is Div && w.style?.minHeight == 100),
       matching: find.byWidgetPredicate((w) => w is Div && w.child == iso),
     );
-    await tester.tap(find.text('27').last);
+    await tester.tap(CalendarProbe.text('27').last);
     await tester.pumpAndSettle();
     expect(date('2024-02-28'), findsOneWidget);
-    await tester.tap(find.byTooltip('Next month'));
+    await tester.tap(CalendarProbe.control('Next month'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('2').last);
+    await tester.tap(CalendarProbe.text('2').last);
     await tester.pumpAndSettle();
     expect(date('2024-02-28'), findsOneWidget);
-    await tester.tap(find.text('1').last);
+    await tester.tap(CalendarProbe.text('1').last);
     await tester.pumpAndSettle();
     expect(date('2024-03-01'), findsOneWidget);
-    await tester.tap(find.byTooltip('Previous month'));
+    await tester.tap(CalendarProbe.control('Previous month'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('29').last);
+    await tester.tap(CalendarProbe.text('29').last);
     await tester.pumpAndSettle();
     expect(date('2024-02-29'), findsOneWidget);
     expect(changes, isEmpty);
@@ -232,7 +238,7 @@ void main() {
     }
 
     await press(LogicalKeyboardKey.enter);
-    final selected = Focus.of(tester.element(find.text('29').last));
+    final selected = Focus.of(tester.element(CalendarProbe.text('29').last));
     for (var i = 0; i < 6 && !selected.hasFocus; i++) {
       await press(LogicalKeyboardKey.tab);
     }

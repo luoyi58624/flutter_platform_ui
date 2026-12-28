@@ -1,13 +1,13 @@
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
 import 'package:material2_ui/material2_ui.dart' show Div, M2Input, M2Progress;
 
+import 'support/gallery_find.dart';
 import 'support/evidence.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   testWidgets('传输可继续、暂停、完成、复位；窄屏时读数不压进轨道，离开后停表', (tester) async {
     final key = await Evidence.mount(
       tester,
@@ -15,18 +15,18 @@ void main() {
       const Size(320, 760),
       scale: 1.5,
     );
-    expect(tester.getSize(find.text('42%')).height, greaterThan(15));
+    expect(tester.getSize(GalleryFind.text('42%')).height, greaterThan(15));
     final transfer = find.byKey(const Key('transfer'));
     await tester.tap(transfer);
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('46%'), findsOneWidget);
+    expect(GalleryFind.text('46%'), findsOneWidget);
     await tester.tap(transfer);
     await tester.pump(const Duration(seconds: 2));
-    expect(find.text('46%'), findsOneWidget);
+    expect(GalleryFind.text('46%'), findsOneWidget);
     await tester.tap(transfer);
     await tester.pump(const Duration(seconds: 8));
     await tester.pumpAndSettle();
-    expect(find.text('100%'), findsOneWidget);
+    expect(GalleryFind.text('100%'), findsOneWidget);
     await tester.tap(find.byKey(const Key('scan')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
@@ -34,7 +34,7 @@ void main() {
     await Evidence.save(tester, key, 'm2-progress-running');
     await tester.tap(transfer);
     await tester.pump();
-    expect(find.text('0%'), findsOneWidget);
+    expect(GalleryFind.text('0%'), findsOneWidget);
     await tester.tap(find.byKey(const Key('back')));
     await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 1));
@@ -53,7 +53,7 @@ void main() {
       await tester.pump();
       await tester.tap(tab('预览'));
       await tester.pumpAndSettle();
-      expect(find.text(text), findsOneWidget);
+      expect(GalleryFind.text(text), findsOneWidget);
       expect(editor, findsNothing);
       expect(tester.testTextInput.hasAnyClients, isFalse);
       await tester.tap(tab('草稿'));

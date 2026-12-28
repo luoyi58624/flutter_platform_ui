@@ -7,7 +7,6 @@ import 'package:material2_ui/material2_ui.dart';
 import 'support/evidence.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   final freight = find.byType(M2InputNumber).last;
   final reset = find.byWidgetPredicate((w) => w is M2Button && w.child == '重置');
   final total = find.byWidgetPredicate((w) => w is Div && w.child == '合计 ¥105.00');

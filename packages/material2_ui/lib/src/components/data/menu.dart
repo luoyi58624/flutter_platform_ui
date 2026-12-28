@@ -125,8 +125,6 @@ class const M2Menu({
         bgColor: bg,
         color: ink,
         iconColor: ink,
-        fontFamily: 'Roboto',
-        fontFamilyFallback: M2MenuInk.fallback(vars),
         fontWeight: .w500,
         vars: M2MenuInk.panel(vars.currentBgColor, background, ink),
         boxShadow: M2Shadow.elevation(theme.elevation!),

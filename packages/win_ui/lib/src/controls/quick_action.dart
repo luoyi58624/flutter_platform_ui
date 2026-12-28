@@ -1,5 +1,6 @@
+import 'package:core_widgets/cores.dart' show Div, Text;
 import 'package:core_widgets/style.dart' as core show Outline, Style;
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 
 import 'command.dart';
 import 'skin.dart';
@@ -65,13 +66,19 @@ class const WinQuickAction({
                       children: [
                         iconView,
                         Expanded(
-                          child: Align(
-                            alignment: AlignmentDirectional.bottomStart,
+                          child: Div(
+                            style: .new(
+                              alignment: AlignmentDirectional.bottomStart.resolve(Directionality.of(context)),
+                            ),
                             child: Text(
                               label,
-                              maxLines: height < 64 ? 1 : 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(fontSize: 12, height: 1.15, color: ink),
+                              style: .new(
+                                fontSize: 12,
+                                lineHeight: 1.15,
+                                color: ink,
+                                maxLines: height < 64 ? 1 : 2,
+                                textOverflow: .ellipsis,
+                              ),
                             ),
                           ),
                         ),
@@ -80,7 +87,12 @@ class const WinQuickAction({
                   ),
           ),
         );
-        return value == null ? button : Semantics(toggled: value, child: button);
+        return value == null
+            ? button
+            : Div(
+                semantics: .new(toggled: value),
+                child: button,
+              );
       },
     );
   }

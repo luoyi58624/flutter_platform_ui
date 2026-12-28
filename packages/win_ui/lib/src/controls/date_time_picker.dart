@@ -1,7 +1,7 @@
 import 'package:core_widgets/base_widgets.dart' as base;
-import 'package:core_widgets/cores.dart' show Div;
+import 'package:core_widgets/cores.dart' show Div, Text;
 import 'package:core_widgets/style.dart' as core show Style;
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 
 import '../components.dart';
 import '../windows/dialog.dart';
@@ -144,9 +144,7 @@ mixin _WindowsPicker<T extends Object> on base.PickerField<T> {
                 Expanded(
                   child: Text(
                     state.displayText,
-                    maxLines: 1,
-                    overflow: .ellipsis,
-                    style: hint ? text.copyWith(color: frame.hint) : text,
+                    style: .new(color: hint ? frame.hint : text.color, maxLines: 1, textOverflow: .ellipsis),
                   ),
                 ),
                 if (box.maxWidth >= 44) ...[const SizedBox(width: 6), WinIcon(_icon, size: 15, color: text.color)],

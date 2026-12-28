@@ -28,17 +28,8 @@ class _EditorState extends State<_Editor> {
     .notepad: ('无标题.txt', ''),
   };
   late final _file = _files[widget.entry]!;
-  late final _text = TextEditingController(text: widget.apps.drafts[widget.entry] ?? _file.$2);
-  final _focus = FocusNode();
   double _size = 14;
   bool _bold = false;
-
-  @override
-  void dispose() {
-    _focus.dispose();
-    _text.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -60,25 +51,20 @@ class _EditorState extends State<_Editor> {
           bgColor: code ? const Color(0xff1e1e1e) : const Color(0xffffffff),
           padding: const EdgeInsets.all(12),
         ),
-        child: EditableText(
-          controller: _text,
-          focusNode: _focus,
+        child: Input.textarea(
+          value: widget.apps.drafts[widget.entry] ?? _file.$2,
           autofocus: true,
-          expands: true,
-          minLines: null,
-          maxLines: null,
-          keyboardType: TextInputType.multiline,
-          style: flutter.TextStyle(
-            fontFamily: code ? 'Consolas' : 'Segoe UI',
-            fontFamilyFallback: const ['Microsoft YaHei UI'],
+          rows: 1,
+          style: .new(
+            width: '100%',
+            height: '100%',
             fontSize: _size,
-            fontWeight: _bold ? FontWeight.w700 : FontWeight.w400,
+            fontWeight: _bold ? .w700 : .w400,
             color: color,
-            height: 1.5,
+            lineHeight: 1.5,
+            onSelection: const .new(bgColor: .new(0x663b99fc)),
           ),
-          cursorColor: color,
-          selectionColor: const Color(0x663b99fc),
-          backgroundCursorColor: _muted,
+          caretStyle: .new(color: color),
           onChanged: (text) => widget.apps.drafts[widget.entry] = text,
         ),
       ),

@@ -1,5 +1,5 @@
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
@@ -8,7 +8,6 @@ import 'package:material2_ui/material2_ui.dart' show ScrollScope, Div, M2Checkbo
 import 'support/evidence.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   Future<GlobalKey> mount(WidgetTester tester, {bool narrow = false}) => Evidence.mount(
     tester,
     GalleryApp(initialPage: Exhibit.named('dialog'), initialDark: narrow, initialRtl: narrow),

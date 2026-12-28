@@ -2,15 +2,13 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart' show OffsetLayer, RenderRepaintBoundary;
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 
 import 'support/evidence.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
-
   testWidgets('顶栏月亮按钮：鼠标按住时整圈扩散，松开换肤后不残留', (tester) async {
     final key = await Evidence.mount(tester, const GalleryApp(), const Size(1280, 880));
     final action = find.byKey(const Key('theme'));

@@ -1,6 +1,6 @@
-import 'package:core_widgets/cores.dart' show MenuItem, PopupPlacement, PopupState;
+import 'package:core_widgets/cores.dart' show Div, MenuItem, PopupPlacement, PopupState;
 import 'package:core_widgets/style.dart' show Style;
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 
 import '../menus/index.dart';
 import 'command.dart';
@@ -41,8 +41,8 @@ class _WinMenuButtonState extends State<WinMenuButton> {
     onOpenChanged: (value) {
       if (mounted && _open != value) setState(() => _open = value);
     },
-    child: Semantics(
-      expanded: _open,
+    child: Div(
+      semantics: .new(expanded: _open),
       child: WinCommandButton(
         width: widget.width,
         height: widget.height,

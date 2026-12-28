@@ -46,7 +46,8 @@ export 'package:core_widgets/base_widgets.dart'
         TableRowContext,
         TableSort;
 export 'package:core_widgets/event.dart' show TreeEvent, TableEvent;
-export 'package:core_widgets/style.dart' show Style, MenuStyle, TableStyle, CaretStyle, CaretBlink;
+export 'package:core_widgets/style.dart'
+    show Style, BorderSide, BorderStyle, MenuStyle, TableStyle, CaretStyle, CaretBlink;
 export 'package:core_widgets/foundation.dart' show Shortcut;
 
 export 'src/components.dart' show WinComponents, WinFluent;

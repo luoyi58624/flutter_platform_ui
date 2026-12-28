@@ -1,30 +1,29 @@
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
 import 'package:material2_ui/material2_ui.dart' show Div, M2Checkbox;
 
+import 'support/gallery_find.dart';
 import 'support/evidence.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
-
   testWidgets('整行标签可点；全选统计、半选和清空不包含只读相册', (tester) async {
     await Evidence.mount(tester, GalleryApp(initialPage: Exhibit.named('checkbox')), const Size(360, 844), scale: 1.15);
     final all = find.byKey(const Key('all-media'));
     expect(tester.widget<M2Checkbox<bool>>(all).indeterminate, isTrue);
-    expect(find.text('2 项 · 144 MB'), findsOneWidget);
-    await tester.tap(find.text('784 MB'));
+    expect(GalleryFind.text('2 项 · 144 MB'), findsOneWidget);
+    await tester.tap(GalleryFind.text('784 MB'));
     await tester.pumpAndSettle();
-    expect(find.text('3 项 · 928 MB'), findsOneWidget);
+    expect(GalleryFind.text('3 项 · 928 MB'), findsOneWidget);
     await tester.tap(all);
     await tester.pumpAndSettle();
-    expect(find.text('0 项 · 0 MB'), findsOneWidget);
+    expect(GalleryFind.text('0 项 · 0 MB'), findsOneWidget);
     await tester.tap(all);
     await tester.pumpAndSettle();
-    expect(find.text('3 项 · 928 MB'), findsOneWidget);
+    expect(GalleryFind.text('3 项 · 928 MB'), findsOneWidget);
   });
 
   testWidgets('改变单选业务值时预览密度同步更新', (tester) async {

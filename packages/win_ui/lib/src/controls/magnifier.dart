@@ -1,7 +1,8 @@
 import 'dart:math' as math;
 
-import 'package:flutter/gestures.dart' show PointerDeviceKind;
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/cores.dart' show Div, PointerEventDetails, Positioned, Stack;
+import 'package:core_widgets/style.dart' show BoxShadow;
+import 'package:core_widgets/flutter_widgets.dart';
 
 /// 跟随指针的局部放大镜，覆盖在 [child] 上，不创建第二棵内容树。
 ///
@@ -25,10 +26,10 @@ class const WinMagnifier({
 class _MagnifierState extends State<WinMagnifier> {
   final _point = ValueNotifier<Offset?>(null);
   bool get active => widget.enabled || widget.highlightPointer;
-  void _move(PointerEvent event) => _point.value = event.localPosition;
-  void _leave(PointerEvent event) => _point.value = null;
+  void _move(PointerEventDetails event) => _point.value = event.localPosition;
+  void _leave() => _point.value = null;
   void _up(PointerEvent event) {
-    if (event.kind != PointerDeviceKind.mouse && event.kind != PointerDeviceKind.trackpad) _leave(event);
+    if (event.kind != .mouse && event.kind != .trackpad) _leave();
   }
 
   @override
@@ -44,35 +45,38 @@ class _MagnifierState extends State<WinMagnifier> {
   }
 
   @override
-  Widget build(BuildContext context) => MouseRegion(
-    opaque: false,
-    onEnter: active ? _move : null,
-    onExit: active ? _leave : null,
-    onHover: active ? _move : null,
-    child: Listener(
-      onPointerDown: active ? _move : null,
-      onPointerMove: active ? _move : null,
-      onPointerUp: active ? _up : null,
-      onPointerCancel: active ? _leave : null,
-      child: Stack(
-        fit: StackFit.passthrough,
-        children: [
-          widget.child,
-          if (active)
-            Positioned.fill(
-              child: IgnorePointer(
-                child: ExcludeSemantics(
-                  child: LayoutBuilder(
-                    builder: (context, box) => ValueListenableBuilder(
-                      valueListenable: _point,
-                      builder: (context, p, _) => _overlay(box.biggest, p),
-                    ),
+  Widget build(BuildContext context) => Div(
+    event: active
+        ? .new(
+            behavior: .translucent,
+            onPointerEnter: _move,
+            onPointerHover: _move,
+            onPointerExit: (_) => _leave(),
+            onPointerDown: _move,
+            onPointerMove: _move,
+            onPointerUp: (e) => _up(e.pointerEvent),
+            onPointerCancel: (_) => _leave(),
+          )
+        : null,
+    child: Stack(
+      fit: .passthrough,
+      children: [
+        widget.child,
+        if (active)
+          Positioned.fill(
+            child: Div(
+              style: .new(pointerEvents: .ignore),
+              child: ExcludeSemantics(
+                child: LayoutBuilder(
+                  builder: (context, box) => ValueListenableBuilder(
+                    valueListenable: _point,
+                    builder: (context, p, _) => _overlay(box.biggest, p),
                   ),
                 ),
               ),
             ),
-        ],
-      ),
+          ),
+      ],
     ),
   );
 
@@ -93,28 +97,31 @@ class _MagnifierState extends State<WinMagnifier> {
         if (widget.enabled)
           Positioned.fromRect(
             rect: Rect.fromCenter(center: center, width: size.width, height: size.height),
-            child: RawMagnifier(
-              magnificationScale: widget.magnification,
-              focalPointOffset: (point - center) * (1 - 1 / widget.magnification),
-              size: size,
-              clipBehavior: Clip.hardEdge,
-              decoration: const MagnifierDecoration(
-                shape: RoundedRectangleBorder(
-                  side: BorderSide(color: Color(0xff5d5d5d), width: 2),
-                  borderRadius: BorderRadius.all(Radius.circular(4)),
+            child: Div(
+              style: const .new(
+                borderRadius: .all(.circular(4)),
+                border: .all(borderColor: .new(0xff5d5d5d), borderWidth: 2),
+              ),
+              child: RawMagnifier(
+                magnificationScale: widget.magnification,
+                focalPointOffset: (point - center) * (1 - 1 / widget.magnification),
+                size: size,
+                clipBehavior: .hardEdge,
+                decoration: const MagnifierDecoration(
+                  shape: RoundedRectangleBorder(borderRadius: .all(.circular(4))),
+                  shadows: [BoxShadow(color: .new(0x5c000000), blurRadius: 6, offset: .new(0, 2))],
                 ),
-                shadows: [BoxShadow(color: Color(0x5c000000), blurRadius: 6, offset: Offset(0, 2))],
               ),
             ),
           ),
         if (widget.highlightPointer)
           Positioned.fromRect(
             rect: Rect.fromCircle(center: point, radius: 17),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: widget.highlightColor.withValues(alpha: .18),
-                shape: BoxShape.circle,
-                border: Border.all(color: widget.highlightColor, width: 2),
+            child: Div(
+              style: .new(
+                bgColor: widget.highlightColor.withValues(alpha: .18),
+                border: .all(borderColor: widget.highlightColor, borderWidth: 2),
+                borderRadius: .circular(999),
               ),
             ),
           ),

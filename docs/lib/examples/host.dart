@@ -1,7 +1,9 @@
-import 'package:core_widgets/cores.dart' show EventEngin;
+import 'package:core_widgets/cores.dart'
+    show EventEngin, RenderDiv, Semantics, StyleEngin;
 import 'package:core_widgets/event.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart' show Style;
+import 'package:flutter/rendering.dart' show PipelineOwner, RenderProxyBox;
 
 // #region entry
 /// 只在独立应用入口安装事件根；网页的预览宿主已有 binding。
@@ -62,6 +64,29 @@ class RenderInputBox extends RenderProxyBox {
 }
 // #endregion host
 
+/// 独立渲染示例直接把文字交给渲染盒，不为标签引入 Div 子树或额外的手势识别器。
+class const BoxLabel(
+  final String text, {
+  super.key,
+  required final Style style,
+  final Semantics? semantics,
+}) extends LeafRenderObjectWidget {
+  @override
+  RenderDiv createRenderObject(BuildContext context) => .resolved(
+    StyleEngin.resolve(context, style),
+    child: text,
+    semantics: semantics,
+  );
+
+  @override
+  void updateRenderObject(BuildContext context, RenderDiv renderObject) {
+    renderObject
+      ..applyStyle(StyleEngin.resolve(context, style))
+      ..semantics = semantics
+      ..updateContent(text);
+  }
+}
+
 // #region demo
 /// 点击坐标以自定义渲染盒的左上角为原点。
 class HostExample extends StatefulWidget {
@@ -82,22 +107,16 @@ class _HostExampleState extends State<HostExample> {
           () => label = 'x  ${e.localX.round()}    y  ${e.localY.round()}',
         ),
       ),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: const .new(0xff134940),
-          borderRadius: .circular(16),
-        ),
+      child: PhysicalModel(
+        color: const .new(0xff134940),
+        borderRadius: .circular(16),
         child: SizedBox(
           width: 240,
           height: 96,
           child: Center(
-            child: Text(
+            child: BoxLabel(
               label,
-              style: const .new(
-                inherit: false,
-                color: .new(0xffb3f7de),
-                fontSize: 16,
-              ),
+              style: const .new(color: .new(0xffb3f7de), fontSize: 16),
             ),
           ),
         ),

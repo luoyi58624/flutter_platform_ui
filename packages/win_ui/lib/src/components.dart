@@ -40,9 +40,6 @@ class WinFluent extends InheritedTheme {
 class WinComponents extends Components {
   const WinComponents({this.win7 = false, this.accent, this.accentTitleBar = false, this.caretStyle});
 
-  /// 让原生 Text、菜单和基础控件使用一致的中文后备字体，避免同一列表中混入不同字面高度。
-  static const fontFallback = ['Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC'];
-
   /// Win32 直角边线和相邻色块。四边按视图的物理像素取整，线宽 1 即一个物理像素。
   /// 不移动文字或命中区域，适合工具栏、表头和分隔线；圆角、斜线不要关闭抗锯齿。
   static const nativeLines = StyleOptions(snapDecoration: true, physicalPixels: true, isAntiAlias: false);
@@ -101,8 +98,6 @@ class WinComponents extends Components {
   @override
   Style get style => super.style.merge(
     Style(
-      fontFamily: 'Segoe UI',
-      fontFamilyFallback: fontFallback,
       fontSize: win7 ? 12 : 14,
       // Win32 的选中文字使用系统高亮色和白字，独立于应用标题栏的个性化颜色。
       onSelection: win7 ? null : const .new(bgColor: .new(0xff0078d7), color: .new(0xffffffff)),

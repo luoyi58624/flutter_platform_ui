@@ -36,7 +36,7 @@
 
 ## 一个实例，两种画法
 
-点击下方任意一条色条。两条都会从 64 × 10 变成 128 × 14，再点一次恢复。上面用 Flutter 的 `SizedBox` 和 `ColoredBox`，下面用一个 `RenderDiv`。这个示例没有创建 `Div`，也没有把手势交给样式引擎。
+点击下方任意一条色条。两条都会从 64 × 10 变成 128 × 14，再点一次恢复。上面用 Flutter 的 `SizedBox` 和 `PhysicalModel`，下面用一个 `RenderDiv`。色条和文字均不需要 `Div` 组件，预览宿主只负责接入事件。
 
 <flutter-preview name="divEngines">
 
@@ -56,7 +56,7 @@
 
 </flutter-preview>
 
-点击时，`GestureDetector` 只改 `engine.selected`。引擎当场算好新值，`onChanged` 直接交给原来的 `RenderDiv`。下一帧 Flutter 构建色条时读取 `engine.value`，不会再算一遍。这里的 `setState` 是为了更新 Flutter 色条、标签和语义。
+点击时，[`InputBox`](../event/) 把命中交给 `EventEngin`，回调只改 `engine.selected`。引擎当场算好新值，`onChanged` 直接交给原来的 `RenderDiv`。下一帧 Flutter 构建色条时读取 `engine.value`，不会再算一遍。这里的 `setState` 是为了更新 Flutter 色条、标签和语义。
 
 ## 只用样式，不创建渲染对象
 

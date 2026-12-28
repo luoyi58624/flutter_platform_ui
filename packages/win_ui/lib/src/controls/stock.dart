@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/cores.dart' show Div;
+import 'package:core_widgets/style.dart' show LinearGradient;
+import 'package:core_widgets/flutter_widgets.dart';
 
 part 'folder_icons.dart';
 
@@ -46,7 +48,12 @@ class const WinStockIcon(final WinStockSymbol symbol, {super.key, final double s
   @override
   Widget build(BuildContext context) {
     final icon = CustomPaint(size: Size.square(size), painter: _StockPainter(symbol));
-    return semanticLabel == null ? icon : Semantics(image: true, label: semanticLabel, child: icon);
+    return semanticLabel == null
+        ? icon
+        : Div(
+            semantics: .new(image: true, label: semanticLabel),
+            child: icon,
+          );
   }
 }
 
@@ -113,11 +120,7 @@ class _StockInk {
 
   Paint _shade(Rect rect, int start, int end, {bool diagonal = false}) => _brush
     ..color = const Color(0xffffffff)
-    ..shader = LinearGradient(
-      begin: diagonal ? Alignment.topLeft : Alignment.topCenter,
-      end: diagonal ? Alignment.bottomRight : Alignment.bottomCenter,
-      colors: [Color(start), Color(end)],
-    ).createShader(rect);
+    ..shader = LinearGradient(angle: diagonal ? 135 : 180, colors: [.new(start), .new(end)]).createShader(rect);
 
   void _box(double x, double y, double w, double h, int color, [int? end]) {
     final r = Rect.fromLTWH(x, y, w, h);

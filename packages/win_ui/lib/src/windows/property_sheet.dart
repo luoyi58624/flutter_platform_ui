@@ -1,12 +1,11 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/cores.dart' show Scroll;
+import 'package:core_widgets/cores.dart' show Div, Scroll, Text;
 import 'package:core_widgets/base_widgets.dart' show TabItem;
 import 'package:core_widgets/style.dart' show Style;
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 
-import '../components.dart';
 import '../controls/button.dart';
 import '../controls/scroll_frame.dart';
 import '../controls/skin.dart';
@@ -31,13 +30,11 @@ class const WinPropertyRow(
     final width = labelWidth * scale.clamp(1, 1.5);
     // 属性行也可直接放在桌面或普通分组框内，不能依赖对话框设置的默认字色。
     final skin = ControlSkin.of(context);
-    final style = TextStyle(
+    final style = Style(
       color: skin.controlInk,
-      fontFamily: skin.controlFamily,
-      fontFamilyFallback: WinComponents.fontFallback,
       fontSize: skin.controlFontSize,
       fontWeight: heading ? .w600 : .w400,
-      height: 1.4,
+      lineHeight: 1.4,
     );
     final title = Text(label, style: style);
     final content = value is Widget ? value as Widget : Text(value.toString(), style: style);
@@ -137,8 +134,8 @@ class _SheetState<T extends Object> extends State<WinPropertySheet<T>> {
           WinButton(onTap: (_) => Navigator.pop(context, false), child: '取消'),
           WinButton(disabled: widget.onApply == null, onTap: (_) => widget.onApply?.call(), child: '应用(A)'),
         ],
-        child: ColoredBox(
-          color: Color(skin.dark ? 0xff1c1c1c : 0xfff0f0f0),
+        child: Div(
+          style: .new(bgColor: .new(skin.dark ? 0xff1c1c1c : 0xfff0f0f0)),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(11, 10, 11, 0),
             child: SizedBox(

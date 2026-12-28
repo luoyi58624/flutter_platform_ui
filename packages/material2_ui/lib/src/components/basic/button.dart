@@ -1,6 +1,5 @@
 import 'package:material2_ui/src/core.dart';
 import 'package:el_annotation/el_annotation.dart' show $absent, ElMergeModel, ElModelGenerator;
-import 'package:flutter/widgets.dart' show IgnorePointer, Opacity;
 
 import '../../commons/contrast.dart';
 import '../../commons/ripple.dart';
@@ -100,9 +99,9 @@ class M2Button extends StatelessWidget {
           alignment: Alignment.center,
           clipBehavior: Clip.none,
           children: [
-            IgnorePointer(
-              ignoring: loading,
-              child: Opacity(opacity: loading ? 0 : 1, alwaysIncludeSemantics: true, child: content),
+            Div(
+              style: loading ? const .new(opacity: 0, pointerEvents: .ignore) : null,
+              child: content,
             ),
             if (busy != null)
               Positioned(

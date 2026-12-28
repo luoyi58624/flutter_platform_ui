@@ -12,8 +12,8 @@ dependencies:
     sdk: flutter
   material2_ui:
     path: ../
-  # 顶栏更多菜单演示在两套真实按钮之间切换。
-  material_ui: ^1.11.1
+  core_widgets:
+    path: ../../core_widgets
 
 dev_dependencies:
   flutter_test:
@@ -22,14 +22,7 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  fonts:
-    - family: Roboto
-      fonts:
-        - asset: assets/roboto/Roboto-Regular.ttf
-        - asset: assets/roboto/Roboto-Medium.ttf
-          weight: 500
   assets:
-    - assets/roboto/LICENSE.txt
     # 只分发画廊演示及其展示辅助组件，不打包测试、工具或组件库实现。
     - lib/src/examples/
     - lib/src/previews/
@@ -37,5 +30,3 @@ flutter:
     - lib/src/widgets/my_card.dart
     - lib/src/widgets/loading_builder.dart
     - lib/src/widgets/demo_imports.dart
-    - path: assets/web/
-      platforms: [web]

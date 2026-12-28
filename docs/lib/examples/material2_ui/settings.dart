@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:material2_ui/material2_ui.dart';
 
 /// 卡片里的通知设置。
@@ -31,9 +31,17 @@ class _M2SettingsExampleState extends State<M2SettingsExample> {
               leading: Icons.volume_up,
               title: '提示音',
               disabled: !enabled,
-              trailing: M2Switch(disabled: !enabled, value: sound, onChanged: (v) => setState(() => sound = v)),
+              trailing: M2Switch(
+                disabled: !enabled,
+                value: sound,
+                onChanged: (v) => setState(() => sound = v),
+              ),
             ),
-            M2ListTile(leading: Icons.notifications, title: '未读消息', trailing: '3 条'),
+            M2ListTile(
+              leading: Icons.notifications,
+              title: '未读消息',
+              trailing: '3 条',
+            ),
           ],
         ),
       ],

@@ -1,14 +1,14 @@
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
+import 'package:material2_ui/src/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material2_ui/material2_ui.dart';
-import 'package:material_ui/material_ui.dart' as material show CalendarDatePicker;
 
+import 'support/calendar.dart';
 import 'support/host.dart';
 
 void main() {
-  final calendar = find.byType(material.CalendarDatePicker);
-  Finder day(int n) => find.descendant(of: calendar, matching: find.text('$n')).last;
+  final calendar = CalendarProbe.panel;
+  Finder day(int n) => CalendarProbe.text('$n').last;
   Finder caption(String date) => find.byWidgetPredicate((w) => w is Div && w.child == date);
   void rotate(WidgetTester tester, {bool landscape = true}) {
     tester.view.physicalSize = landscape ? const Size(760, 320) : const Size(320, 760);
@@ -59,8 +59,9 @@ void main() {
   void visible(WidgetTester tester, int n) {
     final focus = Focus.of(tester.element(day(n)));
     expect(focus.hasPrimaryFocus, isTrue);
-    final render = focus.context!.findRenderObject()! as RenderBox;
-    final cell = render.localToGlobal(Offset.zero) & render.size;
+    final active = CalendarProbe.cell('$n');
+    expect(tester.widget<Div>(active).semantics!.properties.focused, isTrue);
+    final cell = tester.getRect(active);
     final viewport = tester.getRect(find.ancestor(of: calendar, matching: find.byType(Scroll)).first);
     expect(cell.top, greaterThanOrEqualTo(viewport.top - .01));
     expect(cell.bottom, lessThanOrEqualTo(viewport.bottom + .01));
@@ -133,7 +134,7 @@ void main() {
     await tester.pumpAndSettle();
     rotate(tester);
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Next month'));
+    await tester.tap(CalendarProbe.control('Next month'));
     await tester.pumpAndSettle();
     final draft = caption('2024-02-29').hitTestable();
     final center = tester.getCenter(draft);
@@ -160,11 +161,11 @@ void main() {
     final field = await open(tester, changes, limited: false);
     final original = tester.element(calendar);
     await press(tester, LogicalKeyboardKey.pageDown);
-    expect(find.text('2024-03'), findsOneWidget);
+    expect(CalendarProbe.text('2024-03'), findsOneWidget);
     rotate(tester);
     await tester.pumpAndSettle();
     expect(tester.element(calendar), same(original));
-    expect(find.text('2024-03'), findsOneWidget);
+    expect(CalendarProbe.text('2024-03'), findsOneWidget);
     visible(tester, 29);
     await press(tester, LogicalKeyboardKey.arrowUp);
     visible(tester, 22);
@@ -173,7 +174,7 @@ void main() {
     rotate(tester, landscape: false);
     await tester.pumpAndSettle();
     expect(tester.element(calendar), same(original));
-    expect(find.text('2024-04'), findsOneWidget);
+    expect(CalendarProbe.text('2024-04'), findsOneWidget);
     visible(tester, 22);
     await press(tester, LogicalKeyboardKey.enter);
     expect(caption('2024-04-22'), findsOneWidget);
@@ -182,4 +183,72 @@ void main() {
     expect(field.value, DateTime(2024, 2, 29));
     expect(field.triggerFocusNode.hasPrimaryFocus, isTrue);
   }, variant: TargetPlatformVariant.only(.android));
+
+  for (final direction in TextDirection.values) {
+    testWidgets('$direction：左右滑动翻月不提交、跨年选月保留日期且不越界', (tester) async {
+      final key = GlobalKey<DatePickerState>();
+      final changes = <DateTime?>[];
+      await tester.pumpWidget(
+        M2TestHost.build(
+          M2DatePicker(
+            key: key,
+            value: .new(2024, 1, 31),
+            min: .new(2024),
+            max: .new(2025, 2, 20),
+            onChanged: changes.add,
+          ),
+          direction: direction,
+        ),
+      );
+      key.currentState!.open();
+      await tester.pumpAndSettle();
+      final page = find.descendant(of: calendar, matching: find.byType(PageView));
+      final dx = direction == .ltr ? -255.0 : 255.0;
+      await tester.drag(page, .new(dx, 0));
+      await tester.pumpAndSettle();
+      expect(CalendarProbe.text('2024-02'), findsOneWidget);
+      expect(caption('2024-01-31'), findsWidgets);
+      expect(changes, isEmpty);
+      await tester.tap(CalendarProbe.text('2024-02'));
+      await tester.pumpAndSettle();
+      expect(find.descendant(of: calendar, matching: find.byType(VirtualGrid)), findsOneWidget);
+      await tester.tap(CalendarProbe.text('2025'));
+      await tester.pumpAndSettle();
+      expect(CalendarProbe.text('2025-02'), findsOneWidget);
+      expect(tester.widget<Div>(CalendarProbe.cell('21')).semantics!.properties.enabled, isFalse);
+      await tester.tap(day(20));
+      await tester.pumpAndSettle();
+      expect(caption('2025-02-20'), findsOneWidget);
+      expect(changes, isEmpty);
+      await tester.tap(find.byWidgetPredicate((w) => w is M2Button && w.child == 'OK'));
+      await tester.pumpAndSettle();
+      expect(changes, [DateTime(2025, 2, 20)]);
+    }, variant: TargetPlatformVariant.only(.android));
+  }
+
+  testWidgets('键盘跨过年份网格视口后可激活年份，Home / End 限制在目标月，Esc 不提交', (tester) async {
+    final key = GlobalKey<DatePickerState>();
+    await tester.pumpWidget(
+      M2TestHost.build(M2DatePicker(key: key, value: .new(2024, 2, 29), min: .new(1995), max: .new(2050, 2, 26))),
+    );
+    key.currentState!.open();
+    await tester.pumpAndSettle();
+    await tester.tap(CalendarProbe.text('2024-02'));
+    await tester.pumpAndSettle();
+    final focus = Focus.of(tester.element(CalendarProbe.text('2024')));
+    focus.requestFocus();
+    await tester.pumpAndSettle();
+    await press(tester, .end);
+    expect(CalendarProbe.text('2050').hitTestable(), findsOneWidget);
+    await press(tester, .enter);
+    expect(CalendarProbe.text('2050-02'), findsOneWidget);
+    await press(tester, .home);
+    visible(tester, 1);
+    await press(tester, .end);
+    visible(tester, 26);
+    await press(tester, .space);
+    expect(caption('2050-02-26'), findsOneWidget);
+    await press(tester, .escape);
+    expect(key.currentState!.value, DateTime(2024, 2, 29));
+  });
 }

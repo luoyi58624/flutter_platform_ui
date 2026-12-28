@@ -4,7 +4,6 @@ import 'package:material2_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show Tooltip;
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
-import 'package:flutter/widgets.dart' as flutter show BoxDecoration, DecoratedBox, Opacity;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material2_ui/material2_ui.dart';
 
@@ -171,6 +170,28 @@ void main() {
     }
   }, variant: TargetPlatformVariant.only(.windows));
 
+  testWidgets('长标题只限制默认更多菜单，宿主指定的宽度优先', (t) async {
+    const title = '很长的标题 / 打开当前项目所在的目录并显示全部文件';
+    for (final width in <double?>[null, 318]) {
+      await t.pumpWidget(
+        M2TestHost.build(
+          Div(
+            style: .new(
+              vars: {if (width != null) M2Menu: MenuStyle(style: .new(width: width))},
+            ),
+            child: const M2MoreButton(menus: [M2MenuItem(title: title, selected: true)]),
+          ),
+        ),
+      );
+      await t.tap(button);
+      await t.pumpAndSettle();
+      expect(t.getSize(menu).width, width ?? 280);
+      expect(mark(true).hitTestable(), findsOne);
+      await t.tapAt(.zero);
+      await t.pumpAndSettle();
+    }
+  });
+
   testWidgets('暗色宿主局部指定白色菜单时，仍按实际卡面选择黑字，不套用暗色正文', (t) async {
     const white = Color(0xffffffff);
     for (final skin in const [
@@ -284,10 +305,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     final shadow = find.byWidgetPredicate(
-      (w) =>
-          w is flutter.DecoratedBox &&
-          w.decoration is flutter.BoxDecoration &&
-          ((w.decoration as flutter.BoxDecoration).boxShadow?.isNotEmpty ?? false),
+      (w) => w is Div && w.style?.pointerEvents == .ignore && (w.style?.boxShadow?.isNotEmpty ?? false),
     );
     final rect = tester.getRect(shadow);
     expect(rect.width, inExclusiveRange(48, 180));
@@ -296,8 +314,11 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
     expect(tester.getRect(shadow), rect);
-    final fade = find.ancestor(of: shadow, matching: find.byType(flutter.Opacity));
-    expect(tester.widget<flutter.Opacity>(fade.first).opacity, inExclusiveRange(0, 1));
+    final fade = find.ancestor(
+      of: shadow,
+      matching: find.byWidgetPredicate((w) => w is Div && w.style?.opacity != null),
+    );
+    expect(tester.widget<Div>(fade.first).style!.opacity, inExclusiveRange(0, 1));
     await tester.pumpAndSettle();
     expect(content, findsNothing);
   });

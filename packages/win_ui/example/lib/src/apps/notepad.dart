@@ -41,7 +41,7 @@ class _PadState extends State<NotepadApp> {
   final search = WinTextSearch();
   bool wordWrap = false, status = true, busy = false;
   int zoom = 100;
-  WinTextFormat font = const .new(family: 'Consolas', size: 16);
+  WinTextFormat font = const .new(size: 16);
   final location = ValueNotifier<(int, int)>((1, 1));
   final menu = ValueNotifier((undo: false, redo: false, selected: false, empty: true));
   String get content => editor.currentState?.text ?? source.text;

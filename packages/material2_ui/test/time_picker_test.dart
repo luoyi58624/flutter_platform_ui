@@ -2,7 +2,6 @@ import 'dart:math' show pi;
 
 import 'package:material2_ui/src/core.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart' as flutter show Semantics;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material2_ui/material2_ui.dart';
 
@@ -34,13 +33,16 @@ void main() {
     expect(tester.getSize(find.byWidgetPredicate((w) => w is Div && w.style?.minHeight == 96)).height, 96);
     await tester.tap(find.byKey(ValueKey('time-part-2')));
     await tester.pumpAndSettle();
-    final slider = find.byWidgetPredicate((w) => w is flutter.Semantics && w.properties.label == '选择秒');
+    final slider = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.label == '选择秒');
     final semantics = tester.ensureSemantics();
-    expect(tester.widget<flutter.Semantics>(slider).properties.value, '05');
-    expect(tester.widget<flutter.Semantics>(slider).properties.onDecrease, isNull);
-    tester.widget<flutter.Semantics>(slider).properties.onIncrease!();
+    expect(tester.widget<Div>(slider).semantics!.properties.value, '05');
+    expect(tester.widget<Div>(slider).semantics!.properties.onDecrease, isNull);
+    // 不直接调用声明上的回调：节点必须真的进入读屏树，且可通过平台调节。
+    final dial = find.semantics.byLabel('选择秒');
+    expect(dial, findsOne);
+    tester.semantics.increase(dial);
     await tester.pumpAndSettle();
-    expect(tester.widget<flutter.Semantics>(slider).properties.value, '10');
+    expect(tester.widget<Div>(slider).semantics!.properties.value, '10');
     expect(changes, isEmpty);
     semantics.dispose();
     await tester.tap(button('OK'));

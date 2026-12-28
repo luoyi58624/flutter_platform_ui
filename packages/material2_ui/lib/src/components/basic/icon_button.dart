@@ -1,5 +1,4 @@
 import 'package:material2_ui/src/core.dart';
-import 'package:flutter/widgets.dart' show Opacity;
 
 import '../../commons/contrast.dart';
 import '../../commons/ripple.dart';
@@ -122,9 +121,8 @@ class const M2IconButton({
         alignment: Alignment.center,
         clipBehavior: .none,
         children: [
-          Opacity(
-            opacity: loading ? 0 : 1,
-            alwaysIncludeSemantics: true,
+          Div(
+            style: loading ? const .new(opacity: 0) : null,
             child: glyph is IconData
                 ? Icon(glyph)
                 : glyph is Widget

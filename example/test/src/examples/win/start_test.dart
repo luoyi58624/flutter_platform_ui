@@ -78,7 +78,8 @@ void main() {
     await tester.pumpWidget(winTestApp());
     final controller = tester.widget<WinWindowManager>(find.byType(WinWindowManager)).controller;
     await click(tester, find.bySemanticsLabel('搜索'));
-    await tester.enterText(find.byType(EditableText), '记事本');
+    expect(tester.testTextInput.hasAnyClients, isTrue);
+    tester.testTextInput.enterText('记事本');
     await tester.pumpAndSettle();
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();

@@ -95,13 +95,7 @@ class _WindowFrameState extends State<_WindowFrame> {
   }
 
   Widget _titleBar() => Div(
-    style: Style(
-      height: 32,
-      fontFamily: 'Segoe UI',
-      fontFamilyFallback: const ['Microsoft YaHei UI', 'Microsoft YaHei'],
-      color: widget.active ? const Color(0xff242424) : const Color(0xff777777),
-      fontSize: 12,
-    ),
+    style: .new(height: 32, color: widget.active ? const .new(0xff242424) : const .new(0xff777777), fontSize: 12),
     child: Row(
       children: [
         Expanded(

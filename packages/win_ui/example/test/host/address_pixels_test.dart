@@ -7,10 +7,10 @@ import 'package:win_example/src/ui.dart';
 import '../../../test/support/pixels.dart';
 import '../support/desktop.dart';
 import '../support/evidence.dart';
+import '../support/labels.dart';
 import 'control_source.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   const ratios = [1.75, 1.0, 1.25, 1.5, 2.0];
   testWidgets('此电脑跨屏缩放：默认、全选、编辑和返回后字形保持原位', (t) async {
     final source = ControlSource();
@@ -26,7 +26,7 @@ void main() {
       t.view.devicePixelRatio = ratio;
       await d.settle();
       final rect = t.getRect(frame);
-      final label = t.getRect(find.descendant(of: frame, matching: find.text('此电脑')));
+      final label = t.getRect(find.descendant(of: frame, matching: DeskLabels.text('此电脑')));
       final x = (rect.left * ratio).round() - 6;
       final y = (rect.top * ratio).round() - 6;
       final region = Rect.fromLTWH(x / ratio, y / ratio, 154, 42);
@@ -126,7 +126,7 @@ void main() {
         }
 
         final crumbs = find.byType(WinBreadcrumb);
-        final labels = find.descendant(of: crumbs, matching: find.textContaining(RegExp('[一-龥]')));
+        final labels = find.descendant(of: crumbs, matching: DeskLabels.containing(RegExp('[一-龥]')));
         expect(labels, findsAtLeastNWidgets(2));
         double baseline(Finder label) {
           final box = t.renderObject<RenderBox>(label);

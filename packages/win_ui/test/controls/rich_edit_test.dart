@@ -204,7 +204,7 @@ void main() {
 
     final base = await caret(4);
     e.setSelection(const .new(baseOffset: 0, extentOffset: 2));
-    e.formatSelection((f) => f.withFont('Microsoft YaHei UI', 32));
+    e.formatSelection((f) => f.withFont(null, 32));
     final large = await caret(1);
     expect(large, greaterThan(base * 1.8));
     expect(await caret(4), closeTo(base, .01));

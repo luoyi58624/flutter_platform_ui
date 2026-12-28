@@ -15,7 +15,7 @@ void main() {
           child: WinTextBlock(
             text,
             controller: selectable ? selection : null,
-            style: const Style(fontFamily: 'Ahem', fontSize: 20, lineHeight: 1),
+            style: const .new(fontSize: 20, lineHeight: 1),
           ),
         ),
       ),

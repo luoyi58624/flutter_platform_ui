@@ -5,12 +5,9 @@ import 'package:win_example/src/files/store.dart';
 import 'package:win_example/src/settings/catalog.dart';
 import 'package:win_example/src/ui.dart';
 
-import '../support/evidence.dart';
 import 'fixture.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
-
   DesktopSession fresh({DateTime Function()? clock}) {
     final session = DesktopSession(
       buildContent: (_, _) => const WindowContent(child: SizedBox()),

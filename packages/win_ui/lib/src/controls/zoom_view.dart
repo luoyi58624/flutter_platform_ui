@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/cores.dart' show Div;
-import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/cores.dart' show Div, PointerEventDetails;
+import 'package:flutter/gestures.dart' show PointerScrollEvent, kPrimaryButton;
+import 'package:core_widgets/flutter_widgets.dart';
 
 /// 可缩放的照片、图纸和文档视口。在有界区域中等比居中，不会把小图强行放大。
 ///
@@ -30,7 +30,7 @@ class const WinZoomView({
 class WinZoomViewState extends State<WinZoomView> {
   Size _view = Size.zero, _fit = Size.zero;
   double _zoom = 1, _gestureScale = 1;
-  Offset _offset = .zero, _focal = .zero;
+  Offset _offset = .zero;
 
   /// 当前倍数，1 表示适应可用空间。
   double get zoom => _zoom;
@@ -67,13 +67,11 @@ class WinZoomViewState extends State<WinZoomView> {
     if (changed) widget.onZoomChanged?.call(value);
   }
 
-  void _wheel(PointerSignalEvent event) {
-    if (event is! PointerScrollEvent || event.scrollDelta.dy == 0) return;
-    GestureBinding.instance.pointerSignalResolver.register(event, (_) {
-      if (!mounted) return;
-      final factor = math.exp(-event.scrollDelta.dy.clamp(-600, 600) / 400);
-      zoomTo(_zoom * factor, focalPoint: event.localPosition);
-    });
+  /// 只消费尚未处理的纵向滚轮增量，让父级仍能处理横向滚动。
+  void _wheel(PointerEventDetails event) {
+    if (event.pointerEvent is! PointerScrollEvent || event.remainingDelta.dy == 0) return;
+    final dy = event.consumePrimaryDelta(.vertical, event.remainingDelta.dy);
+    zoomTo(_zoom * math.exp(-dy.clamp(-600, 600) / 400), focalPoint: event.localPosition);
   }
 
   void _layout(Size view) {
@@ -97,54 +95,52 @@ class WinZoomViewState extends State<WinZoomView> {
       assert(constraints.hasBoundedWidth && constraints.hasBoundedHeight);
       _layout(constraints.biggest);
       if (_view.isEmpty) return const SizedBox.shrink();
-      return Semantics(
-        value: '${(_zoom * 100).round()}%',
-        increasedValue: _zoom < widget.maxZoom ? '${(math.min(_zoom * 1.25, widget.maxZoom) * 100).round()}%' : null,
-        decreasedValue: _zoom > 1 ? '${(math.max(_zoom / 1.25, 1) * 100).round()}%' : null,
-        onIncrease: _zoom < widget.maxZoom ? () => zoomTo(_zoom * 1.25) : null,
-        onDecrease: _zoom > 1 ? () => zoomTo(_zoom / 1.25) : null,
-        child: Div(
-          event: .new(
-            cursor: _zoom <= 1 ? SystemMouseCursors.basic : SystemMouseCursors.grab,
-            onPointerDown: (e) {
-              // 放大后按住画布即抓取，几何平移和双指缩放仍由 Scale 识别器负责。
-              if (_zoom > 1 && e.buttons == kPrimaryButton) e.lockMouseDrag();
-            },
+      return Div(
+        semantics: .new(
+          properties: .new(
+            value: '${(_zoom * 100).round()}%',
+            increasedValue: _zoom < widget.maxZoom
+                ? '${(math.min(_zoom * 1.25, widget.maxZoom) * 100).round()}%'
+                : null,
+            decreasedValue: _zoom > 1 ? '${(math.max(_zoom / 1.25, 1) * 100).round()}%' : null,
+            onIncrease: _zoom < widget.maxZoom ? () => zoomTo(_zoom * 1.25) : null,
+            onDecrease: _zoom > 1 ? () => zoomTo(_zoom / 1.25) : null,
           ),
-          child: Listener(
-            onPointerSignal: _wheel,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onDoubleTapDown: (e) => zoomTo(
-                _zoom > 1
-                    ? 1
-                    : actualZoom == 1
-                    ? 2
-                    : actualZoom,
-                focalPoint: e.localPosition,
-              ),
-              onScaleStart: (e) {
-                _focal = e.localFocalPoint;
-                _gestureScale = 1;
-              },
-              onScaleUpdate: (e) {
-                if (e.scale <= 0 || !e.scale.isFinite) return;
-                _transform(_zoom * (e.scale / _gestureScale), _focal, e.localFocalPoint);
-                _gestureScale = e.scale;
-                _focal = e.localFocalPoint;
-              },
-              child: ClipRect(
-                child: Center(
-                  child: Transform.translate(
-                    offset: _offset,
-                    child: Transform.scale(
-                      scale: _zoom,
-                      child: RepaintBoundary(
-                        child: SizedBox.fromSize(size: _fit, child: widget.child),
-                      ),
-                    ),
-                  ),
-                ),
+        ),
+        event: .new(
+          cursor: _zoom <= 1 ? SystemMouseCursors.basic : SystemMouseCursors.grab,
+          onPointerDown: (e) {
+            // 按住画布就锁定光标，缩放和平移仍由同一条 Scale 序列接管。
+            if (_zoom > 1 && e.buttons == kPrimaryButton) e.lockMouseDrag();
+          },
+          onPointerSignal: _wheel,
+          onDoubleTapDown: (e) => zoomTo(
+            _zoom > 1
+                ? 1
+                : actualZoom == 1
+                ? 2
+                : actualZoom,
+            focalPoint: e.localPosition,
+          ),
+          onScaleStart: (_) {
+            _gestureScale = 1;
+          },
+          onScaleUpdate: (e) {
+            if (e.scale <= 0 || !e.scale.isFinite) return;
+            // 换指会重设中心，但不是平移。使用事件层已经换基的增量，而非上一帧的双指中点。
+            final to = e.localPosition;
+            _transform(_zoom * (e.scale / _gestureScale), to - e.localDelta, to);
+            _gestureScale = e.scale;
+          },
+        ),
+        style: const .new(clipBehavior: .hardEdge),
+        child: Center(
+          child: Div(
+            style: .new(transform: .translate(_offset.dx, _offset.dy)),
+            child: Div(
+              style: .new(transform: .scale(_zoom)),
+              child: RepaintBoundary(
+                child: SizedBox.fromSize(size: _fit, child: widget.child),
               ),
             ),
           ),

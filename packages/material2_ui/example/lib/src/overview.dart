@@ -1,4 +1,5 @@
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/cores.dart' show Text, Stack;
 import 'package:material2_ui/material2_ui.dart';
 
 import 'catalog.dart';
@@ -37,8 +38,8 @@ class Overview extends StatelessWidget {
                       spacing: 10,
                       crossAxisAlignment: .center,
                       children: [
-                        Text(entry.title, style: const TextStyle(fontSize: 17, fontWeight: .w600)),
-                        Text(entry.symbol, style: TextStyle(fontSize: 12, color: muted)),
+                        Text(entry.title, style: const .new(fontSize: 17, fontWeight: .w600)),
+                        Text(entry.symbol, style: .new(fontSize: 12, color: muted)),
                       ],
                     ),
                   ),
@@ -52,9 +53,12 @@ class Overview extends StatelessWidget {
               ),
               Padding(
                 padding: const EdgeInsetsDirectional.only(end: 8, top: 12),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 94),
-                  child: Align(alignment: AlignmentDirectional.centerStart, child: sample),
+                child: Div(
+                  style: .new(minHeight: 94),
+                  child: Div(
+                    style: .new(alignment: .centerStart),
+                    child: sample,
+                  ),
                 ),
               ),
               Padding(
@@ -75,12 +79,11 @@ class Overview extends StatelessWidget {
         Row(
           children: [
             const Expanded(
-              child: Text('交互预览', style: TextStyle(fontSize: 19, fontWeight: .w700)),
+              child: Text('交互预览', style: .new(fontSize: 19, fontWeight: .w700)),
             ),
             Text(
               '${Exhibit.all.length} 个示例',
-              textDirection: .ltr,
-              style: TextStyle(color: muted, fontSize: 13),
+              style: .new(color: muted, fontSize: 13, direction: .ltr),
             ),
           ],
         ),
@@ -124,10 +127,10 @@ class _HeroPanel extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
       final compact = box.maxWidth < 510;
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: ColoredBox(
-          color: Color(dark ? 0xff382b60 : 0xffe9e4ff),
+      return Div(
+        style: .new(clipBehavior: .antiAlias, borderRadius: .circular(16)),
+        child: Div(
+          style: .new(bgColor: .new(dark ? 0xff382b60 : 0xffe9e4ff)),
           child: Stack(
             children: [
               PositionedDirectional(
@@ -135,8 +138,8 @@ class _HeroPanel extends StatelessWidget {
                 top: 0,
                 bottom: 0,
                 width: compact ? 178 : box.maxWidth * .49,
-                child: Transform.flip(
-                  flipX: Directionality.of(context) == .rtl,
+                child: Div(
+                  style: .new(transform: .scale(Directionality.of(context) == .rtl ? -1 : 1, 1)),
                   child: const CustomPaint(painter: _Paper()),
                 ),
               ),
@@ -148,7 +151,7 @@ class _HeroPanel extends StatelessWidget {
                   children: [
                     Text(
                       'MATERIAL  DESIGN  2',
-                      style: TextStyle(
+                      style: .new(
                         fontWeight: .bold,
                         letterSpacing: 1.8,
                         fontSize: 11,
@@ -157,18 +160,21 @@ class _HeroPanel extends StatelessWidget {
                     ),
                     Text(
                       '组件总览',
-                      style: TextStyle(
+                      style: .new(
                         color: Color(dark ? 0xffffffff : 0xff291758),
                         fontSize: compact ? 28 : 36,
-                        height: 1.24,
+                        lineHeight: 1.24,
                         fontWeight: .w700,
                       ),
                     ),
                     Text(
                       '预览组件外观，试用真实交互。',
-                      textDirection: .ltr,
-                      textAlign: Directionality.of(context) == .rtl ? .right : .left,
-                      style: TextStyle(color: Color(dark ? 0xffded7f6 : 0xff51426f), height: 1.5),
+                      style: .new(
+                        color: .new(dark ? 0xffded7f6 : 0xff51426f),
+                        lineHeight: 1.5,
+                        direction: .ltr,
+                        textAlign: Directionality.of(context) == .rtl ? .right : .left,
+                      ),
                     ),
                   ],
                 ),

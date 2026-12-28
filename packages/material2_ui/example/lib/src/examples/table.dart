@@ -132,8 +132,8 @@ class _TableExampleState extends State<TableExample> {
           crossAxisAlignment: .stretch,
           spacing: 8,
           children: [
-            Align(
-              alignment: AlignmentDirectional.centerStart,
+            Div(
+              style: .new(alignment: .centerStart),
               child: M2Checkbox<bool>.toggle(
                 key: const Key('developers-only'),
                 label: '只看开发成员',

@@ -1,8 +1,10 @@
+import 'package:core_widgets/cores.dart' show Text;
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/widgets.dart' hide Text;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_ui/win_ui.dart';
 
+import '../support/text.dart';
 import '../support/stage.dart';
 
 void main() {
@@ -32,16 +34,16 @@ void main() {
         ),
       );
       await t.pumpAndSettle();
-      final delta = t.getCenter(find.text('搜索')).dy - t.getCenter(find.text('进程')).dy;
+      final delta = t.getCenter(find.winText('搜索')).dy - t.getCenter(find.winText('进程')).dy;
       expect(delta, compact ? greaterThan(18) : closeTo(0, 1));
-      await t.tap(find.text('搜索'));
+      await t.tap(find.winText('搜索'));
       await t.pumpAndSettle();
       expect(open.value, isFalse);
       expect(count, compact ? 2 : 1);
-      await t.tap(find.text('进程'));
+      await t.tap(find.winText('进程'));
       await t.pumpAndSettle();
-      expect(find.text('进程列表'), findsOneWidget);
-      await t.tap(find.text('进程列表'), warnIfMissed: false);
+      expect(find.winText('进程列表'), findsOneWidget);
+      await t.tap(find.winText('进程列表'), warnIfMissed: false);
       expect(open.value, isTrue);
       focus.requestFocus();
       await t.pump();
@@ -96,7 +98,7 @@ void main() {
       await t.pumpAndSettle();
       expect(commands, 1);
       expect(open.value, isTrue);
-      await t.tap(find.text('蓝牙耳机'));
+      await t.tap(find.winText('蓝牙耳机'));
       await t.pumpAndSettle();
       expect(open.value, isFalse);
       expect(find.byType(WinButton), findsNothing);
@@ -122,10 +124,10 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    await t.tap(find.text('WLAN'), warnIfMissed: false);
+    await t.tap(find.winText('WLAN'), warnIfMissed: false);
     await t.pumpAndSettle();
-    expect(t.getTopLeft(find.text('已连接，安全')).dy, greaterThan(t.getTopLeft(find.text('WLAN')).dy));
-    expect(find.text('未挂载'), findsNothing);
+    expect(t.getTopLeft(find.winText('已连接，安全')).dy, greaterThan(t.getTopLeft(find.winText('WLAN')).dy));
+    expect(find.winText('未挂载'), findsNothing);
     expect(t.takeException(), isNull);
   });
 }

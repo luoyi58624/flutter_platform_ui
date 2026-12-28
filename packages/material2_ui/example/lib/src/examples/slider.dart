@@ -64,8 +64,7 @@ class _SliderExampleState extends State<SliderExample> {
               ),
               Text(
                 _time(_length),
-                textDirection: .ltr,
-                style: TextStyle(color: theme.textColor.withValues(alpha: .68)),
+                style: .new(color: theme.textColor.withValues(alpha: .68), direction: .ltr),
               ),
             ],
           ),
@@ -119,7 +118,7 @@ class _SliderExampleState extends State<SliderExample> {
                   final duration = (_clip.value.last - _clip.value.first) / _rate.value;
                   return Text(
                     duration == 0 ? '尚未选择片段' : '播放时长 ${_time(duration)}',
-                    style: TextStyle(fontWeight: .w600, color: theme.primary),
+                    style: .new(fontWeight: .w600, color: theme.primary),
                   );
                 },
               ),
@@ -154,8 +153,7 @@ class _SliderExampleState extends State<SliderExample> {
               valueListenable: model,
               builder: (context, value, _) => Text(
                 format(value),
-                textDirection: .ltr,
-                style: TextStyle(fontSize: 14, fontWeight: .w600, color: Div.of(context).primary),
+                style: .new(fontSize: 14, fontWeight: .w600, color: Div.of(context).primary, direction: .ltr),
               ),
             ),
           ],

@@ -1,5 +1,5 @@
 import 'package:core_widgets/cores.dart' show Div, Scroll;
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 
 import '../picker.dart';
 
@@ -10,8 +10,8 @@ class const ScrollSingle({super.key}) extends StatelessWidget {
         .join('\n');
 
     // #region body
-    return ConstrainedBox(
-      constraints: const .new(maxHeight: 160),
+    return Div(
+      style: const .new(maxHeight: 160),
       child: Scroll.single(
         child: Div(
           style: const .new(

@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:material2_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show Input, InputState;
-import 'package:flutter/widgets.dart' show ConstrainedBox;
 import 'package:material_ui/material_ui.dart' show Icons;
 
 import '../../theme.dart';
@@ -309,8 +308,8 @@ class _M2InputState extends InputState {
         ],
       ),
     );
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: slotWidth),
+    return Div(
+      style: .new(maxWidth: slotWidth),
       child: content,
     );
   }

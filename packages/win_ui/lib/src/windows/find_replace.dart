@@ -217,12 +217,7 @@ class _FindState extends State<_FindPanel> {
         title: replacing ? '替换' : '查找',
         padding: .zero,
         child: Div(
-          style: .new(
-            bgColor: paper,
-            color: skin.controlInk,
-            fontFamily: skin.controlFamily,
-            fontSize: skin.controlFontSize,
-          ),
+          style: .new(bgColor: paper, color: skin.controlInk, fontSize: skin.controlFontSize),
           child: LayoutBuilder(
             builder: (context, box) {
               final compact = skin.classic && scaler <= 12.1 && box.maxWidth + .1 >= d.x(width);

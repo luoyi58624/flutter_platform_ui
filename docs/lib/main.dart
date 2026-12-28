@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 
 import 'gallery.dart';
 

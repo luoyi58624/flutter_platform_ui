@@ -61,14 +61,14 @@ class _ProgressExampleState extends State<ProgressExample> {
                 child: Column(
                   crossAxisAlignment: .start,
                   children: [
-                    const Text('旅行相册.zip', style: TextStyle(fontSize: 16, fontWeight: .w600)),
+                    const Text('旅行相册.zip', style: .new(fontSize: 16, fontWeight: .w600)),
                     Text(
                       finished
                           ? '传输完成'
                           : _running
                           ? '正在上传'
                           : '已暂停',
-                      style: TextStyle(color: muted),
+                      style: .new(color: muted),
                     ),
                   ],
                 ),
@@ -92,7 +92,7 @@ class _ProgressExampleState extends State<ProgressExample> {
           M2Progress(
             value: _sent.toDouble(),
             buffer: (_sent + 20).toDouble(),
-            contentBuilder: (_, data) => Text('${data.percentage.round()}%', textDirection: .ltr),
+            contentBuilder: (_, data) => Text('${data.percentage.round()}%', style: .new(direction: .ltr)),
           ),
           const M2Divider(),
           MergeSemantics(

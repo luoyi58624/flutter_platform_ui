@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:core_widgets/base_widgets.dart' show InputNumber, InputNumberState;
 import 'package:core_widgets/cores.dart' show StopPropagation;
 import 'package:core_widgets/style.dart' as core show LinearGradient, Style, CaretStyle;
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 
 import 'input_frame.dart';
 import 'repeat_button.dart';

@@ -7,12 +7,9 @@ import 'package:win_example/src/files/store.dart';
 import 'package:win_example/src/ui.dart';
 
 import '../support/desktop.dart';
-import '../support/evidence.dart';
 import '../support/labels.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
-
   test('文本的 CRLF、末尾空行、代理对、字面量替换、反向查找和循环', () {
     final source = PlainText('一\r\n😀好\r\n');
     expect(source.text, '一\n😀好\n');

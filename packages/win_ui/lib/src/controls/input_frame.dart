@@ -97,7 +97,6 @@ class InputFrame {
       minHeight: 24,
       // 桌面搜索和设置使用更高的单行框。整行（含前后缀和清除按钮）共享同一字心。
       alignment: singleLine ? .center : null,
-      fontFamily: skin.controlFamily,
       fontSize: font,
       lineHeight: 20 / font,
       iconSize: 14,

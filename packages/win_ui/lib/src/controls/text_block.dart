@@ -1,6 +1,6 @@
 import 'package:core_widgets/cores.dart' show Div, DocsSelection, SelectionController;
 import 'package:core_widgets/style.dart' show Style;
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 
 import 'skin.dart';
 

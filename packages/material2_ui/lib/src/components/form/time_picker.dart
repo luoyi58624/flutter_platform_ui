@@ -3,8 +3,7 @@ import 'dart:math' as math;
 import 'package:material2_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show PickerFieldState, PickerSession, TimePicker, TimePickerState;
 import 'package:flutter/gestures.dart' show computeHitSlop, kTouchSlop;
-import 'package:flutter/services.dart' show KeyDownEvent, LogicalKeyboardKey;
-import 'package:flutter/widgets.dart' as flutter show AspectRatio, FocusHighlightMode, InheritedWidget, Semantics;
+import 'package:flutter/services.dart' show KeyDownEvent;
 import 'package:material_ui/material_ui.dart' show Icons, MaterialLocalizations;
 
 import '../../commons/contrast.dart';
@@ -77,7 +76,7 @@ class _M2TimePickerState extends TimePickerState {
 }
 
 /// 滚动内容的纵向约束无界，从视口取得扣除底部操作区和输入法后的真实空间。
-class _ClockViewport extends flutter.InheritedWidget {
+class _ClockViewport extends InheritedWidget {
   const _ClockViewport(this.insets, this.headerHeight, {required super.child});
   final EdgeInsets insets;
   final double headerHeight;
@@ -117,7 +116,7 @@ class _Clock extends StatefulWidget {
 class _ClockState extends State<_Clock> {
   final _dialFocus = FocusNode(debugLabel: 'M2 time dial');
   // 仅键盘打开时直接进入表盘；触摸打开不应抢焦或滚动正文。
-  late final _focusOnOpen = FocusManager.instance.highlightMode == flutter.FocusHighlightMode.traditional;
+  late final _focusOnOpen = FocusManager.instance.highlightMode == .traditional;
   // 表盘打开期间只通知画布重绘；鼠标移动不重建标题、数字或选项列表。
   final _preview = ValueNotifier<({Offset center, bool pressed})?>(null);
   int _part = 0;
@@ -321,139 +320,142 @@ class _ClockState extends State<_Clock> {
         ),
         Padding(
           padding: viewport?.insets ?? .all(16),
-          child: flutter.Semantics(
-            container: true,
-            slider: true,
-            excludeSemantics: true,
-            label: '选择${_units[_part]}',
-            value: _digits(current),
-            increasedValue: index + 1 < values.length ? _digits(values[index + 1]) : null,
-            decreasedValue: index > 0 ? _digits(values[index - 1]) : null,
-            onIncrease: index + 1 < values.length ? () => adjust(1) : null,
-            onDecrease: index > 0 ? () => adjust(-1) : null,
-            child: flutter.AspectRatio(
-              aspectRatio: 1,
-              child: LayoutBuilder(
-                builder: (context, box) {
-                  final radius = box.maxWidth / 2;
-                  final center = Offset(radius, radius);
-                  Offset point(int value) {
-                    final angle = 2 * math.pi * value / (hour ? 12 : 60) - math.pi / 2;
-                    final inner = hour && (value == 0 || value > 12);
-                    return center + Offset.fromDirection(angle, radius * (inner ? .50 : .82));
-                  }
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final radius = box.biggest.shortestSide / 2;
+              final center = Offset(radius, radius);
+              Offset point(int value) {
+                final angle = 2 * math.pi * value / (hour ? 12 : 60) - math.pi / 2;
+                final inner = hour && (value == 0 || value > 12);
+                return center + .fromDirection(angle, radius * (inner ? .50 : .82));
+              }
 
-                  // 先按完整表盘判定命中，再校验范围；不能把禁用的 21 点吸附到外圈 9 点。
-                  final step = part == 1 ? widget.picker.minuteStep : widget.picker.secondStep;
-                  final stops = hour ? [for (var n = 0; n < 24; n++) n] : [for (var n = 0; n < 60; n += step) n];
-                  int? nearest(Offset position) {
-                    final delta = position - center;
-                    final distance = delta.distance;
-                    if (distance > radius || distance < radius * .20) return null;
-                    final turn = (delta.direction / (2 * math.pi) + .25) % 1;
-                    int candidate;
-                    if (hour) {
-                      // 双圈以两圈半径的中点为分界。12 在外圈顶部，00 在内圈顶部。
-                      final outer = ((turn * 12).round() + 11) % 12 + 1;
-                      candidate = distance < radius * .66 ? (outer + 12) % 24 : outer;
-                    } else {
-                      // 非整除步长最后一段长度不足一步，仍按实际角距吸附到 00 或末刻度。
-                      final raw = turn * 60;
-                      final lower = raw ~/ step * step;
-                      final upper = math.min(60, lower + step);
-                      candidate = raw - lower <= upper - raw ? lower : upper % 60;
-                    }
-                    return values.contains(candidate) ? candidate : null;
-                  }
+              // 先按完整表盘判定命中，再校验范围；不能把禁用的 21 点吸附到外圈 9 点。
+              final step = part == 1 ? widget.picker.minuteStep : widget.picker.secondStep;
+              final stops = hour ? [for (var n = 0; n < 24; n++) n] : [for (var n = 0; n < 60; n += step) n];
+              int? nearest(Offset position) {
+                final delta = position - center;
+                final distance = delta.distance;
+                if (distance > radius || distance < radius * .20) return null;
+                final turn = (delta.direction / (2 * math.pi) + .25) % 1;
+                int candidate;
+                if (hour) {
+                  // 双圈以两圈半径的中点为分界。12 在外圈顶部，00 在内圈顶部。
+                  final outer = ((turn * 12).round() + 11) % 12 + 1;
+                  candidate = distance < radius * .66 ? (outer + 12) % 24 : outer;
+                } else {
+                  // 非整除步长最后一段长度不足一步，仍按实际角距吸附到 00 或末刻度。
+                  final raw = turn * 60;
+                  final lower = raw ~/ step * step;
+                  final upper = math.min(60, lower + step);
+                  candidate = raw - lower <= upper - raw ? lower : upper % 60;
+                }
+                return values.contains(candidate) ? candidate : null;
+              }
 
-                  // 与实际点击共用两圈、步长、边界和中心留空判定。按下只预览，松开才选择。
-                  void preview(Offset position, {bool pressed = false}) {
-                    if (!mounted || !widget.session.active || part != _part) return;
-                    final value = nearest(position);
-                    _preview.value = value == null ? null : (center: point(value), pressed: pressed);
-                  }
+              // 与实际点击共用两圈、步长、边界和中心留空判定。按下只预览，松开才选择。
+              void preview(Offset position, {bool pressed = false}) {
+                if (!mounted || !widget.session.active || part != _part) return;
+                final value = nearest(position);
+                _preview.value = value == null ? null : (center: point(value), pressed: pressed);
+              }
 
-                  void drag(DragEventDetails event) {
-                    if (_dragStart == null || _dragPointer != event.pointer) return;
-                    final value = nearest(event.localPosition);
-                    if (value != null) choose(value);
-                  }
+              void drag(DragEventDetails event) {
+                if (_dragStart == null || _dragPointer != event.pointer) return;
+                final value = nearest(event.localPosition);
+                if (value != null) choose(value);
+              }
 
-                  void key(KeyEventDetails event) {
-                    final key = event.logicalKey;
-                    if (key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.numpadEnter) {
-                      // 与点选刻度一样进入下一单位。最后一项不循环、不提交，也不穿透到父弹窗。
-                      if (event.originalEvent is KeyDownEvent && part + 1 < columns.length) _selectPart(part + 1);
-                    } else if (key == LogicalKeyboardKey.arrowUp || key == LogicalKeyboardKey.arrowRight) {
-                      adjust(1);
-                    } else if (key == LogicalKeyboardKey.arrowDown || key == LogicalKeyboardKey.arrowLeft) {
-                      adjust(-1);
-                    } else if (key == LogicalKeyboardKey.home || key == LogicalKeyboardKey.end) {
-                      choose(key == LogicalKeyboardKey.home ? values.first : values.last);
-                    } else {
-                      return;
-                    }
-                    event.preventDefault();
-                    event.stopPropagation();
-                  }
+              void key(KeyEventDetails event) {
+                final key = event.logicalKey;
+                if (key == .enter || key == .numpadEnter) {
+                  // 与点选刻度一样进入下一单位。最后一项不循环、不提交，也不穿透到父弹窗。
+                  if (event.originalEvent is KeyDownEvent && part + 1 < columns.length) _selectPart(part + 1);
+                } else if (key == .arrowUp || key == .arrowRight) {
+                  adjust(1);
+                } else if (key == .arrowDown || key == .arrowLeft) {
+                  adjust(-1);
+                } else if (key == .home || key == .end) {
+                  choose(key == .home ? values.first : values.last);
+                } else {
+                  return;
+                }
+                event.preventDefault();
+                event.stopPropagation();
+              }
 
-                  final ticks = hour ? stops : _minuteTicks(stops, current);
-                  final settings = MediaQuery.maybeGestureSettingsOf(context);
-                  return Div(
-                    key: ValueKey('time-dial'),
-                    focusNode: _dialFocus,
-                    autofocus: _focusOnOpen,
-                    style: Style(
-                      borderRadius: .circular(radius),
-                      onFocusVisible: Style(outline: Outline(outlineWidth: 2, outlineColor: accent)),
+              final ticks = hour ? stops : _minuteTicks(stops, current);
+              final settings = MediaQuery.maybeGestureSettingsOf(context);
+              return SizedBox.square(
+                dimension: radius * 2,
+                child: Div(
+                  key: const ValueKey('time-dial'),
+                  semantics: .new(
+                    container: true,
+                    properties: .new(
+                      slider: true,
+                      label: '选择${_units[_part]}',
+                      value: _digits(current),
+                      increasedValue: index + 1 < values.length ? _digits(values[index + 1]) : null,
+                      decreasedValue: index > 0 ? _digits(values[index - 1]) : null,
+                      onIncrease: index + 1 < values.length ? () => adjust(1) : null,
+                      onDecrease: index > 0 ? () => adjust(-1) : null,
                     ),
-                    event: Event(
-                      config: const EventConfig(tapCancelDistance: kTouchSlop),
-                      onPointerHover: (e) => preview(e.localPosition),
-                      onPointerDown: (e) => preview(e.localPosition, pressed: true),
-                      onPointerUp: (_) => _preview.value = null,
-                      onPointerCancel: (_) => _preview.value = null,
-                      onPointerExit: (_) => _preview.value = null,
-                      onKeyDown: key,
-                      onKeyRepeat: key,
-                      onTap: (event) {
-                        if (!mounted || !widget.session.active) return;
-                        final value = nearest(event.localPosition);
-                        if (value == null) return;
-                        _dialFocus.requestFocus();
-                        choose(value, advance: true);
-                      },
-                      onDragDown: (event) {
-                        if (event.pointerCount > 1) {
-                          _cancelDrag();
-                          return;
-                        }
-                        _dragPointer = nearest(event.localPosition) == null ? null : event.pointer;
-                        if (_dragPointer != null) {
-                          event.setDragStartDistance(computeHitSlop(event.pointerEvent.kind, settings));
-                        }
-                      },
-                      onDragStart: (event) {
-                        // 等到真正起拖才独占；留空中心、禁用刻度和圆外的起点仍能滚动外层。
-                        if (!mounted || !widget.session.active || _dragPointer != event.pointer) return;
-                        if (!event.eagerGesture(cancelSelfTap: true)) return;
-                        _dialFocus.requestFocus();
-                        _dragStart = widget.session.value;
-                        drag(event);
-                      },
-                      onDragUpdate: drag,
-                      onDragEnd: (event) {
-                        if (_dragStart == null || _dragPointer != event.pointer) return;
-                        final value = nearest(event.localPosition);
-                        if (value == null) return _cancelDrag();
-                        _dragPointer = null;
-                        _dragStart = null;
-                        choose(value, advance: true);
-                      },
-                      onDragCancel: (event) {
-                        if (_dragPointer == event.pointer) _cancelDrag();
-                      },
-                    ),
+                  ),
+                  focusNode: _dialFocus,
+                  autofocus: _focusOnOpen,
+                  style: .new(
+                    borderRadius: .circular(radius),
+                    onFocusVisible: .new(outline: .new(outlineWidth: 2, outlineColor: accent)),
+                  ),
+                  event: .new(
+                    config: const EventConfig(tapCancelDistance: kTouchSlop),
+                    onPointerHover: (e) => preview(e.localPosition),
+                    onPointerDown: (e) => preview(e.localPosition, pressed: true),
+                    onPointerUp: (_) => _preview.value = null,
+                    onPointerCancel: (_) => _preview.value = null,
+                    onPointerExit: (_) => _preview.value = null,
+                    onKeyDown: key,
+                    onKeyRepeat: key,
+                    onTap: (event) {
+                      if (!mounted || !widget.session.active) return;
+                      final value = nearest(event.localPosition);
+                      if (value == null) return;
+                      _dialFocus.requestFocus();
+                      choose(value, advance: true);
+                    },
+                    onDragDown: (event) {
+                      if (event.pointerCount > 1) {
+                        _cancelDrag();
+                        return;
+                      }
+                      _dragPointer = nearest(event.localPosition) == null ? null : event.pointer;
+                      if (_dragPointer != null) {
+                        event.setDragStartDistance(computeHitSlop(event.pointerEvent.kind, settings));
+                      }
+                    },
+                    onDragStart: (event) {
+                      // 等到真正起拖才独占；留空中心、禁用刻度和圆外的起点仍能滚动外层。
+                      if (!mounted || !widget.session.active || _dragPointer != event.pointer) return;
+                      if (!event.eagerGesture(cancelSelfTap: true)) return;
+                      _dialFocus.requestFocus();
+                      _dragStart = widget.session.value;
+                      drag(event);
+                    },
+                    onDragUpdate: drag,
+                    onDragEnd: (event) {
+                      if (_dragStart == null || _dragPointer != event.pointer) return;
+                      final value = nearest(event.localPosition);
+                      if (value == null) return _cancelDrag();
+                      _dragPointer = null;
+                      _dragStart = null;
+                      choose(value, advance: true);
+                    },
+                    onDragCancel: (event) {
+                      if (_dragPointer == event.pointer) _cancelDrag();
+                    },
+                  ),
+                  child: ExcludeSemantics(
                     child: CustomPaint(
                       painter: _Dial(
                         face,
@@ -488,10 +490,10 @@ class _ClockState extends State<_Clock> {
                         ],
                       ),
                     ),
-                  );
-                },
-              ),
-            ),
+                  ),
+                ),
+              );
+            },
           ),
         ),
       ],

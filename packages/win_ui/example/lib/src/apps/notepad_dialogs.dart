@@ -85,11 +85,7 @@ extension _PadDialogs on _PadState {
   }
 
   Future<void> _font() async {
-    final result = await WinFontDialog.show(
-      context,
-      initial: font,
-      fontFamilies: const [...WinFontDialog.families, 'Cascadia Mono'],
-    );
+    final result = await WinFontDialog.show(context, initial: font);
     if (result != null && alive) update(() => font = result);
   }
 }

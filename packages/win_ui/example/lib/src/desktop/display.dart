@@ -239,7 +239,7 @@ class const _SessionCover({required final SessionScreen screen}) extends Statele
             Div(style: .new(bgColor: .new(screen == .locked ? 0x66000000 : 0xff060606))),
             if (screen != .blank)
               Div(
-                style: .new(color: const .new(0xffffffff), fontSize: 16, fontFamily: 'Segoe UI'),
+                style: .new(color: const .new(0xffffffff), fontSize: 16),
                 child: Div(
                   style: .new(alignment: const Alignment(-.85, .68), width: '100%', height: '100%'),
                   child: FittedBox(

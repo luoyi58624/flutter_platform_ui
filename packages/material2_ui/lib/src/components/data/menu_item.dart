@@ -119,14 +119,6 @@ abstract final class M2MenuInk {
       ? const .new(0xde000000)
       : theme.textColor;
 
-  /// Roboto 自身不含中文，保留宿主的中文字体及 Web 离线字体回退。
-  static List<String>? fallback(StyleContext theme) {
-    final text = theme.textStyle;
-    final family = text.fontFamily;
-    if (family == null || family == 'Roboto') return text.fontFamilyFallback;
-    return [family, ...?text.fontFamilyFallback];
-  }
-
   /// 48 宽槽位里的 24 图标实际画出 18 的方框；不创建第二个可点击、可聚焦控件。
   static MenuCheckIndicator check({required bool compact}) =>
       compact ? const (width: 24.0, build: _indicator) : const (width: 48.0, build: _indicator);

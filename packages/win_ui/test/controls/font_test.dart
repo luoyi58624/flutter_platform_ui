@@ -43,7 +43,7 @@ void main() {
       expect((t.getTopLeft(edit(0)).dy - dialog.top - 31) * dpr, closeTo(top, .01));
       expect(t.getTopLeft(command('确定')).dx, greaterThan(t.getTopRight(edit(2)).dx));
       expect(t.state<InputState>(edit(2)).text, '小四');
-      final first = find.byKey(const ValueKey('Microsoft YaHei UI'));
+      final first = find.byKey(const ValueKey('系统默认'));
       expect(first.hitTestable(), findsOne);
       expect((t.getTopLeft(first).dy - t.getBottomLeft(edit(0)).dy) * dpr, closeTo(1, 1.5));
       expect(t.widget<WinComboBox<int>>(find.byType(WinComboBox<int>)).selectedLeadingWidth, isPositive);
@@ -73,6 +73,8 @@ void main() {
     await t.tap(command('确定'));
     await t.pumpAndSettle();
     final result = results.single!;
+    expect(result.family, isNull);
+    expect(result.style.fontFamily, isNull);
     expect(result.weight, FontWeight.w300);
     expect(result.italic, isTrue);
     expect(result.withEffect(.bold, true).weight, FontWeight.w700);

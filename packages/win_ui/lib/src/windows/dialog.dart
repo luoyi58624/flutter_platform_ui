@@ -1,11 +1,11 @@
 import 'dart:math' as math;
 
 import 'package:core_widgets/base_widgets.dart' as base show Dialog, InputState;
-import 'package:core_widgets/cores.dart' show Div, Scroll;
-import 'package:core_widgets/style.dart' show Style;
+import 'package:core_widgets/cores.dart' show Div, Scroll, Stack, Text;
+import 'package:core_widgets/style.dart' show BoxShadow;
 import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 
 import '../components.dart';
 import '../controls/button.dart';
@@ -76,7 +76,7 @@ class const WinDialog({
             children: [
               icon ?? const WinIcon(.help, size: 30, color: Color(0xff0078d4)),
               const SizedBox(width: 16),
-              Expanded(child: Text(message, style: const TextStyle(height: 1.55))),
+              Expanded(child: Text(message, style: const .new(lineHeight: 1.55))),
             ],
           ),
         ),
@@ -119,7 +119,7 @@ class const WinDialog({
     builder: (context) => WinDialog(
       title: title,
       actions: [WinButton(autofocus: true, onTap: (_) => Navigator.pop(context), child: '确定')],
-      child: Text(message, style: const TextStyle(height: 1.55)),
+      child: Text(message, style: const .new(lineHeight: 1.55)),
     ),
   );
 
@@ -188,7 +188,7 @@ class _PromptState extends State<_Prompt> {
         mainAxisSize: MainAxisSize.min,
         spacing: 10,
         children: [
-          Text(widget.message, style: const TextStyle(height: 1.4)),
+          Text(widget.message, style: const .new(lineHeight: 1.4)),
           WinInput(
             key: _field,
             focusNode: _focus,
@@ -202,11 +202,11 @@ class _PromptState extends State<_Prompt> {
             onSubmitted: (_) => _submit(),
           ),
           if (_error case final error?)
-            Semantics(
-              liveRegion: true,
+            Div(
+              semantics: .new(properties: .new(liveRegion: true)),
               child: Text(
                 error,
-                style: TextStyle(color: skin.contrast ? skin.ink : Color(skin.dark ? 0xffff9999 : 0xffb91e12)),
+                style: .new(color: skin.contrast ? skin.ink : .new(skin.dark ? 0xffff9999 : 0xffb91e12)),
               ),
             ),
         ],
@@ -236,12 +236,12 @@ class _DialogAreaState extends State<_DialogArea> {
     fit: StackFit.expand,
     children: [
       if (widget.dismissible)
-        GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          excludeFromSemantics: true,
-          onTap: () {
-            if (ModalRoute.isCurrentOf(context) == true) Navigator.maybePop(context);
-          },
+        Div(
+          event: .new(
+            onTap: (_) {
+              if (ModalRoute.isCurrentOf(context) == true) Navigator.maybePop(context);
+            },
+          ),
         ),
       CustomSingleChildLayout(delegate: _Position(widget.width, _offset), child: widget.child),
     ],
@@ -302,122 +302,116 @@ class _WinDialogState extends State<WinDialog> {
         }
         return .ignored;
       },
-      child: Semantics(
-        scopesRoute: true,
-        namesRoute: true,
-        label: widget.title,
-        explicitChildNodes: true,
-        child: DefaultTextStyle.merge(
-          style: TextStyle(color: skin.ink, fontSize: skin.fluent ? 14 : 13),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: skin.classic ? null : skin.paper,
-              border: skin.classic
-                  ? null
-                  : .all(color: skin.fluent ? skin.accent : skin.edge, width: skin.fluent ? 2 : 1),
-              borderRadius: BorderRadius.circular(skin.aero ? 5 : 0),
-              boxShadow: const [BoxShadow(color: Color(0x51000000), blurRadius: 28, offset: Offset(0, 9))],
-            ),
-            child: Div(
-              style: .new(
-                options: skin.lines,
-                bgColor: skin.classic ? skin.paper : null,
-                border: skin.classic ? .all(borderColor: skin.edge) : null,
-                padding: .all(skin.fluent ? 2 : 1),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SizedBox(
-                    height: skin.fluent ? math.max(56, MediaQuery.textScalerOf(context).scale(20) * 1.4 + 18) : 30,
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Div(
-                            event: .new(
-                              behavior: .opaque,
-                              onPointerDown: (e) {
-                                if (_pointer != null || e.buttons != kPrimaryButton) return;
-                                _pointer = e.pointer;
-                                e.lockMouseDrag();
-                              },
-                              onPointerMove: (e) => _move(e.pointerEvent as PointerMoveEvent),
-                              onPointerCancel: (e) {
-                                if (_pointer == e.pointer) _pointer = null;
-                              },
-                              onPointerUp: (e) {
-                                if (_pointer == e.pointer) _pointer = null;
-                              },
-                            ),
-                            child: Row(
-                              children: [
-                                SizedBox(width: skin.fluent ? 22 : 10),
-                                if (widget.icon != null) ...[
-                                  SizedBox.square(dimension: 16, child: widget.icon),
-                                  const SizedBox(width: 6),
-                                ],
-                                Expanded(
-                                  child: Text(
-                                    widget.title,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(fontSize: skin.fluent ? 20 : 12),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        WinCommandButton(
-                          width: 46,
-                          height: 30,
-                          onPressed: widget.closeEnabled ? _close : null,
-                          tooltip: '关闭',
-                          style: const Style(
-                            onHover: Style(bgColor: Color(0xffe81123), color: Color(0xffffffff)),
-                            onTap: Style(bgColor: Color(0xffc50f1f), color: Color(0xffffffff)),
-                          ),
-                          child: Builder(
-                            builder: (context) =>
-                                WinIcon(.close, color: Div.of(context).textStyle.color ?? skin.ink, size: 13),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Flexible(
-                    child: widget.scrollable
-                        ? Scroll.single(padding: widget.padding, child: widget.child)
-                        : Padding(padding: widget.padding, child: widget.child),
-                  ),
-                  if (widget.actions.isNotEmpty)
-                    ColoredBox(
-                      color: skin.fluent ? skin.paper : Color(skin.dark ? 0xff1c1c1c : 0xfff0f0f0),
-                      child: Padding(
-                        padding: skin.fluent
-                            ? const EdgeInsets.fromLTRB(22, 4, 22, 22)
-                            : const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-                        child: LayoutBuilder(
-                          builder: (context, box) {
-                            final count = widget.actions.length;
-                            final width = (box.maxWidth - (count - 1) * 8) / count;
-                            final fill = skin.fluent && count > 1 && width >= 92;
-                            return Wrap(
-                              alignment: WrapAlignment.end,
-                              spacing: 8,
-                              runSpacing: 6,
-                              children: fill
-                                  ? [for (final item in widget.actions) SizedBox(width: width, child: item)]
-                                  : widget.actions,
-                            );
+      child: Div(
+        semantics: .new(
+          explicitChildNodes: true,
+          properties: .new(scopesRoute: true, namesRoute: true, label: widget.title),
+        ),
+        style: .new(
+          color: skin.ink,
+          fontSize: skin.fluent ? 14 : 13,
+          bgColor: skin.classic ? null : skin.paper,
+          border: skin.classic
+              ? null
+              : .all(borderColor: skin.fluent ? skin.accent : skin.edge, borderWidth: skin.fluent ? 2 : 1),
+          borderRadius: .circular(skin.aero ? 5 : 0),
+          boxShadow: const [BoxShadow(color: .new(0x51000000), blurRadius: 28, offset: .new(0, 9))],
+        ),
+        child: Div(
+          style: .new(
+            options: skin.lines,
+            bgColor: skin.classic ? skin.paper : null,
+            border: skin.classic ? .all(borderColor: skin.edge) : null,
+            padding: .all(skin.fluent ? 2 : 1),
+          ),
+          child: Column(
+            mainAxisSize: .min,
+            crossAxisAlignment: .stretch,
+            children: [
+              SizedBox(
+                height: skin.fluent ? math.max(56, MediaQuery.textScalerOf(context).scale(20) * 1.4 + 18) : 30,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Div(
+                        event: .new(
+                          onPointerDown: (e) {
+                            if (_pointer != null || e.buttons != kPrimaryButton) return;
+                            _pointer = e.pointer;
+                            e.lockMouseDrag();
                           },
+                          onPointerMove: (e) => _move(e.pointerEvent as PointerMoveEvent),
+                          onPointerCancel: (e) {
+                            if (_pointer == e.pointer) _pointer = null;
+                          },
+                          onPointerUp: (e) {
+                            if (_pointer == e.pointer) _pointer = null;
+                          },
+                        ),
+                        child: Row(
+                          children: [
+                            SizedBox(width: skin.fluent ? 22 : 10),
+                            if (widget.icon != null) ...[
+                              SizedBox.square(dimension: 16, child: widget.icon),
+                              const SizedBox(width: 6),
+                            ],
+                            Expanded(
+                              child: Text(
+                                widget.title,
+                                style: .new(fontSize: skin.fluent ? 20 : 12, maxLines: 1, textOverflow: .ellipsis),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
-                ],
+                    WinCommandButton(
+                      width: 46,
+                      height: 30,
+                      onPressed: widget.closeEnabled ? _close : null,
+                      tooltip: '关闭',
+                      style: const .new(
+                        onHover: .new(bgColor: .new(0xffe81123), color: .new(0xffffffff)),
+                        onTap: .new(bgColor: .new(0xffc50f1f), color: .new(0xffffffff)),
+                      ),
+                      child: Builder(
+                        builder: (context) =>
+                            WinIcon(.close, color: Div.of(context).textStyle.color ?? skin.ink, size: 13),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
+              Flexible(
+                child: widget.scrollable
+                    ? Scroll.single(padding: widget.padding, child: widget.child)
+                    : Padding(padding: widget.padding, child: widget.child),
+              ),
+              if (widget.actions.isNotEmpty)
+                Div(
+                  style: .new(bgColor: skin.fluent ? skin.paper : .new(skin.dark ? 0xff1c1c1c : 0xfff0f0f0)),
+                  child: Padding(
+                    padding: skin.fluent
+                        ? const .fromLTRB(22, 4, 22, 22)
+                        : const .symmetric(horizontal: 12, vertical: 11),
+                    child: LayoutBuilder(
+                      builder: (context, box) {
+                        final count = widget.actions.length;
+                        final width = (box.maxWidth - (count - 1) * 8) / count;
+                        final fill = skin.fluent && count > 1 && width >= 92;
+                        return Wrap(
+                          alignment: .end,
+                          spacing: 8,
+                          runSpacing: 6,
+                          children: fill
+                              ? [for (final item in widget.actions) SizedBox(width: width, child: item)]
+                              : widget.actions,
+                        );
+                      },
+                    ),
+                  ),
+                ),
+            ],
           ),
         ),
       ),

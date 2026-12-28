@@ -39,23 +39,23 @@ class const _Frame({
     final radius = BorderRadius.circular(aero ? 6 : 0);
     return _PreviewBoundary(
       key: window._previewKey,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: paper,
+      child: Div(
+        style: .new(
+          bgColor: paper,
           borderRadius: radius,
-          border: floating ? .all(color: border, width: line) : null,
+          border: floating ? .all(borderColor: border, borderWidth: line) : null,
           boxShadow: !floating
               ? null
               : [
                   // 经典窗框的投影紧贴边缘，右下略重。拖动与停下时使用同一层，不切换阴影。
                   if (skin.classic)
-                    .new(
+                    core.BoxShadow(
                       color: .new(window.active ? 0x54000000 : 0x29000000),
                       blurRadius: 8,
                       offset: const .new(1.25, 2),
                     )
                   else
-                    .new(
+                    core.BoxShadow(
                       color: .new(window.active ? 0x46000000 : 0x25000000),
                       blurRadius: window.active ? 26 : 14,
                       offset: const .new(0, 7),
@@ -64,23 +64,21 @@ class const _Frame({
         ),
         child: Padding(
           padding: .all(floating ? line : 0),
-          child: ClipRRect(
-            clipBehavior: aero ? .antiAlias : .hardEdge,
-            borderRadius: BorderRadius.circular(aero ? 5 : 0),
+          child: Div(
+            style: .new(clipBehavior: aero ? .antiAlias : .hardEdge, borderRadius: .circular(aero ? 5 : 0)),
             child: Column(
               children: [
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: accent
+                Div(
+                  style: .new(
+                    bgColor: accent
                         ? skin.accent
                         : skin.dark
                         ? const Color(0xff191919)
                         : paper,
                     gradient: !aero || accent
                         ? null
-                        : LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
+                        : core.LinearGradient(
+                            angle: 180,
                             colors: skin.dark
                                 ? const [Color(0xff506478), Color(0xff2d3a46)]
                                 : window.active
@@ -109,8 +107,8 @@ class const _Frame({
                                   child: SizedBox.square(dimension: 16, child: window.icon),
                                 ),
                               if (caption)
-                                ConstrainedBox(
-                                  constraints: BoxConstraints(
+                                Div(
+                                  style: .new(
                                     maxWidth: box.maxWidth - (bar.showMinMax ? 3 : 1) * width - (icon ? 30 : 0) - 50,
                                   ),
                                   child: window.caption!,
@@ -120,14 +118,21 @@ class const _Frame({
                                   Padding(
                                     padding: EdgeInsets.only(left: icon ? 1 : 14, right: 6),
                                     child: !bar.showTitle && caption
-                                        ? Semantics(label: window.title, child: const SizedBox.expand())
-                                        : Align(
-                                            alignment: Alignment.centerLeft,
+                                        ? Div(
+                                            semantics: .new(label: window.title),
+                                            child: const SizedBox.expand(),
+                                          )
+                                        : Div(
+                                            style: .new(alignment: .centerLeft),
                                             child: Text(
                                               window.title,
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(color: ink, fontSize: 12, fontWeight: FontWeight.normal),
+                                              style: .new(
+                                                color: ink,
+                                                fontSize: 12,
+                                                fontWeight: .normal,
+                                                maxLines: 1,
+                                                textOverflow: .ellipsis,
+                                              ),
                                             ),
                                           ),
                                   ),
@@ -152,10 +157,13 @@ class const _Frame({
                             ],
                           );
                           if (accent || bar.background == null) return row;
-                          return Stack(
+                          return core.Stack(
                             fit: StackFit.expand,
                             children: [
-                              IgnorePointer(child: bar.background),
+                              Div(
+                                style: .new(pointerEvents: .ignore),
+                                child: bar.background,
+                              ),
                               row,
                             ],
                           );
@@ -165,8 +173,8 @@ class const _Frame({
                   ),
                 ),
                 Expanded(
-                  child: ColoredBox(
-                    color: paper,
+                  child: Div(
+                    style: .new(bgColor: paper),
                     child: SizedBox.expand(
                       child: LayoutBuilder(
                         builder: (context, box) => MediaQuery(

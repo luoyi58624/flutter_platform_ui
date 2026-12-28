@@ -1,4 +1,5 @@
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart' show Style;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/src/widgets/dart_highlight.dart';
 
@@ -74,7 +75,7 @@ void main() {
       for (final span in spans) {
         final style = span.style;
         if (style == null) continue;
-        expect(style, TextStyle(color: style.color));
+        expect(style, Style.toTextStyle(.new(color: style.color)));
         final fg = style.color!.computeLuminance();
         final ratio = (fg + .05) / (bg + .05);
         expect(dark ? ratio : 1 / ratio, greaterThanOrEqualTo(4.5));

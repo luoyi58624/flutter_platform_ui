@@ -1,3 +1,5 @@
+import 'package:core_widgets/style.dart' show LinearGradient;
+
 import '../widgets/demo_imports.dart';
 import '../widgets/loading_builder.dart';
 import '../widgets/my_card.dart';
@@ -47,9 +49,9 @@ class _CardExampleState extends State<CardExample> {
             mainAxisSize: .min,
             crossAxisAlignment: .stretch,
             children: [
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 220),
-                child: const AspectRatio(aspectRatio: 2.3, child: CustomPaint(painter: _LakeSunset())),
+              const Div(
+                style: .new(maxHeight: 220, aspectRatio: 2.3),
+                child: CustomPaint(painter: _LakeSunset()),
               ),
               M2ListTile(
                 title: '湖畔日落',
@@ -79,8 +81,7 @@ class _LakeSunset extends CustomPainter {
     final bounds = Offset.zero & size;
     final paint = Paint()
       ..shader = const LinearGradient(
-        begin: .topCenter,
-        end: .bottomCenter,
+        angle: 180,
         colors: [Color(0xff99ccfa), Color(0xffffeed7), Color(0xffb1d9ef), Color(0xff719ddc)],
         stops: [0, .66, .67, 1],
       ).createShader(bounds);

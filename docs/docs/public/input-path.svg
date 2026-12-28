@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 332" fill="none">
   <title>EventEngin 位移接力：内层使用 4，向外传递 8</title>
   <rect x="14" y="20" width="412" height="292" rx="26" fill="#103e39"/>
-  <g font-family="Consolas,monospace" font-size="16">
+  <g font-size="16">
     <circle cx="46" cy="52" r="5" fill="#7ce2c0"/>
     <text x="61" y="58" fill="#d6fff2">EventEngin</text>
     <text x="310" y="58" fill="#a1e7d3">dx = 12</text>

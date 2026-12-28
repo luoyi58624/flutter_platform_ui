@@ -6,12 +6,9 @@ import 'package:win_example/src/files/store.dart';
 import 'package:win_example/src/ui.dart';
 
 import '../support/desktop.dart';
-import '../support/evidence.dart';
 import '../support/labels.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
-
   test('历史容量、重复多选、删除、重启和回收：固定项不会挤掉下一次复制', () {
     final s = DesktopSession(buildContent: Applications.build);
     addTearDown(s.dispose);

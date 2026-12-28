@@ -8,12 +8,10 @@ import 'package:win_example/src/host/tasks.dart';
 import 'package:win_example/src/ui.dart';
 
 import '../support/desktop.dart';
-import '../support/evidence.dart';
 import '../support/labels.dart';
 import 'control_source.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   late ControlSource source;
   late DeskHarness d;
   Finder action(String caption) => find.byWidgetPredicate((w) => w is WinButton && w.child == caption);

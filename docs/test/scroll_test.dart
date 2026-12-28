@@ -1,7 +1,7 @@
 import 'package:core_widgets/cores.dart'
     show Div, Editable, EditableState, Scroll, ScrollScope, TwoAxisScroll;
 import 'package:docs/preview.g.dart';
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

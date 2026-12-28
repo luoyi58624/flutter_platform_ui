@@ -1,7 +1,7 @@
 import 'package:core_widgets/cores.dart' show EventEngin, RenderDiv, StyleEngin;
 import 'package:core_widgets/style.dart' show Style;
-import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/rendering.dart' show PipelineOwner, RenderProxyBox;
+import 'package:core_widgets/flutter_widgets.dart';
 
 /// 独立演示：整个 view 都由 EventEngin 分发输入，不在常规示例首页安装此根。
 void main() {
@@ -10,7 +10,7 @@ void main() {
     EventEngin.root(
       child: const Directionality(
         textDirection: .ltr,
-        child: ColoredBox(
+        child: PhysicalModel(
           color: .new(0xfff4f6fb),
           child: Center(child: _Toggle(key: ValueKey('manual-toggle'))),
         ),

@@ -8,7 +8,6 @@ import 'support/labels.dart';
 import 'support/projects.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   final windows = TargetPlatformVariant.only(TargetPlatform.windows);
   Finder at(String name) => find.byKey(Key(name));
   final search = at('search');

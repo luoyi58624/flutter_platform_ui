@@ -1,6 +1,7 @@
+import 'package:core_widgets/cores.dart' show Div, Text;
 import 'package:core_widgets/base_widgets.dart' show Button;
 import 'package:core_widgets/style.dart' as core show Style, Border;
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 
 import 'skin.dart';
 
@@ -30,7 +31,7 @@ class const WinNavigationTile({
       onTap: onPressed == null ? null : (_) => onPressed!(),
       semanticLabel: summary == null ? title : '$title，$summary',
       style: core.Style(
-        alignment: AlignmentDirectional.topStart,
+        alignment: AlignmentDirectional.topStart.resolve(Directionality.of(context)),
         cursor: SystemMouseCursors.basic,
         userSelect: .none,
         border: const core.Border.all(borderColor: Color(0x00000000), borderWidth: 2),
@@ -52,8 +53,8 @@ class const WinNavigationTile({
                   if (showIcon) ...[
                     SizedBox.square(
                       dimension: 32,
-                      child: IconTheme.merge(
-                        data: IconThemeData(size: 32, color: skin.accent),
+                      child: Div(
+                        style: .new(iconSize: 32, iconColor: skin.accent, color: skin.accent),
                         child: icon,
                       ),
                     ),
@@ -64,15 +65,15 @@ class const WinNavigationTile({
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(title, style: TextStyle(color: skin.ink, fontSize: 14, height: 1.4)),
+                        Text(title, style: .new(color: skin.ink, fontSize: 14, lineHeight: 1.4)),
                         if (summary != null) ...[
                           const SizedBox(height: 3),
                           Text(
                             summary,
-                            style: TextStyle(
+                            style: .new(
                               color: Color(skin.dark ? 0xffbcbcbc : 0xff666666),
                               fontSize: 12,
-                              height: 1.45,
+                              lineHeight: 1.45,
                             ),
                           ),
                         ],

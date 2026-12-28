@@ -2,11 +2,11 @@ import 'dart:math' as math;
 
 import 'package:core_widgets/base_widgets.dart' as base show TabItem, Tabs, TabsState;
 import 'package:core_widgets/cores.dart'
-    show MenuItem, Div, ScrollDriver, ScrollScope, ScrollObserver, ScrollHostPosition, Scroll;
-import 'package:core_widgets/style.dart' as core show Border, BorderSide, Style;
+    show Div, MenuItem, Positioned, Scroll, ScrollDriver, ScrollHostPosition, ScrollObserver, ScrollScope, Stack, Text;
+import 'package:core_widgets/style.dart' as core show Border, BorderSide, BoxShadow, Style;
 import 'package:flutter/gestures.dart' show PointerScrollEvent, kMiddleMouseButton;
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 
 import '../components.dart' show FrameScope;
 import 'command.dart';

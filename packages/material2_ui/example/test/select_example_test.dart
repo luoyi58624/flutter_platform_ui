@@ -1,14 +1,14 @@
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
 import 'package:material2_ui/material2_ui.dart' show ScrollScope, Div, M2Button, SelectState;
 
+import 'support/gallery_find.dart';
 import 'support/evidence.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   final owner = find.byKey(const Key('teams-lead'));
   final partners = find.byKey(const Key('teams-partners'));
   final reset = find.byKey(const Key('teams-reset'));
@@ -28,7 +28,7 @@ void main() {
       await t.pumpAndSettle();
       expect(lead.value, '研发');
       expect(teams.values, ['产品设计', '质量保证']);
-      expect(find.text('2 / 3'), findsOneWidget);
+      expect(GalleryFind.text('2 / 3'), findsOneWidget);
       expect(t.widget<M2Button>(reset).disabled, isTrue);
       await Evidence.save(t, root, 'm2-teams-$mode');
       await t.tap(owner);
@@ -41,7 +41,7 @@ void main() {
       expect(t.widget<M2Button>(reset).disabled, isFalse);
       expect(teams.values, ['质量保证']);
       expect(remove('产品设计'), findsNothing);
-      expect(find.text('1 / 3'), findsOneWidget);
+      expect(GalleryFind.text('1 / 3'), findsOneWidget);
 
       await ScrollScope.reveal(t.element(partners));
       await t.pumpAndSettle();
@@ -66,7 +66,7 @@ void main() {
       await t.tapAt(t.getCenter(option));
       await t.pumpAndSettle();
       expect(teams.values, ['质量保证', '研发', '市场推广']);
-      expect(find.text('3 / 3'), findsOneWidget);
+      expect(GalleryFind.text('3 / 3'), findsOneWidget);
       await Evidence.save(t, root, 'm2-teams-limit-$mode');
       t.testTextInput.enterText('运营');
       await t.pumpAndSettle();
@@ -80,7 +80,7 @@ void main() {
       await t.tap(remove('研发'));
       await t.pumpAndSettle();
       expect(teams.values, ['质量保证', '市场推广']);
-      expect(find.text('2 / 3'), findsOneWidget);
+      expect(GalleryFind.text('2 / 3'), findsOneWidget);
       await Evidence.save(t, root, 'm2-teams-removed-$mode');
       await ScrollScope.reveal(t.element(reset));
       await t.pumpAndSettle();

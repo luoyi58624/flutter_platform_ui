@@ -1,20 +1,20 @@
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
 import 'package:material2_ui/material2_ui.dart' show ComponentVariant, Div, M2Button;
 
+import 'support/gallery_find.dart';
 import 'support/evidence.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   final primary = find.byKey(const Key('book'));
   final favorite = find.byKey(const Key('favorite'));
 
   testWidgets('报名、取消、重复点按与再次确认不串状态；收藏和外观独立', (tester) async {
     final key = await Evidence.mount(tester, GalleryApp(initialPage: Exhibit.named('button')), const Size(1240, 920));
     final initial = tester.getSize(primary);
-    expect(find.text('可报名 · 余 4 席'), findsOneWidget);
+    expect(GalleryFind.text('可报名 · 余 4 席'), findsOneWidget);
     await tester.tap(favorite);
     await tester.pump();
     await tester.tap(primary);
@@ -28,13 +28,13 @@ void main() {
     await tester.tap(find.byKey(const Key('stop-booking')));
     await tester.pump();
     await tester.pump(const Duration(seconds: 3));
-    expect(find.text('可报名 · 余 4 席'), findsOneWidget);
+    expect(GalleryFind.text('可报名 · 余 4 席'), findsOneWidget);
     expect(tester.widget<Div>(find.byKey(const Key('favorite-label'))).child, '已收藏');
     await tester.tap(primary);
     await tester.pump();
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
-    expect(find.text('已报名 · 余 3 席'), findsOneWidget);
+    expect(GalleryFind.text('已报名 · 余 3 席'), findsOneWidget);
     await tester.tap(find.byKey(const Key('text-option')));
     await tester.pumpAndSettle();
     final colors = tester.widgetList<M2Button>(find.byType(M2Button)).where((v) => v.child == '错误');
@@ -42,7 +42,7 @@ void main() {
     expect(tester.widget<M2Button>(primary).variant, ComponentVariant.outline);
     await tester.tap(primary);
     await tester.pumpAndSettle();
-    expect(find.text('可报名 · 余 4 席'), findsOneWidget);
+    expect(GalleryFind.text('可报名 · 余 4 席'), findsOneWidget);
   });
 
   testWidgets('RTL 大字窄屏：确认途中离开不残留计时器', (tester) async {
@@ -55,7 +55,7 @@ void main() {
     await tester.tap(primary);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('正在确认名额…'), findsOneWidget);
+    expect(GalleryFind.text('正在确认名额…'), findsOneWidget);
     expect(find.byKey(const Key('stop-booking')).hitTestable(), findsOneWidget);
     await Evidence.save(tester, key, 'm2-button-wait-large');
     await tester.pumpWidget(const SizedBox.shrink());

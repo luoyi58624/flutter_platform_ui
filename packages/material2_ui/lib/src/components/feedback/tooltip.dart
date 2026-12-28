@@ -1,6 +1,5 @@
 import 'package:material2_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show Tooltip;
-import 'package:flutter/animation.dart' as flutter show Animation;
 
 import '../../commons/contrast.dart';
 import '../../theme.dart';
@@ -104,6 +103,5 @@ class _TooltipTransition extends PopupTransition {
   const _TooltipTransition();
 
   @override
-  Widget build(BuildContext context, flutter.Animation<double> animation, Widget child) =>
-      FadeTransition(opacity: animation, child: child);
+  Widget build(BuildContext context, animation, Widget child) => FadeTransition(opacity: animation, child: child);
 }

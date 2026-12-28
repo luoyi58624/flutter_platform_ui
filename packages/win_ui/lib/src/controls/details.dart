@@ -1,10 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:core_widgets/base_widgets.dart' as base show Table, TableController, TableHeaderCellScope;
-import 'package:core_widgets/cores.dart' show Div;
+import 'package:core_widgets/cores.dart' show Div, Positioned, Stack, Text;
 import 'package:core_widgets/event.dart' show TableEvent;
 import 'package:core_widgets/style.dart' as core show Border, BorderSide, Style, TableStyle;
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 
 import 'command.dart';
 import 'scroll_frame.dart';
@@ -23,7 +23,7 @@ class const WinDetailsView({
   final double headerHeight = 30,
 
   /// 表头和数据行之间的分隔线，跟随大字体撑开的实际表头高度。
-  final BorderSide? headerDivider,
+  final core.BorderSide? headerDivider,
   final EdgeInsets cellPadding = const EdgeInsets.symmetric(horizontal: 7),
   final bool active = true,
   final bool highlightCurrent = true,
@@ -65,13 +65,7 @@ class const WinDetailsView({
         fontSize: 12,
         lineHeight: 1.3,
         bgColor: skin.paper,
-        border: core.Border.only(
-          borderBottom: divider == null
-              ? line
-              : divider.style == BorderStyle.none
-              ? core.BorderSide.none
-              : core.BorderSide(borderWidth: divider.width, borderColor: divider.color),
-        ),
+        border: .only(borderBottom: divider ?? line),
       ),
       headerCell: core.Style(
         options: skin.lines,
@@ -139,9 +133,7 @@ class const WinDetailsHeader({
         (title is String
             ? Text(
                 title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 13, height: 1.25, color: secondary),
+                style: .new(fontSize: 13, lineHeight: 1.25, color: secondary, maxLines: 1, textOverflow: .ellipsis),
               )
             : scope.content);
     // 自定义表头会替代基础表格的 headerCell，分隔线也必须在此处与热区共用外框。
@@ -159,26 +151,31 @@ class const WinDetailsHeader({
           left: 8,
           right: 7,
           top: 2,
-          child: Align(alignment: alignEnd ? .centerRight : .centerLeft, child: body),
+          child: Div(
+            style: .new(alignment: alignEnd ? .centerRight : .centerLeft),
+            child: body,
+          ),
         ),
         if (scope.sorted)
           Positioned.fill(
             left: 6,
             right: 6,
-            child: Align(
-              alignment: indicatorAlignment,
+            child: Div(
+              style: .new(alignment: indicatorAlignment),
               child: WinIcon(scope.ascending == true ? .up : .down, size: 9, color: secondary),
             ),
           ),
       ],
     );
-    return Semantics(
-      header: true,
-      value: scope.sorted
-          ? scope.ascending == true
-                ? '升序'
-                : '降序'
-          : null,
+    return Div(
+      semantics: .new(
+        header: true,
+        value: scope.sorted
+            ? scope.ascending == true
+                  ? '升序'
+                  : '降序'
+            : null,
+      ),
       child: scope.toggleSort == null
           ? Div(style: frame, child: content)
           : WinCommandButton(

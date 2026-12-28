@@ -141,16 +141,16 @@ class _MenuSkin {
     ];
   }
 
-  /// 内核图标走 Div 的 iconColor；外部 Widget 则需要把同一颜色传给 Flutter。
+  /// 自绘图标也使用菜单的图标色。高对比选中行的前景会随焦点改变，应读当前行而非固定颜色。
   Widget decorateRow(BuildContext context, MenuItem item, Div row) {
     Widget body = row;
-    if (item.leading is Widget && item.leading is! Icon || item.trailing is Widget && item.trailing is! Icon) {
-      if (contrast && !item.disabled && row.child is Widget) return _contrastIcons(row, row.child! as Widget);
+    if ((!contrast || item.disabled) &&
+        (item.leading is Widget && item.leading is! Icon || item.trailing is Widget && item.trailing is! Icon)) {
       final menu = context.widget;
       final disabled = item.disabled ? row.style?.onDisabled?.iconColor : null;
       final color = disabled ?? row.style?.iconColor ?? (menu is Menu ? menu.style.style?.iconColor : null) ?? _ink;
-      body = IconTheme.merge(
-        data: .new(color: color),
+      body = Div(
+        style: .new(vars: {WinIcon: color}),
         child: row,
       );
     }
@@ -161,25 +161,6 @@ class _MenuSkin {
           )
         : body;
   }
-
-  /// 高对比度的焦点行反转底色。把图标主题放在行内，只让有外部图标的行订阅文字色。
-  /// 保持分支锚点、事件、焦点与语义都在原来的 Div 上。
-  Widget _contrastIcons(Div row, Widget content) => Div(
-    key: row.key,
-    style: row.style,
-    event: row.event,
-    semantics: row.semantics,
-    focusNode: row.focusNode,
-    autofocus: row.autofocus,
-    selected: row.selected,
-    disabled: row.disabled,
-    child: Builder(
-      builder: (context) => IconTheme.merge(
-        data: .new(color: Div.of(context).textStyle.color ?? _ink),
-        child: content,
-      ),
-    ),
-  );
 
   late final panel = switch (surface) {
     .aero => _aeroPanel(),
@@ -218,11 +199,8 @@ class _MenuSkin {
         boxShadow: const [_MenuShadow()],
         color: _ink,
         iconColor: _ink,
-        fontFamily: 'Microsoft YaHei UI',
         fontSize: 12,
         fontWeight: .w400,
-        // GDI 将单词的字距取整；只补偿英文单词之间的空白，避免把中文标题整体拉宽。
-        wordSpacing: p / 4,
         lineHeight: 1.25,
         userSelect: .none,
       ),
@@ -310,7 +288,6 @@ class _MenuSkin {
         boxShadow: _panelShadows,
         color: _ink,
         iconColor: contrast ? _ink : _tone(0xff333333, 0xfff0f0f0),
-        fontFamily: 'Microsoft YaHei UI',
         fontSize: 12,
         fontWeight: .w400,
         lineHeight: 1.25,
@@ -350,17 +327,6 @@ class _MenuSkin {
       shortcutPolicy: .always,
       minShortcutWidth: gap,
       shortcutGap: gap,
-      // 微软雅黑 UI 的 GDI 字宽随字号独立取整。只调整实测档位的快捷键字距；
-      // 不挪动标题、空白槽位或箭头，仍随行继承禁用色和高对比度反色。
-      shortcutStyle: inline
-          ? null
-          : switch (dpr) {
-              1 => const .new(letterSpacing: -.12, opacity: 1),
-              1.5 => const .new(letterSpacing: -.06, opacity: 1),
-              1.75 => const .new(letterSpacing: .05, opacity: 1),
-              2 => const .new(letterSpacing: -.04, opacity: 1),
-              _ => null,
-            },
       selectedIcon: _check,
       submenuIcon: dpr < 1.5 || inline
           ? const Icon.svg(
@@ -388,7 +354,6 @@ class _MenuSkin {
         boxShadow: _panelShadows,
         color: _ink,
         iconColor: _ink,
-        fontFamily: 'Segoe UI',
         fontWeight: .w400,
         fontSize: 12,
         userSelect: .none,
@@ -501,7 +466,6 @@ class _MenuSkin {
           ? .symmetric(horizontal: compact ? 5 : 7, vertical: compact ? 1 : 0)
           : .symmetric(horizontal: 7 * pixel),
       alignment: .center,
-      fontFamily: aero ? 'Segoe UI' : 'Microsoft YaHei UI',
       fontSize: 12,
       fontWeight: .w400,
       color: _ink,

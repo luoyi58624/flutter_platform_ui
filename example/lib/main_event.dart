@@ -1,16 +1,17 @@
-import 'package:core_widgets/cores.dart' show EventEngin;
+import 'package:core_widgets/cores.dart' show EventEngin, RenderDiv;
+import 'package:core_widgets/style.dart' show ResolvedStyle, Style;
 import 'package:core_widgets/event.dart' show Event;
-import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/rendering.dart' show PipelineOwner, PaintingContext;
+import 'package:core_widgets/flutter_widgets.dart';
 
 /// 独立入口：在其他 binding 创建前初始化，只让这个示例的 view 由引擎接管。
 void main() {
   EventEngin.ensureInitialized();
   runApp(
     EventEngin.root(
-      child: Directionality(
+      child: const Directionality(
         textDirection: .ltr,
-        child: ColoredBox(
+        child: PhysicalModel(
           color: Color(0xffffffff),
           child: Center(child: RenderBoxEventDemo()),
         ),
@@ -43,17 +44,24 @@ class _RenderBoxEventDemoState extends State<RenderBoxEventDemo> {
           onLongPress: (_) => setState(() => _longPresses++),
         ),
       ),
-      DefaultTextStyle(
-        style: TextStyle(fontSize: 16, color: Color(0xff17253d)),
-        child: Wrap(
-          alignment: .center,
-          spacing: 16,
-          runSpacing: 6,
-          children: [Text('点击 $_taps 次'), Text('右键 $_secondaryTaps 次'), Text('长按 $_longPresses 次')],
-        ),
+      Wrap(
+        alignment: .center,
+        spacing: 16,
+        runSpacing: 6,
+        children: [_Count('点击 $_taps 次'), _Count('右键 $_secondaryTaps 次'), _Count('长按 $_longPresses 次')],
       ),
     ],
   );
+}
+
+/// 独立入口不挂 Div 或 Scroll，计数器也直接使用渲染层的单个文字盒。
+class const _Count(final String label) extends LeafRenderObjectWidget {
+  static final _style = ResolvedStyle(textStyle: Style.toTextStyle(const .new(fontSize: 16, color: .new(0xff17253d))));
+
+  @override
+  RenderDiv createRenderObject(BuildContext context) => .resolved(_style, child: label);
+  @override
+  void updateRenderObject(BuildContext context, RenderDiv renderObject) => renderObject.updateContent(label);
 }
 
 class const _ColorBox({super.key, required final Event event}) extends LeafRenderObjectWidget {

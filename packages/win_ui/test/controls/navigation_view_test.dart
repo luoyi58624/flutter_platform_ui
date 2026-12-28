@@ -1,7 +1,9 @@
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/cores.dart' show Text;
+import 'package:flutter/widgets.dart' hide Text;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_ui/win_ui.dart';
 
+import '../support/text.dart';
 import '../support/stage.dart';
 
 void main() {
@@ -54,7 +56,7 @@ void main() {
     await t.pumpWidget(view(state, page, autofocus: true, contentFocus: contentFocus));
     await t.pumpAndSettle();
     expect(state.currentState!.isInline, isTrue);
-    expect(t.getCenter(find.text('选项 1')).dy - t.getCenter(find.text('选项 0')).dy, 48);
+    expect(t.getCenter(find.winText('选项 1')).dy - t.getCenter(find.winText('选项 0')).dy, 48);
     await t.sendKeyEvent(.arrowDown);
     await t.sendKeyEvent(.enter);
     await t.pumpAndSettle();
@@ -62,7 +64,7 @@ void main() {
     await t.sendKeyEvent(.end);
     await t.pumpAndSettle();
     expect(page.value, 2);
-    expect(find.text('选项 19').hitTestable(), findsOne);
+    expect(find.winText('选项 19').hitTestable(), findsOne);
     await t.sendKeyEvent(.enter);
     await t.pumpAndSettle();
     expect(page.value, 19);
@@ -71,7 +73,7 @@ void main() {
     expect(contentFocus.hasFocus, isTrue);
     page.value = 0;
     await t.pumpAndSettle();
-    expect(find.text('选项 0').hitTestable(), findsOne);
+    expect(find.winText('选项 0').hitTestable(), findsOne);
     expect(contentFocus.hasFocus, isTrue);
   });
 
@@ -84,21 +86,21 @@ void main() {
     await t.pumpAndSettle();
     final body = input.currentContext;
     final open = find.byWidgetPredicate((w) => w is WinCommandButton && w.tooltip == '打开导航');
-    expect(find.text('主页'), findsNothing);
+    expect(find.winText('主页'), findsNothing);
     await t.tap(open);
     await t.pumpAndSettle();
     expect(state.currentState!.isPaneOpen, isTrue);
-    expect(find.text('主页'), findsOne);
+    expect(find.winText('主页'), findsOne);
     await t.sendKeyEvent(.escape);
     await t.pumpAndSettle();
     expect(state.currentState!.isPaneOpen, isFalse);
     await t.tap(open);
     await t.pumpAndSettle();
-    await t.tapAt(t.getCenter(find.text('选项 1')));
+    await t.tapAt(t.getCenter(find.winText('选项 1')));
     await t.pumpAndSettle();
     expect(page.value, 0);
     expect(state.currentState!.isPaneOpen, isTrue);
-    await t.tapAt(t.getCenter(find.text('选项 3')));
+    await t.tapAt(t.getCenter(find.winText('选项 3')));
     await t.pumpAndSettle();
     expect(page.value, 3);
     expect(state.currentState!.isPaneOpen, isFalse);
@@ -118,7 +120,7 @@ void main() {
     state.currentState!.openPane();
     await t.pumpAndSettle();
     final rect = t.getRect(find.byKey(state));
-    expect(t.getCenter(find.text('主页')).dx, closeTo(rect.right - 118, 1));
+    expect(t.getCenter(find.winText('主页')).dx, closeTo(rect.right - 118, 1));
     await t.tapAt(rect.centerLeft + const Offset(6, 0));
     await t.pumpAndSettle();
     expect(state.currentState!.isPaneOpen, isFalse);
@@ -159,7 +161,7 @@ void main() {
     await t.tap(find.byKey(const Key('previous')));
     await t.pumpAndSettle();
     expect(count, 1);
-    await t.dragFrom(t.getCenter(find.text('设置')), const Offset(64, 28));
+    await t.dragFrom(t.getCenter(find.winText('设置')), const .new(64, 28));
     await t.pumpAndSettle();
     expect(t.getTopLeft(find.byKey(const Key('top'))).dx, greaterThan(rect.left));
     expect(count, 1);

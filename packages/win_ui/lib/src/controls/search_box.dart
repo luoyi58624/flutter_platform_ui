@@ -3,9 +3,9 @@ import 'dart:math' as math;
 import 'package:core_widgets/base_widgets.dart' show InputState, SelectOption;
 import 'package:core_widgets/cores.dart'
     show Div, Scroll, ScrollDriver, VirtualList, KeepFocusScope, Popup, PopupPlacement, PopupState, StopPropagation;
-import 'package:core_widgets/style.dart' as core show Style;
+import 'package:core_widgets/style.dart' as core show BoxShadow, Style;
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 
 import 'command.dart';
 import 'input.dart';
@@ -206,10 +206,10 @@ class WinSearchBoxState<T extends Object> extends State<WinSearchBox<T>> {
         builder: (context, box) => SizedBox(
           width: box.minWidth,
           height: math.min(widget.maxHeight, extent * options.length + 2 * line),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: skin.paper,
-              boxShadow: const [BoxShadow(color: Color(0x26000000), blurRadius: 10, offset: Offset(0, 4))],
+          child: Div(
+            style: .new(
+              bgColor: skin.paper,
+              boxShadow: const [core.BoxShadow(color: .new(0x26000000), blurRadius: 10, offset: .new(0, 4))],
             ),
             child: Div(
               style: .new(
@@ -228,7 +228,7 @@ class WinSearchBoxState<T extends Object> extends State<WinSearchBox<T>> {
                         final option = options[i];
                         final content = Div(
                           style: core.Style(
-                            alignment: AlignmentDirectional.centerStart,
+                            alignment: AlignmentDirectional.centerStart.resolve(Directionality.of(context)),
                             color: option.disabled ? skin.muted : skin.ink,
                             fontSize: widget.historyMode ? 13 : 14,
                             maxLines: 1,
@@ -253,8 +253,8 @@ class WinSearchBoxState<T extends Object> extends State<WinSearchBox<T>> {
                               if (option.trailing != null && box.minWidth >= 180) ...[
                                 const SizedBox(width: 8),
                                 // 让短说明紧贴尾端，不能平均分配剩余空间并把主标签提前截成省略号。
-                                ConstrainedBox(
-                                  constraints: BoxConstraints(maxWidth: (box.minWidth - 56) / 3),
+                                Div(
+                                  style: .new(maxWidth: (box.minWidth - 56) / 3),
                                   child: Div(
                                     style: core.Style(
                                       color: skin.muted,
@@ -269,7 +269,7 @@ class WinSearchBoxState<T extends Object> extends State<WinSearchBox<T>> {
                             ],
                           ),
                         );
-                        if (option.disabled) return Semantics(enabled: false, child: content);
+                        if (option.disabled) return Div(semantics: .new(enabled: false), child: content);
                         return WinSelectionItem(
                           key: ValueKey(option.value),
                           semanticLabel: option.text,

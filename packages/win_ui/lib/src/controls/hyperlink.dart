@@ -1,7 +1,7 @@
 import 'package:core_widgets/base_widgets.dart' show Button;
 import 'package:core_widgets/cores.dart' show Div, Semantics;
 import 'package:core_widgets/style.dart' show Style;
-import 'package:flutter/widgets.dart' hide Semantics;
+import 'package:core_widgets/flutter_widgets.dart';
 
 import 'skin.dart';
 

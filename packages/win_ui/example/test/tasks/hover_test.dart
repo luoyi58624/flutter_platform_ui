@@ -4,12 +4,9 @@ import 'package:win_example/src/desktop/catalog.dart';
 import 'package:win_ui/win_ui.dart' show WinDetailsView;
 
 import '../../../test/support/pixels.dart';
-import '../support/evidence.dart';
 import 'fixture.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
-
   for (final (ratio, dark) in [(1.0, false), (1.25, false), (1.5, false), (1.75, false), (2.0, false), (1.75, true)]) {
     testWidgets('进程整行悬停盖住所有资源底色，移出恢复、选中后不漏色（${(ratio * 100).round()}% 深色 $dark）', (t) async {
       final d = TaskFixture(t, dark: dark);

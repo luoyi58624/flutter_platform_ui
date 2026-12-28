@@ -1,6 +1,6 @@
-import 'package:core_widgets/cores.dart' show Text;
+import 'package:core_widgets/style.dart' show Style;
+import 'package:core_widgets/cores.dart' show Text, TextPainter;
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:flutter/painting.dart' as painting show TextPainter;
 
 import '../controls/button.dart';
 import '../controls/combo_box.dart';
@@ -338,7 +338,7 @@ class _Sheets extends CustomPainter {
     final edge = Paint()
       ..color = const .new(0xff999999)
       ..style = .stroke;
-    final label = painting.TextPainter(textDirection: .ltr);
+    final label = TextPainter(textDirection: .ltr);
     final page = Path()
       ..moveTo(0, 0)
       ..lineTo(12, 0)
@@ -360,7 +360,7 @@ class _Sheets extends CustomPainter {
       canvas.drawPath(path, edge);
       label.text = TextSpan(
         text: '${collated ? 3 - f : group + 1}',
-        style: const .new(color: .new(0xff000000), fontSize: 12),
+        style: Style.toTextStyle(const .new(color: .new(0xff000000), fontSize: 12)),
       );
       label.layout();
       label.paint(canvas, origin + const Offset(5, 6));

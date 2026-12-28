@@ -26,9 +26,7 @@ class const WinWindowPreview({
           Expanded(
             child: Text(
               window.title,
-              maxLines: 1,
-              overflow: .ellipsis,
-              style: TextStyle(fontSize: 12, color: ink),
+              style: .new(fontSize: 12, color: ink, maxLines: 1, textOverflow: .ellipsis),
             ),
           ),
         ],
@@ -54,18 +52,17 @@ class const WinWindowPreview({
   );
 
   Widget _card(BuildContext context, BoxConstraints box) {
-    final ink = DefaultTextStyle.of(context).style.color ?? ControlSkin.of(context).ink;
+    final ink = Div.maybeOf(context)?.textStyle.color ?? ControlSkin.of(context).ink;
     final width = box.constrainWidth(box.hasBoundedWidth ? box.maxWidth : 228);
     final height = box.constrainHeight(box.hasBoundedHeight ? box.maxHeight : 162);
     final header = math.min(34.0, height);
     final close = showClose && width >= 82 && header >= 22;
-    return DecoratedBox(
-      position: DecorationPosition.foreground,
-      decoration: BoxDecoration(border: selected ? Border.all(color: ink.withValues(alpha: .92), width: 2) : null),
-      child: Stack(
+    return Div(
+      style: .new(border: selected ? .all(borderColor: ink.withValues(alpha: .92), borderWidth: 2) : null),
+      child: core.Stack(
         children: [
-          Semantics(
-            selected: selected,
+          Div(
+            semantics: .new(selected: selected),
             child: WinCommandButton(
               width: width,
               height: height,

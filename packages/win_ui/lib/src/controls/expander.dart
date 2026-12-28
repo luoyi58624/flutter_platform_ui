@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/cores.dart' show Div;
-import 'package:core_widgets/style.dart' show Style;
+import 'package:core_widgets/cores.dart' show Div, Positioned, Stack, Text;
+import 'package:core_widgets/style.dart' show LinearGradient, Style;
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 
 import 'command.dart';
 import 'skin.dart';
@@ -59,8 +59,8 @@ class WinExpander extends StatelessWidget {
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    Widget heading(Widget button) => Semantics(
-      expanded: expanded,
+    Widget heading(Widget button) => Div(
+      semantics: .new(expanded: expanded),
       child: CallbackShortcuts(
         bindings: {
           if (onChanged != null)
@@ -73,9 +73,9 @@ class WinExpander extends StatelessWidget {
     if (_panel) return _classic(context, skin, heading);
     final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
     final label = <String>[title, ?description, ?detail].join('，');
-    final small = TextStyle(fontSize: 12, height: 1.5, color: Color(skin.dark ? 0xffc6c6c6 : 0xff606060));
-    return ColoredBox(
-      color: expanded ? Color(skin.dark ? 0xff353535 : 0xffe6e6e6) : const Color(0x00000000),
+    final small = Style(fontSize: 12, lineHeight: 1.5, color: .new(skin.dark ? 0xffc6c6c6 : 0xff606060));
+    return Div(
+      style: .new(bgColor: expanded ? .new(skin.dark ? 0xff353535 : 0xffe6e6e6) : const .new(0x00000000)),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -101,7 +101,7 @@ class WinExpander extends StatelessWidget {
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(title, style: const TextStyle(fontSize: 14, height: 1.45)),
+                              Text(title, style: const .new(fontSize: 14, lineHeight: 1.45)),
                               if (description != null) Text(description!, style: small),
                               if (detail != null && !aside) Text(detail!, style: small),
                             ],
@@ -109,9 +109,9 @@ class WinExpander extends StatelessWidget {
                         ),
                         if (aside) ...[
                           const SizedBox(width: 10),
-                          ConstrainedBox(
-                            constraints: BoxConstraints(maxWidth: box.maxWidth * .36),
-                            child: Text(detail!, style: small, textAlign: TextAlign.end),
+                          Div(
+                            style: .new(maxWidth: box.maxWidth * .36),
+                            child: Text(detail!, style: small.merge(.new(textAlign: .end))),
                           ),
                         ],
                         if (showChevron && box.maxWidth >= 56) ...[
@@ -149,12 +149,10 @@ class WinExpander extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: skin.contrast ? skin.paper : null,
-              gradient: skin.contrast
-                  ? null
-                  : LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [light, shade]),
+          Div(
+            style: .new(
+              bgColor: skin.contrast ? skin.paper : null,
+              gradient: skin.contrast ? null : LinearGradient(angle: 180, colors: [light, shade]),
             ),
             child: LayoutBuilder(
               builder: (context, box) {
@@ -174,27 +172,30 @@ class WinExpander extends StatelessWidget {
                           Expanded(
                             child: Text(
                               title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(color: skin.ink, fontSize: 15, height: 1.2),
+                              style: .new(
+                                color: skin.ink,
+                                fontSize: 15,
+                                lineHeight: 1.2,
+                                maxLines: 1,
+                                textOverflow: .ellipsis,
+                              ),
                             ),
                           ),
                           if (box.maxWidth >= 40)
-                            Container(
-                              width: 18,
-                              height: 18,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                border: Border.all(color: edge),
+                            Div(
+                              style: .new(
+                                width: 18,
+                                height: 18,
+                                alignment: .center,
+                                border: .all(borderColor: edge),
                                 gradient: skin.contrast
                                     ? null
                                     : LinearGradient(
-                                        begin: Alignment.topCenter,
-                                        end: Alignment.bottomCenter,
+                                        angle: 180,
                                         colors: [light, shade, light],
                                         stops: const [0, .66, 1],
                                       ),
+                                borderRadius: .circular(999),
                               ),
                               child: WinIcon(expanded ? .up : .down, size: 11, color: skin.ink),
                             ),
@@ -218,11 +219,17 @@ class WinExpander extends StatelessWidget {
                   alignment: Alignment.center,
                   children: [
                     Positioned.fill(child: button),
-                    ConstrainedBox(
-                      constraints: BoxConstraints(minHeight: extent),
+                    Div(
+                      style: .new(minHeight: extent),
                       child: Padding(
                         padding: EdgeInsetsDirectional.only(start: inset, end: 32),
-                        child: Align(alignment: AlignmentDirectional.centerStart, heightFactor: 1, child: tools),
+                        child: Div(
+                          style: .new(
+                            alignment: AlignmentDirectional.centerStart.resolve(Directionality.of(context)),
+                            heightFactor: 1,
+                          ),
+                          child: tools,
+                        ),
                       ),
                     ),
                   ],

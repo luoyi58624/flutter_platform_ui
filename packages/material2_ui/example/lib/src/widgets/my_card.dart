@@ -7,9 +7,8 @@ class DemoTitle extends StatelessWidget {
   final String title;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    header: true,
-    container: true,
+  Widget build(BuildContext context) => Div(
+    semantics: .new(container: true, header: true),
     child: Div(
       style: const Style(fontSize: 16, lineHeight: 1.5, fontWeight: .w600),
       child: title,

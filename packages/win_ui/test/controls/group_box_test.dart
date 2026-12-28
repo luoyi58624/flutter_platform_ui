@@ -1,7 +1,9 @@
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/cores.dart' show RenderDiv, Text;
+import 'package:flutter/widgets.dart' hide Text;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_ui/win_ui.dart';
 
+import '../support/text.dart';
 import '../support/stage.dart';
 
 void main() {
@@ -16,10 +18,11 @@ void main() {
           dark: dark,
         ),
       );
-      final paragraphs = find.descendant(of: find.byType(WinPropertyRow), matching: find.byType(RichText));
+      final paragraphs = find.descendant(of: find.byType(WinPropertyRow), matching: find.byType(Text));
       expect(paragraphs, findsNWidgets(2));
-      for (final paragraph in t.widgetList<RichText>(paragraphs)) {
-        expect(paragraph.text.style?.color, Color(dark ? 0xfff5f5f5 : 0xff000000));
+      for (final paragraph in paragraphs.evaluate()) {
+        final render = paragraph.findRenderObject()! as RenderDiv;
+        expect(render.committedResolvedStyle.textStyle.color, Color(dark ? 0xfff5f5f5 : 0xff000000));
       }
     }
   });
@@ -52,12 +55,12 @@ void main() {
       );
       await t.pumpAndSettle();
       final box = t.getRect(find.byType(WinGroupBox));
-      final title = t.getRect(find.text('服务'));
+      final title = t.getRect(find.winText('服务'));
       // Win10 组框标题距起始边固定 8 个物理像素，设置页仍按逻辑像素布局。
       expect(rtl ? box.right - title.right : title.left - box.left, closeTo(fluent ? 12 : 8 / dpi, .01));
-      expect(find.bySemanticsLabel('服务'), findsOne);
-      expect(t.getTopLeft(find.text('Spooler')).dx, t.getTopLeft(find.text('2272')).dx);
-      expect(t.getTopLeft(find.text('Spooler')).dy, t.getTopLeft(find.text('服务名称')).dy);
+      expect(find.semantics.byLabel('服务'), findsOne);
+      expect(t.getTopLeft(find.winText('Spooler')).dx, t.getTopLeft(find.winText('2272')).dx);
+      expect(t.getTopLeft(find.winText('Spooler')).dy, t.getTopLeft(find.winText('服务名称')).dy);
       await t.tap(find.byType(WinButton));
       await t.pumpAndSettle();
     }
@@ -78,7 +81,7 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    expect(t.getRect(find.text('7200 MB')).top, greaterThan(t.getRect(find.text('正在使用')).bottom));
+    expect(t.getRect(find.winText('7200 MB')).top, greaterThan(t.getRect(find.winText('正在使用')).bottom));
     expect(t.takeException(), isNull);
   });
 }

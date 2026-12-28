@@ -1,4 +1,5 @@
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/cores.dart' show Text;
 import 'package:material2_ui/material2_ui.dart';
 
 /// 两个独立的偏好设置，由开关和复选框各自维护当前值。

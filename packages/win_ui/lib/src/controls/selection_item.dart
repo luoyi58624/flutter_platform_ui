@@ -1,6 +1,6 @@
 import 'package:core_widgets/cores.dart' show Div, Semantics;
 import 'package:core_widgets/style.dart' show Style, Border;
-import 'package:flutter/widgets.dart' hide Border, Semantics;
+import 'package:core_widgets/flutter_widgets.dart';
 
 import 'skin.dart';
 

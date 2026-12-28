@@ -1,27 +1,17 @@
 import 'package:material2_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show DatePicker, DatePickerState, PickerFieldState, PickerSession;
-import 'package:flutter/services.dart' show HardwareKeyboard, KeyEvent, LogicalKeyboardKey;
-import 'package:material_ui/material_ui.dart'
-    as material
-    show
-        Icons,
-        CalendarDatePicker,
-        GregorianCalendarDelegate,
-        DatePickerThemeData,
-        DatePickerTheme,
-        Material,
-        MaterialType,
-        Theme,
-        ThemeData,
-        MaterialLocalizations,
-        DefaultMaterialLocalizations;
+import 'package:flutter/services.dart' show HardwareKeyboard, KeyDownEvent, KeyEvent, KeyRepeatEvent;
+import 'package:material_ui/material_ui.dart' as material show Icons, MaterialLocalizations;
 
 import '../../commons/contrast.dart';
 import '../../theme.dart';
+import '../basic/icon_button.dart';
 import '../feedback/dialog.dart';
 import '../feedback/dialog_confirm.dart';
 import 'input_appearance.dart';
 import 'picker_appearance.dart';
+
+part 'calendar.dart';
 
 /// Material 2 日期字段：200 宽输入卡面、主色标题与 M2 月历。确认才写回业务值。
 class M2DatePicker extends DatePicker {
@@ -118,6 +108,7 @@ class M2DatePicker extends DatePicker {
         bgColor: header.background,
         color: header.ink,
         minHeight: side ? null : 100,
+        direction: Directionality.of(context),
         alignment: side ? Alignment.center : AlignmentDirectional.centerStart,
         padding: side ? const EdgeInsets.symmetric(horizontal: 12, vertical: 6) : const EdgeInsets.all(24),
         fontSize: 28,
@@ -150,98 +141,25 @@ class M2DatePicker extends DatePicker {
     final primary = Color.alphaBlend(vars.primary, surface);
     final accent = M2Contrast.readableInk(primary, Color.alphaBlend(ink.withValues(alpha: .12), surface));
     final onAccent = PickerAppearance.onColor(vars, accent);
-    final overlay = WidgetStateProperty.resolveWith<Color?>((states) {
-      final alpha = states.contains(WidgetState.pressed) || states.contains(WidgetState.focused)
-          ? .12
-          : states.contains(WidgetState.hovered)
-          ? .08
-          : 0.0;
-      if (alpha == 0) return null;
-      final tint = states.contains(WidgetState.selected) ? (onAccent == vars.black ? vars.white : vars.black) : ink;
-      return tint.withValues(alpha: alpha);
-    });
-    // M2 默认年份网格没有提供禁用色或非本年的选中态，不能把补齐网格的年份画成可选。
-    final yearInk = WidgetStateProperty.resolveWith<Color?>((states) {
-      if (states.contains(WidgetState.selected)) return onAccent;
-      return states.contains(WidgetState.disabled) ? ink.withValues(alpha: .38) : ink;
-    });
     final (:first, :last) = bounds(session.initial);
-    // Material 会重建文字主题。保留宿主的字体链，否则离线 Web 的年月和星期会退回缺字框。
-    final text = vars.textStyle;
-    final base = material.ThemeData(
-      brightness: vars.isDark ? .dark : .light,
-      useMaterial3: false,
-      fontFamily: text.fontFamily,
-      fontFamilyFallback: text.fontFamilyFallback,
-    );
-    // 只给月历提供 Material 主题，沿用年份切换、翻页、键盘与读屏导航。
-    Widget calendar = material.Theme(
-      data: base.copyWith(
-        colorScheme: base.colorScheme.copyWith(primary: accent, onPrimary: onAccent, surface: surface, onSurface: ink),
-      ),
-      child: material.Material(
-        type: material.MaterialType.transparency,
-        child: SizedBox(
-          height: 340,
-          child: LayoutBuilder(
-            builder: (context, box) {
-              // M2 月历会为翻页、下拉箭头和左右留白预留 108 + 24 + 36 像素。
-              // 只约束月历内部字号，不缩小七列网格与翻页热区。两位数在圆点内左右留白，
-              // 且保持年份三列布局，避免窄屏切成两列后把初始选中年份推到视口以外。
-              final room = box.maxWidth - 168;
-              final cell = (box.maxWidth - 16) / 7;
-              final maxScale = ((cell - 4) / 24).clamp(1.0, 1.5);
-              final scale = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: maxScale).scale(14) / 14;
-              final chinese = Localizations.localeOf(context).languageCode == 'zh';
-              final numeric = labels == null || room < (chinese ? 72 : 126) * scale;
-              final fontSize = (room / (numeric ? 4.6 : 6.2) / scale).clamp(6.0, 14.0);
-              final yearSize = ((box.maxWidth - 48) / 3 / 4 / scale).clamp(10.0, 16.0);
-              return material.DatePickerTheme(
-                data: material.DatePickerThemeData(
-                  toggleButtonTextStyle: base.textTheme.titleSmall?.copyWith(fontSize: fontSize),
-                  dayOverlayColor: overlay,
-                  yearStyle: base.textTheme.bodyLarge?.copyWith(fontSize: yearSize),
-                  yearForegroundColor: yearInk,
-                  yearBackgroundColor: WidgetStateProperty.resolveWith(
-                    (s) => s.contains(WidgetState.selected) ? accent : null,
-                  ),
-                  yearOverlayColor: overlay,
-                ),
-                child: MediaQuery.withClampedTextScaling(
-                  maxScaleFactor: maxScale,
-                  child: material.CalendarDatePicker(
-                    initialDate: day,
-                    calendarDelegate: numeric ? const _NumericCalendar() : const material.GregorianCalendarDelegate(),
-                    firstDate: first,
-                    lastDate: last,
-                    // 月份切换时，Material 只按 predicate 延续同一天的焦点；
-                    // 边界月的灰色日期没有可聚焦节点，必须显式排除。
-                    selectableDayPredicate: min == null && max == null
-                        ? null
-                        : (candidate) => !candidate.isBefore(first) && !candidate.isAfter(last),
-                    onDateChanged: session.select,
-                  ),
-                ),
-              );
-            },
-          ),
+    return Column(
+      mainAxisSize: .min,
+      crossAxisAlignment: .stretch,
+      children: [
+        if (!side) _header(context, day),
+        _Calendar(
+          key: const ValueKey('m2-calendar'),
+          first: first,
+          last: last,
+          selected: day,
+          onSelect: session.select,
+          labels: labels,
+          ink: ink,
+          accent: accent,
+          onAccent: onAccent,
+          shade: onAccent == vars.black ? vars.white : vars.black,
         ),
-      ),
-    );
-    if (labels == null) {
-      calendar = Localizations.override(
-        context: context,
-        delegates: [material.DefaultMaterialLocalizations.delegate],
-        // 默认本地化是英文，不能用它的 LTR 覆盖宿主已经指定的 RTL。
-        child: Directionality(textDirection: Directionality.of(context), child: calendar),
-      );
-    }
-    return _CalendarNavigation(
-      child: Column(
-        mainAxisSize: .min,
-        crossAxisAlignment: .stretch,
-        children: [if (!side) _header(context, day), calendar],
-      ),
+      ],
     );
   }
 
@@ -256,88 +174,6 @@ class _CalendarLayout extends InheritedWidget {
 
   @override
   bool updateShouldNotify(_CalendarLayout oldWidget) => side != oldWidget.side;
-}
-
-/// 月历按方向键时直接转移日期焦点，不经过 Tab 的自动显露。
-/// 仅在本层持焦期间跟随焦点变化，不监听点击或持续纠正用户主动滚动。
-class _CalendarNavigation extends StatefulWidget {
-  const _CalendarNavigation({required this.child});
-  final Widget child;
-
-  @override
-  State<_CalendarNavigation> createState() => _CalendarNavigationState();
-}
-
-class _CalendarNavigationState extends State<_CalendarNavigation> {
-  final _scope = FocusNode(canRequestFocus: false);
-
-  void _listen(bool active) {
-    final manager = FocusManager.instance;
-    if (active) {
-      manager.addListener(_reveal);
-      _reveal();
-    } else {
-      manager.removeListener(_reveal);
-    }
-  }
-
-  void _reveal() {
-    final focus = FocusManager.instance.primaryFocus;
-    if (focus == null || !_scope.hasFocus || FocusManager.instance.highlightMode == .touch) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_scope.hasFocus || !focus.hasPrimaryFocus) return;
-      final day = focus.context?.findRenderObject();
-      if (day == null || !day.attached) return;
-      // 跳过网格和正在翻页的横向视口，纵向只挪到当前日期完整可见。
-      context.findRenderObject()?.showOnScreen(descendant: day, rect: day.paintBounds.inflate(3));
-    });
-  }
-
-  /// 只从日历网格内部翻页。沿用月历自己的可选范围、焦点和翻月公告，不修改草稿。
-  KeyEventResult _page(FocusNode _, KeyEvent event) {
-    final keyboard = HardwareKeyboard.instance;
-    final next = const SingleActivator(LogicalKeyboardKey.pageDown).accepts(event, keyboard);
-    if (!next && !const SingleActivator(LogicalKeyboardKey.pageUp).accepts(event, keyboard)) return .ignored;
-    final target = FocusManager.instance.primaryFocus?.context;
-    if (target == null) return .ignored;
-    final pages = Scrollable.maybeOf(target, axis: .horizontal)?.widget.controller;
-    if (pages is! PageController || !pages.hasClients) return .ignored;
-    final position = pages.position;
-    if (!position.isScrollingNotifier.value && (next ? position.extentAfter > 0 : position.extentBefore > 0)) {
-      pages.animateToPage(
-        pages.page!.round() + (next ? 1 : -1),
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.ease,
-      );
-    }
-    return .handled;
-  }
-
-  @override
-  void dispose() {
-    FocusManager.instance.removeListener(_reveal);
-    _scope.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => Focus(
-    focusNode: _scope,
-    canRequestFocus: false,
-    includeSemantics: false,
-    onFocusChange: _listen,
-    onKeyEvent: _page,
-    child: widget.child,
-  );
-}
-
-/// 无 Material 本地化或空间不足时用字段的数字格式，保留完整年月。
-class _NumericCalendar extends material.GregorianCalendarDelegate {
-  const _NumericCalendar();
-
-  @override
-  String formatMonthYear(DateTime date, material.MaterialLocalizations localizations) =>
-      '${date.year}-${date.month.toString().padLeft(2, '0')}';
 }
 
 class _M2DatePickerState extends DatePickerState {

@@ -4,7 +4,6 @@ import 'package:core_widgets/base_widgets.dart' show Checkbox, Radio, RadioGroup
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
-import 'package:flutter/widgets.dart' show Align, AnimatedAlign;
 
 import 'skin.dart';
 import 'tabs.dart' show WinScrollStrip;
@@ -154,7 +153,6 @@ class _Face {
     heightFactor: 1,
     alignment: .center,
     userSelect: .none,
-    fontFamily: skin.controlFamily,
     fontSize: skin.controlFontSize,
     lineHeight: 1.3,
     color: skin.controlInk,
@@ -340,11 +338,14 @@ class _Face {
         valueListenable: drag,
         builder: (context, preview, child) {
           final direction = AlignmentDirectional((preview ?? (on ? 1.0 : 0.0)) * 2 - 1, 0);
-          if (!state.motion) return Align(alignment: direction, child: child);
-          return AnimatedAlign(
-            alignment: direction,
-            duration: preview == null ? const .new(milliseconds: 100) : Duration.zero,
-            curve: Curves.easeOut,
+          // 手指操作时逐帧跟随，离手后才过渡到开关端点。
+          return Div(
+            style: .new(
+              alignment: direction.resolve(Directionality.of(context)),
+              transition: state.motion && preview == null
+                  ? const [.field(.alignment, .new(milliseconds: 100), Curves.easeOut)]
+                  : null,
+            ),
             child: child,
           );
         },

@@ -83,8 +83,8 @@ class _TagExampleState extends State<TagExample> {
                 final matches = _visible.value
                     .where((city) => _destinations[city]!.containsAll(_filters.value))
                     .toList();
-                return Semantics(
-                  liveRegion: true,
+                return Div(
+                  semantics: .new(properties: .new(liveRegion: true)),
                   child: Text(
                     matches.isEmpty
                         ? '暂无匹配，请调整偏好'

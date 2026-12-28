@@ -18,7 +18,7 @@ void main() {
     direction: direction,
   );
 
-  testWidgets('连续滑块拖动联动模型，数值气泡在卡片之外跟随端点并正常退场', (tester) async {
+  testWidgets('鼠标拖动联动模型，气泡跟随端点，松手恢复悬停后移出才退场', (tester) async {
     final model = ValueNotifier(42.0);
     addTearDown(model.dispose);
     await tester.pumpWidget(
@@ -46,7 +46,7 @@ void main() {
     await drag.up();
     await tester.pumpAndSettle();
     expect(bubble, findsOneWidget, reason: '解锁后鼠标仍在端点上，自动提示由悬停接续');
-    await drag.moveTo(card.bottomRight + const Offset(30, 30));
+    await drag.moveTo(card.bottomRight + const .new(30, 30));
     await tester.pumpAndSettle();
     expect(bubble, findsNothing);
 
@@ -58,6 +58,17 @@ void main() {
     await drag.up();
     await tester.pumpAndSettle();
     expect(bubble, findsNothing);
+  });
+
+  testWidgets('触屏拖动松手后不留下悬停气泡', (tester) async {
+    await tester.pumpWidget(host(const M2Slider<double>(value: 42)));
+    final touch = await tester.startGesture(tester.getCenter(first));
+    await touch.moveBy(const .new(32, 0));
+    await tester.pumpAndSettle();
+    expect(find.byType(PopupBubble), findsOneWidget);
+    await touch.up();
+    await tester.pumpAndSettle();
+    expect(find.byType(PopupBubble), findsNothing);
   });
 
   testWidgets('区间两端各自保留提示，主题箭头可关闭，禁用后不再显示', (tester) async {

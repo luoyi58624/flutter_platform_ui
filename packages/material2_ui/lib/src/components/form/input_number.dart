@@ -1,6 +1,5 @@
 import 'package:material2_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show InputNumber, InputNumberState;
-import 'package:flutter/widgets.dart' show Align;
 import 'package:material_ui/material_ui.dart' show Icons;
 
 import '../../theme.dart';
@@ -85,10 +84,12 @@ class _M2InputNumberState extends InputNumberState {
   Widget build(BuildContext context) => M2Theme.withDefaults(
     context,
     // 表单会强制子项撑满整行。只让定位层承接紧约束，输入框和点击区域按实际宽度布局。
-    (_) => Align(
-      alignment: .centerStart,
-      widthFactor: 1,
-      heightFactor: 1,
+    (context) => Div(
+      style: .new(
+        alignment: AlignmentDirectional.centerStart.resolve(Directionality.of(context)),
+        widthFactor: 1,
+        heightFactor: 1,
+      ),
       child: LayoutBuilder(builder: _buildField),
     ),
   );

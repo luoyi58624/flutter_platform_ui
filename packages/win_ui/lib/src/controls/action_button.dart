@@ -78,7 +78,6 @@ class const WinToggleButton({
         heightFactor: 1,
         padding: const .symmetric(horizontal: 10, vertical: 3),
         fontSize: s.controlFontSize,
-        fontFamily: s.controlFamily,
         lineHeight: 1.25,
         cursor: SystemMouseCursors.basic,
         userSelect: .none,
@@ -205,7 +204,6 @@ class _DropDownState extends State<WinDropDownButton> {
     final arrow = WinIcon(.down, size: s.fluent ? 12 : 10);
     final surface = Style(
       fontSize: s.controlFontSize,
-      fontFamily: s.controlFamily,
       lineHeight: 1.25,
       minHeight: s.controlHeight - 2,
       color: s.controlInk,

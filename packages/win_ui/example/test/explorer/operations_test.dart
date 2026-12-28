@@ -8,11 +8,9 @@ import 'package:win_example/src/files/store.dart';
 import 'package:win_example/src/ui.dart';
 
 import '../support/desktop.dart';
-import '../support/evidence.dart';
 import '../support/labels.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   late DeskHarness d;
   late FileStore fs;
   late ExplorerModel model;

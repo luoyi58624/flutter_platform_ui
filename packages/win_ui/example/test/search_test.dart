@@ -10,7 +10,6 @@ void main() {
   final windows = TargetPlatformVariant.only(TargetPlatform.windows);
   final search = find.byKey(const Key('search'));
   final count = find.byKey(const Key('count'));
-  setUpAll(Evidence.loadFonts);
   for (final aero in [true, false]) {
     testWidgets('Win${aero ? 7 : 10} 搜索跨断点保留组字；文件菜单随窗口重排，退出还原选区和输入连接', (t) async {
       final screen = await Evidence.mount(t, ProjectExample(win7: aero, dark: aero), const .new(1190, 710));

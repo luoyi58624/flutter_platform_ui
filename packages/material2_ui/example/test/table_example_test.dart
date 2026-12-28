@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/src/examples/table.dart';
 import 'package:material2_ui/material2_ui.dart';
@@ -8,7 +8,6 @@ import 'package:m2_example/src/catalog.dart';
 import 'support/evidence.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   testWidgets('项目成员：选择、切换宽度、角色和姓名修改、取消及排序保留', (tester) async {
     Widget page(double width) => WidgetsApp(
       color: const Color(0xffffffff),

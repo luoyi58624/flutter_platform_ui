@@ -7,12 +7,10 @@ import 'package:win_example/src/desktop/session.dart';
 import 'package:win_example/src/settings/catalog.dart';
 import 'package:win_example/src/ui.dart';
 
-import '../support/evidence.dart';
 import '../support/labels.dart';
 import 'fixture.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   testWidgets('显示器亮度、夜间模式、详情页和有时限的分辨率还原共用桌面状态', (t) async {
     final d = SettingsDesk(t);
     await d.setup(page: .display);

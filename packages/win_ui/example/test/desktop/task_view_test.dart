@@ -6,11 +6,9 @@ import 'package:win_example/src/desktop/session.dart';
 import 'package:win_ui/win_ui.dart';
 
 import '../support/desktop.dart';
-import '../support/evidence.dart';
 import '../support/labels.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   late DeskHarness d;
 
   Future<void> setup(WidgetTester t, {bool small = false}) async {

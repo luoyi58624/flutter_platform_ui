@@ -96,7 +96,7 @@ class _MenuExampleState extends State<MenuExample> {
               title: file.name,
               leading: _stars.contains(file.name) ? Icons.star : file.icon,
               subtitle: '今天 ${file.time}',
-              trailing: Text('${file.kb} KB', textDirection: .ltr),
+              trailing: Text('${file.kb} KB', style: .new(direction: .ltr)),
               onTap: (_) => setState(() => _current = file.name),
               selected: _current == file.name,
             ),

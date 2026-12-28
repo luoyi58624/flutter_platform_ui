@@ -5,12 +5,10 @@ import 'package:win_example/src/tasks/catalog.dart';
 import 'package:win_example/src/tasks/system.dart';
 import 'package:win_ui/win_ui.dart';
 
-import '../support/evidence.dart';
 import '../support/labels.dart';
 import 'fixture.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   Finder button(String text) => find.byWidgetPredicate((w) => w is WinButton && w.child == text);
 
   testWidgets('详细信息可隐藏列、选列时取消保留旧值，确认后按线程数排序并还原', (t) async {

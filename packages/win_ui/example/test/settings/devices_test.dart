@@ -5,13 +5,10 @@ import 'package:win_example/src/files/store.dart';
 import 'package:win_example/src/settings/catalog.dart';
 import 'package:win_example/src/ui.dart';
 
-import '../support/evidence.dart';
 import '../support/labels.dart';
 import 'fixture.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
-
   testWidgets('设备配对更新托盘播放列表，断开、重新连接、删除分别改变音频端点', (t) async {
     final d = SettingsDesk(t);
     await d.setup(page: .bluetooth);

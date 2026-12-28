@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:material2_ui/material2_ui.dart' show Icons;
 
 import 'examples/button.dart';

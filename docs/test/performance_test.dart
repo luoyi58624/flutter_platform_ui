@@ -1,15 +1,38 @@
+import 'package:core_widgets/base_widgets.dart' show Button;
 import 'package:core_widgets/cores.dart' show Div, DivElement;
 // ignore: implementation_imports
 import 'package:core_widgets/src/widgets/base.dart' show EmptyWidget;
 import 'package:docs/examples/div/performance.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:core_widgets/cores.dart' as core show Text;
+import 'package:flutter/widgets.dart';
 
 void main() {
-  final result = find.textContaining(RegExp(r'^\d+\.\d{3} ms$'));
+  final samples = find.byKey(const ValueKey('mount-samples'));
+  final report = find.byKey(const ValueKey('mount-results'));
+  final command = find.byWidgetPredicate(
+    (w) => w is Button && w.child == '开始测试',
+  );
+  Finder sample(Type type) =>
+      find.descendant(of: samples, matching: find.byType(type));
+  Finder cell(Pattern pattern) => find.descendant(
+    of: report,
+    matching: find.byWidgetPredicate(
+      (w) =>
+          w is core.Text &&
+          (pattern is String
+              ? w.data == pattern
+              : w.data.toString().contains(pattern)),
+    ),
+  );
+  final result = cell(RegExp(r'^\d+\.\d{3} ms$'));
   final empty = find.byWidget(EmptyWidget.instance);
-  final boxes = find.byWidgetPredicate((w) => w is SizedBox && w.width == 48 && w.height == 8);
-  final blue = find.byWidgetPredicate((w) => w is ColoredBox && w.color == const .new(0xff0066cc));
+  final boxes = find.byWidgetPredicate(
+    (w) => w is SizedBox && w.width == 48 && w.height == 8,
+  );
+  final blue = find.byWidgetPredicate(
+    (w) => w is ColoredBox && w.color == const .new(0xff0066cc),
+  );
 
   Future<void> open(WidgetTester tester) async {
     await tester.pumpWidget(
@@ -17,7 +40,13 @@ void main() {
         data: const .new(textScaler: .linear(1.1)),
         child: Directionality(
           textDirection: .ltr,
-          child: const Center(child: SizedBox(width: 280, height: 208, child: PerformanceExample())),
+          child: const Center(
+            child: SizedBox(
+              width: 280,
+              height: 208,
+              child: PerformanceExample(),
+            ),
+          ),
         ),
       ),
     );
@@ -26,7 +55,7 @@ void main() {
   // 沿用同一轮的两个挂载帧，核对按钮外观和布局，不预先构建样本。
   Future<void> checkButtons(WidgetTester tester) async {
     final labels = find.text('确认');
-    final divs = find.byType(Div);
+    final divs = sample(Div);
     expect(empty, findsOneWidget);
     expect(divs, findsNothing);
 
@@ -46,7 +75,9 @@ void main() {
     expect(layers, [Center, Padding, DecoratedBox, SizedBox]);
     final box = label.findAncestorWidgetOfExactType<SizedBox>()!;
     final padding = label.findAncestorWidgetOfExactType<Padding>()!.padding;
-    final decoration = label.findAncestorWidgetOfExactType<DecoratedBox>()!.decoration as BoxDecoration;
+    final decoration =
+        label.findAncestorWidgetOfExactType<DecoratedBox>()!.decoration
+            as BoxDecoration;
     final bounds = tester.getRect(find.byWidget(box).first);
     expect(bounds.size, const Size(112, 44));
     expect(tester.getCenter(labels.first), bounds.center);
@@ -85,21 +116,21 @@ void main() {
     await open(tester);
     tester.element(find.byType(PerformanceExample)).markNeedsBuild();
     await tester.pumpAndSettle();
-    expect(find.text('开始测试'), findsOneWidget);
-    final table = tester.element(find.byType(Table));
-    expect(find.text('—'), findsNWidgets(12));
-    expect(find.text('Div'), findsOneWidget);
-    expect(find.text('Button').hitTestable(), findsOneWidget);
-    expect(find.byType(Div), findsNothing);
+    expect(command, findsOneWidget);
+    final table = tester.element(report);
+    expect(cell('—'), findsNWidgets(12));
+    expect(cell('Div'), findsOneWidget);
+    expect(cell('Button').hitTestable(), findsOneWidget);
+    expect(sample(Div), findsNothing);
     expect(find.text('确认'), findsNothing);
     expect(result, findsNothing);
-    await tester.tap(find.text('开始测试'));
+    await tester.tap(command);
     await tester.pump();
-    expect(tester.element(find.byType(Table)), same(table));
+    expect(tester.element(report), same(table));
     for (final scene in ['SizedBox', 'ColoredBox', 'Text']) {
-      expect(find.text(scene), findsOneWidget);
+      expect(cell(scene), findsOneWidget);
       expect(empty, findsOneWidget);
-      expect(find.byType(Div), findsNothing);
+      expect(sample(Div), findsNothing);
 
       await tester.pump();
       expect(empty, findsNothing);
@@ -113,28 +144,37 @@ void main() {
 
       await tester.pump();
       expect(empty, findsNothing);
-      expect(find.byType(Div), findsNWidgets(100));
-      expect(tester.element(find.byType(Table)), same(table));
-      final row = tester.widget<Div>(find.byType(Div).first);
-      expect(row.style?.bgColor, scene == 'ColoredBox' ? const Color(0xff0066cc) : null);
+      expect(sample(Div), findsNWidgets(100));
+      expect(tester.element(report), same(table));
+      final row = tester.widget<Div>(sample(Div).first);
+      expect(
+        row.style?.bgColor,
+        scene == 'ColoredBox' ? const Color(0xff0066cc) : null,
+      );
       expect(row.child, scene == 'Text' ? 'Ag' : null);
       if (scene == 'Text') {
-        final context = tester.element(find.byType(Div).first);
+        final context = tester.element(sample(Div).first);
         expect(MediaQuery.textScalerOf(context), TextScaler.noScaling);
       }
       expect(result, findsNothing);
       await tester.pump();
     }
-    expect(find.byType(Div), findsNothing);
+    expect(sample(Div), findsNothing);
     await checkButtons(tester);
-    expect(tester.element(find.byType(Table)), same(table));
-    expect(find.text('开始测试'), findsOneWidget);
+    expect(tester.element(report), same(table));
+    expect(command, findsOneWidget);
     expect(result, findsNWidgets(8));
-    final comparisons = find.textContaining(RegExp(r'^[+-]?\d+\.\d%$'));
+    final comparisons = cell(RegExp(r'^[+-]?\d+\.\d%$'));
     expect(comparisons, findsNWidgets(4));
     // 直接读本轮表格，不另起一条计时路径，也不把 Debug/JIT 耗时用作断言。
-    final times = tester.widgetList<Text>(result).map((text) => text.data).toList();
-    final changes = tester.widgetList<Text>(comparisons).map((text) => text.data).toList();
+    final times = tester
+        .widgetList<core.Text>(result)
+        .map((text) => text.data)
+        .toList();
+    final changes = tester
+        .widgetList<core.Text>(comparisons)
+        .map((text) => text.data)
+        .toList();
     debugPrint(
       '100 行首挂相对 Flutter：SizedBox ${changes[0]}，ColoredBox ${changes[1]}，Text ${changes[2]}，'
       'Button ${changes[3]}（Flutter ${times[6]}，Div ${times[7]}）',
@@ -143,29 +183,38 @@ void main() {
 
   testWidgets('重建保留原有结果，再点同一个按钮才开始下一轮', (tester) async {
     await open(tester);
-    await tester.tap(find.text('开始测试'));
+    await tester.tap(command);
     await tester.pumpAndSettle();
-    final before = tester.widgetList<Text>(result).map((text) => text.data).toList();
+    final before = tester
+        .widgetList<core.Text>(result)
+        .map((text) => text.data)
+        .toList();
     expect(before, hasLength(8));
 
     tester.element(find.byType(PerformanceExample)).markNeedsBuild();
     await tester.pump();
-    expect(tester.widgetList<Text>(result).map((text) => text.data), orderedEquals(before));
+    expect(
+      tester.widgetList<core.Text>(result).map((text) => text.data),
+      orderedEquals(before),
+    );
     expect(tester.binding.hasScheduledFrame, isFalse);
 
-    await tester.tap(find.text('开始测试'));
+    await tester.tap(command);
     await tester.pump();
     expect(empty, findsOneWidget);
     await tester.pump();
     expect(boxes, findsNWidgets(100));
-    expect(tester.widgetList<Text>(result).map((text) => text.data), orderedEquals(before));
+    expect(
+      tester.widgetList<core.Text>(result).map((text) => text.data),
+      orderedEquals(before),
+    );
     await tester.pumpAndSettle();
     expect(result, findsNWidgets(8));
   });
 
   testWidgets('运行中关闭预览会停止后续挂载', (tester) async {
     await open(tester);
-    await tester.tap(find.text('开始测试'));
+    await tester.tap(command);
     await tester.pump();
     await tester.pumpWidget(const SizedBox());
     await tester.pumpAndSettle();

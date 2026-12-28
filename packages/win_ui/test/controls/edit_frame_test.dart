@@ -1,5 +1,6 @@
+import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/base_widgets.dart' as base show Button;
-import 'package:flutter/widgets.dart';
+import 'package:flutter/widgets.dart' hide Text;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_ui/win_ui.dart';
 
@@ -137,7 +138,8 @@ void main() {
       final title = t.widget<Text>(find.descendant(of: target, matching: find.byType(Text)));
       final icon = t.widget<WinIcon>(find.descendant(of: target, matching: find.byType(WinIcon)));
       expect(title.style!.color, ink);
-      expect(title.style!.fontFamily, 'Microsoft YaHei UI');
+      expect(title.style!.fontFamily, isNull);
+      expect(title.style!.fontFamilyFallback, isNull);
       expect(icon.color, ink);
     }
     final active = t.widget<Text>(find.descendant(of: find.byType(WinDatePicker).last, matching: find.byType(Text)));

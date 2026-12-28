@@ -1,6 +1,5 @@
 import 'package:material2_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show PopupBubble, Slider, SliderState, SliderValueLabelDisplay, Tooltip;
-import 'package:flutter/widgets.dart' as flutter show Animation, Opacity, Transform;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useEffect, useMemoized;
 
 import '../../commons/shadow.dart';
@@ -385,32 +384,29 @@ class _SliderTooltipTransition extends PopupTransition {
     : super(duration: const Duration(milliseconds: 83), reverseDuration: const Duration(milliseconds: 117));
   final bool arrow;
 
-  double _scale(flutter.Animation<double> animation) => animation.status == .reverse
-      ? FlippedCurve(Cubic(.4, 0, 1, 1)).transform(animation.value)
-      : Curves.decelerate.transform(animation.value);
+  double _scale(double value, bool reverse) =>
+      reverse ? const FlippedCurve(Cubic(.4, 0, 1, 1)).transform(value) : Curves.decelerate.transform(value);
 
   @override
-  Widget build(BuildContext context, flutter.Animation<double> animation, Widget child) => AnimatedBuilder(
-    animation: animation,
-    builder: (context, _) {
-      final edge = switch (Popup.watch(context)?.geometry?.direction) {
-        .down => Alignment.topCenter,
-        .left => Alignment.centerRight,
-        .right => Alignment.centerLeft,
-        _ => Alignment.bottomCenter,
-      };
-      return flutter.Transform.scale(
-        alignment: edge * 1.4,
-        origin: arrow ? Offset(edge.x, edge.y) * 6 : null,
-        scale: _scale(animation),
-        child: child,
-      );
-    },
-  );
+  Widget build(BuildContext context, animation, Widget child) {
+    final edge = switch (Popup.watch(context)?.geometry?.direction) {
+      .down => Alignment.topCenter,
+      .left => Alignment.centerRight,
+      .right => Alignment.centerLeft,
+      _ => Alignment.bottomCenter,
+    };
+    // Popup 已逐帧驱动；缩放中心还需沿箭头方向向外移 6 个逻辑像素。
+    final scale = _scale(animation.value, animation.status == .reverse);
+    final shift = arrow ? (1 - scale) * 6 : 0.0;
+    return Div(
+      style: .new(transform: .matrix(scale, 0, 0, scale, edge.x * shift, edge.y * shift), transformOrigin: edge * 1.4),
+      child: child,
+    );
+  }
 
   @override
-  Widget buildContent(BuildContext context, flutter.Animation<double> animation, Widget child) => AnimatedBuilder(
-    animation: animation,
-    builder: (_, _) => flutter.Opacity(opacity: Interval(.19, 1).transform(_scale(animation)), child: child),
+  Widget buildContent(BuildContext context, animation, Widget child) => Div(
+    style: .new(opacity: const Interval(.19, 1).transform(_scale(animation.value, animation.status == .reverse))),
+    child: child,
   );
 }

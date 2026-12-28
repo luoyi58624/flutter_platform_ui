@@ -2,7 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart' show OffsetLayer, RenderRepaintBoundary;
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
@@ -13,7 +13,6 @@ import 'support/evidence.dart';
 
 void main() {
   Evidence.enableShadows();
-  setUpAll(Evidence.loadFonts);
 
   testWidgets('旧版三态开关：按住跟随圆心，250ms 到达另一端，禁用项不响应', (tester) async {
     final key = await Evidence.mount(tester, GalleryApp(initialPage: Exhibit.named('switch')), const .new(1240, 920));

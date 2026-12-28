@@ -7,7 +7,6 @@ import 'support/evidence.dart';
 import 'support/projects.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   final windows = TargetPlatformVariant.only(TargetPlatform.windows);
   Finder at(String name) => find.byKey(Key(name));
   String label(WidgetTester t, String key) => t.widget<Text>(at(key)).data as String;

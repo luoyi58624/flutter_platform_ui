@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/cores.dart' show Div;
+import 'package:core_widgets/cores.dart' show Div, Positioned, Stack;
 import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 
 import 'skin.dart';
 
@@ -112,13 +112,17 @@ class _SplitState extends State<WinSplitter> {
     return SizedBox(
       width: horizontal ? 5 : double.infinity,
       height: horizontal ? double.infinity : 5,
-      child: Semantics(
-        label: widget.label,
-        value: '${width.round()} 像素',
-        increasedValue: '${(width + 5).clamp(min, max).round()} 像素',
-        decreasedValue: '${(width - 5).clamp(min, max).round()} 像素',
-        onIncrease: () => change(width + 5),
-        onDecrease: () => change(width - 5),
+      child: Div(
+        semantics: .new(
+          properties: .new(
+            label: widget.label,
+            value: '${width.round()} 像素',
+            increasedValue: '${(width + 5).clamp(min, max).round()} 像素',
+            decreasedValue: '${(width - 5).clamp(min, max).round()} 像素',
+            onIncrease: () => change(width + 5),
+            onDecrease: () => change(width - 5),
+          ),
+        ),
         child: Focus(
           onFocusChange: (v) => setState(() => _focus = v),
           onKeyEvent: (_, e) {

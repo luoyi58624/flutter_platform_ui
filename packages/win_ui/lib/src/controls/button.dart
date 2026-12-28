@@ -3,7 +3,6 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
-import 'package:flutter/widgets.dart' show DefaultTextStyle, IconTheme;
 
 import 'skin.dart';
 
@@ -60,7 +59,7 @@ class WinButton extends StatelessWidget {
       onTap: onTap,
       event: event,
       style: (noMotion ? defaults.copyWith(transition: null) : defaults).merge(style),
-      child: child is Widget ? _NativeContent(child: child as Widget) : child,
+      child: child,
     );
   }
 
@@ -70,7 +69,6 @@ class WinButton extends StatelessWidget {
       minWidth: skin.fluent ? 64 : 92,
       minHeight: skin.controlHeight,
       padding: const .symmetric(horizontal: 12, vertical: 3),
-      fontFamily: skin.controlFamily,
       fontSize: skin.controlFontSize,
       lineHeight: 1.25,
       iconSize: 14,
@@ -204,22 +202,6 @@ class WinButton extends StatelessWidget {
         border: .all(borderColor: s.downEdge),
       ),
       onDisabled: disabled,
-    );
-  }
-}
-
-/// 字符串直接由 Div 排版。组合式内容中的 Flutter Text 和 WinIcon 则需要显式接收
-/// 这个按钮解析后的前景色，而不是继承窗口的颜色（尤其是深色强调底上的白色字）。
-class const _NativeContent({required final Widget child}) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final style = Div.of(context).textStyle;
-    return DefaultTextStyle.merge(
-      style: style,
-      child: IconTheme.merge(
-        data: .new(color: style.color),
-        child: child,
-      ),
     );
   }
 }

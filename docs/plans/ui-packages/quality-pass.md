@@ -89,7 +89,7 @@
 
 ### 真实渲染与验证
 
-- **Web**：旧包已有本地 CanvasKit 仍向 fonts.gstatic.com 取字，禁止出站后[全页缺字](../../../packages/material2_ui/example/screenshots/m2-web-before.png)。[新首屏](../../../packages/material2_ui/example/screenshots/m2-web-local.png)使用仅 Web 打包的 Gallery SC 字集（711 字符、301,904 字节），保留 [OFL 及再生成步骤](../../../packages/material2_ui/example/README.md#仅访问本地服务器的-web-验收)。缺资源 404 时仍能启动，但会尝试引擎回退。不是全量输入字体，也不是断开静态服务器后可启动的 PWA。
+- **Web**：此前离线中文显示的验收针对旧版资源。现行画廊使用运行环境的文字回退，见 [Web 验收](../../../packages/material2_ui/example/README.md#web-验收)。
 - **冷启动和导航**：Release 本地静态服务，以独立 Chromium 上下文模拟 /sample/ 子路径，拦截站外请求并禁止 Service Worker。16 组经搜索框和回车打开 32 个不同详情页，逐页记录标题像素摘要、首屏与请求，未发现站外请求或页面异常。重点人工核图包括总览、表格、开关、复选、相册、输入、[窄屏目录跳树](../../../packages/material2_ui/example/screenshots/m2-web-tree.png)及暗色 RTL 二级菜单。城市触发器最后修改后单独重建复核输入页；未声称每个子状态都离线可用。
 - **亮色输入**：真实首屏像素，对白卡提示对比 3.54→4.60，侧栏边框 2.28→3.08；居中样例描边还落在半像素，两行各 1.46，单独开启像素对齐后为一行 3.08。亮色与暗色共用品牌默认色校正，不覆盖显式颜色。
 - **图标按钮**：实际卡面亮色收藏静止 2.16→6.74，按住 1.77→4.57；暗卡键盘按住 2.87→3.60，上传环 3.02、波纹余辉中 3.13。相册示例可以[上传期间收藏](../../../packages/material2_ui/example/screenshots/m2-album-upload-rtl.png)、[分享](../../../packages/material2_ui/example/screenshots/m2-album-share-rtl.png)和撤回，均为本地模拟。

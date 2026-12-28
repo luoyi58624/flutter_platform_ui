@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:core_widgets/base_widgets.dart' as base show Slider;
-import 'package:core_widgets/cores.dart' show Div;
-import 'package:core_widgets/style.dart' show SliderBuilder;
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/cores.dart' show Div, Text;
+import 'package:core_widgets/style.dart' show LinearGradient, SliderBuilder;
+import 'package:core_widgets/flutter_widgets.dart';
 
 import 'skin.dart';
 
@@ -72,8 +72,8 @@ class const WinSlider({
             // 区间端点各有自己的 Focus。外框声明焦点变体会凭空多出第三个 Tab 落点。
             onFocusVisible: range ? null : skin.innerFocus,
           ),
-          rail: skin.classic ? null : ColoredBox(color: rail),
-          fill: skin.classic && !range ? null : ColoredBox(color: state.disabled ? rail : accent),
+          rail: skin.classic ? null : Div(style: .new(bgColor: rail)),
+          fill: skin.classic && !range ? null : Div(style: .new(bgColor: state.disabled ? rail : accent)),
           thumbBuilder: (_, index) {
             Widget mark(Widget child) =>
                 range && state.isThumbFocused(index) ? Div(style: skin.innerFocus, child: child) : child;
@@ -98,12 +98,12 @@ class const WinSlider({
           },
           valueLabelBuilder: !showValue
               ? null
-              : (_, _, text) => Transform.translate(
-                  offset: vertical ? const .new(34, 0) : const .new(0, -30),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: skin.paper,
-                      border: Border.all(color: skin.edge),
+              : (_, _, text) => Div(
+                  style: .new(transform: vertical ? const .translate(34, 0) : const .translate(0, -30)),
+                  child: Div(
+                    style: .new(
+                      bgColor: skin.paper,
+                      border: .all(borderColor: skin.edge),
                     ),
                     child: Padding(
                       padding: const .symmetric(horizontal: 7, vertical: 3),
@@ -177,8 +177,10 @@ class _Thumb extends CustomPainter {
     );
     final paint = Paint()..color = tone;
     if (aero) {
-      paint.shader = LinearGradient(colors: [Color.lerp(tone, const .new(0xffffffff), .52)!, tone])
-          .createShader(bounds);
+      paint.shader = LinearGradient(
+        angle: 90,
+        colors: [Color.lerp(tone, const .new(0xffffffff), .52)!, tone],
+      ).createShader(bounds);
     }
     canvas.drawRRect(.fromRectAndRadius(bounds, .circular(aero ? 1 : 4)), paint);
   }

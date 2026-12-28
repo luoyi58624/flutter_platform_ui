@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:core_widgets/event.dart' show Event;
 import 'package:core_widgets/style.dart' show Style;
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 
 import 'button.dart';
 

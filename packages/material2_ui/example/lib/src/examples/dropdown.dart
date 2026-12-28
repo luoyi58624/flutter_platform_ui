@@ -91,8 +91,8 @@ class _DropdownExampleState extends State<DropdownExample> {
       crossAxisAlignment: .stretch,
       spacing: 12,
       children: [
-        Align(
-          alignment: AlignmentDirectional.centerStart,
+        Div(
+          style: .new(alignment: .centerStart),
           child: M2Dropdown(
             builder: (context) => M2Menu(
               onClose: Popup.of(context).close,

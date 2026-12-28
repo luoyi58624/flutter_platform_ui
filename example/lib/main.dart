@@ -49,15 +49,6 @@ class _MainAppState extends State<MainApp> {
       components: const Components(),
       style: const Style(
         onSelection: Style(bgColor: Color(0xff3367d1), color: Color(0xffffffff)),
-        fontFamilyFallback: [
-          // '.AppleSystemUIFont',
-          // 'PingFang SC',
-          // 'Segoe UI',
-          // 'Noto Sans SC',
-          '微软雅黑',
-          'Microsoft YaHei',
-          'Segoe UI Symbol',
-        ],
       ),
       child: WidgetsApp(
         color: const Color(0xffffffff),

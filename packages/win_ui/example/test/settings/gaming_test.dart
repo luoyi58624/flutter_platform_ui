@@ -9,11 +9,9 @@ import 'package:win_example/src/tasks/catalog.dart';
 import 'package:win_example/src/tasks/model.dart';
 import 'package:win_example/src/ui.dart';
 
-import '../support/evidence.dart';
 import 'fixture.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   (int, int) pngSize(Entry item) {
     final data = ByteData.sublistView(item.png!);
     expect(data.getUint32(0), 0x89504e47);

@@ -6,10 +6,8 @@ import 'package:win_example/src/explorer/app.dart';
 import 'package:win_example/src/ui.dart';
 
 import '../support/desktop.dart';
-import '../support/evidence.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   late DeskHarness d;
   late DesktopSession s;
   late WinWindow run;

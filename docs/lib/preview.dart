@@ -1,6 +1,6 @@
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:flutter/widget_previews.dart';
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 
 import 'examples/div/basic.dart';
 import 'examples/div/breakpoint.dart';
@@ -139,9 +139,12 @@ Widget divTransform() => const TransformExample();
 @Preview(name: '读取当前帧与目标', group: 'Div', size: .new(640, 120))
 Widget divElement() => const ElementExample();
 
-/// 同一个目标值分别交给 Flutter 和独立渲染节点。
+/// 同一个目标值分别交给 Flutter 和独立渲染节点。外层只负责接入预览环境的输入路径。
 @Preview(name: '独立解析和渲染', group: 'Div', size: .new(640, 156))
-Widget divEngines() => const EnginesExample();
+Widget divEngines() => const Div(
+  event: .new(behavior: .deferToChild),
+  child: EnginesExample(),
+);
 
 /// 点击开始测试，对照 Flutter 基础组件与 Div 的 100 行挂载耗时。
 @Preview(name: '挂载性能：100 行', group: 'Div', size: .new(640, 256))
@@ -293,7 +296,10 @@ Widget m2Navigation() => const M2StartExample(child: M2NavigationExample());
 /// 两页正文高度不同，固定预览的顶部，避免切换时页签随内容重新居中。
 @Preview(name: '草稿与预览', group: 'Material 2', size: .new(640, 306))
 Widget m2Tabs() => const M2StartExample(
-  child: Align(alignment: .topCenter, child: M2TabsExample()),
+  child: Div(
+    style: .new(alignment: .topCenter),
+    child: M2TabsExample(),
+  ),
 );
 
 /// 用菜单管理文件。

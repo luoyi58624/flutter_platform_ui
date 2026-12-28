@@ -35,8 +35,8 @@ class _CheckboxExampleState extends State<CheckboxExample> {
               return Row(
                 children: [
                   Expanded(
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
+                    child: Div(
+                      style: .new(alignment: .centerStart),
                       child: M2Checkbox<bool>.toggle(
                         key: const Key('all-media'),
                         label: '全选',
@@ -48,8 +48,7 @@ class _CheckboxExampleState extends State<CheckboxExample> {
                   ),
                   Text(
                     '${values.length} 项 · $total MB',
-                    textDirection: .ltr,
-                    style: TextStyle(fontSize: 14, color: muted),
+                    style: .new(fontSize: 14, color: muted, direction: .ltr),
                   ),
                   const SizedBox(width: 12),
                 ],
@@ -71,15 +70,14 @@ class _CheckboxExampleState extends State<CheckboxExample> {
                         Expanded(child: Text(file.key)),
                         Text(
                           '${file.value} MB',
-                          textDirection: .ltr,
-                          style: TextStyle(color: muted, fontSize: 14),
+                          style: .new(color: muted, fontSize: 14, direction: .ltr),
                         ),
                         const SizedBox(width: 12),
                       ],
                     ),
                   ),
-                const Align(
-                  alignment: AlignmentDirectional.centerStart,
+                const Div(
+                  style: .new(alignment: .centerStart),
                   child: M2Checkbox<String>(disabled: true, label: '共享相册（只读）'),
                 ),
               ],

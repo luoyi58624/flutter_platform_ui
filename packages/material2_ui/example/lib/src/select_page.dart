@@ -85,7 +85,7 @@ class _SelectExampleState extends State<SelectExample> {
               const Expanded(child: Text('协作团队')),
               ValueListenableBuilder(
                 valueListenable: _partners,
-                builder: (_, teams, _) => Text('${teams.length} / 3', textDirection: .ltr),
+                builder: (_, teams, _) => Text('${teams.length} / 3', style: .new(direction: .ltr)),
               ),
             ],
           ),

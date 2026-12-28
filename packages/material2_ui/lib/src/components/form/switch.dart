@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:material2_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show LoadingWidget, Switch;
-import 'package:flutter/widgets.dart' show Align, BoxDecoration, DecoratedBox;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useMemoized, useValueNotifier;
 import 'package:material_ui/material_ui.dart' show Icons;
 
 import '../../commons/contrast.dart';
 import '../../commons/ripple.dart';
+import '../../commons/shadow.dart';
 import '../../theme.dart';
 import '../data/list_tile.dart';
 
@@ -259,7 +259,8 @@ class M2Switch extends HookWidget {
             )
           : null,
     );
-    final shadow = !highContrast && thumbFill.style.boxShadow == null ? const _ThumbElevation() : null;
+    final elevated = !highContrast && thumbFill.style.boxShadow == null;
+    final direction = Directionality.of(context);
     return SizedBox(
       width: _indicatorWidth,
       height: _thumbSize,
@@ -273,32 +274,22 @@ class M2Switch extends HookWidget {
           builder: (context, progress, _) {
             // 拖动取代悬停，不叠两层光晕，同一位置正拖和回拖的颜色一致。
             final opacity = position == null ? halo(context) : .16;
-            final feedback = opacity == 0
-                ? const BoxDecoration()
-                : BoxDecoration(
-                    shape: .circle,
-                    boxShadow: [
-                      .new(
-                        color: Color.lerp(ink, thumbFill.on, progress)!.withValues(alpha: opacity),
-                        spreadRadius: 12,
-                      ),
-                    ],
-                  );
+            final feedback = opacity == 0 ? null : Color.lerp(ink, thumbFill.on, progress)!.withValues(alpha: opacity);
             return Stack(
               alignment: .center,
               clipBehavior: .none,
               children: [
-                SizedBox(width: _trackWidth, height: 14, child: trackFill.paint(progress, rail)),
-                Align(
-                  alignment: AlignmentDirectional(progress * 2 - 1, 0),
-                  child: DecoratedBox(
-                    decoration: feedback,
-                    child: ConstraintsTransformBox(
-                      constraintsTransform: _thumbBounds,
-                      child: CompositedTransformTarget(
-                        link: link,
-                        child: CustomPaint(painter: shadow, child: thumbFill.paint(progress, face)),
-                      ),
+                SizedBox(width: _trackWidth, height: 14, child: trackFill.paint(progress, direction, rail)),
+                Div(
+                  style: .new(
+                    alignment: AlignmentDirectional(progress * 2 - 1, 0).resolve(direction),
+                    clipBehavior: .none,
+                  ),
+                  child: ConstraintsTransformBox(
+                    constraintsTransform: _thumbBounds,
+                    child: CompositedTransformTarget(
+                      link: link,
+                      child: thumbFill.paint(progress, direction, face, elevated: elevated, halo: feedback),
                     ),
                   ),
                 ),
@@ -326,25 +317,45 @@ class _SwitchFill {
   final Color off;
   final Color on;
 
-  Widget paint(double progress, Div child) => child.disabled
-      ? child
-      : DecoratedBox(
-          decoration: BoxDecoration(color: Color.lerp(off, on, progress), borderRadius: style.borderRadius),
-          child: child,
-        );
+  Widget paint(double progress, TextDirection direction, Div child, {bool elevated = false, Color? halo}) =>
+      CustomPaint(
+        painter: _SwitchSurface(
+          fill: child.disabled ? null : Color.lerp(off, on, progress),
+          radius: style.borderRadius?.resolve(direction) ?? .zero,
+          elevated: elevated,
+          halo: halo,
+        ),
+        child: child,
+      );
 }
 
-/// 原版滑块的 4 dp 海拔投影。显式设置阴影（包括空列表）时由主题完全接管。
-class _ThumbElevation extends CustomPainter {
-  const _ThumbElevation();
+/// 在同一张画布上按光晕、投影、填色的顺序绘制，位置和颜色共用当前帧进度。
+class _SwitchSurface extends CustomPainter {
+  const _SwitchSurface({required this.fill, required this.radius, required this.elevated, required this.halo});
+
+  final Color? fill;
+  final BorderRadius radius;
+  final bool elevated;
+  final Color? halo;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
-    final path = Path()..addRRect(RRect.fromRectAndRadius(Offset.zero & size, .circular(size.shortestSide / 2)));
-    canvas.drawShadow(path, const .new(0xff000000), 4, false);
+    final bounds = Offset.zero & size;
+    if (halo case final color?) {
+      canvas.drawCircle(bounds.center, size.shortestSide / 2 + 12, Paint()..color = color);
+    }
+    final shape = radius.toRRect(bounds);
+    if (elevated) {
+      // 使用固定逻辑像素的紧贴投影；场景光源会让同一滑钮在不同位置出现不同的投影偏移。
+      for (final shadow in M2Shadow.thumb) {
+        canvas.drawRRect(shape.shift(shadow.offset).inflate(shadow.spreadRadius), shadow.toPaint());
+      }
+    }
+    if (fill case final color?) canvas.drawRRect(shape, Paint()..color = color);
   }
 
   @override
-  bool shouldRepaint(_ThumbElevation oldDelegate) => false;
+  bool shouldRepaint(_SwitchSurface old) =>
+      fill != old.fill || radius != old.radius || elevated != old.elevated || halo != old.halo;
 }

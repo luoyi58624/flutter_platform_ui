@@ -1,5 +1,5 @@
 import 'package:flutter/services.dart' show SystemChannels;
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
@@ -10,7 +10,6 @@ import 'support/evidence.dart';
 
 void main() {
   Evidence.enableShadows();
-  setUpAll(Evidence.loadFonts);
   Finder tile(String title) => find.byWidgetPredicate((w) => w is M2ListTile && w.title == title);
   Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
 

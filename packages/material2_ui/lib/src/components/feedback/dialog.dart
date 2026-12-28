@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:material2_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show Dialog;
-import 'package:flutter/widgets.dart' as flutter show ConstrainedBox, TextPainter;
 
 import '../../commons/contrast.dart';
 import '../../commons/shadow.dart';
@@ -228,10 +227,8 @@ class const M2Dialog({
               crossAxisAlignment: .stretch,
               children: [
                 Flexible(
-                  child: flutter.ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxHeight: height > box.maxHeight ? math.max(reserve, box.maxHeight - base) : height,
-                    ),
+                  child: Div(
+                    style: .new(maxHeight: height > box.maxHeight ? math.max(reserve, box.maxHeight - base) : height),
                     child: title == null && child is Scroll
                         ? scrollBody(child as Scroll)
                         : LayoutBuilder(builder: (context, box) => content(context, box, minimum)),
@@ -252,8 +249,8 @@ class const M2Dialog({
             if (!framed) return panel;
             // 一行字段加一个真实操作热区仍放不下时，允许整体短距离滚动。
             return _bounded(
-              flutter.ConstrainedBox(
-                constraints: BoxConstraints(maxHeight: height),
+              Div(
+                style: .new(maxHeight: height),
                 child: panel,
               ),
               box.maxHeight,
@@ -300,7 +297,7 @@ class const M2Dialog({
     if (room <= 0) return false;
     final scaler = MediaQuery.textScalerOf(context);
     if (room >= label.length * scaler.scale(_titleSize) * _titleHeight) return true;
-    final painter = flutter.TextPainter(
+    final painter = TextPainter(
       text: TextSpan(
         text: label,
         style: Div.of(context).textStyle.copyWith(fontSize: _titleSize, fontWeight: .w500, height: _titleHeight),
@@ -314,8 +311,8 @@ class const M2Dialog({
   }
 
   /// 操作按钮换行或自定义标题过大时允许局部滚动，不能让它们挤掉整个正文。
-  static Widget _bounded(Widget content, double height, {bool end = false}) => flutter.ConstrainedBox(
-    constraints: BoxConstraints(maxHeight: height),
+  static Widget _bounded(Widget content, double height, {bool end = false}) => Div(
+    style: .new(maxHeight: height),
     child: ScrollObserver(
       onDimensions: (position) {
         if (position.maxScrollExtent <= 0) return;

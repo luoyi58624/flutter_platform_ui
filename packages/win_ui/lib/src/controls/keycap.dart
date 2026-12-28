@@ -1,5 +1,5 @@
 import 'package:core_widgets/style.dart' as core;
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 
 import 'button.dart';
 import 'repeat_button.dart';

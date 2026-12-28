@@ -4,7 +4,7 @@ import 'package:core_widgets/base_widgets.dart' as base show Tree, TreeControlle
 import 'package:core_widgets/cores.dart' show PopupState;
 import 'package:core_widgets/event.dart' show TreeEvent;
 import 'package:core_widgets/style.dart' as core show Style, TreeStyle;
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 
 import 'scroll_frame.dart';
 import 'skin.dart';

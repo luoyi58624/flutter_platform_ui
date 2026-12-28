@@ -8,10 +8,10 @@ class IconButtonExample extends StatelessWidget {
   const IconButtonExample({super.key});
 
   @override
-  Widget build(BuildContext context) => Align(
-    alignment: AlignmentDirectional.topStart,
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 864),
+  Widget build(BuildContext context) => Div(
+    style: .new(alignment: .topStart),
+    child: Div(
+      style: .new(maxWidth: 864),
       child: const MyCard(
         title: '旅行相册 · 本地演示',
         child: Column(
@@ -92,14 +92,13 @@ class _AlbumState extends State<_Album> {
                 crossAxisAlignment: .start,
                 spacing: 2,
                 children: [
-                  Text(widget.name, style: const TextStyle(fontSize: 16, fontWeight: .w600)),
-                  Semantics(
-                    liveRegion: true,
-                    child: Text(
+                  Text(widget.name, style: const .new(fontSize: 16, fontWeight: .w600)),
+                  Div(
+                    semantics: .new(properties: .new(liveRegion: true)),
+                    child: // RTL 下镜像操作顺序，但保留中文数量与单位的读序。
+                    Text(
                       '${widget.count} 张 · $status',
-                      // RTL 下镜像操作顺序，但保留中文数量与单位的读序。
-                      textDirection: .ltr,
-                      style: TextStyle(color: theme.currentColor.withValues(alpha: .72)),
+                      style: .new(color: theme.currentColor.withValues(alpha: .72), direction: .ltr),
                     ),
                   ),
                 ],

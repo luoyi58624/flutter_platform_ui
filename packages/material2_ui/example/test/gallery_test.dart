@@ -1,16 +1,16 @@
 import 'dart:io';
 
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
 import 'package:material2_ui/material2_ui.dart';
 
+import 'support/gallery_find.dart';
 import 'support/evidence.dart';
 
 void main() {
   Evidence.enableShadows();
-  setUpAll(Evidence.loadFonts);
   final filter = RegExp(Platform.environment['UI_CASES'] ?? '.');
   final stress = Platform.environment['UI_STRESS'] == '1';
   if (filter.hasMatch('overview')) {
@@ -20,7 +20,7 @@ void main() {
       await Evidence.save(tester, key, 'm2-desktop');
       await tester.tap(find.byKey(const Key('save')));
       await tester.pump();
-      expect(find.text('已保存 1 次'), findsOneWidget);
+      expect(GalleryFind.text('已保存 1 次'), findsOneWidget);
       await tester.pump(const Duration(seconds: 2));
       await tester.pump(const Duration(milliseconds: 400));
       await tester.tap(find.byKey(const Key('popup')));

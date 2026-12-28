@@ -14,13 +14,13 @@
 
 ## 顶栏更多菜单
 
-在「操作 → [更多菜单](lib/src/examples/more_button.dart)」里打开顶栏三点。两行的勾选状态、顶栏标题和实际按钮实现一起切换，计数保留。只有对照示例需要直接依赖官方 `material_ui`；使用 `M2MoreButton` 本身只需 `material2_ui`。
+在「操作 → [更多菜单](lib/src/examples/more_button.dart)」里打开顶栏三点。两行分别切换 M2 UI 和 Material UI 两种按钮外观。两套配色和圆角都使用同一组 M2Button，保留点击次数，不加载官方按钮。
 
 ![浅色更多菜单](screenshots/m2-more.png)
 
-[暗色](screenshots/m2-more-dark.png) · [切换到 Material UI](screenshots/m2-more-switched.png) · [320 宽、RTL、1.5 倍字号](screenshots/m2-more-large-rtl.png) · [交互与几何测试](test/more_button_example_test.dart)
+[手机实际宽度](screenshots/m2-more-mobile.png) · [暗色](screenshots/m2-more-dark.png) · [切换到 Material UI 配色](screenshots/m2-more-switched.png) · [320 宽、RTL、1.5 倍字号](screenshots/m2-more-large-rtl.png) · [交互与几何测试](test/more_button_example_test.dart)
 
-390 宽预览的菜单右侧、上侧各留 4，面板 196 × 112，文字起边 16，勾选框中心距末端 40。画廊随附 Flutter SDK 的 Roboto Regular、Medium 和 [Apache 2.0 许可](assets/roboto/LICENSE.txt)，不把系统中文字体替换成 Roboto。画廊外的应用可自行提供字体。
+常规字号下，桌面和手机的菜单都按内容定宽，不随按钮列数铺满预览。面板 196 × 112，顶边和末端各留 4（RTL 靠左），文字起边 16，勾选框中心距末端 40。菜单宽度可随文字实际宽度增加。
 
 ## 查看与复制示例代码
 
@@ -28,24 +28,13 @@
 
 每段都是一个 Dart 库，不是带 `main()` 的完整应用。放到已按[应用入口](lib/main.dart)注册 `ComponentProvider(components: const M2Components(), …)` 和本地化的工程中，使用对应的示例组件即可。复制时会把示例私有导入换成公开导入，并在末尾补齐用到的卡片或加载辅助组件。不同示例请分文件保存。
 
-[源码面板](lib/src/widgets/demo_code.dart)按需读取应用内打包的真实示例文件，不请求仓库。更新了资源声明的旧进程需先停止，在本目录执行 `flutter pub get` 并重新 `flutter run`；仅热重载不能保证资源同步。Web 首次展开时才加载本地 [Roboto Mono](https://github.com/google/fonts/tree/main/ofl/robotomono)（[OFL 授权](assets/web/RobotoMono-OFL.txt)）。
+[源码面板](lib/src/widgets/demo_code.dart)按需读取应用内打包的真实示例文件，不请求仓库。更新了资源声明的旧进程需先停止，在本目录执行 `flutter pub get` 并重新 `flutter run`；仅热重载不能保证资源同步。
 
-## 仅访问本地服务器的 Web 验收
+## Web 验收
 
-执行 `flutter build web --release --no-tree-shake-icons --no-web-resources-cdn`，在 `build/web` 启动静态 HTTP 服务。首次访问时只允许该站点的请求，禁用缓存；仅断开已加载页面的网络不能检验首帧。检查标题「组件总览」、侧栏、弹出菜单，以及窄屏抽屉搜索「树」。浏览器应从本站加载 CanvasKit、Roboto、MaterialIcons 和 Gallery SC，中文不应出现缺字框。部署到子目录需传相应的 `--base-href`。
+执行 `flutter build web --release --no-tree-shake-icons`，在 `build/web` 启动静态 HTTP 服务。检查标题「组件总览」、侧栏、弹出菜单、日期选择和窄屏抽屉搜索「树」。部署到子目录需传相应的 `--base-href`。
 
-打开「日期选择」后还要检查[月份与星期](screenshots/m2-date-web-offline.png)，再切换到年份网格。标题正常并不代表月历继承了宿主字体；各层都不应出现缺字框或向站外请求字体。
-
-同站点冷启动：[原先的缺字框](screenshots/m2-web-before.png) → [中文首屏](screenshots/m2-web-local.png) → [360 宽抽屉搜索「树」后按回车](screenshots/m2-web-tree.png)。首屏项目名称输入框居中时可能落在半像素，示例只为它开启边界像素对齐，不让所有列表节点承担祖先变换的计算成本。
-
-Gallery SC 是 [Noto Sans SC](https://github.com/google/fonts/tree/main/ofl/notosanssc) 的改名子集，保留 400–700 字重，[授权及版权说明](assets/web/OFL.txt)随资源发布。只随示例 Web 构建分发，不改变组件库或原生应用字体。它覆盖仓库内的示例文案，不替代通用输入字体；输入字集以外的内容仍可能触发引擎网络回退。这不是对无服务器离线启动的承诺。
-
-更新中文文案后，在本目录用已安装 `fonttools==4.55.3` 的 Python 环境检查；缺字时使用[原始可变字体](https://raw.githubusercontent.com/google/fonts/main/ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf)重新生成，工具会校验源文件 SHA-256。构建应用不需要 Python。
-
-```sh
-python tool/subset_gallery.py --check
-python tool/subset_gallery.py /path/to/NotoSansSC.ttf
-```
+组件和画廊都不指定正文字族。默认构建的 `build/web/assets/FontManifest.json` 只有 Material 图标。若加 `--no-web-resources-cdn` 将引擎资源放在本地，当前 Flutter SDK 会自行附带一份 Roboto 作为默认回退。这不保证离线时所有中文字符都能显示。
 
 ## 波纹边界回归
 
@@ -134,21 +123,21 @@ foreach ($kind in 'table','tree','folders','paths') {
 
 在示例目录运行 `flutter test`。默认不写图片，不依赖系统字体。每个示例都在 1240×920 浅色和 360×844 深色 RTL、1.15 倍字号下挂载并卸载，检查构建、布局和延迟异常；总览另测抽屉、返回、主题、消息和菜单开闭。截图供人工复核，不是跨字体的逐像素 golden。
 
-导出真实渲染的截图时，设置一个现有的任务临时目录和本机字体路径（以下为 PowerShell，只读取本机中文字体与 SDK 图标）：
+常规 `flutter test` 使用测试字形，适合验证交互和布局，不用它验收字形和图标。要在 Windows 上复现上方的菜单截图，在示例目录单独打开 PowerShell，先构建测试入口，再用 SDK 自带的 `flutter_tester` 离屏绘制。这样不启动桌面窗口，正文使用运行环境的默认字体。模拟 Android 视口只能校验尺寸与布局，真机字形仍需在相应设备复核。
 
 ```powershell
-$env:UI_CAPTURE_DIR = Read-Host '本次任务的截图目录'
-$env:UI_FONT = 'C:\Windows\Fonts\msyh.ttc'
-$flutterBin = Split-Path (Get-Command flutter).Source
-$env:UI_ICONS = Join-Path $flutterBin 'cache\artifacts\material_fonts\MaterialIcons-Regular.otf'
-$env:UI_CASES = '^(overview|menu|more_button|button)$'
-flutter test --no-pub test/gallery_test.dart
-flutter test --no-pub test/more_button_example_test.dart
-
-# 超窄大字：320×760、深色 RTL、1.5 倍字号
-$env:UI_STRESS = '1'
-$env:UI_CASES = '^(slider|switch|checkbox)$'
-flutter test --no-pub test/gallery_test.dart
+$env:UI_CAPTURE_DIR = Read-Host '保存 PNG 的已有目录（绝对路径）'
+$engine = Join-Path (Split-Path (Get-Command flutter).Source) 'cache/artifacts/engine/windows-x64'
+$bundle = Join-Path $env:TEMP ('ui-capture-' + [guid]::NewGuid())
+$entry = 'test/more_button_example_test.dart'
+flutter build bundle --debug --no-pub --target-platform=windows-x64 --target="$entry" --asset-dir="$bundle"
+if ($LASTEXITCODE) { throw '构建失败' }
+$env:FLUTTER_TEST = 'true'
+& "$engine/flutter_tester.exe" --disable-vm-service --enable-checked-mode --non-interactive `
+  --enable-software-rendering --skia-deterministic-rendering --icu-data-file-path="$engine/icudtl.dat" `
+  --packages=../../../.dart_tool/package_config.json --flutter-assets-dir="$bundle" "$bundle/kernel_blob.bin"
 ```
+
+截图保存在指定目录，`$bundle` 只含本次的临时构建产物，验收后可清理。要导出画廊单页，将 `$entry` 改为 `'test/gallery_test.dart'`，运行前设置 `$env:UI_CASES = '^switch$'`；另设 `$env:UI_STRESS = '1'` 可复核 320×760、深色 RTL、1.5 倍字号。
 
 `UI_CASES` 只筛选 `gallery_test.dart` 中的示例 id，未指定时运行全部。`UI_STRESS=1` 在单页检查中只运行大字档。交互帧由表中各独立测试导出；比较旧输入框的图片来自修复前，不能用修复后版本重新生成。建议在单独的 PowerShell 窗口中执行，关闭窗口后不会影响其他测试进程。

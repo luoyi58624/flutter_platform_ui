@@ -1,6 +1,6 @@
-import 'package:core_widgets/cores.dart' show Div, ScrollDriver;
+import 'package:core_widgets/cores.dart' show Div, Positioned, ScrollDriver, Stack;
 import 'package:core_widgets/style.dart' as core show Style, LinearGradient, BoxShadow;
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 
 import '../controls/command.dart';
 import '../controls/skin.dart';
@@ -22,7 +22,7 @@ class const WinFlyoutSurface({
     final background = color ?? Color(dark ? 0xff242424 : 0xfff3f3f3);
     assert(tintOpacity >= 0 && tintOpacity <= 1);
     final ink = Color(dark ? 0xffffffff : 0xff141414);
-    // 同时向内核文字与已有的外部子树传递面板前景色；模糊只采样本盒。
+    // 前景、图标和文字共用一份级联样式，模糊只采样本盒。
     return Div(
       style: .new(
         color: ink,
@@ -34,13 +34,7 @@ class const WinFlyoutSurface({
         clipBehavior: .hardEdge,
         backdropFilter: translucent ? const .new(blur: 18) : null,
       ),
-      child: IconTheme.merge(
-        data: IconThemeData(color: ink),
-        child: DefaultTextStyle.merge(
-          style: TextStyle(color: ink, fontSize: 14),
-          child: child,
-        ),
-      ),
+      child: child,
     );
   }
 }
@@ -77,14 +71,16 @@ class const WinTaskbar({
   final Color? color,
   final ScrollDriver? controller,
 }) extends StatelessWidget {
-  Widget _items(Color ink, double extent) {
+  Widget _items(BuildContext context, Color ink, double extent) {
     final vertical = edge.vertical;
     return Stack(
       fit: StackFit.expand,
       children: [
         ?background,
-        Align(
-          alignment: vertical ? Alignment.topCenter : AlignmentDirectional.centerStart,
+        Div(
+          style: .new(
+            alignment: vertical ? .topCenter : AlignmentDirectional.centerStart.resolve(Directionality.of(context)),
+          ),
           child: WinScrollStrip(
             label: '任务栏',
             foreground: ink,
@@ -135,23 +131,17 @@ class const WinTaskbar({
                 )
               : null,
         ),
-        child: IconTheme.merge(
-          data: IconThemeData(color: ink),
-          child: DefaultTextStyle.merge(
-            style: TextStyle(color: ink, fontSize: 12),
-            child: _BarScope(
-              edge: edge,
-              compact: compact,
-              child: Flex(
-                direction: edge.axis,
-                crossAxisAlignment: .stretch,
-                children: [
-                  ?leading,
-                  Expanded(child: _items(ink, extent)),
-                  ?trailing,
-                ],
-              ),
-            ),
+        child: _BarScope(
+          edge: edge,
+          compact: compact,
+          child: Flex(
+            direction: edge.axis,
+            crossAxisAlignment: .stretch,
+            children: [
+              ?leading,
+              Expanded(child: _items(context, ink, extent)),
+              ?trailing,
+            ],
           ),
         ),
       ),
@@ -185,7 +175,7 @@ class const WinTaskButton({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final ink = DefaultTextStyle.of(context).style.color ?? const Color(0xffffffff);
+    final ink = Div.maybeOf(context)?.textStyle.color ?? const Color(0xffffffff);
     final bar = context.dependOnInheritedWidgetOfExactType<_BarScope>();
     final edge = bar?.edge ?? WinTaskbarEdge.bottom;
     final inset = active ? 0.0 : 4.0;
@@ -224,7 +214,10 @@ class const WinTaskButton({
                   top: edge.vertical ? null : 1,
                   height: edge.vertical ? 1 : null,
                   width: edge.vertical ? null : 1,
-                  child: IgnorePointer(child: ColoredBox(color: fill.withValues(alpha: .32))),
+                  child: Div(
+                    style: .new(pointerEvents: .ignore),
+                    child: Div(style: .new(bgColor: fill.withValues(alpha: .32))),
+                  ),
                 ),
               if (running)
                 Positioned(
@@ -250,7 +243,10 @@ class const WinTaskButton({
                       : null,
                   width: edge.vertical ? 3 : null,
                   height: edge.vertical ? null : 3,
-                  child: IgnorePointer(child: ColoredBox(color: indicator ?? Color(light ? 0xff76b9ed : 0xff0078d4))),
+                  child: Div(
+                    style: .new(pointerEvents: .ignore),
+                    child: Div(style: .new(bgColor: indicator ?? .new(light ? 0xff76b9ed : 0xff0078d4))),
+                  ),
                 ),
             ],
           ),

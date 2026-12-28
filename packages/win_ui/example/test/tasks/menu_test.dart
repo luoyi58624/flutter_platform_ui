@@ -6,10 +6,8 @@ import 'package:win_example/src/ui.dart' show FocusManager;
 import 'package:win_ui/win_ui.dart';
 
 import '../support/desktop.dart';
-import '../support/evidence.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   final windows = TargetPlatformVariant({.windows});
   for (final resources in [false, true]) {
     final app = resources ? DeskApp.resources : DeskApp.tasks;

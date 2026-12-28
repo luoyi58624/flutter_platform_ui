@@ -4,7 +4,7 @@ import 'package:core_widgets/cores.dart' as core show Div, Semantics;
 import 'package:core_widgets/event.dart' show Event;
 import 'package:core_widgets/style.dart' as skin show Border, Style;
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 
 import 'command.dart';
 import 'skin.dart';
@@ -203,8 +203,8 @@ class _PaletteState extends State<WinColorPalette> {
           ),
           child: !selected
               ? null
-              : Align(
-                  alignment: AlignmentDirectional.topEnd,
+              : core.Div(
+                  style: .new(alignment: AlignmentDirectional.topEnd.resolve(Directionality.of(context))),
                   child: Padding(
                     padding: EdgeInsets.all(math.min(4, size * .09)),
                     child: WinIcon(.check, color: contrast, size: math.min(15, size * .58)),
@@ -239,10 +239,12 @@ class _PaletteState extends State<WinColorPalette> {
           _columnCount = box.hasBoundedWidth
               ? ((box.maxWidth + widget.gap) / (size + widget.gap)).floor().clamp(1, count)
               : count;
-          return Align(
-            alignment: AlignmentDirectional.centerStart,
-            widthFactor: 1,
-            heightFactor: 1,
+          return core.Div(
+            style: .new(
+              alignment: AlignmentDirectional.centerStart.resolve(Directionality.of(context)),
+              widthFactor: 1,
+              heightFactor: 1,
+            ),
             child: SizedBox(
               width: _columnCount * (size + widget.gap) - widget.gap,
               child: Wrap(

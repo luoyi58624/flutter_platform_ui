@@ -6,13 +6,10 @@ import 'package:win_example/src/settings/catalog.dart';
 import 'package:win_example/src/tasks/model.dart';
 import 'package:win_example/src/ui.dart';
 
-import '../support/evidence.dart';
 import '../support/labels.dart';
 import 'fixture.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
-
   test('流量按连接和计费切换点分段统计，断开期间不增长，清除历史不重计之前的数据', () {
     var now = DateTime(2026, 12, 12, 12);
     void advance() => now = now.add(const Duration(seconds: 10));

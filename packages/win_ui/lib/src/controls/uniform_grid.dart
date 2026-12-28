@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 
 /// 有界区域内的等分网格。按行布局，不另外建立可滚动视口；末行不足时保留空位。
 ///

@@ -513,7 +513,6 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
           options: ControlSkin.nativeEdges,
           bgColor: s.paper,
           border: .all(borderColor: _active ? s.hotEdge : s.editEdge),
-          fontFamily: s.controlFamily,
           fontSize: s.controlFontSize,
           lineHeight: 1.3,
         ),

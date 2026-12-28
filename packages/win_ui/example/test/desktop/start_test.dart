@@ -10,11 +10,9 @@ import 'package:win_example/src/desktop/session.dart';
 import 'package:win_ui/win_ui.dart';
 
 import '../support/desktop.dart';
-import '../support/evidence.dart';
 import '../support/labels.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   test('固定项在 700 次跨组移动、增删、重排后没有重复、空组和失效尺寸', () {
     final pins = StartPins();
     final random = Random(1037);

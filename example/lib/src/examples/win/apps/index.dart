@@ -31,14 +31,7 @@ class _Programs {
       size: size,
       child: Div(
         key: ValueKey('app-${entry.name}'),
-        style: const Style(
-          width: '100%',
-          height: '100%',
-          fontSize: 13,
-          fontFamily: 'Segoe UI',
-          fontFamilyFallback: ['Microsoft YaHei UI', 'Microsoft YaHei'],
-          clipBehavior: Clip.hardEdge,
-        ),
+        style: const .new(width: '100%', height: '100%', fontSize: 13, clipBehavior: .hardEdge),
         child: _build(entry),
       ),
     );

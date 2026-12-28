@@ -1,13 +1,15 @@
 import 'dart:io';
 
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/cores.dart' show DocsSelection;
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
 import 'package:m2_example/src/widgets/demo_code.dart';
 import 'package:material2_ui/material2_ui.dart' show ScrollScope, M2IconButton, M2Button;
 
+import 'support/gallery_find.dart';
 import 'support/evidence.dart';
 
 /// 与 flutter test --no-test-assets 兼容，读取实际示例而非伪造代码文本。
@@ -25,9 +27,8 @@ class _Files extends CachingAssetBundle {
 
 void main() {
   Evidence.enableShadows();
-  setUpAll(Evidence.loadFonts);
   Finder toggle(String path) => find.byKey(ValueKey('code-toggle:$path'));
-  final panel = find.byType(SelectableRegion);
+  final panel = find.byType(DocsSelection);
   final copy = find.byKey(const ValueKey('code-copy'));
 
   test('每个详情和概览都来自实际演示文件，复制结果不依赖画廊的私有路径', () async {
@@ -43,8 +44,11 @@ void main() {
     for (final path in paths) {
       final source = await DemoSource.load(files, path);
       expect(source, contains("import 'package:material2_ui/material2_ui.dart';"), reason: path);
-      expect(source, isNot(contains('widgets/')), reason: path);
+      expect(source, isNot(contains(RegExp(r'''import ['"][.\w/]*widgets/'''))), reason: path);
       expect(source, isNot(contains('package:m2_example/')));
+      expect(source, isNot(contains('package:flutter/widgets.dart')));
+      expect(source, isNot(contains('package:material_ui/')));
+      expect(source, contains('package:core_widgets/flutter_widgets.dart'));
       expect(
         source,
         contains(File(path).readAsStringSync().replaceAll('\r\n', '\n').split('class ').last.trim()),
@@ -103,7 +107,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.getTopLeft(first), origin);
     expect(files.reads, ['lib/src/previews/button.dart']);
-    expect(find.text('button.dart'), findsOneWidget);
+    expect(GalleryFind.text('button.dart'), findsOneWidget);
     expect(panel, findsOneWidget);
     await tester.tap(second);
     await tester.pumpAndSettle();
@@ -113,9 +117,9 @@ void main() {
     await Evidence.save(tester, key, 'm2-code-overview');
     await tester.tap(first);
     await tester.pumpAndSettle();
-    expect(find.text('已保存 1 次'), findsOneWidget);
-    expect(find.text('input.dart'), findsOneWidget);
-    expect(find.text('button.dart'), findsNothing);
+    expect(GalleryFind.text('已保存 1 次'), findsOneWidget);
+    expect(GalleryFind.text('input.dart'), findsOneWidget);
+    expect(GalleryFind.text('button.dart'), findsNothing);
     await tester.tap(second);
     await tester.pumpAndSettle();
     for (final name in ['switch', 'popup_menu']) {
@@ -126,7 +130,7 @@ void main() {
       await tester.tap(handle);
       await tester.pumpAndSettle();
       expect(tester.getTopLeft(handle), anchor);
-      expect(find.text('$name.dart'), findsOneWidget);
+      expect(GalleryFind.text('$name.dart'), findsOneWidget);
       expect(copy.hitTestable(), findsOneWidget);
       await tester.tap(handle);
       await tester.pumpAndSettle();
@@ -154,7 +158,7 @@ void main() {
     expect(find.byType(DemoCode), findsNWidgets(2));
     await tester.tap(toggle(path));
     await tester.pumpAndSettle();
-    expect(find.text('button.dart'), findsOneWidget);
+    expect(GalleryFind.text('button.dart'), findsOneWidget);
     await tester.tap(copy);
     await tester.pumpAndSettle();
     expect(clipboard, await DemoSource.load(files, path));
@@ -228,8 +232,8 @@ void main() {
     await tabTo(toggle(states), 3);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
-    expect(find.text('switch_states.dart'), findsOneWidget);
-    expect(find.text('switch.dart'), findsNothing);
+    expect(GalleryFind.text('switch_states.dart'), findsOneWidget);
+    expect(GalleryFind.text('switch.dart'), findsNothing);
     expect(files.reads.where((name) => name == states), hasLength(1));
   });
 

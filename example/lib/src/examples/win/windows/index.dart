@@ -4,7 +4,14 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
-import 'package:flutter/rendering.dart' hide Border, BoxShadow;
+import 'package:flutter/rendering.dart'
+    show
+        ContainerBoxParentData,
+        ContainerRenderObjectMixin,
+        RenderBoxContainerDefaultsMixin,
+        PipelineOwner,
+        BoxHitTestResult,
+        PaintingContext;
 
 part 'controller.dart';
 part 'frame.dart';

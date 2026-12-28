@@ -4,7 +4,6 @@ import 'package:material2_ui/src/core.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
-import 'package:flutter/widgets.dart' show ColoredBox;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material2_ui/material2_ui.dart';
 
@@ -19,9 +18,11 @@ void main() {
       .first;
   final lines = find.descendant(
     of: find.byWidgetPredicate((w) => w is M2ButtonGroup),
-    matching: find.byType(ColoredBox),
+    matching: find.byWidgetPredicate(
+      (w) => w is Div && w.style?.pointerEvents == .ignore && w.style?.bgColor != null && w.child == null,
+    ),
   );
-  List<Color> seams(WidgetTester tester) => tester.widgetList<ColoredBox>(lines).map((w) => w.color).toList();
+  List<Color> seams(WidgetTester tester) => tester.widgetList<Div>(lines).map((w) => w.style!.bgColor!).toList();
 
   testWidgets('普通 36 高/64 最小宽，图标 48 宽/24 大小，整组 6 圆角裁剪', (tester) async {
     await tester.pumpWidget(
@@ -129,8 +130,8 @@ void main() {
         M2TestHost.build(
           RepaintBoundary(
             key: key,
-            child: ColoredBox(
-              color: const Color(0xffffffff),
+            child: Div(
+              style: const .new(bgColor: .new(0xffffffff)),
               child: M2ButtonGroup<int>(axis: axis, items: items.take(count).toList()),
             ),
           ),

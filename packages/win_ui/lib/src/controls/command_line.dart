@@ -1,9 +1,10 @@
 import 'dart:math' as math;
 
+import 'package:core_widgets/cores.dart' show Div, Text, TextPainter;
 import 'package:core_widgets/base_widgets.dart' show Input, InputState;
 import 'package:core_widgets/style.dart' show CaretStyle, Style;
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 
 import 'skin.dart';
 
@@ -160,15 +161,9 @@ class _Line extends InputState {
     final color = field.color ?? ControlSkin.of(context).ink;
     final size = field.fontSize;
     final scaler = MediaQuery.textScalerOf(context);
-    final font = TextStyle(fontFamily: 'Consolas', fontSize: size, color: color, height: 1.25);
-    _line = Style(
-      width: '100%',
-      fontSize: size,
-      fontFamily: 'Consolas',
-      lineHeight: 1.25,
-      color: color,
-      padding: EdgeInsets.zero,
-    );
+    final font = Style(fontSize: size, color: color, lineHeight: 1.25);
+    _line = font.copyWith(width: '100%', padding: EdgeInsets.zero);
+    final labelStyle = Style.toTextStyle(font);
     _caret = CaretStyle(
       width: scaler.scale(size) * .48,
       height: 2,
@@ -183,7 +178,7 @@ class _Line extends InputState {
         builder: (context, box) {
           final label = Text(field.prompt, style: font);
           final painter = TextPainter(
-            text: TextSpan(text: field.prompt, style: DefaultTextStyle.of(context).style.merge(font)),
+            text: TextSpan(text: field.prompt, style: Div.maybeOf(context)?.textStyle.merge(labelStyle) ?? labelStyle),
             textScaler: scaler,
             textDirection: TextDirection.ltr,
           )..layout();

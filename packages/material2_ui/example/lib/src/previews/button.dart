@@ -1,4 +1,5 @@
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/cores.dart' show Text;
 import 'package:material2_ui/material2_ui.dart';
 
 /// 主按钮保存，描边按钮重置，文字按钮查看更多。
@@ -43,8 +44,7 @@ class _ButtonPreviewState extends State<ButtonPreview> {
         ),
         Text(
           _saves == 0 ? '点击按钮查看波纹与消息反馈' : '已保存 $_saves 次',
-          textDirection: .ltr,
-          style: TextStyle(color: muted, fontSize: 13),
+          style: .new(color: muted, fontSize: 13, direction: .ltr),
         ),
       ],
     );

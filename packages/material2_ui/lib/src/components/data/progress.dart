@@ -1,5 +1,4 @@
 import 'package:material2_ui/src/core.dart';
-import 'package:flutter/widgets.dart' as flutter show Semantics;
 
 import '../../theme.dart';
 
@@ -77,9 +76,8 @@ class M2Progress extends StatelessWidget {
     final surface = (shape == .line ? Style(height: 4, borderRadius: .circular(2)) : Style(width: 40, height: 40))
         .merge(theme.getVar<Style>(M2Progress))
         .merge(style);
-    return flutter.Semantics(
-      label: semanticLabel,
-      value: amount == null ? null : '${(amount / total * 100).round()}%',
+    return Div(
+      semantics: .new(label: semanticLabel, value: amount == null ? null : '${(amount / total * 100).round()}%'),
       child: Progress(
         shape: shape,
         reverse: shape == .line && Directionality.maybeOf(context) == .rtl,

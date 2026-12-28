@@ -123,10 +123,10 @@ cmake --build build/windows/x64 --config Release --target win_host_tests
 
 新增演示时，从 [ui.dart](lib/src/ui.dart) 导入基础布局和内核控件，不从 Flutter 整包绕回 `core_widgets` 的 `hide` 列表。到 [catalog.dart](lib/src/controls/catalog.dart) 登记入口和可检索的公开类型；在 `packages/win_ui` 运行 `flutter test test/example_imports_test.dart` 检查目录和导入规则。
 
-重点复核[快速访问行对齐](test/explorer/alignment_test.dart)和[进程名称、图标、末列边界](test/tasks/process_test.dart)。离屏导出时将 `UI_CAPTURE_DIR` 指向已有输出目录，`UI_FONT` 指向可读取的中文字体，`UI_LATIN` 和 `UI_MONO` 分别指定西文和等宽字体。`UI_CAPTURE_RATIO` 控制导出倍率，不改变逻辑布局。
+重点复核[快速访问行对齐](test/explorer/alignment_test.dart)和[进程名称、图标、末列边界](test/tasks/process_test.dart)。离屏导出时将 `UI_CAPTURE_DIR` 指向已有输出目录。`UI_CAPTURE_RATIO` 控制导出倍率，不改变逻辑布局。
 
 ### 项目资料库回归
 
 `flutter test` 运行 [交互、布局与换肤测试](test/explorer_test.dart)。测试窗口覆盖 320–1190 逻辑像素，断点组使用 1.3 倍字号，窄屏三级菜单另测 1.5 倍。截图来自 Flutter 渲染树，不是系统窗口截图。
 
-可选实字体截图：按 [截图复核方法](../../material2_ui/example/README.md#截图复核) 设置相同的环境变量，改用 `$env:UI_CASES = '^(win7|win10|switch|phone|resize)$'` 再运行测试。
+需要按系统默认字体离屏复核时，在本示例目录使用[截图复核命令](../../material2_ui/example/README.md#截图复核)，将 `$entry` 改为 `'test/explorer_test.dart'`。运行前设置 `$env:UI_CASES = '^phone$'` 复现窄屏菜单；其他可选用例有 `win7`、`win10`、`switch`、`resize`。

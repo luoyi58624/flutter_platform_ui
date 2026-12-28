@@ -110,10 +110,7 @@ class _RichSample extends State<RichSample> {
                   onPressed: () => _command((s) => s.toggle(effect.key)),
                   child: Text(
                     effect.value.$1,
-                    style: const WinTextFormat()
-                        .withEffect(effect.key, true)
-                        .style
-                        .copyWith(fontFamily: 'Times New Roman', fontSize: 16),
+                    style: const WinTextFormat().withEffect(effect.key, true).style.copyWith(fontSize: 16),
                   ),
                 ),
               WinCommandButton(key: const ValueKey('rich-font'), onPressed: _choose, child: '字体…'),
@@ -130,41 +127,37 @@ class _RichSample extends State<RichSample> {
             ],
           ),
           document!,
-          DemoLine(
-            '${format.family ?? 'Microsoft YaHei UI'}    $points 磅    ·    ${field?.selection.isCollapsed != false ? '插入' : '选区'}',
-          ),
+          DemoLine('$points 磅    ·    ${field?.selection.isCollapsed != false ? '插入' : '选区'}'),
         ],
       );
     },
   );
 }
 
-/// 字体候选常驻，字体对话框仅在确认时提交，预览与写字板共用字符格式。
+/// 常用字号直接预览。对话框仅在确认时提交，与写字板共用字符格式。
 class const FontSample({super.key}) extends StatefulWidget {
   @override
   State<FontSample> createState() => _FontSample();
 }
 
 class _FontSample extends State<FontSample> {
-  static const _default = WinTextFormat(family: 'Microsoft YaHei UI', size: 24);
+  static const _default = WinTextFormat(size: 24);
   static const _examples = ['湖畔的清晨', 'Aa Bb Cc 123', 'The quick brown fox', '清晨 08:30  Morning'];
   static final _options = <SelectOption<String>>[
-    for (final family in WinFontDialog.families)
-      .new(
-        value: family,
-        label: Text(
-          family,
-          style: .new(fontFamily: family, maxLines: 1, textOverflow: .ellipsis),
-        ),
-      ),
+    for (final pt in [8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 36, 48, 72]) .new(value: '$pt'),
   ];
   WinTextFormat _style = _default;
-  String _query = _default.family!;
+  String _query = _points(_default);
   String _sample = _examples.first;
+
+  static String _points(WinTextFormat format) {
+    final pt = format.size! * .75;
+    return pt == pt.round() ? pt.round().toString() : pt.toStringAsFixed(2);
+  }
 
   void _apply(WinTextFormat format) => setState(() {
     _style = format;
-    _query = format.family!;
+    _query = _points(format);
   });
 
   Future<void> _choose() async {
@@ -183,16 +176,16 @@ class _FontSample extends State<FontSample> {
           crossAxisAlignment: .stretch,
           spacing: 5,
           children: [
-            const Text('字体名称'),
+            const Text('字号（磅）'),
             WinSimpleComboBox(
               value: _query,
               options: _options,
               height: 200,
-              semanticLabel: '字体名称',
+              semanticLabel: '字号（磅）',
               onChanged: (v) => setState(() {
                 _query = v;
-                final name = WinFontDialog.families.where((n) => n.toLowerCase() == v.toLowerCase()).firstOrNull;
-                if (name != null) _style = _style.withFont(name, _style.size);
+                final pt = double.tryParse(v);
+                if (pt != null && pt >= 1 && pt <= 144) _style = _style.withFont(null, pt / .75);
               }),
             ),
           ],
@@ -223,7 +216,7 @@ class _FontSample extends State<FontSample> {
                 child: Text(_sample, key: const ValueKey('font-sample'), style: _style.style),
               ),
             ),
-            DemoLine('${_style.family}   ·   ${(_style.size! * .75).toStringAsFixed(1)} 磅'),
+            DemoLine('${(_style.size! * .75).toStringAsFixed(1)} 磅'),
           ],
         ),
       ),

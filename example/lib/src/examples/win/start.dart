@@ -60,8 +60,6 @@ class _StartMenuState extends State<_StartMenu> {
         height: height,
         bgColor: const Color(0xff202020),
         color: const Color(0xffffffff),
-        fontFamily: 'Segoe UI',
-        fontFamilyFallback: const ['Microsoft YaHei UI', 'Microsoft YaHei'],
         fontSize: 12,
         userSelect: .none,
         clipBehavior: .hardEdge,

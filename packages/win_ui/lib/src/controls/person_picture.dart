@@ -1,5 +1,6 @@
+import 'package:core_widgets/cores.dart' show Div, Text;
 import 'package:core_widgets/base_widgets.dart' show Badge;
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 
 import 'skin.dart';
 import 'symbol.dart';
@@ -60,35 +61,32 @@ class const WinPersonPicture({
     final color = background ?? Color(skin.dark ? 0xff515151 : 0xffdedede);
     final ink = foreground ?? Color(color.computeLuminance() > .32 ? 0xff222222 : 0xffffffff);
     final letters = _letters;
-    return Semantics(
-      image: true,
-      label: name,
-      excludeSemantics: name != null,
-      child: ClipOval(
-        child: ColoredBox(
-          color: color,
-          child: SizedBox.square(
-            dimension: size,
-            child:
-                image ??
-                Center(
-                  child: letters.isEmpty
-                      ? WinIcon(group ? .people : .person, size: size * .58, color: ink)
-                      : Padding(
-                          padding: EdgeInsets.all(size * .12),
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              letters,
-                              maxLines: 1,
-                              style: TextStyle(color: ink, fontSize: size * .4, height: 1),
-                            ),
-                          ),
-                        ),
+    final content =
+        image ??
+        Center(
+          child: letters.isEmpty
+              ? WinIcon(group ? .people : .person, size: size * .58, color: ink)
+              : Padding(
+                  padding: .all(size * .12),
+                  child: FittedBox(
+                    fit: .scaleDown,
+                    child: Text(
+                      letters,
+                      style: .new(color: ink, fontSize: size * .4, lineHeight: 1, maxLines: 1),
+                    ),
+                  ),
                 ),
-          ),
-        ),
+        );
+    return Div(
+      semantics: .new(image: true, label: name),
+      style: .new(
+        width: size,
+        height: size,
+        bgColor: color,
+        clipBehavior: .antiAlias,
+        borderRadius: .circular(size / 2),
       ),
+      child: name == null ? content : ExcludeSemantics(child: content),
     );
   }
 }

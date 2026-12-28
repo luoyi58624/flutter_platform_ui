@@ -83,6 +83,20 @@ void main() {
     return x > y ? x / y : y / x;
   }
 
+  testWidgets('20dp 滑钮有紧贴的软投影，不应在下方拖出长尾', (t) async {
+    final previous = debugDisableShadows;
+    try {
+      debugDisableShadows = false;
+      await t.pumpWidget(scene());
+      await t.pumpAndSettle();
+      final px = await sample(t, scale: 3);
+      expect(px(0, 12).r, lessThan(.98));
+      expect(px(0, 20).r, greaterThan(.99));
+    } finally {
+      debugDisableShadows = previous;
+    }
+  });
+
   testWidgets('默认 M2 与旧版一致：圆心到边缘没有描边，轨道按 32% / 54% 混色', (t) async {
     for (final (bg, on, knob, ink) in const [
       (paper, false, Color(0xfffafafa), Color(0xff232137)),

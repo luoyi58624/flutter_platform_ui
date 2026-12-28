@@ -1,6 +1,6 @@
 import 'package:core_widgets/cores.dart' show EventEngin;
 import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 
 /// Windows 鼠标拖放源，与 [DragTarget] 配对使用。默认不抢触摸滚动、右键菜单或中键命令。
 ///

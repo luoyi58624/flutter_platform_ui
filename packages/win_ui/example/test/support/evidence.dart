@@ -1,28 +1,14 @@
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart' show OffsetLayer, RenderRepaintBoundary;
-import 'package:flutter/services.dart' show AssetManifest, FontLoader, rootBundle;
+import 'package:flutter/services.dart' show AssetManifest, rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_example/src/ui.dart';
 
-/// Optional real-font evidence. Without the environment variables these are ordinary widget tests.
+/// 可选的截图留证。只有指定输出目录时才保存当前画面。
 abstract final class Evidence {
   static final _dir = Platform.environment['UI_CAPTURE_DIR'];
-  static Future<void> loadFonts() async {
-    if (_dir == null) return;
-    final font = Platform.environment['UI_FONT']!;
-    for (final name in ['Microsoft YaHei', 'Microsoft YaHei UI', 'Roboto', 'Segoe UI', 'Consolas']) {
-      final path = switch (name) {
-        'Segoe UI' => Platform.environment['UI_LATIN'] ?? font,
-        'Consolas' => Platform.environment['UI_MONO'] ?? font,
-        _ => font,
-      };
-      final data = await File(path).readAsBytes();
-      await (FontLoader(name)..addFont(Future.value(ByteData.sublistView(data)))).load();
-    }
-  }
 
   /// 在真实异步区预热桌面素材，避免首次截图早于图标解码完成。
   static Future<void> desktopAssets(WidgetTester tester) async {

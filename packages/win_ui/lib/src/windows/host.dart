@@ -56,7 +56,7 @@ class _HostState extends State<WinWindowHost> with TickerProviderStateMixin {
 
   /// 子控件先收到按下，双击可能已经打开或唤回另一个窗口。
   /// 只有激活目标仍与命中时的画面一致，外层监听器才能把焦点交给原窗口或桌面。
-  void Function(PointerDownEvent)? _activateOnDown(WinWindow? target) {
+  void Function(PointerEventDetails)? _activateOnDown(WinWindow? target) {
     final manager = widget.manager;
     final active = manager.active;
     if (active == target) return null;
@@ -111,9 +111,8 @@ class _HostState extends State<WinWindowHost> with TickerProviderStateMixin {
               children: [
                 core.Positioned.fromRect(
                   rect: work,
-                  child: Listener(
-                    behavior: .opaque,
-                    onPointerDown: _activateOnDown(null),
+                  child: Div(
+                    event: .new(onPointerDown: _activateOnDown(null)),
                     child: background == null ? null : RepaintBoundary(child: background),
                   ),
                 ),
@@ -122,15 +121,17 @@ class _HostState extends State<WinWindowHost> with TickerProviderStateMixin {
                     if (w.visible && w != peek.target)
                       core.Positioned.fromRect(
                         rect: _Surface.from(w, work, ratio).rect,
-                        child: IgnorePointer(
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: const Color(0x0fffffff),
-                              border: .all(color: const .new(0x88ffffff), width: ratio == null ? 1 : 1 / ratio),
-                              boxShadow: const [
-                                BoxShadow(color: Color(0x20000000), blurRadius: 7, blurStyle: BlurStyle.outer),
-                              ],
+                        child: Div(
+                          style: .new(
+                            pointerEvents: .ignore,
+                            bgColor: const .new(0x0fffffff),
+                            border: .all(
+                              borderColor: const .new(0x88ffffff),
+                              borderWidth: ratio == null ? 1 : 1 / ratio,
                             ),
+                            boxShadow: const [
+                              core.BoxShadow(color: .new(0x20000000), blurRadius: 7, blurStyle: BlurStyle.outer),
+                            ],
                           ),
                         ),
                       ),
@@ -486,7 +487,7 @@ class _SlotState extends State<_Slot> {
 
   Widget _handle(_Grip grip, {Widget? child}) => Div(
     event: .new(
-      behavior: .opaque,
+      cursor: grip.cursor,
       onPointerDown: (e) {
         _begin(e.pointerEvent as PointerDownEvent, grip);
         if (_drag?.pointer == e.pointer) _unlockDrag = e.lockMouseDrag();
@@ -505,7 +506,7 @@ class _SlotState extends State<_Slot> {
     const reach = 5.0;
     final corner = g.x != 0 && g.y != 0;
     final length = corner ? 10.0 : reach;
-    return Positioned(
+    return core.Positioned(
       left: g.x < 0
           ? 0
           : g.x == 0
@@ -528,7 +529,7 @@ class _SlotState extends State<_Slot> {
           : null,
       width: g.x == 0 ? null : length,
       height: g.y == 0 ? null : length,
-      child: MouseRegion(cursor: g.cursor, child: _handle(g)),
+      child: _handle(g),
     );
   }
 
@@ -554,8 +555,8 @@ class _SlotState extends State<_Slot> {
     );
   }
 
-  Widget _frame(bool floating) => IgnorePointer(
-    ignoring: widget.peek != null,
+  Widget _frame(bool floating) => Div(
+    style: .new(pointerEvents: widget.peek != null ? .ignore : .auto),
     child: Offstage(
       offstage: widget.peek == null ? widget.offstage : widget.peek!.target != window,
       child: TickerMode(
@@ -578,12 +579,12 @@ class _SlotState extends State<_Slot> {
             }
           },
           onKeyEvent: _keys,
-          child: Listener(
-            onPointerDown: widget.host._activateOnDown(window),
-            child: Stack(
+          child: Div(
+            event: .new(behavior: .deferToChild, onPointerDown: widget.host._activateOnDown(window)),
+            child: core.Stack(
               clipBehavior: .none,
               children: [
-                Positioned.fill(
+                core.Positioned.fill(
                   left: 4,
                   right: 4,
                   top: 4,

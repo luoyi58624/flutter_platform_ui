@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_ui/win_ui.dart';
 
+import '../support/text.dart';
 import '../support/pixels.dart';
 
 void main() {
@@ -89,12 +90,12 @@ void main() {
     t.testTextInput.enterText('占用');
     await t.sendKeyEvent(.enter);
     await t.pumpAndSettle();
-    expect(find.text('名称已被占用'), findsOneWidget);
+    expect(find.winText('名称已被占用'), findsOneWidget);
     expect(input.text, '占用');
     expect(t.testTextInput.hasAnyClients, true);
     t.testTextInput.enterText('  工作  ');
     await t.pumpAndSettle();
-    expect(find.text('名称已被占用'), findsNothing);
+    expect(find.winText('名称已被占用'), findsNothing);
     await t.sendKeyEvent(.enter);
     await t.pumpAndSettle();
     expect(results, ['工作']);
@@ -195,7 +196,7 @@ void main() {
     await t.pumpAndSettle();
     expect(title('项目0'), findsOne);
     expect(title('项目499'), findsNothing);
-    await t.tap(find.text('大小'));
+    await t.tap(find.winText('大小'));
     await t.pumpAndSettle();
     expect(table.sortState?.ascending, true);
     expect(title('项目499'), findsOne);
@@ -387,8 +388,8 @@ void main() {
     Finder command(String value) => find.byWidgetPredicate((w) => w is core.Text && w.data == value);
     await t.pumpWidget(page(156));
     await t.pumpAndSettle();
-    expect(find.text('此电脑'), findsNothing);
-    expect(find.text('最后一级'), findsOne);
+    expect(find.winText('此电脑'), findsNothing);
+    expect(find.winText('最后一级'), findsOne);
     await t.tap(menu('上级位置'));
     await t.pumpAndSettle();
     await t.tapAt(t.getCenter(command('此电脑')));
@@ -402,7 +403,7 @@ void main() {
     await t.pumpWidget(page(560));
     await t.pumpAndSettle();
     expect(menu('上级位置'), findsNothing);
-    await t.tap(find.text('文档'));
+    await t.tap(find.winText('文档'));
     await t.pumpAndSettle();
     expect(target, '文档');
     await t.tapAt(t.getRect(find.byType(WinBreadcrumb)).centerRight - const Offset(6, 0));
@@ -438,11 +439,11 @@ void main() {
                   tabs: const [
                     TabItem(
                       value: 0,
-                      label: Text('常规'),
-                      child: SizedBox(height: 700, child: Text('项目位置')),
+                      label: core.Text('常规'),
+                      child: SizedBox(height: 700, child: core.Text('项目位置')),
                     ),
-                    TabItem(value: 1, label: Text('共享'), disabled: true),
-                    TabItem(value: 2, label: Text('详细信息'), child: Text('文件信息')),
+                    TabItem(value: 1, label: core.Text('共享'), disabled: true),
+                    TabItem(value: 2, label: core.Text('详细信息'), child: core.Text('文件信息')),
                   ],
                 ),
               ),
@@ -455,17 +456,17 @@ void main() {
     await t.tap(button('打开属性'));
     await t.pumpAndSettle();
     final before = t.getRect(button('确定'));
-    final start = t.getTopLeft(find.text('项目位置'));
+    final start = t.getTopLeft(find.winText('项目位置'));
     await t.dragFrom(start + const Offset(35, 144), const Offset(0, -124));
     await t.pumpAndSettle();
-    expect(t.getTopLeft(find.text('项目位置')).dy, lessThan(start.dy - 50));
+    expect(t.getTopLeft(find.winText('项目位置')).dy, lessThan(start.dy - 50));
     expect(t.getRect(button('确定')), before);
     await t.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
     await t.sendKeyEvent(LogicalKeyboardKey.tab);
     await t.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
     await t.pumpAndSettle();
-    expect(find.text('文件信息'), findsOneWidget);
-    expect(find.text('项目位置'), findsNothing);
+    expect(find.winText('文件信息'), findsOneWidget);
+    expect(find.winText('项目位置'), findsNothing);
     await t.tap(button('确定'));
     await t.pumpAndSettle();
     expect(results, isEmpty);
@@ -607,14 +608,14 @@ void main() {
             onSelect: () => log.add('选中'),
             onOpen: () => log.add('打开'),
             onContextMenu: (v) => menu = v,
-            child: const Row(children: [WinIcon(.document), SizedBox(width: 4), Text('文档')]),
+            child: const Row(children: [WinIcon(.document), SizedBox(width: 4), core.Text('文档')]),
           ),
         ),
       ),
     );
     await t.pumpAndSettle();
     final point = t.getCenter(find.byType(WinSelectionItem));
-    expect(t.getCenter(find.text('文档')).dy, closeTo(point.dy, .5));
+    expect(t.getCenter(find.winText('文档')).dy, closeTo(point.dy, .5));
     expect(t.getCenter(find.byType(WinIcon)).dy, closeTo(point.dy, .5));
     await t.tapAt(point, kind: PointerDeviceKind.mouse);
     await t.pump(const Duration(milliseconds: 70));
@@ -686,7 +687,7 @@ void main() {
     await t.tap(title('提问'));
     await t.pumpAndSettle();
     final original = t.getCenter(title('确定'));
-    await t.drag(find.text('覆盖'), const Offset(120, 150), kind: PointerDeviceKind.mouse);
+    await t.drag(find.winText('覆盖'), const .new(120, 150), kind: .mouse);
     await t.pumpAndSettle();
     expect(t.getCenter(title('确定')), original + const Offset(120, 150));
     await t.tap(title('确定'));
@@ -711,7 +712,7 @@ void main() {
                   controller: scroll,
                   itemCount: 90,
                   itemExtent: 30,
-                  itemBuilder: (_, i) => Text('目录 $i'),
+                  itemBuilder: (_, i) => core.Text('目录 $i'),
                 ),
               ),
             ),
@@ -724,12 +725,12 @@ void main() {
     await t.tap(title('打开'));
     await t.pumpAndSettle();
     final before = t.getRect(title('选择'));
-    final top = t.getRect(find.text('浏览文件夹'));
+    final top = t.getRect(find.winText('浏览文件夹'));
     expect(scroll.position.viewportDimension, inExclusiveRange(0, before.top - top.bottom));
     await t.drag(find.byType(ListView), const Offset(0, -180));
     await t.pumpAndSettle();
     expect(scroll.offset, greaterThan(0));
-    expect(t.getRect(find.text('浏览文件夹')), top);
+    expect(t.getRect(find.winText('浏览文件夹')), top);
     expect(t.getRect(title('选择')), before);
     await t.tap(title('选择'));
     await t.pumpAndSettle();
@@ -750,7 +751,7 @@ void main() {
               WinDialog.show<void>(
                 context,
                 dismissible: dismissible,
-                builder: (_) => const WinDialog(title: '属性', child: Text('文件属性')),
+                builder: (_) => const WinDialog(title: '属性', child: core.Text('文件属性')),
               );
             },
             child: '查看',
@@ -763,7 +764,7 @@ void main() {
     await t.tap(title('查看'));
     await t.pumpAndSettle();
     expect(t.getSize(dialog).width, 340);
-    await t.drag(find.text('属性'), const Offset(-200, -400), kind: PointerDeviceKind.mouse);
+    await t.drag(find.winText('属性'), const .new(-200, -400), kind: .mouse);
     await t.pumpAndSettle();
     expect(t.getTopLeft(dialog), const Offset(10, 10));
     await t.tapAt(const Offset(40, 418));

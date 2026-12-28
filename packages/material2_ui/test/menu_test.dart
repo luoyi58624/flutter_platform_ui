@@ -50,7 +50,8 @@ void main() {
     final vars = Div.of(tester.element(label('复制')));
     expect(vars.currentColor, const Color(0xde000000));
     expect(vars.textStyle.fontWeight, FontWeight.w500);
-    expect(vars.textStyle.fontFamily, 'Roboto');
+    expect(vars.textStyle.fontFamily, isNull);
+    expect(vars.textStyle.fontFamilyFallback, isNull);
   });
 
   testWidgets('带图标、无图标和子菜单的标题共用起边，拉宽后两侧列仍镜像贴边', (t) async {

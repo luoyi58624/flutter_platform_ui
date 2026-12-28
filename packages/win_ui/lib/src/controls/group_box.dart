@@ -1,9 +1,8 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/cores.dart' show Div;
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/cores.dart' show Div, Positioned, Stack, Text;
+import 'package:core_widgets/flutter_widgets.dart';
 
-import '../components.dart';
 import 'skin.dart';
 
 /// Windows 经典对话框的带标题分组框。标题沿起始边排版，默认使用当前面板底色遮挡边线。
@@ -21,10 +20,8 @@ class const WinGroupBox({
     final font = skin.classic ? skin.controlFontSize : 13.0;
     final h = math.max(16.0, MediaQuery.textScalerOf(context).scale(font) * 1.32);
     final pixel = skin.classic ? 1 / MediaQuery.devicePixelRatioOf(context) : 1.0;
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
-      label: title,
+    return Div(
+      semantics: .new(container: true, explicitChildNodes: true, label: title),
       child: Stack(
         children: [
           Positioned.fill(
@@ -36,9 +33,9 @@ class const WinGroupBox({
                       border: .all(borderColor: .new(skin.dark ? 0xff666666 : 0xffdcdcdc)),
                     ),
                   )
-                : DecoratedBox(
-                    decoration: BoxDecoration(
-                      border: .all(color: skin.contrast ? skin.ink : .new(skin.dark ? 0xff666666 : 0xffd1d1d1)),
+                : Div(
+                    style: .new(
+                      border: .all(borderColor: skin.contrast ? skin.ink : .new(skin.dark ? 0xff666666 : 0xffd1d1d1)),
                       borderRadius: .circular(skin.aero ? 3 : 0),
                     ),
                   ),
@@ -51,23 +48,21 @@ class const WinGroupBox({
                 height: h,
                 child: Padding(
                   padding: .symmetric(horizontal: skin.classic ? 5 * pixel : 8),
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: ColoredBox(
-                      color: background ?? skin.paper,
+                  child: Div(
+                    style: .new(alignment: AlignmentDirectional.centerStart.resolve(Directionality.of(context))),
+                    child: Div(
+                      style: .new(bgColor: background ?? skin.paper),
                       child: Padding(
                         padding: .symmetric(horizontal: skin.classic ? 3 * pixel : 4),
                         child: ExcludeSemantics(
                           child: Text(
                             title,
-                            maxLines: 1,
-                            overflow: .ellipsis,
                             style: .new(
-                              fontFamily: skin.controlFamily,
-                              fontFamilyFallback: WinComponents.fontFallback,
                               fontSize: font,
-                              height: 1.23,
+                              lineHeight: 1.23,
                               color: skin.controlInk,
+                              maxLines: 1,
+                              textOverflow: .ellipsis,
                             ),
                           ),
                         ),

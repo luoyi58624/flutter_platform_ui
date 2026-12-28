@@ -1,5 +1,4 @@
 import 'package:material2_ui/src/core.dart';
-import 'package:flutter/widgets.dart' as flutter show Semantics;
 
 import '../../commons/ripple.dart';
 import '../../commons/shadow.dart';
@@ -80,11 +79,13 @@ class const M2Card({
         ],
       ),
     );
-    return flutter.Semantics(
-      button: interactive ? true : null,
-      enabled: interactive ? !blocked : null,
-      blockUserActions: blocked,
-      onTap: interactive && !blocked ? Button.wrapSemantics(onTap: tap).properties.onTap : null,
+    return Div(
+      semantics: .new(
+        button: interactive ? true : null,
+        enabled: interactive ? !blocked : null,
+        blockUserActions: blocked,
+        onTap: interactive && !blocked ? Button.wrapSemantics(onTap: tap).properties.onTap : null,
+      ),
       child: ExcludeFocus(
         excluding: blocked,
         child: AbsorbPointer(

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_ui/win_ui.dart';
 
+import '../support/text.dart';
 import '../support/pixels.dart';
 import '../support/stage.dart';
 
@@ -225,7 +226,7 @@ void main() {
     await t.pumpAndSettle();
     for (final delta in [Offset.zero, const Offset(31.25, 17.75)]) {
       if (delta != .zero) {
-        await t.drag(find.text('移动'), delta, kind: .mouse);
+        await t.drag(find.winText('移动'), delta, kind: .mouse);
         await t.pumpAndSettle();
       }
       final rect = t.getRect(find.byType(WinDialog));

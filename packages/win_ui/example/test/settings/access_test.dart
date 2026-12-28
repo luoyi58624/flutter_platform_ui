@@ -4,11 +4,9 @@ import 'package:win_example/src/desktop/session.dart';
 import 'package:win_example/src/settings/catalog.dart';
 import 'package:win_example/src/ui.dart';
 
-import '../support/evidence.dart';
 import 'fixture.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   testWidgets('文本先预览再应用，关闭动画、隐藏与恢复桌面背景不丢失壁纸', (t) async {
     final d = SettingsDesk(t);
     await d.setup(page: .text);

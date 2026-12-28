@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/style.dart' as core show BorderSide;
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 
 import 'skin.dart';
 
@@ -29,49 +29,54 @@ class const WinStatusBar({super.key, final Widget? message, final List<WinStatus
         options: skin.lines,
         height: math.max(23.0, 16 * scale + 6),
         bgColor: skin.contrast ? skin.paper : .new(skin.dark ? 0xff252525 : 0xfff0f0f0),
+        color: skin.ink,
+        fontSize: 12,
+        lineHeight: 1.25,
         border: .only(borderTop: side),
       ),
-      child: DefaultTextStyle.merge(
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(color: skin.ink, fontSize: 12, height: 1.25),
-        child: LayoutBuilder(
-          builder: (context, box) {
-            final fields = <Widget>[];
-            var free = box.maxWidth;
-            for (final part in parts) {
-              final width = part.width * math.max(1.0, scale);
-              if (fields.isNotEmpty && free < width) break;
-              fields.add(
-                Div(
-                  style: .new(
-                    options: skin.lines,
-                    width: math.min(free, width),
-                    padding: const EdgeInsetsDirectional.only(start: 8, end: 4),
-                    alignment: AlignmentDirectional.centerStart,
-                    border: rtl ? .only(borderRight: side) : .only(borderLeft: side),
-                  ),
-                  child: part.child,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final fields = <Widget>[];
+          var free = box.maxWidth;
+          for (final part in parts) {
+            final width = part.width * math.max(1.0, scale);
+            if (fields.isNotEmpty && free < width) break;
+            fields.add(
+              Div(
+                style: .new(
+                  options: skin.lines,
+                  width: math.min(free, width),
+                  padding: const .directional(start: 8, end: 4),
+                  alignment: rtl ? .centerRight : .centerLeft,
+                  border: rtl ? .only(borderRight: side) : .only(borderLeft: side),
                 ),
-              );
-              free -= width;
-            }
-            return Row(
-              crossAxisAlignment: .stretch,
-              children: [
-                Expanded(
-                  child: message == null
-                      ? const SizedBox.shrink()
-                      : Padding(
-                          padding: const .symmetric(horizontal: 8),
-                          child: Align(alignment: AlignmentDirectional.centerStart, child: message),
-                        ),
-                ),
-                ...fields,
-              ],
+                child: part.child,
+              ),
             );
-          },
-        ),
+            free -= width;
+          }
+          return Row(
+            crossAxisAlignment: .stretch,
+            children: [
+              Expanded(
+                child: message == null
+                    ? const SizedBox.shrink()
+                    : Padding(
+                        padding: const .symmetric(horizontal: 8),
+                        child: Div(
+                          style: .new(
+                            alignment: rtl ? .centerRight : .centerLeft,
+                            maxLines: 1,
+                            textOverflow: .ellipsis,
+                          ),
+                          child: message,
+                        ),
+                      ),
+              ),
+              ...fields,
+            ],
+          );
+        },
       ),
     );
   }

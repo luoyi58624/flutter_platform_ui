@@ -6,10 +6,8 @@ import 'package:win_example/src/desktop/session.dart';
 import 'package:win_ui/win_ui.dart';
 
 import '../support/desktop.dart';
-import '../support/evidence.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   late DeskHarness d;
   late DesktopSession s;
   Future<void> setup(WidgetTester t, {Size size = const Size(1280, 768), double scale = 1}) async {

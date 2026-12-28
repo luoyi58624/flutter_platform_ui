@@ -7,10 +7,8 @@ import 'package:win_example/src/files/store.dart';
 import 'package:win_example/src/ui.dart';
 
 import '../support/desktop.dart';
-import '../support/evidence.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   WindowContent open(DesktopSession s, AppInstance i) =>
       i.app == .terminal ? TerminalApp.open(s, i) : const WindowContent(child: SizedBox.shrink());
 

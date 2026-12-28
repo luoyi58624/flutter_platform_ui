@@ -15,8 +15,6 @@ import '../support/desktop.dart';
 import '../support/evidence.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
-
   testWidgets('正式入口不使用占位窗口：开始进入设置、任务栏打开资源管理器、快捷键查看任务，整个会话离树', (t) async {
     await Evidence.desktopAssets(t);
     final root = await Evidence.mount(t, const WindowsExample(), const Size(1280, 736));

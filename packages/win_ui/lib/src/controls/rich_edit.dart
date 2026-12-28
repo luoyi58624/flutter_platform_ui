@@ -46,9 +46,6 @@ class WinRichEditBoxState extends _DocumentState {
   @override
   WinRichEditBox get field => widget as WinRichEditBox;
 
-  @override
-  String get _defaultFamily => 'Microsoft YaHei UI';
-
   List<WinTextRun> _runs = const [];
   ({int offset, WinTextFormat format})? _pending;
   bool _queued = false;
@@ -243,62 +240,42 @@ class WinRichEditBoxState extends _DocumentState {
   }
 
   @override
-  EditableSpanBuilder get spanBuilder => _line;
-
-  @override
   bool get growLineForSpans => true;
 
   // 只装配实际排版的行。组字下划线叠加到被候选覆盖的片段，不改变已有格式或字符偏移。
-  InlineSpan _line({
-    required int line,
-    required String text,
-    required painting.TextStyle style,
-    required int start,
-    required TextRange composing,
-  }) {
-    final end = start + text.length;
-    final i = _lowerBound(start);
-    if (text.isEmpty || (composing.isCollapsed && (i == _runs.length || _runs[i].start >= end))) {
-      return TextSpan(text: text, style: style);
-    }
-    final spans = <TextSpan>[];
-    for (final run in _pieces(start, end)) {
-      var lo = run.start - start;
-      final hi = run.end - start, format = run.format;
-      while (lo < hi) {
-        final composingHere = lo >= composing.start && lo < composing.end;
-        final stop = composingHere
-            ? math.min(hi, composing.end)
-            : lo < composing.start
-            ? math.min(hi, composing.start)
-            : hi;
-        final underline = composingHere || format.underline;
-        spans.add(
-          .new(
-            text: text.substring(lo, stop),
-            style: .new(
-              color: format.color,
-              fontWeight: format.weight,
-              fontStyle: format.italic ? .italic : null,
-              fontFamily: format.family,
-              fontSize: format.size,
-              decoration: underline && format.strikeThrough
-                  ? _both
-                  : underline
-                  ? .underline
-                  : format.strikeThrough
-                  ? .lineThrough
-                  : null,
-            ),
-          ),
-        );
-        lo = stop;
-      }
-    }
-    return TextSpan(style: style, children: spans);
-  }
+  // 沿用编辑器的排版协议，用传入的行样式处理输入法合成区，避免重新构造默认字体。
+  EditableSpanBuilder? _builder;
 
-  static final _both = TextDecoration.combine(const [.underline, .lineThrough]);
+  @override
+  EditableSpanBuilder get spanBuilder => _builder ??=
+      ({required int line, required String text, required style, required int start, required TextRange composing}) {
+        final end = start + text.length;
+        final i = _lowerBound(start);
+        if (text.isEmpty || (composing.isCollapsed && (i == _runs.length || _runs[i].start >= end))) {
+          return TextSpan(text: text, style: style);
+        }
+        final spans = <TextSpan>[];
+        for (final run in _pieces(start, end)) {
+          var lo = run.start - start;
+          final hi = run.end - start, format = run.format;
+          while (lo < hi) {
+            final composingHere = lo >= composing.start && lo < composing.end;
+            final stop = composingHere
+                ? math.min(hi, composing.end)
+                : lo < composing.start
+                ? math.min(hi, composing.start)
+                : hi;
+            spans.add(
+              .new(
+                text: text.substring(lo, stop),
+                style: Style.toTextStyle(format.resolveStyle(inline: true, composing: composingHere)),
+              ),
+            );
+            lo = stop;
+          }
+        }
+        return TextSpan(style: style, children: spans);
+      };
 }
 
 /// 规范化时跳过默认格式、合并相邻同类项。结果只读，撤销栈与外部调用者可安全共享。

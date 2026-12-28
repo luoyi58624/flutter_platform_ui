@@ -1,4 +1,5 @@
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/cores.dart' show Text;
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:material2_ui/material2_ui.dart';
 
 /// 报名表的校验与提交。
@@ -30,7 +31,11 @@ class _M2FormExampleState extends State<M2FormExample> {
           label: '姓名',
           child: M2Input(placeholder: '如何称呼你？', maxLength: 12, clearable: true),
         ),
-        const M2FormItem(prop: 'seats', label: '座位数', child: M2InputNumber(min: 1, max: 6, precision: 0)),
+        const M2FormItem(
+          prop: 'seats',
+          label: '座位数',
+          child: M2InputNumber(min: 1, max: 6, precision: 0),
+        ),
         Builder(
           builder: (context) {
             final form = M2Form.of(context);
@@ -42,7 +47,9 @@ class _M2FormExampleState extends State<M2FormExample> {
                   child: '报名',
                   onTap: (_) {
                     if (!form.submit()) return;
-                    setState(() => receipt = "${model['name']} · ${model['seats']} 位");
+                    setState(
+                      () => receipt = "${model['name']} · ${model['seats']} 位",
+                    );
                   },
                 ),
                 M2Button(
@@ -57,7 +64,10 @@ class _M2FormExampleState extends State<M2FormExample> {
             );
           },
         ),
-        Text(receipt == null ? '尚未提交' : '上次报名：$receipt', maxLines: 1, overflow: .ellipsis),
+        Text(
+          receipt == null ? '尚未提交' : '上次报名：$receipt',
+          style: const .new(maxLines: 1, textOverflow: .ellipsis),
+        ),
       ],
     ),
   );

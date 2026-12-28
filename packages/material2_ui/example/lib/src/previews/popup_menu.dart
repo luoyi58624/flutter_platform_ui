@@ -1,4 +1,5 @@
-import 'package:flutter/widgets.dart' hide Icon;
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/cores.dart' show Text;
 import 'package:material2_ui/material2_ui.dart';
 
 /// 菜单标出当前排序方式，子菜单和星标按钮共享收藏状态。
@@ -65,7 +66,7 @@ class _PopupMenuPreviewState extends State<PopupMenuPreview> {
             ),
           ],
         ),
-        Text('当前按$_sort排序', style: TextStyle(color: muted, fontSize: 13)),
+        Text('当前按$_sort排序', style: .new(color: muted, fontSize: 13)),
       ],
     );
   }

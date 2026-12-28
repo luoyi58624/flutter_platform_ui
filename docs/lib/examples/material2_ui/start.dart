@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:material2_ui/material2_ui.dart';
 
 void main() => runApp(const M2StartExample());
@@ -17,18 +17,21 @@ class M2StartExample extends StatelessWidget {
     initialRoute: '/',
     supportedLocales: const [.new('zh', 'CN')],
     localizationsDelegates: M2Components.localizationsDelegates,
-    pageRouteBuilder: <T>(settings, builder) =>
-        PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
+    pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
+      settings: settings,
+      pageBuilder: (context, _, _) => builder(context),
+    ),
     builder: (context, navigator) {
       final dark = ThemeModeProvider.isDark(context);
       return ComponentProvider(
         components: const M2Components(),
-        child: ColoredBox(
-          color: .new(dark ? 0xff202124 : 0xffffffff),
-          child: DefaultTextStyle(
-            style: .new(color: .new(dark ? 0xffffffff : 0xff202124), fontSize: 14),
-            child: navigator!,
+        child: Div(
+          style: .new(
+            bgColor: .new(dark ? 0xff202124 : 0xffffffff),
+            color: .new(dark ? 0xffffffff : 0xff202124),
+            fontSize: 14,
           ),
+          child: navigator!,
         ),
       );
     },
@@ -47,6 +50,9 @@ class _CounterState extends State<_Counter> {
   int count = 0;
 
   @override
-  Widget build(BuildContext context) =>
-      M2Button(type: .primary, onTap: (_) => setState(() => count++), child: '已点击 $count 次');
+  Widget build(BuildContext context) => M2Button(
+    type: .primary,
+    onTap: (_) => setState(() => count++),
+    child: '已点击 $count 次',
+  );
 }

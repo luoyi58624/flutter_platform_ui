@@ -1,6 +1,6 @@
 import 'package:core_widgets/base_widgets.dart' as base;
 
-import 'package:flutter/widgets.dart' show BuildContext;
+import 'package:core_widgets/flutter_widgets.dart' show BuildContext;
 
 import 'data/tag.dart';
 

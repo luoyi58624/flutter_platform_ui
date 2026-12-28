@@ -44,7 +44,6 @@ class ControlSkin {
       : classic
       ? 12
       : 13;
-  String? get controlFamily => classic ? 'Microsoft YaHei UI' : null;
 
   late final Color ink = contrast ? .new(dark ? 0xffffffff : 0xff000000) : .new(dark ? 0xfff5f5f5 : 0xff101010);
   late final Color muted = contrast ? .new(dark ? 0xffcccccc : 0xff444444) : .new(dark ? 0xff999999 : 0xff767676);

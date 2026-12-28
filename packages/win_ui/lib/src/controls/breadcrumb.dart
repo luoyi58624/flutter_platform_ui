@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/cores.dart' show MenuItem;
+import 'package:core_widgets/cores.dart' show Div, MenuItem, Stack, Text, TextPainter;
 import 'package:core_widgets/style.dart' show Style;
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 
 import 'command.dart';
 import 'menu_button.dart';
@@ -50,27 +50,37 @@ class const WinBreadcrumb({
     final scaler = MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling;
     final leadingWidth = ControlSkin.prefixPadding.horizontal + 16;
     // 按同一行框度量和排版，避免含盘符的混排段与纯中文段分别按回退字体居中。
-    final style = DefaultTextStyle.of(context).style.copyWith(
-      color: skin.controlInk,
-      fontFamily: skin.controlFamily,
+    // 测量和实际绘制使用同一套字体与强制行框，路径中英文混排时不发生基线跳动。
+    final strut = StrutStyle(
       fontSize: fontSize,
       height: _lineHeight,
       leadingDistribution: .even,
+      forceStrutHeight: true,
     );
-    final strut = StrutStyle.fromTextStyle(style, forceStrutHeight: true);
+    final style = Style(
+      color: skin.controlInk,
+      fontSize: fontSize,
+      lineHeight: _lineHeight,
+      direction: direction,
+      maxLines: 1,
+      textOverflow: .ellipsis,
+      textOptions: .new(leadingDistribution: .even, strutStyle: strut),
+    );
+    final font = Style.toTextStyle(style);
+    final paint = Div.maybeOf(context)?.textStyle.merge(font) ?? font;
     final rowHeight = math.max(height, scaler.scale(fontSize) * _lineHeight + 4);
     final buttonStyle = Style(
       onHover: Style(bgColor: Color(skin.dark ? 0xff354755 : 0xffd9ebf9)),
       onTap: Style(bgColor: Color(skin.dark ? 0xff2e556f : 0xffbcdcf5)),
     );
     // 量宽向上取整多出的部分留在末尾，不能平分到文字两侧，否则切换编辑时会跳动。
-    final labelStyle = buttonStyle.copyWith(alignment: AlignmentDirectional.centerStart);
+    final labelStyle = buttonStyle.copyWith(alignment: AlignmentDirectional.centerStart.resolve(direction));
     const arrow = 16.0;
     Widget chevron() => WinIcon(direction == TextDirection.ltr ? .right : .left, size: 10, color: skin.ink);
 
     double measure(String label) {
       final text = TextPainter(
-        text: TextSpan(text: label, style: style),
+        text: TextSpan(text: label, style: paint),
         strutStyle: strut,
         maxLines: 1,
         textDirection: direction,
@@ -81,8 +91,13 @@ class const WinBreadcrumb({
       return width;
     }
 
-    Widget editArea(Widget child) =>
-        onEdit == null ? child : GestureDetector(behavior: HitTestBehavior.opaque, onTap: onEdit, child: child);
+    Widget editArea(Widget child) => onEdit == null
+        ? child
+        : Div(
+            semantics: .new(onTap: onEdit),
+            event: .new(onTap: (_) => onEdit!()),
+            child: child,
+          );
 
     return SizedBox(
       height: rowHeight,
@@ -118,7 +133,7 @@ class const WinBreadcrumb({
                     onPressed: item.onPressed,
                     child: Padding(
                       padding: const .symmetric(horizontal: _inset),
-                      child: Text(item.label, style: style, strutStyle: strut, maxLines: 1, overflow: .ellipsis),
+                      child: Text(item.label, style: style),
                     ),
                   ),
                   if (hasChildren)

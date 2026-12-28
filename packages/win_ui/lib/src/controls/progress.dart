@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/cores.dart' show Div;
+import 'package:core_widgets/flutter_widgets.dart';
 
 import 'skin.dart';
 
@@ -21,16 +22,15 @@ class const WinProgressBar({
   Widget build(BuildContext context) {
     final progress = value?.clamp(0.0, 1.0);
     final motion = progress == null && !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
-    return Semantics(
-      label: semanticLabel,
-      value: progress == null ? '进行中' : '${(progress * 100).round()}%',
+    return Div(
+      semantics: .new(label: semanticLabel, value: progress == null ? '进行中' : '${(progress * 100).round()}%'),
       child: motion ? _Busy(bar: this) : _paint(context, progress: progress),
     );
   }
 
   /// 经典进度框使用系统的进度绿。磁盘容量等业务色与设置页的细线不跟着变色。
   /// 没有横向约束时不擅自占用无限宽度。
-  Widget _paint(BuildContext context, {double? progress, Animation<double>? clock}) {
+  Widget _paint(BuildContext context, {double? progress, AnimationController? clock}) {
     final skin = ControlSkin.of(context);
     final classic = skin.classic && outlined;
     final Color defaultInk = skin.aero
@@ -81,9 +81,8 @@ class const WinProgressRing({
     final motion = progress == null && !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
     final accent = skin.contrast ? skin.ink : color ?? skin.accent;
     final track = skin.contrast ? skin.paper : background ?? Color(skin.dark ? 0xff505050 : 0xffe6e6e6);
-    return Semantics(
-      label: semanticLabel,
-      value: progress == null ? '进行中' : '${(progress * 100).round()}%',
+    return Div(
+      semantics: .new(label: semanticLabel, value: progress == null ? '进行中' : '${(progress * 100).round()}%'),
       child: SizedBox.square(
         dimension: size,
         child: motion
@@ -118,7 +117,7 @@ class _OrbitState extends State<_Orbit> with SingleTickerProviderStateMixin {
 
 class _Ring extends CustomPainter {
   _Ring(this.ink, this.stroke, {this.progress, this.track, this.clock}) : super(repaint: clock);
-  final Animation<double>? clock;
+  final AnimationController? clock;
   final double? progress;
   final Color ink;
   final Color? track;
@@ -200,7 +199,7 @@ class _Bar extends CustomPainter {
   final double line;
   final bool rtl, rounded;
   final double? progress;
-  final Animation<double>? clock;
+  final AnimationController? clock;
 
   @override
   void paint(Canvas canvas, Size size) {

@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:material2_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show Notice, NoticeController, OverlayTransition, Scaffold;
 import 'package:flutter/semantics.dart' show SemanticsProperties;
-import 'package:flutter/widgets.dart' as flutter show Align, AnimatedPadding;
 
 import '../../theme.dart';
 import 'message.dart' show MessageInsets;
@@ -54,8 +53,8 @@ class const M2Toast({super.key, required final Object message, final Style? styl
       final keyboard = media.viewInsets;
       final alignment = theme.alignment ?? Alignment.bottomCenter;
       final safeBottom = math.max(padding.bottom, keyboard.bottom);
-      final content = flutter.Align(
-        alignment: alignment,
+      final content = Div(
+        style: .new(alignment: alignment.resolve(Directionality.of(context))),
         child: ExcludeFocus(
           child: OverlayTransition(
             duration: const Duration(milliseconds: 150),
@@ -82,10 +81,14 @@ class const M2Toast({super.key, required final Object message, final Style? styl
         listenable: Listenable.merge([footer, messages]),
         builder: (context, child) => Padding(
           padding: safe.copyWith(bottom: math.max(footer.value, safeBottom)),
-          child: flutter.AnimatedPadding(
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(end: messages.value),
             duration: const Duration(milliseconds: 150),
             curve: Curves.easeOut,
-            padding: EdgeInsets.only(bottom: messages.value),
+            builder: (_, offset, child) => Padding(
+              padding: .only(bottom: offset),
+              child: child,
+            ),
             child: child,
           ),
         ),

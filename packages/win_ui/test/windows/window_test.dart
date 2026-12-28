@@ -5,6 +5,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_ui/win_ui.dart';
 
+import '../support/text.dart';
+
 void main() {
   late WinWindowManager manager;
 
@@ -14,7 +16,7 @@ void main() {
   WinWindow open(String id, {Widget? child, bool pinned = false, Offset? position}) => manager.open(
     id: id,
     title: id,
-    child: child ?? Text('body $id'),
+    child: child ?? core.Text('body $id'),
     position: position ?? const Offset(80, 60),
     size: const Size(450, 320),
     alwaysOnTop: pinned,
@@ -43,7 +45,7 @@ void main() {
       id: 'draft',
       title: '未命名',
       icon: const WinIcon(.document),
-      child: const Text('草稿'),
+      child: const core.Text('草稿'),
       canClose: () => allow.value,
     );
     w.minimize();
@@ -74,7 +76,7 @@ void main() {
     expect(w.minimized, true);
     w.title = '已改名';
     await t.pumpAndSettle();
-    await t.tap(find.text('已改名'));
+    await t.tap(find.winText('已改名'));
     await t.pumpAndSettle();
     expect(w.active, true);
     await t.pumpWidget(card(width: 65));
@@ -202,7 +204,7 @@ void main() {
       await tester.pumpWidget(host(aero: aero));
       await tester.pumpAndSettle();
       expect(tester.getSize(button('关闭')), const Size(46, 30));
-      final title = tester.getCenter(find.text('标题'));
+      final title = tester.getCenter(find.winText('标题'));
       await tester.tapAt(title, kind: .mouse);
       await tester.pump(const .new(milliseconds: 80));
       expect(w.maximized, isFalse);
@@ -218,10 +220,10 @@ void main() {
       await tester.tap(button('最小化'));
       await tester.pumpAndSettle();
       expect(w.minimized, isTrue);
-      expect(find.text('body 标题'), findsNothing);
+      expect(find.winText('body 标题'), findsNothing);
       w.activate();
       await tester.pumpAndSettle();
-      expect(find.text('body 标题'), findsOne);
+      expect(find.winText('body 标题'), findsOne);
       await tester.tap(button('关闭'));
       await tester.pumpAndSettle();
       expect(manager.windows, isEmpty);
@@ -231,7 +233,7 @@ void main() {
   testWidgets('客户区双击按下新开窗口，原窗口不抢回激活状态', (t) async {
     open(
       '目录',
-      child: WinSelectionItem(onSelect: () {}, onOpen: () => open('文档'), child: const Text('项目')),
+      child: WinSelectionItem(onSelect: () {}, onOpen: () => open('文档'), child: const core.Text('项目')),
     );
     await t.pumpWidget(host());
     await t.pumpAndSettle();
@@ -501,7 +503,7 @@ void main() {
     await t.pumpWidget(host());
     open(
       '后台',
-      child: Focus(focusNode: back, autofocus: true, child: const Text('B')),
+      child: Focus(focusNode: back, autofocus: true, child: const core.Text('B')),
     );
     final w = open(
       '编辑器',
@@ -577,11 +579,11 @@ void main() {
       position: const Offset(54, 62),
       size: const Size(620, 320),
       caption: const WinDocumentTabs<int>(tabs: [TabItem(value: 1, label: '文档')]),
-      child: const Text('正文'),
+      child: const core.Text('正文'),
     );
     await t.pumpWidget(host());
     await t.pumpAndSettle();
-    expect(find.text(title), findsNothing);
+    expect(find.winText(title), findsNothing);
     expect(find.byType(WinDocumentTabs<int>), findsOne);
     final gesture = await t.startGesture(const Offset(400, 77), kind: PointerDeviceKind.mouse);
     await gesture.moveBy(const Offset(20, 35));
@@ -591,7 +593,7 @@ void main() {
     await t.binding.setSurfaceSize(const Size(180, 350));
     addTearDown(() => t.binding.setSurfaceSize(null));
     await t.pumpAndSettle();
-    expect(find.text(title), findsOne);
+    expect(find.winText(title), findsOne);
     expect(find.byType(WinDocumentTabs<int>), findsNothing);
   });
 
@@ -600,11 +602,11 @@ void main() {
     addTearDown(focus.dispose);
     final a = open(
       'A',
-      child: Focus(focusNode: focus, autofocus: true, child: const Text('表单内容')),
+      child: Focus(focusNode: focus, autofocus: true, child: const core.Text('表单内容')),
     );
     await tester.pumpWidget(host());
     await tester.pumpAndSettle();
-    final element = tester.element(find.text('表单内容'));
+    final element = tester.element(find.winText('表单内容'));
     expect(focus.hasFocus, isTrue);
     final b = open('B', position: const Offset(290, 140));
     await tester.pumpAndSettle();
@@ -622,7 +624,7 @@ void main() {
     expect(b.closed, isTrue);
     a.activate();
     await tester.pumpAndSettle();
-    expect(tester.element(find.text('表单内容')), same(element));
+    expect(tester.element(find.winText('表单内容')), same(element));
     expect(focus.hasFocus, isTrue, reason: '恢复后继续接收客户区的按键');
     await tester.tapAt(const Offset(760, 540));
     await tester.pumpAndSettle();

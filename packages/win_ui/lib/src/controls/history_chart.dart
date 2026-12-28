@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:core_widgets/cores.dart' show Div;
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 
 import 'skin.dart';
 
@@ -34,10 +34,12 @@ class const WinHistoryChart({
     final monitor = darkGrid && !contrast;
     final ink = contrast ? skin.ink : color ?? (monitor ? const Color(0xff00ff00) : skin.accent);
     final paper = monitor ? const Color(0xff000000) : skin.paper;
-    return Semantics(
-      label: semanticLabel,
-      value: semanticValue ?? (samples.isNotEmpty && samples.last.isFinite ? samples.last.toStringAsFixed(1) : '—'),
-      // 外框和网格以同一物理原点绘制。位置变化时只移动缓存的绘图区，不重画曲线。
+    return // 外框和网格以同一物理原点绘制。位置变化时只移动缓存的绘图区，不重画曲线。
+    Div(
+      semantics: .new(
+        label: semanticLabel,
+        value: semanticValue ?? (samples.isNotEmpty && samples.last.isFinite ? samples.last.toStringAsFixed(1) : '—'),
+      ),
       child: Div(
         style: .new(
           options: skin.classic ? const .new(pixelSnap: true, physicalPixels: true, isAntiAlias: false) : null,

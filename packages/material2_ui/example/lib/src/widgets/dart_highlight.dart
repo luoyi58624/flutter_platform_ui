@@ -1,4 +1,5 @@
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart' show Style;
 
 /// 仅用于画廊的 Dart 示例。保留源文，不解析符号表或改变字体、字号和行距。
 abstract final class DartHighlight {
@@ -20,11 +21,11 @@ abstract final class DartHighlight {
 
   /// 返回可直接用于 Text.rich 的片段；普通文本沿用代码块的前景色。
   static List<TextSpan> spans(String source, {required bool dark}) {
-    final comment = TextStyle(color: Color(dark ? 0xff9da7ba : 0xff5d687a));
-    final keyword = TextStyle(color: Color(dark ? 0xffc8a7f4 : 0xff6c3899));
-    final type = TextStyle(color: Color(dark ? 0xff8ac3f6 : 0xff165989));
-    final string = TextStyle(color: Color(dark ? 0xff92d5b0 : 0xff176847));
-    final literal = TextStyle(color: Color(dark ? 0xfff2b58b : 0xff954517));
+    final comment = Style.toTextStyle(.new(color: .new(dark ? 0xff9da7ba : 0xff5d687a)));
+    final keyword = Style.toTextStyle(.new(color: .new(dark ? 0xffc8a7f4 : 0xff6c3899)));
+    final type = Style.toTextStyle(.new(color: .new(dark ? 0xff8ac3f6 : 0xff165989)));
+    final string = Style.toTextStyle(.new(color: .new(dark ? 0xff92d5b0 : 0xff176847)));
+    final literal = Style.toTextStyle(.new(color: .new(dark ? 0xfff2b58b : 0xff954517)));
     final result = <TextSpan>[];
     final braces = <String?>[];
     var cursor = 0;
@@ -61,9 +62,8 @@ abstract final class DartHighlight {
       final start = cursor;
       cursor = match.end;
       final word = match[0]!;
-      final TextStyle style;
+      var style = comment;
       if (word.startsWith('/')) {
-        style = comment;
         if (word == '/*') {
           var depth = 1;
           while (cursor < source.length && depth > 0) {

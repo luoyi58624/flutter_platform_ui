@@ -6,12 +6,9 @@ import 'package:win_example/src/desktop/catalog.dart';
 import 'package:win_example/src/ui.dart';
 
 import '../support/desktop.dart';
-import '../support/evidence.dart';
 import '../support/labels.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
-
   test('目录的深链接和标题唯一，输入进程名、中文、类库名均能找到桌面入口', () {
     final samples = ControlSample.all;
     expect(samples.map((s) => s.id).toSet(), hasLength(samples.length));
@@ -458,17 +455,19 @@ void main() {
     await d.mount();
     d.session.launch(.controls, page: 'fonts');
     await d.settle();
-    await d.click(d.key('Segoe UI'));
-    expect(DeskLabels.text('Segoe UI   ·   18.0 磅'), findsOne);
+    await d.click(d.key('20').hitTestable());
+    expect(DeskLabels.text('20.0 磅'), findsOne);
+    expect(t.widget<Text>(d.key('font-sample')).style?.fontFamily, isNull);
     await d.click(d.key('font-open'));
     await d.save('sample-choose-font');
     await d.press(.keyS, alt: true);
     await d.type('15');
     await d.press(.enter);
-    expect(DeskLabels.text('Segoe UI   ·   15.0 磅'), findsOne);
+    expect(DeskLabels.text('15.0 磅'), findsOne);
+    expect(t.widget<Text>(d.key('font-sample')).style?.fontFamily, isNull);
     await d.click(d.key('font-default'));
-    expect(t.widget<WinSimpleComboBox>(find.byType(WinSimpleComboBox)).value, 'Microsoft YaHei UI');
-    expect(DeskLabels.text('Microsoft YaHei UI   ·   18.0 磅'), findsOne);
+    expect(t.widget<WinSimpleComboBox>(find.byType(WinSimpleComboBox)).value, '18');
+    expect(DeskLabels.text('18.0 磅'), findsOne);
   });
 
   testWidgets('快捷目录顺序按业务值联动，锁定后仍能更换选择', (t) async {

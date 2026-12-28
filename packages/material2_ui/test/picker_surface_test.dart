@@ -2,11 +2,11 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
-import 'package:flutter/widgets.dart';
+import 'package:material2_ui/src/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material2_ui/material2_ui.dart';
-import 'package:material_ui/material_ui.dart' as material show CalendarDatePicker;
 
+import 'support/calendar.dart';
 import 'support/host.dart';
 
 void main() {
@@ -211,10 +211,10 @@ void main() {
     final pending = key.currentState!.open();
     await tester.pumpAndSettle();
     final title = header(100);
-    final calendar = tester.getRect(find.byType(material.CalendarDatePicker));
-    final day = find.text('26').last;
+    final calendar = tester.getRect(CalendarProbe.panel);
+    final day = CalendarProbe.text('26').last;
     final selected = tester.getRect(day);
-    final cell = (tester.getCenter(find.text('25').last) - selected.center).dx;
+    final cell = (tester.getCenter(CalendarProbe.text('25').last) - selected.center).dx;
     expect(cell, greaterThan(32));
     expect(selected.width, lessThanOrEqualTo(cell - 3));
     expect(selected.height, lessThan(cell));
@@ -244,11 +244,11 @@ void main() {
     await mouse.up();
     await mouse.removePointer();
     await tester.pumpAndSettle();
-    await tester.tap(find.text('2028-02'));
+    await tester.tap(CalendarProbe.text('2028-02'));
     await tester.pumpAndSettle();
-    final year = find.text('2028');
-    final legal = find.text('2027');
-    final disabled = find.text('2024');
+    final year = CalendarProbe.text('2028');
+    final legal = CalendarProbe.text('2027');
+    final disabled = CalendarProbe.text('2024');
     expect(year.hitTestable(), findsOneWidget);
     final yearBox = tester.getRect(year);
     expect(yearBox.height, lessThan(40));
@@ -257,7 +257,7 @@ void main() {
     expect(tester.widget<Text>(disabled).style!.color!.a, lessThan(tester.widget<Text>(legal).style!.color!.a));
     await tester.tap(legal);
     await tester.pumpAndSettle();
-    expect(find.text('2027-02'), findsOneWidget);
+    expect(CalendarProbe.text('2027-02'), findsOneWidget);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
     expect(await pending, isNull);

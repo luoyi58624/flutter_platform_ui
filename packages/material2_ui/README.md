@@ -5,7 +5,7 @@
 [33 个交互示例与截图](example/README.md) · [只用公开入口的实测](test/public_api_test.dart) · [基础层职责与迁移对照](../../docs/plans/ui-packages/material2-base-audit.md)
 
 ```dart
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:material2_ui/material2_ui.dart';
 
 void main() {
@@ -66,7 +66,7 @@ M2MoreButton(
 )
 ```
 
-见[可运行的两套按钮对照](example/lib/src/examples/more_button.dart)和[实际展开效果](example/screenshots/m2-more.png)。自定义面板仍用 `builder`，不要与 `menus` 同时传入。顶栏菜单默认使用卡片色，标题首选 Roboto Medium 并回退到宿主字体；组件库不向应用注册字体。
+见[可运行的两套按钮样式对照](example/lib/src/examples/more_button.dart)和[实际展开效果](example/screenshots/m2-more.png)。自定义面板仍用 `builder`，不要与 `menus` 同时传入。顶栏菜单默认使用卡片色，标题沿用宿主排版，不指定字族。
 
 ## 表单提交
 

@@ -22,7 +22,7 @@ void main() {
   );
 
   Finder step(String direction) =>
-      find.byWidgetPredicate((w) => w is Semantics && w.properties.label == '向$direction滚动');
+      find.byWidgetPredicate((w) => w is core.Div && w.semantics?.properties.label == '向$direction滚动');
   Finder value(String text) => find.byWidgetPredicate((w) => w is core.Div && w.child == text);
   Future<void> tap(WidgetTester t, String direction) async {
     await t.tapAt(t.getCenter(step(direction)), kind: PointerDeviceKind.mouse);

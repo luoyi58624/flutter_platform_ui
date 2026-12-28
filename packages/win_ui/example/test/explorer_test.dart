@@ -10,7 +10,6 @@ import 'support/labels.dart';
 import 'support/projects.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   final cases = RegExp(Platform.environment['UI_CASES'] ?? '.');
   final windows = TargetPlatformVariant({TargetPlatform.windows});
   Finder at(String label) => find.byKey(Key(label));

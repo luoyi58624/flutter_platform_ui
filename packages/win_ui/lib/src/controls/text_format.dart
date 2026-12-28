@@ -8,6 +8,7 @@ enum WinTextEffect { bold, italic, underline, strikeThrough }
 /// 未指定的字体、字号和颜色跟随编辑器，切换主题时正文不会固定成浅色或深色。
 @immutable
 class const WinTextFormat({
+  /// 仅透传调用方主动选择的字族，不指定平台默认值或固定回退表。
   final String? family,
   final double? size,
   final Color? color,
@@ -26,21 +27,8 @@ class const WinTextFormat({
       ? .w300
       : null;
 
-  /// 转成可供正文或预览使用的内核样式。组合下划线与删除线时保留两种效果。
-  Style get style => .new(
-    fontFamily: family,
-    fontSize: size,
-    color: color,
-    fontWeight: weight ?? .w400,
-    fontStyle: italic ? .italic : .normal,
-    textDecorationLine: underline && strikeThrough
-        ? TextDecoration.combine(const [.underline, .lineThrough])
-        : underline
-        ? .underline
-        : strikeThrough
-        ? .lineThrough
-        : .none,
-  );
+  /// 字体预览明确还原未启用的字形，未指定字族时沿用宿主。
+  Style get style => resolveStyle();
 
   /// 检查一个独立效果。
   bool has(WinTextEffect effect) => switch (effect) {
@@ -101,6 +89,31 @@ class const WinTextFormat({
 
   @override
   int get hashCode => Object.hash(family, size, color, bold, light, italic, underline, strikeThrough);
+}
+
+/// 预览和富文本片段共用一套格式解析。片段未设置的字形仍继承父段落。
+extension TextFormatRendering on WinTextFormat {
+  static final _both = TextDecoration.combine(const [.underline, .lineThrough]);
+
+  Style resolveStyle({bool inline = false, bool composing = false}) {
+    return .new(
+      fontFamily: family,
+      fontSize: size,
+      color: color,
+      fontWeight: weight ?? (inline ? null : .w400),
+      fontStyle: italic
+          ? .italic
+          : inline
+          ? null
+          : .normal,
+      textDecorationLine: switch ((underline || composing, strikeThrough)) {
+        (true, true) => _both,
+        (true, false) => .underline,
+        (false, true) => .lineThrough,
+        _ => inline ? null : .none,
+      },
+    );
+  }
 }
 
 /// 正文中的一个非空格式区间，采用 Flutter 选区相同的 UTF-16 左闭右开偏移。

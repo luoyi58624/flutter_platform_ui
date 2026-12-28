@@ -1,3 +1,5 @@
+import 'dart:ui' show SemanticsRole;
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -91,6 +93,22 @@ void main() {
       expect(find.text('正文4'), findsOne);
     });
   }
+  testWidgets('文档页签在读屏树中每项只出现一次，读屏可切换，关闭操作保留在页签上', (t) async {
+    await t.pumpWidget(host());
+    await t.pumpAndSettle();
+    for (final id in order) {
+      final target = find.semantics.byLabel('文档$id');
+      expect(target, findsOne);
+      final data = target.evaluate().single.getSemanticsData();
+      expect(data.role, SemanticsRole.tab);
+      expect(data.hasAction(.customAction), isTrue);
+    }
+    t.semantics.tap(find.semantics.byLabel('文档3'));
+    await t.pumpAndSettle();
+    expect(current, 3);
+    expect(find.text('正文3'), findsOne);
+  });
+
   testWidgets('不足一页宽时折叠为可切换和关闭的标题菜单，放大后保留同一份正文', (t) async {
     await t.pumpWidget(host());
     await t.pumpAndSettle();

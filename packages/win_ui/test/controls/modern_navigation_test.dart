@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_ui/win_ui.dart';
 
+import '../support/text.dart';
 import '../support/stage.dart';
 
 void main() {
@@ -27,7 +28,7 @@ void main() {
     await t.pumpAndSettle();
     final rect = t.getRect(find.byType(WinNavigationTile));
     expect(t.getTopLeft(find.byType(WinIcon)) - rect.topLeft, const Offset(24, 20));
-    expect(t.getTopLeft(find.text('系统')) - rect.topLeft, const Offset(74, 20));
+    expect(t.getTopLeft(find.winText('系统')) - rect.topLeft, const Offset(74, 20));
     await t.sendKeyEvent(.enter);
     await t.pumpAndSettle();
     await t.tapAt(rect.bottomRight - const Offset(7, 8));
@@ -37,7 +38,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byType(WinIcon), findsNothing);
     expect(t.getSize(find.byType(WinNavigationTile)).height, greaterThan(rect.height));
-    await t.tap(find.text('系统'));
+    await t.tap(find.winText('系统'));
     await t.pumpAndSettle();
     expect(hits, 3);
   });

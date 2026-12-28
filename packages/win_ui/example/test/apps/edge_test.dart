@@ -9,11 +9,9 @@ import 'package:win_example/src/settings/catalog.dart';
 import 'package:win_example/src/ui.dart';
 
 import '../support/desktop.dart';
-import '../support/evidence.dart';
 import '../support/labels.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   late DesktopSession s;
   late DeskHarness d;
   late LocalBrowser browser;

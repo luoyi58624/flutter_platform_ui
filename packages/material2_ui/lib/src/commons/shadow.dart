@@ -1,5 +1,4 @@
 import 'package:material2_ui/src/core.dart';
-import 'package:flutter/painting.dart' as flutter show BoxShadow;
 
 /// Material 2 阴影预设，直接用于 Style.boxShadow。
 ///
@@ -8,7 +7,7 @@ abstract final class M2Shadow {
   /// 通用投影层级，0 关闭，24 及以上使用对话框阴影。
   ///
   /// 常用层级直接复用预设，其他层级（含小数）逐层插值，不依赖引擎光源。
-  static List<flutter.BoxShadow> elevation(double level) {
+  static List<BoxShadow> elevation(double level) {
     assert(level.isFinite && level >= 0);
     if (level <= 0) return const [];
     for (var i = 1; i < _levels.length; i++) {
@@ -16,7 +15,8 @@ abstract final class M2Shadow {
       if (level == to) return upper;
       if (level < to) {
         final (from, lower) = _levels[i - 1];
-        return BoxShadow.lerpList(lower, upper, (level - from) / (to - from))!;
+        // 两端都是内核阴影；插值也保留 inset，避免回退到框架绘制类型。
+        return BoxShadow.lerpList(lower, upper, (level - from) / (to - from))!.cast<BoxShadow>();
       }
     }
     return dialog;

@@ -1,5 +1,4 @@
 import 'package:core_widgets/base_widgets.dart' show ListTile;
-import 'package:flutter/widgets.dart' as flutter show ConstrainedBox, DefaultTextStyle, Text;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material2_ui/material2_ui.dart';
 import 'package:material2_ui/src/core.dart';
@@ -102,35 +101,56 @@ void main() {
     }
   });
 
-  testWidgets('窄屏大字下长尾注只占一行，标题仍有空间，Flutter Text 继承深色行内字体', (t) async {
+  testWidgets('窄屏大字下长尾注只占一行，标题仍有空间，核心 Text 继承深色行内字体', (t) async {
     const note = '非常长的尾部辅助信息';
-    const custom = flutter.Text(note);
-    const description = flutter.Text('说明');
-    const title = flutter.Text('标题');
+    const custom = Text(note);
+    const description = Text('说明');
+    const title = Text('标题');
     t.platformDispatcher.textScaleFactorTestValue = 1.5;
     addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
     for (final tight in [true, false]) {
       const row = M2ListTile(leading: Icons.star, title: title, subtitle: description, trailing: custom);
       await t.pumpWidget(
         M2TestHost.build(
-          flutter.ConstrainedBox(
-            constraints: BoxConstraints(minWidth: tight ? 248 : 0, maxWidth: 248),
+          Div(
+            style: .new(minWidth: tight ? 248 : 0, maxWidth: 248),
             child: row,
           ),
           brightness: .dark,
         ),
       );
       expect(t.takeException(), isNull);
-      final rect = t.getRect(find.byWidget(custom));
+      final rect = t.getRect(slot(custom));
       expect(rect.width, lessThanOrEqualTo(70));
       expect(rect.height, lessThanOrEqualTo(25));
       expect(t.getRect(find.byWidget(title)).right, lessThanOrEqualTo(rect.left - 16));
-      final headline = flutter.DefaultTextStyle.of(t.element(find.byWidget(title))).style;
-      final detail = flutter.DefaultTextStyle.of(t.element(find.byWidget(description))).style;
+      final headline = Div.of(t.element(find.byWidget(title))).textStyle;
+      final detail = Div.of(t.element(find.byWidget(description))).textStyle;
       expect(headline.fontSize, 16);
       expect(detail.fontSize, 14);
       expect(headline.color!.computeLuminance(), greaterThan(.6));
       expect(detail.color, isNot(headline.color));
+    }
+  });
+
+  testWidgets('任意尾部组件都能拿到有限宽度，不会把窄屏标题挤出视口', (t) async {
+    const wide = SizedBox(width: 500, height: 32);
+    for (final tight in [true, false]) {
+      await t.pumpWidget(
+        M2TestHost.build(
+          Div(
+            style: .new(minWidth: tight ? 248 : 0, maxWidth: 248),
+            child: const M2ListTile(leading: Icons.star, title: '标题', trailing: wide),
+          ),
+        ),
+      );
+      expect(t.takeException(), isNull);
+      final title = t.getRect(slot('标题'));
+      final custom = t.getRect(find.byWidget(wide));
+      expect(title.width, greaterThan(0));
+      expect(custom.left, greaterThanOrEqualTo(title.right + 16));
+      expect(custom.right, lessThanOrEqualTo(t.getRect(rows).right - 16));
+      expect(custom.height, 32);
     }
   });
 

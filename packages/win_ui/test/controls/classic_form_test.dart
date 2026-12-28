@@ -1,8 +1,9 @@
-import 'package:core_widgets/cores.dart' show Div, RenderDiv;
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/cores.dart' show Div, RenderDiv, Text;
+import 'package:flutter/widgets.dart' hide Text;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_ui/win_ui.dart';
 
+import '../support/text.dart';
 import '../support/pixels.dart';
 import '../support/stage.dart';
 
@@ -90,8 +91,9 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    final title = t.widget<Text>(find.text('分组选项'));
-    expect(title.style!.fontFamily, 'Microsoft YaHei UI');
+    final title = t.widget<Text>(find.winText('分组选项'));
+    expect(title.style!.fontFamily, isNull);
+    expect(title.style!.fontFamilyFallback, isNull);
     expect(title.style!.fontSize, 12);
     expect(t.takeException(), isNull);
   });

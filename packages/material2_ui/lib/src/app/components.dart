@@ -1,7 +1,7 @@
 import 'package:core_widgets/base_widgets.dart' show Form, FormItem;
 import 'package:core_widgets/cores.dart';
-import 'package:core_widgets/style.dart' hide Transform;
-import 'package:flutter/widgets.dart' show Alignment, BuildContext, Color, Directionality, Transform;
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 
 import '../components/basic/icon.dart';
@@ -62,10 +62,13 @@ class M2SelectionStyle extends SelectionStyle {
     return (
       size: handle.size,
       anchor: handle.anchor,
-      child: Transform.scale(
-        alignment: Alignment(handle.anchor.dx * 2 / handle.size.width - 1, -1),
-        scale: scale,
-        transformHitTests: false,
+      child: Div(
+        // 外层选区宿主按原锚点处理命中，缩放只施加在手柄图形上。
+        style: .new(
+          transform: .scale(scale),
+          transformOrigin: Alignment(handle.anchor.dx * 2 / handle.size.width - 1, -1),
+          pointerEvents: .ignore,
+        ),
         child: handle.child,
       ),
     );

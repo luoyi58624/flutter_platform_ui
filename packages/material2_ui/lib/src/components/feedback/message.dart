@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:material2_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show Notice, NoticeController, OverlayTransition, Scaffold;
 import 'package:flutter/semantics.dart' show SemanticsProperties;
-import 'package:flutter/widgets.dart' as flutter show ClipRect;
 import 'package:material_ui/material_ui.dart' show Icons;
 
 import '../../commons/contrast.dart';
@@ -195,7 +194,8 @@ class const _MessageOverlay({required final NoticeController notice, required fi
       ),
       child: CustomSingleChildLayout(
         delegate: _MessageLayout(notice, inset),
-        child: flutter.ClipRect(
+        child: Div(
+          style: const .new(clipBehavior: .hardEdge),
           child: Padding(
             padding: EdgeInsets.all(inset),
             child: OverlayTransition(

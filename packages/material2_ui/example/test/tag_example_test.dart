@@ -1,13 +1,13 @@
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
 import 'package:material2_ui/material2_ui.dart' show ScrollScope, Div, M2TagGroup;
 
+import 'support/gallery_find.dart';
 import 'support/evidence.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   final filters = find.byKey(const Key('travel-filters'));
   final cities = find.byKey(const Key('travel-cities'));
   final reset = find.byKey(const Key('travel-reset'));
@@ -25,17 +25,17 @@ void main() {
       final preferences = t.widget<M2TagGroup<String>>(filters).modelValue!;
       final candidates = t.widget<M2TagGroup<String>>(cities).modelValue!;
       final original = t.widget(cities);
-      final initial = find.text('推荐：杭州、苏州、无锡');
+      final initial = GalleryFind.text('推荐：杭州、苏州、无锡');
       expect(initial, findsOneWidget);
       await t.tap(find.byKey(const Key('山林')));
       await t.pumpAndSettle();
       expect(preferences.value, ['湖泊', '山林']);
       expect(t.widget(cities), same(original));
-      expect(find.text('推荐：杭州'), findsOneWidget);
+      expect(GalleryFind.text('推荐：杭州'), findsOneWidget);
       await t.tap(remove('杭州'));
       await t.pumpAndSettle();
       expect(candidates.value, ['苏州', '宁波', '无锡']);
-      expect(find.text('暂无匹配，请调整偏好'), findsOneWidget);
+      expect(GalleryFind.text('暂无匹配，请调整偏好'), findsOneWidget);
       await Evidence.save(t, root, compact ? 'm2-tag-filtered-rtl' : 'm2-tag-filtered');
       await ScrollScope.reveal(t.element(reset));
       await t.pumpAndSettle();

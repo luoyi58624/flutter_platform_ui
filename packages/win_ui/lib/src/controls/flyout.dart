@@ -1,7 +1,7 @@
 import 'package:core_widgets/base_widgets.dart' show PopupBubble;
 import 'package:core_widgets/cores.dart' show Div, Popup, PopupPlacement, PopupState, Scroll, Text;
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart' show Style;
+import 'package:core_widgets/style.dart' show BoxShadow, Style;
 import 'package:flutter/services.dart';
 
 import 'button.dart';
@@ -103,7 +103,7 @@ class WinFlyoutState extends State<WinFlyout> {
         border: bubble ? null : .all(borderColor: skin.edge),
         boxShadow: bubble || skin.contrast
             ? null
-            : const [.new(color: .new(0x30000000), blurRadius: 9, offset: .new(0, 3))],
+            : const [BoxShadow(color: .new(0x30000000), blurRadius: 9, offset: .new(0, 3))],
       ),
       child: FocusScope(
         node: _scope,
@@ -123,7 +123,7 @@ class WinFlyoutState extends State<WinFlyout> {
       color: skin.paper,
       radius: .circular(skin.aero ? 5 : 2),
       size: 9,
-      shadows: const [.new(color: .new(0x40000000), blurRadius: 12, offset: .new(0, 4))],
+      shadows: const [BoxShadow(color: .new(0x40000000), blurRadius: 12, offset: .new(0, 4))],
       child: child,
     );
   }

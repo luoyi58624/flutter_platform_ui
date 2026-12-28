@@ -3,12 +3,10 @@ import 'package:win_example/src/desktop/preferences.dart';
 import 'package:win_example/src/settings/catalog.dart';
 import 'package:win_example/src/ui.dart';
 
-import '../support/evidence.dart';
 import '../support/labels.dart';
 import 'fixture.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   test('手动校时保留经过时长，切换时区仍基于同一瞬间，自动设置可恢复', () {
     final p = DesktopPreferences();
     addTearDown(p.dispose);

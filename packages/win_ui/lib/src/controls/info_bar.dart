@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/cores.dart' show Div, Text;
+import 'package:core_widgets/style.dart' show Style;
+import 'package:core_widgets/flutter_widgets.dart';
 
 import 'command.dart';
 import 'skin.dart';
@@ -45,99 +47,98 @@ class const WinInfoBar(
     final (fill, mark) = severity._colors(skin);
     final size = skin.fluent ? 14.0 : 13.0;
     final scale = MediaQuery.textScalerOf(context).scale(size) / size;
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
-      liveRegion: true,
-      label: severity.label,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: fill,
-          border: Border.all(color: skin.contrast ? skin.ink : skin.ink.withValues(alpha: .085)),
-          borderRadius: BorderRadius.circular(skin.aero ? 3 : 0),
-        ),
-        child: LayoutBuilder(
-          builder: (context, box) {
-            final width = box.hasBoundedWidth ? box.maxWidth : 450.0;
-            final stacked = width < 470 * math.max(1, scale);
-            final tiny = width < 195;
-            final inset = width < 260 ? 8.0 : 14.0;
-            final kind = WinIcon(severity.symbol, size: 18, color: mark);
-            final label = Text.rich(
-              TextSpan(
-                children: [
-                  if (title != null && title!.isNotEmpty)
-                    TextSpan(
-                      text:
-                          '$title${message.isEmpty
-                              ? ''
-                              : stacked
-                              ? '\n'
-                              : '  '}',
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                  TextSpan(text: message),
-                ],
-              ),
-              style: TextStyle(fontSize: size, color: skin.ink, height: 1.41),
-            );
-            final close = onClose == null
-                ? null
-                : WinCommandButton(
-                    semanticLabel: closeLabel,
-                    tooltip: closeLabel,
-                    width: 32,
-                    height: 32,
-                    onPressed: onClose,
-                    child: const WinIcon(.close, size: 12),
-                  );
-            final body = Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
+    return Div(
+      semantics: .new(
+        container: true,
+        explicitChildNodes: true,
+        properties: .new(liveRegion: true, label: severity.label),
+      ),
+      style: .new(
+        bgColor: fill,
+        border: .all(borderColor: skin.contrast ? skin.ink : skin.ink.withValues(alpha: .085)),
+        borderRadius: .circular(skin.aero ? 3 : 0),
+      ),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final width = box.hasBoundedWidth ? box.maxWidth : 450.0;
+          final stacked = width < 470 * math.max(1, scale);
+          final tiny = width < 195;
+          final inset = width < 260 ? 8.0 : 14.0;
+          final kind = WinIcon(severity.symbol, size: 18, color: mark);
+          final label = Text.rich(
+            TextSpan(
               children: [
-                label,
-                if (action != null && stacked) ...[const SizedBox(height: 8), action!],
+                if (title != null && title!.isNotEmpty)
+                  TextSpan(
+                    text:
+                        '$title${message.isEmpty
+                            ? ''
+                            : stacked
+                            ? '\n'
+                            : '  '}',
+                    style: Style.toTextStyle(const .new(fontWeight: .w600)),
+                  ),
+                TextSpan(text: message),
               ],
-            );
-            return SizedBox(
-              width: width,
-              child: Padding(
-                padding: EdgeInsetsDirectional.fromSTEB(inset, 7, close == null ? inset : 5, 7),
-                child: tiny
-                    ? Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(children: [if (width >= 72) kind, const Spacer(), ?close]),
-                          const SizedBox(height: 4),
-                          body,
-                        ],
-                      )
-                    : Row(
-                        crossAxisAlignment: stacked ? CrossAxisAlignment.start : CrossAxisAlignment.center,
-                        children: [
-                          Padding(
-                            padding: EdgeInsets.only(top: stacked ? 6 : 0),
-                            child: kind,
+            ),
+            style: .new(fontSize: size, color: skin.ink, lineHeight: 1.41),
+          );
+          final close = onClose == null
+              ? null
+              : WinCommandButton(
+                  semanticLabel: closeLabel,
+                  tooltip: closeLabel,
+                  width: 32,
+                  height: 32,
+                  onPressed: onClose,
+                  child: const WinIcon(.close, size: 12),
+                );
+          final body = Column(
+            crossAxisAlignment: .start,
+            mainAxisSize: .min,
+            children: [
+              label,
+              if (action != null && stacked) ...[const SizedBox(height: 8), action!],
+            ],
+          );
+          return SizedBox(
+            width: width,
+            child: Padding(
+              padding: EdgeInsetsDirectional.fromSTEB(inset, 7, close == null ? inset : 5, 7),
+              child: tiny
+                  ? Column(
+                      mainAxisSize: .min,
+                      crossAxisAlignment: .start,
+                      children: [
+                        Row(children: [if (width >= 72) kind, const Spacer(), ?close]),
+                        const SizedBox(height: 4),
+                        body,
+                      ],
+                    )
+                  : Row(
+                      crossAxisAlignment: stacked ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+                      children: [
+                        Padding(
+                          padding: .only(top: stacked ? 6 : 0),
+                          child: kind,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Padding(padding: const .symmetric(vertical: 5), child: body),
+                        ),
+                        if (action != null && !stacked) ...[
+                          const SizedBox(width: 12),
+                          Div(
+                            style: .new(maxWidth: width * .35),
+                            child: action,
                           ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Padding(padding: const EdgeInsets.symmetric(vertical: 5), child: body),
-                          ),
-                          if (action != null && !stacked) ...[
-                            const SizedBox(width: 12),
-                            ConstrainedBox(
-                              constraints: BoxConstraints(maxWidth: width * .35),
-                              child: action,
-                            ),
-                          ],
-                          if (close != null) ...[const SizedBox(width: 8), close],
                         ],
-                      ),
-              ),
-            );
-          },
-        ),
+                        if (close != null) ...[const SizedBox(width: 8), close],
+                      ],
+                    ),
+            ),
+          );
+        },
       ),
     );
   }

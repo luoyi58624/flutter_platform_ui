@@ -6,13 +6,10 @@ import 'package:win_example/src/files/store.dart';
 import 'package:win_example/src/settings/catalog.dart';
 import 'package:win_example/src/ui.dart';
 
-import '../support/evidence.dart';
 import '../support/labels.dart';
 import 'fixture.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
-
   test('卸载前保护活动窗口和文档，重新安装遇重名不覆盖误放的文件', () {
     final s = DesktopSession(buildContent: (_, _) => const WindowContent(child: SizedBox.shrink()));
     addTearDown(s.dispose);

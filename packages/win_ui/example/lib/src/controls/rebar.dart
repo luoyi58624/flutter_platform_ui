@@ -10,11 +10,11 @@ class const RebarSample({super.key}) extends StatefulWidget {
 
 class _Rebar extends State<RebarSample> {
   static const _pens = <String, Color>{'柠檬黄': .new(0xffffee85), '浅青色': .new(0xff9debe4), '桃粉色': .new(0xffffbdcf)};
-  static const _faces = ['Microsoft YaHei UI', 'SimSun', 'KaiTi', 'Consolas'];
-  final _order = ['字体', '字号', '标记'];
+  static const _weights = <String, FontWeight>{'常规': .w400, '细体': .w300, '粗体': .w700};
+  final _order = ['字重', '字号', '标记'];
   bool _locked = false, _mark = true;
   String _pen = _pens.keys.first;
-  String _family = _faces.first;
+  String _weight = _weights.keys.first;
   int _size = 22;
   String _text = '周五 15:30   项目会议';
 
@@ -25,13 +25,13 @@ class _Rebar extends State<RebarSample> {
 
   WinRebarBand<String> _band(String id) {
     final Widget child = switch (id) {
-      '字体' => Padding(
+      '字重' => Padding(
         padding: const .only(right: 10),
         child: WinComboBox<String>(
-          options: [for (final name in _faces) .new(value: name)],
-          value: _family,
+          options: [for (final name in _weights.keys) .new(value: name)],
+          value: _weight,
           onChanged: (v) {
-            if (v != null) setState(() => _family = v);
+            if (v != null) setState(() => _weight = v);
           },
         ),
       ),
@@ -75,7 +75,7 @@ class _Rebar extends State<RebarSample> {
       value: id,
       label: id,
       width: switch (id) {
-        '字体' => 201,
+        '字重' => 201,
         '字号' => 120,
         _ => 155,
       },
@@ -106,7 +106,7 @@ class _Rebar extends State<RebarSample> {
               bgColor: _mark ? _pens[_pen] : null,
               color: _mark ? const .new(0xff101010) : null,
               fontSize: _size.toDouble(),
-              fontFamily: _family,
+              fontWeight: _weights[_weight],
               lineHeight: 1.4,
             ),
             child: _text,

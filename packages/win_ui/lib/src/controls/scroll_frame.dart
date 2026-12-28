@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:core_widgets/cores.dart' as core show Div, Scrollbar, ScrollHostPosition, ScrollObserver, ScrollScope;
+import 'package:core_widgets/cores.dart'
+    as core
+    show Div, Positioned, ScrollHostPosition, ScrollObserver, ScrollScope, Scrollbar, Stack;
 import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 
 import '../components.dart' show FrameScope;
 import 'skin.dart';
@@ -121,7 +123,7 @@ class _FrameState extends State<WinScrollFrame> {
       return region(CustomPaint(painter: _Track(skin, ratio, axis, disabled: true)));
     }
 
-    return Stack(
+    return core.Stack(
       fit: StackFit.passthrough,
       children: [
         Padding(
@@ -132,7 +134,7 @@ class _FrameState extends State<WinScrollFrame> {
           ),
         ),
         if (v)
-          Positioned(
+          core.Positioned(
             top: widget.top,
             bottom: h ? _bar : 0,
             right: 0,
@@ -140,7 +142,7 @@ class _FrameState extends State<WinScrollFrame> {
             child: rail(_y, Axis.vertical, widget.verticalStep),
           ),
         if (h)
-          Positioned(
+          core.Positioned(
             left: widget.left,
             right: v ? _bar : 0,
             bottom: 0,
@@ -148,12 +150,12 @@ class _FrameState extends State<WinScrollFrame> {
             child: rail(_x, Axis.horizontal, widget.horizontalStep),
           ),
         if (v && h)
-          Positioned(
+          core.Positioned(
             bottom: 0,
             right: 0,
             height: _bar,
             width: _bar,
-            child: region(ColoredBox(color: track)),
+            child: region(core.Div(style: .new(bgColor: track))),
           ),
       ],
     );
@@ -188,12 +190,12 @@ class const _Rail({super.key, required final _Link link, required final double s
         );
         final surface = CustomPaint(
           painter: _Track(skin, ratio, axis),
-          child: Stack(
+          child: core.Stack(
             fit: StackFit.expand,
             children: [
               rail.build(context, const SizedBox.expand(), position.driver, position.axisDirection),
               for (final first in [true, false])
-                Positioned(
+                core.Positioned(
                   top: vertical && !first ? null : 0,
                   bottom: vertical && first ? null : 0,
                   left: !vertical && !first ? null : 0,
@@ -300,25 +302,18 @@ class _StepState extends State<_StepButton> {
     final vertical = widget.axis == Axis.vertical;
     final label = vertical ? (widget.first ? '向上滚动' : '向下滚动') : (widget.first ? '向左滚动' : '向右滚动');
     final ratio = MediaQuery.devicePixelRatioOf(context);
-    return Semantics(
-      label: label,
-      button: true,
-      onTap: _step,
-      child: MouseRegion(
+    return core.Div(
+      semantics: .new(label: label, button: true, onTap: _step),
+      event: .new(
         cursor: SystemMouseCursors.basic,
-        onEnter: (_) => _hover(true),
-        onExit: (_) => _hover(false),
-        child: core.Div(
-          event: .new(
-            behavior: .opaque,
-            onPointerDown: (e) => _press(e.pointerEvent as PointerDownEvent),
-            onPointerUp: (e) => _stop(e.pointerEvent),
-            onPointerCancel: _stop,
-            onPointerSignal: (e) => widget.link.position?.handlePointerSignal(e.pointerEvent as PointerSignalEvent, e),
-          ),
-          child: CustomPaint(painter: _Arrow(skin, ratio, widget.axis, widget.first, _phase)),
-        ),
+        onPointerEnter: (_) => _hover(true),
+        onPointerExit: (_) => _hover(false),
+        onPointerDown: (e) => _press(e.pointerEvent as PointerDownEvent),
+        onPointerUp: (e) => _stop(e.pointerEvent),
+        onPointerCancel: _stop,
+        onPointerSignal: (e) => widget.link.position?.handlePointerSignal(e.pointerEvent as PointerSignalEvent, e),
       ),
+      child: CustomPaint(painter: _Arrow(skin, ratio, widget.axis, widget.first, _phase)),
     );
   }
 }

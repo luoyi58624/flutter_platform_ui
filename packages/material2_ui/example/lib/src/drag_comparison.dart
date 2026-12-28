@@ -57,8 +57,8 @@ class _DragComparisonPageState extends State<DragComparisonPage> with SingleTick
         actions: [
           Padding(
             padding: const EdgeInsetsDirectional.only(end: 12),
-            child: Semantics(
-              label: '拖拽重采样',
+            child: Div(
+              semantics: .new(label: '拖拽重采样'),
               child: M2Switch(
                 value: _enabled && !system,
                 disabled: system,
@@ -75,12 +75,18 @@ class _DragComparisonPageState extends State<DragComparisonPage> with SingleTick
   Widget _buildArea(BuildContext context, BoxConstraints constraints) {
     final side = math.min(100.0, constraints.biggest.shortestSide);
     _bounds = BoxConstraints(maxWidth: constraints.maxWidth - side, maxHeight: constraints.maxHeight - side);
-    return Align(
+    return Div(
       key: ValueKey('drag-area'),
-      alignment: .topLeft,
+      style: .new(alignment: .topLeft),
       child: ValueListenableBuilder(
         valueListenable: _offset,
-        builder: (_, offset, child) => Transform.translate(offset: _clamp(offset), child: child),
+        builder: (_, offset, child) {
+          final position = _clamp(offset);
+          return Div(
+            style: .new(transform: .translate(position.dx, position.dy)),
+            child: child,
+          );
+        },
         child: Div(
           key: ValueKey('drag-block'),
           style: Style(width: side, height: side, bgColor: Color(0xff4caf50)),

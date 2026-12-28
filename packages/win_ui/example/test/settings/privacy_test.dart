@@ -6,13 +6,10 @@ import 'package:win_example/src/desktop/wallpaper.dart';
 import 'package:win_example/src/settings/catalog.dart';
 import 'package:win_example/src/ui.dart';
 
-import '../support/evidence.dart';
 import '../support/labels.dart';
 import 'fixture.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
-
   test('索引排除整个子树、跟随移位；最近文件服从相同的隐藏与经典范围规则', () {
     final s = DesktopSession(buildContent: (_, _) => const WindowContent(child: SizedBox()));
     addTearDown(s.dispose);

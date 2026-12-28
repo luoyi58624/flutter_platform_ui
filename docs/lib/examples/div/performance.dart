@@ -1,10 +1,15 @@
-import 'package:core_widgets/cores.dart' show Div;
+import 'package:core_widgets/base_widgets.dart' show Button;
+import 'package:core_widgets/cores.dart'
+    show Div, Positioned, Scroll, Stack, Text;
+import 'package:core_widgets/flutter_widgets.dart';
 // 与仓库里的 toggle_test 使用同一个空占位，不在示例中复制渲染对象。
 // ignore: implementation_imports
 import 'package:core_widgets/src/widgets/base.dart' show EmptyWidget;
 import 'package:core_widgets/style.dart' show ResolvedStyle;
-import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show FilledButton, Material, Theme;
+// 只有被计时的 Flutter 对照组使用原生实现。目录、操作、滚动与结果展示均走项目组件。
+import 'package:flutter/widgets.dart'
+    as baseline
+    show ColoredBox, DecoratedBox, Text, TextStyle;
 
 /// 点击后对照 Flutter 基础组件与 Div 的 100 行挂载耗时，完成后可手动复测。
 class PerformanceExample extends StatefulWidget {
@@ -21,16 +26,22 @@ class _PerformanceExampleState extends State<PerformanceExample> {
   static const EdgeInsets _padding = .symmetric(horizontal: 16, vertical: 8);
   static const BorderRadius _radius = .all(.circular(8));
   static const _background = Color(0xff2563eb);
-  static const _text = TextStyle(color: .new(0xffffffff), fontSize: 14, fontWeight: .w600, height: 1.2);
+  static const _text = baseline.TextStyle(
+    inherit: false,
+    color: .new(0xffffffff),
+    fontSize: 14,
+    fontWeight: .w600,
+    height: 1.2,
+  );
 
   // 只对比按钮外观。Flutter 用 Center 居中，Div 直接设置 alignment。
   static final _flutterButton = SizedBox.fromSize(
     size: _size,
-    child: const DecoratedBox(
+    child: const baseline.DecoratedBox(
       decoration: BoxDecoration(color: _background, borderRadius: _radius),
       child: Padding(
         padding: _padding,
-        child: Center(child: Text(_label, style: _text, maxLines: 1)),
+        child: Center(child: baseline.Text(_label, style: _text, maxLines: 1)),
       ),
     ),
   );
@@ -56,15 +67,28 @@ class _PerformanceExampleState extends State<PerformanceExample> {
   // #region rows
   static const _blue = Color(0xff0066cc);
   static final _cases = [
-    const (name: 'SizedBox', flutter: SizedBox(width: 48, height: 8), div: Div(style: .new(width: 48, height: 8))),
     const (
-      name: 'ColoredBox',
-      flutter: SizedBox(width: 48, height: 8, child: ColoredBox(color: _blue)),
-      div: Div(style: .new(width: 48, height: 8, bgColor: _blue)),
+      name: 'SizedBox',
+      flutter: SizedBox(width: 48, height: 8),
+      div: Div(style: .new(width: 48, height: 8)),
     ),
     const (
+      name: 'ColoredBox',
+      flutter: SizedBox(
+        width: 48,
+        height: 8,
+        child: baseline.ColoredBox(color: _blue),
+      ),
+      div: Div(style: .new(width: 48, height: 8, bgColor: _blue)),
+    ),
+    (
       name: 'Text',
-      flutter: Text('Ag', style: ResolvedStyle.initialTextStyle, textScaler: .noScaling, maxLines: 1),
+      flutter: baseline.Text(
+        'Ag',
+        style: ResolvedStyle.initialTextStyle.copyWith(inherit: false),
+        textScaler: .noScaling,
+        maxLines: 1,
+      ),
       div: Div(child: 'Ag', style: .new(maxLines: 1)),
     ),
     (name: 'Button', flutter: _flutterButton, div: _divButton),
@@ -119,42 +143,75 @@ class _PerformanceExampleState extends State<PerformanceExample> {
   // #endregion measure
 
   @override
-  Widget build(BuildContext context) {
-    return Material(
-      type: .transparency,
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const .new(maxWidth: 480),
-          child: Column(
-            spacing: 6,
-            children: [
-              FilledButton(onPressed: _run, child: const Text('开始测试')),
-              Flexible(
-                child: Stack(
-                  children: [
-                    Positioned.fill(child: IgnorePointer(child: _samples())),
-                    ColoredBox(
-                      color: Theme.of(context).scaffoldBackgroundColor,
-                      child: SingleChildScrollView(child: _results()),
-                    ),
-                  ],
+  Widget build(BuildContext context) => Center(
+    child: Div(
+      style: const .new(maxWidth: 480),
+      child: Column(
+        spacing: 6,
+        children: [
+          Button(
+            onTap: (_) => _run(),
+            style: const .new(
+              height: 36,
+              padding: .symmetric(horizontal: 18),
+              borderRadius: .all(.circular(18)),
+              bgColor: .new(0xff087565),
+              color: .new(0xffffffff),
+              onFocus: .new(
+                outline: .new(
+                  outlineWidth: 2,
+                  outlineOffset: 2,
+                  outlineColor: .new(0xff087565),
                 ),
               ),
-            ],
+              onTap: .new(bgColor: .new(0xff055348)),
+            ),
+            child: '开始测试',
           ),
-        ),
+          Flexible(
+            child: Stack(
+              children: [
+                // 测量区位于结果表下方，不参与点击、读屏或 Tab 导航。
+                Positioned.fill(
+                  child: ExcludeSemantics(
+                    child: Div(
+                      style: const .new(
+                        pointerEvents: .ignore,
+                        fontSize: 15,
+                        lineHeight: 1.2,
+                      ),
+                      child: ExcludeFocusTraversal(child: _samples()),
+                    ),
+                  ),
+                ),
+                Div(
+                  style: const .new(
+                    bgColor: .new(0xffffffff),
+                    color: .new(0xff202124),
+                    onDark: .new(
+                      bgColor: .new(0xff202124),
+                      color: .new(0xffffffff),
+                    ),
+                  ),
+                  child: Scroll.single(child: _results()),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
-    );
-  }
+    ),
+  );
 
   /// 样本在表格背后正常布局和绘制，不替换表格，也不改变它的尺寸。
-  Widget _samples() => DefaultTextStyle(
-    style: ResolvedStyle.initialTextStyle,
-    child: MediaQuery.withNoTextScaling(
-      child: SingleChildScrollView(
-        primary: false,
-        child: Center(
-          child: ValueListenableBuilder<Widget>(valueListenable: _content, builder: (_, content, _) => content),
+  Widget _samples() => MediaQuery.withNoTextScaling(
+    child: Scroll.single(
+      primary: false,
+      child: Center(
+        child: ValueListenableBuilder<Widget>(
+          key: const ValueKey('mount-samples'),
+          valueListenable: _content,
+          builder: (_, content, _) => content,
         ),
       ),
     ),
@@ -177,27 +234,39 @@ class _PerformanceExampleState extends State<PerformanceExample> {
         pair.name,
         '${(flutter / 1000).toStringAsFixed(3)} ms',
         '${(div / 1000).toStringAsFixed(3)} ms',
-        difference == null ? '—' : '${difference > 0 ? '+' : ''}${difference.toStringAsFixed(1)}%',
+        difference == null
+            ? '—'
+            : '${difference > 0 ? '+' : ''}${difference.toStringAsFixed(1)}%',
       ]);
     }
-    return Table(
-      columnWidths: const {3: FlexColumnWidth(0.8)},
-      defaultVerticalAlignment: .middle,
-      border: const .new(horizontalInside: .new(color: .new(0x33888888))),
+    return Column(
+      key: const ValueKey('mount-results'),
       children: [
         for (final (index, row) in rows.indexed)
-          .new(
-            decoration: index == 0 ? const BoxDecoration(color: .new(0x1a087565)) : null,
-            children: [
-              for (final value in row)
-                Padding(
-                  padding: const .all(4),
-                  child: FittedBox(
-                    fit: .scaleDown,
-                    child: Text(value, style: .new(fontWeight: index == 0 ? .w600 : .normal)),
+          Div(
+            style: .new(
+              bgColor: index == 0 ? const .new(0x1a087565) : null,
+              border: index == 0
+                  ? null
+                  : const .only(borderTop: .new(borderColor: .new(0x33888888))),
+              fontWeight: index == 0 ? .w600 : .normal,
+            ),
+            child: Row(
+              children: [
+                for (final (column, value) in row.indexed)
+                  Expanded(
+                    flex: switch (column) {
+                      0 => 7,
+                      3 => 8,
+                      _ => 10,
+                    },
+                    child: Padding(
+                      padding: const .all(4),
+                      child: FittedBox(fit: .scaleDown, child: Text(value)),
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
       ],
     );

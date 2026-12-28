@@ -12,12 +12,10 @@ import 'package:win_example/src/ui.dart';
 
 import '../../../test/support/pixels.dart';
 import '../support/desktop.dart';
-import '../support/evidence.dart';
 import '../support/labels.dart';
 import 'source.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   late TestMachine source;
   late DeskHarness d;
 

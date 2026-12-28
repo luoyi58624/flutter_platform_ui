@@ -9,10 +9,8 @@ import 'package:win_example/src/ui.dart' show RawImage;
 import 'package:win_ui/win_ui.dart';
 
 import '../support/desktop.dart';
-import '../support/evidence.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   late DeskHarness d;
   late DesktopSession s;
   late DesktopPreferences p;

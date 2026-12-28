@@ -81,7 +81,10 @@ class _FormExampleState extends State<FormExample> {
               M2FormItem(
                 prop: 'reminder',
                 label: '活动提醒',
-                child: const Align(alignment: AlignmentDirectional.centerStart, child: M2Switch()),
+                child: const Div(
+                  style: .new(alignment: .centerStart),
+                  child: M2Switch(),
+                ),
               ),
               M2FormItem(
                 prop: 'notes',
@@ -121,9 +124,9 @@ class _FormExampleState extends State<FormExample> {
                   child: '上次提交',
                 ),
                 SizedBox(height: 6),
-                Semantics(
+                Div(
                   key: _receiptKey,
-                  liveRegion: true,
+                  semantics: .new(properties: .new(liveRegion: true)),
                   child: Div(style: Style(lineHeight: 1.5), child: receipt),
                 ),
               ],

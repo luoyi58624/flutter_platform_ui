@@ -4,13 +4,10 @@ import 'package:win_example/src/desktop/session.dart';
 import 'package:win_example/src/settings/catalog.dart';
 import 'package:win_example/src/ui.dart';
 
-import '../support/evidence.dart';
 import '../support/labels.dart';
 import 'fixture.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
-
   testWidgets('开始预览使用真实磁贴尺寸和停靠边，不创建额外应用，也不截获命令', (t) async {
     final d = SettingsDesk(t);
     await d.setup(page: .start);

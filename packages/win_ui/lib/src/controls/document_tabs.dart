@@ -75,11 +75,12 @@ class _DocumentTabs<T extends Object> extends State<WinDocumentTabs<T>> {
         Widget button = WinTooltip(message: label, child: row);
         if (movable) button = _drag(item.value, label, button);
         if (closing && !item.disabled) {
-          button = Listener(
-            behavior: HitTestBehavior.opaque,
-            onPointerDown: (e) {
-              if (e.buttons == kMiddleMouseButton) widget.onClose?.call(item.value);
-            },
+          button = Div(
+            event: .new(
+              onPointerDown: (e) {
+                if (e.buttons == kMiddleMouseButton) widget.onClose?.call(item.value);
+              },
+            ),
             child: Stack(
               fit: StackFit.passthrough,
               children: [
@@ -102,33 +103,35 @@ class _DocumentTabs<T extends Object> extends State<WinDocumentTabs<T>> {
         }
         // tabBar 只能直接包含 tab；把右侧关闭按钮合并为同一页签的辅助动作，
         // 复用基础控件的激活回调，读屏不会把按钮当成第二个标签。
-        return Semantics(
-          role: .tab,
-          container: true,
-          excludeSemantics: true,
-          enabled: !item.disabled,
-          selected: tab.selected,
-          label: label,
-          focusable: !item.disabled,
-          focused: row.focusNode?.hasFocus,
-          onTap: item.disabled ? null : row.semantics?.properties.onTap,
-          customSemanticsActions: closing && !item.disabled
-              ? {const CustomSemanticsAction(label: '关闭标签页'): () => widget.onClose?.call(item.value)}
-              : null,
-          child: button,
+        return Div(
+          semantics: .new(
+            container: true,
+            properties: .new(
+              role: .tab,
+              enabled: !item.disabled,
+              selected: tab.selected,
+              label: label,
+              focused: item.disabled ? null : row.focusNode?.hasFocus,
+              onTap: item.disabled ? null : row.semantics?.properties.onTap,
+              customSemanticsActions: closing && !item.disabled
+                  ? {const CustomSemanticsAction(label: '关闭标签页'): () => widget.onClose?.call(item.value)}
+                  : null,
+            ),
+          ),
+          child: ExcludeSemantics(child: button),
         );
       },
     );
     // 仅显示栏时保留可拖动的标题空白，有正文则与窗口同宽。
     if (widget.tabs.any((t) => t.child != null)) return tabs;
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: widget.tabs.length * _maximum + (widget.onAdd == null ? 0 : _addWidth)),
+    return Div(
+      style: .new(maxWidth: widget.tabs.length * _maximum + (widget.onAdd == null ? 0 : _addWidth)),
       child: tabs,
     );
   }
 
-  Widget _strip(BuildContext context, Widget strip) => ColoredBox(
-    color: face,
+  Widget _strip(BuildContext context, Widget strip) => Div(
+    style: .new(bgColor: face),
     child: LayoutBuilder(
       builder: (context, box) {
         final add = widget.onAdd == null || box.maxWidth < 100 && widget.tabs.isNotEmpty
@@ -194,9 +197,7 @@ class _DocumentTabs<T extends Object> extends State<WinDocumentTabs<T>> {
           ? const WinIcon(.list)
           : Text(
               title,
-              style: TextStyle(fontSize: 13, color: skin.ink),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              style: .new(fontSize: 13, color: skin.ink, maxLines: 1, textOverflow: .ellipsis),
             ),
     );
   }
@@ -209,31 +210,28 @@ class _DocumentTabs<T extends Object> extends State<WinDocumentTabs<T>> {
       if (index < 0 || !widget.tabs.any((item) => item.value == event.data.value && !item.disabled)) return;
       widget.onReorder?.call(event.data.value, index);
     },
-    builder: (context, moves, _) => DecoratedBox(
-      position: DecorationPosition.foreground,
-      decoration: BoxDecoration(
-        border: moves.isEmpty ? null : Border(bottom: BorderSide(color: skin.accent, width: 3)),
+    builder: (context, moves, _) => Div(
+      style: .new(
+        border: moves.isEmpty ? null : .only(borderBottom: .new(borderColor: skin.accent, borderWidth: 3)),
       ),
       child: WinDraggable<_TabMove<T>>(
         data: (owner: this, value: value),
         supportedDevices: null,
         axis: .horizontal,
-        childWhenDragging: Opacity(opacity: .35, child: row),
-        feedback: Container(
-          width: 164,
-          height: height,
-          alignment: AlignmentDirectional.centerStart,
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          decoration: BoxDecoration(
-            color: skin.paper,
-            border: Border.all(color: skin.accent),
-            boxShadow: const [BoxShadow(color: Color(0x30000000), blurRadius: 8)],
+        childWhenDragging: Div(style: .new(opacity: .35), child: row),
+        feedback: Div(
+          style: .new(
+            width: 164,
+            height: height,
+            alignment: AlignmentDirectional.centerStart.resolve(Directionality.of(context)),
+            padding: const .symmetric(horizontal: 10),
+            bgColor: skin.paper,
+            border: .all(borderColor: skin.accent),
+            boxShadow: const [core.BoxShadow(color: .new(0x30000000), blurRadius: 8)],
           ),
           child: Text(
             label,
-            style: TextStyle(color: skin.ink, fontSize: 13, decoration: TextDecoration.none),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            style: .new(color: skin.ink, fontSize: 13, textDecorationLine: .none, maxLines: 1, textOverflow: .ellipsis),
           ),
         ),
         child: row,

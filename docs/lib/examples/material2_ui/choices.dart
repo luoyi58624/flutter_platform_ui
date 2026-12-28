@@ -1,4 +1,5 @@
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/cores.dart' show Text;
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:material2_ui/material2_ui.dart';
 
 /// 单选、多选与标签筛选。
@@ -57,7 +58,10 @@ class _M2ChoicesExampleState extends State<M2ChoicesExample> {
           ],
         ),
       ),
-      Text([mode, ...topics, ...days].join(' · '), textAlign: .center),
+      Text(
+        [mode, ...topics, ...days].join(' · '),
+        style: const .new(textAlign: .center),
+      ),
     ],
   );
 }

@@ -147,7 +147,6 @@ class _Console extends State<ConsoleSample> {
           bgColor: .new(0xff0c0c0c),
           padding: .all(9),
           color: .new(0xffcccccc),
-          fontFamily: 'Consolas',
           fontSize: 15,
           lineHeight: 1.35,
         ),

@@ -137,7 +137,6 @@ class WinComboBox<T extends Object> extends Select<T> {
         color: skin.controlInk,
         border: .all(borderColor: skin.classic || skin.contrast ? skin.editEdge : .new(edge)),
         padding: skin.fluent ? _fluentInsets(context) : const .all(1),
-        fontFamily: skin.controlFamily,
         fontSize: skin.controlFontSize,
         lineHeight: 1.3,
         boxShadow: skin.aero ? const [BoxShadow(color: Color(0x40000000), blurRadius: 7, offset: Offset(2, 3))] : null,
@@ -176,7 +175,6 @@ class WinComboBox<T extends Object> extends Select<T> {
       alignment: AlignmentDirectional.centerStart,
       padding: .symmetric(horizontal: skin.fluent ? (multiple ? 6 : 12) - inset : 4),
       margin: skin.fluent ? .symmetric(horizontal: inset, vertical: ratio.round() / ratio) : EdgeInsets.zero,
-      fontFamily: skin.controlFamily,
       fontSize: skin.controlFontSize,
       lineHeight: 1.3,
       userSelect: .none,
@@ -295,7 +293,6 @@ class WinComboBox<T extends Object> extends Select<T> {
     }
     return surface.copyWith(
       height: skin.controlHeight,
-      fontFamily: skin.controlFamily,
       fontSize: skin.controlFontSize,
       lineHeight: 1.3,
       padding: EdgeInsetsDirectional.only(

@@ -11,9 +11,18 @@ class SwitchStatesExample extends StatelessWidget {
     child: Wrap(
       spacing: 24,
       children: [
-        Semantics(label: '默认开启', child: const M2Switch(value: true)),
-        Semantics(label: '默认关闭', child: const M2Switch()),
-        Semantics(label: '禁用', child: const M2Switch(disabled: true)),
+        Div(
+          semantics: .new(label: '默认开启'),
+          child: const M2Switch(value: true),
+        ),
+        Div(
+          semantics: .new(label: '默认关闭'),
+          child: const M2Switch(),
+        ),
+        Div(
+          semantics: .new(label: '禁用'),
+          child: const M2Switch(disabled: true),
+        ),
       ],
     ),
   );

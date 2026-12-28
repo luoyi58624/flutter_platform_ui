@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:material2_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show PickerFieldState;
-import 'package:flutter/widgets.dart' show ConstrainedBox;
 
 import '../../commons/contrast.dart';
 import 'input_appearance.dart';
@@ -65,8 +64,8 @@ abstract final class PickerAppearance {
                       builder: (context, box) => FittedBox(
                         fit: .scaleDown,
                         alignment: AlignmentDirectional.centerStart,
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
+                        child: Div(
+                          style: .new(
                             // 数字自身是 LTR，默认由外层按字段方向定位；指定 textAlign 时仍交给文本布局。
                             minWidth: appearance.field.textAlign == null ? 0 : box.maxWidth,
                             maxWidth: box.maxWidth * size / 14,

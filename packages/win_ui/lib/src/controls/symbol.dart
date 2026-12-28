@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/cores.dart' show Div;
+import 'package:core_widgets/flutter_widgets.dart';
 
 /// 桌面、导航与常用文件命令。使用统一的 16 格笔画，不要求设备安装图标字体。
 enum WinSymbol {
@@ -132,16 +133,22 @@ class const WinIcon(
   final Color? color,
   final String? semanticLabel,
 }) extends StatelessWidget {
+  /// 显式颜色优先。菜单可单独指定图标色，普通命令则随所在行的前景和禁用状态。
+  Color effectiveColor(BuildContext context) {
+    if (color != null) return color!;
+    final scope = Div.maybeOf(context);
+    return scope?.getVar<Color>(WinIcon) ?? scope?.textStyle.color ?? const .new(0xff161616);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final icon = CustomPaint(
-      size: Size.square(size),
-      painter: _SymbolPainter(
-        symbol,
-        color ?? IconTheme.of(context).color ?? DefaultTextStyle.of(context).style.color ?? const Color(0xff161616),
-      ),
-    );
-    return semanticLabel == null ? icon : Semantics(image: true, label: semanticLabel, child: icon);
+    final icon = CustomPaint(size: .square(size), painter: _SymbolPainter(symbol, effectiveColor(context)));
+    return semanticLabel == null
+        ? icon
+        : Div(
+            semantics: .new(image: true, label: semanticLabel),
+            child: icon,
+          );
   }
 }
 

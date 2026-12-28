@@ -1,4 +1,5 @@
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/cores.dart' show Text;
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:material2_ui/material2_ui.dart';
 
 /// 浮动工具栏与自定义面板。
@@ -19,8 +20,16 @@ class _M2ToolbarExampleState extends State<M2ToolbarExample> {
     children: [
       M2FloatingToolbar(
         items: [
-          .new(title: '缩小', disabled: size <= 12, onPressed: () => setState(() => size -= 2)),
-          .new(title: '放大', disabled: size >= 24, onPressed: () => setState(() => size += 2)),
+          .new(
+            title: '缩小',
+            disabled: size <= 12,
+            onPressed: () => setState(() => size -= 2),
+          ),
+          .new(
+            title: '放大',
+            disabled: size >= 24,
+            onPressed: () => setState(() => size += 2),
+          ),
         ],
       ),
       M2Dropdown(

@@ -121,9 +121,7 @@ class ContextMenuPage extends StatelessWidget {
             ),
             ..._items,
           ],
-          style: PlatformMenuStyle.resolve(
-            desktop ? const MenuStyle(style: Style(width: 248, fontFamily: 'Segoe UI')) : null,
-          ),
+          style: PlatformMenuStyle.resolve(desktop ? const .new(style: .new(width: 248)) : null),
           itemStyleBuilder: PlatformMenuStyle.itemStyle,
           backIcon: ComponentProvider.of(context).icons.back,
           viewportPadding: const EdgeInsets.all(12),

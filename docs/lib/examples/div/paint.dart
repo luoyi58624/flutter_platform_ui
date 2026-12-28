@@ -33,7 +33,7 @@ class PaintExample extends StatelessWidget {
                 : null,
             boxShadow: index == 2
                 ? const [
-                    .new(
+                    BoxShadow(
                       color: .new(0x525666ab),
                       offset: .new(0, 7),
                       blurRadius: 14,

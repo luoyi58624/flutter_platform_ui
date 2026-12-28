@@ -1,18 +1,23 @@
-import 'package:core_widgets/cores.dart' show Div, DivElement, EventEngin, RenderDiv;
+import 'package:core_widgets/cores.dart'
+    show Div, DivElement, EventEngin, RenderDiv;
 import 'package:docs/examples/div/basic.dart' show rectangles;
+import 'package:docs/examples/div/engines.dart' show EnginesExample;
 import 'package:docs/examples/host.dart';
 import 'package:docs/gallery.dart';
 import 'package:docs/preview.dart';
 import 'package:docs/preview.g.dart';
 import 'package:flutter/gestures.dart' show PointerScrollEvent;
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material2_ui/material2_ui.dart' show M2Button, M2Form, M2Input;
-import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:win_ui/win_ui.dart' show WinButton, WinTaskButton, WinTextEditor;
+import 'package:material2_ui/material2_ui.dart'
+    show M2Button, M2Form, M2IconButton, M2Input;
+import 'package:win_ui/win_ui.dart'
+    show WinButton, WinTaskButton, WinTextEditor;
 
 void main() {
-  Finder label(Object value) => find.byWidgetPredicate((w) => w is Div && w.child == value);
+  Finder label(Object value) => find.byWidgetPredicate(
+    (w) => (w is Div && w.child == value) || (w is BoxLabel && w.text == value),
+  );
 
   Future<void> preview(WidgetTester tester, Widget child) =>
       tester.pumpWidget(Directionality(textDirection: .ltr, child: child));
@@ -36,14 +41,17 @@ void main() {
     await tester.pumpWidget(const ExampleGallery());
     expect(find.byWidget(rectangles), findsNothing);
     expect(find.byType(InputBox), findsNothing);
-    await tester.tap(find.text('矩形、圆角与动画'));
+    await tester.tap(label('矩形、圆角与动画'));
     await tester.pumpAndSettle();
     expect(find.byWidget(rectangles), findsOneWidget);
-    await tester.pageBack();
+    await tester.tap(find.byType(M2IconButton).first);
     await tester.pumpAndSettle();
     expect(find.byWidget(rectangles), findsNothing);
-    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
-    expect(app.routes?.keys, unorderedEquals(['/', for (final e in exampleIndex) '/${e.id}']));
+    final app = tester.widget<WidgetsApp>(find.byType(WidgetsApp));
+    expect(
+      app.routes?.keys,
+      unorderedEquals(['/', for (final e in exampleIndex) '/${e.id}']),
+    );
   });
 
   testWidgets('品牌入门：两个按钮都能从零开始计数', (tester) async {
@@ -66,7 +74,7 @@ void main() {
     final editor = tester.state(find.byType(M2Input));
     await tester.tap(label('预览'));
     await tester.pumpAndSettle();
-    expect(find.text('周六见！'), findsOneWidget);
+    expect(label('周六见！'), findsOneWidget);
     expect(tester.getCenter(draft), origin);
     await tester.tap(draft);
     await tester.pumpAndSettle();
@@ -77,20 +85,23 @@ void main() {
   testWidgets('品牌表单：空姓名拦截，填写后提交，重置清除回执', (tester) async {
     await webPreview(tester, 'm2Form');
     await tester.pumpAndSettle();
-    final buttons = find.descendant(of: find.byType(M2Form), matching: find.byType(M2Button));
+    final buttons = find.descendant(
+      of: find.byType(M2Form),
+      matching: find.byType(M2Button),
+    );
     await tester.tap(buttons.first);
     await tester.pumpAndSettle();
-    expect(find.text('尚未提交'), findsOneWidget);
+    expect(label('尚未提交'), findsOneWidget);
     await tester.tap(find.byType(M2Input).first);
     await tester.pump();
     tester.testTextInput.enterText('小林');
     await tester.pump();
     await tester.tap(buttons.first);
     await tester.pumpAndSettle();
-    expect(find.textContaining('上次报名：小林'), findsOneWidget);
+    expect(label('上次报名：小林 · 1 位'), findsOneWidget);
     await tester.tap(buttons.last);
     await tester.pumpAndSettle();
-    expect(find.text('尚未提交'), findsOneWidget);
+    expect(label('尚未提交'), findsOneWidget);
   });
 
   testWidgets('品牌弹层：从抽屉返回目标，确认后才更新页面', (tester) async {
@@ -100,10 +111,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(label('工作').first);
     await tester.pumpAndSettle();
-    expect(find.text('当前位置：收件箱'), findsOneWidget);
+    expect(label('当前位置：收件箱'), findsOneWidget);
     await tester.tap(label('移动').first);
     await tester.pumpAndSettle();
-    expect(find.text('当前位置：工作'), findsOneWidget);
+    expect(label('当前位置：工作'), findsOneWidget);
   });
 
   testWidgets('品牌桌面：同一便笺只开一次，最小化再激活保留编辑器', (tester) async {
@@ -140,20 +151,20 @@ void main() {
     final host = find.byType(Div);
     final node = tester.element<DivElement>(host);
     final box = node.renderObject;
-    expect(find.text('144 → 144'), findsOneWidget);
+    expect(label('144 → 144'), findsOneWidget);
     await tester.tap(host);
     await tester.pump();
     await tester.pump(const .new(milliseconds: 300));
     expect(node.selected, isTrue);
-    expect(find.text('180 → 216'), findsOneWidget);
+    expect(label('180 → 216'), findsOneWidget);
     expect(box.boxSize.width, 180);
     await tester.pumpAndSettle();
-    expect(find.text('216 → 216'), findsOneWidget);
+    expect(label('216 → 216'), findsOneWidget);
     expect(tester.element(host), same(node));
     expect(tester.renderObject(host), same(box));
     await tester.tap(host);
     await tester.pumpAndSettle();
-    expect(find.text('144 → 144'), findsOneWidget);
+    expect(label('144 → 144'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
     expect(node.mounted, isFalse);
     expect(DivElement.from(box), isNull);
@@ -161,25 +172,42 @@ void main() {
 
   testWidgets('独立解析示例同步推送到原 RenderDiv，下一帧 Flutter 读取同一份结果', (tester) async {
     await webPreview(tester, 'divEngines');
-    expect(find.byType(Div), findsNothing);
-    final host = find.byElementPredicate((e) => e is RenderObjectElement && e.renderObject is RenderDiv);
+    final example = find.byType(EnginesExample);
+    expect(
+      find.descendant(
+        of: example,
+        matching: find.byWidgetPredicate((w) => w is Div),
+      ),
+      findsNothing,
+    );
+    final host = find.descendant(
+      of: example,
+      matching: find.byElementPredicate(
+        (e) =>
+            e is RenderObjectElement &&
+            e.widget is! BoxLabel &&
+            e.renderObject is RenderDiv,
+      ),
+    );
     final box = tester.renderObject<RenderDiv>(host);
     expect(DivElement.from(box), isNull);
     void check(Size size, Color color) {
       expect(tester.renderObject(host), same(box));
       expect(box.size, size);
       expect(box.committedResolvedStyle.box.bgColor, color);
-      final flutter = find.byWidgetPredicate((w) => w is ColoredBox && w.color == color);
+      final flutter = find.byWidgetPredicate(
+        (w) => w is PhysicalModel && w.color == color,
+      );
       expect(tester.getSize(flutter), size);
     }
 
     check(const .new(64, 10), const .new(0xff5664ad));
-    await tester.tap(find.text('点击选中'));
+    await tester.tap(label('点击选中'));
     // 不等 Widget 重建或布局，目标快照已经送达。
     expect(box.committedResolvedStyle.box.width?.pxPart, 128);
     await tester.pump();
     check(const .new(128, 14), const .new(0xff087565));
-    await tester.tap(find.text('已选中，点击恢复'));
+    await tester.tap(label('已选中，点击恢复'));
     expect(box.committedResolvedStyle.box.width?.pxPart, 64);
     await tester.pump();
     check(const .new(64, 10), const .new(0xff5664ad));
@@ -194,24 +222,37 @@ void main() {
     final render = tester.renderObject<RenderDiv>(boxes.last);
     expect(tester.getCenter(boxes.first).dy, tester.getCenter(boxes.last).dy);
     expect(left.committedResolvedStyle.box.borderRadius, isNull);
-    expect(middle.committedResolvedStyle.box.borderRadius, BorderRadius.circular(16));
+    expect(
+      middle.committedResolvedStyle.box.borderRadius,
+      BorderRadius.circular(16),
+    );
     final press = await tester.startGesture(tester.getCenter(boxes.last));
     await tester.pumpAndSettle();
     expect(render.committedResolvedStyle.box.bgColor, const Color(0xFF805AD5));
-    expect(render.committedResolvedStyle.box.borderRadius, BorderRadius.circular(40));
+    expect(
+      render.committedResolvedStyle.box.borderRadius,
+      BorderRadius.circular(40),
+    );
     expect(middle.committedResolvedStyle.box.bgColor, const Color(0xFF409EFF));
     await press.up();
     await tester.pumpAndSettle();
     expect(render.committedResolvedStyle.box.bgColor, const Color(0xFF409EFF));
-    expect(render.committedResolvedStyle.box.borderRadius, BorderRadius.circular(16));
+    expect(
+      render.committedResolvedStyle.box.borderRadius,
+      BorderRadius.circular(16),
+    );
   });
 
   testWidgets('实体、边框和文本按钮并排，按下变色，松开才计数', (tester) async {
     await webPreview(tester, 'divButton');
     const names = ['实体按钮', '边框按钮', '文本按钮'];
     final buttons = [for (final name in names) label(name)];
-    final renders = [for (final button in buttons) tester.renderObject<RenderDiv>(button)];
-    final boxes = [for (final render in renders) render.committedResolvedStyle.box];
+    final renders = [
+      for (final button in buttons) tester.renderObject<RenderDiv>(button),
+    ];
+    final boxes = [
+      for (final render in renders) render.committedResolvedStyle.box,
+    ];
     expect(boxes[0].bgColor, isNotNull);
     expect(boxes[1].bgColor, isNull);
     expect(boxes[1].border, isNotNull);
@@ -253,7 +294,9 @@ void main() {
     expect(tester.getSize(box), size);
 
     await preview(tester, divOverflow());
-    final story = find.byWidgetPredicate((w) => w is Div && w.child.toString().startsWith('今晚八点'));
+    final story = find.byWidgetPredicate(
+      (w) => w is Div && w.child.toString().startsWith('今晚八点'),
+    );
     final single = tester.getSize(story).height;
     await tester.tap(label('两行'));
     await tester.pumpAndSettle();
@@ -299,7 +342,9 @@ void main() {
 
   testWidgets('Div 保持原节点，更新动态文本', (tester) async {
     await preview(tester, divLive());
-    final node = tester.widget<Div>(find.byWidgetPredicate((w) => w is Div && w.child is ValueNotifier<int>));
+    final node = tester.widget<Div>(
+      find.byWidgetPredicate((w) => w is Div && w.child is ValueNotifier<int>),
+    );
     final count = node.child as ValueNotifier<int>;
     expect(count.value, 0);
     await tester.tap(label('点击签到'));
@@ -315,7 +360,7 @@ void main() {
     final initial = render.input.event;
     await tester.tapAt(tester.getTopLeft(box) + const .new(80, 32));
     await tester.pumpAndSettle();
-    expect(find.text('x  80    y  32'), findsOneWidget);
+    expect(label('x  80    y  32'), findsOneWidget);
     expect(EventEngin.of(render), same(render.input));
     expect(render.input.event, isNot(same(initial)));
     await tester.pumpWidget(const SizedBox());
@@ -361,11 +406,16 @@ void main() {
     await tester.pumpAndSettle();
     // 平移发生在绘制阶段，检查新位置能否点到贴纸，而不是读取原布局坐标。
     final moved = tester.hitTestOnBinding(start + const .new(78, 0));
-    expect(moved.path.map((e) => e.target), contains(tester.renderObject(sticker)));
+    expect(
+      moved.path.map((e) => e.target),
+      contains(tester.renderObject(sticker)),
+    );
     await preview(tester, eventWheel());
     final center = tester.getCenter(label('在这里滚动  ·  50%'));
     for (final dy in [600.0, -1100.0]) {
-      await tester.sendEventToBinding(PointerScrollEvent(position: center, scrollDelta: .new(0, dy)));
+      await tester.sendEventToBinding(
+        PointerScrollEvent(position: center, scrollDelta: .new(0, dy)),
+      );
       await tester.pumpAndSettle();
       expect(label(dy > 0 ? '在这里滚动  ·  100%' : '在这里滚动  ·  0%'), findsOneWidget);
     }
@@ -374,8 +424,14 @@ void main() {
   testWidgets('双指张开放大标签，复原后仍可用按钮放大', (tester) async {
     await preview(tester, eventScale());
     final center = tester.getCenter(label('100%'));
-    final a = await tester.startGesture(center - const .new(36, 0), pointer: 11);
-    final b = await tester.startGesture(center + const .new(36, 0), pointer: 12);
+    final a = await tester.startGesture(
+      center - const .new(36, 0),
+      pointer: 11,
+    );
+    final b = await tester.startGesture(
+      center + const .new(36, 0),
+      pointer: 12,
+    );
     await a.moveBy(const .new(-24, 0));
     await b.moveBy(const .new(24, 0));
     await a.moveBy(const .new(-20, 0));
@@ -405,14 +461,22 @@ void main() {
 
   testWidgets('Event 拖到边界后外层接收剩余位移', (tester) async {
     await preview(tester, eventRelay());
-    final gesture = await tester.startGesture(tester.getCenter(label('←   在这里水平拖动   →')));
+    final gesture = await tester.startGesture(
+      tester.getCenter(label('←   在这里水平拖动   →')),
+    );
     await gesture.moveBy(const .new(30, 0));
     await gesture.moveBy(const .new(120, 0));
     await gesture.up();
     await tester.pumpAndSettle();
     expect(label(100), findsOneWidget);
     expect(
-      find.byWidgetPredicate((w) => w is Div && w.child is int && (w.child as int) > 0 && w.child != 100),
+      find.byWidgetPredicate(
+        (w) =>
+            w is Div &&
+            w.child is int &&
+            (w.child as int) > 0 &&
+            w.child != 100,
+      ),
       findsOneWidget,
     );
   });

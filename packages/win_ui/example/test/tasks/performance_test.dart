@@ -3,12 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:win_example/src/tasks/catalog.dart';
 import 'package:win_ui/win_ui.dart';
 
-import '../support/evidence.dart';
 import '../support/labels.dart';
 import 'fixture.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   testWidgets('性能页 CPU 单图、多核、内核曲线、双击图形摘要与键盘返回', (t) async {
     final d = TaskFixture(t);
     await d.setup(page: .performance);

@@ -1,7 +1,7 @@
 import 'package:core_widgets/base_widgets.dart' as base show Button, Tooltip;
-import 'package:core_widgets/cores.dart' show Div, PopupPlacement;
+import 'package:core_widgets/cores.dart' show Div, PopupPlacement, Text;
 import 'package:core_widgets/style.dart' as core show Border, Style;
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 
 import 'skin.dart';
 import 'symbol.dart';
@@ -198,10 +198,10 @@ class const WinCommandLink({
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: .new(color: titleColor, fontSize: 16, height: 1.35)),
+                  Text(title, style: .new(color: titleColor, fontSize: 16, lineHeight: 1.35)),
                   if (note != null) ...[
                     if (!classic) const SizedBox(height: 3),
-                    Text(note!, style: .new(color: classic ? titleColor : skin.ink, fontSize: 12, height: 1.4)),
+                    Text(note!, style: .new(color: classic ? titleColor : skin.ink, fontSize: 12, lineHeight: 1.4)),
                   ],
                 ],
               ),

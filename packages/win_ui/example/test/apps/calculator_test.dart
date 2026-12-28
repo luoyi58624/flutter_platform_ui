@@ -3,11 +3,9 @@ import 'package:win_example/src/apps/calculator.dart';
 import 'package:win_example/src/ui.dart';
 
 import '../support/desktop.dart';
-import '../support/evidence.dart';
 import '../support/labels.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   late DeskHarness d;
   Future<void> setup(WidgetTester t, {bool narrow = false, bool science = false}) async {
     d = DeskHarness(t, CalculatorApp.open, dark: narrow);

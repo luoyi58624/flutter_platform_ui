@@ -10,7 +10,6 @@ import '../support/evidence.dart';
 import '../support/labels.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   late DesktopSession session;
   setUp(() {
     session = DesktopSession(

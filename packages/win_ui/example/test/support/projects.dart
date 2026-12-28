@@ -21,12 +21,7 @@ class _ProjectExampleState extends State<ProjectExample> {
       child: ComponentProvider(
         components: WinComponents(win7: aero),
         child: Div(
-          style: .new(
-            fontFamily: 'Segoe UI',
-            fontFamilyFallback: WinComponents.fontFallback,
-            fontSize: 13,
-            color: .new(dark ? 0xffeeeeee : 0xff151515),
-          ),
+          style: .new(fontSize: 13, color: .new(dark ? 0xffeeeeee : 0xff151515)),
           child: child!,
         ),
       ),

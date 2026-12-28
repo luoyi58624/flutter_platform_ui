@@ -70,8 +70,8 @@ class _BookingState extends State<_Booking> {
               Div(style: Style(opacity: .74), child: '滨江公园'),
             ],
           ),
-          Semantics(
-            liveRegion: true,
+          Div(
+            semantics: .new(properties: .new(liveRegion: true)),
             child: Text(
               _joined
                   ? '已报名 · 余 3 席'

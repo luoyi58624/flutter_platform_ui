@@ -5,7 +5,6 @@ import 'package:core_widgets/cores.dart' show EditableDocument, EditableEdit, Ed
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:flutter/foundation.dart' show listEquals;
-import 'package:flutter/painting.dart' as painting show TextStyle;
 import 'package:flutter/services.dart';
 
 import '../components.dart';
@@ -56,7 +55,6 @@ class WinTextEditor extends Input {
 
 class _DocumentState extends InputState {
   WinTextEditor get field => widget as WinTextEditor;
-  String get _defaultFamily => 'Consolas';
   Style? _paper;
   CaretStyle? _caret;
 
@@ -76,7 +74,6 @@ class _DocumentState extends InputState {
     final skin = ControlSkin.of(context);
     _caret = WinComponents.of(context).caretStyle;
     _paper = Style(
-      fontFamily: _defaultFamily,
       fontSize: 16,
       lineHeight: 1.25,
       color: skin.ink,

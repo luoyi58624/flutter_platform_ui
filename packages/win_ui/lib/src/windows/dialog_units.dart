@@ -78,12 +78,7 @@ class const PaperDialog({
       title: title,
       padding: .zero,
       child: Div(
-        style: .new(
-          bgColor: background,
-          fontFamily: skin.controlFamily,
-          fontSize: skin.controlFontSize,
-          color: skin.controlInk,
-        ),
+        style: .new(bgColor: background, fontSize: skin.controlFontSize, color: skin.controlInk),
         child: LayoutBuilder(
           builder: (context, box) {
             final compact = skin.classic && size <= 12.1 && box.maxWidth + .1 >= d.x(columns);

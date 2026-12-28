@@ -331,7 +331,7 @@ extension _Pages on _Edge {
             readOnly: true,
             wordWrap: true,
             fixedScrollbars: false,
-            style: const Style(fontSize: 16, fontFamily: 'Consolas', padding: EdgeInsets.all(20)),
+            style: const .new(fontSize: 16, padding: .all(20)),
           )
         : _document(item.name, [Text(item.path), _heading(item.type), if (!item.folder) Text(item.sizeText)]);
     return Column(

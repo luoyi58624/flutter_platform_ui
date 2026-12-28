@@ -1,14 +1,14 @@
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
 import 'package:material2_ui/material2_ui.dart' show Scroll;
 
+import 'support/gallery_find.dart';
 import 'support/evidence.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   testWidgets('直接打开靠后示例可见选中项，手动上翻不被换肤打断，返回总览时重新定位', (tester) async {
     await Evidence.mount(tester, GalleryApp(initialPage: Exhibit.named('tree')), const Size(1100, 640));
     final tree = find.byKey(const Key('nav-tree'));
@@ -140,7 +140,7 @@ void main() {
       const Size(320, 760),
       scale: 1.5,
     );
-    expect(find.text('M2'), findsOneWidget);
+    expect(GalleryFind.text('M2'), findsOneWidget);
     final context = tester.element(find.byKey(const Key('catalog')));
     expect(Localizations.localeOf(context).languageCode, 'zh');
     expect(Directionality.of(context), TextDirection.rtl);

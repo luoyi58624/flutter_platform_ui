@@ -147,16 +147,19 @@ class _ButtonGroupExampleState extends State<ButtonGroupExample> {
           Text(
             '春日市集',
             key: const Key('invitation-title'),
-            textAlign: _alignment.value,
-            style: TextStyle(
+            style: .new(
               fontSize: _size.value.toDouble(),
               fontWeight: formats.contains(_Format.bold) ? .bold : .normal,
               fontStyle: formats.contains(_Format.italic) ? .italic : .normal,
-              decoration: formats.contains(_Format.underline) ? .underline : .none,
+              textDecorationLine: formats.contains(_Format.underline) ? .underline : .none,
               color: accent,
+              textAlign: _alignment.value,
             ),
           ),
-          const Text('4 月 12 日', textAlign: .center, textDirection: .ltr),
+          const Text(
+            '4 月 12 日',
+            style: .new(textAlign: .center, direction: .ltr),
+          ),
         ],
       ),
     );

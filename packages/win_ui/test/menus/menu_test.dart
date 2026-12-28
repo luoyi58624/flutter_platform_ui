@@ -117,7 +117,11 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    Color? icon(String value) => IconTheme.of(t.element(find.byKey(ValueKey(value)))).color;
+    Color icon(String value) {
+      final finder = find.byKey(ValueKey(value));
+      return t.widget<WinIcon>(finder).effectiveColor(t.element(finder));
+    }
+
     expect(icon('favorite'), const Color(0xfff0f0f0));
     expect(icon('remove'), const Color(0xffff5555));
   }, variant: windows);
