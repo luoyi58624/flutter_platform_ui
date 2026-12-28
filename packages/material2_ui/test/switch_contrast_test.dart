@@ -26,7 +26,8 @@ void main() {
     Color? fill,
     M2SwitchThemeData? theme,
     M2SwitchThemeData? local,
-    Future<void> Function(bool)? submit,
+    FutureOr<void> Function(bool)? submit,
+    TextDirection direction = .ltr,
   }) => M2TestHost.build(
     RepaintBoundary(
       key: frame,
@@ -53,6 +54,7 @@ void main() {
       ),
     ),
     brightness: bg == paper ? .light : .dark,
+    direction: direction,
   );
 
   // 横坐标 0 为实际滑块中心，正向沿着外露轨道。镜像时也反转像素中心的半像素偏移。
@@ -103,6 +105,110 @@ void main() {
       final style = t.renderObject<RenderDiv>(face).committedResolvedStyle.box;
       expect(style.outline, isNull);
     }
+  });
+
+  testWidgets('拖动当帧按真实行程混合滑块和轨道，回拖、取消和松手从当前色继续', (t) async {
+    const off = Color(0xffeeeeee);
+    const on = Color(0xff2222ee);
+    const colors = M2SwitchThemeData(
+      trackStyle: .new(
+        bgColor: .new(0xffff0000),
+        onSelected: .new(bgColor: .new(0xff0000ff)),
+      ),
+      thumbStyle: .new(
+        bgColor: off,
+        onSelected: .new(bgColor: on),
+        boxShadow: [],
+      ),
+    );
+    for (final direction in TextDirection.values) {
+      final calls = <bool>[];
+      await t.pumpWidget(scene(local: colors, direction: direction, submit: calls.add));
+      final start = t.getCenter(thumb);
+      final sign = direction == .ltr ? 1 : -1;
+
+      Future<Color> check(double fraction, int dx) async {
+        final pixel = await sample(t, scale: 3);
+        expect(t.getCenter(thumb).dx, closeTo(start.dx + sign * 24 * fraction, .01));
+        final expected = Color.lerp(off, on, fraction)!;
+        expect(pixel(0, 0).r, closeTo(expected.r, 2 / 255));
+        return pixel(sign * dx, 0);
+      }
+
+      final touch = await t.startGesture(start);
+      await touch.moveTo(start + Offset(sign * 6.0, 0));
+      await t.pump();
+      final early = await check(.25, 14);
+      await touch.moveTo(start + Offset(sign * 18.0, 0));
+      await t.pump();
+      final late = await check(.75, -14);
+      // 按住时另有半透明圆形反馈盖在轨道上，检查通道变化而非假定其透明度。
+      expect(early.r - late.r, greaterThan(.3));
+      expect(late.b - early.b, greaterThan(.3));
+      await touch.moveTo(start + Offset(sign * 12.0, 0));
+      await t.pump();
+      await check(.5, 0);
+      final forward = await sample(t, scale: 4);
+      await touch.cancel();
+      await t.pump();
+      await check(.5, 0);
+      await t.pumpAndSettle();
+      await check(0, 14);
+      expect(calls, isEmpty);
+
+      final commit = await t.startGesture(start);
+      await commit.moveBy(Offset(sign * 18.0, 0));
+      await t.pump();
+      expect(calls, isEmpty);
+      await commit.up();
+      await t.pump();
+      await check(.75, -14);
+      await t.pumpAndSettle();
+      await check(1, -14);
+      expect(calls, [true]);
+      final back = await t.startGesture(t.getCenter(thumb));
+      await back.moveBy(Offset(-sign * 12.0, 0));
+      await t.pump();
+      await check(.5, 0);
+      final reverse = await sample(t, scale: 4);
+      expect(reverse(0, -16), forward(0, -16), reason: '同一进度的光晕不应取决于从哪一端起拖');
+      expect(reverse(11, 0), forward(11, 0));
+      await back.up();
+      await t.pumpAndSettle();
+      await check(1, -14);
+      expect(calls, [true], reason: '恰好在中点松手不提交');
+      await t.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('轨道和滑块的主题透明度仍作用于实际填色，选中时使用对应的透明度', (t) async {
+    await t.pumpWidget(
+      scene(
+        local: const .new(
+          trackStyle: .new(opacity: 0),
+          thumbStyle: .new(
+            bgColor: .new(0xff000000),
+            opacity: .5,
+            boxShadow: [],
+            onSelected: .new(bgColor: .new(0xff000000), opacity: 1),
+          ),
+        ),
+      ),
+    );
+    final idle = await sample(t, scale: 3);
+    expect(idle(19, 0), paper);
+    expect(idle(0, 0).r, closeTo(.5, 2 / 255));
+    final drag = await t.startGesture(t.getCenter(thumb));
+    await drag.moveBy(const .new(12, 0));
+    await t.pump();
+    final middle = await sample(t, scale: 3);
+    // 没有轨道和投影时，半程的黑色滑块应透出下方光晕的四分之一。
+    expect(middle(0, 0).r, closeTo(middle(0, -16).r * .25, 2 / 255));
+    await drag.moveBy(const .new(6, 0));
+    await t.pump();
+    await drag.up();
+    await t.pumpAndSettle();
+    expect((await sample(t))(0, 0), const Color(0xff000000));
   });
 
   testWidgets('系统高对比度：亮暗、同色、半透明及换底时，轨道与滑块之间保留清晰分界', (t) async {

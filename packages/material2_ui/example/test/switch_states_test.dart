@@ -60,10 +60,9 @@ void main() {
       );
       final control = find.byType(M2Switch).first;
       final thumb = find.descendant(of: control, matching: find.byType(CompositedTransformTarget)).first;
-      // 整行是点击区域，采样必须跟着滑块而不是落在标题中央。
-      final travel = find.descendant(of: control, matching: find.byType(AnimatedAlign));
-      final center = tester.getCenter(travel);
-      final region = Rect.fromCenter(center: center, width: 108, height: 64);
+      // 用滑块的实测起止位置确定中点，不依赖内部使用哪一种动画组件。
+      final start = tester.getCenter(thumb);
+      final region = Rect.fromCenter(center: start, width: 108, height: 64);
       final boundary = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
       // 取轨道外四个象限，覆盖嵌套的卡片、行以及涟漪的重绘边界。
       Future<List<int>> frame(String state) async {
@@ -78,6 +77,7 @@ void main() {
                 for (final dx in [-radius, radius])
                   for (final dy in [-radius, radius])
                     bytes.getUint8(((local.dy.floor() + dy) * image.width + local.dx.floor() + dx) * 4 + 1),
+              bytes.getUint8((local.dy.floor() * image.width + local.dx.floor()) * 4 + 1),
             ];
           } finally {
             image.dispose();
@@ -85,7 +85,6 @@ void main() {
         }))!;
       }
 
-      final start = tester.getCenter(thumb);
       final idle = await frame('idle');
       final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
       await mouse.addPointer(location: Offset.zero);
@@ -104,17 +103,20 @@ void main() {
       await mouse.removePointer();
       await tester.pumpAndSettle();
       final end = await frame('settled');
-      expect((tester.getCenter(thumb).dx - start.dx).abs(), closeTo(24, .01));
-      final pointer = await tester.startGesture(tester.getCenter(thumb));
+      final finish = tester.getCenter(thumb);
+      expect((finish.dx - start.dx).abs(), closeTo(24, .01));
+      final pointer = await tester.startGesture(finish);
       await pointer.moveBy(const Offset(20, 0));
       await pointer.moveBy(const .new(-8, 0));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
-      expect(tester.getCenter(thumb).dx, closeTo(center.dx, .01));
+      expect(tester.getCenter(thumb).dx, closeTo((start.dx + finish.dx) / 2, .01));
       final dragging = await frame('dragging');
+      expect(dragging.last, closeTo((idle.last + end.last) / 2, 2), reason: '半程停住时颜色也应停在中间');
       await pointer.cancel();
       await tester.pumpAndSettle();
       final cancelled = await frame('cancelled');
+      expect(cancelled.last, end.last);
       for (var i = 0; i < 4; i++) {
         expect(hover[i], lessThan(idle[i] - 3), reason: 'hover $i: $hover');
         expect(held[i], lessThan(hover[i] - 10), reason: 'held $i: $held');

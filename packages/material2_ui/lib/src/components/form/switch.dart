@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:material2_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show LoadingWidget, Switch;
-import 'package:flutter/widgets.dart' show AnimatedAlign, BoxDecoration, BoxShape, DecoratedBox;
+import 'package:flutter/widgets.dart' show Align, BoxDecoration, DecoratedBox;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useMemoized, useValueNotifier;
 import 'package:material_ui/material_ui.dart' show Icons;
 
@@ -31,7 +31,8 @@ class M2SwitchThemeData {
         );
 }
 
-/// Material 2 开关。基础 [Switch] 负责表单与异步确认；等待成功前滑块保留原位。
+/// Material 2 开关。拖动时滑块和轨道随行程变色，不提前提交值。
+/// 基础 [Switch] 负责表单与异步确认；等待成功前滑块回到原位。
 class M2Switch extends HookWidget {
   const M2Switch({
     super.key,
@@ -175,109 +176,136 @@ class M2Switch extends HookWidget {
     final active = Color.alphaBlend(readable(accent, highContrast ? 4.5 : 3), surface);
     Color track(Color color) => highContrast ? readable(color, 3.1) : color;
     final focus = !disabled && theme.hasFocusVisible;
-    final config = M2SwitchThemeData(
-      trackStyle: Style(
-        bgColor: track(ink.withValues(alpha: .32)),
-        onSelected: .new(bgColor: track(active.withValues(alpha: .54))),
+    // 普通开关直接使用两个端点。仅有自定义样式时，依照 Div 的主题和断点顺序各求值一次。
+    _SwitchFill fill(Style shape, Style? overrides, {required Color off, required Color on}) {
+      if (overrides == null || disabled) return _SwitchFill(shape.merge(overrides), off, on);
+      final colors = Style(
+        bgColor: off,
+        onSelected: .new(bgColor: on),
+      ).merge(overrides);
+      final normal = colors.resolveEnvironment(context);
+      final checked = colors.resolveEnvironment(context, selected: true);
+      // 颜色由行程控制，不能让静态 Div 再次叠加已解析的状态色。
+      final shell = (selected ? checked : normal).copyWith(
+        bgColor: null,
+        onSelected: null,
+        onDark: null,
+        xs: null,
+        sm: null,
+        md: null,
+        lg: null,
+        xl: null,
+      );
+      // 填色绘制在 Div 下方，须分别带上两端的整体透明度，避免透明轨道重新显色。
+      Color tone(Style state) {
+        final color = state.bgColor!;
+        final opacity = state.opacity;
+        return opacity == null ? color : color.withValues(alpha: color.a * opacity.clamp(0.0, 1.0));
+      }
+
+      return _SwitchFill(shape.merge(shell), tone(normal), tone(checked));
+    }
+
+    final trackFill = fill(
+      Style(
+        borderRadius: .circular(7),
         onDisabled: .new(bgColor: ink.withValues(alpha: .12)),
         outline: focus ? .new(outlineColor: readable(active, 4.5), outlineWidth: 2, outlineOffset: 6) : null,
       ),
-      thumbStyle: Style(
+      custom?.trackStyle,
+      off: track(ink.withValues(alpha: .32)),
+      on: track(active.withValues(alpha: .54)),
+    );
+    final thumbFill = fill(
+      Style(
         width: _thumbSize,
         height: _thumbSize,
         alignment: .center,
         borderRadius: .circular(_thumbSize / 2),
-        bgColor: light
-            ? const .new(0xfffafafa)
-            : highContrast
-            ? readable(const .new(0xffbdbdbd), 4.5)
-            : const .new(0xffbdbdbd),
-        onSelected: Style(bgColor: active),
         onDisabled: .new(bgColor: light ? const .new(0xffbdbdbd) : const .new(0xff616161)),
         outline: !highContrast || disabled
             ? null
             : selected
-            ? Outline(outlineColor: surface, outlineWidth: 1.25)
-            : const Outline(outlineColor: Color(0xb3000000), outlineWidth: 1.25, align: .inside),
+            ? .new(outlineColor: surface, outlineWidth: 1.25)
+            : const .new(outlineColor: .new(0xb3000000), outlineWidth: 1.25, align: .inside),
       ),
-    ).merge(custom);
-    final thumb = config.thumbStyle!;
-    // 普通滑块交给 Div 一次求值即可。加载指示器和自定义阴影才需要提前读取当前状态。
-    final face = loading || custom?.thumbStyle != null
-        ? thumb.resolveEnvironment(context, selected: selected, disabled: disabled)
-        : null;
-    final feedback = selected ? thumb.onSelected?.bgColor ?? active : ink;
+      custom?.thumbStyle,
+      off: light
+          ? const .new(0xfffafafa)
+          : highContrast
+          ? readable(const .new(0xffbdbdbd), 4.5)
+          : const .new(0xffbdbdbd),
+      on: active,
+    );
     final reducedMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final duration = reducedMotion ? Duration.zero : const Duration(milliseconds: 250);
-    final halo = disabled || loading
+    final halo = disabled || loading || thumbFill.style.boxShadow != null
         ? 0.0
         : focus
         ? .16
         : theme.hasHover
         ? .08
         : 0.0;
-    // 进入拖动后点击波纹会被取消，仍要有明确的按住反馈。
-    final held = BoxDecoration(
-      shape: BoxShape.circle,
-      boxShadow: [.new(color: feedback.withValues(alpha: .16), spreadRadius: 12)],
+    final rail = Div(selected: selected, disabled: disabled, style: trackFill.style);
+    final face = Div(
+      selected: selected,
+      disabled: disabled,
+      style: loading
+          ? Style(iconColor: _loadingInk(selected ? thumbFill.on : thumbFill.off, surface)).merge(thumbFill.style)
+          : thumbFill.style,
+      child: loading
+          ? LoadingWidget(
+              child: Div(style: .new(iconSize: 16), child: Icons.refresh),
+            )
+          : null,
     );
+    final shadow = !highContrast && thumbFill.style.boxShadow == null ? const _ThumbElevation() : null;
     return SizedBox(
       width: _indicatorWidth,
       height: _thumbSize,
-      child: Stack(
-        clipBehavior: .none,
-        children: [
-          Center(
-            child: SizedBox(
-              width: _trackWidth,
-              height: 14,
-              child: Div(
-                selected: selected,
-                disabled: disabled,
-                style: Style(
-                  borderRadius: .circular(7),
-                  transition: [.field(.bgColor, duration)],
-                ).merge(config.trackStyle),
-              ),
-            ),
-          ),
-          Positioned.fill(
-            // 手指移动只更新对齐位置；轨道、滑块、表单和读屏值不参与逐帧重建。
-            child: ValueListenableBuilder<double?>(
-              valueListenable: drag,
-              builder: (_, position, child) => AnimatedAlign(
-                duration: position != null ? Duration.zero : duration,
-                curve: Curves.easeInOutSine,
-                alignment: AlignmentDirectional((position ?? (selected ? 1.0 : 0.0)) * 2 - 1, 0),
-                child: DecoratedBox(decoration: position == null ? const BoxDecoration() : held, child: child),
-              ),
-              child: ConstraintsTransformBox(
-                constraintsTransform: _thumbBounds,
-                child: CompositedTransformTarget(
-                  link: link,
-                  child: CustomPaint(
-                    // 高对比度已用轮廓分隔，不再让投影压暗浅色轨道。
-                    painter: !highContrast && face?.boxShadow == null ? const _ThumbElevation() : null,
-                    child: Div(
-                      selected: selected,
-                      disabled: disabled,
-                      style: Style(
-                        iconColor: loading ? _loadingInk(face!.bgColor!, surface) : null,
-                        boxShadow: [if (halo > 0) .new(color: feedback.withValues(alpha: halo), spreadRadius: 12)],
-                        transition: [.field(.bgColor, duration)],
-                      ).merge(thumb),
-                      child: loading
-                          ? LoadingWidget(
-                              child: Div(style: .new(iconSize: 16), child: Icons.refresh),
-                            )
-                          : null,
+      // 位置和颜色共用一个进度。拖动当帧直达，松手或取消从最后的预览值续播。
+      child: ValueListenableBuilder<double?>(
+        valueListenable: drag,
+        builder: (_, position, _) => TweenAnimationBuilder<double>(
+          duration: position == null ? duration : .zero,
+          curve: Curves.easeInOutSine,
+          tween: Tween(end: position ?? (selected ? 1.0 : 0.0)),
+          builder: (_, progress, _) {
+            // 拖动取代悬停，不叠两层光晕，同一位置正拖和回拖的颜色一致。
+            final opacity = position == null ? halo : .16;
+            final feedback = opacity == 0
+                ? const BoxDecoration()
+                : BoxDecoration(
+                    shape: .circle,
+                    boxShadow: [
+                      .new(
+                        color: Color.lerp(ink, thumbFill.on, progress)!.withValues(alpha: opacity),
+                        spreadRadius: 12,
+                      ),
+                    ],
+                  );
+            return Stack(
+              alignment: .center,
+              clipBehavior: .none,
+              children: [
+                SizedBox(width: _trackWidth, height: 14, child: trackFill.paint(progress, rail)),
+                Align(
+                  alignment: AlignmentDirectional(progress * 2 - 1, 0),
+                  child: DecoratedBox(
+                    decoration: feedback,
+                    child: ConstraintsTransformBox(
+                      constraintsTransform: _thumbBounds,
+                      child: CompositedTransformTarget(
+                        link: link,
+                        child: CustomPaint(painter: shadow, child: thumbFill.paint(progress, face)),
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ),
-          ),
-        ],
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -288,6 +316,22 @@ class M2Switch extends HookWidget {
         ? const Color(0xff000000)
         : const Color(0xffffffff);
   }
+}
+
+/// 两端配色只在主题或状态改变时解析。将填色从静态 Div 分离，拖动不重建滑块内容、轮廓或表单。
+class _SwitchFill {
+  const _SwitchFill(this.style, this.off, this.on);
+
+  final Style style;
+  final Color off;
+  final Color on;
+
+  Widget paint(double progress, Div child) => child.disabled
+      ? child
+      : DecoratedBox(
+          decoration: BoxDecoration(color: Color.lerp(off, on, progress), borderRadius: style.borderRadius),
+          child: child,
+        );
 }
 
 /// 原版滑块的 4 dp 海拔投影。显式设置阴影（包括空列表）时由主题完全接管。
