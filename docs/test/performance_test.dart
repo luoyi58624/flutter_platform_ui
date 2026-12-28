@@ -118,6 +118,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(command, findsOneWidget);
     final table = tester.element(report);
+    final host = tester.element<DivElement>(samples);
     expect(cell('—'), findsNWidgets(12));
     expect(cell('Div'), findsOneWidget);
     expect(cell('Button').hitTestable(), findsOneWidget);
@@ -146,21 +147,23 @@ void main() {
       expect(empty, findsNothing);
       expect(sample(Div), findsNWidgets(100));
       expect(tester.element(report), same(table));
-      final row = tester.widget<Div>(sample(Div).first);
+      final element = tester.element<DivElement>(sample(Div).first);
+      expect(element.findAncestorWidgetOfExactType<Div>(), same(host.widget));
+      final row = element.widget;
       expect(
         row.style?.bgColor,
         scene == 'ColoredBox' ? const Color(0xff0066cc) : null,
       );
       expect(row.child, scene == 'Text' ? 'Ag' : null);
       if (scene == 'Text') {
-        final context = tester.element(sample(Div).first);
-        expect(MediaQuery.textScalerOf(context), TextScaler.noScaling);
+        expect(MediaQuery.textScalerOf(element), TextScaler.noScaling);
       }
       expect(result, findsNothing);
       await tester.pump();
     }
     expect(sample(Div), findsNothing);
     await checkButtons(tester);
+    expect(tester.element(samples), same(host));
     expect(tester.element(report), same(table));
     expect(command, findsOneWidget);
     expect(result, findsNWidgets(8));

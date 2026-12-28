@@ -208,11 +208,8 @@ class _PerformanceExampleState extends State<PerformanceExample> {
     child: Scroll.single(
       primary: false,
       child: Center(
-        child: ValueListenableBuilder<Widget>(
-          key: const ValueKey('mount-samples'),
-          valueListenable: _content,
-          builder: (_, content, _) => content,
-        ),
+        // 常驻 Div 直接监听内容切换，样本行不必向上查到 Scroll。
+        child: Div(key: const ValueKey('mount-samples'), child: _content),
       ),
     ),
   );
