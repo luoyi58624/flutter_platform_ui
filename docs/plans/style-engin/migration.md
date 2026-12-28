@@ -1,5 +1,25 @@
 # StyleEngin 迁移记录
 
+## 按旧计划找当前源码
+
+[原计划](PLAN.md)、[审核稿](REVIEW.md)和[边界说明](contracts.md)引用的是规划时的目录和行号。排查当前行为时按下表查找，不要拿旧行号在新文件里下断点。
+
+| 以前在找什么 | 现在从哪里读 |
+|---|---|
+| `div/style/cascade/resolver.dart` 的求值 | [StyleEngin.evaluate](../../../packages/core_widgets/lib/src/cores/style/engin.dart)：原来的 `StyleResolver` 已删除。一次解析、实例更新和 Div 共用这一处。实例的输入、合批和通知在同文件的 `_commit`。 |
+| `div/style/cascade/spec.dart` 的声明编译和变体顺序 | [StyleSpec](../../../packages/core_widgets/lib/src/cores/style/spec.dart) 只存声明和缓存。[StyleVariants](../../../packages/core_widgets/lib/src/styles/style/variants.dart) 负责环境读取、状态规则和分支顺序。不要从 `CascadeTick.tick` 找解析，它收到的已经是目标。 |
+| `div/style/internal/field_spec.dart` 的字段表 | [TransitionField](../../../packages/core_widgets/lib/src/styles/style/transition.dart) 声明继承和刷新标记，[字段操作](../../../packages/core_widgets/lib/src/cores/style/field_spec.dart) 负责读写和插值。新增字段时还要更新稀疏声明提取。 |
+| `div/theme_mode.dart`、`div/breakpoint.dart` | 对应[明暗](../../../packages/core_widgets/lib/src/cores/style/theme_mode.dart)和[断点](../../../packages/core_widgets/lib/src/cores/style/breakpoint.dart)作用域。环境是输入，布局参照不从这里取。 |
+| `div/style/inheritance/propagator.dart` | [DamageRouter.route](../../../packages/core_widgets/lib/src/cores/div/style/damage.dart) 合并一批变化，交给[子树遍历](../../../packages/core_widgets/lib/src/cores/div/style/inheritance/subtree_walker.dart)。[RenderDiv.reresolveFromInheritance](../../../packages/core_widgets/lib/src/cores/div/render/div.dart) 决定子节点需要什么更新。 |
+| `cores/event/` 下的实现和测试 | 目录改为 `cores/div/event/`。[入口](../../../packages/core_widgets/lib/src/cores/div/event/engin.dart)、[按压](../../../packages/core_widgets/lib/src/cores/div/event/tap/tap.dart)、[键盘](../../../packages/core_widgets/lib/src/cores/div/event/keyboard/keyboard.dart)；[独立派发](../../../packages/core_widgets/test/src/cores/div/event/dispatcher_public_api_test.dart)和[重入](../../../packages/core_widgets/test/src/cores/div/event/dispatch_reentrancy_test.dart)。目录名不表示必须先建 Div。 |
+| `div/style/internal/benchmark_probe.dart` | [断言计数器](../../../packages/core_widgets/lib/src/foundation/benchmark_probe.dart) 供各模块写入，不从事件或渲染器反查。 |
+
+实际跟一次调用看[从 48 × 8 开始的断点顺序](../../../packages/core_widgets/lib/src/cores/div/style/README.md)。如果要核对评审当时的实现，可在仓库根目录只读查看，不用切换分支：
+
+```powershell
+git show 7b31313:packages/core_widgets/lib/src/cores/div/style/cascade/resolver.dart
+```
+
 ## 完整快照的比较
 
 `ResolvedStyle` 现在描述**同一节点的完整输出**。原来只有 `pixelSnap` 不同的两个结果比较相等，应用端若据此早退会漏掉绘制。现在五项本地值参与 `==`、`hashCode` 和生成的 `copyWith`：

@@ -6,6 +6,8 @@
 
 > 审核基线 `7b31313`，本轮从 `dbe89d36` 开始。[REVIEW](REVIEW.md) 第 1 节建议先只交付两个静态入口，这和 [PLAN 第 2 节](PLAN.md#2-持续更新状态从外面送进来) 不同。当前按原计划交付持续更新和两种一次解析方式，不要求调用者实现 Host，也不为普通 Div 常驻一份 StyleEngin。
 
+沿计划里的旧文件名查源码？看[旧路径 → 当前实现](migration.md#按旧计划找当前源码)。从一行 Div 出发？看[48 × 8 的四个断点](../../../packages/core_widgets/lib/src/cores/div/style/README.md)。
+
 ## 先选使用方式
 
 | 你手上已经有什么 | 入口 | 可运行证据 |
