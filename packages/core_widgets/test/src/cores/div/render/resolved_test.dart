@@ -5,6 +5,11 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'frame.dart' as frame;
+import 'intrinsics_cache.dart' as intrinsics_cache;
+import 'layout_reference.dart' as layout_reference;
+import 'resolved_boundary.dart' as resolved_boundary;
+
 /// 宿主只管理物理父子关系。节点可离树、换父，最终由创建者销毁。
 class _Slot extends LeafRenderObjectWidget {
   const _Slot(this.box);
@@ -59,6 +64,11 @@ class _Clip extends CustomClipper<Path> {
 }
 
 void main() {
+  group('frame', frame.main);
+  group('intrinsics_cache', intrinsics_cache.main);
+  group('layout_reference', layout_reference.main);
+  group('resolved_boundary', resolved_boundary.main);
+
   const red = Color(0xffff0000);
   const blue = Color(0xff0000ff);
   const initial = ResolvedStyle(

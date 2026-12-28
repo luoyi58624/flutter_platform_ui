@@ -30,10 +30,8 @@ List<String> _labels(ElSemanticsTestBinding binding) => [
     if (node.label.isNotEmpty) node.label,
 ];
 
-void main() {
-  final binding = ElSemanticsTestBinding();
-  setUp(binding.resetSemanticsRecords);
-
+/// 每项测试前由入口重置引擎提交记录。
+void register(ElSemanticsTestBinding binding) {
   testWidgets(
     'late enable, multiple handles, final disable and re-enable use the current state',
     semanticsEnabled: false,

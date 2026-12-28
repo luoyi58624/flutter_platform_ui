@@ -57,7 +57,7 @@ class RenderCard extends RenderProxyBox {
 [独立输入测试](../../../../../test/src/cores/div/event/engin_binding_test.dart) 覆盖 RenderBox、RenderProxyBox、命中矩阵、同形替换和失效。
 `event` 按对象身份更新，不能依据声明等值跳过新闭包。禁用、取消和销毁同步清理；同帧离树重挂暂存序列。
 
-更新声明可能同步触发取消回调。回调重新指定原声明时，保留它供下一次输入使用，但当前手势仍按原回调结清；指定另一份声明时，不把旧手势的取消转交给新回调。永久 `dispose` 期间不接受重新绑定。见[独立引擎重入测试](../../../../../test/src/cores/div/event/dispatch_reentrancy_test.dart)与[组件测试](../../../../../test/src/cores/div/element/inputs_test.dart)。
+更新声明可能同步触发取消回调。回调重新指定原声明时，保留它供下一次输入使用，但当前手势仍按原回调结清；指定另一份声明时，不把旧手势的取消转交给新回调。永久 `dispose` 期间不接受重新绑定。见[独立引擎重入测试](../../../../../test/src/cores/div/event/dispatch_reentrancy.dart)与[组件测试](../../../../../test/src/cores/div/element/inputs.dart)。
 
 ## 一次拖动，两种接力
 

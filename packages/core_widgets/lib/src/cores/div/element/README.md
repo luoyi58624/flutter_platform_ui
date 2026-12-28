@@ -40,4 +40,4 @@ const tile = Div(style: .new(width: 100, height: 100));
 
 ## 4. 对照测试
 
-[公开节点和首帧](../../../../../test/src/cores/div/element/public_api_test.dart) · [逻辑继承和换父](../../../../../test/src/cores/div/element/inheritance_test.dart) · [输入重入](../../../../../test/src/cores/div/element/inputs_test.dart) · [两轴 auto](../../../../../test/src/cores/div/style/internal/animation/snapshot_test.dart) · [不经过 Div 的真实交互](../../../../../test/src/cores/div/render/independent_test.dart) · [传递依赖](../../../../../test/imports_test.dart)
+[公开节点和首帧](../../../../../test/src/cores/div/element/public_api.dart) · [逻辑继承和换父](../../../../../test/src/cores/div/element/inheritance.dart) · [输入重入](../../../../../test/src/cores/div/element/inputs.dart) · [两轴 auto](../../../../../test/src/cores/div/style/internal/animation/snapshot_test.dart) · [不经过 Div 的真实交互](../../../../../test/src/cores/div/render/independent_test.dart) · [传递依赖](../../../../../test/imports_test.dart)

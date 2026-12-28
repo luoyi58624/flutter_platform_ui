@@ -19,7 +19,7 @@
 | [RenderDiv 主文件](../../../packages/core_widgets/lib/src/cores/div/render/render.dart) | 1,500 | 906 | 906 | 1,500 |
 | [DivElement 主文件](../../../packages/core_widgets/lib/src/cores/div/element/element.dart) | 345 | 342 | 342 | — |
 
-`93f78c50` 的辅助行只余 **2 行**，不包括后续工作区改动。合入并行改动后一度是 14,203，删除未使用的裁剪探针和二次包装 `debugLayer` 的测试入口，净减 5 行辅助代码。现在[透明度测试](../../../packages/core_widgets/test/src/cores/div/render/opacity_test.dart)与[文字测试](../../../packages/core_widgets/test/src/cores/div/text/text_test.dart)直接检查 Flutter 的真实图层，其他类型的残留层不再被过滤为 null。
+`93f78c50` 的辅助行只余 **2 行**，不包括后续工作区改动。合入并行改动后一度是 14,203，删除未使用的裁剪探针和二次包装 `debugLayer` 的测试入口，净减 5 行辅助代码。现在[透明度测试](../../../packages/core_widgets/test/src/cores/div/render/opacity.dart)与[文字测试](../../../packages/core_widgets/test/src/cores/div/text/text_test.dart)直接检查 Flutter 的真实图层，其他类型的残留层不再被过滤为 null。
 
 目录外的净额为 −21 手写 / −21 辅助。下面是全部混合文件（相对 `packages/core_widgets/lib/src/cores`），不重复扣除历史接线：
 
@@ -104,7 +104,7 @@
 
 其后 `965e3b78` 在已有的 [style_test.dart](../../../packages/core_widgets/test/src/cores/div/style/style_test.dart) 增加逐字段对照及顺序断言（+92 / −32），并等行更新两份源码导读。没有把中间其他提交的事件用例算进来。
 
-`a4139e25` 另增 [spec_test.dart](../../../packages/core_widgets/test/src/cores/div/style/engin/spec_test.dart) +43 行、`style_test.dart` +7 / −2 行和 [matrix_test.dart](../../../packages/benchmarks/test/src/cores/div/first_mount/matrix_test.dart) +2 行，锁定完整结果和字段表首次分配时机。
+`a4139e25` 另增 [spec_test.dart](../../../packages/core_widgets/test/src/cores/div/style/engin/spec.dart) +43 行、`style_test.dart` +7 / −2 行和 [matrix_test.dart](../../../packages/benchmarks/test/src/cores/div/first_mount/matrix_test.dart) +2 行，锁定完整结果和字段表首次分配时机。
 
 ## 第一版历史记录：只有一次解析
 

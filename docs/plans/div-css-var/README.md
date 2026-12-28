@@ -120,7 +120,7 @@ Div 存的是已提供的 Dart 对象，没有 CSS 令牌替换语义。缺失�
 4. **决定何时通知。** [BuildDependencyPhase](../../../packages/core_widgets/lib/src/cores/div/style/internal/state/build_dependency_phase.dart#L24) 只在 `persistentCallbacks` 期间检查来源和深度，必要时沿**物理 Element 祖先**验证后代关系。Portal 的逻辑继承路径不能代替该检查。全员命中、无挂起且都安全可整批清桶后标脏；否则逐人处理，已通过整批预检的前缀可能再检查一次。
 5. **延期只付给不安全的读者。** [派发与刷新](../../../packages/core_widgets/lib/src/cores/div/style/internal/state/vars_dependents.dart#L102) 对每个源的同一批挂起请求只安排一次帧后回调，并请求一帧；不是每个键一个回调，也不是每个源多出一个显示帧。按 Element 保存首次旧值，补读只加缺失的基线，真正通知前才清本源足迹。多个来源仍可能分别派发，不能用最终 build 数替代标脏次数。
 
-**为什么不能只保留每帧首尾两张表？** 甲读 A，A → B 时需要延期；乙在 B 时首次读，再发生 B → A。刷新时，甲无需重建且要保留订阅，乙必须收到更新。只比较整批首尾会漏掉乙。立即路径已经发出的标脏也不能靠末值自动撤销。[派发回归测试](../../../packages/core_widgets/test/src/cores/div/style/internal/state/vars_dispatch_test.dart) · [树上回归测试](../../../packages/core_widgets/test/src/cores/div/style/internal/cascade/vars_index_test.dart)
+**为什么不能只保留每帧首尾两张表？** 甲读 A，A → B 时需要延期；乙在 B 时首次读，再发生 B → A。刷新时，甲无需重建且要保留订阅，乙必须收到更新。只比较整批首尾会漏掉乙。立即路径已经发出的标脏也不能靠末值自动撤销。[派发回归测试](../../../packages/core_widgets/test/src/cores/div/style/internal/state/vars_dispatch_test.dart) · [树上回归测试](../../../packages/core_widgets/test/src/cores/div/style/internal/cascade/vars_index.dart)
 
 如果 100 个读者分布在 100 个子宿主，通常走 100 份单读者逻辑，不共享那 10 个桶。总成本要把**访问宿主、合并和比较有效表、各宿主活跃键比较、命中者调度、最终重建**分开累加。仅看 build 为 0 无法确定瓶颈在哪。
 

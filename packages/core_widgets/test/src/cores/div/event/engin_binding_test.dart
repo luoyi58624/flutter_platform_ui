@@ -6,10 +6,18 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'observer_binding.dart' as observer_binding;
+import 'scroll_binding.dart' as scroll_binding;
+import 'view_binding.dart' as view_binding;
+
 class _Binding extends AutomatedTestWidgetsFlutterBinding with EventInputBinding {}
 
 void main() {
   _Binding();
+  group('observer_binding', observer_binding.register);
+  group('scroll_binding', scroll_binding.register);
+  group('view_binding', view_binding.register);
+
   const point = Offset(44, 44);
 
   testWidgets('几何查询不派发；一次真实输入按命中顺序交付各盒子的矩阵和位移', (tester) async {

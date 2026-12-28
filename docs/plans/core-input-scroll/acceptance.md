@@ -55,7 +55,7 @@ git grep -n -E 'Scrollable|Scroll(View|Position|Controller|Physics|Activity|Noti
 
 | 场景 | 门槛与依据 |
 |---|---|
-| 仅 raw、仅 Tap、纯样式 | 自有 tap/drag/scale 参与对象分别 0/0/0、1/0/0、0/0/0；无关键盘、双击、速度样本按需分配。50 子节点空闲禁用访问 0，单一活动分支保持原 3 个访问。[allocation_test](../../../packages/core_widgets/test/src/cores/div/event/allocation_test.dart) |
+| 仅 raw、仅 Tap、纯样式 | 自有 tap/drag/scale 参与对象分别 0/0/0、1/0/0、0/0/0；无关键盘、双击、速度样本按需分配。50 子节点空闲禁用访问 0，单一活动分支保持原 3 个访问。[allocation_test](../../../packages/core_widgets/test/src/cores/div/event/allocation.dart) |
 | Event 深链 | 深度 1/10/100，各 1/2/5 指；稳定单指 Move 每宿主 raw ≤1、同一派生相位 ≤1，外部 arena 注册 0。按 10→100 层计，路线检查计数增长 ≤12 倍；无每层全链 contains/indexOf 扫描或逐 Move 复制整条候选表。 |
 | 常驻 | 1,000 项内容与约束不变滚动 32 帧：新增业务 build、child.layout、挂卸载均 0；绘制和命中只访问相交项及必要固定层。虚拟缓存内不跨窗口边界的平移也要 0 新建、0 新测。 |
 | 标准列表/网格 | 按[现有基准](evidence.md)的 400×600、72、250、12+32 帧，32 帧内业务构建/布局 List 各 ≤24，双列 Grid 各 ≤46；独立官方对照 +2 仍需满足。新增自然对自然、固定对固定，禁止调整负载求通过。 |

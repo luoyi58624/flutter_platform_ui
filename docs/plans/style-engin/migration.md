@@ -38,7 +38,7 @@ box.dispose(); // 这里没有挂入任何父盒。已经挂载时先从父盒�
 | `div/theme_mode.dart`、`div/breakpoint.dart` | 对应[明暗](../../../packages/core_widgets/lib/src/cores/div/style/theme_mode.dart)和[断点](../../../packages/core_widgets/lib/src/cores/div/style/breakpoint.dart)作用域。环境是输入，布局参照不从这里取。 |
 | `render/binding.dart`、`render/input.dart`、`render/timeline.dart` | [声明与批提交](../../../packages/core_widgets/lib/src/cores/div/element/style.dart)、[输入](../../../packages/core_widgets/lib/src/cores/div/element/input.dart)、[过渡和关键帧](../../../packages/core_widgets/lib/src/cores/div/element/timeline.dart)。在 `createBox` 里跟第一次解析，在 `_commit` 里跟后续帧。 |
 | `DamageRouter`、`SubtreeWalker`、`RenderDiv.reresolveFromInheritance` | 原实现已删除。[渲染局部失效](../../../packages/core_widgets/lib/src/cores/div/render/frame.dart)与[逻辑继承](../../../packages/core_widgets/lib/src/cores/div/element/inheritance.dart)分开；共享本帧的变化字段。物理树仍用于尺寸参照与命中。 |
-| `cores/event/` 下的实现和测试 | 目录改为 `cores/div/event/`。[入口](../../../packages/core_widgets/lib/src/cores/div/event/engin.dart)、[按压](../../../packages/core_widgets/lib/src/cores/div/event/tap/tap.dart)、[键盘](../../../packages/core_widgets/lib/src/cores/div/event/keyboard/keyboard.dart)；[独立派发](../../../packages/core_widgets/test/src/cores/div/event/dispatcher_public_api_test.dart)和[重入](../../../packages/core_widgets/test/src/cores/div/event/dispatch_reentrancy_test.dart)。目录名不表示必须先建 Div。 |
+| `cores/event/` 下的实现和测试 | 目录改为 `cores/div/event/`。[入口](../../../packages/core_widgets/lib/src/cores/div/event/engin.dart)、[按压](../../../packages/core_widgets/lib/src/cores/div/event/tap/tap.dart)、[键盘](../../../packages/core_widgets/lib/src/cores/div/event/keyboard/keyboard.dart)；[独立派发](../../../packages/core_widgets/test/src/cores/div/event/dispatcher_public_api_test.dart)和[重入](../../../packages/core_widgets/test/src/cores/div/event/dispatch_reentrancy.dart)。目录名不表示必须先建 Div。 |
 | `div/style/internal/benchmark_probe.dart` | [断言计数器](../../../packages/core_widgets/lib/src/foundation/benchmark_probe.dart) 供各模块写入，不从事件或渲染器反查。 |
 
 实际跟一次调用看[普通盒子首挂与更新](../../../packages/core_widgets/lib/src/cores/div/element/README.md)。如果要核对评审当时的实现，可在仓库根目录只读查看，不用切换分支：
@@ -65,4 +65,4 @@ git show 7b31313:packages/core_widgets/lib/src/cores/div/style/cascade/resolver.
 - `effectiveTextStyle()` 默认使用本地文字选项。原有显式传入选项的入口仍可用。配置校验不变：局部选项不能藏在未激活变体、选区、入场或关键帧内。
 - 库内未以完整结果为键维护跨树缓存。字段差异、文本缓存和变量按键订阅不以完整结果是否相等代替自身的判定；第一次提交也不能靠结果恰好等于默认值来猜。
 
-对应断言见 [options_test.dart](../../../packages/core_widgets/test/src/cores/div/style/options_test.dart) 和 [pixel_snap_test.dart](../../../packages/core_widgets/test/src/cores/div/render/pixel_snap_test.dart)。
+对应断言见 [options_test.dart](../../../packages/core_widgets/test/src/cores/div/style/options.dart) 和 [pixel_snap_test.dart](../../../packages/core_widgets/test/src/cores/div/render/pixel_snap.dart)。

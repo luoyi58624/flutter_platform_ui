@@ -51,10 +51,8 @@ List<_ActionCase> _actions() => [
   ),
 ];
 
-void main() {
-  final binding = ElSemanticsTestBinding();
-  setUp(binding.resetSemanticsRecords);
-
+/// 每项测试前由入口重置引擎提交记录。
+void register(ElSemanticsTestBinding binding) {
   for (final spec in _actions()) {
     testWidgets('submitted action is exact, replaces callback and removes stale handler: ${spec.action.name}', (
       tester,

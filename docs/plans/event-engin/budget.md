@@ -59,9 +59,9 @@ git ls-tree -r --name-only 1a76e1e -- $prefix |
 
 相对 `e117f4f`，内核净增 28 行（有效行 +25），目录外调试计数器 +5 行，事件配置和生成代码未改：
 
-- [拖动](../../../packages/core_widgets/lib/src/cores/div/event/drag/drag.dart) +18、[路线](../../../packages/core_widgets/lib/src/cores/div/event/pointer/route.dart) +11：每笔 Move 只在连续待命区间复用最近就绪祖先的查找结果。可能重入改阈值或换指时失效。在[叶子已起拖、祖先仍待命](../../../packages/core_widgets/test/src/cores/div/event/allocation_test.dart)的用例中，10 / 100 层的候选与结算访问量由 110 / 10,100 次降至 28 / 298 次。这是断言计数，不是计时或所有路径的上界。
+- [拖动](../../../packages/core_widgets/lib/src/cores/div/event/drag/drag.dart) +18、[路线](../../../packages/core_widgets/lib/src/cores/div/event/pointer/route.dart) +11：每笔 Move 只在连续待命区间复用最近就绪祖先的查找结果。可能重入改阈值或换指时失效。在[叶子已起拖、祖先仍待命](../../../packages/core_widgets/test/src/cores/div/event/allocation.dart)的用例中，10 / 100 层的候选与结算访问量由 110 / 10,100 次降至 28 / 298 次。这是断言计数，不是计时或所有路径的上界。
 - [引擎](../../../packages/core_widgets/lib/src/cores/div/event/engin.dart) −1，details、keyboard、multi、tap 各 ±0。局部位移只用本笔命中矩阵，回调内换指也不借用其他指针的变换。目录外 [BenchmarkProbe](../../../packages/core_widgets/lib/src/cores/div/style/internal/benchmark_probe.dart) 只在断言中累计访问量。
-- [重入](../../../packages/core_widgets/test/src/cores/div/event/dispatch_reentrancy_test.dart)、[接力](../../../packages/core_widgets/test/src/cores/div/event/drag_relay_test.dart)和访问量回归测试 +110 行。此次[逐帧延迟](../../../packages/benchmarks/test/src/cores/div/event/LATENCY.md)单独验证 5 轮、29 个场景。此前 [Windows](../../../packages/benchmarks/test/src/cores/div/event/PROFILE.md)、[Chrome](../../../packages/benchmarks/test/src/cores/div/event/WEB.md) 吞吐及[分配采样](../../../packages/benchmarks/test/src/cores/div/event/ALLOCATION.md)仍为 `e117f4f` 归档，不作本轮复测结论。
+- [重入](../../../packages/core_widgets/test/src/cores/div/event/dispatch_reentrancy.dart)、[接力](../../../packages/core_widgets/test/src/cores/div/event/drag_relay.dart)和访问量回归测试 +110 行。此次[逐帧延迟](../../../packages/benchmarks/test/src/cores/div/event/LATENCY.md)单独验证 5 轮、29 个场景。此前 [Windows](../../../packages/benchmarks/test/src/cores/div/event/PROFILE.md)、[Chrome](../../../packages/benchmarks/test/src/cores/div/event/WEB.md) 吞吐及[分配采样](../../../packages/benchmarks/test/src/cores/div/event/ALLOCATION.md)仍为 `e117f4f` 归档，不作本轮复测结论。
 
 - **先看执行路径**：纯指针序列不参与手势识别。点击、拖动和缩放按同一条命中顺序派发，拖拽交接沿用原有状态。回调直接使用同步绑定的宿主，结束即失效。
 - **保留有业务含义的状态**：按压保持和连击截止、父子位移消费、换指速度重置、同步取消与重入保护都要有测试。不为凑行数删除类型、注释或功能，不给各目录单独分配额度。
@@ -106,7 +106,7 @@ E0 将每条必比轨迹、设备、期望输出和数值容差入库。手势�
 
 ## 4. 不靠计时判断的回归
 
-对照[旧的分配测试](../../../packages/core_widgets/test/src/cores/div/event/allocation_test.dart)，在 `packages/core_widgets/test/src/cores/div/event/` 拆分以下测试。将原先需要手工 close/sweep 的辅助派发替换为真实新桥，不靠测试自己替引擎收尾。
+对照[旧的分配测试](../../../packages/core_widgets/test/src/cores/div/event/allocation.dart)，在 `packages/core_widgets/test/src/cores/div/event/` 拆分以下测试。将原先需要手工 close/sweep 的辅助派发替换为真实新桥，不靠测试自己替引擎收尾。
 
 | 测试组 | 必须看到 |
 |---|---|

@@ -36,7 +36,7 @@
 
 普通字符串只生成排版使用的最终 `TextSpan`。读取 `structure` 或命中片段时才补建原始树；读取 `widgetSpans`、执行普通布局与绘制不会为此创建片段、占位列表或选区适配器。启用无障碍样式覆盖时仍走对应的样式合并逻辑。
 
-[工作量回归测试](../../../../../test/src/cores/div/text/update_work_test.dart)验证 100 行 `Ag`：100 次主配置、每行 1 次主布局，0 次排版器失效。只换非空正文时沿用原配置，由 Flutter 的 `text` 赋值使旧段落失效一次。文字右侧的空白命中也不需要查询选区行带。**失效次数不是排版次数，也不能换算成耗时百分比。**
+[工作量回归测试](../../../../../test/src/cores/div/text/update_work.dart)验证 100 行 `Ag`：100 次主配置、每行 1 次主布局，0 次排版器失效。只换非空正文时沿用原配置，由 Flutter 的 `text` 赋值使旧段落失效一次。文字右侧的空白命中也不需要查询选区行带。**失效次数不是排版次数，也不能换算成耗时百分比。**
 
 批量验证见[首挂矩阵](../../../../../../benchmarks/test/src/cores/div/first_mount/matrix_test.dart)，同时覆盖共享和逐行声明。真实耗时用[文档示例](../../../../../../../docs/lib/examples/div/performance.dart)对照同轮 Flutter `Text`；结构测试不替代性能测量。
 
@@ -112,7 +112,7 @@ void main() {
 
 `RenderDiv.performLayout`、主 `TextPainter.layout` 和底层段落重建是三件事。仅换颜色时，
 Flutter 保留排版几何，绘制阶段不再主动调用主排版器的 `layout`；底层仍可能重建段落。
-字号、字体变更、行宽基准变化等导致几何失效时才需要重排。参见[真实排版计数测试](../../../../../test/src/cores/div/text/painter_test.dart)。
+字号、字体变更、行宽基准变化等导致几何失效时才需要重排。参见[真实排版计数测试](../../../../../test/src/cores/div/text/painter.dart)。
 
 绘制时，引擎管理溢出裁剪、渐隐与真实行内 Widget；适配对象在该裁剪范围内
 通过 `paintWithSelection` 绘制文本、选区背景和选中覆盖层。

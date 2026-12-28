@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../support/layout.dart';
 import 'support/div_test_api.dart';
 import 'support/el_test_app.dart';
+import 'disabled.dart' as disabled;
 
 const _instant = [Transition.all(Duration.zero)];
 
@@ -28,6 +29,8 @@ Widget _box(Key key, Style style) {
 }
 
 void main() {
+  group('disabled', disabled.main);
+
   group('自动聚焦', () {
     Widget host(Widget child) => ElTestApp(
       home: TestFrame(child: FocusScope(child: child)),

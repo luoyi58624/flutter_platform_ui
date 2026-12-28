@@ -587,10 +587,27 @@ FocusUtil.unfocus(item, reason: .lifecycle, disposition: .previouslyFocusedChild
 
 模态内容用 `Semantics(blockPreviousSemantics: blocked)` 动态屏蔽同一边界内先绘制的兄弟语义。关闭时也显式传入 `false`，使阻断宿主与内容边界保持稳定，切换不会重挂子组件；普通语义声明沿用原有渲染结构。
 
+## 按改动选测试
+
+在 `packages/core_widgets` 运行。日常只选相关入口；改动共享内核后再跑全包。
+
+```powershell
+# 常用视图行为：焦点、选中、禁用、事件穿透和载荷更新
+flutter test --no-pub test/src/cores/div/core_test.dart
+# 单独检查拖动时的光标锁定
+flutter test --no-pub test/src/cores/div/event/drag_test.dart --plain-name drag_pointer_lock
+# 盒模型、约束与固有尺寸
+flutter test --no-pub test/src/cores/div/render/layout_test.dart
+```
+
+[测试目录](../../../../test/src/cores/div/)按主题组织。`*_test.dart` 是自动发现的入口，同组用例共享一次启动。
+新增同类用例放进已注册的文件；拆出新文件时用 `group('文件名', 模块.main)` 在入口注册，保证各组的初始化和清理互不影响。
+需要自己创建 Flutter 绑定的测试保留独立入口。
+
 ## 首次挂载和更新的成本
 
 - 空盒只有组件和唯一渲染盒；没有事件、按压或焦点需求就不启动派发器。没有动画、状态读者、变量读者时，不为它们创建常驻对象。
 - 固定像素空盒与简单正文走 [`_layoutSimpleLeaf`](render/render.dart)。纯色矩形直接绘制。装饰控制器、选区参与者、阴影与滤镜资源均按需创建。
 - 文字需要真实排版和可取消的环境订阅。每个自绘文本使用一份 [TextEngine](text/engine.dart)，同一个[环境节点](text/binding.dart)可管理行内占位，并不为每个字形建节点。阅读入口：[普通字符串从挂载到绘制](text/README.md)。
-- 更新时才比较字段组。只换背景不重排；变量更新不走绘制路径；动画只改本帧采样的字段。测试分别检查[本地失效](../../../../test/src/cores/div/render/frame_test.dart)、[继承](../../../../test/src/cores/div/element/inheritance_test.dart)和[时钟](../../../../test/src/cores/div/style/internal/animation/snapshot_test.dart)。
+- 更新时才比较字段组。只换背景不重排；变量更新不走绘制路径；动画只改本帧采样的字段。测试分别检查[本地失效](../../../../test/src/cores/div/render/frame.dart)、[继承](../../../../test/src/cores/div/element/inheritance.dart)和[时钟](../../../../test/src/cores/div/style/internal/animation/snapshot_test.dart)。
 - 对比官方只看同一轮从空占位挂载 100 行的相对耗时：[示例](../../../../../../docs/docs/div/performance.md)。[结构检查](../../../../../benchmarks/test/src/cores/div/first_mount/matrix_test.dart)验证工作量，不是耗时或 AOT 达标证明。

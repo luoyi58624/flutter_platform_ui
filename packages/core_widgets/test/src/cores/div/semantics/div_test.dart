@@ -10,10 +10,15 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../../support/layout.dart';
 import '../support/el_test_app.dart';
 import '../support/semantics.dart';
+import 'focus_semantics_phase.dart' as focus_semantics_phase;
+import 'geometry.dart' as geometry;
 
 void main() {
   final binding = ElSemanticsTestBinding();
   setUp(binding.resetSemanticsRecords);
+  group('focus_semantics_phase', () => focus_semantics_phase.register(binding));
+  group('geometry', () => geometry.register(binding));
+
   _registerGeometryTests(binding);
   _registerTransformGeometryTests(binding);
   group('基本属性', _registerBasicTests);

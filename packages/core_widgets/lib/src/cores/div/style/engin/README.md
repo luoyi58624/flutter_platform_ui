@@ -6,12 +6,12 @@
 
 | 要做的事 | 从哪里开始 | 可直接运行的用例 |
 | --- | --- | --- |
-| 自己绘制，只借用样式规则 | `StyleEngin.resolveWith` 或 `StyleEngin.resolve` | [一个 RenderBox 画三部分 Slider](../../../../../../test/src/cores/div/style/engin/slider_test.dart) |
-| 需要跨多次交互保留状态 | `StyleEngin(context, style)` → `value`、`setStates`、`update` | [独立实例、父子连接、重入](../../../../../../test/src/cores/div/style/engin/instance_test.dart) |
+| 自己绘制，只借用样式规则 | `StyleEngin.resolveWith` 或 `StyleEngin.resolve` | [一个 RenderBox 画三部分 Slider](../../../../../../test/src/cores/div/style/engin/slider.dart) |
+| 需要跨多次交互保留状态 | `StyleEngin(context, style)` → `value`、`setStates`、`update` | [独立实例、父子连接、重入](../../../../../../test/src/cores/div/style/engin/instance.dart) |
 | 只接收输入 | 给已有的、可命中的 RenderBox 绑定 `EventEngin` | [真实按压、取消、空格键、销毁](../../../../../../test/src/cores/div/event/dispatcher_public_api_test.dart) |
 | 已经拿到每一帧，交给盒子画 | `RenderDiv.resolved` → `applyStyle` | [普通 RenderProxyBox 宿主](../../../../../../test/src/cores/div/render/resolved_test.dart) |
 | 自己连接三者，不创建 Div | 在父盒子的构造器中连接按压事实和样式输出 | [独立入口与完整释放](../../../../../../../../example/lib/main_engines.dart) |
-| 需要声明、输入、动画和继承一起工作 | 用 `Div`，继续读 [组合层](../README.md) | [同批提交、遮挡、重入和订阅](../../../../../../test/src/cores/div/style/internal/cascade/commit_test.dart) |
+| 需要声明、输入、动画和继承一起工作 | 用 `Div`，继续读 [组合层](../README.md) | [同批提交、遮挡、重入和订阅](../../../../../../test/src/cores/div/style/internal/cascade/commit.dart) |
 
 `Style.vars` 声明本层变量，`ResolvedStyle.vars` 读取合并后的只读表。手写结果传入完整表，`copyWith(vars: ...)` 也是整表替换，不执行级联：
 
@@ -90,7 +90,7 @@ engine.onChanged = null; // 移除连接。手工创建的盒子由所有者离�
 - **整份结果**：文字、对齐、继承盒和变量来自默认输入，且没有待稳定的旧变量表。父级只设置了自己的宽高和背景时，子级仍符合条件。
 - **只复用本地盒**：父级有自己的字号、方向、变量等。`ResolvedBox` 从不继承，尺寸和装饰可以共享，其他组照常求值。缓存过的声明若被用作变体，仍要逐字段覆盖，不能拿整盒替换基础层。
 
-非默认父快照、状态结果、宿主和 context 不进入缓存。不同身份的等值声明不做全局去重。可对照[缓存边界测试](../../../../../../test/src/cores/div/style/engin/spec_test.dart)。
+非默认父快照、状态结果、宿主和 context 不进入缓存。不同身份的等值声明不做全局去重。可对照[缓存边界测试](../../../../../../test/src/cores/div/style/engin/spec.dart)。
 
 ## 2. 收输入：不创建样式
 

@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/layout.dart';
+import 'allocation.dart' as allocation;
+import 'pointer_state_reparent.dart' as pointer_state_reparent;
 
 Widget _shell(Widget child) => Directionality(
   textDirection: .ltr,
@@ -16,6 +18,8 @@ Widget _box() => TestBox(width: 100, height: 100);
 
 void main() {
   setUp(EventEngin.debugReset);
+  group('allocation', allocation.main);
+  group('pointer_state_reparent', pointer_state_reparent.main);
 
   testWidgets('透传层只监听拖动，轻点交给下层遮罩，拖动不触发关闭', (tester) async {
     var taps = 0, drags = 0;

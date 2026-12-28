@@ -20,10 +20,8 @@ void _expectBothHits(ElSemanticsTestBinding binding, Offset physicalPoint, int i
   expect(binding.hitTestWindowsSemantics(physicalPoint)?.id, id);
 }
 
-void main() {
-  final binding = ElSemanticsTestBinding();
-  setUp(binding.resetSemanticsRecords);
-
+/// 每项测试前由入口重置引擎提交记录。
+void register(ElSemanticsTestBinding binding) {
   for (final ratio in [1.0, 1.75]) {
     for (final direction in TextDirection.values) {
       testWidgets('container excludes margin and captures padding, child follows direction dpr=$ratio $direction', (
