@@ -28,13 +28,14 @@ void main() {
     tester.element(find.byType(PerformanceExample)).markNeedsBuild();
     await tester.pumpAndSettle();
     expect(find.text('开始测试'), findsOneWidget);
-    expect(find.text('正在测量挂载耗时…'), findsNothing);
+    final table = tester.element(find.byType(Table));
+    expect(find.text('—'), findsNWidgets(9));
     expect(result, findsNothing);
     await tester.tap(find.text('开始测试'));
     await tester.pump();
-    expect(find.text('正在测量挂载耗时…'), findsOneWidget);
-    expect(tester.widget<FilledButton>(find.byType(FilledButton)).onPressed, isNull);
+    expect(tester.element(find.byType(Table)), same(table));
     for (final scene in ['宽高', '背景色', '文字']) {
+      expect(find.text(scene), findsOneWidget);
       expect(empty, findsOneWidget);
       expect(find.byType(Div), findsNothing);
 
@@ -51,6 +52,7 @@ void main() {
       await tester.pump();
       expect(empty, findsNothing);
       expect(find.byType(Div), findsNWidgets(100));
+      expect(tester.element(find.byType(Table)), same(table));
       final row = tester.widget<Div>(find.byType(Div).first);
       expect(row.style?.bgColor, scene == '背景色' ? const Color(0xff0066cc) : null);
       expect(row.child, scene == '文字' ? 'Ag' : null);
@@ -62,7 +64,7 @@ void main() {
       await tester.pump();
     }
     expect(find.byType(Div), findsNothing);
-    expect(find.byType(Table), findsOneWidget);
+    expect(tester.element(find.byType(Table)), same(table));
     expect(find.text('开始测试'), findsOneWidget);
     expect(result, findsNWidgets(6));
     expect(find.textContaining(RegExp(r'^[+-]?\d+\.\d%$')), findsNWidgets(3));
@@ -83,7 +85,9 @@ void main() {
     await tester.tap(find.text('开始测试'));
     await tester.pump();
     expect(empty, findsOneWidget);
-    expect(result, findsNothing);
+    await tester.pump();
+    expect(boxes, findsNWidgets(100));
+    expect(tester.widgetList<Text>(result).map((text) => text.data), orderedEquals(before));
     await tester.pumpAndSettle();
     expect(result, findsNWidgets(6));
   });

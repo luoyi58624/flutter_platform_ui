@@ -33,7 +33,7 @@ class _PerformanceExampleState extends State<PerformanceExample> {
 
   final _content = ValueNotifier<Widget>(EmptyWidget.instance);
   bool _running = false;
-  Map<Widget, int>? _times;
+  Map<Widget, int> _times = const {};
 
   @override
   void dispose() {
@@ -42,10 +42,10 @@ class _PerformanceExampleState extends State<PerformanceExample> {
   }
 
   // #region measure
-  /// 点击后先显示一帧空占位，之后每项都等上一项实际卸载再计时。
+  /// 点击后先等一帧，之后每项都等上一项实际卸载再计时。
   Future<void> _run() async {
     if (_running) return;
-    setState(() => _running = true);
+    _running = true;
     final binding = WidgetsBinding.instance;
     final times = <Widget, int>{};
     final targets = [
@@ -80,7 +80,6 @@ class _PerformanceExampleState extends State<PerformanceExample> {
 
   @override
   Widget build(BuildContext context) {
-    final times = _times;
     return Material(
       type: .transparency,
       child: Center(
@@ -89,11 +88,18 @@ class _PerformanceExampleState extends State<PerformanceExample> {
           child: Column(
             spacing: 6,
             children: [
-              FilledButton(onPressed: _running ? null : _run, child: const Text('开始测试')),
-              if (_running)
-                Flexible(child: _samples())
-              else if (times != null)
-                Flexible(child: SingleChildScrollView(child: _results(times))),
+              FilledButton(onPressed: _run, child: const Text('开始测试')),
+              Flexible(
+                child: Stack(
+                  children: [
+                    Positioned.fill(child: ExcludeSemantics(child: IgnorePointer(child: _samples()))),
+                    ColoredBox(
+                      color: Theme.of(context).scaffoldBackgroundColor,
+                      child: SingleChildScrollView(child: _results()),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
@@ -101,38 +107,31 @@ class _PerformanceExampleState extends State<PerformanceExample> {
     );
   }
 
-  /// 测量期间让样本正常布局和绘制，固定两边的文字样式和缩放。
-  Widget _samples() => Column(
-    mainAxisSize: .min,
-    spacing: 8,
-    children: [
-      const Text('正在测量挂载耗时…'),
-      Flexible(
-        child: Container(
-          height: 116,
-          alignment: .topCenter,
-          color: const .new(0xfff1f5f4),
-          child: DefaultTextStyle(
-            style: ResolvedStyle.initialTextStyle,
-            child: MediaQuery.withNoTextScaling(
-              child: SingleChildScrollView(
-                child: ValueListenableBuilder<Widget>(valueListenable: _content, builder: (_, content, _) => content),
-              ),
-            ),
-          ),
+  /// 样本在表格背后正常布局和绘制，不替换表格，也不改变它的尺寸。
+  Widget _samples() => DefaultTextStyle(
+    style: ResolvedStyle.initialTextStyle,
+    child: MediaQuery.withNoTextScaling(
+      child: SingleChildScrollView(
+        primary: false,
+        child: Center(
+          child: ValueListenableBuilder<Widget>(valueListenable: _content, builder: (_, content, _) => content),
         ),
       ),
-    ],
+    ),
   );
 
-  /// 全部测完才构建结果表，避免把表格更新算进挂载耗时。
-  Widget _results(Map<Widget, int> times) {
+  /// 表格始终显示，六项测完后一次更新读数。
+  Widget _results() {
     final rows = [
       ['场景', 'Flutter', 'Div', '耗时差'],
     ];
     for (final pair in _cases) {
-      final flutter = times[pair.flutter]!;
-      final div = times[pair.div]!;
+      final flutter = _times[pair.flutter];
+      final div = _times[pair.div];
+      if (flutter == null || div == null) {
+        rows.add([pair.name, '—', '—', '—']);
+        continue;
+      }
       final difference = flutter == 0 ? null : (div - flutter) * 100 / flutter;
       rows.add([
         pair.name,
