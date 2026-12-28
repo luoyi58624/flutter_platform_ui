@@ -2,7 +2,7 @@
 
 盒模型、文本、样式、事件和语义的基础宿主。`Div`、`Text`、`Icon` 从 `package:core_widgets/cores.dart` 导入，`Event` 等事件声明从 `package:core_widgets/event.dart` 导入，`Style` 等样式声明从 `package:core_widgets/style.dart` 导入。
 
-**先读 [DivElement：从一个 100 × 100 的盒子开始](element/README.md)。** 第一个断点放在 [createBox](element/style.dart)，这里先解析再创建渲染对象。只需要某个功能，直接看 [StyleEngin](style/engin/engin.dart)、[EventEngin](event/engin.dart) 或 [RenderDiv](render/div.dart)。
+**先读 [DivElement：从一个 100 × 100 的盒子开始](element/README.md)。** 第一个断点放在 [createBox](element/style.dart)，这里先解析再创建渲染对象。只需要某个功能，直接看 [StyleEngin](style/engin/engin.dart)、[EventEngin](event/engin.dart) 或 [RenderDiv](render/render.dart)。
 
 | 想追踪什么 | 源码路径 |
 | --- | --- |
@@ -586,7 +586,7 @@ FocusUtil.unfocus(item, reason: .lifecycle, disposition: .previouslyFocusedChild
 ## 首次挂载和更新的成本
 
 - 空盒只有组件和唯一渲染盒；没有事件、按压或焦点需求就不启动派发器。没有动画、状态读者、变量读者时，不为它们创建常驻对象。
-- 固定像素空盒与简单正文走 [`_layoutSimpleLeaf`](render/div.dart)。纯色矩形直接绘制。装饰控制器、选区参与者、阴影与滤镜资源均按需创建。
-- 文字需要真实排版和可取消的环境订阅。每个自绘文本使用一份 [TextEngine](text/engine.dart)，同一个[环境节点](text/binding.dart)可管理行内占位，并不为每个字形建节点。
+- 固定像素空盒与简单正文走 [`_layoutSimpleLeaf`](render/render.dart)。纯色矩形直接绘制。装饰控制器、选区参与者、阴影与滤镜资源均按需创建。
+- 文字需要真实排版和可取消的环境订阅。每个自绘文本使用一份 [TextEngine](text/engine.dart)，同一个[环境节点](text/binding.dart)可管理行内占位，并不为每个字形建节点。阅读入口：[普通字符串从挂载到绘制](text/README.md)。
 - 更新时才比较字段组。只换背景不重排；变量更新不走绘制路径；动画只改本帧采样的字段。测试分别检查[本地失效](../../../../test/src/cores/div/render/frame_test.dart)、[继承](../../../../test/src/cores/div/element/inheritance_test.dart)和[时钟](../../../../test/src/cores/div/style/internal/animation/snapshot_test.dart)。
 - 对比官方只看同一轮从空占位挂载 100 行的相对耗时：[示例](../../../../../../docs/docs/div/performance.md)。[结构检查](../../../../../benchmarks/test/src/cores/div/first_mount/matrix_test.dart)验证工作量，不是耗时或 AOT 达标证明。

@@ -245,7 +245,7 @@ void main() {
   });
 
   test('RenderDiv 的完整依赖图不经文本、选区或聚合入口绕回声明与交互', () {
-    final paths = reachable('src/cores/div/render/div.dart')
+    final paths = reachable('src/cores/div/render/render.dart')
         .map((uri) => uri.path.substring(coreLib.path.length))
         .toSet();
     expect(paths, containsAll(['src/cores/div/text/engine.dart', 'src/styles/style/resolved.dart']));

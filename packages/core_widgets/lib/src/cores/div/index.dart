@@ -44,5 +44,5 @@ export 'text/engine.dart' show TextResolver;
 export 'text/painter.dart' show TextPainter;
 
 // 渲染对象与边框绘制
-export 'render/div.dart' show RenderDiv;
+export 'render/render.dart' show RenderDiv;
 export 'render/box_painter.dart' show DivBorderPainter;

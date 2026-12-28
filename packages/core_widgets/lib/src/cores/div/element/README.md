@@ -12,7 +12,7 @@ const tile = Div(style: .new(width: 100, height: 100));
 2. [style.dart](style.dart) 收集有效声明、逻辑父节点和状态位。普通声明不订阅明暗或断点。`_evaluate` 把父级**当前帧**和本级输入交给 [StyleEngin.evaluate](../style/engin/engin.dart)。这就是独立实例、静态解析和组件共用的计算入口，不常驻另一份引擎实例。
 3. 没有父级覆盖、局部选项或变量的固定宽高、底色，在 [StyleSpec._readDefaults](../style/engin/spec.dart) 第一次直接构造结果。再用同一份声明可复用结果。与是否用 `const` 无关的是**功能正确性**；身份缓存只影响工作量。
 4. 没有入场或关键帧就把目标原样交给 [`_DivBox`](box.dart)。它是唯一的 `RenderDiv` 子类实例，不是外面再包一层。首帧不走旧帧差异比较。`mount` 返回后才按需要接入事件、焦点与内容，普通空盒到此结束。
-5. [performLayout](../render/div.dart) 在实际约束下确定尺寸。把父约束改成最大 80，目标宽度仍是 100，盒子可以只有 80。`auto` 也只在布局中得到使用值。
+5. [performLayout](../render/render.dart) 在实际约束下确定尺寸。把父约束改成最大 80，目标宽度仍是 100，盒子可以只有 80。`auto` 也只在布局中得到使用值。
 
 ## 2. 更新：谁变了就找谁
 

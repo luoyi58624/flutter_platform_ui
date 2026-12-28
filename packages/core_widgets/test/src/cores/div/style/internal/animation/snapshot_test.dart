@@ -1,6 +1,6 @@
 import 'package:core_widgets/cores.dart' show Div, DivElement, RenderDiv;
 import 'package:core_widgets/src/cores/div/element/element.dart' show DivElementTestAccess, DivInput;
-import 'package:core_widgets/src/cores/div/render/div.dart' show RenderDivTestAccess;
+import 'package:core_widgets/src/cores/div/render/render.dart' show RenderDivTestAccess;
 import 'package:core_widgets/src/foundation/benchmark_probe.dart';
 import 'package:core_widgets/style.dart' show Style, Transition;
 import 'package:flutter/widgets.dart';

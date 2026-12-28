@@ -6,7 +6,7 @@ import '../icon/engine.dart';
 import '../semantics/semantics.dart';
 import '../style/engin/bit_mask.dart';
 import '../text/engine.dart';
-import 'div.dart';
+import 'render.dart';
 
 /// 按需创建的自绘内容。仅描述布局、绘制和载荷，不接收声明或管理 Element。
 abstract interface class DivContent {

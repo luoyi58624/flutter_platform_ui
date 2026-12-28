@@ -1,4 +1,4 @@
-part of 'div.dart';
+part of 'render.dart';
 
 /// 按盒模型推导自然尺寸；查询缓存与失效由 RenderBox.get*Intrinsic* 统一管理。
 extension _DivIntrinsics on RenderDiv {

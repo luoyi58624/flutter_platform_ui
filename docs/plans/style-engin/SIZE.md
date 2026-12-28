@@ -16,7 +16,7 @@
 | 手写含接线 + 生成 | 20,571 | 20,221 | 20,215 | 20,450 |
 | 手写 class 声明 | 160 | 152 | 152 | 163 |
 | [StyleEngin 入口](../../../packages/core_widgets/lib/src/cores/div/style/engin/engin.dart) | 295 | 295 | 295 | 300 |
-| [RenderDiv 主文件](../../../packages/core_widgets/lib/src/cores/div/render/div.dart) | 1,500 | 906 | 906 | 1,500 |
+| [RenderDiv 主文件](../../../packages/core_widgets/lib/src/cores/div/render/render.dart) | 1,500 | 906 | 906 | 1,500 |
 | [DivElement 主文件](../../../packages/core_widgets/lib/src/cores/div/element/element.dart) | 345 | 342 | 342 | — |
 
 `93f78c50` 的辅助行只余 **2 行**，不包括后续工作区改动。合入并行改动后一度是 14,203，删除未使用的裁剪探针和二次包装 `debugLayer` 的测试入口，净减 5 行辅助代码。现在[透明度测试](../../../packages/core_widgets/test/src/cores/div/render/opacity_test.dart)与[文字测试](../../../packages/core_widgets/test/src/cores/div/text/text_test.dart)直接检查 Flutter 的真实图层，其他类型的残留层不再被过滤为 null。

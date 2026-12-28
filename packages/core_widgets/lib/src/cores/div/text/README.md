@@ -1,17 +1,32 @@
 # 文本内核
 
-本目录承载 `Div` 自绘文本与行内组件，普通 Widget 子树仍由 Element 管理。
+`TextEngine` 是 `RenderDiv` 内部负责文字的普通对象，本身不是 `RenderObject`。`StyleEngin` 求出样式，`RenderDiv` 给出盒内约束，`TextEngine` 通过[本包的 `TextPainter`](painter.dart#L14) 调用 Flutter 排版和绘制。
+
+[本包的 `Text`](../../text.dart#L14) 继承 `Div`，传入字符串也走下面这条路。如果把 Flutter 自带的 `Text` 作为 `Div.child` 传入，外层 `Div` 挂载的是 Widget 子树，段落由 Flutter 的 `RenderParagraph` 负责。
+
+## 从 `Div(child: 'Ag')` 开始读
+
+| 断点 | 这一步要看什么 |
+| --- | --- |
+| 1. [`_rebuildChildrenAndPayload`](../element/content.dart#L52) → [`commitContent`](../render/frame.dart#L10) → [`DivContent.create`](../render/content.dart#L28) | 普通 Widget 作为子树挂载；矢量图标走 `IconEngine`；字符串进入 [`TextEngine.create`](engine.dart#L117)。 |
+| 2. [`_updateEnvironment`](binding.dart#L123) | 组件用一个独立 Element 登记文字方向、区域、缩放与无障碍依赖，换成非文字内容时可以撤销。它不创建新的渲染盒。 |
+| 3. [`RenderDiv.performLayout`](../render/render.dart#L424) → [`TextEngine.layout`](engine.dart#L779) → [`layoutContent`](engine.dart#L508) | 盒子给约束，文字模块[配置排版器](engine.dart#L424)、测量文字并返回所需大小。盒子定好大小后，[`finishLayout`](engine.dart#L793) 再确定对齐偏移。 |
+| 4. [`TextEngine.paint`](engine.dart#L833) → [`paintContent`](engine.dart#L598) | 普通字符串复用布局输入，配置没有失效就直接画已有段落；选区、裁剪、渐隐、行内组件各有条件。 |
+
+第二遍再看两类更新：[`setPayload`](engine.dart#L288) 处理换字，[`styleCommit`](engine.dart#L898) 区分需要重新排版和只需更新绘制的样式变化。只想理解第一次显示文字，可以先跳过混排、指针命中和选区。
+
+## 文件分工
 
 | 文件 | 职责 |
 | --- | --- |
-| `engine.dart` | 内容载荷、环境与样式、排版测量、子项布局、命中、语义及绘制顺序 |
+| [engine.dart](engine.dart) | 内容载荷、环境与样式、排版测量、子项布局、命中、语义及绘制顺序 |
 | [inline.dart](inline.dart) | 组件提供行内片段的内部协议、自行处理缩放的组件占位 |
 | [icon_span.dart](icon_span.dart) | 字体图标的字形、样式继承与复制偏移 |
-| `resolver.dart` | 可选的显示策略、结果订阅、帧前合并和运行时切换 |
-| `selection.dart` | 文档选区参与者、范围与边界查询、文本快照、端点几何、选中绘制和缓存 |
-| `binding.dart` | 作为 DivElement 的 part 管理可撤销的文本环境依赖和行内 Widget 插槽 |
-| `painter.dart` | 公开的 `TextPainter`：全局字重策略、选中字色覆盖层与测量副本 |
-| `style_adapter.dart` | Span 样式合并及与编辑器共用的选中覆盖层样式 |
+| [resolver.dart](resolver.dart) | 可选的显示策略、结果订阅、帧前合并和运行时切换 |
+| [selection.dart](selection.dart) | 文档选区参与者、范围与边界查询、文本快照、端点几何、选中绘制和缓存 |
+| [binding.dart](binding.dart) | 作为 DivElement 的 part 管理可撤销的文本环境依赖和行内 Widget 插槽 |
+| [painter.dart](painter.dart) | 公开的 `TextPainter`：全局字重策略、选中字色覆盖层与测量副本 |
+| [style_adapter.dart](style_adapter.dart) | Span 样式合并及与编辑器共用的选中覆盖层样式 |
 
 ## 普通字符串
 

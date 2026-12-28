@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart' hide Semantics;
 import '../../events/event.dart' show Event;
 import '../../styles/style/style.dart' show Style;
 import 'element/element.dart' show DivElement, DivElementBinding;
-import 'render/div.dart' show RenderDiv;
+import 'render/render.dart' show RenderDiv;
 import 'semantics/semantics.dart' show Semantics;
 import 'style/context.dart' show StyleContext;
 import 'style/internal/dependency_scope.dart' show StyleDependencyScope;

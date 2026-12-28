@@ -1,4 +1,4 @@
-part of 'div.dart';
+part of 'render.dart';
 
 /// 盒内外边距与 intrinsic 测量共用的几何规则。
 abstract final class _BoxInsets {

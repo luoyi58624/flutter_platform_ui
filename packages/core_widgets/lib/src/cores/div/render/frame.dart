@@ -1,4 +1,4 @@
-part of 'div.dart';
+part of 'render.dart';
 
 /// 同一份差异只比较一次。调用方负责继承和通知读者，这里只处理本地视觉变化。
 @internal

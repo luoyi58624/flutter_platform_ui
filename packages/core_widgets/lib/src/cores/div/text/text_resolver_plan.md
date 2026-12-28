@@ -154,7 +154,7 @@ void restoreOriginals() => TextResolver.instance = null;
 
 | 时机 | 必做操作 |
 | --- | --- |
-| `TextEngine.create` / 首次 `setPayload` | 先检查 host 是否已 attached。`render/div.dart:311–332` 允许已挂载空宿主直接新增内容，此时不能等待下一次 attach |
+| `TextEngine.create` / 首次 `setPayload` | 先检查 host 是否已 attached。[`RenderDiv.updateContent`](../render/render.dart#L110) 允许已挂载空宿主直接新增内容，此时不能等待下一次 attach |
 | 主机尚未挂载 | 保存声明并按原文提供必要测量，不建立远程订阅。attach 时读当前值，有缓存则在首次正式布局前应用 |
 | `attach`、GlobalKey 换父 | 幂等绑定，读取最新值和当前策略。不能依赖 detached 期间有通知到达。保留原选区归属与环境更新 |
 | 源文本 A → B → A | 每次真实换源都使旧绑定失效。用当前绑定对象身份、解析器代次和宿主状态验证回调，不能只比较字符串 |

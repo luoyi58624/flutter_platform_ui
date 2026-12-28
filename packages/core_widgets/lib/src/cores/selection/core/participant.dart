@@ -6,7 +6,7 @@ import 'package:flutter/services.dart' show CharacterBoundary;
 import 'package:flutter/scheduler.dart' show SchedulerBinding;
 
 import '../../../styles/style/style.dart' show UserSelect;
-import '../../div/render/div.dart';
+import '../../div/render/render.dart';
 import 'boundary.dart';
 
 /// 文档参与者的内容种类，供内部命中与诊断使用。

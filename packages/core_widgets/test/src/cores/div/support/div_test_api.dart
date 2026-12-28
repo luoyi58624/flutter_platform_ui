@@ -7,7 +7,7 @@ export 'package:core_widgets/src/cores/div/index.dart';
 export 'package:core_widgets/src/cores/div/render/box_painter.dart';
 export 'package:core_widgets/src/cores/div/render/content_sizes.dart';
 export 'package:core_widgets/src/cores/div/render/scroll_cursor_freeze.dart';
-export 'package:core_widgets/src/cores/div/render/div.dart';
+export 'package:core_widgets/src/cores/div/render/render.dart';
 export 'package:core_widgets/src/styles/style/style.dart';
 export 'package:core_widgets/src/cores/div/style/internal/animation/driver.dart';
 export 'package:core_widgets/src/cores/div/style/internal/animation/field_animation.dart';

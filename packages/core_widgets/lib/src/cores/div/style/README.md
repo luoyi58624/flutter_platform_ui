@@ -16,7 +16,7 @@ const bar = Div(style: .new(width: 48, height: 8, bgColor: .new(0xff0066cc)));
 1. [`DivElement.createBox`](../element/style.dart)（包内扩展）已经有上下文，还没有 RenderBox。在 `_evaluate` 看输入：本层声明、状态位、父级当前帧。
 2. [`StyleEngin.evaluate`](engin/engin.dart) 判定是否能复用默认结果。这里没有交互、环境或动画，不创建常驻引擎。独立求值也会到这里。
 3. 第一次看 [`StyleSpec._readDefaults`](engin/spec.dart)：在默认继承下只写宽高和底色，直接创建不可变盒，不建稀疏表或可变缓冲。换成 `onSelected: .new(width: 'auto')`，再看 [`field.write`](engin/field_spec.dart) 怎样覆盖基础宽度。
-4. [`RenderDiv.resolved` → `performLayout`](../render/div.dart)：首帧直接传给构造器。`_layoutSimpleLeaf` 在约束允许时得到 48 × 8。若父级只允许 40，真实宽度变为 40，样式目标仍是 48。
+4. [`RenderDiv.resolved` → `performLayout`](../render/render.dart)：首帧直接传给构造器。`_layoutSimpleLeaf` 在约束允许时得到 48 × 8。若父级只允许 40，真实宽度变为 40，样式目标仍是 48。
 
 再只换背景色，看 [`_commit`](../element/style.dart) → [`FieldSpecs.diff`](engin/field_spec.dart) → [`commitFrame`](../render/frame.dart)。背景色只触发重绘；宽度变化才要求布局。手工 `applyStyle` 直接从快照差异进入同一条渲染路径，不做前 3 步。
 

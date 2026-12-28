@@ -20,10 +20,10 @@
 | 阶段 | 实际路径与工作 | 已避开的工作 |
 |---|---|---|
 | 创建 | [Div.createElement / createRenderObject](../../../../../../core_widgets/lib/src/cores/div/div.dart) 各一次。构造 DivElement、RenderDiv，绑定宿主，读取最近 StyleDependencyScope 一次，记录样式父级。 | 没有独立 State、样式包装、变量订阅；无样式不订阅明暗、断点或物理像素。 |
-| 插入、attach | [RenderDiv.attach](../../../../../../core_widgets/lib/src/cores/div/render/div.dart) 经 super.attach，初始化部分 Flutter 语义状态；检查逻辑与物理父链、取父快照。无逻辑宿主也会向上查找物理继承者。 | 普通首挂初始变量表无变化，不会遍历子树传播变量。 |
+| 插入、attach | [RenderDiv.attach](../../../../../../core_widgets/lib/src/cores/div/render/render.dart) 经 super.attach，初始化部分 Flutter 语义状态；检查逻辑与物理父链、取父快照。无逻辑宿主也会向上查找物理继承者。 | 普通首挂初始变量表无变化，不会遍历子树传播变量。 |
 | 首次级联 | [_reresolve → CascadeTick.tick](../../../../../../core_widgets/lib/src/cores/div/style/internal/cascade/tick.dart) → 旧 StyleResolver（现 [StyleEngin.evaluate](../../../../../../core_widgets/lib/src/cores/div/style/engin/engin.dart)） → [ResolvedStyleBuilder](../../../../../../core_widgets/lib/src/cores/div/style/engin/builder.dart)。每行 1 次 tick、1 次 build，4 组字段借用已有常量，仍生成新快照。空掩码仍经过位运算、空字段迭代和结果 record；提交还会检查透明度、继承、裁剪和损伤。 | 不分配三个字段缓冲、动画驱动、关键帧播放器；不扫描一份不存在的 Style。 |
 | Element 收尾 | [DivElement.mount](../../../../../../core_widgets/lib/src/cores/div/element/element.dart) 在 super.mount 之后同步焦点、解析并同步 child。null → null 也经过内容分支。 | 无 GlobalKey、StyleDependencyScope、焦点状态、文本引擎、内容绑定。Widget 子节点不是此路径。 |
-| 首次布局 | [performLayout](../../../../../../core_widgets/lib/src/cores/div/render/div.dart) 1 次。[盒模型](../../../../../../core_widgets/lib/src/cores/div/render/box_insets.dart) 计算边距、两轴约束、参考尺寸、内容及最终尺寸。无界高度也会尝试向上查找参照。[溢出命中](../../../../../../core_widgets/lib/src/cores/div/render/hit_bounds.dart) 在 attach 和布局各标记一次。 | 无文本排版和真实子节点布局。 |
+| 首次布局 | [performLayout](../../../../../../core_widgets/lib/src/cores/div/render/render.dart) 1 次。[盒模型](../../../../../../core_widgets/lib/src/cores/div/render/box_insets.dart) 计算边距、两轴约束、参考尺寸、内容及最终尺寸。无界高度也会尝试向上查找参照。[溢出命中](../../../../../../core_widgets/lib/src/cores/div/render/hit_bounds.dart) 在 attach 和布局各标记一次。 | 无文本排版和真实子节点布局。 |
 | 首帧绘制 | paint 入口首次检查像素对齐、控制器及空绘制分类，空盒只需走内容分支。 | 无背景、阴影、滤镜资源或 PaintController。语义开关关闭不代表 Flutter 不会创建语义配置。 |
 
 ## 3. 一个空 Div 的对象账

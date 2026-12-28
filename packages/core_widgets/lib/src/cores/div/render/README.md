@@ -1,6 +1,6 @@
 # RenderDiv：把一帧画出来
 
-入口只有 [`RenderDiv.resolved`](div.dart)。参数是已经算完的 `ResolvedStyle`，不是 `Style`。手工盒子不找祖先、不管理事件、焦点、变体、订阅或动画。组件的组合入口在 [DivElement](../element/README.md)。
+入口只有 [`RenderDiv.resolved`](render.dart)。参数是已经算完的 `ResolvedStyle`，不是 `Style`。手工盒子不找祖先、不管理事件、焦点、变体、订阅或动画。组件的组合入口在 [DivElement](../element/README.md)。
 
 ```dart
 import 'package:core_widgets/cores.dart' show RenderDiv;
@@ -20,9 +20,9 @@ void main() {
 
 ## 三个断点
 
-1. [构造器](div.dart) 直接接收首帧，第一次布局前 `committedResolvedStyle` 已可读。手工盒可离树更新，等值帧不会要求重排。`attach` / `detach` 管理内容、裁剪订阅和绘制资源，不承担样式初始化。
+1. [构造器](render.dart) 直接接收首帧，第一次布局前 `committedResolvedStyle` 已可读。手工盒可离树更新，等值帧不会要求重排。`attach` / `detach` 管理内容、裁剪订阅和绘制资源，不承担样式初始化。
 2. 使用者推送 `applyStyle`，在 [FieldSpecs.diff](../style/engin/field_spec.dart) 比较字段组。组件路径由 Element 提供算好的差异，二者在 [commitFrame](frame.dart) 汇合。局部选项、合成位、光标、正文、剪裁监听和布局／绘制／语义失效都在这里处理。不把差异继续送往其他 RenderObject。
-3. [`performLayout`](div.dart) 决定实际几何；`paint` 选择空盒、纯色或完整装饰。只有布局之后才读取 `boxSize`。背景色变化只重绘，纯变量变化也能更新快照但不应强制布局。
+3. [`performLayout`](render.dart) 决定实际几何；`paint` 选择空盒、纯色或完整装饰。只有布局之后才读取 `boxSize`。背景色变化只重绘，纯变量变化也能更新快照但不应强制布局。
 
 ## 内容与生命周期
 

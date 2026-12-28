@@ -23,7 +23,7 @@
 - 注册属性可设置语法、初始值和 `inherits:false`。这改变默认继承，不是通用的子树隔离开关：显式 `inherit`、由变量算出的可继承 `color`、容器样式查询仍可能影响下层。[CSS Properties and Values API](https://www.w3.org/TR/css-properties-values-api-1/#inherits-descriptor)
 - `getComputedStyle` 返回可观察的解析值，读具体属性时可能要求引擎先更新样式。标准不规定必须维护哪种订阅表，也不要求每次写入都立即遍历后代。[CSSOM](https://drafts.csswg.org/cssom/#dom-window-getcomputedstyle)
 
-Div 存的是已提供的 Dart 对象，没有 CSS 令牌替换语义。缺失键也要订阅；类型不匹配通常抛错，读 `double` 时允许 `int` 转换。引入 CSS 的解析器或环检测不会自动优化这种读取。[StyleContext.getVar](../../../packages/core_widgets/lib/src/cores/div/style/context.dart#L34) · [readVariableForBuild](../../../packages/core_widgets/lib/src/cores/div/render/div.dart#L2010)
+Div 存的是已提供的 Dart 对象，没有 CSS 令牌替换语义。缺失键也要订阅；类型不匹配通常抛错，读 `double` 时允许 `int` 转换。引入 CSS 的解析器或环检测不会自动优化这种读取。[StyleContext.getVar](../../../packages/core_widgets/lib/src/cores/div/style/context.dart#L34) · [readVariableForBuild](../../../packages/core_widgets/lib/src/cores/div/element/inheritance.dart#L130)
 
 ## 2. 用 100 个叶子验证：结果没变，引擎做了多少事？
 
@@ -112,8 +112,10 @@ Div 存的是已提供的 Dart 对象，没有 CSS 令牌替换语义。缺失�
 
 ### 提交与派发
 
-1. **先传给子宿主。** [RenderDiv._commitResolved](../../../packages/core_widgets/lib/src/cores/div/render/div.dart#L907) 先提交新样式。表非同一对象且内容不等，才向最近可继承子宿主传播；之后才通知本地变量读者。即使本地没有读者，也可能需要更新子宿主，供后代或稍后首次读取。
-2. **有效值相同才能停。** [reresolveVarsFromInheritance](../../../packages/core_widgets/lib/src/cores/div/render/div.dart#L1010) 先更新父引用，无变量变体时合并后比较；有变体则回完整解析。[InheritedVars.merge](../../../packages/core_widgets/lib/src/cores/div/style/resolved/inherited_vars.dart#L16) 对空声明和已包含的等值声明借用原表；真正合并时可能复制基表，并通过 `ElMergeModel.mergeValue` 合并对象。不能把所有本地同名键当成完全覆盖，也不能因当前等值而丢掉将来可能生效的本地声明。
+以下顺序对应基线 `0fe6f91`。现行 [DivElement._commit](../../../packages/core_widgets/lib/src/cores/div/element/style.dart#L167) 已改为先通知本地变量读者，再向子节点传播。
+
+1. **先传给子宿主。** 基线的 `RenderDiv._commitResolved` 先提交新样式。表非同一对象且内容不等，才向最近可继承子宿主传播；之后才通知本地变量读者。即使本地没有读者，也可能需要更新子宿主，供后代或稍后首次读取。
+2. **有效值相同才能停。** 基线的 `reresolveVarsFromInheritance` 先更新父引用，无变量变体时合并后比较；有变体则回完整解析（现见 [DivElement._inherit](../../../packages/core_widgets/lib/src/cores/div/element/inheritance.dart#L68)）。[InheritedVars.merge](../../../packages/core_widgets/lib/src/cores/div/style/engin/inherited_vars.dart#L49) 对空声明和已包含的等值声明借用原表；真正合并时可能复制基表，并通过 `ElMergeModel.mergeValue` 合并对象。不能把所有本地同名键当成完全覆盖，也不能因当前等值而丢掉将来可能生效的本地声明。
 3. **再按键筛人。** [notify](../../../packages/core_widgets/lib/src/cores/div/style/internal/state/var_index.dart#L146) 比较该宿主的活跃键，最多扫一轮，遇到变化键覆盖全员可早停。单桶直接收集，多桶按位并集合并，命中快照与派发分离。无人读 k0、大家都读 k1…10 时是至多 10 次键比较，而不是 1,000 次；混合两套键时并集是 11。它仍然不是只读一个变化键，更没有免除上游合并。
 4. **决定何时通知。** [BuildDependencyPhase](../../../packages/core_widgets/lib/src/cores/div/style/internal/state/build_dependency_phase.dart#L24) 只在 `persistentCallbacks` 期间检查来源和深度，必要时沿**物理 Element 祖先**验证后代关系。Portal 的逻辑继承路径不能代替该检查。全员命中、无挂起且都安全可整批清桶后标脏；否则逐人处理，已通过整批预检的前缀可能再检查一次。
 5. **延期只付给不安全的读者。** [派发与刷新](../../../packages/core_widgets/lib/src/cores/div/style/internal/state/vars_dependents.dart#L102) 对每个源的同一批挂起请求只安排一次帧后回调，并请求一帧；不是每个键一个回调，也不是每个源多出一个显示帧。按 Element 保存首次旧值，补读只加缺失的基线，真正通知前才清本源足迹。多个来源仍可能分别派发，不能用最终 build 数替代标脏次数。

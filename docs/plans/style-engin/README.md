@@ -20,7 +20,7 @@ assert(engine.value.box.width == null); // 清除固定宽度，哪一帧多宽�
 | 一份 Style，希望自己画 | [StyleEngin.resolve](../../../packages/core_widgets/lib/src/cores/div/style/engin/engin.dart) 读 context，或 `resolveWith` 显式给亮度和断点宽度 | [自绘 Slider](../../../packages/core_widgets/test/src/cores/div/style/engin/slider_test.dart)：轨道、进度、滑块各自复用，按住连续移动 100 次不求值 |
 | 持续更新状态或父级快照 | `StyleEngin(context, style)`、`value`、`setStates`、`update`、`onChanged` | [独立使用](../../../packages/core_widgets/test/src/cores/div/style/engin/instance_test.dart)、[直连手工盒子](../../../packages/core_widgets/test/src/cores/div/render/resolved_boundary_test.dart) |
 | 一只需要接收事件的 RenderBox | [EventEngin](../../../packages/core_widgets/lib/src/cores/div/event/README.md)，宿主负责命中、焦点和生命周期 | [独立按压、键盘和取消](../../../packages/core_widgets/test/src/cores/div/event/dispatcher_public_api_test.dart)，不创建 Div |
-| 当前帧的完整样式 | [RenderDiv.resolved → applyStyle](../../../packages/core_widgets/lib/src/cores/div/render/div.dart)，直接作为子 RenderBox | [普通代理盒](../../../packages/core_widgets/test/src/cores/div/render/resolved_test.dart) 只传字面量快照；[离树、换父和释放](../../../packages/core_widgets/test/src/cores/div/render/resolved_boundary_test.dart) |
+| 当前帧的完整样式 | [RenderDiv.resolved → applyStyle](../../../packages/core_widgets/lib/src/cores/div/render/render.dart)，直接作为子 RenderBox | [普通代理盒](../../../packages/core_widgets/test/src/cores/div/render/resolved_test.dart) 只传字面量快照；[离树、换父和释放](../../../packages/core_widgets/test/src/cores/div/render/resolved_boundary_test.dart) |
 | 想自己把三者串起来 | [手工开关](../../../example/lib/main_engines.dart)：父盒接输入，子盒消费帧 | [按压、取消、选中和拆除](../../../example/test/src/pages/event_test.dart)，不用 Div |
 | 需要环境、事件、继承、动画一起工作 | 使用 [Div](../../../packages/core_widgets/lib/src/cores/div/div.dart)；从 `Div.of(context).element` 或自身 Key 读取 [DivElement](../../../packages/core_widgets/lib/src/cores/div/element/element.dart) | [组件输入](../../../packages/core_widgets/test/src/cores/div/element/inputs_test.dart)、[首帧与通知](../../../packages/core_widgets/test/src/cores/div/element/public_api_test.dart)、[目标和当前帧示例](../../lib/examples/div/element.dart) |
 
@@ -42,7 +42,7 @@ DivElement → 声明、逻辑父级、环境、交互 ────────�
 | 哪些样式激活 | [StyleEngin](../../../packages/core_widgets/lib/src/cores/div/style/engin/engin.dart) → [分支顺序](../../../packages/core_widgets/lib/src/styles/style/variants.dart) → [声明读取](../../../packages/core_widgets/lib/src/cores/div/style/engin/spec.dart)。`resolve`、构造与 `update` 必传 context；`resolveWith` 必传明暗和断点宽度，不丢弃环境变体。 |
 | 换父、透明夹层或捕获的主题 | [逻辑继承](../../../packages/core_widgets/lib/src/cores/div/element/inheritance.dart) 与 [作用域](../../../packages/core_widgets/lib/src/cores/div/style/internal/dependency_scope.dart)。显式覆盖截断对应字段，变量按键更新；[换父回归](../../../packages/core_widgets/test/src/cores/div/element/inheritance_test.dart)。 |
 | 点击与焦点 | [物理命中](../../../packages/core_widgets/lib/src/cores/div/element/box.dart) → [交互状态](../../../packages/core_widgets/lib/src/cores/div/element/input.dart)、[焦点](../../../packages/core_widgets/lib/src/cores/div/focus/binding.dart)。普通空盒不分配派发器或焦点，显式语义优先；[真实焦点](../../../packages/core_widgets/test/src/cores/div/semantics/annotation_test.dart)。 |
-| `auto`、百分比与入场 | [时间线](../../../packages/core_widgets/lib/src/cores/div/element/timeline.dart) 只请求测量；[真实布局](../../../packages/core_widgets/lib/src/cores/div/render/div.dart) 给出几何。`auto` 不被写成像素目标，百分比保留比例。[同时测量两轴和测量中换值](../../../packages/core_widgets/test/src/cores/div/style/internal/animation/snapshot_test.dart)。 |
+| `auto`、百分比与入场 | [时间线](../../../packages/core_widgets/lib/src/cores/div/element/timeline.dart) 只请求测量；[真实布局](../../../packages/core_widgets/lib/src/cores/div/render/render.dart) 给出几何。`auto` 不被写成像素目标，百分比保留比例。[同时测量两轴和测量中换值](../../../packages/core_widgets/test/src/cores/div/style/internal/animation/snapshot_test.dart)。 |
 | 换色是否重排 | [帧提交](../../../packages/core_widgets/lib/src/cores/div/render/frame.dart) 处理局部失效。[文字测试](../../../packages/core_widgets/test/src/cores/div/text/text_test.dart) 分别数盒布局和主排版器的 `layout` 调用，不能由它们推断底层段落重建次数。 |
 
 ## 这次切换的顺序
@@ -79,7 +79,7 @@ DivElement → 声明、逻辑父级、环境、交互 ────────�
 
 同样有 100 个盒子，工作量也不同：
 
-- **宽高**：本机 Flutter 的 `SizedBox` 直接给 `RenderConstrainedBox` 固定约束，叶子用父约束收紧即可。Div 还要确定逻辑父级和输入，查[声明缓存](../../../packages/core_widgets/lib/src/cores/div/style/engin/engin.dart)，在[简单叶子布局](../../../packages/core_widgets/lib/src/cores/div/render/div.dart)维护外框、内容原点和后代可用的百分比参照。命中缓存不等于跳过节点挂载。
+- **宽高**：本机 Flutter 的 `SizedBox` 直接给 `RenderConstrainedBox` 固定约束，叶子用父约束收紧即可。Div 还要确定逻辑父级和输入，查[声明缓存](../../../packages/core_widgets/lib/src/cores/div/style/engin/engin.dart)，在[简单叶子布局](../../../packages/core_widgets/lib/src/cores/div/render/render.dart)维护外框、内容原点和后代可用的百分比参照。命中缓存不等于跳过节点挂载。
 - **底色**：这个对照是 `SizedBox → ColoredBox` 两个渲染对象对一个 Div，不能把相对耗时差全部归给样式计算。
 - **文字**：两侧各有 200 个 Element、100 个渲染对象。Div 还要安装[自绘内容](../../../packages/core_widgets/lib/src/cores/div/render/content.dart)并登记[文字环境](../../../packages/core_widgets/lib/src/cores/div/text/binding.dart)。已验证静态文字只调用主排版器一次，但没有把整批差值归因到某个函数。
 

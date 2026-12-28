@@ -7,7 +7,7 @@ import 'package:flutter/rendering.dart';
 import '../../../../flutter_widgets.dart' show Widget;
 import '../../../styles/style/resolved.dart';
 import '../render/content.dart';
-import '../render/div.dart';
+import '../render/render.dart';
 import '../style/engin/bit_mask.dart';
 import 'resource.dart';
 

@@ -12,7 +12,7 @@ import 'package:flutter/services.dart' show CharacterBoundary;
 import '../../../../flutter_widgets.dart' show IconData, Widget, WidgetSpan;
 import '../../selection/core/participant.dart';
 import '../render/content_sizes.dart';
-import '../render/div.dart' show RenderDiv, RenderDivBinding;
+import '../render/render.dart' show RenderDiv, RenderDivBinding;
 import '../../../foundation/benchmark_probe.dart';
 import '../style/engin/bit_mask.dart';
 import '../render/content.dart';
