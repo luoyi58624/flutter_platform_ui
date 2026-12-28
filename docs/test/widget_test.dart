@@ -58,6 +58,22 @@ void main() {
     }
   });
 
+  testWidgets('草稿与预览：正文高低变化不移动页签，切回保留输入', (tester) async {
+    await webPreview(tester, 'm2Tabs');
+    await tester.pumpAndSettle();
+    final draft = label('草稿');
+    final origin = tester.getCenter(draft);
+    final editor = tester.state(find.byType(M2Input));
+    await tester.tap(label('预览'));
+    await tester.pumpAndSettle();
+    expect(find.text('周六见！'), findsOneWidget);
+    expect(tester.getCenter(draft), origin);
+    await tester.tap(draft);
+    await tester.pumpAndSettle();
+    expect(tester.state(find.byType(M2Input)), same(editor));
+    expect(tester.getCenter(draft), origin);
+  });
+
   testWidgets('品牌表单：空姓名拦截，填写后提交，重置清除回执', (tester) async {
     await webPreview(tester, 'm2Form');
     await tester.pumpAndSettle();

@@ -285,9 +285,11 @@ Widget m2Tree() => const M2StartExample(child: M2TreeExample());
 @Preview(name: '顶栏、底栏和页面切换', group: 'Material 2', size: .new(640, 318))
 Widget m2Navigation() => const M2StartExample(child: M2NavigationExample());
 
-/// 草稿与预览。
+/// 两页正文高度不同，固定预览的顶部，避免切换时页签随内容重新居中。
 @Preview(name: '草稿与预览', group: 'Material 2', size: .new(640, 306))
-Widget m2Tabs() => const M2StartExample(child: M2TabsExample());
+Widget m2Tabs() => const M2StartExample(
+  child: Align(alignment: .topCenter, child: M2TabsExample()),
+);
 
 /// 用菜单管理文件。
 @Preview(name: '用菜单管理文件', group: 'Material 2', size: .new(640, 384))
