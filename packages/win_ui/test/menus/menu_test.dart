@@ -593,8 +593,7 @@ void main() {
       MenuItem(title: '详细信息'),
     ],
   );
-  bool focused(WidgetTester t, String title) =>
-      t.element<core.DivElement>(_row(title)).focused;
+  bool focused(WidgetTester t, String title) => t.element<core.DivElement>(_row(title)).focused;
 
   testWidgets('Alt 助记键从三级右键面板接管，不遗留旧命令，退出后返回原编辑器', (t) async {
     final editor = FocusNode();
