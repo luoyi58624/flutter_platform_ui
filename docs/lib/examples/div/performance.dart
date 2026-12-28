@@ -1,15 +1,20 @@
 import 'package:core_widgets/base_widgets.dart' show Button;
-import 'package:core_widgets/cores.dart'
-    show Div, Positioned, Scroll, Stack, Text;
+import 'package:core_widgets/cores.dart' show Div, Scroll, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 // 与仓库里的 toggle_test 使用同一个空占位，不在示例中复制渲染对象。
 // ignore: implementation_imports
 import 'package:core_widgets/src/widgets/base.dart' show EmptyWidget;
-import 'package:core_widgets/style.dart' show ResolvedStyle;
 // 测量区和对照组使用 Flutter 原件，不把额外的 Div 算入样本。
 import 'package:flutter/widgets.dart'
     as baseline
-    show ColoredBox, DecoratedBox, Text;
+    show
+        ColoredBox,
+        DecoratedBox,
+        IgnorePointer,
+        Positioned,
+        Stack,
+        Text,
+        TextStyle;
 
 typedef _RowData = ({
   double width,
@@ -104,10 +109,7 @@ class _PerformanceExampleState extends State<PerformanceExample> {
       name: 'Text',
       flutter: (row) => baseline.Text(
         row.text,
-        style: ResolvedStyle.initialTextStyle.copyWith(
-          inherit: false,
-          color: row.color,
-        ),
+        style: baseline.TextStyle(color: row.color),
         textScaler: .noScaling,
         maxLines: 1,
       ),
@@ -210,12 +212,12 @@ class _PerformanceExampleState extends State<PerformanceExample> {
             child: '开始测试',
           ),
           Flexible(
-            child: Stack(
+            child: baseline.Stack(
               children: [
                 // 测量区位于结果表下方，不参与点击、读屏或 Tab 导航。
-                Positioned.fill(
+                baseline.Positioned.fill(
                   child: ExcludeSemantics(
-                    child: IgnorePointer(
+                    child: baseline.IgnorePointer(
                       child: Div(
                         style: const .new(fontSize: 15, lineHeight: 1.2),
                         child: ExcludeFocusTraversal(child: _samples()),
