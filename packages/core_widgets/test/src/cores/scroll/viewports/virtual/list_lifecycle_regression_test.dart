@@ -42,6 +42,57 @@ class _TrackedState extends State<_Tracked> {
 }
 
 void main() {
+  for (final reorder in [false, true]) {
+    testWidgets('带键增删仅在键位移与通知一致时迁移实测 reorder=$reorder', (tester) async {
+      final controller = GlobalKey<ScrollState>();
+      final ids = List.generate(100, (i) => i);
+      Widget page() => _host(controller: controller, height: 200, [
+        VirtualList.builder(
+          itemCount: ids.length,
+          scrollCacheExtent: const .pixels(0),
+          findChildIndexCallback: (key) => ids.indexOf((key as ValueKey<int>).value),
+          itemBuilder: (_, i) => SizedBox(key: ValueKey(ids[i]), height: ids[i] == 5 ? 120 : 40),
+        ),
+      ]);
+      await tester.pumpWidget(page());
+      final scroll = controller.currentState!;
+      for (final y in [200.0, 1800.0]) {
+        scroll.jumpTo(y);
+        await tester.pump();
+      }
+      if (reorder) {
+        ids[5] = 45;
+        ids[45] = 5;
+      }
+      final at = reorder ? 100 : 0;
+      ids.insert(at, 100);
+      scroll.notifyItemsInserted(at, 1);
+      await tester.pumpWidget(page());
+      expect((scroll.offset, scroll.maxScrollExtent), (reorder ? 1720 : 1840, 3920));
+    });
+  }
+
+  testWidgets('段已挂载但还未首次布局时，后续一段发出的行定位可在本帧兑现', (tester) async {
+    final controller = GlobalKey<ScrollState>();
+    Future<bool>? pending;
+    Widget page(bool replace) => _host(controller: controller, [
+      if (replace)
+        VirtualList.builder(itemCount: 100, itemExtent: 40, itemBuilder: (_, _) => const SizedBox())
+      else
+        const SizedBox(height: 10),
+      Builder(
+        builder: (context) {
+          if (replace) pending ??= Scroll.of(context).jumpToIndex(20);
+          return const SizedBox(height: 10);
+        },
+      ),
+    ]);
+    await tester.pumpWidget(page(false));
+    await tester.pumpWidget(page(true));
+    expect(await pending, isTrue);
+    expect(controller.currentState!.offset, 800);
+  });
+
   for (final keyed in [false, true]) {
     testWidgets('尾增保留自然行的估值及离窗实测，等量增删不遗留旧行高 keyed=$keyed', (tester) async {
       final controller = GlobalKey<ScrollState>();

@@ -326,13 +326,11 @@ class RenderVirtualItems extends RenderBox
 
   // ---- 由所属 ScrollState 发送的行命令 ----
 
-  /// 按业务行号定位，跳过 separated 的分隔项。
-  Future<bool> revealIndex(int index, double alignment) {
+  /// 段已挂载但可能尚未布局或刚刚移接，直接由发令的宿主登记，不读取旧约束。
+  Future<bool> revealIndex(ScrollState owner, int index, double alignment) {
     // 新请求覆盖尚未执行的旧请求，旧请求按未完成返回。
     _cancelReveal();
-    if (!hasSize || businessCount == 0) return .value(false);
-    final owner = constraints.state;
-    if (!owner.beginRowJump(_cancelReveal)) return .value(false);
+    if (businessCount == 0 || !owner.beginRowJump(_cancelReveal)) return .value(false);
     final request = _reveal = _Reveal(index.clamp(0, businessCount - 1), alignment, owner);
     scheduleLayoutCallback();
     return request.completer.future;
@@ -361,7 +359,7 @@ class RenderVirtualItems extends RenderBox
   }
 
   /// 被删的锚点跟随下一项，但被删条目的尺寸不能转交给下一项。
-  int? _shifted(int index, {bool followNext = false}) {
+  int? shiftedIndex(int index, {bool followNext = false}) {
     for (final (start, delta) in _shifts) {
       if (delta > 0) {
         if (index >= start) index += delta;
@@ -392,9 +390,9 @@ class RenderVirtualItems extends RenderBox
       if (key != null) return source.slotForKey(key);
       // 分隔项属于间隔槽，不参与业务 Key 换序。增删按槽位迁移或丢弃，回窗后由新实测覆盖。
       final gap = rowStride == 2 && index.isOdd;
-      return expected == count && (gap || !reordered) ? _shifted(index) : null;
+      return expected == count && (gap || !reordered) ? shiftedIndex(index) : null;
     });
-    return _shifts.isNotEmpty && expected == count && _layout.shiftRows(count, _shifted);
+    return !reordered && expected == count && _layout.shiftRows(count, shiftedIndex);
   }
 
   // ---- 布局 ----
@@ -471,7 +469,7 @@ class RenderVirtualItems extends RenderBox
           index >= before.$1 &&
           index < layout.count &&
           layout.startOf(index) < constraints.scrollOffset + constraints.remainingPaintExtent;
-      anchor = (visible ? index : _shifted(before.$1, followNext: true)!.clamp(0, count - 1), before.$2);
+      anchor = (visible ? index : shiftedIndex(before.$1, followNext: true)!.clamp(0, count - 1), before.$2);
     } else if (anchor == null || anchor.$1 >= count) {
       anchor = source.mountsAll || (steady && layout.orderedPositions && (!layout.usesEstimates || forward))
           ? null

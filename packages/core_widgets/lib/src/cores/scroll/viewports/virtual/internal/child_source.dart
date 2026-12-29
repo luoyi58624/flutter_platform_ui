@@ -17,7 +17,7 @@ mixin VirtualSource {
   int get generation => 0;
 
   /// 读取锚点前调用：builder 按 Key 重排槽位，recycler 丢弃越界或类型失效的槽位。
-  /// 返回已有条目的序号是否被重排，重排后实测尺寸不再对应原序号。
+  /// 返回是否存在增删通知无法解释的换序，此时不能仅按槽号迁移实测尺寸。
   bool beginLayout() => false;
 
   /// 预告本轮窗口：recycler 提前腾出窗口外的槽位，同一轮即可换绑。

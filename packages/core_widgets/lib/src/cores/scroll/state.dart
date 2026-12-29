@@ -280,7 +280,7 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
   /// 列表缺失、为空、卸载、目标被删除或被同轴新命令、[stop] 打断时返回 false。
   Future<bool> jumpToIndex(int index, {Key? listKey, double alignment = 0}) {
     if (!alignment.isFinite) return .value(false);
-    return _list(listKey)?.revealIndex(index, alignment) ?? .value(false);
+    return _list(listKey)?.revealIndex(this, index, alignment) ?? .value(false);
   }
 
   /// 通知在 index 处插入 count 行。下次布局跟随原可见内容，不自行修改业务数据。
