@@ -1,5 +1,5 @@
 import 'package:core_widgets/base_widgets.dart'
-    show Button, Switch, Preview, Input, InputState;
+    show Button, Checkbox, Switch, Preview, Input, InputState, Table;
 import 'package:core_widgets/cores.dart'
     show Div, Editable, EditableState, Scroll;
 import 'package:core_widgets/flutter_widgets.dart';
@@ -10,7 +10,7 @@ import 'package:material2_ui/material2_ui.dart' show M2Button, M2Checkbox;
 import 'package:win_ui/win_ui.dart' show WinToggleButton;
 
 void main() {
-  Finder label(String text) =>
+  Finder label(Object text) =>
       find.byWidgetPredicate((w) => w is Div && w.child == text);
 
   Future<void> show(WidgetTester tester, String id) async {
@@ -106,6 +106,22 @@ void main() {
     expect(label('Skip'), findsOneWidget);
   });
 
+  testWidgets(
+    'Limit digits before filtering and keep the unit out of the text',
+    (tester) async {
+      await show(tester, 'editFields');
+      final field = tester.state<EditableState>(find.byType(Editable).at(1));
+      field.selectAll();
+      field.insertText('1234');
+      expect(field.text, '123');
+      field.selectAll();
+      field.insertText('a1234');
+      expect(field.text, '12');
+      field.replaceRange(0, field.text.length, 'a1234');
+      expect(field.text, 'a1234');
+    },
+  );
+
   testWidgets('Edit a draft, undo and switch to read only', (tester) async {
     await show(tester, 'editDraft');
     final editor = tester.state<EditableState>(find.byType(Editable));
@@ -117,6 +133,112 @@ void main() {
     expect(editor.text, original);
     await tap(tester, 'Read only');
     expect(tester.widget<Editable>(find.byType(Editable)).readOnly, isTrue);
+  });
+
+  testWidgets('Selection counts and restoring a local checkpoint', (
+    tester,
+  ) async {
+    await show(tester, 'editCheckpoint');
+    final editor = tester.state<EditableState>(find.byType(Editable));
+    editor.selectAll();
+    await tester.pump();
+    expect(label('13 selected'), findsOneWidget);
+    editor.insertText('Morning');
+    await tester.pump();
+    expect(label('Edited'), findsOneWidget);
+    await tap(tester, 'Save');
+    expect(label('Saved'), findsOneWidget);
+    editor.clear();
+    await tester.pump();
+    await tap(tester, 'Restore');
+    expect(editor.text, 'Morning');
+    expect(label('Saved'), findsOneWidget);
+    expect(editor.undo(), isTrue);
+    expect(editor.text, isEmpty);
+  });
+
+  testWidgets(
+    'Find wraps, replaces only a match and can undo the last change',
+    (tester) async {
+      await show(tester, 'editFind');
+      final editor = tester.state<EditableState>(find.byType(Editable));
+      final original = editor.text;
+      expect(tester.widget<Button>(label('Replace')).disabled, isTrue);
+      await tap(tester, 'Next');
+      expect(editor.selection.start, 0);
+      expect(editor.selection.textInside(editor.text), 'TODO');
+      await tap(tester, 'Next');
+      expect(editor.selection.start, original.lastIndexOf('TODO'));
+      await tap(tester, 'Next');
+      expect(editor.selection.start, 0);
+      await tap(tester, 'Replace');
+      expect(editor.text, original.replaceFirst('TODO', 'DONE'));
+      expect(label('1 left'), findsOneWidget);
+      await tap(tester, 'Next');
+      await tap(tester, 'Replace');
+      expect(label('0 left'), findsOneWidget);
+      expect(tester.widget<Button>(label('Next')).disabled, isTrue);
+      await tap(tester, 'Undo');
+      expect(editor.text, original.replaceFirst('TODO', 'DONE'));
+    },
+  );
+
+  testWidgets('Sort a numeric distance, not the formatted label', (
+    tester,
+  ) async {
+    await show(tester, 'baseTableBasic');
+    double y(String text) => tester.getCenter(label(text)).dy;
+    expect(y('12 km'), lessThan(y('3 km')));
+    await tap(tester, 'Distance');
+    expect(y('3 km'), lessThan(y('12 km')));
+    expect(y('Park'), y('3 km'));
+  });
+
+  testWidgets('Filter rows without losing selection or summing hidden stock', (
+    tester,
+  ) async {
+    await show(tester, 'baseTableStock');
+    final table = tester.widget<Table>(find.byType(Table)).controller;
+    await tester.tap(find.byType(Checkbox).first);
+    await tester.pumpAndSettle();
+    expect(table.selectedRowKeys, {12, 24});
+    expect(label('Picked: 2 / 2'), findsOneWidget);
+    expect(label(17), findsOneWidget);
+    await tap(tester, 'Low');
+    expect(label('Picked: 1 / 2'), findsOneWidget);
+    expect(label('Pen'), findsNothing);
+    expect(label('Total'), findsOneWidget);
+    expect(label(3), findsNWidgets(2));
+    await tap(tester, 'Over 20');
+    expect(label('Picked: 0 / 2'), findsOneWidget);
+    expect(label('No matches'), findsOneWidget);
+    expect(label('Total'), findsNothing);
+    await tap(tester, 'All');
+    expect(label('Picked: 2 / 2'), findsOneWidget);
+    await tap(tester, 'Clear');
+    expect(table.selectedRowKeys, isEmpty);
+  });
+
+  testWidgets('Edit a sorted order by ID and reopen the saved note', (
+    tester,
+  ) async {
+    await show(tester, 'baseTableNotes');
+    final table = tester.widget<Table>(find.byType(Table)).controller;
+    await tap(tester, 'ID');
+    await tap(tester, '›');
+    final editor = tester.state<EditableState>(find.byType(Editable));
+    expect(editor.text, 'Side door');
+    editor.selectAll();
+    const note = 'Gate B\nFloor 2';
+    editor.insertText(note);
+    await tester.pump();
+    await tap(tester, 'Save');
+    expect(find.byType(Editable), findsNothing);
+    expect(table.data.first['note'], 'Ring twice');
+    expect(table.data.last['note'], note);
+    expect(label(note), findsOneWidget);
+    await tap(tester, '›');
+    expect(tester.state<EditableState>(find.byType(Editable)).text, note);
   });
 
   testWidgets('Raw and styled buttons and switches remain interactive', (

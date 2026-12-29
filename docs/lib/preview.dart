@@ -35,6 +35,9 @@ import 'examples/base_widgets/switch.dart';
 import 'examples/base_widgets/switch_drag.dart';
 import 'examples/base_widgets/switch_track.dart';
 import 'examples/base_widgets/table.dart';
+import 'examples/base_widgets/table_basic.dart';
+import 'examples/base_widgets/table_notes.dart';
+import 'examples/base_widgets/table_stock.dart';
 import 'examples/base_widgets/tabs.dart';
 import 'examples/base_widgets/tags.dart';
 import 'examples/base_widgets/textarea.dart';
@@ -46,10 +49,12 @@ import 'examples/cores/anchor.dart';
 import 'examples/cores/bars.dart';
 import 'examples/cores/box.dart';
 import 'examples/cores/changes.dart';
+import 'examples/cores/checkpoint.dart';
 import 'examples/cores/directions.dart';
 import 'examples/cores/document.dart';
 import 'examples/cores/draft.dart';
 import 'examples/cores/fields.dart';
+import 'examples/cores/find.dart';
 import 'examples/cores/inline.dart';
 import 'examples/cores/manual.dart';
 import 'examples/cores/pointer.dart';
@@ -336,8 +341,8 @@ Widget scrollRecycle() => const ScrollRecycle();
 @Preview(name: 'Two axes', group: 'Scroll', size: .new(640, 352))
 Widget scrollAxes() => const ScrollAxes();
 
-/// Wrap long lines.
-@Preview(name: 'Wrap long lines', group: 'Scroll', size: .new(640, 354))
+/// Wrap long lines and jump to a logical line.
+@Preview(name: 'Wrap and jump to a line', group: 'Scroll', size: .new(640, 392))
 Widget scrollEditor() => const ScrollEditor();
 
 /// Pinned rows and columns.
@@ -427,6 +432,18 @@ Widget editFields() => const CoreExample(child: EditFieldsExample());
 /// Draft history.
 @Preview(name: 'Draft history', group: 'Editable', size: .new(640, 332))
 Widget editDraft() => const CoreExample(child: DraftExample());
+
+/// Watch the selection and restore a saved note.
+@Preview(
+  name: 'Save and restore a note',
+  group: 'Editable',
+  size: .new(640, 258),
+)
+Widget editCheckpoint() => const CoreExample(child: CheckpointExample());
+
+/// Find and replace one match at a time.
+@Preview(name: 'Find and replace', group: 'Editable', size: .new(640, 272))
+Widget editFind() => const CoreExample(child: FindExample());
 
 /// Inline tags.
 @Preview(name: 'Inline tags', group: 'Editable', size: .new(640, 226))
@@ -690,6 +707,14 @@ Widget baseTree() => const CoreExample(child: BaseTreeExample());
 )
 Widget baseFolders() => const CoreExample(child: BaseFoldersExample());
 
+/// A table with nested fields and formatted distances.
+@Preview(
+  name: 'Read nested fields',
+  group: 'Base widgets',
+  size: .new(640, 184),
+)
+Widget baseTableBasic() => const CoreExample(child: BasicTableExample());
+
 /// Sort and select rows with custom cells.
 @Preview(
   name: 'Sort and select rows with custom cells',
@@ -697,6 +722,22 @@ Widget baseFolders() => const CoreExample(child: BaseFoldersExample());
   size: .new(640, 296),
 )
 Widget baseTable() => const CoreExample(child: BaseTableExample());
+
+/// Filter stock, keep selected rows and recalculate the total.
+@Preview(
+  name: 'Filter and total stock',
+  group: 'Base widgets',
+  size: .new(640, 360),
+)
+Widget baseTableStock() => const CoreExample(child: StockTableExample());
+
+/// Save an edited note to the right order after sorting.
+@Preview(
+  name: 'Edit an expanded row',
+  group: 'Base widgets',
+  size: .new(640, 312),
+)
+Widget baseTableNotes() => const CoreExample(child: OrderTableExample());
 
 /// Hover hints and click menus.
 @Preview(

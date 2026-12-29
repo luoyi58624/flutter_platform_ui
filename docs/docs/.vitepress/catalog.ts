@@ -36,8 +36,8 @@ export const core: Section[] = [
           { text: '虚拟列表与网格', link: '/scroll/virtual' },
           { text: '溢出与二维拖动', link: '/scroll/two-axis' },
           { text: '自定义视口', link: '/scroll/viewport' },
-          { text: '编辑器：长行与换行', link: '/scroll/editor' },
-          { text: '表格：固定表头与列', link: '/scroll/table' },
+          { text: '编辑器：换行与按行定位', link: '/scroll/editor' },
+          { text: '表格：固定行列与按行键定位', link: '/scroll/table' },
           { text: '刷新、接力与分页', link: '/scroll/more' },
           { text: '滑动性能', link: '/scroll/performance' },
         ],
@@ -54,8 +54,8 @@ export const core: Section[] = [
       },
       {
         text: 'Editable 文本编辑', link: '/core_widgets/editable',
-        description: '限制输入、遮蔽密码、编辑多行草稿，替换选区和撤销。',
-        keywords: 'EditableState 输入法 光标 格式化 重做',
+        description: '监听选区、恢复草稿、查找替换，给正文插入行内标签。',
+        keywords: 'EditableState editingValue inputRules inlineRules 密码 输入法 光标 格式化 撤销 重做',
       },
       {
         text: 'EventEngin 事件', link: '/event/',
@@ -123,9 +123,14 @@ export const core: Section[] = [
         keywords: 'Scaffold safeArea 安全区 AppBar BottomTabBar',
       },
       {
-        text: 'Tree 树与 Table 表格', link: '/core_widgets/base_widgets/data',
-        description: '展开目录、勾选记录，定制树节点和表格单元格。',
-        keywords: 'TreeController TableController',
+        text: 'Tree 树', link: '/core_widgets/base_widgets/data',
+        description: '展开和折叠目录，定制节点、缩进和选中行。',
+        keywords: 'TreeController',
+      },
+      {
+        text: 'Table 表格', link: '/core_widgets/base_widgets/table',
+        description: '排序和筛选库存，保留勾选、计算合计，展开订单编辑备注。',
+        keywords: 'TableController TableStyle TableColumn rowKey summaryBuilder Editable 固定行 固定列 自适应行高',
       },
       {
         text: 'Tooltip 提示与菜单', link: '/core_widgets/base_widgets/menus',

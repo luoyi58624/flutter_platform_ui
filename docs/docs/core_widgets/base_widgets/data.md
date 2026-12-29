@@ -1,4 +1,4 @@
-# Tree 树与 Table 表格
+# Tree 树
 
 ## 无样式 · 展开树节点
 
@@ -36,22 +36,4 @@
 
 </flutter-preview>
 
-## 表格 · 勾选、排序与单元格样式
-
-点 KB 排序，拖动表头边缘调宽。大于 100 KB 的文件用另一种颜色标出。
-
-<flutter-preview name="baseTable">
-
-::: code-group
-
-<<< @/../lib/examples/base_widgets/table.dart#usage [Usage]
-
-<<< @/../lib/examples/base_widgets/table.dart#implementation [Implementation]
-
-<<< @/../lib/examples/base_widgets/table.dart [Full example]
-
-:::
-
-</flutter-preview>
-
-[查看千行表格的固定表头、固定列与定位](../../scroll/table)
+需要把记录排成多列？查看 [Table 表格：勾选、排序与单元格样式](./table#cells)。

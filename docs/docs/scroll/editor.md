@@ -1,6 +1,6 @@
-# 编辑器：长行与换行
+# 编辑器：换行与按行定位
 
-横向滚到行尾并编辑，再切换到 Wrap，刚才的修改会保留。
+保持 **Long**，点 **Line 80**。用横向滚轮或滚动条查看行尾，再点 **Line start**，第 80 行仍在眼前。修改一段正文，切到 **Wrap**，刚才的修改会保留。
 
 <flutter-preview name="scrollEditor" expanded>
 
@@ -8,7 +8,11 @@
 
 <<< @/../lib/examples/scroll/editor.dart#usage [Usage]
 
+<<< @/../lib/examples/scroll/editor.dart#actions [Line and offset]
+
 <<< @/../lib/examples/picker.dart [Picker]
+
+<<< @/../lib/examples/scroll/action.dart [Jump button]
 
 <<< @/../lib/examples/scroll/editor.dart [Full example]
 
@@ -16,60 +20,22 @@
 
 </flutter-preview>
 
-## 自动换行 {#wrap}
+## 逻辑行与视觉行 {#wrap}
 
-Long 关闭 `softWrap`，允许横向溢出，适合日志和代码；Wrap 按可用宽度折行。两者都用纵向滚动，不用自由二维拖动。
+正文用换行符分成 100 个逻辑行。**Long** 关闭 `softWrap`，一条日志占一行，可以横向查看长行。**Wrap** 按可用宽度折行，同一条日志可能占多个视觉行。两种模式都以纵向为主轴，正文拖动不会同时平移两条轴。
 
-## 两条轴独立控制 {#drivers}
+示例用 `SizedBox` 给正文 184 像素的窗口。要让短文按内容增高、长文超过上限再滚动，改用松约束并设置 `minLine` 和 `maxLine`。`maxLine: 1` 是单行模式，不会自动换行。
 
-通过编辑器的 `GlobalKey` 读取正文的 `scrollState`。点 Line start 只把 X 坐标归零，纵向位置保持不变。
+## 该按行号、光标还是像素定位？ {#drivers}
 
-::: code-group
+在切换按钮外创建稳定的 `GlobalKey<EditableState>`，把它传给 `Editable.key`。按钮点击时从 `editor.currentState` 读取状态，正文已经有自己的滚动视口，不用在外面再包一层 `Scroll`。
 
-```dart [Usage]
-SizedBox(
-  height: 208,
-  child: LogEditor(
-    text: [
-      for (var i = 1; i <= 100; i++)
-        'Line $i: Build complete. Review the output before publishing.',
-    ].join('\n'),
-  ),
-)
-```
+| 目的 | 调用 | 结果 |
+| --- | --- | --- |
+| 查看第 80 个逻辑行 | `state.revealLine(79)` | 行号从 0 开始，尽量居中，不修改选区 |
+| 回到当前行的左边缘 | `state.scrollState?.scrollTo(x: 0)` | 只把横向偏移归零，保留纵向位置和光标 |
+| 显示匹配文字的活动端 | `state.revealCaret()` | 先用 `setSelection` 设好选区，再让光标进入可见区域 |
 
-```dart [Implementation]
-import 'package:core_widgets/cores.dart' show Div, Editable, EditableState;
-import 'package:core_widgets/flutter_widgets.dart';
-import 'package:flutter_hooks/flutter_hooks.dart'
-    show HookWidget, useMemoized;
+`revealLine` 和 `revealCaret` 都返回 `Future<bool>`。需要等排版完成后再读取位置时，先 `await` 并检查结果。切到 Wrap 后不要用「行号 × 行高」推算位置：视觉行数会随窗口宽度变化。插入或删除换行符也会改变后续逻辑行的编号。
 
-/// Scroll long lines without losing the vertical reading position.
-class const LogEditor({super.key, required final String text})
-    extends HookWidget {
-  @override
-  Widget build(BuildContext context) {
-    final editor = useMemoized(GlobalKey<EditableState>.new);
-
-    return Column(
-      children: [
-        Div(
-          event: .new(onTap: (_) => editor.currentState?.scrollState?.scrollTo(x: 0)),
-          child: 'Line start',
-        ),
-        Expanded(
-          child: Editable(
-            key: editor,
-            initialText: text,
-            softWrap: false,
-          ),
-        ),
-      ],
-    );
-  }
-}
-```
-
-:::
-
-[选区、替换与撤销](../core_widgets/editable)
+[查找与替换](../core_widgets/editable#find) · [监听选区和保存草稿](../core_widgets/editable#checkpoint)

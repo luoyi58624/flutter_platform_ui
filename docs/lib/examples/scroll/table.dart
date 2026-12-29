@@ -5,6 +5,7 @@ import 'package:flutter_hooks/flutter_hooks.dart'
 
 import 'action.dart';
 
+/// Compare a fixed target with any row without losing the current month.
 class const ScrollTable({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
@@ -12,6 +13,10 @@ class const ScrollTable({super.key}) extends HookWidget {
     final controller = useMemoized(
       () => TableController(
         rowKey: 'id',
+        pinnedRowKeys: const ['Goal'],
+        rowStyleBuilder: (row) => row.rowKey == 'Goal'
+            ? const .new(bgColor: .new(0xffe5f6f1), color: .new(0xff075b50))
+            : null,
         columns: [
           const .new(
             key: 'id',
@@ -24,6 +29,7 @@ class const ScrollTable({super.key}) extends HookWidget {
             .new(key: 'm$m', prop: 'm$m', title: 'M$m', width: 104),
         ],
         data: [
+          {'id': 'Goal', for (var m = 1; m <= 12; m++) 'm$m': 5000 + 2 * m},
           for (var i = 1; i <= 1000; i++)
             {'id': i, for (var m = 1; m <= 12; m++) 'm$m': i * 10 + m},
         ],
@@ -36,6 +42,7 @@ class const ScrollTable({super.key}) extends HookWidget {
       mainAxisSize: .min,
       spacing: 12,
       children: [
+        // #region actions
         Wrap(
           spacing: 8,
           children: [
@@ -43,6 +50,7 @@ class const ScrollTable({super.key}) extends HookWidget {
             Jump(label: 'ID 500', run: () => controller.scrollTo(500)),
           ],
         ),
+        // #endregion actions
         // #region usage
         Table(
           controller: controller,

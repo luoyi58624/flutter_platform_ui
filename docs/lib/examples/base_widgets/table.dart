@@ -13,7 +13,7 @@ class const BaseTableExample({super.key}) extends HookWidget {
       () => TableController(
         rowKey: 'id',
         columns: [
-          const .new(type: .checkbox, width: 42),
+          const .new(type: .checkbox),
           const .new(prop: 'name', title: 'Item', flex: 1, minWidth: 82),
           .new(
             prop: 'size',

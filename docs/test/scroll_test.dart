@@ -5,7 +5,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  Finder label(String text) =>
+  Finder label(Object text) =>
       find.byWidgetPredicate((w) => w is Div && w.child == text);
   Future<void> show(WidgetTester t, String id) async {
     final entry = exampleIndex.singleWhere((e) => e.id == id);
@@ -120,6 +120,16 @@ void main() {
     expect(axes.widget.overflowX, isTrue);
     await axes.scrollTo(x: 80, y: 80);
     expect(axes.offset2D, const Offset(80, 80));
+    await tap(t, 'Line start');
+    expect(axes.offset2D, const Offset(0, 80));
+    final selection = editor.selection;
+    await tap(t, 'Line 80');
+    final line = editor.rectAtOffset(
+      editor.text.indexOf('80    '),
+      global: true,
+    );
+    expect(t.getRect(find.byType(Editable)).overlaps(line!), isTrue);
+    expect(editor.selection, selection);
     editor.insertText('Updated', range: const .collapsed(0));
     await t.pump();
     await tap(t, 'Wrap');
@@ -128,21 +138,33 @@ void main() {
       t.state<EditableState>(find.byType(Editable)).text,
       startsWith('Updated'),
     );
+    expect(editor.scrollState, same(axes));
+    expect(axes.offset2D.dx, 0);
   });
 
   testWidgets('表头和编号列保持固定，按行键直接找到第 500 行', (t) async {
     await show(t, 'scrollTable');
     final axes = t.state<ScrollState>(find.byType(Scroll));
     final origin = t.getTopLeft(label('ID'));
+    final goal = t.getTopLeft(label('Goal'));
     final jan = t.getTopLeft(label('M1'));
     await axes.scrollTo(x: 64);
     await t.pumpAndSettle();
     expect(t.getTopLeft(label('ID')), origin);
     expect(t.getTopLeft(label('M1')), jan - const Offset(64, 0));
+    await axes.scrollTo(x: 520);
+    await t.pumpAndSettle();
+    final june = t.getTopLeft(label('M6'));
     await tap(t, 'ID 500');
     expect(t.getTopLeft(label('ID')), origin);
-    expect(axes.offset2D.dy, greaterThan(16000));
-    expect(axes.offset2D.dx, 64);
+    expect(t.getTopLeft(label('Goal')), goal);
+    expect(t.getTopLeft(label('M6')), june);
+    expect(t.getTopLeft(label(5012)), june + const Offset(0, 36));
+    expect(t.getTopLeft(label(5006)), june + const Offset(0, 72));
+    expect(axes.maxScrollExtent, 35856);
+    expect(axes.offset2D, const Offset(520, 17964));
+    await tap(t, 'ID 1');
+    expect(axes.offset2D, const Offset(520, 0));
   });
 
   testWidgets('手动刷新、下一页和页头协作各自可操作', (t) async {
