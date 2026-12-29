@@ -164,6 +164,65 @@ void main() {
     });
   }
 
+  for (final (mode, index, alignment, start, target) in [
+    ('grow', 10, .5, 360.0, 420.0),
+    ('shrink', 10, .5, 420.0, 360.0),
+    ('header', 10, .5, 360.0, 480.0),
+    ('end', 10, 1.0, 280.0, 340.0),
+    ('first', 1, 1.0, 0.0, 240.0),
+    ('reverse', 10, 1.0, 280.0, 340.0),
+    ('clamp', 99, 0.0, 3800.0, 3900.0),
+  ]) {
+    testWidgets('自然行前缀重测后首帧对齐，按最终净位移发布一次：$mode', (tester) async {
+      final reverse = mode == 'reverse';
+      final updates = <(double, double?)>[];
+      Widget page(bool next) => Center(
+        child: SizedBox(
+          width: 300,
+          height: 200,
+          child: NotificationListener<ScrollUpdateNotification>(
+            onNotification: (n) {
+              if (n.depth == 0) updates.add((n.metrics.pixels, n.scrollDelta));
+              return false;
+            },
+            child: host([
+              SizedBox(
+                height: mode == 'first'
+                    ? 300
+                    : mode == 'header' && next
+                    ? 100
+                    : 40,
+              ),
+              VirtualList.builder(
+                itemCount: 100,
+                itemBuilder: (_, i) =>
+                    SizedBox(key: ValueKey(i), height: i == index - 1 && next != (mode == 'shrink') ? 100 : 40),
+              ),
+            ], reverse: reverse),
+          ),
+        ),
+      );
+      await tester.pumpWidget(page(false));
+      final scroll = driver.currentState!;
+      if (start > 0) {
+        scroll.jumpTo(start);
+        await tester.pump();
+      }
+      updates.clear();
+      final values = <double>[];
+      scroll.offsetListenable.addListener(() => values.add(scroll.offset));
+      final pending = scroll.jumpToIndex(index, alignment: alignment);
+      await tester.pumpWidget(page(true));
+      final row = tester.getRect(find.byKey(ValueKey(index)));
+      final viewport = tester.getRect(find.byKey(driver));
+      expect(reverse ? viewport.bottom - row.bottom : row.top - viewport.top, alignment == .5 ? 80 : 160);
+      expect(scroll.offset, target);
+      expect(await pending, isTrue);
+      expect(values, [target]);
+      expect(updates, [(target, target - start)]);
+    });
+  }
+
   testWidgets('远跳后才进入预取范围的前段首测缩短，目标仍按同帧最终前缀对齐', (tester) async {
     const target = ValueKey('target');
     var built = 0;

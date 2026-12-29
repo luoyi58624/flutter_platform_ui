@@ -247,10 +247,14 @@ class RenderVirtualItems extends RenderBox
   int get rowStride => source.rowStride;
   bool get isLazyList => lazy && _spec is RowSpec && (_spec as RowSpec).tracks == null;
   _Reveal? _reveal;
-  double? _rowTarget;
+  (int, double)? _rowAnchor;
 
-  /// 本帧定位相对段起点的目标，含起边留白，尚未按整组行程裁剪。前段补测后仍可重新换算。
-  double? get rowTarget => _rowTarget;
+  /// 定位期间保留槽号和目标相对位置。前段和本段同时补测时，按最新行前缀合成段内目标。
+  double? get rowTarget {
+    final anchor = _rowAnchor;
+    if (anchor == null) return null;
+    return VirtualSegment.leading(insets, constraints.axisDirection) + _layout.startOf(anchor.$1) - anchor.$2;
+  }
 
   // 上次布局后的条目增删，按通知顺序记录 (起点, 增量)。
   final List<(int, int)> _shifts = [];
@@ -327,9 +331,7 @@ class RenderVirtualItems extends RenderBox
     // 新请求覆盖尚未执行的旧请求，旧请求按未完成返回。
     _cancelReveal();
     final owner = hasSize ? constraints.state : null;
-    // 行定位只接管主轴；另一轴可能正在独立平移。
-    if (owner != null) owner.stop(axis: owner.axis);
-    if (businessCount == 0) return .value(false);
+    if (owner != null && !owner.beginRowJump() || businessCount == 0) return .value(false);
     final request = _reveal = _Reveal(index.clamp(0, businessCount - 1), alignment, owner);
     owner?.cancelRowRequest = _cancelReveal;
     scheduleLayoutCallback();
@@ -384,7 +386,9 @@ class RenderVirtualItems extends RenderBox
     if (!reordered && expected == count && appendOnly) return cross;
     return cross.remap(count, (index, key) {
       if (key != null) return source.slotForKey(key);
-      return !reordered && expected == count ? _shifted(index) : null;
+      // 分隔项属于间隔槽，不参与业务 Key 换序。增删按槽位迁移或丢弃，回窗后由新实测覆盖。
+      final gap = rowStride == 2 && index.isOdd;
+      return expected == count && (gap || !reordered) ? _shifted(index) : null;
     });
   }
 
@@ -429,8 +433,10 @@ class RenderVirtualItems extends RenderBox
 
   @override
   void layoutCallback() {
-    // 插入后旧序号处可能换了类型，先记下 recycler 的可见条目再让来源回收槽位。
-    final beforeShift = _shifts.isEmpty ? null : _visibleAnchor(_layout.count);
+    // 槽位重排会先改序号，再更新几何。只能在 beginLayout 前用旧序号和旧位置选取阅读锚。
+    final preparing = _shifts.isNotEmpty || _semanticsGeneration != source.generation;
+    final before = preparing ? _visibleAnchor(_layout.count) : null;
+    final key = before == null ? null : source.keyAt(before.$1);
     if (_shifts.isNotEmpty) {
       _selectionObservers?.forEach((observer) => observer.selectionItemsWillShift(this, _shifts));
     }
@@ -448,17 +454,26 @@ class RenderVirtualItems extends RenderBox
         _mountedCrossAxisDirection == constraints.crossAxisDirection;
     final steady = sliding && !_contentDirty;
     final forward = constraints.localPixels >= _previousPixels;
-    var anchor = source.mountsAll || (steady && layout.orderedPositions && (!layout.usesEstimates || forward))
-        ? null
-        : _visibleAnchor(count);
     final migrate = _shifts.isNotEmpty || reordered;
     if (migrate) _lazyCross = _shiftCross(count, reordered: reordered);
-    if (_shifts.isNotEmpty) {
-      if (beforeShift != null && count > 0) {
-        anchor = (_shifted(beforeShift.$1, followNext: true)!.clamp(0, count - 1), beforeShift.$2);
-      }
-      _shifts.clear();
+    final shifted = migrate && before != null && count > 0;
+    var anchor = before;
+    if (shifted) {
+      // 在原可见区内换位则跟随 Key。锚被移出阅读区或删除时，由原槽的后继接续，
+      // 不因一条离窗项调入就滚走整屏；明确通知的增删仍按位移折算。
+      final index = reordered && key != null ? source.slotForKey(key) : null;
+      final visible =
+          index != null &&
+          index >= before.$1 &&
+          index < layout.count &&
+          layout.startOf(index) < constraints.scrollOffset + constraints.remainingPaintExtent;
+      anchor = (visible ? index : _shifted(before.$1, followNext: true)!.clamp(0, count - 1), before.$2);
+    } else if (anchor == null || anchor.$1 >= count) {
+      anchor = source.mountsAll || (steady && layout.orderedPositions && (!layout.usesEstimates || forward))
+          ? null
+          : _visibleAnchor(count);
     }
+    if (_shifts.isNotEmpty) _shifts.clear();
     final reset = layout.sync(count, constraints, force: reordered);
     // 重建和按行定位也会置 _contentDirty，不能因此丢掉未重新进入窗口的测量。
     if (reset) {
@@ -480,7 +495,7 @@ class RenderVirtualItems extends RenderBox
         lazy &&
             !probe &&
             _reveal == null &&
-            beforeShift == null &&
+            !shifted &&
             (constraints.viewportMainAxisExtent == 0 ||
                 constraints.remainingCacheExtent <= 0 ||
                 layout.total > 0 && constraints.localPixels >= layout.total + constraints.cache)) {
@@ -496,7 +511,7 @@ class RenderVirtualItems extends RenderBox
     } else {
       _mountedCrossAxisDirection = constraints.crossAxisDirection;
       if (reset || !steady || !layout.orderedPositions || !_advance()) {
-        _layoutWindow(anchor, anchorShifted: beforeShift != null, reuse: steady && !reset && forward);
+        _layoutWindow(anchor, anchorShifted: shifted, reuse: steady && !reset && forward);
       }
       _notifySelectionLayout();
     }
@@ -582,9 +597,17 @@ class RenderVirtualItems extends RenderBox
     // 起点没有待保留的离屏内容；零高首项展开应自然露出，而非被锚点修正滚走。
     if (pixels <= precisionErrorTolerance) anchor = (0, 0);
     final visited = <int>{};
+    double? rowCorrection;
 
     void keepAnchor() {
-      if (anchor case (final index, final relative)) pixels = math.max(0.0, layout.startOf(index) - relative);
+      if ((_rowAnchor ?? anchor) case (final index, final relative)) {
+        final local = layout.startOf(index) - relative;
+        pixels = math.max(0.0, local);
+        // 窗口从本段第 0 项起查，但目标靠近起边时，视口起点可以落在前一个段里。
+        if (_rowAnchor != null) {
+          rowCorrection = math.max(-constraints.precedingScrollExtent, local) - constraints.localPixels;
+        }
+      }
     }
 
     bool measureUnit(int index) {
@@ -624,7 +647,7 @@ class RenderVirtualItems extends RenderBox
       final before = owner.offset;
       void cancel() {
         if (owner.cancelRowRequest == cancel) owner.cancelRowRequest = null;
-        _rowTarget = null;
+        _rowAnchor = null;
         reveal.complete(false);
       }
 
@@ -633,14 +656,15 @@ class RenderVirtualItems extends RenderBox
       measureUnit(index);
       final viewportExtent = constraints.viewportMainAxisExtent;
       // 末行之后还可能有别的段，最大行程由整个视口在实测后统一裁定。
-      final local = layout.startOf(index) - reveal.alignment * (viewportExtent - _mainOf(source.childAt(index)!));
-      _rowTarget = VirtualSegment.leading(insets, constraints.axisDirection) + local;
+      final relative = reveal.alignment * (viewportExtent - _mainOf(source.childAt(index)!));
+      _rowAnchor = (index, relative);
+      final local = layout.startOf(index) - relative;
       final target = math.max(-constraints.precedingScrollExtent, local);
       final current = constraints.localPixels;
       SchedulerBinding.instance.addPostFrameCallback((_) {
         if (owner.cancelRowRequest != cancel) return;
         owner.cancelRowRequest = null;
-        _rowTarget = null;
+        _rowAnchor = null;
         final success = attached && owner.mounted && constraints.state == owner && constraints.axis == owner.axis;
         if (success) owner.commitRowJump(before);
         reveal.complete(success);
@@ -698,7 +722,7 @@ class RenderVirtualItems extends RenderBox
     for (final index in window) {
       _place(index);
     }
-    _finish(pixels);
+    _finish(pixels, rowCorrection: rowCorrection);
   }
 
   void _setWindow(List<int> window, {bool sliding = false}) {
@@ -730,8 +754,8 @@ class RenderVirtualItems extends RenderBox
       ..crossAxisOffset = _layout.crossOf(index, child.size, constraints);
   }
 
-  void _finish(double pixels) {
-    correction = pixels - constraints.scrollOffset;
+  void _finish(double pixels, {double? rowCorrection}) {
+    correction = rowCorrection ?? pixels - constraints.scrollOffset;
     _resize();
     if (correction.abs() > precisionErrorTolerance) return;
     if (_layout.orderedPositions && _window.isNotEmpty) {

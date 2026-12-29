@@ -414,6 +414,37 @@ void main() {
     expect(metrics, isEmpty);
   });
 
+  for (final takeover in ['row', 'pixel', 'unmount']) {
+    testWidgets('停稳监听同步接管行定位，两个请求各完成一次：$takeover', (tester) async {
+      await tester.pumpWidget(host(page()));
+      final scroll = state(tester);
+      final animation = scroll.animateTo(1000, duration: const .new(seconds: 1));
+      expect(scroll.isScrolling.value, isTrue);
+      final outer = <bool>[], inner = <bool>[];
+      var took = false;
+      scroll.isScrolling.addListener(() {
+        if (took || scroll.isScrolling.value) return;
+        took = true;
+        if (takeover == 'pixel') {
+          scroll.jumpTo(700);
+        } else {
+          scroll.jumpToIndex(20).then(inner.add);
+        }
+      });
+      scroll.jumpToIndex(10).then(outer.add);
+      if (takeover == 'unmount') {
+        await tester.pumpWidget(const SizedBox.shrink());
+      } else {
+        await tester.pump();
+        expect(scroll.offset, takeover == 'pixel' ? 700 : 800);
+      }
+      await animation;
+      expect(took, isTrue);
+      expect(outer, [false]);
+      expect(inner, [if (takeover != 'pixel') takeover == 'row']);
+    });
+  }
+
   testWidgets('通知增删时定位跟随原行，等量替换被删目标也要取消', (tester) async {
     await tester.pumpWidget(host(page()));
     final scroll = state(tester);

@@ -42,6 +42,47 @@ class _TrackedState extends State<_Tracked> {
 }
 
 void main() {
+  for (final fixed in [false, true]) {
+    for (final change in ['other', 'move', 'outside', 'delete']) {
+      testWidgets('换序按原可见行身份保留阅读锚，删除后接续下一行 fixed=$fixed change=$change', (tester) async {
+        final controller = GlobalKey<ScrollState>();
+        final ids = List.generate(100, (i) => i);
+        Widget page() => _host(controller: controller, height: 500, [
+          VirtualList.builder(
+            itemCount: ids.length,
+            itemExtent: fixed ? 40 : null,
+            findChildIndexCallback: (key) => ids.indexOf((key as ValueKey<int>).value),
+            itemBuilder: (_, i) => SizedBox(key: ValueKey(ids[i]), height: 40),
+          ),
+        ]);
+        await tester.pumpWidget(page());
+        final scroll = controller.currentState!;
+        final start = change == 'other' ? 1800.0 : 1811.0;
+        scroll.jumpTo(start);
+        await tester.pump();
+        final before = tester.getTopLeft(find.byKey(const ValueKey(45)));
+        if (change == 'delete') {
+          ids.removeAt(45);
+        } else if (change == 'outside') {
+          ids[41] = 45;
+          ids[45] = 41;
+        } else {
+          final other = change == 'move' ? 45 : 0;
+          ids[other] = 50;
+          ids[50] = other;
+        }
+        await tester.pumpWidget(page());
+        expect(scroll.offset, change == 'move' ? start + 200 : start);
+        final anchor = switch (change) {
+          'delete' => 46,
+          'outside' => 41,
+          _ => 45,
+        };
+        expect(tester.getTopLeft(find.byKey(ValueKey(anchor))), before);
+      });
+    }
+  }
+
   testWidgets('jumpToIndex 在 带段内留白的列表内、列表起点未到视口顶端时仍对齐目标', (tester) async {
     final scroll = GlobalKey<ScrollState>();
     await tester.pumpWidget(
