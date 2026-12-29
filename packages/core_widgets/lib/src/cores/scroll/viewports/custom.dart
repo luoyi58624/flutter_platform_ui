@@ -11,17 +11,25 @@ final class CustomViewport extends _BoxViewport {
     required super.clipBehavior,
     required super.hitTestBehavior,
     required this.onReplace,
+    required this.onUnmount,
     required Widget child,
     Widget? refresh,
   }) : super(children: [child, ?refresh]);
 
   final VoidCallback onReplace;
+  final VoidCallback onUnmount;
 
   @override
   RenderCustomViewport createRenderObject(BuildContext context) => .new(this);
 
   @override
   void updateRenderObject(BuildContext context, RenderCustomViewport renderObject) => renderObject.update(this);
+
+  /// GlobalKey 移接时也会 detach，只有永久卸载才需要宿主复核窗口是否消失。
+  @override
+  void didUnmountRenderObject(RenderCustomViewport renderObject) {
+    WidgetsBinding.instance.addPostFrameCallback((_) => onUnmount());
+  }
 }
 
 /// 仅提供宿主能力与刷新占位。正文可以在不触发布局祖先的情况下独立重排。
@@ -73,13 +81,19 @@ final class RenderCustomViewport extends _RenderBodyViewport<CustomViewport> {
     _submitMain(_main(viewport), _vertical ? correction.dy : correction.dx);
   }
 
-  /// 紧约束下的独立绘制边界可以自己换掉正文，外层不一定收到布局请求。
-  /// 只有隔着这类代理的正文需要在已有帧结束时核对挂载；不主动请求滚动帧。
-  void _trackBody() {
-    RenderObject? body = _root;
+  /// 绘制边界不拥有行程；同一个正文移入、移出边界时可能完全跳过布局。
+  RenderObject? get _bodyRoot {
+    RenderObject? body = firstChild;
     while (body is RenderRepaintBoundary) {
       body = body.child;
     }
+    return body;
+  }
+
+  /// 紧约束下的独立绘制边界可以自己换掉正文，外层不一定收到布局请求。
+  /// 只有隔着这类代理的正文需要在已有帧结束时核对挂载；不主动请求滚动帧。
+  void _trackBody() {
+    var body = _bodyRoot;
     assert(() {
       body = _debugWriter;
       return true;
@@ -92,9 +106,10 @@ final class RenderCustomViewport extends _RenderBodyViewport<CustomViewport> {
     WidgetsBinding.instance.addPostFrameCallback(_checkBody);
   }
 
+  /// 正文根可能是代理，提交者只要仍在同一棵正文子树内就可复用；刷新器不算正文。
   bool _contains(RenderObject body) {
-    for (var node = body.parent; node != null; node = node.parent) {
-      if (node == this) return true;
+    for (RenderObject? node = body; node != null && node != this; node = node.parent) {
+      if (node == firstChild) return true;
     }
     return false;
   }
@@ -145,11 +160,16 @@ final class RenderCustomViewport extends _RenderBodyViewport<CustomViewport> {
   void performLayout() {
     final changed = _root != firstChild;
     if (changed) {
-      if (_root != null) _view.onReplace();
+      final previous = _nestedBody ?? _root;
       _root = firstChild;
-      _debugWriter = null;
-      _nestedBody = null;
-      _contentExtent = 0;
+      if (previous != null && _contains(previous)) {
+        _trackBody();
+      } else {
+        if (previous != null) _view.onReplace();
+        _debugWriter = null;
+        _nestedBody = null;
+        _contentExtent = 0;
+      }
     }
     final refresh = _refresh;
     final gapChanged = _syncGap(refresh);
@@ -160,7 +180,7 @@ final class RenderCustomViewport extends _RenderBodyViewport<CustomViewport> {
       if (!_submitted && gapChanged && offset.hasDimensions) _submitMain(offset.viewportDimension);
     } while (_syncSelection());
     assert(() {
-      if (changed && !_submitted) {
+      if (changed && !_submitted && !offset.hasDimensions) {
         debugPrint('Scroll.viewport 的正文 $_root 未在 performLayout 中调用 ScrollState.applyDimensions，当前无法滚动。');
       }
       return true;

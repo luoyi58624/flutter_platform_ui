@@ -361,6 +361,100 @@ void main() {
     expect(state.offset, 1600);
   });
 
+  for (final padded in [false, true]) {
+    testWidgets('同一正文增删绘制边界不丢尺寸、候选位置或监听，也不强制重排 padded=$padded', (tester) async {
+      final body = GlobalKey();
+      Widget page(bool wrap) => host(
+        custom(
+          build: (state) {
+            final content = window(state, root: padded ? null : body, child: const SizedBox.expand());
+            final child = padded ? Padding(key: body, padding: .zero, child: content) : content;
+            return wrap ? RepaintBoundary(child: child) : child;
+          },
+        ),
+      );
+      await tester.pumpWidget(page(false));
+      final state = key.currentState!;
+      final listener = state.offset2DListenable;
+      final render = body.currentContext!.findRenderObject();
+      await state.scrollTo(x: 40, y: 90);
+      await tester.pump();
+      final layouts = document.layouts;
+      for (final wrap in [true, false]) {
+        await tester.pumpWidget(page(wrap));
+        expect(body.currentContext!.findRenderObject(), same(render));
+        expect(state.offset2DListenable, same(listener));
+        expect(state.maxScrollExtent, 1300);
+        expect(state.dimensionsOf(.horizontal)!.max, 500);
+        expect(state.offset2D, const Offset(40, 90));
+        expect(document.layouts, layouts);
+      }
+    });
+  }
+
+  testWidgets('装饰器独立收起窗口后当帧清除行程，插回静态根不继承旧运动', (tester) async {
+    final present = ValueNotifier(true);
+    addTearDown(present.dispose);
+    Widget page(bool real) => host(
+      Scroll.viewport(
+        key: key,
+        overflowX: true,
+        viewportBuilder: (_, state) => real ? window(state) : const SizedBox.expand(),
+        builder: (_, viewport) => ValueListenableBuilder(
+          valueListenable: present,
+          builder: (_, active, _) => active ? viewport : const SizedBox.expand(),
+        ),
+      ),
+    );
+    await tester.pumpWidget(page(true));
+    final state = key.currentState!;
+    state.jumpTo(90);
+    final motion = state.animateTo(600, duration: const .new(seconds: 1));
+    await tester.pump();
+    present.value = false;
+    await tester.pump();
+    expect(state.hasDimensions, isFalse);
+    expect(state.dimensions.value, isNull);
+    expect(state.dimensionsOf(.horizontal), isNull);
+    expect(state.isScrolling.value, isFalse);
+    await motion;
+    present.value = true;
+    await tester.pumpWidget(page(false));
+    expect(state.hasDimensions, isFalse);
+    expect(state.maxScrollExtent, 0);
+    await tester.pumpWidget(page(true));
+    expect(state.maxScrollExtent, 1300);
+  });
+
+  testWidgets('显露未测量的内层时跳过两轴，仍能定位外层，后续不继承虚假像素', (tester) async {
+    final outer = GlobalKey<ScrollState>();
+    Widget page(bool real) => host(
+      Scroll(
+        key: outer,
+        children: [
+          const SizedBox(height: 700),
+          SizedBox(
+            height: 500,
+            child: real
+                ? custom()
+                : custom(
+                    build: (_) => const Center(child: SizedBox(key: marker, width: 20, height: 20)),
+                  ),
+          ),
+          const SizedBox(height: 500),
+        ],
+      ),
+    );
+    await tester.pumpWidget(page(false));
+    final state = key.currentState!;
+    await Scroll.reveal(tester.element(target));
+    await tester.pump();
+    expect(state.offset2D, Offset.zero);
+    expect(outer.currentState!.offset, 940);
+    await tester.pumpWidget(page(true));
+    expect(state.offset2D, Offset.zero);
+  });
+
   testWidgets('无尺寸的静态根不能猜行程；布局外、替换前和卸载后的迟到提交均无效', (tester) async {
     Widget empty() => host(custom(build: (_) => const SizedBox.expand()));
     await tester.pumpWidget(empty());
@@ -425,6 +519,7 @@ void main() {
       await tester.pump();
       expect(root.attached, isFalse);
       expect(state.hasDimensions, isFalse);
+      expect(state.dimensions.value, isNull);
       expect(state.isScrolling.value, isFalse);
       expect(completed, isTrue);
       final signals = document.signals;

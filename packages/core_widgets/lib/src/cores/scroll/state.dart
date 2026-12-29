@@ -418,7 +418,17 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
     _main.invalidateDimensions();
     _cross?.invalidateDimensions();
     _input.dispose();
-    _schedule();
+    // 代理独立撤下正文时已在帧尾，不能让监听者再等一个可能不存在的帧。
+    if (SchedulerBinding.instance.schedulerPhase == .postFrameCallbacks) {
+      _publish();
+    } else {
+      _schedule();
+    }
+  }
+
+  /// 装饰器可以不重建 Scroll 就撤下视口；同帧已换上新窗口时不能清掉新尺寸。
+  void _onCustomUnmount() {
+    if (mounted && widget.viewportBuilder != null && _viewKey.currentContext == null) _resetViewport();
   }
 
   @override
@@ -526,6 +536,7 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
         hitTestBehavior: widget.hitTestBehavior,
         refresh: refresh,
         onReplace: _resetViewport,
+        onUnmount: _onCustomUnmount,
         child: build(context, this),
       );
     } else if (widget.child case final child?) {
