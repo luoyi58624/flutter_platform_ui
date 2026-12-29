@@ -99,6 +99,7 @@ class Scroll extends StatefulWidget {
     this.overflowX = false,
     this.overflowY = false,
     this.reverse = false,
+    this.padding = .zero,
     this.spacing = 0,
     this.paintOrder = .lastIsTop,
     this.scrollCacheExtent = const .pixels(250),
@@ -152,6 +153,12 @@ class Scroll extends StatefulWidget {
   /// 是否反转内容主轴的排列与滚动方向。
   final bool reverse;
 
+  /// 整组内容的内边距，随内容一起滚动，默认无留白。
+  ///
+  /// 首尾留白计入行程，不缩小视口或裁剪区域。交叉轴两侧留白从子项的
+  /// 可用尺寸中扣除。只需给某一段加留白时，可在该段使用 [VirtualPadding]。
+  final EdgeInsetsGeometry padding;
+
   /// 仅分隔相邻的直接成员；单项没有间距。
   final double spacing;
 
@@ -187,7 +194,7 @@ class Scroll extends StatefulWidget {
   /// 控制区段之间的绘制与命中顺序。
   final VirtualPaintOrder paintOrder;
 
-  /// 在滚动条内、实际视口外插入固定内边距、对齐或其他装饰。
-  /// 包装会影响视口收到的约束，不参与内容滚动。此处可以调用 [Scroll.of]。
+  /// 在滚动条内、实际视口外组合固定区域或装饰。此处可以调用 [Scroll.of]。
+  /// 包装会影响视口收到的约束；随内容移动的内边距请直接使用 [padding]。
   final Widget Function(BuildContext context, Widget viewport)? builder;
 }

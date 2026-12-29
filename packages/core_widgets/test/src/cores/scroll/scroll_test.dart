@@ -139,7 +139,7 @@ void main() {
           Scroll(
             key: controller,
             physics: .clamp,
-            builder: (context, viewport) => Padding(padding: .all(10), child: viewport),
+            padding: const .all(10),
             spacing: 20,
             children: [
               Div(key: first, style: .new(height: 300)),
@@ -152,7 +152,8 @@ void main() {
 
       expect(tester.getSize(find.byKey(first)).width, 280);
       expect(tester.getTopLeft(find.byKey(second)).dy - tester.getBottomLeft(find.byKey(first)).dy, 20);
-      // 内容总长 300 + 20 + 300 + 20 + 300，固定留白后视口 380。
+      // 头尾留白随正文滚动，内容总长 10 + 300 + 20 + 300 + 20 + 300 + 10。
+      expect(controller.currentState!.viewportDimension, 400);
       expect(controller.currentState!.maxScrollExtent, 560);
 
       final gesture = await _drag(tester, [-30, -20, -20], on: find.byType(Scroll));

@@ -365,7 +365,7 @@ void main() {
             style: const Style(fontSize: 13),
             child: Scroll(
               scrollAxis: .horizontal,
-              builder: (context, viewport) => Padding(padding: const .symmetric(vertical: 8), child: viewport),
+              padding: const .symmetric(vertical: 8),
               children: [
                 Row(
                   spacing: 16,

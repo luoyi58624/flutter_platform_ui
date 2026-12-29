@@ -219,7 +219,7 @@ class _SettingsAppState extends State<SettingsApp> {
               child: Scroll(
                 key: PageStorageKey(model.location),
                 primary: false,
-                builder: (context, viewport) => Padding(padding: const .fromLTRB(12, 12, 12, 36), child: viewport),
+                padding: const .fromLTRB(12, 12, 12, 36),
                 children: [
                   Padding(
                     padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),

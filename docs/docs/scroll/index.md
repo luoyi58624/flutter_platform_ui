@@ -14,20 +14,19 @@
 
 行程取决于内容和视口的实际尺寸。比如 300 × 500 的视口里放 500 × 1000 的内容，开启 `overflowX` 后横向可移 200、纵向可移 500；正文依然只响应纵拖。放开对应上限后，子项不能再用 `double.infinity` 撑满这一维。
 
-### 固定留白和随内容移动的留白
+### 内容内边距
 
-`builder` 位于滚动条内、视口外。下面外层的 12 像素始终可见，标题的 8 像素会随标题移走。虚拟段需要随内容滚动的留白时用 `VirtualPadding`。
+整页留白直接用 `Scroll.padding`。下面的列表向上滚动 16 像素后，标题就能贴到视口上沿；滚到底时，最后一项下方留出 16 像素。视口和滚动条仍占满可用高度。
 
 ```dart
 Scroll(
-  builder: (context, viewport) =>
-      Padding(padding: const .all(12), child: viewport),
-  children: [
-    Padding(padding: const .all(8), child: title),
-    body,
-  ],
+  padding: const .all(16),
+  spacing: 12,
+  children: [title, body],
 )
 ```
+
+只给某一项留白时，普通组件用 `Padding`，虚拟段用 `VirtualPadding`。只有需要固定侧栏等不随正文滚动的区域时，才用 `builder` 组合视口。用外层 `Padding` 包住视口会缩小裁剪区域，正文滚动时也无法进入那段留白。
 
 ## 纵向与横向
 

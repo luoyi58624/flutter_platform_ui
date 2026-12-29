@@ -455,6 +455,7 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
           ? null
           : _ScrollRefresh(position: _main, refresher: _refresh!, onRefresh: widget.onRefresh!),
       segments: widget.children,
+      padding: widget.padding.resolve(Directionality.maybeOf(context)),
       spacing: widget.children.length > 1 ? widget.spacing : 0,
       paintOrder: widget.paintOrder,
       scrollCacheExtent: widget.scrollCacheExtent,

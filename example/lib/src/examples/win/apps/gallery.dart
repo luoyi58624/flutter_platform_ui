@@ -16,7 +16,7 @@ class _GalleryState extends State<_Gallery> {
   Widget build(BuildContext context) {
     final color = _colors[_choice]!;
     return Scroll(
-      builder: (context, viewport) => Padding(padding: const .all(16), child: viewport),
+      padding: const .all(16),
       spacing: 12,
       children: [
         Div(
@@ -112,7 +112,7 @@ class _LibraryPageState extends State<_LibraryPage> {
             ],
           )
         : Scroll(
-            builder: (context, viewport) => Padding(padding: const .all(18), child: viewport),
+            padding: const .all(18),
             children: [
               Div(
                 style: const Style(height: 104, alignment: .center),

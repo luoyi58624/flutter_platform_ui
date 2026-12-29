@@ -111,7 +111,7 @@ class const _Performance({
   Widget _sidebar(double scale) => WinScrollFrame(
     child: Scroll(
       primary: false,
-      builder: (context, viewport) => Padding(padding: const .all(5), child: viewport),
+      padding: const .all(5),
       children: <Widget>[
         for (final id in _Resource.values)
           WinListItem(

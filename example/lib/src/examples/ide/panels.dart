@@ -163,11 +163,7 @@ class _ProjectState extends State<_Project> {
         ),
       );
     }
-    return Scroll(
-      primary: false,
-      builder: (context, viewport) => Padding(padding: const .symmetric(vertical: 6), child: viewport),
-      children: rows,
-    );
+    return Scroll(primary: false, padding: const .symmetric(vertical: 6), children: rows);
   }
 }
 
@@ -199,7 +195,7 @@ class _Notifications extends StatelessWidget {
     }
     return Scroll(
       primary: false,
-      builder: (context, viewport) => Padding(padding: const .all(8), child: viewport),
+      padding: const .all(8),
       spacing: 8,
       children: [
         Row(
@@ -249,7 +245,7 @@ class _Terminal extends StatelessWidget {
     child: Scroll(
       key: PageStorageKey(session),
       primary: false,
-      builder: (context, viewport) => Padding(padding: const .all(8), child: viewport),
+      padding: const .all(8),
       children: <Widget>[
         if (session == 1) ...[
           const Div(
@@ -306,7 +302,7 @@ class _ToolContent extends StatelessWidget {
     };
     return Scroll(
       primary: false,
-      builder: (context, viewport) => Padding(padding: const .all(10), child: viewport),
+      padding: const .all(10),
       spacing: 8,
       children: <Widget>[
         for (final (i, text) in rows.indexed)

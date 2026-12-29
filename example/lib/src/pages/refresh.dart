@@ -87,7 +87,7 @@ class _RefreshPageState extends State<RefreshPage> {
         onRefresh: _refresh,
         // 仅为示例开启鼠标拖动，桌面端也能下拉刷新和回拉取消。
         scrollBehavior: behavior.copyWith(dragDevices: {...behavior.dragDevices, .mouse}),
-        builder: (context, viewport) => Padding(padding: const .all(20), child: viewport),
+        padding: const .all(20),
         spacing: 12,
         children: [
           const Div(

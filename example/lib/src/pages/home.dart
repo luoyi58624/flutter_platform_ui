@@ -32,7 +32,7 @@ class HomePage extends StatelessWidget {
           child: SizedBox(
             width: 640,
             child: Scroll(
-              builder: (context, viewport) => Padding(padding: const .all(16), child: viewport),
+              padding: const .all(16),
               spacing: 16,
               children: [
                 MobileSettingGroup([

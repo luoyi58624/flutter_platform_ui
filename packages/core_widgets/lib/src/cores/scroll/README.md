@@ -19,7 +19,8 @@
 - 每个 `Scroll` 的位置、运动和恢复都由本层 `ScrollState` 管理。父级使用稳定的 `GlobalKey<ScrollState>`，后代用 `Scroll.of(context)` 非订阅读取，不需要创建或释放滚动控制器。主轴用 `jumpTo`、`animateTo`；按坐标移动用 `scrollTo`、`scrollBy`。
 - 有 `restorationId` 对应的恢复数据时优先使用，否则先读 PageStorage，最后用 `initialPixels` 设置主轴初值。`keepOffset: false` 只关闭 PageStorage。双轴视口停稳后一起保存两个偏移。
 - `physics` 接收本库的 [ScrollPhysics](physics/physics.dart)，未指定时调用 `Components.scrollPhysics(platform)`。`ScrollBehavior` 只提供允许拖动的设备、切换轴的按键和目标平台。
-- `Scroll.maybeOf(context, axis: .vertical)` 返回最近启用纵轴的 `ScrollState`。用 `Scroll.reveal(context)` 从内到外显露目标，或用 `state.ensureVisible(context)` 只移动本层。固定留白或对齐通过 `builder` 包装视口；随内容滚动的留白分别使用 `Padding` 或 `VirtualPadding`。
+- 整组内容使用 `Scroll(padding: const .all(16), children: rows)`。首尾内边距随内容滚动，交叉轴两侧从子项可用尺寸中扣除；视口、裁剪和滚动条不缩小。单项留白用 `Padding` 或 `VirtualPadding`。仅固定装饰、对齐等布局使用 `builder`。
+- `Scroll.maybeOf(context, axis: .vertical)` 返回最近启用纵轴的 `ScrollState`。用 `Scroll.reveal(context)` 从内到外显露目标，或用 `state.ensureVisible(context)` 只移动本层。
 - `ScrollObserver` 只观察下一层滚动区。`onScroll(state, axis)` 和 `onDimensions(state, axis)` 分别报告偏移与尺寸变化，不派发 SDK 滚动通知。主轴监听 `offsetListenable`、`dimensions`，双轴监听 `offset2DListenable` 并按需查询 `dimensionsOf(axis)`；`isScrolling` 表示任一轴是否正在滚动。
 
 ## 从按下到移动

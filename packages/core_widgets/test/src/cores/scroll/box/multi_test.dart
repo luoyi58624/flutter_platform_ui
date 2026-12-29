@@ -58,13 +58,13 @@ class _RenderProbe extends RenderBox {
 
 void main() {
   for (final axis in Axis.values) {
-    testWidgets('松约束与无界时按内容和间距收缩，固定留白不占视口 ${axis.name}', (tester) async {
+    testWidgets('紧约束撑满，松约束与无界按内容、间距和内边距收缩 ${axis.name}', (tester) async {
       final controller = _controller();
       final vertical = axis == .vertical;
       Widget scroll() => Scroll(
         key: controller,
         scrollAxis: axis,
-        builder: (context, viewport) => Padding(padding: .all(5), child: viewport),
+        padding: const .all(5),
         spacing: 6,
         children: [
           Div(style: .new(width: 20, height: 20)),
@@ -72,6 +72,8 @@ void main() {
         ],
       );
       final viewport = find.byType(VirtualViewport);
+      await tester.pumpWidget(_host(SizedBox(width: 180, height: 150, child: scroll())));
+      expect(tester.getSize(viewport), const Size(180, 150));
       await tester.pumpWidget(
         _host(
           Div(
@@ -83,15 +85,15 @@ void main() {
           ),
         ),
       );
-      expect(tester.getSize(viewport), vertical ? const Size(40, 66) : const Size(66, 40));
+      expect(tester.getSize(viewport), vertical ? const Size(50, 76) : const Size(76, 50));
       expect(tester.getSize(find.byType(Scroll)), vertical ? const Size(50, 76) : const Size(76, 50));
       await tester.pumpWidget(_host(Flex(direction: axis, children: [scroll()])));
       final size = tester.getSize(viewport);
-      expect(vertical ? size.height : size.width, 66);
-      expect(controller.currentState!.viewportDimension, 66);
+      expect(vertical ? size.height : size.width, 76);
+      expect(controller.currentState!.viewportDimension, 76);
       expect(controller.currentState!.maxScrollExtent, 0);
       await tester.pumpWidget(_host(UnconstrainedBox(child: scroll())));
-      expect(tester.getSize(viewport), vertical ? const Size(40, 66) : const Size(66, 40));
+      expect(tester.getSize(viewport), vertical ? const Size(50, 76) : const Size(76, 50));
       expect(tester.getSize(find.byType(Scroll)), vertical ? const Size(50, 76) : const Size(76, 50));
       expect(tester.takeException(), isNull);
     });
@@ -108,20 +110,13 @@ void main() {
                 key: controller,
                 scrollAxis: axis,
                 reverse: reverse,
+                padding: const .fromLTRB(7, 7, 11, 11),
                 spacing: 5,
                 children: [
                   for (var i = 0; i < 20; i++)
-                    Padding(
-                      padding: .fromLTRB(
-                        vertical || i == (reverse ? 19 : 0) ? 7 : 0,
-                        !vertical || i == (reverse ? 19 : 0) ? 7 : 0,
-                        vertical || i == (reverse ? 0 : 19) ? 11 : 0,
-                        !vertical || i == (reverse ? 0 : 19) ? 11 : 0,
-                      ),
-                      child: Div(
-                        key: ValueKey(i),
-                        style: .new(width: vertical ? double.infinity : 35, height: vertical ? 35 : double.infinity),
-                      ),
+                    Div(
+                      key: ValueKey(i),
+                      style: .new(width: vertical ? double.infinity : 35, height: vertical ? 35 : double.infinity),
                     ),
                 ],
               ),
@@ -232,8 +227,7 @@ void main() {
           child: Scroll(
             key: controller,
             scrollAxis: .horizontal,
-            builder: (context, viewport) =>
-                Padding(padding: EdgeInsetsDirectional.only(start: 10, end: 7), child: viewport),
+            padding: const .directional(start: 10, end: 7),
             children: [
               Div(key: ValueKey('first'), style: .new(width: 40)),
               Div(style: .new(width: 200)),

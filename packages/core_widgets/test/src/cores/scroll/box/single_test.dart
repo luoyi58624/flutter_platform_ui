@@ -31,13 +31,8 @@ void main() {
           Scroll(
             key: controller,
             scrollAxis: axis,
-
-            children: [
-              Padding(
-                padding: const .fromLTRB(3, 5, 7, 9),
-                child: const SizedBox(key: key, width: 80, height: 40),
-              ),
-            ],
+            padding: const .fromLTRB(3, 5, 7, 9),
+            children: const [SizedBox(key: key, width: 80, height: 40)],
           ),
         ),
       );
@@ -93,13 +88,8 @@ void main() {
           style: const .new(maxWidth: 240, maxHeight: 180),
           child: Scroll(
             key: controller,
-
-            children: [
-              Padding(
-                padding: const .all(10),
-                child: const SizedBox(key: key, width: 120, height: 500),
-              ),
-            ],
+            padding: const .all(10),
+            children: const [SizedBox(key: key, width: 120, height: 500)],
           ),
         ),
       ),
@@ -136,13 +126,8 @@ void main() {
           child: Scroll(
             key: controller,
             scrollAxis: .horizontal,
-
-            children: [
-              Padding(
-                padding: const EdgeInsetsDirectional.only(start: 12, end: 8),
-                child: const SizedBox(key: key, width: 200, height: 30),
-              ),
-            ],
+            padding: const .directional(start: 12, end: 8),
+            children: const [SizedBox(key: key, width: 200, height: 30)],
           ),
         ),
         direction: .rtl,

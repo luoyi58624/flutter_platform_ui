@@ -129,6 +129,7 @@ class VirtualViewport extends _BoxViewport {
     required super.offset,
     required super.dragDevices,
     required List<Widget> segments,
+    this.padding = .zero,
     this.spacing = 0,
     this.crossOffset,
     super.clipBehavior = .hardEdge,
@@ -136,9 +137,12 @@ class VirtualViewport extends _BoxViewport {
     Widget? refresh,
     this.scrollCacheExtent,
     this.paintOrder = .firstIsTop,
-  }) : assert(spacing.isFinite && spacing >= 0),
+  }) : assert(padding.isNonNegative && padding.horizontal.isFinite && padding.vertical.isFinite),
+       assert(spacing.isFinite && spacing >= 0),
        super(children: [for (final item in segments) _SegmentSlot(item), ?refresh]);
 
+  /// 全部区段共享的内容内边距，已按阅读方向解析。
+  final EdgeInsets padding;
   final double spacing;
   final ScrollHostPosition? crossOffset;
   final ScrollCacheExtent? scrollCacheExtent;
@@ -208,7 +212,13 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
   @override
   int get _businessCount => position.semanticChildCount ?? _business;
   double? _width, _limit;
-  double get _x => offset.pixels - _gap;
+  // 段目录不含首尾留白。所有窗口查询和坐标变换都从第一个段的起点算起。
+  double _leading = 0;
+  double get _start => _gap + _leading;
+  double get _x => offset.pixels - _start;
+  EdgeInsets get _padding => _view.padding;
+  double get _mainPadding => _vertical ? _padding.vertical : _padding.horizontal;
+  double get _crossPadding => _vertical ? _padding.horizontal : _padding.vertical;
 
   @override
   void insert(RenderBox child, {RenderBox? after}) {
@@ -258,6 +268,7 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
     if (attached) _watch(false);
     _changed |=
         _view.crossOffset != view.crossOffset ||
+        _view.padding != view.padding ||
         _view.spacing != view.spacing ||
         _view.axisDirection != view.axisDirection ||
         _view.offset != view.offset;
@@ -314,41 +325,50 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
   // 普通项继承受限交叉轴的最小值和最大值；溢出时两轴都按自然尺寸排版。
   BoxConstraints _ordinary(BoxConstraints parent) {
     if (_view.crossOffset != null) return const .new();
-    return _vertical ? parent.widthConstraints() : parent.heightConstraints();
+    final inner = _inner(parent);
+    return _vertical ? inner.widthConstraints() : inner.heightConstraints();
   }
 
+  BoxConstraints _inner(BoxConstraints parent) => _padding == .zero ? parent : parent.deflate(_padding);
+
   /// 固有尺寸只询问普通项，不为回答尺寸查询挂载虚拟行。
-  double _intrinsic(Axis direction, double Function(RenderBox) measure) {
+  double _intrinsic(Axis direction, double limit, double Function(RenderBox, double) measure) {
+    final horizontal = direction == .horizontal;
+    final inner = math.max(0.0, limit - (horizontal ? _padding.vertical : _padding.horizontal));
     var extent = 0.0;
     var started = false;
     for (var box = firstChild; box is _SlotBox; box = childAfter(box)) {
       if (!box.participates || box.segment != null) continue;
-      final value = measure(box);
+      final value = measure(box, inner);
       extent = direction == axis ? extent + value + (started ? _view.spacing : 0) : math.max(extent, value);
       started = true;
     }
-    return extent;
+    return extent + (horizontal ? _padding.horizontal : _padding.vertical);
   }
 
   @override
-  double computeMinIntrinsicWidth(double height) => _intrinsic(.horizontal, (box) => box.getMinIntrinsicWidth(height));
+  double computeMinIntrinsicWidth(double height) =>
+      _intrinsic(.horizontal, height, (box, h) => box.getMinIntrinsicWidth(h));
 
   @override
-  double computeMaxIntrinsicWidth(double height) => _intrinsic(.horizontal, (box) => box.getMaxIntrinsicWidth(height));
+  double computeMaxIntrinsicWidth(double height) =>
+      _intrinsic(.horizontal, height, (box, h) => box.getMaxIntrinsicWidth(h));
 
   @override
-  double computeMinIntrinsicHeight(double width) => _intrinsic(.vertical, (box) => box.getMinIntrinsicHeight(width));
+  double computeMinIntrinsicHeight(double width) =>
+      _intrinsic(.vertical, width, (box, w) => box.getMinIntrinsicHeight(w));
 
   @override
-  double computeMaxIntrinsicHeight(double width) => _intrinsic(.vertical, (box) => box.getMaxIntrinsicHeight(width));
+  double computeMaxIntrinsicHeight(double width) =>
+      _intrinsic(.vertical, width, (box, w) => box.getMaxIntrinsicHeight(w));
 
   @override
   bool get _needsClip =>
       super._needsClip &&
       (_refresh?.active == true ||
-          _x != 0 ||
+          offset.pixels != 0 ||
           _contentExtent > _extent ||
-          _widest > _cross(size) ||
+          _widest + _crossPadding > _cross(size) ||
           (_view.crossOffset?.pixels ?? 0) != 0);
 
   double _widest = 0;
@@ -358,7 +378,7 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
     var cross = _widest;
     if (dry && !constraints.isTight) {
       final inner = _ordinary(constraints);
-      main = 0;
+      main = _mainPadding;
       cross = 0;
       var started = false;
       for (var box = firstChild; box is _SlotBox; box = childAfter(box)) {
@@ -374,6 +394,7 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
         started = true;
       }
     }
+    cross += _crossPadding;
     return constraints.constrain(_vertical ? .new(cross, main) : .new(main, cross));
   }
 
@@ -436,16 +457,24 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
       }
     }
     if (i < 0) return null;
-    return (_slots[i], _index.start(i));
+    return (_slots[i], _leading + _index.start(i));
   }
 
   void _layoutSegments() {
     final reading = _readingAnchor();
     var reference = reading?.$2 ?? 0;
+    // 先用上一轮的起边记录阅读锚点，再切换到新边距。反向只改变起边，不翻转物理边距。
+    _leading = switch (axisDirection) {
+      .down => _padding.top,
+      .up => _padding.bottom,
+      .right => _padding.left,
+      .left => _padding.right,
+    };
     final limit = _vertical ? constraints.maxHeight : constraints.maxWidth;
     // 轨道按视口的有限预算排版，不继承普通项放开的上限。
-    final cross = _cross(constraints.biggest);
-    final minCross = _cross(constraints.smallest);
+    final inner = _inner(constraints);
+    final cross = _cross(inner.biggest);
+    final minCross = _cross(inner.smallest);
     final h = _view.crossOffset;
     final refresh = _refresh;
     final gap = refresh?.gap ?? 0;
@@ -478,7 +507,7 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
       if (reset) {
         _reset(cross, extent);
       }
-      _contentExtent = _index.total;
+      _contentExtent = _index.total + _mainPadding;
       size = _measure(constraints, dry: false);
       if (extent != _extent) {
         extent = _extent;
@@ -486,13 +515,13 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
       }
       if (reading != null) {
         final i = reading.$1.order;
-        final point = _index.start(i);
+        final point = _leading + _index.start(i);
         if ((point - reference).abs() > precisionErrorTolerance) offset.correctBy(point - reference);
         reference = point;
       }
       if (_updateWindow(cross, extent, reset)) continue;
       if (h != null) {
-        h.applyDimensions(viewport: _cross(size), max: math.max(0, _widest - _cross(size)));
+        h.applyDimensions(viewport: _cross(size), max: math.max(0, _widest + _crossPadding - _cross(size)));
       }
       refresh?.layout(BoxConstraints.tight(size));
       if (!offset.applyDimensions(viewport: extent, max: math.max(0.0, _contentExtent + gap - extent))) {
@@ -521,7 +550,7 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
     }
     if (_business != business) markNeedsSemanticsUpdate();
     _business = business;
-    var start = _gap;
+    var start = _start;
     for (final slot in _slots) {
       start += slot.gap;
       _layoutSlot(slot, cross, extent, offset.pixels - start, start);
@@ -556,7 +585,7 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
       final local = _x - start;
       if (!reset || slot.local != local) {
         final previous = _cross(slot.size);
-        _layoutSlot(slot, cross, extent, local, start + _gap);
+        _layoutSlot(slot, cross, extent, local, start + _start);
         final next = _cross(slot.size);
         if (next > _widest) {
           _widest = next;
@@ -585,11 +614,9 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
   Offset _origin(_SlotBox child, double start) {
     final main = position.reversed ? _extent + _x - start - _index.extent(child.order) : start - _x;
     final h = _view.crossOffset;
-    final cross = h == null
-        ? 0.0
-        : h.reversed
-        ? h.pixels + _cross(size) - _cross(child.size)
-        : -h.pixels;
+    final cross = h != null && h.reversed
+        ? h.pixels + _cross(size) - _cross(child.size) - (_vertical ? _padding.right : _padding.bottom)
+        : (_vertical ? _padding.left : _padding.top) - (h?.pixels ?? 0);
     return _vertical ? .new(cross, main) : .new(main, cross);
   }
 

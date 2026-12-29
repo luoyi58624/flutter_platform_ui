@@ -22,7 +22,7 @@ void main() {
       scrollCacheExtent: const .pixels(0),
       onRefresh: refresh ? () async {} : null,
       spacing: spacing,
-      builder: (context, viewport) => Padding(padding: padding, child: viewport),
+      padding: padding,
       children: items,
     ),
   );
