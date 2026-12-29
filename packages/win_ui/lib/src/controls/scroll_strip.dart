@@ -51,17 +51,57 @@ class _OverflowStripState extends State<_OverflowStrip> {
   double get _reserved => _vertical ? 24 : _width;
   ScrollState? _scroll;
 
-  void _metrics(ScrollState state, Axis axis) {
-    if (!mounted || axis != widget.axis || axis != state.axis) return;
+  bool _metrics(ScrollMetricsNotification n, double reserved) {
+    if (n.metrics.axis != widget.axis) return false;
+    final state = FrameScope.source(context, n);
+    if (state == null || state.axis != widget.axis) return false;
+    final overflow = n.metrics.maxScrollExtent - n.metrics.minScrollExtent;
+    final next = overflow > reserved + .01 && n.metrics.viewportDimension + reserved >= _reserved + 30 ? state : null;
+    if (_scroll != next) {
+      _unbind();
+      _scroll = next;
+      next?.dimensionsListenableOf(widget.axis).addListener(_check);
+    }
+    if (next != null || reserved != 0) setState(() {});
     widget.onDimensions?.call();
-    final reserved = _scroll == null ? 0.0 : _reserved;
-    final overflow = state.maxScrollExtent - state.minScrollExtent;
-    final next = overflow > reserved + .01 && state.viewportDimension + reserved >= _reserved + 30 ? state : null;
-    if (next != _scroll) setState(() => _scroll = next);
+    return false;
+  }
+
+  /// 移接或卸载可能不再有尺寸通知，不能让按钮继续操作已离开条带的宿主。
+  void _check() {
+    final state = _scroll;
+    if (state == null || !mounted) return;
+    if (state.mounted && state.dimensionsListenableOf(widget.axis).value != null) {
+      final scope = state.context.getInheritedWidgetOfExactType<FrameScope>();
+      if (scope != null && scope.owner == context && Scroll.maybeOf(state.context) == scope.outer) return;
+    }
+    _unbind();
+    void clear() {
+      if (mounted && _scroll == null) setState(() {});
+    }
+
+    final binding = WidgetsBinding.instance;
+    if (binding.schedulerPhase == .persistentCallbacks) {
+      binding.addPostFrameCallback((_) => clear());
+    } else {
+      clear();
+    }
+  }
+
+  void _unbind() {
+    final state = _scroll;
+    _scroll = null;
+    if (state != null && state.mounted) state.dimensionsListenableOf(widget.axis).removeListener(_check);
+  }
+
+  @override
+  void dispose() {
+    _unbind();
+    super.dispose();
   }
 
   Widget _buttons(ScrollState state) => ListenableBuilder(
-    listenable: .merge([state.offsetListenable, state.dimensions]),
+    listenable: state.offsetListenable,
     builder: (context, _) {
       final skin = ControlSkin.of(context);
       final rtl = Directionality.of(context) == TextDirection.rtl;
@@ -78,6 +118,7 @@ class _OverflowStripState extends State<_OverflowStrip> {
           onPressed: available < .01
               ? null
               : () {
+                  if (_scroll != state || !state.mounted) return;
                   final delta = state.viewportDimension * (next ? .7 : -.7);
                   state.jumpBy(delta);
                 },
@@ -94,41 +135,46 @@ class _OverflowStripState extends State<_OverflowStrip> {
   );
 
   @override
-  Widget build(BuildContext context) => Stack(
-    children: [
-      Padding(
-        padding: EdgeInsetsDirectional.only(
-          end: _scroll != null && !_vertical ? _reserved : 0,
-          bottom: _scroll != null && _vertical ? _reserved : 0,
-        ),
-        child: FrameScope(
-          outer: Scroll.maybeOf(context),
-          child: Div(
-            event: _vertical
-                ? null
-                : .new(
-                    behavior: .translucent,
-                    onPointerSignal: (event) {
-                      final input = event.pointerEvent;
-                      final delta = event.remainingDelta;
-                      if (input is! PointerScrollEvent || delta.dy == 0 || delta.dx != 0) return;
-                      _scroll?.handlePointerSignal(.horizontal, input, event, verticalAsHorizontal: true);
-                    },
-                  ),
-            child: ScrollObserver(onDimensions: _metrics, child: widget.strip),
+  Widget build(BuildContext context) {
+    // 收到新宿主的首次尺寸时，旧宿主可能刚卸载；按本次实际预留的宽度还原可用空间。
+    final reserved = _scroll == null ? 0.0 : _reserved;
+    return Stack(
+      children: [
+        Padding(
+          padding: EdgeInsetsDirectional.only(end: _vertical ? 0 : reserved, bottom: _vertical ? reserved : 0),
+          child: FrameScope(
+            owner: context,
+            outer: Scroll.maybeOf(context),
+            child: Div(
+              event: _vertical
+                  ? null
+                  : .new(
+                      behavior: .translucent,
+                      onPointerSignal: (event) {
+                        final input = event.pointerEvent;
+                        final delta = event.remainingDelta;
+                        if (input is! PointerScrollEvent || delta.dy == 0 || delta.dx != 0) return;
+                        _scroll?.handlePointerSignal(.horizontal, input, event, verticalAsHorizontal: true);
+                      },
+                    ),
+              child: NotificationListener<ScrollMetricsNotification>(
+                onNotification: (n) => _metrics(n, reserved),
+                child: widget.strip,
+              ),
+            ),
           ),
         ),
-      ),
-      if (_scroll case final state?)
-        PositionedDirectional(
-          end: 0,
-          start: _vertical ? 0 : null,
-          top: _tabs || _vertical ? null : 0,
-          bottom: _tabs ? 1 : 0,
-          child: Center(
-            child: FittedBox(fit: .scaleDown, child: _buttons(state)),
+        if (_scroll case final state?)
+          PositionedDirectional(
+            end: 0,
+            start: _vertical ? 0 : null,
+            top: _tabs || _vertical ? null : 0,
+            bottom: _tabs ? 1 : 0,
+            child: Center(
+              child: FittedBox(fit: .scaleDown, child: _buttons(state)),
+            ),
           ),
-        ),
-    ],
-  );
+      ],
+    );
+  }
 }

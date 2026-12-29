@@ -64,6 +64,45 @@ void main() {
     expect(find.text('桌面 3').hitTestable(), findsOne);
   });
 
+  testWidgets('条带换成等尺寸视口仍控制新内容，内层 SDK 改宽不触发条带尺寸回调', (t) async {
+    final first = GlobalKey<ScrollState>(), second = GlobalKey<ScrollState>();
+    final width = ValueNotifier(800.0);
+    addTearDown(width.dispose);
+    var calls = 0;
+    Widget strip(GlobalKey<ScrollState> key) => stage(
+      WinScrollStrip(
+        scrollKey: key,
+        onDimensions: () => calls++,
+        child: SizedBox(
+          width: 600,
+          height: 60,
+          child: ValueListenableBuilder(
+            valueListenable: width,
+            builder: (_, value, _) => SingleChildScrollView(
+              scrollDirection: .horizontal,
+              child: SizedBox(width: value),
+            ),
+          ),
+        ),
+      ),
+      width: 250,
+    );
+    await t.pumpWidget(strip(first));
+    await t.pumpAndSettle();
+    expect(calls, isPositive);
+    final count = calls;
+    width.value = 1200;
+    await t.pumpAndSettle();
+    expect(calls, count);
+    await t.pumpWidget(strip(second));
+    await t.pumpAndSettle();
+    expect(first.currentState, isNull);
+    final next = find.byWidgetPredicate((w) => w is WinCommandButton && w.semanticLabel == '向后滚动内容');
+    await t.tap(next);
+    await t.pumpAndSettle();
+    expect(second.currentState!.offset, greaterThan(0));
+  });
+
   testWidgets('经典页签宽度按标题变化、下沿对齐，窄屏按键揭示末项并提交一次', (t) async {
     final changes = <int>[];
     Widget view(double width, double scale) => stage(

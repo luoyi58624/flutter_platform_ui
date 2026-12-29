@@ -6,7 +6,6 @@ export 'package:core_widgets/cores.dart'
         ComponentProvider,
         Scroll,
         ScrollState,
-        ScrollDimensions,
         VirtualPaintOrder,
         ScrollPhysics,
         ClampScrollPhysics,

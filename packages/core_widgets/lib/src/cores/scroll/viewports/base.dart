@@ -21,6 +21,14 @@ abstract class _BoxViewport extends MultiChildRenderObjectWidget {
   final Clip clipBehavior;
   final Set<PointerDeviceKind> dragDevices;
   final HitTestBehavior hitTestBehavior;
+
+  @override
+  MultiChildRenderObjectElement createElement() => _ViewportElement(this);
+}
+
+/// 三种布局各有且只有一处 SDK 深度边界；交叉轴、刷新器和装饰不计入。
+class _ViewportElement extends MultiChildRenderObjectElement with NotifiableElementMixin, ViewportElementMixin {
+  _ViewportElement(_BoxViewport super.widget);
 }
 
 class _ItemData extends ContainerBoxParentData<RenderBox> {}

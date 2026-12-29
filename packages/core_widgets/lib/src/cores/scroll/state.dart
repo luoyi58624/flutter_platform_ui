@@ -1,30 +1,28 @@
 part of 'scroll.dart';
 
 /// 已测量的视口长度和可滚动范围（逻辑像素）。
-typedef ScrollDimensions = ({double viewport, double min, double max});
+typedef _Dimensions = ({double viewport, double min, double max});
 
 /// 用 `GlobalKey<ScrollState>` 从父级控制，或在正文后代通过 Scroll.of 获取。
 /// 未指定坐标的命令沿内容主轴执行。交叉轴没有行程时，对应坐标始终为零。
 class ScrollState extends State<Scroll> with TickerProviderStateMixin, RestorationMixin {
   _RefreshMotion? _refresh;
-  final _offset = ValueNotifier(0.0);
+  final _offset = _Reading(0.0);
 
-  final _dimensions = ValueNotifier<ScrollDimensions?>(null);
+  final _dimensions = _Reading<_Dimensions?>(null);
+  _Reading<_Dimensions?>? _horizontal, _vertical;
+  late final _mainEvents = _AxisEvents(_main);
+  _AxisEvents? _crossEvents;
+  bool _active = true, _writingXY = false, _rebind = false;
   bool _pending = false;
 
-  ValueNotifier<Offset>? _plane;
-  ValueNotifier<bool>? _activity;
+  _Reading<Offset>? _plane;
+  _Reading<bool>? _activity;
 
   ScrollHostPosition? _positionOf(Axis direction) => direction == axis ? _main : _cross;
 
   /// 读取某一轴的实际方向，未启用该轴时返回 null。
   AxisDirection? axisDirectionOf(Axis direction) => _positionOf(direction)?.axisDirection;
-
-  /// 仅供包内惰性布局在实测尺寸改变后保持锚点。普通定位应使用 [scrollBy]。
-  @internal
-  void correctBy(double delta, {Axis? axis}) {
-    if (mounted && delta.isFinite && delta != 0) _positionOf(axis ?? this.axis)?.correctBy(delta);
-  }
 
   /// 把外置轨道收到的信号交给对应轴；未消费时仍可由祖先处理。
   /// 横向条带可选择把没有横向分量的纵向滚轮作为横移。
@@ -62,10 +60,10 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
   }
 
   /// 二维位移监听。只在调用方订阅二维坐标时分配。
-  ValueListenable<Offset> get offset2DListenable => _plane ??= ValueNotifier(offset2D);
+  ValueListenable<Offset> get offset2DListenable => _plane ??= _Reading(offset2D);
 
   /// 返回指定方向的实际视口与行程。未启用或尚未布局时返回 null。
-  ScrollDimensions? dimensionsOf(Axis direction) {
+  ({double viewport, double min, double max})? dimensionsOf(Axis direction) {
     final p = direction == axis ? _main : _cross;
     if (p == null || !mounted || !p.hasDimensions) return null;
     return (viewport: p.viewportDimension, min: p.minScrollExtent, max: p.maxScrollExtent);
@@ -107,8 +105,20 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
       return p.animateTo(pixels, duration: duration, curve: curve);
     }
 
-    final main = move(_main);
-    final cross = move(_cross);
+    // 两轴写入或动画启动全部完成后才允许监听器接管，后续 tick 仍独立提交。
+    final together =
+        !_writingXY && x?.isFinite == true && y?.isFinite == true && hasDimensions && _cross?.hasDimensions == true;
+    final Future<void>? main, cross;
+    if (together) _writingXY = true;
+    try {
+      main = move(_main);
+      cross = move(_cross);
+    } finally {
+      if (together) {
+        _writingXY = false;
+        _commitMovement();
+      }
+    }
     if (main != null) await main;
     if (cross != null) await cross;
   }
@@ -161,22 +171,28 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
   ValueListenable<double> get offsetListenable => _offset;
 
   /// 任一启用方向处于活动状态时为 true，拖动接惯性时不中断。
-  ValueListenable<bool> get isScrolling => _activity ??= ValueNotifier(_moving);
+  ValueListenable<bool> get isScrolling => _activity ??= _Reading(_moving);
 
-  bool get _moving => _main.isScrollingNotifier.value || _cross?.isScrollingNotifier.value == true;
+  bool get _moving => _main.moving || _cross?.moving == true;
 
   void _updateActivity() {
-    if (_activity == null) return;
-    // 换轴可能在父组件重建时终止旧动画，不能同步要求正在构建的祖先重建。
+    if (_writingXY || !_active) return;
     if (SchedulerBinding.instance.schedulerPhase == .persistentCallbacks) {
       _schedule();
-    } else {
-      _activity!.value = _moving;
+      return;
     }
+    _activity?.value = _moving;
+    _activity?.publish();
+    _mainEvents.finishIfIdle();
+    _crossEvents?.finishIfIdle();
   }
 
-  /// 首次布局前为 null。相同的视口和范围不重复通知。
-  ValueListenable<ScrollDimensions?> get dimensions => _dimensions;
+  /// 主轴首次布局前为 null。换主轴时原监听对象跟随新主轴。
+  ValueListenable<({double viewport, double min, double max})?> get dimensions => _dimensions;
+
+  /// 订阅固定物理轴，不会为了订阅而启用该轴。禁用时为 null，重新启用后沿用原监听。
+  ValueListenable<({double viewport, double min, double max})?> dimensionsListenableOf(Axis axis) =>
+      axis == .horizontal ? _horizontal ??= _Reading(dimensionsOf(axis)) : _vertical ??= _Reading(dimensionsOf(axis));
 
   /// 立即定位，尚未测量或数值非有限时忽略。
   void jumpTo(double pixels) {
@@ -277,6 +293,8 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
   /// 只指向本层视口，不穿过 builder 查找别的滚动区。
   RenderObject? get _viewportRenderObject => _viewKey.currentContext?.findRenderObject();
   final _saved = RestorableDouble(0), _savedCross = RestorableDouble(0);
+  final _savedHorizontal = RestorableBoolN(null);
+  Object? _lastStored;
   // 只为显式参与 Tab 遍历的主滚动区保留焦点节点。
   FocusNode? _keyboard;
   Axis get _axis => widget.scrollAxis ?? .vertical;
@@ -294,29 +312,25 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
   ScrollHostPosition? _cross;
   late ScrollInput _input = ScrollInput(_main, _cross);
   bool _loaded = false;
-  ScrollObserver? _observer;
 
-  // 两个方向各注册一次。先更新 State 的公开值，再向最近的外部观察者分发。
   void _changed() {
-    // 行定位在帧尾直接提交终点，没有额外的动画停稳信号。
-    if (!_main.isScrollingNotifier.value) _save();
-    _move();
-    _observer?.onScroll?.call(this, _main.axis);
+    _mainEvents.moved();
+    _commitMovement();
   }
 
   void _pan() {
-    _move();
-    _observer?.onScroll?.call(this, _cross!.axis);
+    _crossEvents?.moved();
+    _commitMovement();
   }
 
-  void _range() {
-    _publish();
-    _observer?.onDimensions?.call(this, _main.axis);
-  }
-
-  void _width() {
-    _publish();
-    _observer?.onDimensions?.call(this, _cross!.axis);
+  void _commitMovement() {
+    if (_writingXY || !_active) return;
+    if (SchedulerBinding.instance.schedulerPhase == .persistentCallbacks) {
+      _schedule();
+    } else {
+      // 普通输入、动画只更新位移；布局命令仍需读同帧最终尺寸。
+      _publish(measure: SchedulerBinding.instance.schedulerPhase == .postFrameCallbacks);
+    }
   }
 
   @override
@@ -327,10 +341,12 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
     final stored = bucket?.contains('pixels') ?? false;
     registerForRestoration(_saved, 'pixels');
     registerForRestoration(_savedCross, 'crossPixels');
+    registerForRestoration(_savedHorizontal, 'horizontal');
     if (stored) {
-      _main.correctBy(_saved.value - _main.pixels);
+      final swap = _savedHorizontal.value != null && _savedHorizontal.value != (_axis == .horizontal);
+      _main.correctBy((swap ? _savedCross.value : _saved.value) - _main.pixels);
       final cross = _cross;
-      if (cross != null) cross.correctBy(_savedCross.value - cross.pixels);
+      if (cross != null) cross.correctBy((swap ? _saved.value : _savedCross.value) - cross.pixels);
       _loaded = true;
     }
   }
@@ -343,51 +359,63 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
       _started = true;
       _main.isScrollingNotifier.addListener(_save);
       _main.isScrollingNotifier.addListener(_updateActivity);
-      _main.dimensions.addListener(_range);
+      _main.dimensions.addListener(_publish);
       _main
         ..addListener(_changed)
         ..corrected = _schedule;
       _offset.value = offset;
+      _offset.publish();
       _syncCross();
     }
     super.didChangeDependencies();
-    _observer = context.dependOnInheritedWidgetOfExactType<ScrollObserver>();
     if (!_loaded) {
       _loaded = true;
-      final cross = _cross;
       if (!widget.keepOffset) return;
       final saved = PageStorage.maybeOf(context)?.readState(context);
       if (saved is double) _main.correctBy(saved - _main.pixels);
-      if (saved is Offset) {
-        _main.correctBy((_axis == .vertical ? saved.dy : saved.dx) - _main.pixels);
-        if (cross != null) cross.correctBy((_axis == .vertical ? saved.dx : saved.dy) - cross.pixels);
-      }
+      if (saved is Offset) _restoreXY(saved);
     }
   }
 
-  /// 双轴视口只对应一个 PageStorageKey。等最后一轴停稳后一起保存，防止相互覆盖。
+  /// 用新配置解释双轴快照，等新约束就位后再夹断。
+  void _restoreXY(Offset value) {
+    final vertical = _axis == .vertical;
+    _main.correctBy((vertical ? value.dy : value.dx) - _main.pixels);
+    final cross = _cross;
+    if (cross != null) cross.correctBy((vertical ? value.dx : value.dy) - cross.pixels);
+  }
+
+  /// 只在停稳且所有启用轴已完成测量时保存，避免把布局中间值或半份双轴结果写回。
   void _save() {
     final cross = _cross;
-    if (!hasDimensions || _main.isScrollingNotifier.value || cross?.isScrollingNotifier.value == true) return;
-    // 卸载正文时会取消尚未抬起的指针。宿主此时仍 mounted，但已不能再查找 PageStorage。
-    if (_viewKey.currentContext == null) return;
-    final value = _main.pixels;
+    if (!_active ||
+        _writingXY ||
+        !hasDimensions ||
+        cross?.hasDimensions == false ||
+        _main.isScrollingNotifier.value ||
+        cross?.isScrollingNotifier.value == true ||
+        _viewKey.currentContext == null ||
+        restorePending) {
+      return;
+    }
+    if (SchedulerBinding.instance.schedulerPhase == .persistentCallbacks) {
+      _schedule();
+      return;
+    }
     if (widget.keepOffset) {
-      PageStorage.maybeOf(context)?.writeState(
-        context,
-        cross == null
-            ? value
-            : _axis == .vertical
-            ? Offset(cross.pixels, value)
-            : Offset(value, cross.pixels),
-      );
+      final value = cross == null ? offset : offset2D;
+      if (_lastStored != value) {
+        _lastStored = value;
+        PageStorage.maybeOf(context)?.writeState(context, value);
+      }
     }
-    if (!restorePending) {
-      _saved.value = value;
-      _savedCross.value = cross?.pixels ?? 0;
-      // 行定位可能在最后一帧的帧尾才完成，此时未必还有下一帧触发系统序列化。
-      if (bucket != null) WidgetsBinding.instance.restorationManager.flushData();
-    }
+    final other = cross?.pixels ?? 0.0;
+    final horizontal = cross == null ? null : axis == .horizontal;
+    if (_saved.value == offset && _savedCross.value == other && _savedHorizontal.value == horizontal) return;
+    _saved.value = offset;
+    _savedCross.value = other;
+    _savedHorizontal.value = horizontal;
+    if (bucket != null) WidgetsBinding.instance.restorationManager.flushData();
   }
 
   /// 仅更换发生变化的副轴；主轴位置和正在使用的公开监听保持稳定。
@@ -398,14 +426,15 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
     old
       ?..removeListener(_pan)
       ..corrected = null;
-    old?.dimensions.removeListener(_width);
+    old?.dimensions.removeListener(_publish);
     old?.isScrollingNotifier.removeListener(_save);
     old?.isScrollingNotifier.removeListener(_updateActivity);
     final next = _cross = direction == null ? null : ScrollHostPosition.internal(this, 0, direction, _physics);
+    _crossEvents = next == null ? null : _AxisEvents(next);
     next
       ?..addListener(_pan)
       ..corrected = _schedule;
-    next?.dimensions.addListener(_width);
+    next?.dimensions.addListener(_publish);
     next?.isScrollingNotifier.addListener(_save);
     next?.isScrollingNotifier.addListener(_updateActivity);
     if (old != null || _plane != null || _activity != null) _schedule();
@@ -415,6 +444,8 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
 
   /// 构造类型或自定义正文根更换时，旧窗口的手势、行命令和动画不能接管新布局。
   void _resetViewport() {
+    _mainEvents.reset();
+    _crossEvents?.reset();
     _main.invalidateDimensions();
     _cross?.invalidateDimensions();
     _input.dispose();
@@ -446,10 +477,15 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
     final direction = _direction;
     final free = widget.scrollAxis == null;
     if (_main.axisDirection != direction || _crossDirection != _cross?.axisDirection || _free != free) {
+      if (_main.axisDirection != direction) _mainEvents.finishBeforeRebind();
+      if (_crossDirection != _cross?.axisDirection) _crossEvents?.finishBeforeRebind();
+      final previous = axis != _axis && _cross != null && _crossDirection != null ? offset2D : null;
       _input.dispose();
       _main.stop();
       _cross?.stop();
       _syncCross();
+      if (previous != null) _restoreXY(previous);
+      _schedule();
       _free = free;
       _input = ScrollInput(_main, _cross);
     }
@@ -467,7 +503,7 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
     );
     _cross?.bind(direction: _crossDirection!, physics: physics, modifiers: behavior.pointerAxisModifiers);
     _input.dismissKeyboard = widget.keyboardDismissBehavior == .onDrag;
-    final body = Div(
+    return Div(
       focusNode: widget.primary == true ? (_keyboard ??= FocusNode()) : null,
       event: _input.event(
         devices,
@@ -480,12 +516,23 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
       ),
       child: Builder(builder: (context) => _buildViewport(context, devices, _viewKey)),
     );
-    return _observer?.onDimensions == null && _observer?.onScroll == null ? body : ScrollObserver(child: body);
   }
 
-  void _move() {
-    _offset.value = offset;
-    _plane?.value = offset2D;
+  @override
+  void deactivate() {
+    _active = false;
+    _mainEvents.reset();
+    _crossEvents?.reset();
+    super.deactivate();
+  }
+
+  @override
+  void activate() {
+    super.activate();
+    _active = true;
+    _rebind = true;
+    _lastStored = null;
+    _schedule();
   }
 
   /// 业务观察不得在布局中触发重建；回调只读取位置最终值。
@@ -498,12 +545,32 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
     });
   }
 
-  void _publish() {
-    _move();
-    _updateActivity();
-    _dimensions.value = hasDimensions
-        ? (viewport: viewportDimension, min: minScrollExtent, max: maxScrollExtent)
-        : null;
+  /// 全部可读值已落定后再逐一通知。重入的命令会替换待发位移，不重播旧快照。
+  void _publish({bool measure = true}) {
+    if (!_active || _writingXY) return;
+    _offset.value = offset;
+    _plane?.value = offset2D;
+    _activity?.value = _moving;
+    if (measure) {
+      _dimensions.value = dimensionsOf(axis);
+      _horizontal?.value = dimensionsOf(.horizontal);
+      _vertical?.value = dimensionsOf(.vertical);
+    }
+    _offset.publish();
+    _plane?.publish();
+    _activity?.publish();
+    if (measure) {
+      final rebind = _rebind;
+      _rebind = false;
+      _dimensions.publish();
+      _horizontal?.publish(rebind: rebind);
+      _vertical?.publish(rebind: rebind);
+      _mainEvents.dimensions();
+      _crossEvents?.dimensions();
+    }
+    _save();
+    _mainEvents.flush();
+    _crossEvents?.flush();
   }
 
   Widget _buildViewport(BuildContext context, Set<PointerDeviceKind> devices, Key key) {
@@ -587,6 +654,18 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
     _main.dispose();
     _cross?.dispose();
     _keyboard?.dispose();
+    _savedHorizontal.dispose();
+    // 等永久卸载后再向外部轨道发失效，绝不在构建或 GlobalKey 暂时移接时发 null。
+    if (_horizontal != null || _vertical != null) {
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        _horizontal?.value = null;
+        _vertical?.value = null;
+        _horizontal?.publish();
+        _vertical?.publish();
+        _horizontal?.dispose();
+        _vertical?.dispose();
+      });
+    }
     _savedCross.dispose();
     _saved.dispose();
     _activity?.dispose();

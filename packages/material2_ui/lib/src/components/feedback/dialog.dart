@@ -138,7 +138,7 @@ class const M2Dialog({
           canRequestFocus: false,
           includeSemantics: false,
           onFocusChange: _bodyFocus,
-          child: ScrollObserver(onDimensions: (state, axis) => _revealFocus(state, axis, line), child: body),
+          child: _revealOnResize(body, line: line),
         ),
       );
     }
@@ -282,17 +282,37 @@ class const M2Dialog({
 
   /// 旋转时键盘可能变矮，正文视口却缩得更多。仅在布局改变后显露本层焦点，
   /// 不监听普通滚动，也不干涉其他对话框和内层滚动容器。
-  static void _revealFocus(ScrollState state, Axis axis, double line) {
-    if (axis != .vertical) return;
-    final metrics = state.dimensionsOf(axis);
-    if (metrics == null || metrics.max <= metrics.min) return;
+  static Widget _revealOnResize(Scroll body, {double? line}) => NotificationListener<ScrollMetricsNotification>(
+    onNotification: (n) {
+      final metrics = n.metrics;
+      if (n.depth == 0 && metrics.axis == .vertical && metrics.maxScrollExtent > metrics.minScrollExtent) {
+        _revealFocus(body, n.context, metrics.viewportDimension, line);
+      }
+      return false;
+    },
+    child: body,
+  );
+
+  static void _revealFocus(Scroll body, BuildContext source, double viewport, double? line) {
     final target = FocusManager.instance.primaryFocus?.context;
-    if (target == null || !target.mounted || Scroll.maybeOf(target) != state) return;
+    if (target == null || !target.mounted || !source.mounted) return;
+    final state = Scroll.maybeOf(source);
+    if (state == null || !state.mounted || state.widget != body || Scroll.maybeOf(target) != state) return;
+    // SDK 输入框内部也可能有自己的滚动区。只显露与面板同属一个窗口的焦点。
+    final outer = state.context.findAncestorStateOfType<ScrollableState>();
+    if (source.findAncestorStateOfType<ScrollableState>() != outer ||
+        target.findAncestorStateOfType<ScrollableState>() != outer) {
+      return;
+    }
     final render = target.findRenderObject();
     if (render == null || !render.attached) return;
+    if (line == null) {
+      render.showOnScreen(rect: render.paintBounds.inflate(3));
+      return;
+    }
     // 焦点本身优先；余量先让给选区手柄或一行字段错误，再显露上方的标签。
     final rect = render.paintBounds;
-    final room = metrics.viewport - rect.height;
+    final room = viewport - rect.height;
     final below = room > 0 && room < line + 8 ? room / 2 : room.clamp(0.0, line + 8);
     final above = (room - below).clamp(0.0, line * 2);
     render.showOnScreen(rect: Rect.fromLTRB(rect.left, rect.top - above, rect.right, rect.bottom + below));
@@ -320,16 +340,6 @@ class const M2Dialog({
   /// 操作按钮换行或自定义标题过大时允许局部滚动，不能让它们挤掉整个正文。
   static Widget _bounded(Widget content, double height, {bool end = false}) => Div(
     style: .new(maxHeight: height),
-    child: ScrollObserver(
-      onDimensions: (state, axis) {
-        if (axis != .vertical || state.maxScrollExtent <= 0) return;
-        final target = FocusManager.instance.primaryFocus?.context;
-        if (target != null && target.mounted && Scroll.maybeOf(target) == state) {
-          final render = target.findRenderObject();
-          if (render != null && render.attached) render.showOnScreen(rect: render.paintBounds.inflate(3));
-        }
-      },
-      child: Scroll(reverse: end, dragStartBehavior: .down, children: [content]),
-    ),
+    child: _revealOnResize(Scroll(reverse: end, dragStartBehavior: .down, children: [content])),
   );
 }

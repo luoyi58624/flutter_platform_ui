@@ -566,8 +566,8 @@ class RenderVirtualItems extends RenderBox
         if (owner.cancelRowRequest != cancel) return;
         owner.cancelRowRequest = null;
         final success = attached && owner.alive;
-        reveal.complete(success);
         if (success) owner.commitRowJump(before);
+        reveal.complete(success);
       });
       if ((target - current).abs() > precisionErrorTolerance) {
         final window = [index];

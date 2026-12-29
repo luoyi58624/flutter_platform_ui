@@ -50,9 +50,18 @@ class WheelCase {
       child: SizedBox(
         width: 640,
         height: 512,
-        child: core.ScrollObserver(
-          onDimensions: (state, axis) {
-            if (axis == .vertical) scroll = state;
+        child: NotificationListener<ScrollMetricsNotification>(
+          onNotification: (n) {
+            // 初次布局在预热前完成，只认基准正文，不把行内视口或 SDK 的位置带入采样。
+            if (n.depth != 0 || n.metrics.axis != .vertical || !n.context.mounted) return false;
+            final state = core.Scroll.maybeOf(n.context);
+            if (state != null &&
+                state.mounted &&
+                state.axis == .vertical &&
+                n.context.findAncestorStateOfType<ScrollableState>() == null) {
+              scroll = state;
+            }
+            return false;
           },
           child: switch (scene) {
             'list' => core.Scroll(

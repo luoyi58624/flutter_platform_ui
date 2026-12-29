@@ -1,9 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:core_widgets/cores.dart'
-    as core
-    show Div, Positioned, Scroll, ScrollObserver, ScrollState, Scrollbar, Stack;
+import 'package:core_widgets/cores.dart' as core show Div, Positioned, Scroll, ScrollState, Scrollbar, Stack;
 import 'package:flutter/gestures.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 
@@ -40,14 +38,47 @@ class const WinScrollFrame({
 }
 
 class _Link {
-  _Link(this.axis);
+  _Link(this.axis, this._frame);
 
   final Axis axis;
+  final _FrameState _frame;
   core.ScrollState? state;
   AxisDirection? direction;
   Axis? mainAxis;
   bool visible = false;
   _Rail? _rail;
+
+  /// 横纵主副轴互换时方向可能不变，但轨道仍须换绑。订阅跟随物理轴而非主轴。
+  bool bind(core.ScrollState? next) {
+    final previous = state;
+    final nextDirection = next?.axisDirectionOf(axis);
+    if (previous == next && direction == nextDirection && mainAxis == next?.axis) return false;
+    if (previous != next) {
+      if (previous != null && previous.mounted) {
+        previous.dimensionsListenableOf(axis).removeListener(_check);
+      }
+      next?.dimensionsListenableOf(axis).addListener(_check);
+    }
+    _rail = null;
+    state = next;
+    direction = nextDirection;
+    mainAxis = next?.axis;
+    return true;
+  }
+
+  /// 撤掉某轴、移接或卸载不会再为此轨道送来合法的尺寸通知。
+  void _check() {
+    final current = state;
+    if (current == null || !_frame.mounted) return;
+    if (current.mounted && current.dimensionsListenableOf(axis).value != null) {
+      final scope = current.context.getInheritedWidgetOfExactType<FrameScope>();
+      if (scope != null && scope.owner == _frame.context && core.Scroll.maybeOf(current.context) == scope.outer) {
+        return;
+      }
+    }
+    bind(null);
+    _frame._detached();
+  }
 
   /// 客户区刷新不改变滚动位置时，保留两端按钮和拖动区域的整棵子树。
   /// 滚动、对比度、缩放和轨道尺寸分别由通知、继承依赖和布局约束更新。
@@ -68,7 +99,7 @@ class _Link {
 }
 
 class _FrameState extends State<WinScrollFrame> {
-  final _x = _Link(.horizontal), _y = _Link(.vertical);
+  late final _x = _Link(.horizontal, this), _y = _Link(.vertical, this);
   double _bar = WinScrollFrame.thickness;
 
   /// 两条轨道可能互相挤出溢出。先计算还原两条轨道后的结果，再将必须保留的一侧计入另一轴。
@@ -89,31 +120,37 @@ class _FrameState extends State<WinScrollFrame> {
   }
 
   /// 两个方向共享同一份 State，分别跟踪轨道，换轴或反向后按新方向重建。
-  void _route(core.ScrollState state, Axis axis) {
-    if (!mounted || !state.mounted) return;
-    final link = axis == .vertical ? _y : _x;
-    final direction = state.axisDirectionOf(axis);
-    // 横纵主副轴互换时，物理方向可能不变，但两个滑块都必须重新绑定。
-    if (link.state != state || link.direction != direction || link.mainAxis != state.axis) {
-      link._rail = null;
-      link.state = state;
-      link.direction = direction;
-      link.mainAxis = state.axis;
-      if (link.visible) setState(() {});
-    }
+  bool _route(ScrollMetricsNotification n) {
+    final state = FrameScope.source(context, n);
+    if (state == null) return false;
+    final link = n.metrics.axis == .vertical ? _y : _x;
+    if (link.bind(state) && link.visible) setState(() {});
     _sync();
+    return false;
+  }
+
+  void _detached() {
+    final binding = WidgetsBinding.instance;
+    if (binding.schedulerPhase == .persistentCallbacks) {
+      binding.addPostFrameCallback((_) => _sync());
+    } else {
+      _sync();
+    }
   }
 
   @override
   void didUpdateWidget(WinScrollFrame oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // 若列表被空态替换，它卸载时不会再发最后一次尺寸变化通知。
-    final changed = oldWidget.fixedTracks != widget.fixedTracks;
-    if (changed || _x.visible || _y.visible) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && (changed || _x.visible && !_x.attached || _y.visible && !_y.attached)) _sync();
-      });
+    if (oldWidget.fixedTracks != widget.fixedTracks) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _sync());
     }
+  }
+
+  @override
+  void dispose() {
+    _x.bind(null);
+    _y.bind(null);
+    super.dispose();
   }
 
   @override
@@ -138,8 +175,9 @@ class _FrameState extends State<WinScrollFrame> {
         Padding(
           padding: .only(right: v ? _bar : 0, bottom: h ? _bar : 0),
           child: FrameScope(
+            owner: context,
             outer: core.Scroll.maybeOf(context),
-            child: core.ScrollObserver(onDimensions: _route, child: widget.child),
+            child: NotificationListener<ScrollMetricsNotification>(onNotification: _route, child: widget.child),
           ),
         ),
         if (v)
@@ -174,6 +212,8 @@ class _FrameState extends State<WinScrollFrame> {
 class const _Rail({super.key, required final _Link link, required final double step}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    // 客户区可在本帧先于轨道卸载。等框体重新计算占位，不再读取旧宿主。
+    if (!link.attached) return const SizedBox.shrink();
     final skin = ControlSkin.of(context);
     final dark = skin.dark;
     final ratio = MediaQuery.devicePixelRatioOf(context);

@@ -165,10 +165,21 @@ void main() {
     final offsets = <double>[], updates = <double>[], metrics = <Axis>[];
     await tester.pumpWidget(
       host(
-        ScrollObserver(
-          onDimensions: (_, axis) => metrics.add(axis),
-          onScroll: (scroll, _) => updates.add(scroll.offset),
-          child: page(),
+        NotificationListener<ScrollMetricsNotification>(
+          onNotification: (n) {
+            if (n.depth == 0) metrics.add(n.metrics.axis);
+            return false;
+          },
+          child: NotificationListener<ScrollNotification>(
+            onNotification: (n) {
+              if (n.depth == 0 && n is ScrollUpdateNotification) {
+                expect(n.metrics.pixels, Scroll.of(n.context!).offset);
+                updates.add(n.metrics.pixels);
+              }
+              return false;
+            },
+            child: page(),
+          ),
         ),
       ),
     );

@@ -394,6 +394,67 @@ void main() {
     });
   }
 
+  for (final replace in [false, true]) {
+    testWidgets('End 首次测量深层尾行时接管旧横向动画，后续命令优先 replace=$replace', (tester) async {
+      const labelKey = ValueKey('tail-label');
+      var tail = _node('tail', builder: (_) => const SizedBox(key: labelKey, width: 40, height: 24));
+      for (var i = 0; i < 5; i++) {
+        tail = _node('branch-$i', children: [tail]);
+      }
+      final focus = FocusNode();
+      final data = TreeController(
+        items: [_node(0, width: 800), for (var i = 1; i < 100; i++) _node(i), tail],
+        focusNode: focus,
+      )..expandAll();
+      addTearDown(focus.dispose);
+      addTearDown(data.dispose);
+      final updates = <double>[];
+      await tester.pumpWidget(
+        _host(
+          NotificationListener<ScrollUpdateNotification>(
+            onNotification: (event) {
+              if (event.metrics.axis == .horizontal) updates.add(event.metrics.pixels);
+              return false;
+            },
+            child: Tree(controller: data, builder: _content, style: const .new(indent: 96)),
+          ),
+        ),
+      );
+      focus.requestFocus();
+      await tester.pumpAndSettle();
+      final scroll = data.scrollState!;
+      final label = find.byKey(labelKey);
+      expect(label, findsNothing);
+      final old = scroll.scrollTo(x: 120, duration: const .new(seconds: 2));
+      await tester.pump();
+      await tester.pump(const .new(milliseconds: 100));
+      expect(scroll.offset2D.dx, inExclusiveRange(0, 120));
+      updates.clear();
+
+      await tester.sendKeyEvent(.end);
+      if (replace) await scroll.scrollTo(x: 80);
+      await tester.pump();
+      expect(data.selectedKey, 'tail');
+      final revealed = scroll.offset2D.dx;
+      expect(revealed, replace ? equals(80) : greaterThan(240));
+      expect(updates, [revealed]);
+      final viewport = tester.getRect(find.byType(Tree));
+      final rect = tester.getRect(label);
+      if (replace) {
+        expect(rect.left, greaterThan(viewport.right));
+      } else {
+        expect(rect.left, greaterThanOrEqualTo(viewport.left));
+        expect(rect.right, lessThanOrEqualTo(viewport.right));
+      }
+      await tester.pump(const .new(seconds: 3));
+      await tester.pumpAndSettle();
+      await old;
+      expect(scroll.offset2D.dx, revealed);
+      expect(tester.getRect(label), rect);
+      expect(updates, [revealed]);
+    });
+  }
+
   testWidgets('仅纵向拖动正文，横纵滚轮共用同一视口', (tester) async {
     final controller = TreeController(items: List.generate(100, (i) => _node(i, width: 700)));
     addTearDown(controller.dispose);

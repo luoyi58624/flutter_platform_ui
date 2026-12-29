@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:core_widgets/cores.dart'
-    show AndroidRefresher, IosRefresher, NoScrollbar, Refresher, Scroll, ScrollObserver, ScrollState, VirtualList;
+    show AndroidRefresher, IosRefresher, NoScrollbar, Refresher, Scroll, ScrollState, VirtualList;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -255,10 +255,18 @@ void main() {
     final moves = <Axis>[], metrics = <Axis>[];
     await tester.pumpWidget(
       host(
-        ScrollObserver(
-          onScroll: (_, axis) => moves.add(axis),
-          onDimensions: (_, axis) => metrics.add(axis),
-          child: custom(),
+        NotificationListener<ScrollMetricsNotification>(
+          onNotification: (n) {
+            if (n.depth == 0) metrics.add(n.metrics.axis);
+            return false;
+          },
+          child: NotificationListener<ScrollNotification>(
+            onNotification: (n) {
+              if (n.depth == 0 && n is ScrollUpdateNotification) moves.add(n.metrics.axis);
+              return false;
+            },
+            child: custom(),
+          ),
         ),
       ),
     );

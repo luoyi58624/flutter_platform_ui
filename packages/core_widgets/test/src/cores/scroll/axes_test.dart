@@ -35,32 +35,40 @@ void main() {
         ),
       );
 
-  testWidgets('外层观察者只收到最近宿主的真实位移，两轴共用该 State，布局修正不伪造滚动', (tester) async {
+  testWidgets('外层监听按深度选取最近宿主的真实位移，两轴共用该 State，布局修正不伪造滚动', (tester) async {
     final inner = GlobalKey<ScrollState>();
     final moves = <Axis>[], sizes = <Axis>[];
     Widget mount(double width) => host(
-      ScrollObserver(
-        onScroll: (state, axis) {
+      NotificationListener<ScrollMetricsNotification>(
+        onNotification: (n) {
+          if (n.depth != 0) return false;
+          final state = Scroll.of(n.context);
           expect(state, same(key.currentState));
-          expect(state.offset2DListenable.value, state.offset2D);
-          moves.add(axis);
+          expect(state.dimensionsOf(n.metrics.axis), isNotNull);
+          sizes.add(n.metrics.axis);
+          return false;
         },
-        onDimensions: (state, axis) {
-          expect(state, same(key.currentState));
-          expect(state.dimensionsOf(axis), isNotNull);
-          sizes.add(axis);
-        },
-        child: Scroll(
-          key: key,
-          overflowX: true,
-          scrollbar: const NoScrollbar(),
-          children: [
-            SizedBox(
-              width: width,
-              height: 800,
-              child: Scroll(key: inner, scrollbar: const NoScrollbar(), children: [const SizedBox(height: 1200)]),
-            ),
-          ],
+        child: NotificationListener<ScrollNotification>(
+          onNotification: (n) {
+            if (n.depth != 0 || n is! ScrollUpdateNotification) return false;
+            final state = Scroll.of(n.context!);
+            expect(state, same(key.currentState));
+            expect(state.offset2DListenable.value, state.offset2D);
+            moves.add(n.metrics.axis);
+            return false;
+          },
+          child: Scroll(
+            key: key,
+            overflowX: true,
+            scrollbar: const NoScrollbar(),
+            children: [
+              SizedBox(
+                width: width,
+                height: 800,
+                child: Scroll(key: inner, scrollbar: const NoScrollbar(), children: [const SizedBox(height: 1200)]),
+              ),
+            ],
+          ),
         ),
       ),
     );

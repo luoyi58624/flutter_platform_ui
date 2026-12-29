@@ -17,6 +17,40 @@ void main() {
     ),
   );
 
+  testWidgets('物理轴监听在禁用和恢复后复用；换主轴只让主通道跟随', (tester) async {
+    Widget build(Axis axis, bool cross) => host(
+      Scroll.single(
+        key: key,
+        scrollAxis: axis,
+        overflowX: cross,
+        overflowY: cross,
+        child: const SizedBox(width: 1400, height: 1800),
+      ),
+    );
+    await tester.pumpWidget(build(.vertical, true));
+    final state = key.currentState!;
+    final x = state.dimensionsListenableOf(.horizontal);
+    final y = state.dimensionsListenableOf(.vertical);
+    final main = state.dimensions;
+    expect(x.value!.max, 600);
+    expect(y.value!.max, 1200);
+    final seen = <double?>[];
+    x.addListener(() => seen.add(x.value?.max));
+    await tester.pumpWidget(build(.vertical, false));
+    expect(x.value, isNull);
+    expect(y.value, main.value);
+    await tester.pumpWidget(build(.vertical, false));
+    await tester.pumpWidget(build(.vertical, true));
+    await state.scrollTo(x: 188, y: 302);
+    await tester.pumpWidget(build(.horizontal, true));
+    expect(state.dimensionsListenableOf(.horizontal), same(x));
+    expect(state.dimensionsListenableOf(.vertical), same(y));
+    expect(state.dimensions, same(main));
+    expect(main.value, x.value);
+    expect(state.offset2D, const Offset(188, 302));
+    expect(seen, [null, 600]);
+  });
+
   testWidgets('最近 Scope 和 GlobalKey 同一身份，读取不订阅，不存在时给出诊断', (tester) async {
     var builds = 0;
     final inner = GlobalKey<ScrollState>();
@@ -69,7 +103,7 @@ void main() {
     await tester.pumpWidget(page(initial: 400));
     final state = key.currentState!;
     final offsets = <double>[];
-    final ranges = <ScrollDimensions?>[];
+    final ranges = <({double viewport, double min, double max})?>[];
     final channel = state.offsetListenable;
     channel.addListener(() => offsets.add(channel.value));
     state.dimensions.addListener(() => ranges.add(state.dimensions.value));

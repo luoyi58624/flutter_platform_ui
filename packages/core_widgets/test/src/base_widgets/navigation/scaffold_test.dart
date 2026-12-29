@@ -29,6 +29,66 @@ void main() {
     ),
   );
 
+  testWidgets('顶栏阴影只跟正文首层垂直位置，栏内、内嵌及水平方向互不干扰', (tester) async {
+    final top = GlobalKey<ScrollState>(), bottom = GlobalKey<ScrollState>();
+    final outer = GlobalKey<ScrollState>(), inner = GlobalKey<ScrollState>();
+    Widget section(GlobalKey<ScrollState> key) => SizedBox(
+      height: 60,
+      child: Scroll.single(key: key, child: const SizedBox(height: 800)),
+    );
+    final content = Scroll(
+      key: outer,
+      initialPixels: 50,
+      overflowX: true,
+      children: [
+        SizedBox(width: 500, child: section(inner)),
+        const SizedBox(width: 500, height: 1200),
+      ],
+    );
+    await tester.pumpWidget(page(.new(appBar: section(top), footer: section(bottom), body: content)));
+    final under = tester.state<ScaffoldState>(find.byType(Scaffold)).scrolledUnder;
+    expect(under.value, isTrue);
+    outer.currentState!.jumpTo(0);
+    expect(under.value, isFalse);
+    for (final key in [top, bottom, inner]) {
+      key.currentState!.jumpTo(60);
+      expect(under.value, isFalse);
+    }
+    await outer.currentState!.scrollTo(x: 50);
+    expect(under.value, isFalse);
+    outer.currentState!.jumpTo(80);
+    expect(under.value, isTrue);
+    await tester.pumpWidget(page(.new(body: body)));
+    await tester.pumpAndSettle();
+    expect(under.value, isFalse);
+  });
+
+  testWidgets('首行删除而尾部补齐，正文范围不变的锚点校正仍能收回阴影', (tester) async {
+    final key = GlobalKey<ScrollState>();
+    Widget content() => page(
+      .new(
+        body: Scroll(
+          key: key,
+          initialPixels: 80,
+          children: [VirtualList.builder(itemCount: 100, itemExtent: 40, itemBuilder: (_, _) => const SizedBox())],
+        ),
+      ),
+    );
+    await tester.pumpWidget(content());
+    final under = tester.state<ScaffoldState>(find.byType(Scaffold)).scrolledUnder;
+    final state = key.currentState!;
+    final max = state.maxScrollExtent;
+    expect(under.value, isTrue);
+    state
+      ..notifyItemsRemoved(0, 2)
+      ..notifyItemsInserted(98, 2);
+    await tester.pumpWidget(content());
+    await tester.pumpAndSettle();
+    expect(state.maxScrollExtent, max);
+    expect(state.offset, 0);
+    expect(under.value, isFalse);
+  });
+
   testWidgets('默认避让四边，关闭后恢复安全区信息且不重新挂载正文', (tester) async {
     final target = find.byWidget(body);
     await tester.pumpWidget(page(.new(body: body), insets: allSides));

@@ -186,8 +186,11 @@ void main() {
     final ranges = <Axis, double>{};
     await tester.pumpWidget(
       _host(
-        ScrollObserver(
-          onDimensions: (state, axis) => ranges[axis] = state.dimensionsOf(axis)!.max,
+        NotificationListener<ScrollMetricsNotification>(
+          onNotification: (n) {
+            if (n.depth == 0) ranges[n.metrics.axis] = n.metrics.maxScrollExtent;
+            return false;
+          },
           child: Table(controller: controller),
         ),
       ),

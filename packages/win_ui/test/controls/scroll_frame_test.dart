@@ -55,6 +55,93 @@ void main() {
     expect(t.takeException(), isNull);
   }
 
+  testWidgets('客户区独立替换等尺寸列表、撤掉副轴再变空，外轨解绑并归还占位', (t) async {
+    final first = GlobalKey<core.ScrollState>(), second = GlobalKey<core.ScrollState>();
+    final phase = ValueNotifier(0);
+    addTearDown(phase.dispose);
+    const empty = SizedBox.expand(key: ValueKey('empty'));
+    await t.pumpWidget(
+      stage(
+        WinScrollFrame(
+          child: ValueListenableBuilder(
+            valueListenable: phase,
+            builder: (_, i, _) => i == 3
+                ? empty
+                : core.Scroll.single(
+                    key: i == 0 ? first : second,
+                    overflowX: i != 2,
+                    child: const SizedBox(width: 700, height: 900),
+                  ),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(step('右'), findsOne);
+    await tap(t, '下');
+    expect(first.currentState!.offset, 24);
+    phase.value = 1;
+    await t.pumpAndSettle();
+    expect(first.currentState, isNull);
+    await tap(t, '右');
+    expect(second.currentState!.offset2D, const Offset(40, 0));
+    phase.value = 2;
+    await t.pumpAndSettle();
+    expect(step('右'), findsNothing);
+    expect(t.getSize(find.byKey(second)), const Size(293, 240));
+    await tap(t, '下');
+    expect(second.currentState!.offset, 24);
+    phase.value = 3;
+    await t.pumpAndSettle();
+    expect(step('下'), findsNothing);
+    expect(t.getSize(find.byWidget(empty)), const Size(310, 240));
+  });
+
+  testWidgets('GlobalKey 在等尺寸滚动框间移接，只有新框可操作同一 State', (t) async {
+    final key = GlobalKey<core.ScrollState>();
+    final list = core.Scroll.single(key: key, child: const SizedBox(height: 900));
+    Widget frames(bool right) => stage(
+      Row(
+        children: [
+          for (final side in [false, true])
+            Expanded(
+              child: WinScrollFrame(fixedTracks: const {.vertical}, child: side == right ? list : const SizedBox()),
+            ),
+        ],
+      ),
+    );
+    await t.pumpWidget(frames(false));
+    await t.pumpAndSettle();
+    final state = key.currentState!;
+    final first = t.getCenter(step('下'));
+    await t.pumpWidget(frames(true));
+    await t.pumpAndSettle();
+    expect(key.currentState, same(state));
+    expect(step('下'), findsOne);
+    expect(t.getCenter(step('下')).dx, first.dx + 155);
+    await tap(t, '下');
+    expect(state.offset, 24);
+  });
+
+  testWidgets('外层本库 Scroll 不会被框内的 SDK 尺寸通知误认成客户区', (t) async {
+    await t.pumpWidget(
+      stage(
+        core.Scroll(
+          children: [
+            SizedBox(
+              height: 140,
+              child: WinScrollFrame(child: ListView(children: const [SizedBox(height: 900)])),
+            ),
+            const SizedBox(height: 1200),
+          ],
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(step('下'), findsNothing);
+    expect(t.getSize(find.byType(ListView)), const Size(310, 140));
+  });
+
   testWidgets('原生滚动条：折线箭头、单像素留边、最短滑块与停用状态', (t) async {
     addTearDown(t.view.reset);
     final boundary = GlobalKey();

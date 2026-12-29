@@ -182,7 +182,9 @@ Builder(
 
 ### 监听内容尺寸与滚动位置
 
-`ScrollObserver` 只观察下一层滚动区，不接收内嵌列表的事件。`onScroll` 和 `onDimensions` 都接收滚动状态和发生变化的轴。下面只检查主轴，滚过 300 像素后显示回到顶部按钮。
+已知滚动区时，直接订阅 `state.offsetListenable`、`state.offset2DListenable` 或 `state.dimensions`。固定物理轴用 `state.dimensionsListenableOf(.horizontal)`，轴禁用时值为 null，恢复后不需要重订阅。尺寸记录包含 `viewport`、`min` 和 `max`。
+
+祖先可以用 Flutter 的两种通知：`ScrollNotification` 报告活动和位移，`ScrollMetricsNotification` 独立报告尺寸。下例只观察首层纵轴。内嵌视口每层让 `depth` 增加 1，副轴不额外计数。需要调用命令时，可在回调中通过 `Scroll.maybeOf(n.context!)` 取回本库的来源状态；混用 Flutter 列表时还需确认实际来源。布局夹断和锚点校正不是滚动命令，不会伪造 Update。
 
 ::: code-group
 
@@ -199,7 +201,7 @@ SizedBox(
 ```dart [Implementation]
 import 'package:core_widgets/base_widgets.dart' show Button;
 import 'package:core_widgets/cores.dart'
-    show Scroll, ScrollState, ScrollObserver, Stack;
+    show Scroll, ScrollState, Stack;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_hooks/flutter_hooks.dart'
     show HookWidget, useMemoized, useState;
@@ -215,17 +217,23 @@ class const Article({
     final key = useMemoized(GlobalKey<ScrollState>.new);
     final showTop = useState(false);
 
-    void update(ScrollState state, Axis axis) {
-      if (axis == state.axis) showTop.value = state.extentBefore > threshold;
+    bool update(int depth, ScrollMetrics metrics) {
+      if (depth == 0 && metrics.axis == .vertical) {
+        showTop.value = metrics.extentBefore > threshold;
+      }
+      return false;
     }
 
     return Stack(
       alignment: .bottomRight,
       children: [
-        ScrollObserver(
-          onScroll: update,
-          onDimensions: update,
-          child: Scroll.single(key: key, child: child),
+        NotificationListener<ScrollMetricsNotification>(
+          onNotification: (n) => update(n.depth, n.metrics),
+          child: NotificationListener<ScrollNotification>(
+            onNotification: (n) =>
+                n is ScrollUpdateNotification && update(n.depth, n.metrics),
+            child: Scroll.single(key: key, child: child),
+          ),
         ),
         if (showTop.value)
           Button(onTap: (_) => key.currentState?.scrollToStart(), child: 'Back to top'),

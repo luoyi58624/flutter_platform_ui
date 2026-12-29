@@ -76,7 +76,6 @@ export 'package:core_widgets/cores.dart'
         DivContextExt,
         Scroll,
         ScrollState,
-        ScrollDimensions,
         VirtualPaintOrder,
         ScrollPhysics,
         ClampScrollPhysics,

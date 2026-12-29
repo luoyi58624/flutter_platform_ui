@@ -21,6 +21,7 @@ import 'viewport.dart';
 import 'viewports/virtual/internal/render.dart' show RenderVirtualItems;
 
 part 'internal/host.dart';
+part 'internal/notifications.dart';
 part 'state.dart';
 part 'refresh/refresher.dart';
 part 'refresh/internal.dart';

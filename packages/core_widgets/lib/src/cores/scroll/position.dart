@@ -205,14 +205,31 @@ final class ScrollHostPosition extends ChangeNotifier {
   VoidCallback? _onStop;
   int _generation = 0;
 
+  /// 仅供包内延迟命令识别同轴接管；停止、用户输入或新定位都会使旧凭证失效。
+  @internal
+  int get generation => _generation;
+
   /// 行定位和像素运动互斥，新的输入或另一段的定位会撤销前一个请求。
   @internal
   VoidCallback? cancelRowRequest;
 
+  /// 本笔有效位移的起点，不包含测量时的静默校正。
+  double previousPixels = 0;
+
+  /// 仅真实输入改变用户方向，回弹、惯性和程序命令不伪造反向输入。
+  bool get userInput => isDirectDrag || isWheeling || _motion == .thumb;
+
+  bool _instant = false;
+
+  /// 立即跳转仍须唤醒轨道，但对外不制造一个瞬时的忙碌状态。
+  bool get moving => !_instant && isScrollingNotifier.value;
+
   /// 行定位和普通位移共用通知通道。等所有段完成校正、裁到视口行程后再发布一次。
   @internal
   void commitRowJump(double before) {
-    if (alive && (pixels - before).abs() > precisionErrorTolerance) notifyListeners();
+    if (!alive || (pixels - before).abs() <= precisionErrorTolerance) return;
+    previousPixels = before;
+    notifyListeners();
   }
 
   /// 主动定位代次，防止本帧旧锚覆盖用户刚发出的命令。
@@ -317,6 +334,7 @@ final class ScrollHostPosition extends ChangeNotifier {
     if (!target.isFinite || !alive) return 0;
     final value = bounce || !hasDimensions ? target : _bound(target);
     if (value != _pixels) {
+      previousPixels = _pixels;
       _pixels = value;
       notifyListeners();
     }
@@ -324,7 +342,7 @@ final class ScrollHostPosition extends ChangeNotifier {
   }
 
   /// 所有打断都使先前的 tick 和输入凭证失效；结束回调可能立即发起新命令。
-  int _begin(_ScrollMotion motion, {VoidCallback? onStop, bool keepChain = false}) {
+  int _begin(_ScrollMotion motion, {VoidCallback? onStop, bool keepChain = false, bool instant = false}) {
     cancelRowRequest?.call();
     final id = ++_generation;
     final previous = _onStop;
@@ -344,6 +362,7 @@ final class ScrollHostPosition extends ChangeNotifier {
     }
     final endWheel = _motion == .wheel && motion != .wheel;
     _motion = motion;
+    _instant = instant;
     if (endWheel) _WheelScrollChain.finish(this);
     previous?.call();
     chain?.end();
@@ -358,9 +377,11 @@ final class ScrollHostPosition extends ChangeNotifier {
   }
 
   /// 立即定位，自动停下正在进行的动作。非有限值或已卸载时忽略。
-  void jumpTo(double value) {
+  void jumpTo(double value) => _jump(value, .driven);
+
+  void _jump(double value, _ScrollMotion motion) {
     if (!alive || !value.isFinite) return;
-    final id = _begin(.driven);
+    final id = _begin(motion, instant: true);
     if (id != _generation) return;
     setPixels(value);
     if (id == _generation) stop();
@@ -463,7 +484,12 @@ final class ScrollHostPosition extends ChangeNotifier {
     final rest = _split(delta * _sign, .touchDrag);
     if (rest == 0 || !isDirectDrag) return;
     final excess = setPixels(pixels - physics.applyDrag(metrics, rest), bounce: physics.allowOverscroll);
-    if (isDirectDrag) _stretch?.drag(excess, viewportDimension);
+    if (!isDirectDrag || excess == 0) return;
+    if (_stretch case final effect?) {
+      effect.drag(excess, viewportDimension);
+    } else {
+      state.reportOverscroll(this, excess);
+    }
   }
 
   void _release(double speed, {required bool cancel, required double previous}) {
@@ -551,7 +577,7 @@ final class ScrollHostPosition extends ChangeNotifier {
   }
 
   /// 按逻辑像素立即移动，正值使偏移增大。不做滚轮事件的选轴或加速处理。
-  void pointerScroll(double delta) => jumpTo(pixels + delta);
+  void pointerScroll(double delta) => _jump(pixels + delta, .wheel);
 
   /// 取消仍在平滑执行的滚轮位移，不影响其他运动。
   @internal

@@ -6,8 +6,26 @@ import 'menus/menu.dart' show WinSelectionStyle;
 
 /// 只关闭框内直接子视口的浮动条；滚动行中的编辑器仍按自己的样式工作。
 class FrameScope extends InheritedWidget {
-  const FrameScope({super.key, required this.outer, required super.child});
+  const FrameScope({super.key, required this.owner, required this.outer, required super.child});
+  final BuildContext owner;
   final ScrollState? outer;
+
+  /// 识别框内的首层视口。固定装饰中的列表或 SDK Scrollable 也会送达 depth 0 的通知。
+  static ScrollState? source(BuildContext owner, ScrollMetricsNotification n) {
+    final context = n.context;
+    if (n.depth != 0 || !context.mounted) return null;
+    final scope = context.getInheritedWidgetOfExactType<FrameScope>();
+    if (scope == null || scope.owner != owner) return null;
+    final state = Scroll.maybeOf(context);
+    if (state == null || !state.mounted || state == scope.outer || Scroll.maybeOf(state.context) != scope.outer) {
+      return null;
+    }
+    if (context.findAncestorStateOfType<ScrollableState>() !=
+        state.context.findAncestorStateOfType<ScrollableState>()) {
+      return null;
+    }
+    return state;
+  }
 
   static bool hosts(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<FrameScope>();

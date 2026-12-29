@@ -134,6 +134,54 @@ void main() {
     await result;
   });
 
+  testWidgets('内层滚动区独自改变行程，不把当前焦点强行拉回对话框正文', (tester) async {
+    final context = await mount(tester);
+    final outer = GlobalKey<ScrollState>(), inner = GlobalKey<ScrollState>();
+    final focus = FocusNode();
+    final space = ValueNotifier(300.0);
+    addTearDown(focus.dispose);
+    addTearDown(space.dispose);
+    final result = M2Dialog.show<void>(
+      context,
+      builder: (_) => M2Dialog(
+        child: Scroll(
+          key: outer,
+          children: [
+            const SizedBox(height: 900),
+            SizedBox(
+              height: 100,
+              child: ValueListenableBuilder(
+                valueListenable: space,
+                builder: (_, height, _) => Scroll(
+                  key: inner,
+                  children: [
+                    SizedBox(height: height),
+                    Focus(focusNode: focus, child: const SizedBox(height: 32)),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    focus.requestFocus();
+    await tester.pumpAndSettle();
+    inner.currentState!.jumpTo(0);
+    outer.currentState!.jumpTo(0);
+    await tester.pumpAndSettle();
+    space.value = 600;
+    await tester.pumpAndSettle();
+    expect(focus.hasPrimaryFocus, isTrue);
+    expect(inner.currentState!.maxScrollExtent, 532);
+    expect(inner.currentState!.offset, 0);
+    expect(outer.currentState!.offset, 0);
+    Navigator.of(context).pop();
+    await tester.pumpAndSettle();
+    await result;
+  });
+
   testWidgets('根路由继承公共暗色主题，透明面板传递合成底色，实例样式及零海拔优先', (tester) async {
     final context = await mount(
       tester,
