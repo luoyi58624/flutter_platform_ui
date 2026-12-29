@@ -386,7 +386,9 @@ class RenderVirtualItems extends RenderBox
     if (!reordered && expected == count && appendOnly) return cross;
     return cross.remap(count, (index, key) {
       if (key != null) return source.slotForKey(key);
-      return !reordered && expected == count ? _shifted(index) : null;
+      // 分隔项属于间隔槽，不参与业务 Key 换序。增删按槽位迁移或丢弃，回窗后由新实测覆盖。
+      final gap = rowStride == 2 && index.isOdd;
+      return expected == count && (gap || !reordered) ? _shifted(index) : null;
     });
   }
 

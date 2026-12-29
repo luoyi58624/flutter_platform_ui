@@ -37,6 +37,49 @@ void main() {
     ),
   );
 
+  for (final remove in [false, true]) {
+    testWidgets('无关换序保留离窗分隔宽度，实测变窄或删除后回收 remove=$remove', (tester) async {
+      final ids = List.generate(100, (i) => i);
+      var width = 800.0;
+      Widget page() => host(
+        [
+          VirtualList.separated(
+            itemCount: ids.length,
+            findItemIndexCallback: (key) => ids.indexOf((key as ValueKey<int>).value),
+            itemBuilder: (_, i) => SizedBox(key: ValueKey(ids[i]), width: 300, height: 20),
+            separatorBuilder: (_, i) => SizedBox(key: ValueKey('gap$i'), width: ids[i] == 0 ? width : 300, height: 20),
+          ),
+        ],
+        height: 500,
+        overflow: true,
+      );
+      await tester.pumpWidget(page());
+      final scroll = key.currentState!;
+      (double, double) range() => (scroll.offset2D.dx, scroll.dimensionsOf(.horizontal)!.max);
+      await scroll.scrollTo(x: 250, y: 1800);
+      await tester.pump();
+      expect(range(), (250, 500));
+      ids[45] = 46;
+      ids[46] = 45;
+      await tester.pumpWidget(page());
+      expect(find.byKey(const ValueKey('gap0')), findsNothing);
+      expect(range(), (250, 500));
+      if (remove) {
+        scroll.notifyItemsRemoved(0, 1);
+        ids.removeAt(0);
+        await tester.pumpWidget(page());
+        expect(find.byKey(const ValueKey('gap0')), findsNothing);
+        expect(range(), (0, 0));
+      } else {
+        width = 400;
+        scroll.jumpTo(0);
+        await tester.pumpWidget(page());
+        expect(tester.getSize(find.byKey(const ValueKey('gap0'))).width, 400);
+        expect(range(), (100, 100));
+      }
+    });
+  }
+
   for (final axis in Axis.values) {
     for (final reverse in [false, true]) {
       testWidgets('远段预算越过零预算近段，不扩大邻段语义与开窗 $axis reverse=$reverse', (tester) async {
