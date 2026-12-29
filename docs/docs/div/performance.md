@@ -1,5 +1,12 @@
 # Div 性能测试
 
+<script setup>
+import { useData, withBase } from 'vitepress'
+import FlutterPreviewOnly from '../.vitepress/theme/FlutterPreviewOnly.vue'
+
+const { isDark } = useData()
+</script>
+
 ## 挂载性能：100 行
 
 点 Run，比较 100 行内容首次挂载的耗时。重跑几次，对比单个容器和组合按钮的差异。
@@ -31,14 +38,19 @@
 
 FPS 是整帧估算值，UI 和 Raster 是平均耗时。网页读数只适合在同一浏览器内对比；测应用里的表现，建议在同一台设备上用 `example` 的 Profile 模式。
 
-<flutter-preview name="divParticles">
+<FlutterPreviewOnly name="divParticles" />
 
-::: code-group
+## HTML 粒子压测
 
-<<< @/../lib/examples/div/particles.dart#usage [Usage]
+同样是小圆点碰壁反弹，默认暂停。**HTML** 每颗粒子用一个原生 HTML 节点，**Canvas** 则在同一张画布上逐颗画圆；两种画法共用同一套圆心和时钟，切换不会重播。
 
-<<< @/../lib/examples/div/particles.dart [Full example]
+和上面的 Flutter 版本对照时，选相同数量，一次只播放一个。这里的 **每帧 JS** 包含坐标计算和提交绘制，不等同于 Flutter 的 UI 或 Raster 耗时。
 
-:::
-
-</flutter-preview>
+<iframe
+  title="HTML 粒子动画压测"
+  :src="withBase('/examples/div/particles.html')"
+  :style="{ colorScheme: isDark ? 'dark' : 'light' }"
+  loading="lazy"
+  height="500"
+  style="display: block; width: 100%; border: 1px solid var(--vp-c-divider); border-radius: 12px"
+></iframe>

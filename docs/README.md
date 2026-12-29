@@ -54,3 +54,5 @@ npm --prefix docs run docs:dev
 ```
 
 `expanded` 表示默认展开源码。不要手改 `lib/preview.g.dart`、`.vitepress/el_docs.mjs`、`public/flutter/` 和 `.dart_tool/el_docs/`。
+
+只展示运行结果的压测可从 `.vitepress/theme/FlutterPreviewOnly.vue` 导入组件，写成 `<FlutterPreviewOnly name="divParticles" />`，不需要代码分组。它仍会检查预览 ID 是否存在、是否重复。

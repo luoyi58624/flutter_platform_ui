@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>HTML 粒子动画压测</title>
+<style>
+  :root {
+    --surface: #f0f5f7;
+    --panel: #fff;
+    --soft: #eaf2f4;
+    --line: #d6e5e9;
+    --ink: #13283a;
+    --muted: #506879;
+    --accent: #087d72;
+    --focus: #087d72;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface: #15222c;
+      --panel: #1a2a36;
+      --soft: #233944;
+      --line: #33505d;
+      --ink: #eaf5f9;
+      --muted: #b1c9d4;
+      --focus: #67ead1;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); background: var(--surface); font: 14px/1.4 system-ui, sans-serif; }
+  main { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100vh; min-height: 340px; gap: 12px; padding: 12px; }
+  .controls { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 12px; }
+  .toolbar, .actions, .modes { display: flex; align-items: center; gap: 8px; }
+  .toolbar { justify-content: space-between; flex-wrap: wrap; }
+  .actions { flex-wrap: wrap; max-width: 100%; }
+  .toolbar strong { font-size: 20px; font-variant-numeric: tabular-nums; }
+  .modes { gap: 2px; background: var(--soft); padding: 3px; border-radius: 10px; }
+  button { min-height: 38px; border: 0; border-radius: 7px; padding: 0 10px; background: var(--soft); color: var(--ink); font: inherit; font-weight: 650; cursor: pointer; }
+  button[aria-pressed="true"], #play { background: var(--accent); color: #fff; }
+  button:disabled { opacity: .5; cursor: default; }
+  :is(button, input):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  input { display: block; width: 100%; height: 32px; margin: 8px 0 0; accent-color: var(--focus); cursor: pointer; }
+  .limits { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
+  .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  .metric { display: grid; gap: 2px; background: var(--soft); border-radius: 8px; padding: 6px 8px; }
+  .metric span { font-size: 11px; color: var(--muted); }
+  .metric b { font-variant-numeric: tabular-nums; }
+  #field { position: relative; overflow: hidden; contain: strict; border: 7px solid #142a3c; border-radius: 16px; background: #091622; }
+  .layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .dot { position: absolute; top: 0; left: 0; border-radius: 50%; }
+</style>
+<main>
+  <div class="controls">
+    <div class="toolbar">
+      <strong><output id="particle-count" for="count">100</output> 个粒子</strong>
+      <div class="actions">
+        <div class="modes" role="group" aria-label="粒子绘制方式">
+          <button id="html" type="button" aria-pressed="true">HTML</button>
+          <button id="canvas" type="button" aria-pressed="false">Canvas</button>
+        </div>
+        <button id="play" type="button">Play</button>
+      </div>
+    </div>
+    <input id="count" aria-label="粒子数量" type="range" min="100" max="10000" value="100">
+    <div class="limits" aria-hidden="true"><span>100</span><span>10000</span></div>
+    <div class="metrics">
+      <div class="metric"><span>估算 FPS</span><b id="fps">—</b></div>
+      <div class="metric"><span>每帧 JS</span><b id="work">—</b></div>
+    </div>
+  </div>
+  <div id="field" aria-hidden="true">
+    <div class="layer" id="dom-layer"></div>
+    <canvas class="layer" id="canvas-layer" hidden></canvas>
+  </div>
+</main>
+<script type="module">
+  const slider = document.querySelector('#count')
+  const counter = document.querySelector('#particle-count')
+  const play = document.querySelector('#play')
+  const html = document.querySelector('#html')
+  const canvas = document.querySelector('#canvas')
+  const fps = document.querySelector('#fps')
+  const work = document.querySelector('#work')
+  const field = document.querySelector('#field')
+  const domLayer = document.querySelector('#dom-layer')
+  const canvasLayer = document.querySelector('#canvas-layer')
+  const ctx = canvasLayer.getContext('2d')
+  canvas.disabled = !ctx
+
+  const colors = ['#67ead1', '#5baefa', '#8295fa', '#f3b65f', '#e88ab4']
+  const seeds = []
+  const nodes = []
+  const born = new Float64Array(Number(slider.max))
+  const centers = new Float64Array(born.length * 2)
+  let randomState = 1703
+  let count = 0
+  let mode = 'html'
+  let width = 0
+  let height = 0
+  let elapsed = 0
+  let raf = null
+  let previous = null
+  let sampleMs = 0
+  let sampleFrames = 0
+  let workMs = 0
+
+  function random() {
+    randomState = (Math.imul(randomState, 1664525) + 1013904223) >>> 0
+    return randomState / 4294967296
+  }
+
+  function seed() {
+    return {
+      radius: 2 + 3 * random(),
+      color: colors[Math.floor(random() * colors.length)],
+      period: 7500 + Math.floor(random() * 10000),
+      xHalf: random() < .5 ? 25 : 50,
+      yHalf: random() < .5 ? 25 : 50,
+      xPhase: Math.floor(random() * 100),
+      yPhase: Math.floor(random() * 100),
+    }
+  }
+
+  // Mirror a triangle wave at both walls. Only this pass advances positions.
+  function reflect(phase, half) {
+    return 1 - Math.abs(phase % (2 * half) - half) / half
+  }
+
+  function solveCenters() {
+    for (let i = 0; i < count; i++) {
+      const { radius, period, xHalf, yHalf, xPhase, yPhase } = seeds[i]
+      const phase = (elapsed - born[i]) % period * 100 / period
+      centers[2 * i] = radius + Math.max(0, width - 2 * radius) * reflect(phase + xPhase, xHalf)
+      centers[2 * i + 1] = radius + Math.max(0, height - 2 * radius) * reflect(phase + yPhase, yHalf)
+    }
+  }
+
+  function paint() {
+    if (mode === 'html') {
+      for (let i = 0; i < count; i++) {
+        const { radius } = seeds[i]
+        nodes[i].style.transform = 'translate(' + (centers[2 * i] - radius) + 'px,' + (centers[2 * i + 1] - radius) + 'px)'
+      }
+    } else {
+      ctx.clearRect(0, 0, width, height)
+      for (let i = 0; i < count; i++) {
+        const { radius, color } = seeds[i]
+        ctx.fillStyle = color
+        ctx.beginPath()
+        ctx.arc(centers[2 * i], centers[2 * i + 1], radius, 0, 2 * Math.PI)
+        ctx.fill()
+      }
+    }
+  }
+
+  function matchNodes() {
+    while (nodes.length > count) nodes.pop().remove()
+    if (nodes.length === count) return
+    const added = document.createDocumentFragment()
+    while (nodes.length < count) {
+      const { radius, color } = seeds[nodes.length]
+      const dot = document.createElement('div')
+      dot.className = 'dot'
+      dot.style.width = dot.style.height = 2 * radius + 'px'
+      dot.style.backgroundColor = color
+      nodes.push(dot)
+      added.append(dot)
+    }
+    domLayer.append(added)
+  }
+
+  function resetSample(clear = true) {
+    sampleMs = sampleFrames = workMs = 0
+    if (clear) fps.textContent = work.textContent = '—'
+  }
+
+  function resize() {
+    width = field.clientWidth
+    height = field.clientHeight
+    if (ctx && width && height) {
+      const w = Math.round(width * devicePixelRatio)
+      const h = Math.round(height * devicePixelRatio)
+      if (canvasLayer.width !== w) canvasLayer.width = w
+      if (canvasLayer.height !== h) canvasLayer.height = h
+      ctx.setTransform(w / width, 0, 0, h / height, 0, 0)
+    }
+    solveCenters()
+    paint()
+  }
+
+  function setCount(next) {
+    for (let i = count; i < next; i++) {
+      seeds[i] ??= seed()
+      born[i] = elapsed
+    }
+    count = next
+    counter.value = String(next)
+    if (mode === 'html') matchNodes()
+    resetSample()
+    solveCenters()
+    paint()
+  }
+
+  function setMode(next) {
+    if (mode === next) return
+    mode = next
+    const dom = mode === 'html'
+    html.setAttribute('aria-pressed', String(dom))
+    canvas.setAttribute('aria-pressed', String(!dom))
+    domLayer.hidden = !dom
+    canvasLayer.hidden = dom
+    if (dom) {
+      matchNodes()
+    } else {
+      domLayer.replaceChildren()
+      nodes.length = 0
+    }
+    resetSample()
+    // Switching changes only the drawing, never the clock or the current centers.
+    paint()
+  }
+
+  function frame(now) {
+    const delta = previous === null ? 0 : now - previous
+    previous = now
+    elapsed += delta
+    const start = performance.now()
+    solveCenters()
+    paint()
+    if (delta > 0) {
+      sampleMs += delta
+      sampleFrames++
+      workMs += performance.now() - start
+      if (sampleMs >= 1000) {
+        fps.textContent = (1000 * sampleFrames / sampleMs).toFixed(1)
+        work.textContent = (workMs / sampleFrames).toFixed(2) + ' ms'
+        resetSample(false)
+      }
+    }
+    raf = requestAnimationFrame(frame)
+  }
+
+  play.addEventListener('click', () => {
+    previous = null
+    if (raf === null) {
+      resetSample()
+      play.textContent = 'Pause'
+      raf = requestAnimationFrame(frame)
+    } else {
+      cancelAnimationFrame(raf)
+      raf = null
+      play.textContent = 'Play'
+    }
+  })
+  slider.addEventListener('input', () => setCount(slider.valueAsNumber))
+  html.addEventListener('click', () => setMode('html'))
+  canvas.addEventListener('click', () => setMode('canvas'))
+  document.addEventListener('visibilitychange', () => {
+    previous = null
+    resetSample()
+  })
+  window.addEventListener('resize', resize)
+  new ResizeObserver(resize).observe(field)
+  resize()
+  setCount(slider.valueAsNumber)
+</script>

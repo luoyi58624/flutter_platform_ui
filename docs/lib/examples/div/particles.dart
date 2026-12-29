@@ -6,9 +6,5 @@ class ParticlesExample extends StatelessWidget {
   const ParticlesExample({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    // #region usage
-    return const ParticleBenchmark();
-    // #endregion usage
-  }
+  Widget build(BuildContext context) => const ParticleBenchmark();
 }

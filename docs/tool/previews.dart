@@ -60,11 +60,12 @@ const exampleIndex = [
   return (out..writeln('];')).toString();
 }
 
-/// Keep prose outside the Flutter font path and pair every preview with code.
+/// Keep prose outside the Flutter font path and validate source panels when shown.
 void _checkExamples(Set<String> ids) {
   final han = RegExp(r'\p{Script=Han}', unicode: true);
   final preview = RegExp(
-    r'<flutter-preview\s+name="([^"]+)"[^>]*>(.*?)</flutter-preview>',
+    r'<flutter-preview\s+name="([^"]+)"[^>]*>(.*?)</flutter-preview>'
+    r'|<FlutterPreviewOnly\s+name="([^"]+)"\s*/>',
     dotAll: true,
   );
   final code = RegExp(
@@ -111,10 +112,12 @@ void _checkExamples(Set<String> ids) {
         }
       }
       for (final match in preview.allMatches(page)) {
-        final id = match[1]!;
+        final id = match[1] ?? match[3]!;
         if (!ids.contains(id)) problem('${file.path}: unknown preview $id.');
         if (!used.add(id)) problem('${file.path}: duplicate preview $id.');
-        final body = match[2]!.trim();
+        final sourcePanel = match[2];
+        if (sourcePanel == null) continue;
+        final body = sourcePanel.trim();
         final tabs = tab.allMatches(body).map((t) => t[1]!).toList();
         if (!body.startsWith('::: code-group\n') ||
             !body.endsWith('\n:::') ||
