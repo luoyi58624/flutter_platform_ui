@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { withBase } from 'vitepress'
 
-type Entry = { text: string; link: string; description?: string; keywords?: string }
+type Entry = { text: string; link: string; description?: string; keywords?: string; topics?: { text: string }[] }
 const props = defineProps<{
   groups: { text: string; items: Entry[] }[]
   placeholder: string
@@ -14,7 +14,7 @@ const results = computed(() => {
   return props.groups.map(({ text, items }) => ({
     text,
     items: items.filter(item =>
-      [text, item.text, item.description, item.keywords].some(value => value?.toLowerCase().includes(term))
+      [text, item.text, item.description, item.keywords, item.topics?.map(t => t.text).join(' ')].some(value => value?.toLowerCase().includes(term))
     ),
   })).filter(group => group.items.length)
 })

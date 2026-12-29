@@ -23,7 +23,7 @@ class const ScrollBasic({super.key}) extends StatelessWidget {
                       ? const .new(0xffdceeff)
                       : const .new(0xffecf6ff),
                 ),
-                child: '第 $i 行',
+                child: 'Row $i',
               ),
           ],
         ),
@@ -45,7 +45,7 @@ class const ScrollBasic({super.key}) extends StatelessWidget {
                   color: const .new(0xff086457),
                   bgColor: const .new(0xffd8f5ed),
                 ),
-                child: '第 $i 列',
+                child: 'Col $i',
               ),
           ],
         ),

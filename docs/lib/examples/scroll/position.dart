@@ -25,9 +25,9 @@ class _PositionState extends State<ScrollPositionExample> {
       Wrap(
         spacing: 8,
         children: [
-          Jump(label: '回到开头', run: () => driver.jumpTo(0)),
+          Jump(label: 'Top', run: () => driver.jumpTo(0)),
           Jump(
-            label: '滚到末尾',
+            label: 'End',
             run: () => driver.animateTo(
               driver.position.maxScrollExtent,
               duration: const .new(milliseconds: 400),
@@ -46,7 +46,7 @@ class _PositionState extends State<ScrollPositionExample> {
               color: .new(0xff205694),
               bgColor: .new(0xffecf6ff),
             ),
-            child: [for (var i = 1; i <= 24; i++) '第 $i 段'].join('\n\n'),
+            child: [for (var i = 1; i <= 24; i++) 'Part $i'].join('\n\n'),
           ),
         ),
       ),

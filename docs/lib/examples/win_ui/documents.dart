@@ -2,7 +2,7 @@ import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:win_ui/win_ui.dart';
 
-/// 多文档页签与文本编辑。
+/// Keep independent editors in document tabs.
 class WinDocumentsExample extends StatefulWidget {
   const WinDocumentsExample({super.key});
 
@@ -33,7 +33,11 @@ class _WinDocumentsExampleState extends State<WinDocumentsExample> {
   @override
   Widget build(BuildContext context) => Column(
     children: [
-      WinSwitch(label: '自动换行', value: wrap, onChanged: (v) => setState(() => wrap = v)),
+      WinSwitch(
+        label: 'Wrap',
+        value: wrap,
+        onChanged: (v) => setState(() => wrap = v),
+      ),
       Expanded(
         child: WinDocumentTabs<int>(
           value: current,
@@ -44,13 +48,20 @@ class _WinDocumentsExampleState extends State<WinDocumentsExample> {
             for (final id in ids)
               .new(
                 value: id,
-                label: '笔记 $id',
-                child: WinTextEditor(key: ValueKey(id), wordWrap: wrap, placeholder: '开始记录…'),
+                label: 'Note $id',
+                child: WinTextEditor(
+                  key: ValueKey(id),
+                  wordWrap: wrap,
+                  placeholder: 'Start typing...',
+                ),
               ),
           ],
         ),
       ),
-      WinStatusBar(message: Text('共 ${ids.length} 篇笔记'), parts: [.new(66, Text('第 $current 篇'))]),
+      WinStatusBar(
+        message: Text('Notes: ${ids.length}'),
+        parts: [.new(66, Text('No. $current'))],
+      ),
     ],
   );
 }

@@ -6,7 +6,7 @@ import 'package:core_widgets/style.dart' show Style;
 import 'package:flutter/rendering.dart' show PipelineOwner, RenderProxyBox;
 
 // #region entry
-/// 只在独立应用入口安装事件根；网页的预览宿主已有 binding。
+/// Install the event root only in a standalone app.
 void main() {
   EventEngin.ensureInitialized();
   runApp(
@@ -18,7 +18,7 @@ void main() {
 // #endregion entry
 
 // #region host
-/// Widget 负责声明和替换回调，渲染对象负责命中和生命周期。
+/// The widget updates callbacks. The render object handles hits and lifecycle.
 class InputBox extends SingleChildRenderObjectWidget {
   const InputBox({super.key, required this.event, required super.child});
 
@@ -33,7 +33,7 @@ class InputBox extends SingleChildRenderObjectWidget {
   }
 }
 
-/// 一个接受不透明命中的普通 RenderProxyBox，不依赖 Div。
+/// An opaque RenderProxyBox independent of Div.
 class RenderInputBox extends RenderProxyBox {
   RenderInputBox(Event event) {
     input = .new(this, event);
@@ -64,7 +64,7 @@ class RenderInputBox extends RenderProxyBox {
 }
 // #endregion host
 
-/// 独立渲染示例直接把文字交给渲染盒，不为标签引入 Div 子树或额外的手势识别器。
+/// Paint the label without a Div subtree or another gesture recognizer.
 class const BoxLabel(
   final String text, {
   super.key,
@@ -88,7 +88,7 @@ class const BoxLabel(
 }
 
 // #region demo
-/// 点击坐标以自定义渲染盒的左上角为原点。
+/// Use the top left of the custom box as the origin.
 class HostExample extends StatefulWidget {
   const HostExample({super.key});
 
@@ -97,7 +97,7 @@ class HostExample extends StatefulWidget {
 }
 
 class _HostExampleState extends State<HostExample> {
-  String label = '点一下这里';
+  String label = 'Tap here';
 
   @override
   Widget build(BuildContext context) => Center(

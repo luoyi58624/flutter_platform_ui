@@ -2,7 +2,7 @@ import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:material2_ui/material2_ui.dart';
 
-/// 用滑块调整进度。
+/// Control progress with a slider.
 class M2ProgressExample extends StatefulWidget {
   const M2ProgressExample({super.key});
 
@@ -19,7 +19,7 @@ class _M2ProgressExampleState extends State<M2ProgressExample> {
     spacing: 12,
     children: [
       M2Progress.circle(value: value),
-      Text('完成 ${value.round()}%'),
+      Text('Done: ${value.round()}%'),
       M2Progress(value: value),
       M2Slider<double>(
         value: value,

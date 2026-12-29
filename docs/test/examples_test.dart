@@ -1,0 +1,194 @@
+import 'package:core_widgets/base_widgets.dart'
+    show Button, Switch, Preview, Input;
+import 'package:core_widgets/cores.dart'
+    show Div, Editable, EditableState, Scroll;
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:docs/preview.g.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material2_ui/material2_ui.dart' show M2Button;
+import 'package:win_ui/win_ui.dart' show WinToggleButton;
+
+void main() {
+  Finder label(String text) =>
+      find.byWidgetPredicate((w) => w is Div && w.child == text);
+
+  Future<void> show(WidgetTester tester, String id) async {
+    final entry = exampleIndex.singleWhere((e) => e.id == id);
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: .ltr,
+        child: Center(
+          child: SizedBox(
+            width: 232,
+            height: entry.preview.size!.height - 48,
+            child: KeyedSubtree(key: ValueKey(id), child: entry.build()),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tap(WidgetTester tester, String text) async {
+    await tester.tapAt(tester.getCenter(label(text).first));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('Open a popup, dismiss it, and guard manual opening', (
+    tester,
+  ) async {
+    await show(tester, 'popupAnchor');
+    await tap(tester, 'Departure');
+    expect(label('Sat 09:30 - Close'), findsOneWidget);
+    await tester.tapAt(
+      tester.getTopLeft(find.byType(WidgetsApp)) + const Offset(8, 8),
+    );
+    await tester.pumpAndSettle();
+    expect(label('Sat 09:30 - Close'), findsNothing);
+    await show(tester, 'popupManual');
+    await tap(tester, 'Details');
+    expect(label('Select a ticket first'), findsOneWidget);
+    await tap(tester, 'Select ticket');
+    await tap(tester, 'Details');
+    await tap(tester, 'Coach 2 - Close');
+    expect(label('Details'), findsOneWidget);
+  });
+
+  testWidgets('Select mounted paragraphs and clear the selection', (
+    tester,
+  ) async {
+    await show(tester, 'selectionDocument');
+    await tap(tester, 'All');
+    expect(label('No selection'), findsNothing);
+    await tap(tester, 'Clear');
+    expect(label('No selection'), findsOneWidget);
+  });
+
+  testWidgets('Prepend a note and jump back to the new first row', (
+    tester,
+  ) async {
+    await show(tester, 'scrollChanges');
+    final top = tester.getTopLeft(label('Note 60'));
+    await tester.drag(find.byType(Scroll), const .new(0, -124));
+    await tester.pumpAndSettle();
+    final before = tester.getTopLeft(label('Note 56').hitTestable());
+    await tap(tester, 'Insert');
+    expect(label('61 notes'), findsOneWidget);
+    expect(tester.getTopLeft(label('Note 56')), before);
+    await tap(tester, 'Top');
+    expect(tester.getTopLeft(label('Note 61')), top);
+    await tap(tester, 'Drop');
+    expect(label('60 notes'), findsOneWidget);
+  });
+
+  testWidgets('English calendar headers follow the selected month', (
+    tester,
+  ) async {
+    await show(tester, 'winRange');
+    expect(label('Mon'), findsOneWidget);
+    expect(label('Apr 2027'), findsOneWidget);
+    await tap(tester, 'Apr 2027');
+    expect(label('May'), findsOneWidget);
+    await tap(tester, 'May');
+    expect(label('May 2027'), findsOneWidget);
+  });
+
+  testWidgets('Switch a task dialog from expanded details to a decision', (
+    tester,
+  ) async {
+    await show(tester, 'winTask');
+    await tap(tester, 'Copy file');
+    await tap(tester, 'Details');
+    expect(label('From: USB'), findsWidgets);
+    await tap(tester, 'Less');
+    await tap(tester, 'Skip');
+    expect(label('Skip'), findsOneWidget);
+  });
+
+  testWidgets('Edit a draft, undo and switch to read only', (tester) async {
+    await show(tester, 'editDraft');
+    final editor = tester.state<EditableState>(find.byType(Editable));
+    final original = editor.text;
+    await tap(tester, 'All');
+    await tap(tester, 'Add');
+    expect(editor.text, 'See you Saturday!');
+    await tap(tester, 'Undo');
+    expect(editor.text, original);
+    await tap(tester, 'Read only');
+    expect(tester.widget<Editable>(find.byType(Editable)).readOnly, isTrue);
+  });
+
+  testWidgets('Raw and styled buttons and switches remain interactive', (
+    tester,
+  ) async {
+    await show(tester, 'baseButton');
+    await tester.tap(find.byType(Button));
+    await tester.pump();
+    expect(label('Press me (1)'), findsOneWidget);
+    await show(tester, 'baseButtonStates');
+    await tap(tester, 'Remove');
+    expect(label('Seats: 0 / 4'), findsOneWidget);
+    expect(tester.widget<Button>(find.byType(Button).first).disabled, isTrue);
+    await show(tester, 'baseSwitch');
+    await tap(tester, 'Off');
+    expect(label('On'), findsOneWidget);
+    await show(tester, 'baseSwitchTrack');
+    await tap(tester, 'Alerts');
+    expect(tester.widget<Switch>(find.byType(Switch).last).disabled, isTrue);
+    await show(tester, 'baseSwitchDrag');
+    await tester.tap(find.byType(Switch));
+    await tester.pump();
+    expect(label('...'), findsOneWidget);
+    await tester.pump(const .new(milliseconds: 700));
+    expect(label('...'), findsNothing);
+  });
+
+  testWidgets('Validate a booking, submit it and reset the receipt', (
+    tester,
+  ) async {
+    await show(tester, 'baseValidation');
+    await tap(tester, 'Reserve');
+    expect(label('No booking'), findsOneWidget);
+    await tester.tap(find.byType(Input));
+    await tester.pump();
+    tester.testTextInput.enterText('Alex');
+    await tester.pump();
+    await tap(tester, 'Reserve');
+    expect(label('Alex / 1'), findsOneWidget);
+    await tap(tester, 'Reset');
+    expect(label('No booking'), findsOneWidget);
+  });
+
+  testWidgets('Change a preview page and restore the transform', (
+    tester,
+  ) async {
+    await show(tester, 'baseCanvas');
+    final controller = tester.widget<Preview>(find.byType(Preview)).controller!;
+    await tap(tester, 'Zoom');
+    expect(controller.scale, closeTo(1.5, .01));
+    await tap(tester, 'Reset');
+    await tap(tester, 'Next');
+    expect(controller.index, 1);
+    expect(controller.scale, 1);
+  });
+
+  testWidgets('Brand examples update their own state', (tester) async {
+    await show(tester, 'm2Save');
+    await tester.tap(find.byType(M2Button).first);
+    await tester.pump();
+    expect(
+      tester.widget<M2Button>(find.byType(M2Button).first).loading,
+      isTrue,
+    );
+    await tester.pump(const .new(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(label('Version 1'), findsWidgets);
+    await show(tester, 'winActions');
+    await tester.tap(find.byType(WinToggleButton));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<WinToggleButton>(find.byType(WinToggleButton)).value,
+      isTrue,
+    );
+  });
+}

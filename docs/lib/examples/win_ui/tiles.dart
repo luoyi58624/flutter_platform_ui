@@ -2,7 +2,7 @@ import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:win_ui/win_ui.dart';
 
-/// 磁贴和快捷操作。
+/// Arrange tiles and quick actions.
 class WinTilesExample extends StatefulWidget {
   const WinTilesExample({super.key});
 
@@ -13,7 +13,7 @@ class WinTilesExample extends StatefulWidget {
 class _WinTilesExampleState extends State<WinTilesExample> {
   bool wifi = true;
   bool mute = false;
-  String page = '未打开应用';
+  String page = 'Desktop';
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -27,16 +27,16 @@ class _WinTilesExampleState extends State<WinTilesExample> {
           items: [
             .new(
               child: WinTileButton(
-                label: '日历',
+                label: 'Calendar',
                 child: const WinIcon(.calendar, size: 28),
-                onPressed: () => setState(() => page = '日历'),
+                onPressed: () => setState(() => page = 'Calendar'),
               ),
             ),
             .new(
               child: WinTileButton(
-                label: '邮件',
+                label: 'Mail',
                 child: const WinIcon(.message, size: 28),
-                onPressed: () => setState(() => page = '邮件'),
+                onPressed: () => setState(() => page = 'Mail'),
               ),
             ),
           ],
@@ -49,8 +49,18 @@ class _WinTilesExampleState extends State<WinTilesExample> {
               columns: 2,
               spacing: 4,
               children: [
-                WinQuickAction(icon: .wifi, label: '无线网络', value: wifi, onPressed: () => setState(() => wifi = !wifi)),
-                WinQuickAction(icon: .mute, label: '静音', value: mute, onPressed: () => setState(() => mute = !mute)),
+                WinQuickAction(
+                  icon: .wifi,
+                  label: 'Wi-Fi',
+                  value: wifi,
+                  onPressed: () => setState(() => wifi = !wifi),
+                ),
+                WinQuickAction(
+                  icon: .mute,
+                  label: 'Mute',
+                  value: mute,
+                  onPressed: () => setState(() => mute = !mute),
+                ),
               ],
             ),
           ),

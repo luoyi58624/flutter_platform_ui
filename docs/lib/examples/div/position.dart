@@ -3,13 +3,13 @@ import 'package:core_widgets/flutter_widgets.dart';
 
 import '../picker.dart';
 
-/// 切换对齐方式时，只改变 alignment。
+/// Only the alignment changes.
 class PositionExample extends StatelessWidget {
   const PositionExample({super.key});
 
   @override
   Widget build(BuildContext context) =>
-      Picker(const ['靠左', '居中', '靠右'], (index) {
+      Picker(const ['Left', 'Center', 'Right'], (index) {
         const positions = <Alignment>[.centerLeft, .center, .centerRight];
         return Div(
           style: .new(

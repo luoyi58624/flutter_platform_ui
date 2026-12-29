@@ -6,15 +6,9 @@ final rectangles = Row(
   mainAxisSize: .min,
   spacing: 16,
   children: [
-    // 纯色矩形
-    const Div(
-      style: .new(
-        width: 120,
-        height: 80,
-        bgColor: .new(0xFF409EFF),
-      ),
-    ),
-    // 加上圆角
+    // Fill
+    const Div(style: .new(width: 120, height: 80, bgColor: .new(0xFF409EFF))),
+    // Round the corners
     Div(
       style: .new(
         width: 120,
@@ -23,7 +17,7 @@ final rectangles = Row(
         borderRadius: .circular(16),
       ),
     ),
-    // 悬停或按住时，颜色和圆角一起变化
+    // Animate both fill and corners on hover or press.
     Div(
       style: .new(
         width: 120,
@@ -38,7 +32,4 @@ final rectangles = Row(
   ],
 );
 
-final active = Style(
-  bgColor: .new(0xFF805AD5),
-  borderRadius: .circular(40),
-);
+final active = Style(bgColor: .new(0xFF805AD5), borderRadius: .circular(40));

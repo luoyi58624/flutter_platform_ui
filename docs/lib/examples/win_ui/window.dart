@@ -2,7 +2,7 @@ import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:win_ui/win_ui.dart';
 
-/// 在任务栏恢复便笺窗口。
+/// Restore a note from the taskbar.
 class WinWindowExample extends StatefulWidget {
   const WinWindowExample({super.key});
 
@@ -16,10 +16,10 @@ class _WinWindowExampleState extends State<WinWindowExample> {
   void open() {
     manager.open(
       id: 'note',
-      title: '便笺',
+      title: 'Notes',
       size: const .new(330, 200),
       minimumSize: const .new(200, 120),
-      child: const WinTextEditor(wordWrap: true, placeholder: '在这里写便笺…'),
+      child: const WinTextEditor(wordWrap: true, placeholder: 'Type here...'),
     );
   }
 
@@ -41,7 +41,11 @@ class _WinWindowExampleState extends State<WinWindowExample> {
       ListenableBuilder(
         listenable: manager,
         builder: (_, _) => WinTaskbar(
-          leading: WinTaskButton(label: '打开便笺', onPressed: open, child: const WinIcon(.add)),
+          leading: WinTaskButton(
+            label: 'New note',
+            onPressed: open,
+            child: const WinIcon(.add),
+          ),
           tasks: [
             for (final window in manager.windows)
               WinTaskButton(

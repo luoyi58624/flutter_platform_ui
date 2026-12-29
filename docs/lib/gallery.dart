@@ -3,7 +3,7 @@ import 'package:material2_ui/material2_ui.dart';
 
 import 'preview.g.dart';
 
-/// 独立运行文档时按名称打开一个示例；目录只持有预览函数，不预先创建示例。
+/// Build only the selected example when opening a gallery route.
 class ExampleGallery extends StatelessWidget {
   const ExampleGallery({super.key});
 
@@ -12,7 +12,7 @@ class ExampleGallery extends StatelessWidget {
     debugShowCheckedModeBanner: false,
     title: 'Flutter Platform UI',
     color: const .new(0xff087565),
-    supportedLocales: const [.new('zh', 'CN')],
+    supportedLocales: const [.new('en', 'US')],
     localizationsDelegates: M2Components.localizationsDelegates,
     pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
       settings: settings,

@@ -1,6 +1,6 @@
 # Flutter Platform UI 文档
 
-[Material 2](docs/material2_ui/index.md) 和 [Windows](docs/win_ui/index.md) 的安装指南与组件示例，以及 [Div 视图](docs/div/index.md)、[EventEngin 事件引擎](docs/event/index.md) 和 [Scroll 滚动](docs/scroll/index.md) 的指南和 API 参考。VitePress 根目录在本包的 `docs/`，不是仓库里的 `docs/plans/`。
+[core_widgets](docs/core_widgets/index.md)、[material2_ui](docs/material2_ui/index.md)、[win_ui](docs/win_ui/index.md) 分别提供在线示例与同源代码。VitePress 根目录是本包下的 `docs/`。
 
 ## 运行
 
@@ -22,22 +22,23 @@ npm --prefix docs run docs:dev
 | `dart analyze lib test tool` | 检查预览、测试和文档工具 |
 | `flutter test --no-pub` | 运行预览交互回归 |
 | `flutter run` | 打开示例目录，点一个名称只运行这个示例。加 `--route /divPosition` 可直达对齐示例 |
-| `dart run tool/api.dart --check` | 核对示例目录和 API 页是否与源码一致 |
-| `dart run tool/api.dart --write` | 更新示例目录和 API 页，不覆盖手写指南 |
-| `npm --prefix docs run docs:build` | 先检查 API 同步，再编译 Flutter 预览和 VitePress |
-| `npm --prefix docs run docs:preview` | 预览 `docs/.vitepress/dist/` 静态产物 |
+| `dart run tool/previews.dart --check` | 检查示例目录、页面引用和示例用语 |
+| `dart run tool/previews.dart --write` | 由注解更新独立 Flutter 目录 |
+| `npm --prefix docs run docs:build` | 检查目录，编译 Flutter Web 预览和 VitePress |
+| `npm --prefix docs run docs:preview` | 预览 `docs/.vitepress/dist/` |
 
-## 修改公开 API 时
+## 添加示例
 
-1. 改动 Div、Div 的 Style、EventEngin、Scroll 或 PageView 相关声明时，给每个新增字段、方法和参数补上说明，包括默认行为、单位、可空语义和冲突条件。配置以使用它的模块为边界，不把其他组件的事件声明归入通用事件引擎。
-2. 在 [tool/api.dart](tool/api.dart) 给新导出分配参考页。工具解析 `core_widgets` 的实际导出和声明来源，也读取生成的复制方法、枚举和扩展。优先维护源码 `///`；没有本地注释的 SDK 覆写和合成成员才在 [tool/notes.dart](tool/notes.dart) 中补充。参考页不展开 Dart/Flutter 自带的全部继承成员。
-3. 运行 `dart run tool/api.dart --write`，审阅差异并一并提交。新增参数不能只改签名；需要解释交互规则的，同时改对应的手写页面和示例。构建检查不会替你验证文字语义。
-4. 示例写在 [lib/examples](lib/examples)，在 [lib/preview.dart](lib/preview.dart) 通过 `@Preview` 标记无必填参数的入口，页面用 `flutter-preview` 加 Dart 源码引用。在 [test/widget_test.dart](test/widget_test.dart) 验证用户能实际操作。滚动示例的控制器和操作回归在 [test/scroll_test.dart](test/scroll_test.dart)。独立输入根只在独立应用入口初始化，不能在已有 binding 的预览中重新安装。
-5. 增删或重命名示例后执行 `dart run tool/api.dart --write`。Flutter 目录和网页共用 `@Preview`，不要手改 `lib/preview.g.dart`。在 `lib/main.dart` 启动目录即可，不要把多个示例写进应用入口。
-6. 模块、教程和参考页在 [catalog.ts](docs/.vitepress/catalog.ts) 按用途归类，不向顶栏追加模块。组件总览和侧栏共用目录，[API 索引](docs/api/types.data.mts) 自动读取参考页的类型锚点。
+1. 在 [lib/examples](lib/examples) 相应目录写可操作的 Widget，在 [lib/preview.dart](lib/preview.dart) 用 `@Preview` 注册入口，复用所属包的应用环境。预览标题、界面、代码和源码注释都用英文，避免 Flutter Web 为示例额外加载中文字体。
+2. 在对应页面写一个标题、简短的中文操作提示和下面的预览块，直接引用实际运行的源码。`base_widgets` 先放无样式用法，再放定制样式。新增页面时同步 [catalog.ts](docs/.vitepress/catalog.ts)，顶栏、侧栏和包内搜索共用这份目录。
+3. 在 `docs/` 执行 `dart run tool/previews.dart --write` 和 `dart run tool/previews.dart --check`。补充 [交互测试](test/examples_test.dart)，并验证 [窄屏预览](test/widget_test.dart)。
 
-示例源码默认折叠。教程通常给第一个示例加上 `expanded`，例如 `<flutter-preview name="divBasic" expanded>`。性能测试等以操作为主的页面可以省略该属性。
+```md
+<flutter-preview name="baseButton" expanded>
 
-代码块固定使用 One Dark Pro。高亮在 [config.mts](docs/.vitepress/config.mts) 的 `markdown.theme` 配置，底色在 [style.css](docs/.vitepress/theme/style.css) 设置。`.vitepress/el_docs.mjs`、`public/flutter/` 和 `.dart_tool/el_docs/` 由工具维护，不手改、不提交。
+<<< @/../lib/examples/base_widgets/button.dart
 
-新增品牌示例时，在各自示例文件按需导入对应的工作区包。基础包不依赖文档包。
+</flutter-preview>
+```
+
+`expanded` 表示默认展开源码。不要手改 `lib/preview.g.dart`、`.vitepress/el_docs.mjs`、`public/flutter/` 和 `.dart_tool/el_docs/`。

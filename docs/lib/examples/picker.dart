@@ -1,7 +1,7 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 
-/// 每个示例独立记住自己的选项。只切换下方的内容，便于对比同一处样式。
+/// Change one setting while keeping the comparison in place.
 class Picker extends StatefulWidget {
   const Picker(this.labels, this.builder, {super.key});
 
@@ -33,10 +33,7 @@ class _PickerState extends State<Picker> {
                   fontSize: 13,
                   color: const .new(0xff28534c),
                   bgColor: const .new(0xffeaf1ef),
-                  padding: const .symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
+                  padding: const .symmetric(horizontal: 12, vertical: 8),
                   borderRadius: .circular(8),
                   onSelected: const .new(
                     color: .new(0xffffffff),

@@ -4,13 +4,13 @@ import 'package:core_widgets/style.dart';
 
 import '../picker.dart';
 
-/// 相同尺寸和文案，对比边框、渐变、阴影。
+/// Compare borders, gradients and shadows.
 class PaintExample extends StatelessWidget {
   const PaintExample({super.key});
 
   @override
   Widget build(BuildContext context) =>
-      Picker(const ['虚线框', '渐变', '阴影'], (index) {
+      Picker(const ['Dash', 'Blend', 'Shade'], (index) {
         return Div(
           style: .new(
             padding: const .symmetric(horizontal: 36, vertical: 20),
@@ -41,7 +41,7 @@ class PaintExample extends StatelessWidget {
                   ]
                 : null,
           ),
-          child: '周末通行证',
+          child: 'Weekend pass',
         );
       });
 }

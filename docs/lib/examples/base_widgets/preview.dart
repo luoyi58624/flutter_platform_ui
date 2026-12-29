@@ -1,0 +1,15 @@
+import 'package:core_widgets/base_widgets.dart' show Preview;
+import 'package:core_widgets/cores.dart' show Div;
+import 'package:core_widgets/flutter_widgets.dart';
+
+/// Swipe between plain pages.
+class const BasePreviewExample({super.key}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 144,
+    child: Preview(
+      itemCount: 4,
+      itemBuilder: (_, i) => Center(child: Div(child: 'Page ${i + 1} / 4')),
+    ),
+  );
+}

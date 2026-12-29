@@ -1,7 +1,7 @@
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:win_ui/win_ui.dart';
 
-/// 日历与时间字段。
+/// Combine a calendar with time fields.
 class WinAppointmentExample extends StatefulWidget {
   const WinAppointmentExample({super.key});
 
@@ -18,19 +18,31 @@ class _WinAppointmentExampleState extends State<WinAppointmentExample> {
     mainAxisSize: .min,
     spacing: 12,
     children: [
-      WinCalendar(value: day, rowHeight: 30, onChanged: (v) => setState(() => day = v)),
+      WinCalendar(
+        value: day,
+        rowHeight: 30,
+        onChanged: (v) => setState(() => day = v),
+      ),
       Wrap(
         spacing: 8,
         runSpacing: 8,
         children: [
           WinDatePicker(
             value: day,
+            confirmText: 'OK',
+            cancelText: 'Cancel',
+            placeholder: 'Date',
+            semanticLabel: 'Choose a date',
             onChanged: (v) {
               if (v != null) setState(() => day = v);
             },
           ),
           WinTimePicker(
             value: time,
+            confirmText: 'OK',
+            cancelText: 'Cancel',
+            placeholder: 'Time',
+            semanticLabel: 'Choose a time',
             minuteStep: 15,
             onChanged: (v) {
               if (v != null) setState(() => time = v);

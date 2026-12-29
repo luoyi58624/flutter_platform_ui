@@ -4,13 +4,10 @@ prev: false
 next: false
 ---
 
-<script setup>
-import Directory from '../.vitepress/theme/Directory.vue'
-import { catalog } from '../.vitepress/catalog'
-</script>
+# 选择组件包
 
-# 组件总览
+- [core_widgets](../core_widgets/)：从 Div、Scroll 和 Popup 开始，或给无样式的原始组件定制外观。
+- [material2_ui](../material2_ui/)：用 Material 2 组件搭建表单、页面导航和弹层。
+- [win_ui](../win_ui/)：试用 Windows 风格的控件、文档编辑器和窗口。
 
-按 UI 和用途浏览交互示例。输入包名或组件名（例如 `win_ui`、`M2Table`）可以直接筛选。底层类型的参数和回调见 [API 参考](../api/)。
-
-<Directory :groups="catalog" placeholder="搜索组件或用途，例如 WinTree、表单" />
+进入包后，可以按组件名称或用途筛选示例。

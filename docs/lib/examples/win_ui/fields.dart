@@ -2,7 +2,7 @@ import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:win_ui/win_ui.dart';
 
-/// 文件名、格式与质量。
+/// Choose a file name, format and quality.
 class WinFieldsExample extends StatefulWidget {
   const WinFieldsExample({super.key});
 
@@ -11,7 +11,7 @@ class WinFieldsExample extends StatefulWidget {
 }
 
 class _WinFieldsExampleState extends State<WinFieldsExample> {
-  String name = '封面';
+  String name = 'Cover';
   String format = 'jpg';
   num? quality = 85;
 
@@ -20,7 +20,12 @@ class _WinFieldsExampleState extends State<WinFieldsExample> {
     mainAxisSize: .min,
     spacing: 12,
     children: [
-      WinInput(value: name, placeholder: '文件名', clearable: true, onChanged: (v) => setState(() => name = v)),
+      WinInput(
+        value: name,
+        placeholder: 'Name',
+        clearable: true,
+        onChanged: (v) => setState(() => name = v),
+      ),
       WinComboBox<String>(
         value: format,
         options: const [
@@ -41,7 +46,9 @@ class _WinFieldsExampleState extends State<WinFieldsExample> {
         onChanged: (v) => setState(() => quality = v),
       ),
       Text(
-        name.isEmpty || quality == null ? '请补全导出选项' : '$name.$format · $quality%',
+        name.isEmpty || quality == null
+            ? 'Missing options'
+            : '$name.$format · $quality%',
         style: const .new(maxLines: 1, textOverflow: .ellipsis),
       ),
     ],

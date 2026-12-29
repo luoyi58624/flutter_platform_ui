@@ -2,7 +2,7 @@ import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:win_ui/win_ui.dart';
 
-/// 普通按钮、命令和连续操作。
+/// Compare standard buttons, commands and repeat actions.
 class WinButtonsExample extends StatefulWidget {
   const WinButtonsExample({super.key});
 
@@ -24,20 +24,37 @@ class _WinButtonsExampleState extends State<WinButtonsExample> {
         spacing: 10,
         children: [
           WinRepeatButton(
-            semanticLabel: '减少',
+            semanticLabel: 'Less',
             onPressed: copies > 1 ? () => setState(() => copies--) : null,
             child: const WinIcon(.remove),
           ),
-          Text('$copies 份'),
-          WinRepeatButton(semanticLabel: '增加', onPressed: () => setState(() => copies++), child: const WinIcon(.add)),
-          WinCommandButton(tooltip: '恢复一份', onPressed: () => setState(() => copies = 1), child: const WinIcon(.undo)),
+          Text('$copies'),
+          WinRepeatButton(
+            semanticLabel: 'More',
+            onPressed: () => setState(() => copies++),
+            child: const WinIcon(.add),
+          ),
+          WinCommandButton(
+            tooltip: 'Reset',
+            onPressed: () => setState(() => copies = 1),
+            child: const WinIcon(.undo),
+          ),
         ],
       ),
       WinTooltip(
-        message: '仅模拟提交，不会连接打印机',
-        child: WinButton(primary: true, child: '打印', onTap: (_) => setState(() => sent = copies)),
+        message: 'Demo only',
+        child: WinButton(
+          primary: true,
+          child: 'Print',
+          onTap: (_) => setState(() => sent = copies),
+        ),
       ),
-      if (sent != null) WinInfoBar('已提交 $sent 份', severity: .success, onClose: () => setState(() => sent = null)),
+      if (sent != null)
+        WinInfoBar(
+          'Sent: $sent',
+          severity: .success,
+          onClose: () => setState(() => sent = null),
+        ),
     ],
   );
 }

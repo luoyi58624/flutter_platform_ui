@@ -3,12 +3,12 @@ import 'package:core_widgets/flutter_widgets.dart';
 
 import '../picker.dart';
 
-/// 只改变这一块的主题，不动页面外观。
+/// Switch only this subtree to a dark theme.
 class ThemeExample extends StatelessWidget {
   const ThemeExample({super.key});
 
   @override
-  Widget build(BuildContext context) => Picker(const ['白天', '夜晚'], (index) {
+  Widget build(BuildContext context) => Picker(const ['Day', 'Night'], (index) {
     return ThemeModeProvider(
       data: .new(
         brightness: index == 0 ? .light : .dark,
@@ -26,8 +26,9 @@ class ThemeExample extends StatelessWidget {
           ),
         ),
         child: Builder(
-          builder: (context) =>
-              Div(child: Div.of(context).isDark ? '晚安，明天见。' : '早上好，今天晴。'),
+          builder: (context) => Div(
+            child: Div.of(context).isDark ? 'Good night.' : 'Sunny morning.',
+          ),
         ),
       ),
     );

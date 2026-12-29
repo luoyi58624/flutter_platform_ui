@@ -1,7 +1,7 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 
-/// 让读者对比单击等待、双击和长按的实际顺序。
+/// Compare the order of single taps, double taps and long presses.
 class TapExample extends StatefulWidget {
   const TapExample({super.key});
 
@@ -10,7 +10,7 @@ class TapExample extends StatefulWidget {
 }
 
 class _TapExampleState extends State<TapExample> {
-  String action = '点一下，试试看';
+  String action = 'Try a tap';
   int taps = 0, doubles = 0, holds = 0;
 
   @override
@@ -27,22 +27,22 @@ class _TapExampleState extends State<TapExample> {
       ),
       event: .new(
         cursor: SystemMouseCursors.click,
-        onTapDown: (_) => setState(() => action = '按下'),
-        onTapUp: (_) => setState(() => action = '松开'),
-        onTapCancel: (_) => setState(() => action = '已取消'),
+        onTapDown: (_) => setState(() => action = 'Down'),
+        onTapUp: (_) => setState(() => action = 'Up'),
+        onTapCancel: (_) => setState(() => action = 'Cancelled'),
         onTap: (_) => setState(() {
-          action = '单击';
+          action = 'Tap';
           taps++;
         }),
         onDoubleTap: (_) => setState(() {
-          action = '双击';
+          action = 'Double';
           doubles++;
         }),
         onLongPress: (_) => setState(() {
-          action = '长按';
+          action = 'Hold';
           holds++;
         }),
-        onSecondaryTap: (_) => setState(() => action = '鼠标右键'),
+        onSecondaryTap: (_) => setState(() => action = 'Right click'),
       ),
       child: Column(
         mainAxisSize: .min,
@@ -52,7 +52,7 @@ class _TapExampleState extends State<TapExample> {
             style: const .new(fontSize: 20, fontWeight: .bold),
             child: action,
           ),
-          Div(child: '单击 $taps 次   ·   双击 $doubles 次   ·   长按 $holds 次'),
+          Div(child: 'Tap $taps  /  Two $doubles  /  Hold $holds'),
         ],
       ),
     ),

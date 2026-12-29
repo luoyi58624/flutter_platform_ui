@@ -28,8 +28,8 @@ class _AxesState extends State<ScrollAxes> {
       Wrap(
         spacing: 8,
         children: [
-          Jump(label: '向右 1 列', run: () => x.jumpTo(x.offset + 96)),
-          Jump(label: '向下 1 行', run: () => y.jumpTo(y.offset + 44)),
+          Jump(label: 'Right', run: () => x.jumpTo(x.offset + 96)),
+          Jump(label: 'Down', run: () => y.jumpTo(y.offset + 44)),
         ],
       ),
       // #region axes

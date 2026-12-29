@@ -2,6 +2,60 @@ import 'package:core_widgets/cores.dart' show Div;
 import 'package:flutter/widget_previews.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 
+import 'examples/base_widgets/badge.dart';
+import 'examples/base_widgets/button.dart';
+import 'examples/base_widgets/button_expand.dart';
+import 'examples/base_widgets/button_group.dart';
+import 'examples/base_widgets/button_multi.dart';
+import 'examples/base_widgets/button_states.dart';
+import 'examples/base_widgets/canvas.dart';
+import 'examples/base_widgets/card.dart';
+import 'examples/base_widgets/choices.dart';
+import 'examples/base_widgets/dialog.dart';
+import 'examples/base_widgets/drawer.dart';
+import 'examples/base_widgets/dropdown.dart';
+import 'examples/base_widgets/folders.dart';
+import 'examples/base_widgets/form.dart';
+import 'examples/base_widgets/groups.dart';
+import 'examples/base_widgets/input.dart';
+import 'examples/base_widgets/levels.dart';
+import 'examples/base_widgets/list.dart';
+import 'examples/base_widgets/menu.dart';
+import 'examples/base_widgets/multi_select.dart';
+import 'examples/base_widgets/navigation.dart';
+import 'examples/base_widgets/number.dart';
+import 'examples/base_widgets/picker.dart';
+import 'examples/base_widgets/preview.dart';
+import 'examples/base_widgets/range.dart';
+import 'examples/base_widgets/schedule.dart';
+import 'examples/base_widgets/select.dart';
+import 'examples/base_widgets/skeleton.dart';
+import 'examples/base_widgets/slider.dart';
+import 'examples/base_widgets/switch.dart';
+import 'examples/base_widgets/switch_drag.dart';
+import 'examples/base_widgets/switch_track.dart';
+import 'examples/base_widgets/table.dart';
+import 'examples/base_widgets/tabs.dart';
+import 'examples/base_widgets/tags.dart';
+import 'examples/base_widgets/textarea.dart';
+import 'examples/base_widgets/tooltip.dart';
+import 'examples/base_widgets/tree.dart';
+import 'examples/base_widgets/validation.dart';
+import 'examples/base_widgets/watermark.dart';
+import 'examples/cores/anchor.dart';
+import 'examples/cores/bars.dart';
+import 'examples/cores/box.dart';
+import 'examples/cores/changes.dart';
+import 'examples/cores/directions.dart';
+import 'examples/cores/document.dart';
+import 'examples/cores/draft.dart';
+import 'examples/cores/fields.dart';
+import 'examples/cores/inline.dart';
+import 'examples/cores/manual.dart';
+import 'examples/cores/pointer.dart';
+import 'examples/cores/presence.dart';
+import 'examples/cores/selection.dart';
+import 'examples/cores/start.dart';
 import 'examples/div/basic.dart';
 import 'examples/div/breakpoint.dart';
 import 'examples/div/button.dart';
@@ -29,22 +83,35 @@ import 'examples/event/tap.dart';
 import 'examples/event/wheel.dart';
 import 'examples/host.dart';
 import 'examples/material2_ui/buttons.dart';
+import 'examples/material2_ui/cards.dart';
+import 'examples/material2_ui/checks.dart';
 import 'examples/material2_ui/choices.dart';
+import 'examples/material2_ui/dialog.dart';
 import 'examples/material2_ui/feedback.dart';
+import 'examples/material2_ui/fields.dart';
+import 'examples/material2_ui/filters.dart';
 import 'examples/material2_ui/form.dart';
+import 'examples/material2_ui/menu_list.dart';
 import 'examples/material2_ui/menus.dart';
 import 'examples/material2_ui/navigation.dart';
 import 'examples/material2_ui/overlays.dart';
 import 'examples/material2_ui/picker.dart';
 import 'examples/material2_ui/progress.dart';
+import 'examples/material2_ui/quantity.dart';
+import 'examples/material2_ui/range.dart';
+import 'examples/material2_ui/save.dart';
 import 'examples/material2_ui/schedule.dart';
+import 'examples/material2_ui/segments.dart';
 import 'examples/material2_ui/select.dart';
 import 'examples/material2_ui/settings.dart';
 import 'examples/material2_ui/start.dart';
+import 'examples/material2_ui/tab_state.dart';
 import 'examples/material2_ui/table.dart';
 import 'examples/material2_ui/tabs.dart';
+import 'examples/material2_ui/theme.dart';
 import 'examples/material2_ui/toolbar.dart';
 import 'examples/material2_ui/tree.dart';
+import 'examples/material2_ui/variants.dart';
 import 'examples/scroll/axes.dart';
 import 'examples/scroll/basic.dart';
 import 'examples/scroll/editor.dart';
@@ -60,190 +127,222 @@ import 'examples/scroll/refresh.dart';
 import 'examples/scroll/single.dart';
 import 'examples/scroll/table.dart';
 import 'examples/scroll/tiles.dart';
+import 'examples/win_ui/actions.dart';
 import 'examples/win_ui/appearance.dart';
 import 'examples/win_ui/appointment.dart';
 import 'examples/win_ui/buttons.dart';
 import 'examples/win_ui/color.dart';
+import 'examples/win_ui/commands.dart';
 import 'examples/win_ui/details.dart';
 import 'examples/win_ui/dialogs.dart';
 import 'examples/win_ui/documents.dart';
 import 'examples/win_ui/fields.dart';
+import 'examples/win_ui/fields_more.dart';
 import 'examples/win_ui/files.dart';
+import 'examples/win_ui/flyout.dart';
+import 'examples/win_ui/keys.dart';
+import 'examples/win_ui/lists.dart';
+import 'examples/win_ui/magnifier.dart';
 import 'examples/win_ui/menus.dart';
+import 'examples/win_ui/modes.dart';
 import 'examples/win_ui/navigation.dart';
 import 'examples/win_ui/options.dart';
+import 'examples/win_ui/pager.dart';
 import 'examples/win_ui/progress.dart';
+import 'examples/win_ui/range.dart';
+import 'examples/win_ui/rating.dart';
+import 'examples/win_ui/rebar.dart';
+import 'examples/win_ui/rich.dart';
 import 'examples/win_ui/search.dart';
+import 'examples/win_ui/simple_combo.dart';
+import 'examples/win_ui/sliders.dart';
+import 'examples/win_ui/sort.dart';
+import 'examples/win_ui/spectrum.dart';
 import 'examples/win_ui/start.dart';
+import 'examples/win_ui/task.dart';
 import 'examples/win_ui/tiles.dart';
 import 'examples/win_ui/window.dart';
+import 'examples/win_ui/workspace.dart';
+import 'examples/win_ui/zoom.dart';
 
-/// 窄屏等比例缩小，始终让三个矩形并排显示。
-@Preview(name: '矩形、圆角与动画', group: 'Div', size: .new(640, 144))
+/// Shapes and motion.
+@Preview(name: 'Shapes and motion', group: 'Div', size: .new(640, 144))
 Widget divBasic() => Center(
   child: FittedBox(fit: .scaleDown, child: rectangles),
 );
 
-/// 对比三种按钮的常态、悬停和按压效果。
-@Preview(name: '实体按钮、边框按钮、文本按钮', group: 'Div', size: .new(640, 136))
+/// Button surfaces.
+@Preview(name: 'Button surfaces', group: 'Div', size: .new(640, 136))
 Widget divButton() => const ButtonExample();
 
-/// 保持宽高不变，调整文字的位置。
-@Preview(name: '左对齐、居中、右对齐', group: 'Div', size: .new(640, 184))
+/// Alignment.
+@Preview(name: 'Alignment', group: 'Div', size: .new(640, 224))
 Widget divPosition() => const PositionExample();
 
-/// 对比边框内外的间距。
-@Preview(name: '内边距和外边距', group: 'Div', size: .new(640, 184))
+/// Padding and margin.
+@Preview(name: 'Padding and margin', group: 'Div', size: .new(640, 224))
 Widget divSpacing() => const SpacingExample();
 
-/// 指定行数，省略放不下的文字。
-@Preview(name: '长文省略', group: 'Div', size: .new(640, 226))
+/// Text overflow.
+@Preview(name: 'Text overflow', group: 'Div', size: .new(640, 260))
 Widget divOverflow() => const OverflowExample();
 
-/// 在一行文字中突出数字，或将它另起一行。
-@Preview(name: '文字、混排和组件', group: 'Div', size: .new(640, 184))
+/// Rich content.
+@Preview(name: 'Rich content', group: 'Div', size: .new(640, 240))
 Widget divContent() => const ContentExample();
 
-/// 点击后更新数字。
-@Preview(name: '签到计数', group: 'Div', size: .new(640, 128))
+/// Check in.
+@Preview(name: 'Check in', group: 'Div', size: .new(640, 128))
 Widget divLive() => const LiveTextExample();
 
-/// 按住时变淡，松手后切换关注状态。
-@Preview(name: '关注与取消关注', group: 'Div', size: .new(640, 128))
+/// Follow.
+@Preview(name: 'Follow', group: 'Div', size: .new(640, 128))
 Widget divChoice() => const ChoiceExample();
 
-/// 对比按钮禁用前后的点击效果。
-@Preview(name: '禁用购物袋按钮', group: 'Div', size: .new(640, 156))
+/// Disable an action.
+@Preview(name: 'Disable an action', group: 'Div', size: .new(640, 184))
 Widget divDisabled() => const DisabledExample();
 
-/// 切换同一张通行证的外观。
-@Preview(name: '边框、渐变和阴影', group: 'Div', size: .new(640, 180))
+/// Borders, gradients and shadows.
+@Preview(
+  name: 'Borders, gradients and shadows',
+  group: 'Div',
+  size: .new(640, 216),
+)
 Widget divPaint() => const PaintExample();
 
-/// 只让卡片使用深色主题。
-@Preview(name: '日间和夜间模式', group: 'Div', size: .new(640, 160))
+/// Day and night.
+@Preview(name: 'Day and night', group: 'Div', size: .new(640, 194))
 Widget divTheme() => const ThemeExample();
 
-/// 根据卡片宽度缩短路线说明。
-@Preview(name: '根据宽度切换内容', group: 'Div', size: .new(640, 168))
+/// Container breakpoints.
+@Preview(name: 'Container breakpoints', group: 'Div', size: .new(640, 168))
 Widget divBreakpoint() => const BreakpointExample();
 
-/// 平滑改变进度条的宽度和颜色。
-@Preview(name: '进度条动画', group: 'Div', size: .new(640, 132))
+/// Progress transition.
+@Preview(name: 'Progress transition', group: 'Div', size: .new(640, 132))
 Widget divProgress() => const ProgressExample();
 
-/// 对比绕中心和绕左边旋转。
-@Preview(name: '旋转票根', group: 'Div', size: .new(640, 196))
+/// Transform origin.
+@Preview(name: 'Transform origin', group: 'Div', size: .new(640, 226))
 Widget divTransform() => const TransformExample();
 
-/// 在同一个节点上比较当前帧和过渡目标。
-@Preview(name: '读取当前帧与目标', group: 'Div', size: .new(640, 120))
+/// Read a live node.
+@Preview(name: 'Read a live node', group: 'Div', size: .new(640, 120))
 Widget divElement() => const ElementExample();
 
-/// 同一个目标值分别交给 Flutter 和独立渲染节点。外层只负责接入预览环境的输入路径。
-@Preview(name: '独立解析和渲染', group: 'Div', size: .new(640, 156))
+/// Standalone rendering.
+@Preview(name: 'Standalone rendering', group: 'Div', size: .new(640, 156))
 Widget divEngines() => const Div(
   event: .new(behavior: .deferToChild),
   child: EnginesExample(),
 );
 
-/// 点击开始测试，对照 Flutter 基础组件与 Div 的 100 行挂载耗时。
-@Preview(name: '挂载性能：100 行', group: 'Div', size: .new(640, 256))
+/// Mount 100 rows.
+@Preview(name: 'Mount 100 rows', group: 'Div', size: .new(640, 256))
 Widget divPerformance() => const PerformanceExample();
 
-/// 预览使用现有 Flutter binding；外层 Div 只提供输入路径，点击由 RenderInputBox 接收。
-@Preview(name: '点击查看坐标', group: 'EventEngin', size: .new(640, 148))
+/// Enter and leave.
+@Preview(name: 'Enter and leave', group: 'Div', size: .new(640, 254))
+Widget divPresence() => const CoreExample(child: PresenceExample());
+
+/// Tap coordinates.
+@Preview(name: 'Tap coordinates', group: 'EventEngin', size: .new(640, 148))
 Widget eventHost() => const Div(
   event: .new(behavior: .deferToChild),
   child: HostExample(),
 );
 
-/// 显示点击、连击和长按的计数。
-@Preview(name: '单击、双击与长按', group: 'EventEngin', size: .new(640, 160))
+/// Tap, double tap and hold.
+@Preview(
+  name: 'Tap, double tap and hold',
+  group: 'EventEngin',
+  size: .new(640, 160),
+)
 Widget eventTap() => const TapExample();
 
-/// 跟随指针标出鼠标位置。
-@Preview(name: '跟随鼠标', group: 'EventEngin', size: .new(640, 166))
+/// Pointer tracking.
+@Preview(name: 'Pointer tracking', group: 'EventEngin', size: .new(640, 166))
 Widget eventHover() => const HoverExample();
 
-/// 比较内外层收到的点击次数。
-@Preview(name: '按钮和卡片分别计数', group: 'EventEngin', size: .new(640, 196))
+/// Event bubbling.
+@Preview(name: 'Event bubbling', group: 'EventEngin', size: .new(640, 236))
 Widget eventPropagation() => const PropagationExample();
 
-/// 用回车键、空格键和鼠标激活同一个按钮。
-@Preview(name: '用键盘点击按钮', group: 'EventEngin', size: .new(640, 124))
+/// Keyboard activation.
+@Preview(name: 'Keyboard activation', group: 'EventEngin', size: .new(640, 124))
 Widget eventKeyboard() => const KeyboardExample();
 
-/// 在画板内移动贴纸。
-@Preview(name: '自由拖动', group: 'EventEngin', size: .new(640, 196))
+/// Drag a sticker.
+@Preview(name: 'Drag a sticker', group: 'EventEngin', size: .new(640, 196))
 Widget eventDrag() => const DragExample();
 
-/// 同一笔位移由两层按需使用。
-@Preview(name: '拖动接力', group: 'EventEngin', size: .new(640, 200))
+/// Share a drag.
+@Preview(name: 'Share a drag', group: 'EventEngin', size: .new(640, 232))
 Widget eventRelay() => const RelayExample();
 
-/// 向上或向下滚动可以调整进度。
-@Preview(name: '滚轮调节进度', group: 'EventEngin', size: .new(640, 164))
+/// Wheel input.
+@Preview(name: 'Wheel input', group: 'EventEngin', size: .new(640, 164))
 Widget eventWheel() => const WheelExample();
 
-/// 双指改变标签大小和角度。
-@Preview(name: '双指缩放与旋转', group: 'EventEngin', size: .new(640, 264))
+/// Pinch and rotate.
+@Preview(name: 'Pinch and rotate', group: 'EventEngin', size: .new(640, 296))
 Widget eventScale() => const ScaleExample();
 
-/// 上下滚，左右滚。
-@Preview(name: '上下滚，左右滚', group: 'Scroll', size: .new(640, 288))
+/// Vertical and horizontal.
+@Preview(name: 'Vertical and horizontal', group: 'Scroll', size: .new(640, 288))
 Widget scrollBasic() => const ScrollBasic();
 
-/// 正文短时收缩，长时滚动。
-@Preview(name: '短文与长文', group: 'Scroll', size: .new(640, 296))
+/// Short and long content.
+@Preview(name: 'Short and long content', group: 'Scroll', size: .new(640, 296))
 Widget scrollSingle() => const ScrollSingle();
 
-/// 同一组内容，比较安卓触边拉伸与 iOS 回弹。
-@Preview(name: '拉伸与回弹', group: 'Scroll', size: .new(640, 284))
+/// Stretch and bounce.
+@Preview(name: 'Stretch and bounce', group: 'Scroll', size: .new(640, 284))
 Widget scrollPhysics() => const ScrollPhysicsExample();
 
-/// 定位到开头和末尾。
-@Preview(name: '定位到开头和末尾', group: 'Scroll', size: .new(640, 286))
+/// Jump and animate.
+@Preview(name: 'Jump and animate', group: 'Scroll', size: .new(640, 286))
 Widget scrollPosition() => const ScrollPositionExample();
 
-/// 十万行，按行号跳转。
-@Preview(name: '十万行，按行号跳转', group: 'Scroll', size: .new(640, 348))
+/// Jump to row 90000.
+@Preview(name: 'Jump to row 90000', group: 'Scroll', size: .new(640, 348))
 Widget scrollList() => const ScrollList();
 
-/// 标题和高低不同的段落。
-@Preview(name: '标题和高低不同的段落', group: 'Scroll', size: .new(640, 304))
+/// Mixed heights.
+@Preview(name: 'Mixed heights', group: 'Scroll', size: .new(640, 304))
 Widget scrollMixed() => const ScrollMixed();
 
-/// 等高网格和瀑布流。
-@Preview(name: '等高网格和瀑布流', group: 'Scroll', size: .new(640, 348))
+/// Grid and masonry.
+@Preview(name: 'Grid and masonry', group: 'Scroll', size: .new(640, 348))
 Widget scrollTiles() => const ScrollTiles();
 
-/// 复用分组标题和普通行。
-@Preview(name: '复用分组标题和普通行', group: 'Scroll', size: .new(640, 294))
+/// Recycle by type.
+@Preview(name: 'Recycle by type', group: 'Scroll', size: .new(640, 294))
 Widget scrollRecycle() => const ScrollRecycle();
 
-/// 横看列，竖看行。
-@Preview(name: '横看列，竖看行', group: 'Scroll', size: .new(640, 352))
+/// Two axes.
+@Preview(name: 'Two axes', group: 'Scroll', size: .new(640, 352))
 Widget scrollAxes() => const ScrollAxes();
 
-/// 长行与自动换行。
-@Preview(name: '长行与自动换行', group: 'Scroll', size: .new(640, 354))
+/// Wrap long lines.
+@Preview(name: 'Wrap long lines', group: 'Scroll', size: .new(640, 354))
 Widget scrollEditor() => const ScrollEditor();
 
-/// 固定表头和第一列。
-@Preview(name: '固定表头和第一列', group: 'Scroll', size: .new(640, 338))
+/// Pinned rows and columns.
+@Preview(name: 'Pinned rows and columns', group: 'Scroll', size: .new(640, 338))
 Widget scrollTable() => const ScrollTable();
 
-/// 下拉刷新。
-@Preview(name: '下拉刷新', group: 'Scroll', size: .new(640, 308))
+/// Pull to refresh.
+@Preview(name: 'Pull to refresh', group: 'Scroll', size: .new(640, 308))
 Widget scrollRefresh() => const ScrollRefresh();
 
-/// 整页翻动。
-@Preview(name: '整页翻动', group: 'Scroll', size: .new(640, 282))
+/// Paging.
+@Preview(name: 'Paging', group: 'Scroll', size: .new(640, 282))
 Widget scrollPages() => const ScrollPages();
 
-/// 先收起标题，再滚动列表。
-@Preview(name: '先收起标题，再滚动列表', group: 'Scroll', size: .new(640, 306))
+/// Nested scrolling.
+@Preview(name: 'Nested scrolling', group: 'Scroll', size: .new(640, 306))
 Widget scrollNested() => const ScrollNested();
 
 /// Compare ListView and VirtualList with the same fixed-height rows.
@@ -262,56 +361,446 @@ Widget scrollListPerformance() => const ScrollPerformance.list();
 )
 Widget scrollGridPerformance() => const ScrollPerformance.grid();
 
-/// 第一个 Material 2 按钮。
-@Preview(name: '第一个 Material 2 按钮', group: 'Material 2', size: .new(640, 184))
+/// Scrollbar modes.
+@Preview(name: 'Scrollbar modes', group: 'Scroll', size: .new(640, 314))
+Widget scrollBars() => const CoreExample(child: ScrollBarsExample());
+
+/// Insert and remove without a jump.
+@Preview(
+  name: 'Insert and remove without a jump',
+  group: 'Scroll',
+  size: .new(640, 360),
+)
+Widget scrollChanges() => const CoreExample(child: ScrollChangesExample());
+
+/// First Div.
+@Preview(name: 'First Div', group: 'Core', size: .new(640, 160))
+Widget coreStart() => const CoreExample();
+
+/// Anchor and dismiss.
+@Preview(name: 'Anchor and dismiss', group: 'Popup', size: .new(640, 276))
+Widget popupAnchor() => const CoreExample(child: AnchorExample());
+
+/// Pointer coordinates.
+@Preview(name: 'Pointer coordinates', group: 'Popup', size: .new(640, 286))
+Widget popupPointer() => const CoreExample(child: PointerExample());
+
+/// Manual controls.
+@Preview(name: 'Manual controls', group: 'Popup', size: .new(640, 306))
+Widget popupManual() => const CoreExample(child: ManualPopupExample());
+
+/// Compare placement and alignment.
+@Preview(
+  name: 'Compare placement and alignment',
+  group: 'Popup',
+  size: .new(640, 400),
+)
+Widget popupDirections() => const CoreExample(child: DirectionsExample());
+
+/// Select across blocks.
+@Preview(name: 'Select across blocks', group: 'Selection', size: .new(640, 278))
+Widget selectionText() => const CoreExample(child: SelectTextExample());
+
+/// Select and copy.
+@Preview(name: 'Select and copy', group: 'Selection', size: .new(640, 328))
+Widget selectionDocument() => const CoreExample(child: DocumentExample());
+
+/// Marquee selection.
+@Preview(name: 'Marquee selection', group: 'Selection', size: .new(640, 250))
+Widget selectionBox() => const CoreExample(child: BoxExample());
+
+/// Single-line fields.
+@Preview(name: 'Single-line fields', group: 'Editable', size: .new(640, 290))
+Widget editFields() => const CoreExample(child: EditFieldsExample());
+
+/// Draft history.
+@Preview(name: 'Draft history', group: 'Editable', size: .new(640, 332))
+Widget editDraft() => const CoreExample(child: DraftExample());
+
+/// Inline tags.
+@Preview(name: 'Inline tags', group: 'Editable', size: .new(640, 226))
+Widget editInline() => const CoreExample(child: InlineExample());
+
+/// A button without a skin.
+@Preview(
+  name: 'A button without a skin',
+  group: 'Base widgets',
+  size: .new(640, 136),
+)
+Widget baseButton() => const CoreExample(child: BaseButtonExample());
+
+/// Primary, outline and disabled actions.
+@Preview(
+  name: 'Primary, outline and disabled actions',
+  group: 'Base widgets',
+  size: .new(640, 240),
+)
+Widget baseButtonStates() =>
+    const CoreExample(child: BaseButtonStatesExample());
+
+/// Disclosure with a custom child.
+@Preview(
+  name: 'Disclosure with a custom child',
+  group: 'Base widgets',
+  size: .new(640, 232),
+)
+Widget baseButtonExpand() =>
+    const CoreExample(child: BaseButtonExpandExample());
+
+/// A text-only switch.
+@Preview(
+  name: 'A text-only switch',
+  group: 'Base widgets',
+  size: .new(640, 132),
+)
+Widget baseSwitch() => const CoreExample(child: BaseSwitchExample());
+
+/// Paint the track and label together.
+@Preview(
+  name: 'Paint the track and label together',
+  group: 'Base widgets',
+  size: .new(640, 210),
+)
+Widget baseSwitchTrack() => const CoreExample(child: BaseSwitchTrackExample());
+
+/// Drag to preview and wait for confirmation.
+@Preview(
+  name: 'Drag to preview and wait for confirmation',
+  group: 'Base widgets',
+  size: .new(640, 184),
+)
+Widget baseSwitchDrag() => const CoreExample(child: BaseSwitchDragExample());
+
+/// Commands and single selection.
+@Preview(
+  name: 'Commands and single selection',
+  group: 'Base widgets',
+  size: .new(640, 212),
+)
+Widget baseButtonGroup() => const CoreExample(child: BaseButtonGroupExample());
+
+/// Limit multiple selections and style each item.
+@Preview(
+  name: 'Limit multiple selections and style each item',
+  group: 'Base widgets',
+  size: .new(640, 242),
+)
+Widget baseButtonMulti() => const CoreExample(child: BaseButtonMultiExample());
+
+/// Radio, checkbox and toggle tag.
+@Preview(
+  name: 'Radio, checkbox and toggle tag',
+  group: 'Base widgets',
+  size: .new(640, 198),
+)
+Widget baseChoices() => const CoreExample(child: BaseChoicesExample());
+
+/// Single choice and limited checkboxes.
+@Preview(
+  name: 'Single choice and limited checkboxes',
+  group: 'Base widgets',
+  size: .new(640, 238),
+)
+Widget baseGroups() => const CoreExample(child: BaseGroupsExample());
+
+/// Removable tags and a mixed checkbox.
+@Preview(
+  name: 'Removable tags and a mixed checkbox',
+  group: 'Base widgets',
+  size: .new(640, 224),
+)
+Widget baseTags() => const CoreExample(child: BaseTagsExample());
+
+/// Bind a plain input and echo its value.
+@Preview(
+  name: 'Bind a plain input and echo its value',
+  group: 'Base widgets',
+  size: .new(640, 168),
+)
+Widget baseInput() => const CoreExample(child: BaseInputExample());
+
+/// Compose a short note and clear it.
+@Preview(
+  name: 'Compose a short note and clear it',
+  group: 'Base widgets',
+  size: .new(640, 260),
+)
+Widget baseTextarea() => const CoreExample(child: BaseTextareaExample());
+
+/// Number stepper with a unit and bounds.
+@Preview(
+  name: 'Number stepper with a unit and bounds',
+  group: 'Base widgets',
+  size: .new(640, 160),
+)
+Widget baseNumber() => const CoreExample(child: BaseNumberExample());
+
+/// Bind a field by name.
+@Preview(
+  name: 'Bind a field by name',
+  group: 'Base widgets',
+  size: .new(640, 206),
+)
+Widget baseForm() => const CoreExample(child: BaseFormExample());
+
+/// Validate, submit and reset a booking.
+@Preview(
+  name: 'Validate, submit and reset a booking',
+  group: 'Base widgets',
+  size: .new(640, 344),
+)
+Widget baseValidation() => const CoreExample(child: BaseValidationExample());
+
+/// Read a slider without a skin.
+@Preview(
+  name: 'Read a slider without a skin',
+  group: 'Base widgets',
+  size: .new(640, 182),
+)
+Widget baseSlider() => const CoreExample(child: BaseSliderExample());
+
+/// Range with steps, ticks and custom thumbs.
+@Preview(
+  name: 'Range with steps, ticks and custom thumbs',
+  group: 'Base widgets',
+  size: .new(640, 196),
+)
+Widget baseRange() => const CoreExample(child: BaseRangeExample());
+
+/// Vertical sliders with independent levels.
+@Preview(
+  name: 'Vertical sliders with independent levels',
+  group: 'Base widgets',
+  size: .new(640, 286),
+)
+Widget baseLevels() => const CoreExample(child: BaseLevelsExample());
+
+/// Plain single choice.
+@Preview(
+  name: 'Plain single choice',
+  group: 'Base widgets',
+  size: .new(640, 262),
+)
+Widget baseSelect() => const CoreExample(child: BaseSelectExample());
+
+/// Search and select up to two places.
+@Preview(
+  name: 'Search and select up to two places',
+  group: 'Base widgets',
+  size: .new(640, 368),
+)
+Widget baseMultiSelect() => const CoreExample(child: BaseMultiSelectExample());
+
+/// Link two columns and skip unavailable choices.
+@Preview(
+  name: 'Link two columns and skip unavailable choices',
+  group: 'Base widgets',
+  size: .new(640, 290),
+)
+Widget basePicker() => const CoreExample(child: BasePickerExample());
+
+/// Limit dates and round time slots.
+@Preview(
+  name: 'Limit dates and round time slots',
+  group: 'Base widgets',
+  size: .new(640, 510),
+)
+Widget baseSchedule() => const CoreExample(child: BaseScheduleExample());
+
+/// Plain card and list items.
+@Preview(
+  name: 'Plain card and list items',
+  group: 'Base widgets',
+  size: .new(640, 199),
+)
+Widget baseList() => const CoreExample(child: BaseListExample());
+
+/// Group settings with dividers and selected rows.
+@Preview(
+  name: 'Group settings with dividers and selected rows',
+  group: 'Base widgets',
+  size: .new(640, 336),
+)
+Widget baseCard() => const CoreExample(child: BaseCardExample());
+
+/// Numeric, text and dot badges.
+@Preview(
+  name: 'Numeric, text and dot badges',
+  group: 'Base widgets',
+  size: .new(640, 198),
+)
+Widget baseBadge() => const CoreExample(child: BaseBadgeExample());
+
+/// Keep loaded content under a skeleton.
+@Preview(
+  name: 'Keep loaded content under a skeleton',
+  group: 'Base widgets',
+  size: .new(640, 262),
+)
+Widget baseSkeleton() => const CoreExample(child: BaseSkeletonExample());
+
+/// A watermark over interactive content.
+@Preview(
+  name: 'A watermark over interactive content',
+  group: 'Base widgets',
+  size: .new(640, 252),
+)
+Widget baseWatermark() => const CoreExample(child: BaseWatermarkExample());
+
+/// Bare tabs with a disabled item.
+@Preview(
+  name: 'Bare tabs with a disabled item',
+  group: 'Base widgets',
+  size: .new(640, 224),
+)
+Widget baseTabs() => const CoreExample(child: BaseTabsExample());
+
+/// Scaffold with a top bar and bottom navigation.
+@Preview(
+  name: 'Scaffold with a top bar and bottom navigation',
+  group: 'Base widgets',
+  size: .new(640, 312),
+)
+Widget baseNavigation() => const CoreExample(child: BaseNavigationExample());
+
+/// Expand branches with plain tree rows.
+@Preview(
+  name: 'Expand branches with plain tree rows',
+  group: 'Base widgets',
+  size: .new(640, 236),
+)
+Widget baseTree() => const CoreExample(child: BaseTreeExample());
+
+/// Styled tree with expand and collapse controls.
+@Preview(
+  name: 'Styled tree with expand and collapse controls',
+  group: 'Base widgets',
+  size: .new(640, 312),
+)
+Widget baseFolders() => const CoreExample(child: BaseFoldersExample());
+
+/// Sort and select rows with custom cells.
+@Preview(
+  name: 'Sort and select rows with custom cells',
+  group: 'Base widgets',
+  size: .new(640, 296),
+)
+Widget baseTable() => const CoreExample(child: BaseTableExample());
+
+/// Hover hints and click menus.
+@Preview(
+  name: 'Hover hints and click menus',
+  group: 'Base widgets',
+  size: .new(640, 268),
+)
+Widget baseTooltip() => const CoreExample(child: BaseTooltipExample());
+
+/// Dropdown panel with a speech bubble.
+@Preview(
+  name: 'Dropdown panel with a speech bubble',
+  group: 'Base widgets',
+  size: .new(640, 286),
+)
+Widget baseDropdown() => const CoreExample(child: BaseDropdownExample());
+
+/// Share a command list with a context menu.
+@Preview(
+  name: 'Share a command list with a context menu',
+  group: 'Base widgets',
+  size: .new(640, 346),
+)
+Widget baseMenu() => const CoreExample(child: BaseMenuExample());
+
+/// Return a value from a plain dialog.
+@Preview(
+  name: 'Return a value from a plain dialog',
+  group: 'Base widgets',
+  size: .new(640, 244),
+)
+Widget baseDialog() => const CoreExample(child: BaseDialogExample());
+
+/// Choose from a bottom drawer and confirm.
+@Preview(
+  name: 'Choose from a bottom drawer and confirm',
+  group: 'Base widgets',
+  size: .new(640, 350),
+)
+Widget baseDrawer() => const CoreExample(child: BaseDrawerExample());
+
+/// Swipe between plain pages.
+@Preview(
+  name: 'Swipe between plain pages',
+  group: 'Base widgets',
+  size: .new(640, 218),
+)
+Widget basePreview() => const CoreExample(child: BasePreviewExample());
+
+/// Zoom, rotate and reset a paged canvas.
+@Preview(
+  name: 'Zoom, rotate and reset a paged canvas',
+  group: 'Base widgets',
+  size: .new(640, 332),
+)
+Widget baseCanvas() => const CoreExample(child: BaseCanvasExample());
+
+/// First Material button.
+@Preview(
+  name: 'First Material button',
+  group: 'Material 2',
+  size: .new(640, 184),
+)
 Widget m2Start() => const M2StartExample();
 
-/// 选择份数与加入清单。
-@Preview(name: '选择份数与加入清单', group: 'Material 2', size: .new(640, 274))
+/// Add to cart.
+@Preview(name: 'Add to cart', group: 'Material 2', size: .new(640, 274))
 Widget m2Buttons() => const M2StartExample(child: M2ButtonsExample());
 
-/// 卡片里的通知设置。
-@Preview(name: '卡片里的通知设置', group: 'Material 2', size: .new(640, 324))
+/// Notification settings.
+@Preview(
+  name: 'Notification settings',
+  group: 'Material 2',
+  size: .new(640, 324),
+)
 Widget m2Settings() => const M2StartExample(child: M2SettingsExample());
 
-/// 报名表的校验与提交。
-@Preview(name: '报名表的校验与提交', group: 'Material 2', size: .new(640, 406))
+/// Validate a form.
+@Preview(name: 'Validate a form', group: 'Material 2', size: .new(640, 406))
 Widget m2Form() => const M2StartExample(child: M2FormExample());
 
-/// 单选、多选与标签筛选。
-@Preview(name: '单选、多选与标签筛选', group: 'Material 2', size: .new(640, 410))
+/// Choice controls.
+@Preview(name: 'Choice controls', group: 'Material 2', size: .new(640, 410))
 Widget m2Choices() => const M2StartExample(child: M2ChoicesExample());
 
-/// 搜索城市与多选交通方式。
-@Preview(name: '搜索城市与多选交通方式', group: 'Material 2', size: .new(640, 398))
+/// Search and select.
+@Preview(name: 'Search and select', group: 'Material 2', size: .new(640, 398))
 Widget m2Select() => const M2StartExample(child: M2SelectExample());
 
-/// 省市联动。
-@Preview(name: '省市联动', group: 'Material 2', size: .new(640, 376))
+/// Linked columns.
+@Preview(name: 'Linked columns', group: 'Material 2', size: .new(640, 376))
 Widget m2Picker() => const M2StartExample(child: M2PickerExample());
 
-/// 预约日期与时间。
-@Preview(name: '预约日期与时间', group: 'Material 2', size: .new(640, 570))
+/// Schedule a visit.
+@Preview(name: 'Schedule a visit', group: 'Material 2', size: .new(640, 570))
 Widget m2Schedule() => const M2StartExample(child: M2ScheduleExample());
 
-/// 用滑块调整进度。
-@Preview(name: '用滑块调整进度', group: 'Material 2', size: .new(640, 256))
+/// Progress and slider.
+@Preview(name: 'Progress and slider', group: 'Material 2', size: .new(640, 256))
 Widget m2Progress() => const M2StartExample(child: M2ProgressExample());
 
-/// 勾选文件与按大小排序。
-@Preview(name: '勾选文件与按大小排序', group: 'Material 2', size: .new(640, 338))
+/// Sort and select.
+@Preview(name: 'Sort and select', group: 'Material 2', size: .new(640, 338))
 Widget m2Table() => const M2StartExample(child: M2TableExample());
 
-/// 展开项目目录。
-@Preview(name: '展开项目目录', group: 'Material 2', size: .new(640, 322))
+/// Project tree.
+@Preview(name: 'Project tree', group: 'Material 2', size: .new(640, 322))
 Widget m2Tree() => const M2StartExample(child: M2TreeExample());
 
-/// 顶栏、底栏和页面切换。
-@Preview(name: '顶栏、底栏和页面切换', group: 'Material 2', size: .new(640, 318))
+/// Page navigation.
+@Preview(name: 'Page navigation', group: 'Material 2', size: .new(640, 318))
 Widget m2Navigation() => const M2StartExample(child: M2NavigationExample());
 
-/// 两页正文高度不同，固定预览的顶部，避免切换时页签随内容重新居中。
-@Preview(name: '草稿与预览', group: 'Material 2', size: .new(640, 306))
+/// Draft and preview.
+@Preview(name: 'Draft and preview', group: 'Material 2', size: .new(640, 306))
 Widget m2Tabs() => const M2StartExample(
   child: Div(
     style: .new(alignment: .topCenter),
@@ -319,87 +808,359 @@ Widget m2Tabs() => const M2StartExample(
   ),
 );
 
-/// 用菜单管理文件。
-@Preview(name: '用菜单管理文件', group: 'Material 2', size: .new(640, 384))
+/// File actions.
+@Preview(name: 'File actions', group: 'Material 2', size: .new(640, 384))
 Widget m2Menus() => const M2StartExample(child: M2MenusExample());
 
-/// 浮动工具栏与自定义面板。
-@Preview(name: '浮动工具栏与自定义面板', group: 'Material 2', size: .new(640, 298))
+/// Floating toolbar.
+@Preview(name: 'Floating toolbar', group: 'Material 2', size: .new(640, 298))
 Widget m2Toolbar() => const M2StartExample(child: M2ToolbarExample());
 
-/// 短提示与可撤销消息。
-@Preview(name: '短提示与可撤销消息', group: 'Material 2', size: .new(640, 314))
+/// Messages and undo.
+@Preview(name: 'Messages and undo', group: 'Material 2', size: .new(640, 314))
 Widget m2Feedback() => const M2StartExample(child: M2FeedbackExample());
 
-/// 从抽屉选择并确认。
-@Preview(name: '从抽屉选择并确认', group: 'Material 2', size: .new(640, 418))
+/// Drawer and confirmation.
+@Preview(
+  name: 'Drawer and confirmation',
+  group: 'Material 2',
+  size: .new(640, 418),
+)
 Widget m2Overlays() => const M2StartExample(child: M2OverlaysExample());
 
-/// 第一个 Windows 按钮。
-@Preview(name: '第一个 Windows 按钮', group: 'Windows', size: .new(640, 184))
+/// Button variants and semantic colors.
+@Preview(
+  name: 'Button variants and semantic colors',
+  group: 'Material 2',
+  size: .new(640, 400),
+)
+Widget m2Variants() => const M2StartExample(child: M2VariantsExample());
+
+/// Loading, disabled and full-width buttons.
+@Preview(
+  name: 'Loading, disabled and full-width buttons',
+  group: 'Material 2',
+  size: .new(640, 236),
+)
+Widget m2Save() => const M2StartExample(child: M2SaveExample());
+
+/// Style a live text sample with a multi-select group.
+@Preview(
+  name: 'Style a live text sample with a multi-select group',
+  group: 'Material 2',
+  size: .new(640, 232),
+)
+Widget m2Filters() => const M2StartExample(child: M2FiltersExample());
+
+/// Outlined, raised and selectable cards.
+@Preview(
+  name: 'Outlined, raised and selectable cards',
+  group: 'Material 2',
+  size: .new(640, 306),
+)
+Widget m2Cards() => const M2StartExample(child: M2CardsExample());
+
+/// Prefixes, password visibility and text limits.
+@Preview(
+  name: 'Prefixes, password visibility and text limits',
+  group: 'Material 2',
+  size: .new(640, 380),
+)
+Widget m2Fields() => const M2StartExample(child: M2FieldsExample());
+
+/// Numeric precision and live totals.
+@Preview(
+  name: 'Numeric precision and live totals',
+  group: 'Material 2',
+  size: .new(640, 220),
+)
+Widget m2Quantity() => const M2StartExample(child: M2QuantityExample());
+
+/// Select all with a mixed state.
+@Preview(
+  name: 'Select all with a mixed state',
+  group: 'Material 2',
+  size: .new(640, 282),
+)
+Widget m2Checks() => const M2StartExample(child: M2ChecksExample());
+
+/// Range selection and buffered playback.
+@Preview(
+  name: 'Range selection and buffered playback',
+  group: 'Material 2',
+  size: .new(640, 262),
+)
+Widget m2Range() => const M2StartExample(child: M2RangeExample());
+
+/// Independent picker columns with a disabled option.
+@Preview(
+  name: 'Independent picker columns with a disabled option',
+  group: 'Material 2',
+  size: .new(640, 310),
+)
+Widget m2Segments() => const M2StartExample(child: M2SegmentsExample());
+
+/// Custom dialog footer and return values.
+@Preview(
+  name: 'Custom dialog footer and return values',
+  group: 'Material 2',
+  size: .new(640, 352),
+)
+Widget m2Dialog() => const M2StartExample(child: M2DialogExample());
+
+/// Grouped menu with nested commands.
+@Preview(
+  name: 'Grouped menu with nested commands',
+  group: 'Material 2',
+  size: .new(640, 326),
+)
+Widget m2MenuList() => const M2StartExample(child: M2MenuListExample());
+
+/// Preserve or recreate the inactive tab.
+@Preview(
+  name: 'Preserve or recreate the inactive tab',
+  group: 'Material 2',
+  size: .new(640, 362),
+)
+Widget m2TabState() => const M2StartExample(child: M2TabStateExample());
+
+/// Local primary color.
+@Preview(name: 'Local primary color', group: 'Material 2', size: .new(640, 320))
+Widget m2Theme() => const M2StartExample(child: M2ThemeExample());
+
+/// First Windows button.
+@Preview(name: 'First Windows button', group: 'Windows', size: .new(640, 184))
 Widget winStart() => const WinStartExample();
 
-/// 切换平面和 Aero 外观。
-@Preview(name: '切换平面和 Aero 外观', group: 'Windows', size: .new(640, 258))
+/// Flat and Aero.
+@Preview(name: 'Flat and Aero', group: 'Windows', size: .new(640, 258))
 Widget winAppearance() => const WinStartExample(child: WinAppearanceExample());
 
-/// 普通按钮、命令和连续操作。
-@Preview(name: '普通按钮、命令和连续操作', group: 'Windows', size: .new(640, 294))
+/// Buttons and repeat.
+@Preview(name: 'Buttons and repeat', group: 'Windows', size: .new(640, 294))
 Widget winButtons() => const WinStartExample(child: WinButtonsExample());
 
-/// 设置分组与互斥选项。
-@Preview(name: '设置分组与互斥选项', group: 'Windows', size: .new(640, 338))
+/// Backup options.
+@Preview(name: 'Backup options', group: 'Windows', size: .new(640, 338))
 Widget winOptions() => const WinStartExample(child: WinOptionsExample());
 
-/// 文件名、格式与质量。
-@Preview(name: '文件名、格式与质量', group: 'Windows', size: .new(640, 332))
+/// Export settings.
+@Preview(name: 'Export settings', group: 'Windows', size: .new(640, 332))
 Widget winFields() => const WinStartExample(child: WinFieldsExample());
 
-/// 搜索建议与命令行。
-@Preview(name: '搜索建议与命令行', group: 'Windows', size: .new(640, 358))
+/// Search and command line.
+@Preview(
+  name: 'Search and command line',
+  group: 'Windows',
+  size: .new(640, 358),
+)
 Widget winSearch() => const WinStartExample(child: WinSearchExample());
 
-/// 日历与时间字段。
-@Preview(name: '日历与时间字段', group: 'Windows', size: .new(640, 554))
+/// Calendar and time.
+@Preview(name: 'Calendar and time', group: 'Windows', size: .new(640, 554))
 Widget winAppointment() =>
     const WinStartExample(child: WinAppointmentExample());
 
-/// 色板与自定义颜色。
-@Preview(name: '色板与自定义颜色', group: 'Windows', size: .new(640, 514))
+/// Palette and custom colors.
+@Preview(
+  name: 'Palette and custom colors',
+  group: 'Windows',
+  size: .new(640, 514),
+)
 Widget winColor() => const WinStartExample(child: WinColorExample());
 
-/// 文件菜单与右键菜单。
-@Preview(name: '文件菜单与右键菜单', group: 'Windows', size: .new(640, 366))
+/// File menus.
+@Preview(name: 'File menus', group: 'Windows', size: .new(640, 366))
 Widget winMenus() => const WinStartExample(child: WinMenusExample());
 
-/// 重命名与查看属性。
-@Preview(name: '重命名与查看属性', group: 'Windows', size: .new(640, 472))
+/// Rename and properties.
+@Preview(name: 'Rename and properties', group: 'Windows', size: .new(640, 472))
 Widget winDialogs() => const WinStartExample(child: WinDialogsExample());
 
-/// 自适应侧栏与账户信息。
-@Preview(name: '自适应侧栏与账户信息', group: 'Windows', size: .new(640, 332))
+/// Navigation and profile.
+@Preview(name: 'Navigation and profile', group: 'Windows', size: .new(640, 332))
 Widget winNavigation() => const WinStartExample(child: WinNavigationExample());
 
-/// 多文档页签与文本编辑。
-@Preview(name: '多文档页签与文本编辑', group: 'Windows', size: .new(640, 372))
+/// Document tabs.
+@Preview(name: 'Document tabs', group: 'Windows', size: .new(640, 372))
 Widget winDocuments() => const WinStartExample(child: WinDocumentsExample());
 
-/// 分栏浏览文件。
-@Preview(name: '分栏浏览文件', group: 'Windows', size: .new(640, 350))
+/// File browser.
+@Preview(name: 'File browser', group: 'Windows', size: .new(640, 350))
 Widget winFiles() => const WinStartExample(child: WinFilesExample());
 
-/// 排序与调整列宽。
-@Preview(name: '排序与调整列宽', group: 'Windows', size: .new(640, 264))
+/// Details and sorting.
+@Preview(name: 'Details and sorting', group: 'Windows', size: .new(640, 264))
 Widget winDetails() => const WinStartExample(child: WinDetailsExample());
 
-/// 进度与历史曲线。
-@Preview(name: '进度与历史曲线', group: 'Windows', size: .new(640, 354))
+/// Usage history.
+@Preview(name: 'Usage history', group: 'Windows', size: .new(640, 354))
 Widget winProgress() => const WinStartExample(child: WinProgressExample());
 
-/// 在任务栏恢复便笺窗口。
-@Preview(name: '在任务栏恢复便笺窗口', group: 'Windows', size: .new(640, 436))
+/// Notes on the taskbar.
+@Preview(name: 'Notes on the taskbar', group: 'Windows', size: .new(640, 436))
 Widget winWindow() => const WinStartExample(child: WinWindowExample());
 
-/// 磁贴和快捷操作。
-@Preview(name: '磁贴和快捷操作', group: 'Windows', size: .new(640, 378))
+/// Tiles and quick actions.
+@Preview(
+  name: 'Tiles and quick actions',
+  group: 'Windows',
+  size: .new(640, 378),
+)
 Widget winTiles() => const WinStartExample(child: WinTilesExample());
+
+/// Toggle, split and drop-down buttons.
+@Preview(
+  name: 'Toggle, split and drop-down buttons',
+  group: 'Windows',
+  size: .new(640, 310),
+)
+Widget winActions() => const WinStartExample(child: WinActionsExample());
+
+/// Half-star ratings and feedback states.
+@Preview(
+  name: 'Half-star ratings and feedback states',
+  group: 'Windows',
+  size: .new(640, 262),
+)
+Widget winRating() => const WinStartExample(child: WinRatingExample());
+
+/// Selector bar and a responsive radio grid.
+@Preview(
+  name: 'Selector bar and a responsive radio grid',
+  group: 'Windows',
+  size: .new(640, 302),
+)
+Widget winModes() => const WinStartExample(child: WinModesExample());
+
+/// Password, multiline input and numeric steps.
+@Preview(
+  name: 'Password, multiline input and numeric steps',
+  group: 'Windows',
+  size: .new(640, 352),
+)
+Widget winFieldsMore() => const WinStartExample(child: WinFieldsMoreExample());
+
+/// Edit an address and record a shortcut.
+@Preview(
+  name: 'Edit an address and record a shortcut',
+  group: 'Windows',
+  size: .new(640, 310),
+)
+Widget winKeys() => const WinStartExample(child: WinKeysExample());
+
+/// Drag a calendar range of up to seven days.
+@Preview(
+  name: 'Drag a calendar range of up to seven days',
+  group: 'Windows',
+  size: .new(640, 432),
+)
+Widget winRange() => const WinStartExample(child: WinRangeExample());
+
+/// Switch between a color box and ring.
+@Preview(
+  name: 'Switch between a color box and ring',
+  group: 'Windows',
+  size: .new(640, 350),
+)
+Widget winSpectrum() => const WinStartExample(child: WinSpectrumExample());
+
+/// Adaptive command bar with overflow.
+@Preview(
+  name: 'Adaptive command bar with overflow',
+  group: 'Windows',
+  size: .new(640, 226),
+)
+Widget winCommands() => const WinStartExample(child: WinCommandsExample());
+
+/// Quick actions and a teaching tip.
+@Preview(
+  name: 'Quick actions and a teaching tip',
+  group: 'Windows',
+  size: .new(640, 392),
+)
+Widget winFlyout() => const WinStartExample(child: WinFlyoutExample());
+
+/// Flip view, page numbers and dots.
+@Preview(
+  name: 'Flip view, page numbers and dots',
+  group: 'Windows',
+  size: .new(640, 348),
+)
+Widget winPager() => const WinStartExample(child: WinPagerExample());
+
+/// Format the selection in a rich text editor.
+@Preview(
+  name: 'Format the selection in a rich text editor',
+  group: 'Windows',
+  size: .new(640, 300),
+)
+Widget winRich() => const WinStartExample(child: WinRichExample());
+
+/// Share a selection across list and grid views.
+@Preview(
+  name: 'Share a selection across list and grid views',
+  group: 'Windows',
+  size: .new(640, 362),
+)
+Widget winLists() => const WinStartExample(child: WinListsExample());
+
+/// Reorder a list by dragging.
+@Preview(
+  name: 'Reorder a list by dragging',
+  group: 'Windows',
+  size: .new(640, 274),
+)
+Widget winSort() => const WinStartExample(child: WinSortExample());
+
+/// Select an interval and preview a point.
+@Preview(
+  name: 'Select an interval and preview a point',
+  group: 'Windows',
+  size: .new(640, 274),
+)
+Widget winSliders() => const WinStartExample(child: WinSlidersExample());
+
+/// Zoom and pan a print preview.
+@Preview(
+  name: 'Zoom and pan a print preview',
+  group: 'Windows',
+  size: .new(640, 400),
+)
+Widget winZoom() => const WinStartExample(child: WinZoomExample());
+
+/// Inspect text with a magnifier.
+@Preview(
+  name: 'Inspect text with a magnifier',
+  group: 'Windows',
+  size: .new(640, 236),
+)
+Widget winMagnifier() => const WinStartExample(child: WinMagnifierExample());
+
+/// Enter or choose a preset.
+@Preview(
+  name: 'Enter or choose a preset',
+  group: 'Windows',
+  size: .new(640, 306),
+)
+Widget winSimpleCombo() => const WinStartExample(child: WinComboExample());
+
+/// Commands and verification.
+@Preview(
+  name: 'Commands and verification',
+  group: 'Windows',
+  size: .new(640, 420),
+)
+Widget winTask() => const WinStartExample(child: WinTaskExample());
+
+/// Tabs and scroll frames.
+@Preview(name: 'Tabs and scroll frames', group: 'Windows', size: .new(640, 362))
+Widget winWorkspace() => const WinStartExample(child: WinWorkspaceExample());
+
+/// Reorder and lock tool bands.
+@Preview(
+  name: 'Reorder and lock tool bands',
+  group: 'Windows',
+  size: .new(640, 310),
+)
+Widget winRebar() => const WinStartExample(child: WinRebarExample());

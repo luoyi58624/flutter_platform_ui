@@ -1,7 +1,7 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 
-/// 同一按钮接受指针和按键，并显示最近一次操作来自哪里。
+/// Report whether the keyboard or pointer activated the button.
 class KeyboardExample extends StatefulWidget {
   const KeyboardExample({super.key});
 
@@ -11,7 +11,7 @@ class KeyboardExample extends StatefulWidget {
 
 class _KeyboardExampleState extends State<KeyboardExample> {
   int count = 0;
-  String source = '点我，或用 Tab 选中我';
+  String source = 'Click or press Tab';
 
   void add(String label) => setState(() {
     count++;
@@ -37,15 +37,15 @@ class _KeyboardExampleState extends State<KeyboardExample> {
         cursor: SystemMouseCursors.click,
         config: const .new(keyboardActivation: .button),
         onTapDown: (e) => e.requestFocus(),
-        onTap: (e) => add(e.keyEvent == null ? '点击' : '键盘'),
+        onTap: (e) => add(e.keyEvent == null ? 'Click' : 'Key'),
       ),
       semantics: .new(
         button: true,
-        label: '加一',
+        label: 'Add one',
         value: '$count',
-        onTap: () => add('读屏'),
+        onTap: () => add('Voice'),
       ),
-      child: count == 0 ? source : '$source  ·  累计 $count 次',
+      child: count == 0 ? source : '$source  ·  $count',
     ),
   );
 }

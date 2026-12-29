@@ -1,7 +1,7 @@
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
 
-/// 示例中的定位按钮。
+/// Jump to a position in the demo.
 class const Jump({
   super.key,
   required final String label,

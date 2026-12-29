@@ -1,14 +1,14 @@
 # Div 视图
 
-`Div` 是一个基础容器。设置宽度 `width`、高度 `height` 和背景色 `bgColor`，就能画出左边的矩形。中间的矩形只多了一个 `borderRadius`，四个角就变圆了。
+## 纯色、圆角与过渡
 
-把鼠标移到**最右边的矩形**上，或用手指按住它，看看颜色和圆角怎么变化。
+悬停或按住最后一个矩形，对比背景色和圆角的变化。
 
 <flutter-preview name="divBasic" expanded>
 
 ::: code-group
 
-```dart [纯色矩形]
+```dart [Rectangle]
 import 'package:core_widgets/cores.dart' show Div;
 
 const rectangle = Div(
@@ -20,7 +20,7 @@ const rectangle = Div(
 );
 ```
 
-```dart [圆角矩形]
+```dart [Rounded]
 import 'package:core_widgets/cores.dart' show Div;
 
 final rectangle = Div(
@@ -33,7 +33,7 @@ final rectangle = Div(
 );
 ```
 
-```dart [动画变体]
+```dart [Animated]
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/style.dart' show Style;
 
@@ -55,47 +55,41 @@ final rectangle = Div(
 );
 ```
 
-<<< @/../lib/examples/div/basic.dart [完整示例]
+<<< @/../lib/examples/div/basic.dart [Full example]
 
 :::
 
 </flutter-preview>
 
-右边的矩形在悬停（`onHover`）或按住（`onTap`）时使用 `active` 样式。`transition: [.all()]` 让颜色和圆角一起平滑变化。
-
-想知道变化中哪一帧在显示？看[读取 DivElement](./engines#element)。不需要组件树时，也可以[独立解析样式](./engines)或[只画快照](./engines#render)。
-
 ## 按钮 {#button}
 
-给圆角矩形加上文字和点击事件，就能做成按钮。从左到右，分别用 `bgColor` 填色、用 `border` 描边，最后只用 `color` 设置字色。
+依次点击 Solid、Outline 和 Text。按下时改变外观，松开后更新次数。
 
 <flutter-preview name="divButton">
 
 ::: code-group
 
-<<< @/../lib/examples/div/button.dart#solid{7-8} [实体按钮]
+<<< @/../lib/examples/div/button.dart#solid{7-8} [Solid]
 
-<<< @/../lib/examples/div/button.dart#outlined{7-8} [边框按钮]
+<<< @/../lib/examples/div/button.dart#outlined{7-8} [Outline]
 
-<<< @/../lib/examples/div/button.dart#text{6} [文本按钮]
+<<< @/../lib/examples/div/button.dart#text{6} [Text]
 
-<<< @/../lib/examples/div/button.dart [完整示例]
+<<< @/../lib/examples/div/button.dart [Full example]
 
 :::
 
 </flutter-preview>
 
-按住按钮，`style.onTap` 让它变色。松手完成点击后，`event.onTap` 调用 `click` 更新下方的计数。
-
 ## 内容对齐
 
-用 `child` 放入文字或组件，再用 `alignment` 调整它的位置。切换下面的三个选项，文字会移动，容器的大小不变。
+切换 Left、Center 和 Right，只移动文字，不改变容器宽度。
 
 <flutter-preview name="divPosition">
 
 ::: code-group
 
-```dart [靠右]
+```dart [Right]
 const Div(
   style: .new(
     width: 240,
@@ -108,9 +102,9 @@ const Div(
 )
 ```
 
-<<< @/../lib/examples/div/position.dart [完整示例]
+<<< @/../lib/examples/div/position.dart [Full example]
 
-<<< @/../lib/examples/picker.dart [切换按钮]
+<<< @/../lib/examples/picker.dart [Picker]
 
 :::
 
@@ -118,17 +112,17 @@ const Div(
 
 ## 内边距和外边距
 
-看棕色边框。`padding` 在框内留白，露出橙色背景；`margin` 在框外留白，露出外层的紫色背景。
+选 Inner 看框内的橙色留白，选 Outer 看框外的紫色留白。
 
 <flutter-preview name="divSpacing">
 
 ::: code-group
 
-```dart [用法]
+```dart [Usage]
 const Div(
   style: .new(
-    padding: .all(20), // 文字与边框的距离
-    margin: .all(12),  // 边框与外层的距离
+    padding: .all(20), // Inside the border
+    margin: .all(12),  // Outside the border
     bgColor: .new(0xffffba78),
     border: .all(
       borderWidth: 2,
@@ -139,23 +133,23 @@ const Div(
 )
 ```
 
-<<< @/../lib/examples/div/spacing.dart [完整示例]
+<<< @/../lib/examples/div/spacing.dart [Full example]
 
-<<< @/../lib/examples/picker.dart [切换按钮]
+<<< @/../lib/examples/picker.dart [Picker]
 
 :::
 
 </flutter-preview>
 
-## 长文只显示两行
+## 长文与省略号
 
-用 `maxLines: 2` 限制行数，`textOverflow: .ellipsis` 让超出的文字显示为省略号。点「全文」时，同时取消这两项设置。
+在一行、两行和全文之间切换。
 
 <flutter-preview name="divOverflow">
 
 ::: code-group
 
-```dart [两行]
+```dart [Two lines]
 const Div(
   style: .new(
     width: 264,
@@ -164,32 +158,32 @@ const Div(
     maxLines: 2,
     textOverflow: .ellipsis,
   ),
-  child: '今晚八点，天台放映《海边的夏天》。'
-      '带上一件薄外套，露天座位有点凉。'
-      '下雨就改到一楼小剧场。',
+  child: 'Tonight at eight, join us on the roof for a film by the sea. '
+      'Bring a light jacket for the evening breeze. '
+      'If it rains, we will move indoors to the ground floor.',
 )
 ```
 
-<<< @/../lib/examples/div/overflow.dart [完整示例]
+<<< @/../lib/examples/div/overflow.dart [Full example]
 
-<<< @/../lib/examples/picker.dart [切换按钮]
+<<< @/../lib/examples/picker.dart [Picker]
 
 :::
 
 </flutter-preview>
 
-## 单独突出一个数字
+## 文字、富文本与组件
 
-把句子拆成三段，只有中间的「3」需要单独设置颜色和字号。列表里的内容排在同一行；要把数字放到下一行，换成 `Column`。
+试试 Rich 给数字单独上色，再选 Stack 把数字放到下一行。
 
 <flutter-preview name="divContent">
 
 ::: code-group
 
-```dart [混排]
+```dart [Rich text]
 const Div(
   child: [
-    '还剩 ',
+    'Only ',
     Text(
       '3',
       style: .new(
@@ -198,17 +192,17 @@ const Div(
         color: .new(0xffbb4c1f),
       ),
     ),
-    ' 张票',
+    ' left',
   ],
 )
 ```
 
-<<< @/../lib/examples/div/content.dart [完整示例]
+<<< @/../lib/examples/div/content.dart [Full example]
 
-<<< @/../lib/examples/picker.dart [切换按钮]
+<<< @/../lib/examples/picker.dart [Picker]
 
 :::
 
 </flutter-preview>
 
-[下一步：选中和禁用按钮 →](./interaction) · [查看 Div 的全部参数](./api#div)
+[选中和禁用](./interaction) · [读取当前帧](./engines#element) · [定制 Button](../core_widgets/base_widgets/button)

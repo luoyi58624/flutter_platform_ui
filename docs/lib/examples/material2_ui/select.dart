@@ -2,7 +2,7 @@ import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:material2_ui/material2_ui.dart';
 
-/// 搜索城市与多选交通方式。
+/// Search cities and select multiple travel modes.
 class M2SelectExample extends StatefulWidget {
   const M2SelectExample({super.key});
 
@@ -22,27 +22,27 @@ class _M2SelectExampleState extends State<M2SelectExample> {
       M2Select<String>(
         searchable: true,
         clearable: true,
-        placeholder: '搜索城市',
+        placeholder: 'Find a city',
         value: city,
         onChanged: (v) => setState(() => city = v),
         options: const [
-          .new(value: '杭州'),
-          .new(value: '苏州'),
-          .new(value: '广州'),
+          .new(value: 'Bath'),
+          .new(value: 'Norwich'),
+          .new(value: 'York'),
         ],
       ),
       M2Select<String>.multi(
-        placeholder: '选择交通方式',
+        placeholder: 'Travel by',
         max: 2,
         values: travel,
         onValuesChanged: (v) => setState(() => travel = v),
         options: const [
-          .new(value: '高铁'),
-          .new(value: '飞机'),
-          .new(value: '自驾'),
+          .new(value: 'Rail'),
+          .new(value: 'Air'),
+          .new(value: 'Car'),
         ],
       ),
-      Text([city ?? '未选城市', ...travel].join(' · ')),
+      Text([city ?? 'Any city', ...travel].join(' · ')),
     ],
   );
 }

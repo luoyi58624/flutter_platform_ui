@@ -16,7 +16,7 @@ class _RefreshState extends State<ScrollRefresh> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // 预设变化时重新取一次，按钮和列表始终使用同一实例。
+    // Share one refresher between the button and list.
     refresher = ComponentProvider.of(context).refresherBuilder(context);
   }
 
@@ -30,7 +30,7 @@ class _RefreshState extends State<ScrollRefresh> {
     mainAxisSize: .min,
     spacing: 12,
     children: [
-      Jump(label: '刷新', run: refresher.show),
+      Jump(label: 'Refresh', run: refresher.show),
       SizedBox(
         height: 176,
         child: Scroll(
@@ -46,7 +46,7 @@ class _RefreshState extends State<ScrollRefresh> {
                   bgColor: .new(0xffd8f5ed),
                   color: .new(0xff086457),
                 ),
-                child: i == count ? '第一条消息' : '新消息 ${count - i}',
+                child: i == count ? 'First post' : 'New post ${count - i}',
               ),
           ],
         ),

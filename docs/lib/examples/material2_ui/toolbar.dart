@@ -2,7 +2,7 @@ import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:material2_ui/material2_ui.dart';
 
-/// 浮动工具栏与自定义面板。
+/// Combine a floating toolbar with a custom panel.
 class M2ToolbarExample extends StatefulWidget {
   const M2ToolbarExample({super.key});
 
@@ -21,12 +21,12 @@ class _M2ToolbarExampleState extends State<M2ToolbarExample> {
       M2FloatingToolbar(
         items: [
           .new(
-            title: '缩小',
+            title: 'Smaller',
             disabled: size <= 12,
             onPressed: () => setState(() => size -= 2),
           ),
           .new(
-            title: '放大',
+            title: 'Zoom',
             disabled: size >= 24,
             onPressed: () => setState(() => size += 2),
           ),
@@ -35,14 +35,17 @@ class _M2ToolbarExampleState extends State<M2ToolbarExample> {
       M2Dropdown(
         builder: (context) => M2Card(
           child: M2ListTile(
-            title: '恢复默认字号',
+            title: 'Reset size',
             onTap: (_) {
               Popup.of(context).close();
               setState(() => size = 16);
             },
           ),
         ),
-        child: Text('正文 · $size px ▾', style: .new(fontSize: size.toDouble())),
+        child: Text(
+          'Body · $size px ▾',
+          style: .new(fontSize: size.toDouble()),
+        ),
       ),
     ],
   );

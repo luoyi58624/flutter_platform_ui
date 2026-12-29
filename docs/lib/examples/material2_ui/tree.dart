@@ -1,7 +1,7 @@
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:material2_ui/material2_ui.dart';
 
-/// 展开项目目录。
+/// Expand or collapse the project tree.
 class M2TreeExample extends StatefulWidget {
   const M2TreeExample({super.key});
 
@@ -43,12 +43,12 @@ class _M2TreeExampleState extends State<M2TreeExample> {
         children: [
           M2Button(
             variant: .text,
-            child: '展开全部',
+            child: 'Expand',
             onTap: (_) => project.expandAll(),
           ),
           M2Button(
             variant: .text,
-            child: '收起全部',
+            child: 'Collapse',
             onTap: (_) => project.collapseAll(),
           ),
         ],

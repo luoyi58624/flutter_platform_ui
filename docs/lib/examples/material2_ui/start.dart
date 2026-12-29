@@ -3,11 +3,11 @@ import 'package:material2_ui/material2_ui.dart';
 
 void main() => runApp(const M2StartExample());
 
-/// 把预设放在导航器上方，让页面和弹层使用同一套组件样式。
+/// Install the preset above routes and overlays.
 class M2StartExample extends StatelessWidget {
   const M2StartExample({super.key, this.child = const _Counter()});
 
-  /// 换成其他示例组件，即可在同一环境下运行。
+  /// Replace this child to run a different example.
   final Widget child;
 
   @override
@@ -15,7 +15,7 @@ class M2StartExample extends StatelessWidget {
     debugShowCheckedModeBanner: false,
     color: const .new(0xff6200ee),
     initialRoute: '/',
-    supportedLocales: const [.new('zh', 'CN')],
+    supportedLocales: const [.new('en', 'US')],
     localizationsDelegates: M2Components.localizationsDelegates,
     pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
       settings: settings,
@@ -53,6 +53,6 @@ class _CounterState extends State<_Counter> {
   Widget build(BuildContext context) => M2Button(
     type: .primary,
     onTap: (_) => setState(() => count++),
-    child: '已点击 $count 次',
+    child: 'Clicks: $count',
   );
 }

@@ -1,40 +1,34 @@
 import { withElDocs } from './el_docs.mjs'
 import { defineConfig } from 'vitepress'
-import { catalog, modules } from './catalog'
+import { packages } from './catalog'
 
-// 教程和参考页共用模块目录，保留已发布的链接，按实际页面高亮所属栏目。
-const matchPages = (pages: { link: string }[]) => `^(?:${pages.map(page => page.link).join('|')})$`
+// 按包切换侧栏。Div、事件、滚动沿用原教程地址，书签和源码里的链接仍然有效。
+const nav = packages.map(({ name, paths }) => ({
+  text: name,
+  link: `/${name}/`,
+  activeMatch: `^/(?:${paths.join('|')})/`,
+}))
+const sidebar = Object.fromEntries(packages.flatMap(({ paths, groups }) => {
+  const sections = groups.map(group => ({
+    text: group.text,
+    collapsed: false,
+    items: group.items.map(({ text, link, topics }) =>
+      topics ? { text, link, collapsed: true, items: topics } : { text, link }
+    ),
+  }))
+  return paths.map(path => [`/${path}/`, sections])
+}))
 
 export default withElDocs(defineConfig({
   lang: 'zh-CN',
   title: 'Flutter Platform UI',
-  description: 'Material 2 与 Windows 组件的安装与交互示例，以及 Div、EventEngin、Scroll 的指南和 API 参考。',
+  description: '按包试用核心视图、无样式控件、Material 2 和 Windows 组件，查看对应的 Flutter 示例源码。',
   markdown: {
     theme: 'one-dark-pro',
   },
   themeConfig: {
-    nav: [
-      { text: '指南', link: '/guide/', activeMatch: '^/guide/' },
-      {
-        text: '组件', link: '/components/',
-        activeMatch: matchPages([{ link: '/components/' }, ...modules.flatMap(m => [m, ...m.topics])]),
-      },
-      {
-        text: 'API 参考', link: '/api/',
-        activeMatch: matchPages([{ link: '/api/' }, ...modules.flatMap(m => m.api)]),
-      },
-    ],
-    sidebar: catalog.map(group => ({
-      text: group.text,
-      collapsed: false,
-      items: group.items.map(({ text, link, topics, api }) => ({
-        text, link, collapsed: topics.length || api.length ? true : undefined,
-        items: [
-          ...topics,
-          ...(api.length ? [{ text: 'API 参考', collapsed: true, items: api }] : []),
-        ],
-      })),
-    })),
+    nav,
+    sidebar,
     search: {
       provider: 'local',
       options: {

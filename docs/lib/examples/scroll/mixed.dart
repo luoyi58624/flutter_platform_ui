@@ -14,7 +14,7 @@ class const ScrollMixed({super.key}) extends StatelessWidget {
           color: .new(0xff155951),
           bgColor: .new(0xffd8f5ed),
         ),
-        child: '阅读笔记',
+        child: 'Field notes',
       ),
       VirtualPadding(
         padding: const .symmetric(vertical: 12),
@@ -28,8 +28,8 @@ class const ScrollMixed({super.key}) extends StatelessWidget {
               padding: .all(12),
             ),
             child: i.isEven
-                ? '第 ${i + 1} 页 · 只记下一个想法。'
-                : '第 ${i + 1} 页 · 留一个问题。\n这段文字换了行，下面的内容会跟着往下移。',
+                ? 'Page ${i + 1} - One idea.'
+                : 'Page ${i + 1} - A question.\nThis note takes more space, so the next one starts further down.',
           ),
         ),
       ),
@@ -40,7 +40,7 @@ class const ScrollMixed({super.key}) extends StatelessWidget {
           color: .new(0xff155951),
           bgColor: .new(0xffd8f5ed),
         ),
-        child: '读完了',
+        child: 'The end',
       ),
     ],
   );

@@ -3,17 +3,17 @@ import 'package:core_widgets/flutter_widgets.dart';
 
 import '../picker.dart';
 
-/// 盒子不变，只替换里面的内容。
+/// Keep the box and swap its content.
 class ContentExample extends StatelessWidget {
   const ContentExample({super.key});
 
   @override
   Widget build(BuildContext context) =>
-      Picker(const ['文字', '混排', '分两行'], (index) {
+      Picker(const ['Text', 'Rich', 'Stack'], (index) {
         final Object content = switch (index) {
-          0 => '还剩 3 张票',
+          0 => 'Only 3 left',
           1 => const [
-            '还剩 ',
+            'Only ',
             Text(
               '3',
               style: .new(
@@ -22,15 +22,15 @@ class ContentExample extends StatelessWidget {
                 color: .new(0xffbb4c1f),
               ),
             ),
-            ' 张票',
+            ' left',
           ],
           _ => const Column(
             mainAxisSize: .min,
             children: [
-              Div(child: '剩余票数'),
+              Div(child: 'Tickets left'),
               Div(
                 style: .new(fontSize: 22, fontWeight: .bold),
-                child: '3 张',
+                child: '3',
               ),
             ],
           ),

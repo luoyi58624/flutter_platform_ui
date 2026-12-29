@@ -2,7 +2,7 @@ import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:material2_ui/material2_ui.dart';
 
-/// 省市联动。
+/// Link the city column to the region.
 class M2PickerExample extends StatefulWidget {
   const M2PickerExample({super.key});
 
@@ -11,7 +11,7 @@ class M2PickerExample extends StatefulWidget {
 }
 
 class _M2PickerExampleState extends State<M2PickerExample> {
-  String path = '浙江 / 杭州';
+  String path = 'West / Bath';
 
   @override
   Widget build(BuildContext context) => Column(
@@ -19,20 +19,20 @@ class _M2PickerExampleState extends State<M2PickerExample> {
     spacing: 10,
     children: [
       M2Picker<String>(
-        columnLabels: const ['省份', '城市'],
+        columnLabels: const ['Region', 'City'],
         options: const [
           .new(
-            value: '浙江',
+            value: 'West',
             children: [
-              .new(value: '杭州'),
-              .new(value: '宁波'),
+              .new(value: 'Bath'),
+              .new(value: 'Bristol'),
             ],
           ),
           .new(
-            value: '江苏',
+            value: 'East',
             children: [
-              .new(value: '南京'),
-              .new(value: '苏州'),
+              .new(value: 'Ely'),
+              .new(value: 'Norwich'),
             ],
           ),
         ],

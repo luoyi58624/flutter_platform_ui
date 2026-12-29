@@ -2,7 +2,7 @@ import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:win_ui/win_ui.dart';
 
-/// 进度与历史曲线。
+/// Plot a series of progress values.
 class WinProgressExample extends StatefulWidget {
   const WinProgressExample({super.key});
 
@@ -29,7 +29,10 @@ class _WinProgressExampleState extends State<WinProgressExample> {
     children: [
       SizedBox(
         height: 94,
-        child: WinHistoryChart(samples: [...samples], semanticLabel: '最近的占用率'),
+        child: WinHistoryChart(
+          samples: [...samples],
+          semanticLabel: 'Recent usage',
+        ),
       ),
       Row(
         children: [
@@ -39,7 +42,7 @@ class _WinProgressExampleState extends State<WinProgressExample> {
         ],
       ),
       WinSlider(value: percent, step: 1, onChanged: update),
-      Text('占用率 ${percent.round()}%'),
+      Text('Usage ${percent.round()}%'),
     ],
   );
 }

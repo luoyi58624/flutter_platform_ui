@@ -8,10 +8,10 @@ class const ScrollRecycle({super.key}) extends StatelessWidget {
       VirtualList.recycler(
         itemCount: 10000,
         itemExtent: 40,
-        itemType: (i) => i % 5 == 0 ? '标题' : '正文',
+        itemType: (i) => i % 5 == 0 ? 'Title' : 'Body',
         maxRecycledItems: 6,
         itemBuilder: (context, index) {
-          // 同类条目才会互相复用，标题样式不用每次重算。
+          // Only recycle rows of the same type.
           final header = index.value % 5 == 0;
           return Div(
             style: .new(
@@ -24,8 +24,8 @@ class const ScrollRecycle({super.key}) extends StatelessWidget {
               valueListenable: index,
               builder: (context, i, _) => Div(
                 child: header
-                    ? '第 ${i ~/ 5 + 1} 组'
-                    : '条目 ${i ~/ 5 * 4 + i % 5}',
+                    ? 'Group ${i ~/ 5 + 1}'
+                    : 'Item ${i ~/ 5 * 4 + i % 5}',
               ),
             ),
           );

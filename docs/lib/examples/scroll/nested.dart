@@ -29,7 +29,7 @@ class _NestedState extends State<ScrollNested> {
             bgColor: const .new(0xff087565),
             color: const .new(0xffffffff),
           ),
-          child: '标题',
+          child: 'Title',
         ),
       ),
       Expanded(
@@ -47,7 +47,7 @@ class _NestedState extends State<ScrollNested> {
                         ? const .new(0xfff2fbf9)
                         : const .new(0xffd8f5ed),
                   ),
-                  child: '第 $i 行',
+                  child: 'Row $i',
                 ),
             ],
           ),
@@ -64,7 +64,7 @@ class _Header extends NestedScrollParent {
   @override
   Axis get nestedScrollAxis => .vertical;
 
-  // 手指上推的位移为负，滚轮向下的位移为正。
+  // An upward drag is negative; a downward wheel delta is positive.
   double _change(double delta, ScrollDeltaSource source) {
     final dy = source == .pointerScroll ? -delta : delta;
     return (height.value + dy).clamp(36.0, 88.0) - height.value;

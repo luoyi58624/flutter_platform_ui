@@ -1,7 +1,7 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 
-/// 同一张卡片中，一处允许冒泡，另一处只处理自己的点击。
+/// Let one action bubble and stop the other.
 class PropagationExample extends StatefulWidget {
   const PropagationExample({super.key});
 
@@ -40,15 +40,15 @@ class _PropagationExampleState extends State<PropagationExample> {
       child: Column(
         mainAxisSize: .min,
         children: [
-          Div(child: '内层 $inner 次   /   外层 $outer 次'),
+          Div(child: 'Inner $inner   /   Outer $outer'),
           const SizedBox(height: 14),
           Wrap(
             spacing: 10,
             runSpacing: 8,
             alignment: .center,
             children: [
-              action('允许冒泡'),
-              StopPropagation(child: action('只改内层')),
+              action('Bubble'),
+              StopPropagation(child: action('Stop')),
             ],
           ),
         ],

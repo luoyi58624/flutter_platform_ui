@@ -20,8 +20,8 @@ class _ListState extends State<ScrollList> {
       Wrap(
         spacing: 8,
         children: [
-          Jump(label: '第 1 行', run: () => rows.jumpToIndex(0)),
-          Jump(label: '第 9 万行', run: () => rows.jumpToIndex(89999)),
+          Jump(label: 'Row 1', run: () => rows.jumpToIndex(0)),
+          Jump(label: 'Jump 90k', run: () => rows.jumpToIndex(89999)),
         ],
       ),
       // #region list
@@ -41,7 +41,7 @@ class _ListState extends State<ScrollList> {
                       ? const .new(0xffdef6f0)
                       : const .new(0xffeffaf7),
                 ),
-                child: '第 ${i + 1} 行',
+                child: 'Row ${i + 1}',
               ),
             ),
           ],

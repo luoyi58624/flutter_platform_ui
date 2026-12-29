@@ -1,7 +1,7 @@
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
 
-/// 三个按钮大小相同，只改变填充、边框和文字的配色。
+/// Compare three surfaces with identical bounds.
 class ButtonExample extends StatefulWidget {
   const ButtonExample({super.key});
 
@@ -15,7 +15,7 @@ class _ButtonExampleState extends State<ButtonExample> {
 
   void click(String name) => setState(() {
     count++;
-    feedback = '第 $count 次点击：$name';
+    feedback = '$count: $name';
   });
 
   @override
@@ -36,10 +36,10 @@ class _ButtonExampleState extends State<ButtonExample> {
       event: .new(
         cursor: SystemMouseCursors.click,
         config: const .new(keyboardActivation: .button),
-        onTap: (_) => click('实体按钮'),
+        onTap: (_) => click('Solid'),
       ),
-      semantics: .new(button: true, onTap: () => click('实体按钮')),
-      child: '实体按钮',
+      semantics: .new(button: true, onTap: () => click('Solid')),
+      child: 'Solid',
     );
     // #endregion solid
 
@@ -63,10 +63,10 @@ class _ButtonExampleState extends State<ButtonExample> {
       event: .new(
         cursor: SystemMouseCursors.click,
         config: const .new(keyboardActivation: .button),
-        onTap: (_) => click('边框按钮'),
+        onTap: (_) => click('Outline'),
       ),
-      semantics: .new(button: true, onTap: () => click('边框按钮')),
-      child: '边框按钮',
+      semantics: .new(button: true, onTap: () => click('Outline')),
+      child: 'Outline',
     );
     // #endregion outlined
 
@@ -89,10 +89,10 @@ class _ButtonExampleState extends State<ButtonExample> {
       event: .new(
         cursor: SystemMouseCursors.click,
         config: const .new(keyboardActivation: .button),
-        onTap: (_) => click('文本按钮'),
+        onTap: (_) => click('Text'),
       ),
-      semantics: .new(button: true, onTap: () => click('文本按钮')),
-      child: '文本按钮',
+      semantics: .new(button: true, onTap: () => click('Text')),
+      child: 'Text',
     );
     // #endregion text
 

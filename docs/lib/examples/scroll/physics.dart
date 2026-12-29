@@ -34,7 +34,7 @@ class _PhysicsState extends State<ScrollPhysicsExample> {
         // #region scroll
         child: Scroll(
           physics: physics,
-          // 让桌面浏览器也能用鼠标按住内容拖动。
+          // Allow mouse drags in desktop browsers.
           scrollBehavior: const ScrollBehavior().copyWith(
             dragDevices: {...const ScrollBehavior().dragDevices, .mouse},
           ),
@@ -55,7 +55,7 @@ class _PhysicsState extends State<ScrollPhysicsExample> {
                   cursor: SystemMouseCursors.click,
                   onTap: (_) => setState(() => selected = (title, i)),
                 ),
-                child: selected == (title, i) ? '已选第 $i 行' : '第 $i 行',
+                child: selected == (title, i) ? 'Picked Row $i' : 'Row $i',
               ),
           ],
         ),

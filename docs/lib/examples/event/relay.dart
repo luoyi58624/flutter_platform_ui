@@ -1,7 +1,7 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 
-/// 内层最多用掉 100 个逻辑像素，剩余位移继续交给外层。
+/// Consume up to 100 logical pixels and pass the rest on.
 class RelayExample extends StatefulWidget {
   const RelayExample({super.key});
 
@@ -13,7 +13,9 @@ class _RelayExampleState extends State<RelayExample> {
   double inner = 0, outer = 0;
 
   double advance(DragEventDetails e, double value) {
-    final wanted = e.remainingPrimaryDelta(.horizontal).clamp(-value, 100 - value);
+    final wanted = e
+        .remainingPrimaryDelta(.horizontal)
+        .clamp(-value, 100 - value);
     return value + e.consumePrimaryDelta(.horizontal, wanted);
   }
 
@@ -24,10 +26,7 @@ class _RelayExampleState extends State<RelayExample> {
       SizedBox(
         width: 100,
         child: Div(
-          style: const .new(
-            bgColor: .new(0x16000000),
-            alignment: .centerLeft,
-          ),
+          style: const .new(bgColor: .new(0x16000000), alignment: .centerLeft),
           child: Div(
             style: .new(width: value, height: 8, bgColor: color),
           ),
@@ -62,11 +61,11 @@ class _RelayExampleState extends State<RelayExample> {
         child: Column(
           mainAxisSize: .min,
           children: [
-            const Div(child: '←   在这里水平拖动   →'),
+            const Div(child: '<   Drag sideways   >'),
             const SizedBox(height: 16),
-            meter('内层', inner, const .new(0xff087568)),
+            meter('Inner', inner, const .new(0xff087568)),
             const SizedBox(height: 8),
-            meter('外层', outer, const .new(0xff6952c4)),
+            meter('Outer', outer, const .new(0xff6952c4)),
           ],
         ),
       ),

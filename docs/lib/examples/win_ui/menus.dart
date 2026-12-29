@@ -2,7 +2,7 @@ import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:win_ui/win_ui.dart';
 
-/// 文件菜单与右键菜单。
+/// Use file and context menus.
 class WinMenusExample extends StatefulWidget {
   const WinMenusExample({super.key});
 
@@ -14,9 +14,12 @@ class _WinMenusExampleState extends State<WinMenusExample> {
   bool pinned = false;
 
   List<MenuItem> get actions => [
-    .new(title: pinned ? '取消固定' : '固定', onPressed: () => setState(() => pinned = !pinned)),
+    .new(
+      title: pinned ? 'Unpin' : 'Pin',
+      onPressed: () => setState(() => pinned = !pinned),
+    ),
     const .divider(),
-    const .new(title: '共享', disabled: true),
+    const .new(title: 'Share', disabled: true),
   ];
 
   @override
@@ -25,18 +28,25 @@ class _WinMenusExampleState extends State<WinMenusExample> {
     spacing: 8,
     children: [
       WinMenuBar(
-        items: [.new(title: '文件(F)', children: actions)],
+        items: [.new(title: 'File', children: actions)],
       ),
       WinContextMenu(
         getItems: () => actions,
         child: WinListItem(
-          title: '计划.txt',
+          title: 'Plan.txt',
           leading: const WinStockIcon(.text),
-          trailing: WinMenuButton(tooltip: '更多操作', getItems: () => actions, child: const WinIcon(.more)),
-          subtitle: pinned ? '已固定' : '未固定',
+          trailing: WinMenuButton(
+            tooltip: 'More',
+            getItems: () => actions,
+            child: const WinIcon(.more),
+          ),
+          subtitle: pinned ? 'Pinned' : 'Not pinned',
         ),
       ),
-      WinPopupMenu(getItems: () => actions, child: const Text('文件操作 ▾')),
+      WinPopupMenu(
+        getItems: () => actions,
+        child: const Text('File actions ▾'),
+      ),
       WinMenu(items: actions, autofocus: false),
     ],
   );

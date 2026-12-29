@@ -1,20 +1,38 @@
 # Windows · 文件、表格与曲线
 
-## 树、分栏与面包屑
+## 勾选列表与网格
 
-选择左侧的「草稿」，点右侧路径中的「文档」返回上一级。拖动中间的分隔条，观察两侧的最小宽度限制。
+勾选几个颜色，再切换到 Grid 查看同一份选区。
 
-<flutter-preview name="winFiles" expanded>
+<flutter-preview name="winLists">
+
+<<< @/../lib/examples/win_ui/lists.dart
+
+</flutter-preview>
+
+## 拖动排序
+
+把一个步骤拖到最上面，检查 First。
+
+<flutter-preview name="winSort">
+
+<<< @/../lib/examples/win_ui/sort.dart
+
+</flutter-preview>
+
+## 树、分栏与路径
+
+拖动分隔条，再用路径返回父目录。
+
+<flutter-preview name="winFiles">
 
 <<< @/../lib/examples/win_ui/files.dart
 
 </flutter-preview>
 
-`WinSplitView` 把用户拖动后的宽度传给 `onChanged`，父级负责更新 `extent`。`WinTree` 的 `TreeController.selectedKey` 是当前位置的唯一来源。`WinBreadcrumb` 改写同一个键，`ListenableBuilder` 只更新右侧内容。
+## 详细信息与列宽
 
-## 详细信息视图
-
-点「大小 (KB)」按数值排序，再拖表头的列边界调整宽度。观察排序标记的位置。
+点击表头排序，拖动边缘调整列宽。
 
 <flutter-preview name="winDetails">
 
@@ -22,16 +40,22 @@
 
 </flutter-preview>
 
-`WinDetailsView` 读取 `TableController`。用 `rowKey` 标记行身份，用 `TableColumn.prop` 指定数据字段。把数值保留为数字，不要先拼接单位再排序。`WinDetailsHeader.buildCell` 为表头提供排序标记；退出页面时释放控制器。
+## 单值与区间
 
-## 进度和历史曲线
+移动两个端点，再检查单值是否落在范围内。
 
-拖动下方滑块。横条和圆环显示当前占用率，曲线记录最近 40 次变化。停下后曲线也会停止。
+<flutter-preview name="winSliders">
+
+<<< @/../lib/examples/win_ui/sliders.dart
+
+</flutter-preview>
+
+## 进度条、进度环与历史曲线
+
+拖动滑块向曲线追加采样点。
 
 <flutter-preview name="winProgress">
 
 <<< @/../lib/examples/win_ui/progress.dart
 
 </flutter-preview>
-
-`WinSlider` 给出 0 到 100 的数值。`WinProgressBar` 和 `WinProgressRing` 需要 0 到 1 的比例，传入前要除以 100。`WinHistoryChart` 默认 `maximum` 是 100，直接使用原值；按从旧到新的顺序传入列表快照。这里模拟的是用户输入，不读取系统资源。

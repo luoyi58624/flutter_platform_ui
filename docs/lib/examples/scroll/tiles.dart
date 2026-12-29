@@ -7,7 +7,7 @@ import '../picker.dart';
 class const ScrollTiles({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Picker(
-    const ['等高网格', '瀑布流'],
+    const ['Grid', 'Masonry'],
     (mode) => SizedBox(
       height: 210,
       child: Scroll.virtual(

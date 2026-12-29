@@ -41,7 +41,7 @@ void main() {
     await tester.pumpWidget(const ExampleGallery());
     expect(find.byWidget(rectangles), findsNothing);
     expect(find.byType(InputBox), findsNothing);
-    await tester.tap(label('矩形、圆角与动画'));
+    await tester.tap(label('Shapes and motion'));
     await tester.pumpAndSettle();
     expect(find.byWidget(rectangles), findsOneWidget);
     await tester.tap(find.byType(M2IconButton).first);
@@ -59,22 +59,22 @@ void main() {
       await webPreview(tester, id);
       await tester.pumpAndSettle();
       final button = find.byType(id == 'm2Start' ? M2Button : WinButton);
-      expect(label('已点击 0 次'), findsWidgets);
+      expect(label('Clicks: 0'), findsWidgets);
       await tester.tap(button);
       await tester.pumpAndSettle();
-      expect(label('已点击 1 次'), findsWidgets);
+      expect(label('Clicks: 1'), findsWidgets);
     }
   });
 
   testWidgets('草稿与预览：正文高低变化不移动页签，切回保留输入', (tester) async {
     await webPreview(tester, 'm2Tabs');
     await tester.pumpAndSettle();
-    final draft = label('草稿');
+    final draft = label('Draft');
     final origin = tester.getCenter(draft);
     final editor = tester.state(find.byType(M2Input));
-    await tester.tap(label('预览'));
+    await tester.tapAt(tester.getCenter(label('Preview')));
     await tester.pumpAndSettle();
-    expect(label('周六见！'), findsOneWidget);
+    expect(label('See you Saturday!'), findsOneWidget);
     expect(tester.getCenter(draft), origin);
     await tester.tap(draft);
     await tester.pumpAndSettle();
@@ -91,17 +91,17 @@ void main() {
     );
     await tester.tap(buttons.first);
     await tester.pumpAndSettle();
-    expect(label('尚未提交'), findsOneWidget);
+    expect(label('Not sent'), findsOneWidget);
     await tester.tap(find.byType(M2Input).first);
     await tester.pump();
-    tester.testTextInput.enterText('小林');
+    tester.testTextInput.enterText('Lin');
     await tester.pump();
     await tester.tap(buttons.first);
     await tester.pumpAndSettle();
-    expect(label('上次报名：小林 · 1 位'), findsOneWidget);
+    expect(label('Sent: Lin · Seats: 1'), findsOneWidget);
     await tester.tap(buttons.last);
     await tester.pumpAndSettle();
-    expect(label('尚未提交'), findsOneWidget);
+    expect(label('Not sent'), findsOneWidget);
   });
 
   testWidgets('品牌弹层：从抽屉返回目标，确认后才更新页面', (tester) async {
@@ -109,12 +109,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byType(M2Button));
     await tester.pumpAndSettle();
-    await tester.tap(label('工作').first);
+    await tester.tap(label('Work').first);
     await tester.pumpAndSettle();
-    expect(label('当前位置：收件箱'), findsOneWidget);
-    await tester.tap(label('移动').first);
+    expect(label('Folder: Inbox'), findsOneWidget);
+    await tester.tap(label('Move').first);
     await tester.pumpAndSettle();
-    expect(label('当前位置：工作'), findsOneWidget);
+    expect(label('Folder: Work'), findsOneWidget);
   });
 
   testWidgets('品牌桌面：同一便笺只开一次，最小化再激活保留编辑器', (tester) async {
@@ -136,13 +136,25 @@ void main() {
     expect(tester.state(editor), same(state));
   });
 
+  // Library defaults can introduce fallback fonts even when the source is English.
+  final han = RegExp(r'\p{Script=Han}', unicode: true);
   for (final group in exampleIndex.map((e) => e.preview.group).toSet()) {
     testWidgets('$group 每个示例都能在窄屏上独立显示', (tester) async {
+      final errors = <String, Object>{};
       for (final entry in exampleIndex.where((e) => e.preview.group == group)) {
         await webPreview(tester, entry.id);
         await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull, reason: entry.id);
+        final error = tester.takeException();
+        if (error != null) errors[entry.id] = error;
+        final labels = tester.allWidgets
+            .whereType<Div>()
+            .map((div) => div.child)
+            .whereType<String>()
+            .where(han.hasMatch)
+            .toSet();
+        if (labels.isNotEmpty) errors['${entry.id} labels'] = labels;
       }
+      expect(errors, isEmpty);
     });
   }
 
@@ -202,12 +214,12 @@ void main() {
     }
 
     check(const .new(64, 10), const .new(0xff5664ad));
-    await tester.tap(label('点击选中'));
+    await tester.tap(label('Tap to select'));
     // 不等 Widget 重建或布局，目标快照已经送达。
     expect(box.committedResolvedStyle.box.width?.pxPart, 128);
     await tester.pump();
     check(const .new(128, 14), const .new(0xff087565));
-    await tester.tap(label('已选中，点击恢复'));
+    await tester.tap(label('Tap to reset'));
     expect(box.committedResolvedStyle.box.width?.pxPart, 64);
     await tester.pump();
     check(const .new(64, 10), const .new(0xff5664ad));
@@ -245,7 +257,7 @@ void main() {
 
   testWidgets('实体、边框和文本按钮并排，按下变色，松开才计数', (tester) async {
     await webPreview(tester, 'divButton');
-    const names = ['实体按钮', '边框按钮', '文本按钮'];
+    const names = ['Solid', 'Outline', 'Text'];
     final buttons = [for (final name in names) label(name)];
     final renders = [
       for (final button in buttons) tester.renderObject<RenderDiv>(button),
@@ -272,7 +284,7 @@ void main() {
       } else {
         expect(down.box.bgColor, isNot(before.box.bgColor));
       }
-      final result = label('第 ${i + 1} 次点击：${names[i]}');
+      final result = label('${i + 1}: ${names[i]}');
       expect(result, findsNothing);
       await press.up();
       await tester.pumpAndSettle();
@@ -285,23 +297,23 @@ void main() {
     final box = label('Hello World');
     expect(tester.widget<Div>(box).style?.alignment, Alignment.centerLeft);
     final size = tester.getSize(box);
-    await tester.tap(label('居中'));
+    await tester.tap(label('Center'));
     await tester.pumpAndSettle();
     expect(tester.widget<Div>(box).style?.alignment, Alignment.center);
-    await tester.tap(label('靠右'));
+    await tester.tap(label('Right'));
     await tester.pumpAndSettle();
     expect(tester.widget<Div>(box).style?.alignment, Alignment.centerRight);
     expect(tester.getSize(box), size);
 
     await preview(tester, divOverflow());
     final story = find.byWidgetPredicate(
-      (w) => w is Div && w.child.toString().startsWith('今晚八点'),
+      (w) => w is Div && w.child.toString().startsWith('Tonight at eight'),
     );
     final single = tester.getSize(story).height;
-    await tester.tap(label('两行'));
+    await tester.tap(label('Two'));
     await tester.pumpAndSettle();
     final twoLines = tester.getSize(story).height;
-    await tester.tap(label('全文'));
+    await tester.tap(label('All'));
     await tester.pumpAndSettle();
     expect(twoLines, greaterThan(single));
     expect(tester.getSize(story).height, greaterThan(twoLines));
@@ -309,35 +321,35 @@ void main() {
 
   testWidgets('切换主题和宽度后显示正确文案，禁用时不增加数量', (tester) async {
     await preview(tester, divTheme());
-    await tester.tap(label('夜晚'));
+    await tester.tap(label('Night'));
     await tester.pumpAndSettle();
-    expect(label('晚安，明天见。'), findsOneWidget);
+    expect(label('Good night.'), findsOneWidget);
     await preview(tester, divBreakpoint());
-    expect(label('共 8 站'), findsOneWidget);
-    await tester.tap(label('宽卡片'));
+    expect(label('8 stops'), findsOneWidget);
+    await tester.tap(label('Wide'));
     await tester.pumpAndSettle();
-    expect(label('东湖路  →  市图书馆    ·    共 8 站'), findsOneWidget);
+    expect(label('Lake  to  Library    ·    8 stops'), findsOneWidget);
 
     await preview(tester, divDisabled());
-    await tester.tap(label('加入购物袋  ·  0'));
+    await tester.tap(label('Add to bag  ·  0'));
     await tester.pumpAndSettle();
-    await tester.tap(label('禁用'));
+    await tester.tap(label('Off'));
     await tester.pumpAndSettle();
-    await tester.tapAt(tester.getCenter(label('加入购物袋  ·  1')));
+    await tester.tapAt(tester.getCenter(label('Add to bag  ·  1')));
     await tester.pumpAndSettle();
-    expect(label('加入购物袋  ·  1'), findsOneWidget);
+    expect(label('Add to bag  ·  1'), findsOneWidget);
   });
 
   testWidgets('Div 选中后替换文字，键盘也能激活', (tester) async {
     await preview(tester, divChoice());
-    await tester.tap(label('＋  关注更新'));
+    await tester.tap(label('+ Follow'));
     await tester.pumpAndSettle();
-    expect(label('✓  已关注'), findsOneWidget);
+    expect(label('Following'), findsOneWidget);
     await tester.sendKeyEvent(.tab);
     await tester.pumpAndSettle();
     await tester.sendKeyEvent(.enter);
     await tester.pumpAndSettle();
-    expect(label('＋  关注更新'), findsOneWidget);
+    expect(label('+ Follow'), findsOneWidget);
   });
 
   testWidgets('Div 保持原节点，更新动态文本', (tester) async {
@@ -347,7 +359,7 @@ void main() {
     );
     final count = node.child as ValueNotifier<int>;
     expect(count.value, 0);
-    await tester.tap(label('点击签到'));
+    await tester.tap(label('Check in'));
     await tester.pumpAndSettle();
     expect(count.value, 1);
     expect(find.byWidget(node), findsOneWidget);
@@ -369,35 +381,35 @@ void main() {
 
   testWidgets('单击、双击与长按分别计数', (tester) async {
     await preview(tester, eventTap());
-    final p = tester.getCenter(label('点一下，试试看'));
+    final p = tester.getCenter(label('Try a tap'));
     await tester.tapAt(p);
     await tester.pump(const .new(milliseconds: 350));
-    expect(label('单击 1 次   ·   双击 0 次   ·   长按 0 次'), findsOneWidget);
+    expect(label('Tap 1  /  Two 0  /  Hold 0'), findsOneWidget);
     await tester.tapAt(p);
     await tester.pump(const .new(milliseconds: 100));
     await tester.tapAt(p);
     await tester.pump(const .new(milliseconds: 350));
-    expect(label('单击 1 次   ·   双击 1 次   ·   长按 0 次'), findsOneWidget);
+    expect(label('Tap 1  /  Two 1  /  Hold 0'), findsOneWidget);
     await tester.longPressAt(p);
     await tester.pumpAndSettle();
-    expect(label('单击 1 次   ·   双击 1 次   ·   长按 1 次'), findsOneWidget);
+    expect(label('Tap 1  /  Two 1  /  Hold 1'), findsOneWidget);
   });
 
   testWidgets('点击按钮获得焦点，回车与空格共用同一个计数', (tester) async {
     await preview(tester, eventKeyboard());
-    await tester.tap(label('点我，或用 Tab 选中我'));
+    await tester.tap(label('Click or press Tab'));
     await tester.pumpAndSettle();
-    expect(label('点击  ·  累计 1 次'), findsOneWidget);
+    expect(label('Click  ·  1'), findsOneWidget);
     await tester.sendKeyEvent(.enter);
     await tester.pumpAndSettle();
     await tester.sendKeyEvent(.space);
     await tester.pumpAndSettle();
-    expect(label('键盘  ·  累计 3 次'), findsOneWidget);
+    expect(label('Key  ·  3'), findsOneWidget);
   });
 
   testWidgets('贴纸可以拖动，滚轮只在进度条范围内生效', (tester) async {
     await preview(tester, eventDrag());
-    final sticker = label('拖动我');
+    final sticker = label('Drag me');
     final start = tester.getCenter(sticker);
     final gesture = await tester.startGesture(start);
     await gesture.moveBy(const .new(38, 0));
@@ -411,13 +423,16 @@ void main() {
       contains(tester.renderObject(sticker)),
     );
     await preview(tester, eventWheel());
-    final center = tester.getCenter(label('在这里滚动  ·  50%'));
+    final center = tester.getCenter(label('Scroll here  ·  50%'));
     for (final dy in [600.0, -1100.0]) {
       await tester.sendEventToBinding(
         PointerScrollEvent(position: center, scrollDelta: .new(0, dy)),
       );
       await tester.pumpAndSettle();
-      expect(label(dy > 0 ? '在这里滚动  ·  100%' : '在这里滚动  ·  0%'), findsOneWidget);
+      expect(
+        label(dy > 0 ? 'Scroll here  ·  100%' : 'Scroll here  ·  0%'),
+        findsOneWidget,
+      );
     }
   });
 
@@ -441,28 +456,28 @@ void main() {
     await a.up();
     await b.up();
     await tester.pumpAndSettle();
-    await tester.tap(label('复原'));
+    await tester.tap(label('Reset'));
     await tester.pumpAndSettle();
     expect(label('100%'), findsOneWidget);
-    await tester.tap(label('放大'));
+    await tester.tap(label('Zoom'));
     await tester.pumpAndSettle();
     expect(label('120%'), findsOneWidget);
   });
 
   testWidgets('Event 冒泡与阻止冒泡', (tester) async {
     await preview(tester, eventPropagation());
-    await tester.tap(label('允许冒泡'));
+    await tester.tap(label('Bubble'));
     await tester.pumpAndSettle();
-    expect(label('内层 1 次   /   外层 1 次'), findsOneWidget);
-    await tester.tap(label('只改内层'));
+    expect(label('Inner 1   /   Outer 1'), findsOneWidget);
+    await tester.tap(label('Stop'));
     await tester.pumpAndSettle();
-    expect(label('内层 2 次   /   外层 1 次'), findsOneWidget);
+    expect(label('Inner 2   /   Outer 1'), findsOneWidget);
   });
 
   testWidgets('Event 拖到边界后外层接收剩余位移', (tester) async {
     await preview(tester, eventRelay());
     final gesture = await tester.startGesture(
-      tester.getCenter(label('←   在这里水平拖动   →')),
+      tester.getCenter(label('<   Drag sideways   >')),
     );
     await gesture.moveBy(const .new(30, 0));
     await gesture.moveBy(const .new(120, 0));

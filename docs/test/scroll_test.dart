@@ -42,10 +42,10 @@ void main() {
 
     await show(t, 'scrollPosition');
     final driver = t.widget<Scroll>(find.byType(Scroll)).controller!;
-    await tap(t, '滚到末尾');
+    await tap(t, 'End');
     expect(driver.offset, driver.position.maxScrollExtent);
     expect(driver.offset, greaterThan(0));
-    await tap(t, '回到开头');
+    await tap(t, 'Top');
     expect(driver.offset, 0);
   });
 
@@ -55,24 +55,24 @@ void main() {
     final p = t.widget<ScrollScope>(find.byType(ScrollScope)).main;
     expect(t.getSize(view).height, lessThan(160));
     expect(p.maxScrollExtent, 0);
-    await tap(t, '十六行文字');
+    await tap(t, '16 lines');
     expect(t.getSize(view).height, 160);
     await t.drag(view, const .new(0, -96));
     await t.pumpAndSettle();
     expect(p.pixels, greaterThan(0));
-    await tap(t, '两行文字');
+    await tap(t, '2 lines');
     expect(p.pixels, 0);
   });
 
   testWidgets('远跳九万行，切换网格，复用行显示新序号', (t) async {
     await show(t, 'scrollList');
-    expect(label('第 1 行').hitTestable(), findsNWidgets(2));
-    await tap(t, '第 9 万行');
-    expect(label('第 90000 行').hitTestable(), findsOneWidget);
-    expect(label('第 1 行'), findsOneWidget);
+    expect(label('Row 1').hitTestable(), findsNWidgets(2));
+    await tap(t, 'Jump 90k');
+    expect(label('Row 90000').hitTestable(), findsOneWidget);
+    expect(label('Row 1'), findsOneWidget);
     await show(t, 'scrollTiles');
     expect(t.getSize(label('1')).height, 64);
-    await tap(t, '瀑布流');
+    await tap(t, 'Masonry');
     expect(
       t.getSize(label('1')).height,
       lessThan(t.getSize(label('2')).height),
@@ -81,17 +81,17 @@ void main() {
     final view = t.widget<ScrollScope>(find.byType(ScrollScope));
     view.main.jumpTo(20000);
     await t.pump();
-    expect(label('第 101 组').hitTestable(), findsOneWidget);
-    expect(label('条目 401').hitTestable(), findsOneWidget);
+    expect(label('Group 101').hitTestable(), findsOneWidget);
+    expect(label('Item 401').hitTestable(), findsOneWidget);
   });
 
   testWidgets('双轴按钮分别平移一格，不重置另一轴', (t) async {
     await show(t, 'scrollAxes');
     final cell = label('B2');
     final start = t.getTopLeft(cell);
-    await tap(t, '向右 1 列');
+    await tap(t, 'Right');
     expect(t.getTopLeft(cell), start - const Offset(96, 0));
-    await tap(t, '向下 1 行');
+    await tap(t, 'Down');
     expect(t.getTopLeft(cell), start - const Offset(96, 44));
   });
 
@@ -103,50 +103,50 @@ void main() {
       axis.jumpTo(80);
       expect(axis.offset, 80);
     }
-    editor.insertText('改好了', range: const .collapsed(0));
+    editor.insertText('Updated', range: const .collapsed(0));
     await t.pump();
-    await tap(t, '自动换行');
+    await tap(t, 'Wrap');
     expect(find.byType(TwoAxisScroll), findsNothing);
     expect(
       t.state<EditableState>(find.byType(Editable)).text,
-      startsWith('改好了'),
+      startsWith('Updated'),
     );
   });
 
   testWidgets('表头和编号列保持固定，按行键直接找到第 500 行', (t) async {
     await show(t, 'scrollTable');
     final axes = t.widget<TwoAxisScroll>(find.byType(TwoAxisScroll));
-    final origin = t.getTopLeft(label('编号'));
-    final jan = t.getTopLeft(label('1 月'));
+    final origin = t.getTopLeft(label('ID'));
+    final jan = t.getTopLeft(label('M1'));
     axes.horizontalController!.jumpTo(64);
     await t.pumpAndSettle();
-    expect(t.getTopLeft(label('编号')), origin);
-    expect(t.getTopLeft(label('1 月')), jan - const Offset(64, 0));
-    await tap(t, '编号 500');
-    expect(t.getTopLeft(label('编号')), origin);
+    expect(t.getTopLeft(label('ID')), origin);
+    expect(t.getTopLeft(label('M1')), jan - const Offset(64, 0));
+    await tap(t, 'ID 500');
+    expect(t.getTopLeft(label('ID')), origin);
     expect(axes.verticalController!.offset, greaterThan(16000));
     expect(axes.horizontalController!.offset, 64);
   });
 
   testWidgets('手动刷新、下一页和页头协作各自可操作', (t) async {
     await show(t, 'scrollRefresh');
-    await t.tap(label('刷新'));
+    await t.tap(label('Refresh'));
     await t.pump();
-    await t.tap(label('刷新'));
+    await t.tap(label('Refresh'));
     await t.pump(const .new(seconds: 1));
     await t.pumpAndSettle();
-    expect(label('新消息 1'), findsOneWidget);
-    expect(label('新消息 2'), findsNothing);
+    expect(label('New post 1'), findsOneWidget);
+    expect(label('New post 2'), findsNothing);
     await show(t, 'scrollPages');
-    await tap(t, '下一页');
-    expect(label('第 2 页').hitTestable(), findsOneWidget);
+    await tap(t, 'Next');
+    expect(label('Page 2').hitTestable(), findsOneWidget);
     await show(t, 'scrollNested');
     final width = t.getSize(find.byType(Scroll)).width;
-    expect(t.getSize(label('标题')), Size(width, 88));
+    expect(t.getSize(label('Title')), Size(width, 88));
     final drag = await t.startGesture(t.getCenter(find.byType(Scroll)));
     await drag.moveBy(const .new(0, -90));
     await t.pump();
-    expect(t.getSize(label('标题')), Size(width, 36));
+    expect(t.getSize(label('Title')), Size(width, 36));
     expect(
       t.widget<ScrollScope>(find.byType(ScrollScope)).main.pixels,
       greaterThan(0),

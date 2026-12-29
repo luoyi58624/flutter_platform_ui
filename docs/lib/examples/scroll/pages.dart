@@ -38,7 +38,7 @@ class _PagesState extends State<ScrollPages> {
                       ? const .new(0xffdceeff)
                       : const .new(0xffd8f5ed),
                 ),
-                child: '第 $i 页',
+                child: 'Page $i',
               ),
           ],
         ),
@@ -47,11 +47,11 @@ class _PagesState extends State<ScrollPages> {
         spacing: 8,
         children: [
           Jump(
-            label: '上一页',
+            label: 'Prev',
             run: () => driver.previousPage(duration: duration),
           ),
           Jump(
-            label: '下一页',
+            label: 'Next',
             run: () => driver.nextPage(duration: duration),
           ),
         ],

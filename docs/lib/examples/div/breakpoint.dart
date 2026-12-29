@@ -3,12 +3,14 @@ import 'package:core_widgets/flutter_widgets.dart';
 
 import '../picker.dart';
 
-/// 相同窗口内，用局部宽度决定是否显示完整文案。
+/// Use local width instead of the full window width.
 class BreakpointExample extends StatelessWidget {
   const BreakpointExample({super.key});
 
   @override
-  Widget build(BuildContext context) => Picker(const ['窄卡片', '宽卡片'], (index) {
+  Widget build(BuildContext context) => Picker(const ['Narrow', 'Wide'], (
+    index,
+  ) {
     return SizedBox(
       width: index == 0 ? 146 : 280,
       child: BreakpointProvider.container(
@@ -27,7 +29,7 @@ class BreakpointExample extends StatelessWidget {
                 color: .new(0xff443486),
               ),
             ),
-            child: context.xs ? '共 8 站' : '东湖路  →  市图书馆    ·    共 8 站',
+            child: context.xs ? '8 stops' : 'Lake  to  Library    ·    8 stops',
           ),
         ),
       ),

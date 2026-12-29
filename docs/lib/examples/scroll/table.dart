@@ -13,9 +13,9 @@ class _TableState extends State<ScrollTable> {
   final controller = TableController(
     rowKey: 'id',
     columns: [
-      const .new(key: 'id', prop: 'id', title: '编号', width: 80, fixed: .left),
+      const .new(key: 'id', prop: 'id', title: 'ID', width: 80, fixed: .left),
       for (var m = 1; m <= 12; m++)
-        .new(key: 'm$m', prop: 'm$m', title: '$m 月', width: 104),
+        .new(key: 'm$m', prop: 'm$m', title: 'M$m', width: 104),
     ],
     data: [
       for (var i = 1; i <= 1000; i++)
@@ -38,8 +38,8 @@ class _TableState extends State<ScrollTable> {
       Wrap(
         spacing: 8,
         children: [
-          Jump(label: '编号 1', run: () => controller.scrollTo(1)),
-          Jump(label: '编号 500', run: () => controller.scrollTo(500)),
+          Jump(label: 'ID 1', run: () => controller.scrollTo(1)),
+          Jump(label: 'ID 500', run: () => controller.scrollTo(500)),
         ],
       ),
       Table(

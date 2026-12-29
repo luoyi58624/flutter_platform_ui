@@ -1,7 +1,7 @@
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:material2_ui/material2_ui.dart';
 
-/// 卡片里的通知设置。
+/// Group notification settings on a card.
 class M2SettingsExample extends StatefulWidget {
   const M2SettingsExample({super.key});
 
@@ -19,8 +19,8 @@ class _M2SettingsExampleState extends State<M2SettingsExample> {
       mainAxisSize: .min,
       children: [
         M2Switch.tile(
-          title: '消息提醒',
-          subtitle: enabled ? '已开启' : '暂停所有提醒',
+          title: 'Alerts',
+          subtitle: enabled ? 'On' : 'Paused',
           value: enabled,
           onChanged: (v) => setState(() => enabled = v),
         ),
@@ -29,7 +29,7 @@ class _M2SettingsExampleState extends State<M2SettingsExample> {
           children: [
             M2ListTile(
               leading: Icons.volume_up,
-              title: '提示音',
+              title: 'Sound',
               disabled: !enabled,
               trailing: M2Switch(
                 disabled: !enabled,
@@ -39,8 +39,8 @@ class _M2SettingsExampleState extends State<M2SettingsExample> {
             ),
             M2ListTile(
               leading: Icons.notifications,
-              title: '未读消息',
-              trailing: '3 条',
+              title: 'Unread',
+              trailing: '3',
             ),
           ],
         ),

@@ -2,7 +2,7 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/gestures.dart' show PointerScrollEvent;
 
-/// 滚轮只改变可见范围内的进度。到达两端后，把多余的距离留给外层。
+/// Leave unused wheel motion for the parent at either end.
 class WheelExample extends StatefulWidget {
   const WheelExample({super.key});
 
@@ -39,7 +39,7 @@ class _WheelExampleState extends State<WheelExample> {
         mainAxisSize: .min,
         spacing: 14,
         children: [
-          Div(child: '在这里滚动  ·  ${(offset / 10).round()}%'),
+          Div(child: 'Scroll here  ·  ${(offset / 10).round()}%'),
           Div(
             style: const .new(
               width: 200,

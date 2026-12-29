@@ -1,7 +1,7 @@
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:win_ui/win_ui.dart';
 
-/// 排序与调整列宽。
+/// Sort and resize columns.
 class WinDetailsExample extends StatefulWidget {
   const WinDetailsExample({super.key});
 
@@ -14,13 +14,13 @@ class _WinDetailsExampleState extends State<WinDetailsExample> {
     rowKey: 'id',
     headerCellBuilder: WinDetailsHeader.buildCell,
     columns: const [
-      .new(prop: 'name', title: '文件名', flex: 1, minWidth: 96, sort: true),
-      .new(prop: 'size', title: '大小 (KB)', width: 94, sort: true, align: .end),
+      .new(prop: 'name', title: 'Name', flex: 1, minWidth: 96, sort: true),
+      .new(prop: 'size', title: 'KB', width: 94, sort: true, align: .end),
     ],
     data: const [
-      {'id': 1, 'name': '封面.png', 'size': 128},
-      {'id': 2, 'name': '计划.txt', 'size': 8},
-      {'id': 3, 'name': '行程.pdf', 'size': 96},
+      {'id': 1, 'name': 'Cover.png', 'size': 128},
+      {'id': 2, 'name': 'Plan.txt', 'size': 8},
+      {'id': 3, 'name': 'Trip.pdf', 'size': 96},
     ],
   );
 

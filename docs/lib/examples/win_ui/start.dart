@@ -4,11 +4,11 @@ import 'package:win_ui/win_ui.dart';
 
 void main() => runApp(const WinStartExample());
 
-/// 把预设放在导航器上方，让页面和弹层使用同一套组件样式。
+/// Install the preset above routes and overlays.
 class WinStartExample extends StatelessWidget {
   const WinStartExample({super.key, this.child = const _Counter()});
 
-  /// 换成其他示例组件，即可在同一环境下运行。
+  /// Replace this child to run a different example.
   final Widget child;
 
   @override
@@ -23,7 +23,7 @@ class WinStartExample extends StatelessWidget {
     builder: (context, navigator) {
       final dark = ThemeModeProvider.isDark(context);
       return ComponentProvider(
-        components: const WinComponents(),
+        components: const WinComponents(labels: .english),
         child: Div(
           style: .new(
             bgColor: .new(dark ? 0xff202124 : 0xffffffff),
@@ -52,6 +52,6 @@ class _CounterState extends State<_Counter> {
   Widget build(BuildContext context) => WinButton(
     primary: true,
     onTap: (_) => setState(() => count++),
-    child: '已点击 $count 次',
+    child: 'Clicks: $count',
   );
 }

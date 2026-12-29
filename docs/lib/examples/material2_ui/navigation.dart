@@ -2,7 +2,7 @@ import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:material2_ui/material2_ui.dart';
 
-/// 顶栏、底栏和页面切换。
+/// Switch pages with top and bottom bars.
 class M2NavigationExample extends StatefulWidget {
   const M2NavigationExample({super.key});
 
@@ -16,12 +16,12 @@ class _M2NavigationExampleState extends State<M2NavigationExample> {
   @override
   Widget build(BuildContext context) => M2Scaffold(
     appBar: M2AppBar(
-      title: index == 0 ? '收件箱' : '已收藏',
+      title: index == 0 ? 'Inbox' : 'Starred',
       ignoreStatusBar: true,
       actions: [
         M2MoreButton(
           builder: (context) => M2ListTile(
-            title: '返回收件箱',
+            title: 'Inbox',
             onTap: (_) {
               Popup.of(context).close();
               setState(() => index = 0);
@@ -30,13 +30,15 @@ class _M2NavigationExampleState extends State<M2NavigationExample> {
         ),
       ],
     ),
-    body: Center(child: Text(index == 0 ? '有 3 封未读邮件' : '还没有收藏')),
+    body: Center(
+      child: Text(index == 0 ? '3 unread messages' : 'No stars yet'),
+    ),
     footer: M2BottomTabBar(
       selectedIndex: index,
       onChanged: (i) => setState(() => index = i),
       children: const [
-        .new(icon: Icons.mail, label: '邮件'),
-        .new(icon: Icons.star, label: '收藏'),
+        .new(icon: Icons.mail, label: 'Mail'),
+        .new(icon: Icons.star, label: 'Star'),
       ],
     ),
   );

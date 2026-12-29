@@ -1,7 +1,7 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 
-/// 用每次移动的距离改变贴纸位置，边缘始终留在画板内。
+/// Keep the sticker inside the canvas.
 class DragExample extends StatefulWidget {
   const DragExample({super.key});
 
@@ -47,7 +47,7 @@ class _DragExampleState extends State<DragExample> {
                   position = .new(next.dx.clamp(-x, x), next.dy.clamp(-y, y));
                 }),
               ),
-              child: '拖动我',
+              child: 'Drag me',
             ),
           );
         },

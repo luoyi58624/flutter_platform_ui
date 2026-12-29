@@ -10,11 +10,11 @@
 
 ::: code-group
 
-<<< @/../lib/examples/scroll/performance.dart#views [两侧视口]
+<<< @/../lib/examples/scroll/performance.dart#views [Viewports]
 
-<<< @/../lib/examples/scroll/performance.dart#measure [逐帧计时]
+<<< @/../lib/examples/scroll/performance.dart#measure [Frame timing]
 
-<<< @/../lib/examples/scroll/performance.dart [完整示例]
+<<< @/../lib/examples/scroll/performance.dart [Full example]
 
 :::
 
@@ -28,11 +28,11 @@
 
 ::: code-group
 
-<<< @/../lib/examples/scroll/performance.dart#views [双列网格]
+<<< @/../lib/examples/scroll/performance.dart#views [Grid]
 
-<<< @/../lib/examples/scroll/performance.dart#measure [逐帧计时]
+<<< @/../lib/examples/scroll/performance.dart#measure [Frame timing]
 
-<<< @/../lib/examples/scroll/performance.dart [完整示例]
+<<< @/../lib/examples/scroll/performance.dart [Full example]
 
 :::
 
@@ -123,4 +123,4 @@ dart "$v/report.dart" "$v/forward.jsonl.gz"
 
 同目录的 `README.md` 列出了事件分发、布局、绘制、栅格耗时和各组挂载数，保留了原始记录与复测步骤。
 
-[回到虚拟列表](./virtual) · [滚动 API](./api)
+[回到虚拟列表](./virtual) · [回到普通滚动](./)

@@ -1,7 +1,7 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 
-/// 用每次手势开始时的大小和角度作基准。鼠标用户也可以点下方按钮试效果。
+/// Use the scale and angle at gesture start as the baseline.
 class ScaleExample extends StatefulWidget {
   const ScaleExample({super.key});
 
@@ -76,9 +76,9 @@ class _ScaleExampleState extends State<ScaleExample> {
         Wrap(
           spacing: 8,
           children: [
-            button('放大', () => update(zoom + .2, angle)),
-            button('旋转', () => update(zoom, angle + .3)),
-            button('复原', () => update(1, 0)),
+            button('Zoom', () => update(zoom + .2, angle)),
+            button('Turn', () => update(zoom, angle + .3)),
+            button('Reset', () => update(1, 0)),
           ],
         ),
       ],

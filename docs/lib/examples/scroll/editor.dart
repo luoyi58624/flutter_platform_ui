@@ -6,7 +6,7 @@ import '../picker.dart';
 class const ScrollEditor({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Picker(
-    const ['保留长行', '自动换行'],
+    const ['Long', 'Wrap'],
     (mode) => SizedBox(
       height: 208,
       child: Div(
@@ -20,7 +20,7 @@ class const ScrollEditor({super.key}) extends StatelessWidget {
           softWrap: mode == 1,
           initialText: [
             for (var i = 1; i <= 100; i++)
-              '$i    从行首出发，向右走过小桥、长街和公园，越过河岸的灯塔，最后在车站门口停下。这里是第 $i 行的结尾。',
+              '$i    Cross the bridge, pass the park and the lighthouse, then stop outside the train station at the end of line $i.',
           ].join('\n'),
         ),
       ),

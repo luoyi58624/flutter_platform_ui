@@ -1,7 +1,7 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 
-/// 不重建卡片：直接把通知源交给文本节点。
+/// Update text without rebuilding the card.
 class LiveTextExample extends StatefulWidget {
   const LiveTextExample({super.key});
 
@@ -38,7 +38,7 @@ class _LiveTextExampleState extends State<LiveTextExample> {
           return Row(
             mainAxisSize: .min,
             children: [
-              const Div(child: '点击签到'),
+              const Div(child: 'Check in'),
               const SizedBox(width: 20),
               Div(
                 style: .new(color: accent, fontSize: 26, fontWeight: .bold),

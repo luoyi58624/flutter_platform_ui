@@ -47,7 +47,7 @@ void main() {
       expect(input.pressVisible, isFalse);
       await finger.up();
       await t.pump();
-      expect(t.widget<Div>(row).child, '已选$label');
+      expect(t.widget<Div>(row).child, 'Picked $label');
       expect(input.pressVisible, isTrue);
       await t.pump(const .new(milliseconds: 64));
       expect(input.pressVisible, isFalse);

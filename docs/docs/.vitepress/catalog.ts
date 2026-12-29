@@ -1,17 +1,163 @@
-// 组件总览、侧栏和 API 索引共用这份目录。具体类型从各参考页的锚点读取。
-export const catalog = [
+type Page = {
+  text: string
+  link: string
+  description: string
+  keywords?: string
+  topics?: { text: string; link: string }[]
+}
+type Section = { text: string; items: Page[] }
+
+// 每个包的安装页、示例筛选和侧栏使用相同的归类。
+export const core: Section[] = [
+  {
+    text: 'cores',
+    items: [
+      {
+        text: '安装与入门', link: '/guide/',
+        description: '从一个能点击的 Div 开始，给组件和浮层提供运行环境。',
+        keywords: 'WidgetsApp ComponentProvider Components',
+      },
+      {
+        text: 'Div 视图', link: '/div/',
+        description: '排版文字、调整间距，给按钮加上按压反馈和过渡动画。',
+        keywords: 'Style Transition 主题 断点 DivElement StyleEngin RenderDiv',
+        topics: [
+          { text: '点击与状态', link: '/div/interaction' },
+          { text: '外观与动画', link: '/div/usage' },
+          { text: '独立解析和渲染', link: '/div/engines' },
+          { text: '挂载性能：100 行', link: '/div/performance' },
+        ],
+      },
+      {
+        text: 'Scroll 滚动', link: '/scroll/',
+        description: '滚动、刷新与分页，按行定位十万条记录，同时浏览行与列。',
+        keywords: 'ScrollDriver VirtualList VirtualGrid VirtualMasonry TwoAxisScroll PageView NestedScroll Refresher Scrollbar',
+        topics: [
+          { text: '虚拟列表与网格', link: '/scroll/virtual' },
+          { text: '双轴滚动', link: '/scroll/two-axis' },
+          { text: '编辑器：长行与换行', link: '/scroll/editor' },
+          { text: '表格：固定表头与列', link: '/scroll/table' },
+          { text: '刷新、接力与分页', link: '/scroll/more' },
+          { text: '滑动性能', link: '/scroll/performance' },
+        ],
+      },
+      {
+        text: 'Popup 浮层', link: '/core_widgets/popup',
+        description: '对齐按钮、跟随指针，手动控制面板开合和过渡。',
+        keywords: 'PopupPlacement PopupTrigger PopupTransition PopupState 悬停 长按 右键 弹窗',
+      },
+      {
+        text: 'DocsSelection 文本选中', link: '/core_widgets/selection',
+        description: '跨段选择、排除装饰文字、全选与复制，对比鼠标框选对象。',
+        keywords: 'SelectionController BoxSelection BoxSelectable userSelect 选区',
+      },
+      {
+        text: 'Editable 文本编辑', link: '/core_widgets/editable',
+        description: '限制输入、遮蔽密码、编辑多行草稿，替换选区和撤销。',
+        keywords: 'EditableState 输入法 光标 格式化 重做',
+      },
+      {
+        text: 'EventEngin 事件', link: '/event/',
+        description: '用点击、键盘、拖动、滚轮和多指手势控制 Div 或 RenderBox。',
+        topics: [
+          { text: '点击、长按与键盘', link: '/event/input' },
+          { text: '拖动、滚轮与缩放', link: '/event/relay' },
+        ],
+      },
+    ],
+  },
+  {
+    text: 'base_widgets',
+    items: [
+      {
+        text: 'Button 按钮', link: '/core_widgets/base_widgets/button',
+        description: '从可点击的文字开始，定制主按钮、禁用状态和整行操作。',
+      },
+      {
+        text: 'Switch 开关', link: '/core_widgets/base_widgets/switch',
+        description: '从开关值开始，绘制轨道和滑块，试试拖动和异步确认。',
+      },
+      {
+        text: 'ButtonGroup 按钮组', link: '/core_widgets/base_widgets/button-group',
+        description: '单选对齐方向，多选文字效果，自定义选中项。',
+      },
+      {
+        text: 'Radio、Checkbox 与 Tag', link: '/core_widgets/base_widgets/choices',
+        description: '组合单选、复选和标签，比较选项互斥、混选和禁用。',
+        keywords: 'RadioGroup CheckboxGroup TagGroup 单选框 复选框',
+      },
+      {
+        text: 'Input 文本与数字', link: '/core_widgets/base_widgets/input',
+        description: '填写名称和数量，切换多行输入、添加前后缀和步进操作。',
+        keywords: 'InputNumber textarea 输入框',
+      },
+      {
+        text: 'Form 表单', link: '/core_widgets/base_widgets/form',
+        description: '绑定字段，检查必填项、提交和重置。',
+        keywords: 'FormItem FormRule RequiredFormRule',
+      },
+      {
+        text: 'Slider 滑块', link: '/core_widgets/base_widgets/slider',
+        description: '调整单个数值或一段范围，定制轨道、刻度与提示。',
+        keywords: 'SliderMark 范围',
+      },
+      {
+        text: 'Select 与 Picker 选择器', link: '/core_widgets/base_widgets/pickers',
+        description: '从列表中单选或多选，组合联动选项、日期与时间。',
+        keywords: 'DatePicker TimePicker PickerField 下拉',
+      },
+      {
+        text: 'Card 卡片与列表', link: '/core_widgets/base_widgets/list',
+        description: '用标题、分隔线和行尾操作组织一组设置。',
+        keywords: 'ListGroup ListTile Divider GroupBox',
+      },
+      {
+        text: 'Badge 标记与占位', link: '/core_widgets/base_widgets/status',
+        description: '添加角标、水印、加载指示器和骨架屏。',
+        keywords: 'Watermark LoadingWidget Skeleton 徽标',
+      },
+      {
+        text: 'Tabs 页签与导航', link: '/core_widgets/base_widgets/navigation',
+        description: '从简单页签开始，组合顶栏、正文和底部导航。',
+        keywords: 'Scaffold AppBar BottomTabBar',
+      },
+      {
+        text: 'Tree 树与 Table 表格', link: '/core_widgets/base_widgets/data',
+        description: '展开目录、勾选记录，定制树节点和表格单元格。',
+        keywords: 'TreeController TableController',
+      },
+      {
+        text: 'Tooltip 提示与菜单', link: '/core_widgets/base_widgets/menus',
+        description: '悬停提示、弹出菜单、自定义下拉内容和右键命令。',
+        keywords: 'Dropdown PopupMenu ContextMenu MenuBar PopupBubble',
+      },
+      {
+        text: 'Dialog 对话框与抽屉', link: '/core_widgets/base_widgets/overlays',
+        description: '从抽屉选择内容，确认操作后显示可关闭的通知。',
+        keywords: 'Drawer DialogActions Notice OverlayTransition',
+      },
+      {
+        text: 'Preview 预览', link: '/core_widgets/base_widgets/preview',
+        description: '缩放、移动并复位画布，给预览加一排控制按钮。',
+        keywords: 'PreviewController',
+      },
+    ],
+  },
+]
+
+export const material: Section[] = [
   {
     text: 'Material 2 · material2_ui',
     items: [
       {
         text: '安装与入门', link: '/material2_ui/',
-        description: '装好组件预设和中文资源，运行第一个计数按钮。',
+        description: '装好组件预设，运行第一个计数按钮。',
         keywords: 'M2Components Material2Root M2Button',
       },
       {
         text: '按钮、卡片与列表', link: '/material2_ui/basics',
         description: '选择份数，加入清单；用整行开关和独立操作做通知设置。',
-        keywords: 'M2Button M2ButtonGroup M2IconButton M2Card M2Switch M2ListGroup M2ListTile M2Divider',
+        keywords: 'M2Button M2ButtonGroup M2Theme ThemeType 局部主题色 M2IconButton M2Card M2Switch M2ListGroup M2ListTile M2Divider',
       },
       {
         text: '表单与选项', link: '/material2_ui/forms',
@@ -26,7 +172,7 @@ export const catalog = [
       {
         text: '进度、表格与树', link: '/material2_ui/data',
         description: '用滑块控制进度，勾选和排序文件，展开目录。',
-        keywords: 'M2Slider M2Progress M2Table TableController M2Tree TreeController',
+        keywords: 'M2Slider M2Slider.range M2Progress M2Table TableController M2Tree TreeController',
       },
       {
         text: '页面布局与导航', link: '/material2_ui/navigation',
@@ -41,10 +187,13 @@ export const catalog = [
       {
         text: '提示、对话框与抽屉', link: '/material2_ui/feedback',
         description: '保存后短暂提示，归档后允许撤销，移动前请求确认。',
-        keywords: 'M2Tooltip M2Toast M2Message M2DialogConfirm M2Drawer',
+        keywords: 'M2Tooltip M2Toast M2Message M2Dialog M2DialogConfirm M2Drawer',
       },
-    ].map(page => ({ ...page, topics: [], api: [] })),
+    ],
   },
+]
+
+export const windows: Section[] = [
   {
     text: 'Windows · win_ui',
     items: [
@@ -55,108 +204,45 @@ export const catalog = [
       },
       {
         text: '按钮与设置', link: '/win_ui/controls',
-        description: '长按调整份数、关闭消息，折叠一组备份选项。',
-        keywords: 'WinButton WinCommandButton WinTooltip WinRepeatButton WinInfoBar WinIcon WinGroupBox WinExpander WinRadio WinCheckbox',
+        description: '长按连发、拆分按钮、单选网格、半星评分和折叠选项。',
+        keywords: 'WinButton WinCommandButton WinToggleButton WinDropDownButton WinRebar WinToggleSplitButton 工具带 WinSplitButton WinSelectorBar WinRadioButtons WinRatingControl WinTooltip WinRepeatButton WinInfoBar WinIcon WinGroupBox WinExpander WinRadio WinCheckbox',
       },
       {
         text: '输入、搜索与命令行', link: '/win_ui/input',
-        description: '配置文件导出，输入关键词查看建议，用 Tab 补全文件名。',
-        keywords: 'WinInput WinNumberBox WinComboBox WinSearchBox WinCommandLine WinTextBlock',
+        description: '输入密码、地址与快捷键，用 Tab 补全文件名。',
+        keywords: 'WinInput WinNumberBox WinComboBox WinSearchBox WinCommandLine WinTextBlock WinSimpleComboBox 常开组合框 WinPasswordBox WinHotKeyBox WinIpAddressBox WinKeycap',
       },
       {
         text: '日历、时间与颜色', link: '/win_ui/pickers',
-        description: '让月历和日期字段联动，再用色板选择或自定义颜色。',
-        keywords: 'WinCalendar WinDatePicker WinTimePicker WinColorPalette WinHyperlink WinColorPicker',
+        description: '联动日历与时间，拖选日期范围，对比方形和环形色谱。',
+        keywords: 'WinCalendar WinDatePicker WinTimePicker WinColorPalette WinHyperlink WinColorPicker WinColorSpectrum WinRangeCalendar WinDateRange',
       },
       {
         text: '菜单与对话框', link: '/win_ui/menus',
-        description: '为文件提供右键操作、重命名校验和多页属性窗口。',
-        keywords: 'WinMenuBar WinMenu WinMenuButton WinContextMenu WinPopupMenu WinListItem WinStockIcon WinDialog WinCommandLink WinPropertySheet WinPropertyRow',
+        description: '组合命令栏、右键菜单、教学提示和多页属性窗口。',
+        keywords: 'WinCommandBar WinFlyout WinTaskDialog WinTaskCommand WinTeachingTip WinMenuBar WinMenu WinMenuButton WinContextMenu WinPopupMenu WinListItem WinStockIcon WinDialog WinCommandLink WinPropertySheet WinPropertyRow',
       },
       {
         text: '侧栏、页签与编辑器', link: '/win_ui/navigation',
-        description: '收起侧栏，新建多篇笔记，在状态栏显示当前文档。',
-        keywords: 'WinNavigationView WinNavigationTile WinPersonPicture WinBadge WinDocumentTabs WinTabs WinTextEditor WinStatusBar WinStatusPart',
+        description: '收起侧栏，翻页浏览，编辑富文本和多篇笔记。',
+        keywords: 'WinNavigationView WinNavigationTile WinPersonPicture WinBadge WinDocumentTabs WinTabs WinScrollFrame WinScrollStrip WinFlipView WinPagerControl WinPipsPager WinRichEditBox WinTextEditor WinStatusBar WinStatusPart',
       },
       {
         text: '文件、表格与曲线', link: '/win_ui/data',
-        description: '拖动分栏、沿路径返回、调整列宽，比较进度与历史值。',
-        keywords: 'WinTree WinSplitView WinBreadcrumb WinDetailsView WinDetailsHeader WinHistoryChart WinProgressBar WinProgressRing WinSlider',
+        description: '勾选网格、拖动排序、调整列宽，比较区间与进度。',
+        keywords: 'WinListBox WinGridView WinDragListBox WinRangeSlider WinTree WinSplitView WinBreadcrumb WinDetailsView WinDetailsHeader WinHistoryChart WinProgressBar WinProgressRing WinSlider',
       },
       {
         text: '窗口与桌面', link: '/win_ui/desktop',
-        description: '在任务栏恢复便笺，用磁贴和快捷操作搭建桌面面板。',
-        keywords: 'WinWindowManager WinWindowHost WinTaskbar WinTaskButton WinTileGrid WinTileButton WinFlyoutSurface WinUniformGrid WinQuickAction',
-      },
-    ].map(page => ({ ...page, topics: [], api: [] })),
-  },
-  {
-    text: '布局与显示',
-    items: [
-      {
-        text: 'Div 视图',
-        link: '/div/',
-        description: '显示文字和图片，调整大小、间距和对齐方式。',
-        topics: [
-          { text: '点击与状态', link: '/div/interaction' },
-          { text: '外观与动画', link: '/div/usage' },
-          { text: '独立解析和渲染', link: '/div/engines' },
-          { text: '挂载性能：100 行', link: '/div/performance' },
-        ],
-        api: [
-          { text: 'Div API', link: '/div/api' },
-          { text: '环境、焦点与语义', link: '/div/environment' },
-          { text: '渲染与文本', link: '/div/render' },
-          { text: 'Style API', link: '/div/style' },
-          { text: '边框、绘制与变换', link: '/div/paint' },
-          { text: '过渡与动画', link: '/div/motion' },
-          { text: '样式解析与结果', link: '/div/resolved' },
-        ],
-      },
-      {
-        text: 'Scroll 滚动',
-        link: '/scroll/',
-        description: '从一排色块开始，按需构建长列表，在编辑器和表格中同时浏览行与列。',
-        keywords: 'ScrollDriver VirtualList VirtualGrid VirtualMasonry TwoAxisScroll PageView NestedScroll',
-        topics: [
-          { text: '虚拟列表与网格', link: '/scroll/virtual' },
-          { text: '双轴滚动', link: '/scroll/two-axis' },
-          { text: '编辑器：长行与换行', link: '/scroll/editor' },
-          { text: '表格：固定表头与列', link: '/scroll/table' },
-          { text: '刷新、接力与分页', link: '/scroll/more' },
-          { text: '滑动性能', link: '/scroll/performance' },
-        ],
-        api: [
-          { text: 'Scroll API', link: '/scroll/api' },
-          { text: '滚动位置与控制器', link: '/scroll/driver' },
-          { text: '虚拟列表与网格', link: '/scroll/items' },
-          { text: '双轴视口', link: '/scroll/axes' },
-          { text: '滚动接力与分页', link: '/scroll/nested' },
-          { text: '下拉刷新', link: '/scroll/refresh' },
-          { text: '滚动条', link: '/scroll/bars' },
-        ],
-      },
-    ],
-  },
-  {
-    text: '交互与输入',
-    items: [
-      {
-        text: 'EventEngin 事件引擎',
-        link: '/event/',
-        description: '给 Div 或自定义 RenderBox 加上点击、拖拽、滚轮和多指手势。',
-        topics: [
-          { text: '点击、长按与键盘', link: '/event/input' },
-          { text: '拖动、滚轮与缩放', link: '/event/relay' },
-        ],
-        api: [
-          { text: 'EventEngin API', link: '/event/engine' },
-          { text: '引擎配置与回调', link: '/event/config' },
-          { text: '事件详情', link: '/event/details' },
-        ],
+        description: '恢复便笺窗口，组合磁贴与快捷操作，缩放预览和放大镜。',
+        keywords: 'WinWindowManager WinWindowHost WinTaskbar WinTaskButton WinTileGrid WinTileButton WinFlyoutSurface WinUniformGrid WinQuickAction WinMagnifier WinPagePreview WinZoomView',
       },
     ],
   },
 ]
 
-export const modules = catalog.flatMap(group => group.items)
+export const packages = [
+  { name: 'core_widgets', paths: ['core_widgets', 'guide', 'div', 'scroll', 'event'], groups: core },
+  { name: 'material2_ui', paths: ['material2_ui'], groups: material },
+  { name: 'win_ui', paths: ['win_ui'], groups: windows },
+]

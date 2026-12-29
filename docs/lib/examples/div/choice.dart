@@ -1,7 +1,7 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 
-/// 选中状态由业务维护，短暂的悬停和按压由 Div 维护。
+/// The app owns the selection. Div handles hover and press.
 class ChoiceExample extends StatefulWidget {
   const ChoiceExample({super.key});
 
@@ -39,12 +39,12 @@ class _ChoiceExampleState extends State<ChoiceExample> {
         onTap: (_) => toggle(),
       ),
       semantics: .new(
-        label: '关注更新',
+        label: 'Follow',
         button: true,
         toggled: following,
         onTap: toggle,
       ),
-      child: following ? '✓  已关注' : '＋  关注更新',
+      child: following ? 'Following' : '+ Follow',
     ),
   );
 }

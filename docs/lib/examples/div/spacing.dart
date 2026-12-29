@@ -3,13 +3,13 @@ import 'package:core_widgets/flutter_widgets.dart';
 
 import '../picker.dart';
 
-/// 浅紫色是外面的盒子，橙色是正在调整的卡片，白色是内容。
+/// Compare padding and margin around the orange box.
 class SpacingExample extends StatelessWidget {
   const SpacingExample({super.key});
 
   @override
   Widget build(BuildContext context) =>
-      Picker(const ['无间距', '内边距', '外边距'], (index) {
+      Picker(const ['None', 'Inner', 'Outer'], (index) {
         const EdgeInsets gap = .all(20);
         return Div(
           style: const .new(bgColor: .new(0xffe4defb)),
@@ -18,10 +18,7 @@ class SpacingExample extends StatelessWidget {
               bgColor: const .new(0xffffba78),
               padding: index == 1 ? gap : null,
               margin: index == 2 ? gap : null,
-              border: const .all(
-                borderWidth: 2,
-                borderColor: .new(0xffb96420),
-              ),
+              border: const .all(borderWidth: 2, borderColor: .new(0xffb96420)),
             ),
             child: const Div(
               style: .new(

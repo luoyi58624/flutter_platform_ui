@@ -1,7 +1,7 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 
-/// 指针移过色块时，标记相对于色块左上角的位置。
+/// Measure from the top left of the surface.
 class HoverExample extends StatefulWidget {
   const HoverExample({super.key});
 
@@ -37,7 +37,7 @@ class _HoverExampleState extends State<HoverExample> {
             children: [
               Div(
                 child: p == null
-                    ? '移入鼠标，或点一下'
+                    ? 'Hover or tap'
                     : 'x  ${p.dx.round()}    y  ${p.dy.round()}',
               ),
               if (p != null)

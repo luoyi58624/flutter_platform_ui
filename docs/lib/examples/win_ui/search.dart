@@ -1,7 +1,7 @@
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:win_ui/win_ui.dart';
 
-/// 搜索建议与命令行。
+/// Combine search suggestions and command completion.
 class WinSearchExample extends StatefulWidget {
   const WinSearchExample({super.key});
 
@@ -10,8 +10,8 @@ class WinSearchExample extends StatefulWidget {
 }
 
 class _WinSearchExampleState extends State<WinSearchExample> {
-  static const files = ['计划.txt', '计划书.pdf', '封面.png'];
-  String result = '尚未选择';
+  static const files = ['Plan.txt', 'Plans.pdf', 'Cover.png'];
+  String result = 'No selection';
 
   @override
   Widget build(BuildContext context) => Column(
@@ -19,7 +19,7 @@ class _WinSearchExampleState extends State<WinSearchExample> {
     spacing: 16,
     children: [
       WinSearchBox<String>(
-        placeholder: '输入「计划」',
+        placeholder: 'Type Plan',
         suggestions: (query) => [
           for (final file in files)
             if (file.contains(query)) .new(value: file),
@@ -29,9 +29,10 @@ class _WinSearchExampleState extends State<WinSearchExample> {
       ),
       WinTextBlock(result, selectable: true),
       WinCommandLine(
-        prompt: '查找 > ',
+        prompt: 'Find > ',
         complete: (v) => files.where((file) => file.startsWith(v)),
-        onCommand: (v) => setState(() => result = files.contains(v) ? v : '找不到该文件'),
+        onCommand: (v) =>
+            setState(() => result = files.contains(v) ? v : 'File not found'),
       ),
     ],
   );

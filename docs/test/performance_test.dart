@@ -11,7 +11,7 @@ void main() {
   final samples = find.byKey(const ValueKey('mount-samples'));
   final report = find.byKey(const ValueKey('mount-results'));
   final command = find.byWidgetPredicate(
-    (w) => w is Button && w.child == '开始测试',
+    (w) => w is Button && w.child == 'Run',
   );
   Finder sample(Type type) =>
       find.descendant(of: samples, matching: find.byType(type));

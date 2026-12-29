@@ -1,7 +1,7 @@
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:material2_ui/material2_ui.dart';
 
-/// 用菜单管理文件。
+/// Share file commands across menus.
 class M2MenusExample extends StatefulWidget {
   const M2MenusExample({super.key});
 
@@ -14,12 +14,12 @@ class _M2MenusExampleState extends State<M2MenusExample> {
 
   List<MenuItem> get actions => [
     M2MenuItem(
-      title: starred ? '取消收藏' : '收藏',
+      title: starred ? 'Unstar' : 'Star',
       leading: Icons.star,
       onPressed: () => setState(() => starred = !starred),
     ),
     const M2MenuItem.divider(),
-    const M2MenuItem(title: '打印', disabled: true),
+    const M2MenuItem(title: 'Print', disabled: true),
   ];
 
   @override
@@ -27,16 +27,19 @@ class _M2MenusExampleState extends State<M2MenusExample> {
     mainAxisSize: .min,
     children: [
       M2MenuBar(
-        items: [M2MenuItem(title: '文件', children: actions)],
+        items: [M2MenuItem(title: 'File', children: actions)],
       ),
       M2ContextMenu(
         getMenus: () => actions,
         child: M2ListTile(
           leading: starred ? Icons.star : Icons.star_border,
-          title: '行程.pdf',
+          title: 'Trip.pdf',
           trailing: M2PopupMenu(
             getMenus: () => actions,
-            child: const M2IconButton(icon: Icons.more_vert, tooltip: '文件操作'),
+            child: const M2IconButton(
+              icon: Icons.more_vert,
+              tooltip: 'File actions',
+            ),
           ),
         ),
       ),

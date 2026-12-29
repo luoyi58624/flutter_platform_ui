@@ -2,7 +2,7 @@ import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:material2_ui/material2_ui.dart';
 
-/// 报名表的校验与提交。
+/// Validate a registration before submitting.
 class M2FormExample extends StatefulWidget {
   const M2FormExample({super.key});
 
@@ -19,7 +19,7 @@ class _M2FormExampleState extends State<M2FormExample> {
     model: model,
     labelPosition: .top,
     rules: const {
-      'name': [RequiredFormRule(message: '请填写姓名')],
+      'name': [RequiredFormRule(message: 'Name required')],
     },
     child: Column(
       mainAxisSize: .min,
@@ -28,12 +28,16 @@ class _M2FormExampleState extends State<M2FormExample> {
       children: [
         const M2FormItem(
           prop: 'name',
-          label: '姓名',
-          child: M2Input(placeholder: '如何称呼你？', maxLength: 12, clearable: true),
+          label: 'Name',
+          child: M2Input(
+            placeholder: 'Your name',
+            maxLength: 12,
+            clearable: true,
+          ),
         ),
         const M2FormItem(
           prop: 'seats',
-          label: '座位数',
+          label: 'Seats',
           child: M2InputNumber(min: 1, max: 6, precision: 0),
         ),
         Builder(
@@ -44,17 +48,18 @@ class _M2FormExampleState extends State<M2FormExample> {
               children: [
                 M2Button(
                   type: .primary,
-                  child: '报名',
+                  child: 'Join',
                   onTap: (_) {
                     if (!form.submit()) return;
                     setState(
-                      () => receipt = "${model['name']} · ${model['seats']} 位",
+                      () => receipt =
+                          "${model['name']} · Seats: ${model['seats']}",
                     );
                   },
                 ),
                 M2Button(
                   variant: .outline,
-                  child: '重置',
+                  child: 'Reset',
                   onTap: (_) {
                     form.reset();
                     setState(() => receipt = null);
@@ -65,7 +70,7 @@ class _M2FormExampleState extends State<M2FormExample> {
           },
         ),
         Text(
-          receipt == null ? '尚未提交' : '上次报名：$receipt',
+          receipt == null ? 'Not sent' : 'Sent: $receipt',
           style: const .new(maxLines: 1, textOverflow: .ellipsis),
         ),
       ],

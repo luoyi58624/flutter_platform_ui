@@ -3,7 +3,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 
 import '../picker.dart';
 
-/// 禁用时不能继续点，恢复后保留之前的数量。
+/// Keep the count when disabling the action.
 class DisabledExample extends StatefulWidget {
   const DisabledExample({super.key});
 
@@ -16,7 +16,7 @@ class _DisabledExampleState extends State<DisabledExample> {
 
   @override
   Widget build(BuildContext context) => Picker(
-    const ['可操作', '禁用'],
+    const ['Enabled', 'Off'],
     (index) => Div(
       disabled: index == 1,
       style: .new(
@@ -33,7 +33,7 @@ class _DisabledExampleState extends State<DisabledExample> {
         onTap: (_) => setState(() => count++),
         cursor: SystemMouseCursors.click,
       ),
-      child: '加入购物袋  ·  $count',
+      child: 'Add to bag  ·  $count',
     ),
   );
 }

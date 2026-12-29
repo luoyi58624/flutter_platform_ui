@@ -1,10 +1,10 @@
 import 'package:core_widgets/base_widgets.dart' show Button;
 import 'package:core_widgets/cores.dart' show Div, Scroll, Text;
 import 'package:core_widgets/flutter_widgets.dart';
-// 与仓库里的 toggle_test 使用同一个空占位，不在示例中复制渲染对象。
+// Reuse the empty placeholder from the benchmark.
 // ignore: implementation_imports
 import 'package:core_widgets/src/widgets/base.dart' show EmptyWidget;
-// 测量区和对照组使用 Flutter 原件，不把额外的 Div 算入样本。
+// Use SDK widgets to keep extra Divs out of the sample.
 import 'package:flutter/widgets.dart'
     as baseline
     show
@@ -26,7 +26,7 @@ typedef _RowData = ({
 typedef _RowBuilder = Widget Function(_RowData);
 typedef _Case = ({String name, _RowBuilder flutter, _RowBuilder div});
 
-/// 对照 Flutter 基础组件与 Div 从构造 100 行到挂载首帧结束的耗时。
+/// Measure the first frame of 100 rows including construction.
 class PerformanceExample extends StatefulWidget {
   const PerformanceExample({super.key});
 
@@ -36,7 +36,7 @@ class PerformanceExample extends StatefulWidget {
 
 class _PerformanceExampleState extends State<PerformanceExample> {
   // #region buttons
-  /// 只对比按钮外观。Flutter 用 Center 居中，Div 直接设置 alignment。
+  /// Compare appearance only. Flutter uses Center, Div uses alignment.
   static Widget _button(_RowData row, {required bool div}) {
     final size = Size(112, 44);
     final padding = EdgeInsets.symmetric(horizontal: 16, vertical: 8);
@@ -85,7 +85,7 @@ class _PerformanceExampleState extends State<PerformanceExample> {
   // #endregion buttons
 
   // #region rows
-  // 只保存行构建函数，不保存样本 Widget 或 Style。
+  // Store builders, not sample widgets or styles.
   static final _cases = <_Case>[
     (
       name: 'SizedBox',
@@ -138,7 +138,7 @@ class _PerformanceExampleState extends State<PerformanceExample> {
   }
 
   // #region measure
-  /// 两组共用本轮原始数据。每项等上一项卸载后，再计时构造并挂载 100 行。
+  /// Unmount the last sample before measuring the next set of 100 rows.
   Future<void> _run() async {
     if (_running) return;
     _running = true;
@@ -150,8 +150,8 @@ class _PerformanceExampleState extends State<PerformanceExample> {
         width: 48.0 + id % 16,
         height: 8.0 + id % 3,
         color: .fromARGB(255, id % 128, 102, 204),
-        text: '订单 #${id + 1}',
-        label: '确认${id + 1}',
+        text: 'Order #${id + 1}',
+        label: 'OK${id + 1}',
       );
     });
     final targets = [
@@ -209,12 +209,12 @@ class _PerformanceExampleState extends State<PerformanceExample> {
               ),
               onTap: .new(bgColor: .new(0xff055348)),
             ),
-            child: '开始测试',
+            child: 'Run',
           ),
           Flexible(
             child: baseline.Stack(
               children: [
-                // 测量区位于结果表下方，不参与点击、读屏或 Tab 导航。
+                // Exclude the hidden sample from input, semantics and traversal.
                 baseline.Positioned.fill(
                   child: ExcludeSemantics(
                     child: baseline.IgnorePointer(
@@ -244,21 +244,21 @@ class _PerformanceExampleState extends State<PerformanceExample> {
     ),
   );
 
-  /// 样本在表格背后正常布局和绘制，不替换表格，也不改变它的尺寸。
+  /// Lay out and paint samples behind the results without resizing them.
   Widget _samples() => MediaQuery.withNoTextScaling(
     child: Scroll.single(
       primary: false,
       child: Center(
-        // 常驻 Div 直接监听内容切换，样本行不必向上查到 Scroll。
+        // Listen for sample changes without walking up to Scroll.
         child: Div(key: const ValueKey('mount-samples'), child: _content),
       ),
     ),
   );
 
-  /// 表格始终显示，全部场景测完后一次更新读数。
+  /// Publish all readings together.
   Widget _results() {
     final rows = [
-      ['场景', 'Flutter', 'Div', '耗时差'],
+      ['Case', 'Flutter', 'Div', 'Diff'],
     ];
     for (final pair in _cases) {
       final flutter = _times[pair.flutter];

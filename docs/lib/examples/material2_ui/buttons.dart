@@ -2,7 +2,7 @@ import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:material2_ui/material2_ui.dart';
 
-/// 选择份数与加入清单。
+/// Choose a quantity and add it to the cart.
 class M2ButtonsExample extends StatefulWidget {
   const M2ButtonsExample({super.key});
 
@@ -24,7 +24,7 @@ class _M2ButtonsExampleState extends State<M2ButtonsExample> {
         onChanged: (v) {
           if (v != null) setState(() => copies = v);
         },
-        items: [for (var n = 1; n <= 3; n++) .new(value: n, child: '$n 份')],
+        items: [for (var n = 1; n <= 3; n++) .new(value: n, child: '$n')],
       ),
       Wrap(
         crossAxisAlignment: .center,
@@ -32,24 +32,24 @@ class _M2ButtonsExampleState extends State<M2ButtonsExample> {
         children: [
           M2Button(
             type: .primary,
-            child: '加入清单',
+            child: 'Add',
             onTap: (_) => setState(() => total += copies),
           ),
           M2IconButton(
             icon: Icons.undo,
-            tooltip: '减一份',
+            tooltip: 'Minus one',
             disabled: total == 0,
             onTap: (_) => setState(() => total--),
           ),
           M2Button(
             variant: .text,
             disabled: total == 0,
-            child: '清空',
+            child: 'Clear',
             onTap: (_) => setState(() => total = 0),
           ),
         ],
       ),
-      Text('清单共 $total 份'),
+      Text('Total: $total'),
     ],
   );
 }

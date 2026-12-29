@@ -1,7 +1,7 @@
 import 'package:core_widgets/cores.dart' show Div, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 
-/// 点击改变声明。只有数值标签需要逐帧读取节点，外层不监听动画。
+/// Read each animation frame in the label, not the parent.
 class ElementExample extends StatefulWidget {
   const ElementExample({super.key});
 
@@ -31,12 +31,12 @@ class _ElementExampleState extends State<ElementExample> {
       // #region read
       child: Builder(
         builder: (context) {
-          // 这里的 context 在 Div 下面，取得的是这一条色带的节点。
+          // This context is below the target Div.
           final node = Div.of(context).element;
           return ListenableBuilder(
             listenable: node.styleChanges,
             builder: (context, _) {
-              // 示例只使用固定像素宽度。百分比和 auto 要等布局后读 boxSize。
+              // For percentages or auto, read boxSize after layout.
               final current = node.currentStyle.box.width!.pxPart.round();
               final target = node.targetStyle.box.width!.pxPart.round();
               return Text(

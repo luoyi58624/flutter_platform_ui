@@ -2,7 +2,7 @@ import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:win_ui/win_ui.dart';
 
-/// 重命名与查看属性。
+/// Rename a file and inspect its properties.
 class WinDialogsExample extends StatefulWidget {
   const WinDialogsExample({super.key});
 
@@ -11,16 +11,18 @@ class WinDialogsExample extends StatefulWidget {
 }
 
 class _WinDialogsExampleState extends State<WinDialogsExample> {
-  String name = '旅行笔记';
+  String name = 'Trip';
 
   Future<void> rename() async {
     final next = await WinDialog.prompt(
       context,
-      title: '重命名',
-      message: '输入新名称',
+      title: 'Rename',
+      accept: 'Rename',
+      cancel: 'Cancel',
+      message: 'New name',
       initialValue: name,
       maxLength: 14,
-      validate: (v) => v.trim().isEmpty ? '名称不能为空' : null,
+      validate: (v) => v.trim().isEmpty ? 'Name required' : null,
     );
     if (mounted && next != null) setState(() => name = next.trim());
   }
@@ -29,11 +31,15 @@ class _WinDialogsExampleState extends State<WinDialogsExample> {
     WinDialog.show<bool>(
       context,
       builder: (_) => WinPropertySheet<int>(
-        title: '文件属性',
+        title: 'Properties',
         height: 168,
         tabs: [
-          .new(value: 1, label: '常规', child: WinPropertyRow('名称', name)),
-          const .new(value: 2, label: '详细信息', child: WinPropertyRow('类型', '文本文档')),
+          .new(value: 1, label: 'General', child: WinPropertyRow('Name', name)),
+          const .new(
+            value: 2,
+            label: 'Details',
+            child: WinPropertyRow('Type', 'Text'),
+          ),
         ],
       ),
     );
@@ -45,8 +51,8 @@ class _WinDialogsExampleState extends State<WinDialogsExample> {
     spacing: 12,
     children: [
       Text(name),
-      WinCommandLink(title: '重命名', note: '名称不能为空', onPressed: rename),
-      WinButton(child: '属性', onTap: (_) => properties()),
+      WinCommandLink(title: 'Rename', note: 'Name required', onPressed: rename),
+      WinButton(child: 'Info', onTap: (_) => properties()),
     ],
   );
 }

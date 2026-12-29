@@ -2,7 +2,7 @@ import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:win_ui/win_ui.dart';
 
-/// 分栏浏览文件。
+/// Browse folders in a split view.
 class WinFilesExample extends StatefulWidget {
   const WinFilesExample({super.key});
 
@@ -13,15 +13,15 @@ class WinFilesExample extends StatefulWidget {
 class _WinFilesExampleState extends State<WinFilesExample> {
   double width = 144;
   final tree = TreeController(
-    selectedKey: '文档',
-    expandedKeys: const ['文档'],
+    selectedKey: 'Docs',
+    expandedKeys: const ['Docs'],
     items: const [
       .new(
-        value: '文档',
-        label: '文档',
+        value: 'Docs',
+        label: 'Docs',
         children: [
-          .new(value: '草稿', label: '草稿'),
-          .new(value: '归档', label: '归档'),
+          .new(value: 'Draft', label: 'Draft'),
+          .new(value: 'Archive', label: 'Archive'),
         ],
       ),
     ],
@@ -44,16 +44,20 @@ class _WinFilesExampleState extends State<WinFilesExample> {
     child: ListenableBuilder(
       listenable: tree,
       builder: (_, _) {
-        final folder = tree.selectedKey ?? '文档';
+        final folder = tree.selectedKey ?? 'Docs';
         return Column(
           children: [
             WinBreadcrumb(
               items: [
-                .new(label: '文档', onPressed: () => tree.selectedKey = '文档'),
-                if (folder != '文档') .new(label: '$folder', onPressed: () => tree.selectedKey = folder),
+                .new(label: 'Docs', onPressed: () => tree.selectedKey = 'Docs'),
+                if (folder != 'Docs')
+                  .new(
+                    label: '$folder',
+                    onPressed: () => tree.selectedKey = folder,
+                  ),
               ],
             ),
-            Expanded(child: Center(child: Text('当前位置：$folder'))),
+            Expanded(child: Center(child: Text('Folder: $folder'))),
           ],
         );
       },
