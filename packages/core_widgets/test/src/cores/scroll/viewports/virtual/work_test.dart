@@ -148,6 +148,44 @@ void main() {
     expect(driver.currentState!.offset, 8);
   });
 
+  testWidgets('千段之后的列表追加只更新末段长度，清空改变间距时才重建目录', (tester) async {
+    final driver = GlobalKey<ScrollState>();
+    final count = ValueNotifier(2);
+    addTearDown(count.dispose);
+    final work = _Work();
+    ViewportProbe.onVisit = work.record;
+    addTearDown(() => ViewportProbe.onVisit = null);
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: .ltr,
+        child: Scroll(
+          key: driver,
+          spacing: 1,
+          children: [
+            ...List<Widget>.filled(1000, const SizedBox(height: 10)),
+            ValueListenableBuilder(
+              valueListenable: count,
+              builder: (_, n, _) =>
+                  VirtualList.builder(itemCount: n, itemExtent: 40, itemBuilder: (_, _) => work.row()),
+            ),
+          ],
+        ),
+      ),
+    );
+    final scroll = driver.currentState!;
+    final initial = scroll.maxScrollExtent;
+    expect(work.counts['reset'], 1);
+    count.value++;
+    await tester.pump();
+    expect(scroll.maxScrollExtent, initial + 40);
+    expect(work.counts['reset'], 1);
+    count.value = 0;
+    await tester.pump();
+    expect(scroll.maxScrollExtent, initial - 81);
+    expect(work.counts['reset'], 2);
+    expect(work.mounts, 0);
+  }, semanticsEnabled: false);
+
   testWidgets('V5 插删锚点、越界行号、同段取消与卸载', (tester) async {
     final driver = GlobalKey<ScrollState>();
     Future<void> mount(int count) => tester.pumpWidget(

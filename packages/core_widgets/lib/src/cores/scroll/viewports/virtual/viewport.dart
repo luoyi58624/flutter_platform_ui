@@ -325,11 +325,8 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
     final minCross = _cross(inner.smallest);
     final refresh = _refresh;
     _syncGap(refresh);
-    _changed |=
-        _width != cross ||
-        _limit != limit ||
-        _minCross != minCross ||
-        _dirty.any((slot) => slot.inFlow != slot.participates || slot.count != (slot.segment?.businessCount ?? 1));
+    _changed |= _width != cross || _limit != limit || _minCross != minCross;
+    if (!_changed && _dirty.isNotEmpty) _updateCounts();
     _minCross = minCross;
     var extent = limit;
     // 区段实测纠偏、尾部收缩与选区变化在同一帧收敛，不发送额外滚动事件。
@@ -366,8 +363,38 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
     }
   }
 
+  /// 行数变化只影响后续段的读屏序号。间距参与关系不变时，尺寸照常由脏段单点更新。
+  void _updateCounts() {
+    var first = _slots.length, total = _business;
+    for (final slot in _dirty) {
+      if (slot.inFlow != slot.participates) {
+        _changed = true;
+        return;
+      }
+      final count = slot.segment?.businessCount ?? 1;
+      if (count == slot.count) continue;
+      total += count - slot.count;
+      slot.count = count;
+      first = math.min(first, slot.order);
+    }
+    if (first < _slots.length) _updateSemantics(first + 1, total);
+  }
+
+  /// 逆向计算可从已知总数直接更新后缀，末段追加无需访问其他段。
+  void _updateSemantics(int from, int total) {
+    if (_business != total) markNeedsSemanticsUpdate();
+    _business = total;
+    for (var i = _slots.length - 1; i >= from; i--) {
+      final slot = _slots[i];
+      total -= slot.count;
+      slot.index = slot.segment == null ? total : null;
+      slot.segment?.semanticBase = total;
+    }
+  }
+
   /// 仅结构和约束换代重建目录。普通项全部实测，远端懒段只报估值。
   void _reset(double cross, double extent) {
+    assert(ViewportProbe.visit('reset'));
     _slots.clear();
     _active.clear();
     _widest = 0;
@@ -379,12 +406,9 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
       slot.inFlow = slot.participates;
       slot.gap = started && slot.participates ? _view.spacing : 0;
       started |= slot.participates;
-      slot.index = slot.segment == null ? business : null;
-      slot.segment?.semanticBase = business;
-      business += slot.segment?.businessCount ?? 1;
+      business += slot.count;
     }
-    if (_business != business) markNeedsSemanticsUpdate();
-    _business = business;
+    _updateSemantics(0, business);
     var start = _start;
     for (final slot in _slots) {
       start += slot.gap;
