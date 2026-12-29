@@ -4,8 +4,7 @@ part of '../scroll.dart';
 ///
 /// 位移使用协作链的手指方向：正值朝滚动起点外侧拉出，负值收回。
 final class _RefreshMotion extends NestedScrollParent {
-  _RefreshMotion(this.position, this.refresher, this._onRefresh)
-    : _settle = AnimationController.unbounded(vsync: position.vsync) {
+  _RefreshMotion(this.state, this.refresher, this._onRefresh) : _settle = AnimationController.unbounded(vsync: state) {
     _settle.addListener(() {
       if (_settling == null) return;
       _pulled = math.max(0.0, _settle.value);
@@ -24,7 +23,7 @@ final class _RefreshMotion extends NestedScrollParent {
   static const _finishDuration = Duration(milliseconds: 150);
   static const _finishCurve = Curves.easeInOutSine;
 
-  final ScrollHostPosition position;
+  final ScrollState state;
   Refresher refresher;
   Future<void> Function()? _onRefresh;
   _RenderBoxRefresh? _indicator;
@@ -55,8 +54,8 @@ final class _RefreshMotion extends NestedScrollParent {
   /// 仅有配置而尚未装入真实视口（或被外部装饰器撤下）时，不能发起请求。
   bool get _ready =>
       _indicator != null &&
-      position.hasDimensions &&
-      position.viewportDimension > 0 &&
+      state.hasDimensions &&
+      state.viewportDimension > 0 &&
       refresher.triggerExtent.isFinite &&
       refresher.triggerExtent > 0;
 
@@ -106,7 +105,7 @@ final class _RefreshMotion extends NestedScrollParent {
   double _pulledAfter(double delta) {
     if (!refresher.movesContent) return _pulled + delta;
     // 让位式沿用官方 Bouncing 的越界阻尼：拉得越深越重，并受刷新器的上限约束。
-    final depth = (_pulled / position.viewportDimension).clamp(0.0, 1.0);
+    final depth = (_pulled / state.viewportDimension).clamp(0.0, 1.0);
     final next = _pulled + delta * 0.52 * (1 - depth) * (1 - depth);
     return math.min(next, refresher.maxPullExtent ?? .infinity);
   }
@@ -266,16 +265,15 @@ final class _RenderBoxRefresh(final _RefreshMotion _motion) extends RenderProxyB
   void attach(PipelineOwner owner) {
     super.attach(owner);
     if (_motion._onRefresh == null) return;
-    _motion._indicator?._unsubscribe();
+    if (_motion._indicator == null) _motion.state._setRefreshParent(_motion);
     _motion._indicator = this;
-    _motion.position.addEdgeParticipant(_motion);
     _syncLayout();
   }
 
   void _unsubscribe() {
     if (_motion._indicator != this) return;
     _motion._indicator = null;
-    _motion.position.removeEdgeParticipant(_motion);
+    _motion.state._setRefreshParent(null);
   }
 
   @override
@@ -295,13 +293,13 @@ final class _RenderBoxRefresh(final _RefreshMotion _motion) extends RenderProxyB
 
   @override
   void paint(PaintingContext context, Offset offset) {
-    final visible = gap - _motion.position.pixels;
+    final visible = gap - _motion.state.offset;
     if (!active || !movesContent || visible <= 0) {
       _clip.layer = null;
       if (active && !movesContent) super.paint(context, offset);
       return;
     }
-    final direction = _motion.position.axisDirection;
+    final direction = _motion.state.axisDirection;
     final strip = switch (direction) {
       .down => Rect.fromLTWH(0, 0, size.width, visible),
       .up => Rect.fromLTWH(0, size.height - visible, size.width, visible),

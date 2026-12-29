@@ -88,7 +88,7 @@ class _RenderVirtualPadding(var EdgeInsets _padding, var ValueListenable<EdgeIns
     final cross = math.max(0.0, c.crossAxisExtent - (vertical ? p.horizontal : p.vertical));
     final item = child!;
     final inner = VirtualConstraints(
-      position: c.position,
+      state: c.state,
       axisDirection: c.axisDirection,
       crossAxisDirection: c.crossAxisDirection,
       crossAxisExtent: cross,
@@ -113,17 +113,14 @@ class VirtualViewport extends _BoxViewport {
     super.key,
     required super.config,
     required List<Widget> segments,
-    this.padding = .zero,
+    super.padding,
     this.spacing = 0,
     Widget? refresh,
     this.scrollCacheExtent,
     this.paintOrder = .firstIsTop,
-  }) : assert(padding.isNonNegative && padding.horizontal.isFinite && padding.vertical.isFinite),
-       assert(spacing.isFinite && spacing >= 0),
+  }) : assert(spacing.isFinite && spacing >= 0),
        super(children: [for (final item in segments) _SegmentSlot(item), ?refresh]);
 
-  /// 全部区段共享的内容内边距，已按阅读方向解析。
-  final EdgeInsets padding;
   final double spacing;
   final ScrollCacheExtent? scrollCacheExtent;
   final VirtualPaintOrder paintOrder;
@@ -202,14 +199,12 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
   bool _changed = true;
   int _business = 0;
   @override
-  int get _businessCount => position.semanticChildCount ?? _business;
+  int get _businessCount => super._businessCount ?? _business;
   double? _width, _limit;
   // 段目录不含首尾留白。所有窗口查询和坐标变换都从第一个段的起点算起。
   double _leading = 0;
   double get _start => _gap + _leading;
-  double get _x => offset.pixels - _start;
-  @override
-  EdgeInsets get _padding => _view.padding;
+  double get _x => state.offset - _start;
 
   @override
   void insert(RenderBox child, {RenderBox? after}) {
@@ -235,12 +230,7 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
 
   @override
   void update(VirtualViewport view) {
-    _changed |=
-        _view.crossOffset != view.crossOffset ||
-        _view.padding != view.padding ||
-        _view.spacing != view.spacing ||
-        _view.axisDirection != view.axisDirection ||
-        _view.offset != view.offset;
+    _changed |= _view._geometry != view._geometry || _view.spacing != view.spacing;
     super.update(view);
     markNeedsLayout();
   }
@@ -299,13 +289,7 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
   }
 
   @override
-  bool get _needsClip =>
-      super._needsClip &&
-      (_refresh?.active == true ||
-          offset.pixels != 0 ||
-          _contentExtent > _extent ||
-          _widest + _crossPadding > _cross(size) ||
-          (_view.crossOffset?.pixels ?? 0) != 0);
+  double get _crossContent => _widest + _crossPadding;
 
   double _widest = 0;
   @override
@@ -347,7 +331,7 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
     slot.local = local;
     slot.layout(
       VirtualConstraints(
-        position: position,
+        state: state,
         axisDirection: axisDirection,
         crossAxisDirection: !_vertical
             ? .down
@@ -355,7 +339,7 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
             ? .left
             : .right,
         crossAxisExtent: cross,
-        allowCrossOverflow: _view.crossOffset != null,
+        allowCrossOverflow: _config.crossAxis != null,
         localPixels: local,
         viewportMainAxisExtent: extent,
         cache: _cache,
@@ -367,12 +351,11 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
 
   @override
   void performLayout() {
-    final cross = _view.crossOffset;
-    cross?.measuring = true;
+    state.measuringCross = _config.crossAxis != null;
     try {
       _layoutSegments();
     } finally {
-      cross?.measuring = false;
+      state.measuringCross = false;
     }
   }
 
@@ -384,9 +367,9 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
   (_SlotBox, double)? _readingAnchor() {
     if (!hasSize ||
         _slots.isEmpty ||
-        !position.preserveAnchor ||
-        _paintedCommand != position.command ||
-        offset.pixels <= position.minScrollExtent + precisionErrorTolerance) {
+        !state.preserveAnchor ||
+        _paintedCommand != state.command ||
+        state.offset <= state.minScrollExtent + precisionErrorTolerance) {
       return null;
     }
     final first = _index.locate(_x).$1;
@@ -414,7 +397,6 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
     final inner = _inner(constraints);
     final cross = _cross(inner.biggest);
     final minCross = _cross(inner.smallest);
-    final h = _view.crossOffset;
     final refresh = _refresh;
     _syncGap(refresh);
     final settings = _view.scrollCacheExtent;
@@ -436,7 +418,7 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
     var pass = 0;
     while (true) {
       if (++pass > 32) {
-        throw StateError('虚拟段 ${reading?.$1.order} 未收敛：offset=${offset.pixels} viewport=$extent 总长=$_contentExtent');
+        throw StateError('虚拟段 ${reading?.$1.order} 未收敛：offset=${state.offset} viewport=$extent 总长=$_contentExtent');
       }
       final reset = _changed;
       _width = cross;
@@ -453,17 +435,13 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
       if (reading != null) {
         final i = reading.$1.order;
         final point = _leading + _index.start(i);
-        if ((point - reference).abs() > precisionErrorTolerance) offset.correctBy(point - reference);
+        if ((point - reference).abs() > precisionErrorTolerance) state.correctLayout(point - reference);
         reference = point;
       }
       if (_updateWindow(cross, extent, reset)) continue;
-      if (h != null) {
-        h.applyDimensions(viewport: _cross(size), max: math.max(0, _widest + _crossPadding - _cross(size)));
-      }
+      _submitCross(_cross(size), _crossContent);
       refresh?.layout(BoxConstraints.tight(size));
-      if (!offset.applyDimensions(viewport: extent, max: math.max(0.0, _contentExtent + _gap - extent))) {
-        continue;
-      }
+      if (!_submitMain(extent)) continue;
       if (!_syncSelection()) break;
     }
   }
@@ -490,7 +468,7 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
     var start = _start;
     for (final slot in _slots) {
       start += slot.gap;
-      _layoutSlot(slot, cross, extent, offset.pixels - start, start);
+      _layoutSlot(slot, cross, extent, state.offset - start, start);
       _widest = math.max(_widest, _cross(slot.size));
       if (slot.segment != null) _active.add(slot);
       start += _main(slot.size);
@@ -544,28 +522,19 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
       _widest = _slots.fold(0.0, (value, item) => math.max(value, _cross(item.size)));
       changed = true;
     }
-    if (adjust != 0) offset.correctBy(adjust);
+    if (adjust != 0) state.correctLayout(adjust);
     return changed || adjust != 0;
-  }
-
-  Offset _origin(_SlotBox child, double start) {
-    final main = position.reversed ? _extent + _x - start - _index.extent(child.order) : start - _x;
-    final h = _view.crossOffset;
-    final cross = h != null && h.reversed
-        ? h.pixels + _cross(size) - _cross(child.size) - (_vertical ? _padding.right : _padding.bottom)
-        : (_vertical ? _padding.left : _padding.top) - (h?.pixels ?? 0);
-    return _vertical ? .new(cross, main) : .new(main, cross);
   }
 
   bool get _firstOnTop => _view.paintOrder == .firstIsTop;
 
   @override
   void _paintBody(PaintingContext context, Offset offset) {
-    _paintedCommand = position.command;
+    _paintedCommand = state.command;
     _walk('paint', 0, _firstOnTop, (slot, start) {
       if (!slot.size.isEmpty) {
         assert(ViewportProbe.visit('draw'));
-        context.paintChild(slot, offset + _origin(slot, start));
+        context.paintChild(slot, offset + _project(slot, start));
       }
       return false;
     });
@@ -577,7 +546,7 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
     0,
     !_firstOnTop,
     (slot, start) => result.addWithPaintOffset(
-      offset: _origin(slot, start),
+      offset: _project(slot, start),
       position: position,
       hitTest: (result, local) => slot.hitTest(result, position: local),
     ),
@@ -586,13 +555,13 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
   @override
   void applyPaintTransform(RenderBox child, Matrix4 transform) {
     if (child is! _SlotBox) return;
-    final origin = _origin(child, _index.start(child.order));
+    final origin = _project(child, _index.start(child.order));
     transform.translateByDouble(origin.dx, origin.dy, 0, 1);
   }
 
   @override
   bool paintsChild(RenderBox child) => child is _SlotBox
-      ? !child.size.isEmpty && (Offset.zero & size).overlaps(_origin(child, _index.start(child.order)) & child.size)
+      ? !child.size.isEmpty && (Offset.zero & size).overlaps(_project(child, _index.start(child.order)) & child.size)
       : _refresh?.active ?? false;
 
   @override

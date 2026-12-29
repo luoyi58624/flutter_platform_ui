@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 
-import '../../../position.dart';
+import '../../../scroll.dart' show ScrollState, ScrollLayout;
 import 'child_source.dart';
 import 'layout.dart';
 import 'rows.dart' show RowSpec;
@@ -50,7 +50,7 @@ class ItemRenderBoundary(var bool _repaintBoundary, var int? _index) extends Ren
 }
 
 /// 保留业务行号，真正布局时才换算为带分隔项的槽位。
-class _Reveal(var int index, final double alignment) {
+class _Reveal(var int index, final double alignment, final ScrollState? owner) {
   final completer = Completer<bool>();
 
   void complete(bool value) {
@@ -138,8 +138,8 @@ class RenderVirtualItems extends RenderBox
   // 惯性与滚轮至少预留半份缓存；程序定位和小缓存仍按原始边界处理。
   double get _slack {
     final c = constraints;
-    if (c.position.isDirectDrag) return math.max(0, c.cache - c.viewportMainAxisExtent / 8);
-    return c.position.isFlinging || c.position.isWheeling ? c.cache / 2 : 0;
+    if (c.state.isDirectDrag) return math.max(0, c.cache - c.viewportMainAxisExtent / 8);
+    return c.state.isFlinging || c.state.isWheeling ? c.cache / 2 : 0;
   }
 
   double _start(double pixels) => math.max(0, pixels - constraints.cache + _bias);
@@ -237,26 +237,25 @@ class RenderVirtualItems extends RenderBox
 
   // ---- 由所属 ScrollState 发送的行命令 ----
 
-  ScrollHostPosition? get _position => hasSize ? constraints.position : null;
-
   /// 按业务行号定位，跳过 separated 的分隔项。
   Future<bool> revealIndex(int index, double alignment) {
     // 新请求覆盖尚未执行的旧请求，旧请求按未完成返回。
     _cancelReveal();
-    final position = _position;
-    position?.stop();
+    final owner = hasSize ? constraints.state : null;
+    // 行定位只接管主轴；另一轴可能正在独立平移。
+    if (owner != null) owner.stop(axis: owner.axis);
     if (businessCount == 0) return .value(false);
-    final request = _reveal = _Reveal(index.clamp(0, businessCount - 1), alignment);
-    // 定位是一次跳转：先停下惯性、平滑滚轮等进行中的活动。
-    position?.cancelRowRequest = _cancelReveal;
+    final request = _reveal = _Reveal(index.clamp(0, businessCount - 1), alignment, owner);
+    owner?.cancelRowRequest = _cancelReveal;
     scheduleLayoutCallback();
     return request.completer.future;
   }
 
   void _cancelReveal() {
+    final owner = _reveal?.owner;
     _reveal?.complete(false);
     _reveal = null;
-    if (_position?.cancelRowRequest == _cancelReveal) _position?.cancelRowRequest = null;
+    if (owner?.cancelRowRequest == _cancelReveal) owner!.cancelRowRequest = null;
   }
 
   /// 记录增删对布局槽位的影响，统一在下一轮布局中恢复锚点。
@@ -340,7 +339,7 @@ class RenderVirtualItems extends RenderBox
         _shifts.isEmpty &&
         _reveal == null &&
         // 远跳的校准帧要先确定目标锚点，不能让滑窗快路先改动它之前的估值。
-        constraints.position.cancelRowRequest == null &&
+        constraints.state.cancelRowRequest == null &&
         !source.mountsAll &&
         !reordered &&
         _semanticsGeneration == source.generation &&
@@ -515,12 +514,15 @@ class RenderVirtualItems extends RenderBox
       keepAnchor();
     }
 
-    // 未显式通知删除但列表已缩短时，不得把原目标悄悄换成新的末行。
-    if (_reveal case final request? when request.index >= businessCount) _cancelReveal();
+    // 缩短列表时不能改跳末行；GlobalKey 跨宿主移接也不能把旧命令带过去。
+    final owner = constraints.state;
+    if (_reveal case final request?
+        when request.index >= businessCount || request.owner != null && request.owner != owner) {
+      _cancelReveal();
+    }
     if (_reveal case final reveal?) {
       _reveal = null;
-      final owner = constraints.position;
-      final before = owner.pixels;
+      final before = owner.offset;
       void cancel() {
         if (owner.cancelRowRequest == cancel) owner.cancelRowRequest = null;
         reveal.complete(false);
@@ -539,7 +541,7 @@ class RenderVirtualItems extends RenderBox
       SchedulerBinding.instance.addPostFrameCallback((_) {
         if (owner.cancelRowRequest != cancel) return;
         owner.cancelRowRequest = null;
-        final success = attached && owner.alive;
+        final success = attached && owner.mounted && constraints.state == owner && constraints.axis == owner.axis;
         if (success) owner.commitRowJump(before);
         reveal.complete(success);
       });

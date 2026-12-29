@@ -1,66 +1,72 @@
-part of '../position.dart';
+part of '../scroll.dart';
 
 /// 运动曲线由当前物理实现提供。一个时钟先分配惯性行程，撞边后只驱动当前轴回弹。
-extension _Motion on ScrollHostPosition {
+extension _Flight on ScrollState {
   static const _page = SpringDescription(mass: 1, stiffness: 324, damping: 36);
 
-  void _settle(double speed) {
-    if (!alive) return;
-    final page = snap?.call(pixels, speed);
-    final flight = page == null ? physics.createFling(metrics, speed) : null;
-    double goal = _bound(page ?? pixels), origin = 0, previous = 0;
+  void _settle(_ScrollData p, double speed) {
+    if (_disposed) return;
+    final page = p == _main ? _snap?.call(p.pixels, speed) : null;
+    final flight = page == null ? _physics.createFling(_metrics(p), speed) : null;
+    double goal = _bound(p, page ?? p.pixels), origin = 0, previous = 0;
     Simulation? returning;
     if (page != null) {
-      returning = ScrollSpringSimulation(_page, pixels, goal, speed, tolerance: const .new(distance: .05, velocity: 2));
-    } else if (flight == null && outOfRange) {
-      returning = physics.createRebound(metrics, pixels, goal, speed);
+      returning = ScrollSpringSimulation(
+        _page,
+        p.pixels,
+        goal,
+        speed,
+        tolerance: const .new(distance: .05, velocity: 2),
+      );
+    } else if (flight == null && _outside(p)) {
+      returning = _physics.createRebound(_metrics(p), p.pixels, goal, speed);
     }
-    if (flight == null && returning == null) return stop();
-    final id = _begin(.fling, keepChain: true);
-    if (id != _generation) return;
-    velocity = speed;
-    _ticker = vsync.createTicker((elapsed) {
-      if (id != _generation || elapsed == .zero) return;
+    if (flight == null && returning == null) return stop(axis: p.axis);
+    final id = _begin(p, .fling, keepChain: true);
+    if (id != p.generation) return;
+    p.velocity = speed;
+    p.ticker = createTicker((elapsed) {
+      if (id != p.generation || elapsed == .zero) return;
       final t = elapsed.inMicroseconds / Duration.microsecondsPerSecond;
       if (returning == null) {
         final distance = flight!.x(t);
-        final step = -_split(previous - distance, .fling);
-        if (id != _generation) return;
+        final step = -_split(p, previous - distance, .fling);
+        if (id != p.generation) return;
         previous = distance;
-        velocity = flight.dx(t);
-        final next = pixels + step;
-        goal = _bound(next);
+        p.velocity = flight.dx(t);
+        final next = p.pixels + step;
+        goal = _bound(p, next);
         final excess = next - goal;
         final done = flight.isDone(t);
         // 硬边界立即刹停；允许越界时，正在反向甩回正文的帧不提前吸回边界。
-        final blocked = excess != 0 && !physics.allowOverscroll;
-        if (blocked) _stretch?.release(velocity);
+        final blocked = excess != 0 && !_physics.allowOverscroll;
+        if (blocked) p.stretch?.release(p.velocity);
         if (blocked || excess == 0 || excess * step <= 0 && !done) {
-          return _commitFlight(id, blocked ? goal : next, blocked || done);
+          return _commitFlight(p, id, blocked ? goal : next, blocked || done);
         }
         // 本帧跨过边界时，从真实触边时刻续算弹簧；嵌套层吃掉的位移不计入越界量。
         origin = flight is FrictionSimulation && excess * step > 0
             ? flight.timeAtX(distance - excess).clamp(0.0, t)
             : t;
-        returning = physics.createRebound(metrics, origin < t ? goal : next, goal, flight.dx(origin));
+        returning = _physics.createRebound(_metrics(p), origin < t ? goal : next, goal, flight.dx(origin));
       }
-      if (goal != _bound(goal)) {
-        goal = _bound(goal);
+      if (goal != _bound(p, goal)) {
+        goal = _bound(p, goal);
         origin = t;
         returning = page == null
-            ? physics.createRebound(metrics, pixels, goal, velocity)
-            : ScrollSpringSimulation(_page, pixels, goal, velocity);
+            ? _physics.createRebound(_metrics(p), p.pixels, goal, p.velocity)
+            : ScrollSpringSimulation(_page, p.pixels, goal, p.velocity);
       }
       final time = t - origin;
       final done = returning?.isDone(time) ?? true;
-      velocity = done ? 0 : returning!.dx(time);
-      _commitFlight(id, done ? goal : returning!.x(time), done);
+      p.velocity = done ? 0 : returning!.dx(time);
+      _commitFlight(p, id, done ? goal : returning!.x(time), done);
     })..start();
   }
 
   /// 写入可能同步触发新命令。无论惯性、触边还是回弹，末帧都只能结束自己的活动。
-  void _commitFlight(int id, double target, bool done) {
-    setPixels(target, bounce: physics.allowOverscroll);
-    if (id == _generation && done) stop();
+  void _commitFlight(_ScrollData p, int id, double target, bool done) {
+    _write(p, target, bounce: _physics.allowOverscroll);
+    if (id == p.generation && done) stop(axis: p.axis);
   }
 }

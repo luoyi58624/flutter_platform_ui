@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/src/cores/scroll/scroll.dart' show ScrollInternals;
+import 'package:core_widgets/src/cores/scroll/scroll.dart' show ScrollLayout;
 import 'package:flutter/gestures.dart' show PointerScrollEvent;
 import 'package:flutter/widgets.dart' show Listener;
 import 'package:flutter_test/flutter_test.dart';
@@ -98,7 +98,7 @@ void main() {
         await tester.fling(view, const .new(0, -120), 2000);
         await tester.pump();
         await tester.pump(.new(milliseconds: ms));
-        expect(driver.currentState!.position.isFlinging, isTrue);
+        expect(driver.currentState!.isFlinging, isTrue);
         expect(driver.currentState!.velocity, hit ? inExclusiveRange(0, 240) : greaterThan(1000));
         final offset = driver.currentState!.offset;
         log.clear();
@@ -177,7 +177,7 @@ void main() {
     expect(driver.currentState!.offset, lessThan(-10));
     expect(driver.currentState!.velocity.abs(), lessThan(240));
     await tester.tapAt(center);
-    expect(driver.currentState!.position.isFlinging, isTrue);
+    expect(driver.currentState!.isFlinging, isTrue);
     final catchDrag = await tester.startGesture(center);
     await catchDrag.moveBy(const .new(0, -120));
     expect(driver.currentState!.offset, isPositive);
@@ -204,7 +204,7 @@ void main() {
       await tester.pump();
       await tester.pump(const .new(milliseconds: 420));
       expect(driver.currentState!.offset, inExclusiveRange(-2, 0));
-      expect(driver.currentState!.position.isFlinging, isTrue);
+      expect(driver.currentState!.isFlinging, isTrue);
       await tester.tapAt(center);
       expect(taps, limit == 0 ? 0 : 1);
       await tester.pumpAndSettle();
@@ -216,7 +216,7 @@ void main() {
     final driver = await mount(tester);
     final drag = await tester.startGesture(tester.getCenter(find.byType(Scroll)));
     await drag.moveBy(const .new(0, -80));
-    expect(driver.currentState!.position.isDirectDrag, isTrue);
+    expect(driver.currentState!.isDirectDrag, isTrue);
     await tester.pumpWidget(const SizedBox.shrink());
     await drag.up();
     expect(driver.currentState, isNull);
@@ -235,17 +235,17 @@ void main() {
     await tester.fling(view, const .new(0, -120), 2000);
     final done = driver.currentState!.animateTo(500, duration: const .new(milliseconds: 300));
     await tester.pump();
-    expect(driver.currentState!.position.isDriven, isTrue);
+    expect(driver.currentState!.isDriven, isTrue);
     await tester.tapAt(center);
     expect(taps, 1);
     await done;
 
     await tester.trackpadFling(view, const .new(0, -120), 2000);
-    expect(driver.currentState!.position.isFlinging, isTrue);
+    expect(driver.currentState!.isFlinging, isTrue);
     await tester.tapAt(center, kind: .mouse);
     expect(taps, 2);
     await tester.sendEventToBinding(PointerScrollEvent(position: center, kind: .mouse, scrollDelta: const .new(0, 80)));
-    expect(driver.currentState!.position.isWheeling, isTrue);
+    expect(driver.currentState!.isWheeling, isTrue);
     await tester.tapAt(center, kind: .mouse);
     expect(taps, 3);
     await tester.pumpAndSettle();
@@ -255,7 +255,7 @@ void main() {
   testWidgets('默认平台、子树、单个列表依次覆盖；短内容可拖不改变回弹算法', (tester) async {
     for (final platform in TargetPlatform.values) {
       final driver = await mount(tester, platform: platform);
-      final physics = driver.currentState!.position.physics;
+      final physics = driver.currentState!.effectivePhysics;
       if (platform == .android || platform == .fuchsia) {
         expect(physics, isA<ClampScrollPhysics>());
         expect(stretch(tester), 0);
@@ -265,7 +265,7 @@ void main() {
       }
     }
     final short = await mount(tester, components: const _Preset(), short: true);
-    expect(short.currentState!.position.acceptsInput, isTrue);
+    expect(short.currentState!.acceptsInput(.vertical), isTrue);
     final drag = await tester.startGesture(const .new(80, 140));
     await drag.moveBy(const .new(0, 60));
     expect(short.currentState!.offset, isNegative);
@@ -275,7 +275,7 @@ void main() {
 
     const local = ClampScrollPhysics(stopVelocity: 15);
     final overridden = await mount(tester, components: const _Preset(), physics: local);
-    expect(overridden.currentState!.position.physics, same(local));
+    expect(overridden.currentState!.effectivePhysics, same(local));
     expect(find.byType(StretchEffect), findsNothing);
   });
 
@@ -302,18 +302,20 @@ void main() {
     await finger.up();
     await tester.pumpAndSettle();
     expect(strength, 0);
-    expect(driver.currentState!.position.physics, same(physics));
+    expect(driver.currentState!.effectivePhysics, same(physics));
   });
 
   testWidgets('安卓主段、60 px/s 接点、指数尾段及固定终点与旧曲线一致', (tester) async {
-    final p = (await mount(tester)).currentState!.position;
+    final state = (await mount(tester)).currentState!;
+    final physics = state.effectivePhysics;
+    final metrics = state.metricsOf(state.axis)!;
     final rate = math.log(.78) / math.log(.9);
     double duration(double v) => ClampingScrollSimulation(position: 0, velocity: v).x(double.infinity) * rate / v;
     final tau = duration(60) / (rate - 1);
     final join = duration(1800) - duration(60);
     for (final v in [1800.0, -1800.0]) {
       final reference = ClampingScrollSimulation(position: 0, velocity: v);
-      final flight = p.physics.createFling(p.metrics, v)!;
+      final flight = physics.createFling(metrics, v)!;
       for (final t in [0.0, .05, .2, join]) {
         expect(flight.x(t), closeTo(reference.x(t), 1e-8));
         expect(flight.dx(t), closeTo(reference.dx(t), 1e-8));
@@ -325,10 +327,10 @@ void main() {
       expect(flight.x(end + .001), closeTo(reference.x(join) + v.sign * 59 * tau, 1e-8));
       expect(flight.x(end + .001), flight.x(end + .02));
     }
-    final slow = const ClampScrollPhysics(stopVelocity: 20).createFling(p.metrics, 30)!;
+    final slow = const ClampScrollPhysics(stopVelocity: 20).createFling(metrics, 30)!;
     expect(slow.x(1), closeTo(10 * tau, 1e-8));
-    expect(p.physics.createFling(p.metrics, .9), isNull);
-    expect(p.physics.createFling(p.metrics, 1)!.isDone(0), isTrue);
+    expect(physics.createFling(metrics, .9), isNull);
+    expect(physics.createFling(metrics, 1)!.isDone(0), isTrue);
   });
 
   testWidgets('同一次 2000 px/s 甩动，真实偏移逐帧匹配安卓、iOS 与 macOS 的轨迹', (tester) async {
@@ -412,7 +414,7 @@ void main() {
       await drag.moveBy(const .new(0, 40));
       await drag.moveBy(const .new(0, 90));
       if (i > 0) await tester.pump();
-      expect(driver.currentState!.position.isDirectDrag, isTrue);
+      expect(driver.currentState!.isDirectDrag, isTrue);
       await drag.up();
       // 松手和下一帧之间也不能透传。此时还没有机会重建拉伸组件。
       await tester.tapAt(center);
@@ -516,17 +518,19 @@ void main() {
 
   testWidgets('iOS 反向低速不足以穿回正文时归边；向外连续甩动不放大拉伸', (tester) async {
     final driver = await mount(tester, platform: .iOS);
-    final p = driver.currentState!.position;
-    final physics = p.physics;
+    final state = driver.currentState!;
+    final physics = state.effectivePhysics;
     final drag = await tester.startGesture(const .new(200, 100));
     await drag.moveBy(const .new(0, 180));
-    expect(physics.createFling(p.metrics, 200), isNull);
-    expect(physics.createFling(p.metrics, 2000), isNotNull);
-    expect(physics.releaseVelocity(p.metrics, -8000, -2000), -8000);
+    final stretched = state.metricsOf(.vertical)!;
+    expect(physics.createFling(stretched, 200), isNull);
+    expect(physics.createFling(stretched, 2000), isNotNull);
+    expect(physics.releaseVelocity(stretched, -8000, -2000), -8000);
     await drag.up();
     await tester.pumpAndSettle();
-    driver.currentState!.jumpTo(500);
-    expect(physics.releaseVelocity(p.metrics, 2000, 1000), greaterThan(2000));
-    expect(physics.releaseVelocity(p.metrics, -2000, 1000), -2000);
+    state.jumpTo(500);
+    final inside = state.metricsOf(.vertical)!;
+    expect(physics.releaseVelocity(inside, 2000, 1000), greaterThan(2000));
+    expect(physics.releaseVelocity(inside, -2000, 1000), -2000);
   });
 }

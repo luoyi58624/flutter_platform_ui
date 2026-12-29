@@ -1,7 +1,6 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/src/cores/scroll/position.dart' show ScrollHostPosition;
-import 'package:core_widgets/src/cores/scroll/scroll.dart' show ScrollInternals;
+import 'package:core_widgets/src/cores/scroll/viewport.dart' show ScrollViewport, VirtualViewport;
 import 'package:flutter/gestures.dart' show PointerScrollEvent;
 import 'package:flutter/services.dart' show SystemChannels;
 import 'package:flutter/widgets.dart' show MouseRegion;
@@ -43,7 +42,7 @@ Future<void> _wheel(WidgetTester tester, double delta, {int ms = 0}) => tester.s
 
 void main() {
   final windows = TargetPlatformVariant.only(.windows);
-  testWidgets('嵌套的官方子列表不误用 ScrollHostPosition', (tester) async {
+  testWidgets('嵌套的官方子列表使用自己的 SDK 位置，内外层独立移动', (tester) async {
     final outer = GlobalKey<ScrollState>();
     final inner = ScrollController();
     addTearDown(inner.dispose);
@@ -76,14 +75,24 @@ void main() {
         ),
       ),
     );
-    expect(inner.position, isNot(isA<ScrollHostPosition>()));
-    expect(outer.currentState!.position, isA<ScrollHostPosition>());
+    final sdk = Scrollable.of(tester.element(find.byType(Viewport)));
+    final host = tester.renderObject<ScrollViewport>(find.byType(VirtualViewport));
+    expect(inner.position, same(sdk.position));
+    expect(host.state, same(outer.currentState));
+    inner.jumpTo(60);
+    await tester.pump();
+    expect(sdk.position.pixels, 60);
+    expect(host.state.offset, 0);
+    host.state.jumpTo(40);
+    await tester.pump();
+    expect(host.state.offset, 40);
+    expect(inner.offset, 60);
   });
 
   testWidgets('Windows 默认滚轮在真实位置上逐帧变化并累积连滚目标', (tester) async {
     final controller = GlobalKey<ScrollState>();
     await tester.pumpWidget(_app(controller, initialPixels: 140));
-    expect(controller.currentState!.position, isA<ScrollHostPosition>());
+    expect(tester.renderObject<ScrollViewport>(find.byType(VirtualViewport)).state, same(controller.currentState));
     expect(controller.currentState!.offset, closeTo(140, 0.01));
 
     await _wheel(tester, 120);

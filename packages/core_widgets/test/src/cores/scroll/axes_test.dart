@@ -115,6 +115,22 @@ void main() {
     expect(key.currentState!.offset, 130);
   });
 
+  testWidgets('单轴换主轴只带走一次逻辑位移，副轴停用再启用不复用旧像素', (tester) async {
+    await tester.pumpWidget(page());
+    final state = key.currentState!..jumpTo(120);
+    final y = state.dimensionsListenableOf(.vertical);
+    await tester.pumpWidget(page(axis: .horizontal, y: true));
+    expect(key.currentState, same(state));
+    expect(state.offset2D, const Offset(120, 0));
+    await state.scrollTo(y: 85);
+    await tester.pumpWidget(page(axis: .horizontal));
+    expect(y.value, isNull);
+    await tester.pumpWidget(page(axis: .horizontal, y: true));
+    expect(state.dimensionsListenableOf(.vertical), same(y));
+    expect(y.value, state.dimensionsOf(.vertical));
+    expect(state.offset2DListenable.value, const Offset(120, 0));
+  });
+
   testWidgets('动画中换轴会在帧尾通知停止，不在 build 中回调外层监听者', (tester) async {
     await tester.pumpWidget(page(x: true));
     final state = key.currentState!;

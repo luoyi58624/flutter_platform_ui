@@ -1,26 +1,33 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show ValueListenable, precisionErrorTolerance, internal;
+import 'package:flutter/foundation.dart' show ValueListenable, precisionErrorTolerance, internal, defaultTargetPlatform;
 import 'package:flutter/gestures.dart';
-import 'package:flutter/physics.dart' show SpringDescription, SpringSimulation;
+import 'package:flutter/physics.dart'
+    show SpringDescription, SpringSimulation, ScrollSpringSimulation, Simulation, FrictionSimulation;
 import 'package:flutter/rendering.dart';
-import 'package:flutter/scheduler.dart' show SchedulerBinding;
-import 'package:flutter/services.dart' show HapticFeedback;
+import 'package:flutter/scheduler.dart' show SchedulerBinding, Ticker;
+import 'package:flutter/services.dart' show HapticFeedback, HardwareKeyboard;
 
 import '../../../flutter_widgets.dart';
 import '../component/index.dart';
 import '../div/index.dart' show Div;
-import '../div/event/index.dart' show PointerEventDetails;
-import 'nested/chain.dart' show NestedScrollParent;
+import '../../events/event.dart' show Event;
+import '../div/event/engin.dart' show DragEventDetails, EventEngin, EventInput, PointerEventDetails, KeyEventDetails;
+import 'nested/chain.dart' show NestedScrollParent, NestedScrollChain, NestedScrollNode;
+import 'nested/scroll.dart' show nestedScrollNodeOf;
 import 'nested/delta_source.dart' show ScrollDeltaSource;
 import 'physics/physics.dart';
-import 'position.dart';
 import 'scrollbar/scrollbar.dart';
 import 'viewport.dart';
 import 'viewports/virtual/internal/render.dart' show RenderVirtualItems;
 
-part 'internal/host.dart';
+part 'internal/layout.dart';
+part 'internal/movement.dart';
+part 'internal/input.dart';
+part 'internal/smooth_pointer_scroll.dart';
+part 'internal/overscroll.dart';
+part 'physics/motion.dart';
 part 'internal/notifications.dart';
 part 'state.dart';
 part 'refresh/refresher.dart';
@@ -43,7 +50,7 @@ class Scroll extends StatefulWidget {
   /// 非订阅读取最近一层滚动状态，没有祖先时返回 null。
   static ScrollState? maybeOf(BuildContext context, {Axis? axis}) {
     var state = context.findAncestorStateOfType<ScrollState>();
-    while (state != null && axis != null && state._positionOf(axis) == null) {
+    while (state != null && axis != null && state._enabled(axis) == null) {
       state = state.context.findAncestorStateOfType<ScrollState>();
     }
     return state;

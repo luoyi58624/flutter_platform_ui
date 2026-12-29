@@ -14,6 +14,9 @@
 
 ## 三个构造，共用一份 State
 
+滚动区只有一个写入者：[ScrollState](state.dart)。主轴和副轴共用命令与通知逻辑，按物理轴分别保存位置、尺寸和活动代次。停下 X 不会打断 Y；切换主轴时，仍启用双轴的窗口保留原来的 XY。
+视口负责测量、布局、投影、命中和语义，不持有第二套位置对象。普通位移在写入后发布；同一轮布局多次修订横向目标时，按最初位置到最终可达位置的净位移发布一次，回到起点或仅修正几何不发位移通知。
+
 - 默认 `Scroll` 必填 `List<Widget> children`。空、单项、多段都使用[混排视口](viewports/virtual/viewport.dart)，不按数量切换类型。只有这里接收 `spacing`、`paintOrder` 和 `scrollCacheExtent`。选项的初始位置由 Select 根据面板实际可用高度计算，后续通过本层 `dimensions` 复核。
 - [Scroll.single](viewports/single/viewport.dart) 必填 `Widget child`，不创建段目录。single 指一个普通子项，不限制轴数。按需列表、网格和瀑布流仍放到默认构造。
 - 单盒少一层段节点，但不自动为正文创建独立绘制层。静态大图或复杂画布滚动时若重绘昂贵，可用 `RepaintBoundary` 包裹正文；不要仅依据节点数量判断帧耗时。
@@ -45,7 +48,7 @@
 
 ## 从按下到移动
 
-[ScrollState](state.dart) 随组件创建、更新和释放各轴的状态与时钟。[输入](internal/input.dart) 在一个 `Div` 上注册 `EventEngin` 回调，处理锁轴、换指、取消和键盘。同一轴的程序定位、拖动、滚轮、惯性与回弹共用一份[内部状态](position.dart)。新的运动会使旧的输入凭证失效。视口监听位置，尺寸和范围通过一次 `applyDimensions` 提交，不创建 SDK 的 `Scrollable`、`ScrollPosition` 或手势识别器。
+[ScrollState](state.dart) 持有两条物理轴的偏移、范围和时钟。[输入](internal/input.dart) 在同一个 `Div` 上处理锁轴、换指、取消和键盘。同一轴的定位、拖动、滚轮、惯性与回弹共用[运动逻辑](internal/movement.dart)，新的运动会使旧输入凭证失效。[布局](internal/layout.dart) 和[通知](internal/notifications.dart) 按宿主与物理轴区分绑定，不向视口或选区交出可写位置，也不创建 SDK 的 `Scrollable`、`ScrollPosition` 或手势识别器。
 
 默认构造的所有列表（含空列表）走同一个[段目录](viewports/virtual/internal/segment_index.dart)，按主轴区间查询；单项没有间距。普通项常驻、虚拟项按段开窗。滚动时绘制、命中测试、语义和选区使用同一个坐标变换。双轴共享一棵内容树，两轴独立持有像素、范围和运动。
 

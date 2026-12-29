@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show Listenable, precisionErrorTolerance;
+import 'package:flutter/foundation.dart' show Listenable, ValueListenable, precisionErrorTolerance;
 import 'package:flutter/gestures.dart';
 
 import '../../../../flutter_widgets.dart';
@@ -10,12 +10,10 @@ import '../../../events/event.dart' show Event;
 import '../../../foundation/haptics.dart' show TouchHaptics;
 import '../../div/index.dart' show Div, ThemeModeProvider;
 import '../../div/event/index.dart' show PointerEventDetails;
-import '../position.dart' show ScrollHostPosition;
-import '../scroll.dart' show ScrollState, ScrollInternals;
+import '../scroll.dart' show ScrollState, ScrollLayout;
 
 part 'painter.dart';
 part 'view.dart';
-part 'drag.dart';
 
 /// 在滚动宿主的环境中选择滚动条实现。
 typedef ScrollbarBuilder = Scrollbar Function(BuildContext context);
@@ -98,12 +96,21 @@ class const Scrollbar({
     return dark ? const .new(0x80ffffff) : const .new(0x66000000);
   }
 
-  /// 直接使用 [state] 的 [axis] 轴 装饰 [child]，不另建滚动位置。
+  /// 沿 [state] 的物理轴 [axis] 为 [child] 添加滚动条。
   Widget build(BuildContext context, Widget child, ScrollState state, Axis axis) {
     assert(!fadeDelay.isNegative && !fadeDuration.isNegative);
-    final position = state.positionOf(axis);
-    if (position == null) return child;
-    return _ScrollbarView(position, position.axisDirection, this, child);
+    final direction = state.mounted ? state.axisDirectionOf(axis) : null;
+    return direction == null
+        ? child
+        : _ScrollbarView(
+            state,
+            axis,
+            direction,
+            this,
+            child,
+            axis == state.axis ? state.offsetListenable : state.offset2DListenable,
+            state.activityOf(axis),
+          );
   }
 }
 

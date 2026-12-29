@@ -1,10 +1,10 @@
 part of '../viewport.dart';
 
-/// 一次构建的共享配置。位置可重绑方向，因此另留轴向快照供渲染层比较。
+/// 一次构建的共享配置。宿主可原地换轴，主轴方向是本轮构建的快照。
 typedef ViewportConfig = ({
   AxisDirection axisDirection,
-  ScrollHostPosition offset,
-  ScrollHostPosition? crossOffset,
+  ScrollState state,
+  Axis? crossAxis,
   Clip clipBehavior,
   Set<PointerDeviceKind> dragDevices,
   HitTestBehavior hitTestBehavior,
@@ -12,15 +12,19 @@ typedef ViewportConfig = ({
 
 /// 视口的输入和通知边界。启用刷新时，最后一个节点是独立的指示器。
 abstract class _BoxViewport extends MultiChildRenderObjectWidget {
-  const _BoxViewport({super.key, required this.config, required super.children});
+  _BoxViewport({super.key, required this.config, this.padding = .zero, required super.children})
+    : assert(padding.isNonNegative && padding.horizontal.isFinite && padding.vertical.isFinite),
+      crossDirection = config.crossAxis == null ? null : config.state.axisDirectionOf(config.crossAxis!);
 
   final ViewportConfig config;
-  AxisDirection get axisDirection => config.axisDirection;
-  ScrollHostPosition get offset => config.offset;
 
-  /// 有副轴时，正文宽高由对应布局测量；两个方向共用一个读屏节点。
-  ScrollHostPosition? get crossOffset => config.crossOffset;
-  Clip get clipBehavior => config.clipBehavior;
+  /// 随正文滚动的整组留白。按阅读方向解析，计入行程，不缩小裁剪窗口。
+  final EdgeInsets padding;
+
+  /// 主轴为纵向时，单独切换阅读方向也必须使副轴投影失效。
+  final AxisDirection? crossDirection;
+  (ScrollState, AxisDirection, AxisDirection?, EdgeInsets) get _geometry =>
+      (config.state, config.axisDirection, crossDirection, padding);
 
   @override
   MultiChildRenderObjectElement createElement() => _ViewportElement(this);
@@ -31,21 +35,19 @@ abstract class _BoxViewport extends MultiChildRenderObjectWidget {
 }
 
 /// 三种布局各有且只有一处 SDK 深度边界；交叉轴、刷新器和装饰不计入。
-class _ViewportElement extends MultiChildRenderObjectElement with NotifiableElementMixin, ViewportElementMixin {
-  _ViewportElement(_BoxViewport super.widget);
-}
+class _ViewportElement(_BoxViewport super.widget)
+    extends MultiChildRenderObjectElement
+    with NotifiableElementMixin, ViewportElementMixin;
 
 class _ItemData extends ContainerBoxParentData<RenderBox> {}
 
 /// 共用滚动范围、刷新间隙、裁剪和定位。具体视口只负责正文的测量和访问。
-abstract class _RenderBoxViewport<T extends _BoxViewport> extends RenderBox
+abstract class _RenderBoxViewport<T extends _BoxViewport>(var T _view)
+    extends RenderBox
     with ContainerRenderObjectMixin<RenderBox, _ItemData>, _ScrollViewportMixin {
-  _RenderBoxViewport(this._view);
-
-  T _view;
   final _clip = LayerHandle<ClipRectLayer>();
   double _contentExtent = 0;
-  double get _gap => offset.refreshGap;
+  double get _gap => state.refreshGap;
 
   @override
   ViewportConfig get _config => _view.config;
@@ -53,15 +55,12 @@ abstract class _RenderBoxViewport<T extends _BoxViewport> extends RenderBox
   @override
   bool get isRepaintBoundary => true;
 
-  @override
-  ScrollHostPosition? get _secondary => _view.crossOffset;
-
   void update(T view) {
     final previous = _view;
     _view = view;
-    _rebind(previous.offset, previous.crossOffset);
-    if (previous.axisDirection != view.axisDirection) markNeedsLayout();
-    if (previous.clipBehavior != view.clipBehavior) {
+    _rebind(previous.config);
+    if (previous._geometry != view._geometry) markNeedsLayout();
+    if (previous.config.clipBehavior != _config.clipBehavior) {
       markNeedsPaint();
       markNeedsSemanticsUpdate();
     }
@@ -87,8 +86,8 @@ abstract class _RenderBoxViewport<T extends _BoxViewport> extends RenderBox
   bool _syncGap(RenderBoxRefresh? refresh) {
     final gap = refresh?.gap ?? 0;
     if (gap == _gap) return false;
-    if (offset.pixels > 0) offset.correctBy(math.max(-offset.pixels, gap - _gap));
-    offset.refreshGap = gap;
+    if (state.offset > 0) state.correctLayout(math.max(-state.offset, gap - _gap));
+    state.refreshGap = gap;
     return true;
   }
 
@@ -96,7 +95,7 @@ abstract class _RenderBoxViewport<T extends _BoxViewport> extends RenderBox
   double _main(Size size) => _vertical ? size.height : size.width;
   double _cross(Size size) => _vertical ? size.width : size.height;
   double get _extent => _main(size);
-  EdgeInsets get _padding => .zero;
+  EdgeInsets get _padding => _view.padding;
   double get _mainPadding => _vertical ? _padding.vertical : _padding.horizontal;
   double get _crossPadding => _vertical ? _padding.horizontal : _padding.vertical;
 
@@ -104,7 +103,7 @@ abstract class _RenderBoxViewport<T extends _BoxViewport> extends RenderBox
 
   /// 先扣留白。普通项继承交叉轴的松紧约束；允许溢出时两轴都按自然尺寸排版。
   BoxConstraints _ordinary(BoxConstraints parent) {
-    if (_view.crossOffset != null) return const .new();
+    if (_config.crossAxis != null) return const .new();
     final inner = _inner(parent);
     return _vertical ? inner.widthConstraints() : inner.heightConstraints();
   }
@@ -139,7 +138,42 @@ abstract class _RenderBoxViewport<T extends _BoxViewport> extends RenderBox
 
   Size _measure(BoxConstraints constraints, {required bool dry});
 
-  bool get _needsClip => _view.clipBehavior != .none;
+  /// 普通盒与虚拟段都按物理轴投影，反向从末边对齐，刷新间隙只算入主轴。
+  Offset _project(RenderBox child, [double start = 0]) {
+    final vertical = _vertical;
+    final dx = state.pixelsOf(.horizontal) - (vertical ? 0 : _gap + start);
+    final dy = state.pixelsOf(.vertical) - (vertical ? _gap + start : 0);
+    final x = vertical ? _view.crossDirection : axisDirection;
+    final y = vertical ? axisDirection : _view.crossDirection;
+    return .new(
+      x == .left ? size.width - child.size.width - _padding.right + dx : _padding.left - dx,
+      y == .up ? size.height - child.size.height - _padding.bottom + dy : _padding.top - dy,
+    );
+  }
+
+  /// 完整容纳正文时保留阴影；自定义布局自行投影，裁剪始终由配置决定。
+  double? get _crossContent => null;
+  bool get _needsClip =>
+      _config.clipBehavior != .none &&
+      (_crossContent == null ||
+          _refresh?.active == true ||
+          state.offset != 0 ||
+          _config.crossAxis != null && state.pixelsOf(_config.crossAxis!) != 0 ||
+          _contentExtent > _extent ||
+          _crossContent! > _cross(size));
+
+  void _submitCross(double viewport, double content, [double correction = 0]) {
+    if (_config.crossAxis case final cross?) {
+      state.applyRange(cross, viewport: viewport, max: math.max(0, content - viewport), correction: correction);
+    }
+  }
+
+  bool _submitMain(double viewport, [double correction = 0]) => state.applyRange(
+    axis,
+    viewport: viewport,
+    max: math.max(0, _contentExtent + _gap - viewport),
+    correction: correction,
+  );
 
   @override
   Rect? describeApproximatePaintClip(RenderObject? child) => _needsClip ? Offset.zero & size : null;
@@ -151,7 +185,7 @@ abstract class _RenderBoxViewport<T extends _BoxViewport> extends RenderBox
       offset,
       contentViewportRect,
       _paintContents,
-      clipBehavior: _needsClip ? _view.clipBehavior : .none,
+      clipBehavior: _needsClip ? _config.clipBehavior : .none,
       oldLayer: _clip.layer,
     );
   }
@@ -165,35 +199,37 @@ abstract class _RenderBoxViewport<T extends _BoxViewport> extends RenderBox
 
   void _paintBody(PaintingContext context, Offset offset);
 
-  int? get _businessCount => position.semanticChildCount;
+  int? get _businessCount => state.widget.semanticChildCount;
 
   @override
   void describeSemanticsConfiguration(SemanticsConfiguration config) {
     super.describeSemanticsConfiguration(config);
-    final p = position;
     config
       ..isSemanticBoundary = true
       ..explicitChildNodes = true
-      ..hasImplicitScrolling = p.allowImplicitScrolling
-      ..scrollPosition = p.pixels
-      ..scrollExtentMin = p.minScrollExtent
-      ..scrollExtentMax = p.maxScrollExtent
+      ..hasImplicitScrolling = state.allowImplicitScrolling
+      ..scrollPosition = state.offset
+      ..scrollExtentMin = state.minScrollExtent
+      ..scrollExtentMax = state.maxScrollExtent
       ..scrollChildCount = _businessCount;
-    _describeActions(config, p);
-    if (_view.crossOffset case final cross?) _describeActions(config, cross);
+    _describeActions(config, axis);
+    if (_config.crossAxis case final cross?) _describeActions(config, cross);
   }
 
   /// 读屏的标量范围、当前位置和行号只描述主轴，方向动作分别服从各轴的行程和实际朝向。
-  void _describeActions(SemanticsConfiguration config, ScrollHostPosition p) {
-    if (!p.acceptsInput) return;
-    final sign = p.reversed ? -1.0 : 1.0;
-    final (before, after) = p.reversed ? (p.extentAfter, p.extentBefore) : (p.extentBefore, p.extentAfter);
-    void step(double direction) => p.animateTo(
-      p.pixels + direction * p.viewportDimension * .8,
-      duration: const .new(milliseconds: 160),
-      curve: Curves.easeOut,
+  void _describeActions(SemanticsConfiguration config, Axis axis) {
+    if (!state.acceptsInput(axis)) return;
+    final p = state.metricsOf(axis)!;
+    final sign = axisDirectionIsReversed(p.axisDirection) ? -1.0 : 1.0;
+    final (before, after) = sign < 0 ? (p.extentAfter, p.extentBefore) : (p.extentBefore, p.extentAfter);
+    void step(double direction) => _revealAxis(
+      axis,
+      state.pixelsOf(axis) + p.viewportDimension * .8 * direction,
+      const .new(milliseconds: 160),
+      Curves.easeOut,
     );
-    if (p.axis == .vertical) {
+
+    if (axis == .vertical) {
       if (after > precisionErrorTolerance) config.onScrollUp = () => step(sign);
       if (before > precisionErrorTolerance) config.onScrollDown = () => step(-sign);
     } else {
@@ -232,28 +268,15 @@ abstract class _RenderBoxViewport<T extends _BoxViewport> extends RenderBox
 }
 
 /// 只有一个正文根时，绘制、命中、语义与显露都使用同一个投影。
-abstract class _RenderBodyViewport<T extends _BoxViewport> extends _RenderBoxViewport<T> {
-  _RenderBodyViewport(super.view);
-
+abstract class _RenderBodyViewport<T extends _BoxViewport>(super.view) extends _RenderBoxViewport<T> {
   Offset get _origin;
 
   /// 只在正文实际提交时更新两轴。刷新间隙单独变化时可复用上次主轴逻辑长度。
   void _submit(Size viewport, Size content, [Offset correction = .zero]) {
     _contentExtent = _main(content);
-    final cross = _cross(viewport);
-    _view.crossOffset?.applyDimensions(
-      viewport: cross,
-      max: math.max(0, _cross(content) - cross),
-      correction: _vertical ? correction.dx : correction.dy,
-    );
+    _submitCross(_cross(viewport), _cross(content), _vertical ? correction.dx : correction.dy);
     _submitMain(_main(viewport), _vertical ? correction.dy : correction.dx);
   }
-
-  void _submitMain(double viewport, [double correction = 0]) => offset.applyDimensions(
-    viewport: viewport,
-    max: math.max(0, _contentExtent + _gap - viewport),
-    correction: correction,
-  );
 
   @override
   void performLayout() {

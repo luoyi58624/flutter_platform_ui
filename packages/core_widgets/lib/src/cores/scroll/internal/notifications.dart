@@ -14,140 +14,127 @@ class _Reading<T> extends ChangeNotifier implements ValueListenable<T> {
   }
 }
 
-/// 每条轴自己记录尚未送达的起点与用户方向，不另挂位移、尺寸和活动的中转监听。
-final class _Axis extends ScrollHostPosition {
-  _Axis(ScrollState state, AxisDirection direction, [double initial = 0]) : super.internal(state, initial, direction) {
-    // 使用 ChangeNotifier 的异常隔离，祖先通知抛错也不能阻断正文更新或结束运动。
-    addListener(() {
-      if (layoutStart == null) state._publish();
-    });
-    isScrollingNotifier.addListener(state._activityChanged);
+/// 只从 State 的最终值生成不可变的 SDK 通知，不另挂中转监听。
+extension _Notifications on ScrollState {
+  void _moved(_ScrollData p, double before) {
+    p.from ??= before;
+    try {
+      _publish();
+    } catch (error, trace) {
+      // 祖先通知抛错也不能阻断正文更新或结束运动。
+      FlutterError.reportError(FlutterErrorDetails(exception: error, stack: trace));
+    }
+    if (!_disposed) p.changes.value++;
   }
 
-  (AxisDirection, _Dimensions?, double)? _reported;
-  double? _from;
-  bool _dispatching = false;
-  // null 表示当前不存在尚未配对 End 的 Start。
-  ScrollDirection? _direction;
-
-  @override
-  void corrected() => state._schedule();
-
-  @override
-  void moved(double before) {
-    _from ??= before;
-    notifyListeners();
-  }
-
-  void reset() {
-    _from = null;
-    _reported = null;
-    _direction = null;
+  void _resetEvents(_ScrollData? p) {
+    p?.from = null;
+    p?.reported = null;
+    p?.user = null;
   }
 
   /// 换向会原地重绑主位置，必须在 bind 前截取原轴终点，不能用新方向补发旧 End。
-  void finishBeforeRebind() {
-    final source = state._viewKey.currentContext;
-    if (_direction != null && source != null) {
-      final snapshot = metrics;
-      final idle = _direction != .idle;
+  void _finishBeforeRebind(_ScrollData p) {
+    final source = _viewKey.currentContext;
+    if (p.user != null && source != null) {
+      final snapshot = _metrics(p);
+      final idle = p.user != .idle;
       SchedulerBinding.instance.addPostFrameCallback((_) {
-        if (!state.mounted || !state._active || state._viewKey.currentContext != source || !source.mounted) return;
+        if (!mounted || !_active || _viewKey.currentContext != source || !source.mounted) return;
         ScrollEndNotification(metrics: snapshot, context: source).dispatch(source);
         if (idle) UserScrollNotification(metrics: snapshot, context: source, direction: .idle).dispatch(source);
       });
     }
-    reset();
+    _resetEvents(p);
   }
 
-  BuildContext? get _source {
-    if (!alive || !state._active || !hasDimensions || state._positionOf(axis) != this) return null;
-    final context = state._viewKey.currentContext;
+  BuildContext? _source(_ScrollData p) {
+    if (!mounted || !_active || p.range == null || _enabled(p.axis) != p) return null;
+    final context = _viewKey.currentContext;
     return context != null && context.mounted && context.findRenderObject()?.attached == true ? context : null;
   }
 
   /// 初次测量、换向、重新移接或有效范围变化才发尺寸。收缩夹断只改变快照。
-  void dimensions() {
-    final next = (axisDirection, range, devicePixelRatio);
-    if (_reported == next) return;
-    final source = _source;
+  void _sendMetrics(_ScrollData p) {
+    final next = (p.direction, p.range, _ratio);
+    if (p.reported == next) return;
+    final source = _source(p);
     if (source == null) return;
-    _reported = next;
-    ScrollMetricsNotification(metrics: metrics, context: source).dispatch(source);
+    p.reported = next;
+    ScrollMetricsNotification(metrics: _metrics(p), context: source).dispatch(source);
   }
 
-  void _start(BuildContext source) {
-    if (_direction != null) return;
-    _direction = .idle;
+  void _start(_ScrollData p, BuildContext source) {
+    if (p.user != null) return;
+    p.user = .idle;
     ScrollStartNotification(
-      metrics: metrics.copyWith(pixels: _from),
+      metrics: _metrics(p).copyWith(pixels: p.from),
       context: source,
     ).dispatch(source);
   }
 
-  void _user(BuildContext source, ScrollDirection direction) {
-    if (_direction == direction) return;
-    _direction = direction;
-    UserScrollNotification(metrics: metrics, context: source, direction: direction).dispatch(source);
+  void _user(_ScrollData p, BuildContext source, ScrollDirection direction) {
+    if (p.user == direction) return;
+    p.user = direction;
+    UserScrollNotification(metrics: _metrics(p), context: source, direction: direction).dispatch(source);
   }
 
   /// 祖先可能在 Start、Update 或 End 中同步定位。先清掉本笔，再检查是否有新位移，
   /// 避免在新命令之后继续发送旧终点或递归派发同一笔。
-  void flush({bool endOnly = false}) {
-    if (_dispatching) return;
-    if (!endOnly && layoutStart != null) {
-      final before = layoutStart!;
-      if (hasDimensions && (pixels - before).abs() > precisionErrorTolerance) {
-        _from ??= before;
-        notifyListeners();
+  void _flush(_ScrollData p, bool endOnly) {
+    if (p.dispatching) return;
+    if (!endOnly && p.layoutStart != null) {
+      final before = p.layoutStart!;
+      p.layoutStart = null;
+      if (p.range != null && (p.pixels - before).abs() > precisionErrorTolerance) {
+        p.from ??= before;
+        p.changes.value++;
       }
-      layoutStart = null;
     }
-    if (_from == null && _direction == null) return;
-    if (endOnly && (_from != null || isScrollingNotifier.value)) return;
-    final source = _source;
+    if (p.from == null && p.user == null) return;
+    if (endOnly && (p.from != null || p.active.value)) return;
+    final source = _source(p);
     if (source == null) return;
-    _dispatching = true;
+    p.dispatching = true;
     try {
-      while (_source == source) {
-        if (_from == null) {
-          if (_direction == null || isScrollingNotifier.value) break;
-          final idle = _direction != .idle;
-          _direction = null;
-          ScrollEndNotification(metrics: metrics, context: source).dispatch(source);
-          if (idle && _source == source) {
-            UserScrollNotification(metrics: metrics, context: source, direction: .idle).dispatch(source);
+      while (_source(p) == source) {
+        if (p.from == null) {
+          if (p.user == null || p.active.value) break;
+          final idle = p.user != .idle;
+          p.user = null;
+          ScrollEndNotification(metrics: _metrics(p), context: source).dispatch(source);
+          if (idle && _source(p) == source) {
+            UserScrollNotification(metrics: _metrics(p), context: source, direction: .idle).dispatch(source);
           }
           continue;
         }
-        final delta = pixels - _from!;
+        final delta = p.pixels - p.from!;
         final direction = delta > 0 ? ScrollDirection.reverse : ScrollDirection.forward;
         if (delta == 0) {
-          _from = null;
-        } else if (_direction == null) {
-          _start(source);
-        } else if (userInput && _direction != direction) {
-          _user(source, direction);
+          p.from = null;
+        } else if (p.user == null) {
+          _start(p, source);
+        } else if ((p.motion == .drag || p.motion == .wheel || p.motion == .thumb) && p.user != direction) {
+          _user(p, source, direction);
         } else {
-          _from = null;
-          ScrollUpdateNotification(metrics: metrics, context: source, scrollDelta: delta).dispatch(source);
+          p.from = null;
+          ScrollUpdateNotification(metrics: _metrics(p), context: source, scrollDelta: delta).dispatch(source);
         }
       }
     } finally {
-      _dispatching = false;
+      p.dispatching = false;
     }
   }
 
   /// 只有经过嵌套、刷新、弹性与边缘效果协商后仍被拒绝的输入才到这里。
-  @override
-  void overscroll(double excess) {
-    final source = _source;
+  void _overscroll(_ScrollData p, double excess) {
+    final source = _source(p);
     if (source == null || excess == 0) return;
-    _start(source);
-    if (isDirectDrag && _source == source) {
-      _user(source, excess > 0 ? .reverse : .forward);
-      if (isDirectDrag) {
-        OverscrollNotification(metrics: metrics, context: source, overscroll: excess).dispatch(source);
+    _start(p, source);
+    if (p.motion == .drag && _source(p) == source) {
+      _user(p, source, excess > 0 ? .reverse : .forward);
+      if (p.motion == .drag) {
+        OverscrollNotification(metrics: _metrics(p), context: source, overscroll: excess).dispatch(source);
       }
     }
   }

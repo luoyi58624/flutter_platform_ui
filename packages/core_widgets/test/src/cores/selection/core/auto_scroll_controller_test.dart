@@ -214,7 +214,7 @@ void main() {
     await tester.pumpWidget(const Div(style: Style(width: 0, height: 0)));
   });
 
-  testWidgets('反向滚动从实际 ScrollHostPosition 读取方向', (tester) async {
+  testWidgets('反向滚动从宿主对应的物理轴读取方向', (tester) async {
     final key = GlobalKey<_ScrollFixtureState>();
     await tester.pumpWidget(_ScrollFixture(key: key, reverse: true));
     final state = key.currentState!..active = true;

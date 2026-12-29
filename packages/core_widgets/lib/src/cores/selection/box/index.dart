@@ -16,7 +16,7 @@ import '../../../foundation/shortcut/shortcut.dart' show Shortcut;
 import '../../../styles/style/style.dart' show Style;
 import '../../div/index.dart';
 import '../../div/element/element.dart' show DivElementBinding;
-import '../../scroll/position.dart';
+import '../../scroll/viewport.dart' show ScrollViewport;
 import '../core/auto_scroll.dart';
 import '../core/boundary.dart';
 
@@ -397,15 +397,15 @@ class _BoxGeometryGroup(final RenderBox space) {
   SelectionRectIndex<Object>? _index;
   Offset get scrollOffset {
     final viewport = space;
-    if (viewport is! ScrollViewport) return Offset.zero;
-    double pixels(ScrollHostPosition position, AxisDirection direction) => !position.hasDimensions
-        ? 0
-        : axisDirectionIsReversed(direction)
-        ? position.maxScrollExtent - position.pixels
-        : position.pixels;
-    final main = pixels(viewport.position, viewport.axisDirection);
-    // 官方视口只有单一主轴，双轴滚动由内外两层视口各自贡献偏移。
-    return viewport.axis == Axis.vertical ? Offset(0, -main) : Offset(-main, 0);
+    if (viewport is! ScrollViewport) return .zero;
+    final axis = viewport.axis;
+    final range = viewport.state.dimensionsOf(axis);
+    if (range == null) return .zero;
+    // 双轴共用宿主；每个视口只贡献自己的物理方向，不能累计两次二维偏移。
+    final offset = viewport.state.offset2D;
+    final pixels = axis == .vertical ? offset.dy : offset.dx;
+    final main = axisDirectionIsReversed(viewport.axisDirection) ? range.max - pixels : pixels;
+    return axis == .vertical ? .new(0, -main) : .new(-main, 0);
   }
 
   void add(Object value, Rect rect) {

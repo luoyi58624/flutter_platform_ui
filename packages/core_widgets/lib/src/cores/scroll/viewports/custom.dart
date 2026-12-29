@@ -24,9 +24,7 @@ final class CustomViewport extends _BoxViewport {
 }
 
 /// 仅提供宿主能力与刷新占位。正文可以在不触发布局祖先的情况下独立重排。
-final class RenderCustomViewport extends _RenderBodyViewport<CustomViewport> {
-  RenderCustomViewport(super.view);
-
+final class RenderCustomViewport(super.view) extends _RenderBodyViewport<CustomViewport> {
   RenderBox? _root;
   RenderObject? _writer;
   bool _checkingBody = false;
@@ -111,7 +109,7 @@ final class RenderCustomViewport extends _RenderBodyViewport<CustomViewport> {
 
   @override
   void _afterLayout(bool gapChanged) {
-    if (!_submitted && gapChanged && offset.hasDimensions) _submitMain(offset.viewportDimension);
+    if (!_submitted && gapChanged && state.hasDimensions) _submitMain(state.viewportDimension);
   }
 
   @override
@@ -126,7 +124,7 @@ final class RenderCustomViewport extends _RenderBodyViewport<CustomViewport> {
     _submitted = false;
     super.performLayout();
     assert(() {
-      if (changed && !_submitted && !offset.hasDimensions) {
+      if (changed && !_submitted && !state.hasDimensions) {
         debugPrint('Scroll.viewport 的正文 $_root 未在 performLayout 中调用 ScrollState.applyDimensions，当前无法滚动。');
       }
       return true;
@@ -135,5 +133,5 @@ final class RenderCustomViewport extends _RenderBodyViewport<CustomViewport> {
 
   /// 只处理让位式刷新。不能再减一次正文已经使用的 offset2D。
   @override
-  Offset get _origin => _vertical ? .new(0, _gap) : .new(offset.reversed ? -_gap : _gap, 0);
+  Offset get _origin => _vertical ? .new(0, _gap) : .new(axisDirection == .left ? -_gap : _gap, 0);
 }

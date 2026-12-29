@@ -1,7 +1,7 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/src/cores/scroll/scroll.dart' show ScrollInternals;
 import 'package:core_widgets/src/cores/scroll/viewport.dart' show VirtualViewport;
+import 'package:flutter/gestures.dart' show PointerScrollEvent;
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -16,7 +16,7 @@ void main() {
     itemBuilder: (_, i) => SizedBox(key: ValueKey(i), height: 40),
   );
 
-  testWidgets('V6 上一帧 100 + 同帧惯性 12 + 头部变高 20，只补一次', (tester) async {
+  testWidgets('V6 上一帧 100 + 同帧滚轮 12 + 头部变高 20，只补一次', (tester) async {
     final height = ValueNotifier(80.0);
     addTearDown(height.dispose);
     await tester.pumpWidget(
@@ -37,7 +37,11 @@ void main() {
     await tester.pump();
     final row = find.byKey(const ValueKey(1));
     expect(tester.getTopLeft(row).dy, 20);
-    driver.currentState!.position.setPixels(112);
+    // 通过真实滚轮写入 12 像素，不发起会让阅读锚点失效的跳转命令。
+    await tester.sendEventToBinding(
+      PointerScrollEvent(position: tester.getCenter(find.byKey(driver)), scrollDelta: const .new(0, 12)),
+    );
+    expect(driver.currentState!.offset, 112);
     height.value = 100;
     await tester.pump();
     expect(driver.currentState!.offset, 132);

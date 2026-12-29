@@ -13,23 +13,17 @@ class _TrackPainter extends ScrollbarPainter {
   double get _range => _metrics!.maxScrollExtent - _metrics!.minScrollExtent;
 
   /// 只接受当前宿主的完整指标；短视口也要给滑块留下移动空间。
-  void sync(ScrollHostPosition? metrics, Scrollbar config) {
-    if (metrics == null || !metrics.hasDimensions) {
-      _clear();
-      return;
-    }
+  void sync(FixedScrollMetrics? metrics, Scrollbar config) {
+    if (metrics == null) return _clear();
     final range = metrics.maxScrollExtent - metrics.minScrollExtent;
     final extent = metrics.viewportDimension - 2 * config.mainAxisMargin;
-    if (!range.isFinite || range <= precisionErrorTolerance || !extent.isFinite || extent <= 0) {
-      _clear();
-      return;
-    }
+    if (!range.isFinite || range <= precisionErrorTolerance || !extent.isFinite || extent <= 0) return _clear();
     final wasEmpty = !canScroll;
     _extent = extent;
     minLength = math.min(config.minThumbLength, extent * .75);
     minOverscrollLength = math.min(minLength, 8);
-    _metrics = metrics.metrics;
-    update(_metrics!, metrics.axisDirection);
+    _metrics = metrics;
+    update(metrics, metrics.axisDirection);
     // 溢出消失后又恢复到相同指标时，官方画笔会跳过相同快照。
     if (wasEmpty) notifyListeners();
   }
@@ -73,11 +67,20 @@ class _TrackPainter extends ScrollbarPainter {
     return _metrics!.axis == .vertical ? .new(point.dx, point.dy / _scale) : .new(point.dx / _scale, point.dy);
   }
 
-  /// 负起点、反向列表和 RTL 与屏幕上的滑块统一使用从左/上算起的距离。
-  double get thumbStart {
-    final metrics = _metrics!;
-    final fraction = ((metrics.pixels - metrics.minScrollExtent) / _range).clamp(0.0, 1.0);
-    return mainAxisMargin + (axisDirectionIsReversed(metrics.axisDirection) ? 1 - fraction : fraction) * travel;
+  /// 绘制和拖动共用同一换算，负起点、反向列表和 RTL 均从屏幕左/上侧算起。
+  double _orient(double fraction) {
+    final t = fraction.clamp(0.0, 1.0);
+    return axisDirectionIsReversed(_metrics!.axisDirection) ? 1 - t : t;
+  }
+
+  double get thumbStart => mainAxisMargin + _orient((_metrics!.pixels - _metrics!.minScrollExtent) / _range) * travel;
+
+  /// 视口或虚拟列表估算长度改变时，仍锚定滑块内最初抓住的比例。
+  double? target(double main, double grab) {
+    final distance = travel;
+    if (distance <= 0) return null;
+    final start = main - mainAxisMargin - grab * thumbLength;
+    return _metrics!.minScrollExtent + _range * _orient(start / distance);
   }
 
   /// 已命中轨道后只比较滑块的主轴范围；尚未淡入的滑块也能在首次悬停时加宽。

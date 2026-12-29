@@ -4,7 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 
-import '../../../position.dart';
+import '../../../scroll.dart' show ScrollState;
 
 /// 列表和网格的窗口永远连续。只保存起止两个整数，不生成每行的索引数组。
 final class IndexSpan(final int start, final int end) extends ListBase<int> {
@@ -57,7 +57,7 @@ mixin VirtualSegment on RenderBox {
 
 @immutable
 class const VirtualConstraints({
-  required final ScrollHostPosition position,
+  required final ScrollState state,
   required final AxisDirection axisDirection,
   required final AxisDirection crossAxisDirection,
   required final double crossAxisExtent,
@@ -89,14 +89,14 @@ class const VirtualConstraints({
   bool operator ==(Object other) =>
       other is VirtualConstraints &&
       other.localPixels == localPixels &&
-      other.position == position &&
+      other.state == state &&
       other.viewportMainAxisExtent == viewportMainAxisExtent &&
       other.cache == cache &&
       other.precedingScrollExtent == precedingScrollExtent &&
       other._axes == _axes;
 
   @override
-  int get hashCode => Object.hash(position, localPixels, viewportMainAxisExtent, cache, precedingScrollExtent, _axes);
+  int get hashCode => Object.hash(state, localPixels, viewportMainAxisExtent, cache, precedingScrollExtent, _axes);
 }
 
 /// 布局规格值对象：相等时沿用已有布局与实测，不等时由渲染器重建布局。

@@ -1,7 +1,7 @@
 import 'package:flutter/gestures.dart' show DragStartBehavior;
 
 import '../../flutter_widgets.dart';
-import '../cores/scroll/scroll.dart' show Scroll, ScrollState, ScrollInternals;
+import '../cores/scroll/scroll.dart' show Scroll, ScrollState, ScrollLayout;
 import '../cores/scroll/scrollbar/scrollbar.dart' show NoScrollbar;
 import '../cores/scroll/physics/physics.dart';
 import '../cores/scroll/viewports/virtual/list.dart';
@@ -66,10 +66,10 @@ class PageView extends StatefulWidget {
     var child = target;
     for (var parent = child.parent; parent != null; parent = parent.parent) {
       if (parent is RenderVirtualItems && parent.hasSize) {
-        // 页内列表也可能是虚拟段。只检查分页自己的位置，不能拿共享控制器最后挂载的兄弟视口判断。
-        final position = parent.constraints.position;
-        final owner = position.context.findAncestorStateOfType<_PageState>();
-        if (owner != null && owner._scroll?.position == position) {
+        // 页内列表也可能是虚拟段。只检查分页自己的宿主，不使用共享控制器最后挂载的兄弟视口。
+        final scroll = parent.constraints.state;
+        final owner = scroll.context.findAncestorStateOfType<_PageState>();
+        if (owner != null && owner._scroll == scroll) {
           final index = (child.parentData! as VirtualItemParentData).slot?.index;
           if (owner._page?.round() != index) return false;
         }
@@ -204,7 +204,7 @@ class _PageState extends State<PageView> with RestorationMixin {
     final pixels = Tween<double>();
     _animation = (from: scroll.offset / _extent, to: target / _extent, pixels: pixels);
     try {
-      await scroll.position.animateTo(target, duration: duration, curve: curve, trajectory: pixels);
+      await scroll.animatePage(target, duration: duration, curve: curve, trajectory: pixels);
     } finally {
       // 新请求可在旧 Future 完成前接管，旧请求不能清掉新请求的端点。
       if (identical(_animation?.pixels, pixels)) _animation = null;
@@ -224,8 +224,7 @@ class _PageState extends State<PageView> with RestorationMixin {
       final saved = driver?.keepPage == false ? null : PageStorage.maybeOf(context)?.readState(context);
       _savedPage.value = saved is double ? saved : driver?.initialPage.toDouble() ?? 0;
     }
-    final position = _scroll?.position;
-    if (position != null) position.correctBy(_savedPage.value * _extent - position.pixels);
+    if (_scroll case final scroll?) scroll.correctLayout(_savedPage.value * _extent - scroll.offset);
     _lastPage = _savedPage.value.round();
   }
 
@@ -257,7 +256,7 @@ class _PageState extends State<PageView> with RestorationMixin {
       _attachedDriver = driver;
       _attachedDriver?._views.add(this);
     }
-    scroll.position
+    scroll
       ..snap = widget.pageSnapping ? _snap : null
       ..allowImplicitScrolling = widget.allowImplicitScrolling;
     return viewport;
@@ -316,15 +315,15 @@ class _PageState extends State<PageView> with RestorationMixin {
       }
       // 临时收缩到零时，保留原时钟和最近一次有效的页长，避免中途完成请求或用零作除数。
       final extent = _collapsed ? _extent : viewport * (widget.controller?.viewportFraction ?? 1);
-      final position = _scroll?.position;
+      final scroll = _scroll;
       // 换宽、换轴或换比例时，按变化前的实际页内进度修正，不产生一次虚假的翻页事件。
-      if (position != null && extent != _extent) {
+      if (scroll != null && extent != _extent) {
         if (_animation case final animation?) {
           animation.pixels
             ..begin = animation.from * extent
             ..end = animation.to * extent;
         }
-        position.correctBy(position.pixels / _extent * extent - position.pixels);
+        scroll.correctLayout(scroll.offset / _extent * extent - scroll.offset);
       }
       _extent = extent;
       final pad = widget.padEnds ? (viewport - extent) / 2 : 0.0;
