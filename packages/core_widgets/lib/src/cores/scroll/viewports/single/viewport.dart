@@ -2,38 +2,24 @@ part of '../../viewport.dart';
 
 /// 一个普通内容盒的视口。正文直接挂载在视口下，刷新指示器是可选的独立末项。
 final class SingleViewport extends _BoxViewport {
-  SingleViewport({
-    super.key,
-    required super.axisDirection,
-    required super.offset,
-    required super.dragDevices,
-    super.clipBehavior = .hardEdge,
-    super.hitTestBehavior = .opaque,
-    required Widget child,
-    required this.padding,
-    super.crossOffset,
-    Widget? refresh,
-  }) : assert(padding.isNonNegative && padding.horizontal.isFinite && padding.vertical.isFinite),
-       super(children: [child, ?refresh]);
+  SingleViewport({super.key, required super.config, required Widget child, required this.padding, Widget? refresh})
+    : assert(padding.isNonNegative && padding.horizontal.isFinite && padding.vertical.isFinite),
+      super(children: [child, ?refresh]);
 
   /// 已按阅读方向解析的内容留白，计入滚动范围，不缩小裁剪窗口。
   final EdgeInsets padding;
 
   @override
   RenderBox createRenderObject(BuildContext context) => _RenderSingleViewport(this);
-
-  @override
-  void updateRenderObject(BuildContext context, RenderBox renderObject) {
-    (renderObject as _RenderSingleViewport).update(this);
-  }
 }
 
 final class _RenderSingleViewport extends _RenderBodyViewport<SingleViewport> {
   _RenderSingleViewport(super.view);
 
+  Size _content = .zero;
+
+  @override
   EdgeInsets get _padding => _view.padding;
-  double _cross(Size value) => _vertical ? value.width : value.height;
-  double _crossExtent = 0;
 
   @override
   void _onCross() => _onScroll();
@@ -44,22 +30,6 @@ final class _RenderSingleViewport extends _RenderBodyViewport<SingleViewport> {
     super.update(view);
   }
 
-  @override
-  double computeMinIntrinsicWidth(double height) =>
-      firstChild!.getMinIntrinsicWidth(math.max(0, height - _padding.vertical)) + _padding.horizontal;
-
-  @override
-  double computeMaxIntrinsicWidth(double height) =>
-      firstChild!.getMaxIntrinsicWidth(math.max(0, height - _padding.vertical)) + _padding.horizontal;
-
-  @override
-  double computeMinIntrinsicHeight(double width) =>
-      firstChild!.getMinIntrinsicHeight(math.max(0, width - _padding.horizontal)) + _padding.vertical;
-
-  @override
-  double computeMaxIntrinsicHeight(double width) =>
-      firstChild!.getMaxIntrinsicHeight(math.max(0, width - _padding.horizontal)) + _padding.vertical;
-
   /// 先扣留白，再只保留受限交叉轴的原始松紧约束。干布局不改写正文尺寸和行程。
   @override
   Size _measure(BoxConstraints constraints, {required bool dry}) {
@@ -68,34 +38,16 @@ final class _RenderSingleViewport extends _RenderBodyViewport<SingleViewport> {
       throw FlutterError('Scroll.single 只接受普通盒子，虚拟段请放入 Scroll(children: […])。');
     }
     if (dry && constraints.isTight) return constraints.smallest;
-    final inner = _padding == .zero ? constraints : constraints.deflate(_padding);
-    final BoxConstraints budget = _view.crossOffset != null
-        ? const .new()
-        : _vertical
-        ? inner.widthConstraints()
-        : inner.heightConstraints();
+    final budget = _ordinary(constraints);
     if (!dry) body.layout(budget, parentUsesSize: true);
     final content = _padding.inflateSize(dry ? body.getDryLayout(budget) : body.size);
-    if (!dry) {
-      _contentExtent = _main(content);
-      _crossExtent = _cross(content);
-    }
+    if (!dry) _content = content;
     return constraints.constrain(content);
   }
 
+  /// 正文不按位置开窗。夹断后的实际偏移直接用于绘制和命中，不必为了夹断再量一次。
   @override
-  void performLayout() {
-    final refresh = _refresh;
-    _syncGap(refresh);
-    do {
-      size = _measure(constraints, dry: false);
-      refresh?.layout(BoxConstraints.tight(size));
-      // 正文不按位置开窗。夹断后的实际偏移直接用于绘制和命中，不必为了夹断再量一次。
-      final cross = _cross(size);
-      _view.crossOffset?.applyDimensions(viewport: cross, max: math.max(0, _crossExtent - cross));
-      offset.applyDimensions(viewport: _extent, max: math.max(0, _contentExtent + _gap - _extent));
-    } while (_syncSelection());
-  }
+  void _afterLayout(bool gapChanged) => _submit(size, _content);
 
   // 完整容纳正文时不额外裁掉阴影；任一方向越界、发生位移或显示刷新器时再按配置裁剪。
   @override
@@ -105,7 +57,7 @@ final class _RenderSingleViewport extends _RenderBodyViewport<SingleViewport> {
           offset.pixels != 0 ||
           (_view.crossOffset?.pixels ?? 0) != 0 ||
           _contentExtent > _extent ||
-          _crossExtent > _cross(size));
+          _cross(_content) > _cross(size));
 
   /// 两个方向共用一次物理坐标投影。反向从末边对齐，刷新间隙只作用于主轴。
   @override

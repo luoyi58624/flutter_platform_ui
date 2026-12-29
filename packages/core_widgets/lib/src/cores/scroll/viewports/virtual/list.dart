@@ -21,48 +21,48 @@ class VirtualList extends VirtualItems {
   /// 按需构建。离开缓存区时销毁未请求保活的子树。
   const VirtualList.builder({
     super.key,
-    required super.itemCount,
-    required super.itemBuilder,
+    required int super.itemCount,
+    required IndexedWidgetBuilder super.itemBuilder,
     super.findChildIndexCallback,
-    super.addAutomaticKeepAlives,
+    super.addAutomaticKeepAlives = true,
     this.itemExtent,
     this.spacing = 0,
     this.center = false,
     this.stretch = true,
     super.addRepaintBoundaries,
     super.addSemanticIndexes,
-  }) : super.builder();
+  });
 
   /// 按类型复用子树。订阅构建器收到的活索引，换绑时只更新依赖索引的内容。
   const VirtualList.recycler({
     super.key,
-    required super.itemCount,
-    required super.itemBuilder,
+    required int super.itemCount,
+    required Widget Function(BuildContext, ValueListenable<int>) itemBuilder,
     super.itemType,
-    super.maxRecycledItems,
+    super.maxRecycledItems = 32,
     this.itemExtent,
     this.spacing = 0,
     this.center = false,
     this.stretch = true,
     super.addRepaintBoundaries,
     super.addSemanticIndexes,
-  }) : super.recycler();
+  }) : super(recycler: itemBuilder);
 
   /// 在相邻条目之间插入分隔符，不添加尾部分隔符。
   const VirtualList.separated({
     super.key,
-    required super.itemCount,
-    required super.itemBuilder,
+    required int super.itemCount,
+    required IndexedWidgetBuilder super.itemBuilder,
     required IndexedWidgetBuilder separatorBuilder,
     ChildIndexGetter? findItemIndexCallback,
-    super.addAutomaticKeepAlives,
+    super.addAutomaticKeepAlives = true,
     super.addRepaintBoundaries,
     super.addSemanticIndexes,
   }) : spacing = 0,
        center = false,
        stretch = true,
        itemExtent = null,
-       super.builder(separatorBuilder: separatorBuilder, findChildIndexCallback: findItemIndexCallback);
+       super(separatorBuilder: separatorBuilder, findChildIndexCallback: findItemIndexCallback);
 
   /// 相邻条目的主轴间距，分隔符构造为零。
   final double spacing;

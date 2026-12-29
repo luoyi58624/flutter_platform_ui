@@ -8,18 +8,13 @@ import '../../../../flutter_widgets.dart' show ScrollMetrics;
 import 'physics.dart';
 
 /// 越界回弹滚动。连续甩动可叠加动量，已越界时反向甩动可以直接滑回正文。
-class BounceScrollPhysics extends ScrollPhysics {
-  /// macOS 使用 fast，其余回弹平台使用普通减速率。
-  const BounceScrollPhysics({
-    this.fast = false,
-    super.interactionVelocity,
-    super.allowUserScrolling,
-    super.alwaysScrollable,
-  });
-
-  /// 加快减速，减小向外拖动的幅度，反向收回时不打折。
-  final bool fast;
-
+class const BounceScrollPhysics({
+  /// macOS 使用快速减速，减小向外拖动的幅度，反向收回时不打折。
+  final bool fast = false,
+  super.interactionVelocity,
+  super.allowUserScrolling,
+  super.alwaysScrollable,
+}) extends ScrollPhysics {
   /// 直接移动正文，不叠加硬边界的拉伸组件。
   @override
   bool get allowOverscroll => true;
@@ -30,12 +25,15 @@ class BounceScrollPhysics extends ScrollPhysics {
   static final _lambda = math.ln2 / .07;
   static final _rubber = SpringDescription(mass: 1, stiffness: 1e5 * _lambda * _lambda, damping: 100001 * _lambda);
 
+  /// 拖动和松手以同一条边界为零点，负数表示越过起点。
+  double _overshoot(ScrollMetrics p) => p.pixels - p.pixels.clamp(p.minScrollExtent, p.maxScrollExtent);
+
   /// 越界后向外拖动阻力逐渐增大，回拉穿过边界的剩余位移不再打折。
   @override
   double applyDrag(ScrollMetrics position, double delta) {
     if (!position.outOfRange) return delta;
     if (position.viewportDimension <= 0) return 0;
-    final over = position.pixels - position.pixels.clamp(position.minScrollExtent, position.maxScrollExtent);
+    final over = _overshoot(position);
     final easing = delta * over > 0;
     if (fast && easing) return delta;
     final depth = over.abs() - (easing ? delta.abs() : 0);
@@ -64,7 +62,7 @@ class BounceScrollPhysics extends ScrollPhysics {
   Simulation? createFling(ScrollMetrics position, double velocity) {
     final pixel = 1 / position.devicePixelRatio;
     if (!velocity.isFinite || velocity.abs() < 20 * pixel) return null;
-    final over = position.pixels - position.pixels.clamp(position.minScrollExtent, position.maxScrollExtent);
+    final over = _overshoot(position);
     if (over * velocity > 0) return null;
     final flight = FrictionSimulation(
       .135,
@@ -81,11 +79,7 @@ class BounceScrollPhysics extends ScrollPhysics {
   @override
   Simulation createRebound(ScrollMetrics position, double start, double edge, double velocity) {
     final pixel = 1 / position.devicePixelRatio;
-    final spring = velocity.abs() < 20 * pixel
-        ? _rubber
-        : fast
-        ? _fast
-        : _normal;
+    final spring = velocity.abs() < 20 * pixel ? _rubber : (fast ? _fast : _normal);
     return ScrollSpringSimulation(
       spring,
       start,

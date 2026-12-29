@@ -1,29 +1,33 @@
 part of '../viewport.dart';
 
+/// 一次构建的共享配置。位置可重绑方向，因此另留轴向快照供渲染层比较。
+typedef ViewportConfig = ({
+  AxisDirection axisDirection,
+  ScrollHostPosition offset,
+  ScrollHostPosition? crossOffset,
+  Clip clipBehavior,
+  Set<PointerDeviceKind> dragDevices,
+  HitTestBehavior hitTestBehavior,
+});
+
 /// 视口的输入和通知边界。启用刷新时，最后一个节点是独立的指示器。
 abstract class _BoxViewport extends MultiChildRenderObjectWidget {
-  const _BoxViewport({
-    super.key,
-    required this.axisDirection,
-    required this.offset,
-    this.crossOffset,
-    required this.clipBehavior,
-    required this.dragDevices,
-    required this.hitTestBehavior,
-    required super.children,
-  });
+  const _BoxViewport({super.key, required this.config, required super.children});
 
-  final AxisDirection axisDirection;
-  final ScrollHostPosition offset;
+  final ViewportConfig config;
+  AxisDirection get axisDirection => config.axisDirection;
+  ScrollHostPosition get offset => config.offset;
 
   /// 有副轴时，正文宽高由对应布局测量；两个方向共用一个读屏节点。
-  final ScrollHostPosition? crossOffset;
-  final Clip clipBehavior;
-  final Set<PointerDeviceKind> dragDevices;
-  final HitTestBehavior hitTestBehavior;
+  ScrollHostPosition? get crossOffset => config.crossOffset;
+  Clip get clipBehavior => config.clipBehavior;
 
   @override
   MultiChildRenderObjectElement createElement() => _ViewportElement(this);
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) =>
+      (renderObject as _RenderBoxViewport<_BoxViewport>).update(this);
 }
 
 /// 三种布局各有且只有一处 SDK 深度边界；交叉轴、刷新器和装饰不计入。
@@ -35,11 +39,8 @@ class _ItemData extends ContainerBoxParentData<RenderBox> {}
 
 /// 共用滚动范围、刷新间隙、裁剪和定位。具体视口只负责正文的测量和访问。
 abstract class _RenderBoxViewport<T extends _BoxViewport> extends RenderBox
-    with ContainerRenderObjectMixin<RenderBox, _ItemData>, _ScrollViewportMixin
-    implements RefreshViewport {
-  _RenderBoxViewport(this._view) {
-    update(_view);
-  }
+    with ContainerRenderObjectMixin<RenderBox, _ItemData>, _ScrollViewportMixin {
+  _RenderBoxViewport(this._view);
 
   T _view;
   final _clip = LayerHandle<ClipRectLayer>();
@@ -47,39 +48,19 @@ abstract class _RenderBoxViewport<T extends _BoxViewport> extends RenderBox
   double get _gap => offset.refreshGap;
 
   @override
-  ScrollHostPosition get offset => _view.offset;
+  ViewportConfig get _config => _view.config;
+
   @override
   bool get isRepaintBoundary => true;
 
   @override
-  void attach(PipelineOwner owner) {
-    super.attach(owner);
-    _view.crossOffset?.addListener(_onCross);
-  }
-
-  @override
-  void detach() {
-    _view.crossOffset?.removeListener(_onCross);
-    super.detach();
-  }
-
-  /// 自定义正文自行投影，宿主仍需随副轴位移增减端点上的读屏动作。
-  void _onCross() => markNeedsSemanticsUpdate();
+  ScrollHostPosition? get _secondary => _view.crossOffset;
 
   void update(T view) {
     final previous = _view;
     _view = view;
-    dragDevices = view.dragDevices;
-    acceptsEmptyHit = view.hitTestBehavior == .opaque;
-    if (!identical(previous.offset, offset)) _offsetChanged(previous.offset);
-    final crossChanged = previous.crossOffset != view.crossOffset;
-    if (crossChanged && attached) {
-      previous.crossOffset?.removeListener(_onCross);
-      view.crossOffset?.addListener(_onCross);
-    }
-    if (crossChanged || !identical(previous.offset, offset) || previous.axisDirection != axisDirection) {
-      markNeedsLayout();
-    }
+    _rebind(previous.offset, previous.crossOffset);
+    if (previous.axisDirection != view.axisDirection) markNeedsLayout();
     if (previous.clipBehavior != view.clipBehavior) {
       markNeedsPaint();
       markNeedsSemanticsUpdate();
@@ -113,13 +94,48 @@ abstract class _RenderBoxViewport<T extends _BoxViewport> extends RenderBox
 
   bool get _vertical => axis == .vertical;
   double _main(Size size) => _vertical ? size.height : size.width;
+  double _cross(Size size) => _vertical ? size.width : size.height;
   double get _extent => _main(size);
+  EdgeInsets get _padding => .zero;
+  double get _mainPadding => _vertical ? _padding.vertical : _padding.horizontal;
+  double get _crossPadding => _vertical ? _padding.horizontal : _padding.vertical;
+
+  BoxConstraints _inner(BoxConstraints parent) => _padding == .zero ? parent : parent.deflate(_padding);
+
+  /// 先扣留白。普通项继承交叉轴的松紧约束；允许溢出时两轴都按自然尺寸排版。
+  BoxConstraints _ordinary(BoxConstraints parent) {
+    if (_view.crossOffset != null) return const .new();
+    final inner = _inner(parent);
+    return _vertical ? inner.widthConstraints() : inner.heightConstraints();
+  }
+
+  double _intrinsic(Axis direction, double limit, double Function(RenderBox, double) measure) {
+    final horizontal = direction == .horizontal;
+    final inner = math.max(0.0, limit - (horizontal ? _padding.vertical : _padding.horizontal));
+    return _intrinsicBody(direction, inner, measure) + (horizontal ? _padding.horizontal : _padding.vertical);
+  }
+
+  double _intrinsicBody(Axis direction, double inner, double Function(RenderBox, double) measure) =>
+      measure(firstChild!, inner);
+
+  @override
+  double computeMinIntrinsicWidth(double height) =>
+      _intrinsic(.horizontal, height, (box, h) => box.getMinIntrinsicWidth(h));
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      _intrinsic(.horizontal, height, (box, h) => box.getMaxIntrinsicWidth(h));
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      _intrinsic(.vertical, width, (box, w) => box.getMinIntrinsicHeight(w));
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      _intrinsic(.vertical, width, (box, w) => box.getMaxIntrinsicHeight(w));
 
   @override
   Size computeDryLayout(BoxConstraints constraints) => _measure(constraints, dry: true);
-
-  @override
-  void markNeedsRefreshLayout() => markNeedsLayout();
 
   Size _measure(BoxConstraints constraints, {required bool dry});
 
@@ -130,19 +146,14 @@ abstract class _RenderBoxViewport<T extends _BoxViewport> extends RenderBox
 
   @override
   void paint(PaintingContext context, Offset offset) {
-    if (!_needsClip) {
-      _clip.layer = null;
-      _paintContents(context, offset);
-    } else {
-      _clip.layer = context.pushClipRect(
-        needsCompositing,
-        offset,
-        Offset.zero & size,
-        _paintContents,
-        clipBehavior: _view.clipBehavior,
-        oldLayer: _clip.layer,
-      );
-    }
+    _clip.layer = context.pushClipRect(
+      needsCompositing,
+      offset,
+      contentViewportRect,
+      _paintContents,
+      clipBehavior: _needsClip ? _view.clipBehavior : .none,
+      oldLayer: _clip.layer,
+    );
   }
 
   void _paintContents(PaintingContext context, Offset offset) {
@@ -175,26 +186,20 @@ abstract class _RenderBoxViewport<T extends _BoxViewport> extends RenderBox
   /// 读屏的标量范围、当前位置和行号只描述主轴，方向动作分别服从各轴的行程和实际朝向。
   void _describeActions(SemanticsConfiguration config, ScrollHostPosition p) {
     if (!p.acceptsInput) return;
-    void bind(AxisDirection direction, double delta) {
-      void step() => p.animateTo(
-        p.pixels + delta * p.viewportDimension * .8,
-        duration: const .new(milliseconds: 160),
-        curve: Curves.easeOut,
-      );
-      switch (direction) {
-        case .down:
-          config.onScrollUp = step;
-        case .up:
-          config.onScrollDown = step;
-        case .right:
-          config.onScrollLeft = step;
-        case .left:
-          config.onScrollRight = step;
-      }
+    final sign = p.reversed ? -1.0 : 1.0;
+    final (before, after) = p.reversed ? (p.extentAfter, p.extentBefore) : (p.extentBefore, p.extentAfter);
+    void step(double direction) => p.animateTo(
+      p.pixels + direction * p.viewportDimension * .8,
+      duration: const .new(milliseconds: 160),
+      curve: Curves.easeOut,
+    );
+    if (p.axis == .vertical) {
+      if (after > precisionErrorTolerance) config.onScrollUp = () => step(sign);
+      if (before > precisionErrorTolerance) config.onScrollDown = () => step(-sign);
+    } else {
+      if (after > precisionErrorTolerance) config.onScrollLeft = () => step(sign);
+      if (before > precisionErrorTolerance) config.onScrollRight = () => step(-sign);
     }
-
-    if (p.extentAfter > precisionErrorTolerance) bind(p.axisDirection, 1);
-    if (p.extentBefore > precisionErrorTolerance) bind(flipAxisDirection(p.axisDirection), -1);
   }
 
   /// 取实际可见的最小业务序号，不把屏幕上方的预取项和分隔符报给读屏。
@@ -231,6 +236,37 @@ abstract class _RenderBodyViewport<T extends _BoxViewport> extends _RenderBoxVie
   _RenderBodyViewport(super.view);
 
   Offset get _origin;
+
+  /// 只在正文实际提交时更新两轴。刷新间隙单独变化时可复用上次主轴逻辑长度。
+  void _submit(Size viewport, Size content, [Offset correction = .zero]) {
+    _contentExtent = _main(content);
+    final cross = _cross(viewport);
+    _view.crossOffset?.applyDimensions(
+      viewport: cross,
+      max: math.max(0, _cross(content) - cross),
+      correction: _vertical ? correction.dx : correction.dy,
+    );
+    _submitMain(_main(viewport), _vertical ? correction.dy : correction.dx);
+  }
+
+  void _submitMain(double viewport, [double correction = 0]) => offset.applyDimensions(
+    viewport: viewport,
+    max: math.max(0, _contentExtent + _gap - viewport),
+    correction: correction,
+  );
+
+  @override
+  void performLayout() {
+    final refresh = _refresh;
+    final gapChanged = _syncGap(refresh);
+    do {
+      size = _measure(constraints, dry: false);
+      refresh?.layout(BoxConstraints.tight(size));
+      _afterLayout(gapChanged);
+    } while (_syncSelection());
+  }
+
+  void _afterLayout(bool gapChanged);
 
   @override
   void _paintBody(PaintingContext context, Offset offset) => context.paintChild(firstChild!, offset + _origin);

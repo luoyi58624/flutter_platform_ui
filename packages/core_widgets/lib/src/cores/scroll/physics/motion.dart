@@ -15,15 +15,12 @@ extension _Motion on ScrollHostPosition {
     } else if (flight == null && outOfRange) {
       returning = physics.createRebound(metrics, pixels, goal, speed);
     }
-    if (flight == null && returning == null) {
-      stop();
-      return;
-    }
+    if (flight == null && returning == null) return stop();
     final id = _begin(.fling, keepChain: true);
     if (id != _generation) return;
     velocity = speed;
     _ticker = vsync.createTicker((elapsed) {
-      if (id != _generation || elapsed == Duration.zero) return;
+      if (id != _generation || elapsed == .zero) return;
       final t = elapsed.inMicroseconds / Duration.microsecondsPerSecond;
       if (returning == null) {
         final distance = flight!.x(t);
@@ -35,24 +32,17 @@ extension _Motion on ScrollHostPosition {
         goal = _bound(next);
         final excess = next - goal;
         final done = flight.isDone(t);
-        if (excess == 0 || (physics.allowOverscroll && excess * step <= 0 && !done)) {
-          // 包括已越界、正在反向甩回正文的帧，不提前吸回边界。
-          setPixels(next, bounce: physics.allowOverscroll);
-          if (id == _generation && done) stop();
-          return;
-        }
-        if (!physics.allowOverscroll) {
-          _stretch?.release(velocity);
-          setPixels(goal);
-          if (id == _generation) stop();
-          return;
+        // 硬边界立即刹停；允许越界时，正在反向甩回正文的帧不提前吸回边界。
+        final blocked = excess != 0 && !physics.allowOverscroll;
+        if (blocked) _stretch?.release(velocity);
+        if (blocked || excess == 0 || excess * step <= 0 && !done) {
+          return _commitFlight(id, blocked ? goal : next, blocked || done);
         }
         // 本帧跨过边界时，从真实触边时刻续算弹簧；嵌套层吃掉的位移不计入越界量。
-        final hit = flight is FrictionSimulation && excess * step > 0
+        origin = flight is FrictionSimulation && excess * step > 0
             ? flight.timeAtX(distance - excess).clamp(0.0, t)
             : t;
-        origin = hit;
-        returning = physics.createRebound(metrics, hit < t ? goal : next, goal, flight.dx(hit));
+        returning = physics.createRebound(metrics, origin < t ? goal : next, goal, flight.dx(origin));
       }
       if (goal != _bound(goal)) {
         goal = _bound(goal);
@@ -64,8 +54,13 @@ extension _Motion on ScrollHostPosition {
       final time = t - origin;
       final done = returning?.isDone(time) ?? true;
       velocity = done ? 0 : returning!.dx(time);
-      setPixels(done ? goal : returning!.x(time), bounce: physics.allowOverscroll);
-      if (id == _generation && done) stop();
+      _commitFlight(id, done ? goal : returning!.x(time), done);
     })..start();
+  }
+
+  /// 写入可能同步触发新命令。无论惯性、触边还是回弹，末帧都只能结束自己的活动。
+  void _commitFlight(int id, double target, bool done) {
+    setPixels(target, bounce: physics.allowOverscroll);
+    if (id == _generation && done) stop();
   }
 }

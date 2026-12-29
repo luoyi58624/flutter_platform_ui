@@ -7,16 +7,15 @@ import 'chain.dart' show NestedScrollParent, NestedScrollNode;
 /// onNestedPostScroll，松手速度交给 onNestedPreFling。多层嵌套时 pre 由外到内、post 由内到外。
 /// 只有真正持有本次拖动的 Scroll 会驱动它上方的协作方；内层贴边把手势交给外层后，
 /// 包在内外层之间的协作方不参与。
-class NestedScroll extends StatefulWidget {
-  /// 为 [child] 子树注册一个协作方。
-  const NestedScroll({super.key, required this.parent, required this.child});
+class const NestedScroll({
+  super.key,
 
   /// 接收位移与速度的协作方，可在重建时更换。
-  final NestedScrollParent parent;
+  required final NestedScrollParent parent,
 
   /// 包含 Scroll 的子树。
-  final Widget child;
-
+  required final Widget child,
+}) extends StatefulWidget {
   @override
   State<NestedScroll> createState() => _NestedScrollState();
 }
@@ -35,16 +34,12 @@ class _NestedScrollState extends State<NestedScroll> {
   Widget build(BuildContext context) {
     node
       ..parent = widget.parent
-      ..outer = context.dependOnInheritedWidgetOfExactType<_NestedScrollScope>()?.node;
+      ..outer = nestedScrollNodeOf(context);
     return _NestedScrollScope(node: node, child: widget.child);
   }
 }
 
-class _NestedScrollScope extends InheritedWidget {
-  const _NestedScrollScope({required this.node, required super.child});
-
-  final NestedScrollNode node;
-
+class const _NestedScrollScope({required final NestedScrollNode node, required super.child}) extends InheritedWidget {
   @override
   bool updateShouldNotify(_NestedScrollScope oldWidget) => !identical(node, oldWidget.node);
 }

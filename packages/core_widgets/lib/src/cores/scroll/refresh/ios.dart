@@ -3,10 +3,9 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show ValueListenable;
 
 import '../../../../flutter_widgets.dart';
-import '../../../styles/style/style.dart' show Style;
 import '../../div/index.dart' show Div;
 import '../../div/style/theme_mode.dart' show ThemeModeProvider;
-import '../scroll.dart' show Refresher, RefreshIndicatorStatus, RefreshSnapshot;
+import '../scroll.dart' show Refresher, RefreshSnapshot;
 
 // ---- 官方 CupertinoSliverRefreshControl / CupertinoActivityIndicator 常量 ----
 
@@ -16,8 +15,8 @@ const double _kTriggerPullDistance = 60.0;
 /// _defaultRefreshIndicatorExtent。
 const double _kIndicatorExtent = 60.0;
 
-/// _kActivityIndicatorRadius（refresh control 用的加大号半径）。
-const double _kSpinnerRadius = 14.0;
+/// 刷新指示器使用加大号半径 14，盒子和画布共用同一直径。
+const double _kDiameter = 28;
 
 /// _kActivityIndicatorMargin：指示器距露出间隙顶部的固定边距。
 const double _kIndicatorMargin = 16.0;
@@ -30,7 +29,7 @@ const List<int> _kTickAlphas = <int>[47, 47, 47, 47, 72, 97, 122, 147];
 const int _kPartialAlpha = 147;
 
 /// iOS 13.2 提取的 tick 亮色。
-const Color _kTickColor = Color(0xFF3C3C44);
+const Color _kTickColor = .new(0xFF3C3C44);
 
 /// iOS 风格下拉刷新，视觉对齐官方 CupertinoSliverRefreshControl。
 ///
@@ -63,78 +62,44 @@ class IosRefresher extends Refresher {
 
   @override
   Widget buildIndicator(BuildContext context, ValueListenable<RefreshSnapshot> snapshot) {
-    return _RefreshIndicator(
-      snapshot: snapshot,
-      refreshingExtent: refreshingExtent,
-      color: color ?? (ThemeModeProvider.isDark(context) ? const Color(0xffebebf5) : _kTickColor),
-    );
-  }
-}
-
-class _RefreshIndicator extends StatelessWidget {
-  const _RefreshIndicator({required this.snapshot, required this.refreshingExtent, required this.color});
-
-  final ValueListenable<RefreshSnapshot> snapshot;
-  final double refreshingExtent;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => ValueListenableBuilder<RefreshSnapshot>(
-    valueListenable: snapshot,
-    builder: (_, value, _) => _buildIndicator(value),
-  );
-
-  Widget _buildIndicator(RefreshSnapshot snapshot) {
-    final status = snapshot.status;
-    if (status == null) {
-      return const Div(style: Style(width: 0, height: 0));
-    }
-
+    final ink = color ?? (ThemeModeProvider.isDark(context) ? const Color(0xffebebf5) : _kTickColor);
     const opacityCurve = Interval(0.0, 0.35, curve: Curves.easeInOut);
-    final dragPhase = status == RefreshIndicatorStatus.drag || status == RefreshIndicatorStatus.canceled;
-    final scale = status == RefreshIndicatorStatus.done
-        ? (snapshot.pulledExtent / refreshingExtent).clamp(0.0, 1.0)
-        : 1.0;
-    const diameter = _kSpinnerRadius * 2;
-    return IgnorePointer(
-      child: Div(
-        style: const .new(alignment: .topCenter),
-        child: Div(
-          style: .new(
-            width: diameter,
-            height: diameter,
-            opacity: dragPhase ? opacityCurve.transform(snapshot.progress) : 1.0,
-            // 指示器钉在间隙顶部固定边距，随间隙展开逐渐揭示。
-            margin: const .only(top: _kIndicatorMargin),
-            transform: scale == 1.0 ? null : .scale(scale, scale),
-          ),
-          child: _IosRefreshSpinner(
-            progress: snapshot.progress,
+    return ValueListenableBuilder(
+      valueListenable: snapshot,
+      builder: (_, value, _) {
+        final status = value.status;
+        if (status == null) return const SizedBox.shrink();
+        final dragging = status == .drag || status == .canceled;
+        // 按实际停靠高度收缩，不能按触发距离缩放，否则完成首帧会突然变小。
+        final scale = status == .done ? (value.pulledExtent / refreshingExtent).clamp(0.0, 1.0) : 1.0;
+        return Div(
+          style: const .new(alignment: .topCenter),
+          child: Div(
+            style: .new(
+              width: _kDiameter,
+              height: _kDiameter,
+              opacity: dragging ? opacityCurve.transform(value.progress) : 1.0,
+              margin: const .only(top: _kIndicatorMargin),
+              transform: scale == 1.0 ? null : .scale(scale, scale),
+            ),
             // 达到触发距离时开始旋转，收起期间继续旋转。
-            spinning: !dragPhase,
-            color: color,
+            child: _IosRefreshSpinner(ink, value.progress, !dragging),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
 
 /// iOS 放射状 spinner，复刻官方 CupertinoActivityIndicator：8 根圆头刻度，
 /// 拉出期按进度逐根点亮，旋转时每秒一圈步进，亮度尾迹用 iOS 13.2 提取的 alpha 序列。
-class _IosRefreshSpinner extends StatefulWidget {
-  const _IosRefreshSpinner({required this.progress, required this.spinning, required this.color});
-
-  final double progress;
-  final bool spinning;
-  final Color color;
-
+class const _IosRefreshSpinner(final Color color, final double progress, final bool spinning) extends StatefulWidget {
   @override
   State<_IosRefreshSpinner> createState() => _IosRefreshSpinnerState();
 }
 
 class _IosRefreshSpinnerState extends State<_IosRefreshSpinner> with SingleTickerProviderStateMixin {
-  late final _spin = AnimationController(vsync: this, duration: const Duration(seconds: 1));
+  late final _spin = AnimationController(vsync: this, duration: const .new(seconds: 1));
 
   @override
   void initState() {
@@ -155,139 +120,48 @@ class _IosRefreshSpinnerState extends State<_IosRefreshSpinner> with SingleTicke
     super.dispose();
   }
 
+  /// 宿主 Div 传松约束，无子节点的画布必须显式指定直径，不能退化成 Size.zero。
   @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-    animation: _spin,
-    builder: (_, _) =>
-        _IosSpinnerPaint(color: widget.color, progress: widget.progress, spinning: widget.spinning, phase: _spin.value),
-  );
+  Widget build(BuildContext context) => CustomPaint(size: const .square(_kDiameter), painter: _Ticks(widget, _spin));
 }
 
-/// spinner 自绘节点。自持 RenderObject 而非 `CustomPaint`：一是包内零官方
-/// widget 红线，二是 `CustomPaint` 无 child 时尺寸恒 `Size.zero`——宿主
-/// `Div` 向子传的是**松约束**，spinner 曾因此完全不可见（直径量得 0）。
-class _IosSpinnerPaint extends LeafRenderObjectWidget {
-  const _IosSpinnerPaint({required this.color, required this.progress, required this.spinning, required this.phase});
+/// 动画只驱动重绘，不再逐帧重建、转发绘制属性和重新测量。
+class _Ticks extends CustomPainter {
+  _Ticks(this.spinner, this.phase) : super(repaint: phase);
 
-  final Color color;
-  final double progress;
-  final bool spinning;
-  final double phase;
+  final _IosRefreshSpinner spinner;
+  final ValueListenable<double> phase;
 
   @override
-  _RenderIosSpinner createRenderObject(BuildContext context) {
-    return _RenderIosSpinner(color: color, progress: progress, spinning: spinning, phase: phase);
-  }
+  bool shouldRepaint(_Ticks old) =>
+      phase != old.phase ||
+      spinner.color != old.spinner.color ||
+      spinner.spinning != old.spinner.spinning ||
+      !spinner.spinning && spinner.progress != old.spinner.progress;
 
   @override
-  void updateRenderObject(BuildContext context, _RenderIosSpinner renderObject) {
-    renderObject
-      ..color = color
-      ..progress = progress
-      ..spinning = spinning
-      ..phase = phase;
-  }
-}
-
-class _RenderIosSpinner extends RenderBox {
-  _RenderIosSpinner({required this._color, required this._progress, required this._spinning, required this._phase});
-
-  Color _color;
-
-  Color get color => _color;
-
-  set color(Color value) {
-    if (_color == value) return;
-    _color = value;
-    markNeedsPaint();
-  }
-
-  double _progress;
-
-  double get progress => _progress;
-
-  set progress(double value) {
-    if (_progress == value) return;
-    _progress = value;
-    markNeedsPaint();
-  }
-
-  bool _spinning;
-
-  bool get spinning => _spinning;
-
-  set spinning(bool value) {
-    if (_spinning == value) return;
-    _spinning = value;
-    markNeedsPaint();
-  }
-
-  double _phase;
-
-  double get phase => _phase;
-
-  set phase(double value) {
-    if (_phase == value) return;
-    _phase = value;
-    markNeedsPaint();
-  }
-
-  /// 官方 radius 14 → 固有直径 28。宿主给松约束时自撑该尺寸，
-  /// 给紧约束（或更小的上界）时收敛到约束内。
-  static const double _intrinsicDiameter = _kSpinnerRadius * 2;
+  bool hitTest(Offset position) => false;
 
   @override
-  double computeMinIntrinsicWidth(double height) => _intrinsicDiameter;
-
-  @override
-  double computeMaxIntrinsicWidth(double height) => _intrinsicDiameter;
-
-  @override
-  double computeMinIntrinsicHeight(double width) => _intrinsicDiameter;
-
-  @override
-  double computeMaxIntrinsicHeight(double width) => _intrinsicDiameter;
-
-  @override
-  Size computeDryLayout(BoxConstraints constraints) {
-    return constraints.constrain(const Size(_intrinsicDiameter, _intrinsicDiameter));
-  }
-
-  @override
-  void performLayout() {
-    size = computeDryLayout(constraints);
-  }
-
-  @override
-  bool hitTestSelf(Offset position) => false;
-
-  @override
-  void paint(PaintingContext context, Offset offset) {
-    _paintSpinner(context.canvas, offset, size, color, progress, spinning, phase);
-  }
-}
-
-/// 官方 CupertinoActivityIndicator 的刻度绘制口径。
-void _paintSpinner(Canvas canvas, Offset offset, Size size, Color color, double progress, bool spinning, double phase) {
-  final radius = size.shortestSide / 2;
-  final tickCount = _kTickAlphas.length;
-  final paint = Paint()
-    // 官方 tick 几何（RRect 全圆角端等价圆头线段）：径向跨 r/3..r、
-    // 宽 2·r/10；圆头线段端点内缩半宽。
-    ..strokeWidth = radius * 0.2
-    ..strokeCap = StrokeCap.round;
-  final inner = radius / 3 + radius * 0.1;
-  final outer = radius - radius * 0.1;
-  final center = size.center(offset);
-  // 官方 activeTick 步进（每 1/8 圈跳一格）。
-  final activeTick = spinning ? (phase * tickCount).floor() : 0;
-  final revealed = spinning ? tickCount.toDouble() : progress * tickCount;
-  for (var i = 0; i < revealed && i < tickCount; i++) {
-    final alpha = spinning ? _kTickAlphas[(i - activeTick) % tickCount] : _kPartialAlpha;
-    paint.color = color.withAlpha(alpha);
-    // 官方从竖直向上的 tick 起、顺时针排布。
-    final angle = (i / tickCount) * 2 * math.pi - math.pi / 2;
-    final dir = Offset(math.cos(angle), math.sin(angle));
-    canvas.drawLine(center + dir * inner, center + dir * outer, paint);
+  void paint(Canvas canvas, Size size) {
+    final radius = size.shortestSide / 2;
+    final center = size.center(.zero);
+    // 圆头刻度从半径的 1/3 延伸至边缘，端点各内缩半个线宽。
+    final paint = Paint()
+      ..strokeWidth = radius * .2
+      ..strokeCap = .round;
+    final inner = radius / 3 + radius * .1;
+    final outer = radius * .9;
+    final count = _kTickAlphas.length;
+    final active = (phase.value * count).floor();
+    final revealed = spinner.spinning ? count : (spinner.progress * count).ceil();
+    for (var i = 0; i < revealed; i++) {
+      final alpha = spinner.spinning ? _kTickAlphas[(i - active) % count] : _kPartialAlpha;
+      paint.color = spinner.color.withAlpha(alpha);
+      // 从竖直向上的刻度起，沿顺时针每 1/8 圈步进。
+      final angle = i / count * 2 * math.pi - math.pi / 2;
+      final dir = Offset(math.cos(angle), math.sin(angle));
+      canvas.drawLine(center + dir * inner, center + dir * outer, paint);
+    }
   }
 }

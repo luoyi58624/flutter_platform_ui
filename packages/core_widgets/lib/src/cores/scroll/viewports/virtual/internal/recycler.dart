@@ -1,18 +1,12 @@
 part of 'items.dart';
 
 /// 回收时保留 Element、State 和 RenderObject。新序号先通知业务，再测量内容。
-class RecyclerItems extends LazyItems {
-  const RecyclerItems(super.items, {super.key});
-
+class const RecyclerItems(super.items, {super.key}) extends LazyItems {
   @override
   RecyclerElement createElement() => .new(this);
 }
 
-class IndexBinding extends ChangeNotifier implements ValueListenable<int> {
-  IndexBinding(this._value);
-
-  int _value;
-
+class IndexBinding(var int _value) extends ChangeNotifier implements ValueListenable<int> {
   @override
   int get value => _value;
 
@@ -23,9 +17,7 @@ class IndexBinding extends ChangeNotifier implements ValueListenable<int> {
   }
 }
 
-class RecyclerSlot extends Slot {
-  RecyclerSlot(super.type, super.index);
-
+class RecyclerSlot(super.type, super.index) extends Slot {
   late final IndexBinding binding = .new(index);
   late final FocusNode focusNode = .new(canRequestFocus: false, skipTraversal: true);
   late final _ContentRebuilds _rebuilds = .new();
@@ -47,22 +39,13 @@ class _ContentRebuilds extends ChangeNotifier {
   void notify() => notifyListeners();
 }
 
-class RecyclerElement extends RenderObjectElement with SlotRegistry<RecyclerSlot> {
-  RecyclerElement(RecyclerItems super.widget);
-  int _prepared = -1;
-
+class RecyclerElement(RecyclerItems super.widget) extends SlotRegistry<RecyclerSlot> {
   final Map<Object?, List<RecyclerSlot>> pool = {};
   // 独立作用域保证子树只在布局中、绑定到有效序号之后刷新，不会以过期序号重建。
   late final BuildScope _scope = .new(scheduleRebuild: _markScopeDirty);
-  bool _scopeDirty = false;
-
-  VirtualItems get _config => (widget as RecyclerItems).items;
 
   @override
   BuildScope get buildScope => _scope;
-
-  @override
-  int get childCount => _config.itemCount;
 
   Object? typeOf(int index) => _config.itemType?.call(index);
 
@@ -133,52 +116,32 @@ class RecyclerElement extends RenderObjectElement with SlotRegistry<RecyclerSlot
     if (!active) (slot.box as ItemRenderBoundary?)?.visible = false;
   }
 
-  void _retire(RecyclerSlot slot) {
-    active.remove(slot.index);
-    (pool[slot.type] ??= []).add(slot);
-  }
-
+  @override
   RecyclerSlot _obtain(int index) {
-    var slot = active[index];
-    if (slot == null) {
-      final type = typeOf(index);
-      final candidates = pool[type];
-      if (candidates == null || candidates.isEmpty) {
-        slot = RecyclerSlot(type, index);
-        slots.add(slot);
-      } else {
-        slot = candidates.removeLast();
-        if (candidates.isEmpty) pool.remove(type);
-      }
-      active[index] = slot;
+    final type = typeOf(index);
+    final candidates = pool[type];
+    if (candidates == null) {
+      final slot = RecyclerSlot(type, index);
+      slots.add(slot);
+      return slot;
     }
+    final slot = candidates.removeLast();
+    if (candidates.isEmpty) pool.remove(type);
     return slot;
   }
 
   // 必须在 buildScope 刷新脏子树前丢弃失效绑定，避免越界或旧结构读取新类型的数据。
-  void _discardInvalidSpares() {
-    final count = childCount;
-    pool.removeWhere((type, candidates) {
-      candidates.removeWhere((slot) {
-        if (slot.index < count && slot.type == typeOf(slot.index)) return false;
-        discard(slot);
-        return true;
-      });
-      return candidates.isEmpty;
-    });
-  }
-
   @override
-  bool beginLayout() {
-    if (_prepared == generation) return false;
-    _prepared = generation;
-    final count = childCount;
+  bool _prepare(int count) {
+    bool invalid(RecyclerSlot slot) {
+      if (slot.index < count && slot.type == typeOf(slot.index)) return false;
+      discard(slot);
+      return true;
+    }
+
     _build(() {
-      for (final entry in active.entries.toList(growable: false)) {
-        // 先保留到本轮结束，零容量池也可以马上把槽位交给新条目。
-        if (entry.key >= count || entry.value.type != typeOf(entry.key)) _retire(entry.value);
-      }
-      _discardInvalidSpares();
+      active.removeWhere((_, slot) => invalid(slot));
+      pool.removeWhere((_, candidates) => (candidates..removeWhere(invalid)).isEmpty);
     });
     return false;
   }
@@ -191,15 +154,7 @@ class RecyclerElement extends RenderObjectElement with SlotRegistry<RecyclerSlot
   }
 
   @override
-  RenderBox layoutChild(int index, BoxConstraints constraints) {
-    final slot = _obtain(index);
-    final rebound = slot.index != index;
-    if (rebound || !slot.active || slot.child == null || slot.generation != generation || _scopeDirty) {
-      _build(() => _update(slot, active: true, index: index));
-    }
-    slot.box!.layout(constraints, parentUsesSize: true);
-    return slot.box!;
-  }
+  void _bind(RecyclerSlot slot, int index) => _build(() => _update(slot, active: true, index: index));
 
   @override
   void endLayout(List<int> window, {bool sliding = false}) {
@@ -207,12 +162,10 @@ class RecyclerElement extends RenderObjectElement with SlotRegistry<RecyclerSlot
     this.window = window;
     if (pool.isEmpty && !_scopeDirty) return;
     _build(() {
-      var spares = pool.values.fold(0, (count, candidates) => count + candidates.length);
-      while (spares > _config.maxRecycledItems) {
+      while (slots.length - active.length > _config.maxRecycledItems) {
         final type = pool.keys.first;
         final candidates = pool[type]!;
         discard(candidates.removeAt(0));
-        spares--;
         if (candidates.isEmpty) pool.remove(type);
       }
       for (final candidates in pool.values) {

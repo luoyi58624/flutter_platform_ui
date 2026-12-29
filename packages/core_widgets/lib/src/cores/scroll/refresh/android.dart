@@ -3,11 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show ValueListenable;
 
 import '../../../../flutter_widgets.dart';
-import '../../../styles/style/style.dart' show Style, Transform;
 import '../../component/theme.dart' show ThemeType;
 import '../../div/index.dart' show Div;
 import '../../progress/index.dart' show Progress;
-import '../scroll.dart' show Refresher, RefreshIndicatorStatus, RefreshSnapshot;
+import '../scroll.dart' show Refresher, RefreshSnapshot;
 
 /// 将手指拉距换算为卡片行程。
 const double _kDragRate = 0.5;
@@ -44,84 +43,42 @@ class AndroidRefresher extends Refresher {
 
   @override
   Widget buildIndicator(BuildContext context, ValueListenable<RefreshSnapshot> snapshot) {
-    return _RefreshIndicator(
-      snapshot: snapshot,
-      distanceToTrigger: distanceToTrigger,
-      color: color ?? Div.of(context).getVar<Color>(ThemeType.primary) ?? const Color(0xff409eff),
-      bgColor: bgColor ?? const Color(0xfffafafa),
+    final ink = color ?? Div.of(context).getVar<Color>(ThemeType.primary) ?? const Color(0xff409eff);
+    return ValueListenableBuilder(
+      valueListenable: snapshot,
+      builder: (_, value, _) => value.status == null ? const SizedBox.shrink() : _card(value, ink),
     );
   }
-}
 
-class _RefreshIndicator extends StatelessWidget {
-  const _RefreshIndicator({
-    required this.snapshot,
-    required this.distanceToTrigger,
-    required this.color,
-    required this.bgColor,
-  });
-
-  final ValueListenable<RefreshSnapshot> snapshot;
-  final double distanceToTrigger;
-  final Color color;
-  final Color bgColor;
-
-  @override
-  Widget build(BuildContext context) => ValueListenableBuilder<RefreshSnapshot>(
-    valueListenable: snapshot,
-    builder: (_, value, _) => _buildIndicator(value),
-  );
-
-  Widget _buildIndicator(RefreshSnapshot snapshot) {
-    if (snapshot.status == null) {
-      return const Div(style: Style(width: 0, height: 0));
-    }
-
-    // 官方 moveSpinner() 逐式复刻。
-    final overscroll = snapshot.pulledExtent * _kDragRate;
-    final slingshot = distanceToTrigger;
-    final dragPercent = math.min(1.0, overscroll / slingshot);
-    final adjusted = math.max(dragPercent - 0.4, 0.0) * 5 / 3;
-    final extraOs = math.max(0.0, overscroll - slingshot);
-    final tensionSlingshotPercent = math.max(0.0, math.min(extraOs, slingshot * 2) / slingshot);
-    final q = tensionSlingshotPercent / 4;
-    final tensionPercent = (q - q * q) * 2.0;
-    final extraMove = slingshot * tensionPercent * 2;
-    var travel = -_kCircleDiameter + slingshot * dragPercent + extraMove;
-    var scale = 1.0;
-    if (snapshot.status == RefreshIndicatorStatus.done) {
-      travel = slingshot - _kCircleDiameter;
-      scale = math.max(snapshot.progress, 0.001);
-    }
-    final canceling = snapshot.status == RefreshIndicatorStatus.canceled;
-    final endTrim = canceling ? 0.0 : _kMaxProgressAngle * adjusted.clamp(0.0, 1.0);
-    final ringRotation = canceling ? 0.0 : (-0.25 + 0.4 * adjusted + tensionPercent * 2) * 0.5;
-
-    return IgnorePointer(
+  /// 按 SwipeRefreshLayout 的触发距离归一化：前一段线性滑入，超出部分按弹弓张力折算。
+  Widget _card(RefreshSnapshot snapshot, Color ink) {
+    final status = snapshot.status;
+    final done = status == .done;
+    final canceled = status == .canceled;
+    final ratio = snapshot.pulledExtent * _kDragRate / distanceToTrigger;
+    final drag = ratio.clamp(0.0, 1.0);
+    final q = (ratio - 1).clamp(0.0, 2.0) / 4;
+    final tension = 4 * q * (1 - q);
+    final travel = distanceToTrigger * (done ? 1.0 : drag + tension) - _kCircleDiameter;
+    final scale = done ? math.max(snapshot.progress, .001) : 1.0;
+    // 拉距前 40% 不画弧，取消后只滑出空卡片。
+    final progress = canceled ? 0.0 : ((drag - .4) / .6).clamp(0.0, 1.0);
+    final turns = canceled ? 0.0 : (-.25 + .4 * progress + tension) / 2;
+    return Div(
+      style: const .new(alignment: .topCenter),
       child: Div(
-        style: const .new(alignment: .topCenter),
+        style: .new(
+          width: _kCircleDiameter,
+          height: _kCircleDiameter,
+          bgColor: bgColor ?? const .new(0xfffafafa),
+          borderRadius: .all(.circular(_kCircleDiameter / 2)),
+          boxShadow: const [.new(color: .new(0x2e000000), blurRadius: 5, offset: .new(0, 2))],
+          transform: .matrix(scale, 0, 0, scale, 0, travel),
+          alignment: .center,
+        ),
         child: Div(
-          style: .new(
-            width: _kCircleDiameter,
-            height: _kCircleDiameter,
-            bgColor: bgColor,
-            borderRadius: .all(.circular(_kCircleDiameter / 2)),
-            boxShadow: const [.new(color: .new(0x2e000000), blurRadius: 5, offset: .new(0, 2))],
-            transform: .matrix(scale, 0, 0, scale, 0, travel),
-            alignment: .center,
-          ),
-          child: Div(
-            style: .new(
-              opacity: snapshot.status == RefreshIndicatorStatus.drag || canceling ? 0.3 : 1.0,
-              transition: const [.all(.new(milliseconds: 300))],
-            ),
-            child: _AndroidRefreshSpinner(
-              status: snapshot.status,
-              color: color,
-              endTrim: endTrim,
-              rotation: ringRotation,
-            ),
-          ),
+          style: .new(opacity: status == .drag || canceled ? .3 : 1, transition: const [.all(.new(milliseconds: 300))]),
+          child: _AndroidRefreshSpinner(ink, progress, turns, loading: status == .refresh || done),
         ),
       ),
     );
@@ -129,77 +86,60 @@ class _RefreshIndicator extends StatelessWidget {
 }
 
 /// 下拉时按手势绘制确定进度，松手后将箭头收拢到圆环的起点。
-class _AndroidRefreshSpinner extends StatefulWidget {
-  const _AndroidRefreshSpinner({
-    required this.status,
-    required this.color,
-    required this.endTrim,
-    required this.rotation,
-  });
-
-  final RefreshIndicatorStatus? status;
-  final Color color;
-  final double endTrim;
-  final double rotation;
-
-  bool get loading => status == .refresh || status == .done;
-
+class const _AndroidRefreshSpinner(
+  final Color color,
+  final double progress,
+  final double turns, {
+  required final bool loading,
+}) extends StatefulWidget {
   @override
   State<_AndroidRefreshSpinner> createState() => _AndroidRefreshSpinnerState();
 }
 
 class _AndroidRefreshSpinnerState extends State<_AndroidRefreshSpinner> {
   // 停靠时拉距仍在变化，收拢动画从松手这一帧的弧线开始。
-  late double arc = widget.endTrim;
-  late double turns = widget.rotation;
+  late double progress = widget.progress;
+  late double turns = widget.turns;
 
   @override
   void didUpdateWidget(_AndroidRefreshSpinner oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.loading && !oldWidget.loading) {
-      arc = widget.endTrim;
-      turns = widget.rotation;
+      progress = widget.progress;
+      turns = widget.turns;
     }
   }
 
   @override
-  Widget build(BuildContext context) {
-    final Widget ring;
-    if (!widget.loading) {
-      ring = _ring(widget.endTrim, widget.rotation, widget.endTrim / _kMaxProgressAngle);
-    } else if (arc == 0) {
-      ring = _ring();
-    } else {
-      ring = TweenAnimationBuilder<double>(
-        tween: Tween(begin: 0, end: 1),
-        duration: const Duration(milliseconds: 666),
-        builder: (_, t, _) {
-          if (t == 1) return _ring();
-          // 多转一圈后停在 12 点，接上 Progress 的起始角度。
-          final start = turns + (1.75 - turns) * t;
-          return _ring(arc * (1 - t), start, math.max(0, 1 - 4 * t));
-        },
-      );
-    }
-    return Div(
-      style: Style(width: _kCircleDiameter, height: _kCircleDiameter),
-      child: Div(
-        style: Style(alignment: Alignment.center),
-        child: ring,
-      ),
+  Widget build(BuildContext context) => Div(
+    style: const .new(width: _kCircleDiameter, height: _kCircleDiameter, alignment: .center),
+    child: widget.loading ? _loading() : _ring(widget.progress, widget.turns, widget.progress),
+  );
+
+  Widget _loading() {
+    if (progress == 0) return _ring();
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const .new(milliseconds: 666),
+      builder: (_, t, _) {
+        if (t == 1) return _ring();
+        // 多转一圈后停在 12 点，接上 Progress 的起始角度。
+        return _ring(progress * (1 - t), turns + (1.75 - turns) * t, math.max(0, 1 - 4 * t));
+      },
     );
   }
 
-  Widget _ring([double? value, double turns = -.25, double arrowScale = 0]) {
+  Widget _ring([double? progress, double turns = -.25, double arrowScale = 0]) {
+    final value = progress == null ? null : _kMaxProgressAngle * progress;
     return Div(
-      style: Style(transform: Transform.rotate((turns + .25) * 2 * math.pi)),
+      style: .new(transform: .rotate((turns + .25) * 2 * math.pi)),
       child: Progress.circle(
         color: widget.color,
         value: value,
         max: 1,
-        duration: Duration.zero,
+        duration: .zero,
         strokeWidth: _kStrokeWidth,
-        style: const Style(width: 20, height: 20, borderRadius: BorderRadius.zero),
+        style: const .new(width: 20, height: 20, borderRadius: .zero),
         foregroundPainter: arrowScale > 0 ? _Arrow(widget.color, value!, arrowScale) : null,
       ),
     );
@@ -207,17 +147,11 @@ class _AndroidRefreshSpinnerState extends State<_AndroidRefreshSpinner> {
 }
 
 /// 箭头沿弧线末端的切线绘制，圆环及加载动画由 Progress 绘制。
-class _Arrow extends CustomPainter {
-  const _Arrow(this.color, this.progress, this.scale);
-
-  final Color color;
-  final double progress;
-  final double scale;
-
+class const _Arrow(final Color color, final double progress, final double scale) extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final radius = (size.shortestSide - _kStrokeWidth) / 2;
-    final center = size.center(Offset.zero);
+    final center = size.center(.zero);
     canvas.save();
     canvas.translate(center.dx, center.dy);
     canvas.rotate((progress - .25) * 2 * math.pi);

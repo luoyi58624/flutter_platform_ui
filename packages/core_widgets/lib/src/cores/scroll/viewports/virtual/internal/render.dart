@@ -12,10 +12,7 @@ import 'layout.dart';
 import 'rows.dart' show RowSpec;
 
 /// 条目共享的重绘和语义边界，停放时解除图层挂接。
-class ItemRenderBoundary extends RenderRepaintBoundary {
-  ItemRenderBoundary(this.repaintBoundary, this._index);
-
-  int? _index;
+class ItemRenderBoundary(var bool _repaintBoundary, var int? _index) extends RenderRepaintBoundary {
   int? get index => _index;
   set index(int? value) {
     if (_index == value) return;
@@ -32,11 +29,17 @@ class ItemRenderBoundary extends RenderRepaintBoundary {
     }
   }
 
-  bool repaintBoundary;
+  set repaintBoundary(bool value) {
+    if (value == _repaintBoundary) return;
+    _repaintBoundary = value;
+    markNeedsCompositingBitsUpdate();
+    markNeedsPaint();
+  }
+
   bool _visible = false;
 
   @override
-  bool get isRepaintBoundary => repaintBoundary;
+  bool get isRepaintBoundary => _repaintBoundary;
 
   set visible(bool value) {
     if (_visible == value) return;
@@ -46,12 +49,8 @@ class ItemRenderBoundary extends RenderRepaintBoundary {
   }
 }
 
-class _Reveal {
-  _Reveal(this.index, this.alignment);
-
-  // 保留业务行号，真正布局时才换算为带分隔项的槽位。
-  int index;
-  final double alignment;
+/// 保留业务行号，真正布局时才换算为带分隔项的槽位。
+class _Reveal(var int index, final double alignment) {
   final completer = Completer<bool>();
 
   void complete(bool value) {
@@ -86,14 +85,7 @@ class _CrossExtents {
         if (next == previous) return;
       }
     }
-    if (previous > 0) {
-      final count = _peaks[previous]!;
-      if (count == 1) {
-        _peaks.remove(previous);
-      } else {
-        _peaks[previous] = count - 1;
-      }
-    }
+    if (previous > 0 && _peaks.update(previous, (count) => count - 1) == 0) _peaks.remove(previous);
     if (next == 0) {
       _pages.remove(id);
     } else {
@@ -128,9 +120,8 @@ class RenderVirtualItems extends RenderBox
     }
   }
 
-  int? lazyCount;
   @override
-  int get businessCount => lazyCount ?? source.childCount;
+  int get businessCount => source.businessCount;
   @override
   bool get lazy => !source.mountsAll;
   VirtualLayoutSpec _spec;
@@ -179,8 +170,8 @@ class RenderVirtualItems extends RenderBox
   int _semanticsGeneration = -1;
 
   /// 对应 VirtualList 自身的 key，不是条目的 key 或外围留白的 key。
-  Key? listKey;
-  int rowStride = 1;
+  Key? get listKey => source.listKey;
+  int get rowStride => source.rowStride;
   bool get isLazyList => lazy && _spec is RowSpec && (_spec as RowSpec).tracks == null;
   _Reveal? _reveal;
   // 上次布局后的条目增删，按通知顺序记录 (起点, 增量)。
@@ -191,11 +182,7 @@ class RenderVirtualItems extends RenderBox
 
   void removeSelectionObserver(VirtualSelectionObserver observer) => _selectionObservers?.remove(observer);
 
-  void unbindSelectionItem(RenderBox item) {
-    for (final observer in _selectionObservers ?? const <VirtualSelectionObserver>{}) {
-      observer.selectionItemWillUnbind(item);
-    }
-  }
+  void unbindSelectionItem(RenderBox item) => _selectionObservers?.forEach((o) => o.selectionItemWillUnbind(item));
 
   /// 活跃窗口按业务序号遍历，回收池的子树仍挂载，不能用物理子链推断文档序。
   void visitSelectionItems(void Function(int index, RenderBox child) visit) {
@@ -210,11 +197,7 @@ class RenderVirtualItems extends RenderBox
     _notifySelectionLayout();
   }
 
-  void _notifySelectionLayout() {
-    for (final observer in _selectionObservers ?? const <VirtualSelectionObserver>{}) {
-      observer.selectionSegmentDidLayout(this);
-    }
-  }
+  void _notifySelectionLayout() => _selectionObservers?.forEach((o) => o.selectionSegmentDidLayout(this));
 
   set spec(VirtualLayoutSpec value) {
     if (_spec == value) return;
@@ -335,7 +318,8 @@ class RenderVirtualItems extends RenderBox
     _contentDirty = false;
   }
 
-  void _resize(double total) {
+  void _resize() {
+    final total = _layout.total;
     final cross = math.max(constraints.crossAxisExtent, _lazyCross?.peak ?? _mountedCross);
     size = constraints.axis == .vertical ? Size(cross, total) : Size(total, cross);
   }
@@ -384,31 +368,23 @@ class RenderVirtualItems extends RenderBox
     _bias = sliding && !reset && _window.isNotEmpty && _selectionObservers?.isNotEmpty != true
         ? (_bias + _previousPixels - constraints.localPixels).clamp(-_slack, _slack)
         : 0;
-    if (count == 0) {
-      source.endLayout(const []);
-      _setWindow(const []);
-      _contentDirty = false;
-      _resize(0);
-      _cancelReveal();
-      _notifySelectionLayout();
-      return;
-    }
     // 紧邻视口的自然段首测一个单元以稳定短列表范围，远端段不逐一探测。
     final probe =
         _unmeasured &&
         layout.usesEstimates &&
         constraints.localPixels + 2 * constraints.viewportMainAxisExtent > 0 &&
         constraints.localPixels < layout.total + constraints.viewportMainAxisExtent;
-    if (!source.mountsAll &&
-        !probe &&
-        _reveal == null &&
-        beforeShift == null &&
-        (constraints.remainingCacheExtent <= 0 ||
-            layout.total > 0 && constraints.localPixels >= layout.total + constraints.cache)) {
+    if (count == 0 ||
+        lazy &&
+            !probe &&
+            _reveal == null &&
+            beforeShift == null &&
+            (constraints.remainingCacheExtent <= 0 ||
+                layout.total > 0 && constraints.localPixels >= layout.total + constraints.cache)) {
       // 离窗时仅交还活跃槽；未经测量的自然段保留估值，不能提前构建第 0 行。
-      source.endLayout(const []);
       _setWindow(const []);
-      _resize(layout.total);
+      _resize();
+      if (count == 0) _cancelReveal();
       _notifySelectionLayout();
       return;
     }
@@ -435,7 +411,6 @@ class RenderVirtualItems extends RenderBox
       for (var index = 0; index < count; index++) {
         _place(index);
       }
-      _contentDirty = false;
       _unmeasured = false;
     } else if (_mountedCrossAxisDirection != constraints.crossAxisDirection) {
       // 方向不改变尺寸；常驻离屏项也要更新物理坐标，供 ensureVisible 与语义变换使用。
@@ -495,8 +470,7 @@ class RenderVirtualItems extends RenderBox
       }
     }
     if (limit != next.last + 1) next = IndexSpan(next.first, limit);
-    source.endLayout(next, sliding: true);
-    _setWindow(next);
+    _setWindow(next, sliding: true);
     _finish(c.scrollOffset);
     return true;
   }
@@ -571,11 +545,10 @@ class RenderVirtualItems extends RenderBox
       });
       if ((target - current).abs() > precisionErrorTolerance) {
         final window = [index];
-        source.endLayout(window);
         _setWindow(window);
         _place(index);
         correction = target - current;
-        _resize(layout.total);
+        _resize();
         return;
       }
     }
@@ -585,62 +558,40 @@ class RenderVirtualItems extends RenderBox
     }
 
     var window = const <int>[];
-    if (constraints.remainingCacheExtent > 0) {
-      double cacheStart() => _start(pixels);
-      double cacheEnd() => _end(pixels);
-
-      if (layout.orderedPositions) {
-        final start = cacheStart();
-        if (start < layout.total || layout.total == 0) {
-          final candidates = layout.indicesIn(start, cacheEnd());
-          source.prepareWindow(candidates);
-          if (candidates.isNotEmpty) {
-            // 从中间打开短段时，若一个缓存窗口足以容纳整段的估值，就从头校准。
-            // 长段仍从候选首行开始，远跳不遍历前缀。
-            var first = initial && layout.total <= constraints.remainingCacheExtent
-                ? 0
-                : layout.unitOf(candidates.first).$1;
-            var next = first;
-            // 连续单元只推进一次；尺寸变化时检查新边界，不重新分配和扫描已测前缀。
-            while (true) {
-              if (first > 0 && layout.startOf(first) > cacheStart() + precisionErrorTolerance) {
-                first = layout.unitOf(first - 1).$1;
-                measureUnit(first);
-                continue;
-              }
-              if (next >= count || (next > first && layout.startOf(next) >= cacheEnd() - precisionErrorTolerance)) {
-                break;
-              }
-              if (!visited.contains(next) || source.childAt(next) == null) measureUnit(next);
-              next = layout.unitOf(next).$2;
-            }
-            window = layout.indicesIn(cacheStart(), cacheEnd());
-          }
+    // 两种布局都先预告候选窗口。连续单元一次向两端推进，瀑布流只在实测改变列位置时重查。
+    search:
+    while (constraints.remainingCacheExtent > 0) {
+      final start = _start(pixels);
+      if (start >= layout.total && layout.total > 0) break;
+      final candidates = layout.indicesIn(start, _end(pixels));
+      source.prepareWindow(candidates);
+      if (candidates.isEmpty) break;
+      if (!layout.orderedPositions) {
+        for (final index in candidates) {
+          // 向前平移只测新卡片；向上补列头时仍需校准各列的起点。
+          if ((reuse || visited.contains(index)) && source.childAt(index) != null) continue;
+          if (measureUnit(index)) continue search;
         }
-      } else {
-        // 瀑布流的候选不连续，实测后必须重新按各列查询，避免构建已被推到窗口外的条目。
-        while (true) {
-          final start = cacheStart();
-          if (start >= layout.total && layout.total > 0) break;
-          final candidates = layout.indicesIn(start, cacheEnd());
-          source.prepareWindow(candidates);
-          var changed = false;
-          for (final index in candidates) {
-            // 向前平移时只测新卡片；向上补列头时仍需校准各列的起点。
-            if ((reuse || visited.contains(index)) && source.childAt(index) != null) continue;
-            if (measureUnit(index)) {
-              changed = true;
-              break;
-            }
-          }
-          if (!changed) {
-            window = candidates;
-            break;
-          }
-        }
+        window = candidates;
+        break;
       }
+
+      // 一个缓存窗口足以容纳短段估值时从头校准。长段远跳仍从候选首行开始，不遍历前缀。
+      var first = initial && layout.total <= constraints.remainingCacheExtent ? 0 : layout.unitOf(candidates.first).$1;
+      var next = first;
+      while (true) {
+        if (first > 0 && layout.startOf(first) > _start(pixels) + precisionErrorTolerance) {
+          first = layout.unitOf(first - 1).$1;
+          measureUnit(first);
+          continue;
+        }
+        if (next >= count || next > first && layout.startOf(next) >= _end(pixels) - precisionErrorTolerance) break;
+        if (!visited.contains(next) || source.childAt(next) == null) measureUnit(next);
+        next = layout.unitOf(next).$2;
+      }
+      window = layout.indicesIn(_start(pixels), _end(pixels));
+      break;
     }
-    source.endLayout(window);
     _setWindow(window);
     for (final index in window) {
       _place(index);
@@ -648,7 +599,8 @@ class RenderVirtualItems extends RenderBox
     _finish(pixels);
   }
 
-  void _setWindow(List<int> window) {
+  void _setWindow(List<int> window, {bool sliding = false}) {
+    source.endLayout(window, sliding: sliding);
     final previous = _window;
     final changed = previous is IndexSpan && window is IndexSpan
         ? previous.start != window.start || previous.end != window.end
@@ -678,7 +630,7 @@ class RenderVirtualItems extends RenderBox
 
   void _finish(double pixels) {
     correction = pixels - constraints.scrollOffset;
-    _resize(_layout.total);
+    _resize();
     if (correction.abs() > precisionErrorTolerance) return;
     if (_layout.orderedPositions && _window.isNotEmpty) {
       final c = constraints;

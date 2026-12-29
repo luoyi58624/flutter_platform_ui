@@ -26,12 +26,7 @@ extension ScrollHitTest on ScrollHostPosition {
 
 /// 一个视口只维护一份指针序列和拖动活动，锁轴、换指及速度由 EventEngin 处理。
 @internal
-final class ScrollInput {
-  /// 交叉轴可以接受滚轮信号；是否接收正文拖动由 axis 决定。
-  ScrollInput(this._main, [this._cross]);
-
-  final ScrollHostPosition _main;
-  final ScrollHostPosition? _cross;
+final class ScrollInput(final ScrollHostPosition _main, final ScrollHostPosition? _cross) {
   // 换窗时必须同时退出未起拖的候选和已起拖的换指链，不能仅忽略旧 Move。
   final _pointers = <int, VoidCallback?>{};
   DragEventDetails? _down;
@@ -40,22 +35,18 @@ final class ScrollInput {
   double _previousMain = 0, _previousCross = 0;
   Duration _lastMotion = .zero;
   (ScrollHostPosition, int)? _drag, _pan;
-  bool dismissKeyboard = false;
   (PointerCancelEvent, Offset)? _interrupted;
 
   /// 明确主轴与自由平移互斥，不能因为存在副轴就注册另一个单轴手势。
-  Event event(
-    Set<PointerDeviceKind> devices, {
-    required Axis? axis,
-    bool keyboard = false,
-    HitTestBehavior behavior = .deferToChild,
-    DragStartBehavior dragStartBehavior = .start,
-    DeviceGestureSettings? gestureSettings,
-  }) {
+  Event event(Set<PointerDeviceKind> devices) {
+    final config = _main.state.widget;
+    final axis = config.scrollAxis;
+    final keyboard = config.primary == true;
+    final settings = MediaQuery.maybeGestureSettingsOf(_main.context);
     final horizontal = axis == .horizontal;
     final vertical = axis == .vertical;
     return .new(
-      behavior: behavior,
+      behavior: config.hitTestBehavior,
       config: .new(dragDevices: devices),
       onPointerSignal: _signal,
       // 键盘遍历不经过 Scrollable；沿渲染树显露目标，鼠标移入不挪动内容。
@@ -71,7 +62,7 @@ final class ScrollInput {
       onPointerCancel: (e) => _up(e.pointer, cancel: e),
       onPointerPanZoomStart: _begin,
       onPointerPanZoomEnd: _end,
-      onDragDown: (e) => _holdDrag(e, dragStartBehavior, gestureSettings, free: axis == null),
+      onDragDown: (e) => _holdDrag(e, config, settings),
       onDragStart: axis == null ? _startDrag : null,
       onDragUpdate: axis == null ? _updateDrag : null,
       onDragEnd: axis == null ? _endDrag : null,
@@ -90,25 +81,21 @@ final class ScrollInput {
   /// 只有显式的主滚动区才消费按键，不抢菜单、表格、编辑器的方向键。
   void _key(KeyEventDetails event) {
     final p = switch (event.logicalKey) {
-      .arrowLeft || .arrowRight when _main.axis == .vertical => _cross ?? _main,
-      .arrowUp || .arrowDown when _main.axis == .horizontal => _cross ?? _main,
+      .arrowLeft || .arrowRight when _main.axis == .vertical => _cross,
+      .arrowUp || .arrowDown when _main.axis == .horizontal => _cross,
       _ => _main,
     };
-    if (event.defaultPrevented || !p.acceptsInput) return;
-    final sign = p.reversed ? -1.0 : 1.0;
-    final delta = switch (event.logicalKey) {
-      .arrowLeft when p.axis == .horizontal => -50 * sign,
-      .arrowRight when p.axis == .horizontal => 50 * sign,
-      .arrowUp when p.axis == .vertical => -50 * sign,
-      .arrowDown when p.axis == .vertical => 50 * sign,
-      .pageUp => -p.viewportDimension * .85 * sign,
-      .pageDown => p.viewportDimension * .85 * sign,
-      .home => -p.extentBefore,
-      .end => p.extentAfter,
-      _ => 0.0,
+    if (event.defaultPrevented || p == null || !p.acceptsInput) return;
+    final target = switch (event.logicalKey) {
+      .arrowLeft || .arrowUp => p._bound(p.pixels - 50 * p._sign),
+      .arrowRight || .arrowDown => p._bound(p.pixels + 50 * p._sign),
+      .pageUp => p._bound(p.pixels - p.viewportDimension * .85 * p._sign),
+      .pageDown => p._bound(p.pixels + p.viewportDimension * .85 * p._sign),
+      .home => p.minScrollExtent,
+      .end => p.maxScrollExtent,
+      _ => p.pixels,
     };
-    final target = (p.pixels + delta).clamp(p.minScrollExtent, p.maxScrollExtent);
-    if (delta == 0 || target == p.pixels) return;
+    if (target == p.pixels) return;
     event
       ..preventDefault()
       ..stopPropagation();
@@ -157,17 +144,12 @@ final class ScrollInput {
   bool get _dragging => _drag != null || _pan != null || _main.isDirectDrag || _cross?.isDirectDrag == true;
 
   /// Down 尚未判轴。只有自由拖动可因副轴有行程而推迟子项的按压反馈。
-  void _holdDrag(
-    DragEventDetails e,
-    DragStartBehavior behavior,
-    DeviceGestureSettings? settings, {
-    required bool free,
-  }) {
+  void _holdDrag(DragEventDetails e, Scroll config, DeviceGestureSettings? settings) {
     if (_dragging) {
       e.eagerGesture();
       return;
     }
-    if (_down != null || (!_main.acceptsInput && (!free || _cross?.acceptsInput != true))) return;
+    if (_down != null || (!_main.acceptsInput && (config.scrollAxis != null || _cross?.acceptsInput != true))) return;
     // 只有实际接收这次拖动的视口才让内容预按压。停下惯性并不等于确认点击。
     EventInput.deferChildPress(e);
     final alone = !e.hasGesturePeers;
@@ -177,7 +159,7 @@ final class ScrollInput {
       e.setDragStartDistance(computeHitSlop(e.pointerEvent.kind, settings));
     }
     _down = e;
-    _includeStart = alone || behavior == .down;
+    _includeStart = alone || config.dragStartBehavior == .down;
     _previousMain = _main.isFlinging ? _main.velocity : 0;
     _previousCross = _cross?.isFlinging == true ? _cross!.velocity : 0;
     _main.stop();
@@ -190,7 +172,7 @@ final class ScrollInput {
     final down = _down;
     _down = null;
     final distance = e.globalPosition - (down?.globalPosition ?? e.globalPosition);
-    if (dismissKeyboard) FocusManager.instance.primaryFocus?.unfocus();
+    if (_main.state.widget.keyboardDismissBehavior == .onDrag) FocusManager.instance.primaryFocus?.unfocus();
     _cancelled = false;
     _lastMotion = e.timeStamp;
 

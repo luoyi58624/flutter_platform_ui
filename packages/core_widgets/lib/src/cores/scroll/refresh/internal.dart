@@ -47,14 +47,8 @@ final class _RefreshMotion extends NestedScrollParent {
     if (!changed) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_onRefresh == null) return;
-      if (_pulling) {
-        if (!_ready) {
-          _cancelPull();
-          return;
-        }
-        _status = _pulled >= refresher.triggerExtent ? .armed : .drag;
-      }
-      _publish();
+      if (!_pulling) return _publish();
+      _ready ? _dragTo(_pulled) : _cancelPull();
     });
   }
 
@@ -65,12 +59,6 @@ final class _RefreshMotion extends NestedScrollParent {
       position.viewportDimension > 0 &&
       refresher.triggerExtent.isFinite &&
       refresher.triggerExtent > 0;
-
-  /// 刷新指示器需要占出的真实滚动范围。
-  double get gap => refresher.movesContent ? _pulled : 0;
-
-  /// 是否需要绘制指示器。
-  bool get active => _status != null;
 
   bool get _pulling => _status == .drag || _status == .armed;
 
@@ -200,7 +188,11 @@ final class _RefreshMotion extends NestedScrollParent {
 
   RefreshSnapshot _compose() => .new(status: _status, pulledExtent: _pulled, triggerExtent: refresher.triggerExtent);
 
-  void _publish() => _snapshot.value = _compose();
+  /// 布局只取是否显示和实际让位量，不用跟业务指示器共用快照订阅。
+  void _publish() {
+    _indicator?._syncLayout();
+    _snapshot.value = _compose();
+  }
 
   /// 仅由 ScrollState 在禁用或卸载时释放。旧 Future 仍向原调用方报告结果。
   void dispose() {
@@ -214,15 +206,10 @@ final class _RefreshMotion extends NestedScrollParent {
     _snapshot.dispose();
   }
 
-  ValueListenable<RefreshSnapshot> get snapshot => _snapshot;
-
   Future<void> show() {
     final request = _request;
     if (request != null) return request.future;
-    if (_status == null && _ready) {
-      return _startRefresh(byGesture: false);
-    }
-    return .value();
+    return _status == null && _ready ? _startRefresh(byGesture: false) : .value();
   }
 
   void close() {
@@ -234,10 +221,13 @@ final class _RefreshMotion extends NestedScrollParent {
   }
 }
 
-/// 三种视口共用的刷新指示器，只在启用下拉刷新时挂载。
+/// 三种视口共用的刷新指示器。以请求宿主为键，切换皮肤不更换节点。
 final class _ScrollRefresh extends SingleChildRenderObjectWidget {
   _ScrollRefresh({required this.motion})
-    : super(child: Builder(builder: (context) => motion.refresher.buildIndicator(context, motion.snapshot)));
+    : super(
+        key: ObjectKey(motion),
+        child: Builder(builder: (context) => motion.refresher.buildIndicator(context, motion._snapshot)),
+      );
 
   final _RefreshMotion motion;
 
@@ -245,73 +235,47 @@ final class _ScrollRefresh extends SingleChildRenderObjectWidget {
   _RenderBoxRefresh createRenderObject(BuildContext context) => .new(motion);
 
   @override
-  void updateRenderObject(BuildContext context, _RenderBoxRefresh renderObject) {
-    renderObject.update(motion);
-  }
+  void updateRenderObject(BuildContext context, _RenderBoxRefresh renderObject) => renderObject._syncLayout();
 }
 
 /// 负责刷新状态和指示器绘制，间隙由父视口计入滚动范围。
-final class _RenderBoxRefresh extends RenderProxyBox implements RenderBoxRefresh {
-  _RenderBoxRefresh(this._motion);
-
-  _RefreshMotion _motion;
+final class _RenderBoxRefresh(final _RefreshMotion _motion) extends RenderProxyBox implements RenderBoxRefresh {
   final _clip = LayerHandle<ClipRectLayer>();
 
   @override
   bool get movesContent => _motion.refresher.movesContent;
 
   @override
-  double get gap => _motion.gap;
+  double gap = 0;
 
   @override
-  bool get active => _motion.active;
-
-  /// 更换状态先退订旧协作链；仅切换指示器外观时也需重新核对正文间隙。
-  void update(_RefreshMotion motion) {
-    if (_motion != motion) {
-      _unsubscribe();
-      _motion = motion;
-      if (attached) _subscribe();
-    }
-    _handleMotion();
-  }
+  bool active = false;
 
   // 指示器铺满视口，约束是紧的。间隙变化需要直接通知使用它的父布局。
-  double _gap = 0;
-  bool _active = false;
-
-  void _handleMotion() {
-    if (gap == _gap && active == _active) return;
-    _gap = gap;
-    _active = active;
-    final viewport = parent;
-    if (viewport case final RefreshViewport host) {
-      host.markNeedsRefreshLayout();
-    } else {
-      viewport?.markNeedsLayout();
-    }
-  }
-
-  @override
-  void attach(PipelineOwner owner) {
-    super.attach(owner);
-    _subscribe();
+  void _syncLayout() {
+    final nextGap = movesContent ? _motion._pulled : 0.0;
+    final visible = _motion._status != null;
+    if (gap == nextGap && active == visible) return;
+    gap = nextGap;
+    active = visible;
+    parent?.markNeedsLayout();
   }
 
   /// 同帧移接时可能先挂新节点再卸旧节点。只有当前指示器能撤销这份订阅。
-  void _subscribe() {
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
     if (_motion._onRefresh == null) return;
     _motion._indicator?._unsubscribe();
     _motion._indicator = this;
     _motion.position.addEdgeParticipant(_motion);
-    _motion.snapshot.addListener(_handleMotion);
+    _syncLayout();
   }
 
   void _unsubscribe() {
     if (_motion._indicator != this) return;
     _motion._indicator = null;
     _motion.position.removeEdgeParticipant(_motion);
-    _motion.snapshot.removeListener(_handleMotion);
   }
 
   @override
@@ -332,13 +296,9 @@ final class _RenderBoxRefresh extends RenderProxyBox implements RenderBoxRefresh
   @override
   void paint(PaintingContext context, Offset offset) {
     final visible = gap - _motion.position.pixels;
-    if (!active || (movesContent && visible <= 0)) {
+    if (!active || !movesContent || visible <= 0) {
       _clip.layer = null;
-      return;
-    }
-    if (!movesContent) {
-      _clip.layer = null;
-      super.paint(context, offset);
+      if (active && !movesContent) super.paint(context, offset);
       return;
     }
     final direction = _motion.position.axisDirection;

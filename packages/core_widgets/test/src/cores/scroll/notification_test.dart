@@ -24,6 +24,116 @@ void main() {
     ),
   );
 
+  // 初始窗口 300，变宽后最大行程 690；同一实测中的 X 是候选值，不是多次滚动。
+  for (final (steps, expected) in <(List<double>, double)>[
+    ([], 0),
+    ([200], 200),
+    ([100, 200], 200),
+    ([100, 0], 0),
+    ([1200, 1500], 690),
+  ]) {
+    testWidgets('同一次布局修订横向目标只提交一次净位移：$steps', (tester) async {
+      final key = GlobalKey<ScrollState>();
+      final moves = <(double, double?)>[];
+      final flow = <Type>[];
+      final reads = <double>[];
+      final commands = <Future<void>>[];
+      var issued = false;
+      Widget page(bool change) => host(
+        OverflowBox(
+          minWidth: change ? 310 : 300,
+          maxWidth: change ? 310 : 300,
+          child: NotificationListener<ScrollNotification>(
+            onNotification: (n) {
+              if (n.metrics.axis != .horizontal) return false;
+              flow.add(n.runtimeType);
+              if (n is ScrollUpdateNotification) moves.add((n.metrics.pixels, n.scrollDelta));
+              return false;
+            },
+            child: Scroll(
+              key: key,
+              overflowX: true,
+              physics: .clamp,
+              scrollbar: const NoScrollbar(),
+              children: [
+                LayoutBuilder(
+                  builder: (context, _) {
+                    if (change && !issued) {
+                      issued = true;
+                      for (final x in steps) {
+                        commands.add(Scroll.of(context).scrollTo(x: x));
+                      }
+                    }
+                    return const SizedBox(width: 1000, height: 2000);
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpWidget(page(false));
+      final state = key.currentState!;
+      state.offset2DListenable.addListener(() => reads.add(state.offset2D.dx));
+      await tester.pumpWidget(page(true));
+      expect(issued, isTrue);
+      expect(commands, hasLength(steps.length));
+      await Future.wait(commands);
+      expect(state.dimensionsOf(.horizontal)?.max, 690);
+      expect(state.offset2D.dx, expected);
+      expect(reads, expected == 0 ? isEmpty : equals([expected]));
+      expect(moves, expected == 0 ? isEmpty : equals([(expected, expected)]));
+      expect(
+        flow,
+        expected == 0 ? isEmpty : equals([ScrollStartNotification, ScrollUpdateNotification, ScrollEndNotification]),
+      );
+    });
+  }
+
+  for (final stop in [true, false]) {
+    testWidgets('测量命令被同轴${stop ? '停止' : '接管'}后不补发旧终点，静默收缩不报移动', (tester) async {
+      final key = GlobalKey<ScrollState>();
+      final updates = <(Axis, double, double?)>[];
+      late Future<void> first;
+      var issued = false;
+      Widget page(double width) => host(
+        NotificationListener<ScrollUpdateNotification>(
+          onNotification: (n) {
+            updates.add((n.metrics.axis, n.metrics.pixels, n.scrollDelta));
+            return false;
+          },
+          child: Scroll(
+            key: key,
+            overflowX: true,
+            scrollbar: const NoScrollbar(),
+            children: [
+              LayoutBuilder(
+                builder: (context, _) {
+                  if (width == 900 && !issued) {
+                    issued = true;
+                    final s = Scroll.of(context);
+                    first = s.scrollTo(x: 120);
+                    s.stop(axis: .horizontal);
+                    if (!stop) s.scrollTo(x: 200);
+                  }
+                  return SizedBox(width: width, height: 1000);
+                },
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpWidget(page(1000));
+      await tester.pumpWidget(page(900));
+      await first;
+      expect(updates, stop ? isEmpty : equals([(Axis.horizontal, 200.0, 80.0)]));
+      updates.clear();
+      await tester.pumpWidget(page(350));
+      expect(key.currentState!.offset2D.dx, 50);
+      expect(updates, isEmpty);
+    });
+  }
+
   testWidgets('三种视口嵌套仅各计一次深度，双轴、装饰器、兄弟与截断相互独立', (tester) async {
     final a = GlobalKey<ScrollState>(),
         b = GlobalKey<ScrollState>(),

@@ -23,33 +23,28 @@ enum RefreshIndicatorStatus {
 
 /// 提供给指示器的不可变刷新状态。
 @immutable
-class RefreshSnapshot {
-  /// 创建一份刷新状态。
-  const RefreshSnapshot({required this.status, required this.pulledExtent, required this.triggerExtent});
-
+class const RefreshSnapshot({
   /// 当前刷新状态，null 表示未激活。
   ///
   /// drag / armed / canceled / refresh / done 分别对应拉出、待释放、取消、刷新中和收起。
-  final RefreshIndicatorStatus? status;
+  required final RefreshIndicatorStatus? status,
 
   /// 当前拉出距离：内容让位时为真实间隙，悬浮时为指示器接收的手指行程。
-  final double pulledExtent;
+  required final double pulledExtent,
 
   /// 松手触发刷新的拉出阈值。
-  final double triggerExtent;
-
+  required final double triggerExtent,
+}) {
   /// 0..1 的触发进度。
   double get progress => triggerExtent <= 0 ? 0.0 : (pulledExtent / triggerExtent).clamp(0.0, 1.0);
 
-  @override
-  bool operator ==(Object other) =>
-      other is RefreshSnapshot &&
-      other.status == status &&
-      other.pulledExtent == pulledExtent &&
-      other.triggerExtent == triggerExtent;
+  (RefreshIndicatorStatus?, double, double) get _value => (status, pulledExtent, triggerExtent);
 
   @override
-  int get hashCode => Object.hash(status, pulledExtent, triggerExtent);
+  bool operator ==(Object other) => other is RefreshSnapshot && _value == other._value;
+
+  @override
+  int get hashCode => _value.hashCode;
 }
 
 /// 下拉刷新配置。子类定义触发距离并实现 [buildIndicator]。

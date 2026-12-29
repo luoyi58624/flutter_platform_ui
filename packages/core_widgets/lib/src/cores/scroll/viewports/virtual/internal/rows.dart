@@ -7,43 +7,34 @@ import '../../../../../foundation/extent_index.dart' show ExtentIndex;
 import 'layout.dart';
 
 /// 列表是单列的行布局。两种布局只在列宽、交叉轴对齐和行高的取值上有区别。
-class RowSpec extends VirtualLayoutSpec {
-  const RowSpec({
-    required this.spacing,
-    this.tracks,
-    this.extent,
-    this.aspectRatio,
-    this.stretch = true,
-    this.center = false,
-    this.sharedCrossExtent = false,
-  }) : assert(spacing >= 0 && spacing < double.infinity),
-       assert(extent == null || extent < double.infinity && (tracks == null ? extent > 0 : extent >= 0)),
-       assert(aspectRatio == null || aspectRatio > 0 && aspectRatio < double.infinity);
-
-  final double spacing;
-  final VirtualTracks? tracks;
-  final double? extent, aspectRatio;
-  final bool stretch, center;
+class const RowSpec({
+  required final double spacing,
+  final VirtualTracks? tracks,
+  final double? extent,
+  final double? aspectRatio,
+  final bool stretch = true,
+  final bool center = false,
 
   /// 每行自身已按相同的交叉轴尺寸布局，窗口外的行不再重复记录此共享尺寸。
-  final bool sharedCrossExtent;
+  final bool sharedCrossExtent = false,
+}) extends VirtualLayoutSpec {
+  this
+    : assert(spacing >= 0 && spacing < double.infinity),
+      assert(extent == null || extent < double.infinity && (tracks == null ? extent > 0 : extent >= 0)),
+      assert(aspectRatio == null || aspectRatio > 0 && aspectRatio < double.infinity);
 
   @override
   VirtualLayout createLayout() => _Rows(this);
 
-  @override
-  bool operator ==(Object other) =>
-      other is RowSpec &&
-      other.spacing == spacing &&
-      other.tracks == tracks &&
-      other.extent == extent &&
-      other.aspectRatio == aspectRatio &&
-      other.stretch == stretch &&
-      other.sharedCrossExtent == sharedCrossExtent &&
-      other.center == center;
+  // 复用判断和哈希使用同一份布局条件，避免增减配置时漏掉其中一侧。
+  (double, VirtualTracks?, double?, double?, bool, bool, bool) get _key =>
+      (spacing, tracks, extent, aspectRatio, stretch, center, sharedCrossExtent);
 
   @override
-  int get hashCode => Object.hash(spacing, tracks, extent, aspectRatio, stretch, center, sharedCrossExtent);
+  bool operator ==(Object other) => other is RowSpec && _key == other._key;
+
+  @override
+  int get hashCode => _key.hashCode;
 }
 
 /// 窗口按整行进出。定长时仅做乘除；自然尺寸在行尾提交该行最高项，修正后续行的位置。

@@ -1,18 +1,29 @@
-import 'package:flutter/scheduler.dart';
-
-import '../../../../../../flutter_widgets.dart';
-import 'child_source.dart';
-import 'render.dart';
+part of 'items.dart';
 
 /// builder 与 recycler 共用的槽位登记和 RenderObject 子节点协议。
 ///
 /// 子树只在布局阶段按窗口构建：配置或依赖变化仅递增 [generation] 并请求重新布局，
 /// 槽位在下一次被布局时按版本刷新。
-mixin SlotRegistry<S extends Slot> on RenderObjectElement implements VirtualSource {
+abstract class SlotRegistry<S extends Slot>(LazyItems super.widget) extends RenderObjectElement with VirtualSource {
   final Set<S> slots = {};
   final Map<int, S> active = {};
   List<int> window = const [];
-  bool _deferred = false;
+  bool _deferred = false, _scopeDirty = false;
+  int _prepared = -1;
+
+  VirtualItems get _config => (widget as LazyItems).items;
+
+  @override
+  int get businessCount => _config.itemCount;
+  @override
+  int get rowStride => _config._separator == null ? 1 : 2;
+  @override
+  Key? get listKey => _config.key;
+  @override
+  int get childCount {
+    final count = businessCount;
+    return count == 0 || rowStride == 1 ? count : count * 2 - 1;
+  }
 
   @override
   int generation = 0;
@@ -28,6 +39,25 @@ mixin SlotRegistry<S extends Slot> on RenderObjectElement implements VirtualSour
 
   @override
   RenderBox? childAt(int index) => active[index]?.box;
+
+  /// 每次配置变化只在首轮布局整理槽位，补窗和校准无需重复检查全窗。
+  @override
+  bool beginLayout() {
+    if (_prepared == generation) return false;
+    _prepared = generation;
+    return _prepare(childCount);
+  }
+
+  bool _prepare(int count);
+  S _obtain(int index);
+  void _bind(S slot, int index);
+
+  @override
+  RenderBox layoutChild(int index, BoxConstraints constraints) {
+    final slot = active[index] ??= _obtain(index);
+    if (slot.index != index || !slot.active || slot.generation != generation || _scopeDirty) _bind(slot, index);
+    return slot.box!..layout(constraints, parentUsesSize: true);
+  }
 
   // 与 LayoutBuilder 一致：帧外的请求推迟到下一帧开始，避免在空闲阶段改动布局脏标记。
   void scheduleRelayout() {

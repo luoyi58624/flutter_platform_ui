@@ -56,25 +56,19 @@ mixin VirtualSegment on RenderBox {
 }
 
 @immutable
-class VirtualConstraints extends BoxConstraints {
-  const VirtualConstraints({
-    required this.position,
-    required this.axisDirection,
-    required this.crossAxisDirection,
-    required this.crossAxisExtent,
-    this.allowCrossOverflow = false,
-    required this.localPixels,
-    required this.viewportMainAxisExtent,
-    required this.cache,
-    required this.precedingScrollExtent,
-  });
-
-  final ScrollHostPosition position;
-  final AxisDirection axisDirection, crossAxisDirection;
+class const VirtualConstraints({
+  required final ScrollHostPosition position,
+  required final AxisDirection axisDirection,
+  required final AxisDirection crossAxisDirection,
+  required final double crossAxisExtent,
 
   /// 只放开列表条目的上限；网格和瀑布流仍用有限轨道。
-  final bool allowCrossOverflow;
-  final double crossAxisExtent, localPixels, viewportMainAxisExtent, cache, precedingScrollExtent;
+  final bool allowCrossOverflow = false,
+  required final double localPixels,
+  required final double viewportMainAxisExtent,
+  required final double cache,
+  required final double precedingScrollExtent,
+}) extends BoxConstraints {
   Axis get axis => axisDirectionToAxis(axisDirection);
   double get scrollOffset => math.max(0, localPixels);
   double get remainingPaintExtent => math.max(0, viewportMainAxisExtent + math.min(0, localPixels));
@@ -87,31 +81,22 @@ class VirtualConstraints extends BoxConstraints {
     return axis == .vertical ? .tightFor(width: cross) : .tightFor(height: cross);
   }
 
+  // 把最常变化的滚动位置放在首位；相等与哈希共享相同的约束字段。
+  (AxisDirection, AxisDirection, double, bool) get _axes =>
+      (axisDirection, crossAxisDirection, crossAxisExtent, allowCrossOverflow);
+
   @override
   bool operator ==(Object other) =>
       other is VirtualConstraints &&
-      other.position == position &&
       other.localPixels == localPixels &&
+      other.position == position &&
       other.viewportMainAxisExtent == viewportMainAxisExtent &&
-      other.axisDirection == axisDirection &&
-      other.crossAxisDirection == crossAxisDirection &&
-      other.crossAxisExtent == crossAxisExtent &&
-      other.allowCrossOverflow == allowCrossOverflow &&
       other.cache == cache &&
-      other.precedingScrollExtent == precedingScrollExtent;
+      other.precedingScrollExtent == precedingScrollExtent &&
+      other._axes == _axes;
 
   @override
-  int get hashCode => Object.hash(
-    position,
-    axisDirection,
-    crossAxisDirection,
-    crossAxisExtent,
-    allowCrossOverflow,
-    localPixels,
-    viewportMainAxisExtent,
-    cache,
-    precedingScrollExtent,
-  );
+  int get hashCode => Object.hash(position, localPixels, viewportMainAxisExtent, cache, precedingScrollExtent, _axes);
 }
 
 /// 布局规格值对象：相等时沿用已有布局与实测，不等时由渲染器重建布局。
@@ -126,26 +111,14 @@ abstract class VirtualLayoutSpec {
 ///
 /// 渲染器按序号升序逐个 [measure]，网格依赖这一顺序在行尾提交行高。
 abstract class VirtualLayout {
-  int _count = -1;
-  Axis? _axis;
-  double? _crossExtent;
-  bool _overflow = false;
+  (int, Axis, double, bool)? _geometry;
+  int get count => _geometry?.$1 ?? -1;
 
-  int get count => _count;
-
-  /// 仅在影响几何的参数改变时丢弃实测值。复用类型只在条目换绑时读取。
+  /// 几何与预取窗口、复用类型无关；只在布局输入改变或显式重排时重新实测。
   bool sync(int count, VirtualConstraints constraints, {bool force = false}) {
-    final changed =
-        force ||
-        _overflow != constraints.allowCrossOverflow ||
-        _count != count ||
-        _axis != constraints.axis ||
-        _crossExtent != constraints.crossAxisExtent;
-    if (!changed) return false;
-    _overflow = constraints.allowCrossOverflow;
-    _count = count;
-    _axis = constraints.axis;
-    _crossExtent = constraints.crossAxisExtent;
+    final next = (count, constraints.axis, constraints.crossAxisExtent, constraints.allowCrossOverflow);
+    if (!force && next == _geometry) return false;
+    _geometry = next;
     rebuild(count, constraints);
     return true;
   }
@@ -232,15 +205,11 @@ class VirtualTracks {
         : cross;
   }
 
-  @override
-  bool operator ==(Object other) =>
-      other is VirtualTracks &&
-      count == other.count &&
-      itemExtent == other.itemExtent &&
-      minExtent == other.minExtent &&
-      maxExtent == other.maxExtent &&
-      spacing == other.spacing;
+  (int?, double?, double?, double?, double) get _key => (count, itemExtent, minExtent, maxExtent, spacing);
 
   @override
-  int get hashCode => Object.hash(count, itemExtent, minExtent, maxExtent, spacing);
+  bool operator ==(Object other) => other is VirtualTracks && _key == other._key;
+
+  @override
+  int get hashCode => _key.hashCode;
 }

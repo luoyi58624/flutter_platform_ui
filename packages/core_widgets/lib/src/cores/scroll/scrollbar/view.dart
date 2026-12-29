@@ -1,14 +1,12 @@
 part of 'scrollbar.dart';
 
 /// 每个轴独立维护显隐、悬停和拖动，正文不随滑块刷新而重建。
-class _ScrollbarView extends StatefulWidget {
-  const _ScrollbarView({required this.position, required this.direction, required this.config, required this.child});
-
-  final ScrollHostPosition position;
-  final AxisDirection direction;
-  final Scrollbar config;
-  final Widget child;
-
+class const _ScrollbarView(
+  final ScrollHostPosition position,
+  final AxisDirection direction,
+  final Scrollbar config,
+  final Widget child,
+) extends StatefulWidget {
   @override
   State<_ScrollbarView> createState() => _ScrollbarViewState();
 }
@@ -22,11 +20,12 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
   _ThumbDrag? _drag;
   bool _hovered = false;
   bool _thumbHovered = false;
-  bool _scrolling = false;
   late Color _normalColor, _hoverColor, _dragColor;
 
   Scrollbar get _config => widget.config;
   ScrollHostPosition? _position;
+  Listenable? _dimensions, _offset;
+  bool get _scrolling => _position?.isScrollingNotifier.value == true;
 
   double _main(Offset point) => _painter.canScroll ? _painter.mainCoordinate(point) : 0;
 
@@ -53,13 +52,12 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
       _hovered = _thumbHovered = false;
       _endAfterLayout();
     }
-    if (replaced) _scrolling = false;
     if (replaced || oldWidget.config != _config) _syncAfterLayout();
     if (replaced ||
         oldWidget.config.alwaysVisible != _config.alwaysVisible ||
         oldWidget.config.interactive != _config.interactive) {
       _timer?.cancel();
-      _opacity.value = _config.alwaysVisible || _hovered || _scrolling ? 1 : 0;
+      _opacity.value = _config.alwaysVisible || _hovered || !replaced && _scrolling ? 1 : 0;
     }
   }
 
@@ -82,39 +80,45 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
     super.dispose();
   }
 
+  /// 切轴时位置对象可能复用，必须按上次拿到的物理轴订阅解绑，不能再用旧位置反查。
   void _listen(ScrollHostPosition? next) {
+    final dimensions = next?.state.dimensionsListenableOf(next.axis);
     final old = _position;
-    if (old == next) return;
-    old?.removeListener(_sync);
-    old?.dimensions.removeListener(_sync);
+    if (old == next && identical(dimensions, _dimensions)) return;
+    _offset?.removeListener(_moved);
+    _dimensions?.removeListener(_sync);
     old?.isScrollingNotifier.removeListener(_activity);
     _position = next;
-    next?.addListener(_sync);
-    next?.dimensions.addListener(_sync);
-    next?.isScrollingNotifier.addListener(_activity);
+    _dimensions = dimensions;
+    if (next == null) {
+      _offset = null;
+      return;
+    }
+    final state = next.state;
+    _offset = next.axis == state.axis ? state.offsetListenable : state.offset2DListenable;
+    _offset!.addListener(_moved);
+    dimensions?.addListener(_sync);
+    next.isScrollingNotifier.addListener(_activity);
   }
 
-  void _activity() {
-    _scrolling = _position?.isScrollingNotifier.value ?? false;
-    if (_scrolling) {
-      _show();
-    } else {
-      _hideLater();
-    }
+  /// State 的位移包含尺寸不变的布局校正；副轴订阅二维值时跳过只改变主轴的回调。
+  void _moved() {
+    if (_painter.canScroll && _painter._metrics?.pixels != _position?.pixels) _sync();
   }
+
+  void _activity() => _scrolling ? _show() : _hideLater();
 
   void _sync() {
     _painter.sync(_position, _config);
     if (!_painter.canScroll) {
       _hovered = _thumbHovered = false;
-      _scrolling = false;
       _endAfterLayout();
       _style();
       _hideLater();
     }
   }
 
-  /// 两个方向可共用一个通知深度，嵌套列表也可以与外层同轴，必须同时过滤。
+  /// 滚动、悬停和按住滑块共享同一淡入动画，拖动结束后再按配置延迟淡出。
   void _show() {
     _timer?.cancel();
     if (_opacity.status == .dismissed || _opacity.status == .reverse) _opacity.forward();

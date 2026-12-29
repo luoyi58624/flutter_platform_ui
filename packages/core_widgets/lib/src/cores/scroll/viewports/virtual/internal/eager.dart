@@ -28,64 +28,21 @@ class EagerItems extends MultiChildRenderObjectWidget {
   void updateRenderObject(BuildContext context, RenderVirtualItems renderObject) => renderObject.spec = spec;
 }
 
-class EagerElement extends MultiChildRenderObjectElement implements VirtualSource {
-  EagerElement(EagerItems super.widget);
-
+class EagerElement(EagerItems super.widget) extends MultiChildRenderObjectElement with VirtualSource {
   List<RenderBox>? _boxes;
 
+  // 直接子项始终是本层 ItemBoundary，业务 GlobalKey 只移接其内容。
+  // 子项顺序只会在父配置差分时改变；滚动与独立子树重排复用同一索引。
   @override
-  void insertRenderObjectChild(RenderObject child, IndexedSlot<Element?> slot) {
+  void update(EagerItems newWidget) {
     _boxes = null;
-    super.insertRenderObjectChild(child, slot);
+    super.update(newWidget);
   }
 
   @override
-  void moveRenderObjectChild(RenderObject child, IndexedSlot<Element?> oldSlot, IndexedSlot<Element?> newSlot) {
-    _boxes = null;
-    super.moveRenderObjectChild(child, oldSlot, newSlot);
-  }
+  int get childCount => (widget as EagerItems).children.length;
 
   @override
-  void removeRenderObjectChild(RenderObject child, Object? slot) {
-    _boxes = null;
-    super.removeRenderObjectChild(child, slot);
-  }
-
-  List<RenderBox> get _children {
-    if (_boxes case final boxes?) return boxes;
-    final render = renderObject as RenderVirtualItems;
-    final boxes = <RenderBox>[];
-    for (var child = render.firstChild; child != null; child = render.childAfter(child)) {
-      boxes.add(child);
-    }
-    return _boxes = boxes;
-  }
-
-  @override
-  int get childCount => _children.length;
-
-  @override
-  bool get mountsAll => true;
-
-  @override
-  int get generation => 0;
-
-  @override
-  bool beginLayout() => false;
-
-  @override
-  void prepareWindow(List<int> window, {bool sliding = false}) {}
-
-  @override
-  RenderBox layoutChild(int index, BoxConstraints constraints) =>
-      _children[index]..layout(constraints, parentUsesSize: true);
-
-  @override
-  void endLayout(List<int> window, {bool sliding = false}) {}
-
-  @override
-  RenderBox? childAt(int index) => _children[index];
-
-  @override
-  Iterable<Slot> get activeSlots => const [];
+  RenderBox childAt(int index) =>
+      (_boxes ??= [for (final item in children) (item as RenderObjectElement).renderObject as RenderBox])[index];
 }

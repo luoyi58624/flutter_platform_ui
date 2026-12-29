@@ -32,10 +32,18 @@ class VirtualPadding extends SingleChildRenderObjectWidget {
       (renderObject as _RenderVirtualPadding).update(padding.resolve(Directionality.maybeOf(context)), listenable);
 }
 
-class _RenderVirtualPadding extends RenderShiftedBox with VirtualSegment {
-  _RenderVirtualPadding(this._padding, this._listen) : super(null);
-  EdgeInsets _padding;
-  ValueListenable<EdgeInsets>? _listen;
+class _RenderVirtualPadding(var EdgeInsets _padding, var ValueListenable<EdgeInsets>? _listen)
+    extends RenderShiftedBox
+    with VirtualSegment {
+  this : super(null);
+
+  // 整个视口和嵌套留白均按逻辑主轴起点扣除偏移，反向时从尾边开始。
+  static double leading(EdgeInsets p, AxisDirection direction) => switch (direction) {
+    .down => p.top,
+    .up => p.bottom,
+    .right => p.left,
+    .left => p.right,
+  };
 
   void update(EdgeInsets padding, ValueListenable<EdgeInsets>? listen) {
     if (_padding == padding && _listen == listen) return;
@@ -69,18 +77,13 @@ class _RenderVirtualPadding extends RenderShiftedBox with VirtualSegment {
   bool get participates => (_listen?.value ?? _padding) != .zero || (_inner?.participates ?? true);
 
   @override
-  bool canPan(double delta) => child is! VirtualSegment || (child! as VirtualSegment).canPan(delta);
+  bool canPan(double delta) => _inner?.canPan(delta) ?? true;
 
   @override
   void performLayout() {
     final p = _listen?.value ?? _padding;
     final c = constraints;
-    final before = switch (c.axisDirection) {
-      .down => p.top,
-      .up => p.bottom,
-      .right => p.left,
-      .left => p.right,
-    };
+    final before = leading(p, c.axisDirection);
     final vertical = c.axis == .vertical;
     final cross = math.max(0.0, c.crossAxisExtent - (vertical ? p.horizontal : p.vertical));
     final item = child!;
@@ -106,6 +109,25 @@ class _RenderVirtualPadding extends RenderShiftedBox with VirtualSegment {
 
 /// 普通盒与虚拟区段共用一份主轴位置。交叉轴平移走绘制路径。
 class VirtualViewport extends _BoxViewport {
+  VirtualViewport({
+    super.key,
+    required super.config,
+    required List<Widget> segments,
+    this.padding = .zero,
+    this.spacing = 0,
+    Widget? refresh,
+    this.scrollCacheExtent,
+    this.paintOrder = .firstIsTop,
+  }) : assert(padding.isNonNegative && padding.horizontal.isFinite && padding.vertical.isFinite),
+       assert(spacing.isFinite && spacing >= 0),
+       super(children: [for (final item in segments) _SegmentSlot(item), ?refresh]);
+
+  /// 全部区段共享的内容内边距，已按阅读方向解析。
+  final EdgeInsets padding;
+  final double spacing;
+  final ScrollCacheExtent? scrollCacheExtent;
+  final VirtualPaintOrder paintOrder;
+
   /// 只在发出行命令时查本层的直接段。允许穿透虚拟留白，不能进入普通子树或嵌套滚动。
   static RenderVirtualItems? findList(RenderObject? root, Key? key) {
     if (root is! _RenderVirtualViewport || !root.attached) return null;
@@ -122,30 +144,6 @@ class VirtualViewport extends _BoxViewport {
     }
     return result;
   }
-
-  VirtualViewport({
-    super.key,
-    required super.axisDirection,
-    required super.offset,
-    required super.dragDevices,
-    required List<Widget> segments,
-    this.padding = .zero,
-    this.spacing = 0,
-    super.crossOffset,
-    super.clipBehavior = .hardEdge,
-    super.hitTestBehavior = .opaque,
-    Widget? refresh,
-    this.scrollCacheExtent,
-    this.paintOrder = .firstIsTop,
-  }) : assert(padding.isNonNegative && padding.horizontal.isFinite && padding.vertical.isFinite),
-       assert(spacing.isFinite && spacing >= 0),
-       super(children: [for (final item in segments) _SegmentSlot(item), ?refresh]);
-
-  /// 全部区段共享的内容内边距，已按阅读方向解析。
-  final EdgeInsets padding;
-  final double spacing;
-  final ScrollCacheExtent? scrollCacheExtent;
-  final VirtualPaintOrder paintOrder;
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
@@ -190,12 +188,7 @@ class _SlotBox extends ItemRenderBoundary {
       (parent! as _RenderVirtualViewport)._changed = true;
     }
     super.child = value;
-    final repaint = segment == null;
-    if (repaintBoundary != repaint) {
-      repaintBoundary = repaint;
-      markNeedsCompositingBitsUpdate();
-      markNeedsPaint();
-    }
+    repaintBoundary = segment == null;
   }
 }
 
@@ -215,9 +208,8 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
   double _leading = 0;
   double get _start => _gap + _leading;
   double get _x => offset.pixels - _start;
+  @override
   EdgeInsets get _padding => _view.padding;
-  double get _mainPadding => _vertical ? _padding.vertical : _padding.horizontal;
-  double get _crossPadding => _vertical ? _padding.horizontal : _padding.vertical;
 
   @override
   void insert(RenderBox child, {RenderBox? after}) {
@@ -292,26 +284,9 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
     super._onScroll();
   }
 
-  @override
-  void _onCross() {
-    markNeedsPaint();
-    super._onCross();
-  }
-
-  double _cross(Size size) => _vertical ? size.width : size.height;
-  // 普通项继承受限交叉轴的最小值和最大值；溢出时两轴都按自然尺寸排版。
-  BoxConstraints _ordinary(BoxConstraints parent) {
-    if (_view.crossOffset != null) return const .new();
-    final inner = _inner(parent);
-    return _vertical ? inner.widthConstraints() : inner.heightConstraints();
-  }
-
-  BoxConstraints _inner(BoxConstraints parent) => _padding == .zero ? parent : parent.deflate(_padding);
-
   /// 固有尺寸只询问普通项，不为回答尺寸查询挂载虚拟行。
-  double _intrinsic(Axis direction, double limit, double Function(RenderBox, double) measure) {
-    final horizontal = direction == .horizontal;
-    final inner = math.max(0.0, limit - (horizontal ? _padding.vertical : _padding.horizontal));
+  @override
+  double _intrinsicBody(Axis direction, double inner, double Function(RenderBox, double) measure) {
     var extent = 0.0;
     var started = false;
     for (var box = firstChild; box is _SlotBox; box = childAfter(box)) {
@@ -320,24 +295,8 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
       extent = direction == axis ? extent + value + (started ? _view.spacing : 0) : math.max(extent, value);
       started = true;
     }
-    return extent + (horizontal ? _padding.horizontal : _padding.vertical);
+    return extent;
   }
-
-  @override
-  double computeMinIntrinsicWidth(double height) =>
-      _intrinsic(.horizontal, height, (box, h) => box.getMinIntrinsicWidth(h));
-
-  @override
-  double computeMaxIntrinsicWidth(double height) =>
-      _intrinsic(.horizontal, height, (box, h) => box.getMaxIntrinsicWidth(h));
-
-  @override
-  double computeMinIntrinsicHeight(double width) =>
-      _intrinsic(.vertical, width, (box, w) => box.getMinIntrinsicHeight(w));
-
-  @override
-  double computeMaxIntrinsicHeight(double width) =>
-      _intrinsic(.vertical, width, (box, w) => box.getMaxIntrinsicHeight(w));
 
   @override
   bool get _needsClip =>
@@ -449,12 +408,7 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
     final reading = _readingAnchor();
     var reference = reading?.$2 ?? 0;
     // 先用上一轮的起边记录阅读锚点，再切换到新边距。反向只改变起边，不翻转物理边距。
-    _leading = switch (axisDirection) {
-      .down => _padding.top,
-      .up => _padding.bottom,
-      .right => _padding.left,
-      .left => _padding.right,
-    };
+    _leading = _RenderVirtualPadding.leading(_padding, axisDirection);
     final limit = _vertical ? constraints.maxHeight : constraints.maxWidth;
     // 轨道按视口的有限预算排版，不继承普通项放开的上限。
     final inner = _inner(constraints);

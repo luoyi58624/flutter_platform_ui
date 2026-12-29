@@ -1,93 +1,59 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart' show SchedulerBinding;
 
 import '../../../../../../flutter_widgets.dart';
 import 'child_source.dart';
 import 'layout.dart';
 import 'render.dart';
-import 'slots.dart';
 
 part 'builder.dart';
 part 'eager.dart';
 part 'recycler.dart';
+part 'slots.dart';
 
 /// 列表、网格和瀑布流只定义几何。子树的生命周期由构造方式决定，切换时不混用 Element。
-abstract class VirtualItems extends StatelessWidget {
-  const VirtualItems({
-    super.key,
-    required this.children,
-    this.addRepaintBoundaries = true,
-    this.addSemanticIndexes = true,
-  }) : _count = null,
-       _builder = null,
-       _recycle = null,
-       itemType = null,
-       maxRecycledItems = 0,
-       addAutomaticKeepAlives = false,
-       findChildIndexCallback = null,
-       _separator = null;
-
-  const VirtualItems.builder({
-    super.key,
-    required int itemCount,
-    required IndexedWidgetBuilder itemBuilder,
-    IndexedWidgetBuilder? separatorBuilder,
-    this.findChildIndexCallback,
-    this.addAutomaticKeepAlives = true,
-    this.addRepaintBoundaries = true,
-    this.addSemanticIndexes = true,
-  }) : assert(itemCount >= 0),
-       _count = itemCount,
-       _builder = itemBuilder,
-       _separator = separatorBuilder,
-       children = const [],
-       _recycle = null,
-       itemType = null,
-       maxRecycledItems = 0;
-
-  const VirtualItems.recycler({
-    super.key,
-    required int itemCount,
-    required Widget Function(BuildContext, ValueListenable<int>) itemBuilder,
-    this.itemType,
-    this.maxRecycledItems = 32,
-    this.addRepaintBoundaries = true,
-    this.addSemanticIndexes = true,
-  }) : assert(itemCount >= 0),
-       assert(maxRecycledItems >= 0),
-       _count = itemCount,
-       _recycle = itemBuilder,
-       children = const [],
-       _builder = null,
-       _separator = null,
-       findChildIndexCallback = null,
-       addAutomaticKeepAlives = false;
+abstract class const VirtualItems({
+  super.key,
+  int? itemCount,
+  IndexedWidgetBuilder? itemBuilder,
+  IndexedWidgetBuilder? separatorBuilder,
+  Widget Function(BuildContext, ValueListenable<int>)? recycler,
 
   /// 常驻子项。按需构建时为空列表。
-  final List<Widget> children;
+  final List<Widget> children = const [],
+
+  /// 为每个条目建立独立重绘边界。
+  final bool addRepaintBoundaries = true,
+
+  /// 向读屏服务提供业务序号，分隔符不占用序号。
+  final bool addSemanticIndexes = true,
+
+  /// 允许 builder 中的子树请求离屏保活。
+  final bool addAutomaticKeepAlives = false,
+
+  /// 数据重排时由业务 Key 找回新序号。
+  final ChildIndexGetter? findChildIndexCallback,
+
+  /// 仅复用相同类型的子树。未提供时所有条目共用一个池。
+  final Object? Function(int)? itemType,
+
+  /// 全部类型合计可停放的空闲条目数。设为 0 时仍允许在同帧内复用。
+  final int maxRecycledItems = 0,
+}) extends StatelessWidget {
+  this
+    : assert(itemCount == null || itemCount >= 0),
+      assert(maxRecycledItems >= 0),
+      _count = itemCount,
+      _builder = itemBuilder,
+      _separator = separatorBuilder,
+      _recycle = recycler;
+
   final int? _count;
   final IndexedWidgetBuilder? _builder, _separator;
   final Widget Function(BuildContext, ValueListenable<int>)? _recycle;
 
   /// 业务条目总数，不含分隔符。
   int get itemCount => _count ?? children.length;
-
-  /// 为每个条目建立独立重绘边界。
-  final bool addRepaintBoundaries;
-
-  /// 向读屏服务提供业务序号，分隔符不占用序号。
-  final bool addSemanticIndexes;
-
-  /// 允许 builder 中的子树请求离屏保活。
-  final bool addAutomaticKeepAlives;
-
-  /// 数据重排时由业务 Key 找回新序号。
-  final ChildIndexGetter? findChildIndexCallback;
-
-  /// 仅复用相同类型的子树。未提供时所有条目共用一个池。
-  final Object? Function(int)? itemType;
-
-  /// 全部类型合计可停放的空闲条目数。设为 0 时仍允许在同帧内复用。
-  final int maxRecycledItems;
 
   @internal
   VirtualLayoutSpec get spec;
@@ -100,49 +66,87 @@ abstract class VirtualItems extends StatelessWidget {
   }
 }
 
-/// 两种懒加载模式共用同一套渲染和位置控制。
-abstract class LazyItems extends RenderObjectWidget {
-  const LazyItems(this.items, {super.key});
-  final VirtualItems items;
+/// 网格与瀑布流共享轨道约束和间距优先级；具体的主轴尺寸与分列算法由各自布局决定。
+abstract class const TiledItems({
+  super.key,
+  super.children,
+  super.itemCount,
+  super.itemBuilder,
+  super.findChildIndexCallback,
+  super.addAutomaticKeepAlives,
+  super.recycler,
+  super.itemType,
+  super.maxRecycledItems,
+  super.addRepaintBoundaries,
+  super.addSemanticIndexes,
+  double? spacing,
+  double? mainAxisSpacing,
+  double? crossAxisSpacing,
 
+  /// 固定的交叉轴格数：纵向为列数，横向为行数。
+  final int? crossAxisCount,
+
+  /// 预估格宽：按可用宽度向下取列数，再扣除间距均分，容器变窄时至少保留一列。
+  /// 例如可用宽度 400、itemWidth 为 150 时排 2 列，无间距时每格宽 200。
+  /// 横向时用作预估格高；有宽高比的网格先按比例换算成高度。
+  final double? itemWidth,
+
+  /// 自适应列数时单格交叉轴尺寸的下限：在不小于它的前提下排尽量多的列。
+  final double? minCrossAxisExtent,
+
+  /// 自适应列数时单格交叉轴尺寸的上限：在不超过它的前提下排尽量少的列。
+  final double? maxCrossAxisExtent,
+}) extends VirtualItems {
+  this : mainAxisSpacing = mainAxisSpacing ?? spacing ?? 0, crossAxisSpacing = crossAxisSpacing ?? spacing ?? 0;
+
+  /// 主轴相邻行（瀑布流为同列相邻条目）的间距，未指定时取 spacing，再缺省为零。
+  final double mainAxisSpacing;
+
+  /// 相邻列的间距，未指定时取 spacing，再缺省为零。
+  final double crossAxisSpacing;
+}
+
+extension TileGeometry on TiledItems {
+  VirtualTracks get tracks => .new(
+    count: crossAxisCount,
+    itemExtent: itemWidth,
+    minExtent: minCrossAxisExtent,
+    maxExtent: maxCrossAxisExtent,
+    spacing: crossAxisSpacing,
+  );
+}
+
+/// 两种懒加载模式共用同一套渲染和位置控制。
+abstract class const LazyItems(final VirtualItems items, {super.key}) extends RenderObjectWidget {
   VirtualLayoutSpec get spec => items.spec;
 
   @override
-  RenderVirtualItems createRenderObject(BuildContext context) => RenderVirtualItems(context as VirtualSource, spec)
-    ..lazyCount = items.itemCount
-    ..listKey = items.key
-    ..rowStride = items._separator == null ? 1 : 2;
+  RenderVirtualItems createRenderObject(BuildContext context) => .new(context as VirtualSource, spec);
 
   @override
   void updateRenderObject(BuildContext context, RenderVirtualItems renderObject) {
     renderObject
-      ..lazyCount = items.itemCount
-      ..listKey = items.key
-      ..rowStride = items._separator == null ? 1 : 2
       ..spec = spec
       ..scheduleLayoutCallback();
   }
 }
 
 /// 一层同时承载重绘隔离和业务序号，不为每个条目再建多层代理盒。
-class ItemBoundary extends SingleChildRenderObjectWidget {
-  const ItemBoundary({super.key, required this.repaintBoundary, this.index, this.slot, required super.child});
-  final bool repaintBoundary;
-  final int? index;
-  final RecyclerSlot? slot;
-
+class const ItemBoundary({
+  super.key,
+  required final bool repaintBoundary,
+  final int? index,
+  final RecyclerSlot? slot,
+  required super.child,
+}) extends SingleChildRenderObjectWidget {
   @override
   ItemRenderBoundary createRenderObject(BuildContext context) => .new(repaintBoundary, index);
 
   @override
   void updateRenderObject(BuildContext context, ItemRenderBoundary renderObject) {
-    renderObject.index = index;
-    if (renderObject.repaintBoundary != repaintBoundary) {
-      renderObject
-        ..repaintBoundary = repaintBoundary
-        ..markNeedsCompositingBitsUpdate()
-        ..markNeedsPaint();
-    }
+    renderObject
+      ..index = index
+      ..repaintBoundary = repaintBoundary;
   }
 
   @override

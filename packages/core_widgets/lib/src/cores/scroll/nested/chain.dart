@@ -1,5 +1,3 @@
-// ignore_for_file: prefer_initializing_formals — 命名参数映射私有字段。
-
 import 'package:flutter/foundation.dart' show precisionErrorTolerance;
 
 import '../../../../flutter_widgets.dart' show Axis;
@@ -19,7 +17,7 @@ abstract class NestedScrollParent {
   /// 创建底层嵌套滚动协商参与者。
   const NestedScrollParent();
 
-  /// 兴趣轴；null 表示两轴都参与，节点声明可覆盖此值。
+  /// 参与协商的轴；null 表示两轴都参与。
   Axis? get nestedScrollAxis => null;
 
   /// 接收本次拖动的滚动视图开始触摸滚动会话。
@@ -33,11 +31,10 @@ abstract class NestedScrollParent {
   void onNestedScrollStartFrom(ScrollState state, Axis axis, ScrollDeltaSource source) =>
       onNestedScrollStart(axis, source);
 
-  /// pre 段:内层消费**之前**先抽税。返回消费量(0 = 不吃)。
+  /// 正文滚动前先分配位移，返回本层消费量，0 表示不消费。
   ///
-  /// delta 空间:
-  /// touchDrag / fling 在用户空间(正 = 下拉/展开方向),pointerScroll 在
-  /// pixels 空间(正 = 内容前进)。
+  /// touchDrag / fling 以手势方向计（正值为下拉或展开），pointerScroll 以
+  /// 滚动偏移计（正值为内容前进）。
   double onNestedPreScroll(double delta, ScrollDeltaSource source) => 0.0;
 
   /// 不修改状态，判断当前方向是否能够在 pre 阶段消费滚轮。
@@ -45,12 +42,11 @@ abstract class NestedScrollParent {
   /// 用于正文已到边界时的接收者选择；默认不拦截滚轮，刷新器等不受影响。
   bool canConsumeNestedPreScroll(double delta, ScrollDeltaSource source) => false;
 
-  /// post 段:内层滚到边界后,没消费掉的剩余量上交。返回消费量;
-  /// 本级没吃完的部分继续交给更外层,全链吃不完才回落为内层 overscroll。
+  /// 正文到达边界后由内向外分配余量，返回本层消费量。
+  /// 全链均未消费的部分才交给正文的越界效果。
   double onNestedPostScroll(double unconsumed, ScrollDeltaSource source) => 0.0;
 
-  /// fling 起飞速度交接(dragEnd)。返回剩余速度;**零速也回调**——
-  /// 慢拖松手同样是手势收尾信号(snap 动画启动等依赖它)。
+  /// 松手时返回剩余速度。**零速也回调**，慢拖松手同样可触发吸附动画。
   double onNestedPreFling(double velocity) => velocity;
 
   /// 手势被取消时提前结清已拉出的状态，不能将取消误判为正常松手。
@@ -60,132 +56,84 @@ abstract class NestedScrollParent {
   void onNestedScrollEnd() {}
 }
 
-/// 真实滚动宿主持有的链节点，由私有 region scope 下发。
-final class NestedScrollNode {
-  /// 创建参与者及其真实祖先链关系。
-  NestedScrollNode({required this.parent, this.axis, this.outer});
-
-  /// 当前节点调用的协商参与者。
-  NestedScrollParent parent;
-
-  /// 参与协商的轴;null = 两轴。
-  Axis? axis;
-
+/// 宿主重建时替换 [parent] 而不换节点，进行中的手势也能读到新参与者。
+final class NestedScrollNode({required var NestedScrollParent parent}) {
   /// 更外层区域的节点。
   NestedScrollNode? outer;
 
-  /// 宿主已卸载:链快照跨 build 持有时跳过,防调用已死实例。
+  /// 卸载后，旧手势持有的链快照不再触达该参与者。
   bool detached = false;
+
+  NestedScrollParent? get _active => detached ? null : parent;
+  bool _accepts(Axis axis) => !detached && (parent.nestedScrollAxis ?? axis) == axis;
 }
 
-/// 解析后的协商链(某个滚动视图视角,按驱动轴过滤)。
-///
-/// 迭代顺序对齐安卓有效语义(每层父级先上报再消费的展开形):
-/// - [preScroll]:**外→内**——最外层折叠头先吃;
-/// - [postScroll] / [preFling]:**内→外**——剩余量逐层上交。
-final class NestedScrollChain {
-  NestedScrollChain._(this._nodes);
-
-  /// 最近优先(内→外)。
-  final List<NestedScrollNode> _nodes;
-
-  /// 从最近的 outer 节点向外组链;无参与者返回 null(热路径零开销短路)。
-  ///
-  /// [outermost] 追加在链的最外侧:pre 段最先、post 段最后轮到,供刷新这类
-  /// 「别人都走不动了才接手、回收时最先让出」的越界消费者使用。
-  static NestedScrollChain? fromNode(
-    NestedScrollNode? node, {
-    required Axis axis,
-    Iterable<NestedScrollNode> outermost = const [],
-  }) {
-    final nodes = <NestedScrollNode>[];
-    void add(NestedScrollNode n) {
-      final interestedAxis = n.axis ?? n.parent.nestedScrollAxis;
-      if (!n.detached && (interestedAxis == null || interestedAxis == axis)) nodes.add(n);
-    }
-
-    for (var n = node; n != null; n = n.outer) {
-      add(n);
-    }
-    outermost.forEach(add);
+/// 按驱动轴筛选的协作快照，节点由内向外排列；只有 pre 阶段反向遍历。
+final class NestedScrollChain._(final List<NestedScrollNode> _nodes) {
+  /// [outermost] 是最外层刷新参与者：最先回收距离，最后接收越界余量。
+  static NestedScrollChain? fromNode(NestedScrollNode? node, {required Axis axis, NestedScrollNode? outermost}) {
+    if (node == null && outermost == null) return null;
+    final nodes = [
+      for (var n = node; n != null; n = n.outer)
+        if (n._accepts(axis)) n,
+      if (outermost != null && outermost._accepts(axis)) outermost,
+    ];
     return nodes.isEmpty ? null : ._(nodes);
   }
 
-  /// 消费契约钳制:反号 = 不消费,越量 = 全消费(与拦截器语义一致)。
-  static double _clampConsumed(double consumed, double delta) {
-    if (consumed == 0.0) return 0.0;
-    if (consumed.sign != delta.sign) return 0.0;
-    if (consumed.abs() > delta.abs()) return delta;
-    return consumed;
+  void _notify(void Function(NestedScrollParent) send) {
+    for (final node in _nodes) {
+      if (node._active case final parent?) send(parent);
+    }
   }
 
   /// 通知链中仍存活的参与者开始会话。
-  void start(ScrollState state, Axis axis, ScrollDeltaSource source) {
-    for (final n in _nodes) {
-      if (!n.detached) n.parent.onNestedScrollStartFrom(state, axis, source);
-    }
-  }
+  void start(ScrollState state, Axis axis, ScrollDeltaSource source) =>
+      _notify((parent) => parent.onNestedScrollStartFrom(state, axis, source));
 
   /// 先通知真实取消，再由活动切换统一触发 end。
-  void cancel() {
-    for (final n in _nodes) {
-      if (!n.detached) n.parent.onNestedScrollCancel();
-    }
-  }
+  void cancel() => _notify((parent) => parent.onNestedScrollCancel());
 
   /// 通知链中仍存活的参与者结束会话。
-  void end() {
-    for (final n in _nodes) {
-      if (!n.detached) n.parent.onNestedScrollEnd();
-    }
-  }
+  void end() => _notify((parent) => parent.onNestedScrollEnd());
 
   /// 仅探测是否有协作方可以消费这笔输入，不改变折叠进度。
   bool canPreScroll(double delta, ScrollDeltaSource source) {
     if (delta == 0) return false;
     for (var i = _nodes.length - 1; i >= 0; i--) {
-      final n = _nodes[i];
-      if (!n.detached && n.parent.canConsumeNestedPreScroll(delta, source)) return true;
+      if (_nodes[i]._active?.canConsumeNestedPreScroll(delta, source) == true) return true;
     }
     return false;
   }
 
-  /// pre 段(外→内),返回全链消费总量。
-  double preScroll(double delta, ScrollDeltaSource source) {
+  /// 滚动前由外到内，返回全链消费量。
+  double preScroll(double delta, ScrollDeltaSource source) => _consume(delta, source, pre: true);
+
+  /// 到边后由内到外，返回全链消费量。
+  double postScroll(double unconsumed, ScrollDeltaSource source) => _consume(unconsumed, source, pre: false);
+
+  /// 每笔输入只走一次快照，不分配反向列表。反号不消费，超量按剩余量封顶。
+  double _consume(double delta, ScrollDeltaSource source, {required bool pre}) {
     var remaining = delta;
-    for (var i = _nodes.length - 1; i >= 0; i--) {
+    for (var i = 0; i < _nodes.length; i++) {
       if (remaining.abs() <= precisionErrorTolerance) break;
-      final n = _nodes[i];
-      if (n.detached) continue;
-      remaining -= _clampConsumed(n.parent.onNestedPreScroll(remaining, source), remaining);
+      final parent = _nodes[pre ? _nodes.length - 1 - i : i]._active;
+      if (parent == null) continue;
+      final used = pre ? parent.onNestedPreScroll(remaining, source) : parent.onNestedPostScroll(remaining, source);
+      if (used.sign != remaining.sign) continue;
+      if (used.abs() > remaining.abs()) return delta;
+      remaining -= used;
     }
     return delta - remaining;
   }
 
-  /// post 段(内→外),返回全链消费总量。
-  double postScroll(double unconsumed, ScrollDeltaSource source) {
-    var remaining = unconsumed;
-    for (final n in _nodes) {
-      if (remaining.abs() <= precisionErrorTolerance) break;
-      if (n.detached) continue;
-      remaining -= _clampConsumed(n.parent.onNestedPostScroll(remaining, source), remaining);
-    }
-    return unconsumed - remaining;
-  }
-
-  /// fling 速度交接(内→外),返回剩余速度。零速也**逐个**回调不短路——
-  /// 这是手势收尾信号(snap 启动等),每个参与者都必须收到。
+  /// 速度交接只接受零速或同向减速；零速也是收尾信号，仍逐层向外传递。
   double preFling(double velocity) {
-    var remaining = velocity;
-    for (final n in _nodes) {
-      if (n.detached) continue;
-      final residual = n.parent.onNestedPreFling(remaining);
-      // 同拦截器契约:0 或同号且不放大才接受,否则视为不消费。
-      if (residual == 0.0 ||
-          (remaining != 0.0 && residual.sign == remaining.sign && residual.abs() <= remaining.abs())) {
-        remaining = residual;
-      }
+    for (final node in _nodes) {
+      final next = node._active?.onNestedPreFling(velocity);
+      if (next == null) continue;
+      if (next == 0 || next.sign == velocity.sign && next.abs() <= velocity.abs()) velocity = next;
     }
-    return remaining;
+    return velocity;
   }
 }
