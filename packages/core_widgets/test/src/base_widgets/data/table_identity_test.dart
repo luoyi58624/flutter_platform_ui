@@ -8,6 +8,54 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../support/el_test_app.dart';
 
 void main() {
+  testWidgets('翻页按正文实际窗口保留一行，方向键在首帧完整显露新测出的高行', (tester) async {
+    final focus = FocusNode();
+    final c = TableController(
+      focusNode: focus,
+      rowKey: 'id',
+      data: [
+        for (var i = 0; i < 100; i++) {'id': i},
+      ],
+      columns: [
+        .new(
+          prop: 'id',
+          slotBuilder: (_, cell) => SizedBox(key: ValueKey(cell.rowKey), height: cell.rowKey == 3 ? 120 : 40),
+        ),
+      ],
+    )..currentRowKey = 0;
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      c.dispose();
+      focus.dispose();
+    });
+    await tester.pumpWidget(
+      ElTestApp(
+        home: Center(
+          child: Table(
+            controller: c,
+            style: const .new(height: 160, rowHeight: 40, autoRowHeight: true, gridLines: false, cellPadding: .zero),
+          ),
+        ),
+      ),
+    );
+    final scroll = tester.state<ScrollState>(find.byType(Scroll));
+    expect(scroll.viewportDimension, 120);
+    focus.requestFocus();
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
+    await tester.pump();
+    expect(c.currentRowKey, 2);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pump();
+    expect((c.currentRowKey, scroll.offset), (3, 120));
+    expect(tester.getBottomLeft(find.byKey(const ValueKey<Object>(3))).dy, tester.getBottomLeft(find.byType(Table)).dy);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    scroll.jumpTo(900);
+    await tester.pump();
+    expect(scroll.offset, 900);
+  });
+
   testWidgets('原位换表时旧行测量、延迟命令和高亮修复均不能跨控制器', (tester) async {
     TableController data(double first) => TableController(
       rowKey: 'id',

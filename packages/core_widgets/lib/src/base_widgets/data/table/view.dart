@@ -853,8 +853,7 @@ class _TableViewState extends State<Table> {
     if (count == 0) return;
     final currentKey = controller.currentRowKey;
     final current = currentKey == null ? -1 : controller._displayIndexOf(currentKey);
-    final rowHeight = _positive(widget.style.rowHeight, 40, 'TableStyle.rowHeight');
-    final page = math.max(1, ((widget.style.height ?? rowHeight * 10) / rowHeight).floor() - 1);
+    final page = _grid.body?.pageStep ?? 1;
     final last = count - 1;
     final int next;
     if (key == LogicalKeyboardKey.arrowDown) {
