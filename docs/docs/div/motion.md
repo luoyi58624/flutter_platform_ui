@@ -11,7 +11,7 @@ import 'package:core_widgets/style.dart';
 
 ## Transition {#transition}
 
-用一个 `Div` 承载进退场动画，离场结束后才移除子树。 首次显示时使用 `enter` 的 `Style.starting` 和 `Style.transition`， 隐藏时切换到 `leave`。中途换向会保留子树，字段过渡从当前帧继续。 也可以声明 `Style.animation`，每次换向都会重新播放该阶段的关键帧。 只等待根节点的字段过渡和关键帧停表，不等待子树。循环动画应放在 `child` 中。
+用一个 `Div` 承载进退场动画，离场结束后才移除子树。 首次显示时使用 `enter` 的 `Style.starting` 和 `Style.transition`， 隐藏时可通过 `reverse` 倒放入场，或通过 `leave` 指定独立的退场样式。 中途换向保留子树。独立的进退场关键帧每次换向都会从头播放。 只等待根节点的字段过渡和关键帧停表，不等待子树。循环动画应放在 `child` 中。
 
 继承 `flutter.StatefulWidget` 的成员；下列为本类型声明或覆写的接口。
 
@@ -22,6 +22,8 @@ const Transition({
   required bool show,
   required Style enter,
   Style? leave,
+  bool reverse = false,
+  Event? event,
   VoidCallback? onAfterEnter,
   VoidCallback? onAfterLeave,
   required Widget child,
@@ -34,7 +36,9 @@ const Transition({
 | `Transition(…)` | 创建受 `show` 控制的进退场组件。 |
 | `final bool show` | 是否显示。初始为 false 时不挂载子树，也不触发离场回调。 |
 | `final Style enter` | 入场及显示期间的完整样式。 |
-| `final Style? leave` | 离场期间的完整样式。省略时不播放离场动画。 |
+| `final Style? leave` | 离场期间的完整样式。未指定且 `reverse` 为 false 时直接移除。 |
+| `final bool reverse` | 沿入场曲线退回 `Style.starting`，与 `leave` 互斥。 每个字段从自己的进度倒放，不重复等待入场延迟。有限关键帧也沿原时间线返回。 |
+| `final Event? event` | 传给根 `Div` 的事件配置，例如让遮罩的空白区域透传给路由。 |
 | `final VoidCallback? onAfterEnter` | 入场完成后调用一次。中途改为隐藏不会触发。 |
 | `final VoidCallback? onAfterLeave` | 离场完成后调用一次，可在此关闭路由或移除浮层。中途重新显示不会触发。 |
 | `final Widget child` | 离场期间保留但禁用交互的内容。 |

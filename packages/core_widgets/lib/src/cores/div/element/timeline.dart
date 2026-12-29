@@ -3,12 +3,20 @@ part of 'element.dart';
 /// 只供 Transition 操作自己的根节点。普通 Div 无需创建时间线或逐帧订阅。
 @internal
 extension DivMotionBinding on DivElement {
-  /// 换向保留字段的当前帧；关键帧即使复用同一张表也从新方向的起点播放。
-  void beginMotionPhase(Style? next) {
+  /// 倒放时沿用原声明和时钟；显式切换进退场样式时才重启关键帧。
+  void beginMotionPhase(Style? next, {bool? reverse}) {
     final timeline = _timeline;
     if (timeline == null) return;
     timeline._onIdle = null;
     final runner = timeline._keyframeRunner;
+    timeline._backwards = reverse == true;
+    if (reverse != null) {
+      runner?.backwards = reverse;
+      // 倒放不需要换 Style，主动按新方向求一次目标。
+      timeline._changingDirection = true;
+      _requestInput();
+      return;
+    }
     if (runner == null || !StyleVariants.mayDeclareAnimationsOf(next)) return;
     runner.reset();
     // 相同的声明会跳过常规样式更新，此时也要启动新一轮关键帧。
@@ -33,6 +41,8 @@ final class _Timeline {
   ResolvedStyle target;
   StyleAnimationDriver? _animDriver;
   KeyframeRunner? _keyframeRunner;
+  bool _backwards = false;
+  bool _changingDirection = false;
   VoidCallback? _onIdle;
   bool get _running => (_animDriver?.ticking ?? false) || (_keyframeRunner?.ticking ?? false);
   ValueListenable<TickerModeData>? _tickerModeNotifier;
@@ -42,10 +52,8 @@ final class _Timeline {
   Style? get _style => _node._style;
   int get _stateBits => _node._stateBits;
 
-  /// 一次性准备首帧：关键帧优先，只有被有效过渡覆盖的 starting 字段才参与。
-  /// 先按字段规则归一化，再让驱动使用真实端点；不会先提交目标又回写起点。
-  ResolvedStyle initial() {
-    var values = _syncKeyframes(target);
+  /// 首帧和倒放终点使用相同的归一化规则，忽略离散、未过渡和被关键帧覆盖的字段。
+  (ResolvedStyle, Map<TransitionField, TransitionStyle>?) _startingFrame(Map<TransitionField, Object?>? values) {
     Map<TransitionField, TransitionStyle>? transitions;
     final starting = _style?.starting;
     if (starting != null) {
@@ -54,12 +62,18 @@ final class _Timeline {
         final transition = CascadeTick.firstCoveringTransition(style: _style, state: _stateBits, field: field);
         if (transition == null || (transition.duration == .zero && transition.delay == .zero)) continue;
         (values ??= {})[field] = value;
-        (transitions ??= {})[field] = transition;
+        if (!_backwards) (transitions ??= {})[field] = transition;
       }
     }
     final frame = values == null
         ? target
         : CascadeTick.writeFieldsFromAnimation(oldCommitted: target, fieldValues: values).$1;
+    return (frame, transitions);
+  }
+
+  /// 先按字段规则归一化，再让驱动使用真实端点；不会先提交目标又回写起点。
+  ResolvedStyle initial() {
+    final (frame, transitions) = _startingFrame(_syncKeyframes(target));
     if (transitions != null) {
       for (final MapEntry(key: field, value: transition) in transitions.entries) {
         final from = field.read(frame), to = field.read(target);
@@ -88,6 +102,9 @@ final class _Timeline {
 
   /// 先叠加关键帧，再由未被占用的字段参与过渡。
   void resolve(ResolvedStyle next, {required bool mounting, required FieldMask theme, required bool inherited}) {
+    // 保留倒放目标，但只在换向那次求值镜像时间，不影响后续普通样式更新。
+    final reverse = _changingDirection ? _backwards : null;
+    _changingDirection = false;
     target = next;
     final box = _node.renderObject;
     final previous = _node.currentStyle;
@@ -99,6 +116,7 @@ final class _Timeline {
                 ? StyleVariants.mayDeclareTransitionsOf(_style)
                 : parameters.duration != Duration.zero));
     final keyframes = _syncKeyframes(target);
+    if (_backwards) target = _startingFrame(null).$1;
     final frame = keyframes == null
         ? target
         : CascadeTick.writeFieldsFromAnimation(oldCommitted: target, fieldValues: keyframes).$1;
@@ -109,6 +127,7 @@ final class _Timeline {
             previousBox: box.hasSize ? box.boxSize : null,
             style: _style,
             state: _stateBits,
+            reverse: reverse,
             driver: _animDriver,
             createDriver: _animDriver == null ? _ensureAnimDriver : null,
             forceTransitionDuration: parameters?.duration,

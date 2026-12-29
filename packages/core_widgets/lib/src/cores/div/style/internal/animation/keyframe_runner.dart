@@ -21,6 +21,9 @@ class _KeyframeClock {
 
   /// 累计已过时间（paused 期冻结）。
   Duration elapsed = Duration.zero;
+  bool backwards = false;
+
+  Duration get end => anim.animationDelay + anim.animationDuration * anim.animationIterationCount;
 
   /// 逐字段轨道：field → 按 offset 升序的显式停靠点表。keyframes 不变则终身复用。
   late final Map<TransitionField, List<_TrackStop>> tracks = _buildTracks(anim.keyframes);
@@ -33,10 +36,10 @@ class _KeyframeClock {
   /// 有限动画即使没有播放阶段，也可能需要在延迟结束时切换填充样式。
   bool get needsTicking {
     if (anim.animationPlayState || _inert || tracks.isEmpty) return false;
+    if (backwards) return elapsed > anim.animationDelay;
     if (anim.animationDuration <= Duration.zero) return elapsed < anim.animationDelay;
     if (anim.animationIterationCount.isInfinite) return true;
-    final total = anim.animationDelay + anim.animationDuration * anim.animationIterationCount;
-    return elapsed < total;
+    return elapsed < end;
   }
 
   /// 本帧施加的方向进度；delay 与结束区间按 fill 决定，null 表示回落声明值。
@@ -136,6 +139,18 @@ class KeyframeRunner {
 
   /// 是否存在声明（含已播完但 fill 仍生效的）。
   bool get hasClocks => _clocks.isNotEmpty;
+
+  /// 反走已采样的时间，不改变关键帧声明自身的 direction，也不倒等入场延迟。
+  set backwards(bool value) {
+    for (final clock in _clocks) {
+      clock.backwards = value;
+      // 一帧可能跨过终点，倒放只从实际末帧开始，不倒等多余时间。
+      if (value && clock.anim.animationIterationCount.isFinite && clock.elapsed > clock.end) {
+        clock.elapsed = clock.end;
+      }
+    }
+    _syncTicking();
+  }
 
   /// 对齐声明表（宿主每次 cascade 调用）。
   ///
@@ -251,7 +266,12 @@ class KeyframeRunner {
   void _tick(Duration dt) {
     for (final clock in _clocks) {
       if (!clock.needsTicking) continue;
-      clock.elapsed += dt;
+      if (clock.backwards) {
+        clock.elapsed -= dt;
+        if (clock.elapsed < clock.anim.animationDelay) clock.elapsed = clock.anim.animationDelay;
+      } else {
+        clock.elapsed += dt;
+      }
     }
     onTick();
     // 推进后可能全部播完 / 暂停：最后这次 onTick 已把 fill 终态（或摘除回写）

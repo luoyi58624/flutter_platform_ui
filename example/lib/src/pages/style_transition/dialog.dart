@@ -8,7 +8,7 @@ abstract final class _DialogDemo {
     Widget Function(VoidCallback close) contentBuilder = _defaultContent,
     Color scrim = const .new(0x6617253d),
     Style enter = _FloatingPanel.defaultEnter,
-    Style Function(ResolvedBox) exit = _FloatingPanel.defaultExit,
+    bool reverse = false,
   }) => showGeneralDialog<void>(
     context: context,
     barrierDismissible: true,
@@ -19,7 +19,7 @@ abstract final class _DialogDemo {
     pageBuilder: (context, _, _) => _FloatingPanel(
       scrim: scrim,
       enter: enter,
-      exit: exit,
+      reverse: reverse,
       onHidden: () {
         if (ModalRoute.isCurrentOf(context) == true) Navigator.of(context).pop();
       },

@@ -27,12 +27,14 @@ class CascadeTick {
   const CascadeTick._();
 
   /// 仅对已有时间输入的节点同步动画。声明只用于取得有效时序，不再计算目标。
+  /// [reverse] 仅在换向时指定：true 退回起点，false 恢复前进，null 表示普通改值。
   static CascadeTickResult tick({
     required ResolvedStyle newTarget,
     required ResolvedStyle oldCommitted,
     required Style? style,
     required int state,
     required StyleAnimationDriver? driver,
+    bool? reverse,
     StyleAnimationDriver Function()? createDriver,
     Size? previousBox,
     Duration? forceTransitionDuration,
@@ -85,17 +87,27 @@ class CascadeTick {
       // 不能在仅声明时序、没有可播放差异时创建驱动。
       final active = shouldAnimate && !field.isDiscrete ? (driver ??= createDriver?.call()) : null;
       if (active != null) {
+        final duration = hasForce ? forceTransitionDuration : transition!.duration;
+        final curve = hasForce ? forceTransitionCurve : transition!.curve;
+        // 只有 Transition 主动换向才复用原轨道。普通样式改值仍从当前帧插值。
+        final turn =
+            reverse != null &&
+            !hasForce &&
+            runningAnim != null &&
+            runningAnim.duration == duration &&
+            _valuesEqual(runningAnim.from, targetVal);
         // 启动动画 → committed 通常保持旧声明；仅 auto 长度必须钉在快照后的
         // t=0 值，避免 builder 已带入其他新样式时重新按 auto 布局而跳帧。
         final animation = FieldAnimation(
           field: field,
-          from: currentVal,
+          from: turn ? runningAnim.to : currentVal,
           to: targetVal,
-          duration: hasForce ? forceTransitionDuration : transition!.duration,
-          curve: hasForce ? forceTransitionCurve : transition!.curve,
-          delay: hasForce ? Duration.zero : transition!.delay,
+          duration: duration,
+          curve: reverse == true && !hasForce ? curve.flipped : curve,
+          delay: hasForce || reverse == true ? .zero : transition!.delay,
           isThemeMode: hasForce,
         );
+        if (turn) animation.reverseFrom(runningAnim);
         // 离开 auto 时冻结上次真实布局值，不让新内容改变起点。首挂还没有布局时等本帧回报。
         final freeze = currentVal == null && previousBox != null && animation.needsLengthSnapshot;
         if (freeze) {

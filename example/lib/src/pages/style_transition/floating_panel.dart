@@ -7,14 +7,14 @@ class _FloatingPanel extends StatefulWidget {
     required this.onHidden,
     this.scrim,
     this.enter = defaultEnter,
-    this.exit = defaultExit,
+    this.reverse = false,
   });
 
   final Widget Function(VoidCallback close) builder;
   final VoidCallback onHidden;
   final Color? scrim;
   final Style enter;
-  final Style Function(ResolvedBox frame) exit;
+  final bool reverse;
 
   // 面板用 opacity 和 transform，遮罩用 bgColor。共用过渡声明，让两者同进同退。
   static const Style defaultEnter = .new(
@@ -40,25 +40,27 @@ class _FloatingPanel extends StatefulWidget {
 }
 
 class _FloatingPanelState extends State<_FloatingPanel> {
-  Style? _exit;
+  ResolvedBox? _closing;
 
   /// 从当前帧开始退场，重复关闭不重启动画。
   void _close(DivElement panel) {
-    if (_exit != null) return;
-    setState(() => _exit = widget.exit(panel.currentStyle.box));
+    if (_closing != null) return;
+    setState(() => _closing = panel.currentStyle.box);
   }
 
   @override
   Widget build(BuildContext context) {
-    final motion = _exit ?? widget.enter;
+    final show = _closing == null;
+    final leave = show || widget.reverse ? null : _FloatingPanel.defaultExit(_closing!);
     final panel = SafeArea(
       minimum: const .all(20),
       child: Center(
         child: Transition(
           key: const .new('floating-panel'),
-          show: _exit == null,
+          show: show,
           enter: widget.enter,
-          leave: _exit,
+          reverse: widget.reverse,
+          leave: leave,
           onAfterLeave: widget.onHidden,
           child: Builder(builder: (context) => widget.builder(() => _close(context.div.element))),
         ),
@@ -69,13 +71,16 @@ class _FloatingPanelState extends State<_FloatingPanel> {
 
     // 只绘制遮罩渐变，空白处的点击仍由 Flutter 的 ModalBarrier 处理。
     final clear = scrim.withValues(alpha: 0);
-    return Div(
+    return Transition(
+      show: show,
+      reverse: widget.reverse,
       event: const .new(behavior: .deferToChild),
-      style: .new(
-        bgColor: _exit == null ? scrim : clear,
+      enter: .new(
+        bgColor: scrim,
         starting: .new(bgColor: clear),
-        transition: motion.transition,
+        transition: widget.enter.transition,
       ),
+      leave: leave == null ? null : .new(bgColor: clear, transition: leave.transition),
       child: panel,
     );
   }

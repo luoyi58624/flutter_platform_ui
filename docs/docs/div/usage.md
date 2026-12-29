@@ -152,20 +152,16 @@ Div(
 旧代码中的 `Transition.all()` 改为 `TransitionStyle.all()`；在 `Style.transition` 中直接写 `[.all()]` 即可。
 
 让组件一直留在树上，只切换 `show`。首次显示从 `starting` 过渡到 `enter`，
-隐藏时切换到 `leave`。如果直接用 `if (visible)` 移除整个组件，离场就没有机会播放。
+隐藏时用 `reverse: true` 沿原曲线倒放。如果直接用 `if (visible)` 移除整个组件，就无法播放离场动画。
 
 ```dart
 Transition(
   show: visible,
+  reverse: true,
   enter: const .new(
     opacity: 1,
     transform: .translateY(0),
     starting: .new(opacity: 0, transform: .translateY(-20)),
-    transition: [.fields({.opacity, .transform})],
-  ),
-  leave: const .new(
-    opacity: 0,
-    transform: .translateY(-20),
     transition: [.fields({.opacity, .transform})],
   ),
   onAfterLeave: removeOverlay,
@@ -173,7 +169,9 @@ Transition(
 )
 ```
 
-离场途中重新显示会保留子树，不调用旧的 `onAfterLeave`。只有根节点的动画参与等待，
+每个字段只倒放已经走过的时间，不再等待入场延迟。有限关键帧也可以倒放。
+需要不同的离场效果时，去掉 `reverse: true`，改用 `leave` 声明独立的目标样式和过渡。
+中途重新显示会保留子树，不调用旧的 `onAfterLeave`。只有根节点的动画参与等待，
 子组件自己的循环动画不会阻止移除。
 
 ## 改变旋转中心

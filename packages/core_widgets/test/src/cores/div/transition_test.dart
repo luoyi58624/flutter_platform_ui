@@ -18,6 +18,7 @@ void main() {
     bool show, {
     Style enter = fadeIn,
     Style? leave = fadeOut,
+    bool reverse = false,
     bool enabled = true,
     Widget content = const SizedBox(key: key, width: 48, height: 24),
   }) => Directionality(
@@ -28,7 +29,8 @@ void main() {
         child: Transition(
           show: show,
           enter: enter,
-          leave: leave,
+          leave: reverse ? null : leave,
+          reverse: reverse,
           onAfterEnter: () => events.add('enter'),
           onAfterLeave: () => events.add('leave'),
           child: content,
@@ -38,6 +40,86 @@ void main() {
   );
 
   double opacity(WidgetTester tester) => tester.element<DivElement>(find.byType(Div)).currentStyle.box.opacity!;
+
+  testWidgets('倒放与再入场按每个字段的线性时间换向，不要求透明度线性', (tester) async {
+    const Style enter = .new(
+      width: 200,
+      opacity: 1,
+      starting: .new(width: 100, opacity: 0),
+      transition: [
+        .field(.width, duration, Curves.easeOut),
+        .field(.opacity, duration, Curves.easeIn, .new(milliseconds: 20)),
+      ],
+    );
+    Future<void> show(bool value) => tester.pumpWidget(host(value, enter: enter, reverse: true));
+    void expectFrame(int ms) {
+      final width = tester.getSize(find.byType(Div)).width;
+      expect(width, closeTo(100 + 100 * Curves.easeOut.transform(ms / 100), .01));
+      expect(opacity(tester), closeTo(Curves.easeIn.transform((ms - 20) / 100), .001));
+    }
+
+    await show(true);
+    await tester.pump(const .new(milliseconds: 80));
+    expectFrame(80);
+    await show(false);
+    expectFrame(80);
+    await tester.pump(const .new(milliseconds: 30));
+    expectFrame(50);
+    await show(true);
+    expectFrame(50);
+    await tester.pump(const .new(milliseconds: 30));
+    expectFrame(80);
+    expect(events, isEmpty);
+    await tester.pump(const .new(milliseconds: 40));
+    expect(events, ['enter']);
+    await show(false);
+    await tester.pump(half);
+    expect(opacity(tester), closeTo(Curves.easeIn.transform(.5), .001));
+    await tester.pump(half);
+    expect(events, ['enter', 'leave']);
+  });
+
+  testWidgets('入场延迟期间直接关闭，不等待未播放的字段', (tester) async {
+    const Style enter = .new(
+      opacity: 1,
+      starting: .new(opacity: 0),
+      transition: [.field(.opacity, duration, Curves.linear, duration)],
+    );
+    await tester.pumpWidget(host(true, enter: enter, reverse: true));
+    await tester.pump(half);
+    await tester.pumpWidget(host(false, enter: enter, reverse: true));
+    await tester.pump();
+    expect(events, ['leave']);
+    expect(child, findsNothing);
+  });
+
+  testWidgets('有限关键帧倒放保留时间，超过终点的帧不增加离场时长', (tester) async {
+    const Style enter = .new(
+      animation: [
+        .new(
+          keyframes: {0: .new(opacity: 0), 100: .new(opacity: 1)},
+          animationDuration: duration,
+          animationTimingFunction: Curves.easeOut,
+          animationFillMode: .both,
+        ),
+      ],
+    );
+    Future<void> show(bool value) => tester.pumpWidget(host(value, enter: enter, reverse: true));
+    await show(true);
+    await tester.pump(half);
+    await show(false);
+    expect(opacity(tester), closeTo(Curves.easeOut.transform(.5), .001));
+    await tester.pump(const .new(milliseconds: 25));
+    expect(opacity(tester), closeTo(Curves.easeOut.transform(.25), .001));
+    await show(true);
+    await tester.pump(const .new(milliseconds: 200));
+    expect(events, ['enter']);
+    await show(false);
+    await tester.pump(half);
+    expect(opacity(tester), closeTo(Curves.easeOut.transform(.5), .001));
+    await tester.pump(half);
+    expect(events, ['enter', 'leave']);
+  });
 
   testWidgets('初始隐藏不挂载；入场从 starting 开始，离场等待最慢字段含延时', (tester) async {
     const Style leave = .new(
