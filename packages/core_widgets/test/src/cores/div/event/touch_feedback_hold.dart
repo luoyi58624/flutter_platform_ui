@@ -56,9 +56,9 @@ void main() {
     await tester.pump(const .new(milliseconds: 99));
     expect(changes, [true, false]);
     await tester.pump(const .new(milliseconds: 1));
-    expect(changes, [true, false, true]);
+    expect(changes, [true, false]);
     target.dispatch(const PointerCancelEvent(pointer: 2));
-    expect(changes, [true, false, true, false]);
+    expect(changes, [true, false]);
     expect(taps, 1);
   });
 

@@ -8,6 +8,8 @@ final class _ScrollData(final Axis axis) {
   late AxisDirection direction;
   _Dimensions? range;
   double pixels = 0, velocity = 0;
+  // 只记录本次甩动和被当前手指打断的上一次甩动，不复用连续甩动的瞬时动量。
+  double launchSpeed = 0, interruptedSpeed = 0;
   int generation = 0, command = 0;
   _Motion motion = .idle;
   bool blocksHits = false, instant = false, dispatching = false;

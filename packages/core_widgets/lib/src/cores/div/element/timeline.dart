@@ -49,6 +49,11 @@ final class _Timeline {
   ThemeModeData? _pendingThemeTransition;
   bool _pendingThemeClearScheduled = false;
 
+  // 只保护这次触摸释放时正在进入的字段。真实状态与目标照常变更，不把整份 Style 锁在按下态。
+  static const _minPressProgress = .7;
+  bool _finishPress = false;
+  FieldMask _pressFields = FieldMask.empty;
+
   Style? get _style => _node._style;
   int get _stateBits => _node._stateBits;
 
@@ -100,11 +105,48 @@ final class _Timeline {
     _scheduleMeasurement(_node.renderObject);
   }
 
+  /// 只登记按下改变了目标的字段，避免将其他正在播放的样式误认作触摸反馈。
+  void _trackPress(ResolvedStyle before) {
+    _finishPress = false;
+    _pressFields = .empty;
+    final driver = _animDriver;
+    if (driver == null) return;
+    for (final field in driver.activeFields) {
+      final anim = driver.animationOf(field)!;
+      if (!anim.isThemeMode && anim.duration != .zero && field.read(before) != anim.to) {
+        _pressFields = .setBit(_pressFields, field.index);
+      }
+    }
+  }
+
+  /// 同一帧按下再松开时，当前值甚至还等于原值。必须在 cascade 的等值消除前保留进入目标。
+  /// 只沿用未被其他声明接管的过渡；再次按下、禁用和主题切换都以新目标为准。
+  ResolvedStyle _pressFrame(ResolvedStyle previous, ResolvedStyle frame, Map<TransitionField, Object?>? keyframes) {
+    final waiting = _pressFields;
+    _pressFields = .empty;
+    final driver = _animDriver;
+    if (!_finishPress || driver == null || _node.disabled || _pendingThemeTransition != null) return frame;
+    Map<TransitionField, Object?>? values;
+    for (final field in driver.activeFields) {
+      if (!FieldMask.has(waiting, field.index)) continue;
+      final anim = driver.animationOf(field)!;
+      if (anim.isThemeMode || anim.isComplete || anim.duration == .zero || keyframes?.containsKey(field) == true) {
+        continue;
+      }
+      final old = field.read(previous), next = field.read(frame);
+      if (old != anim.to && old != next || anim.to == next || anim.progress >= _minPressProgress) continue;
+      (values ??= {})[field] = anim.to;
+      _pressFields = .setBit(_pressFields, field.index);
+    }
+    return values == null ? frame : CascadeTick.writeFieldsFromAnimation(oldCommitted: frame, fieldValues: values).$1;
+  }
+
   /// 先叠加关键帧，再由未被占用的字段参与过渡。
   void resolve(ResolvedStyle next, {required bool mounting, required FieldMask theme, required bool inherited}) {
     // 保留倒放目标，但只在换向那次求值镜像时间，不影响后续普通样式更新。
     final reverse = _changingDirection ? _backwards : null;
     _changingDirection = false;
+    final previousTarget = target;
     target = next;
     final box = _node.renderObject;
     final previous = _node.currentStyle;
@@ -117,9 +159,10 @@ final class _Timeline {
                 : parameters.duration != Duration.zero));
     final keyframes = _syncKeyframes(target);
     if (_backwards) target = _startingFrame(null).$1;
-    final frame = keyframes == null
+    var frame = keyframes == null
         ? target
         : CascadeTick.writeFieldsFromAnimation(oldCommitted: target, fieldValues: keyframes).$1;
+    if (_pressFields.isNotEmpty && !_node.pressed) frame = _pressFrame(previousTarget, frame, keyframes);
     final sample = needsDriver
         ? CascadeTick.tick(
             newTarget: frame,
@@ -161,15 +204,21 @@ final class _Timeline {
     final driver = _animDriver!;
     final fieldValues = <TransitionField, Object?>{};
     var themeAnimationMask = FieldMask.empty;
+    var release = false;
     for (final field in driver.activeFields) {
       final anim = driver.animationOf(field);
       if (anim == null) continue;
       fieldValues[field] = anim.currentValue();
+      if (_finishPress && FieldMask.has(_pressFields, field.index) && anim.progress >= _minPressProgress) {
+        release = true;
+      }
       if (anim.isThemeMode) {
         themeAnimationMask = FieldMask.setBit(themeAnimationMask, field.index);
       }
     }
     if (fieldValues.isNotEmpty) _commitSample(fieldValues, themeAnimationMask);
+    // 先提交越过阈值的真实颜色，再从该帧回退；不同字段按各自的缓动进度退出。
+    if (release && identical(this, _node._timeline) && _node._isActiveInTree) _node._requestInput();
   }
 
   /// 过渡、关键帧和入场都从当前帧只写入变化字段，不重新解析声明。
@@ -284,6 +333,8 @@ final class _Timeline {
   }
 
   void stop() {
+    _finishPress = false;
+    _pressFields = .empty;
     _pendingThemeTransition = null;
     _animDriver?.cancelAll();
     _keyframeRunner?.reset();

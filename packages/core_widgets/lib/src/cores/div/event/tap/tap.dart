@@ -155,9 +155,9 @@ final class _RouteTaps extends _TapTarget {
         }
       } else {
         if (!paired(host)) continue;
-        // TapUp 回调仍可取消自己或截断祖先，未显示的预按压等整条路径确认后再结算。
-        if (host._pressed == route.pointer && host._pressState?.pending == null) {
-          // 已亮起的普通触摸仍按原来的最短时长收尾，换监听不会让它提前消失。
+        // TapUp 回调仍可取消自己或截断祖先。只有整条路径确认后，才补亮或保证动画进度。
+        final press = host._pressState;
+        if (press != null && press.pointer == route.pointer && press.pending == null && !press.animated) {
           host._release(tapped: !flung);
           if (!host._live || !paired(host)) continue;
         }
@@ -315,7 +315,7 @@ final class _RouteTaps extends _TapTarget {
     final inside = host._contains(route.position);
     if (inside != slot.outside || !_canReenter(host, event)) return;
     slot.outside = !inside;
-    // 预按压期间移回也不能提前点亮，仍沿用本次按下的截止时间。
+    // 滑行时移回也不能提前点亮，要等轻点成立。
     if (host._pressed == route.pointer && host._pressState?.pending == null) host._show(inside);
     if (!inside) return host._invoke(host._event?.onTapCancel, event);
     if (host._event?.onTapDown == null || !_canReenter(host, event)) return;

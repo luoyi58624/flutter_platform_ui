@@ -129,7 +129,12 @@ extension DivInput on DivElement {
   void setHover(bool value) => _setVisualState(.hovered, value);
 
   /// 触摸滑选与事件派发器复用同一条按压反馈线。
-  void setPressed(bool value) => _setVisualState(.pressed, value);
+  void setPressed(bool value) {
+    if (_has(.pressed) == value) return;
+    final before = targetStyle;
+    _setVisualState(.pressed, value);
+    if (value && pressed) _timeline?._trackPress(before);
+  }
 
   /// 设置自身主焦点状态。由 Element 层 FocusNode listener 驱动。
   ///
@@ -168,6 +173,8 @@ extension DivInput on DivElement {
       _set(.hovered, false);
       _set(.pressed, false);
       (renderObject as _DivBox).hoverEntryBounds = null;
+      // 松手后可能只剩独立的视觉反馈，即使没有 onDisabled 声明也要撤销。
+      if (_timeline?._pressFields.isNotEmpty ?? false) _requestInput();
     }
     _statesChanged(previous);
     renderObject.markNeedsPaint();

@@ -24,7 +24,7 @@ void main() {
     return host;
   }
 
-  testWidgets('滚动区触摸先预按压，原始事件与 TapDown 立即响应', (tester) async {
+  testWidgets('滑行按停仅暂存反馈，原始事件与 TapDown 立即响应，不因等待自动亮起', (tester) async {
     final phases = <String>[];
     final styles = <bool>[];
     final host = hostWithDrag(
@@ -43,13 +43,15 @@ void main() {
     await tester.pump(const .new(milliseconds: 99));
     expect(host.leafDispatcher.pressVisible, isFalse);
     await tester.pump(const Duration(milliseconds: 1));
-    expect(styles, [true]);
+    expect(styles, isEmpty);
     host.dispatch(PointerUpEvent(pointer: 1));
-    expect(styles, [true, false]);
+    expect(styles, [true]);
     expect(phases, ['pointerDown', 'tapDown', 'tapUp', 'tap']);
+    await tester.pump(kPressTimeout);
+    expect(styles, [true, false]);
   });
 
-  testWidgets('预按压末尾轻点立即触发，从抬手起显示完整的 64ms', (tester) async {
+  testWidgets('受限轻点立即触发，离散反馈从抬手起显示 64ms', (tester) async {
     var taps = 0;
     final styles = <bool>[];
     final host = hostWithDrag(leaf: Event(onTap: (_) => taps++));
@@ -193,12 +195,14 @@ void main() {
     await tester.pump(const .new(milliseconds: 50));
     host.dispatchers[3].disabled = true;
     await tester.pump(const .new(milliseconds: 50));
-    expect(visible, [1, 0, 4, 2]);
+    expect(visible, [1, 0]);
     host.dispatch(const PointerUpEvent(pointer: 1));
+    expect(visible, [1, 0, 4, 2]);
+    await tester.pump(kPressTimeout);
     expect(host.dispatchers.every((h) => !h.pressVisible), isTrue);
   });
 
-  testWidgets('出界再移回不会提前激活，超时仍出界不会补亮', (tester) async {
+  testWidgets('按停后出界再移回不会提前激活，取消不补亮', (tester) async {
     final changes = <bool>[];
     final host = hostWithDrag();
     host.leafDispatcher.onTapChanged = changes.add;
@@ -211,13 +215,13 @@ void main() {
     await tester.pump(kPressTimeout);
     expect(changes, isEmpty);
     move(10);
-    expect(changes, [true]);
+    expect(changes, isEmpty);
     host.dispatch(const PointerCancelEvent(pointer: 1));
-    expect(changes, [true, false]);
+    expect(changes, isEmpty);
   });
 
   for (final waitBeforeDrag in [30, 120]) {
-    testWidgets('拖拽在 $waitBeforeDrag ms 接管时立即取消等待或已激活样式', (tester) async {
+    testWidgets('按停后拖拽在 $waitBeforeDrag ms 接管时始终不激活样式', (tester) async {
       final phases = <String>[];
       final host = hostWithDrag(
         parent: Event(
@@ -229,7 +233,7 @@ void main() {
       );
       host.dispatch(PointerDownEvent(pointer: 1));
       await tester.pump(Duration(milliseconds: waitBeforeDrag));
-      expect(host.leafDispatcher.pressVisible, waitBeforeDrag >= kPressTimeout.inMilliseconds);
+      expect(host.leafDispatcher.pressVisible, isFalse);
       host.dispatch(PointerMoveEvent(pointer: 1, position: Offset(0, 30), delta: Offset(0, 30)));
       expect(phases, ['tapCancel']);
       expect(host.leafDispatcher.pressVisible, isFalse);
@@ -263,7 +267,7 @@ void main() {
     });
   }
 
-  testWidgets('重挂保留尚未激活的样式并按原节奏激活', (tester) async {
+  testWidgets('重挂保留待确认的样式，只有点击成立才激活', (tester) async {
     final styles = <bool>[];
     final host = hostWithDrag();
     host.leafDispatcher.onTapChanged = styles.add;
@@ -272,10 +276,13 @@ void main() {
     host.leafDispatcher.detach();
     host.leafDispatcher.attach();
     await tester.pump(const Duration(milliseconds: 30));
-    expect(styles, isEmpty, reason: '重挂不是手势结束，等待中的样式激活必须继续计时');
+    expect(styles, isEmpty, reason: '重挂不是手势结束');
     await tester.pump(const .new(milliseconds: 40));
-    expect(styles, [true], reason: '重挂保留手势账，但不改变激活节奏');
+    expect(styles, isEmpty);
     host.dispatch(PointerUpEvent(pointer: 1));
+    expect(styles, [true]);
+    await tester.pump(kPressTimeout);
+    expect(styles, [true, false]);
   });
 
   testWidgets('短于预按压的长按从物理按下起算，配对抬起不补亮', (tester) async {
@@ -328,7 +335,7 @@ void main() {
     });
   }
 
-  testWidgets('Scroll 内纯样式节点延迟变色，实际滚动会取消反馈', (tester) async {
+  testWidgets('静止 Scroll 内纯样式节点立即变色，实际滚动会取消反馈', (tester) async {
     final key = UniqueKey();
     final controller = GlobalKey<ScrollState>();
     await pumpEventDiv(
@@ -353,9 +360,7 @@ void main() {
     );
     final render = tester.renderObject<RenderDiv>(find.byKey(key));
     final gesture = await tester.startGesture(Offset(50, 100));
-    await tester.pump(const .new(milliseconds: 99));
-    expect(render.committedResolvedStyle.box.bgColor, Color(0xFF00FF00));
-    await tester.pump(const Duration(milliseconds: 1));
+    await tester.pump();
     expect(render.committedResolvedStyle.box.bgColor, Color(0xFFFF0000));
     await gesture.moveBy(Offset(0, -60));
     await gesture.moveBy(Offset(0, -30));

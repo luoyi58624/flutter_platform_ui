@@ -355,7 +355,7 @@ final class EventEngin {
   }
 
   /// 当前指针是否仍然按下，不含释放后的视觉保持时间。
-  bool get pressed => _pressed != null && _pressState?.pending?.route._ended != true;
+  bool get pressed => _pressed != null && _Route.byPointer(_pressed!)?._ended != true;
 
   /// 当前是否处于拖动中。
   bool get dragging => _drag != null;

@@ -230,6 +230,7 @@ final class _Route {
     if (_closed) return;
     // 短促轻扫可能直到抬手才被认领，纯样式也必须等它判定完再补亮。
     final flung = up && (_drags?.fling(event, velocity) ?? false);
+    if (_closed) return;
     if (up && _taps != null) {
       _taps!.pair(event, flung: flung);
     } else {
@@ -300,6 +301,7 @@ final class _Route {
 
   /// 手势接管时连同没有业务点击的纯按压样式一起撤销。
   void _cancelTaps() {
+    _prepress?.focus = null;
     if (_taps == null && !_feedback) return;
     _taps?.stopLongPress();
     for (final host in hosts) {
@@ -384,7 +386,6 @@ final class _Route {
   void close() {
     if (_closed) return;
     _closed = true;
-    _prepress?.timer?.cancel();
     if (down.kind == .mouse) DragPointerLock.endRoute(this);
     _taps?.stopLongPress();
     for (final host in hosts) {

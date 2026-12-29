@@ -5,13 +5,6 @@ typedef _Drag = (ScrollState, Axis, int);
 
 /// 一个视口只维护一份指针序列，锁轴、换指及速度由 EventEngin 处理。
 extension _Input on ScrollState {
-  /// 越界和拉伸统一按逻辑像素判断。弹簧在最远点也会减速到零，
-  /// 只有正在归位且剩余位移不超过 2 像素时，才允许命中行内控件。
-  bool _allowsInteraction(double speed, {double? overscroll}) =>
-      _physics.interactionVelocity > 0 &&
-      speed.abs() <= _physics.interactionVelocity &&
-      (overscroll == null || (overscroll.abs() <= 2 && overscroll * speed < 0));
-
   /// 明确主轴与自由平移互斥，不能因为存在副轴就注册另一个单轴手势。
   Event _event(Set<PointerDeviceKind> devices) {
     final keyboard = widget.primary == true;
@@ -115,16 +108,15 @@ extension _Input on ScrollState {
   /// 内层贴边起拖时，指针仍由内层持有，但实际移动的是外层。第二指不能重启这次拖动。
   bool get _dragging => _drag != null || _pan != null || isDirectDrag || _cross?.motion == .drag;
 
-  /// Down 尚未判轴。只有自由拖动可因副轴有行程而推迟子项的按压反馈。
+  /// Down 尚未判轴。只有自由拖动可因副轴有行程而接管触摸。
   void _holdDrag(DragEventDetails e, DeviceGestureSettings? settings) {
     if (_dragging) {
       e.eagerGesture();
       return;
     }
     if (_down != null || !acceptsInput(axis) && (!_free || !acceptsInput(_cross!.axis))) return;
-    // 只有实际接收这次拖动的视口才让内容预按压。停下惯性并不等于确认点击。
-    EventInput.deferChildPress(e);
-    final alone = !e.hasGesturePeers;
+    // 还没判定的轻点也需要起拖容差，尤其是只声明了按压样式的行。
+    final alone = !EventInput.deferChildPress(e, scope: this) && !e.hasGesturePeers;
     if (alone) {
       e.setDragStartDistance(0);
     } else if (_cross != null) {
@@ -134,6 +126,8 @@ extension _Input on ScrollState {
     _includeStart = alone || widget.dragStartBehavior == .down;
     _previousMain = isFlinging ? velocity : 0;
     _previousCross = _cross?.motion == .fling ? _cross!.velocity : 0;
+    _main.interruptedSpeed = isFlinging ? _main.launchSpeed : 0;
+    if (_cross case final p?) p.interruptedSpeed = p.motion == .fling ? p.launchSpeed : 0;
     stop();
   }
 

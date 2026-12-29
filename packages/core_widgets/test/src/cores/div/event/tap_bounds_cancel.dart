@@ -278,9 +278,9 @@ void main() {
     final g = await tester.createGesture();
     await g.down(const Offset(100, 100));
     await tester.pump();
-    expect(bg(), const Color(0xFFFF0000), reason: '尚在等待滚动判定');
+    expect(bg(), const Color(0xFF0000FF), reason: '静止正文立即响应');
     await tester.pump(kPressTimeout);
-    expect(bg(), const Color(0xFF0000FF), reason: '持续按住才显示按压反馈');
+    expect(bg(), const Color(0xFF0000FF), reason: '持续按住保留按压反馈');
 
     await g.moveBy(const Offset(0, -60));
     await tester.pump();

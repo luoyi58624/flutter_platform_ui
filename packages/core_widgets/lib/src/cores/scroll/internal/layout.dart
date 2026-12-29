@@ -125,14 +125,6 @@ extension ScrollLayout on ScrollState {
     return applied;
   }
 
-  bool blocksContentHits(Axis a) {
-    final p = _data(a);
-    if (!p.blocksHits) return false;
-    if (p.motion != .fling) return p.motion == .drag;
-    return a == axis && _snap != null ||
-        !_allowsInteraction(p.velocity, overscroll: _outside(p) ? p.pixels - _bound(p, p.pixels) : null);
-  }
-
   bool deferWheelHover(Axis a, RenderBox viewport, Offset point) {
     final w = _data(a).wheel;
     if (w?.unwatch == null ||

@@ -17,6 +17,7 @@ import '../div/event/engin.dart' show DragEventDetails, EventEngin, EventInput, 
 import 'nested/chain.dart' show NestedScrollParent, NestedScrollChain, NestedScrollNode;
 import 'nested/scroll.dart' show nestedScrollNodeOf;
 import 'nested/delta_source.dart' show ScrollDeltaSource;
+import 'physics/clamp.dart' show ClampScrollPhysics;
 import 'physics/physics.dart';
 import 'refresh/refresher.dart' show Refresher, RefreshIndicatorStatus, RefreshSnapshot;
 import 'scrollbar/scrollbar.dart';
@@ -26,6 +27,7 @@ import 'viewports/virtual/internal/render.dart' show RenderVirtualItems;
 part 'internal/layout.dart';
 part 'internal/movement.dart';
 part 'internal/input.dart';
+part 'internal/interaction.dart';
 part 'internal/smooth_pointer_scroll.dart';
 part 'internal/overscroll.dart';
 part 'physics/motion.dart';

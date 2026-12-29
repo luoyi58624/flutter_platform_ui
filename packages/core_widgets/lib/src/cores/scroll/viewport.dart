@@ -10,7 +10,7 @@ import '../selection/core/boundary.dart' show SelectionGeometryObserver, Selecti
 import 'viewports/virtual/internal/segment_index.dart';
 import 'viewports/virtual/internal/render.dart' show ItemRenderBoundary, RenderVirtualItems;
 import 'viewports/virtual/internal/layout.dart' show VirtualConstraints, VirtualSegment;
-import 'scroll.dart' show ScrollState, ScrollLayout;
+import 'scroll.dart' show ScrollState, ScrollLayout, ScrollInteractionPolicy;
 
 part 'viewports/base.dart';
 part 'viewports/custom.dart';
@@ -261,12 +261,15 @@ mixin _ScrollViewportMixin on RenderBox implements ScrollViewport, SelectionItem
   /// 拖动时新指针只命中视口。平滑滚轮只截短帧尾命中路径，让旧行退出且不逐行进入。
   @override
   bool hitTest(BoxHitTestResult result, {required Offset position}) {
-    if (state.blocksContentHits(axis)) {
+    final interaction = state.interactionOn(axis);
+    if (interaction == .scrollOnly) {
       if (!size.contains(position)) return false;
     } else if (state.deferWheelHover(axis, this, position)) {
       result.add(HitTestEntry(const _WheelCursorHold()));
     } else {
-      return super.hitTest(result, position: position);
+      final hit = super.hitTest(result, position: position);
+      if (hit && interaction == .tapOnly) state.markTapOnly(result.path, this);
+      return hit;
     }
     result.add(BoxHitTestEntry(this, position));
     return true;
