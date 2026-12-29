@@ -45,9 +45,11 @@ void main() {
     final [normal, filled] = tester.renderObjectList<RenderDiv>(buttons).toList();
     final classic = normal.committedResolvedStyle;
     expect(classic.textStyle.color, const Color(0xff007aff));
-    expect(classic.box.bgColor, isNull);
+    expect(classic.box.bgColor?.a ?? 0, 0);
+    expect(classic.box.border, isNull);
     expect(classic.box.backdropFilter, isNull);
     expect(filled.committedResolvedStyle.box.bgColor, classic.textStyle.color);
+    expect(filled.committedResolvedStyle.box.border, isNull);
     expect(filled.committedResolvedStyle.box.borderRadius, BorderRadius.circular(12));
     expect(filled.size.height, 44);
 
@@ -57,6 +59,7 @@ void main() {
     for (final button in [normal, filled]) {
       final box = button.committedResolvedStyle.box;
       expect(box.borderRadius, BorderRadius.circular(999));
+      expect(box.border?.borderTop.borderColor, const Color(0x66ffffff));
       expect(box.backdropFilter?.blur, greaterThan(0));
       expect(box.bgColor!.a, lessThan(1));
     }

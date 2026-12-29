@@ -55,6 +55,22 @@ void main() {
     );
   });
 
+  testWidgets('从 Material 目录打开 iOS 示例时，按钮不继承目录的描边和底色', (tester) async {
+    await tester.pumpWidget(const ExampleGallery());
+    final gallery = tester.state<NavigatorState>(find.byType(Navigator));
+    gallery.pushNamed('/iosStart');
+    await tester.pumpAndSettle();
+    final filled = tester.renderObject<RenderDiv>(label('Clicks: 0').first);
+    expect(filled.committedResolvedStyle.box.bgColor, const Color(0xff007aff));
+    expect(filled.committedResolvedStyle.box.border, isNull);
+
+    gallery.pushReplacementNamed('/iosButtons');
+    await tester.pumpAndSettle();
+    final plain = tester.renderObject<RenderDiv>(label('Switch').first);
+    expect(plain.committedResolvedStyle.box.border, isNull);
+    expect(plain.committedResolvedStyle.box.bgColor?.a ?? 0, 0);
+  });
+
   testWidgets('Windows 切换外观只更新入口预设，保留输入框与导航器', (tester) async {
     await webPreview(tester, 'winAppearance');
     await tester.pumpAndSettle();

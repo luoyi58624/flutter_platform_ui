@@ -44,6 +44,9 @@ class CupertinoComponents extends Components {
             rounded: modern ? 999 : 12,
             fontSize: 17,
             iconSize: 20,
+            // 按钮主题逐字段合并，不能沿用外层品牌的底色和描边。
+            bgColor: const .new(0x00000000),
+            borderWidth: 0,
           ),
         },
         onDark: .new(
