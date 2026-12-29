@@ -34,7 +34,7 @@ class const ScrollAxes({super.key}) extends HookWidget {
             scrollAxis: null,
             children: [
               VirtualList.builder(
-                itemCount: 10000,
+                itemCount: 100,
                 itemExtent: 44,
                 itemBuilder: (context, i) => Row(
                   mainAxisSize: .min,

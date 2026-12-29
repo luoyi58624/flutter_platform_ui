@@ -112,6 +112,30 @@ void main() {
     expect(t.getTopLeft(cell), start - const Offset(96, 44));
   });
 
+  testWidgets('双轴示例斜拖两行，两条滑块都明显离开起点', (t) async {
+    await show(t, 'scrollAxes');
+    final view = find.byType(Scroll);
+    final size = t.getSize(view);
+    final drag = await t.startGesture(t.getCenter(view));
+    await drag.moveBy(const .new(-96, -88));
+    await t.pump();
+    await t.pump(const .new(milliseconds: 200));
+
+    // 按滑块实际绘制的矩形检查，避免触摸热区扩展到轨道起点。
+    final bars = t
+        .widgetList<CustomPaint>(find.byType(CustomPaint))
+        .map((w) => w.foregroundPainter)
+        .whereType<ScrollbarPainter>();
+    bool onThumb(Offset point) =>
+        bars.any((bar) => bar.hitTestOnlyThumbInteractive(point, .mouse));
+    expect(onThumb(.new(size.width - 2, 2)), isFalse);
+    expect(onThumb(.new(size.width - 2, 12)), isTrue);
+    expect(onThumb(.new(2, size.height - 2)), isFalse);
+    expect(onThumb(.new(30, size.height - 2)), isTrue);
+    await drag.up();
+    await t.pumpAndSettle();
+  });
+
   testWidgets('编辑器可以横移长行，换行模式保留刚刚写入的内容', (t) async {
     await show(t, 'scrollEditor');
     final editor = t.state<EditableState>(find.byType(Editable));
