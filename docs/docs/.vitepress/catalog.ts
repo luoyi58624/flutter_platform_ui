@@ -157,7 +157,7 @@ export const material: Section[] = [
       {
         text: '按钮、卡片与列表', link: '/material2_ui/basics',
         description: '选择份数，加入清单；用整行开关和独立操作做通知设置。',
-        keywords: 'M2Button M2ButtonGroup M2Theme ThemeType 局部主题色 M2IconButton M2Card M2Switch M2ListGroup M2ListTile M2Divider',
+        keywords: 'M2Button M2ButtonGroup M2Theme ThemeType 局部主题色 M2IconButton 波纹 withRipple M2RippleFace M2Card M2Switch M2ListGroup M2ListTile M2Divider',
       },
       {
         text: '表单与选项', link: '/material2_ui/forms',

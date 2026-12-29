@@ -121,6 +121,7 @@ const exampleIndex = [
   (id: 'm2Overlays', preview: Preview(name: 'Drawer and confirmation', group: 'Material 2', size: .new(640, 418)), build: m2Overlays),
   (id: 'm2Variants', preview: Preview(name: 'Button variants and semantic colors', group: 'Material 2', size: .new(640, 400)), build: m2Variants),
   (id: 'm2Save', preview: Preview(name: 'Loading, disabled and full-width buttons', group: 'Material 2', size: .new(640, 236)), build: m2Save),
+  (id: 'm2Ripple', preview: Preview(name: 'Tap the grey edges', group: 'Material 2', size: .new(640, 200)), build: m2Ripple),
   (id: 'm2Filters', preview: Preview(name: 'Style a live text sample with a multi-select group', group: 'Material 2', size: .new(640, 232)), build: m2Filters),
   (id: 'm2Cards', preview: Preview(name: 'Outlined, raised and selectable cards', group: 'Material 2', size: .new(640, 306)), build: m2Cards),
   (id: 'm2Fields', preview: Preview(name: 'Prefixes, password visibility and text limits', group: 'Material 2', size: .new(640, 380)), build: m2Fields),

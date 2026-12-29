@@ -257,6 +257,30 @@ void main() {
     }
   });
 
+  testWidgets('Ripple preview separates the hit area from the painted face', (
+    tester,
+  ) async {
+    await show(tester, 'm2Ripple');
+    final waves = find.byWidgetPredicate(
+      (w) => w is Div && w.style?.animation?.isNotEmpty == true,
+    );
+    final edges = label('Tap here');
+    expect(edges, findsNWidgets(4));
+    for (var i = 0; i < 4; i++) {
+      final press = await tester.startGesture(tester.getCenter(edges.at(i)));
+      await tester.pump();
+      expect(waves, i < 2 ? findsNothing : findsWidgets);
+      await press.up();
+      await tester.pumpAndSettle();
+    }
+    expect(label('Taps: 0'), findsOneWidget);
+    expect(label('Taps: 2'), findsOneWidget);
+    await tap(tester, 'Normal');
+    await tap(tester, 'Extended');
+    expect(label('Taps: 1'), findsOneWidget);
+    expect(label('Taps: 3'), findsOneWidget);
+  });
+
   testWidgets('Leaving a pending save does not update an unmounted preview', (
     tester,
   ) async {

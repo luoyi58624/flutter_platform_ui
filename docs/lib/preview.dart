@@ -99,6 +99,7 @@ import 'examples/material2_ui/picker.dart';
 import 'examples/material2_ui/progress.dart';
 import 'examples/material2_ui/quantity.dart';
 import 'examples/material2_ui/range.dart';
+import 'examples/material2_ui/ripple.dart';
 import 'examples/material2_ui/save.dart';
 import 'examples/material2_ui/schedule.dart';
 import 'examples/material2_ui/segments.dart';
@@ -843,6 +844,10 @@ Widget m2Variants() => const M2StartExample(child: M2VariantsExample());
   size: .new(640, 236),
 )
 Widget m2Save() => const M2StartExample(child: M2SaveExample());
+
+/// Button hit area and ripple bounds.
+@Preview(name: 'Tap the grey edges', group: 'Material 2', size: .new(640, 200))
+Widget m2Ripple() => const M2StartExample(child: M2RippleExample());
 
 /// Style a live text sample with a multi-select group.
 @Preview(

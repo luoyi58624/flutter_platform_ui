@@ -65,6 +65,42 @@ class BrandButton extends StatelessWidget {
 
 2. **复用有状态基类。** [M2Input](../../../packages/material2_ui/lib/src/components/form/input.dart) 继承 Input，定制 InputState 的外壳，保留输入法连接和定位选区的编辑器。不要再创建第二个控制器，也不要把外层 GlobalKey 和内层 GlobalKey 绑定到两个组件。若用纯组合，必须明确哪个节点持有可访问的状态。
 
+## 按钮波纹：哪些是使用场景，哪些是实现选择
+
+**没有需要普通按钮绕开 `.withRipple()` 的场景。** [扩展](../../../packages/material2_ui/lib/src/commons/ripple.dart)和按钮内部使用同一个波纹实现。给基础 `Button` 附加扩展就能保留布局、键盘、展开状态和读屏动作，见[直接附加扩展的回归](../../../packages/material2_ui/test/m2_button_test.dart#L107)。背景、边框、字色、圆角和阴影由按钮样式决定。
+
+| 操作 | 实际要解决的问题 | 由谁处理 |
+| --- | --- | --- |
+| [按住按钮外的灰边](../../docs/material2_ui/basics.md#tap-area) | 确认框需要 48 高的热区，但波纹只能铺满中间 36 高的按钮。只加高按钮，外观也会变高。 | [按钮](../../../packages/material2_ui/lib/src/components/basic/button.dart)在指定 `minTapHeight` 时分开接收输入和裁剪的区域。[边缘像素测试](../../../packages/material2_ui/test/button_press_test.dart#L47)从中心下方 23 处按下。 |
+| 点击后立刻进入加载 | 进度环和手指刚触发的波纹同时存在。如果让波纹盖在环上，环也被染色。 | `M2RippleFace` 改变前后顺序和余波颜色。按钮里的 `Stack` 让原文案占位、进度环居中，不负责定位波纹。[点击回归](../../../packages/material2_ui/test/button_contrast_test.dart#L102)对照 400 ms 仍有波纹和 560 ms 已消退两帧。 |
+| 鼠标先悬停再按住菜单项 | 直接叠同样强度的波纹，鼠标按住会比直接触摸更深。 | [M2RowInk](../../../packages/material2_ui/lib/src/commons/row_ink.dart)计算各状态所需的强度，借 `M2RippleFace` 把波纹放在文字下方，最后仍调用 `.withRipple()`。[像素测试](../../../packages/material2_ui/test/menu_surface_test.dart#L157)比较两种输入。 |
+| 按住筛选标签再松开，出现勾号 | 标签变宽，按下时记录的圆心和半径不再匹配新尺寸。 | [标签](../../../packages/material2_ui/lib/src/components/data/tag.dart)通过 `.withRipple(controller: …)` 接收外层按压；扩展内部的 `_RippleLayout` 按新边界[重算同一圈的位置和直径](../../../packages/material2_ui/test/tag_test.dart#L99)。这才是波纹定位问题，与 `M2RippleFace` 无关。 |
+
+### 设计参考与迁移时的问题
+
+旧项目的按钮外观最初参考 Android Material Components 1.12.0（`el@99b23fa0` 的 `MATERIAL2.md`），波纹时序按 Vuetify 逐帧对照（`el@c2727b49`）。`el@e30d9dc0` 的扩展已经能从触点扩散、沿圆角裁剪、跟随标签变宽和滑块移动。后续 `el@c0507922` 让禁用前的波纹自然淡出，`el@236d1b46` 分开释放交叠按压。到独立包 `el_platform_ui@a216dbb`，按钮仍然只调用 `.withRipple()`。
+
+迁移时新增的 `protect` 和 `M2RippleFace` 来自本项目的两项对比度检查，并非上述设计参考要求的结构：
+
+- **文字与描边按钮**：[暗色主题下的最低对比度曾为 2.37:1](./quality-pass.md#L19)。文字和波纹同色，按住时底色更接近字色。为达到当时自定的 4.5:1 目标，`37707fab` 用 `protect` 排除显式颜色和交互样式，对其余按钮预估 4% 悬停和 8% 波纹的叠色，必要时改字色。实心按钮另用亮度阈值选黑白，导致部分 `success` 按钮显示黑字。`da25d96b` 已移除这套按钮取色干预，恢复实心语义按钮按 `bgColor.isDark` 选字色、文字和描边按钮沿用语义色。
+- **点击后立即加载**：[暗色示例在点击后 400 ms 的环与底色对比度从 2.49:1 变为 4.04:1](./quality-pass.md#L40)。当时同时改了禁用底色的切换时机和余波的绘制顺序。这个记录不能单独归功于 `M2RippleFace`，也不是对旧扩展的对照测试。
+
+### 对照：只改绘制顺序有用吗？
+
+以 `da25d96b` 的[点击加载测试](../../../packages/material2_ui/test/button_contrast_test.dart#L70)为准，固定按钮样式、底色、环色和切换时机。点击后 400 ms 取环上最实的像素与环中心底色计算对比度。前三列都用 `Button(...).withRipple()`，分别传原内容、加载时设 `Positioned.relative(zIndex: 1)` 的内容、带 `M2RippleFace(waveColor: busy?.wave)` 的内容。
+
+| 暗色卡片上的按钮 | 默认扩展 | 只让环在上方 | 环在上方并调整余波色 | 当前 M2Button |
+| --- | ---: | ---: | ---: | ---: |
+| 实心 | 2.49:1 | 4.04:1 | 4.04:1 | 4.04:1 |
+| 文字 | 2.72:1 | 2.70:1 | 4.16:1 | 4.16:1 |
+
+[实心按钮对照图](../../docs/material2_ui/basics.md#ripple)来自前两列。实心按钮只调层级就够了；这颗文字按钮还要调整余波色。最后两列的实心和文字按钮截图分别完全一致。这个对照验证的是图层和颜色，不是旧版与新版的性能或视觉排名。
+
+### 为什么源码从扩展改成了 builder
+
+- **重复构造的来源**：`37707fab` 先写 `Button(...).withRipple()`，扩展里又为 `view is Button` 构造一次 `Button`。这是迁移引入的重复构造，不是原扩展的限制，也不是两次点击。`8d17d9a8` 又把确认框的热区布局放进了这个分支。
+- **后续优化**：`67a93dd6` 改为先装饰事件和内容，再通过 builder 构造一次按钮。波纹出现、淡出和移除时只更新内容层。[回归](../../../packages/material2_ui/test/m2_button_test.dart#L134)验证了按钮实例不变，没有比较原扩展和 builder 的耗时。这不是普通按钮新增的视觉能力。
+
 ## 应用验收：只依赖品牌入口
 
 以下片段放在已有 WidgetsApp 的页面内；`model` 由页面 State 长期持有，不在 build 中重建。若同时导入 Flutter 的 TableCell、TableRow 等同名类型，给品牌入口加别名。宿主应启用 `uses-material-design: true`。
