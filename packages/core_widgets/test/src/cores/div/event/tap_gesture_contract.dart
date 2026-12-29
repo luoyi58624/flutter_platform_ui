@@ -551,7 +551,7 @@ void main() {
     });
   });
 
-  group('pressVisible 显式关闭触摸保留时立即恢复', () {
+  group('pressVisible 只控制视觉反馈，不延迟点击', () {
     testWidgets('initial pressVisible is false', (tester) async {
       await pumpEventDiv(
         tester,
@@ -564,26 +564,23 @@ void main() {
       expect(EventEngin.of(box)!.pressVisible, isFalse);
     });
 
-    testWidgets('PointerDown flips pressVisible true, PointerUp 立即 false', (tester) async {
-      // 显式关闭轻触保留后仍支持立即进入、立即退出。
+    testWidgets('普通触摸立即反馈，按住后抬手立即恢复', (tester) async {
       await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
-          event: .new(
-            config: EventConfig(delayTouchUp: Duration.zero),
-            onTap: (_) {},
-          ),
+          event: .new(onTap: (_) {}),
         ),
       );
       final box = tester.renderObject<RenderBox>(find.byType(Div));
       final dispatcher = EventEngin.of(box)!;
       final gesture = await tester.startGesture(const Offset(20, 20));
-      await tester.pump();
+      expect(dispatcher.pressVisible, isTrue);
+      await tester.pump(kPressTimeout);
       expect(dispatcher.pressVisible, isTrue);
       await gesture.up();
       await tester.pump();
-      expect(dispatcher.pressVisible, isFalse, reason: 'delayTouchUp 为零时在 PointerUp 立即 false');
+      expect(dispatcher.pressVisible, isFalse);
     });
 
     testWidgets('onTap fires immediately on PointerUp regardless of active release delay', (tester) async {
@@ -634,23 +631,19 @@ void main() {
       expect(upTime!, Duration.zero);
     });
 
-    testWidgets('rapid double tap: every press flips pressVisible true / false', (tester) async {
-      // 关闭轻触保留时，每次按下与抬起都立即翻转。
+    testWidgets('鼠标连续点击时每次按下与抬起都立即切换反馈', (tester) async {
       await pumpEventDiv(
         tester,
         Div(
           style: eventTestDefaultStyle,
-          event: .new(
-            config: EventConfig(delayTouchUp: Duration.zero),
-            onTap: (_) {},
-          ),
+          event: .new(onTap: (_) {}),
         ),
       );
       final box = tester.renderObject<RenderBox>(find.byType(Div));
       final dispatcher = EventEngin.of(box)!;
 
       // Tap 1
-      var gesture = await tester.startGesture(const Offset(20, 20));
+      final gesture = await tester.startGesture(const .new(20, 20), kind: .mouse);
       await tester.pump();
       expect(dispatcher.pressVisible, isTrue);
       await gesture.up();
@@ -658,12 +651,13 @@ void main() {
       expect(dispatcher.pressVisible, isFalse);
 
       // Tap 2（紧跟其后，没有 release window）
-      gesture = await tester.startGesture(const Offset(20, 20));
+      await gesture.down(const .new(20, 20));
       await tester.pump();
       expect(dispatcher.pressVisible, isTrue, reason: 'click 2 down 必须重新触发 active true');
       await gesture.up();
       await tester.pump();
       expect(dispatcher.pressVisible, isFalse);
+      await gesture.removePointer();
     });
   });
 

@@ -333,9 +333,7 @@ void main() {
       final calls = <String>[];
       final parent = Event(onTapUp: (_) => calls.add('up'), onTap: (_) => calls.add('tap'));
       host.rootDispatcher.onTapChanged = (_) => calls.add('pressed');
-      host.rootDispatcher.event = removeSelf
-          ? parent
-          : Event(config: EventConfig(delayTouchDown: Duration(milliseconds: 50)));
+      host.rootDispatcher.event = removeSelf ? parent : const .new();
       host.leafDispatcher.event = Event(
         onTapDown: (event) {
           event.stopPropagation();

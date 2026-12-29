@@ -4,7 +4,6 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/rendering.dart' show RenderFlex;
 
-import '../../events/event.dart';
 import '../../foundation/viewport_bounds.dart';
 import '../../styles/menu.dart';
 import '../../styles/menu/platform.dart';
@@ -145,12 +144,7 @@ class _FloatingToolbarState extends State<FloatingToolbar> {
       final button = Div(
         disabled: run == null,
         style: style,
-        event: run == null
-            ? null
-            : Event(
-                config: EventConfig(delayTouchUp: _touch ? Duration.zero : null),
-                onTap: (_) => invoke(),
-              ),
+        event: run == null ? null : .new(onTap: (_) => invoke()),
         semantics: Semantics(
           container: true,
           mergeDescendants: true,
@@ -503,12 +497,7 @@ class _OverflowState extends State<_Overflow> with SingleTickerProviderStateMixi
                       if (_touch)
                         // 弹层外的第一次点击只收回本层，不能落到主栏或下面的正文。
                         Positioned.fill(
-                          child: Div(
-                            event: .new(
-                              config: const .new(delayTouchUp: .zero),
-                              onTap: (_) => hide(),
-                            ),
-                          ),
+                          child: Div(event: .new(onTap: (_) => hide())),
                         ),
                       Positioned(
                         left: left,

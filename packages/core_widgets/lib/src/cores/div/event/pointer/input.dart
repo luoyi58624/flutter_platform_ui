@@ -131,6 +131,22 @@ abstract final class EventInput {
   /// 滚动活动只能在当前信号的同步回调内消费余量。
   static PointerEventDetails? activeSignal(PointerSignalEvent event) => EventEngin._current(event);
 
+  /// 在 DragDown 协商中声明滚动边界。命中顺序由内向外，嵌套视口只更新最外层边界。
+  static void deferChildPress(DragEventDetails down) {
+    final source = down._source;
+    if (source == null || down.pointerEvent.kind != .touch) return;
+    final route = _Route.byPointer(down.pointer);
+    if (route == null || !route._feedback || !identical(route.down, down.pointerEvent)) return;
+    (route._prepress ??= _Prepress(route)).boundary = source;
+  }
+
+  /// 滑选组中跟手的操作只在手指按住时显示反馈，不影响同一路线上的其他节点。
+  static void trackTouchPress(PointerEventDetails down, RenderBox item) {
+    if (down._source == null || down._input.kind != .touch) return;
+    final route = _Route.byPointer(down.pointer);
+    if (route != null && identical(route.down, down._input)) route._directPress = item;
+  }
+
   /// 只返回信号是否被消费；停止传播不等于拒绝平台默认动作。
   static bool dispatch(PointerEvent input, Iterable<HitTestEntry>? path) => _dispatch(input, path, const []);
 

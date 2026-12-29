@@ -20,6 +20,7 @@ part 'pointer/input.dart';
 part 'pointer/observer.dart';
 part 'pointer/route.dart';
 part 'relay/ownership.dart';
+part 'tap/feedback.dart';
 part 'tap/tap.dart';
 part 'drag/drag.dart';
 part 'multi/scale.dart';
@@ -340,9 +341,6 @@ final class EventEngin {
   double get _longPressCancelDistance =>
       _e.config?.longPressCancelDistance ?? Event.defaultConfig.longPressCancelDistance ?? kTouchSlop;
   double? get _tapCancelDistance => _e.config?.tapCancelDistance ?? Event.defaultConfig.tapCancelDistance;
-  Duration get _delayTouchDown => _e.config?.delayTouchDown ?? Event.defaultConfig.delayTouchDown ?? Duration.zero;
-  Duration get _delayTouchUp =>
-      _e.config?.delayTouchUp ?? Event.defaultConfig.delayTouchUp ?? const Duration(milliseconds: 100);
   Duration get _keyRepeatInterval =>
       _e.config?.keyRepeatInterval ?? Event.defaultConfig.keyRepeatInterval ?? const Duration(milliseconds: 100);
   double? get _dragStartDistance => _e.config?.dragStartDistance ?? Event.defaultConfig.dragStartDistance;
@@ -357,7 +355,7 @@ final class EventEngin {
   }
 
   /// 当前指针是否仍然按下，不含释放后的视觉保持时间。
-  bool get pressed => _pressed != null;
+  bool get pressed => _pressed != null && _pressState?.pending?.route._ended != true;
 
   /// 当前是否处于拖动中。
   bool get dragging => _drag != null;
@@ -365,7 +363,7 @@ final class EventEngin {
   /// 当前是否处于缩放中。
   bool get scaling => _scaleState?.active ?? false;
 
-  /// 指针或键盘是否处于按压状态。
+  /// 当前是否显示按压反馈。滚动区内的触摸可先按下再显示，轻点时反馈可延续到松手后。
   bool get pressVisible => !_detached && ((_pressState?.shown ?? false) || (_keyboard?.held?.isNotEmpty ?? false));
 
   /// 当前按在本节点上的指针数量。

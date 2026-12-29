@@ -130,7 +130,6 @@ extension _SelectPanel<T extends Object> on SelectState<T> {
       disabled: state.disabled,
       style: style,
       event: Event(
-        config: EventConfig(delayTouchUp: Duration.zero),
         onTap: (_) => choose(option.value),
         onPointerHover: (_) {
           if (!state.disabled && _active != index) {

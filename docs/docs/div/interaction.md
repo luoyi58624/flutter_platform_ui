@@ -62,7 +62,7 @@ Div(
 
 </flutter-preview>
 
-- `Style.onTap`：按住时的样式，松手就恢复。
+- `Style.onTap`：短暂的按压反馈。在[可滚动列表](../event/input#press)里，手指起滑不会立即点亮按钮，快速轻点会在松手时短暂显示。
 - `Event.onTap`：确认点击后执行，这里用它改变 `following`。
 - `Style.onSelected`：只要 `selected` 为 `true` 就生效。
 

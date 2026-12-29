@@ -281,12 +281,6 @@ void main() {
         'tapCancelDistance': event.copyWith(
           config: (event.config ?? const EventConfig()).copyWith(tapCancelDistance: 20),
         ),
-        'delayTouchDown': event.copyWith(
-          config: (event.config ?? const EventConfig()).copyWith(delayTouchDown: Duration(milliseconds: 50)),
-        ),
-        'delayTouchUp': event.copyWith(
-          config: (event.config ?? const EventConfig()).copyWith(delayTouchUp: Duration(milliseconds: 200)),
-        ),
         'keyboardActivation': event.copyWith(
           config: (event.config ?? const EventConfig()).copyWith(keyboardActivation: KeyboardActivation.button),
         ),

@@ -1,4 +1,5 @@
-import 'package:core_widgets/cores.dart' show Div, Scroll, ScrollScope;
+import 'package:core_widgets/cores.dart'
+    show Div, EventEngin, Scroll, ScrollScope;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:docs/examples/scroll/physics.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -39,9 +40,17 @@ void main() {
       expect(axes[i].main.velocity, inExclusiveRange(0, 240));
       final row = find.descendant(of: list, matching: rows).hitTestable().first;
       final label = t.widget<Div>(row).child;
-      await t.tap(row);
-      await t.pumpAndSettle();
+      final input = EventEngin.of(t.renderObject(row))!;
+      final finger = await t.startGesture(t.getCenter(row));
+      await t.pump(const .new(milliseconds: 50));
+      expect(input.pressed, isTrue);
+      expect(input.pressVisible, isFalse);
+      await finger.up();
+      await t.pump();
       expect(t.widget<Div>(row).child, '已选$label');
+      expect(input.pressVisible, isTrue);
+      await t.pump(const .new(milliseconds: 64));
+      expect(input.pressVisible, isFalse);
     }
   });
 }

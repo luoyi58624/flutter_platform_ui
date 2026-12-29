@@ -4,7 +4,7 @@ import 'package:example/main.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('首页静止时抽屉卡片立即响应，拉伸回缩中连续下拉不再命中卡片', (tester) async {
+  testWidgets('首页抽屉卡片静止起滑不闪色，拉伸回缩中连续下拉不命中卡片', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const .new(380, 834);
     addTearDown(tester.view.reset);
@@ -24,8 +24,8 @@ void main() {
         expect(card.hitTestable(), findsNothing);
       }
       final drag = await tester.startGesture(point);
-      await tester.pump();
-      expect(box.committedResolvedStyle.box.bgColor, i == 0 ? isNot(initial) : equals(initial));
+      await tester.pump(const .new(milliseconds: 32));
+      expect(box.committedResolvedStyle.box.bgColor, initial);
       await drag.moveBy(const .new(0, 36));
       await drag.moveBy(const .new(0, 90));
       await tester.pump();

@@ -9,7 +9,7 @@ extension StyleTapExt on Style {
   /// 将按压透明度设为 [opacity]，默认立即淡化并用 200ms 恢复。
   ///
   /// 保留显式字段过渡，仅有 [Transition.all] 时追加淡化过渡。
-  /// 触摸反馈保持时间仍由事件配置决定。
+  /// 滚动区内的触摸由事件引擎自动区分点击与起滑。
   /// [duration] 和 [curve] 仅控制松开后的恢复动画。
   Style withTapFade({
     double opacity = 0.2,

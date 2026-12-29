@@ -59,49 +59,6 @@ extension _TapEvents on EventEngin {
     return hitBoundsContainsGlobal?.call(global) ??
         (Offset.zero & _render.size).contains(_render.globalToLocal(global));
   }
-
-  /// 显示延迟与最短反馈时长都从按下开始；鼠标、笔和零延迟不创建计时器。
-  void _press(PointerDownEvent down) {
-    if (_pressed != null || down.buttons != kPrimaryButton) return;
-    final state = _pressState ??= _PressState();
-    state.pointer = down.pointer;
-    final touch = down.kind == PointerDeviceKind.touch;
-    state.pressTimer?.cancel();
-    state.holdTimer?.cancel();
-    final delay = touch ? _delayTouchDown : Duration.zero;
-    final hold = touch ? _delayTouchUp : Duration.zero;
-    state.holdTimer = hold > Duration.zero ? Timer(hold, () => state.pointer == null ? _show(false) : null) : null;
-    state.pressTimer = delay > Duration.zero ? Timer(delay, () => _show(true)) : null;
-    if (state.pressTimer == null) _show(true);
-  }
-
-  /// 触摸确认点击时保留最短反馈时长，反馈结束立即释放按压状态。
-  void _release({bool tapped = false}) {
-    final state = _pressState;
-    if (state == null || state.pointer == null) return;
-    state.pointer = null;
-    if (tapped && state.shown && state.holdTimer?.isActive == true) {
-      // 按下期间沿活跃路线即可取消。只有松手后确实还在显示的反馈才登记。
-      EventEngin._retaining.add(this);
-      state.pressTimer?.cancel();
-      return;
-    }
-    _show(false);
-  }
-
-  void _show(bool value) {
-    final state = _pressState;
-    if (state == null) return;
-    final changed = state.shown != value;
-    state.shown = value;
-    if (!value && state.pointer == null) {
-      state.pressTimer?.cancel();
-      state.holdTimer?.cancel();
-      _pressState = null;
-      _settle();
-    }
-    if (changed) onTapChanged?.call(pressVisible);
-  }
 }
 
 /// 一次按下的配对释放、点击资格和暂时出界彼此独立；不再为每种资格复制命中路径。
@@ -186,7 +143,7 @@ final class _RouteTaps extends _TapTarget {
         if (candidate) reseed(host, true);
         if (_primary && (candidate || host.onTapChanged != null)) {
           if (!candidate) route._feedback = true;
-          host._press(input);
+          host._press(route, i);
         }
         if (!candidate || !host._live || !eligible(host)) continue;
         if (_primary && host._shape.maxTaps > 1) _multiple = true;
@@ -198,8 +155,10 @@ final class _RouteTaps extends _TapTarget {
         }
       } else {
         if (!paired(host)) continue;
-        if (host._pressed == route.pointer) {
-          host._release(tapped: true);
+        // TapUp 回调仍可取消自己或截断祖先，未显示的预按压等整条路径确认后再结算。
+        if (host._pressed == route.pointer && host._pressState?.pending == null) {
+          // 已亮起的普通触摸仍按原来的最短时长收尾，换监听不会让它提前消失。
+          host._release(tapped: !flung);
           if (!host._live || !paired(host)) continue;
         }
       }
@@ -217,6 +176,7 @@ final class _RouteTaps extends _TapTarget {
       }
       previous = details;
     }
+    if (!pressing) route._finishFeedback(tapped: !flung);
     if (flung || route._closed) return;
     _confirmed = !pressing;
     if (_multiple) _multi(path, input);
@@ -326,7 +286,7 @@ final class _RouteTaps extends _TapTarget {
       } else if (stop >= 0) {
         route.exclusive(path[stop]);
       } else {
-        cancelAll();
+        route._cancelTaps();
       }
     }
 
@@ -355,10 +315,8 @@ final class _RouteTaps extends _TapTarget {
     final inside = host._contains(route.position);
     if (inside != slot.outside || !_canReenter(host, event)) return;
     slot.outside = !inside;
-    if (host._pressed == route.pointer) {
-      host._pressState?.pressTimer?.cancel();
-      host._show(inside);
-    }
+    // 预按压期间移回也不能提前点亮，仍沿用本次按下的截止时间。
+    if (host._pressed == route.pointer && host._pressState?.pending == null) host._show(inside);
     if (!inside) return host._invoke(host._event?.onTapCancel, event);
     if (host._event?.onTapDown == null || !_canReenter(host, event)) return;
     final path = route.hosts;
@@ -388,22 +346,6 @@ final class _RouteTaps extends _TapTarget {
     if (host._pressed == route.pointer) host._release();
     if (_primary && !slot.outside) host._invoke(host._event?.onTapCancel, route.last);
   }
-
-  void cancelAll() {
-    stopLongPress();
-    for (final host in route.hosts) {
-      cancel(host);
-    }
-  }
-}
-
-/// 一次指针按压及其最短反馈时长。
-final class _PressState {
-  _PressState() : assert(++BenchmarkProbe.eventPressStateInstantiateCount > 0);
-
-  int? pointer;
-  bool shown = false;
-  Timer? pressTimer, holdTimer;
 }
 
 /// 仅双击或三击监听跨按下保留的历史。

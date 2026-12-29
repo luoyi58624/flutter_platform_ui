@@ -34,6 +34,8 @@ final class _Route {
   Map<EventEngin, Matrix4?>? _entries;
   _RouteTaps? _taps;
   _RouteDrags? _drags;
+  _Prepress? _prepress;
+  RenderBox? _directPress;
   Set<EventEngin>? _scales;
   // 独占仅作用于本指针。已收到取消或没收到按下的宿主不能再收到第二次取消。
   EventEngin? _owner;
@@ -139,8 +141,14 @@ final class _Route {
       if (kIsWeb && input.buttons == kSecondaryButton) WebContextMenu.suppress();
       (_taps ??= _RouteTaps(this)).pair(input);
     } else if (_feedback && input is PointerDownEvent) {
-      for (final host in hosts) {
-        if (host.onTapChanged != null && host._drag == null && _allowsRaw(host)) host._press(input);
+      final path = hosts;
+      for (var i = 0; i < path.length; i++) {
+        final host = path[i];
+        if (_closed) return;
+        if (!identical(path, hosts) && !host._belongs(this)) continue;
+        if (host.onTapChanged != null && host._drag == null && host._live && _allowsRaw(host)) {
+          host._press(this, i);
+        }
       }
     }
     if (scaling) _beginScales(live);
@@ -219,18 +227,13 @@ final class _Route {
     if (_closed) return;
     final up = event is PointerUpEvent;
     if (up) _taps?.settle(event);
-    // 点击候选随 TapUp 或取消释放；只有另挂了按压反馈的宿主才需要额外收尾。
-    if (_feedback) {
-      for (final host in hosts) {
-        if (_closed) return;
-        if (host._pressed == pointer && _taps?.paired(host) != true) {
-          host._release(tapped: up && !host._shape.gesture);
-        }
-      }
-    }
-    if (up) {
-      final flung = _drags?.fling(event, velocity) ?? false;
-      _taps?.pair(event, flung: flung);
+    if (_closed) return;
+    // 短促轻扫可能直到抬手才被认领，纯样式也必须等它判定完再补亮。
+    final flung = up && (_drags?.fling(event, velocity) ?? false);
+    if (up && _taps != null) {
+      _taps!.pair(event, flung: flung);
+    } else {
+      _finishFeedback(tapped: up && !flung);
     }
     if (_scales != null) _finishScales(event);
   }
@@ -286,7 +289,7 @@ final class _Route {
   /// 缩放或长按接管路线，保留自身 tapUp。双指未截断传播时，允许外层缩放继续参与。
   void exclusive(EventEngin owner, {bool keepScale = false, List<EventEngin>? outside}) {
     final targets = outside ?? hosts.skip(hosts.indexOf(owner) + 1).toList();
-    _taps?.cancelAll();
+    _cancelTaps();
     _drags?.exclude(targets);
     for (final host in targets) {
       _taps?.drop(host);
@@ -295,15 +298,23 @@ final class _Route {
     }
   }
 
+  /// 手势接管时连同没有业务点击的纯按压样式一起撤销。
+  void _cancelTaps() {
+    if (_taps == null && !_feedback) return;
+    _taps?.stopLongPress();
+    for (final host in hosts) {
+      if (_closed) return;
+      _taps?.cancel(host);
+      if (_closed) return;
+      if (host._pressed == pointer) host._release();
+    }
+  }
+
   /// 取消本路线的全部派生手势，宿主仍接收原始事件。
   void cancel() {
     _drags?.cancel();
     if (_scales != null) _finishScales(null);
-    _taps?.cancelAll();
-    for (final host in hosts) {
-      if (_closed) return;
-      if (host._pressed == pointer) host._release();
-    }
+    _cancelTaps();
   }
 
   /// 统一退出本次交互。原始输入也中断时，只通知实际参与过的宿主一次。
@@ -373,6 +384,7 @@ final class _Route {
   void close() {
     if (_closed) return;
     _closed = true;
+    _prepress?.timer?.cancel();
     if (down.kind == .mouse) DragPointerLock.endRoute(this);
     _taps?.stopLongPress();
     for (final host in hosts) {

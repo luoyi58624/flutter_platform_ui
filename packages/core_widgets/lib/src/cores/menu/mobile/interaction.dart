@@ -97,7 +97,7 @@ class _MobileMenu extends _MenuInteraction {
 
   @override
   Event rowEvent(int index, bool branch, _Activate activate) => Event(
-    config: EventConfig(keyboardActivation: .enter, delayTouchUp: widget.touchSelection ? Duration.zero : null),
+    config: const .new(keyboardActivation: .enter),
     onKeyDown: (e) => menu._onRowKey(e, branch, activate),
     onTap: (e) => activate(
       enter: e.keyEvent != null
@@ -142,10 +142,7 @@ class _MobileMenu extends _MenuInteraction {
           expanded: true,
           onTap: back,
         ),
-        event: Event(
-          config: const EventConfig(delayTouchUp: Duration.zero),
-          onTap: (_) => back(),
-        ),
+        event: .new(onTap: (_) => back()),
         child: content,
       ),
     );

@@ -11,7 +11,9 @@ void main() {
     final article = await tester.runAsync(SelectionPage.loadArticle);
     await tester.pumpWidget(const MainApp());
     await tester.pumpAndSettle();
-    await tester.tap(find.byWidgetPredicate((w) => w is Div && w.child == '长文本选中'));
+    final entry = find.byWidgetPredicate((w) => w is Div && w.child == '长文本选中');
+    await ScrollScope.reveal(tester.element(entry));
+    await tester.tap(entry);
     await tester.pumpAndSettle();
     final body = find.descendant(of: find.byType(DocsSelection), matching: find.byType(Text)).first;
     expect(Localizations.localeOf(tester.element(body)).languageCode, 'zh');

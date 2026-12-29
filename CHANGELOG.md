@@ -1,5 +1,6 @@
 ## 未发布
 
+- **破坏性变更**：移除 `EventConfig.delayTouchDown` 和 `delayTouchUp`。删除构造或 `copyWith` 中的这两个参数即可。可拖动的 `Scroll` 自动推迟子项的触摸按压反馈，轻点仍在松手时确认，滑选由 `TouchActionScope` 管理。[按压反馈](docs/docs/event/input.md#press)
 - **破坏性变更**：`DivElement` 负责组件的样式、交互与继承。删除 `RenderDiv(style: …, event: …)`、`DivRenderObserver`、`DivStyleBinding`；手工渲染改用 `RenderDiv.resolved(frame)` 与 `applyStyle`，组件状态改从 `Div.of(context).element` 读取。[迁移示例](docs/plans/style-engin/migration.md)
 - **破坏性变更**：`Divider` 直接继承 `Div`。`Divider.line()` 改为 `Divider()`，默认只绘制一条细线。需要原有留白时显式传入 `size: 24`。
 - **破坏性变更**：移除独立的 `base_widgets` 包。基础版 `Button`、`Card` 等改从 `package:core_widgets/base_widgets.dart` 导入，组件名和 Material 入口不变。

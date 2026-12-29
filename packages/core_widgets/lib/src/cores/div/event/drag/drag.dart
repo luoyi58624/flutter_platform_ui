@@ -342,7 +342,7 @@ final class _RouteDrags {
       // 不能因抬手时总位移转向而补发另一轴；自由拖拽仍使用完整位移。
       final axis = lockedAxis ?? _Drag.intent(offset);
       if (!host._shape.acceptsDrag(axis) || offset.distance <= (host._tapCancelDistance ?? 10) / 2) continue;
-      if (!flung) route._taps?.cancelAll();
+      if (!flung) route._cancelTaps();
       flung = true;
       if (_slots[host] != drag) continue;
       if (!host._shape.pan) drag.axis = lockedAxis ??= axis;

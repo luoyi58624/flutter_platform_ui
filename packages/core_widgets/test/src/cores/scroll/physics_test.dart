@@ -124,10 +124,13 @@ void main() {
       (400.0, 560, inExclusiveRange(-400, -240), true),
     ]) {
       var downs = 0, taps = 0;
+      final key = UniqueKey();
       final driver = await mount(
         tester,
         physics: ClampScrollPhysics(interactionVelocity: limit),
         row: Div(
+          key: key,
+          style: const .new(onTap: .new(opacity: .5)),
           event: .new(onPointerDown: (_) => downs++, onTap: (_) => taps++),
         ),
       );
@@ -141,6 +144,10 @@ void main() {
       downs = 0;
       final finger = await tester.startGesture(tester.getCenter(view));
       expect(downs, hit ? 1 : 0);
+      final card = EventEngin.of(tester.renderObject(find.byKey(key)))!;
+      expect(card.pressed, hit);
+      await tester.pump(const .new(milliseconds: 50));
+      expect(card.pressVisible, isFalse, reason: '减速阶段能命中，但还不能确认是点击');
       if (hit) {
         await finger.moveBy(const .new(0, -40));
         await finger.moveBy(const .new(0, -60));
@@ -148,6 +155,8 @@ void main() {
       }
       await finger.up();
       expect(taps, 0);
+      await tester.pump(const .new(milliseconds: 120));
+      expect(card.pressVisible, isFalse, reason: '接着拖不能补亮');
     }
   });
 

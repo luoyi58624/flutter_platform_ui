@@ -43,7 +43,7 @@ void notifyFocusChanged(
 | `bool get pressed` | 当前指针是否仍然按下，不含释放后的视觉保持时间。 |
 | `bool get dragging` | 当前是否处于拖动中。 |
 | `bool get scaling` | 当前是否处于缩放中。 |
-| `bool get pressVisible` | 指针或键盘是否处于按压状态。 |
+| `bool get pressVisible` | 当前是否显示按压反馈。滚动区内的触摸可先按下再显示，轻点时反馈可延续到松手后。 |
 | `int get pointerCount` | 当前按在本节点上的指针数量。 |
 | `set event(Event? value)` | 更新当前声明；传 null 取消在途输入。 |
 | `set disabled(bool value)` | 禁用时取消当前交互，重新启用后接收新输入。 |

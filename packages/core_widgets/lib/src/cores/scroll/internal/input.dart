@@ -164,6 +164,8 @@ final class _ScrollInput {
       return;
     }
     if (_down != null || (!_main.acceptsInput && !(_horizontal?.acceptsInput ?? false))) return;
+    // 只有实际接收这次拖动的视口才让内容预按压。停下惯性并不等于确认点击。
+    EventInput.deferChildPress(e);
     final alone = !e.hasGesturePeers;
     if (alone) {
       e.setDragStartDistance(0);

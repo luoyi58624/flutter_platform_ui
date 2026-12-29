@@ -22,7 +22,7 @@ void main() {
                 key: ValueKey(i),
                 enabled: i != 2,
                 child: Div(
-                  style: const Style(width: 64, height: 44),
+                  style: const .new(width: 64, height: 44, onTap: .new(opacity: .5)),
                   event: Event(onTap: (_) => calls.add(i)),
                 ),
               ),
@@ -31,6 +31,19 @@ void main() {
       ),
     ),
   );
+
+  testWidgets('无需按键单独配置，滑选组的按压跟手且松手即恢复', (tester) async {
+    final calls = <int>[];
+    await tester.pumpWidget(actions(calls));
+    final item = find.descendant(of: find.byKey(const ValueKey(0)), matching: find.byType(Div));
+    final input = EventEngin.of(tester.renderObject(item))!;
+    final gesture = await tester.startGesture(tester.getCenter(item));
+    expect(input.pressVisible, isTrue);
+    await gesture.up();
+    expect(calls, [0]);
+    expect(input.pressVisible, isFalse);
+    expect(input.debugRetainedStates, isEmpty);
+  });
 
   testWidgets('同组滑选只在松手时执行当前项一次', (tester) async {
     final calls = <int>[];

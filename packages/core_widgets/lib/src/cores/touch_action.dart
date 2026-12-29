@@ -8,6 +8,7 @@ import '../../flutter_widgets.dart';
 import '../foundation/haptics.dart';
 import '../events/event.dart';
 import 'div/event/index.dart';
+import 'div/event/engin.dart' show EventInput;
 import 'div/index.dart' show Div;
 import 'div/element/element.dart' show DivElement, DivInput;
 import 'scroll/position.dart';
@@ -154,6 +155,11 @@ class _TouchActionState extends State<TouchActionScope> with SingleTickerProvide
     if (_origin == null) return;
     _pointer = event;
     _waitForHold = _scrollPosition != null;
+    // 可滚动时先由视口区分轻点与起滑，长按接管后才由滑选组直接切换样式。
+    if (!_waitForHold) {
+      final item = _origin?._item;
+      if (item != null) EventInput.trackTouchPress(details, item.renderObject);
+    }
   }
 
   /// 滚动先于长按认领时会收到原始取消；无效起点、其他触点不能触发默认长按独占。
@@ -270,11 +276,10 @@ class _TouchActionState extends State<TouchActionScope> with SingleTickerProvide
     child: Div(
       event: Event(
         behavior: .deferToChild,
-        config: const EventConfig(
+        config: const .new(
           longPressDelay: kLongPressTimeout,
           longPressDevices: {.touch, .stylus},
           longPressCancelDistance: kTouchSlop,
-          delayTouchUp: Duration.zero,
         ),
         onPointerDown: _down,
         onPointerMove: _move,
