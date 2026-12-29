@@ -12,6 +12,19 @@ import 'controller.dart';
 import 'item.dart';
 import 'width.dart';
 
+/// 树行布局已经用 TreeWidths 的峰值撑宽。不能把共享宽度作为各行的自然尺寸再次缓存。
+class _TreeRows extends VirtualList {
+  const _TreeRows({
+    required super.itemExtent,
+    required super.itemBuilder,
+    required super.itemCount,
+    required super.findChildIndexCallback,
+  }) : super.builder(addAutomaticKeepAlives: false);
+
+  @override
+  bool get sharedCrossExtent => true;
+}
+
 /// 纵向虚拟树，宽行允许横向溢出。按固定行高挂载视口附近的展开节点。
 ///
 /// [controller] 持有数据与状态，[style] 决定尺寸和外观，[event] 接收用户交互。
@@ -469,7 +482,7 @@ class _TreeViewState extends State<Tree> {
             overflowX: true,
             scrollCacheExtent: .pixels(style.rowHeight * 2),
             children: [
-              VirtualList.builder(
+              _TreeRows(
                 itemExtent: style.rowHeight,
                 itemBuilder: (_, index) {
                   final row = rows[index];
@@ -480,7 +493,6 @@ class _TreeViewState extends State<Tree> {
                   );
                 },
                 itemCount: rows.length,
-                addAutomaticKeepAlives: false,
                 findChildIndexCallback: (key) => key is _SlotKey ? _controller.visibleIndexOf(key.value) : null,
               ),
             ],

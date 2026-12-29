@@ -304,7 +304,8 @@ class RenderVirtualItems extends RenderBox
 
   // ---- 布局 ----
 
-  // 常驻项每次重排都会全部实测；懒项则以已摆放过的槽位为准，不额外开窗。
+  // 常驻条目或共享宽度的行只需读取本轮布局，独立宽度的懒项则保留离窗测量。
+  bool get _measureWindowOnly => source.mountsAll || (_spec is RowSpec && (_spec as RowSpec).sharedCrossExtent);
   double _mountedCross = 0;
   _CrossExtents? _lazyCross;
 
@@ -501,6 +502,7 @@ class RenderVirtualItems extends RenderBox
   }
 
   void _layoutWindow((int, double)? anchor, {required bool anchorShifted, required bool reuse}) {
+    if (_measureWindowOnly) _mountedCross = 0;
     final layout = _layout;
     final count = source.childCount;
     final childConstraints = layout.childConstraints(constraints);
@@ -660,7 +662,7 @@ class RenderVirtualItems extends RenderBox
     final child = source.childAt(index)!;
     if (constraints.allowCrossOverflow) {
       final cross = constraints.axis == .vertical ? child.size.width : child.size.height;
-      if (source.mountsAll) {
+      if (_measureWindowOnly) {
         _mountedCross = math.max(_mountedCross, cross);
       } else if (cross > constraints.crossAxisExtent) {
         (_lazyCross ??= _CrossExtents()).record(index, cross);

@@ -15,6 +15,7 @@ class RowSpec extends VirtualLayoutSpec {
     this.aspectRatio,
     this.stretch = true,
     this.center = false,
+    this.sharedCrossExtent = false,
   }) : assert(spacing >= 0 && spacing < double.infinity),
        assert(extent == null || extent < double.infinity && (tracks == null ? extent > 0 : extent >= 0)),
        assert(aspectRatio == null || aspectRatio > 0 && aspectRatio < double.infinity);
@@ -23,6 +24,9 @@ class RowSpec extends VirtualLayoutSpec {
   final VirtualTracks? tracks;
   final double? extent, aspectRatio;
   final bool stretch, center;
+
+  /// 每行自身已按相同的交叉轴尺寸布局，窗口外的行不再重复记录此共享尺寸。
+  final bool sharedCrossExtent;
 
   @override
   VirtualLayout createLayout() => _Rows(this);
@@ -35,10 +39,11 @@ class RowSpec extends VirtualLayoutSpec {
       other.extent == extent &&
       other.aspectRatio == aspectRatio &&
       other.stretch == stretch &&
+      other.sharedCrossExtent == sharedCrossExtent &&
       other.center == center;
 
   @override
-  int get hashCode => Object.hash(spacing, tracks, extent, aspectRatio, stretch, center);
+  int get hashCode => Object.hash(spacing, tracks, extent, aspectRatio, stretch, center, sharedCrossExtent);
 }
 
 /// 窗口按整行进出。定长时仅做乘除；自然尺寸在行尾提交该行最高项，修正后续行的位置。
