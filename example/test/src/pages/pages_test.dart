@@ -69,7 +69,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const .new(320, 640);
     addTearDown(tester.view.reset);
-    await open(tester, '入场动画');
+    await open(tester, 'Style 过渡');
     await tester.tap(label('接收新消息'));
     await tester.pump();
 
@@ -104,6 +104,91 @@ void main() {
     final readColor = animated.committedResolvedStyle.box.bgColor;
     expect(readColor, isNot(unreadColor));
     expect(changingColor, isNot(anyOf(unreadColor, readColor)));
+  });
+
+  final panel = find.byKey(const .new('floating-panel'));
+  for (final (host, show, close) in [('OverlayEntry', '插入色块', '点击移除'), ('showGeneralDialog', '打开弹窗', '关闭弹窗')]) {
+    testWidgets('$host 用 starting 从上方淡入，点击后原地淡出再移除', (tester) async {
+      await open(tester, 'Style 过渡');
+      await tester.tap(label(show));
+      await tester.pump();
+      final node = tester.element<DivElement>(panel);
+      double opacity() => node.currentStyle.box.opacity!;
+      double top() => tester.getTopLeft(label(close)).dy;
+      final start = top();
+      expect(opacity(), 0);
+      await tester.pump();
+      await tester.pump(const .new(milliseconds: 120));
+      expect(opacity(), inExclusiveRange(0, 1));
+      expect(top(), inExclusiveRange(start, start + 36));
+      await tester.pumpAndSettle();
+      expect(opacity(), 1);
+      expect(top(), closeTo(start + 36, .001));
+
+      await tester.tap(label(close));
+      await tester.pump();
+      await tester.pump(const .new(milliseconds: 120));
+      expect(panel, findsOneWidget);
+      expect(opacity(), inExclusiveRange(0, 1));
+      expect(top(), closeTo(start + 36, .001));
+      await tester.pumpAndSettle();
+      expect(panel, findsNothing);
+      expect(label('插入色块').hitTestable(), findsOneWidget);
+    });
+  }
+
+  testWidgets('OverlayEntry 入场中点击立即停止移动，重新插入后离开页面不残留', (tester) async {
+    await open(tester, 'Style 过渡');
+    await tester.tap(label('插入色块'));
+    await tester.pump();
+    await tester.pump(const .new(milliseconds: 90));
+    final node = tester.element<DivElement>(panel);
+    final frame = node.currentStyle.box;
+    expect(frame.opacity, inExclusiveRange(0, 1));
+    await tester.tap(label('点击移除'));
+    await tester.pump();
+    await tester.pump(const .new(milliseconds: 120));
+    expect(node.currentStyle.box.transform, frame.transform);
+    expect(node.currentStyle.box.opacity, inExclusiveRange(0, frame.opacity!));
+    await tester.pumpAndSettle();
+    expect(panel, findsNothing);
+
+    await tester.tap(label('插入色块'));
+    await tester.pumpAndSettle();
+    expect(panel, findsOneWidget);
+    await tester.tap(find.byKey(const .new('back')));
+    await tester.pumpAndSettle();
+    expect(label('Base UI'), findsOneWidget);
+    expect(panel, findsNothing);
+  });
+
+  testWidgets('showGeneralDialog 点击遮罩和系统返回都先淡出，不会误关示例页', (tester) async {
+    await open(tester, 'Style 过渡');
+    for (final barrier in [true, false]) {
+      await tester.tap(label('打开弹窗'));
+      await tester.pump();
+      final node = tester.element<DivElement>(panel);
+      final scrim = node.div.element;
+      double alpha() => scrim.currentStyle.box.bgColor!.a;
+      expect(alpha(), 0);
+      await tester.pump(const .new(milliseconds: 100));
+      final entering = alpha();
+      await tester.pumpAndSettle();
+      final shown = alpha();
+      expect(entering, inExclusiveRange(0, shown));
+      if (barrier) {
+        await tester.tapAt(const .new(12, 12));
+      } else {
+        await tester.binding.handlePopRoute();
+      }
+      await tester.pump();
+      await tester.pump(const .new(milliseconds: 120));
+      expect(node.currentStyle.box.opacity, inExclusiveRange(0, 1));
+      expect(alpha(), inExclusiveRange(0, shown));
+      await tester.pumpAndSettle();
+      expect(panel, findsNothing);
+      expect(label('打开弹窗').hitTestable(), findsOneWidget);
+    }
   });
 
   testWidgets('菜单页右键后悬停展开四级菜单，选择应用后关闭整组', (tester) async {
