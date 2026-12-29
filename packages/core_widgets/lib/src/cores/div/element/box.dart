@@ -36,8 +36,7 @@ final class _DivBox extends RenderDiv implements EventHost, EventFocusHost, Even
   bool get acceptsFocus => _element?._focus?.acceptsPointer == true && _element!._focus!.node.canRequestFocus;
 
   @override
-  VoidCallback? get cancelFeedback =>
-      _element?._timeline?._pressFields.isNotEmpty == true ? _element!._requestInput : null;
+  VoidCallback? get cancelFeedback => _element?._timeline?._press?.isNotEmpty == true ? _element!._requestInput : null;
 
   @override
   Rect? hoverEntryBounds;

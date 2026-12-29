@@ -30,11 +30,11 @@ final class _Prepress(this.route) {
     }
     // TapUp 也能放弃点击，确认后才把焦点交给仍在树上的最深目标。
     final entry = focus;
-    if (entry == null || route._closed || route._owner != null || !(entry.target as RenderBox).attached) return;
+    if (entry == null || route._closed || !(entry.target as RenderBox).attached) return;
     final host = entry.target as EventInputHost;
     final input = host.eventInput;
     if (input != null && (!input._belongs(route) || route._taps?._slot(input)?.active == false)) return;
-    host.focusOnDown(down, entry);
+    if (route._owner == null || route._owner == input) host.focusOnDown(down, entry);
   }
 }
 
@@ -45,35 +45,34 @@ final class _PressState {
   int? pointer;
   bool shown = false;
   bool pending = false;
-  VoidCallback? cancel;
+  EventInputHost? visual;
   Timer? hold;
 }
 
 extension _PressFeedback on EventEngin {
   /// 只推迟视觉反馈，原始输入、TapDown 和长按不等。重新按下会收回上次保留的颜色。
   void _press(_Route route) {
-    if (_pressed != null) return;
+    // 只有仍在显示的在途按压占用反馈；待确认和 TapUp 重入都不能阻挡新指针。
+    if (pressed && !_pressState!.pending) return;
     final state = _pressState ??= _PressState();
     state.hold?.cancel();
     state.pointer = route.pointer;
     route._feedback |= route._prepress != null || onTapChanged != null || _event?.onTapUp != null;
-    if (route.down.kind != .touch || route._directPress == _render) return _show(true);
-    state.pending = route._prepress?.covers(_render) ?? false;
-    if (state.pending) return _show(false);
+    final touch = route.down.kind == .touch && route._directPress != _render;
+    state.visual = touch && _render is EventInputHost ? _render as EventInputHost : null;
+    state.pending = touch && (route._prepress?.covers(_render) ?? false);
+    if (!touch || state.pending) return _show(!state.pending);
     _enter(state, kPressTimeout);
   }
 
-  /// 正常按下与确认后的瞬时进入共用此入口。离散样式保留最短可见时间；双向过渡按进度退出。
+  /// 离散样式短暂保留；有进入动画时由时间线收尾。松手再取当前撤销入口，不跨重建缓存。
   void _enter(_PressState state, Duration duration) {
     final pointer = state.pointer;
     _show(true);
-    if (_pressState != state || state.pointer != pointer) return;
-    state.cancel = _render is EventInputHost ? (_render as EventInputHost).cancelFeedback : null;
-    if (state.cancel == null) {
-      state.hold = Timer(duration, () {
-        if (state.pointer == null) _show(false);
-      });
-    }
+    if (_pressState != state || state.pointer != pointer || state.visual?.cancelFeedback != null) return;
+    state.hold = Timer(duration, () {
+      if (state.pointer == null) _show(false);
+    });
   }
 
   /// TapUp 仍可取消。只有轻点成立才补画，取消不能遗留保留期或启动进入动画。
@@ -90,7 +89,7 @@ extension _PressFeedback on EventEngin {
     if (state.shown && state.hold?.isActive == true) {
       EventEngin._retaining.add(this);
     } else {
-      if (state.shown && onTapChanged != null && _keyboard?.held?.isNotEmpty != true) _cancelFeedback = state.cancel;
+      if (state.shown && _keyboard?.held?.isNotEmpty != true) _cancelFeedback = state.visual?.cancelFeedback;
       _show(false);
     }
   }

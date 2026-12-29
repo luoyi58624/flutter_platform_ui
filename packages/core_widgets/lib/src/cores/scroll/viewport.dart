@@ -269,7 +269,8 @@ mixin _ScrollViewportMixin on RenderBox implements ScrollViewport, SelectionItem
     } else {
       final start = interaction == .tapOnly ? result.path.length : null;
       final hit = super.hitTest(result, position: position);
-      if (hit && start != null) state.markTapOnly(result.path, start);
+      // 透明正文会追加命中但返回 false，保留穿透结果，只登记新增片段。
+      if (start != null && result.path.length > start) state.markTapOnly(result.path, start);
       return hit;
     }
     result.add(BoxHitTestEntry(this, position));

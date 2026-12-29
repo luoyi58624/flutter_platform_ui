@@ -51,7 +51,7 @@ final class _Timeline {
 
   // 只保护这次触摸释放时正在进入的字段。真实状态与目标照常变更，不把整份 Style 锁在按下态。
   static const _minPressProgress = .7;
-  FieldMask _pressFields = FieldMask.empty;
+  Map<TransitionField, Object?>? _press;
 
   Style? get _style => _node._style;
   int get _stateBits => _node._stateBits;
@@ -104,44 +104,38 @@ final class _Timeline {
     _scheduleMeasurement(_node.renderObject);
   }
 
-  /// 只用本次按下改变的字段。含离散色或只进不退时，沿用短暂保留，避免退出覆盖首个可见帧。
-  void _trackPress(ResolvedStyle before, int states) {
+  /// 只有本次按下产生了进入轨道才跟踪，离散字段随同行的过渡保留，不替代动画时钟。
+  void _trackPress(ResolvedStyle before) {
     _endPress();
     if (!_hasActiveAnimations) return;
     final changed = FieldSpecs.diff(before, target);
-    for (final field in changed.fields) {
-      final anim = _animDriver!.animationOf(field);
-      if (anim == null || anim.isThemeMode || anim.duration == .zero) return;
-      final exit = CascadeTick.firstCoveringTransition(style: _style, state: states, field: field);
-      if (exit == null || exit.duration == .zero) return;
+    if (_animDriver!.activeFields.any((f) => FieldMask.has(changed, f.index))) {
+      _press = {for (final f in changed.fields) f: f.read(target)};
     }
-    _pressFields = changed;
   }
 
   void _endPress() {
-    _pressFields = .empty;
+    _press = null;
     EventInput.finishPress(_node._input);
   }
 
-  /// 同帧松手时当前颜色还等于常态，先保留进入目标，按字段交还给真实退出过渡。
+  /// 只保留仍能推进的进入目标。阶跃或量化值可能早于进度到达端点，不能等待已消失的轨道。
   ResolvedStyle _pressFrame(ResolvedStyle previous, ResolvedStyle frame, Map<TransitionField, Object?>? keyframes) {
-    Map<TransitionField, Object?>? values;
-    final pressed = _stateBits | (1 << DivState.pressed.index);
-    if (EventInput.isFinishingPress(_node._input) &&
-        _pendingThemeTransition == null &&
-        StyleVariants.matchesDiffer(_style, _stateBits, pressed)) {
-      for (final field in _pressFields.fields) {
-        final anim = _animDriver?.animationOf(field);
+    final held = _press!;
+    var running = false;
+    if (EventInput.isFinishingPress(_node._input) && _pendingThemeTransition == null) {
+      held.removeWhere((field, value) {
         final old = field.read(previous), next = field.read(frame);
-        final replaced = anim == null || anim.isThemeMode || keyframes?.containsKey(field) == true;
-        if (replaced || old != anim.to && old != next || anim.to == next || anim.progress >= _minPressProgress) {
-          _pressFields = .clearBit(_pressFields, field.index);
-        } else {
-          (values ??= {})[field] = anim.to;
-        }
-      }
+        if (next == value || old != value && old != next || keyframes?.containsKey(field) == true) return true;
+        final anim = _animDriver?.animationOf(field);
+        if (anim == null) return false;
+        if (anim.isThemeMode || anim.to != value) return true;
+        if (field.read(_node.currentStyle) == value || anim.progress >= _minPressProgress) return true;
+        running = true;
+        return false;
+      });
     }
-    if (values != null) return CascadeTick.writeFieldsFromAnimation(oldCommitted: frame, fieldValues: values).$1;
+    if (running) return CascadeTick.writeFieldsFromAnimation(oldCommitted: frame, fieldValues: held).$1;
     _endPress();
     return frame;
   }
@@ -167,7 +161,7 @@ final class _Timeline {
     var frame = keyframes == null
         ? target
         : CascadeTick.writeFieldsFromAnimation(oldCommitted: target, fieldValues: keyframes).$1;
-    if (_pressFields.isNotEmpty && !_node.pressed) frame = _pressFrame(previousTarget, frame, keyframes);
+    if (_press != null && !_node.pressed) frame = _pressFrame(previousTarget, frame, keyframes);
     final sample = needsDriver
         ? CascadeTick.tick(
             newTarget: frame,
@@ -209,22 +203,24 @@ final class _Timeline {
     final driver = _animDriver!;
     final fieldValues = <TransitionField, Object?>{};
     var themeAnimationMask = FieldMask.empty;
-    final finishing = _pressFields.isNotEmpty && !_node.pressed;
+    final held = _node.pressed ? null : _press;
     var release = false;
     for (final field in driver.activeFields) {
       final anim = driver.animationOf(field);
       if (anim == null) continue;
       fieldValues[field] = anim.currentValue();
-      if (finishing && FieldMask.has(_pressFields, field.index) && anim.progress >= _minPressProgress) {
-        release = true;
-      }
+      if (held?.containsKey(field) == true && anim.progress >= _minPressProgress) release = true;
       if (anim.isThemeMode) {
         themeAnimationMask = FieldMask.setBit(themeAnimationMask, field.index);
       }
     }
     if (fieldValues.isNotEmpty) _commitSample(fieldValues, themeAnimationMask);
-    // 先提交越过阈值的真实颜色，再从该帧回退；不同字段按各自的缓动进度退出。
-    if (release && identical(this, _node._timeline) && _node._isActiveInTree) _node._requestInput();
+    // 让阈值采样真正绘制一帧。下一帧先交还退出目标，没有退出过渡时也不会同帧抹掉。
+    if (release) {
+      SchedulerBinding.instance.scheduleFrameCallback((_) {
+        if (identical(_press, held) && _node._isActiveInTree) _node._requestInput();
+      });
+    }
   }
 
   /// 过渡、关键帧和入场都从当前帧只写入变化字段，不重新解析声明。

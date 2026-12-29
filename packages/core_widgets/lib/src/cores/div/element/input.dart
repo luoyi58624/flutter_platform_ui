@@ -132,9 +132,8 @@ extension DivInput on DivElement {
   void setPressed(bool value) {
     if (_has(.pressed) == value) return;
     final before = targetStyle;
-    final states = _stateBits;
     _setVisualState(.pressed, value);
-    if (value && pressed) _timeline?._trackPress(before, states);
+    if (value && pressed) _timeline?._trackPress(before);
   }
 
   /// 设置自身主焦点状态。由 Element 层 FocusNode listener 驱动。
