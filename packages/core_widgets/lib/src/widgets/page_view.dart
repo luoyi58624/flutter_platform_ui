@@ -48,10 +48,10 @@ class PageDriver extends ChangeNotifier {
     }
   }
 
-  /// 立即定位到指定页。共享控制器时，各视口按自己的实际页宽换算。
+  /// 立即定位到指定页。共享控制器时，各视口分别限制到有效页码，再按实际页宽换算。
   void jumpToPage(int page) {
     for (final view in _targets()) {
-      view._scroll?.jumpTo(page * view._extent);
+      view._scroll?.jumpTo(view._index(page) * view._extent);
     }
   }
 
@@ -60,13 +60,15 @@ class PageDriver extends ChangeNotifier {
     await Future.wait([for (final view in _targets()) view._animateToPage(page, duration, curve)]);
   }
 
+  int get _currentIndex => attached ? _views.last._currentIndex ?? 0 : 0;
+
   /// 从最接近的整页向后翻一页。时长由 duration 指定，默认先快后慢。
   Future<void> nextPage({required Duration duration, Curve curve = Curves.easeOut}) =>
-      animateToPage((page ?? 0).round() + 1, duration: duration, curve: curve);
+      animateToPage(_currentIndex + 1, duration: duration, curve: curve);
 
   /// 从最接近的整页向前翻一页，到达首页后不会继续向前。
   Future<void> previousPage({required Duration duration, Curve curve = Curves.easeOut}) =>
-      animateToPage((page ?? 0).round() - 1, duration: duration, curve: curve);
+      animateToPage(_currentIndex - 1, duration: duration, curve: curve);
 }
 
 /// 分页视口。每页是一个定长虚拟条目，和普通列表共用按下、拖动、接力、取消及吸附。
@@ -81,7 +83,7 @@ class PageView extends StatefulWidget {
         final owner = scroll.context.findAncestorStateOfType<_PageState>();
         if (owner != null && owner._scroll == scroll) {
           final index = (child.parentData! as VirtualItemParentData).slot?.index;
-          if (owner._page?.round() != index) return false;
+          if (owner._currentIndex != index) return false;
         }
       }
       child = parent;
@@ -233,10 +235,10 @@ class _PageState extends State<PageView> with RestorationMixin {
     if (!restored) {
       final driver = widget.controller;
       final saved = driver?.keepPage == false ? null : PageStorage.maybeOf(context)?.readState(context);
-      _savedPage.value = saved is double ? saved : driver?.initialPage.toDouble() ?? 0;
+      _savedPage.value = saved is double ? saved : _index(driver?.initialPage ?? 0).toDouble();
     }
     if (_scroll case final scroll?) scroll.correctLayout(_savedPage.value * _extent - scroll.offset);
-    _lastPage = _savedPage.value.round();
+    _lastPage = _index(_savedPage.value.round());
   }
 
   /// 只在本层停稳时记录页码。底层 Scroll 不再用像素覆盖同一个 PageStorageKey。
@@ -261,7 +263,7 @@ class _PageState extends State<PageView> with RestorationMixin {
     if (_scroll != scroll || _attachedDriver != driver) {
       _detach();
       _scroll = scroll;
-      _lastPage = (scroll.offset / _extent).round();
+      _lastPage = _index((scroll.offset / _extent).round());
       scroll.offsetListenable.addListener(_report);
       scroll.isScrolling.addListener(_activityChanged);
       _attachedDriver = driver;
@@ -303,10 +305,16 @@ class _PageState extends State<PageView> with RestorationMixin {
     final page = _index(current.round());
     if (page == _lastPage) return;
     _lastPage = page;
-    widget.onPageChanged?.call(page);
+    if (_count > 0) widget.onPageChanged?.call(page);
   }
 
   int get _count => widget.itemCount ?? widget.children.length;
+  // 超宽末页仍可继续向后平移。保留连续进度，但离散页号永远不能越过最后一页。
+  int? get _currentIndex {
+    final current = _page;
+    return current == null || _count == 0 ? null : _index(current.round());
+  }
+
   int _index(int page) => page.clamp(0, _count > 0 ? _count - 1 : 0);
 
   /// 松手时只选一次目标页。弹簧沿用当时的坐标系，换宽后按本视口的实际页长投影。
