@@ -72,14 +72,10 @@ final class SegmentIndex {
   /// 第一个 end > x 的段及其不含当前 gap 的前缀。若在间隙中，
   /// 调用方仍需检查 start < 窗口右界；后续候选只累加 span。
   (int, double) locate(double x) {
-    if (length == 0 || x < 0) return (0, 0);
+    if (length == 0 || x < span(0)) return (0, 0);
     final stride = _stride;
     if (stride > 0) {
-      var i = x < span(0)
-          ? 0
-          : x >= total
-          ? length
-          : ((x - span(0)) / stride).floor() + 1;
+      var i = x >= total ? length : ((x - span(0)) / stride).floor() + 1;
       while (i > 0 && prefix(i) > x) {
         i--;
       }

@@ -99,7 +99,7 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
   int _business = 0;
   @override
   int get _businessCount => super._businessCount ?? _business;
-  double? _width, _limit;
+  double? _width, _minCross, _limit;
   // 段目录不含首尾留白。所有窗口查询和坐标变换都从第一个段的起点算起。
   double _leading = 0;
   double get _start => _gap + _leading;
@@ -285,7 +285,6 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
   }
 
   int _paintedCommand = -1;
-  double? _minCross;
 
   /// 记录上次实测的段坐标而非绝对像素。惯性在两帧之间消费的位移不能被覆盖。
   /// 重排时以槽身份跟随；锚被移除先找后继，其次前驱。
@@ -327,6 +326,8 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
     _syncGap(refresh);
     _changed |= _width != cross || _limit != limit || _minCross != minCross;
     if (!_changed && _dirty.isNotEmpty) _updateCounts();
+    _width = cross;
+    _limit = limit;
     _minCross = minCross;
     var extent = limit;
     // 区段实测纠偏、尾部收缩与选区变化在同一帧收敛，不发送额外滚动事件。
@@ -336,11 +337,7 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
         throw StateError('虚拟段 ${reading?.$1.order} 未收敛：offset=${state.offset} viewport=$extent 总长=$_contentExtent');
       }
       final reset = _changed;
-      _width = cross;
-      _limit = limit;
-      if (reset) {
-        _reset(cross, extent);
-      }
+      if (reset) _reset(cross, extent);
       _contentExtent = _index.total + _mainPadding;
       size = _measure(constraints, dry: false);
       if (extent != _extent) {
@@ -348,8 +345,7 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
         continue;
       }
       if (reading != null) {
-        final i = reading.$1.order;
-        final point = _leading + _index.start(i);
+        final point = _leading + _index.start(reading.$1.order);
         if ((point - reference).abs() > precisionErrorTolerance) state.correctLayout(point - reference);
         reference = point;
       }
@@ -398,14 +394,14 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
     _slots.clear();
     _active.clear();
     _widest = 0;
-    var started = false, order = 0, business = 0;
+    var started = false, business = 0;
     for (var slot = firstChild; slot is _SlotBox; slot = childAfter(slot)) {
-      slot.order = order++;
+      slot.order = _slots.length;
       _slots.add(slot);
       slot.count = slot.segment?.businessCount ?? 1;
       slot.inFlow = slot.participates;
-      slot.gap = started && slot.participates ? _view.spacing : 0;
-      started |= slot.participates;
+      slot.gap = started && slot.inFlow ? _view.spacing : 0;
+      started |= slot.inFlow;
       business += slot.count;
     }
     _updateSemantics(0, business);
@@ -423,15 +419,15 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
     _dirty.clear();
   }
 
-  /// 工作集只有上轮退出、本轮进入/补窗及被内容或显露请求唤醒的槽。
+  /// 上轮全段活跃且无脏段时复用目录，否则合并脏段和进出窗口的段。
   bool _updateWindow(double cross, double extent, bool reset) {
-    final work = {..._dirty, ..._active};
+    final work = _dirty.isEmpty && _active.length == _slots.length ? null : {..._dirty, ..._active};
     _dirty.clear();
     _active.clear();
     _walkCached('layout', (slot, start) {
       if (slot.segment != null) {
         _active.add(slot);
-        work.add(slot);
+        work?.add(slot);
         slot.start = start;
       }
       return false;
@@ -440,7 +436,7 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
     var adjust = 0.0;
     var firstResized = _slots.length;
     (int, double)? jump;
-    for (final slot in work) {
+    for (final slot in work ?? _slots) {
       final i = slot.order;
       if (reset && !_active.contains(slot) && slot.segment?.correction == 0) continue;
       final start = _active.contains(slot) ? slot.start : _index.start(i);
@@ -477,8 +473,7 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
     // 工作集不按段序排列，前段也可能在远跳后的补窗轮才实测。用更新后的前缀重新对齐，
     // 不在旧起点已夹断的 correction 上叠加差值。尾端仍由 applyRange 统一裁剪。
     if (jump != null && firstResized < jump.$1) {
-      final target = math.max(0.0, _start + _index.start(jump.$1) + jump.$2);
-      adjust = target - state.offset;
+      adjust = math.max(0.0, _start + _index.start(jump.$1) + jump.$2) - state.offset;
     }
     // 一批旧最大项变窄也只扫描一次；纯滚动不扫描常驻项。
     if (remeasureCross) {

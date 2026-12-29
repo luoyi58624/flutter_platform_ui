@@ -96,23 +96,21 @@ extension _Notifications on ScrollState {
   /// 避免在新命令之后继续发送旧终点或递归派发同一笔。
   void _flush(_ScrollData p, bool endOnly) {
     if (p.dispatching) return;
-    if (!endOnly && p.layoutStart != null) {
-      final before = p.layoutStart!;
+    if (p.layoutStart case final before? when !endOnly) {
       p.layoutStart = null;
       if (p.range != null && (p.pixels - before).abs() > precisionErrorTolerance) {
         p.from ??= before;
         p.changes.value++;
       }
     }
-    if (p.from == null && p.user == null) return;
-    if (endOnly && (p.from != null || p.active.value)) return;
+    bool pending() => p.from != null || p.user != null && !p.active.value;
+    if (!pending() || endOnly && p.from != null) return;
     final source = _source(p);
     if (source == null) return;
     p.dispatching = true;
     try {
-      while (_source(p) == source) {
+      do {
         if (p.from == null) {
-          if (p.user == null || p.active.value) break;
           final idle = p.user != .idle;
           p.user = null;
           ScrollEndNotification(metrics: _metrics(p), context: source).dispatch(source);
@@ -133,7 +131,7 @@ extension _Notifications on ScrollState {
           p.from = null;
           ScrollUpdateNotification(metrics: _metrics(p), context: source, scrollDelta: delta).dispatch(source);
         }
-      }
+      } while (pending() && _source(p) == source);
     } finally {
       p.dispatching = false;
     }
