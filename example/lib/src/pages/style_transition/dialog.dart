@@ -1,23 +1,10 @@
 part of 'index.dart';
 
 extension on _StyleTransitionPageState {
-  /// 普通弹窗原地淡出；Element 的面板和遮罩各自沿入场曲线倒放。
-  Future<void> _showDialog({bool element = false}) {
-    const Duration duration = .new(milliseconds: 250);
-    const Style elementEnter = .new(
-      opacity: 1,
-      transform: .translateY(0),
-      starting: .new(opacity: 0, transform: .translateY(-24)),
-      transition: [
-        .field(.opacity, duration, Curves.linear),
-        .field(.transform, duration, Curves.easeOut),
-        .field(.bgColor, duration, Curves.decelerate),
-      ],
-    );
-    final enter = element ? elementEnter : _Styles.slideIn;
-    final Color scrim = element ? const .new(0x8a000000) : const .new(0x6617253d);
+  /// 普通弹窗从上方滑入，关闭时停在当前位置淡出。
+  Future<void> _showDialog() {
+    const Color scrim = .new(0x6617253d);
     final clear = scrim.withValues(alpha: 0);
-    var visible = true;
     Style? leave;
 
     return showGeneralDialog<void>(
@@ -29,18 +16,16 @@ extension on _StyleTransitionPageState {
       transitionBuilder: (_, _, _, child) => child,
       pageBuilder: (_, _, _) => StatefulBuilder(
         builder: (context, setState) {
+          final visible = leave == null;
           final panel = Transition(
             key: const .new('floating-panel'),
             show: visible,
-            enter: enter,
-            reverse: element,
+            enter: _Styles.slideIn,
             leave: leave,
             child: Builder(
               builder: (context) {
                 void close() {
-                  if (!visible) return;
-                  if (!element) leave = _Styles.fadeOut(context);
-                  setState(() => visible = false);
+                  if (leave == null) setState(() => leave = _Styles.fadeOut(context));
                 }
 
                 return PopScope<void>(
@@ -48,7 +33,7 @@ extension on _StyleTransitionPageState {
                   onPopInvokedWithResult: (didPop, _) {
                     if (!didPop) close();
                   },
-                  child: element ? _ElementDialogContent(close) : _defaultContent(close),
+                  child: _defaultContent(close),
                 );
               },
             ),
@@ -57,12 +42,11 @@ extension on _StyleTransitionPageState {
           // 遮罩只负责绘制，空白处的点击仍由 Flutter 的 ModalBarrier 处理。
           return Transition(
             show: visible,
-            reverse: element,
             event: const .new(behavior: .deferToChild),
             enter: .new(
               bgColor: scrim,
               starting: .new(bgColor: clear),
-              transition: enter.transition,
+              transition: _Styles.slideIn.transition,
             ),
             leave: leave == null ? null : .new(bgColor: clear, transition: leave!.transition),
             onAfterLeave: () {

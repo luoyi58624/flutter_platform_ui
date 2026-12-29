@@ -6,6 +6,7 @@ import 'package:core_widgets/style.dart';
 import '../example_page.dart';
 
 part 'dialog.dart';
+part 'element_dialog.dart';
 part 'element_dialog_content.dart';
 part 'messages.dart';
 part 'styles.dart';
@@ -49,7 +50,7 @@ class _StyleTransitionPageState extends State<StyleTransitionPage> {
                   Button(
                     style: _Styles.primary,
                     disabled: _block != null,
-                    onTap: (_) => _showDialog(element: true),
+                    onTap: (_) => _showElementDialog(),
                     child: 'Element 弹窗',
                   ),
                   Button(
