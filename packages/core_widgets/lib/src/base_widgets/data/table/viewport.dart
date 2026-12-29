@@ -346,6 +346,29 @@ class _TableGrid {
     return _prefixes[column] - pan;
   }
 
+  /// 正文与上下固定带共用横向窗口；只有中列随偏移移动，行详情、空态和固定列留在原位。
+  RevealedOffset revealColumn(RenderObject target, Rect bounds, double alignment) {
+    final width = rightBandX - leftWidth;
+    final delta = width > 0 && _movesHorizontally(target)
+        ? bounds.left - leftWidth - (width - bounds.width) * alignment
+        : 0.0;
+    return .new(offset: pan + delta, rect: bounds.shift(.new(-delta, 0)));
+  }
+
+  bool _movesHorizontally(RenderObject target) {
+    var child = target;
+    while (child != frame) {
+      final parent = child.parent;
+      if (parent == null) break;
+      if (parent is _RenderTableLine && identical(parent._grid, this)) {
+        final (start, end) = parent._span((child.parentData! as _SlotData).slot);
+        return parent._inMiddle(start, end);
+      }
+      child = parent;
+    }
+    return false;
+  }
+
   /// 更新列配置；内容没变时不触发布局。
   void configure(List<_TableColumnSpec> columns, {required int leftCount, required int rightCount}) {
     if (this.leftCount == leftCount && this.rightCount == rightCount && listEquals(_columns, columns)) return;
@@ -966,15 +989,29 @@ class _RenderTableLine extends _RenderLazyBox {
 /// 高度不同的行有两个来源：调用方给定的行高，以及布局后实测出的行高（自动行高、展开详情）。
 class _RowExtents {
   double _base = 1;
+  bool _autoRowHeight = false;
   Map<int, double> _given = const {};
   final _measured = <int, double>{};
   ExtentIndex? _cache;
 
   /// 实测变化只更新一条树状数组路径，不再排序、重算所有变高行的前缀和。
-  void configure({required int count, required double base, required Map<int, double> given}) {
-    if (_cache?.length == count && _base == base && mapEquals(_given, given)) return;
+  void configure({
+    required int count,
+    required double base,
+    required bool autoRowHeight,
+    required Map<int, double> given,
+  }) {
+    final changed = _autoRowHeight != autoRowHeight || _base != base;
+    if (!changed && _cache?.length == count && mapEquals(_given, given)) return;
+    // 切换行高规则时，离窗行也不能沿用旧实测；单行调高只使对应的实测失效。
+    if (changed) {
+      _measured.clear();
+    } else {
+      _measured.removeWhere((i, _) => i >= count || _given[i] != given[i]);
+    }
     _given = given;
     _base = base;
+    _autoRowHeight = autoRowHeight;
     final index = _cache = ExtentIndex(count, estimate: base);
     for (final source in [given, _measured]) {
       source.forEach((i, extent) {
@@ -1056,7 +1093,8 @@ class _TableFrame extends MultiChildRenderObjectWidget {
 class _FrameData extends ContainerBoxParentData<RenderBox> {}
 
 class _RenderTableFrame extends RenderBox
-    with ContainerRenderObjectMixin<RenderBox, _FrameData>, RenderBoxContainerDefaultsMixin<RenderBox, _FrameData> {
+    with ContainerRenderObjectMixin<RenderBox, _FrameData>, RenderBoxContainerDefaultsMixin<RenderBox, _FrameData>
+    implements RenderAbstractViewport {
   _RenderTableFrame(this.grid, this.scroll);
 
   final _TableGrid grid;
@@ -1102,6 +1140,32 @@ class _RenderTableFrame extends RenderBox
     if (_lastX == x) return;
     _lastX = x;
     grid.panned();
+  }
+
+  /// 表头、固定行和合计位于正文视口之外，显露这些区域时不能改变正文的纵向位置。
+  @override
+  RevealedOffset getOffsetToReveal(RenderObject target, double alignment, {Rect? rect, Axis? axis}) {
+    final bounds = MatrixUtils.transformRect(target.getTransformTo(this), rect ?? target.paintBounds);
+    if (axis == .horizontal) return grid.revealColumn(target, bounds, alignment);
+    return .new(offset: scroll.offset, rect: bounds);
+  }
+
+  /// 固定带内的焦点请求只移动横轴，再把显露后的矩形交给外层。
+  @override
+  void showOnScreen({RenderObject? descendant, Rect? rect, Duration duration = .zero, Curve curve = Curves.ease}) {
+    if (descendant != null && scroll.hasDimensions) {
+      final reveal = RevealedOffset.clampOffset(
+        leadingEdgeOffset: getOffsetToReveal(descendant, 0, rect: rect, axis: .horizontal),
+        trailingEdgeOffset: getOffsetToReveal(descendant, 1, rect: rect, axis: .horizontal),
+        currentOffset: grid.pan,
+      );
+      if (reveal != null) {
+        unawaited(scroll.scrollTo(x: reveal.offset, duration: duration, curve: curve));
+        super.showOnScreen(rect: reveal.rect, duration: duration, curve: curve);
+        return;
+      }
+    }
+    super.showOnScreen(descendant: descendant, rect: rect, duration: duration, curve: curve);
   }
 
   @override
@@ -1166,6 +1230,7 @@ class _TableRows extends _LazyHost {
     required this.scroll,
     required this.count,
     required this.rowExtent,
+    required this.autoRowHeight,
     required this.given,
     required this.revision,
     required this.focusIndex,
@@ -1177,6 +1242,7 @@ class _TableRows extends _LazyHost {
   final ScrollState scroll;
   final int count, revision, focusIndex;
   final double rowExtent;
+  final bool autoRowHeight;
   final Map<int, double> given;
   final Widget? placeholder;
   final IndexedWidgetBuilder builder;
@@ -1215,7 +1281,7 @@ class _RenderTableRows extends _RenderLazyBox implements RenderAbstractViewport 
       _extents.forget();
       _anchor = 0;
     }
-    _extents.configure(count: _count, base: widget.rowExtent, given: widget.given);
+    _extents.configure(count: _count, base: widget.rowExtent, autoRowHeight: widget.autoRowHeight, given: widget.given);
     markNeedsLayout();
   }
 
@@ -1272,32 +1338,11 @@ class _RenderTableRows extends _RenderLazyBox implements RenderAbstractViewport 
     return height > size.height ? top : math.max(origin, top + height - size.height);
   }
 
-  /// 只有中间列随横向偏移移动；固定列、行详情和空态不能让整行横移。
-  bool _movesHorizontally(RenderObject target) {
-    var child = target;
-    while (child != this) {
-      final parent = child.parent;
-      if (parent == null) break;
-      if (parent is _RenderTableLine && identical(parent._grid, grid)) {
-        final (start, end) = parent._span((child.parentData! as _SlotData).slot);
-        return parent._inMiddle(start, end);
-      }
-      child = parent;
-    }
-    return false;
-  }
-
   /// 以冻结带之间的可见窗口而非整张表的宽度计算横向显露距离。
   @override
   RevealedOffset getOffsetToReveal(RenderObject target, double alignment, {Rect? rect, Axis? axis}) {
     final bounds = MatrixUtils.transformRect(target.getTransformTo(this), rect ?? target.paintBounds);
-    if (axis == .horizontal) {
-      final width = grid.rightBandX - grid.leftWidth;
-      final delta = width > 0 && _movesHorizontally(target)
-          ? bounds.left - grid.leftWidth - (width - bounds.width) * alignment
-          : 0.0;
-      return .new(offset: grid.pan + delta, rect: bounds.shift(.new(-delta, 0)));
-    }
+    if (axis == .horizontal) return grid.revealColumn(target, bounds, alignment);
     final delta = bounds.top - (size.height - bounds.height) * alignment;
     return .new(offset: scroll.offset + delta, rect: bounds.shift(.new(0, -delta)));
   }
@@ -1312,8 +1357,9 @@ class _RenderTableRows extends _RenderLazyBox implements RenderAbstractViewport 
     var range = _window(constraints.constrainHeight(_extents.total));
     // 回跳到不相交的窗口时，目标行自身和后继行的增高都不是前缀变化。
     final anchor = _anchor >= range.$1 && _anchor < range.$2 ? _anchor : range.$1;
-    const maxPasses = 8;
-    for (var pass = 0; pass < maxPasses; pass++) {
+    const maxRetries = 8;
+    var retries = 0, first = range.$1, end = range.$2;
+    while (true) {
       syncSlots({if (_placeholder) 0, for (var i = range.$1; i < range.$2; i++) i, if (preserve) focused});
       final before = scroll.offset;
       var origin = before;
@@ -1329,7 +1375,7 @@ class _RenderTableRows extends _RenderLazyBox implements RenderAbstractViewport 
       if (preserve) origin = _targetOffset(focused, origin, nearest: true);
       final stable = scroll.applyDimensions(
         viewportSize: size,
-        contentSize: .new(math.max(grid.totalWidth, width), _extents.total),
+        contentSize: .new(math.max(grid.totalWidth, width), height),
         correction: .new(0, origin - before),
       );
       final next = _window(size.height);
@@ -1338,9 +1384,14 @@ class _RenderTableRows extends _RenderLazyBox implements RenderAbstractViewport 
         _anchor = range.$1;
         return;
       }
-      if (pass == maxPasses - 1) {
+      // 自动行内容缩短后，可能每次才露出一个待测行。只限制反复测量同一段的次数。
+      if (next.$1 < first || next.$2 > end) {
+        first = math.min(first, next.$1);
+        end = math.max(end, next.$2);
+        retries = 0;
+      } else if (++retries == maxRetries) {
         throw FlutterError(
-          '表格正文经过 $maxPasses 次布局仍未收敛：窗口 $size，内容 ${grid.totalWidth}×${_extents.total}，'
+          '表格正文连续 $maxRetries 次重排未测到新行且仍未收敛：窗口 $size，内容 ${grid.totalWidth}×$height，'
           '偏移 ${scroll.offset2D}，已挂载行窗 $range，目标行窗 $next，位置稳定：$stable。',
         );
       }
@@ -1350,7 +1401,8 @@ class _RenderTableRows extends _RenderLazyBox implements RenderAbstractViewport 
 
   /// 正文只平移行的纵坐标；横移由行线分别投影中间列和固定列。
   @override
-  Offset slotOffset(int slot, RenderBox child) => .new(0, _placeholder ? 0 : _extents.offsetOf(slot) - scroll.offset);
+  Offset slotOffset(int slot, RenderBox child) =>
+      .new(0, (_placeholder ? 0.0 : _extents.offsetOf(slot)) - scroll.offset);
 
   @override
   void paint(PaintingContext context, Offset offset) {

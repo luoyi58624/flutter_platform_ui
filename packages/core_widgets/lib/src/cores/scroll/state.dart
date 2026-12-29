@@ -219,9 +219,27 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
     if (!hasDimensions || !target.mounted) return .value();
     final box = target.findRenderObject();
     if (box == null || !box.attached) return .value();
-    final main = _main.ensureVisible(box, alignment: alignment, duration: duration, curve: curve);
-    final cross = _cross?.ensureVisible(box, alignment: alignment, duration: duration, curve: curve);
+    final frame = _sharedFrame(box);
+    final main = _main.ensureVisible(box, frame: frame, alignment: alignment, duration: duration, curve: curve);
+    final cross = _cross?.ensureVisible(box, frame: frame, alignment: alignment, duration: duration, curve: curve);
     return cross == null ? main : Future.wait([main, cross]).then((_) {});
+  }
+
+  /// 自定义布局可在 builder 中安放和正文联动的固定区域。只认本层内同时
+  /// 包含目标和正文的 SDK 视口，不能把其他滚动区或外层的坐标拿来当作本层行程。
+  RenderAbstractViewport? _sharedFrame(RenderObject target) {
+    if (widget.viewportBuilder == null || widget.builder == null) return null;
+    final body = _viewportRenderObject;
+    if (body == null || !body.attached) return null;
+    final host = context.findRenderObject();
+    for (var node = target.parent; node != null && node != host; node = node.parent) {
+      if (node == body) return null;
+      if (node is! RenderAbstractViewport || node is ScrollViewport) continue;
+      for (var parent = body.parent; parent != null && parent != host; parent = parent.parent) {
+        if (parent == node) return node;
+      }
+    }
+    return null;
   }
 
   RenderVirtualItems? _list(Key? key) =>

@@ -359,6 +359,30 @@ void main() {
     await tester.pump();
     expect(state.offset2D, Offset.zero);
     await tapCenter('A0', 'A0');
+
+    // 固定第 0 行在正文之外，但中列仍使用正文的 X；显露它不能扰动正文的 Y。
+    controller.pinnedRowKeys = const [0];
+    await tester.pump();
+    await state.scrollTo(x: 70, y: 80);
+    await tester.pump();
+    await tapCenter('A0', 'L0');
+    await state.ensureVisible(tester.element(_text('A0')));
+    await tester.pump();
+    expect(state.offset2D, const Offset(0, 80));
+    await tapCenter('A0', 'A0');
+    await state.scrollTo(x: 30);
+    await tester.pump();
+    await tapCenter('C0', 'R0');
+    tester.renderObject(_text('C0')).showOnScreen();
+    await tester.pump();
+    expect(state.offset2D, const Offset(100, 80));
+    await tapCenter('C0', 'C0');
+    await state.scrollTo(x: 70);
+    await tester.pump();
+    await Scroll.reveal(tester.element(_text('A0')));
+    await tester.pump();
+    expect(state.offset2D, const Offset(0, 80));
+    await tapCenter('A0', 'A0');
   });
 
   testWidgets('表头、固定行和合计不随正文纵移，固定列不横移，两条轨道只占数据区', (tester) async {
@@ -477,6 +501,89 @@ void main() {
     expect(state.offset2D, Offset.zero);
     expect(state.dimensionsOf(.horizontal)!.max, 0);
     expect(tester.getTopLeft(_text('宽列')), header);
+  });
+
+  testWidgets('高于正文窗口的空态可滚至操作区，填入数据后清除空态行程', (tester) async {
+    var taps = 0;
+    final controller = TableController(
+      rowKey: 'id',
+      columns: const [.new(prop: 'id', width: 260)],
+      emptyBuilder: (_, _) => Div(
+        key: const ValueKey('空态操作'),
+        style: const .new(width: 30, height: 20, bgColor: .new(0xff112233)),
+        event: .new(onTap: (_) => taps++),
+      ),
+    );
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      _host(
+        Center(
+          child: Table(controller: controller, style: const .new(height: 160, headerHeight: 40, emptyHeight: 400)),
+        ),
+      ),
+    );
+    final state = tester.state<ScrollState>(find.byType(Scroll));
+    final control = find.byKey(const ValueKey('空态操作'));
+    final origin = tester.getTopLeft(find.byType(Table));
+    expect(state.viewportDimension, 120);
+    expect(state.maxScrollExtent, 280);
+    expect(control.hitTestable(), findsNothing);
+    await state.scrollTo(y: 140);
+    await tester.pump();
+    expect(tester.getCenter(control), origin + const .new(160, 100));
+    await tester.tapAt(tester.getCenter(control));
+    await tester.pump();
+    expect(taps, 1);
+    controller.data = const [
+      {'id': '正文'},
+    ];
+    await tester.pump();
+    expect(state.offset, 0);
+    expect(state.maxScrollExtent, 0);
+    expect(_text('正文'), findsOneWidget);
+  });
+
+  testWidgets('自动行高切换定高或内容缩短，首帧丢弃高行实测并铺满新窗口', (tester) async {
+    var contentHeight = 300.0;
+    final controller = TableController(
+      rowKey: 'id',
+      showHeader: false,
+      data: [
+        for (var i = 0; i < 12; i++) {'id': i},
+      ],
+      columns: [
+        .new(
+          prop: 'id',
+          slotBuilder: (_, cell) => SizedBox(key: ValueKey('内容${cell.rowKey}'), width: 16, height: contentHeight),
+        ),
+      ],
+    );
+    addTearDown(controller.dispose);
+    Widget mount(bool auto) => _host(
+      Table(
+        controller: controller,
+        style: .new(height: 240, rowHeight: 20, autoRowHeight: auto, cellPadding: .zero, gridLines: false),
+      ),
+    );
+    await tester.pumpWidget(mount(true));
+    final state = tester.state<ScrollState>(find.byType(Scroll));
+    expect(state.maxScrollExtent, 12 * 300 - 240);
+    void checkShortRows() {
+      expect(tester.takeException(), isNull);
+      expect(tester.state<ScrollState>(find.byType(Scroll)), same(state));
+      expect(state.maxScrollExtent, 0);
+      final first = tester.getTopLeft(find.byKey(const ValueKey('内容0')));
+      expect(tester.getTopLeft(find.byKey(const ValueKey('内容11'))), first + const .new(0, 220));
+    }
+
+    await tester.pumpWidget(mount(false));
+    checkShortRows();
+    // 不换模式，只缩短内容。旧估值使每轮最多多看到一行，超过八轮也属于有效测量。
+    await tester.pumpWidget(mount(true));
+    expect(state.maxScrollExtent, 12 * 300 - 240);
+    contentHeight = 20;
+    await tester.pumpWidget(mount(true));
+    checkShortRows();
   });
 
   testWidgets('无界高度按正文自然收缩，自动行高包含横向离窗列的实测高度', (tester) async {

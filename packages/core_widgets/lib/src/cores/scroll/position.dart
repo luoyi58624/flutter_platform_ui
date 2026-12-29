@@ -402,19 +402,22 @@ final class ScrollHostPosition extends ChangeNotifier {
   /// 沿本轴显露后代 target。alignment 为 0 时对齐起点，1 对齐末端，传 null 只移动使目标可见的最短距离。
   Future<void> ensureVisible(
     RenderObject target, {
+    RenderAbstractViewport? frame,
     double? alignment = 0,
     Duration duration = .zero,
     Curve curve = Curves.ease,
   }) {
+    if (!hasDimensions) return .value();
     for (var parent = target.parent; parent != null; parent = parent.parent) {
-      if (parent is ScrollViewport && parent.position == this) {
+      if (parent is RenderAbstractViewport &&
+          (parent == frame || parent is ScrollViewport && parent.position == this)) {
         final reveal = alignment == null
             ? RevealedOffset.clampOffset(
-                leadingEdgeOffset: parent.getOffsetToReveal(target, 0),
-                trailingEdgeOffset: parent.getOffsetToReveal(target, 1),
+                leadingEdgeOffset: parent.getOffsetToReveal(target, 0, axis: axis),
+                trailingEdgeOffset: parent.getOffsetToReveal(target, 1, axis: axis),
                 currentOffset: pixels,
               )
-            : parent.getOffsetToReveal(target, alignment);
+            : parent.getOffsetToReveal(target, alignment, axis: axis);
         if (reveal == null) {
           // 快速换目标时取消上一条定位，但不打断用户正在进行的拖动。
           if (_motion == .driven || cancelRowRequest != null) stop();

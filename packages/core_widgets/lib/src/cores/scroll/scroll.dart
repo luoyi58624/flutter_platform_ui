@@ -57,16 +57,16 @@ class Scroll extends StatefulWidget {
   }) async {
     final target = context.findRenderObject();
     if (target == null) return;
-    // 逐层读取真正包住目标的视口。装饰器、交叉轴和外层宿主不能套用内层偏移。
-    var found = false;
-    for (var parent = target.parent; parent != null && target.attached; parent = parent.parent) {
-      if (parent is! ScrollViewport) continue;
-      found = true;
-      final p = parent.position;
-      final pixels = parent.getOffsetToReveal(target, alignment).offset;
-      await p.animateTo(pixels, duration: duration, curve: curve);
+    // 每层自己判断目标属于正文还是固定装饰。未提交行程的内层不能写入候选位置。
+    var state = maybeOf(context);
+    if (state == null && target.attached) target.showOnScreen(duration: duration, curve: curve);
+    while (state != null && context.mounted && target.attached) {
+      if (state.hasDimensions) {
+        await state.ensureVisible(context, alignment: alignment, duration: duration, curve: curve);
+      }
+      if (!state.mounted) return;
+      state = maybeOf(state.context);
     }
-    if (!found && target.attached) target.showOnScreen(duration: duration, curve: curve);
   }
 
   /// 非订阅读取最近一层滚动状态。需要响应位移时单独监听 offsetListenable。

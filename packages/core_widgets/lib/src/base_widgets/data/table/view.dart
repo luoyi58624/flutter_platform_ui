@@ -214,6 +214,7 @@ class _TableViewState extends State<Table> {
             scroll: scroll,
             count: rows.body.length,
             rowExtent: rowHeight,
+            autoRowHeight: style.autoRowHeight,
             given: _givenExtents(pinned),
             revision: controller._rowsRevision,
             focusIndex: focusIndex,
