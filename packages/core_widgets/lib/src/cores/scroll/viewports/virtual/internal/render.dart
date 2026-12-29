@@ -327,9 +327,7 @@ class RenderVirtualItems extends RenderBox
     // 新请求覆盖尚未执行的旧请求，旧请求按未完成返回。
     _cancelReveal();
     final owner = hasSize ? constraints.state : null;
-    // 行定位只接管主轴；另一轴可能正在独立平移。
-    if (owner != null) owner.stop(axis: owner.axis);
-    if (businessCount == 0) return .value(false);
+    if (owner != null && !owner.beginRowJump() || businessCount == 0) return .value(false);
     final request = _reveal = _Reveal(index.clamp(0, businessCount - 1), alignment, owner);
     owner?.cancelRowRequest = _cancelReveal;
     scheduleLayoutCallback();

@@ -40,6 +40,10 @@ extension ScrollLayout on ScrollState {
   /// 仅主轴的行命令与分页吸附可接管布局锚点。
   VoidCallback? get cancelRowRequest => _cancelRow;
   set cancelRowRequest(VoidCallback? value) => _cancelRow = value;
+
+  /// 停稳通知可能同步发起更新的命令。只有本次停下主轴的代次仍有效，才可登记行请求。
+  bool beginRowJump() => mounted && !_disposed && _begin(_main, .idle) == _main.generation;
+
   bool get preserveAnchor =>
       hasDimensions && _cancelRow == null && !outOfRange && _main.motion != .thumb && !isDriven && !_followingEnd;
 
