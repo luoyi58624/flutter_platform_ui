@@ -139,6 +139,13 @@ class HomePage extends StatelessWidget {
                     path: 'M3 5h18v14H3z M9 12h6 M12 9v6',
                   ),
                   const _Entry(
+                    title: '入场动画',
+                    component: 'Style.starting · transition',
+                    route: '/starting',
+                    color: .new(0xff6952c6),
+                    path: 'M4 17h16 M4 21h16 M12 13V3 M7 8l5-5 5 5',
+                  ),
+                  const _Entry(
                     title: '下拉刷新',
                     component: 'Scroll · Refresher',
                     route: '/refresh',
