@@ -186,6 +186,36 @@ void main() {
     expect(work.mounts, 0);
   }, semanticsEnabled: false);
 
+  testWidgets('持续拖动有空闲帧时不将尾行销毁集中到新行挂载帧', (tester) async {
+    final work = _Work();
+    final driver = GlobalKey<ScrollState>();
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: .ltr,
+        child: Scroll(
+          key: driver,
+          initialPixels: 576,
+          dragStartBehavior: .down,
+          children: [VirtualList.builder(itemCount: 100000, itemExtent: 72, itemBuilder: (_, _) => work.row())],
+        ),
+      ),
+    );
+    final drag = await tester.startGesture(const .new(200, 540));
+    var simultaneous = 0;
+    final initial = work.mounts;
+    for (var i = 0; i < 48; i++) {
+      final mounts = work.mounts, drops = work.drops;
+      await drag.moveBy(const .new(0, -48));
+      await tester.pump(const .new(milliseconds: 16));
+      if (work.mounts > mounts && work.drops > drops) simultaneous++;
+      expect(work.mounts - work.drops, lessThanOrEqualTo(17));
+    }
+    await drag.up();
+    expect(driver.currentState!.offset, 576 + 48 * 48);
+    expect(work.mounts - initial, inInclusiveRange(29, 33));
+    expect(simultaneous, lessThanOrEqualTo(2));
+  });
+
   testWidgets('V5 插删锚点、越界行号、同段取消与卸载', (tester) async {
     final driver = GlobalKey<ScrollState>();
     Future<void> mount(int count) => tester.pumpWidget(

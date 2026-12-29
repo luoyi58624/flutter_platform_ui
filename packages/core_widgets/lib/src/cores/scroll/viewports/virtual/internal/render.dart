@@ -234,6 +234,11 @@ class RenderVirtualItems extends RenderBox
     if (constraints.cache == 0) return false;
     final slack = _slack;
     if (delta < _panMin - slack || delta > _panMax + slack) return false;
+    // 拖动耗尽单侧预取余量后，趁前缘无需补窗的帧回收已整体离开缓存的尾行。
+    if (delta * _bias < 0 && _bias.abs() == slack && _layout.orderedPositions && constraints.state.isDirectDrag) {
+      if (delta > 0 && _start(_paintStart) >= _layout.startOf(_layout.unitOf(_window.first).$2)) return false;
+      if (delta < 0 && _end(_paintStart) <= _layout.startOf(_layout.unitOf(_window.last).$1)) return false;
+    }
     if (isRepaintBoundary) markNeedsPaint();
     return true;
   }
@@ -556,6 +561,19 @@ class RenderVirtualItems extends RenderBox
     var next = layout.indicesIn(start, end);
     if (next.isEmpty) return false;
     final first = _window.first, last = _window.last;
+    // 空闲边最多提前回收一步，只动偏置保留区；继续同向滑动时不把它们重新挂回。
+    final step = c.localPixels - _previousPixels;
+    if (c.state.isDirectDrag && step * _bias < 0) {
+      if (step > 0 && next.last >= last) {
+        if (next.last == last) next = layout.indicesIn(_start(c.scrollOffset + math.min(step, -_bias)), end);
+        if (next.isEmpty) return false;
+        if (next.first < first) next = IndexSpan(first, next.last + 1);
+      } else if (step < 0 && next.first <= first) {
+        if (next.first == first) next = layout.indicesIn(start, _end(c.scrollOffset + math.max(step, -_bias)));
+        if (next.isEmpty) return false;
+        if (next.last > last) next = IndexSpan(next.first, last + 1);
+      }
+    }
     if (first == next.first && last == next.last) {
       _finish(c.scrollOffset);
       return true;
