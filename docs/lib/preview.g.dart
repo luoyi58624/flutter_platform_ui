@@ -23,6 +23,7 @@ const exampleIndex = [
   (id: 'divElement', preview: Preview(name: 'Read a live node', group: 'Div', size: .new(640, 120)), build: divElement),
   (id: 'divEngines', preview: Preview(name: 'Standalone rendering', group: 'Div', size: .new(640, 156)), build: divEngines),
   (id: 'divPerformance', preview: Preview(name: 'Mount 100 rows', group: 'Div', size: .new(640, 256)), build: divPerformance),
+  (id: 'divParticles', preview: Preview(name: 'Particle rendering', group: 'Div', size: .new(640, 500)), build: divParticles),
   (id: 'divPresence', preview: Preview(name: 'Enter and leave', group: 'Div', size: .new(640, 254)), build: divPresence),
   (id: 'eventHost', preview: Preview(name: 'Tap coordinates', group: 'EventEngin', size: .new(640, 148)), build: eventHost),
   (id: 'eventTap', preview: Preview(name: 'Tap, double tap and hold', group: 'EventEngin', size: .new(640, 160)), build: eventTap),

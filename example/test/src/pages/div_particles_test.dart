@@ -5,7 +5,7 @@ import 'package:core_widgets/cores.dart' show Div, RenderDiv;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:example/src/pages/div_particles.dart';
 import 'package:example/src/pages/home.dart';
-import 'package:flutter/widgets.dart' as flutter show DecoratedBox;
+import 'package:flutter/rendering.dart' show RenderDecoratedBox;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -105,7 +105,12 @@ void main() {
     final arena = _Particles.key('div-particle-field');
     final divs = find.descendant(of: arena, matching: find.byType(Div));
     final boxes = find.descendant(of: arena, matching: find.byType(SizedBox));
-    final decorated = find.descendant(of: arena, matching: find.byType(flutter.DecoratedBox));
+    final decorated = find.descendant(
+      of: arena,
+      matching: find.byElementPredicate(
+        (element) => element is RenderObjectElement && element.renderObject is RenderDecoratedBox,
+      ),
+    );
     final painters = find.descendant(of: arena, matching: find.byType(CustomPaint));
     final field = tester.renderObject(arena);
     List<Offset> centers() {
@@ -140,7 +145,10 @@ void main() {
     expect(divs, findsNothing);
     expect(boxes, findsNWidgets(100));
     expect(decorated, findsNWidgets(100));
-    expect((tester.widget<flutter.DecoratedBox>(decorated.first).decoration as BoxDecoration).shape, BoxShape.circle);
+    expect(
+      (tester.renderObject<RenderDecoratedBox>(decorated.first).decoration as BoxDecoration).shape,
+      BoxShape.circle,
+    );
     expect(painters, findsNothing);
     _Particles.expectCenters(centers(), parked);
     final firstSized = _Particles.key('sized-particle-0');

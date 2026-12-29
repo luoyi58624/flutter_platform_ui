@@ -32,6 +32,8 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_hooks: ^0.21.3+1
+  benchmarks:
+    path: ../packages/benchmarks
   core_widgets:
     path: ../packages/core_widgets
   material2_ui:

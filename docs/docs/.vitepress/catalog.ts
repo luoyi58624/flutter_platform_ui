@@ -25,7 +25,7 @@ export const core: Section[] = [
           { text: '点击与状态', link: '/div/interaction' },
           { text: '外观与动画', link: '/div/usage' },
           { text: '独立解析和渲染', link: '/div/engines' },
-          { text: '挂载性能：100 行', link: '/div/performance' },
+          { text: 'Div 性能测试', link: '/div/performance' },
         ],
       },
       {

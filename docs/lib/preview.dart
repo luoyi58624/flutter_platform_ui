@@ -67,6 +67,7 @@ import 'examples/div/engines.dart';
 import 'examples/div/live.dart';
 import 'examples/div/overflow.dart';
 import 'examples/div/paint.dart';
+import 'examples/div/particles.dart';
 import 'examples/div/performance.dart';
 import 'examples/div/position.dart';
 import 'examples/div/progress.dart';
@@ -243,6 +244,10 @@ Widget divEngines() => const Div(
 /// Mount 100 rows.
 @Preview(name: 'Mount 100 rows', group: 'Div', size: .new(640, 256))
 Widget divPerformance() => const PerformanceExample();
+
+/// Compare per-particle renderers with shared motion.
+@Preview(name: 'Particle rendering', group: 'Div', size: .new(640, 500))
+Widget divParticles() => const ParticlesExample();
 
 /// Enter and leave.
 @Preview(name: 'Enter and leave', group: 'Div', size: .new(640, 254))
