@@ -162,6 +162,7 @@ class _ColorState extends State<WinColorPicker> {
   @override
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
+    final english = WinComponents.of(context).labels == .english;
     return Column(
       crossAxisAlignment: .start,
       mainAxisSize: .min,
@@ -218,7 +219,7 @@ class _ColorState extends State<WinColorPicker> {
                       mainAxisSize: .min,
                       crossAxisAlignment: .start,
                       children: [
-                        Text(const ['红', '绿', '蓝'][i]),
+                        Text(english ? 'RGB'[i] : const ['红', '绿', '蓝'][i]),
                         const SizedBox(height: 5),
                         WinNumberBox(
                           modelValue: _channels[i],
@@ -238,7 +239,9 @@ class _ColorState extends State<WinColorPicker> {
           Padding(
             padding: const .only(top: 8),
             child: Text(
-              '请输入 ${widget.alpha ? 8 : 6} 位十六进制颜色，或 0 到 255 的 RGB 值。',
+              english
+                  ? 'Enter ${widget.alpha ? 8 : 6} hex digits or RGB values from 0 to 255.'
+                  : '请输入 ${widget.alpha ? 8 : 6} 位十六进制颜色，或 0 到 255 的 RGB 值。',
               style: .new(color: .new(skin.dark ? 0xffff9999 : 0xffb91e12)),
             ),
           ),

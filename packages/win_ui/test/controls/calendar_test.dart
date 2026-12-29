@@ -10,6 +10,29 @@ void main() {
     for (final w in t.widgetList<WinCommandButton>(find.byType(WinCommandButton)))
       if (w.key is ValueKey<String> && (w.key as ValueKey<String>).value.endsWith('日')) w.key!: w,
   };
+  testWidgets('Changing calendar labels invalidates the cached day tiles', (t) async {
+    Future<void> show(WinLabels labels) async {
+      await t.pumpWidget(
+        WinStage.build(
+          ComponentProvider(
+            components: WinComponents(labels: labels),
+            child: WinCalendar(value: .new(2024, 2, 16), onChanged: (_) {}),
+          ),
+          width: 355,
+        ),
+      );
+      await t.pumpAndSettle();
+    }
+
+    await show(.chinese);
+    expect(day(16), findsOneWidget);
+    await show(.english);
+    expect(day(16), findsNothing);
+    expect(find.byKey(const ValueKey('Feb 16, 2024')), findsOneWidget);
+    await show(.chinese);
+    expect(day(16), findsOneWidget);
+  });
+
   testWidgets('同月单步只更新两个变化的日期格，事件标记按日刷新，换月不复用旧回调', (t) async {
     var selected = DateTime(2024, 2, 16);
     final marked = <int>{};

@@ -4,6 +4,7 @@ import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:flutter/services.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 
+import '../components.dart';
 import 'command.dart';
 import 'skin.dart';
 import 'symbol.dart';
@@ -37,14 +38,13 @@ class const WinCalendar({
 enum _Level { day, month, year }
 
 /// 只缓存当前月的 42 个格。日期、语义名称按日历页分配，焦点和标记按实际变化更新。
-class _DayCell(final DateTime date) {
-  late final label = '${date.year}年${date.month}月${date.day}日';
+class _DayCell(final DateTime date, final WinLabels labels) {
+  late final label = labels.date(date);
   Record? state;
   late Widget tile;
 }
 
 class _CalendarState extends State<WinCalendar> {
-  static const _dayNames = ['一', '二', '三', '四', '五', '六', '日'];
   final _focus = FocusNode(debugLabel: '日历网格');
   FocusNode get focus => widget.focusNode ?? _focus;
   _Level _level = .day;
@@ -200,10 +200,12 @@ class _CalendarState extends State<WinCalendar> {
     final start = (month.weekday - widget.firstWeekday) % 7;
     final height = widget.rowHeight;
     final fill = ink.withValues(alpha: .13);
-    final page = (month, start, height, ink, tint);
+    final labels = WinComponents.of(context).labels;
+    final english = labels == .english;
+    final page = (month, start, height, ink, tint, labels);
     if (page != _pageKey && _level == .day) {
       _pageKey = page;
-      _days = List.generate(42, (i) => _DayCell(.new(month.year, month.month, i - start + 1)), growable: false);
+      _days = List.generate(42, (i) => _DayCell(.new(month.year, month.month, i - start + 1), labels), growable: false);
     }
     final first = widget.min == null ? null : _id(widget.min!);
     final last = widget.max == null ? null : _id(widget.max!);
@@ -312,7 +314,7 @@ class _CalendarState extends State<WinCalendar> {
       final enabled = target.year == year && (yearly || target.month == m);
       final current = yearly ? year == _cursor.year : m == _cursor.month;
       final color = yearly && (i == 0 || i == 11) ? ink.withValues(alpha: .5) : ink;
-      final text = yearly ? '$year' : '$m 月';
+      final text = yearly ? '$year' : labels.month(m);
       return Expanded(
         child: WinCommandButton(
           key: ValueKey(text),
@@ -334,8 +336,8 @@ class _CalendarState extends State<WinCalendar> {
     }
 
     final title = switch (_level) {
-      .day => '${month.year} 年 ${month.month} 月',
-      .month => '${month.year} 年',
+      .day => english ? '${labels.month(month.month)} ${month.year}' : '${month.year} 年 ${month.month} 月',
+      .month => english ? '${month.year}' : '${month.year} 年',
       .year => '$_decade - ${_decade + 9}',
     };
     return Column(
@@ -372,7 +374,7 @@ class _CalendarState extends State<WinCalendar> {
               WinCommandButton(
                 width: 40,
                 height: 38,
-                tooltip: step < 0 ? '上一页' : '下一页',
+                tooltip: step < 0 ? (english ? 'Previous' : '上一页') : (english ? 'Next' : '下一页'),
                 style: Style(onHover: Style(bgColor: fill)),
                 onPressed: _canMove(step)
                     ? () {
@@ -397,7 +399,7 @@ class _CalendarState extends State<WinCalendar> {
               container: true,
               explicitChildNodes: true,
               label: title,
-              value: _level == .day ? '${_cursor.year}年${_cursor.month}月${_cursor.day}日' : null,
+              value: _level == .day ? labels.date(_cursor) : null,
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -419,7 +421,7 @@ class _CalendarState extends State<WinCalendar> {
                               child: FittedBox(
                                 fit: BoxFit.scaleDown,
                                 child: Text(
-                                  _dayNames[(widget.firstWeekday + i - 1) % 7],
+                                  labels.weekdays[(widget.firstWeekday + i - 1) % 7],
                                   style: .new(color: ink, fontSize: 13),
                                 ),
                               ),

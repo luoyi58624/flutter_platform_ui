@@ -6,6 +6,7 @@ import 'package:core_widgets/style.dart' show Style;
 import 'package:flutter/services.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 
+import '../components.dart';
 import '../controls/button.dart';
 import '../controls/scroll_frame.dart';
 import '../controls/skin.dart';
@@ -116,6 +117,7 @@ class _SheetState<T extends Object> extends State<WinPropertySheet<T>> {
   @override
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
+    final english = WinComponents.of(context).labels == .english;
     return CallbackShortcuts(
       bindings: {
         if (widget.onApply != null) const SingleActivator(LogicalKeyboardKey.keyA, alt: true): () => widget.onApply!(),
@@ -130,9 +132,13 @@ class _SheetState<T extends Object> extends State<WinPropertySheet<T>> {
         scrollable: false,
         padding: EdgeInsets.zero,
         actions: [
-          WinButton(autofocus: true, onTap: (_) => _ok(), child: '确定'),
-          WinButton(onTap: (_) => Navigator.pop(context, false), child: '取消'),
-          WinButton(disabled: widget.onApply == null, onTap: (_) => widget.onApply?.call(), child: '应用(A)'),
+          WinButton(autofocus: true, onTap: (_) => _ok(), child: english ? 'OK' : '确定'),
+          WinButton(onTap: (_) => Navigator.pop(context, false), child: english ? 'Cancel' : '取消'),
+          WinButton(
+            disabled: widget.onApply == null,
+            onTap: (_) => widget.onApply?.call(),
+            child: english ? 'Apply' : '应用(A)',
+          ),
         ],
         child: Div(
           style: .new(bgColor: .new(skin.dark ? 0xff1c1c1c : 0xfff0f0f0)),

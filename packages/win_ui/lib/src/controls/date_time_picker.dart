@@ -100,7 +100,9 @@ class WinTimePicker extends base.TimePicker with _WindowsPicker<Duration> {
     final short = MediaQuery.sizeOf(context).height < 510 || MediaQuery.textScalerOf(context).scale(14) > 21;
     return base.Picker<int>(
       value: data.selected,
-      columnLabels: ['时', '分', if (showSeconds) '秒'],
+      columnLabels: WinComponents.of(context).labels == .english
+          ? ['Hour', 'Min', if (showSeconds) 'Sec']
+          : ['时', '分', if (showSeconds) '秒'],
       columns: [
         for (final choices in data.columns)
           [for (final value in choices) base.PickerOption(value: value, label: value.toString().padLeft(2, '0'))],

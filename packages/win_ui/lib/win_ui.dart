@@ -50,7 +50,7 @@ export 'package:core_widgets/style.dart'
     show Style, BorderSide, BorderStyle, MenuStyle, TableStyle, CaretStyle, CaretBlink;
 export 'package:core_widgets/foundation.dart' show Shortcut;
 
-export 'src/components.dart' show WinComponents, WinFluent;
+export 'src/components.dart' show WinComponents, WinFluent, WinLabels;
 export 'src/menus/index.dart';
 export 'src/controls/index.dart';
 export 'src/controls/list_item.dart' show WinListItem;

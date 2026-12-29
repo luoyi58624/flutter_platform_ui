@@ -163,7 +163,9 @@ class _PromptState extends State<_Prompt> {
     final input = _field.currentState;
     if (input == null || input.isComposing || ModalRoute.isCurrentOf(context) == false) return;
     final text = input.text.trim();
-    final error = text.isEmpty ? '请输入有效内容。' : widget.validate?.call(text);
+    final error = text.isEmpty
+        ? (WinComponents.of(context).labels == .english ? 'Enter a value.' : '请输入有效内容。')
+        : widget.validate?.call(text);
     if (error == null) {
       Navigator.pop(context, text);
       return;
@@ -369,7 +371,7 @@ class _WinDialogState extends State<WinDialog> {
                       width: 46,
                       height: 30,
                       onPressed: widget.closeEnabled ? _close : null,
-                      tooltip: '关闭',
+                      tooltip: WinComponents.of(context).labels == .english ? 'Close' : '关闭',
                       style: const .new(
                         onHover: .new(bgColor: .new(0xffe81123), color: .new(0xffffffff)),
                         onTap: .new(bgColor: .new(0xffc50f1f), color: .new(0xffffffff)),
