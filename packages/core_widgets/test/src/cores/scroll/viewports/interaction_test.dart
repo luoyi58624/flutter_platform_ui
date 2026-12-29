@@ -1,3 +1,4 @@
+import 'package:core_widgets/base_widgets.dart' show Table, TableController;
 import 'package:core_widgets/cores.dart'
     show
         AndroidRefresher,
@@ -15,7 +16,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/src/cores/div/event/engin.dart' show EventInputBinding;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart' show BoxParentData, PipelineOwner, RenderShiftedBox;
-import 'package:flutter/semantics.dart' show SemanticsNode;
+import 'package:flutter/semantics.dart' show SemanticsAction, SemanticsNode;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../selection/support/el_test_app.dart';
@@ -24,7 +25,7 @@ class _Binding extends AutomatedTestWidgetsFlutterBinding with EventInputBinding
 
 /// 与单盒对照的普通业务视口：只用公开 State，不借用内核的视口或位置对象。
 class _Window extends SingleChildRenderObjectWidget {
-  const _Window(this.scroll, {required super.child});
+  const _Window(this.scroll, {super.key, required super.child});
   final ScrollState scroll;
 
   @override
@@ -107,6 +108,216 @@ void main() {
     return nodes.single;
   }
 
+  Future<void> perform(WidgetTester tester, SemanticsAction action) async {
+    final node = scrollNode(tester);
+    expect(node.getSemanticsData().hasAction(action), isTrue);
+    tester.binding.renderViews.single.owner!.semanticsOwner!.performAction(node.id, action);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('混排双轴在 RTL 与反向下各自沿实际方向翻页，端点只撤回本轴动作', (tester) async {
+    await tester.pumpWidget(
+      host(
+        Directionality(
+          textDirection: .rtl,
+          child: Scroll(
+            overflowX: true,
+            reverse: true,
+            physics: .clamp,
+            scrollbar: const NoScrollbar(),
+            children: const [SizedBox(key: key, width: 500, height: 800)],
+          ),
+        ),
+      ),
+    );
+    final before = origin(tester);
+    final initial = scrollNode(tester).getSemanticsData();
+    expect(initial.hasAction(.scrollLeft), isFalse);
+    expect(initial.hasAction(.scrollUp), isFalse);
+    await perform(tester, .scrollRight);
+    expect(state(tester).offset2D, const Offset(200, 0));
+    expect(origin(tester), before + const .new(200, 0));
+    final end = scrollNode(tester).getSemanticsData();
+    expect(end.hasAction(.scrollRight), isFalse);
+    expect(end.scrollPosition, 0);
+    await perform(tester, .scrollDown);
+    expect(state(tester).offset2D, const Offset(200, 160));
+    expect(origin(tester), before + const .new(200, 160));
+    await perform(tester, .scrollLeft);
+    expect(state(tester).offset2D, const Offset(0, 160));
+    await perform(tester, .scrollUp);
+    expect(origin(tester), before);
+  });
+
+  testWidgets('横向主轴反向时，副轴仍按自身窗口高度上下翻页', (tester) async {
+    await tester.pumpWidget(
+      host(
+        const Scroll.single(
+          scrollAxis: .horizontal,
+          reverse: true,
+          overflowY: true,
+          physics: .clamp,
+          scrollbar: NoScrollbar(),
+          child: SizedBox(key: key, width: 900, height: 600),
+        ),
+      ),
+    );
+    await perform(tester, .scrollUp);
+    expect(state(tester).offset2D, const Offset(0, 160));
+    await perform(tester, .scrollRight);
+    expect(state(tester).offset2D, const Offset(240, 160));
+    await perform(tester, .scrollDown);
+    expect(state(tester).offset2D, const Offset(240, 0));
+    expect(scrollNode(tester).getSemanticsData().hasAction(.scrollDown), isFalse);
+  });
+
+  testWidgets('表格读屏横移只移动中间列，左右固定列保持原位', (tester) async {
+    final controller = TableController(
+      rowKey: 'id',
+      data: [
+        {'id': 1},
+      ],
+      columns: [
+        .new(title: '左', key: 'l', width: 60, fixed: .left, slotBuilder: (_, _) => 'left'),
+        .new(title: '中', key: 'm', width: 320, slotBuilder: (_, _) => 'middle'),
+        .new(title: '右', key: 'r', width: 60, fixed: .right, slotBuilder: (_, _) => 'right'),
+      ],
+    );
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const .new(),
+        child: host(Table(controller: controller)),
+      ),
+    );
+    double x(String label) => tester.getTopLeft(find.byWidgetPredicate((w) => w is Div && w.child == label)).dx;
+    final left = x('left'), middle = x('middle'), right = x('right');
+    await perform(tester, .scrollLeft);
+    expect(state(tester).offset2D, const Offset(140, 0));
+    expect((x('left'), x('middle'), x('right')), (left, middle - 140, right));
+    expect(scrollNode(tester).getSemanticsData().hasAction(.scrollLeft), isFalse);
+    await perform(tester, .scrollRight);
+    expect(x('middle'), middle);
+  });
+
+  testWidgets('换窗只撤销本层指针，保留祖先点击、长按、起拖候选及主焦点按键', (tester) async {
+    var taps = 0, holds = 0, drags = 0;
+    const item = SizedBox(height: 1500);
+    Widget layout(bool single) => host(
+      Div(
+        event: .new(onTap: (_) => taps++, onLongPress: (_) => holds++, onVerticalDragUpdate: (_) => drags++),
+        child: single
+            ? const Scroll.single(primary: true, physics: .clamp, scrollbar: NoScrollbar(), child: item)
+            : const Scroll(primary: true, physics: .clamp, scrollbar: NoScrollbar(), children: [item]),
+      ),
+    );
+    await tester.pumpWidget(layout(false));
+    final center = tester.getCenter(view);
+    final focus = tester.widget<Div>(find.byWidgetPredicate((w) => w is Div && w.focusNode != null)).focusNode!;
+    final tap = await tester.startGesture(center);
+    focus.requestFocus();
+    await tester.pump();
+    await tester.pumpWidget(layout(true));
+    expect(focus.hasFocus, isTrue);
+    await tap.up();
+    expect(taps, 1);
+    await tester.pump(kDoubleTapTimeout);
+    final hold = await tester.startGesture(center);
+    await tester.pumpWidget(layout(false));
+    await tester.pump(kLongPressTimeout);
+    await hold.up();
+    expect(holds, 1);
+    final drag = await tester.startGesture(center);
+    await tester.pumpWidget(layout(true));
+    await drag.moveBy(const .new(0, -50));
+    await drag.moveBy(const .new(0, -30));
+    await drag.up();
+    expect(drags, isPositive);
+    expect(state(tester).offset, 0);
+    expect(focus.hasFocus, isTrue);
+    await tester.sendKeyEvent(.arrowDown);
+    await tester.pumpAndSettle();
+    expect(state(tester).offset, 50);
+  });
+
+  testWidgets('换窗时旧指仍在拖动，新指可以立即起拖且抬起不把控制权交还旧指', (tester) async {
+    final k = GlobalKey<ScrollState>();
+    const item = SizedBox(height: 1500);
+    await tester.pumpWidget(
+      host(Scroll(key: k, physics: .clamp, scrollbar: const NoScrollbar(), children: const [item])),
+    );
+    final scroll = state(tester);
+    final center = tester.getCenter(view);
+    final old = await tester.startGesture(center);
+    await old.moveBy(const .new(0, -50));
+    await old.moveBy(const .new(0, -30));
+    expect(scroll.offset, isPositive);
+    await tester.pumpWidget(host(Scroll.single(key: k, physics: .clamp, scrollbar: const NoScrollbar(), child: item)));
+    final before = scroll.offset;
+    final fresh = await tester.startGesture(center + const .new(40, 0));
+    await fresh.moveBy(const .new(0, -50));
+    await fresh.moveBy(const .new(0, -40));
+    final moved = scroll.offset;
+    await fresh.up();
+    await tester.pumpAndSettle();
+    final active = scroll.isScrolling.value;
+    await old.moveBy(const .new(0, -60));
+    await old.up();
+    await tester.pumpAndSettle();
+    expect(moved, greaterThan(before));
+    expect(active, isFalse);
+    expect(scroll.offset, moved);
+  });
+
+  for (final replaceRoot in [false, true]) {
+    for (final started in [false, true]) {
+      testWidgets('同一 State ${replaceRoot ? "自定义换根" : "混排切单盒"} 失效旧双指，允许新按压 started=$started', (tester) async {
+        final k = GlobalKey<ScrollState>();
+        const item = SizedBox(key: key, height: 1500);
+        Widget layout(bool swapped) => host(
+          replaceRoot
+              ? Scroll.viewport(
+                  key: k,
+                  viewportBuilder: (_, scroll) => _Window(scroll, key: ValueKey(swapped), child: item),
+                  physics: .clamp,
+                  scrollbar: const NoScrollbar(),
+                )
+              : swapped
+              ? Scroll.single(key: k, physics: .clamp, scrollbar: const NoScrollbar(), child: item)
+              : Scroll(key: k, physics: .clamp, scrollbar: const NoScrollbar(), children: const [item]),
+        );
+        await tester.pumpWidget(layout(false));
+        final scroll = state(tester);
+        final center = tester.getCenter(view);
+        final first = await tester.startGesture(center);
+        if (started) {
+          await first.moveBy(const .new(0, -50));
+          await first.moveBy(const .new(0, -30));
+          expect(scroll.offset, isPositive);
+        }
+        final second = await tester.startGesture(center + const .new(40, 0));
+        await tester.pumpWidget(layout(true));
+        expect(state(tester), same(scroll));
+        final baseline = scroll.offset;
+        await second.moveBy(const .new(0, -50));
+        await second.moveBy(const .new(0, -70));
+        await second.up();
+        await first.moveBy(const .new(0, -40));
+        await first.moveBy(const .new(0, -60));
+        final moved = scroll.offset;
+        await first.cancel();
+        await tester.pumpAndSettle();
+        expect(moved, baseline);
+        expect(scroll.offset, baseline);
+        expect(scroll.isScrolling.value, isFalse);
+        await tester.drag(view, const .new(0, -80));
+        await tester.pumpAndSettle();
+        expect(scroll.offset, greaterThan(baseline));
+        expect(origin(tester).dy, -scroll.offset);
+      });
+    }
+  }
+
   for (final custom in [false, true]) {
     final mode = custom ? 'viewport' : 'single';
     Scroll page({
@@ -144,6 +355,21 @@ void main() {
             onRefresh: onRefresh,
             child: child,
           );
+
+    testWidgets('Scroll.$mode 只有副轴溢出时仍能读屏翻页，末页夹断并移除前进动作', (tester) async {
+      await tester.pumpWidget(host(page(child: const SizedBox(key: key, width: 600, height: 100))));
+      final start = scrollNode(tester).getSemanticsData();
+      expect(start.hasAction(.scrollUp), isFalse);
+      expect(start.hasAction(.scrollRight), isFalse);
+      await perform(tester, .scrollLeft);
+      expect(state(tester).offset2D, const Offset(240, 0));
+      expect(origin(tester), const Offset(-240, 0));
+      await perform(tester, .scrollLeft);
+      expect(origin(tester), const Offset(-300, 0));
+      expect(scrollNode(tester).getSemanticsData().hasAction(.scrollLeft), isFalse);
+      await perform(tester, .scrollRight);
+      expect(origin(tester), const Offset(-60, 0));
+    });
 
     for (final ios in [false, true]) {
       testWidgets('Scroll.$mode 下拉不足取消，超过阈值只在松手后触发一次 ios=$ios', (tester) async {

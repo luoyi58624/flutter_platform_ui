@@ -6,6 +6,7 @@ abstract class _BoxViewport extends MultiChildRenderObjectWidget {
     super.key,
     required this.axisDirection,
     required this.offset,
+    this.crossOffset,
     required this.clipBehavior,
     required this.dragDevices,
     required this.hitTestBehavior,
@@ -14,6 +15,9 @@ abstract class _BoxViewport extends MultiChildRenderObjectWidget {
 
   final AxisDirection axisDirection;
   final ScrollHostPosition offset;
+
+  /// 有副轴时，正文宽高由对应布局测量；两个方向共用一个读屏节点。
+  final ScrollHostPosition? crossOffset;
   final Clip clipBehavior;
   final Set<PointerDeviceKind> dragDevices;
   final HitTestBehavior hitTestBehavior;
@@ -39,13 +43,33 @@ abstract class _RenderBoxViewport<T extends _BoxViewport> extends RenderBox
   @override
   bool get isRepaintBoundary => true;
 
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _view.crossOffset?.addListener(_onCross);
+  }
+
+  @override
+  void detach() {
+    _view.crossOffset?.removeListener(_onCross);
+    super.detach();
+  }
+
+  /// 自定义正文自行投影，宿主仍需随副轴位移增减端点上的读屏动作。
+  void _onCross() => markNeedsSemanticsUpdate();
+
   void update(T view) {
     final previous = _view;
     _view = view;
     dragDevices = view.dragDevices;
     acceptsEmptyHit = view.hitTestBehavior == .opaque;
     if (!identical(previous.offset, offset)) _offsetChanged(previous.offset);
-    if (!identical(previous.offset, offset) || previous.axisDirection != axisDirection) {
+    final crossChanged = previous.crossOffset != view.crossOffset;
+    if (crossChanged && attached) {
+      previous.crossOffset?.removeListener(_onCross);
+      view.crossOffset?.addListener(_onCross);
+    }
+    if (crossChanged || !identical(previous.offset, offset) || previous.axisDirection != axisDirection) {
       markNeedsLayout();
     }
     if (previous.clipBehavior != view.clipBehavior) {
@@ -136,36 +160,33 @@ abstract class _RenderBoxViewport<T extends _BoxViewport> extends RenderBox
       ..scrollExtentMin = p.minScrollExtent
       ..scrollExtentMax = p.maxScrollExtent
       ..scrollChildCount = _businessCount;
+    _describeActions(config, p);
+    if (_view.crossOffset case final cross?) _describeActions(config, cross);
+  }
+
+  /// 读屏的标量范围、当前位置和行号只描述主轴，方向动作分别服从各轴的行程和实际朝向。
+  void _describeActions(SemanticsConfiguration config, ScrollHostPosition p) {
     if (!p.acceptsInput) return;
-    void step(double delta) => p.animateTo(
-      p.pixels + delta * p.viewportDimension * .8,
-      duration: const .new(milliseconds: 160),
-      curve: Curves.easeOut,
-    );
-    if (p.extentAfter > precisionErrorTolerance) {
-      switch (axisDirection) {
+    void bind(AxisDirection direction, double delta) {
+      void step() => p.animateTo(
+        p.pixels + delta * p.viewportDimension * .8,
+        duration: const .new(milliseconds: 160),
+        curve: Curves.easeOut,
+      );
+      switch (direction) {
         case .down:
-          config.onScrollUp = () => step(1);
+          config.onScrollUp = step;
         case .up:
-          config.onScrollDown = () => step(1);
+          config.onScrollDown = step;
         case .right:
-          config.onScrollLeft = () => step(1);
+          config.onScrollLeft = step;
         case .left:
-          config.onScrollRight = () => step(1);
+          config.onScrollRight = step;
       }
     }
-    if (p.extentBefore > precisionErrorTolerance) {
-      switch (axisDirection) {
-        case .down:
-          config.onScrollDown = () => step(-1);
-        case .up:
-          config.onScrollUp = () => step(-1);
-        case .right:
-          config.onScrollRight = () => step(-1);
-        case .left:
-          config.onScrollLeft = () => step(-1);
-      }
-    }
+
+    if (p.extentAfter > precisionErrorTolerance) bind(p.axisDirection, 1);
+    if (p.extentBefore > precisionErrorTolerance) bind(flipAxisDirection(p.axisDirection), -1);
   }
 
   /// 取实际可见的最小业务序号，不把屏幕上方的预取项和分隔符报给读屏。

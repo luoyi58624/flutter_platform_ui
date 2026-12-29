@@ -131,6 +131,18 @@ abstract final class EventInput {
   /// 滚动活动只能在当前信号的同步回调内消费余量。
   static PointerEventDetails? activeSignal(PointerSignalEvent event) => EventEngin._current(event);
 
+  /// 宿主自行结清手势后，可静默退出本次按下的路线，不取消同链其他节点或键盘输入。
+  /// 按原始 Down 校验，避免同号指针重用后误删新路线；不持有旧路线及其命中树。
+  static VoidCallback? pointerRouteRelease(PointerEventDetails down) {
+    final host = down._source;
+    if (host == null) return null;
+    final input = down._input;
+    return () {
+      final route = _Route.byPointer(input.pointer);
+      if (route != null && identical(route.down, input)) route.leave(host, notify: false);
+    };
+  }
+
   /// 在 DragDown 协商中声明滚动边界。命中顺序由内向外，嵌套视口只更新最外层边界。
   static void deferChildPress(DragEventDetails down) {
     final source = down._source;

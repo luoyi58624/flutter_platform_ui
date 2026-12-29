@@ -131,7 +131,7 @@ class VirtualViewport extends _BoxViewport {
     required List<Widget> segments,
     this.padding = .zero,
     this.spacing = 0,
-    this.crossOffset,
+    super.crossOffset,
     super.clipBehavior = .hardEdge,
     super.hitTestBehavior = .opaque,
     Widget? refresh,
@@ -144,7 +144,6 @@ class VirtualViewport extends _BoxViewport {
   /// 全部区段共享的内容内边距，已按阅读方向解析。
   final EdgeInsets padding;
   final double spacing;
-  final ScrollHostPosition? crossOffset;
   final ScrollCacheExtent? scrollCacheExtent;
   final VirtualPaintOrder paintOrder;
 
@@ -242,30 +241,8 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
 
   double _cache = 0;
 
-  void _watch(bool enable) {
-    final cross = _view.crossOffset;
-    if (enable) {
-      cross?.addListener(_pan);
-    } else {
-      cross?.removeListener(_pan);
-    }
-  }
-
-  @override
-  void attach(PipelineOwner owner) {
-    super.attach(owner);
-    _watch(true);
-  }
-
-  @override
-  void detach() {
-    _watch(false);
-    super.detach();
-  }
-
   @override
   void update(VirtualViewport view) {
-    if (attached) _watch(false);
     _changed |=
         _view.crossOffset != view.crossOffset ||
         _view.padding != view.padding ||
@@ -273,7 +250,6 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
         _view.axisDirection != view.axisDirection ||
         _view.offset != view.offset;
     super.update(view);
-    if (attached) _watch(true);
     markNeedsLayout();
   }
 
@@ -316,9 +292,10 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
     super._onScroll();
   }
 
-  void _pan() {
+  @override
+  void _onCross() {
     markNeedsPaint();
-    markNeedsSemanticsUpdate();
+    super._onCross();
   }
 
   double _cross(Size size) => _vertical ? size.width : size.height;

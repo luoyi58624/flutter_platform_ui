@@ -6,7 +6,7 @@ final class CustomViewport extends _BoxViewport {
     super.key,
     required super.axisDirection,
     required super.offset,
-    required this.crossOffset,
+    required super.crossOffset,
     required super.dragDevices,
     required super.clipBehavior,
     required super.hitTestBehavior,
@@ -15,7 +15,6 @@ final class CustomViewport extends _BoxViewport {
     Widget? refresh,
   }) : super(children: [child, ?refresh]);
 
-  final ScrollHostPosition? crossOffset;
   final VoidCallback onReplace;
 
   @override
@@ -121,12 +120,6 @@ final class RenderCustomViewport extends _RenderBodyViewport<CustomViewport> {
     max: math.max(0, _contentExtent + _gap - viewport),
     correction: correction,
   );
-
-  @override
-  void update(CustomViewport view) {
-    if (_view.crossOffset != view.crossOffset) markNeedsLayout();
-    super.update(view);
-  }
 
   @override
   double computeMinIntrinsicWidth(double height) => firstChild!.getMinIntrinsicWidth(height);

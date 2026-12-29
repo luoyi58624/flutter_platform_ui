@@ -11,16 +11,13 @@ final class SingleViewport extends _BoxViewport {
     super.hitTestBehavior = .opaque,
     required Widget child,
     required this.padding,
-    this.crossOffset,
+    super.crossOffset,
     Widget? refresh,
   }) : assert(padding.isNonNegative && padding.horizontal.isFinite && padding.vertical.isFinite),
        super(children: [child, ?refresh]);
 
   /// 已按阅读方向解析的内容留白，计入滚动范围，不缩小裁剪窗口。
   final EdgeInsets padding;
-
-  /// 非空时解除正文交叉轴的尺寸上限，同时跟踪该轴的位移。
-  final ScrollHostPosition? crossOffset;
 
   @override
   RenderBox createRenderObject(BuildContext context) => _RenderSingleViewport(this);
@@ -39,25 +36,12 @@ final class _RenderSingleViewport extends _RenderBodyViewport<SingleViewport> {
   double _crossExtent = 0;
 
   @override
-  void attach(PipelineOwner owner) {
-    super.attach(owner);
-    _view.crossOffset?.addListener(_onScroll);
-  }
-
-  @override
-  void detach() {
-    _view.crossOffset?.removeListener(_onScroll);
-    super.detach();
-  }
+  void _onCross() => _onScroll();
 
   @override
   void update(SingleViewport view) {
-    final previous = _view.crossOffset;
-    final replaced = previous != view.crossOffset;
-    if (replaced && attached) previous?.removeListener(_onScroll);
-    if (replaced || _padding != view.padding) markNeedsLayout();
+    if (_padding != view.padding) markNeedsLayout();
     super.update(view);
-    if (replaced && attached) view.crossOffset?.addListener(_onScroll);
   }
 
   @override

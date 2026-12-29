@@ -32,7 +32,8 @@ final class ScrollInput {
 
   final ScrollHostPosition _main;
   final ScrollHostPosition? _cross;
-  final _pointers = <int>{};
+  // 换窗时必须同时退出未起拖的候选和已起拖的换指链，不能仅忽略旧 Move。
+  final _pointers = <int, VoidCallback?>{};
   DragEventDetails? _down;
   bool _includeStart = false;
   bool _cancelled = false;
@@ -134,7 +135,7 @@ final class ScrollInput {
   }
 
   void _begin(PointerEventDetails e) {
-    _pointers.add(e.pointer);
+    _pointers[e.pointer] = EventInput.pointerRouteRelease(e);
   }
 
   void _end(PointerEventDetails e) => _up(e.pointer);
@@ -249,6 +250,9 @@ final class ScrollInput {
 
   void dispose() {
     _finish(.zero, true);
+    for (final release in _pointers.values) {
+      release?.call();
+    }
     _pointers.clear();
   }
 }
