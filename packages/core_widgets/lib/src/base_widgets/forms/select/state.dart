@@ -366,6 +366,28 @@ class SelectState<T extends Object> extends State<Select<T>> {
     return extent;
   }
 
+  /// 首次挂载传入初值；字号或可用高度改变时，旧行程可能容不下新目标。
+  /// 在子列表布局前登记行命令，让它用本轮行高、视口定位，首帧的绘制和命中保持一致。
+  double _prepareWindow(double extent, double viewport, double max) {
+    final position = _scroll.currentState;
+    if (position == null || !position.hasDimensions) return _offsetFor(0, extent, viewport, 0, max);
+    final pixels = position.offset;
+    if (!_open ||
+        viewport <= 0 ||
+        position.isScrolling.value ||
+        position.viewportDimension == viewport && position.maxScrollExtent == max) {
+      return pixels;
+    }
+    final target = _offsetFor(pixels, extent, viewport, 0, max);
+    if (target != pixels) {
+      final index = _alignSelection ? _anchor?.index ?? _active : _active;
+      final room = viewport - extent;
+      final alignment = room == 0 ? 0.0 : (index * extent - target) / room;
+      position.jumpToIndex(index, alignment: alignment);
+    }
+    return target;
+  }
+
   /// 列表首次挂载或从空结果恢复时，订阅本层实际尺寸。只观察尺寸，普通滚动不追高亮。
   void _watchDimensions() {
     final key = _scroll;

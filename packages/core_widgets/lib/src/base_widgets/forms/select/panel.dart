@@ -67,7 +67,7 @@ extension _SelectPanel<T extends Object> on SelectState<T> {
                   builder: (context, constraints) {
                     // Popup 已测量原位锚点；此处品牌留白也已扣除，拿到的才是候选窗口。
                     final viewport = math.min(height, constraints.maxHeight);
-                    final initial = _offsetFor(0, extent, viewport, 0, height - viewport);
+                    final initial = _prepareWindow(extent, viewport, height - viewport);
                     _watchDimensions();
                     return TouchActionScope(
                       scrollKey: _scroll,
