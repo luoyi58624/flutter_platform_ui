@@ -1,49 +1,47 @@
 import 'package:core_widgets/cores.dart' show Div, Text;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:win_ui/win_ui.dart';
 
 /// Select a swatch or edit a custom color.
-class WinColorExample extends StatefulWidget {
+class WinColorExample extends HookWidget {
   const WinColorExample({super.key});
 
   @override
-  State<WinColorExample> createState() => _WinColorExampleState();
-}
+  Widget build(BuildContext context) {
+    final color = useState<Color>(const .new(0xff0078d4));
 
-class _WinColorExampleState extends State<WinColorExample> {
-  Color color = const .new(0xff0078d4);
+    Future<void> customize() async {
+      final picked = await WinColorPicker.show(
+        context,
+        initial: color.value,
+        title: 'Custom color',
+        accept: 'Apply',
+        cancel: 'Cancel',
+      );
+      if (context.mounted && picked != null) color.value = picked;
+    }
 
-  Future<void> customize() async {
-    final picked = await WinColorPicker.show(
-      context,
-      initial: color,
-      title: 'Custom color',
-      accept: 'Apply',
-      cancel: 'Cancel',
+    return Column(
+      mainAxisSize: .min,
+      spacing: 16,
+      children: [
+        WinColorPalette(
+          value: color.value,
+          columns: 4,
+          size: 36,
+          colors: const [
+            .new(0xff0078d4),
+            .new(0xff744da9),
+            .new(0xff107c10),
+            .new(0xffca5010),
+          ],
+          onChanged: (v) => color.value = v,
+        ),
+        Div(style: .new(bgColor: color.value, width: 152, height: 30)),
+        Text(WinColorPalette.hex(color.value)),
+        WinHyperlink('Custom...', onPressed: customize),
+      ],
     );
-    if (mounted && picked != null) setState(() => color = picked);
   }
-
-  @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: .min,
-    spacing: 16,
-    children: [
-      WinColorPalette(
-        value: color,
-        columns: 4,
-        size: 36,
-        colors: const [
-          .new(0xff0078d4),
-          .new(0xff744da9),
-          .new(0xff107c10),
-          .new(0xffca5010),
-        ],
-        onChanged: (v) => setState(() => color = v),
-      ),
-      Div(style: .new(bgColor: color, width: 152, height: 30)),
-      Text(WinColorPalette.hex(color)),
-      WinHyperlink('Custom...', onPressed: customize),
-    ],
-  );
 }

@@ -2,40 +2,39 @@ import 'package:core_widgets/base_widgets.dart'
     show Button, Form, FormItem, Input;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter_hooks/flutter_hooks.dart'
+    show HookWidget, useMemoized, useState;
 
 /// Bind a field by name.
-class const BaseFormExample({super.key}) extends StatefulWidget {
+class const BaseFormExample({super.key}) extends HookWidget {
   @override
-  State<BaseFormExample> createState() => _BaseFormExampleState();
-}
+  Widget build(BuildContext context) {
+    final model = useMemoized(() => <String, dynamic>{'topic': ''});
+    final topic = useState('');
 
-class _BaseFormExampleState extends State<BaseFormExample> {
-  final model = <String, dynamic>{'topic': ''};
-  String topic = '';
-
-  @override
-  Widget build(BuildContext context) => Form(
-    model: model,
-    labelPosition: .top,
-    child: Column(
-      mainAxisSize: .min,
-      spacing: 10,
-      children: [
-        const FormItem(
-          prop: 'topic',
-          label: 'Topic',
-          child: Input(placeholder: 'New topic'),
-        ),
-        Builder(
-          builder: (c) => Button(
-            onTap: (_) {
-              if (Form.of(c).submit()) setState(() => topic = model['topic']);
-            },
-            child: 'Apply',
+    return Form(
+      model: model,
+      labelPosition: .top,
+      child: Column(
+        mainAxisSize: .min,
+        spacing: 10,
+        children: [
+          const FormItem(
+            prop: 'topic',
+            label: 'Topic',
+            child: Input(placeholder: 'New topic'),
           ),
-        ),
-        Div(child: topic.isEmpty ? 'No topic' : topic),
-      ],
-    ),
-  );
+          Builder(
+            builder: (c) => Button(
+              onTap: (_) {
+                if (Form.of(c).submit()) topic.value = model['topic'];
+              },
+              child: 'Apply',
+            ),
+          ),
+          Div(child: topic.value.isEmpty ? 'No topic' : topic.value),
+        ],
+      ),
+    );
+  }
 }

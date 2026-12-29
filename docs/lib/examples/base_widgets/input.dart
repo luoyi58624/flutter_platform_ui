@@ -1,29 +1,26 @@
 import 'package:core_widgets/base_widgets.dart' show Input;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 
 /// Bind a plain input and echo its value.
-class const BaseInputExample({super.key}) extends StatefulWidget {
+class const BaseInputExample({super.key}) extends HookWidget {
   @override
-  State<BaseInputExample> createState() => _BaseInputExampleState();
-}
+  Widget build(BuildContext context) {
+    final name = useState('');
 
-class _BaseInputExampleState extends State<BaseInputExample> {
-  String name = '';
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    width: 260,
-    child: Column(
-      mainAxisSize: .min,
-      spacing: 14,
-      children: [
-        Input(
-          placeholder: 'Your name',
-          onChanged: (v) => setState(() => name = v),
-        ),
-        Div(child: name.isEmpty ? 'Start typing' : 'Hello, $name'),
-      ],
-    ),
-  );
+    return SizedBox(
+      width: 260,
+      child: Column(
+        mainAxisSize: .min,
+        spacing: 14,
+        children: [
+          Input(placeholder: 'Your name', onChanged: (v) => name.value = v),
+          Div(
+            child: name.value.isEmpty ? 'Start typing' : 'Hello, ${name.value}',
+          ),
+        ],
+      ),
+    );
+  }
 }

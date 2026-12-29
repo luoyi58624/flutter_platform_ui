@@ -9,11 +9,19 @@
 ::: code-group
 
 ```dart [Position]
-Event(
-  onTap: (e) {
-    final x = e.localX.round();
-    final y = e.localY.round();
-    setState(() => label = 'x  $x    y  $y');
+HookBuilder(
+  builder: (_) {
+    final label = useState('Tap here');
+    return Div(
+      event: .new(
+        onTap: (e) {
+          final x = e.localX.round();
+          final y = e.localY.round();
+          label.value = 'x  $x    y  $y';
+        },
+      ),
+      child: label.value,
+    );
   },
 )
 ```

@@ -9,16 +9,17 @@
 ::: code-group
 
 ```dart [Drag]
-Div(
-  style: .new(
-    transform: .translate(position.dx, position.dy),
-  ),
-  event: .new(
-    onDragUpdate: (e) {
-      setState(() => position += e.delta);
-    },
-  ),
-  child: 'Drag me',
+HookBuilder(
+  builder: (_) {
+    final position = useState<Offset>(.zero);
+    return Div(
+      style: .new(
+        transform: .translate(position.value.dx, position.value.dy),
+      ),
+      event: .new(onDragUpdate: (e) => position.value += e.delta),
+      child: 'Drag me',
+    );
+  },
 )
 ```
 
@@ -54,16 +55,17 @@ double advance(DragEventDetails e, double value) {
 ### 让滑块独占拖动 {#claim}
 
 ```dart
-Event(
+final active = useRef(false);
+final event = Event(
   onHorizontalDragStart: (e) {
-    active = e.eagerGesture(cancelSelfTap: true);
+    active.value = e.eagerGesture(cancelSelfTap: true);
   },
   onHorizontalDragUpdate: (e) {
-    if (active) seekTo(e.localX);
+    if (active.value) seekTo(e.localX);
   },
-  onHorizontalDragEnd: (_) => active = false,
-  onHorizontalDragCancel: (_) => active = false,
-)
+  onHorizontalDragEnd: (_) => active.value = false,
+  onHorizontalDragCancel: (_) => active.value = false,
+);
 ```
 
 ## 滚轮调节进度
@@ -77,14 +79,20 @@ Event(
 ```dart [Usage]
 import 'package:flutter/gestures.dart' show PointerScrollEvent;
 
-Event(
-  onPointerSignal: (e) {
-    if (e.originalEvent is! PointerScrollEvent) return;
-
-    final dy = e.remainingPrimaryDelta(.vertical);
-    final distance = dy.clamp(-offset, 1000 - offset);
-    final used = e.consumePrimaryDelta(.vertical, distance);
-    if (used != 0) setState(() => offset += used);
+HookBuilder(
+  builder: (_) {
+    final offset = useState(500.0);
+    return Div(
+      event: .new(
+        onPointerSignal: (e) {
+          if (e.originalEvent is! PointerScrollEvent) return;
+          final dy = e.remainingPrimaryDelta(.vertical);
+          final distance = dy.clamp(-offset.value, 1000 - offset.value);
+          offset.value += e.consumePrimaryDelta(.vertical, distance);
+        },
+      ),
+      child: '${(offset.value / 10).round()}%',
+    );
   },
 )
 ```
@@ -104,16 +112,29 @@ Event(
 ::: code-group
 
 ```dart [Pinch]
-Event(
-  onScaleStart: (_) {
-    startZoom = zoom;
-    startAngle = angle;
-  },
-  onScaleUpdate: (e) {
-    setState(() {
-      zoom = startZoom * e.scale;
-      angle = startAngle + e.rotation;
-    });
+HookBuilder(
+  builder: (_) {
+    final zoom = useState(1.0);
+    final angle = useState(0.0);
+    final startZoom = useRef(1.0);
+    final startAngle = useRef(0.0);
+    return Div(
+      event: .new(
+        onScaleStart: (_) {
+          startZoom.value = zoom.value;
+          startAngle.value = angle.value;
+        },
+        onScaleUpdate: (e) {
+          zoom.value = startZoom.value * e.scale;
+          angle.value = startAngle.value + e.rotation;
+        },
+      ),
+      style: .new(transform: .scale(zoom.value)),
+      child: Div(
+        style: .new(transform: .rotate(angle.value)),
+        child: 'Zoom',
+      ),
+    );
   },
 )
 ```

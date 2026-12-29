@@ -1,27 +1,25 @@
 import 'package:core_widgets/base_widgets.dart' show Card, ListGroup, ListTile;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 
 /// Plain card and list items.
-class const BaseListExample({super.key}) extends StatefulWidget {
+class const BaseListExample({super.key}) extends HookWidget {
   @override
-  State<BaseListExample> createState() => _BaseListExampleState();
-}
+  Widget build(BuildContext context) {
+    final active = useState(0);
 
-class _BaseListExampleState extends State<BaseListExample> {
-  int active = 0;
-
-  @override
-  Widget build(BuildContext context) => Card(
-    child: ListGroup(
-      children: [
-        for (final (i, title) in ['Inbox', 'Later', 'Sent'].indexed)
-          ListTile(
-            title: title,
-            trailing: i == active ? 'Open' : null,
-            selected: i == active,
-            onTap: (_) => setState(() => active = i),
-          ),
-      ],
-    ),
-  );
+    return Card(
+      child: ListGroup(
+        children: [
+          for (final (i, title) in ['Inbox', 'Later', 'Sent'].indexed)
+            ListTile(
+              title: title,
+              trailing: i == active.value ? 'Open' : null,
+              selected: i == active.value,
+              onTap: (_) => active.value = i,
+            ),
+        ],
+      ),
+    );
+  }
 }

@@ -1,36 +1,34 @@
 import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:material2_ui/material2_ui.dart';
 
 /// Independent picker columns with a disabled option.
-class const M2SegmentsExample({super.key}) extends StatefulWidget {
+class const M2SegmentsExample({super.key}) extends HookWidget {
   @override
-  State<M2SegmentsExample> createState() => _M2SegmentsExampleState();
-}
+  Widget build(BuildContext context) {
+    final slot = useState<List<String>>(const ['Mon', 'AM']);
 
-class _M2SegmentsExampleState extends State<M2SegmentsExample> {
-  List<String> slot = ['Mon', 'AM'];
-
-  @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: .min,
-    spacing: 8,
-    children: [
-      M2Picker<String>(
-        visibleItemCount: 3,
-        itemExtent: 42,
-        value: slot,
-        columns: const [
-          [
-            .new(value: 'Mon'),
-            .new(value: 'Tue', disabled: true),
-            .new(value: 'Wed'),
+    return Column(
+      mainAxisSize: .min,
+      spacing: 8,
+      children: [
+        M2Picker<String>(
+          visibleItemCount: 3,
+          itemExtent: 42,
+          value: slot.value,
+          columns: const [
+            [
+              .new(value: 'Mon'),
+              .new(value: 'Tue', disabled: true),
+              .new(value: 'Wed'),
+            ],
+            [.new(value: 'AM'), .new(value: 'PM')],
           ],
-          [.new(value: 'AM'), .new(value: 'PM')],
-        ],
-        onChanged: (v) => setState(() => slot = v),
-      ),
-      Text(slot.join(' / ')),
-    ],
-  );
+          onChanged: (v) => slot.value = v,
+        ),
+        Text(slot.value.join(' / ')),
+      ],
+    );
+  }
 }

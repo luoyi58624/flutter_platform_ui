@@ -1,28 +1,28 @@
 import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:win_ui/win_ui.dart';
 
 /// Drag a calendar range of up to seven days.
-class const WinRangeExample({super.key}) extends StatefulWidget {
+class const WinRangeExample({super.key}) extends HookWidget {
   @override
-  State<WinRangeExample> createState() => _WinRangeExampleState();
-}
+  Widget build(BuildContext context) {
+    final range = useState<WinDateRange>(
+      .new(.new(2027, 4, 4), .new(2027, 4, 7)),
+    );
 
-class _WinRangeExampleState extends State<WinRangeExample> {
-  WinDateRange range = .new(.new(2027, 4, 4), .new(2027, 4, 7));
-
-  @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: .min,
-    spacing: 14,
-    children: [
-      WinRangeCalendar(
-        selection: range,
-        maxDays: 7,
-        rowHeight: 30,
-        onRangeChanged: (v) => setState(() => range = v),
-      ),
-      Text('Days: ${range.days} / 7'),
-    ],
-  );
+    return Column(
+      mainAxisSize: .min,
+      spacing: 14,
+      children: [
+        WinRangeCalendar(
+          selection: range.value,
+          maxDays: 7,
+          rowHeight: 30,
+          onRangeChanged: (v) => range.value = v,
+        ),
+        Text('Days: ${range.value.days} / 7'),
+      ],
+    );
+  }
 }

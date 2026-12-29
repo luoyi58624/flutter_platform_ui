@@ -1,47 +1,45 @@
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:win_ui/win_ui.dart';
 
 /// Group mutually exclusive settings.
-class WinOptionsExample extends StatefulWidget {
+class WinOptionsExample extends HookWidget {
   const WinOptionsExample({super.key});
 
   @override
-  State<WinOptionsExample> createState() => _WinOptionsExampleState();
-}
+  Widget build(BuildContext context) {
+    final expanded = useState(true);
+    final copies = useState(false);
+    final mode = useState('Local');
 
-class _WinOptionsExampleState extends State<WinOptionsExample> {
-  bool expanded = true;
-  bool copies = false;
-  String mode = 'Local';
-
-  @override
-  Widget build(BuildContext context) => WinGroupBox(
-    title: 'Backup',
-    child: Column(
-      mainAxisSize: .min,
-      children: [
-        WinExpander(
-          title: 'Location',
-          detail: mode,
-          expanded: expanded,
-          onChanged: (v) => setState(() => expanded = v),
-          child: Wrap(
-            children: [
-              for (final name in ['Local', 'Cloud'])
-                WinRadio(
-                  label: name,
-                  value: mode == name,
-                  onChanged: (_) => setState(() => mode = name),
-                ),
-            ],
+    return WinGroupBox(
+      title: 'Backup',
+      child: Column(
+        mainAxisSize: .min,
+        children: [
+          WinExpander(
+            title: 'Location',
+            detail: mode.value,
+            expanded: expanded.value,
+            onChanged: (v) => expanded.value = v,
+            child: Wrap(
+              children: [
+                for (final name in ['Local', 'Cloud'])
+                  WinRadio(
+                    label: name,
+                    value: mode.value == name,
+                    onChanged: (_) => mode.value = name,
+                  ),
+              ],
+            ),
           ),
-        ),
-        WinCheckbox(
-          label: 'Keep last version',
-          value: copies,
-          onChanged: (v) => setState(() => copies = v),
-        ),
-      ],
-    ),
-  );
+          WinCheckbox(
+            label: 'Keep last version',
+            value: copies.value,
+            onChanged: (v) => copies.value = v,
+          ),
+        ],
+      ),
+    );
+  }
 }

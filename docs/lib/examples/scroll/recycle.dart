@@ -1,5 +1,7 @@
 import 'package:core_widgets/cores.dart' show Div, Scroll, VirtualList;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter_hooks/flutter_hooks.dart'
+    show HookBuilder, useValueListenable;
 
 class const ScrollRecycle({super.key}) extends StatelessWidget {
   @override
@@ -20,13 +22,15 @@ class const ScrollRecycle({super.key}) extends StatelessWidget {
               color: const .new(0xff086457),
               bgColor: header ? const .new(0xffd8f5ed) : const .new(0xfff2fbf9),
             ),
-            child: ValueListenableBuilder(
-              valueListenable: index,
-              builder: (context, i, _) => Div(
-                child: header
-                    ? 'Group ${i ~/ 5 + 1}'
-                    : 'Item ${i ~/ 5 * 4 + i % 5}',
-              ),
+            child: HookBuilder(
+              builder: (_) {
+                final i = useValueListenable(index);
+                return Div(
+                  child: header
+                      ? 'Group ${i ~/ 5 + 1}'
+                      : 'Item ${i ~/ 5 * 4 + i % 5}',
+                );
+              },
             ),
           );
         },

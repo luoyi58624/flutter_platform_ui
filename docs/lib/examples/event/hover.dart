@@ -1,28 +1,24 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 
 /// Measure from the top left of the surface.
-class HoverExample extends StatefulWidget {
+class HoverExample extends HookWidget {
   const HoverExample({super.key});
 
   @override
-  State<HoverExample> createState() => _HoverExampleState();
-}
-
-class _HoverExampleState extends State<HoverExample> {
-  Offset? point;
-
-  @override
   Widget build(BuildContext context) {
-    final p = point;
+    final point = useState<Offset?>(null);
+
+    final p = point.value;
     return Center(
       child: Div(
         event: .new(
           cursor: SystemMouseCursors.precise,
-          onPointerEnter: (e) => setState(() => point = e.localPosition),
-          onPointerHover: (e) => setState(() => point = e.localPosition),
-          onPointerExit: (_) => setState(() => point = null),
-          onTap: (e) => setState(() => point = e.localPosition),
+          onPointerEnter: (e) => point.value = e.localPosition,
+          onPointerHover: (e) => point.value = e.localPosition,
+          onPointerExit: (_) => point.value = null,
+          onTap: (e) => point.value = e.localPosition,
         ),
         style: .new(
           width: 272,

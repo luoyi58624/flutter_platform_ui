@@ -1,53 +1,48 @@
 import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:win_ui/win_ui.dart';
 
 /// Adaptive command bar with overflow.
-class const WinCommandsExample({super.key}) extends StatefulWidget {
+class const WinCommandsExample({super.key}) extends HookWidget {
   @override
-  State<WinCommandsExample> createState() => _WinCommandsExampleState();
-}
+  Widget build(BuildContext context) {
+    final last = useState('No action');
+    final narrow = useState(true);
 
-class _WinCommandsExampleState extends State<WinCommandsExample> {
-  String last = 'No action';
-  bool narrow = true;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: .min,
-    spacing: 14,
-    children: [
-      WinSwitch(
-        label: 'Compact',
-        value: narrow,
-        onChanged: (v) => setState(() => narrow = v),
-      ),
-      SizedBox(
-        width: narrow ? 100 : 228,
-        child: WinCommandBar(
-          moreLabel: 'More',
-          commands: [
-            for (final (title, symbol) in <(String, WinSymbol)>[
-              ('New', .add),
-              ('Undo', .undo),
-              ('Delete', .delete),
-              ('Copy', .copy),
-            ])
-              .new(
-                label: title,
-                icon: WinIcon(symbol),
-                onPressed: () => setState(() => last = title),
-              ),
-          ],
-          secondary: [
-            .new(
-              title: 'Reset',
-              onPressed: () => setState(() => last = 'No action'),
-            ),
-          ],
+    return Column(
+      mainAxisSize: .min,
+      spacing: 14,
+      children: [
+        WinSwitch(
+          label: 'Compact',
+          value: narrow.value,
+          onChanged: (v) => narrow.value = v,
         ),
-      ),
-      Text(last),
-    ],
-  );
+        SizedBox(
+          width: narrow.value ? 100 : 228,
+          child: WinCommandBar(
+            moreLabel: 'More',
+            commands: [
+              for (final (title, symbol) in <(String, WinSymbol)>[
+                ('New', .add),
+                ('Undo', .undo),
+                ('Delete', .delete),
+                ('Copy', .copy),
+              ])
+                .new(
+                  label: title,
+                  icon: WinIcon(symbol),
+                  onPressed: () => last.value = title,
+                ),
+            ],
+            secondary: [
+              .new(title: 'Reset', onPressed: () => last.value = 'No action'),
+            ],
+          ),
+        ),
+        Text(last.value),
+      ],
+    );
+  }
 }

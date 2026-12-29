@@ -1,52 +1,46 @@
 import 'package:core_widgets/base_widgets.dart' show ButtonGroup;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 
 /// Commands and single selection.
-class const BaseButtonGroupExample({super.key}) extends StatefulWidget {
+class const BaseButtonGroupExample({super.key}) extends HookWidget {
   @override
-  State<BaseButtonGroupExample> createState() => _BaseButtonGroupExampleState();
-}
+  Widget build(BuildContext context) {
+    final align = useState('Left');
+    final size = useState(16);
 
-class _BaseButtonGroupExampleState extends State<BaseButtonGroupExample> {
-  String align = 'Left';
-  int size = 16;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: .min,
-    spacing: 16,
-    children: [
-      ButtonGroup<int>(
-        items: [
-          for (final n in [14, 18, 22])
-            .new(
-              value: n,
-              child: '  $n  ',
-              onPressed: () => setState(() => size = n),
-            ),
-        ],
-      ),
-      ButtonGroup<String>.single(
-        value: align,
-        onChanged: (v) => setState(() => align = v!),
-        items: [
-          for (final label in ['Left', 'Center', 'Right'])
-            .new(value: label, child: '  $label  '),
-        ],
-      ),
-      Div(
-        style: .new(
-          width: 206,
-          alignment: align == 'Left'
-              ? .centerLeft
-              : align == 'Right'
-              ? .centerRight
-              : .center,
-          fontSize: size.toDouble(),
+    return Column(
+      mainAxisSize: .min,
+      spacing: 16,
+      children: [
+        ButtonGroup<int>(
+          items: [
+            for (final n in [14, 18, 22])
+              .new(value: n, child: '  $n  ', onPressed: () => size.value = n),
+          ],
         ),
-        child: '$align / $size',
-      ),
-    ],
-  );
+        ButtonGroup<String>.single(
+          value: align.value,
+          onChanged: (v) => align.value = v!,
+          items: [
+            for (final label in ['Left', 'Center', 'Right'])
+              .new(value: label, child: '  $label  '),
+          ],
+        ),
+        Div(
+          style: .new(
+            width: 206,
+            alignment: align.value == 'Left'
+                ? .centerLeft
+                : align.value == 'Right'
+                ? .centerRight
+                : .center,
+            fontSize: size.value.toDouble(),
+          ),
+          child: '${align.value} / ${size.value}',
+        ),
+      ],
+    );
+  }
 }

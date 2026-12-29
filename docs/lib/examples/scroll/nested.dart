@@ -1,65 +1,65 @@
 import 'package:core_widgets/cores.dart'
     show Div, NestedScroll, NestedScrollParent, Scroll, ScrollDeltaSource;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter_hooks/flutter_hooks.dart'
+    show
+        HookBuilder,
+        useValueListenable,
+        HookWidget,
+        useValueNotifier,
+        useMemoized;
 
-class const ScrollNested({super.key}) extends StatefulWidget {
+class const ScrollNested({super.key}) extends HookWidget {
   @override
-  State<ScrollNested> createState() => _NestedState();
-}
+  Widget build(BuildContext context) {
+    final height = useValueNotifier(88.0);
+    final header = useMemoized(() => _Header(height), [height]);
 
-class _NestedState extends State<ScrollNested> {
-  final header = _Header();
-
-  @override
-  void dispose() {
-    header.height.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: .stretch,
-    children: [
-      ValueListenableBuilder(
-        valueListenable: header.height,
-        builder: (context, height, _) => Div(
-          style: .new(
-            height: height,
-            alignment: .center,
-            bgColor: const .new(0xff087565),
-            color: const .new(0xffffffff),
+    return Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        HookBuilder(
+          builder: (_) => Div(
+            style: .new(
+              height: useValueListenable(height),
+              alignment: .center,
+              bgColor: const .new(0xff087565),
+              color: const .new(0xffffffff),
+            ),
+            child: 'Title',
           ),
-          child: 'Title',
         ),
-      ),
-      Expanded(
-        child: NestedScroll(
-          parent: header,
-          child: Scroll(
-            children: [
-              for (var i = 1; i <= 20; i++)
-                Div(
-                  style: .new(
-                    height: 40,
-                    alignment: .center,
-                    color: const .new(0xff155951),
-                    bgColor: i.isOdd
-                        ? const .new(0xfff2fbf9)
-                        : const .new(0xffd8f5ed),
+        Expanded(
+          child: NestedScroll(
+            parent: header,
+            child: Scroll(
+              children: [
+                for (var i = 1; i <= 20; i++)
+                  Div(
+                    style: .new(
+                      height: 40,
+                      alignment: .center,
+                      color: const .new(0xff155951),
+                      bgColor: i.isOdd
+                          ? const .new(0xfff2fbf9)
+                          : const .new(0xffd8f5ed),
+                    ),
+                    child: 'Row $i',
                   ),
-                  child: 'Row $i',
-                ),
-            ],
+              ],
+            ),
           ),
         ),
-      ),
-    ],
-  );
+      ],
+    );
+  }
 }
 
 // #region header
 class _Header extends NestedScrollParent {
-  final height = ValueNotifier(88.0);
+  _Header(this.height);
+
+  final ValueNotifier<double> height;
 
   @override
   Axis get nestedScrollAxis => .vertical;

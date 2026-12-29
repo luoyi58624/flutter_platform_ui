@@ -1,67 +1,62 @@
 import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter_hooks/flutter_hooks.dart'
+    show HookWidget, useRef, useState;
 import 'package:win_ui/win_ui.dart';
 
 /// Keep independent editors in document tabs.
-class WinDocumentsExample extends StatefulWidget {
+class WinDocumentsExample extends HookWidget {
   const WinDocumentsExample({super.key});
 
   @override
-  State<WinDocumentsExample> createState() => _WinDocumentsExampleState();
-}
+  Widget build(BuildContext context) {
+    final ids = useState(const [1, 2]);
+    final next = useRef(3);
+    final current = useState(1);
+    final wrap = useState(true);
 
-class _WinDocumentsExampleState extends State<WinDocumentsExample> {
-  final ids = [1, 2];
-  int next = 3;
-  int current = 1;
-  bool wrap = true;
+    void add() {
+      current.value = next.value++;
+      ids.value = [...ids.value, current.value];
+    }
 
-  void add() {
-    setState(() {
-      current = next++;
-      ids.add(current);
-    });
-  }
+    void close(int id) {
+      ids.value = [...ids.value]..remove(id);
+      if (current.value == id) current.value = ids.value.first;
+    }
 
-  void close(int id) {
-    setState(() {
-      ids.remove(id);
-      if (current == id) current = ids.first;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      WinSwitch(
-        label: 'Wrap',
-        value: wrap,
-        onChanged: (v) => setState(() => wrap = v),
-      ),
-      Expanded(
-        child: WinDocumentTabs<int>(
-          value: current,
-          onChanged: (id) => setState(() => current = id),
-          onAdd: add,
-          onClose: ids.length > 1 ? close : null,
-          tabs: [
-            for (final id in ids)
-              .new(
-                value: id,
-                label: 'Note $id',
-                child: WinTextEditor(
-                  key: ValueKey(id),
-                  wordWrap: wrap,
-                  placeholder: 'Start typing...',
-                ),
-              ),
-          ],
+    return Column(
+      children: [
+        WinSwitch(
+          label: 'Wrap',
+          value: wrap.value,
+          onChanged: (v) => wrap.value = v,
         ),
-      ),
-      WinStatusBar(
-        message: Text('Notes: ${ids.length}'),
-        parts: [.new(66, Text('No. $current'))],
-      ),
-    ],
-  );
+        Expanded(
+          child: WinDocumentTabs<int>(
+            value: current.value,
+            onChanged: (id) => current.value = id,
+            onAdd: add,
+            onClose: ids.value.length > 1 ? close : null,
+            tabs: [
+              for (final id in ids.value)
+                .new(
+                  value: id,
+                  label: 'Note $id',
+                  child: WinTextEditor(
+                    key: ValueKey(id),
+                    wordWrap: wrap.value,
+                    placeholder: 'Start typing...',
+                  ),
+                ),
+            ],
+          ),
+        ),
+        WinStatusBar(
+          message: Text('Notes: ${ids.value.length}'),
+          parts: [.new(66, Text('No. ${current.value}'))],
+        ),
+      ],
+    );
+  }
 }

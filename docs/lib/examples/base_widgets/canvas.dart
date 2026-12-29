@@ -2,62 +2,58 @@ import 'package:core_widgets/base_widgets.dart'
     show Button, Preview, PreviewController;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter_hooks/flutter_hooks.dart'
+    show HookWidget, useEffect, useMemoized;
 
 /// Zoom, rotate and reset a paged canvas.
-class const BaseCanvasExample({super.key}) extends StatefulWidget {
+class const BaseCanvasExample({super.key}) extends HookWidget {
   @override
-  State<BaseCanvasExample> createState() => _BaseCanvasExampleState();
-}
+  Widget build(BuildContext context) {
+    final controller = useMemoized(PreviewController.new);
+    useEffect(() => controller.dispose, [controller]);
 
-class _BaseCanvasExampleState extends State<BaseCanvasExample> {
-  final controller = PreviewController();
-  @override
-  void dispose() {
-    controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: .min,
-    spacing: 14,
-    children: [
-      SizedBox(
-        height: 172,
-        child: Preview(
-          controller: controller,
-          itemCount: 3,
-          itemBuilder: (_, i) => Center(
-            child: Div(
-              style: .new(
-                width: 174,
-                height: 112,
-                borderRadius: .circular(12),
-                padding: const .all(14),
-                alignment: .bottomLeft,
-                bgColor: .new([0xff086457, 0xff285ac9, 0xff8c489a][i]),
-                color: const .new(0xffffffff),
-                fontSize: 20,
-                fontWeight: .w700,
+    return Column(
+      mainAxisSize: .min,
+      spacing: 14,
+      children: [
+        SizedBox(
+          height: 172,
+          child: Preview(
+            controller: controller,
+            itemCount: 3,
+            itemBuilder: (_, i) => Center(
+              child: Div(
+                style: .new(
+                  width: 174,
+                  height: 112,
+                  borderRadius: .circular(12),
+                  padding: const .all(14),
+                  alignment: .bottomLeft,
+                  bgColor: .new([0xff086457, 0xff285ac9, 0xff8c489a][i]),
+                  color: const .new(0xffffffff),
+                  fontSize: 20,
+                  fontWeight: .w700,
+                ),
+                child: 'Studio  0${i + 1}',
               ),
-              child: 'Studio  0${i + 1}',
             ),
           ),
         ),
-      ),
-      Wrap(
-        spacing: 16,
-        runSpacing: 8,
-        children: [
-          Button(onTap: (_) => controller.zoomTo(1.5), child: 'Zoom'),
-          Button(onTap: (_) => controller.rotateBy(), child: 'Turn'),
-          Button(onTap: (_) => controller.resetTransform(), child: 'Reset'),
-          Button(
-            onTap: (_) => controller.animateToPage((controller.index + 1) % 3),
-            child: 'Next',
-          ),
-        ],
-      ),
-    ],
-  );
+        Wrap(
+          spacing: 16,
+          runSpacing: 8,
+          children: [
+            Button(onTap: (_) => controller.zoomTo(1.5), child: 'Zoom'),
+            Button(onTap: (_) => controller.rotateBy(), child: 'Turn'),
+            Button(onTap: (_) => controller.resetTransform(), child: 'Reset'),
+            Button(
+              onTap: (_) =>
+                  controller.animateToPage((controller.index + 1) % 3),
+              child: 'Next',
+            ),
+          ],
+        ),
+      ],
+    );
+  }
 }

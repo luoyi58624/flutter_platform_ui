@@ -2,67 +2,65 @@ import 'package:core_widgets/base_widgets.dart' show Button;
 import 'package:core_widgets/cores.dart'
     show DesktopScrollbar, Div, NoScrollbar, Scroll;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 
 /// Keep the scroll position when replacing the scrollbar.
-class const ScrollBarsExample({super.key}) extends StatefulWidget {
+class const ScrollBarsExample({super.key}) extends HookWidget {
   @override
-  State<ScrollBarsExample> createState() => _ScrollBarsState();
-}
+  Widget build(BuildContext context) {
+    final mode = useState('Always');
 
-class _ScrollBarsState extends State<ScrollBarsExample> {
-  String mode = 'Always';
-
-  @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: .min,
-    spacing: 14,
-    children: [
-      Wrap(
-        spacing: 6,
-        children: [
-          for (final label in ['Always', 'Static', 'Hide'])
-            Button(
-              style: .new(
-                padding: const .symmetric(horizontal: 12, vertical: 8),
-                borderRadius: .circular(8),
-                bgColor: .new(label == mode ? 0xff087565 : 0xffeaf1ef),
-                color: .new(label == mode ? 0xffffffff : 0xff28534c),
-              ),
-              onTap: (_) => setState(() => mode = label),
-              child: label,
-            ),
-        ],
-      ),
-      SizedBox(
-        height: 172,
-        child: Scroll(
-          scrollbar: mode == 'Hide'
-              ? const NoScrollbar()
-              : DesktopScrollbar(
-                  alwaysVisible: true,
-                  interactive: mode == 'Always',
-                  thickness: 8,
-                  activeThickness: 12,
-                  thumbColor: const .new(0xff087565),
-                  dragColor: const .new(0xff5541ac),
-                  trackColor: const .new(0x19087565),
-                ),
+    return Column(
+      mainAxisSize: .min,
+      spacing: 14,
+      children: [
+        Wrap(
+          spacing: 6,
           children: [
-            for (var i = 0; i < 24; i++)
-              Div(
+            for (final label in ['Always', 'Static', 'Hide'])
+              Button(
                 style: .new(
-                  height: 36,
-                  padding: const .symmetric(horizontal: 12),
-                  alignment: .centerLeft,
-                  bgColor: .new(i.isEven ? 0xffeef6f4 : 0xfff7fbfa),
-                  color: const .new(0xff214f48),
+                  padding: const .symmetric(horizontal: 12, vertical: 8),
+                  borderRadius: .circular(8),
+                  bgColor: .new(label == mode.value ? 0xff087565 : 0xffeaf1ef),
+                  color: .new(label == mode.value ? 0xffffffff : 0xff28534c),
                 ),
-                child:
-                    '${i.toString().padLeft(2, '0')}:00    ${i < 8 ? 'Night' : 'Day'}',
+                onTap: (_) => mode.value = label,
+                child: label,
               ),
           ],
         ),
-      ),
-    ],
-  );
+        SizedBox(
+          height: 172,
+          child: Scroll(
+            scrollbar: mode.value == 'Hide'
+                ? const NoScrollbar()
+                : DesktopScrollbar(
+                    alwaysVisible: true,
+                    interactive: mode.value == 'Always',
+                    thickness: 8,
+                    activeThickness: 12,
+                    thumbColor: const .new(0xff087565),
+                    dragColor: const .new(0xff5541ac),
+                    trackColor: const .new(0x19087565),
+                  ),
+            children: [
+              for (var i = 0; i < 24; i++)
+                Div(
+                  style: .new(
+                    height: 36,
+                    padding: const .symmetric(horizontal: 12),
+                    alignment: .centerLeft,
+                    bgColor: .new(i.isEven ? 0xffeef6f4 : 0xfff7fbfa),
+                    color: const .new(0xff214f48),
+                  ),
+                  child:
+                      '${i.toString().padLeft(2, '0')}:00    ${i < 8 ? 'Night' : 'Day'}',
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 }

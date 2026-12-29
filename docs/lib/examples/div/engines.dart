@@ -1,18 +1,15 @@
 import 'package:core_widgets/cores.dart' show RenderDiv, StyleEngin;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart' show Style;
+import 'package:flutter_hooks/flutter_hooks.dart'
+    show HookWidget, useMemoized, useRef, useState;
 
 import '../host.dart' show BoxLabel, InputBox;
 
 /// Pass the same resolved style to Flutter and RenderDiv.
-class EnginesExample extends StatefulWidget {
+class EnginesExample extends HookWidget {
   const EnginesExample({super.key});
 
-  @override
-  State<EnginesExample> createState() => _EnginesExampleState();
-}
-
-class _EnginesExampleState extends State<EnginesExample> {
   // #region rule
   static const rule = Style(
     width: 64,
@@ -26,35 +23,24 @@ class _EnginesExampleState extends State<EnginesExample> {
     lineHeight: 1.2,
     color: .new(0xff506077),
   );
-  // #region engine
-  StyleEngin? _engine;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final engine = _engine;
-    if (engine == null) {
-      _engine = .new(context, rule);
-    } else {
-      engine.update(context, rule);
-    }
-  }
-
-  void _toggle() {
-    final engine = _engine!;
-    // RenderDiv already has the snapshot. Rebuild only the Flutter side.
-    setState(() => engine.selected = !engine.selected);
-  }
-  // #endregion engine
-
-  // This side does not rebuild on selection changes.
-  late final _render = _Bar(_engine!);
 
   @override
   Widget build(BuildContext context) {
+    // #region engine
+    final selected = useState(false);
+    final cache = useRef<StyleEngin?>(null);
+    cache.value?.update(context, rule);
+    final engine = cache.value ??= .new(context, rule);
+    final render = useMemoized(() => _Bar(engine), [engine]);
+
+    void toggle() {
+      // Push the snapshot now; Flutter rebuilds on the next frame.
+      engine.selected = !engine.selected;
+      selected.value = engine.selected;
+    }
+    // #endregion engine
+
     // #region resolve
-    final engine = _engine!;
-    final selected = engine.selected;
     final value = engine.value;
     // Only fixed logical pixels are used here.
     final flutter = SizedBox(
@@ -73,7 +59,7 @@ class _EnginesExampleState extends State<EnginesExample> {
 
     return Center(
       child: InputBox(
-        event: .new(onTap: (_) => _toggle()),
+        event: .new(onTap: (_) => toggle()),
         child: SizedBox(
           width: 212,
           child: Column(
@@ -81,16 +67,16 @@ class _EnginesExampleState extends State<EnginesExample> {
             spacing: 12,
             children: [
               BoxLabel(
-                selected ? 'Tap to reset' : 'Tap to select',
+                selected.value ? 'Tap to reset' : 'Tap to select',
                 style: label,
                 semantics: .new(
                   button: true,
-                  selected: selected,
-                  onTap: _toggle,
+                  selected: selected.value,
+                  onTap: toggle,
                 ),
               ),
               row('Flutter', flutter),
-              row('RenderDiv', _render),
+              row('RenderDiv', render),
             ],
           ),
         ),

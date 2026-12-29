@@ -1,38 +1,36 @@
 import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:material2_ui/material2_ui.dart';
 
 /// Edit and preview the same draft.
-class M2TabsExample extends StatefulWidget {
+class M2TabsExample extends HookWidget {
   const M2TabsExample({super.key});
 
   @override
-  State<M2TabsExample> createState() => _M2TabsExampleState();
-}
+  Widget build(BuildContext context) {
+    final text = useState('See you Saturday!');
 
-class _M2TabsExampleState extends State<M2TabsExample> {
-  String text = 'See you Saturday!';
-
-  @override
-  Widget build(BuildContext context) => M2Tabs<int>(
-    contentStyle: const .new(padding: .all(12)),
-    tabs: [
-      .new(
-        value: 1,
-        label: 'Draft',
-        child: M2Input.textarea(
-          value: text,
-          rows: 3,
-          maxLength: 40,
-          showWordLimit: true,
-          onChanged: (v) => setState(() => text = v),
+    return M2Tabs<int>(
+      contentStyle: const .new(padding: .all(12)),
+      tabs: [
+        .new(
+          value: 1,
+          label: 'Draft',
+          child: M2Input.textarea(
+            value: text.value,
+            rows: 3,
+            maxLength: 40,
+            showWordLimit: true,
+            onChanged: (v) => text.value = v,
+          ),
         ),
-      ),
-      .new(
-        value: 2,
-        label: 'Preview',
-        child: Text(text.isEmpty ? 'Empty' : text),
-      ),
-    ],
-  );
+        .new(
+          value: 2,
+          label: 'Preview',
+          child: Text(text.value.isEmpty ? 'Empty' : text.value),
+        ),
+      ],
+    );
+  }
 }

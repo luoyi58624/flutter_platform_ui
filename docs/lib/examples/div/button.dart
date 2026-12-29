@@ -1,25 +1,22 @@
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter_hooks/flutter_hooks.dart'
+    show HookWidget, useRef, useState;
 
 /// Compare three surfaces with identical bounds.
-class ButtonExample extends StatefulWidget {
+class ButtonExample extends HookWidget {
   const ButtonExample({super.key});
 
   @override
-  State<ButtonExample> createState() => _ButtonExampleState();
-}
-
-class _ButtonExampleState extends State<ButtonExample> {
-  String feedback = '';
-  int count = 0;
-
-  void click(String name) => setState(() {
-    count++;
-    feedback = '$count: $name';
-  });
-
-  @override
   Widget build(BuildContext context) {
+    final feedback = useState('');
+    final count = useRef(0);
+
+    void click(String name) {
+      count.value++;
+      feedback.value = '${count.value}: $name';
+    }
+
     // #region solid
     final solid = Div(
       style: .new(
@@ -116,7 +113,7 @@ class _ButtonExampleState extends State<ButtonExample> {
               color: .new(0xFF475569),
               onDark: .new(color: .new(0xFFCBD5E1)),
             ),
-            child: feedback,
+            child: feedback.value,
           ),
         ],
       ),

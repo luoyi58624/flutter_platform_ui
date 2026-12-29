@@ -1,58 +1,50 @@
 import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:win_ui/win_ui.dart';
 
 /// Toggle, split and drop-down buttons.
-class const WinActionsExample({super.key}) extends StatefulWidget {
+class const WinActionsExample({super.key}) extends HookWidget {
   @override
-  State<WinActionsExample> createState() => _WinActionsExampleState();
-}
+  Widget build(BuildContext context) {
+    final bold = useState(false);
+    final format = useState('PDF');
+    final result = useState('Ready');
 
-class _WinActionsExampleState extends State<WinActionsExample> {
-  bool bold = false;
-  String format = 'PDF';
-  String result = 'Ready';
-
-  @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: .min,
-    spacing: 14,
-    children: [
-      WinToggleButton(
-        value: bold,
-        onChanged: (v) => setState(() => bold = v),
-        child: 'Bold',
-      ),
-      Wrap(
-        alignment: .center,
-        spacing: 10,
-        runSpacing: 10,
-        children: [
-          WinSplitButton(
-            menuLabel: 'Choose format',
-            onPressed: () => setState(() => result = 'Exported: $format'),
-            items: [
-              for (final type in ['PDF', 'SVG', 'PNG'])
-                .new(
-                  title: type,
-                  onPressed: () => setState(() => format = type),
-                ),
-            ],
-            child: 'Export $format',
-          ),
-          WinDropDownButton(
-            items: [
-              for (final mode in ['Draft', 'Final'])
-                .new(
-                  title: mode,
-                  onPressed: () => setState(() => result = mode),
-                ),
-            ],
-            child: 'Mode',
-          ),
-        ],
-      ),
-      Text(result, style: .new(fontWeight: bold ? .w700 : .w400)),
-    ],
-  );
+    return Column(
+      mainAxisSize: .min,
+      spacing: 14,
+      children: [
+        WinToggleButton(
+          value: bold.value,
+          onChanged: (v) => bold.value = v,
+          child: 'Bold',
+        ),
+        Wrap(
+          alignment: .center,
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            WinSplitButton(
+              menuLabel: 'Choose format',
+              onPressed: () => result.value = 'Exported: ${format.value}',
+              items: [
+                for (final type in ['PDF', 'SVG', 'PNG'])
+                  .new(title: type, onPressed: () => format.value = type),
+              ],
+              child: 'Export ${format.value}',
+            ),
+            WinDropDownButton(
+              items: [
+                for (final mode in ['Draft', 'Final'])
+                  .new(title: mode, onPressed: () => result.value = mode),
+              ],
+              child: 'Mode',
+            ),
+          ],
+        ),
+        Text(result.value, style: .new(fontWeight: bold.value ? .w700 : .w400)),
+      ],
+    );
+  }
 }

@@ -1,36 +1,34 @@
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:win_ui/win_ui.dart';
 
 /// Switch between flat and Aero presets.
-class WinAppearanceExample extends StatefulWidget {
+class WinAppearanceExample extends HookWidget {
   const WinAppearanceExample({super.key});
 
   @override
-  State<WinAppearanceExample> createState() => _WinAppearanceExampleState();
-}
+  Widget build(BuildContext context) {
+    final aero = useState(false);
 
-class _WinAppearanceExampleState extends State<WinAppearanceExample> {
-  bool aero = false;
-
-  @override
-  Widget build(BuildContext context) => ComponentProvider(
-    components: WinComponents(win7: aero, labels: .english),
-    child: Column(
-      mainAxisSize: .min,
-      spacing: 12,
-      children: [
-        WinSwitch(
-          label: 'Aero',
-          value: aero,
-          onChanged: (v) => setState(() => aero = v),
-        ),
-        const WinInput(placeholder: 'Type here first'),
-        WinButton(
-          primary: true,
-          child: 'Switch look',
-          onTap: (_) => setState(() => aero = !aero),
-        ),
-      ],
-    ),
-  );
+    return ComponentProvider(
+      components: WinComponents(win7: aero.value, labels: .english),
+      child: Column(
+        mainAxisSize: .min,
+        spacing: 12,
+        children: [
+          WinSwitch(
+            label: 'Aero',
+            value: aero.value,
+            onChanged: (v) => aero.value = v,
+          ),
+          const WinInput(placeholder: 'Type here first'),
+          WinButton(
+            primary: true,
+            child: 'Switch look',
+            onTap: (_) => aero.value = !aero.value,
+          ),
+        ],
+      ),
+    );
+  }
 }

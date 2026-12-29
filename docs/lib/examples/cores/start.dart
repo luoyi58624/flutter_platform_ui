@@ -1,5 +1,6 @@
 import 'package:core_widgets/cores.dart' show ComponentProvider, Div;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 
 void main() => runApp(const CoreExample());
 
@@ -28,26 +29,23 @@ class CoreExample extends StatelessWidget {
   );
 }
 
-class _Counter extends StatefulWidget {
+class _Counter extends HookWidget {
   const _Counter();
 
   @override
-  State<_Counter> createState() => _CounterState();
-}
+  Widget build(BuildContext context) {
+    final count = useState(0);
 
-class _CounterState extends State<_Counter> {
-  int count = 0;
-
-  @override
-  Widget build(BuildContext context) => Div(
-    style: .new(
-      padding: const .symmetric(horizontal: 20, vertical: 12),
-      borderRadius: .circular(8),
-      bgColor: const .new(0xff087565),
-      color: const .new(0xffffffff),
-      onTap: const .new(opacity: .7),
-    ),
-    event: .new(onTap: (_) => setState(() => count++)),
-    child: 'Clicks: $count',
-  );
+    return Div(
+      style: .new(
+        padding: const .symmetric(horizontal: 20, vertical: 12),
+        borderRadius: .circular(8),
+        bgColor: const .new(0xff087565),
+        color: const .new(0xffffffff),
+        onTap: const .new(opacity: .7),
+      ),
+      event: .new(onTap: (_) => count.value++),
+      child: 'Clicks: ${count.value}',
+    );
+  }
 }

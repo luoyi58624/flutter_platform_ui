@@ -1,48 +1,46 @@
 import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:win_ui/win_ui.dart';
 
 /// Plot a series of progress values.
-class WinProgressExample extends StatefulWidget {
+class WinProgressExample extends HookWidget {
   const WinProgressExample({super.key});
 
   @override
-  State<WinProgressExample> createState() => _WinProgressExampleState();
-}
+  Widget build(BuildContext context) {
+    final samples = useState(const <double>[10, 40, 20, 35, 60]);
 
-class _WinProgressExampleState extends State<WinProgressExample> {
-  double percent = 60;
-  final samples = <double>[10, 40, 20, 35, 60];
+    final percent = samples.value.last;
 
-  void update(double v) {
-    setState(() {
-      percent = v;
-      samples.add(v);
-      if (samples.length > 40) samples.removeAt(0);
-    });
-  }
+    void update(double v) {
+      samples.value = [
+        ...samples.value.skip(samples.value.length == 40 ? 1 : 0),
+        v,
+      ];
+    }
 
-  @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: .min,
-    spacing: 14,
-    children: [
-      SizedBox(
-        height: 94,
-        child: WinHistoryChart(
-          samples: [...samples],
-          semanticLabel: 'Recent usage',
+    return Column(
+      mainAxisSize: .min,
+      spacing: 14,
+      children: [
+        SizedBox(
+          height: 94,
+          child: WinHistoryChart(
+            samples: samples.value,
+            semanticLabel: 'Recent usage',
+          ),
         ),
-      ),
-      Row(
-        children: [
-          WinProgressRing(value: percent / 100),
-          const SizedBox(width: 12),
-          Expanded(child: WinProgressBar(value: percent / 100)),
-        ],
-      ),
-      WinSlider(value: percent, step: 1, onChanged: update),
-      Text('Usage ${percent.round()}%'),
-    ],
-  );
+        Row(
+          children: [
+            WinProgressRing(value: percent / 100),
+            const SizedBox(width: 12),
+            Expanded(child: WinProgressBar(value: percent / 100)),
+          ],
+        ),
+        WinSlider(value: percent, step: 1, onChanged: update),
+        Text('Usage ${percent.round()}%'),
+      ],
+    );
+  }
 }

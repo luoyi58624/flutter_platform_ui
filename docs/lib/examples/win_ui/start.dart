@@ -1,5 +1,6 @@
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:win_ui/win_ui.dart';
 
 void main() => runApp(const WinStartExample());
@@ -38,20 +39,17 @@ class WinStartExample extends StatelessWidget {
   );
 }
 
-class _Counter extends StatefulWidget {
+class _Counter extends HookWidget {
   const _Counter();
 
   @override
-  State<_Counter> createState() => _CounterState();
-}
+  Widget build(BuildContext context) {
+    final count = useState(0);
 
-class _CounterState extends State<_Counter> {
-  int count = 0;
-
-  @override
-  Widget build(BuildContext context) => WinButton(
-    primary: true,
-    onTap: (_) => setState(() => count++),
-    child: 'Clicks: $count',
-  );
+    return WinButton(
+      primary: true,
+      onTap: (_) => count.value++,
+      child: 'Clicks: ${count.value}',
+    );
+  }
 }

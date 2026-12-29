@@ -9,20 +9,15 @@
 ::: code-group
 
 ```dart [Usage]
-// Inside State
-final count = ValueNotifier<int>(0);
-
-@override
-Widget build(BuildContext context) => Div(
-  event: .new(onTap: (_) => count.value++),
-  child: count,
-);
-
-@override
-void dispose() {
-  count.dispose();
-  super.dispose();
-}
+HookBuilder(
+  builder: (_) {
+    final count = useValueNotifier(0);
+    return Div(
+      event: .new(onTap: (_) => count.value++),
+      child: count,
+    );
+  },
+)
 ```
 
 <<< @/../lib/examples/div/live.dart [Full example]
@@ -40,17 +35,22 @@ void dispose() {
 ::: code-group
 
 ```dart [Usage]
-Div(
-  selected: following,
-  style: const .new(
-    onTap: .new(opacity: 0.7),
-    onSelected: .new(
-      bgColor: .new(0xff087568),
-      color: .new(0xffffffff),
-    ),
-  ),
-  event: .new(onTap: (_) => setState(() => following = !following)),
-  child: following ? 'Following' : 'Follow',
+HookBuilder(
+  builder: (_) {
+    final following = useState(false);
+    return Div(
+      selected: following.value,
+      style: const .new(
+        onTap: .new(opacity: 0.7),
+        onSelected: .new(
+          bgColor: .new(0xff087568),
+          color: .new(0xffffffff),
+        ),
+      ),
+      event: .new(onTap: (_) => following.value = !following.value),
+      child: following.value ? 'Following' : '+ Follow',
+    );
+  },
 )
 ```
 
@@ -69,16 +69,21 @@ Div(
 ::: code-group
 
 ```dart [Usage]
-Div(
-  disabled: soldOut,
-  style: const .new(
-    onDisabled: .new(
-      bgColor: .new(0xffe1e5ea),
-      color: .new(0xff637083),
-    ),
-  ),
-  event: .new(onTap: (_) => setState(() => count++)),
-  child: 'Add to bag  ·  $count',
+HookBuilder(
+  builder: (_) {
+    final count = useState(0);
+    return Div(
+      disabled: soldOut,
+      style: const .new(
+        onDisabled: .new(
+          bgColor: .new(0xffe1e5ea),
+          color: .new(0xff637083),
+        ),
+      ),
+      event: .new(onTap: (_) => count.value++),
+      child: 'Add to bag  ·  ${count.value}',
+    );
+  },
 )
 ```
 

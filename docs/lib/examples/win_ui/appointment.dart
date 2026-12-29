@@ -1,55 +1,53 @@
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:win_ui/win_ui.dart';
 
 /// Combine a calendar with time fields.
-class WinAppointmentExample extends StatefulWidget {
+class WinAppointmentExample extends HookWidget {
   const WinAppointmentExample({super.key});
 
   @override
-  State<WinAppointmentExample> createState() => _WinAppointmentExampleState();
-}
+  Widget build(BuildContext context) {
+    final day = useState(DateTime.now());
+    final time = useState<Duration>(const .new(hours: 10));
 
-class _WinAppointmentExampleState extends State<WinAppointmentExample> {
-  DateTime day = DateTime.now();
-  Duration time = const .new(hours: 10);
-
-  @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: .min,
-    spacing: 12,
-    children: [
-      WinCalendar(
-        value: day,
-        rowHeight: 30,
-        onChanged: (v) => setState(() => day = v),
-      ),
-      Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          WinDatePicker(
-            value: day,
-            confirmText: 'OK',
-            cancelText: 'Cancel',
-            placeholder: 'Date',
-            semanticLabel: 'Choose a date',
-            onChanged: (v) {
-              if (v != null) setState(() => day = v);
-            },
-          ),
-          WinTimePicker(
-            value: time,
-            confirmText: 'OK',
-            cancelText: 'Cancel',
-            placeholder: 'Time',
-            semanticLabel: 'Choose a time',
-            minuteStep: 15,
-            onChanged: (v) {
-              if (v != null) setState(() => time = v);
-            },
-          ),
-        ],
-      ),
-    ],
-  );
+    return Column(
+      mainAxisSize: .min,
+      spacing: 12,
+      children: [
+        WinCalendar(
+          value: day.value,
+          rowHeight: 30,
+          onChanged: (v) => day.value = v,
+        ),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            WinDatePicker(
+              value: day.value,
+              confirmText: 'OK',
+              cancelText: 'Cancel',
+              placeholder: 'Date',
+              semanticLabel: 'Choose a date',
+              onChanged: (v) {
+                if (v != null) day.value = v;
+              },
+            ),
+            WinTimePicker(
+              value: time.value,
+              confirmText: 'OK',
+              cancelText: 'Cancel',
+              placeholder: 'Time',
+              semanticLabel: 'Choose a time',
+              minuteStep: 15,
+              onChanged: (v) {
+                if (v != null) time.value = v;
+              },
+            ),
+          ],
+        ),
+      ],
+    );
+  }
 }

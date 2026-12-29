@@ -2,6 +2,7 @@ import 'package:core_widgets/cores.dart'
     show EventEngin, RenderDiv, Semantics, StyleEngin;
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:core_widgets/style.dart' show Style;
 import 'package:flutter/rendering.dart' show PipelineOwner, RenderProxyBox;
 
@@ -89,39 +90,35 @@ class const BoxLabel(
 
 // #region demo
 /// Use the top left of the custom box as the origin.
-class HostExample extends StatefulWidget {
+class HostExample extends HookWidget {
   const HostExample({super.key});
 
   @override
-  State<HostExample> createState() => _HostExampleState();
-}
+  Widget build(BuildContext context) {
+    final label = useState('Tap here');
 
-class _HostExampleState extends State<HostExample> {
-  String label = 'Tap here';
-
-  @override
-  Widget build(BuildContext context) => Center(
-    child: InputBox(
-      event: .new(
-        onTap: (e) => setState(
-          () => label = 'x  ${e.localX.round()}    y  ${e.localY.round()}',
+    return Center(
+      child: InputBox(
+        event: .new(
+          onTap: (e) =>
+              label.value = 'x  ${e.localX.round()}    y  ${e.localY.round()}',
         ),
-      ),
-      child: PhysicalModel(
-        color: const .new(0xff134940),
-        borderRadius: .circular(16),
-        child: SizedBox(
-          width: 240,
-          height: 96,
-          child: Center(
-            child: BoxLabel(
-              label,
-              style: const .new(color: .new(0xffb3f7de), fontSize: 16),
+        child: PhysicalModel(
+          color: const .new(0xff134940),
+          borderRadius: .circular(16),
+          child: SizedBox(
+            width: 240,
+            height: 96,
+            child: Center(
+              child: BoxLabel(
+                label.value,
+                style: const .new(color: .new(0xffb3f7de), fontSize: 16),
+              ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 // #endregion demo

@@ -31,7 +31,7 @@ npm --prefix docs run docs:dev
 
 ## 添加示例
 
-1. 在 [lib/examples](lib/examples) 相应目录写可操作的 Widget，在 [lib/preview.dart](lib/preview.dart) 用 `@Preview` 注册入口，复用所属包的应用环境。预览标题、界面、代码和源码注释都用英文，避免 Flutter Web 为示例额外加载中文字体。
+1. 在 [lib/examples](lib/examples) 相应目录编写示例。有状态的示例使用 `HookWidget`，局部订阅用 `HookBuilder`，纯展示组件保持无状态。用 `useMemoized` 创建自有控制器并用 `useEffect` 释放。在 [lib/preview.dart](lib/preview.dart) 用 `@Preview` 注册入口，复用所属包的应用环境。预览标题、界面、代码和源码注释都用英文，避免 Flutter Web 为示例额外加载中文字体。
 2. 在对应页面写一个标题、简短的中文操作提示和下面的预览块，直接引用实际运行的源码。`base_widgets` 先放无样式用法，再放定制样式。新增页面时同步 [catalog.ts](docs/.vitepress/catalog.ts)，顶栏、侧栏和包内搜索共用这份目录。
 3. 在 `docs/` 执行 `dart run tool/previews.dart --write` 和 `dart run tool/previews.dart --check`。补充 [交互测试](test/examples_test.dart)，并验证 [窄屏预览](test/widget_test.dart)。
 

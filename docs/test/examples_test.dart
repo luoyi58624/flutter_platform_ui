@@ -1,11 +1,12 @@
 import 'package:core_widgets/base_widgets.dart'
-    show Button, Switch, Preview, Input;
+    show Button, Switch, Preview, Input, InputState;
 import 'package:core_widgets/cores.dart'
     show Div, Editable, EditableState, Scroll;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:docs/examples/base_widgets/canvas.dart';
 import 'package:docs/preview.g.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material2_ui/material2_ui.dart' show M2Button;
+import 'package:material2_ui/material2_ui.dart' show M2Button, M2Checkbox;
 import 'package:win_ui/win_ui.dart' show WinToggleButton;
 
 void main() {
@@ -170,6 +171,69 @@ void main() {
     await tap(tester, 'Next');
     expect(controller.index, 1);
     expect(controller.scale, 1);
+  });
+
+  testWidgets('Keep the canvas controller until its example unmounts', (
+    tester,
+  ) async {
+    await show(tester, 'baseCanvas');
+    final controller = tester.widget<Preview>(find.byType(Preview)).controller!;
+    await tap(tester, 'Zoom');
+    tester.element(find.byType(BaseCanvasExample)).markNeedsBuild();
+    await tester.pump();
+    expect(
+      tester.widget<Preview>(find.byType(Preview)).controller,
+      same(controller),
+    );
+    expect(controller.scale, closeTo(1.5, .01));
+    await show(tester, 'baseButton');
+    expect(() => controller.addListener(() {}), throwsFlutterError);
+  });
+
+  testWidgets('Update the character count without replacing the editor', (
+    tester,
+  ) async {
+    await show(tester, 'baseTextarea');
+    final editor = tester.state<InputState>(find.byType(Input));
+    expect(label('11 / 80'), findsOneWidget);
+    await tap(tester, 'Clear');
+    expect(label('0 / 80'), findsOneWidget);
+    expect(tester.state(find.byType(Input)), same(editor));
+    expect(editor.text, isEmpty);
+  });
+
+  testWidgets('Publish a fresh selection for individual and grouped checks', (
+    tester,
+  ) async {
+    await show(tester, 'm2Checks');
+    final checks = find.byType(M2Checkbox<bool>);
+    M2Checkbox<bool> item(int index) => tester.widget(checks.at(index));
+    expect(item(0).indeterminate, isTrue);
+    await tester.tap(checks.at(2));
+    await tester.pumpAndSettle();
+    expect(item(2).value, isTrue);
+    await tester.tap(checks.at(3));
+    await tester.pumpAndSettle();
+    expect(item(0).indeterminate, isFalse);
+    expect(item(0).value, isTrue);
+    await tester.tap(checks.first);
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 4; i++) {
+      expect(item(i).value, isFalse);
+    }
+  });
+
+  testWidgets('Leaving a pending save does not update an unmounted preview', (
+    tester,
+  ) async {
+    await show(tester, 'm2Save');
+    await tester.tap(find.byType(M2Button).first);
+    await tester.pump();
+    await show(tester, 'baseButton');
+    await tester.pump(const .new(seconds: 1));
+    expect(tester.takeException(), isNull);
+    await show(tester, 'm2Save');
+    expect(label('Version 0'), findsWidgets);
   });
 
   testWidgets('Brand examples update their own state', (tester) async {

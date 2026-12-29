@@ -1,40 +1,42 @@
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:win_ui/win_ui.dart';
 
 /// Switch between a color box and ring.
-class const WinSpectrumExample({super.key}) extends StatefulWidget {
+class const WinSpectrumExample({super.key}) extends HookWidget {
   @override
-  State<WinSpectrumExample> createState() => _WinSpectrumExampleState();
-}
+  Widget build(BuildContext context) {
+    final color = useState<HSVColor>(const .fromAHSV(1, 195, .7, .9));
+    final ring = useState(false);
 
-class _WinSpectrumExampleState extends State<WinSpectrumExample> {
-  HSVColor color = const .fromAHSV(1, 195, .7, .9);
-  bool ring = false;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    width: 240,
-    child: Column(
-      mainAxisSize: .min,
-      spacing: 14,
-      children: [
-        WinSwitch(
-          label: 'Ring',
-          value: ring,
-          onChanged: (v) => setState(() => ring = v),
-        ),
-        WinColorSpectrum(
-          value: color,
-          onChanged: (v) => setState(() => color = v),
-          height: 166,
-          shape: ring ? .ring : .box,
-          semanticLabel: 'Hue and saturation',
-        ),
-        WinTextBlock(
-          WinColorPalette.hex(color.toColor()),
-          style: .new(color: color.toColor(), fontSize: 18, fontWeight: .w700),
-        ),
-      ],
-    ),
-  );
+    return SizedBox(
+      width: 240,
+      child: Column(
+        mainAxisSize: .min,
+        spacing: 14,
+        children: [
+          WinSwitch(
+            label: 'Ring',
+            value: ring.value,
+            onChanged: (v) => ring.value = v,
+          ),
+          WinColorSpectrum(
+            value: color.value,
+            onChanged: (v) => color.value = v,
+            height: 166,
+            shape: ring.value ? .ring : .box,
+            semanticLabel: 'Hue and saturation',
+          ),
+          WinTextBlock(
+            WinColorPalette.hex(color.value.toColor()),
+            style: .new(
+              color: color.value.toColor(),
+              fontSize: 18,
+              fontWeight: .w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

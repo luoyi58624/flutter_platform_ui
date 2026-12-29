@@ -1,46 +1,43 @@
 import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:win_ui/win_ui.dart';
 
 /// Read the chosen action and checkbox in one result.
-class const WinTaskExample({super.key}) extends StatefulWidget {
+class const WinTaskExample({super.key}) extends HookWidget {
   @override
-  State<WinTaskExample> createState() => _WinTaskState();
-}
+  Widget build(BuildContext context) {
+    final result = useState('No action');
+    final remember = useState(false);
 
-class _WinTaskState extends State<WinTaskExample> {
-  String result = 'No action';
-  bool remember = false;
+    Future<void> resolve() async {
+      final choice = await WinTaskDialog<String>(
+        title: 'Copy',
+        message: 'Plan.txt already exists.',
+        links: const [
+          .new('Replace', 'Replace file', note: 'Use the new version'),
+          .new('Keep', 'Keep both', note: 'Create Plan (2).txt'),
+        ],
+        buttons: const [.new('Skip', 'Skip')],
+        verification: 'Remember',
+        initiallyChecked: remember.value,
+        details: const Text('From: USB'),
+        expandLabel: 'Details',
+        collapseLabel: 'Less',
+      ).show(context);
+      if (choice == null || !context.mounted) return;
 
-  Future<void> resolve() async {
-    final choice = await WinTaskDialog<String>(
-      title: 'Copy',
-      message: 'Plan.txt already exists.',
-      links: const [
-        .new('Replace', 'Replace file', note: 'Use the new version'),
-        .new('Keep', 'Keep both', note: 'Create Plan (2).txt'),
+      remember.value = choice.checked;
+      result.value = choice.value;
+    }
+
+    return Column(
+      mainAxisSize: .min,
+      spacing: 12,
+      children: [
+        WinButton(primary: true, onTap: (_) => resolve(), child: 'Copy file'),
+        Text(remember.value ? '${result.value} (saved)' : result.value),
       ],
-      buttons: const [.new('Skip', 'Skip')],
-      verification: 'Remember',
-      initiallyChecked: remember,
-      details: const Text('From: USB'),
-      expandLabel: 'Details',
-      collapseLabel: 'Less',
-    ).show(context);
-    if (choice == null || !mounted) return;
-    setState(() {
-      remember = choice.checked;
-      result = choice.value;
-    });
+    );
   }
-
-  @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: .min,
-    spacing: 12,
-    children: [
-      WinButton(primary: true, onTap: (_) => resolve(), child: 'Copy file'),
-      Text(remember ? '$result (saved)' : result),
-    ],
-  );
 }

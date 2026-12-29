@@ -25,41 +25,35 @@ Long 关闭 `softWrap`，适合日志和代码；Wrap 按可用宽度折行。
 ```dart
 import 'package:core_widgets/cores.dart' show Div, Editable, ScrollDriver;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter_hooks/flutter_hooks.dart'
+    show HookWidget, useEffect, useMemoized;
 
 class const LogEditor({super.key, required final String text})
-    extends StatefulWidget {
+    extends HookWidget {
   @override
-  State<LogEditor> createState() => _LogEditorState();
-}
+  Widget build(BuildContext context) {
+    final x = useMemoized(ScrollDriver.new);
+    final y = useMemoized(ScrollDriver.new);
+    useEffect(() => x.dispose, [x]);
+    useEffect(() => y.dispose, [y]);
 
-class _LogEditorState extends State<LogEditor> {
-  final x = ScrollDriver();
-  final y = ScrollDriver();
-
-  @override
-  void dispose() {
-    x.dispose();
-    y.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      Div(
-        event: .new(onTap: (_) => x.jumpTo(0)),
-        child: 'Line start',
-      ),
-      Expanded(
-        child: Editable(
-          initialText: widget.text,
-          softWrap: false,
-          horizontalScrollController: x,
-          verticalScrollController: y,
+    return Column(
+      children: [
+        Div(
+          event: .new(onTap: (_) => x.jumpTo(0)),
+          child: 'Line start',
         ),
-      ),
-    ],
-  );
+        Expanded(
+          child: Editable(
+            initialText: text,
+            softWrap: false,
+            horizontalScrollController: x,
+            verticalScrollController: y,
+          ),
+        ),
+      ],
+    );
+  }
 }
 ```
 

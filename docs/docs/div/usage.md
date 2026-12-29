@@ -172,7 +172,7 @@ Style(
 Semantics(
   label: 'Follow',
   button: true,
-  toggled: following,
+  toggled: following.value,
   onTap: toggle,
 )
 ```

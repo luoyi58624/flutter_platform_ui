@@ -1,35 +1,34 @@
 import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:win_ui/win_ui.dart';
 
 /// Reorder a list by dragging.
-class const WinSortExample({super.key}) extends StatefulWidget {
+class const WinSortExample({super.key}) extends HookWidget {
   @override
-  State<WinSortExample> createState() => _WinSortExampleState();
-}
+  Widget build(BuildContext context) {
+    final names = useState(const ['Draft', 'Review', 'Export', 'Publish']);
+    final selected = useState<Set<String>>(const {'Draft'});
 
-class _WinSortExampleState extends State<WinSortExample> {
-  final names = ['Draft', 'Review', 'Export', 'Publish'];
-  Set<String> selected = {'Draft'};
-
-  @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: .min,
-    spacing: 14,
-    children: [
-      SizedBox(
-        height: 158,
-        child: WinDragListBox<String>(
-          options: [for (final name in names) .new(value: name)],
-          selected: selected,
-          onChanged: (v) => setState(() => selected = v),
-          onReorder: (name, index) => setState(() {
-            names.remove(name);
-            names.insert(index, name);
-          }),
+    return Column(
+      mainAxisSize: .min,
+      spacing: 14,
+      children: [
+        SizedBox(
+          height: 158,
+          child: WinDragListBox<String>(
+            options: [for (final name in names.value) .new(value: name)],
+            selected: selected.value,
+            onChanged: (v) => selected.value = v,
+            onReorder: (name, index) {
+              names.value = [...names.value]
+                ..remove(name)
+                ..insert(index, name);
+            },
+          ),
         ),
-      ),
-      Text('First: ${names.first}'),
-    ],
-  );
+        Text('First: ${names.value.first}'),
+      ],
+    );
+  }
 }

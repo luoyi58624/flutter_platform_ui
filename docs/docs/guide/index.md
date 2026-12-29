@@ -4,12 +4,13 @@
 
 ## 添加依赖
 
-把本地依赖加入 `pubspec.yaml`，按应用位置调整 `path`，再执行 `flutter pub get`。
+示例用 `flutter_hooks` 管理状态。把以下依赖加入 `pubspec.yaml`，按应用位置调整 `path`，再执行 `flutter pub get`。
 
 ```yaml
 dependencies:
   flutter:
     sdk: flutter
+  flutter_hooks: ^0.21.3+1
   core_widgets:
     path: ../packages/core_widgets
 ```

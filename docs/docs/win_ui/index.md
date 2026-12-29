@@ -1,11 +1,12 @@
 # Windows · 安装与入门
 
-把以下依赖合并到应用的 `pubspec.yaml`，调整相对路径并执行 `flutter pub get`。
+示例用 `flutter_hooks` 管理状态。把以下依赖合并到应用的 `pubspec.yaml`，调整相对路径并执行 `flutter pub get`。
 
 ```yaml
 dependencies:
   flutter:
     sdk: flutter
+  flutter_hooks: ^0.21.3+1
   core_widgets:
     path: ../packages/core_widgets
   win_ui:

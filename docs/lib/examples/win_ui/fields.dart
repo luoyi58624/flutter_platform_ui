@@ -1,56 +1,54 @@
 import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:win_ui/win_ui.dart';
 
 /// Choose a file name, format and quality.
-class WinFieldsExample extends StatefulWidget {
+class WinFieldsExample extends HookWidget {
   const WinFieldsExample({super.key});
 
   @override
-  State<WinFieldsExample> createState() => _WinFieldsExampleState();
-}
+  Widget build(BuildContext context) {
+    final name = useState('Cover');
+    final format = useState('jpg');
+    final quality = useState<num?>(85);
 
-class _WinFieldsExampleState extends State<WinFieldsExample> {
-  String name = 'Cover';
-  String format = 'jpg';
-  num? quality = 85;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: .min,
-    spacing: 12,
-    children: [
-      WinInput(
-        value: name,
-        placeholder: 'Name',
-        clearable: true,
-        onChanged: (v) => setState(() => name = v),
-      ),
-      WinComboBox<String>(
-        value: format,
-        options: const [
-          .new(value: 'jpg'),
-          .new(value: 'webp'),
-        ],
-        onChanged: (v) {
-          if (v != null) setState(() => format = v);
-        },
-      ),
-      WinNumberBox(
-        value: quality,
-        min: 1,
-        max: 100,
-        precision: 0,
-        step: 5,
-        unit: '%',
-        onChanged: (v) => setState(() => quality = v),
-      ),
-      Text(
-        name.isEmpty || quality == null
-            ? 'Missing options'
-            : '$name.$format · $quality%',
-        style: const .new(maxLines: 1, textOverflow: .ellipsis),
-      ),
-    ],
-  );
+    return Column(
+      mainAxisSize: .min,
+      spacing: 12,
+      children: [
+        WinInput(
+          value: name.value,
+          placeholder: 'Name',
+          clearable: true,
+          onChanged: (v) => name.value = v,
+        ),
+        WinComboBox<String>(
+          value: format.value,
+          options: const [
+            .new(value: 'jpg'),
+            .new(value: 'webp'),
+          ],
+          onChanged: (v) {
+            if (v != null) format.value = v;
+          },
+        ),
+        WinNumberBox(
+          value: quality.value,
+          min: 1,
+          max: 100,
+          precision: 0,
+          step: 5,
+          unit: '%',
+          onChanged: (v) => quality.value = v,
+        ),
+        Text(
+          name.value.isEmpty || quality.value == null
+              ? 'Missing options'
+              : '${name.value}.${format.value} · ${quality.value}%',
+          style: const .new(maxLines: 1, textOverflow: .ellipsis),
+        ),
+      ],
+    );
+  }
 }

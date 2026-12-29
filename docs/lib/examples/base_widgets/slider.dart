@@ -1,32 +1,30 @@
 import 'package:core_widgets/base_widgets.dart' show Slider;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 
 /// Read a slider without a skin.
-class const BaseSliderExample({super.key}) extends StatefulWidget {
+class const BaseSliderExample({super.key}) extends HookWidget {
   @override
-  State<BaseSliderExample> createState() => _BaseSliderExampleState();
-}
+  Widget build(BuildContext context) {
+    final level = useState<double>(30);
 
-class _BaseSliderExampleState extends State<BaseSliderExample> {
-  double value = 30;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    width: 300,
-    child: Column(
-      mainAxisSize: .min,
-      spacing: 12,
-      children: [
-        Div(child: 'Level: ${value.round()}'),
-        Div(
-          style: const .new(border: .all(borderColor: .new(0xff9eaebe))),
-          child: Slider<double>(
-            value: value,
-            onChanged: (v) => setState(() => value = v),
+    return SizedBox(
+      width: 300,
+      child: Column(
+        mainAxisSize: .min,
+        spacing: 12,
+        children: [
+          Div(child: 'Level: ${level.value.round()}'),
+          Div(
+            style: const .new(border: .all(borderColor: .new(0xff9eaebe))),
+            child: Slider<double>(
+              value: level.value,
+              onChanged: (v) => level.value = v,
+            ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }

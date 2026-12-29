@@ -9,10 +9,20 @@
 ::: code-group
 
 ```dart [Counters]
-Event(
-  onTap: (_) => setState(() => taps++),
-  onDoubleTap: (_) => setState(() => doubles++),
-  onLongPress: (_) => setState(() => holds++),
+HookBuilder(
+  builder: (_) {
+    final taps = useState(0);
+    final doubles = useState(0);
+    final holds = useState(0);
+    return Div(
+      event: .new(
+        onTap: (_) => taps.value++,
+        onDoubleTap: (_) => doubles.value++,
+        onLongPress: (_) => holds.value++,
+      ),
+      child: 'Tap ${taps.value} / Two ${doubles.value} / Hold ${holds.value}',
+    );
+  },
 )
 ```
 
@@ -49,10 +59,19 @@ Event(
 ::: code-group
 
 ```dart [Usage]
-Event(
-  onPointerEnter: (e) => setState(() => point = e.localPosition),
-  onPointerHover: (e) => setState(() => point = e.localPosition),
-  onPointerExit: (_) => setState(() => point = null),
+HookBuilder(
+  builder: (_) {
+    final point = useState<Offset?>(null);
+    return Div(
+      style: const .new(width: 260, height: 120),
+      event: .new(
+        onPointerEnter: (e) => point.value = e.localPosition,
+        onPointerHover: (e) => point.value = e.localPosition,
+        onPointerExit: (_) => point.value = null,
+      ),
+      child: point.value?.toString() ?? 'Hover here',
+    );
+  },
 )
 ```
 
@@ -108,9 +127,17 @@ Event(
 ::: code-group
 
 ```dart [Usage]
-Event(
-  config: const .new(keyboardActivation: .button),
-  onTap: (e) => add(e.keyEvent == null ? 'Click' : 'Key'),
+HookBuilder(
+  builder: (_) {
+    final count = useState(0);
+    return Div(
+      event: .new(
+        config: const .new(keyboardActivation: .button),
+        onTap: (_) => count.value++,
+      ),
+      child: 'Add one: ${count.value}',
+    );
+  },
 )
 ```
 

@@ -1,51 +1,48 @@
 import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:material2_ui/material2_ui.dart';
 
 /// Loading, disabled and full-width buttons.
-class const M2SaveExample({super.key}) extends StatefulWidget {
+class const M2SaveExample({super.key}) extends HookWidget {
   @override
-  State<M2SaveExample> createState() => _M2SaveExampleState();
-}
+  Widget build(BuildContext context) {
+    final busy = useState(false);
+    final version = useState(0);
 
-class _M2SaveExampleState extends State<M2SaveExample> {
-  bool busy = false;
-  int version = 0;
+    Future<void> save() async {
+      if (busy.value) return;
+      busy.value = true;
+      await Future<void>.delayed(const .new(milliseconds: 850));
+      if (!context.mounted) return;
 
-  Future<void> save() async {
-    if (busy) return;
-    setState(() => busy = true);
-    await Future<void>.delayed(const .new(milliseconds: 850));
-    if (!mounted) return;
-    setState(() {
-      busy = false;
-      version++;
-    });
+      busy.value = false;
+      version.value++;
+    }
+
+    return SizedBox(
+      width: 260,
+      child: Column(
+        mainAxisSize: .min,
+        spacing: 12,
+        children: [
+          Text('Version ${version.value}'),
+          M2Button(
+            block: true,
+            type: .primary,
+            loading: busy.value,
+            onTap: (_) => save(),
+            child: 'Save draft',
+          ),
+          M2Button(
+            block: true,
+            variant: .outline,
+            disabled: busy.value || version.value == 0,
+            onTap: (_) => version.value = 0,
+            child: 'Reset',
+          ),
+        ],
+      ),
+    );
   }
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    width: 260,
-    child: Column(
-      mainAxisSize: .min,
-      spacing: 12,
-      children: [
-        Text('Version $version'),
-        M2Button(
-          block: true,
-          type: .primary,
-          loading: busy,
-          onTap: (_) => save(),
-          child: 'Save draft',
-        ),
-        M2Button(
-          block: true,
-          variant: .outline,
-          disabled: busy || version == 0,
-          onTap: (_) => setState(() => version = 0),
-          child: 'Reset',
-        ),
-      ],
-    ),
-  );
 }

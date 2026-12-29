@@ -1,35 +1,33 @@
 import 'package:core_widgets/base_widgets.dart' show Select;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 
 /// Plain single choice.
-class const BaseSelectExample({super.key}) extends StatefulWidget {
+class const BaseSelectExample({super.key}) extends HookWidget {
   @override
-  State<BaseSelectExample> createState() => _BaseSelectExampleState();
-}
+  Widget build(BuildContext context) {
+    final city = useState('Bath');
 
-class _BaseSelectExampleState extends State<BaseSelectExample> {
-  String city = 'Bath';
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    width: 188,
-    child: Column(
-      mainAxisSize: .min,
-      spacing: 14,
-      children: [
-        Select<String>(
-          value: city,
-          optionExtent: 36,
-          options: const [
-            .new(value: 'Bath'),
-            .new(value: 'York'),
-            .new(value: 'Ely', disabled: true),
-          ],
-          onChanged: (v) => setState(() => city = v!),
-        ),
-        Div(child: 'To: $city'),
-      ],
-    ),
-  );
+    return SizedBox(
+      width: 188,
+      child: Column(
+        mainAxisSize: .min,
+        spacing: 14,
+        children: [
+          Select<String>(
+            value: city.value,
+            optionExtent: 36,
+            options: const [
+              .new(value: 'Bath'),
+              .new(value: 'York'),
+              .new(value: 'Ely', disabled: true),
+            ],
+            onChanged: (v) => city.value = v!,
+          ),
+          Div(child: 'To: ${city.value}'),
+        ],
+      ),
+    );
+  }
 }

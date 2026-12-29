@@ -1,54 +1,54 @@
 import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:win_ui/win_ui.dart';
 
 /// Share a selection across list and grid views.
-class const WinListsExample({super.key}) extends StatefulWidget {
-  @override
-  State<WinListsExample> createState() => _WinListsExampleState();
-}
-
-class _WinListsExampleState extends State<WinListsExample> {
+class const WinListsExample({super.key}) extends HookWidget {
   static const options = <SelectOption<String>>[
     .new(value: 'Blue'),
     .new(value: 'Green'),
     .new(value: 'Red'),
     .new(value: 'Gold'),
   ];
-  Set<String> selected = {'Blue'};
-  bool grid = false;
-  void change(Set<String> values) => setState(() => selected = values);
 
   @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: .min,
-    spacing: 12,
-    children: [
-      WinSwitch(
-        label: 'Grid',
-        value: grid,
-        onChanged: (v) => setState(() => grid = v),
-      ),
-      SizedBox(
-        height: 152,
-        child: grid
-            ? WinGridView<String>(
-                options: options,
-                selected: selected,
-                onChanged: change,
-                mode: .extended,
-                minItemWidth: 84,
-                itemHeight: 56,
-                itemBuilder: (_, item) => Center(child: Text(item.value)),
-              )
-            : WinListBox<String>(
-                options: options,
-                selected: selected,
-                onChanged: change,
-                mode: .checked,
-              ),
-      ),
-      Text('Selected: ${selected.length}'),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final selected = useState<Set<String>>(const {'Blue'});
+    final grid = useState(false);
+
+    void change(Set<String> values) => selected.value = values;
+
+    return Column(
+      mainAxisSize: .min,
+      spacing: 12,
+      children: [
+        WinSwitch(
+          label: 'Grid',
+          value: grid.value,
+          onChanged: (v) => grid.value = v,
+        ),
+        SizedBox(
+          height: 152,
+          child: grid.value
+              ? WinGridView<String>(
+                  options: options,
+                  selected: selected.value,
+                  onChanged: change,
+                  mode: .extended,
+                  minItemWidth: 84,
+                  itemHeight: 56,
+                  itemBuilder: (_, item) => Center(child: Text(item.value)),
+                )
+              : WinListBox<String>(
+                  options: options,
+                  selected: selected.value,
+                  onChanged: change,
+                  mode: .checked,
+                ),
+        ),
+        Text('Selected: ${selected.value.length}'),
+      ],
+    );
+  }
 }
