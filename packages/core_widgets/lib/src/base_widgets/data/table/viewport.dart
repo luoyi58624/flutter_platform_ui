@@ -1240,7 +1240,8 @@ class _TableRows extends _LazyHost {
 
   final _TableGrid grid;
   final ScrollState scroll;
-  final int count, revision, focusIndex;
+  final int count, focusIndex;
+  final (int, int) revision;
   final double rowExtent;
   final bool autoRowHeight;
   final Map<int, double> given;
@@ -1262,7 +1263,7 @@ class _RenderTableRows extends _RenderLazyBox implements RenderAbstractViewport 
   final _TableGrid grid;
   ScrollState scroll;
   final _extents = _RowExtents();
-  int revision = -1;
+  (int, int)? revision;
   int _focusIndex = -1, _count = 0, _anchor = 0;
   bool _placeholder = false;
   (int, int) _range = (0, 0);

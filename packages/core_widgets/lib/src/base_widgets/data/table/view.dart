@@ -113,7 +113,9 @@ class _TableViewState extends State<Table> {
   ({double base, double pointer, double floor})? _columnResize;
   ({Object key, double base, double height})? _rowResize;
 
-  int _builtRows = -1;
+  // 行版本只在单个控制器内有效。换绑后，即使行键和版本相同也不能沿用测量、焦点与延迟定位。
+  int _binding = 0;
+  (int, int) get _revision => (_binding, _controller._rowsRevision);
   int _revealGeneration = 0;
 
   TableController get _controller => widget.controller;
@@ -130,6 +132,8 @@ class _TableViewState extends State<Table> {
   void didUpdateWidget(Table oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (identical(oldWidget.controller, _controller)) return;
+    _binding++;
+    _revealGeneration++;
     _clearReorder();
     _detach(oldWidget.controller);
     _attach(_controller);
@@ -165,7 +169,6 @@ class _TableViewState extends State<Table> {
     final style = widget.style;
     _resolveColumns();
     _resolveStyles(style);
-    _builtRows = controller._rowsRevision;
     final rowHeight = _positive(style.rowHeight, 40, 'TableStyle.rowHeight');
     final hasData = controller._data.isNotEmpty;
     if (_plans.isEmpty) return _root(style, hasData ? null : _empty(style, rowHeight));
@@ -191,9 +194,10 @@ class _TableViewState extends State<Table> {
     final summary = controller.summaryBuilder != null && hasData;
     // 列按物理坐标计算，RTL 镜像由 _resolveColumns 处理，不反转滚轮两次。
     final direction = style.table.direction ?? Directionality.maybeOf(context) ?? .ltr;
-    final focused = _grid.focusedRow;
+    final previous = _grid.body?.revision;
+    final focused = previous?.$1 == _binding && previous != _revision ? _grid.focusedRow : null;
     int focusIndex = -1;
-    if (_grid.body?.revision != controller._rowsRevision && focused != null) {
+    if (focused != null) {
       // 行内容回写通常没有改变显示序号，避免为一次编辑扫描整张表。
       final i = focused.index;
       focusIndex =
@@ -216,7 +220,7 @@ class _TableViewState extends State<Table> {
             rowExtent: rowHeight,
             autoRowHeight: style.autoRowHeight,
             given: _givenExtents(pinned),
-            revision: controller._rowsRevision,
+            revision: _revision,
             focusIndex: focusIndex,
             placeholder: hasData ? null : _empty(style, rowHeight),
             builder: (_, i) => _dataRow(style, rows.body[i], pinned + i, rowHeight),
@@ -880,9 +884,10 @@ class _TableViewState extends State<Table> {
   ///
   /// 数据刚变、视口还没按新数据布局时等到本帧结束再定位。
   Future<bool> _scrollToRow(Object rowKey, {bool nearest = false}) async {
-    if (_builtRows != _controller._rowsRevision || _grid.body == null) {
+    final generation = ++_revealGeneration;
+    if (_grid.body?.revision != _revision) {
       await SchedulerBinding.instance.endOfFrame;
-      if (!mounted) return false;
+      if (!mounted || generation != _revealGeneration) return false;
     }
     final controller = _controller;
     final index = controller._displayIndexOf(rowKey);
