@@ -375,23 +375,26 @@ class RenderVirtualItems extends RenderBox
     return index;
   }
 
-  /// 换序优先按业务 Key 迁移。只有纯增删才可信任序号，纯尾增不遍历离窗测量。
-  _CrossExtents? _shiftCross(int count, {required bool reordered}) {
-    final cross = _lazyCross;
-    if (cross == null || count == 0 || !_layout.matchesCrossConstraints(constraints)) return null;
+  /// 两轴共用增删判定。仅纯尾增可直接延长索引；换序时宽度优先按业务 Key 迁移。
+  bool _shiftMeasurements(int count, {required bool reordered}) {
+    if (count == 0 || !_layout.matchesCrossConstraints(constraints)) {
+      _lazyCross = null;
+      return false;
+    }
     var expected = _layout.count;
     var appendOnly = true;
     for (final (start, delta) in _shifts) {
       if (start < expected || delta < 0) appendOnly = false;
       expected += delta;
     }
-    if (!reordered && expected == count && appendOnly) return cross;
-    return cross.remap(count, (index, key) {
+    if (!reordered && expected == count && appendOnly) return _layout.shiftRows(count, null);
+    _lazyCross = _lazyCross?.remap(count, (index, key) {
       if (key != null) return source.slotForKey(key);
       // 分隔项属于间隔槽，不参与业务 Key 换序。增删按槽位迁移或丢弃，回窗后由新实测覆盖。
       final gap = rowStride == 2 && index.isOdd;
       return expected == count && (gap || !reordered) ? _shifted(index) : null;
     });
+    return _shifts.isNotEmpty && expected == count && _layout.shiftRows(count, _shifted);
   }
 
   // ---- 布局 ----
@@ -457,7 +460,6 @@ class RenderVirtualItems extends RenderBox
     final steady = sliding && !_contentDirty;
     final forward = constraints.localPixels >= _previousPixels;
     final migrate = _shifts.isNotEmpty || reordered;
-    if (migrate) _lazyCross = _shiftCross(count, reordered: reordered);
     final shifted = migrate && before != null && count > 0;
     var anchor = before;
     if (shifted) {
@@ -475,8 +477,10 @@ class RenderVirtualItems extends RenderBox
           ? null
           : _visibleAnchor(count);
     }
+    // 选锚必须读取旧前缀。即使总数没变，等量替换也须剔除已删除行的实测。
+    final migrated = migrate && _shiftMeasurements(count, reordered: reordered);
     if (_shifts.isNotEmpty) _shifts.clear();
-    final reset = layout.sync(count, constraints, force: reordered);
+    final reset = !migrated && layout.sync(count, constraints, force: reordered);
     // 重建和按行定位也会置 _contentDirty，不能因此丢掉未重新进入窗口的测量。
     if (reset) {
       _mountedCross = 0;
