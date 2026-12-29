@@ -187,9 +187,9 @@ mixin _ScrollViewportMixin on RenderBox implements ScrollViewport, SelectionItem
 
   /// 自定义正文可按 Flutter 的标准协议描述被固定区遮挡后的有效窗口。
   RenderAbstractViewport? get _revealDelegate => switch (this) {
-    RenderCustomViewport(firstChild: final RenderAbstractViewport viewport) ||
+    RenderCustomViewport(_bodyRoot: final RenderAbstractViewport viewport) ||
     _RenderAxisPort(
-      child: RenderCustomViewport(firstChild: final RenderAbstractViewport viewport),
+      child: RenderCustomViewport(_bodyRoot: final RenderAbstractViewport viewport),
     ) when viewport is! ScrollViewport => viewport,
     _ => null,
   };
