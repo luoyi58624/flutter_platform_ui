@@ -1,4 +1,5 @@
-import 'package:core_widgets/base_widgets.dart' show Scaffold;
+import 'package:core_widgets/base_widgets.dart'
+    show Divider, ListGroup, ListTile, Scaffold;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:material2_ui/material2_ui.dart';
@@ -58,26 +59,25 @@ enum _Platform {
 
 /// Group related documentation pages, not individual preview IDs.
 enum _Topic {
-  start('Getting started', Icons.rocket_launch_outlined),
-  div('Div', Icons.layers_outlined),
-  appearance('Styling & motion', Icons.palette_outlined),
-  events('Events', Icons.touch_app_outlined),
-  scroll('Scrolling', Icons.swap_vert),
-  virtual('Virtual layouts', Icons.grid_view),
-  performance('Rendering & performance', Icons.speed),
-  controls('Buttons & controls', Icons.toggle_on_outlined),
-  forms('Inputs & forms', Icons.edit_outlined),
-  pickers('Selection & pickers', Icons.calendar_today),
-  data('Lists & data', Icons.table_chart_outlined),
-  navigation('Navigation', Icons.view_carousel_outlined),
-  menus('Menus & overlays', Icons.more_horiz),
-  feedback('Status & feedback', Icons.notifications_none),
-  desktop('Desktop & windows', Icons.desktop_windows_outlined),
-  more('More examples', Icons.widgets_outlined);
+  start('Getting started'),
+  div('Div'),
+  appearance('Styling & motion'),
+  events('Events'),
+  scroll('Scrolling'),
+  virtual('Virtual layouts'),
+  performance('Rendering & performance'),
+  controls('Buttons & controls'),
+  forms('Inputs & forms'),
+  pickers('Selection & pickers'),
+  data('Lists & data'),
+  navigation('Navigation'),
+  menus('Menus & overlays'),
+  feedback('Status & feedback'),
+  desktop('Desktop & windows'),
+  more('More examples');
 
-  const _Topic(this.title, this.icon);
+  const _Topic(this.title);
   final String title;
-  final IconData icon;
 
   static _Topic of(String page) => switch (page) {
     'div/index' => .div,
@@ -95,11 +95,11 @@ enum _Topic {
       'controls' ||
       'slider' ||
       'switch' => .controls,
-      'input' || 'form' || 'forms' || 'editable' => .forms,
+      'input' || 'fields' || 'form' || 'forms' || 'editable' => .forms,
       'choices' || 'pickers' || 'selection' => .pickers,
       'list' || 'data' || 'table' => .data,
       'navigation' => .navigation,
-      'menus' || 'overlays' || 'popup' => .menus,
+      'menus' || 'overlays' || 'popup' || 'action_sheet' => .menus,
       'status' || 'feedback' || 'activity_indicator' => .feedback,
       'preview' => .appearance,
       'desktop' => .desktop,
@@ -110,7 +110,7 @@ enum _Topic {
 
 typedef _Item = ({String id, String name});
 
-/// Keep each platform's expansion state and scroll offset across tab changes.
+/// Keep each platform's scroll position separate from search results.
 class _GalleryHome extends HookWidget {
   const _GalleryHome();
 
@@ -118,12 +118,6 @@ class _GalleryHome extends HookWidget {
   Widget build(BuildContext context) {
     final selected = useState(_Platform.core);
     final search = useState('');
-    final expanded = useState({
-      for (final tab in _Platform.values) (tab, _Topic.start),
-      (_Platform.core, _Topic.div),
-      (_Platform.ios, _Topic.controls),
-      (_Platform.ios, _Topic.feedback),
-    });
     final tab = selected.value;
     final query = search.value.trim().toLowerCase();
     final groups = <_Topic, List<_Item>>{};
@@ -138,49 +132,27 @@ class _GalleryHome extends HookWidget {
       (groups[topic] ??= []).add((id: entry.id, name: name));
       count++;
     }
-    final topics = _Topic.values.where(groups.containsKey).toList();
     final dark = Div.of(context).isDark;
     final accent = dark
         ? Color.lerp(tab.color, const .new(0xffffffff), .55)!
         : tab.color;
 
-    Widget buildCard(BuildContext context, int index) {
-      final topic = topics[index];
-      final key = (tab, topic);
-      final open = expanded.value.contains(key);
-      void toggle() {
-        final next = {...expanded.value};
-        if (!next.add(key)) next.remove(key);
-        expanded.value = next;
-      }
-
-      return _TopicCard(
-        key: ValueKey(key),
-        topic: topic,
-        items: groups[topic]!,
-        accent: accent,
-        open: query.isNotEmpty || open,
-        toggle: query.isEmpty ? toggle : null,
-      );
-    }
-
-    final cards = Scroll(
-      key: query.isEmpty ? PageStorageKey(tab) : ValueKey(query),
-      keepOffset: query.isEmpty,
-      padding: const .fromLTRB(16, 12, 16, 20),
-      children: [
-        VirtualMasonry.builder(
-          minCrossAxisExtent: 330,
-          spacing: 12,
-          itemCount: topics.length,
-          itemBuilder: buildCard,
-        ),
-      ],
-    );
+    Widget buildGroups(BuildContext context, BoxConstraints constraints) =>
+        Scroll(
+          key: query.isEmpty ? PageStorageKey(tab) : ValueKey(query),
+          keepOffset: query.isEmpty,
+          padding: const .all(16),
+          spacing: 16,
+          children: [
+            for (final topic in _Topic.values)
+              if (groups[topic] case final items?)
+                _ExampleGroup(items, wide: constraints.maxWidth >= 560),
+          ],
+        );
 
     return Scaffold(
       style: .new(
-        bgColor: dark ? const .new(0xff14161a) : const .new(0xfff3f5f8),
+        bgColor: dark ? const .new(0xff14161a) : const .new(0xffeeeeee),
         vars: {ThemeType.primary: accent},
       ),
       appBar: M2AppBar(
@@ -206,11 +178,11 @@ class _GalleryHome extends HookWidget {
       ),
       body: Center(
         child: SizedBox(
-          width: 1120,
+          width: 640,
           child: Column(
             children: [
               Padding(
-                padding: const .fromLTRB(16, 16, 16, 4),
+                padding: const .fromLTRB(16, 16, 16, 0),
                 child: M2Input(
                   modelValue: search,
                   prefixIcon: Icons.search,
@@ -219,9 +191,9 @@ class _GalleryHome extends HookWidget {
                 ),
               ),
               Expanded(
-                child: topics.isEmpty
+                child: groups.isEmpty
                     ? const Center(child: Div(child: 'No matching examples'))
-                    : cards,
+                    : LayoutBuilder(builder: buildGroups),
               ),
             ],
           ),
@@ -244,61 +216,70 @@ class _GalleryHome extends HookWidget {
   }
 }
 
-/// Closed cards keep just the summary; preview widgets are built only on navigation.
-class const _TopicCard({
-  super.key,
-  required final _Topic topic,
-  required final List<_Item> items,
-  required final Color accent,
-  required final bool open,
-  required final VoidCallback? toggle,
-}) extends StatelessWidget {
+/// Settings-style groups, with the preview ID as secondary text on wide screens.
+class const _ExampleGroup(final List<_Item> items, {required final bool wide})
+    extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => M2Card(
-    variant: .flat,
-    style: .new(borderRadius: .circular(16)),
-    child: Column(
-      mainAxisSize: .min,
-      children: [
-        M2ListTile(
-          leading: Div(
-            style: .new(
-              width: 36,
-              height: 36,
-              alignment: .center,
-              borderRadius: .circular(10),
-              bgColor: accent.withValues(alpha: .10),
-            ),
-            child: Icon(topic.icon, color: accent, size: 21),
-          ),
-          title: Div(
-            style: const .new(fontWeight: .w600),
-            child: topic.title,
-          ),
-          trailing: Row(
-            mainAxisSize: .min,
-            spacing: 6,
-            children: [
-              Div(
-                style: .new(fontSize: 14, color: accent),
-                child: '${items.length}',
-              ),
-              if (toggle != null)
-                Icon(open ? Icons.expand_less : Icons.expand_more, size: 20),
-            ],
-          ),
-          onTap: toggle == null ? null : (_) => toggle!(),
+  Widget build(BuildContext context) {
+    final theme = Div.of(context);
+    final secondary = theme.isDark
+        ? const Color(0xffb1b5bf)
+        : const Color(0xff626874);
+    return Div(
+      style: .new(
+        bgColor: theme.cardColor,
+        borderRadius: .circular(16),
+        clipBehavior: .hardEdge,
+      ),
+      child: ListGroup(
+        spacing: 12,
+        divider: Divider(
+          indent: 16,
+          thickness: .5,
+          color: theme.isDark ? const .new(0xff47474a) : const .new(0xffe0e0e0),
         ),
-        if (open) ...[
-          const M2Divider(size: 1),
+        itemStyle: .new(
+          padding: const .all(16),
+          fontSize: 15,
+          fontWeight: .w500,
+          cursor: SystemMouseCursors.click,
+          onHover: .new(bgColor: theme.textColor.withValues(alpha: .04)),
+          onFocusVisible: .new(bgColor: theme.primary.withValues(alpha: .12)),
+          onTap: .new(bgColor: theme.textColor.withValues(alpha: .1)),
+          transition: MediaQuery.disableAnimationsOf(context)
+              ? const []
+              : const [.field(.bgColor, .new(milliseconds: 150))],
+        ),
+        children: [
           for (final item in items)
-            M2ListTile(
-              title: item.name,
-              trailing: const Icon(Icons.chevron_right, size: 18),
+            ListTile(
+              title: Div(
+                semantics: .new(label: item.name),
+                child: item.name,
+              ),
+              trailing: Row(
+                mainAxisSize: .min,
+                spacing: 12,
+                children: [
+                  if (wide)
+                    Div(
+                      style: .new(
+                        maxWidth: 256,
+                        fontSize: 14,
+                        fontWeight: .w400,
+                        color: secondary,
+                        maxLines: 1,
+                        textOverflow: .ellipsis,
+                      ),
+                      child: item.id,
+                    ),
+                  Icon(Icons.chevron_right, size: 20, color: secondary),
+                ],
+              ),
               onTap: (_) => Navigator.pushNamed(context, '/${item.id}'),
             ),
         ],
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }

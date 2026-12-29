@@ -1,3 +1,5 @@
+import 'package:core_widgets/base_widgets.dart'
+    show Divider, ListGroup, ListTile;
 import 'package:core_widgets/cores.dart'
     show
         ComponentProvider,
@@ -6,8 +8,7 @@ import 'package:core_widgets/cores.dart'
         EventEngin,
         RenderDiv,
         Scroll,
-        ScrollState,
-        VirtualMasonry;
+        ScrollState;
 import 'package:docs/examples/div/basic.dart' show divBasic, rectangles;
 import 'package:docs/examples/div/breakpoint.dart' show divBreakpoint;
 import 'package:docs/examples/div/choice.dart' show divChoice;
@@ -31,7 +32,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ios_ui/ios_ui.dart' show CupertinoButton;
 import 'package:material2_ui/material2_ui.dart'
-    show M2BottomTabBar, M2Button, M2Card, M2Form, M2IconButton, M2Input;
+    show M2AppBar, M2BottomTabBar, M2Button, M2Form, M2IconButton, M2Input;
 import 'package:win_ui/win_ui.dart'
     show WinButton, WinComponents, WinInput, WinTaskButton, WinTextEditor;
 
@@ -75,7 +76,7 @@ void main() {
     );
   });
 
-  testWidgets('示例目录按平台分组，切换后保留各自的卡片展开状态', (tester) async {
+  testWidgets('示例目录按平台分组平铺，点击任意行直接进入示例', (tester) async {
     await tester.pumpWidget(const ExampleGallery());
     Future<void> tap(String name) async {
       await tester.tap(label(name));
@@ -83,37 +84,54 @@ void main() {
     }
 
     expect(find.byType(M2BottomTabBar), findsOneWidget);
-    expect(find.byType(M2Card), findsWidgets);
+    expect(find.byType(ListGroup), findsAtLeastNWidgets(2));
+    final group = find.ancestor(
+      of: label('Shapes and motion'),
+      matching: find.byType(ListGroup),
+    );
+    final rows = find.descendant(of: group, matching: find.byType(ListTile));
+    expect(rows.evaluate().length, greaterThan(1));
+    expect(
+      find.descendant(of: group, matching: find.byType(Divider)),
+      findsNWidgets(rows.evaluate().length - 1),
+    );
+    expect(label('divBasic'), findsOneWidget);
     expect(label('First Material button'), findsNothing);
-    await tap('Div');
-    expect(label('Shapes and motion'), findsNothing);
     await tap('Material 2');
     expect(label('First Material button'), findsOneWidget);
-    expect(label('Add to cart'), findsNothing);
-    await tap('Buttons & controls');
     expect(label('Add to cart'), findsOneWidget);
+    await tap('Add to cart');
+    expect(find.byType(M2BottomTabBar), findsNothing);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(M2AppBar),
+        matching: find.byType(M2IconButton),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(label('First Material button'), findsOneWidget);
     await tap('iOS');
     expect(label('First iOS button'), findsOneWidget);
     expect(label('First Material button'), findsNothing);
     await tap('Windows');
     expect(label('First Windows button'), findsOneWidget);
     await tap('Core');
-    expect(label('Shapes and motion'), findsNothing);
-    await tap('Material 2');
-    expect(label('Add to cart'), findsOneWidget);
+    expect(label('Shapes and motion'), findsOneWidget);
   });
 
-  testWidgets('示例目录窄屏切换保持滚动位置，搜索时临时展开匹配的分组', (tester) async {
+  testWidgets('示例目录窄屏隐藏 ID，切换平台或清空搜索后恢复滚动位置', (tester) async {
     await tester.binding.setSurfaceSize(const .new(360, 740));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(const ExampleGallery());
     ScrollState catalog() => tester.state(
       find.ancestor(
-        of: find.byType(VirtualMasonry),
+        of: find.byType(ListGroup).first,
         matching: find.byType(Scroll),
       ),
     );
 
+    expect(label('Shapes and motion'), findsOneWidget);
+    expect(label('divBasic'), findsNothing);
     catalog().jumpTo(180);
     await tester.pumpAndSettle();
     await tester.tap(label('Windows'));
@@ -122,7 +140,6 @@ void main() {
     await tester.tap(label('Core'));
     await tester.pumpAndSettle();
     expect(catalog().offset, 180);
-    expect(label('Day and night'), findsNothing);
     await tester.tap(find.byType(M2Input));
     await tester.pump();
     tester.testTextInput.enterText('DIVtheme');
@@ -135,7 +152,7 @@ void main() {
     tester.testTextInput.enterText('');
     await tester.pumpAndSettle();
     expect(catalog().offset, 180);
-    expect(label('Day and night'), findsNothing);
+    expect(label('Shapes and motion'), findsOneWidget);
   });
 
   testWidgets('从 Material 目录打开 iOS 示例时，按钮不继承目录的描边和底色', (tester) async {
