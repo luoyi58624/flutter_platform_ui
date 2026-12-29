@@ -123,6 +123,31 @@ void main() {
     }
   });
 
+  testWidgets('闲置的框选区域不会让缓存内平移重复进入混排布局', (tester) async {
+    final work = _Work();
+    final driver = GlobalKey<ScrollState>();
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: .ltr,
+        child: BoxSelection(
+          child: Scroll(
+            key: driver,
+            children: [VirtualList.builder(itemCount: 1000, itemExtent: 40, itemBuilder: (_, _) => work.row())],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    ViewportProbe.onVisit = work.record;
+    addTearDown(() => ViewportProbe.onVisit = null);
+    for (var i = 0; i < 8; i++) {
+      driver.currentState!.jumpBy(1);
+      await tester.pump();
+    }
+    expect(work.counts['layout'], isNull);
+    expect(driver.currentState!.offset, 8);
+  });
+
   testWidgets('V5 插删锚点、越界行号、同段取消与卸载', (tester) async {
     final driver = GlobalKey<ScrollState>();
     Future<void> mount(int count) => tester.pumpWidget(

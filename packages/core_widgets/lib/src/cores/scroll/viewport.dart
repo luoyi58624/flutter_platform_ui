@@ -154,7 +154,7 @@ mixin _ScrollViewportMixin on RenderBox implements ScrollViewport, SelectionItem
     // 框选拖动中新挂载的对象要在本帧绘制前登记几何；登记改变选中样式时重新布局。
     // 观察方要读取子项尺寸并同步选中样式，放在布局回调里执行才允许这些读写。
     final observer = _selectionObserver;
-    if (observer == null) return false;
+    if (observer == null || !observer.isSelectionDragActive) return false;
     var changed = false;
     invokeLayoutCallback<BoxConstraints>((_) => changed = observer.selectionLayoutChanged());
     return changed;

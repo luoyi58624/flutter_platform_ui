@@ -162,7 +162,7 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
     var seen = 0;
     final missed =
         _changed ||
-        _selectionObserver != null ||
+        _selectionObserver?.isSelectionDragActive == true ||
         _walkCached('scroll', (slot, start) {
           final segment = slot.segment;
           if (segment == null) return false;
