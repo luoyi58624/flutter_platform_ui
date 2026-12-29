@@ -109,7 +109,6 @@ export 'src/commons/color.dart' show M2Color, M2Colors;
 export 'src/commons/ripple.dart' show M2RippleExt, M2RippleController;
 export 'src/commons/shadow.dart' show M2Shadow;
 export 'src/app/components.dart' show M2Components, M2SelectionStyle, M2Scrollbar;
-export 'src/app/root.dart' show Material2Root;
 export 'src/selection/menus.dart' show MaterialSelectionMenus;
 export 'src/components/basic/divider.dart' show M2Divider;
 export 'src/components/groups.dart' show M2CheckboxGroup, M2RadioGroup, M2TagGroup, M2ListGroup;

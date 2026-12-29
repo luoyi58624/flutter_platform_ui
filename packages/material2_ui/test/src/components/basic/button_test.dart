@@ -160,7 +160,8 @@ void main() {
     );
 
     await tester.pumpWidget(
-      const Material2Root(
+      const ComponentProvider(
+        components: M2Components(),
         child: Directionality(
           textDirection: .ltr,
           child: Column(children: [inlineButton, blockButton, customButton]),

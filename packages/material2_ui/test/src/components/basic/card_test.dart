@@ -12,7 +12,8 @@ void main() {
 
   Widget host(Widget child) => Directionality(
     textDirection: .ltr,
-    child: Material2Root(
+    child: ComponentProvider(
+      components: const M2Components(),
       child: Div(
         style: const .new(alignment: .topLeft, padding: .all(24)),
         child: child,

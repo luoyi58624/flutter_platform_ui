@@ -31,11 +31,15 @@ void main() {
       Column(
         children: [
           read(),
-          Material2Root(child: read()),
-          Material2Root(components: const _NoToolbarComponents(), child: read()),
           ComponentProvider(
-            components: const Components(),
-            child: Material2Root(child: read()),
+            components: const M2Components(),
+            child: Column(
+              children: [
+                read(),
+                ComponentProvider(components: const _NoToolbarComponents(), child: read()),
+                ComponentProvider(components: const Components(), child: read()),
+              ],
+            ),
           ),
         ],
       ),
@@ -45,7 +49,7 @@ void main() {
     expect(m2, same(const M2SelectionStyle()));
     expect(m2.contextMenuBuilder, MaterialSelectionMenus.contextMenu);
     expect(m2.floatingToolbarBuilder, MaterialSelectionMenus.toolbar);
-    final context = tester.element(find.byType(Column));
+    final context = tester.element(find.byType(Column).first);
     for (final components in seen) {
       expect(components.scrollbarBuilder(context), isA<AndroidScrollbar>());
       expect(components.refresherBuilder(context), isA<AndroidRefresher>());
@@ -80,7 +84,8 @@ void main() {
     await tester.pumpWidget(
       WidgetsApp(
         color: const Color(0xff000000),
-        builder: (_, _) => const Material2Root(
+        builder: (_, _) => const ComponentProvider(
+          components: M2Components(),
           child: Center(child: SizedBox(width: 180, child: field)),
         ),
       ),

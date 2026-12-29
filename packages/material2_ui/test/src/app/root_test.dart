@@ -6,23 +6,23 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material2_ui/material2_ui.dart';
 
 void main() {
-  testWidgets('嵌套根使用局部样式，不要求注册组件或选区回调', (tester) async {
-    Color? seen;
+  testWidgets('局部 Div 只覆盖主色，沿用入口的 M2 预设', (tester) async {
     await tester.pumpWidget(
-      Material2Root(
-        style: Style(vars: {ThemeType.primary: Color(0xff123456)}),
-        child: Material2Root(
-          style: Style(vars: {ThemeType.primary: Color(0xff654321)}),
+      ComponentProvider(
+        components: const M2Components(),
+        style: const .new(vars: {ThemeType.primary: Color(0xff123456)}),
+        child: Div(
+          style: const .new(vars: {ThemeType.primary: Color(0xff654321)}),
           child: Builder(
             builder: (context) {
-              seen = Div.of(context).primary;
-              return SizedBox.shrink();
+              expect(ComponentProvider.of(context), same(const M2Components()));
+              expect(Div.of(context).primary, const Color(0xff654321));
+              return const SizedBox.shrink();
             },
           ),
         ),
       ),
     );
-    expect(seen, Color(0xff654321));
   });
 
   testWidgets('合并预设和应用样式后再映射根颜色，暗色与选区按字段覆盖', (tester) async {
@@ -34,18 +34,20 @@ void main() {
     const darkHighlight = Color(0xff223388);
     late (Color, Color, Color, Color, Color, bool) palette;
     late flutter.TextStyle selection;
-    final provider = Material2Root(
-      theme: const Style(
-        vars: {ThemeType.primary: Color(0xff123456), Tokens.textColor: Color(0xff111111)},
-        onSelection: Style(color: Color(0xffffffff)),
-        onDark: Style(vars: {Tokens.cardColor: Color(0xff555555)}),
-      ),
-      style: const Style(
-        vars: {Tokens.textColor: ink, Tokens.iconColor: icon, Tokens.bgColor: page, Tokens.removeHitPadding: true},
-        onSelection: Style(bgColor: highlight),
-        onDark: Style(
-          vars: {Tokens.bgColor: darkPage},
-          onSelection: Style(bgColor: darkHighlight),
+    final provider = ComponentProvider(
+      components: const M2Components(),
+      style: const .new(
+        vars: {
+          ThemeType.primary: Color(0xff123456),
+          Tokens.textColor: ink,
+          Tokens.iconColor: icon,
+          Tokens.bgColor: page,
+          Tokens.removeHitPadding: true,
+        },
+        onSelection: .new(color: .new(0xffffffff), bgColor: highlight),
+        onDark: .new(
+          vars: {Tokens.cardColor: Color(0xff555555), Tokens.bgColor: darkPage},
+          onSelection: .new(bgColor: darkHighlight),
         ),
       ),
       child: Builder(
@@ -71,7 +73,7 @@ void main() {
           child: provider,
         ),
       );
-      return tester.renderObject<RenderDiv>(find.byType(Material2Root)).committedResolvedStyle;
+      return tester.renderObject<RenderDiv>(find.byWidget(provider)).committedResolvedStyle;
     }
 
     final light = await show(.light);
@@ -107,10 +109,11 @@ void main() {
     const explicit = Color(0xffbb3300);
     const local = Color(0xff336677);
     await tester.pumpWidget(
-      Material2Root(
-        style: const Style(color: explicit, bgColor: explicit, iconColor: explicit),
+      ComponentProvider(
+        components: const M2Components(),
+        style: const .new(color: explicit, bgColor: explicit, iconColor: explicit),
         child: Div(
-          style: const Style(vars: {Tokens.currentColor: local, Tokens.currentBgColor: local}),
+          style: const .new(vars: {Tokens.currentColor: local, Tokens.currentBgColor: local}),
           child: Builder(
             builder: (context) {
               final theme = Div.of(context);
@@ -125,7 +128,7 @@ void main() {
         ),
       ),
     );
-    final root = tester.renderObject<RenderDiv>(find.byType(Material2Root)).committedResolvedStyle;
+    final root = tester.renderObject<RenderDiv>(find.byType(ComponentProvider)).committedResolvedStyle;
     expect((root.textStyle.color, root.inheritedBox.iconColor, root.box.bgColor), (explicit, explicit, explicit));
   });
 
@@ -184,10 +187,11 @@ void main() {
     );
     Widget scope(Brightness brightness, Color primary) => ThemeModeProvider(
       data: ThemeModeData(brightness: brightness),
-      child: Material2Root(
-        style: Style(
+      child: ComponentProvider(
+        components: const M2Components(),
+        style: .new(
           vars: {ThemeType.primary: primary},
-          onDark: Style(vars: {ThemeType.primary: primary}),
+          onDark: .new(vars: {ThemeType.primary: primary}),
         ),
         child: reader,
       ),

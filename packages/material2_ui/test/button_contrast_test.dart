@@ -230,7 +230,8 @@ void main() {
     const ink = Color(0xff080610);
     const custom = Color(0xff8654ac);
     await tester.pumpWidget(
-      const Material2Root(
+      const ComponentProvider(
+        components: M2Components(),
         child: Directionality(
           textDirection: .ltr,
           child: Column(

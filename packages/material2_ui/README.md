@@ -80,8 +80,8 @@ M2MoreButton(
 
 ## 预设与选区
 
-- `Material2Root` 通过 `ComponentProvider` 提供根样式，按 `components.style → theme → style` 的顺序合并。组件预设优先采用 `components` 参数，其次沿用外层预设，根部缺省为 `const M2Components()`。
-- 覆写 `M2Components.icons` 可替换子树的平台图标。只改变局部变量时，用 `Div(style: Style(vars: ...), child: ...)`，不必重新安装预设。
+- 在应用入口用 `ComponentProvider` 安装 `const M2Components()`。默认样式来自 `M2Components.style`，应用级覆盖写在 `ComponentProvider.style`。
+- 覆写 `M2Components.icons` 可替换子树的平台图标。只改变局部变量时，用 `Div(style: .new(vars: ...), child: ...)`，不必重新安装预设。
 - `M2Switch.tile(title: '接收通知', subtitle: '关闭后保留偏好', modelValue: notifications)` 将整行作为一个开关。标题、说明和滑块共用焦点与读屏操作；只有滑块区接受横拖。若同一行还需要独立按钮，使用 `M2ListTile` 和单独的 `M2Switch`，不要在整行开关上再包点击事件。
 - `M2Components.selectionStyle` 默认使用 `M2SelectionStyle`。右键菜单、手柄定位和放大镜沿用核心；浮动工具栏追加分享、打开链接和系统文本处理。表单错误显示在正文下方时，默认水滴绕尖端收小，不移动原有拖动区域，也不改变 iOS 选区杆或自定义手柄。`MaterialSelectionMenus.items(context, state)` 提供同步命令，`toolbarWith(state, builder: ...)` 保留工具条本地化、系统动作和定位。也可以直接返回自己的 Widget，见[选区协议](../core_widgets/lib/src/cores/selection/README.md#定制文档与编辑器的选区浮层)。
 - 定制句柄时，覆写选区样式的 `handleBuilder`，也可以直接复用 `buildAndroidHandle` 或 `buildIosHandle`。定制放大镜时，覆写 `magnifierSize` 或 `magnifierBuilder`。`MaterialMenuStyle` 是核心 `PlatformMenuStyle` 的兼容别名。
@@ -123,7 +123,7 @@ Widget reader(Widget child) => ComponentProvider(
 
 ## 滚动条与下拉刷新
 
-`M2Components` 直接继承 `Components` 的[平台滚动条和刷新器](../core_widgets/lib/src/cores/scroll/README.md#平台预设)。即使没有 `Material2Root`，列表有滚动范围时也会使用平台悬浮条，传入 `onRefresh` 即可启用下拉刷新。
+`M2Components` 直接继承 `Components` 的[平台滚动条和刷新器](../core_widgets/lib/src/cores/scroll/README.md#平台预设)。列表有滚动范围时使用平台悬浮条，传入 `onRefresh` 即可启用下拉刷新。
 
 ```dart
 Scroll(onRefresh: reload, children: rows)

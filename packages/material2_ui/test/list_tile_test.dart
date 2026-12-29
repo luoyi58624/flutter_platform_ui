@@ -10,7 +10,8 @@ void main() {
       textDirection: .ltr,
       child: ThemeModeProvider(
         data: ThemeModeData(brightness: brightness),
-        child: Material2Root(
+        child: ComponentProvider(
+          components: const M2Components(),
           child: Center(child: SizedBox(width: 320, child: child)),
         ),
       ),

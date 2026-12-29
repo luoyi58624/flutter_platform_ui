@@ -37,7 +37,7 @@ void main() {
           textDirection: .ltr,
           child: ThemeModeProvider(
             data: ThemeModeData(brightness: brightness),
-            child: Material2Root(child: list),
+            child: ComponentProvider(components: const M2Components(), child: list),
           ),
         ),
       );
@@ -62,7 +62,8 @@ void main() {
     await tester.pumpWidget(
       Directionality(
         textDirection: .ltr,
-        child: Material2Root(
+        child: ComponentProvider(
+          components: const M2Components(),
           child: Column(
             children: [
               Expanded(
@@ -95,9 +96,7 @@ void main() {
     Future<void> mount(Components components) => tester.pumpWidget(
       Directionality(
         textDirection: .ltr,
-        child: Material2Root(
-          child: ComponentProvider(components: components, child: list),
-        ),
+        child: ComponentProvider(components: components, child: list),
       ),
     );
 
@@ -139,7 +138,7 @@ void main() {
     Future<void> mount(Widget child) => tester.pumpWidget(
       WidgetsApp(
         color: const Color(0xffffffff),
-        builder: (_, _) => Material2Root(child: child),
+        builder: (_, _) => ComponentProvider(components: const M2Components(), child: child),
       ),
     );
     await mount(const Scroll(scrollbar: NoScrollbar(), children: [SizedBox(height: 1000)]));

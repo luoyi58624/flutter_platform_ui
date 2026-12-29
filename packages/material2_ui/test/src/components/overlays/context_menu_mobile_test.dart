@@ -26,7 +26,8 @@ void main() {
       WidgetsApp(
         key: UniqueKey(),
         color: Color(0xffffffff),
-        builder: (_, _) => Material2Root(
+        builder: (_, _) => ComponentProvider(
+          components: const M2Components(),
           style: rootStyle,
           child: Overlay.wrap(
             child: M2ContextMenu(
@@ -50,7 +51,8 @@ void main() {
     await tester.pumpWidget(
       WidgetsApp(
         color: const Color(0xffffffff),
-        builder: (_, _) => Material2Root(
+        builder: (_, _) => ComponentProvider(
+          components: const M2Components(),
           child: Overlay.wrap(
             child: M2ContextMenu(popupKey: key, getMenus: () => items, child: const Div()),
           ),
@@ -281,7 +283,8 @@ void main() {
       await tester.pumpWidget(
         WidgetsApp(
           color: Color(0xffffffff),
-          builder: (_, _) => Material2Root(
+          builder: (_, _) => ComponentProvider(
+            components: const M2Components(),
             child: Overlay.wrap(
               child: M2ContextMenu(
                 transition: transition ?? slide,

@@ -83,9 +83,10 @@ void main() {
     await tester.pumpWidget(
       WidgetsApp(
         color: const Color(0xffffffff),
-        builder: (_, _) => Overlay.wrap(
-          child: const Center(
-            child: Material2Root(
+        builder: (_, _) => ComponentProvider(
+          components: const M2Components(),
+          child: Overlay.wrap(
+            child: const Center(
               child: Menu(
                 style: MenuStyle(submenuIcon: custom),
                 items: [
