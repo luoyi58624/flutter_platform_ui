@@ -431,8 +431,10 @@ class RenderVirtualItems extends RenderBox
 
   @override
   void layoutCallback() {
-    // 插入后旧序号处可能换了类型，先记下 recycler 的可见条目再让来源回收槽位。
-    final beforeShift = _shifts.isEmpty ? null : _visibleAnchor(_layout.count);
+    // 槽位重排会先改序号，再更新几何。只能在 beginLayout 前用旧序号和旧位置选取阅读锚。
+    final preparing = _shifts.isNotEmpty || _semanticsGeneration != source.generation;
+    final before = preparing ? _visibleAnchor(_layout.count) : null;
+    final key = before == null ? null : source.keyAt(before.$1);
     if (_shifts.isNotEmpty) {
       _selectionObservers?.forEach((observer) => observer.selectionItemsWillShift(this, _shifts));
     }
@@ -450,17 +452,26 @@ class RenderVirtualItems extends RenderBox
         _mountedCrossAxisDirection == constraints.crossAxisDirection;
     final steady = sliding && !_contentDirty;
     final forward = constraints.localPixels >= _previousPixels;
-    var anchor = source.mountsAll || (steady && layout.orderedPositions && (!layout.usesEstimates || forward))
-        ? null
-        : _visibleAnchor(count);
     final migrate = _shifts.isNotEmpty || reordered;
     if (migrate) _lazyCross = _shiftCross(count, reordered: reordered);
-    if (_shifts.isNotEmpty) {
-      if (beforeShift != null && count > 0) {
-        anchor = (_shifted(beforeShift.$1, followNext: true)!.clamp(0, count - 1), beforeShift.$2);
-      }
-      _shifts.clear();
+    final shifted = migrate && before != null && count > 0;
+    var anchor = before;
+    if (shifted) {
+      // 在原可见区内换位则跟随 Key。锚被移出阅读区或删除时，由原槽的后继接续，
+      // 不因一条离窗项调入就滚走整屏；明确通知的增删仍按位移折算。
+      final index = reordered && key != null ? source.slotForKey(key) : null;
+      final visible =
+          index != null &&
+          index >= before.$1 &&
+          index < layout.count &&
+          layout.startOf(index) < constraints.scrollOffset + constraints.remainingPaintExtent;
+      anchor = (visible ? index : _shifted(before.$1, followNext: true)!.clamp(0, count - 1), before.$2);
+    } else if (anchor == null || anchor.$1 >= count) {
+      anchor = source.mountsAll || (steady && layout.orderedPositions && (!layout.usesEstimates || forward))
+          ? null
+          : _visibleAnchor(count);
     }
+    if (_shifts.isNotEmpty) _shifts.clear();
     final reset = layout.sync(count, constraints, force: reordered);
     // 重建和按行定位也会置 _contentDirty，不能因此丢掉未重新进入窗口的测量。
     if (reset) {
@@ -482,7 +493,7 @@ class RenderVirtualItems extends RenderBox
         lazy &&
             !probe &&
             _reveal == null &&
-            beforeShift == null &&
+            !shifted &&
             (constraints.viewportMainAxisExtent == 0 ||
                 constraints.remainingCacheExtent <= 0 ||
                 layout.total > 0 && constraints.localPixels >= layout.total + constraints.cache)) {
@@ -498,7 +509,7 @@ class RenderVirtualItems extends RenderBox
     } else {
       _mountedCrossAxisDirection = constraints.crossAxisDirection;
       if (reset || !steady || !layout.orderedPositions || !_advance()) {
-        _layoutWindow(anchor, anchorShifted: beforeShift != null, reuse: steady && !reset && forward);
+        _layoutWindow(anchor, anchorShifted: shifted, reuse: steady && !reset && forward);
       }
       _notifySelectionLayout();
     }
