@@ -4,6 +4,7 @@ import 'package:core_widgets/base_widgets.dart' show FormItem;
 import 'package:material2_ui/src/core.dart';
 
 import '../../commons/contrast.dart';
+import '../../commons/ripple.dart';
 import '../../theme.dart';
 import '../basic/button.dart' show M2ButtonThemeData;
 
@@ -106,7 +107,7 @@ class InputAppearance {
           )
         : .all(align: align, borderColor: color, borderWidth: width);
     final fill = filled ? ink.withValues(alpha: .06) : const Color(0x00000000);
-    final hover = filled ? ink.withValues(alpha: .08) : null;
+    final feedback = filled ? M2RippleExt.feedback(ink, hoverOpacity: .08) : null;
     final primary = vars.primary;
     var normal = error ? vars.error : ink.withValues(alpha: filled ? .60 : .38);
     var active = primary;
@@ -114,7 +115,7 @@ class InputAppearance {
     if (!disabled) {
       // 填充底悬停时更接近前景色。亮色白卡上原 .54 提示和 .38 细线也会过淡，
       // 用实际合成底校正默认色；显式的边框与提示样式仍在最后合并。
-      final surface = Color.alphaBlend(local?.bgColor ?? hover ?? fill, vars.currentBgColor);
+      final surface = Color.alphaBlend(local?.bgColor ?? feedback?.onHover?.bgColor ?? fill, vars.currentBgColor);
       final luminance = surface.computeLuminance();
       final defaults = (vars.isDark ? M2Theme.style.onDark! : M2Theme.style).vars!;
       if (!error || normal == defaults[ThemeType.error]) {
@@ -175,14 +176,14 @@ class InputAppearance {
       lineHeight: leading,
       border: line(normal),
       clipBehavior: singleLine ? .none : .antiAlias,
-      onHover: Style(border: line(error ? normal : ink), bgColor: hover, onFocusWithin: focused),
+      onHover: .new(border: line(error ? normal : ink), onFocusWithin: focused),
       onFocus: focused,
       onFocusWithin: focused,
       onDisabled: inactive,
       transition: [
         .fields({.border, .bgColor}, .new(milliseconds: 150)),
       ],
-    ).merge(disabled ? inactive : null).merge(style);
+    ).merge(feedback).merge(disabled ? inactive : null).merge(style);
     return InputAppearance._(
       compact: compact,
       field: field,

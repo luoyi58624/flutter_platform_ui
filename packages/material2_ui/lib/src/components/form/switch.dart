@@ -118,8 +118,13 @@ class M2Switch extends HookWidget {
           cursor: disabled ? SystemMouseCursors.forbidden : SystemMouseCursors.click,
         ).merge(local),
         // 保留按下时的颜色；切换途中只跟随滑块位置，不把灰色余波突然染成紫色。
-        itemBuilder: (item) =>
-            item.withRipple(follow: link, followSpread: 12, opacity: .16, color: item.selected ? checkedInk : null),
+        itemBuilder: (item) => item.withRipple(
+          follow: link,
+          followSpread: 12,
+          opacity: .16,
+          hoverOpacity: custom?.thumbStyle?.boxShadow == null ? .08 : 0,
+          color: item.selected ? checkedInk : null,
+        ),
         labelBuilder: title == null
             ? null
             : (indicator) => M2ListTile(title: title!, subtitle: subtitle, disabled: disabled, trailing: indicator),
@@ -239,13 +244,7 @@ class M2Switch extends HookWidget {
     );
     final reducedMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final duration = reducedMotion ? Duration.zero : const Duration(milliseconds: 250);
-    // 只让光晕所在的动画层订阅悬停。鼠标起拖上锁时退出悬停，不重建轨道和滑块。
-    double halo(BuildContext context) {
-      if (disabled || loading || thumbFill.style.boxShadow != null) return 0;
-      if (focus) return .16;
-      return Div.of(context).hasHover ? .08 : 0;
-    }
-
+    final focused = focus && !loading && thumbFill.style.boxShadow == null;
     final rail = Div(selected: selected, disabled: disabled, style: trackFill.style);
     final face = Div(
       selected: selected,
@@ -273,7 +272,7 @@ class M2Switch extends HookWidget {
           tween: Tween(end: position ?? (selected ? 1.0 : 0.0)),
           builder: (context, progress, _) {
             // 拖动取代悬停，不叠两层光晕，同一位置正拖和回拖的颜色一致。
-            final opacity = position == null ? halo(context) : .16;
+            final opacity = position != null || focused ? .16 : 0.0;
             final feedback = opacity == 0 ? null : Color.lerp(ink, thumbFill.on, progress)!.withValues(alpha: opacity);
             return Stack(
               alignment: .center,

@@ -81,7 +81,6 @@ class M2Tabs<T> extends StatelessWidget {
       border: Border.only(
         borderBottom: BorderSide(borderWidth: 2, borderColor: tab.selected ? vars.primary : Color(0x00000000)),
       ),
-      onHover: Style(bgColor: vars.currentColor.withValues(alpha: .04)),
       onFocusVisible: Style(bgColor: vars.currentColor.withValues(alpha: .12)),
       onDisabled: Style(
         color: vars.currentColor.withValues(alpha: .38),

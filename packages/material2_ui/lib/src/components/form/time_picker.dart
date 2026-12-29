@@ -7,6 +7,7 @@ import 'package:flutter/services.dart' show KeyDownEvent;
 import 'package:material_ui/material_ui.dart' show Icons, MaterialLocalizations;
 
 import '../../commons/contrast.dart';
+import '../../commons/ripple.dart';
 import '../../theme.dart';
 import '../feedback/dialog_confirm.dart';
 import 'input_appearance.dart';
@@ -188,8 +189,6 @@ class _ClockState extends State<_Clock> {
         : ink == vars.black
         ? vars.white
         : vars.black;
-    final hover = Style(bgColor: tint.withValues(alpha: .08), color: ink);
-    final pressed = Style(bgColor: tint.withValues(alpha: .16), color: ink);
     final focused = Style(
       bgColor: tint.withValues(alpha: .12),
       color: ink,
@@ -235,8 +234,6 @@ class _ClockState extends State<_Clock> {
           iconColor: ink,
           borderRadius: .circular(24),
           cursor: SystemMouseCursors.click,
-          onHover: enabled ? hover : null,
-          onTap: enabled ? pressed : null,
           onDisabled: Style(opacity: .38, cursor: SystemMouseCursors.forbidden),
           onFocusVisible: focused,
         ),
@@ -250,7 +247,7 @@ class _ClockState extends State<_Clock> {
           onTap: enabled ? action : null,
         ),
         child: ExcludeSemantics(child: Div(child: direction < 0 ? Icons.remove : Icons.add)),
-      );
+      ).withRipple(color: tint, hoverOpacity: .08, opacity: .16);
     }
 
     return Column(
@@ -303,12 +300,10 @@ class _ClockState extends State<_Clock> {
                             border: part == _part
                                 ? Border.only(borderBottom: BorderSide(borderWidth: 2, borderColor: ink))
                                 : null,
-                            onHover: hover,
-                            onTap: pressed,
                             onFocusVisible: focused,
                           ),
                           child: ExcludeSemantics(child: Div(child: _digits(value))),
-                        ),
+                        ).withRipple(color: tint, hoverOpacity: .08, opacity: .16),
                       ],
                     ],
                   ),

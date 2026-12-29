@@ -34,7 +34,6 @@ class M2BottomTabBar extends StatelessWidget {
           iconSize: 24,
           color: theme.textColor.withValues(alpha: .60),
           onSelected: Style(color: theme.primary),
-          onHover: Style(bgColor: theme.textColor.withValues(alpha: .04)),
           onFocusVisible: Style(bgColor: theme.primary.withValues(alpha: .12)),
         ),
         labelStyle: const Style(

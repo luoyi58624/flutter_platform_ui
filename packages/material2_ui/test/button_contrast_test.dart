@@ -61,7 +61,7 @@ void main() {
           expect(style.iconColor, ink);
           expect(style.vars?[Tokens.currentColor], ink);
           expect(style.border?.borderTop.borderColor, variant == .outline ? ink : null);
-          expect(style.onHover!.bgColor, Color.alphaBlend(ink.withValues(alpha: .04), background));
+          expect(style.onHover?.bgColor, isNull, reason: '悬停色只由波纹层叠加');
         }
       }
     }
@@ -158,10 +158,12 @@ void main() {
         await tester.pump(const Duration(milliseconds: 400));
         expect(waves, findsOneWidget);
         expect(rings, findsOneWidget);
+        final spinner = tester.element(rings);
         expect(tester.element(content), same(original));
         await check(tester, key, '$mode $variant 400ms');
         await tester.pump(const Duration(milliseconds: 160));
         expect(waves, findsNothing);
+        expect(tester.element(rings), same(spinner), reason: '余波结束不能重启进度环');
         await check(tester, key, '$mode $variant 560ms');
         loading.value = false;
         await tester.pump();
@@ -262,8 +264,20 @@ void main() {
     final [add, edit, remove, save] = tester.widgetList<Button>(find.byType(Button)).map((it) => it.style).toList();
     expect(add.color, M2Colors.white);
     expect(edit.color, M2Colors.black);
-    expect(add.onHover!.bgColor!.computeLuminance(), lessThan(.05));
-    expect(edit.onHover!.bgColor!.computeLuminance(), greaterThan(.8));
+    final mouse = await tester.createGesture(kind: ui.PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    for (final (index, style) in [add, edit].indexed) {
+      final host = find.byType(M2Button).at(index);
+      await mouse.moveTo(tester.getCenter(host));
+      await tester.pumpAndSettle();
+      final overlay = find.descendant(
+        of: host,
+        matching: find.byWidgetPredicate((w) => w is Div && w.style?.bgColor?.a == .04),
+      );
+      final tint = tester.widget<Div>(overlay).style!.bgColor!;
+      expect(tint, style.color!.withValues(alpha: .04));
+      expect(Color.alphaBlend(tint, style.bgColor!).computeLuminance(), index == 0 ? lessThan(.05) : greaterThan(.8));
+    }
     expect(remove.color, custom);
     expect(remove.iconColor, custom);
     expect(remove.vars?[Tokens.currentColor], custom);

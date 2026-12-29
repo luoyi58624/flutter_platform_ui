@@ -7,6 +7,10 @@ import 'package:material2_ui/material2_ui.dart';
 import 'support/host.dart';
 
 void main() {
+  final controls = find.descendant(
+    of: find.byType(Radio),
+    matching: find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.enabled != null),
+  );
   Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
 
   testWidgets('组内只有一个 Tab 入口，方向键按阅读顺序跳过禁用项，改选与失焦都不重复提交', (tester) async {
@@ -182,17 +186,16 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
     await tester.pumpAndSettle();
     expect(model.value, isTrue);
-    final base = find.byType(Radio);
-    final semantics = tester.renderObject<RenderDiv>(base).semantics!.properties;
+    final semantics = tester.renderObject<RenderDiv>(controls).semantics!.properties;
     expect(semantics.toggled, isTrue);
     semantics.onTap!();
     await tester.pumpAndSettle();
     expect(model.value, isFalse);
     await tester.pumpWidget(host(true));
-    expect(tester.renderObject<RenderDiv>(base).semantics!.properties.onTap, isNull);
+    expect(tester.renderObject<RenderDiv>(controls).semantics!.properties.onTap, isNull);
     model.value = true;
     await tester.pump();
-    expect(tester.renderObject<RenderDiv>(base).semantics!.properties.toggled, isTrue);
+    expect(tester.renderObject<RenderDiv>(controls).semantics!.properties.toggled, isTrue);
   });
 
   testWidgets('点击长标签时波纹仍以标记中心扩散，主题与 RTL 保持正确', (tester) async {
@@ -236,8 +239,7 @@ void main() {
         ),
       ),
     );
-    final rows = find.byType(Radio);
-    final items = tester.renderObjectList<RenderDiv>(rows).toList();
+    final items = tester.renderObjectList<RenderDiv>(controls).toList();
     items[1].semantics!.properties.onTap!();
     items[2].semantics!.properties.onTap!();
     await tester.pumpAndSettle();

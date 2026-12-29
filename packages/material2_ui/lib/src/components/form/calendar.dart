@@ -255,8 +255,6 @@ class _CalendarState extends State<_Calendar> {
                   padding: const .symmetric(horizontal: 16),
                   cursor: SystemMouseCursors.click,
                   borderRadius: .circular(4),
-                  onHover: .new(bgColor: widget.ink.withValues(alpha: .04)),
-                  onTap: .new(bgColor: widget.ink.withValues(alpha: .12)),
                   onFocusVisible: .new(bgColor: widget.ink.withValues(alpha: .10)),
                 ),
                 expanded: expanded,
@@ -273,7 +271,7 @@ class _CalendarState extends State<_Calendar> {
                     Icon(expanded ? material.Icons.arrow_drop_up : material.Icons.arrow_drop_down, color: secondary),
                   ],
                 ),
-              ),
+              ).withRipple(color: widget.ink, opacity: .12),
             ),
             if (!expanded)
               for (final prev in [true, false])
@@ -404,8 +402,6 @@ class _CalendarState extends State<_Calendar> {
         outline: focused || current && enabled && !selected
             ? .new(outlineColor: ink, outlineOffset: -1, outlineWidth: focused ? 2 : 1)
             : null,
-        onHover: enabled ? .new(bgColor: overlay(.08)) : null,
-        onTap: enabled ? .new(bgColor: overlay(.12)) : null,
       ),
       event: activate == null ? null : .new(onTap: (_) => activate()),
       semantics: .new(
@@ -425,7 +421,7 @@ class _CalendarState extends State<_Calendar> {
           style: .new(fontSize: _years == null ? 14 : 16, color: ink, maxLines: 1),
         ),
       ),
-    );
+    ).withRipple(color: selected ? widget.shade : ink, hoverOpacity: .08, opacity: .12);
     return Center(
       child: active
           ? Builder(

@@ -108,7 +108,7 @@ class M2ButtonGroup<T> extends ButtonGroup<T> {
       fontSize: theme.fontSize,
       fontWeight: .w500,
       iconSize: compact ? vars.getVar<Style>(M2IconButton)?.resolveEnvironment(context).iconSize ?? 24 : theme.iconSize,
-      // 文字由波纹层内部的 Div 排版；大字自然换行，继承居中而不裁去操作名称。
+      // 大字自然换行，继承居中而不裁去操作名称。
       textAlign: .center,
       userSelect: .none,
       clipBehavior: .hardEdge,
@@ -129,7 +129,6 @@ class M2ButtonGroup<T> extends ButtonGroup<T> {
         borderLeft: left ? side : .none,
         borderRight: right ? side : .none,
       ),
-      onHover: Style(bgColor: ink.withValues(alpha: state.selected ? .12 : .04)),
       onFocusVisible: Style(outline: Outline(outlineColor: ink, outlineWidth: 2, outlineOffset: -3)),
       onDisabled: Style(
         opacity: 1,

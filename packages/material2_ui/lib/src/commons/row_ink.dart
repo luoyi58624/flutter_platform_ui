@@ -2,6 +2,9 @@ import '../core.dart';
 import 'contrast.dart';
 import 'ripple.dart';
 
+/// 行的反馈色，以及扣除已有底色后的各状态波纹强度。
+typedef _RowWave = ({Color color, double idle, double hover, double focus});
+
 /// 列表行和命令行共享的前景与状态层。只决定颜色和绘制顺序，不接管手势、焦点或语义。
 final class M2RowInk {
   const M2RowInk._(this.style, this.supporting, this.disabled);
@@ -36,12 +39,11 @@ final class M2RowInk {
     // 不另铺一层矩形；已存在的选中、悬停或焦点色只计算一次。
     final base = idle + (menu ? .12 : .07);
     final peak = interactive ? base + (1 - base) * (menu ? .25 : .10) : idle;
-    double strength(double existing) => (peak - existing) / (1 - existing);
     final pressed = peak == 0 ? surface : Color.alphaBlend(tint.withValues(alpha: peak), surface);
     final limit = peak == 0 ? luminance : pressed.computeLuminance();
-    // 临界灰底上反向叠色，避免从静止到按压需要在黑字和白字之间来回切换。
     final reverse = light != M2Contrast.prefersBlack(limit);
-    if (reverse) tint = light ? const Color(0xffffffff) : const Color(0xff000000);
+    // 波纹现在也会盖住图标。临界底色只轻叠一层前景色，不再反向盖白或盖黑。
+    double strength(double existing) => reverse ? .04 : (peak - existing) / (1 - existing);
     final usePressed = !reverse && (light ? limit < luminance : limit > luminance);
     final worst = usePressed ? pressed : surface;
     final brightness = usePressed ? limit : luminance;
@@ -60,38 +62,42 @@ final class M2RowInk {
       return fill == null ? color : Color.alphaBlend(color, fill);
     }
 
-    final style = Style(
-      color: ink,
-      iconColor: selected ? ink : readable(ink.withValues(alpha: .60), minimum: 3),
-      vars: {
-        Tokens.currentColor: ink,
-        Tokens.currentBgColor: surface,
-        if (menu) Tokens.menuShortcutColor: selected ? ink : supporting,
-        if (interactive)
-          #_rowWave: (
-            color: tint.withValues(alpha: 1),
-            opacity: (idle: strength(idle), hover: strength(hover), focus: strength(focus)),
+    final style =
+        Style(
+          color: ink,
+          iconColor: selected ? ink : readable(ink.withValues(alpha: .60), minimum: 3),
+          vars: {
+            Tokens.currentColor: ink,
+            Tokens.currentBgColor: surface,
+            if (menu) Tokens.menuShortcutColor: selected ? ink : supporting,
+            if (interactive)
+              #_rowWave: (
+                color: tint.withValues(alpha: 1),
+                idle: strength(idle),
+                hover: strength(hover),
+                focus: strength(focus),
+              ),
+          },
+          // 业务选中直接提供静止色；仅展开的父菜单才用 onSelected，否则它会盖住悬停和键盘焦点。
+          bgColor: selected ? layer(idle) : null,
+          onSelected: menu && !selected ? .new(bgColor: layer(.12)) : null,
+          onFocusVisible: interactive ? .new(bgColor: layer(focus)) : null,
+          onTap: pressedInk == ink
+              ? null
+              : .new(
+                  color: pressedInk,
+                  iconColor: pressedInk,
+                  vars: {Tokens.currentColor: pressedInk, if (menu) Tokens.menuShortcutColor: pressedInk},
+                ),
+          onDisabled: .new(
+            color: disabled,
+            iconColor: disabled,
+            opacity: 1,
+            vars: {Tokens.currentColor: disabled, if (menu) Tokens.menuShortcutColor: disabled},
           ),
-      },
-      // 业务选中直接提供静止色；仅展开的父菜单才用 onSelected，否则它会盖住悬停和键盘焦点。
-      bgColor: selected ? layer(idle) : null,
-      onSelected: menu && !selected ? .new(bgColor: layer(.12)) : null,
-      onHover: interactive ? .new(bgColor: layer(hover)) : null,
-      onFocusVisible: interactive ? .new(bgColor: layer(focus)) : null,
-      onTap: pressedInk == ink
-          ? null
-          : .new(
-              color: pressedInk,
-              iconColor: pressedInk,
-              vars: {Tokens.currentColor: pressedInk, if (menu) Tokens.menuShortcutColor: pressedInk},
-            ),
-      onDisabled: .new(
-        color: disabled,
-        iconColor: disabled,
-        opacity: 1,
-        vars: {Tokens.currentColor: disabled, if (menu) Tokens.menuShortcutColor: disabled},
-      ),
-    );
+        ).merge(
+          interactive ? M2RippleExt.feedback(tint.withValues(alpha: 1), hoverOpacity: hover, background: fill) : null,
+        );
     return M2RowInk._(style, supporting, disabled);
   }
 
@@ -101,24 +107,17 @@ final class M2RowInk {
   final Color supporting;
   final Color disabled;
 
-  /// 把波纹压到前景之下，保持原行唯一的命中区域以及行内控件对按下事件的否决权。
+  /// 按下时扣除本行已有的悬停或焦点底色，不改写行的内容和事件。
   static Widget ripple(Div row) {
-    final child = row.child;
-    final wave = row.style?.vars?[#_rowWave] as ({Color color, M2WaveOpacity opacity})?;
-    return Div(
-      key: row.key,
-      disabled: row.disabled,
-      selected: row.selected,
-      autofocus: row.autofocus,
-      focusNode: row.focusNode,
-      event: row.event,
-      semantics: row.semantics,
-      style: row.style,
-      child: M2RippleFace(
-        waveColor: wave?.color,
-        waveOpacity: wave?.opacity,
-        child: child is Widget ? child : Div(child: child),
-      ),
-    ).withRipple();
+    final wave = row.style?.vars?[#_rowWave] as _RowWave?;
+    if (wave == null) return row.withRipple();
+    return row.withRipple(
+      color: wave.color,
+      opacityFor: (target) => target.focusVisible
+          ? wave.focus
+          : target.hovered
+          ? wave.hover
+          : wave.idle,
+    );
   }
 }

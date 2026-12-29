@@ -1,4 +1,5 @@
 import 'package:material2_ui/src/core.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material2_ui/material2_ui.dart';
@@ -41,19 +42,30 @@ void main() {
 
   testWidgets('波纹默认硬裁剪，支持自定义裁剪并保留宿主样式优先级', (tester) async {
     const view = Div(key: _buttonKey, style: _style, child: '波纹');
-    Clip? clip() => tester.widget<Div>(find.byKey(_buttonKey)).style?.clipBehavior;
+    Future<void> check(Div target, Clip? requested, Clip expected) async {
+      await tester.pumpWidget(
+        _host(requested == null ? target.withRipple() : target.withRipple(clipBehavior: requested)),
+      );
+      expect(tester.widget(find.byKey(_buttonKey)), same(target));
+      final press = await tester.startGesture(tester.getCenter(find.byKey(_buttonKey)));
+      await tester.pump();
+      final clip = find.ancestor(
+        of: _waves,
+        matching: find.byWidgetPredicate((w) => w is Div && w.style?.clipBehavior != null),
+      );
+      expect(tester.widget<Div>(clip).style!.clipBehavior, expected);
+      await press.cancel();
+      await tester.pumpAndSettle();
+    }
 
-    await tester.pumpWidget(_host(view.withRipple()));
-    expect(clip(), Clip.hardEdge);
-    await tester.pumpWidget(_host(view.withRipple(clipBehavior: .none)));
-    expect(clip(), Clip.none);
+    await check(view, null, .hardEdge);
+    await check(view, .none, .none);
     final styled = Div(
       key: _buttonKey,
       style: _style.copyWith(clipBehavior: Clip.antiAlias),
       child: '波纹',
     );
-    await tester.pumpWidget(_host(styled.withRipple(clipBehavior: .none)));
-    expect(clip(), Clip.antiAlias);
+    await check(styled, .none, .antiAlias);
   });
 
   testWidgets('普通 Div 保留 key、事件、焦点、选中与内容状态，不增加按钮语义', (tester) async {
@@ -75,10 +87,9 @@ void main() {
       event: Event(onTap: (_) => taps++, onTapDown: (_) => downs++),
       style: _style.copyWith(
         color: const Color(0xffff0000),
-        vars: const {Tokens.currentColor: Color(0xffff0000)},
+        vars: const {Tokens.currentColor: Color(0xff33aa88)},
         onTap: Style(
           color: const Color(0xff0000ff),
-          vars: const {Tokens.currentColor: Color(0xff0000ff)},
           border: Border.all(borderColor: const Color(0xff123456)),
         ),
       ),
@@ -86,6 +97,7 @@ void main() {
     );
     await tester.pumpWidget(_host(original.withRipple()));
     final view = tester.widget<Div>(find.byKey(key));
+    expect(view, same(original));
     expect(view.focusNode, same(focus));
     expect(view.autofocus, isTrue);
     await tester.pump();
@@ -104,6 +116,137 @@ void main() {
     await tester.pumpAndSettle();
     expect(taps, 1);
   });
+
+  testWidgets('悬停和波纹默认跟随文字色，可独立换色、调整强度或关闭，不改按钮底色', (tester) async {
+    const ink = Color(0xff492581);
+    const hover = Color(0xff155577);
+    const wave = Color(0xff008855);
+    const surface = Color(0xffffeeee);
+    const style = Style(color: ink, bgColor: surface, vars: {Tokens.currentColor: Color(0xffcc9900)});
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    final overlays = find.byWidgetPredicate((w) => w is Div && w.style?.bgColor != null && w.style!.bgColor!.a < 1);
+    for (final (button, over, pulse, opacity) in [
+      (const Button(style: style, child: '保存').withRipple(), ink.withValues(alpha: .04), ink, .25),
+      (
+        const M2Button(
+          style: style,
+          hoverColor: hover,
+          hoverOpacity: .1,
+          rippleColor: wave,
+          rippleOpacity: .2,
+          child: '保存',
+        ),
+        hover.withValues(alpha: .1),
+        wave,
+        .2,
+      ),
+      (
+        const M2IconButton(
+          icon: SizedBox.square(dimension: 20),
+          style: style,
+          hoverColor: hover,
+          hoverOpacity: .08,
+          rippleColor: wave,
+          rippleOpacity: .16,
+        ),
+        hover.withValues(alpha: .08),
+        wave,
+        .16,
+      ),
+      (const M2Button(style: style, hoverOpacity: 0, rippleOpacity: 0, child: '保存'), null, null, 0.0),
+    ]) {
+      await tester.pumpWidget(_host(button));
+      final center = tester.getCenter(_button);
+      await mouse.moveTo(center);
+      await tester.pumpAndSettle();
+      if (over == null) {
+        expect(overlays, findsNothing);
+      } else {
+        expect(tester.widget<Div>(overlays).style!.bgColor, over);
+      }
+      await mouse.down(center);
+      await tester.pump();
+      if (pulse == null) {
+        expect(_waves, findsNothing);
+      } else {
+        final paint = tester.widget<Div>(_waves).style!;
+        expect(paint.bgColor, pulse);
+        expect(paint.animation!.single.keyframes[100]!.opacity, opacity);
+      }
+      expect(tester.renderObject<RenderDiv>(_button).committedResolvedStyle.box.bgColor, surface);
+      await mouse.up();
+      await mouse.moveTo(.zero);
+      await tester.pumpAndSettle();
+    }
+  });
+
+  testWidgets('自定义悬停底色不与默认悬停叠加，加高热区也一样', (tester) async {
+    const fill = Color(0xff315489);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    for (final height in [null, 52.0]) {
+      await tester.pumpWidget(
+        _host(
+          M2Button(
+            minTapHeight: height,
+            style: const .new(onHover: .new(bgColor: fill)),
+            child: '保存',
+          ),
+        ),
+      );
+      await mouse.moveTo(tester.getCenter(_button));
+      await tester.pumpAndSettle();
+      final face = find.byWidgetPredicate((w) => w is Div && w.style?.borderRadius != null);
+      expect(tester.renderObject<RenderDiv>(face).committedResolvedStyle.box.bgColor, fill);
+      expect(find.byWidgetPredicate((w) => w is Div && w.style?.bgColor?.a == .04), findsNothing);
+      await mouse.moveTo(.zero);
+      await tester.pumpAndSettle();
+    }
+  });
+
+  testWidgets('目标取消按下或阻止冒泡时，扩展不绘制波纹', (tester) async {
+    for (final stop in [false, true]) {
+      final button = Button(
+        style: _style,
+        event: Event(onTapDown: (e) => stop ? e.stopPropagation() : e.preventDefault()),
+        child: '操作',
+      );
+      await tester.pumpWidget(_host(button.withRipple()));
+      final press = await tester.startGesture(tester.getCenter(_button));
+      await tester.pump();
+      expect(_waves, findsNothing);
+      await press.cancel();
+      await tester.pumpAndSettle();
+    }
+  });
+
+  testWidgets('只拦截松手时，指针和键盘的波纹都能结束，按钮各响应一次', (tester) async {
+    var taps = 0;
+    final button = Button(
+      autofocus: true,
+      style: _style,
+      event: Event(onTapUp: (e) => e.stopPropagation()),
+      onTap: (_) => taps++,
+      child: '操作',
+    );
+    await tester.pumpWidget(_host(button.withRipple()));
+    await tester.pump();
+    final touch = await tester.startGesture(tester.getCenter(_button));
+    await tester.pump();
+    expect(_waves, findsOneWidget);
+    await touch.up();
+    await tester.pumpAndSettle();
+    expect(_waves, findsNothing);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.space);
+    await tester.pump();
+    expect(_waves, findsOneWidget);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.space);
+    await tester.pumpAndSettle();
+    expect(_waves, findsNothing);
+    expect(taps, 2);
+  });
+
   testWidgets('已有 Button 附加波纹后保留布局、键盘、展开状态和读屏动作', (tester) async {
     var taps = 0;
     final button = Button(
@@ -119,6 +262,7 @@ void main() {
     await tester.pumpWidget(_host(button.withRipple()));
     await tester.pump();
     final target = find.byKey(_buttonKey);
+    expect(tester.widget(target), same(button));
     expect(tester.getSize(target), const Size(120, 64));
     expect(_button, findsOneWidget);
     final properties = tester.widget<Div>(target).semantics!.properties;
@@ -131,7 +275,7 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('波纹出现、淡出和移除只更新内容，不重新构造基础按钮', (tester) async {
+  testWidgets('波纹出现、淡出和移除时保留原实例，不重新构造基础按钮', (tester) async {
     for (final button in <Widget>[
       M2Button(onTap: (_) {}, child: '保存'),
       M2Button(minTapHeight: 48, onTap: (_) {}, child: '确认'),

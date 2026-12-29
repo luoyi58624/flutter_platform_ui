@@ -8,7 +8,7 @@ import 'package:material2_ui/src/core.dart';
 import 'support/host.dart';
 
 void main() {
-  final tile = find.byType(M2Switch);
+  final tile = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.toggled != null);
   final thumb = find.byType(CompositedTransformTarget);
   Finder label(String value) => find.byWidgetPredicate((w) => w is Div && w.child == value);
 

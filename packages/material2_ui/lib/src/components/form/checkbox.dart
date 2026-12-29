@@ -139,7 +139,8 @@ class M2Checkbox<T> extends HookWidget {
             if (selected == true) onChanged?.call(choice as T);
           }
         },
-        itemBuilder: (item) => item.withRipple(indicator: marker, color: theme.secondary, opacity: .12),
+        itemBuilder: (item) =>
+            item.withRipple(indicator: marker, color: theme.secondary, opacity: .12, hoverOpacity: .08),
         builder: (context, checked) => _content(context, marker, checked, inactive),
       );
     });

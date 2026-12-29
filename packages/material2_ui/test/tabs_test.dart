@@ -10,12 +10,8 @@ import 'support/host.dart';
 
 void main() {
   Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
-  Finder row(String text) => find
-      .ancestor(
-        of: label(text),
-        matching: find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.role == SemanticsRole.tab),
-      )
-      .first;
+  Finder row(String text) =>
+      find.byWidgetPredicate((w) => w is Div && w.child == text && w.semantics?.properties.role == SemanticsRole.tab);
   final tabs = [
     TabItem(value: 1, label: 'A', child: M2Progress(value: 42)),
     TabItem(value: 2, label: 'B', child: M2Progress(value: 2)),
@@ -44,7 +40,7 @@ void main() {
     await tester.pumpWidget(M2TestHost.build(SizedBox(width: 360, child: M2Tabs<int>(tabs: tabs))));
     final target = row('B');
     final waves = find.descendant(
-      of: target,
+      of: find.ancestor(of: target, matching: find.byType(Stack)).first,
       matching: find.byWidgetPredicate(
         (w) => w is Div && w.style?.bgColor != null && (w.style?.animation?.isNotEmpty ?? false),
       ),

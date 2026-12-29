@@ -39,7 +39,7 @@ abstract final class ChoiceContent {
           height: diameter,
           alignment: .center,
           borderRadius: .circular(diameter / 2),
-          bgColor: accent.withValues(alpha: !disabled && (theme.hasHover || theme.hasFocusVisible) ? .08 : 0),
+          bgColor: accent.withValues(alpha: !disabled && theme.hasFocusVisible ? .08 : 0),
           outline: theme.hasFocusVisible ? Outline(outlineColor: accent, outlineWidth: 2) : null,
           iconSize: iconSize,
           iconColor: disabled

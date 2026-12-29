@@ -2,6 +2,7 @@ import 'package:material2_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show Tooltip, Tree, TreeController, TreeItem;
 
 import '../../commons/contrast.dart';
+import '../../commons/ripple.dart';
 import '../../theme.dart';
 import '../basic/icon.dart';
 import '../feedback/tooltip.dart';
@@ -114,29 +115,23 @@ class const M2Tree({
         textOverflow: .ellipsis,
         cursor: SystemMouseCursors.click,
         borderRadius: .circular(6),
-        onHover: Style(bgColor: ink.withValues(alpha: .04)),
-        onTap: Style(bgColor: ink.withValues(alpha: .12)),
         onDisabled: Style(color: muted, iconColor: muted, opacity: 1, cursor: SystemMouseCursors.forbidden),
         onSelected: Style(
           color: selected,
           iconColor: selected,
           fontWeight: .w500,
           bgColor: accent.withValues(alpha: .08),
-          onHover: Style(bgColor: accent.withValues(alpha: .12)),
-          onTap: Style(bgColor: pressed),
-        ),
-      ).merge(theme.rowStyle),
+        ).merge(M2RippleExt.feedback(accent, hoverOpacity: .12, pressOpacity: .20)),
+      ).merge(M2RippleExt.feedback(ink, pressOpacity: .12)).merge(theme.rowStyle),
       expand: Style(
         width: 40,
         height: 40,
         iconSize: 20,
         color: ink.withValues(alpha: .60),
         borderRadius: .circular(20),
-        onHover: Style(bgColor: ink.withValues(alpha: .06)),
-        onTap: Style(bgColor: ink.withValues(alpha: .12)),
         onSelected: Style(color: selected),
         onDisabled: Style(color: muted),
-      ),
+      ).merge(M2RippleExt.feedback(ink, hoverOpacity: .06, pressOpacity: .12)),
     );
   }
 }

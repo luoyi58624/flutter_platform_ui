@@ -178,7 +178,9 @@ class _TagBody extends HookWidget {
             )
           : content,
     );
-    Widget body = ripple == null ? visual : visual.withRipple(controller: ripple, color: ink);
+    Widget body = ripple == null
+        ? visual
+        : visual.withRipple(controller: ripple, hoverOpacity: state.closable ? 0 : .04);
     if (state.closable) {
       // 独立热区在卡面外，不经过卡面圆角裁剪。标签内预留等宽空列，两者没有重叠的文字。
       body = Stack(
@@ -209,30 +211,7 @@ class _TagBody extends HookWidget {
       ),
       child: body,
     );
-    if (ripple == null) return item;
-    final event = item.event ?? Event();
-    return Div(
-      style: item.style,
-      focusNode: item.focusNode,
-      semantics: item.semantics,
-      selected: item.selected,
-      disabled: item.disabled,
-      event: event.copyWith(
-        onTapDown: (details) {
-          event.onTapDown?.call(details);
-          ripple.down(details);
-        },
-        onTapUp: (details) {
-          event.onTapUp?.call(details);
-          ripple.up(details);
-        },
-        onTapCancel: (details) {
-          event.onTapCancel?.call(details);
-          ripple.cancel(details);
-        },
-      ),
-      child: item.child,
-    );
+    return ripple == null ? item : Div(event: ripple.event, child: item);
   }
 
   /// 删除动作由基础标签统一处理，只有按钮自身显示中心波纹。
@@ -252,7 +231,9 @@ class _TagBody extends HookWidget {
         borderRadius: .circular(24),
         onDisabled: Style(opacity: state.disabled ? 1 : .38, cursor: SystemMouseCursors.forbidden),
       ).merge(style),
-      itemBuilder: (button) => state.closeDisabled ? button : button.withRipple(center: true, radius: 16, color: icon),
+      itemBuilder: (button) => state.closeDisabled
+          ? button
+          : button.withRipple(center: true, radius: 16, hoverRadius: 16, hoverOpacity: .06, color: icon),
       child: state.closeDisabled
           ? Icons.cancel
           : Builder(
@@ -266,7 +247,7 @@ class _TagBody extends HookWidget {
                     height: 32,
                     alignment: .center,
                     borderRadius: .circular(16),
-                    bgColor: focus || flags.hasHover ? icon.withValues(alpha: focus ? .12 : .06) : null,
+                    bgColor: focus ? icon.withValues(alpha: .12) : null,
                     border: focus ? Border.all(borderColor: icon) : null,
                   ),
                   child: Icons.cancel,

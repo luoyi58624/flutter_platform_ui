@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 
+import 'package:core_widgets/base_widgets.dart' show Button;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_test/flutter_test.dart';
@@ -31,11 +32,13 @@ void main() {
         );
         await tester.pumpAndSettle();
         final target = find.byType(M2Button);
-        final face = find.descendant(of: target, matching: find.byType(Div)).first;
+        final face = find
+            .descendant(of: target, matching: find.byWidgetPredicate((w) => w is Div && w.style?.borderRadius != null))
+            .first;
         expect(tester.getSize(target), Size(expected, 52), reason: '$width');
         expect(tester.getSize(face), Size(expected, 36));
         expect(tester.getCenter(face), tester.getCenter(target));
-        expect(tester.getSemantics(target).rect.size, Size(expected, 52));
+        expect(tester.getSemantics(find.byType(Button)).rect.size, Size(expected, 52));
         final before = count;
         await tester.tapAt(tester.getCenter(target) + const .new(0, 25));
         await tester.pumpAndSettle();

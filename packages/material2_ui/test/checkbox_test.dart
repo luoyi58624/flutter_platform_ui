@@ -7,6 +7,10 @@ import 'package:material2_ui/material2_ui.dart';
 import 'support/host.dart';
 
 void main() {
+  final controls = find.descendant(
+    of: find.byType(Checkbox),
+    matching: find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.enabled != null),
+  );
   Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
 
   testWidgets('两倍字号与 RTL：标记和文字通常并排，32 宽时文字另起一行且可独立命中', (tester) async {
@@ -140,7 +144,7 @@ void main() {
     await tester.pump();
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
     await tester.pumpAndSettle();
-    final props = tester.renderObject<RenderDiv>(find.byType(Checkbox)).semantics!.properties;
+    final props = tester.renderObject<RenderDiv>(controls).semantics!.properties;
     expect(props.mixed, isTrue);
     props.onTap!();
     expect(changes, [true, true, true]);
@@ -194,9 +198,8 @@ void main() {
         ),
       ),
     );
-    final rows = find.byType(Checkbox);
-    final first = tester.renderObject<RenderDiv>(rows.first);
-    final second = tester.renderObject<RenderDiv>(rows.last);
+    final first = tester.renderObject<RenderDiv>(controls.first);
+    final second = tester.renderObject<RenderDiv>(controls.last);
     first.semantics!.properties.onTap!();
     second.semantics!.properties.onTap!();
     await tester.pumpAndSettle();

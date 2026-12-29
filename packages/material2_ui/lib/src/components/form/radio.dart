@@ -102,7 +102,8 @@ class M2Radio<T> extends HookWidget {
             if (selecting) onChanged?.call(choice as T);
           }
         },
-        itemBuilder: (item) => item.withRipple(indicator: marker, color: theme.secondary, opacity: .12),
+        itemBuilder: (item) =>
+            item.withRipple(indicator: marker, color: theme.secondary, opacity: .12, hoverOpacity: .08),
         builder: (context) => _content(context, marker),
       );
     });

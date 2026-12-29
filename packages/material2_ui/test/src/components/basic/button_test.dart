@@ -78,7 +78,7 @@ void main() {
     expect(custom.minHeight, 44);
     expect(tester.getSize(hosts.last), const Size(120, 44));
     expect(custom.onHover?.color, const Color(0xff123456));
-    expect(custom.onHover?.bgColor, isNotNull);
+    expect(custom.onHover?.bgColor, isNull, reason: '扩展不改写按钮自己的悬停样式');
     expect(custom.onDisabled?.opacity, 1);
   });
 

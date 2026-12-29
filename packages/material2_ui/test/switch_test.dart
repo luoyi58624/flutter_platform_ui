@@ -11,6 +11,10 @@ import 'support/host.dart';
 import 'support/ripple_frame.dart';
 
 void main() {
+  final control = find.descendant(
+    of: find.byType(Switch),
+    matching: find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.enabled != null),
+  );
   Finder getThumb() => find.byWidgetPredicate((w) => w is CompositedTransformTarget);
 
   testWidgets('释放后的波纹跟随动画滑块，不停在按下位置', (tester) async {
@@ -115,14 +119,13 @@ void main() {
         ),
       ),
     );
-    final base = find.byType(Switch);
-    expect(tester.renderObject<RenderDiv>(base).semantics!.properties.toggled, isTrue);
+    expect(tester.renderObject<RenderDiv>(control).semantics!.properties.toggled, isTrue);
     await tester.tap(find.byType(M2Switch));
     await tester.pumpAndSettle();
     expect(data['enabled'], isFalse);
     tester.state<M2FormState>(find.byType(M2Form)).reset();
     await tester.pumpAndSettle();
-    expect(tester.renderObject<RenderDiv>(base).semantics!.properties.toggled, isTrue);
+    expect(tester.renderObject<RenderDiv>(control).semantics!.properties.toggled, isTrue);
   });
 
   testWidgets('禁用开关无波纹和语义动作；主题可独立定制轨道和滑块', (tester) async {
@@ -137,7 +140,7 @@ void main() {
         ),
       ),
     );
-    expect(tester.renderObject<RenderDiv>(find.byType(Switch)).semantics!.properties.onTap, isNull);
+    expect(tester.renderObject<RenderDiv>(control).semantics!.properties.onTap, isNull);
     await tester.tap(find.byType(M2Switch), warnIfMissed: false);
     await tester.pump();
     expect(find.byType(LoadingWidget), findsNothing);

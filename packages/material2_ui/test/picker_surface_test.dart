@@ -120,6 +120,7 @@ void main() {
     await tester.pumpAndSettle();
     final hover = await read();
     await mouse.down(center);
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 160));
     final pressed = await read();
     expect(hover.first, isNot(idle.first));

@@ -19,7 +19,6 @@ class const M2RippleExample({super.key}) extends HookWidget {
       borderRadius: .all(.circular(4)),
       bgColor: .new(0xffe9ddff),
       color: .new(0xff492581),
-      vars: {Tokens.currentColor: Color(0xff492581)},
       fontWeight: .w500,
     );
     final left = Button(

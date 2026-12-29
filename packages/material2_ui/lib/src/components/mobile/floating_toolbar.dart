@@ -1,6 +1,7 @@
 import 'package:material2_ui/src/core.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 
+import '../../commons/ripple.dart';
 import '../../commons/shadow.dart';
 import '../../theme.dart';
 
@@ -36,15 +37,23 @@ class const M2FloatingToolbar({
       color: ink,
       iconColor: ink,
     ).merge(local).resolveEnvironment(context);
-    final action = Style(
-      fontSize: surface.fontSize,
-      fontWeight: surface.fontWeight,
-      color: surface.color,
-      iconColor: surface.iconColor,
-      onHover: Style(bgColor: dark ? Color(0x14ffffff) : Color(0x0f000000)),
-      onTap: Style(bgColor: dark ? Color(0x24ffffff) : Color(0x1a000000)),
-      onDisabled: Style(opacity: .36),
-    ).merge(actionStyle).resolveEnvironment(context);
+    final action =
+        Style(
+              fontSize: surface.fontSize,
+              fontWeight: surface.fontWeight,
+              color: surface.color,
+              iconColor: surface.iconColor,
+              onDisabled: Style(opacity: .36),
+            )
+            .merge(
+              M2RippleExt.feedback(
+                dark ? vars.white : vars.black,
+                hoverOpacity: dark ? 20 / 255 : 15 / 255,
+                pressOpacity: dark ? 36 / 255 : 26 / 255,
+              ),
+            )
+            .merge(actionStyle)
+            .resolveEnvironment(context);
     final bg = Color.alphaBlend(surface.bgColor!, vars.currentBgColor);
     final panel = surface.copyWith(
       vars: {...?surface.vars, Tokens.currentColor: action.color ?? ink, Tokens.currentBgColor: bg},

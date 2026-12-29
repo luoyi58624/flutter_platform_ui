@@ -137,21 +137,16 @@ class const M2Table({
           .merge(theme.headerStyle),
       row: Style(
         border: Border.only(borderBottom: line),
-        onHover: Style(bgColor: vars.currentColor.withValues(alpha: .04)),
-        onSelected: Style(
-          bgColor: vars.primary.withValues(alpha: .06),
-          onHover: Style(bgColor: vars.primary.withValues(alpha: .10)),
-        ),
-      ).merge(theme.rowStyle),
+        onSelected: Style(bgColor: vars.primary.withValues(alpha: .06))
+            .merge(M2RippleExt.feedback(vars.primary, hoverOpacity: .10)),
+      ).merge(M2RippleExt.feedback(vars.currentColor)).merge(theme.rowStyle),
       stripeRow: Style(bgColor: vars.currentColor.withValues(alpha: .04)),
       currentRow: Style(
         color: vars.primary,
         iconColor: vars.primary,
         bgColor: vars.primary.withValues(alpha: .08),
-        onHover: Style(bgColor: vars.primary.withValues(alpha: .12)),
-        onTap: Style(bgColor: vars.primary.withValues(alpha: .20)),
         onFocusVisible: Style(bgColor: vars.primary.withValues(alpha: .16)),
-      ).merge(theme.currentRowStyle),
+      ).merge(M2RippleExt.feedback(vars.primary, hoverOpacity: .12, pressOpacity: .20)).merge(theme.currentRowStyle),
       expanded: Style(padding: .all(16), color: vars.currentColor),
       summary: Style(
         fontWeight: .w500,

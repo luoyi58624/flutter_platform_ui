@@ -165,7 +165,12 @@ void main() {
     await mouse.moveTo(tester.getCenter(first));
     await tester.pumpAndSettle();
     final marker = find.descendant(of: first, matching: mark(Icons.check_box_outline_blank));
-    expect(tester.renderObject<RenderDiv>(marker).committedResolvedStyle.box.bgColor!.a, greaterThan(0));
+    final hover = find.descendant(
+      of: find.ancestor(of: first, matching: find.byType(Stack)).first,
+      matching: find.byWidgetPredicate((w) => w is Div && w.style?.bgColor?.a == .08),
+    );
+    expect(tester.getCenter(hover), tester.getCenter(marker));
+    expect(tester.getSize(hover), const Size.square(40));
     await mouse.down(tester.getCenter(first));
     await mouse.up();
     await tester.pumpAndSettle();

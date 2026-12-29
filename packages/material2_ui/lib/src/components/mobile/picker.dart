@@ -70,7 +70,7 @@ class M2Picker<T extends Object> extends Picker<T> {
       color: ink,
       iconColor: option.selected ? ink : ink.withValues(alpha: .60),
       bgColor: option.selected ? ink.withValues(alpha: option.focused ? .16 : .08) : null,
-      onHover: Style(bgColor: ink.withValues(alpha: option.selected ? .12 : .04)),
+
       onDisabled: Style(
         color: vars.currentColor.withValues(alpha: .38),
         iconColor: vars.currentColor.withValues(alpha: .38),

@@ -15,6 +15,10 @@ class M2Button extends StatelessWidget {
     this.type,
     this.variant = .base,
     this.style,
+    this.rippleColor,
+    this.rippleOpacity = .25,
+    this.hoverColor,
+    this.hoverOpacity = .04,
     this.event,
     this.onTap,
     this.disabled = false,
@@ -36,6 +40,18 @@ class M2Button extends StatelessWidget {
 
   /// 在 Material 2 外观之后合并的局部样式。
   final Style? style;
+
+  /// 波纹颜色，默认取按钮实际文字色。
+  final Color? rippleColor;
+
+  /// 波纹峰值透明度，设为 0 关闭按压着色。
+  final double rippleOpacity;
+
+  /// 悬停叠色，默认跟随波纹色。显式 onHover.bgColor 优先。
+  final Color? hoverColor;
+
+  /// 悬停叠色强度，设为 0 关闭。
+  final double hoverOpacity;
 
   /// 其他事件及自定义键盘配置。
   final Event? event;
@@ -77,46 +93,27 @@ class M2Button extends StatelessWidget {
     final theme = M2ButtonThemeData.of(context, style?.vars);
     final surface = _surface(context, theme).merge(style);
     final busy = loading ? _loadingColors(context, surface) : null;
-    const spinnerSize = 23.0;
     final content = switch (child) {
       IconData icon => Icon(icon),
       Widget widget => widget,
       _ => Div(child: child),
     };
-    return M2Ripple(
-      event: event,
-      disabled: disabled || loading,
-      builder: (input, face) => _host(surface, input, face),
-      child: M2RippleFace(
-        waveColor: busy?.wave,
-        child: Stack(
-          alignment: .center,
-          clipBehavior: .none,
-          children: [
-            Div(style: loading ? const .new(opacity: 0) : null, child: content),
-            if (busy != null)
-              Positioned(
-                width: spinnerSize,
-                height: spinnerSize,
-                child: ExcludeSemantics(
-                  child: Progress.circle(
-                    strokeWidth: 2,
-                    color: busy.ring,
-                    style: const Style(width: spinnerSize, height: spinnerSize),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// 只有这个 Button 接收输入并生成键盘与读屏动作。加高热区时内层只绘制按钮外观。
-  Widget _host(Style surface, Event? input, Widget face) {
     final height = minTapHeight;
-    return Button(
-      event: input,
+    final controller = height == null ? null : M2RippleController();
+    Widget decorate(Div view) => view.withRipple(
+      controller: controller,
+      color: rippleColor ?? busy?.wave,
+      followColor: loading,
+      opacity: rippleOpacity,
+      hoverColor: hoverColor,
+      hoverOpacity: hoverOpacity,
+      foreground: busy == null
+          ? null
+          : Progress.circle(strokeWidth: 2, color: busy.ring, style: const .new(width: 23, height: 23)),
+    );
+    final face = Div(style: loading ? const .new(opacity: 0) : null, child: content);
+    final button = Button(
+      event: event,
       onTap: onTap,
       disabled: disabled || loading,
       block: height == null && block,
@@ -137,19 +134,22 @@ class M2Button extends StatelessWidget {
               builder: (context) {
                 final host = Div.of(context);
                 // 只跟随热区的状态，避免内层 onFocusVisible 多出一个 Tab 停靠点。
-                return Div(
-                  disabled: disabled || loading,
-                  style: surface
-                      .copyWith(onHover: null, onFocus: null, onFocusVisible: null, onTap: null)
-                      .merge(host.hasHover ? surface.onHover : null)
-                      .merge(host.hasFocus ? surface.onFocus : null)
-                      .merge(host.hasFocusVisible ? surface.onFocusVisible : null)
-                      .merge(host.hasTap ? surface.onTap : null),
-                  child: face,
+                return decorate(
+                  Div(
+                    disabled: disabled || loading,
+                    style: surface
+                        .copyWith(onFocus: null, onFocusVisible: null, onTap: null)
+                        .merge(host.hasHover ? surface.onHover : null)
+                        .merge(host.hasFocus ? surface.onFocus : null)
+                        .merge(host.hasFocusVisible ? surface.onFocusVisible : null)
+                        .merge(host.hasTap ? surface.onTap : null),
+                    child: face,
+                  ),
                 );
               },
             ),
     );
+    return controller == null ? decorate(button) : Div(event: controller.event, child: button);
   }
 
   /// 加载中仍需识别进度。只调整圆环，不改变禁用文字、图标或普通按钮的热路径。
@@ -182,7 +182,6 @@ class M2Button extends StatelessWidget {
       foreground = style?.color ?? brand;
     }
 
-    final hover = Color.alphaBlend(foreground.withValues(alpha: foreground.a * .04), bgColor);
     final disabledBackground = bg.deepen(theme.disabledBgColorScale!);
     final disabledColor = bg.deepen(theme.disabledColorScale!);
     final disabledForeground = text ? disabledColor.withValues(alpha: .5) : disabledColor;
@@ -226,8 +225,8 @@ class M2Button extends StatelessWidget {
           ? Border.all(borderWidth: theme.borderWidth, borderColor: theme.borderColor ?? foreground)
           : null,
       cursor: SystemMouseCursors.click,
-      onHover: Style(bgColor: hover, boxShadow: raised ? M2Shadow.buttonHover : null),
-      onTap: raised ? const Style(boxShadow: M2Shadow.buttonPressed) : null,
+      onHover: raised ? const .new(boxShadow: M2Shadow.buttonHover) : null,
+      onTap: raised ? const .new(boxShadow: M2Shadow.buttonPressed) : null,
       onDisabled: disabledStyle,
       onFocusVisible: Style(
         boxShadow: raised ? M2Shadow.buttonHover : null,

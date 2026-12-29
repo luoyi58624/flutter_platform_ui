@@ -90,7 +90,7 @@ class const M2Card({
         excluding: blocked,
         child: AbsorbPointer(
           absorbing: blocked,
-          child: interactive && disabled != true ? card.withRipple(color: surface.color, opacity: .12) : card,
+          child: interactive && disabled != true ? card.withRipple(opacity: .12) : card,
         ),
       ),
     );
@@ -117,12 +117,7 @@ class const M2Card({
       boxShadow: raised ? M2Shadow.card : null,
       cursor: active ? SystemMouseCursors.click : null,
       userSelect: active ? .none : null,
-      onHover: active
-          ? Style(
-              bgColor: Color.alphaBlend(ink.withValues(alpha: .04), surface),
-              boxShadow: raised && local?.boxShadow == null ? M2Shadow.elevation(4) : null,
-            )
-          : null,
+      onHover: active && raised && local?.boxShadow == null ? .new(boxShadow: M2Shadow.elevation(4)) : null,
       onFocusVisible: active ? Style(outline: Outline(outlineColor: theme.primary, outlineWidth: 2)) : null,
     ).merge(local);
   }

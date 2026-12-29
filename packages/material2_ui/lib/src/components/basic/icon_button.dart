@@ -18,6 +18,18 @@ class const M2IconButton({
   /// 完整交互配置，优先级与基础 [Button] 一致。
   final Event? event,
 
+  /// 覆盖波纹颜色。默认使用当前图标前景色。
+  final Color? rippleColor,
+
+  /// 覆盖波纹强度。设为 0 关闭按压着色。
+  final double? rippleOpacity,
+
+  /// 悬停叠色，默认跟随波纹色。
+  final Color? hoverColor,
+
+  /// 悬停强度。设为 0 关闭悬停着色。
+  final double hoverOpacity = .04,
+
   /// 用作折叠开关时，将展开状态传给按钮的读屏节点。
   final bool? expanded,
 
@@ -71,30 +83,38 @@ class const M2IconButton({
             )
             .merge(color == null ? null : Style(color: color, iconColor: color, vars: {Tokens.currentColor: color}))
             .merge(custom);
-    final button = M2Ripple(
-      event: event,
-      disabled: disabled || loading,
-      center: true,
-      radius: 32,
-      color: ink,
-      opacity: fill == null || disabled || loading ? .25 : _pressOpacity(ink ?? state.currentColor, fill),
-      builder: (input, face) => Button(
-        // 加载态只降低圆环自身的透明度，避免根节点再叠一次普通禁用态的 .38。
-        style: loading
-            ? surface.copyWith(onDisabled: surface.onDisabled!.copyWith(opacity: local?.opacity ?? 1))
-            : surface,
-        disabled: disabled || loading,
-        event: input,
-        expanded: expanded,
-        onTap: onTap,
-        semanticLabel: semanticLabel,
-        child: face,
-      ),
-      child: M2RippleFace(
-        waveColor: busy?.wave,
-        child: Builder(builder: (context) => _buildFace(context, ink, busy?.ring)),
-      ),
-    );
+    final size = local?.iconSize ?? 24.0;
+    final button =
+        Button(
+          // 加载态只降低圆环自身的透明度，避免根节点再叠一次普通禁用态的 .38。
+          style: loading
+              ? surface.copyWith(onDisabled: surface.onDisabled!.copyWith(opacity: local?.opacity ?? 1))
+              : surface,
+          disabled: disabled || loading,
+          event: event,
+          expanded: expanded,
+          onTap: onTap,
+          semanticLabel: semanticLabel,
+          child: Builder(builder: (context) => _buildFace(context, ink)),
+        ).withRipple(
+          center: true,
+          radius: 32,
+          hoverRadius: 24,
+          hoverColor: hoverColor,
+          hoverOpacity: hoverOpacity,
+          color: rippleColor ?? busy?.wave ?? ink,
+          followColor: loading,
+          opacity:
+              rippleOpacity ??
+              (fill == null || disabled || loading ? .25 : _pressOpacity(ink ?? state.currentColor, fill)),
+          foreground: busy == null
+              ? null
+              : Progress.circle(
+                  strokeWidth: 2,
+                  color: busy.ring,
+                  style: .new(width: size, height: size),
+                ),
+        );
     final message = tooltip;
     if (message == null || message.isEmpty) return button;
     // 基础按钮有独立的语义边界，提示和点击动作应落在同一个节点上。
@@ -104,11 +124,11 @@ class const M2IconButton({
   }
 
   /// 顶栏只拉高外层热区，悬停和键盘焦点仍绘制在图标周围的圆形表面上。
-  Widget _buildFace(BuildContext context, Color? ink, Color? ring) {
+  Widget _buildFace(BuildContext context, Color? ink) {
     final state = Div.of(context);
     final size = state.removeHitPadding ? null : 48.0;
     final focused = state.hasFocusVisible;
-    final highlight = !disabled && !loading && (focused || state.hasHover);
+    final highlight = !disabled && !loading && focused;
     final glyph = icon;
     return Div(
       style: Style(
@@ -118,33 +138,15 @@ class const M2IconButton({
         widthFactor: 1,
         heightFactor: 1,
         borderRadius: .circular(24),
-        bgColor: highlight ? (ink ?? state.currentColor).withValues(alpha: focused ? .12 : .04) : null,
+        bgColor: highlight ? (ink ?? state.currentColor).withValues(alpha: .12) : null,
       ),
-      child: Stack(
-        alignment: Alignment.center,
-        clipBehavior: .none,
-        children: [
-          Div(
-            style: loading ? const .new(opacity: 0) : null,
-            child: glyph is IconData
-                ? Icon(glyph)
-                : glyph is Widget
-                ? glyph
-                : Div(child: glyph),
-          ),
-          if (ring != null)
-            Positioned(
-              width: style?.iconSize ?? 24,
-              height: style?.iconSize ?? 24,
-              child: ExcludeSemantics(
-                child: Progress.circle(
-                  strokeWidth: 2,
-                  color: ring,
-                  style: Style(width: style?.iconSize ?? 24, height: style?.iconSize ?? 24),
-                ),
-              ),
-            ),
-        ],
+      child: Div(
+        style: loading ? const .new(opacity: 0) : null,
+        child: glyph is IconData
+            ? Icon(glyph)
+            : glyph is Widget
+            ? glyph
+            : Div(child: glyph),
       ),
     );
   }

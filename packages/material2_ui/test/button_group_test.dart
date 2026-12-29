@@ -10,12 +10,7 @@ import 'package:material2_ui/material2_ui.dart';
 import 'support/host.dart';
 
 void main() {
-  Finder row(Object child) => find
-      .ancestor(
-        of: find.byWidgetPredicate((w) => w is Div && w.child == child),
-        matching: find.byWidgetPredicate((w) => w is Div && w.focusNode != null),
-      )
-      .first;
+  Finder row(Object child) => find.byWidgetPredicate((w) => w is Div && w.focusNode != null && w.child == child);
   final lines = find.descendant(
     of: find.byWidgetPredicate((w) => w is M2ButtonGroup),
     matching: find.byWidgetPredicate((widget) {
@@ -99,7 +94,7 @@ void main() {
     await tester.sendKeyDownEvent(LogicalKeyboardKey.space);
     await tester.pump();
     final waves = find.descendant(
-      of: control,
+      of: find.ancestor(of: control, matching: find.byType(Stack)).first,
       matching: find.byWidgetPredicate(
         (w) => w is Div && w.style?.bgColor != null && (w.style?.animation?.isNotEmpty ?? false),
       ),
@@ -340,10 +335,16 @@ void main() {
     await mouse.addPointer();
     await mouse.moveTo(tester.getCenter(row('Ready')));
     await tester.pump();
-    expect(active.committedResolvedStyle.box.bgColor, isNot(background));
+    final hover = find.descendant(
+      of: find.ancestor(of: row('Ready'), matching: find.byType(Stack)).first,
+      matching: find.byWidgetPredicate((w) => w is Div && w.style?.bgColor?.a == .04),
+    );
+    expect(hover, findsOneWidget);
+    expect(active.committedResolvedStyle.box.bgColor, background);
     await mouse.moveTo(tester.getCenter(row('Locked')));
     await tester.pump();
     expect(active.committedResolvedStyle.box.bgColor, background);
+    expect(hover, findsNothing);
     expect(locked.committedResolvedStyle.box.bgColor, disabled);
     await mouse.removePointer();
   });
