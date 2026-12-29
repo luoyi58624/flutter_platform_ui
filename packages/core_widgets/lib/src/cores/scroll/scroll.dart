@@ -119,6 +119,7 @@ class Scroll extends StatefulWidget {
     this.semanticChildCount,
     this.hitTestBehavior = .opaque,
   }) : child = null,
+       _viewportType = VirtualViewport,
        viewportBuilder = _virtualViewport,
        assert(initialPixels > double.negativeInfinity && initialPixels < double.infinity),
        assert(onRefresh == null || !reverse, '反向列表不支持下拉刷新'),
@@ -150,7 +151,8 @@ class Scroll extends StatefulWidget {
     this.restorationId,
     this.semanticChildCount,
     this.hitTestBehavior = .opaque,
-  }) : viewportBuilder = _singleViewport,
+  }) : _viewportType = SingleViewport,
+       viewportBuilder = _singleViewport,
        children = const [],
        spacing = 0,
        paintOrder = .lastIsTop,
@@ -185,6 +187,7 @@ class Scroll extends StatefulWidget {
     this.semanticChildCount,
     this.hitTestBehavior = .opaque,
   }) : child = null,
+       _viewportType = CustomViewport,
        padding = .zero,
        children = const [],
        spacing = 0,
@@ -197,8 +200,12 @@ class Scroll extends StatefulWidget {
   final Widget? child;
 
   /// 本层的视口构建器，不按滚动帧重新执行。默认构造和 [Scroll.single] 分别传入
-  /// 混排与单盒视口；[Scroll.viewport] 接收业务正文，由宿主提供尺寸提交边界。
+  /// 混排与单盒视口，使用传入的本层 State 读取内容与配置；[Scroll.viewport] 接收
+  /// 业务正文，由宿主提供尺寸提交边界。内置构建器不用于其他 Scroll 实例。
   final Widget Function(BuildContext context, ScrollState state) viewportBuilder;
+
+  // 仅识别宿主边界。不能根据自定义闭包的身份变化判断换窗。
+  final Type _viewportType;
 
   static Widget _virtualViewport(BuildContext context, ScrollState state) {
     final view = state.widget;
@@ -222,13 +229,6 @@ class Scroll extends StatefulWidget {
     padding: state.widget.padding.resolve(Directionality.maybeOf(context)),
     child: state.widget.child!,
   );
-
-  // 仅用于识别宿主边界。自定义回调重建时不能把新闭包当作换窗。
-  Type get _viewportType => viewportBuilder == _virtualViewport
-      ? VirtualViewport
-      : viewportBuilder == _singleViewport
-      ? SingleViewport
-      : CustomViewport;
 
   /// 默认构造按主轴排列的普通项和虚拟段。其他构造为空列表。
   final List<Widget> children;

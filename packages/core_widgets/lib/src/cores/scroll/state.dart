@@ -268,7 +268,9 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
     return first == null ? second : Future.wait([first, second]).then((_) {});
   }
 
-  RenderVirtualItems? _list(Key? key) => mounted ? VirtualViewport.findList(_viewportRenderObject, key) : null;
+  // 新构建器执行时上一帧的正文可能还未卸载，不能把行命令交给旧视口。
+  RenderVirtualItems? _list(Key? key) =>
+      mounted && widget._viewportType == VirtualViewport ? VirtualViewport.findList(_viewportRenderObject, key) : null;
 
   /// 本层是否有唯一匹配的按需列表。多列表时需传入 VirtualList 自身的 key。
   bool hasList({Key? listKey}) => _list(listKey) != null;

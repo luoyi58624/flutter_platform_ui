@@ -52,11 +52,18 @@ void main() {
     expect(state(tester), same(scroll));
     expect(single.viewportBuilder(scroll.context, scroll), isA<SingleViewport>());
     expect(scroll.maxScrollExtent, 400);
+    await tester.pumpWidget(
+      host(
+        Scroll(children: [VirtualList.builder(itemCount: 50, itemExtent: 40, itemBuilder: (_, _) => const SizedBox())]),
+      ),
+    );
+    expect(scroll.hasList(), isTrue);
     var builds = 0;
     Widget custom(BuildContext context, ScrollState owner) {
       builds++;
       expect(Scroll.of(context), same(owner));
       expect(owner, same(scroll));
+      expect(owner.hasList(), isFalse);
       return const SizedBox.expand();
     }
 
