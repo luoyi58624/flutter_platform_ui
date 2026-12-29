@@ -1,3 +1,4 @@
+import 'package:core_widgets/base_widgets.dart' show Scaffold;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:material2_ui/material2_ui.dart';
 
@@ -26,14 +27,14 @@ class ExampleGallery extends StatelessWidget {
     routes: {
       '/': _index,
       for (final entry in exampleIndex)
-        '/${entry.id}': (_) => M2Scaffold(
+        '/${entry.id}': (_) => Scaffold(
           appBar: M2AppBar(title: entry.preview.name ?? entry.id),
-          body: SafeArea(child: entry.build()),
+          body: entry.build(),
         ),
     },
   );
 
-  Widget _index(BuildContext context) => M2Scaffold(
+  Widget _index(BuildContext context) => Scaffold(
     appBar: const M2AppBar(title: 'Flutter Platform UI'),
     body: Scroll(
       children: [

@@ -10,7 +10,7 @@ import 'package:flutter/foundation.dart' show ValueListenable;
 class const Scaffold({
   super.key,
 
-  /// 整页样式，变量由顶栏、正文和底栏共同继承。
+  /// 整页样式。背景色默认取 [Tokens.bgColor]，变量由顶栏、正文和底栏共同继承。
   final Style? style,
 
   /// 顶栏，自行处理顶部安全区。
@@ -24,6 +24,13 @@ class const Scaffold({
 
   /// 底栏，自行处理底部安全区。
   final Widget? footer,
+
+  /// 正文默认避让左右安全区，以及没有顶栏或底栏接管的上下安全区。
+  ///
+  /// [extendBodyBehindAppBar] 和 [extendBody] 分别让正文铺到顶边和底边。
+  /// 延伸的边或关闭本选项时，未消费的安全区仍可通过 [MediaQuery.paddingOf] 读取。
+  /// 不影响各栏自身的安全区或 [resizeToAvoidBottomInset]。
+  final bool safeArea = true,
 
   /// 键盘弹出时缩小正文，底栏仍固定在页面底部。
   final bool resizeToAvoidBottomInset = true,
@@ -74,7 +81,7 @@ class ScaffoldState extends State<Scaffold> {
   /// 顶栏实际占用的尺寸，包含顶栏自身处理的安全区。
   Size? get appBarSize => _appBarSize;
 
-  /// 正文在处理顶栏、底栏和键盘避让后的尺寸。
+  /// 正文槽位扣除顶栏、底栏和键盘后的尺寸，包含 [Scaffold.safeArea] 留白。
   Size? get bodySize => _bodySize;
 
   /// 底栏实际占用的尺寸，包含底栏自身处理的安全区。
@@ -113,6 +120,28 @@ class ScaffoldState extends State<Scaffold> {
     super.deactivate();
   }
 
+  /// 先扣除布局已避让的栏和键盘，再让正文消费剩余安全区。
+  Widget _buildBody(Widget child, MediaQueryData? media) {
+    if (media == null) return child;
+    final safe = widget.safeArea;
+    return MediaQuery(
+      data: media
+          .removePadding(
+            removeTop: hasAppBar && !widget.extendBodyBehindAppBar,
+            removeBottom: hasFooter && !widget.extendBody,
+          )
+          .removeViewInsets(removeBottom: widget.resizeToAvoidBottomInset),
+      // 只切换各边的避让，不在开关变化时重新挂载正文。
+      child: SafeArea(
+        left: safe,
+        top: safe && !widget.extendBodyBehindAppBar,
+        right: safe,
+        bottom: safe && !widget.extendBody,
+        child: child,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final overlay = hasFooter && ModalRoute.isCurrentOf(context) != false && TickerMode.valuesOf(context).enabled
@@ -120,17 +149,14 @@ class ScaffoldState extends State<Scaffold> {
         : null;
     _attachFooter(overlay == null ? null : Scaffold._footersOf(overlay));
     final media = MediaQuery.maybeOf(context);
-    final bodyMedia = media
-        ?.removePadding(
-          removeTop: hasAppBar && !widget.extendBodyBehindAppBar,
-          removeBottom: hasFooter && !widget.extendBody,
-        )
-        .removeViewInsets(removeBottom: widget.resizeToAvoidBottomInset);
-    // 页面可以是首个 Div；没有组件预设时仍使用当前明暗模式的默认配色。
+    // 页面可以是首个 Div；只在缺少显式底色时订阅主题变量。
+    final Style style = widget.style ?? const .new();
+    final pageStyle = style.bgColor == null ? style.copyWith(bgColor: StyleContext(context).bgColor) : style;
     return ScaffoldScope._(
       state: this,
+      style: pageStyle,
       child: Div(
-        style: widget.style,
+        style: pageStyle,
         // 顶栏与正文是兄弟节点，通过共同的观察器传递滚动通知。
         child: ScrollObserver(
           onScroll: _observe,
@@ -144,15 +170,11 @@ class ScaffoldState extends State<Scaffold> {
             ),
             // 先绘制正文，让顶栏和底栏的投影落在正文上。
             children: [
-              if (widget.body case final child?)
-                LayoutId(
-                  id: _Slot.body,
-                  child: bodyMedia == null ? child : MediaQuery(data: bodyMedia, child: child),
-                ),
+              if (widget.body case final child?) LayoutId(id: _Slot.body, child: _buildBody(child, media)),
               if (widget.appBar case final bar?)
                 LayoutId(
                   id: _Slot.appBar,
-                  child: ScaffoldScope._(state: this, inAppBar: true, child: bar),
+                  child: ScaffoldScope._(state: this, style: pageStyle, inAppBar: true, child: bar),
                 ),
               if (widget.footer case final bar?) LayoutId(id: _Slot.footer, child: bar),
             ],
@@ -188,10 +210,13 @@ class _OverlayFooters extends ValueNotifier<double> {
 
 /// 页面和顶栏共用的作用域，位置属于当前子树而非整页状态。
 class ScaffoldScope extends InheritedWidget {
-  const ScaffoldScope._({required this.state, this.inAppBar = false, required super.child});
+  const ScaffoldScope._({required this.state, required this.style, this.inAppBar = false, required super.child});
 
   /// 当前区域所属的页面状态。
   final ScaffoldState state;
+
+  /// 页面实际使用的样式，包含主题补齐的底色，供半透明顶栏计算前景色。
+  final Style style;
 
   /// 当前节点是否位于最近一层脚手架的 appBar 槽位中。
   final bool inAppBar;

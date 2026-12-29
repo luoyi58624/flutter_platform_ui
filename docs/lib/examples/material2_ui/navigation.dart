@@ -1,3 +1,4 @@
+import 'package:core_widgets/base_widgets.dart' show Scaffold;
 import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
@@ -12,7 +13,7 @@ class M2NavigationExample extends HookWidget {
     // #region usage
     final index = useState(0);
 
-    return M2Scaffold(
+    return Scaffold(
       appBar: M2AppBar(
         title: index.value == 0 ? 'Inbox' : 'Starred',
         ignoreStatusBar: true,

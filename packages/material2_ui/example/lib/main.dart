@@ -1,3 +1,4 @@
+import 'package:core_widgets/base_widgets.dart' show Scaffold;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart' show BrowserContextMenu, TextInputConfiguration;
 import 'package:core_widgets/flutter_widgets.dart';
@@ -87,7 +88,7 @@ class _GalleryAppState extends State<GalleryApp> {
           if (const bool.fromEnvironment('DRAG_COMPARISON')) return const DragComparisonPage();
           final wide = constraints.maxWidth >= 900;
           final page = _page;
-          return M2Scaffold(
+          return Scaffold(
             appBar: M2AppBar(
               themeData: M2AppBarThemeData(
                 elevation: 1,

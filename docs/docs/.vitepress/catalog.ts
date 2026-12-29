@@ -120,7 +120,7 @@ export const core: Section[] = [
       {
         text: 'Tabs 页签与导航', link: '/core_widgets/base_widgets/navigation',
         description: '从简单页签开始，组合顶栏、正文和底部导航。',
-        keywords: 'Scaffold AppBar BottomTabBar',
+        keywords: 'Scaffold safeArea 安全区 AppBar BottomTabBar',
       },
       {
         text: 'Tree 树与 Table 表格', link: '/core_widgets/base_widgets/data',
@@ -178,7 +178,7 @@ export const material: Section[] = [
       {
         text: '页面布局与导航', link: '/material2_ui/navigation',
         description: '组合顶栏和底栏，在页签之间保留编辑内容。',
-        keywords: 'M2Scaffold M2AppBar M2MoreButton M2BottomTabBar M2Tabs M2Input.textarea',
+        keywords: 'Scaffold M2AppBar M2MoreButton M2BottomTabBar M2Tabs M2Input.textarea',
       },
       {
         text: '菜单与工具栏', link: '/material2_ui/menus',

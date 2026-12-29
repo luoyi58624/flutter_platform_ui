@@ -1,3 +1,4 @@
+import 'package:core_widgets/base_widgets.dart' show Scaffold;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:core_widgets/flutter_widgets.dart';
@@ -147,7 +148,7 @@ void main() {
           textDirection: .rtl,
           child: ComponentProvider(
             components: const M2Components(),
-            child: M2Scaffold(body: body),
+            child: Scaffold(body: body),
           ),
         ),
       ),

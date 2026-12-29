@@ -42,6 +42,20 @@ void main() {
     expect(MediaQuery.paddingOf(tester.element(child)), padding);
   });
 
+  testWidgets('透明顶栏跟随页面的主题底色，而非系统明暗模式', (tester) async {
+    final screen = page(.new(child: content));
+    for (final (color, icons) in const <(Color, Brightness)>[(.new(0xff181818), .light), (.new(0xffffffff), .dark)]) {
+      await tester.pumpWidget(
+        Div(
+          style: .new(vars: {Tokens.bgColor: color}),
+          child: screen,
+        ),
+      );
+      final overlay = tester.widget<AnnotatedRegion<SystemUiOverlayStyle>>(region).value;
+      expect(overlay.statusBarIconBrightness, icons);
+    }
+  });
+
   testWidgets('按半透明顶栏与页面叠加后的颜色决定状态栏图标明暗', (tester) async {
     const bar = AppBar(
       style: Style(bgColor: Color(0x22000000)),

@@ -2,6 +2,8 @@
 
 ## 顶栏、底栏与更多操作
 
+从 `package:core_widgets/base_widgets.dart` 导入 [Scaffold](../core_widgets/base_widgets/navigation#scaffold)，搭配 `M2AppBar` 和 `M2BottomTabBar`。页面自动读取 `M2Components` 的明暗底色。
+
 切换 Mail 和 Star，再从顶栏菜单返回收件箱。
 
 <flutter-preview name="m2Navigation" expanded>

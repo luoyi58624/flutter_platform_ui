@@ -11,15 +11,16 @@ void main() {
   const header = SizedBox(height: 56);
   const footer = SizedBox(height: 48);
   const body = SizedBox.expand();
-  const padding = EdgeInsets.only(top: 24, bottom: 12);
+  const EdgeInsets padding = .only(top: 24, bottom: 12);
+  const EdgeInsets allSides = .fromLTRB(8, 24, 16, 12);
 
-  Widget page(Scaffold scaffold, {double keyboard = 0}) => Directionality(
+  Widget page(Scaffold scaffold, {double keyboard = 0, EdgeInsets insets = padding}) => Directionality(
     textDirection: .ltr,
     child: MediaQuery(
-      data: MediaQueryData(
-        padding: padding,
-        viewPadding: padding,
-        viewInsets: EdgeInsets.only(bottom: keyboard),
+      data: .new(
+        padding: insets,
+        viewPadding: insets,
+        viewInsets: .only(bottom: keyboard),
       ),
       child: TestFrame(
         alignment: .topLeft,
@@ -27,6 +28,87 @@ void main() {
       ),
     ),
   );
+
+  testWidgets('默认避让四边，关闭后恢复安全区信息且不重新挂载正文', (tester) async {
+    final target = find.byWidget(body);
+    await tester.pumpWidget(page(.new(body: body), insets: allSides));
+    final element = tester.element(target);
+    expect(tester.getRect(target), const Rect.fromLTRB(8, 24, 304, 468));
+    expect(MediaQuery.paddingOf(element), EdgeInsets.zero);
+    expect(MediaQuery.viewPaddingOf(element), EdgeInsets.zero);
+
+    await tester.pumpWidget(page(.new(body: body, safeArea: false), insets: allSides));
+    expect(tester.element(target), same(element));
+    expect(tester.getRect(target), const Rect.fromLTRB(0, 0, 320, 480));
+    expect(MediaQuery.paddingOf(element), allSides);
+    expect(MediaQuery.viewPaddingOf(element), allSides);
+  });
+
+  testWidgets('顶栏和底栏只接管所在边，正文嵌套 SafeArea 不重复留白', (tester) async {
+    final target = find.byWidget(body);
+    final bar = AppBar(child: header);
+    await tester.pumpWidget(
+      page(
+        .new(appBar: bar, body: body),
+        insets: allSides,
+      ),
+    );
+    expect(tester.getRect(find.byWidget(bar)), const Rect.fromLTRB(0, 0, 320, 80));
+    expect(tester.getRect(target), const Rect.fromLTRB(8, 80, 304, 468));
+    expect(MediaQuery.paddingOf(tester.element(target)), EdgeInsets.zero);
+
+    await tester.pumpWidget(
+      page(
+        .new(appBar: bar, body: body, safeArea: false),
+        insets: allSides,
+      ),
+    );
+    expect(tester.getRect(target), const Rect.fromLTRB(0, 80, 320, 480));
+    expect(MediaQuery.paddingOf(tester.element(target)), allSides.copyWith(top: 0));
+
+    final nested = SafeArea(child: body);
+    await tester.pumpWidget(
+      page(
+        .new(body: nested, footer: footer),
+        insets: allSides,
+      ),
+    );
+    expect(tester.getRect(find.byWidget(nested)), const Rect.fromLTRB(8, 24, 304, 432));
+    expect(tester.getRect(target), const Rect.fromLTRB(8, 24, 304, 432));
+    expect(MediaQuery.paddingOf(tester.element(find.byWidget(footer))), allSides);
+  });
+
+  testWidgets('首个 Div 使用默认底色，页面跟随上层 bgColor 变化并允许显式覆盖', (tester) async {
+    Color? background() => tester.renderObject<RenderDiv>(find.byType(Scaffold)).committedResolvedStyle.box.bgColor;
+    final screen = page(.new(body: body));
+    await tester.pumpWidget(screen);
+    expect(background(), TokenExt.lightColors[Tokens.bgColor]);
+
+    for (final color in const <Color>[.new(0xff314159), .new(0xfffefefe)]) {
+      await tester.pumpWidget(
+        Div(
+          style: .new(vars: {Tokens.bgColor: color}),
+          child: screen,
+        ),
+      );
+      expect(background(), color);
+      expect(Scaffold.of(tester.element(find.byWidget(body))).style.bgColor, color);
+    }
+
+    const explicit = Color(0x00000000);
+    await tester.pumpWidget(
+      Div(
+        style: .new(vars: {Tokens.bgColor: const Color(0xff314159)}),
+        child: page(
+          .new(
+            style: .new(bgColor: explicit),
+            body: body,
+          ),
+        ),
+      ),
+    );
+    expect(background(), explicit);
+  });
 
   testWidgets('无需组件预设，顶栏和底栏按自身高度布局，各区域共享页面背景', (tester) async {
     const background = Color(0xff213547);
@@ -146,13 +228,15 @@ void main() {
 
   testWidgets('键盘与底栏重叠只避让一次，底栏始终贴底', (tester) async {
     for (final resize in [true, false]) {
-      await tester.pumpWidget(
-        page(Scaffold(body: body, footer: footer, resizeToAvoidBottomInset: resize), keyboard: 180),
-      );
-      final target = find.byWidget(body);
-      expect(tester.getSize(target).height, resize ? 300 : 432);
-      expect(MediaQuery.viewInsetsOf(tester.element(target)).bottom, resize ? 0 : 180);
-      expect(tester.getRect(find.byWidget(footer)).bottom, 480);
+      for (final safe in [true, false]) {
+        await tester.pumpWidget(
+          page(.new(body: body, footer: footer, safeArea: safe, resizeToAvoidBottomInset: resize), keyboard: 180),
+        );
+        final target = find.byWidget(body);
+        expect(tester.getRect(target), Rect.fromLTRB(0, safe ? 24 : 0, 320, resize ? 300 : 432));
+        expect(MediaQuery.viewInsetsOf(tester.element(target)).bottom, resize ? 0 : 180);
+        expect(tester.getRect(find.byWidget(footer)).bottom, 480);
+      }
     }
   });
 }

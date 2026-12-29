@@ -113,7 +113,6 @@ export 'src/app/components.dart' show M2Components, M2SelectionStyle, M2Scrollba
 export 'src/app/root.dart' show Material2Root;
 export 'src/selection/menus.dart' show MaterialSelectionMenus;
 export 'src/components/basic/divider.dart' show M2Divider;
-export 'src/components/layout/scaffold.dart' show M2Scaffold;
 export 'src/components/groups.dart' show M2CheckboxGroup, M2RadioGroup, M2TagGroup, M2ListGroup;
 export 'src/components/form/form.dart' show M2Form, M2FormState;
 export 'src/components/overlays/context_menu.dart' show M2ContextMenu;

@@ -27,52 +27,50 @@ class HomePage extends StatelessWidget {
         ),
         child: AppBar.buildToolbar(context, title: 'Base UI', centerTitle: true),
       ),
-      body: SafeArea(
-        child: Center(
-          child: SizedBox(
-            width: 640,
-            child: Scroll(
-              padding: const .all(16),
-              spacing: 16,
-              children: [
-                MobileSettingGroup([
-                  MobileSettingTile(
-                    title: '打开测试页面',
-                    value: wide ? AppShortcuts.openTestKey.label : null,
-                    onTap: onOpenTestPage,
-                  ),
-                  tile('大肥鱼 UI', '/dafeiyu-ui', 'Div · 基础组件'),
-                  tile('鹈鹕骑车', '/pelican-bike', 'Div · SVG · 动画'),
-                  tile('Div 粒子压测', '/div-particles', '共享运动 · 三种绘制'),
-                  tile('IDE 面板', '/ide', 'Div · Split Pane'),
-                  tile('按钮', '/button', 'Button'),
-                  tile('右键菜单', '/context-menu', 'ContextMenu'),
-                ]),
-                MobileSettingGroup([
-                  tile('抽屉', '/drawer', 'Drawer.show'),
-                  tile('长文本选中', '/selection', 'DocsSelection'),
-                  tile('虚拟滚动 - 文本选中', '/virtual-selection', 'VirtualList.builder'),
-                  tile('RenderBox 事件', '/event', 'Event · EventEngin'),
-                ]),
-                MobileSettingGroup([
-                  tile('Style 过渡', '/starting', 'starting · transition · Overlay'),
-                  tile('下拉刷新', '/refresh', 'Scroll · Refresher'),
-                  tile('富文本', '/rich-text', 'Text'),
-                ]),
-                MobileSettingGroup([
-                  tile('编辑器', '/editor', 'Editable'),
-                  tile('大文本编辑器', '/large-editor', 'SegmentEditable · SegmentDocument'),
-                  tile('输入框', '/input', 'Input · InputNumber'),
-                  tile('单选框', '/radio', 'Radio · RadioGroup'),
-                ]),
-                MobileSettingGroup([
-                  tile('复选框', '/checkbox', 'Checkbox · CheckboxGroup'),
-                  tile('开关', '/switch', 'Switch'),
-                  tile('滑块', '/slider', 'Slider · Slider.range'),
-                  tile('标签', '/tag', 'Tag · TagGroup'),
-                ]),
-              ],
-            ),
+      body: Center(
+        child: SizedBox(
+          width: 640,
+          child: Scroll(
+            padding: const .all(16),
+            spacing: 16,
+            children: [
+              MobileSettingGroup([
+                MobileSettingTile(
+                  title: '打开测试页面',
+                  value: wide ? AppShortcuts.openTestKey.label : null,
+                  onTap: onOpenTestPage,
+                ),
+                tile('大肥鱼 UI', '/dafeiyu-ui', 'Div · 基础组件'),
+                tile('鹈鹕骑车', '/pelican-bike', 'Div · SVG · 动画'),
+                tile('Div 粒子压测', '/div-particles', '共享运动 · 三种绘制'),
+                tile('IDE 面板', '/ide', 'Div · Split Pane'),
+                tile('按钮', '/button', 'Button'),
+                tile('右键菜单', '/context-menu', 'ContextMenu'),
+              ]),
+              MobileSettingGroup([
+                tile('抽屉', '/drawer', 'Drawer.show'),
+                tile('长文本选中', '/selection', 'DocsSelection'),
+                tile('虚拟滚动 - 文本选中', '/virtual-selection', 'VirtualList.builder'),
+                tile('RenderBox 事件', '/event', 'Event · EventEngin'),
+              ]),
+              MobileSettingGroup([
+                tile('Style 过渡', '/starting', 'starting · transition · Overlay'),
+                tile('下拉刷新', '/refresh', 'Scroll · Refresher'),
+                tile('富文本', '/rich-text', 'Text'),
+              ]),
+              MobileSettingGroup([
+                tile('编辑器', '/editor', 'Editable'),
+                tile('大文本编辑器', '/large-editor', 'SegmentEditable · SegmentDocument'),
+                tile('输入框', '/input', 'Input · InputNumber'),
+                tile('单选框', '/radio', 'Radio · RadioGroup'),
+              ]),
+              MobileSettingGroup([
+                tile('复选框', '/checkbox', 'Checkbox · CheckboxGroup'),
+                tile('开关', '/switch', 'Switch'),
+                tile('滑块', '/slider', 'Slider · Slider.range'),
+                tile('标签', '/tag', 'Tag · TagGroup'),
+              ]),
+            ],
           ),
         ),
       ),

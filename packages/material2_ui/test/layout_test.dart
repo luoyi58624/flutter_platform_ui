@@ -84,7 +84,7 @@ void main() {
     }
   });
 
-  testWidgets('顶栏复用基础状态栏和安全区，状态栏深色遮罩不占额外高度', (tester) async {
+  testWidgets('基础页面使用 M2 明暗底色，顶栏遮罩不占额外高度', (tester) async {
     for (final mode in Brightness.values) {
       await tester.pumpWidget(
         page(
@@ -92,6 +92,8 @@ void main() {
           mode: mode,
         ),
       );
+      final surface = tester.renderObject<RenderDiv>(find.byType(Scaffold)).committedResolvedStyle.box;
+      expect(surface.bgColor, mode == .dark ? const Color(0xff181818) : const Color(0xfff5f5f5));
       final style = tester.widget<AppBar>(bar).style!;
       expect(style.bgColor, mode == .dark ? const Color(0xff252525) : const Color(0xff6200ee));
       expect(style.color, const Color(0xffffffff));

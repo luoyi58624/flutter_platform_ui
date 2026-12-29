@@ -19,7 +19,7 @@ Flutter 组件工作仓库。组件和示例在各自目录内测试，性能基
 
 ## 应用入口
 
-使用成品控件时，在 `WidgetsApp.builder` 的导航子树外放置 `ComponentProvider`，传入 `const M2Components()` 或 `WinComponents(win7: useAero)`。只需依赖对应的成品包，不要再导入基础控件。
+使用成品控件时，在 `WidgetsApp.builder` 的导航子树外放置 `ComponentProvider`，传入 `const M2Components()` 或 `WinComponents(win7: useAero)`。页面布局直接使用 `package:core_widgets/base_widgets.dart` 中的 `Scaffold`，背景色跟随预设的 `Tokens.bgColor`。
 
 - [Material 2 画廊](packages/material2_ui/example/README.md)：32 个示例，支持暗色、窄屏和 RTL。
 - [Windows 桌面](packages/win_ui/example/README.md)：在同一个工作区试用开始菜单、设置、文件资源管理器和任务管理器。

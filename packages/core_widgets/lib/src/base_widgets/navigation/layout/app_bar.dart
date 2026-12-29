@@ -146,7 +146,7 @@ class _AppBarState extends State<AppBar> {
 
     // 只在管理系统栏时订阅页面底色。状态栏按页面、工具栏、渐变首色和遮罩的绘制顺序合成。
     var background = ThemeModeProvider.isDark(context) ? const Color(0xff000000) : const Color(0xffffffff);
-    final page = Scaffold.maybeOf(context)?.state.widget.style?.resolveEnvironment(context);
+    final page = Scaffold.maybeOf(context)?.style.resolveEnvironment(context);
     if (page?.bgColor case final color?) background = Color.alphaBlend(color, background);
     if (style.bgColor case final color?) background = Color.alphaBlend(color, background);
     if (style.gradient case final gradient?) background = Color.alphaBlend(gradient.colors.first, background);

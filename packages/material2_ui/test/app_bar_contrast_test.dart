@@ -1,6 +1,6 @@
 import 'dart:ui' as ui;
 
-import 'package:core_widgets/base_widgets.dart' show AppBar;
+import 'package:core_widgets/base_widgets.dart' show AppBar, Scaffold;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
@@ -42,8 +42,8 @@ void main() {
               M2IconButton: ?buttonTheme,
             },
           ),
-          child: M2Scaffold(
-            style: Style(bgColor: page),
+          child: Scaffold(
+            style: .new(bgColor: page),
             appBar: M2AppBar(
               themeData: M2AppBarThemeData(style: bar, elevation: 0),
               ignoreStatusBar: true,

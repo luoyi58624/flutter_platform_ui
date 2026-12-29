@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:core_widgets/base_widgets.dart' show Scaffold;
 import 'package:flutter/gestures.dart' show GestureBinding, PointerMoveEvent;
 import 'package:flutter/physics.dart' show FrictionSimulation;
 
@@ -51,7 +52,7 @@ class _DragComparisonPageState extends State<DragComparisonPage> with SingleTick
   @override
   Widget build(BuildContext context) {
     final system = GestureBinding.instance.resamplingEnabled;
-    return M2Scaffold(
+    return Scaffold(
       appBar: M2AppBar(
         title: system ? '系统重采样已开启' : '拖拽重采样',
         actions: [
@@ -68,7 +69,7 @@ class _DragComparisonPageState extends State<DragComparisonPage> with SingleTick
           ),
         ],
       ),
-      body: SafeArea(top: false, child: LayoutBuilder(builder: _buildArea)),
+      body: LayoutBuilder(builder: _buildArea),
     );
   }
 

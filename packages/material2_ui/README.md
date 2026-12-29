@@ -1,6 +1,6 @@
 # material2_ui
 
-应用只需依赖本包并导入 `package:material2_ui/material2_ui.dart` 和用到的 Flutter SDK 类型。安装 `M2Components` 后直接使用 **M2Button、M2Input**；不需要导入基础组件，也不用在预设里注册控件构造器。
+从 `package:material2_ui/material2_ui.dart` 导入 Material 2 组件。安装 `M2Components` 后直接使用 **M2Button、M2Input**，不用在预设里注册控件构造器。
 
 [33 个交互示例与截图](example/README.md) · [只用公开入口的实测](test/public_api_test.dart) · [基础层职责与迁移对照](../../docs/plans/ui-packages/material2-base-audit.md)
 
@@ -35,7 +35,8 @@ void main() {
 
 ## 使用哪些类型
 
-- 操作与布局：M2Button、M2ButtonGroup、M2IconButton、M2Card、M2Scaffold、M2AppBar、M2Tabs、M2BottomTabBar。按钮的禁用、焦点、键盘和读屏继续由基础控件处理。
+- 页面布局：从 `package:core_widgets/base_widgets.dart` 导入 `Scaffold`，搭配 `M2AppBar`、`M2Tabs`、`M2BottomTabBar`。页面默认使用 `M2Components` 提供的明暗底色并避让剩余安全区。
+- 操作与卡片：M2Button、M2ButtonGroup、M2IconButton、M2Card。按钮的禁用、焦点、键盘和读屏继续由基础控件处理。
 - 按钮加载时仍保留原有尺寸和读屏名称。默认进度环沿用禁用图标色，叠在实际卡面上不足 3:1 时才调整；显式的 `style.iconColor`、`style.onDisabled.iconColor` 优先。普通禁用文字及图标不变。
 - `M2RadioGroup<T>` 中用 `M2Radio<T>(value: ..., label: ...)`，或直接用同类型标签作值。Tab 进入已选项（不可用时进入首个可遍历项），方向键按布局顺序循环改选，空格激活。可取消组设 `required: false`；组外的独立开关用 `M2Radio<bool>.toggle`。见[对话框示例](example/lib/src/examples/dialog.dart)。
 - 表单：M2Form、M2FormItem、M2Input、M2Input.textarea、M2InputNumber、M2Select / M2Select.multi、M2Picker、M2DatePicker、M2TimePicker、M2Slider、M2Radio、M2Checkbox、M2Switch / M2Switch.tile。

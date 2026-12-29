@@ -103,7 +103,7 @@ class const M2AppBar({
   /// 仅半透明顶栏订阅页面。独立嵌入其他容器时，沿用最近容器的合成底色。
   static Color _backdrop(BuildContext context, StyleContext vars) {
     final scope = Scaffold.maybeOf(context);
-    final page = scope?.inAppBar == true ? scope!.state.widget.style?.resolveEnvironment(context).bgColor : null;
+    final page = scope?.inAppBar == true ? scope!.style.resolveEnvironment(context).bgColor : null;
     return page == null ? vars.currentBgColor : Color.alphaBlend(page, vars.currentBgColor);
   }
 }
