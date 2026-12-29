@@ -17,7 +17,7 @@ void main() {
           child: Scroll(
             key: controller,
             onRefresh: onRefresh,
-            refresher: IosRefresher(triggerExtent: 100),
+            refresher: const IosRefresher(triggerExtent: 100),
             children: [
               VirtualList(
                 children: [

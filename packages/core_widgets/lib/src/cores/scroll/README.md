@@ -77,7 +77,7 @@ Windows 的[平滑滚轮](internal/smooth_pointer_scroll.dart)只在帧尾把静
 
 `ComponentProvider` 的 `scrollbarBuilder` 与 `refresherBuilder` 提供默认实现，每个视口可以单独覆盖。滚动条构建器可返回 `const NoScrollbar()` 关闭滚动条。直接传入 `onRefresh` 即可启用平台刷新器。
 
-设置 `onRefresh` 后，可用 `state.refresh()` 主动刷新，`state.closeRefresh()` 只收起指示器，不取消请求。也可以从 `ComponentProvider.of(context).refresherBuilder(context)` 获取预设或自行创建刷新器，传给 `Scroll.refresher`，在同一个实例上调用 `show()`、`close()`。一个刷新器同时只能绑定一个列表。见[按钮与下拉刷新示例](../../../../../../docs/lib/examples/scroll/refresh.dart)。
+设置 `onRefresh` 后，`state.showRefresh()` 主动刷新，同一次请求共享一个 Future。`state.closeRefresh()` 只提前收起指示器，不取消请求。不同滚动区可以同时共用一个 `Refresher` 外观配置；手势、请求、动画和关闭均由各自的 State 管理。见[按钮与下拉刷新示例](../../../../../../docs/lib/examples/scroll/refresh.dart)。
 
 ## 滚动条
 

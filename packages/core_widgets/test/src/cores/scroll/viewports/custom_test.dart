@@ -697,7 +697,7 @@ void main() {
     testWidgets('程序刷新确实挂载到自定义窗口，请求不重复，占位只计一次 ios=$ios', (tester) async {
       final done = Completer<void>();
       var calls = 0;
-      final Refresher refresher = ios ? IosRefresher() : AndroidRefresher();
+      final Refresher refresher = ios ? const IosRefresher() : const AndroidRefresher();
       await tester.pumpWidget(
         host(
           custom(
@@ -711,8 +711,8 @@ void main() {
       );
       final state = key.currentState!;
       final start = screen(tester);
-      final request = state.refresh();
-      expect(state.refresh(), same(request));
+      final request = state.showRefresh();
+      expect(state.showRefresh(), same(request));
       await tester.pump();
       await tester.pump(const .new(seconds: 1));
       expect(calls, 1);
@@ -732,12 +732,12 @@ void main() {
     final first = Completer<void>(), late = Completer<void>();
     var calls = 0;
     Future<void> request() => ++calls == 1 ? first.future : late.future;
-    final ios = IosRefresher(), android = AndroidRefresher();
+    const ios = IosRefresher(), android = AndroidRefresher();
     await tester.pumpWidget(
       host(Scroll(key: key, refresher: ios, onRefresh: request, children: const [SizedBox(height: 1800)])),
     );
     final state = key.currentState!;
-    final pending = state.refresh();
+    final pending = state.showRefresh();
     await tester.pump();
     await tester.pump(const .new(seconds: 1));
     expect(state.maxScrollExtent, 1300 + ios.refreshingExtent);
@@ -746,22 +746,22 @@ void main() {
     await tester.pumpWidget(
       host(Scroll.single(key: key, refresher: ios, onRefresh: request, child: const SizedBox(height: 1800))),
     );
-    expect(state.refresh(), same(pending));
+    expect(state.showRefresh(), same(pending));
     expect(state.maxScrollExtent, 1300 + ios.refreshingExtent);
     expect(state.offset, 120);
     await tester.pumpWidget(host(custom(onRefresh: request, refresher: android)));
-    expect(state.refresh(), same(pending));
+    expect(state.showRefresh(), same(pending));
     expect(calls, 1);
     expect(state.maxScrollExtent, 1300);
     expect(state.offset, 120 - ios.refreshingExtent);
     state.closeRefresh();
     await tester.pumpAndSettle();
-    final next = state.refresh();
+    final next = state.showRefresh();
     expect(calls, 2);
     first.complete();
     await tester.pump();
     await pending;
-    expect(state.refresh(), same(next));
+    expect(state.showRefresh(), same(next));
     await tester.pumpWidget(const SizedBox.shrink());
     late.complete();
     await tester.pump();

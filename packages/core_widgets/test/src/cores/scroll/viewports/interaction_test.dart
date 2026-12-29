@@ -378,7 +378,7 @@ void main() {
           host(
             page(
               both: false,
-              refresher: ios ? IosRefresher(triggerExtent: 100) : AndroidRefresher(),
+              refresher: ios ? const IosRefresher(triggerExtent: 100) : const AndroidRefresher(),
               onRefresh: () async {
                 calls++;
               },

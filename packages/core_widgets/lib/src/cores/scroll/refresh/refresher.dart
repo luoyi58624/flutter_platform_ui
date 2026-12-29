@@ -1,6 +1,6 @@
 part of '../scroll.dart';
 
-/// 为每个列表创建独立刷新器。由 [Scroll] 调用时，可通过 [Scroll.maybeOf] 读取本层滚动位置。
+/// 选择可共享的刷新配置。由 [Scroll] 调用时，可通过 [Scroll.maybeOf] 读取本层滚动位置。
 typedef RefresherBuilder = Refresher Function(BuildContext context);
 
 /// 下拉刷新状态；未激活时使用 null。
@@ -52,44 +52,22 @@ class RefreshSnapshot {
   int get hashCode => Object.hash(status, pulledExtent, triggerExtent);
 }
 
-/// 下拉刷新器的抽象基类。子类定义触发距离并实现 [buildIndicator]。
+/// 下拉刷新配置。子类定义触发距离并实现 [buildIndicator]。
 ///
-/// 默认由 [Components.refresherBuilder] 根据平台创建具体实现。
-/// 一个实例同时只能绑定一个启用了 [Scroll.onRefresh] 的列表。
-/// 请求和动画由视口管理，更换实例不会重启请求，卸载后自动解绑，无需手动释放。
+/// 默认由 [Components.refresherBuilder] 按平台选择。同一配置可以供多个列表共用，
+/// 每个 [ScrollState] 独立管理手势、请求、快照和动画。更换配置不会重启在途请求。
+/// 主动刷新和提前收起分别使用 [ScrollState.showRefresh] 和 [ScrollState.closeRefresh]。
+@immutable
 abstract class Refresher {
   /// 供子类初始化。需要为指示器让出空间时，设置 [movesContent] 为 true。
-  Refresher({this.movesContent = false});
-
-  _RefreshMotion? _motion;
-
-  /// 触发 [Scroll.onRefresh]，等待本次刷新结束，不等待完成提示和收起动画。
-  ///
-  /// 刷新中重复调用返回同一 Future，回调异常原样传递给调用方。
-  /// 未绑定或当前无法触发时立即完成。
-  Future<void> show() => _motion?.show() ?? .value();
-
-  /// 提前收起指示器，不取消已发出的请求。未绑定时无操作。
-  void close() => _motion?.close();
-
-  /// 操作只能指向一个视口，避免实例被第二个列表静默接管。
-  void _attach(_RefreshMotion motion) {
-    if (_motion != null && !identical(_motion, motion)) {
-      throw StateError('一个 Refresher 不能同时绑定多个列表，请为每个列表创建独立实例');
-    }
-    _motion = motion;
-  }
-
-  void _detach(_RefreshMotion motion) {
-    if (identical(_motion, motion)) _motion = null;
-  }
+  const Refresher({this.movesContent = false});
 
   /// 下拉时内容是否让出刷新间隙。
   ///
   /// true 时指示器画在间隙里、位于内容之下，回位由弹簧驱动；false 时指示器悬浮在内容之上，内容不动。
   final bool movesContent;
 
-  /// 松手触发刷新的拉出阈值，单位为逻辑像素。不大于 0 时不响应下拉或主动刷新。
+  /// 松手触发刷新的拉出阈值，单位为逻辑像素。仅有限正数响应下拉或主动刷新。
   double get triggerExtent;
 
   /// 刷新进行期间保留的拉出距离。

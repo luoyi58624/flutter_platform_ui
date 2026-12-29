@@ -104,12 +104,13 @@ class Components {
     };
   };
 
-  /// 按平台为每个列表创建独立刷新器。可通过 [ScrollState.refresh] 主动触发。
+  /// 按平台选择可共享的刷新配置。主动操作使用本层 [ScrollState.showRefresh] 和 [ScrollState.closeRefresh]。
   RefresherBuilder get refresherBuilder => (context) {
-    final behavior = ScrollConfiguration.of(context);
+    final host = context.widget is Builder ? Scroll.maybeOf(context) : null;
+    final behavior = host?.widget.scrollBehavior ?? ScrollConfiguration.of(context);
     return switch (behavior.getPlatform(context)) {
-      .android || .fuchsia => AndroidRefresher(),
-      _ => IosRefresher(),
+      .android || .fuchsia => const AndroidRefresher(),
+      _ => const IosRefresher(),
     };
   };
 }

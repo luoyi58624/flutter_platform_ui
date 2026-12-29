@@ -1,4 +1,4 @@
-import 'package:core_widgets/cores.dart' show ComponentProvider, Div, Scroll;
+import 'package:core_widgets/cores.dart' show Div, Scroll, ScrollState;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_hooks/flutter_hooks.dart'
     show HookWidget, useMemoized, useState;
@@ -9,10 +9,7 @@ class const ScrollRefresh({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
     // #region refresh
-    final components = ComponentProvider.of(context);
-    final refresher = useMemoized(() => components.refresherBuilder(context), [
-      components,
-    ]);
+    final key = useMemoized(GlobalKey<ScrollState>.new);
     final count = useState(0);
 
     Future<void> update() async {
@@ -25,12 +22,12 @@ class const ScrollRefresh({super.key}) extends HookWidget {
       mainAxisSize: .min,
       spacing: 12,
       children: [
-        Jump(label: 'Refresh', run: refresher.show),
         // #region usage
+        Jump(label: 'Refresh', run: () => key.currentState?.showRefresh()),
         SizedBox(
           height: 176,
           child: Scroll(
-            refresher: refresher,
+            key: key,
             onRefresh: update,
             spacing: 6,
             children: <Widget>[

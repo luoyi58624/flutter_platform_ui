@@ -2,7 +2,9 @@
 
 ## 下拉刷新 {#refresh}
 
-在顶部下拉松手，或者点 Refresh。两种操作共用同一个刷新器。设置 `onRefresh` 后，也可以直接调用 `state.refresh()` 触发刷新；`state.closeRefresh()` 只收起提示，不取消请求。
+在顶部下拉松手，或者点 Refresh。设置 `onRefresh` 即可使用平台默认指示器。示例用稳定的 `GlobalKey<ScrollState>` 找到列表，按钮调用 `state.showRefresh()`。刷新中再次点击会拿到同一个 Future，不会重复请求。
+
+`state.closeRefresh()` 只收起指示器，不会取消业务请求。收起后可以再次刷新，旧请求的结果仍交给原调用方，不影响新指示器。若要自定义外观，将 `const AndroidRefresher()` 或 `const IosRefresher()` 传给 `refresher`。多个列表可以共用这份配置，各自的手势、动画和请求相互独立。
 
 <flutter-preview name="scrollRefresh" expanded>
 

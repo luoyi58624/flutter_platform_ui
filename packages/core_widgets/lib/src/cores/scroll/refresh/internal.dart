@@ -4,9 +4,10 @@ part of '../scroll.dart';
 ///
 /// 位移使用协作链的手指方向：正值朝滚动起点外侧拉出，负值收回。
 final class _RefreshMotion extends NestedScrollParent {
-  _RefreshMotion(this.position, this.refresher, this.onRefresh)
+  _RefreshMotion(this.position, this.refresher, this._onRefresh)
     : _settle = AnimationController.unbounded(vsync: position.vsync) {
     _settle.addListener(() {
+      if (_settling == null) return;
       _pulled = math.max(0.0, _settle.value);
       _publish();
     });
@@ -25,16 +26,45 @@ final class _RefreshMotion extends NestedScrollParent {
 
   final ScrollHostPosition position;
   Refresher refresher;
-  Future<void> Function() onRefresh;
+  Future<void> Function()? _onRefresh;
+  _RenderBoxRefresh? _indicator;
 
   final AnimationController _settle;
+  TickerFuture? _settling;
   Timer? _finishHold;
   Completer<void>? _request;
   RefreshIndicatorStatus? _status;
   double _pulled = 0;
 
-  // 刷新器变化在下一次状态变化时进入快照。
   late final _snapshot = ValueNotifier(_compose());
+
+  /// 切换预设不更换快照、请求或动画。构建阶段不能通知尚未卸载的旧指示器。
+  void update(Refresher config, Future<void> Function() callback) {
+    _onRefresh = callback;
+    if (identical(refresher, config)) return;
+    final changed = refresher.triggerExtent != config.triggerExtent;
+    refresher = config;
+    if (!changed) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_onRefresh == null) return;
+      if (_pulling) {
+        if (!_ready) {
+          _cancelPull();
+          return;
+        }
+        _status = _pulled >= refresher.triggerExtent ? .armed : .drag;
+      }
+      _publish();
+    });
+  }
+
+  /// 仅有配置而尚未装入真实视口（或被外部装饰器撤下）时，不能发起请求。
+  bool get _ready =>
+      _indicator != null &&
+      position.hasDimensions &&
+      position.viewportDimension > 0 &&
+      refresher.triggerExtent.isFinite &&
+      refresher.triggerExtent > 0;
 
   /// 刷新指示器需要占出的真实滚动范围。
   double get gap => refresher.movesContent ? _pulled : 0;
@@ -50,7 +80,7 @@ final class _RefreshMotion extends NestedScrollParent {
   double onNestedPostScroll(double unconsumed, ScrollDeltaSource source) {
     // 只有手指拖动能拉出刷新，惯性撞到边界不算；刷新进行中多余的位移交还正文物理。
     final idle = _status == null || _status == .canceled;
-    if (unconsumed <= 0 || source != .touchDrag || refresher.triggerExtent <= 0 || !(idle || _pulling)) {
+    if (unconsumed <= 0 || source != .touchDrag || !_ready || !(idle || _pulling)) {
       return 0;
     }
     _dragTo(_pulledAfter(unconsumed));
@@ -69,7 +99,7 @@ final class _RefreshMotion extends NestedScrollParent {
   @override
   double onNestedPreFling(double velocity) {
     if (!_pulling) return velocity;
-    if (_status == .armed) {
+    if (_status == .armed && _ready) {
       unawaited(_startRefresh(byGesture: true));
     } else {
       _cancelPull();
@@ -97,6 +127,7 @@ final class _RefreshMotion extends NestedScrollParent {
 
   /// 手指直接决定拉距：状态随距离在未激活、drag、armed 之间切换。
   void _dragTo(double pulled) {
+    _settling = null;
     _settle.stop();
     _pulled = math.max(0.0, pulled);
     _status = _pulled <= precisionErrorTolerance
@@ -114,13 +145,14 @@ final class _RefreshMotion extends NestedScrollParent {
   }
 
   Future<void> _startRefresh({required bool byGesture}) {
-    if (byGesture && refresher.hapticOnTrigger) HapticFeedback.mediumImpact();
-    _status = .refresh;
     // 先登记任务，再触发动画和回调，保证同步重入也能拿到同一 Future。
+    final callback = _onRefresh!;
     final request = _request = Completer<void>();
+    _status = .refresh;
+    if (byGesture && refresher.hapticOnTrigger) HapticFeedback.mediumImpact();
     final waitForDocking = !refresher.movesContent;
     final docking = _settleTo(refresher.refreshingExtent);
-    final result = Future<void>.sync(onRefresh).whenComplete(() async {
+    final result = Future<void>.sync(callback).whenComplete(() async {
       if (!identical(_request, request)) return;
       // 悬浮指示器进入完成态会直接画在停靠位，因此快速刷新也要先播完停靠动画。
       if (waitForDocking) {
@@ -133,9 +165,9 @@ final class _RefreshMotion extends NestedScrollParent {
       if (!identical(_request, request)) return;
       _request = null;
       _status = .done;
-      _publish();
       // 完成视觉先停留 finishDelay，再收起。
       _finishHold = Timer(refresher.finishDelay, () => _settleTo(0, finishing: true));
+      _publish();
     });
     request.complete(result);
     return request.future;
@@ -143,6 +175,8 @@ final class _RefreshMotion extends NestedScrollParent {
 
   /// 把拉距送到 [target]；回到 0 后回到未激活。
   TickerFuture _settleTo(double target, {bool finishing = false}) {
+    // 重设起点会同步触发监听；等新动画登记完再发布，以便监听中 close 也能正确接管。
+    _settling = null;
     _settle.value = _pulled;
     final run = refresher.movesContent
         ? _settle.animateWith(SpringSimulation(_settleSpring, _pulled, target, 0))
@@ -151,12 +185,16 @@ final class _RefreshMotion extends NestedScrollParent {
             duration: finishing ? _finishDuration : _dockDuration,
             curve: finishing ? _finishCurve : _dockCurve,
           );
-    // 被新的拖动打断时这个 Future 不会完成，状态交给打断它的一方。
+    // 动画可能已完成、但此回调尚未运行。不能用旧终点覆盖后来的拖动或收起。
+    _settling = run;
     run.then((_) {
+      if (_settling != run) return;
+      _settling = null;
       _pulled = target;
-      if (target == 0) _status = null;
+      if (target == 0 && _status != .refresh) _status = null;
       _publish();
     });
+    _publish();
     return run;
   }
 
@@ -164,10 +202,13 @@ final class _RefreshMotion extends NestedScrollParent {
 
   void _publish() => _snapshot.value = _compose();
 
+  /// 仅由 ScrollState 在禁用或卸载时释放。旧 Future 仍向原调用方报告结果。
   void dispose() {
-    // 置空状态让仍在进行的 onRefresh 完成后不再回写。
+    _onRefresh = null;
     _status = null;
     _request = null;
+    _settling = null;
+    _indicator?._unsubscribe();
     _finishHold?.cancel();
     _settle.dispose();
     _snapshot.dispose();
@@ -178,10 +219,10 @@ final class _RefreshMotion extends NestedScrollParent {
   Future<void> show() {
     final request = _request;
     if (request != null) return request.future;
-    if (_status == null && refresher.triggerExtent > 0) {
+    if (_status == null && _ready) {
       return _startRefresh(byGesture: false);
     }
-    return Future<void>.value();
+    return .value();
   }
 
   void close() {
@@ -194,77 +235,18 @@ final class _RefreshMotion extends NestedScrollParent {
 }
 
 /// 三种视口共用的刷新指示器，只在启用下拉刷新时挂载。
-final class _ScrollRefresh extends RenderObjectWidget {
-  const _ScrollRefresh({required this.motion, required this.refresher});
+final class _ScrollRefresh extends SingleChildRenderObjectWidget {
+  _ScrollRefresh({required this.motion})
+    : super(child: Builder(builder: (context) => motion.refresher.buildIndicator(context, motion.snapshot)));
 
   final _RefreshMotion motion;
-  final Refresher refresher;
 
   @override
-  RenderObjectElement createElement() => _RefreshElement(this);
-
-  @override
-  _RenderBoxRefresh createRenderObject(BuildContext context) => .new(motion)..refresher = refresher;
+  _RenderBoxRefresh createRenderObject(BuildContext context) => .new(motion);
 
   @override
   void updateRenderObject(BuildContext context, _RenderBoxRefresh renderObject) {
-    renderObject.refresher = refresher;
-  }
-}
-
-/// 指示器依赖刷新状态，在渲染对象创建后直接挂载为唯一子节点。
-final class _RefreshElement extends RenderObjectElement {
-  _RefreshElement(_ScrollRefresh super.widget);
-
-  Element? _indicator;
-
-  @override
-  _RenderBoxRefresh get renderObject => super.renderObject as _RenderBoxRefresh;
-
-  void _buildIndicator() {
-    final motion = renderObject._motion;
-    _indicator = updateChild(_indicator, motion.refresher.buildIndicator(this, motion.snapshot), null);
-  }
-
-  @override
-  void mount(Element? parent, Object? newSlot) {
-    super.mount(parent, newSlot);
-    _buildIndicator();
-  }
-
-  @override
-  void update(_ScrollRefresh newWidget) {
-    super.update(newWidget);
-    _buildIndicator();
-  }
-
-  @override
-  void performRebuild() {
-    super.performRebuild();
-    _buildIndicator();
-  }
-
-  @override
-  void visitChildren(ElementVisitor visitor) {
-    if (_indicator != null) visitor(_indicator!);
-  }
-
-  @override
-  void forgetChild(Element child) {
-    assert(child == _indicator);
-    _indicator = null;
-    super.forgetChild(child);
-  }
-
-  @override
-  void insertRenderObjectChild(RenderObject child, Object? slot) => renderObject.child = child as RenderBox;
-
-  @override
-  void removeRenderObjectChild(RenderObject child, Object? slot) => renderObject.child = null;
-
-  @override
-  void moveRenderObjectChild(RenderObject child, Object? oldSlot, Object? newSlot) {
-    assert(false, '刷新指示器只有一个固定插槽');
+    renderObject.update(motion);
   }
 }
 
@@ -272,7 +254,7 @@ final class _RefreshElement extends RenderObjectElement {
 final class _RenderBoxRefresh extends RenderProxyBox implements RenderBoxRefresh {
   _RenderBoxRefresh(this._motion);
 
-  final _RefreshMotion _motion;
+  _RefreshMotion _motion;
   final _clip = LayerHandle<ClipRectLayer>();
 
   @override
@@ -284,16 +266,14 @@ final class _RenderBoxRefresh extends RenderProxyBox implements RenderBoxRefresh
   @override
   bool get active => _motion.active;
 
-  /// 换绑时只转交操作入口，保留同一份请求、动画和快照。
-  set refresher(Refresher value) {
-    final old = _motion.refresher;
-    if (identical(old, value)) return;
-    if (attached) {
-      value._attach(_motion);
-      old._detach(_motion);
+  /// 更换状态先退订旧协作链；仅切换指示器外观时也需重新核对正文间隙。
+  void update(_RefreshMotion motion) {
+    if (_motion != motion) {
+      _unsubscribe();
+      _motion = motion;
+      if (attached) _subscribe();
     }
-    if (value.movesContent != old.movesContent) parent?.markNeedsLayout();
-    _motion.refresher = value;
+    _handleMotion();
   }
 
   // 指示器铺满视口，约束是紧的。间隙变化需要直接通知使用它的父布局。
@@ -315,17 +295,28 @@ final class _RenderBoxRefresh extends RenderProxyBox implements RenderBoxRefresh
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
+    _subscribe();
+  }
+
+  /// 同帧移接时可能先挂新节点再卸旧节点。只有当前指示器能撤销这份订阅。
+  void _subscribe() {
+    if (_motion._onRefresh == null) return;
+    _motion._indicator?._unsubscribe();
+    _motion._indicator = this;
     _motion.position.addEdgeParticipant(_motion);
-    _motion.refresher._attach(_motion);
     _motion.snapshot.addListener(_handleMotion);
+  }
+
+  void _unsubscribe() {
+    if (_motion._indicator != this) return;
+    _motion._indicator = null;
+    _motion.position.removeEdgeParticipant(_motion);
+    _motion.snapshot.removeListener(_handleMotion);
   }
 
   @override
   void detach() {
-    // 同一帧替换列表时，新列表会在旧对象 dispose 前挂载。
-    _motion.refresher._detach(_motion);
-    _motion.position.removeEdgeParticipant(_motion);
-    _motion.snapshot.removeListener(_handleMotion);
+    _unsubscribe();
     super.detach();
   }
 

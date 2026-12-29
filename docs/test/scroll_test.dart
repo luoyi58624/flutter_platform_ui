@@ -147,11 +147,18 @@ void main() {
 
   testWidgets('手动刷新、下一页和页头协作各自可操作', (t) async {
     await show(t, 'scrollRefresh');
+    final state = t.state<ScrollState>(find.byType(Scroll));
+    expect(state.widget.refresher, isNull);
+    expect(state.widget.key, isA<GlobalKey<ScrollState>>());
     await t.tap(label('Refresh'));
     await t.pump();
+    final pending = state.showRefresh();
     await t.tap(label('Refresh'));
+    expect(state.showRefresh(), same(pending));
     await t.pump(const .new(seconds: 1));
     await t.pumpAndSettle();
+    await pending;
+    expect(t.state<ScrollState>(find.byType(Scroll)), same(state));
     expect(label('New post 1'), findsOneWidget);
     expect(label('New post 2'), findsNothing);
     await show(t, 'scrollPages');

@@ -230,7 +230,7 @@ void main() {
 
   for (final moves in [false, true]) {
     testWidgets('单盒刷新真实挂载，只有让位模式改变正文坐标和范围 moves=$moves', (tester) async {
-      final refresh = moves ? IosRefresher() : AndroidRefresher();
+      final refresh = moves ? const IosRefresher() : const AndroidRefresher();
       final task = Completer<void>();
       var calls = 0;
       await tester.pumpWidget(
@@ -247,7 +247,7 @@ void main() {
         ),
       );
       final scroll = state(tester);
-      final pending = scroll.refresh();
+      final pending = scroll.showRefresh();
       await tester.pump();
       await tester.pump(const .new(seconds: 1));
       final gap = moves ? refresh.refreshingExtent : 0.0;

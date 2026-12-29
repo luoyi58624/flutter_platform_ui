@@ -282,11 +282,11 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
     if (count > 0) _list(listKey)?.shift(index, -count);
   }
 
-  /// 触发当前刷新器；同一次请求共享 Future。
-  Future<void> refresh() => _refresh?.refresher.show() ?? .value();
+  /// 主动刷新当前视口。重复调用或与下拉重合时返回同一个请求 Future；未启用时安全完成。
+  Future<void> showRefresh() => _refresh?.show() ?? .value();
 
   /// 提前收起指示器，不取消业务请求。
-  void closeRefresh() => _refresh?.refresher.close();
+  void closeRefresh() => _refresh?.close();
 
   final _viewKey = GlobalKey();
 
@@ -586,8 +586,8 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
     if (widget.onRefresh case final callback?) {
       final refresher = widget.refresher ?? components.refresherBuilder(context);
       final motion = _refresh ??= _RefreshMotion(_main, refresher, callback);
-      motion.onRefresh = callback;
-      refresh = _ScrollRefresh(motion: motion, refresher: refresher);
+      motion.update(refresher, callback);
+      refresh = _ScrollRefresh(motion: motion);
     } else {
       _refresh?.dispose();
       _refresh = null;

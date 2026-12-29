@@ -257,7 +257,7 @@ void main() {
     await tester.pumpWidget(
       host(
         Scroll(
-          refresher: AndroidRefresher(),
+          refresher: const AndroidRefresher(),
           onRefresh: () {
             calls++;
             return task.future;
@@ -296,7 +296,7 @@ void main() {
   });
 
   testWidgets('iOS 单正文刷新独立占位，收起后恢复滚动范围', (tester) async {
-    final refresh = IosRefresher();
+    const refresh = IosRefresher();
     final task = Completer<void>();
     await tester.pumpWidget(
       host(
@@ -312,7 +312,7 @@ void main() {
         ),
       ),
     );
-    final result = refresh.show();
+    final result = controller.currentState!.showRefresh();
     await tester.pump();
     await tester.pump(const .new(seconds: 1));
     expect(tester.getTopLeft(body).dy, closeTo(refresh.refreshingExtent, .01));

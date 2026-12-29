@@ -209,7 +209,7 @@ class Scroll extends StatefulWidget {
   /// 下拉刷新回调。为 null 时不启用刷新，返回的 Future 完成后收起指示器。
   final Future<void> Function()? onRefresh;
 
-  /// 传入 [onRefresh] 后默认使用平台刷新器。可通过 [ScrollState.refresh] 主动刷新。
+  /// 可共享的刷新外观配置，默认使用平台预设。操作本视口请用 [ScrollState.showRefresh] 或 [ScrollState.closeRefresh]。
   /// 不传 [onRefresh] 时不绑定刷新器，也不读取刷新器预设。
   final Refresher? refresher;
 

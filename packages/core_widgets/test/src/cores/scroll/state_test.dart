@@ -207,7 +207,7 @@ void main() {
       host(
         Scroll(
           key: key,
-          refresher: AndroidRefresher(),
+          refresher: const AndroidRefresher(),
           onRefresh: () {
             calls++;
             return done.future;
@@ -223,8 +223,8 @@ void main() {
     await state.ensureVisible(last.currentContext!);
     expect(state.offset, 440);
     await state.scrollToStart();
-    final request = state.refresh();
-    expect(state.refresh(), same(request));
+    final request = state.showRefresh();
+    expect(state.showRefresh(), same(request));
     await tester.pump();
     expect(calls, 1);
     done.complete();
@@ -233,7 +233,7 @@ void main() {
     state.closeRefresh();
     await tester.pumpAndSettle();
     await tester.pumpWidget(page());
-    await state.refresh();
+    await state.showRefresh();
     expect(calls, 1);
   });
 

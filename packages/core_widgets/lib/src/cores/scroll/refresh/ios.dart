@@ -39,8 +39,8 @@ const Color _kTickColor = Color(0xFF3C3C44);
 ///
 /// 触发时机不跟随官方：官方拉到距离即刷新并震动，这里只在松手时触发，回拉到阈值内再松手不触发。
 class IosRefresher extends Refresher {
-  /// 创建独立的内容让位式刷新器，可通过 [show] 主动刷新。
-  IosRefresher({this._triggerExtent, this.color})
+  /// 创建可共享的内容让位式刷新配置。
+  const IosRefresher({this._triggerExtent, this.color})
     : assert(_triggerExtent == null || _triggerExtent > 0),
       super(movesContent: true);
 
