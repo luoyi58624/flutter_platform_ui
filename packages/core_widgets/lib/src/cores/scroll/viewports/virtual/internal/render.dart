@@ -50,7 +50,7 @@ class ItemRenderBoundary(var bool _repaintBoundary, var int? _index) extends Ren
 }
 
 /// 保留业务行号，真正布局时才换算为带分隔项的槽位。
-class _Reveal(var int index, final double alignment, final ScrollState? owner) {
+class _Reveal(var int index, final double alignment, final ScrollState owner) {
   final completer = Completer<bool>();
 
   void complete(bool value) {
@@ -330,19 +330,21 @@ class RenderVirtualItems extends RenderBox
   Future<bool> revealIndex(int index, double alignment) {
     // 新请求覆盖尚未执行的旧请求，旧请求按未完成返回。
     _cancelReveal();
-    final owner = hasSize ? constraints.state : null;
-    if (owner != null && !owner.beginRowJump() || businessCount == 0) return .value(false);
+    if (!hasSize || businessCount == 0) return .value(false);
+    final owner = constraints.state;
+    if (!owner.beginRowJump(_cancelReveal)) return .value(false);
     final request = _reveal = _Reveal(index.clamp(0, businessCount - 1), alignment, owner);
-    owner?.cancelRowRequest = _cancelReveal;
     scheduleLayoutCallback();
     return request.completer.future;
   }
 
   void _cancelReveal() {
-    final owner = _reveal?.owner;
-    _reveal?.complete(false);
+    final request = _reveal;
+    if (request == null) return;
     _reveal = null;
-    if (owner?.cancelRowRequest == _cancelReveal) owner!.cancelRowRequest = null;
+    _rowAnchor = null;
+    request.owner.endRowJump(_cancelReveal);
+    request.complete(false);
   }
 
   /// 记录增删对布局槽位的影响，统一在下一轮布局中恢复锚点。
@@ -447,7 +449,7 @@ class RenderVirtualItems extends RenderBox
         _shifts.isEmpty &&
         _reveal == null &&
         // 远跳的校准帧要先确定目标锚点，不能让滑窗快路先改动它之前的估值。
-        constraints.state.cancelRowRequest == null &&
+        !constraints.state.hasRowRequest &&
         !source.mountsAll &&
         !reordered &&
         _semanticsGeneration == source.generation &&
@@ -638,22 +640,19 @@ class RenderVirtualItems extends RenderBox
 
     // 缩短列表时不能改跳末行；GlobalKey 跨宿主移接也不能把旧命令带过去。
     final owner = constraints.state;
-    if (_reveal case final request?
-        when request.index >= businessCount || request.owner != null && request.owner != owner) {
+    if (_reveal case final request? when request.index >= businessCount || request.owner != owner) {
       _cancelReveal();
     }
-    if (_reveal case final reveal?) {
-      _reveal = null;
+    if (_reveal case final reveal? when _rowAnchor == null) {
       final before = owner.offset;
-      void cancel() {
-        if (owner.cancelRowRequest == cancel) owner.cancelRowRequest = null;
-        _rowAnchor = null;
-        reveal.complete(false);
-      }
-
-      owner.cancelRowRequest = cancel;
       final index = reveal.index * rowStride;
       measureUnit(index);
+      if (_reveal != reveal) {
+        // 构建目标时另一条命令已接管；收回临时测量项，不发布旧目标。
+        _setWindow(_window);
+        _resize();
+        return;
+      }
       final viewportExtent = constraints.viewportMainAxisExtent;
       // 末行之后还可能有别的段，最大行程由整个视口在实测后统一裁定。
       final relative = reveal.alignment * (viewportExtent - _mainOf(source.childAt(index)!));
@@ -662,11 +661,20 @@ class RenderVirtualItems extends RenderBox
       final target = math.max(-constraints.precedingScrollExtent, local);
       final current = constraints.localPixels;
       SchedulerBinding.instance.addPostFrameCallback((_) {
-        if (owner.cancelRowRequest != cancel) return;
-        owner.cancelRowRequest = null;
+        if (_reveal != reveal) return;
+        _reveal = null;
         _rowAnchor = null;
-        final success = attached && owner.mounted && constraints.state == owner && constraints.axis == owner.axis;
-        if (success) owner.commitRowJump(before);
+        bool reached() {
+          if (!attached || !owner.hasDimensions || constraints.state != owner || constraints.axis != owner.axis) {
+            return false;
+          }
+          final position = constraints.precedingScrollExtent + layout.startOf(index) - relative;
+          final goal = position.clamp(owner.minScrollExtent, owner.maxScrollExtent);
+          return (owner.offset - goal).abs() <= precisionErrorTolerance * math.max(1, goal.abs());
+        }
+
+        final success = reached();
+        owner.endRowJump(_cancelReveal, success ? before : null);
         reveal.complete(success);
       });
       if ((target - current).abs() > precisionErrorTolerance) {
