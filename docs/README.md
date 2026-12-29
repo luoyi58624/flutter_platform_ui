@@ -27,6 +27,8 @@ npm --prefix docs run docs:dev
 | `npm --prefix docs run docs:build` | 检查目录，编译 Flutter Web 预览和 VitePress |
 | `npm --prefix docs run docs:preview` | 预览 `docs/.vitepress/dist/` |
 
+要对照页面实测结果，运行 [Div、List、Grid 同源基准](../packages/benchmarks/README.md#docs-performance)。它会点击示例的 Run，核对表格读数，并记录滚动峰值帧增删了多少项。
+
 ## 添加示例
 
 1. 在 [lib/examples](lib/examples) 相应目录写可操作的 Widget，在 [lib/preview.dart](lib/preview.dart) 用 `@Preview` 注册入口，复用所属包的应用环境。预览标题、界面、代码和源码注释都用英文，避免 Flutter Web 为示例额外加载中文字体。

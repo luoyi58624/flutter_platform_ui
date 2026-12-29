@@ -15,6 +15,7 @@ import 'package:flutter_hooks/flutter_hooks.dart'
         HookWidget,
         useEffect,
         useMemoized,
+        useRef,
         useScrollController,
         useSingleTickerProvider,
         useState,
@@ -22,13 +23,23 @@ import 'package:flutter_hooks/flutter_hooks.dart'
 
 enum _Side { flutter, scroll }
 
+/// One UI frame from Flutter or Scroll, in microseconds. A null duration
+/// marks a warm-up frame, which is not included in the results table.
+typedef ScrollFrameObserver = void Function({
+  required bool isFlutter,
+  required int? elapsedUs,
+});
+
 /// Measure one viewport at a time so the two builds never share a sample.
 class ScrollPerformance extends HookWidget {
   /// Compare ListView and VirtualList with a known row height.
-  const ScrollPerformance.list({super.key}) : _grid = false;
+  const ScrollPerformance.list({super.key, this.onFrame}) : _grid = false;
 
   /// Compare GridView and VirtualGrid with two columns and a fixed row height.
-  const ScrollPerformance.grid({super.key}) : _grid = true;
+  const ScrollPerformance.grid({super.key, this.onFrame}) : _grid = true;
+
+  /// Optional observer for the local benchmark, called after the timer stops.
+  final ScrollFrameObserver? onFrame;
 
   final bool _grid;
 
@@ -52,6 +63,7 @@ class ScrollPerformance extends HookWidget {
     final active = useState<_Side?>(null);
     final results = useMemoized(() => <_Side, _Result>{});
     final vsync = useSingleTickerProvider();
+    final observer = useRef(onFrame)..value = onFrame;
 
     // Keep counters local to the ticker. Updating hooks per frame would
     // include the results table in the measurements.
@@ -72,8 +84,14 @@ class ScrollPerformance extends HookWidget {
         }
         WidgetsBinding.instance.addPostFrameCallback((_) {
           watch.stop();
-          if (!context.mounted || frame <= _warmup) return;
-          samples.add(watch.elapsedMicroseconds);
+          if (!context.mounted) return;
+          final us = frame <= _warmup ? null : watch.elapsedMicroseconds;
+          observer.value?.call(
+            isFlutter: active.value == .flutter,
+            elapsedUs: us,
+          );
+          if (us == null) return;
+          samples.add(us);
           if (samples.length < _frames) return;
 
           results[active.value!] = _Result(samples);

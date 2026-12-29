@@ -1,6 +1,6 @@
 # Flutter Platform UI 性能基准
 
-这是独立的 Flutter 测试包，工作区内只依赖 `core_widgets`。性能测试放在这里，普通功能、缓存语义和资源生命周期等回归测试跟随各自源码。
+这是独立的 Flutter 测试包。性能测试放在这里，普通功能、缓存语义和资源生命周期等回归测试跟随各自源码。文档对照通过[测试入口](../../docs/test/benchmarks.dart)复用实际示例，不加载完整的示例目录。
 
 ## 运行
 
@@ -17,6 +17,7 @@ flutter test --no-pub --concurrency=1 -r expanded
 
 | 场景 | 测试入口 |
 |---|---|
+| 文档同款 · Div 挂载、List 和 Grid 滚动 | [直接运行页面示例](test/src/cores/docs_performance_test.dart) · [读数说明](#docs-performance) |
 | Flutter 官方与 Div：点击、拖动、双指、原始指针、鼠标与触控板调度 | [dispatch_test.dart](test/src/cores/div/event/dispatch_test.dart) · [Windows Profile 实测](test/src/cores/div/event/PROFILE.md) · [Debug 复现](test/src/cores/div/event/README.md) |
 | Div 变量读取、更新、挂载、堆增量 | [div_get_var_test.dart](test/src/cores/div/get_var/div_get_var_test.dart) · [与 Flutter 官方 API 的重复读取对照](test/src/cores/div/get_var/READS.md) |
 | 最近的 DivElement：逐层查找与 Scope 注入，1～100 层 | [lookup_test.dart](test/src/cores/div/get_var/lookup_test.dart) · [Release / Debug 实测](test/src/cores/div/get_var/LOOKUP.md) |
@@ -34,6 +35,20 @@ flutter test --no-pub --concurrency=1 -r expanded
 | 列表、网格 builder 与原生 Sliver 对照 | [builder_performance_test.dart](test/src/cores/scroll/sliver/internal/builder_performance_test.dart) |
 | 长文选区查找、聚合、范围通知 | [perf_guard_test.dart](test/src/cores/selection/docs/perf_guard_test.dart) |
 | Windows 跨行拖选绘制次数 | [overlay_contract_test.dart](test/src/cores/selection/core/overlay_contract_test.dart) |
+
+## 对照 docs 实测结果 <a id="docs-performance"></a>
+
+评估文档里的 [Div](../../docs/lib/examples/div/performance.dart) 和 [Scroll](../../docs/lib/examples/scroll/performance.dart) 时，优先在 `packages/benchmarks` 目录运行这组。测试按预览尺寸挂载原组件，点击同一个 **Run**，直接读取页面结果表，不另写计时或滚动循环。
+
+```powershell
+flutter test --no-pub --concurrency=1 -r expanded test/src/cores/docs_performance_test.dart
+```
+
+- `DOCS_DIV`：100 行 SizedBox、ColoredBox、Text 和 Button 的 Flutter / Div 耗时及差值。计入组件构造，区别于下方预先建好组件的开关测试。
+- `DOCS_SCROLL_List`、`DOCS_SCROLL_Grid`：每侧预热 12 帧、采集 96 帧。用示例的原始微秒样本核对表中的 Min、Avg、Max，另外报告 P95。此处每帧调用 `jumpTo` 前进 12 个逻辑像素，区别于 [Profile 手势回放](test/src/cores/scroll/virtual/README.md)。
+- `peakFrame` 从第一个正式样本算起，编号从 1 开始。`peakAdded`、`peakRemoved` 是最慢帧新增、移出的直接子节点数，`bothFrames` 是同时增删的帧数。子节点在每帧停表后统计。
+
+示例、负载和计时起止与 docs 一致，但本地 Flutter 测试器与浏览器的字体、运行模式和计时精度不同。比较优化前后时请固定运行环境；要核对网页上的毫秒数，请在同一浏览器里重跑对应示例。
 
 ## 单独运行
 
