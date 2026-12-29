@@ -35,7 +35,7 @@ import 'package:core_widgets/cores.dart';
 const document = DocsSelection(child: Div(child: '选中这里'));
 ```
 
-未安装 [ComponentProvider](lib/src/cores/component/provider.dart) 时，`ComponentProvider.of(context)` 返回 [`const Components()`](lib/src/cores/component/components.dart)。它默认提供[平台滚动条和刷新器](lib/src/cores/scroll/README.md#平台预设)，列表传入 `onRefresh` 即可下拉刷新。文档和编辑器按输入方式显示右键菜单或触摸反馈。桌面触屏也支持句柄、放大镜和浮动工具栏，关闭这些反馈不影响选中和复制。
+未安装 [ComponentProvider](lib/src/cores/component/components.dart) 时，`ComponentProvider.of(context)` 返回 [`const Components()`](lib/src/cores/component/components.dart)。它默认提供[平台滚动条和刷新器](lib/src/cores/scroll/README.md#平台预设)，列表传入 `onRefresh` 即可下拉刷新。文档和编辑器按输入方式显示右键菜单或触摸反馈。桌面触屏也支持句柄、放大镜和浮动工具栏，关闭这些反馈不影响选中和复制。
 
 `ComponentProvider` 通过 `Div` 注入根样式。`Components.style` 默认提供明暗颜色变量，`ComponentProvider.style` 按键覆盖变量；只更改局部变量时直接使用 `Div`。通过 `ComponentProvider.of(context).icons` 读取子树图标集，默认跟随平台，也可以覆写 `Components.icons`。
 
