@@ -235,7 +235,10 @@ extension _Keyboard on EditableState {
     var position = selection.extent;
     final line = _buffer.lineAtOffset(position.offset);
     final layout = _scope.layoutOf(line);
-    final x = _xGoal ??= layout.caretRect(position.offset - layout.start, position.affinity, 0).left;
+    // 行盒可能因右对齐或居中而平移；相对于共同锚点保留列，不依赖最宽行是否还在窗口里。
+    final x = _xGoal ??=
+        layout.caretRect(position.offset - layout.start, position.affinity, 0).left -
+        _scope.config.lineAnchor * layout.painter.width;
     for (var i = 0; i < rows; i++) {
       final next = _verticalStep(position, forward, x);
       if (next == position) break;

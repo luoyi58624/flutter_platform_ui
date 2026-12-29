@@ -250,7 +250,7 @@ void main() {
           height: 400,
           child: Scroll(
             key: controller,
-            child: [
+            children: [
               Column(
                 children: [
                   for (var i = 0; i < 30; i++)
@@ -422,7 +422,7 @@ void main() {
             height: 400,
             child: Scroll(
               key: controller,
-              child: [
+              children: [
                 for (var i = 0; i < 60; i++)
                   Div(
                     style: const Style(width: 200, height: 100, bgColor: Color(0xFF884422)),
@@ -503,7 +503,7 @@ void main() {
             height: 300,
             child: Scroll(
               key: controller,
-              child: List<Widget>.generate(
+              children: List<Widget>.generate(
                 40,
                 // 子项做得很高：滚动位移全程都落在同一个子项盒内，
                 // 距离口径的"移动即取消"帮不上忙，只能靠 drag 接受取消。
@@ -545,7 +545,7 @@ void main() {
             height: 300,
             child: Scroll(
               key: controller,
-              child: List<Widget>.generate(
+              children: List<Widget>.generate(
                 40,
                 (i) => Div(
                   key: ValueKey('item-$i'),

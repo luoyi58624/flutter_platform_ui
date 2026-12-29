@@ -93,25 +93,29 @@ mixin _DrawerInteraction<T> on PopupRoute<T> implements NestedScrollParent {
   bool canConsumeNestedPreScroll(double delta, ScrollDeltaSource source) => false;
 
   // 只要正文离开过关闭边界，本次拖动就不能再从正文切回抽屉（双向连续除外）。
-  ScrollHostPosition? _edgeDriver;
+  ScrollState? _edgeScroll;
 
-  bool _atClosingEdge(ScrollHostPosition driver) {
-    final distance = driver.axisDirection == placement ? driver.extentBefore : driver.extentAfter;
-    return !driver.outOfRange && distance < 1 / driver.devicePixelRatio;
+  bool _atClosingEdge(ScrollState state) {
+    final axis = nestedScrollAxis;
+    final bounds = state.dimensionsOf(axis);
+    if (bounds == null) return false;
+    final offset = axis == .vertical ? state.offset2D.dy : state.offset2D.dx;
+    final distance = state.axisDirectionOf(axis) == placement ? offset - bounds.min : bounds.max - offset;
+    return offset >= bounds.min && offset <= bounds.max && distance < 1 / View.of(state.context).devicePixelRatio;
   }
 
   @override
-  void onNestedScrollStartFrom(ScrollHostPosition driver, ScrollDeltaSource source) {
-    _direction = axisDirectionIsReversed(driver.axisDirection) ? -1 : 1;
-    _edgeDriver = _atClosingEdge(driver) ? driver : null;
+  void onNestedScrollStartFrom(ScrollState state, Axis axis, ScrollDeltaSource source) {
+    _direction = axisDirectionIsReversed(state.axisDirectionOf(axis)!) ? -1 : 1;
+    _edgeScroll = _atClosingEdge(state) ? state : null;
   }
 
   @override
   double onNestedPreScroll(double delta, ScrollDeltaSource source) {
     if (source != .touchDrag) return 0;
     // post 在列表写入像素前调用，在这里能看到上一帧正文是否真的滚动了。
-    final driver = _edgeDriver;
-    if (driver != null && !_atClosingEdge(driver)) _edgeDriver = null;
+    final state = _edgeScroll;
+    if (state != null && !_atClosingEdge(state)) _edgeScroll = null;
     if (!_active && controller!.value == 1) return 0;
 
     final consumed = _direction * _move(_direction * delta);
@@ -126,7 +130,7 @@ mixin _DrawerInteraction<T> on PopupRoute<T> implements NestedScrollParent {
   @override
   double onNestedPostScroll(double delta, ScrollDeltaSource source) {
     if (source != .touchDrag) return 0;
-    if (_edgeDriver == null && nestedScrollMode != .continuous) return 0;
+    if (_edgeScroll == null && nestedScrollMode != .continuous) return 0;
     return _direction * _move(_direction * delta);
   }
 
@@ -142,7 +146,7 @@ mixin _DrawerInteraction<T> on PopupRoute<T> implements NestedScrollParent {
 
   @override
   void onNestedScrollEnd() {
-    _edgeDriver = null;
+    _edgeScroll = null;
     // 正常松手已经结算，滚动被其他活动打断时也要让抽屉归位。
     _release();
   }

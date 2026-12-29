@@ -16,22 +16,22 @@ void main() {
     await tester.pumpAndSettle();
 
     final entry = label('大肥鱼 UI');
-    await ScrollScope.reveal(tester.element(entry));
+    await Scroll.reveal(tester.element(entry));
     await tester.tap(entry);
     await tester.pumpAndSettle();
     expect(find.byType(DafeiyuUiPage), findsOneWidget);
 
-    await ScrollScope.reveal(tester.element(label('点我一下')));
+    await Scroll.reveal(tester.element(label('点我一下')));
     await tester.tap(label('点我一下'));
     await tester.pump();
     expect(label('主按钮已经陪你点了 1 次'), findsOneWidget);
 
-    await ScrollScope.reveal(tester.element(label('柔和动效')));
+    await Scroll.reveal(tester.element(label('柔和动效')));
     await tester.tap(label('柔和动效'));
     await tester.pumpAndSettle();
     expect(tester.widget<Switch>(find.byType(Switch).at(1)).value, isFalse);
 
-    await ScrollScope.reveal(tester.element(label('打开对话框')));
+    await Scroll.reveal(tester.element(label('打开对话框')));
     await tester.tap(label('打开对话框'));
     await tester.pumpAndSettle();
     expect(label('嗨，主人～'), findsOneWidget);

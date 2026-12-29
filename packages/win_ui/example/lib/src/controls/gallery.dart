@@ -83,65 +83,67 @@ class _GalleryState extends State<ControlGallery> {
                 child: WinScrollFrame(
                   child: Scroll(
                     key: _scroll,
-                    child: Padding(
-                      padding: const .fromLTRB(18, 20, 18, 16),
-                      child: Column(
-                        crossAxisAlignment: .stretch,
-                        children: [
-                          Center(
-                            child: Text('Windows 控件', style: const .new(fontSize: 26, fontWeight: .w300)),
-                          ),
-                          const SizedBox(height: 14),
-                          Center(
-                            child: SizedBox(
-                              width: 348,
-                              child: WinSearchBox<String>(
-                                key: _search,
-                                placeholder: '查找控件或类名',
-                                onChanged: _filter,
-                                onSubmitted: (value) {
-                                  final found = _results(value.trim().toLowerCase());
-                                  if (found.isNotEmpty) _open(found.first);
+                    children: [
+                      Padding(
+                        padding: const .fromLTRB(18, 20, 18, 16),
+                        child: Column(
+                          crossAxisAlignment: .stretch,
+                          children: [
+                            Center(
+                              child: Text('Windows 控件', style: const .new(fontSize: 26, fontWeight: .w300)),
+                            ),
+                            const SizedBox(height: 14),
+                            Center(
+                              child: SizedBox(
+                                width: 348,
+                                child: WinSearchBox<String>(
+                                  key: _search,
+                                  placeholder: '查找控件或类名',
+                                  onChanged: _filter,
+                                  onSubmitted: (value) {
+                                    final found = _results(value.trim().toLowerCase());
+                                    if (found.isNotEmpty) _open(found.first);
+                                  },
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 18),
+                            if (samples.isEmpty)
+                              Center(
+                                child: Column(
+                                  mainAxisSize: .min,
+                                  spacing: 12,
+                                  children: [
+                                    const Text('没有找到匹配的控件。'),
+                                    WinHyperlink('显示所有控件', onPressed: () => _search.currentState?.clear()),
+                                  ],
+                                ),
+                              )
+                            else
+                              LayoutBuilder(
+                                builder: (context, box) {
+                                  final columns = (box.maxWidth / math.max(209.0, 161 * scale)).floor().clamp(1, 5);
+                                  return Wrap(
+                                    children: [
+                                      for (final sample in samples)
+                                        SizedBox(
+                                          width: box.maxWidth / columns,
+                                          child: WinNavigationTile(
+                                            key: ValueKey('demo-${sample.id}'),
+                                            title: sample.title,
+                                            description: _query.isEmpty ? sample.description : sample.matchText(_query),
+                                            icon: WinIcon(sample.icon, size: 32),
+                                            onPressed: () => _open(sample),
+                                          ),
+                                        ),
+                                    ],
+                                  );
                                 },
                               ),
-                            ),
-                          ),
-                          const SizedBox(height: 18),
-                          if (samples.isEmpty)
-                            Center(
-                              child: Column(
-                                mainAxisSize: .min,
-                                spacing: 12,
-                                children: [
-                                  const Text('没有找到匹配的控件。'),
-                                  WinHyperlink('显示所有控件', onPressed: () => _search.currentState?.clear()),
-                                ],
-                              ),
-                            )
-                          else
-                            LayoutBuilder(
-                              builder: (context, box) {
-                                final columns = (box.maxWidth / math.max(209.0, 161 * scale)).floor().clamp(1, 5);
-                                return Wrap(
-                                  children: [
-                                    for (final sample in samples)
-                                      SizedBox(
-                                        width: box.maxWidth / columns,
-                                        child: WinNavigationTile(
-                                          key: ValueKey('demo-${sample.id}'),
-                                          title: sample.title,
-                                          description: _query.isEmpty ? sample.description : sample.matchText(_query),
-                                          icon: WinIcon(sample.icon, size: 32),
-                                          onPressed: () => _open(sample),
-                                        ),
-                                      ),
-                                  ],
-                                );
-                              },
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
+                    ],
                   ),
                 ),
               ),
@@ -249,7 +251,7 @@ class _SampleState extends State<_SampleWindow> {
                   key: ValueKey(_revision),
                   child: WinScrollFrame(
                     child: Scroll(
-                      child: Padding(padding: const .fromLTRB(16, 12, 16, 16), child: sample.child),
+                      children: [Padding(padding: const .fromLTRB(16, 12, 16, 16), child: sample.child)],
                     ),
                   ),
                 ),

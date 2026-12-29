@@ -273,7 +273,7 @@ void main() {
           controller: controller,
           child: Scroll(
             key: scroll,
-            child: <Widget>[for (var i = 0; i < 40; i++) _line('row $i', key: i == 0 ? first : null)],
+            children: <Widget>[for (var i = 0; i < 40; i++) _line('row $i', key: i == 0 ? first : null)],
           ),
         ),
       ),

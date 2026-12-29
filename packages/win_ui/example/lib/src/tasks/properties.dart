@@ -225,26 +225,31 @@ class _ChooseColumnsState extends State<_ChooseColumns> {
               verticalStep: 24,
               child: Scroll(
                 primary: false,
-                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (final field in _Pages._detailsFields)
-                      WinCheckbox(
-                        key: ValueKey('column-${field.name}'),
-                        label: field.label,
-                        value: fields.contains(field),
-                        disabled: field == .name,
-                        onChanged: (value) => setState(() {
-                          if (value) {
-                            fields.add(field);
-                          } else if (field != .name) {
-                            fields.remove(field);
-                          }
-                        }),
-                      ),
-                  ],
-                ),
+
+                children: [
+                  Padding(
+                    padding: const .symmetric(horizontal: 5, vertical: 2),
+                    child: Column(
+                      crossAxisAlignment: .start,
+                      children: [
+                        for (final field in _Pages._detailsFields)
+                          WinCheckbox(
+                            key: ValueKey('column-${field.name}'),
+                            label: field.label,
+                            value: fields.contains(field),
+                            disabled: field == .name,
+                            onChanged: (value) => setState(() {
+                              if (value) {
+                                fields.add(field);
+                              } else if (field != .name) {
+                                fields.remove(field);
+                              }
+                            }),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

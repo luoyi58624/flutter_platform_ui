@@ -195,9 +195,7 @@ class MenuBarState extends State<MenuBar> {
       _refreshQueued = false;
       if (!mounted) return;
       final target = _nodes[_entry]?.context;
-      final render = target?.findRenderObject();
-      final scroll = target == null ? null : ScrollScope.maybeOf(target, axis: .horizontal);
-      if (render != null && scroll != null) scroll.ensureVisible(render, alignment: .5);
+      if (target != null) Scroll.maybeOf(target, axis: .horizontal)?.ensureVisible(target, alignment: .5);
       // 同帧切换分支时，open 已重建标题和弹层。只滚动到目标，不再为同一状态重建一遍。
       if (_builtEntry != _entry || _builtActive != _active) setState(() {});
     });
@@ -341,13 +339,16 @@ class MenuBarState extends State<MenuBar> {
         groupId: _popups[_active]?.currentState ?? this,
         child: Scroll(
           primary: false,
-          scrollDirection: .horizontal,
-          child: Row(
-            mainAxisSize: .min,
-            children: [
-              for (final (index, key) in _items.keys.indexed) KeyedSubtree(key: ValueKey(key), child: root(index, key)),
-            ],
-          ),
+          scrollAxis: .horizontal,
+          children: [
+            Row(
+              mainAxisSize: .min,
+              children: [
+                for (final (index, key) in _items.keys.indexed)
+                  KeyedSubtree(key: ValueKey(key), child: root(index, key)),
+              ],
+            ),
+          ],
         ),
       ),
     );

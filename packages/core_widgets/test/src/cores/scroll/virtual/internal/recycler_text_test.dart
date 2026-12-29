@@ -162,7 +162,7 @@ class _Fixture {
     };
     await tester.pumpWidget(
       ElTestApp(
-        home: Scroll(key: controller, physics: .clamp, scrollCacheExtent: .pixels(0), child: [sliver]),
+        home: Scroll(key: controller, physics: .clamp, scrollCacheExtent: .pixels(0), children: [sliver]),
       ),
     );
     await tester.pumpAndSettle();

@@ -438,7 +438,7 @@ void main() {
         child: DocsSelection(
           child: Scroll(
             key: scroll,
-            child: [
+            children: [
               Column(
                 spacing: spacing,
                 crossAxisAlignment: CrossAxisAlignment.start,

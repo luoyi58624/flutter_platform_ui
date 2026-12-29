@@ -105,11 +105,11 @@ class _Fixture {
   Widget page({int? count, List<Widget>? before, List<Widget>? after}) => ElTestApp(
     home: Scroll(
       key: controller,
-      scrollDirection: axis,
+      scrollAxis: axis,
       reverse: reverse,
       physics: .clamp,
       scrollCacheExtent: .pixels(0),
-      child: [
+      children: [
         ...?before,
         VirtualList.recycler(
           itemCount: count ?? extents.value.length,
@@ -256,8 +256,8 @@ void main() {
       );
       await tester.tapAt(fixture.rectOf(state).center);
       expect(fixture.log.taps.last, state.widget.index.value);
-      final position = fixture.controller.currentState!.position;
-      expect(position.pixels, inInclusiveRange(position.minScrollExtent, position.maxScrollExtent));
+      final position = fixture.controller.currentState!;
+      expect(position.offset, inInclusiveRange(position.minScrollExtent, position.maxScrollExtent));
     }
 
     await fixture.jump(0);
@@ -394,7 +394,7 @@ void main() {
         key: controller,
         physics: .clamp,
         scrollCacheExtent: .pixels(0),
-        child: [
+        children: [
           VirtualList.recycler(
             itemCount: data.value.length,
             itemType: typeFor,
@@ -464,7 +464,7 @@ void main() {
         home: Scroll(
           key: controller,
           scrollCacheExtent: .pixels(0),
-          child: [
+          children: [
             switch (layout) {
               'Grid' => VirtualGrid.recycler(
                 itemCount: data.value.length,
@@ -570,7 +570,7 @@ void main() {
           key: controller,
           physics: .clamp,
           scrollCacheExtent: .pixels(500),
-          child: [
+          children: [
             VirtualList.recycler(
               itemCount: sizes.length,
               itemType: (index) => index == 0 ? 'A' : 'B',
@@ -621,7 +621,7 @@ void main() {
         home: Scroll(
           key: controller,
           scrollCacheExtent: .pixels(0),
-          child: [
+          children: [
             VirtualList.recycler(
               itemCount: texts.length,
               itemBuilder: (_, index) => ValueListenableBuilder<int>(

@@ -12,7 +12,7 @@ void main() {
     await tester.pumpWidget(const MainApp());
     await tester.pumpAndSettle();
     final entry = find.byWidgetPredicate((w) => w is Div && w.child == '长文本选中');
-    await ScrollScope.reveal(tester.element(entry));
+    await Scroll.reveal(tester.element(entry));
     await tester.tap(entry);
     await tester.pumpAndSettle();
     final body = find.descendant(of: find.byType(DocsSelection), matching: find.byType(Text)).first;

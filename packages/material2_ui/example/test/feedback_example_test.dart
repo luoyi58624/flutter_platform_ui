@@ -2,7 +2,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
-import 'package:material2_ui/material2_ui.dart' show ScrollScope, Div, M2Message, M2Toast;
+import 'package:material2_ui/material2_ui.dart' show Scroll, Div, M2Message, M2Toast;
 
 import 'support/evidence.dart';
 
@@ -20,7 +20,7 @@ void main() {
   Future<void> press(WidgetTester tester, String text) async {
     final target = label(text);
     if (target.hitTestable().evaluate().isEmpty) {
-      await ScrollScope.reveal(tester.element(target));
+      await Scroll.reveal(tester.element(target));
       await tester.pumpAndSettle();
     }
     await tester.tapAt(tester.getCenter(target));

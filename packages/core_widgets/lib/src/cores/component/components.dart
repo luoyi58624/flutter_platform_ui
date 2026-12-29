@@ -89,7 +89,8 @@ class Components {
   };
 
   /// 硬边界的画面效果。默认直接使用 Flutter 的拉伸组件，返回 null 不安装效果。
-  OverscrollBuilder? get overscrollBuilder => StretchEffect.new;
+  Widget Function({required Axis axis, required double stretchStrength, required Widget child})?
+  get overscrollBuilder => StretchEffect.new;
 
   /// 列表未指定滚动条时，按当前滚动行为的平台选择默认滚动条。返回 [NoScrollbar] 可关闭。
   ScrollbarBuilder get scrollbarBuilder => (context) {

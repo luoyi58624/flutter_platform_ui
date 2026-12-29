@@ -27,11 +27,11 @@ Widget _page(
     textDirection: direction,
     child: Scroll(
       key: controller,
-      scrollDirection: axis,
+      scrollAxis: axis,
       reverse: reverse,
       physics: .clamp,
       scrollCacheExtent: .pixels(0),
-      child: slivers,
+      children: slivers,
     ),
   ),
 );
@@ -658,7 +658,7 @@ void main() {
     expect(records[75].mounts, 1);
     final before = [for (final record in records) record.work];
 
-    await ScrollScope.reveal(target.currentContext!, alignment: .5, duration: .zero);
+    await Scroll.reveal(target.currentContext!, alignment: .5, duration: .zero);
     await tester.pump();
     expect(tester.takeException(), isNull);
     expect(controller.currentState!.offset, closeTo(2900, .01));

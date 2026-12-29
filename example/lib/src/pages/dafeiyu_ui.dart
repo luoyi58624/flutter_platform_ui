@@ -44,57 +44,59 @@ class _DafeiyuUiPageState extends State<DafeiyuUiPage> {
           sm: Style(padding: EdgeInsets.symmetric(horizontal: 14)),
         ),
         child: Scroll(
-          child: Div(
-            style: const Style(width: '100%', alignment: Alignment.topCenter),
-            child: Div(
-              style: const Style(width: '100%', maxWidth: 1040, padding: EdgeInsets.only(top: 24, bottom: 52)),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 36,
-                children: [
-                  _HeroCard(onDialog: _openDialog, onToast: _showToast),
-                  const _Section(
-                    eyebrow: 'DESIGN TOKENS',
-                    title: '先定一套温柔的语气',
-                    description: '暖白打底，珊瑚色点睛，墨色负责把话说清楚。圆角、留白和细边框，是这套 UI 的三件小外套。',
-                    child: _TokensPanel(),
-                  ),
-                  _Section(
-                    eyebrow: 'BUTTON',
-                    title: '按钮，是页面的语气',
-                    description: '主按钮负责把事说清楚，次按钮和文字按钮负责轻轻补充。悬停、按压、禁用都有回应。',
-                    child: _ButtonsPanel(
-                      clicks: _clicks,
-                      onTap: () => setState(() => _clicks++),
-                      onReset: () => setState(() => _clicks = 0),
+          children: [
+            Div(
+              style: const .new(width: '100%', alignment: .topCenter),
+              child: Div(
+                style: const .new(width: '100%', maxWidth: 1040, padding: .only(top: 24, bottom: 52)),
+                child: Column(
+                  crossAxisAlignment: .stretch,
+                  spacing: 36,
+                  children: [
+                    _HeroCard(onDialog: _openDialog, onToast: _showToast),
+                    const _Section(
+                      eyebrow: 'DESIGN TOKENS',
+                      title: '先定一套温柔的语气',
+                      description: '暖白打底，珊瑚色点睛，墨色负责把话说清楚。圆角、留白和细边框，是这套 UI 的三件小外套。',
+                      child: _TokensPanel(),
                     ),
-                  ),
-                  _Section(
-                    eyebrow: 'FORM',
-                    title: '输入与选择，都应该轻轻松松',
-                    description: '输入框用一条细线回应焦点，开关和滑块把状态画成看得见的动作。',
-                    child: _FormsPanel(
-                      name: _name,
-                      sweetness: _sweetness,
-                      notify: _notify,
-                      softMotion: _softMotion,
-                      remember: _remember,
-                      onNotify: (value) => setState(() => _notify = value),
-                      onSoftMotion: (value) => setState(() => _softMotion = value),
-                      onRemember: (value) => setState(() => _remember = value),
+                    _Section(
+                      eyebrow: 'BUTTON',
+                      title: '按钮，是页面的语气',
+                      description: '主按钮负责把事说清楚，次按钮和文字按钮负责轻轻补充。悬停、按压、禁用都有回应。',
+                      child: _ButtonsPanel(
+                        clicks: _clicks,
+                        onTap: () => setState(() => _clicks++),
+                        onReset: () => setState(() => _clicks = 0),
+                      ),
                     ),
-                  ),
-                  const _Section(
-                    eyebrow: 'FEEDBACK',
-                    title: '反馈，是组件的小情绪',
-                    description: '标签负责分类，徽章负责提醒，进度负责告诉你：已经走了多远。',
-                    child: _FeedbackPanel(),
-                  ),
-                  const _Footer(),
-                ],
+                    _Section(
+                      eyebrow: 'FORM',
+                      title: '输入与选择，都应该轻轻松松',
+                      description: '输入框用一条细线回应焦点，开关和滑块把状态画成看得见的动作。',
+                      child: _FormsPanel(
+                        name: _name,
+                        sweetness: _sweetness,
+                        notify: _notify,
+                        softMotion: _softMotion,
+                        remember: _remember,
+                        onNotify: (value) => setState(() => _notify = value),
+                        onSoftMotion: (value) => setState(() => _softMotion = value),
+                        onRemember: (value) => setState(() => _remember = value),
+                      ),
+                    ),
+                    const _Section(
+                      eyebrow: 'FEEDBACK',
+                      title: '反馈，是组件的小情绪',
+                      description: '标签负责分类，徽章负责提醒，进度负责告诉你：已经走了多远。',
+                      child: _FeedbackPanel(),
+                    ),
+                    const _Footer(),
+                  ],
+                ),
               ),
             ),
-          ),
+          ],
         ),
       ),
     );

@@ -25,7 +25,7 @@ void main() {
                 physics: .clamp,
                 reverse: reverse,
                 scrollCacheExtent: const .pixels(100),
-                child: [
+                children: [
                   VirtualList.builder(
                     itemCount: 1000000,
                     itemExtent: 40,
@@ -79,7 +79,7 @@ void main() {
             child: Scroll(
               key: driver,
               scrollCacheExtent: const .pixels(0),
-              child: [
+              children: [
                 VirtualList.builder(
                   itemCount: 1000,
                   itemBuilder: (_, i) {
@@ -110,7 +110,7 @@ void main() {
       textDirection: .ltr,
       child: Scroll(
         key: driver,
-        child: [
+        children: [
           VirtualList.recycler(
             itemCount: count,
             itemExtent: 40,
@@ -152,7 +152,7 @@ void main() {
                 reverse: reverse,
                 physics: .clamp,
                 scrollCacheExtent: const .pixels(160),
-                child: [
+                children: [
                   tile(16),
                   VirtualList.builder(itemCount: 15, itemBuilder: (_, i) => tile(i.isEven ? 54 : 32)),
                   tile(28),

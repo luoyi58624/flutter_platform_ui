@@ -41,7 +41,7 @@ void main() {
               child: DocsSelection(
                 child: Scroll(
                   key: controller,
-                  child: [
+                  children: [
                     Div(
                       style: const Style(
                         fontSize: 14,

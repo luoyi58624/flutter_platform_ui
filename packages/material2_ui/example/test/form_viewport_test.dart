@@ -26,7 +26,7 @@ void main() {
   }
 
   Future<void> press(WidgetTester t, Finder field) async {
-    await ScrollScope.reveal(t.element(field));
+    await Scroll.reveal(t.element(field));
     await t.pumpAndSettle();
     await t.tapAt(t.getCenter(field), kind: PointerDeviceKind.mouse);
     await t.pump();
@@ -95,43 +95,47 @@ void main() {
       height: 243,
       child: Scroll(
         key: scroll,
-        child: Column(
-          children: [
-            const SizedBox(height: 336),
-            M2FormItem(
-              prop: prop,
-              label: '$prop组姓名',
-              child: M2Input(key: Key(prop)),
-            ),
-            const SizedBox(height: 255),
-          ],
-        ),
+        children: [
+          Column(
+            children: [
+              const SizedBox(height: 336),
+              M2FormItem(
+                prop: prop,
+                label: '$prop组姓名',
+                child: M2Input(key: Key(prop)),
+              ),
+              const SizedBox(height: 255),
+            ],
+          ),
+        ],
       ),
     );
     final body = Scroll(
       key: outer,
-      child: Column(
-        children: [
-          const SizedBox(height: 298),
-          M2Form(
-            key: form,
-            labelPosition: .top,
-            model: <String, dynamic>{'甲': null, '乙': null},
-            rules: const {
-              '甲': [RequiredFormRule(message: '请补充甲组姓名')],
-              '乙': [RequiredFormRule(message: '请确认乙组姓名')],
-            },
-            child: M2Tabs<int>(
-              modelValue: tabs,
-              tabs: [
-                TabItem(value: 0, label: '甲组', child: pane('甲', first)),
-                TabItem(value: 1, label: '乙组', child: pane('乙', second)),
-              ],
+      children: [
+        Column(
+          children: [
+            const SizedBox(height: 298),
+            M2Form(
+              key: form,
+              labelPosition: .top,
+              model: <String, dynamic>{'甲': null, '乙': null},
+              rules: const {
+                '甲': [RequiredFormRule(message: '请补充甲组姓名')],
+                '乙': [RequiredFormRule(message: '请确认乙组姓名')],
+              },
+              child: M2Tabs<int>(
+                modelValue: tabs,
+                tabs: [
+                  TabItem(value: 0, label: '甲组', child: pane('甲', first)),
+                  TabItem(value: 1, label: '乙组', child: pane('乙', second)),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 540),
-        ],
-      ),
+            const SizedBox(height: 540),
+          ],
+        ),
+      ],
     );
     await Evidence.mount(
       t,

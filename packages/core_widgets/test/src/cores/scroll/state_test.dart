@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/src/cores/scroll/viewport.dart' show SingleScrollViewport, VirtualViewport;
+import 'package:core_widgets/src/cores/scroll/viewport.dart' show VirtualViewport;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -13,7 +13,7 @@ void main() {
     Scroll(
       key: key,
       initialPixels: initial,
-      child: SizedBox(height: height),
+      children: [SizedBox(height: height)],
     ),
   );
 
@@ -25,7 +25,7 @@ void main() {
       host(
         Scroll(
           key: key,
-          child: [
+          children: [
             Builder(
               builder: (context) {
                 builds++;
@@ -34,13 +34,15 @@ void main() {
                   height: 1200,
                   child: Scroll(
                     key: inner,
-                    child: Builder(
-                      builder: (context) {
-                        builds++;
-                        inside = Scroll.of(context);
-                        return const SizedBox(height: 2000);
-                      },
-                    ),
+                    children: [
+                      Builder(
+                        builder: (context) {
+                          builds++;
+                          inside = Scroll.of(context);
+                          return const SizedBox(height: 2000);
+                        },
+                      ),
+                    ],
                   ),
                 );
               },
@@ -78,7 +80,7 @@ void main() {
     await tester.pumpWidget(page(initial: 70));
     expect(offsets, [450]);
     expect(ranges, isEmpty);
-    await tester.pumpWidget(host(Scroll(key: key, child: const [SizedBox(height: 800)])));
+    await tester.pumpWidget(host(Scroll(key: key, children: const [SizedBox(height: 800)])));
     expect(key.currentState, same(state));
     expect(state.offsetListenable, same(channel));
     expect(offsets, [450, 200]);
@@ -89,13 +91,13 @@ void main() {
     expect(state.outOfRange, isFalse);
   });
 
-  testWidgets('动画可被命令、换轴、卸载打断，真实起点可以为负', (tester) async {
+  testWidgets('动画可被命令、换轴、卸载打断，起点为零', (tester) async {
     await tester.pumpWidget(
       host(
         Scroll(
           key: key,
-          center: const ValueKey('center'),
-          child: const [
+
+          children: const [
             SizedBox(height: 500),
             SizedBox(key: ValueKey('center'), height: 1800),
           ],
@@ -104,19 +106,19 @@ void main() {
     );
     final state = key.currentState!;
     await state.scrollToStart();
-    expect(state.offset, -500);
+    expect(state.offset, 0);
     final future = state.animateBy(1200, duration: const .new(seconds: 2));
     await tester.pump();
     await tester.pump(const .new(milliseconds: 120));
-    expect(state.motion.value, ScrollMotion.driven);
+    expect(state.isScrolling.value, isTrue);
     await state.scrollToEnd();
     await future;
-    expect(state.offset, 1200);
+    expect(state.offset, 1700);
     final previous = state.animateTo(500, duration: const .new(seconds: 2));
-    await tester.pumpWidget(host(Scroll(key: key, scrollDirection: .horizontal, child: const SizedBox(width: 1600))));
+    await tester.pumpWidget(host(Scroll(key: key, scrollAxis: .horizontal, children: [const SizedBox(width: 1600)])));
     await previous;
     expect(state.axis, Axis.horizontal);
-    expect(state.motion.value, ScrollMotion.idle);
+    expect(state.isScrolling.value, isFalse);
     expect(state.offset, 800);
     final pending = state.animateTo(40, duration: const .new(seconds: 1));
     await tester.pumpWidget(const SizedBox());
@@ -128,13 +130,15 @@ void main() {
   testWidgets('拖动衔接惯性只启动和停止各一次', (tester) async {
     await tester.pumpWidget(page());
     final state = key.currentState!;
-    final active = <bool>[], phases = <ScrollMotion>[];
+    final active = <bool>[];
     state.isScrolling.addListener(() => active.add(state.isScrolling.value));
-    state.motion.addListener(() => phases.add(state.motion.value));
     await tester.fling(find.byType(Scroll), const .new(0, -250), 1000);
+    final released = state.offset;
+    expect(released, greaterThan(0));
+    expect(state.isScrolling.value, isTrue);
     await tester.pumpAndSettle();
     expect(active, [true, false]);
-    expect(phases, containsAllInOrder([ScrollMotion.drag, ScrollMotion.fling, ScrollMotion.idle]));
+    expect(state.offset, greaterThan(released));
   });
 
   testWidgets('恢复优先于初值，重新挂载换新 State，禁用恢复时初值按范围夹断', (tester) async {
@@ -144,7 +148,7 @@ void main() {
         bucket: storage,
         child: KeyedSubtree(
           key: const PageStorageKey('article'),
-          child: Scroll(key: key, keepOffset: keep, initialPixels: initial, child: const SizedBox(height: 1600)),
+          child: Scroll(key: key, keepOffset: keep, initialPixels: initial, children: [const SizedBox(height: 1600)]),
         ),
       ),
     );
@@ -174,7 +178,7 @@ void main() {
             calls++;
             return done.future;
           },
-          child: [
+          children: [
             const SizedBox(height: 1000),
             SizedBox(key: last, height: 40),
           ],
@@ -202,12 +206,12 @@ void main() {
   testWidgets('V1 单正文忽略 spacing；空列表、单成员、虚拟段和混排共享列表视口', (tester) async {
     final child = GlobalKey();
     final item = SizedBox(key: child, height: 840);
-    await tester.pumpWidget(host(Scroll(key: key, child: item)));
-    final single = tester.renderObject(find.byType(SingleScrollViewport));
+    await tester.pumpWidget(host(Scroll(key: key, children: [item])));
+    final single = tester.renderObject(find.byType(VirtualViewport));
     final rect = tester.getRect(find.byKey(child));
     for (final spacing in [100.0, -1.0, double.nan]) {
-      await tester.pumpWidget(host(Scroll(key: key, spacing: spacing, child: item)));
-      expect(tester.renderObject(find.byType(SingleScrollViewport)), same(single));
+      await tester.pumpWidget(host(Scroll(key: key, spacing: spacing, children: [item])));
+      expect(tester.renderObject(find.byType(VirtualViewport)), same(single));
       expect(tester.getRect(find.byKey(child)), rect);
       expect(key.currentState!.maxScrollExtent, 240);
     }
@@ -220,41 +224,36 @@ void main() {
       [list],
       <Widget>[],
     ]) {
-      await tester.pumpWidget(host(Scroll(key: key, child: items)));
+      await tester.pumpWidget(host(Scroll(key: key, children: items)));
       root ??= tester.renderObject(find.byType(VirtualViewport));
       expect(tester.renderObject(find.byType(VirtualViewport)), same(root));
-      expect(find.byType(SingleScrollViewport), findsNothing);
+      expect(root, same(single));
     }
     expect(key.currentState!.maxScrollExtent, 0);
   });
 
-  testWidgets('V9 非法内容报告实际类型，列表间距必须有限且非负', (tester) async {
-    for (final invalid in <Object>[
-      7,
-      <dynamic>[],
-      <int>[1],
-      const Iterable<Widget>.empty(),
-    ]) {
-      await tester.pumpWidget(host(Scroll(child: invalid)));
-      final error = tester.takeException();
-      expect(error, isArgumentError);
-      expect(error.toString(), contains(invalid.runtimeType.toString()));
-    }
+  testWidgets('V9 间距生效时必须有限且非负', (tester) async {
     for (final spacing in [-1.0, double.nan, double.infinity]) {
-      await tester.pumpWidget(host(Scroll(spacing: spacing, child: <Widget>[])));
+      await tester.pumpWidget(host(Scroll(spacing: spacing, children: const [SizedBox(), SizedBox()])));
       expect(tester.takeException(), isArgumentError);
     }
   });
 
-  testWidgets('V9 虚拟段作为单正文时在约束边界提示用法', (tester) async {
+  testWidgets('V9 无限主轴不能退化成虚拟行的全量布局', (tester) async {
     final report = FlutterError.onError;
     final errors = <FlutterErrorDetails>[];
     try {
       FlutterError.onError = errors.add;
       await tester.pumpWidget(
-        host(Scroll(child: VirtualList.builder(itemCount: 50, itemBuilder: (_, _) => const SizedBox(height: 40)))),
+        host(
+          Column(
+            children: [
+              Scroll(children: [VirtualList.builder(itemCount: 50, itemBuilder: (_, _) => throw StateError("不应建行"))]),
+            ],
+          ),
+        ),
       );
-      expect(errors.first.exceptionAsString(), contains('child: <Widget>'));
+      expect(errors.first.exceptionAsString(), contains('有限的主轴窗口'));
     } finally {
       FlutterError.onError = report;
       await tester.pumpWidget(const SizedBox());

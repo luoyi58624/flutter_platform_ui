@@ -178,8 +178,8 @@ class _StartMenuState extends State<_StartMenu> {
 
   Widget _list() => Scroll(
     key: const ValueKey('start-apps'),
-    padding: const EdgeInsets.only(top: 10, right: 12, bottom: 12),
-    child: <Widget>[
+    builder: (context, viewport) => Padding(padding: const .only(top: 10, right: 12, bottom: 12), child: viewport),
+    children: <Widget>[
       for (final group in _apps.entries) ...[
         Div(
           style: const Style(height: 32, alignment: .centerLeft, padding: EdgeInsets.only(left: 10)),
@@ -193,8 +193,8 @@ class _StartMenuState extends State<_StartMenu> {
   Widget _tiles(Map<String, List<_Entry>> groups) => Div(
     style: const Style(width: 428, height: '100%'),
     child: Scroll(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: <Widget>[
+      builder: (context, viewport) => Padding(padding: const .only(bottom: 16), child: viewport),
+      children: <Widget>[
         for (final group in groups.entries) ...[
           Div(
             style: const Style(height: 49, fontSize: 13, alignment: .centerLeft, padding: EdgeInsets.only(top: 8)),

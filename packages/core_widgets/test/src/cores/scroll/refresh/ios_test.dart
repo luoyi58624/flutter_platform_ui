@@ -18,7 +18,7 @@ void main() {
             key: controller,
             onRefresh: onRefresh,
             refresher: IosRefresher(triggerExtent: 100),
-            child: [
+            children: [
               VirtualList(
                 children: [
                   for (var i = 0; i < 40; i++)
@@ -106,7 +106,7 @@ void main() {
     for (var i = 0; i < 80; i++) {
       await tester.pump(const .new(milliseconds: 16));
     }
-    expect(controller.currentState!.position.pixels, 0.0, reason: '刷新间隙由 Sliver 占位，滚动位置留在边界内');
+    expect(controller.currentState!.offset, 0.0, reason: '刷新间隙由 Sliver 占位，滚动位置留在边界内');
     expect(
       tester.getTopLeft(find.byKey(const ValueKey('ios-refresh-row-0'))).dy,
       closeTo(60.0, 1.0),
@@ -121,7 +121,7 @@ void main() {
     for (var i = 0; i < 80; i++) {
       await tester.pump(const .new(milliseconds: 16));
     }
-    expect(controller.currentState!.position.pixels, closeTo(0.0, 0.1));
+    expect(controller.currentState!.offset, closeTo(0.0, 0.1));
     expect(spinnerFinder(), findsNothing);
   }, variant: TargetPlatformVariant.only(.iOS));
 

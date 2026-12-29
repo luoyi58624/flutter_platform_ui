@@ -51,7 +51,7 @@ class _ConsoleState extends State<_Console> {
         Expanded(
           child: Scroll(
             reverse: true,
-            child: <Widget>[
+            children: <Widget>[
               for (final line in _lines.reversed)
                 Div(
                   style: const Style(color: Color(0xffededed), lineHeight: 1.5),
@@ -105,7 +105,7 @@ class _CalendarState extends State<_Calendar> {
         _action('今天', () => setState(() => _month = _day = DateTime.now())),
       ],
       Scroll(
-        child: [
+        children: [
           Row(
             children: [
               for (final name in '一二三四五六日'.split(''))

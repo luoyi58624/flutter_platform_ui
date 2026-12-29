@@ -220,7 +220,7 @@ class WinSearchBoxState<T extends Object> extends State<WinSearchBox<T>> {
               child: ExcludeFocus(
                 child: Scroll(
                   key: _scroll,
-                  child: [
+                  children: [
                     VirtualList.builder(
                       itemExtent: extent,
                       itemCount: options.length,

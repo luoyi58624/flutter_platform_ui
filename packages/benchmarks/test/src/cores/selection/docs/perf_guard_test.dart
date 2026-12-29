@@ -59,7 +59,7 @@ void main() {
           style: Style(width: 400, height: 600),
           child: DocsSelection(
             child: Scroll(
-              child: [Column(crossAxisAlignment: CrossAxisAlignment.start, children: _paragraphs(1000))],
+              children: [Column(crossAxisAlignment: .start, children: _paragraphs(1000))],
             ),
           ),
         ),
@@ -108,7 +108,7 @@ void main() {
             onSelectionChanged: changes.add,
             child: Scroll(
               key: scroll,
-              child: [Column(crossAxisAlignment: CrossAxisAlignment.start, children: _paragraphs(100))],
+              children: [Column(crossAxisAlignment: .start, children: _paragraphs(100))],
             ),
           ),
         ),

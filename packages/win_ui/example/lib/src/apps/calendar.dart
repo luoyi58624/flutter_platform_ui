@@ -184,72 +184,76 @@ class _Schedule extends State<CalendarApp> {
   Widget _panel() => Div(
     style: .new(bgColor: rail),
     child: Scroll(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          WinButton(
-            key: const ValueKey('agenda-create'),
-            primary: true,
-            onTap: (_) => _edit(),
-            child: const Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                WinIcon(.add, size: 16),
-                SizedBox(width: 9),
-                Flexible(
-                  child: Text('新建事件', style: .new(maxLines: 1, textOverflow: .ellipsis)),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 14),
-          WinCalendar(
-            value: chosen,
-            today: today,
-            firstWeekday: first,
-            rowHeight: 28,
-            hasEvent: (date) => _events(date).isNotEmpty,
-            onChanged: (v) => _select(v),
-          ),
-          const SizedBox(height: 12),
-          Div(
-            style: .new(bgColor: line),
-            child: const SizedBox(height: 1),
-          ),
-          const SizedBox(height: 16),
-          const Text('我的日历', style: .new(fontSize: 15, fontWeight: .w600)),
-          for (final kind in [false, true])
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: WinCheckbox(
-                key: ValueKey('agenda-filter-$kind'),
-                style: const Style(alignment: AlignmentDirectional.centerStart),
-                value: calendars.contains(kind),
-                label: Row(
-                  mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: const .symmetric(horizontal: 12, vertical: 12),
+          child: Column(
+            crossAxisAlignment: .stretch,
+            children: [
+              WinButton(
+                key: const ValueKey('agenda-create'),
+                primary: true,
+                onTap: (_) => _edit(),
+                child: const Row(
+                  mainAxisAlignment: .center,
                   children: [
-                    Div(
-                      style: .new(bgColor: _color(kind)),
-                      child: const SizedBox.square(dimension: 12),
+                    WinIcon(.add, size: 16),
+                    SizedBox(width: 9),
+                    Flexible(
+                      child: Text('新建事件', style: .new(maxLines: 1, textOverflow: .ellipsis)),
                     ),
-                    const SizedBox(width: 8),
-                    Text(kind ? '工作' : '个人'),
                   ],
                 ),
-                onChanged: (v) => setState(() {
-                  if (v) {
-                    calendars.add(kind);
-                  } else {
-                    calendars.remove(kind);
-                  }
-                }),
               ),
-            ),
-          const SizedBox(height: 22),
-          WinHyperlink('日期和时间设置', onPressed: () => s.launch(.settings, page: 'date')),
-        ],
-      ),
+              const SizedBox(height: 14),
+              WinCalendar(
+                value: chosen,
+                today: today,
+                firstWeekday: first,
+                rowHeight: 28,
+                hasEvent: (date) => _events(date).isNotEmpty,
+                onChanged: (v) => _select(v),
+              ),
+              const SizedBox(height: 12),
+              Div(
+                style: .new(bgColor: line),
+                child: const SizedBox(height: 1),
+              ),
+              const SizedBox(height: 16),
+              const Text('我的日历', style: .new(fontSize: 15, fontWeight: .w600)),
+              for (final kind in [false, true])
+                Padding(
+                  padding: const .only(top: 12),
+                  child: WinCheckbox(
+                    key: ValueKey('agenda-filter-$kind'),
+                    style: const .new(alignment: AlignmentDirectional.centerStart),
+                    value: calendars.contains(kind),
+                    label: Row(
+                      mainAxisSize: .min,
+                      children: [
+                        Div(
+                          style: .new(bgColor: _color(kind)),
+                          child: const SizedBox.square(dimension: 12),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(kind ? '工作' : '个人'),
+                      ],
+                    ),
+                    onChanged: (v) => setState(() {
+                      if (v) {
+                        calendars.add(kind);
+                      } else {
+                        calendars.remove(kind);
+                      }
+                    }),
+                  ),
+                ),
+              const SizedBox(height: 22),
+              WinHyperlink('日期和时间设置', onPressed: () => s.launch(.settings, page: 'date')),
+            ],
+          ),
+        ),
+      ],
     ),
   );
 
@@ -556,7 +560,7 @@ class _Schedule extends State<CalendarApp> {
     return Scroll(
       key: ValueKey((view, start, query)),
       primary: false,
-      child: [
+      children: [
         VirtualPadding(
           padding: const .all(12),
           child: VirtualList.builder(
@@ -781,34 +785,36 @@ class _Schedule extends State<CalendarApp> {
             child: Scroll(
               initialPixels: 48 * 7,
               key: _hours,
-              child: SizedBox(
-                height: 24 * hour,
-                child: Row(
-                  children: [
-                    SizedBox(
-                      width: 54,
-                      child: Column(
-                        children: [
-                          for (int i = 0; i < 24; i++)
-                            SizedBox(
-                              height: hour,
-                              child: Div(
-                                style: .new(alignment: .topCenter, width: '100%'),
-                                child: _text('${ShellClock.two(i)}:00', 12, color: muted),
+              children: [
+                SizedBox(
+                  height: 24 * hour,
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: 54,
+                        child: Column(
+                          children: [
+                            for (int i = 0; i < 24; i++)
+                              SizedBox(
+                                height: hour,
+                                child: Div(
+                                  style: .new(alignment: .topCenter, width: '100%'),
+                                  child: _text('${ShellClock.two(i)}:00', 12, color: muted),
+                                ),
                               ),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                    Expanded(
-                      child: Div(
-                        style: .new(bgColor: line),
-                        child: WinUniformGrid(columns: 7, spacing: 1, children: [for (final d in days) column(d)]),
+                      Expanded(
+                        child: Div(
+                          style: .new(bgColor: line),
+                          child: WinUniformGrid(columns: 7, spacing: 1, children: [for (final d in days) column(d)]),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
         ],

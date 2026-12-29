@@ -17,7 +17,7 @@ void main() {
         Directionality(
           textDirection: TextDirection.ltr,
           child: Scroll(
-            child: [
+            children: [
               Div(
                 key: ValueKey('点击目标'),
                 event: Event(

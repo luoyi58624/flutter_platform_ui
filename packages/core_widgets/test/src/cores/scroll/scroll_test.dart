@@ -18,7 +18,7 @@ Widget _app(Widget child) => Directionality(
     behavior: ScrollBehavior().copyWith(overscroll: false, scrollbars: false),
     child: Div(
       style: .new(alignment: .center),
-      child: Div(style: .new(width: 300, height: 400), child: child),
+      child: SizedBox(width: 300, height: 400, child: child),
     ),
   ),
 );
@@ -40,13 +40,13 @@ Widget _nested(
   Scroll(
     key: outer,
     physics: outerPhysics ?? .clamp,
-    child: [
+    children: [
       _box(200),
       _box(
         300,
         child: KeyedSubtree(
           key: _innerKey,
-          child: Scroll(key: inner, reverse: innerReverse, physics: .clamp, child: [_box(900)]),
+          child: Scroll(key: inner, reverse: innerReverse, physics: .clamp, children: [_box(900)]),
         ),
       ),
       _box(1200),
@@ -113,7 +113,7 @@ class _Header extends NestedScrollParent {
 Widget _withHeader(_Header header, GlobalKey<ScrollState> controller) => _app(
   NestedScroll(
     parent: header,
-    child: Scroll(key: controller, physics: .clamp, child: [_box(1200)]),
+    child: Scroll(key: controller, physics: .clamp, children: [_box(1200)]),
   ),
 );
 
@@ -121,7 +121,7 @@ void main() {
   group('独立滚动输入', () {
     testWidgets('不构建官方手势宿主，基础视口响应完整的起始位移', (tester) async {
       final controller = _controller();
-      await tester.pumpWidget(_app(Scroll(key: controller, physics: .clamp, child: [_box(1200)])));
+      await tester.pumpWidget(_app(Scroll(key: controller, physics: .clamp, children: [_box(1200)])));
       expect(find.byType(Scrollable), findsNothing);
       final gesture = await _drag(tester, [-30, -20, -20], on: find.byType(Scroll));
       expect(controller.currentState!.offset, closeTo(70, 0.01));
@@ -139,9 +139,9 @@ void main() {
           Scroll(
             key: controller,
             physics: .clamp,
-            padding: .all(10),
+            builder: (context, viewport) => Padding(padding: .all(10), child: viewport),
             spacing: 20,
-            child: [
+            children: [
               Div(key: first, style: .new(height: 300)),
               Div(key: second, style: .new(height: 300)),
               Div(style: .new(height: 300)),
@@ -152,7 +152,7 @@ void main() {
 
       expect(tester.getSize(find.byKey(first)).width, 280);
       expect(tester.getTopLeft(find.byKey(second)).dy - tester.getBottomLeft(find.byKey(first)).dy, 20);
-      // 内容总长 10 + 300 + 20 + 300 + 20 + 300 + 10，视口 400。
+      // 内容总长 300 + 20 + 300 + 20 + 300，固定留白后视口 380。
       expect(controller.currentState!.maxScrollExtent, 560);
 
       final gesture = await _drag(tester, [-30, -20, -20], on: find.byType(Scroll));
@@ -215,7 +215,7 @@ void main() {
       }
 
       final baseline = _controller();
-      final inertia = await cancel(baseline, _app(Scroll(key: baseline, physics: .clamp, child: [_box(1200)])));
+      final inertia = await cancel(baseline, _app(Scroll(key: baseline, physics: .clamp, children: [_box(1200)])));
       expect(inertia, isPositive);
       final header = _Header()..collapsed = 50; // 页头已收满，不消费位移。
       final controller = _controller();
@@ -301,7 +301,7 @@ void main() {
           Scroll(
             key: outer,
             physics: .clamp,
-            child: [
+            children: [
               _box(200),
               _box(
                 300,
@@ -309,7 +309,7 @@ void main() {
                   parent: header,
                   child: KeyedSubtree(
                     key: _innerKey,
-                    child: Scroll(key: inner, physics: .clamp, child: [_box(900)]),
+                    child: Scroll(key: inner, physics: .clamp, children: [_box(900)]),
                   ),
                 ),
               ),
@@ -361,15 +361,15 @@ void main() {
 
     testWidgets('不传控制器也能接力', (tester) async {
       await tester.pumpWidget(_nested(null, null));
-      final outer = tester.widget<ScrollScope>(find.byType(ScrollScope).first).main;
-      final inner = tester.widget<ScrollScope>(find.byType(ScrollScope).last).main;
+      final outer = tester.state<ScrollState>(find.byType(Scroll).first);
+      final inner = tester.state<ScrollState>(find.byType(Scroll).last);
       outer.jumpTo(120);
       inner.jumpTo(inner.maxScrollExtent);
       await tester.pump();
 
       final gesture = await _drag(tester, [-30, -20, -20]);
-      expect(inner.pixels, 600);
-      expect(outer.pixels, closeTo(160, 0.01));
+      expect(inner.offset, 600);
+      expect(outer.offset, closeTo(160, 0.01));
       await _release(tester, gesture);
     });
 
@@ -485,15 +485,15 @@ void main() {
         _app(
           Scroll(
             key: outer,
-            scrollDirection: .horizontal,
+            scrollAxis: .horizontal,
             physics: .clamp,
-            child: [
+            children: [
               _box(
                 300,
                 axis: .horizontal,
                 child: KeyedSubtree(
                   key: _innerKey,
-                  child: Scroll(key: inner, physics: .clamp, child: [_box(900)]),
+                  child: Scroll(key: inner, physics: .clamp, children: [_box(900)]),
                 ),
               ),
               _box(1200, axis: .horizontal),
@@ -517,20 +517,20 @@ void main() {
           Scroll(
             key: outer,
             physics: .clamp,
-            child: [
+            children: [
               _box(100),
               _box(
                 350,
                 child: Scroll(
                   key: middle,
                   physics: .clamp,
-                  child: [
+                  children: [
                     _box(600),
                     _box(
                       300,
                       child: KeyedSubtree(
                         key: _innerKey,
-                        child: Scroll(key: inner, physics: .clamp, child: [_box(900)]),
+                        child: Scroll(key: inner, physics: .clamp, children: [_box(900)]),
                       ),
                     ),
                   ],
@@ -581,7 +581,7 @@ void main() {
       final first = _controller();
       final second = _controller();
       Widget page(GlobalKey<ScrollState> controller, {double initialPixels = 0}) =>
-          _app(Scroll(key: controller, initialPixels: initialPixels, physics: .clamp, child: [_box(1200)]));
+          _app(Scroll(key: controller, initialPixels: initialPixels, physics: .clamp, children: [_box(1200)]));
 
       await tester.pumpWidget(page(first));
       first.currentState!.jumpTo(80);
@@ -594,7 +594,9 @@ void main() {
 
     testWidgets('初始偏移生效', (tester) async {
       final controller = GlobalKey<ScrollState>();
-      await tester.pumpWidget(_app(Scroll(initialPixels: 150, key: controller, physics: .clamp, child: [_box(1200)])));
+      await tester.pumpWidget(
+        _app(Scroll(initialPixels: 150, key: controller, physics: .clamp, children: [_box(1200)])),
+      );
       expect(controller.currentState!.offset, 150);
     });
   });

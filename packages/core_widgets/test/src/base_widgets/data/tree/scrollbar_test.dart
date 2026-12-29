@@ -57,41 +57,42 @@ void main() {
     await mouse.moveTo(Offset(viewport.center.dx, viewport.bottom - 5));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
-    final horizontal = _thumbRect(tester, controller.horizontalController.position)!;
+    final state = controller.scrollState!;
+    final horizontal = _thumbRect(tester, .horizontal)!;
     expect(horizontal.bottom, closeTo(viewport.bottom, 4));
     await mouse.moveTo(horizontal.center);
     await mouse.down(horizontal.center);
     await mouse.moveBy(const Offset(45, 0));
     await mouse.up();
     await tester.pumpAndSettle();
-    expect(controller.horizontalController.offset, greaterThan(0));
-    expect(controller.verticalController.offset, 0);
+    expect(state.offset2D.dx, greaterThan(0));
+    expect(state.offset, 0);
     await mouse.moveTo(Offset(viewport.right - 5, viewport.center.dy));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
-    final vertical = _thumbRect(tester, controller.verticalController.position)!;
+    final vertical = _thumbRect(tester, .vertical)!;
     expect(vertical.right, closeTo(viewport.right, 4));
     await mouse.moveTo(vertical.center);
     await mouse.down(vertical.center);
     await mouse.moveBy(const Offset(0, 40));
     await mouse.up();
     await tester.pump(const Duration(milliseconds: 100));
-    expect(controller.verticalController.offset, greaterThan(0));
-    expect(_thumbRect(tester, controller.verticalController.position)!.right, closeTo(vertical.right, 0.01));
+    expect(state.offset, greaterThan(0));
+    expect(_thumbRect(tester, .vertical)!.right, closeTo(vertical.right, 0.01));
     await mouse.removePointer();
     expect(tester.takeException(), isNull);
   }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 }
 
 /// 通过官方 Painter 的命中区域取得滑块矩形，按物理轴检查滑块方向。
-Rect? _thumbRect(WidgetTester tester, ScrollHostPosition position) {
+Rect? _thumbRect(WidgetTester tester, Axis axis) {
   for (final element in find.byType(CustomPaint).evaluate()) {
     final paint = element.widget as CustomPaint;
     final painter = paint.foregroundPainter;
     if (painter is! ScrollbarPainter) continue;
     final render = element.renderObject;
     if (render is! RenderBox || !render.hasSize) continue;
-    final vertical = position.axis == Axis.vertical;
+    final vertical = axis == .vertical;
     final cross = (vertical ? render.size.width : render.size.height) - painter.crossAxisMargin - painter.thickness / 2;
     double? first;
     double? last;

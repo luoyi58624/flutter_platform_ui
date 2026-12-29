@@ -152,7 +152,13 @@ void main() {
       style: Style(height: 300),
       child: KeyedSubtree(
         key: ValueKey('scroll'),
-        child: Scroll(initialPixels: 50, key: scroll, primary: false, physics: .clamp, child: [SizedBox(height: 1200)]),
+        child: Scroll(
+          initialPixels: 50,
+          key: scroll,
+          primary: false,
+          physics: .clamp,
+          children: [SizedBox(width: double.infinity, height: 1200)],
+        ),
       ),
     );
     await tester.pumpAndSettle();

@@ -76,9 +76,10 @@ final class _Rows(final RowSpec spec) extends VirtualLayout {
     _sizes = main == null ? ExtentIndex(_rows) : null;
     _stride = (main ?? 0) + spec.spacing;
     final min = spec.stretch ? _cross : 0.0;
+    final max = constraints.allowCrossOverflow && spec.tracks == null ? double.infinity : _cross;
     _box = vertical
-        ? .new(minWidth: min, maxWidth: _cross, minHeight: main ?? 0, maxHeight: main ?? double.infinity)
-        : .new(minHeight: min, maxHeight: _cross, minWidth: main ?? 0, maxWidth: main ?? double.infinity);
+        ? .new(minWidth: min, maxWidth: max, minHeight: main ?? 0, maxHeight: main ?? double.infinity)
+        : .new(minHeight: min, maxHeight: max, minWidth: main ?? 0, maxWidth: main ?? double.infinity);
   }
 
   @override

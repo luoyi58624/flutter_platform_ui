@@ -33,8 +33,8 @@ class _FastScrollFixtureState extends State<_FastScrollFixture>
 
   @override
   List<SelectionScrollTarget> get autoScrollTargets => [
-    SelectionScrollTarget.controller(
-      controller: scroll.currentState!.position.driver,
+    SelectionScrollTarget.scroll(
+      state: scroll.currentState!,
       renderBox: () => viewport,
       viewportRect: (box) => Offset.zero & box.size,
     ),
@@ -73,7 +73,7 @@ class _FastScrollFixtureState extends State<_FastScrollFixture>
         style: Style(width: 200, height: 200),
         child: Scroll(
           key: scroll,
-          child: [const Div(style: Style(width: 200, height: 1000000))],
+          children: [const Div(style: .new(width: 200, height: 1000000))],
         ),
       ),
     ),

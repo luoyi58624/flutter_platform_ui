@@ -2,8 +2,8 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/src/cores/scroll/virtual/internal/render.dart' show ItemRenderBoundary;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/src/cores/scroll/scroll.dart' show ScrollInternals;
 import 'package:core_widgets/src/cores/scroll/viewport.dart' show ScrollViewport, VirtualViewport;
-import 'package:core_widgets/src/cores/scroll/position.dart' show ScrollHost;
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -15,19 +15,19 @@ void main() {
   testWidgets('默认按需滚动，显式 primary 时短列表也接受拖动', (tester) async {
     Future<bool> accepts(Scroll view) async {
       await tester.pumpWidget(_host(view));
-      return tester.widget<ScrollScope>(find.byType(ScrollScope)).main.acceptsInput;
+      return tester.state<ScrollState>(find.byType(Scroll)).position.acceptsInput;
     }
 
     const short = [Div(style: .new(height: 40))];
-    expect(await accepts(.new(child: short)), isFalse);
-    expect(await accepts(.new(primary: true, child: short)), isTrue);
-    expect(await accepts(.new(child: const [Div(style: .new(height: 1200))])), isTrue);
+    expect(await accepts(.new(children: short)), isFalse);
+    expect(await accepts(.new(primary: true, children: short)), isTrue);
+    expect(await accepts(.new(children: const [Div(style: .new(height: 1200))])), isTrue);
   });
 
   testWidgets('主滚动区从键盘获得焦点后响应箭头、翻页和首尾键，停用后不再接管', (tester) async {
     final driver = GlobalKey<ScrollState>();
     Future<void> show(bool primary) => tester.pumpWidget(
-      _host(Scroll(primary: primary, key: driver, physics: .clamp, child: const [SizedBox(height: 1800)])),
+      _host(Scroll(primary: primary, key: driver, physics: .clamp, children: const [SizedBox(height: 1800)])),
     );
     Future<void> press(LogicalKeyboardKey key) async {
       await tester.sendKeyEvent(key);
@@ -35,7 +35,7 @@ void main() {
     }
 
     await show(true);
-    final host = find.descendant(of: find.byType(ScrollScope), matching: find.byType(Div)).first;
+    final host = find.descendant(of: find.byType(Scroll), matching: find.byType(Div)).first;
     tester.widget<Div>(host).focusNode!.requestFocus();
     await tester.pump();
     await press(.arrowDown);
@@ -59,7 +59,7 @@ void main() {
       _host(
         Scroll(
           spacing: 8,
-          child: [
+          children: [
             Div(style: .new(height: 20), child: Text('a')),
             Div(style: .new(height: 20), child: Text('b')),
           ],
@@ -73,8 +73,8 @@ void main() {
     expect(tester.getTopLeft(find.elText('b')).dy - tester.getTopLeft(find.elText('a')).dy, 28);
   });
 
-  for (final shrinkWrap in [false, true]) {
-    testWidgets('scrollCacheExtent 默认 250、自定义范围与视口倍数 shrinkWrap=$shrinkWrap', (tester) async {
+  for (final reverse in [false, true]) {
+    testWidgets('scrollCacheExtent 默认 250、自定义范围与视口倍数 reverse=$reverse', (tester) async {
       tester.view.physicalSize = Size(360, 240);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
@@ -93,8 +93,8 @@ void main() {
         await tester.pumpWidget(
           _host(
             omitted
-                ? Scroll(key: controller, shrinkWrap: shrinkWrap, child: [sliver])
-                : Scroll(key: controller, shrinkWrap: shrinkWrap, scrollCacheExtent: cache, child: [sliver]),
+                ? Scroll(key: controller, reverse: reverse, children: [sliver])
+                : Scroll(key: controller, reverse: reverse, scrollCacheExtent: cache, children: [sliver]),
           ),
         );
         final viewport = tester.widget<VirtualViewport>(find.byType(VirtualViewport));
@@ -124,7 +124,7 @@ void main() {
           restorationId: 'scroll-position',
           semanticChildCount: 2,
           hitTestBehavior: .translucent,
-          child: [
+          children: [
             Div(style: .new(height: 900)),
             Div(style: .new(height: 900)),
           ],
@@ -132,7 +132,7 @@ void main() {
       ),
     );
     expect(find.byType(Scrollable), findsNothing);
-    expect(find.byType(ScrollHost), findsNothing);
+    expect(find.byType(Scroll), findsOneWidget);
     final scrollable = tester.widget<Scroll>(find.byType(Scroll));
     expect(controller.currentState, isNotNull);
     final host = tester.widget<Div>(find.byWidgetPredicate((w) => w is Div && w.event?.onVerticalDragStart != null));
@@ -146,7 +146,7 @@ void main() {
     expect(scrollable.hitTestBehavior, HitTestBehavior.translucent);
     controller.currentState!.jumpTo(100);
     await tester.pump();
-    expect(ScrollScope.maybeOf(tester.element(find.byType(VirtualViewport)))!.pixels, 100);
+    expect(Scroll.of(tester.element(find.byType(VirtualViewport))).offset, 100);
 
     // 不在设备表里的触摸不滚动；触控笔只经过事件引擎，.down 的起手位移恰好计入一次。
     final point = tester.getCenter(find.byType(Scroll));
@@ -159,15 +159,13 @@ void main() {
     }
   });
 
-  testWidgets('center、anchor 与 paintOrder 抵达视口', (tester) async {
+  testWidgets('从首项排列且 paintOrder 抵达视口', (tester) async {
     final center = ValueKey('center');
     await tester.pumpWidget(
       _host(
         Scroll(
-          center: center,
-          anchor: .5,
           paintOrder: .lastIsTop,
-          child: [
+          children: [
             SizedBox(child: Div(style: .new(height: 100))),
             SizedBox(
               key: center,
@@ -178,10 +176,8 @@ void main() {
       ),
     );
     final viewport = tester.widget<VirtualViewport>(find.byType(VirtualViewport));
-    expect(viewport.centerIndex, 1);
-    expect(viewport.anchor, .5);
     expect(viewport.paintOrder, VirtualPaintOrder.lastIsTop);
-    expect(tester.getTopLeft(find.byKey(center)).dy, tester.getCenter(find.byType(VirtualViewport)).dy);
+    expect(tester.getTopLeft(find.byKey(center)).dy, 100);
   });
 
   for (final behavior in HitTestBehavior.values) {
@@ -200,7 +196,7 @@ void main() {
                 ),
               ),
               Positioned.fill(
-                child: Scroll(hitTestBehavior: behavior, child: <Widget>[]),
+                child: Scroll(hitTestBehavior: behavior, children: <Widget>[]),
               ),
             ],
           ),

@@ -250,39 +250,44 @@ class _GameBarState extends State<GameBar> {
     final size = columns ? math.min(340.0, (width - 24) / 2) : math.min(380.0, width);
     return Scroll(
       hitTestBehavior: HitTestBehavior.deferToChild,
-      padding: EdgeInsets.fromLTRB(side, 16, side, 28),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _toolbar(width),
-          const SizedBox(height: 24),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: columns ? MainAxisAlignment.spaceBetween : MainAxisAlignment.center,
+
+      children: [
+        Padding(
+          padding: .fromLTRB(side, 16, side, 28),
+          child: Column(
+            mainAxisSize: .min,
             children: [
-              SizedBox(
-                width: size,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (_visible.contains(WinSymbol.camera)) ...[
-                      _card(.camera, '捕获', _capturePanel()),
-                      const SizedBox(height: 18),
-                    ],
-                    if (_visible.contains(WinSymbol.volume)) ...[
-                      _card(.volume, '音频', _audio()),
-                      const SizedBox(height: 18),
-                    ],
-                    if (!columns && _visible.contains(WinSymbol.graph)) _card(.graph, '性能', const _Performance()),
-                  ],
-                ),
+              _toolbar(width),
+              const SizedBox(height: 24),
+              Row(
+                crossAxisAlignment: .start,
+                mainAxisAlignment: columns ? MainAxisAlignment.spaceBetween : MainAxisAlignment.center,
+                children: [
+                  SizedBox(
+                    width: size,
+                    child: Column(
+                      mainAxisSize: .min,
+                      children: [
+                        if (_visible.contains(WinSymbol.camera)) ...[
+                          _card(.camera, '捕获', _capturePanel()),
+                          const SizedBox(height: 18),
+                        ],
+                        if (_visible.contains(WinSymbol.volume)) ...[
+                          _card(.volume, '音频', _audio()),
+                          const SizedBox(height: 18),
+                        ],
+                        if (!columns && _visible.contains(WinSymbol.graph)) _card(.graph, '性能', const _Performance()),
+                      ],
+                    ),
+                  ),
+                  if (columns && _visible.contains(WinSymbol.graph))
+                    SizedBox(width: size, child: _card(.graph, '性能', const _Performance())),
+                ],
               ),
-              if (columns && _visible.contains(WinSymbol.graph))
-                SizedBox(width: size, child: _card(.graph, '性能', const _Performance())),
             ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 

@@ -153,10 +153,10 @@ void main() {
         width: 640,
       ),
     );
-    final strip = ScrollScope.maybeOf(tester.element(row('草稿')), axis: .horizontal)!;
+    final strip = Scroll.maybeOf(tester.element(row('草稿')), axis: .horizontal)!;
     final origin = tester.getTopLeft(row('草稿'));
     expect(strip.maxScrollExtent, 0);
-    expect(strip.motion, ScrollMotion.idle);
+    expect(strip.isScrolling.value, isFalse);
     for (final name in ['预览', '草稿']) {
       final press = await tester.startGesture(tester.getCenter(row(name)), kind: .mouse);
       await tester.pump();
@@ -165,10 +165,10 @@ void main() {
       await press.up();
       await tester.pump();
       // 不能只看动画结束：回弹平台即使曾越界，最终也会停在 0。
-      expect(strip.motion, ScrollMotion.idle);
+      expect(strip.isScrolling.value, isFalse);
       await tester.pumpAndSettle();
       expect(tester.widget<Div>(row(name)).selected, isTrue);
-      expect(strip.pixels, 0);
+      expect(strip.offset, 0);
     }
   });
 
@@ -187,27 +187,27 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final strip = ScrollScope.maybeOf(tester.element(row('T0')), axis: .horizontal)!;
+      final strip = Scroll.maybeOf(tester.element(row('T0')), axis: .horizontal)!;
       await tester.tap(row('T1'));
       await tester.pumpAndSettle();
-      expect(strip.pixels, 0);
+      expect(strip.offset, 0);
       model.value = 2;
       await tester.pumpAndSettle();
-      expect(strip.pixels, 25);
+      expect(strip.offset, 25);
       model.value = 5;
       await tester.pump();
       await tester.pump();
       await tester.pump(const .new(milliseconds: 32));
-      final interrupted = strip.pixels;
+      final interrupted = strip.offset;
       expect(interrupted, greaterThan(25));
       // 目标改回仍完整可见的 T2，前一条动画不能继续把它带出视口。
       model.value = 2;
       await tester.pump();
       await tester.pumpAndSettle();
-      expect(strip.pixels, interrupted);
+      expect(strip.offset, interrupted);
       model.value = 0;
       await tester.pumpAndSettle();
-      expect(strip.pixels, 0);
+      expect(strip.offset, 0);
     });
   }
 
@@ -317,7 +317,7 @@ void main() {
     );
     await tester.pumpWidget(view(0));
     await tester.pumpAndSettle();
-    final position = ScrollScope.maybeOf(tester.element(row('Tab 0')))!;
+    final position = Scroll.of(tester.element(row('Tab 0')));
     position.jumpTo(position.maxScrollExtent);
     await tester.pumpAndSettle();
     expect(row('Tab 7').hitTestable(), findsOne);

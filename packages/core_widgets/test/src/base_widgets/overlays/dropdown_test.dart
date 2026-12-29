@@ -22,7 +22,7 @@ void main() {
           body: Center(
             child: Dropdown(
               popupKey: key,
-              builder: (_) => const Scroll(primary: false, child: SizedBox(height: 224)),
+              builder: (_) => const Scroll(primary: false, children: [SizedBox(height: 224)]),
               child: target,
             ),
           ),

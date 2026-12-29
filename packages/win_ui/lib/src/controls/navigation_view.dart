@@ -202,12 +202,17 @@ class WinNavigationViewState<T extends Object> extends State<WinNavigationView<T
       },
       child: Scroll(
         key: _scroll,
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [?widget.paneHeader, _items(skin, rowHeight), ?widget.paneFooter],
-        ),
+
+        children: [
+          Padding(
+            padding: const .only(bottom: 8),
+            child: Column(
+              mainAxisSize: .min,
+              crossAxisAlignment: .stretch,
+              children: [?widget.paneHeader, _items(skin, rowHeight), ?widget.paneFooter],
+            ),
+          ),
+        ],
       ),
     ),
   );

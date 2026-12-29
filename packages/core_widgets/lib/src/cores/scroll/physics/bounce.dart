@@ -3,7 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart' show kMaxFlingVelocity, kMinFlingVelocity;
 import 'package:flutter/physics.dart';
 
-import '../position.dart' show ScrollHostPosition;
+import '../../../../flutter_widgets.dart' show ScrollMetrics;
+
 import 'physics.dart';
 
 /// 越界回弹滚动。连续甩动可叠加动量，已越界时反向甩动可以直接滑回正文。
@@ -31,7 +32,7 @@ class BounceScrollPhysics extends ScrollPhysics {
 
   /// 越界后向外拖动阻力逐渐增大，回拉穿过边界的剩余位移不再打折。
   @override
-  double applyDrag(ScrollHostPosition position, double delta) {
+  double applyDrag(ScrollMetrics position, double delta) {
     if (!position.outOfRange) return delta;
     if (position.viewportDimension <= 0) return 0;
     final over = position.pixels - position.pixels.clamp(position.minScrollExtent, position.maxScrollExtent);
@@ -46,7 +47,7 @@ class BounceScrollPhysics extends ScrollPhysics {
 
   /// 续接同方向快速甩动的动量，但不给边缘橡皮筋叠加额外速度。
   @override
-  double releaseVelocity(ScrollHostPosition position, double velocity, double previous) {
+  double releaseVelocity(ScrollMetrics position, double velocity, double previous) {
     if (velocity.abs() < 2 * kMinFlingVelocity) return 0;
     if (velocity * previous > 0) {
       final carry = math.min(40000.0, .000816 * math.pow(previous.abs(), 1.967));
@@ -60,7 +61,7 @@ class BounceScrollPhysics extends ScrollPhysics {
 
   /// 反向甩动时先判断摩擦终点，能穿过边界才继续惯性。
   @override
-  Simulation? createFling(ScrollHostPosition position, double velocity) {
+  Simulation? createFling(ScrollMetrics position, double velocity) {
     final pixel = 1 / position.devicePixelRatio;
     if (!velocity.isFinite || velocity.abs() < 20 * pixel) return null;
     final over = position.pixels - position.pixels.clamp(position.minScrollExtent, position.maxScrollExtent);
@@ -78,7 +79,7 @@ class BounceScrollPhysics extends ScrollPhysics {
 
   /// 慢放时收回橡皮筋，惯性撞边时衔接入弹速度。
   @override
-  Simulation createRebound(ScrollHostPosition position, double start, double edge, double velocity) {
+  Simulation createRebound(ScrollMetrics position, double start, double edge, double velocity) {
     final pixel = 1 / position.devicePixelRatio;
     final spring = velocity.abs() < 20 * pixel
         ? _rubber

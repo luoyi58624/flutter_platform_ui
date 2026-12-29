@@ -36,12 +36,14 @@ void main() {
       Scroll(
         key: driver,
         scrollbar: visible,
-        child: SizedBox(
-          height: 1000,
-          child: Div(
-            event: .new(cursor: SystemMouseCursors.text, onPointerEnter: (_) => enters++),
+        children: [
+          SizedBox(
+            height: 1000,
+            child: Div(
+              event: .new(cursor: SystemMouseCursors.text, onPointerEnter: (_) => enters++),
+            ),
           ),
-        ),
+        ],
       ),
     );
     final mouse = await tester.createGesture(kind: .mouse, pointer: 1);
@@ -70,11 +72,11 @@ void main() {
 
   testWidgets('触屏长按滑块不锁鼠标，鼠标按轨道跳转后设备移除也要结束拖动', (tester) async {
     final controller = GlobalKey<ScrollState>();
-    await mount(tester, Scroll(key: controller, scrollbar: visible, child: const SizedBox(height: 1000)));
+    await mount(tester, Scroll(key: controller, scrollbar: visible, children: [const SizedBox(height: 1000)]));
     final touch = await tester.startGesture(tester.getTopRight(bars) + const Offset(-3, 10));
-    expect(controller.currentState!.motion.value, ScrollMotion.idle);
+    expect(controller.currentState!.isScrolling.value, isFalse);
     await tester.pump(kLongPressTimeout);
-    expect(controller.currentState!.motion.value, ScrollMotion.thumb);
+    expect(controller.currentState!.isScrolling.value, isTrue);
     expect(DragPointerLock.isActive, isFalse);
     await touch.up();
     final track = tester.getRect(bars).centerRight - const Offset(3, 0);
@@ -85,7 +87,7 @@ void main() {
     await mouse.removePointer();
     await tester.pump();
     expect(DragPointerLock.isActive, isFalse);
-    expect(controller.currentState!.motion.value, ScrollMotion.idle);
+    expect(controller.currentState!.isScrolling.value, isFalse);
   }, variant: TargetPlatformVariant.only(.windows));
 
   testWidgets('触控笔长按才抓取滑块，取消或禁用后不再启动，重新按下仍可拖动', (tester) async {
@@ -95,30 +97,30 @@ void main() {
       Scroll(
         key: controller,
         scrollbar: DesktopScrollbar(alwaysVisible: true, interactive: interactive),
-        child: const SizedBox(height: 1000),
+        children: [const SizedBox(height: 1000)],
       ),
     );
     await show(true);
     final thumb = tester.getTopRight(bars) + const Offset(-5, 12);
     final canceled = await tester.startGesture(thumb, kind: .stylus);
-    expect(controller.currentState!.motion.value, ScrollMotion.idle);
+    expect(controller.currentState!.isScrolling.value, isFalse);
     await canceled.cancel();
     await tester.pump(kLongPressTimeout);
-    expect(controller.currentState!.motion.value, ScrollMotion.idle);
+    expect(controller.currentState!.isScrolling.value, isFalse);
     final disabled = await tester.startGesture(thumb, kind: .stylus);
     await show(false);
     await show(true);
     await tester.pump(kLongPressTimeout);
-    expect(controller.currentState!.motion.value, ScrollMotion.idle);
+    expect(controller.currentState!.isScrolling.value, isFalse);
     await disabled.up();
     final pen = await tester.startGesture(thumb, kind: .stylus);
     await tester.pump(kLongPressTimeout);
-    expect(controller.currentState!.motion.value, ScrollMotion.thumb);
+    expect(controller.currentState!.isScrolling.value, isTrue);
     expect(DragPointerLock.isActive, isFalse);
     await pen.moveBy(const .new(0, 30));
     expect(controller.currentState!.offset, greaterThan(0));
     await pen.cancel();
-    expect(controller.currentState!.motion.value, ScrollMotion.idle);
+    expect(controller.currentState!.isScrolling.value, isFalse);
   }, variant: TargetPlatformVariant.only(.windows));
 
   for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
@@ -138,7 +140,7 @@ void main() {
           scrollbar: platform == .iOS
               ? const IosScrollbar(alwaysVisible: true)
               : const AndroidScrollbar(alwaysVisible: true),
-          child: const SizedBox(height: 1000),
+          children: [const SizedBox(height: 1000)],
         ),
       );
       final edge = tester.getTopRight(bars);
@@ -148,7 +150,7 @@ void main() {
       await tester.tapAt(thumb);
       final blank = await tester.startGesture(track);
       await tester.pump(kLongPressTimeout);
-      expect(controller.currentState!.motion.value, ScrollMotion.idle);
+      expect(controller.currentState!.isScrolling.value, isFalse);
       await blank.up();
       final early = await tester.startGesture(thumb);
       await early.moveBy(const .new(0, 40));
@@ -159,10 +161,10 @@ void main() {
 
       final finger = await tester.startGesture(thumb);
       await tester.pump(kLongPressTimeout - const Duration(milliseconds: 1));
-      expect(controller.currentState!.motion.value, ScrollMotion.idle);
+      expect(controller.currentState!.isScrolling.value, isFalse);
       expect(feedback, isEmpty);
       await tester.pump(const .new(milliseconds: 1));
-      expect(controller.currentState!.motion.value, ScrollMotion.thumb);
+      expect(controller.currentState!.isScrolling.value, isTrue);
       expect(controller.currentState!.offset, 0);
       expect(DragPointerLock.isActive, isFalse);
       if (platform == .iOS) expect(painter(tester).thickness, 8);
@@ -170,7 +172,7 @@ void main() {
       expect(controller.currentState!.offset, greaterThan(0));
       await finger.up();
       await tester.pumpAndSettle();
-      expect(controller.currentState!.motion.value, ScrollMotion.idle);
+      expect(controller.currentState!.isScrolling.value, isFalse);
       expect(feedback, [if (platform == .iOS) 'SystemSound.play', 'HapticFeedback.vibrate']);
       feedback.clear();
       controller.currentState!.jumpTo(0);
@@ -186,7 +188,7 @@ void main() {
   testWidgets('原地切换滑块形状和默认圆角不影响命中、位置和拖动', (tester) async {
     final controller = GlobalKey<ScrollState>();
     Future<void> show(Scrollbar config) =>
-        mount(tester, Scroll(key: controller, scrollbar: config, child: const SizedBox(height: 1200)));
+        mount(tester, Scroll(key: controller, scrollbar: config, children: [const SizedBox(height: 1200)]));
     await show(visible);
     final bar = painter(tester);
     final corner = tester.getTopRight(bars);
@@ -211,7 +213,7 @@ void main() {
   });
 
   testWidgets('基础滚动条的常态、悬停和拖动配色跟随子树明暗主题', (tester) async {
-    final list = Scroll(scrollbar: visible, child: const SizedBox(height: 1000));
+    final list = Scroll(scrollbar: visible, children: [const SizedBox(height: 1000)]);
     final mouse = await tester.createGesture(kind: .mouse);
     addTearDown(mouse.removePointer);
     await mouse.addPointer(location: Offset.zero);
@@ -251,7 +253,7 @@ void main() {
       trackHoverThumbColor: .new(0xffc0c0c0),
       hoverColor: .new(0xffa6a6a6),
     );
-    await mount(tester, Scroll(scrollbar: bar, child: const SizedBox(height: 2000)));
+    await mount(tester, Scroll(scrollbar: bar, children: [const SizedBox(height: 2000)]));
     final slider = painter(tester);
     final edge = tester.getTopRight(bars);
     final mouse = await tester.createGesture(kind: .mouse);
@@ -269,33 +271,47 @@ void main() {
   });
 
   testWidgets('横移至最右侧后双轴内容收窄，轨道同步失效且偏移回正', (tester) async {
-    final x = ScrollDriver();
-    addTearDown(x.dispose);
+    final key = GlobalKey<ScrollState>();
     final widths = <double>[];
     final width = ValueNotifier(900.0);
     addTearDown(width.dispose);
+    bool hitsThumb() => tester
+        .widgetList<CustomPaint>(bars)
+        .any(
+          (w) => (w.foregroundPainter! as ScrollbarPainter).hitTestOnlyThumbInteractive(const .new(226, 197), .mouse),
+        );
     final view = ScrollObserver(
-      onDimensions: (p) {
-        if (p.axis == .horizontal) widths.add(p.maxScrollExtent);
+      onDimensions: (state, axis) {
+        if (axis == .horizontal) widths.add(state.dimensionsOf(axis)!.max);
       },
-      child: TwoAxisScroll.virtual(
+      child: Scroll(
+        key: key,
+        overflowX: true,
         physics: .clamp,
-        horizontalController: x,
         scrollbar: visible,
-        widthListenable: width,
-        contentWidth: (_) => width.value,
-        segments: const [SizedBox(child: SizedBox(height: 32))],
+        children: [
+          ValueListenableBuilder(
+            valueListenable: width,
+            builder: (_, value, _) => SizedBox(width: value, height: 32),
+          ),
+        ],
       ),
     );
     await mount(tester, view);
-    x.jumpTo(x.position.maxScrollExtent);
+    final state = key.currentState!;
+    final offset = state.offset2DListenable;
+    await state.scrollTo(x: state.dimensionsOf(.horizontal)!.max);
     await tester.pumpAndSettle();
+    expect(offset.value, const Offset(660, 0));
     expect(widths.last, 660);
+    expect(hitsThumb(), isTrue);
     widths.clear();
     width.value = 210;
     await tester.pumpAndSettle();
-    expect(x.offset, 0);
+    expect(offset.value, Offset.zero);
+    expect(state.dimensionsOf(.horizontal)!.max, 0);
     expect(widths, contains(0.0));
+    expect(hitsThumb(), isFalse);
   });
 
   test('iOS 拖动时加宽，但不会小于自定义的常态厚度', () {
@@ -305,7 +321,7 @@ void main() {
 
   testWidgets('桌面轨道唤出固定宽度的滑块，滑块两侧留白也能原位抓取', (tester) async {
     final controller = GlobalKey<ScrollState>();
-    await mount(tester, Scroll(key: controller, child: const SizedBox(height: 3000)));
+    await mount(tester, Scroll(key: controller, children: [const SizedBox(height: 3000)]));
     final bar = painter(tester);
     final edge = tester.getTopRight(bars);
     final mouse = await tester.createGesture(kind: .mouse);
@@ -342,11 +358,11 @@ void main() {
   ]) {
     testWidgets('${bar.runtimeType} 鼠标按下轨道立即定位到滑块中心，保持按下可继续拖动', (tester) async {
       final controller = GlobalKey<ScrollState>();
-      await mount(tester, Scroll(key: controller, scrollbar: bar, child: const SizedBox(height: 3000)));
+      await mount(tester, Scroll(key: controller, scrollbar: bar, children: [const SizedBox(height: 3000)]));
       final center = tester.getRect(bars).centerRight - Offset(bar.crossAxisMargin + bar.thickness / 2, 0);
       final drag = await tester.startGesture(center, kind: .mouse);
       expect(controller.currentState!.offset, closeTo(1400, .01), reason: '按下时已定位，不等抬起或动画');
-      expect(controller.currentState!.motion.value, ScrollMotion.thumb);
+      expect(controller.currentState!.isScrolling.value, isTrue);
       expect(DragPointerLock.isActive, isTrue);
       await drag.moveBy(const .new(0, 120));
       expect(controller.currentState!.offset, 2800);
@@ -363,7 +379,7 @@ void main() {
         tester,
         Scroll(
           scrollBehavior: const ScrollBehavior().copyWith(platform: platform),
-          child: const SizedBox(height: 1000),
+          children: [const SizedBox(height: 1000)],
         ),
       );
       final expected = switch (platform) {
@@ -388,10 +404,10 @@ void main() {
         onRefresh: () async {
           refreshes++;
         },
-        child: const SizedBox(height: 1000),
+        children: [const SizedBox(height: 1000)],
       ),
     );
-    final activity = controller.currentState!.position.isScrollingNotifier;
+    final activity = controller.currentState!.isScrolling;
     activity.addListener(() {
       if (activity.value) {
         starts++;
@@ -425,10 +441,10 @@ void main() {
         tester,
         Scroll(
           key: controller,
-          scrollDirection: .horizontal,
+          scrollAxis: .horizontal,
           reverse: reverse,
           scrollbar: visible,
-          child: const [SizedBox(width: 1200)],
+          children: const [SizedBox(width: 1200)],
         ),
         textDirection: .rtl,
       );
@@ -445,37 +461,37 @@ void main() {
   }
 
   testWidgets('双轴条带分别拖动，不修改另一轴；位置被程序接管后不再跟手', (tester) async {
-    final x = ScrollDriver(), y = ScrollDriver();
-    addTearDown(x.dispose);
-    addTearDown(y.dispose);
+    final key = GlobalKey<ScrollState>();
     await mount(
       tester,
-      TwoAxisScroll.virtual(
-        horizontalController: x,
-        verticalController: y,
-        contentWidth: (_) => 1200,
-        scrollbar: visible,
-        segments: const [SizedBox(child: SizedBox(height: 1000))],
-      ),
+      Scroll(key: key, overflowX: true, scrollbar: visible, children: const [SizedBox(width: 1200, height: 1000)]),
     );
+    final state = key.currentState!;
+    final activity = <bool>[];
+    state.isScrolling.addListener(() => activity.add(state.isScrolling.value));
     expect(bars, findsNWidgets(2));
     final bounds = tester.getRect(bars.first);
     final horizontal = await tester.startGesture(bounds.bottomLeft + const Offset(10, -3), kind: .mouse);
     await horizontal.moveBy(const .new(80, 0));
     await tester.pump();
-    expect(x.offset, closeTo(400, .01));
-    expect(y.offset, 0);
+    expect(state.offset2D.dx, closeTo(400, .01));
+    expect(state.offset2D.dy, 0);
+    expect(activity, [true]);
     await horizontal.up();
+    expect(activity, [true, false]);
     final vertical = await tester.startGesture(bounds.topRight + const Offset(-3, 10), kind: .mouse);
     await vertical.moveBy(const .new(0, 80));
     await tester.pump();
-    expect(y.offset, closeTo(400, .01));
-    expect(x.offset, closeTo(400, .01));
-    y.jumpTo(100);
+    expect(state.offset2D.dy, closeTo(400, .01));
+    expect(state.offset2D.dx, closeTo(400, .01));
+    expect(state.isScrolling.value, isTrue);
+    state.jumpTo(100);
     await vertical.moveBy(const .new(0, 40));
     await vertical.up();
     await tester.pumpAndSettle();
-    expect(y.offset, 100);
+    expect(state.offset2D.dy, 100);
+    expect(state.offset2D.dx, closeTo(400, .01));
+    expect(activity, [true, false, true, false]);
   });
 
   testWidgets('短视口可拖到底；尺寸变化后没有溢出不占命中，恢复时重新绘制', (tester) async {
@@ -485,7 +501,7 @@ void main() {
       Scroll(
         key: scroll,
         scrollbar: visible,
-        child: [SizedBox(height: content)],
+        children: [SizedBox(height: content)],
       ),
       height: height,
     );
@@ -512,7 +528,7 @@ void main() {
       tester,
       Scroll(
         scrollbar: bar,
-        child: [
+        children: [
           Div(
             style: const .new(height: 1000),
             event: .new(onTap: (_) => clicks++),
@@ -546,10 +562,10 @@ void main() {
       tester,
       Scroll(
         scrollbar: bar,
-        child: [
+        children: [
           SizedBox(
             height: 150,
-            child: Scroll(key: inner, scrollbar: bar, child: const [SizedBox(height: 1200)]),
+            child: Scroll(key: inner, scrollbar: bar, children: const [SizedBox(height: 1200)]),
           ),
           const SizedBox(height: 1000),
         ],
@@ -580,7 +596,7 @@ void main() {
           dragColor: .new(0xff333333),
           fadeDelay: .new(milliseconds: 300),
         ),
-        child: const [SizedBox(height: 1000)],
+        children: const [SizedBox(height: 1000)],
       ),
     );
     final bar = painter(tester);
@@ -619,7 +635,7 @@ void main() {
       Scroll(
         key: controller,
         scrollbar: config,
-        child: const [SizedBox(child: SizedBox(height: 1000))],
+        children: const [SizedBox(child: SizedBox(height: 1000))],
       ),
     );
     await show(visible);

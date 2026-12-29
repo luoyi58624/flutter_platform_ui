@@ -8,7 +8,7 @@ Widget _host(double width, Widget sliver, {Axis direction = .vertical, double he
     style: .new(alignment: .topLeft),
     child: Div(
       style: .new(width: width, height: height),
-      child: Scroll(scrollDirection: direction, child: [sliver]),
+      child: Scroll(scrollAxis: direction, children: [sliver]),
     ),
   ),
 );
@@ -202,7 +202,7 @@ void main() {
               initialPixels: 10000,
               key: controller,
               scrollCacheExtent: .pixels(0),
-              child: [
+              children: [
                 VirtualGrid.builder(
                   itemCount: 10000,
                   crossAxisCount: 3,

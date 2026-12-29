@@ -32,25 +32,25 @@ Widget _list(
   return switch (mode) {
     .eager => Scroll(
       key: controller,
-      scrollDirection: axis,
+      scrollAxis: axis,
       reverse: reverse,
-      child: <Widget>[for (var i = 0; i < count; i++) _row(i, axis)],
+      children: <Widget>[for (var i = 0; i < count; i++) _row(i, axis)],
     ),
     .builder => Scroll(
       key: controller,
-      scrollDirection: axis,
+      scrollAxis: axis,
       reverse: reverse,
       semanticChildCount: count,
       scrollCacheExtent: const .pixels(0),
-      child: [VirtualList.builder(itemCount: count, stretch: true, itemBuilder: (_, i) => _row(i, axis))],
+      children: [VirtualList.builder(itemCount: count, stretch: true, itemBuilder: (_, i) => _row(i, axis))],
     ),
     .recycler => Scroll(
       key: controller,
-      scrollDirection: axis,
+      scrollAxis: axis,
       reverse: reverse,
       semanticChildCount: count,
       scrollCacheExtent: const .pixels(0),
-      child: [
+      children: [
         VirtualList.recycler(
           itemCount: count,
           stretch: true,
@@ -220,7 +220,7 @@ void main() {
         Scroll(
           key: controller,
           semanticChildCount: _count,
-          child: [
+          children: [
             VirtualList.builder(itemCount: _count, itemExtent: _rowExtent, itemBuilder: (_, i) => _row(i, .vertical)),
           ],
         ),
@@ -278,14 +278,14 @@ void main() {
       _host(
         Scroll(
           key: outer,
-          child: <Widget>[
+          children: <Widget>[
             for (var i = 0; i < 3; i++) _row(i, .vertical),
-            Div(
-              style: .new(height: 80),
+            SizedBox(
+              height: 80,
               child: Scroll(
                 key: inner,
-                scrollDirection: .horizontal,
-                child: [
+                scrollAxis: .horizontal,
+                children: [
                   for (var j = 0; j < 12; j++)
                     Div(
                       style: .new(width: 70),

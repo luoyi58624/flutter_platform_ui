@@ -11,7 +11,7 @@ const _panel = ValueKey('panel');
 Widget _scrollHost(GlobalKey<ScrollState> controller, GlobalKey<PopupState> popup, WidgetBuilder builder) => ElTestApp(
   home: Scroll(
     key: controller,
-    child: [
+    children: [
       const Div(style: Style(height: 100)),
       Div(
         style: Style(alignment: Alignment.topLeft),

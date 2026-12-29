@@ -75,16 +75,19 @@ void main() {
     expect((hs.fontSize, hs.fontWeight, hs.lineHeight), (20, FontWeight.w500, 1.4));
     expect(tester.widget<Div>(heading).semantics!.properties.header, isTrue);
     final scroll = tester.widget<Scroll>(find.ancestor(of: body, matching: find.byType(Scroll)).first);
-    expect(scroll.padding, EdgeInsets.fromLTRB(24, 8, 24, 0));
+    expect((scroll.children.single as Padding).padding, EdgeInsets.fromLTRB(24, 8, 24, 0));
     expect(Div.of(tester.element(body)).textStyle.color, Color(0x99000000));
     Navigator.of(context).pop();
     await tester.pumpAndSettle();
     await result;
-    final custom = Scroll(primary: false, padding: .all(3), child: SizedBox(height: 60));
+    final custom = Scroll(
+      primary: false,
+      children: [Padding(padding: .all(3), child: SizedBox(height: 60))],
+    );
     final second = M2Dialog.show<void>(context, builder: (_) => M2Dialog(child: custom));
     await tester.pumpAndSettle();
     expect(find.descendant(of: dialog, matching: find.byType(Scroll)), findsOneWidget);
-    expect(tester.widget<Scroll>(find.byWidget(custom)).padding, EdgeInsets.all(3));
+    expect((tester.widget<Scroll>(find.byWidget(custom)).children.single as Padding).padding, EdgeInsets.all(3));
     Navigator.of(context).pop();
     await tester.pumpAndSettle();
     await second;
@@ -122,7 +125,7 @@ void main() {
     expect(tester.state<InputState>(input), same(state));
     expect(state.focused && state.isComposing, isTrue);
     expect(tester.testTextInput.hasAnyClients, isTrue);
-    final position = ScrollScope.maybeOf(tester.element(input), axis: .vertical)!;
+    final position = Scroll.maybeOf(tester.element(input), axis: .vertical)!;
     position.jumpTo(0);
     await tester.pumpAndSettle();
     expect(tester.getTopLeft(input).dy, greaterThan(frame.bottom));
@@ -171,8 +174,8 @@ void main() {
     final rect = tester.getRect(dialog);
     expect(rect.top, greaterThanOrEqualTo(10));
     expect(rect.bottom, lessThanOrEqualTo(290));
-    final scopes = tester.widgetList<ScrollScope>(find.descendant(of: dialog, matching: find.byType(ScrollScope)));
-    expect(scopes.map((s) => s.main.maxScrollExtent), contains(greaterThan(1000)));
+    final states = tester.stateList<ScrollState>(find.descendant(of: dialog, matching: find.byType(Scroll)));
+    expect(states.map((s) => s.maxScrollExtent), contains(greaterThan(1000)));
     Navigator.of(context).pop();
     await tester.pumpAndSettle();
     await result;

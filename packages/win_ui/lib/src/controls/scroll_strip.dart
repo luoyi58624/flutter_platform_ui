@@ -25,7 +25,7 @@ class const WinScrollStrip({
     label: label,
     foreground: foreground,
     onDimensions: onDimensions,
-    strip: Scroll(key: scrollKey, keepOffset: keepOffset, scrollDirection: axis, primary: false, child: child),
+    strip: Scroll(key: scrollKey, keepOffset: keepOffset, scrollAxis: axis, primary: false, children: [child]),
   );
 }
 
@@ -49,24 +49,24 @@ class _OverflowStripState extends State<_OverflowStrip> {
   double get _width => _tabs ? 36 : 48;
   bool get _vertical => widget.axis == .vertical;
   double get _reserved => _vertical ? 24 : _width;
-  ScrollHostPosition? _position;
+  ScrollState? _scroll;
 
-  void _metrics(ScrollHostPosition metrics) {
-    if (metrics.axis != widget.axis) return;
+  void _metrics(ScrollState state, Axis axis) {
+    if (!mounted || axis != widget.axis || axis != state.axis) return;
     widget.onDimensions?.call();
-    final reserved = _position == null ? 0.0 : _reserved;
-    final overflow = metrics.maxScrollExtent - metrics.minScrollExtent;
-    final next = overflow > reserved + .01 && metrics.viewportDimension + reserved >= _reserved + 30 ? metrics : null;
-    if (mounted && next != _position) setState(() => _position = next);
+    final reserved = _scroll == null ? 0.0 : _reserved;
+    final overflow = state.maxScrollExtent - state.minScrollExtent;
+    final next = overflow > reserved + .01 && state.viewportDimension + reserved >= _reserved + 30 ? state : null;
+    if (next != _scroll) setState(() => _scroll = next);
   }
 
-  Widget _buttons(ScrollHostPosition position) => ListenableBuilder(
-    listenable: position,
+  Widget _buttons(ScrollState state) => ListenableBuilder(
+    listenable: .merge([state.offsetListenable, state.dimensions]),
     builder: (context, _) {
       final skin = ControlSkin.of(context);
       final rtl = Directionality.of(context) == TextDirection.rtl;
       Widget arrow(bool next) {
-        final available = next ? position.extentAfter : position.extentBefore;
+        final available = next ? state.extentAfter : state.extentBefore;
         return WinCommandButton(
           semanticLabel: '${_vertical ? (next ? '向下' : '向上') : (next ? '向后' : '向前')}滚动${widget.label ?? '页签'}',
           width: _width / 2,
@@ -78,8 +78,8 @@ class _OverflowStripState extends State<_OverflowStrip> {
           onPressed: available < .01
               ? null
               : () {
-                  final delta = position.viewportDimension * (next ? .7 : -.7);
-                  position.jumpTo((position.pixels + delta).clamp(position.minScrollExtent, position.maxScrollExtent));
+                  final delta = state.viewportDimension * (next ? .7 : -.7);
+                  state.jumpBy(delta);
                 },
           child: WinIcon(
             _vertical ? (next ? .down : .up) : (next == rtl ? .left : .right),
@@ -98,39 +98,35 @@ class _OverflowStripState extends State<_OverflowStrip> {
     children: [
       Padding(
         padding: EdgeInsetsDirectional.only(
-          end: _position != null && !_vertical ? _reserved : 0,
-          bottom: _position != null && _vertical ? _reserved : 0,
+          end: _scroll != null && !_vertical ? _reserved : 0,
+          bottom: _scroll != null && _vertical ? _reserved : 0,
         ),
         child: FrameScope(
-          outer: ScrollScope.maybeOf(context),
+          outer: Scroll.maybeOf(context),
           child: Div(
             event: _vertical
                 ? null
                 : .new(
                     behavior: .translucent,
                     onPointerSignal: (event) {
-                      final pos = _position;
+                      final input = event.pointerEvent;
                       final delta = event.remainingDelta;
-                      if (pos == null || event.pointerEvent is! PointerScrollEvent || delta.dy == 0 || delta.dx != 0) {
-                        return;
-                      }
-                      if ((delta.dy > 0 ? pos.extentAfter : pos.extentBefore) <= .01) return;
-                      event.consumePrimaryDelta(.vertical, delta.dy);
-                      pos.pointerScroll(delta.dy);
+                      if (input is! PointerScrollEvent || delta.dy == 0 || delta.dx != 0) return;
+                      _scroll?.handlePointerSignal(.horizontal, input, event, verticalAsHorizontal: true);
                     },
                   ),
             child: ScrollObserver(onDimensions: _metrics, child: widget.strip),
           ),
         ),
       ),
-      if (_position case final position?)
+      if (_scroll case final state?)
         PositionedDirectional(
           end: 0,
           start: _vertical ? 0 : null,
           top: _tabs || _vertical ? null : 0,
           bottom: _tabs ? 1 : 0,
           child: Center(
-            child: FittedBox(fit: BoxFit.scaleDown, child: _buttons(position)),
+            child: FittedBox(fit: .scaleDown, child: _buttons(state)),
           ),
         ),
     ],

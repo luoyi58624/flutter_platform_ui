@@ -150,7 +150,7 @@ class _Console extends State<ConsoleSample> {
           children: [
             SizedBox(
               height: 174,
-              child: Scroll(key: _scroll, child: Text(_lines.join('\n'))),
+              child: Scroll(key: _scroll, children: [Text(_lines.join('\n'))]),
             ),
             WinCommandLine(
               key: const ValueKey('console-input'),

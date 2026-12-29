@@ -140,10 +140,10 @@ void main() {
             controller: selection,
             child: Scroll(
               key: scroll,
-              scrollDirection: .horizontal,
+              scrollAxis: .horizontal,
               reverse: reverse,
               scrollCacheExtent: .pixels(0),
-              child: [
+              children: [
                 VirtualList.builder(
                   itemCount: 1000,
                   itemBuilder: (_, i) => BoxSelectable(value: i, style: Style(width: 40, height: 100)),
@@ -181,7 +181,7 @@ void main() {
           child: Scroll(
             key: scroll,
             scrollCacheExtent: .pixels(800),
-            child: [
+            children: [
               VirtualList.builder(
                 itemCount: 100000,
                 itemBuilder: (_, i) {
@@ -222,7 +222,7 @@ void main() {
           child: Scroll(
             key: scroll,
             scrollCacheExtent: .pixels(0),
-            child: [
+            children: [
               VirtualList.builder(
                 itemCount: 10000,
                 itemBuilder: (_, i) => BoxSelectable(

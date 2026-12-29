@@ -45,7 +45,7 @@ class _CellState extends State<_Cell> {
 
 Widget _host(Widget sliver, GlobalKey<ScrollState> controller) => Directionality(
   textDirection: .ltr,
-  child: Scroll(key: controller, scrollCacheExtent: .pixels(0), child: [sliver]),
+  child: Scroll(key: controller, scrollCacheExtent: .pixels(0), children: [sliver]),
 );
 
 void _size(WidgetTester tester) {

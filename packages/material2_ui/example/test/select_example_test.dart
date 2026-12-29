@@ -3,7 +3,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
-import 'package:material2_ui/material2_ui.dart' show ScrollScope, Div, M2Button, SelectState;
+import 'package:material2_ui/material2_ui.dart' show Scroll, Div, M2Button, SelectState;
 
 import 'support/gallery_find.dart';
 import 'support/evidence.dart';
@@ -43,7 +43,7 @@ void main() {
       expect(remove('产品设计'), findsNothing);
       expect(GalleryFind.text('1 / 3'), findsOneWidget);
 
-      await ScrollScope.reveal(t.element(partners));
+      await Scroll.reveal(t.element(partners));
       await t.pumpAndSettle();
       await t.tap(partners);
       await t.pumpAndSettle();
@@ -75,14 +75,14 @@ void main() {
       expect(teams.values, isNot(contains('运营')));
       await t.sendKeyEvent(LogicalKeyboardKey.escape);
       await t.pumpAndSettle();
-      await ScrollScope.reveal(t.element(remove('研发')));
+      await Scroll.reveal(t.element(remove('研发')));
       await t.pumpAndSettle();
       await t.tap(remove('研发'));
       await t.pumpAndSettle();
       expect(teams.values, ['质量保证', '市场推广']);
       expect(GalleryFind.text('2 / 3'), findsOneWidget);
       await Evidence.save(t, root, 'm2-teams-removed-$mode');
-      await ScrollScope.reveal(t.element(reset));
+      await Scroll.reveal(t.element(reset));
       await t.pumpAndSettle();
       await t.tap(reset);
       await t.pumpAndSettle();

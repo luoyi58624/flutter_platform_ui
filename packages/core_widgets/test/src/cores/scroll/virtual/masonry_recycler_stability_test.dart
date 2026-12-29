@@ -57,7 +57,7 @@ class _Fixture {
 
   Widget _scrollView(Widget sliver) => KeyedSubtree(
     key: ValueKey('masonry-stability'),
-    child: Scroll(key: controller, physics: .clamp, scrollCacheExtent: .pixels(cacheExtent), child: [sliver]),
+    child: Scroll(key: controller, physics: .clamp, scrollCacheExtent: .pixels(cacheExtent), children: [sliver]),
   );
 
   Future<void> mount({bool rebuildForConstraints = false}) async {

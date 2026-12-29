@@ -127,7 +127,7 @@ Future<_ScrollScaleHost> _pumpHost(WidgetTester tester) async {
             initialPixels: host.initialPixels,
             key: host.controller,
             physics: .clamp,
-            child: [
+            children: [
               Column(
                 children: [
                   TestBox(height: host.initialPixels),

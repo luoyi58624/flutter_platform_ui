@@ -219,7 +219,12 @@ void main() {
         placement: .down,
         nestedScrollMode: mode,
         style: const Style(height: 300),
-        child: Scroll(initialPixels: 20, key: controller, physics: .clamp, child: const [SizedBox(height: 1200)]),
+        child: Scroll(
+          initialPixels: 20,
+          key: controller,
+          physics: .clamp,
+          children: const [SizedBox(width: double.infinity, height: 1200)],
+        ),
       );
       await tester.pumpAndSettle();
       final list = find.byType(Scroll);
@@ -260,11 +265,11 @@ void main() {
     Drawer.show<void>(
       context,
       child: Scroll(
-        scrollDirection: .horizontal,
+        scrollAxis: .horizontal,
         reverse: true,
         key: controller,
         physics: .clamp,
-        child: const [SizedBox(width: 1200)],
+        children: const [SizedBox(width: 1200)],
       ),
     );
     await tester.pumpAndSettle();

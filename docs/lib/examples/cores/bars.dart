@@ -33,7 +33,7 @@ class const ScrollBarsExample({super.key}) extends HookWidget {
                     dragColor: const .new(0xff5541ac),
                     trackColor: const .new(0x19087565),
                   ),
-            child: <Widget>[for (var i = 0; i < 24; i++) HourRow(hour: i)],
+            children: <Widget>[for (var i = 0; i < 24; i++) HourRow(hour: i)],
           ),
         ),
       ],

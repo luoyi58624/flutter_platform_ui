@@ -76,7 +76,7 @@ class const MessageList({
     verticalStep: 28,
     fixedTracks: const {.vertical},
     child: Scroll(
-      child: <Widget>[
+      children: <Widget>[
         for (var i = 1; i <= 40; i++)
           Div(
             style: const .new(height: 28, alignment: .centerLeft),

@@ -23,7 +23,7 @@ class const ScrollPhysicsExample({super.key}) extends HookWidget {
               dragDevices: {...const ScrollBehavior().dragDevices, .mouse},
             ),
             spacing: 4,
-            child: <Widget>[
+            children: <Widget>[
               for (var i = 1; i <= 32; i++)
                 Div(
                   style: .new(

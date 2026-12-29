@@ -45,7 +45,7 @@ class SettingsDesk extends DeskHarness {
   }
 
   Future<void> reveal(Finder finder) async {
-    await ScrollScope.reveal(t.element(finder));
+    await Scroll.reveal(t.element(finder));
     await settle();
   }
 

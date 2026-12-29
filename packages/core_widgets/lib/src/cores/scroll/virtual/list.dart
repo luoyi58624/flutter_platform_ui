@@ -4,8 +4,6 @@ import '../../../../flutter_widgets.dart';
 import 'internal/items.dart';
 import 'internal/rows.dart';
 
-export 'internal/render.dart' show VirtualListController;
-
 /// 自然尺寸列表，支持全量常驻、按需构建、复用以及按需分隔符。
 class VirtualList extends VirtualItems {
   /// 一次挂载全部子项，滚动时只绘制可见项。
@@ -27,7 +25,6 @@ class VirtualList extends VirtualItems {
     required super.itemBuilder,
     super.findChildIndexCallback,
     super.addAutomaticKeepAlives,
-    super.controller,
     this.itemExtent,
     this.spacing = 0,
     this.center = false,
@@ -43,7 +40,6 @@ class VirtualList extends VirtualItems {
     required super.itemBuilder,
     super.itemType,
     super.maxRecycledItems,
-    super.controller,
     this.itemExtent,
     this.spacing = 0,
     this.center = false,

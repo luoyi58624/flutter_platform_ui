@@ -48,7 +48,7 @@ void main() {
     addTearDown(tester.view.reset);
     Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
     Future<void> tap(String text) async {
-      await ScrollScope.reveal(tester.element(label(text)));
+      await Scroll.reveal(tester.element(label(text)));
       await tester.tap(label(text));
       await tester.pumpAndSettle();
     }

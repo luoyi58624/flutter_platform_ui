@@ -459,7 +459,7 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
         keepOffset: false,
         key: _scroll,
         semanticChildCount: _items.length,
-        child: [
+        children: [
           VirtualGrid.builder(
             itemCount: _items.length,
             crossAxisCount: columns,
@@ -477,7 +477,7 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
     keepOffset: false,
     key: _scroll,
     semanticChildCount: _items.length,
-    child: [
+    children: [
       VirtualList.builder(
         itemCount: _items.length,
         itemExtent: _height,

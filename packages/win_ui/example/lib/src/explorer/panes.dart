@@ -161,39 +161,51 @@ class const _Secondary({required final _ExplorerState owner}) extends StatelessW
     }
     if (preview) {
       return Scroll(
-        padding: const EdgeInsets.all(14),
-        child: Text(entry!.text, style: .new(fontSize: 13, lineHeight: 1.5, color: owner.ink)),
+        children: [
+          Padding(
+            padding: const .all(14),
+            child: Text(entry!.text, style: .new(fontSize: 13, lineHeight: 1.5, color: owner.ink)),
+          ),
+        ],
       );
     }
     return Scroll(
-      padding: const EdgeInsets.fromLTRB(18, 12, 14, 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Center(child: _FileImage(item: entry ?? model.folder, size: 72)),
-          const SizedBox(height: 8),
-          Text(entry?.name ?? (model.count == 0 ? model.folder.name : '${model.count} 个项目'), style: .new(fontSize: 16)),
-          const SizedBox(height: 6),
-          Text(
-            entry?.type ?? (model.count == 0 ? '${model.rows.length} 个项目' : '已选择多个项目'),
-            style: .new(color: owner.muted),
+      children: [
+        Padding(
+          padding: const .fromLTRB(18, 12, 14, 12),
+          child: Column(
+            crossAxisAlignment: .start,
+            children: [
+              Center(child: _FileImage(item: entry ?? model.folder, size: 72)),
+              const SizedBox(height: 8),
+              Text(
+                entry?.name ?? (model.count == 0 ? model.folder.name : '${model.count} 个项目'),
+                style: .new(fontSize: 16),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                entry?.type ?? (model.count == 0 ? '${model.rows.length} 个项目' : '已选择多个项目'),
+                style: .new(color: owner.muted),
+              ),
+              const SizedBox(height: 16),
+              if (entry != null) ...[
+                if (entry.parent != null) row('位置', entry.parent!.path),
+                row('修改日期', entry.timeText),
+                if (entry.folder) row('包含', '${entry.count} 个项目'),
+                if (entry.kind == .drive) ...[
+                  row('总大小', FileStore.formatBytes(entry.driveBytes)),
+                  row('可用空间', FileStore.formatBytes(entry.freeBytes)),
+                ] else
+                  row('大小', FileStore.formatBytes(entry.bytes)),
+                if (entry.readOnly || entry.hidden)
+                  row('属性', '${entry.readOnly ? "只读 " : ""}${entry.hidden ? "隐藏" : ""}'),
+              ],
+              if (model.count > 1) row('总大小', FileStore.formatBytes(model.selected.fold(0, (n, e) => n + e.bytes))),
+              if (model.count > 0) WinCommandButton(height: 26, onPressed: owner.commands.properties, child: '属性'),
+            ],
           ),
-          const SizedBox(height: 16),
-          if (entry != null) ...[
-            if (entry.parent != null) row('位置', entry.parent!.path),
-            row('修改日期', entry.timeText),
-            if (entry.folder) row('包含', '${entry.count} 个项目'),
-            if (entry.kind == .drive) ...[
-              row('总大小', FileStore.formatBytes(entry.driveBytes)),
-              row('可用空间', FileStore.formatBytes(entry.freeBytes)),
-            ] else
-              row('大小', FileStore.formatBytes(entry.bytes)),
-            if (entry.readOnly || entry.hidden) row('属性', '${entry.readOnly ? "只读 " : ""}${entry.hidden ? "隐藏" : ""}'),
-          ],
-          if (model.count > 1) row('总大小', FileStore.formatBytes(model.selected.fold(0, (n, e) => n + e.bytes))),
-          if (model.count > 0) WinCommandButton(height: 26, onPressed: owner.commands.properties, child: '属性'),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

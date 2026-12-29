@@ -102,7 +102,7 @@ void main() {
             controller: page,
             child: Scroll(
               key: scroll,
-              child: [
+              children: [
                 section('first heading', first, firstCode),
                 section('second heading', second, secondCode),
                 const Div(key: ValueKey('last heading'), child: 'last heading'),
@@ -160,7 +160,7 @@ void main() {
             onSelectionChanged: changes.add,
             child: Scroll(
               key: scroll,
-              child: [
+              children: [
                 const Div(key: heading, child: 'start text'),
                 const Div(style: Style(height: 45)),
                 Div(

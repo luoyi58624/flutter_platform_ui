@@ -15,39 +15,43 @@ class CheckboxPage extends StatelessWidget {
   Widget build(BuildContext context) => ExamplePage(
     title: '复选框',
     child: Scroll(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: .start,
-        spacing: 12,
-        children: [
-          const Text('独立使用', style: Style(fontWeight: .w600)),
-          _choice('自动保存'),
-          const Divider(),
-          const Text('分组多选 · 同步内容', style: Style(fontWeight: .w600)),
-          CheckboxGroup<String>(
-            value: const ['文档'],
-            child: Builder(
-              builder: (context) {
-                final group = CheckboxGroup.of(context);
-                final count = group.modelValue.length;
-                return Wrap(
-                  spacing: 20,
-                  children: [
-                    _choice(
-                      '全选',
-                      value: count == _items.length,
-                      indeterminate: count > 0 && count < _items.length,
-                      onChanged: (all) => group.modelValue = all ? _items : <String>[],
-                    ),
-                    for (final item in _items)
-                      _choice(item, value: group.hasElement(item), onChanged: (_) => group.modelValue = item),
-                  ],
-                );
-              },
-            ),
+      children: [
+        Padding(
+          padding: const .all(24),
+          child: Column(
+            crossAxisAlignment: .start,
+            spacing: 12,
+            children: [
+              const Text('独立使用', style: .new(fontWeight: .w600)),
+              _choice('自动保存'),
+              const Divider(),
+              const Text('分组多选 · 同步内容', style: .new(fontWeight: .w600)),
+              CheckboxGroup<String>(
+                value: const ['文档'],
+                child: Builder(
+                  builder: (context) {
+                    final group = CheckboxGroup.of(context);
+                    final count = group.modelValue.length;
+                    return Wrap(
+                      spacing: 20,
+                      children: [
+                        _choice(
+                          '全选',
+                          value: count == _items.length,
+                          indeterminate: count > 0 && count < _items.length,
+                          onChanged: (all) => group.modelValue = all ? _items : <String>[],
+                        ),
+                        for (final item in _items)
+                          _choice(item, value: group.hasElement(item), onChanged: (_) => group.modelValue = item),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     ),
   );
 

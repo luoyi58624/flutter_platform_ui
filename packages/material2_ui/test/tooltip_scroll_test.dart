@@ -11,8 +11,7 @@ void main() {
   final desktop = TargetPlatformVariant.only(TargetPlatform.windows);
   final text = ['共享前请检查', for (var i = 0; i < 18; i++) '📁 文件 $i：仅团队可见。', '关闭共享后旧链接失效。'].join('\n');
   final body = find.byWidgetPredicate((w) => w is Div && w.child == text);
-  final scroll = find.ancestor(of: body, matching: find.byType(ScrollScope)).first;
-  ScrollHostPosition position(WidgetTester t) => t.widget<ScrollScope>(scroll).main;
+  ScrollState position(WidgetTester t) => Scroll.of(t.element(body));
 
   void viewport(WidgetTester t) {
     t.view.devicePixelRatio = 1;
@@ -83,19 +82,21 @@ void main() {
       M2TestHost.build(
         Scroll(
           key: outer,
-          child: Column(
-            children: [
-              const SizedBox(height: 160),
-              M2Tooltip(
-                message: text,
-                popupKey: tip,
-                arrow: true,
-                triggers: const {.longPress},
-                child: M2Button(child: '说明', onTap: (_) => fail('长按不能激活按钮')),
-              ),
-              const SizedBox(height: 780),
-            ],
-          ),
+          children: [
+            Column(
+              children: [
+                const SizedBox(height: 160),
+                M2Tooltip(
+                  message: text,
+                  popupKey: tip,
+                  arrow: true,
+                  triggers: const {.longPress},
+                  child: M2Button(child: '说明', onTap: (_) => fail('长按不能激活按钮')),
+                ),
+                const SizedBox(height: 780),
+              ],
+            ),
+          ],
         ),
       ),
     );
@@ -109,7 +110,7 @@ void main() {
     await finger.moveBy(const Offset(0, -40));
     await t.pump(const Duration(seconds: 3));
     expect(tip.currentState!.isOpen, isTrue);
-    expect(position(t).pixels, greaterThan(0));
+    expect(position(t).offset, greaterThan(0));
     expect(outer.currentState!.offset, 0);
     await finger.up();
     await t.pump(const Duration(milliseconds: 2999));
@@ -151,7 +152,7 @@ void main() {
       PointerScrollEvent(position: geometry.panelRect.center, scrollDelta: const Offset(0, 135)),
     );
     await t.pumpAndSettle();
-    expect(position(t).pixels, greaterThan(0));
+    expect(position(t).offset, greaterThan(0));
     await mouse.moveTo(Offset.zero);
     await t.pump(const Duration(milliseconds: 99));
     expect(tip.currentState!.isOpen, isTrue);

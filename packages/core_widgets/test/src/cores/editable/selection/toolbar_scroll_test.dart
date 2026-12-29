@@ -25,28 +25,36 @@ Future<void> _showToolbar(WidgetTester tester) async {
 Future<void> _expectToolbarHidesDuringScroll(
   WidgetTester tester, {
   required EditorProbe editor,
-  required ScrollHostPosition scroll,
+  required ScrollState scroll,
+  Axis axis = .vertical,
   required Offset delta,
 }) async {
   final toolbar = find.byKey(_toolbarKey);
   final selection = editor.selection;
-  final initialOffset = scroll.pixels;
+  double offset() => axis == .vertical ? scroll.offset2D.dy : scroll.offset2D.dx;
+  final initialOffset = offset();
   expect(selection.isCollapsed, isFalse);
   final viewport = tester.getRect(find.byWidgetPredicate((widget) => widget is CoreEditor));
-  final gesture = await tester.startGesture(viewport.bottomRight - const Offset(32, 24), kind: PointerDeviceKind.touch);
+  final point = viewport.bottomRight - const .new(32, 24);
+  TestGesture? gesture;
   try {
-    // 首段越过触摸容差以取得滚动手势，第二段才实际移动正文。
-    await gesture.moveBy(delta / 2);
-    await tester.pump(const Duration(milliseconds: 16));
-    await gesture.moveBy(delta / 2);
+    if (axis == .horizontal) {
+      // 不换行只开放横向溢出。正文仍按纵向识别触摸，横移由滚轮信号驱动。
+      await tester.sendEventToBinding(PointerScrollEvent(position: point, scrollDelta: -delta));
+    } else {
+      gesture = await tester.startGesture(point, kind: .touch);
+      await gesture.moveBy(delta / 2);
+      await tester.pump(const .new(milliseconds: 16));
+      await gesture.moveBy(delta / 2);
+    }
     await tester.pump();
     // 等待工具条完成 110ms 退场，但还未到滚动结束后的 300ms 静置恢复时间。
     await tester.pump(const Duration(milliseconds: 120));
-    expect(scroll.pixels, greaterThan(initialOffset), reason: '手势必须真的移动正文或祖先视口');
+    expect(offset(), greaterThan(initialOffset), reason: '手势必须真的移动正文或祖先视口');
     expect(editor.selection, selection, reason: '普通滚动保留原有选区');
     expect(toolbar, findsNothing, reason: '滚动时应收起仍在视口内的选区工具条');
   } finally {
-    await gesture.up();
+    await gesture?.up();
   }
 
   await tester.pump();
@@ -64,18 +72,12 @@ void main() {
         final direction = axis == Axis.vertical ? '纵向' : '横向';
         testWidgets('编辑器$direction滚动时隐藏工具条，停止后恢复且保留选区', (tester) async {
           _usePlatform(platform);
-          final vertical = ScrollDriver();
-          final horizontal = ScrollDriver();
           final editor = EditorProbe(
             text: List.generate(40, (index) => 'alpha bravo charlie delta echo foxtrot golf hotel $index').join('\n'),
-            scrollController: vertical,
-            horizontalScrollController: horizontal,
           );
           addTearDown(() async {
             await tester.pumpWidget(const Div());
             editor.dispose();
-            vertical.dispose();
-            horizontal.dispose();
           });
           await tester.pumpWidget(
             ElTestApp(
@@ -90,13 +92,13 @@ void main() {
           );
 
           await _showToolbar(tester);
-          final scroll = axis == Axis.vertical ? vertical : horizontal;
-          expect(scroll.position.maxScrollExtent, greaterThan(0));
+          expect(editor.scroll.dimensionsOf(axis)!.max, greaterThan(0));
           await _expectToolbarHidesDuringScroll(
             tester,
             editor: editor,
-            scroll: scroll.position,
-            delta: axis == Axis.vertical ? const Offset(0, -48) : const Offset(-48, 0),
+            scroll: editor.scroll,
+            axis: axis,
+            delta: axis == .vertical ? const .new(0, -48) : const .new(-48, 0),
           );
         });
       }
@@ -104,15 +106,10 @@ void main() {
       testWidgets('祖先视口滚动时仍隐藏编辑器工具条并在停止后恢复', (tester) async {
         _usePlatform(platform);
         final outer = GlobalKey<ScrollState>();
-        final inner = ScrollDriver();
-        final editor = EditorProbe(
-          text: List.generate(6, (index) => 'alpha bravo $index').join('\n'),
-          scrollController: inner,
-        );
+        final editor = EditorProbe(text: List.generate(6, (index) => 'alpha bravo $index').join('\n'));
         addTearDown(() async {
           await tester.pumpWidget(const Div());
           editor.dispose();
-          inner.dispose();
         });
         await tester.pumpWidget(
           ElTestApp(
@@ -122,7 +119,7 @@ void main() {
                 style: Style(width: 400, height: 400),
                 child: Scroll(
                   key: outer,
-                  child: [
+                  children: [
                     const Div(style: Style(height: 48)),
                     Div(
                       style: const Style(height: 240, fontSize: 16),
@@ -137,14 +134,14 @@ void main() {
         );
 
         await _showToolbar(tester);
-        expect(inner.position.maxScrollExtent, 0, reason: '正文不溢出，由祖先视口接管这次触摸滚动');
+        expect(editor.scroll.maxScrollExtent, 0, reason: '正文不溢出，由祖先视口接管这次触摸滚动');
         await _expectToolbarHidesDuringScroll(
           tester,
           editor: editor,
-          scroll: outer.currentState!.position,
+          scroll: outer.currentState!,
           delta: const Offset(0, -48),
         );
-        expect(inner.offset, 0);
+        expect(editor.scroll.offset, 0);
       });
     });
   }

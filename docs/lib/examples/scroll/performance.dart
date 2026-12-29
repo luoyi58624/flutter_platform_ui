@@ -234,7 +234,7 @@ class ScrollPerformance extends HookWidget {
     key: key,
     scrollbar: const NoScrollbar(),
     scrollCacheExtent: const .pixels(250),
-    child: <Widget>[
+    children: <Widget>[
       if (_grid)
         // #region grid
         VirtualGrid.builder(

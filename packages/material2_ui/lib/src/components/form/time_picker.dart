@@ -57,8 +57,8 @@ class M2TimePicker extends TimePicker {
       confirmText: labels?.okButtonLabel ?? (zh ? '确定' : 'OK'),
       child: Scroll(
         primary: false,
-        viewportDecorator: _ClockViewport.wrap,
-        child: session.build((context, _) => buildPanel(context, session)),
+        builder: _ClockViewport.wrap,
+        children: [session.build((context, _) => buildPanel(context, session))],
       ),
     );
   }

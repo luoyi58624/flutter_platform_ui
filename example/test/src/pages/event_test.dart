@@ -1,4 +1,4 @@
-import 'package:core_widgets/cores.dart' show Div, EventEngin, RenderDiv, Scroll, ScrollScope;
+import 'package:core_widgets/cores.dart' show Div, EventEngin, RenderDiv, Scroll;
 // 仅测试 binding 需要混入与生产入口相同的指针派发逻辑。
 import 'package:core_widgets/src/cores/div/event/engin.dart' show EventInputBinding;
 import 'package:example/main.dart' show MainApp;
@@ -96,7 +96,7 @@ void main() {
     await tester.pumpWidget(MainApp());
     await tester.pumpAndSettle();
     final entry = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.label == 'RenderBox 事件');
-    await ScrollScope.reveal(tester.element(entry));
+    await Scroll.reveal(tester.element(entry));
     await tester.tap(entry);
     await tester.pumpAndSettle();
     expect(EventEngin.ownsView(tester.view.viewId), isFalse);

@@ -655,7 +655,7 @@ class _CalcState extends State<CalculatorApp> {
                 : Scroll(
                     key: ValueKey(mem),
                     primary: false,
-                    child: [VirtualList.builder(itemCount: count, itemBuilder: (context, i) => _entry(i))],
+                    children: [VirtualList.builder(itemCount: count, itemBuilder: (context, i) => _entry(i))],
                   ),
           ),
           if (count > 0)

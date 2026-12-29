@@ -305,10 +305,11 @@ void main() {
           style: const .new(width: 200, height: 200),
           child: Scroll(
             physics: physics,
-            child: [
+            children: [
               Div(
                 key: key,
                 style: .new(
+                  width: double.infinity,
                   height: height,
                   bgColor: const .new(0xff00ff00),
                   onTap: const .new(bgColor: .new(0xffff0000)),
@@ -336,7 +337,7 @@ void main() {
         style: Style(width: 200, height: 200),
         child: Scroll(
           key: controller,
-          child: [
+          children: [
             Div(
               key: key,
               style: Style(

@@ -69,13 +69,13 @@ extension _SelectPanel<T extends Object> on SelectState<T> {
                     primary: false,
                     key: _scroll,
                     adjust: (p, offset) {
-                      if (p.isScrollingNotifier.value || !mounted || !isOpen) return offset;
+                      if (p.isScrolling.value || !mounted || !isOpen) return offset;
                       if (_anchor case final anchor? when _alignSelection || _active == anchor.index) {
                         return anchor.scrollOffset;
                       }
                       return _active < 0 ? offset : _offsetFor(p, offset);
                     },
-                    child: [
+                    children: [
                       VirtualList.builder(
                         itemExtent: extent,
                         itemCount: options.length,

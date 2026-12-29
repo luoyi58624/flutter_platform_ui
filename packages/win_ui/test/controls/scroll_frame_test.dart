@@ -27,10 +27,10 @@ void main() {
       stage(
         WinScrollFrame(
           child: core.Scroll(
-            child: [
+            children: [
               SizedBox(
                 height: 120,
-                child: core.Scroll(key: inner, child: const SizedBox(height: 800)),
+                child: core.Scroll(key: inner, children: [const SizedBox(height: 800)]),
               ),
               const SizedBox(height: 600),
             ],
@@ -73,7 +73,7 @@ void main() {
             key: boundary,
             child: const WinScrollFrame(
               fixedTracks: {.vertical, .horizontal},
-              child: core.Scroll(child: SizedBox(height: 180000)),
+              child: core.Scroll(children: [SizedBox(height: 180000)]),
             ),
           ),
           width: 240,
@@ -118,8 +118,8 @@ void main() {
             initialPixels: 600,
             key: controller,
             reverse: true,
-            scrollDirection: .horizontal,
-            child: const SizedBox(width: 2200),
+            scrollAxis: .horizontal,
+            children: [const SizedBox(width: 2200)],
           ),
         ),
       ),
@@ -135,6 +135,44 @@ void main() {
     expect(controller.currentState!.offset, 565);
     await wheel(end - const Offset(72, 0), const .new(-15, 0));
     expect(controller.currentState!.offset, 580);
+  });
+
+  testWidgets('同一视口互换主副轴后，两条轨道的滑块仍只移动各自方向', (t) async {
+    final key = GlobalKey<core.ScrollState>();
+    Widget frame(Axis axis) => stage(
+      WinScrollFrame(
+        child: core.Scroll(
+          key: key,
+          scrollAxis: axis,
+          overflowX: axis == .vertical,
+          overflowY: axis == .horizontal,
+          children: const [SizedBox(width: 1200, height: 900)],
+        ),
+      ),
+    );
+
+    await t.pumpWidget(frame(.vertical));
+    await t.pumpAndSettle();
+    final state = key.currentState!;
+    await t.pumpWidget(frame(.horizontal));
+    await t.pumpAndSettle();
+    expect(key.currentState, same(state));
+
+    Future<void> drag(String direction, Offset grab, Offset delta) async {
+      final pointer = await t.startGesture(t.getCenter(step(direction)) + grab, kind: .mouse);
+      await pointer.moveBy(delta);
+      await t.pump();
+      await pointer.up();
+      await t.pumpAndSettle();
+    }
+
+    await drag('左', const .new(15, 0), const .new(60, 0));
+    final x = state.offset2D.dx;
+    expect(x, greaterThan(0));
+    expect(state.offset2D.dy, 0);
+    await drag('上', const .new(0, 15), const .new(0, 60));
+    expect(state.offset2D.dy, greaterThan(0));
+    expect(state.offset2D.dx, x);
   });
 
   testWidgets('两个方向的常驻轨道避开表头和底行，箭头与拖动命中真实表格', (t) async {
@@ -196,7 +234,7 @@ void main() {
         child: core.Scroll(
           reverse: reverse,
           key: controller,
-          child: [core.VirtualList.builder(itemExtent: 24, itemCount: count, itemBuilder: (_, i) => Text('行$i'))],
+          children: [core.VirtualList.builder(itemExtent: 24, itemCount: count, itemBuilder: (_, i) => Text('行$i'))],
         ),
       ),
     );
@@ -255,7 +293,7 @@ void main() {
       stage(
         WinScrollFrame(
           child: core.Scroll(
-            child: [
+            children: [
               SizedBox(height: 120, child: ListView.builder(itemCount: 100, itemBuilder: (_, i) => Text('内层$i'))),
             ],
           ),

@@ -250,7 +250,7 @@ void main() {
               controller: controller,
               child: Scroll(
                 key: scroll,
-                child: <Widget>[for (var i = 0; i < 40; i++) _text(ValueKey('row-$i'), 'row-$i')],
+                children: <Widget>[for (var i = 0; i < 40; i++) _text(ValueKey('row-$i'), 'row-$i')],
               ),
             ),
           ),

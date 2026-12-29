@@ -12,7 +12,7 @@ void main() {
   final total = find.byWidgetPredicate((w) => w is Div && w.child == '合计 ¥105.00');
 
   Future<void> tap(WidgetTester tester, Finder target) async {
-    await ScrollScope.reveal(tester.element(target));
+    await Scroll.reveal(tester.element(target));
     await tester.pumpAndSettle();
     await tester.tap(target);
     await tester.pumpAndSettle();

@@ -69,18 +69,18 @@ Future<void> main() async {
       if (warm) continue;
       samples.add({
         'id': dispatcher.frameData.frameNumber,
-        'pixels': run.position.pixels,
+        'pixels': run.scroll.offset,
         'start': start,
         'postFrame': postUs,
       });
     }
     if (warm) {
-      run.position.jumpTo(0);
+      run.scroll.jumpTo(0);
       await binding.endOfFrame;
       await binding.endOfFrame;
     }
   }
-  if (run.position.pixels != WheelCase.target) fail('异常终点：${run.position.pixels}');
+  if (run.scroll.offset != WheelCase.target) fail('异常终点：${run.scroll.offset}');
   binding.handlePointerEvent(run.remove);
   runApp(const SizedBox.shrink());
   await binding.endOfFrame;

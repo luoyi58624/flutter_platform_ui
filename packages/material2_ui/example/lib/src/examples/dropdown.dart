@@ -54,7 +54,7 @@ class _DropdownExampleState extends State<DropdownExample> {
       // 短屏只容得下部分候选；焦点留在输入框，滚动实际高亮行而非估计行高。
       WidgetsBinding.instance.addPostFrameCallback((_) {
         final target = _highlight.currentContext;
-        if (target != null && _popup.currentState?.isOpen == true) ScrollScope.reveal(target, alignment: .5);
+        if (target != null && _popup.currentState?.isOpen == true) Scroll.reveal(target, alignment: .5);
       });
     }
     return .handled;
@@ -139,19 +139,21 @@ class _DropdownExampleState extends State<DropdownExample> {
               builder: (context, results, _) => ExcludeFocus(
                 child: Scroll(
                   primary: false,
-                  child: Column(
-                    mainAxisSize: .min,
-                    children: [
-                      if (results.items.isEmpty) const M2ListTile(title: '没有匹配项', disabled: true),
-                      for (final value in results.items)
-                        M2ListTile(
-                          key: value == results.active ? _highlight : null,
-                          title: value,
-                          selected: value == results.active,
-                          onTap: (_) => _choose(value),
-                        ),
-                    ],
-                  ),
+                  children: [
+                    Column(
+                      mainAxisSize: .min,
+                      children: [
+                        if (results.items.isEmpty) const M2ListTile(title: '没有匹配项', disabled: true),
+                        for (final value in results.items)
+                          M2ListTile(
+                            key: value == results.active ? _highlight : null,
+                            title: value,
+                            selected: value == results.active,
+                            onTap: (_) => _choose(value),
+                          ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
             ),

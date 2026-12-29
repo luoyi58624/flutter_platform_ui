@@ -166,8 +166,13 @@ class _SheetState<T extends Object> extends State<WinPropertySheet<T>> {
                             child: WinScrollFrame(
                               child: Scroll(
                                 primary: false,
-                                padding: page.child == null ? .zero : const .all(13),
-                                child: page.child ?? const SizedBox.shrink(),
+
+                                children: [
+                                  Padding(
+                                    padding: page.child == null ? .zero : const .all(13),
+                                    child: page.child ?? const SizedBox.shrink(),
+                                  ),
+                                ],
                               ),
                             ),
                           ),

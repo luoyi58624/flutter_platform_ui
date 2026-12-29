@@ -144,7 +144,7 @@ void main() {
     await t.tapAt(const .new(3, 3));
     await t.pumpAndSettle();
     expect(inside, findsOne);
-    await ScrollScope.reveal(t.element(inside));
+    await Scroll.reveal(t.element(inside));
     await t.pumpAndSettle();
     expect(inside.hitTestable(), findsOne);
     await t.tap(inside);

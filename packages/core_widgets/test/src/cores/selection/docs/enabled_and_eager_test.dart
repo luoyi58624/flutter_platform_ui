@@ -105,7 +105,7 @@ void main() {
               showToolbar: false,
 
               controller: controller,
-              child: Scroll(key: scrollController, physics: .clamp, child: rows),
+              child: Scroll(key: scrollController, physics: .clamp, children: rows),
             ),
           ),
         ),

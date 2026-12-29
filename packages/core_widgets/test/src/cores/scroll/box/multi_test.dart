@@ -58,15 +58,15 @@ class _RenderProbe extends RenderBox {
 
 void main() {
   for (final axis in Axis.values) {
-    testWidgets('主轴有界时撑满，无界时按内容、间距和内边距收缩 ${axis.name}', (tester) async {
+    testWidgets('松约束与无界时按内容和间距收缩，固定留白不占视口 ${axis.name}', (tester) async {
       final controller = _controller();
       final vertical = axis == .vertical;
       Widget scroll() => Scroll(
         key: controller,
-        scrollDirection: axis,
-        padding: .all(5),
+        scrollAxis: axis,
+        builder: (context, viewport) => Padding(padding: .all(5), child: viewport),
         spacing: 6,
-        child: [
+        children: [
           Div(style: .new(width: 20, height: 20)),
           Div(style: .new(width: 40, height: 40)),
         ],
@@ -83,14 +83,16 @@ void main() {
           ),
         ),
       );
-      expect(tester.getSize(viewport), Size(180, 150));
+      expect(tester.getSize(viewport), vertical ? const Size(40, 66) : const Size(66, 40));
+      expect(tester.getSize(find.byType(Scroll)), vertical ? const Size(50, 76) : const Size(76, 50));
       await tester.pumpWidget(_host(Flex(direction: axis, children: [scroll()])));
       final size = tester.getSize(viewport);
-      expect(vertical ? size.height : size.width, 76);
-      expect(controller.currentState!.viewportDimension, 76);
+      expect(vertical ? size.height : size.width, 66);
+      expect(controller.currentState!.viewportDimension, 66);
       expect(controller.currentState!.maxScrollExtent, 0);
       await tester.pumpWidget(_host(UnconstrainedBox(child: scroll())));
-      expect(tester.getSize(viewport), vertical ? Size(50, 76) : Size(76, 50));
+      expect(tester.getSize(viewport), vertical ? const Size(40, 66) : const Size(66, 40));
+      expect(tester.getSize(find.byType(Scroll)), vertical ? const Size(50, 76) : const Size(76, 50));
       expect(tester.takeException(), isNull);
     });
 
@@ -104,11 +106,24 @@ void main() {
               style: .new(width: 100, height: 100),
               child: Scroll(
                 key: controller,
-                scrollDirection: axis,
+                scrollAxis: axis,
                 reverse: reverse,
-                padding: .fromLTRB(7, 7, 11, 11),
                 spacing: 5,
-                child: <Widget>[for (var i = 0; i < 20; i++) Div(key: ValueKey(i), style: .new(width: 35, height: 35))],
+                children: [
+                  for (var i = 0; i < 20; i++)
+                    Padding(
+                      padding: .fromLTRB(
+                        vertical || i == (reverse ? 19 : 0) ? 7 : 0,
+                        !vertical || i == (reverse ? 19 : 0) ? 7 : 0,
+                        vertical || i == (reverse ? 0 : 19) ? 11 : 0,
+                        !vertical || i == (reverse ? 0 : 19) ? 11 : 0,
+                      ),
+                      child: Div(
+                        key: ValueKey(i),
+                        style: .new(width: vertical ? double.infinity : 35, height: vertical ? 35 : double.infinity),
+                      ),
+                    ),
+                ],
               ),
             ),
           ),
@@ -122,7 +137,7 @@ void main() {
         expect(visible.isSelectionItemAvailable(box, visibleOnly: false), isTrue);
         var notifications = 0;
         viewport.scrollOffsetListenable.addListener(() => notifications++);
-        await ScrollScope.reveal(tester.element(target), alignment: .5);
+        await Scroll.reveal(tester.element(target), alignment: .5);
         expect(controller.currentState!.offset, (reverse ? 11 : 7) + 400 - 32.5);
         expect(notifications, greaterThan(0));
         expect(visible.isSelectionItemAvailable(box, visibleOnly: true), isTrue);
@@ -149,7 +164,7 @@ void main() {
             style: .new(width: 180, height: 100),
             child: Scroll(
               key: controller,
-              child: <Widget>[for (var i = 0; i < 100; i++) _Probe(i, uniform ? 50 : (i.isEven ? 30 : 70), paints)],
+              children: <Widget>[for (var i = 0; i < 100; i++) _Probe(i, uniform ? 50 : (i.isEven ? 30 : 70), paints)],
             ),
           ),
         ),
@@ -189,7 +204,7 @@ void main() {
     Widget page(List<Widget> children, double spacing) => _host(
       Div(
         style: .new(width: 200, height: 100),
-        child: Scroll(key: controller, spacing: spacing, child: children),
+        child: Scroll(key: controller, spacing: spacing, children: children),
       ),
     );
     await tester.pumpWidget(page([first, second], 10));
@@ -216,9 +231,10 @@ void main() {
           style: .new(width: 200, height: 100),
           child: Scroll(
             key: controller,
-            scrollDirection: .horizontal,
-            padding: EdgeInsetsDirectional.only(start: 10, end: 7),
-            child: [
+            scrollAxis: .horizontal,
+            builder: (context, viewport) =>
+                Padding(padding: EdgeInsetsDirectional.only(start: 10, end: 7), child: viewport),
+            children: [
               Div(key: ValueKey('first'), style: .new(width: 40)),
               Div(style: .new(width: 200)),
             ],
@@ -240,7 +256,7 @@ void main() {
     Widget page(List<Widget> children) => _host(
       Div(
         style: .new(width: 100, height: 20),
-        child: Scroll(key: controller, spacing: 20, child: children),
+        child: Scroll(key: controller, spacing: 20, children: children),
       ),
     );
     await tester.pumpWidget(page([]));

@@ -123,7 +123,7 @@ void main() {
             style: Style(width: 240, height: 240),
             child: DocsSelection(
               controller: controller,
-              child: Scroll(key: scroll, physics: .clamp, child: rows),
+              child: Scroll(key: scroll, physics: .clamp, children: rows),
             ),
           ),
         ),

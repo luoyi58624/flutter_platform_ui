@@ -169,29 +169,33 @@ class _DesktopClipboardState extends State<DesktopClipboard> {
     final enabled = files.historyEnabled;
     return Center(
       child: Scroll(
-        padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 12),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const WinIcon(.paste, size: 45),
-            const SizedBox(height: 20),
-            Text(enabled ? '剪贴板为空' : '无法显示历史记录', style: .new(fontSize: 18, fontWeight: .w600)),
-            const SizedBox(height: 9),
-            Text(
-              enabled ? '在桌面或文件资源管理器中按 Ctrl + C 复制文件，再按 Win + V 查看。' : '开启剪贴板历史记录，保存并重复使用在示例桌面中复制的文件。',
-              style: .new(fontSize: 13, color: ink.withValues(alpha: .82), textAlign: .center),
+        children: [
+          Padding(
+            padding: const .symmetric(horizontal: 26, vertical: 12),
+            child: Column(
+              mainAxisSize: .min,
+              children: [
+                const WinIcon(.paste, size: 45),
+                const SizedBox(height: 20),
+                Text(enabled ? '剪贴板为空' : '无法显示历史记录', style: .new(fontSize: 18, fontWeight: .w600)),
+                const SizedBox(height: 9),
+                Text(
+                  enabled ? '在桌面或文件资源管理器中按 Ctrl + C 复制文件，再按 Win + V 查看。' : '开启剪贴板历史记录，保存并重复使用在示例桌面中复制的文件。',
+                  style: .new(fontSize: 13, color: ink.withValues(alpha: .82), textAlign: .center),
+                ),
+                if (!enabled) ...[
+                  const SizedBox(height: 18),
+                  WinButton(
+                    key: const ValueKey('enable-clips'),
+                    primary: true,
+                    onTap: (_) => files.historyEnabled = true,
+                    child: '开启',
+                  ),
+                ],
+              ],
             ),
-            if (!enabled) ...[
-              const SizedBox(height: 18),
-              WinButton(
-                key: const ValueKey('enable-clips'),
-                primary: true,
-                onTap: (_) => files.historyEnabled = true,
-                child: '开启',
-              ),
-            ],
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -241,7 +245,7 @@ class _DesktopClipboardState extends State<DesktopClipboard> {
               : WinScrollFrame(
                   child: Scroll(
                     key: _scroll,
-                    child: [
+                    children: [
                       VirtualList.builder(
                         itemExtent: _extent,
                         itemCount: clips.length,

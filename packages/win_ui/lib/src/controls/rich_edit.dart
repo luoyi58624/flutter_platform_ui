@@ -17,7 +17,6 @@ class WinRichEditBox extends WinTextEditor {
     super.focusNode,
     super.readOnly,
     super.disabled,
-    super.scrollController,
     super.onFocus,
     super.onBlur,
     super.onKeyEvent,

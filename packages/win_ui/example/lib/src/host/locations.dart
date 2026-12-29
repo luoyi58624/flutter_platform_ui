@@ -282,8 +282,8 @@ class _HomeState extends State<_Home> {
       child: WinScrollFrame(
         child: Scroll(
           primary: false,
-          padding: const .fromLTRB(9, 4, 12, 10),
-          child: <Widget>[
+          builder: (context, viewport) => Padding(padding: const .fromLTRB(9, 4, 12, 10), child: viewport),
+          children: <Widget>[
             for (final group in groups.entries)
               if (group.value.isNotEmpty) _group(group.key, group.value),
           ],

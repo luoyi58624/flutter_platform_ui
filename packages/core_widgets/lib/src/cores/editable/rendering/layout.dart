@@ -598,7 +598,9 @@ class RenderEditableLayout extends RenderBox
       // Canvas 裁剪只能省去屏外绘制；先剔除缓存窗口里的屏外行，
       // 才能避免为这些行查询文字选框、构造色带与分配矩形。
       final bounds = MatrixUtils.transformRect(transform, Offset.zero & line.size);
-      if (!bounds.isFinite || !bounds.overlaps(viewportRect)) continue;
+      if (!bounds.isFinite || bounds.bottom <= viewportRect.top || bounds.top >= viewportRect.bottom) continue;
+      // 横移后，行盒可以完全在屏外，但延伸到最长行边界的选区仍在屏内。
+      if (!_scope.config.selectionExtendToLineEnd && !bounds.overlaps(viewportRect)) continue;
       final bands = line.selectionBands(
         selection,
         clip: MatrixUtils.transformRect(Matrix4.inverted(transform), viewportRect),

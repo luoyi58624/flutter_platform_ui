@@ -20,8 +20,8 @@ class _RefreshPageState extends State<RefreshPage> {
   // 初次进入就能滚动多屏，方便比较列表中段拖动与顶部下拉。
   static const _notes = [
     ('Scroll', '排列一组常驻子项，适合设置页和短列表。'),
-    ('Scroll · Widget', '在有限的空间里滚动一整段正文。'),
-    ('Scroll · List', '将标题、列表和网格放在同一个滚动区域。'),
+    ('Scroll · 单项', '在有限的空间里滚动一整段正文。'),
+    ('Scroll · 混排', '将标题、列表和网格放在同一个滚动区域。'),
     ('Refresher', '指定 onRefresh 后，列表自动使用平台默认的刷新指示器。'),
     ('Scrollbar', '桌面端按下轨道直接定位，按住不放就能继续拖动滑块。'),
     ('Refresher.show()', '对传给列表的刷新器调用 show()，可主动触发一次刷新。'),
@@ -87,9 +87,9 @@ class _RefreshPageState extends State<RefreshPage> {
         onRefresh: _refresh,
         // 仅为示例开启鼠标拖动，桌面端也能下拉刷新和回拉取消。
         scrollBehavior: behavior.copyWith(dragDevices: {...behavior.dragDevices, .mouse}),
-        padding: const EdgeInsets.all(20),
+        builder: (context, viewport) => Padding(padding: const .all(20), child: viewport),
         spacing: 12,
-        child: [
+        children: [
           const Div(
             style: Style(
               padding: EdgeInsets.all(16),

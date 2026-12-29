@@ -72,7 +72,7 @@ class _DrawerPageState extends State<DrawerPage> {
               Expanded(
                 child: Scroll(
                   primary: false,
-                  child: [
+                  children: [
                     for (final city in _cities)
                       ListTile(
                         title: city,
@@ -96,47 +96,51 @@ class _DrawerPageState extends State<DrawerPage> {
   Widget build(BuildContext context) => ExamplePage(
     title: '抽屉',
     child: Scroll(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: .stretch,
-        spacing: 16,
-        children: [
-          Text('当前城市 · $_city', style: const Style(fontSize: 18, fontWeight: .w600)),
-          ListGroup(
-            itemStyle: _row,
-            divider: const Divider(),
+      children: [
+        Padding(
+          padding: const .all(20),
+          child: Column(
+            crossAxisAlignment: .stretch,
+            spacing: 16,
             children: [
-              for (final edge in AxisDirection.values)
-                ListTile(
-                  title: switch (edge) {
-                    .left => '从左侧打开',
-                    .right => '从右侧打开',
-                    .up => '从顶部打开',
-                    .down => '从底部打开',
-                  },
-                  onTap: (_) => _open(edge),
-                ),
+              Text('当前城市 · $_city', style: const .new(fontSize: 18, fontWeight: .w600)),
+              ListGroup(
+                itemStyle: _row,
+                divider: const Divider(),
+                children: [
+                  for (final edge in AxisDirection.values)
+                    ListTile(
+                      title: switch (edge) {
+                        .left => '从左侧打开',
+                        .right => '从右侧打开',
+                        .up => '从顶部打开',
+                        .down => '从底部打开',
+                      },
+                      onTap: (_) => _open(edge),
+                    ),
+                ],
+              ),
+              const Text('底部抽屉 · 嵌套滚动', style: .new(fontWeight: .w600)),
+              const Text('先滚动列表，再拉回顶部，不松手继续下拉。'),
+              ListGroup(
+                itemStyle: _row,
+                divider: const Divider(),
+                children: [
+                  for (final mode in DrawerScrollMode.values)
+                    ListTile(
+                      title: switch (mode) {
+                        .locked => '松手切换（默认）',
+                        .continuous => '双向连续',
+                        .expandThenScroll => '仅展开时连续',
+                      },
+                      onTap: (_) => _open(.down, mode),
+                    ),
+                ],
+              ),
             ],
           ),
-          const Text('底部抽屉 · 嵌套滚动', style: Style(fontWeight: .w600)),
-          const Text('先滚动列表，再拉回顶部，不松手继续下拉。'),
-          ListGroup(
-            itemStyle: _row,
-            divider: const Divider(),
-            children: [
-              for (final mode in DrawerScrollMode.values)
-                ListTile(
-                  title: switch (mode) {
-                    .locked => '松手切换（默认）',
-                    .continuous => '双向连续',
-                    .expandThenScroll => '仅展开时连续',
-                  },
-                  onTap: (_) => _open(.down, mode),
-                ),
-            ],
-          ),
-        ],
-      ),
+        ),
+      ],
     ),
   );
 }

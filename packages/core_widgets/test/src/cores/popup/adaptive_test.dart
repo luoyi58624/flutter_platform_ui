@@ -357,7 +357,7 @@ void main() {
       ElTestApp(
         home: Scroll(
           key: scroll,
-          child: [
+          children: [
             Div(
               style: Style(height: 1400),
               child: Stack(

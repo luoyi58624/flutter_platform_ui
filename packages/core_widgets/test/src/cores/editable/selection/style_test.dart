@@ -25,6 +25,7 @@ Future<EditorProbe> _pump(
           style: Style(width: 240, height: 120),
           child: editor.editor(
             retainSelectionOnBlur: true,
+            softWrap: style.softWrap,
             selectionExtendToLineEnd: selectionExtendToLineEnd,
             selectionRadius: selectionRadius,
             style: EditingStyle(
@@ -58,6 +59,50 @@ double _spaceWidth(RenderEditableLine line) {
 }
 
 void main() {
+  for (final (direction, alignment, anchor) in <(TextDirection, TextAlign, double)>[
+    (.ltr, .start, 0),
+    (.ltr, .center, .5),
+    (.rtl, .start, 1),
+  ]) {
+    testWidgets('不折行按最长行对齐，横移保留整行选区，删短后收回行程：$direction $alignment', (tester) async {
+      final editor = await _pump(
+        tester,
+        text: 'ab\n${'a' * 80}\ncd',
+        style: .new(
+          softWrap: false,
+          style: .new(direction: direction, textAlign: alignment),
+        ),
+        selectionExtendToLineEnd: true,
+      );
+      final scroll = editor.scroll;
+      final max = scroll.dimensionsOf(.horizontal)!.max;
+      expect(max, greaterThan(240));
+      final lines = _lines(tester);
+      final first = lines.first, wide = lines[1];
+      final start = first.localToGlobal(.zero);
+      expect(start.dx - wide.localToGlobal(.zero).dx, closeTo(max * anchor, .01));
+      final selection = editor.selection;
+      await scroll.scrollTo(x: max);
+      await tester.pump();
+      expect(first.localToGlobal(.zero).dx, closeTo(start.dx - max, .01));
+      expect(first.selectionBands(selection)!.rects.single.width, closeTo(wide.size.width, .01));
+      expect(editor.selection, selection);
+      final layout = tester.allRenderObjects.whereType<RenderEditableLayout>().first;
+      expect(
+        layout,
+        paints..path(
+          color: first.scope.config.selectionColor,
+          includes: [.new(layout.viewportRect.center.dx, first.size.height / 2)],
+        ),
+      );
+
+      editor.text = 'ab\nx\ncd';
+      await tester.pumpAndSettle();
+      expect(scroll.dimensionsOf(.horizontal)!.max, 0);
+      expect(scroll.offset2D.dx, 0);
+    });
+  }
+
   for (final (direction, text) in [(TextDirection.ltr, 'aa\nbb'), (TextDirection.rtl, 'אב\nגד')]) {
     for (final onlyNewline in [false, true]) {
       testWidgets('选中换行时在行末补一个空格宽的色块：$direction onlyNewline=$onlyNewline', (tester) async {

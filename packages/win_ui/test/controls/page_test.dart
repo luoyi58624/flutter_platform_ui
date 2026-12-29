@@ -91,7 +91,7 @@ void main() {
     await alt(t, .keyA);
     expect(preview(t).landscape, isTrue);
     final cancel = button('取消');
-    await ScrollScope.reveal(t.element(cancel));
+    await Scroll.reveal(t.element(cancel));
     await t.pumpAndSettle();
     await t.tap(cancel);
     await t.pumpAndSettle();

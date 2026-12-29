@@ -60,7 +60,7 @@ Widget _document({
 
     controller: controller,
     onSelectionChanged: onChanged,
-    child: Scroll(key: scroll, scrollCacheExtent: .pixels(cache), child: segments),
+    child: Scroll(key: scroll, scrollCacheExtent: .pixels(cache), children: segments),
   );
   return _app(Div(style: Style(width: 400, height: 200), child: wrap?.call(root) ?? root));
 }
@@ -250,7 +250,6 @@ void main() {
   testWidgets('recycler 插入及删除条目时，离屏选区跟随原内容', (tester) async {
     final controller = SelectionController();
     final scroll = GlobalKey<ScrollState>();
-    final recycler = VirtualListController();
     addTearDown(controller.dispose);
     final labels = [for (var i = 0; i < 50; i++) 'item-$i'];
     late StateSetter rebuild;
@@ -264,7 +263,6 @@ void main() {
             cache: 200,
             segments: [
               VirtualList.recycler(
-                controller: recycler,
                 itemCount: labels.length,
                 itemBuilder: (context, index) => ValueListenableBuilder<int>(
                   valueListenable: index,
@@ -284,7 +282,7 @@ void main() {
     );
     expect(controller.text, 'item-3');
 
-    recycler.notifyItemsInserted(0, 3);
+    scroll.currentState!.notifyItemsInserted(0, 3);
     rebuild(() => labels.insertAll(0, ['new-0', 'new-1', 'new-2']));
     await tester.pump();
     await tester.pump();
@@ -304,7 +302,7 @@ void main() {
 
     scroll.currentState!.jumpTo(600);
     await tester.pumpAndSettle();
-    recycler.notifyItemsRemoved(0, 3);
+    scroll.currentState!.notifyItemsRemoved(0, 3);
     rebuild(() => labels.removeRange(0, 3));
     await tester.pumpAndSettle();
     expect(controller.text, 'item-3', reason: '已离屏的选区也应平移到原记录的新序号');
@@ -312,7 +310,7 @@ void main() {
     scroll.currentState!.jumpTo(0);
     await tester.pumpAndSettle();
     expect(participantRange(tester, _label('item-3')), const TextRange(start: 0, end: 6));
-    recycler.notifyItemsRemoved(3, 1);
+    scroll.currentState!.notifyItemsRemoved(3, 1);
     rebuild(() => labels.removeAt(3));
     await tester.pumpAndSettle();
     expect(controller.text, isNull);
@@ -426,11 +424,11 @@ void main() {
             controller: controller,
             child: Scroll(
               key: scroll,
-              child: [
+              children: [
                 const Div(style: Style(width: 400, height: 500)),
                 Div(
                   style: Style(width: 400, height: 100),
-                  child: Scroll(child: [_builderList()]),
+                  child: Scroll(children: [_builderList()]),
                 ),
               ],
             ),
@@ -567,7 +565,7 @@ void main() {
     final gesture = await _autoScrollDown(
       tester,
       textStart(tester, find.byKey(a)),
-      () => scroll.currentState!.position.pixels >= scroll.currentState!.maxScrollExtent,
+      () => scroll.currentState!.offset >= scroll.currentState!.maxScrollExtent,
     );
     await gesture.moveTo(caretPoint(tester, find.byKey(b), 6, after: true));
     await tester.pump(const Duration(milliseconds: 16));

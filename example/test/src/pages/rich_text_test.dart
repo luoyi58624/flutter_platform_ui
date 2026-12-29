@@ -24,7 +24,7 @@ void main() {
   testWidgets('首页默认打开单篇富文本，点击返回回到首页', (tester) async {
     await tester.pumpWidget(const MainApp());
     await tester.pumpAndSettle();
-    await ScrollScope.reveal(tester.element(label('富文本')));
+    await Scroll.reveal(tester.element(label('富文本')));
     await tester.tap(label('富文本'));
     await tester.pumpAndSettle();
     expect(notice, findsOneWidget);
@@ -48,7 +48,7 @@ void main() {
     final link = label('查看路线').last;
     final route = find.ancestor(of: link, matching: find.byType(Text));
     // 让整段进入视口，不能只滚到窄屏上换行后的链接。
-    await ScrollScope.reveal(tester.element(route));
+    await Scroll.reveal(tester.element(route));
     await tester.pumpAndSettle();
     await tester.tapAt(tester.getTopLeft(route) + const Offset(8, 12));
     await tester.pumpAndSettle();
@@ -62,7 +62,7 @@ void main() {
     tester.view.physicalSize = const Size(960, 640);
     await tester.pumpAndSettle();
     expect(stops, findsOneWidget);
-    await ScrollScope.reveal(tester.element(label('收起路线')));
+    await Scroll.reveal(tester.element(label('收起路线')));
     await tester.tap(label('收起路线'));
     await tester.pumpAndSettle();
     expect(stops, findsNothing);
@@ -81,7 +81,7 @@ void main() {
     final bars = find.byType(Progress);
     expect(bars, findsNWidgets(10));
     expect(action('勾选头盔'), findsNWidgets(10));
-    await ScrollScope.reveal(tester.element(action('勾选头盔').first));
+    await Scroll.reveal(tester.element(action('勾选头盔').first));
     await tester.pumpAndSettle();
     await tester.tap(action('勾选头盔').first);
     await tester.pumpAndSettle();
@@ -126,7 +126,7 @@ void main() {
     expect(collapsed, isNot(contains('\uFFFC')));
     selection.clear();
     await tester.pumpAndSettle();
-    await ScrollScope.reveal(tester.element(label('查看路线').first));
+    await Scroll.reveal(tester.element(label('查看路线').first));
     await tester.tap(label('查看路线').first);
     await tester.pumpAndSettle();
     final expanded = await selectAll();

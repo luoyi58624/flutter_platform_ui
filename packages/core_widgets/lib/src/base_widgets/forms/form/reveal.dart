@@ -125,16 +125,16 @@ final class _FormReveal with WidgetsBindingObserver {
       final target = field.context;
       final anchor = item?.mounted == true ? item!.context : null;
       final box = anchor?.findRenderObject();
-      final viewport = ScrollScope.maybeOf(target, axis: .vertical);
+      final viewport = Scroll.maybeOf(target, axis: .vertical);
       if (viewport == null) {
         // 横向分页不是表单的纵向视口，不能只对齐页面而遗漏字段本身。
         target.findRenderObject()?.showOnScreen();
       } else if (box is! RenderBox || !box.hasSize || !_fits(viewport, box.size.height)) {
         // 整项放不下时首先保住控件，余量留给下方的错误而不是上方的标签。
-        ScrollScope.reveal(target);
+        Scroll.reveal(target);
       } else if (first) {
         // 输入框可能马上弹出键盘，先留出下方空间。
-        ScrollScope.reveal(anchor!, alignment: field is FormEditor ? 0 : .5);
+        Scroll.reveal(anchor!, alignment: field is FormEditor ? 0 : .5);
       } else {
         box.showOnScreen();
       }
@@ -143,10 +143,10 @@ final class _FormReveal with WidgetsBindingObserver {
   }
 
   /// 外层页面可能因软键盘收缩，而内部表单的定高滚动区尺寸不变。
-  bool _fits(ScrollHostPosition? view, double height) {
+  bool _fits(ScrollState? view, double height) {
     while (view != null) {
-      if (!view.hasDimensions || height > view.viewportDimension) return false;
-      view = ScrollScope.maybeOf(view.context, axis: .vertical);
+      if (height > (view.dimensionsOf(.vertical)?.viewport ?? 0)) return false;
+      view = Scroll.maybeOf(view.context, axis: .vertical);
     }
     return true;
   }

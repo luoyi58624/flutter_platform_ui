@@ -129,8 +129,7 @@ void main() {
     expect(find.descendant(of: catalog, matching: find.byType(Image)).evaluate().length, lessThan(50));
     await tester.drag(catalog, const Offset(0, -400));
     await tester.pumpAndSettle();
-    final scroll = find.descendant(of: catalog, matching: find.byType(ScrollScope));
-    double offset() => tester.widget<ScrollScope>(scroll).main.pixels;
+    double offset() => tester.state<ScrollState>(catalog).offset;
     final scrolled = offset();
     expect(scrolled, greaterThan(0));
     final store = desktop.active!;

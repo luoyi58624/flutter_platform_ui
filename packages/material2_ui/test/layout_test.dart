@@ -143,7 +143,7 @@ void main() {
 
   testWidgets('滚动投影只响应本页纵向列表，关闭后还原', (tester) async {
     final controller = GlobalKey<ScrollState>();
-    Widget list() => Scroll(key: controller, child: const [SizedBox(height: 1800)]);
+    Widget list() => Scroll(key: controller, children: const [SizedBox(height: 1800)]);
     const appBar = M2AppBar();
     const theme = M2AppBarThemeData(elevation: 0, scrolledUnderElevation: 2);
     List<Object>? shadows() =>

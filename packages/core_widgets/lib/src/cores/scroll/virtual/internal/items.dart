@@ -22,7 +22,6 @@ abstract class VirtualItems extends StatelessWidget {
        _recycle = null,
        itemType = null,
        maxRecycledItems = 0,
-       controller = null,
        addAutomaticKeepAlives = false,
        findChildIndexCallback = null,
        _separator = null;
@@ -36,7 +35,6 @@ abstract class VirtualItems extends StatelessWidget {
     this.addAutomaticKeepAlives = true,
     this.addRepaintBoundaries = true,
     this.addSemanticIndexes = true,
-    this.controller,
   }) : assert(itemCount >= 0),
        _count = itemCount,
        _builder = itemBuilder,
@@ -52,7 +50,6 @@ abstract class VirtualItems extends StatelessWidget {
     required Widget Function(BuildContext, ValueListenable<int>) itemBuilder,
     this.itemType,
     this.maxRecycledItems = 32,
-    this.controller,
     this.addRepaintBoundaries = true,
     this.addSemanticIndexes = true,
   }) : assert(itemCount >= 0),
@@ -92,9 +89,6 @@ abstract class VirtualItems extends StatelessWidget {
   /// 全部类型合计可停放的空闲条目数。设为 0 时仍允许在同帧内复用。
   final int maxRecycledItems;
 
-  /// 按序号定位条目，或在增删数据后保留视口锚点。
-  final VirtualListController? controller;
-
   @internal
   VirtualLayoutSpec get spec;
 
@@ -116,13 +110,15 @@ abstract class LazyItems extends RenderObjectWidget {
   @override
   RenderVirtualItems createRenderObject(BuildContext context) => RenderVirtualItems(context as VirtualSource, spec)
     ..lazyCount = items.itemCount
-    ..controller = items.controller;
+    ..listKey = items.key
+    ..rowStride = items._separator == null ? 1 : 2;
 
   @override
   void updateRenderObject(BuildContext context, RenderVirtualItems renderObject) {
     renderObject
       ..lazyCount = items.itemCount
-      ..controller = items.controller
+      ..listKey = items.key
+      ..rowStride = items._separator == null ? 1 : 2
       ..spec = spec
       ..scheduleLayoutCallback();
   }

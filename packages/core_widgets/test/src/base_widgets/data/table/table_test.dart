@@ -76,7 +76,7 @@ void main() {
     await tester.sendEventToBinding(PointerScrollEvent(position: point, scrollDelta: const .new(0, 120)));
     await tester.pump();
     await tester.pump(const .new(milliseconds: 64));
-    expect(tester.widget<TwoAxisScroll>(find.byType(TwoAxisScroll)).verticalController!.offset, greaterThan(0));
+    expect(tester.state<ScrollState>(find.byType(Scroll)).offset, greaterThan(0));
     expect(header.hovered, isTrue);
     await mouse.removePointer();
     await tester.pumpWidget(const SizedBox.shrink());
@@ -103,13 +103,13 @@ void main() {
     await tester.pumpAndSettle();
     final before = parent.paints;
     expect(before, greaterThan(0));
-    final vertical = tester.widget<TwoAxisScroll>(find.byType(TwoAxisScroll)).verticalController!;
+    final vertical = tester.state<ScrollState>(find.byType(Scroll));
     final start = tester.getTopLeft(_text('第 1 行'));
     vertical.jumpTo(3);
     await tester.pump();
     expect(tester.getTopLeft(_text('第 1 行')), start - const .new(0, 3));
     expect(parent.paints, before);
-    vertical.jumpTo(vertical.position.maxScrollExtent);
+    vertical.jumpTo(vertical.maxScrollExtent);
     await tester.pump();
     expect(_text('第 99 行'), findsOneWidget);
     expect(parent.paints, before);
@@ -148,12 +148,12 @@ void main() {
     addTearDown(controller.dispose);
     await tester.pumpWidget(_host(Table(controller: controller, style: const .new(height: 240, rowHeight: 40))));
     await tester.pumpAndSettle();
-    final axes = tester.widget<TwoAxisScroll>(find.byType(TwoAxisScroll));
+    final axes = tester.state<ScrollState>(find.byType(Scroll));
     expect(built, {0, 1});
     final left = tester.getTopLeft(_text('左'));
     final right = tester.getTopLeft(_text('右'));
     built.clear();
-    axes.horizontalController!.jumpTo(49950);
+    await axes.scrollTo(x: 49950);
     await tester.pumpAndSettle();
     expect(built, {499, 500, 501});
     expect(_text('组 49'), findsOneWidget);
@@ -163,9 +163,11 @@ void main() {
     expect(tester.getTopLeft(_text('左')), left);
     expect(tester.getTopLeft(_text('右')), right);
     built.clear();
-    axes.verticalController!.jumpTo(40000);
+    axes.jumpTo(40000);
     await tester.pumpAndSettle();
+    expect(axes.offset2D, const Offset(49950, 40000));
     expect(built, {499, 500, 501});
+    expect(tester.getTopLeft(_text('值 500').hitTestable().first).dx, tester.getTopLeft(_text('列 500')).dx);
     expect(tester.getTopLeft(_text('左')), left);
     expect(tester.getTopLeft(_text('右')), right);
   });
@@ -183,27 +185,187 @@ void main() {
     await tester.pumpWidget(
       _host(
         ScrollObserver(
-          onDimensions: (p) => ranges[p.axis] = p.maxScrollExtent,
+          onDimensions: (state, axis) => ranges[axis] = state.dimensionsOf(axis)!.max,
           child: Table(controller: controller),
         ),
       ),
     );
     await tester.pumpAndSettle();
-    final scroll = tester.widget<TwoAxisScroll>(find.byType(TwoAxisScroll));
-    final x = scroll.horizontalController!, y = scroll.verticalController!;
-    for (final c in [x, y]) {
-      expect(c.position.maxScrollExtent, greaterThan(0));
-      c.jumpTo(c.position.maxScrollExtent);
-    }
+    final scroll = tester.state<ScrollState>(find.byType(Scroll));
+    final maxX = scroll.dimensionsOf(.horizontal)!.max;
+    final maxY = scroll.dimensionsOf(.vertical)!.max;
+    expect(maxX, greaterThan(0));
+    expect(maxY, greaterThan(0));
+    await scroll.scrollTo(x: maxX, y: maxY);
     await tester.pumpAndSettle();
+    expect(scroll.offset2D, Offset(maxX, maxY));
     ranges.clear();
     controller.data = const [
       {'id': 1},
     ];
     controller.setColumnWidth('name', 100);
+    await tester.pump();
+    expect(scroll.offset2D, Offset.zero);
     await tester.pumpAndSettle();
-    expect((x.offset, y.offset), (0.0, 0.0));
+    expect(scroll.offset2D, Offset.zero);
     expect(ranges, {Axis.horizontal: 0.0, Axis.vertical: 0.0});
+  });
+
+  testWidgets('表头、固定行和合计不随正文纵移，固定列不横移，两条轨道只占数据区', (tester) async {
+    final controller = TableController(
+      rowKey: 'id',
+      data: [
+        for (var i = 0; i < 20; i++) {'id': i, 'left': 'L$i', 'middle': 'M$i', 'right': 'R$i'},
+      ],
+      columns: const [
+        .new(title: '左', prop: 'left', width: 60, fixed: .left),
+        .new(title: '中', prop: 'middle', width: 420),
+        .new(title: '右', prop: 'right', width: 60, fixed: .right),
+      ],
+      pinnedRowKeys: const [0],
+      summaryBuilder: (_, cell) => '合计${cell.columnIndex}',
+    );
+    addTearDown(controller.dispose);
+    final taps = <Object?>[];
+    await tester.pumpWidget(
+      _host(
+        Table(
+          controller: controller,
+          style: const .new(height: 240, rowHeight: 40, headerHeight: 40),
+          event: .new(onCellTap: (cell) => taps.add(cell.value)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final state = tester.state<ScrollState>(find.byType(Scroll));
+    // 三条固定行各占 40；只有余下 120 像素用于显示 19 条正文。
+    expect(state.viewportDimension, 120);
+    expect(state.maxScrollExtent, 19 * 40 - 120);
+    expect(state.dimensionsOf(.horizontal)!.max, 220);
+    final table = tester.getRect(find.byType(Table));
+    final body = Rect.fromLTWH(table.left, table.top + 80, table.width, 120);
+    final tracks = find.byWidgetPredicate((w) => w is CustomPaint && w.foregroundPainter is ScrollbarPainter);
+    expect(tracks, findsNWidgets(2));
+    expect(tester.getRect(tracks.first), body);
+    expect(tester.getRect(tracks.last), body);
+
+    Offset point(String label) => tester.getTopLeft(_text(label));
+    final fixed = [
+      for (final label in ['中', 'M0', '合计1']) point(label),
+    ];
+    final left = point('L2'), middle = point('M2'), right = point('R2');
+    await state.scrollTo(x: 64, y: 40);
+    await tester.pumpAndSettle();
+    expect([point('中'), point('M0'), point('合计1')], [for (final p in fixed) p - const .new(64, 0)]);
+    expect(point('L2'), left - const .new(0, 40));
+    expect(point('R2'), right - const .new(0, 40));
+    expect(point('M2'), middle - const .new(64, 40));
+    for (final label in ['L2', 'M2', 'R2']) {
+      await tester.tapAt(tester.getCenter(_text(label)));
+      await tester.pump();
+    }
+    expect(taps, ['L2', 'M2', 'R2']);
+
+    final mouse = await tester.createGesture(kind: .mouse);
+    await mouse.addPointer(location: body.center);
+    final horizontal = body.bottomRight - const .new(36, 3);
+    await mouse.moveTo(horizontal);
+    await tester.pumpAndSettle();
+    await mouse.down(horizontal);
+    await mouse.up();
+    await tester.pumpAndSettle();
+    final x = state.offset2D.dx;
+    expect(x, greaterThan(64));
+    expect(state.offset, 40);
+    // 横轨操作结束时竖轨可能已淡出。实际鼠标先移入唤醒，透明轨道不能抢正文点击。
+    final vertical = body.bottomRight - const .new(3, 30);
+    await mouse.moveTo(vertical);
+    await tester.pumpAndSettle();
+    final rail = tester.widget<CustomPaint>(tracks.last).foregroundPainter! as ScrollbarPainter;
+    expect(rail.hitTest(vertical - body.topLeft), isTrue);
+    await mouse.down(vertical);
+    await mouse.up();
+    await mouse.removePointer();
+    await tester.pumpAndSettle();
+    expect(state.offset2D.dx, x);
+    expect(state.offset, greaterThan(40));
+    await tester.pumpWidget(const SizedBox.shrink());
+  }, variant: TargetPlatformVariant.only(.windows));
+
+  testWidgets('空表仍能横滚超宽表头，增删数据只改变对应方向的行程', (tester) async {
+    final controller = TableController(
+      rowKey: 'id',
+      columns: const [.new(key: 'wide', title: '宽列', prop: 'id', width: 620)],
+      emptyBuilder: (_, _) => '暂无记录',
+    );
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(_host(Table(controller: controller, style: const .new(height: 240))));
+    await tester.pumpAndSettle();
+    final state = tester.state<ScrollState>(find.byType(Scroll));
+    expect(_text('暂无记录'), findsOneWidget);
+    expect(state.dimensionsOf(.horizontal)!.max, 300);
+    expect(state.maxScrollExtent, 0);
+    final header = tester.getTopLeft(_text('宽列'));
+    await state.scrollTo(x: 100);
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(_text('宽列')), header - const .new(100, 0));
+    controller.data = [
+      for (var i = 0; i < 30; i++) {'id': i},
+    ];
+    await tester.pumpAndSettle();
+    expect(_text('暂无记录'), findsNothing);
+    state.jumpTo(400);
+    await tester.pumpAndSettle();
+    expect(state.offset2D, const Offset(100, 400));
+    controller.data = const [];
+    await tester.pumpAndSettle();
+    expect(_text('暂无记录'), findsOneWidget);
+    expect(state.offset2D, const Offset(100, 0));
+    expect(state.maxScrollExtent, 0);
+    controller.setColumnWidth('wide', 200);
+    await tester.pumpAndSettle();
+    expect(state.offset2D, Offset.zero);
+    expect(state.dimensionsOf(.horizontal)!.max, 0);
+    expect(tester.getTopLeft(_text('宽列')), header);
+  });
+
+  testWidgets('按键远跳计入未挂载行的预置高度，可见行变高后更新行程而不遍历千行', (tester) async {
+    final built = <Object>{};
+    final controller = TableController(
+      rowKey: 'id',
+      rowHeights: const {450: 80, 899: 60},
+      data: [
+        for (var i = 0; i < 1000; i++) {'id': i},
+      ],
+      columns: [
+        .new(
+          prop: 'id',
+          title: '编号',
+          slotBuilder: (_, cell) {
+            built.add(cell.rowKey);
+            return '行${cell.rowKey}';
+          },
+        ),
+      ],
+    );
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(_host(Table(controller: controller, style: const .new(height: 240, rowHeight: 40))));
+    await tester.pumpAndSettle();
+    final state = tester.state<ScrollState>(find.byType(Scroll));
+    final first = tester.getTopLeft(_text('行0'));
+    expect(state.maxScrollExtent, 1000 * 40 + 60 - 200);
+    final reveal = controller.scrollTo(900);
+    await tester.pumpAndSettle();
+    expect(await reveal, isTrue);
+    expect(state.offset, 900 * 40 + 60);
+    expect(tester.getTopLeft(_text('行900')), first);
+    controller.setRowHeight(900, 68);
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(_text('行900')), first);
+    expect(tester.getTopLeft(_text('行901')), first + const .new(0, 68));
+    expect(state.maxScrollExtent, 1000 * 40 + 60 + 28 - 200);
+    expect(built, isNot(contains(450)));
+    expect(built.length, lessThan(50));
   });
 
   final icons = PlatformIcons.current;

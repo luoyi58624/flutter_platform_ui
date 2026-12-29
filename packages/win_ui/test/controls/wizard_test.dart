@@ -141,7 +141,7 @@ void main() {
     expect(t.state(find.byType(WinInput)), same(field));
     expect(node.hasFocus, isTrue);
     final cancel = button('取消');
-    await ScrollScope.reveal(t.element(cancel));
+    await Scroll.reveal(t.element(cancel));
     await t.pumpAndSettle();
     expect(cancel.hitTestable(), findsOne);
     await t.tap(cancel);

@@ -498,7 +498,7 @@ extension _TaskCommands on _TaskState {
         verticalStep: 39,
         child: Scroll(
           key: _compactScroll,
-          child: [
+          children: [
             VirtualPadding(
               padding: const .symmetric(vertical: 4),
               child: VirtualList.builder(

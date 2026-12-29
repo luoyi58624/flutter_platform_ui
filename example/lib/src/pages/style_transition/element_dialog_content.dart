@@ -47,23 +47,25 @@ class _ElementDialogContent extends StatelessWidget {
       lineHeight: 1.4,
     ),
     child: Scroll(
-      child: Column(
-        crossAxisAlignment: .stretch,
-        spacing: 16,
-        children: [
-          const Div(style: _Styles.heading, child: '提示'),
-          const Div(child: '你确定要关闭吗？'),
-          Wrap(
-            alignment: .end,
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              Button(style: _cancel, onTap: (_) => close(), child: '取消'),
-              Button(style: _confirm, onTap: (_) => close(), child: '确定'),
-            ],
-          ),
-        ],
-      ),
+      children: [
+        Column(
+          crossAxisAlignment: .stretch,
+          spacing: 16,
+          children: [
+            const Div(style: _Styles.heading, child: '提示'),
+            const Div(child: '你确定要关闭吗？'),
+            Wrap(
+              alignment: .end,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                Button(style: _cancel, onTap: (_) => close(), child: '取消'),
+                Button(style: _confirm, onTap: (_) => close(), child: '确定'),
+              ],
+            ),
+          ],
+        ),
+      ],
     ),
   );
 }

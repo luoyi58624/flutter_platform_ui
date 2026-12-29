@@ -71,15 +71,17 @@ extension on _StyleTransitionPageState {
       borderRadius: .all(.circular(18)),
     ),
     child: Scroll(
-      child: Column(
-        crossAxisAlignment: .stretch,
-        spacing: 16,
-        children: [
-          const Div(style: _Styles.heading, child: '弹窗已就位'),
-          const Div(style: _Styles.hint, child: '打开时从上方滑入。点下方按钮或弹窗外的遮罩，观察它在原地淡出。'),
-          Button(style: _Styles.primary, onTap: (_) => close(), child: '关闭弹窗'),
-        ],
-      ),
+      children: [
+        Column(
+          crossAxisAlignment: .stretch,
+          spacing: 16,
+          children: [
+            const Div(style: _Styles.heading, child: '弹窗已就位'),
+            const Div(style: _Styles.hint, child: '打开时从上方滑入。点下方按钮或弹窗外的遮罩，观察它在原地淡出。'),
+            Button(style: _Styles.primary, onTap: (_) => close(), child: '关闭弹窗'),
+          ],
+        ),
+      ],
     ),
   );
 }

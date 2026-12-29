@@ -106,8 +106,8 @@ class _Taskbar extends StatelessWidget {
                 builder: (context, constraints) {
                   final slot = (constraints.maxWidth / tasks.length).clamp(32.0, 50.0);
                   return Scroll(
-                    scrollDirection: Axis.horizontal,
-                    child: [
+                    scrollAxis: .horizontal,
+                    children: [
                       for (final entry in tasks)
                         _button(
                           entry.title,
@@ -190,7 +190,7 @@ class _AppPickerState extends State<_AppPicker> {
         children: [
           Expanded(
             child: Scroll(
-              child: <Widget>[
+              children: <Widget>[
                 if (matches.isEmpty)
                   Div(
                     style: const Style(padding: EdgeInsets.all(12)),

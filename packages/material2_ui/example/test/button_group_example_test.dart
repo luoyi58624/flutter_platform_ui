@@ -5,7 +5,7 @@ import 'package:core_widgets/cores.dart' show Text;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
-import 'package:material2_ui/material2_ui.dart' show ScrollScope, M2ButtonGroup;
+import 'package:material2_ui/material2_ui.dart' show Scroll, M2ButtonGroup;
 
 import 'support/gallery_find.dart';
 import 'support/evidence.dart';
@@ -27,7 +27,7 @@ void main() {
   }
 
   Future<void> tap(WidgetTester tester, Finder target) async {
-    await ScrollScope.reveal(tester.element(target));
+    await Scroll.reveal(tester.element(target));
     await tester.pumpAndSettle();
     await tester.tapAt(tester.getCenter(target));
     await tester.pumpAndSettle();

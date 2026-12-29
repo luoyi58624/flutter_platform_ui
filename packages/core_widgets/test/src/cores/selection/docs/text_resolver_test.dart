@@ -46,7 +46,7 @@ class _Document {
             child: Scroll(
               key: scroll,
               scrollCacheExtent: const ScrollCacheExtent.pixels(0),
-              child: [
+              children: [
                 VirtualList.recycler(
                   itemCount: 100,
                   itemBuilder: (context, index) => ValueListenableBuilder<int>(

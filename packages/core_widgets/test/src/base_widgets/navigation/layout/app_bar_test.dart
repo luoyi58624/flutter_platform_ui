@@ -115,7 +115,7 @@ void main() {
 
   testWidgets('反向列表以视觉顶部为准，取消滚动样式后恢复基础样式', (tester) async {
     final controller = GlobalKey<ScrollState>();
-    final body = Scroll(reverse: true, key: controller, child: const [SizedBox(height: 1800)]);
+    final body = Scroll(reverse: true, key: controller, children: const [SizedBox(height: 1800)]);
     const normal = Style(bgColor: Color(0xffffffff));
     const under = Style(bgColor: Color(0xff181818));
     Color? background() =>

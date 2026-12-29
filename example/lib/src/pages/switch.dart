@@ -13,26 +13,30 @@ class SwitchPage extends StatelessWidget {
   Widget build(BuildContext context) => ExamplePage(
     title: '开关',
     child: Scroll(
-      padding: const EdgeInsets.all(24),
-      child: ListGroup(
-        itemStyle: const Style(minHeight: 60),
-        divider: const Divider(),
-        children: [
-          ListTile(
-            title: '消息提醒',
-            trailing: Switch(value: true, builder: _track),
+      children: [
+        Padding(
+          padding: const .all(24),
+          child: ListGroup(
+            itemStyle: const .new(minHeight: 60),
+            divider: const Divider(),
+            children: [
+              ListTile(
+                title: '消息提醒',
+                trailing: Switch(value: true, builder: _track),
+              ),
+              ListTile(
+                title: '云端同步',
+                subtitle: '保存成功后切换',
+                trailing: Switch(builder: _track, onChanged: (_) => Future<void>.delayed(const .new(seconds: 1))),
+              ),
+              ListTile(
+                title: '暂不可用',
+                trailing: Switch(disabled: true, builder: _track),
+              ),
+            ],
           ),
-          ListTile(
-            title: '云端同步',
-            subtitle: '保存成功后切换',
-            trailing: Switch(builder: _track, onChanged: (_) => Future<void>.delayed(const Duration(seconds: 1))),
-          ),
-          ListTile(
-            title: '暂不可用',
-            trailing: Switch(disabled: true, builder: _track),
-          ),
-        ],
-      ),
+        ),
+      ],
     ),
   );
 

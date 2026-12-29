@@ -166,58 +166,63 @@ class _GalleryAppState extends State<GalleryApp> {
                 Expanded(
                   child: Scroll(
                     key: ValueKey(page?.id ?? 'home'),
-                    padding: .all(wide ? 32 : 16),
-                    child: Div(
-                      style: .new(alignment: .topCenter),
-                      child: Div(
-                        style: .new(maxWidth: page?.maxWidth ?? 1112),
-                        child: page == null
-                            ? Overview(open: (id) => _select(Exhibit.named(id)))
-                            // 侧栏与演示区各自连续遍历，不能按屏幕纵坐标在两栏之间来回跳。
-                            : FocusTraversalGroup(
-                                child: Column(
-                                  crossAxisAlignment: .stretch,
-                                  spacing: 16,
-                                  children: [
-                                    Div(
-                                      style: .new(alignment: .centerStart),
-                                      child: M2Button(
-                                        key: const .new('back'),
-                                        // 打开详情后直接进入示例区，不必先遍历整列目录。
-                                        autofocus: wide,
-                                        variant: .text,
-                                        type: .primary,
-                                        onTap: (_) => _select(null),
-                                        child: const Row(
-                                          mainAxisSize: .min,
-                                          spacing: 8,
+
+                    children: [
+                      Padding(
+                        padding: .all(wide ? 32 : 16),
+                        child: Div(
+                          style: .new(alignment: .topCenter),
+                          child: Div(
+                            style: .new(maxWidth: page?.maxWidth ?? 1112),
+                            child: page == null
+                                ? Overview(open: (id) => _select(Exhibit.named(id)))
+                                // 侧栏与演示区各自连续遍历，不能按屏幕纵坐标在两栏之间来回跳。
+                                : FocusTraversalGroup(
+                                    child: Column(
+                                      crossAxisAlignment: .stretch,
+                                      spacing: 16,
+                                      children: [
+                                        Div(
+                                          style: .new(alignment: .centerStart),
+                                          child: M2Button(
+                                            key: const .new('back'),
+                                            // 打开详情后直接进入示例区，不必先遍历整列目录。
+                                            autofocus: wide,
+                                            variant: .text,
+                                            type: .primary,
+                                            onTap: (_) => _select(null),
+                                            child: const Row(
+                                              mainAxisSize: .min,
+                                              spacing: 8,
+                                              children: [
+                                                Icon(Icons.arrow_back),
+                                                Div(child: '组件总览'),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                        Wrap(
+                                          spacing: 14,
+                                          runSpacing: 6,
+                                          crossAxisAlignment: .center,
                                           children: [
-                                            Icon(Icons.arrow_back),
-                                            Div(child: '组件总览'),
+                                            Text(page.title, style: const .new(fontSize: 26, fontWeight: .bold)),
+                                            Text(page.symbol, style: .new(fontSize: 16, color: accent)),
                                           ],
                                         ),
-                                      ),
-                                    ),
-                                    Wrap(
-                                      spacing: 14,
-                                      runSpacing: 6,
-                                      crossAxisAlignment: .center,
-                                      children: [
-                                        Text(page.title, style: const .new(fontSize: 26, fontWeight: .bold)),
-                                        Text(page.symbol, style: .new(fontSize: 16, color: accent)),
+                                        page.page,
+                                        DemoCode(path: page.path, title: page.title),
+                                        if (page.extra case final extra?) ...[
+                                          extra.page,
+                                          DemoCode(path: 'lib/src/examples/${extra.id}.dart', title: extra.title),
+                                        ],
                                       ],
                                     ),
-                                    page.page,
-                                    DemoCode(path: page.path, title: page.title),
-                                    if (page.extra case final extra?) ...[
-                                      extra.page,
-                                      DemoCode(path: 'lib/src/examples/${extra.id}.dart', title: extra.title),
-                                    ],
-                                  ],
-                                ),
-                              ),
+                                  ),
+                          ),
+                        ),
                       ),
-                    ),
+                    ],
                   ),
                 ),
               ],
@@ -398,7 +403,7 @@ class _NavigationState extends State<_Navigation> {
                 child: Scroll(
                   initialPixels: widget.memory?.offset ?? 0,
                   key: _scroll,
-                  child: [
+                  children: [
                     VirtualPadding(
                       padding: const .fromLTRB(12, 0, 12, 20),
                       child: VirtualList.builder(

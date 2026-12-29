@@ -53,7 +53,7 @@ void main() {
                       style: Style(height: 16),
                       child: Scroll(
                         key: controller,
-                        child: [
+                        children: [
                           DocsSelection(
                             longPressDelay: Duration(milliseconds: 10),
                             longPressSelection: .paragraph,

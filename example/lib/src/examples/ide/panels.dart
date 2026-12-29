@@ -46,27 +46,29 @@ class _Panel extends StatelessWidget {
     if (tool != .terminal) return title;
     return Scroll(
       primary: false,
-      scrollDirection: .horizontal,
-      child: Row(
-        mainAxisSize: .min,
-        spacing: 8,
-        children: [
-          title,
-          for (final (i, name) in _Terminal.sessions.indexed)
-            Button(
-              onTap: (_) => onSession(i),
-              style: .new(
-                height: 28,
-                padding: const .symmetric(horizontal: 8),
-                borderRadius: .circular(6),
-                bgColor: session == i ? _Ui.hover : null,
-                cursor: SystemMouseCursors.click,
-                onHover: const .new(bgColor: _Ui.frame),
+      scrollAxis: .horizontal,
+      children: [
+        Row(
+          mainAxisSize: .min,
+          spacing: 8,
+          children: [
+            title,
+            for (final (i, name) in _Terminal.sessions.indexed)
+              Button(
+                onTap: (_) => onSession(i),
+                style: .new(
+                  height: 28,
+                  padding: const .symmetric(horizontal: 8),
+                  borderRadius: .circular(6),
+                  bgColor: session == i ? _Ui.hover : null,
+                  cursor: SystemMouseCursors.click,
+                  onHover: const .new(bgColor: _Ui.frame),
+                ),
+                child: name,
               ),
-              child: name,
-            ),
-        ],
-      ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -161,7 +163,11 @@ class _ProjectState extends State<_Project> {
         ),
       );
     }
-    return Scroll(primary: false, padding: const .symmetric(vertical: 6), child: rows);
+    return Scroll(
+      primary: false,
+      builder: (context, viewport) => Padding(padding: const .symmetric(vertical: 6), child: viewport),
+      children: rows,
+    );
   }
 }
 
@@ -193,9 +199,9 @@ class _Notifications extends StatelessWidget {
     }
     return Scroll(
       primary: false,
-      padding: const .all(8),
+      builder: (context, viewport) => Padding(padding: const .all(8), child: viewport),
       spacing: 8,
-      child: [
+      children: [
         Row(
           children: [
             const Expanded(
@@ -243,8 +249,8 @@ class _Terminal extends StatelessWidget {
     child: Scroll(
       key: PageStorageKey(session),
       primary: false,
-      padding: const .all(8),
-      child: <Widget>[
+      builder: (context, viewport) => Padding(padding: const .all(8), child: viewport),
+      children: <Widget>[
         if (session == 1) ...[
           const Div(
             style: .new(color: .new(0xff8bbb4c)),
@@ -300,9 +306,9 @@ class _ToolContent extends StatelessWidget {
     };
     return Scroll(
       primary: false,
-      padding: const .all(10),
+      builder: (context, viewport) => Padding(padding: const .all(10), child: viewport),
       spacing: 8,
-      child: <Widget>[
+      children: <Widget>[
         for (final (i, text) in rows.indexed)
           Div(
             style: .new(

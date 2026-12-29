@@ -514,7 +514,7 @@ class _ProjectFilesState extends State<ProjectFiles> {
         border: .only(borderRight: .new(borderColor: _line)),
       ),
       child: Scroll(
-        child: [
+        children: [
           link('项目文档', WinIcon(.folder, size: 19, color: _blue)),
           link('收藏夹', const WinIcon(.favorite, size: 19, color: Color(0xffefaf20)), pinned: true),
           Div(
@@ -616,16 +616,18 @@ class _ProjectFilesState extends State<ProjectFiles> {
             child: Center(
               child: Scroll(
                 primary: false,
-                child: Wrap(
-                  direction: showHeader ? Axis.vertical : Axis.horizontal,
-                  alignment: WrapAlignment.center,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 12,
-                  children: [
-                    Text(showHeader ? '此视图没有匹配的文件' : '无匹配项', style: .new(color: _muted)),
-                    WinButton(focusNode: _showAll, onTap: (_) => _filter(), child: '查看全部'),
-                  ],
-                ),
+                children: [
+                  Wrap(
+                    direction: showHeader ? Axis.vertical : Axis.horizontal,
+                    alignment: .center,
+                    crossAxisAlignment: .center,
+                    spacing: 12,
+                    children: [
+                      Text(showHeader ? '此视图没有匹配的文件' : '无匹配项', style: .new(color: _muted)),
+                      WinButton(focusNode: _showAll, onTap: (_) => _filter(), child: '查看全部'),
+                    ],
+                  ),
+                ],
               ),
             ),
           )
@@ -636,7 +638,7 @@ class _ProjectFilesState extends State<ProjectFiles> {
               child: Scroll(
                 keepOffset: false,
                 key: _rows,
-                child: [
+                children: [
                   VirtualPadding(
                     padding: _rowPadding,
                     child: VirtualList.builder(
@@ -695,7 +697,7 @@ class _ProjectFilesState extends State<ProjectFiles> {
     child: entry == null
         ? const Text('未选中任何项目')
         : Scroll(
-            child: [
+            children: [
               Text('详细信息', style: .new(color: _blue)),
               Padding(
                 padding: const EdgeInsets.only(top: 30, bottom: 18),

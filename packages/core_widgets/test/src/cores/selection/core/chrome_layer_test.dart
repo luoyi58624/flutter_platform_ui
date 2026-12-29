@@ -557,7 +557,7 @@ void main() {
 
             child: Scroll(
               key: scrollController,
-              child: const [
+              children: const [
                 Div(
                   key: _pageTextKey,
                   style: Style(width: 260, padding: .all(8)),

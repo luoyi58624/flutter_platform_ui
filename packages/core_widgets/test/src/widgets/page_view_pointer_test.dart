@@ -27,7 +27,7 @@ Future<void> _pump(
               child: Scroll(
                 key: inner,
                 physics: .clamp,
-                child: [TestBox(height: 1200, child: Text('第一页'))],
+                children: [TestBox(height: 1200, child: Text('第一页'))],
               ),
             ),
             Text('第二页'),
@@ -44,24 +44,28 @@ void main() {
     final pages = PageDriver();
     addTearDown(pages.dispose);
     await _pump(tester, pages);
+    final scroll = tester.state<ScrollState>(find.byType(Scroll).first);
     final gesture = await tester.startGesture(tester.getCenter(find.byType(PageView)));
     await gesture.moveBy(Offset(-30, 0), timeStamp: Duration(milliseconds: 16));
     await tester.pump();
     await gesture.moveBy(Offset(-50, 0), timeStamp: Duration(milliseconds: 32));
     await tester.pump();
-    expect(pages.position.motion, ScrollMotion.drag);
+    expect(scroll.isScrolling.value, isTrue);
+    expect(scroll.offset, inExclusiveRange(0, scroll.viewportDimension));
+    expect(pages.isScrolling, isTrue);
     expect(find.byType(Scrollable), findsNothing);
     await gesture.up(timeStamp: Duration(milliseconds: 33));
     await tester.pump(Duration(milliseconds: 16));
-    expect(pages.position.motion, ScrollMotion.fling);
+    expect(scroll.isScrolling.value, isTrue);
     expect(find.byType(Scrollable), findsNothing);
     await tester.pump(const .new(milliseconds: 260));
     final next = find.byWidgetPredicate((w) => w is Text && w.data == '第二页');
-    expect(pages.position.velocity.abs(), inExclusiveRange(0, 240));
+    expect(scroll.velocity.abs(), inExclusiveRange(0, 240));
     expect(next, findsOneWidget);
     expect(next.hitTestable(), findsNothing);
     await tester.pumpAndSettle();
     expect(pages.page, 1);
+    expect(pages.isScrolling, isFalse);
     expect(next.hitTestable(), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -74,7 +78,9 @@ void main() {
     final animation = pages.animateToPage(1, duration: Duration(seconds: 1), curve: Curves.linear);
     await tester.pump();
     await tester.pump(Duration(milliseconds: 200));
-    expect(pages.position.motion, ScrollMotion.driven);
+    final scroll = tester.state<ScrollState>(find.byType(Scroll).first);
+    expect(scroll.isScrolling.value, isTrue);
+    expect(scroll.offset, closeTo(scroll.viewportDimension * .2, .01));
     expect(find.byType(Scrollable), findsNothing);
     // 第一页此时仍有 240px 可见宽度，命中其可见内容而非移出视口的部分。
     final topLeft = tester.getTopLeft(find.byType(PageView));
@@ -111,10 +117,10 @@ void main() {
     expect(next.page, 2);
     await _pump(tester, null);
     expect(next.attached, isFalse);
-    final scope = tester.widget<ScrollScope>(
-      find.descendant(of: find.byType(PageView), matching: find.byType(ScrollScope)).first,
-    );
-    expect((scope.main.driver as PageDriver).viewportFraction, 1);
+    final scroll = tester.state<ScrollState>(find.byType(Scroll).first);
+    expect(scroll.viewportDimension, 300);
+    expect(scroll.offset, 600, reason: '无外部控制器时依然留在第 2 页，每页恢复到整屏宽度');
+    expect(scroll.maxScrollExtent, 600);
     await tester.pumpWidget(TestBox());
     expect(tester.takeException(), isNull);
   });
@@ -155,5 +161,73 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await show(300);
     expect(pages.page, 0);
+  });
+
+  testWidgets('共享页码按各自视口换算；相邻页是否在前台不受兄弟分页影响', (tester) async {
+    final pages = PageDriver(viewportFraction: .8);
+    addTearDown(pages.dispose);
+    Widget panel(String name, double width) => SizedBox(
+      width: width,
+      height: 160,
+      child: PageView.builder(
+        controller: pages,
+        allowImplicitScrolling: true,
+        itemCount: 4,
+        itemBuilder: (_, index) => SizedBox.expand(key: ValueKey('$name-$index')),
+      ),
+    );
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: .ltr,
+        child: Row(children: [panel('a', 250), panel('b', 400)]),
+      ),
+    );
+    final first = tester.state<ScrollState>(find.byType(Scroll).first);
+    final second = tester.state<ScrollState>(find.byType(Scroll).last);
+    pages.jumpToPage(1);
+    await tester.pump();
+    expect(first.offset, 200);
+    expect(second.offset, 320);
+    first.jumpTo(400);
+    await tester.pump();
+    expect(pages.page, 1);
+    bool current(String key) => PageView.isCurrent(tester.renderObject(find.byKey(ValueKey(key))));
+    expect(current('a-1'), isFalse);
+    expect(current('a-2'), isTrue);
+    expect(current('b-1'), isTrue);
+    final done = pages.animateToPage(3, duration: const .new(milliseconds: 120));
+    await tester.pumpAndSettle();
+    await done;
+    expect(first.offset, 600);
+    expect(second.offset, 960);
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(pages.attached, isFalse);
+    expect(pages.page, isNull);
+  });
+
+  testWidgets('系统恢复保留分页进度，即使 keepPage 关闭也不将分数页当像素', (tester) async {
+    final pages = PageDriver(initialPage: 1, keepPage: false);
+    addTearDown(pages.dispose);
+    await tester.pumpWidget(
+      RootRestorationScope(
+        restorationId: 'root',
+        child: Directionality(
+          textDirection: .ltr,
+          child: PageView.builder(
+            controller: pages,
+            restorationId: 'slides',
+            itemCount: 5,
+            itemBuilder: (_, index) => Text('第 $index 页'),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final scroll = tester.state<ScrollState>(find.byType(Scroll));
+    scroll.jumpTo(2.5 * scroll.viewportDimension);
+    await tester.pump();
+    await tester.restartAndRestore();
+    await tester.pumpAndSettle();
+    expect(pages.page, 2.5);
   });
 }

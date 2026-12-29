@@ -12,7 +12,7 @@ import 'controller.dart';
 import 'item.dart';
 import 'width.dart';
 
-/// 双轴滚动的虚拟树，按固定行高挂载视口附近的展开节点。
+/// 纵向虚拟树，宽行允许横向溢出。按固定行高挂载视口附近的展开节点。
 ///
 /// [controller] 持有数据与状态，[style] 决定尺寸和外观，[event] 接收用户交互。
 /// 默认仅提供布局和展开指示，不注入主题色、悬停、选中或焦点装饰。
@@ -31,7 +31,7 @@ class Tree extends StatefulWidget {
     this.immediateTap = false,
   });
 
-  /// 数据、展开、单选和两个方向的滚动位置。
+  /// 数据、展开与单选；可通过 [TreeController.scrollState] 访问实际视口。
   final TreeController controller;
 
   /// 行高、缩进、树与行的外观。
@@ -63,6 +63,7 @@ class Tree extends StatefulWidget {
 }
 
 class _TreeViewState extends State<Tree> {
+  final _scroll = GlobalKey<ScrollState>();
   final _widths = TreeWidths();
   final _focus = FocusNode(debugLabel: 'Tree');
   List<({TreeItem node, int depth})>? _rows;
@@ -83,9 +84,12 @@ class _TreeViewState extends State<Tree> {
   @override
   void initState() {
     super.initState();
-    _controller.addListener(_changed);
-    _controller.horizontalController.addListener(_dismissPreview);
-    _controller.verticalController.addListener(_dismissPreview);
+    _controller
+      ..attachView(_scroll)
+      ..addListener(_changed);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _scroll.currentState?.offset2DListenable.addListener(_dismissPreview);
+    });
   }
 
   @override
@@ -108,12 +112,12 @@ class _TreeViewState extends State<Tree> {
       _resetPreview();
     }
     if (oldWidget.controller != _controller) {
-      oldWidget.controller.removeListener(_changed);
-      oldWidget.controller.horizontalController.removeListener(_dismissPreview);
-      oldWidget.controller.verticalController.removeListener(_dismissPreview);
-      _controller.addListener(_changed);
-      _controller.horizontalController.addListener(_dismissPreview);
-      _controller.verticalController.addListener(_dismissPreview);
+      oldWidget.controller
+        ..detachView(_scroll)
+        ..removeListener(_changed);
+      _controller
+        ..attachView(_scroll)
+        ..addListener(_changed);
       _rows = null;
       _items = null;
       _widths.clear();
@@ -220,11 +224,14 @@ class _TreeViewState extends State<Tree> {
       _clampScheduled = false;
       if (!mounted) return;
       // 数据替换可能紧接 jumpTo；此时滚动物理会保留人为位移，需按新范围重新约束。
-      for (final scroll in [_controller.horizontalController, _controller.verticalController]) {
-        if (!scroll.attached || !scroll.position.hasDimensions) continue;
-        final position = scroll.position;
-        final target = position.pixels.clamp(position.minScrollExtent, position.maxScrollExtent);
-        if (target != position.pixels) scroll.jumpTo(target);
+      final state = _scroll.currentState;
+      if (state == null || !state.hasDimensions) return;
+      final offset = state.offset2D;
+      final horizontal = state.dimensionsOf(.horizontal);
+      final x = horizontal == null ? offset.dx : offset.dx.clamp(horizontal.min, horizontal.max);
+      final y = offset.dy.clamp(state.minScrollExtent, state.maxScrollExtent);
+      if (x != offset.dx || y != offset.dy) {
+        state.scrollTo(x: x != offset.dx ? x : null, y: y != offset.dy ? y : null);
       }
     });
   }
@@ -232,9 +239,10 @@ class _TreeViewState extends State<Tree> {
   @override
   void dispose() {
     _resetPreview();
-    _controller.removeListener(_changed);
-    _controller.horizontalController.removeListener(_dismissPreview);
-    _controller.verticalController.removeListener(_dismissPreview);
+    _controller
+      ..detachView(_scroll)
+      ..removeListener(_changed);
+    _scroll.currentState?.offset2DListenable.removeListener(_dismissPreview);
     _focus.dispose();
     _widths.dispose();
     super.dispose();
@@ -267,41 +275,34 @@ class _TreeViewState extends State<Tree> {
   }
 
   void _reveal(int index) {
-    final scroll = _controller.verticalController;
-    if (!scroll.attached) return;
-    final position = scroll.position;
+    final scroll = _scroll.currentState;
+    if (scroll == null || !scroll.hasDimensions) return;
     final top = index * widget.style.rowHeight;
     final bottom = top + widget.style.rowHeight;
-    final target = top < position.pixels
+    final target = top < scroll.offset
         ? top
-        : bottom > position.pixels + position.viewportDimension
-        ? bottom - position.viewportDimension
-        : position.pixels;
-    final offset = target.clamp(position.minScrollExtent, position.maxScrollExtent);
-    if (offset != position.pixels) scroll.jumpTo(offset);
+        : bottom > scroll.offset + scroll.viewportDimension
+        ? bottom - scroll.viewportDimension
+        : scroll.offset;
+    final offset = target.clamp(scroll.minScrollExtent, scroll.maxScrollExtent);
+    if (offset != scroll.offset) scroll.jumpTo(offset);
 
     final data = _controller;
     final key = data.selectedKey;
     if (key == null) return;
-    final horizontal = data.horizontalController;
     final row = data.visibleIndexOf(key);
-    if (horizontal.attached && row != null && identical(_rows, data.visibleNodes)) {
-      _widths.reveal(row, data.visibleNodes[row].depth * widget.style.indent, horizontal.position, defer: true);
+    if (row != null && identical(_rows, data.visibleNodes)) {
+      _widths.reveal(row, data.visibleNodes[row].depth * widget.style.indent, scroll, defer: true);
     }
     // 自定义内容可能在选中后改变宽度；仅此时才需再次定位。
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _widths.cancelReveal();
       if (!mounted || data != _controller || key != data.selectedKey || !_focusNode.hasPrimaryFocus) return;
       final current = data.visibleIndexOf(key);
-      if (current == null || !data.horizontalController.attached) return;
-      _widths.reveal(
-        current,
-        data.visibleNodes[current].depth * widget.style.indent,
-        data.horizontalController.position,
-      );
+      if (current == null || !scroll.mounted) return;
+      _widths.reveal(current, data.visibleNodes[current].depth * widget.style.indent, scroll);
       // 整棵树可能随内容增高，实际滚动的是外层列表。只请求露出当前行，不让外层把整树对齐到起点。
-      if (!scroll.attached) return;
-      final viewport = scroll.position.context.findRenderObject();
+      final viewport = scroll.context.findRenderObject();
       if (viewport is RenderBox && viewport.attached && viewport.hasSize) {
         final height = widget.style.rowHeight;
         final rect = Rect.fromLTWH(0, current * height - scroll.offset, viewport.size.width, height);
@@ -463,14 +464,11 @@ class _TreeViewState extends State<Tree> {
         // 与表格一样按内容取高；有限高度下仍只挂载视口附近的行。
         return Div(
           style: Style(height: constraints.constrainHeight(rows.length * style.rowHeight)),
-          child: TwoAxisScroll.virtual(
-            reverseHorizontal: Directionality.of(context) == TextDirection.rtl,
-            horizontalController: _controller.horizontalController,
-            verticalController: _controller.verticalController,
-            contentWidth: _widths.contentWidth,
-            widthListenable: _widths,
-            scrollCacheExtent: ScrollCacheExtent.pixels(style.rowHeight * 2),
-            segments: [
+          child: Scroll(
+            key: _scroll,
+            overflowX: true,
+            scrollCacheExtent: .pixels(style.rowHeight * 2),
+            children: [
               VirtualList.builder(
                 itemExtent: style.rowHeight,
                 itemBuilder: (_, index) {

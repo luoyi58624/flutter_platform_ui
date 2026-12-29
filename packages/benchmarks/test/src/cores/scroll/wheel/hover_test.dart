@@ -31,7 +31,7 @@ void main() {
         }
         await tester.pump(i == 0 ? .zero : WheelCase.step);
       }
-      expect(run.position.pixels, WheelCase.target);
+      expect(run.scroll.offset, WheelCase.target);
       final during = activations;
       await tester.pump(const .new(milliseconds: 150));
       await tester.pump();

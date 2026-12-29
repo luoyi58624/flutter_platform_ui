@@ -652,7 +652,7 @@ void main() {
               controller: outer,
               child: Scroll(
                 key: scroll,
-                child: [
+                children: [
                   const Div(key: _outerTopKey, style: style, child: 'alpha one'),
                   DocsSelection(
                     verticalAutoScrollBeltExtent: innerBelt,
@@ -714,7 +714,7 @@ void main() {
                   controller: inner,
                   child: Scroll(
                     key: scroll,
-                    child: [
+                    children: [
                       VirtualList.builder(
                         itemCount: 50,
                         itemBuilder: (_, i) => Div(key: ValueKey('item-$i'), style: style, child: 'item-$i'),
@@ -786,7 +786,7 @@ void main() {
               children: [
                 Expanded(
                   child: Scroll(
-                    child: [
+                    children: [
                       VirtualList(
                         stretch: true,
                         children: [

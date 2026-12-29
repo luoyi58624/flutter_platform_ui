@@ -131,7 +131,7 @@ void main() {
             builder: (context, value, child) => Scroll(
               key: controller,
               scrollCacheExtent: .pixels(0),
-              child: <Widget>[
+              children: <Widget>[
                 if (masonry)
                   VirtualMasonry.recycler(
                     crossAxisCount: 1,

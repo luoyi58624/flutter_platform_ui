@@ -22,8 +22,8 @@ class _ScrollHost implements SelectionAutoScrollHost {
   @override
   List<SelectionScrollTarget> get autoScrollTargets => [
     if (controller.currentState case final state?)
-      SelectionScrollTarget.controller(
-        controller: state.position.driver,
+      SelectionScrollTarget.scroll(
+        state: state,
         renderBox: () => viewport.currentContext?.findRenderObject() as RenderBox?,
         viewportRect: (box) => Offset.zero & box.size,
       ),
@@ -100,7 +100,7 @@ void main() {
             ),
             // 内容未命中时由选区观察器兜底；否则宿主已经先消费了滚轮。
             child: IgnorePointer(
-              child: Scroll(key: host.controller, child: const SizedBox(height: 1800)),
+              child: Scroll(key: host.controller, children: [const SizedBox(height: 1800)]),
             ),
           ),
         ),

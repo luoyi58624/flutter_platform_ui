@@ -4,6 +4,8 @@
 
 点 Jump 90k 直达第 90000 行，索引从 0 开始。再点 Row 1 返回开头。
 
+行定位和像素滚动共用 `ScrollState`。只有一个按需列表时直接调用 `state.jumpToIndex(89999)`。混排多个按需列表时，给目标 `VirtualList` 设置 key，调用 `state.jumpToIndex(89999, listKey: key)`。不会跨进内嵌的滚动区；找不到唯一目标或被 `stop()` 打断时返回 false。增删行时用同一 State 的 `notifyItemsInserted`、`notifyItemsRemoved` 保持阅读位置。
+
 <flutter-preview name="scrollList" expanded>
 
 ::: code-group

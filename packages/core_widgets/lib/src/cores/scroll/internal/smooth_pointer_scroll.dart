@@ -49,7 +49,7 @@ final class SmoothPointerScrollController(final ScrollHostPosition _position) {
     _finishTimer?.cancel();
     _finishTimer = null;
     if (_session != _position._generation) {
-      final id = _position.begin(.wheel, onStop: _clear);
+      final id = _position._begin(.wheel, onStop: _clear);
       if (id != _position._generation) return;
       _session = id;
     }

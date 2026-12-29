@@ -20,12 +20,14 @@
 
 ## 固定区域 {#pin}
 
-给表体设置高度，编号列用 `fixed: .left`，操作列可用 `fixed: .right`。固定数据行用 `pinnedRowKeys`。
+用 `TableStyle.height` 设置整张表的高度。表头、固定行和合计行占用实际空间，中间才是数据行的滚动区域。编号列用 `fixed: .left`，操作列可用 `fixed: .right`。固定数据行用 `pinnedRowKeys`。
 
 ## 按行键定位 {#row-key}
 
-`controller.scrollTo(500)` 查找 ID 为 500 的记录，不是第 501 行。
+`controller.scrollTo(500)` 查找 ID 为 500 的记录，不是第 501 行。它只改变纵向位置，尽量让该行对齐数据区顶部。固定行已在视口内，不需要滚动。找不到记录时，`await controller.scrollTo(500)` 的结果是 `false`。
 
 ## 大表格 {#cost}
 
-固定 `rowHeight` 后由表格管理两条轴，不用再包裹横向 [Scroll](./)。
+表格以一个纵向 [Scroll](./) 配合 `overflowX: true` 管理两条轴。数据行是实际滚动内容，行高变化会更新滚动范围。正文拖动保持纵向，左右查看其他列可用横向滚轮或横向滚动条，不用再嵌套滚动区。
+
+数据量大时，给表格有限的高度，让它只挂载窗口内的行。定高行只需要固定列和当前可见列；开启 `autoRowHeight` 后需要测量整行，离屏的列也会参与布局。若外层高度无界且没有指定表格高度，所有数据行都会排开。

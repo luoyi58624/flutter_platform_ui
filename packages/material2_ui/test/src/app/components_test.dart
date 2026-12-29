@@ -31,7 +31,7 @@ void main() {
   ]) {
     testWidgets('滚动条按平台选择尺寸和交互，切换明暗不丢失偏移', (tester) async {
       final scroll = GlobalKey<ScrollState>();
-      final list = Scroll(key: scroll, child: const [SizedBox(height: 3000)]);
+      final list = Scroll(key: scroll, children: const [SizedBox(height: 3000)]);
       Future<void> mount(Brightness brightness) => tester.pumpWidget(
         Directionality(
           textDirection: .ltr,
@@ -68,10 +68,10 @@ void main() {
               Expanded(
                 child: Scroll(
                   scrollBehavior: const ScrollBehavior().copyWith(platform: .android),
-                  child: const [SizedBox(height: 1000)],
+                  children: const [SizedBox(height: 1000)],
                 ),
               ),
-              const Expanded(child: Scroll(child: [SizedBox(height: 1000)])),
+              const Expanded(child: Scroll(children: [SizedBox(height: 1000)])),
             ],
           ),
         ),
@@ -90,7 +90,7 @@ void main() {
       onRefresh: () async {
         count++;
       },
-      child: const [SizedBox(key: row, height: 1800)],
+      children: const [SizedBox(key: row, height: 1800)],
     );
     Future<void> mount(Components components) => tester.pumpWidget(
       Directionality(
@@ -116,7 +116,7 @@ void main() {
     await pull(movesContent: false);
     expect(count, 1);
     scroll.currentState!.jumpTo(120);
-    // 依赖变化时 Flutter 可替换 ScrollHostPosition；列表 State 和真实偏移应保留。
+    // 切换滚动预设时，列表 State 和真实偏移都应保留。
     final state = scroll.currentState!;
     await mount(const M2Components());
     expect(bars, findsOneWidget);
@@ -142,12 +142,12 @@ void main() {
         builder: (_, _) => Material2Root(child: child),
       ),
     );
-    await mount(const Scroll(scrollbar: NoScrollbar(), child: SizedBox(height: 1000)));
+    await mount(const Scroll(scrollbar: NoScrollbar(), children: [SizedBox(height: 1000)]));
     expect(bars, findsNothing);
     await mount(
       const ComponentProvider(
         components: _ReaderComponents(),
-        child: Scroll(scrollbar: M2Scrollbar(), child: <Widget>[]),
+        child: Scroll(scrollbar: M2Scrollbar(), children: <Widget>[]),
       ),
     );
     expect(bars, findsOneWidget);

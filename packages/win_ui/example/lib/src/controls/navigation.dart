@@ -42,53 +42,55 @@ class _Navigation extends State<NavigationSample> {
         ),
         child: Scroll(
           key: ValueKey(_page),
-          child: Padding(
-            padding: const .symmetric(horizontal: 10, vertical: 5),
-            child: Column(
-              crossAxisAlignment: .stretch,
-              mainAxisSize: .min,
-              spacing: 8,
-              children: [
-                if (_page == 0) ...[
-                  WinNavigationTile(
-                    key: const ValueKey('goto-alerts'),
-                    title: '通知',
-                    description: '查看未读消息和通知设置',
-                    icon: const WinIcon(.bell, size: 27),
-                    onPressed: () => _go(1),
-                  ),
-                  WinNavigationTile(
-                    title: '帐户',
-                    description: '头像、名称和登录信息',
-                    icon: const WinIcon(.person, size: 27),
-                    onPressed: () => _go(2),
-                  ),
-                ] else if (_page == 1) ...[
-                  WinInfoBar(_count == 0 ? '没有未读通知。' : '你有 $_count 条未读通知。', severity: _count == 0 ? .success : .info),
-                  DemoCommands([
-                    WinButton(
-                      key: const ValueKey('mark-read'),
-                      disabled: _count == 0,
-                      child: '全部已读',
-                      onTap: (_) => setState(() => _count = 0),
+          children: [
+            Padding(
+              padding: const .symmetric(horizontal: 10, vertical: 5),
+              child: Column(
+                crossAxisAlignment: .stretch,
+                mainAxisSize: .min,
+                spacing: 8,
+                children: [
+                  if (_page == 0) ...[
+                    WinNavigationTile(
+                      key: const ValueKey('goto-alerts'),
+                      title: '通知',
+                      description: '查看未读消息和通知设置',
+                      icon: const WinIcon(.bell, size: 27),
+                      onPressed: () => _go(1),
                     ),
-                    WinButton(child: '添加通知', onTap: (_) => setState(() => _count++)),
-                  ]),
-                  WinExpander(
-                    title: '通知设置',
-                    expanded: _expanded,
-                    onChanged: (v) => setState(() => _expanded = v),
-                    child: WinSwitch(label: '静音', value: _mute, onChanged: (v) => setState(() => _mute = v)),
-                  ),
-                ] else ...[
-                  const WinPersonPicture(name: '张晓明', size: 72),
-                  const DemoLine('张晓明'),
-                  const DemoLine('Windows · 本地帐户'),
-                  WinListItem(title: '返回主页', leading: const WinIcon(.back), onTap: (_) => _go(0)),
+                    WinNavigationTile(
+                      title: '帐户',
+                      description: '头像、名称和登录信息',
+                      icon: const WinIcon(.person, size: 27),
+                      onPressed: () => _go(2),
+                    ),
+                  ] else if (_page == 1) ...[
+                    WinInfoBar(_count == 0 ? '没有未读通知。' : '你有 $_count 条未读通知。', severity: _count == 0 ? .success : .info),
+                    DemoCommands([
+                      WinButton(
+                        key: const ValueKey('mark-read'),
+                        disabled: _count == 0,
+                        child: '全部已读',
+                        onTap: (_) => setState(() => _count = 0),
+                      ),
+                      WinButton(child: '添加通知', onTap: (_) => setState(() => _count++)),
+                    ]),
+                    WinExpander(
+                      title: '通知设置',
+                      expanded: _expanded,
+                      onChanged: (v) => setState(() => _expanded = v),
+                      child: WinSwitch(label: '静音', value: _mute, onChanged: (v) => setState(() => _mute = v)),
+                    ),
+                  ] else ...[
+                    const WinPersonPicture(name: '张晓明', size: 72),
+                    const DemoLine('张晓明'),
+                    const DemoLine('Windows · 本地帐户'),
+                    WinListItem(title: '返回主页', leading: const WinIcon(.back), onTap: (_) => _go(0)),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );

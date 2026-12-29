@@ -1,5 +1,5 @@
 import 'package:core_widgets/cores.dart'
-    show Div, EventEngin, Scroll, ScrollScope;
+    show Div, EventEngin, Scroll, ScrollState;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:docs/examples/scroll/physics.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,7 +15,7 @@ void main() {
       ),
     );
     final lists = find.byType(Scroll);
-    final axes = t.widgetList<ScrollScope>(find.byType(ScrollScope)).toList();
+    final axes = t.stateList<ScrollState>(lists).toList();
     for (var i = 0; i < 2; i++) {
       final drag = await t.startGesture(t.getCenter(lists.at(i)));
       await drag.moveBy(const .new(0, 40));
@@ -23,10 +23,10 @@ void main() {
       await t.pump();
       final stretch = t.widget<StretchEffect>(find.byType(StretchEffect));
       expect(stretch.stretchStrength, i == 0 ? isPositive : isZero);
-      expect(axes[i].main.pixels, i == 0 ? isZero : isNegative);
+      expect(axes[i].offset, i == 0 ? isZero : isNegative);
       await drag.up();
       await t.pumpAndSettle();
-      expect(axes[i].main.pixels, 0);
+      expect(axes[i].offset, 0);
     }
 
     final rows = find.byWidgetPredicate(
@@ -37,7 +37,7 @@ void main() {
       await t.fling(list, const .new(0, -80), 2000);
       await t.pump();
       await t.pump(.new(milliseconds: i == 0 ? 620 : 1150));
-      expect(axes[i].main.velocity, inExclusiveRange(0, 240));
+      expect(axes[i].velocity, inExclusiveRange(0, 240));
       final row = find.descendant(of: list, matching: rows).hitTestable().first;
       final label = t.widget<Div>(row).child;
       final input = EventEngin.of(t.renderObject(row))!;

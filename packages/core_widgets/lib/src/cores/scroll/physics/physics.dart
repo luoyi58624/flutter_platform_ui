@@ -1,6 +1,7 @@
 import 'package:flutter/physics.dart' show Simulation;
 
-import '../position.dart' show ScrollHostPosition;
+import '../../../../flutter_widgets.dart' show ScrollMetrics;
+
 import 'bounce.dart';
 import 'clamp.dart';
 
@@ -38,14 +39,14 @@ abstract class ScrollPhysics {
   bool get allowOverscroll => false;
 
   /// 嵌套协作之后，正文实际响应的手指位移。
-  double applyDrag(ScrollHostPosition position, double delta) => delta;
+  double applyDrag(ScrollMetrics position, double delta) => delta;
 
   /// 松手速度。previous 是本次按下打断的惯性速度，不连续时为零。
-  double releaseVelocity(ScrollHostPosition position, double velocity, double previous) => velocity;
+  double releaseVelocity(ScrollMetrics position, double velocity, double previous) => velocity;
 
   /// 创建惯性曲线，x(0) 为零，x(t) 是累计行程。返回 null 表示直接停下或回弹。
-  Simulation? createFling(ScrollHostPosition position, double velocity);
+  Simulation? createFling(ScrollMetrics position, double velocity);
 
   /// 越界松手或惯性撞边后，返回从 start 回到 edge 的绝对位置曲线。
-  Simulation? createRebound(ScrollHostPosition position, double start, double edge, double velocity) => null;
+  Simulation? createRebound(ScrollMetrics position, double start, double edge, double velocity) => null;
 }

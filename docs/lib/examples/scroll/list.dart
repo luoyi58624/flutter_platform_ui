@@ -1,5 +1,5 @@
 import 'package:core_widgets/cores.dart'
-    show Div, Scroll, VirtualList, VirtualListController;
+    show Div, Scroll, VirtualList, ScrollState;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useMemoized;
 
@@ -8,7 +8,7 @@ import 'action.dart';
 class const ScrollList({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
-    final rows = useMemoized(VirtualListController.new);
+    final rows = useMemoized(GlobalKey<ScrollState>.new);
 
     return Column(
       mainAxisSize: .min,
@@ -17,17 +17,20 @@ class const ScrollList({super.key}) extends HookWidget {
         Wrap(
           spacing: 8,
           children: [
-            Jump(label: 'Row 1', run: () => rows.jumpToIndex(0)),
-            Jump(label: 'Jump 90k', run: () => rows.jumpToIndex(89999)),
+            Jump(label: 'Row 1', run: () => rows.currentState!.jumpToIndex(0)),
+            Jump(
+              label: 'Jump 90k',
+              run: () => rows.currentState!.jumpToIndex(89999),
+            ),
           ],
         ),
         // #region list
         SizedBox(
           height: 216,
           child: Scroll(
-            child: [
+            key: rows,
+            children: [
               VirtualList.builder(
-                controller: rows,
                 itemCount: 100000,
                 itemExtent: 36,
                 itemBuilder: (context, i) => Div(

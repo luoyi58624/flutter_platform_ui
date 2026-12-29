@@ -2,7 +2,7 @@
 
 ## 下拉刷新 {#refresh}
 
-在顶部下拉松手，或者点 Refresh。两种操作共用同一个刷新器。
+在顶部下拉松手，或者点 Refresh。两种操作共用同一个刷新器。设置 `onRefresh` 后，也可以直接调用 `state.refresh()` 触发刷新；`state.closeRefresh()` 只收起提示，不取消请求。
 
 <flutter-preview name="scrollRefresh" expanded>
 

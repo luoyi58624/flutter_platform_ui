@@ -183,7 +183,7 @@ class _PerformanceState extends State<_Performance> {
       verticalStep: _itemHeight,
       child: Scroll(
         key: _list,
-        child: [
+        children: [
           VirtualPadding(
             padding: const .fromLTRB(6, 9, 9, 8),
             child: VirtualList.builder(
@@ -540,23 +540,28 @@ class _PerformanceState extends State<_Performance> {
           key: ValueKey(resource),
           child: Scroll(
             key: _body,
-            padding: .fromLTRB(inset, narrow ? 7 : 17, inset, 14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _heading(narrow),
-                const SizedBox(height: 6),
-                if (resource != .gpu) _axis(axis.$1, axis.$2),
-                const SizedBox(height: 2),
-                SizedBox(height: chartHeight, child: _graphic()),
-                const SizedBox(height: 1),
-                _axis('60 秒', '0'),
-                if (resource == .memory) _memoryDetail(),
-                if (resource.drive) _diskDetail(),
-                const SizedBox(height: 13),
-                _facts(box.maxWidth - 2 * inset),
-              ],
-            ),
+
+            children: [
+              Padding(
+                padding: .fromLTRB(inset, narrow ? 7 : 17, inset, 14),
+                child: Column(
+                  crossAxisAlignment: .stretch,
+                  children: [
+                    _heading(narrow),
+                    const SizedBox(height: 6),
+                    if (resource != .gpu) _axis(axis.$1, axis.$2),
+                    const SizedBox(height: 2),
+                    SizedBox(height: chartHeight, child: _graphic()),
+                    const SizedBox(height: 1),
+                    _axis('60 秒', '0'),
+                    if (resource == .memory) _memoryDetail(),
+                    if (resource.drive) _diskDetail(),
+                    const SizedBox(height: 13),
+                    _facts(box.maxWidth - 2 * inset),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       );

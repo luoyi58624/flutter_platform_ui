@@ -94,14 +94,16 @@ class _Task<T extends Object> extends State<WinTaskDialog<T>> {
           // 小屏、多按钮或放大文字时让整个客户区滚动。不能让页脚挤掉全部正文。
           if (box.maxHeight < 220 * scale || box.maxWidth < 390 * scale || widget.buttons.length > 3) {
             return Scroll(
-              child: Column(mainAxisSize: .min, crossAxisAlignment: .stretch, children: [content, ?footer]),
+              children: [
+                Column(mainAxisSize: .min, crossAxisAlignment: .stretch, children: [content, ?footer]),
+              ],
             );
           }
           return Column(
             mainAxisSize: .min,
             crossAxisAlignment: .stretch,
             children: [
-              Flexible(child: Scroll(child: content)),
+              Flexible(child: Scroll(children: [content])),
               ?footer,
             ],
           );

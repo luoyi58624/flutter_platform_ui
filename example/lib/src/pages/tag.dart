@@ -37,41 +37,45 @@ class _TagPageState extends State<TagPage> {
   Widget build(BuildContext context) => ExamplePage(
     title: '标签',
     child: Scroll(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: .start,
-        spacing: 16,
-        children: [
-          const Text('普通标签与独立切换', style: Style(fontWeight: .w600)),
-          const Wrap(
-            spacing: 8,
+      children: [
+        Padding(
+          padding: const .all(24),
+          child: Column(
+            crossAxisAlignment: .start,
+            spacing: 16,
             children: [
-              Tag(label: '旅行计划', style: _style),
-              Tag.toggle(label: '收藏', style: _style),
+              const Text('普通标签与独立切换', style: .new(fontWeight: .w600)),
+              const Wrap(
+                spacing: 8,
+                children: [
+                  Tag(label: '旅行计划', style: _style),
+                  Tag.toggle(label: '收藏', style: _style),
+                ],
+              ),
+              const Text('旅行偏好 · 最多选两项', style: .new(fontWeight: .w600)),
+              TagGroup<String>(
+                value: const ['徒步'],
+                max: 2,
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final label in ['徒步', '美食', '摄影', '骑行']) Tag(label: label, style: _style),
+                  ],
+                ),
+              ),
+              const Text('目的地 · 至少保留一项', style: .new(fontWeight: .w600)),
+              TagGroup<String>.closable(
+                min: 1,
+                runSpacing: 8,
+                modelValue: _visible,
+                children: [for (final city in _cities) Tag(label: city, style: _style)],
+              ),
+              Tag(label: '恢复全部', style: _style, onPressed: () => _visible.value = _cities),
             ],
           ),
-          const Text('旅行偏好 · 最多选两项', style: Style(fontWeight: .w600)),
-          TagGroup<String>(
-            value: const ['徒步'],
-            max: 2,
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final label in ['徒步', '美食', '摄影', '骑行']) Tag(label: label, style: _style),
-              ],
-            ),
-          ),
-          const Text('目的地 · 至少保留一项', style: Style(fontWeight: .w600)),
-          TagGroup<String>.closable(
-            min: 1,
-            runSpacing: 8,
-            modelValue: _visible,
-            children: [for (final city in _cities) Tag(label: city, style: _style)],
-          ),
-          Tag(label: '恢复全部', style: _style, onPressed: () => _visible.value = _cities),
-        ],
-      ),
+        ),
+      ],
     ),
   );
 }

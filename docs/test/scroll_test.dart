@@ -1,12 +1,5 @@
 import 'package:core_widgets/cores.dart'
-    show
-        Div,
-        Editable,
-        EditableState,
-        Scroll,
-        ScrollState,
-        ScrollScope,
-        TwoAxisScroll;
+    show Div, Editable, EditableState, Scroll, ScrollState;
 import 'package:docs/preview.g.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -38,14 +31,14 @@ void main() {
 
   testWidgets('普通滚动两条轴互不干扰，ScrollState 可立即回到开头', (t) async {
     await show(t, 'scrollBasic');
-    final scopes = t.widgetList<ScrollScope>(find.byType(ScrollScope)).toList();
+    final states = t.stateList<ScrollState>(find.byType(Scroll)).toList();
     await t.drag(find.byType(Scroll).first, const .new(0, -75));
     await t.pumpAndSettle();
-    expect(scopes.first.main.pixels, greaterThan(0));
-    expect(scopes.last.main.pixels, 0);
+    expect(states.first.offset, greaterThan(0));
+    expect(states.last.offset, 0);
     await t.drag(find.byType(Scroll).last, const .new(-110, 0));
     await t.pumpAndSettle();
-    expect(scopes.last.main.pixels, greaterThan(0));
+    expect(states.last.offset, greaterThan(0));
 
     await show(t, 'scrollPosition');
     final driver = t.state<ScrollState>(find.byType(Scroll));
@@ -59,16 +52,16 @@ void main() {
   testWidgets('整段文字只在超过上限时滚动，切回短文位置归零', (t) async {
     await show(t, 'scrollSingle');
     final view = find.byType(Scroll);
-    final p = t.widget<ScrollScope>(find.byType(ScrollScope)).main;
+    final p = t.state<ScrollState>(view);
     expect(t.getSize(view).height, lessThan(160));
     expect(p.maxScrollExtent, 0);
     await tap(t, '16 lines');
     expect(t.getSize(view).height, 160);
     await t.drag(view, const .new(0, -96));
     await t.pumpAndSettle();
-    expect(p.pixels, greaterThan(0));
+    expect(p.offset, greaterThan(0));
     await tap(t, '2 lines');
-    expect(p.pixels, 0);
+    expect(p.offset, 0);
   });
 
   testWidgets('远跳九万行，切换网格，复用行显示新序号', (t) async {
@@ -85,8 +78,8 @@ void main() {
       lessThan(t.getSize(label('2')).height),
     );
     await show(t, 'scrollRecycle');
-    final view = t.widget<ScrollScope>(find.byType(ScrollScope));
-    view.main.jumpTo(20000);
+    final view = t.state<ScrollState>(find.byType(Scroll));
+    view.jumpTo(20000);
     await t.pump();
     expect(label('Group 101').hitTestable(), findsOneWidget);
     expect(label('Item 401').hitTestable(), findsOneWidget);
@@ -105,15 +98,15 @@ void main() {
   testWidgets('编辑器可以横移长行，换行模式保留刚刚写入的内容', (t) async {
     await show(t, 'scrollEditor');
     final editor = t.state<EditableState>(find.byType(Editable));
-    final axes = t.widget<TwoAxisScroll>(find.byType(TwoAxisScroll));
-    for (final axis in [axes.verticalController!, axes.horizontalController!]) {
-      axis.jumpTo(80);
-      expect(axis.offset, 80);
-    }
+    final axes = t.state<ScrollState>(find.byType(Scroll));
+    expect(axes.widget.scrollAxis, Axis.vertical);
+    expect(axes.widget.overflowX, isTrue);
+    await axes.scrollTo(x: 80, y: 80);
+    expect(axes.offset2D, const Offset(80, 80));
     editor.insertText('Updated', range: const .collapsed(0));
     await t.pump();
     await tap(t, 'Wrap');
-    expect(find.byType(TwoAxisScroll), findsNothing);
+    expect(t.widget<Scroll>(find.byType(Scroll)).overflowX, isFalse);
     expect(
       t.state<EditableState>(find.byType(Editable)).text,
       startsWith('Updated'),
@@ -122,17 +115,17 @@ void main() {
 
   testWidgets('表头和编号列保持固定，按行键直接找到第 500 行', (t) async {
     await show(t, 'scrollTable');
-    final axes = t.widget<TwoAxisScroll>(find.byType(TwoAxisScroll));
+    final axes = t.state<ScrollState>(find.byType(Scroll));
     final origin = t.getTopLeft(label('ID'));
     final jan = t.getTopLeft(label('M1'));
-    axes.horizontalController!.jumpTo(64);
+    await axes.scrollTo(x: 64);
     await t.pumpAndSettle();
     expect(t.getTopLeft(label('ID')), origin);
     expect(t.getTopLeft(label('M1')), jan - const Offset(64, 0));
     await tap(t, 'ID 500');
     expect(t.getTopLeft(label('ID')), origin);
-    expect(axes.verticalController!.offset, greaterThan(16000));
-    expect(axes.horizontalController!.offset, 64);
+    expect(axes.offset2D.dy, greaterThan(16000));
+    expect(axes.offset2D.dx, 64);
   });
 
   testWidgets('手动刷新、下一页和页头协作各自可操作', (t) async {
@@ -154,10 +147,7 @@ void main() {
     await drag.moveBy(const .new(0, -90));
     await t.pump();
     expect(t.getSize(label('Title')), Size(width, 36));
-    expect(
-      t.widget<ScrollScope>(find.byType(ScrollScope)).main.pixels,
-      greaterThan(0),
-    );
+    expect(t.state<ScrollState>(find.byType(Scroll)).offset, greaterThan(0));
     await drag.up();
     await t.pumpAndSettle();
   });

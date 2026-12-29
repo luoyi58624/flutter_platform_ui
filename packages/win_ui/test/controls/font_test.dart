@@ -118,7 +118,7 @@ void main() {
     final results = await open(t, scale: 2, dark: true);
     expect(find.byType(WinSimpleComboBox), findsNWidgets(3));
     final cancel = command('取消');
-    await ScrollScope.reveal(t.element(cancel));
+    await Scroll.reveal(t.element(cancel));
     await t.pumpAndSettle();
     expect(cancel.hitTestable(), findsOne);
     await t.tap(cancel);

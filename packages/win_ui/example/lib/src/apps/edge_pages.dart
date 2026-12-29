@@ -37,123 +37,128 @@ extension _Pages on _Edge {
         Div(style: .new(bgColor: .new(s.prefs.dark || s.prefs.highContrast ? 0xb0000d22 : 0x5f011c39))),
         Scroll(
           primary: false,
-          padding: EdgeInsets.fromLTRB(narrow ? 14 : 26, 12, narrow ? 14 : 26, 24),
-          child: Column(
-            children: [
-              Row(
+
+          children: [
+            Padding(
+              padding: .fromLTRB(narrow ? 14 : 26, 12, narrow ? 14 : 26, 24),
+              child: Column(
                 children: [
-                  WinIcon(s.device.wlan.online ? .wifi : .globe, color: white),
-                  const SizedBox(width: 9),
-                  Expanded(
-                    child: Text(
-                      s.device.wlan.name ?? '脱机',
-                      style: .new(color: white, fontSize: 13, maxLines: 1, textOverflow: .ellipsis),
-                    ),
-                  ),
-                  _homeCommand('收藏夹', .favorite, LocalBrowser.favorites),
-                  _homeCommand('历史记录', .recent, LocalBrowser.history),
-                ],
-              ),
-              SizedBox(height: narrow ? 16 : 58),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    DeskApp.edge.icon(46),
-                    const SizedBox(width: 13),
-                    const Text(
-                      'Microsoft Edge',
-                      style: .new(fontWeight: .w600, color: white, fontSize: 33, lineHeight: 1.2),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 25),
-              Div(
-                style: .new(maxWidth: 606),
-                child: WinSearchBox<String>(
-                  key: const ValueKey('edge-search'),
-                  placeholder: '搜索应用、设置、文件和帮助',
-                  onSubmitted: (q) {
-                    if (q.trim().isNotEmpty) model.go(model.search(q.trim()));
-                  },
-                  style: Style(
-                    height: 50,
-                    fontSize: 16,
-                    borderRadius: BorderRadius.circular(25),
-                    padding: const EdgeInsets.only(left: 21, right: 6),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 28),
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 4,
-                runSpacing: 6,
-                children: [
-                  for (final app in const [
-                    DeskApp.explorer,
-                    DeskApp.tasks,
-                    DeskApp.settings,
-                    DeskApp.notepad,
-                    DeskApp.photos,
-                    DeskApp.calculator,
-                  ])
-                    if (s.prefs.installed(app))
-                      WinCommandButton(
-                        key: ValueKey('help-${app.name}'),
-                        width: size,
-                        style: const Style(
-                          borderRadius: BorderRadius.all(Radius.circular(5)),
-                          onHover: Style(bgColor: Color(0x35000000)),
-                        ),
-                        onPressed: () => model.go(model.app(app)),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Div(
-                                style: .new(
-                                  width: 52,
-                                  height: 52,
-                                  alignment: .center,
-                                  bgColor: white,
-                                  borderRadius: const BorderRadius.all(Radius.circular(5)),
-                                  boxShadow: const [
-                                    BoxShadow(blurRadius: 5, color: Color(0x33000000), offset: Offset(0, 2)),
-                                  ],
-                                ),
-                                child: app.icon(31),
-                              ),
-                              const SizedBox(height: 9),
-                              Text(
-                                app.title,
-                                style: .new(
-                                  color: white,
-                                  fontSize: 14,
-                                  fontWeight: .w500,
-                                  textShadow: const [
-                                    Shadow(blurRadius: 3, color: Color(0xff001124), offset: Offset(0, 1)),
-                                  ],
-                                  maxLines: 1,
-                                  textOverflow: .ellipsis,
-                                ),
-                              ),
-                            ],
-                          ),
+                  Row(
+                    children: [
+                      WinIcon(s.device.wlan.online ? .wifi : .globe, color: white),
+                      const SizedBox(width: 9),
+                      Expanded(
+                        child: Text(
+                          s.device.wlan.name ?? '脱机',
+                          style: .new(color: white, fontSize: 13, maxLines: 1, textOverflow: .ellipsis),
                         ),
                       ),
+                      _homeCommand('收藏夹', .favorite, LocalBrowser.favorites),
+                      _homeCommand('历史记录', .recent, LocalBrowser.history),
+                    ],
+                  ),
+                  SizedBox(height: narrow ? 16 : 58),
+                  FittedBox(
+                    fit: .scaleDown,
+                    child: Row(
+                      mainAxisSize: .min,
+                      children: [
+                        DeskApp.edge.icon(46),
+                        const SizedBox(width: 13),
+                        const Text(
+                          'Microsoft Edge',
+                          style: .new(fontWeight: .w600, color: white, fontSize: 33, lineHeight: 1.2),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 25),
+                  Div(
+                    style: .new(maxWidth: 606),
+                    child: WinSearchBox<String>(
+                      key: const ValueKey('edge-search'),
+                      placeholder: '搜索应用、设置、文件和帮助',
+                      onSubmitted: (q) {
+                        if (q.trim().isNotEmpty) model.go(model.search(q.trim()));
+                      },
+                      style: .new(
+                        height: 50,
+                        fontSize: 16,
+                        borderRadius: .circular(25),
+                        padding: const .only(left: 21, right: 6),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 28),
+                  Wrap(
+                    alignment: .center,
+                    spacing: 4,
+                    runSpacing: 6,
+                    children: [
+                      for (final app in const [
+                        DeskApp.explorer,
+                        DeskApp.tasks,
+                        DeskApp.settings,
+                        DeskApp.notepad,
+                        DeskApp.photos,
+                        DeskApp.calculator,
+                      ])
+                        if (s.prefs.installed(app))
+                          WinCommandButton(
+                            key: ValueKey('help-${app.name}'),
+                            width: size,
+                            style: const .new(
+                              borderRadius: .all(Radius.circular(5)),
+                              onHover: .new(bgColor: .new(0x35000000)),
+                            ),
+                            onPressed: () => model.go(model.app(app)),
+                            child: Padding(
+                              padding: const .symmetric(vertical: 12),
+                              child: Column(
+                                mainAxisSize: .min,
+                                children: [
+                                  Div(
+                                    style: .new(
+                                      width: 52,
+                                      height: 52,
+                                      alignment: .center,
+                                      bgColor: white,
+                                      borderRadius: const .all(Radius.circular(5)),
+                                      boxShadow: const [
+                                        BoxShadow(blurRadius: 5, color: .new(0x33000000), offset: .new(0, 2)),
+                                      ],
+                                    ),
+                                    child: app.icon(31),
+                                  ),
+                                  const SizedBox(height: 9),
+                                  Text(
+                                    app.title,
+                                    style: .new(
+                                      color: white,
+                                      fontSize: 14,
+                                      fontWeight: .w500,
+                                      textShadow: const [
+                                        Shadow(blurRadius: 3, color: .new(0xff001124), offset: .new(0, 1)),
+                                      ],
+                                      maxLines: 1,
+                                      textOverflow: .ellipsis,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                    ],
+                  ),
+                  const SizedBox(height: 28),
+                  const Text(
+                    '桌面使用指南  ·  仅浏览此示例中的内容',
+                    style: .new(color: white, fontSize: 13, textAlign: .center),
+                  ),
                 ],
               ),
-              const SizedBox(height: 28),
-              const Text(
-                '桌面使用指南  ·  仅浏览此示例中的内容',
-                style: .new(color: white, fontSize: 13, textAlign: .center),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ],
     );
@@ -171,28 +176,33 @@ extension _Pages on _Edge {
   Widget _document(String title, List<Widget> body) => Scroll(
     key: PageStorageKey((model.current.id, route, model.revision)),
     primary: false,
-    padding: const EdgeInsets.fromLTRB(22, 28, 22, 42),
-    child: Div(
-      style: .new(alignment: .topCenter, width: '100%'),
-      child: Div(
-        style: .new(maxWidth: 765),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              title,
-              style: .new(
-                fontWeight: .w600,
-                fontSize: MediaQuery.sizeOf(context).width < 460 ? 20 : 27,
-                lineHeight: 1.28,
-              ),
+
+    children: [
+      Padding(
+        padding: const .fromLTRB(22, 28, 22, 42),
+        child: Div(
+          style: .new(alignment: .topCenter, width: '100%'),
+          child: Div(
+            style: .new(maxWidth: 765),
+            child: Column(
+              crossAxisAlignment: .stretch,
+              children: [
+                Text(
+                  title,
+                  style: .new(
+                    fontWeight: .w600,
+                    fontSize: MediaQuery.sizeOf(context).width < 460 ? 20 : 27,
+                    lineHeight: 1.28,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                ...body,
+              ],
             ),
-            const SizedBox(height: 18),
-            ...body,
-          ],
+          ),
         ),
       ),
-    ),
+    ],
   );
 
   Widget _heading(String title) => Padding(

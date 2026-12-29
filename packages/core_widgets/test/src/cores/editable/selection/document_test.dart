@@ -470,14 +470,13 @@ void main() {
     for (final clicks in [1, 2, 3]) {
       testWidgets('源码内 $clicks 击拖到块外再反向，滚动始终保留最初的字符或单位', (tester) async {
         final outer = SelectionController();
-        final scroll = ScrollDriver();
         final text = _longText();
-        final editable = EditorProbe(text: text, scrollController: scroll);
+        final editable = EditorProbe(text: text);
         addTearDown(outer.dispose);
         addTearDown(editable.dispose);
-        addTearDown(scroll.dispose);
         await tester.pumpWidget(_host(_document(outer, _editor(editable, height: 120))));
         await tester.pumpAndSettle();
+        final scroll = editable.scroll;
         final scope = _scope(tester);
         final line = editable.lineRange(2);
         final word = text.indexOf('line', line.start);
@@ -532,11 +531,9 @@ void main() {
 
     testWidgets('鼠标按住但尚未拖选时滚走起点，移动只落光标，下一次拖选恢复', (tester) async {
       final outer = SelectionController();
-      final scroll = ScrollDriver();
-      final editable = EditorProbe(text: _longText(), scrollController: scroll);
+      final editable = EditorProbe(text: _longText());
       addTearDown(outer.dispose);
       addTearDown(editable.dispose);
-      addTearDown(scroll.dispose);
       await tester.pumpWidget(_host(_document(outer, _editor(editable, height: 120))));
       await tester.pumpAndSettle();
       final origin = _editorAt(tester, const Offset(25, 23));
@@ -544,7 +541,7 @@ void main() {
       final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
       await mouse.down(origin);
       await tester.pump();
-      scroll.jumpTo(90);
+      editable.scroll.jumpTo(90);
       await tester.pump();
       await mouse.moveTo(end);
       await tester.pump();
@@ -740,7 +737,7 @@ void main() {
             style: Style(height: 160),
             child: Scroll(
               key: scroll,
-              child: [
+              children: [
                 Column(
                   children: [
                     _document(outer, _editor(editable, readOnly: false, height: 120)),
@@ -1016,11 +1013,9 @@ void main() {
       final clipboard = _mockClipboard(tester);
       final text = _longText();
       final outer = SelectionController();
-      final scroll = ScrollDriver();
-      final editable = EditorProbe(text: text, scrollController: scroll);
+      final editable = EditorProbe(text: text);
       addTearDown(outer.dispose);
       addTearDown(editable.dispose);
-      addTearDown(scroll.dispose);
       await tester.pumpWidget(_host(_document(outer, _editor(editable, height: 120))));
       await tester.pumpAndSettle();
 
@@ -1029,7 +1024,7 @@ void main() {
       await tester.sendEventToBinding(pointer.hover(_editorAt(tester, const Offset(50, 60))));
       await tester.sendEventToBinding(pointer.scroll(const Offset(0, 600)));
       await tester.pumpAndSettle();
-      expect(scroll.offset, greaterThan(300));
+      expect(editable.scroll.offset, greaterThan(300));
 
       await _mouseClicks(tester, tester.getCenter(find.byKey(_headKey)), 1);
       await _pressCommand(tester, LogicalKeyboardKey.keyA);

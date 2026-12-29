@@ -22,12 +22,7 @@ class const WinFlipView({
 }
 
 class _FlipState extends State<WinFlipView> {
-  late final _controller = PageDriver(
-    initialPage: widget.selectedIndex,
-    keepPage: false,
-    onAttach: (p) => p.isScrollingNotifier.addListener(_settled),
-    onDetach: (p) => p.isScrollingNotifier.removeListener(_settled),
-  );
+  late final _controller = PageDriver(initialPage: widget.selectedIndex, keepPage: false)..addListener(_settled);
   bool _pending = false;
   int _revision = 0;
   bool _programmatic = false;
@@ -60,7 +55,7 @@ class _FlipState extends State<WinFlipView> {
       if (!mounted || widget.itemCount == 0 || !_controller.attached) return;
       final target = widget.selectedIndex;
       final gap = ((_controller.page ?? 0) - target).abs();
-      if (gap < .000001 && !_controller.position.isScrollingNotifier.value) return;
+      if (gap < .000001 && !_controller.isScrolling) return;
       final token = ++_revision;
       _programmatic = true;
       try {
@@ -82,7 +77,7 @@ class _FlipState extends State<WinFlipView> {
         _pending ||
         _programmatic ||
         !_controller.attached ||
-        _controller.position.isScrollingNotifier.value ||
+        _controller.isScrolling ||
         widget.itemCount == 0) {
       return;
     }

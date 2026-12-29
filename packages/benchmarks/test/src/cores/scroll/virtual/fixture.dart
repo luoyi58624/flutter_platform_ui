@@ -187,7 +187,7 @@ class ScrollCase {
                 physics: .clamp,
                 scrollbar: const core.NoScrollbar(),
                 scrollCacheExtent: const .pixels(250),
-                child: [timed],
+                children: [timed],
               ),
       ),
     );

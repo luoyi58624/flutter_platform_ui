@@ -31,10 +31,10 @@ Widget _app(
     textDirection: direction,
     child: Scroll(
       key: controller,
-      scrollDirection: axis,
+      scrollAxis: axis,
       reverse: reverse,
       scrollCacheExtent: .pixels(cache),
-      child: [...before, sliver, ...after],
+      children: [...before, sliver, ...after],
     ),
   ),
 );
@@ -497,7 +497,7 @@ void main() {
             builder: (_, count, _) => Scroll(
               key: controller,
               scrollCacheExtent: const .pixels(0),
-              child: [
+              children: [
                 _matrix(
                   masonry,
                   columns: count,

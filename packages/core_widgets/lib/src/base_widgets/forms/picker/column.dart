@@ -58,10 +58,10 @@ class _PickerColumnState<T extends Object> extends State<_PickerColumn<T>> {
       _refreshQueued = false;
       if (!mounted) return;
       if (_index >= 0 && _scroll.currentState != null) {
-        final p = _scroll.currentState!.position;
+        final p = _scroll.currentState!;
         final top = _index * widget.extent;
-        if (top < p.pixels || top + widget.extent > p.pixels + p.viewportDimension) {
-          _scroll.currentState!.jumpTo(_offset.clamp(0.0, p.maxScrollExtent));
+        if (top < p.offset || top + widget.extent > p.offset + p.viewportDimension) {
+          p.jumpTo(_offset.clamp(0.0, p.maxScrollExtent));
         }
       }
     });
@@ -184,7 +184,7 @@ class _PickerColumnState<T extends Object> extends State<_PickerColumn<T>> {
           initialPixels: _offset,
           keepOffset: false,
           key: _scroll,
-          child: [
+          children: [
             VirtualList.builder(
               itemExtent: widget.extent,
               itemCount: widget.options.length,

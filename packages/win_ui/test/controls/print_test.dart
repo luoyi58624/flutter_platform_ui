@@ -159,7 +159,7 @@ void main() {
     final result = await open(t, offline: true, scale: 2);
     expect(t.widget<WinButton>(button('确定')).disabled, isTrue);
     final cancel = button('取消');
-    await ScrollScope.reveal(t.element(cancel));
+    await Scroll.reveal(t.element(cancel));
     await t.pumpAndSettle();
     await t.tap(cancel);
     await t.pumpAndSettle();

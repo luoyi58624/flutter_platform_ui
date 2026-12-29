@@ -12,13 +12,12 @@ void main() {
   Future<void> open(WidgetTester tester) async {
     await tester.pumpWidget(const MainApp());
     await tester.pumpAndSettle();
-    await ScrollScope.reveal(tester.element(label('下拉刷新')));
+    await Scroll.reveal(tester.element(label('下拉刷新')));
     await tester.tap(label('下拉刷新'));
     await tester.pumpAndSettle();
   }
 
   final list = find.byType(Scroll);
-  final scrollable = find.descendant(of: list, matching: find.byType(ScrollScope));
   final bar = find.descendant(
     of: list,
     matching: find.byWidgetPredicate((w) => w is CustomPaint && w.foregroundPainter is ScrollbarPainter),
@@ -28,7 +27,7 @@ void main() {
 
   testWidgets('桌面默认滚动条悬停显示，按下轨道直接定位，同一次按压拖回顶部不会触发刷新', (tester) async {
     await open(tester);
-    final position = tester.widget<ScrollScope>(scrollable).main;
+    final state = tester.state<ScrollState>(list);
     final bounds = tester.getRect(bar);
     final thumb = painter(tester);
     final track = bounds.centerRight - Offset(thumb.thickness / 2 + thumb.crossAxisMargin, 0);
@@ -39,14 +38,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(thumb.fadeoutOpacityAnimation.value, 1);
     await mouse.down(track);
-    expect(position.pixels, closeTo(position.maxScrollExtent / 2, .1));
+    expect(state.offset, closeTo(state.maxScrollExtent / 2, .1));
     await mouse.moveBy(const Offset(0, 50));
     await tester.pump();
-    expect(position.pixels, greaterThan(position.maxScrollExtent / 2));
+    expect(state.offset, greaterThan(state.maxScrollExtent / 2));
     await mouse.moveTo(bounds.topRight - const Offset(3, 100));
     await mouse.up();
     await tester.pumpAndSettle();
-    expect(position.pixels, 0);
+    expect(state.offset, 0);
     await tester.pump(const Duration(seconds: 1));
     expect(label('已刷新 0 次'), findsOneWidget);
   }, variant: TargetPlatformVariant.desktop());
@@ -59,9 +58,9 @@ void main() {
     expect(bar, findsOneWidget);
     final thumb = painter(tester);
     expect(thumb.fadeoutOpacityAnimation.value, 0);
-    final position = tester.widget<ScrollScope>(scrollable).main;
-    expect(position.maxScrollExtent, greaterThan(position.viewportDimension));
-    position.jumpTo(300);
+    final state = tester.state<ScrollState>(list);
+    expect(state.maxScrollExtent, greaterThan(state.viewportDimension));
+    state.jumpTo(300);
     await tester.pumpAndSettle();
     expect(thumb.fadeoutOpacityAnimation.value, 1);
     final drag = await tester.startGesture(
@@ -72,10 +71,10 @@ void main() {
     await drag.moveBy(const Offset(0, 120));
     await drag.up();
     await tester.pumpAndSettle();
-    expect(position.pixels, inExclusiveRange(0, 300));
+    expect(state.offset, inExclusiveRange(0, 300));
     expect(label('已刷新 0 次'), findsOneWidget);
 
-    position.jumpTo(0);
+    state.jumpTo(0);
     await tester.pump();
     await drag.down(tester.getCenter(list));
     // 覆盖 Android 的 128 像素触发行程及让位式刷新器的下拉阻尼。
@@ -102,20 +101,19 @@ void main() {
 
   testWidgets('桌面端在原位置切换滚动物理，只有开启回弹才允许拖出底部', (tester) async {
     await open(tester);
-    final state = tester.widget<ScrollScope>(scrollable);
-    state.main.jumpTo(state.main.maxScrollExtent);
+    final state = tester.state<ScrollState>(list);
+    await state.scrollToEnd();
     await tester.pumpAndSettle();
     for (final bounce in [false, true, false]) {
-      final position = state.main;
-      expect(position.pixels, closeTo(position.maxScrollExtent, .01));
+      expect(state.offset, closeTo(state.maxScrollExtent, .01));
       final drag = await tester.startGesture(tester.getCenter(list), kind: .mouse);
       await drag.moveBy(const Offset(0, -80));
       await tester.pump();
-      expect(position.outOfRange, bounce);
+      expect(state.outOfRange, bounce);
       await drag.up();
       await drag.removePointer();
       await tester.pumpAndSettle();
-      expect(position.pixels, closeTo(position.maxScrollExtent, .01));
+      expect(state.offset, closeTo(state.maxScrollExtent, .01));
       await tester.tap(find.byType(Switch));
       await tester.pumpAndSettle();
     }

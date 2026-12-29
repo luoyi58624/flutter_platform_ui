@@ -34,7 +34,7 @@ void main() {
               refresher: AndroidRefresher(),
               key: controller,
               onRefresh: onRefresh,
-              child: [
+              children: [
                 VirtualList(
                   children: [
                     for (var i = 0; i < 40; i++)
@@ -201,7 +201,7 @@ void main() {
     final pulledTop = tester.getTopLeft(spinnerFinder).dy;
     await gesture.moveBy(const .new(0, -60));
     await tester.pump(const .new(milliseconds: 16));
-    expect(controller.currentState!.position.pixels, 0.0);
+    expect(controller.currentState!.offset, 0.0);
     expect(spinnerFinder, findsOneWidget);
     // 指示器确实回移了（travel 随拉出减少而上移）。
     expect(tester.getTopLeft(spinnerFinder).dy, lessThan(pulledTop));
@@ -210,12 +210,12 @@ void main() {
     await gesture.moveBy(const .new(0, -80));
     await tester.pump(const .new(milliseconds: 16));
     expect(spinnerFinder, findsNothing);
-    expect(controller.currentState!.position.pixels, closeTo(40.0, 1.0));
+    expect(controller.currentState!.offset, closeTo(40.0, 1.0));
 
     // 回位后再下拖回到顶：普通滚动恢复正常，滚回 0 后重新进入拉出。
     await gesture.moveBy(const .new(0, 40));
     await tester.pump(const .new(milliseconds: 16));
-    expect(controller.currentState!.position.pixels, 0.0);
+    expect(controller.currentState!.offset, 0.0);
     await gesture.moveBy(const .new(0, 30));
     await tester.pump(const .new(milliseconds: 16));
     expect(spinnerFinder, findsOneWidget);
@@ -309,7 +309,7 @@ void main() {
       await gesture.moveBy(const .new(0, 40));
       await tester.pump(const .new(milliseconds: 16));
     }
-    expect(controller.currentState!.position.pixels, 0.0);
+    expect(controller.currentState!.offset, 0.0);
     expect(spinnerFinder, findsOneWidget);
     // 拉出 = 200 - 60(滚动消耗) = 140 > 128 → armed
     expect(overscrolls, isEmpty);
@@ -332,11 +332,11 @@ void main() {
 
     // 快速下滑 fling → 松手 ballistic 冲向顶部。
     await tester.fling(find.byType(Scroll), const .new(0, 300), 3000);
-    expect(controller.currentState!.motion.value, ScrollMotion.fling);
+    expect(controller.currentState!.isScrolling.value, isTrue);
     await tester.pumpAndSettle();
     expect(overscrolls, isEmpty);
-    expect(controller.currentState!.motion.value, ScrollMotion.idle);
-    expect(controller.currentState!.position.pixels, 0.0);
+    expect(controller.currentState!.isScrolling.value, isFalse);
+    expect(controller.currentState!.offset, 0.0);
     expect(spinnerFinder, findsNothing);
     await tester.pumpAndSettle();
     expect(spinnerFinder, findsNothing);

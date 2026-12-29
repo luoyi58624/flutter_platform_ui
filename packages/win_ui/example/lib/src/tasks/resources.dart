@@ -315,17 +315,19 @@ class _ResourcesState extends State<ResourcesApp> {
                 fixedTracks: const {.vertical},
                 child: Scroll(
                   key: _body,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final section in page.sections)
-                        Padding(
-                          key: ValueKey((page, section)),
-                          padding: const EdgeInsetsDirectional.only(end: 4, bottom: 1),
-                          child: _section(section),
-                        ),
-                    ],
-                  ),
+                  children: [
+                    Column(
+                      crossAxisAlignment: .stretch,
+                      children: [
+                        for (final section in page.sections)
+                          Padding(
+                            key: ValueKey((page, section)),
+                            padding: const EdgeInsetsDirectional.only(end: 4, bottom: 1),
+                            child: _section(section),
+                          ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
             );

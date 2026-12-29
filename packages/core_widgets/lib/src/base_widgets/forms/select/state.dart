@@ -373,12 +373,12 @@ class SelectState<T extends Object> extends State<Select<T>> {
   /// 键盘弹起和字号变化都可能在定位后再次改变视口。只在高亮移出可视范围时滚动。
   void _revealActive() {
     if (!mounted || !_open || _scroll.currentState == null || _active < 0) return;
-    final position = _scroll.currentState!.position;
-    final offset = _offsetFor(position, position.pixels);
-    if (offset != position.pixels) _scroll.currentState!.jumpTo(offset);
+    final position = _scroll.currentState!;
+    final offset = _offsetFor(position, position.offset);
+    if (offset != position.offset) _scroll.currentState!.jumpTo(offset);
   }
 
-  double _offsetFor(ScrollHostPosition position, double pixels) {
+  double _offsetFor(ScrollState position, double pixels) {
     if (position.viewportDimension <= 0) return pixels;
     final extent = _extent(context);
     final top = _active * extent;

@@ -36,14 +36,16 @@ class const ScrollPositionExample({super.key}) extends HookWidget {
           child: Scroll(
             key: scrollKey,
             primary: true,
-            child: Div(
-              style: const .new(
-                padding: .all(16),
-                color: .new(0xff205694),
-                bgColor: .new(0xffecf6ff),
+            children: [
+              Div(
+                style: const .new(
+                  padding: .all(16),
+                  color: .new(0xff205694),
+                  bgColor: .new(0xffecf6ff),
+                ),
+                child: [for (var i = 1; i <= 24; i++) 'Part $i'].join('\n\n'),
               ),
-              child: [for (var i = 1; i <= 24; i++) 'Part $i'].join('\n\n'),
-            ),
+            ],
           ),
         ),
         // #endregion usage

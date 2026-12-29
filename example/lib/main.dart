@@ -77,7 +77,7 @@ class _MainAppState extends State<MainApp> {
           '/event': (_) => ExamplePage(
             title: 'RenderBox 事件',
             // 目录保留 Flutter 默认派发，由 Scroll 提交这条命中路径，不接管整个 view。
-            child: Center(child: Scroll(child: RenderBoxEventDemo())),
+            child: Center(child: Scroll(children: [RenderBoxEventDemo()])),
           ),
           '/ide': (_) => const IdePanelPage(),
           '/input': (_) => const InputPage(),

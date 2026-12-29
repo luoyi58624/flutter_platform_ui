@@ -136,30 +136,35 @@ class _TerminalState extends State<TerminalApp> {
               child: Scroll(
                 primary: false,
                 key: _scroll,
-                padding: const .fromLTRB(4, 1, 4, 3),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (output.isNotEmpty)
-                      WinTextBlock(
-                        output,
-                        controller: _selection,
-                        contextMenuEnabled: false,
-                        style: .new(fontSize: 16, lineHeight: 1.25, color: ink),
-                      ),
-                    WinCommandLine(
-                      key: _input,
-                      prompt: model.prompt,
-                      color: ink,
-                      autofocus: true,
-                      focusNode: _focus,
-                      maxLength: 2048,
-                      onCommand: _send,
-                      onInterrupt: (line) => _send(line, interrupt: true),
-                      complete: model.complete,
+
+                children: [
+                  Padding(
+                    padding: const .fromLTRB(4, 1, 4, 3),
+                    child: Column(
+                      crossAxisAlignment: .stretch,
+                      children: [
+                        if (output.isNotEmpty)
+                          WinTextBlock(
+                            output,
+                            controller: _selection,
+                            contextMenuEnabled: false,
+                            style: .new(fontSize: 16, lineHeight: 1.25, color: ink),
+                          ),
+                        WinCommandLine(
+                          key: _input,
+                          prompt: model.prompt,
+                          color: ink,
+                          autofocus: true,
+                          focusNode: _focus,
+                          maxLength: 2048,
+                          onCommand: _send,
+                          onInterrupt: (line) => _send(line, interrupt: true),
+                          complete: model.complete,
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),

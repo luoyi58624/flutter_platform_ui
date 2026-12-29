@@ -346,20 +346,22 @@ class _ActionsState extends State<DesktopQuickActions> {
         verticalStep: _row,
         child: Scroll(
           key: _scroll,
-          child: SizedBox(
-            height: height,
-            child: WinUniformGrid(
-              columns: _columns,
-              spacing: 4,
-              children: [
-                for (final item in visible)
-                  if (editing)
-                    _editable(item)
-                  else
-                    DesktopQuickAction(item, onEdit: () => setState(() => _begin(item))),
-              ],
+          children: [
+            SizedBox(
+              height: height,
+              child: WinUniformGrid(
+                columns: _columns,
+                spacing: 4,
+                children: [
+                  for (final item in visible)
+                    if (editing)
+                      _editable(item)
+                    else
+                      DesktopQuickAction(item, onEdit: () => setState(() => _begin(item))),
+                ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );

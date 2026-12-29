@@ -34,7 +34,7 @@ class const ScrollNested({super.key}) extends HookWidget {
           child: NestedScroll(
             parent: header,
             child: Scroll(
-              child: [
+              children: [
                 for (var i = 1; i <= 20; i++)
                   Div(
                     style: .new(

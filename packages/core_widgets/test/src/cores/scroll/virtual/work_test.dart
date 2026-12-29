@@ -65,7 +65,7 @@ void main() {
               key: driver,
               scrollbar: const NoScrollbar(),
               scrollCacheExtent: const .pixels(0),
-              child: rows,
+              children: rows,
             ),
           ),
         );
@@ -104,7 +104,7 @@ void main() {
         textDirection: .ltr,
         child: Scroll(
           key: driver,
-          child: [VirtualList.builder(itemCount: 100000, itemExtent: 40, itemBuilder: (_, _) => work.row())],
+          children: [VirtualList.builder(itemCount: 100000, itemExtent: 40, itemBuilder: (_, _) => work.row())],
         ),
       ),
     );
@@ -118,16 +118,14 @@ void main() {
   });
 
   testWidgets('V5 插删锚点、越界行号、同段取消与卸载', (tester) async {
-    final rows = VirtualListController();
     final driver = GlobalKey<ScrollState>();
     Future<void> mount(int count) => tester.pumpWidget(
       Directionality(
         textDirection: .ltr,
         child: Scroll(
           key: driver,
-          child: [
+          children: [
             VirtualList.builder(
-              controller: rows,
               itemCount: count,
               itemExtent: 40,
               itemBuilder: (_, i) => SizedBox(key: ValueKey(i), height: 40),
@@ -137,6 +135,7 @@ void main() {
       ),
     );
     await mount(100);
+    final rows = driver.currentState!;
     final last = rows.jumpToIndex(999);
     await tester.pump();
     expect(await last, isTrue);
@@ -154,11 +153,11 @@ void main() {
     await mount(101);
     expect(driver.currentState!.offset, 840);
     final cancel = rows.jumpToIndex(30);
-    rows.cancel();
+    rows.stop();
     expect(await cancel, isFalse);
     final removed = rows.jumpToIndex(80);
     await tester.pumpWidget(const SizedBox());
     expect(await removed, isFalse);
-    expect(rows.isAttached, isFalse);
+    expect(rows.hasList(), isFalse);
   });
 }

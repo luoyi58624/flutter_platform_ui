@@ -49,18 +49,18 @@ Widget _page({
             key: scroll,
             refresher: refresher,
             onRefresh: onRefresh,
-            child: [SizedBox(child: row)],
+            children: [SizedBox(child: row)],
           )
-        : Scroll(key: scroll, refresher: refresher, onRefresh: onRefresh, child: [row]),
+        : Scroll(key: scroll, refresher: refresher, onRefresh: onRefresh, children: [row]),
   );
 }
 
 void main() {
-  testWidgets('不启用刷新或显式指定实例时不创建预设，默认构建器读到本层位置', (tester) async {
+  testWidgets('不启用刷新或显式指定实例时不创建预设，默认构建器读到本层滚动状态', (tester) async {
     final inner = GlobalKey<ScrollState>();
-    final positions = <ScrollHostPosition?>[];
+    final states = <ScrollState?>[];
     final components = _RefreshComponents((context) {
-      positions.add(ScrollScope.maybeOf(context));
+      states.add(Scroll.maybeOf(context));
       return IosRefresher();
     });
     final refresher = AndroidRefresher();
@@ -70,14 +70,14 @@ void main() {
       child: ComponentProvider(
         components: components,
         child: Scroll(
-          child: [
+          children: [
             SizedBox(
               height: 200,
               child: Scroll(
                 key: inner,
                 refresher: explicit,
                 onRefresh: enabled ? () async => calls++ : null,
-                child: const SizedBox(height: 400),
+                children: [const SizedBox(height: 400)],
               ),
             ),
           ],
@@ -87,7 +87,7 @@ void main() {
 
     await tester.pumpWidget(page(enabled: false));
     await tester.pumpWidget(page(explicit: refresher));
-    expect(positions, isEmpty);
+    expect(states, isEmpty);
     final request = refresher.show();
     await tester.pumpAndSettle();
     await request;
@@ -95,9 +95,9 @@ void main() {
     await tester.pumpWidget(page(enabled: false, explicit: refresher));
     await refresher.show();
     expect(calls, 1);
-    expect(positions, isEmpty);
+    expect(states, isEmpty);
     await tester.pumpWidget(page());
-    expect(positions, [inner.currentState!.position]);
+    expect(states, [inner.currentState]);
   });
 
   testWidgets('同步重入复用任务，提前关闭不取消请求，迟到的结果不收起新指示器', (tester) async {
@@ -116,7 +116,7 @@ void main() {
             reentered = refresher.show();
             return ++calls == 1 ? first.future : second.future;
           },
-          child: const <Widget>[],
+          children: const <Widget>[],
         ),
       ),
     );
@@ -151,7 +151,7 @@ void main() {
         children: [
           for (final (index, refresher) in [first, other].indexed)
             Expanded(
-              child: Scroll(refresher: refresher, onRefresh: () async => calls.add(index), child: const <Widget>[]),
+              child: Scroll(refresher: refresher, onRefresh: () async => calls.add(index), children: const <Widget>[]),
             ),
         ],
       ),
@@ -179,7 +179,7 @@ void main() {
             calls++;
             return task.future;
           },
-          child: const [SizedBox(key: row, height: 900)],
+          children: const [SizedBox(key: row, height: 900)],
         ),
       );
 

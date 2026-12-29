@@ -106,7 +106,7 @@ abstract class _MenuInteraction {
       builder: (context) => Scroll(
         key: scrollKey,
         keepOffset: scrollKey == null,
-        viewportDecorator: scrollKey == null
+        builder: scrollKey == null
             ? null
             : (context, viewport) => CustomPaint(
                 foregroundPainter: _Thumb(
@@ -117,11 +117,13 @@ abstract class _MenuInteraction {
                 child: viewport,
               ),
         primary: false,
-        child: Column(
-          mainAxisSize: .min,
-          crossAxisAlignment: .stretch,
-          children: [for (var i = 0; i < items.length; i++) buildRow(context, i)],
-        ),
+        children: [
+          Column(
+            mainAxisSize: .min,
+            crossAxisAlignment: .stretch,
+            children: [for (var i = 0; i < items.length; i++) buildRow(context, i)],
+          ),
+        ],
       ),
     );
   }

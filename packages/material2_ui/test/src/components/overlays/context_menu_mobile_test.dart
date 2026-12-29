@@ -197,10 +197,10 @@ void main() {
       items: List.generate(30, (i) => MenuItem(title: '操作$i', onPressed: () => calls.add(i))),
     );
     final panel = tester.getRect(find.byType(Menu));
-    final position = tester.widget<ScrollScope>(find.byType(ScrollScope)).main;
+    final position = tester.state<ScrollState>(find.byType(Scroll));
     await tester.dragFrom(panel.center, Offset(0, -100));
     await tester.pumpAndSettle();
-    expect(position.pixels, greaterThan(0));
+    expect(position.offset, greaterThan(0));
     expect(calls, isEmpty);
     position.jumpTo(0);
     await tester.pumpAndSettle();
@@ -212,9 +212,9 @@ void main() {
     for (var i = 0; i < 12; i++) {
       await tester.pump(const Duration(milliseconds: 32));
     }
-    expect(position.pixels, greaterThan(42));
+    expect(position.offset, greaterThan(42));
     expect(calls, isEmpty);
-    final selected = ((edge.dy - panel.top - 4 + position.pixels) / 42).floor();
+    final selected = ((edge.dy - panel.top - 4 + position.offset) / 42).floor();
     await drag.up();
     await tester.pumpAndSettle();
     expect(calls, [selected]);

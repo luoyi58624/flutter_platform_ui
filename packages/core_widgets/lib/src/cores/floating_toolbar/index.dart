@@ -216,8 +216,8 @@ class _FloatingToolbarState extends State<FloatingToolbar> {
           style: const Style(height: _row),
           child: Scroll(
             primary: false,
-            scrollDirection: .horizontal,
-            child: [
+            scrollAxis: .horizontal,
+            children: [
               VirtualList(children: [for (final item in items) action(item)]),
             ],
           ),

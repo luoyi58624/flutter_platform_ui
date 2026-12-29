@@ -61,13 +61,13 @@ class _SelectionPageState extends State<SelectionPage> {
               final padding = EdgeInsets.symmetric(horizontal: max(24, (constraints.maxWidth - 672) / 2), vertical: 36);
               if (!widget.virtual) {
                 return Scroll(
-                  padding: padding,
+                  builder: (context, viewport) => Padding(padding: padding, child: viewport),
                   spacing: 20,
-                  child: <Widget>[for (final (index, text) in paragraphs.indexed) _paragraph(index, text)],
+                  children: <Widget>[for (final (index, text) in paragraphs.indexed) _paragraph(index, text)],
                 );
               }
               return Scroll(
-                child: [
+                children: [
                   VirtualPadding(
                     padding: padding,
                     child: VirtualList.builder(

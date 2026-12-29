@@ -26,7 +26,7 @@ void main() {
       await tester.tap(row('assets/cover.jpg'));
       await tester.pumpAndSettle();
       expect(tree.selectedKey, 'assets/cover.jpg');
-      expect(tree.verticalController.position.maxScrollExtent, 0);
+      expect(tree.scrollState!.maxScrollExtent, 0);
       for (final end in [true, false]) {
         await tester.sendKeyEvent(end ? LogicalKeyboardKey.end : LogicalKeyboardKey.home);
         await tester.pumpAndSettle();
@@ -127,7 +127,7 @@ void main() {
         expect(builds, lessThan(15), reason: '一次跳转只需挂载新视窗');
         builds = 0;
       }
-      expect(data.horizontalController.offset, 0);
+      expect(data.scrollState!.offset2D.dx, 0);
     });
 
     testWidgets('深层项目文件：End 同时定位双轴，文字不穿出标签框，Home 返回阅读起点 rtl=$rtl', (tester) async {
@@ -183,7 +183,7 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.end);
       await tester.pumpAndSettle();
       expect(data.selectedKey, file);
-      expect(data.horizontalController.offset, greaterThan(0));
+      expect(data.scrollState!.offset2D.dx, greaterThan(0));
 
       // 仅验证布局宽度会漏掉越界绘制。读取标签右侧 6px：RTL 在图标间隙，LTR 在行尾留白。
       final rect = tester.getRect(find.byWidgetPredicate((w) => w is Div && w.child == file));
@@ -218,8 +218,7 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.home);
       await tester.pumpAndSettle();
       expect(data.selectedKey, names.first);
-      expect(data.horizontalController.offset, 0);
-      expect(data.verticalController.offset, 0);
+      expect(data.scrollState!.offset2D, Offset.zero);
     });
   }
 }

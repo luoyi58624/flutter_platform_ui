@@ -24,7 +24,7 @@ void main() {
     expect(tester.getBottomLeft(menu), const Offset(0, 560));
     expect(tester.getSize(menu).width, 752);
     final terminal = find.byKey(const ValueKey('start-tile-terminal'));
-    await ScrollScope.reveal(tester.element(terminal));
+    await Scroll.reveal(tester.element(terminal));
     await tester.pumpAndSettle();
     await tester.tap(terminal);
     await tester.pumpAndSettle();

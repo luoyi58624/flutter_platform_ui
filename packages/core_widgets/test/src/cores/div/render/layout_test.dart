@@ -856,8 +856,8 @@ void main() {
           ElTestApp(
             home: TestFrame(
               child: Scroll(
-                scrollDirection: Axis.horizontal,
-                child: [
+                scrollAxis: .horizontal,
+                children: [
                   const Div(
                     key: ValueKey('target'),
                     style: Style(width: '50%', height: 40),

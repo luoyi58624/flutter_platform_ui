@@ -227,7 +227,7 @@ class PerformanceExample extends HookWidget {
                         color: .new(0xffffffff),
                       ),
                     ),
-                    child: Scroll(child: _results(results.value)),
+                    child: Scroll(children: [_results(results.value)]),
                   ),
                 ],
               ),
@@ -243,10 +243,12 @@ class PerformanceExample extends HookWidget {
       MediaQuery.withNoTextScaling(
         child: Scroll(
           primary: false,
-          child: Center(
-            // Listen for sample changes without walking up to Scroll.
-            child: Div(key: const ValueKey('mount-samples'), child: content),
-          ),
+          children: [
+            Center(
+              // Listen for sample changes without walking up to Scroll.
+              child: Div(key: const ValueKey('mount-samples'), child: content),
+            ),
+          ],
         ),
       );
 

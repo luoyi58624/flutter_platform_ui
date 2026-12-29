@@ -25,29 +25,31 @@ class _Fixture {
           behavior: ScrollBehavior().copyWith(scrollbars: false, overscroll: false),
           child: Div(
             style: .new(alignment: .center),
-            child: Div(
-              style: .new(width: 320, height: 400),
+            child: SizedBox(
+              width: 320,
+              height: 400,
               child: KeyedSubtree(
                 key: ValueKey('outer'),
                 child: Scroll(
                   key: outer,
-                  scrollDirection: axis,
+                  scrollAxis: axis,
                   reverse: reverse,
                   physics: .clamp,
-                  child: [
+                  children: [
                     SizedBox(child: _extent(60)),
                     SizedBox(
-                      child: Div(
-                        style: .new(width: axis == .horizontal ? 200 : null, height: axis == .vertical ? 200 : null),
+                      child: SizedBox(
+                        width: axis == .horizontal ? 200 : null,
+                        height: axis == .vertical ? 200 : null,
                         child: KeyedSubtree(
                           key: ValueKey('inner'),
                           child: Scroll(
                             key: inner,
                             scrollBehavior: innerBehavior,
-                            scrollDirection: axis,
+                            scrollAxis: axis,
                             reverse: reverse,
                             physics: .clamp,
-                            child: [SizedBox(child: _extent(1000))],
+                            children: [SizedBox(child: _extent(1000))],
                           ),
                         ),
                       ),

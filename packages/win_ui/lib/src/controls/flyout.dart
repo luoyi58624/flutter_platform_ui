@@ -114,7 +114,7 @@ class WinFlyoutState extends State<WinFlyout> {
           return .handled;
         },
         child: Scroll(
-          child: Padding(padding: widget.padding, child: widget.builder(context, this)),
+          children: [Padding(padding: widget.padding, child: widget.builder(context, this))],
         ),
       ),
     );

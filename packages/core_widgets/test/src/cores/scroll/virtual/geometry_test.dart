@@ -1,5 +1,6 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/src/cores/scroll/scroll.dart' show ScrollInternals;
 import 'package:core_widgets/src/cores/scroll/viewport.dart' show VirtualViewport;
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,7 +23,7 @@ void main() {
       host(
         Scroll(
           key: driver,
-          child: [
+          children: [
             ValueListenableBuilder(
               valueListenable: height,
               builder: (_, h, _) => SizedBox(height: h),
@@ -52,37 +53,36 @@ void main() {
   });
 
   for (final reverse in [false, true]) {
-    testWidgets('V6 中心前增加 20 同步移动原点，像素增量为零 reverse=$reverse', (tester) async {
+    testWidgets('V6 段前增加 20 保持阅读位置，起点仍为零 reverse=$reverse', (tester) async {
       Widget tree(double height) => host(
         Scroll(
           key: driver,
-          center: const ValueKey('list'),
-          anchor: .5,
+
           reverse: reverse,
-          child: [
+          children: [
             SizedBox(height: height),
             list(50),
           ],
         ),
       );
       await tester.pumpWidget(tree(800));
-      driver.currentState!.jumpTo(320);
+      driver.currentState!.jumpTo(820);
       await tester.pump();
       final row = find.byKey(const ValueKey(1));
       final original = tester.getTopLeft(row);
       await tester.pumpWidget(tree(820));
-      expect(driver.currentState!.offset, 320);
+      expect(driver.currentState!.offset, 840);
       expect(tester.getTopLeft(row), original);
-      expect(driver.currentState!.minScrollExtent, -520);
+      expect(driver.currentState!.minScrollExtent, 0);
       driver.currentState!.jumpTo(-120);
       await tester.pump();
       await tester.pumpWidget(tree(840));
-      expect(driver.currentState!.offset, -120);
+      expect(driver.currentState!.offset, 0);
     });
   }
 
   testWidgets('V6 贴尾跟随；不贴尾保留阅读位置', (tester) async {
-    Widget page(int count) => host(Scroll(key: driver, pinToEnd: true, child: [list(count)]));
+    Widget page(int count) => host(Scroll(key: driver, pinToEnd: true, children: [list(count)]));
     await tester.pumpWidget(page(50));
     driver.currentState!.jumpTo(1400);
     await tester.pump();
@@ -98,17 +98,17 @@ void main() {
     final key = GlobalKey();
     final article = SizedBox(key: key, height: 1000);
     final heading = const SizedBox(height: 100);
-    await tester.pumpWidget(host(Scroll(key: driver, child: [heading, article])));
+    await tester.pumpWidget(host(Scroll(key: driver, children: [heading, article])));
     final element = key.currentContext;
     final root = tester.renderObject(find.byType(VirtualViewport));
     driver.currentState!.jumpTo(150);
     await tester.pump();
-    await tester.pumpWidget(host(Scroll(key: driver, child: [heading, list(2), article])));
+    await tester.pumpWidget(host(Scroll(key: driver, children: [heading, list(2), article])));
     expect(tester.renderObject(find.byType(VirtualViewport)), same(root));
     expect(key.currentContext, same(element));
     expect(driver.currentState!.offset, 230);
     expect(tester.getTopLeft(find.byKey(key)).dy, -50);
-    await tester.pumpWidget(host(Scroll(key: driver, child: [heading, article])));
+    await tester.pumpWidget(host(Scroll(key: driver, children: [heading, article])));
     expect(tester.renderObject(find.byType(VirtualViewport)), same(root));
     expect(driver.currentState!.offset, 150);
   });
@@ -133,7 +133,7 @@ void main() {
     Widget page(int count) => host(
       Scroll(
         key: driver,
-        child: [
+        children: [
           row('head'),
           VirtualList.separated(
             itemCount: count,

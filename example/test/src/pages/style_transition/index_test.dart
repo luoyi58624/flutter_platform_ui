@@ -21,7 +21,7 @@ extension _StyleDemo on WidgetTester {
     await pumpWidget(const MainApp());
     await pumpAndSettle();
     final entry = label('Style 过渡');
-    await ScrollScope.reveal(element(entry));
+    await Scroll.reveal(element(entry));
     await tap(entry);
     await pumpAndSettle();
   }

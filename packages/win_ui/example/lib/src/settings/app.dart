@@ -151,47 +151,52 @@ class _SettingsAppState extends State<SettingsApp> {
   Widget _home() {
     return Scroll(
       key: const PageStorageKey('settings-home'),
-      padding: const EdgeInsets.only(top: 20, bottom: 38, left: 16, right: 16),
-      child: Column(
-        children: [
-          Div(
-            semantics: .new(header: true),
-            child: const Text('Windows 设置', style: .new(fontWeight: .w300, fontSize: 24, lineHeight: 1.5)),
-          ),
-          const SizedBox(height: 33),
-          SizedBox(width: 336, child: _find(autofocus: true)),
-          const SizedBox(height: 45),
-          LayoutBuilder(
-            builder: (context, box) {
-              final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
-              final minWidth = 242 * math.max(1.0, scale * .88);
-              final columns = (box.maxWidth / minWidth).floor().clamp(1, 5);
-              final width = math.min(270.0 * math.max(1.0, scale), box.maxWidth / columns);
-              return SizedBox(
-                width: width * columns,
-                child: Wrap(
-                  children: [
-                    for (final group in SettingGroup.values)
-                      SizedBox(
-                        width: width,
-                        child: Div(
-                          style: .new(minHeight: 104 * math.max(1.0, scale)),
-                          child: WinNavigationTile(
-                            key: ValueKey(group),
-                            title: group.title,
-                            description: group.description,
-                            icon: WinIcon(group.icon, size: 32),
-                            onPressed: () => _open(group.first),
+
+      children: [
+        Padding(
+          padding: const .only(top: 20, bottom: 38, left: 16, right: 16),
+          child: Column(
+            children: [
+              Div(
+                semantics: .new(header: true),
+                child: const Text('Windows 设置', style: .new(fontWeight: .w300, fontSize: 24, lineHeight: 1.5)),
+              ),
+              const SizedBox(height: 33),
+              SizedBox(width: 336, child: _find(autofocus: true)),
+              const SizedBox(height: 45),
+              LayoutBuilder(
+                builder: (context, box) {
+                  final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+                  final minWidth = 242 * math.max(1.0, scale * .88);
+                  final columns = (box.maxWidth / minWidth).floor().clamp(1, 5);
+                  final width = math.min(270.0 * math.max(1.0, scale), box.maxWidth / columns);
+                  return SizedBox(
+                    width: width * columns,
+                    child: Wrap(
+                      children: [
+                        for (final group in SettingGroup.values)
+                          SizedBox(
+                            width: width,
+                            child: Div(
+                              style: .new(minHeight: 104 * math.max(1.0, scale)),
+                              child: WinNavigationTile(
+                                key: ValueKey(group),
+                                title: group.title,
+                                description: group.description,
+                                icon: WinIcon(group.icon, size: 32),
+                                onPressed: () => _open(group.first),
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                  ],
-                ),
-              );
-            },
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -214,8 +219,8 @@ class _SettingsAppState extends State<SettingsApp> {
               child: Scroll(
                 key: PageStorageKey(model.location),
                 primary: false,
-                padding: const EdgeInsets.fromLTRB(12, 12, 12, 36),
-                child: [
+                builder: (context, viewport) => Padding(padding: const .fromLTRB(12, 12, 12, 36), child: viewport),
+                children: [
                   Padding(
                     padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
                     child: Div(

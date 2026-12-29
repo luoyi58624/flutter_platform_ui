@@ -37,7 +37,7 @@ void main() {
         DocsSelection(
           controller: selection,
           child: Scroll(
-            child: List.generate(20, (index) => Div(style: Style(height: 40), child: 'row-$index')),
+            children: .generate(20, (index) => Div(style: .new(height: 40), child: 'row-$index')),
           ),
         ),
       ),
@@ -159,33 +159,35 @@ void main() {
             child: !indexed
                 ? Scroll(
                     key: scroll,
-                    child: Builder(
-                      builder: (ctx) => AnimatedBuilder(
-                        animation: Scroll.of(ctx).offsetListenable,
-                        builder: (context, _) {
-                          // 没有序号协议的普通内容：只挂载与窗口相交的行，离屏后不可复制。
-                          final first = scroll.currentState != null
-                              ? (scroll.currentState!.offset / 40).floor().clamp(0, 115)
-                              : 0;
-                          final end = (first + 6).clamp(0, 120);
-                          return Column(
-                            mainAxisSize: .min,
-                            crossAxisAlignment: .stretch,
-                            children: [
-                              SizedBox(height: 40.0 * first),
-                              for (var index = first; index < end; index++)
-                                Div(key: ValueKey(index), style: .new(height: 40), child: 'row-$index'),
-                              SizedBox(height: 40.0 * (120 - end)),
-                            ],
-                          );
-                        },
+                    children: [
+                      Builder(
+                        builder: (ctx) => AnimatedBuilder(
+                          animation: Scroll.of(ctx).offsetListenable,
+                          builder: (context, _) {
+                            // 没有序号协议的普通内容：只挂载与窗口相交的行，离屏后不可复制。
+                            final first = scroll.currentState != null
+                                ? (scroll.currentState!.offset / 40).floor().clamp(0, 115)
+                                : 0;
+                            final end = (first + 6).clamp(0, 120);
+                            return Column(
+                              mainAxisSize: .min,
+                              crossAxisAlignment: .stretch,
+                              children: [
+                                SizedBox(height: 40.0 * first),
+                                for (var index = first; index < end; index++)
+                                  Div(key: ValueKey(index), style: .new(height: 40), child: 'row-$index'),
+                                SizedBox(height: 40.0 * (120 - end)),
+                              ],
+                            );
+                          },
+                        ),
                       ),
-                    ),
+                    ],
                   )
                 : Scroll(
                     key: scroll,
                     scrollCacheExtent: .pixels(0),
-                    child: [
+                    children: [
                       VirtualList.builder(
                         itemCount: 120,
                         itemBuilder: (_, index) =>

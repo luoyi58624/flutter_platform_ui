@@ -218,7 +218,7 @@ class _WinCommandPanelState extends State<_WinCommandPanel> {
     if (target == null) return .ignored;
     FocusUtil.requestFocus(target, reason: .keyboard);
     if (target.context case final row? when row.mounted) {
-      ScrollScope.reveal(row, alignment: first ? 0 : 1);
+      Scroll.reveal(row, alignment: first ? 0 : 1);
     }
     return .handled;
   }

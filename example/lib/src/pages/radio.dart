@@ -13,21 +13,25 @@ class RadioPage extends StatelessWidget {
   Widget build(BuildContext context) => const ExamplePage(
     title: '单选框',
     child: Scroll(
-      padding: EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: .start,
-        spacing: 12,
-        children: [
-          Text('独立使用', style: Style(fontWeight: .w600)),
-          _Choice('记住我的选择'),
-          Divider(),
-          Text('分组单选 · 布局密度', style: Style(fontWeight: .w600)),
-          RadioGroup<String>(
-            value: '标准',
-            child: Wrap(spacing: 20, children: [_Choice('紧凑'), _Choice('标准'), _Choice('宽松')]),
+      children: [
+        Padding(
+          padding: .all(24),
+          child: Column(
+            crossAxisAlignment: .start,
+            spacing: 12,
+            children: [
+              Text('独立使用', style: .new(fontWeight: .w600)),
+              _Choice('记住我的选择'),
+              Divider(),
+              Text('分组单选 · 布局密度', style: .new(fontWeight: .w600)),
+              RadioGroup<String>(
+                value: '标准',
+                child: Wrap(spacing: 20, children: [_Choice('紧凑'), _Choice('标准'), _Choice('宽松')]),
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     ),
   );
 }

@@ -1,6 +1,6 @@
 part of 'table.dart';
 
-// 表格唯一的视口。
+// Scroll 负责视口，表格只负责固定区和行列布局。
 //
 // 纵向：视口按纵向偏移只挂载可见的行。每一行都是一个视口宽的子项（行 Div 承载
 // 行样式、悬停与事件，里面是一条行线 _TableLine）。
@@ -274,11 +274,22 @@ class _TableGrid {
   /// 列几何每变化一次递增，行线据此判断是否需要重新布局。
   int generation = 0;
 
-  /// 横向滚动偏移。
-  ScrollHostPosition? horizontal;
+  _RenderTableFrame? frame;
+  _RenderTableRows? body;
+  double limit = 0;
 
-  /// 当前挂载的视口。
-  _RenderTableViewport? viewport;
+  /// 只在数据重排时沿焦点祖先查找，不为单元格分别创建焦点监听器。
+  _RowKey? get focusedRow {
+    final context = FocusManager.instance.primaryFocus?.context;
+    if (context is! Element || !context.mounted || context.renderObject?.attached != true) return null;
+    _RowKey? row;
+    context.visitAncestorElements((ancestor) {
+      final key = ancestor.widget.key;
+      if (key is _RowKey && identical(key.grid, this)) row = key;
+      return row == null;
+    });
+    return row;
+  }
 
   /// 当前挂载的全部行线。
   final Set<_RenderTableLine> lines = HashSet<_RenderTableLine>.identity();
@@ -311,7 +322,7 @@ class _TableGrid {
 
   double get maxPan => math.max(0, totalWidth - viewportWidth);
 
-  double get pan => horizontal?.pixels ?? 0;
+  double get pan => frame?.scroll.offset2D.dx ?? 0;
 
   bool get banded => leftCount > 0 || rightCount > 0;
 
@@ -350,7 +361,7 @@ class _TableGrid {
     _visibleColumns = null;
     _lastPan = .nan;
     generation++;
-    viewport?.markNeedsLayout();
+    frame?.markNeedsLayout();
   }
 
   /// 更新固定带的分隔线与阴影。
@@ -439,7 +450,7 @@ class _TableGrid {
     if (liveWidths[column] == width) return;
     liveWidths[column] = width;
     _widthsDirty = true;
-    viewport?.markNeedsLayout();
+    frame?.markNeedsLayout();
   }
 
   /// 结束拖拽调宽并清空过程中的列宽。
@@ -447,13 +458,13 @@ class _TableGrid {
     if (liveWidths.isEmpty) return;
     liveWidths.clear();
     _widthsDirty = true;
-    viewport?.markNeedsLayout();
+    frame?.markNeedsLayout();
   }
 
   /// 当前横向偏移下与中间可见区域相交的中间列范围，半开区间。
   (int, int) get visibleMiddle {
     // 表头、固定行与所有数据行共用这一次二分结果。
-    final x = pan;
+    final x = pan.clamp(0.0, maxPan);
     if (_lastPan == x) return _middle;
     _lastPan = x;
     final x0 = x + leftWidth;
@@ -1005,443 +1016,300 @@ class _RowExtents {
   }
 }
 
-// ───────────────────────────────── 视口 ─────────────────────────────────
+// ───────────────────────── 固定区与正文 ─────────────────────────
 
-/// 表格视口：子项依次是顶部固定行、数据行、底部固定行和空态占位，全部与视口等宽。
-///
-/// 顶部固定行（表头、固定数据行）和底部固定行（合计）不随纵向滚动；数据行在两者之间滚动，
-/// 只挂载与可见区域相交的那几行。高度无界时按内容高度排版，全部数据行都挂载。
-class _TableViewport extends _LazyHost {
-  const _TableViewport({
+/// 跨固定区和正文搬迁同一行，保留编辑器与焦点。下标只用作定位提示，不参与身份比较。
+class _RowKey extends GlobalKey {
+  const _RowKey(this.grid, this.value, this.index) : super.constructor();
+  final _TableGrid grid;
+  final Object value;
+  final int index;
+
+  @override
+  bool operator ==(Object other) => other is _RowKey && identical(grid, other.grid) && value == other.value;
+
+  @override
+  int get hashCode => Object.hash(grid, value);
+}
+
+/// 上下固定行占用真实空间。中间的子项就是 Scroll 交给 builder 的视口，轨道也只覆盖它。
+class _TableFrame extends MultiChildRenderObjectWidget {
+  const _TableFrame({
     required this.grid,
-    required this.vertical,
-    required this.horizontal,
-    required this.topCount,
-    required this.bodyCount,
-    required this.bottomCount,
-    required this.placeholder,
-    required this.rowExtent,
-    required this.givenExtents,
-    required this.revision,
-    required this.bodyIndexOf,
+    required this.scroll,
     required this.fill,
-    required this.builder,
+    required this.topCount,
+    required super.children,
   });
 
   final _TableGrid grid;
-  final ScrollHostPosition vertical;
-  final ScrollHostPosition horizontal;
-
-  /// 顶部固定行数。
+  final ScrollState scroll;
+  final bool fill;
   final int topCount;
 
-  /// 数据行数。
-  final int bodyCount;
-
-  /// 底部固定行数。
-  final int bottomCount;
-
-  /// 是否在数据区域显示空态占位。
-  final bool placeholder;
-
-  /// 数据行默认高度。
-  final double rowExtent;
-
-  /// 调用方给定高度的数据行：行下标 → 高度。
-  final Map<int, double> givenExtents;
-
-  /// 数据行下标与数据的对应关系每变化一次递增，实测行高随之作废。
-  final int revision;
-
-  /// 仅在行投影变化且焦点落在数据行内时调用。固定行和已过滤的行均返回负数。
-  final int Function(Object key, int oldSlot) bodyIndexOf;
-
-  /// 高度有界时是否铺满；false 表示内容不足时按内容高度收缩。
-  final bool fill;
-
-  /// 构建第 n 个子项，下标依次覆盖顶部固定行、数据行、底部固定行、空态占位。
-  final IndexedWidgetBuilder builder;
+  @override
+  _RenderTableFrame createRenderObject(BuildContext context) => _RenderTableFrame(grid, scroll)..update(this);
 
   @override
-  Widget? buildSlot(BuildContext context, int index) => switch (index) {
-    _RenderTableViewport._verticalBarSlot => const TwoAxisScrollbar(axis: Axis.vertical),
-    _RenderTableViewport._horizontalBarSlot => const TwoAxisScrollbar(axis: Axis.horizontal),
-    _ => builder(context, index),
-  };
-
-  @override
-  _LazyElement createElement() => _TableViewportElement(this);
-
-  @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderTableViewport(grid, vertical, horizontal).._apply(this);
-
-  @override
-  void updateRenderObject(BuildContext context, _RenderTableViewport renderObject) {
-    renderObject
-      ..vertical = vertical
-      ..horizontal = horizontal
-      .._apply(this);
-  }
+  void updateRenderObject(BuildContext context, _RenderTableFrame renderObject) => renderObject.update(this);
 }
 
-/// 视口内部的滚动通知经过这里时层数加一，表格的滚动条不会响应单元格里的滚动容器。
-class _TableViewportElement extends _LazyElement with NotifiableElementMixin, ViewportElementMixin {
-  _TableViewportElement(_TableViewport super.widget);
-}
+class _FrameData extends ContainerBoxParentData<RenderBox> {}
 
-class _RenderTableViewport extends _RenderLazyBox implements WheelHoverRegion {
-  _RenderTableViewport(this._grid, this._vertical, this._horizontal);
+class _RenderTableFrame extends RenderBox
+    with ContainerRenderObjectMixin<RenderBox, _FrameData>, RenderBoxContainerDefaultsMixin<RenderBox, _FrameData> {
+  _RenderTableFrame(this.grid, this.scroll);
 
-  // 行线的边界只复用单元格；行平移、裁剪和悬停底色也应止于表格，不重画整个客户区。
-  @override
-  bool get isRepaintBoundary => true;
-
-  final _TableGrid _grid;
-  final _RowExtents _extents = _RowExtents();
-
-  ScrollHostPosition _vertical;
-
-  set vertical(ScrollHostPosition value) {
-    if (identical(_vertical, value)) return;
-    if (attached) _vertical.removeListener(_scrolled);
-    _vertical = value;
-    if (attached) value.addListener(_scrolled);
-    markNeedsLayout();
-  }
-
-  ScrollHostPosition _horizontal;
-
-  set horizontal(ScrollHostPosition value) {
-    if (identical(_horizontal, value)) return;
-    if (attached) _horizontal.removeListener(_grid.panned);
-    _horizontal = value;
-    _grid.horizontal = value;
-    if (attached) value.addListener(_grid.panned);
-    markNeedsLayout();
-  }
-
-  int _topCount = 0;
-  int _bodyCount = 0;
-  int _bottomCount = 0;
-  bool _placeholder = false;
+  final _TableGrid grid;
+  final ScrollState scroll;
   bool _fill = false;
-  int _revision = -1;
-  int _focusIndex = -1;
+  int _topCount = 0;
+  double _lastX = 0;
 
-  /// 从当前焦点沿祖先链定位本视口的直接子项，不给每个单元格增加焦点节点或监听。
-  ({Object key, int slot})? get focusedRow {
-    final context = FocusManager.instance.primaryFocus?.context;
-    if (_host == null || context is! Element || !context.mounted || context.depth <= _host!.depth) return null;
-    // 同帧卸下的编辑器仍可能是 primaryFocus，Element 要到帧末才 unmount。
-    // 渲染对象离树后已不属于可保留的行，不能再从停用的 Element 查询祖先。
-    if (context.renderObject?.attached != true) return null;
-    Element? child;
-    ({Object key, int slot})? row;
-    context.visitAncestorElements((ancestor) {
-      if (ancestor is _TableViewportElement) {
-        final key = child?.widget.key;
-        if (identical(ancestor, _host) && key is ValueKey<Object>) {
-          row = (key: key.value, slot: child!.slot! as int);
-        }
-        return false;
-      }
-      child = ancestor;
-      return true;
-    });
-    return row;
-  }
-
-  void _apply(_TableViewport widget) {
-    _topCount = widget.topCount;
-    _bodyCount = widget.bodyCount;
-    _bottomCount = widget.bottomCount;
-    _placeholder = widget.placeholder;
+  void update(_TableFrame widget) {
     _fill = widget.fill;
-    if (_revision != widget.revision) {
-      final row = focusedRow;
-      _focusIndex = row == null ? -1 : widget.bodyIndexOf(row.key, row.slot);
-      _revision = widget.revision;
-      _extents.forget();
-      _anchor = 0;
-    }
-    _extents.configure(count: widget.bodyCount, base: widget.rowExtent, given: widget.givenExtents);
+    _topCount = widget.topCount;
     markNeedsLayout();
   }
 
-  /// 两条滚动条的固定槽位：它们只覆盖数据区，轨道不压到钉住的表头、固定行与合计行上。
-  static const int _verticalBarSlot = -1;
-  static const int _horizontalBarSlot = -2;
-
-  static bool _isBar(int slot) => slot < 0;
-
-  // 目标挂载窗口。滚动时按已有行高预判，布局后用实测结果修正。
-  (int, int) _range = (0, 0);
-
-  // 最近一次布局的结果。
-  double _topHeight = 0;
-  double _bottomHeight = 0;
-  double _bodyViewport = 0;
-  bool _bounded = false;
-
-  /// 上一次布局时视口里的首行；它上方的行高变化要补偿到滚动位置上，画面才不会跳。
-  int _anchor = 0;
-
-  final LayerHandle<ClipRectLayer> _clip = LayerHandle<ClipRectLayer>();
-
-  int get _bottomStart => _topCount + _bodyCount;
-
-  double get _pixels => _bounded ? _vertical.pixels : 0;
-
-  Rect get _bodyRect => Rect.fromLTWH(0, _topHeight, size.width, _bodyViewport);
-
   @override
-  bool movesWithAxis(Axis axis, Offset position) => axis == .vertical
-      ? _bodyRect.contains(position)
-      : position.dx >= _grid.leftWidth && position.dx < _grid.rightBandX;
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _FrameData) child.parentData = _FrameData();
+  }
 
   @override
   void attach(PipelineOwner owner) {
+    grid.frame = this;
     super.attach(owner);
-    _grid
-      ..viewport = this
-      ..horizontal = _horizontal;
-    _vertical.addListener(_scrolled);
-    _horizontal.addListener(_grid.panned);
+    _lastX = scroll.offset2D.dx;
+    scroll.offset2DListenable.addListener(_pan);
   }
 
   @override
   void detach() {
-    _vertical.removeListener(_scrolled);
-    _horizontal.removeListener(_grid.panned);
-    if (identical(_grid.viewport, this)) _grid.viewport = null;
+    scroll.offset2DListenable.removeListener(_pan);
+    if (identical(grid.frame, this)) grid.frame = null;
     super.detach();
   }
 
+  void _pan() {
+    final x = scroll.offset2D.dx;
+    if (_lastX == x) return;
+    _lastX = x;
+    grid.panned();
+    grid.body
+      ?..markNeedsPaint()
+      ..markNeedsSemanticsUpdate();
+  }
+
   @override
-  void dispose() {
-    _clip.layer = null;
-    super.dispose();
+  double computeMinIntrinsicWidth(double height) => grid.naturalWidth;
+
+  @override
+  double computeMaxIntrinsicWidth(double height) => grid.naturalWidth;
+
+  @override
+  bool get isRepaintBoundary => true;
+
+  @override
+  void performLayout() {
+    final width = constraints.hasBoundedWidth ? constraints.maxWidth : constraints.constrainWidth(grid.naturalWidth);
+    final generation = grid.generation;
+    grid.resolve(width);
+    if (generation != grid.generation) {
+      invokeLayoutCallback<BoxConstraints>((_) {
+        grid.invalidateStaleLines();
+        grid.body?.markNeedsLayout();
+      });
+    }
+    final line = BoxConstraints.tightFor(width: width);
+    var body = firstChild!;
+    var top = 0.0;
+    for (var i = 0; i < _topCount; i++) {
+      body.layout(line, parentUsesSize: true);
+      (body.parentData! as _FrameData).offset = .new(0, top);
+      top += body.size.height;
+      body = childAfter(body)!;
+    }
+    final footer = childAfter(body);
+    footer?.layout(line, parentUsesSize: true);
+    final bottom = footer?.size.height ?? 0;
+    final limit = math.max(0.0, constraints.maxHeight - top - bottom);
+    if (grid.limit != limit) {
+      grid.limit = limit;
+      // 正文自身接受无界约束。固定行高度改变也要让它重算挂载窗口。
+      invokeLayoutCallback<BoxConstraints>((_) => grid.body?.markNeedsLayout());
+    }
+    body.layout(
+      BoxConstraints(
+        minWidth: width,
+        maxWidth: width,
+        minHeight: _fill && limit.isFinite ? limit : math.max(0.0, constraints.minHeight - top - bottom),
+        maxHeight: limit,
+      ),
+      parentUsesSize: true,
+    );
+    (body.parentData! as _FrameData).offset = .new(0, top);
+    size = constraints.constrain(.new(width, top + body.size.height + bottom));
+    if (footer != null) (footer.parentData! as _FrameData).offset = .new(0, size.height - bottom);
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) => defaultPaint(context, offset);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
+}
+
+/// 作为 Scroll 的普通子项报告全表宽度与正文总高度，只挂载窗口内的行。
+class _TableRows extends _LazyHost {
+  const _TableRows({
+    required this.grid,
+    required this.count,
+    required this.rowExtent,
+    required this.given,
+    required this.revision,
+    required this.focusIndex,
+    required this.placeholder,
+    required this.builder,
+  });
+
+  final _TableGrid grid;
+  final int count, revision, focusIndex;
+  final double rowExtent;
+  final Map<int, double> given;
+  final Widget? placeholder;
+  final IndexedWidgetBuilder builder;
+
+  @override
+  Widget buildSlot(BuildContext context, int index) => placeholder ?? builder(context, index);
+
+  @override
+  _RenderTableRows createRenderObject(BuildContext context) => _RenderTableRows(grid, Scroll.of(context))..update(this);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderTableRows renderObject) => renderObject.update(this);
+}
+
+class _RenderTableRows extends _RenderLazyBox {
+  _RenderTableRows(this.grid, this.scroll);
+  final _TableGrid grid;
+  final ScrollState scroll;
+  final _extents = _RowExtents();
+  int revision = -1;
+  int _focusIndex = -1, _count = 0, _anchor = 0;
+  bool _placeholder = false;
+  (int, int) _range = (0, 0);
+
+  void update(_TableRows widget) {
+    _count = widget.count;
+    _placeholder = widget.placeholder != null;
+    if (revision != widget.revision) {
+      revision = widget.revision;
+      _focusIndex = widget.focusIndex;
+      _extents.forget();
+      _anchor = 0;
+    }
+    _extents.configure(count: _count, base: widget.rowExtent, given: widget.given);
+    markNeedsLayout();
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    grid.body = this;
+    scroll.offsetListenable.addListener(_scrolled);
+  }
+
+  @override
+  void detach() {
+    scroll.offsetListenable.removeListener(_scrolled);
+    if (identical(grid.body, this)) grid.body = null;
+    super.detach();
+  }
+
+  /// 在父视口提交新边界之前，先用本次测量值选择窗口，避免删行或扩高后短暂空白。
+  (int, int) get _window {
+    if (!grid.limit.isFinite) return (0, _count);
+    final start = scroll.offset.clamp(0.0, math.max(0.0, _extents.total - grid.limit)).toDouble();
+    return _extents.range(start, start + grid.limit);
   }
 
   void _scrolled() {
-    if (!hasSize || !_bounded) return;
-    final pixels = _vertical.pixels;
-    final next = _extents.range(pixels, pixels + _bodyViewport);
-    if (next != _range) {
-      // 首轮就按新窗口挂载，避免每次跨行先同步、测量一遍旧窗口。
-      // 变高行仍由布局根据实测高度校正，锚点也只在布局完成后更新。
-      _range = next;
-      markNeedsLayout();
-    } else {
-      markNeedsPaint();
-      markNeedsSemanticsUpdate();
-    }
+    if (hasSize && _window != _range) markNeedsLayout();
   }
 
-  /// 把第 [index] 个数据行滚进可见区域；返回是否定位成功。
-  ///
-  /// [nearest] 为 false 时把该行对齐到可见区域顶部；为 true 时只移动最短距离，已经完整可见就不动。
   bool reveal(int index, {required bool nearest}) {
-    if (index < 0 || index >= _bodyCount || !hasSize) return false;
-    if (!_bounded) return true;
-    final position = _vertical;
-    final target = _targetOffset(index, nearest).clamp(position.minScrollExtent, position.maxScrollExtent);
-    if (target != position.pixels) position.jumpTo(target);
+    if (index < 0 || index >= _count || !hasSize) return false;
+    if (!grid.limit.isFinite) return true;
+    final target = _targetOffset(index, nearest).clamp(scroll.minScrollExtent, scroll.maxScrollExtent);
+    if (target != scroll.offset) scroll.jumpTo(target);
     return true;
   }
 
   double _targetOffset(int index, bool nearest) {
     final top = _extents.offsetOf(index);
-    if (!nearest || top < _pixels) return top;
+    if (!nearest || top < scroll.offset) return top;
     final height = _extents.extentOf(index);
-    return height > _bodyViewport ? top : math.max(_pixels, top + height - _bodyViewport);
-  }
-
-  @override
-  Offset slotOffset(int slot, RenderBox child) {
-    final offset = (child.parentData! as _SlotData).offset;
-    final body = slot >= _topCount && slot < _bottomStart;
-    return body ? Offset(0, _topHeight + offset.dy - _pixels) : offset;
+    return height > grid.limit ? top : math.max(scroll.offset, top + height - grid.limit);
   }
 
   @override
   void performLayout() {
-    final height = _layoutLines();
-    size = constraints.constrain(Size(_lineWidth, height));
-    _layoutBar(_verticalBarSlot);
-    _layoutBar(_horizontalBarSlot);
-
-    // 数据行记录内容坐标（相对首行顶边），绘制时再减去滚动偏移；底部固定行贴底。
-    final extents = _extents;
-    for (final entry in _slots.entries) {
-      final slot = entry.key;
-      if (_isBar(slot)) continue;
-      final data = entry.value.parentData! as _SlotData;
-      if (slot >= _topCount && slot < _bottomStart) {
-        data.offset = Offset(0, extents.offsetOf(slot - _topCount));
-      } else if (slot >= _bottomStart + _bottomCount) {
-        data.offset = Offset(0, _topHeight);
-      } else if (slot >= _bottomStart) {
-        data.offset = Offset(0, size.height - _bottomHeight + data.offset.dy);
-      }
+    final width = math.max(grid.totalWidth, grid.viewportWidth);
+    final line = BoxConstraints.tightFor(width: grid.viewportWidth);
+    if (_count == 0) {
+      syncSlots({if (_placeholder) 0});
+      final empty = _slots[0];
+      empty?.layout(line, parentUsesSize: true);
+      _range = (0, 0);
+      size = constraints.constrain(.new(width, empty?.size.height ?? 0));
+      return;
     }
-  }
-
-  /// 行线铺满视口，悬浮滚动条不参与测宽。
-  double get _lineWidth =>
-      constraints.hasBoundedWidth ? constraints.maxWidth : math.max(_grid.naturalWidth, constraints.minWidth);
-
-  /// 滚动条覆盖数据区，纵向贴右侧，横向贴合计行上方。
-  void _layoutBar(int slot) {
-    final bar = _slots[slot];
-    if (bar == null) return;
-    bar.layout(BoxConstraints.tight(Size(_lineWidth, _bodyViewport)));
-    (bar.parentData! as _SlotData).offset = Offset(0, _topHeight);
-  }
-
-  /// 排好所有行线并向两个滚动位置上报范围，返回视口高度。
-  double _layoutLines() {
-    final grid = _grid;
-    final width = _lineWidth;
-    grid.resolve(width);
-    _horizontal.applyDimensions(viewport: width, max: grid.maxPan);
-
-    final extents = _extents;
-    final bounded = _bounded = constraints.hasBoundedHeight;
-    final line = BoxConstraints(minWidth: width, maxWidth: width);
-    final pinned = <int>[
-      _verticalBarSlot,
-      _horizontalBarSlot,
-      for (var slot = 0; slot < _topCount; slot++) slot,
-      for (var slot = _bottomStart; slot < _bottomStart + _bottomCount; slot++) slot,
-      if (_placeholder) _bottomStart + _bottomCount,
-    ];
-    // 在末页过滤时把整个旧窗口夹到新尾端，不能先挂载空集再把同一批行重建一遍。
-    var range = bounded ? _range : (0, _bodyCount);
-    if (range.$2 > _bodyCount) range = (math.max(0, _bodyCount - (range.$2 - range.$1)), _bodyCount);
-    final focused = bounded ? _focusIndex : -1;
+    final focused = _focusIndex;
     _focusIndex = -1;
-    var height = 0.0;
-    var placeholderHeight = 0.0;
+    final preserve = focused >= 0 && focused < _count && grid.limit.isFinite && grid.limit > 0;
+    var range = _window;
+    // 测量变高行后，锚点之前的增量与锚点一起平移，再按实测范围补齐窗口。
     for (var pass = 0; pass < 8; pass++) {
-      syncSlots(
-        {
-          ...pinned,
-          for (var index = range.$1; index < range.$2; index++) _topCount + index,
-          // 排序可把正在组字的行移到几千行外。只临时保住这一行，待实测固定区后再定位。
-          if (focused >= 0 && (focused < range.$1 || focused >= range.$2)) _topCount + focused,
-        },
-        // 列几何或可见列变了的行线，在允许标脏后代的布局回调里统一标脏。
-        pass == 0 ? grid.invalidateStaleLines : null,
-      );
-      _topHeight = _bottomHeight = placeholderHeight = 0;
-      var changed = false;
+      syncSlots({for (var i = range.$1; i < range.$2; i++) i, if (preserve) focused});
       var correction = 0.0;
       for (final entry in _slots.entries) {
-        final slot = entry.key;
-        if (_isBar(slot)) continue;
-        final child = entry.value..layout(line, parentUsesSize: true);
-        final data = child.parentData! as _SlotData;
-        if (slot < _topCount) {
-          data.offset = Offset(0, _topHeight);
-          _topHeight += child.size.height;
-        } else if (slot < _bottomStart) {
-          final index = slot - _topCount;
-          final delta = extents.measure(index, child.size.height);
-          if (delta != 0) {
-            changed = true;
-            if (index < _anchor) correction += delta;
-          }
-        } else if (slot < _bottomStart + _bottomCount) {
-          data.offset = Offset(0, _bottomHeight);
-          _bottomHeight += child.size.height;
-        } else {
-          placeholderHeight = child.size.height;
-        }
+        entry.value.layout(line, parentUsesSize: true);
+        final delta = _extents.measure(entry.key, entry.value.size.height);
+        if (entry.key < _anchor) correction += delta;
       }
-      final content = _topHeight + extents.total + placeholderHeight + _bottomHeight;
-      height = bounded ? (_fill ? constraints.maxHeight : constraints.constrainHeight(content)) : content;
-      _bodyViewport = math.max(0, height - _topHeight - _bottomHeight);
-      if (!bounded) {
-        _vertical.applyDimensions(viewport: _bodyViewport, max: 0);
-        break;
+      if (grid.limit.isFinite && correction != 0) scroll.correctBy(correction);
+      if (preserve) {
+        final target = _targetOffset(focused, true).clamp(0.0, math.max(0.0, _extents.total - grid.limit));
+        scroll.correctBy(target - scroll.offset);
       }
-      if (correction != 0) _vertical.correctBy(correction);
-      if (focused >= 0 && _bodyViewport > 0) {
-        final delta = _targetOffset(focused, true).clamp(0.0, math.max(0.0, extents.total - _bodyViewport)) - _pixels;
-        if (delta != 0) _vertical.correctBy(delta);
-      }
-      _vertical.applyDimensions(viewport: _bodyViewport, max: math.max(0, extents.total - _bodyViewport));
-      final pixels = _vertical.pixels;
-      final next = extents.range(pixels, pixels + _bodyViewport);
-      if (next == range && !changed) break;
+      final next = _window;
+      if (next == range) break;
       range = next;
     }
     _range = range;
     _anchor = range.$1;
-    return height;
+    size = constraints.constrain(.new(width, _extents.total));
   }
 
+  /// 视口统一平移正文。横向抵消行壳的位移，再由行线只移动非固定列。
   @override
-  double computeMinIntrinsicWidth(double height) => _grid.naturalWidth;
-
-  @override
-  double computeMaxIntrinsicWidth(double height) => _grid.naturalWidth;
-
-  bool _isBody(int slot) => slot >= _topCount && slot < _bottomStart;
+  Offset slotOffset(int slot, RenderBox child) => .new(grid.pan, _placeholder ? 0 : _extents.offsetOf(slot));
 
   @override
   void paint(PaintingContext context, Offset offset) {
-    void paintSlots(PaintingContext context, Offset offset, {required bool body}) {
-      for (final entry in _slots.entries) {
-        if (_isBar(entry.key) || _isBody(entry.key) != body) continue;
-        context.paintChild(entry.value, offset + slotOffset(entry.key, entry.value));
-      }
-    }
-
-    if (_bounded) {
-      _clip.layer = context.pushClipRect(
-        needsCompositing,
-        offset,
-        _bodyRect,
-        (context, offset) => paintSlots(context, offset, body: true),
-        oldLayer: _clip.layer,
-      );
-    } else {
-      _clip.layer = null;
-      paintSlots(context, offset, body: true);
-    }
-    paintSlots(context, offset, body: false);
-    // 滚动条画在所有行线之上。
-    for (final slot in const [_horizontalBarSlot, _verticalBarSlot]) {
-      final bar = _slots[slot];
-      if (bar != null) context.paintChild(bar, offset + slotOffset(slot, bar));
+    for (final entry in _slots.entries) {
+      context.paintChild(entry.value, offset + slotOffset(entry.key, entry.value));
     }
   }
-
-  @override
-  bool hitTestSelf(Offset position) => true;
 
   @override
   bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
-    bool hit({required bool body}) {
-      for (final slot in _slots.keys.toList().reversed) {
-        if (_isBar(slot)) continue;
-        if (_isBody(slot) == body && _hitSlot(result, position, slot, _slots[slot]!)) return true;
-      }
-      return false;
+    for (final slot in _slots.keys.toList().reversed) {
+      if (_hitSlot(result, position, slot, _slots[slot]!)) return true;
     }
-
-    for (final slot in const [_verticalBarSlot, _horizontalBarSlot]) {
-      final bar = _slots[slot];
-      if (bar != null && _hitSlot(result, position, slot, bar)) return true;
-    }
-    if (hit(body: false)) return true;
-    return (!_bounded || _bodyRect.contains(position)) && hit(body: true);
+    return false;
   }
-
-  @override
-  Rect? describeApproximatePaintClip(RenderObject child) =>
-      _bounded && _isBody((child.parentData! as _SlotData).slot) ? _bodyRect : null;
 }

@@ -88,7 +88,7 @@ void main() {
       await mouse.moveTo(tester.getCenter(row(3)));
       await pause(tester);
       preview(tester, 3);
-      data.verticalController.jumpTo(data.verticalController.position.maxScrollExtent);
+      await data.scrollState!.scrollToEnd();
       await pause(tester);
       expect(hint, findsNothing);
       expect(row(3), findsNothing);

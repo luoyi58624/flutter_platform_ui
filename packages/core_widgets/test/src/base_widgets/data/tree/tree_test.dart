@@ -46,6 +46,26 @@ void main() {
   setUp(binding.resetSemanticsRecords);
   setUp(_builders.clear);
 
+  testWidgets('滚动状态只跟随实际挂载的树，替换数据控制器或卸载后不保留旧引用', (tester) async {
+    final first = TreeController(items: .generate(20, (i) => _node(i, width: 600)));
+    final second = TreeController(items: [_node('short')]);
+    addTearDown(first.dispose);
+    addTearDown(second.dispose);
+    expect(first.scrollState, isNull);
+    await _pump(tester, first);
+    final state = tester.state<ScrollState>(find.byType(Scroll));
+    expect(first.scrollState, same(state));
+    await state.scrollTo(x: 100, y: 200);
+    expect(first.scrollState!.offset2D, const Offset(100, 200));
+    await _pump(tester, second);
+    await tester.pumpAndSettle();
+    expect(first.scrollState, isNull);
+    expect(second.scrollState, same(state));
+    expect(second.scrollState!.offset2D, Offset.zero);
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(second.scrollState, isNull);
+  });
+
   test('样式支持局部复制、数值尺寸和显式清空高度', () {
     const row = Style(color: Color(0xff123456));
     const style = TreeStyle(height: 120, row: row);
@@ -212,7 +232,7 @@ void main() {
     expect(_row(0), findsOneWidget);
     expect(_row(5000), findsNothing);
     built.clear();
-    controller.verticalController.jumpTo(5000 * 32);
+    controller.scrollState!.jumpTo(5000 * 32);
     await tester.pump();
     expect(_row(5000), findsOneWidget);
     expect(_row(0), findsNothing);
@@ -283,12 +303,12 @@ void main() {
     );
     addTearDown(controller.dispose);
     await _pump(tester, controller);
-    expect(controller.horizontalController.position.maxScrollExtent, 0);
-    controller.verticalController.jumpTo(controller.verticalController.position.maxScrollExtent);
+    expect(controller.scrollState!.dimensionsOf(.horizontal)!.max, 0);
+    await controller.scrollState!.scrollToEnd();
     await tester.pump();
-    expect(controller.horizontalController.position.maxScrollExtent, greaterThan(600));
+    expect(controller.scrollState!.dimensionsOf(.horizontal)!.max, greaterThan(600));
     final before = tester.getTopLeft(_row(99)).dx;
-    controller.horizontalController.jumpTo(200);
+    await controller.scrollState!.scrollTo(x: 200);
     await tester.pump();
     expect(tester.getTopLeft(_row(99)).dx, closeTo(before - 200, 0.01));
     final viewport = tester.getRect(find.byType(Tree));
@@ -298,16 +318,16 @@ void main() {
     controller.collapse('root');
     await tester.pump();
     await tester.pump();
-    expect(controller.horizontalController.offset, 0);
-    expect(controller.verticalController.offset, 0);
-    expect(controller.horizontalController.position.maxScrollExtent, 0);
-    expect(controller.verticalController.position.maxScrollExtent, 0);
+    expect(controller.scrollState!.offset2D.dx, 0);
+    expect(controller.scrollState!.offset, 0);
+    expect(controller.scrollState!.dimensionsOf(.horizontal)!.max, 0);
+    expect(controller.scrollState!.maxScrollExtent, 0);
     expect(_row('root'), findsOneWidget);
     expect(tester.takeException(), isNull);
   }, timeout: const Timeout(Duration(seconds: 1)));
 
   for (final rtl in [false, true]) {
-    testWidgets('深层目录从阅读起点显示，End、Home 和横拖按实际方向露出标签 rtl=$rtl', (tester) async {
+    testWidgets('深层目录从阅读起点显示，End、Home 和横滚按实际方向露出标签 rtl=$rtl', (tester) async {
       TreeItem file = _node(5);
       for (var i = 4; i >= 0; i--) {
         file = _node(i, children: [file]);
@@ -331,7 +351,7 @@ void main() {
       await tester.pumpAndSettle();
       final tree = find.byType(Tree);
       final viewport = tester.getRect(tree);
-      final h = data.horizontalController;
+      final scroll = data.scrollState!;
       final sign = rtl ? 1.0 : -1.0;
       void checkVisible(int key) {
         final label = tester.getRect(find.byKey(ValueKey('label$key'), skipOffstage: false));
@@ -339,12 +359,14 @@ void main() {
         expect(label.right, lessThanOrEqualTo(viewport.right + .01));
       }
 
-      expect(h.position.maxScrollExtent, greaterThan(240));
+      expect(scroll.dimensionsOf(.horizontal)!.max, greaterThan(240));
       checkVisible(0);
-      await tester.drag(tree, Offset(sign * 90, 0));
+      await tester.sendEventToBinding(
+        PointerScrollEvent(position: tester.getCenter(tree), scrollDelta: .new(-sign * 90, 0)),
+      );
       await tester.pumpAndSettle();
-      expect(h.offset, greaterThan(0));
-      h.jumpTo(0);
+      expect(scroll.offset2D.dx, greaterThan(0));
+      await scroll.scrollTo(x: 0);
       focus.requestFocus();
       await tester.pump();
       await tester.sendKeyEvent(LogicalKeyboardKey.end);
@@ -352,11 +374,11 @@ void main() {
       expect(data.selectedKey, 5);
       checkVisible(5);
 
-      final fileOffset = h.offset;
+      final fileOffset = scroll.offset2D.dx;
       await tester.sendKeyEvent(LogicalKeyboardKey.home);
       await tester.pumpAndSettle();
       expect(data.selectedKey, 0);
-      expect(h.offset, lessThan(fileOffset));
+      expect(scroll.offset2D.dx, lessThan(fileOffset));
       checkVisible(0);
       // 空尺寸盒只提供几何，命中由整行接收；先清空选择，防止断言沿用 Home 的结果。
       data.selectedKey = null;
@@ -364,8 +386,7 @@ void main() {
       await tester.tapAt(tester.getCenter(find.byKey(const ValueKey('label0'))));
       await tester.pump(kDoubleTapTimeout);
       expect(data.selectedKey, 0);
-      h.jumpTo(fileOffset);
-      data.verticalController.jumpTo(data.verticalController.position.maxScrollExtent);
+      await scroll.scrollTo(x: fileOffset, y: scroll.maxScrollExtent);
       await tester.pump();
       await tester.tapAt(tester.getCenter(find.byKey(const ValueKey('label5'))));
       await tester.pump();
@@ -373,24 +394,29 @@ void main() {
     });
   }
 
-  testWidgets('横向和纵向拖动各自滚动，滚轮共用同一视口', (tester) async {
+  testWidgets('仅纵向拖动正文，横纵滚轮共用同一视口', (tester) async {
     final controller = TreeController(items: List.generate(100, (i) => _node(i, width: 700)));
     addTearDown(controller.dispose);
     await _pump(tester, controller);
     final tree = find.byType(Tree);
     await tester.drag(tree, const Offset(-80, 0));
     await tester.pumpAndSettle();
-    expect(controller.horizontalController.offset, greaterThan(40));
-    expect(controller.verticalController.offset, 0);
+    expect(controller.scrollState!.offset2D.dx, 0);
+    await tester.sendEventToBinding(
+      PointerScrollEvent(position: tester.getCenter(tree), scrollDelta: const .new(80, 0)),
+    );
+    await tester.pumpAndSettle();
+    expect(controller.scrollState!.offset2D.dx, greaterThan(40));
+    expect(controller.scrollState!.offset, 0);
     await tester.drag(tree, const Offset(0, -80));
     await tester.pumpAndSettle();
-    expect(controller.verticalController.offset, greaterThan(40));
-    final before = controller.verticalController.offset;
+    expect(controller.scrollState!.offset, greaterThan(40));
+    final before = controller.scrollState!.offset;
     await tester.sendEventToBinding(
       PointerScrollEvent(position: tester.getCenter(tree), scrollDelta: const Offset(0, 50)),
     );
     await tester.pumpAndSettle();
-    expect(controller.verticalController.offset, greaterThan(before));
+    expect(controller.scrollState!.offset, greaterThan(before));
     expect(tester.takeException(), isNull);
   }, timeout: const Timeout(Duration(seconds: 1)));
 
@@ -400,14 +426,14 @@ void main() {
     );
     addTearDown(controller.dispose);
     await _pump(tester, controller);
-    expect(controller.horizontalController.position.maxScrollExtent, greaterThan(600));
-    controller.horizontalController.jumpTo(300);
+    expect(controller.scrollState!.dimensionsOf(.horizontal)!.max, greaterThan(600));
+    await controller.scrollState!.scrollTo(x: 300);
     await tester.pump();
     controller.items = [_node('file')];
     await tester.pump();
     await tester.pump();
-    expect(controller.horizontalController.position.maxScrollExtent, 0);
-    expect(controller.horizontalController.offset, 0);
+    expect(controller.scrollState!.dimensionsOf(.horizontal)!.max, 0);
+    expect(controller.scrollState!.offset2D.dx, 0);
     expect(tester.getSize(_row('file')).height, 32);
     expect(tester.takeException(), isNull);
   }, timeout: const Timeout(Duration(seconds: 1)));
@@ -478,7 +504,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.home);
     await tester.pump();
     expect(controller.selectedKey, 'root');
-    expect(controller.verticalController.offset, 0);
+    expect(controller.scrollState!.offset, 0);
     expect(tester.takeException(), isNull);
   }, timeout: const Timeout(Duration(seconds: 1)));
 
@@ -550,7 +576,7 @@ void main() {
         ),
       ),
     );
-    expect(controller.verticalController.position.viewportDimension, 128);
+    expect(controller.scrollState!.viewportDimension, 128);
     expect(tester.takeException(), isNull);
   }, timeout: const Timeout(Duration(seconds: 1)));
 
@@ -623,7 +649,7 @@ void main() {
     );
     final tree = find.byType(Tree);
     expect(tester.getSize(tree).height, 64);
-    expect(controller.verticalController.position.maxScrollExtent, 0);
+    expect(controller.scrollState!.maxScrollExtent, 0);
     controller.items = [];
     await tester.pump();
     expect(tester.getSize(tree).height, 0);
@@ -700,13 +726,13 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(data.horizontalController.position.maxScrollExtent, extent);
-      expect(data.horizontalController.offset, lessThanOrEqualTo(extent));
+      expect(data.scrollState!.dimensionsOf(.horizontal)!.max, extent);
+      expect(data.scrollState!.offset2D.dx, lessThanOrEqualTo(extent));
     }
 
     // 叶子前缀固定 240 + 8 + 12 + 24。窄窗限半宽，宽窗不必滚动。
     await resize(300, 160, 134);
-    data.horizontalController.jumpTo(134);
+    await data.scrollState!.scrollTo(x: 134);
     await resize(200, 160, 184);
     await resize(200, 48, 132);
     await resize(480, 160, 0);
@@ -740,7 +766,7 @@ void main() {
     await tester.pumpWidget(tree(24));
     final viewport = tester.getRect(find.byType(Tree));
     final label = find.descendant(of: _row('file'), matching: find.byType(Div)).last;
-    expect(controller.horizontalController.position.maxScrollExtent, 0);
+    expect(controller.scrollState!.dimensionsOf(.horizontal)!.max, 0);
     expect(tester.getRect(label).right, lessThanOrEqualTo(viewport.right - 12 + 0.01));
     expect(tester.getRect(label).width, greaterThan(150));
 
@@ -749,12 +775,12 @@ void main() {
     controller.expandAll();
     await tester.pumpWidget(tree(100));
     await tester.pump();
-    expect(controller.horizontalController.position.maxScrollExtent, closeTo(52, 0.01));
+    expect(controller.scrollState!.dimensionsOf(.horizontal)!.max, closeTo(52, 0.01));
     expect(tester.getRect(label).right, lessThanOrEqualTo(viewport.right - 12 + 52 + 0.01));
     controller.collapse('a');
     await tester.pump();
     await tester.pump();
-    expect(controller.horizontalController.position.maxScrollExtent, 0);
+    expect(controller.scrollState!.dimensionsOf(.horizontal)!.max, 0);
     expect(tester.takeException(), isNull);
   }, timeout: const Timeout(Duration(seconds: 1)));
 
@@ -763,10 +789,10 @@ void main() {
     addTearDown(controller.dispose);
     Widget tree(TreeStyle style) => _host(Tree(builder: _content, controller: controller, style: style));
     await tester.pumpWidget(tree(const TreeStyle()));
-    final wide = controller.horizontalController.position.maxScrollExtent;
+    final wide = controller.scrollState!.dimensionsOf(.horizontal)!.max;
     expect(wide, greaterThan(600));
-    controller.verticalController.jumpTo(controller.verticalController.position.maxScrollExtent);
-    controller.horizontalController.jumpTo(300);
+    await controller.scrollState!.scrollToEnd();
+    await controller.scrollState!.scrollTo(x: 300);
     await tester.pump();
     expect(_row(0), findsNothing);
 
@@ -776,13 +802,13 @@ void main() {
     );
     await tester.pumpWidget(tree(const TreeStyle(row: tinted)));
     await tester.pump();
-    expect(controller.horizontalController.position.maxScrollExtent, wide);
-    expect(controller.horizontalController.offset, 300);
+    expect(controller.scrollState!.dimensionsOf(.horizontal)!.max, wide);
+    expect(controller.scrollState!.offset2D.dx, 300);
 
     await tester.pumpWidget(tree(const TreeStyle(indent: 12, row: tinted)));
     await tester.pump();
-    expect(controller.horizontalController.position.maxScrollExtent, 0);
-    expect(controller.horizontalController.offset, 0);
+    expect(controller.scrollState!.dimensionsOf(.horizontal)!.max, 0);
+    expect(controller.scrollState!.offset2D.dx, 0);
     expect(tester.takeException(), isNull);
   }, timeout: const Timeout(Duration(seconds: 1)));
 
@@ -890,16 +916,16 @@ void main() {
       ),
     );
     await tester.pumpWidget(tree(800));
-    expect(controller.horizontalController.position.maxScrollExtent, greaterThan(600));
-    controller.verticalController.jumpTo(controller.verticalController.position.maxScrollExtent);
-    controller.horizontalController.jumpTo(300);
+    expect(controller.scrollState!.dimensionsOf(.horizontal)!.max, greaterThan(600));
+    await controller.scrollState!.scrollToEnd();
+    await controller.scrollState!.scrollTo(x: 300);
     await tester.pump();
     expect(_row(0), findsNothing);
     await tester.pumpWidget(tree(50));
     await tester.pump();
     await tester.pump();
-    expect(controller.horizontalController.position.maxScrollExtent, 0);
-    expect(controller.horizontalController.offset, 0);
+    expect(controller.scrollState!.dimensionsOf(.horizontal)!.max, 0);
+    expect(controller.scrollState!.offset2D.dx, 0);
     expect(tester.takeException(), isNull);
   }, timeout: const Timeout(Duration(seconds: 1)));
 
@@ -936,7 +962,7 @@ void main() {
     controller.selectedKey = 4999;
     await tester.pump();
     expect(builds, [2]);
-    controller.verticalController.jumpTo(controller.verticalController.position.maxScrollExtent);
+    await controller.scrollState!.scrollToEnd();
     await tester.pump();
     expect(tester.widget<Div>(_row(4999)).semantics!.properties.selected, isTrue);
   });

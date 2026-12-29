@@ -121,7 +121,7 @@ void main() {
     await tester.pump();
     final confirm = find.byWidgetPredicate((w) => w is M2Button && w.child == action);
     final body = find.ancestor(of: input, matching: find.byType(Scroll)).first;
-    final scroll = ScrollScope.maybeOf(tester.element(input), axis: .vertical)!;
+    final scroll = Scroll.maybeOf(tester.element(input), axis: .vertical)!;
     for (final inset in [500.0, 0.0, 500.0]) {
       tester.view.viewInsets = FakeViewPadding(bottom: inset);
       await tester.pumpAndSettle();

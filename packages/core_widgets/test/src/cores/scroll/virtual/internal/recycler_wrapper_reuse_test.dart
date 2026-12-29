@@ -30,7 +30,7 @@ GlobalKey<ScrollState> _setup(WidgetTester tester) {
 }
 
 Widget _scroll(GlobalKey<ScrollState> controller, Widget sliver) =>
-    Scroll(keepOffset: false, key: controller, scrollCacheExtent: .pixels(0), child: [sliver]);
+    Scroll(keepOffset: false, key: controller, scrollCacheExtent: .pixels(0), children: [sliver]);
 
 Map<Element, Widget> _stateWrappers(Element item) {
   final result = <Element, Widget>{};

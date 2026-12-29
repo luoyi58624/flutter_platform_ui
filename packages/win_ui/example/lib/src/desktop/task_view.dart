@@ -49,7 +49,7 @@ class _TaskViewState extends State<DesktopTaskView> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final anchor = _anchors[desktop]?.currentContext;
-      if (anchor != null) ScrollScope.reveal(anchor, alignment: .45);
+      if (anchor != null) Scroll.reveal(anchor, alignment: .45);
     });
   }
 
@@ -369,7 +369,7 @@ class _TaskViewState extends State<DesktopTaskView> {
                 ? const Center(child: Text('没有打开的窗口'))
                 : Scroll(
                     key: _scroll,
-                    child: [
+                    children: [
                       VirtualPadding(
                         padding: const .only(bottom: 18),
                         child: VirtualGrid.builder(

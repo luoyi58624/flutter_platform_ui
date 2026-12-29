@@ -641,8 +641,10 @@ class _RibbonState extends State<_Ribbon> {
                   ),
                   Expanded(
                     child: Scroll(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(children: [for (final t in tabs) _label(t)]),
+                      scrollAxis: .horizontal,
+                      children: [
+                        Row(children: [for (final t in tabs) _label(t)]),
+                      ],
                     ),
                   ),
                   WinCommandButton(
@@ -676,11 +678,17 @@ class _RibbonState extends State<_Ribbon> {
                       : const [BoxShadow(color: Color(0x30000000), blurRadius: 5, offset: Offset(0, 3))],
                 ),
                 child: Scroll(
-                  scrollDirection: Axis.horizontal,
-                  child: Scroll(
-                    padding: const EdgeInsets.symmetric(vertical: 3),
-                    child: Row(mainAxisSize: MainAxisSize.min, children: _groups(_tab!)),
-                  ),
+                  scrollAxis: .horizontal,
+                  children: [
+                    Scroll(
+                      children: [
+                        Padding(
+                          padding: const .symmetric(vertical: 3),
+                          child: Row(mainAxisSize: .min, children: _groups(_tab!)),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
           ],

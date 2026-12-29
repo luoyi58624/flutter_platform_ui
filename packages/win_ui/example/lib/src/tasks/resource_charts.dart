@@ -250,7 +250,7 @@ extension _ResourceCharts on _ResourcesState {
                 child: Scroll(
                   key: _charts,
 
-                  child: [VirtualList.builder(itemCount: traces.length, itemBuilder: (_, i) => _chart(traces[i]))],
+                  children: [VirtualList.builder(itemCount: traces.length, itemBuilder: (_, i) => _chart(traces[i]))],
                 ),
               ),
             ),

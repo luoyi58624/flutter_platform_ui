@@ -31,7 +31,6 @@ class M2InputNumber extends InputNumber {
     super.style,
     super.placeholderStyle,
     super.caretStyle,
-    super.scrollController,
     super.unit,
     super.step,
     super.stepStrictly,

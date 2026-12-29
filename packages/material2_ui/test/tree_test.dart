@@ -33,25 +33,23 @@ void main() {
       brightness: brightness,
     );
     await tester.pumpWidget(view(.light));
-    final h = data.horizontalController;
-    final v = data.verticalController;
-    v.jumpTo(8 * 48);
+    final scroll = data.scrollState!;
+    scroll.jumpTo(8 * 48);
     await tester.pumpAndSettle();
-    final extent = h.position.maxScrollExtent;
+    final extent = scroll.dimensionsOf(.horizontal)!.max;
     expect(extent, greaterThan(80));
-    h.jumpTo(80);
-    v.jumpTo(v.position.maxScrollExtent);
+    await scroll.scrollTo(x: 80, y: scroll.maxScrollExtent);
     await tester.pumpAndSettle();
     expect(row('file'), findsNothing);
-    expect(h.offset, 80);
+    expect(scroll.offset2D.dx, 80);
     await tester.pumpWidget(view(.dark));
     await tester.pumpAndSettle();
-    expect(h.position.maxScrollExtent, extent);
-    expect(h.offset, 80);
+    expect(scroll.dimensionsOf(.horizontal)!.max, extent);
+    expect(scroll.offset2D.dx, 80);
     data.collapse(0);
     await tester.pumpAndSettle();
-    expect(h.position.maxScrollExtent, 0);
-    expect(h.offset, 0);
+    expect(scroll.dimensionsOf(.horizontal)!.max, 0);
+    expect(scroll.offset2D.dx, 0);
   });
 
   testWidgets('48 高/20 缩进/16 字号与箭头尺寸，整行展开只派发一次选择和激活', (tester) async {
@@ -267,7 +265,7 @@ void main() {
     );
     expect(tester.widget<Tree>(find.byType(Tree)).style.rowHeight, 72);
     expect(builds, lessThan(20));
-    expect(data.horizontalController.position.maxScrollExtent, 0);
+    expect(data.scrollState!.dimensionsOf(.horizontal)!.max, 0);
     focus.requestFocus();
     await tester.pump();
     await tester.sendKeyEvent(LogicalKeyboardKey.end);

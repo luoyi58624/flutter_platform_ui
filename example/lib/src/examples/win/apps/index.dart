@@ -107,7 +107,12 @@ Widget _workspace(List<Widget> tools, Widget body) => Column(
   children: [
     Div(
       style: const Style(height: 44, bgColor: _paper),
-      child: Scroll(scrollDirection: .horizontal, padding: const .all(6), spacing: 4, child: tools),
+      child: Scroll(
+        scrollAxis: .horizontal,
+        builder: (context, viewport) => Padding(padding: const .all(6), child: viewport),
+        spacing: 4,
+        children: tools,
+      ),
     ),
     Expanded(child: body),
   ],

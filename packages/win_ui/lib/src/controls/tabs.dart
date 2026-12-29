@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:core_widgets/base_widgets.dart' as base show TabItem, Tabs, TabsState;
 import 'package:core_widgets/cores.dart'
-    show Div, MenuItem, Positioned, Scroll, ScrollState, ScrollHostPosition, ScrollObserver, ScrollScope, Stack, Text;
+    show Div, MenuItem, Positioned, Scroll, ScrollState, ScrollObserver, Stack, Text;
 import 'package:core_widgets/style.dart' as core show Border, BorderSide, BoxShadow, Style;
 import 'package:flutter/gestures.dart' show PointerScrollEvent, kMiddleMouseButton;
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;

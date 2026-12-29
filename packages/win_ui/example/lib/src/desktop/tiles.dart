@@ -195,40 +195,45 @@ class _TilesState extends State<_Tiles> {
         final full = prefs.fullStart;
         return Scroll(
           key: _scroll,
-          padding: EdgeInsets.fromLTRB(9, full && box.maxHeight > 460 ? 60 : 4, 10, 20),
-          child: ValueListenableBuilder(
-            valueListenable: session.draggingApp,
-            builder: (context, app, _) => Wrap(
-              alignment: full ? .center : .start,
-              spacing: StartLayout.groupGap,
-              runSpacing: 9,
-              children: [
-                if (groups.isEmpty) const Padding(padding: EdgeInsets.all(20), child: Text('在应用上单击右键，可将它固定到“开始”屏幕。')),
-                for (final (i, group) in groups.indexed) _group(group, width, i),
-                if (!full || app != null)
-                  SizedBox(
-                    width: full ? box.maxWidth - 19 : width,
-                    child: Div(
-                      style: .new(alignment: .topCenter, width: '100%'),
-                      child: _destination(
-                        null,
-                        SizedBox(
-                          key: const ValueKey('new-tile-group'),
-                          width: width,
-                          height: 52,
-                          child: app == null
-                              ? null
-                              : Div(
-                                  style: .new(bgColor: prefs.shellInk.withValues(alpha: .08)),
-                                  child: const Center(child: Text('拖到此处创建新组')),
-                                ),
+
+          children: [
+            Padding(
+              padding: .fromLTRB(9, full && box.maxHeight > 460 ? 60 : 4, 10, 20),
+              child: ValueListenableBuilder(
+                valueListenable: session.draggingApp,
+                builder: (context, app, _) => Wrap(
+                  alignment: full ? .center : .start,
+                  spacing: StartLayout.groupGap,
+                  runSpacing: 9,
+                  children: [
+                    if (groups.isEmpty) const Padding(padding: .all(20), child: Text('在应用上单击右键，可将它固定到“开始”屏幕。')),
+                    for (final (i, group) in groups.indexed) _group(group, width, i),
+                    if (!full || app != null)
+                      SizedBox(
+                        width: full ? box.maxWidth - 19 : width,
+                        child: Div(
+                          style: .new(alignment: .topCenter, width: '100%'),
+                          child: _destination(
+                            null,
+                            SizedBox(
+                              key: const ValueKey('new-tile-group'),
+                              width: width,
+                              height: 52,
+                              child: app == null
+                                  ? null
+                                  : Div(
+                                      style: .new(bgColor: prefs.shellInk.withValues(alpha: .08)),
+                                      child: const Center(child: Text('拖到此处创建新组')),
+                                    ),
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                  ),
-              ],
+                  ],
+                ),
+              ),
             ),
-          ),
+          ],
         );
       },
     );

@@ -7,19 +7,19 @@ extension _Motion on ScrollHostPosition {
   void _settle(double speed) {
     if (!alive) return;
     final page = snap?.call(pixels, speed);
-    final flight = page == null ? physics.createFling(this, speed) : null;
+    final flight = page == null ? physics.createFling(metrics, speed) : null;
     double goal = _bound(page ?? pixels), origin = 0, previous = 0;
     Simulation? returning;
     if (page != null) {
       returning = ScrollSpringSimulation(_page, pixels, goal, speed, tolerance: const .new(distance: .05, velocity: 2));
     } else if (flight == null && outOfRange) {
-      returning = physics.createRebound(this, pixels, goal, speed);
+      returning = physics.createRebound(metrics, pixels, goal, speed);
     }
     if (flight == null && returning == null) {
       stop();
       return;
     }
-    final id = begin(.fling, keepChain: true);
+    final id = _begin(.fling, keepChain: true);
     if (id != _generation) return;
     velocity = speed;
     _ticker = vsync.createTicker((elapsed) {
@@ -52,13 +52,13 @@ extension _Motion on ScrollHostPosition {
             ? flight.timeAtX(distance - excess).clamp(0.0, t)
             : t;
         origin = hit;
-        returning = physics.createRebound(this, hit < t ? goal : next, goal, flight.dx(hit));
+        returning = physics.createRebound(metrics, hit < t ? goal : next, goal, flight.dx(hit));
       }
       if (goal != _bound(goal)) {
         goal = _bound(goal);
         origin = t;
         returning = page == null
-            ? physics.createRebound(this, pixels, goal, velocity)
+            ? physics.createRebound(metrics, pixels, goal, velocity)
             : ScrollSpringSimulation(_page, pixels, goal, velocity);
       }
       final time = t - origin;

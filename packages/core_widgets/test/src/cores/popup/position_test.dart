@@ -171,7 +171,7 @@ void main() {
           home: LayoutBuilder(
             builder: (context, constraints) => Scroll(
               key: scroll,
-              child: [
+              children: [
                 Div(
                   style: Style(height: 1400),
                   child: Stack(

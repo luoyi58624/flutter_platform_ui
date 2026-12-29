@@ -2,7 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/physics.dart' show Simulation;
 
-import '../position.dart' show ScrollHostPosition;
+import '../../../../flutter_widgets.dart' show ScrollMetrics;
+
 import 'physics.dart';
 
 /// 硬边界滚动。触边时偏移不变，拖动和惯性产生的余量用于拉伸画面。
@@ -20,7 +21,7 @@ class ClampScrollPhysics extends ScrollPhysics {
 
   /// 从松手速度开始，先按安卓曲线滑动，再按 stopVelocity 收尾。
   @override
-  Simulation? createFling(ScrollHostPosition position, double velocity) =>
+  Simulation? createFling(ScrollMetrics position, double velocity) =>
       velocity.isFinite && velocity.abs() >= stopVelocity ? _ClampingFling(velocity, stopVelocity) : null;
 }
 

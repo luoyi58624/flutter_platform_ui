@@ -76,14 +76,12 @@ void main() {
 
   testWidgets('双轴正文从禁用轨道变为活动，垂直步进、水平移动和切换折行可往返', (t) async {
     final key = GlobalKey<InputState>();
-    final ctl = ScrollDriver();
-    addTearDown(ctl.dispose);
     Future<void> build({bool wrap = false}) async {
       await t.pumpWidget(
         WinStage.build(
           SizedBox(
             height: 150,
-            child: WinTextEditor(key: key, scrollController: ctl, wordWrap: wrap),
+            child: WinTextEditor(key: key, wordWrap: wrap),
           ),
         ),
       );
@@ -95,30 +93,29 @@ void main() {
     editor.insertText(List.filled(40, 'abcdefghij' * 7).join('\n'));
     editor.setSelection(const TextSelection.collapsed(offset: 0));
     await t.pumpAndSettle();
-    expect(ctl.position.maxScrollExtent, greaterThan(500));
-    ctl.jumpTo(0);
+    final scroll = editor.scrollState!;
+    expect(scroll.maxScrollExtent, greaterThan(500));
+    scroll.jumpTo(0);
     await t.pumpAndSettle();
     await t.tapAt(t.getBottomRight(tracks().first) - const Offset(8, 8));
     await t.pumpAndSettle();
-    expect(ctl.offset, closeTo(20, 1));
-    final h = t
-        .widgetList<ScrollScope>(find.descendant(of: find.byKey(key), matching: find.byType(ScrollScope)))
-        .firstWhere((s) => s.cross != null)
-        .cross!;
-    expect(h.maxScrollExtent, greaterThan(100));
+    expect(scroll.offset, closeTo(20, 1));
+    expect(scroll.dimensionsOf(.horizontal)!.max, greaterThan(100));
     await t.tapAt(t.getBottomRight(tracks().at(1)) - const Offset(8, 8));
     await t.pumpAndSettle();
-    expect(h.pixels, greaterThan(0));
-    final height = ctl.position.maxScrollExtent;
+    expect(scroll.offset2D.dx, greaterThan(0));
+    final height = scroll.maxScrollExtent;
     await build(wrap: true);
     expect(tracks(), findsOne);
-    expect(ctl.position.maxScrollExtent, greaterThan(height));
+    expect(scroll.maxScrollExtent, greaterThan(height));
+    expect(scroll.dimensionsOf(.horizontal), isNull);
     await build();
     expect(tracks(), findsNWidgets(3));
-    expect(ctl.position.maxScrollExtent, closeTo(height, 1));
+    expect(scroll.maxScrollExtent, closeTo(height, 1));
     expect(editor.undo(), true);
     await t.pumpAndSettle();
-    expect(ctl.offset, 0);
+    expect(scroll.offset2D, Offset.zero);
+    expect(scroll.dimensionsOf(.horizontal)!.max, 0);
     expect(editor.text, isEmpty);
   });
 }

@@ -22,8 +22,8 @@ void main() {
       scrollCacheExtent: const .pixels(0),
       onRefresh: refresh ? () async {} : null,
       spacing: spacing,
-      padding: padding,
-      child: items,
+      builder: (context, viewport) => Padding(padding: padding, child: viewport),
+      children: items,
     ),
   );
 
@@ -96,34 +96,30 @@ void main() {
   });
 
   testWidgets('V5 离窗目标只接受最后一次定位；像素命令和移除打断行定位', (tester) async {
-    final first = VirtualListController(), second = VirtualListController();
-    Widget list(VirtualListController rows) => VirtualList.builder(
-      key: ObjectKey(rows),
-      itemCount: 100,
-      itemExtent: 40,
-      controller: rows,
-      itemBuilder: (_, _) => const SizedBox(),
-    );
+    const first = ValueKey(1), second = ValueKey(2);
+    Widget list(Key rows) =>
+        VirtualList.builder(key: rows, itemCount: 100, itemExtent: 40, itemBuilder: (_, _) => const SizedBox());
     await tester.pumpWidget(host([list(first), const SizedBox(height: 100), list(second)]));
-    final old = first.jumpToIndex(10);
-    final next = second.jumpToIndex(20);
+    expect(await driver.currentState!.jumpToIndex(10), isFalse);
+    final old = driver.currentState!.jumpToIndex(10, listKey: first);
+    final next = driver.currentState!.jumpToIndex(20, listKey: second);
     await tester.pump();
     expect(await old, isFalse);
     expect(await next, isTrue);
     expect(driver.currentState!.offset, 4900);
-    final back = first.jumpToIndex(11);
+    final back = driver.currentState!.jumpToIndex(11, listKey: first);
     await tester.pump();
     expect(await back, isTrue);
     expect(driver.currentState!.offset, 440);
-    final canceled = second.jumpToIndex(7);
+    final canceled = driver.currentState!.jumpToIndex(7, listKey: second);
     driver.currentState!.jumpTo(100);
     await tester.pump();
     expect(await canceled, isFalse);
     expect(driver.currentState!.offset, 100);
-    final removed = second.jumpToIndex(7);
+    final removed = driver.currentState!.jumpToIndex(7, listKey: second);
     await tester.pumpWidget(host([list(first)]));
     expect(await removed, isFalse);
-    expect(second.isAttached, isFalse);
+    expect(driver.currentState!.hasList(listKey: second), isFalse);
   });
 
   for (final cache in const <ScrollCacheExtent>[.pixels(0), .pixels(250), .viewport(1)]) {
@@ -135,7 +131,7 @@ void main() {
           child: Scroll(
             key: driver,
             scrollCacheExtent: cache,
-            child: <Widget>[
+            children: <Widget>[
               for (var i = 0; i < 50; i++)
                 VirtualList.recycler(
                   itemCount: 100,

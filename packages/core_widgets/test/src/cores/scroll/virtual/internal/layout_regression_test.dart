@@ -103,7 +103,7 @@ void main() {
         'grid' => VirtualGrid(crossAxisCount: 2, children: children),
         _ => VirtualMasonry(crossAxisCount: 2, children: children),
       };
-      final scroll = Scroll(scrollCacheExtent: .pixels(0), child: [segment]);
+      final scroll = Scroll(scrollCacheExtent: .pixels(0), children: [segment]);
       Widget host(TextDirection direction) => Directionality(textDirection: direction, child: scroll);
 
       await tester.pumpWidget(host(.ltr));
@@ -138,7 +138,7 @@ void main() {
     await tester.pumpWidget(
       Directionality(
         textDirection: .ltr,
-        child: Scroll(key: controller, scrollCacheExtent: .pixels(0), child: [_CountedItems(items, work)]),
+        child: Scroll(key: controller, scrollCacheExtent: .pixels(0), children: [_CountedItems(items, work)]),
       ),
     );
     final before = work.measurements;
@@ -164,7 +164,7 @@ void main() {
       await tester.pumpWidget(
         Directionality(
           textDirection: .ltr,
-          child: Scroll(key: controller, scrollCacheExtent: .pixels(0), child: [_CountedItems(items, log)]),
+          child: Scroll(key: controller, scrollCacheExtent: .pixels(0), children: [_CountedItems(items, log)]),
         ),
       );
       final measurements = log.measurements;
@@ -194,7 +194,7 @@ void main() {
       await tester.pumpWidget(
         Directionality(
           textDirection: .ltr,
-          child: Scroll(key: controller, scrollCacheExtent: .pixels(0), child: [_CountedItems(original, work)]),
+          child: Scroll(key: controller, scrollCacheExtent: .pixels(0), children: [_CountedItems(original, work)]),
         ),
       );
 

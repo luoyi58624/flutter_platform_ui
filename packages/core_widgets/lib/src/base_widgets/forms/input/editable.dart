@@ -19,7 +19,6 @@ abstract class _InputBase<D> extends Editable implements ModelValue<D> {
     super.focusNode,
     super.readOnly,
     super.autofocus,
-    this.scrollController,
     super.tapRegionGroupId,
     super.disabled,
     super.onTapDown,
@@ -40,9 +39,6 @@ abstract class _InputBase<D> extends Editable implements ModelValue<D> {
 
   @override
   final ValueChanged<D>? onChanged;
-
-  /// 指定滚动控制器：单行时控制横向，多行时控制纵向。
-  final ScrollDriver? scrollController;
 }
 
 /// 连接编辑草稿与模型值，输入法确认组字后才提交文本。
@@ -59,14 +55,6 @@ abstract class _InputBaseState<W extends _InputBase<D>, D> extends EditableState
 
   /// 显式 value 是同一输入源的受控更新；更换通知器或表单字段则是另一份文档。
   Object? get _source => formBound ? (formState!.resetIdentity, formProp!) : widget.modelValue;
-
-  @protected
-  @override
-  ScrollDriver? get verticalScrollController => widget.singleLine ? null : widget.scrollController;
-
-  @protected
-  @override
-  ScrollDriver? get horizontalScrollController => widget.singleLine ? widget.scrollController : null;
 
   /// 模型值转为编辑文本。
   String _toContent(D value);

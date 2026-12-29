@@ -31,10 +31,10 @@ export const core: Section[] = [
       {
         text: 'Scroll 滚动', link: '/scroll/',
         description: '滚动、刷新与分页，按行定位十万条记录，同时浏览行与列。',
-        keywords: 'ScrollDriver VirtualList VirtualGrid VirtualMasonry TwoAxisScroll PageView NestedScroll Refresher Scrollbar',
+        keywords: 'ScrollState VirtualList VirtualGrid VirtualMasonry scrollAxis overflowX overflowY PageView NestedScroll Refresher Scrollbar',
         topics: [
           { text: '虚拟列表与网格', link: '/scroll/virtual' },
-          { text: '双轴滚动', link: '/scroll/two-axis' },
+          { text: '溢出与二维拖动', link: '/scroll/two-axis' },
           { text: '编辑器：长行与换行', link: '/scroll/editor' },
           { text: '表格：固定表头与列', link: '/scroll/table' },
           { text: '刷新、接力与分页', link: '/scroll/more' },

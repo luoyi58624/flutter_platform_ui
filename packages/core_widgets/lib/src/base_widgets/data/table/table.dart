@@ -36,7 +36,7 @@ part 'viewport.dart';
 // - event.dart 入口      用户交互事件（TableEvent、TableSelectionChange）
 // - table_view          装配：把 controller 状态投影成表头行 / 数据行 / 合计行（Table）
 // - table_cells         表头与数据单元格、内置控件的构建
-// - table_viewport      唯一的双轴视口：纵向只挂载视口内的行，行内横向只挂载视口内的列
+// - viewport.dart       固定区排版与正文稀疏行列，滚动范围由 Scroll 统一计算
 // - table_sort / table_cache  稳定排序与配置持久化
 
 /// 序号列自定义值生成器，适合分页偏移或业务序号。

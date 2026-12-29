@@ -59,25 +59,29 @@ class _RichTextPageState extends State<RichTextPage> {
     child: DocsSelection(
       controller: _selection,
       child: Scroll(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-        child: Center(
-          child: SizedBox(
-            width: 640,
-            child: Div(
-              style: const Style(fontSize: 17, lineHeight: 1.8),
-              child: Column(
-                crossAxisAlignment: .stretch,
-                spacing: 32,
-                children: [
-                  for (var i = 1; i <= widget.copies; i++) ...[
-                    if (i > 1) const Div(style: Style(height: 1, bgColor: Color(0xffdce3ef))),
-                    _RideArticle(i, widget.copies),
-                  ],
-                ],
+        children: [
+          Padding(
+            padding: const .symmetric(horizontal: 24, vertical: 32),
+            child: Center(
+              child: SizedBox(
+                width: 640,
+                child: Div(
+                  style: const .new(fontSize: 17, lineHeight: 1.8),
+                  child: Column(
+                    crossAxisAlignment: .stretch,
+                    spacing: 32,
+                    children: [
+                      for (var i = 1; i <= widget.copies; i++) ...[
+                        if (i > 1) const Div(style: .new(height: 1, bgColor: .new(0xffdce3ef))),
+                        _RideArticle(i, widget.copies),
+                      ],
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
-        ),
+        ],
       ),
     ),
   );

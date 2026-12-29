@@ -10,8 +10,6 @@ class EditingStyle {
     this.caretStyle,
     this.softWrap = true,
     this.cacheExtent = 500,
-    this.scrollController,
-    this.horizontalScrollController,
     this.spanBuilder,
   });
 
@@ -20,8 +18,6 @@ class EditingStyle {
   final CaretStyle? caretStyle;
   final bool softWrap;
   final double cacheExtent;
-  final ScrollDriver? scrollController;
-  final ScrollDriver? horizontalScrollController;
   final EditableSpanBuilder? spanBuilder;
 }
 
@@ -38,8 +34,6 @@ class CoreEditor extends Editable {
     super.placeholderStyle,
     super.caretStyle,
     super.softWrap,
-    super.verticalScrollController,
-    super.horizontalScrollController,
     super.scrollbars,
     super.selectionExtendToLineEnd,
     super.selectionHandleColor,
@@ -60,15 +54,14 @@ class _EditorState extends EditableState<CoreEditor> {
 }
 
 class EditorProbe {
-  EditorProbe({String text = '', this.singleLine = false, this.scrollController, this.horizontalScrollController})
-    : _initial = text;
+  EditorProbe({String text = '', this.singleLine = false}) : _initial = text;
   final String _initial;
   final bool singleLine;
-  final ScrollDriver? scrollController, horizontalScrollController;
   final key = GlobalKey<EditableState>();
   EditBuffer? _lastBuffer;
   EditableState? get maybeState => key.currentState;
   EditableState get state => key.currentState!;
+  ScrollState get scroll => state.scrollState!;
   EditBuffer get buffer => maybeState == null ? _lastBuffer! : (_lastBuffer = state.debugBuffer);
 
   Widget editor({
@@ -108,8 +101,6 @@ class EditorProbe {
       placeholderStyle: style.placeholderStyle,
       caretStyle: style.caretStyle,
       softWrap: softWrap,
-      verticalScrollController: scrollController,
-      horizontalScrollController: horizontalScrollController,
       scrollbars: scrollbars,
       selectionExtendToLineEnd: selectionExtendToLineEnd,
       selectionHandleColor: selectionHandleColor,
@@ -144,8 +135,6 @@ class EditorProbe {
     caretStyle: style.caretStyle,
     minLine: minLine,
     maxLine: singleLine || obscureText ? 1 : maxLine,
-    verticalScrollController: scrollController,
-    horizontalScrollController: horizontalScrollController,
     obscuringCharacter: obscureText ? '•' : null,
     selectionExtendToLineEnd: selectionExtendToLineEnd,
     selectionHandleColor: selectionHandleColor,

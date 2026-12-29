@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:core_widgets/cores.dart' show Div, Scroll, ScrollScope, Text;
+import 'package:core_widgets/cores.dart' show Div, Scroll, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 
 import '../controls/button.dart';
@@ -68,7 +68,7 @@ class _WizardState extends State<_Wizard> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_current) return;
       if (_body.currentContext case final context?) {
-        ScrollScope.reveal(context);
+        Scroll.reveal(context);
       }
     });
   }
@@ -144,13 +144,15 @@ class _WizardState extends State<_Wizard> {
               final footer = _actions(skin);
               if (box.maxHeight < 210 * scale || box.maxWidth < 352 * scale) {
                 return Scroll(
-                  child: Column(mainAxisSize: .min, crossAxisAlignment: .stretch, children: [body, footer]),
+                  children: [
+                    Column(mainAxisSize: .min, crossAxisAlignment: .stretch, children: [body, footer]),
+                  ],
                 );
               }
               return Column(
                 crossAxisAlignment: .stretch,
                 children: [
-                  Expanded(child: Scroll(child: body)),
+                  Expanded(child: Scroll(children: [body])),
                   footer,
                 ],
               );

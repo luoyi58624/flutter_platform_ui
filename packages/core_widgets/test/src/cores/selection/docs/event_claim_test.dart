@@ -238,7 +238,7 @@ void main() {
               controller: controller,
               child: Scroll(
                 physics: .locked,
-                child: const [
+                children: const [
                   Div(key: textKey, style: Style(width: 260, height: 60, fontSize: 18), child: 'alpha beta gamma'),
                 ],
               ),
@@ -328,7 +328,7 @@ void main() {
 
             controller: controller,
             child: Scroll(
-              child: [
+              children: [
                 Div(
                   key: textKey,
                   style: const Style(width: 260, height: 200, fontSize: 18),

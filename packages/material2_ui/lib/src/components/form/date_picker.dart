@@ -55,7 +55,7 @@ class M2DatePicker extends DatePicker {
     final zh = Localizations.maybeLocaleOf(context)?.languageCode == 'zh';
     final body = Scroll(
       primary: false,
-      viewportDecorator: (context, viewport) => LayoutBuilder(
+      builder: (context, viewport) => LayoutBuilder(
         builder: (context, box) {
           // 短横屏把草稿移到侧边。始终保留同一滚动视口与月历，避免旋转重置浏览月份。
           final width = (box.maxWidth - 304).clamp(0.0, 152.0);
@@ -79,7 +79,7 @@ class M2DatePicker extends DatePicker {
           );
         },
       ),
-      child: session.build((context, _) => buildPanel(context, session)),
+      children: [session.build((context, _) => buildPanel(context, session))],
     );
     final accepted = await M2Dialog.show<bool>(
       context,

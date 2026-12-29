@@ -59,8 +59,7 @@ void main() {
             event: Event(onVerticalDragStart: (_) => outer++),
             child: Scroll(
               key: scroll,
-              padding: EdgeInsets.zero,
-              child: [
+              children: [
                 Div(
                   event: Event(
                     config: EventConfig(dragStartDistance: threshold),
@@ -73,7 +72,7 @@ void main() {
                           }
                         : null,
                   ),
-                  child: const TestBox(height: 80),
+                  child: const TestBox(width: double.infinity, height: 80),
                 ),
                 const TestBox(height: 1200),
               ],

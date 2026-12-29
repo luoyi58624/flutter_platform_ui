@@ -103,8 +103,8 @@ extension _Picture on _Photos {
           Expanded(
             child: Scroll(
               primary: false,
-              padding: const EdgeInsets.fromLTRB(18, 8, 14, 22),
-              child: [
+              builder: (context, viewport) => Padding(padding: const .fromLTRB(18, 8, 14, 22), child: viewport),
+              children: [
                 for (final (label, value) in properties) ...[
                   Text(label, style: .new(color: muted, fontSize: 13)),
                   const SizedBox(height: 3),

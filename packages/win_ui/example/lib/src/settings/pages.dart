@@ -470,17 +470,22 @@ class _Page extends State<SettingsBody> {
           final main = Scroll(
             key: PageStorageKey(page),
             primary: false,
-            padding: const EdgeInsets.fromLTRB(24, 4, 24, 40),
-            child: Div(
-              style: .new(alignment: .topLeft, width: '100%'),
-              child: Div(
-                style: .new(maxWidth: page == .apps || page == .startup ? 680 : 490),
-                child: group([
-                  ..._contents(),
-                  if (!wide) ...[const SizedBox(height: 32), _rail()],
-                ]),
+
+            children: [
+              Padding(
+                padding: const .fromLTRB(24, 4, 24, 40),
+                child: Div(
+                  style: .new(alignment: .topLeft, width: '100%'),
+                  child: Div(
+                    style: .new(maxWidth: page == .apps || page == .startup ? 680 : 490),
+                    child: group([
+                      ..._contents(),
+                      if (!wide) ...[const SizedBox(height: 32), _rail()],
+                    ]),
+                  ),
+                ),
               ),
-            ),
+            ],
           );
           return Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -489,7 +494,10 @@ class _Page extends State<SettingsBody> {
               if (wide)
                 SizedBox(
                   width: 266,
-                  child: Scroll(primary: false, padding: const .fromLTRB(0, 0, 20, 32), child: _rail()),
+                  child: Scroll(
+                    primary: false,
+                    children: [Padding(padding: const .fromLTRB(0, 0, 20, 32), child: _rail())],
+                  ),
                 ),
             ],
           );

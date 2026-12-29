@@ -10,7 +10,11 @@ import '../../support/layout.dart';
 // 原始动作与断言来自旧仓库 nested_test.dart:3418 和 official_nested_scroll_test.dart。
 // 只把外层宿主换成 PageView，保留途中锁定、新起手让位、反拖及惯性契约。
 
-Future<(PageDriver, GlobalKey<ScrollState>)> _pump(WidgetTester tester, Axis axis, {bool disabled = false}) async {
+Future<(PageDriver, ScrollState, GlobalKey<ScrollState>)> _pump(
+  WidgetTester tester,
+  Axis axis, {
+  bool disabled = false,
+}) async {
   final pages = PageDriver(initialPage: 1);
   final inner = GlobalKey<ScrollState>();
   addTearDown(pages.dispose);
@@ -37,9 +41,9 @@ Future<(PageDriver, GlobalKey<ScrollState>)> _pump(WidgetTester tester, Axis axi
                   key: ValueKey('inner'),
                   child: Scroll(
                     key: inner,
-                    scrollDirection: axis,
+                    scrollAxis: axis,
                     physics: .clamp,
-                    child: [TestBox(width: 900, height: 900)],
+                    children: [TestBox(width: 900, height: 900)],
                   ),
                 ),
                 Div(style: Style(bgColor: Color(0xFF4CAF50))),
@@ -50,10 +54,10 @@ Future<(PageDriver, GlobalKey<ScrollState>)> _pump(WidgetTester tester, Axis axi
       ),
     ),
   );
-  return (pages, inner);
+  return (pages, tester.state<ScrollState>(find.byType(Scroll).first), inner);
 }
 
-Future<(PageDriver, PageDriver)> _pumpPages(
+Future<(PageDriver, ScrollState, ScrollState)> _pumpPages(
   WidgetTester tester,
   Axis axis, {
   bool disabled = false,
@@ -123,7 +127,8 @@ Future<(PageDriver, PageDriver)> _pumpPages(
       ),
     ),
   );
-  return (pages, inner);
+  final innerScroll = find.descendant(of: find.byKey(ValueKey('inner')), matching: find.byType(Scroll));
+  return (pages, tester.state<ScrollState>(find.byType(Scroll).first), tester.state<ScrollState>(innerScroll));
 }
 
 // 贴在分页起点外侧的协作方：接住起点方向的贴边余量，反向时先收回。
@@ -256,8 +261,8 @@ void main() {
     for (final axis in Axis.values) {
       for (final leading in [true, false]) {
         testWidgets('嵌套分页 ${kind.name} ${axis.name} leading=$leading：边缘起手交接后反拖仍归祖先', (tester) async {
-          final (pages, inner) = await _pumpPages(tester, axis);
-          final edge = leading ? 0.0 : inner.position.maxScrollExtent;
+          final (driver, pages, inner) = await _pumpPages(tester, axis);
+          final edge = leading ? 0.0 : inner.maxScrollExtent;
           final sign = leading ? 1.0 : -1.0;
           Offset moved(double amount) => axis == .horizontal ? Offset(amount, 0) : Offset(0, amount);
           inner.jumpTo(edge);
@@ -275,7 +280,7 @@ void main() {
             await gesture.move(moved(sign * 70));
           }
           await gesture.end();
-          expect(pages.page, leading ? 0 : 2);
+          expect(driver.page, leading ? 0 : 2);
           expect(inner.offset, edge);
           expect(tester.takeException(), isNull);
         });
@@ -286,8 +291,8 @@ void main() {
   for (final axis in Axis.values) {
     for (final leading in [true, false]) {
       testWidgets('嵌套分页 ${axis.name} leading=$leading：途中撞边、继续外拖和反拖都锁定内层', (tester) async {
-        final (pages, inner) = await _pumpPages(tester, axis);
-        final edge = leading ? 0.0 : inner.position.maxScrollExtent;
+        final (_, pages, inner) = await _pumpPages(tester, axis);
+        final edge = leading ? 0.0 : inner.maxScrollExtent;
         final sign = leading ? 1.0 : -1.0;
         Offset moved(double amount) => axis == .horizontal ? Offset(amount, 0) : Offset(0, amount);
         inner.jumpTo(edge + sign * 100);
@@ -311,8 +316,8 @@ void main() {
 
   for (final leading in [true, false]) {
     testWidgets('嵌套分页 leading=$leading：边缘向内起手后再越界不会交接', (tester) async {
-      final (pages, inner) = await _pumpPages(tester, .horizontal);
-      final edge = leading ? 0.0 : inner.position.maxScrollExtent;
+      final (_, pages, inner) = await _pumpPages(tester, .horizontal);
+      final edge = leading ? 0.0 : inner.maxScrollExtent;
       final sign = leading ? 1.0 : -1.0;
       inner.jumpTo(edge);
       await tester.pump();
@@ -329,8 +334,8 @@ void main() {
     });
 
     testWidgets('反向分页 leading=$leading：物理手指方向按真实 axisDirection 选择边缘', (tester) async {
-      final (pages, inner) = await _pumpPages(tester, .horizontal, reverse: true);
-      final edge = leading ? 0.0 : inner.position.maxScrollExtent;
+      final (pages, _, inner) = await _pumpPages(tester, .horizontal, reverse: true);
+      final edge = leading ? 0.0 : inner.maxScrollExtent;
       inner.jumpTo(edge);
       await tester.pump();
       final gesture = await _Input.start(tester, .touch);
@@ -345,7 +350,7 @@ void main() {
   }
 
   testWidgets('嵌套分页第二指抬起不恢复竞争，主指取消后新手势可重新滚动内层', (tester) async {
-    final (pages, inner) = await _pumpPages(tester, .horizontal);
+    final (driver, pages, inner) = await _pumpPages(tester, .horizontal);
     final gesture = await _Input.start(tester, .touch);
     await gesture.move(Offset(36, 0));
     await gesture.move(Offset(50, 0));
@@ -356,58 +361,63 @@ void main() {
     expect(pages.offset, closeTo(beforeReverse + 12, .01));
     expect(inner.offset, 0);
     await gesture.end(cancel: true);
-    expect(pages.page, 1);
+    expect(driver.page, 1);
     final next = await _Input.start(tester, .touch);
     await next.move(Offset(-36, 0));
     await next.move(Offset(-50, 0));
     expect(inner.offset, greaterThan(0));
-    expect(pages.page, 1);
+    expect(driver.page, 1);
     await next.end(cancel: true);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('嵌套分页不向显式禁止滚动的祖先交接', (tester) async {
-    final (pages, inner) = await _pumpPages(tester, .horizontal, disabled: true);
+    final (pages, _, inner) = await _pumpPages(tester, .horizontal, disabled: true);
     final gesture = await _Input.start(tester, .touch);
     await gesture.move(Offset(36, 0));
     await gesture.move(Offset(80, 0));
     await gesture.end();
     expect(pages.page, 1);
-    expect(inner.page, 0);
+    expect(inner.offset, 0);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('共享自定义 PageDriver 时只按当前分页的位置决定交接', (tester) async {
-    var creations = 0;
-    final shared = PageDriver(onAttach: (_) => creations++);
-    final (pages, _) = await _pumpPages(tester, .horizontal, shared: shared);
-    expect(creations, 2);
-    expect(shared.positions, hasLength(2));
-    final positions = shared.positions.toList();
+    final shared = PageDriver();
+    final (pages, _, inner) = await _pumpPages(tester, .horizontal, shared: shared);
+    final sibling = tester.state<ScrollState>(
+      find.descendant(of: find.byKey(ValueKey('shared-sibling')), matching: find.byType(Scroll)),
+    );
+    shared.jumpToPage(1);
+    expect(inner.offset, 300);
+    expect(sibling.offset, 300);
+    shared.jumpToPage(0);
+    await tester.pump();
     final gesture = await _Input.start(tester, .touch);
     for (var step = 0; step < 6; step++) {
       await gesture.move(Offset(70, 0));
     }
     await gesture.end();
     expect(pages.page, 0);
-    expect(positions.every((position) => position.pixels == 0), isTrue);
+    expect(inner.offset, 0);
+    expect(sibling.offset, 0);
     expect(tester.takeException(), isNull);
   });
 
   for (final leading in [true, false]) {
     testWidgets('三层嵌套 leading=$leading：内层和中间分页都贴边时交给最外层，中间仍有行程时由中间接收', (tester) async {
-      final outer = PageDriver(initialPage: 1);
-      final middle = PageDriver(initialPage: leading ? 0 : 2);
+      final outerPages = PageDriver(initialPage: 1);
+      final middlePages = PageDriver(initialPage: leading ? 0 : 2);
       final inner = GlobalKey<ScrollState>();
-      addTearDown(outer.dispose);
-      addTearDown(middle.dispose);
+      addTearDown(outerPages.dispose);
+      addTearDown(middlePages.dispose);
       final list = KeyedSubtree(
         key: ValueKey('inner'),
         child: Scroll(
           key: inner,
-          scrollDirection: .horizontal,
+          scrollAxis: .horizontal,
           physics: .clamp,
-          child: [TestBox(width: 900, height: 300)],
+          children: [TestBox(width: 900, height: 300)],
         ),
       );
       await tester.pumpWidget(
@@ -420,12 +430,12 @@ void main() {
                 width: 300,
                 height: 300,
                 child: PageView(
-                  controller: outer,
+                  controller: outerPages,
                   physics: .clamp,
                   children: [
                     Div(style: Style(bgColor: Color(0xFF2196F3))),
                     PageView(
-                      controller: middle,
+                      controller: middlePages,
                       physics: .clamp,
                       children: [
                         if (leading) list,
@@ -445,6 +455,8 @@ void main() {
       final edge = leading ? 0.0 : inner.currentState!.maxScrollExtent;
       final far = leading ? inner.currentState!.maxScrollExtent : 0.0;
       final sign = leading ? 1.0 : -1.0;
+      final outer = tester.state<ScrollState>(find.byType(Scroll).first);
+      final middle = tester.state<ScrollState>(find.byType(Scroll).at(1));
       final rest = middle.offset;
 
       inner.currentState!.jumpTo(edge);
@@ -472,8 +484,8 @@ void main() {
   }
 
   testWidgets('分页的拖动经过上方协作方：贴边余量交给 post，反向由 pre 先收回，松手与取消分别结清', (tester) async {
-    final pages = PageDriver();
-    addTearDown(pages.dispose);
+    final driver = PageDriver();
+    addTearDown(driver.dispose);
     final panel = _Panel();
     await tester.pumpWidget(
       Directionality(
@@ -488,7 +500,7 @@ void main() {
                 parent: panel,
                 child: PageView(
                   key: ValueKey('inner'),
-                  controller: pages,
+                  controller: driver,
                   scrollDirection: .vertical,
                   physics: .clamp,
                   children: [
@@ -502,6 +514,7 @@ void main() {
         ),
       ),
     );
+    final pages = tester.state<ScrollState>(find.byType(Scroll));
     final gesture = await _Input.start(tester, .touch);
     await gesture.move(Offset(0, 30));
     await gesture.move(Offset(0, 50));
@@ -519,7 +532,7 @@ void main() {
     expect(panel.pulled, 0);
     expect(pages.offset, closeTo(40, .01));
     await gesture.end();
-    expect(pages.page, 0);
+    expect(driver.page, 0);
     expect(panel.log, ['start', 'fling', 'end']);
 
     panel.log.clear();
@@ -536,7 +549,7 @@ void main() {
     for (final leading in [true, false]) {
       // 旧 nested_test.dart:2873：先贴边，再连续向外拖动六笔，最后应翻页。
       testWidgets('旧 Tab 边缘翻页 ${kind.name} leading=$leading', (tester) async {
-        final (pages, inner) = await _pump(tester, .horizontal);
+        final (pages, _, inner) = await _pump(tester, .horizontal);
         final edge = leading ? 0.0 : inner.currentState!.maxScrollExtent;
         inner.currentState!.jumpTo(edge);
         await tester.pump();
@@ -552,7 +565,7 @@ void main() {
     for (final axis in Axis.values) {
       for (final leading in [false, true]) {
         testWidgets('旧契约 ${kind.name} ${axis.name} leading=$leading：途中锁定，新手势才让位', (tester) async {
-          final (pages, inner) = await _pump(tester, axis);
+          final (_, pages, inner) = await _pump(tester, axis);
           final edge = leading ? 0.0 : inner.currentState!.maxScrollExtent;
           final sign = leading ? -1.0 : 1.0;
           Offset drag(double delta) => axis == Axis.horizontal ? Offset(-delta, 0) : Offset(0, -delta);
@@ -600,7 +613,7 @@ void main() {
 
   for (final leading in [false, true]) {
     testWidgets('旧契约 leading=$leading：识别起手方向选层，不能等反向 update 才决定', (tester) async {
-      final (pages, inner) = await _pump(tester, .horizontal);
+      final (_, pages, inner) = await _pump(tester, .horizontal);
       final edge = leading ? 0.0 : inner.currentState!.maxScrollExtent;
       final sign = leading ? 1.0 : -1.0;
       inner.currentState!.jumpTo(edge);
@@ -616,7 +629,7 @@ void main() {
     });
 
     testWidgets('旧契约 leading=$leading：内层仅剩一像素仍锁定，不将释放速度交给分页', (tester) async {
-      final (pages, inner) = await _pump(tester, .horizontal);
+      final (_, pages, inner) = await _pump(tester, .horizontal);
       final edge = leading ? 0.0 : inner.currentState!.maxScrollExtent;
       final sign = leading ? 1.0 : -1.0;
       inner.currentState!.jumpTo(edge + sign);
@@ -634,7 +647,7 @@ void main() {
     });
 
     testWidgets('旧契约 leading=$leading：释放后惯性撞边界也不切页', (tester) async {
-      final (pages, inner) = await _pump(tester, .horizontal);
+      final (_, pages, inner) = await _pump(tester, .horizontal);
       final edge = leading ? 0.0 : inner.currentState!.maxScrollExtent;
       final sign = leading ? 1.0 : -1.0;
       inner.currentState!.jumpTo(edge + sign * 220);

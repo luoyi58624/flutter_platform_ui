@@ -1,5 +1,6 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/src/cores/scroll/scroll.dart' show ScrollInternals;
 import 'package:core_widgets/src/cores/scroll/position.dart' show SmoothPointerScrollController;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -17,7 +18,7 @@ void main() {
         textDirection: .ltr,
         child: Scroll(
           key: controller,
-          child: const Div(style: .new(height: 2000)),
+          children: [const Div(style: .new(height: 2000))],
         ),
       ),
     );

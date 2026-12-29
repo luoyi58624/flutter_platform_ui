@@ -26,7 +26,7 @@ Widget _host(SelectionController selection, List<String> paragraphs, {GlobalKey<
         controller: selection,
         child: Scroll(
           key: scroll,
-          child: [
+          children: [
             Div(
               style: Style(padding: const EdgeInsets.all(32)),
               child: Column(

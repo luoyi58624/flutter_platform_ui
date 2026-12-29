@@ -11,7 +11,6 @@ import 'div/event/index.dart';
 import 'div/event/engin.dart' show EventInput;
 import 'div/index.dart' show Div;
 import 'div/element/element.dart' show DivElement, DivInput;
-import 'scroll/position.dart';
 import 'scroll/scroll.dart' show ScrollState;
 import 'div/render/render.dart';
 
@@ -123,8 +122,8 @@ class _TouchActionState extends State<TouchActionScope> with SingleTickerProvide
   bool _waitForHold = false;
   Duration _elapsed = Duration.zero;
 
-  ScrollHostPosition? get _scrollPosition {
-    final position = widget.scrollKey?.currentState?.position;
+  ScrollState? get _scrollPosition {
+    final position = widget.scrollKey?.currentState;
     if (position == null) return null;
     return position.hasDimensions && position.maxScrollExtent > position.minScrollExtent ? position : null;
   }
@@ -224,9 +223,9 @@ class _TouchActionState extends State<TouchActionScope> with SingleTickerProvide
     return bottom < edge ? 360 * (1 - bottom / edge) : 0;
   }
 
-  static bool _canScroll(ScrollHostPosition position, double speed) =>
-      speed < 0 && position.pixels > position.minScrollExtent ||
-      speed > 0 && position.pixels < position.maxScrollExtent;
+  static bool _canScroll(ScrollState position, double speed) =>
+      speed < 0 && position.offset > position.minScrollExtent ||
+      speed > 0 && position.offset < position.maxScrollExtent;
 
   void _scroll(Duration elapsed) {
     final position = _scrollPosition;
@@ -243,7 +242,7 @@ class _TouchActionState extends State<TouchActionScope> with SingleTickerProvide
     final delta = math.min(.05, (elapsed - _elapsed).inMicroseconds / Duration.microsecondsPerSecond);
     _elapsed = elapsed;
     if (delta == 0) return;
-    position.jumpTo((position.pixels + speed * delta).clamp(position.minScrollExtent, position.maxScrollExtent));
+    position.jumpTo((position.offset + speed * delta).clamp(position.minScrollExtent, position.maxScrollExtent));
     SchedulerBinding.instance.addPostFrameCallback((_) {
       if (mounted && identical(_pointer, pointer)) _updateTarget(pointer);
     });

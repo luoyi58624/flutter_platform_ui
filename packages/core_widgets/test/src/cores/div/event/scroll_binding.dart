@@ -19,7 +19,7 @@ void register() {
             key: controller,
             scrollBehavior: const ScrollBehavior().copyWith(overscroll: false, scrollbars: false),
             physics: .clamp,
-            child: [SizedBox(height: 1800, child: Div(event: childEvent))],
+            children: [SizedBox(height: 1800, child: Div(event: childEvent))],
           ),
         ),
       ),

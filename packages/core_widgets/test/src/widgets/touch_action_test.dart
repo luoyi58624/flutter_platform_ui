@@ -112,7 +112,7 @@ void main() {
                   key: controller,
                   physics: .clamp,
                   scrollBehavior: const ScrollBehavior().copyWith(overscroll: false, scrollbars: false),
-                  child: [
+                  children: [
                     for (var i = 0; i < 10; i++)
                       TouchAction(
                         key: ValueKey(i),

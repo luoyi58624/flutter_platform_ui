@@ -184,7 +184,7 @@ void main() {
               controller: controller,
               child: Scroll(
                 key: scrollController,
-                child: const [
+                children: const [
                   Div(child: 'row 0 selectable text content'),
                   Div(child: 'row 1 selectable text content'),
                   Div(child: 'row 2 selectable text content'),

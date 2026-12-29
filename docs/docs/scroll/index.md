@@ -1,6 +1,33 @@
 # Scroll 滚动
 
-`Scroll(child: …)` 只有一个入口。单个 Widget 按内容收缩，忽略 `spacing`；列表在有界约束下默认撑满。普通项常驻，只绘制相交项，长列表请把 `VirtualList.builder` 等虚拟段直接放在 `<Widget>[…]` 里。外层 `spacing` 只分隔相邻成员，行间距由各段自己定义。空列表写作 `<Widget>[]`。
+`Scroll(children: …)` 可以混排普通组件和虚拟段。普通项一次布局全部，只绘制与视口相交的部分。`spacing` 只加在相邻成员之间，列表内部的行间距由各段自己定义。单个组件写成 `children: [body]`，空列表写成 `children: []`。
+
+紧约束下视口服从父级；松约束下短内容自然收缩。普通项可以放在高度不限的纵向容器中；`VirtualList.builder`、按需网格和瀑布流需要有限的主轴窗口，用 `SizedBox` 或 `Expanded` 给出窗口，不会自动退化为全量构建。
+
+## 约束与拖动
+
+| scrollAxis | 普通项宽度上限 | 普通项高度上限 | 正文拖动 |
+| --- | --- | --- | --- |
+| `.vertical`（默认） | 可用宽度；`overflowX: true` 时不限 | 不限 | 纵向 |
+| `.horizontal` | 不限 | 可用高度；`overflowY: true` 时不限 | 横向 |
+| `null` | 不限 | 不限 | 横纵同时移动，内容仍纵向排列 |
+
+行程取决于内容和视口的实际尺寸。比如 300 × 500 的视口里放 500 × 1000 的内容，开启 `overflowX` 后横向可移 200、纵向可移 500；正文依然只响应纵拖。放开对应上限后，子项不能再用 `double.infinity` 撑满这一维。
+
+### 固定留白和随内容移动的留白
+
+`builder` 位于滚动条内、视口外。下面外层的 12 像素始终可见，标题的 8 像素会随标题移走。虚拟段需要随内容滚动的留白时用 `VirtualPadding`。
+
+```dart
+Scroll(
+  builder: (context, viewport) =>
+      Padding(padding: const .all(12), child: viewport),
+  children: [
+    Padding(padding: const .all(8), child: title),
+    body,
+  ],
+)
+```
 
 ## 纵向与横向
 
@@ -60,7 +87,7 @@
 Scroll(
   physics: .clamp,
   overscrollBuilder: StretchEffect.new,
-  child: rows,
+  children: rows,
 )
 ```
 
@@ -72,7 +99,7 @@ Scroll(
 ComponentProvider(
   components: const PageComponents(),
   child: Scroll(
-    child: const [Div(child: 'Pull even when the list is short')],
+    children: const [Div(child: 'Pull even when the list is short')],
   ),
 )
 ```
@@ -113,9 +140,11 @@ class PageComponents extends Components {
 
 ## 回到开头，滚到末尾 {#position}
 
-用 Top 和 End 控制位置，再手动滚动。父级持有稳定的 `GlobalKey<ScrollState>`，没有外部操作时可以不传 key。后代通过 `Scroll.of(context)` 或 `Scroll.maybeOf(context)` 非订阅读取最近的 State。观察单一值请监听 `offsetListenable`、`isScrolling`、`motion` 或 `dimensions`，不必重建整个滚动区。
+用 Top 和 End 控制位置，再手动滚动。每个 `Scroll` 自己管理滚动状态。父级需要发出命令时持有稳定的 `GlobalKey<ScrollState>`，否则不用传 key。后代用 `Scroll.of(context)` 非订阅读取最近的状态；可能没有滚动祖先时用 `Scroll.maybeOf(context)`。
 
-首次位置依次取恢复数据、PageStorage 和 `initialPixels`。不需要保存位置时设置 `keepOffset: false`。需要同时使用 PageStorageKey 和 GlobalKey 时，把前者放在外层 KeyedSubtree。
+要显示一个已挂载的目标，可调用 `Scroll.reveal(targetContext)`，从内到外依次滚动。只想移动指定视口时用 `state.ensureVisible(targetContext)`，默认移动到刚好可见。
+
+首次位置依次取 `restorationId` 对应的恢复数据、PageStorage 和 `initialPixels`。`keepOffset: false` 只关闭 PageStorage 的读写。需要同时使用 `PageStorageKey` 和 `GlobalKey` 时，把前者放在外层 `KeyedSubtree`。
 
 <flutter-preview name="scrollPosition">
 
@@ -133,7 +162,7 @@ class PageComponents extends Components {
 
 </flutter-preview>
 
-在正文内部读取当前偏移，只让数字随滚动更新：
+在正文内部监听主轴偏移，只让数字随滚动更新。主轴尺寸变化可监听 `dimensions`；要判断任一轴是否正在滚动，监听 `isScrolling`。
 
 ```dart
 Builder(
@@ -146,7 +175,7 @@ Builder(
 
 ### 监听内容尺寸与滚动位置
 
-超过 300 像素时显示回到顶部按钮。
+`ScrollObserver` 只观察下一层滚动区，不接收内嵌列表的事件。`onScroll` 和 `onDimensions` 都接收滚动状态和发生变化的轴。下面只检查主轴，滚过 300 像素后显示回到顶部按钮。
 
 ::: code-group
 
@@ -179,13 +208,17 @@ class const Article({
     final key = useMemoized(GlobalKey<ScrollState>.new);
     final showTop = useState(false);
 
+    void update(ScrollState state, Axis axis) {
+      if (axis == state.axis) showTop.value = state.extentBefore > threshold;
+    }
+
     return Stack(
       alignment: .bottomRight,
       children: [
         ScrollObserver(
-          onScroll: (p) => showTop.value = p.extentBefore > threshold,
-          onDimensions: (p) => showTop.value = p.extentBefore > threshold,
-          child: Scroll(key: key, child: child),
+          onScroll: update,
+          onDimensions: update,
+          child: Scroll(key: key, children: [child]),
         ),
         if (showTop.value)
           Button(onTap: (_) => key.currentState?.scrollToStart(), child: 'Back to top'),
@@ -199,4 +232,4 @@ class const Article({
 
 ## 选择视口 {#input}
 
-[长列表与网格](./virtual) · [双轴滚动](./two-axis) · [多行编辑器](./editor) · [固定表头](./table) · [刷新与翻页](./more)
+[长列表与网格](./virtual) · [溢出与二维拖动](./two-axis) · [多行编辑器](./editor) · [固定表头](./table) · [刷新与翻页](./more)

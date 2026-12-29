@@ -389,7 +389,7 @@ class _IconsState extends State<_Icons> {
                 ),
               );
             }
-            return Scroll(key: _scroll, child: segments);
+            return Scroll(key: _scroll, children: segments);
           },
         ),
       ),

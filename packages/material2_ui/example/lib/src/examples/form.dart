@@ -23,7 +23,7 @@ class _FormExampleState extends State<FormExample> {
     // 窄屏回执位于原视口之外，提交后直接露出实际保存的内容。
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final receipt = _receiptKey.currentContext;
-      if (mounted && receipt != null) ScrollScope.reveal(receipt, alignment: .9);
+      if (mounted && receipt != null) Scroll.reveal(receipt, alignment: .9);
     });
   }
 

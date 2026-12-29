@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
 import 'package:m2_example/src/widgets/demo_code.dart';
-import 'package:material2_ui/material2_ui.dart' show ScrollScope, M2IconButton, M2Button;
+import 'package:material2_ui/material2_ui.dart' show Scroll, M2IconButton, M2Button;
 
 import 'support/gallery_find.dart';
 import 'support/evidence.dart';
@@ -70,19 +70,19 @@ void main() {
       const .new(1268, 684),
     );
     final handle = toggle(entry.path);
-    final page = ScrollScope.maybeOf(tester.element(handle), axis: .vertical)!;
-    final offset = page.pixels;
+    final page = Scroll.maybeOf(tester.element(handle), axis: .vertical)!;
+    final offset = page.offset;
     final extent = page.maxScrollExtent;
     final origin = tester.getTopLeft(handle);
     for (final open in [true, false, true]) {
       await tester.tap(handle);
       await tester.pump();
-      expect(page.pixels, offset);
+      expect(page.offset, offset);
       await tester.pumpAndSettle();
       expect(panel, open ? findsOneWidget : findsNothing);
       // 面板可以延伸到屏幕下方，增长的应是可滚动范围，而不是当前偏移。
       expect(page.maxScrollExtent, open ? greaterThan(extent) : equals(extent));
-      expect(page.pixels, offset);
+      expect(page.offset, offset);
       expect(tester.getTopLeft(handle), origin);
     }
   });
@@ -124,7 +124,7 @@ void main() {
     await tester.pumpAndSettle();
     for (final name in ['switch', 'popup_menu']) {
       final handle = toggle('lib/src/previews/$name.dart');
-      await ScrollScope.reveal(tester.element(handle));
+      await Scroll.reveal(tester.element(handle));
       await tester.pumpAndSettle();
       final anchor = tester.getTopLeft(handle);
       await tester.tap(handle);
@@ -170,7 +170,7 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
     expect(panel, findsNothing);
     final second = toggle('lib/src/examples/button_variants.dart');
-    await ScrollScope.reveal(tester.element(second));
+    await Scroll.reveal(tester.element(second));
     await tester.pumpAndSettle();
     await tester.tap(second);
     await tester.pumpAndSettle();
@@ -250,14 +250,14 @@ void main() {
       scale: 1.65,
     );
     final handle = toggle(entry.path);
-    await ScrollScope.reveal(tester.element(handle));
+    await Scroll.reveal(tester.element(handle));
     await tester.pumpAndSettle();
     await tester.tap(handle);
     await tester.pumpAndSettle();
     final retry = find.byWidgetPredicate((w) => w is M2Button && w.child == '加载失败，重新加载');
     expect(files.reads, isNotEmpty);
     files.fail = false;
-    await ScrollScope.reveal(tester.element(retry));
+    await Scroll.reveal(tester.element(retry));
     await tester.pumpAndSettle();
     await tester.tap(retry);
     await tester.pumpAndSettle();

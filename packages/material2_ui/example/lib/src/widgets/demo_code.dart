@@ -261,8 +261,13 @@ class _DartBody extends StatelessWidget {
     );
     return Scroll(
       primary: false,
-      padding: const EdgeInsets.all(12),
-      child: wrap ? text : Scroll(primary: false, scrollDirection: .horizontal, child: text),
+
+      children: [
+        Padding(
+          padding: const .all(12),
+          child: wrap ? text : Scroll(primary: false, scrollAxis: .horizontal, children: [text]),
+        ),
+      ],
     );
   }
 }

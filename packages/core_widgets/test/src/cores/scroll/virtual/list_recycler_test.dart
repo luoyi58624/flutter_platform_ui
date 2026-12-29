@@ -18,10 +18,10 @@ Widget _app(
 }) => ElTestApp(
   home: Scroll(
     key: controller,
-    scrollDirection: axis,
+    scrollAxis: axis,
     reverse: reverse,
     scrollCacheExtent: .pixels(cache),
-    child: slivers,
+    children: slivers,
   ),
 );
 

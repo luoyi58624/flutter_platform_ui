@@ -1,5 +1,7 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/src/cores/scroll/position.dart' show ScrollHostPosition;
+import 'package:core_widgets/src/cores/scroll/scroll.dart' show ScrollInternals;
 import 'package:flutter/gestures.dart' show PointerScrollEvent;
 import 'package:flutter/services.dart' show SystemChannels;
 import 'package:flutter/widgets.dart' show MouseRegion;
@@ -13,8 +15,9 @@ Widget _app(GlobalKey<ScrollState> controller, {double initialPixels = 0}) => Di
     behavior: ScrollBehavior().copyWith(scrollbars: false, overscroll: false),
     child: Div(
       style: .new(alignment: .center),
-      child: Div(
-        style: .new(width: 300, height: 400),
+      child: SizedBox(
+        width: 300,
+        height: 400,
         child: KeyedSubtree(
           key: ValueKey('smooth-scroll'),
           child: Scroll(
@@ -22,7 +25,7 @@ Widget _app(GlobalKey<ScrollState> controller, {double initialPixels = 0}) => Di
             key: controller,
             scrollbar: const NoScrollbar(),
             physics: .clamp,
-            child: [SizedBox(child: Div(style: .new(height: 1800)))],
+            children: [SizedBox(child: Div(style: .new(height: 1800)))],
           ),
         ),
       ),
@@ -51,7 +54,7 @@ void main() {
           style: .new(height: 400),
           child: Scroll(
             key: outer,
-            child: [
+            children: [
               Div(
                 style: .new(height: 240),
                 child: Scrollable(
@@ -96,7 +99,7 @@ void main() {
   testWidgets('滚轮到位后不再逐帧等待，续滚仍属于同一次活动', (tester) async {
     final controller = GlobalKey<ScrollState>();
     await tester.pumpWidget(_app(controller));
-    final activity = controller.currentState!.position.isScrollingNotifier;
+    final activity = controller.currentState!.isScrolling;
     final changes = <bool>[];
     activity.addListener(() => changes.add(activity.value));
 
@@ -140,7 +143,7 @@ void main() {
           child: Scroll(
             key: controller,
             scrollbar: const NoScrollbar(),
-            child: const [
+            children: const [
               MouseRegion(cursor: SystemMouseCursors.text, child: SizedBox(height: 360)),
               MouseRegion(cursor: SystemMouseCursors.click, child: SizedBox(height: 800)),
             ],
@@ -184,7 +187,7 @@ void main() {
           child: Scroll(
             key: controller,
             scrollbar: const NoScrollbar(),
-            child: [
+            children: [
               VirtualList.builder(
                 itemCount: 100,
                 itemExtent: 40,

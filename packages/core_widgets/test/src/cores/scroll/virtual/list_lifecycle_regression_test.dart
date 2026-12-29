@@ -10,7 +10,7 @@ Widget _host(List<Widget> slivers, {GlobalKey<ScrollState>? controller, double h
     style: .new(alignment: .topLeft),
     child: Div(
       style: .new(width: 300, height: height),
-      child: Scroll(key: controller, scrollCacheExtent: .pixels(0), child: slivers),
+      child: Scroll(key: controller, scrollCacheExtent: .pixels(0), children: slivers),
     ),
   ),
 );
@@ -43,7 +43,6 @@ class _TrackedState extends State<_Tracked> {
 
 void main() {
   testWidgets('jumpToIndex 在 VirtualPadding 内、列表起点未到视口顶端时仍对齐目标', (tester) async {
-    final list = VirtualListController();
     final scroll = GlobalKey<ScrollState>();
     await tester.pumpWidget(
       _host(controller: scroll, [
@@ -52,7 +51,6 @@ void main() {
           padding: .only(top: 50),
           child: VirtualList.recycler(
             itemCount: 100,
-            controller: list,
             itemBuilder: (context, index) => Div(
               style: .new(height: 40),
               child: ValueListenableBuilder<int>(
@@ -66,7 +64,7 @@ void main() {
     );
     expect(scroll.currentState!.offset, 0);
 
-    final done = list.jumpToIndex(20);
+    final done = scroll.currentState!.jumpToIndex(20);
     await tester.pump();
     await tester.pump();
     expect(await done, isTrue);

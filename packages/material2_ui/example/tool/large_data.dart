@@ -158,9 +158,10 @@ class _Run {
         table.selectedRowKeys = [key];
       }
     } else if (isTree) {
-      final offset = key == _count - 1 ? tree.verticalController.position.maxScrollExtent : key * 48.0;
-      tree.verticalController.jumpTo(offset);
-      if (tree.verticalController.offset == offset) revealed++;
+      final scroll = tree.scrollState!;
+      final offset = key == _count - 1 ? scroll.maxScrollExtent : key * 48.0;
+      scroll.jumpTo(offset);
+      if (scroll.offset == offset) revealed++;
     } else {
       unawaited(
         table.scrollTo(key).then((ok) {

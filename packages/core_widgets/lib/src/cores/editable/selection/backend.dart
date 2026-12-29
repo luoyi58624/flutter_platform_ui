@@ -73,7 +73,7 @@ final class _EditableSelectionBackend implements SelectionBackend {
     final layout = state._editableLayout;
     if (layout == null) return const [];
     // 纵向视口位于编辑布局内部，祖先链无法发现它，需要单独监听正文偏移。
-    return [state._vertical, ...selectionScrollDependencies(layout)];
+    return [?state.scrollState?.offsetListenable, ...selectionScrollDependencies(layout)];
   }
 
   _EditableSelectionPosition _position(TextPosition position, {Offset? globalPosition}) => _EditableSelectionPosition(
@@ -274,19 +274,20 @@ final class _EditableSelectionBackend implements SelectionBackend {
   }
 
   @override
-  List<SelectionScrollTarget> scrollTargets(SelectionHit? origin) => [
-    SelectionScrollTarget.controller(
-      controller: state._vertical,
-      renderBox: () => state._editableLayout,
-      viewportRect: (box) => (box as RenderEditableLayout).viewportRect,
-    ),
-    if (!state.softWrap)
-      SelectionScrollTarget.controller(
-        controller: state._horizontal,
-        renderBox: () => state._editableLayout,
-        viewportRect: (box) => (box as RenderEditableLayout).viewportRect,
-      ),
-  ];
+  List<SelectionScrollTarget> scrollTargets(SelectionHit? origin) {
+    final scroll = state.scrollState;
+    if (scroll == null) return const [];
+    return [
+      for (final axis in Axis.values)
+        if (scroll.axisDirectionOf(axis) != null)
+          .scroll(
+            state: scroll,
+            axis: axis,
+            renderBox: () => state._editableLayout,
+            viewportRect: (box) => (box as RenderEditableLayout).viewportRect,
+          ),
+    ];
+  }
 
   // 精确指针拖选已经隐藏触摸控件。保持之前的滚动监听，松手时再校准附属层。
   bool get _preciseDragWithoutChrome =>

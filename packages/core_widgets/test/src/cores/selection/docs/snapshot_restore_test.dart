@@ -34,7 +34,7 @@ void main() {
               onSelectionChanged: changes.add,
               child: Scroll(
                 key: scroll,
-                child: [
+                children: [
                   ValueListenableBuilder<double>(
                     valueListenable: inset,
                     builder: (context, top, child) => Div(

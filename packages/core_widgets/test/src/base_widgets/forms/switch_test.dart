@@ -365,7 +365,7 @@ void main() {
     Widget host(bool disabled) => ElTestApp(
       home: Scroll(
         key: scroll,
-        child: [
+        children: [
           Center(
             child: Switch(
               disabled: disabled,

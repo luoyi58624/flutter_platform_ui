@@ -201,11 +201,15 @@ class _RunState extends State<RunApp> {
                 ),
               );
               if (box.maxHeight < 56 * scale + 22) {
-                return Scroll(child: Column(children: [body, actions]));
+                return Scroll(
+                  children: [
+                    Column(children: [body, actions]),
+                  ],
+                );
               }
               return Column(
                 children: [
-                  Expanded(child: Scroll(child: body)),
+                  Expanded(child: Scroll(children: [body])),
                   actions,
                 ],
               );

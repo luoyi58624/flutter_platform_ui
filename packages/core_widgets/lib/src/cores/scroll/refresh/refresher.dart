@@ -1,6 +1,6 @@
 part of '../scroll.dart';
 
-/// 为每个列表创建独立刷新器。由 [Scroll] 调用时，可通过 [ScrollScope.maybeOf] 读取本层滚动位置。
+/// 为每个列表创建独立刷新器。由 [Scroll] 调用时，可通过 [Scroll.maybeOf] 读取本层滚动位置。
 typedef RefresherBuilder = Refresher Function(BuildContext context);
 
 /// 下拉刷新状态；未激活时使用 null。

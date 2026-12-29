@@ -34,12 +34,14 @@ void main() {
             child: Scroll(
               key: controller,
               scrollbar: const .new(alwaysVisible: true),
-              child: SizedBox(
-                height: 1000,
-                child: Div(
-                  event: .new(cursor: SystemMouseCursors.click, onPointerEnter: (_) => enters++),
+              children: [
+                SizedBox(
+                  height: 1000,
+                  child: Div(
+                    event: .new(cursor: SystemMouseCursors.click, onPointerEnter: (_) => enters++),
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
           SizedBox(
@@ -77,7 +79,7 @@ void main() {
       Scroll(
         key: outer,
         scrollbar: const NoScrollbar(),
-        child: [
+        children: [
           SizedBox(
             height: 200,
             child: Div(
@@ -85,7 +87,7 @@ void main() {
               child: Scroll(
                 key: inner,
                 scrollbar: const .new(alwaysVisible: true),
-                child: const SizedBox(height: 1000),
+                children: [const SizedBox(height: 1000)],
               ),
             ),
           ),
@@ -118,10 +120,12 @@ void main() {
       Scroll(
         key: controller,
         scrollbar: config,
-        child: SizedBox(
-          height: 1000,
-          child: Div(event: .new(onTap: (_) => taps++)),
-        ),
+        children: [
+          SizedBox(
+            height: 1000,
+            child: Div(event: .new(onTap: (_) => taps++)),
+          ),
+        ],
       ),
     );
     await show(const .new(activeThickness: 10));

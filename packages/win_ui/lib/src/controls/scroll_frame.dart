@@ -3,7 +3,7 @@ import 'dart:math' as math;
 
 import 'package:core_widgets/cores.dart'
     as core
-    show Div, Positioned, ScrollHostPosition, ScrollObserver, ScrollScope, Scrollbar, Stack;
+    show Div, Positioned, Scroll, ScrollObserver, ScrollState, Scrollbar, Stack;
 import 'package:flutter/gestures.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 
@@ -40,7 +40,12 @@ class const WinScrollFrame({
 }
 
 class _Link {
-  core.ScrollHostPosition? position;
+  _Link(this.axis);
+
+  final Axis axis;
+  core.ScrollState? state;
+  AxisDirection? direction;
+  Axis? mainAxis;
   bool visible = false;
   _Rail? _rail;
 
@@ -48,23 +53,22 @@ class _Link {
   /// 滚动、对比度、缩放和轨道尺寸分别由通知、继承依赖和布局约束更新。
   Widget rail(double step) {
     final previous = _rail;
-    if (previous != null && previous.step == step && previous.key == ObjectKey(position)) return previous;
-    return _rail = _Rail(key: ObjectKey(position), link: this, step: step);
+    final key = ValueKey((state, direction, mainAxis));
+    if (previous != null && previous.step == step && previous.key == key) return previous;
+    return _rail = _Rail(key: key, link: this, step: step);
   }
 
-  bool get attached => position?.alive ?? false;
+  bool get attached => state?.mounted == true && state!.axisDirectionOf(axis) != null;
   double get overflow {
-    final p = position;
-    if (!attached || p == null || !p.hasDimensions || p.viewportDimension <= 0) {
-      return 0;
-    }
-    final range = p.maxScrollExtent - p.minScrollExtent;
+    final metrics = state?.dimensionsOf(axis);
+    if (metrics == null || metrics.viewport <= 0) return 0;
+    final range = metrics.max - metrics.min;
     return range.isFinite ? range : 0;
   }
 }
 
 class _FrameState extends State<WinScrollFrame> {
-  final _x = _Link(), _y = _Link();
+  final _x = _Link(.horizontal), _y = _Link(.vertical);
   double _bar = WinScrollFrame.thickness;
 
   /// 两条轨道可能互相挤出溢出。先计算还原两条轨道后的结果，再将必须保留的一侧计入另一轴。
@@ -84,12 +88,17 @@ class _FrameState extends State<WinScrollFrame> {
     });
   }
 
-  void _route(core.ScrollHostPosition position) {
-    if (!mounted || !position.alive) return;
-    final link = position.axis == .vertical ? _y : _x;
-    if (link.position != position) {
+  /// 两个方向共享同一份 State，分别跟踪轨道，换轴或反向后按新方向重建。
+  void _route(core.ScrollState state, Axis axis) {
+    if (!mounted || !state.mounted) return;
+    final link = axis == .vertical ? _y : _x;
+    final direction = state.axisDirectionOf(axis);
+    // 横纵主副轴互换时，物理方向可能不变，但两个滑块都必须重新绑定。
+    if (link.state != state || link.direction != direction || link.mainAxis != state.axis) {
       link._rail = null;
-      link.position = position;
+      link.state = state;
+      link.direction = direction;
+      link.mainAxis = state.axis;
       if (link.visible) setState(() {});
     }
     _sync();
@@ -129,7 +138,7 @@ class _FrameState extends State<WinScrollFrame> {
         Padding(
           padding: .only(right: v ? _bar : 0, bottom: h ? _bar : 0),
           child: FrameScope(
-            outer: core.ScrollScope.maybeOf(context),
+            outer: core.Scroll.maybeOf(context),
             child: core.ScrollObserver(onDimensions: _route, child: widget.child),
           ),
         ),
@@ -168,8 +177,8 @@ class const _Rail({super.key, required final _Link link, required final double s
     final skin = ControlSkin.of(context);
     final dark = skin.dark;
     final ratio = MediaQuery.devicePixelRatioOf(context);
-    final position = link.position!;
-    final axis = position.axis;
+    final state = link.state!;
+    final axis = link.axis;
     final vertical = axis == Axis.vertical;
     return LayoutBuilder(
       builder: (context, limits) {
@@ -193,7 +202,7 @@ class const _Rail({super.key, required final _Link link, required final double s
           child: core.Stack(
             fit: StackFit.expand,
             children: [
-              rail.build(context, const SizedBox.expand(), position.driver, position.axisDirection),
+              rail.build(context, const SizedBox.expand(), state, axis),
               for (final first in [true, false])
                 core.Positioned(
                   top: vertical && !first ? null : 0,
@@ -215,19 +224,8 @@ class const _Rail({super.key, required final _Link link, required final double s
             behavior: .translucent,
             onPointerSignal: (event) {
               final input = event.pointerEvent;
-              if (input is! PointerScrollEvent ||
-                  input.scrollDelta.dx != 0 ||
-                  event.defaultPrevented ||
-                  !position.alive ||
-                  !position.acceptsInput) {
-                return;
-              }
-              final delta = event.remainingDelta.dy;
-              if (!delta.isFinite || delta == 0) return;
-              final amount = axisDirectionIsReversed(position.axisDirection) ? -delta : delta;
-              if ((amount < 0 ? position.extentBefore : position.extentAfter) <= .01) return;
-              event.consumePrimaryDelta(.vertical, delta);
-              position.pointerScroll(amount);
+              if (input is! PointerScrollEvent || input.scrollDelta.dx != 0 || event.defaultPrevented) return;
+              state.handlePointerSignal(axis, input, event, verticalAsHorizontal: true);
             },
           ),
           child: surface,
@@ -264,10 +262,20 @@ class _StepState extends State<_StepButton> {
 
   void _step() {
     if (!widget.link.attached) return;
-    final p = widget.link.position!;
-    final forward = widget.first == axisDirectionIsReversed(p.axisDirection);
-    final target = (p.pixels + (forward ? widget.step : -widget.step)).clamp(p.minScrollExtent, p.maxScrollExtent);
-    if (target != p.pixels) p.jumpTo(target);
+    final state = widget.link.state!;
+    final axis = widget.axis;
+    final metrics = state.dimensionsOf(axis);
+    final direction = state.axisDirectionOf(axis);
+    if (metrics == null || direction == null) return;
+    final forward = widget.first == axisDirectionIsReversed(direction);
+    final pixels = axis == .vertical ? state.offset2D.dy : state.offset2D.dx;
+    final target = (pixels + (forward ? widget.step : -widget.step)).clamp(metrics.min, metrics.max);
+    if (target == pixels) return;
+    if (axis == .vertical) {
+      state.scrollTo(y: target);
+    } else {
+      state.scrollTo(x: target);
+    }
   }
 
   void _press(PointerDownEvent e) {
@@ -311,7 +319,8 @@ class _StepState extends State<_StepButton> {
         onPointerDown: (e) => _press(e.pointerEvent as PointerDownEvent),
         onPointerUp: (e) => _stop(e.pointerEvent),
         onPointerCancel: _stop,
-        onPointerSignal: (e) => widget.link.position?.handlePointerSignal(e.pointerEvent as PointerSignalEvent, e),
+        onPointerSignal: (e) =>
+            widget.link.state?.handlePointerSignal(widget.axis, e.pointerEvent as PointerSignalEvent, e),
       ),
       child: CustomPaint(painter: _Arrow(skin, ratio, widget.axis, widget.first, _phase)),
     );

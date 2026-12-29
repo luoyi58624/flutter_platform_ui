@@ -2,7 +2,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
-import 'package:material2_ui/material2_ui.dart' show ScrollScope, Div, M2TagGroup;
+import 'package:material2_ui/material2_ui.dart' show Scroll, Div, M2TagGroup;
 
 import 'support/gallery_find.dart';
 import 'support/evidence.dart';
@@ -37,7 +37,7 @@ void main() {
       expect(candidates.value, ['苏州', '宁波', '无锡']);
       expect(GalleryFind.text('暂无匹配，请调整偏好'), findsOneWidget);
       await Evidence.save(t, root, compact ? 'm2-tag-filtered-rtl' : 'm2-tag-filtered');
-      await ScrollScope.reveal(t.element(reset));
+      await Scroll.reveal(t.element(reset));
       await t.pumpAndSettle();
       await t.tap(reset);
       await t.pumpAndSettle();

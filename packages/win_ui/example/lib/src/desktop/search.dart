@@ -198,47 +198,52 @@ class _SearchState extends State<DesktopSearch> {
     return Div(
       style: .new(bgColor: p.shellInk.withValues(alpha: .06)),
       child: Scroll(
-        padding: const EdgeInsets.symmetric(vertical: 28),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(child: result.icon(54)),
-            const SizedBox(height: 15),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 13),
-              child: Text(result.title, style: .new(fontSize: 19, textAlign: .center)),
+        children: [
+          Padding(
+            padding: const .symmetric(vertical: 28),
+            child: Column(
+              crossAxisAlignment: .stretch,
+              children: [
+                Center(child: result.icon(54)),
+                const SizedBox(height: 15),
+                Padding(
+                  padding: const .symmetric(horizontal: 13),
+                  child: Text(result.title, style: .new(fontSize: 19, textAlign: .center)),
+                ),
+                const SizedBox(height: 4),
+                Padding(
+                  padding: const .symmetric(horizontal: 13),
+                  child: Text(
+                    result.file?.path ?? result.subtitle,
+                    style: .new(fontSize: 12, color: p.shellInk.withValues(alpha: .7), textAlign: .center),
+                  ),
+                ),
+                Padding(
+                  padding: const .fromLTRB(15, 25, 15, 8),
+                  child: Div(
+                    style: .new(bgColor: p.shellInk.withValues(alpha: .16)),
+                    child: const SizedBox(height: 1),
+                  ),
+                ),
+                action(.share, '打开', result.launch),
+                if (result.app case final app?) ...[
+                  action(
+                    p.pinnedStart.contains(app) ? .unpin : .pin,
+                    p.pinnedStart.contains(app) ? '从“开始”屏幕取消固定' : '固定到“开始”屏幕',
+                    () => p.pinTile(app, !p.pinnedStart.contains(app)),
+                  ),
+                  action(
+                    p.pinnedTasks.contains(app) ? .unpin : .pin,
+                    p.pinnedTasks.contains(app) ? '从任务栏取消固定' : '固定到任务栏',
+                    () => p.pinTask(app, !p.pinnedTasks.contains(app)),
+                  ),
+                ],
+                if (result.file?.parent case final parent?)
+                  action(.folder, '打开文件所在的位置', () => session.openEntry(parent)),
+              ],
             ),
-            const SizedBox(height: 4),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 13),
-              child: Text(
-                result.file?.path ?? result.subtitle,
-                style: .new(fontSize: 12, color: p.shellInk.withValues(alpha: .7), textAlign: .center),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(15, 25, 15, 8),
-              child: Div(
-                style: .new(bgColor: p.shellInk.withValues(alpha: .16)),
-                child: const SizedBox(height: 1),
-              ),
-            ),
-            action(.share, '打开', result.launch),
-            if (result.app case final app?) ...[
-              action(
-                p.pinnedStart.contains(app) ? .unpin : .pin,
-                p.pinnedStart.contains(app) ? '从“开始”屏幕取消固定' : '固定到“开始”屏幕',
-                () => p.pinTile(app, !p.pinnedStart.contains(app)),
-              ),
-              action(
-                p.pinnedTasks.contains(app) ? .unpin : .pin,
-                p.pinnedTasks.contains(app) ? '从任务栏取消固定' : '固定到任务栏',
-                () => p.pinTask(app, !p.pinnedTasks.contains(app)),
-              ),
-            ],
-            if (result.file?.parent case final parent?) action(.folder, '打开文件所在的位置', () => session.openEntry(parent)),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -314,7 +319,7 @@ class _SearchState extends State<DesktopSearch> {
                                 ? const Padding(padding: EdgeInsets.all(16), child: Text('没有找到匹配的结果。'))
                                 : Scroll(
                                     key: _scroll,
-                                    child: [
+                                    children: [
                                       VirtualList.builder(
                                         itemCount: _results.length,
                                         itemExtent: 56,

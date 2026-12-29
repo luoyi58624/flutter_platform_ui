@@ -247,7 +247,7 @@ ElTestPortalState _showVirtualPopover(
           key: scrollController,
           scrollCacheExtent: .pixels(0),
           physics: .clamp,
-          child: [
+          children: [
             VirtualList.builder(
               itemCount: 40,
               itemBuilder: (context, index) => Div(

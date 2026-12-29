@@ -16,9 +16,9 @@ class _GalleryState extends State<_Gallery> {
   Widget build(BuildContext context) {
     final color = _colors[_choice]!;
     return Scroll(
-      padding: const EdgeInsets.all(16),
+      builder: (context, viewport) => Padding(padding: const .all(16), child: viewport),
       spacing: 12,
-      child: [
+      children: [
         Div(
           style: Style(padding: const EdgeInsets.all(18), bgColor: color),
           child: Column(
@@ -100,7 +100,7 @@ class _LibraryPageState extends State<_LibraryPage> {
     ],
     _project
         ? Scroll(
-            child: [
+            children: [
               _heading('base_widgets  /  example', detail: 'Flutter  ·  Windows 桌面示例'),
               for (final (file, app) in const [
                 ('main.dart', _Entry.code),
@@ -112,8 +112,8 @@ class _LibraryPageState extends State<_LibraryPage> {
             ],
           )
         : Scroll(
-            padding: const EdgeInsets.all(18),
-            child: [
+            builder: (context, viewport) => Padding(padding: const .all(18), child: viewport),
+            children: [
               Div(
                 style: const Style(height: 104, alignment: .center),
                 child: widget.entry.icon(66),
@@ -134,7 +134,7 @@ class _Activity extends StatelessWidget {
   Widget build(BuildContext context) {
     if (entry == _Entry.defender) {
       return Scroll(
-        child: [
+        children: [
           _heading('应用权限', detail: '此页面仅列出示例桌面使用的权限，无法检测系统安全状态。'),
           for (final (name, detail) in const [
             ('文件', '文档仅在内存中编辑，不写入系统目录。'),
@@ -149,7 +149,7 @@ class _Activity extends StatelessWidget {
     return ListenableBuilder(
       listenable: apps.windows,
       builder: (context, _) => Scroll(
-        child: [
+        children: [
           _heading('最近启动', detail: '当前会话的应用库'),
           for (final w in apps.windows.windows.toList().reversed)
             if (w.id != entry) _appRow(w.id as _Entry, w.activate, subtitle: w.minimized ? '已最小化' : '正在运行'),

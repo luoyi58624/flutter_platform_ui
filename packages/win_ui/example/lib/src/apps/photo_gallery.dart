@@ -233,34 +233,38 @@ extension _Gallery on _Photos {
           child: items.isEmpty
               ? Center(
                   child: Scroll(
-                    padding: const EdgeInsets.all(20),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        WinIcon(section == .favorites ? .favorite : .picture, size: 44, color: muted),
-                        const SizedBox(height: 14),
-                        Text(
-                          query.value.isNotEmpty
-                              ? '找不到匹配的照片'
-                              : section == .favorites
-                              ? '将喜欢的照片添加到收藏夹'
-                              : '这里还没有照片',
-                          style: .new(textAlign: .center),
+                    children: [
+                      Padding(
+                        padding: const .all(20),
+                        child: Column(
+                          mainAxisSize: .min,
+                          children: [
+                            WinIcon(section == .favorites ? .favorite : .picture, size: 44, color: muted),
+                            const SizedBox(height: 14),
+                            Text(
+                              query.value.isNotEmpty
+                                  ? '找不到匹配的照片'
+                                  : section == .favorites
+                                  ? '将喜欢的照片添加到收藏夹'
+                                  : '这里还没有照片',
+                              style: .new(textAlign: .center),
+                            ),
+                            const SizedBox(height: 14),
+                            WinHyperlink(
+                              query.value.isNotEmpty ? '清除搜索' : '打开文件',
+                              onPressed: query.value.isNotEmpty ? () => _search(false) : _open,
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 14),
-                        WinHyperlink(
-                          query.value.isNotEmpty ? '清除搜索' : '打开文件',
-                          onPressed: query.value.isNotEmpty ? () => _search(false) : _open,
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 )
               : KeyedSubtree(
                   key: PageStorageKey((instance.pid, section, folder?.id, searching)),
                   child: Scroll(
                     key: scroll,
-                    child: [
+                    children: [
                       Padding(
                         padding: .fromLTRB(inset, 21, inset, 15),
                         child: Wrap(

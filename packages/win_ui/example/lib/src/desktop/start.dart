@@ -51,7 +51,7 @@ class _StartMenuState extends State<StartMenu> {
   void _reveal(GlobalKey? key) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || key?.currentContext == null) return;
-      ScrollScope.reveal(
+      Scroll.reveal(
         key!.currentContext!,
         alignment: 0,
         duration: prefs.animations ? const Duration(milliseconds: 110) : Duration.zero,
@@ -205,7 +205,7 @@ class _StartMenuState extends State<StartMenu> {
   Widget _indexView() {
     final letters = ['&', '#', ...List.generate(26, (i) => String.fromCharCode(65 + i))];
     return Scroll(
-      child: [
+      children: [
         VirtualPadding(
           padding: const .symmetric(horizontal: 5, vertical: 16),
           child: VirtualGrid(
@@ -289,19 +289,24 @@ class _StartMenuState extends State<StartMenu> {
               offstage: _letters,
               child: Scroll(
                 key: _scroll,
-                padding: EdgeInsets.fromLTRB(0, full && box.maxHeight > 460 ? 60 : 8, 5, 14),
-                child: Row(
-                  mainAxisAlignment: .center,
-                  crossAxisAlignment: .start,
-                  spacing: 22,
-                  children: [
-                    for (final column in columns)
-                      SizedBox(
-                        width: width,
-                        child: Column(crossAxisAlignment: .stretch, children: column),
-                      ),
-                  ],
-                ),
+
+                children: [
+                  Padding(
+                    padding: .fromLTRB(0, full && box.maxHeight > 460 ? 60 : 8, 5, 14),
+                    child: Row(
+                      mainAxisAlignment: .center,
+                      crossAxisAlignment: .start,
+                      spacing: 22,
+                      children: [
+                        for (final column in columns)
+                          SizedBox(
+                            width: width,
+                            child: Column(crossAxisAlignment: .stretch, children: column),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
             if (_letters)

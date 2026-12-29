@@ -6,7 +6,7 @@ import 'package:core_widgets/cores.dart' show Text;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
-import 'package:material2_ui/material2_ui.dart' show ScrollScope, M2Slider;
+import 'package:material2_ui/material2_ui.dart' show Scroll, M2Slider;
 
 import 'support/gallery_find.dart';
 import 'support/evidence.dart';
@@ -85,7 +85,7 @@ void main() {
       expect(speed.value, 1.5);
       expect(GalleryFind.text('播放时长 2:20'), findsOneWidget);
       expect(range.value, [30, 240]);
-      await ScrollScope.reveal(tester.element(reset));
+      await Scroll.reveal(tester.element(reset));
       await tester.pumpAndSettle();
       await tester.tap(reset);
       await tester.pumpAndSettle();

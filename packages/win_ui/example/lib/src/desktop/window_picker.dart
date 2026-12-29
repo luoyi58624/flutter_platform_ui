@@ -268,7 +268,7 @@ class DesktopWindowPickerState extends State<DesktopWindowPicker> with WidgetsBi
       child: Scroll(
         key: _scroll,
         primary: false,
-        child: [
+        children: [
           VirtualList.builder(
             itemCount: rows,
             itemBuilder: (context, row) => Padding(

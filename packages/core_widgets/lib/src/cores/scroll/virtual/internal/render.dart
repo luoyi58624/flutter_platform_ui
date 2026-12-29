@@ -8,8 +8,7 @@ import 'package:flutter/scheduler.dart';
 import '../../position.dart';
 import 'child_source.dart';
 import 'layout.dart';
-
-part 'controller.dart';
+import 'rows.dart' show RowSpec;
 
 /// 条目共享的重绘和语义边界，停放时解除图层挂接。
 class ItemRenderBoundary extends RenderRepaintBoundary {
@@ -102,11 +101,8 @@ class RenderVirtualItems extends RenderBox
   // 惯性与滚轮至少预留半份缓存；程序定位和小缓存仍按原始边界处理。
   double get _slack {
     final c = constraints;
-    return switch (c.position.motion) {
-      .drag => math.max(0, c.cache - c.viewportMainAxisExtent / 8),
-      .fling || .wheel => c.cache / 2,
-      _ => 0,
-    };
+    if (c.position.isDirectDrag) return math.max(0, c.cache - c.viewportMainAxisExtent / 8);
+    return c.position.isFlinging || c.position.isWheeling ? c.cache / 2 : 0;
   }
 
   double _start(double pixels) => math.max(0, pixels - constraints.cache + _bias);
@@ -135,7 +131,11 @@ class RenderVirtualItems extends RenderBox
   bool _unmeasured = true;
   AxisDirection? _mountedCrossAxisDirection;
   int _semanticsGeneration = -1;
-  VirtualListController? _controller;
+
+  /// 对应 VirtualList 自身的 key，不是条目的 key 或外围留白的 key。
+  Key? listKey;
+  int rowStride = 1;
+  bool get isLazyList => lazy && _spec is RowSpec && (_spec as RowSpec).tracks == null;
   _Reveal? _reveal;
   // 上次布局后的条目增删，按通知顺序记录 (起点, 增量)。
   final List<(int, int)> _shifts = [];
@@ -177,15 +177,6 @@ class RenderVirtualItems extends RenderBox
     markNeedsLayout();
   }
 
-  set controller(VirtualListController? value) {
-    if (identical(_controller, value)) return;
-    _cancelReveal();
-    final previous = _controller;
-    if (previous != null && identical(previous._items, this)) previous._items = null;
-    _controller = value;
-    value?._items = this;
-  }
-
   // 常驻内容滚动时不重排子项，独立图层让滚动只移动合成结果。
   @override
   bool get isRepaintBoundary => source.mountsAll;
@@ -211,21 +202,21 @@ class RenderVirtualItems extends RenderBox
 
   @override
   void dispose() {
-    controller = null;
     _cancelReveal();
     super.dispose();
   }
 
-  // ---- 控制器通道 ----
+  // ---- 由所属 ScrollState 发送的行命令 ----
 
   ScrollHostPosition? get _position => hasSize ? constraints.position : null;
 
-  Future<bool> _revealIndex(int index, double alignment) {
+  /// 按业务行号定位，跳过 separated 的分隔项。
+  Future<bool> revealIndex(int index, double alignment) {
     // 新请求覆盖尚未执行的旧请求，旧请求按未完成返回。
     _cancelReveal();
     final position = _position;
     position?.stop();
-    final request = _reveal = _Reveal(index, alignment);
+    final request = _reveal = _Reveal(index * rowStride, alignment);
     // 定位是一次跳转：先停下惯性、平滑滚轮等进行中的活动。
     position?.cancelRowRequest = _cancelReveal;
     scheduleLayoutCallback();
@@ -238,8 +229,9 @@ class RenderVirtualItems extends RenderBox
     if (_position?.cancelRowRequest == _cancelReveal) _position?.cancelRowRequest = null;
   }
 
-  void _shift(int index, int delta) {
-    _shifts.add((index, delta));
+  /// 记录增删对布局槽位的影响，统一在下一轮布局中恢复锚点。
+  void shift(int index, int delta) {
+    _shifts.add((index * rowStride, delta * rowStride));
     scheduleLayoutCallback();
   }
 
@@ -258,7 +250,16 @@ class RenderVirtualItems extends RenderBox
 
   // ---- 布局 ----
 
-  double _mainOf(RenderBox child) => constraints.axis == .vertical ? child.size.height : child.size.width;
+  // 跨窗口保留已测行的最大值，不为求交叉轴行程额外构建任何行。
+  double _measuredCross = 0;
+
+  double _mainOf(RenderBox child) {
+    final vertical = constraints.axis == .vertical;
+    if (constraints.allowCrossOverflow) {
+      _measuredCross = math.max(_measuredCross, vertical ? child.size.width : child.size.height);
+    }
+    return vertical ? child.size.height : child.size.width;
+  }
 
   /// 上一轮已定位、仍与视口相交的首个条目：(序号, 相对视口起点的位置)。
   (int, double)? _visibleAnchor(int count) {
@@ -285,7 +286,7 @@ class RenderVirtualItems extends RenderBox
   }
 
   void _resize(double total) {
-    final cross = constraints.crossAxisExtent;
+    final cross = math.max(constraints.crossAxisExtent, _measuredCross);
     size = constraints.axis == .vertical ? Size(cross, total) : Size(total, cross);
   }
 
@@ -304,6 +305,8 @@ class RenderVirtualItems extends RenderBox
     final sliding =
         _shifts.isEmpty &&
         _reveal == null &&
+        // 远跳的校准帧要先确定目标锚点，不能让滑窗快路先改动它之前的估值。
+        constraints.position.cancelRowRequest == null &&
         !source.mountsAll &&
         !reordered &&
         _semanticsGeneration == source.generation &&
@@ -320,6 +323,7 @@ class RenderVirtualItems extends RenderBox
       _shifts.clear();
     }
     final reset = layout.sync(count, constraints, force: reordered);
+    if (reset || _contentDirty) _measuredCross = 0;
     if (reset) _unmeasured = true;
     _bias = sliding && !reset && _window.isNotEmpty && _selectionObservers?.isNotEmpty != true
         ? (_bias + _previousPixels - constraints.localPixels).clamp(-_slack, _slack)
@@ -627,10 +631,24 @@ class RenderVirtualItems extends RenderBox
   }
 
   // 位置按当前约束即时换算，滚动不需要逐项改写 parentData。
-  Offset _paintOffsetOf(VirtualItemParentData data) {
+  Offset _paintOffsetOf(RenderBox child) {
+    final data = child.parentData! as VirtualItemParentData;
     final logical = data.layoutOffset;
     final main = axisDirectionIsReversed(constraints.axisDirection) ? _layout.total - logical - data.extent : logical;
-    return constraints.axis == .vertical ? .new(data.crossAxisOffset, main) : .new(main, data.crossAxisOffset);
+    // 跨窗测到更宽的行时，只调整绘制、命中与语义投影，不逐行重排。
+    final vertical = constraints.axis == .vertical;
+    var cross = data.crossAxisOffset;
+    final spec = _spec;
+    if (constraints.allowCrossOverflow &&
+        spec is RowSpec &&
+        spec.tracks == null &&
+        (spec.center || constraints.crossAxisDirection == .left)) {
+      final extent = vertical ? size.width : size.height;
+      final item = vertical ? child.size.width : child.size.height;
+      final extra = extent - math.max(constraints.crossAxisExtent, item);
+      cross += spec.center ? extra / 2 : extra;
+    }
+    return vertical ? .new(cross, main) : .new(main, cross);
   }
 
   @override
@@ -650,7 +668,7 @@ class RenderVirtualItems extends RenderBox
       final visible = paintsChild(child);
       if (child is ItemRenderBoundary) child.visible = visible;
       if (visible) {
-        context.paintChild(child, offset + _paintOffsetOf(child.parentData! as VirtualItemParentData));
+        context.paintChild(child, offset + _paintOffsetOf(child));
       }
     }
   }
@@ -662,7 +680,7 @@ class RenderVirtualItems extends RenderBox
       if (child != null &&
           paintsChild(child) &&
           result.addWithPaintOffset(
-            offset: _paintOffsetOf(child.parentData! as VirtualItemParentData),
+            offset: _paintOffsetOf(child),
             position: position,
             hitTest: (result, point) => child.hitTest(result, position: point),
           )) {
@@ -677,7 +695,7 @@ class RenderVirtualItems extends RenderBox
     final data = child.parentData! as VirtualItemParentData;
     // 常驻和活跃子项保留真实变换，离屏时 ensureVisible 与选区自动滚动仍需要它；停放子项不参与坐标换算。
     if (data.active && hasSize) {
-      final offset = _paintOffsetOf(data);
+      final offset = _paintOffsetOf(child);
       transform.translateByDouble(offset.dx, offset.dy, 0, 1);
     } else {
       transform.setZero();

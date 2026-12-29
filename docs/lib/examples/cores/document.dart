@@ -33,7 +33,7 @@ class const DocumentExample({super.key}) extends HookWidget {
             controller: selection,
             clearOnTapOutside: false,
             child: Scroll(
-              child: [
+              children: [
                 VirtualList.builder(
                   itemCount: 120,
                   itemBuilder: (_, index) => Div(

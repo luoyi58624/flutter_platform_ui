@@ -19,7 +19,7 @@ class WheelCase {
 
   final String scene;
   final int viewId;
-  late core.ScrollHostPosition position;
+  late core.ScrollState scroll;
   late final _table = base.TableController(
     rowKey: 'name',
     columns: const [
@@ -51,13 +51,13 @@ class WheelCase {
         width: 640,
         height: 512,
         child: core.ScrollObserver(
-          onDimensions: (p) {
-            if (p.axis == .vertical) position = p;
+          onDimensions: (state, axis) {
+            if (axis == .vertical) scroll = state;
           },
           child: switch (scene) {
             'list' => core.Scroll(
               scrollbar: const core.NoScrollbar(),
-              child: [
+              children: [
                 for (var i = 0; i < count; i++)
                   core.Div(
                     style: const .new(height: 24, onHover: hover),

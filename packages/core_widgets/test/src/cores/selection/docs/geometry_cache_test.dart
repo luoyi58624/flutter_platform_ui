@@ -113,7 +113,7 @@ void main() {
               controller: controller,
               child: Scroll(
                 key: scrollController,
-                child: const [
+                children: const [
                   Div(child: 'row 0 selectable text content'),
                   Div(child: 'row 1 selectable text content'),
                   Div(child: 'row 2 selectable text content'),
@@ -165,7 +165,7 @@ void main() {
             child: DocsSelection(
               child: Scroll(
                 key: controller,
-                child: [
+                children: [
                   for (var row = 0; row < 40; row++)
                     Div(
                       key: ValueKey('scroll-contract-row-$row'),
@@ -207,7 +207,7 @@ void main() {
             child: DocsSelection(
               child: Scroll(
                 key: controller,
-                child: const [
+                children: const [
                   Div(
                     key: ValueKey('continuous-text-contract'),
                     style: Style(fontSize: 14, lineHeight: 1.5),

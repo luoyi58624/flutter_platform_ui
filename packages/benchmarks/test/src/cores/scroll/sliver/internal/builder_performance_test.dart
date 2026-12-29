@@ -129,7 +129,7 @@ void main() {
                 ? Scroll(
                     key: driver,
                     scrollCacheExtent: const .pixels(250),
-                    child: [_TimedSliver(work, child: sliver)],
+                    children: [_TimedSliver(work, child: sliver)],
                   )
                 : CustomScrollView(
                     controller: controller,

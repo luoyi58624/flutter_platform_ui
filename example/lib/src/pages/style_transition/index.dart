@@ -35,36 +35,45 @@ class _StyleTransitionPageState extends State<StyleTransitionPage> {
       child: SizedBox(
         width: 560,
         child: Scroll(
-          padding: const .all(24),
-          child: Column(
-            crossAxisAlignment: .stretch,
-            spacing: 16,
-            children: [
-              const Div(style: _Styles.heading, child: '弹窗与浮层'),
-              const Div(style: _Styles.hint, child: '普通弹窗原地淡出，Element 弹窗向上淡出。色块直接插入 Overlay，点击色块即可移除。'),
-              Wrap(
-                spacing: 12,
-                runSpacing: 12,
+          children: [
+            Padding(
+              padding: const .all(24),
+              child: Column(
+                crossAxisAlignment: .stretch,
+                spacing: 16,
                 children: [
-                  Button(style: _Styles.primary, disabled: _block != null, onTap: (_) => _showDialog(), child: '打开弹窗'),
-                  Button(
-                    style: _Styles.primary,
-                    disabled: _block != null,
-                    onTap: (_) => _showElementDialog(),
-                    child: 'Element 弹窗',
+                  const Div(style: _Styles.heading, child: '弹窗与浮层'),
+                  const Div(style: _Styles.hint, child: '普通弹窗原地淡出，Element 弹窗向上淡出。色块直接插入 Overlay，点击色块即可移除。'),
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 12,
+                    children: [
+                      Button(
+                        style: _Styles.primary,
+                        disabled: _block != null,
+                        onTap: (_) => _showDialog(),
+                        child: '打开弹窗',
+                      ),
+                      Button(
+                        style: _Styles.primary,
+                        disabled: _block != null,
+                        onTap: (_) => _showElementDialog(),
+                        child: 'Element 弹窗',
+                      ),
+                      Button(
+                        style: _Styles.secondary,
+                        disabled: _block != null,
+                        onTap: (_) => _insertBlock(),
+                        child: '插入色块',
+                      ),
+                    ],
                   ),
-                  Button(
-                    style: _Styles.secondary,
-                    disabled: _block != null,
-                    onTap: (_) => _insertBlock(),
-                    child: '插入色块',
-                  ),
+                  const Div(style: .new(height: 1, bgColor: .new(0xffe2e7ef))),
+                  const _Messages(),
                 ],
               ),
-              const Div(style: .new(height: 1, bgColor: .new(0xffe2e7ef))),
-              const _Messages(),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     ),

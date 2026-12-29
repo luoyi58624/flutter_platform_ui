@@ -216,7 +216,7 @@ class _CalendarState extends State<_Calendar> {
                             initialPixels: (_rowTop(_cursor.year) - 2 * _row).clamp(0, double.infinity),
                             keepOffset: false,
                             key: years,
-                            child: [
+                            children: [
                               VirtualGrid.builder(
                                 crossAxisCount: 3,
                                 mainAxisExtent: _row,

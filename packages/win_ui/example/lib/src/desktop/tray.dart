@@ -441,7 +441,7 @@ class _TrayState extends State<TrayPanel> {
                     );
                   }
                   return Scroll(
-                    child: [
+                    children: [
                       _text('清除所有通知', () => session.alerts.value = [], highlight: true),
                       for (final item in items)
                         Div(
@@ -527,15 +527,17 @@ class _TrayState extends State<TrayPanel> {
           child: widget.type == .notifications
               ? _center()
               : Scroll(
-                  child: switch (widget.type) {
-                    .volume => ListenableBuilder(listenable: session.device, builder: (_, _) => _volume()),
-                    .clock => ListenableBuilder(listenable: session.calendar, builder: (_, _) => _clock()),
-                    .network => _networks(),
-                    .tray => _tray(),
-                    .language => _language(),
-                    .battery => _battery(),
-                    _ => const SizedBox.shrink(),
-                  },
+                  children: [
+                    switch (widget.type) {
+                      .volume => ListenableBuilder(listenable: session.device, builder: (_, _) => _volume()),
+                      .clock => ListenableBuilder(listenable: session.calendar, builder: (_, _) => _clock()),
+                      .network => _networks(),
+                      .tray => _tray(),
+                      .language => _language(),
+                      .battery => _battery(),
+                      _ => const SizedBox.shrink(),
+                    },
+                  ],
                 ),
         ),
       ),

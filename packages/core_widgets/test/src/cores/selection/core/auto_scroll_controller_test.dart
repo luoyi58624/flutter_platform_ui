@@ -27,8 +27,8 @@ class _TrackedAxis implements Listenable {
 
 class _Target extends SelectionScrollTarget {
   _Target(this.scrollOffsetListenable, GlobalKey key, bool allowParentScroll, Rect Function(RenderBox)? rect)
-    : super.controller(
-        controller: scrollOffsetListenable.key.currentState!.position.driver,
+    : super.scroll(
+        state: scrollOffsetListenable.key.currentState!,
         renderBox: () => key.currentContext?.findRenderObject() as RenderBox?,
         viewportRect: rect ?? (box) => Offset.zero & box.size,
         allowParentScroll: allowParentScroll,
@@ -113,7 +113,7 @@ class _ScrollFixtureState extends State<_ScrollFixture>
           style: Style(width: 200, height: 260),
           child: Scroll(
             key: outer.key,
-            child: [
+            children: [
               Column(
                 children: [
                   const Div(style: Style(height: 20)),
@@ -123,13 +123,13 @@ class _ScrollFixtureState extends State<_ScrollFixture>
                     child: Scroll(
                       key: vertical.key,
                       reverse: widget.reverse,
-                      child: [
+                      children: [
                         Div(
                           style: Style(width: 200, height: 1600),
                           child: Scroll(
                             key: horizontal.key,
-                            scrollDirection: Axis.horizontal,
-                            child: [Div(key: contentKey, style: Style(width: 1600, height: 1600))],
+                            scrollAxis: .horizontal,
+                            children: [Div(key: contentKey, style: .new(width: 1600, height: 1600))],
                           ),
                         ),
                       ],

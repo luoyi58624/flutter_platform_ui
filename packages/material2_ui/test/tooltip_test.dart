@@ -345,13 +345,15 @@ void main() {
             height: 144,
             child: Scroll(
               key: y,
-              child: Column(
-                children: [
-                  SizedBox(height: 52),
-                  SizedBox(height: 48, child: row),
-                  SizedBox(height: 900),
-                ],
-              ),
+              children: [
+                Column(
+                  children: [
+                    SizedBox(height: 52),
+                    SizedBox(height: 48, child: row),
+                    SizedBox(height: 900),
+                  ],
+                ),
+              ],
             ),
           ),
         ),

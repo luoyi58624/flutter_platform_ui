@@ -149,13 +149,15 @@ class _Rail extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, box) => Scroll(
           primary: false,
-          child: Div(
-            style: .new(width: width, height: math.max(minHeight, box.maxHeight), alignment: .topCenter),
-            child: Column(
-              mainAxisAlignment: .spaceBetween,
-              children: [group(right ? .right : .left), if (!right) group(.bottom)],
+          children: [
+            Div(
+              style: .new(width: width, height: math.max(minHeight, box.maxHeight), alignment: .topCenter),
+              child: Column(
+                mainAxisAlignment: .spaceBetween,
+                children: [group(right ? .right : .left), if (!right) group(.bottom)],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );
