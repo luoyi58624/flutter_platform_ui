@@ -16,6 +16,9 @@ import 'package:flutter/widgets.dart'
         Text,
         TextStyle;
 
+import 'package:flutter_hooks/flutter_hooks.dart'
+    show HookWidget, useRef, useState, useValueNotifier;
+
 typedef _RowData = ({
   double width,
   double height,
@@ -27,14 +30,9 @@ typedef _RowBuilder = Widget Function(_RowData);
 typedef _Case = ({String name, _RowBuilder flutter, _RowBuilder div});
 
 /// Measure the first frame of 100 rows including construction.
-class PerformanceExample extends StatefulWidget {
+class PerformanceExample extends HookWidget {
   const PerformanceExample({super.key});
 
-  @override
-  State<PerformanceExample> createState() => _PerformanceExampleState();
-}
-
-class _PerformanceExampleState extends State<PerformanceExample> {
   // #region buttons
   /// Compare appearance only. Flutter uses Center, Div uses alignment.
   static Widget _button(_RowData row, {required bool div}) {
@@ -126,143 +124,140 @@ class _PerformanceExampleState extends State<PerformanceExample> {
   ];
   // #endregion rows
 
-  final _content = ValueNotifier<Widget>(EmptyWidget.instance);
-  bool _running = false;
-  int _nextId = 0;
-  Map<_RowBuilder, int> _times = const {};
-
   @override
-  void dispose() {
-    _content.dispose();
-    super.dispose();
-  }
+  Widget build(BuildContext context) {
+    // #region measure
+    final content = useValueNotifier<Widget>(EmptyWidget.instance);
+    final running = useRef(false);
+    final nextId = useRef(0);
+    final results = useState<Map<_RowBuilder, int>>(const {});
 
-  // #region measure
-  /// Unmount the last sample before measuring the next set of 100 rows.
-  Future<void> _run() async {
-    if (_running) return;
-    _running = true;
-    final binding = WidgetsBinding.instance;
-    final times = <_RowBuilder, int>{};
-    final data = List<_RowData>.generate(100, (_) {
-      final id = _nextId++;
-      return (
-        width: 48.0 + id % 16,
-        height: 8.0 + id % 3,
-        color: .fromARGB(255, id % 128, 102, 204),
-        text: 'Order #${id + 1}',
-        label: 'OK${id + 1}',
-      );
-    });
-    final targets = [
-      for (final pair in _cases) ...[pair.flutter, pair.div],
-    ];
-
-    for (final buildRow in targets) {
-      _content.value = EmptyWidget.instance;
-      await binding.endOfFrame;
-      if (!mounted) return;
-
-      final watch = Stopwatch();
-      binding.scheduleFrameCallback((_) {
-        if (!mounted) return;
-        watch.start();
-        _content.value = Column(
-          children: [for (final row in data) buildRow(row)],
+    // Unmount the last sample before measuring the next set of 100 rows.
+    Future<void> run() async {
+      if (running.value) return;
+      running.value = true;
+      final binding = WidgetsBinding.instance;
+      final times = <_RowBuilder, int>{};
+      final data = List<_RowData>.generate(100, (_) {
+        final id = nextId.value++;
+        return (
+          width: 48.0 + id % 16,
+          height: 8.0 + id % 3,
+          color: .fromARGB(255, id % 128, 102, 204),
+          text: 'Order #${id + 1}',
+          label: 'OK${id + 1}',
         );
       });
-      binding.addPostFrameCallback((_) => watch.stop());
-      await binding.endOfFrame;
-      if (!mounted) return;
-      times[buildRow] = watch.elapsedMicroseconds;
+      final targets = [
+        for (final pair in _cases) ...[pair.flutter, pair.div],
+      ];
+
+      for (final buildRow in targets) {
+        content.value = EmptyWidget.instance;
+        await binding.endOfFrame;
+        if (!context.mounted) return;
+
+        final watch = Stopwatch();
+        binding.scheduleFrameCallback((_) {
+          if (!context.mounted) return;
+          watch.start();
+          content.value = Column(
+            children: [for (final row in data) buildRow(row)],
+          );
+        });
+        binding.addPostFrameCallback((_) => watch.stop());
+        await binding.endOfFrame;
+        if (!context.mounted) return;
+        times[buildRow] = watch.elapsedMicroseconds;
+      }
+
+      content.value = EmptyWidget.instance;
+      results.value = times;
+      running.value = false;
     }
+    // #endregion measure
 
-    _content.value = EmptyWidget.instance;
-    setState(() {
-      _times = times;
-      _running = false;
-    });
-  }
-  // #endregion measure
-
-  @override
-  Widget build(BuildContext context) => Center(
-    child: Div(
-      style: const .new(maxWidth: 480),
-      child: Column(
-        spacing: 6,
-        children: [
-          Button(
-            onTap: (_) => _run(),
-            style: const .new(
-              height: 36,
-              padding: .symmetric(horizontal: 18),
-              borderRadius: .all(.circular(18)),
-              bgColor: .new(0xff087565),
-              color: .new(0xffffffff),
-              onFocus: .new(
-                outline: .new(
-                  outlineWidth: 2,
-                  outlineOffset: 2,
-                  outlineColor: .new(0xff087565),
+    return Center(
+      child: Div(
+        style: const .new(maxWidth: 480),
+        child: Column(
+          spacing: 6,
+          children: [
+            Button(
+              onTap: (_) => run(),
+              style: const .new(
+                height: 36,
+                padding: .symmetric(horizontal: 18),
+                borderRadius: .all(.circular(18)),
+                bgColor: .new(0xff087565),
+                color: .new(0xffffffff),
+                onFocus: .new(
+                  outline: .new(
+                    outlineWidth: 2,
+                    outlineOffset: 2,
+                    outlineColor: .new(0xff087565),
+                  ),
                 ),
+                onTap: .new(bgColor: .new(0xff055348)),
               ),
-              onTap: .new(bgColor: .new(0xff055348)),
+              child: 'Run',
             ),
-            child: 'Run',
-          ),
-          Flexible(
-            child: baseline.Stack(
-              children: [
-                // Exclude the hidden sample from input, semantics and traversal.
-                baseline.Positioned.fill(
-                  child: ExcludeSemantics(
-                    child: baseline.IgnorePointer(
-                      child: Div(
-                        style: const .new(fontSize: 15, lineHeight: 1.2),
-                        child: ExcludeFocusTraversal(child: _samples()),
+            Flexible(
+              child: baseline.Stack(
+                children: [
+                  // Exclude the hidden sample from input, semantics and traversal.
+                  baseline.Positioned.fill(
+                    child: ExcludeSemantics(
+                      child: baseline.IgnorePointer(
+                        child: Div(
+                          style: const .new(fontSize: 15, lineHeight: 1.2),
+                          child: ExcludeFocusTraversal(
+                            child: _samples(content),
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ),
-                Div(
-                  style: const .new(
-                    bgColor: .new(0xffffffff),
-                    color: .new(0xff202124),
-                    onDark: .new(
-                      bgColor: .new(0xff202124),
-                      color: .new(0xffffffff),
+                  Div(
+                    style: const .new(
+                      bgColor: .new(0xffffffff),
+                      color: .new(0xff202124),
+                      onDark: .new(
+                        bgColor: .new(0xff202124),
+                        color: .new(0xffffffff),
+                      ),
                     ),
+                    child: Scroll.single(child: _results(results.value)),
                   ),
-                  child: Scroll.single(child: _results()),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   /// Lay out and paint samples behind the results without resizing them.
-  Widget _samples() => MediaQuery.withNoTextScaling(
-    child: Scroll.single(
-      primary: false,
-      child: Center(
-        // Listen for sample changes without walking up to Scroll.
-        child: Div(key: const ValueKey('mount-samples'), child: _content),
-      ),
-    ),
-  );
+  Widget _samples(ValueNotifier<Widget> content) =>
+      MediaQuery.withNoTextScaling(
+        child: Scroll.single(
+          primary: false,
+          child: Center(
+            // Listen for sample changes without walking up to Scroll.
+            child: Div(key: const ValueKey('mount-samples'), child: content),
+          ),
+        ),
+      );
 
   /// Publish all readings together.
-  Widget _results() {
+  Widget _results(Map<_RowBuilder, int> times) {
     final rows = [
       ['Case', 'Flutter', 'Div', 'Diff'],
     ];
     for (final pair in _cases) {
-      final flutter = _times[pair.flutter];
-      final div = _times[pair.div];
+      final flutter = times[pair.flutter];
+      final div = times[pair.div];
       if (flutter == null || div == null) {
         rows.add([pair.name, '—', '—', '—']);
         continue;

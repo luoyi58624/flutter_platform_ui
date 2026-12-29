@@ -10,8 +10,20 @@ import 'package:flutter/widgets.dart'
     as baseline
     show DecoratedBox, GridView, ListView, Text;
 
+import 'package:flutter_hooks/flutter_hooks.dart'
+    show
+        HookWidget,
+        useEffect,
+        useMemoized,
+        useScrollController,
+        useSingleTickerProvider,
+        useState,
+        useValueListenable;
+
+enum _Side { flutter, scroll }
+
 /// Measure one viewport at a time so the two builds never share a sample.
-class ScrollPerformance extends StatefulWidget {
+class ScrollPerformance extends HookWidget {
   /// Compare ListView and VirtualList with a known row height.
   const ScrollPerformance.list({super.key}) : _grid = false;
 
@@ -20,93 +32,129 @@ class ScrollPerformance extends StatefulWidget {
 
   final bool _grid;
 
-  @override
-  State<ScrollPerformance> createState() => _PerformanceState();
-}
-
-enum _Side { flutter, scroll }
-
-class _PerformanceState extends State<ScrollPerformance>
-    with SingleTickerProviderStateMixin {
   static const _count = 100000;
   static const _extent = 48.0;
-  final _flutter = ScrollController(keepScrollOffset: false);
-  final _scroll = ScrollDriver(keepOffset: false);
-  late final Ticker _ticker;
-
-  @override
-  void initState() {
-    super.initState();
-    _ticker = createTicker(_tick);
-  }
-
-  @override
-  void dispose() {
-    if (_ticker.isActive) {
-      // The other preview may still be mounted. Unlock it after tree teardown.
-      WidgetsBinding.instance.addPostFrameCallback((_) => _busy.value = false);
-    }
-    _ticker.dispose();
-    _flutter.dispose();
-    _scroll.dispose();
-    super.dispose();
-  }
-
-  // #region measure
   static const _warmup = 12;
   static const _frames = 96;
   static const _step = 12.0;
 
-  /// The web previews share a frame scheduler. Do not benchmark both at once.
+  // The two previews share a frame scheduler. Run only one at a time.
   static final _busy = ValueNotifier(false);
-  final _watch = Stopwatch();
-  final _samples = <int>[];
-  final _results = <_Side, _Result>{};
-  _Side? _active;
-  int _frame = 0;
 
-  /// Reset both views, even if the user scrolled manually before this run.
-  void _run() {
-    if (_busy.value) return;
-    _flutter.jumpTo(0);
-    _scroll.jumpTo(0);
-    _results.clear();
-    _active = .flutter;
-    _busy.value = true;
-    _ticker.start();
-  }
+  @override
+  Widget build(BuildContext context) {
+    final flutter = useScrollController(keepScrollOffset: false);
+    final scroll = useMemoized(() => ScrollDriver(keepOffset: false));
+    useEffect(() => scroll.dispose, [scroll]);
 
-  /// Time the UI work from jumpTo through paint submission, not the vsync wait.
-  void _tick(Duration elapsed) {
-    final offset = ++_frame * _step;
-    _watch
-      ..reset()
-      ..start();
-    if (_active == .flutter) {
-      _flutter.jumpTo(offset);
-    } else {
-      _scroll.jumpTo(offset);
+    // #region measure
+    final busy = useValueListenable(_busy);
+    final active = useState<_Side?>(null);
+    final results = useMemoized(() => <_Side, _Result>{});
+    final vsync = useSingleTickerProvider();
+
+    // Keep counters local to the ticker. Updating hooks per frame would
+    // include the results table in the measurements.
+    final ticker = useMemoized(() {
+      final watch = Stopwatch();
+      final samples = <int>[];
+      var frame = 0;
+      late final Ticker clock;
+      clock = vsync.createTicker((_) {
+        final offset = ++frame * _step;
+        watch
+          ..reset()
+          ..start();
+        if (active.value == .flutter) {
+          flutter.jumpTo(offset);
+        } else {
+          scroll.jumpTo(offset);
+        }
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          watch.stop();
+          if (!context.mounted || frame <= _warmup) return;
+          samples.add(watch.elapsedMicroseconds);
+          if (samples.length < _frames) return;
+
+          results[active.value!] = _Result(samples);
+          samples.clear();
+          frame = 0;
+          if (active.value == .flutter) {
+            active.value = .scroll;
+          } else {
+            clock.stop();
+            active.value = null;
+            _busy.value = false;
+          }
+        });
+      });
+      return clock;
+    }, [vsync, flutter, scroll, active, results]);
+
+    useEffect(() {
+      return () {
+        if (ticker.isActive) {
+          // The sibling may still be mounted during tree teardown.
+          WidgetsBinding.instance.addPostFrameCallback(
+            (_) => _busy.value = false,
+          );
+        }
+        ticker.dispose();
+      };
+    }, [ticker]);
+
+    void run() {
+      if (_busy.value) return;
+      flutter.jumpTo(0);
+      scroll.jumpTo(0);
+      results.clear();
+      active.value = .flutter;
+      _busy.value = true;
+      ticker.start();
     }
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _watch.stop();
-      if (!mounted || _frame <= _warmup) return;
-      _samples.add(_watch.elapsedMicroseconds);
-      if (_samples.length < _frames) return;
+    // #endregion measure
 
-      // Publish between runs, never rebuild the results during sampling.
-      _results[_active!] = _Result(_samples);
-      _samples.clear();
-      _frame = 0;
-      if (_active == .flutter) {
-        setState(() => _active = .scroll);
-      } else {
-        _ticker.stop();
-        _active = null;
-        _busy.value = false;
-      }
-    });
+    return Center(
+      child: Div(
+        style: const .new(
+          maxWidth: 560,
+          fontSize: 14,
+          lineHeight: 1.2,
+          color: .new(0xff202124),
+          onDark: .new(color: .new(0xfff1f1f1)),
+        ),
+        child: Column(
+          mainAxisSize: .min,
+          spacing: 12,
+          children: [
+            _button(busy, active.value, run),
+            Flexible(
+              child: IgnorePointer(
+                ignoring: busy,
+                child: ScrollConfiguration(
+                  behavior: const ScrollBehavior().copyWith(scrollbars: false),
+                  child: Row(
+                    spacing: 12,
+                    children: [
+                      _panel(
+                        _grid ? 'GridView' : 'ListView',
+                        _flutterView(flutter),
+                      ),
+                      _panel(
+                        _grid ? 'VirtualGrid' : 'VirtualList',
+                        _scrollView(scroll),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            _table(results),
+          ],
+        ),
+      ),
+    );
   }
-  // #endregion measure
 
   // #region views
   /// Both viewports use the same Flutter item builder.
@@ -125,7 +173,7 @@ class _PerformanceState extends State<ScrollPerformance>
         ),
         child: Center(
           child: baseline.Text(
-            widget._grid ? '#${index + 1}' : 'Row ${index + 1}',
+            _grid ? '#${index + 1}' : 'Row ${index + 1}',
             maxLines: 1,
             style: const .new(
               inherit: false,
@@ -139,9 +187,9 @@ class _PerformanceState extends State<ScrollPerformance>
     );
   }
 
-  Widget _flutterView() => widget._grid
+  Widget _flutterView(ScrollController controller) => _grid
       ? baseline.GridView.builder(
-          controller: _flutter,
+          controller: controller,
           padding: .zero,
           scrollCacheExtent: const .pixels(250),
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -152,7 +200,7 @@ class _PerformanceState extends State<ScrollPerformance>
           itemBuilder: _item,
         )
       : baseline.ListView.builder(
-          controller: _flutter,
+          controller: controller,
           padding: .zero,
           scrollCacheExtent: const .pixels(250),
           itemExtent: _extent,
@@ -160,12 +208,12 @@ class _PerformanceState extends State<ScrollPerformance>
           itemBuilder: _item,
         );
 
-  Widget _scrollView() => Scroll.virtual(
-    controller: _scroll,
+  Widget _scrollView(ScrollDriver controller) => Scroll.virtual(
+    controller: controller,
     scrollbar: const NoScrollbar(),
     scrollCacheExtent: const .pixels(250),
     segments: [
-      if (widget._grid)
+      if (_grid)
         VirtualGrid.builder(
           crossAxisCount: 2,
           mainAxisExtent: _extent,
@@ -182,55 +230,8 @@ class _PerformanceState extends State<ScrollPerformance>
   );
   // #endregion views
 
-  @override
-  Widget build(BuildContext context) => ValueListenableBuilder(
-    valueListenable: _busy,
-    builder: (context, busy, _) => _demo(busy),
-  );
-
-  Widget _demo(bool busy) => Center(
-    child: Div(
-      style: const .new(
-        maxWidth: 560,
-        fontSize: 14,
-        lineHeight: 1.2,
-        color: .new(0xff202124),
-        onDark: .new(color: .new(0xfff1f1f1)),
-      ),
-      child: Column(
-        mainAxisSize: .min,
-        spacing: 12,
-        children: [
-          _button(busy),
-          Flexible(
-            child: IgnorePointer(
-              ignoring: busy,
-              child: ScrollConfiguration(
-                behavior: const ScrollBehavior().copyWith(scrollbars: false),
-                child: Row(
-                  spacing: 12,
-                  children: [
-                    _panel(
-                      widget._grid ? 'GridView' : 'ListView',
-                      _flutterView(),
-                    ),
-                    _panel(
-                      widget._grid ? 'VirtualGrid' : 'VirtualList',
-                      _scrollView(),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          _table(),
-        ],
-      ),
-    ),
-  );
-
-  Widget _button(bool busy) => Button(
-    onTap: (_) => _run(),
+  Widget _button(bool busy, _Side? active, VoidCallback run) => Button(
+    onTap: (_) => run(),
     disabled: busy,
     style: const .new(
       height: 36,
@@ -248,7 +249,7 @@ class _PerformanceState extends State<ScrollPerformance>
       onTap: .new(bgColor: .new(0xff055348)),
       onDisabled: .new(bgColor: .new(0xffe0efec), color: .new(0xff07594c)),
     ),
-    child: switch (_active) {
+    child: switch (active) {
       .flutter => '1/2 · Flutter',
       .scroll => '2/2 · Scroll',
       null => busy ? 'Wait' : 'Run',
@@ -272,9 +273,9 @@ class _PerformanceState extends State<ScrollPerformance>
     ),
   );
 
-  Widget _table() {
-    final left = _results[_Side.flutter];
-    final right = _results[_Side.scroll];
+  Widget _table(Map<_Side, _Result> results) {
+    final left = results[_Side.flutter];
+    final right = results[_Side.scroll];
     final rows = [
       ['UI time', 'Flutter', 'Scroll'],
       ['Frames', left?.count, right?.count],
@@ -283,6 +284,7 @@ class _PerformanceState extends State<ScrollPerformance>
       ['Max', left?.max, right?.max],
     ];
     return Column(
+      key: const ValueKey('scroll-results'),
       mainAxisSize: .min,
       children: [
         for (final (index, row) in rows.indexed)
