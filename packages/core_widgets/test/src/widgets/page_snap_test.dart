@@ -10,7 +10,14 @@ void main() {
   _Binding();
   final view = find.byType(Scroll);
 
-  Widget frame(PageDriver pages, double width, {double? second, bool padEnds = true}) => EventEngin.root(
+  Widget frame(
+    PageDriver pages,
+    double width, {
+    double? second,
+    bool padEnds = true,
+    bool snap = true,
+    ValueChanged<int>? changed,
+  }) => EventEngin.root(
     child: Directionality(
       textDirection: .ltr,
       child: Center(
@@ -24,6 +31,8 @@ void main() {
                 child: PageView.builder(
                   controller: pages,
                   padEnds: padEnds,
+                  pageSnapping: snap,
+                  onPageChanged: changed,
                   itemCount: 5,
                   itemBuilder: (_, _) => const SizedBox.expand(),
                 ),
@@ -59,6 +68,110 @@ void main() {
       await tester.pumpAndSettle();
       expect(scroll.maxScrollExtent, after ? 1920 : 1800);
       expect((scroll.offset, pages.page, pages.isScrolling), (scroll.maxScrollExtent, after ? 4 : 3.75, false));
+    });
+  }
+
+  for (final (fraction, resize, snap, expected) in [
+    (.6, false, true, 600.0),
+    (.6, true, true, 1440.0),
+    (.5, true, true, 1200.0),
+    (.8, true, false, 1920.0),
+  ]) {
+    testWidgets('窄页指令保留原末页：比例 $fraction，换宽 $resize，吸附 $snap', (tester) async {
+      final pages = PageDriver(viewportFraction: fraction);
+      addTearDown(pages.dispose);
+      await tester.pumpWidget(frame(pages, 300, padEnds: false, snap: snap));
+      final scroll = tester.state<ScrollState>(view);
+      final animation = pages.animateToPage(4, duration: const .new(milliseconds: 500), curve: Curves.linear);
+      await tester.pump();
+      await tester.pump(Duration(milliseconds: snap ? 500 : 200));
+      if (snap) await animation;
+      if (resize) await tester.pumpWidget(frame(pages, 600, snap: snap));
+      await tester.pumpAndSettle();
+      await animation;
+      expect(scroll.offset, expected);
+      expect(scroll.offset, scroll.maxScrollExtent);
+      expect(pages.isScrolling, isFalse);
+    });
+  }
+
+  testWidgets('父级同宽重建不放大已裁剪的轨迹；只改 padEnds 也可恢复原末页', (tester) async {
+    final pages = PageDriver(viewportFraction: .6);
+    addTearDown(pages.dispose);
+    await tester.pumpWidget(frame(pages, 300, padEnds: false, snap: false));
+    final scroll = tester.state<ScrollState>(view);
+    final task = pages.animateToPage(4, duration: const .new(milliseconds: 500), curve: Curves.linear);
+    await tester.pump();
+    await tester.pumpWidget(frame(pages, 300, padEnds: false, snap: false));
+    await tester.pump(const .new(milliseconds: 250));
+    expect(scroll.offset, 300);
+    await tester.pumpWidget(frame(pages, 300, snap: false));
+    await tester.pumpAndSettle();
+    await task;
+    expect(scroll.offset, 720);
+  });
+
+  testWidgets('同步接管不补发过期页码，也不吞掉下一次对该页的指令', (tester) async {
+    final pages = PageDriver();
+    addTearDown(pages.dispose);
+    final events = <int>[];
+    await tester.pumpWidget(frame(pages, 300, changed: events.add));
+    var took = false;
+    pages.addListener(() {
+      if (took || pages.page != 1) return;
+      took = true;
+      pages.jumpToPage(3);
+    });
+    pages.jumpToPage(1);
+    expect(pages.page, 3);
+    expect(events, [3]);
+    pages.jumpToPage(1);
+    expect(events, [3, 1]);
+  });
+
+  testWidgets('动画启动通知中跳转，后续窗口不再启动已被接管的动画', (tester) async {
+    final pages = PageDriver();
+    addTearDown(pages.dispose);
+    await tester.pumpWidget(frame(pages, 300, second: 200));
+    var took = false;
+    pages.addListener(() {
+      if (took || !pages.isScrolling) return;
+      took = true;
+      pages.jumpToPage(3);
+    });
+    final task = pages.animateToPage(1, duration: const .new(milliseconds: 300));
+    await tester.pumpAndSettle();
+    await task;
+    expect(took, isTrue);
+    expect(tester.stateList<ScrollState>(view).map((s) => s.offset), [900, 600]);
+  });
+
+  for (final animate in [false, true]) {
+    testWidgets('共享驱动器由首窗接管，旧命令不再写入次窗：动画=$animate', (tester) async {
+      final pages = PageDriver();
+      addTearDown(pages.dispose);
+      Future<void>? takeover;
+      var took = false;
+      await tester.pumpWidget(
+        frame(
+          pages,
+          300,
+          second: 200,
+          changed: (page) {
+            if (page != 1 || took) return;
+            took = true;
+            if (animate) {
+              takeover = pages.animateToPage(3, duration: const .new(milliseconds: 300));
+            } else {
+              pages.jumpToPage(3);
+            }
+          },
+        ),
+      );
+      pages.jumpToPage(1);
+      await tester.pumpAndSettle();
+      await takeover;
+      expect(tester.stateList<ScrollState>(view).map((s) => s.offset), [900, 600]);
     });
   }
 
