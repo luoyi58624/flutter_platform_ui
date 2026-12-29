@@ -1,7 +1,12 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 
 import '../picker.dart';
+
+/// Transform origin.
+@Preview(name: 'Transform origin', group: 'Div', size: .new(640, 226))
+Widget divTransform() => const TransformExample();
 
 /// Rotate one ticket around different anchors.
 class TransformExample extends StatelessWidget {

@@ -1,7 +1,18 @@
 import 'package:core_widgets/base_widgets.dart' show Checkbox, Tag, TagGroup;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
+
+import '../cores/start.dart' show CoreExample;
+
+/// Removable tags and a mixed checkbox.
+@Preview(
+  name: 'Removable tags and a mixed checkbox',
+  group: 'Base widgets',
+  size: .new(640, 224),
+)
+Widget baseTags() => const CoreExample(child: BaseTagsExample());
 
 /// Removable tags and a mixed checkbox.
 class const BaseTagsExample({super.key}) extends HookWidget {

@@ -1,7 +1,18 @@
 import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:material2_ui/material2_ui.dart';
+
+import 'start.dart' show M2StartExample;
+
+/// Style a live text sample with a multi-select group.
+@Preview(
+  name: 'Style a live text sample with a multi-select group',
+  group: 'Material 2',
+  size: .new(640, 232),
+)
+Widget m2Filters() => const M2StartExample(child: M2FiltersExample());
 
 /// Style a live text sample with a multi-select group.
 class const M2FiltersExample({super.key}) extends HookWidget {

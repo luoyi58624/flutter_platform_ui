@@ -1,7 +1,12 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 
 import '../picker.dart';
+
+/// Rich content.
+@Preview(name: 'Rich content', group: 'Div', size: .new(640, 240))
+Widget divContent() => const ContentExample();
 
 /// Keep the box and swap its content.
 class ContentExample extends StatelessWidget {

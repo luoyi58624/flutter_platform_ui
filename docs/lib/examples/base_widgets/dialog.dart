@@ -1,7 +1,18 @@
 import 'package:core_widgets/base_widgets.dart' show Button, Dialog;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
+
+import '../cores/start.dart' show CoreExample;
+
+/// Return a value from a plain dialog.
+@Preview(
+  name: 'Return a value from a plain dialog',
+  group: 'Base widgets',
+  size: .new(640, 244),
+)
+Widget baseDialog() => const CoreExample(child: BaseDialogExample());
 
 /// Return a value from a plain dialog.
 class const BaseDialogExample({super.key}) extends HookWidget {

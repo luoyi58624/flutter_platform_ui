@@ -1,5 +1,10 @@
 import 'package:core_widgets/cores.dart' show Div, Scroll, VirtualList;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
+
+/// Mixed heights.
+@Preview(name: 'Mixed heights', group: 'Scroll', size: .new(640, 304))
+Widget scrollMixed() => const ScrollMixed();
 
 class const ScrollMixed({super.key}) extends StatelessWidget {
   @override

@@ -1,7 +1,18 @@
 import 'package:core_widgets/base_widgets.dart' show Slider;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
+
+import '../cores/start.dart' show CoreExample;
+
+/// Range with steps, ticks and custom thumbs.
+@Preview(
+  name: 'Range with steps, ticks and custom thumbs',
+  group: 'Base widgets',
+  size: .new(640, 196),
+)
+Widget baseRange() => const CoreExample(child: BaseRangeExample());
 
 /// Range with steps, ticks and custom thumbs.
 class const BaseRangeExample({super.key}) extends HookWidget {

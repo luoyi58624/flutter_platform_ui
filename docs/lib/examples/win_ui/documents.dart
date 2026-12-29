@@ -1,8 +1,15 @@
 import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart'
     show HookWidget, useRef, useState;
 import 'package:win_ui/win_ui.dart';
+
+import 'start.dart' show WinStartExample;
+
+/// Document tabs.
+@Preview(name: 'Document tabs', group: 'Windows', size: .new(640, 372))
+Widget winDocuments() => const WinStartExample(child: WinDocumentsExample());
 
 /// Keep independent editors in document tabs.
 class WinDocumentsExample extends HookWidget {

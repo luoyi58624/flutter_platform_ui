@@ -1,7 +1,12 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 
 import '../picker.dart';
+
+/// Padding and margin.
+@Preview(name: 'Padding and margin', group: 'Div', size: .new(640, 224))
+Widget divSpacing() => const SpacingExample();
 
 /// Compare padding and margin around the orange box.
 class SpacingExample extends StatelessWidget {

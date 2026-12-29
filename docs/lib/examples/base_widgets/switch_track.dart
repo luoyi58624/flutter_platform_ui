@@ -1,8 +1,19 @@
 import 'package:core_widgets/base_widgets.dart' show Switch;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart'
     show HookWidget, useState, useValueNotifier;
+
+import '../cores/start.dart' show CoreExample;
+
+/// Paint the track and label together.
+@Preview(
+  name: 'Paint the track and label together',
+  group: 'Base widgets',
+  size: .new(640, 210),
+)
+Widget baseSwitchTrack() => const CoreExample(child: BaseSwitchTrackExample());
 
 /// Paint the track and label together.
 class const BaseSwitchTrackExample({super.key}) extends HookWidget {

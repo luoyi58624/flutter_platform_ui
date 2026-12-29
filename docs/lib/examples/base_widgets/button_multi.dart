@@ -1,7 +1,18 @@
 import 'package:core_widgets/base_widgets.dart' show ButtonGroup;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
+
+import '../cores/start.dart' show CoreExample;
+
+/// Limit multiple selections and style each item.
+@Preview(
+  name: 'Limit multiple selections and style each item',
+  group: 'Base widgets',
+  size: .new(640, 242),
+)
+Widget baseButtonMulti() => const CoreExample(child: BaseButtonMultiExample());
 
 /// Limit multiple selections and style each item.
 class const BaseButtonMultiExample({super.key}) extends HookWidget {

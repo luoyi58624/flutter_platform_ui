@@ -1,7 +1,14 @@
 import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:win_ui/win_ui.dart';
+
+import 'start.dart' show WinStartExample;
+
+/// Rename and properties.
+@Preview(name: 'Rename and properties', group: 'Windows', size: .new(640, 472))
+Widget winDialogs() => const WinStartExample(child: WinDialogsExample());
 
 /// Rename a file and inspect its properties.
 class WinDialogsExample extends HookWidget {

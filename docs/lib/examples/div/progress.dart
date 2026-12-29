@@ -1,7 +1,12 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 
 import '../picker.dart';
+
+/// Progress transition.
+@Preview(name: 'Progress transition', group: 'Div', size: .new(640, 132))
+Widget divProgress() => const ProgressExample();
 
 /// Animate changes without a separate controller.
 class ProgressExample extends StatelessWidget {

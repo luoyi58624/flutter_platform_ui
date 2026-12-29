@@ -2,8 +2,15 @@ import 'package:core_widgets/base_widgets.dart' show Button;
 import 'package:core_widgets/cores.dart'
     show Div, DocsSelection, Scroll, SelectionController, VirtualList;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart'
     show HookBuilder, HookWidget, useEffect, useListenableSelector, useMemoized;
+
+import 'start.dart' show CoreExample;
+
+/// Select and copy.
+@Preview(name: 'Select and copy', group: 'Selection', size: .new(640, 328))
+Widget selectionDocument() => const CoreExample(child: DocumentExample());
 
 /// Keep the selection when tapping the external toolbar.
 class const DocumentExample({super.key}) extends HookWidget {

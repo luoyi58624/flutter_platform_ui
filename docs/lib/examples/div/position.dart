@@ -1,7 +1,12 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 
 import '../picker.dart';
+
+/// Alignment.
+@Preview(name: 'Alignment', group: 'Div', size: .new(640, 224))
+Widget divPosition() => const PositionExample();
 
 /// Only the alignment changes.
 class PositionExample extends StatelessWidget {

@@ -1,8 +1,15 @@
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart'
     show HookWidget, useEffect, useListenable, useMemoized;
 import 'package:win_ui/win_ui.dart';
+
+import 'start.dart' show WinStartExample;
+
+/// Notes on the taskbar.
+@Preview(name: 'Notes on the taskbar', group: 'Windows', size: .new(640, 436))
+Widget winWindow() => const WinStartExample(child: WinWindowExample());
 
 /// Restore a note from the taskbar.
 class WinWindowExample extends HookWidget {

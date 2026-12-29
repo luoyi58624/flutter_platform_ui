@@ -1,8 +1,13 @@
 import 'package:core_widgets/cores.dart'
     show Div, Scroll, VirtualGrid, VirtualMasonry;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 
 import '../picker.dart';
+
+/// Grid and masonry.
+@Preview(name: 'Grid and masonry', group: 'Scroll', size: .new(640, 348))
+Widget scrollTiles() => const ScrollTiles();
 
 class const ScrollTiles({super.key}) extends StatelessWidget {
   @override

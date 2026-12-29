@@ -1,7 +1,12 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 
 import '../picker.dart';
+
+/// Day and night.
+@Preview(name: 'Day and night', group: 'Div', size: .new(640, 194))
+Widget divTheme() => const ThemeExample();
 
 /// Switch only this subtree to a dark theme.
 class ThemeExample extends StatelessWidget {

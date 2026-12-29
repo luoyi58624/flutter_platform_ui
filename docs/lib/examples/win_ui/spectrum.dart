@@ -1,6 +1,17 @@
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:win_ui/win_ui.dart';
+
+import 'start.dart' show WinStartExample;
+
+/// Switch between a color box and ring.
+@Preview(
+  name: 'Switch between a color box and ring',
+  group: 'Windows',
+  size: .new(640, 350),
+)
+Widget winSpectrum() => const WinStartExample(child: WinSpectrumExample());
 
 /// Switch between a color box and ring.
 class const WinSpectrumExample({super.key}) extends HookWidget {

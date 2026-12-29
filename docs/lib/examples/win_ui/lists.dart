@@ -1,7 +1,18 @@
 import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:win_ui/win_ui.dart';
+
+import 'start.dart' show WinStartExample;
+
+/// Share a selection across list and grid views.
+@Preview(
+  name: 'Share a selection across list and grid views',
+  group: 'Windows',
+  size: .new(640, 362),
+)
+Widget winLists() => const WinStartExample(child: WinListsExample());
 
 /// Share a selection across list and grid views.
 class const WinListsExample({super.key}) extends HookWidget {

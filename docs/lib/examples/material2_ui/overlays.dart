@@ -1,7 +1,18 @@
 import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:material2_ui/material2_ui.dart';
+
+import 'start.dart' show M2StartExample;
+
+/// Drawer and confirmation.
+@Preview(
+  name: 'Drawer and confirmation',
+  group: 'Material 2',
+  size: .new(640, 418),
+)
+Widget m2Overlays() => const M2StartExample(child: M2OverlaysExample());
 
 /// Confirm a selection from the drawer.
 class M2OverlaysExample extends HookWidget {

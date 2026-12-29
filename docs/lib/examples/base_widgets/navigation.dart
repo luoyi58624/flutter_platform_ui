@@ -2,7 +2,18 @@ import 'package:core_widgets/base_widgets.dart'
     show AppBar, BottomTabBar, Scaffold;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
+
+import '../cores/start.dart' show CoreExample;
+
+/// Scaffold with a top bar and bottom navigation.
+@Preview(
+  name: 'Scaffold with a top bar and bottom navigation',
+  group: 'Base widgets',
+  size: .new(640, 312),
+)
+Widget baseNavigation() => const CoreExample(child: BaseNavigationExample());
 
 /// Scaffold with a top bar and bottom navigation.
 class const BaseNavigationExample({super.key}) extends HookWidget {

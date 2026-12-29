@@ -1,7 +1,19 @@
-import 'package:core_widgets/cores.dart' show Text;
+import 'package:core_widgets/cores.dart' show Div, Text;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:material2_ui/material2_ui.dart';
+
+import 'start.dart' show M2StartExample;
+
+/// Draft and preview.
+@Preview(name: 'Draft and preview', group: 'Material 2', size: .new(640, 306))
+Widget m2Tabs() => const M2StartExample(
+  child: Div(
+    style: .new(alignment: .topCenter),
+    child: M2TabsExample(),
+  ),
+);
 
 /// Edit and preview the same draft.
 class M2TabsExample extends HookWidget {

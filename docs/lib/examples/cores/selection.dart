@@ -1,6 +1,13 @@
 import 'package:core_widgets/cores.dart' show Div, DocsSelection;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
+
+import 'start.dart' show CoreExample;
+
+/// Select across blocks.
+@Preview(name: 'Select across blocks', group: 'Selection', size: .new(640, 278))
+Widget selectionText() => const CoreExample(child: SelectTextExample());
 
 /// Keep the selection status outside the document.
 class const SelectTextExample({super.key}) extends HookWidget {

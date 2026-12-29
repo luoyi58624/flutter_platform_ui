@@ -1,5 +1,10 @@
 import 'package:core_widgets/cores.dart' show Div, Scroll;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
+
+/// Vertical and horizontal.
+@Preview(name: 'Vertical and horizontal', group: 'Scroll', size: .new(640, 288))
+Widget scrollBasic() => const ScrollBasic();
 
 class const ScrollBasic({super.key}) extends StatelessWidget {
   @override

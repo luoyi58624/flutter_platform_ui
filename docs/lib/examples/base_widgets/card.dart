@@ -1,7 +1,18 @@
 import 'package:core_widgets/base_widgets.dart'
     show Card, Divider, GroupBox, ListGroup, ListTile;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
+
+import '../cores/start.dart' show CoreExample;
+
+/// Group settings with dividers and selected rows.
+@Preview(
+  name: 'Group settings with dividers and selected rows',
+  group: 'Base widgets',
+  size: .new(640, 336),
+)
+Widget baseCard() => const CoreExample(child: BaseCardExample());
 
 /// Group settings with dividers and selected rows.
 class const BaseCardExample({super.key}) extends HookWidget {

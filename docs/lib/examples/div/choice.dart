@@ -1,6 +1,11 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
+
+/// Follow.
+@Preview(name: 'Follow', group: 'Div', size: .new(640, 128))
+Widget divChoice() => const ChoiceExample();
 
 /// The app owns the selection. Div handles hover and press.
 class ChoiceExample extends HookWidget {

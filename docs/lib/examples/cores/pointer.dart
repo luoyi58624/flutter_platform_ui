@@ -1,5 +1,12 @@
 import 'package:core_widgets/cores.dart' show Div, Popup;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
+
+import 'start.dart' show CoreExample;
+
+/// Pointer coordinates.
+@Preview(name: 'Pointer coordinates', group: 'Popup', size: .new(640, 286))
+Widget popupPointer() => const CoreExample(child: PointerExample());
 
 /// Read the position from the active panel.
 class const PointerExample({super.key}) extends StatelessWidget {

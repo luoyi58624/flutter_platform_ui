@@ -1,8 +1,19 @@
 import 'package:core_widgets/base_widgets.dart' show Switch;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart'
     show HookWidget, useState, useValueNotifier;
+
+import '../cores/start.dart' show CoreExample;
+
+/// Drag to preview and wait for confirmation.
+@Preview(
+  name: 'Drag to preview and wait for confirmation',
+  group: 'Base widgets',
+  size: .new(640, 184),
+)
+Widget baseSwitchDrag() => const CoreExample(child: BaseSwitchDragExample());
 
 /// Drag to preview and wait for confirmation.
 class const BaseSwitchDragExample({super.key}) extends HookWidget {

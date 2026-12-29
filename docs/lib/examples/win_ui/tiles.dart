@@ -1,7 +1,18 @@
 import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:win_ui/win_ui.dart';
+
+import 'start.dart' show WinStartExample;
+
+/// Tiles and quick actions.
+@Preview(
+  name: 'Tiles and quick actions',
+  group: 'Windows',
+  size: .new(640, 378),
+)
+Widget winTiles() => const WinStartExample(child: WinTilesExample());
 
 /// Arrange tiles and quick actions.
 class WinTilesExample extends HookWidget {

@@ -1,8 +1,19 @@
 import 'package:core_widgets/base_widgets.dart' show Button, Input;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart'
     show HookBuilder, HookWidget, useValueListenable, useValueNotifier;
+
+import '../cores/start.dart' show CoreExample;
+
+/// Compose a short note and clear it.
+@Preview(
+  name: 'Compose a short note and clear it',
+  group: 'Base widgets',
+  size: .new(640, 260),
+)
+Widget baseTextarea() => const CoreExample(child: BaseTextareaExample());
 
 /// Compose a short note and clear it.
 class const BaseTextareaExample({super.key}) extends HookWidget {

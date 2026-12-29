@@ -1,6 +1,13 @@
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart' show Style;
+import 'package:flutter/widget_previews.dart' show Preview;
+
+/// Shapes and motion.
+@Preview(name: 'Shapes and motion', group: 'Div', size: .new(640, 144))
+Widget divBasic() => Center(
+  child: FittedBox(fit: .scaleDown, child: rectangles),
+);
 
 final rectangles = Row(
   mainAxisSize: .min,

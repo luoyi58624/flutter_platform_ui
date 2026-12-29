@@ -1,9 +1,14 @@
 import 'package:core_widgets/base_widgets.dart' show Table, TableController;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart'
     show HookWidget, useEffect, useMemoized;
 
 import 'action.dart';
+
+/// Pinned rows and columns.
+@Preview(name: 'Pinned rows and columns', group: 'Scroll', size: .new(640, 338))
+Widget scrollTable() => const ScrollTable();
 
 /// Compare a fixed target with any row without losing the current month.
 class const ScrollTable({super.key}) extends HookWidget {

@@ -1,9 +1,14 @@
 import 'package:core_widgets/cores.dart' show Div, Scroll, ScrollState;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart'
     show HookWidget, useMemoized, useState;
 
 import 'action.dart';
+
+/// Pull to refresh.
+@Preview(name: 'Pull to refresh', group: 'Scroll', size: .new(640, 308))
+Widget scrollRefresh() => const ScrollRefresh();
 
 class const ScrollRefresh({super.key}) extends HookWidget {
   @override

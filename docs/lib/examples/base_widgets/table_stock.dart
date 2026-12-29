@@ -3,8 +3,19 @@ import 'package:core_widgets/base_widgets.dart'
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart' show Style;
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart'
     show HookBuilder, HookWidget, useEffect, useListenable, useMemoized;
+
+import '../cores/start.dart' show CoreExample;
+
+/// Filter stock, keep selected rows and recalculate the total.
+@Preview(
+  name: 'Filter and total stock',
+  group: 'Base widgets',
+  size: .new(640, 360),
+)
+Widget baseTableStock() => const CoreExample(child: StockTableExample());
 
 /// Keep selected IDs across filters, but total only the current rows.
 class const StockTableExample({super.key}) extends HookWidget {

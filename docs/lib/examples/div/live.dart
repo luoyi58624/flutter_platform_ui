@@ -1,7 +1,12 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart'
     show HookWidget, useValueNotifier;
+
+/// Check in.
+@Preview(name: 'Check in', group: 'Div', size: .new(640, 128))
+Widget divLive() => const LiveTextExample();
 
 /// Update text without rebuilding the card.
 class LiveTextExample extends HookWidget {

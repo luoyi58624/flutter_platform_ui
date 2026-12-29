@@ -1,7 +1,18 @@
 import 'package:core_widgets/base_widgets.dart' show ButtonGroup;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
+
+import '../cores/start.dart' show CoreExample;
+
+/// Commands and single selection.
+@Preview(
+  name: 'Commands and single selection',
+  group: 'Base widgets',
+  size: .new(640, 212),
+)
+Widget baseButtonGroup() => const CoreExample(child: BaseButtonGroupExample());
 
 /// Commands and single selection.
 class const BaseButtonGroupExample({super.key}) extends HookWidget {

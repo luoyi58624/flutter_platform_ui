@@ -2,6 +2,17 @@ import 'package:core_widgets/base_widgets.dart'
     show Checkbox, CheckboxGroup, Radio, RadioGroup;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
+
+import '../cores/start.dart' show CoreExample;
+
+/// Single choice and limited checkboxes.
+@Preview(
+  name: 'Single choice and limited checkboxes',
+  group: 'Base widgets',
+  size: .new(640, 238),
+)
+Widget baseGroups() => const CoreExample(child: BaseGroupsExample());
 
 /// Single choice and limited checkboxes.
 class const BaseGroupsExample({super.key}) extends StatelessWidget {

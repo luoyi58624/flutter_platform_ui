@@ -1,7 +1,14 @@
 import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:material2_ui/material2_ui.dart';
+
+import 'start.dart' show M2StartExample;
+
+/// Floating toolbar.
+@Preview(name: 'Floating toolbar', group: 'Material 2', size: .new(640, 298))
+Widget m2Toolbar() => const M2StartExample(child: M2ToolbarExample());
 
 /// Combine a floating toolbar with a custom panel.
 class M2ToolbarExample extends HookWidget {

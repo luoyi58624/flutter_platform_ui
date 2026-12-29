@@ -1,9 +1,14 @@
 import 'package:core_widgets/cores.dart'
     show Div, Scroll, ScrollState, VirtualList;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useMemoized;
 
 import 'action.dart';
+
+/// Two axes.
+@Preview(name: 'Two axes', group: 'Scroll', size: .new(640, 352))
+Widget scrollAxes() => const ScrollAxes();
 
 class const ScrollAxes({super.key}) extends HookWidget {
   @override

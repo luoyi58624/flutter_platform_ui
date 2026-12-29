@@ -1,7 +1,14 @@
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:win_ui/win_ui.dart';
+
+import 'start.dart' show WinStartExample;
+
+/// Tabs and scroll frames.
+@Preview(name: 'Tabs and scroll frames', group: 'Windows', size: .new(640, 362))
+Widget winWorkspace() => const WinStartExample(child: WinWorkspaceExample());
 
 /// Keep the current folder separate from the list's scroll position.
 class const WinWorkspaceExample({super.key}) extends HookWidget {

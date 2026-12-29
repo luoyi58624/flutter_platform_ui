@@ -1,7 +1,12 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart'
     show HookWidget, useRef, useState;
+
+/// Pinch and rotate.
+@Preview(name: 'Pinch and rotate', group: 'EventEngin', size: .new(640, 296))
+Widget eventScale() => const ScaleExample();
 
 /// Use the scale and angle at gesture start as the baseline.
 class ScaleExample extends HookWidget {

@@ -1,8 +1,13 @@
 import 'package:core_widgets/cores.dart' show Div, Scroll, VirtualList;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart'
     show HookWidget, useValueListenable;
+
+/// Recycle by type.
+@Preview(name: 'Recycle by type', group: 'Scroll', size: .new(640, 294))
+Widget scrollRecycle() => const ScrollRecycle();
 
 class const ScrollRecycle({super.key}) extends StatelessWidget {
   @override

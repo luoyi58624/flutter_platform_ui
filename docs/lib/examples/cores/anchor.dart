@@ -1,5 +1,12 @@
 import 'package:core_widgets/cores.dart' show Div, Popup;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
+
+import 'start.dart' show CoreExample;
+
+/// Anchor and dismiss.
+@Preview(name: 'Anchor and dismiss', group: 'Popup', size: .new(640, 276))
+Widget popupAnchor() => const CoreExample(child: AnchorExample());
 
 /// Anchor the panel for clicks, hover and touch.
 class const AnchorExample({super.key}) extends StatelessWidget {

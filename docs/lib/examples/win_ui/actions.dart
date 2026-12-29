@@ -1,7 +1,18 @@
 import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:win_ui/win_ui.dart';
+
+import 'start.dart' show WinStartExample;
+
+/// Toggle, split and drop-down buttons.
+@Preview(
+  name: 'Toggle, split and drop-down buttons',
+  group: 'Windows',
+  size: .new(640, 310),
+)
+Widget winActions() => const WinStartExample(child: WinActionsExample());
 
 /// Toggle, split and drop-down buttons.
 class const WinActionsExample({super.key}) extends HookWidget {

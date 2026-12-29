@@ -2,8 +2,19 @@ import 'package:core_widgets/base_widgets.dart'
     show Button, Preview, PreviewController;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' as flutter show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart'
     show HookWidget, useEffect, useMemoized;
+
+import '../cores/start.dart' show CoreExample;
+
+/// Zoom, rotate and reset a paged canvas.
+@flutter.Preview(
+  name: 'Zoom, rotate and reset a paged canvas',
+  group: 'Base widgets',
+  size: .new(640, 332),
+)
+Widget baseCanvas() => const CoreExample(child: BaseCanvasExample());
 
 /// Zoom, rotate and reset a paged canvas.
 class const BaseCanvasExample({super.key}) extends HookWidget {

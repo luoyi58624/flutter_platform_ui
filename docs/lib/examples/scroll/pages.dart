@@ -3,8 +3,13 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_hooks/flutter_hooks.dart'
     show HookWidget, useEffect, useMemoized;
 import 'package:core_widgets/widgets.dart' show PageDriver, PageView;
+import 'package:flutter/widget_previews.dart' show Preview;
 
 import 'action.dart';
+
+/// Paging.
+@Preview(name: 'Paging', group: 'Scroll', size: .new(640, 282))
+Widget scrollPages() => const ScrollPages();
 
 class const ScrollPages({super.key}) extends HookWidget {
   static const duration = Duration(milliseconds: 300);

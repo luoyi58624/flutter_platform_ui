@@ -1,5 +1,16 @@
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:material2_ui/material2_ui.dart';
+
+import 'start.dart' show M2StartExample;
+
+/// Prefixes, password visibility and text limits.
+@Preview(
+  name: 'Prefixes, password visibility and text limits',
+  group: 'Material 2',
+  size: .new(640, 380),
+)
+Widget m2Fields() => const M2StartExample(child: M2FieldsExample());
 
 /// Prefixes, password visibility and text limits.
 class const M2FieldsExample({super.key}) extends StatelessWidget {

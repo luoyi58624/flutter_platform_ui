@@ -3,8 +3,15 @@ import 'package:core_widgets/cores.dart'
     show Div, Editable, EditableState, StopPropagation;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart' show Style;
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart'
     show HookBuilder, HookWidget, useMemoized, useValueListenable;
+
+import 'start.dart' show CoreExample;
+
+/// Find and replace one match at a time.
+@Preview(name: 'Find and replace', group: 'Editable', size: .new(640, 272))
+Widget editFind() => const CoreExample(child: FindExample());
 
 /// Search the live text, then replace only the selected match.
 class const FindExample({super.key}) extends HookWidget {

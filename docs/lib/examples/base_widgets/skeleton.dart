@@ -2,7 +2,18 @@ import 'package:core_widgets/base_widgets.dart'
     show Button, LoadingWidget, Skeleton;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
+
+import '../cores/start.dart' show CoreExample;
+
+/// Keep loaded content under a skeleton.
+@Preview(
+  name: 'Keep loaded content under a skeleton',
+  group: 'Base widgets',
+  size: .new(640, 262),
+)
+Widget baseSkeleton() => const CoreExample(child: BaseSkeletonExample());
 
 /// Keep loaded content under a skeleton.
 class const BaseSkeletonExample({super.key}) extends HookWidget {

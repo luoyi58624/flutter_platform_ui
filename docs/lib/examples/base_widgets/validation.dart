@@ -2,8 +2,19 @@ import 'package:core_widgets/base_widgets.dart'
     show Button, Form, FormItem, Input, InputNumber, RequiredFormRule;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart'
     show HookWidget, useMemoized, useState;
+
+import '../cores/start.dart' show CoreExample;
+
+/// Validate, submit and reset a booking.
+@Preview(
+  name: 'Validate, submit and reset a booking',
+  group: 'Base widgets',
+  size: .new(640, 344),
+)
+Widget baseValidation() => const CoreExample(child: BaseValidationExample());
 
 /// Validate, submit and reset a booking.
 class const BaseValidationExample({super.key}) extends HookWidget {

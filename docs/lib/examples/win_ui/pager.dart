@@ -1,7 +1,18 @@
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:win_ui/win_ui.dart';
+
+import 'start.dart' show WinStartExample;
+
+/// Flip view, page numbers and dots.
+@Preview(
+  name: 'Flip view, page numbers and dots',
+  group: 'Windows',
+  size: .new(640, 348),
+)
+Widget winPager() => const WinStartExample(child: WinPagerExample());
 
 /// Flip view, page numbers and dots.
 class const WinPagerExample({super.key}) extends HookWidget {

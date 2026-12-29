@@ -1,6 +1,14 @@
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:win_ui/win_ui.dart';
+
+import 'start.dart' show WinStartExample;
+
+/// Calendar and time.
+@Preview(name: 'Calendar and time', group: 'Windows', size: .new(640, 554))
+Widget winAppointment() =>
+    const WinStartExample(child: WinAppointmentExample());
 
 /// Combine a calendar with time fields.
 class WinAppointmentExample extends HookWidget {

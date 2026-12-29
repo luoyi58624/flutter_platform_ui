@@ -1,9 +1,14 @@
 import 'package:core_widgets/cores.dart' show Editable, EditableState;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useMemoized;
 
 import '../picker.dart';
 import 'action.dart';
+
+/// Wrap long lines and jump to a logical line.
+@Preview(name: 'Wrap and jump to a line', group: 'Scroll', size: .new(640, 392))
+Widget scrollEditor() => const ScrollEditor();
 
 /// Navigate the document without moving the selection or replacing the text.
 class const ScrollEditor({super.key}) extends HookWidget {

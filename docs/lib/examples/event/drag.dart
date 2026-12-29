@@ -1,6 +1,11 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
+
+/// Drag a sticker.
+@Preview(name: 'Drag a sticker', group: 'EventEngin', size: .new(640, 196))
+Widget eventDrag() => const DragExample();
 
 /// Keep the sticker inside the canvas.
 class DragExample extends HookWidget {

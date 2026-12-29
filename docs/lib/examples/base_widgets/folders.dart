@@ -2,8 +2,19 @@ import 'package:core_widgets/base_widgets.dart'
     show Button, Tree, TreeController, TreeItem;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart'
     show HookWidget, useEffect, useMemoized;
+
+import '../cores/start.dart' show CoreExample;
+
+/// Styled tree with expand and collapse controls.
+@Preview(
+  name: 'Styled tree with expand and collapse controls',
+  group: 'Base widgets',
+  size: .new(640, 312),
+)
+Widget baseFolders() => const CoreExample(child: BaseFoldersExample());
 
 /// Styled tree with expand and collapse controls.
 class const BaseFoldersExample({super.key}) extends HookWidget {

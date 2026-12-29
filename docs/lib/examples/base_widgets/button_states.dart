@@ -1,7 +1,19 @@
 import 'package:core_widgets/base_widgets.dart' show Button;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
+
+import '../cores/start.dart' show CoreExample;
+
+/// Primary, outline and disabled actions.
+@Preview(
+  name: 'Primary, outline and disabled actions',
+  group: 'Base widgets',
+  size: .new(640, 240),
+)
+Widget baseButtonStates() =>
+    const CoreExample(child: BaseButtonStatesExample());
 
 /// Primary, outline and disabled actions.
 class const BaseButtonStatesExample({super.key}) extends HookWidget {

@@ -1,6 +1,15 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
+
+/// Tap, double tap and hold.
+@Preview(
+  name: 'Tap, double tap and hold',
+  group: 'EventEngin',
+  size: .new(640, 160),
+)
+Widget eventTap() => const TapExample();
 
 /// Compare the order of single taps, double taps and long presses.
 class TapExample extends HookWidget {

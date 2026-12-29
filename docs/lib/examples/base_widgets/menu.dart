@@ -1,7 +1,18 @@
 import 'package:core_widgets/base_widgets.dart' show ContextMenu, MenuBar;
 import 'package:core_widgets/cores.dart' show Div, MenuItem;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
+
+import '../cores/start.dart' show CoreExample;
+
+/// Share a command list with a context menu.
+@Preview(
+  name: 'Share a command list with a context menu',
+  group: 'Base widgets',
+  size: .new(640, 346),
+)
+Widget baseMenu() => const CoreExample(child: BaseMenuExample());
 
 /// Share a command list with a context menu.
 class const BaseMenuExample({super.key}) extends HookWidget {

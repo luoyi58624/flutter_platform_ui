@@ -1,7 +1,18 @@
 import 'package:core_widgets/base_widgets.dart' show Slider;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
+
+import '../cores/start.dart' show CoreExample;
+
+/// Vertical sliders with independent levels.
+@Preview(
+  name: 'Vertical sliders with independent levels',
+  group: 'Base widgets',
+  size: .new(640, 286),
+)
+Widget baseLevels() => const CoreExample(child: BaseLevelsExample());
 
 /// Vertical sliders with independent levels.
 class const BaseLevelsExample({super.key}) extends HookWidget {

@@ -1,8 +1,13 @@
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:win_ui/win_ui.dart';
 
 import 'start.dart' show WinStartExample;
+
+/// Flat and Aero.
+@Preview(name: 'Flat and Aero', group: 'Windows', size: .new(640, 258))
+Widget winAppearance() => const WinAppearanceExample();
 
 void main() => runApp(const WinAppearanceExample());
 

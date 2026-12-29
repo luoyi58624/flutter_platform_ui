@@ -1,6 +1,11 @@
 import 'package:core_widgets/cores.dart' show Div, Scroll, ScrollPhysics;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
+
+/// Stretch and bounce.
+@Preview(name: 'Stretch and bounce', group: 'Scroll', size: .new(640, 284))
+Widget scrollPhysics() => const ScrollPhysicsExample();
 
 class const ScrollPhysicsExample({super.key}) extends HookWidget {
   @override

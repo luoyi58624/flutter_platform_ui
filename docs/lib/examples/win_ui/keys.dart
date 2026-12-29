@@ -1,7 +1,18 @@
 import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:win_ui/win_ui.dart';
+
+import 'start.dart' show WinStartExample;
+
+/// Edit an address and record a shortcut.
+@Preview(
+  name: 'Edit an address and record a shortcut',
+  group: 'Windows',
+  size: .new(640, 310),
+)
+Widget winKeys() => const WinStartExample(child: WinKeysExample());
 
 /// Edit an address and record a shortcut.
 class const WinKeysExample({super.key}) extends HookWidget {

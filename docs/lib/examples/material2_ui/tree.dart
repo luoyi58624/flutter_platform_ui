@@ -1,7 +1,14 @@
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart'
     show HookWidget, useEffect, useMemoized;
 import 'package:material2_ui/material2_ui.dart';
+
+import 'start.dart' show M2StartExample;
+
+/// Project tree.
+@Preview(name: 'Project tree', group: 'Material 2', size: .new(640, 322))
+Widget m2Tree() => const M2StartExample(child: M2TreeExample());
 
 /// Expand or collapse the project tree.
 class M2TreeExample extends HookWidget {

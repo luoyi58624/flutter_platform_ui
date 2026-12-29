@@ -1,7 +1,18 @@
 import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:win_ui/win_ui.dart';
+
+import 'start.dart' show WinStartExample;
+
+/// Select an interval and preview a point.
+@Preview(
+  name: 'Select an interval and preview a point',
+  group: 'Windows',
+  size: .new(640, 274),
+)
+Widget winSliders() => const WinStartExample(child: WinSlidersExample());
 
 /// Select an interval and preview a point.
 class const WinSlidersExample({super.key}) extends HookWidget {

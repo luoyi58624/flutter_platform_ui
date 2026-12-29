@@ -1,7 +1,14 @@
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart'
     show HookWidget, useEffect, useMemoized;
 import 'package:material2_ui/material2_ui.dart';
+
+import 'start.dart' show M2StartExample;
+
+/// Sort and select.
+@Preview(name: 'Sort and select', group: 'Material 2', size: .new(640, 338))
+Widget m2Table() => const M2StartExample(child: M2TableExample());
 
 /// Select files and sort by size.
 class M2TableExample extends HookWidget {

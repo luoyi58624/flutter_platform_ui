@@ -1,8 +1,13 @@
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart' show Style;
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart'
     show HookWidget, useRef, useState;
+
+/// Button surfaces.
+@Preview(name: 'Button surfaces', group: 'Div', size: .new(640, 136))
+Widget divButton() => const ButtonExample();
 
 /// Compare three surfaces with identical bounds.
 class ButtonExample extends HookWidget {

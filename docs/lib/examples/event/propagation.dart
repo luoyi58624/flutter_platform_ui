@@ -1,6 +1,11 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
+
+/// Event bubbling.
+@Preview(name: 'Event bubbling', group: 'EventEngin', size: .new(640, 236))
+Widget eventPropagation() => const PropagationExample();
 
 /// Let one action bubble and stop the other.
 class PropagationExample extends HookWidget {

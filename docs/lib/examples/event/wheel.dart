@@ -2,6 +2,11 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:flutter/gestures.dart' show PointerScrollEvent;
+import 'package:flutter/widget_previews.dart' show Preview;
+
+/// Wheel input.
+@Preview(name: 'Wheel input', group: 'EventEngin', size: .new(640, 164))
+Widget eventWheel() => const WheelExample();
 
 /// Leave unused wheel motion for the parent at either end.
 class WheelExample extends HookWidget {

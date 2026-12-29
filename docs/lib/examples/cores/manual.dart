@@ -1,8 +1,15 @@
 import 'package:core_widgets/base_widgets.dart' show Button;
 import 'package:core_widgets/cores.dart' show Div, Popup, PopupState;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart'
     show HookWidget, useMemoized, useState;
+
+import 'start.dart' show CoreExample;
+
+/// Manual controls.
+@Preview(name: 'Manual controls', group: 'Popup', size: .new(640, 306))
+Widget popupManual() => const CoreExample(child: ManualPopupExample());
 
 /// Use a key at the trigger and Popup.of inside the panel.
 class const ManualPopupExample({super.key}) extends HookWidget {

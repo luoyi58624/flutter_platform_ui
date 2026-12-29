@@ -1,8 +1,15 @@
 import 'package:core_widgets/base_widgets.dart' show Button;
 import 'package:core_widgets/cores.dart' show Div, Editable, EditableState;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart'
     show HookWidget, useMemoized, useState;
+
+import 'start.dart' show CoreExample;
+
+/// Inline tags.
+@Preview(name: 'Inline tags', group: 'Editable', size: .new(640, 226))
+Widget editInline() => const CoreExample(child: InlineExample());
 
 /// Inline widgets preserve the original text for copying.
 class const InlineExample({super.key}) extends HookWidget {

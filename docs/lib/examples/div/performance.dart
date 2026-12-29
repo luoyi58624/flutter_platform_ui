@@ -4,6 +4,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 // Reuse the empty placeholder from the benchmark.
 // ignore: implementation_imports
 import 'package:core_widgets/src/widgets/base.dart' show EmptyWidget;
+import 'package:flutter/widget_previews.dart' show Preview;
 // Use SDK widgets to keep extra Divs out of the sample.
 import 'package:flutter/widgets.dart'
     as baseline
@@ -18,6 +19,10 @@ import 'package:flutter/widgets.dart'
 
 import 'package:flutter_hooks/flutter_hooks.dart'
     show HookWidget, useRef, useState, useValueNotifier;
+
+/// Mount 100 rows.
+@Preview(name: 'Mount 100 rows', group: 'Div', size: .new(640, 256))
+Widget divPerformance() => const PerformanceExample();
 
 typedef _RowData = ({
   double width,

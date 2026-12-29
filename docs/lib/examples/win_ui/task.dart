@@ -1,7 +1,18 @@
 import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:win_ui/win_ui.dart';
+
+import 'start.dart' show WinStartExample;
+
+/// Commands and verification.
+@Preview(
+  name: 'Commands and verification',
+  group: 'Windows',
+  size: .new(640, 420),
+)
+Widget winTask() => const WinStartExample(child: WinTaskExample());
 
 /// Read the chosen action and checkbox in one result.
 class const WinTaskExample({super.key}) extends HookWidget {

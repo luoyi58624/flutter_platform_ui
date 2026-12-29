@@ -1,7 +1,14 @@
 import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:win_ui/win_ui.dart';
+
+import 'start.dart' show WinStartExample;
+
+/// Usage history.
+@Preview(name: 'Usage history', group: 'Windows', size: .new(640, 354))
+Widget winProgress() => const WinStartExample(child: WinProgressExample());
 
 /// Plot a series of progress values.
 class WinProgressExample extends HookWidget {

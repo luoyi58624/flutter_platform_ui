@@ -2,8 +2,19 @@ import 'package:core_widgets/base_widgets.dart' show Button;
 import 'package:core_widgets/cores.dart'
     show Div, Scroll, VirtualList, ScrollState;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart'
     show HookWidget, useMemoized, useRef, useState;
+
+import 'start.dart' show CoreExample;
+
+/// Insert and remove without a jump.
+@Preview(
+  name: 'Insert and remove without a jump',
+  group: 'Scroll',
+  size: .new(640, 360),
+)
+Widget scrollChanges() => const CoreExample(child: ScrollChangesExample());
 
 /// Keep a visible note in place when the list changes above it.
 class const ScrollChangesExample({super.key}) extends HookWidget {

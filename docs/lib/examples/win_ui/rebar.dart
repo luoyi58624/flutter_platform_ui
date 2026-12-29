@@ -1,7 +1,18 @@
 import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:win_ui/win_ui.dart';
+
+import 'start.dart' show WinStartExample;
+
+/// Reorder and lock tool bands.
+@Preview(
+  name: 'Reorder and lock tool bands',
+  group: 'Windows',
+  size: .new(640, 310),
+)
+Widget winRebar() => const WinStartExample(child: WinRebarExample());
 
 /// Move tool bands without resetting their editing state.
 class const WinRebarExample({super.key}) extends HookWidget {

@@ -1,7 +1,18 @@
 import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:material2_ui/material2_ui.dart';
+
+import 'start.dart' show M2StartExample;
+
+/// Numeric precision and live totals.
+@Preview(
+  name: 'Numeric precision and live totals',
+  group: 'Material 2',
+  size: .new(640, 220),
+)
+Widget m2Quantity() => const M2StartExample(child: M2QuantityExample());
 
 /// Numeric precision and live totals.
 class const M2QuantityExample({super.key}) extends HookWidget {

@@ -3,8 +3,19 @@ import 'package:core_widgets/cores.dart'
     show Div, Editable, EditableState, StopPropagation;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart' show Style;
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart'
     show HookBuilder, HookWidget, useMemoized, useState, useValueListenable;
+
+import 'start.dart' show CoreExample;
+
+/// Watch the selection and restore a saved note.
+@Preview(
+  name: 'Save and restore a note',
+  group: 'Editable',
+  size: .new(640, 258),
+)
+Widget editCheckpoint() => const CoreExample(child: CheckpointExample());
 
 /// Save a local checkpoint without turning the editor into a controlled field.
 class const CheckpointExample({super.key}) extends HookWidget {

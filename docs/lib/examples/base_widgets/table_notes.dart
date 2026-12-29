@@ -2,8 +2,19 @@ import 'package:core_widgets/base_widgets.dart'
     show Button, Table, TableCell, TableController;
 import 'package:core_widgets/cores.dart' show Editable, EditableState;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart'
     show HookWidget, useEffect, useMemoized;
+
+import '../cores/start.dart' show CoreExample;
+
+/// Save an edited note to the right order after sorting.
+@Preview(
+  name: 'Edit an expanded row',
+  group: 'Base widgets',
+  size: .new(640, 312),
+)
+Widget baseTableNotes() => const CoreExample(child: OrderTableExample());
 
 /// Edit a delivery note below its row, even after sorting by order ID.
 class const OrderTableExample({super.key}) extends HookWidget {

@@ -1,6 +1,11 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
+
+/// Keyboard activation.
+@Preview(name: 'Keyboard activation', group: 'EventEngin', size: .new(640, 124))
+Widget eventKeyboard() => const KeyboardExample();
 
 /// Report whether the keyboard or pointer activated the button.
 class KeyboardExample extends HookWidget {

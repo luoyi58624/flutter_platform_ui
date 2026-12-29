@@ -1,7 +1,18 @@
 import 'package:core_widgets/base_widgets.dart' show Button;
 import 'package:core_widgets/cores.dart' show Div, Popup, PopupPlacement;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
+
+import 'start.dart' show CoreExample;
+
+/// Compare placement and alignment.
+@Preview(
+  name: 'Compare placement and alignment',
+  group: 'Popup',
+  size: .new(640, 400),
+)
+Widget popupDirections() => const CoreExample(child: DirectionsExample());
 
 /// Compare all anchor edges using the same panel.
 class const DirectionsExample({super.key}) extends HookWidget {

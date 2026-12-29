@@ -1,7 +1,18 @@
 import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:win_ui/win_ui.dart';
+
+import 'start.dart' show WinStartExample;
+
+/// Half-star ratings and feedback states.
+@Preview(
+  name: 'Half-star ratings and feedback states',
+  group: 'Windows',
+  size: .new(640, 262),
+)
+Widget winRating() => const WinStartExample(child: WinRatingExample());
 
 /// Half-star ratings and feedback states.
 class const WinRatingExample({super.key}) extends HookWidget {

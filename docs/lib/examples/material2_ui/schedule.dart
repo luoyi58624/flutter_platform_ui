@@ -1,7 +1,14 @@
 import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:material2_ui/material2_ui.dart';
+
+import 'start.dart' show M2StartExample;
+
+/// Schedule a visit.
+@Preview(name: 'Schedule a visit', group: 'Material 2', size: .new(640, 570))
+Widget m2Schedule() => const M2StartExample(child: M2ScheduleExample());
 
 /// Pick a date and time.
 class M2ScheduleExample extends HookWidget {

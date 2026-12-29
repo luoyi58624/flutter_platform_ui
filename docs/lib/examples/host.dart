@@ -1,10 +1,18 @@
 import 'package:core_widgets/cores.dart'
-    show EventEngin, RenderDiv, Semantics, StyleEngin;
+    show Div, EventEngin, RenderDiv, Semantics, StyleEngin;
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:core_widgets/style.dart' show Style;
 import 'package:flutter/rendering.dart' show PipelineOwner, RenderProxyBox;
+import 'package:flutter/widget_previews.dart' show Preview;
+
+/// Tap coordinates.
+@Preview(name: 'Tap coordinates', group: 'EventEngin', size: .new(640, 148))
+Widget eventHost() => const Div(
+  event: .new(behavior: .deferToChild),
+  child: HostExample(),
+);
 
 // #region entry
 /// Install the event root only in a standalone app.

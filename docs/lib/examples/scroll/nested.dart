@@ -1,6 +1,7 @@
 import 'package:core_widgets/cores.dart'
     show Div, NestedScroll, NestedScrollParent, Scroll, ScrollDeltaSource;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart'
     show
         HookBuilder,
@@ -8,6 +9,10 @@ import 'package:flutter_hooks/flutter_hooks.dart'
         HookWidget,
         useValueNotifier,
         useMemoized;
+
+/// Nested scrolling.
+@Preview(name: 'Nested scrolling', group: 'Scroll', size: .new(640, 306))
+Widget scrollNested() => const ScrollNested();
 
 class const ScrollNested({super.key}) extends HookWidget {
   @override

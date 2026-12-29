@@ -1,7 +1,14 @@
 import 'package:core_widgets/base_widgets.dart' show Button;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:material2_ui/material2_ui.dart';
+
+import 'start.dart' show M2StartExample;
+
+/// Local primary color.
+@Preview(name: 'Local primary color', group: 'Material 2', size: .new(640, 320))
+Widget m2Theme() => const M2StartExample(child: M2ThemeExample());
 
 /// One button theme shared by a base button, a flat button and an outlined group.
 class const M2ThemeExample({super.key}) extends HookWidget {

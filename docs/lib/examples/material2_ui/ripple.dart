@@ -1,8 +1,15 @@
 import 'package:core_widgets/base_widgets.dart' show Button;
 import 'package:core_widgets/cores.dart' show Stack, Text;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:material2_ui/material2_ui.dart';
+
+import 'start.dart' show M2StartExample;
+
+/// Button hit area and ripple bounds.
+@Preview(name: 'Tap the grey edges', group: 'Material 2', size: .new(640, 200))
+Widget m2Ripple() => const M2StartExample(child: M2RippleExample());
 
 /// Compare the hit area and the painted surface at the same pointer offset.
 class const M2RippleExample({super.key}) extends HookWidget {

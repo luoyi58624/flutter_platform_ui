@@ -1,7 +1,18 @@
 import 'package:core_widgets/base_widgets.dart' show Picker, PickerOption;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
+
+import '../cores/start.dart' show CoreExample;
+
+/// Link two columns and skip unavailable choices.
+@Preview(
+  name: 'Link two columns and skip unavailable choices',
+  group: 'Base widgets',
+  size: .new(640, 290),
+)
+Widget basePicker() => const CoreExample(child: BasePickerExample());
 
 /// Link two columns and skip unavailable choices.
 class const BasePickerExample({super.key}) extends HookWidget {

@@ -2,7 +2,18 @@ import 'package:core_widgets/base_widgets.dart'
     show Button, Dialog, DialogActions, Drawer, Notice;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
+
+import '../cores/start.dart' show CoreExample;
+
+/// Choose from a bottom drawer and confirm.
+@Preview(
+  name: 'Choose from a bottom drawer and confirm',
+  group: 'Base widgets',
+  size: .new(640, 350),
+)
+Widget baseDrawer() => const CoreExample(child: BaseDrawerExample());
 
 /// Choose from a bottom drawer and confirm.
 class const BaseDrawerExample({super.key}) extends HookWidget {

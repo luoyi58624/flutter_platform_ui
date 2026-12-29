@@ -1,8 +1,19 @@
 import 'package:core_widgets/base_widgets.dart' show Table, TableController;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart'
     show HookWidget, useEffect, useMemoized;
+
+import '../cores/start.dart' show CoreExample;
+
+/// Sort and select rows with custom cells.
+@Preview(
+  name: 'Sort and select rows with custom cells',
+  group: 'Base widgets',
+  size: .new(640, 296),
+)
+Widget baseTable() => const CoreExample(child: BaseTableExample());
 
 /// Sort and select rows with custom cells.
 class const BaseTableExample({super.key}) extends HookWidget {

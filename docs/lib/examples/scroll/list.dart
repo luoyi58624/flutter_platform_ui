@@ -1,9 +1,14 @@
 import 'package:core_widgets/cores.dart'
     show Div, Scroll, VirtualList, ScrollState;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useMemoized;
 
 import 'action.dart';
+
+/// Jump to row 90000.
+@Preview(name: 'Jump to row 90000', group: 'Scroll', size: .new(640, 348))
+Widget scrollList() => const ScrollList();
 
 class const ScrollList({super.key}) extends HookWidget {
   @override

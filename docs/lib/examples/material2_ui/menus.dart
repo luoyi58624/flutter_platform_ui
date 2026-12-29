@@ -1,6 +1,13 @@
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:material2_ui/material2_ui.dart';
+
+import 'start.dart' show M2StartExample;
+
+/// File actions.
+@Preview(name: 'File actions', group: 'Material 2', size: .new(640, 384))
+Widget m2Menus() => const M2StartExample(child: M2MenusExample());
 
 /// Share file commands across menus.
 class M2MenusExample extends HookWidget {

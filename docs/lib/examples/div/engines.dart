@@ -1,10 +1,18 @@
-import 'package:core_widgets/cores.dart' show RenderDiv, StyleEngin;
+import 'package:core_widgets/cores.dart' show Div, RenderDiv, StyleEngin;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart' show Style;
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart'
     show HookWidget, useMemoized, useRef, useState;
 
 import '../host.dart' show BoxLabel, InputBox;
+
+/// Standalone rendering.
+@Preview(name: 'Standalone rendering', group: 'Div', size: .new(640, 156))
+Widget divEngines() => const Div(
+  event: .new(behavior: .deferToChild),
+  child: EnginesExample(),
+);
 
 /// Pass the same resolved style to Flutter and RenderDiv.
 class EnginesExample extends HookWidget {

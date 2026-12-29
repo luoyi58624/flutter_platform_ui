@@ -3,6 +3,13 @@ import 'package:core_widgets/cores.dart' show Div, Editable;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:flutter/services.dart' show FilteringTextInputFormatter;
+import 'package:flutter/widget_previews.dart' show Preview;
+
+import 'start.dart' show CoreExample;
+
+/// Single-line fields.
+@Preview(name: 'Single-line fields', group: 'Editable', size: .new(640, 290))
+Widget editFields() => const CoreExample(child: EditFieldsExample());
 
 /// Filter digits, limit input and mask a sample password.
 class const EditFieldsExample({super.key}) extends HookWidget {

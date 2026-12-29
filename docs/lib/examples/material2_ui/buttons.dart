@@ -1,7 +1,14 @@
 import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:material2_ui/material2_ui.dart';
+
+import 'start.dart' show M2StartExample;
+
+/// Add to cart.
+@Preview(name: 'Add to cart', group: 'Material 2', size: .new(640, 274))
+Widget m2Buttons() => const M2StartExample(child: M2ButtonsExample());
 
 /// Choose a quantity and add it to the cart.
 class M2ButtonsExample extends HookWidget {

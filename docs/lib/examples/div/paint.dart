@@ -1,8 +1,17 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 
 import '../picker.dart';
+
+/// Borders, gradients and shadows.
+@Preview(
+  name: 'Borders, gradients and shadows',
+  group: 'Div',
+  size: .new(640, 216),
+)
+Widget divPaint() => const PaintExample();
 
 /// Compare borders, gradients and shadows.
 class PaintExample extends StatelessWidget {

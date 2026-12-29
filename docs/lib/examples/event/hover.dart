@@ -1,6 +1,11 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
+
+/// Pointer tracking.
+@Preview(name: 'Pointer tracking', group: 'EventEngin', size: .new(640, 166))
+Widget eventHover() => const HoverExample();
 
 /// Measure from the top left of the surface.
 class HoverExample extends HookWidget {

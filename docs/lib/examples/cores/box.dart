@@ -1,6 +1,13 @@
 import 'package:core_widgets/cores.dart' show BoxSelectable, BoxSelection, Div;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
+
+import 'start.dart' show CoreExample;
+
+/// Marquee selection.
+@Preview(name: 'Marquee selection', group: 'Selection', size: .new(640, 250))
+Widget selectionBox() => const CoreExample(child: BoxExample());
 
 /// Selection follows stable IDs, not positions in the wrap.
 class const BoxExample({super.key}) extends HookWidget {

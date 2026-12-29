@@ -1,7 +1,18 @@
 import 'package:core_widgets/base_widgets.dart' show Checkbox, Radio, Tag;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
+
+import '../cores/start.dart' show CoreExample;
+
+/// Radio, checkbox and toggle tag.
+@Preview(
+  name: 'Radio, checkbox and toggle tag',
+  group: 'Base widgets',
+  size: .new(640, 198),
+)
+Widget baseChoices() => const CoreExample(child: BaseChoicesExample());
 
 /// Radio, checkbox and toggle tag.
 class const BaseChoicesExample({super.key}) extends HookWidget {

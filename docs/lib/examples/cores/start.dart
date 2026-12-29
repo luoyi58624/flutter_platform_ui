@@ -1,6 +1,11 @@
 import 'package:core_widgets/cores.dart' show ComponentProvider, Div;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
+
+/// First Div.
+@Preview(name: 'First Div', group: 'Core', size: .new(640, 160))
+Widget coreStart() => const CoreExample();
 
 // #region setup
 void main() => runApp(const CoreExample());

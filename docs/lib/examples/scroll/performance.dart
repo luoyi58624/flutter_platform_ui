@@ -5,6 +5,7 @@ import 'package:core_widgets/cores.dart'
     show Div, NoScrollbar, Scroll, ScrollState, VirtualGrid, VirtualList;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/scheduler.dart' show Ticker;
+import 'package:flutter/widget_previews.dart' show Preview;
 // Only the Flutter baseline and the shared item use unfiltered SDK widgets.
 import 'package:flutter/widgets.dart'
     as baseline
@@ -20,6 +21,22 @@ import 'package:flutter_hooks/flutter_hooks.dart'
         useSingleTickerProvider,
         useState,
         useValueListenable;
+
+/// Compare ListView and VirtualList with the same fixed-height rows.
+@Preview(
+  name: 'List benchmark: 100,000 rows',
+  group: 'Scroll',
+  size: .new(640, 480),
+)
+Widget scrollListPerformance() => const ScrollPerformance.list();
+
+/// Compare GridView and VirtualGrid with the same two-column layout.
+@Preview(
+  name: 'Grid benchmark: 100,000 items',
+  group: 'Scroll',
+  size: .new(640, 480),
+)
+Widget scrollGridPerformance() => const ScrollPerformance.grid();
 
 enum _Side { flutter, scroll }
 

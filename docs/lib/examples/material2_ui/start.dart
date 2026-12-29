@@ -1,6 +1,15 @@
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:material2_ui/material2_ui.dart';
+
+/// First Material button.
+@Preview(
+  name: 'First Material button',
+  group: 'Material 2',
+  size: .new(640, 184),
+)
+Widget m2Start() => const M2StartExample();
 
 // #region setup
 void main() => runApp(const M2StartExample());

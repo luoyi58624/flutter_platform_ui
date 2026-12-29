@@ -1,7 +1,18 @@
 import 'package:core_widgets/cores.dart' show Div, Text;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:win_ui/win_ui.dart';
+
+import 'start.dart' show WinStartExample;
+
+/// Palette and custom colors.
+@Preview(
+  name: 'Palette and custom colors',
+  group: 'Windows',
+  size: .new(640, 514),
+)
+Widget winColor() => const WinStartExample(child: WinColorExample());
 
 /// Select a swatch or edit a custom color.
 class WinColorExample extends HookWidget {

@@ -1,6 +1,17 @@
 import 'package:core_widgets/base_widgets.dart' show Tabs;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
+
+import '../cores/start.dart' show CoreExample;
+
+/// Bare tabs with a disabled item.
+@Preview(
+  name: 'Bare tabs with a disabled item',
+  group: 'Base widgets',
+  size: .new(640, 224),
+)
+Widget baseTabs() => const CoreExample(child: BaseTabsExample());
 
 /// Bare tabs with a disabled item.
 class const BaseTabsExample({super.key}) extends StatelessWidget {

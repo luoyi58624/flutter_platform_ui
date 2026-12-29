@@ -1,10 +1,15 @@
 import 'package:core_widgets/cores.dart' show Div, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart' show LinearGradient;
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:ios_ui/ios_ui.dart';
 
 import 'start.dart' show IosStartExample;
+
+/// Keep the cart while switching between iOS 18 and iOS 26.
+@Preview(name: 'iOS 18 and 26 buttons', group: 'iOS', size: .new(640, 280))
+Widget iosButtons() => const IosButtonsExample();
 
 void main() => runApp(const IosButtonsExample());
 

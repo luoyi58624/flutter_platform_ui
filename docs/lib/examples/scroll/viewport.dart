@@ -2,6 +2,11 @@ import 'package:core_widgets/cores.dart' show Div, Scroll, ScrollState;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/rendering.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
+
+/// Zoom a custom viewport around the first visible cell.
+@Preview(name: 'Zoomable board', group: 'Scroll', size: .new(640, 592))
+Widget scrollBoard() => const Center(child: ScrollBoard());
 
 /// A zoomable board with one interactive child, not a widget per cell.
 class ScrollBoard extends StatefulWidget {

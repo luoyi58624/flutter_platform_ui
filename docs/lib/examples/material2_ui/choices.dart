@@ -1,7 +1,14 @@
 import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:material2_ui/material2_ui.dart';
+
+import 'start.dart' show M2StartExample;
+
+/// Choice controls.
+@Preview(name: 'Choice controls', group: 'Material 2', size: .new(640, 410))
+Widget m2Choices() => const M2StartExample(child: M2ChoicesExample());
 
 /// Combine radio buttons, checkboxes and tags.
 class M2ChoicesExample extends HookWidget {

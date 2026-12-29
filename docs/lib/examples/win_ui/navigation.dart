@@ -1,6 +1,13 @@
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:win_ui/win_ui.dart';
+
+import 'start.dart' show WinStartExample;
+
+/// Navigation and profile.
+@Preview(name: 'Navigation and profile', group: 'Windows', size: .new(640, 332))
+Widget winNavigation() => const WinStartExample(child: WinNavigationExample());
 
 /// Adapt the sidebar and view account details.
 class WinNavigationExample extends HookWidget {

@@ -1,7 +1,12 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 
 import '../picker.dart';
+
+/// Container breakpoints.
+@Preview(name: 'Container breakpoints', group: 'Div', size: .new(640, 168))
+Widget divBreakpoint() => const BreakpointExample();
 
 /// Use local width instead of the full window width.
 class BreakpointExample extends StatelessWidget {

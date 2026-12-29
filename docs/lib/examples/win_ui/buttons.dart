@@ -1,7 +1,14 @@
 import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:win_ui/win_ui.dart';
+
+import 'start.dart' show WinStartExample;
+
+/// Buttons and repeat.
+@Preview(name: 'Buttons and repeat', group: 'Windows', size: .new(640, 294))
+Widget winButtons() => const WinStartExample(child: WinButtonsExample());
 
 /// Compare standard buttons, commands and repeat actions.
 class WinButtonsExample extends HookWidget {

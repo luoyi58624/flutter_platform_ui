@@ -1,6 +1,11 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
+
+/// Share a drag.
+@Preview(name: 'Share a drag', group: 'EventEngin', size: .new(640, 232))
+Widget eventRelay() => const RelayExample();
 
 /// Consume up to 100 logical pixels and pass the rest on.
 class RelayExample extends HookWidget {

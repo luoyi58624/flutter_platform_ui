@@ -69,7 +69,7 @@ class OverlayHost extends StatelessWidget {
 
 根目录是 Dart Pub Workspace，包含文档、基础示例、基准、四个组件包和两个品牌示例。首次启动或移动目录后，在仓库根执行一次 `flutter pub get`。所有成员共享根目录的 `pubspec.lock` 和 `.dart_tool/package_config.json`，分析和测试仍可按包运行。
 
-[文档包](docs/README.md) 依赖相邻仓库的 `../el/packages/el_docs`。增删或重命名[交互示例](docs/lib/preview.dart)时，在 `docs/` 执行 `dart run tool/previews.dart --write` 更新示例目录。
+[文档包](docs/README.md) 依赖相邻仓库的 `../el/packages/el_docs`。在[示例文件](docs/lib/examples)中直接用 `@Preview` 声明预览。增删入口或修改注解后，在 `docs/` 执行 `dart run tool/previews.dart --write` 更新独立 Flutter 目录。
 
 ```powershell
 flutter pub get

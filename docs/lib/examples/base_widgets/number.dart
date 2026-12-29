@@ -1,7 +1,18 @@
 import 'package:core_widgets/base_widgets.dart'
     show Button, InputNumber, InputNumberState;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useMemoized;
+
+import '../cores/start.dart' show CoreExample;
+
+/// Number stepper with a unit and bounds.
+@Preview(
+  name: 'Number stepper with a unit and bounds',
+  group: 'Base widgets',
+  size: .new(640, 160),
+)
+Widget baseNumber() => const CoreExample(child: BaseNumberExample());
 
 /// Number stepper with a unit and bounds.
 class const BaseNumberExample({super.key}) extends HookWidget {

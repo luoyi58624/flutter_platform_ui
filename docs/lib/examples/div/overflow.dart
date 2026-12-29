@@ -1,7 +1,12 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 
 import '../picker.dart';
+
+/// Text overflow.
+@Preview(name: 'Text overflow', group: 'Div', size: .new(640, 260))
+Widget divOverflow() => const OverflowExample();
 
 /// Switch between a title, summary and full text.
 class OverflowExample extends StatelessWidget {

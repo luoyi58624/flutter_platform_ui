@@ -2,7 +2,18 @@ import 'package:core_widgets/base_widgets.dart'
     show Button, Dropdown, PopupBubble;
 import 'package:core_widgets/cores.dart' show Div, Popup;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
+
+import '../cores/start.dart' show CoreExample;
+
+/// Dropdown panel with a speech bubble.
+@Preview(
+  name: 'Dropdown panel with a speech bubble',
+  group: 'Base widgets',
+  size: .new(640, 286),
+)
+Widget baseDropdown() => const CoreExample(child: BaseDropdownExample());
 
 /// Dropdown panel with a speech bubble.
 class const BaseDropdownExample({super.key}) extends HookWidget {

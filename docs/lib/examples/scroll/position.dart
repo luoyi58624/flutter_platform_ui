@@ -1,8 +1,13 @@
 import 'package:core_widgets/cores.dart' show Div, Scroll, ScrollState;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useMemoized;
 
 import 'action.dart';
+
+/// Jump and animate.
+@Preview(name: 'Jump and animate', group: 'Scroll', size: .new(640, 286))
+Widget scrollPosition() => const ScrollPositionExample();
 
 class const ScrollPositionExample({super.key}) extends HookWidget {
   @override

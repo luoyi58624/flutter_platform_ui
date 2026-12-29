@@ -2,7 +2,14 @@ import 'package:core_widgets/base_widgets.dart' show Button;
 import 'package:core_widgets/cores.dart'
     show DesktopScrollbar, Div, NoScrollbar, Scroll;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
+
+import 'start.dart' show CoreExample;
+
+/// Scrollbar modes.
+@Preview(name: 'Scrollbar modes', group: 'Scroll', size: .new(640, 314))
+Widget scrollBars() => const CoreExample(child: ScrollBarsExample());
 
 /// Keep the scroll position when replacing the scrollbar.
 class const ScrollBarsExample({super.key}) extends HookWidget {

@@ -1,7 +1,12 @@
 import 'package:core_widgets/cores.dart' show Div, Text;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart'
     show HookWidget, useListenable, useState;
+
+/// Read a live node.
+@Preview(name: 'Read a live node', group: 'Div', size: .new(640, 120))
+Widget divElement() => const ElementExample();
 
 /// Read each animation frame in the label, not the parent.
 class ElementExample extends HookWidget {

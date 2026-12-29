@@ -1,7 +1,18 @@
 import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:material2_ui/material2_ui.dart';
+
+import 'start.dart' show M2StartExample;
+
+/// Loading, disabled and full-width buttons.
+@Preview(
+  name: 'Loading, disabled and full-width buttons',
+  group: 'Material 2',
+  size: .new(640, 236),
+)
+Widget m2Save() => const M2StartExample(child: M2SaveExample());
 
 /// Loading, disabled and full-width buttons.
 class const M2SaveExample({super.key}) extends HookWidget {

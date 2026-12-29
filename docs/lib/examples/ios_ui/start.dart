@@ -1,6 +1,11 @@
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:ios_ui/ios_ui.dart';
+
+/// First iOS button.
+@Preview(name: 'First iOS button', group: 'iOS', size: .new(640, 184))
+Widget iosStart() => const IosStartExample();
 
 // #region setup
 void main() => runApp(const IosStartExample());

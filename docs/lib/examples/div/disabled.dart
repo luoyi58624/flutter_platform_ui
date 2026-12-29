@@ -1,8 +1,13 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 
 import '../picker.dart';
+
+/// Disable an action.
+@Preview(name: 'Disable an action', group: 'Div', size: .new(640, 184))
+Widget divDisabled() => const DisabledExample();
 
 /// Keep the count when disabling the action.
 class DisabledExample extends HookWidget {

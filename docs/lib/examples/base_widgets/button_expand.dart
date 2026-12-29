@@ -1,7 +1,19 @@
 import 'package:core_widgets/base_widgets.dart' show Button;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
+
+import '../cores/start.dart' show CoreExample;
+
+/// Disclosure with a custom child.
+@Preview(
+  name: 'Disclosure with a custom child',
+  group: 'Base widgets',
+  size: .new(640, 232),
+)
+Widget baseButtonExpand() =>
+    const CoreExample(child: BaseButtonExpandExample());
 
 /// Disclosure with a custom child.
 class const BaseButtonExpandExample({super.key}) extends HookWidget {

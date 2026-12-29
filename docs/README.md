@@ -31,9 +31,21 @@ npm --prefix docs run docs:dev
 
 ## 添加示例
 
-1. 在 [lib/examples](lib/examples) 相应目录编写示例。有状态的示例使用 `HookWidget`，局部订阅用 `HookBuilder`，纯展示组件保持无状态。用 `useMemoized` 创建自有控制器并用 `useEffect` 释放。在 [lib/preview.dart](lib/preview.dart) 用 `@Preview` 注册入口，复用所属包的应用环境。预览标题、界面、代码和源码注释都用英文，避免 Flutter Web 为示例额外加载中文字体。
+1. 在 [lib/examples](lib/examples) 相应目录编写示例，直接在同一文件里用 `@Preview` 标记公开、无必填参数的顶级函数，复用所属包的应用环境。函数名是 Markdown 引用的 ID，整个目录内不能重名。一个文件可以包含[多个入口](lib/examples/scroll/performance.dart)。预览标题、界面、代码和源码注释都用英文，避免 Flutter Web 为示例额外加载中文字体。
 2. 在对应页面写一个标题、简短的中文操作提示和下面的预览块，直接引用实际运行的源码。`base_widgets` 先放无样式用法，再放定制样式。新增页面时同步 [catalog.ts](docs/.vitepress/catalog.ts)，顶栏、侧栏和包内搜索共用这份目录。
-3. 在 `docs/` 执行 `dart run tool/previews.dart --write` 和 `dart run tool/previews.dart --check`。补充 [交互测试](test/examples_test.dart)，并验证 [窄屏预览](test/widget_test.dart)。
+3. 网页通过 [pubspec.yaml](pubspec.yaml) 的 `el_docs.entry: lib/examples` 递归发现入口，不需要集中注册。新增、移动或修改预览注解后，在 `docs/` 执行 `dart run tool/previews.dart --write` 同步独立 Flutter 目录，再用 `dart run tool/previews.dart --check` 核对页面引用。补充 [交互测试](test/examples_test.dart)，并验证 [窄屏预览](test/widget_test.dart)。
+
+例如在 [switch_track.dart](lib/examples/base_widgets/switch_track.dart) 中，与示例组件一起声明：
+
+```dart
+import 'package:flutter/widget_previews.dart' show Preview;
+
+/// Paint the track and label together.
+@Preview(name: 'Paint the track and label together', group: 'Base widgets', size: .new(640, 210))
+Widget baseSwitchTrack() => const CoreExample(child: BaseSwitchTrackExample());
+```
+
+有状态的示例使用 `HookWidget`，局部订阅用 `HookBuilder`，纯展示组件保持无状态。用 `useMemoized` 创建自有控制器并用 `useEffect` 释放。
 
 代码分组先放 `Usage`（调用、状态和回调），最后放 `Full example`（含导入的完整文件）。定制控件把样式和交互封装到独立组件，放在 `Implementation`；普通示例可以省略这一栏。多个用法按功能命名。用 `// #region usage` 和 `// #endregion usage` 这样的成对标记圈出实际运行的 Dart 代码，避免在 Markdown 中另写一份。
 
