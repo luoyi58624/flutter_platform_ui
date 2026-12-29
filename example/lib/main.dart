@@ -10,6 +10,7 @@ import 'src/pages/button.dart';
 import 'src/pages/checkbox.dart';
 import 'src/pages/context_menu.dart';
 import 'src/pages/dafeiyu_ui.dart';
+import 'src/pages/div_particles.dart';
 import 'src/pages/drawer.dart';
 import 'src/pages/editor.dart';
 import 'src/pages/example_page.dart';
@@ -72,6 +73,7 @@ class _MainAppState extends State<MainApp> {
           '/checkbox': (_) => const CheckboxPage(),
           '/context-menu': (_) => ContextMenuPage(shortcuts: _shortcuts),
           '/dafeiyu-ui': (_) => const DafeiyuUiPage(),
+          '/div-particles': (_) => const DivParticlesPage(),
           '/drawer': (_) => const DrawerPage(),
           '/editor': (_) => const EditorPage(),
           '/event': (_) => ExamplePage(

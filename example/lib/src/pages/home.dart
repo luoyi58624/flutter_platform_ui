@@ -43,6 +43,7 @@ class HomePage extends StatelessWidget {
                   ),
                   tile('大肥鱼 UI', '/dafeiyu-ui', 'Div · 基础组件'),
                   tile('鹈鹕骑车', '/pelican-bike', 'Div · SVG · 动画'),
+                  tile('Div 粒子压测', '/div-particles', 'Style.animation · 100–1000'),
                   tile('IDE 面板', '/ide', 'Div · Split Pane'),
                   tile('按钮', '/button', 'Button'),
                   tile('右键菜单', '/context-menu', 'ContextMenu'),
