@@ -42,7 +42,7 @@
 
 ## 惯性、拉伸与回弹 {#physics}
 
-在两边的**第一行按住往下拉**，再松手。左边第一行贴着顶部，画面会拉长再恢复；右边整列会被拉下来，松手后弹回去。再往上甩一次，比较松手后各自滑了多远。桌面上用鼠标按住拖，滚轮不会触发这两种效果。
+在两边的**第一行按住往下拉**，再松手。左边第一行贴着顶部，画面会拉长再恢复；右边整列会被拉下来，松手后弹回去。再往上甩一次，试着在列表减速时点一行，点中的行会显示「已选」。桌面上用鼠标按住拖，滚轮不会触发这两种触边效果。
 
 <flutter-preview name="scrollPhysics">
 
@@ -58,25 +58,25 @@
 
 </flutter-preview>
 
-**列表静止时，按下按钮立即显示按压样式。** 甩动后再按一下可以停住列表，按住不松手还能接着拖，不会点到行内的按钮。
+**快速滑动时，按一下只停列表；慢下来后，一次轻点就能选中那一行。** 按住接着拖会取消点击。拉伸或回弹接近归位时也能直接点，不必等动画完全结束。
 
-Android 列表拉伸后，即使滚动位置已经停在边缘，只要画面还没恢复，再按下就只会操作列表。拉伸完全恢复后，按钮才重新响应。用滚轮、触控板或 `animateTo` 正常滚动时，按钮仍可直接点击。
+`interactionVelocity` 是允许交互的最大惯性速度，默认 **240 逻辑像素/秒**。例如 `const ClampScrollPhysics(interactionVelocity: 400)` 允许更早点中控件；设为 `0` 则要等惯性、回弹或拉伸完全结束。这个参数不改变滚动距离和停止时间。手势触发的分页吸附仍会拦截点击；滚轮、触控板和 `animateTo` 的交互规则不变。
 
 不传 `physics` 时，普通列表、虚拟列表、双轴视口和分页都用最近的 `Components.scrollPhysics(platform)`。编辑器单独覆盖时，参数叫 `scrollPhysics`。
 
 | 默认平台 | 使用的实现 | 滑到边缘时 |
 | --- | --- | --- |
-| Android、Fuchsia | `AndroidScrollPhysics()` | 偏移停在边界，拖动或惯性撞边会拉伸画面 |
-| iOS、Windows、Linux | `IosScrollPhysics()` | 可以拉过边界。趁回弹没结束反向快甩，能直接滑回列表 |
-| macOS | `IosScrollPhysics(fast: true)` | 同样回弹，松手后减速更快 |
+| Android、Fuchsia | `ClampScrollPhysics()` | 偏移停在边界，拖动或惯性撞边会拉伸画面 |
+| iOS、Windows、Linux | `BounceScrollPhysics()` | 可以拉过边界。趁回弹没结束反向快甩，能直接滑回列表 |
+| macOS | `BounceScrollPhysics(fast: true)` | 同样回弹，松手后减速更快 |
 
-**只改一个列表**，给它传 `physics`。例如 `const AndroidScrollPhysics(stopVelocity: 20)` 会比默认值更早停下。安卓惯性降到 60 逻辑像素/秒后才进入缓停阶段，`stopVelocity` 默认是 1。
+**只改一个列表**，给它传 `physics`。例如 `const ClampScrollPhysics(stopVelocity: 20)` 会比默认值更早停下。硬边界惯性降到 60 逻辑像素/秒后才进入缓停阶段，`stopVelocity` 默认是 1。
 
 **只换触边效果**，改 `overscrollBuilder`，不用改惯性。下面直接把 Flutter 官方 `StretchEffect` 的构造函数交给列表，这也是默认写法。
 
 ```dart
 Scroll(
-  physics: const AndroidScrollPhysics(),
+  physics: .clamp,
   overscrollBuilder: StretchEffect.new,
   children: rows,
 )
@@ -95,7 +95,7 @@ class PageComponents extends Components {
 
   @override
   ScrollPhysics scrollPhysics(TargetPlatform platform) =>
-      const IosScrollPhysics(alwaysScrollable: true);
+      const BounceScrollPhysics(alwaysScrollable: true);
 }
 
 Widget page(Widget child) => ComponentProvider(

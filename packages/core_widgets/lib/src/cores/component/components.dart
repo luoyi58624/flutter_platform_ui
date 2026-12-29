@@ -27,9 +27,9 @@ class Components {
 
   /// 当前子树的默认滚动物理。局部指定 physics 优先，平台取自当前滚动区的 ScrollBehavior。
   ScrollPhysics scrollPhysics(TargetPlatform platform) => switch (platform) {
-    .android || .fuchsia => const AndroidScrollPhysics(),
-    .macOS => const IosScrollPhysics(fast: true),
-    _ => const IosScrollPhysics(),
+    .android || .fuchsia => .clamp,
+    .macOS => const BounceScrollPhysics(fast: true),
+    _ => .bounce,
   };
 
   /// 硬边界的画面效果。默认直接使用 Flutter 的拉伸组件，返回 null 不安装效果。

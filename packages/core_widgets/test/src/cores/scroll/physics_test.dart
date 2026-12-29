@@ -10,7 +10,7 @@ class _Preset extends Components {
   const _Preset();
 
   @override
-  ScrollPhysics scrollPhysics(TargetPlatform platform) => const IosScrollPhysics(alwaysScrollable: true);
+  ScrollPhysics scrollPhysics(TargetPlatform platform) => const BounceScrollPhysics(alwaysScrollable: true);
 
   @override
   OverscrollBuilder? get overscrollBuilder => null;
@@ -67,8 +67,17 @@ void main() {
 
   double stretch(WidgetTester tester) => tester.widget<StretchEffect>(find.byType(StretchEffect)).stretchStrength;
 
+  test('两种物理默认交互速度为 240，拒绝负值和非有限值', () {
+    expect(ScrollPhysics.clamp.interactionVelocity, 240);
+    expect(ScrollPhysics.bounce.interactionVelocity, 240);
+    for (final speed in <double>[-1, .infinity, .nan]) {
+      expect(() => ClampScrollPhysics(interactionVelocity: speed), throwsAssertionError);
+      expect(() => BounceScrollPhysics(interactionVelocity: speed), throwsAssertionError);
+    }
+  });
+
   for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
-    testWidgets('${platform.name} 惯性快段和慢速尾段按下只停滚动，下一次点击才命中正文', (tester) async {
+    testWidgets('${platform.name} 高速按下只停滚动，低速同一次轻点命中正文且不补发事件', (tester) async {
       final log = <String>[];
       final driver = await mount(
         tester,
@@ -83,26 +92,66 @@ void main() {
       );
       final view = find.byType(Scroll);
       final center = tester.getCenter(view);
-      for (final ms in [32, platform == .android ? 780 : 1900]) {
+      final clamp = platform == .android;
+      for (final (ms, hit) in [(32, false), (clamp ? 620 : 1150, true), (clamp ? 780 : 1900, true)]) {
         await tester.fling(view, const .new(0, -120), 2000);
         await tester.pump();
         await tester.pump(.new(milliseconds: ms));
         expect(driver.position.motion, ScrollMotion.fling);
-        expect(driver.position.velocity, ms == 32 ? greaterThan(1000) : inExclusiveRange(0, 60));
+        expect(driver.position.velocity, hit ? inExclusiveRange(0, 240) : greaterThan(1000));
         final offset = driver.offset;
         log.clear();
-        await tester.tapAt(center);
-        await tester.pump(const .new(milliseconds: 50));
+        final finger = await tester.startGesture(center);
         expect(driver.position.motion, ScrollMotion.idle);
+        expect(log, hit ? unorderedEquals(['down', 'raw']) : isEmpty);
+        await tester.pump(const .new(milliseconds: 50));
         expect(driver.offset, offset);
-        expect(log, isEmpty);
-        await tester.tapAt(center);
+        await finger.up();
+        if (!hit) {
+          expect(log, isEmpty);
+          await tester.tapAt(center);
+        }
         expect(log, unorderedEquals(['down', 'raw', 'tap']));
       }
     });
   }
 
-  testWidgets('回弹中按住可直接反向拖动，正文等手指松开、滚动停止后才响应', (tester) async {
+  testWidgets('自定义交互速度按绝对值判断；低速按下仍能改为拖动，不触发点击', (tester) async {
+    final view = find.byType(Scroll);
+    for (final (limit, ms, speed, hit) in [
+      (0.0, 780, inExclusiveRange(-60, 0), false),
+      (100.0, 620, inExclusiveRange(-240, -100), false),
+      (400.0, 560, inExclusiveRange(-400, -240), true),
+    ]) {
+      var downs = 0, taps = 0;
+      final driver = await mount(
+        tester,
+        physics: ClampScrollPhysics(interactionVelocity: limit),
+        row: Div(
+          event: .new(onPointerDown: (_) => downs++, onTap: (_) => taps++),
+        ),
+      );
+      driver.jumpTo(2000);
+      await tester.pump();
+      await tester.fling(view, const .new(0, 120), 2000);
+      await tester.pump();
+      await tester.pump(.new(milliseconds: ms));
+      expect(driver.position.velocity, speed);
+      final offset = driver.offset;
+      downs = 0;
+      final finger = await tester.startGesture(tester.getCenter(view));
+      expect(downs, hit ? 1 : 0);
+      if (hit) {
+        await finger.moveBy(const .new(0, -40));
+        await finger.moveBy(const .new(0, -60));
+        expect(driver.offset, greaterThan(offset));
+      }
+      await finger.up();
+      expect(taps, 0);
+    }
+  });
+
+  testWidgets('越界仍远时即使速度已低也只接管回弹，可以直接反向拖动', (tester) async {
     var downs = 0;
     final driver = await mount(
       tester,
@@ -114,8 +163,9 @@ void main() {
     await pull.moveBy(const .new(0, 80));
     await pull.up();
     await tester.pump();
-    await tester.pump(const .new(milliseconds: 70));
-    expect(driver.offset, isNegative);
+    await tester.pump(const .new(milliseconds: 140));
+    expect(driver.offset, lessThan(-10));
+    expect(driver.position.velocity.abs(), lessThan(240));
     await tester.tapAt(center);
     expect(driver.position.motion, ScrollMotion.fling);
     final catchDrag = await tester.startGesture(center);
@@ -126,6 +176,30 @@ void main() {
     expect(downs, 1);
     await tester.tapAt(center);
     expect(downs, 2);
+  });
+
+  testWidgets('回弹末段可直接点击，松手后继续归边；交互速度为零时等到完全停止', (tester) async {
+    for (final limit in [240.0, 0.0]) {
+      var taps = 0;
+      final driver = await mount(
+        tester,
+        physics: BounceScrollPhysics(interactionVelocity: limit),
+        row: Div(event: .new(onTap: (_) => taps++)),
+      );
+      final center = tester.getCenter(find.byType(Scroll));
+      final drag = await tester.startGesture(center);
+      await drag.moveBy(const .new(0, 40));
+      await drag.moveBy(const .new(0, 100));
+      await drag.up();
+      await tester.pump();
+      await tester.pump(const .new(milliseconds: 420));
+      expect(driver.offset, inExclusiveRange(-2, 0));
+      expect(driver.position.motion, ScrollMotion.fling);
+      await tester.tapAt(center);
+      expect(taps, limit == 0 ? 0 : 1);
+      await tester.pumpAndSettle();
+      expect(driver.offset, 0);
+    }
   });
 
   testWidgets('手指还没抬起就移除滚动区，取消拖动后不再访问已离树的宿主', (tester) async {
@@ -173,10 +247,10 @@ void main() {
       final driver = await mount(tester, platform: platform);
       final physics = driver.position.physics;
       if (platform == .android || platform == .fuchsia) {
-        expect(physics, isA<AndroidScrollPhysics>());
+        expect(physics, isA<ClampScrollPhysics>());
         expect(stretch(tester), 0);
       } else {
-        expect((physics as IosScrollPhysics).fast, platform == .macOS);
+        expect((physics as BounceScrollPhysics).fast, platform == .macOS);
         expect(find.byType(StretchEffect), findsNothing);
       }
     }
@@ -189,7 +263,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(short.offset, 0);
 
-    const local = AndroidScrollPhysics(stopVelocity: 15);
+    const local = ClampScrollPhysics(stopVelocity: 15);
     final overridden = await mount(tester, components: const _Preset(), physics: local);
     expect(overridden.position.physics, same(local));
     expect(find.byType(StretchEffect), findsNothing);
@@ -197,7 +271,7 @@ void main() {
 
   testWidgets('列表能单独提供边界 Widget；子树不提供效果时仍可覆盖，不改滚动物理', (tester) async {
     double strength = 0;
-    const physics = AndroidScrollPhysics();
+    const physics = ClampScrollPhysics();
     final driver = await mount(
       tester,
       components: const _Preset(),
@@ -241,7 +315,7 @@ void main() {
       expect(flight.x(end + .001), closeTo(reference.x(join) + v.sign * 59 * tau, 1e-8));
       expect(flight.x(end + .001), flight.x(end + .02));
     }
-    final slow = const AndroidScrollPhysics(stopVelocity: 20).createFling(p, 30)!;
+    final slow = const ClampScrollPhysics(stopVelocity: 20).createFling(p, 30)!;
     expect(slow.x(1), closeTo(10 * tau, 1e-8));
     expect(p.physics.createFling(p, .9), isNull);
     expect(p.physics.createFling(p, 1)!.isDone(0), isTrue);
@@ -309,7 +383,7 @@ void main() {
     }
   });
 
-  testWidgets('安卓位置已停但拉伸还在回缩时，手指能继续拉，正文不收到按下', (tester) async {
+  testWidgets('拉伸明显时只允许继续拖动；回缩末段可直接点中正文及外层效果', (tester) async {
     var effects = 0, downs = 0, taps = 0;
     final driver = await mount(
       tester,
@@ -338,17 +412,20 @@ void main() {
       expect(driver.position.motion, ScrollMotion.idle);
       expect(stretch(tester), isPositive);
     }
-    await tester.pumpAndSettle();
-    expect(stretch(tester), 0);
+    await tester.pump(const .new(milliseconds: 160));
+    expect(stretch(tester), isPositive);
     await tester.tapAt(center);
     expect((effects, downs, taps), (2, 2, 1));
+    await tester.pumpAndSettle();
+    expect(stretch(tester), 0);
   });
 
-  testWidgets('安卓惯性触底后，重新定位不让尚未恢复的列表项收到指针', (tester) async {
+  testWidgets('硬边界交互速度为零时，惯性触底后重新定位仍须等待拉伸完全恢复', (tester) async {
     var downs = 0;
     final driver = await mount(
       tester,
       virtual: true,
+      physics: const ClampScrollPhysics(interactionVelocity: 0),
       row: Listener(behavior: .opaque, onPointerDown: (_) => downs++),
     );
     final edge = driver.position.maxScrollExtent;
@@ -366,6 +443,9 @@ void main() {
     await tester.tapAt(center);
     await tester.pump(const .new(milliseconds: 32));
     expect(stretch(tester), isNegative);
+    await tester.tapAt(center);
+    await tester.pump(const .new(milliseconds: 260));
+    expect(stretch(tester) * driver.position.viewportDimension, inExclusiveRange(-2, 0));
     await tester.tapAt(center);
     expect(downs, 1);
     await tester.pumpAndSettle();

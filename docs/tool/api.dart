@@ -12,7 +12,7 @@ import 'notes.dart';
 const _pages = {
   'scroll/api': (
     'Scroll API',
-    'Scroll ScrollPhysics AndroidScrollPhysics IosScrollPhysics OverscrollBuilder ScrollMotion ScrollObserver ScrollScope',
+    'Scroll ScrollPhysics ClampScrollPhysics BounceScrollPhysics OverscrollBuilder ScrollMotion ScrollObserver ScrollScope',
   ),
   'scroll/driver': ('滚动位置与控制器', 'ScrollDriver ScrollHostPosition'),
   'scroll/items': (

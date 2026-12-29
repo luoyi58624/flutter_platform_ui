@@ -137,30 +137,42 @@ const Scroll.virtual({
 
 单轴滚动物理。实现可在多个视口间共享，每次松手独立创建运动曲线。 通过 Components.scrollPhysics 设置子树默认值，也可以单独传给 Scroll.physics。 拖动以手指方向为正负，速度、惯性和回弹均以偏移增加为正。
 
+::: details 展开 ScrollPhysics 的完整长签名与默认参数
+```dart
+const ScrollPhysics({
+  bool allowUserScrolling = true,
+  bool alwaysScrollable = false,
+  double interactionVelocity = 240,
+})
+```
+:::
+
 | 声明 | 说明 |
 | --- | --- |
-| `const ScrollPhysics({bool allowUserScrolling = true, bool alwaysScrollable = false})` | 短内容是否接受拖动与边界算法无关，禁用用户滚动优先。 |
-| `static const ScrollPhysics clamp` | 默认的安卓硬边界惯性。 |
+| `ScrollPhysics(…)` | 短内容是否接受拖动与边界算法无关，禁用用户滚动优先。 |
+| `static const ScrollPhysics clamp` | 硬边界滚动，触边时偏移停在边界。 |
 | `static const ScrollPhysics bounce` | 标准减速率的 iOS 回弹。 |
 | `static const ScrollPhysics locked` | 禁用用户滚动，保留控制器定位。 |
 | `final bool allowUserScrolling` | 是否接受用户输入，不限制控制器定位。 |
 | `final bool alwaysScrollable` | 内容不足一屏时是否仍允许用户拖动。 |
+| `final double interactionVelocity` | 惯性期间允许按下正文的最大速度，默认 240 逻辑像素/秒，必须是有限非负数。 设为 0 时须等惯性、回弹或拉伸完全结束。非零时回弹和拉伸还需接近归位。 不改变减速曲线、停止速度或分页吸附期间的拦截。 |
 | `bool get allowOverscroll` | 是否允许真实偏移越过边界。允许时应实现 createRebound。 |
 | `double applyDrag(ScrollHostPosition position, double delta)` | 嵌套协作之后，正文实际响应的手指位移。 |
 | `double releaseVelocity(ScrollHostPosition position, double velocity, double previous)` | 松手速度。previous 是本次按下打断的惯性速度，不连续时为零。 |
 | `Simulation? createFling(ScrollHostPosition position, double velocity)` | 创建惯性曲线，x(0) 为零，x(t) 是累计行程。返回 null 表示直接停下或回弹。 |
 | `Simulation? createRebound(ScrollHostPosition position, double start, double edge, double velocity)` | 越界松手或惯性撞边后，返回从 start 回到 edge 的绝对位置曲线。 |
 
-## AndroidScrollPhysics {#androidscrollphysics}
+## ClampScrollPhysics {#clampscrollphysics}
 
-安卓硬边界滚动。触边时偏移不变，拖动和惯性产生的余量用于拉伸画面。
+硬边界滚动。触边时偏移不变，拖动和惯性产生的余量用于拉伸画面。
 
 继承 `ScrollPhysics` 的成员；下列为本类型声明或覆写的接口。
 
-::: details 展开 AndroidScrollPhysics 的完整长签名与默认参数
+::: details 展开 ClampScrollPhysics 的完整长签名与默认参数
 ```dart
-const AndroidScrollPhysics({
+const ClampScrollPhysics({
   double stopVelocity = 1,
+  double interactionVelocity = 240,
   bool allowUserScrolling = true,
   bool alwaysScrollable = false,
 })
@@ -169,20 +181,21 @@ const AndroidScrollPhysics({
 
 | 声明 | 说明 |
 | --- | --- |
-| `AndroidScrollPhysics(…)` | stopVelocity 是停止速度，单位为逻辑像素/秒，必须是有限正数。 |
+| `ClampScrollPhysics(…)` | stopVelocity 是停止速度，单位为逻辑像素/秒，必须是有限正数。 |
 | `final double stopVelocity` | 惯性衰减至这个速度即停止，默认 1。 |
 | `Simulation? createFling(ScrollHostPosition position, double velocity)` | 从松手速度开始，先按安卓曲线滑动，再按 stopVelocity 收尾。 |
 
-## IosScrollPhysics {#iosscrollphysics}
+## BounceScrollPhysics {#bouncescrollphysics}
 
-iOS 回弹滚动。连续甩动可叠加动量，已越界时反向甩动可以直接滑回正文。
+越界回弹滚动。连续甩动可叠加动量，已越界时反向甩动可以直接滑回正文。
 
 继承 `ScrollPhysics` 的成员；下列为本类型声明或覆写的接口。
 
-::: details 展开 IosScrollPhysics 的完整长签名与默认参数
+::: details 展开 BounceScrollPhysics 的完整长签名与默认参数
 ```dart
-const IosScrollPhysics({
+const BounceScrollPhysics({
   bool fast = false,
+  double interactionVelocity = 240,
   bool allowUserScrolling = true,
   bool alwaysScrollable = false,
 })
@@ -191,7 +204,7 @@ const IosScrollPhysics({
 
 | 声明 | 说明 |
 | --- | --- |
-| `IosScrollPhysics(…)` | macOS 使用 fast，其余回弹平台使用普通减速率。 |
+| `BounceScrollPhysics(…)` | macOS 使用 fast，其余回弹平台使用普通减速率。 |
 | `final bool fast` | 加快减速，减小向外拖动的幅度，反向收回时不打折。 |
 | `bool get allowOverscroll` | 直接移动正文，不叠加硬边界的拉伸组件。 |
 | `double applyDrag(ScrollHostPosition position, double delta)` | 越界后向外拖动阻力逐渐增大，回拉穿过边界的剩余位移不再打折。 |

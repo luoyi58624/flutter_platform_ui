@@ -1,9 +1,20 @@
-part of 'physics.dart';
+import 'dart:math' as math;
 
-/// iOS 回弹滚动。连续甩动可叠加动量，已越界时反向甩动可以直接滑回正文。
-class IosScrollPhysics extends ScrollPhysics {
+import 'package:flutter/gestures.dart' show kMaxFlingVelocity, kMinFlingVelocity;
+import 'package:flutter/physics.dart';
+
+import '../position.dart' show ScrollHostPosition;
+import 'physics.dart';
+
+/// 越界回弹滚动。连续甩动可叠加动量，已越界时反向甩动可以直接滑回正文。
+class BounceScrollPhysics extends ScrollPhysics {
   /// macOS 使用 fast，其余回弹平台使用普通减速率。
-  const IosScrollPhysics({this.fast = false, super.allowUserScrolling, super.alwaysScrollable});
+  const BounceScrollPhysics({
+    this.fast = false,
+    super.interactionVelocity,
+    super.allowUserScrolling,
+    super.alwaysScrollable,
+  });
 
   /// 加快减速，减小向外拖动的幅度，反向收回时不打折。
   final bool fast;

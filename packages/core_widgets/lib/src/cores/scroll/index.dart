@@ -17,7 +17,9 @@ export 'position.dart'
         ScrollObserver,
         OverscrollBuilder,
         WheelHoverRegion;
-export 'physics/physics.dart' show ScrollPhysics, AndroidScrollPhysics, IosScrollPhysics;
+export 'physics/physics.dart' show ScrollPhysics;
+export 'physics/clamp.dart' show ClampScrollPhysics;
+export 'physics/bounce.dart' show BounceScrollPhysics;
 export 'viewport.dart' show VirtualPaintOrder, VirtualPadding;
 
 export 'nested/chain.dart' show NestedScrollParent;

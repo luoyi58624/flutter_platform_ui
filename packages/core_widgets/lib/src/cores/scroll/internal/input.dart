@@ -9,9 +9,21 @@ abstract interface class WheelHoverRegion implements RenderBox {
   bool movesWithAxis(Axis axis, Offset position);
 }
 
-/// 按下时直接读当前活动，不等下一帧。只有直接拖动及其惯性、回弹、吸附屏蔽正文。
+/// 命中测试先于按下回调，此时仍能读到惯性被打断前的速度。
 extension ScrollHitTest on ScrollHostPosition {
-  bool get blocksContentHits => _dragBlocksHits && (_motion == .drag || _motion == .fling);
+  /// 拖动与分页吸附始终拦截；自由滑行慢下来后，让正文照常参与同一次手势。
+  bool get blocksContentHits {
+    if (!_dragBlocksHits) return false;
+    if (_motion != .fling) return isDirectDrag;
+    return snap != null || !_allowsInteraction(velocity, overscroll: outOfRange ? pixels - _bound(pixels) : null);
+  }
+
+  /// 越界和拉伸统一按逻辑像素判断。弹簧在最远点也会减速到零，
+  /// 只有正在归位且剩余位移不超过 2 像素时，才允许命中行内控件。
+  bool _allowsInteraction(double speed, {double? overscroll}) =>
+      physics.interactionVelocity > 0 &&
+      speed.abs() <= physics.interactionVelocity &&
+      (overscroll == null || (overscroll.abs() <= 2 && overscroll * speed < 0));
 
   /// 与拖动屏障分开：滚轮只在帧尾合并悬停，不能阻止按下、移动或下一次滚轮。
   bool deferWheelHover(WheelHoverRegion viewport, Offset point) =>
