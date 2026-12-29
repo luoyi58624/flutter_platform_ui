@@ -161,6 +161,94 @@ void main() {
     onTap: .new(bgColor: .new(0xff336699), transition: [.field(.bgColor, .new(milliseconds: 16), Curves.linear)]),
   );
 
+  for (final outside in [false, true]) {
+    testWidgets('第一指${outside ? "出界" : "取消"}不影响第二指的轻点反馈', (tester) async {
+      final taps = <int>[];
+      await mount(
+        tester,
+        Div(
+          style: animated,
+          event: .new(onTap: (e) => taps.add(e.pointer)),
+        ),
+      );
+      final first = await tester.startGesture(const .new(2, 200), pointer: 1);
+      final second = await tester.startGesture(point, pointer: 2);
+      final host = EventEngin.of(tester.renderObject(find.byType(Div)))!;
+      if (outside) {
+        await first.moveBy(const .new(-5, 0));
+        expect(host.pressVisible, isTrue);
+        await first.up();
+      } else {
+        await first.cancel();
+      }
+      expect(host.pressed, isTrue);
+      await second.up();
+      expect(taps, [2]);
+      await tester.pump();
+      await tester.pump(const .new(milliseconds: 112));
+      expect(await alpha(tester), greaterThanOrEqualTo(178));
+      await tester.pumpAndSettle();
+      expect(EventEngin.debugRetainingHostCount, 0);
+    });
+  }
+
+  for (final held in [true, false]) {
+    testWidgets('快过渡独立退场，不跟随慢过渡保留：达标时按住=$held', (tester) async {
+      await mount(
+        tester,
+        Div(
+          style: .new(
+            opacity: 1,
+            onTap: mixed.onTap,
+            transition: const [
+              .field(.bgColor, .new(milliseconds: 16), Curves.linear),
+              .field(.opacity, .new(milliseconds: 400), Curves.linear),
+            ],
+          ),
+        ),
+      );
+      final finger = await tester.startGesture(point);
+      if (!held) await finger.up();
+      await tester.pump();
+      await tester.pump(const .new(milliseconds: 16));
+      expect(await alpha(tester), greaterThan(200));
+      if (held) await finger.up();
+      await tester.pump();
+      await tester.pump(const .new(milliseconds: 80));
+      expect(await alpha(tester), 0);
+      expect(tester.renderObject<RenderDiv>(find.byType(Div)).committedResolvedStyle.box.opacity, closeTo(.88, .01));
+      await tester.pumpAndSettle();
+      expect(EventEngin.debugRetainingHostCount, 0);
+    });
+  }
+
+  testWidgets('未换声明，仅取消选中也要归还嵌套按压色', (tester) async {
+    const style = Style(onSelected: animated);
+    await mount(tester, const Div(style: style, selected: true));
+    await tester.tapAt(point);
+    await mount(tester, const Div(style: style));
+    await tester.pump(const .new(milliseconds: 75));
+    expect(await alpha(tester), 0);
+    await tester.pumpAndSettle();
+    expect(EventEngin.debugRetainingHostCount, 0);
+  });
+
+  testWidgets('两指重叠时 TapUp 中换指，仍有一根手指按住', (tester) async {
+    final host = DispatcherTestHost.chain();
+    addTearDown(host.dispose);
+    final input = host.leafDispatcher;
+    input.event = .new(onTapUp: (_) => host.dispatch(const PointerDownEvent(pointer: 3)));
+    host.dispatch(const PointerDownEvent(pointer: 1));
+    host.dispatch(const PointerDownEvent(pointer: 2));
+    host.dispatch(const PointerUpEvent(pointer: 1));
+    host.dispatch(const PointerCancelEvent(pointer: 2));
+    expect((input.pointerCount, input.pressed), (1, true));
+    host.dispatch(const PointerCancelEvent(pointer: 3));
+    await tester.pump(const .new(milliseconds: 120));
+    expect(input.debugRetainedStates, isEmpty);
+    expect(EventEngin.debugRetainingHostCount, 0);
+  });
+
   testWidgets('TapUp 内同步按下第二指，旧路线不能释放它的按压', (tester) async {
     final host = DispatcherTestHost.chain();
     addTearDown(host.dispose);

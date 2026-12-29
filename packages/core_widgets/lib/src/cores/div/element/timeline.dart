@@ -52,6 +52,8 @@ final class _Timeline {
   // 只保护这次触摸释放时正在进入的字段。真实状态与目标照常变更，不把整份 Style 锁在按下态。
   static const _minPressProgress = .7;
   Map<TransitionField, Object?>? _press;
+  late FieldMask _pressTracks;
+  FieldMask _painted = FieldMask.empty;
 
   Style? get _style => _node._style;
   int get _stateBits => _node._stateBits;
@@ -109,13 +111,15 @@ final class _Timeline {
     _endPress();
     if (!_hasActiveAnimations) return;
     final changed = FieldSpecs.diff(before, target);
-    if (_animDriver!.activeFields.any((f) => FieldMask.has(changed, f.index))) {
+    _pressTracks = .and(changed, FieldSpecs.maskOf(_animDriver!.activeFields));
+    if (_pressTracks.isNotEmpty) {
       _press = {for (final f in changed.fields) f: f.read(target)};
     }
   }
 
   void _endPress() {
     _press = null;
+    _painted = .empty;
     EventInput.finishPress(_node._input);
   }
 
@@ -127,10 +131,12 @@ final class _Timeline {
       held.removeWhere((field, value) {
         final old = field.read(previous), next = field.read(frame);
         if (next == value || old != value && old != next || keyframes?.containsKey(field) == true) return true;
-        final anim = _animDriver?.animationOf(field);
-        if (anim == null) return false;
-        if (anim.isThemeMode || anim.to != value) return true;
-        if (field.read(_node.currentStyle) == value || anim.progress >= _minPressProgress) return true;
+        if (!FieldMask.has(_painted, field.index)) {
+          final anim = _animDriver?.animationOf(field);
+          if (anim == null) return FieldMask.has(_pressTracks, field.index);
+          if (anim.isThemeMode || anim.to != value) return true;
+          if (field.read(_node.currentStyle) == value || anim.progress >= _minPressProgress) return true;
+        }
         running = true;
         return false;
       });
@@ -192,7 +198,8 @@ final class _Timeline {
   /// 空轨道、未命中变体和撤掉动效的节点不保留目标副本或时钟。
   /// 仍声明过渡时复用实际启动过的驱动；关键帧填充期即使停表也要保留采样。
   void _releaseIfIdle() {
-    if (!identical(_node._timeline, this) || _keyframeRunner != null || _pendingThemeTransition != null) return;
+    if (!identical(_node._timeline, this) || _press?.isNotEmpty == true) return;
+    if (_keyframeRunner != null || _pendingThemeTransition != null) return;
     if (_animDriver != null && (_hasActiveAnimations || StyleVariants.mayDeclareTransitionsOf(_style))) return;
     _node._timeline = null;
     dispose();
@@ -204,21 +211,27 @@ final class _Timeline {
     final fieldValues = <TransitionField, Object?>{};
     var themeAnimationMask = FieldMask.empty;
     final held = _node.pressed ? null : _press;
-    var release = false;
     for (final field in driver.activeFields) {
       final anim = driver.animationOf(field);
       if (anim == null) continue;
       fieldValues[field] = anim.currentValue();
-      if (held?.containsKey(field) == true && anim.progress >= _minPressProgress) release = true;
+      if (held?.containsKey(field) == true && anim.progress >= _minPressProgress) {
+        _painted = .setBit(_painted, field.index);
+      }
       if (anim.isThemeMode) {
-        themeAnimationMask = FieldMask.setBit(themeAnimationMask, field.index);
+        themeAnimationMask = .setBit(themeAnimationMask, field.index);
       }
     }
     if (fieldValues.isNotEmpty) _commitSample(fieldValues, themeAnimationMask);
-    // 让阈值采样真正绘制一帧。下一帧先交还退出目标，没有退出过渡时也不会同帧抹掉。
-    if (release) {
+    // 达标字段先绘制一帧，期间即使重建也不退色。下一帧按本次身份归还，不依赖轨道是否还在。
+    if (held != null && _painted.isNotEmpty) {
       SchedulerBinding.instance.scheduleFrameCallback((_) {
-        if (identical(_press, held) && _node._isActiveInTree) _node._requestInput();
+        if (!identical(_press, held) || !_node._isActiveInTree) return;
+        for (final field in _painted.fields) {
+          held.remove(field);
+        }
+        _painted = .empty;
+        _node._requestInput();
       });
     }
   }
@@ -303,6 +316,7 @@ final class _Timeline {
     if (values.isEmpty) return;
     if (_hasActiveAnimations) {
       for (final field in values.keys) {
+        if (_press?.containsKey(field) == true && !_node.pressed) return _node._requestInput();
         _animDriver!.cancelAnimation(field);
       }
     }

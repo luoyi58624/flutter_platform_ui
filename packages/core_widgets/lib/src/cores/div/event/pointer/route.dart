@@ -140,16 +140,8 @@ final class _Route {
     if (tapping && input is PointerDownEvent) {
       if (kIsWeb && input.buttons == kSecondaryButton) WebContextMenu.suppress();
       (_taps ??= _RouteTaps(this)).pair(input);
-    } else if (_feedback && input is PointerDownEvent) {
-      final path = hosts;
-      for (var i = 0; i < path.length; i++) {
-        final host = path[i];
-        if (_closed) return;
-        if (!identical(path, hosts) && !host._belongs(this)) continue;
-        if (host.onTapChanged != null && host._drag == null && host._live && _allowsRaw(host)) {
-          host._press(this);
-        }
-      }
+    } else if (_feedback) {
+      _syncFeedback(pressing: true);
     }
     if (scaling) _beginScales(live);
     if (_tracking) _velocityStart = down;
@@ -177,7 +169,7 @@ final class _Route {
           (!move ||
               host._event?.onPointerMove != null ||
               _taps != null ||
-              host._pressed == pointer ||
+              host._pressing(pointer) ||
               host._drag != null ||
               host._scaleState != null ||
               _drags?._slots[host]?.queued == true)) {
@@ -195,7 +187,7 @@ final class _Route {
         _taps?.move(host, event, distance);
         if (_closed || !identical(last, event)) return;
         if (!_allowsRaw(host) || !host._live || !identical(path, hosts) && !host._belongs(this)) continue;
-        if (host._pressed == pointer && !(_taps?.eligible(host) ?? false) && distance > slop) host._release();
+        if (host._pressing(pointer) && !(_taps?.eligible(host) ?? false) && distance > slop) host._release(pointer);
         final drags = _drags;
         if (drags != null) {
           if (host._drag == null) drags.startDeferred(host, event);
@@ -234,7 +226,7 @@ final class _Route {
     if (up && _taps != null) {
       _taps!.pair(event, flung: flung);
     } else {
-      _finishFeedback(tapped: up && !flung);
+      _syncFeedback(tapped: up && !flung);
     }
     if (_scales != null) _finishScales(event);
   }
@@ -299,16 +291,33 @@ final class _Route {
     }
   }
 
-  /// 手势接管时连同没有业务点击的纯按压样式一起撤销。
-  void _cancelTaps() {
-    _prepress?.focus = null;
+  /// 纯样式也走按下路线。配对抬起后只结清剩余反馈，失权的目标不能因收到 TapUp 补亮。
+  void _syncFeedback({bool pressing = false, bool tapped = false}) {
+    if (tapped) _prepress?.settle(last as PointerUpEvent);
+    if (!_feedback) return;
+    final path = hosts;
+    for (final host in path) {
+      if (_closed) return;
+      if (pressing) {
+        if (!identical(path, hosts) && !host._belongs(this)) continue;
+        if (host.onTapChanged != null && host._drag == null && host._live && _allowsRaw(host)) host._press(this);
+      } else if (host._pressState != null) {
+        final eligible = _taps?._slot(host)?.active ?? !host._shape.gesture;
+        host._release(pointer, tapped: tapped && eligible && host._live);
+      }
+    }
+  }
+
+  /// 手势接管时一并撤销纯样式和暂存的焦点；视口失效只撤销该段正文。
+  void _cancelTaps([_TapGuard? guard]) {
+    if (guard == null || guard.body.contains(_prepress?.focus?.target)) _prepress?.focus = null;
     if (_taps == null && !_feedback) return;
     _taps?.stopLongPress();
     for (final host in hosts) {
       if (_closed) return;
+      if (guard != null && !guard.body.contains(host._render)) continue;
       _taps?.cancel(host);
-      if (_closed) return;
-      if (host._pressed == pointer) host._release();
+      if (!_closed) host._release(pointer);
     }
   }
 
@@ -347,7 +356,7 @@ final class _Route {
     if (!_upgrade || _ended || !host._belongs(this)) {
       _releaseScale(host, notify: notify && revision == host._revision);
     }
-    if (host._pressed == pointer) host._release();
+    host._release(pointer);
   }
 
   /// 宿主换了回调结构：按新声明加入或退出未结束路线的点击与拖拽候选。
@@ -391,7 +400,7 @@ final class _Route {
     for (final host in hosts) {
       host._matrix = null;
       // 同号按下重入可能直接替换路线，未走普通释放的按压仍须可被子树取消。
-      if (host._pressed == pointer) EventEngin._retaining.add(host);
+      if (host._pressing(pointer)) EventEngin._retaining.add(host);
     }
     if (identical(_single, this)) {
       _single = null;

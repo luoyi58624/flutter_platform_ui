@@ -97,6 +97,7 @@ final class _RouteTaps extends _TapTarget {
   bool paired(EventEngin host) => _slot(host) != null;
   bool eligible(EventEngin host) => _slot(host)?.active == true;
   void drop(EventEngin host) {
+    if (paired(host) && route._prepress?.focus?.target == host._render) route._prepress?.focus = null;
     if (identical(host, _first)) _first = null;
     (_others ??= {})[host] = null;
   }
@@ -128,15 +129,26 @@ final class _RouteTaps extends _TapTarget {
   /// 一次遍历完成本阶段的配对、反馈和派发。先让整条路径收到 TapUp，再确认点击。
   void pair(PointerEvent input, {bool flung = false}) {
     final path = route.hosts;
-    final pressing = input is PointerDownEvent;
-    final select = pressing ? _button.down : _button.up;
+    final select = input is PointerDownEvent ? _button.down : _button.up;
+    final earliest = _dispatch(path, input, select, flung);
+    if (input is PointerUpEvent && !route._closed) route._syncFeedback(tapped: !flung);
+    if (flung || route._closed) return;
+    _confirmed = input is PointerUpEvent;
+    if (_multiple) _multi(path, input);
+    if (earliest != null && !route._closed) _schedule(earliest);
+    if (_confirmed) _dispatch(route.hosts, input, _button.tap, false);
+  }
+
+  /// 三阶段共用重入校验和冒泡；配对看是否收到按下，确认点击还需保有资格。
+  Duration? _dispatch(List<EventEngin> path, PointerEvent input, _TapSelector select, bool flung) {
     Duration? inherited, earliest;
     TapEventDetails? previous;
     for (var i = 0; i < path.length; i++) {
-      if (route._closed) return;
+      if (route._closed) return null;
       final host = path[i];
       if (!host._live || !route._allowsRaw(host)) continue;
-      if (pressing) {
+      var count = 0;
+      if (input is PointerDownEvent) {
         if (host._drag != null || !identical(path, route.hosts) && !host._belongs(route)) continue;
         final candidate = host._wantsTap(input);
         // 在业务回调前配对；取消自身点击仍保留 TapUp。
@@ -151,55 +163,35 @@ final class _RouteTaps extends _TapTarget {
           if (earliest == null || delay < earliest) earliest = delay;
         }
       } else {
-        if (!paired(host)) continue;
+        final slot = _slot(host);
+        if (slot == null || _confirmed && !slot.active) continue;
+        if (_confirmed && _primary) count = slot.count;
         // TapUp 回调仍可取消自己或截断祖先。只有整条路径确认后，才补亮或保证动画进度。
-        if (host._pressed == route.pointer && (_down.kind != .touch || !route._feedback)) {
-          host._release(tapped: !flung);
+        if (!_confirmed && (_down.kind != .touch || !route._feedback)) {
+          host._release(route.pointer, tapped: !flung);
           if (!host._live || !paired(host)) continue;
         }
       }
       if (select(host._e) == null) continue;
-      final details = _details(host, input);
+      final details = _details(host, input, count);
       // 局部坐标解析和业务回调均可同步换监听，甚至用同编号指针开始下一次交互。
-      if (route._closed) return;
-      if (!paired(host)) continue;
+      if (route._closed) return null;
+      if (_confirmed ? !eligible(host) : !paired(host)) continue;
       if (previous != null) details._inherit(previous);
-      host._invoke(select(host._e), details);
-      if (route._closed) return;
+      // 延迟的单击只保留本节点详情。
+      if (_confirmed && _multiple && host._shape.maxTaps > 1 && !host._ignoreDoubleTapDelay) {
+        if (details.tapCount == 1) host._tapSequence?.deferred = details;
+      } else {
+        host._invoke(select(host._e), details);
+      }
+      if (route._closed) return null;
       if (details.propagationStopped) {
-        _blockOutside(path, i);
+        if (!_confirmed) _blockOutside(path, i);
         break;
       }
       previous = details;
     }
-    if (!pressing) route._finishFeedback(tapped: !flung);
-    if (flung || route._closed) return;
-    _confirmed = !pressing;
-    if (_multiple) _multi(path, input);
-    if (earliest != null && !route._closed) _schedule(earliest);
-    if (input is PointerUpEvent) _tap(input);
-  }
-
-  /// 只遍历仍有资格的点击，延迟的单击只保留本节点详情。
-  void _tap(PointerUpEvent event) {
-    TapEventDetails? previous;
-    for (final host in route.hosts) {
-      if (route._closed) return;
-      final slot = _slot(host);
-      if (slot == null || !slot.active || !host._live) continue;
-      if (_button.tap(host._e) == null) continue;
-      final details = _details(host, event, _primary ? slot.count : 0);
-      if (route._closed) return;
-      if (!eligible(host)) continue;
-      if (previous != null) details._inherit(previous);
-      if (_multiple && host._shape.maxTaps > 1 && !host._ignoreDoubleTapDelay) {
-        if (details.tapCount == 1) host._tapSequence?.deferred = details;
-      } else {
-        host._invoke(_button.tap(host._e), details);
-      }
-      if (details.propagationStopped) break;
-      previous = details;
-    }
+    return earliest;
   }
 
   /// 普通阶段完成后才派发连击，避免祖先的一击落在子级的连击之后。
@@ -239,7 +231,7 @@ final class _RouteTaps extends _TapTarget {
       } else {
         cancel(host);
         drop(host);
-        if (host._pressed == route.pointer) host._release();
+        host._release(route.pointer);
       }
     }
   }
@@ -311,8 +303,11 @@ final class _RouteTaps extends _TapTarget {
     final inside = host._contains(route.position);
     if (inside != slot.outside || !_canReenter(host, event)) return;
     slot.outside = !inside;
-    // 滑行时移回也不能提前点亮，要等轻点成立。
-    if (host._pressed == route.pointer && !host._pressState!.pending) host._show(inside);
+    // 每指独立进出，只有最后一指移出才熄灭。滑行按停仍须等轻点成立。
+    if (host._pressState case final state? when !state.pending && !state.confirmed && host._pressing(route.pointer)) {
+      state.contacts?[route.pointer] = inside;
+      host._show(state.contacts?.containsValue(true) ?? inside);
+    }
     if (!inside) return host._invoke(host._event?.onTapCancel, event);
     if (host._event?.onTapDown == null || !_canReenter(host, event)) return;
     final path = route.hosts;
@@ -339,7 +334,7 @@ final class _RouteTaps extends _TapTarget {
     if (_confirmed || slot == null || !slot.active) return;
     slot.active = false;
     host._resetTaps();
-    if (host._pressed == route.pointer) host._release();
+    host._release(route.pointer);
     if (_primary && !slot.outside) host._invoke(host._event?.onTapCancel, route.last);
   }
 }

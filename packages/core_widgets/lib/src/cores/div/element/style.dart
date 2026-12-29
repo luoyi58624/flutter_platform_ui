@@ -99,11 +99,6 @@ extension DivElementBinding on DivElement {
     _style = next;
     if (previous == next) return;
     _explicitMask = null;
-    // 仅声明变化时复核按压字段；普通重建不打断原轨道。
-    if (_timeline?._press case final fields?) {
-      final active = _evaluate(state: _stateBits | (1 << DivState.pressed.index));
-      fields.removeWhere((field, value) => field.read(active) != value);
-    }
     final outer = _pendingInputs == null;
     _pendingInputs = DivElement._resolveInput;
     try {
@@ -155,6 +150,11 @@ extension DivElementBinding on DivElement {
   /// 输入变化才重新解析；动画采样直接进入 [_commit]。
   void _resolve({bool mounting = false, FieldMask theme = FieldMask.empty, bool inherited = false}) {
     final target = _evaluate(previous: currentStyle, theme: theme);
+    // 声明和变体共用一次复核；仍按住时直接使用本次目标。
+    if (_timeline?._press case final fields?) {
+      final active = pressed ? target : _evaluate(state: _stateBits | (1 << DivState.pressed.index));
+      fields.removeWhere((field, value) => field.read(active) != value);
+    }
     if (_timeline == null &&
         !StyleVariants.mayDeclareTransitionsOf(_style) &&
         !StyleVariants.mayDeclareAnimationsOf(_style)) {
