@@ -325,7 +325,7 @@ class _SliderThumb extends HookWidget {
                   bgColor: active.withValues(alpha: .14),
                   opacity: pressed ? 1 : 0,
                   transform: Transform.scale(pressed ? 1 : .4),
-                  transition: [Transition.all(Duration(milliseconds: 150), Curves.ease)],
+                  transition: [.all(.new(milliseconds: 150), Curves.ease)],
                 ),
               ),
             ),

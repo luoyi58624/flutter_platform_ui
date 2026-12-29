@@ -7,7 +7,7 @@ void _floatingPanelTests() {
       await tester.openDemo();
       await tester.tap(tester.label(show));
       await tester.pump();
-      final node = tester.element<DivElement>(panel);
+      final node = DivElement.from(tester.renderObject(panel))!;
       double opacity() => node.currentStyle.box.opacity!;
       double top() => tester.getTopLeft(tester.label(close)).dy;
       final start = top();
@@ -37,7 +37,7 @@ void _floatingPanelTests() {
     await tester.tap(tester.label('插入色块'));
     await tester.pump();
     await tester.pump(const .new(milliseconds: 90));
-    final node = tester.element<DivElement>(panel);
+    final node = DivElement.from(tester.renderObject(panel))!;
     final frame = node.currentStyle.box;
     expect(frame.opacity, inExclusiveRange(0, 1));
     await tester.tap(tester.label('点击移除'));
@@ -62,7 +62,7 @@ void _floatingPanelTests() {
     for (final barrier in [true, false]) {
       await tester.tap(tester.label('打开弹窗'));
       await tester.pump();
-      final node = tester.element<DivElement>(panel);
+      final node = DivElement.from(tester.renderObject(panel))!;
       final scrim = node.div.element;
       final fullAlpha = scrim.targetStyle.box.bgColor!.a;
       double alpha() => scrim.currentStyle.box.bgColor!.a;

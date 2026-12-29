@@ -426,7 +426,7 @@ class Style with _$Style {
   ///
   /// **整体替换**（CSS `transition` 单条声明口径）：merge 后表非 null 即整表
   /// 覆前表，合并时不逐项追加。
-  final List<Transition>? transition;
+  final List<TransitionStyle>? transition;
 
   /// 关键帧动画声明列表（CSS `animation` + `@keyframes` 等价物，见 [Animation]）。
   ///

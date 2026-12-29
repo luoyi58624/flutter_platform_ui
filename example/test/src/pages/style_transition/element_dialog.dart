@@ -26,7 +26,7 @@ void _elementDialogTests() {
       await tester.tap(tester.label('Element 弹窗'));
       await tester.pump();
 
-      final node = tester.element<DivElement>(panel);
+      final node = DivElement.from(tester.renderObject(panel))!;
       final scrim = node.div.element;
       final title = tester.label('提示');
       final start = tester.getTopLeft(title).dy;

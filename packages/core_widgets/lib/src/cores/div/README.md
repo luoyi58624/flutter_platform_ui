@@ -463,15 +463,18 @@ ValueListenableBuilder<bool>(
       width: value ? 200 : 100,
       height: 40,
       bgColor: Colors.blue,
-      transition: [Transition.all(Duration(milliseconds: 200))],
-      starting: Style(opacity: 0),
+      opacity: 1,
+      transition: [.all(.new(milliseconds: 200))],
+      starting: .new(opacity: 0),
     ),
     child: '尺寸过渡',
   ),
 );
 ```
 
-事件中修改 expanded.value，外部持有的 notifier 在卸载时 dispose。transition 为样式变化定义过渡，starting 定义入场起始样式；重复关键帧动画使用 animation / Animation。
+事件中修改 `expanded.value`，外部持有的 notifier 在卸载时 dispose。`Style.transition` 接收 `TransitionStyle` 列表，`starting` 定义入场起始样式；关键帧动画使用 `Style.animation`。
+
+要等离场完成再移除内容，用 [Transition](transition.dart) 包裹子树并切换 `show`。在 `onAfterLeave` 中移除浮层，不要在请求关闭时直接移除整个组件。
 
 ## 事件、焦点与语义
 

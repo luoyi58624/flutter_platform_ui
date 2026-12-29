@@ -180,7 +180,7 @@ class InputAppearance {
       onFocusWithin: focused,
       onDisabled: inactive,
       transition: [
-        Transition.fields({.border, .bgColor}, Duration(milliseconds: 150)),
+        .fields({.border, .bgColor}, .new(milliseconds: 150)),
       ],
     ).merge(disabled ? inactive : null).merge(style);
     return InputAppearance._(

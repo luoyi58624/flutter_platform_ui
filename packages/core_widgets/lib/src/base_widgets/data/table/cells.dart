@@ -69,7 +69,7 @@ extension on _TableViewState {
           transform: expanded
               ? Transform.rotate(Directionality.maybeOf(context) == .rtl ? -math.pi / 2 : math.pi / 2)
               : null,
-          transition: const [Transition.field(TransitionField.transform, Duration(milliseconds: 160))],
+          transition: const [.field(.transform, .new(milliseconds: 160))],
         ),
         child: widget.icons?.expand ?? '›',
       ),

@@ -52,7 +52,7 @@ class CascadeTick {
     }
 
     final hasForce = forceTransitionDuration != null && forceTransitionCurve != null;
-    final transitions = hasForce ? const <Transition>[] : _effectiveTransitions(style: style, state: state);
+    final transitions = hasForce ? const <TransitionStyle>[] : _effectiveTransitions(style: style, state: state);
 
     for (final field in iterMask.fields) {
       final currentVal = field.read(oldCommitted);
@@ -139,8 +139,8 @@ class CascadeTick {
   static bool _valuesEqual(Object? a, Object? b) => identical(a, b) || a == b;
 
   /// 按 cascade 优先级算 effective transitions。
-  static List<Transition> _effectiveTransitions({required Style? style, required int state}) =>
-      _effectiveVariantList(style: style, state: state, read: _readTransitions) ?? const <Transition>[];
+  static List<TransitionStyle> _effectiveTransitions({required Style? style, required int state}) =>
+      _effectiveVariantList(style: style, state: state, read: _readTransitions) ?? const <TransitionStyle>[];
 
   /// 按 cascade 优先级算 effective animations（CSS `animation-*` longhand
   /// 覆盖语义，取值链与 [_effectiveTransitions] 完全同构：变体声明的表整表
@@ -148,7 +148,7 @@ class CascadeTick {
   static List<Animation> effectiveAnimations({required Style? style, required int state}) =>
       _effectiveVariantList(style: style, state: state, read: _readAnimations) ?? const <Animation>[];
 
-  static List<Transition>? _readTransitions(Style s) => s.transition;
+  static List<TransitionStyle>? _readTransitions(Style s) => s.transition;
   static List<Animation>? _readAnimations(Style s) => s.animation;
 
   /// longhand 列表字段（transition / animation）的统一变体覆盖链。
@@ -167,14 +167,14 @@ class CascadeTick {
   }
 
   /// 找到覆盖某字段的**effective** transition（含变体 longhand 覆盖语义）。
-  static Transition? firstCoveringTransition({
+  static TransitionStyle? firstCoveringTransition({
     required Style? style,
     required int state,
     required TransitionField field,
   }) => _coveringTransition(_effectiveTransitions(style: style, state: state), field);
 
   /// 后声明的过渡优先，包括显式声明的零时长过渡。
-  static Transition? _coveringTransition(List<Transition> transitions, TransitionField field) {
+  static TransitionStyle? _coveringTransition(List<TransitionStyle> transitions, TransitionField field) {
     for (var i = transitions.length - 1; i >= 0; i--) {
       if (transitions[i].covers(field)) return transitions[i];
     }

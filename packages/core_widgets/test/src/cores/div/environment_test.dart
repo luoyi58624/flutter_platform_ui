@@ -102,7 +102,7 @@ void main() {
   testWidgets('零时长主题切换当帧提交颜色，后代不叠加局部过渡', (tester) async {
     const parent = ValueKey('parent');
     const child = ValueKey('child');
-    const transition = [Transition.all(Duration(seconds: 1))];
+    const transition = [TransitionStyle.all(.new(seconds: 1))];
     const tree = Div(
       key: parent,
       style: Style(

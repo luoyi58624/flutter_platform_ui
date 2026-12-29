@@ -2,7 +2,7 @@ import 'package:core_widgets/cores.dart' show Div, DivElement, RenderDiv;
 import 'package:core_widgets/src/cores/div/element/element.dart' show DivElementTestAccess, DivInput;
 import 'package:core_widgets/src/cores/div/render/render.dart' show RenderDivTestAccess;
 import 'package:core_widgets/src/foundation/benchmark_probe.dart';
-import 'package:core_widgets/style.dart' show Style, Transition;
+import 'package:core_widgets/style.dart' show Style, TransitionStyle;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -15,7 +15,7 @@ void main() {
 
   const half = Duration(milliseconds: 50);
   const duration = Duration(milliseconds: 100);
-  const motion = <Transition>[
+  const motion = <TransitionStyle>[
     .fields({.width, .height}, duration, Curves.linear),
   ];
   tearDown(BenchmarkProbe.reset);
@@ -231,7 +231,7 @@ void main() {
   });
 
   testWidgets('百分比是布局参照，不冻结为断点宽度；等待期间保持当前尺寸', (tester) async {
-    const delayed = <Transition>[.field(.width, duration, Curves.linear, half)];
+    const delayed = <TransitionStyle>[.field(.width, duration, Curves.linear, half)];
     Widget frame(Object width, double limit) => wrap(
       .new(width: width, height: 8, transition: delayed),
       limit: limit,

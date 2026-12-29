@@ -1,6 +1,6 @@
 part of 'index.dart';
 
-/// Div 负责进退场。完全透明后，由宿主关闭路由或移除 OverlayEntry。
+/// Transition 保留离场中的面板，结束后由宿主关闭路由或移除 OverlayEntry。
 class _FloatingPanel extends StatefulWidget {
   const _FloatingPanel({
     required this.builder,
@@ -46,16 +46,6 @@ class _FloatingPanelState extends State<_FloatingPanel> {
   void _close(DivElement panel) {
     if (_exit != null) return;
     setState(() => _exit = widget.exit(panel.currentStyle.box));
-
-    // 监听真实样式帧，不用定时器猜测移除时机。首帧就关闭时可能已经透明。
-    void finishIfHidden() {
-      if (panel.currentStyle.box.opacity != 0) return;
-      panel.styleChanges.removeListener(finishIfHidden);
-      widget.onHidden();
-    }
-
-    panel.styleChanges.addListener(finishIfHidden);
-    finishIfHidden();
   }
 
   @override
@@ -64,10 +54,12 @@ class _FloatingPanelState extends State<_FloatingPanel> {
     final panel = SafeArea(
       minimum: const .all(20),
       child: Center(
-        child: Div(
+        child: Transition(
           key: const .new('floating-panel'),
-          disabled: _exit != null,
-          style: motion,
+          show: _exit == null,
+          enter: widget.enter,
+          leave: _exit,
+          onAfterLeave: widget.onHidden,
           child: Builder(builder: (context) => widget.builder(() => _close(context.div.element))),
         ),
       ),

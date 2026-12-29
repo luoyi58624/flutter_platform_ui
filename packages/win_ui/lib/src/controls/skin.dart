@@ -164,7 +164,7 @@ class ControlSkin {
   /// 贴边排列的命令和列表项不能将焦点框画到相邻控件上。
   late final Style innerFocus = .new(outline: focus.outline?.copyWith(outlineOffset: -2));
 
-  static const transition = <Transition>[
+  static const transition = <TransitionStyle>[
     .fields({.bgColor, .border}, .new(milliseconds: 80)),
   ];
 }

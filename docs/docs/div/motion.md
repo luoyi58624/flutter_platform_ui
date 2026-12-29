@@ -3,51 +3,83 @@
 # 过渡与动画
 
 ```dart
+import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/style.dart';
 ```
 
-用 `transition` 描述字段从旧值过渡到新值，用 `animation` 指定关键帧。[查看示例](./usage#motion)。
+用 `Transition` 控制[子树进退场](./usage#presence)，用 `TransitionStyle` 声明[字段过渡](./usage#motion)，用 `animation` 指定关键帧。
 
 ## Transition {#transition}
 
-字段过渡声明。`Style.transition` 的元素类型。
+用一个 `Div` 承载进退场动画，离场结束后才移除子树。 首次显示时使用 `enter` 的 `Style.starting` 和 `Style.transition`， 隐藏时切换到 `leave`。中途换向会保留子树，字段过渡从当前帧继续。 也可以声明 `Style.animation`，每次换向都会重新播放该阶段的关键帧。 只等待根节点的字段过渡和关键帧停表，不等待子树。循环动画应放在 `child` 中。
+
+继承 `flutter.StatefulWidget` 的成员；下列为本类型声明或覆写的接口。
 
 ::: details 展开 Transition 的完整长签名与默认参数
 ```dart
-const Transition.field(
+const Transition({
+  Key? key,
+  required bool show,
+  required Style enter,
+  Style? leave,
+  VoidCallback? onAfterEnter,
+  VoidCallback? onAfterLeave,
+  required Widget child,
+})
+```
+:::
+
+| 声明 | 说明 |
+| --- | --- |
+| `Transition(…)` | 创建受 `show` 控制的进退场组件。 |
+| `final bool show` | 是否显示。初始为 false 时不挂载子树，也不触发离场回调。 |
+| `final Style enter` | 入场及显示期间的完整样式。 |
+| `final Style? leave` | 离场期间的完整样式。省略时不播放离场动画。 |
+| `final VoidCallback? onAfterEnter` | 入场完成后调用一次。中途改为隐藏不会触发。 |
+| `final VoidCallback? onAfterLeave` | 离场完成后调用一次，可在此关闭路由或移除浮层。中途重新显示不会触发。 |
+| `final Widget child` | 离场期间保留但禁用交互的内容。 |
+| `State<Transition> createState()` | 跟踪当前阶段和离场期间仍需保留的子树。 |
+
+## TransitionStyle {#transitionstyle}
+
+字段过渡声明。`Style.transition` 的元素类型。
+
+::: details 展开 TransitionStyle 的完整长签名与默认参数
+```dart
+const TransitionStyle.field(
   TransitionField field, [
-  Duration duration = const Duration(milliseconds: 250),
+  Duration duration = const .new(milliseconds: 250),
   Curve curve = Curves.ease,
-  Duration delay = Duration.zero,
+  Duration delay = .zero,
 ])
 
-const Transition.fields(
+const TransitionStyle.fields(
   Set<TransitionField> fields, [
-  Duration duration = const Duration(milliseconds: 250),
+  Duration duration = const .new(milliseconds: 250),
   Curve curve = Curves.ease,
-  Duration delay = Duration.zero,
+  Duration delay = .zero,
 ])
 
-const Transition.all([
-  Duration duration = const Duration(milliseconds: 250),
+const TransitionStyle.all([
+  Duration duration = const .new(milliseconds: 250),
   Curve curve = Curves.ease,
-  Duration delay = Duration.zero,
+  Duration delay = .zero,
 ])
 ```
 :::
 
 | 声明 | 说明 |
 | --- | --- |
-| `Transition.field(…)` | 单字段过渡。 |
-| `Transition.fields(…)` | 多字段过渡。入参须为 Set 以保证 O(1) 命中（const Set literal `{...}` 即可）。 |
-| `Transition.all(…)` | 所有字段过渡。 |
+| `TransitionStyle.field(…)` | 单字段过渡。 |
+| `TransitionStyle.fields(…)` | 多字段过渡。入参须为 Set 以保证 O(1) 命中（const Set literal `{...}` 即可）。 |
+| `TransitionStyle.all(…)` | 所有字段过渡。 |
 | `final Duration duration` | 过渡时长。 |
 | `final Curve curve` | 缓动曲线。 |
 | `final Duration delay` | 延迟。 |
-| `Iterable<TransitionField> get fields` | 适用的字段集（仅 `Transition.fields` 用到，公开为 Iterable 以兼容旧 API）。 |
+| `Iterable<TransitionField> get fields` | 适用的字段集（仅 `TransitionStyle.fields` 用到，公开为 Iterable 以兼容旧 API）。 |
 | `int get hashCode` | 与等值规则一致的哈希值。 |
 | `bool covers(TransitionField field)` | 是否覆盖某字段。 |
-| `bool explicitlyCovers(TransitionField field)` | 是否通过 `Transition.field` 或 `Transition.fields` 显式指定该字段，不含 `Transition.all`。 |
+| `bool explicitlyCovers(TransitionField field)` | 是否通过 `TransitionStyle.field` 或 `TransitionStyle.fields` 显式指定该字段，不含 `TransitionStyle.all`。 |
 | `bool ==(Object other)` | 比较是否相等。 |
 
 ## TransitionField {#transitionfield}

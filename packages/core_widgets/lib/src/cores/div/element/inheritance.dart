@@ -119,7 +119,7 @@ extension DivInheritance on DivElement {
   }
 
   /// 编辑器只需知道最终命中的过渡，不需要访问状态位。
-  Transition? transitionFor(TransitionField field) =>
+  TransitionStyle? transitionFor(TransitionField field) =>
       CascadeTick.firstCoveringTransition(style: _style, state: _stateBits, field: field);
 
   /// 未定义的变量也登记，确保首次赋值后读者会刷新。

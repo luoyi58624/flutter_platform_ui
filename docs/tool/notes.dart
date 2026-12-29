@@ -28,7 +28,8 @@ const pageNotes = {
   'div/style': '示例：[文字与间距](./) · [点击与禁用](./interaction) · [外观与动画](./usage)。调用 `copyWith` 时，不传参数表示保留原值，传 `null` 可清除可空字段。',
   'div/paint': '以下是 `Style` 使用的装饰类型。和 Flutter 同名时为导入加前缀。尺寸默认使用逻辑像素，部分描边与阴影可由 [StyleOptions](./style#styleoptions) 改用物理像素。',
   'div/motion':
-      '用 `transition` 描述字段从旧值过渡到新值，用 `animation` 指定关键帧。[查看示例](./usage#motion)。',
+      '用 `Transition` 控制[子树进退场](./usage#presence)，用 `TransitionStyle` 声明[字段过渡](./usage#motion)，'
+      '用 `animation` 指定关键帧。',
   'div/resolved':
       '[独立解析样式](./engines)：`StyleEngin` 把 [Style](./style) 解析为目标，`DivElement.currentStyle` 是当前帧，'
       '真实尺寸在布局后读取。完整快照比较包括本地配置；仅比较继承部分时用 `inheritedValuesDiffer`。`\$absent` 表示省略参数。',

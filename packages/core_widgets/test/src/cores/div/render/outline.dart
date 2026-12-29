@@ -139,7 +139,7 @@ void main() {
             height: 60,
             borderRadius: BorderRadius.circular(12),
             outline: Outline(outlineWidth: width, outlineColor: _color, align: BorderAlign.center),
-            transition: const [Transition.field(TransitionField.outline, Duration(milliseconds: 200), Curves.linear)],
+            transition: const [.field(.outline, .new(milliseconds: 200), Curves.linear)],
           ),
         ),
       ),

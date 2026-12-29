@@ -145,6 +145,37 @@ Div(
 
 `'20%'` 表示可用宽度的五分之一，父组件需要有确定的宽度。只让宽度平滑变化，可以写 `transition: [.field(.width)]`。想控制中间每一步，见[关键帧动画](./motion#animation)。
 
+## 离场完成再移除子树 {#presence}
+
+[`Transition`](./motion#transition) 从 `core_widgets/cores.dart` 导入，字段过渡配置
+[`TransitionStyle`](./motion#transitionstyle) 从 `core_widgets/style.dart` 导入。
+旧代码中的 `Transition.all()` 改为 `TransitionStyle.all()`；在 `Style.transition` 中直接写 `[.all()]` 即可。
+
+让组件一直留在树上，只切换 `show`。首次显示从 `starting` 过渡到 `enter`，
+隐藏时切换到 `leave`。如果直接用 `if (visible)` 移除整个组件，离场就没有机会播放。
+
+```dart
+Transition(
+  show: visible,
+  enter: const .new(
+    opacity: 1,
+    transform: .translateY(0),
+    starting: .new(opacity: 0, transform: .translateY(-20)),
+    transition: [.fields({.opacity, .transform})],
+  ),
+  leave: const .new(
+    opacity: 0,
+    transform: .translateY(-20),
+    transition: [.fields({.opacity, .transform})],
+  ),
+  onAfterLeave: removeOverlay,
+  child: panel,
+)
+```
+
+离场途中重新显示会保留子树，不调用旧的 `onAfterLeave`。只有根节点的动画参与等待，
+子组件自己的循环动画不会阻止移除。
+
 ## 改变旋转中心
 
 在「绕中心」和「绕左边」之间切换，注意票根左边的位置。两次旋转的角度相同，固定不动的点由 `transformOrigin` 决定。

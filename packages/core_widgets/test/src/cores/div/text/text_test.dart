@@ -619,7 +619,7 @@ void main() {
               height: 30,
               color: color,
               fontSize: 14,
-              transition: [Transition.field(.color, Duration(milliseconds: 200))],
+              transition: [.field(.color, .new(milliseconds: 200))],
             ),
             child: 'transition sample',
           ),

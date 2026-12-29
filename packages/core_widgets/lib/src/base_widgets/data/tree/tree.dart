@@ -598,7 +598,7 @@ class _TreeViewState extends State<Tree> {
                       child: Div(
                         style: Style(
                           transform: expanded ? Transform.rotate(rtl ? -math.pi / 2 : math.pi / 2) : null,
-                          transition: const [Transition.field(TransitionField.transform, motion, Curves.easeOut)],
+                          transition: const [.field(.transform, motion, Curves.easeOut)],
                         ),
                         child: Builder(
                           builder: (context) => Div(

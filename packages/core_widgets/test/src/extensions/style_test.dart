@@ -24,8 +24,8 @@ void main() {
   });
 
   test('按压淡化和缩放可按任意顺序组合，保留显式过渡', () {
-    final scale = Transition.field(.transform, Duration(milliseconds: 300));
-    final base = Style(transition: [Transition.all(), scale]);
+    final scale = TransitionStyle.field(.transform, .new(milliseconds: 300));
+    final base = Style(transition: [.all(), scale]);
     for (final style in [base.withTapFade().withTapScale(), base.withTapScale().withTapFade()]) {
       final tap = style.onTap!;
       expect(tap.opacity, 0.2);

@@ -14,7 +14,7 @@ import '../../../events/event.dart' show Event;
 import '../../../foundation/benchmark_probe.dart' show BenchmarkProbe;
 import '../../../foundation/focus/focus.dart';
 import '../../../styles/style/resolved.dart';
-import '../../../styles/style/style.dart' show DivState, Style, StyleVariants, Transition, TransitionField;
+import '../../../styles/style/style.dart' show DivState, Style, StyleVariants, TransitionStyle, TransitionField;
 import '../../selection/core/core.dart' show OnSelectionPaint, selectionParticipantOf;
 import '../div.dart' show Div, DivContentAccess;
 import '../event/drag_pointer_lock.dart';

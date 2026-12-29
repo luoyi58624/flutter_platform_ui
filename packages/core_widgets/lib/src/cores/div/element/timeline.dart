@@ -1,5 +1,29 @@
 part of 'element.dart';
 
+/// 只供 Transition 操作自己的根节点。普通 Div 无需创建时间线或逐帧订阅。
+@internal
+extension DivMotionBinding on DivElement {
+  /// 换向保留字段的当前帧；关键帧即使复用同一张表也从新方向的起点播放。
+  void beginMotionPhase(Style? next) {
+    final timeline = _timeline;
+    if (timeline == null) return;
+    timeline._onIdle = null;
+    final runner = timeline._keyframeRunner;
+    if (runner == null || !StyleVariants.mayDeclareAnimationsOf(next)) return;
+    runner.reset();
+    // 相同的声明会跳过常规样式更新，此时也要启动新一轮关键帧。
+    if (_style == next) _requestInput();
+  }
+
+  /// 两路时钟都停止时唤醒一次。返回 false 表示本帧已经没有需要等待的动画。
+  bool waitForMotion(VoidCallback onIdle) {
+    final timeline = _timeline;
+    if (timeline == null || !timeline._running) return false;
+    timeline._onIdle = onIdle;
+    return true;
+  }
+}
+
 /// 每个实际使用动画的节点才有一份时间线。两种动画共用时钟环境，
 /// 采样只写入发生变化的字段，不重新构建 Widget，也不重复解析 Style。
 final class _Timeline {
@@ -9,6 +33,8 @@ final class _Timeline {
   ResolvedStyle target;
   StyleAnimationDriver? _animDriver;
   KeyframeRunner? _keyframeRunner;
+  VoidCallback? _onIdle;
+  bool get _running => (_animDriver?.ticking ?? false) || (_keyframeRunner?.ticking ?? false);
   ValueListenable<TickerModeData>? _tickerModeNotifier;
   ThemeModeData? _pendingThemeTransition;
   bool _pendingThemeClearScheduled = false;
@@ -20,7 +46,7 @@ final class _Timeline {
   /// 先按字段规则归一化，再让驱动使用真实端点；不会先提交目标又回写起点。
   ResolvedStyle initial() {
     var values = _syncKeyframes(target);
-    Map<TransitionField, Transition>? transitions;
+    Map<TransitionField, TransitionStyle>? transitions;
     final starting = _style?.starting;
     if (starting != null) {
       for (final (field, value) in StyleSpec.of(starting).declarations) {
@@ -153,7 +179,7 @@ final class _Timeline {
 
   /// 两条时间线共用一份订阅。时钟开始前取得当前模式，最后一个停表后立即解绑。
   void _syncTickerSource() {
-    final running = (_animDriver?.ticking ?? false) || (_keyframeRunner?.ticking ?? false);
+    final running = _running;
     final source = running && _node._isActiveInTree ? TickerMode.getValuesNotifier(_node) : null;
     if (!identical(source, _tickerModeNotifier)) {
       _tickerModeNotifier?.removeListener(_updateTickerMode);
@@ -161,8 +187,13 @@ final class _Timeline {
       source?.addListener(_updateTickerMode);
     }
     _updateTickerMode();
-    // 主题覆盖在帧末清除时，过渡可能仍在播放。最后一个字段停表后再检查一次。
-    if (!running && _node._isActiveInTree) _releaseIfIdle();
+    if (!running) {
+      final onIdle = _onIdle;
+      _onIdle = null;
+      onIdle?.call();
+      // 主题覆盖在帧末清除时，过渡可能仍在播放。最后一个字段停表后再检查一次。
+      if (_node._isActiveInTree) _releaseIfIdle();
+    }
   }
 
   /// 第一个有效过渡才创建驱动。

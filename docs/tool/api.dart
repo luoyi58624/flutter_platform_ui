@@ -64,7 +64,7 @@ const _pages = {
   ),
   'div/motion': (
     '过渡与动画',
-    'Transition TransitionField Animation AnimationDirection AnimationFillMode',
+    'Transition TransitionStyle TransitionField Animation AnimationDirection AnimationFillMode',
   ),
   'div/resolved': (
     '样式解析与结果',

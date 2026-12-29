@@ -82,7 +82,7 @@ const Style({
   Style? onDisabled,
   Style? onSelection,
   Style? onDark,
-  List<Transition>? transition,
+  List<TransitionStyle>? transition,
   List<Animation>? animation,
   Style? starting,
 })
@@ -257,7 +257,7 @@ Style copyWith({
 
 | 声明 | 说明 |
 | --- | --- |
-| `final List<Transition>? transition` | 字段过渡声明列表。同字段后定义的覆盖前定义的。 **整体替换**（CSS `transition` 单条声明口径）：merge 后表非 null 即整表 覆前表，合并时不逐项追加。 |
+| `final List<TransitionStyle>? transition` | 字段过渡声明列表。同字段后定义的覆盖前定义的。 **整体替换**（CSS `transition` 单条声明口径）：merge 后表非 null 即整表 覆前表，合并时不逐项追加。 |
 | `final List<Animation>? animation` | 关键帧动画声明列表（CSS `animation` + `@keyframes` 等价物，见 `Animation`）。 **整体替换**（同 `transition`）：变体声明的表按 longhand 覆盖语义整表替换 base 表（如 `onHover: Style(animation: [])` 在 hover 时停掉全部动画）。 同字段被多条动画覆盖时靠后者胜出（CSS `animation-name` 列表序）。 动画驱动的字段变化不触发 transition（CSS 口径）。 |
 | `final Style? starting` | 入场起始样式（CSS `@starting-style` 等价物）。 |
 | `static bool hasFocusStyle(Style? style)` | 样式或任一嵌套变体声明了 `onFocus` / `onFocusVisible` 时为 true。 |
