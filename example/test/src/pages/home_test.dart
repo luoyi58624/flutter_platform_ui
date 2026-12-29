@@ -1,0 +1,50 @@
+import 'package:core_widgets/base_widgets.dart' show Divider, ListTile;
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:example/main.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
+  Finder row(String text) => find.ancestor(of: label(text), matching: find.byType(ListTile));
+
+  testWidgets('手机首页组内紧排，分割线从标题起笔，组间留白', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const .new(320, 640);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MainApp());
+    await tester.pumpAndSettle();
+
+    final first = tester.getRect(row('大肥鱼 UI'));
+    final divider = tester.getRect(find.byType(Divider).first);
+    expect(first.left, 16);
+    expect(first.height, 56);
+    expect(first.bottom, tester.getTopLeft(row('IDE 面板')).dy);
+    expect(divider.left, tester.getTopLeft(label('大肥鱼 UI')).dx);
+    expect(divider.right, first.right - 16);
+    expect(tester.getTopLeft(row('长文本选中')).dy - tester.getBottomLeft(row('抽屉')).dy, 16);
+    expect(label('VirtualList.builder'), findsNothing);
+    expect(tester.getSize(row('虚拟滚动 - 文本选中')).height, first.height);
+  });
+
+  testWidgets('按住行尾空白时只有当前行变灰，取消后恢复，宽屏保留组件名', (tester) async {
+    await tester.pumpWidget(const MainApp());
+    await tester.pumpAndSettle();
+    expect(label('Drawer.show'), findsOneWidget);
+
+    Color? background(String title) => tester.renderObject<RenderDiv>(row(title)).committedResolvedStyle.box.bgColor;
+    final initial = background('按钮');
+    final edge = tester.getRect(row('按钮')).centerRight - const .new(5, 0);
+    final touch = await tester.startGesture(edge);
+    await tester.pump(const .new(milliseconds: 32));
+    expect(background('按钮'), initial);
+    await tester.pump(const .new(milliseconds: 100));
+    expect(background('按钮'), isNot(initial));
+    expect(background('IDE 面板'), initial);
+    expect(background('右键菜单'), initial);
+    await touch.cancel();
+    await tester.pumpAndSettle();
+    expect(background('按钮'), initial);
+    expect(label('Base UI'), findsOneWidget);
+  });
+}
