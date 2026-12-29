@@ -38,14 +38,23 @@ void main() {
       'GlobalMaterialLocalizations',
       'MaterialLocalizations',
     };
-    // 只允许性能示例的 Flutter 对照行和隔离测量区使用这些原件。
+    // 按文件限定原件：滚动对照仅需两种原生视口和双方共用的条目内容。
     const measurementWidgets = {
-      'ColoredBox',
-      'DecoratedBox',
-      'IgnorePointer',
-      'Positioned',
-      'Stack',
-      'Text',
+      'docs/lib/examples/div/performance.dart': {
+        'ColoredBox',
+        'DecoratedBox',
+        'IgnorePointer',
+        'Positioned',
+        'Stack',
+        'Text',
+        'TextStyle',
+      },
+      'docs/lib/examples/scroll/performance.dart': {
+        'DecoratedBox',
+        'GridView',
+        'ListView',
+        'Text',
+      },
     };
     final failures = <String>[];
     for (final entry in sources.entries) {
@@ -64,11 +73,12 @@ void main() {
             names.every(resources.contains)) {
           continue;
         }
-        if (entry.key == 'docs/lib/examples/div/performance.dart' &&
+        final allowed = measurementWidgets[entry.key];
+        if (allowed != null &&
             target == 'flutter/widgets.dart' &&
             scope.startsWith('as baseline show ') &&
             names != null &&
-            names.every(measurementWidgets.contains)) {
+            names.every(allowed.contains)) {
           continue;
         }
         failures.add('${entry.key}: ${match[0]!.trim()}');

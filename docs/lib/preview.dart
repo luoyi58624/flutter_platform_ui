@@ -52,6 +52,7 @@ import 'examples/scroll/list.dart';
 import 'examples/scroll/mixed.dart';
 import 'examples/scroll/nested.dart';
 import 'examples/scroll/pages.dart';
+import 'examples/scroll/performance.dart';
 import 'examples/scroll/physics.dart';
 import 'examples/scroll/position.dart';
 import 'examples/scroll/recycle.dart';
@@ -244,6 +245,22 @@ Widget scrollPages() => const ScrollPages();
 /// 先收起标题，再滚动列表。
 @Preview(name: '先收起标题，再滚动列表', group: 'Scroll', size: .new(640, 306))
 Widget scrollNested() => const ScrollNested();
+
+/// Compare ListView and VirtualList with the same fixed-height rows.
+@Preview(
+  name: 'List benchmark: 100,000 rows',
+  group: 'Scroll',
+  size: .new(640, 480),
+)
+Widget scrollListPerformance() => const ScrollPerformance.list();
+
+/// Compare GridView and VirtualGrid with the same two-column layout.
+@Preview(
+  name: 'Grid benchmark: 100,000 items',
+  group: 'Scroll',
+  size: .new(640, 480),
+)
+Widget scrollGridPerformance() => const ScrollPerformance.grid();
 
 /// 第一个 Material 2 按钮。
 @Preview(name: '第一个 Material 2 按钮', group: 'Material 2', size: .new(640, 184))

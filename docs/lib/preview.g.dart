@@ -46,6 +46,8 @@ const exampleIndex = [
   (id: 'scrollRefresh', preview: Preview(name: '下拉刷新', group: 'Scroll', size: .new(640, 308)), build: scrollRefresh),
   (id: 'scrollPages', preview: Preview(name: '整页翻动', group: 'Scroll', size: .new(640, 282)), build: scrollPages),
   (id: 'scrollNested', preview: Preview(name: '先收起标题，再滚动列表', group: 'Scroll', size: .new(640, 306)), build: scrollNested),
+  (id: 'scrollListPerformance', preview: Preview(name: 'List benchmark: 100,000 rows', group: 'Scroll', size: .new(640, 480)), build: scrollListPerformance),
+  (id: 'scrollGridPerformance', preview: Preview(name: 'Grid benchmark: 100,000 items', group: 'Scroll', size: .new(640, 480)), build: scrollGridPerformance),
   (id: 'm2Start', preview: Preview(name: '第一个 Material 2 按钮', group: 'Material 2', size: .new(640, 184)), build: m2Start),
   (id: 'm2Buttons', preview: Preview(name: '选择份数与加入清单', group: 'Material 2', size: .new(640, 274)), build: m2Buttons),
   (id: 'm2Settings', preview: Preview(name: '卡片里的通知设置', group: 'Material 2', size: .new(640, 324)), build: m2Settings),
