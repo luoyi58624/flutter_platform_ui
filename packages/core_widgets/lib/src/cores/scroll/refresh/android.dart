@@ -6,7 +6,7 @@ import '../../../../flutter_widgets.dart';
 import '../../component/theme.dart' show ThemeType;
 import '../../div/index.dart' show Div;
 import '../../progress/index.dart' show Progress;
-import '../scroll.dart' show Refresher, RefreshSnapshot;
+import 'refresher.dart' show Refresher, RefreshSnapshot;
 
 /// 将手指拉距换算为卡片行程。
 const double _kDragRate = 0.5;

@@ -18,6 +18,7 @@ import 'nested/chain.dart' show NestedScrollParent, NestedScrollChain, NestedScr
 import 'nested/scroll.dart' show nestedScrollNodeOf;
 import 'nested/delta_source.dart' show ScrollDeltaSource;
 import 'physics/physics.dart';
+import 'refresh/refresher.dart' show Refresher, RefreshIndicatorStatus, RefreshSnapshot;
 import 'scrollbar/scrollbar.dart';
 import 'viewport.dart';
 import 'viewports/virtual/internal/render.dart' show RenderVirtualItems;
@@ -30,7 +31,6 @@ part 'internal/overscroll.dart';
 part 'physics/motion.dart';
 part 'internal/notifications.dart';
 part 'state.dart';
-part 'refresh/refresher.dart';
 part 'refresh/internal.dart';
 
 /// 让超出窗口的内容可以滚动。
