@@ -313,6 +313,7 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
   }
 
   void _layoutSegments() {
+    final followEnd = state.followingEnd;
     final reading = _readingAnchor();
     var reference = reading?.$2 ?? 0;
     // 先用上一轮的起边记录阅读锚点，再切换到新边距。反向只改变起边，不翻转物理边距。
@@ -358,7 +359,9 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
       if (_updateWindow(cross, extent, reset)) continue;
       _submitCross(_cross(size), _crossContent);
       refresh?.layout(BoxConstraints.tight(size));
-      if (!_submitMain(extent)) continue;
+      if (!state.applyRange(axis, viewport: extent, max: _contentExtent + _gap - extent, followEnd: followEnd)) {
+        continue;
+      }
       if (!_syncSelection()) break;
     }
   }
