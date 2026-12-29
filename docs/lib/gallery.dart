@@ -68,8 +68,10 @@ enum _Topic {
   performance('Rendering & performance'),
   controls('Buttons & controls'),
   forms('Inputs & forms'),
+  editing('Editable'),
   pickers('Selection & pickers'),
   data('Lists & data'),
+  tables('Table'),
   navigation('Navigation'),
   menus('Menus & overlays'),
   feedback('Status & feedback'),
@@ -87,6 +89,8 @@ enum _Topic {
     'div/engines' || 'div/performance' || 'scroll/performance' => .performance,
     _ when page.startsWith('event/') => .events,
     _ when page.startsWith('scroll/') => .scroll,
+    _ when page.startsWith('core_widgets/editable') => .editing,
+    _ when page.startsWith('core_widgets/base_widgets/table') => .tables,
     _ => switch (page.split('/').last) {
       'index' => .start,
       'basics' ||
@@ -95,7 +99,7 @@ enum _Topic {
       'controls' ||
       'slider' ||
       'switch' => .controls,
-      'input' || 'fields' || 'form' || 'forms' || 'editable' => .forms,
+      'input' || 'fields' || 'form' || 'forms' => .forms,
       'choices' || 'pickers' || 'selection' => .pickers,
       'list' || 'data' || 'table' => .data,
       'navigation' => .navigation,

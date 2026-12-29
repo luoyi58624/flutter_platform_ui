@@ -45,4 +45,4 @@
 
 数据量大时，给表格有限的高度，让它只挂载窗口内的行。定高行只需要固定列和当前可见列；开启 `autoRowHeight` 后需要测量整行，离屏的列也会参与布局。若外层高度无界且没有指定表格高度，所有数据行都会排开。
 
-[从两列数据开始](../core_widgets/base_widgets/table) · [展开行编辑备注](../core_widgets/base_widgets/table#notes)
+[从两列数据开始](../core_widgets/base_widgets/table) · [展开行编辑备注](../core_widgets/base_widgets/table#notes) · [运行时固定与换序](../core_widgets/base_widgets/table-state#columns) · [表格 API](../core_widgets/base_widgets/table-api)

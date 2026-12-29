@@ -38,4 +38,4 @@
 
 `revealLine` 和 `revealCaret` 都返回 `Future<bool>`。需要等排版完成后再读取位置时，先 `await` 并检查结果。切到 Wrap 后不要用「行号 × 行高」推算位置：视觉行数会随窗口宽度变化。插入或删除换行符也会改变后续逻辑行的编号。
 
-[查找与替换](../core_widgets/editable#find) · [监听选区和保存草稿](../core_widgets/editable#checkpoint)
+[查找与替换](../core_widgets/editable#find) · [监听选区和保存草稿](../core_widgets/editable#checkpoint) · [测量已排版区域](../core_widgets/editable-rendering#geometry) · [编辑器 API](../core_widgets/editable-api)

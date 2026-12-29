@@ -2,6 +2,16 @@
 
 从 `package:core_widgets/base_widgets.dart` 导入 `Table` 和 `TableController`。用控制器声明数据和列，再交给表格展示。下例的 `id` 不需要显示在表里，它用来识别同一条路线。即使用户重新排序，编号 46 仍指向 Park。
 
+## 按任务找示例
+
+| 想解决的问题 | 入口 |
+| --- | --- |
+| 入门与业务组合 | [两列数据](#basic) · [自定义单元格](#cells) · [筛选与合计](#stock) · [展开后编辑](#notes) |
+| 自定义列 | [分组表头](./table-columns#headers) · [状态标签与溢出](./table-columns#tags) · [本地与服务端排序](./table-columns#sort) |
+| 用控制器操作表格 | [显隐与冻结](./table-state#columns) · [尺寸与配置恢复](./table-state#layout) · [勾选、当前行与展开](./table-state#rows) |
+| 交互和外观 | [全部事件日志](./table-view#events) · [主题、网格与内置控件](./table-view#skin) · [加载、失败与空结果](./table-view#states) · [固定行列和大表定位](../../scroll/table) |
+| 查参数、默认值和方法 | [Table API 索引](./table-api) · [Material 2 表格](../../material2_ui/data#table) |
+
 ## 从两列数据开始 {#basic}
 
 点 **Distance**。第一次点击后，3 km 的 Park 排在 12 km 的 Lake 前面。再点两次，观察降序和清除排序。

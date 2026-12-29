@@ -54,8 +54,14 @@ export const core: Section[] = [
       },
       {
         text: 'Editable 文本编辑', link: '/core_widgets/editable',
-        description: '监听选区、恢复草稿、查找替换，给正文插入行内标签。',
-        keywords: 'EditableState editingValue inputRules inlineRules 密码 输入法 光标 格式化 撤销 重做',
+        description: '从输入和选区到语法高亮、文档补丁、组字与撤销历史。',
+        keywords: 'EditableState editingValue inputRules inlineRules EditBuffer FlatDocument 密码 输入法 光标 格式化 撤销 重做',
+        topics: [
+          { text: '输入、焦点与剪贴板', link: '/core_widgets/editable-input' },
+          { text: '光标、选区与高亮', link: '/core_widgets/editable-rendering' },
+          { text: '文档、组字与历史', link: '/core_widgets/editable-document' },
+          { text: 'Editable API 索引', link: '/core_widgets/editable-api' },
+        ],
       },
       {
         text: 'EventEngin 事件', link: '/event/',
@@ -129,8 +135,14 @@ export const core: Section[] = [
       },
       {
         text: 'Table 表格', link: '/core_widgets/base_widgets/table',
-        description: '排序和筛选库存，保留勾选、计算合计，展开订单编辑备注。',
-        keywords: 'TableController TableStyle TableColumn rowKey summaryBuilder Editable 固定行 固定列 自适应行高',
+        description: '从选列和排序到行操作、布局缓存、事件与换肤。',
+        keywords: 'TableController TableStyle TableColumn TableEvent rowKey summaryBuilder Editable 固定行 固定列 自适应行高',
+        topics: [
+          { text: '表头、单元格与排序', link: '/core_widgets/base_widgets/table-columns' },
+          { text: '行列操作与布局缓存', link: '/core_widgets/base_widgets/table-state' },
+          { text: '交互事件与样式', link: '/core_widgets/base_widgets/table-view' },
+          { text: 'Table API 索引', link: '/core_widgets/base_widgets/table-api' },
+        ],
       },
       {
         text: 'Tooltip 提示与菜单', link: '/core_widgets/base_widgets/menus',

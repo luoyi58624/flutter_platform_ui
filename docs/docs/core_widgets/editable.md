@@ -2,6 +2,16 @@
 
 只需要绑定一个字符串时，用 [Input](./base_widgets/input)。需要直接控制光标、选区、撤销历史，或在正文里放组件时，用 `package:core_widgets/cores.dart` 中的 `Editable`。
 
+## 按任务找示例
+
+| 想解决的问题 | 入口 |
+| --- | --- |
+| 文本编辑入门 | [输入限制与密码](#fields) · [草稿与撤销](#draft) · [监听选区](#checkpoint) · [查找替换](#find) · [行内标签](#inline) |
+| 接入业务操作 | [手势、焦点、动作键](./editable-input#actions) · [剪贴板](./editable-input#clipboard) · [插入和直接替换](./editable-input#input) |
+| 控制视觉呈现 | [光标和触摸选区](./editable-rendering#caret) · [几何测量](./editable-rendering#geometry) · [语法高亮](./editable-rendering#spans) · [按行定位](../scroll/editor) |
+| 扩展编辑器 | [子类换文档](./editable-rendering#extension) · [补丁与逻辑行](./editable-document#document) · [输入法组字](./editable-document#ime) · [选区与文本通知](./editable-document#signals) · [格式与撤销栈](./editable-document#history) |
+| 查参数、方法和扩展点 | [Editable API 索引](./editable-api) · [Windows 富文本](../win_ui/navigation#rich) |
+
 ## 单行、数字单位与密码 {#fields}
 
 第一行没有预设边框。把第二行清空后粘贴 `1234`，结果是 `123 min`，其中只有 `123` 是正文。第三行点 **Show** 检查明文，再点 **Hide**。

@@ -36,8 +36,17 @@ import 'examples/base_widgets/switch_drag.dart' show baseSwitchDrag;
 import 'examples/base_widgets/switch_track.dart' show baseSwitchTrack;
 import 'examples/base_widgets/table.dart' show baseTable;
 import 'examples/base_widgets/table_basic.dart' show baseTableBasic;
+import 'examples/base_widgets/table_columns.dart' show baseTableColumns;
+import 'examples/base_widgets/table_events.dart' show baseTableEvents;
+import 'examples/base_widgets/table_headers.dart' show baseTableHeaders;
+import 'examples/base_widgets/table_layout.dart' show baseTableLayout;
 import 'examples/base_widgets/table_notes.dart' show baseTableNotes;
+import 'examples/base_widgets/table_rows.dart' show baseTableRows;
+import 'examples/base_widgets/table_skin.dart' show baseTableSkin;
+import 'examples/base_widgets/table_sort.dart' show baseTableSort;
+import 'examples/base_widgets/table_states.dart' show baseTableStates;
 import 'examples/base_widgets/table_stock.dart' show baseTableStock;
+import 'examples/base_widgets/table_tags.dart' show baseTableTags;
 import 'examples/base_widgets/tabs.dart' show baseTabs;
 import 'examples/base_widgets/tags.dart' show baseTags;
 import 'examples/base_widgets/textarea.dart' show baseTextarea;
@@ -53,6 +62,17 @@ import 'examples/cores/checkpoint.dart' show editCheckpoint;
 import 'examples/cores/directions.dart' show popupDirections;
 import 'examples/cores/document.dart' show selectionDocument;
 import 'examples/cores/draft.dart' show editDraft;
+import 'examples/cores/edit_actions.dart' show editActions;
+import 'examples/cores/edit_caret.dart' show editCaret;
+import 'examples/cores/edit_clipboard.dart' show editClipboard;
+import 'examples/cores/edit_document.dart' show editDocument;
+import 'examples/cores/edit_extension.dart' show editExtension;
+import 'examples/cores/edit_geometry.dart' show editGeometry;
+import 'examples/cores/edit_history.dart' show editHistory;
+import 'examples/cores/edit_ime.dart' show editIme;
+import 'examples/cores/edit_input.dart' show editInput;
+import 'examples/cores/edit_signals.dart' show editSignals;
+import 'examples/cores/edit_spans.dart' show editSpans;
 import 'examples/cores/fields.dart' show editFields;
 import 'examples/cores/find.dart' show editFind;
 import 'examples/cores/inline.dart' show editInline;
@@ -126,6 +146,7 @@ import 'examples/material2_ui/settings.dart' show m2Settings;
 import 'examples/material2_ui/start.dart' show m2Start;
 import 'examples/material2_ui/tab_state.dart' show m2TabState;
 import 'examples/material2_ui/table.dart' show m2Table;
+import 'examples/material2_ui/table_style.dart' show m2TableStyle;
 import 'examples/material2_ui/tabs.dart' show m2Tabs;
 import 'examples/material2_ui/theme.dart' show m2Theme;
 import 'examples/material2_ui/toolbar.dart' show m2Toolbar;
@@ -173,6 +194,7 @@ import 'examples/win_ui/range.dart' show winRange;
 import 'examples/win_ui/rating.dart' show winRating;
 import 'examples/win_ui/rebar.dart' show winRebar;
 import 'examples/win_ui/rich.dart' show winRich;
+import 'examples/win_ui/rich_runs.dart' show winRichRuns;
 import 'examples/win_ui/search.dart' show winSearch;
 import 'examples/win_ui/simple_combo.dart' show winSimpleCombo;
 import 'examples/win_ui/sliders.dart' show winSliders;
@@ -240,8 +262,17 @@ const exampleIndex = [
   (id: 'baseSwitchTrack', page: 'core_widgets/base_widgets/switch', preview: Preview(name: 'Paint the track and label together', group: 'Base widgets', size: .new(640, 210)), build: baseSwitchTrack),
   (id: 'baseTable', page: 'core_widgets/base_widgets/table', preview: Preview(name: 'Sort and select rows with custom cells', group: 'Base widgets', size: .new(640, 296)), build: baseTable),
   (id: 'baseTableBasic', page: 'core_widgets/base_widgets/table', preview: Preview(name: 'Read nested fields', group: 'Base widgets', size: .new(640, 184)), build: baseTableBasic),
+  (id: 'baseTableColumns', page: 'core_widgets/base_widgets/table-state', preview: Preview(name: 'Reorder, hide and freeze columns', group: 'Base widgets', size: .new(640, 468)), build: baseTableColumns),
+  (id: 'baseTableEvents', page: 'core_widgets/base_widgets/table-view', preview: Preview(name: 'Inspect all twelve table events', group: 'Base widgets', size: .new(640, 476)), build: baseTableEvents),
+  (id: 'baseTableHeaders', page: 'core_widgets/base_widgets/table-columns', preview: Preview(name: 'Group headers and expose sort commands', group: 'Base widgets', size: .new(640, 414)), build: baseTableHeaders),
+  (id: 'baseTableLayout', page: 'core_widgets/base_widgets/table-state', preview: Preview(name: 'Resize, cache and reopen a table', group: 'Base widgets', size: .new(640, 470)), build: baseTableLayout),
   (id: 'baseTableNotes', page: 'core_widgets/base_widgets/table', preview: Preview(name: 'Edit an expanded row', group: 'Base widgets', size: .new(640, 312)), build: baseTableNotes),
+  (id: 'baseTableRows', page: 'core_widgets/base_widgets/table-state', preview: Preview(name: 'Select, pin and expand rows by key', group: 'Base widgets', size: .new(640, 486)), build: baseTableRows),
+  (id: 'baseTableSkin', page: 'core_widgets/base_widgets/table-view', preview: Preview(name: 'Compare inherited and explicit table styles', group: 'Base widgets', size: .new(640, 398)), build: baseTableSkin),
+  (id: 'baseTableSort', page: 'core_widgets/base_widgets/table-columns', preview: Preview(name: 'Compare local and server sorting', group: 'Base widgets', size: .new(640, 412)), build: baseTableSort),
+  (id: 'baseTableStates', page: 'core_widgets/base_widgets/table-view', preview: Preview(name: 'Switch request states and restore selected keys', group: 'Base widgets', size: .new(640, 440)), build: baseTableStates),
   (id: 'baseTableStock', page: 'core_widgets/base_widgets/table', preview: Preview(name: 'Filter and total stock', group: 'Base widgets', size: .new(640, 360)), build: baseTableStock),
+  (id: 'baseTableTags', page: 'core_widgets/base_widgets/table-columns', preview: Preview(name: 'Render status codes and inspect raw cells', group: 'Base widgets', size: .new(640, 420)), build: baseTableTags),
   (id: 'baseTabs', page: 'core_widgets/base_widgets/navigation', preview: Preview(name: 'Bare tabs with a disabled item', group: 'Base widgets', size: .new(640, 224)), build: baseTabs),
   (id: 'baseTags', page: 'core_widgets/base_widgets/choices', preview: Preview(name: 'Removable tags and a mixed checkbox', group: 'Base widgets', size: .new(640, 224)), build: baseTags),
   (id: 'baseTextarea', page: 'core_widgets/base_widgets/input', preview: Preview(name: 'Compose a short note and clear it', group: 'Base widgets', size: .new(640, 260)), build: baseTextarea),
@@ -277,6 +308,17 @@ const exampleIndex = [
   (id: 'selectionText', page: 'core_widgets/selection', preview: Preview(name: 'Select across blocks', group: 'Selection', size: .new(640, 278)), build: selectionText),
   (id: 'editCheckpoint', page: 'core_widgets/editable', preview: Preview(name: 'Save and restore a note', group: 'Editable', size: .new(640, 258)), build: editCheckpoint),
   (id: 'editDraft', page: 'core_widgets/editable', preview: Preview(name: 'Draft history', group: 'Editable', size: .new(640, 332)), build: editDraft),
+  (id: 'editActions', page: 'core_widgets/editable-input', preview: Preview(name: 'Trace focus, gestures and action keys', group: 'Editable', size: .new(640, 344)), build: editActions),
+  (id: 'editCaret', page: 'core_widgets/editable-rendering', preview: Preview(name: 'Tune caret motion and selection controls', group: 'Editable', size: .new(640, 426)), build: editCaret),
+  (id: 'editClipboard', page: 'core_widgets/editable-input', preview: Preview(name: 'Copy, cut and paste a selection', group: 'Editable', size: .new(640, 338)), build: editClipboard),
+  (id: 'editDocument', page: 'core_widgets/editable-document', preview: Preview(name: 'Inspect line offsets and apply a minimal patch', group: 'Editable', size: .new(640, 392)), build: editDocument),
+  (id: 'editExtension', page: 'core_widgets/editable-rendering', preview: Preview(name: 'Extend Editable with document commands', group: 'Editable', size: .new(640, 424)), build: editExtension),
+  (id: 'editGeometry', page: 'core_widgets/editable-rendering', preview: Preview(name: 'Measure lines, ranges and caret positions', group: 'Editable', size: .new(640, 392)), build: editGeometry),
+  (id: 'editHistory', page: 'core_widgets/editable-document', preview: Preview(name: 'Undo text and formatting in one history', group: 'Editable', size: .new(640, 382)), build: editHistory),
+  (id: 'editIme', page: 'core_widgets/editable-document', preview: Preview(name: 'Simulate an IME candidate and commit or cancel', group: 'Editable', size: .new(640, 336)), build: editIme),
+  (id: 'editInput', page: 'core_widgets/editable-input', preview: Preview(name: 'Compare user input and direct replacement', group: 'Editable', size: .new(640, 333)), build: editInput),
+  (id: 'editSignals', page: 'core_widgets/editable-document', preview: Preview(name: 'Compare selection and text notifications', group: 'Editable', size: .new(640, 384)), build: editSignals),
+  (id: 'editSpans', page: 'core_widgets/editable-rendering', preview: Preview(name: 'Highlight tokens without rewriting text', group: 'Editable', size: .new(640, 316)), build: editSpans),
   (id: 'editFields', page: 'core_widgets/editable', preview: Preview(name: 'Single-line fields', group: 'Editable', size: .new(640, 290)), build: editFields),
   (id: 'editFind', page: 'core_widgets/editable', preview: Preview(name: 'Find and replace', group: 'Editable', size: .new(640, 272)), build: editFind),
   (id: 'editInline', page: 'core_widgets/editable', preview: Preview(name: 'Inline tags', group: 'Editable', size: .new(640, 226)), build: editInline),
@@ -328,6 +370,7 @@ const exampleIndex = [
   (id: 'm2Start', page: 'material2_ui/index', preview: Preview(name: 'First Material button', group: 'Material 2', size: .new(640, 184)), build: m2Start),
   (id: 'm2TabState', page: 'material2_ui/navigation', preview: Preview(name: 'Preserve or recreate the inactive tab', group: 'Material 2', size: .new(640, 362)), build: m2TabState),
   (id: 'm2Table', page: 'material2_ui/data', preview: Preview(name: 'Sort and select', group: 'Material 2', size: .new(640, 338)), build: m2Table),
+  (id: 'm2TableStyle', page: 'material2_ui/data', preview: Preview(name: 'Material table density and theme', group: 'Material 2', size: .new(640, 394)), build: m2TableStyle),
   (id: 'm2Tabs', page: 'material2_ui/navigation', preview: Preview(name: 'Draft and preview', group: 'Material 2', size: .new(640, 306)), build: m2Tabs),
   (id: 'm2Theme', page: 'material2_ui/basics', preview: Preview(name: 'Local primary color', group: 'Material 2', size: .new(640, 320)), build: m2Theme),
   (id: 'm2Toolbar', page: 'material2_ui/menus', preview: Preview(name: 'Floating toolbar', group: 'Material 2', size: .new(640, 298)), build: m2Toolbar),
@@ -359,6 +402,7 @@ const exampleIndex = [
   (id: 'winRating', page: 'win_ui/controls', preview: Preview(name: 'Half-star ratings and feedback states', group: 'Windows', size: .new(640, 262)), build: winRating),
   (id: 'winRebar', page: 'win_ui/controls', preview: Preview(name: 'Reorder and lock tool bands', group: 'Windows', size: .new(640, 310)), build: winRebar),
   (id: 'winRich', page: 'win_ui/navigation', preview: Preview(name: 'Format the selection in a rich text editor', group: 'Windows', size: .new(640, 300)), build: winRich),
+  (id: 'winRichRuns', page: 'win_ui/navigation', preview: Preview(name: 'Inspect rich text runs and undo', group: 'Windows', size: .new(640, 462)), build: winRichRuns),
   (id: 'winSearch', page: 'win_ui/input', preview: Preview(name: 'Search and command line', group: 'Windows', size: .new(640, 358)), build: winSearch),
   (id: 'winSimpleCombo', page: 'win_ui/input', preview: Preview(name: 'Enter or choose a preset', group: 'Windows', size: .new(640, 306)), build: winSimpleCombo),
   (id: 'winSliders', page: 'win_ui/data', preview: Preview(name: 'Select an interval and preview a point', group: 'Windows', size: .new(640, 274)), build: winSliders),
