@@ -7,15 +7,17 @@ import 'package:flutter/services.dart' show MouseTrackerAnnotation;
 
 import '../../../flutter_widgets.dart';
 import '../selection/core/boundary.dart' show SelectionGeometryObserver, SelectionItemVisibility;
-import 'virtual/internal/segment_index.dart';
-import 'virtual/internal/render.dart' show ItemRenderBoundary, RenderVirtualItems;
-import 'virtual/internal/layout.dart' show VirtualConstraints, VirtualSegment;
+import 'viewports/virtual/internal/segment_index.dart';
+import 'viewports/virtual/internal/render.dart' show ItemRenderBoundary, RenderVirtualItems;
+import 'viewports/virtual/internal/layout.dart' show VirtualConstraints, VirtualSegment;
 import 'position.dart' show ScrollHitTest, ScrollHostPosition, ScrollViewport;
 
 export 'position.dart' show ScrollViewport;
 
-part 'box/base.dart';
-part 'virtual/viewport.dart';
+part 'viewports/base.dart';
+part 'viewports/custom.dart';
+part 'viewports/single/viewport.dart';
+part 'viewports/virtual/viewport.dart';
 
 /// 仅在断言模式下观察滚动候选与实际绘制，供工作量回归使用。
 class ViewportProbe {
@@ -131,14 +133,12 @@ mixin _ScrollViewportMixin on RenderBox implements ScrollViewport, SelectionItem
   bool isSelectionItemAvailable(RenderObject descendant, {required bool visibleOnly}) {
     if (!descendant.attached || descendant is! RenderBox || !descendant.hasSize) return false;
     if (!visibleOnly) return true;
-    var bounds = MatrixUtils.transformRect(
-      descendant.getTransformTo(this),
-      Offset.zero & descendant.size,
-    ).intersect(contentViewportRect);
-    if (bounds.isEmpty) return false;
-    RenderObject child = this;
-    for (RenderObject? ancestor = parent; ancestor != null; ancestor = ancestor.parent) {
+    // 自定义正文可能还包含独立裁剪带；不能只取最终的视口交集。
+    RenderObject child = descendant;
+    var bounds = Offset.zero & descendant.size;
+    for (RenderObject? ancestor = child.parent; ancestor != null; ancestor = ancestor.parent) {
       bounds = MatrixUtils.transformRect(child.getTransformTo(ancestor), bounds);
+      if (ancestor == this) bounds = bounds.intersect(contentViewportRect);
       final clip = ancestor.describeApproximatePaintClip(child);
       if (clip != null) bounds = bounds.intersect(clip);
       if (bounds.isEmpty) return false;
@@ -153,8 +153,19 @@ mixin _ScrollViewportMixin on RenderBox implements ScrollViewport, SelectionItem
     super.dispose();
   }
 
+  /// 自定义正文可按 Flutter 的标准协议描述被固定区遮挡后的有效窗口。
+  RenderAbstractViewport? get _revealDelegate => null;
+
   @override
   RevealedOffset getOffsetToReveal(RenderObject target, double alignment, {Rect? rect, Axis? axis}) {
+    final delegate = _revealDelegate;
+    if (delegate != null) {
+      for (var node = target.parent; node != null && node != this; node = node.parent) {
+        if (node != delegate) continue;
+        final reveal = delegate.getOffsetToReveal(target, alignment, rect: rect, axis: offset.axis);
+        return .new(offset: reveal.offset, rect: MatrixUtils.transformRect(delegate.getTransformTo(this), reveal.rect));
+      }
+    }
     // 全部子项都保留真实变换，可直接从目标现在的视口坐标求出所需位移。
     final bounds = MatrixUtils.transformRect(target.getTransformTo(this), rect ?? target.paintBounds);
     final leading = switch (axisDirection) {
@@ -192,6 +203,19 @@ mixin _ScrollViewportMixin on RenderBox implements ScrollViewport, SelectionItem
         ? trailing.rect
         : MatrixUtils.transformRect(descendant.getTransformTo(this), rect ?? descendant.paintBounds);
     if (target != offset.pixels) offset.animateTo(target.toDouble(), duration: duration, curve: curve);
+    // 副轴需要原目标才能识别正文所属区域，同时保留主轴显露后的几何。
+    if (parent is _RenderAxisPort && _revealDelegate != null) {
+      final inverse = Matrix4.tryInvert(descendant.getTransformTo(this));
+      if (inverse != null) {
+        super.showOnScreen(
+          descendant: descendant,
+          rect: MatrixUtils.transformRect(inverse, visible),
+          duration: duration,
+          curve: curve,
+        );
+        return;
+      }
+    }
     super.showOnScreen(rect: visible, duration: duration, curve: curve);
   }
 
@@ -260,6 +284,12 @@ class _RenderAxisPort extends RenderProxyBox with _ScrollViewportMixin {
     dragDevices = devices;
     acceptsEmptyHit = false;
   }
+
+  @override
+  RenderAbstractViewport? get _revealDelegate => switch (child) {
+    final RenderCustomViewport host => host._revealDelegate,
+    _ => null,
+  };
 
   @override
   ScrollHostPosition offset;

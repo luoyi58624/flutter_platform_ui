@@ -5,7 +5,7 @@ import 'package:flutter/rendering.dart' hide TextPainter;
 
 import '../../../../flutter_widgets.dart';
 import '../../div/text/painter.dart';
-import '../../scroll/virtual/internal/render.dart' show RenderVirtualItems;
+import '../../scroll/viewports/virtual/internal/render.dart' show RenderVirtualItems;
 import '../document/edit_buffer.dart';
 import 'inline.dart';
 

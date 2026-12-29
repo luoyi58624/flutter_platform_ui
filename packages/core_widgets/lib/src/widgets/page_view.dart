@@ -4,9 +4,9 @@ import '../../flutter_widgets.dart';
 import '../cores/scroll/scroll.dart' show Scroll, ScrollState, ScrollInternals;
 import '../cores/scroll/scrollbar/scrollbar.dart' show NoScrollbar;
 import '../cores/scroll/physics/physics.dart';
-import '../cores/scroll/virtual/list.dart';
-import '../cores/scroll/virtual/internal/render.dart' show RenderVirtualItems;
-import '../cores/scroll/virtual/internal/child_source.dart' show VirtualItemParentData;
+import '../cores/scroll/viewports/virtual/list.dart';
+import '../cores/scroll/viewports/virtual/internal/render.dart' show RenderVirtualItems;
+import '../cores/scroll/viewports/virtual/internal/child_source.dart' show VirtualItemParentData;
 import '../cores/scroll/viewport.dart';
 
 /// 分页命令和页码监听。各 [PageView] 的像素、动画与手势始终由本层 [ScrollState] 管理。

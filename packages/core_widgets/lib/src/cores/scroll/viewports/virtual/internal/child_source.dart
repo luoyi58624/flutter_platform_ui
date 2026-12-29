@@ -1,0 +1,62 @@
+import 'package:flutter/rendering.dart';
+
+import '../../../../../../flutter_widgets.dart';
+
+/// 渲染器取子项的唯一入口，三种生命周期各实现一份。
+abstract interface class VirtualSource {
+  int get childCount;
+
+  /// children 模式：全部常驻，内容没有变脏时不逐项布局。
+  bool get mountsAll;
+
+  /// 配置版本，变化时渲染器刷新当前窗口的语义。
+  int get generation;
+
+  /// 读取锚点前调用：builder 按 Key 重排槽位，recycler 丢弃越界或类型失效的槽位。
+  /// 返回已有条目的序号是否被重排，重排后实测尺寸不再对应原序号。
+  bool beginLayout();
+
+  /// 预告本轮窗口：recycler 提前腾出窗口外的槽位，同一轮即可换绑。
+  void prepareWindow(List<int> window, {bool sliding = false});
+
+  RenderBox layoutChild(int index, BoxConstraints constraints);
+
+  /// builder 销毁或保活，recycler 入池并停放，children 不做处理。
+  void endLayout(List<int> window, {bool sliding = false});
+
+  RenderBox? childAt(int index);
+
+  /// 按需模式当前绑定的槽位。按 Key 重排后旧窗口的序号已经失效。
+  Iterable<Slot> get activeSlots;
+}
+
+/// 按需模式下一个已挂载的子树及其当前绑定的序号。
+class Slot {
+  Slot(this.type, this.index);
+
+  final Object? type;
+  int index;
+  Element? child;
+  RenderBox? box;
+  int generation = -1;
+  bool active = false;
+
+  /// 离开窗口时断开父级尺寸依赖，之后离屏子树自行布局，回访时再恢复依赖。
+  void park() {
+    final child = box;
+    if (child != null && child.hasSize) child.layout(child.constraints, parentUsesSize: false);
+  }
+}
+
+class VirtualItemParentData extends ContainerBoxParentData<RenderBox> with KeepAliveParentDataMixin {
+  /// children 模式没有槽位，子项始终处于活跃状态。
+  Slot? slot;
+  double layoutOffset = 0;
+  double crossAxisOffset = 0;
+  double extent = 0;
+
+  bool get active => slot?.active ?? true;
+
+  @override
+  bool get keptAlive => keepAlive && !active;
+}

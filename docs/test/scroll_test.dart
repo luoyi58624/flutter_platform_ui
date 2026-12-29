@@ -64,6 +64,23 @@ void main() {
     expect(p.offset, 0);
   });
 
+  testWidgets('自定义视口缩放保持可见格锚点，格子按新位置响应点击', (t) async {
+    await show(t, 'scrollBoard');
+    final view = find.byType(Scroll);
+    final state = t.state<ScrollState>(view);
+    expect(state.viewportDimension, 500);
+    expect(state.maxScrollExtent, 1300);
+    await state.scrollTo(x: 80, y: 120);
+    await t.pump();
+    final start = t.getTopLeft(label('C4'));
+    await tap(t, 'Zoom in');
+    expect(state.offset2D, const Offset(120, 180));
+    expect(t.getTopLeft(label('C4')), start);
+    expect(t.getSize(label('C4')), const Size.square(60));
+    await tap(t, 'C4');
+    expect(state.offset2D, Offset.zero);
+  });
+
   testWidgets('远跳九万行，切换网格，复用行显示新序号', (t) async {
     await show(t, 'scrollList');
     expect(label('Row 1').hitTestable(), findsNWidgets(2));

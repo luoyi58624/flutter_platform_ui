@@ -4,17 +4,36 @@
 
 | 需要 | 入口 | 何时布局 |
 | --- | --- | --- |
-| 表单、弹窗正文 | `Scroll(children: [widget])` | 一次布局整块内容，视口在约束内收缩 |
+| 表单、弹窗等单块正文 | `Scroll.single(child: body)` | 直接测量一个普通盒子，视口在约束内收缩 |
 | 常驻的行或列 | `Scroll(children: rows)` | 布局全部，按偏移查找可见区，只画相交项 |
 | 长列表、网格或瀑布流 | `Scroll(children: […])` | `builder` 按需创建，`recycler` 复用同类子树，`children` 全部常驻 |
-| 宽表格、不换行编辑器 | `Scroll(overflowX: true, children: rows)` | 纵向正文，横向行程按内容宽度计算 |
-| 可斜拖的面板 | `Scroll(scrollAxis: null, children: [panel])` | 纵排，正文同时消费 x、y |
+| 不换行编辑器等宽内容 | `Scroll(overflowX: true, children: rows)` | 纵向正文，横向行程按内容宽度计算 |
+| 可斜拖的单块面板 | `Scroll.single(scrollAxis: null, child: panel)` | 正文同时消费 x、y |
+| 自行选行列的表格、画布 | `Scroll.viewport(viewportBuilder: buildBody)` | 自定义正文报告窗口和内容尺寸，按实时偏移投影 |
 | 整页吸附 | [PageView](../../widgets/page_view.md) | 每页是一个定长虚拟项 |
+
+## 三个构造，共用一份 State
+
+- 默认 `Scroll` 必填 `List<Widget> children`。空、单项、多段都使用[混排视口](viewports/virtual/viewport.dart)，不按数量切换类型。只有这里接收 `spacing`、`paintOrder`、`scrollCacheExtent` 和 `adjust`。
+- [Scroll.single](viewports/single/viewport.dart) 必填 `Widget child`，不创建段目录。single 指一个普通子项，不限制轴数。按需列表、网格和瀑布流仍放到默认构造。
+- 单盒少一层段节点，但不自动为正文创建独立绘制层。静态大图或复杂画布滚动时若重绘昂贵，可用 `RepaintBoundary` 包裹正文；不要仅依据节点数量判断帧耗时。
+- [Scroll.viewport](viewports/custom.dart) 必填 `viewportBuilder(context, state)`，返回普通 Widget。布局自行处理内部留白、行列、缓存和投影。前两个构造的 `padding` 随内容滚动，三个构造的 `builder(context, viewport)` 都只在窗口外放固定装饰。
+
+三者共享输入、物理、滚动条、刷新、键盘、语义和恢复配置。同 key 切换构造时可以保留 State，旧窗口的尺寸、行命令和运动不能继续作用于新窗口；候选位置按新范围校正。只有默认构造查询本层按需列表，其他两种构造的 `hasList()` 和 `await jumpToIndex(...)` 返回 `false`，增删通知不转发给后代。
+
+### 自定义 RenderBox 的尺寸约定
+
+[完整方格板示例](../../../../../../docs/lib/examples/scroll/viewport.dart) · [布局与换绑说明](../../../../../../docs/docs/scroll/viewport.md)
+
+1. `viewportBuilder` 的 State 与 `Scroll.of(context)` 是同一份。回调只建正文。由正文中**唯一的布局提交者**在 `performLayout` 调用 `state.applyDimensions(viewportSize: size, contentSize: content, correction: delta)`。两个尺寸有限且非负；窗口不含外层固定区，完整内容不重复计算刷新间隙。校正是相对本轮起点的有限 XY 增量，可为负、默认零。
+2. 有效布局中返回 `false` 表示最终 XY 与输入不同。直接重读 `state.offset2D`，本帧重新投影或选择行列。若补测需要再次提交，限制循环次数，不重复消费校正。不要用可能到帧尾才更新的 `offset2DListenable.value` 代替当前布局坐标。
+3. 未提交时 `hasDimensions` 为 `false`，不会从静态子项猜行程。构建、干布局、固有尺寸、绘制、点击和延迟回调都不是有效提交阶段；调试模式检查实际提交者。不要在这些阶段重试，更不能从旧窗口回写尺寸。
+4. 在 `attach` 订阅偏移，`detach` 解绑，`updateRenderObject` 处理 State 和轴向变化。State 身份不变也可能切轴。滚动时复用正文，只在需要换窗时重新布局；绘制、命中、语义和坐标转换共用一次投影，宿主不再平移正文。销毁时只清理自己持有的资源。
 
 ## 迁移
 
 - 从 Sliver 迁移时，直接把普通组件和虚拟段放进 `Scroll(children: […])`，不需要适配器。列表、网格、瀑布流分别使用 `VirtualList`、`VirtualGrid`、`VirtualMasonry`。在虚拟段外加留白用 `VirtualPadding(padding: const .all(8), child: segment)`。
-- `children` 统一接收列表。普通内容的主轴长度是各项长度与间距之和，交叉轴取最大值，再按父约束决定视口。松约束下自然收缩；虚拟段必须有有限窗口。没有单独的收缩开关。
+- 默认构造的普通内容主轴长度是各项长度、间距和首尾内边距之和，交叉轴取最大项再加两侧留白，最后按父约束决定视口。松约束下自然收缩；按需段必须有有限窗口。没有单独的收缩开关。
 - `scrollAxis` 默认纵向，普通项宽度受限；`overflowX` 显式放开宽度。横排时用 `overflowY` 放开高度。自由平移放开两轴，子项自行提供有限尺寸。网格和瀑布流仍按视口预算排轨道。
 - 每个 `Scroll` 的位置、运动和恢复都由本层 `ScrollState` 管理。父级使用稳定的 `GlobalKey<ScrollState>`，后代用 `Scroll.of(context)` 非订阅读取，不需要创建或释放滚动控制器。主轴用 `jumpTo`、`animateTo`；按坐标移动用 `scrollTo`、`scrollBy`。
 - 有 `restorationId` 对应的恢复数据时优先使用，否则先读 PageStorage，最后用 `initialPixels` 设置主轴初值。`keepOffset: false` 只关闭 PageStorage。双轴视口停稳后一起保存两个偏移。
@@ -27,15 +46,15 @@
 
 [ScrollState](state.dart) 随组件创建、更新和释放各轴的状态与时钟。[输入](internal/input.dart) 在一个 `Div` 上注册 `EventEngin` 回调，处理锁轴、换指、取消和键盘。同一轴的程序定位、拖动、滚轮、惯性与回弹共用一份[内部状态](position.dart)。新的运动会使旧的输入凭证失效。视口监听位置，尺寸和范围通过一次 `applyDimensions` 提交，不创建 SDK 的 `Scrollable`、`ScrollPosition` 或手势识别器。
 
-单项没有间距。所有列表（含空列表）走同一个[段目录](virtual/internal/segment_index.dart)，按主轴区间查询；普通项常驻、虚拟项按段开窗。列表视口见 [virtual/viewport.dart](virtual/viewport.dart)。滚动时绘制、命中测试、语义和选区使用同一个坐标变换。双轴共享一个内容树，两轴独立持有像素、范围和运动。
+默认构造的所有列表（含空列表）走同一个[段目录](viewports/virtual/internal/segment_index.dart)，按主轴区间查询；单项没有间距。普通项常驻、虚拟项按段开窗。滚动时绘制、命中测试、语义和选区使用同一个坐标变换。双轴共享一棵内容树，两轴独立持有像素、范围和运动。
 
 Windows 的[平滑滚轮](internal/smooth_pointer_scroll.dart)只在帧尾把静止指针的命中截到滚动视口：旧行退出，经过的行不逐个进入。此时[视口](viewport.dart)用 `MouseCursor.uncontrolled` 保留当前系统光标，避免文字光标临时变回箭头；不缓存旧行或旧坐标。续滚期结束或运动被打断后，按最新布局重新命中，不要求用户挪动鼠标。实际移动、按下和滚轮信号仍走完整路径；移鼠后到下一格滚轮前正常跟踪悬停。表格按轴区分移动区域，纵滚不清除固定表头的悬停，横滚不清除固定列的悬停。触控板小步和程序定位不使用这个策略。
 
 ## 窗口与条目
 
-1. [行布局](virtual/internal/rows.dart) 只决定几何。固定行高、固定网格用算术定位；自然行高用[稀疏前缀和](../../foundation/extent_index.dart)，未出现高度差时不分配逐行记录，树状数组只覆盖出现过偏差的前缀，后面的等高部分仍直接换算。表格也用同一份行高索引。
-2. [渲染](virtual/internal/render.dart) 在布局中确定挂载窗口。单段连续列表的缓存仍覆盖可见区时只平移，越过窗口后只处理进出项。尾部新行比估值矮就补到铺满，比估值高则提前停下。前缀变动、重排或远跳时按锚点校准。瀑布流按列选取条目，前滑复用重叠区的测量结果。
-3. [常驻](virtual/internal/eager.dart)、[按需](virtual/internal/builder.dart)、[复用](virtual/internal/recycler.dart) 分别管理子树。`builder` 保留主动申请保活的子树，离开窗口后独立布局，平移时不扫描保活区。`recycler` 按 `itemType` 从池中取同类条目，换绑前先解除旧选区。业务状态按数据 ID 保存。
+1. [行布局](viewports/virtual/internal/rows.dart) 只决定几何。固定行高、固定网格用算术定位；自然行高用[稀疏前缀和](../../foundation/extent_index.dart)，未出现高度差时不分配逐行记录，树状数组只覆盖出现过偏差的前缀，后面的等高部分仍直接换算。表格也用同一份行高索引。
+2. [渲染](viewports/virtual/internal/render.dart) 在布局中确定挂载窗口。单段连续列表的缓存仍覆盖可见区时只平移，越过窗口后只处理进出项。尾部新行比估值矮就补到铺满，比估值高则提前停下。前缀变动、重排或远跳时按锚点校准。瀑布流按列选取条目，前滑复用重叠区的测量结果。
+3. [常驻](viewports/virtual/internal/eager.dart)、[按需](viewports/virtual/internal/builder.dart)、[复用](viewports/virtual/internal/recycler.dart) 分别管理子树。`builder` 保留主动申请保活的子树，离开窗口后独立布局，平移时不扫描保活区。`recycler` 按 `itemType` 从池中取同类条目，换绑前先解除旧选区。业务状态按数据 ID 保存。
 4. `ScrollState.jumpToIndex` 在布局时测量目标并修正偏移；多列表用 `listKey` 指定 VirtualList 自身的 key。数据变化时用 `notifyItemsInserted`、`notifyItemsRemoved` 说明变动区间；排序使用业务 Key 和 `findChildIndexCallback`。
 
 ## 拖动接力

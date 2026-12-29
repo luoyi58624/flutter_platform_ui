@@ -1,6 +1,14 @@
 # Scroll 滚动
 
-`Scroll(children: …)` 可以混排普通组件和虚拟段。普通项一次布局全部，只绘制与视口相交的部分。`spacing` 只加在相邻成员之间，列表内部的行间距由各段自己定义。单个组件写成 `children: [body]`，空列表写成 `children: []`。
+根据谁负责布局选择构造。三个入口使用同一个 `ScrollState` 控制位置、处理输入和恢复进度。
+
+| 需要 | 写法 | 谁负责布局 |
+| --- | --- | --- |
+| 多个普通组件、长列表或混排 | `Scroll(children: [title, list])` | 默认视口排列各项，虚拟段只挂载需要的窗口 |
+| [单块正文](#single)，例如一段文字或一张宽图 | `Scroll.single(child: body)` | 直接测量一个普通盒子，无需段目录 |
+| [自定义视口](./viewport)，例如自行选行列的画布 | `Scroll.viewport(viewportBuilder: buildBoard)` | 自定义布局报告完整尺寸并按偏移绘制 |
+
+默认构造的 `children` 可以是空列表，也可以只有一项。它不会根据数量切换布局。普通项一次布局全部，只绘制与视口相交的部分。`spacing` 只加在相邻成员之间，列表内部的行间距由各段自己定义。只有一个 `VirtualList` 时也用默认构造。
 
 紧约束下视口服从父级；松约束下短内容自然收缩。普通项可以放在高度不限的纵向容器中；`VirtualList.builder`、按需网格和瀑布流需要有限的主轴窗口，用 `SizedBox` 或 `Expanded` 给出窗口，不会自动退化为全量构建。
 
@@ -16,7 +24,7 @@
 
 ### 内容内边距
 
-整页留白直接用 `Scroll.padding`。下面的列表向上滚动 16 像素后，标题就能贴到视口上沿；滚到底时，最后一项下方留出 16 像素。视口和滚动条仍占满可用高度。
+默认构造和 `Scroll.single` 都支持随内容移动的 `padding`。下面的列表向上滚动 16 像素后，标题就能贴到视口上沿；滚到底时，最后一项下方留出 16 像素。视口和滚动条仍占满可用高度。
 
 ```dart
 Scroll(
@@ -48,7 +56,7 @@ Scroll(
 
 ## 单块内容与最大高度 {#single}
 
-切换 2 lines 和 16 lines，短文按内容收缩，长文在限定高度内滚动。
+切换 2 lines 和 16 lines，短文按内容收缩，长文在限定高度内滚动。`single` 指一个子项，不是只能滚动一个方向。给宽图开启 `overflowX: true`，或用 `scrollAxis: null` 允许斜拖。
 
 <flutter-preview name="scrollSingle">
 
@@ -217,7 +225,7 @@ class const Article({
         ScrollObserver(
           onScroll: update,
           onDimensions: update,
-          child: Scroll(key: key, children: [child]),
+          child: Scroll.single(key: key, child: child),
         ),
         if (showTop.value)
           Button(onTap: (_) => key.currentState?.scrollToStart(), child: 'Back to top'),
@@ -231,4 +239,4 @@ class const Article({
 
 ## 选择视口 {#input}
 
-[长列表与网格](./virtual) · [溢出与二维拖动](./two-axis) · [多行编辑器](./editor) · [固定表头](./table) · [刷新与翻页](./more)
+[长列表与网格](./virtual) · [溢出与二维拖动](./two-axis) · [自定义视口](./viewport) · [多行编辑器](./editor) · [固定表头](./table) · [刷新与翻页](./more)

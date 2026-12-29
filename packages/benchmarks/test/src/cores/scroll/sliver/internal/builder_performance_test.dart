@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/widgets.dart' show CustomScrollView;
 import 'package:core_widgets/cores.dart';
-import 'package:core_widgets/src/cores/scroll/virtual/internal/layout.dart' show VirtualSegment;
+import 'package:core_widgets/src/cores/scroll/viewports/virtual/internal/layout.dart' show VirtualSegment;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:flutter/rendering.dart';

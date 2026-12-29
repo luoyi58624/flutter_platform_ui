@@ -35,6 +35,7 @@ const exampleIndex = [
   (id: 'eventScale', preview: Preview(name: 'Pinch and rotate', group: 'EventEngin', size: .new(640, 296)), build: eventScale),
   (id: 'scrollBasic', preview: Preview(name: 'Vertical and horizontal', group: 'Scroll', size: .new(640, 288)), build: scrollBasic),
   (id: 'scrollSingle', preview: Preview(name: 'Short and long content', group: 'Scroll', size: .new(640, 296)), build: scrollSingle),
+  (id: 'scrollBoard', preview: Preview(name: 'Zoomable board', group: 'Scroll', size: .new(640, 592)), build: scrollBoard),
   (id: 'scrollPhysics', preview: Preview(name: 'Stretch and bounce', group: 'Scroll', size: .new(640, 284)), build: scrollPhysics),
   (id: 'scrollPosition', preview: Preview(name: 'Jump and animate', group: 'Scroll', size: .new(640, 286)), build: scrollPosition),
   (id: 'scrollList', preview: Preview(name: 'Jump to row 90000', group: 'Scroll', size: .new(640, 348)), build: scrollList),

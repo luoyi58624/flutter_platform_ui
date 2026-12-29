@@ -1,5 +1,5 @@
 import 'package:core_widgets/cores.dart' as core;
-import 'package:core_widgets/src/cores/scroll/virtual/internal/layout.dart' show VirtualSegment;
+import 'package:core_widgets/src/cores/scroll/viewports/virtual/internal/layout.dart' show VirtualSegment;
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';

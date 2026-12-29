@@ -19,7 +19,7 @@ import '../../../events/event.dart';
 import '../../div/event/engin.dart';
 import '../../div/render/scroll_cursor_freeze.dart';
 import '../../div/text/engine.dart' show CjkRun;
-import '../../scroll/virtual/internal/render.dart' show RenderVirtualItems, VirtualSelectionObserver;
+import '../../scroll/viewports/virtual/internal/render.dart' show RenderVirtualItems, VirtualSelectionObserver;
 import '../../scroll/viewport.dart' show ScrollViewport;
 import '../core/core.dart';
 import '../core/geometry.dart';

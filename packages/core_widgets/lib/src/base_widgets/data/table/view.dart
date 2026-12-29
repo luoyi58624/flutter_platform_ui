@@ -206,9 +206,20 @@ class _TableViewState extends State<Table> {
       style,
       Directionality(
         textDirection: .ltr,
-        child: Scroll(
+        child: Scroll.viewport(
           overflowX: true,
           scrollbar: const NoScrollbar(),
+          viewportBuilder: (context, scroll) => _TableRows(
+            grid: _grid,
+            scroll: scroll,
+            count: rows.body.length,
+            rowExtent: rowHeight,
+            given: _givenExtents(pinned),
+            revision: controller._rowsRevision,
+            focusIndex: focusIndex,
+            placeholder: hasData ? null : _empty(style, rowHeight),
+            builder: (_, i) => _dataRow(style, rows.body[i], pinned + i, rowHeight),
+          ),
           builder: (context, viewport) {
             final scroll = Scroll.of(context);
             final bar = ComponentProvider.of(context).scrollbarBuilder(context);
@@ -233,18 +244,6 @@ class _TableViewState extends State<Table> {
               ),
             );
           },
-          children: [
-            _TableRows(
-              grid: _grid,
-              count: rows.body.length,
-              rowExtent: rowHeight,
-              given: _givenExtents(pinned),
-              revision: controller._rowsRevision,
-              focusIndex: focusIndex,
-              placeholder: hasData ? null : _empty(style, rowHeight),
-              builder: (_, i) => _dataRow(style, rows.body[i], pinned + i, rowHeight),
-            ),
-          ],
         ),
       ),
     );

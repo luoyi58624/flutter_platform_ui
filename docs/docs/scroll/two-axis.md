@@ -30,6 +30,24 @@
 
 嵌套时，`Scroll.maybeOf(context, axis: .horizontal)` 会跳过未启用横轴的祖先。它返回整个视口的 `ScrollState`，不是单独的横轴对象。读横向偏移用 `state.offset2D.dx`，`state.offset` 始终是主轴偏移。
 
+## 单块画布与自定义布局 {#canvas}
+
+如果已有一整块普通内容，用 `Scroll.single` 即可。下例放入 300 × 500 的窗口，正文加上两侧留白后为 620 × 1020，最大偏移是 (320, 520)。留白能随正文滚走，两条滚动条使用完整的窗口。
+
+```dart
+SizedBox(
+  width: 300,
+  height: 500,
+  child: Scroll.single(
+    scrollAxis: null,
+    padding: const .all(10),
+    child: SizedBox(width: 600, height: 1000, child: canvas),
+  ),
+)
+```
+
+如果只想画可见的格子，而不建立与整张画布等大的子树，请看[自定义视口](./viewport)。`Scroll.viewport` 不会再替自定义布局平移正文。
+
 ## 编辑与固定列 {#columns}
 
 [独立控制编辑器的两条轴](./editor#drivers) · [固定表头与按需挂载列](./table)

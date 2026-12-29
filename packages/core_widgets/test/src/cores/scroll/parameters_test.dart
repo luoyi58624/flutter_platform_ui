@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:core_widgets/cores.dart';
-import 'package:core_widgets/src/cores/scroll/virtual/internal/render.dart' show ItemRenderBoundary;
+import 'package:core_widgets/src/cores/scroll/viewports/virtual/internal/render.dart' show ItemRenderBoundary;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/src/cores/scroll/scroll.dart' show ScrollInternals;
 import 'package:core_widgets/src/cores/scroll/viewport.dart' show ScrollViewport, VirtualViewport;

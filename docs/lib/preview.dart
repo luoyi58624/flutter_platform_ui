@@ -128,6 +128,7 @@ import 'examples/scroll/refresh.dart';
 import 'examples/scroll/single.dart';
 import 'examples/scroll/table.dart';
 import 'examples/scroll/tiles.dart';
+import 'examples/scroll/viewport.dart';
 import 'examples/win_ui/actions.dart';
 import 'examples/win_ui/appearance.dart';
 import 'examples/win_ui/appointment.dart';
@@ -297,6 +298,10 @@ Widget scrollBasic() => const ScrollBasic();
 /// Short and long content.
 @Preview(name: 'Short and long content', group: 'Scroll', size: .new(640, 296))
 Widget scrollSingle() => const ScrollSingle();
+
+/// Zoom a custom viewport around the first visible cell.
+@Preview(name: 'Zoomable board', group: 'Scroll', size: .new(640, 592))
+Widget scrollBoard() => const Center(child: ScrollBoard());
 
 /// Stretch and bounce.
 @Preview(name: 'Stretch and bounce', group: 'Scroll', size: .new(640, 284))

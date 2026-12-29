@@ -142,6 +142,9 @@ final class ScrollHostPosition extends ChangeNotifier {
   bool get hasDimensions => _measured;
   double _viewport = 0, _min = 0, _max = 0;
 
+  /// 已计入本轴坐标的刷新占位。换布局时与候选偏移一起保留，不能重复累加。
+  double refreshGap = 0;
+
   /// 主轴可视长度，单位为逻辑像素。
   double get viewportDimension => _viewport;
 
@@ -270,16 +273,28 @@ final class ScrollHostPosition extends ChangeNotifier {
   @internal
   VoidCallback? corrected;
 
+  /// 更换布局时保留候选像素，但不能再用上一窗口的行程处理输入。
+  @internal
+  void invalidateDimensions() {
+    if (!alive) return;
+    _measured = false;
+    _viewport = _min = _max = 0;
+    stop();
+    _reportDimensions();
+  }
+
   /// 一次提交可见长度与偏移范围。返回 false 表示位置被修正，虚拟窗口需要重新定位。
-  bool applyDimensions({required double viewport, required double max, double min = 0}) {
+  bool applyDimensions({required double viewport, required double max, double min = 0, double correction = 0}) {
     final first = !hasDimensions;
+    // 先判断测量前是否贴尾；补偿前缀增高不等于用户已滚至尾部。
+    final follow = _pinToEnd && !first && pixels >= maxScrollExtent - precisionErrorTolerance;
+    correctBy(correction);
     if (!first && viewport == viewportDimension && min == minScrollExtent && max == maxScrollExtent) {
       if (!outOfRange || isScrollingNotifier.value && physics.allowOverscroll) return true;
       _pixels = _bound(_pixels);
       corrected?.call();
       return false;
     }
-    final follow = _pinToEnd && !first && pixels >= maxScrollExtent - precisionErrorTolerance;
     _viewport = viewport;
     _min = min;
     _max = math.max(min, max);

@@ -23,7 +23,7 @@ final class _RefreshMotion extends NestedScrollParent {
   static const _finishDuration = Duration(milliseconds: 150);
   static const _finishCurve = Curves.easeInOutSine;
 
-  ScrollHostPosition position;
+  final ScrollHostPosition position;
   Refresher refresher;
   Future<void> Function() onRefresh;
 
@@ -45,14 +45,6 @@ final class _RefreshMotion extends NestedScrollParent {
   bool get _pulling => _status == .drag || _status == .armed;
 
   // ───────────────────────── 滚动协作 ─────────────────────────
-
-  /// 更换滚动物理时沿用当前任务和回位动画，只换绑位置与时钟。
-  void replacePosition(ScrollHostPosition next) {
-    if (position.vsync != next.vsync) {
-      _settle.resync(next.vsync);
-    }
-    position = next;
-  }
 
   @override
   double onNestedPostScroll(double unconsumed, ScrollDeltaSource source) {
@@ -203,26 +195,20 @@ final class _RefreshMotion extends NestedScrollParent {
 
 /// 三种视口共用的刷新指示器，只在启用下拉刷新时挂载。
 final class _ScrollRefresh extends RenderObjectWidget {
-  const _ScrollRefresh({required this.position, required this.refresher, required this.onRefresh});
+  const _ScrollRefresh({required this.motion, required this.refresher});
 
-  final ScrollHostPosition position;
+  final _RefreshMotion motion;
   final Refresher refresher;
-
-  /// 松手达到阈值或主动刷新时执行的任务。
-  final Future<void> Function() onRefresh;
 
   @override
   RenderObjectElement createElement() => _RefreshElement(this);
 
   @override
-  _RenderBoxRefresh createRenderObject(BuildContext context) => .new(.new(position, refresher, onRefresh));
+  _RenderBoxRefresh createRenderObject(BuildContext context) => .new(motion)..refresher = refresher;
 
   @override
   void updateRenderObject(BuildContext context, _RenderBoxRefresh renderObject) {
-    renderObject
-      ..position = position
-      ..refresher = refresher
-      .._motion.onRefresh = onRefresh;
+    renderObject.refresher = refresher;
   }
 }
 
@@ -310,15 +296,6 @@ final class _RenderBoxRefresh extends RenderProxyBox implements RenderBoxRefresh
     _motion.refresher = value;
   }
 
-  // 更换宿主后，刷新请求和动画仍归同一个指示器。
-  set position(ScrollHostPosition value) {
-    final old = _motion.position;
-    if (identical(old, value)) return;
-    if (attached) old.removeEdgeParticipant(_motion);
-    _motion.replacePosition(value);
-    if (attached) value.addEdgeParticipant(_motion);
-  }
-
   // 指示器铺满视口，约束是紧的。间隙变化需要直接通知使用它的父布局。
   double _gap = 0;
   bool _active = false;
@@ -354,7 +331,6 @@ final class _RenderBoxRefresh extends RenderProxyBox implements RenderBoxRefresh
 
   @override
   void dispose() {
-    _motion.dispose();
     _clip.layer = null;
     super.dispose();
   }

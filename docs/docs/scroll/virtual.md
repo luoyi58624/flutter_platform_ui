@@ -6,6 +6,8 @@
 
 行定位和像素滚动共用 `ScrollState`。只有一个按需列表时直接调用 `state.jumpToIndex(89999)`。混排多个按需列表时，给目标 `VirtualList` 设置 key，调用 `state.jumpToIndex(89999, listKey: key)`。不会跨进内嵌的滚动区；找不到唯一目标或被 `stop()` 打断时返回 false。增删行时用同一 State 的 `notifyItemsInserted`、`notifyItemsRemoved` 保持阅读位置。
 
+只有默认构造 `Scroll(children: …)` 提供这一层的行号定位。即使只有一个按需列表，也不要把它放进 `Scroll.single`。在单盒和[自定义视口](./viewport)上，`hasList()` 与 `await jumpToIndex(…)` 都返回 `false`，增删通知也不会传给内嵌列表。
+
 <flutter-preview name="scrollList" expanded>
 
 ::: code-group

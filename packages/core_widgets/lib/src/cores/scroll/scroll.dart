@@ -18,7 +18,7 @@ import 'physics/physics.dart';
 import 'position.dart';
 import 'scrollbar/scrollbar.dart';
 import 'viewport.dart';
-import 'virtual/internal/render.dart' show RenderVirtualItems;
+import 'viewports/virtual/internal/render.dart' show RenderVirtualItems;
 
 part 'internal/host.dart';
 part 'state.dart';
@@ -27,6 +27,7 @@ part 'refresh/internal.dart';
 
 /// 通过 EventEngin 驱动的滚动容器。
 ///
+/// 默认构造支持混排，[Scroll.single] 使用普通单盒，[Scroll.viewport] 使用自定义布局。
 /// [children] 中的普通项全部布局，短内容服从父约束自然收缩。
 /// 虚拟段必须有有限的主轴视口，列表、网格和瀑布流可以直接与普通项混排。
 /// 用 `GlobalKey<ScrollState>` 从外部交互，或通过 [Scroll.of] 在正文中读取。
@@ -111,11 +112,94 @@ class Scroll extends StatefulWidget {
     this.restorationId,
     this.semanticChildCount,
     this.hitTestBehavior = .opaque,
-  }) : assert(initialPixels > double.negativeInfinity && initialPixels < double.infinity),
+  }) : child = null,
+       viewportBuilder = null,
+       assert(initialPixels > double.negativeInfinity && initialPixels < double.infinity),
        assert(onRefresh == null || !reverse, '反向列表不支持下拉刷新'),
        assert(semanticChildCount == null || semanticChildCount >= 0);
 
-  /// 按主轴排列的普通项和虚拟段。空列表合法。
+  /// 单盒布局。只测量一个普通子项，不建立混排段目录。按需列表请使用默认构造。
+  const Scroll.single({
+    super.key,
+    required Widget this.child,
+    this.builder,
+    this.initialPixels = 0,
+    this.keepOffset = true,
+    this.scrollbar,
+    this.onRefresh,
+    this.refresher,
+    this.physics,
+    this.overscrollBuilder,
+    this.pinToEnd = false,
+    this.scrollAxis = .vertical,
+    this.overflowX = false,
+    this.overflowY = false,
+    this.reverse = false,
+    this.padding = .zero,
+    this.clipBehavior = .hardEdge,
+    this.primary,
+    this.scrollBehavior,
+    this.dragStartBehavior = .start,
+    this.keyboardDismissBehavior,
+    this.restorationId,
+    this.semanticChildCount,
+    this.hitTestBehavior = .opaque,
+  }) : viewportBuilder = null,
+       children = const [],
+       spacing = 0,
+       paintOrder = .lastIsTop,
+       scrollCacheExtent = null,
+       adjust = null,
+       assert(initialPixels > double.negativeInfinity && initialPixels < double.infinity),
+       assert(onRefresh == null || !reverse, '反向列表不支持下拉刷新'),
+       assert(semanticChildCount == null || semanticChildCount >= 0);
+
+  /// 使用自己的渲染布局。视口通过 [ScrollState.applyDimensions] 提交范围，
+  /// 自行根据实时偏移排列和绘制正文；滚动宿主不再替它平移内容。
+  const Scroll.viewport({
+    super.key,
+    required Widget Function(BuildContext context, ScrollState state) this.viewportBuilder,
+    this.builder,
+    this.initialPixels = 0,
+    this.keepOffset = true,
+    this.scrollbar,
+    this.onRefresh,
+    this.refresher,
+    this.physics,
+    this.overscrollBuilder,
+    this.pinToEnd = false,
+    this.scrollAxis = .vertical,
+    this.overflowX = false,
+    this.overflowY = false,
+    this.reverse = false,
+    this.clipBehavior = .hardEdge,
+    this.primary,
+    this.scrollBehavior,
+    this.dragStartBehavior = .start,
+    this.keyboardDismissBehavior,
+    this.restorationId,
+    this.semanticChildCount,
+    this.hitTestBehavior = .opaque,
+  }) : child = null,
+       padding = .zero,
+       children = const [],
+       spacing = 0,
+       paintOrder = .lastIsTop,
+       scrollCacheExtent = null,
+       adjust = null,
+       assert(initialPixels > double.negativeInfinity && initialPixels < double.infinity),
+       assert(onRefresh == null || !reverse, '反向列表不支持下拉刷新'),
+       assert(semanticChildCount == null || semanticChildCount >= 0);
+
+  /// 仅 [Scroll.single] 的普通正文。
+  final Widget? child;
+
+  /// 仅 [Scroll.viewport] 的正文构建器。在本层状态下构建，不按滚动帧重新执行。
+  final Widget Function(BuildContext context, ScrollState state)? viewportBuilder;
+
+  bool get _mixed => child == null && viewportBuilder == null;
+
+  /// 默认构造按主轴排列的普通项和虚拟段。其他构造为空列表。
   final List<Widget> children;
 
   /// 当前列表的滚动条。默认按平台选择，可通过 [ComponentProvider] 替换或用 [NoScrollbar] 关闭。

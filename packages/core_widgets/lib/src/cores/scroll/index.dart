@@ -28,6 +28,6 @@ export 'nested/scroll.dart' show NestedScroll;
 export 'refresh/android.dart' show AndroidRefresher;
 export 'refresh/ios.dart' show IosRefresher;
 
-export 'virtual/grid.dart' show VirtualGrid;
-export 'virtual/list.dart' show VirtualList;
-export 'virtual/masonry.dart' show VirtualMasonry;
+export 'viewports/virtual/grid.dart' show VirtualGrid;
+export 'viewports/virtual/list.dart' show VirtualList;
+export 'viewports/virtual/masonry.dart' show VirtualMasonry;
