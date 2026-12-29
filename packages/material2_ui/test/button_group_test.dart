@@ -27,7 +27,7 @@ void main() {
 
   testWidgets('同一份按钮主题决定组内排版、首尾圆角、外框和共用边', (tester) async {
     const ink = Color(0xff914025);
-    const theme = M2ButtonThemeData(
+    const theme = ButtonThemeData(
       height: 46,
       rounded: 12,
       fontSize: 17,
@@ -106,7 +106,7 @@ void main() {
     const marker = ValueKey('content');
     Widget scene(List<int> order, {double width = 1}) => M2TestHost.build(
       Div(
-        style: .new(vars: {Tokens.button: M2ButtonThemeData(borderWidth: width)}),
+        style: .new(vars: {Tokens.button: ButtonThemeData(borderWidth: width)}),
         child: M2ButtonGroup<int>(
           autofocus: true,
           items: [
@@ -247,7 +247,7 @@ void main() {
     expect(style.bgColor, vars.primary.withValues(alpha: .08));
     final lineColors = seams(tester);
     expect(lineColors.first, vars.primary);
-    expect(lineColors.last, vars.currentBgColor.deepen(M2ButtonThemeData.theme.disabledBgColorScale!));
+    expect(lineColors.last, const Color(0xffe0e0e0));
     expect(tester.getSize(row('A')).height, 44);
     expect(tester.getSize(row('A')).width, closeTo(800 / 3, .01));
   });
@@ -281,7 +281,7 @@ void main() {
     await tester.pumpWidget(
       M2TestHost.build(
         Div(
-          style: .new(vars: {Tokens.button: M2ButtonThemeData(height: 40, borderWidth: 0, rounded: 10)}),
+          style: .new(vars: {Tokens.button: ButtonThemeData(height: 40, borderWidth: 0, rounded: 10)}),
           child: M2ButtonGroup<int>(
             axis: .vertical,
             items: [

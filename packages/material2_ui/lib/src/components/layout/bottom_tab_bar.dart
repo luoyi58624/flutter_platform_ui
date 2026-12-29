@@ -3,7 +3,6 @@ import 'package:core_widgets/base_widgets.dart' show BottomTabBar, BottomTabBarI
 
 import '../../commons/ripple.dart';
 import '../../commons/shadow.dart';
-import '../../theme.dart';
 
 /// Material 2 底部导航栏。选中项由外部控制，安全区、焦点和语义由 [BottomTabBar] 处理。
 class M2BottomTabBar extends StatelessWidget {
@@ -19,9 +18,7 @@ class M2BottomTabBar extends StatelessWidget {
   final List<BottomTabBarItem> children;
 
   @override
-  Widget build(BuildContext context) => M2Theme.withDefaults(context, _buildBar);
-
-  Widget _buildBar(BuildContext context) {
+  Widget build(BuildContext context) {
     final theme = Div.of(context);
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.5,

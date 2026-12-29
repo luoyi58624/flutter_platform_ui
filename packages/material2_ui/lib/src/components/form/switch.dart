@@ -8,7 +8,6 @@ import 'package:material_ui/material_ui.dart' show Icons;
 import '../../commons/contrast.dart';
 import '../../commons/ripple.dart';
 import '../../commons/shadow.dart';
-import '../../theme.dart';
 import '../data/list_tile.dart';
 
 /// 开关轨道与滑块的独立样式，支持 onSelected、onDisabled 等状态。
@@ -93,47 +92,45 @@ class M2Switch extends HookWidget {
   Widget build(BuildContext context) {
     final link = useMemoized(LayerLink.new);
     final drag = useValueNotifier<double?>(null);
-    return M2Theme.withDefaults(context, (context) {
-      final theme = Div.of(context);
-      final custom = theme.getVar<M2SwitchThemeData>(M2SwitchThemeData)?.merge(themeData) ?? themeData;
-      final tint = custom?.thumbStyle?.onSelected?.bgColor ?? theme.secondary;
-      final local = theme.getVar<Style>(M2Switch)?.merge(style) ?? style;
-      final background = local?.bgColor ?? theme.currentBgColor;
-      // 同色或低透明度的波纹仍需要可辨的反馈；不让透明度和波纹自身的 .16 相乘。
-      final checkedInk = tint.a == 1 && tint != background ? tint : theme.currentColor;
-      return Switch(
-        value: value,
-        modelValue: modelValue,
-        onChanged: onChanged,
-        disabled: disabled,
-        focusNode: focusNode,
-        drag: (extent: (size) => _dragExtent(size, link), preview: (position) => drag.value = position),
-        style: Style(
-          minWidth: 48,
-          minHeight: 48,
-          widthFactor: 1,
-          heightFactor: 1,
-          alignment: .center,
-          clipBehavior: .none,
-          cursor: disabled ? SystemMouseCursors.forbidden : SystemMouseCursors.click,
-        ).merge(local),
-        // 保留按下时的颜色；切换途中只跟随滑块位置，不把灰色余波突然染成紫色。
-        itemBuilder: (item) => item.withRipple(
-          follow: link,
-          followSpread: 12,
-          opacity: .16,
-          hoverOpacity: custom?.thumbStyle?.boxShadow == null ? .08 : 0,
-          color: item.selected ? checkedInk : null,
-        ),
-        labelBuilder: title == null
-            ? null
-            : (indicator) => M2ListTile(title: title!, subtitle: subtitle, disabled: disabled, trailing: indicator),
-        builder: (context, loading) {
-          final indicator = _indicator(context, loading, link, drag, custom, local);
-          return title == null ? indicator : SizedBox.square(dimension: 48, child: Center(child: indicator));
-        },
-      );
-    });
+    final theme = Div.of(context);
+    final custom = theme.getVar<M2SwitchThemeData>(M2SwitchThemeData)?.merge(themeData) ?? themeData;
+    final tint = custom?.thumbStyle?.onSelected?.bgColor ?? theme.secondary;
+    final local = theme.getVar<Style>(M2Switch)?.merge(style) ?? style;
+    final background = local?.bgColor ?? theme.currentBgColor;
+    // 同色或低透明度的波纹仍需要可辨的反馈；不让透明度和波纹自身的 .16 相乘。
+    final checkedInk = tint.a == 1 && tint != background ? tint : theme.currentColor;
+    return Switch(
+      value: value,
+      modelValue: modelValue,
+      onChanged: onChanged,
+      disabled: disabled,
+      focusNode: focusNode,
+      drag: (extent: (size) => _dragExtent(size, link), preview: (position) => drag.value = position),
+      style: Style(
+        minWidth: 48,
+        minHeight: 48,
+        widthFactor: 1,
+        heightFactor: 1,
+        alignment: .center,
+        clipBehavior: .none,
+        cursor: disabled ? SystemMouseCursors.forbidden : SystemMouseCursors.click,
+      ).merge(local),
+      // 保留按下时的颜色；切换途中只跟随滑块位置，不把灰色余波突然染成紫色。
+      itemBuilder: (item) => item.withRipple(
+        follow: link,
+        followSpread: 12,
+        opacity: .16,
+        hoverOpacity: custom?.thumbStyle?.boxShadow == null ? .08 : 0,
+        color: item.selected ? checkedInk : null,
+      ),
+      labelBuilder: title == null
+          ? null
+          : (indicator) => M2ListTile(title: title!, subtitle: subtitle, disabled: disabled, trailing: indicator),
+      builder: (context, loading) {
+        final indicator = _indicator(context, loading, link, drag, custom, local);
+        return title == null ? indicator : SizedBox.square(dimension: 48, child: Center(child: indicator));
+      },
+    );
   }
 
   // 沿用 el 的几何：圆心停在轨道边缘。静止时只露出一个半径，34 是可见宽度，不是布局宽度。

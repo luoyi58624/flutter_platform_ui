@@ -2,7 +2,6 @@ import 'package:material2_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show InputNumber, InputNumberState;
 import 'package:material_ui/material_ui.dart' show Icons;
 
-import '../../theme.dart';
 import '../basic/icon_button.dart';
 import 'input_appearance.dart';
 
@@ -79,18 +78,15 @@ class _M2InputNumberState extends InputNumberState {
   EdgeInsets resolveContentPadding(EdgeInsets padding) =>
       input.controls ? padding.copyWith(left: 0, right: 0) : padding;
 
+  // 表单会强制子项撑满整行。只让定位层承接紧约束，输入框和点击区域按实际宽度布局。
   @override
-  Widget build(BuildContext context) => M2Theme.withDefaults(
-    context,
-    // 表单会强制子项撑满整行。只让定位层承接紧约束，输入框和点击区域按实际宽度布局。
-    (context) => Div(
-      style: .new(
-        alignment: AlignmentDirectional.centerStart.resolve(Directionality.of(context)),
-        widthFactor: 1,
-        heightFactor: 1,
-      ),
-      child: LayoutBuilder(builder: _buildField),
+  Widget build(BuildContext context) => Div(
+    style: .new(
+      alignment: AlignmentDirectional.centerStart.resolve(Directionality.of(context)),
+      widthFactor: 1,
+      heightFactor: 1,
     ),
+    child: LayoutBuilder(builder: _buildField),
   );
 
   /// 两端各 36，中间预留 72。行内没有有限宽度时，块级也退回这个尺寸。

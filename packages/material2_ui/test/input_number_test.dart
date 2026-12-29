@@ -150,7 +150,7 @@ void main() {
     await tester.pumpWidget(
       M2TestHost.build(
         const Div(
-          style: .new(width: 360, vars: {M2ButtonThemeData: M2ButtonThemeData(height: 42, blockHeight: 54)}),
+          style: .new(width: 360, vars: {Tokens.button: ButtonThemeData(height: 42, blockHeight: 54)}),
           child: Column(
             mainAxisSize: .min,
             crossAxisAlignment: .start,

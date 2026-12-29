@@ -2,7 +2,6 @@ import 'package:material2_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show ListGroup, ListTile;
 
 import '../../commons/row_ink.dart';
-import '../../theme.dart';
 
 /// 自定义菜单中的列表行沿用命令菜单的 24 图标槽和 48 最小行高，不影响普通列表和局部覆盖。
 extension M2MenuTiles on StyleContext {
@@ -50,9 +49,7 @@ class const M2ListTile({
   static const titleInset = _inset + _leading + _inset;
 
   @override
-  Widget build(BuildContext context) => M2Theme.withDefaults(context, _buildTile);
-
-  Widget _buildTile(BuildContext context) {
+  Widget build(BuildContext context) {
     final group = ListGroup.maybeOf(context);
     final theme = Div.of(context);
     final inherited = theme.getVar<Style>(M2ListTile);

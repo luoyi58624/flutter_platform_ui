@@ -2,7 +2,6 @@ import 'package:material2_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show TabItem, TabItemState, Tabs;
 
 import '../../commons/ripple.dart';
-import '../../theme.dart';
 
 /// Material 2 页签。宽屏等分、窄屏滚动与正文生命周期均由基础 Tabs 管理。
 class M2Tabs<T> extends StatelessWidget {
@@ -43,25 +42,22 @@ class M2Tabs<T> extends StatelessWidget {
   final bool autofocus;
 
   @override
-  Widget build(BuildContext context) => M2Theme.withDefaults(
-    context,
-    (context) => Tabs<T>(
-      value: value,
-      modelValue: modelValue,
-      onChanged: onChanged,
-      tabs: tabs,
-      style: Div.of(context).getVar<Style>(M2Tabs)?.merge(style) ?? style,
-      tabStyle: tabStyle,
-      contentStyle: contentStyle,
-      keepAlive: keepAlive,
-      disabled: disabled,
-      autofocus: autofocus,
-      minTabWidth: 90,
-      maxTabWidth: 264,
-      minTabHeight: 48,
-      tabStyleBuilder: _style,
-      tabBuilder: (context, _, row) => row.withRipple(color: Div.of(context).primary, opacity: .12),
-    ),
+  Widget build(BuildContext context) => Tabs<T>(
+    value: value,
+    modelValue: modelValue,
+    onChanged: onChanged,
+    tabs: tabs,
+    style: Div.of(context).getVar<Style>(M2Tabs)?.merge(style) ?? style,
+    tabStyle: tabStyle,
+    contentStyle: contentStyle,
+    keepAlive: keepAlive,
+    disabled: disabled,
+    autofocus: autofocus,
+    minTabWidth: 90,
+    maxTabWidth: 264,
+    minTabHeight: 48,
+    tabStyleBuilder: _style,
+    tabBuilder: (context, _, row) => row.withRipple(color: Div.of(context).primary, opacity: .12),
   );
 
   /// 文字与底部 2 像素指示线共享主色，禁用前景独立弱化而不整体降低透明度。

@@ -5,8 +5,7 @@ import 'package:material2_ui/src/core.dart';
 
 import '../../commons/contrast.dart';
 import '../../commons/ripple.dart';
-import '../../theme.dart';
-import '../basic/button.dart' show M2ButtonThemeData;
+import '../../app/components.dart';
 
 /// 文本、数值和后续选择器共用的输入卡面配置。
 @immutable
@@ -75,7 +74,7 @@ class InputAppearance {
   /// 提示和超限计数落在字段外，按所在卡面计算。只校正品牌默认暗色，保留宿主语义色。
   static Color errorInk(StyleContext vars, {Color? background}) {
     final error = vars.error;
-    if (!vars.isDark || error != M2Theme.style.onDark!.vars?[ThemeType.error]) return error;
+    if (!vars.isDark || error != const M2Components().style.onDark!.vars?[ThemeType.error]) return error;
     final bg = background == null ? vars.currentBgColor : Color.alphaBlend(background, vars.currentBgColor);
     return M2Contrast.readableInk(error, bg);
   }
@@ -117,7 +116,8 @@ class InputAppearance {
       // 用实际合成底校正默认色；显式的边框与提示样式仍在最后合并。
       final surface = Color.alphaBlend(local?.bgColor ?? feedback?.onHover?.bgColor ?? fill, vars.currentBgColor);
       final luminance = surface.computeLuminance();
-      final defaults = (vars.isDark ? M2Theme.style.onDark! : M2Theme.style).vars!;
+      final style = ComponentProvider.of(context).style;
+      final defaults = (vars.isDark ? style.onDark! : style).vars!;
       if (!error || normal == defaults[ThemeType.error]) {
         normal = M2Contrast.readableInk(normal, surface, luminance: luminance, minimum: 3);
       }
@@ -134,7 +134,7 @@ class InputAppearance {
       border: line(ink.withValues(alpha: .12)),
       cursor: SystemMouseCursors.forbidden,
     );
-    final buttons = M2ButtonThemeData.of(context, local?.vars);
+    final buttons = vars.getVar<ButtonThemeData>(Tokens.button)!.merge(local?.vars?[Tokens.button] as ButtonThemeData?);
     final compact = isCompact(context, local?.vars, themeData, fallback: compactByDefault);
     final height = compact ? buttons.height! : buttons.blockHeight!;
     final fontSize = compact ? buttons.fontSize! : 16.0;

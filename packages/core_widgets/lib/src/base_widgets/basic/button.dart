@@ -6,14 +6,20 @@ import 'package:el_annotation/el_annotation.dart' show $absent, ElMergeModel, El
 
 part 'button.g.dart';
 
-/// [Tokens.button] 的公共声明。未指定的字段不改变自然布局，品牌可继承并补充自己的字段。
+/// [Button] 和按钮组通过上层的 [Tokens.button] 共用外观，局部样式优先。
 @ElModelGenerator.copy()
 @immutable
 class ButtonThemeData with _$ButtonThemeData {
-  const ButtonThemeData({this.height, this.blockHeight, this.rounded, this.fontSize, this.iconSize});
-
-  /// 按钮与按钮组共享上层的 [Tokens.button]。不指定时保留内容的自然尺寸。
-  static ButtonThemeData? maybeOf(BuildContext context) => Div.maybeOf(context)?.getVar<ButtonThemeData>(Tokens.button);
+  const ButtonThemeData({
+    this.height,
+    this.blockHeight,
+    this.rounded,
+    this.fontSize,
+    this.iconSize,
+    this.bgColor,
+    this.borderWidth,
+    this.borderColor,
+  });
 
   /// 块级按钮和铺满的按钮组优先使用 [blockHeight]。
   double? heightFor({required bool block}) => block ? blockHeight ?? height : height;
@@ -32,6 +38,21 @@ class ButtonThemeData with _$ButtonThemeData {
 
   /// 按钮内容继承的图标尺寸。
   final double? iconSize;
+
+  /// 默认背景色。未设置时基础按钮不填充背景。
+  final Color? bgColor;
+
+  /// 描边宽度。只指定颜色时默认为 1，设为 0 关闭描边。
+  final double? borderWidth;
+
+  /// 描边颜色。品牌的描边按钮可在未指定时跟随前景色。
+  final Color? borderColor;
+
+  /// 基础按钮的统一描边。没有配置边框时不创建装饰。
+  Border? get border {
+    final width = borderWidth ?? (borderColor == null ? 0.0 : 1.0);
+    return width > 0 ? .all(borderWidth: width, borderColor: borderColor) : null;
+  }
 }
 
 /// 无预设外观的按钮。直接使用 [Div] 的布局、内容和焦点机制。
@@ -48,6 +69,7 @@ class Button extends Div {
     this.onTap,
     super.disabled,
     this.block = false,
+    this.inheritTheme = true,
     super.autofocus,
     super.focusNode,
     this.semanticLabel,
@@ -60,6 +82,9 @@ class Button extends Div {
 
   /// 默认占满可用宽度。显式设置的 [Style.width] 优先。
   final bool block;
+
+  /// 是否读取 [Tokens.button]。仅复用按钮交互或已自行解析主题时设为 false。
+  final bool inheritTheme;
 
   /// 供读屏软件识别的操作名称，适用于没有文字的按钮。
   final String? semanticLabel;
@@ -157,7 +182,7 @@ class ButtonElement extends DivElement {
     final button = widget;
     final layout = button.block ? _blockLayout : _inlineLayout;
     final style = button.defaultStyle?.merge(button.style) ?? button.style;
-    final theme = ButtonThemeData.maybeOf(this);
+    final theme = button.inheritTheme ? Div.maybeOf(this)?.getVar<ButtonThemeData>(Tokens.button) : null;
     if (theme == null) return layout.merge(style);
 
     return layout
@@ -166,6 +191,8 @@ class ButtonElement extends DivElement {
           borderRadius: theme.rounded == null ? null : BorderRadius.circular(theme.rounded!),
           fontSize: theme.fontSize,
           iconSize: theme.iconSize,
+          bgColor: theme.bgColor,
+          border: theme.border,
         )
         .merge(style);
   }

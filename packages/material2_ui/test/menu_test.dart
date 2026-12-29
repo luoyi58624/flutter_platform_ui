@@ -302,17 +302,8 @@ void main() {
     expect(wave, findsNothing);
   }, variant: TargetPlatformVariant({TargetPlatform.android, TargetPlatform.iOS}));
 
-  testWidgets('不安装 M2Components 也有默认 M2 配色和菜单行，基础弹出菜单可复用预设', (tester) async {
-    await tester.pumpWidget(
-      WidgetsApp(
-        color: Color(0xffffffff),
-        pageRouteBuilder: <T>(settings, builder) =>
-            PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-        home: Center(
-          child: M2Menu(items: [MenuItem(title: '独立')]),
-        ),
-      ),
-    );
+  testWidgets('M2 菜单与基础弹出菜单共用入口预设的菜单尺寸', (tester) async {
+    await tester.pumpWidget(M2TestHost.build(M2Menu(items: [MenuItem(title: '独立')])));
     expect(tester.getSize(find.byType(Menu)).width, 196);
     expect(tester.widget<Div>(row('独立')).style!.fontSize, 16);
     final popup = GlobalKey<PopupState>();

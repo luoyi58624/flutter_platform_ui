@@ -8,7 +8,6 @@ import 'package:material_ui/material_ui.dart' show Icons;
 import '../../commons/contrast.dart';
 import '../../commons/ripple.dart';
 import '../../commons/shadow.dart';
-import '../../theme.dart';
 
 /// 底部消息的颜色、圆角和投影，非空字段覆盖祖先配置。
 @immutable
@@ -95,7 +94,7 @@ class const M2Message({
       Notice.closeAll(context, group: M2Message, rootOverlay: rootOverlay);
 
   @override
-  Widget build(BuildContext context) => M2Theme.withDefaults(context, (context) {
+  Widget build(BuildContext context) {
     final vars = Div.of(context);
     final local = (vars.getVar<Style>(M2Message)?.merge(style) ?? style)?.resolveEnvironment(context);
     final theme = M2MessageThemeData(rounded: 4, elevation: 6)
@@ -153,6 +152,7 @@ class const M2Message({
           ),
           if (showClose)
             Button(
+              inheritTheme: false,
               semanticLabel: closeLabel,
               disabled: onClose == null,
               style: .new(
@@ -171,7 +171,7 @@ class const M2Message({
         ],
       ),
     );
-  });
+  }
 }
 
 /// 底栏、键盘和安全区均从屏幕底边起算，只扣最大值，避免重复上移。

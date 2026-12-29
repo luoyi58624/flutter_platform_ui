@@ -1,11 +1,10 @@
 import 'package:material2_ui/src/core.dart';
-import 'package:core_widgets/base_widgets.dart' show DatePicker, DatePickerState, PickerFieldState, PickerSession;
+import 'package:core_widgets/base_widgets.dart' show DatePicker, PickerFieldState, PickerSession;
 import 'package:flutter/services.dart' show HardwareKeyboard, KeyDownEvent, KeyEvent, KeyRepeatEvent;
 import 'package:material_ui/material_ui.dart' as material show Icons, MaterialLocalizations;
 
 import '../../commons/contrast.dart';
 import '../../commons/ripple.dart';
-import '../../theme.dart';
 import '../basic/icon_button.dart';
 import '../feedback/dialog.dart';
 import '../feedback/dialog_confirm.dart';
@@ -163,9 +162,6 @@ class M2DatePicker extends DatePicker {
       ],
     );
   }
-
-  @override
-  DatePickerState createState() => _M2DatePickerState();
 }
 
 class _CalendarLayout extends InheritedWidget {
@@ -175,9 +171,4 @@ class _CalendarLayout extends InheritedWidget {
 
   @override
   bool updateShouldNotify(_CalendarLayout oldWidget) => side != oldWidget.side;
-}
-
-class _M2DatePickerState extends DatePickerState {
-  @override
-  Widget build(BuildContext context) => M2Theme.withDefaults(context, super.build);
 }

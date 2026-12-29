@@ -11,7 +11,7 @@ void main() {
 
   Widget app({required Widget home}) => WidgetsApp(
     color: const Color(0xff000000),
-    builder: (_, _) => Overlay.wrap(child: home),
+    builder: (_, _) => Material2Root(child: Overlay.wrap(child: home)),
   );
 
   testWidgets('移动端默认缩放淡入、淡出，允许逐实例替换', (tester) async {

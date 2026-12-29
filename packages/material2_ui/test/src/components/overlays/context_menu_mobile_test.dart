@@ -50,8 +50,10 @@ void main() {
     await tester.pumpWidget(
       WidgetsApp(
         color: const Color(0xffffffff),
-        builder: (_, _) => Overlay.wrap(
-          child: M2ContextMenu(popupKey: key, getMenus: () => items, child: const Div()),
+        builder: (_, _) => Material2Root(
+          child: Overlay.wrap(
+            child: M2ContextMenu(popupKey: key, getMenus: () => items, child: const Div()),
+          ),
         ),
       ),
     );
@@ -279,12 +281,14 @@ void main() {
       await tester.pumpWidget(
         WidgetsApp(
           color: Color(0xffffffff),
-          builder: (_, _) => Overlay.wrap(
-            child: M2ContextMenu(
-              transition: transition ?? slide,
-              style: const MenuStyle(itemStyle: Style(minHeight: 52)),
-              menus: [MenuItem(title: '复制')],
-              child: Div(style: Style(bgColor: Color(0xffffffff))),
+          builder: (_, _) => Material2Root(
+            child: Overlay.wrap(
+              child: M2ContextMenu(
+                transition: transition ?? slide,
+                style: const .new(itemStyle: .new(minHeight: 52)),
+                menus: [MenuItem(title: '复制')],
+                child: Div(style: Style(bgColor: Color(0xffffffff))),
+              ),
             ),
           ),
         ),

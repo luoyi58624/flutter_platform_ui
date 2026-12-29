@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart' show Icons, MaterialLocalizations;
 
 import '../../commons/contrast.dart';
 import '../../commons/ripple.dart';
-import '../../theme.dart';
 
 /// 标签卡面和删除按钮的共享外观，不影响基础分组和值绑定。
 @immutable
@@ -84,7 +83,7 @@ class M2Tag extends Tag {
 
   /// 基础状态只构建一次热区，品牌内容在该状态内按当前选择重建。
   static Widget _buildMaterial(BuildContext context, TagState state) =>
-      M2Theme.withDefaults(context, (context) => _TagBody(state: state, tag: state.widget as M2Tag));
+      _TagBody(state: state, tag: state.widget as M2Tag);
 }
 
 /// 48 像素热区转发按压到 32 像素视觉盒；波纹随选中标记导致的宽度变化重新布局。

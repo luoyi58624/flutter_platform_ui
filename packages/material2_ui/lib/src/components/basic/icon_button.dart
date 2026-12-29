@@ -2,7 +2,6 @@ import 'package:material2_ui/src/core.dart';
 
 import '../../commons/contrast.dart';
 import '../../commons/ripple.dart';
-import '../../theme.dart';
 import '../feedback/tooltip.dart' show M2Tooltip;
 
 /// Material 2 图标按钮。默认热区为 48×48，图标继承所在区域的尺寸和颜色。
@@ -41,9 +40,7 @@ class const M2IconButton({
   final Style? style,
 }) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => M2Theme.withDefaults(context, _buildButton);
-
-  Widget _buildButton(BuildContext context) {
+  Widget build(BuildContext context) {
     final state = Div.of(context);
     final inherited = state.getVar<Style>(M2IconButton);
     final custom = inherited?.merge(style) ?? style;
@@ -74,6 +71,7 @@ class const M2IconButton({
     final size = local?.iconSize ?? 24.0;
     final button =
         Button(
+          inheritTheme: false,
           // 加载态只降低圆环自身的透明度，避免根节点再叠一次普通禁用态的 .38。
           style: loading
               ? surface.copyWith(onDisabled: surface.onDisabled!.copyWith(opacity: local?.opacity ?? 1))

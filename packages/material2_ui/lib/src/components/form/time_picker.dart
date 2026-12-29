@@ -1,14 +1,13 @@
 import 'dart:math' as math;
 
 import 'package:material2_ui/src/core.dart';
-import 'package:core_widgets/base_widgets.dart' show PickerFieldState, PickerSession, TimePicker, TimePickerState;
+import 'package:core_widgets/base_widgets.dart' show PickerFieldState, PickerSession, TimePicker;
 import 'package:flutter/gestures.dart' show computeHitSlop, kTouchSlop;
 import 'package:flutter/services.dart' show KeyDownEvent;
 import 'package:material_ui/material_ui.dart' show Icons, MaterialLocalizations;
 
 import '../../commons/contrast.dart';
 import '../../commons/ripple.dart';
-import '../../theme.dart';
 import '../feedback/dialog_confirm.dart';
 import 'input_appearance.dart';
 import 'picker_appearance.dart';
@@ -66,14 +65,6 @@ class M2TimePicker extends TimePicker {
 
   @override
   Widget buildPanel(BuildContext context, PickerSession<Duration> session) => _Clock(picker: this, session: session);
-
-  @override
-  TimePickerState createState() => _M2TimePickerState();
-}
-
-class _M2TimePickerState extends TimePickerState {
-  @override
-  Widget build(BuildContext context) => M2Theme.withDefaults(context, super.build);
 }
 
 /// 滚动内容的纵向约束无界，从视口取得扣除底部操作区和输入法后的真实空间。

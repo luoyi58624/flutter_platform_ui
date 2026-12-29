@@ -1,8 +1,6 @@
 import 'package:core_widgets/base_widgets.dart' show ContextMenu;
 import 'package:material2_ui/src/core.dart';
 
-import '../../theme.dart';
-import '../basic/icon.dart';
 import '../data/menu.dart';
 import '../data/menu_item.dart';
 import 'menu_style.dart';
@@ -46,12 +44,9 @@ class const M2ContextMenu({
   final PopupTransition? transition,
   required final Widget child,
 }) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) =>
-      usePlatformStyle || builder != null ? _buildTarget(context) : M2Theme.withDefaults(context, _buildTarget);
-
   /// 只注入面板配色、图标和行装饰，动态取数、空列表门禁与指针焦点仍由 ContextMenu 管理。
-  Widget _buildTarget(BuildContext context) {
+  @override
+  Widget build(BuildContext context) {
     final material = !usePlatformStyle && builder == null;
     return ContextMenu(
       popupKey: popupKey,
@@ -66,7 +61,7 @@ class const M2ContextMenu({
       hoverIntent: hoverIntent,
       itemBuilder: itemBuilder ?? (material ? M2MenuItem.decorate : null),
       itemStyleBuilder: itemStyleBuilder ?? (material ? M2MenuItem.styleFor : MaterialMenuStyle.itemStyle),
-      backIcon: backIcon ?? M2PlatformIcons.resolve(context).back,
+      backIcon: backIcon ?? ComponentProvider.of(context).icons.back,
       style: material ? M2Menu.styleFor(context, style: style, themeData: themeData) : MaterialMenuStyle.resolve(style),
       transition: transition ?? MaterialMenuTransitions.contextMenu,
       child: child,

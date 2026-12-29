@@ -4,7 +4,6 @@ import 'package:material2_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show Input, InputState;
 import 'package:material_ui/material_ui.dart' show Icons;
 
-import '../../theme.dart';
 import '../basic/icon_button.dart';
 import 'input_appearance.dart';
 
@@ -176,7 +175,7 @@ class _M2InputState extends InputState {
   }
 
   @override
-  Widget build(BuildContext context) => M2Theme.withDefaults(context, (context) {
+  Widget build(BuildContext context) {
     final invalid = input.error || InputAppearance.hasError(context, formError);
     final shared = Div.of(context).getVar<Style>(M2Input);
     final local = shared?.merge(input.style) ?? input.style;
@@ -220,7 +219,7 @@ class _M2InputState extends InputState {
         ),
       ],
     );
-  });
+  }
 
   @override
   Widget buildContent(BuildContext context, Widget editable) {

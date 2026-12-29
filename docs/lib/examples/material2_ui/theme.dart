@@ -3,28 +3,37 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:material2_ui/material2_ui.dart';
 
-/// One local token supplies both base and brand-specific button properties.
+/// One button theme shared by a base button, a flat button and an outlined group.
 class const M2ThemeExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
     // #region usage
     const themes = {
-      'Lake': (
-        Color(0xff006b79),
-        M2ButtonThemeData(height: 36, rounded: 4, borderWidth: 1),
+      'Lake': ButtonThemeData(
+        height: 36,
+        rounded: 4,
+        bgColor: .new(0xffd6f2f3),
+        borderWidth: 1,
+        borderColor: .new(0xff006b79),
       ),
-      'Clay': (
-        Color(0xffa74322),
-        M2ButtonThemeData(height: 44, rounded: 12, borderWidth: 2),
+      'Clay': ButtonThemeData(
+        height: 44,
+        rounded: 12,
+        bgColor: .new(0xffffe4d6),
+        borderWidth: 2,
+        borderColor: .new(0xffa74322),
       ),
-      'Plum': (
-        Color(0xff723780),
-        M2ButtonThemeData(height: 52, rounded: 26, borderWidth: 3),
+      'Plum': ButtonThemeData(
+        height: 52,
+        rounded: 26,
+        bgColor: .new(0xfff3e0fa),
+        borderWidth: 3,
+        borderColor: .new(0xff723780),
       ),
     };
     final accent = useState('Lake');
     final enabled = useState(true);
-    final (color, buttons) = themes[accent.value]!;
+    final buttons = themes[accent.value]!;
     void toggle(TapEventDetails _) => enabled.value = !enabled.value;
 
     return Column(
@@ -50,7 +59,7 @@ class const M2ThemeExample({super.key}) extends HookWidget {
             minHeight: 52,
             alignment: .center,
             vars: {
-              ThemeType.primary: color,
+              ThemeType.primary: buttons.borderColor!,
               if (enabled.value) Tokens.button: buttons,
             },
           ),
@@ -64,15 +73,13 @@ class const M2ThemeExample({super.key}) extends HookWidget {
                 style: .new(
                   width: 104,
                   padding: const .symmetric(vertical: 6),
-                  bgColor: color,
-                  color: const .new(0xffffffff),
+                  color: enabled.value ? buttons.borderColor : null,
                 ),
                 onTap: toggle,
                 child: 'Button',
               ).withRipple(),
               M2Button(
-                type: .primary,
-                variant: .outline,
+                variant: .flat,
                 style: const .new(width: 104, padding: .zero),
                 onTap: toggle,
                 child: 'M2Button',

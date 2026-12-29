@@ -6,7 +6,6 @@ import 'package:flutter/services.dart' show TextInputConfiguration;
 import 'package:material_ui/material_ui.dart' show Icons;
 
 import '../../commons/row_ink.dart';
-import '../../theme.dart';
 import '../basic/icon.dart';
 import '../basic/icon_button.dart';
 import '../data/menu.dart';
@@ -199,7 +198,7 @@ class M2Select<T extends Object> extends Select<T> {
 
   /// 搜索框已为编辑器留出空间；普通触发器则在扣除留白后按整行宽度分配操作区。
   Widget _actions(BuildContext context, SelectState<T> state, double available, bool compact) {
-    final icons = M2PlatformIcons.resolve(context);
+    final icons = ComponentProvider.of(context).icons;
     final clear = state.canClear;
     final arrow = identical(icons, const M2PlatformIcons())
         ? (state.isOpen ? Icons.arrow_drop_up : Icons.arrow_drop_down)
@@ -287,7 +286,7 @@ class M2Select<T extends Object> extends Select<T> {
   Widget decorateOption(BuildContext context, SelectOptionState<T> option, Div row) => M2RowInk.ripple(row);
 
   @override
-  Object? selectedMark(BuildContext context) => M2PlatformIcons.resolve(context).check;
+  Object? selectedMark(BuildContext context) => ComponentProvider.of(context).icons.check;
 }
 
 /// 默认配色安装在整个选择器外，触发器和根 Overlay 的候选使用同一份环境。
@@ -341,9 +340,6 @@ class _M2SelectState<T extends Object> extends SelectState<T> {
       );
     },
   );
-
-  @override
-  Widget build(BuildContext context) => M2Theme.withDefaults(context, (context) => super.build(context));
 }
 
 /// 旧版选择器从实际锚点 92% 缩放淡入，不采用连接式 Dropdown 的大范围位移。

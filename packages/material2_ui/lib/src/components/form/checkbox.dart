@@ -4,7 +4,6 @@ import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useMemoized;
 import 'package:material_ui/material_ui.dart' show Icons;
 
 import '../../commons/ripple.dart';
-import '../../theme.dart';
 import 'choice_content.dart';
 
 /// Material 2 复选项，自动使用最近的 [CheckboxGroup] 业务值和数量限制。
@@ -105,45 +104,43 @@ class M2Checkbox<T> extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final marker = useMemoized(GlobalKey.new);
-    return M2Theme.withDefaults(context, (context) {
-      final theme = Div.of(context);
-      final choice = value ?? label;
-      final group = isToggle ? null : CheckboxGroup.maybeOf(context, option: choice);
-      final checked = group?.hasElement(choice) ?? false;
-      final inactive =
-          disabled ||
-          (group == null
-              ? false
-              : checked && !indeterminate
-              ? group.disabledRemove
-              : !checked && group.disabledAdd);
-      return Checkbox(
-        grouped: controlled || group != null,
-        semanticLabel: semanticLabel,
-        event: event,
-        value: isToggle
-            ? value as bool?
-            : group == null
-            ? null
-            : checked,
-        modelValue: modelValue as ValueNotifier<bool>?,
-        indeterminate: indeterminate,
-        disabled: inactive,
-        focusNode: focusNode,
-        style: ChoiceContent.surface(context, disabled: inactive, theme: theme.getVar<Style>(M2Checkbox), style: style),
-        onChanged: (next) {
-          if (isToggle) {
-            onChanged?.call(next as T);
-          } else {
-            final selected = group == null ? next : group.toggleElement(choice, indeterminate: indeterminate);
-            if (selected == true) onChanged?.call(choice as T);
-          }
-        },
-        itemBuilder: (item) =>
-            item.withRipple(indicator: marker, color: theme.secondary, opacity: .12, hoverOpacity: .08),
-        builder: (context, checked) => _content(context, marker, checked, inactive),
-      );
-    });
+    final theme = Div.of(context);
+    final choice = value ?? label;
+    final group = isToggle ? null : CheckboxGroup.maybeOf(context, option: choice);
+    final checked = group?.hasElement(choice) ?? false;
+    final inactive =
+        disabled ||
+        (group == null
+            ? false
+            : checked && !indeterminate
+            ? group.disabledRemove
+            : !checked && group.disabledAdd);
+    return Checkbox(
+      grouped: controlled || group != null,
+      semanticLabel: semanticLabel,
+      event: event,
+      value: isToggle
+          ? value as bool?
+          : group == null
+          ? null
+          : checked,
+      modelValue: modelValue as ValueNotifier<bool>?,
+      indeterminate: indeterminate,
+      disabled: inactive,
+      focusNode: focusNode,
+      style: ChoiceContent.surface(context, disabled: inactive, theme: theme.getVar<Style>(M2Checkbox), style: style),
+      onChanged: (next) {
+        if (isToggle) {
+          onChanged?.call(next as T);
+        } else {
+          final selected = group == null ? next : group.toggleElement(choice, indeterminate: indeterminate);
+          if (selected == true) onChanged?.call(choice as T);
+        }
+      },
+      itemBuilder: (item) =>
+          item.withRipple(indicator: marker, color: theme.secondary, opacity: .12, hoverOpacity: .08),
+      builder: (context, checked) => _content(context, marker, checked, inactive),
+    );
   }
 
   /// 半选可替换图标；无论点哪里，波纹都以标记为中心。

@@ -1,8 +1,6 @@
 import 'package:material2_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show GroupBox;
 
-import '../../theme.dart';
-
 /// 分组标题与分隔线的共享外观；通过 Style.vars 中的类型键安装。
 @immutable
 class M2GroupBoxThemeData {
@@ -47,7 +45,7 @@ class const M2GroupBox({
   final M2GroupBoxThemeData? themeData,
 }) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => M2Theme.withDefaults(context, (context) {
+  Widget build(BuildContext context) {
     final vars = Div.of(context);
     final theme = (vars.getVar<M2GroupBoxThemeData>(M2GroupBoxThemeData) ?? const M2GroupBoxThemeData()).merge(
       themeData,
@@ -69,7 +67,7 @@ class const M2GroupBox({
         child: child,
       ),
     );
-  });
+  }
 }
 
 /// 底线画在正文上方，不增加分组高度，也不裁剪子控件。

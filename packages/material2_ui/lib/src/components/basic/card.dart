@@ -2,7 +2,6 @@ import 'package:material2_ui/src/core.dart';
 
 import '../../commons/ripple.dart';
 import '../../commons/shadow.dart';
-import '../../theme.dart';
 
 /// Material 2 卡片。默认占满可用宽度，正文贴边，内部控件保留独立的读屏操作。
 class const M2Card({
@@ -40,9 +39,7 @@ class const M2Card({
   required final Object child,
 }) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => M2Theme.withDefaults(context, _buildCard);
-
-  Widget _buildCard(BuildContext context) {
+  Widget build(BuildContext context) {
     final theme = Div.of(context);
     final tap = event?.onTap ?? onTap;
     final interactive = tap != null;

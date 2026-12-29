@@ -4,7 +4,6 @@ import 'package:material2_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show Notice, NoticeController, OverlayTransition, Scaffold;
 import 'package:flutter/semantics.dart' show SemanticsProperties;
 
-import '../../theme.dart';
 import 'message.dart' show MessageInsets;
 
 /// 轻提示位置与胶囊样式。样式按字段合并，局部配置可只改一项。
@@ -107,7 +106,7 @@ class const M2Toast({super.key, required final Object message, final Style? styl
       .merge(themeData);
 
   @override
-  Widget build(BuildContext context) => M2Theme.withDefaults(context, (context) {
+  Widget build(BuildContext context) {
     final vars = Div.of(context);
     final local = (vars.getVar<Style>(M2Toast)?.merge(style) ?? style)?.resolveEnvironment(context);
     final theme = _theme(context, local, themeData);
@@ -134,5 +133,5 @@ class const M2Toast({super.key, required final Object message, final Style? styl
       ),
       child: message,
     );
-  });
+  }
 }

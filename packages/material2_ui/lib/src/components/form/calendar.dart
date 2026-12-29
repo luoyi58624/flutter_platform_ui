@@ -249,6 +249,7 @@ class _CalendarState extends State<_Calendar> {
           children: [
             Expanded(
               child: Button(
+                inheritTheme: false,
                 style: .new(
                   height: 48,
                   alignment: .centerStart,

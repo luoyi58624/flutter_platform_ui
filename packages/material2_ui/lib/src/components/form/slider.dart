@@ -3,7 +3,6 @@ import 'package:core_widgets/base_widgets.dart' show PopupBubble, Slider, Slider
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useEffect, useMemoized;
 
 import '../../commons/shadow.dart';
-import '../../theme.dart';
 import '../feedback/tooltip.dart' show M2TooltipThemeData;
 
 /// 单值与区间滑块共用的尺寸、颜色和吸附外观。
@@ -173,7 +172,7 @@ class M2Slider<D> extends StatelessWidget {
   final GlobalKey<SliderState<D>>? controlKey;
 
   @override
-  Widget build(BuildContext context) => M2Theme.withDefaults(context, (context) {
+  Widget build(BuildContext context) {
     if (isRange) {
       return Slider<D>.range(
         key: controlKey,
@@ -219,7 +218,7 @@ class M2Slider<D> extends StatelessWidget {
       commitOnEnd: commitOnEnd,
       builder: _skin,
     );
-  });
+  }
 
   /// 外观只读取基础端点状态，不维护第二套拖动或选择模型。
   SliderStyle _skin(BuildContext context, SliderState state) {

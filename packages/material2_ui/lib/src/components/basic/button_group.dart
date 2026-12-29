@@ -3,7 +3,6 @@ import 'package:core_widgets/base_widgets.dart'
     show ButtonGroup, ButtonGroupItemBuilder, ButtonGroupItemState, ButtonGroupItemStyleBuilder;
 
 import '../../commons/ripple.dart';
-import '../../theme.dart';
 import 'button.dart';
 import 'icon_button.dart';
 
@@ -21,7 +20,7 @@ class M2ButtonGroup<T> extends ButtonGroup<T> {
     super.autofocus,
     super.style,
     super.itemStyle,
-  }) : super(resolveButtonTheme: M2ButtonThemeData.of);
+  });
 
   /// 单选组，支持基础表单接管及再次点击取消选择。
   const M2ButtonGroup.single({
@@ -37,7 +36,7 @@ class M2ButtonGroup<T> extends ButtonGroup<T> {
     super.autofocus,
     super.style,
     super.itemStyle,
-  }) : super.single(resolveButtonTheme: M2ButtonThemeData.of);
+  }) : super.single();
 
   /// 多选组，支持空列表初值、数量限制和表单重置。
   const M2ButtonGroup.multi({
@@ -54,10 +53,7 @@ class M2ButtonGroup<T> extends ButtonGroup<T> {
     super.autofocus,
     super.style,
     super.itemStyle,
-  }) : super.multi(resolveButtonTheme: M2ButtonThemeData.of);
-
-  @override
-  Widget build(BuildContext context) => M2Theme.withDefaults(context, (context) => super.build(context));
+  }) : super.multi();
 
   @override
   ButtonGroupItemStyleBuilder<T> get itemStyleBuilder => _style;
@@ -67,11 +63,11 @@ class M2ButtonGroup<T> extends ButtonGroup<T> {
 
   /// 外边保留完整描边，相邻共用边交给后一项的装饰层绘制。
   Style _style(BuildContext context, ButtonGroupItemState<T> state) {
-    final theme = state.buttonTheme as M2ButtonThemeData;
+    final theme = state.buttonTheme!;
     final vars = Div.of(context);
     final compact = state.item.child is IconData || state.item.child is Icon;
     final ink = state.selected ? vars.primary : vars.currentColor;
-    final disabledColor = vars.currentBgColor.deepen(theme.disabledColorScale!);
+    final disabledColor = theme.disabledColor;
     final side = BorderSide(
       borderWidth: theme.borderWidth,
       borderColor: state.selected ? vars.primary : _outline(context, theme, state.disabled),
@@ -99,12 +95,9 @@ class M2ButtonGroup<T> extends ButtonGroup<T> {
             : 16,
       ),
       fontWeight: .w500,
-      // 纯图标默认 24，只有显式配置的按钮尺寸才覆盖它，不能套用文字按钮的默认 16。
-      iconSize: compact
-          ? vars.getVar<ButtonThemeData>(Tokens.button)?.iconSize ??
-                vars.getVar<Style>(M2IconButton)?.resolveEnvironment(context).iconSize ??
-                24
-          : null,
+      iconSize:
+          theme.iconSize ??
+          (compact ? vars.getVar<Style>(M2IconButton)?.resolveEnvironment(context).iconSize ?? 24 : 16),
       // 大字自然换行，继承居中而不裁去操作名称。
       textAlign: .center,
       userSelect: .none,
@@ -137,13 +130,12 @@ class M2ButtonGroup<T> extends ButtonGroup<T> {
     );
   }
 
-  Color _outline(BuildContext context, M2ButtonThemeData theme, bool disabled) => disabled
-      ? Div.of(context).currentBgColor.deepen(theme.disabledBgColorScale!)
-      : theme.borderColor ?? Div.of(context).currentColor;
+  Color _outline(BuildContext context, ButtonThemeData theme, bool disabled) =>
+      disabled ? theme.disabledBgColor : theme.borderColor ?? Div.of(context).currentColor;
 
   /// 首项也保留同一层 Stack。重排或切换线宽时，只增减共用边，不重建波纹和内容。
   Widget _decorate(BuildContext context, ButtonGroupItemState<T> state, Div row) {
-    final theme = state.buttonTheme as M2ButtonThemeData;
+    final theme = state.buttonTheme!;
     return Stack(
       fit: .passthrough,
       children: [row.withRipple(), if (state.index > 0 && theme.borderWidth! > 0) _seam(context, state, theme)],
@@ -151,7 +143,7 @@ class M2ButtonGroup<T> extends ButtonGroup<T> {
   }
 
   /// 共用边优先选中色，其次可用色，两侧都禁用时才用禁用色，矩形避免接缝斜角混色。
-  Widget _seam(BuildContext context, ButtonGroupItemState<T> state, M2ButtonThemeData theme) {
+  Widget _seam(BuildContext context, ButtonGroupItemState<T> state, ButtonThemeData theme) {
     final width = theme.borderWidth!;
     final active = state.selected || state.isSelected(state.index - 1);
     final disabled = state.disabled && state.isDisabled(state.index - 1);

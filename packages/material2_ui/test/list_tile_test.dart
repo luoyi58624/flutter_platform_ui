@@ -10,7 +10,9 @@ void main() {
       textDirection: .ltr,
       child: ThemeModeProvider(
         data: ThemeModeData(brightness: brightness),
-        child: Center(child: SizedBox(width: 320, child: child)),
+        child: Material2Root(
+          child: Center(child: SizedBox(width: 320, child: child)),
+        ),
       ),
     ),
   );
@@ -20,7 +22,7 @@ void main() {
     (w) => w is Div && w.style?.bgColor != null && w.style?.animation?.isNotEmpty == true,
   );
 
-  testWidgets('独立使用时提供默认配色，分组行按单行、双行和实际内容确定高度', (tester) async {
+  testWidgets('分组行沿用 M2 预设配色，按单行、双行和实际内容确定高度', (tester) async {
     await tester.pumpWidget(
       host(
         const M2ListGroup(

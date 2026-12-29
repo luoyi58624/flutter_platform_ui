@@ -18,6 +18,8 @@ flutter:
 
 ## 运行第一个按钮
 
+先在 `WidgetsApp.builder` 中挂载 `ComponentProvider(components: const M2Components(), child: navigator!)`，让页面、路由和弹层共用一套预设。组件内部不会自动安装预设。
+
 将 **Full example** 中的完整源码复制到 `lib/main.dart`，执行 `flutter run`。点两次按钮，计数从 0 变成 2。
 
 <flutter-preview name="m2Start" expanded>

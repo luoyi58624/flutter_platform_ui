@@ -1,87 +1,8 @@
 import 'package:material2_ui/src/core.dart';
-import 'package:el_annotation/el_annotation.dart' show $absent, ElModelGenerator;
 
 import '../../commons/contrast.dart';
 import '../../commons/ripple.dart';
 import '../../commons/shadow.dart';
-import '../../theme.dart';
-
-part 'button.g.dart';
-
-/// 通过 [Tokens.button] 注入。基础 [Button] 消费公共字段，M2 另处理描边和明暗配色。
-@ElModelGenerator.copy()
-@immutable
-class M2ButtonThemeData extends ButtonThemeData with _$M2ButtonThemeData {
-  /// 浅色背景上的按钮默认样式。
-  static const theme = M2ButtonThemeData._defaults(
-    bgColorScale: 6.67,
-    disabledBgColorScale: 12,
-    disabledColorScale: 35,
-  );
-
-  /// 深色背景沿用相同尺寸，按当前底色提亮。
-  static const darkTheme = M2ButtonThemeData._defaults(
-    bgColorScale: 13,
-    disabledBgColorScale: 10,
-    disabledColorScale: 46.27,
-  );
-
-  const M2ButtonThemeData({
-    super.height,
-    super.blockHeight,
-    super.rounded,
-    super.fontSize,
-    super.iconSize,
-    this.borderWidth,
-    this.borderColor,
-    this.bgColorScale,
-    this.disabledBgColorScale,
-    this.disabledColorScale,
-  });
-
-  const M2ButtonThemeData._defaults({
-    required double bgColorScale,
-    required double disabledBgColorScale,
-    required double disabledColorScale,
-  }) : this(
-         height: 36,
-         blockHeight: 44,
-         rounded: 6,
-         fontSize: 14,
-         iconSize: 16,
-         borderWidth: 1,
-         bgColorScale: bgColorScale,
-         disabledBgColorScale: disabledBgColorScale,
-         disabledColorScale: disabledColorScale,
-       );
-
-  /// 读取上层按钮主题，缺项使用当前明暗主题的默认值。
-  /// 弹窗等容器在布局子按钮前可以传入将要提供给后代的 [vars]。
-  static M2ButtonThemeData of(BuildContext context, [Map<Object, Object>? vars]) {
-    final scope = Div.maybeOf(context);
-    final defaults = ThemeModeProvider.isDark(context) ? darkTheme : theme;
-    // 旧的类型键只在同一层没有公共键时回退。
-    final inherited =
-        scope?.getVar<ButtonThemeData>(Tokens.button) ?? scope?.getVar<M2ButtonThemeData>(M2ButtonThemeData);
-    final local = vars?[Tokens.button] ?? vars?[M2ButtonThemeData];
-    return defaults.merge(inherited).merge(local as ButtonThemeData?);
-  }
-
-  /// 描边按钮的边框宽度。设为 0 隐藏边框。
-  final double? borderWidth;
-
-  /// 描边颜色，省略时跟随按钮文字色。
-  final Color? borderColor;
-
-  /// 默认实心按钮相对当前背景色的加深百分比，支持小数。
-  final double? bgColorScale;
-
-  /// 禁用按钮底色和描边相对当前背景色的加深百分比。
-  final double? disabledBgColorScale;
-
-  /// 禁用文字与图标相对当前背景色的加深百分比。
-  final double? disabledColorScale;
-}
 
 /// Material 2 按钮。外观和波纹由本组件提供，交互、焦点与语义由 [Button] 处理。
 class M2Button extends StatelessWidget {
@@ -146,11 +67,8 @@ class M2Button extends StatelessWidget {
   final Object? child;
 
   @override
-  Widget build(BuildContext context) => M2Theme.withDefaults(context, _buildButton);
-
-  Widget _buildButton(BuildContext context) {
-    final theme = M2ButtonThemeData.of(context);
-    final surface = _surface(context, theme).merge(style);
+  Widget build(BuildContext context) {
+    final surface = _surface(context).merge(style);
     final busy = loading ? _loadingColors(context, surface) : null;
     final content = switch (child) {
       IconData icon => Icon(icon),
@@ -169,6 +87,7 @@ class M2Button extends StatelessWidget {
     );
     final face = Div(style: loading ? const .new(opacity: 0) : null, child: content);
     final button = Button(
+      inheritTheme: false,
       event: event,
       onTap: onTap,
       disabled: disabled || loading,
@@ -217,8 +136,9 @@ class M2Button extends StatelessWidget {
   }
 
   /// 组合 Material 2 的尺寸、变体与状态样式，布局模式由 Button 决定。
-  Style _surface(BuildContext context, M2ButtonThemeData theme) {
+  Style _surface(BuildContext context) {
     final vars = Div.of(context);
+    final theme = vars.getVar<ButtonThemeData>(Tokens.button)!;
     final raised = variant == .base;
     final text = variant == .text;
     final outlined = variant == .outline;
@@ -226,20 +146,18 @@ class M2Button extends StatelessWidget {
     final type = this.type;
     final brand = type == null ? vars.currentColor : vars.getThemeColor(type);
     const transparent = Color(0x00000000);
-    final bg = vars.currentBgColor;
+    final fill = type == null ? theme.bgColor! : brand;
+    final bgColor = style?.bgColor ?? (filled ? fill : transparent);
+    final foreground =
+        style?.color ??
+        (!filled
+            ? brand
+            : bgColor.isDark
+            ? vars.white
+            : vars.black);
 
-    final Color bgColor;
-    final Color foreground;
-    if (filled && (type != null || style?.bgColor != null)) {
-      bgColor = style?.bgColor ?? brand;
-      foreground = style?.color ?? (bgColor.isDark ? vars.white : vars.black);
-    } else {
-      bgColor = style?.bgColor ?? (filled ? bg.deepen(theme.bgColorScale!) : transparent);
-      foreground = style?.color ?? brand;
-    }
-
-    final disabledBackground = bg.deepen(theme.disabledBgColorScale!);
-    final disabledColor = bg.deepen(theme.disabledColorScale!);
+    final disabledBackground = theme.disabledBgColor;
+    final disabledColor = theme.disabledColor;
     final disabledForeground = text ? disabledColor.withValues(alpha: .5) : disabledColor;
 
     final disabledStyle = Style(
@@ -266,7 +184,7 @@ class M2Button extends StatelessWidget {
       borderRadius: .circular(theme.rounded!),
       fontSize: theme.fontSize,
       fontWeight: .w500,
-      iconSize: theme.iconSize,
+      iconSize: theme.iconSize ?? 16,
       userSelect: .none,
       boxShadow: raised ? M2Shadow.button : const [],
       color: foreground,
@@ -288,4 +206,11 @@ class M2Button extends StatelessWidget {
       transition: loading ? const [] : const [.all()],
     );
   }
+}
+
+/// 仅供 M2 内部使用。禁用色跟随按钮主题底色，不受所在卡片或单个按钮语义色影响。
+extension M2ButtonColors on ButtonThemeData {
+  // 浅色 #eee 对应 #e0e0e0 / #a6a6a6，暗色 #414141 对应 #3b3b3b / #8a8a8a。
+  Color get disabledBgColor => bgColor!.darken(bgColor!.isDark ? 10 : 6);
+  Color get disabledColor => bgColor!.deepen(30.25, darkScale: 38.4);
 }

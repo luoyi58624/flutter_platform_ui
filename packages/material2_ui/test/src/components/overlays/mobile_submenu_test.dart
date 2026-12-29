@@ -19,6 +19,7 @@ void main() {
     await tester.pumpWidget(
       WidgetsApp(
         color: const Color(0xffffffff),
+        builder: (_, child) => Material2Root(child: child!),
         pageRouteBuilder: <T>(settings, builder) =>
             PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
         home: M2ContextMenu(

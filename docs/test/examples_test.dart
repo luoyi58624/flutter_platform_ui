@@ -1,7 +1,7 @@
 import 'package:core_widgets/base_widgets.dart'
     show Button, Checkbox, Switch, Preview, Input, InputState, Table;
 import 'package:core_widgets/cores.dart'
-    show Div, Editable, EditableState, Scroll;
+    show Div, Editable, EditableState, RenderDiv, Scroll, TokenExt;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:docs/examples/base_widgets/canvas.dart';
 import 'package:docs/preview.g.dart';
@@ -42,6 +42,12 @@ void main() {
       await show(tester, 'm2Theme');
       final basic = label('Button');
       final brand = find.byType(M2Button);
+      final flat = find.descendant(of: brand, matching: find.byType(Button));
+      Color? background(Finder button) => tester
+          .renderObject<RenderDiv>(button)
+          .committedResolvedStyle
+          .box
+          .bgColor;
       final group = find.byType(M2ButtonGroup<int>);
       await tap(tester, 'Two');
       for (final (name, height) in [('Lake', 36), ('Clay', 44), ('Plum', 52)]) {
@@ -49,13 +55,17 @@ void main() {
         expect(tester.getSize(basic).height, height);
         expect(tester.getSize(brand).height, height);
         expect(tester.getSize(group).height, height);
+        expect(background(basic), isNotNull);
+        expect(background(flat), background(basic));
       }
-      final accent = tester.widget<Button>(basic).style!.bgColor;
+      final accent = Div.of(tester.element(brand)).primary;
       await tap(tester, 'Button');
-      expect(tester.getSize(basic).height, lessThan(36));
+      expect(tester.getSize(basic).height, 36);
       expect(tester.getSize(brand).height, 36);
       expect(tester.getSize(group).height, 36);
-      expect(tester.widget<Button>(basic).style!.bgColor, accent);
+      expect(background(basic), const Color(0xffeeeeee));
+      expect(background(flat), const Color(0xffeeeeee));
+      expect(Div.of(tester.element(brand)).primary, accent);
       await tap(tester, 'M2Button');
       expect(tester.getSize(basic).height, 52);
       expect(tester.getSize(brand).height, 52);

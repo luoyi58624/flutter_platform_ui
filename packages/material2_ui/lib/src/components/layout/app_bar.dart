@@ -5,8 +5,6 @@ import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 
 import '../../commons/contrast.dart';
 import '../../commons/shadow.dart';
-import '../../theme.dart';
-import '../basic/icon.dart';
 import '../basic/icon_button.dart';
 
 part 'app_bar.g.dart';
@@ -75,12 +73,9 @@ class const M2AppBar({
   @override
   Size get preferredSize => Size.fromHeight(Style.resolveLength(themeData?.style?.height, double.infinity) ?? 56);
 
-  @override
-  Widget build(BuildContext context) => M2Theme.withDefaults(context, _buildBar);
-
   /// 仅在 M2 顶栏中使用品牌按钮，路由判断和退出仍由基础顶栏负责。
   static Widget _backButton(BuildContext context, {required bool close, required EventHandler<TapEventDetails> onTap}) {
-    final icons = M2PlatformIcons.resolve(context);
+    final icons = ComponentProvider.of(context).icons;
     final labels = Localizations.of<MaterialLocalizations>(context, MaterialLocalizations);
     return M2IconButton(
       icon: close ? icons.close : icons.back,
@@ -89,7 +84,8 @@ class const M2AppBar({
     );
   }
 
-  Widget _buildBar(BuildContext context) {
+  @override
+  Widget build(BuildContext context) {
     final vars = Div.of(context);
     final theme = M2AppBarThemeData.of(context).merge(themeData);
     final overrides = theme.style?.resolveEnvironment(context);

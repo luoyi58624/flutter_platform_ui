@@ -117,7 +117,7 @@ export 'src/components/form/form.dart' show M2Form, M2FormState;
 export 'src/components/overlays/context_menu.dart' show M2ContextMenu;
 export 'src/components/overlays/menu_style.dart' show MaterialMenuStyle;
 export 'src/components/overlays/transitions.dart' show MaterialMenuTransitions;
-export 'src/components/basic/button.dart' show M2Button, M2ButtonThemeData;
+export 'src/components/basic/button.dart' show M2Button;
 export 'src/components/basic/button_group.dart' show M2ButtonGroup;
 export 'src/components/basic/card.dart' show M2Card;
 export 'src/components/basic/icon.dart' show M2PlatformIcons;
@@ -155,5 +155,4 @@ export 'src/components/desktop/menu_bar.dart' show M2MenuBar, M2MenuBarThemeData
 export 'src/components/navigation/tabs.dart' show M2Tabs;
 export 'src/components/layout/app_bar.dart' show M2AppBar, M2AppBarThemeData;
 export 'src/components/layout/bottom_tab_bar.dart' show M2BottomTabBar;
-export 'src/theme.dart' show M2Theme;
 export 'src/widgets/more_button.dart' show M2MoreButton;

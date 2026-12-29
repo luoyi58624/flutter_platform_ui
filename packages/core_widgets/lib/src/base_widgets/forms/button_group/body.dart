@@ -119,8 +119,9 @@ class _GroupBodyState<T> extends State<_GroupBody<T>> {
     }
     // 只转交给本次更新仍可用的项。清空后异步补回不能从用户已进入的其它控件抢焦点。
     _restoreFocus = false;
-    final theme = group.resolveButtonTheme?.call(context);
+    final theme = group.inheritTheme ? Div.maybeOf(context)?.getVar<ButtonThemeData>(Tokens.button) : null;
     final height = theme?.heightFor(block: group.block);
+    final border = theme?.border;
     final rounded = theme?.rounded;
     final custom = group.defaultStyle(context)?.merge(group.style) ?? group.style;
     final style = rounded == null
@@ -149,6 +150,8 @@ class _GroupBodyState<T> extends State<_GroupBody<T>> {
           minHeight: fixedHeight == null ? height : null,
           fontSize: theme?.fontSize,
           iconSize: theme?.iconSize,
+          bgColor: theme?.bgColor,
+          border: border,
         ).merge(appearance).merge(group.itemStyle).merge(data.style),
         event: Button.wrapEvent(
           event: Event(onKeyDown: (e) => _key(e, data.value), onFocus: (_) => _focused(data.value)),

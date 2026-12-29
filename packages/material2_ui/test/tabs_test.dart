@@ -129,26 +129,23 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('无预设也有 M2 默认色，双倍字号窄屏无溢出且内容状态保留', (tester) async {
+  testWidgets('双倍字号窄屏无溢出且内容状态保留', (tester) async {
     final input = GlobalKey<InputState>();
     await tester.pumpWidget(
-      WidgetsApp(
-        color: Color(0xffffffff),
-        builder: (_, _) => Center(
-          child: MediaQuery(
-            data: MediaQueryData(textScaler: TextScaler.linear(2)),
-            child: SizedBox(
-              width: 240,
-              child: M2Tabs<int>(
-                tabs: [
-                  TabItem(
-                    value: 1,
-                    label: '账户资料',
-                    child: M2Input(key: input, value: 'draft'),
-                  ),
-                  TabItem(value: 2, label: '通知设置', child: M2Switch()),
-                ],
-              ),
+      M2TestHost.build(
+        MediaQuery(
+          data: MediaQueryData(textScaler: TextScaler.linear(2)),
+          child: SizedBox(
+            width: 240,
+            child: M2Tabs<int>(
+              tabs: [
+                TabItem(
+                  value: 1,
+                  label: '账户资料',
+                  child: M2Input(key: input, value: 'draft'),
+                ),
+                TabItem(value: 2, label: '通知设置', child: M2Switch()),
+              ],
             ),
           ),
         ),

@@ -3,8 +3,6 @@ import 'package:core_widgets/base_widgets.dart' show Tooltip, Tree, TreeControll
 
 import '../../commons/contrast.dart';
 import '../../commons/ripple.dart';
-import '../../theme.dart';
-import '../basic/icon.dart';
 import '../feedback/tooltip.dart';
 
 /// 树的共享缩进和行外观；不持有节点或选择状态。
@@ -52,18 +50,18 @@ class const M2Tree({
   final TreeStyle Function(TreeStyle defaults)? styleBuilder,
 }) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => M2Theme.withDefaults(context, (context) {
+  Widget build(BuildContext context) {
     final defaults = styleFor(context, height: height, themeData: themeData);
     return Tree(
       controller: controller,
-      expandIcon: M2PlatformIcons.resolve(context).treeExpand,
+      expandIcon: ComponentProvider.of(context).icons.treeExpand,
       event: event,
       builder: builder,
       labelTooltip: _labelTooltip,
       expandOnTap: expandOnTap,
       style: styleBuilder?.call(defaults) ?? defaults,
     );
-  });
+  }
 
   // 树行本身负责朗读与触发。气泡盖住相邻行时，移动和点击仍交给真实文件。
   static Widget _labelTooltip(GlobalKey<PopupState> key, String label, Widget child) => Builder(

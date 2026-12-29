@@ -1,13 +1,9 @@
-import 'package:material2_ui/src/core.dart' show BuildContext, ComponentProvider, IconData, PlatformIcons;
+import 'package:material2_ui/src/core.dart' show IconData, PlatformIcons;
 import 'package:material_ui/material_ui.dart' show Icons;
 
 /// Material 2 导航与操作图标。宿主应用需启用 `uses-material-design: true`。
 class M2PlatformIcons extends PlatformIcons {
   const M2PlatformIcons();
-
-  /// 独立控件使用 M2 图标；安装预设后使用最近一层的图标集。
-  static PlatformIcons resolve(BuildContext context) =>
-      ComponentProvider.maybeOf(context)?.icons ?? const M2PlatformIcons();
 
   @override
   IconData get back => Icons.arrow_back;

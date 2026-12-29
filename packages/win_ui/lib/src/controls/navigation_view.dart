@@ -136,7 +136,7 @@ class WinNavigationViewState<T extends Object> extends State<WinNavigationView<T
   }
 
   Widget _items(ControlSkin skin, double rowHeight) => base.ButtonGroup<T>.single(
-    resolveButtonTheme: null,
+    inheritTheme: false,
     value: widget.value,
     axis: Axis.vertical,
     block: true,

@@ -1,8 +1,7 @@
 import 'package:material2_ui/src/core.dart';
-import 'package:core_widgets/base_widgets.dart' show MenuBar, MenuBarItemState, MenuBarState;
+import 'package:core_widgets/base_widgets.dart' show MenuBar, MenuBarItemState;
 
 import '../../commons/row_ink.dart';
-import '../../theme.dart';
 import '../data/menu.dart';
 
 /// 菜单栏根项的共享样式，命令面板继续使用 M2Menu 的主题。
@@ -88,12 +87,4 @@ class M2MenuBar extends MenuBar {
     hoverIntent: hoverIntent,
     viewportPadding: viewportPadding,
   );
-
-  @override
-  MenuBarState createState() => _M2MenuBarState();
-}
-
-class _M2MenuBarState extends MenuBarState {
-  @override
-  Widget build(BuildContext context) => M2Theme.withDefaults(context, super.build);
 }

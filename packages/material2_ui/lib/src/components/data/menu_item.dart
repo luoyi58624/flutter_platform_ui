@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart' show Icons;
 
 import '../../commons/contrast.dart';
 import '../../commons/row_ink.dart';
-import '../../theme.dart';
+import '../../app/components.dart';
 
 /// 菜单普通行、分组标题和分隔线的局部样式。
 @immutable
@@ -115,7 +115,7 @@ typedef _MenuPalette = ({Color backdrop, Color surface, Style row});
 abstract final class M2MenuInk {
   /// 旧版顶栏菜单的浅色正文为黑色 87%，白底上合成为 #212121。保留宿主指定的正文色。
   static Color foreground(StyleContext theme) =>
-      !theme.isDark && theme.textColor == M2Theme.style.vars?[Tokens.textColor]
+      !theme.isDark && theme.textColor == const M2Components().style.vars?[Tokens.textColor]
       ? const .new(0xde000000)
       : theme.textColor;
 

@@ -11,7 +11,6 @@ import '../components/basic/icon_button.dart';
 import '../components/data/list_tile.dart';
 import '../components/data/menu.dart';
 import '../components/data/menu_item.dart' show M2MenuInk;
-import '../theme.dart';
 
 /// 从顶栏末端向内展开的 Material 2 更多菜单，自动跟随文字方向和可用空间。
 class M2MoreButton extends StatelessWidget {
@@ -34,9 +33,7 @@ class M2MoreButton extends StatelessWidget {
   static const _edges = EdgeInsets.all(4);
 
   @override
-  Widget build(BuildContext context) => M2Theme.withDefaults(context, _buildMenu);
-
-  Widget _buildMenu(BuildContext context) => PopupMenu(
+  Widget build(BuildContext context) => PopupMenu(
     placement: Directionality.of(context) == .rtl ? .bottomStart : .bottomEnd,
     overlapTarget: true,
     // 数据菜单直接从锚点顶边揭示；保留既有自定义内容的 4 像素偏移。

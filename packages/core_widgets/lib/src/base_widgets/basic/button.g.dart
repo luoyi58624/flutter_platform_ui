@@ -20,7 +20,10 @@ mixin _$ButtonThemeData implements ElMergeModel<ButtonThemeData> {
         $self.blockHeight == other.blockHeight &&
         $self.rounded == other.rounded &&
         $self.fontSize == other.fontSize &&
-        $self.iconSize == other.iconSize;
+        $self.iconSize == other.iconSize &&
+        $self.bgColor == other.bgColor &&
+        $self.borderWidth == other.borderWidth &&
+        $self.borderColor == other.borderColor;
   }
 
   @override
@@ -33,6 +36,9 @@ mixin _$ButtonThemeData implements ElMergeModel<ButtonThemeData> {
       $self.rounded.hashCode,
       $self.fontSize.hashCode,
       $self.iconSize.hashCode,
+      $self.bgColor.hashCode,
+      $self.borderWidth.hashCode,
+      $self.borderColor.hashCode,
     );
   }
 
@@ -42,6 +48,9 @@ mixin _$ButtonThemeData implements ElMergeModel<ButtonThemeData> {
     Object? rounded = $absent,
     Object? fontSize = $absent,
     Object? iconSize = $absent,
+    Object? bgColor = $absent,
+    Object? borderWidth = $absent,
+    Object? borderColor = $absent,
   }) {
     final $self = this as ButtonThemeData;
     return ButtonThemeData(
@@ -60,6 +69,13 @@ mixin _$ButtonThemeData implements ElMergeModel<ButtonThemeData> {
       iconSize: identical(iconSize, $absent)
           ? $self.iconSize
           : (iconSize as num?)?.toDouble(),
+      bgColor: identical(bgColor, $absent) ? $self.bgColor : bgColor as Color?,
+      borderWidth: identical(borderWidth, $absent)
+          ? $self.borderWidth
+          : (borderWidth as num?)?.toDouble(),
+      borderColor: identical(borderColor, $absent)
+          ? $self.borderColor
+          : borderColor as Color?,
     );
   }
 
@@ -74,6 +90,9 @@ mixin _$ButtonThemeData implements ElMergeModel<ButtonThemeData> {
       rounded: other.rounded ?? $self.rounded,
       fontSize: other.fontSize ?? $self.fontSize,
       iconSize: other.iconSize ?? $self.iconSize,
+      bgColor: other.bgColor ?? $self.bgColor,
+      borderWidth: other.borderWidth ?? $self.borderWidth,
+      borderColor: other.borderColor ?? $self.borderColor,
     );
   }
 }

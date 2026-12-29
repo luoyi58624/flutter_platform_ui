@@ -1,8 +1,7 @@
 import 'package:material2_ui/src/core.dart';
-import 'package:core_widgets/base_widgets.dart' show Picker, PickerOptionState, PickerState;
+import 'package:core_widgets/base_widgets.dart' show Picker, PickerOptionState;
 
 import '../../commons/ripple.dart';
-import '../../theme.dart';
 
 /// 多列选择器的共享标题与选项外观，不包含选择模型。
 @immutable
@@ -86,12 +85,4 @@ class M2Picker<T extends Object> extends Picker<T> {
 
   @override
   Widget decorateOption(BuildContext context, PickerOptionState<T> option, Div row) => row.withRipple();
-
-  @override
-  PickerState<T> createState() => _M2PickerState<T>();
-}
-
-class _M2PickerState<T extends Object> extends PickerState<T> {
-  @override
-  Widget build(BuildContext context) => M2Theme.withDefaults(context, super.build);
 }

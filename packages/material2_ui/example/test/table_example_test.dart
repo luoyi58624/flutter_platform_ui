@@ -14,11 +14,9 @@ void main() {
       color: const Color(0xffffffff),
       pageRouteBuilder: <T>(settings, builder) =>
           PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-      home: ComponentProvider(
-        components: const M2Components(),
-        child: Center(
-          child: SizedBox(width: width, child: const TableExample()),
-        ),
+      builder: (_, navigator) => ComponentProvider(components: const M2Components(), child: navigator!),
+      home: Center(
+        child: SizedBox(width: width, child: const TableExample()),
       ),
     );
     Finder label(String label) => find.byWidgetPredicate((w) => w is Div && w.child == label);

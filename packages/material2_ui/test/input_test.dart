@@ -19,10 +19,7 @@ void main() {
       host(
         Div(
           style: Style(
-            vars: {
-              M2InputThemeData: M2InputThemeData(filled: true),
-              M2ButtonThemeData: M2ButtonThemeData(blockHeight: 52),
-            },
+            vars: {M2InputThemeData: M2InputThemeData(filled: true), Tokens.button: ButtonThemeData(blockHeight: 52)},
           ),
           child: M2Input(
             focusNode: focus,

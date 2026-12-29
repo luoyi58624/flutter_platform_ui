@@ -50,7 +50,7 @@ void main() {
       final elevated = find.byWidgetPredicate((w) => w is M2Button && w.child == 'Elevated');
       final original = t.element(elevated);
       Color primary() => Div.of(t.element(elevated)).primary;
-      double rounded() => M2ButtonThemeData.of(t.element(elevated)).rounded!;
+      double rounded() => Div.of(t.element(elevated)).getVar<ButtonThemeData>(Tokens.button)!.rounded!;
       final initial = primary();
       expect(rounded(), 6);
       final rect = t.getRect(preview);

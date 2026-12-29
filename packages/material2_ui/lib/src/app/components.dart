@@ -1,12 +1,12 @@
-import 'package:core_widgets/base_widgets.dart' show Form, FormItem;
+import 'package:core_widgets/base_widgets.dart' show ButtonThemeData, Form, FormItem;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 
+import '../commons/color.dart';
 import '../components/basic/icon.dart';
 import '../selection/menus.dart';
-import '../theme.dart';
 
 /// 安装品牌配色、图标和选区工具栏。滚动条与刷新器继续按当前平台选择。
 class M2Components extends Components {
@@ -17,7 +17,46 @@ class M2Components extends Components {
   static const localizationsDelegates = GlobalMaterialLocalizations.delegates;
 
   @override
-  Style get style => super.style.merge(M2Theme.style);
+  Style get style => _style;
+
+  static final _style = const Components().style.merge(
+    Style(
+      vars: {
+        Tokens.textColor: Color(0xff242424),
+        // 无投影的平面卡片也要能与页面底色区分。
+        Tokens.bgColor: Color(0xfff5f5f5),
+        Tokens.cardColor: Color(0xffffffff),
+        Tokens.button: const ButtonThemeData(
+          height: 36,
+          blockHeight: 44,
+          rounded: 6,
+          fontSize: 14,
+          bgColor: .new(0xffeeeeee),
+          borderWidth: 1,
+        ),
+        ThemeType.primary: Color(0xff6200ee),
+        ThemeType.secondary: Color(0xff6200ee),
+        ThemeType.success: M2Colors.green,
+        ThemeType.info: M2Colors.grey,
+        ThemeType.warning: M2Colors.orange,
+        ThemeType.error: Color(0xffb00020),
+      },
+      onDark: Style(
+        vars: {
+          Tokens.textColor: Color(0xfff5f5f5),
+          Tokens.bgColor: Color(0xff181818),
+          Tokens.cardColor: Color(0xff252525),
+          Tokens.button: const ButtonThemeData(bgColor: .new(0xff414141)),
+          ThemeType.primary: M2Colors.purple,
+          ThemeType.secondary: Color(0xff887eb5),
+          ThemeType.success: Color(0xff589477),
+          ThemeType.info: Color(0xff6489af),
+          ThemeType.warning: Color(0xffb58b51),
+          ThemeType.error: Color(0xffb96874),
+        },
+      ),
+    ),
+  );
 
   @override
   PlatformIcons get icons => const M2PlatformIcons();

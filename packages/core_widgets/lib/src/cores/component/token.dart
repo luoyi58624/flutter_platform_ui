@@ -36,7 +36,7 @@ class Tokens {
   /// 当前容器的文本色，未指定时跟随 [textColor]。
   static const currentColor = #currentColor;
 
-  /// 按钮的公共尺寸与排版，值为 `ButtonThemeData` 或具体品牌的子类。
+  /// 按钮和按钮组的公共尺寸、排版、背景与描边，值为 `ButtonThemeData`。
   static const button = #button;
 
   /// 是否移除单选框、复选框和开关的额外点击留白（[bool]，默认 false）。

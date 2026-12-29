@@ -3,7 +3,6 @@ import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 
 import '../../commons/ripple.dart';
 import '../../commons/shadow.dart';
-import '../../theme.dart';
 
 /// Material 2 选区工具条。只提供外观与平台策略，命令、选区和浮层均由基础组件管理。
 class const M2FloatingToolbar({
@@ -20,7 +19,7 @@ class const M2FloatingToolbar({
   final Style? actionStyle,
 }) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => M2Theme.withDefaults(context, (context) {
+  Widget build(BuildContext context) {
     final vars = Div.of(context);
     final dark = vars.isDark;
     final ink = dark ? Color(0xffe8eaed) : Color(0xff222222);
@@ -80,5 +79,5 @@ class const M2FloatingToolbar({
         ),
       ),
     );
-  });
+  }
 }

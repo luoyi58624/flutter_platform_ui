@@ -75,7 +75,14 @@ void main() {
     }
 
     final light = await show(.light);
-    expect(palette, (ink, icon, page, M2Theme.style.vars![Tokens.cardColor], const Color(0xff123456), true));
+    expect(palette, (
+      ink,
+      icon,
+      page,
+      const M2Components().style.vars![Tokens.cardColor],
+      const Color(0xff123456),
+      true,
+    ));
     expect((light.textStyle.color, light.inheritedBox.iconColor, light.box.bgColor), (ink, icon, page));
     expect((selection.backgroundColor, selection.color), (highlight, const Color(0xffffffff)));
 
@@ -86,7 +93,7 @@ void main() {
       const Color(0xfff1f2f3),
       darkPage,
       const Color(0xff555555),
-      M2Theme.style.onDark!.vars![ThemeType.primary],
+      const M2Components().style.onDark!.vars![ThemeType.primary],
       true,
     ));
     expect(
@@ -111,7 +118,7 @@ void main() {
               expect(theme.currentBgColor, local);
               expect(theme.textColor, const Color(0xff242424));
               expect(theme.iconColor, const Color(0xff242424));
-              expect(theme.bgColor, M2Theme.style.vars![Tokens.bgColor]);
+              expect(theme.bgColor, const M2Components().style.vars![Tokens.bgColor]);
               return const SizedBox.shrink();
             },
           ),

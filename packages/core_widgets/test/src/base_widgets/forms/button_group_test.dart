@@ -44,12 +44,16 @@ void main() {
     final natural = tester.getSize(row('A')).height;
     final focus = tester.widget<Div>(row('A')).focusNode;
     for (final height in [48.0, 56.0]) {
-      await tester.pumpWidget(scene(.new(height: height, rounded: 12, fontSize: 17, iconSize: 22)));
+      await tester.pumpWidget(
+        scene(.new(height: height, rounded: 12, fontSize: 17, iconSize: 22, bgColor: .new(0xffeeeeee), borderWidth: 2)),
+      );
       expect(tester.getSize(row('A')).height, height);
       expect(tester.getSize(find.byType(Button)).height, height);
       final outer = tester.renderObject<RenderDiv>(find.byWidget(group)).committedResolvedStyle.box;
       expect(outer.borderRadius, BorderRadius.circular(12));
       final first = tester.renderObject<RenderDiv>(row('A')).committedResolvedStyle;
+      expect(first.box.bgColor, const Color(0xffeeeeee));
+      expect(first.box.border!.borderTop.borderWidth, 2);
       expect(first.textStyle.fontSize, 17);
       expect(first.inheritedBox.iconSize, 22);
       expect(tester.renderObject<RenderDiv>(row('B')).committedResolvedStyle.textStyle.fontSize, 13);

@@ -4,7 +4,6 @@ import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useMemoized;
 import 'package:material_ui/material_ui.dart' show Icons;
 
 import '../../commons/ripple.dart';
-import '../../theme.dart';
 import 'choice_content.dart';
 
 /// Material 2 单选项。放在 [RadioGroup] 内时以 [value]（缺省为 [label]）作为业务值。
@@ -75,38 +74,36 @@ class M2Radio<T> extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final marker = useMemoized(GlobalKey.new);
-    return M2Theme.withDefaults(context, (context) {
-      final theme = Div.of(context);
-      final choice = value ?? label;
-      final group = isToggle ? null : RadioGroup.maybeOf(context, option: choice);
-      return Radio(
-        grouped: group != null,
-        value: isToggle
-            ? value as bool?
-            : group == null
-            ? null
-            : group.modelValue == choice,
-        modelValue: modelValue as ValueNotifier<bool>?,
-        toggleable: isToggle || group?.widget.required != true,
-        disabled: disabled,
-        focusNode: focusNode,
-        style: ChoiceContent.surface(context, disabled: disabled, theme: theme.getVar<Style>(M2Radio), style: style),
-        onChanged: (checked) {
-          if (isToggle) {
-            onChanged?.call(checked as T);
-          } else if (group == null) {
-            if (checked) onChanged?.call(choice as T);
-          } else {
-            final selecting = group.modelValue != choice;
-            group.modelValue = choice;
-            if (selecting) onChanged?.call(choice as T);
-          }
-        },
-        itemBuilder: (item) =>
-            item.withRipple(indicator: marker, color: theme.secondary, opacity: .12, hoverOpacity: .08),
-        builder: (context) => _content(context, marker),
-      );
-    });
+    final theme = Div.of(context);
+    final choice = value ?? label;
+    final group = isToggle ? null : RadioGroup.maybeOf(context, option: choice);
+    return Radio(
+      grouped: group != null,
+      value: isToggle
+          ? value as bool?
+          : group == null
+          ? null
+          : group.modelValue == choice,
+      modelValue: modelValue as ValueNotifier<bool>?,
+      toggleable: isToggle || group?.widget.required != true,
+      disabled: disabled,
+      focusNode: focusNode,
+      style: ChoiceContent.surface(context, disabled: disabled, theme: theme.getVar<Style>(M2Radio), style: style),
+      onChanged: (checked) {
+        if (isToggle) {
+          onChanged?.call(checked as T);
+        } else if (group == null) {
+          if (checked) onChanged?.call(choice as T);
+        } else {
+          final selecting = group.modelValue != choice;
+          group.modelValue = choice;
+          if (selecting) onChanged?.call(choice as T);
+        }
+      },
+      itemBuilder: (item) =>
+          item.withRipple(indicator: marker, color: theme.secondary, opacity: .12, hoverOpacity: .08),
+      builder: (context) => _content(context, marker),
+    );
   }
 
   /// 标记跟随基础控件的状态；文字点击时波纹中心仍锚定这里。

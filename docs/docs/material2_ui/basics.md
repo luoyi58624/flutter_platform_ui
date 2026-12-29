@@ -20,12 +20,17 @@
 
 ## 局部主题色
 
-切换 **Lake → Clay → Plum**，观察两颗按钮和一组单选按钮。外层只注入一份 `Tokens.button: M2ButtonThemeData(...)`：
+切换 **Lake → Clay → Plum**，观察两颗按钮和一组单选按钮。外层只注入一份 `Tokens.button: ButtonThemeData(...)`：
 
 - `Button`、`M2Button` 和 `M2ButtonGroup` 一起从 36 增高到 52，圆角从 4 变到 26。
-- 只有 M2 描边按钮和按钮组使用 `borderWidth`。观察 **One / Two** 的外框和中间分隔线，宽度一起从 1 变到 3，只有整组的外角变圆。
+- 左边的基础按钮同时使用 `bgColor`、`borderWidth` 和 `borderColor`。右边的 M2 平面按钮用同样的底色，但不画边框。
+- **One / Two** 是描边按钮组，外框和中间分隔线的宽度一起从 1 变到 3，只有整组的外角变圆。
 
-先选 **Two**，再切换开关或点任一独立按钮移除主题。主色和选中项不变，基础按钮按内容自然布局，M2 按钮和按钮组回到默认的 36 高、6 圆角。
+默认值就在 `M2Components.style` 的 `vars` 中。用 `ComponentProvider.of(context).style` 查看组件预设；用 `Div.of(context).getVar<ButtonThemeData>(Tokens.button)` 查看应用明暗模式和局部覆盖后的值。
+
+先选 **Two**，再切换开关或点任一独立按钮移除局部主题。主色和选中项不变，两个按钮都恢复浅灰底，按钮和按钮组都回到默认的 36 高、6 圆角。
+
+浅色模式下，默认投影和平面按钮的背景是 `#EEEEEE`。填充色依次优先使用 `style.bgColor`、`type` 对应的语义色和按钮主题的 `bgColor`。描边和文字按钮默认透明。禁用色根据按钮主题的底色计算，不跟随页面或卡片。
 
 一组按钮共用的值放在上层 `Div` 的 `vars` 里。只想改一颗按钮，直接写它的 `style`，例如 `style: .new(borderRadius: .circular(8))`。按钮自己的 `vars` 传给后代，不参与自身取值。
 

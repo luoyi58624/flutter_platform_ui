@@ -8,7 +8,10 @@ Widget _host(Widget child, {bool reduced = false}) => MediaQuery(
   data: MediaQueryData(disableAnimations: reduced),
   child: Directionality(
     textDirection: .ltr,
-    child: Center(child: child),
+    child: ComponentProvider(
+      components: const M2Components(),
+      child: Center(child: child),
+    ),
   ),
 );
 
@@ -332,8 +335,8 @@ void main() {
           ThemeModeProvider(
             data: ThemeModeData(brightness: dark ? .dark : .light),
             child: ComponentProvider(
-              components: const Components(),
-              style: M2Theme.style.merge(const .new(vars: {Tokens.button: ButtonThemeData(height: 48, rounded: 10)})),
+              components: const M2Components(),
+              style: const .new(vars: {Tokens.button: ButtonThemeData(height: 48, rounded: 10)}),
               child: const M2Button(
                 type: .primary,
                 style: .new(borderRadius: .all(.circular(4))),

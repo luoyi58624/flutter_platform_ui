@@ -1,7 +1,5 @@
 import 'package:material2_ui/src/core.dart';
 
-import '../../theme.dart';
-
 /// Material 2 进度条。动画和边界处理复用 [Progress]，默认使用主色。
 class M2Progress extends StatelessWidget {
   const M2Progress({
@@ -68,7 +66,7 @@ class M2Progress extends StatelessWidget {
   final ProgressShape shape;
 
   @override
-  Widget build(BuildContext context) => M2Theme.withDefaults(context, (context) {
+  Widget build(BuildContext context) {
     final theme = Div.of(context);
     final ink = color ?? theme.primary;
     final total = max.isFinite && max > 0 ? max : 100.0;
@@ -93,5 +91,5 @@ class M2Progress extends StatelessWidget {
         contentBuilder: contentBuilder,
       ),
     );
-  });
+  }
 }

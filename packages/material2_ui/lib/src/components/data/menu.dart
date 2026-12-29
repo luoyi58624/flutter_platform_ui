@@ -5,8 +5,6 @@ import 'package:material_ui/material_ui.dart' show Icons;
 
 import '../../commons/contrast.dart';
 import '../../commons/shadow.dart';
-import '../../theme.dart';
-import '../basic/icon.dart';
 import 'menu_item.dart';
 
 /// 菜单面板的颜色、圆角与海拔，未配置字段沿用祖先。
@@ -87,7 +85,7 @@ class const M2Menu({
     List<MenuItem>? items,
   }) {
     final vars = Div.of(context);
-    final icons = M2PlatformIcons.resolve(context);
+    final icons = ComponentProvider.of(context).icons;
     final check = icons.check;
     final config = (vars.getVar<MenuStyle>(M2Menu) ?? const MenuStyle()).merge(style);
     final local = config.style?.resolveEnvironment(context);
@@ -164,21 +162,18 @@ class const M2Menu({
   }
 
   @override
-  Widget build(BuildContext context) => M2Theme.withDefaults(
-    context,
-    (_) => LayoutBuilder(
-      builder: (context, box) => Menu(
-        items: items,
-        style: _resolve(context, style, themeData, availableWidth: box.maxWidth, items: items),
-        itemStyleBuilder: M2MenuItem.styleFor,
-        itemBuilder: M2MenuItem.decorate,
-        backIcon: M2PlatformIcons.resolve(context).back,
-        hoverIntent: hoverIntent,
-        onClose: onClose,
-        viewportPadding: viewportPadding,
-        autofocus: autofocus,
-        onUnhandledKey: onUnhandledKey,
-      ),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) => Menu(
+      items: items,
+      style: _resolve(context, style, themeData, availableWidth: box.maxWidth, items: items),
+      itemStyleBuilder: M2MenuItem.styleFor,
+      itemBuilder: M2MenuItem.decorate,
+      backIcon: ComponentProvider.of(context).icons.back,
+      hoverIntent: hoverIntent,
+      onClose: onClose,
+      viewportPadding: viewportPadding,
+      autofocus: autofocus,
+      onUnhandledKey: onUnhandledKey,
     ),
   );
 }

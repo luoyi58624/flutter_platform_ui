@@ -5,7 +5,6 @@ import 'package:core_widgets/base_widgets.dart' show Dialog;
 
 import '../../commons/contrast.dart';
 import '../../commons/shadow.dart';
-import '../../theme.dart';
 
 /// 对话框的底色、正文色、圆角和海拔；非空字段覆盖祖先配置。
 @immutable
@@ -108,9 +107,7 @@ class const M2Dialog({
   }
 
   @override
-  Widget build(BuildContext context) => M2Theme.withDefaults(context, _buildPanel);
-
-  Widget _buildPanel(BuildContext context) {
+  Widget build(BuildContext context) {
     final vars = Div.of(context);
     final local = (vars.getVar<Style>(M2Dialog)?.merge(style) ?? style)?.resolveEnvironment(context);
     final theme = M2DialogThemeData(rounded: 4, elevation: 24)

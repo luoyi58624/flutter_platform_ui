@@ -3,7 +3,6 @@ import 'package:core_widgets/base_widgets.dart' show Drawer, DrawerScrollMode;
 
 import '../../commons/contrast.dart';
 import '../../commons/shadow.dart';
-import '../../theme.dart';
 
 /// 抽屉底色、文字与海拔。尺寸和形状直接使用 Style。
 @immutable
@@ -69,7 +68,7 @@ abstract final class M2Drawer {
     Color modalColor,
   ) {
     final vars = Div.maybeOf(context);
-    final defaults = M2Theme.style.resolveEnvironment(context).vars!;
+    final defaults = ComponentProvider.of(context).style.resolveEnvironment(context).vars!;
     final local = style?.resolveEnvironment(context);
     final localTheme = local?.vars?[M2DrawerThemeData] as M2DrawerThemeData?;
     final config = M2DrawerThemeData(elevation: 16)

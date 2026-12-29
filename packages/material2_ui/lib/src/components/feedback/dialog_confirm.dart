@@ -93,7 +93,9 @@ class const M2DialogConfirm({
         // 月历、时钟等自管滚动的选择面板有自己的网格遍历顺序，不把其操作提前排到正文之前。
         final panel = title == null && child is Scroll;
         final compact = !panel && box.maxHeight < 176;
-        final theme = M2ButtonThemeData.of(context, style?.vars);
+        final theme = Div.of(context)
+            .getVar<ButtonThemeData>(Tokens.button)!
+            .merge(style?.vars?[Tokens.button] as ButtonThemeData?);
         // 原版 36 高按钮上下各留 8；其中各 6 给热区，剩余各 2 才是外边距。
         // 键盘挤到只剩一行时，滚动视口还须容纳 3 像素的焦点轮廓。
         final inset = compact ? 4.0 : 8 - (48 - theme.height!).clamp(0.0, 12.0) / 2;

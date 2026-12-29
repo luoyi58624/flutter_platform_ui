@@ -6,12 +6,18 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material2_ui/material2_ui.dart';
 
-import '../../../support/el_test_app.dart';
 import '../../../support/host.dart';
 
 void main() {
-  testWidgets('两种按钮共享 M2 主题的尺寸和圆角，只有 M2 消费描边', (tester) async {
-    const theme = M2ButtonThemeData(height: 48, rounded: 12, iconSize: 22, borderWidth: 3);
+  testWidgets('基础按钮与 M2 共用背景和描边，文字按钮和额外热区不重复着色', (tester) async {
+    const theme = ButtonThemeData(
+      height: 48,
+      rounded: 12,
+      iconSize: 22,
+      bgColor: .new(0xff243654),
+      borderWidth: 3,
+      borderColor: .new(0xff713580),
+    );
     await tester.pumpWidget(
       M2TestHost.build(
         Div(
@@ -21,25 +27,87 @@ void main() {
             children: [
               const Button(child: '基础').withRipple(),
               const M2Button(variant: .outline, child: '描边'),
+              const M2Button(variant: .flat, child: '平面'),
+              const M2Button(variant: .text, child: '文字'),
+              const M2Button(minTapHeight: 64, child: '加高'),
             ],
           ),
         ),
       ),
     );
     final buttons = find.byType(Button);
-    expect(buttons, findsNWidgets(2));
-    final scope = Div.of(tester.element(buttons.first));
-    expect(scope.getVar<ButtonThemeData>(Tokens.button), same(theme));
-    for (final button in [buttons.first, buttons.last]) {
+    expect(buttons, findsNWidgets(5));
+    final context = tester.element(buttons.first);
+    final defaults = ComponentProvider.of(context).style.vars![Tokens.button] as ButtonThemeData;
+    expect(defaults.bgColor, const Color(0xffeeeeee));
+    expect(Div.of(context).getVar<ButtonThemeData>(Tokens.button), defaults.merge(theme));
+    for (final button in [buttons.first, buttons.at(1)]) {
       expect(tester.getSize(button).height, 48);
       expect(tester.renderObject<RenderDiv>(button).committedResolvedStyle.inheritedBox.iconSize, 22);
     }
-    final basic = tester.renderObject<RenderDiv>(buttons.first).committedResolvedStyle.box;
-    final brand = tester.renderObject<RenderDiv>(buttons.last).committedResolvedStyle.box;
+    ResolvedBox box(int i) => tester.renderObject<RenderDiv>(buttons.at(i)).committedResolvedStyle.box;
+    final basic = box(0);
+    final brand = box(1);
     expect(basic.borderRadius, BorderRadius.circular(12));
-    expect(basic.border, isNull);
+    expect(basic.bgColor, theme.bgColor);
+    expect(basic.border!.borderTop.borderColor, theme.borderColor);
+    expect(basic.border!.borderTop.borderWidth, 3);
     expect(brand.borderRadius, basic.borderRadius);
-    expect(brand.border!.borderTop.borderWidth, 3);
+    expect(brand.border, basic.border);
+    expect(brand.bgColor?.a, 0);
+    expect(box(2).bgColor, theme.bgColor);
+    expect(box(2).border, isNull);
+    expect(tester.widget<Button>(buttons.at(2)).style!.color, M2Colors.white);
+    expect(box(3).bgColor?.a, 0);
+    expect(box(3).border, isNull);
+    expect(tester.getSize(buttons.last).height, 64);
+    expect(box(4).bgColor, isNull);
+    expect(box(4).border, isNull);
+  });
+
+  testWidgets('默认按钮背景独立于容器，禁用配色只由按钮主题的底色派生', (tester) async {
+    for (final (mode, bg, fill, inactive, ink) in const <(Brightness, Color?, int, int, int)>[
+      (.light, null, 0xffeeeeee, 0xffe0e0e0, 0xffa6a6a6),
+      (.dark, null, 0xff414141, 0xff3b3b3b, 0xff8a8a8a),
+      (.dark, .new(0xffc8c8c8), 0xffc8c8c8, 0xffbcbcbc, 0xff8c8c8c),
+    ]) {
+      await tester.pumpWidget(
+        M2TestHost.build(
+          Div(
+            style: .new(
+              vars: {
+                Tokens.currentBgColor: const Color(0xff303030),
+                if (bg != null) Tokens.button: ButtonThemeData(bgColor: bg),
+              },
+            ),
+            child: const Column(
+              mainAxisSize: .min,
+              children: [
+                M2Button(child: '默认'),
+                M2Button(variant: .flat, child: '平面'),
+                M2Button(type: .success, child: '成功'),
+                M2Button(
+                  type: .primary,
+                  disabled: true,
+                  style: .new(bgColor: .new(0xff0000ff)),
+                  child: '禁用',
+                ),
+              ],
+            ),
+          ),
+          brightness: mode,
+        ),
+      );
+      await tester.pumpAndSettle();
+      final buttons = find.byType(Button);
+      for (final button in [buttons.first, buttons.at(1)]) {
+        expect(tester.widget<Button>(button).style!.bgColor, Color(fill));
+      }
+      expect(tester.widget<Button>(buttons.at(2)).style!.bgColor, Div.of(tester.element(buttons.at(2))).success);
+      final disabled = tester.renderObject<RenderDiv>(buttons.last).committedResolvedStyle;
+      expect(disabled.box.bgColor, Color(inactive));
+      expect(disabled.textStyle.color, Color(ink));
+    }
   });
 
   testWidgets('明暗主题的 success 投影和平面按钮在常态、悬停和按下时均保留白色前景', (tester) async {
@@ -120,14 +188,12 @@ void main() {
     addTearDown(focus.dispose);
     const background = Color(0xff2861dd);
     await tester.pumpWidget(
-      ElTestApp(
-        home: Center(
-          child: M2Button(
-            focusNode: focus,
-            style: const Style(bgColor: background),
-            onTap: (_) {},
-            child: '保存',
-          ),
+      M2TestHost.build(
+        M2Button(
+          focusNode: focus,
+          style: const .new(bgColor: background),
+          onTap: (_) {},
+          child: '保存',
         ),
       ),
     );

@@ -85,10 +85,19 @@ void main() {
 
   testWidgets('按钮只消费上层主题，自身变量传给后代，显式样式优先', (tester) async {
     const label = Div(child: '正文');
+    const theme = ButtonThemeData(
+      height: 50,
+      blockHeight: 60,
+      rounded: 12,
+      iconSize: 22,
+      bgColor: .new(0xffeeeeee),
+      borderWidth: 3,
+      borderColor: .new(0xff006b79),
+    );
     await tester.pumpWidget(
       buttons(
         const Div(
-          style: .new(vars: {Tokens.button: ButtonThemeData(height: 50, blockHeight: 60, rounded: 12, iconSize: 22)}),
+          style: .new(vars: {Tokens.button: theme}),
           child: Column(
             mainAxisSize: .min,
             children: [
@@ -97,7 +106,9 @@ void main() {
                 style: .new(vars: {Tokens.button: ButtonThemeData(rounded: 0)}),
                 child: label,
               ),
-              Button(style: .new(height: 24, borderRadius: .all(.circular(3)))),
+              Button(
+                style: .new(height: 24, borderRadius: .all(.circular(3)), bgColor: .new(0xff112233), border: .all()),
+              ),
             ],
           ),
         ),
@@ -107,10 +118,22 @@ void main() {
     final second = tester.element<ButtonElement>(buttonSurface.last).currentStyle;
     expect(tester.getSize(buttonSurface.first).height, 60);
     expect(first.box.borderRadius, BorderRadius.circular(12));
+    expect(first.box.bgColor, theme.bgColor);
+    expect(first.box.border!.borderTop.borderWidth, 3);
+    expect(first.box.border!.borderTop.borderColor, theme.borderColor);
     expect(Div.of(tester.element(find.byWidget(label))).getVar<ButtonThemeData>(Tokens.button)?.rounded, 0);
     expect(first.inheritedBox.iconSize, 22);
     expect(tester.getSize(buttonSurface.last).height, 24);
     expect(second.box.borderRadius, BorderRadius.circular(3));
+    expect(second.box.bgColor, const Color(0xff112233));
+    expect(second.box.border, const Border.all());
+  });
+
+  test('主题只传边色时默认 1 像素，显式零宽可清除描边', () {
+    const theme = ButtonThemeData(borderColor: .new(0xff123456));
+    expect(theme.border!.borderTop.borderWidth, 1);
+    expect(theme.merge(const .new(borderWidth: 0)).border, isNull);
+    expect(theme.copyWith(borderColor: null).border, isNull);
   });
 
   testWidgets('首挂和换配置只读取一次声明，只换主题时复用事件与读屏回调', (tester) async {

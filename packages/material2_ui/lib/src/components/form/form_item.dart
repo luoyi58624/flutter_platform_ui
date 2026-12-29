@@ -1,7 +1,6 @@
 import 'package:material2_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show Form, FormLabelPosition, FormItem;
 
-import '../../theme.dart';
 import 'input_appearance.dart';
 
 /// 表单项的共享密度。只调整间距与字号，不参与校验和字段注册。
@@ -64,7 +63,7 @@ class M2FormItem extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => M2Theme.withDefaults(context, (context) {
+  Widget build(BuildContext context) {
     final vars = Div.of(context);
     final local = style?.resolveEnvironment(context);
     final localTheme = local?.vars?[M2FormItemThemeData] as M2FormItemThemeData?;
@@ -99,5 +98,5 @@ class M2FormItem extends StatelessWidget {
       ).merge(errorStyle),
       child: child,
     );
-  });
+  }
 }

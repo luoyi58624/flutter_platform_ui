@@ -12,9 +12,11 @@ void main() {
 
   Widget host(Widget child) => Directionality(
     textDirection: .ltr,
-    child: Div(
-      style: const Style(alignment: .topLeft, padding: .all(24)),
-      child: child,
+    child: Material2Root(
+      child: Div(
+        style: const .new(alignment: .topLeft, padding: .all(24)),
+        child: child,
+      ),
     ),
   );
 

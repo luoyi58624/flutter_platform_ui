@@ -2,7 +2,6 @@ import 'package:material2_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show PopupMenu, PopupMenuItemsBuilder;
 
 import '../../commons/shadow.dart';
-import '../../theme.dart';
 import '../basic/card.dart';
 import '../data/list_tile.dart';
 import '../data/menu.dart';
@@ -42,38 +41,35 @@ class const M2PopupMenu({
   required final Widget child,
 }) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => M2Theme.withDefaults(
-    context,
-    (context) => PopupMenu(
-      popupKey: popupKey,
-      placement: placement,
-      overlapTarget: overlapTarget,
-      viewportPadding: viewportPadding,
-      spacing: spacing,
-      triggers: triggers,
-      onOpenChanged: onOpenChanged,
-      transition: transition,
-      popupBuilder: popupBuilder ?? (builder == null ? null : _card),
-      builder: builder == null
-          ? null
-          : (context) => Div(
-              style: .new(vars: {M2ListTile: Div.of(context).menuTileStyle}),
-              child: Builder(builder: builder!),
-            ),
-      menus: menus,
-      getMenus: getMenus,
-      menuBuilder:
-          menuBuilder ??
-          (context, items) => M2Menu.popup(
-            context,
-            items: items,
-            style: style,
-            themeData: themeData,
-            hoverIntent: hoverIntent,
-            viewportPadding: viewportPadding,
+  Widget build(BuildContext context) => PopupMenu(
+    popupKey: popupKey,
+    placement: placement,
+    overlapTarget: overlapTarget,
+    viewportPadding: viewportPadding,
+    spacing: spacing,
+    triggers: triggers,
+    onOpenChanged: onOpenChanged,
+    transition: transition,
+    popupBuilder: popupBuilder ?? (builder == null ? null : _card),
+    builder: builder == null
+        ? null
+        : (context) => Div(
+            style: .new(vars: {M2ListTile: Div.of(context).menuTileStyle}),
+            child: Builder(builder: builder!),
           ),
-      child: child,
-    ),
+    menus: menus,
+    getMenus: getMenus,
+    menuBuilder:
+        menuBuilder ??
+        (context, items) => M2Menu.popup(
+          context,
+          items: items,
+          style: style,
+          themeData: themeData,
+          hoverIntent: hoverIntent,
+          viewportPadding: viewportPadding,
+        ),
+    child: child,
   );
 
   /// 外壳跟随整体缩放，内容淡入由基础 PopupMenu 单独处理。

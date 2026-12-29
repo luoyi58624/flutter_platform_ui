@@ -77,7 +77,7 @@ void main() {
     final context = await mount(tester);
     final result = M2DialogConfirm.show(
       context,
-      style: const Style(vars: {M2ButtonThemeData: M2ButtonThemeData(height: 60)}),
+      style: const .new(vars: {Tokens.button: ButtonThemeData(height: 60)}),
       child: '是否继续？',
     );
     await tester.pumpAndSettle();

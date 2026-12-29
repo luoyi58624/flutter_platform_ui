@@ -57,7 +57,7 @@ class ButtonGroup<T> extends StatelessWidget {
     this.autofocus = false,
     this.style,
     this.semantics,
-    this.resolveButtonTheme = ButtonThemeData.maybeOf,
+    this.inheritTheme = true,
     this.itemStyle,
     this.itemStyleBuilder,
     this.itemBuilder,
@@ -86,7 +86,7 @@ class ButtonGroup<T> extends StatelessWidget {
     this.autofocus = false,
     this.style,
     this.semantics,
-    this.resolveButtonTheme = ButtonThemeData.maybeOf,
+    this.inheritTheme = true,
     this.itemStyle,
     this.itemStyleBuilder,
     this.itemBuilder,
@@ -113,7 +113,7 @@ class ButtonGroup<T> extends StatelessWidget {
     this.autofocus = false,
     this.style,
     this.semantics,
-    this.resolveButtonTheme = ButtonThemeData.maybeOf,
+    this.inheritTheme = true,
     this.itemStyle,
     this.itemStyleBuilder,
     this.itemBuilder,
@@ -175,8 +175,8 @@ class ButtonGroup<T> extends StatelessWidget {
   /// 分组容器语义；默认保留各项独立节点，页签等组合组件可指定容器角色。
   final Semantics? semantics;
 
-  /// 每组只读取一次按钮主题。页签等只复用交互的控件传 null，保留自己的外观。
-  final ButtonThemeData? Function(BuildContext context)? resolveButtonTheme;
+  /// 是否读取 [Tokens.button]。页签等只复用交互的控件可保留自己的外观。
+  final bool inheritTheme;
 
   /// 每项共享样式，优先于 itemStyleBuilder，低于各项 style。
   final Style? itemStyle;

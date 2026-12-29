@@ -2,7 +2,6 @@ import 'package:material2_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show Tooltip;
 
 import '../../commons/contrast.dart';
-import '../../theme.dart';
 
 /// 普通提示默认无箭头；滑块数值提示读取同一配置但默认带箭头。
 @immutable
@@ -57,7 +56,7 @@ class M2Tooltip extends StatelessWidget {
   final PopupTransition? transition;
 
   @override
-  Widget build(BuildContext context) => M2Theme.withDefaults(context, (context) {
+  Widget build(BuildContext context) {
     final theme = Div.of(context);
     final showArrow = arrow ?? theme.getVar<M2TooltipThemeData>(M2TooltipThemeData)?.arrow ?? false;
     // 局部主题可只改底色；亮暗对比使用最终合成底色，不沿用默认深灰气泡的白字。
@@ -95,7 +94,7 @@ class M2Tooltip extends StatelessWidget {
       ).merge(local),
       child: child,
     );
-  });
+  }
 }
 
 /// 提示只做淡入淡出，不介入定位和长按计时。
