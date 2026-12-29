@@ -394,8 +394,8 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
   }
 
   void _resetViewport() {
-    _resetEvents(_main);
-    _resetEvents(_cross);
+    _finishBeforeRebind(_main);
+    if (_cross case final p?) _finishBeforeRebind(p);
     _main.range = null;
     _cross?.range = null;
     stop();
@@ -405,8 +405,8 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
   }
 
   /// 装饰器可以不重建 Scroll 就撤下视口；同帧已换上新窗口时不能清掉新尺寸。
-  void _onCustomUnmount() {
-    if (mounted && widget.viewportBuilder != null && _viewKey.currentContext == null) _resetViewport();
+  void _onViewportUnmount() {
+    if (mounted && _viewKey.currentContext == null) _resetViewport();
   }
 
   @override
@@ -543,6 +543,7 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
     final ViewportConfig config = (
       axisDirection: axisDirection,
       state: this,
+      onUnmount: widget.builder == null ? null : _onViewportUnmount,
       crossAxis: cross?.axis,
       clipBehavior: widget.clipBehavior,
       dragDevices: devices,
@@ -553,7 +554,6 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
         config: config,
         refresh: refresh,
         onReplace: _resetViewport,
-        onUnmount: _onCustomUnmount,
         child: build(context, this),
       );
     } else if (widget.child case final child?) {

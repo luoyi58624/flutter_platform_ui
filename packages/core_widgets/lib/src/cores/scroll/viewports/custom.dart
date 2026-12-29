@@ -2,25 +2,13 @@ part of '../viewport.dart';
 
 /// 自定义正文保留普通盒约束，不接入混排索引，位移由正文自身投影。
 final class CustomViewport extends _BoxViewport {
-  CustomViewport({
-    super.key,
-    required super.config,
-    required this.onReplace,
-    required this.onUnmount,
-    required Widget child,
-    Widget? refresh,
-  }) : super(children: [child, ?refresh]);
+  CustomViewport({super.key, required super.config, required this.onReplace, required Widget child, Widget? refresh})
+    : super(children: [child, ?refresh]);
 
-  final VoidCallback onReplace, onUnmount;
+  final VoidCallback onReplace;
 
   @override
   RenderCustomViewport createRenderObject(BuildContext context) => .new(this);
-
-  /// GlobalKey 移接时也会 detach，只有永久卸载才需要宿主复核窗口是否消失。
-  @override
-  void didUnmountRenderObject(RenderCustomViewport renderObject) {
-    WidgetsBinding.instance.addPostFrameCallback((_) => onUnmount());
-  }
 }
 
 /// 仅提供宿主能力与刷新占位。正文可以在不触发布局祖先的情况下独立重排。
