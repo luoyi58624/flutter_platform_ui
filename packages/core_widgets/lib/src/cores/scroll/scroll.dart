@@ -119,7 +119,7 @@ class Scroll extends StatefulWidget {
     this.semanticChildCount,
     this.hitTestBehavior = .opaque,
   }) : child = null,
-       viewportBuilder = null,
+       viewportBuilder = _virtualViewport,
        assert(initialPixels > double.negativeInfinity && initialPixels < double.infinity),
        assert(onRefresh == null || !reverse, '反向列表不支持下拉刷新'),
        assert(semanticChildCount == null || semanticChildCount >= 0);
@@ -150,7 +150,7 @@ class Scroll extends StatefulWidget {
     this.restorationId,
     this.semanticChildCount,
     this.hitTestBehavior = .opaque,
-  }) : viewportBuilder = null,
+  }) : viewportBuilder = _singleViewport,
        children = const [],
        spacing = 0,
        paintOrder = .lastIsTop,
@@ -162,7 +162,7 @@ class Scroll extends StatefulWidget {
   /// 自行根据实时偏移排列和绘制正文；滚动宿主不再替它平移内容。
   const Scroll.viewport({
     super.key,
-    required Widget Function(BuildContext context, ScrollState state) this.viewportBuilder,
+    required this.viewportBuilder,
     this.builder,
     this.initialPixels = 0,
     this.keepOffset = true,
@@ -196,10 +196,39 @@ class Scroll extends StatefulWidget {
   /// 仅 [Scroll.single] 的普通正文。
   final Widget? child;
 
-  /// 仅 [Scroll.viewport] 的正文构建器。在本层状态下构建，不按滚动帧重新执行。
-  final Widget Function(BuildContext context, ScrollState state)? viewportBuilder;
+  /// 本层的视口构建器，不按滚动帧重新执行。默认构造和 [Scroll.single] 分别传入
+  /// 混排与单盒视口；[Scroll.viewport] 接收业务正文，由宿主提供尺寸提交边界。
+  final Widget Function(BuildContext context, ScrollState state) viewportBuilder;
 
-  bool get _mixed => child == null && viewportBuilder == null;
+  static Widget _virtualViewport(BuildContext context, ScrollState state) {
+    final view = state.widget;
+    final spacing = view.children.length > 1 ? view.spacing : 0.0;
+    if (!spacing.isFinite || spacing < 0) {
+      throw ArgumentError.value(spacing, 'spacing', '列表间距必须非负且有限');
+    }
+    return VirtualViewport(
+      config: state._viewportConfig,
+      refresh: state._indicator,
+      segments: view.children,
+      padding: view.padding.resolve(Directionality.maybeOf(context)),
+      spacing: spacing,
+      paintOrder: view.paintOrder,
+    );
+  }
+
+  static Widget _singleViewport(BuildContext context, ScrollState state) => SingleViewport(
+    config: state._viewportConfig,
+    refresh: state._indicator,
+    padding: state.widget.padding.resolve(Directionality.maybeOf(context)),
+    child: state.widget.child!,
+  );
+
+  // 仅用于识别宿主边界。自定义回调重建时不能把新闭包当作换窗。
+  Type get _viewportType => viewportBuilder == _virtualViewport
+      ? VirtualViewport
+      : viewportBuilder == _singleViewport
+      ? SingleViewport
+      : CustomViewport;
 
   /// 默认构造按主轴排列的普通项和虚拟段。其他构造为空列表。
   final List<Widget> children;

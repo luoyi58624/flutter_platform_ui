@@ -244,7 +244,7 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
     if (box == null || !box.attached) return .value();
     // 两轴只向上查一次；自定义固定区必须与正文共用 SDK 窗口，不能借用外层的行程。
     final host = context.findRenderObject();
-    final customFrame = widget.viewportBuilder != null && widget.builder != null;
+    final customFrame = widget.builder != null && widget._viewportType == CustomViewport;
     RenderAbstractViewport? main, other;
     for (var p = box.parent; p != null && p != host; p = p.parent) {
       if (p is ScrollViewport) {
@@ -268,8 +268,7 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
     return first == null ? second : Future.wait([first, second]).then((_) {});
   }
 
-  RenderVirtualItems? _list(Key? key) =>
-      mounted && widget._mixed ? VirtualViewport.findList(_viewportRenderObject, key) : null;
+  RenderVirtualItems? _list(Key? key) => mounted ? VirtualViewport.findList(_viewportRenderObject, key) : null;
 
   /// 本层是否有唯一匹配的按需列表。多列表时需传入 VirtualList 自身的 key。
   bool hasList({Key? listKey}) => _list(listKey) != null;
@@ -412,9 +411,7 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
   @override
   void didUpdateWidget(Scroll oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget._mixed != widget._mixed || (oldWidget.child == null) != (widget.child == null)) {
-      _resetViewport();
-    }
+    if (oldWidget._viewportType != widget._viewportType) _resetViewport();
   }
 
   bool _free = false;
@@ -455,7 +452,7 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
     return Div(
       focusNode: widget.primary == true ? (_keyboard ??= FocusNode()) : null,
       event: _event(devices),
-      child: Builder(builder: (context) => _buildViewport(context, devices)),
+      child: Builder(builder: _buildViewport),
     );
   }
 
@@ -519,58 +516,44 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
     if (_cross != null) _flush(_cross!, activityOnly);
   }
 
-  Widget _buildViewport(BuildContext context, Set<PointerDeviceKind> devices) {
+  ViewportConfig get _viewportConfig => (
+    axisDirection: axisDirection,
+    state: this,
+    onUnmount: widget.builder == null ? null : _onViewportUnmount,
+    crossAxis: _cross?.axis,
+    clipBehavior: widget.clipBehavior,
+    dragDevices: _behavior.dragDevices,
+    hitTestBehavior: widget.hitTestBehavior,
+  );
+
+  Widget? get _indicator => _refresh == null ? null : _ScrollRefresh(motion: _refresh!);
+
+  Widget _buildViewport(BuildContext context) {
     final components = ComponentProvider.of(context);
     final cross = _cross;
     final bar = widget.scrollbar ?? components.scrollbarBuilder(context);
     final effect = widget.overscrollBuilder ?? components.overscrollBuilder;
-    if (widget.children.length > 1 && (!widget.spacing.isFinite || widget.spacing < 0)) {
-      throw ArgumentError.value(widget.spacing, 'spacing', '列表间距必须非负且有限');
-    }
     // 请求、动画属于滚动状态。不同布局各挂载自己的指示器，不移接旧渲染节点。
-    Widget? refresh;
     if (widget.onRefresh case final callback?) {
       final refresher = widget.refresher ?? components.refresherBuilder(context);
       final motion = _refresh ??= _RefreshMotion(this, refresher, callback);
       motion.update(refresher, callback);
-      refresh = _ScrollRefresh(motion: motion);
     } else {
       _refresh?.dispose();
       _refresh = null;
     }
-    final Widget viewport;
-    final padding = widget.padding.resolve(Directionality.maybeOf(context));
-    final ViewportConfig config = (
-      axisDirection: axisDirection,
-      state: this,
-      onUnmount: widget.builder == null ? null : _onViewportUnmount,
-      crossAxis: cross?.axis,
-      clipBehavior: widget.clipBehavior,
-      dragDevices: devices,
-      hitTestBehavior: widget.hitTestBehavior,
-    );
-    if (widget.viewportBuilder case final build?) {
+    var viewport = widget.viewportBuilder(context, this);
+    if (widget._viewportType == CustomViewport) {
       viewport = CustomViewport(
-        config: config,
-        refresh: refresh,
+        config: _viewportConfig,
+        refresh: _indicator,
         onReplace: _resetViewport,
-        child: build(context, this),
-      );
-    } else if (widget.child case final child?) {
-      viewport = SingleViewport(config: config, refresh: refresh, padding: padding, child: child);
-    } else {
-      viewport = VirtualViewport(
-        config: config,
-        refresh: refresh,
-        segments: widget.children,
-        padding: padding,
-        spacing: widget.children.length > 1 ? widget.spacing : 0,
-        paintOrder: widget.paintOrder,
+        child: viewport,
       );
     }
     // 两轴共用实际裁剪窗口；builder 的固定留白不参与显露距离，仍由外层宿主接收输入。
     Widget body = KeyedSubtree(key: _viewKey, child: viewport);
-    if (cross != null) body = ScrollAxisPort(config: config, child: body);
+    if (cross != null) body = ScrollAxisPort(config: _viewportConfig, child: body);
     Widget content = widget.builder?.call(context, body) ?? body;
     if (cross != null) content = _decorateOverscroll(cross, effect, content);
     content = _decorateOverscroll(_main, effect, content);
