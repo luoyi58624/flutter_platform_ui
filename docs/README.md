@@ -21,7 +21,7 @@ npm --prefix docs run docs:dev
 | --- | --- |
 | `dart analyze lib test tool` | 检查预览、测试和文档工具 |
 | `flutter test --no-pub` | 运行预览交互回归 |
-| `flutter run` | 打开示例目录，点一个名称只运行这个示例。加 `--route /divPosition` 可直达对齐示例 |
+| `flutter run` | 打开示例目录。底栏切换 Core、Material 2、iOS 和 Windows；按主题展开卡片，或在当前平台搜索标题、分组和预览 ID。加 `--route /divPosition` 可直达对齐示例 |
 | `dart run tool/previews.dart --check` | 检查示例目录、代码分组、源码区段和示例用语 |
 | `dart run tool/previews.dart --write` | 由注解更新独立 Flutter 目录 |
 | `npm --prefix docs run docs:build` | 检查目录，编译 Flutter Web 预览和 VitePress |
@@ -33,7 +33,7 @@ npm --prefix docs run docs:dev
 
 1. 在 [lib/examples](lib/examples) 相应目录编写示例，直接在同一文件里用 `@Preview` 标记公开、无必填参数的顶级函数，复用所属包的应用环境。函数名是 Markdown 引用的 ID，整个目录内不能重名。一个文件可以包含[多个入口](lib/examples/scroll/performance.dart)。预览标题、界面、代码和源码注释都用英文，避免 Flutter Web 为示例额外加载中文字体。
 2. 在对应页面写一个标题、简短的中文操作提示和下面的预览块，直接引用实际运行的源码。`base_widgets` 先放无样式用法，再放定制样式。新增页面时同步 [catalog.ts](docs/.vitepress/catalog.ts)，顶栏、侧栏和包内搜索共用这份目录。
-3. 网页通过 [pubspec.yaml](pubspec.yaml) 的 `el_docs.entry: lib/examples` 递归发现入口，不需要集中注册。新增、移动或修改预览注解后，在 `docs/` 执行 `dart run tool/previews.dart --write` 同步独立 Flutter 目录，再用 `dart run tool/previews.dart --check` 核对页面引用。补充 [交互测试](test/examples_test.dart)，并验证 [窄屏预览](test/widget_test.dart)。
+3. 网页通过 [pubspec.yaml](pubspec.yaml) 的 `el_docs.entry: lib/examples` 递归发现入口，不需要集中注册。独立 Flutter 目录按注解的 `group` 区分平台，按 Markdown 页面归入主题卡片。增删或修改预览、移动页面引用后，在 `docs/` 执行 `dart run tool/previews.dart --write` 同步目录，再用 `dart run tool/previews.dart --check` 核对页面引用。补充 [交互测试](test/examples_test.dart)，并验证 [窄屏预览](test/widget_test.dart)。
 
 例如在 [switch_track.dart](lib/examples/base_widgets/switch_track.dart) 中，与示例组件一起声明：
 
