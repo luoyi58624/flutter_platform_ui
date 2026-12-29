@@ -53,7 +53,7 @@ DocsSelection(
 
 ## 配置交互
 
-文档根直接接收手势参数。长按可以选词或选段，触摸与鼠标可以使用不同的滚动曲线。
+文档根直接接收手势参数。编辑器与文档选区共用默认起拖距离、长按后的滚动激活距离和边缘感应带。长按可以选词或选段，触摸与鼠标可以使用不同的滚动曲线。
 
 ```dart
 DocsSelection(
@@ -67,10 +67,10 @@ DocsSelection(
 
 | 参数 | 默认行为 |
 | --- | --- |
-| `dragThreshold`、`longPressDelay` | 鼠标移动 4 个逻辑像素后起拖。iOS 长按 500 ms，其他平台 400 ms |
-| `longPressSelection`、`longPressAutoScrollThreshold` | 按词选择。文档长按后移动 100 个逻辑像素才启用边缘滚动 |
+| `dragThreshold`、`longPressDelay` | 鼠标移动超过 4 个逻辑像素后起拖。iOS 长按 500 ms，其他平台 400 ms |
+| `longPressSelection`、`longPressAutoScrollThreshold` | 按词选择。长按后从按下点移动满 100 个逻辑像素才启用边缘滚动 |
 | `touchAutoScroll`、`mouseAutoScroll` | 纵向感应带为触摸 100、鼠标 20，横向均为 40。可用 `SelectionAutoScrollConfig` 自定义 |
-| `verticalAutoScrollBeltExtent`、`horizontalAutoScrollBeltExtent` | 单独覆盖某一轴的感应距离，设为 0 时指针越界才起滚。编辑器纵向默认 0 |
+| `verticalAutoScrollBeltExtent`、`horizontalAutoScrollBeltExtent` | 单独覆盖某一轴的感应距离，设为 0 时指针越界才起滚 |
 | `clearOnTapOutside`、`clearOnEsc` | 默认允许点按外部或按 Esc 清空 |
 | `showHandles`、`showToolbar`、`showMagnifier`、`contextMenuEnabled` | 允许相应反馈。Web 不挂载触摸浮层 |
 

@@ -61,9 +61,9 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
   @protected
   TextInputConfiguration? get inputConfiguration => widget.inputConfiguration;
 
-  /// 纵向拖动自动滚动感应带，0 表示从视口边缘启动。
+  /// 纵向拖选的自动滚动感应带。默认沿用文档选区按设备区分的距离，覆写为 0 时仅越界起滚。
   @protected
-  double get verticalAutoScrollBeltExtent => 0;
+  double? get verticalAutoScrollBeltExtent => null;
 
   /// 横向拖动自动滚动感应带。
   @protected

@@ -77,11 +77,11 @@ class const SelectionMenuRequest({
 /// 按下时冻结本轮交互参数。外观和可见性独立更新。
 @immutable
 class const SelectionSessionPolicy({
-  final double dragThreshold = 4,
+  final double dragThreshold = defaultDragThreshold,
   final double? tapCancelDistance,
   final Duration longPressDelay = touchLongPressDelay,
   final LongPressSelection longPressSelection = .word,
-  final double longPressAutoScrollThreshold = 100,
+  final double longPressAutoScrollThreshold = defaultLongPressAutoScrollThreshold,
   final bool clearOnTapOutside = true,
   final bool clearOnEsc = true,
   final bool longPressHaptics = false,
@@ -92,9 +92,15 @@ class const SelectionSessionPolicy({
   final bool placeCaretOutsideRangeOnMouseDown = false,
   final bool touchCaretDrag = false,
   final Set<PointerDeviceKind>? precisePointerKinds,
-  final SelectionAutoScrollConfig touchAutoScroll = SelectionAutoScrollConfig.touch,
+  final SelectionAutoScrollConfig touchAutoScroll = .touch,
   final SelectionAutoScrollConfig? mouseAutoScroll,
 }) {
+  /// 文档和编辑器共用的精确指针起拖距离，单位为逻辑像素。
+  static const double defaultDragThreshold = 4;
+
+  /// 长按后从按下点移动满此距离才允许边缘滚动，单位为逻辑像素。
+  static const double defaultLongPressAutoScrollThreshold = 100;
+
   bool matches(SelectionSessionPolicy other) =>
       dragThreshold == other.dragThreshold &&
       tapCancelDistance == other.tapCancelDistance &&
