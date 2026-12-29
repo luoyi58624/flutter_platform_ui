@@ -1,4 +1,4 @@
-import 'package:core_widgets/cores.dart' show Div, Text;
+import 'package:core_widgets/cores.dart' show ComponentProvider, Div, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 
 import '../components.dart';
@@ -162,7 +162,7 @@ class _ColorState extends State<WinColorPicker> {
   @override
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
-    final english = WinComponents.of(context).labels == .english;
+    final english = (ComponentProvider.of(context) as WinComponents).labels == .english;
     return Column(
       crossAxisAlignment: .start,
       mainAxisSize: .min,

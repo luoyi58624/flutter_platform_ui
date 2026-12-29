@@ -135,19 +135,17 @@ void main() {
   }, variant: TargetPlatformVariant.only(.windows));
 
   testWidgets('单个容器可覆盖滚动条；编辑器只在外层安装一次，关闭时双轴均不安装', (tester) async {
-    Future<void> mount(Widget child) => tester.pumpWidget(
+    Future<void> mount(Widget child, {Components components = const M2Components()}) => tester.pumpWidget(
       WidgetsApp(
-        color: const Color(0xffffffff),
-        builder: (_, _) => ComponentProvider(components: const M2Components(), child: child),
+        color: const .new(0xffffffff),
+        builder: (_, _) => ComponentProvider(components: components, child: child),
       ),
     );
     await mount(const Scroll(scrollbar: NoScrollbar(), children: [SizedBox(height: 1000)]));
     expect(bars, findsNothing);
     await mount(
-      const ComponentProvider(
-        components: _ReaderComponents(),
-        child: Scroll(scrollbar: M2Scrollbar(), children: <Widget>[]),
-      ),
+      const Scroll(scrollbar: M2Scrollbar(), children: <Widget>[]),
+      components: const _ReaderComponents(),
     );
     expect(bars, findsOneWidget);
     await mount(const Editable(initialText: 'one\ntwo'));

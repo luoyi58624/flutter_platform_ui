@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:core_widgets/base_widgets.dart' show Input, InputState;
-import 'package:core_widgets/cores.dart' show EditableDocument, EditableEdit, EditableSpanBuilder;
+import 'package:core_widgets/cores.dart' show ComponentProvider, EditableDocument, EditableEdit, EditableSpanBuilder;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:flutter/foundation.dart' show listEquals;
@@ -71,7 +71,7 @@ class _DocumentState extends InputState {
   @override
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
-    _caret = WinComponents.of(context).caretStyle;
+    _caret = (ComponentProvider.of(context) as WinComponents).caretStyle;
     _paper = Style(
       fontSize: 16,
       lineHeight: 1.25,

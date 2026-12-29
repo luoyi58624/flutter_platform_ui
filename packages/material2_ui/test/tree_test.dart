@@ -329,7 +329,7 @@ void main() {
     }
   });
 
-  testWidgets('一个键盘焦点支持 RTL 展开、跳过禁用项和单次激活；自定义图标由最近预设接管', (tester) async {
+  testWidgets('一个键盘焦点支持 RTL 展开、跳过禁用项和单次激活；使用应用预设的自定义图标', (tester) async {
     final focus = FocusNode();
     final data = TreeController(
       focusNode: focus,
@@ -353,20 +353,18 @@ void main() {
     final calls = <String>[];
     await tester.pumpWidget(
       M2TestHost.build(
-        ComponentProvider(
-          components: const _TreeComponents(),
-          child: SizedBox(
-            width: 260,
-            child: M2Tree(
-              controller: data,
-              event: TreeEvent(
-                onSelected: (node) => calls.add('select ${node.value}'),
-                onExpansionChanged: (node, open) => calls.add('expand $open'),
-                onNodeTap: (node) => calls.add('tap ${node.value}'),
-              ),
+        SizedBox(
+          width: 260,
+          child: M2Tree(
+            controller: data,
+            event: TreeEvent(
+              onSelected: (node) => calls.add('select ${node.value}'),
+              onExpansionChanged: (node, open) => calls.add('expand $open'),
+              onNodeTap: (node) => calls.add('tap ${node.value}'),
             ),
           ),
         ),
+        components: const TestIconPreset(_TreeIcons()),
         direction: .rtl,
       ),
     );
@@ -393,13 +391,6 @@ void main() {
     expect(focus.hasPrimaryFocus, isTrue);
     expect(tester.takeException(), isNull);
   });
-}
-
-class _TreeComponents extends M2Components {
-  const _TreeComponents();
-
-  @override
-  PlatformIcons get icons => const _TreeIcons();
 }
 
 class _TreeIcons extends M2PlatformIcons {

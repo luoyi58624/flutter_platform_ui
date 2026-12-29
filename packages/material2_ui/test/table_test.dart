@@ -346,24 +346,22 @@ void main() {
     expect(text('关于成员'), findsOneWidget);
   });
 
-  testWidgets('切换核心和 M2 预设时排序标记跟随最近的图标集', (tester) async {
+  testWidgets('应用切换平台和 M2 图标集时排序标记跟随更新', (tester) async {
     final data = controller()..sort('name');
     addTearDown(() async {
       await tester.pumpWidget(Div());
       data.dispose();
     });
-    for (final preset in [const Components(), const M2Components()]) {
+    for (final icons in [PlatformIcons.current, const M2PlatformIcons()]) {
       await tester.pumpWidget(
         M2TestHost.build(
-          ComponentProvider(
-            components: preset,
-            child: SizedBox(width: 240, child: M2Table(controller: data)),
-          ),
+          SizedBox(width: 240, child: M2Table(controller: data)),
+          components: TestIconPreset(icons),
         ),
       );
       final table = tester.widget<Table>(find.byType(Table));
-      expect(table.icons?.ascending, preset.icons.sortAscending);
-      expect(mark(Icons.arrow_upward), preset is M2Components ? findsOneWidget : findsNothing);
+      expect(table.icons?.ascending, icons.sortAscending);
+      expect(mark(Icons.arrow_upward), icons is M2PlatformIcons ? findsOneWidget : findsNothing);
     }
   });
 

@@ -4,16 +4,10 @@ import 'package:core_widgets/style.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/el_test_app.dart';
 import '../support/selection.dart';
 
 const _textStyle = Style(fontSize: 20, lineHeight: 1, fontFamily: 'Ahem');
-
-Widget _app(Widget child) => WidgetsApp(
-  color: const Color(0xFFFFFFFF),
-  pageRouteBuilder: <T>(settings, builder) =>
-      PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-  home: child,
-);
 
 void main() {
   testWidgets('切到源码保留示例状态，源码选中后清除旧范围和工具条', (tester) async {
@@ -37,34 +31,32 @@ void main() {
     final exampleDocument = find.byKey(exampleKey, skipOffstage: false);
     final toolbar = find.byKey(probeToolbarKey);
     await tester.pumpWidget(
-      _app(
-        Div(
+      ElTestApp(
+        selectionStyle: SelectionProbeControls(),
+        home: Div(
           style: Style(alignment: Alignment.center),
           child: Div(
             style: Style(width: 320, height: 180),
-            child: withSelectionProbe(
-              SelectionProbeControls(),
-              ValueListenableBuilder<bool>(
-                valueListenable: showSource,
-                builder: (context, sourceVisible, child) => Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    Visibility(visible: !sourceVisible, maintainState: true, child: child!),
-                    if (sourceVisible)
-                      DocsSelection(
-                        controller: source,
-                        child: Div(key: sourceTextKey, style: _textStyle, child: 'return 42;'),
-                      ),
-                  ],
-                ),
-                child: DocsSelection(
-                  key: exampleKey,
-                  controller: example,
-                  onSelectionChanged: changes.add,
-                  child: const Div(
-                    style: Style(alignment: Alignment.topLeft),
-                    child: Div(key: exampleTextKey, style: _textStyle, child: 'example text'),
-                  ),
+            child: ValueListenableBuilder<bool>(
+              valueListenable: showSource,
+              builder: (context, sourceVisible, child) => Stack(
+                fit: .expand,
+                children: [
+                  Visibility(visible: !sourceVisible, maintainState: true, child: child!),
+                  if (sourceVisible)
+                    DocsSelection(
+                      controller: source,
+                      child: Div(key: sourceTextKey, style: _textStyle, child: 'return 42;'),
+                    ),
+                ],
+              ),
+              child: DocsSelection(
+                key: exampleKey,
+                controller: example,
+                onSelectionChanged: changes.add,
+                child: const Div(
+                  style: .new(alignment: .topLeft),
+                  child: Div(key: exampleTextKey, style: _textStyle, child: 'example text'),
                 ),
               ),
             ),

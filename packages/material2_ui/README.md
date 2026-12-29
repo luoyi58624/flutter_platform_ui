@@ -81,45 +81,29 @@ M2MoreButton(
 ## 预设与选区
 
 - 在应用入口用 `ComponentProvider` 安装 `const M2Components()`。默认样式来自 `M2Components.style`，应用级覆盖写在 `ComponentProvider.style`。
-- 覆写 `M2Components.icons` 可替换子树的平台图标。只改变局部变量时，用 `Div(style: .new(vars: ...), child: ...)`，不必重新安装预设。
+- 自定义应用图标时，继承 `M2Components` 并覆写 `icons`，在入口安装这份预设。只改局部变量用 `Div.style.vars`。重新挂载 `ComponentProvider` 会替换整套预设，不会与祖先的 `components` 合并。
 - `M2Switch.tile(title: '接收通知', subtitle: '关闭后保留偏好', modelValue: notifications)` 将整行作为一个开关。标题、说明和滑块共用焦点与读屏操作；只有滑块区接受横拖。若同一行还需要独立按钮，使用 `M2ListTile` 和单独的 `M2Switch`，不要在整行开关上再包点击事件。
 - `M2Components.selectionStyle` 默认使用 `M2SelectionStyle`。右键菜单、手柄定位和放大镜沿用核心；浮动工具栏追加分享、打开链接和系统文本处理。表单错误显示在正文下方时，默认水滴绕尖端收小，不移动原有拖动区域，也不改变 iOS 选区杆或自定义手柄。`MaterialSelectionMenus.items(context, state)` 提供同步命令，`toolbarWith(state, builder: ...)` 保留工具条本地化、系统动作和定位。也可以直接返回自己的 Widget，见[选区协议](../core_widgets/lib/src/cores/selection/README.md#定制文档与编辑器的选区浮层)。
 - 定制句柄时，覆写选区样式的 `handleBuilder`，也可以直接复用 `buildAndroidHandle` 或 `buildIosHandle`。定制放大镜时，覆写 `magnifierSize` 或 `magnifierBuilder`。`MaterialMenuStyle` 是核心 `PlatformMenuStyle` 的兼容别名。
 
 系统分享、打开外部链接和 Android 文本处理只在本层发起；可用性取决于目标平台与宿主插件。
 
-## 局部关闭可选能力
+## 单独关闭放大镜和滚动条
+
+给控件传参数即可，不必更换应用预设。例如，下面只关闭这份文档的放大镜和所在列表的滚动条：
 
 ```dart
-import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/cores.dart' show DocsSelection, NoScrollbar;
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart';
 import 'package:material2_ui/material2_ui.dart';
 
-class ReaderStyle extends M2SelectionStyle {
-  const ReaderStyle();
-
-  @override
-  SelectionMagnifierBuilder? get magnifierBuilder => null;
-}
-
-class ReaderComponents extends M2Components {
-  const ReaderComponents();
-
-  @override
-  SelectionStyle get selectionStyle => const ReaderStyle();
-
-  @override
-  ScrollbarBuilder get scrollbarBuilder => (_) => const NoScrollbar();
-}
-
-Widget reader(Widget child) => ComponentProvider(
-  components: const ReaderComponents(),
-  child: child,
+Widget reader(Widget child) => Scroll(
+  scrollbar: const NoScrollbar(),
+  children: [DocsSelection(showMagnifier: false, child: child)],
 );
 ```
 
-这样只关闭该子树的放大镜和默认滚动条，其他实现不变。`M2Scrollbar` 是核心 `Scrollbar` 的别名，默认跟随子树明暗主题。
+`M2Scrollbar` 是核心 `Scrollbar` 的别名，默认跟随明暗主题。
 
 ## 滚动条与下拉刷新
 

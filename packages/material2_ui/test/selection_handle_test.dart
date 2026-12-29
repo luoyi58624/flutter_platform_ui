@@ -131,17 +131,15 @@ void main() {
     }, variant: TargetPlatformVariant.only(.android));
   }
 
-  Widget field({M2Components components = const M2Components()}) => M2TestHost.build(
-    ComponentProvider(
-      components: components,
-      child: const SizedBox(
-        width: 260,
-        child: M2FormItem(
-          error: message,
-          child: M2Input(value: 'abcd efgh'),
-        ),
+  Widget field({M2Components components = const .new()}) => M2TestHost.build(
+    const SizedBox(
+      width: 260,
+      child: M2FormItem(
+        error: message,
+        child: M2Input(value: 'abcd efgh'),
       ),
     ),
+    components: components,
   );
 
   testWidgets('长按选词时保留 iOS 杆柄原貌，Android 两个水滴分别绕尖端缩放', (tester) async {

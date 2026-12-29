@@ -137,7 +137,7 @@ void main() {
       expect(t.getSize(target).height, lessThan(height));
       await t.tap(at('win7'));
       await t.pumpAndSettle();
-      expect(WinComponents.of(t.element(target)).win7, isTrue);
+      expect((ComponentProvider.of(t.element(target)) as WinComponents).win7, isTrue);
       expect(text(t, 'status'), '季度汇报.pptx');
       await t.tap(at('search'));
       await t.pump();
@@ -146,7 +146,7 @@ void main() {
       expect(text(t, 'count'), '1 个项目');
       await t.tap(at('win10'));
       await t.pumpAndSettle();
-      expect(WinComponents.of(t.element(target)).win7, isFalse);
+      expect((ComponentProvider.of(t.element(target)) as WinComponents).win7, isFalse);
       expect(t.widget<WinInput>(at('search')).value, '汇报');
       await t.tap(at('dark'));
       await t.pumpAndSettle();
@@ -195,7 +195,7 @@ void main() {
       final key = await Evidence.mount(t, const ProjectExample(), const Size(360, 760), scale: 1.15);
       await t.tap(at('swap'));
       await t.pumpAndSettle();
-      expect(WinComponents.of(t.element(at('swap'))).win7, isTrue);
+      expect((ComponentProvider.of(t.element(at('swap'))) as WinComponents).win7, isTrue);
       await t.tap(at('new'));
       await t.pumpAndSettle();
       expect(find.byType(WinMenu), findsOneWidget);

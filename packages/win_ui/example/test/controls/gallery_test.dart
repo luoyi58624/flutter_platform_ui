@@ -583,8 +583,8 @@ void main() {
     await d.settle();
     final left = d.key('aero-mute');
     final right = d.key('ten-mute');
-    expect(WinComponents.of(t.element(left)).win7, isTrue);
-    expect(WinComponents.of(t.element(right)).win7, isFalse);
+    expect((ComponentProvider.of(t.element(left)) as WinComponents).win7, isTrue);
+    expect((ComponentProvider.of(t.element(right)) as WinComponents).win7, isFalse);
     await d.click(left);
     expect(t.widget<WinCheckbox>(right).value, isTrue);
     expect(t.widget<WinSlider>(d.key('ten-volume')).onChanged, isNull);

@@ -10,7 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../testing.dart';
 import '../../div/support/el_finders.dart' show ElTextFinders;
-import '../support/selection.dart' show mockClipboard, withSelectionProbe;
+import '../support/components.dart' show TestSelectionComponents;
+import '../support/selection.dart' show mockClipboard;
 
 MagnifierInfo _info({Offset gesture = const Offset(250, 310)}) => MagnifierInfo(
   globalGesturePosition: gesture,
@@ -78,7 +79,8 @@ Widget _document({SelectionStyle? style, Widget child = _content}) => WidgetsApp
     transitionDuration: Duration.zero,
     pageBuilder: (context, _, _) => builder(context),
   ),
-  home: withSelectionProbe(style, child),
+  builder: (_, navigator) => ComponentProvider(components: TestSelectionComponents(style), child: navigator!),
+  home: child,
 );
 
 const _content = Div(

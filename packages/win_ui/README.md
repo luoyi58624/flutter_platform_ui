@@ -4,17 +4,29 @@
 
 想直接上手：运行[桌面示例](example/README.md)，双击 **Windows 控件**，按 Ctrl+F 搜索中文标题或 `Win*` 类型名。目录中的示例各自开窗，能并排对照经典、设置和 Aero 样式。
 
+在应用入口安装一次 `WinComponents`。把 `ComponentProvider` 放在 `WidgetsApp.builder` 里、Navigator 上方，页面、菜单和弹窗就能读取同一套预设。
+
 ```dart
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:win_ui/win_ui.dart';
 
-Widget windowContent(bool useAero, Widget child) => ComponentProvider(
-  components: WinComponents(win7: useAero), // 默认为 false
-  child: child,
+Widget app(bool useAero, Widget home) => WidgetsApp(
+  color: const .new(0xff0078d4),
+  pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
+    settings: settings,
+    pageBuilder: (context, _, _) => builder(context),
+  ),
+  builder: (_, navigator) => ComponentProvider(
+    components: WinComponents(win7: useAero),
+    child: navigator!,
+  ),
+  home: home,
 );
 ```
 
-含弹层时，建议将预设放在 `WidgetsApp.builder`、Navigator 上方。明暗主题由外层 `ThemeModeProvider` 独立提供。改变预设不需要重建 Navigator，也不需要给输入框换 key。
+通过 `ComponentProvider.of(context) as WinComponents` 读取应用预设。明暗模式由外层 `ThemeModeProvider` 提供。切换 Aero 时更新入口的预设，不需要给输入框换 key。
+
+单个控件用 `style`，局部强调色用 `Div.style.vars`。只有像[同屏对照两套 Windows 风格](example/lib/src/controls/editing.dart)这样需要独立预设的场景才重新挂载；新的 `components` 不会和祖先合并。
 
 | 入口 | 用途 |
 | --- | --- |

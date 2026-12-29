@@ -111,7 +111,7 @@ class const ControlSample(
       '日期和时间',
       .calendar,
       '月历与时间选择器',
-      ['WinCalendar', 'WinDatePicker', 'WinTimePicker'],
+      ['WinCalendar', 'WinDatePicker', 'WinTimePicker', 'WinLabels'],
       DateSample(),
       size: .new(668, 478),
     ),

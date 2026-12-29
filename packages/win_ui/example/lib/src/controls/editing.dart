@@ -55,12 +55,13 @@ class _AppearanceState extends State<AppearanceSample> {
 
   Widget _panel(bool aero) {
     final modern = !aero && WinFluent.of(context);
-    final preset = WinComponents.of(context);
+    // 同屏对照两套完整预设；两边只共用桌面指定的强调色。
+    final preset = ComponentProvider.of(context) as WinComponents;
     final id = aero ? 'aero' : 'ten';
     return WinFluent(
       enabled: modern,
       child: ComponentProvider(
-        components: WinComponents(win7: aero, accent: preset.accent, caretStyle: preset.caretStyle),
+        components: WinComponents(win7: aero, accent: preset.accent),
         child: DemoGroup(
           aero
               ? 'Windows 7 · Aero'

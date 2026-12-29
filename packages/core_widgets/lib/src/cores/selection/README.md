@@ -115,7 +115,7 @@ final mirror = buildAndroidMagnifier(
 
 没有 Provider 时，`const Components()` 默认提供右键菜单、浮动工具栏、句柄和放大镜。`SelectionMenus.items(context, state)` 按宿主能力提供剪切、复制、粘贴和全选。右键菜单保留快捷键和禁用项，触屏工具栏只显示可执行的操作。
 
-在 `Components` 子类中覆写 `selectionStyle`，返回自定义样式。比如在阅读模式中仅保留标准菜单和工具栏：
+只改一份文档时，直接用 `DocsSelection(showHandles: false, showMagnifier: false, child: document)`。如果整个阅读应用只需要标准菜单和工具栏，可以在入口预设中覆写 `selectionStyle`：
 
 ```dart
 class ReadingStyle extends SelectionStyle {
@@ -134,14 +134,11 @@ class ReadingComponents extends Components {
   @override
   SelectionStyle get selectionStyle => const ReadingStyle();
 }
-
-final reader = ComponentProvider(
-  components: const ReadingComponents(),
-  child: document,
-);
 ```
 
-需要分享、打开链接和系统文本处理时，继承 `package:material2_ui/material2_ui.dart` 的 `M2SelectionStyle`。以下示例通过 `ComponentProvider(components: const AppComponents(), child: app)` 安装：
+在 `WidgetsApp.builder` 中用 `ComponentProvider(components: const ReadingComponents(), child: navigator!)` 安装一次。用品牌库时应继承该品牌的预设，而不是再包一层核心预设；`components` 不合并祖先配置。
+
+例如，使用 Material 2 的分享、打开链接和系统文本处理时，继承 `M2Components` 和 `M2SelectionStyle`，在应用入口安装 `const AppComponents()`：
 
 ```dart
 class AppComponents extends M2Components {

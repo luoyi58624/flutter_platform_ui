@@ -64,26 +64,17 @@ void main() {
   });
 
   testWidgets('修改插入光标预设保留输入焦点、草稿和组件自己的覆盖值', (t) async {
-    final preset = ValueNotifier(const CaretStyle(width: 2, color: Color(0xff0000ff)));
-    addTearDown(preset.dispose);
-    await t.pumpWidget(
-      WinStage.build(
-        ValueListenableBuilder(
-          valueListenable: preset,
-          builder: (_, v, child) => ComponentProvider(
-            components: WinComponents(caretStyle: v),
-            child: child!,
-          ),
-          child: const Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              WinInput(placeholder: '输入文字'),
-              WinInput(caretStyle: CaretStyle(width: 3)),
-            ],
-          ),
-        ),
+    Widget page(CaretStyle caret) => WinStage.build(
+      const Column(
+        mainAxisSize: .min,
+        children: [
+          WinInput(placeholder: '输入文字'),
+          WinInput(caretStyle: .new(width: 3)),
+        ],
       ),
+      components: .new(caretStyle: caret),
     );
+    await t.pumpWidget(page(const .new(width: 2, color: .new(0xff0000ff))));
     await t.pumpAndSettle();
     final field = find.byType(WinInput).first;
     final first = t.state<InputState>(field);
@@ -94,7 +85,7 @@ void main() {
     await t.pumpAndSettle();
     expect(first.caretGeometry.value?.width, 2);
     final focus = FocusManager.instance.primaryFocus;
-    preset.value = const CaretStyle(width: 6, color: Color(0xff00bb00));
+    await t.pumpWidget(page(const .new(width: 6, color: .new(0xff00bb00))));
     await t.pumpAndSettle();
     expect(first.caretGeometry.value?.width, 6);
     expect(t.state<InputState>(field), same(first));

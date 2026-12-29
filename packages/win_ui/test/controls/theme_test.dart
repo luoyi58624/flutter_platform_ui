@@ -15,20 +15,18 @@ void main() {
     final focus = FocusNode();
     addTearDown(focus.dispose);
     Widget page(Color accent, {bool animated = true, bool fluent = false}) => WinStage.build(
-      ComponentProvider(
-        components: WinComponents(accent: accent),
-        child: Column(
-          mainAxisSize: .min,
-          children: [
-            WinButton(focusNode: focus, primary: true, onTap: (_) {}, child: '保存'),
-            const WinButton(
-              primary: true,
-              style: .new(bgColor: .new(0xff5837b2)),
-              child: '局部',
-            ),
-          ],
-        ),
+      Column(
+        mainAxisSize: .min,
+        children: [
+          WinButton(focusNode: focus, primary: true, onTap: (_) {}, child: '保存'),
+          const WinButton(
+            primary: true,
+            style: .new(bgColor: .new(0xff5837b2)),
+            child: '局部',
+          ),
+        ],
       ),
+      components: .new(accent: accent),
       animations: animated,
       fluent: fluent,
     );
@@ -74,19 +72,17 @@ void main() {
     final reads = <WinComponents>[];
     final listener = Builder(
       builder: (context) {
-        reads.add(WinComponents.of(context));
+        reads.add(ComponentProvider.of(context) as WinComponents);
         return const SizedBox.shrink();
       },
     );
     Widget frame({bool aero = false, Color? accent, bool title = false, double cursor = 1}) => WinStage.build(
-      ComponentProvider(
-        components: WinComponents(
-          win7: aero,
-          accent: accent,
-          accentTitleBar: title,
-          caretStyle: .new(width: cursor),
-        ),
-        child: listener,
+      listener,
+      components: .new(
+        win7: aero,
+        accent: accent,
+        accentTitleBar: title,
+        caretStyle: .new(width: cursor),
       ),
     );
     await t.pumpWidget(frame());

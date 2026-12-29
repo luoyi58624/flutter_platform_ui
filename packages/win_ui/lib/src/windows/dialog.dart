@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:core_widgets/base_widgets.dart' as base show Dialog, InputState;
-import 'package:core_widgets/cores.dart' show Div, Scroll, Stack, Text;
+import 'package:core_widgets/cores.dart' show ComponentProvider, Div, Scroll, Stack, Text;
 import 'package:core_widgets/style.dart' show BoxShadow;
 import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:flutter/services.dart';
@@ -164,7 +164,7 @@ class _PromptState extends State<_Prompt> {
     if (input == null || input.isComposing || ModalRoute.isCurrentOf(context) == false) return;
     final text = input.text.trim();
     final error = text.isEmpty
-        ? (WinComponents.of(context).labels == .english ? 'Enter a value.' : '请输入有效内容。')
+        ? ((ComponentProvider.of(context) as WinComponents).labels == .english ? 'Enter a value.' : '请输入有效内容。')
         : widget.validate?.call(text);
     if (error == null) {
       Navigator.pop(context, text);
@@ -371,7 +371,7 @@ class _WinDialogState extends State<WinDialog> {
                       width: 46,
                       height: 30,
                       onPressed: widget.closeEnabled ? _close : null,
-                      tooltip: WinComponents.of(context).labels == .english ? 'Close' : '关闭',
+                      tooltip: (ComponentProvider.of(context) as WinComponents).labels == .english ? 'Close' : '关闭',
                       style: const .new(
                         onHover: .new(bgColor: .new(0xffe81123), color: .new(0xffffffff)),
                         onTap: .new(bgColor: .new(0xffc50f1f), color: .new(0xffffffff)),

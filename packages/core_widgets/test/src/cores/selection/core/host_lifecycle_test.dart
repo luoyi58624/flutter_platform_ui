@@ -11,7 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../testing.dart';
 import '../../div/support/el_finders.dart' show ElTextFinders;
-import '../support/selection.dart' show withSelectionProbe;
+import '../support/components.dart' show TestSelectionComponents;
 
 const _bodyKey = ValueKey<String>('host-test-body');
 
@@ -265,31 +265,29 @@ class _HarnessState extends State<_Harness> {
         settings: settings,
         pageBuilder: (context, animation, secondaryAnimation) => builder(context),
       ),
-      home: withSelectionProbe(
-        appearance,
-        Div(
-          style: Style(alignment: Alignment.topLeft),
-          child: SelectionHost(
-            session: session,
-            enabled: enabled,
-            visibility: (handles: true, magnifier: true, toolbar: true, contextMenu: contextMenuEnabled),
-            handleColor: const Color(0xFF0000FF),
-            actions: _actions,
-            actionsListenable: actionsChanged,
-            transitionListenable: widget.transition,
-            onContextMenuChanged: menuChanges.add,
-            onHandleExtentsChanged: extents.add,
-            child:
-                widget.body ??
-                Div(
-                  key: _bodyKey,
-                  style: const Style(width: 320, height: 200, bgColor: Color(0xFFFFFFFF)),
-                  event: session.events,
-                  child: const Div(
-                    style: Style(width: '100%', height: '100%'),
-                  ),
+      builder: (_, navigator) => ComponentProvider(components: TestSelectionComponents(appearance), child: navigator!),
+      home: Div(
+        style: const .new(alignment: .topLeft),
+        child: SelectionHost(
+          session: session,
+          enabled: enabled,
+          visibility: (handles: true, magnifier: true, toolbar: true, contextMenu: contextMenuEnabled),
+          handleColor: const .new(0xFF0000FF),
+          actions: _actions,
+          actionsListenable: actionsChanged,
+          transitionListenable: widget.transition,
+          onContextMenuChanged: menuChanges.add,
+          onHandleExtentsChanged: extents.add,
+          child:
+              widget.body ??
+              Div(
+                key: _bodyKey,
+                style: const .new(width: 320, height: 200, bgColor: .new(0xFFFFFFFF)),
+                event: session.events,
+                child: const Div(
+                  style: .new(width: '100%', height: '100%'),
                 ),
-          ),
+              ),
         ),
       ),
     );

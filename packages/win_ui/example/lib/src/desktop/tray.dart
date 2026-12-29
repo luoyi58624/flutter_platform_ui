@@ -518,7 +518,7 @@ class _TrayState extends State<TrayPanel> {
       data: ThemeModeData(brightness: prefs.useDarkShell ? .dark : .light),
       // 通知区域的音量、电源等是系统现代浮层，不沿用经典对话框的尖角滑块。
       child: WinFluent(
-        enabled: !WinComponents.of(context).win7,
+        enabled: !(ComponentProvider.of(context) as WinComponents).win7,
         child: WinFlyoutSurface(
           key: ValueKey('panel-${widget.type.name}'),
           dark: prefs.useDarkShell,

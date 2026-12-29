@@ -17,35 +17,27 @@ void main() {
     List<double>? second,
     bool tiny = false,
     bool monitor = false,
-  }) {
-    return Directionality(
-      textDirection: .ltr,
-      child: MediaQuery(
-        data: MediaQueryData(highContrast: contrast),
-        child: ThemeModeProvider(
-          data: const ThemeModeData(brightness: .light),
-          child: Center(
-            child: RepaintBoundary(
-              key: key,
-              child: SizedBox(
-                width: tiny ? .5 : 121,
-                height: tiny ? 1 : 61,
-                child: WinHistoryChart(
-                  samples: values,
-                  secondary: second,
-                  showGrid: monitor,
-                  darkGrid: monitor,
-                  color: monitor ? null : const Color(0xff0080c0),
-                  semanticLabel: 'CPU 使用率',
-                  phase: 3,
-                ),
-              ),
-            ),
+  }) => WinStage.build(
+    MediaQuery(
+      data: .new(highContrast: contrast),
+      child: RepaintBoundary(
+        key: key,
+        child: SizedBox(
+          height: tiny ? 1 : 61,
+          child: WinHistoryChart(
+            samples: values,
+            secondary: second,
+            showGrid: monitor,
+            darkGrid: monitor,
+            color: monitor ? null : const .new(0xff0080c0),
+            semanticLabel: 'CPU 使用率',
+            phase: 3,
           ),
         ),
       ),
-    );
-  }
+    ),
+    width: tiny ? .5 : 121,
+  );
 
   testWidgets('小数原点和跨屏缩放下，性能图四边和移动网格均为单物理像素', (t) async {
     const size = Size(240, 136);

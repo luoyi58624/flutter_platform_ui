@@ -2,6 +2,10 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:win_ui/win_ui.dart';
 
+import 'start.dart' show WinStartExample;
+
+void main() => runApp(const WinAppearanceExample());
+
 /// Switch between flat and Aero presets.
 class WinAppearanceExample extends HookWidget {
   const WinAppearanceExample({super.key});
@@ -11,8 +15,8 @@ class WinAppearanceExample extends HookWidget {
     // #region usage
     final aero = useState(false);
 
-    return ComponentProvider(
-      components: WinComponents(win7: aero.value, labels: .english),
+    return WinStartExample(
+      components: .new(win7: aero.value, labels: .english),
       child: Column(
         mainAxisSize: .min,
         spacing: 12,

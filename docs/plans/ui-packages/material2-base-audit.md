@@ -106,7 +106,7 @@ class BrandButton extends StatelessWidget {
 
 ## 应用验收：只依赖品牌入口
 
-以下片段放在已有 WidgetsApp 的页面内；`model` 由页面 State 长期持有，不在 build 中重建。若同时导入 Flutter 的 TableCell、TableRow 等同名类型，给品牌入口加别名。宿主应启用 `uses-material-design: true`。
+在 `WidgetsApp.builder` 中安装一次 `m2.ComponentProvider(components: const m2.M2Components(), child: navigator!)`。下面是页面内容；`model` 由页面 State 长期持有，不在 build 中重建。若同时导入 Flutter 的 TableCell、TableRow 等同名类型，给品牌入口加别名。宿主应启用 `uses-material-design: true`。
 
 ```dart
 import 'package:flutter/widgets.dart';
@@ -123,25 +123,22 @@ class _ProfileFormState extends State<ProfileForm> {
   final model = <String, dynamic>{'name': ''};
 
   @override
-  Widget build(BuildContext context) => m2.ComponentProvider(
-    components: const m2.M2Components(),
-    child: m2.M2Form(
-      model: model,
-      rules: const {
-        'name': [m2.RequiredFormRule(message: '请输入姓名')],
-      },
-      child: Builder(
-        builder: (context) => Column(
-          children: [
-            const m2.M2FormItem(prop: 'name', label: '姓名', child: m2.M2Input(clearable: true)),
-            m2.M2Button(
-              child: '保存',
-              onTap: (_) {
-                if (m2.M2Form.of(context).validate()) m2.M2Message.show(context, '已保存');
-              },
-            ),
-          ],
-        ),
+  Widget build(BuildContext context) => m2.M2Form(
+    model: model,
+    rules: const {
+      'name': [m2.RequiredFormRule(message: '请输入姓名')],
+    },
+    child: Builder(
+      builder: (context) => Column(
+        children: [
+          const m2.M2FormItem(prop: 'name', label: '姓名', child: m2.M2Input(clearable: true)),
+          m2.M2Button(
+            child: '保存',
+            onTap: (_) {
+              if (m2.M2Form.of(context).validate()) m2.M2Message.show(context, '已保存');
+            },
+          ),
+        ],
       ),
     ),
   );

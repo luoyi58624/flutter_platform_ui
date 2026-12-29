@@ -15,10 +15,10 @@ class ControlSkin {
   /// 每个读者仍须登记局部依赖。只复用读完之后的值，不能缓存某个祖先的 BuildContext。
   factory ControlSkin.of(BuildContext context) {
     final fluent = WinFluent.of(context);
-    final aero = !fluent && WinComponents.of(context).win7;
+    final aero = !fluent && (ComponentProvider.of(context) as WinComponents).win7;
     final dark = ThemeModeProvider.isDark(context);
     final contrast = MediaQuery.maybeHighContrastOf(context) ?? false;
-    final accent = Div.maybeOf(context)?.primary ?? const Color(0xff0078d4);
+    final accent = Div.of(context).primary;
     final mode = fluent
         ? 2
         : aero

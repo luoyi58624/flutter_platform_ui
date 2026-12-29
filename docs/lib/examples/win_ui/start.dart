@@ -8,7 +8,14 @@ void main() => runApp(const WinStartExample());
 
 /// Install the preset above routes and overlays.
 class WinStartExample extends StatelessWidget {
-  const WinStartExample({super.key, this.child = const _Counter()});
+  const WinStartExample({
+    super.key,
+    this.components = const .new(labels: .english),
+    this.child = const _Counter(),
+  });
+
+  /// The whole app, including its overlays, uses this preset.
+  final WinComponents components;
 
   /// Replace this child to run a different example.
   final Widget child;
@@ -25,7 +32,7 @@ class WinStartExample extends StatelessWidget {
     builder: (context, navigator) {
       final dark = ThemeModeProvider.isDark(context);
       return ComponentProvider(
-        components: const WinComponents(labels: .english),
+        components: components,
         child: Div(
           style: .new(
             bgColor: .new(dark ? 0xff202124 : 0xffffffff),

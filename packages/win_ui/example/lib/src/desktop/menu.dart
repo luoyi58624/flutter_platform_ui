@@ -4,7 +4,7 @@ import 'package:win_example/src/ui.dart';
 abstract final class ShellMenu {
   /// 资源管理器不列出剪切、复制、粘贴等组合键。只隐藏文字列，保留原快捷键与右侧展开留白。
   static MenuStyle? fileStyle(BuildContext context) =>
-      WinComponents.of(context).win7 || MediaQuery.highContrastOf(context)
+      (ComponentProvider.of(context) as WinComponents).win7 || MediaQuery.highContrastOf(context)
       ? null
       : .new(shortcutPolicy: .hidden, trailingGap: 57 - 1.5 / MediaQuery.devicePixelRatioOf(context));
 
@@ -31,7 +31,7 @@ class _ChoiceMark extends StatelessWidget {
       ),
     );
     // 外壳的单选符号比文件图标靠外三个物理像素；Aero 的选中框仍居中。
-    if (WinComponents.of(context).win7 || MediaQuery.highContrastOf(context)) return dot;
+    if ((ComponentProvider.of(context) as WinComponents).win7 || MediaQuery.highContrastOf(context)) return dot;
     final pixel = 1 / MediaQuery.devicePixelRatioOf(context);
     final offset = (Directionality.of(context) == .rtl ? 3 : -3) * pixel;
     return Div(

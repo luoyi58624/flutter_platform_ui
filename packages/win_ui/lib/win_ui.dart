@@ -1,4 +1,4 @@
-/// Windows controls. Install WinComponents at the root of a window or a subtree.
+/// Windows controls. Install WinComponents with ComponentProvider above the app navigator.
 library;
 
 export 'package:core_widgets/cores.dart'

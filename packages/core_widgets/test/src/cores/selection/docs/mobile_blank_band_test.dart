@@ -15,24 +15,22 @@ const _style = Style(fontSize: 20, lineHeight: 1, fontFamily: 'Ahem');
 const _platforms = TargetPlatformVariant({TargetPlatform.android, TargetPlatform.iOS});
 
 Widget _host(SelectionController controller) => ElTestApp(
+  selectionStyle: SelectionProbeControls(),
   home: Div(
     style: Style(alignment: Alignment.topLeft),
     child: Div(
       style: Style(padding: const EdgeInsets.all(80)),
-      child: withSelectionProbe(
-        SelectionProbeControls(),
-        DocsSelection(
-          controller: controller,
-          child: const Div(
-            style: Style(width: 360, height: 320),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Div(key: _top, style: _style, child: _upperText),
-                Div(style: Style(height: 80)),
-                Div(key: _bottom, style: _style, child: _lowerText),
-              ],
-            ),
+      child: DocsSelection(
+        controller: controller,
+        child: const Div(
+          style: .new(width: 360, height: 320),
+          child: Column(
+            crossAxisAlignment: .start,
+            children: [
+              Div(key: _top, style: _style, child: _upperText),
+              Div(style: .new(height: 80)),
+              Div(key: _bottom, style: _style, child: _lowerText),
+            ],
           ),
         ),
       ),

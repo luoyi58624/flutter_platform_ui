@@ -263,12 +263,9 @@ void main() {
           data: MediaQuery.of(context).applyDisplayCornerRadii(
             BorderRadius.only(bottomLeft: Radius.circular(80), bottomRight: Radius.circular(60)),
           ),
-          child: child!,
+          child: ComponentProvider(components: const M2Components(), child: child!),
         ),
-        home: ComponentProvider(
-          components: M2Components(),
-          child: SizedBox.expand(key: origin),
-        ),
+        home: SizedBox.expand(key: origin),
       ),
     );
     final notice = M2Message.show(origin.currentContext!, '底角', duration: Duration.zero);

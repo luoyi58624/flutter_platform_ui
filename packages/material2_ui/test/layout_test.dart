@@ -5,6 +5,8 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey, SystemUiOverlayS
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material2_ui/material2_ui.dart';
 
+import 'support/host.dart';
+
 class _NavigationIcons extends M2PlatformIcons {
   const _NavigationIcons();
 
@@ -13,13 +15,6 @@ class _NavigationIcons extends M2PlatformIcons {
 
   @override
   IconData get close => Icons.clear;
-}
-
-class _NavigationPreset extends M2Components {
-  const _NavigationPreset();
-
-  @override
-  PlatformIcons get icons => const _NavigationIcons();
 }
 
 void main() {
@@ -47,30 +42,26 @@ void main() {
 
   testWidgets('M2 顶栏提供返回与关闭图标，点击退出当前路由', (tester) async {
     final nav = GlobalKey<NavigatorState>();
-    await tester.pumpWidget(
-      WidgetsApp(
-        color: const Color(0xffffffff),
-        navigatorKey: nav,
-        builder: (_, child) => ComponentProvider(components: const M2Components(), child: child!),
-        pageRouteBuilder: <T>(settings, builder) =>
-            PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-        home: const SizedBox.shrink(),
-      ),
-    );
     for (final (close, preset, icon) in [
-      (false, null, Icons.arrow_back),
-      (true, null, Icons.close),
       (false, const M2Components(), Icons.arrow_back),
       (true, const M2Components(), Icons.close),
-      (false, const _NavigationPreset(), Icons.arrow_forward),
-      (true, const _NavigationPreset(), Icons.clear),
+      (false, const TestIconPreset(_NavigationIcons()), Icons.arrow_forward),
+      (true, const TestIconPreset(_NavigationIcons()), Icons.clear),
     ]) {
-      const screen = Scaffold(appBar: M2AppBar());
+      await tester.pumpWidget(
+        WidgetsApp(
+          color: const .new(0xffffffff),
+          navigatorKey: nav,
+          builder: (_, navigator) => ComponentProvider(components: preset, child: navigator!),
+          pageRouteBuilder: <T>(settings, builder) =>
+              PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
+          home: const SizedBox.shrink(),
+        ),
+      );
       nav.currentState!.push(
         PageRouteBuilder<void>(
           fullscreenDialog: close,
-          pageBuilder: (context, _, _) =>
-              preset == null ? screen : ComponentProvider(components: preset, child: screen),
+          pageBuilder: (_, _, _) => const Scaffold(appBar: M2AppBar()),
         ),
       );
       await tester.pumpAndSettle();

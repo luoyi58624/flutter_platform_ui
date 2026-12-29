@@ -12,16 +12,14 @@ void main() {
     color: const Color(0xffffffff),
     pageRouteBuilder: <T>(settings, builder) =>
         PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-    home: Directionality(
+    builder: (_, navigator) => Directionality(
       textDirection: .rtl,
-      child: ComponentProvider(
-        components: const M2Components(),
-        child: Center(
-          child: SizedBox(
-            width: width,
-            child: Scroll(children: [child]),
-          ),
-        ),
+      child: ComponentProvider(components: const M2Components(), child: navigator!),
+    ),
+    home: Center(
+      child: SizedBox(
+        width: width,
+        child: Scroll(children: [child]),
       ),
     ),
   );

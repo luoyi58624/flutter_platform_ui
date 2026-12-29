@@ -17,12 +17,6 @@ class _SelectIcons extends M2PlatformIcons {
   IconData get collapse => Icons.remove;
 }
 
-class _Preset extends Components {
-  const _Preset(this.icons);
-  @override
-  final PlatformIcons icons;
-}
-
 void main() {
   const options = [
     SelectOption(value: 'a', label: 'Alpha'),
@@ -479,16 +473,14 @@ void main() {
     }
   });
 
-  testWidgets('切换最近的图标预设后，展开、选中和清除操作使用新图标', (tester) async {
+  testWidgets('切换应用图标预设后，展开、选中和清除操作使用新图标', (tester) async {
     final key = GlobalKey<SelectState<String>>();
     Widget scene(PlatformIcons icons) => M2TestHost.build(
-      ComponentProvider(
-        components: _Preset(icons),
-        child: SizedBox(
-          width: 280,
-          child: M2Select(key: key, value: 'a', options: options, searchable: true, clearable: true),
-        ),
+      SizedBox(
+        width: 280,
+        child: M2Select(key: key, value: 'a', options: options, searchable: true, clearable: true),
       ),
+      components: TestIconPreset(icons),
     );
     const icons = _SelectIcons();
     final toggle = find.byKey(const ValueKey('select-toggle'));

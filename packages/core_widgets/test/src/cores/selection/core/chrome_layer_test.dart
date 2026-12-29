@@ -11,7 +11,6 @@ import '../../../../testing.dart';
 import '../support/components.dart';
 import '../support/el_test_app.dart';
 import '../support/portal.dart';
-import '../support/selection.dart' show withSelectionProbe;
 
 const _pageKey = ValueKey<String>('page');
 const _pageTextKey = ValueKey<String>('page-text');
@@ -79,23 +78,21 @@ class _MagnifierStyle extends _TestControls {
       (context, {required size, required focalPointOffset, required opacity}) => const Div(key: _magnifierKey);
 }
 
-Widget _selectionWithControls({
-  required SelectionStyle controls,
-  required Widget child,
-  bool showMagnifier = false,
-  bool showToolbar = true,
-}) => withSelectionProbe(
-  showMagnifier ? _MagnifierStyle() : controls,
-  DocsSelection(
-    longPressDelay: const Duration(milliseconds: 10),
-    longPressSelection: .paragraph,
-    showHandles: true,
-    showToolbar: showToolbar,
-    child: child,
-  ),
+Widget _selection({required Widget child, bool showToolbar = true}) => DocsSelection(
+  longPressDelay: const .new(milliseconds: 10),
+  longPressSelection: .paragraph,
+  showHandles: true,
+  showToolbar: showToolbar,
+  child: child,
 );
 
-Widget _app({required Widget child, Event? ancestorEvent, double width = 420, double height = 260}) {
+Widget _app({
+  required Widget child,
+  SelectionStyle? selectionStyle,
+  Event? ancestorEvent,
+  double width = 420,
+  double height = 260,
+}) {
   final overlay = ElTestPortal(
     child: SelectionChromeSlotHost(
       child: Div(
@@ -106,6 +103,7 @@ Widget _app({required Widget child, Event? ancestorEvent, double width = 420, do
     ),
   );
   return ElTestApp(
+    selectionStyle: selectionStyle,
     home: Directionality(
       textDirection: TextDirection.ltr,
       child: Div(
@@ -291,7 +289,12 @@ void main() {
 
   // 工具条由 FollowerLayer 跟随定位，子浮层保持原声明上下文。
   testWidgets('独立工具条保留 dialog 上下文，dialog 关闭时子弹层一并摘除', (tester) async {
-    await tester.pumpWidget(_app(child: const Div(child: 'page')));
+    await tester.pumpWidget(
+      _app(
+        selectionStyle: const _ToolbarControls(),
+        child: const Div(child: 'page'),
+      ),
+    );
     final host = _host(tester);
     final dialog = host.show(
       align: .topLeft,
@@ -300,8 +303,7 @@ void main() {
         child: SelectionChromeSlotHost(
           child: Div(
             style: const Style(width: 280, height: 140, padding: .all(8)),
-            child: _selectionWithControls(
-              controls: const _ToolbarControls(),
+            child: _selection(
               child: const Div(key: _dialogTextKey, style: Style(width: 220), child: 'dialog alpha beta'),
             ),
           ),
@@ -766,8 +768,7 @@ void main() {
     late StateSetter update;
     var taps = 0;
     final document = RepaintBoundary(
-      child: _selectionWithControls(
-        controls: _WideToolbarControls(() => taps++),
+      child: _selection(
         child: const Div(
           key: _pageTextKey,
           style: Style(width: 180, padding: .all(8)),
@@ -777,6 +778,7 @@ void main() {
     );
     await tester.pumpWidget(
       _app(
+        selectionStyle: _WideToolbarControls(() => taps++),
         child: StatefulBuilder(
           builder: (context, setState) {
             update = setState;
@@ -841,11 +843,11 @@ void main() {
     var taps = 0;
     await tester.pumpWidget(
       _app(
+        selectionStyle: _WideToolbarControls(() => taps++),
         width: 800,
         child: Div(
           style: const Style(width: 800, alignment: .centerRight),
-          child: _selectionWithControls(
-            controls: _WideToolbarControls(() => taps++),
+          child: _selection(
             child: const Div(
               key: _pageTextKey,
               style: Style(width: 80, padding: .all(8)),
@@ -875,12 +877,12 @@ void main() {
     });
     await tester.pumpWidget(
       _app(
+        selectionStyle: _WideToolbarControls(() {}),
         width: 160,
         height: 200,
         child: Div(
           style: const Style(width: 160, alignment: .centerRight),
-          child: _selectionWithControls(
-            controls: _WideToolbarControls(() {}),
+          child: _selection(
             child: const Div(
               key: _pageTextKey,
               style: Style(width: 80, padding: .all(8)),
@@ -901,11 +903,10 @@ void main() {
   testWidgets('scale 下 magnifier 保持固定屏幕尺寸与全局中心', (tester) async {
     await tester.pumpWidget(
       _app(
+        selectionStyle: _MagnifierStyle(),
         child: Div(
           style: Style(transform: Transform.scale(2), transformOrigin: Alignment.topLeft),
-          child: _selectionWithControls(
-            controls: const _TestControls(),
-            showMagnifier: true,
+          child: _selection(
             showToolbar: false,
             child: const Div(
               key: _pageTextKey,
@@ -945,9 +946,8 @@ void main() {
   testWidgets('magnifier 使用独立选区宿主和全局坐标，随页面内容留在 dialog 下方', (tester) async {
     await tester.pumpWidget(
       _app(
-        child: _selectionWithControls(
-          controls: const _TestControls(),
-          showMagnifier: true,
+        selectionStyle: _MagnifierStyle(),
+        child: _selection(
           showToolbar: false,
           child: const Div(
             key: _pageTextKey,

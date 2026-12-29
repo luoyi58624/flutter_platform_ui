@@ -990,7 +990,7 @@ Widget winStart() => const WinStartExample();
 
 /// Flat and Aero.
 @Preview(name: 'Flat and Aero', group: 'Windows', size: .new(640, 258))
-Widget winAppearance() => const WinStartExample(child: WinAppearanceExample());
+Widget winAppearance() => const WinAppearanceExample();
 
 /// Buttons and repeat.
 @Preview(name: 'Buttons and repeat', group: 'Windows', size: .new(640, 294))

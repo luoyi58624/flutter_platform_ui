@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/cores.dart' show Div, Scroll, Text;
+import 'package:core_widgets/cores.dart' show ComponentProvider, Div, Scroll, Text;
 import 'package:core_widgets/base_widgets.dart' show TabItem;
 import 'package:core_widgets/style.dart' show Style;
 import 'package:flutter/services.dart';
@@ -117,7 +117,7 @@ class _SheetState<T extends Object> extends State<WinPropertySheet<T>> {
   @override
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
-    final english = WinComponents.of(context).labels == .english;
+    final english = (ComponentProvider.of(context) as WinComponents).labels == .english;
     return CallbackShortcuts(
       bindings: {
         if (widget.onApply != null) const SingleActivator(LogicalKeyboardKey.keyA, alt: true): () => widget.onApply!(),

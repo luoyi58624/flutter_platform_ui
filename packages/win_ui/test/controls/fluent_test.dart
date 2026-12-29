@@ -53,7 +53,7 @@ void main() {
           ],
         ),
         fluent: true,
-        aero: true,
+        components: const .new(win7: true),
       ),
     );
     await t.pumpAndSettle();

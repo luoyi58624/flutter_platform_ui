@@ -14,10 +14,8 @@ void main() {
     Future<void> show(WinLabels labels) async {
       await t.pumpWidget(
         WinStage.build(
-          ComponentProvider(
-            components: WinComponents(labels: labels),
-            child: WinCalendar(value: .new(2024, 2, 16), onChanged: (_) {}),
-          ),
+          WinCalendar(value: .new(2024, 2, 16), onChanged: (_) {}),
+          components: .new(labels: labels),
           width: 355,
         ),
       );

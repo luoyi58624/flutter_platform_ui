@@ -98,34 +98,16 @@ Scroll(
 )
 ```
 
-### 统一子树内的滚动物理效果
+### 让短列表也能回弹
 
-::: code-group
+只改一个列表，直接传 `physics`。要统一全应用的滚动物理效果，在应用入口使用的预设中覆写 `scrollPhysics`，不要给每个列表重新安装预设。
 
-```dart [Usage]
-ComponentProvider(
-  components: const PageComponents(),
-  child: Scroll(
-    children: const [Div(child: 'Pull even when the list is short')],
-  ),
+```dart
+Scroll(
+  physics: const BounceScrollPhysics(alwaysScrollable: true),
+  children: const [Div(child: 'Pull even when the list is short')],
 )
 ```
-
-```dart [Implementation]
-import 'package:core_widgets/cores.dart';
-import 'package:core_widgets/flutter_widgets.dart';
-
-/// Allow a bounce even when the content fits.
-class PageComponents extends Components {
-  const PageComponents();
-
-  @override
-  ScrollPhysics scrollPhysics(TargetPlatform platform) =>
-      const BounceScrollPhysics(alwaysScrollable: true);
-}
-```
-
-:::
 
 ## 常驻、只读与隐藏滚动条 {#bars}
 

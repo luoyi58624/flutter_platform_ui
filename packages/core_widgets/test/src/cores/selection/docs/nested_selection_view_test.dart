@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../testing.dart';
+import '../support/components.dart' show TestSelectionComponents;
 import '../support/el_test_app.dart';
 import '../support/overlay.dart';
 import '../support/selection.dart';
@@ -485,7 +486,14 @@ void main() {
     addTearDown(outer.dispose);
     addTearDown(inner.dispose);
     await tester.pumpWidget(
-      _app(_nested(outer: outer, inner: inner, wrapInner: (child) => withSelectionProbe(const _InnerStyle(), child))),
+      _app(
+        _nested(
+          outer: outer,
+          inner: inner,
+          wrapInner: (child) =>
+              ComponentProvider(components: const TestSelectionComponents(_InnerStyle()), child: child),
+        ),
+      ),
     );
 
     outer.selectAll();

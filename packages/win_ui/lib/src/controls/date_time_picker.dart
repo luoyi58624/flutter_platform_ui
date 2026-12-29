@@ -1,5 +1,5 @@
 import 'package:core_widgets/base_widgets.dart' as base;
-import 'package:core_widgets/cores.dart' show Div, Text;
+import 'package:core_widgets/cores.dart' show ComponentProvider, Div, Text;
 import 'package:core_widgets/style.dart' as core show Style;
 import 'package:core_widgets/flutter_widgets.dart';
 
@@ -100,7 +100,7 @@ class WinTimePicker extends base.TimePicker with _WindowsPicker<Duration> {
     final short = MediaQuery.sizeOf(context).height < 510 || MediaQuery.textScalerOf(context).scale(14) > 21;
     return base.Picker<int>(
       value: data.selected,
-      columnLabels: WinComponents.of(context).labels == .english
+      columnLabels: (ComponentProvider.of(context) as WinComponents).labels == .english
           ? ['Hour', 'Min', if (showSeconds) 'Sec']
           : ['时', '分', if (showSeconds) '秒'],
       columns: [

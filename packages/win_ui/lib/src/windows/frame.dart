@@ -24,7 +24,7 @@ class const _Frame({
     final line = skin.lineExtent(context);
     final barHeight = skin.classic ? math.max(1, (bar.height / line + 1e-10).round()) * line : bar.height;
     final aero = skin.aero && floating;
-    final accent = WinComponents.of(context).accentTitleBar && window.active;
+    final accent = (ComponentProvider.of(context) as WinComponents).accentTitleBar && window.active;
     final border = window.active
         ? accent
               ? skin.accent

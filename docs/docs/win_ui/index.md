@@ -17,6 +17,8 @@ dependencies:
 
 将 **Full example** 中的完整源码复制到 `lib/main.dart`，执行 `flutter run`。点两次按钮，计数从 0 变成 2。
 
+在 `WidgetsApp.builder` 中用 `ComponentProvider` 安装一次 `WinComponents`，让页面和浮层共用预设。局部改色用 `Div.style.vars` 或控件的 `style`；再挂一个 Provider 会替换整套预设，不会合并祖先的配置。
+
 <flutter-preview name="winStart" expanded>
 
 ::: code-group
@@ -33,7 +35,7 @@ dependencies:
 
 ## 切换外观
 
-在输入框里写点文字，再切换平面和 Aero 外观，比较内容与样式的变化。
+在输入框里写点文字，再切换平面和 Aero 外观。示例更新的是应用入口的 `WinComponents`，不用给输入框单独挂载预设。独立运行时，把上一节的完整源码保存为 `lib/start.dart`，把本例保存为 `lib/main.dart`。
 
 <flutter-preview name="winAppearance">
 

@@ -77,7 +77,7 @@ enum WinLabels {
       : '${value.year}年${value.month}月${value.day}日';
 }
 
-/// 子树的 Windows 外观预设，默认使用 Windows 10 桌面样式。
+/// 在应用入口通过 [ComponentProvider] 安装的 Windows 预设，默认使用 Windows 10 桌面样式。
 @immutable
 class WinComponents extends Components {
   const WinComponents({
@@ -140,12 +140,6 @@ class WinComponents extends Components {
       : WinFluent.of(context)
       ? const DesktopScrollbar(radius: 0, crossAxisMargin: 2, thickness: 2, activeThickness: 8)
       : const DesktopScrollbar(radius: 0, crossAxisMargin: 1, thickness: 7, activeThickness: 10);
-
-  /// 读取并订阅最近的预设；独立控件默认使用 Windows 10 样式。
-  static WinComponents of(BuildContext context) => switch (ComponentProvider.of(context)) {
-    WinComponents preset => preset,
-    _ => const WinComponents(),
-  };
 
   @override
   Style get style => super.style.merge(

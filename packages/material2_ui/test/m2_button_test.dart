@@ -331,13 +331,12 @@ void main() {
   testWidgets('明暗配色与公共按钮主题叠加，单颗按钮直接用 style 覆盖圆角', (tester) async {
     for (final dark in [false, true]) {
       await tester.pumpWidget(
-        _host(
-          ThemeModeProvider(
-            data: ThemeModeData(brightness: dark ? .dark : .light),
-            child: ComponentProvider(
-              components: const M2Components(),
-              style: const .new(vars: {Tokens.button: ButtonThemeData(height: 48, rounded: 10)}),
-              child: const M2Button(
+        ThemeModeProvider(
+          data: .new(brightness: dark ? .dark : .light),
+          child: _host(
+            const Div(
+              style: .new(vars: {Tokens.button: ButtonThemeData(height: 48, rounded: 10)}),
+              child: M2Button(
                 type: .primary,
                 style: .new(borderRadius: .all(.circular(4))),
                 child: '保存',
@@ -428,14 +427,11 @@ void main() {
   testWidgets('加载环只提升不足 3:1 的默认颜色，禁用文字和显式图标色不受影响', (tester) async {
     Future<Color> spinner(Brightness mode, {Style? style, ComponentVariant variant = .base}) async {
       await tester.pumpWidget(
-        _host(
-          ThemeModeProvider(
-            data: ThemeModeData(brightness: mode),
-            child: ComponentProvider(
-              components: const M2Components(),
-              child: M2Card(
-                child: M2Button(type: .primary, variant: variant, loading: true, style: style, child: 'Loading'),
-              ),
+        ThemeModeProvider(
+          data: .new(brightness: mode),
+          child: _host(
+            M2Card(
+              child: M2Button(type: .primary, variant: variant, loading: true, style: style, child: 'Loading'),
             ),
           ),
         ),

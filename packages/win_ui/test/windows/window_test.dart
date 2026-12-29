@@ -29,13 +29,14 @@ void main() {
     debugShowCheckedModeBanner: false,
     pageRouteBuilder: <T>(settings, builder) =>
         PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-    home: ThemeModeProvider(
-      data: const ThemeModeData(brightness: .light),
+    builder: (_, navigator) => ThemeModeProvider(
+      data: const .new(brightness: .light),
       child: ComponentProvider(
         components: WinComponents(win7: aero),
-        child: WinWindowHost(manager: manager, snap: snap, onSnap: onSnap),
+        child: navigator!,
       ),
     ),
+    home: WinWindowHost(manager: manager, snap: snap, onSnap: onSnap),
   );
 
   testWidgets('窗口预览整块切换、标题实时更新，切换选中项不重建缩略图，关闭按钮遵守拦截', (t) async {

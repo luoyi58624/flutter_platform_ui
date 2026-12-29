@@ -13,27 +13,28 @@ void main() {
     debugShowCheckedModeBanner: false,
     pageRouteBuilder: <T>(settings, builder) =>
         PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-    home: ComponentProvider(
+    builder: (_, navigator) => ComponentProvider(
       components: WinComponents(win7: aero),
-      child: Column(
-        children: [
-          WinMenuBar(
-            key: bar,
-            items: const [
-              MenuItem(
-                title: file,
-                children: [MenuItem(title: '新建')],
-              ),
-              MenuItem(
-                title: edit,
-                children: [MenuItem(title: '复制')],
-              ),
-            ],
-          ),
-          const Spacer(),
-          child,
-        ],
-      ),
+      child: navigator!,
+    ),
+    home: Column(
+      children: [
+        WinMenuBar(
+          key: bar,
+          items: const [
+            MenuItem(
+              title: file,
+              children: [MenuItem(title: '新建')],
+            ),
+            MenuItem(
+              title: edit,
+              children: [MenuItem(title: '复制')],
+            ),
+          ],
+        ),
+        const Spacer(),
+        child,
+      ],
     ),
   );
   Future<void> send(WidgetTester t, LogicalKeyboardKey key, {LogicalKeyboardKey? modifier}) async {

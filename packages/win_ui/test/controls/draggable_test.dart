@@ -3,6 +3,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_ui/win_ui.dart';
 
+import '../support/stage.dart';
+
 void main() {
   for (final overflow in [false, true]) {
     testWidgets('鼠标实际移动才触发拖放，不误吞按钮点击，滚动容器溢出=$overflow', (t) async {
@@ -11,50 +13,42 @@ void main() {
       const button = ValueKey('source');
       const target = ValueKey('target');
       await t.pumpWidget(
-        WidgetsApp(
-          color: const Color(0xff345678),
-          pageRouteBuilder: <T>(settings, builder) =>
-              PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-          home: ComponentProvider(
-            components: const WinComponents(),
-            child: Center(
-              child: SizedBox(
-                width: 520,
-                height: 56,
-                child: SingleChildScrollView(
-                  scrollDirection: .horizontal,
-                  child: Row(
-                    children: [
-                      WinDraggable<String>(
-                        data: '文件',
-                        onDragStarted: () => events.add('开始'),
-                        onDragCompleted: () => events.add('完成'),
-                        onDraggableCanceled: (_, _) => events.add('取消'),
-                        feedback: const Text('拖放预览'),
-                        child: WinCommandButton(
-                          key: button,
-                          onPressed: () => events.add('点击'),
-                          width: 112,
-                          height: 54,
-                          child: '命令按钮',
-                        ),
-                      ),
-                      DragTarget<String>(
-                        key: target,
-                        onAcceptWithDetails: (data) => events.add(data.data),
-                        builder: (context, _, _) => MouseRegion(
-                          cursor: SystemMouseCursors.text,
-                          onEnter: (_) => enters++,
-                          child: const SizedBox(width: 152, height: 54),
-                        ),
-                      ),
-                      if (overflow) const SizedBox(width: 900),
-                    ],
+        WinStage.build(
+          SizedBox(
+            height: 56,
+            child: SingleChildScrollView(
+              scrollDirection: .horizontal,
+              child: Row(
+                children: [
+                  WinDraggable<String>(
+                    data: '文件',
+                    onDragStarted: () => events.add('开始'),
+                    onDragCompleted: () => events.add('完成'),
+                    onDraggableCanceled: (_, _) => events.add('取消'),
+                    feedback: const Text('拖放预览'),
+                    child: WinCommandButton(
+                      key: button,
+                      onPressed: () => events.add('点击'),
+                      width: 112,
+                      height: 54,
+                      child: '命令按钮',
+                    ),
                   ),
-                ),
+                  DragTarget<String>(
+                    key: target,
+                    onAcceptWithDetails: (data) => events.add(data.data),
+                    builder: (context, _, _) => MouseRegion(
+                      cursor: SystemMouseCursors.text,
+                      onEnter: (_) => enters++,
+                      child: const SizedBox(width: 152, height: 54),
+                    ),
+                  ),
+                  if (overflow) const SizedBox(width: 900),
+                ],
               ),
             ),
           ),
+          width: 520,
         ),
       );
       await t.pumpAndSettle();

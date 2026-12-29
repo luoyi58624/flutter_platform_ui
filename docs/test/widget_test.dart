@@ -1,5 +1,5 @@
 import 'package:core_widgets/cores.dart'
-    show Div, DivElement, EventEngin, RenderDiv;
+    show ComponentProvider, Div, DivElement, EventEngin, RenderDiv;
 import 'package:docs/examples/div/basic.dart' show rectangles;
 import 'package:docs/examples/div/engines.dart' show EnginesExample;
 import 'package:docs/examples/host.dart';
@@ -12,7 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material2_ui/material2_ui.dart'
     show M2Button, M2Form, M2IconButton, M2Input;
 import 'package:win_ui/win_ui.dart'
-    show WinButton, WinTaskButton, WinTextEditor;
+    show WinButton, WinComponents, WinInput, WinTaskButton, WinTextEditor;
 
 void main() {
   Finder label(Object value) => find.byWidgetPredicate(
@@ -52,6 +52,21 @@ void main() {
       app.routes?.keys,
       unorderedEquals(['/', for (final e in exampleIndex) '/${e.id}']),
     );
+  });
+
+  testWidgets('Windows 切换外观只更新入口预设，保留输入框与导航器', (tester) async {
+    await webPreview(tester, 'winAppearance');
+    await tester.pumpAndSettle();
+    final field = find.byType(WinInput);
+    final editor = tester.state(field);
+    final navigator = tester.state(find.byType(Navigator));
+    expect(find.byType(ComponentProvider), findsOneWidget);
+    await tester.tap(find.byType(WinButton));
+    await tester.pumpAndSettle();
+    final preset = ComponentProvider.of(navigator.context) as WinComponents;
+    expect(preset.win7, isTrue);
+    expect(tester.state(field), same(editor));
+    expect(tester.state(find.byType(Navigator)), same(navigator));
   });
 
   testWidgets('品牌入门：两个按钮都能从零开始计数', (tester) async {

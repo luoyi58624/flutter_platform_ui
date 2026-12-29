@@ -6,7 +6,7 @@ import 'package:material2_ui/material2_ui.dart';
 
 import 'support/host.dart';
 
-/// 用有别于默认 M2 的三个字形验证浮层确实读取当前子树预设。
+/// 用有别于默认 M2 的三个字形验证浮层读取了应用预设。
 class _Icons extends M2PlatformIcons {
   const _Icons();
   @override
@@ -15,12 +15,6 @@ class _Icons extends M2PlatformIcons {
   IconData get submenu => Icons.navigate_next;
   @override
   IconData get back => Icons.arrow_back_ios;
-}
-
-class _Preset extends M2Components {
-  const _Preset();
-  @override
-  PlatformIcons get icons => const _Icons();
 }
 
 void main() {
@@ -51,20 +45,16 @@ void main() {
   );
 
   Widget themed(Widget child) => M2TestHost.build(
-    Directionality(
-      textDirection: .rtl,
-      child: ComponentProvider(
-        components: const _Preset(),
-        style: const Style(
-          vars: {
-            M2MenuThemeData: skin,
-            M2MenuItemThemeData: M2MenuItemThemeData(itemStyle: Style(fontSize: 17)),
-          },
-        ),
-        child: Center(child: child),
-      ),
-    ),
+    child,
+    components: const TestIconPreset(_Icons()),
     brightness: .dark,
+    direction: .rtl,
+    style: const .new(
+      vars: {
+        M2MenuThemeData: skin,
+        M2MenuItemThemeData: M2MenuItemThemeData(itemStyle: .new(fontSize: 17)),
+      },
+    ),
   );
 
   for (final source in ['常驻菜单', '右键菜单', '弹出菜单', '更多菜单', '菜单栏']) {
@@ -170,9 +160,9 @@ void main() {
     expect(menus, findsNothing);
   }, variant: TargetPlatformVariant({TargetPlatform.android, TargetPlatform.iOS}));
 
-  testWidgets('核心图标预设覆盖外层品牌字形，面板局部主题和显式命令图标仍优先', (tester) async {
+  testWidgets('浮层使用触发位置的整套预设，面板局部主题和显式命令图标仍优先', (tester) async {
     final popup = GlobalKey<PopupState>();
-    const preset = Components();
+    final preset = TestIconPreset(PlatformIcons.current);
     await tester.pumpWidget(
       M2TestHost.build(
         ComponentProvider(

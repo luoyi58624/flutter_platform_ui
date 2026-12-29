@@ -7,7 +7,7 @@ import 'package:flutter/rendering.dart' show OffsetLayer, RenderRepaintBoundary;
 import 'package:flutter/services.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 
-import 'package:core_widgets/cores.dart' show Div, MenuItem, PointerEventDetails, PopupState, Text;
+import 'package:core_widgets/cores.dart' show ComponentProvider, Div, MenuItem, PointerEventDetails, PopupState, Text;
 import 'package:core_widgets/cores.dart' as core show Positioned, Stack;
 import 'package:core_widgets/foundation.dart' show Shortcut;
 import 'package:core_widgets/style.dart' as core show BoxShadow, LinearGradient, Style;

@@ -68,7 +68,7 @@ class _ProjectFilesState extends State<ProjectFiles> {
   bool _details = true;
   _Sort? _sort;
   int _serial = 0;
-  bool get _aero => WinComponents.of(context).win7;
+  bool get _aero => (ComponentProvider.of(context) as WinComponents).win7;
   bool get _dark => ThemeModeProvider.isDark(context);
   Color get _line => Color(
     _dark

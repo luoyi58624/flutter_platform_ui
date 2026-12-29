@@ -6,6 +6,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_ui/win_ui.dart';
 
+import '../support/stage.dart';
+
 void main() {
   late List<int> order;
   late int current;
@@ -14,48 +16,32 @@ void main() {
     order = [1, 2, 3, 4];
     current = 2;
   });
-  Widget host({double width = 754, bool rtl = false}) => WidgetsApp(
-    color: const Color(0xff0078d4),
-    debugShowCheckedModeBanner: false,
-    pageRouteBuilder: <T>(settings, builder) =>
-        PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-    home: ThemeModeProvider(
-      data: const ThemeModeData(brightness: .light),
-      child: ComponentProvider(
-        components: const WinComponents(),
-        child: Directionality(
-          textDirection: rtl ? .rtl : .ltr,
-          child: Center(
-            child: SizedBox(
-              width: width,
-              child: StatefulBuilder(
-                builder: (context, refresh) {
-                  update = refresh;
-                  return WinDocumentTabs<int>(
-                    value: current,
-                    autofocus: true,
-                    tabs: [for (final id in order) TabItem(value: id, label: '文档$id', child: Text('正文$id'))],
-                    onChanged: (id) => refresh(() => current = id),
-                    onAdd: () => refresh(() {
-                      current = order.last + 1;
-                      order.add(current);
-                    }),
-                    onClose: (id) => refresh(() {
-                      order.remove(id);
-                      if (current == id) current = order.first;
-                    }),
-                    onReorder: (id, index) => refresh(() {
-                      order.remove(id);
-                      order.insert(index, id);
-                    }),
-                  );
-                },
-              ),
-            ),
-          ),
-        ),
-      ),
+  Widget host({double width = 754, bool rtl = false}) => WinStage.build(
+    StatefulBuilder(
+      builder: (context, refresh) {
+        update = refresh;
+        return WinDocumentTabs<int>(
+          value: current,
+          autofocus: true,
+          tabs: [for (final id in order) TabItem(value: id, label: '文档$id', child: Text('正文$id'))],
+          onChanged: (id) => refresh(() => current = id),
+          onAdd: () => refresh(() {
+            current = order.last + 1;
+            order.add(current);
+          }),
+          onClose: (id) => refresh(() {
+            order.remove(id);
+            if (current == id) current = order.first;
+          }),
+          onReorder: (id, index) => refresh(() {
+            order.remove(id);
+            order.insert(index, id);
+          }),
+        );
+      },
     ),
+    width: width,
+    rtl: rtl,
   );
   Finder close(int id) => find.byWidgetPredicate((w) => w is WinCommandButton && w.semanticLabel == '关闭 文档$id');
   Finder add() => find.byWidgetPredicate((w) => w is WinCommandButton && w.tooltip == '新建标签页');

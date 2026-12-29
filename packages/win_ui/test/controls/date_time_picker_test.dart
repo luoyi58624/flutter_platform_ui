@@ -131,7 +131,7 @@ void main() {
           },
         ),
         scale: 2,
-        aero: true,
+        components: const .new(win7: true),
       ),
     );
     await t.pumpAndSettle();

@@ -12,13 +12,11 @@ void main() {
     debugShowCheckedModeBanner: false,
     pageRouteBuilder: <T>(settings, builder) =>
         PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-    home: ThemeModeProvider(
-      data: const ThemeModeData(brightness: .light),
-      child: ComponentProvider(
-        components: const WinComponents(),
-        child: Center(child: child),
-      ),
+    builder: (_, navigator) => ThemeModeProvider(
+      data: const .new(brightness: .light),
+      child: ComponentProvider(components: const WinComponents(), child: navigator!),
     ),
+    home: Center(child: child),
   );
 
   testWidgets('任务栏固定首尾，图标可键盘激活，应用列表挤压后可横向滚动', (tester) async {

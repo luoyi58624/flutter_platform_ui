@@ -17,16 +17,17 @@ void main() {
         color: const Color(0xffffffff),
         pageRouteBuilder: <T>(settings, builder) =>
             PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-        home: Directionality(
+        builder: (_, navigator) => Directionality(
           textDirection: direction,
           child: ThemeModeProvider(
-            data: ThemeModeData(brightness: brightness),
+            data: .new(brightness: brightness),
             child: ComponentProvider(
               components: WinComponents(win7: aero),
-              child: Center(child: child),
+              child: navigator!,
             ),
           ),
         ),
+        home: Center(child: child),
       );
 
   for (final aero in [true, false]) {

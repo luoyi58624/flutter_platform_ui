@@ -23,7 +23,7 @@ class InputFrame {
     bool buttons = false,
   }) {
     final skin = ControlSkin.of(context);
-    caret = WinComponents.of(context).caretStyle;
+    caret = (ComponentProvider.of(context) as WinComponents).caretStyle;
     final aero = skin.aero;
     final scaler = MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling;
     local = style?.resolveEnvironment(context);

@@ -21,7 +21,8 @@ import '../support/selection.dart';
 
 const _style = Style(fontSize: 20, lineHeight: 1);
 
-Widget _app(Widget child) => ElTestApp(
+Widget _app(Widget child, {SelectionStyle? selectionStyle}) => ElTestApp(
+  selectionStyle: selectionStyle,
   home: Directionality(
     textDirection: TextDirection.ltr,
     child: Div(
@@ -52,7 +53,7 @@ Widget _document({
   GlobalKey<ScrollState>? scroll,
   double? belt,
   ValueChanged<String?>? onChanged,
-  Widget Function(Widget root)? wrap,
+  SelectionStyle? selectionStyle,
 }) {
   final root = DocsSelection(
     verticalAutoScrollBeltExtent: belt,
@@ -61,7 +62,10 @@ Widget _document({
     onSelectionChanged: onChanged,
     child: Scroll(key: scroll, children: segments),
   );
-  return _app(Div(style: Style(width: 400, height: 200), child: wrap?.call(root) ?? root));
+  return _app(
+    Div(style: const .new(width: 400, height: 200), child: root),
+    selectionStyle: selectionStyle,
+  );
 }
 
 Widget _builderList([int count = 100, double cache = 0]) =>
@@ -130,12 +134,7 @@ void main() {
     final scroll = GlobalKey<ScrollState>();
     addTearDown(controller.dispose);
     await tester.pumpWidget(
-      _document(
-        controller: controller,
-        scroll: scroll,
-        segments: [_builderList()],
-        wrap: (root) => withSelectionProbe(probe, root),
-      ),
+      _document(controller: controller, scroll: scroll, segments: [_builderList()], selectionStyle: probe),
     );
     final left = find.byKey(probeHandleKey(TextSelectionHandleType.left));
     final right = find.byKey(probeHandleKey(TextSelectionHandleType.right));

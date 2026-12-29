@@ -14,16 +14,17 @@ Widget _host(Widget child, {bool win7 = false, bool dark = false, TextDirection 
   debugShowCheckedModeBanner: false,
   pageRouteBuilder: <T>(settings, builder) =>
       PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-  home: Directionality(
+  builder: (_, navigator) => Directionality(
     textDirection: direction,
     child: ThemeModeProvider(
-      data: ThemeModeData(brightness: dark ? .dark : .light),
+      data: .new(brightness: dark ? .dark : .light),
       child: ComponentProvider(
         components: WinComponents(win7: win7),
-        child: Center(child: child),
+        child: navigator!,
       ),
     ),
   ),
+  home: Center(child: child),
 );
 
 Finder _title(String title) => find.byWidgetPredicate((w) => w is core.Text && w.data == title);
@@ -539,8 +540,6 @@ void main() {
   }, variant: windows);
 
   testWidgets('保持触发器实例，打开时原位更换 WinComponents 和主题，三类浮层均同步换肤且不关闭', (tester) async {
-    final classic = ValueNotifier(false);
-    addTearDown(classic.dispose);
     const commands = [MenuItem(title: '刷新')];
     for (final host in <Widget>[
       const WinPopupMenu(items: commands, child: _target),
@@ -549,22 +548,7 @@ void main() {
         items: [MenuItem(title: '视图(V)', children: commands)],
       ),
     ]) {
-      classic.value = false;
-      await tester.pumpWidget(
-        _host(
-          ValueListenableBuilder(
-            valueListenable: classic,
-            child: host,
-            builder: (context, enabled, child) => ThemeModeProvider(
-              data: ThemeModeData(brightness: enabled ? .dark : .light),
-              child: ComponentProvider(
-                components: WinComponents(win7: enabled),
-                child: child!,
-              ),
-            ),
-          ),
-        ),
-      );
+      await tester.pumpWidget(_host(host));
       if (host is WinContextMenu) {
         await tester.tap(anchor, kind: PointerDeviceKind.mouse, buttons: kSecondaryMouseButton);
       } else {
@@ -573,7 +557,7 @@ void main() {
       await tester.pumpAndSettle();
       final panel = tester.element(menu);
       expect(tester.widget<core.Menu>(menu).style.style!.gradient, isNull);
-      classic.value = true;
+      await tester.pumpWidget(_host(host, win7: true, dark: true));
       await tester.pumpAndSettle();
       expect(tester.element(menu), same(panel));
       final skin = tester.widget<core.Menu>(menu).style.style!;
