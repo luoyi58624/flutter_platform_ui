@@ -1,8 +1,9 @@
+import 'package:core_widgets/cores.dart' show DivElement;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
-import 'package:material2_ui/material2_ui.dart' show Scroll, Div, M2TagGroup;
+import 'package:material2_ui/material2_ui.dart' show Scroll, M2TagGroup;
 
 import 'support/gallery_find.dart';
 import 'support/evidence.dart';
@@ -11,7 +12,8 @@ void main() {
   final filters = find.byKey(const Key('travel-filters'));
   final cities = find.byKey(const Key('travel-cities'));
   final reset = find.byKey(const Key('travel-reset'));
-  Finder remove(String name) => find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.label == '移除$name');
+  Finder remove(String name) =>
+      find.byElementPredicate((e) => e is DivElement && e.renderObject.semantics?.properties.label == '移除$name');
 
   for (final compact in [false, true]) {
     testWidgets('旅行偏好与候选城市交叉筛选，可撤回移除与清空结果 · ${compact ? '320 RTL 大字' : '桌面'}', (t) async {

@@ -68,7 +68,7 @@ void main() {
       expect(count, 2);
       await tester.pumpWidget(page(true));
       await tester.pumpAndSettle();
-      expect(tester.widget<base.Button>(button).semantics.properties.onTap, isNull);
+      expect(tester.renderObject<RenderDiv>(button).semantics!.properties.onTap, isNull);
       await tester.tap(button, warnIfMissed: false);
       await tester.pumpAndSettle();
       expect(count, 2);

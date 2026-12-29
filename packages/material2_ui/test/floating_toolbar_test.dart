@@ -80,16 +80,18 @@ void main() {
     final moreSemantics = find
         .ancestor(
           of: more,
-          matching: find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.expanded != null),
+          matching: find.byElementPredicate(
+            (e) => e is DivElement && e.renderObject.semantics?.properties.expanded != null,
+          ),
         )
         .first;
-    expect(tester.widget<Div>(moreSemantics).semantics!.properties.expanded, false);
+    expect(tester.renderObject<RenderDiv>(moreSemantics).semantics!.properties.expanded, false);
     await tester.tap(more);
     await tester.pumpAndSettle();
     expect(tester.getRect(bar).width / original.width, closeTo(nativeAndroid ? .9 : 1, .001));
     final menu = tester.widget<Menu>(find.descendant(of: panel, matching: find.byType(Menu)));
     expect(menu.touchSelection, nativeAndroid);
-    expect(tester.widget<Div>(moreSemantics).semantics!.properties.expanded, true);
+    expect(tester.renderObject<RenderDiv>(moreSemantics).semantics!.properties.expanded, true);
     await tester.tapAt(Offset(2, 2));
     await tester.pump();
     expect(outside, nativeAndroid ? 0 : 1);

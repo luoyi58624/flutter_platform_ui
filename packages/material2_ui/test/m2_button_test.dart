@@ -12,7 +12,7 @@ Widget _host(Widget child, {bool reduced = false}) => MediaQuery(
   ),
 );
 
-Finder get _button => find.byWidgetPredicate((widget) => widget is Div && widget.semantics?.properties.button == true);
+Finder get _button => find.byType(Button);
 Finder get _waves => find.byWidgetPredicate(
   (widget) => widget is Div && widget.style?.bgColor != null && (widget.style?.animation?.isNotEmpty ?? false),
 );
@@ -265,7 +265,7 @@ void main() {
     expect(tester.widget(target), same(button));
     expect(tester.getSize(target), const Size(120, 64));
     expect(_button, findsOneWidget);
-    final properties = tester.widget<Div>(target).semantics!.properties;
+    final properties = tester.renderObject<RenderDiv>(target).semantics!.properties;
     expect(properties.label, '更多');
     expect(properties.expanded, isTrue);
     await tester.tap(target);
@@ -316,7 +316,7 @@ void main() {
     await tester.sendKeyDownEvent(LogicalKeyboardKey.space);
     expect(calls, ['event', 'event']);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.space);
-    final semantics = tester.widget<Div>(_button).semantics!.properties;
+    final semantics = tester.renderObject<RenderDiv>(_button).semantics!.properties;
     expect(semantics.button, isTrue);
     expect(semantics.label, '保存');
     semantics.onTap!();
@@ -338,7 +338,7 @@ void main() {
     expect(tester.widget<Div>(_button).style!.boxShadow, isEmpty);
   });
 
-  testWidgets('明暗配色、祖先主题和按钮自身变量按层合并', (tester) async {
+  testWidgets('明暗配色与公共按钮主题叠加，单颗按钮直接用 style 覆盖圆角', (tester) async {
     for (final dark in [false, true]) {
       await tester.pumpWidget(
         _host(
@@ -346,12 +346,10 @@ void main() {
             data: ThemeModeData(brightness: dark ? .dark : .light),
             child: ComponentProvider(
               components: const Components(),
-              style: M2Theme.style.merge(
-                const Style(vars: {M2ButtonThemeData: M2ButtonThemeData(height: 48, rounded: 10)}),
-              ),
+              style: M2Theme.style.merge(const .new(vars: {Tokens.button: ButtonThemeData(height: 48, rounded: 10)})),
               child: const M2Button(
                 type: .primary,
-                style: Style(vars: {M2ButtonThemeData: M2ButtonThemeData(rounded: 4)}),
+                style: .new(borderRadius: .all(.circular(4))),
                 child: '保存',
               ),
             ),
@@ -381,7 +379,7 @@ void main() {
     await tester.tap(_button);
     await tester.pumpWidget(tree(disabled: true));
     await tester.tap(_button);
-    expect(tester.widget<Div>(_button).semantics!.properties.onTap, isNull);
+    expect(tester.renderObject<RenderDiv>(_button).semantics!.properties.onTap, isNull);
     expect(taps, 1);
     await tester.pumpWidget(const SizedBox.shrink());
   });
@@ -458,7 +456,7 @@ void main() {
       expect(tester.getSize(canvas), const Size.square(23));
       final ring = tester.widget<Progress>(progress).color;
       if (style == null) {
-        final disabled = tester.widget<Button>(find.byType(Button)).style.onDisabled!;
+        final disabled = tester.widget<Button>(find.byType(Button)).style!.onDisabled!;
         final original = mode == .light ? const Color(0xffa6a6a6) : const Color(0xff8a8a8a);
         final expected = variant == .text ? original.withValues(alpha: .5) : original;
         expect(disabled.color, expected);

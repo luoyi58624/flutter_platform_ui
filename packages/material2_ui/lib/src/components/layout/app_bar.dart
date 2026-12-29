@@ -11,6 +11,45 @@ import '../basic/icon_button.dart';
 
 part 'app_bar.g.dart';
 
+/// 以 [M2AppBarThemeData] 为键放入 `Style.vars`，也可用 [M2AppBar.themeData] 局部覆盖。
+@ElModelGenerator.copy()
+@immutable
+class M2AppBarThemeData with _$M2AppBarThemeData {
+  const M2AppBarThemeData({
+    this.style,
+    this.centerTitle,
+    this.statusBarShadow,
+    this.elevation,
+    this.scrolledUnderElevation,
+  }) : assert(elevation == null || elevation >= 0 && elevation < double.infinity),
+       assert(
+         scrolledUnderElevation == null || scrolledUnderElevation >= 0 && scrolledUnderElevation < double.infinity,
+       );
+
+  /// 默认标题靠起始侧，状态栏加深，顶栏下方使用 4 级投影。
+  static const theme = M2AppBarThemeData(centerTitle: false, statusBarShadow: true, elevation: 4);
+
+  /// 读取并订阅所在区域的顶栏主题。
+  static M2AppBarThemeData of(BuildContext context) =>
+      theme.merge(Div.maybeOf(context)?.getVar<M2AppBarThemeData>(M2AppBarThemeData));
+
+  /// 工具栏样式，默认高 56，不含状态栏。显式阴影优先于投影层级。
+  @ElFieldGenerator(useMerge: true)
+  final Style? style;
+
+  /// 标题是否居中。
+  final bool? centerTitle;
+
+  /// 是否在纯色顶栏的状态栏区域叠加 20% 黑色。
+  final bool? statusBarShadow;
+
+  /// 常规投影层级，0 表示无投影。
+  final double? elevation;
+
+  /// 正文滚离顶部后的投影层级。未配置时不监听滚动。
+  final double? scrolledUnderElevation;
+}
+
 /// Material 2 顶栏。导航、状态栏和正文滚动由 [AppBar] 处理。
 class const M2AppBar({
   super.key,
@@ -106,43 +145,4 @@ class const M2AppBar({
     final page = scope?.inAppBar == true ? scope!.style.resolveEnvironment(context).bgColor : null;
     return page == null ? vars.currentBgColor : Color.alphaBlend(page, vars.currentBgColor);
   }
-}
-
-/// 以 [M2AppBarThemeData] 为键放入 `Style.vars`，也可用 [M2AppBar.themeData] 局部覆盖。
-@ElModelGenerator.copy()
-@immutable
-class M2AppBarThemeData with _$M2AppBarThemeData {
-  const M2AppBarThemeData({
-    this.style,
-    this.centerTitle,
-    this.statusBarShadow,
-    this.elevation,
-    this.scrolledUnderElevation,
-  }) : assert(elevation == null || elevation >= 0 && elevation < double.infinity),
-       assert(
-         scrolledUnderElevation == null || scrolledUnderElevation >= 0 && scrolledUnderElevation < double.infinity,
-       );
-
-  /// 默认标题靠起始侧，状态栏加深，顶栏下方使用 4 级投影。
-  static const theme = M2AppBarThemeData(centerTitle: false, statusBarShadow: true, elevation: 4);
-
-  /// 读取并订阅所在区域的顶栏主题。
-  static M2AppBarThemeData of(BuildContext context) =>
-      theme.merge(Div.maybeOf(context)?.getVar<M2AppBarThemeData>(M2AppBarThemeData));
-
-  /// 工具栏样式，默认高 56，不含状态栏。显式阴影优先于投影层级。
-  @ElFieldGenerator(useMerge: true)
-  final Style? style;
-
-  /// 标题是否居中。
-  final bool? centerTitle;
-
-  /// 是否在纯色顶栏的状态栏区域叠加 20% 黑色。
-  final bool? statusBarShadow;
-
-  /// 常规投影层级，0 表示无投影。
-  final double? elevation;
-
-  /// 正文滚离顶部后的投影层级。未配置时不监听滚动。
-  final double? scrolledUnderElevation;
 }

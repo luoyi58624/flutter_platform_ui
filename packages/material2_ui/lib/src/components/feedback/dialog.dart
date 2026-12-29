@@ -7,14 +7,6 @@ import '../../commons/contrast.dart';
 import '../../commons/shadow.dart';
 import '../../theme.dart';
 
-/// 内置确认栏把上下各一部分留白用作点击区。自定义 footer 不受该布局约定影响。
-class DialogActionBar extends PreferredSize {
-  const DialogActionBar({super.key, required super.preferredSize, required super.child, required this.inset});
-
-  /// 热区之外还需保留的单侧留白。
-  final double inset;
-}
-
 /// 对话框的底色、正文色、圆角和海拔；非空字段覆盖祖先配置。
 @immutable
 class M2DialogThemeData {
@@ -43,6 +35,14 @@ class M2DialogThemeData {
           color: other.color ?? color,
           elevation: other.elevation ?? elevation,
         );
+}
+
+/// 内置确认栏把上下各一部分留白用作点击区。自定义 footer 不受该布局约定影响。
+class DialogActionBar extends PreferredSize {
+  const DialogActionBar({super.key, required super.preferredSize, required super.child, required this.inset});
+
+  /// 热区之外还需保留的单侧留白。
+  final double inset;
 }
 
 /// Material 2 对话框面板。默认固定标题和操作区；可用高度不足时，长标题随正文滚动。

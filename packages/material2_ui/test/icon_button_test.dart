@@ -122,7 +122,7 @@ void main() {
   }, variant: TargetPlatformVariant({TargetPlatform.windows}));
 
   testWidgets('普通禁用透明度不变，加载时保留调用方的图标色与透明度', (tester) async {
-    final button = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.button == true);
+    final button = find.byType(Button);
     Widget page(bool loading, [Style? style, ThemeType? type]) => M2TestHost.build(
       M2IconButton(
         icon: const SizedBox.square(dimension: 24),
@@ -169,7 +169,7 @@ void main() {
     );
     await tester.pumpWidget(scene(false));
     final original = child.currentContext;
-    final button = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.button == true);
+    final button = find.byType(Button);
     expect(tester.getSize(button), Size(48, 48));
     final color = Div.of(tester.element(button)).getThemeColor(.warning);
     expect(tester.widget<Div>(button).style!.iconColor, color);
@@ -178,7 +178,7 @@ void main() {
     expect(child.currentContext, same(original));
     expect(tester.getSize(button), Size(48, 48));
     expect(tester.widget<Div>(button).disabled, true);
-    expect(tester.widget<Div>(button).semantics!.properties.label, '上传中');
+    expect(tester.renderObject<RenderDiv>(button).semantics!.properties.label, '上传中');
     await tester.tap(button);
     await tester.pump(Duration(milliseconds: 200));
     expect(taps, 0);

@@ -18,16 +18,15 @@ void main() {
       ),
     );
     expect(tester.getSize(buttonSurface), Size(23, 12));
-    final style = tester.widget<Div>(buttonSurface).style!;
+    final button = tester.element<ButtonElement>(buttonSurface);
+    expect(button.widget.style, isNull);
+    final style = button.currentStyle.box;
     expect(style.padding, isNull);
     expect(style.bgColor, isNull);
-    expect(style.color, isNull);
+    expect(button.currentStyle.textStyle.color, Div.of(button).textStyle.color);
     expect(style.border, isNull);
     expect(style.borderRadius, isNull);
     expect(style.opacity, isNull);
-    expect(style.onHover, isNull);
-    expect(style.onTap, isNull);
-    expect(style.onDisabled, isNull);
   });
 
   testWidgets('外层 Center 放松紧约束，按钮内容以外的留白不响应点击', (tester) async {

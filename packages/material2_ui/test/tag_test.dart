@@ -60,7 +60,9 @@ void main() {
     );
     final tag = tester.getRect(find.byType(M2Tag));
     expect(tag.height, closeTo(52, .01));
-    final close = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.label == '清除筛选条件');
+    final close = find.byElementPredicate(
+      (e) => e is DivElement && e.renderObject.semantics?.properties.label == '清除筛选条件',
+    );
     expect(tester.getRect(close).left, greaterThanOrEqualTo(tag.left));
     expect(tester.getRect(close).right, lessThanOrEqualTo(tag.right));
     expect(tester.getCenter(close).dx, lessThan(tag.center.dx));
@@ -150,11 +152,11 @@ void main() {
         ),
       ),
     );
-    Finder close() => find.byWidgetPredicate(
-      (w) =>
-          w is Div &&
-          w.semantics?.properties.button == true &&
-          w.semantics?.properties.label?.startsWith('移除标签 ') == true,
+    Finder close() => find.byElementPredicate(
+      (e) =>
+          e is DivElement &&
+          e.renderObject.semantics?.properties.button == true &&
+          e.renderObject.semantics?.properties.label?.startsWith('移除标签 ') == true,
     );
     final press = await tester.startGesture(tester.getCenter(close().first));
     await tester.pump();

@@ -121,6 +121,14 @@ class DivElement extends RenderObjectElement {
   @protected
   Style? get widgetStyle => widget.style;
 
+  /// 当前声明对应的事件。派生节点可补充键盘激活等默认行为。
+  @protected
+  Event? get widgetEvent => widget.event;
+
+  /// 当前声明对应的读屏配置，首帧和后续更新共用此入口。
+  @protected
+  Semantics? get widgetSemantics => widget.semantics;
+
   /// 派生内容在顶层监听值解包后转换内容；普通标量的原地更新不经过这里。
   @protected
   Object? resolveContent(Object? child) => widget.resolveChild(child);
@@ -180,7 +188,7 @@ class DivElement extends RenderObjectElement {
     if (parent != null) _connectParent(parent);
     super.mount(parent, newSlot);
     final config = widget;
-    final event = config.event;
+    final event = widgetEvent;
     final declaration = _style;
     // 普通声明没有交互、焦点或时钟需求。派生视图仍可在没有 child 时生成内容。
     if (event != null ||

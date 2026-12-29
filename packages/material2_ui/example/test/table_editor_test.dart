@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
+import 'package:core_widgets/cores.dart' show DivElement;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
@@ -22,7 +23,11 @@ void main() {
     await tester.pumpAndSettle();
     final panel = tester.getRect(find.byType(M2Dialog));
     final cancel = find.byWidgetPredicate((w) => w is M2Button && w.child == '取消');
-    final face = find.descendant(of: cancel, matching: find.byType(Div)).first;
+    // 只量绘制底色的表面，外层事件区域包含上下点击留白。
+    final face = find.descendant(
+      of: cancel,
+      matching: find.byWidgetPredicate((w) => w is Div && w.style?.bgColor != null),
+    );
     final bounds = tester.getRect(face);
     expect(bounds.height, 36);
     expect(tester.getSize(cancel).height, 48);
@@ -52,7 +57,9 @@ void main() {
       const Size(320, 760),
       scale: 1.5,
     );
-    final arrow = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.label == '行详情 1');
+    final arrow = find.byElementPredicate(
+      (e) => e is DivElement && e.renderObject.semantics?.properties.label == '行详情 1',
+    );
     await tester.tapAt(tester.getCenter(arrow));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('edit-3')));

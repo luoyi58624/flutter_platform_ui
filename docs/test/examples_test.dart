@@ -35,6 +35,28 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets(
+    'Share a button token and remove it without changing the accent',
+    (tester) async {
+      await show(tester, 'm2Theme');
+      final basic = label('Button');
+      final brand = find.byType(M2Button);
+      for (final (name, height) in [('Lake', 36), ('Clay', 44), ('Plum', 52)]) {
+        await tap(tester, name);
+        expect(tester.getSize(basic).height, height);
+        expect(tester.getSize(brand).height, height);
+      }
+      final accent = tester.widget<Button>(basic).style!.bgColor;
+      await tap(tester, 'Button');
+      expect(tester.getSize(basic).height, lessThan(36));
+      expect(tester.getSize(brand).height, 36);
+      expect(tester.widget<Button>(basic).style!.bgColor, accent);
+      await tap(tester, 'M2Button');
+      expect(tester.getSize(basic).height, 52);
+      expect(tester.getSize(brand).height, 52);
+    },
+  );
+
   testWidgets('Open a popup, dismiss it, and guard manual opening', (
     tester,
   ) async {

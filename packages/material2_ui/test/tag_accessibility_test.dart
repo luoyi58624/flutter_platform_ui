@@ -6,7 +6,7 @@ import 'package:material2_ui/src/core.dart';
 import 'support/host.dart';
 
 void main() {
-  final close = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.label == '删除草稿');
+  final close = find.byElementPredicate((e) => e is DivElement && e.renderObject.semantics?.properties.label == '删除草稿');
   final surface = find.byWidgetPredicate((w) => w is Div && w.style?.height == 32 && w.style?.fontSize == 14);
 
   testWidgets('六种语义色在明暗四种卡面均有足够文字对比度', (t) async {
@@ -122,8 +122,12 @@ void main() {
           direction: direction,
         ),
       );
-      final first = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.label == '移除标签 杭州');
-      final second = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.label == '移除标签 上海');
+      final first = find.byElementPredicate(
+        (e) => e is DivElement && e.renderObject.semantics?.properties.label == '移除标签 杭州',
+      );
+      final second = find.byElementPredicate(
+        (e) => e is DivElement && e.renderObject.semantics?.properties.label == '移除标签 上海',
+      );
       expect(find.semantics.byPredicate((node) => node.label == '移除标签 杭州'), findsOne);
       expect(find.semantics.byPredicate((node) => node.label == '移除标签 上海'), findsOne);
       final rect = t.getRect(first);
@@ -137,7 +141,7 @@ void main() {
       await t.pumpAndSettle();
       expect(calls, ['上海', '删除杭州']);
       expect(model.value, ['上海']);
-      expect(t.widget<Div>(second).semantics!.properties.enabled, isFalse);
+      expect(t.renderObject<RenderDiv>(second).semantics!.properties.enabled, isFalse);
       expect(t.widget<Div>(second).style!.onDisabled!.opacity, .38);
       await t.tapAt(t.getRect(second).topCenter + const Offset(0, 1));
       await t.pumpAndSettle();

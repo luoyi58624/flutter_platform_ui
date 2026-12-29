@@ -1,3 +1,4 @@
+import 'package:core_widgets/cores.dart' show DivElement;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/src/examples/table.dart';
@@ -21,7 +22,8 @@ void main() {
       ),
     );
     Finder label(String label) => find.byWidgetPredicate((w) => w is Div && w.child == label);
-    Finder control(String label) => find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.label == label);
+    Finder control(String label) =>
+        find.byElementPredicate((e) => e is DivElement && e.renderObject.semantics?.properties.label == label);
     Finder edit(String name) => find.byWidgetPredicate((w) => w is M2IconButton && w.tooltip == '编辑$name');
     Finder action(String label) => find.byWidgetPredicate((w) => w is M2Button && w.child == label);
     Future<void> click(Finder f) async {
@@ -150,7 +152,9 @@ void main() {
       const Size(320, 760),
       scale: 1.5,
     );
-    final arrow = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.label == '行详情 1');
+    final arrow = find.byElementPredicate(
+      (e) => e is DivElement && e.renderObject.semantics?.properties.label == '行详情 1',
+    );
     await tester.tapAt(tester.getCenter(arrow));
     await tester.pumpAndSettle();
     final edit = find.byKey(const ValueKey('edit-3'));

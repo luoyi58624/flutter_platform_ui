@@ -855,7 +855,9 @@ void main() {
       ),
     );
     final checks = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.checked != null);
-    final arrows = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.expanded != null);
+    final arrows = find.byElementPredicate(
+      (e) => e is ButtonElement && e.renderObject.semantics?.properties.expanded != null,
+    );
     expect(checks, findsNWidgets(4));
     for (final target in [checks.first, checks.last, arrows.first]) {
       expect(tester.getSize(target), const Size.square(40));
@@ -881,7 +883,10 @@ void main() {
     await tester.tapAt(tester.getCenter(arrows.first));
     await tester.pumpAndSettle();
     expect(_text('详情'), findsOneWidget);
-    expect(find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.expanded == true), findsOneWidget);
+    expect(
+      find.byElementPredicate((e) => e is ButtonElement && e.renderObject.semantics?.properties.expanded == true),
+      findsOneWidget,
+    );
     await tester.pumpWidget(const TestBox(width: 0, height: 0));
   });
   testWidgets('展开列和升降序标记使用当前平台的图标', (tester) async {

@@ -43,7 +43,7 @@ void main() {
   final waves = find.byWidgetPredicate(
     (w) => w is Div && w.style?.bgColor != null && (w.style?.animation?.isNotEmpty ?? false),
   );
-  final items = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.button == true);
+  final items = find.byElementPredicate((e) => e is DivElement && e.renderObject.semantics?.properties.button == true);
 
   testWidgets('M2 顶栏提供返回与关闭图标，点击退出当前路由', (tester) async {
     final nav = GlobalKey<NavigatorState>();
@@ -191,7 +191,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(taps, 1);
     await tester.pumpWidget(page(body: Center(child: button(disabled: true))));
-    expect(tester.widget<Div>(items).semantics!.properties.onTap, isNull);
+    expect(tester.renderObject<RenderDiv>(items).semantics!.properties.onTap, isNull);
     await tester.tap(items, warnIfMissed: false);
     await tester.pump();
     expect(waves, findsNothing);

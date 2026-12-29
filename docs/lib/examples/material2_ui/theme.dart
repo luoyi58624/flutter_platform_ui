@@ -1,42 +1,81 @@
+import 'package:core_widgets/base_widgets.dart' show Button;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:material2_ui/material2_ui.dart';
 
-/// Override a theme token without changing the rest of the page.
+/// One local token supplies both base and brand-specific button properties.
 class const M2ThemeExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
     // #region usage
-    const colors = {
-      'Lake': Color(0xff006b79),
-      'Clay': Color(0xffa74322),
-      'Plum': Color(0xff723780),
+    const themes = {
+      'Lake': (
+        Color(0xff006b79),
+        M2ButtonThemeData(height: 36, rounded: 4, borderWidth: 1),
+      ),
+      'Clay': (
+        Color(0xffa74322),
+        M2ButtonThemeData(height: 44, rounded: 12, borderWidth: 2),
+      ),
+      'Plum': (
+        Color(0xff723780),
+        M2ButtonThemeData(height: 52, rounded: 26, borderWidth: 3),
+      ),
     };
     final accent = useState('Lake');
-    final alerts = useState(true);
+    final enabled = useState(true);
+    final (color, buttons) = themes[accent.value]!;
+    void toggle(TapEventDetails _) => enabled.value = !enabled.value;
 
     return Column(
       mainAxisSize: .min,
-      spacing: 18,
+      spacing: 12,
       children: [
         AccentPicker(
-          options: colors.keys,
+          options: themes.keys,
           selected: accent.value,
           onChanged: (value) => accent.value = value,
         ),
+        Wrap(
+          alignment: .center,
+          crossAxisAlignment: .center,
+          spacing: 8,
+          children: [
+            const Div(child: 'Tokens.button'),
+            M2Switch(value: enabled.value, onChanged: (v) => enabled.value = v),
+          ],
+        ),
         Div(
-          style: .new(vars: {ThemeType.primary: colors[accent.value]!}),
+          style: .new(
+            minHeight: 52,
+            alignment: .center,
+            vars: {
+              ThemeType.primary: color,
+              if (enabled.value) Tokens.button: buttons,
+            },
+          ),
           child: Wrap(
             alignment: .center,
             crossAxisAlignment: .center,
-            spacing: 12,
+            spacing: 8,
             runSpacing: 8,
             children: [
-              M2Switch(value: alerts.value, onChanged: (v) => alerts.value = v),
+              Button(
+                style: .new(
+                  width: 104,
+                  padding: const .symmetric(vertical: 6),
+                  bgColor: color,
+                  color: const .new(0xffffffff),
+                ),
+                onTap: toggle,
+                child: 'Button',
+              ).withRipple(),
               M2Button(
                 type: .primary,
-                onTap: (_) => alerts.value = !alerts.value,
-                child: alerts.value ? 'Mute' : 'Unmute',
+                variant: .outline,
+                style: const .new(width: 104, padding: .zero),
+                onTap: toggle,
+                child: 'M2Button',
               ),
             ],
           ),

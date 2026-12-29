@@ -20,7 +20,14 @@
 
 ## 局部主题色
 
-切换 Lake、Clay 和 Plum。只有下面的开关和按钮使用新的主色。
+切换 **Lake → Clay → Plum**，观察两颗按钮。外层只注入一份 `Tokens.button: M2ButtonThemeData(...)`：
+
+- 左边的基础 `Button` 按 `ButtonThemeData` 读取最小高度和圆角。右边的 `M2Button` 也用这两个值，所以两边一起变高、变圆。
+- 只有右边的 M2 描边按钮读取 `borderWidth`，边框从 1 变到 3。左边不需要认识 M2。
+
+点任一按钮或切换开关，移除再恢复这个变量。移除时主色不变，左边按内容自然布局，右边回到 M2 默认的 36 高、6 圆角。
+
+一组按钮共用的值放在上层 `Div` 的 `vars` 里。只想改一颗按钮，直接写它的 `style`，例如 `style: .new(borderRadius: .circular(8))`。按钮自己的 `vars` 传给后代，不参与自身取值。
 
 <flutter-preview name="m2Theme">
 

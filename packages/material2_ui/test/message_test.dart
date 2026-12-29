@@ -50,7 +50,9 @@ void main() {
         expect(surface.boxShadow, M2Shadow.elevation(6));
         expect(surface.borderRadius, BorderRadius.circular(4));
         expect(find.semantics.byPredicate((node) => node.flagsCollection.isLiveRegion), findsOneWidget);
-        final close = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.label == '关闭消息');
+        final close = find.byElementPredicate(
+          (e) => e is DivElement && e.renderObject.semantics?.properties.label == '关闭消息',
+        );
         expect(tester.getSize(close), const Size.square(48));
         await tester.tapAt(tester.getCenter(close) + const Offset(17, 0));
         await tester.pumpAndSettle();

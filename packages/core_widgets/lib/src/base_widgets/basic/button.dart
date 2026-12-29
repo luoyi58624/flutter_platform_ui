@@ -2,10 +2,36 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
+import 'package:el_annotation/el_annotation.dart' show $absent, ElMergeModel, ElModelGenerator;
+
+part 'button.g.dart';
+
+/// [Tokens.button] 的公共声明。未指定的字段不改变自然布局，品牌可继承并补充自己的字段。
+@ElModelGenerator.copy()
+@immutable
+class ButtonThemeData with _$ButtonThemeData {
+  const ButtonThemeData({this.height, this.blockHeight, this.rounded, this.fontSize, this.iconSize});
+
+  /// 普通按钮的最小高度。显式设置 Style.height 时不再附加主题最小高度。
+  final double? height;
+
+  /// 块级按钮的最小高度，省略时使用 [height]。
+  final double? blockHeight;
+
+  /// 按钮圆角半径，0 表示直角。
+  final double? rounded;
+
+  /// 按钮文字大小。
+  final double? fontSize;
+
+  /// 按钮内容继承的图标尺寸。
+  final double? iconSize;
+}
 
 /// 无预设外观的按钮。直接使用 [Div] 的布局、内容和焦点机制。
 ///
 /// 普通按钮在宽松约束下按内容布局；父级强制尺寸时，可用 [Center] 放松约束。
+/// [style] 和 [event] 保留调用方的声明，布局、键盘激活和读屏语义由 [ButtonElement] 提供。
 class Button extends Div {
   /// [onTap] 是 [Event.onTap] 的简写，两者同时提供时只调用后者。
   /// 使用常量参数和静态方法回调时，可写成 `const Button(onTap: save, child: '保存')`。
@@ -13,7 +39,7 @@ class Button extends Div {
     super.key,
     super.style,
     super.event,
-    this._onTap,
+    this.onTap,
     super.disabled,
     this.block = false,
     super.autofocus,
@@ -23,7 +49,8 @@ class Button extends Div {
     super.child,
   }) : super(selected: expanded ?? false);
 
-  final EventHandler<TapEventDetails>? _onTap;
+  /// 点击简写；显式 [Event.onTap] 优先。
+  final EventHandler<TapEventDetails>? onTap;
 
   /// 默认占满可用宽度。显式设置的 [Style.width] 优先。
   final bool block;
@@ -34,37 +61,14 @@ class Button extends Div {
   /// 控制折叠内容时的展开状态；普通按钮留空，不声明展开语义。
   final bool? expanded;
 
-  static const _inlineLayout = Style(alignment: .center, widthFactor: 1, heightFactor: 1);
-  static const _blockLayout = Style(width: '100%', alignment: .center, heightFactor: 1);
-
   static const _buttonConfig = EventConfig(keyboardActivation: .button);
-  static final _enabledSemantics = wrapSemantics();
-  static final _disabledSemantics = wrapSemantics(disabled: true);
 
   /// 子类提供的默认外观。优先级低于调用方的 [style]，高于按钮的基础布局。
   @protected
   Style? get defaultStyle => null;
 
   @override
-  Style get style {
-    final layout = block ? _blockLayout : _inlineLayout;
-    final defaults = defaultStyle;
-    final custom = super.style;
-    if (defaults == null && custom == null) return layout;
-    return layout.merge(defaults?.merge(custom) ?? custom);
-  }
-
-  @override
-  Event? get event => wrapEvent(event: super.event, onTap: _onTap);
-
-  @override
-  Semantics get semantics {
-    final tap = super.event?.onTap ?? _onTap;
-    if (semanticLabel == null && expanded == null && (disabled || tap == null)) {
-      return disabled ? _disabledSemantics : _enabledSemantics;
-    }
-    return wrapSemantics(disabled: disabled, label: semanticLabel, expanded: expanded, onTap: tap);
-  }
+  ButtonElement createElement() => ButtonElement(this);
 
   /// 优先使用 [event] 中的点击回调。默认 Enter 首按、空格松开时激活，
   /// 可通过 [EventConfig.keyboardActivation] 覆盖，不影响自定义按键回调。
@@ -72,6 +76,7 @@ class Button extends Div {
     final tap = event?.onTap ?? onTap;
     if (tap == null) return event;
     if (event == null) return Event(config: _buttonConfig, onTap: tap);
+    if (event.onTap != null && event.config?.keyboardActivation != null) return event;
     return event.copyWith(config: _buttonConfig.merge(event.config), onTap: tap);
   }
 
@@ -92,4 +97,71 @@ class Button extends Div {
         ? null
         : () => onTap(TapEventDetails(globalPosition: Offset.zero, localPosition: Offset.zero, tapCount: 1)),
   );
+}
+
+/// 在原 Div 节点派生按钮布局、事件和读屏配置，不增加包装层。
+class ButtonElement extends DivElement {
+  /// 由 [Button.createElement] 创建。
+  ButtonElement(Button button) : super(button) {
+    _bind(button);
+  }
+
+  static const _inlineLayout = Style(alignment: .center, widthFactor: 1, heightFactor: 1);
+  static const _blockLayout = Style(width: '100%', alignment: .center, heightFactor: 1);
+  static final _enabledSemantics = Button.wrapSemantics();
+  static final _disabledSemantics = Button.wrapSemantics(disabled: true);
+
+  @override
+  Button get widget => super.widget as Button;
+
+  Event? _event;
+  late Semantics _semantics;
+
+  @override
+  Event? get widgetEvent => _event;
+
+  @override
+  Semantics get widgetSemantics => _semantics;
+
+  /// 仅在按钮声明更换时绑定。读屏使用同一个点击入口，主题变化不重建回调。
+  void _bind(Button button) {
+    _event = Button.wrapEvent(event: button.event, onTap: button.onTap);
+    final tap = _event?.onTap;
+    if (button.semanticLabel == null && button.expanded == null && (button.disabled || tap == null)) {
+      _semantics = button.disabled ? _disabledSemantics : _enabledSemantics;
+      return;
+    }
+    _semantics = Button.wrapSemantics(
+      disabled: button.disabled,
+      label: button.semanticLabel,
+      expanded: button.expanded,
+      onTap: tap,
+    );
+  }
+
+  @override
+  void update(covariant Button newWidget) {
+    _bind(newWidget);
+    super.update(newWidget);
+  }
+
+  /// 只读祖先的 [Tokens.button]。自己的变量留给后代，显式样式最后覆盖。
+  @override
+  Style get widgetStyle {
+    final button = widget;
+    final layout = button.block ? _blockLayout : _inlineLayout;
+    final style = button.defaultStyle?.merge(button.style) ?? button.style;
+    final theme = Div.maybeOf(this)?.getVar<ButtonThemeData>(Tokens.button);
+    if (theme == null) return layout.merge(style);
+
+    final height = button.block ? theme.blockHeight ?? theme.height : theme.height;
+    return layout
+        .copyWith(
+          minHeight: style?.height == null ? height : null,
+          borderRadius: theme.rounded == null ? null : BorderRadius.circular(theme.rounded!),
+          fontSize: theme.fontSize,
+          iconSize: theme.iconSize,
+        )
+        .merge(style);
+  }
 }

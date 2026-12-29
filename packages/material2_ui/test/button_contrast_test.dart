@@ -49,7 +49,7 @@ void main() {
         final controls = tester.widgetList<Button>(buttons);
         expect(controls, hasLength(ThemeType.values.length * ComponentVariant.values.length));
         for (final (i, control) in controls.indexed) {
-          final style = control.style;
+          final style = control.style!;
           final type = ThemeType.values[i ~/ ComponentVariant.values.length];
           final variant = ComponentVariant.values[i % ComponentVariant.values.length];
           final brand = theme.getThemeColor(type);
@@ -261,7 +261,7 @@ void main() {
         ),
       ),
     );
-    final [add, edit, remove, save] = tester.widgetList<Button>(find.byType(Button)).map((it) => it.style).toList();
+    final [add, edit, remove, save] = tester.widgetList<Button>(find.byType(Button)).map((it) => it.style!).toList();
     expect(add.color, M2Colors.white);
     expect(edit.color, M2Colors.black);
     final mouse = await tester.createGesture(kind: ui.PointerDeviceKind.mouse);

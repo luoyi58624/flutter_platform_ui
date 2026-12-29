@@ -240,7 +240,7 @@ void main() {
     await t.pumpWidget(host(button: local, loading: true));
     await t.pump(const Duration(milliseconds: 220));
     expect(t.widget<Progress>(find.byType(Progress)).color, const Color(0xffeeddcc));
-    expect(t.widget<Button>(find.byType(Button).first).style.onDisabled!.opacity, .7);
+    expect(t.widget<Button>(find.byType(Button).first).style!.onDisabled!.opacity, .7);
     await t.pumpWidget(const SizedBox.shrink());
   });
 }

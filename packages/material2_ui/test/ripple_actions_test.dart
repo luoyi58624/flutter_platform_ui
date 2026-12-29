@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 
+import 'package:core_widgets/cores.dart' show DivElement;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material2_ui/material2_ui.dart';
@@ -11,7 +12,8 @@ void main() {
   final host = RippleFrame.host;
   final capture = RippleFrame.capture;
 
-  Finder close(String label) => find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.label == label);
+  Finder close(String label) =>
+      find.byElementPredicate((e) => e is DivElement && e.renderObject.semantics?.properties.label == label);
   Finder action(String label) => find.byWidgetPredicate((w) => w is M2IconButton && w.tooltip == label);
 
   // 在圆周内侧的上下左右验证真实着色，在外接方形四角排除方形背景或截断。

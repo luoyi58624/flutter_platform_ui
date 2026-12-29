@@ -8,4 +8,4 @@ export 'package:core_widgets/extensions.dart';
 export 'package:core_widgets/event.dart';
 export 'package:core_widgets/foundation.dart';
 export 'package:core_widgets/widgets.dart';
-export 'package:core_widgets/base_widgets.dart' show Button, Card;
+export 'package:core_widgets/base_widgets.dart' show Button, ButtonThemeData, Card;

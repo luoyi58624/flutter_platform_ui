@@ -1,5 +1,9 @@
 # Button 按钮
 
+只改一颗按钮，直接写它的 `style`。一组按钮共用尺寸和圆角，把 `Tokens.button: ButtonThemeData(height: 40, rounded: 8)` 放到上层 `Div` 的 `style.vars`。没有主题时，按钮按内容布局，不添加品牌外观。
+
+`Button` 保留传入的声明。`ButtonElement` 在原节点上合并布局和主题，并把同一点击动作交给键盘和读屏。调试时，`element.currentStyle` 是当前生效的样式，`element.renderObject.semantics` 是实际提交的语义。
+
 ## 无样式 · 点击与键盘
 
 点击文字，或用 Tab 聚焦后按 Enter、空格。

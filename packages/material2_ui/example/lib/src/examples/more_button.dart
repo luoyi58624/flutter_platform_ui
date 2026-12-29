@@ -36,7 +36,7 @@ class _MoreButtonExampleState extends State<MoreButtonExample> {
     // 只在卡片内切换样式，顶栏和更多菜单保留原来的主题和位置。
     final tone = theme.isDark ? const Color(0xff90caf9) : const Color(0xff1565c0);
     final alternate = Style(
-      vars: {ThemeType.primary: tone, M2ButtonThemeData: const M2ButtonThemeData(rounded: 4, iconSize: 18)},
+      vars: {ThemeType.primary: tone, Tokens.button: const M2ButtonThemeData(rounded: 4, iconSize: 18)},
     );
     // 窄屏与大字时保留两列可操作的对照，避免禁用按钮单独换行。
     final showDisabled = box.maxWidth >= 360 && MediaQuery.textScalerOf(context).scale(14) <= 16;

@@ -10,6 +10,38 @@ import '../../../support/el_test_app.dart';
 import '../../../support/host.dart';
 
 void main() {
+  testWidgets('两种按钮共享 M2 主题的尺寸和圆角，只有 M2 消费描边', (tester) async {
+    const theme = M2ButtonThemeData(height: 48, rounded: 12, iconSize: 22, borderWidth: 3);
+    await tester.pumpWidget(
+      M2TestHost.build(
+        Div(
+          style: const .new(vars: {Tokens.button: theme}),
+          child: Column(
+            mainAxisSize: .min,
+            children: [
+              const Button(child: '基础').withRipple(),
+              const M2Button(variant: .outline, child: '描边'),
+            ],
+          ),
+        ),
+      ),
+    );
+    final buttons = find.byType(Button);
+    expect(buttons, findsNWidgets(2));
+    final scope = Div.of(tester.element(buttons.first));
+    expect(scope.getVar<ButtonThemeData>(Tokens.button), same(theme));
+    for (final button in [buttons.first, buttons.last]) {
+      expect(tester.getSize(button).height, 48);
+      expect(tester.renderObject<RenderDiv>(button).committedResolvedStyle.inheritedBox.iconSize, 22);
+    }
+    final basic = tester.renderObject<RenderDiv>(buttons.first).committedResolvedStyle.box;
+    final brand = tester.renderObject<RenderDiv>(buttons.last).committedResolvedStyle.box;
+    expect(basic.borderRadius, BorderRadius.circular(12));
+    expect(basic.border, isNull);
+    expect(brand.borderRadius, basic.borderRadius);
+    expect(brand.border!.borderTop.borderWidth, 3);
+  });
+
   testWidgets('明暗主题的 success 投影和平面按钮在常态、悬停和按下时均保留白色前景', (tester) async {
     final mouse = await tester.createGesture(kind: .mouse);
     await mouse.addPointer();
@@ -68,12 +100,13 @@ void main() {
       ),
     );
     final hosts = find.byType(Button);
-    final [plain, block, custom] = tester.widgetList<Button>(hosts).map((button) => button.style).toList();
-    expect(plain.widthFactor, 1);
+    final [plain, block, custom] = tester.widgetList<Button>(hosts).map((button) => button.style!).toList();
+    expect(tester.renderObject<RenderDiv>(hosts.first).committedResolvedStyle.box.widthFactor, 1);
     expect(plain.minHeight, 36);
     expect(plain.padding, const EdgeInsets.symmetric(horizontal: 16));
     expect(tester.getSize(hosts.first).height, 36);
-    expect(block.width, '100%');
+    expect(block.minHeight, 44);
+    expect(tester.getSize(hosts.at(1)).width, tester.getSize(find.byType(Column)).width);
     expect(custom.width, 120);
     expect(custom.minHeight, 44);
     expect(tester.getSize(hosts.last), const Size(120, 44));

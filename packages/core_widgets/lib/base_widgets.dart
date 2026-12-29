@@ -1,7 +1,7 @@
 /// 可独立使用的组件与行为模型。样式、图标和装饰通过实例参数传入。
 library;
 
-export 'src/base_widgets/basic/button.dart' show Button;
+export 'src/base_widgets/basic/button.dart' show Button, ButtonElement, ButtonThemeData;
 export 'src/base_widgets/basic/card.dart' show Card;
 export 'src/base_widgets/forms/button_group/button_group.dart'
     show
