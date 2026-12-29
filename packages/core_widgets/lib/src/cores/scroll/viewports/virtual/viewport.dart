@@ -442,9 +442,13 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
         if (previousCache != slot.cache) markNeedsSemanticsUpdate();
         changed = true;
       }
+      if (slot.child case RenderVirtualItems(:final rowTarget?)) {
+        jump = (i, rowTarget);
+      } else if (state.hasRowRequest) {
+        continue; // 其他段的等长换序也可能产生阅读锚校正，不可覆盖行命令。
+      }
       final delta = slot.segment?.correction ?? 0;
       if (delta.abs() > precisionErrorTolerance) adjust = delta;
-      if (slot.child case RenderVirtualItems(:final rowTarget?)) jump = (i, rowTarget);
     }
     // 工作集不按段序排列，前段也可能在远跳后的补窗轮才实测。用更新后的前缀重新对齐，
     // 不在旧起点已夹断的 correction 上叠加差值。尾端仍由 applyRange 统一裁剪。

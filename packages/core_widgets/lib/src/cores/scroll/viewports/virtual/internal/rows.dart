@@ -51,6 +51,14 @@ final class _Rows(final RowSpec spec) extends VirtualLayout {
   bool get usesEstimates => _sizes != null;
 
   @override
+  bool shiftRows(int count, int? Function(int)? move) {
+    if (spec.tracks != null || _sizes == null) return false;
+    _sizes = _sizes!.resize(count, move: move);
+    this.count = _rows = count;
+    return true;
+  }
+
+  @override
   void rebuild(int count, VirtualConstraints constraints) {
     final vertical = constraints.axis == .vertical;
     final ratio = spec.aspectRatio;

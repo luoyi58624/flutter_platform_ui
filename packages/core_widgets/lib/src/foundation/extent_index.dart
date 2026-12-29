@@ -7,13 +7,15 @@ import 'dart:math' as math;
 final class ExtentIndex {
   /// 为 length 项建立尺寸索引。可通过 estimate 提供未测项的默认尺寸。
   /// 未指定时先按 100 估计，测出首个正值后以它作为基准。
-  ExtentIndex(this.length, {double? estimate})
+  ExtentIndex(int length, {double? estimate})
     : assert(length >= 0),
       assert(estimate == null || estimate > 0 && estimate.isFinite),
-      _estimate = estimate;
+      _estimate = estimate,
+      _length = length;
 
   /// 数据总量，只决定寻址边界，不按长度分配数组。
-  final int length;
+  int get length => _length;
+  int _length;
   double? _estimate;
   double get _base => _estimate ?? 100;
   final _sizes = <int, double>{};
@@ -24,6 +26,21 @@ final class ExtentIndex {
 
   /// 只包含条目，不含额外间距的总长度。
   double get total => length * _base + _delta;
+
+  /// 纯尾增只放宽寻址边界；其余已知增删只迁移偏离估值的项，删除项不转交给后继。
+  ExtentIndex resize(int count, {int? Function(int)? move}) {
+    if (move == null) {
+      if (count < length) throw ArgumentError.value(count, 'count');
+      _length = count;
+      return this;
+    }
+    final next = ExtentIndex(count, estimate: _estimate);
+    for (final entry in _sizes.entries) {
+      final index = move(entry.key);
+      if (index != null && index < count) next.measure(index, entry.value);
+    }
+    return next;
+  }
 
   /// 已测条目返回实际尺寸，未测时取当前估值。
   double extentAt(int i) {

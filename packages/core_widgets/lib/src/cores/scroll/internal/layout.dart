@@ -37,12 +37,22 @@ extension ScrollLayout on ScrollState {
   ({double target, double Function() scale}) Function(double pixels, double velocity)? get snap => _snap;
   set snap(({double target, double Function() scale}) Function(double pixels, double velocity)? value) => _snap = value;
 
-  /// 仅主轴的行命令与分页吸附可接管布局锚点。
-  VoidCallback? get cancelRowRequest => _cancelRow;
-  set cancelRowRequest(VoidCallback? value) => _cancelRow = value;
+  /// 显式定位时，任何段的阅读锚都不能覆盖目标。
+  bool get hasRowRequest => _cancelRow != null;
 
   /// 停稳通知可能同步发起更新的命令。只有本次停下主轴的代次仍有效，才可登记行请求。
-  bool beginRowJump() => mounted && !_disposed && _begin(_main, .idle) == _main.generation;
+  bool beginRowJump(VoidCallback cancel) {
+    if (!mounted || _disposed || _begin(_main, .idle) != _main.generation) return false;
+    _cancelRow = cancel;
+    return true;
+  }
+
+  /// 只有当前请求可以结束占用；先交出主轴，再发布最终位移，允许监听器继续定位。
+  void endRowJump(VoidCallback cancel, [double? before]) {
+    if (_cancelRow != cancel) return;
+    _cancelRow = null;
+    if (before != null && mounted && (offset - before).abs() > precisionErrorTolerance) _moved(_main, before);
+  }
 
   bool get preserveAnchor =>
       hasDimensions && _cancelRow == null && !outOfRange && _main.motion != .thumb && !isDriven && !_followingEnd;
@@ -52,9 +62,6 @@ extension ScrollLayout on ScrollState {
 
   /// 更正前缀或分页几何，不产生运动通知。
   void correctLayout(double delta) => _correct(_main, delta);
-  void commitRowJump(double before) {
-    if (mounted && (offset - before).abs() > precisionErrorTolerance) _moved(_main, before);
-  }
 
   /// 范围和校正一起提交；仅在最终夹断或跟随尾部后需要重选可见窗口。
   bool applyRange(

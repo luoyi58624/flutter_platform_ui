@@ -133,6 +133,15 @@ abstract class VirtualLayout {
   bool matchesCrossConstraints(VirtualConstraints c) =>
       _geometry == (count, c.axis, c.crossAxisExtent, c.allowCrossOverflow);
 
+  /// 仅已知增删且测量条件未变时调用。多列和瀑布流不能按单条业务行迁移。
+  bool shiftRows(int count, int? Function(int)? move) => false;
+
+  @protected
+  set count(int value) {
+    final (_, axis, width, overflow) = _geometry!;
+    _geometry = (value, axis, width, overflow);
+  }
+
   /// 几何与预取窗口、复用类型无关；只在布局输入改变或显式重排时重新实测。
   bool sync(int count, VirtualConstraints constraints, {bool force = false}) {
     final next = (count, constraints.axis, constraints.crossAxisExtent, constraints.allowCrossOverflow);

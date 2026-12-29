@@ -42,6 +42,38 @@ class _TrackedState extends State<_Tracked> {
 }
 
 void main() {
+  for (final keyed in [false, true]) {
+    testWidgets('尾增保留自然行的估值及离窗实测，等量增删不遗留旧行高 keyed=$keyed', (tester) async {
+      final controller = GlobalKey<ScrollState>();
+      final ids = List.generate(100, (i) => i);
+      Widget page() => _host(controller: controller, height: 200, [
+        VirtualList.builder(
+          itemCount: ids.length,
+          scrollCacheExtent: const .pixels(0),
+          findChildIndexCallback: keyed ? (key) => ids.indexOf((key as ValueKey<int>).value) : null,
+          itemBuilder: (_, i) => SizedBox(key: ValueKey(ids[i]), height: ids[i] == 5 ? 120 : 40),
+        ),
+      ]);
+      await tester.pumpWidget(page());
+      final scroll = controller.currentState!;
+      for (final start in [200.0, 480.0]) {
+        scroll.jumpTo(start);
+        await tester.pump();
+        final end = scroll.maxScrollExtent;
+        scroll.notifyItemsInserted(ids.length, 1);
+        ids.add(ids.length);
+        await tester.pumpWidget(page());
+        expect((scroll.offset, scroll.maxScrollExtent), (start, end + 40));
+      }
+      scroll.notifyItemsRemoved(5, 1);
+      ids.removeAt(5);
+      scroll.notifyItemsInserted(ids.length, 1);
+      ids.add(102);
+      await tester.pumpWidget(page());
+      expect((scroll.offset, scroll.maxScrollExtent), (360, 3880));
+    });
+  }
+
   for (final fixed in [false, true]) {
     for (final change in ['other', 'move', 'outside', 'delete']) {
       testWidgets('换序按原可见行身份保留阅读锚，删除后接续下一行 fixed=$fixed change=$change', (tester) async {

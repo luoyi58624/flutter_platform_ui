@@ -223,6 +223,41 @@ void main() {
     });
   }
 
+  for (final editFirst in [false, true]) {
+    testWidgets('等长换序的阅读锚不能覆盖另一段的行定位，先更新=$editFirst', (tester) async {
+      const a = ValueKey('a'), b = ValueKey('b');
+      var edited = false;
+      Widget page() => host([
+        for (final key in [a, b])
+          VirtualList.builder(
+            key: key,
+            itemCount: 100,
+            itemExtent: 40,
+            scrollCacheExtent: const .pixels(0),
+            padding: const .symmetric(vertical: 8),
+            itemBuilder: (_, i) => SizedBox(key: ValueKey((key, key == a && edited ? i - 1 : i))),
+          ),
+      ], reverse: editFirst);
+      await tester.pumpWidget(page());
+      final scroll = driver.currentState!;
+      scroll.jumpTo(200);
+      await tester.pump();
+      void edit() {
+        edited = true;
+        scroll.notifyItemsInserted(0, 1, listKey: a);
+        scroll.notifyItemsRemoved(100, 1, listKey: a);
+      }
+
+      if (editFirst) edit();
+      final request = scroll.jumpToIndex(10, listKey: b);
+      if (!editFirst) edit();
+      await tester.pumpWidget(page());
+      expect(await request, isTrue);
+      expect(scroll.offset, 4424);
+      expect(find.byKey(const ValueKey((b, 10))), findsOneWidget);
+    });
+  }
+
   testWidgets('远跳后才进入预取范围的前段首测缩短，目标仍按同帧最终前缀对齐', (tester) async {
     const target = ValueKey('target');
     var built = 0;
