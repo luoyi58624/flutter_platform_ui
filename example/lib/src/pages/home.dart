@@ -1,10 +1,11 @@
+import 'package:core_widgets/base_widgets.dart' show AppBar, Scaffold;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 
 import '../commons/shortcuts/index.dart';
 import '../examples/mobile_setting/index.dart';
 
-/// 示例目录。手机设置式列表仍使用应用原有路由和全局快捷键。
+/// 示例目录，按手机设置页的分组展示原有入口。
 class HomePage extends StatelessWidget {
   const HomePage({super.key, required this.onOpenTestPage});
 
@@ -13,220 +14,66 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Div(
-      style: const .new(bgColor: .new(0xffedeef0), color: .new(0xff151517)),
-      child: SafeArea(
+    final wide = MediaQuery.sizeOf(context).width >= 560;
+    MobileSettingTile tile(String title, String route, String component) =>
+        .new(title: title, value: wide ? component : null, onTap: () => Navigator.of(context).pushNamed(route));
+
+    return Scaffold(
+      style: const .new(bgColor: .new(0xffeeeeee), color: .new(0xff17191e)),
+      appBar: AppBar(
+        style: const .new(height: 56, bgColor: .new(0xffffffff), fontSize: 18, fontWeight: .w700),
+        scrolledUnderStyle: const .new(
+          boxShadow: [.new(color: .new(0x26000000), blurRadius: 3, offset: .new(0, 1))],
+        ),
+        child: AppBar.buildToolbar(context, title: 'Base UI', centerTitle: true),
+      ),
+      body: SafeArea(
         child: Center(
           child: SizedBox(
             width: 640,
             child: Scroll(
-              padding: const .fromLTRB(16, 48, 16, 32),
+              padding: const .all(16),
               spacing: 16,
               children: [
-                const Div(
-                  style: .new(padding: .only(left: 8, bottom: 4), fontSize: 34, fontWeight: .w700),
-                  semantics: .new(header: true),
-                  child: 'Base UI',
-                ),
-                MobileSettingGroup(
-                  children: [
-                    MobileSettingTile(
-                      icon: const Icon.svg(
-                        '<svg viewBox="0 0 32 32"><path d="M16 13 30 21 16 29 2 21Z" fill="#94baff"/>'
-                        '<path d="M16 3 30 11 16 19 2 11Z" fill="#2861dd"/></svg>',
-                        size: 36,
-                      ),
-                      title: '打开测试页面',
-                      value: AppShortcuts.openTestKey.label,
-                      onTap: onOpenTestPage,
-                    ),
-                  ],
-                ),
-                const MobileSettingGroup(
-                  children: [
-                    _Entry(
-                      title: '大肥鱼 UI',
-                      component: 'Div · 基础组件',
-                      route: '/dafeiyu-ui',
-                      color: .new(0xffff7247),
-                      path: 'M3 12c4-6 11-6 15 0-4 6-11 6-15 0Z M18 12l4-3v6Z M8 11h.01',
-                    ),
-                    _Entry(
-                      title: 'IDE 面板',
-                      component: 'Div · Split Pane',
-                      route: '/ide',
-                      color: .new(0xff4144f2),
-                      path: 'M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z M3 15h18 M9 4v11 M17 4v11',
-                    ),
-                    _Entry(
-                      title: '按钮',
-                      component: 'Button',
-                      route: '/button',
-                      color: .new(0xff13b82c),
-                      path: 'M8 12H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3h-1 M10 9l3 12 2-5 5-2Z',
-                    ),
-                    _Entry(
-                      title: '右键菜单',
-                      component: 'ContextMenu',
-                      route: '/context-menu',
-                      color: .new(0xff7778ef),
-                      path: 'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2Z M7 8h10 M7 12h10 M7 16h6',
-                    ),
-                    _Entry(
-                      title: '抽屉',
-                      component: 'Drawer.show',
-                      route: '/drawer',
-                      color: .new(0xffffb600),
-                      path: 'M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z M14 4v16 M17 10v4',
-                    ),
-                  ],
-                ),
-                const MobileSettingGroup(
-                  children: [
-                    _Entry(
-                      title: '长文本选中',
-                      component: 'DocsSelection',
-                      route: '/selection',
-                      color: .new(0xff4144f2),
-                      path: 'M3 8V5h12v3 M9 5v14 M6 19h6 M17 4h4 M19 4v16 M17 20h4',
-                    ),
-                    _Entry(
-                      title: '虚拟滚动 - 文本选中',
-                      component: 'VirtualList.builder',
-                      route: '/virtual-selection',
-                      color: .new(0xff13b82c),
-                      path: 'M3 5h10 M3 10h7 M3 15h10 M3 20h7 M19 4v16 M16 7l3-3 3 3 M16 17l3 3 3-3',
-                    ),
-                    _Entry(
-                      title: 'RenderBox 事件',
-                      component: 'Event · EventEngin',
-                      route: '/event',
-                      color: .new(0xffff7247),
-                      path: 'M3 5h18v14H3z M9 12h6 M12 9v6',
-                    ),
-                    _Entry(
-                      title: 'Style 过渡',
-                      component: 'starting · transition · Overlay',
-                      route: '/starting',
-                      color: .new(0xff7778ef),
-                      path: 'M4 17h16 M4 21h16 M12 13V3 M7 8l5-5 5 5',
-                    ),
-                    _Entry(
-                      title: '下拉刷新',
-                      component: 'Scroll · Refresher',
-                      route: '/refresh',
-                      color: .new(0xff4144f2),
-                      path: 'M12 3v12 M7 10l5 5 5-5 M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2',
-                    ),
-                  ],
-                ),
-                const MobileSettingGroup(
-                  children: [
-                    _Entry(
-                      title: '富文本',
-                      component: 'Text',
-                      route: '/rich-text',
-                      color: .new(0xffffb600),
-                      path: 'M4 8V4h12v4 M10 4v13 M7 17h6 M4 21h16 M16 17l3-8 3 8 M17 15h4',
-                    ),
-                    _Entry(
-                      title: '编辑器',
-                      component: 'Editable',
-                      route: '/editor',
-                      color: .new(0xff4144f2),
-                      path: 'M13 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-8 M9 15l1-4 9-9 3 3-9 9-4 1z M17 4l3 3',
-                    ),
-                    _Entry(
-                      title: '大文本编辑器',
-                      component: 'SegmentEditable · SegmentDocument',
-                      route: '/large-editor',
-                      color: .new(0xff7778ef),
-                      path: 'M4 5h16 M4 10h10 M4 15h16 M4 20h7 M17 15l3 3 3-3',
-                    ),
-                    _Entry(
-                      title: '输入框',
-                      component: 'Input · InputNumber',
-                      route: '/input',
-                      color: .new(0xff13b82c),
-                      path:
-                          'M9 5H5a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h4 M16 5h3a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-3 '
-                          'M10 3h5 M12.5 3v18 M10 21h5 M5 12h4',
-                    ),
-                  ],
-                ),
-                const MobileSettingGroup(
-                  children: [
-                    _Entry(
-                      title: '单选框',
-                      component: 'Radio · RadioGroup',
-                      route: '/radio',
-                      color: .new(0xff4144f2),
-                      path: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
-                    ),
-                    _Entry(
-                      title: '复选框',
-                      component: 'Checkbox · CheckboxGroup',
-                      route: '/checkbox',
-                      color: .new(0xff13b82c),
-                      path: 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z M7 12l3 3 7-7',
-                    ),
-                    _Entry(
-                      title: '开关',
-                      component: 'Switch',
-                      route: '/switch',
-                      color: .new(0xffff7247),
-                      path: 'M8 6h8a6 6 0 0 1 0 12H8A6 6 0 0 1 8 6Z M19 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
-                    ),
-                    _Entry(
-                      title: '滑块',
-                      component: 'Slider · Slider.range',
-                      route: '/slider',
-                      color: .new(0xff7778ef),
-                      path: 'M3 7h3m6 0h9M3 17h9m6 0h3 M12 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M18 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
-                    ),
-                    _Entry(
-                      title: '标签',
-                      component: 'Tag · TagGroup',
-                      route: '/tag',
-                      color: .new(0xffffb600),
-                      path: 'M3 3h9l9 9-9 9-9-9V3Z M9 7.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',
-                    ),
-                  ],
-                ),
+                MobileSettingGroup([
+                  MobileSettingTile(
+                    title: '打开测试页面',
+                    value: wide ? AppShortcuts.openTestKey.label : null,
+                    onTap: onOpenTestPage,
+                  ),
+                  tile('大肥鱼 UI', '/dafeiyu-ui', 'Div · 基础组件'),
+                  tile('IDE 面板', '/ide', 'Div · Split Pane'),
+                  tile('按钮', '/button', 'Button'),
+                  tile('右键菜单', '/context-menu', 'ContextMenu'),
+                ]),
+                MobileSettingGroup([
+                  tile('抽屉', '/drawer', 'Drawer.show'),
+                  tile('长文本选中', '/selection', 'DocsSelection'),
+                  tile('虚拟滚动 - 文本选中', '/virtual-selection', 'VirtualList.builder'),
+                  tile('RenderBox 事件', '/event', 'Event · EventEngin'),
+                ]),
+                MobileSettingGroup([
+                  tile('Style 过渡', '/starting', 'starting · transition · Overlay'),
+                  tile('下拉刷新', '/refresh', 'Scroll · Refresher'),
+                  tile('富文本', '/rich-text', 'Text'),
+                ]),
+                MobileSettingGroup([
+                  tile('编辑器', '/editor', 'Editable'),
+                  tile('大文本编辑器', '/large-editor', 'SegmentEditable · SegmentDocument'),
+                  tile('输入框', '/input', 'Input · InputNumber'),
+                  tile('单选框', '/radio', 'Radio · RadioGroup'),
+                ]),
+                MobileSettingGroup([
+                  tile('复选框', '/checkbox', 'Checkbox · CheckboxGroup'),
+                  tile('开关', '/switch', 'Switch'),
+                  tile('滑块', '/slider', 'Slider · Slider.range'),
+                  tile('标签', '/tag', 'Tag · TagGroup'),
+                ]),
               ],
             ),
           ),
         ),
       ),
-    );
-  }
-}
-
-class _Entry extends StatelessWidget {
-  const _Entry({
-    required this.title,
-    required this.component,
-    required this.route,
-    required this.color,
-    required this.path,
-  });
-
-  final String title, component, route, path;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return MobileSettingTile(
-      title: title,
-      // 手机上沿用设置页的单行标题，宽屏才在右侧显示完整组件名。
-      value: MediaQuery.sizeOf(context).width >= 560 ? component : null,
-      icon: Icon.svg(
-        '<svg viewBox="0 0 24 24"><path d="$path" fill="none" stroke="currentColor" '
-        'stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/></svg>',
-        color: color,
-        size: 24,
-      ),
-      onTap: () => Navigator.of(context).pushNamed(route),
     );
   }
 }

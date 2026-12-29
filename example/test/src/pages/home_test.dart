@@ -15,19 +15,19 @@ void main() {
     await tester.pumpWidget(const MainApp());
     await tester.pumpAndSettle();
 
-    final first = tester.getRect(row('大肥鱼 UI'));
+    final first = tester.getRect(row('打开测试页面'));
     final divider = tester.getRect(find.byType(Divider).first);
     expect(first.left, 16);
-    expect(first.height, 56);
-    expect(first.bottom, tester.getTopLeft(row('IDE 面板')).dy);
-    expect(divider.left, tester.getTopLeft(label('大肥鱼 UI')).dx);
+    expect(first.height, 52);
+    expect(first.bottom, tester.getTopLeft(row('大肥鱼 UI')).dy);
+    expect(divider.left, tester.getTopLeft(label('打开测试页面')).dx);
     expect(divider.right, first.right - 16);
-    expect(tester.getTopLeft(row('长文本选中')).dy - tester.getBottomLeft(row('抽屉')).dy, 16);
+    expect(tester.getTopLeft(row('抽屉')).dy - tester.getBottomLeft(row('右键菜单')).dy, 16);
     expect(label('VirtualList.builder'), findsNothing);
     expect(tester.getSize(row('虚拟滚动 - 文本选中')).height, first.height);
   });
 
-  testWidgets('按住行尾空白时只有当前行变灰，取消后恢复，宽屏保留组件名', (tester) async {
+  testWidgets('按住行尾空白时只有当前行渐入按压色，取消时渐出', (tester) async {
     await tester.pumpWidget(const MainApp());
     await tester.pumpAndSettle();
     expect(label('Drawer.show'), findsOneWidget);
@@ -36,14 +36,20 @@ void main() {
     final initial = background('按钮');
     final edge = tester.getRect(row('按钮')).centerRight - const .new(5, 0);
     final touch = await tester.startGesture(edge);
-    await tester.pump(const .new(milliseconds: 32));
+    await tester.pump(const .new(milliseconds: 80));
     expect(background('按钮'), initial);
-    await tester.pump(const .new(milliseconds: 100));
-    expect(background('按钮'), isNot(initial));
+    await tester.pump(const .new(milliseconds: 20));
+    await tester.pump(const .new(milliseconds: 75));
+    expect(background('按钮')!.a, inExclusiveRange(0, 1));
+    await tester.pump(const .new(milliseconds: 75));
+    expect(background('按钮'), const Color(0xffe0e0e0));
     expect(background('IDE 面板'), initial);
     expect(background('右键菜单'), initial);
     await touch.cancel();
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const .new(milliseconds: 75));
+    expect(background('按钮')!.a, inExclusiveRange(0, 1));
+    await tester.pump(const .new(milliseconds: 75));
     expect(background('按钮'), initial);
     expect(label('Base UI'), findsOneWidget);
   });
