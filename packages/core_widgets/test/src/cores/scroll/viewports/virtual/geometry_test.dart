@@ -123,16 +123,14 @@ void main() {
       semantics: .new(container: true, label: label),
       style: .new(height: 35),
     );
-    final last = VirtualPadding(
+    final last = VirtualList.builder(
       padding: const .all(4),
-      child: VirtualList.builder(
-        itemCount: 2,
-        itemExtent: 35,
-        itemBuilder: (_, i) {
-          builds++;
-          return row('last $i');
-        },
-      ),
+      itemCount: 2,
+      itemExtent: 35,
+      itemBuilder: (_, i) {
+        builds++;
+        return row('last $i');
+      },
     );
     Widget page(int count) => host(
       Scroll(

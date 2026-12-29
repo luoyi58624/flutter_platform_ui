@@ -153,7 +153,7 @@ extension _Input on ScrollState {
     _Drag? start(Axis a) {
       if (!acceptsInput(a)) return null;
       final delta = a == .horizontal ? distance.dx : distance.dy;
-      final target = _resolve(a, delta, e.pointerEvent.kind);
+      final target = _resolve(a, delta, (down ?? e).pointerEvent.kind);
       final p = target._data(a);
       p.blocksHits = e.pointerEvent.kind != .trackpad;
       final id = target._begin(p, .drag, onStop: e.lockMouseDrag());

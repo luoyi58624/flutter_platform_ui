@@ -1142,21 +1142,32 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
   // --- 构建 -------------------------------------------------------------
 
   Widget? _lines;
-  (EditableScope, int, bool, bool)? _linesKey;
+  (EditableScope, int, bool, bool, double)? _linesKey;
 
-  // 行数、行内组件模式与对齐策略不变时，回收列表不必逐个刷新已挂载的行。
+  // 缓存也属于行段配置；仅预算变化时更新开窗，不重置实测行高。
   Widget _lineItems(EditableScope scope) {
-    final key = (scope, _buffer.lineCount, scope.config.inlineRules.isNotEmpty, scope.config.lineAnchor == .5);
+    final key = (
+      scope,
+      _buffer.lineCount,
+      scope.config.inlineRules.isNotEmpty,
+      scope.config.lineAnchor == .5,
+      cacheExtent,
+    );
     if (_lines case final lines? when _linesKey == key) return lines;
     _linesKey = key;
-    return _lines = VirtualList.recycler(
-      itemCount: _buffer.lineCount,
-      center: key.$4,
-      itemBuilder: (context, row) => ValueListenableBuilder<int>(
-        valueListenable: row,
-        builder: (context, index, _) =>
-            key.$3 ? EditableInlineLine(scope: scope, index: index) : EditableLine(scope: scope, index: index),
+    // 直接创建列表原有的回收段，由它在本帧布局时读取正文留白，不另包渲染节点。
+    return _lines = RecyclerItems(
+      VirtualList.recycler(
+        itemCount: _buffer.lineCount,
+        scrollCacheExtent: .pixels(cacheExtent),
+        center: key.$4,
+        itemBuilder: (context, row) => ValueListenableBuilder<int>(
+          valueListenable: row,
+          builder: (context, index, _) =>
+              key.$3 ? EditableInlineLine(scope: scope, index: index) : EditableLine(scope: scope, index: index),
+        ),
       ),
+      paddingListenable: scope.contentPadding,
     );
   }
 
@@ -1202,12 +1213,9 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
         ? TextDirection.rtl
         : TextDirection.ltr;
     final lineItems = _lineItems(scope);
-    final lines = VirtualPadding.listen(
-      listenable: scope.contentPadding,
-      child: rowDirection == config.direction
-          ? lineItems
-          : Directionality(textDirection: config.direction, child: lineItems),
-    );
+    final lines = rowDirection == config.direction
+        ? lineItems
+        : Directionality(textDirection: config.direction, child: lineItems);
     Widget layout(Widget viewport, ScrollState scroll) => EditableLayout(
       key: _layoutKey,
       scope: scope,
@@ -1249,7 +1257,6 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
         null => null,
       },
     );
-    final cache = ScrollCacheExtent.pixels(cacheExtent);
     // 光标与文字命中使用物理 X 坐标。只有滚动宿主按 LTR 排列，正文与行内组件恢复环境方向。
     final rtl = Directionality.maybeOf(context) == .rtl;
     // 编辑器始终是纵向正文；不换行时让最长行决定横向行程。
@@ -1257,7 +1264,6 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
       key: _rows,
       overflowX: !softWrap,
       physics: scrollPhysics,
-      scrollCacheExtent: cache,
       scrollbar: const NoScrollbar(),
       builder: (context, viewport) {
         final state = Scroll.of(context);

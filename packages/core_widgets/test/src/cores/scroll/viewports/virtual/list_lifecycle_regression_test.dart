@@ -10,7 +10,7 @@ Widget _host(List<Widget> slivers, {GlobalKey<ScrollState>? controller, double h
     style: .new(alignment: .topLeft),
     child: Div(
       style: .new(width: 300, height: height),
-      child: Scroll(key: controller, scrollCacheExtent: .pixels(0), children: slivers),
+      child: Scroll(key: controller, children: slivers),
     ),
   ),
 );
@@ -42,21 +42,20 @@ class _TrackedState extends State<_Tracked> {
 }
 
 void main() {
-  testWidgets('jumpToIndex 在 VirtualPadding 内、列表起点未到视口顶端时仍对齐目标', (tester) async {
+  testWidgets('jumpToIndex 在 带段内留白的列表内、列表起点未到视口顶端时仍对齐目标', (tester) async {
     final scroll = GlobalKey<ScrollState>();
     await tester.pumpWidget(
       _host(controller: scroll, [
         SizedBox(child: Div(style: .new(height: 100))),
-        VirtualPadding(
+        VirtualList.recycler(
           padding: .only(top: 50),
-          child: VirtualList.recycler(
-            itemCount: 100,
-            itemBuilder: (context, index) => Div(
-              style: .new(height: 40),
-              child: ValueListenableBuilder<int>(
-                valueListenable: index,
-                builder: (context, value, child) => Text('item $value'),
-              ),
+          scrollCacheExtent: const .pixels(0),
+          itemCount: 100,
+          itemBuilder: (context, index) => Div(
+            style: .new(height: 40),
+            child: ValueListenableBuilder<int>(
+              valueListenable: index,
+              builder: (context, value, child) => Text('item $value'),
             ),
           ),
         ),
@@ -78,6 +77,7 @@ void main() {
     // 首项远高于其余条目：按首项估值得到的窗口比真实窗口小得多。
     Widget build(int count) => _host([
       VirtualList.builder(
+        scrollCacheExtent: const .pixels(0),
         itemCount: count,
         itemBuilder: (context, index) => _Tracked('$index', log, height: index == 0 ? 100 : 10),
       ),
@@ -95,6 +95,7 @@ void main() {
     final log = <String>[];
     Widget build(List<Widget> items) => _host([
       VirtualList.builder(
+        scrollCacheExtent: const .pixels(0),
         itemCount: items.length,
         findChildIndexCallback: (key) {
           final index = items.indexWhere((item) => item.key == key);

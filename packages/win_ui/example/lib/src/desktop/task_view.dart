@@ -370,16 +370,14 @@ class _TaskViewState extends State<DesktopTaskView> {
                 : Scroll(
                     key: _scroll,
                     children: [
-                      VirtualPadding(
+                      VirtualGrid.builder(
                         padding: const .only(bottom: 18),
-                        child: VirtualGrid.builder(
-                          crossAxisCount: _columns,
-                          mainAxisSpacing: 18,
-                          crossAxisSpacing: 18,
-                          mainAxisExtent: _stride - 18,
-                          itemCount: windows.length,
-                          itemBuilder: (context, i) => _card(windows[i], windows[i] == selected),
-                        ),
+                        crossAxisCount: _columns,
+                        mainAxisSpacing: 18,
+                        crossAxisSpacing: 18,
+                        mainAxisExtent: _stride - 18,
+                        itemCount: windows.length,
+                        itemBuilder: (context, i) => _card(windows[i], windows[i] == selected),
                       ),
                     ],
                   ),

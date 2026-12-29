@@ -233,11 +233,11 @@ class ScrollPerformance extends HookWidget {
     keepOffset: false,
     key: key,
     scrollbar: const NoScrollbar(),
-    scrollCacheExtent: const .pixels(250),
     children: <Widget>[
       if (_grid)
         // #region grid
         VirtualGrid.builder(
+          scrollCacheExtent: const .pixels(250),
           crossAxisCount: 2,
           mainAxisExtent: _extent,
           itemCount: _count,
@@ -247,6 +247,7 @@ class ScrollPerformance extends HookWidget {
       else
         // #region list
         VirtualList.builder(
+          scrollCacheExtent: const .pixels(250),
           itemExtent: _extent,
           itemCount: _count,
           itemBuilder: _item,

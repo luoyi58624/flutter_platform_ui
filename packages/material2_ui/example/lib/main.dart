@@ -405,13 +405,11 @@ class _NavigationState extends State<_Navigation> {
                   initialPixels: widget.memory?.offset ?? 0,
                   key: _scroll,
                   children: [
-                    VirtualPadding(
+                    VirtualList.builder(
                       padding: const .fromLTRB(12, 0, 12, 20),
-                      child: VirtualList.builder(
-                        itemExtent: extent,
-                        itemCount: rows.length,
-                        itemBuilder: (_, i) => rows[i],
-                      ),
+                      itemExtent: extent,
+                      itemCount: rows.length,
+                      itemBuilder: (_, i) => rows[i],
                     ),
                   ],
                 ),

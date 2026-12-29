@@ -32,8 +32,10 @@ extension ScrollLayout on ScrollState {
   set measuringCross(bool value) => _measuringCross = value;
   bool get allowImplicitScrolling => _implicit;
   set allowImplicitScrolling(bool value) => _implicit = value;
-  double Function(double, double)? get snap => _snap;
-  set snap(double Function(double, double)? value) => _snap = value;
+
+  /// 松手时的目标像素与后续页长比例。弹簧时间不受视口尺寸变化影响。
+  ({double target, double Function() scale}) Function(double pixels, double velocity)? get snap => _snap;
+  set snap(({double target, double Function() scale}) Function(double pixels, double velocity)? value) => _snap = value;
 
   /// 仅主轴的行命令与分页吸附可接管布局锚点。
   VoidCallback? get cancelRowRequest => _cancelRow;

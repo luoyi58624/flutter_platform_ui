@@ -7,7 +7,6 @@ import '../cores/scroll/physics/physics.dart';
 import '../cores/scroll/viewports/virtual/list.dart';
 import '../cores/scroll/viewports/virtual/internal/render.dart' show RenderVirtualItems;
 import '../cores/scroll/viewports/virtual/internal/child_source.dart' show VirtualItemParentData;
-import '../cores/scroll/viewport.dart';
 
 /// 分页命令和页码监听。各 [PageView] 的像素、动画与手势始终由本层 [ScrollState] 管理。
 class PageDriver extends ChangeNotifier {
@@ -243,7 +242,7 @@ class _PageState extends State<PageView> with RestorationMixin {
     if (!restorePending) _savedPage.value = page;
   }
 
-  /// 只接入本层已创建的位置，不替换视口，也不改变内层列表的手势或吸附规则。
+  /// 只接入本层滚动宿主，不替换视口，也不改变内层列表的手势或吸附规则。
   Widget _bind(BuildContext context, Widget viewport) {
     final scroll = Scroll.of(context);
     final driver = _collapsed ? null : widget.controller;
@@ -296,10 +295,11 @@ class _PageState extends State<PageView> with RestorationMixin {
 
   int get _count => widget.itemCount ?? widget.children.length;
 
-  double _snap(double pixels, double speed) {
-    if (_extent == 0) return 0;
-    final page = pixels / _extent;
-    return (page + (speed.abs() < 50 ? 0 : speed.sign * .5)).round() * _extent;
+  /// 松手时只选一次目标页。弹簧沿用当时的坐标系，换宽后按本视口的实际页长投影。
+  ({double target, double Function() scale}) _snap(double pixels, double speed) {
+    final extent = _extent;
+    final page = (pixels / extent + (speed.abs() < 50 ? 0 : speed.sign * .5)).round();
+    return (target: page * extent, scale: () => _extent / extent);
   }
 
   @override
@@ -309,13 +309,16 @@ class _PageState extends State<PageView> with RestorationMixin {
       final viewport = vertical ? box.maxHeight : box.maxWidth;
       if (!viewport.isFinite) throw FlutterError('PageView 的翻页方向需要有限的视口尺寸。');
       _collapsed = viewport <= 0;
-      if (_collapsed && _animation == null) {
+      final scroll = _scroll;
+      // 翻页 Future 在交给弹簧时就已完成，手势吸附更没有 _animation。
+      // 零宽时仍让原宿主持有目标和时钟，直到停稳保存页码或被新输入接管。
+      final snapping = scroll != null && scroll.snap != null && scroll.isFlinging;
+      if (_collapsed && _animation == null && !snapping) {
         _detach();
         return const SizedBox.shrink();
       }
       // 临时收缩到零时，保留原时钟和最近一次有效的页长，避免中途完成请求或用零作除数。
       final extent = _collapsed ? _extent : viewport * (widget.controller?.viewportFraction ?? 1);
-      final scroll = _scroll;
       // 换宽、换轴或换比例时，按变化前的实际页内进度修正，不产生一次虚假的翻页事件。
       if (scroll != null && extent != _extent) {
         if (_animation case final animation?) {
@@ -329,6 +332,13 @@ class _PageState extends State<PageView> with RestorationMixin {
       final pad = widget.padEnds ? (viewport - extent) / 2 : 0.0;
       final items = VirtualList.builder(
         itemCount: _count,
+        // 只给页面段居中，不能让整组内容的阅读锚再补一次首尾留白变化。
+        padding: pad <= 0
+            ? .zero
+            : vertical
+            ? .symmetric(vertical: pad)
+            : .symmetric(horizontal: pad),
+        scrollCacheExtent: widget.scrollCacheExtent,
         itemExtent: extent,
         findChildIndexCallback: widget.findChildIndexCallback,
         itemBuilder: widget.itemBuilder ?? (_, i) => widget.children[i],
@@ -346,16 +356,8 @@ class _PageState extends State<PageView> with RestorationMixin {
         clipBehavior: widget.clipBehavior,
         scrollbar: const NoScrollbar(),
         semanticChildCount: _count,
-        scrollCacheExtent: widget.scrollCacheExtent,
         builder: _bind,
-        children: [
-          pad <= 0
-              ? items
-              : VirtualPadding(
-                  padding: vertical ? .symmetric(vertical: pad) : .symmetric(horizontal: pad),
-                  child: items,
-                ),
-        ],
+        children: [items],
       );
     },
   );

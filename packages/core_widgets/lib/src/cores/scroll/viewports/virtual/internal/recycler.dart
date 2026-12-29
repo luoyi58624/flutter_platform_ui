@@ -1,7 +1,7 @@
 part of 'items.dart';
 
 /// 回收时保留 Element、State 和 RenderObject。新序号先通知业务，再测量内容。
-class const RecyclerItems(super.items, {super.key}) extends LazyItems {
+class const RecyclerItems(super.items, {super.key, super.paddingListenable}) extends LazyItems {
   @override
   RecyclerElement createElement() => .new(this);
 }

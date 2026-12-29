@@ -25,14 +25,7 @@ Widget _page(
 }) => ElTestApp(
   home: Directionality(
     textDirection: direction,
-    child: Scroll(
-      key: controller,
-      scrollAxis: axis,
-      reverse: reverse,
-      physics: .clamp,
-      scrollCacheExtent: .pixels(0),
-      children: slivers,
-    ),
+    child: Scroll(key: controller, scrollAxis: axis, reverse: reverse, physics: .clamp, children: slivers),
   ),
 );
 
@@ -177,6 +170,7 @@ void main() {
     await tester.pumpWidget(
       _page(controller, [
         VirtualList.builder(
+          scrollCacheExtent: const .pixels(0),
           itemCount: 10000,
           addAutomaticKeepAlives: false,
           addSemanticIndexes: false,
@@ -270,6 +264,7 @@ void main() {
           ],
         ),
         VirtualList.recycler(
+          scrollCacheExtent: const .pixels(0),
           itemCount: 30,
           maxRecycledItems: 2,
           itemBuilder: (_, index) {
@@ -399,7 +394,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('自然尺寸、间距和居中在 VirtualPadding 与前后区段 中保持连续几何和命中', (tester) async {
+  testWidgets('自然尺寸、间距和居中在 段内留白与前后区段 中保持连续几何和命中', (tester) async {
     final controller = _setup(tester);
     final keys = [ValueKey('自然一'), ValueKey('自然二'), ValueKey('自然三')];
     final taps = <int>[];
@@ -407,20 +402,18 @@ void main() {
     await tester.pumpWidget(
       _page(controller, [
         SizedBox(child: Div(style: .new(height: 20))),
-        VirtualPadding(
+        VirtualList(
           padding: .fromLTRB(10, 12, 14, 16),
-          child: VirtualList(
-            spacing: 8,
-            center: true,
-            children: [
-              for (var index = 0; index < sizes.length; index++)
-                Div(
-                  key: keys[index],
-                  style: .new(width: sizes[index].width, height: sizes[index].height),
-                  event: .new(onTap: (_) => taps.add(index)),
-                ),
-            ],
-          ),
+          spacing: 8,
+          center: true,
+          children: [
+            for (var index = 0; index < sizes.length; index++)
+              Div(
+                key: keys[index],
+                style: .new(width: sizes[index].width, height: sizes[index].height),
+                event: .new(onTap: (_) => taps.add(index)),
+              ),
+          ],
         ),
         SizedBox(
           child: Div(key: ValueKey('自然后续'), style: .new(height: 100)),

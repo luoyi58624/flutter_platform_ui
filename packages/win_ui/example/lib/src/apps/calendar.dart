@@ -561,85 +561,83 @@ class _Schedule extends State<CalendarApp> {
       key: ValueKey((view, start, query)),
       primary: false,
       children: [
-        VirtualPadding(
+        VirtualList.builder(
           padding: const .all(12),
-          child: VirtualList.builder(
-            itemCount: values.length + 1,
-            itemBuilder: (context, i) {
-              if (i == 0) {
-                return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(label, style: .new(fontSize: 19, fontWeight: .w600)),
-                      if (values.isEmpty) ...[
-                        const SizedBox(height: 26),
-                        Text(search ? '未找到匹配的事件。' : '没有安排的事件。', style: .new(color: muted)),
-                        if (!search)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 12),
-                            child: WinHyperlink('添加事件', onPressed: () => _edit()),
+          itemCount: values.length + 1,
+          itemBuilder: (context, i) {
+            if (i == 0) {
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label, style: .new(fontSize: 19, fontWeight: .w600)),
+                    if (values.isEmpty) ...[
+                      const SizedBox(height: 26),
+                      Text(search ? '未找到匹配的事件。' : '没有安排的事件。', style: .new(color: muted)),
+                      if (!search)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 12),
+                          child: WinHyperlink('添加事件', onPressed: () => _edit()),
+                        ),
+                    ],
+                  ],
+                ),
+              );
+            }
+            final event = values[i - 1];
+            final time = event.allDay
+                ? '全天'
+                : '${ShellClock.time(event.start, hour24: s.prefs.hour24)} – ${ShellClock.time(event.end, hour24: s.prefs.hour24)}';
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (start != end && (i == 1 || values[i - 2].day != event.day))
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 14, 8, 4),
+                    child: Text(
+                      ShellClock.longDate(event.day),
+                      style: .new(color: muted, fontWeight: .w600),
+                    ),
+                  ),
+                WinCommandButton(
+                  key: ValueKey('agenda-event-${event.id}'),
+                  style: const Style(padding: EdgeInsets.symmetric(horizontal: 8, vertical: 6)),
+                  onPressed: () => _edit(event: event),
+                  child: Div(
+                    style: .new(
+                      padding: const .only(left: 14, right: 8, top: 5, bottom: 5),
+                      width: '100%',
+                      border: .only(borderLeft: .new(borderWidth: 4, borderColor: _color(event.work))),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          event.title,
+                          style: .new(color: ink, fontSize: 17, fontWeight: .w600),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          [time, if (event.place.isNotEmpty) event.place].join('  ·  '),
+                          style: .new(color: muted, fontSize: 14),
+                        ),
+                        if (event.notes.isNotEmpty)
+                          Text(
+                            event.notes,
+                            style: .new(color: muted, maxLines: 3, textOverflow: .ellipsis),
                           ),
                       ],
-                    ],
-                  ),
-                );
-              }
-              final event = values[i - 1];
-              final time = event.allDay
-                  ? '全天'
-                  : '${ShellClock.time(event.start, hour24: s.prefs.hour24)} – ${ShellClock.time(event.end, hour24: s.prefs.hour24)}';
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (start != end && (i == 1 || values[i - 2].day != event.day))
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(8, 14, 8, 4),
-                      child: Text(
-                        ShellClock.longDate(event.day),
-                        style: .new(color: muted, fontWeight: .w600),
-                      ),
-                    ),
-                  WinCommandButton(
-                    key: ValueKey('agenda-event-${event.id}'),
-                    style: const Style(padding: EdgeInsets.symmetric(horizontal: 8, vertical: 6)),
-                    onPressed: () => _edit(event: event),
-                    child: Div(
-                      style: .new(
-                        padding: const .only(left: 14, right: 8, top: 5, bottom: 5),
-                        width: '100%',
-                        border: .only(borderLeft: .new(borderWidth: 4, borderColor: _color(event.work))),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            event.title,
-                            style: .new(color: ink, fontSize: 17, fontWeight: .w600),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            [time, if (event.place.isNotEmpty) event.place].join('  ·  '),
-                            style: .new(color: muted, fontSize: 14),
-                          ),
-                          if (event.notes.isNotEmpty)
-                            Text(
-                              event.notes,
-                              style: .new(color: muted, maxLines: 3, textOverflow: .ellipsis),
-                            ),
-                        ],
-                      ),
                     ),
                   ),
-                  Div(
-                    style: .new(bgColor: line),
-                    child: const SizedBox(height: 1),
-                  ),
-                ],
-              );
-            },
-          ),
+                ),
+                Div(
+                  style: .new(bgColor: line),
+                  child: const SizedBox(height: 1),
+                ),
+              ],
+            );
+          },
         ),
       ],
     );

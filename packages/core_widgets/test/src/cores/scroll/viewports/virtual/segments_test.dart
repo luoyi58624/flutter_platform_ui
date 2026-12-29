@@ -19,7 +19,6 @@ void main() {
       reverse: reverse,
       key: driver,
       scrollbar: const NoScrollbar(),
-      scrollCacheExtent: const .pixels(0),
       onRefresh: refresh ? () async {} : null,
       spacing: spacing,
       padding: padding,
@@ -32,7 +31,12 @@ void main() {
     await tester.pumpWidget(
       host([
         const SizedBox(height: 100),
-        VirtualList.builder(itemCount: 200, itemExtent: 40, itemBuilder: (_, i) => SizedBox(key: ValueKey(i))),
+        VirtualList.builder(
+          scrollCacheExtent: const .pixels(0),
+          itemCount: 200,
+          itemExtent: 40,
+          itemBuilder: (_, i) => SizedBox(key: ValueKey(i)),
+        ),
         SizedBox(key: tail, height: 80),
       ], spacing: 20),
     );
@@ -45,7 +49,12 @@ void main() {
   });
 
   testWidgets('空段折叠，零高普通项、嵌套 padding、网格保留自己的间距', (tester) async {
-    Widget empty() => VirtualList.builder(itemCount: 0, itemBuilder: (_, _) => throw StateError('empty'));
+    Widget empty([EdgeInsetsGeometry padding = .zero]) => VirtualList.builder(
+      padding: padding,
+      scrollCacheExtent: const .pixels(0),
+      itemCount: 0,
+      itemBuilder: (_, _) => throw StateError('empty'),
+    );
     final last = GlobalKey();
     await tester.pumpWidget(
       host(
@@ -54,11 +63,13 @@ void main() {
           const SizedBox(height: 20),
           const SizedBox.shrink(),
           empty(),
-          VirtualPadding(
-            padding: const .all(5),
-            child: VirtualPadding(padding: .zero, child: empty()),
+          empty(const EdgeInsets.all(2) + const EdgeInsets.all(3)),
+          VirtualGrid.builder(
+            scrollCacheExtent: const .pixels(0),
+            crossAxisCount: 2,
+            itemCount: 2,
+            itemBuilder: (_, _) => const SizedBox(height: 60),
           ),
-          VirtualGrid.builder(crossAxisCount: 2, itemCount: 2, itemBuilder: (_, _) => const SizedBox(height: 60)),
           SizedBox(key: last, height: 100),
           empty(),
         ],
@@ -76,6 +87,7 @@ void main() {
     final key = GlobalKey();
     final first = SizedBox(key: key, height: 50);
     final list = VirtualList.builder(
+      scrollCacheExtent: const .pixels(0),
       key: const ValueKey('list'),
       itemCount: 3,
       itemExtent: 40,
@@ -95,10 +107,107 @@ void main() {
     expect(tester.getTopLeft(find.byKey(key)).dy, 535);
   });
 
+  for (final reverse in [false, true]) {
+    for (final padded in [false, true]) {
+      testWidgets('前段同帧增高，行跳转首帧按最终起点对齐且只发布一次 reverse=$reverse padded=$padded', (tester) async {
+        Widget page(double extra) => host([
+          if (padded)
+            VirtualList(
+              padding: .only(bottom: extra),
+              children: const [SizedBox(height: 40)],
+            )
+          else
+            SizedBox(height: 40 + extra),
+          VirtualList.builder(itemCount: 100, itemExtent: 40, itemBuilder: (_, i) => SizedBox(key: ValueKey(i))),
+        ], reverse: reverse);
+        await tester.pumpWidget(page(0));
+        final scroll = driver.currentState!;
+        final values = <double>[];
+        scroll.offsetListenable.addListener(() => values.add(scroll.offset));
+        final pending = scroll.jumpToIndex(10);
+        await tester.pumpWidget(page(60));
+        expect(scroll.offset, 500);
+        final row = tester.getRect(find.byKey(const ValueKey(10)));
+        final viewport = tester.getRect(find.byKey(driver));
+        expect(reverse ? row.bottom : row.top, reverse ? viewport.bottom : viewport.top);
+        expect(await pending, isTrue);
+        expect(values, [500]);
+      });
+    }
+  }
+
+  for (final (index, alignment, start, target) in [
+    (10, 0.0, 440.0, 500.0),
+    (10, .5, 120.0, 220.0),
+    (12, 1.0, 0.0, 20.0),
+    (99, 0.0, 0.0, 3500.0),
+  ]) {
+    testWidgets('前缀变化后再计算对齐与夹断 index=$index alignment=$alignment start=$start', (tester) async {
+      Widget page(double height) => host([
+        SizedBox(height: height),
+        VirtualList.builder(itemCount: 100, itemExtent: 40, itemBuilder: (_, i) => SizedBox(key: ValueKey(i))),
+      ]);
+      await tester.pumpWidget(page(40));
+      final scroll = driver.currentState!;
+      if (start != 0) {
+        scroll.jumpTo(start);
+        await tester.pump();
+      }
+      final values = <double>[];
+      scroll.offsetListenable.addListener(() => values.add(scroll.offset));
+      final pending = scroll.jumpToIndex(index, alignment: alignment);
+      await tester.pumpWidget(page(100));
+      expect(scroll.offset, target);
+      expect(await pending, isTrue);
+      expect(values, [target]);
+      expect(tester.getTopLeft(find.byKey(ValueKey(index))).dy, 100 + index * 40 - target);
+    });
+  }
+
+  testWidgets('远跳后才进入预取范围的前段首测缩短，目标仍按同帧最终前缀对齐', (tester) async {
+    const target = ValueKey('target');
+    var built = 0;
+    await tester.pumpWidget(
+      host([
+        const SizedBox(height: 3000),
+        VirtualList.builder(
+          itemCount: 2,
+          itemBuilder: (_, _) {
+            built++;
+            return const SizedBox(height: 40);
+          },
+        ),
+        VirtualList.builder(
+          key: target,
+          padding: const .only(top: 10),
+          itemCount: 100,
+          itemExtent: 40,
+          itemBuilder: (_, i) => SizedBox(key: ValueKey(i)),
+        ),
+      ], spacing: 5),
+    );
+    expect(built, 0);
+    final scroll = driver.currentState!;
+    final values = <double>[];
+    scroll.offsetListenable.addListener(() => values.add(scroll.offset));
+    final pending = scroll.jumpToIndex(0, listKey: target);
+    await tester.pump();
+    expect(built, greaterThan(0));
+    expect(scroll.offset, 3100);
+    expect(tester.getTopLeft(find.byKey(const ValueKey(0))).dy, 0);
+    expect(await pending, isTrue);
+    expect(values, [3100]);
+  });
+
   testWidgets('V5 离窗目标只接受最后一次定位；像素命令和移除打断行定位', (tester) async {
     const first = ValueKey(1), second = ValueKey(2);
-    Widget list(Key rows) =>
-        VirtualList.builder(key: rows, itemCount: 100, itemExtent: 40, itemBuilder: (_, _) => const SizedBox());
+    Widget list(Key rows) => VirtualList.builder(
+      scrollCacheExtent: const .pixels(0),
+      key: rows,
+      itemCount: 100,
+      itemExtent: 40,
+      itemBuilder: (_, _) => const SizedBox(),
+    );
     await tester.pumpWidget(host([list(first), const SizedBox(height: 100), list(second)]));
     expect(await driver.currentState!.jumpToIndex(10), isFalse);
     final old = driver.currentState!.jumpToIndex(10, listKey: first);
@@ -130,10 +239,10 @@ void main() {
           textDirection: .ltr,
           child: Scroll(
             key: driver,
-            scrollCacheExtent: cache,
             children: <Widget>[
               for (var i = 0; i < 50; i++)
                 VirtualList.recycler(
+                  scrollCacheExtent: cache,
                   itemCount: 100,
                   itemExtent: i == 20 ? null : 40,
                   maxRecycledItems: 0,

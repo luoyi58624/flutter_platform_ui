@@ -83,7 +83,6 @@ export 'package:core_widgets/cores.dart'
         VirtualList,
         VirtualGrid,
         VirtualMasonry,
-        VirtualPadding,
         Icon,
         DragEventDetails,
         ProgressValue,

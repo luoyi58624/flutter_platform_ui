@@ -73,23 +73,34 @@ class BuilderElement(BuilderItems super.widget) extends SlotRegistry<Slot> {
     slot.child = updateChild(slot.child, wrapped, slot);
   }
 
+  /// 槽位复用和宽度迁移必须使用同一份业务 Key，不能拿边界包装层的 Key 反查。
+  Key? _itemKey(Slot slot) {
+    if (_config.findChildIndexCallback == null || _config._separator != null && slot.index.isOdd) return null;
+    final root = slot.child?.widget;
+    return root is ItemBoundary ? root.child?.key : root?.key;
+  }
+
+  @override
+  Key? keyAt(int index) => _itemKey(active[index]!);
+
+  @override
+  int? slotForKey(Key key) {
+    final index = _config.findChildIndexCallback?.call(key);
+    return index == null || index < 0 || index >= businessCount ? null : index * rowStride;
+  }
+
   @override
   bool _prepare(int count) {
     var moved = false;
     owner!.buildScope(this, () {
-      final find = _config.findChildIndexCallback;
       final placed = <int, Slot>{};
       final stayed = <Slot>[];
       // 按 Key 找到新序号的槽位优先占位；原地不动的槽位与它冲突时销毁，不留下脱离登记的子树。
       for (final slot in slots.toList(growable: false)) {
-        final root = slot.child?.widget;
-        final key = root is ItemBoundary ? root.child?.key : root?.key;
-        int? index = slot.index;
-        if (key != null && find != null) {
-          index = find(key);
-          if (index != null && _config._separator != null) index *= 2;
-        }
-        if (index == null || index < 0 || index >= count) {
+        final key = _itemKey(slot);
+        final index = key == null ? slot.index : slotForKey(key);
+        if (index == null || index >= count) {
+          if (key != null) moved = true;
           discard(slot);
         } else if (index == slot.index) {
           stayed.add(slot);

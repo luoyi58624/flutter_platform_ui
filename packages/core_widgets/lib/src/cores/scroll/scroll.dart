@@ -110,7 +110,6 @@ class Scroll extends StatefulWidget {
     this.padding = .zero,
     this.spacing = 0,
     this.paintOrder = .lastIsTop,
-    this.scrollCacheExtent = const .pixels(250),
     this.clipBehavior = .hardEdge,
     this.primary,
     this.scrollBehavior,
@@ -155,7 +154,6 @@ class Scroll extends StatefulWidget {
        children = const [],
        spacing = 0,
        paintOrder = .lastIsTop,
-       scrollCacheExtent = null,
        assert(initialPixels > double.negativeInfinity && initialPixels < double.infinity),
        assert(onRefresh == null || !reverse, '反向列表不支持下拉刷新'),
        assert(semanticChildCount == null || semanticChildCount >= 0);
@@ -191,7 +189,6 @@ class Scroll extends StatefulWidget {
        children = const [],
        spacing = 0,
        paintOrder = .lastIsTop,
-       scrollCacheExtent = null,
        assert(initialPixels > double.negativeInfinity && initialPixels < double.infinity),
        assert(onRefresh == null || !reverse, '反向列表不支持下拉刷新'),
        assert(semanticChildCount == null || semanticChildCount >= 0);
@@ -242,15 +239,11 @@ class Scroll extends StatefulWidget {
   /// 整组内容的内边距，随内容一起滚动，默认无留白。
   ///
   /// 首尾留白计入行程，不缩小视口或裁剪区域。交叉轴两侧留白从子项的
-  /// 可用尺寸中扣除。只需给某一段加留白时，可在该段使用 [VirtualPadding]。
+  /// 可用尺寸中扣除。只需给某一虚拟段留白时，可设置该段自身的 padding。
   final EdgeInsetsGeometry padding;
 
   /// 仅分隔相邻的直接成员；单项没有间距。
   final double spacing;
-
-  /// 虚拟段默认前后各预留 250 逻辑像素。
-  /// 连续滑动中，列表和网格在同一预算内按行移动缓存窗口；设为零则不预取。
-  final ScrollCacheExtent? scrollCacheExtent;
 
   /// 视口裁剪行为。
   final Clip clipBehavior;

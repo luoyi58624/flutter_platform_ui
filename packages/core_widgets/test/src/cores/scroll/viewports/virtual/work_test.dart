@@ -56,17 +56,18 @@ void main() {
         final driver = GlobalKey<ScrollState>();
         final rows = <Widget>[
           for (var i = 0; i < count; i++) work.row(),
-          if (mixed) VirtualList.builder(itemCount: 100000, itemExtent: 40, itemBuilder: (_, _) => work.row()),
+          if (mixed)
+            VirtualList.builder(
+              scrollCacheExtent: const .pixels(0),
+              itemCount: 100000,
+              itemExtent: 40,
+              itemBuilder: (_, _) => work.row(),
+            ),
         ];
         await tester.pumpWidget(
           Directionality(
             textDirection: .ltr,
-            child: Scroll(
-              key: driver,
-              scrollbar: const NoScrollbar(),
-              scrollCacheExtent: const .pixels(0),
-              children: rows,
-            ),
+            child: Scroll(key: driver, scrollbar: const NoScrollbar(), children: rows),
           ),
         );
         final viewport = tester.renderObject<RenderBox>(
@@ -82,13 +83,18 @@ void main() {
           await tester.pump();
           viewport.hitTest(.new(), position: const .new(100, 100));
           work.counts.remove('semantics');
-          var semantics = 0;
-          viewport.visitChildrenForSemantics((_) => semantics++);
-          expect(semantics, 15);
+          var semantics = 0, visible = 0;
+          viewport.visitChildrenForSemantics((child) {
+            semantics++;
+            if (viewport.paintsChild(child)) visible++;
+          });
+          // 普通常驻项不再受懒段的零预算影响，读屏在两端各覆盖 250px（7 个整行或部分行）。
+          expect(visible, 15);
+          expect(semantics, 15 + i.clamp(0, 7) + 7);
           expect(work.counts['draw'], 15);
           expect(work.counts['paint'], inInclusiveRange(15, 17));
           expect(work.counts['hit'], inInclusiveRange(15, 17));
-          expect(work.counts['semantics'], inInclusiveRange(15, 17));
+          expect(work.counts['semantics'], inInclusiveRange(semantics, semantics + 1));
           expect((work.builds, work.layouts, work.mounts, work.drops), initial);
         }
         debugPrint('V3 n=$count mixed=$mixed 32 frames: ${work.counts}; build/layout/mount/drop +0');

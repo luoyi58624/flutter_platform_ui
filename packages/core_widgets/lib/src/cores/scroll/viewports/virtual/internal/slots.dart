@@ -20,6 +20,8 @@ abstract class SlotRegistry<S extends Slot>(LazyItems super.widget) extends Rend
   @override
   Key? get listKey => _config.key;
   @override
+  ScrollCacheExtent get cacheExtent => _config._cache;
+  @override
   int get childCount {
     final count = businessCount;
     return count == 0 || rowStride == 1 ? count : count * 2 - 1;

@@ -68,13 +68,11 @@ class _SelectionPageState extends State<SelectionPage> {
               }
               return Scroll(
                 children: [
-                  VirtualPadding(
+                  VirtualList.builder(
                     padding: padding,
-                    child: VirtualList.builder(
-                      itemCount: paragraphs.length,
-                      spacing: 20,
-                      itemBuilder: (_, index) => _paragraph(index, paragraphs[index]),
-                    ),
+                    itemCount: paragraphs.length,
+                    spacing: 20,
+                    itemBuilder: (_, index) => _paragraph(index, paragraphs[index]),
                   ),
                 ],
               );

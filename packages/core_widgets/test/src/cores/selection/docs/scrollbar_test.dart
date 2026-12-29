@@ -27,8 +27,13 @@ void main() {
                 child: virtual
                     ? Scroll(
                         key: scroll,
-                        scrollCacheExtent: .pixels(0),
-                        children: [VirtualList.builder(itemCount: 60, itemBuilder: (_, i) => paragraph(i))],
+                        children: [
+                          VirtualList.builder(
+                            scrollCacheExtent: const .pixels(0),
+                            itemCount: 60,
+                            itemBuilder: (_, i) => paragraph(i),
+                          ),
+                        ],
                       )
                     : Scroll(key: scroll, children: .generate(60, paragraph)),
               ),

@@ -50,7 +50,6 @@ Widget _document({
   required SelectionController controller,
   required List<Widget> segments,
   GlobalKey<ScrollState>? scroll,
-  double cache = 0,
   double? belt,
   ValueChanged<String?>? onChanged,
   Widget Function(Widget root)? wrap,
@@ -60,12 +59,13 @@ Widget _document({
 
     controller: controller,
     onSelectionChanged: onChanged,
-    child: Scroll(key: scroll, scrollCacheExtent: .pixels(cache), children: segments),
+    child: Scroll(key: scroll, children: segments),
   );
   return _app(Div(style: Style(width: 400, height: 200), child: wrap?.call(root) ?? root));
 }
 
-Widget _builderList([int count = 100]) => VirtualList.builder(itemCount: count, itemBuilder: (_, i) => _row(i));
+Widget _builderList([int count = 100, double cache = 0]) =>
+    VirtualList.builder(scrollCacheExtent: .pixels(cache), itemCount: count, itemBuilder: (_, i) => _row(i));
 
 /// 鼠标在 [from] 按下后移到视口下方，逐帧推进自动滚动直到 [until] 成立；返回仍按住的手势。
 Future<TestGesture> _autoScrollDown(WidgetTester tester, Offset from, bool Function() until) async {
@@ -213,6 +213,7 @@ void main() {
         scroll: scroll,
         segments: [
           VirtualList.recycler(
+            scrollCacheExtent: const .pixels(0),
             itemCount: labels.length,
             itemBuilder: (context, index) => ValueListenableBuilder<int>(
               valueListenable: index,
@@ -260,9 +261,9 @@ void main() {
           return _document(
             controller: controller,
             scroll: scroll,
-            cache: 200,
             segments: [
               VirtualList.recycler(
+                scrollCacheExtent: const .pixels(200),
                 itemCount: labels.length,
                 itemBuilder: (context, index) => ValueListenableBuilder<int>(
                   valueListenable: index,
@@ -321,7 +322,7 @@ void main() {
     final clipboard = mockClipboard(tester);
     final controller = SelectionController();
     addTearDown(controller.dispose);
-    await tester.pumpWidget(_document(controller: controller, cache: 200, segments: [_builderList()]));
+    await tester.pumpWidget(_document(controller: controller, segments: [_builderList(100, 200)]));
     expect(_rowF(12, skipOffstage: false), findsOneWidget, reason: '缓存区条目已挂载');
 
     await mouseClick(tester, glyphCenter(tester, _rowF(1), 1));
@@ -340,7 +341,7 @@ void main() {
     final controller = SelectionController();
     final scroll = GlobalKey<ScrollState>();
     addTearDown(controller.dispose);
-    await tester.pumpWidget(_document(controller: controller, scroll: scroll, cache: 200, segments: [_builderList()]));
+    await tester.pumpWidget(_document(controller: controller, scroll: scroll, segments: [_builderList(100, 200)]));
     await mouseClick(tester, glyphCenter(tester, _rowF(1), 1));
     await pressCommand(tester, LogicalKeyboardKey.keyA);
     expect(controller.text, _rows(_range(0, 9)));
@@ -390,9 +391,7 @@ void main() {
     final controller = SelectionController();
     final scroll = GlobalKey<ScrollState>();
     addTearDown(controller.dispose);
-    await tester.pumpWidget(
-      _document(controller: controller, scroll: scroll, cache: 1000, segments: [_builderList(30)]),
-    );
+    await tester.pumpWidget(_document(controller: controller, scroll: scroll, segments: [_builderList(30, 1000)]));
     final cached = _rowF(10);
     final initiallyMounted = tester.renderObject(cached);
 
@@ -428,7 +427,7 @@ void main() {
                 const Div(style: Style(width: 400, height: 500)),
                 Div(
                   style: Style(width: 400, height: 100),
-                  child: Scroll(children: [_builderList()]),
+                  child: Scroll(children: [_builderList(100, 250)]),
                 ),
               ],
             ),
@@ -454,9 +453,9 @@ void main() {
       _document(
         controller: controller,
         scroll: scroll,
-        cache: 200,
         segments: [
           VirtualList.separated(
+            scrollCacheExtent: const .pixels(200),
             itemCount: 100,
             itemBuilder: (_, i) => _row(i),
             separatorBuilder: (_, i) => Div(style: _style, child: 'separator-$i'),
@@ -493,21 +492,33 @@ void main() {
             ValueListenableBuilder<int>(valueListenable: index, builder: (_, i, _) => tile(i));
         final sliver = switch ((masonry, recycler)) {
           (false, false) => VirtualGrid.builder(
+            scrollCacheExtent: const .pixels(100),
             itemCount: 100,
             crossAxisCount: 2,
             mainAxisExtent: 40,
             itemBuilder: (_, i) => tile(i),
           ),
           (false, true) => VirtualGrid.recycler(
+            scrollCacheExtent: const .pixels(100),
             itemCount: 100,
             crossAxisCount: 2,
             mainAxisExtent: 40,
             itemBuilder: reusableTile,
           ),
-          (true, false) => VirtualMasonry.builder(itemCount: 100, crossAxisCount: 2, itemBuilder: (_, i) => tile(i)),
-          (true, true) => VirtualMasonry.recycler(itemCount: 100, crossAxisCount: 2, itemBuilder: reusableTile),
+          (true, false) => VirtualMasonry.builder(
+            scrollCacheExtent: const .pixels(100),
+            itemCount: 100,
+            crossAxisCount: 2,
+            itemBuilder: (_, i) => tile(i),
+          ),
+          (true, true) => VirtualMasonry.recycler(
+            scrollCacheExtent: const .pixels(100),
+            itemCount: 100,
+            crossAxisCount: 2,
+            itemBuilder: reusableTile,
+          ),
         };
-        await tester.pumpWidget(_document(controller: controller, scroll: scroll, cache: 100, segments: [sliver]));
+        await tester.pumpWidget(_document(controller: controller, scroll: scroll, segments: [sliver]));
 
         Set<int> visible() {
           const viewport = Rect.fromLTWH(0, 0, 400, 200);
