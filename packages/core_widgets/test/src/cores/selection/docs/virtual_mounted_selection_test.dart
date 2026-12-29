@@ -186,9 +186,9 @@ void main() {
                   )
                 : Scroll(
                     key: scroll,
-                    scrollCacheExtent: .pixels(0),
                     children: [
                       VirtualList.builder(
+                        scrollCacheExtent: const .pixels(0),
                         itemCount: 120,
                         itemBuilder: (_, index) =>
                             Div(key: ValueKey(index), style: Style(height: 40), child: 'row-$index'),

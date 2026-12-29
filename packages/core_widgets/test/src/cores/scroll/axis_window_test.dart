@@ -85,6 +85,73 @@ void main() {
     });
   }
 
+  for (final (kind, skip) in <(PointerDeviceKind, bool)>[(.touch, false), (.touch, true), (.stylus, false)]) {
+    testWidgets('同轴接力按本次设备过滤只允许笔的父层：${kind.name}，另有触摸祖先 $skip', (tester) async {
+      final inner = GlobalKey<ScrollState>(), parent = GlobalKey<ScrollState>(), outer = GlobalKey<ScrollState>();
+      final pen = const ScrollBehavior().copyWith(dragDevices: {.stylus});
+      final panel = Scroll(
+        key: parent,
+        scrollAxis: .horizontal,
+        scrollBehavior: skip ? null : pen,
+        physics: .clamp,
+        scrollbar: const NoScrollbar(),
+        children: [
+          SizedBox(
+            width: 300,
+            child: Scroll(
+              key: inner,
+              scrollAxis: .horizontal,
+              scrollBehavior: const ScrollBehavior().copyWith(dragDevices: {kind}),
+              physics: .clamp,
+              scrollbar: const NoScrollbar(),
+              children: [const SizedBox(width: 900)],
+            ),
+          ),
+          const SizedBox(width: 800),
+        ],
+      );
+      await tester.pumpWidget(
+        host(
+          skip
+              ? Scroll(
+                  key: outer,
+                  scrollAxis: .horizontal,
+                  scrollBehavior: const ScrollBehavior().copyWith(dragDevices: {.touch}),
+                  physics: .clamp,
+                  scrollbar: const NoScrollbar(),
+                  children: [
+                    SizedBox(
+                      width: 300,
+                      child: ScrollConfiguration(behavior: pen, child: panel),
+                    ),
+                    const SizedBox(width: 800),
+                  ],
+                )
+              : panel,
+        ),
+      );
+      await inner.currentState!.scrollToEnd();
+      await tester.pump();
+      expect(inner.currentState!.offset, 600);
+      expect(parent.currentState!.maxScrollExtent, 800);
+      final point = tester.getCenter(find.byKey(inner));
+      final drag = await tester.startGesture(point, kind: kind);
+      await drag.moveBy(const .new(-20, 0));
+      await drag.moveBy(const .new(-70, 0));
+      await drag.cancel();
+      await tester.pumpAndSettle();
+      expect(inner.currentState!.offset, 600);
+      expect(parent.currentState!.offset, kind == .stylus ? isPositive : 0);
+      if (skip) expect(outer.currentState!.offset, isPositive);
+
+      if (kind == .touch && !skip) {
+        await tester.sendEventToBinding(PointerScrollEvent(position: point, scrollDelta: const .new(40, 0)));
+        await tester.pumpAndSettle();
+        expect(parent.currentState!.offset, 40, reason: '拖动设备白名单不限制滚轮');
+      }
+    });
+  }
+
   for (final (axis, direction) in <(Axis, TextDirection)>[(.vertical, .ltr), (.vertical, .rtl), (.horizontal, .ltr)]) {
     testWidgets('副轴按 builder 留白内的真实窗口最短显露：$axis $direction', (tester) async {
       final key = GlobalKey<ScrollState>(), target = GlobalKey();

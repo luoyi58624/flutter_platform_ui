@@ -6,11 +6,11 @@ extension _Flight on ScrollState {
 
   void _settle(_ScrollData p, double speed) {
     if (_disposed) return;
-    final page = p == _main ? _snap?.call(p.pixels, speed) : null;
-    final flight = page == null ? _physics.createFling(_metrics(p), speed) : null;
-    double goal = _bound(p, page ?? p.pixels), origin = 0, previous = 0;
+    final snapping = p == _main ? _snap?.call(p.pixels, speed) : null;
+    final flight = snapping == null ? _physics.createFling(_metrics(p), speed) : null;
+    double goal = _bound(p, snapping?.target ?? p.pixels), origin = 0, previous = 0;
     Simulation? returning;
-    if (page != null) {
+    if (snapping != null) {
       returning = ScrollSpringSimulation(
         _page,
         p.pixels,
@@ -50,17 +50,21 @@ extension _Flight on ScrollState {
             : t;
         returning = _physics.createRebound(_metrics(p), origin < t ? goal : next, goal, flight.dx(origin));
       }
-      if (goal != _bound(p, goal)) {
-        goal = _bound(p, goal);
+      // 让整条吸附轨迹随布局缩放，包括目标为零的回程；普通惯性和回弹始终用实际像素。
+      final scale = snapping?.scale() ?? 1.0;
+      // goal 是上一次可达的弹簧终点。范围放宽后应重新裁剪原吸附目标，而非放大旧夹断值。
+      final target = _bound(p, (snapping?.target ?? goal) * scale);
+      if ((target - goal * scale).abs() > precisionErrorTolerance) {
+        goal = target / scale;
         origin = t;
-        returning = page == null
+        returning = snapping == null
             ? _physics.createRebound(_metrics(p), p.pixels, goal, p.velocity)
-            : ScrollSpringSimulation(_page, p.pixels, goal, p.velocity);
+            : ScrollSpringSimulation(_page, p.pixels / scale, goal, p.velocity / scale);
       }
       final time = t - origin;
       final done = returning?.isDone(time) ?? true;
-      p.velocity = done ? 0 : returning!.dx(time);
-      _commitFlight(p, id, done ? goal : returning!.x(time), done);
+      p.velocity = done ? 0 : returning!.dx(time) * scale;
+      _commitFlight(p, id, done ? target : returning!.x(time) * scale, done);
     })..start();
   }
 

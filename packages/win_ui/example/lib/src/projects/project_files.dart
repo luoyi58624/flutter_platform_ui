@@ -639,45 +639,43 @@ class _ProjectFilesState extends State<ProjectFiles> {
                 keepOffset: false,
                 key: _rows,
                 children: [
-                  VirtualPadding(
+                  VirtualList.builder(
                     padding: _rowPadding,
-                    child: VirtualList.builder(
-                      itemCount: data.length,
-                      // 仅设置 key 无法让懒列表在重排时迁移已有行，菜单退场后会找不到原焦点。
-                      findChildIndexCallback: (key) =>
-                          (indices ??= {for (var i = 0; i < data.length; i++) ValueKey(data[i].name): i})[key],
-                      itemBuilder: (context, index) {
-                        final item = data[index];
-                        return WinContextMenu(
-                          key: ValueKey(item.name),
-                          getItems: () => _context(item),
-                          onOpenChanged: (open) {
-                            if (open && mounted && item != _current) _choose(item);
-                          },
-                          child: Div(
-                            event: .new(
-                              behavior: .deferToChild,
-                              onPointerDown: (e) {
-                                if (e.buttons == kSecondaryMouseButton && _current != item) _choose(item);
-                              },
-                            ),
-                            child: WinListItem(
-                              selected: item == _current,
-                              compact: _compact,
-                              leading: item.kind.glyph(),
-                              title: columns(
-                                item.name,
-                                item.date,
-                                item.kind.label,
-                                item.size,
-                                starred: _stars.contains(item),
-                              ),
-                              onTap: (_) => _choose(item),
-                            ),
+                    itemCount: data.length,
+                    // 仅设置 key 无法让懒列表在重排时迁移已有行，菜单退场后会找不到原焦点。
+                    findChildIndexCallback: (key) =>
+                        (indices ??= {for (var i = 0; i < data.length; i++) ValueKey(data[i].name): i})[key],
+                    itemBuilder: (context, index) {
+                      final item = data[index];
+                      return WinContextMenu(
+                        key: ValueKey(item.name),
+                        getItems: () => _context(item),
+                        onOpenChanged: (open) {
+                          if (open && mounted && item != _current) _choose(item);
+                        },
+                        child: Div(
+                          event: .new(
+                            behavior: .deferToChild,
+                            onPointerDown: (e) {
+                              if (e.buttons == kSecondaryMouseButton && _current != item) _choose(item);
+                            },
                           ),
-                        );
-                      },
-                    ),
+                          child: WinListItem(
+                            selected: item == _current,
+                            compact: _compact,
+                            leading: item.kind.glyph(),
+                            title: columns(
+                              item.name,
+                              item.date,
+                              item.kind.label,
+                              item.size,
+                              starred: _stars.contains(item),
+                            ),
+                            onTap: (_) => _choose(item),
+                          ),
+                        ),
+                      );
+                    },
                   ),
                 ],
               ),

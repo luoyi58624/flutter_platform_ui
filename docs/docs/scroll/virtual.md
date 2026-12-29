@@ -24,7 +24,9 @@
 
 ## 混排不等高的段落 {#variable}
 
-标题、笔记和结尾共用一个视口。滚动查看自动测量的不等高段落。
+标题、笔记和结尾共用一个视口。示例中的 `padding: const .symmetric(vertical: 12)` 只给笔记列表的首尾留白，不影响标题和结尾。
+
+三类虚拟段的所有构造都可直接传 `EdgeInsetsGeometry`，默认 `.zero`。原来套在同一段外的多层留白可以相加后传入；方向值按阅读方向解析。空段如果带留白仍参与段间距，但留白和分隔符都不占业务行号。调用 `jumpToIndex` 时不必手动补入整组或段内的留白。
 
 <flutter-preview name="scrollMixed">
 
@@ -103,6 +105,28 @@
 </flutter-preview>
 
 ## 缓存与性能 {#cache}
+
+把 `scrollCacheExtent` 传给要预取的段，不再传给外层 `Scroll`。列表、网格和瀑布流的 `builder`、`recycler` 及列表的 `separated` 都支持这个参数，默认在窗口前后各预取 250 个逻辑像素。常驻构造不接收它。
+
+```dart
+Scroll(
+  children: [
+    VirtualList.builder(
+      scrollCacheExtent: const .pixels(0),
+      itemCount: rows.length,
+      itemBuilder: buildRow,
+    ),
+    VirtualGrid.builder(
+      scrollCacheExtent: const .viewport(1),
+      crossAxisCount: 3,
+      itemCount: photos.length,
+      itemBuilder: buildPhoto,
+    ),
+  ],
+)
+```
+
+上例列表只挂载窗口中的行，网格在前后各准备一屏。倍数以固定装饰扣除后的实际窗口主轴长度计算，不按屏幕、段高度或剩余空白计算。数值及换算结果都必须有限且非负。改变预算不会重置已测行宽和行高；保活与回收池容量另行配置。
 
 [实测列表与网格逐帧耗时](./performance)，对比首次经过和反复滑动。
 

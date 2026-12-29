@@ -1,5 +1,4 @@
-import 'package:core_widgets/cores.dart'
-    show Div, Scroll, VirtualList, VirtualPadding;
+import 'package:core_widgets/cores.dart' show Div, Scroll, VirtualList;
 import 'package:core_widgets/flutter_widgets.dart';
 
 class const ScrollMixed({super.key}) extends StatelessWidget {
@@ -9,13 +8,11 @@ class const ScrollMixed({super.key}) extends StatelessWidget {
     return Scroll(
       children: [
         const SectionTitle(label: 'Field notes'),
-        VirtualPadding(
+        VirtualList.builder(
           padding: const .symmetric(vertical: 12),
-          child: VirtualList.builder(
-            itemCount: 30,
-            spacing: 6,
-            itemBuilder: (context, i) => FieldNote(index: i),
-          ),
+          itemCount: 30,
+          spacing: 6,
+          itemBuilder: (context, i) => FieldNote(index: i),
         ),
         const SectionFooter(label: 'The end'),
       ],

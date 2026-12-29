@@ -7,7 +7,6 @@ import '../cores/scroll/physics/physics.dart';
 import '../cores/scroll/viewports/virtual/list.dart';
 import '../cores/scroll/viewports/virtual/internal/render.dart' show RenderVirtualItems;
 import '../cores/scroll/viewports/virtual/internal/child_source.dart' show VirtualItemParentData;
-import '../cores/scroll/viewport.dart';
 
 /// 分页命令和页码监听。各 [PageView] 的像素、动画与手势始终由本层 [ScrollState] 管理。
 class PageDriver extends ChangeNotifier {
@@ -38,16 +37,27 @@ class PageDriver extends ChangeNotifier {
 
   void _changed() => notifyListeners();
 
+  int _command = 0;
+
+  /// 交付期间通知可同步发起另一条命令。新命令接管所有窗口，旧循环不能再写下一个。
+  Iterable<_PageState> _targets() sync* {
+    final command = ++_command;
+    for (final view in _views.toList()) {
+      if (command != _command) return;
+      yield view;
+    }
+  }
+
   /// 立即定位到指定页。共享控制器时，各视口按自己的实际页宽换算。
   void jumpToPage(int page) {
-    for (final view in _views.toList()) {
+    for (final view in _targets()) {
       view._scroll?.jumpTo(page * view._extent);
     }
   }
 
   /// 动画定位到指定页；用户按下或发出新命令时可中断。
   Future<void> animateToPage(int page, {required Duration duration, Curve curve = Curves.easeOut}) async {
-    await Future.wait([for (final view in _views.toList()) view._animateToPage(page, duration, curve)]);
+    await Future.wait([for (final view in _targets()) view._animateToPage(page, duration, curve)]);
   }
 
   /// 从最接近的整页向后翻一页。时长由 duration 指定，默认先快后慢。
@@ -193,18 +203,19 @@ class _PageState extends State<PageView> with RestorationMixin {
   int _lastPage = 0;
   double _extent = 0;
   bool _collapsed = false;
-  ({double from, double to, Tween<double> pixels})? _animation;
+  ({double from, int to, Tween<double> pixels})? _animation;
   double? get _page => _scroll?.hasDimensions == true ? _scroll!.offset / _extent : null;
 
   /// 起点和终点按页保存。每个视口只更新自己这次请求的像素区间，时钟和打断仍由本层滚动管理。
   Future<void> _animateToPage(int page, Duration duration, Curve curve) async {
     final scroll = _scroll;
     if (scroll == null || !scroll.hasDimensions) return;
-    final target = (page * _extent).clamp(scroll.minScrollExtent, scroll.maxScrollExtent);
+    // 无首尾留白时多个页码可能被夹到同一个像素。裁剪只用于当前运动，不能覆盖原指令。
+    final target = _index(page);
     final pixels = Tween<double>();
-    _animation = (from: scroll.offset / _extent, to: target / _extent, pixels: pixels);
+    _animation = (from: scroll.offset / _extent, to: target, pixels: pixels);
     try {
-      await scroll.animatePage(target, duration: duration, curve: curve, trajectory: pixels);
+      await scroll.animatePage(target * _extent, duration: duration, curve: curve, trajectory: pixels);
     } finally {
       // 新请求可在旧 Future 完成前接管，旧请求不能清掉新请求的端点。
       if (identical(_animation?.pixels, pixels)) _animation = null;
@@ -243,7 +254,7 @@ class _PageState extends State<PageView> with RestorationMixin {
     if (!restorePending) _savedPage.value = page;
   }
 
-  /// 只接入本层已创建的位置，不替换视口，也不改变内层列表的手势或吸附规则。
+  /// 只接入本层滚动宿主，不替换视口，也不改变内层列表的手势或吸附规则。
   Widget _bind(BuildContext context, Widget viewport) {
     final scroll = Scroll.of(context);
     final driver = _collapsed ? null : widget.controller;
@@ -288,18 +299,23 @@ class _PageState extends State<PageView> with RestorationMixin {
     if (current == null) return;
     _remember(current);
     _attachedDriver?._changed();
-    final page = current.round().clamp(0, (_count - 1).clamp(0, _count));
+    if (_page != current) return; // 监听器已同步移到另一页，不能覆盖它刚报告的页码。
+    final page = _index(current.round());
     if (page == _lastPage) return;
     _lastPage = page;
     widget.onPageChanged?.call(page);
   }
 
   int get _count => widget.itemCount ?? widget.children.length;
+  int _index(int page) => page.clamp(0, _count > 0 ? _count - 1 : 0);
 
-  double _snap(double pixels, double speed) {
-    if (_extent == 0) return 0;
-    final page = pixels / _extent;
-    return (page + (speed.abs() < 50 ? 0 : speed.sign * .5)).round() * _extent;
+  /// 松手时只选一次目标页。弹簧沿用当时的坐标系，换宽后按本视口的实际页长投影。
+  ({double target, double Function() scale}) _snap(double pixels, double speed) {
+    final extent = _extent;
+    // 只有翻页动画交接才有显式目标。手势接管后即便旧 Future 尚未完成也按松手点选页。
+    final target = _scroll!.isDriven ? _animation?.to : null;
+    final page = target == null ? (pixels / extent + (speed.abs() < 50 ? 0 : speed.sign * .5)).round() : _index(target);
+    return (target: page * extent, scale: () => _extent / extent);
   }
 
   @override
@@ -309,26 +325,38 @@ class _PageState extends State<PageView> with RestorationMixin {
       final viewport = vertical ? box.maxHeight : box.maxWidth;
       if (!viewport.isFinite) throw FlutterError('PageView 的翻页方向需要有限的视口尺寸。');
       _collapsed = viewport <= 0;
-      if (_collapsed && _animation == null) {
+      final scroll = _scroll;
+      // 翻页 Future 在交给弹簧时就已完成，手势吸附更没有 _animation。
+      // 零宽时仍让原宿主持有目标和时钟，直到停稳保存页码或被新输入接管。
+      final snapping = scroll != null && scroll.snap != null && scroll.isFlinging;
+      if (_collapsed && _animation == null && !snapping) {
         _detach();
         return const SizedBox.shrink();
       }
       // 临时收缩到零时，保留原时钟和最近一次有效的页长，避免中途完成请求或用零作除数。
       final extent = _collapsed ? _extent : viewport * (widget.controller?.viewportFraction ?? 1);
-      final scroll = _scroll;
       // 换宽、换轴或换比例时，按变化前的实际页内进度修正，不产生一次虚假的翻页事件。
+      if (_animation case final animation? when !_collapsed) {
+        // 当前布局尚未提交行程；不留白时末页最多只能与窗口尾缘对齐。
+        final end = _count * extent - (widget.padEnds ? extent : viewport);
+        animation.pixels
+          ..begin = animation.from * extent
+          ..end = end.clamp(0.0, _index(animation.to) * extent);
+      }
       if (scroll != null && extent != _extent) {
-        if (_animation case final animation?) {
-          animation.pixels
-            ..begin = animation.from * extent
-            ..end = animation.to * extent;
-        }
         scroll.correctLayout(scroll.offset / _extent * extent - scroll.offset);
       }
       _extent = extent;
       final pad = widget.padEnds ? (viewport - extent) / 2 : 0.0;
       final items = VirtualList.builder(
         itemCount: _count,
+        // 只给页面段居中，不能让整组内容的阅读锚再补一次首尾留白变化。
+        padding: pad <= 0
+            ? .zero
+            : vertical
+            ? .symmetric(vertical: pad)
+            : .symmetric(horizontal: pad),
+        scrollCacheExtent: widget.scrollCacheExtent,
         itemExtent: extent,
         findChildIndexCallback: widget.findChildIndexCallback,
         itemBuilder: widget.itemBuilder ?? (_, i) => widget.children[i],
@@ -346,16 +374,8 @@ class _PageState extends State<PageView> with RestorationMixin {
         clipBehavior: widget.clipBehavior,
         scrollbar: const NoScrollbar(),
         semanticChildCount: _count,
-        scrollCacheExtent: widget.scrollCacheExtent,
         builder: _bind,
-        children: [
-          pad <= 0
-              ? items
-              : VirtualPadding(
-                  padding: vertical ? .symmetric(vertical: pad) : .symmetric(horizontal: pad),
-                  child: items,
-                ),
-        ],
+        children: [items],
       );
     },
   );

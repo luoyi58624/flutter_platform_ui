@@ -33,7 +33,7 @@ extension _Notifications on ScrollState {
     p?.user = null;
   }
 
-  /// 换向会原地重绑主位置，必须在 bind 前截取原轴终点，不能用新方向补发旧 End。
+  /// 换轴或换视口前截取旧行程与终点。只允许同一通知来源结束旧会话。
   void _finishBeforeRebind(_ScrollData p) {
     final source = _viewKey.currentContext;
     if (p.user != null && source != null) {

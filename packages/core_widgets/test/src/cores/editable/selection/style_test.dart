@@ -1,5 +1,6 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/src/cores/scroll/viewports/virtual/internal/render.dart' show RenderVirtualItems;
 import 'package:core_widgets/style.dart';
 import 'package:flutter/painting.dart' as flutter show TextPainter;
 import 'package:flutter_test/flutter_test.dart';
@@ -59,11 +60,117 @@ double _spaceWidth(RenderEditableLine line) {
 }
 
 void main() {
+  testWidgets('行数不变时更新段预算和排版留白，原行同帧移动且不更换正文', (tester) async {
+    final key = GlobalKey<EditableState>();
+    Widget page(double cache, EdgeInsets padding) => ElTestApp(
+      home: Center(
+        child: SizedBox(
+          width: 240,
+          height: 120,
+          child: Editable(
+            key: key,
+            initialText: List.filled(100, 'abc').join('\n'),
+            scrollbars: false,
+            cacheExtent: cache,
+            style: Style(fontSize: 16, padding: padding),
+          ),
+        ),
+      ),
+    );
+    RenderVirtualItems segment() => tester.allRenderObjects.whereType<RenderVirtualItems>().single;
+    await tester.pumpWidget(page(0, .zero));
+    final rows = segment(), line = _lines(tester).first;
+    final count = _lines(tester).length;
+    final start = line.localToGlobal(.zero);
+    expect(rows.constraints.cache, 0);
+    await tester.pumpWidget(page(240, .zero));
+    expect(segment(), same(rows));
+    expect(rows.constraints.cache, 240);
+    expect(_lines(tester).length, greaterThan(count));
+    await tester.pumpWidget(page(240, const .fromLTRB(7, 11, 13, 17)));
+    expect(segment(), same(rows));
+    expect(_lines(tester).first, same(line));
+    expect(line.localToGlobal(.zero) - start, const Offset(7, 11));
+    expect(rows.constraints.crossAxisExtent, 220);
+    expect(rows.constraints.viewportMainAxisExtent, 120);
+  });
+
+  testWidgets('单行横移时保持左右安全区，正文位移只作用一次', (tester) async {
+    final key = GlobalKey<EditableState>();
+    await tester.pumpWidget(
+      ElTestApp(
+        home: Center(
+          child: SizedBox(
+            width: 240,
+            height: 48,
+            child: Editable(
+              key: key,
+              maxLine: 1,
+              softWrap: false,
+              initialText: 'x' * 80,
+              style: const Style(fontSize: 16, padding: .fromLTRB(9, 4, 15, 6)),
+            ),
+          ),
+        ),
+      ),
+    );
+    final layout = tester.allRenderObjects.whereType<RenderEditableLayout>().single;
+    final line = _lines(tester).single;
+    final scroll = key.currentState!.scrollState!;
+    final origin = line.localToGlobal(.zero);
+    final start = scroll.offset2D.dx;
+    await scroll.scrollTo(x: 90);
+    await tester.pump();
+    expect(line.localToGlobal(.zero).dx - origin.dx, closeTo(start - 90, .01));
+    expect(layout.describeApproximatePaintClip(layout.firstChild!), const Rect.fromLTRB(9, 0, 225, 48));
+  });
+
   for (final (direction, alignment, anchor) in <(TextDirection, TextAlign, double)>[
     (.ltr, .start, 0),
     (.ltr, .center, .5),
     (.rtl, .start, 1),
   ]) {
+    for (final long in [false, true]) {
+      testWidgets('整行色带与最长行共用净宽，绘制不侵入段边距：$direction $alignment long=$long', (tester) async {
+        final editor = await _pump(
+          tester,
+          text: 'abc\n${long ? 'x' * 80 : 'def'}',
+          style: .new(
+            softWrap: false,
+            style: .new(direction: direction, textAlign: alignment, padding: const .fromLTRB(7, 11, 13, 17)),
+          ),
+          selectionExtendToLineEnd: true,
+        );
+        final lines = _lines(tester);
+        final first = lines.first, last = lines.last;
+        final layout = tester.allRenderObjects.whereType<RenderEditableLayout>().first;
+        expect(layout.viewportRect.width, 240);
+        expect(last.size.width, long ? greaterThan(240) : 220);
+        void checkBand() {
+          final rect = first.selectionBands(editor.selection)!.rects.single;
+          expect(rect.width, closeTo(last.size.width, .01));
+          final start = layout.globalToLocal(first.localToGlobal(rect.centerLeft));
+          expect(start.dx, closeTo(layout.globalToLocal(last.localToGlobal(.zero)).dx, .01));
+          final end = start.dx + rect.width;
+          expect(
+            layout,
+            paints..path(
+              color: first.scope.config.selectionColor,
+              includes: [.new(8, start.dy), .new(226, start.dy)],
+              excludes: [.new(start.dx - 4, start.dy), .new(end + 4, start.dy)],
+            ),
+          );
+        }
+
+        checkBand();
+        if (long) {
+          await editor.scroll.scrollTo(x: editor.scroll.dimensionsOf(.horizontal)!.max);
+          await tester.pump();
+          checkBand();
+        }
+      });
+    }
+
     testWidgets('不折行按最长行对齐，横移保留整行选区，删短后收回行程：$direction $alignment', (tester) async {
       final editor = await _pump(
         tester,

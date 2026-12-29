@@ -1,10 +1,9 @@
 part of 'items.dart';
 
 /// 全量模式只在配置更新时包装子项。差分、Key 匹配和子链维护交给框架。
-class EagerItems extends MultiChildRenderObjectWidget {
-  EagerItems(VirtualItems items, {super.key})
-    : spec = items.spec,
-      super(
+class EagerItems extends MultiChildRenderObjectWidget with _ItemWidget {
+  EagerItems(this.items, {super.key})
+    : super(
         children: [
           for (var i = 0; i < items.children.length; i++)
             ItemBoundary(
@@ -16,16 +15,11 @@ class EagerItems extends MultiChildRenderObjectWidget {
         ],
       );
 
-  final VirtualLayoutSpec spec;
+  @override
+  final VirtualItems items;
 
   @override
   EagerElement createElement() => .new(this);
-
-  @override
-  RenderVirtualItems createRenderObject(BuildContext context) => .new(context as EagerElement, spec);
-
-  @override
-  void updateRenderObject(BuildContext context, RenderVirtualItems renderObject) => renderObject.spec = spec;
 }
 
 class EagerElement(EagerItems super.widget) extends MultiChildRenderObjectElement with VirtualSource {

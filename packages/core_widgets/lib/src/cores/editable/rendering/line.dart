@@ -1144,7 +1144,8 @@ class RenderEditableLine extends RenderBox {
     if (!_scope.config.softWrap) {
       for (var node = parent; node != null; node = node.parent) {
         if (node is! RenderVirtualItems) continue;
-        final width = node.size.width;
+        // 虚拟段尺寸含左右留白，色带与行对齐使用同一份最长行净宽。
+        final width = node.size.width - node.insets.horizontal;
         if (width > size.width) {
           return .fromLTWH((size.width - width) * _scope.config.lineAnchor, 0, width, size.height);
         }

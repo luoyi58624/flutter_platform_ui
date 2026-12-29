@@ -184,13 +184,11 @@ class _PerformanceState extends State<_Performance> {
       child: Scroll(
         key: _list,
         children: [
-          VirtualPadding(
+          VirtualList.builder(
             padding: const .fromLTRB(6, 9, 9, 8),
-            child: VirtualList.builder(
-              itemExtent: _itemHeight,
-              itemCount: Resource.values.length,
-              itemBuilder: (_, i) => _item(Resource.values[i]),
-            ),
+            itemExtent: _itemHeight,
+            itemCount: Resource.values.length,
+            itemBuilder: (_, i) => _item(Resource.values[i]),
           ),
         ],
       ),

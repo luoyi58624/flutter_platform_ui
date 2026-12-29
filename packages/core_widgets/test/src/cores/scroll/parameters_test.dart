@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:core_widgets/cores.dart';
-import 'package:core_widgets/src/cores/scroll/viewports/virtual/internal/render.dart' show ItemRenderBoundary;
+import 'package:core_widgets/src/cores/scroll/viewports/virtual/internal/render.dart'
+    show ItemRenderBoundary, RenderVirtualItems;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/src/cores/scroll/scroll.dart' show ScrollLayout;
 import 'package:core_widgets/src/cores/scroll/viewport.dart' show ScrollViewport, VirtualViewport;
@@ -83,23 +84,25 @@ void main() {
       final controller = GlobalKey<ScrollState>();
       Future<int> mount(ScrollCacheExtent? cache, {bool omitted = false}) async {
         var builds = 0;
-        final sliver = VirtualList.builder(
-          itemCount: 1000,
-          itemBuilder: (_, i) {
-            builds++;
-            return Div(style: .new(height: 50));
-          },
-        );
+        Widget row(BuildContext context, int index) {
+          builds++;
+          return Div(style: .new(height: 50));
+        }
+
+        final sliver = omitted
+            ? VirtualList.builder(itemCount: 1000, itemBuilder: row)
+            : VirtualList.builder(scrollCacheExtent: cache!, itemCount: 1000, itemBuilder: row);
         await tester.pumpWidget(Div(style: .new(width: 0, height: 0)));
-        await tester.pumpWidget(
-          _host(
-            omitted
-                ? Scroll(key: controller, reverse: reverse, children: [sliver])
-                : Scroll(key: controller, reverse: reverse, scrollCacheExtent: cache, children: [sliver]),
-          ),
+        await tester.pumpWidget(_host(Scroll(key: controller, reverse: reverse, children: [sliver])));
+        final segment = tester.renderObject<RenderVirtualItems>(find.byType(VirtualList));
+        expect(
+          segment.constraints.cache,
+          omitted
+              ? 250
+              : cache!.style == .pixel
+              ? cache.value
+              : 240 * cache.value,
         );
-        final viewport = tester.widget<VirtualViewport>(find.byType(VirtualViewport));
-        expect(viewport.scrollCacheExtent!.value, omitted ? 250 : cache!.value);
         expect(tester.takeException(), isNull);
         return builds;
       }

@@ -245,10 +245,10 @@ ElTestPortalState _showVirtualPopover(
         controller: popoverController,
         child: Scroll(
           key: scrollController,
-          scrollCacheExtent: .pixels(0),
           physics: .clamp,
           children: [
             VirtualList.builder(
+              scrollCacheExtent: const .pixels(0),
               itemCount: 40,
               itemBuilder: (context, index) => Div(
                 key: _virtualRowKey(index),

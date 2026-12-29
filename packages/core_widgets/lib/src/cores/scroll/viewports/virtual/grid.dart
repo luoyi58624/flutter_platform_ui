@@ -12,6 +12,7 @@ class VirtualGrid extends TiledItems {
   /// 一次挂载全部子项，滚动时只绘制可见项。
   const VirtualGrid({
     super.key,
+    super.padding,
     required super.children,
     super.crossAxisCount,
     super.itemWidth,
@@ -27,9 +28,12 @@ class VirtualGrid extends TiledItems {
   });
 
   /// 按需构建。离开缓存区时销毁未请求保活的子树。
+  /// `scrollCacheExtent` 独立控制本段前后预取，默认各 250px，也可按实际视口长度指定倍数。
   const VirtualGrid.builder({
     super.key,
+    super.padding,
     required int super.itemCount,
+    super.scrollCacheExtent,
     required IndexedWidgetBuilder super.itemBuilder,
     super.findChildIndexCallback,
     super.addAutomaticKeepAlives = true,
@@ -47,9 +51,12 @@ class VirtualGrid extends TiledItems {
   });
 
   /// 按类型复用子树。订阅构建器收到的活索引，换绑时只更新依赖索引的内容。
+  /// `scrollCacheExtent` 独立控制本段前后预取，默认各 250px，也可按实际视口长度指定倍数。
   const VirtualGrid.recycler({
     super.key,
+    super.padding,
     required int super.itemCount,
+    super.scrollCacheExtent,
     required Widget Function(BuildContext, ValueListenable<int>) itemBuilder,
     super.itemType,
     super.maxRecycledItems = 32,

@@ -27,7 +27,7 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
   late ScrollBehavior _behavior;
   double _gap = 0, _ratio = 1;
   bool _disposed = false, _implicit = true, _measuringCross = false;
-  double Function(double, double)? _snap;
+  ({double target, double Function() scale}) Function(double pixels, double velocity)? _snap;
   VoidCallback? _cancelRow;
   NestedScrollNode? _nested, _edge;
   // 换窗时必须同时退出未起拖的候选和已起拖的换指链，不能仅忽略旧 Move。
@@ -78,7 +78,7 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
     return axis == .vertical ? .new(cross, offset) : .new(offset, cross);
   }
 
-  /// 二维位移监听。只在调用方订阅二维坐标时分配。
+  /// 二维位移监听。只在调用方订阅二维坐标时分配，同一次立即双轴定位只发布一次最终坐标。
   ValueListenable<Offset> get offset2DListenable => _plane ??= _Reading(offset2D);
 
   /// 返回指定方向的实际视口与行程。未启用或尚未布局时返回 null。
@@ -303,6 +303,7 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
   /// 只指向本层视口，不穿过 builder 查找别的滚动区。
   RenderObject? get _viewportRenderObject => _viewKey.currentContext?.findRenderObject();
   final _saved = RestorableDouble(0), _savedCross = RestorableDouble(0);
+  // 仅双轴数据记录保存时的主轴。单轴和没有标记的旧数据仍按当前主副轴解释。
   final _savedHorizontal = RestorableBoolN(null);
   Object? _lastStored;
   // 只为显式参与 Tab 遍历的主滚动区保留焦点节点。
@@ -379,6 +380,7 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
     _saved.value = offset;
     _savedCross.value = other;
     _savedHorizontal.value = horizontal;
+    // 行定位可能在最后一帧的帧尾才完成，此时未必还有下一帧触发系统序列化。
     if (bucket != null) WidgetsBinding.instance.restorationManager.flushData();
   }
 
@@ -392,8 +394,8 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
   }
 
   void _resetViewport() {
-    _resetEvents(_main);
-    _resetEvents(_cross);
+    _finishBeforeRebind(_main);
+    if (_cross case final p?) _finishBeforeRebind(p);
     _main.range = null;
     _cross?.range = null;
     stop();
@@ -403,8 +405,8 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
   }
 
   /// 装饰器可以不重建 Scroll 就撤下视口；同帧已换上新窗口时不能清掉新尺寸。
-  void _onCustomUnmount() {
-    if (mounted && widget.viewportBuilder != null && _viewKey.currentContext == null) _resetViewport();
+  void _onViewportUnmount() {
+    if (mounted && _viewKey.currentContext == null) _resetViewport();
   }
 
   @override
@@ -541,6 +543,7 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
     final ViewportConfig config = (
       axisDirection: axisDirection,
       state: this,
+      onUnmount: widget.builder == null ? null : _onViewportUnmount,
       crossAxis: cross?.axis,
       clipBehavior: widget.clipBehavior,
       dragDevices: devices,
@@ -551,7 +554,6 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
         config: config,
         refresh: refresh,
         onReplace: _resetViewport,
-        onUnmount: _onCustomUnmount,
         child: build(context, this),
       );
     } else if (widget.child case final child?) {
@@ -564,7 +566,6 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
         padding: padding,
         spacing: widget.children.length > 1 ? widget.spacing : 0,
         paintOrder: widget.paintOrder,
-        scrollCacheExtent: widget.scrollCacheExtent,
       );
     }
     // 两轴共用实际裁剪窗口；builder 的固定留白不参与显露距离，仍由外层宿主接收输入。

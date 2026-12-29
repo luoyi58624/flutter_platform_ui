@@ -4,6 +4,7 @@ part of '../viewport.dart';
 typedef ViewportConfig = ({
   AxisDirection axisDirection,
   ScrollState state,
+  VoidCallback? onUnmount,
   Axis? crossAxis,
   Clip clipBehavior,
   Set<PointerDeviceKind> dragDevices,
@@ -28,6 +29,12 @@ abstract class _BoxViewport extends MultiChildRenderObjectWidget {
 
   @override
   MultiChildRenderObjectElement createElement() => _ViewportElement(this);
+
+  /// GlobalKey 移接也会 detach，只有永久卸载才在帧尾复核正文是否消失。
+  @override
+  void didUnmountRenderObject(RenderObject renderObject) {
+    if (config.onUnmount case final notify?) WidgetsBinding.instance.addPostFrameCallback((_) => notify());
+  }
 
   @override
   void updateRenderObject(BuildContext context, RenderObject renderObject) =>

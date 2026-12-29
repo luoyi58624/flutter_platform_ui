@@ -33,9 +33,9 @@ class _MasonryFixture {
           child: Scroll(
             key: controller,
             physics: .clamp,
-            scrollCacheExtent: .pixels(cacheExtent),
             children: [
               VirtualMasonry.recycler(
+                scrollCacheExtent: .pixels(cacheExtent),
                 itemCount: count,
                 crossAxisCount: columns,
                 mainAxisSpacing: spacing,

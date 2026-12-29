@@ -206,30 +206,28 @@ class _StartMenuState extends State<StartMenu> {
     final letters = ['&', '#', ...List.generate(26, (i) => String.fromCharCode(65 + i))];
     return Scroll(
       children: [
-        VirtualPadding(
+        VirtualGrid(
           padding: const .symmetric(horizontal: 5, vertical: 16),
-          child: VirtualGrid(
-            crossAxisCount: 5,
-            mainAxisSpacing: 2,
-            crossAxisSpacing: 2,
-            aspectRatio: 1,
-            children: [
-              for (final letter in letters)
-                if (_groups.containsKey(letter))
-                  ShellButton(
-                    label: letter,
-                    onPressed: () {
-                      setState(() => _letters = false);
-                      _reveal(_groups[letter]);
-                    },
-                    child: Center(child: Text(letter, style: .new(fontSize: 19))),
-                  )
-                else
-                  Center(
-                    child: Text(letter, style: .new(fontSize: 19, color: prefs.shellInk.withValues(alpha: .32))),
-                  ),
-            ],
-          ),
+          crossAxisCount: 5,
+          mainAxisSpacing: 2,
+          crossAxisSpacing: 2,
+          aspectRatio: 1,
+          children: [
+            for (final letter in letters)
+              if (_groups.containsKey(letter))
+                ShellButton(
+                  label: letter,
+                  onPressed: () {
+                    setState(() => _letters = false);
+                    _reveal(_groups[letter]);
+                  },
+                  child: Center(child: Text(letter, style: .new(fontSize: 19))),
+                )
+              else
+                Center(
+                  child: Text(letter, style: .new(fontSize: 19, color: prefs.shellInk.withValues(alpha: .32))),
+                ),
+          ],
         ),
       ],
     );

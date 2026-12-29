@@ -24,9 +24,9 @@ void main() {
                 key: driver,
                 physics: .clamp,
                 reverse: reverse,
-                scrollCacheExtent: const .pixels(100),
                 children: [
                   VirtualList.builder(
+                    scrollCacheExtent: const .pixels(100),
                     itemCount: 1000000,
                     itemExtent: 40,
                     itemBuilder: (context, i) {
@@ -78,9 +78,9 @@ void main() {
             height: 100,
             child: Scroll(
               key: driver,
-              scrollCacheExtent: const .pixels(0),
               children: [
                 VirtualList.builder(
+                  scrollCacheExtent: const .pixels(0),
                   itemCount: 1000,
                   itemBuilder: (_, i) {
                     builds.add(i);
@@ -151,18 +151,23 @@ void main() {
                 key: driver,
                 reverse: reverse,
                 physics: .clamp,
-                scrollCacheExtent: const .pixels(160),
                 children: [
                   tile(16),
-                  VirtualList.builder(itemCount: 15, itemBuilder: (_, i) => tile(i.isEven ? 54 : 32)),
+                  VirtualList.builder(
+                    scrollCacheExtent: const .pixels(160),
+                    itemCount: 15,
+                    itemBuilder: (_, i) => tile(i.isEven ? 54 : 32),
+                  ),
                   tile(28),
                   VirtualGrid.builder(
+                    scrollCacheExtent: const .pixels(160),
                     crossAxisCount: 2,
                     mainAxisExtent: 44,
                     itemCount: 24,
                     itemBuilder: (_, i) => tile(44),
                   ),
                   VirtualMasonry.builder(
+                    scrollCacheExtent: const .pixels(160),
                     crossAxisCount: 2,
                     itemCount: 500,
                     itemBuilder: (_, i) => tile(31 + 17.0 * (i % 4)),

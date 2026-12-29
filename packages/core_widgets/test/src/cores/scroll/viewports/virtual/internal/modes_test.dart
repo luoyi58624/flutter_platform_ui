@@ -46,7 +46,7 @@ class _CellState extends State<_Cell> {
 
 Widget _host(Widget sliver, GlobalKey<ScrollState> controller) => Directionality(
   textDirection: .ltr,
-  child: Scroll(key: controller, scrollCacheExtent: .pixels(0), children: [sliver]),
+  child: Scroll(key: controller, children: [sliver]),
 );
 
 void _size(WidgetTester tester) {
@@ -103,9 +103,26 @@ void main() {
       }
 
       final sliver = switch (layout) {
-        'list' => VirtualList.builder(itemCount: 1000, spacing: 5, itemBuilder: item),
-        'grid' => VirtualGrid.builder(itemCount: 1000, crossAxisCount: 2, mainAxisSpacing: 5, itemBuilder: item),
-        _ => VirtualMasonry.builder(itemCount: 1000, crossAxisCount: 2, mainAxisSpacing: 5, itemBuilder: item),
+        'list' => VirtualList.builder(
+          scrollCacheExtent: const .pixels(0),
+          itemCount: 1000,
+          spacing: 5,
+          itemBuilder: item,
+        ),
+        'grid' => VirtualGrid.builder(
+          scrollCacheExtent: const .pixels(0),
+          itemCount: 1000,
+          crossAxisCount: 2,
+          mainAxisSpacing: 5,
+          itemBuilder: item,
+        ),
+        _ => VirtualMasonry.builder(
+          scrollCacheExtent: const .pixels(0),
+          itemCount: 1000,
+          crossAxisCount: 2,
+          mainAxisSpacing: 5,
+          itemBuilder: item,
+        ),
       };
       await tester.pumpWidget(_host(sliver, controller));
       final first = tester.element(find.elText('row 0'));
@@ -133,8 +150,18 @@ void main() {
             spacing: 5,
             children: List.generate(1000, (i) => _Cell(AlwaysStoppedAnimation(i), log, key: ValueKey(i))),
           ),
-          ('list', 'builder') => VirtualList.builder(itemCount: 1000, itemBuilder: item, spacing: 5),
-          ('list', _) => VirtualList.recycler(itemCount: 1000, itemBuilder: recycled, spacing: 5),
+          ('list', 'builder') => VirtualList.builder(
+            scrollCacheExtent: const .pixels(0),
+            itemCount: 1000,
+            itemBuilder: item,
+            spacing: 5,
+          ),
+          ('list', _) => VirtualList.recycler(
+            scrollCacheExtent: const .pixels(0),
+            itemCount: 1000,
+            itemBuilder: recycled,
+            spacing: 5,
+          ),
           ('grid', 'children') => VirtualGrid(
             crossAxisCount: 2,
             mainAxisSpacing: 5,
@@ -142,6 +169,7 @@ void main() {
             children: List.generate(1000, (i) => _Cell(AlwaysStoppedAnimation(i), log, key: ValueKey(i))),
           ),
           ('grid', 'builder') => VirtualGrid.builder(
+            scrollCacheExtent: const .pixels(0),
             crossAxisCount: 2,
             mainAxisSpacing: 5,
             crossAxisSpacing: 8,
@@ -149,6 +177,7 @@ void main() {
             itemBuilder: item,
           ),
           ('grid', _) => VirtualGrid.recycler(
+            scrollCacheExtent: const .pixels(0),
             crossAxisCount: 2,
             mainAxisSpacing: 5,
             crossAxisSpacing: 8,
@@ -162,6 +191,7 @@ void main() {
             children: List.generate(1000, (i) => _Cell(AlwaysStoppedAnimation(i), log, key: ValueKey(i))),
           ),
           (_, 'builder') => VirtualMasonry.builder(
+            scrollCacheExtent: const .pixels(0),
             crossAxisCount: 2,
             mainAxisSpacing: 5,
             crossAxisSpacing: 8,
@@ -169,6 +199,7 @@ void main() {
             itemBuilder: item,
           ),
           _ => VirtualMasonry.recycler(
+            scrollCacheExtent: const .pixels(0),
             crossAxisCount: 2,
             mainAxisSpacing: 5,
             crossAxisSpacing: 8,
@@ -222,6 +253,7 @@ void main() {
               children: children,
             ),
             ('list', 'builder') => VirtualList.builder(
+              scrollCacheExtent: const .pixels(0),
               itemCount: 3,
               itemBuilder: item,
               addAutomaticKeepAlives: enabled,
@@ -229,6 +261,7 @@ void main() {
               addSemanticIndexes: enabled,
             ),
             ('list', _) => VirtualList.recycler(
+              scrollCacheExtent: const .pixels(0),
               itemCount: 3,
               itemBuilder: recycled,
               addRepaintBoundaries: enabled,
@@ -241,6 +274,7 @@ void main() {
               children: children,
             ),
             ('grid', 'builder') => VirtualGrid.builder(
+              scrollCacheExtent: const .pixels(0),
               crossAxisCount: 2,
               itemCount: 3,
               itemBuilder: item,
@@ -249,6 +283,7 @@ void main() {
               addSemanticIndexes: enabled,
             ),
             ('grid', _) => VirtualGrid.recycler(
+              scrollCacheExtent: const .pixels(0),
               crossAxisCount: 2,
               itemCount: 3,
               itemBuilder: recycled,
@@ -262,6 +297,7 @@ void main() {
               children: children,
             ),
             (_, 'builder') => VirtualMasonry.builder(
+              scrollCacheExtent: const .pixels(0),
               crossAxisCount: 2,
               itemCount: 3,
               itemBuilder: item,
@@ -270,6 +306,7 @@ void main() {
               addSemanticIndexes: enabled,
             ),
             _ => VirtualMasonry.recycler(
+              scrollCacheExtent: const .pixels(0),
               crossAxisCount: 2,
               itemCount: 3,
               itemBuilder: recycled,
@@ -309,6 +346,7 @@ void main() {
       _size(tester);
       final controller = GlobalKey<ScrollState>();
       final sliver = VirtualList.builder(
+        scrollCacheExtent: const .pixels(0),
         itemCount: 100,
         addAutomaticKeepAlives: keepAlive,
         itemBuilder: (_, index) => index == 0 ? _Kept() : Div(style: .new(height: 50)),
@@ -339,6 +377,7 @@ void main() {
     await tester.pumpWidget(
       _host(
         VirtualList.separated(
+          scrollCacheExtent: const .pixels(0),
           itemCount: 3,
           itemBuilder: (_, i) => Div(style: .new(height: 30), child: Text('row $i')),
           separatorBuilder: (_, i) => Div(
@@ -366,6 +405,7 @@ void main() {
     final ids = List.generate(100, (i) => i);
     Widget content() => _host(
       VirtualList.builder(
+        scrollCacheExtent: const .pixels(0),
         itemCount: ids.length,
         findChildIndexCallback: (key) => ids.indexOf((key as ValueKey<int>).value),
         itemBuilder: (_, i) =>

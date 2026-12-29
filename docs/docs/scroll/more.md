@@ -46,6 +46,8 @@
 
 左右滑动，或用 Prev 和 Next 翻页。
 
+页面小于一屏时，`padEnds` 的居中留白属于页面段，不要再给外层重复设置。`allowImplicitScrolling` 开启时向前后各预取一屏，关闭时不预取。翻页或吸附中改变窗口尺寸，目标仍按页码换算。
+
 <flutter-preview name="scrollPages">
 
 ::: code-group

@@ -4,6 +4,55 @@ import 'package:core_widgets/src/cores/scroll/viewports/virtual/internal/segment
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('独立预算区间与线性判窗一致，间距、空段、长度和预算单点更新后仍按序访问', () {
+    final random = Random(827);
+    final index = SegmentIndex(137)..reset((_) => random.nextInt(100).toDouble(), (_) => random.nextInt(6).toDouble());
+    final budgets = List.filled(index.length, 250.0);
+    final windows = SegmentWindows(index, (i) => budgets[i]);
+    expect(windows.uniform, 250);
+    for (var pass = 0; pass < 200; pass++) {
+      final changed = random.nextInt(index.length);
+      index.update(changed, random.nextInt(8) * 20.0, random.nextInt(5).toDouble());
+      budgets[changed] = random.nextInt(12) * 30.0;
+      windows.update(changed);
+      final start = random.nextDouble() * index.total - 50;
+      final end = start + 300;
+      final actual = <(int, double)>[];
+      windows.visit(start, end, (i, left) {
+        actual.add((i, left));
+        return false;
+      });
+      expect(actual, [
+        for (var i = 0; i < index.length; i++)
+          if (index.extent(i) > 0 && index.start(i) < end + budgets[i] && index.prefix(i + 1) > start - budgets[i])
+            (i, index.start(i)),
+      ]);
+    }
+  });
+
+  test('大预算越过一万项只读相交叶块，缩回后不再访问远块', () {
+    final index = SegmentIndex(10001)..reset((_) => 10, (_) => 0);
+    final budgets = List.filled(index.length, 0.0)..last = 99900;
+    final windows = SegmentWindows(index, (i) => budgets[i]);
+    final hits = <int>[];
+    bool visit(int index, double start) {
+      hits.add(index);
+      return false;
+    }
+
+    windows.visit(100, 120, visit);
+    expect(hits, [10, 11, 10000]);
+    expect(windows.debugReads, lessThanOrEqualTo(32));
+    budgets.last = 0;
+    windows.update(10000);
+    hits.clear();
+    windows.debugReads = 0;
+    windows.visit(100, 120, visit);
+    expect(hits, [10, 11]);
+    expect(windows.debugReads, 16);
+    expect(windows.uniform, 0);
+  });
+
   test('异高、单点更新、空段与插删重建对照线性参考', () {
     final random = Random(199906);
     double value() => random.nextInt(5) == 0 ? 0 : random.nextInt(500) / 8;

@@ -23,19 +23,12 @@ Widget _app(
   Axis axis = .vertical,
   bool reverse = false,
   TextDirection direction = .ltr,
-  double cache = 0,
   List<Widget> before = const [],
   List<Widget> after = const [],
 }) => ElTestApp(
   home: Directionality(
     textDirection: direction,
-    child: Scroll(
-      key: controller,
-      scrollAxis: axis,
-      reverse: reverse,
-      scrollCacheExtent: .pixels(cache),
-      children: [...before, sliver, ...after],
-    ),
+    child: Scroll(key: controller, scrollAxis: axis, reverse: reverse, children: [...before, sliver, ...after]),
   ),
 );
 
@@ -44,12 +37,14 @@ Widget _matrix(
   required int count,
   required _Builder builder,
   int columns = 2,
+  double cache = 0,
   double mainSpacing = 0,
   double crossSpacing = 0,
   Object? Function(int)? type,
   int poolSize = 32,
 }) => masonry
     ? VirtualMasonry.recycler(
+        scrollCacheExtent: .pixels(cache),
         itemCount: count,
         itemBuilder: builder,
         crossAxisCount: columns,
@@ -59,6 +54,7 @@ Widget _matrix(
         maxRecycledItems: poolSize,
       )
     : VirtualGrid.recycler(
+        scrollCacheExtent: .pixels(cache),
         itemCount: count,
         itemBuilder: builder,
         crossAxisCount: columns,
@@ -176,8 +172,13 @@ void main() {
       await tester.pumpWidget(
         _app(
           controller,
-          _matrix(false, count: 40, mainSpacing: 20, builder: _cells((_) => 100, onTap: tapped.add)),
-          cache: cache,
+          _matrix(
+            false,
+            cache: cache,
+            count: 40,
+            mainSpacing: 20,
+            builder: _cells((_) => 100, onTap: tapped.add),
+          ),
         ),
       );
       await _settle(tester);
@@ -387,6 +388,7 @@ void main() {
             builder: (_, values, _) => _matrix(
               masonry,
               count: values.length,
+              cache: 80,
               poolSize: 8,
               builder: (_, index) => ListenableBuilder(
                 listenable: .merge([index, records]),
@@ -401,7 +403,6 @@ void main() {
               ),
             ),
           ),
-          cache: 80,
         ),
       );
       await _settle(tester);
@@ -454,9 +455,9 @@ void main() {
       await tester.pumpWidget(
         _app(
           controller,
-          cache: 80,
           _matrix(
             masonry,
+            cache: 80,
             count: heights.value.length,
             builder: (_, index) {
               factories++;
@@ -496,7 +497,6 @@ void main() {
             valueListenable: columns,
             builder: (_, count, _) => Scroll(
               key: controller,
-              scrollCacheExtent: const .pixels(0),
               children: [
                 _matrix(
                   masonry,

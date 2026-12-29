@@ -143,26 +143,40 @@ class ScrollCase {
   Widget tree() {
     final segment = switch (scene) {
       .flutterFixed => SliverFixedExtentList.builder(itemCount: count, itemExtent: 72, itemBuilder: _item),
-      .coreFixed => core.VirtualList.builder(itemCount: count, itemExtent: 72, itemBuilder: _item),
+      .coreFixed => core.VirtualList.builder(
+        scrollCacheExtent: const .pixels(250),
+        itemCount: count,
+        itemExtent: 72,
+        itemBuilder: _item,
+      ),
       .flutterList || .flutterText || .flutterBox => SliverList.builder(itemCount: count, itemBuilder: _item),
-      .coreList || .coreText || .coreBox => core.VirtualList.builder(itemCount: count, itemBuilder: _item),
+      .coreList ||
+      .coreText ||
+      .coreBox => core.VirtualList.builder(scrollCacheExtent: const .pixels(250), itemCount: count, itemBuilder: _item),
       .flutterGrid => SliverGrid.builder(
         itemCount: count,
         itemBuilder: _item,
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisExtent: 72),
       ),
       .coreGrid || .naturalGrid => core.VirtualGrid.builder(
+        scrollCacheExtent: const .pixels(250),
         crossAxisCount: 2,
         mainAxisExtent: scene == .coreGrid ? 72 : null,
         itemCount: count,
         itemBuilder: _item,
       ),
       .recycler || .typed => core.VirtualList.recycler(
+        scrollCacheExtent: const .pixels(250),
         itemCount: count,
         itemType: scene == .typed ? _type : null,
         itemBuilder: _slot,
       ),
-      .masonry => core.VirtualMasonry.builder(crossAxisCount: 2, itemCount: count, itemBuilder: _item),
+      .masonry => core.VirtualMasonry.builder(
+        scrollCacheExtent: const .pixels(250),
+        crossAxisCount: 2,
+        itemCount: count,
+        itemBuilder: _item,
+      ),
     };
     final timed = _TimedSegment(this, child: segment);
     const physics = ClampingScrollPhysics();
@@ -186,7 +200,6 @@ class ScrollCase {
                 dragStartBehavior: .down,
                 physics: .clamp,
                 scrollbar: const core.NoScrollbar(),
-                scrollCacheExtent: const .pixels(250),
                 children: [timed],
               ),
       ),
@@ -242,6 +255,12 @@ class _RenderSegment extends RenderProxySliver with _Timed {
 class _RenderCoreSegment extends RenderProxyBox with VirtualSegment, _Timed {
   @override
   bool get lazy => (child! as VirtualSegment).lazy;
+  @override
+  ScrollCacheExtent? get cacheExtent => (child! as VirtualSegment).cacheExtent;
+  @override
+  bool get participates => (child! as VirtualSegment).participates;
+  @override
+  EdgeInsets get insets => (child! as VirtualSegment).insets;
   @override
   int get businessCount => (child! as VirtualSegment).businessCount;
   @override

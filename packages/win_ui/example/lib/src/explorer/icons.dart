@@ -360,14 +360,12 @@ class _IconsState extends State<_Icons> {
               final rows = (items.length / count).ceil();
               top += rows * h + insets.vertical;
               segments.add(
-                VirtualPadding(
+                VirtualGrid.builder(
                   padding: insets.copyWith(right: insets.right + width - available),
-                  child: VirtualGrid.builder(
-                    itemCount: items.length,
-                    crossAxisCount: count,
-                    mainAxisExtent: h,
-                    itemBuilder: (context, i) => _tile(items[i], recent: recent),
-                  ),
+                  itemCount: items.length,
+                  crossAxisCount: count,
+                  mainAxisExtent: h,
+                  itemBuilder: (context, i) => _tile(items[i], recent: recent),
                 ),
               );
             }

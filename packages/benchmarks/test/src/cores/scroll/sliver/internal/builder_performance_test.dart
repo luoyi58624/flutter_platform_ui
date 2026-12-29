@@ -40,6 +40,12 @@ class _TimedBox extends RenderProxyBox with VirtualSegment {
   @override
   bool get lazy => (child! as VirtualSegment).lazy;
   @override
+  ScrollCacheExtent? get cacheExtent => (child! as VirtualSegment).cacheExtent;
+  @override
+  bool get participates => (child! as VirtualSegment).participates;
+  @override
+  EdgeInsets get insets => (child! as VirtualSegment).insets;
+  @override
   int get businessCount => (child! as VirtualSegment).businessCount;
   @override
   set semanticBase(int value) => (child! as VirtualSegment).semanticBase = value;
@@ -114,13 +120,22 @@ void main() {
 
         final sliver = switch (mode) {
           'official-list' => MountedSliver(itemCount: 1000, itemBuilder: item),
-          'builder-list' => VirtualList.builder(itemCount: 1000, itemBuilder: item),
+          'builder-list' => VirtualList.builder(
+            scrollCacheExtent: const .pixels(250),
+            itemCount: 1000,
+            itemBuilder: item,
+          ),
           'official-grid' => MountedSliver(
             itemCount: 1000,
             itemBuilder: item,
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisExtent: 72),
           ),
-          _ => VirtualGrid.builder(crossAxisCount: 2, itemCount: 1000, itemBuilder: item),
+          _ => VirtualGrid.builder(
+            scrollCacheExtent: const .pixels(250),
+            crossAxisCount: 2,
+            itemCount: 1000,
+            itemBuilder: item,
+          ),
         };
         await tester.pumpWidget(
           Directionality(
@@ -128,7 +143,6 @@ void main() {
             child: !official
                 ? Scroll(
                     key: driver,
-                    scrollCacheExtent: const .pixels(250),
                     children: [_TimedSliver(work, child: sliver)],
                   )
                 : CustomScrollView(

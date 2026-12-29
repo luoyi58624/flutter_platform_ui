@@ -14,10 +14,14 @@ part 'slots.dart';
 /// 列表、网格和瀑布流只定义几何。子树的生命周期由构造方式决定，切换时不混用 Element。
 abstract class const VirtualItems({
   super.key,
+  ScrollCacheExtent scrollCacheExtent = const .pixels(250),
   int? itemCount,
   IndexedWidgetBuilder? itemBuilder,
   IndexedWidgetBuilder? separatorBuilder,
   Widget Function(BuildContext, ValueListenable<int>)? recycler,
+
+  /// 只包围本段并随内容滚动的留白。方向值按阅读方向解析，首尾计入行程，不占业务序号。
+  final EdgeInsetsGeometry padding = .zero,
 
   /// 常驻子项。按需构建时为空列表。
   final List<Widget> children = const [],
@@ -43,11 +47,13 @@ abstract class const VirtualItems({
   this
     : assert(itemCount == null || itemCount >= 0),
       assert(maxRecycledItems >= 0),
+      _cache = scrollCacheExtent,
       _count = itemCount,
       _builder = itemBuilder,
       _separator = separatorBuilder,
       _recycle = recycler;
 
+  final ScrollCacheExtent _cache;
   final int? _count;
   final IndexedWidgetBuilder? _builder, _separator;
   final Widget Function(BuildContext, ValueListenable<int>)? _recycle;
@@ -69,6 +75,8 @@ abstract class const VirtualItems({
 /// 网格与瀑布流共享轨道约束和间距优先级；具体的主轴尺寸与分列算法由各自布局决定。
 abstract class const TiledItems({
   super.key,
+  super.padding,
+  super.scrollCacheExtent,
   super.children,
   super.itemCount,
   super.itemBuilder,
@@ -116,20 +124,34 @@ extension TileGeometry on TiledItems {
   );
 }
 
-/// 两种懒加载模式共用同一套渲染和位置控制。
-abstract class const LazyItems(final VirtualItems items, {super.key}) extends RenderObjectWidget {
+/// 常驻和按需模式在同一层解析段内留白，不额外挂载包装盒。
+mixin _ItemWidget on RenderObjectWidget {
+  VirtualItems get items;
+  ValueListenable<EdgeInsets>? get paddingListenable => null;
   VirtualLayoutSpec get spec => items.spec;
 
   @override
-  RenderVirtualItems createRenderObject(BuildContext context) => .new(context as VirtualSource, spec);
+  RenderVirtualItems createRenderObject(BuildContext context) =>
+      .new(context as VirtualSource, spec)
+        ..updateInsets(items.padding.resolve(Directionality.maybeOf(context)), paddingListenable);
 
   @override
   void updateRenderObject(BuildContext context, RenderVirtualItems renderObject) {
     renderObject
-      ..spec = spec
-      ..scheduleLayoutCallback();
+      ..updateInsets(items.padding.resolve(Directionality.maybeOf(context)), paddingListenable)
+      ..spec = spec;
+    if (renderObject.lazy) renderObject.scheduleLayoutCallback();
   }
 }
+
+/// 两种懒加载模式共用同一套渲染和位置控制。
+abstract class const LazyItems(
+  @override final VirtualItems items, {
+  super.key,
+
+  /// 编辑器在排版时才知道正文留白，直接交给原来的渲染段监听，不重建行。
+  @override final ValueListenable<EdgeInsets>? paddingListenable,
+}) extends RenderObjectWidget with _ItemWidget;
 
 /// 一层同时承载重绘隔离和业务序号，不为每个条目再建多层代理盒。
 class const ItemBoundary({

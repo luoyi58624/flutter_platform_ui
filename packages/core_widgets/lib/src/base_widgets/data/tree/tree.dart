@@ -16,6 +16,7 @@ import 'width.dart';
 class _TreeRows extends VirtualList {
   const _TreeRows({
     required super.itemExtent,
+    required super.scrollCacheExtent,
     required super.itemBuilder,
     required super.itemCount,
     required super.findChildIndexCallback,
@@ -480,10 +481,10 @@ class _TreeViewState extends State<Tree> {
           child: Scroll(
             key: _scroll,
             overflowX: true,
-            scrollCacheExtent: .pixels(style.rowHeight * 2),
             children: [
               _TreeRows(
                 itemExtent: style.rowHeight,
+                scrollCacheExtent: .pixels(style.rowHeight * 2),
                 itemBuilder: (_, index) {
                   final row = rows[index];
                   // 订阅必须落在独立的行元素，不能用整个 sliver 共用的 builder context。

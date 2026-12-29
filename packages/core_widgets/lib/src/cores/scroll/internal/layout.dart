@@ -32,14 +32,23 @@ extension ScrollLayout on ScrollState {
   set measuringCross(bool value) => _measuringCross = value;
   bool get allowImplicitScrolling => _implicit;
   set allowImplicitScrolling(bool value) => _implicit = value;
-  double Function(double, double)? get snap => _snap;
-  set snap(double Function(double, double)? value) => _snap = value;
+
+  /// 松手时的目标像素与后续页长比例。弹簧时间不受视口尺寸变化影响。
+  ({double target, double Function() scale}) Function(double pixels, double velocity)? get snap => _snap;
+  set snap(({double target, double Function() scale}) Function(double pixels, double velocity)? value) => _snap = value;
 
   /// 仅主轴的行命令与分页吸附可接管布局锚点。
   VoidCallback? get cancelRowRequest => _cancelRow;
   set cancelRowRequest(VoidCallback? value) => _cancelRow = value;
+
+  /// 停稳通知可能同步发起更新的命令。只有本次停下主轴的代次仍有效，才可登记行请求。
+  bool beginRowJump() => mounted && !_disposed && _begin(_main, .idle) == _main.generation;
+
   bool get preserveAnchor =>
       hasDimensions && _cancelRow == null && !outOfRange && _main.motion != .thumb && !isDriven && !_followingEnd;
+
+  /// 混排布局会在提交范围前校正主轴，跟尾资格必须按校正前的位置判断。
+  bool get followingEnd => _cancelRow == null && _followingEnd;
 
   /// 更正前缀或分页几何，不产生运动通知。
   void correctLayout(double delta) => _correct(_main, delta);
@@ -48,12 +57,19 @@ extension ScrollLayout on ScrollState {
   }
 
   /// 范围和校正一起提交；仅在最终夹断或跟随尾部后需要重选可见窗口。
-  bool applyRange(Axis a, {required double viewport, required double max, double min = 0, double correction = 0}) {
+  bool applyRange(
+    Axis a, {
+    required double viewport,
+    required double max,
+    double min = 0,
+    double correction = 0,
+    bool? followEnd,
+  }) {
     final p = _enabled(a);
     if (p == null) return false;
     final next = (viewport: viewport, min: min, max: math.max(min, max));
     final changed = p.range != next;
-    final follow = changed && a == axis && _followingEnd;
+    final follow = changed && a == axis && (followEnd ?? followingEnd);
     final clamp = p.range == null || changed && p.motion == .driven || !_physics.allowOverscroll || !p.active.value;
     final before = p.pixels + correction;
     p.range = next;

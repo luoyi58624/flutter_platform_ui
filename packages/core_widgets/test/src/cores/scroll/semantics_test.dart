@@ -41,17 +41,23 @@ Widget _list(
       scrollAxis: axis,
       reverse: reverse,
       semanticChildCount: count,
-      scrollCacheExtent: const .pixels(0),
-      children: [VirtualList.builder(itemCount: count, stretch: true, itemBuilder: (_, i) => _row(i, axis))],
+      children: [
+        VirtualList.builder(
+          scrollCacheExtent: const .pixels(0),
+          itemCount: count,
+          stretch: true,
+          itemBuilder: (_, i) => _row(i, axis),
+        ),
+      ],
     ),
     .recycler => Scroll(
       key: controller,
       scrollAxis: axis,
       reverse: reverse,
       semanticChildCount: count,
-      scrollCacheExtent: const .pixels(0),
       children: [
         VirtualList.recycler(
+          scrollCacheExtent: const .pixels(0),
           itemCount: count,
           stretch: true,
           maxRecycledItems: 2,

@@ -34,6 +34,7 @@ class _Fixture {
   final taps = <int>[];
 
   Widget _items() => VirtualMasonry.recycler(
+    scrollCacheExtent: .pixels(cacheExtent),
     itemCount: count,
     crossAxisCount: 2,
     mainAxisSpacing: spacing,
@@ -57,7 +58,7 @@ class _Fixture {
 
   Widget _scrollView(Widget sliver) => KeyedSubtree(
     key: ValueKey('masonry-stability'),
-    child: Scroll(key: controller, physics: .clamp, scrollCacheExtent: .pixels(cacheExtent), children: [sliver]),
+    child: Scroll(key: controller, physics: .clamp, children: [sliver]),
   );
 
   Future<void> mount({bool rebuildForConstraints = false}) async {
