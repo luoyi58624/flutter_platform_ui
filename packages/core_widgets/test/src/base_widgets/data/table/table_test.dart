@@ -572,10 +572,17 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(tester.state<ScrollState>(find.byType(Scroll)), same(state));
       expect(state.maxScrollExtent, 0);
+      expect(state.offset, 0);
       final first = tester.getTopLeft(find.byKey(const ValueKey('内容0')));
       expect(tester.getTopLeft(find.byKey(const ValueKey('内容11'))), first + const .new(0, 220));
     }
 
+    await tester.pumpWidget(mount(false));
+    checkShortRows();
+    await tester.pumpWidget(mount(true));
+    state.jumpTo(1500);
+    await tester.pump();
+    expect(state.offset, 1500);
     await tester.pumpWidget(mount(false));
     checkShortRows();
     // 不换模式，只缩短内容。旧估值使每轮最多多看到一行，超过八轮也属于有效测量。
