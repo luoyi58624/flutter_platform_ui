@@ -27,7 +27,8 @@ class M2Button extends StatelessWidget {
     this.child,
   }) : assert(minTapHeight == null || minTapHeight >= 0 && minTapHeight < double.infinity);
 
-  /// 语义色，省略时根据当前容器的前景色和背景色配色。
+  /// 实心按钮用语义色填充，按底色明暗选择白字或黑字；文字和描边按钮直接使用语义色。
+  /// 省略时沿用所在容器的配色。
   final ThemeType? type;
 
   /// 默认带投影，也可选择扁平、描边或文本按钮。
@@ -74,8 +75,7 @@ class M2Button extends StatelessWidget {
 
   Widget _buildButton(BuildContext context) {
     final theme = M2ButtonThemeData.of(context, style?.vars);
-    final (defaults, feedback) = _surface(context, theme);
-    final surface = defaults.merge(style);
+    final surface = _surface(context, theme).merge(style);
     final busy = loading ? _loadingColors(context, surface) : null;
     const spinnerSize = 23.0;
     final content = switch (child) {
@@ -88,7 +88,7 @@ class M2Button extends StatelessWidget {
       disabled: disabled || loading,
       builder: (input, face) => _host(surface, input, face),
       child: M2RippleFace(
-        waveColor: busy?.wave ?? feedback,
+        waveColor: busy?.wave,
         child: Stack(
           alignment: .center,
           clipBehavior: .none,
@@ -161,7 +161,7 @@ class M2Button extends StatelessWidget {
   }
 
   /// 组合 Material 2 的尺寸、变体与状态样式，布局模式由 Button 决定。
-  (Style, Color?) _surface(BuildContext context, M2ButtonThemeData theme) {
+  Style _surface(BuildContext context, M2ButtonThemeData theme) {
     final vars = Div.of(context);
     final raised = variant == .base;
     final text = variant == .text;
@@ -171,60 +171,18 @@ class M2Button extends StatelessWidget {
     final brand = type == null ? vars.currentColor : vars.getThemeColor(type);
     const transparent = Color(0x00000000);
     final bg = vars.currentBgColor;
-    final background =
-        style?.bgColor ?? (filled ? (type == null ? bg.deepen(theme.bgColorScale!) : brand) : transparent);
-    final surface = Color.alphaBlend(background, bg);
-    final luminance = surface.computeLuminance();
-    final lightSurface = M2Contrast.prefersBlack(luminance);
-    final contrast = lightSurface ? vars.black : vars.white;
-    var foreground =
-        style?.color ??
-        (filled && type != null
-            ? contrast
-            : M2Contrast.readableInk(brand, surface, luminance: luminance, contrast: contrast));
-    // 仅保护默认的文字与描边按钮。显式交互态继续按调用方指定的颜色绘制波纹。
-    final protect =
-        !filled &&
-        style?.color == null &&
-        style?.iconColor == null &&
-        style?.vars?[Tokens.currentColor] == null &&
-        style?.onHover == null &&
-        style?.onFocus == null &&
-        style?.onFocusVisible == null &&
-        style?.onTap == null;
-    var tint = protect ? brand : foreground;
-    if (protect) {
-      // 当主色与底色相同或几近透明时，叠再深也没有反馈。仅这种情况借用已校正的文字色。
-      if (foreground != brand &&
-          !M2Contrast.isReadable(Color.alphaBlend(brand, surface).computeLuminance(), luminance, minimum: 1.5)) {
-        tint = foreground;
-      }
-      // 旧版按压 25% 叠加悬停 4% 后为 28%。文字画在波纹之上，校正文字不应冲淡整片波纹。
-      final peak = Color.alphaBlend(tint.withValues(alpha: tint.a * .28), surface);
-      final peakLuminance = peak.computeLuminance();
-      if (lightSurface != M2Contrast.prefersBlack(peakLuminance)) {
-        tint = lightSurface ? vars.white : vars.black;
-      } else if (!M2Contrast.isReadable(
-        Color.alphaBlend(foreground, peak).computeLuminance(),
-        peakLuminance,
-        minimum: 4.55,
-      )) {
-        foreground = M2Contrast.readableInk(
-          Color.lerp(foreground, contrast, .04)!,
-          peak,
-          luminance: peakLuminance,
-          contrast: contrast,
-          minimum: 4.55,
-        );
-      }
+
+    final Color bgColor;
+    final Color foreground;
+    if (filled && (type != null || style?.bgColor != null)) {
+      bgColor = style?.bgColor ?? brand;
+      foreground = style?.color ?? (bgColor.isDark ? vars.white : vars.black);
+    } else {
+      bgColor = style?.bgColor ?? (filled ? bg.deepen(theme.bgColorScale!) : transparent);
+      foreground = style?.color ?? brand;
     }
-    var hover = Color.alphaBlend(tint.withValues(alpha: tint.a * .04), background);
-    // 临界色上的常规悬停会把文字与表面拉近。必要时改向背离文字的一侧着色。
-    if (!protect &&
-        style?.onHover?.bgColor == null &&
-        !M2Contrast.isReadable(foreground.computeLuminance(), Color.alphaBlend(hover, bg).computeLuminance())) {
-      hover = Color.alphaBlend((lightSurface ? vars.white : vars.black).withValues(alpha: .04), background);
-    }
+
+    final hover = Color.alphaBlend(foreground.withValues(alpha: foreground.a * .04), bgColor);
     final disabledBackground = bg.deepen(theme.disabledBgColorScale!);
     final disabledColor = bg.deepen(theme.disabledColorScale!);
     final disabledForeground = text ? disabledColor.withValues(alpha: .5) : disabledColor;
@@ -240,7 +198,7 @@ class M2Button extends StatelessWidget {
       boxShadow: const [],
       border: outlined ? Border.all(borderWidth: theme.borderWidth, borderColor: disabledBackground) : null,
     );
-    final defaults = Style(
+    return Style(
       // 分离热区时由内层外观决定宽度；显式尺寸仍由调用方覆盖。
       width: minTapHeight != null && block ? '100%' : null,
       alignment: minTapHeight == null ? null : .center,
@@ -263,7 +221,7 @@ class M2Button extends StatelessWidget {
       color: foreground,
       iconColor: foreground,
       vars: {Tokens.currentColor: foreground},
-      bgColor: background,
+      bgColor: bgColor,
       border: outlined
           ? Border.all(borderWidth: theme.borderWidth, borderColor: theme.borderColor ?? foreground)
           : null,
@@ -278,7 +236,6 @@ class M2Button extends StatelessWidget {
       // 圆环出现时同步切换底色，避免明暗底色过渡中间帧与圆环同色。按压波纹独立淡出。
       transition: loading ? const [] : const [.all()],
     );
-    return (defaults, protect ? tint : null);
   }
 }
 

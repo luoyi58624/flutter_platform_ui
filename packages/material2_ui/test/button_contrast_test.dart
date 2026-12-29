@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:core_widgets/base_widgets.dart' show Button;
 import 'package:core_widgets/cores.dart' show Progress;
+import 'package:core_widgets/extensions.dart' show ColorExt;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_test/flutter_test.dart';
@@ -16,8 +17,7 @@ void main() {
     return a < b ? b / a : a / b;
   }
 
-  testWidgets('语义色按钮在页面和卡片上均可读，悬停不降低到 4.5 以下', (tester) async {
-    final issues = <String>[];
+  testWidgets('页面和卡片上的实心按钮按底色明暗选字色，文字和描边按钮保留语义色', (tester) async {
     for (final mode in Brightness.values) {
       for (final bg
           in mode == Brightness.light
@@ -44,22 +44,27 @@ void main() {
             ),
           ),
         );
-        final controls = tester.widgetList<Button>(find.byType(Button));
+        final buttons = find.byType(Button);
+        final theme = Div.of(tester.element(buttons.first));
+        final controls = tester.widgetList<Button>(buttons);
         expect(controls, hasLength(ThemeType.values.length * ComponentVariant.values.length));
         for (final (i, control) in controls.indexed) {
           final style = control.style;
           final type = ThemeType.values[i ~/ ComponentVariant.values.length];
           final variant = ComponentVariant.values[i % ComponentVariant.values.length];
-          expect(style.color, style.iconColor);
-          expect(style.vars?[Tokens.currentColor], style.color);
-          for (final surface in [style.bgColor!, style.onHover!.bgColor!]) {
-            final ratio = contrast(style.color!, Color.alphaBlend(surface, bg));
-            if (ratio < 4.5) issues.add('$mode ${type.name} ${variant.name}: ${ratio.toStringAsFixed(2)}');
-          }
+          final brand = theme.getThemeColor(type);
+          final filled = variant == .base || variant == .flat;
+          final background = filled ? brand : M2Colors.transparent;
+          final ink = filled ? (brand.isDark ? theme.white : theme.black) : brand;
+          expect(style.bgColor, background);
+          expect(style.color, ink, reason: '$mode $type $variant');
+          expect(style.iconColor, ink);
+          expect(style.vars?[Tokens.currentColor], ink);
+          expect(style.border?.borderTop.borderColor, variant == .outline ? ink : null);
+          expect(style.onHover!.bgColor, Color.alphaBlend(ink.withValues(alpha: .04), background));
         }
       }
     }
-    expect(issues, isEmpty);
   });
 
   final rings = find.byType(Progress);
@@ -233,7 +238,7 @@ void main() {
                 child: '新建',
               ),
               M2Button(
-                type: .primary,
+                type: .success,
                 style: Style(bgColor: paper),
                 child: '修改',
               ),
@@ -243,18 +248,27 @@ void main() {
                 style: Style(color: custom),
                 child: '删除',
               ),
+              M2Button(
+                type: .success,
+                variant: .flat,
+                style: .new(color: custom, iconColor: ink),
+                child: '保存',
+              ),
             ],
           ),
         ),
       ),
     );
-    final [add, edit, remove] = tester.widgetList<Button>(find.byType(Button)).map((it) => it.style).toList();
-    expect(contrast(add.color!, ink), greaterThanOrEqualTo(4.5));
-    expect(contrast(edit.color!, paper), greaterThanOrEqualTo(4.5));
+    final [add, edit, remove, save] = tester.widgetList<Button>(find.byType(Button)).map((it) => it.style).toList();
+    expect(add.color, M2Colors.white);
+    expect(edit.color, M2Colors.black);
     expect(add.onHover!.bgColor!.computeLuminance(), lessThan(.05));
     expect(edit.onHover!.bgColor!.computeLuminance(), greaterThan(.8));
     expect(remove.color, custom);
     expect(remove.iconColor, custom);
     expect(remove.vars?[Tokens.currentColor], custom);
+    expect(save.color, custom);
+    expect(save.iconColor, ink);
+    expect(save.vars?[Tokens.currentColor], custom);
   });
 }

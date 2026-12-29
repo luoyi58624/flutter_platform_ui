@@ -8,12 +8,6 @@ import 'package:material2_ui/material2_ui.dart';
 import 'support/host.dart';
 
 void main() {
-  double contrast(Color a, Color b) {
-    final x = a.computeLuminance() + .05;
-    final y = b.computeLuminance() + .05;
-    return x > y ? x / y : y / x;
-  }
-
   testWidgets('扩展热区不改变按钮宽度与视觉高度，边缘激活一次，禁用时不激活', (tester) async {
     var count = 0;
     for (final (width, expected) in [(null, 200.0), (96.0, 96.0), ('70%', 140.0)]) {
@@ -114,15 +108,15 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('文字和描边按钮在悬停、按压峰值和余波中保持可读且有反馈', (tester) async {
+  testWidgets('文字和描边按钮始终使用主题原色，悬停和波纹只叠加底色', (tester) async {
     for (final (mode, bg, primary) in const [
       (Brightness.light, Color(0xffffffff), null),
       (Brightness.dark, Color(0xff252525), null),
-      // 透明面板和遮罩合成后的真实底色，以及接近黑白前景切换点的灰色。
+      // 灰色面板不改变语义色。
       (Brightness.light, Color(0xff4e4e4e), null),
       (Brightness.dark, Color(0xff837f7a), null),
       (Brightness.light, Color(0xff777777), null),
-      // 品牌色与面板同色或几乎透明时，不能让按压和悬停一起消失。
+      // 主题显式指定同色或半透明色时，不能擅自替换成黑白。
       (Brightness.light, Color(0xfffafafa), Color(0xfffafafa)),
       (Brightness.dark, Color(0xff161616), Color(0x05ffffff)),
     ]) {
@@ -140,7 +134,7 @@ void main() {
               ),
               child: Row(
                 children: [
-                  for (final variant in [ComponentVariant.text, ComponentVariant.outline])
+                  for (final variant in const <ComponentVariant>[.text, .outline])
                     M2Button(
                       type: .primary,
                       variant: variant,
@@ -156,8 +150,9 @@ void main() {
         ),
       );
       final node = frame.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      final ink = Div.of(tester.element(find.byType(M2Button).first)).primary;
 
-      // 读按钮正中两个字母的实心像素和紧邻的波纹底色，不把描边当成文字。
+      // 分别取测试字体第一个字的实心像素和相邻底色，排除描边。
       Future<Color> sample(int index, String phase) async {
         final bytes = (await tester.runAsync(() async {
           final image = await node.toImage();
@@ -173,14 +168,11 @@ void main() {
         }
 
         final paper = at(30, 24);
-        var ratio = 1.0;
-        for (var y = 16; y < 33; y++) {
-          for (var x = 35; x < 65; x++) {
-            final value = contrast(at(x, y), paper);
-            if (value > ratio) ratio = value;
-          }
-        }
-        expect(ratio, greaterThanOrEqualTo(4.5), reason: '$mode $bg $index $phase $paper');
+        expect(
+          at(43, 24),
+          isSameColorAs(.alphaBlend(ink, paper), threshold: 2 / 255),
+          reason: '$mode $bg $index $phase',
+        );
         return paper;
       }
 
@@ -192,26 +184,20 @@ void main() {
         await mouse.moveTo(center);
         await tester.pumpAndSettle();
         final hover = await sample(i, '悬停');
-        expect(hover, isNot(bg));
+        expect(hover, isSameColorAs(.alphaBlend(ink.withValues(alpha: ink.a * .04), bg), threshold: 2 / 255));
         await mouse.down(center);
         await tester.pump();
-        await tester.pump(const Duration(milliseconds: 160));
+        await tester.pump(const .new(milliseconds: 160));
         final pressed = await sample(i, '按压');
-        expect(pressed, isNot(hover));
-        if (primary != null) expect(contrast(pressed, bg), greaterThan(1.2));
         // 旧版 ElButton 的纯色区实测：4% 悬停上叠加 25% 波纹，不能降到只比悬停稍深。
-        final reference = switch (bg.toARGB32()) {
-          0xffffffff => const Color(0xffd3b8fa),
-          0xff252525 => const Color(0xff47264c),
-          _ => null,
+        final Color reference = switch (bg.toARGB32()) {
+          0xffffffff => const .new(0xffd3b8fa),
+          0xff252525 => const .new(0xff47264c),
+          _ => .alphaBlend(ink.withValues(alpha: ink.a * .25), hover),
         };
-        if (reference != null) {
-          expect(pressed.r, closeTo(reference.r, 2 / 255));
-          expect(pressed.g, closeTo(reference.g, 2 / 255));
-          expect(pressed.b, closeTo(reference.b, 2 / 255));
-        }
+        expect(pressed, isSameColorAs(reference, threshold: 2 / 255));
         await mouse.up();
-        await tester.pump(const Duration(milliseconds: 110));
+        await tester.pump(const .new(milliseconds: 110));
         await sample(i, '松开');
         await tester.pumpAndSettle();
         expect(await sample(i, '余波消失'), hover);

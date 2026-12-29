@@ -7,36 +7,45 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material2_ui/material2_ui.dart';
 
 import '../../../support/el_test_app.dart';
+import '../../../support/host.dart';
 
 void main() {
-  testWidgets('两种模式下所有实心语义按钮的文字和图标对比度不低于 4.5', (tester) async {
+  testWidgets('明暗主题的 success 投影和平面按钮在常态、悬停和按下时均保留白色前景', (tester) async {
+    final mouse = await tester.createGesture(kind: .mouse);
+    await mouse.addPointer();
+    addTearDown(mouse.removePointer);
+    final label = find.byWidgetPredicate((w) => w is Div && w.child == '成功');
     for (final brightness in Brightness.values) {
-      await tester.pumpWidget(
-        ThemeModeProvider(
-          data: ThemeModeData(brightness: brightness),
-          child: ComponentProvider(
-            components: const M2Components(),
-            child: Directionality(
-              textDirection: .ltr,
-              child: Column(
-                children: [
-                  for (final type in ThemeType.values)
-                    for (final variant in [ComponentVariant.base, ComponentVariant.flat])
-                      M2Button(type: type, variant: variant, child: type.name),
-                ],
-              ),
-            ),
+      for (final variant in const <ComponentVariant>[.base, .flat]) {
+        await tester.pumpWidget(
+          M2TestHost.build(
+            M2Button(type: .success, variant: variant, onTap: (_) {}, child: '成功'),
+            brightness: brightness,
           ),
-        ),
-      );
-      final surfaces = tester.widgetList<Button>(find.byType(Button));
-      expect(surfaces, hasLength(ThemeType.values.length * 2));
-      for (final control in surfaces) {
-        final palette = control.style;
-        final ink = palette.color!.computeLuminance() + .05;
-        final bg = palette.bgColor!.computeLuminance() + .05;
-        expect(ink > bg ? ink / bg : bg / ink, greaterThanOrEqualTo(4.5), reason: '$brightness: ${palette.bgColor}');
-        expect(palette.iconColor, palette.color);
+        );
+        await tester.pumpAndSettle();
+        void check(String phase) {
+          final style = tester.renderObject<RenderDiv>(label).committedResolvedStyle;
+          expect(style.textStyle.color, M2Colors.white, reason: '$brightness $variant $phase');
+          expect(style.inheritedBox.iconColor, M2Colors.white);
+          expect(style.vars[Tokens.currentColor], M2Colors.white);
+        }
+
+        final button = find.byType(Button);
+        final bg = tester.renderObject<RenderDiv>(button).committedResolvedStyle.box.bgColor;
+        expect(bg?.toARGB32(), brightness == .light ? 0xff4caf50 : 0xff589477);
+        check('常态');
+        final center = tester.getCenter(button);
+        await mouse.moveTo(center);
+        await tester.pumpAndSettle();
+        check('悬停');
+        await mouse.down(center);
+        await tester.pumpAndSettle();
+        check('按下');
+        await mouse.up();
+        await mouse.moveTo(.zero);
+        await tester.pumpAndSettle();
+        check('松开');
       }
     }
   });
