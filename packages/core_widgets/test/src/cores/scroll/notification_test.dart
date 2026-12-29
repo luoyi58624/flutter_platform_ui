@@ -335,20 +335,34 @@ void main() {
         },
       );
       const child = SizedBox(height: 1500);
+      final sessions = <(Type, double, double)>[];
       await tester.pumpWidget(
         host(
-          single
-              ? Scroll.single(key: key, builder: wrap, child: child)
-              : Scroll(key: key, builder: wrap, children: const [child]),
+          NotificationListener<ScrollNotification>(
+            onNotification: (n) {
+              expect(n.depth, 0);
+              expect(Scroll.of(n.context!), same(key.currentState));
+              if (n is ScrollStartNotification || n is ScrollEndNotification) {
+                sessions.add((n.runtimeType, n.metrics.pixels, n.metrics.maxScrollExtent));
+              }
+              return false;
+            },
+            child: single
+                ? Scroll.single(key: key, builder: wrap, child: child)
+                : Scroll(key: key, builder: wrap, children: const [child]),
+          ),
         ),
       );
       final state = key.currentState!;
       final seen = <double?>[];
       state.dimensions.addListener(() => seen.add(state.dimensions.value?.max));
       state.jumpTo(90);
-      final motion = state.animateTo(600, duration: const .new(seconds: 1));
+      sessions.clear();
+      final motion = state.animateTo(600, duration: const .new(seconds: 1), curve: Curves.linear);
       mode.value = 1;
       await tester.pump();
+      await tester.pump(const .new(milliseconds: 100));
+      expect(sessions, [(ScrollStartNotification, 90, 1300)]);
       expect(state.isScrolling.value, isTrue);
       expect(seen, isEmpty);
       mode.value = 2;
@@ -358,10 +372,11 @@ void main() {
       expect(state.isScrolling.value, isFalse);
       await motion;
       state.jumpTo(500);
-      expect(state.offset, 90);
+      expect(state.offset, 141);
       mode.value = 0;
       await tester.pump();
-      expect(state.offset, 90);
+      expect(state.offset, 141);
+      expect(sessions, [(ScrollStartNotification, 90, 1300), (ScrollEndNotification, 141, 1300)]);
       expect(seen, [null, 1300]);
     });
   }

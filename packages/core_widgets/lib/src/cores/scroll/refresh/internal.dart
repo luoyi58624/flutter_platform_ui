@@ -24,6 +24,9 @@ final class _RefreshMotion extends NestedScrollParent {
   static const _finishCurve = Curves.easeInOutSine;
 
   final ScrollState state;
+
+  /// 协作链在起拖时捕获节点。指示器移接不应中断拖动，只有宿主禁用刷新或卸载时才解绑。
+  late final NestedScrollNode _edge = .new(parent: this);
   Refresher refresher;
   Future<void> Function()? _onRefresh;
   _RenderBoxRefresh? _indicator;
@@ -37,13 +40,21 @@ final class _RefreshMotion extends NestedScrollParent {
 
   late final _snapshot = ValueNotifier(_compose());
 
-  /// 切换预设不更换快照、请求或动画。构建阶段不能通知尚未卸载的旧指示器。
+  /// 切换预设保留快照和请求。构建阶段不能通知尚未卸载的旧指示器。
   void update(Refresher config, Future<void> Function() callback) {
     _onRefresh = callback;
     if (identical(refresher, config)) return;
-    final changed = refresher.triggerExtent != config.triggerExtent;
+    final dock = config.refreshingExtent;
+    final redock = refresher.refreshingExtent != dock && (_status == .refresh || _finishHold?.isActive == true);
+    final changed = refresher.triggerExtent != config.triggerExtent || redock;
     refresher = config;
     if (!changed) return;
+    if (redock) {
+      // 新外观首帧直接按自身的停靠位布局；完成旧停靠等待，避免中断业务结算。
+      _settling = null;
+      _settle.stop(canceled: false);
+      _pulled = dock.isFinite && dock > 0 ? dock : 0;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_onRefresh == null) return;
       if (!_pulling) return _publish();
@@ -127,6 +138,7 @@ final class _RefreshMotion extends NestedScrollParent {
 
   void _cancelPull() {
     if (!_pulling) return;
+    if (_indicator == null) return _dragTo(0);
     _status = .canceled;
     _settleTo(0);
   }
@@ -199,7 +211,8 @@ final class _RefreshMotion extends NestedScrollParent {
     _status = null;
     _request = null;
     _settling = null;
-    _indicator?._unsubscribe();
+    _edge.detached = true;
+    _indicator = null;
     _finishHold?.cancel();
     _settle.dispose();
     _snapshot.dispose();
@@ -265,20 +278,13 @@ final class _RenderBoxRefresh(final _RefreshMotion _motion) extends RenderProxyB
   void attach(PipelineOwner owner) {
     super.attach(owner);
     if (_motion._onRefresh == null) return;
-    if (_motion._indicator == null) _motion.state._setRefreshParent(_motion);
     _motion._indicator = this;
     _syncLayout();
   }
 
-  void _unsubscribe() {
-    if (_motion._indicator != this) return;
-    _motion._indicator = null;
-    _motion.state._setRefreshParent(null);
-  }
-
   @override
   void detach() {
-    _unsubscribe();
+    if (_motion._indicator == this) _motion._indicator = null;
     super.detach();
   }
 

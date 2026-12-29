@@ -29,7 +29,7 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
   bool _disposed = false, _implicit = true, _measuringCross = false;
   ({double target, double Function() scale}) Function(double pixels, double velocity)? _snap;
   VoidCallback? _cancelRow;
-  NestedScrollNode? _nested, _edge;
+  NestedScrollNode? _nested;
   // 换窗时必须同时退出未起拖的候选和已起拖的换指链，不能仅忽略旧 Move。
   final _pointers = <int, VoidCallback?>{};
   DragEventDetails? _down;

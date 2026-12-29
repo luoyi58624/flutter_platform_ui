@@ -33,17 +33,30 @@ extension _Notifications on ScrollState {
     p?.user = null;
   }
 
-  /// 换轴或换视口前截取旧行程与终点。只允许同一通知来源结束旧会话。
+  /// 换轴或换视口前截取旧行程与终点。装饰器独立撤下正文时，由仍挂载的宿主结束会话。
   void _finishBeforeRebind(_ScrollData p) {
-    final source = _viewKey.currentContext;
-    if (p.user != null && source != null) {
+    if (p.user != null) {
+      final source = _viewKey.currentContext;
       final snapshot = _metrics(p);
       final idle = p.user != .idle;
-      SchedulerBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || !_active || _viewKey.currentContext != source || !source.mounted) return;
-        ScrollEndNotification(metrics: snapshot, context: source).dispatch(source);
-        if (idle) UserScrollNotification(metrics: snapshot, context: source, direction: .idle).dispatch(source);
-      });
+      void end(BuildContext origin) {
+        ScrollEndNotification(metrics: snapshot, context: origin).dispatch(origin);
+        if (idle) UserScrollNotification(metrics: snapshot, context: origin, direction: .idle).dispatch(origin);
+      }
+
+      void finish() {
+        if (!mounted || !_active) return;
+        // Scroll 的直接子节点始终是本层输入宿主，Scroll.of 和通知深度都不依赖已移除的正文。
+        if (source != null && source.mounted) return end(source);
+        context.visitChildElements(end);
+      }
+
+      final binding = SchedulerBinding.instance;
+      if (binding.schedulerPhase == .postFrameCallbacks) {
+        scheduleMicrotask(finish); // 先让 State 完成复位，不依赖下一帧。
+      } else {
+        binding.addPostFrameCallback((_) => finish());
+      }
     }
     _resetEvents(p);
   }

@@ -141,6 +141,30 @@ class _RenderWindow extends RenderProxyBox {
   }
 }
 
+/// 正文起边各有 40px 的冻结带；显露时把标记放进无遮挡区域。
+class _PinnedWindow extends _Window {
+  const _PinnedWindow(super.state, super.document, {required super.child});
+
+  @override
+  _RenderWindow createRenderObject(BuildContext context) => _RenderPinnedWindow(state, document);
+}
+
+class _RenderPinnedWindow extends _RenderWindow implements RenderAbstractViewport {
+  _RenderPinnedWindow(super.state, super.document);
+
+  @override
+  RevealedOffset getOffsetToReveal(RenderObject target, double alignment, {Rect? rect, Axis? axis}) {
+    final box = MatrixUtils.transformRect(target.getTransformTo(this), rect ?? target.paintBounds);
+    final x = axis == .horizontal;
+    final room = (x ? size.width - box.width : size.height - box.height) - 40;
+    final delta = (x ? box.left : box.top) - 40 - room * alignment;
+    return .new(
+      offset: (x ? _state.offset2D.dx : _state.offset2D.dy) + delta,
+      rect: box.shift(x ? .new(-delta, 0) : .new(0, -delta)),
+    );
+  }
+}
+
 void main() {
   const marker = ValueKey('marker');
   final target = find.byKey(marker);
@@ -207,6 +231,27 @@ void main() {
   );
 
   Offset screen(WidgetTester tester) => tester.getTopLeft(target) - tester.getTopLeft(find.byKey(key));
+
+  testWidgets('绘制边界不屏蔽自定义视口两轴的冻结带显露协议', (tester) async {
+    await tester.pumpWidget(
+      host(
+        custom(
+          build: (state) => RepaintBoundary(
+            child: _PinnedWindow(state, document, child: const SizedBox(key: marker)),
+          ),
+        ),
+      ),
+    );
+    final state = key.currentState!;
+    await state.ensureVisible(tester.element(target), alignment: 0);
+    await tester.pump();
+    expect(screen(tester), const Offset(40, 40));
+    await state.scrollTo(x: 500, y: 900);
+    await tester.pump();
+    tester.renderObject(target).showOnScreen();
+    await tester.pump();
+    expect(screen(tester), const Offset(40, 40));
+  });
 
   testWidgets('公开 State 同时驱动显露、绘制与命中，纯滚动不重新创建窗口或排版正文', (tester) async {
     await tester.pumpWidget(host(custom()));

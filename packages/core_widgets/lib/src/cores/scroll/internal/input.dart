@@ -279,15 +279,8 @@ extension _Input on ScrollState {
     _pointers.clear();
   }
 
-  /// 只让当前主轴参与下拉刷新。旧协作链持有节点快照，卸载时必须标记失效。
-  void _setRefreshParent(NestedScrollParent? parent) {
-    if (identical(_edge?.parent, parent)) return;
-    _edge?.detached = true;
-    _edge = parent == null ? null : .new(parent: parent);
-  }
-
   NestedScrollChain? _buildChain(Axis a) =>
-      NestedScrollChain.fromNode(_nested, axis: a, outermost: a == axis ? _edge : null);
+      NestedScrollChain.fromNode(_nested, axis: a, outermost: a == axis ? _refresh?._edge : null);
 
   /// 协作方先消费，正文到边界后再交出剩余量，最后才触发自身的越界效果。
   double _split(_ScrollData p, double delta, ScrollDeltaSource source) {

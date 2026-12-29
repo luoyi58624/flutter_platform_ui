@@ -17,7 +17,7 @@ extension ScrollLayout on ScrollState {
         (range.max > range.min ||
             _physics.alwaysScrollable ||
             _nested != null ||
-            a == axis && (widget.primary == true || _edge != null));
+            a == axis && (widget.primary == true || _refresh != null));
   }
 
   ScrollPhysics get effectivePhysics => _physics;
