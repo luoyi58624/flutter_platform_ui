@@ -2,7 +2,7 @@
 
 ## 切换 iOS 18 和 26
 
-点两次 **Add item**，再点 **Switch**。数量仍是 2，按钮会换一套外观。按住按钮观察反馈，松开后点 **Reset** 清零，重置按钮随即禁用。
+点两次 **Add item**，再点 **Switch**。数量仍是 2，按钮会换一套外观。观察斜向色带穿过 **Switch** 的位置，再按住 **Add item** 轻轻移动手指，比较普通玻璃和强调色玻璃。点 **Reset** 清零后，重置按钮随即禁用。
 
 <flutter-preview name="iosButtons" expanded>
 
@@ -24,9 +24,11 @@
 | --- | --- | --- |
 | `CupertinoButton` | 强调色文字，无底色 | 中性玻璃胶囊 |
 | `CupertinoButton.filled` | 强调色填充，圆角矩形 | 着色玻璃胶囊 |
-| 按住按钮 | 淡化 | 改变明暗并略微放大 |
+| 按住按钮 | 淡化 | 轻微放大，亮斑跟随触点，松开后回弹 |
 
-iOS 26 的玻璃效果由背景滤镜、高光和阴影绘制，不调用 UIKit。开启高对比度时改用实色；开启减少动态效果时保留明暗反馈，不再缩放。
+普通玻璃透出背后的颜色，强调色玻璃保留较浓的填充色，适合主要操作。在白底上，两者的差别主要是颜色和边缘反光。可对照 [Apple 的玻璃配色示例](https://developer.apple.com/design/human-interface-guidelines/color#Liquid-Glass-color)。
+
+这里使用 Flutter 绘制，不调用 UIKit。支持 [着色器背景滤镜](https://docs.flutter.dev/ui/design/graphics/fragment-shaders#imagefilter-api) 时，默认胶囊边缘会折射背景，文字和图标不变形。其他平台用模糊、透色和方向性高光近似。高对比度下改用实色；减少动态效果时保留明暗反馈，关闭缩放和跟手光斑。
 
 ## 交互与布局
 

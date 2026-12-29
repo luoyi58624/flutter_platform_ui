@@ -59,12 +59,14 @@ void main() {
     for (final button in [normal, filled]) {
       final box = button.committedResolvedStyle.box;
       expect(box.borderRadius, BorderRadius.circular(999));
-      expect(box.border?.borderTop.borderColor, const Color(0x66ffffff));
+      expect(box.border, isNull);
+      expect(box.boxShadow, isNotEmpty);
       expect(box.backdropFilter?.blur, greaterThan(0));
       expect(box.bgColor!.a, lessThan(1));
     }
     final light = normal.committedResolvedStyle;
     expect(light.textStyle.color, const Color(0xff000000));
+    expect(light.box.bgColor!.a, lessThan(filled.committedResolvedStyle.box.bgColor!.a));
     await tester.pumpWidget(host(actions, version: .ios26, brightness: .dark));
     expect(normal.committedResolvedStyle.textStyle.color, const Color(0xffffffff));
     expect(normal.committedResolvedStyle.box.bgColor, isNot(light.box.bgColor));
@@ -120,11 +122,13 @@ void main() {
         } else {
           expect(pressed.bgColor, isNot(before.bgColor));
           expect(pressed.transform, reduced ? isNull : isNotNull);
+          expect(pressed.gradient, reduced ? isNull : isA<RadialGradient>());
         }
         await press.cancel();
         await tester.pumpAndSettle();
         final after = button.committedResolvedStyle.box;
         expect(after.bgColor, before.bgColor);
+        expect(after.gradient, isNull);
         expect(after.opacity ?? 1, 1);
         expect(after.transform, isNull);
       }
@@ -133,6 +137,41 @@ void main() {
     await tester.tap(buttons);
     await tester.pumpAndSettle();
     expect(calls, 1);
+  });
+
+  testWidgets('玻璃亮斑跟随触点，保留调用方的指针事件，取消后撤去', (tester) async {
+    final calls = <String>[];
+    await tester.pumpWidget(
+      host(
+        CupertinoButton.filled(
+          style: const .new(width: 180),
+          event: .new(
+            onPointerDown: (_) => calls.add('down'),
+            onPointerMove: (_) => calls.add('move'),
+            onTap: (_) => calls.add('tap'),
+          ),
+          child: '完成',
+        ),
+        version: .ios26,
+      ),
+    );
+    final button = tester.renderObject<RenderDiv>(buttons);
+    double lightX() {
+      final gradient = button.committedResolvedStyle.box.gradient! as RadialGradient;
+      return (gradient.center as Alignment).x;
+    }
+
+    final press = await tester.startGesture(tester.getCenter(buttons) - const Offset(42, 0));
+    await tester.pumpAndSettle();
+    final start = lightX();
+    expect(start, lessThan(0));
+    await press.moveBy(const .new(8, 0));
+    await tester.pumpAndSettle();
+    expect(lightX(), greaterThan(start));
+    await press.cancel();
+    await tester.pumpAndSettle();
+    expect(button.committedResolvedStyle.box.gradient, isNull);
+    expect(calls, ['down', 'move']);
   });
 
   testWidgets('高对比度使用实色；图标热区、焦点、键盘和读屏共用激活入口', (tester) async {

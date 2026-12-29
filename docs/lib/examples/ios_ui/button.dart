@@ -17,6 +17,40 @@ void main() => runApp(const IosButtonsExample());
 class IosButtonsExample extends HookWidget {
   const IosButtonsExample({super.key});
 
+  // The color change crosses the controls so the same backdrop shows through
+  // both neutral and tinted glass, even before the cart has any items.
+  static const _panel = Style(
+    width: 300,
+    padding: .all(16),
+    borderRadius: .all(.circular(34)),
+    gradient: LinearGradient(
+      angle: 135,
+      stops: [0, .54, .55, .72, .73, 1],
+      colors: [
+        .new(0xfffff4db),
+        .new(0xffffbfa5),
+        .new(0xffd7f5ff),
+        .new(0xff89caff),
+        .new(0xffa6baff),
+        .new(0xff7986ef),
+      ],
+    ),
+    onDark: .new(
+      gradient: LinearGradient(
+        angle: 135,
+        stops: [0, .54, .55, .72, .73, 1],
+        colors: [
+          .new(0xff151634),
+          .new(0xff5145ac),
+          .new(0xff067b99),
+          .new(0xff154485),
+          .new(0xff283267),
+          .new(0xff0d1736),
+        ],
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     // #region version
@@ -25,8 +59,8 @@ class IosButtonsExample extends HookWidget {
 
     return IosStartExample(
       version: version.value,
-      child: SizedBox(
-        width: 300,
+      child: Div(
+        style: _panel,
         child: Column(
           mainAxisSize: .min,
           spacing: 12,
@@ -34,9 +68,11 @@ class IosButtonsExample extends HookWidget {
             Row(
               mainAxisAlignment: .spaceBetween,
               children: [
-                Text(
-                  classic ? 'iOS 18' : 'iOS 26',
-                  style: const .new(fontWeight: .w600),
+                Flexible(
+                  child: Text(
+                    classic ? 'iOS 18' : 'iOS 26',
+                    style: const .new(fontWeight: .w600),
+                  ),
                 ),
                 CupertinoButton(
                   onTap: (_) => version.value = classic ? .ios26 : .ios18,
@@ -56,52 +92,32 @@ class IosButtonsExample extends HookWidget {
 class _Cart extends HookWidget {
   const _Cart();
 
-  // A colored backdrop makes the glass tint easier to see.
-  static const _panel = Style(
-    width: '100%',
-    padding: .all(14),
-    borderRadius: .all(.circular(22)),
-    gradient: LinearGradient(
-      angle: 120,
-      colors: [.new(0xffe4e1ff), .new(0xffc7edff)],
-    ),
-    onDark: .new(
-      gradient: LinearGradient(
-        angle: 120,
-        colors: [.new(0xff353360), .new(0xff143650)],
-      ),
-    ),
-  );
-
   @override
   Widget build(BuildContext context) {
     // #region usage
     final items = useState(0);
 
-    return Div(
-      style: _panel,
-      child: Column(
-        mainAxisSize: .min,
-        spacing: 12,
-        children: [
-          Row(
-            mainAxisAlignment: .spaceBetween,
-            children: [
-              Flexible(child: Text('Items: ${items.value}')),
-              CupertinoButton(
-                disabled: items.value == 0,
-                onTap: (_) => items.value = 0,
-                child: 'Reset',
-              ),
-            ],
-          ),
-          CupertinoButton.filled(
-            block: true,
-            onTap: (_) => items.value++,
-            child: 'Add item',
-          ),
-        ],
-      ),
+    return Column(
+      mainAxisSize: .min,
+      spacing: 12,
+      children: [
+        Row(
+          mainAxisAlignment: .spaceBetween,
+          children: [
+            Flexible(child: Text('Items: ${items.value}')),
+            CupertinoButton(
+              disabled: items.value == 0,
+              onTap: (_) => items.value = 0,
+              child: 'Reset',
+            ),
+          ],
+        ),
+        CupertinoButton.filled(
+          block: true,
+          onTap: (_) => items.value++,
+          child: 'Add item',
+        ),
+      ],
     );
     // #endregion usage
   }
