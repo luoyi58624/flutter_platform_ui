@@ -9,6 +9,7 @@ import 'package:core_widgets/cores.dart'
         EventEngin,
         NoScrollbar,
         Scroll,
+        ScrollPhysics,
         ScrollState,
         Scrollbar,
         SelectionController;
@@ -201,23 +202,75 @@ void main() {
   });
 
   for (final mode in ['list', 'single', 'viewport']) {
-    testWidgets('$mode 首次添加 builder 就撤下正文时，两轴当帧失效且不接受隐藏定位', (tester) async {
+    Widget page({bool hidden = false, int? count, ScrollPhysics? physics}) {
       const item = SizedBox(key: key, width: 800, height: 1500);
       Widget hide(BuildContext _, Widget _) => const SizedBox.shrink();
-      Widget page(bool hidden) {
-        final builder = hidden ? hide : null;
-        return host(switch (mode) {
-          'list' => Scroll(overflowX: true, builder: builder, children: const [item]),
-          'single' => Scroll.single(overflowX: true, builder: builder, child: item),
-          _ => Scroll.viewport(
-            overflowX: true,
-            builder: builder,
-            viewportBuilder: (_, scroll) => _Window(scroll, child: item),
-          ),
-        });
-      }
+      final builder = hidden ? hide : null;
+      return host(switch (mode) {
+        'list' => Scroll(
+          overflowX: true,
+          builder: builder,
+          physics: physics,
+          semanticChildCount: count,
+          children: const [item],
+        ),
+        'single' => Scroll.single(
+          overflowX: true,
+          builder: builder,
+          physics: physics,
+          semanticChildCount: count,
+          child: item,
+        ),
+        _ => Scroll.viewport(
+          overflowX: true,
+          builder: builder,
+          physics: physics,
+          semanticChildCount: count,
+          viewportBuilder: (_, scroll) => _Window(scroll, child: item),
+        ),
+      });
+    }
 
-      await tester.pumpWidget(page(false));
+    testWidgets('$mode 正文和尺寸不变时读屏条目数跟随配置更新和撤销', (tester) async {
+      await tester.pumpWidget(page(count: 3));
+      expect(scrollNode(tester).getSemanticsData().scrollChildCount, 3);
+      await tester.pumpWidget(page(count: 7));
+      expect(scrollNode(tester).getSemanticsData().scrollChildCount, 7);
+      await tester.pumpWidget(page());
+      expect(scrollNode(tester).getSemanticsData().scrollChildCount, mode == 'list' ? 1 : null);
+    });
+
+    testWidgets('$mode 动态锁定撤销双轴读屏动作，允许程序定位，解锁后恢复', (tester) async {
+      const actions = <SemanticsAction>[.scrollUp, .scrollDown, .scrollLeft, .scrollRight];
+      await tester.pumpWidget(page(physics: .bounce));
+      final scroll = state(tester);
+      await scroll.scrollTo(x: 40, y: 90);
+      await tester.pump();
+      expect(actions.every(scrollNode(tester).getSemanticsData().hasAction), isTrue);
+
+      await tester.pumpWidget(page(physics: .locked));
+      expect(actions.where(scrollNode(tester).getSemanticsData().hasAction), isEmpty);
+      scroll.jumpTo(100);
+      await tester.pump();
+      expect(scroll.offset, 100);
+      await tester.pumpWidget(page(physics: .bounce));
+      expect(actions.every(scrollNode(tester).getSemanticsData().hasAction), isTrue);
+      await perform(tester, .scrollUp);
+      expect(scroll.offset, 260);
+    });
+
+    testWidgets('$mode 锁定后尚未提交新语义树时拒绝旧读屏动作', (tester) async {
+      await tester.pumpWidget(page(physics: .bounce));
+      final node = scrollNode(tester);
+      expect(node.getSemanticsData().hasAction(.scrollUp), isTrue);
+      await tester.pumpWidget(page(physics: .locked), phase: .layout);
+      tester.binding.renderViews.single.owner!.semanticsOwner!.performAction(node.id, .scrollUp);
+      await tester.pumpAndSettle();
+      expect(state(tester).offset, 0);
+    });
+
+    testWidgets('$mode 首次添加 builder 就撤下正文时，两轴当帧失效且不接受隐藏定位', (tester) async {
+      await tester.pumpWidget(page());
       final scroll = state(tester);
       await scroll.scrollTo(x: 40, y: 90);
       final motion = scroll.animateTo(590, duration: const .new(seconds: 1), curve: Curves.linear);
@@ -226,7 +279,7 @@ void main() {
       final before = scroll.offset2D;
       expect(before, const Offset(40, 140));
 
-      await tester.pumpWidget(page(true));
+      await tester.pumpWidget(page(hidden: true));
       expect(state(tester), same(scroll));
       expect(scroll.hasDimensions, isFalse);
       expect(scroll.dimensions.value, isNull);
@@ -237,7 +290,7 @@ void main() {
       await scroll.scrollTo(x: 200);
       expect(scroll.offset2D, before);
 
-      await tester.pumpWidget(page(false));
+      await tester.pumpWidget(page());
       expect(scroll.offset2D, before);
       expect(origin(tester), -before);
     });
