@@ -6,7 +6,17 @@
 
 <flutter-preview name="winFields">
 
-<<< @/../lib/examples/win_ui/fields.dart
+::: code-group
+
+<<< @/../lib/examples/win_ui/fields.dart#usage [Usage]
+
+<<< @/../lib/examples/win_ui/fields.dart#combo [Combo box]
+
+<<< @/../lib/examples/win_ui/fields.dart#number [Number]
+
+<<< @/../lib/examples/win_ui/fields.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -16,7 +26,17 @@
 
 <flutter-preview name="winFieldsMore">
 
-<<< @/../lib/examples/win_ui/fields_more.dart
+::: code-group
+
+<<< @/../lib/examples/win_ui/fields_more.dart#usage [Usage]
+
+<<< @/../lib/examples/win_ui/fields_more.dart#textarea [Textarea]
+
+<<< @/../lib/examples/win_ui/fields_more.dart#number [Number]
+
+<<< @/../lib/examples/win_ui/fields_more.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -26,7 +46,13 @@
 
 <flutter-preview name="winSimpleCombo">
 
-<<< @/../lib/examples/win_ui/simple_combo.dart
+::: code-group
+
+<<< @/../lib/examples/win_ui/simple_combo.dart#usage [Usage]
+
+<<< @/../lib/examples/win_ui/simple_combo.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -36,7 +62,15 @@
 
 <flutter-preview name="winSearch">
 
-<<< @/../lib/examples/win_ui/search.dart
+::: code-group
+
+<<< @/../lib/examples/win_ui/search.dart#usage [Usage]
+
+<<< @/../lib/examples/win_ui/search.dart#command [Command line]
+
+<<< @/../lib/examples/win_ui/search.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -46,6 +80,16 @@
 
 <flutter-preview name="winKeys">
 
-<<< @/../lib/examples/win_ui/keys.dart
+::: code-group
+
+<<< @/../lib/examples/win_ui/keys.dart#usage [Usage]
+
+<<< @/../lib/examples/win_ui/keys.dart#keys [Hotkey]
+
+<<< @/../lib/examples/win_ui/keys.dart#keypad [Keycaps]
+
+<<< @/../lib/examples/win_ui/keys.dart [Full example]
+
+:::
 
 </flutter-preview>

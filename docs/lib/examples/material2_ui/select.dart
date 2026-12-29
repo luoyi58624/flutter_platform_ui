@@ -16,6 +16,7 @@ class M2SelectExample extends HookWidget {
       mainAxisSize: .min,
       spacing: 14,
       children: [
+        // #region usage
         M2Select<String>(
           searchable: true,
           clearable: true,
@@ -28,6 +29,8 @@ class M2SelectExample extends HookWidget {
             .new(value: 'York'),
           ],
         ),
+        // #endregion usage
+        // #region multi
         M2Select<String>.multi(
           placeholder: 'Travel by',
           max: 2,
@@ -39,6 +42,7 @@ class M2SelectExample extends HookWidget {
             .new(value: 'Car'),
           ],
         ),
+        // #endregion multi
         Text([city.value ?? 'Any city', ...travel.value].join(' · ')),
       ],
     );

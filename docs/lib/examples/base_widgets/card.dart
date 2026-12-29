@@ -7,48 +7,65 @@ import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 class const BaseCardExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final current = useState('Daily');
 
     return SizedBox(
       width: 348,
-      child: Card(
-        style: .new(
-          bgColor: const .new(0xfff2f6fc),
-          color: const .new(0xff273e5f),
-          padding: const .all(14),
-          borderRadius: .circular(14),
-        ),
-        child: GroupBox(
-          title: 'Digest',
-          titleStyle: const .new(fontWeight: .w700, fontSize: 17),
-          contentStyle: const .new(padding: .only(top: 10)),
-          child: ListGroup(
-            divider: const Divider(color: .new(0xffd8e2ef), indent: 8),
-            itemStyle: .new(
-              minHeight: 46,
-              padding: const .symmetric(horizontal: 10),
-              borderRadius: .circular(8),
-              onHover: const .new(bgColor: .new(0xffe6ecf4)),
-              onSelected: const .new(
-                bgColor: .new(0xffd7e6ff),
-                color: .new(0xff174ea6),
-              ),
-              onDisabled: const .new(opacity: .45),
+      child: SettingsCard(
+        title: 'Digest',
+        children: [
+          for (final name in ['Daily', 'Weekly', 'Monthly'])
+            ListTile(
+              title: name,
+              subtitle: name == 'Daily' ? 'At 9 am' : null,
+              trailing: name == current.value ? 'On' : null,
+              selected: name == current.value,
+              disabled: name == 'Monthly',
+              onTap: (_) => current.value = name,
             ),
-            children: [
-              for (final name in ['Daily', 'Weekly', 'Monthly'])
-                ListTile(
-                  title: name,
-                  subtitle: name == 'Daily' ? 'At 9 am' : null,
-                  trailing: name == current.value ? 'On' : null,
-                  selected: name == current.value,
-                  disabled: name == 'Monthly',
-                  onTap: (_) => current.value = name,
-                ),
-            ],
-          ),
-        ),
+        ],
       ),
     );
+    // #endregion usage
   }
 }
+
+// #region implementation
+/// Give a group of tiles one surface and shared state styles.
+class const SettingsCard({
+  super.key,
+  required final String title,
+  required final List<Widget> children,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Card(
+    style: .new(
+      bgColor: const .new(0xfff2f6fc),
+      color: const .new(0xff273e5f),
+      padding: const .all(14),
+      borderRadius: .circular(14),
+    ),
+    child: GroupBox(
+      title: title,
+      titleStyle: const .new(fontWeight: .w700, fontSize: 17),
+      contentStyle: const .new(padding: .only(top: 10)),
+      child: ListGroup(
+        divider: const Divider(color: .new(0xffd8e2ef), indent: 8),
+        itemStyle: .new(
+          minHeight: 46,
+          padding: const .symmetric(horizontal: 10),
+          borderRadius: .circular(8),
+          onHover: const .new(bgColor: .new(0xffe6ecf4)),
+          onSelected: const .new(
+            bgColor: .new(0xffd7e6ff),
+            color: .new(0xff174ea6),
+          ),
+          onDisabled: const .new(opacity: .45),
+        ),
+        children: children,
+      ),
+    ),
+  );
+}
+// #endregion implementation

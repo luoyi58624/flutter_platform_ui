@@ -8,9 +8,13 @@
 
 ::: code-group
 
-<<< @/../lib/examples/scroll/refresh.dart [Refresh]
+<<< @/../lib/examples/scroll/refresh.dart#usage [Usage]
 
-<<< @/../lib/examples/scroll/action.dart [Button]
+<<< @/../lib/examples/scroll/refresh.dart#refresh [Refresh]
+
+<<< @/../lib/examples/scroll/action.dart [Jump button]
+
+<<< @/../lib/examples/scroll/refresh.dart [Full example]
 
 :::
 
@@ -26,7 +30,9 @@
 
 ::: code-group
 
-<<< @/../lib/examples/scroll/nested.dart#header [Header]
+<<< @/../lib/examples/scroll/nested.dart#usage [Usage]
+
+<<< @/../lib/examples/scroll/nested.dart#header [Implementation]
 
 <<< @/../lib/examples/scroll/nested.dart [Full example]
 
@@ -42,9 +48,13 @@
 
 ::: code-group
 
-<<< @/../lib/examples/scroll/pages.dart [Pages]
+<<< @/../lib/examples/scroll/pages.dart#usage [Usage]
 
-<<< @/../lib/examples/scroll/action.dart [Button]
+<<< @/../lib/examples/scroll/pages.dart#actions [Previous and next]
+
+<<< @/../lib/examples/scroll/action.dart [Jump button]
+
+<<< @/../lib/examples/scroll/pages.dart [Full example]
 
 :::
 

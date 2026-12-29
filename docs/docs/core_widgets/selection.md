@@ -6,7 +6,13 @@
 
 <flutter-preview name="selectionText" expanded>
 
-<<< @/../lib/examples/cores/selection.dart
+::: code-group
+
+<<< @/../lib/examples/cores/selection.dart#usage [Usage]
+
+<<< @/../lib/examples/cores/selection.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -16,7 +22,17 @@
 
 <flutter-preview name="selectionDocument">
 
-<<< @/../lib/examples/cores/document.dart
+::: code-group
+
+<<< @/../lib/examples/cores/document.dart#usage [Usage]
+
+<<< @/../lib/examples/cores/document.dart#toolbar [Toolbar]
+
+<<< @/../lib/examples/cores/document.dart#selected [Selected text]
+
+<<< @/../lib/examples/cores/document.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -26,7 +42,15 @@
 
 <flutter-preview name="selectionBox">
 
-<<< @/../lib/examples/cores/box.dart
+::: code-group
+
+<<< @/../lib/examples/cores/box.dart#usage [Usage]
+
+<<< @/../lib/examples/cores/box.dart#implementation [Implementation]
+
+<<< @/../lib/examples/cores/box.dart [Full example]
+
+:::
 
 </flutter-preview>
 

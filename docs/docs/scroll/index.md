@@ -8,7 +8,7 @@
 
 ::: code-group
 
-<<< @/../lib/examples/scroll/basic.dart#vertical [Vertical]
+<<< @/../lib/examples/scroll/basic.dart#vertical [Usage]
 
 <<< @/../lib/examples/scroll/basic.dart#horizontal [Horizontal]
 
@@ -26,7 +26,7 @@
 
 ::: code-group
 
-<<< @/../lib/examples/scroll/single.dart#body [Max height]
+<<< @/../lib/examples/scroll/single.dart#body [Usage]
 
 <<< @/../lib/examples/scroll/single.dart [Full example]
 
@@ -42,9 +42,9 @@
 
 ::: code-group
 
-<<< @/../lib/examples/scroll/physics.dart#platforms [Physics]
+<<< @/../lib/examples/scroll/physics.dart#platforms [Usage]
 
-<<< @/../lib/examples/scroll/physics.dart#scroll [List]
+<<< @/../lib/examples/scroll/physics.dart#implementation [Implementation]
 
 <<< @/../lib/examples/scroll/physics.dart [Full example]
 
@@ -64,10 +64,22 @@ Scroll(
 
 ### 统一子树内的滚动物理效果
 
-```dart
+::: code-group
+
+```dart [Usage]
+ComponentProvider(
+  components: const PageComponents(),
+  child: Scroll(
+    children: const [Div(child: 'Pull even when the list is short')],
+  ),
+)
+```
+
+```dart [Implementation]
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 
+/// Allow a bounce even when the content fits.
 class PageComponents extends Components {
   const PageComponents();
 
@@ -75,12 +87,9 @@ class PageComponents extends Components {
   ScrollPhysics scrollPhysics(TargetPlatform platform) =>
       const BounceScrollPhysics(alwaysScrollable: true);
 }
-
-Widget page(Widget child) => ComponentProvider(
-  components: const PageComponents(),
-  child: child,
-);
 ```
+
+:::
 
 ## 常驻、只读与隐藏滚动条 {#bars}
 
@@ -88,7 +97,15 @@ Widget page(Widget child) => ComponentProvider(
 
 <flutter-preview name="scrollBars">
 
-<<< @/../lib/examples/cores/bars.dart
+::: code-group
+
+<<< @/../lib/examples/cores/bars.dart#usage [Usage]
+
+<<< @/../lib/examples/cores/bars.dart#implementation [Implementation]
+
+<<< @/../lib/examples/cores/bars.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -100,9 +117,13 @@ Widget page(Widget child) => ComponentProvider(
 
 ::: code-group
 
-<<< @/../lib/examples/scroll/position.dart [Position]
+<<< @/../lib/examples/scroll/position.dart#usage [Usage]
 
-<<< @/../lib/examples/scroll/action.dart [Button]
+<<< @/../lib/examples/scroll/position.dart#actions [Jump and animate]
+
+<<< @/../lib/examples/scroll/action.dart [Jump button]
+
+<<< @/../lib/examples/scroll/position.dart [Full example]
 
 :::
 
@@ -112,16 +133,55 @@ Widget page(Widget child) => ComponentProvider(
 
 超过 300 像素时显示回到顶部按钮。
 
-```dart
-import 'package:core_widgets/cores.dart' show Scroll, ScrollObserver;
-import 'package:flutter/widgets.dart';
+::: code-group
 
-Widget article(Widget body, ValueChanged<bool> showTop) => ScrollObserver(
-  onScroll: (position) => showTop(position.extentBefore > 300),
-  onDimensions: (position) => showTop(position.extentBefore > 300),
-  child: Scroll.single(child: body),
+```dart [Usage]
+SizedBox(
+  height: 240,
+  child: Article(
+    threshold: 300,
+    child: Div(child: [for (var i = 1; i <= 40; i++) 'Part $i'].join('\n\n')),
+  ),
 );
 ```
+
+```dart [Implementation]
+import 'package:core_widgets/base_widgets.dart' show Button;
+import 'package:core_widgets/cores.dart'
+    show Scroll, ScrollDriver, ScrollObserver, Stack;
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter_hooks/flutter_hooks.dart'
+    show HookWidget, useEffect, useMemoized, useState;
+
+/// Check the offset after scrolling and after a resize.
+class const Article({
+  super.key,
+  required final Widget child,
+  required final double threshold,
+}) extends HookWidget {
+  @override
+  Widget build(BuildContext context) {
+    final driver = useMemoized(ScrollDriver.new);
+    useEffect(() => driver.dispose, [driver]);
+    final showTop = useState(false);
+
+    return Stack(
+      alignment: .bottomRight,
+      children: [
+        ScrollObserver(
+          onScroll: (p) => showTop.value = p.extentBefore > threshold,
+          onDimensions: (p) => showTop.value = p.extentBefore > threshold,
+          child: Scroll.single(controller: driver, child: child),
+        ),
+        if (showTop.value)
+          Button(onTap: (_) => driver.jumpTo(0), child: 'Back to top'),
+      ],
+    );
+  }
+}
+```
+
+:::
 
 ## 选择视口 {#input}
 

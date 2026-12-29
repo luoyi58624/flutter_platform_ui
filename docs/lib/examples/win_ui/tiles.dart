@@ -9,8 +9,7 @@ class WinTilesExample extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final wifi = useState(true);
-    final mute = useState(false);
+    // #region usage
     final page = useState('Desktop');
 
     return SizedBox(
@@ -39,31 +38,44 @@ class WinTilesExample extends HookWidget {
             ],
           ),
           Text(page.value),
-          SizedBox(
-            height: 72,
-            child: WinFlyoutSurface(
-              child: WinUniformGrid(
-                columns: 2,
-                spacing: 4,
-                children: [
-                  WinQuickAction(
-                    icon: .wifi,
-                    label: 'Wi-Fi',
-                    value: wifi.value,
-                    onPressed: () => wifi.value = !wifi.value,
-                  ),
-                  WinQuickAction(
-                    icon: .mute,
-                    label: 'Mute',
-                    value: mute.value,
-                    onPressed: () => mute.value = !mute.value,
-                  ),
-                ],
-              ),
-            ),
-          ),
+          const QuickSettings(),
         ],
+      ),
+    );
+    // #endregion usage
+  }
+}
+
+// #region implementation
+/// Keep the quick actions independent of the selected tile.
+class const QuickSettings({super.key}) extends HookWidget {
+  @override
+  Widget build(BuildContext context) {
+    final wifi = useState(true);
+    final mute = useState(false);
+    return SizedBox(
+      height: 72,
+      child: WinFlyoutSurface(
+        child: WinUniformGrid(
+          columns: 2,
+          spacing: 4,
+          children: [
+            WinQuickAction(
+              icon: .wifi,
+              label: 'Wi-Fi',
+              value: wifi.value,
+              onPressed: () => wifi.value = !wifi.value,
+            ),
+            WinQuickAction(
+              icon: .mute,
+              label: 'Mute',
+              value: mute.value,
+              onPressed: () => mute.value = !mute.value,
+            ),
+          ],
+        ),
       ),
     );
   }
 }
+// #endregion implementation

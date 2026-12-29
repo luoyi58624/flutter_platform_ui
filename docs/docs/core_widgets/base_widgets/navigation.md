@@ -6,7 +6,13 @@
 
 <flutter-preview name="baseTabs" expanded>
 
-<<< @/../lib/examples/base_widgets/tabs.dart
+::: code-group
+
+<<< @/../lib/examples/base_widgets/tabs.dart#usage [Usage]
+
+<<< @/../lib/examples/base_widgets/tabs.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -16,6 +22,14 @@
 
 <flutter-preview name="baseNavigation">
 
-<<< @/../lib/examples/base_widgets/navigation.dart
+::: code-group
+
+<<< @/../lib/examples/base_widgets/navigation.dart#usage [Usage]
+
+<<< @/../lib/examples/base_widgets/navigation.dart#implementation [Implementation]
+
+<<< @/../lib/examples/base_widgets/navigation.dart [Full example]
+
+:::
 
 </flutter-preview>

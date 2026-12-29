@@ -6,6 +6,7 @@ import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 class const BaseListExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final active = useState(0);
 
     return Card(
@@ -21,5 +22,6 @@ class const BaseListExample({super.key}) extends HookWidget {
         ],
       ),
     );
+    // #endregion usage
   }
 }

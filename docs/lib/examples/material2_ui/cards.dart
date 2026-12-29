@@ -7,6 +7,7 @@ import 'package:material2_ui/material2_ui.dart';
 class const M2CardsExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final plan = useState('Basic');
 
     return SizedBox(
@@ -16,21 +17,10 @@ class const M2CardsExample({super.key}) extends HookWidget {
         spacing: 14,
         children: [
           for (final name in ['Basic', 'Studio'])
-            M2Card(
-              variant: plan.value == name ? .base : .outline,
+            PlanCard(
+              name: name,
               selected: plan.value == name,
-              onTap: (_) => plan.value = name,
-              style: const .new(padding: .all(16)),
-              child: Row(
-                mainAxisAlignment: .spaceBetween,
-                children: [
-                  Text(name),
-                  Text(
-                    plan.value == name ? 'Selected' : 'Choose',
-                    style: .new(fontWeight: plan.value == name ? .w700 : .w400),
-                  ),
-                ],
-              ),
+              onPressed: () => plan.value = name,
             ),
           M2Button(
             type: .primary,
@@ -40,5 +30,34 @@ class const M2CardsExample({super.key}) extends HookWidget {
         ],
       ),
     );
+    // #endregion usage
   }
 }
+
+// #region implementation
+/// Apply the selected state to both the card surface and its caption.
+class const PlanCard({
+  super.key,
+  required final String name,
+  required final bool selected,
+  required final VoidCallback onPressed,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => M2Card(
+    variant: selected ? .base : .outline,
+    selected: selected,
+    onTap: (_) => onPressed(),
+    style: const .new(padding: .all(16)),
+    child: Row(
+      mainAxisAlignment: .spaceBetween,
+      children: [
+        Text(name),
+        Text(
+          selected ? 'Selected' : 'Choose',
+          style: .new(fontWeight: selected ? .w700 : .w400),
+        ),
+      ],
+    ),
+  );
+}
+// #endregion implementation

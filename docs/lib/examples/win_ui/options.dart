@@ -17,6 +17,7 @@ class WinOptionsExample extends HookWidget {
       child: Column(
         mainAxisSize: .min,
         children: [
+          // #region usage
           WinExpander(
             title: 'Location',
             detail: mode.value,
@@ -33,11 +34,14 @@ class WinOptionsExample extends HookWidget {
               ],
             ),
           ),
+          // #endregion usage
+          // #region checks
           WinCheckbox(
             label: 'Keep last version',
             value: copies.value,
             onChanged: (v) => copies.value = v,
           ),
+          // #endregion checks
         ],
       ),
     );

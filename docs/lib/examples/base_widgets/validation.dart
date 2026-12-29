@@ -9,6 +9,7 @@ import 'package:flutter_hooks/flutter_hooks.dart'
 class const BaseValidationExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final model = useMemoized(() => <String, dynamic>{'name': '', 'count': 1});
     final result = useState('No booking');
 
@@ -25,68 +26,96 @@ class const BaseValidationExample({super.key}) extends HookWidget {
           spacing: 12,
           crossAxisAlignment: .stretch,
           children: [
-            const FormItem(
-              prop: 'name',
-              label: 'Guest',
-              growForError: true,
-              errorStyle: .new(color: .new(0xffca3246)),
-              child: Input(
-                placeholder: 'Name',
-                maxLength: 16,
-                style: .new(
-                  padding: .all(9),
-                  border: .all(borderColor: .new(0xff9eafbf)),
-                ),
-              ),
-            ),
-            const FormItem(
-              prop: 'count',
-              label: 'Party size',
-              child: InputNumber(
-                min: 1,
-                max: 6,
-                precision: 0,
-                style: .new(
-                  padding: .all(9),
-                  border: .all(borderColor: .new(0xff9eafbf)),
-                ),
-              ),
-            ),
-            Builder(
-              builder: (c) {
-                final form = Form.of(c);
-                return Wrap(
-                  spacing: 18,
-                  children: [
-                    Button(
-                      style: .new(
-                        bgColor: const .new(0xff087565),
-                        color: const .new(0xffffffff),
-                        padding: const .all(10),
-                        borderRadius: .circular(8),
-                      ),
-                      onTap: (_) {
-                        if (!form.submit()) return;
-                        result.value = "${model['name']} / ${model['count']}";
-                      },
-                      child: 'Reserve',
-                    ),
-                    Button(
-                      style: const .new(padding: .all(10)),
-                      onTap: (_) {
-                        form.reset();
-                        result.value = 'No booking';
-                      },
-                      child: 'Reset',
-                    ),
-                  ],
-                );
-              },
+            const ReservationFields(),
+            ReservationActions(
+              onSubmit: () =>
+                  result.value = "${model['name']} / ${model['count']}",
+              onReset: () => result.value = 'No booking',
             ),
             Div(child: result.value),
           ],
         ),
       ),
     );
+    // #endregion usage
   }
 }
+
+// #region implementation
+/// Bind both inputs to the model provided by the parent form.
+class const ReservationFields({super.key}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => const Column(
+    mainAxisSize: .min,
+    crossAxisAlignment: .stretch,
+    spacing: 12,
+    children: [
+      FormItem(
+        prop: 'name',
+        label: 'Guest',
+        growForError: true,
+        errorStyle: .new(color: .new(0xffca3246)),
+        child: Input(
+          placeholder: 'Name',
+          maxLength: 16,
+          style: .new(
+            padding: .all(9),
+            border: .all(borderColor: .new(0xff9eafbf)),
+          ),
+        ),
+      ),
+      FormItem(
+        prop: 'count',
+        label: 'Party size',
+        child: InputNumber(
+          min: 1,
+          max: 6,
+          precision: 0,
+          style: .new(
+            padding: .all(9),
+            border: .all(borderColor: .new(0xff9eafbf)),
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+/// Validate before submitting and reset both the form and receipt.
+class const ReservationActions({
+  super.key,
+  required final VoidCallback onSubmit,
+  required final VoidCallback onReset,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final form = Form.of(context);
+    return Wrap(
+      spacing: 18,
+      children: [
+        Button(
+          style: .new(
+            bgColor: const .new(0xff087565),
+            color: const .new(0xffffffff),
+            padding: const .all(10),
+            borderRadius: .circular(8),
+          ),
+          onTap: (_) {
+            if (!form.submit()) return;
+            onSubmit();
+          },
+          child: 'Reserve',
+        ),
+        Button(
+          style: const .new(padding: .all(10)),
+          onTap: (_) {
+            form.reset();
+            onReset();
+          },
+          child: 'Reset',
+        ),
+      ],
+    );
+  }
+}
+// #endregion implementation

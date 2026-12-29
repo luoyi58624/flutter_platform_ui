@@ -10,13 +10,18 @@ class const M2FieldsExample({super.key}) extends StatelessWidget {
       mainAxisSize: .min,
       spacing: 16,
       children: [
+        // #region usage
         M2Input(prefixIcon: Icons.mail, placeholder: 'Email', clearable: true),
+        // #endregion usage
+        // #region password
         M2Input(
           value: 'test123',
           obscureText: true,
           showPassword: true,
           prefixIcon: Icons.lock,
         ),
+        // #endregion password
+        // #region textarea
         M2Input.textarea(
           placeholder: 'Short bio',
           autosize: true,
@@ -25,6 +30,7 @@ class const M2FieldsExample({super.key}) extends StatelessWidget {
           maxLength: 60,
           showWordLimit: true,
         ),
+        // #endregion textarea
       ],
     ),
   );

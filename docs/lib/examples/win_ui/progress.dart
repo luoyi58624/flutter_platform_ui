@@ -9,6 +9,7 @@ class WinProgressExample extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    // #region implementation
     final samples = useState(const <double>[10, 40, 20, 35, 60]);
 
     final percent = samples.value.last;
@@ -19,7 +20,9 @@ class WinProgressExample extends HookWidget {
         v,
       ];
     }
+    // #endregion implementation
 
+    // #region usage
     return Column(
       mainAxisSize: .min,
       spacing: 14,
@@ -42,5 +45,6 @@ class WinProgressExample extends HookWidget {
         Text('Usage ${percent.round()}%'),
       ],
     );
+    // #endregion usage
   }
 }

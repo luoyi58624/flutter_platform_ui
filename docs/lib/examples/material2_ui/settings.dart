@@ -15,13 +15,16 @@ class M2SettingsExample extends HookWidget {
       child: Column(
         mainAxisSize: .min,
         children: [
+          // #region usage
           M2Switch.tile(
             title: 'Alerts',
             subtitle: enabled.value ? 'On' : 'Paused',
             value: enabled.value,
             onChanged: (v) => enabled.value = v,
           ),
+          // #endregion usage
           const M2Divider(),
+          // #region list
           M2ListGroup(
             children: [
               M2ListTile(
@@ -41,6 +44,7 @@ class M2SettingsExample extends HookWidget {
               ),
             ],
           ),
+          // #endregion list
         ],
       ),
     );

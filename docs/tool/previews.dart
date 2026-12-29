@@ -73,19 +73,24 @@ void _checkExamples(Set<String> ids) {
     dotAll: true,
   );
   final source = RegExp(
-    r'^<<< @/\.\./(lib/examples/[\w/-]+\.dart)\b',
+    r'^<<< @/\.\./(lib/examples/[\w/-]+\.dart)(?:#([\w-]+))?',
     multiLine: true,
   );
+  final tab = RegExp(r'^(?:```dart|<<< .+) \[([^\]\r\n]+)\]$', multiLine: true);
   final used = <String>{};
   void problem(String message) {
     stderr.writeln(message);
     exitCode = 1;
   }
 
+  final dartFiles = <String, String>{};
   final sources = Directory('lib')
       .listSync(recursive: true, followLinks: false);
   for (final file in sources.whereType<File>()) {
-    if (file.path.endsWith('.dart') && han.hasMatch(file.readAsStringSync())) {
+    if (!file.path.endsWith('.dart')) continue;
+    final content = file.readAsStringSync().replaceAll('\r\n', '\n');
+    dartFiles[file.path.replaceAll('\\', '/')] = content;
+    if (han.hasMatch(content)) {
       problem('${file.path}: write preview text and source in English.');
     }
   }
@@ -99,7 +104,7 @@ void _checkExamples(Set<String> ids) {
         : [entry];
     for (final file in files.whereType<File>()) {
       if (!file.path.endsWith('.md')) continue;
-      final page = file.readAsStringSync();
+      final page = file.readAsStringSync().replaceAll('\r\n', '\n');
       for (final block in code.allMatches(page)) {
         if (han.hasMatch(block[0]!)) {
           problem('${file.path}: write code in English.');
@@ -108,16 +113,52 @@ void _checkExamples(Set<String> ids) {
       for (final match in preview.allMatches(page)) {
         final id = match[1]!;
         if (!ids.contains(id)) problem('${file.path}: unknown preview $id.');
-        final snippets = source.allMatches(match[2]!);
+        if (!used.add(id)) problem('${file.path}: duplicate preview $id.');
+        final body = match[2]!.trim();
+        final tabs = tab.allMatches(body).map((t) => t[1]!).toList();
+        if (!body.startsWith('::: code-group\n') ||
+            !body.endsWith('\n:::') ||
+            tabs.length < 2 ||
+            tabs.first != 'Usage' ||
+            tabs.last != 'Full example' ||
+            tabs.toSet().length != tabs.length) {
+          problem(
+            '${file.path}: $id needs unique tabs from Usage to Full example.',
+          );
+        }
+        final snippets = source.allMatches(body);
         if (snippets.isEmpty) {
           problem('${file.path}: missing source for $id.');
+          continue;
         }
         for (final snippet in snippets) {
-          if (!File(snippet[1]!).existsSync()) {
-            problem('${file.path}: missing ${snippet[1]} for $id.');
+          final path = snippet[1]!;
+          final dart = dartFiles[path];
+          if (dart == null) {
+            problem('${file.path}: missing $path for $id.');
+            continue;
+          }
+          // Missing regions silently fall back to the entire file in VitePress.
+          final region = snippet[2];
+          if (region != null) {
+            final lines = dart.split('\n').map((l) => l.trim()).toList();
+            final start = lines.indexOf('// #region $region');
+            final end = lines.indexOf('// #endregion $region');
+            if (start < 0 ||
+                end <= start ||
+                lines.sublist(start + 1, end).every((l) => l.isEmpty)) {
+              problem('${file.path}: invalid $path#$region for $id.');
+            }
           }
         }
-        used.add(id);
+        final main = snippets.last[1]!;
+        if (!body.contains('<<< @/../$main [Full example]')) {
+          problem('${file.path}: $id needs a complete source file.');
+        }
+        if (dartFiles[main]?.contains('// #region implementation') == true &&
+            !body.contains('$main#implementation [Implementation]')) {
+          problem('${file.path}: missing Implementation tab for $id.');
+        }
       }
     }
   }

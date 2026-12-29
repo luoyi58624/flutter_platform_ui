@@ -26,9 +26,20 @@
   --vp-code-copy-code-hover-border-color: #737d8c;
   --vp-code-copy-code-active-text: #e5e9f0;
   --vp-code-tab-bg: #21252b;
+  --vp-code-tab-divider: var(--vp-code-block-divider-color);
+  --vp-code-tab-active-bar-color: #6bdfc2;
   --vp-code-tab-text-color: var(--vp-code-block-color);
   --vp-code-tab-active-text-color: #e5e9f0;
   --vp-code-tab-hover-text-color: var(--vp-code-tab-active-text-color);
+}
+/* The preview clips its own edges. Keep the tabs and copy button inside it. */
+.vp-doc flutter-preview .vp-code-group :is(.tabs, div[class*='language-']) {
+  margin-inline: 0;
+  border-radius: 0;
+}
+.vp-doc flutter-preview .tabs input:focus-visible + label {
+  outline: 2px solid var(--vp-code-tab-active-bar-color);
+  outline-offset: -3px;
 }
 .VPHero .tagline { font-size: 18px; line-height: 1.8; }
 .VPHero .image-src { width: 94%; max-width: 440px; }
@@ -45,6 +56,8 @@
 .vp-doc td:first-child code { color: var(--vp-c-brand-1); }
 .vp-doc details summary { cursor: pointer; }
 @media (max-width: 640px) {
+  .vp-doc flutter-preview .tabs { padding-inline: 4px; }
+  .vp-doc flutter-preview .tabs label { padding-inline: 8px; font-size: 13px; }
   .vp-doc :is(th, td) { padding: 8px; font-size: 13px; }
   .VPHero .tagline { font-size: 16px; }
 }

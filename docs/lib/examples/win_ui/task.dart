@@ -7,6 +7,7 @@ import 'package:win_ui/win_ui.dart';
 class const WinTaskExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
+    // #region implementation
     final result = useState('No action');
     final remember = useState(false);
 
@@ -30,7 +31,9 @@ class const WinTaskExample({super.key}) extends HookWidget {
       remember.value = choice.checked;
       result.value = choice.value;
     }
+    // #endregion implementation
 
+    // #region usage
     return Column(
       mainAxisSize: .min,
       spacing: 12,
@@ -39,5 +42,6 @@ class const WinTaskExample({super.key}) extends HookWidget {
         Text(remember.value ? '${result.value} (saved)' : result.value),
       ],
     );
+    // #endregion usage
   }
 }

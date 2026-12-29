@@ -10,6 +10,7 @@ class M2FeedbackExample extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    // #region archive
     final archived = useState(false);
     final notice = useRef<NoticeController?>(null);
     useEffect(
@@ -23,24 +24,18 @@ class M2FeedbackExample extends HookWidget {
       archived.value = true;
       notice.value = M2Message.show(
         context,
-        Row(
-          mainAxisSize: .min,
-          children: [
-            const Text('Archived'),
-            M2Button(
-              variant: .text,
-              child: 'Undo',
-              onTap: (_) {
-                notice.value?.close();
-                if (context.mounted) archived.value = false;
-              },
-            ),
-          ],
+        UndoMessage(
+          onUndo: () {
+            notice.value?.close();
+            if (context.mounted) archived.value = false;
+          },
         ),
         duration: .zero,
       );
     }
+    // #endregion archive
 
+    // #region usage
     return Wrap(
       spacing: 12,
       crossAxisAlignment: .center,
@@ -61,5 +56,21 @@ class M2FeedbackExample extends HookWidget {
         ),
       ],
     );
+    // #endregion usage
   }
 }
+
+// #region implementation
+/// Add an undo action to a persistent message.
+class const UndoMessage({super.key, required final VoidCallback onUndo})
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: .min,
+    children: [
+      const Text('Archived'),
+      M2Button(variant: .text, child: 'Undo', onTap: (_) => onUndo()),
+    ],
+  );
+}
+// #endregion implementation

@@ -7,6 +7,7 @@ import 'package:win_ui/win_ui.dart';
 class const WinSlidersExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final range = useState<List<double>>(const [20, 80]);
     final point = useState<double>(50);
 
@@ -32,5 +33,6 @@ class const WinSlidersExample({super.key}) extends HookWidget {
         ),
       ],
     );
+    // #endregion usage
   }
 }

@@ -6,7 +6,13 @@
 
 <flutter-preview name="baseTree" expanded>
 
-<<< @/../lib/examples/base_widgets/tree.dart
+::: code-group
+
+<<< @/../lib/examples/base_widgets/tree.dart#usage [Usage]
+
+<<< @/../lib/examples/base_widgets/tree.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -16,7 +22,17 @@
 
 <flutter-preview name="baseFolders">
 
-<<< @/../lib/examples/base_widgets/folders.dart
+::: code-group
+
+<<< @/../lib/examples/base_widgets/folders.dart#usage [Usage]
+
+<<< @/../lib/examples/base_widgets/folders.dart#folders [Tree data]
+
+<<< @/../lib/examples/base_widgets/folders.dart#implementation [Implementation]
+
+<<< @/../lib/examples/base_widgets/folders.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -26,7 +42,15 @@
 
 <flutter-preview name="baseTable">
 
-<<< @/../lib/examples/base_widgets/table.dart
+::: code-group
+
+<<< @/../lib/examples/base_widgets/table.dart#usage [Usage]
+
+<<< @/../lib/examples/base_widgets/table.dart#implementation [Implementation]
+
+<<< @/../lib/examples/base_widgets/table.dart [Full example]
+
+:::
 
 </flutter-preview>
 

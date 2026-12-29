@@ -15,16 +15,19 @@ class const WinActionsExample({super.key}) extends HookWidget {
       mainAxisSize: .min,
       spacing: 14,
       children: [
+        // #region usage
         WinToggleButton(
           value: bold.value,
           onChanged: (v) => bold.value = v,
           child: 'Bold',
         ),
+        // #endregion usage
         Wrap(
           alignment: .center,
           spacing: 10,
           runSpacing: 10,
           children: [
+            // #region split
             WinSplitButton(
               menuLabel: 'Choose format',
               onPressed: () => result.value = 'Exported: ${format.value}',
@@ -34,6 +37,8 @@ class const WinActionsExample({super.key}) extends HookWidget {
               ],
               child: 'Export ${format.value}',
             ),
+            // #endregion split
+            // #region dropdown
             WinDropDownButton(
               items: [
                 for (final mode in ['Draft', 'Final'])
@@ -41,6 +46,7 @@ class const WinActionsExample({super.key}) extends HookWidget {
               ],
               child: 'Mode',
             ),
+            // #endregion dropdown
           ],
         ),
         Text(result.value, style: .new(fontWeight: bold.value ? .w700 : .w400)),

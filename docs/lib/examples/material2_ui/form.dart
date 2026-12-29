@@ -10,6 +10,7 @@ class M2FormExample extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final model = useMemoized(() => <String, dynamic>{'name': '', 'seats': 1});
     final receipt = useState<String?>(null);
 
@@ -24,46 +25,11 @@ class M2FormExample extends HookWidget {
         crossAxisAlignment: .stretch,
         spacing: 8,
         children: [
-          const M2FormItem(
-            prop: 'name',
-            label: 'Name',
-            child: M2Input(
-              placeholder: 'Your name',
-              maxLength: 12,
-              clearable: true,
-            ),
-          ),
-          const M2FormItem(
-            prop: 'seats',
-            label: 'Seats',
-            child: M2InputNumber(min: 1, max: 6, precision: 0),
-          ),
-          Builder(
-            builder: (context) {
-              final form = M2Form.of(context);
-              return Wrap(
-                spacing: 8,
-                children: [
-                  M2Button(
-                    type: .primary,
-                    child: 'Join',
-                    onTap: (_) {
-                      if (!form.submit()) return;
-                      receipt.value =
-                          "${model['name']} · Seats: ${model['seats']}";
-                    },
-                  ),
-                  M2Button(
-                    variant: .outline,
-                    child: 'Reset',
-                    onTap: (_) {
-                      form.reset();
-                      receipt.value = null;
-                    },
-                  ),
-                ],
-              );
-            },
+          const RegistrationFields(),
+          RegistrationActions(
+            onSubmit: () =>
+                receipt.value = "${model['name']} · Seats: ${model['seats']}",
+            onReset: () => receipt.value = null,
           ),
           Text(
             receipt.value == null ? 'Not sent' : 'Sent: ${receipt.value}',
@@ -72,5 +38,67 @@ class M2FormExample extends HookWidget {
         ],
       ),
     );
+    // #endregion usage
   }
 }
+
+// #region implementation
+/// Bind both inputs to the model provided by the parent form.
+class const RegistrationFields({super.key}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => const Column(
+    mainAxisSize: .min,
+    crossAxisAlignment: .stretch,
+    spacing: 8,
+    children: [
+      M2FormItem(
+        prop: 'name',
+        label: 'Name',
+        child: M2Input(
+          placeholder: 'Your name',
+          maxLength: 12,
+          clearable: true,
+        ),
+      ),
+      M2FormItem(
+        prop: 'seats',
+        label: 'Seats',
+        child: M2InputNumber(min: 1, max: 6, precision: 0),
+      ),
+    ],
+  );
+}
+
+/// Validate before submitting and reset both the form and receipt.
+class const RegistrationActions({
+  super.key,
+  required final VoidCallback onSubmit,
+  required final VoidCallback onReset,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final form = M2Form.of(context);
+    return Wrap(
+      spacing: 8,
+      children: [
+        M2Button(
+          type: .primary,
+          child: 'Join',
+          onTap: (_) {
+            if (!form.submit()) return;
+            onSubmit();
+          },
+        ),
+        M2Button(
+          variant: .outline,
+          child: 'Reset',
+          onTap: (_) {
+            form.reset();
+            onReset();
+          },
+        ),
+      ],
+    );
+  }
+}
+// #endregion implementation

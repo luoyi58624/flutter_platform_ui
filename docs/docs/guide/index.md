@@ -17,11 +17,19 @@ dependencies:
 
 ## 做一个能点击的 Div
 
-把以下源码放入 `lib/main.dart`，执行 `flutter run`。按住时背景变淡，松手后显示次数。尝试按住后移到按钮外再松手，计数不会增加。
+把 **Full example** 中的完整源码放入 `lib/main.dart`，执行 `flutter run`。按住时背景变淡，松手后显示次数。尝试按住后移到按钮外再松手，计数不会增加。
 
 <flutter-preview name="coreStart" expanded>
 
-<<< @/../lib/examples/cores/start.dart
+::: code-group
+
+<<< @/../lib/examples/cores/start.dart#usage [Usage]
+
+<<< @/../lib/examples/cores/start.dart#setup [App setup]
+
+<<< @/../lib/examples/cores/start.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -29,7 +37,7 @@ dependencies:
 
 ## 运行其他示例
 
-后续示例可以替换 `CoreExample` 的 `child`。例如，把 [Popup 的第一个示例](../core_widgets/popup)保存为 `lib/anchor.dart`，在上方入口增加导入，并替换原来的 `main`：
+后续示例可以替换 `CoreExample` 的 `child`。例如，把 [Popup 的第一个示例](../core_widgets/popup)的 **Full example** 保存为 `lib/anchor.dart`，在上方入口增加导入，并替换原来的 `main`：
 
 ```dart
 import 'anchor.dart';

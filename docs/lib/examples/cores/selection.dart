@@ -12,6 +12,7 @@ class const SelectTextExample({super.key}) extends HookWidget {
       mainAxisSize: .min,
       spacing: 16,
       children: [
+        // #region usage
         DocsSelection(
           onSelectionChanged: (value) => selected.value = value,
           longPressSelection: .paragraph,
@@ -33,6 +34,7 @@ class const SelectTextExample({super.key}) extends HookWidget {
             ],
           ),
         ),
+        // #endregion usage
         Div(
           child: selected.value == null
               ? 'Drag or hold the text'

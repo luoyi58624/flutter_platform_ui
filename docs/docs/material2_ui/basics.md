@@ -6,7 +6,15 @@
 
 <flutter-preview name="m2Variants">
 
-<<< @/../lib/examples/material2_ui/variants.dart
+::: code-group
+
+<<< @/../lib/examples/material2_ui/variants.dart#usage [Usage]
+
+<<< @/../lib/examples/material2_ui/variants.dart#implementation [Implementation]
+
+<<< @/../lib/examples/material2_ui/variants.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -16,7 +24,15 @@
 
 <flutter-preview name="m2Theme">
 
-<<< @/../lib/examples/material2_ui/theme.dart
+::: code-group
+
+<<< @/../lib/examples/material2_ui/theme.dart#usage [Usage]
+
+<<< @/../lib/examples/material2_ui/theme.dart#implementation [Implementation]
+
+<<< @/../lib/examples/material2_ui/theme.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -26,7 +42,15 @@
 
 <flutter-preview name="m2Save">
 
-<<< @/../lib/examples/material2_ui/save.dart
+::: code-group
+
+<<< @/../lib/examples/material2_ui/save.dart#usage [Usage]
+
+<<< @/../lib/examples/material2_ui/save.dart#implementation [Implementation]
+
+<<< @/../lib/examples/material2_ui/save.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -36,7 +60,15 @@
 
 <flutter-preview name="m2Buttons">
 
-<<< @/../lib/examples/material2_ui/buttons.dart
+::: code-group
+
+<<< @/../lib/examples/material2_ui/buttons.dart#usage [Usage]
+
+<<< @/../lib/examples/material2_ui/buttons.dart#implementation [Implementation]
+
+<<< @/../lib/examples/material2_ui/buttons.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -46,7 +78,13 @@
 
 <flutter-preview name="m2Filters">
 
-<<< @/../lib/examples/material2_ui/filters.dart
+::: code-group
+
+<<< @/../lib/examples/material2_ui/filters.dart#usage [Usage]
+
+<<< @/../lib/examples/material2_ui/filters.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -56,7 +94,15 @@
 
 <flutter-preview name="m2Cards">
 
-<<< @/../lib/examples/material2_ui/cards.dart
+::: code-group
+
+<<< @/../lib/examples/material2_ui/cards.dart#usage [Usage]
+
+<<< @/../lib/examples/material2_ui/cards.dart#implementation [Implementation]
+
+<<< @/../lib/examples/material2_ui/cards.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -66,6 +112,14 @@
 
 <flutter-preview name="m2Settings">
 
-<<< @/../lib/examples/material2_ui/settings.dart
+::: code-group
+
+<<< @/../lib/examples/material2_ui/settings.dart#usage [Usage]
+
+<<< @/../lib/examples/material2_ui/settings.dart#list [List tiles]
+
+<<< @/../lib/examples/material2_ui/settings.dart [Full example]
+
+:::
 
 </flutter-preview>

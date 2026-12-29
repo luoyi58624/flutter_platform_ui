@@ -6,7 +6,13 @@
 
 <flutter-preview name="baseSlider" expanded>
 
-<<< @/../lib/examples/base_widgets/slider.dart
+::: code-group
+
+<<< @/../lib/examples/base_widgets/slider.dart#usage [Usage]
+
+<<< @/../lib/examples/base_widgets/slider.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -16,7 +22,15 @@
 
 <flutter-preview name="baseRange">
 
-<<< @/../lib/examples/base_widgets/range.dart
+::: code-group
+
+<<< @/../lib/examples/base_widgets/range.dart#usage [Usage]
+
+<<< @/../lib/examples/base_widgets/range.dart#implementation [Implementation]
+
+<<< @/../lib/examples/base_widgets/range.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -26,6 +40,14 @@
 
 <flutter-preview name="baseLevels">
 
-<<< @/../lib/examples/base_widgets/levels.dart
+::: code-group
+
+<<< @/../lib/examples/base_widgets/levels.dart#usage [Usage]
+
+<<< @/../lib/examples/base_widgets/levels.dart#implementation [Implementation]
+
+<<< @/../lib/examples/base_widgets/levels.dart [Full example]
+
+:::
 
 </flutter-preview>

@@ -8,6 +8,7 @@ import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 class const BaseSkeletonExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final busy = useState(false);
 
     Future<void> reload() async {
@@ -22,52 +23,80 @@ class const BaseSkeletonExample({super.key}) extends HookWidget {
         mainAxisSize: .min,
         spacing: 18,
         children: [
-          SizedBox(
-            height: 98,
-            child: Center(
-              child: Skeleton(
-                avatar: true,
-                rows: 2,
-                loading: busy.value,
-                color: const .new(0xffcad8eb),
-                child: Row(
-                  spacing: 14,
-                  children: [
-                    Div(
-                      style: .new(
-                        width: 42,
-                        height: 42,
-                        borderRadius: .circular(21),
-                        alignment: .center,
-                        bgColor: const .new(0xff285ac9),
-                        color: const .new(0xffffffff),
-                      ),
-                      child: 'JL',
-                    ),
-                    const Expanded(child: Div(child: 'Jo Lee\nProduct design')),
-                  ],
-                ),
-              ),
-            ),
+          ProfileSkeleton(
+            loading: busy.value,
+            initials: 'JL',
+            details: 'Jo Lee\nProduct design',
           ),
-          Button(
-            disabled: busy.value,
-            onTap: (_) => reload(),
-            child: Row(
-              mainAxisSize: .min,
-              spacing: 10,
-              children: [
-                LoadingWidget(
-                  enabled: busy.value,
-                  duration: const .new(milliseconds: 700),
-                  child: const Div(style: .new(fontSize: 22), child: '+'),
-                ),
-                Div(child: busy.value ? 'Loading...' : 'Reload'),
-              ],
-            ),
-          ),
+          ReloadButton(loading: busy.value, onPressed: reload),
         ],
       ),
     );
+    // #endregion usage
   }
 }
+
+// #region implementation
+/// Reserve enough space for either the skeleton or the profile.
+class const ProfileSkeleton({
+  super.key,
+  required final bool loading,
+  required final String initials,
+  required final String details,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 98,
+    child: Center(
+      child: Skeleton(
+        avatar: true,
+        rows: 2,
+        loading: loading,
+        color: const .new(0xffcad8eb),
+        child: Row(
+          spacing: 14,
+          children: [
+            Div(
+              style: .new(
+                width: 42,
+                height: 42,
+                borderRadius: .circular(21),
+                alignment: .center,
+                bgColor: const .new(0xff285ac9),
+                color: const .new(0xffffffff),
+              ),
+              child: initials,
+            ),
+            Expanded(child: Div(child: details)),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// Disable the button while the loading glyph spins.
+class const ReloadButton({
+  super.key,
+  required final bool loading,
+  required final VoidCallback onPressed,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Button(
+    disabled: loading,
+    onTap: (_) => onPressed(),
+    child: Row(
+      mainAxisSize: .min,
+      spacing: 10,
+      children: [
+        LoadingWidget(
+          enabled: loading,
+          duration: const .new(milliseconds: 700),
+          child: const Div(style: .new(fontSize: 22), child: '+'),
+        ),
+        Div(child: loading ? 'Loading...' : 'Reload'),
+      ],
+    ),
+  );
+}
+// #endregion implementation

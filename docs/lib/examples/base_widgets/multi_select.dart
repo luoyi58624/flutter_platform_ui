@@ -7,6 +7,7 @@ import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 class const BaseMultiSelectExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final cities = useState<List<String>>(const ['York']);
 
     return SizedBox(
@@ -15,38 +16,52 @@ class const BaseMultiSelectExample({super.key}) extends HookWidget {
         mainAxisSize: .min,
         spacing: 14,
         children: [
-          Select<String>.multi(
-            values: cities.value,
+          CitySelect(
+            options: const ['York', 'Bath', 'Ely', 'Leeds', 'Dover'],
             max: 2,
-            searchable: true,
-            clearable: true,
-            placeholder: 'Add cities',
-            menuMaxHeight: 138,
-            optionExtent: 36,
-            transition: const .slide(),
-            options: [
-              for (final city in ['York', 'Bath', 'Ely', 'Leeds', 'Dover'])
-                .new(value: city),
-            ],
-            style: .new(
-              padding: const .all(10),
-              borderRadius: .circular(8),
-              color: const .new(0xff22475d),
-              bgColor: const .new(0xffe5f4fb),
-            ),
-            panelStyle: const .new(
-              bgColor: .new(0xfff1f8fc),
-              color: .new(0xff23455e),
-            ),
-            optionStyle: const .new(
-              padding: .symmetric(horizontal: 10),
-              onSelected: .new(bgColor: .new(0xffc4e6f8)),
-            ),
-            onValuesChanged: (v) => cities.value = v,
+            values: cities.value,
+            onChanged: (citiesList) => cities.value = citiesList,
           ),
           Div(child: 'Stops: ${cities.value.length} / 2'),
         ],
       ),
     );
+    // #endregion usage
   }
 }
+
+// #region implementation
+/// A searchable multi-select with a custom panel and selected rows.
+class const CitySelect({
+  super.key,
+  required final List<String> options,
+  required final int max,
+  required final List<String> values,
+  required final ValueChanged<List<String>> onChanged,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Select<String>.multi(
+    values: values,
+    max: max,
+    searchable: true,
+    clearable: true,
+    placeholder: 'Add cities',
+    menuMaxHeight: 138,
+    optionExtent: 36,
+    transition: const .slide(),
+    options: [for (final city in options) .new(value: city)],
+    style: .new(
+      padding: const .all(10),
+      borderRadius: .circular(8),
+      color: const .new(0xff22475d),
+      bgColor: const .new(0xffe5f4fb),
+    ),
+    panelStyle: const .new(bgColor: .new(0xfff1f8fc), color: .new(0xff23455e)),
+    optionStyle: const .new(
+      padding: .symmetric(horizontal: 10),
+      onSelected: .new(bgColor: .new(0xffc4e6f8)),
+    ),
+    onValuesChanged: onChanged,
+  );
+}
+// #endregion implementation

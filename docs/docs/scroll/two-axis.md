@@ -6,11 +6,11 @@
 
 ::: code-group
 
-<<< @/../lib/examples/scroll/axes.dart#axes [Viewport]
+<<< @/../lib/examples/scroll/axes.dart#axes [Usage]
 
-<<< @/../lib/examples/scroll/axes.dart [Controllers]
+<<< @/../lib/examples/scroll/action.dart [Jump button]
 
-<<< @/../lib/examples/scroll/action.dart [Button]
+<<< @/../lib/examples/scroll/axes.dart [Full example]
 
 :::
 

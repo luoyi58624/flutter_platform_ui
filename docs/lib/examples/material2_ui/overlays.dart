@@ -9,23 +9,13 @@ class M2OverlaysExample extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final folder = useState('Inbox');
 
     Future<void> move() async {
       final target = await M2Drawer.show<String>(
         context,
-        child: Builder(
-          builder: (context) => Column(
-            children: [
-              for (final name in ['Inbox', 'Work', 'Home'])
-                M2ListTile(
-                  title: name,
-                  selected: name == folder.value,
-                  onTap: (_) => Navigator.pop(context, name),
-                ),
-            ],
-          ),
-        ),
+        child: FolderList(selected: folder.value),
       );
       if (!context.mounted || target == null || target == folder.value) return;
       final confirmed = await M2DialogConfirm.show(
@@ -46,5 +36,24 @@ class M2OverlaysExample extends HookWidget {
         M2Button(type: .primary, child: 'Move to...', onTap: (_) => move()),
       ],
     );
+    // #endregion usage
   }
 }
+
+// #region implementation
+/// Return the destination from inside the drawer route.
+class const FolderList({super.key, required final String selected})
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      for (final name in ['Inbox', 'Work', 'Home'])
+        M2ListTile(
+          title: name,
+          selected: name == selected,
+          onTap: (_) => Navigator.pop(context, name),
+        ),
+    ],
+  );
+}
+// #endregion implementation

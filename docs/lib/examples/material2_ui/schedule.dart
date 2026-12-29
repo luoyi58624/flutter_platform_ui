@@ -17,12 +17,15 @@ class M2ScheduleExample extends HookWidget {
       spacing: 12,
       children: [
         const Text('Visit time'),
+        // #region usage
         M2DatePicker(
           value: day.value,
           onChanged: (v) {
             if (v != null) day.value = v;
           },
         ),
+        // #endregion usage
+        // #region time
         M2TimePicker(
           value: time.value,
           min: const .new(hours: 9),
@@ -32,6 +35,7 @@ class M2ScheduleExample extends HookWidget {
             if (v != null) time.value = v;
           },
         ),
+        // #endregion time
         Text(
           "${day.value.month}/${day.value.day} ${time.value.inHours}:${(time.value.inMinutes % 60).toString().padLeft(2, '0')}",
         ),

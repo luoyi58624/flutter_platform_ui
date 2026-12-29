@@ -6,7 +6,17 @@
 
 <flutter-preview name="m2Fields" expanded>
 
-<<< @/../lib/examples/material2_ui/fields.dart
+::: code-group
+
+<<< @/../lib/examples/material2_ui/fields.dart#usage [Usage]
+
+<<< @/../lib/examples/material2_ui/fields.dart#password [Password]
+
+<<< @/../lib/examples/material2_ui/fields.dart#textarea [Textarea]
+
+<<< @/../lib/examples/material2_ui/fields.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -16,7 +26,13 @@
 
 <flutter-preview name="m2Quantity">
 
-<<< @/../lib/examples/material2_ui/quantity.dart
+::: code-group
+
+<<< @/../lib/examples/material2_ui/quantity.dart#usage [Usage]
+
+<<< @/../lib/examples/material2_ui/quantity.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -26,7 +42,15 @@
 
 <flutter-preview name="m2Form">
 
-<<< @/../lib/examples/material2_ui/form.dart
+::: code-group
+
+<<< @/../lib/examples/material2_ui/form.dart#usage [Usage]
+
+<<< @/../lib/examples/material2_ui/form.dart#implementation [Implementation]
+
+<<< @/../lib/examples/material2_ui/form.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -36,7 +60,13 @@
 
 <flutter-preview name="m2Checks">
 
-<<< @/../lib/examples/material2_ui/checks.dart
+::: code-group
+
+<<< @/../lib/examples/material2_ui/checks.dart#usage [Usage]
+
+<<< @/../lib/examples/material2_ui/checks.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -46,6 +76,16 @@
 
 <flutter-preview name="m2Choices">
 
-<<< @/../lib/examples/material2_ui/choices.dart
+::: code-group
+
+<<< @/../lib/examples/material2_ui/choices.dart#usage [Usage]
+
+<<< @/../lib/examples/material2_ui/choices.dart#checks [Checkboxes]
+
+<<< @/../lib/examples/material2_ui/choices.dart#tags [Tags]
+
+<<< @/../lib/examples/material2_ui/choices.dart [Full example]
+
+:::
 
 </flutter-preview>

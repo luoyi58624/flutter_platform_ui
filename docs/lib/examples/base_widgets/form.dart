@@ -9,6 +9,7 @@ import 'package:flutter_hooks/flutter_hooks.dart'
 class const BaseFormExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final model = useMemoized(() => <String, dynamic>{'topic': ''});
     final topic = useState('');
 
@@ -36,5 +37,6 @@ class const BaseFormExample({super.key}) extends HookWidget {
         ],
       ),
     );
+    // #endregion usage
   }
 }

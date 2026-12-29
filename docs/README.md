@@ -22,7 +22,7 @@ npm --prefix docs run docs:dev
 | `dart analyze lib test tool` | 检查预览、测试和文档工具 |
 | `flutter test --no-pub` | 运行预览交互回归 |
 | `flutter run` | 打开示例目录，点一个名称只运行这个示例。加 `--route /divPosition` 可直达对齐示例 |
-| `dart run tool/previews.dart --check` | 检查示例目录、页面引用和示例用语 |
+| `dart run tool/previews.dart --check` | 检查示例目录、代码分组、源码区段和示例用语 |
 | `dart run tool/previews.dart --write` | 由注解更新独立 Flutter 目录 |
 | `npm --prefix docs run docs:build` | 检查目录，编译 Flutter Web 预览和 VitePress |
 | `npm --prefix docs run docs:preview` | 预览 `docs/.vitepress/dist/` |
@@ -35,10 +35,20 @@ npm --prefix docs run docs:dev
 2. 在对应页面写一个标题、简短的中文操作提示和下面的预览块，直接引用实际运行的源码。`base_widgets` 先放无样式用法，再放定制样式。新增页面时同步 [catalog.ts](docs/.vitepress/catalog.ts)，顶栏、侧栏和包内搜索共用这份目录。
 3. 在 `docs/` 执行 `dart run tool/previews.dart --write` 和 `dart run tool/previews.dart --check`。补充 [交互测试](test/examples_test.dart)，并验证 [窄屏预览](test/widget_test.dart)。
 
-```md
-<flutter-preview name="baseButton" expanded>
+代码分组先放 `Usage`（调用、状态和回调），最后放 `Full example`（含导入的完整文件）。定制控件把样式和交互封装到独立组件，放在 `Implementation`；普通示例可以省略这一栏。多个用法按功能命名。用 `// #region usage` 和 `// #endregion usage` 这样的成对标记圈出实际运行的 Dart 代码，避免在 Markdown 中另写一份。
 
-<<< @/../lib/examples/base_widgets/button.dart
+```md
+<flutter-preview name="baseSwitchTrack">
+
+::: code-group
+
+<<< @/../lib/examples/base_widgets/switch_track.dart#usage [Usage]
+
+<<< @/../lib/examples/base_widgets/switch_track.dart#implementation [Implementation]
+
+<<< @/../lib/examples/base_widgets/switch_track.dart [Full example]
+
+:::
 
 </flutter-preview>
 ```

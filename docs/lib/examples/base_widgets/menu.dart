@@ -7,6 +7,7 @@ import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 class const BaseMenuExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
+    // #region commands
     final saved = useState(false);
 
     final items = <MenuItem>[
@@ -17,11 +18,13 @@ class const BaseMenuExample({super.key}) extends HookWidget {
       const .divider(),
       const .new(title: 'Print', disabled: true),
     ];
+    // #endregion commands
 
     return Column(
       mainAxisSize: .min,
       spacing: 16,
       children: [
+        // #region usage
         MenuBar(
           items: [.new(title: 'File', children: items)],
           itemStyle: const .new(padding: .all(9), onHover: .new(opacity: .65)),
@@ -40,6 +43,7 @@ class const BaseMenuExample({super.key}) extends HookWidget {
             child: saved.value ? 'Saved' : 'Right-click here',
           ),
         ),
+        // #endregion usage
       ],
     );
   }

@@ -14,12 +14,15 @@ class const BaseButtonGroupExample({super.key}) extends HookWidget {
       mainAxisSize: .min,
       spacing: 16,
       children: [
+        // #region usage
         ButtonGroup<int>(
           items: [
             for (final n in [14, 18, 22])
               .new(value: n, child: '  $n  ', onPressed: () => size.value = n),
           ],
         ),
+        // #endregion usage
+        // #region selection
         ButtonGroup<String>.single(
           value: align.value,
           onChanged: (v) => align.value = v!,
@@ -28,6 +31,7 @@ class const BaseButtonGroupExample({super.key}) extends HookWidget {
               .new(value: label, child: '  $label  '),
           ],
         ),
+        // #endregion selection
         Div(
           style: .new(
             width: 206,

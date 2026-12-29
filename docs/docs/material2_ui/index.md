@@ -18,17 +18,25 @@ flutter:
 
 ## 运行第一个按钮
 
-将源码复制到 `lib/main.dart`，执行 `flutter run`。点两次按钮，计数从 0 变成 2。
+将 **Full example** 中的完整源码复制到 `lib/main.dart`，执行 `flutter run`。点两次按钮，计数从 0 变成 2。
 
 <flutter-preview name="m2Start" expanded>
 
-<<< @/../lib/examples/material2_ui/start.dart
+::: code-group
+
+<<< @/../lib/examples/material2_ui/start.dart#usage [Usage]
+
+<<< @/../lib/examples/material2_ui/start.dart#setup [App setup]
+
+<<< @/../lib/examples/material2_ui/start.dart [Full example]
+
+:::
 
 </flutter-preview>
 
 ## 换成其他示例
 
-把[按钮示例](./basics#buttons)保存为 `lib/buttons.dart`。保留上面的 `M2StartExample`，增加导入并替换 `main`：
+把[按钮示例](./basics#buttons)的 **Full example** 保存为 `lib/buttons.dart`。保留上面的 `M2StartExample`，增加导入并替换 `main`：
 
 ```dart
 import 'buttons.dart';

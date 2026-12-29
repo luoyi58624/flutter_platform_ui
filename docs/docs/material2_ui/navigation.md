@@ -6,7 +6,13 @@
 
 <flutter-preview name="m2Navigation" expanded>
 
-<<< @/../lib/examples/material2_ui/navigation.dart
+::: code-group
+
+<<< @/../lib/examples/material2_ui/navigation.dart#usage [Usage]
+
+<<< @/../lib/examples/material2_ui/navigation.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -16,7 +22,13 @@
 
 <flutter-preview name="m2Tabs">
 
-<<< @/../lib/examples/material2_ui/tabs.dart
+::: code-group
+
+<<< @/../lib/examples/material2_ui/tabs.dart#usage [Usage]
+
+<<< @/../lib/examples/material2_ui/tabs.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -26,6 +38,14 @@
 
 <flutter-preview name="m2TabState">
 
-<<< @/../lib/examples/material2_ui/tab_state.dart
+::: code-group
+
+<<< @/../lib/examples/material2_ui/tab_state.dart#usage [Usage]
+
+<<< @/../lib/examples/material2_ui/tab_state.dart#toggle [Toggle]
+
+<<< @/../lib/examples/material2_ui/tab_state.dart [Full example]
+
+:::
 
 </flutter-preview>

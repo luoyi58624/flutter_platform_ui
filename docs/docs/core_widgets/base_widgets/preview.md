@@ -6,7 +6,13 @@
 
 <flutter-preview name="basePreview" expanded>
 
-<<< @/../lib/examples/base_widgets/preview.dart
+::: code-group
+
+<<< @/../lib/examples/base_widgets/preview.dart#usage [Usage]
+
+<<< @/../lib/examples/base_widgets/preview.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -16,6 +22,14 @@
 
 <flutter-preview name="baseCanvas">
 
-<<< @/../lib/examples/base_widgets/canvas.dart
+::: code-group
+
+<<< @/../lib/examples/base_widgets/canvas.dart#usage [Usage]
+
+<<< @/../lib/examples/base_widgets/canvas.dart#implementation [Implementation]
+
+<<< @/../lib/examples/base_widgets/canvas.dart [Full example]
+
+:::
 
 </flutter-preview>

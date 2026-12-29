@@ -7,6 +7,7 @@ import 'package:material2_ui/material2_ui.dart';
 class const M2SegmentsExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final slot = useState<List<String>>(const ['Mon', 'AM']);
 
     return Column(
@@ -30,5 +31,6 @@ class const M2SegmentsExample({super.key}) extends HookWidget {
         Text(slot.value.join(' / ')),
       ],
     );
+    // #endregion usage
   }
 }

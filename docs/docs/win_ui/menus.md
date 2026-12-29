@@ -6,7 +6,15 @@
 
 <flutter-preview name="winCommands">
 
-<<< @/../lib/examples/win_ui/commands.dart
+::: code-group
+
+<<< @/../lib/examples/win_ui/commands.dart#usage [Usage]
+
+<<< @/../lib/examples/win_ui/commands.dart#toggle [Toggle]
+
+<<< @/../lib/examples/win_ui/commands.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -16,7 +24,15 @@
 
 <flutter-preview name="winMenus">
 
-<<< @/../lib/examples/win_ui/menus.dart
+::: code-group
+
+<<< @/../lib/examples/win_ui/menus.dart#usage [Usage]
+
+<<< @/../lib/examples/win_ui/menus.dart#commands [Commands]
+
+<<< @/../lib/examples/win_ui/menus.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -26,7 +42,15 @@
 
 <flutter-preview name="winFlyout">
 
-<<< @/../lib/examples/win_ui/flyout.dart
+::: code-group
+
+<<< @/../lib/examples/win_ui/flyout.dart#usage [Usage]
+
+<<< @/../lib/examples/win_ui/flyout.dart#tip [Teaching tip]
+
+<<< @/../lib/examples/win_ui/flyout.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -36,7 +60,15 @@
 
 <flutter-preview name="winTask">
 
-<<< @/../lib/examples/win_ui/task.dart
+::: code-group
+
+<<< @/../lib/examples/win_ui/task.dart#usage [Usage]
+
+<<< @/../lib/examples/win_ui/task.dart#implementation [Implementation]
+
+<<< @/../lib/examples/win_ui/task.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -46,6 +78,18 @@
 
 <flutter-preview name="winDialogs">
 
-<<< @/../lib/examples/win_ui/dialogs.dart
+::: code-group
+
+<<< @/../lib/examples/win_ui/dialogs.dart#usage [Usage]
+
+<<< @/../lib/examples/win_ui/dialogs.dart#rename [Rename]
+
+<<< @/../lib/examples/win_ui/dialogs.dart#properties [Properties]
+
+<<< @/../lib/examples/win_ui/dialogs.dart#implementation [Implementation]
+
+<<< @/../lib/examples/win_ui/dialogs.dart [Full example]
+
+:::
 
 </flutter-preview>

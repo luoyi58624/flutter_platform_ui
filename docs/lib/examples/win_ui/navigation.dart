@@ -8,6 +8,7 @@ class WinNavigationExample extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final page = useState('Profile');
 
     return WinNavigationView<String>(
@@ -35,5 +36,6 @@ class WinNavigationExample extends HookWidget {
             : const WinTextBlock('3 unread alerts'),
       ),
     );
+    // #endregion usage
   }
 }

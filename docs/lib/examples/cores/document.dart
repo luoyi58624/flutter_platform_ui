@@ -16,6 +16,7 @@ class const DocumentExample({super.key}) extends HookWidget {
       mainAxisSize: .min,
       spacing: 12,
       children: [
+        // #region toolbar
         Wrap(
           spacing: 18,
           children: [
@@ -24,8 +25,10 @@ class const DocumentExample({super.key}) extends HookWidget {
             Button(onTap: (_) => selection.clear(), child: 'Clear'),
           ],
         ),
+        // #endregion toolbar
         SizedBox(
           height: 162,
+          // #region usage
           child: DocsSelection(
             controller: selection,
             clearOnTapOutside: false,
@@ -41,7 +44,9 @@ class const DocumentExample({super.key}) extends HookWidget {
               ],
             ),
           ),
+          // #endregion usage
         ),
+        // #region selected
         HookBuilder(
           builder: (_) {
             final text = useListenableSelector(selection, () => selection.text);
@@ -51,6 +56,7 @@ class const DocumentExample({super.key}) extends HookWidget {
             );
           },
         ),
+        // #endregion selected
       ],
     );
   }

@@ -15,6 +15,7 @@ class const M2MenuListExample({super.key}) extends HookWidget {
         mainAxisSize: .min,
         spacing: 14,
         children: [
+          // #region usage
           M2Menu(
             autofocus: false,
             items: [
@@ -37,6 +38,7 @@ class const M2MenuListExample({super.key}) extends HookWidget {
               const M2MenuItem(title: 'Delete', disabled: true),
             ],
           ),
+          // #endregion usage
           Text(action.value),
         ],
       ),

@@ -6,11 +6,13 @@ import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 class const BaseButtonExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final count = useState(0);
 
     return Button(
       onTap: (_) => count.value++,
       child: 'Press me (${count.value})',
     );
+    // #endregion usage
   }
 }

@@ -15,6 +15,7 @@ class WinSearchExample extends HookWidget {
       mainAxisSize: .min,
       spacing: 16,
       children: [
+        // #region usage
         WinSearchBox<String>(
           placeholder: 'Type Plan',
           suggestions: (query) => [
@@ -24,13 +25,16 @@ class WinSearchExample extends HookWidget {
           onSelected: (v) => result.value = v,
           onSubmitted: (v) => result.value = v,
         ),
+        // #endregion usage
         WinTextBlock(result.value, selectable: true),
+        // #region command
         WinCommandLine(
           prompt: 'Find > ',
           complete: (v) => files.where((file) => file.startsWith(v)),
           onCommand: (v) =>
               result.value = files.contains(v) ? v : 'File not found',
         ),
+        // #endregion command
       ],
     );
   }

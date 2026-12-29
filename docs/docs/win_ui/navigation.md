@@ -6,7 +6,13 @@
 
 <flutter-preview name="winNavigation" expanded>
 
-<<< @/../lib/examples/win_ui/navigation.dart
+::: code-group
+
+<<< @/../lib/examples/win_ui/navigation.dart#usage [Usage]
+
+<<< @/../lib/examples/win_ui/navigation.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -16,7 +22,15 @@
 
 <flutter-preview name="winPager">
 
-<<< @/../lib/examples/win_ui/pager.dart
+::: code-group
+
+<<< @/../lib/examples/win_ui/pager.dart#usage [Usage]
+
+<<< @/../lib/examples/win_ui/pager.dart#implementation [Implementation]
+
+<<< @/../lib/examples/win_ui/pager.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -26,7 +40,15 @@
 
 <flutter-preview name="winWorkspace">
 
-<<< @/../lib/examples/win_ui/workspace.dart
+::: code-group
+
+<<< @/../lib/examples/win_ui/workspace.dart#usage [Usage]
+
+<<< @/../lib/examples/win_ui/workspace.dart#implementation [Implementation]
+
+<<< @/../lib/examples/win_ui/workspace.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -36,7 +58,17 @@
 
 <flutter-preview name="winDocuments">
 
-<<< @/../lib/examples/win_ui/documents.dart
+::: code-group
+
+<<< @/../lib/examples/win_ui/documents.dart#usage [Usage]
+
+<<< @/../lib/examples/win_ui/documents.dart#status [Status bar]
+
+<<< @/../lib/examples/win_ui/documents.dart#implementation [Implementation]
+
+<<< @/../lib/examples/win_ui/documents.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -46,6 +78,14 @@
 
 <flutter-preview name="winRich">
 
-<<< @/../lib/examples/win_ui/rich.dart
+::: code-group
+
+<<< @/../lib/examples/win_ui/rich.dart#usage [Usage]
+
+<<< @/../lib/examples/win_ui/rich.dart#implementation [Implementation]
+
+<<< @/../lib/examples/win_ui/rich.dart [Full example]
+
+:::
 
 </flutter-preview>

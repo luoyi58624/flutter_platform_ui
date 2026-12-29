@@ -4,10 +4,10 @@ import 'package:material2_ui/material2_ui.dart';
 
 /// Select all with a mixed state.
 class const M2ChecksExample({super.key}) extends HookWidget {
-  static const sources = ['Mail', 'Tasks', 'Notes'];
-
   @override
   Widget build(BuildContext context) {
+    // #region usage
+    const sources = ['Mail', 'Tasks', 'Notes'];
     final selected = useState(const {'Mail'});
 
     return Column(
@@ -38,5 +38,6 @@ class const M2ChecksExample({super.key}) extends HookWidget {
           ),
       ],
     );
+    // #endregion usage
   }
 }

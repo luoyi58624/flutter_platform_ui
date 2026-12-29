@@ -6,7 +6,13 @@
 
 <flutter-preview name="baseTooltip" expanded>
 
-<<< @/../lib/examples/base_widgets/tooltip.dart
+::: code-group
+
+<<< @/../lib/examples/base_widgets/tooltip.dart#usage [Usage]
+
+<<< @/../lib/examples/base_widgets/tooltip.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -16,7 +22,15 @@
 
 <flutter-preview name="baseDropdown">
 
-<<< @/../lib/examples/base_widgets/dropdown.dart
+::: code-group
+
+<<< @/../lib/examples/base_widgets/dropdown.dart#usage [Usage]
+
+<<< @/../lib/examples/base_widgets/dropdown.dart#implementation [Implementation]
+
+<<< @/../lib/examples/base_widgets/dropdown.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -26,7 +40,15 @@
 
 <flutter-preview name="baseMenu">
 
-<<< @/../lib/examples/base_widgets/menu.dart
+::: code-group
+
+<<< @/../lib/examples/base_widgets/menu.dart#usage [Usage]
+
+<<< @/../lib/examples/base_widgets/menu.dart#commands [Commands]
+
+<<< @/../lib/examples/base_widgets/menu.dart [Full example]
+
+:::
 
 </flutter-preview>
 

@@ -9,6 +9,7 @@ class M2NavigationExample extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final index = useState(0);
 
     return M2Scaffold(
@@ -39,5 +40,6 @@ class M2NavigationExample extends HookWidget {
         ],
       ),
     );
+    // #endregion usage
   }
 }

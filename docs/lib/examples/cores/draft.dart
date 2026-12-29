@@ -8,6 +8,7 @@ import 'package:flutter_hooks/flutter_hooks.dart'
 class const DraftExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final editor = useMemoized(GlobalKey<EditableState>.new);
     final readOnly = useState(false);
 
@@ -17,41 +18,7 @@ class const DraftExample({super.key}) extends HookWidget {
         mainAxisSize: .min,
         spacing: 12,
         children: [
-          Wrap(
-            alignment: .center,
-            runSpacing: 8,
-            spacing: 6,
-            children: [
-              for (final action in ['All', 'Add', 'Clear', 'Undo', 'Redo'])
-                Button(
-                  disabled: readOnly.value && action != 'All',
-                  style: .new(
-                    padding: const .all(8),
-                    borderRadius: .circular(6),
-                    bgColor: const .new(0xffe5f6f1),
-                    color: const .new(0xff075b50),
-                    onTap: const .new(opacity: .65),
-                    onDisabled: const .new(opacity: .4),
-                  ),
-                  onTap: (_) {
-                    final state = editor.currentState!;
-                    switch (action) {
-                      case 'All':
-                        state.selectAll();
-                      case 'Add':
-                        state.insertText('See you Saturday!');
-                      case 'Clear':
-                        state.clear();
-                      case 'Undo':
-                        state.undo();
-                      case 'Redo':
-                        state.redo();
-                    }
-                  },
-                  child: action,
-                ),
-            ],
-          ),
+          DraftToolbar(editor: editor, readOnly: readOnly.value),
           Editable(
             key: editor,
             initialText: 'Picnic at the park.\nBring a camera.',
@@ -74,5 +41,52 @@ class const DraftExample({super.key}) extends HookWidget {
         ],
       ),
     );
+    // #endregion usage
   }
 }
+
+// #region implementation
+/// Keep selection available when the writing commands are disabled.
+class const DraftToolbar({
+  super.key,
+  required final GlobalKey<EditableState> editor,
+  required final bool readOnly,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Wrap(
+    alignment: .center,
+    runSpacing: 8,
+    spacing: 6,
+    children: [
+      for (final action in ['All', 'Add', 'Clear', 'Undo', 'Redo'])
+        Button(
+          disabled: readOnly && action != 'All',
+          style: .new(
+            padding: const .all(8),
+            borderRadius: .circular(6),
+            bgColor: const .new(0xffe5f6f1),
+            color: const .new(0xff075b50),
+            onTap: const .new(opacity: .65),
+            onDisabled: const .new(opacity: .4),
+          ),
+          onTap: (_) {
+            final state = editor.currentState!;
+            switch (action) {
+              case 'All':
+                state.selectAll();
+              case 'Add':
+                state.insertText('See you Saturday!');
+              case 'Clear':
+                state.clear();
+              case 'Undo':
+                state.undo();
+              case 'Redo':
+                state.redo();
+            }
+          },
+          child: action,
+        ),
+    ],
+  );
+}
+// #endregion implementation

@@ -11,6 +11,7 @@ class WinDialogsExample extends HookWidget {
   Widget build(BuildContext context) {
     final name = useState('Trip');
 
+    // #region rename
     Future<void> rename() async {
       final next = await WinDialog.prompt(
         context,
@@ -24,29 +25,18 @@ class WinDialogsExample extends HookWidget {
       );
       if (context.mounted && next != null) name.value = next.trim();
     }
+    // #endregion rename
 
+    // #region properties
     void properties() {
       WinDialog.show<bool>(
         context,
-        builder: (_) => WinPropertySheet<int>(
-          title: 'Properties',
-          height: 168,
-          tabs: [
-            .new(
-              value: 1,
-              label: 'General',
-              child: WinPropertyRow('Name', name.value),
-            ),
-            const .new(
-              value: 2,
-              label: 'Details',
-              child: WinPropertyRow('Type', 'Text'),
-            ),
-          ],
-        ),
+        builder: (_) => FileProperties(name: name.value),
       );
     }
+    // #endregion properties
 
+    // #region usage
     return Column(
       mainAxisSize: .min,
       spacing: 12,
@@ -60,5 +50,26 @@ class WinDialogsExample extends HookWidget {
         WinButton(child: 'Info', onTap: (_) => properties()),
       ],
     );
+    // #endregion usage
   }
 }
+
+// #region implementation
+/// Split the file properties into two tabs.
+class const FileProperties({super.key, required final String name})
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => WinPropertySheet<int>(
+    title: 'Properties',
+    height: 168,
+    tabs: [
+      .new(value: 1, label: 'General', child: WinPropertyRow('Name', name)),
+      const .new(
+        value: 2,
+        label: 'Details',
+        child: WinPropertyRow('Type', 'Text'),
+      ),
+    ],
+  );
+}
+// #endregion implementation

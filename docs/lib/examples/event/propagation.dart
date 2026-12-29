@@ -8,23 +8,11 @@ class PropagationExample extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final outer = useState(0);
     final inner = useState(0);
 
-    Widget action(String title) => Div(
-      style: .new(
-        bgColor: const .new(0xff0b7368),
-        color: const .new(0xffffffff),
-        padding: const .symmetric(horizontal: 14, vertical: 10),
-        borderRadius: .circular(10),
-        onTap: const .new(opacity: 0.7),
-      ),
-      event: .new(
-        cursor: SystemMouseCursors.click,
-        onTap: (_) => inner.value++,
-      ),
-      child: title,
-    );
+    void countTap() => inner.value++;
 
     return Center(
       child: Div(
@@ -45,13 +33,38 @@ class PropagationExample extends HookWidget {
               runSpacing: 8,
               alignment: .center,
               children: [
-                action('Bubble'),
-                StopPropagation(child: action('Stop')),
+                TapTarget(label: 'Bubble', onPressed: countTap),
+                StopPropagation(
+                  child: TapTarget(label: 'Stop', onPressed: countTap),
+                ),
               ],
             ),
           ],
         ),
       ),
     );
+    // #endregion usage
   }
 }
+
+// #region implementation
+/// Report the tap and let the parent decide whether to stop it.
+class const TapTarget({
+  super.key,
+  required final String label,
+  required final VoidCallback onPressed,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Div(
+    style: .new(
+      bgColor: const .new(0xff0b7368),
+      color: const .new(0xffffffff),
+      padding: const .symmetric(horizontal: 14, vertical: 10),
+      borderRadius: .circular(10),
+      onTap: const .new(opacity: 0.7),
+    ),
+    event: .new(cursor: SystemMouseCursors.click, onTap: (_) => onPressed()),
+    child: label,
+  );
+}
+// #endregion implementation

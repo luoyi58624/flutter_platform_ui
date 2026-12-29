@@ -6,7 +6,17 @@
 
 <flutter-preview name="m2Feedback">
 
-<<< @/../lib/examples/material2_ui/feedback.dart
+::: code-group
+
+<<< @/../lib/examples/material2_ui/feedback.dart#usage [Usage]
+
+<<< @/../lib/examples/material2_ui/feedback.dart#archive [Archive and undo]
+
+<<< @/../lib/examples/material2_ui/feedback.dart#implementation [Implementation]
+
+<<< @/../lib/examples/material2_ui/feedback.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -16,7 +26,15 @@
 
 <flutter-preview name="m2Dialog">
 
-<<< @/../lib/examples/material2_ui/dialog.dart
+::: code-group
+
+<<< @/../lib/examples/material2_ui/dialog.dart#usage [Usage]
+
+<<< @/../lib/examples/material2_ui/dialog.dart#implementation [Implementation]
+
+<<< @/../lib/examples/material2_ui/dialog.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -26,6 +44,14 @@
 
 <flutter-preview name="m2Overlays">
 
-<<< @/../lib/examples/material2_ui/overlays.dart
+::: code-group
+
+<<< @/../lib/examples/material2_ui/overlays.dart#usage [Usage]
+
+<<< @/../lib/examples/material2_ui/overlays.dart#implementation [Implementation]
+
+<<< @/../lib/examples/material2_ui/overlays.dart [Full example]
+
+:::
 
 </flutter-preview>

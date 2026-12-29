@@ -2,6 +2,7 @@ import 'package:core_widgets/cores.dart' show ComponentProvider, Div;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 
+// #region setup
 void main() => runApp(const CoreExample());
 
 /// Put the shared defaults above the navigator and its overlays.
@@ -28,12 +29,14 @@ class CoreExample extends StatelessWidget {
     home: Center(child: child),
   );
 }
+// #endregion setup
 
 class _Counter extends HookWidget {
   const _Counter();
 
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final count = useState(0);
 
     return Div(
@@ -47,5 +50,6 @@ class _Counter extends HookWidget {
       event: .new(onTap: (_) => count.value++),
       child: 'Clicks: ${count.value}',
     );
+    // #endregion usage
   }
 }

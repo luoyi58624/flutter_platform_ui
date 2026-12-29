@@ -43,6 +43,7 @@ class const ScrollTable({super.key}) extends HookWidget {
             Jump(label: 'ID 500', run: () => controller.scrollTo(500)),
           ],
         ),
+        // #region usage
         Table(
           controller: controller,
           style: const .new(
@@ -52,6 +53,7 @@ class const ScrollTable({super.key}) extends HookWidget {
             table: .new(bgColor: .new(0xffffffff), color: .new(0xff25364a)),
           ),
         ),
+        // #endregion usage
       ],
     );
   }

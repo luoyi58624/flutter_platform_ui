@@ -14,11 +14,14 @@ class const WinCommandsExample({super.key}) extends HookWidget {
       mainAxisSize: .min,
       spacing: 14,
       children: [
+        // #region toggle
         WinSwitch(
           label: 'Compact',
           value: narrow.value,
           onChanged: (v) => narrow.value = v,
         ),
+        // #endregion toggle
+        // #region usage
         SizedBox(
           width: narrow.value ? 100 : 228,
           child: WinCommandBar(
@@ -41,6 +44,7 @@ class const WinCommandsExample({super.key}) extends HookWidget {
             ],
           ),
         ),
+        // #endregion usage
         Text(last.value),
       ],
     );

@@ -6,7 +6,17 @@
 
 <flutter-preview name="winAppointment" expanded>
 
-<<< @/../lib/examples/win_ui/appointment.dart
+::: code-group
+
+<<< @/../lib/examples/win_ui/appointment.dart#usage [Usage]
+
+<<< @/../lib/examples/win_ui/appointment.dart#date [Date]
+
+<<< @/../lib/examples/win_ui/appointment.dart#time [Time]
+
+<<< @/../lib/examples/win_ui/appointment.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -16,7 +26,13 @@
 
 <flutter-preview name="winRange">
 
-<<< @/../lib/examples/win_ui/range.dart
+::: code-group
+
+<<< @/../lib/examples/win_ui/range.dart#usage [Usage]
+
+<<< @/../lib/examples/win_ui/range.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -26,7 +42,15 @@
 
 <flutter-preview name="winColor">
 
-<<< @/../lib/examples/win_ui/color.dart
+::: code-group
+
+<<< @/../lib/examples/win_ui/color.dart#usage [Usage]
+
+<<< @/../lib/examples/win_ui/color.dart#implementation [Implementation]
+
+<<< @/../lib/examples/win_ui/color.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -36,6 +60,14 @@
 
 <flutter-preview name="winSpectrum">
 
-<<< @/../lib/examples/win_ui/spectrum.dart
+::: code-group
+
+<<< @/../lib/examples/win_ui/spectrum.dart#usage [Usage]
+
+<<< @/../lib/examples/win_ui/spectrum.dart#color [Hex value]
+
+<<< @/../lib/examples/win_ui/spectrum.dart [Full example]
+
+:::
 
 </flutter-preview>

@@ -6,7 +6,13 @@
 
 <flutter-preview name="baseInput" expanded>
 
-<<< @/../lib/examples/base_widgets/input.dart
+::: code-group
+
+<<< @/../lib/examples/base_widgets/input.dart#usage [Usage]
+
+<<< @/../lib/examples/base_widgets/input.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -16,7 +22,15 @@
 
 <flutter-preview name="baseTextarea">
 
-<<< @/../lib/examples/base_widgets/textarea.dart
+::: code-group
+
+<<< @/../lib/examples/base_widgets/textarea.dart#usage [Usage]
+
+<<< @/../lib/examples/base_widgets/textarea.dart#implementation [Implementation]
+
+<<< @/../lib/examples/base_widgets/textarea.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -26,7 +40,15 @@
 
 <flutter-preview name="baseNumber">
 
-<<< @/../lib/examples/base_widgets/number.dart
+::: code-group
+
+<<< @/../lib/examples/base_widgets/number.dart#usage [Usage]
+
+<<< @/../lib/examples/base_widgets/number.dart#implementation [Implementation]
+
+<<< @/../lib/examples/base_widgets/number.dart [Full example]
+
+:::
 
 </flutter-preview>
 

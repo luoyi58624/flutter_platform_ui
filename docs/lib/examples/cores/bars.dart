@@ -8,27 +8,16 @@ import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 class const ScrollBarsExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final mode = useState('Always');
 
     return Column(
       mainAxisSize: .min,
       spacing: 14,
       children: [
-        Wrap(
-          spacing: 6,
-          children: [
-            for (final label in ['Always', 'Static', 'Hide'])
-              Button(
-                style: .new(
-                  padding: const .symmetric(horizontal: 12, vertical: 8),
-                  borderRadius: .circular(8),
-                  bgColor: .new(label == mode.value ? 0xff087565 : 0xffeaf1ef),
-                  color: .new(label == mode.value ? 0xffffffff : 0xff28534c),
-                ),
-                onTap: (_) => mode.value = label,
-                child: label,
-              ),
-          ],
+        ScrollbarPicker(
+          value: mode.value,
+          onChanged: (next) => mode.value = next,
         ),
         SizedBox(
           height: 172,
@@ -44,23 +33,55 @@ class const ScrollBarsExample({super.key}) extends HookWidget {
                     dragColor: const .new(0xff5541ac),
                     trackColor: const .new(0x19087565),
                   ),
-            children: [
-              for (var i = 0; i < 24; i++)
-                Div(
-                  style: .new(
-                    height: 36,
-                    padding: const .symmetric(horizontal: 12),
-                    alignment: .centerLeft,
-                    bgColor: .new(i.isEven ? 0xffeef6f4 : 0xfff7fbfa),
-                    color: const .new(0xff214f48),
-                  ),
-                  child:
-                      '${i.toString().padLeft(2, '0')}:00    ${i < 8 ? 'Night' : 'Day'}',
-                ),
-            ],
+            children: [for (var i = 0; i < 24; i++) HourRow(hour: i)],
           ),
         ),
       ],
     );
+    // #endregion usage
   }
 }
+
+// #region implementation
+/// Switch the scrollbar mode without replacing the scroll view.
+class const ScrollbarPicker({
+  super.key,
+  required final String value,
+  required final ValueChanged<String> onChanged,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: 6,
+    children: [
+      for (final label in ['Always', 'Static', 'Hide'])
+        Button(
+          style: .new(
+            padding: const .symmetric(horizontal: 12, vertical: 8),
+            borderRadius: .circular(8),
+            bgColor: .new(label == value ? 0xff087565 : 0xffeaf1ef),
+            color: .new(label == value ? 0xffffffff : 0xff28534c),
+          ),
+          onTap: (_) => onChanged(label),
+          child: label,
+        ),
+    ],
+  );
+}
+
+/// Render one hour with alternating row colors.
+class const HourRow({super.key, required final int hour})
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Div(
+    style: .new(
+      height: 36,
+      padding: const .symmetric(horizontal: 12),
+      alignment: .centerLeft,
+      bgColor: .new(hour.isEven ? 0xffeef6f4 : 0xfff7fbfa),
+      color: const .new(0xff214f48),
+    ),
+    child:
+        '${hour.toString().padLeft(2, '0')}:00    ${hour < 8 ? 'Night' : 'Day'}',
+  );
+}
+// #endregion implementation

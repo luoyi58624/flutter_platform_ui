@@ -1,7 +1,7 @@
 import 'package:core_widgets/cores.dart' show Div, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_hooks/flutter_hooks.dart'
-    show HookBuilder, HookWidget, useListenable, useState;
+    show HookWidget, useListenable, useState;
 
 /// Read each animation frame in the label, not the parent.
 class ElementExample extends HookWidget {
@@ -9,6 +9,7 @@ class ElementExample extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final expanded = useState(false);
 
     return Center(
@@ -26,23 +27,28 @@ class ElementExample extends HookWidget {
           ],
         ),
         event: .new(onTap: (_) => expanded.value = !expanded.value),
-        // #region read
-        child: HookBuilder(
-          builder: (context) {
-            // This context is below the target Div.
-            final node = Div.of(context).element;
-            useListenable(node.styleChanges);
-            // For percentages or auto, read boxSize after layout.
-            final current = node.currentStyle.box.width!.pxPart.round();
-            final target = node.targetStyle.box.width!.pxPart.round();
-            return Text(
-              '$current → $target',
-              style: const .new(fontSize: 14, color: .new(0xffffffff)),
-            );
-          },
-        ),
-        // #endregion read
+        child: const FrameWidth(),
       ),
+    );
+    // #endregion usage
+  }
+}
+
+// #region implementation
+/// Only the readout listens to every animation frame.
+class const FrameWidth({super.key}) extends HookWidget {
+  @override
+  Widget build(BuildContext context) {
+    // This context is below the target Div.
+    final node = Div.of(context).element;
+    useListenable(node.styleChanges);
+    // For percentages or auto, read boxSize after layout.
+    final current = node.currentStyle.box.width!.pxPart.round();
+    final target = node.targetStyle.box.width!.pxPart.round();
+    return Text(
+      '$current → $target',
+      style: const .new(fontSize: 14, color: .new(0xffffffff)),
     );
   }
 }
+// #endregion implementation

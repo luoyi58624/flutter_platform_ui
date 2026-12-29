@@ -8,6 +8,7 @@ import 'package:win_ui/win_ui.dart';
 class const WinZoomExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final zoom = useMemoized(GlobalKey<WinZoomViewState>.new);
     final wide = useState(false);
 
@@ -34,20 +35,29 @@ class const WinZoomExample({super.key}) extends HookWidget {
             ),
           ),
         ),
-        Wrap(
-          spacing: 8,
-          children: [
-            WinButton(
-              onTap: (_) => zoom.currentState!.zoomTo(2),
-              child: '200%',
-            ),
-            WinButton(
-              onTap: (_) => zoom.currentState!.reset(),
-              child: const Text('Fit'),
-            ),
-          ],
-        ),
+        ZoomActions(zoom: zoom),
       ],
     );
+    // #endregion usage
   }
 }
+
+// #region implementation
+/// Drive the same viewport from external buttons.
+class const ZoomActions({
+  super.key,
+  required final GlobalKey<WinZoomViewState> zoom,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: 8,
+    children: [
+      WinButton(onTap: (_) => zoom.currentState!.zoomTo(2), child: '200%'),
+      WinButton(
+        onTap: (_) => zoom.currentState!.reset(),
+        child: const Text('Fit'),
+      ),
+    ],
+  );
+}
+// #endregion implementation

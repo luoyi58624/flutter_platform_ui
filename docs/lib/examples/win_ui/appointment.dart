@@ -15,15 +15,18 @@ class WinAppointmentExample extends HookWidget {
       mainAxisSize: .min,
       spacing: 12,
       children: [
+        // #region usage
         WinCalendar(
           value: day.value,
           rowHeight: 30,
           onChanged: (v) => day.value = v,
         ),
+        // #endregion usage
         Wrap(
           spacing: 8,
           runSpacing: 8,
           children: [
+            // #region date
             WinDatePicker(
               value: day.value,
               confirmText: 'OK',
@@ -34,6 +37,8 @@ class WinAppointmentExample extends HookWidget {
                 if (v != null) day.value = v;
               },
             ),
+            // #endregion date
+            // #region time
             WinTimePicker(
               value: time.value,
               confirmText: 'OK',
@@ -45,6 +50,7 @@ class WinAppointmentExample extends HookWidget {
                 if (v != null) time.value = v;
               },
             ),
+            // #endregion time
           ],
         ),
       ],

@@ -25,6 +25,15 @@ export default withElDocs(defineConfig({
   description: '按包试用核心视图、无样式控件、Material 2 和 Windows 组件，查看对应的 Flutter 示例源码。',
   markdown: {
     theme: 'one-dark-pro',
+    codeTransformers: [{
+      name: 'docs:hide-dart-regions',
+      // VitePress removes markers from excerpts, but not from the full file.
+      preprocess(code, options) {
+        if (options.lang === 'dart') {
+          return code.replace(/^[ \t]*\/\/ #(?:end)?region [\w-]+[ \t]*(?:\r?\n|$)/gm, '')
+        }
+      },
+    }],
   },
   themeConfig: {
     nav,

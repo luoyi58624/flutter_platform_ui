@@ -7,6 +7,7 @@ import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 class const BaseInputExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final name = useState('');
 
     return SizedBox(
@@ -22,5 +23,6 @@ class const BaseInputExample({super.key}) extends HookWidget {
         ],
       ),
     );
+    // #endregion usage
   }
 }

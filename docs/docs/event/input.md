@@ -8,7 +8,7 @@
 
 ::: code-group
 
-```dart [Counters]
+```dart [Usage]
 HookBuilder(
   builder: (_) {
     final taps = useState(0);
@@ -89,6 +89,8 @@ HookBuilder(
 
 ::: code-group
 
+<<< @/../lib/examples/event/propagation.dart#usage [Usage]
+
 ```dart [Favorite]
 Div(
   event: .new(onTap: (_) => openCard()),
@@ -100,6 +102,8 @@ Div(
   ),
 )
 ```
+
+<<< @/../lib/examples/event/propagation.dart#implementation [Implementation]
 
 <<< @/../lib/examples/event/propagation.dart [Full example]
 

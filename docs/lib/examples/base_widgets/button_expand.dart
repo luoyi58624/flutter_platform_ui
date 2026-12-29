@@ -7,6 +7,7 @@ import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 class const BaseButtonExpandExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final open = useState(false);
 
     return SizedBox(
@@ -14,28 +15,10 @@ class const BaseButtonExpandExample({super.key}) extends HookWidget {
       child: Column(
         mainAxisSize: .min,
         children: [
-          Button(
-            block: true,
+          DisclosureButton(
+            label: 'Trip details',
             expanded: open.value,
-            semanticLabel: 'Trip details',
-            event: .new(onTap: (_) => open.value = !open.value),
-            style: .new(
-              padding: const .all(12),
-              bgColor: const .new(0xffedf1ff),
-              color: const .new(0xff30407b),
-              borderRadius: .circular(10),
-              onSelected: const .new(
-                bgColor: .new(0xff3c4794),
-                color: .new(0xffffffff),
-              ),
-            ),
-            child: Row(
-              mainAxisAlignment: .spaceBetween,
-              children: [
-                const Div(child: 'Trip details'),
-                Div(child: open.value ? '-' : '+'),
-              ],
-            ),
+            onPressed: () => open.value = !open.value,
           ),
           if (open.value)
             const Div(
@@ -45,5 +28,41 @@ class const BaseButtonExpandExample({super.key}) extends HookWidget {
         ],
       ),
     );
+    // #endregion usage
   }
 }
+
+// #region implementation
+/// Use the same expanded state for the arrow, style and semantics.
+class const DisclosureButton({
+  super.key,
+  required final String label,
+  required final bool expanded,
+  required final VoidCallback onPressed,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Button(
+    block: true,
+    expanded: expanded,
+    semanticLabel: label,
+    event: .new(onTap: (_) => onPressed()),
+    style: .new(
+      padding: const .all(12),
+      bgColor: const .new(0xffedf1ff),
+      color: const .new(0xff30407b),
+      borderRadius: .circular(10),
+      onSelected: const .new(
+        bgColor: .new(0xff3c4794),
+        color: .new(0xffffffff),
+      ),
+    ),
+    child: Row(
+      mainAxisAlignment: .spaceBetween,
+      children: [
+        Div(child: label),
+        Div(child: expanded ? '-' : '+'),
+      ],
+    ),
+  );
+}
+// #endregion implementation

@@ -7,6 +7,7 @@ import 'package:material2_ui/material2_ui.dart';
 class const M2VariantsExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final type = useState<ThemeType>(.primary);
     final status = useState('Pick an action');
 
@@ -14,19 +15,9 @@ class const M2VariantsExample({super.key}) extends HookWidget {
       mainAxisSize: .min,
       spacing: 12,
       children: [
-        Wrap(
-          spacing: 8,
-          runSpacing: 6,
-          alignment: .center,
-          children: [
-            for (final color in ThemeType.types)
-              M2Tag(
-                label: color.name,
-                type: color,
-                variant: color == type.value ? .flat : .outline,
-                onPressed: () => type.value = color,
-              ),
-          ],
+        ColorTags(
+          selected: type.value,
+          onChanged: (color) => type.value = color,
         ),
         Wrap(
           alignment: .center,
@@ -46,5 +37,31 @@ class const M2VariantsExample({super.key}) extends HookWidget {
         Text(status.value),
       ],
     );
+    // #endregion usage
   }
 }
+
+// #region implementation
+/// Compare the available semantic colors with one selected tag.
+class const ColorTags({
+  super.key,
+  required final ThemeType selected,
+  required final ValueChanged<ThemeType> onChanged,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: 8,
+    runSpacing: 6,
+    alignment: .center,
+    children: [
+      for (final color in ThemeType.types)
+        M2Tag(
+          label: color.name,
+          type: color,
+          variant: color == selected ? .flat : .outline,
+          onPressed: () => onChanged(color),
+        ),
+    ],
+  );
+}
+// #endregion implementation

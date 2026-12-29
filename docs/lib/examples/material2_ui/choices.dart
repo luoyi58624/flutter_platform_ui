@@ -17,6 +17,7 @@ class M2ChoicesExample extends HookWidget {
       mainAxisSize: .min,
       spacing: 12,
       children: [
+        // #region usage
         M2GroupBox(
           title: 'Join',
           child: M2RadioGroup<String>(
@@ -32,6 +33,8 @@ class M2ChoicesExample extends HookWidget {
             ),
           ),
         ),
+        // #endregion usage
+        // #region checks
         M2CheckboxGroup<String>(
           value: topics.value,
           onChanged: (v) => topics.value = v,
@@ -42,6 +45,8 @@ class M2ChoicesExample extends HookWidget {
             ],
           ),
         ),
+        // #endregion checks
+        // #region tags
         M2TagGroup<String>(
           value: days.value,
           max: 2,
@@ -55,6 +60,7 @@ class M2ChoicesExample extends HookWidget {
             ],
           ),
         ),
+        // #endregion tags
         Text(
           [mode.value, ...topics.value, ...days.value].join(' · '),
           style: const .new(textAlign: .center),

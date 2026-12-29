@@ -9,6 +9,7 @@ class WinDetailsExample extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final files = useMemoized(
       () => TableController(
         rowKey: 'id',
@@ -27,5 +28,6 @@ class WinDetailsExample extends HookWidget {
     useEffect(() => files.dispose, [files]);
 
     return WinDetailsView(controller: files);
+    // #endregion usage
   }
 }

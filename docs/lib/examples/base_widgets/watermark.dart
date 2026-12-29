@@ -7,6 +7,7 @@ import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 class const BaseWatermarkExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final draft = useState(true);
 
     return Watermark(
@@ -15,15 +16,7 @@ class const BaseWatermarkExample({super.key}) extends HookWidget {
       gap: const .new(32, 26),
       color: const .new(0x30074270),
       fontSize: 13,
-      child: Div(
-        style: .new(
-          width: 342,
-          height: 170,
-          borderRadius: .circular(12),
-          bgColor: const .new(0xffedf3fa),
-          color: const .new(0xff23426a),
-          alignment: .center,
-        ),
+      child: DocumentPanel(
         child: Button(
           style: const .new(padding: .all(14), bgColor: .new(0xffffffff)),
           onTap: (_) => draft.value = !draft.value,
@@ -31,5 +24,25 @@ class const BaseWatermarkExample({super.key}) extends HookWidget {
         ),
       ),
     );
+    // #endregion usage
   }
 }
+
+// #region implementation
+/// A document surface that leaves the overlaid content interactive.
+class const DocumentPanel({super.key, required final Widget child})
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Div(
+    style: .new(
+      width: 342,
+      height: 170,
+      borderRadius: .circular(12),
+      bgColor: const .new(0xffedf3fa),
+      color: const .new(0xff23426a),
+      alignment: .center,
+    ),
+    child: child,
+  );
+}
+// #endregion implementation

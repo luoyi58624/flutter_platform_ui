@@ -6,9 +6,11 @@
 
 ::: code-group
 
-<<< @/../lib/examples/scroll/editor.dart [Editor]
+<<< @/../lib/examples/scroll/editor.dart#usage [Usage]
 
 <<< @/../lib/examples/picker.dart [Picker]
+
+<<< @/../lib/examples/scroll/editor.dart [Full example]
 
 :::
 
@@ -20,14 +22,29 @@ Long 关闭 `softWrap`，适合日志和代码；Wrap 按可用宽度折行。
 
 ## 两条轴独立控制 {#drivers}
 
-点 Line start 只重置横向位置。
+点 Line start 回到行首，纵向位置保持不变。
 
-```dart
+::: code-group
+
+```dart [Usage]
+SizedBox(
+  height: 208,
+  child: LogEditor(
+    text: [
+      for (var i = 1; i <= 100; i++)
+        'Line $i: Build complete. Review the output before publishing.',
+    ].join('\n'),
+  ),
+)
+```
+
+```dart [Implementation]
 import 'package:core_widgets/cores.dart' show Div, Editable, ScrollDriver;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_hooks/flutter_hooks.dart'
     show HookWidget, useEffect, useMemoized;
 
+/// Scroll long lines without losing the vertical reading position.
 class const LogEditor({super.key, required final String text})
     extends HookWidget {
   @override
@@ -56,5 +73,7 @@ class const LogEditor({super.key, required final String text})
   }
 }
 ```
+
+:::
 
 [选区、替换与撤销](../core_widgets/editable)

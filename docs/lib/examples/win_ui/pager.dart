@@ -7,6 +7,7 @@ import 'package:win_ui/win_ui.dart';
 class const WinPagerExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final page = useState(0);
 
     void select(int next) => page.value = next;
@@ -23,15 +24,7 @@ class const WinPagerExample({super.key}) extends HookWidget {
               itemCount: 9,
               selectedIndex: page.value,
               onChanged: select,
-              itemBuilder: (_, i) => Div(
-                style: .new(
-                  alignment: .center,
-                  fontSize: 24,
-                  bgColor: .new([0xffdce9fd, 0xffd3ede6, 0xfffae9d9][i % 3]),
-                  color: const .new(0xff213961),
-                ),
-                child: 'Slide ${i + 1}',
-              ),
+              itemBuilder: (_, i) => PageSlide(index: i),
             ),
           ),
           WinPipsPager(
@@ -49,5 +42,23 @@ class const WinPagerExample({super.key}) extends HookWidget {
         ],
       ),
     );
+    // #endregion usage
   }
 }
+
+// #region implementation
+/// Draw one slide using the page index.
+class const PageSlide({super.key, required final int index})
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Div(
+    style: .new(
+      alignment: .center,
+      fontSize: 24,
+      bgColor: .new([0xffdce9fd, 0xffd3ede6, 0xfffae9d9][index % 3]),
+      color: const .new(0xff213961),
+    ),
+    child: 'Slide ${index + 1}',
+  );
+}
+// #endregion implementation

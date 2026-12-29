@@ -6,7 +6,15 @@
 
 <flutter-preview name="popupAnchor" expanded>
 
-<<< @/../lib/examples/cores/anchor.dart
+::: code-group
+
+<<< @/../lib/examples/cores/anchor.dart#usage [Usage]
+
+<<< @/../lib/examples/cores/anchor.dart#implementation [Implementation]
+
+<<< @/../lib/examples/cores/anchor.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -16,7 +24,15 @@
 
 <flutter-preview name="popupPointer">
 
-<<< @/../lib/examples/cores/pointer.dart
+::: code-group
+
+<<< @/../lib/examples/cores/pointer.dart#usage [Usage]
+
+<<< @/../lib/examples/cores/pointer.dart#implementation [Implementation]
+
+<<< @/../lib/examples/cores/pointer.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -26,7 +42,15 @@
 
 <flutter-preview name="popupDirections">
 
-<<< @/../lib/examples/cores/directions.dart
+::: code-group
+
+<<< @/../lib/examples/cores/directions.dart#usage [Usage]
+
+<<< @/../lib/examples/cores/directions.dart#implementation [Implementation]
+
+<<< @/../lib/examples/cores/directions.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -36,7 +60,15 @@
 
 <flutter-preview name="popupManual">
 
-<<< @/../lib/examples/cores/manual.dart
+::: code-group
+
+<<< @/../lib/examples/cores/manual.dart#usage [Usage]
+
+<<< @/../lib/examples/cores/manual.dart#implementation [Implementation]
+
+<<< @/../lib/examples/cores/manual.dart [Full example]
+
+:::
 
 </flutter-preview>
 

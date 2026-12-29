@@ -11,36 +11,16 @@ class RelayExample extends HookWidget {
     final inner = useState<double>(0);
     final outer = useState<double>(0);
 
+    // #region delta
     double advance(DragEventDetails e, double value) {
       final wanted = e
           .remainingPrimaryDelta(.horizontal)
           .clamp(-value, 100 - value);
       return value + e.consumePrimaryDelta(.horizontal, wanted);
     }
+    // #endregion delta
 
-    Widget meter(String title, double value, Color color) => Row(
-      mainAxisSize: .min,
-      children: [
-        Div(style: const .new(width: 48), child: title),
-        SizedBox(
-          width: 100,
-          child: Div(
-            style: const .new(
-              bgColor: .new(0x16000000),
-              alignment: .centerLeft,
-            ),
-            child: Div(
-              style: .new(width: value, height: 8, bgColor: color),
-            ),
-          ),
-        ),
-        Div(
-          style: const .new(width: 42, textAlign: .end),
-          child: value.round(),
-        ),
-      ],
-    );
-
+    // #region usage
     return Center(
       child: Div(
         event: .new(
@@ -63,13 +43,53 @@ class RelayExample extends HookWidget {
             children: [
               const Div(child: '<   Drag sideways   >'),
               const SizedBox(height: 16),
-              meter('Inner', inner.value, const .new(0xff087568)),
+              Meter(
+                title: 'Inner',
+                value: inner.value,
+                color: const .new(0xff087568),
+              ),
               const SizedBox(height: 8),
-              meter('Outer', outer.value, const .new(0xff6952c4)),
+              Meter(
+                title: 'Outer',
+                value: outer.value,
+                color: const .new(0xff6952c4),
+              ),
             ],
           ),
         ),
       ),
     );
+    // #endregion usage
   }
 }
+
+// #region implementation
+/// Show how much of the horizontal drag each level consumed.
+class const Meter({
+  super.key,
+  required final String title,
+  required final double value,
+  required final Color color,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: .min,
+    children: [
+      Div(style: const .new(width: 48), child: title),
+      SizedBox(
+        width: 100,
+        child: Div(
+          style: const .new(bgColor: .new(0x16000000), alignment: .centerLeft),
+          child: Div(
+            style: .new(width: value, height: 8, bgColor: color),
+          ),
+        ),
+      ),
+      Div(
+        style: const .new(width: 42, textAlign: .end),
+        child: value.round(),
+      ),
+    ],
+  );
+}
+// #endregion implementation

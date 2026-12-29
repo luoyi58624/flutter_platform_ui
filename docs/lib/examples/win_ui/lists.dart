@@ -5,19 +5,23 @@ import 'package:win_ui/win_ui.dart';
 
 /// Share a selection across list and grid views.
 class const WinListsExample({super.key}) extends HookWidget {
+  // #region options
   static const options = <SelectOption<String>>[
     .new(value: 'Blue'),
     .new(value: 'Green'),
     .new(value: 'Red'),
     .new(value: 'Gold'),
   ];
+  // #endregion options
 
   @override
   Widget build(BuildContext context) {
+    // #region selection
     final selected = useState<Set<String>>(const {'Blue'});
     final grid = useState(false);
 
     void change(Set<String> values) => selected.value = values;
+    // #endregion selection
 
     return Column(
       mainAxisSize: .min,
@@ -28,6 +32,7 @@ class const WinListsExample({super.key}) extends HookWidget {
           value: grid.value,
           onChanged: (v) => grid.value = v,
         ),
+        // #region usage
         SizedBox(
           height: 152,
           child: grid.value
@@ -47,6 +52,7 @@ class const WinListsExample({super.key}) extends HookWidget {
                   mode: .checked,
                 ),
         ),
+        // #endregion usage
         Text('Selected: ${selected.value.length}'),
       ],
     );

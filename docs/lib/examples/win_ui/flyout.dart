@@ -13,6 +13,7 @@ class const WinFlyoutExample({super.key}) extends HookWidget {
       mainAxisSize: .min,
       spacing: 14,
       children: [
+        // #region usage
         WinFlyout(
           width: 196,
           showTail: true,
@@ -34,6 +35,8 @@ class const WinFlyoutExample({super.key}) extends HookWidget {
             ],
           ),
         ),
+        // #endregion usage
+        // #region tip
         WinTeachingTip(
           title: 'Cloud backup',
           message: 'Sync a copy after each edit.',
@@ -41,6 +44,7 @@ class const WinFlyoutExample({super.key}) extends HookWidget {
           trigger: (_, f) =>
               WinHyperlink('How does it work?', onPressed: f.toggle),
         ),
+        // #endregion tip
         Text(sync.value ? 'Connected' : 'Offline'),
       ],
     );

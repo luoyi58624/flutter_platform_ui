@@ -8,7 +8,7 @@
 
 ::: code-group
 
-```dart [Layers]
+```dart [Usage]
 const Style(
   border: .all(
     borderColor: .new(0xff5664ad),
@@ -29,9 +29,9 @@ const Style(
 )
 ```
 
-<<< @/../lib/examples/div/paint.dart [Full example]
-
 <<< @/../lib/examples/picker.dart [Picker]
+
+<<< @/../lib/examples/div/paint.dart [Full example]
 
 :::
 
@@ -45,7 +45,7 @@ const Style(
 
 ::: code-group
 
-```dart [Night]
+```dart [Usage]
 ThemeModeProvider(
   data: const .new(brightness: .dark),
   child: const Div(
@@ -62,9 +62,9 @@ ThemeModeProvider(
 )
 ```
 
-<<< @/../lib/examples/div/theme.dart [Full example]
-
 <<< @/../lib/examples/picker.dart [Picker]
+
+<<< @/../lib/examples/div/theme.dart [Full example]
 
 :::
 
@@ -89,9 +89,9 @@ BreakpointProvider.container(
 )
 ```
 
-<<< @/../lib/examples/div/breakpoint.dart [Full example]
-
 <<< @/../lib/examples/picker.dart [Picker]
+
+<<< @/../lib/examples/div/breakpoint.dart [Full example]
 
 :::
 
@@ -123,9 +123,9 @@ Div(
 )
 ```
 
-<<< @/../lib/examples/div/progress.dart [Full example]
-
 <<< @/../lib/examples/picker.dart [Picker]
+
+<<< @/../lib/examples/div/progress.dart [Full example]
 
 :::
 
@@ -137,7 +137,15 @@ Div(
 
 <flutter-preview name="divPresence">
 
-<<< @/../lib/examples/cores/presence.dart
+::: code-group
+
+<<< @/../lib/examples/cores/presence.dart#usage [Usage]
+
+<<< @/../lib/examples/cores/presence.dart#implementation [Implementation]
+
+<<< @/../lib/examples/cores/presence.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -149,16 +157,16 @@ Div(
 
 ::: code-group
 
-```dart [Left]
+```dart [Usage]
 Style(
   transform: .rotate(-0.23),
   transformOrigin: .centerLeft,
 )
 ```
 
-<<< @/../lib/examples/div/transform.dart [Full example]
-
 <<< @/../lib/examples/picker.dart [Picker]
+
+<<< @/../lib/examples/div/transform.dart [Full example]
 
 :::
 

@@ -8,6 +8,10 @@
 
 ::: code-group
 
+<<< @/../lib/examples/host.dart#demo [Usage]
+
+<<< @/../lib/examples/host.dart#host [Implementation]
+
 ```dart [Position]
 HookBuilder(
   builder: (_) {
@@ -25,10 +29,6 @@ HookBuilder(
   },
 )
 ```
-
-<<< @/../lib/examples/host.dart#demo [Coordinates]
-
-<<< @/../lib/examples/host.dart#host [RenderBox]
 
 <<< @/../lib/examples/host.dart [Full example]
 

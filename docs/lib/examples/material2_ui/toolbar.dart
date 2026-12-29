@@ -15,6 +15,7 @@ class M2ToolbarExample extends HookWidget {
       mainAxisSize: .min,
       spacing: 16,
       children: [
+        // #region usage
         M2FloatingToolbar(
           items: [
             .new(
@@ -29,6 +30,8 @@ class M2ToolbarExample extends HookWidget {
             ),
           ],
         ),
+        // #endregion usage
+        // #region panel
         M2Dropdown(
           builder: (context) => M2Card(
             child: M2ListTile(
@@ -44,6 +47,7 @@ class M2ToolbarExample extends HookWidget {
             style: .new(fontSize: size.value.toDouble()),
           ),
         ),
+        // #endregion panel
       ],
     );
   }

@@ -8,6 +8,7 @@ import 'package:flutter_hooks/flutter_hooks.dart'
 class const InlineExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final editor = useMemoized(GlobalKey<EditableState>.new);
     final render = useState(true);
 
@@ -22,17 +23,7 @@ class const InlineExample({super.key}) extends HookWidget {
           maxLine: 3,
           style: const .new(padding: .all(10), lineHeight: 1.8),
           inlineRules: render.value
-              ? {
-                  RegExp(r'@[a-zA-Z]+'): (_, match) => Div(
-                    style: .new(
-                      padding: const .symmetric(horizontal: 5),
-                      borderRadius: .circular(5),
-                      bgColor: const .new(0xffe9e4ff),
-                      color: const .new(0xff5438a0),
-                    ),
-                    child: match[0],
-                  ),
-                }
+              ? {RegExp(r'@[a-zA-Z]+'): (_, match) => Mention(name: match[0]!)}
               : null,
         ),
         Wrap(
@@ -50,5 +41,23 @@ class const InlineExample({super.key}) extends HookWidget {
         ),
       ],
     );
+    // #endregion usage
   }
 }
+
+// #region implementation
+/// Decorate a matched name without changing its source text.
+class const Mention({super.key, required final String name})
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Div(
+    style: .new(
+      padding: const .symmetric(horizontal: 5),
+      borderRadius: .circular(5),
+      bgColor: const .new(0xffe9e4ff),
+      color: const .new(0xff5438a0),
+    ),
+    child: name,
+  );
+}
+// #endregion implementation

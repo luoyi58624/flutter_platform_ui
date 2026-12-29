@@ -1,13 +1,7 @@
 import 'package:core_widgets/cores.dart' show Text;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_hooks/flutter_hooks.dart'
-    show
-        HookBuilder,
-        useListenableSelector,
-        HookWidget,
-        useEffect,
-        useMemoized,
-        useState;
+    show HookWidget, useEffect, useListenableSelector, useMemoized, useState;
 import 'package:win_ui/win_ui.dart';
 
 /// Browse folders in a split view.
@@ -16,6 +10,7 @@ class WinFilesExample extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    // #region controller
     final width = useState<double>(144);
     final tree = useMemoized(
       () => TreeController(
@@ -34,7 +29,9 @@ class WinFilesExample extends HookWidget {
       ),
     );
     useEffect(() => tree.dispose, [tree]);
+    // #endregion controller
 
+    // #region usage
     return WinSplitView(
       extent: width.value,
       minimum: 84,
@@ -42,32 +39,37 @@ class WinFilesExample extends HookWidget {
       resetExtent: 144,
       onChanged: (v) => width.value = v,
       pane: WinTree(controller: tree),
-      child: HookBuilder(
-        builder: (_) {
-          final folder = useListenableSelector(
-            tree,
-            () => tree.selectedKey ?? 'Docs',
-          );
-          return Column(
-            children: [
-              WinBreadcrumb(
-                items: [
-                  .new(
-                    label: 'Docs',
-                    onPressed: () => tree.selectedKey = 'Docs',
-                  ),
-                  if (folder != 'Docs')
-                    .new(
-                      label: '$folder',
-                      onPressed: () => tree.selectedKey = folder,
-                    ),
-                ],
+      child: FolderPath(tree: tree),
+    );
+    // #endregion usage
+  }
+}
+
+// #region implementation
+/// Rebuild only the path and content when selection changes.
+class const FolderPath({super.key, required final TreeController tree})
+    extends HookWidget {
+  @override
+  Widget build(BuildContext context) {
+    final folder = useListenableSelector(
+      tree,
+      () => tree.selectedKey ?? 'Docs',
+    );
+    return Column(
+      children: [
+        WinBreadcrumb(
+          items: [
+            .new(label: 'Docs', onPressed: () => tree.selectedKey = 'Docs'),
+            if (folder != 'Docs')
+              .new(
+                label: '$folder',
+                onPressed: () => tree.selectedKey = folder,
               ),
-              Expanded(child: Center(child: Text('Folder: $folder'))),
-            ],
-          );
-        },
-      ),
+          ],
+        ),
+        Expanded(child: Center(child: Text('Folder: $folder'))),
+      ],
     );
   }
 }
+// #endregion implementation

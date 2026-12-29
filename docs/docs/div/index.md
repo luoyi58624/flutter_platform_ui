@@ -8,7 +8,7 @@
 
 ::: code-group
 
-```dart [Rectangle]
+```dart [Usage]
 import 'package:core_widgets/cores.dart' show Div;
 
 const rectangle = Div(
@@ -69,11 +69,15 @@ final rectangle = Div(
 
 ::: code-group
 
-<<< @/../lib/examples/div/button.dart#solid{7-8} [Solid]
+<<< @/../lib/examples/div/button.dart#usage [Usage]
 
-<<< @/../lib/examples/div/button.dart#outlined{7-8} [Outline]
+<<< @/../lib/examples/div/button.dart#implementation [Implementation]
 
-<<< @/../lib/examples/div/button.dart#text{6} [Text]
+<<< @/../lib/examples/div/button.dart#solid [Solid]
+
+<<< @/../lib/examples/div/button.dart#outlined [Outline]
+
+<<< @/../lib/examples/div/button.dart#text [Text]
 
 <<< @/../lib/examples/div/button.dart [Full example]
 
@@ -89,7 +93,7 @@ final rectangle = Div(
 
 ::: code-group
 
-```dart [Right]
+```dart [Usage]
 const Div(
   style: .new(
     width: 240,
@@ -102,9 +106,9 @@ const Div(
 )
 ```
 
-<<< @/../lib/examples/div/position.dart [Full example]
-
 <<< @/../lib/examples/picker.dart [Picker]
+
+<<< @/../lib/examples/div/position.dart [Full example]
 
 :::
 
@@ -133,9 +137,9 @@ const Div(
 )
 ```
 
-<<< @/../lib/examples/div/spacing.dart [Full example]
-
 <<< @/../lib/examples/picker.dart [Picker]
+
+<<< @/../lib/examples/div/spacing.dart [Full example]
 
 :::
 
@@ -149,7 +153,7 @@ const Div(
 
 ::: code-group
 
-```dart [Two lines]
+```dart [Usage]
 const Div(
   style: .new(
     width: 264,
@@ -164,9 +168,9 @@ const Div(
 )
 ```
 
-<<< @/../lib/examples/div/overflow.dart [Full example]
-
 <<< @/../lib/examples/picker.dart [Picker]
+
+<<< @/../lib/examples/div/overflow.dart [Full example]
 
 :::
 
@@ -180,7 +184,7 @@ const Div(
 
 ::: code-group
 
-```dart [Rich text]
+```dart [Usage]
 const Div(
   child: [
     'Only ',
@@ -197,9 +201,9 @@ const Div(
 )
 ```
 
-<<< @/../lib/examples/div/content.dart [Full example]
-
 <<< @/../lib/examples/picker.dart [Picker]
+
+<<< @/../lib/examples/div/content.dart [Full example]
 
 :::
 

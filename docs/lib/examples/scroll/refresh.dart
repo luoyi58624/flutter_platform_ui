@@ -8,6 +8,7 @@ import 'action.dart';
 class const ScrollRefresh({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
+    // #region refresh
     final components = ComponentProvider.of(context);
     final refresher = useMemoized(() => components.refresherBuilder(context), [
       components,
@@ -18,12 +19,14 @@ class const ScrollRefresh({super.key}) extends HookWidget {
       await Future<void>.delayed(const .new(milliseconds: 600));
       if (context.mounted) count.value++;
     }
+    // #endregion refresh
 
     return Column(
       mainAxisSize: .min,
       spacing: 12,
       children: [
         Jump(label: 'Refresh', run: refresher.show),
+        // #region usage
         SizedBox(
           height: 176,
           child: Scroll(
@@ -46,6 +49,7 @@ class const ScrollRefresh({super.key}) extends HookWidget {
             ],
           ),
         ),
+        // #endregion usage
       ],
     );
   }

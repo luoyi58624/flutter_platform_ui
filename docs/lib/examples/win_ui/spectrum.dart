@@ -20,6 +20,7 @@ class const WinSpectrumExample({super.key}) extends HookWidget {
             value: ring.value,
             onChanged: (v) => ring.value = v,
           ),
+          // #region usage
           WinColorSpectrum(
             value: color.value,
             onChanged: (v) => color.value = v,
@@ -27,6 +28,8 @@ class const WinSpectrumExample({super.key}) extends HookWidget {
             shape: ring.value ? .ring : .box,
             semanticLabel: 'Hue and saturation',
           ),
+          // #endregion usage
+          // #region color
           WinTextBlock(
             WinColorPalette.hex(color.value.toColor()),
             style: .new(
@@ -35,6 +38,7 @@ class const WinSpectrumExample({super.key}) extends HookWidget {
               fontWeight: .w700,
             ),
           ),
+          // #endregion color
         ],
       ),
     );

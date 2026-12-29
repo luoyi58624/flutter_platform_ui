@@ -16,6 +16,7 @@ class const WinComboExample({super.key}) extends HookWidget {
         mainAxisSize: .min,
         spacing: 12,
         children: [
+          // #region usage
           WinSimpleComboBox(
             value: location.value,
             height: 160,
@@ -33,6 +34,7 @@ class const WinComboExample({super.key}) extends HookWidget {
             onChanged: (v) => location.value = v,
             onSubmitted: (v) => saved.value = v,
           ),
+          // #endregion usage
           Text(
             'Saved: ${saved.value}',
             style: const .new(maxLines: 1, textOverflow: .ellipsis),

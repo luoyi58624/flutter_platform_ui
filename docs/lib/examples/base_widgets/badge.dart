@@ -17,6 +17,7 @@ class const BaseBadgeExample({super.key}) extends HookWidget {
           spacing: 22,
           crossAxisAlignment: .center,
           children: [
+            // #region usage
             Badge(
               bgColor: const .new(0xffb83556),
               value: count.value,
@@ -31,8 +32,10 @@ class const BaseBadgeExample({super.key}) extends HookWidget {
               child: const Div(child: 'Feed'),
             ),
             const Badge(bgColor: .new(0xff5742bb), value: 'Beta'),
+            // #endregion usage
           ],
         ),
+        // #region actions
         Wrap(
           spacing: 22,
           children: [
@@ -40,6 +43,7 @@ class const BaseBadgeExample({super.key}) extends HookWidget {
             Button(onTap: (_) => count.value = 0, child: 'Read all'),
           ],
         ),
+        // #endregion actions
       ],
     );
   }

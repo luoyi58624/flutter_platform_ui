@@ -9,6 +9,7 @@ class M2ButtonsExample extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final copies = useState(1);
     final total = useState(0);
 
@@ -16,12 +17,9 @@ class M2ButtonsExample extends HookWidget {
       mainAxisSize: .min,
       spacing: 12,
       children: [
-        M2ButtonGroup<int>.single(
+        CopyCount(
           value: copies.value,
-          onChanged: (v) {
-            if (v != null) copies.value = v;
-          },
-          items: [for (var n = 1; n <= 3; n++) .new(value: n, child: '$n')],
+          onChanged: (value) => copies.value = value,
         ),
         Wrap(
           crossAxisAlignment: .center,
@@ -49,5 +47,24 @@ class M2ButtonsExample extends HookWidget {
         Text('Total: ${total.value}'),
       ],
     );
+    // #endregion usage
   }
 }
+
+// #region implementation
+/// Keep one quantity selected when adding to the cart.
+class const CopyCount({
+  super.key,
+  required final int value,
+  required final ValueChanged<int> onChanged,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => M2ButtonGroup<int>.single(
+    value: value,
+    onChanged: (v) {
+      if (v != null) onChanged(v);
+    },
+    items: [for (var n = 1; n <= 3; n++) .new(value: n, child: '$n')],
+  );
+}
+// #endregion implementation

@@ -7,62 +7,101 @@ import 'package:core_widgets/flutter_widgets.dart';
 class const BaseGroupsExample({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    Widget chip(String name, bool selected) => Div(
-      style: .new(
-        padding: const .symmetric(horizontal: 12, vertical: 9),
-        borderRadius: .circular(16),
-        bgColor: .new(selected ? 0xff285ac9 : 0xffeaf0ff),
-        color: .new(selected ? 0xffffffff : 0xff264675),
-      ),
-      child: name,
-    );
-
+    // #region usage
     return Column(
       mainAxisSize: .min,
       spacing: 18,
       children: [
-        RadioGroup<String>(
-          value: 'Air',
-          child: Builder(
-            builder: (context) {
-              final group = RadioGroup.of(context);
-              return Wrap(
-                spacing: 8,
-                children: [
-                  for (final name in ['Air', 'Rail', 'Bus'])
-                    Radio(
-                      grouped: true,
-                      value: group.modelValue == name,
-                      onChanged: (_) => group.modelValue = name,
-                      builder: (c) => chip(name, Div.of(c).isSelected),
-                    ),
-                ],
-              );
-            },
-          ),
-        ),
-        CheckboxGroup<String>(
-          value: const ['Bag'],
+        const RadioChips(options: ['Air', 'Rail', 'Bus'], value: 'Air'),
+        const CheckboxChips(
+          options: ['Bag', 'Meal', 'Wi-Fi'],
+          values: ['Bag'],
           max: 2,
-          child: Builder(
-            builder: (context) {
-              final group = CheckboxGroup.of(context);
-              return Wrap(
-                spacing: 8,
-                children: [
-                  for (final name in ['Bag', 'Meal', 'Wi-Fi'])
-                    Checkbox(
-                      grouped: true,
-                      value: group.hasElement(name),
-                      onChanged: (_) => group.toggleElement(name),
-                      builder: (_, checked) => chip(name, checked == true),
-                    ),
-                ],
-              );
-            },
-          ),
         ),
       ],
     );
+    // #endregion usage
   }
 }
+
+// #region implementation
+/// Present a single choice as chips.
+class const RadioChips({
+  super.key,
+  required final String value,
+  required final List<String> options,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => RadioGroup<String>(
+    value: value,
+    child: Builder(
+      builder: (context) {
+        final group = RadioGroup.of(context);
+        return Wrap(
+          spacing: 8,
+          children: [
+            for (final name in options)
+              Radio(
+                grouped: true,
+                value: group.modelValue == name,
+                onChanged: (_) => group.modelValue = name,
+                builder: (c) =>
+                    ChoiceChip(label: name, selected: Div.of(c).isSelected),
+              ),
+          ],
+        );
+      },
+    ),
+  );
+}
+
+/// Share a selection limit across chips.
+class const CheckboxChips({
+  super.key,
+  required final List<String> values,
+  required final int max,
+  required final List<String> options,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => CheckboxGroup<String>(
+    value: values,
+    max: max,
+    child: Builder(
+      builder: (context) {
+        final group = CheckboxGroup.of(context);
+        return Wrap(
+          spacing: 8,
+          children: [
+            for (final name in options)
+              Checkbox(
+                grouped: true,
+                value: group.hasElement(name),
+                onChanged: (_) => group.toggleElement(name),
+                builder: (_, checked) =>
+                    ChoiceChip(label: name, selected: checked == true),
+              ),
+          ],
+        );
+      },
+    ),
+  );
+}
+
+/// Share the chip surface between both selection modes.
+class const ChoiceChip({
+  super.key,
+  required final String label,
+  required final bool selected,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Div(
+    style: .new(
+      padding: const .symmetric(horizontal: 12, vertical: 9),
+      borderRadius: .circular(16),
+      bgColor: .new(selected ? 0xff285ac9 : 0xffeaf0ff),
+      color: .new(selected ? 0xffffffff : 0xff264675),
+    ),
+    child: label,
+  );
+}
+// #endregion implementation

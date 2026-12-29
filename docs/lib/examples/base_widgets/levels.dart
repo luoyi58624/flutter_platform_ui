@@ -7,6 +7,7 @@ import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 class const BaseLevelsExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final channels = useState(const [45.0, 80.0, 60.0]);
 
     return Row(
@@ -14,33 +15,50 @@ class const BaseLevelsExample({super.key}) extends HookWidget {
       spacing: 14,
       children: [
         for (final (i, name) in ['Low', 'Mid', 'High'].indexed)
-          Column(
-            mainAxisSize: .min,
-            spacing: 8,
-            children: [
-              Div(child: '${channels.value[i].round()}'),
-              SizedBox(
-                height: 140,
-                child: Slider<double>(
-                  orientation: .vertical,
-                  value: channels.value[i],
-                  step: 5,
-                  onChanged: (v) =>
-                      channels.value = ([...channels.value]..[i] = v),
-                  builder: (_, _) => .new(
-                    trackHeight: 18,
-                    rail: const Div(style: .new(bgColor: .new(0xffece7fb))),
-                    fill: const Div(style: .new(bgColor: .new(0xff7864d9))),
-                    thumbBuilder: (_, _) => const Div(
-                      style: .new(height: 8, bgColor: .new(0xff302c63)),
-                    ),
-                  ),
-                ),
-              ),
-              Div(child: name),
-            ],
+          ChannelFader(
+            label: name,
+            level: channels.value[i],
+            onChanged: (level) =>
+                channels.value = ([...channels.value]..[i] = level),
           ),
       ],
     );
+    // #endregion usage
   }
 }
+
+// #region implementation
+/// A vertical slider with a live readout and a channel label.
+class const ChannelFader({
+  super.key,
+  required final String label,
+  required final double level,
+  required final ValueChanged<double> onChanged,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: .min,
+    spacing: 8,
+    children: [
+      Div(child: '${level.round()}'),
+      SizedBox(
+        height: 140,
+        child: Slider<double>(
+          orientation: .vertical,
+          value: level,
+          step: 5,
+          onChanged: onChanged,
+          builder: (_, _) => .new(
+            trackHeight: 18,
+            rail: const Div(style: .new(bgColor: .new(0xffece7fb))),
+            fill: const Div(style: .new(bgColor: .new(0xff7864d9))),
+            thumbBuilder: (_, _) =>
+                const Div(style: .new(height: 8, bgColor: .new(0xff302c63))),
+          ),
+        ),
+      ),
+      Div(child: label),
+    ],
+  );
+}
+// #endregion implementation

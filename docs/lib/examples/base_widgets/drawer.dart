@@ -8,10 +8,42 @@ import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 class const BaseDrawerExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final folder = useState('Inbox');
 
     Future<void> move() async {
-      final target = await Drawer.show<String>(
+      final target = await _chooseFolder(context);
+      if (!context.mounted || target == null || target == folder.value) return;
+      final ok = await _confirmMove(context, target);
+      if (!context.mounted || ok != true) return;
+      folder.value = target;
+      _showNotice(context, target);
+    }
+
+    return Column(
+      mainAxisSize: .min,
+      spacing: 14,
+      children: [
+        Div(child: 'Folder: ${folder.value}'),
+        Button(
+          onTap: (_) => move(),
+          style: .new(
+            padding: const .all(12),
+            borderRadius: .circular(8),
+            color: const .new(0xffffffff),
+            bgColor: const .new(0xff087565),
+          ),
+          child: 'Move to...',
+        ),
+      ],
+    );
+    // #endregion usage
+  }
+
+  // #region implementation
+  /// Return the selected folder or null on dismissal.
+  static Future<String?> _chooseFolder(BuildContext context) =>
+      Drawer.show<String>(
         context,
         placement: .down,
         style: const .new(
@@ -30,8 +62,10 @@ class const BaseDrawerExample({super.key}) extends HookWidget {
           ),
         ),
       );
-      if (!context.mounted || target == null || target == folder.value) return;
-      final ok = await Dialog.show<bool>(
+
+  /// Keep both buttons disabled until the write completes.
+  static Future<bool?> _confirmMove(BuildContext context, String target) =>
+      Dialog.show<bool>(
         context,
         builder: (_) => DialogActions(
           onConfirm: () async {
@@ -72,41 +106,24 @@ class const BaseDrawerExample({super.key}) extends HookWidget {
           ),
         ),
       );
-      if (!context.mounted || ok != true) return;
-      folder.value = target;
-      Notice.show(
-        context,
-        builder: (_, notice) => Center(
-          child: Button(
-            style: .new(
-              padding: const .all(14),
-              borderRadius: .circular(10),
-              color: const .new(0xffffffff),
-              bgColor: const .new(0xff173d39),
-            ),
-            onTap: (_) => notice.close(),
-            child: 'Moved to $target  x',
-          ),
-        ),
-      );
-    }
 
-    return Column(
-      mainAxisSize: .min,
-      spacing: 14,
-      children: [
-        Div(child: 'Folder: ${folder.value}'),
-        Button(
-          onTap: (_) => move(),
+  /// The notice dismisses itself or closes on tap.
+  static void _showNotice(BuildContext context, String target) {
+    Notice.show(
+      context,
+      builder: (_, notice) => Center(
+        child: Button(
           style: .new(
-            padding: const .all(12),
-            borderRadius: .circular(8),
+            padding: const .all(14),
+            borderRadius: .circular(10),
             color: const .new(0xffffffff),
-            bgColor: const .new(0xff087565),
+            bgColor: const .new(0xff173d39),
           ),
-          child: 'Move to...',
+          onTap: (_) => notice.close(),
+          child: 'Moved to $target  x',
         ),
-      ],
+      ),
     );
   }
+  // #endregion implementation
 }

@@ -7,6 +7,7 @@ import 'package:win_ui/win_ui.dart';
 class const WinRangeExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final range = useState<WinDateRange>(
       .new(.new(2027, 4, 4), .new(2027, 4, 7)),
     );
@@ -24,5 +25,6 @@ class const WinRangeExample({super.key}) extends HookWidget {
         Text('Days: ${range.value.days} / 7'),
       ],
     );
+    // #endregion usage
   }
 }

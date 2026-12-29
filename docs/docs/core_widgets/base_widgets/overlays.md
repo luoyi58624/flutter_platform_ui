@@ -6,7 +6,15 @@
 
 <flutter-preview name="baseDialog" expanded>
 
-<<< @/../lib/examples/base_widgets/dialog.dart
+::: code-group
+
+<<< @/../lib/examples/base_widgets/dialog.dart#usage [Usage]
+
+<<< @/../lib/examples/base_widgets/dialog.dart#implementation [Implementation]
+
+<<< @/../lib/examples/base_widgets/dialog.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -16,6 +24,14 @@
 
 <flutter-preview name="baseDrawer">
 
-<<< @/../lib/examples/base_widgets/drawer.dart
+::: code-group
+
+<<< @/../lib/examples/base_widgets/drawer.dart#usage [Usage]
+
+<<< @/../lib/examples/base_widgets/drawer.dart#implementation [Implementation]
+
+<<< @/../lib/examples/base_widgets/drawer.dart [Full example]
+
+:::
 
 </flutter-preview>

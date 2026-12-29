@@ -6,6 +6,7 @@ import 'package:win_ui/win_ui.dart';
 class const WinMagnifierExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final active = useState(true);
 
     return Column(
@@ -31,5 +32,6 @@ class const WinMagnifierExample({super.key}) extends HookWidget {
         ),
       ],
     );
+    // #endregion usage
   }
 }

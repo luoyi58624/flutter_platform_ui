@@ -7,62 +7,81 @@ import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 class const DirectionsExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final edge = useState<PopupPlacement>(.top);
 
     return Column(
       mainAxisSize: .min,
       spacing: 16,
       children: [
-        Wrap(
-          alignment: .center,
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            for (final item in PopupPlacement.values)
-              Button(
-                onTap: (_) => edge.value = item,
-                style: .new(
-                  fontSize: 12,
-                  padding: const .symmetric(horizontal: 6, vertical: 5),
-                  borderRadius: .circular(6),
-                  bgColor: .new(item == edge.value ? 0xff087565 : 0xffe2f4ee),
-                  color: .new(item == edge.value ? 0xffffffff : 0xff08463a),
-                ),
-                child: item.name,
-              ),
-          ],
-        ),
+        EdgePicker(value: edge.value, onChanged: (value) => edge.value = value),
         SizedBox(
           height: 112,
-          child: Center(
-            child: Popup(
-              triggers: const {.click},
-              placement: edge.value,
-              viewportPadding: const .all(6),
-              transition: const .slide(distance: 5),
-              builder: (panel) => Div(
-                style: .new(
-                  padding: const .all(8),
-                  borderRadius: .circular(8),
-                  bgColor: const .new(0xff20334d),
-                  color: const .new(0xffffffff),
-                  fontSize: 12,
-                ),
-                event: .new(onTap: (_) => Popup.of(panel).close()),
-                child: edge.value.name,
-              ),
-              child: const Div(
-                style: .new(
-                  padding: .symmetric(horizontal: 14, vertical: 10),
-                  bgColor: .new(0xffd5e7ff),
-                  color: .new(0xff20334d),
-                ),
-                child: 'Open',
-              ),
-            ),
-          ),
+          child: Center(child: EdgePopup(placement: edge.value)),
         ),
       ],
     );
+    // #endregion usage
   }
 }
+
+// #region implementation
+/// Choose from every supported placement.
+class const EdgePicker({
+  super.key,
+  required final PopupPlacement value,
+  required final ValueChanged<PopupPlacement> onChanged,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Wrap(
+    alignment: .center,
+    spacing: 6,
+    runSpacing: 6,
+    children: [
+      for (final item in PopupPlacement.values)
+        Button(
+          onTap: (_) => onChanged(item),
+          style: .new(
+            fontSize: 12,
+            padding: const .symmetric(horizontal: 6, vertical: 5),
+            borderRadius: .circular(6),
+            bgColor: .new(item == value ? 0xff087565 : 0xffe2f4ee),
+            color: .new(item == value ? 0xffffffff : 0xff08463a),
+          ),
+          child: item.name,
+        ),
+    ],
+  );
+}
+
+/// Align the same popup to a new edge of its trigger.
+class const EdgePopup({super.key, required final PopupPlacement placement})
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Popup(
+    triggers: const {.click},
+    placement: placement,
+    viewportPadding: const .all(6),
+    transition: const .slide(distance: 5),
+    builder: (panel) => Div(
+      style: .new(
+        padding: const .all(8),
+        borderRadius: .circular(8),
+        bgColor: const .new(0xff20334d),
+        color: const .new(0xffffffff),
+        fontSize: 12,
+      ),
+      event: .new(onTap: (_) => Popup.of(panel).close()),
+      child: placement.name,
+    ),
+    child: const Div(
+      style: .new(
+        padding: .symmetric(horizontal: 14, vertical: 10),
+        bgColor: .new(0xffd5e7ff),
+        color: .new(0xff20334d),
+      ),
+      child: 'Open',
+    ),
+  );
+}
+// #endregion implementation

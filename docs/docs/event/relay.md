@@ -8,7 +8,7 @@
 
 ::: code-group
 
-```dart [Drag]
+```dart [Usage]
 HookBuilder(
   builder: (_) {
     final position = useState<Offset>(.zero);
@@ -37,14 +37,11 @@ HookBuilder(
 
 ::: code-group
 
-```dart [Delta]
-double advance(DragEventDetails e, double value) {
-  final dx = e.remainingPrimaryDelta(.horizontal);
-  final distance = dx.clamp(-value, 100 - value);
+<<< @/../lib/examples/event/relay.dart#usage [Usage]
 
-  return value + e.consumePrimaryDelta(.horizontal, distance);
-}
-```
+<<< @/../lib/examples/event/relay.dart#delta [Drag delta]
+
+<<< @/../lib/examples/event/relay.dart#implementation [Implementation]
 
 <<< @/../lib/examples/event/relay.dart [Full example]
 
@@ -111,7 +108,7 @@ HookBuilder(
 
 ::: code-group
 
-```dart [Pinch]
+```dart [Usage]
 HookBuilder(
   builder: (_) {
     final zoom = useState(1.0);
@@ -138,6 +135,10 @@ HookBuilder(
   },
 )
 ```
+
+<<< @/../lib/examples/event/scale.dart#controls [Controls]
+
+<<< @/../lib/examples/event/scale.dart#implementation [Implementation]
 
 <<< @/../lib/examples/event/scale.dart [Full example]
 

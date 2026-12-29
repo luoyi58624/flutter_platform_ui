@@ -7,6 +7,7 @@ import 'package:material2_ui/material2_ui.dart';
 class const M2FiltersExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final flags = useState<List<String>>(const ['Bold']);
 
     return Column(
@@ -32,5 +33,6 @@ class const M2FiltersExample({super.key}) extends HookWidget {
         ),
       ],
     );
+    // #endregion usage
   }
 }

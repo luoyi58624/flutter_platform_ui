@@ -6,7 +6,13 @@
 
 <flutter-preview name="baseButton" expanded>
 
-<<< @/../lib/examples/base_widgets/button.dart
+::: code-group
+
+<<< @/../lib/examples/base_widgets/button.dart#usage [Usage]
+
+<<< @/../lib/examples/base_widgets/button.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -16,7 +22,15 @@
 
 <flutter-preview name="baseButtonStates">
 
-<<< @/../lib/examples/base_widgets/button_states.dart
+::: code-group
+
+<<< @/../lib/examples/base_widgets/button_states.dart#usage [Usage]
+
+<<< @/../lib/examples/base_widgets/button_states.dart#implementation [Implementation]
+
+<<< @/../lib/examples/base_widgets/button_states.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -26,6 +40,14 @@
 
 <flutter-preview name="baseButtonExpand">
 
-<<< @/../lib/examples/base_widgets/button_expand.dart
+::: code-group
+
+<<< @/../lib/examples/base_widgets/button_expand.dart#usage [Usage]
+
+<<< @/../lib/examples/base_widgets/button_expand.dart#implementation [Implementation]
+
+<<< @/../lib/examples/base_widgets/button_expand.dart [Full example]
+
+:::
 
 </flutter-preview>

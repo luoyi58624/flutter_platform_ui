@@ -7,6 +7,7 @@ import 'package:win_ui/win_ui.dart';
 class const WinSortExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final names = useState(const ['Draft', 'Review', 'Export', 'Publish']);
     final selected = useState<Set<String>>(const {'Draft'});
 
@@ -30,5 +31,6 @@ class const WinSortExample({super.key}) extends HookWidget {
         Text('First: ${names.value.first}'),
       ],
     );
+    // #endregion usage
   }
 }

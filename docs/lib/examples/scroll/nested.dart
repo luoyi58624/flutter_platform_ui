@@ -29,6 +29,7 @@ class const ScrollNested({super.key}) extends HookWidget {
             child: 'Title',
           ),
         ),
+        // #region usage
         Expanded(
           child: NestedScroll(
             parent: header,
@@ -50,6 +51,7 @@ class const ScrollNested({super.key}) extends HookWidget {
             ),
           ),
         ),
+        // #endregion usage
       ],
     );
   }

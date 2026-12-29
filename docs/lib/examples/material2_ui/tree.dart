@@ -9,6 +9,7 @@ class M2TreeExample extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    // #region controller
     final project = useMemoized(
       () => TreeController(
         expandedKeys: const ['lib'],
@@ -30,7 +31,9 @@ class M2TreeExample extends HookWidget {
       ),
     );
     useEffect(() => project.dispose, [project]);
+    // #endregion controller
 
+    // #region usage
     return Column(
       mainAxisSize: .min,
       children: [
@@ -51,5 +54,6 @@ class M2TreeExample extends HookWidget {
         Flexible(child: M2Tree(controller: project)),
       ],
     );
+    // #endregion usage
   }
 }

@@ -16,6 +16,7 @@ class const BaseScheduleExample({super.key}) extends HookWidget {
         mainAxisSize: .min,
         spacing: 16,
         children: [
+          // #region usage
           DatePicker(
             value: day.value,
             min: .new(2027, 4, 1),
@@ -30,6 +31,8 @@ class const BaseScheduleExample({super.key}) extends HookWidget {
               if (v != null) day.value = v;
             },
           ),
+          // #endregion usage
+          // #region time
           TimePicker(
             value: time.value,
             min: const .new(hours: 9),
@@ -44,6 +47,7 @@ class const BaseScheduleExample({super.key}) extends HookWidget {
               if (v != null) time.value = v;
             },
           ),
+          // #endregion time
           Div(
             child:
                 "Apr ${day.value.day} at ${time.value.inHours}:${(time.value.inMinutes % 60).toString().padLeft(2, '0')}",

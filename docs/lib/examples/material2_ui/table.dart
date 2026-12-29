@@ -9,6 +9,7 @@ class M2TableExample extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final files = useMemoized(
       () => TableController(
         rowKey: 'id',
@@ -27,5 +28,6 @@ class M2TableExample extends HookWidget {
     useEffect(() => files.dispose, [files]);
 
     return M2Table(controller: files, height: 260);
+    // #endregion usage
   }
 }

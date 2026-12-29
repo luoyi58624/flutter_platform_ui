@@ -8,7 +8,9 @@
 
 ::: code-group
 
-<<< @/../lib/examples/div/element.dart#read [Read node]
+<<< @/../lib/examples/div/element.dart#usage [Usage]
+
+<<< @/../lib/examples/div/element.dart#implementation [Implementation]
 
 <<< @/../lib/examples/div/element.dart [Full example]
 
@@ -24,13 +26,13 @@
 
 ::: code-group
 
-<<< @/../lib/examples/div/engines.dart#rule [Style]
+<<< @/../lib/examples/div/engines.dart#engine [Usage]
 
-<<< @/../lib/examples/div/engines.dart#engine [Setup]
+<<< @/../lib/examples/div/engines.dart#rule [Style]
 
 <<< @/../lib/examples/div/engines.dart#resolve [Resolve]
 
-<<< @/../lib/examples/div/engines.dart#render [Render]
+<<< @/../lib/examples/div/engines.dart#render [Implementation]
 
 <<< @/../lib/examples/div/engines.dart [Full example]
 

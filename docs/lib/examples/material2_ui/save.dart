@@ -7,6 +7,7 @@ import 'package:material2_ui/material2_ui.dart';
 class const M2SaveExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
+    // #region implementation
     final busy = useState(false);
     final version = useState(0);
 
@@ -19,7 +20,9 @@ class const M2SaveExample({super.key}) extends HookWidget {
       busy.value = false;
       version.value++;
     }
+    // #endregion implementation
 
+    // #region usage
     return SizedBox(
       width: 260,
       child: Column(
@@ -44,5 +47,6 @@ class const M2SaveExample({super.key}) extends HookWidget {
         ],
       ),
     );
+    // #endregion usage
   }
 }

@@ -15,6 +15,7 @@ class M2PickerExample extends HookWidget {
       mainAxisSize: .min,
       spacing: 10,
       children: [
+        // #region usage
         M2Picker<String>(
           columnLabels: const ['Region', 'City'],
           options: const [
@@ -35,6 +36,7 @@ class M2PickerExample extends HookWidget {
           ],
           onChanged: (values) => path.value = values.join(' / '),
         ),
+        // #endregion usage
         Text(path.value),
       ],
     );

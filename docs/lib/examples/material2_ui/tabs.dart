@@ -9,6 +9,7 @@ class M2TabsExample extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final text = useState('See you Saturday!');
 
     return M2Tabs<int>(
@@ -32,5 +33,6 @@ class M2TabsExample extends HookWidget {
         ),
       ],
     );
+    // #endregion usage
   }
 }

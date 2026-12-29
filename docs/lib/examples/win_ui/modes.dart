@@ -14,6 +14,7 @@ class const WinModesExample({super.key}) extends HookWidget {
       mainAxisSize: .min,
       spacing: 18,
       children: [
+        // #region usage
         WinSelectorBar<String>(
           value: view.value,
           options: const [
@@ -22,6 +23,8 @@ class const WinModesExample({super.key}) extends HookWidget {
           ],
           onChanged: (v) => view.value = v,
         ),
+        // #endregion usage
+        // #region radio
         WinRadioButtons<String>(
           value: order.value,
           maxColumns: 3,
@@ -33,6 +36,7 @@ class const WinModesExample({super.key}) extends HookWidget {
           ],
           onChanged: (v) => order.value = v,
         ),
+        // #endregion radio
         Text('${view.value} / ${order.value}'),
       ],
     );

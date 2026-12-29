@@ -1,10 +1,32 @@
 import 'package:core_widgets/base_widgets.dart' show Switch;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
+import 'package:flutter_hooks/flutter_hooks.dart'
+    show HookWidget, useState, useValueNotifier;
 
 /// Drag to preview and wait for confirmation.
 class const BaseSwitchDragExample({super.key}) extends HookWidget {
+  @override
+  Widget build(BuildContext context) {
+    // #region usage
+    final enabled = useValueNotifier(false);
+    return DragSwitch(
+      model: enabled,
+      onConfirm: (next) async {
+        await Future<void>.delayed(const .new(milliseconds: 650));
+      },
+    );
+    // #endregion usage
+  }
+}
+
+// #region implementation
+/// Preview the drag locally and commit only after confirmation.
+class const DragSwitch({
+  super.key,
+  required final ValueNotifier<bool> model,
+  required final Future<void> Function(bool next) onConfirm,
+}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final preview = useState<double?>(null);
@@ -14,7 +36,8 @@ class const BaseSwitchDragExample({super.key}) extends HookWidget {
         extent: (size) => size.width - 32,
         preview: (v) => preview.value = v,
       ),
-      onChanged: (_) => Future<void>.delayed(const .new(milliseconds: 650)),
+      modelValue: model,
+      onChanged: onConfirm,
       builder: (context, busy) {
         final on = Div.of(context).isSelected;
         final progress = preview.value ?? (on ? 1.0 : 0.0);
@@ -55,3 +78,4 @@ class const BaseSwitchDragExample({super.key}) extends HookWidget {
     );
   }
 }
+// #endregion implementation

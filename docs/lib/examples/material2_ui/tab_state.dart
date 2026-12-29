@@ -13,11 +13,14 @@ class const M2TabStateExample({super.key}) extends HookWidget {
       mainAxisSize: .min,
       spacing: 8,
       children: [
+        // #region toggle
         M2Switch.tile(
           title: 'Keep draft',
           value: keep.value,
           onChanged: (v) => keep.value = v,
         ),
+        // #endregion toggle
+        // #region usage
         SizedBox(
           height: 176,
           child: M2Tabs<int>(
@@ -40,6 +43,7 @@ class const M2TabStateExample({super.key}) extends HookWidget {
             ],
           ),
         ),
+        // #endregion usage
       ],
     );
   }

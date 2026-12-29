@@ -1,7 +1,7 @@
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_hooks/flutter_hooks.dart'
-    show HookBuilder, HookWidget, useEffect, useListenable, useMemoized;
+    show HookWidget, useEffect, useListenable, useMemoized;
 import 'package:win_ui/win_ui.dart';
 
 /// Restore a note from the taskbar.
@@ -10,6 +10,7 @@ class WinWindowExample extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final manager = useMemoized(WinWindowManager.new);
     useEffect(() => manager.dispose, [manager]);
 
@@ -31,31 +32,40 @@ class WinWindowExample extends HookWidget {
             background: const Div(style: .new(bgColor: .new(0xffdeebf8))),
           ),
         ),
-        HookBuilder(
-          builder: (_) {
-            useListenable(manager);
-            return WinTaskbar(
-              leading: WinTaskButton(
-                label: 'New note',
-                onPressed: open,
-                child: const WinIcon(.add),
-              ),
-              tasks: [
-                for (final window in manager.windows)
-                  WinTaskButton(
-                    label: window.title,
-                    active: window.active,
-                    running: true,
-                    onPressed: window.active
-                        ? window.minimize
-                        : window.activate,
-                    child: const WinStockIcon(.text),
-                  ),
-              ],
-            );
-          },
-        ),
+        NoteTaskbar(manager: manager, onNew: open),
+      ],
+    );
+    // #endregion usage
+  }
+}
+
+// #region implementation
+/// Listen to the manager only where the task list is rendered.
+class const NoteTaskbar({
+  super.key,
+  required final WinWindowManager manager,
+  required final VoidCallback onNew,
+}) extends HookWidget {
+  @override
+  Widget build(BuildContext context) {
+    useListenable(manager);
+    return WinTaskbar(
+      leading: WinTaskButton(
+        label: 'New note',
+        onPressed: onNew,
+        child: const WinIcon(.add),
+      ),
+      tasks: [
+        for (final window in manager.windows)
+          WinTaskButton(
+            label: window.title,
+            active: window.active,
+            running: true,
+            onPressed: window.active ? window.minimize : window.activate,
+            child: const WinStockIcon(.text),
+          ),
       ],
     );
   }
 }
+// #endregion implementation

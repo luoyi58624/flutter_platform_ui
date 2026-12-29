@@ -15,11 +15,19 @@ dependencies:
 
 ## 运行第一个按钮
 
-将源码复制到 `lib/main.dart`，执行 `flutter run`。点两次按钮，计数从 0 变成 2。
+将 **Full example** 中的完整源码复制到 `lib/main.dart`，执行 `flutter run`。点两次按钮，计数从 0 变成 2。
 
 <flutter-preview name="winStart" expanded>
 
-<<< @/../lib/examples/win_ui/start.dart
+::: code-group
+
+<<< @/../lib/examples/win_ui/start.dart#usage [Usage]
+
+<<< @/../lib/examples/win_ui/start.dart#setup [App setup]
+
+<<< @/../lib/examples/win_ui/start.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -29,13 +37,19 @@ dependencies:
 
 <flutter-preview name="winAppearance">
 
-<<< @/../lib/examples/win_ui/appearance.dart
+::: code-group
+
+<<< @/../lib/examples/win_ui/appearance.dart#usage [Usage]
+
+<<< @/../lib/examples/win_ui/appearance.dart [Full example]
+
+:::
 
 </flutter-preview>
 
 ## 换成其他示例
 
-把[按钮示例](./controls#buttons)保存为 `lib/buttons.dart`。保留上面的 `WinStartExample`，增加导入并替换 `main`：
+把[按钮示例](./controls#buttons)的 **Full example** 保存为 `lib/buttons.dart`。保留上面的 `WinStartExample`，增加导入并替换 `main`：
 
 ```dart
 import 'buttons.dart';

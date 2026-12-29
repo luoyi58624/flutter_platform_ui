@@ -6,7 +6,15 @@
 
 <flutter-preview name="winWindow">
 
-<<< @/../lib/examples/win_ui/window.dart
+::: code-group
+
+<<< @/../lib/examples/win_ui/window.dart#usage [Usage]
+
+<<< @/../lib/examples/win_ui/window.dart#implementation [Implementation]
+
+<<< @/../lib/examples/win_ui/window.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -16,7 +24,15 @@
 
 <flutter-preview name="winTiles">
 
-<<< @/../lib/examples/win_ui/tiles.dart
+::: code-group
+
+<<< @/../lib/examples/win_ui/tiles.dart#usage [Usage]
+
+<<< @/../lib/examples/win_ui/tiles.dart#implementation [Implementation]
+
+<<< @/../lib/examples/win_ui/tiles.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -26,7 +42,15 @@
 
 <flutter-preview name="winZoom">
 
-<<< @/../lib/examples/win_ui/zoom.dart
+::: code-group
+
+<<< @/../lib/examples/win_ui/zoom.dart#usage [Usage]
+
+<<< @/../lib/examples/win_ui/zoom.dart#implementation [Implementation]
+
+<<< @/../lib/examples/win_ui/zoom.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -36,6 +60,12 @@
 
 <flutter-preview name="winMagnifier">
 
-<<< @/../lib/examples/win_ui/magnifier.dart
+::: code-group
+
+<<< @/../lib/examples/win_ui/magnifier.dart#usage [Usage]
+
+<<< @/../lib/examples/win_ui/magnifier.dart [Full example]
+
+:::
 
 </flutter-preview>

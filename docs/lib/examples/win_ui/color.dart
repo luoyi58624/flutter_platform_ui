@@ -9,6 +9,7 @@ class WinColorExample extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    // #region implementation
     final color = useState<Color>(const .new(0xff0078d4));
 
     Future<void> customize() async {
@@ -21,7 +22,9 @@ class WinColorExample extends HookWidget {
       );
       if (context.mounted && picked != null) color.value = picked;
     }
+    // #endregion implementation
 
+    // #region usage
     return Column(
       mainAxisSize: .min,
       spacing: 16,
@@ -43,5 +46,6 @@ class WinColorExample extends HookWidget {
         WinHyperlink('Custom...', onPressed: customize),
       ],
     );
+    // #endregion usage
   }
 }

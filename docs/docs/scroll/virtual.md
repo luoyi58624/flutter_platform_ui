@@ -8,11 +8,11 @@
 
 ::: code-group
 
-<<< @/../lib/examples/scroll/list.dart#list [List]
+<<< @/../lib/examples/scroll/list.dart#list [Usage]
 
-<<< @/../lib/examples/scroll/list.dart [Jump to row]
+<<< @/../lib/examples/scroll/action.dart [Jump button]
 
-<<< @/../lib/examples/scroll/action.dart [Button]
+<<< @/../lib/examples/scroll/list.dart [Full example]
 
 :::
 
@@ -24,7 +24,15 @@
 
 <flutter-preview name="scrollMixed">
 
-<<< @/../lib/examples/scroll/mixed.dart
+::: code-group
+
+<<< @/../lib/examples/scroll/mixed.dart#usage [Usage]
+
+<<< @/../lib/examples/scroll/mixed.dart#implementation [Implementation]
+
+<<< @/../lib/examples/scroll/mixed.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -34,7 +42,19 @@
 
 <flutter-preview name="scrollChanges">
 
-<<< @/../lib/examples/cores/changes.dart
+::: code-group
+
+<<< @/../lib/examples/cores/changes.dart#usage [Usage]
+
+<<< @/../lib/examples/cores/changes.dart#mutations [Insert and remove]
+
+<<< @/../lib/examples/cores/changes.dart#actions [Controls]
+
+<<< @/../lib/examples/cores/changes.dart#implementation [Implementation]
+
+<<< @/../lib/examples/cores/changes.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -46,13 +66,15 @@
 
 ::: code-group
 
-<<< @/../lib/examples/scroll/tiles.dart#grid [Grid]
+<<< @/../lib/examples/scroll/tiles.dart#grid [Usage]
 
 <<< @/../lib/examples/scroll/tiles.dart#masonry [Masonry]
 
-<<< @/../lib/examples/scroll/tiles.dart [Full example]
+<<< @/../lib/examples/scroll/tiles.dart#tile [Implementation]
 
 <<< @/../lib/examples/picker.dart [Picker]
+
+<<< @/../lib/examples/scroll/tiles.dart [Full example]
 
 :::
 
@@ -64,7 +86,15 @@
 
 <flutter-preview name="scrollRecycle">
 
-<<< @/../lib/examples/scroll/recycle.dart
+::: code-group
+
+<<< @/../lib/examples/scroll/recycle.dart#usage [Usage]
+
+<<< @/../lib/examples/scroll/recycle.dart#implementation [Implementation]
+
+<<< @/../lib/examples/scroll/recycle.dart [Full example]
+
+:::
 
 </flutter-preview>
 

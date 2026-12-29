@@ -7,6 +7,7 @@ import 'package:win_ui/win_ui.dart';
 class const WinRatingExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final score = useState<double>(3.5);
 
     return Column(
@@ -34,5 +35,6 @@ class const WinRatingExample({super.key}) extends HookWidget {
         ),
       ],
     );
+    // #endregion usage
   }
 }

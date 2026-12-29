@@ -3,6 +3,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:win_ui/win_ui.dart';
 
+// #region setup
 void main() => runApp(const WinStartExample());
 
 /// Install the preset above routes and overlays.
@@ -38,12 +39,14 @@ class WinStartExample extends StatelessWidget {
     home: Center(child: child),
   );
 }
+// #endregion setup
 
 class _Counter extends HookWidget {
   const _Counter();
 
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final count = useState(0);
 
     return WinButton(
@@ -51,5 +54,6 @@ class _Counter extends HookWidget {
       onTap: (_) => count.value++,
       child: 'Clicks: ${count.value}',
     );
+    // #endregion usage
   }
 }

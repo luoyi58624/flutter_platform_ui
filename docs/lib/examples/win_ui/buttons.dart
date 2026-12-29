@@ -9,6 +9,7 @@ class WinButtonsExample extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final copies = useState(1);
     final sent = useState<int?>(null);
 
@@ -16,27 +17,9 @@ class WinButtonsExample extends HookWidget {
       mainAxisSize: .min,
       spacing: 12,
       children: [
-        Wrap(
-          crossAxisAlignment: .center,
-          spacing: 10,
-          children: [
-            WinRepeatButton(
-              semanticLabel: 'Less',
-              onPressed: copies.value > 1 ? () => copies.value-- : null,
-              child: const WinIcon(.remove),
-            ),
-            Text('${copies.value}'),
-            WinRepeatButton(
-              semanticLabel: 'More',
-              onPressed: () => copies.value++,
-              child: const WinIcon(.add),
-            ),
-            WinCommandButton(
-              tooltip: 'Reset',
-              onPressed: () => copies.value = 1,
-              child: const WinIcon(.undo),
-            ),
-          ],
+        CopyStepper(
+          value: copies.value,
+          onChanged: (next) => copies.value = next,
         ),
         WinTooltip(
           message: 'Demo only',
@@ -54,5 +37,39 @@ class WinButtonsExample extends HookWidget {
           ),
       ],
     );
+    // #endregion usage
   }
 }
+
+// #region implementation
+/// Repeat a step while the button is held and reset to one copy.
+class const CopyStepper({
+  super.key,
+  required final int value,
+  required final ValueChanged<int> onChanged,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Wrap(
+    crossAxisAlignment: .center,
+    spacing: 10,
+    children: [
+      WinRepeatButton(
+        semanticLabel: 'Less',
+        onPressed: value > 1 ? () => onChanged(value - 1) : null,
+        child: const WinIcon(.remove),
+      ),
+      Text('$value'),
+      WinRepeatButton(
+        semanticLabel: 'More',
+        onPressed: () => onChanged(value + 1),
+        child: const WinIcon(.add),
+      ),
+      WinCommandButton(
+        tooltip: 'Reset',
+        onPressed: () => onChanged(1),
+        child: const WinIcon(.undo),
+      ),
+    ],
+  );
+}
+// #endregion implementation

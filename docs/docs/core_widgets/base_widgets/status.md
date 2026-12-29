@@ -6,7 +6,15 @@
 
 <flutter-preview name="baseBadge" expanded>
 
-<<< @/../lib/examples/base_widgets/badge.dart
+::: code-group
+
+<<< @/../lib/examples/base_widgets/badge.dart#usage [Usage]
+
+<<< @/../lib/examples/base_widgets/badge.dart#actions [Actions]
+
+<<< @/../lib/examples/base_widgets/badge.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -16,7 +24,15 @@
 
 <flutter-preview name="baseSkeleton">
 
-<<< @/../lib/examples/base_widgets/skeleton.dart
+::: code-group
+
+<<< @/../lib/examples/base_widgets/skeleton.dart#usage [Usage]
+
+<<< @/../lib/examples/base_widgets/skeleton.dart#implementation [Implementation]
+
+<<< @/../lib/examples/base_widgets/skeleton.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -26,6 +42,14 @@
 
 <flutter-preview name="baseWatermark">
 
-<<< @/../lib/examples/base_widgets/watermark.dart
+::: code-group
+
+<<< @/../lib/examples/base_widgets/watermark.dart#usage [Usage]
+
+<<< @/../lib/examples/base_widgets/watermark.dart#implementation [Implementation]
+
+<<< @/../lib/examples/base_widgets/watermark.dart [Full example]
+
+:::
 
 </flutter-preview>

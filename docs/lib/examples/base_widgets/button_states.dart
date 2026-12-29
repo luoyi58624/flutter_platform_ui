@@ -7,31 +7,8 @@ import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 class const BaseButtonStatesExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final seats = useState(1);
-
-    Widget action(String name, int delta, bool disabled) => Button(
-      disabled: disabled,
-      onTap: (_) => seats.value += delta,
-      style: .new(
-        width: 94,
-        height: 40,
-        borderRadius: .circular(9),
-        border: const .all(borderColor: .new(0xff087565)),
-        color: .new(delta > 0 ? 0xffffffff : 0xff087565),
-        bgColor: .new(delta > 0 ? 0xff087565 : 0xffffffff),
-        onHover: const .new(bgColor: .new(0xff184e45), color: .new(0xffffffff)),
-        onFocusVisible: const .new(
-          outline: .new(
-            outlineWidth: 2,
-            outlineOffset: 3,
-            outlineColor: .new(0xff479bfa),
-          ),
-        ),
-        onTap: const .new(opacity: .65),
-        onDisabled: const .new(opacity: .4),
-      ),
-      child: name,
-    );
 
     return SizedBox(
       width: 212,
@@ -46,25 +23,62 @@ class const BaseButtonStatesExample({super.key}) extends HookWidget {
           Row(
             mainAxisAlignment: .spaceBetween,
             children: [
-              action('Remove', -1, seats.value == 0),
-              action('Add', 1, seats.value == 4),
+              ActionButton(
+                label: 'Remove',
+                onPressed: seats.value == 0 ? null : () => seats.value--,
+              ),
+              ActionButton(
+                label: 'Add',
+                primary: true,
+                onPressed: seats.value == 4 ? null : () => seats.value++,
+              ),
             ],
           ),
-          Button(
+          ActionButton(
+            label: 'Reset to one',
             block: true,
-            disabled: seats.value == 1,
-            onTap: (_) => seats.value = 1,
-            style: .new(
-              padding: const .all(9),
-              borderRadius: .circular(8),
-              bgColor: const .new(0xffe3f4ef),
-              color: const .new(0xff086457),
-              onDisabled: const .new(opacity: .48),
-            ),
-            child: 'Reset to one',
+            onPressed: seats.value == 1 ? null : () => seats.value = 1,
           ),
         ],
       ),
     );
+    // #endregion usage
   }
 }
+
+// #region implementation
+/// A filled or outlined action. A null callback disables the button.
+class const ActionButton({
+  super.key,
+  required final String label,
+  required final VoidCallback? onPressed,
+  final bool primary = false,
+  final bool block = false,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Button(
+    disabled: onPressed == null,
+    block: block,
+    onTap: (_) => onPressed?.call(),
+    style: .new(
+      width: block ? null : 94,
+      height: 40,
+      borderRadius: .circular(9),
+      border: const .all(borderColor: .new(0xff087565)),
+      color: .new(primary ? 0xffffffff : 0xff087565),
+      bgColor: .new(primary ? 0xff087565 : 0xffffffff),
+      onHover: const .new(bgColor: .new(0xff184e45), color: .new(0xffffffff)),
+      onFocusVisible: const .new(
+        outline: .new(
+          outlineWidth: 2,
+          outlineOffset: 3,
+          outlineColor: .new(0xff479bfa),
+        ),
+      ),
+      onTap: const .new(opacity: .65),
+      onDisabled: const .new(opacity: .4),
+    ),
+    child: label,
+  );
+}
+// #endregion implementation

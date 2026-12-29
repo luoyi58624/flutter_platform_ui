@@ -6,7 +6,17 @@
 
 <flutter-preview name="winActions">
 
-<<< @/../lib/examples/win_ui/actions.dart
+::: code-group
+
+<<< @/../lib/examples/win_ui/actions.dart#usage [Usage]
+
+<<< @/../lib/examples/win_ui/actions.dart#split [Split button]
+
+<<< @/../lib/examples/win_ui/actions.dart#dropdown [Dropdown]
+
+<<< @/../lib/examples/win_ui/actions.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -16,7 +26,15 @@
 
 <flutter-preview name="winButtons">
 
-<<< @/../lib/examples/win_ui/buttons.dart
+::: code-group
+
+<<< @/../lib/examples/win_ui/buttons.dart#usage [Usage]
+
+<<< @/../lib/examples/win_ui/buttons.dart#implementation [Implementation]
+
+<<< @/../lib/examples/win_ui/buttons.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -26,7 +44,15 @@
 
 <flutter-preview name="winModes">
 
-<<< @/../lib/examples/win_ui/modes.dart
+::: code-group
+
+<<< @/../lib/examples/win_ui/modes.dart#usage [Usage]
+
+<<< @/../lib/examples/win_ui/modes.dart#radio [Radio buttons]
+
+<<< @/../lib/examples/win_ui/modes.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -36,7 +62,13 @@
 
 <flutter-preview name="winRating">
 
-<<< @/../lib/examples/win_ui/rating.dart
+::: code-group
+
+<<< @/../lib/examples/win_ui/rating.dart#usage [Usage]
+
+<<< @/../lib/examples/win_ui/rating.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -46,7 +78,17 @@
 
 <flutter-preview name="winRebar">
 
-<<< @/../lib/examples/win_ui/rebar.dart
+::: code-group
+
+<<< @/../lib/examples/win_ui/rebar.dart#usage [Usage]
+
+<<< @/../lib/examples/win_ui/rebar.dart#implementation [Implementation]
+
+<<< @/../lib/examples/win_ui/rebar.dart#preview [Text style]
+
+<<< @/../lib/examples/win_ui/rebar.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -56,6 +98,14 @@
 
 <flutter-preview name="winOptions">
 
-<<< @/../lib/examples/win_ui/options.dart
+::: code-group
+
+<<< @/../lib/examples/win_ui/options.dart#usage [Usage]
+
+<<< @/../lib/examples/win_ui/options.dart#checks [Checkbox]
+
+<<< @/../lib/examples/win_ui/options.dart [Full example]
+
+:::
 
 </flutter-preview>

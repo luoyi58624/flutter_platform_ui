@@ -6,7 +6,15 @@
 
 <flutter-preview name="m2Select" expanded>
 
-<<< @/../lib/examples/material2_ui/select.dart
+::: code-group
+
+<<< @/../lib/examples/material2_ui/select.dart#usage [Usage]
+
+<<< @/../lib/examples/material2_ui/select.dart#multi [Multiple]
+
+<<< @/../lib/examples/material2_ui/select.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -16,7 +24,13 @@
 
 <flutter-preview name="m2Picker">
 
-<<< @/../lib/examples/material2_ui/picker.dart
+::: code-group
+
+<<< @/../lib/examples/material2_ui/picker.dart#usage [Usage]
+
+<<< @/../lib/examples/material2_ui/picker.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -26,7 +40,13 @@
 
 <flutter-preview name="m2Segments">
 
-<<< @/../lib/examples/material2_ui/segments.dart
+::: code-group
+
+<<< @/../lib/examples/material2_ui/segments.dart#usage [Usage]
+
+<<< @/../lib/examples/material2_ui/segments.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -36,6 +56,14 @@
 
 <flutter-preview name="m2Schedule">
 
-<<< @/../lib/examples/material2_ui/schedule.dart
+::: code-group
+
+<<< @/../lib/examples/material2_ui/schedule.dart#usage [Usage]
+
+<<< @/../lib/examples/material2_ui/schedule.dart#time [Time]
+
+<<< @/../lib/examples/material2_ui/schedule.dart [Full example]
+
+:::
 
 </flutter-preview>

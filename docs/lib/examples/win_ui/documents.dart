@@ -10,6 +10,7 @@ class WinDocumentsExample extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    // #region implementation
     final ids = useState(const [1, 2]);
     final next = useRef(3);
     final current = useState(1);
@@ -24,6 +25,7 @@ class WinDocumentsExample extends HookWidget {
       ids.value = [...ids.value]..remove(id);
       if (current.value == id) current.value = ids.value.first;
     }
+    // #endregion implementation
 
     return Column(
       children: [
@@ -32,6 +34,7 @@ class WinDocumentsExample extends HookWidget {
           value: wrap.value,
           onChanged: (v) => wrap.value = v,
         ),
+        // #region usage
         Expanded(
           child: WinDocumentTabs<int>(
             value: current.value,
@@ -52,10 +55,13 @@ class WinDocumentsExample extends HookWidget {
             ],
           ),
         ),
+        // #endregion usage
+        // #region status
         WinStatusBar(
           message: Text('Notes: ${ids.value.length}'),
           parts: [.new(66, Text('No. ${current.value}'))],
         ),
+        // #endregion status
       ],
     );
   }

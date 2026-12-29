@@ -7,27 +7,17 @@ import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useMemoized;
 class const BaseNumberExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final amount = useMemoized(GlobalKey<InputNumberState>.new);
-
-    Widget step(String label, VoidCallback change) => Button(
-      style: .new(
-        width: 36,
-        height: 36,
-        fontSize: 20,
-        borderRadius: .circular(8),
-        color: const .new(0xffffffff),
-        bgColor: const .new(0xff087565),
-        onTap: const .new(opacity: .65),
-      ),
-      onTap: (_) => change(),
-      child: label,
-    );
 
     return Row(
       mainAxisSize: .min,
       spacing: 10,
       children: [
-        step('-', () => amount.currentState!.decrease()),
+        StepButton(
+          label: '-',
+          onPressed: () => amount.currentState!.decrease(),
+        ),
         SizedBox(
           width: 104,
           child: InputNumber(
@@ -42,8 +32,36 @@ class const BaseNumberExample({super.key}) extends HookWidget {
             style: const .new(padding: .all(8), textAlign: .center),
           ),
         ),
-        step('+', () => amount.currentState!.increase()),
+        StepButton(
+          label: '+',
+          onPressed: () => amount.currentState!.increase(),
+        ),
       ],
     );
+    // #endregion usage
   }
 }
+
+// #region implementation
+/// Share one touch target and pressed style between both steps.
+class const StepButton({
+  super.key,
+  required final String label,
+  required final VoidCallback onPressed,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Button(
+    style: .new(
+      width: 36,
+      height: 36,
+      fontSize: 20,
+      borderRadius: .circular(8),
+      color: const .new(0xffffffff),
+      bgColor: const .new(0xff087565),
+      onTap: const .new(opacity: .65),
+    ),
+    onTap: (_) => onPressed(),
+    child: label,
+  );
+}
+// #endregion implementation

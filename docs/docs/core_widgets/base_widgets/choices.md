@@ -6,7 +6,13 @@
 
 <flutter-preview name="baseChoices" expanded>
 
-<<< @/../lib/examples/base_widgets/choices.dart
+::: code-group
+
+<<< @/../lib/examples/base_widgets/choices.dart#usage [Usage]
+
+<<< @/../lib/examples/base_widgets/choices.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -16,7 +22,15 @@
 
 <flutter-preview name="baseGroups">
 
-<<< @/../lib/examples/base_widgets/groups.dart
+::: code-group
+
+<<< @/../lib/examples/base_widgets/groups.dart#usage [Usage]
+
+<<< @/../lib/examples/base_widgets/groups.dart#implementation [Implementation]
+
+<<< @/../lib/examples/base_widgets/groups.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -26,6 +40,14 @@
 
 <flutter-preview name="baseTags">
 
-<<< @/../lib/examples/base_widgets/tags.dart
+::: code-group
+
+<<< @/../lib/examples/base_widgets/tags.dart#usage [Usage]
+
+<<< @/../lib/examples/base_widgets/tags.dart#implementation [Implementation]
+
+<<< @/../lib/examples/base_widgets/tags.dart [Full example]
+
+:::
 
 </flutter-preview>

@@ -6,7 +6,17 @@
 
 <flutter-preview name="editFields">
 
-<<< @/../lib/examples/cores/fields.dart
+::: code-group
+
+<<< @/../lib/examples/cores/fields.dart#usage [Usage]
+
+<<< @/../lib/examples/cores/fields.dart#digits [Digits only]
+
+<<< @/../lib/examples/cores/fields.dart#mask [Password]
+
+<<< @/../lib/examples/cores/fields.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -16,7 +26,15 @@
 
 <flutter-preview name="editDraft">
 
-<<< @/../lib/examples/cores/draft.dart
+::: code-group
+
+<<< @/../lib/examples/cores/draft.dart#usage [Usage]
+
+<<< @/../lib/examples/cores/draft.dart#implementation [Implementation]
+
+<<< @/../lib/examples/cores/draft.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -26,7 +44,15 @@
 
 <flutter-preview name="editInline">
 
-<<< @/../lib/examples/cores/inline.dart
+::: code-group
+
+<<< @/../lib/examples/cores/inline.dart#usage [Usage]
+
+<<< @/../lib/examples/cores/inline.dart#implementation [Implementation]
+
+<<< @/../lib/examples/cores/inline.dart [Full example]
+
+:::
 
 </flutter-preview>
 

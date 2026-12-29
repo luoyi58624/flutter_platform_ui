@@ -8,6 +8,7 @@ class WinAppearanceExample extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final aero = useState(false);
 
     return ComponentProvider(
@@ -30,5 +31,6 @@ class WinAppearanceExample extends HookWidget {
         ],
       ),
     );
+    // #endregion usage
   }
 }

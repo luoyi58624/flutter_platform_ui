@@ -6,7 +6,13 @@
 
 <flutter-preview name="baseSelect" expanded>
 
-<<< @/../lib/examples/base_widgets/select.dart
+::: code-group
+
+<<< @/../lib/examples/base_widgets/select.dart#usage [Usage]
+
+<<< @/../lib/examples/base_widgets/select.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -16,7 +22,15 @@
 
 <flutter-preview name="baseMultiSelect">
 
-<<< @/../lib/examples/base_widgets/multi_select.dart
+::: code-group
+
+<<< @/../lib/examples/base_widgets/multi_select.dart#usage [Usage]
+
+<<< @/../lib/examples/base_widgets/multi_select.dart#implementation [Implementation]
+
+<<< @/../lib/examples/base_widgets/multi_select.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -26,7 +40,15 @@
 
 <flutter-preview name="basePicker">
 
-<<< @/../lib/examples/base_widgets/picker.dart
+::: code-group
+
+<<< @/../lib/examples/base_widgets/picker.dart#usage [Usage]
+
+<<< @/../lib/examples/base_widgets/picker.dart#implementation [Implementation]
+
+<<< @/../lib/examples/base_widgets/picker.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -36,6 +58,14 @@
 
 <flutter-preview name="baseSchedule">
 
-<<< @/../lib/examples/base_widgets/schedule.dart
+::: code-group
+
+<<< @/../lib/examples/base_widgets/schedule.dart#usage [Usage]
+
+<<< @/../lib/examples/base_widgets/schedule.dart#time [Time]
+
+<<< @/../lib/examples/base_widgets/schedule.dart [Full example]
+
+:::
 
 </flutter-preview>

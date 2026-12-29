@@ -6,7 +6,13 @@
 
 <flutter-preview name="baseSwitch" expanded>
 
-<<< @/../lib/examples/base_widgets/switch.dart
+::: code-group
+
+<<< @/../lib/examples/base_widgets/switch.dart#usage [Usage]
+
+<<< @/../lib/examples/base_widgets/switch.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -16,7 +22,15 @@
 
 <flutter-preview name="baseSwitchTrack">
 
-<<< @/../lib/examples/base_widgets/switch_track.dart
+::: code-group
+
+<<< @/../lib/examples/base_widgets/switch_track.dart#usage [Usage]
+
+<<< @/../lib/examples/base_widgets/switch_track.dart#implementation [Implementation]
+
+<<< @/../lib/examples/base_widgets/switch_track.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -26,6 +40,14 @@
 
 <flutter-preview name="baseSwitchDrag">
 
-<<< @/../lib/examples/base_widgets/switch_drag.dart
+::: code-group
+
+<<< @/../lib/examples/base_widgets/switch_drag.dart#usage [Usage]
+
+<<< @/../lib/examples/base_widgets/switch_drag.dart#implementation [Implementation]
+
+<<< @/../lib/examples/base_widgets/switch_drag.dart [Full example]
+
+:::
 
 </flutter-preview>

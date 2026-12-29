@@ -7,6 +7,7 @@ import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 class const BaseSelectExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final city = useState('Bath');
 
     return SizedBox(
@@ -29,5 +30,6 @@ class const BaseSelectExample({super.key}) extends HookWidget {
         ],
       ),
     );
+    // #endregion usage
   }
 }

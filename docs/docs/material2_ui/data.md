@@ -6,7 +6,13 @@
 
 <flutter-preview name="m2Progress" expanded>
 
-<<< @/../lib/examples/material2_ui/progress.dart
+::: code-group
+
+<<< @/../lib/examples/material2_ui/progress.dart#usage [Usage]
+
+<<< @/../lib/examples/material2_ui/progress.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -16,7 +22,15 @@
 
 <flutter-preview name="m2Range">
 
-<<< @/../lib/examples/material2_ui/range.dart
+::: code-group
+
+<<< @/../lib/examples/material2_ui/range.dart#usage [Usage]
+
+<<< @/../lib/examples/material2_ui/range.dart#progress [Progress]
+
+<<< @/../lib/examples/material2_ui/range.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -26,7 +40,13 @@
 
 <flutter-preview name="m2Table">
 
-<<< @/../lib/examples/material2_ui/table.dart
+::: code-group
+
+<<< @/../lib/examples/material2_ui/table.dart#usage [Usage]
+
+<<< @/../lib/examples/material2_ui/table.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -36,6 +56,14 @@
 
 <flutter-preview name="m2Tree">
 
-<<< @/../lib/examples/material2_ui/tree.dart
+::: code-group
+
+<<< @/../lib/examples/material2_ui/tree.dart#usage [Usage]
+
+<<< @/../lib/examples/material2_ui/tree.dart#controller [Controller]
+
+<<< @/../lib/examples/material2_ui/tree.dart [Full example]
+
+:::
 
 </flutter-preview>

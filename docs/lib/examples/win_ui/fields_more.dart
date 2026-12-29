@@ -10,13 +10,18 @@ class const WinFieldsMoreExample({super.key}) extends StatelessWidget {
       mainAxisSize: .min,
       spacing: 14,
       children: [
+        // #region usage
         WinPasswordBox(value: 'sample', placeholder: 'Test only'),
+        // #endregion usage
+        // #region textarea
         WinInput.textarea(
           rows: 3,
           maxLength: 100,
           placeholder: 'Add notes...',
           clearable: true,
         ),
+        // #endregion textarea
+        // #region number
         WinNumberBox(
           min: 0,
           max: 10,
@@ -28,6 +33,7 @@ class const WinFieldsMoreExample({super.key}) extends StatelessWidget {
           increaseLabel: 'More',
           decreaseLabel: 'Less',
         ),
+        // #endregion number
       ],
     ),
   );

@@ -7,6 +7,7 @@ import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 class const BaseChoicesExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final tagged = useState(false);
 
     return Column(
@@ -28,5 +29,6 @@ class const BaseChoicesExample({super.key}) extends HookWidget {
         ),
       ],
     );
+    // #endregion usage
   }
 }

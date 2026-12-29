@@ -9,6 +9,7 @@ class WinMenusExample extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    // #region commands
     final pinned = useState(false);
 
     final actions = <MenuItem>[
@@ -19,7 +20,9 @@ class WinMenusExample extends HookWidget {
       const .divider(),
       const .new(title: 'Share', disabled: true),
     ];
+    // #endregion commands
 
+    // #region usage
     return Column(
       mainAxisSize: .min,
       spacing: 8,
@@ -47,5 +50,6 @@ class WinMenusExample extends HookWidget {
         WinMenu(items: actions, autofocus: false),
       ],
     );
+    // #endregion usage
   }
 }

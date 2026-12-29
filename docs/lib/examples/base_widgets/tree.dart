@@ -8,6 +8,7 @@ import 'package:flutter_hooks/flutter_hooks.dart'
 class const BaseTreeExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final tree = useMemoized(
       () => TreeController(
         items: const [
@@ -30,5 +31,6 @@ class const BaseTreeExample({super.key}) extends HookWidget {
       style: const .new(height: 160),
       builder: (_, item) => Div(child: item.value),
     );
+    // #endregion usage
   }
 }

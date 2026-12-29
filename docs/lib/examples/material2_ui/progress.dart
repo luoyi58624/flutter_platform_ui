@@ -9,6 +9,7 @@ class M2ProgressExample extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final progress = useState<double>(35);
 
     return Column(
@@ -27,5 +28,6 @@ class M2ProgressExample extends HookWidget {
         ),
       ],
     );
+    // #endregion usage
   }
 }

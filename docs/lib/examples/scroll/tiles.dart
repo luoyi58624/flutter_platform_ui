@@ -37,6 +37,7 @@ class const ScrollTiles({super.key}) extends StatelessWidget {
     ),
   );
 
+  // #region tile
   Widget tile(BuildContext context, int i) => Div(
     style: .new(
       height: 44.0 + (i * 3 % 5) * 16,
@@ -47,4 +48,5 @@ class const ScrollTiles({super.key}) extends StatelessWidget {
     ),
     child: '${i + 1}',
   );
+  // #endregion tile
 }

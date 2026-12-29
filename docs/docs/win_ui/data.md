@@ -6,7 +6,17 @@
 
 <flutter-preview name="winLists">
 
-<<< @/../lib/examples/win_ui/lists.dart
+::: code-group
+
+<<< @/../lib/examples/win_ui/lists.dart#usage [Usage]
+
+<<< @/../lib/examples/win_ui/lists.dart#options [Options]
+
+<<< @/../lib/examples/win_ui/lists.dart#selection [Selection]
+
+<<< @/../lib/examples/win_ui/lists.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -16,7 +26,13 @@
 
 <flutter-preview name="winSort">
 
-<<< @/../lib/examples/win_ui/sort.dart
+::: code-group
+
+<<< @/../lib/examples/win_ui/sort.dart#usage [Usage]
+
+<<< @/../lib/examples/win_ui/sort.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -26,7 +42,17 @@
 
 <flutter-preview name="winFiles">
 
-<<< @/../lib/examples/win_ui/files.dart
+::: code-group
+
+<<< @/../lib/examples/win_ui/files.dart#usage [Usage]
+
+<<< @/../lib/examples/win_ui/files.dart#controller [Controller]
+
+<<< @/../lib/examples/win_ui/files.dart#implementation [Implementation]
+
+<<< @/../lib/examples/win_ui/files.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -36,7 +62,13 @@
 
 <flutter-preview name="winDetails">
 
-<<< @/../lib/examples/win_ui/details.dart
+::: code-group
+
+<<< @/../lib/examples/win_ui/details.dart#usage [Usage]
+
+<<< @/../lib/examples/win_ui/details.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -46,7 +78,13 @@
 
 <flutter-preview name="winSliders">
 
-<<< @/../lib/examples/win_ui/sliders.dart
+::: code-group
+
+<<< @/../lib/examples/win_ui/sliders.dart#usage [Usage]
+
+<<< @/../lib/examples/win_ui/sliders.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -56,6 +94,14 @@
 
 <flutter-preview name="winProgress">
 
-<<< @/../lib/examples/win_ui/progress.dart
+::: code-group
+
+<<< @/../lib/examples/win_ui/progress.dart#usage [Usage]
+
+<<< @/../lib/examples/win_ui/progress.dart#implementation [Implementation]
+
+<<< @/../lib/examples/win_ui/progress.dart [Full example]
+
+:::
 
 </flutter-preview>

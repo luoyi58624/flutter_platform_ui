@@ -15,6 +15,7 @@ class const ScrollPositionExample({super.key}) extends HookWidget {
       mainAxisSize: .min,
       spacing: 16,
       children: [
+        // #region actions
         Wrap(
           spacing: 8,
           children: [
@@ -28,6 +29,8 @@ class const ScrollPositionExample({super.key}) extends HookWidget {
             ),
           ],
         ),
+        // #endregion actions
+        // #region usage
         SizedBox(
           height: 160,
           child: Scroll.single(
@@ -43,6 +46,7 @@ class const ScrollPositionExample({super.key}) extends HookWidget {
             ),
           ),
         ),
+        // #endregion usage
       ],
     );
   }

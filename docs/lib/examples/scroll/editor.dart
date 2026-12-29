@@ -16,6 +16,7 @@ class const ScrollEditor({super.key}) extends StatelessWidget {
           color: const .new(0xff184878),
           padding: const .all(12),
         ),
+        // #region usage
         child: Editable(
           softWrap: mode == 1,
           initialText: [
@@ -23,6 +24,7 @@ class const ScrollEditor({super.key}) extends StatelessWidget {
               '$i    Cross the bridge, pass the park and the lighthouse, then stop outside the train station at the end of line $i.',
           ].join('\n'),
         ),
+        // #endregion usage
       ),
     ),
   );

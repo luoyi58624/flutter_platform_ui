@@ -6,7 +6,13 @@
 
 <flutter-preview name="baseForm" expanded>
 
-<<< @/../lib/examples/base_widgets/form.dart
+::: code-group
+
+<<< @/../lib/examples/base_widgets/form.dart#usage [Usage]
+
+<<< @/../lib/examples/base_widgets/form.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -16,6 +22,14 @@
 
 <flutter-preview name="baseValidation">
 
-<<< @/../lib/examples/base_widgets/validation.dart
+::: code-group
+
+<<< @/../lib/examples/base_widgets/validation.dart#usage [Usage]
+
+<<< @/../lib/examples/base_widgets/validation.dart#implementation [Implementation]
+
+<<< @/../lib/examples/base_widgets/validation.dart [Full example]
+
+:::
 
 </flutter-preview>

@@ -8,6 +8,7 @@ import 'package:flutter_hooks/flutter_hooks.dart'
 class const BaseTableExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final table = useMemoized(
       () => TableController(
         rowKey: 'id',
@@ -21,13 +22,7 @@ class const BaseTableExample({super.key}) extends HookWidget {
             sort: true,
             slotBuilder: (_, cell) {
               final size = cell.row['size'] as int;
-              return Div(
-                style: .new(
-                  color: .new(size > 100 ? 0xffb54c19 : 0xff09675b),
-                  fontWeight: .w600,
-                ),
-                child: size,
-              );
+              return SizeCell(kilobytes: size);
             },
           ),
         ],
@@ -40,16 +35,39 @@ class const BaseTableExample({super.key}) extends HookWidget {
     );
     useEffect(() => table.dispose, [table]);
 
-    return Table(
-      controller: table,
-      style: const .new(
-        height: 190,
-        stripe: true,
-        columnResizable: true,
-        table: .new(bgColor: .new(0xffffffff), color: .new(0xff213152)),
-        header: .new(bgColor: .new(0xffe6edfe), fontWeight: .w600),
-        stripeRow: .new(bgColor: .new(0xfff2f6ff)),
-      ),
-    );
+    return FileTable(controller: table);
+    // #endregion usage
   }
 }
+
+// #region implementation
+/// Share the header and stripe styles across file tables.
+class const FileTable({super.key, required final TableController controller})
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Table(
+    controller: controller,
+    style: const .new(
+      height: 190,
+      stripe: true,
+      columnResizable: true,
+      table: .new(bgColor: .new(0xffffffff), color: .new(0xff213152)),
+      header: .new(bgColor: .new(0xffe6edfe), fontWeight: .w600),
+      stripeRow: .new(bgColor: .new(0xfff2f6ff)),
+    ),
+  );
+}
+
+/// Highlight files larger than 100 KB.
+class const SizeCell({super.key, required final int kilobytes})
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Div(
+    style: .new(
+      color: .new(kilobytes > 100 ? 0xffb54c19 : 0xff09675b),
+      fontWeight: .w600,
+    ),
+    child: kilobytes,
+  );
+}
+// #endregion implementation

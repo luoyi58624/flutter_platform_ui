@@ -6,11 +6,13 @@
 
 ::: code-group
 
+<<< @/../lib/examples/scroll/table.dart#usage [Usage]
+
 <<< @/../lib/examples/scroll/table.dart#data [Columns]
 
-<<< @/../lib/examples/scroll/table.dart [Full example]
+<<< @/../lib/examples/scroll/action.dart [Jump button]
 
-<<< @/../lib/examples/scroll/action.dart [Jump]
+<<< @/../lib/examples/scroll/table.dart [Full example]
 
 :::
 

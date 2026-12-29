@@ -8,6 +8,7 @@ import 'package:flutter_hooks/flutter_hooks.dart'
 class const BaseTextareaExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final note = useValueNotifier('First draft');
 
     return SizedBox(
@@ -16,21 +17,7 @@ class const BaseTextareaExample({super.key}) extends HookWidget {
         mainAxisSize: .min,
         spacing: 12,
         children: [
-          Input.textarea(
-            modelValue: note,
-            placeholder: 'Write a note...',
-            maxLength: 80,
-            autosize: true,
-            minLine: 2,
-            maxLine: 4,
-            style: .new(
-              padding: const .all(12),
-              borderRadius: .circular(10),
-              bgColor: const .new(0xfff2f5fa),
-              color: const .new(0xff263c5d),
-              onFocus: const .new(border: .all(borderColor: .new(0xff285ac9))),
-            ),
-          ),
+          NoteField(note: note, limit: 80),
           Row(
             mainAxisAlignment: .spaceBetween,
             children: [
@@ -46,5 +33,32 @@ class const BaseTextareaExample({super.key}) extends HookWidget {
         ],
       ),
     );
+    // #endregion usage
   }
 }
+
+// #region implementation
+/// Grow the editor until four lines, then scroll its contents.
+class const NoteField({
+  super.key,
+  required final ValueNotifier<String> note,
+  required final int limit,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Input.textarea(
+    modelValue: note,
+    placeholder: 'Write a note...',
+    maxLength: limit,
+    autosize: true,
+    minLine: 2,
+    maxLine: 4,
+    style: .new(
+      padding: const .all(12),
+      borderRadius: .circular(10),
+      bgColor: const .new(0xfff2f5fa),
+      color: const .new(0xff263c5d),
+      onFocus: const .new(border: .all(borderColor: .new(0xff285ac9))),
+    ),
+  );
+}
+// #endregion implementation

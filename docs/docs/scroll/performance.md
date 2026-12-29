@@ -10,7 +10,13 @@
 
 ::: code-group
 
-<<< @/../lib/examples/scroll/performance.dart#views [Viewports]
+<<< @/../lib/examples/scroll/performance.dart#list [Usage]
+
+<<< @/../lib/examples/scroll/performance.dart#scroll [Viewport]
+
+<<< @/../lib/examples/scroll/performance.dart#baseline [Flutter]
+
+<<< @/../lib/examples/scroll/performance.dart#item [Item]
 
 <<< @/../lib/examples/scroll/performance.dart#measure [Frame timing]
 
@@ -28,7 +34,13 @@
 
 ::: code-group
 
-<<< @/../lib/examples/scroll/performance.dart#views [Grid]
+<<< @/../lib/examples/scroll/performance.dart#grid [Usage]
+
+<<< @/../lib/examples/scroll/performance.dart#scroll [Viewport]
+
+<<< @/../lib/examples/scroll/performance.dart#baseline [Flutter]
+
+<<< @/../lib/examples/scroll/performance.dart#item [Item]
 
 <<< @/../lib/examples/scroll/performance.dart#measure [Frame timing]
 

@@ -7,6 +7,7 @@ import 'package:material2_ui/material2_ui.dart';
 class const M2QuantityExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final kg = useState<num>(1.5);
 
     return Column(
@@ -26,5 +27,6 @@ class const M2QuantityExample({super.key}) extends HookWidget {
         Text('Total: USD ${(kg.value * 4.8).toStringAsFixed(2)}'),
       ],
     );
+    // #endregion usage
   }
 }

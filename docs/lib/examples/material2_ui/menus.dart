@@ -8,6 +8,7 @@ class M2MenusExample extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    // #region commands
     final starred = useState(false);
 
     final actions = <MenuItem>[
@@ -19,7 +20,9 @@ class M2MenusExample extends HookWidget {
       const M2MenuItem.divider(),
       const M2MenuItem(title: 'Print', disabled: true),
     ];
+    // #endregion commands
 
+    // #region usage
     return Column(
       mainAxisSize: .min,
       children: [
@@ -44,5 +47,6 @@ class M2MenusExample extends HookWidget {
         M2Menu(items: actions, autofocus: false),
       ],
     );
+    // #endregion usage
   }
 }

@@ -6,7 +6,13 @@
 
 <flutter-preview name="baseList" expanded>
 
-<<< @/../lib/examples/base_widgets/list.dart
+::: code-group
+
+<<< @/../lib/examples/base_widgets/list.dart#usage [Usage]
+
+<<< @/../lib/examples/base_widgets/list.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -16,6 +22,14 @@
 
 <flutter-preview name="baseCard">
 
-<<< @/../lib/examples/base_widgets/card.dart
+::: code-group
+
+<<< @/../lib/examples/base_widgets/card.dart#usage [Usage]
+
+<<< @/../lib/examples/base_widgets/card.dart#implementation [Implementation]
+
+<<< @/../lib/examples/base_widgets/card.dart [Full example]
+
+:::
 
 </flutter-preview>

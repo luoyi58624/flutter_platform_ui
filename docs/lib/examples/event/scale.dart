@@ -24,21 +24,6 @@ class ScaleExample extends HookWidget {
       angle.value = rotation;
     }
 
-    Widget button(String title, VoidCallback action) => Div(
-      event: .new(
-        cursor: SystemMouseCursors.click,
-        config: const .new(keyboardActivation: .button),
-        onTap: (_) => action(),
-      ),
-      style: .new(
-        padding: const .symmetric(horizontal: 12, vertical: 8),
-        borderRadius: .circular(8),
-        bgColor: const .new(0xffe9e6fa),
-        color: const .new(0xff483b87),
-      ),
-      child: title,
-    );
-
     return Center(
       child: Column(
         mainAxisSize: .min,
@@ -75,16 +60,49 @@ class ScaleExample extends HookWidget {
               ),
             ),
           ),
+          // #region controls
           Wrap(
             spacing: 8,
             children: [
-              button('Zoom', () => update(zoom.value + .2, angle.value)),
-              button('Turn', () => update(zoom.value, angle.value + .3)),
-              button('Reset', () => update(1, 0)),
+              ScaleAction(
+                label: 'Zoom',
+                onPressed: () => update(zoom.value + .2, angle.value),
+              ),
+              ScaleAction(
+                label: 'Turn',
+                onPressed: () => update(zoom.value, angle.value + .3),
+              ),
+              ScaleAction(label: 'Reset', onPressed: () => update(1, 0)),
             ],
           ),
+          // #endregion controls
         ],
       ),
     );
   }
 }
+
+// #region implementation
+/// Expose the same transform to pointer and keyboard input.
+class const ScaleAction({
+  super.key,
+  required final String label,
+  required final VoidCallback onPressed,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Div(
+    event: .new(
+      cursor: SystemMouseCursors.click,
+      config: const .new(keyboardActivation: .button),
+      onTap: (_) => onPressed(),
+    ),
+    style: .new(
+      padding: const .symmetric(horizontal: 12, vertical: 8),
+      borderRadius: .circular(8),
+      bgColor: const .new(0xffe9e6fa),
+      color: const .new(0xff483b87),
+    ),
+    child: label,
+  );
+}
+// #endregion implementation

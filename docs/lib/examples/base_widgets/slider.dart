@@ -7,6 +7,7 @@ import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 class const BaseSliderExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final level = useState<double>(30);
 
     return SizedBox(
@@ -26,5 +27,6 @@ class const BaseSliderExample({super.key}) extends HookWidget {
         ],
       ),
     );
+    // #endregion usage
   }
 }

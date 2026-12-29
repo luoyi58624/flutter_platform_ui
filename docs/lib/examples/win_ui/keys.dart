@@ -16,18 +16,23 @@ class const WinKeysExample({super.key}) extends HookWidget {
         mainAxisSize: .min,
         spacing: 14,
         children: [
+          // #region usage
           WinIpAddressBox(
             value: ip.value,
             semanticLabel: 'IPv4',
             onChanged: (v) => ip.value = v,
           ),
+          // #endregion usage
           Text('Address: ${ip.value}'),
+          // #region keys
           WinHotKeyBox(
             value: shortcut.value,
             semanticLabel: 'Shortcut',
             placeholder: 'Press a shortcut',
             onChanged: (v) => shortcut.value = v,
           ),
+          // #endregion keys
+          // #region keypad
           Wrap(
             spacing: 8,
             children: [
@@ -38,6 +43,7 @@ class const WinKeysExample({super.key}) extends HookWidget {
                 ),
             ],
           ),
+          // #endregion keypad
         ],
       ),
     );

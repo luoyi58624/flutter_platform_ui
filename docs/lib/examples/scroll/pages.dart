@@ -18,6 +18,7 @@ class const ScrollPages({super.key}) extends HookWidget {
       mainAxisSize: .min,
       spacing: 12,
       children: [
+        // #region usage
         SizedBox(
           height: 152,
           child: PageView(
@@ -37,6 +38,8 @@ class const ScrollPages({super.key}) extends HookWidget {
             ],
           ),
         ),
+        // #endregion usage
+        // #region actions
         Wrap(
           spacing: 8,
           children: [
@@ -50,6 +53,7 @@ class const ScrollPages({super.key}) extends HookWidget {
             ),
           ],
         ),
+        // #endregion actions
       ],
     );
   }

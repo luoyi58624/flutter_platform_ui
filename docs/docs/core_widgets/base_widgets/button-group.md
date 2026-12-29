@@ -6,7 +6,15 @@
 
 <flutter-preview name="baseButtonGroup" expanded>
 
-<<< @/../lib/examples/base_widgets/button_group.dart
+::: code-group
+
+<<< @/../lib/examples/base_widgets/button_group.dart#usage [Usage]
+
+<<< @/../lib/examples/base_widgets/button_group.dart#selection [Single selection]
+
+<<< @/../lib/examples/base_widgets/button_group.dart [Full example]
+
+:::
 
 </flutter-preview>
 
@@ -16,6 +24,14 @@
 
 <flutter-preview name="baseButtonMulti">
 
-<<< @/../lib/examples/base_widgets/button_multi.dart
+::: code-group
+
+<<< @/../lib/examples/base_widgets/button_multi.dart#usage [Usage]
+
+<<< @/../lib/examples/base_widgets/button_multi.dart#implementation [Implementation]
+
+<<< @/../lib/examples/base_widgets/button_multi.dart [Full example]
+
+:::
 
 </flutter-preview>

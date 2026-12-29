@@ -2,6 +2,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:material2_ui/material2_ui.dart';
 
+// #region setup
 void main() => runApp(const M2StartExample());
 
 /// Install the preset above routes and overlays.
@@ -39,12 +40,14 @@ class M2StartExample extends StatelessWidget {
     home: Center(child: child),
   );
 }
+// #endregion setup
 
 class _Counter extends HookWidget {
   const _Counter();
 
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final count = useState(0);
 
     return M2Button(
@@ -52,5 +55,6 @@ class _Counter extends HookWidget {
       onTap: (_) => count.value++,
       child: 'Clicks: ${count.value}',
     );
+    // #endregion usage
   }
 }

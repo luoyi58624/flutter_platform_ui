@@ -174,8 +174,8 @@ class ScrollPerformance extends HookWidget {
     );
   }
 
-  // #region views
   /// Both viewports use the same Flutter item builder.
+  // #region item
   Widget _item(BuildContext context, int index) {
     const colors = <Color>[
       .new(0xffdef4ed),
@@ -204,7 +204,9 @@ class ScrollPerformance extends HookWidget {
       ),
     );
   }
+  // #endregion item
 
+  // #region baseline
   Widget _flutterView(ScrollController controller) => _grid
       ? baseline.GridView.builder(
           controller: controller,
@@ -225,28 +227,34 @@ class ScrollPerformance extends HookWidget {
           itemCount: _count,
           itemBuilder: _item,
         );
+  // #endregion baseline
 
+  // #region scroll
   Widget _scrollView(ScrollDriver controller) => Scroll.virtual(
     controller: controller,
     scrollbar: const NoScrollbar(),
     scrollCacheExtent: const .pixels(250),
     segments: [
       if (_grid)
+        // #region grid
         VirtualGrid.builder(
           crossAxisCount: 2,
           mainAxisExtent: _extent,
           itemCount: _count,
           itemBuilder: _item,
         )
+      // #endregion grid
       else
+        // #region list
         VirtualList.builder(
           itemExtent: _extent,
           itemCount: _count,
           itemBuilder: _item,
         ),
+      // #endregion list
     ],
   );
-  // #endregion views
+  // #endregion scroll
 
   Widget _button(bool busy, _Side? active, VoidCallback run) => Button(
     onTap: (_) => run(),

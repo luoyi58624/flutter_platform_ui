@@ -17,7 +17,10 @@ class const EditFieldsExample({super.key}) extends HookWidget {
         crossAxisAlignment: .stretch,
         spacing: 12,
         children: [
+          // #region usage
           const Editable(maxLine: 1, placeholder: 'Enter a title'),
+          // #endregion usage
+          // #region digits
           Editable(
             maxLine: 1,
             initialText: '25',
@@ -34,6 +37,8 @@ class const EditFieldsExample({super.key}) extends HookWidget {
             ),
             caretStyle: const .new(color: .new(0xff087565), width: 2),
           ),
+          // #endregion digits
+          // #region mask
           Editable(
             maxLine: 1,
             initialText: 'demo123',
@@ -54,6 +59,7 @@ class const EditFieldsExample({super.key}) extends HookWidget {
               ],
             ),
           ),
+          // #endregion mask
           const Div(
             style: .new(fontSize: 12, opacity: .7),
             child: 'Use sample text only',

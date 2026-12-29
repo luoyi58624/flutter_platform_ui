@@ -17,12 +17,15 @@ class WinFieldsExample extends HookWidget {
       mainAxisSize: .min,
       spacing: 12,
       children: [
+        // #region usage
         WinInput(
           value: name.value,
           placeholder: 'Name',
           clearable: true,
           onChanged: (v) => name.value = v,
         ),
+        // #endregion usage
+        // #region combo
         WinComboBox<String>(
           value: format.value,
           options: const [
@@ -33,6 +36,8 @@ class WinFieldsExample extends HookWidget {
             if (v != null) format.value = v;
           },
         ),
+        // #endregion combo
+        // #region number
         WinNumberBox(
           value: quality.value,
           min: 1,
@@ -42,6 +47,7 @@ class WinFieldsExample extends HookWidget {
           unit: '%',
           onChanged: (v) => quality.value = v,
         ),
+        // #endregion number
         Text(
           name.value.isEmpty || quality.value == null
               ? 'Missing options'

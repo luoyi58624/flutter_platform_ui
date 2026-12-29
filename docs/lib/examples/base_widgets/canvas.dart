@@ -9,6 +9,7 @@ import 'package:flutter_hooks/flutter_hooks.dart'
 class const BaseCanvasExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
+    // #region usage
     final controller = useMemoized(PreviewController.new);
     useEffect(() => controller.dispose, [controller]);
 
@@ -21,22 +22,7 @@ class const BaseCanvasExample({super.key}) extends HookWidget {
           child: Preview(
             controller: controller,
             itemCount: 3,
-            itemBuilder: (_, i) => Center(
-              child: Div(
-                style: .new(
-                  width: 174,
-                  height: 112,
-                  borderRadius: .circular(12),
-                  padding: const .all(14),
-                  alignment: .bottomLeft,
-                  bgColor: .new([0xff086457, 0xff285ac9, 0xff8c489a][i]),
-                  color: const .new(0xffffffff),
-                  fontSize: 20,
-                  fontWeight: .w700,
-                ),
-                child: 'Studio  0${i + 1}',
-              ),
-            ),
+            itemBuilder: (_, i) => StudioPage(index: i),
           ),
         ),
         Wrap(
@@ -55,5 +41,30 @@ class const BaseCanvasExample({super.key}) extends HookWidget {
         ),
       ],
     );
+    // #endregion usage
   }
 }
+
+// #region implementation
+/// Draw one page independently of the zoom and paging controls.
+class const StudioPage({super.key, required final int index})
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Div(
+      style: .new(
+        width: 174,
+        height: 112,
+        borderRadius: .circular(12),
+        padding: const .all(14),
+        alignment: .bottomLeft,
+        bgColor: .new([0xff086457, 0xff285ac9, 0xff8c489a][index]),
+        color: const .new(0xffffffff),
+        fontSize: 20,
+        fontWeight: .w700,
+      ),
+      child: 'Studio  0${index + 1}',
+    ),
+  );
+}
+// #endregion implementation

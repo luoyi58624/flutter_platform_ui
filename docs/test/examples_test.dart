@@ -136,12 +136,46 @@ void main() {
     await show(tester, 'baseSwitchTrack');
     await tap(tester, 'Alerts');
     expect(tester.widget<Switch>(find.byType(Switch).last).disabled, isTrue);
+  });
+
+  testWidgets('The master switch does not overwrite individual settings', (
+    tester,
+  ) async {
+    await show(tester, 'baseSwitchTrack');
+    Switch row(int index) => tester.widget(find.byType(Switch).at(index));
+    final sound = row(1).modelValue!;
+    final badges = row(2).modelValue!;
+
+    await tap(tester, 'Sound');
+    expect(sound.value, isFalse);
+    expect(badges.value, isTrue);
+    await tap(tester, 'Alerts');
+    expect(row(1).disabled, isTrue);
+    expect(row(2).disabled, isTrue);
+    await tap(tester, 'Badges');
+    expect(badges.value, isTrue);
+
+    await tap(tester, 'Alerts');
+    expect(row(1).disabled, isFalse);
+    expect(row(1).modelValue, same(sound));
+    expect(sound.value, isFalse);
+    await tap(tester, 'Badges');
+    expect(badges.value, isFalse);
+  });
+
+  testWidgets('The drag switch only publishes the confirmed value', (
+    tester,
+  ) async {
     await show(tester, 'baseSwitchDrag');
-    await tester.tap(find.byType(Switch));
+    final toggle = find.byType(Switch);
+    final model = tester.widget<Switch>(toggle).modelValue!;
+    await tester.tap(toggle);
     await tester.pump();
     expect(label('...'), findsOneWidget);
+    expect(model.value, isFalse);
     await tester.pump(const .new(milliseconds: 700));
     expect(label('...'), findsNothing);
+    expect(model.value, isTrue);
   });
 
   testWidgets('Validate a booking, submit it and reset the receipt', (

@@ -7,6 +7,7 @@ class const ScrollPhysicsExample({super.key}) extends HookWidget {
   Widget build(BuildContext context) {
     final selected = useState<(String, int)?>(null);
 
+    // #region implementation
     Widget list(String title, ScrollPhysics physics) => Column(
       spacing: 10,
       children: [
@@ -15,7 +16,6 @@ class const ScrollPhysicsExample({super.key}) extends HookWidget {
           child: title,
         ),
         Expanded(
-          // #region scroll
           child: Scroll(
             physics: physics,
             // Allow mouse drags in desktop browsers.
@@ -45,10 +45,10 @@ class const ScrollPhysicsExample({super.key}) extends HookWidget {
                 ),
             ],
           ),
-          // #endregion scroll
         ),
       ],
     );
+    // #endregion implementation
 
     return SizedBox(
       height: 220,
