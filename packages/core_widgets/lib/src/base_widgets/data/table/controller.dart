@@ -1266,7 +1266,8 @@ class TableController extends ChangeNotifier {
     );
   }
 
-  /// 把指定行滚到数据区域顶部；固定行始终可见。表格尚未挂载或行不存在时返回 false。
+  /// 把指定行滚到数据区域顶部；固定行始终可见。
+  /// 表格未挂载、行不存在，或等待布局期间被新定位或控制器换绑取代时返回 false。
   Future<bool> scrollTo(Object rowKey) async => _view?._scrollToRow(rowKey) ?? false;
 
   /// 把列配置展开成可见叶子列，并为每个叶子列确定唯一身份。

@@ -1240,7 +1240,8 @@ class _TableRows extends _LazyHost {
 
   final _TableGrid grid;
   final ScrollState scroll;
-  final int count, revision, focusIndex;
+  final int count, focusIndex;
+  final (int, int) revision;
   final double rowExtent;
   final bool autoRowHeight;
   final Map<int, double> given;
@@ -1262,8 +1263,8 @@ class _RenderTableRows extends _RenderLazyBox implements RenderAbstractViewport 
   final _TableGrid grid;
   ScrollState scroll;
   final _extents = _RowExtents();
-  int revision = -1;
-  int _focusIndex = -1, _count = 0, _anchor = 0;
+  (int, int)? revision;
+  int _revealIndex = -1, _count = 0, _anchor = 0;
   bool _placeholder = false;
   (int, int) _range = (0, 0);
 
@@ -1277,7 +1278,7 @@ class _RenderTableRows extends _RenderLazyBox implements RenderAbstractViewport 
     _placeholder = widget.placeholder != null;
     if (revision != widget.revision) {
       revision = widget.revision;
-      _focusIndex = widget.focusIndex;
+      _revealIndex = widget.focusIndex;
       _extents.forget();
       _anchor = 0;
     }
@@ -1310,6 +1311,8 @@ class _RenderTableRows extends _RenderLazyBox implements RenderAbstractViewport 
   }
 
   void _scrolled() {
+    // 键盘预定位后若用户或新命令已移动视口，不再回写旧目标。
+    _revealIndex = -1;
     if (!hasSize || _window(size.height) != _range) {
       markNeedsLayout();
       return;
@@ -1319,8 +1322,12 @@ class _RenderTableRows extends _RenderLazyBox implements RenderAbstractViewport 
     markNeedsSemanticsUpdate();
   }
 
+  /// 正文窗口已扣除表头、固定行和汇总区。按实际可见行数翻页，保留一行重叠。
+  int get pageStep => math.max(1, _range.$2 - _range.$1 - 1);
+
   bool reveal(int index, {required bool nearest}) {
     if (index < 0 || index >= _count || !hasSize) return false;
+    _revealIndex = -1;
     if (!nearest) _anchor = index;
     final target = _targetOffset(
       index,
@@ -1328,6 +1335,11 @@ class _RenderTableRows extends _RenderLazyBox implements RenderAbstractViewport 
       nearest: nearest,
     ).clamp(scroll.minScrollExtent, scroll.maxScrollExtent);
     if (target != scroll.offset) scroll.jumpTo(target);
+    // 离窗行只能先按估值开窗。与焦点保留共用本轮实测，首次测到变高的行也要完整显露。
+    if (nearest && scroll.offset == target) {
+      _revealIndex = index;
+      markNeedsLayout();
+    }
     return true;
   }
 
@@ -1351,8 +1363,8 @@ class _RenderTableRows extends _RenderLazyBox implements RenderAbstractViewport 
   void performLayout() {
     final width = constraints.constrainWidth(grid.viewportWidth);
     final line = BoxConstraints.tightFor(width: width);
-    final focused = _focusIndex;
-    _focusIndex = -1;
+    final focused = _revealIndex;
+    _revealIndex = -1;
     final preserve = focused >= 0 && focused < _count && constraints.hasBoundedHeight && constraints.maxHeight > 0;
     var range = _window(constraints.constrainHeight(_extents.total));
     // 回跳到不相交的窗口时，目标行自身和后继行的增高都不是前缀变化。
