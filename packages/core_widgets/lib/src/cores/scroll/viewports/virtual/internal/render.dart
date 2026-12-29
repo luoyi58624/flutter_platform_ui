@@ -247,10 +247,14 @@ class RenderVirtualItems extends RenderBox
   int get rowStride => source.rowStride;
   bool get isLazyList => lazy && _spec is RowSpec && (_spec as RowSpec).tracks == null;
   _Reveal? _reveal;
-  double? _rowTarget;
+  (int, double)? _rowAnchor;
 
-  /// 本帧定位相对段起点的目标，含起边留白，尚未按整组行程裁剪。前段补测后仍可重新换算。
-  double? get rowTarget => _rowTarget;
+  /// 定位期间保留槽号和目标相对位置。前段和本段同时补测时，按最新行前缀合成段内目标。
+  double? get rowTarget {
+    final anchor = _rowAnchor;
+    if (anchor == null) return null;
+    return VirtualSegment.leading(insets, constraints.axisDirection) + _layout.startOf(anchor.$1) - anchor.$2;
+  }
 
   // 上次布局后的条目增删，按通知顺序记录 (起点, 增量)。
   final List<(int, int)> _shifts = [];
@@ -580,9 +584,17 @@ class RenderVirtualItems extends RenderBox
     // 起点没有待保留的离屏内容；零高首项展开应自然露出，而非被锚点修正滚走。
     if (pixels <= precisionErrorTolerance) anchor = (0, 0);
     final visited = <int>{};
+    double? rowCorrection;
 
     void keepAnchor() {
-      if (anchor case (final index, final relative)) pixels = math.max(0.0, layout.startOf(index) - relative);
+      if ((_rowAnchor ?? anchor) case (final index, final relative)) {
+        final local = layout.startOf(index) - relative;
+        pixels = math.max(0.0, local);
+        // 窗口从本段第 0 项起查，但目标靠近起边时，视口起点可以落在前一个段里。
+        if (_rowAnchor != null) {
+          rowCorrection = math.max(-constraints.precedingScrollExtent, local) - constraints.localPixels;
+        }
+      }
     }
 
     bool measureUnit(int index) {
@@ -622,7 +634,7 @@ class RenderVirtualItems extends RenderBox
       final before = owner.offset;
       void cancel() {
         if (owner.cancelRowRequest == cancel) owner.cancelRowRequest = null;
-        _rowTarget = null;
+        _rowAnchor = null;
         reveal.complete(false);
       }
 
@@ -631,14 +643,15 @@ class RenderVirtualItems extends RenderBox
       measureUnit(index);
       final viewportExtent = constraints.viewportMainAxisExtent;
       // 末行之后还可能有别的段，最大行程由整个视口在实测后统一裁定。
-      final local = layout.startOf(index) - reveal.alignment * (viewportExtent - _mainOf(source.childAt(index)!));
-      _rowTarget = VirtualSegment.leading(insets, constraints.axisDirection) + local;
+      final relative = reveal.alignment * (viewportExtent - _mainOf(source.childAt(index)!));
+      _rowAnchor = (index, relative);
+      final local = layout.startOf(index) - relative;
       final target = math.max(-constraints.precedingScrollExtent, local);
       final current = constraints.localPixels;
       SchedulerBinding.instance.addPostFrameCallback((_) {
         if (owner.cancelRowRequest != cancel) return;
         owner.cancelRowRequest = null;
-        _rowTarget = null;
+        _rowAnchor = null;
         final success = attached && owner.mounted && constraints.state == owner && constraints.axis == owner.axis;
         if (success) owner.commitRowJump(before);
         reveal.complete(success);
@@ -696,7 +709,7 @@ class RenderVirtualItems extends RenderBox
     for (final index in window) {
       _place(index);
     }
-    _finish(pixels);
+    _finish(pixels, rowCorrection: rowCorrection);
   }
 
   void _setWindow(List<int> window, {bool sliding = false}) {
@@ -728,8 +741,8 @@ class RenderVirtualItems extends RenderBox
       ..crossAxisOffset = _layout.crossOf(index, child.size, constraints);
   }
 
-  void _finish(double pixels) {
-    correction = pixels - constraints.scrollOffset;
+  void _finish(double pixels, {double? rowCorrection}) {
+    correction = rowCorrection ?? pixels - constraints.scrollOffset;
     _resize();
     if (correction.abs() > precisionErrorTolerance) return;
     if (_layout.orderedPositions && _window.isNotEmpty) {
