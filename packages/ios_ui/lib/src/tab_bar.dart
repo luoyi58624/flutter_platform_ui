@@ -1,0 +1,96 @@
+import 'package:core_widgets/base_widgets.dart' show BottomTabBar, BottomTabBarItem;
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
+
+import 'components.dart';
+import 'glass.dart';
+
+/// 受控的底部标签栏。页面内容与历史记录由调用方维护，切换外观不改变选中项。
+class CupertinoTabBar extends StatefulWidget {
+  /// 建议放在基础 Scaffold.footer 中，至少提供两个标签。
+  const CupertinoTabBar({
+    super.key,
+    required this.items,
+    required this.onTap,
+    this.currentIndex = 0,
+    this.activeColor,
+    this.inactiveColor,
+    this.style,
+  });
+
+  /// 按阅读顺序排列。支持 selectedIcon 和单项禁用；图标可以是自定义组件。
+  final List<BottomTabBarItem> items;
+
+  /// 当前页下标，从 0 开始。
+  final int currentIndex;
+
+  /// 点击或用键盘激活可用项时调用。重复点击当前页也会通知，方便业务回到页首。
+  final ValueChanged<int> onTap;
+
+  /// 选中项与普通项的前景色。
+  final Color? activeColor, inactiveColor;
+
+  /// 整栏外观。数值高度不包含系统底部安全区。
+  final Style? style;
+
+  @override
+  State<CupertinoTabBar> createState() => _TabBarState();
+}
+
+class _TabBarState extends State<CupertinoTabBar> with GlassSurface {
+  @override
+  bool get needsLens => widget.style?.backdropFilter == null && widget.style?.borderRadius == null;
+
+  @override
+  Widget build(BuildContext context) {
+    assert(widget.items.length >= 2, 'CupertinoTabBar 至少需要两个标签。');
+    assert(widget.currentIndex >= 0 && widget.currentIndex < widget.items.length, 'currentIndex 超出标签范围。');
+    final modern = CupertinoComponents.of(context).version == .ios26;
+    final vars = Div.of(context);
+    final contrast = MediaQuery.highContrastOf(context);
+    final active = widget.activeColor ?? vars.primary;
+    final inactive =
+        widget.inactiveColor ?? (modern || contrast ? vars.textColor : Color(vars.isDark ? 0xffaeaeb2 : 0xff74747a));
+    final surface = Color(vars.isDark ? 0xff232325 : 0xfffafafa);
+    final ink = vars.textColor;
+    final label = modern ? 11.0 : 10.0;
+    final extra = (MediaQuery.textScalerOf(context).scale(label) - label).clamp(0.0, double.infinity);
+    final bar = BottomTabBar(
+      selectedIndex: widget.currentIndex,
+      onChanged: widget.onTap,
+      children: widget.items,
+      spacing: 2,
+      style: Style(
+        height: (modern ? 62 : 49) + extra * 1.3,
+        padding: modern ? const .all(4) : null,
+        bgColor: contrast ? surface : surface.withValues(alpha: modern ? .72 : .88),
+        borderRadius: modern ? .circular(999) : null,
+        border: modern ? null : .only(borderTop: .new(borderColor: ink.withValues(alpha: .22), borderWidth: .5)),
+        backdropFilter: contrast ? null : (modern && needsLens ? glassFilter : GlassSurface.fallback),
+        boxShadow: modern && !contrast ? GlassSurface.reflections : null,
+      ).merge(widget.style),
+      itemStyle: .new(
+        color: inactive,
+        iconSize: 24,
+        cursor: SystemMouseCursors.click,
+        borderRadius: modern ? .circular(999) : null,
+        onSelected: .new(
+          color: active,
+          bgColor: modern ? ink.withValues(alpha: vars.isDark ? .14 : .075) : null,
+        ),
+        onTap: const .new(opacity: .58),
+        onDisabled: const .new(opacity: .36, cursor: SystemMouseCursors.basic),
+        onFocusVisible: .new(outline: .new(outlineColor: active, outlineWidth: 2, outlineOffset: -2)),
+      ),
+      labelStyle: .new(
+        fontSize: label,
+        lineHeight: 1.2,
+        fontWeight: .w500,
+        onSelected: const .new(fontWeight: .w600),
+      ),
+    );
+    // 经典底色延伸至屏幕边缘；浮动胶囊只包住内容，底部手势区由外层消费一次。
+    return modern ? SafeArea(top: false, minimum: const .fromLTRB(12, 6, 12, 8), child: bar) : bar;
+  }
+}

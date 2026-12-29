@@ -10,8 +10,10 @@ import 'package:ios_ui/ios_ui.dart'
     show
         CupertinoActivityIndicator,
         CupertinoComponents,
+        CupertinoSearchTextField,
         CupertinoSlider,
         CupertinoSwitch,
+        CupertinoTextField,
         CupertinoVersion;
 import 'package:material2_ui/material2_ui.dart'
     show M2Button, M2ButtonGroup, M2Checkbox;
@@ -42,6 +44,66 @@ void main() {
     await tester.tapAt(tester.getCenter(label(text).first));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('iOS edits the list name and clears only the place filter', (
+    tester,
+  ) async {
+    await show(tester, 'iosFields');
+    await tester.tap(find.byType(CupertinoTextField));
+    await tester.pumpAndSettle();
+    tester.testTextInput.enterText('Holiday');
+    await tester.pump();
+    expect(label('Holiday'), findsWidgets);
+    await tester.tap(find.byType(CupertinoSearchTextField));
+    await tester.pumpAndSettle();
+    tester.testTextInput.enterText('TEA');
+    await tester.pumpAndSettle();
+    expect(label('Tea garden'), findsOneWidget);
+    expect(label('River walk'), findsNothing);
+    await tester.tap(
+      find.byWidgetPredicate(
+        (w) => w is Button && w.semanticLabel == 'Clear search',
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(label('Holiday'), findsWidgets);
+    expect(label('River walk'), findsOneWidget);
+  });
+
+  testWidgets('iOS tabs survive a preset switch and a trip to details', (
+    tester,
+  ) async {
+    await show(tester, 'iosNavigation');
+    await tap(tester, 'Favorites');
+    expect(label('Osaka'), findsOneWidget);
+    await tap(tester, 'iOS 18');
+    await tap(tester, 'Open');
+    expect(label('A day in Osaka'), findsOneWidget);
+    await tester.tap(
+      find.byWidgetPredicate((w) => w is Button && w.semanticLabel == 'Back'),
+    );
+    await tester.pumpAndSettle();
+    await tap(tester, 'iOS 26');
+    expect(label('Saved'), findsOneWidget);
+    expect(label('Osaka'), findsOneWidget);
+  });
+
+  testWidgets('iOS list actions handle cancel, remove and restore', (
+    tester,
+  ) async {
+    await show(tester, 'iosActionSheet');
+    await tap(tester, 'List actions');
+    await tap(tester, 'Pin list');
+    expect(label('Pinned'), findsOneWidget);
+    await tap(tester, 'List actions');
+    await tap(tester, 'Cancel');
+    expect(label('Pinned'), findsOneWidget);
+    await tap(tester, 'List actions');
+    await tap(tester, 'Remove list');
+    expect(label('In Trash'), findsOneWidget);
+    await tap(tester, 'Restore');
+    expect(label('Pinned'), findsOneWidget);
+  });
 
   testWidgets('iOS settings keep volume and mute state across presets', (
     tester,

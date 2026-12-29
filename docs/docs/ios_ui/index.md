@@ -1,6 +1,10 @@
 # iOS · 安装与入门
 
-`ios_ui` 提供[按钮](./button)、[开关、滑块和分段选择器](./controls)，以及[加载指示器](./activity_indicator)。通过 `CupertinoVersion` 选择 iOS 18 或 26 的外观，不需要在对应版本的设备上运行。
+`ios_ui` 通过 `CupertinoVersion` 选择 iOS 18 或 26 的外观，不需要在对应版本的设备上运行。
+
+- 基础交互：[按钮](./button)、[开关、滑块和分段选择器](./controls)、[加载指示器](./activity_indicator)。
+- 输入和查找：[输入框与搜索框](./fields)。
+- 页面和弹层：[导航栏与底部标签栏](./navigation)、[操作菜单](./action_sheet)。
 
 ## 添加依赖
 
@@ -46,4 +50,4 @@ import Directory from '../.vitepress/theme/Directory.vue'
 import { ios } from '../.vitepress/catalog'
 </script>
 
-<Directory :groups="ios" placeholder="搜索 ios_ui 示例，例如 CupertinoSwitch、滑块、加载" />
+<Directory :groups="ios" placeholder="搜索 ios_ui 示例，例如 CupertinoTextField、导航栏、操作菜单" />

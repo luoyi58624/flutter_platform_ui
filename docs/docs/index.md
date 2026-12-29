@@ -36,7 +36,7 @@ features:
     link: /win_ui/
     linkText: 安装 Windows 组件
   - title: iOS · ios_ui
-    details: 用分段选择器切换 iOS 18 和 26，试用音量开关、滑块、按钮和加载指示器。
+    details: 切换 iOS 18 和 26，编辑清单、搜索地点、切换底部标签并试用操作菜单。
     link: /ios_ui/
     linkText: 安装 iOS 组件
 ---

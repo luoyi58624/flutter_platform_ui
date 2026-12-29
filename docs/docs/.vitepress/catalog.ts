@@ -271,6 +271,21 @@ export const ios: Section[] = [
         description: '开始或暂停加载动画，保留组件占位和读屏描述。',
         keywords: 'CupertinoActivityIndicator 进度 菊花 loading animating radius',
       },
+      {
+        text: '输入框与搜索框', link: '/ios_ui/fields',
+        description: '重命名旅行清单、实时筛选地点，清除查询后继续输入。',
+        keywords: 'CupertinoTextField CupertinoSearchTextField textarea 密码框 多行 clearable modelValue',
+      },
+      {
+        text: '导航栏与底部标签栏', link: '/ios_ui/navigation',
+        description: '切换标签、打开详情并返回，比较两套外观和底部安全区。',
+        keywords: 'CupertinoNavigationBar CupertinoTabBar BottomTabBarItem 返回 顶栏 底栏 Tab',
+      },
+      {
+        text: 'CupertinoActionSheet 操作菜单', link: '/ios_ui/action_sheet',
+        description: '从底部选择操作，区分置顶、移除与取消。',
+        keywords: 'CupertinoActionSheetAction 操作表 action sheet 弹层 危险操作 取消',
+      },
     ],
   },
 ]

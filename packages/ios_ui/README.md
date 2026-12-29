@@ -16,8 +16,15 @@
 | `CupertinoSlider` | 单值调节，支持连续或按步长调节、键盘和读屏操作 |
 | `CupertinoSegmentedControl<T>` | 在一组 `ButtonGroupItem<T>` 之间单选，支持逐项禁用 |
 | `CupertinoActivityIndicator` | 八段加载指示器，支持暂停、自定义颜色、半径和读屏描述 |
+| `CupertinoTextField` | 单行、密码与多行编辑，支持前后缀、长度限制和清除按钮 |
+| `CupertinoSearchTextField` | 带放大镜和清除按钮的搜索框，支持键盘确认 |
+| `CupertinoNavigationBar` | 居中标题、自动返回或关闭按钮、状态栏安全区 |
+| `CupertinoTabBar` | 受控的底部标签栏，支持选中图标和单项禁用 |
+| `CupertinoActionSheet` | 通过 `show<T>` 弹出底部操作菜单，选中返回业务值，取消返回 null |
 
-前三个控件用 `value` 设置初值，或传 `modelValue` 双向绑定；用 `disabled` 禁止交互。iOS 18 的开关与滑块采用圆形滑钮，iOS 26 改为胶囊形，按住时呈现玻璃效果。切换预设保留当前值。
+开关、滑块、分段选择器和输入框用 `value` 设置初值，或传 `modelValue` 双向绑定；用 `disabled` 禁止交互。iOS 18 的开关与滑块采用圆形滑钮，iOS 26 改为胶囊形，按住时呈现玻璃效果。切换预设保留当前值。
+
+交互示例：[编辑与搜索](../../docs/docs/ios_ui/fields.md) · [导航与标签](../../docs/docs/ios_ui/navigation.md) · [操作菜单](../../docs/docs/ios_ui/action_sheet.md)。
 
 ## 运行示例
 
