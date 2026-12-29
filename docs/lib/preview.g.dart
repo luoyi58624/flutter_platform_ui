@@ -90,10 +90,15 @@ import 'examples/event/wheel.dart' show eventWheel;
 import 'examples/host.dart' show eventHost;
 import 'examples/ios_ui/action_sheet.dart' show iosActionSheet;
 import 'examples/ios_ui/activity_indicator.dart' show iosActivity;
+import 'examples/ios_ui/alert_dialog.dart' show iosAlertDialog;
 import 'examples/ios_ui/button.dart' show iosButtons;
+import 'examples/ios_ui/context_menu.dart' show iosContextMenu;
 import 'examples/ios_ui/controls.dart' show iosControls;
+import 'examples/ios_ui/date_picker.dart' show iosDatePicker;
 import 'examples/ios_ui/fields.dart' show iosFields;
+import 'examples/ios_ui/list_section.dart' show iosListSection;
 import 'examples/ios_ui/navigation.dart' show iosNavigation;
+import 'examples/ios_ui/picker.dart' show iosPicker;
 import 'examples/ios_ui/start.dart' show iosStart;
 import 'examples/material2_ui/buttons.dart' show m2Buttons;
 import 'examples/material2_ui/cards.dart' show m2Cards;
@@ -287,10 +292,15 @@ const exampleIndex = [
   (id: 'eventHost', page: 'event/index', preview: Preview(name: 'Tap coordinates', group: 'EventEngin', size: .new(640, 148)), build: eventHost),
   (id: 'iosActionSheet', page: 'ios_ui/action_sheet', preview: Preview(name: 'Action sheet', group: 'iOS', size: .new(640, 376)), build: iosActionSheet),
   (id: 'iosActivity', page: 'ios_ui/activity_indicator', preview: Preview(name: 'Activity indicator', group: 'iOS', size: .new(640, 160)), build: iosActivity),
+  (id: 'iosAlertDialog', page: 'ios_ui/alert_dialog', preview: Preview(name: 'Confirm removal', group: 'iOS', size: .new(640, 350)), build: iosAlertDialog),
   (id: 'iosButtons', page: 'ios_ui/button', preview: Preview(name: 'iOS 18 and 26 buttons', group: 'iOS', size: .new(640, 280)), build: iosButtons),
+  (id: 'iosContextMenu', page: 'ios_ui/context_menu', preview: Preview(name: 'Long-press menu', group: 'iOS', size: .new(640, 370)), build: iosContextMenu),
   (id: 'iosControls', page: 'ios_ui/controls', preview: Preview(name: 'Sound settings', group: 'iOS', size: .new(640, 304)), build: iosControls),
+  (id: 'iosDatePicker', page: 'ios_ui/date_picker', preview: Preview(name: 'Trip date', group: 'iOS', size: .new(640, 354)), build: iosDatePicker),
   (id: 'iosFields', page: 'ios_ui/fields', preview: Preview(name: 'Edit and search', group: 'iOS', size: .new(640, 352)), build: iosFields),
+  (id: 'iosListSection', page: 'ios_ui/list_section', preview: Preview(name: 'Reminder settings', group: 'iOS', size: .new(640, 448)), build: iosListSection),
   (id: 'iosNavigation', page: 'ios_ui/navigation', preview: Preview(name: 'Navigation and tabs', group: 'iOS', size: .new(640, 374)), build: iosNavigation),
+  (id: 'iosPicker', page: 'ios_ui/picker', preview: Preview(name: 'Departure wheel', group: 'iOS', size: .new(640, 324)), build: iosPicker),
   (id: 'iosStart', page: 'ios_ui/index', preview: Preview(name: 'First iOS button', group: 'iOS', size: .new(640, 184)), build: iosStart),
   (id: 'm2Buttons', page: 'material2_ui/basics', preview: Preview(name: 'Add to cart', group: 'Material 2', size: .new(640, 274)), build: m2Buttons),
   (id: 'm2Cards', page: 'material2_ui/basics', preview: Preview(name: 'Outlined, raised and selectable cards', group: 'Material 2', size: .new(640, 306)), build: m2Cards),

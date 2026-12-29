@@ -3,8 +3,9 @@
 `ios_ui` 通过 `CupertinoVersion` 选择 iOS 18 或 26 的外观，不需要在对应版本的设备上运行。
 
 - 基础交互：[按钮](./button)、[开关、滑块和分段选择器](./controls)、[加载指示器](./activity_indicator)。
-- 输入和查找：[输入框与搜索框](./fields)。
-- 页面和弹层：[导航栏与底部标签栏](./navigation)、[操作菜单](./action_sheet)。
+- 输入和选择：[输入框与搜索框](./fields)、[日期选择器](./date_picker)、[滚轮选择器](./picker)。
+- 页面与列表：[导航栏与底部标签栏](./navigation)、[设置列表](./list_section)。
+- 弹层与菜单：[确认对话框](./alert_dialog)、[长按上下文菜单](./context_menu)、[底部操作菜单](./action_sheet)。
 
 ## 添加依赖
 
@@ -50,4 +51,4 @@ import Directory from '../.vitepress/theme/Directory.vue'
 import { ios } from '../.vitepress/catalog'
 </script>
 
-<Directory :groups="ios" placeholder="搜索 ios_ui 示例，例如 CupertinoTextField、导航栏、操作菜单" />
+<Directory :groups="ios" placeholder="搜索 ios_ui 示例，例如 CupertinoPicker、设置列表、长按菜单" />

@@ -36,7 +36,7 @@ features:
     link: /win_ui/
     linkText: 安装 Windows 组件
   - title: iOS · ios_ui
-    details: 切换 iOS 18 和 26，编辑清单、搜索地点、切换底部标签并试用操作菜单。
+    details: 切换 iOS 18 和 26，滚动选择日期，长按打开菜单，在设置列表里编辑提醒时间。
     link: /ios_ui/
     linkText: 安装 iOS 组件
 ---

@@ -21,10 +21,17 @@
 | `CupertinoNavigationBar` | 居中标题、自动返回或关闭按钮、状态栏安全区 |
 | `CupertinoTabBar` | 受控的底部标签栏，支持选中图标和单项禁用 |
 | `CupertinoActionSheet` | 通过 `show<T>` 弹出底部操作菜单，选中返回业务值，取消返回 null |
+| `CupertinoDatePicker` | 年月日联动，按月末和指定日期范围调整选择 |
+| `CupertinoPicker<T>` | 单列定高滚轮，停稳后提交业务值，跳过禁用项 |
+| `CupertinoAlertDialog` | 确认或取消，可在关闭前异步检查 |
+| `CupertinoContextMenu` | 触屏长按或鼠标右击打开上下文菜单 |
+| `CupertinoListSection`、`CupertinoListTile` | 平面或内缩分组，组合标题、说明和独立的行尾操作 |
 
-开关、滑块、分段选择器和输入框用 `value` 设置初值，或传 `modelValue` 双向绑定；用 `disabled` 禁止交互。iOS 18 的开关与滑块采用圆形滑钮，iOS 26 改为胶囊形，按住时呈现玻璃效果。切换预设保留当前值。
+开关、滑块、分段选择器、输入框和滚轮用 `value` 设置初值，或传 `modelValue` 双向绑定；用 `disabled` 禁止交互。iOS 18 的开关与滑块采用圆形滑钮，iOS 26 改为胶囊形，按住时呈现玻璃效果。切换预设保留当前值。
 
 交互示例：[编辑与搜索](../../docs/docs/ios_ui/fields.md) · [导航与标签](../../docs/docs/ios_ui/navigation.md) · [操作菜单](../../docs/docs/ios_ui/action_sheet.md)。
+
+选择与设置：[日期](../../docs/docs/ios_ui/date_picker.md) · [滚轮](../../docs/docs/ios_ui/picker.md) · [确认框](../../docs/docs/ios_ui/alert_dialog.md) · [长按菜单](../../docs/docs/ios_ui/context_menu.md) · [提醒设置](../../docs/docs/ios_ui/list_section.md)。
 
 ## 运行示例
 

@@ -45,6 +45,71 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('iOS date rolls leap day back to the last valid day', (
+    tester,
+  ) async {
+    await show(tester, 'iosDatePicker');
+    expect(label('2024-02-29'), findsOneWidget);
+    await tap(tester, '2025');
+    expect(label('2025-02-28'), findsOneWidget);
+    await tap(tester, '03');
+    expect(label('2025-03-28'), findsOneWidget);
+  });
+
+  testWidgets('iOS wheel ignores full departures', (tester) async {
+    await show(tester, 'iosPicker');
+    await tap(tester, '10:00 (full)');
+    expect(label('Departure: 9:00'), findsOneWidget);
+    await tap(tester, '11:00');
+    expect(label('Departure: 11:00'), findsOneWidget);
+  });
+
+  testWidgets('iOS removal requires confirmation', (tester) async {
+    await show(tester, 'iosAlertDialog');
+    await tap(tester, 'Remove ticket');
+    await tap(tester, 'Cancel');
+    expect(label('Kyoto to Osaka'), findsOneWidget);
+    await tap(tester, 'Remove ticket');
+    await tap(tester, 'Remove');
+    expect(label('Ticket removed'), findsOneWidget);
+    await tap(tester, 'Restore');
+    expect(label('Kyoto to Osaka'), findsOneWidget);
+  });
+
+  testWidgets('iOS long press opens note commands and refreshes the menu', (
+    tester,
+  ) async {
+    await show(tester, 'iosContextMenu');
+    await tester.longPressAt(tester.getCenter(label('Travel notes')));
+    await tester.pumpAndSettle();
+    await tap(tester, 'Pin note');
+    expect(label('Pinned'), findsOneWidget);
+    await tester.longPressAt(tester.getCenter(label('Travel notes')));
+    await tester.pumpAndSettle();
+    expect(label('Unpin'), findsOneWidget);
+    await tap(tester, 'Archive');
+    await tap(tester, 'Restore note');
+    expect(label('Travel notes'), findsOneWidget);
+  });
+
+  testWidgets('iOS reminder draft only commits on Save', (tester) async {
+    await show(tester, 'iosListSection');
+    await tap(tester, 'Time');
+    await tap(tester, '10 AM');
+    await tap(tester, 'Cancel');
+    expect(label('9 AM'), findsOneWidget);
+    await tap(tester, 'Time');
+    await tap(tester, '10 AM');
+    await tap(tester, 'Save');
+    expect(label('10 AM'), findsOneWidget);
+    await tap(tester, 'iOS 18');
+    await tester.tap(find.byType(CupertinoSwitch));
+    await tester.pumpAndSettle();
+    await tap(tester, 'Time');
+    expect(label('Alert time'), findsNothing);
+    expect(label('10 AM'), findsOneWidget);
+  });
+
   testWidgets('iOS edits the list name and clears only the place filter', (
     tester,
   ) async {

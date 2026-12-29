@@ -286,6 +286,31 @@ export const ios: Section[] = [
         description: '从底部选择操作，区分置顶、移除与取消。',
         keywords: 'CupertinoActionSheetAction 操作表 action sheet 弹层 危险操作 取消',
       },
+      {
+        text: 'CupertinoDatePicker 日期选择器', link: '/ios_ui/date_picker',
+        description: '联动年、月、日三列，试试闰年、月末和起止日期。',
+        keywords: '日期滚轮 年月日 minimumDate maximumDate',
+      },
+      {
+        text: 'CupertinoPicker 滚轮选择器', link: '/ios_ui/picker',
+        description: '滚动选择出发时间，自动跳过已满的班次。',
+        keywords: 'PickerOption 滚动 选择 吸附 itemExtent disabled',
+      },
+      {
+        text: 'CupertinoAlertDialog 确认对话框', link: '/ios_ui/alert_dialog',
+        description: '区分确认与取消，处理异步检查和危险操作。',
+        keywords: '弹窗 提示框 对话框 删除 onConfirm onCancel',
+      },
+      {
+        text: 'CupertinoContextMenu 长按菜单', link: '/ios_ui/context_menu',
+        description: '触屏长按或鼠标右击笔记，选择置顶或归档。',
+        keywords: 'CupertinoContextMenuAction 上下文菜单 右键菜单 子菜单',
+      },
+      {
+        text: 'CupertinoListSection 设置列表', link: '/ios_ui/list_section',
+        description: '按组排列设置行，组合开关、滚轮和保存确认。',
+        keywords: 'CupertinoListTile insetGrouped 行 分组 设置列表 trailing',
+      },
     ],
   },
 ]
