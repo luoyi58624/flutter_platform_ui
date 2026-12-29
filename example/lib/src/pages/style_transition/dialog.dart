@@ -1,12 +1,11 @@
 part of 'index.dart';
 
-/// 两个弹窗共用官方路由和内容布局。默认使用普通弹窗的原地淡出效果。
+/// 两个弹窗共用官方路由和关闭流程，各自提供内容与过渡样式。
 abstract final class _DialogDemo {
   /// 关闭路由自带的过渡，按钮、遮罩和系统返回都先请求面板离场。
   static Future<void> show(
     BuildContext context, {
-    String title = '弹窗已就位',
-    String hint = '打开时从上方滑入。点下方按钮或弹窗外的遮罩，观察它在原地淡出。',
+    Widget Function(VoidCallback close) contentBuilder = _defaultContent,
     Color scrim = const .new(0x6617253d),
     Style enter = _FloatingPanel.defaultEnter,
     Style Function(ResolvedBox) exit = _FloatingPanel.defaultExit,
@@ -29,26 +28,28 @@ abstract final class _DialogDemo {
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop) close();
         },
-        child: Div(
-          style: const .new(
-            width: 360,
-            padding: .all(24),
-            bgColor: .new(0xffffffff),
-            color: .new(0xff17253d),
-            borderRadius: .all(.circular(18)),
-          ),
-          child: Scroll.single(
-            child: Column(
-              crossAxisAlignment: .stretch,
-              spacing: 16,
-              children: [
-                Div(style: _Styles.heading, child: title),
-                Div(style: _Styles.hint, child: hint),
-                Button(style: _Styles.primary, onTap: (_) => close(), child: '关闭弹窗'),
-              ],
-            ),
-          ),
-        ),
+        child: contentBuilder(close),
+      ),
+    ),
+  );
+
+  static Widget _defaultContent(VoidCallback close) => Div(
+    style: const .new(
+      width: 360,
+      padding: .all(24),
+      bgColor: .new(0xffffffff),
+      color: .new(0xff17253d),
+      borderRadius: .all(.circular(18)),
+    ),
+    child: Scroll.single(
+      child: Column(
+        crossAxisAlignment: .stretch,
+        spacing: 16,
+        children: [
+          const Div(style: _Styles.heading, child: '弹窗已就位'),
+          const Div(style: _Styles.hint, child: '打开时从上方滑入。点下方按钮或弹窗外的遮罩，观察它在原地淡出。'),
+          Button(style: _Styles.primary, onTap: (_) => close(), child: '关闭弹窗'),
+        ],
       ),
     ),
   );

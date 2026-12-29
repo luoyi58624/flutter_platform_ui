@@ -7,6 +7,7 @@ import '../example_page.dart';
 
 part 'dialog.dart';
 part 'element_dialog.dart';
+part 'element_dialog_content.dart';
 part 'floating_panel.dart';
 part 'messages.dart';
 part 'overlay.dart';

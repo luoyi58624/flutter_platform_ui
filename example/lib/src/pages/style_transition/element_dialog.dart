@@ -7,8 +7,7 @@ abstract final class _ElementDialog {
 
   static Future<void> show(BuildContext context) => _DialogDemo.show(
     context,
-    title: 'Element Dialog',
-    hint: '面板从上方 24 像素处滑入，关闭时沿原路返回。留意遮罩，它会比面板晚一些变淡。',
+    contentBuilder: _ElementDialogContent.new,
     scrim: const .new(0x8a000000),
     enter: const .new(
       opacity: 1,

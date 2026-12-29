@@ -1,16 +1,34 @@
 part of 'index_test.dart';
 
 void _elementDialogTests() {
-  for (final dismiss in ['按钮', '遮罩', '系统返回']) {
+  final panel = find.byKey(const .new('floating-panel'));
+
+  testWidgets('提示框显示关闭确认文案，取消和确定并排靠右', (tester) async {
+    await tester.openDemo();
+    await tester.tap(tester.label('Element 弹窗'));
+    await tester.pumpAndSettle();
+
+    final bounds = tester.getRect(panel);
+    final cancel = tester.getRect(tester.label('取消'));
+    final confirm = tester.getRect(tester.label('确定'));
+    expect(bounds.width, 450);
+    expect(tester.getTopLeft(tester.label('提示')), bounds.topLeft + const .new(16, 16));
+    expect(tester.label('你确定要关闭吗？'), findsOneWidget);
+    expect(cancel.size, const Size(72, 40));
+    expect(confirm.size, cancel.size);
+    expect(cancel.topRight, confirm.topLeft - const .new(8, 0));
+    expect(confirm.bottomRight, bounds.bottomRight - const .new(16, 16));
+  });
+
+  for (final dismiss in ['取消', '确定', '遮罩', '系统返回']) {
     testWidgets('$dismiss关闭：透明度线性变化，位移与遮罩沿原曲线倒放', (tester) async {
       await tester.openDemo();
       await tester.tap(tester.label('Element 弹窗'));
       await tester.pump();
 
-      final panel = find.byKey(const .new('floating-panel'));
       final node = tester.element<DivElement>(panel);
       final scrim = node.div.element;
-      final title = tester.label('Element Dialog');
+      final title = tester.label('提示');
       final start = tester.getTopLeft(title).dy;
       const Color black54 = .new(0x8a000000);
 
@@ -41,7 +59,7 @@ void _elementDialogTests() {
         if (dismiss == '遮罩') {
           await tester.tapAt(const .new(12, 12));
         } else {
-          await tester.tap(tester.label('关闭弹窗'));
+          await tester.tap(tester.label(dismiss));
         }
         await tester.pump();
         await tester.pump(const .new(milliseconds: 125));
