@@ -24,8 +24,8 @@ class const ScrollList({super.key}) extends HookWidget {
         // #region list
         SizedBox(
           height: 216,
-          child: Scroll.virtual(
-            segments: [
+          child: Scroll(
+            child: [
               VirtualList.builder(
                 controller: rows,
                 itemCount: 100000,

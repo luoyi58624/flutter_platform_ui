@@ -165,13 +165,13 @@ void main() {
     for (final placement in PopupPlacement.values) {
       tester.view.physicalSize = const Size(800, 600);
       final popup = GlobalKey<PopupState>();
-      final scroll = ScrollDriver();
+      final scroll = GlobalKey<ScrollState>();
       await tester.pumpWidget(
         ElTestApp(
           home: LayoutBuilder(
             builder: (context, constraints) => Scroll(
-              controller: scroll,
-              children: [
+              key: scroll,
+              child: [
                 Div(
                   style: Style(height: 1400),
                   child: Stack(
@@ -206,7 +206,7 @@ void main() {
       expectInsideViewport(original.panelRect);
 
       // 保持浮层打开，只移动目标，不再次调用 open。
-      scroll.jumpTo(300);
+      scroll.currentState!.jumpTo(300);
       await tester.pumpAndSettle();
       final scrolled = popup.currentState!.geometry!;
       expect(scrolled.anchorRect.top, original.anchorRect.top - 300, reason: placement.name);
@@ -226,7 +226,6 @@ void main() {
       expectInsideViewport(popup.currentState!.geometry!.panelRect);
       expect(tester.takeException(), isNull, reason: placement.name);
       await tester.pumpWidget(const Div(style: Style(width: 0, height: 0)));
-      scroll.dispose();
     }
   });
 

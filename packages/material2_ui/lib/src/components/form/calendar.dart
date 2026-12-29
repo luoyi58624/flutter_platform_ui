@@ -30,7 +30,7 @@ class _CalendarState extends State<_Calendar> {
   final _today = DatePicker.day(DateTime.now());
   late DateTime _cursor = widget.selected;
   late PageDriver _pages = .new(initialPage: _page(_cursor), keepPage: false);
-  ScrollDriver? _years;
+  GlobalKey<ScrollState>? _years;
   BuildContext? _active;
 
   int _page(DateTime day) => (day.year - widget.first.year) * 12 + day.month - widget.first.month;
@@ -55,7 +55,6 @@ class _CalendarState extends State<_Calendar> {
   void dispose() {
     _grid.dispose();
     _pages.dispose();
-    _years?.dispose();
     super.dispose();
   }
 
@@ -94,9 +93,8 @@ class _CalendarState extends State<_Calendar> {
   void _toggleYears() {
     setState(() {
       if (_years == null) {
-        _years = .new(initialPixels: (_rowTop(_cursor.year) - 2 * _row).clamp(0, double.infinity), keepOffset: false);
+        _years = .new();
       } else {
-        _years!.dispose();
         _years = null;
         _pages.dispose();
         _pages = .new(initialPage: _page(_cursor), keepPage: false);
@@ -153,11 +151,11 @@ class _CalendarState extends State<_Calendar> {
           ? widget.last.year
           : date.year + delta + 15 * page;
       _setCursor(_inMonth(year, date.month));
-      if (years.attached) {
+      if (years.currentState case final state?) {
         final top = _rowTop(_cursor.year);
-        final end = top + _row - years.position.viewportDimension;
-        if (top < years.offset) years.jumpTo(top);
-        if (end > years.offset) years.jumpTo(end);
+        final end = top + _row - state.viewportDimension;
+        if (top < state.offset) state.jumpTo(top);
+        if (end > state.offset) state.jumpTo(end);
       }
     } else {
       final target = page != 0
@@ -213,10 +211,12 @@ class _CalendarState extends State<_Calendar> {
                             itemCount: _lastPage + 1,
                             itemBuilder: (_, index) => _days(_month(index), cell.clamp(0.0, 36.0)),
                           )
-                        : Scroll.virtual(
+                        : Scroll(
                             primary: false,
-                            controller: years,
-                            segments: [
+                            initialPixels: (_rowTop(_cursor.year) - 2 * _row).clamp(0, double.infinity),
+                            keepOffset: false,
+                            key: years,
+                            child: [
                               VirtualGrid.builder(
                                 crossAxisCount: 3,
                                 mainAxisExtent: _row,

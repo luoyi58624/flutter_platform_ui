@@ -33,7 +33,7 @@ class const ScrollRefresh({super.key}) extends HookWidget {
             refresher: refresher,
             onRefresh: update,
             spacing: 6,
-            children: [
+            child: <Widget>[
               for (var i = 0; i <= count.value; i++)
                 Div(
                   style: const .new(

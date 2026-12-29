@@ -6,8 +6,8 @@ class const ScrollMixed({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // #region usage
-    return Scroll.virtual(
-      segments: [
+    return Scroll(
+      child: [
         const SectionTitle(label: 'Field notes'),
         VirtualPadding(
           padding: const .symmetric(vertical: 12),

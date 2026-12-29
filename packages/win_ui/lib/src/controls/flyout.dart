@@ -113,7 +113,7 @@ class WinFlyoutState extends State<WinFlyout> {
           close();
           return .handled;
         },
-        child: Scroll.single(
+        child: Scroll(
           child: Padding(padding: widget.padding, child: widget.builder(context, this)),
         ),
       ),

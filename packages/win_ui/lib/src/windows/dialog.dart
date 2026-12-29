@@ -386,7 +386,7 @@ class _WinDialogState extends State<WinDialog> {
               ),
               Flexible(
                 child: widget.scrollable
-                    ? Scroll.single(padding: widget.padding, child: widget.child)
+                    ? Scroll(padding: widget.padding, child: widget.child)
                     : Padding(padding: widget.padding, child: widget.child),
               ),
               if (widget.actions.isNotEmpty)

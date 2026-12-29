@@ -13,7 +13,7 @@ import '../support/el_test_app.dart';
 class _Binding extends AutomatedTestWidgetsFlutterBinding with EventInputBinding {}
 
 class _ScrollHost implements SelectionAutoScrollHost {
-  final controller = ScrollDriver();
+  final controller = GlobalKey<ScrollState>();
   final viewport = GlobalKey();
 
   @override
@@ -21,11 +21,12 @@ class _ScrollHost implements SelectionAutoScrollHost {
 
   @override
   List<SelectionScrollTarget> get autoScrollTargets => [
-    SelectionScrollTarget.controller(
-      controller: controller,
-      renderBox: () => viewport.currentContext?.findRenderObject() as RenderBox?,
-      viewportRect: (box) => Offset.zero & box.size,
-    ),
+    if (controller.currentState case final state?)
+      SelectionScrollTarget.controller(
+        controller: state.position.driver,
+        renderBox: () => viewport.currentContext?.findRenderObject() as RenderBox?,
+        viewportRect: (box) => Offset.zero & box.size,
+      ),
   ];
 
   @override
@@ -83,7 +84,6 @@ void main() {
   testWidgets('独立根中选区只兜底完整滚轮输入，部分消费与拒绝默认均不再滚动', (tester) async {
     final host = _ScrollHost();
     final driver = SelectionAutoScrollController(host);
-    addTearDown(host.controller.dispose);
     addTearDown(driver.dispose);
     await tester.pumpWidget(
       EventEngin.root(
@@ -100,7 +100,7 @@ void main() {
             ),
             // 内容未命中时由选区观察器兜底；否则宿主已经先消费了滚轮。
             child: IgnorePointer(
-              child: Scroll.single(controller: host.controller, child: const SizedBox(height: 1800)),
+              child: Scroll(key: host.controller, child: const SizedBox(height: 1800)),
             ),
           ),
         ),
@@ -124,8 +124,9 @@ void main() {
       );
     }
     expect(handled, [true, false, false]);
-    expect(host.controller.offset, 30);
+    expect(host.controller.currentState!.offset, 30);
     expect(replies, [false, false, false]);
     await tester.pumpWidget(const SizedBox.shrink());
+    expect(host.autoScrollTargets, isEmpty);
   });
 }

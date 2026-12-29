@@ -4,27 +4,27 @@
 
 | 需要 | 入口 | 何时布局 |
 | --- | --- | --- |
-| 表单、弹窗正文 | `Scroll.single` | 一次布局整块内容，视口在约束内收缩 |
-| 常驻的行或列 | `Scroll(children: …)` | 布局全部，按偏移查找可见区，只画相交项 |
-| 长列表、网格或瀑布流 | `Scroll.virtual(segments: …)` | `builder` 按需创建，`recycler` 复用同类子树，`children` 全部常驻 |
+| 表单、弹窗正文 | `Scroll(child: widget)` | 一次布局整块内容，视口在约束内收缩 |
+| 常驻的行或列 | `Scroll(child: rows)` | 布局全部，按偏移查找可见区，只画相交项 |
+| 长列表、网格或瀑布流 | `Scroll(child: <Widget>[…])` | `builder` 按需创建，`recycler` 复用同类子树，`children` 全部常驻 |
 | 纵向按需、横向平移 | `TwoAxisScroll.virtual` | 按内容宽度排版，横向只更新绘制和坐标 |
 | 表格一类自定义双向窗口 | `TwoAxisScroll(viewportBuilder: …)` | 布局器同时读取两个位置，并分别提交范围 |
 | 整页吸附 | [PageView](../../widgets/page_view.md) | 每页是一个定长虚拟项 |
 
 ## 迁移
 
-- `Scroll.sliver(slivers: …)` → `Scroll.virtual(segments: …)`。区段是盒子，普通组件直接传入；不再使用 `SliverToBoxAdapter`、`CustomScrollView` 或 SDK Sliver。
+- `Scroll.sliver(slivers: …)` → `Scroll(child: <Widget>[…])`。区段是盒子，普通组件直接传入；不再使用 `SliverToBoxAdapter`、`CustomScrollView` 或 SDK Sliver。
 - `SliverList`、`SliverGrid`、`SliverMasonry`、`SliverPadding` → `VirtualList`、`VirtualGrid`、`VirtualMasonry`、`VirtualPadding`。留白里的 `sliver:` 改成 `child:`。
-- `ScrollDriver(initialPixels: …)` 驱动像素，`VirtualListController` 负责列表序号和增删锚点。原来读 `hasClients` 的地方检查 `attached`；需要范围时再看 `position.hasDimensions`。
+- 单轴由 `ScrollState` 独占像素和运动，初值和恢复通过 `initialPixels`、`keepOffset` 设置。父级使用稳定的 `GlobalKey<ScrollState>`，后代用 `Scroll.of(context)` 非订阅读取。仅特定虚拟列表需要按行操作时提供 `VirtualListController`。
 - `physics` 接收本库的 [ScrollPhysics](physics/physics.dart)，未指定时调用 `Components.scrollPhysics(platform)`。`ScrollBehavior` 只提供允许拖动的设备、切换轴的按键和目标平台。
 - 读最近的位置用 `ScrollScope.maybeOf(context, axis: .vertical)`；显露后代用 `ScrollScope.reveal(context)`。固定装饰通过 `viewportDecorator` 放在内容平移之外。
-- 不监听 SDK 滚动通知。用 `ScrollObserver` 观察下一层滚动宿主的位移与尺寸，用 `ScrollDriver.addListener` 跟踪自己持有的位置。
+- 不监听 SDK 滚动通知。用 `ScrollObserver` 观察下一层滚动宿主的位移与尺寸，单轴按需订阅 `offsetListenable`、`motion`、`dimensions` 或 `isScrolling`。
 
 ## 从按下到移动
 
 [宿主](internal/host.dart) 创建位置和时钟。[输入](internal/input.dart) 在一个 `Div` 上注册 `EventEngin` 回调，处理锁轴、换指、取消和键盘。程序定位、拖动、滚轮、惯性与回弹写入同一个 [ScrollHostPosition](position.dart)。新的运动会使旧的输入凭证失效。视口监听位置，尺寸和范围通过一次 `applyDimensions` 提交，不创建 SDK 的 `Scrollable`、`ScrollPosition` 或手势识别器。
 
-普通视口见 [box](box/)，虚拟视口见 [virtual/viewport.dart](virtual/viewport.dart)。滚动时绘制、命中测试、语义和选区使用同一个坐标变换。双轴共享一个内容树，两轴独立持有像素、范围和运动。
+单正文见 [box/single.dart](box/single.dart)，忽略 spacing。所有列表（含空列表）走同一个[段目录](virtual/internal/segment_index.dart)，按主轴区间查询；普通项常驻、虚拟项按段开窗。列表视口见 [virtual/viewport.dart](virtual/viewport.dart)。滚动时绘制、命中测试、语义和选区使用同一个坐标变换。双轴共享一个内容树，两轴独立持有像素、范围和运动。
 
 Windows 的[平滑滚轮](internal/smooth_pointer_scroll.dart)只在帧尾把静止指针的命中截到滚动视口：旧行退出，经过的行不逐个进入。此时[视口](viewport.dart)用 `MouseCursor.uncontrolled` 保留当前系统光标，避免文字光标临时变回箭头；不缓存旧行或旧坐标。续滚期结束或运动被打断后，按最新布局重新命中，不要求用户挪动鼠标。实际移动、按下和滚轮信号仍走完整路径；移鼠后到下一格滚轮前正常跟踪悬停。表格按轴区分移动区域，纵滚不清除固定表头的悬停，横滚不清除固定列的悬停。触控板小步和程序定位不使用这个策略。
 
@@ -66,7 +66,7 @@ Scroll(
     activeThickness: 9,
   ),
   onRefresh: reload,
-  children: rows,
+  child: rows,
 )
 ```
 

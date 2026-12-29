@@ -213,14 +213,13 @@ void main() {
     testWidgets('同一根手指在抽屉与列表之间交接位移：${mode.name}', (tester) async {
       const home = SizedBox.expand(key: ValueKey('home'));
       await tester.pumpWidget(const ElTestApp(home: home));
-      final controller = ScrollDriver(initialPixels: 20);
-      addTearDown(controller.dispose);
+      final controller = GlobalKey<ScrollState>();
       Drawer.show<void>(
         tester.element(find.byWidget(home)),
         placement: .down,
         nestedScrollMode: mode,
         style: const Style(height: 300),
-        child: Scroll(controller: controller, physics: .clamp, children: const [SizedBox(height: 1200)]),
+        child: Scroll(initialPixels: 20, key: controller, physics: .clamp, child: const [SizedBox(height: 1200)]),
       );
       await tester.pumpAndSettle();
       final list = find.byType(Scroll);
@@ -228,7 +227,7 @@ void main() {
         await gesture.moveBy(Offset(0, delta));
         await tester.pump();
         expect(tester.getTopLeft(list).dy, closeTo(300 + displacement, .01), reason: '拖动 $delta 后的面板位置');
-        expect(controller.offset, closeTo(offset, .01), reason: '拖动 $delta 后的列表位置');
+        expect(controller.currentState!.offset, closeTo(offset, .01), reason: '拖动 $delta 后的列表位置');
       }
 
       // 列表先到顶，只有双向连续模式才把本次拖动的余量交给抽屉。
@@ -257,29 +256,28 @@ void main() {
 
   testWidgets('右侧抽屉中的反向横向列表在最大偏移处起拖，向右移动面板', (tester) async {
     final context = await mount(tester);
-    final controller = ScrollDriver();
-    addTearDown(controller.dispose);
+    final controller = GlobalKey<ScrollState>();
     Drawer.show<void>(
       context,
       child: Scroll(
         scrollDirection: .horizontal,
         reverse: true,
-        controller: controller,
+        key: controller,
         physics: .clamp,
-        children: const [SizedBox(width: 1200)],
+        child: const [SizedBox(width: 1200)],
       ),
     );
     await tester.pumpAndSettle();
     final list = find.byType(Scroll);
     final start = tester.getTopLeft(list);
-    controller.jumpTo(controller.position.maxScrollExtent);
+    controller.currentState!.jumpTo(controller.currentState!.maxScrollExtent);
     await tester.pump();
     final drag = await tester.startGesture(tester.getCenter(list));
     await drag.moveBy(const Offset(25, 0));
     await drag.moveBy(const Offset(60, 0));
     await tester.pump();
     expect(tester.getTopLeft(list).dx, closeTo(start.dx + 60, .01));
-    expect(controller.offset, controller.position.maxScrollExtent);
+    expect(controller.currentState!.offset, controller.currentState!.maxScrollExtent);
     await drag.cancel();
     await tester.pumpAndSettle();
     expect(tester.getTopLeft(list), start);

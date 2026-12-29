@@ -30,9 +30,8 @@ void main() {
     (TargetPlatform.iOS, 3.0),
   ]) {
     testWidgets('滚动条按平台选择尺寸和交互，切换明暗不丢失偏移', (tester) async {
-      final scroll = ScrollDriver();
-      addTearDown(scroll.dispose);
-      final list = Scroll(controller: scroll, children: const [SizedBox(height: 3000)]);
+      final scroll = GlobalKey<ScrollState>();
+      final list = Scroll(key: scroll, child: const [SizedBox(height: 3000)]);
       Future<void> mount(Brightness brightness) => tester.pumpWidget(
         Directionality(
           textDirection: .ltr,
@@ -48,14 +47,14 @@ void main() {
       expect(bar.ignorePointer, isFalse);
       final desktop = platform == .windows || platform == .macOS || platform == .linux;
       expect(bar.color, desktop ? const Color(0x72000000) : const Color(0x66000000));
-      scroll.jumpTo(100);
+      scroll.currentState!.jumpTo(100);
       await tester.pumpAndSettle();
       expect(bar.fadeoutOpacityAnimation.value, 1);
       final end = tester.getSize(bars).bottomRight(Offset.zero) - Offset(width / 2 + bar.crossAxisMargin, 15);
       expect(bar.hitTest(end), isTrue);
       await mount(.dark);
       expect(bar.color, desktop ? const Color(0x8bffffff) : const Color(0x80ffffff));
-      expect(scroll.offset, 100);
+      expect(scroll.currentState!.offset, 100);
     }, variant: TargetPlatformVariant.only(platform));
   }
 
@@ -69,10 +68,10 @@ void main() {
               Expanded(
                 child: Scroll(
                   scrollBehavior: const ScrollBehavior().copyWith(platform: .android),
-                  children: const [SizedBox(height: 1000)],
+                  child: const [SizedBox(height: 1000)],
                 ),
               ),
-              const Expanded(child: Scroll(children: [SizedBox(height: 1000)])),
+              const Expanded(child: Scroll(child: [SizedBox(height: 1000)])),
             ],
           ),
         ),
@@ -83,16 +82,15 @@ void main() {
   }, variant: TargetPlatformVariant.only(.windows));
 
   testWidgets('切换预设保留滚动位置，关闭滚动条不影响下拉刷新', (tester) async {
-    final scroll = ScrollDriver();
-    addTearDown(scroll.dispose);
+    final scroll = GlobalKey<ScrollState>();
     var count = 0;
     const row = ValueKey('content');
     final list = Scroll(
-      controller: scroll,
+      key: scroll,
       onRefresh: () async {
         count++;
       },
-      children: const [SizedBox(key: row, height: 1800)],
+      child: const [SizedBox(key: row, height: 1800)],
     );
     Future<void> mount(Components components) => tester.pumpWidget(
       Directionality(
@@ -117,14 +115,14 @@ void main() {
     expect(bars, findsNothing);
     await pull(movesContent: false);
     expect(count, 1);
-    scroll.jumpTo(120);
+    scroll.currentState!.jumpTo(120);
     // 依赖变化时 Flutter 可替换 ScrollHostPosition；列表 State 和真实偏移应保留。
-    final state = scroll.position;
+    final state = scroll.currentState!;
     await mount(const M2Components());
     expect(bars, findsOneWidget);
-    expect(scroll.position, same(state));
-    expect(scroll.offset, 120);
-    scroll.jumpTo(0);
+    expect(scroll.currentState!, same(state));
+    expect(scroll.currentState!.offset, 120);
+    scroll.currentState!.jumpTo(0);
     await pull(movesContent: true);
     expect(count, 2);
     await mount(const Components());
@@ -144,12 +142,12 @@ void main() {
         builder: (_, _) => Material2Root(child: child),
       ),
     );
-    await mount(const Scroll.single(scrollbar: NoScrollbar(), child: SizedBox(height: 1000)));
+    await mount(const Scroll(scrollbar: NoScrollbar(), child: SizedBox(height: 1000)));
     expect(bars, findsNothing);
     await mount(
       const ComponentProvider(
         components: _ReaderComponents(),
-        child: Scroll.virtual(scrollbar: M2Scrollbar(), segments: []),
+        child: Scroll(scrollbar: M2Scrollbar(), child: <Widget>[]),
       ),
     );
     expect(bars, findsOneWidget);

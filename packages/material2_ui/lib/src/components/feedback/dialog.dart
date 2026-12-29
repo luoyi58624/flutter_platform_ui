@@ -163,7 +163,7 @@ class const M2Dialog({
             );
       final body = child is Scroll
           ? child as Scroll
-          : Scroll.single(
+          : Scroll(
               primary: false,
               padding: inline ? padding.copyWith(top: 18) : padding,
               child: Column(
@@ -322,7 +322,7 @@ class const M2Dialog({
           if (render != null && render.attached) render.showOnScreen(rect: render.paintBounds.inflate(3));
         }
       },
-      child: Scroll.single(reverse: end, dragStartBehavior: .down, child: content),
+      child: Scroll(reverse: end, dragStartBehavior: .down, child: content),
     ),
   );
 }

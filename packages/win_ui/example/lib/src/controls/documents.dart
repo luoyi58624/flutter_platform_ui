@@ -105,13 +105,7 @@ class _Console extends State<ConsoleSample> {
   static const _words = ['help', 'echo ', 'ver', 'cls'];
   static const _help = 'help 帮助    ver 版本    echo 文字    cls 清屏';
   final _lines = <String>['Windows 控件 · 命令行演示', _help];
-  final _scroll = ScrollDriver();
-
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
-  }
+  final _scroll = GlobalKey<ScrollState>();
 
   void _run(String line) {
     final cmd = line.trim().toLowerCase();
@@ -133,7 +127,7 @@ class _Console extends State<ConsoleSample> {
       if (_lines.length > 80) _lines.removeRange(0, _lines.length - 80);
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _scroll.attached) _scroll.jumpTo(_scroll.position.maxScrollExtent);
+      if (mounted) _scroll.currentState?.scrollToEnd();
     });
   }
 
@@ -156,7 +150,7 @@ class _Console extends State<ConsoleSample> {
           children: [
             SizedBox(
               height: 174,
-              child: Scroll.single(controller: _scroll, child: Text(_lines.join('\n'))),
+              child: Scroll(key: _scroll, child: Text(_lines.join('\n'))),
             ),
             WinCommandLine(
               key: const ValueKey('console-input'),

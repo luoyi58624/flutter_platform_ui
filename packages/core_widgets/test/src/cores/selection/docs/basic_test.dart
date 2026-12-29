@@ -445,9 +445,8 @@ void main() {
 
   testWidgets('拖选成立后滚轮滚动：继续从原 anchor 伸缩', (tester) async {
     final controller = SelectionController();
-    final scroll = ScrollDriver();
+    final scroll = GlobalKey<ScrollState>();
     addTearDown(controller.dispose);
-    addTearDown(scroll.dispose);
     Finder row(int i) => find.byKey(ValueKey('row-$i'));
     await tester.pumpWidget(
       _app(
@@ -456,8 +455,8 @@ void main() {
           child: DocsSelection(
             controller: controller,
             child: Scroll(
-              controller: scroll,
-              children: [for (var i = 0; i < 40; i++) _text(ValueKey('row-$i'), 'row-$i')],
+              key: scroll,
+              child: <Widget>[for (var i = 0; i < 40; i++) _text(ValueKey('row-$i'), 'row-$i')],
             ),
           ),
         ),
@@ -476,13 +475,13 @@ void main() {
     await tester.sendEventToBinding(wheel.hover(hover));
     await tester.sendEventToBinding(wheel.scroll(const Offset(0, 100)));
     await tester.pumpAndSettle();
-    expect(scroll.offset, greaterThan(0));
+    expect(scroll.currentState!.offset, greaterThan(0));
 
     // 指针仍在原屏幕位置，下面换成了另一行；轻微移动后 focus 跟随，anchor 不变。
     await gesture.moveTo(hover + const Offset(1, 0));
     await tester.pump(const Duration(milliseconds: 16));
     // 视口顶端在 y=0，每行 20px。
-    final under = ((hover.dy + scroll.offset) / 20).floor();
+    final under = ((hover.dy + scroll.currentState!.offset) / 20).floor();
     expect(under, greaterThan(3));
     final expected = ['w-1', for (var i = 2; i < under; i++) 'row-$i', 'row'].join('\n');
     expect(controller.text, expected);
@@ -499,9 +498,8 @@ void main() {
 
   testWidgets('按下未拖动时滚动使原坐标落到另一字符：本次移动只更新折叠位置', (tester) async {
     final controller = SelectionController();
-    final scroll = ScrollDriver();
+    final scroll = GlobalKey<ScrollState>();
     addTearDown(controller.dispose);
-    addTearDown(scroll.dispose);
     Finder row(int i) => find.byKey(ValueKey('row-$i'));
     await tester.pumpWidget(
       _app(
@@ -510,8 +508,8 @@ void main() {
           child: DocsSelection(
             controller: controller,
             child: Scroll(
-              controller: scroll,
-              children: [for (var i = 0; i < 40; i++) _text(ValueKey('row-$i'), 'row-$i')],
+              key: scroll,
+              child: <Widget>[for (var i = 0; i < 40; i++) _text(ValueKey('row-$i'), 'row-$i')],
             ),
           ),
         ),
@@ -522,7 +520,7 @@ void main() {
     final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
     await gesture.down(origin);
     await tester.pump(const Duration(milliseconds: 16));
-    scroll.jumpTo(40);
+    scroll.currentState!.jumpTo(40);
     await tester.pump();
     await gesture.moveTo(origin + const Offset(60, 60));
     await tester.pump(const Duration(milliseconds: 16));
@@ -609,10 +607,9 @@ void main() {
       const firstKey = Key('first');
       const secondKey = Key('second');
       final controller = SelectionController();
-      final scroll = ScrollDriver();
+      final scroll = GlobalKey<ScrollState>();
       final inset = ValueNotifier(0.0);
       addTearDown(controller.dispose);
-      addTearDown(scroll.dispose);
       addTearDown(inset.dispose);
       await tester.pumpWidget(
         _app(
@@ -621,8 +618,8 @@ void main() {
             child: DocsSelection(
               controller: controller,
               child: Scroll(
-                controller: scroll,
-                children: [
+                key: scroll,
+                child: [
                   ValueListenableBuilder<double>(
                     valueListenable: inset,
                     builder: (context, top, child) => Div(
@@ -647,7 +644,7 @@ void main() {
 
       inset.value = 48;
       await tester.pump();
-      scroll.jumpTo(24);
+      scroll.currentState!.jumpTo(24);
       await tester.pump();
       expect(controller.text, '$first\nsecon', reason: '端点按内容偏移保存，重排和滚动不改变选中内容');
       expect(participantRange(tester, _k(secondKey)), const TextRange(start: 0, end: 5));

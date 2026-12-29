@@ -156,7 +156,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(row(0, 700).hitTestable(), findsOneWidget);
     expect(find.byType(Div).evaluate().length, lessThan(100));
-    final scroll = tester.widget<Scroll>(find.byType(Scroll).first).controller!;
+    final scroll = tester.state<ScrollState>(find.byType(Scroll).first);
     final offset = scroll.offset;
     key.currentState!.choose(1, 2);
     await tester.pumpAndSettle();
@@ -190,7 +190,7 @@ void main() {
       PointerScrollEvent(position: tester.getCenter(first), scrollDelta: const Offset(0, 180)),
     );
     await tester.pumpAndSettle();
-    final scroll = tester.widget<Scroll>(first).controller!;
+    final scroll = tester.state<ScrollState>(first);
     final before = scroll.offset;
     expect(before, greaterThan(48));
     await tester.tap(row(1, 200));

@@ -165,7 +165,7 @@ void main() {
       Div(
         style: Style(width: 200, height: 200),
         child: Scroll(
-          children: [
+          child: [
             Div(
               key: key,
               style: Style(

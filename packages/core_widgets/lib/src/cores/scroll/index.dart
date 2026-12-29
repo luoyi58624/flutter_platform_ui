@@ -1,6 +1,7 @@
 library;
 
-export 'scroll.dart' show Scroll, Refresher, RefresherBuilder, RefreshSnapshot, RefreshIndicatorStatus;
+export 'scroll.dart'
+    show Scroll, ScrollState, ScrollDimensions, Refresher, RefresherBuilder, RefreshSnapshot, RefreshIndicatorStatus;
 
 export 'scrollbar/scrollbar.dart' show Scrollbar, ScrollbarBuilder, NoScrollbar;
 export 'scrollbar/android.dart' show AndroidScrollbar;

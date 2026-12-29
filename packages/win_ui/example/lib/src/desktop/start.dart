@@ -34,7 +34,7 @@ class _StartMenuState extends State<StartMenu> {
   final _groups = <String, GlobalKey>{};
   final _appKeys = <DeskApp, GlobalKey>{};
   final _power = GlobalKey<PopupState>(), _account = GlobalKey<PopupState>();
-  final _scroll = ScrollDriver();
+  final _scroll = GlobalKey<ScrollState>();
   final _focus = FocusNode(debugLabel: '开始菜单');
   Timer? _hover;
   bool _expanded = false, _letters = false;
@@ -44,7 +44,6 @@ class _StartMenuState extends State<StartMenu> {
   @override
   void dispose() {
     _hover?.cancel();
-    _scroll.dispose();
     _focus.dispose();
     super.dispose();
   }
@@ -205,8 +204,8 @@ class _StartMenuState extends State<StartMenu> {
 
   Widget _indexView() {
     final letters = ['&', '#', ...List.generate(26, (i) => String.fromCharCode(65 + i))];
-    return Scroll.virtual(
-      segments: [
+    return Scroll(
+      child: [
         VirtualPadding(
           padding: const .symmetric(horizontal: 5, vertical: 16),
           child: VirtualGrid(
@@ -288,8 +287,8 @@ class _StartMenuState extends State<StartMenu> {
           children: [
             Offstage(
               offstage: _letters,
-              child: Scroll.single(
-                controller: _scroll,
+              child: Scroll(
+                key: _scroll,
                 padding: EdgeInsets.fromLTRB(0, full && box.maxHeight > 460 ? 60 : 8, 5, 14),
                 child: Row(
                   mainAxisAlignment: .center,

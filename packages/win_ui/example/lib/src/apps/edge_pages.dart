@@ -35,7 +35,7 @@ extension _Pages on _Edge {
       children: [
         const WallpaperPicture(.fjord, fit: BoxFit.cover),
         Div(style: .new(bgColor: .new(s.prefs.dark || s.prefs.highContrast ? 0xb0000d22 : 0x5f011c39))),
-        Scroll.single(
+        Scroll(
           primary: false,
           padding: EdgeInsets.fromLTRB(narrow ? 14 : 26, 12, narrow ? 14 : 26, 24),
           child: Column(
@@ -168,7 +168,7 @@ extension _Pages on _Edge {
     child: WinIcon(icon, size: 19, color: const Color(0xffffffff)),
   );
 
-  Widget _document(String title, List<Widget> body) => Scroll.single(
+  Widget _document(String title, List<Widget> body) => Scroll(
     key: PageStorageKey((model.current.id, route, model.revision)),
     primary: false,
     padding: const EdgeInsets.fromLTRB(22, 28, 22, 42),

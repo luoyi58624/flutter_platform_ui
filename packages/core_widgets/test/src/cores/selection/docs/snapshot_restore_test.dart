@@ -16,10 +16,9 @@ void main() {
     const selected = 'A👩🏽‍💻e\u0301';
     const first = '${selected}Z';
     final controller = SelectionController();
-    final scroll = ScrollDriver();
+    final scroll = GlobalKey<ScrollState>();
     final inset = ValueNotifier(0.0);
     addTearDown(controller.dispose);
-    addTearDown(scroll.dispose);
     addTearDown(inset.dispose);
     final changes = <String?>[];
 
@@ -34,8 +33,8 @@ void main() {
               controller: controller,
               onSelectionChanged: changes.add,
               child: Scroll(
-                controller: scroll,
-                children: [
+                key: scroll,
+                child: [
                   ValueListenableBuilder<double>(
                     valueListenable: inset,
                     builder: (context, top, child) => Div(
@@ -78,7 +77,7 @@ void main() {
 
     inset.value = 48;
     await tester.pump();
-    scroll.jumpTo(24);
+    scroll.currentState!.jumpTo(24);
     await tester.pump();
     expect(backend.restorePosition(anchor, SelectionHandleSide.end, mark), isTrue);
     await tester.pump();

@@ -34,7 +34,7 @@ class _Document {
 
   static Widget _line(String source) => Div(key: ValueKey(source), style: _style, child: source);
 
-  Future<void> mount({ScrollDriver? scroll}) {
+  Future<void> mount({GlobalKey<ScrollState>? scroll}) {
     final child = scroll == null
         ? Column(
             mainAxisSize: MainAxisSize.min,
@@ -43,10 +43,10 @@ class _Document {
           )
         : Div(
             style: Style(width: 400, height: 200),
-            child: Scroll.virtual(
-              controller: scroll,
+            child: Scroll(
+              key: scroll,
               scrollCacheExtent: const ScrollCacheExtent.pixels(0),
-              segments: [
+              child: [
                 VirtualList.recycler(
                   itemCount: 100,
                   itemBuilder: (context, index) => ValueListenableBuilder<int>(
@@ -251,13 +251,12 @@ void main() {
 
   testDocument('回收后关闭解析器，离屏全选快照复制原文，重挂仍覆盖完整文字', (tester, doc) async {
     final clipboard = mockClipboard(tester);
-    final scroll = ScrollDriver();
-    addTearDown(scroll.dispose);
+    final scroll = GlobalKey<ScrollState>();
     doc.words['row-2'] = 'translated';
     await doc.mount(scroll: scroll);
     doc.selection.selectAll();
     await tester.pump();
-    scroll.jumpTo(600);
+    scroll.currentState!.jumpTo(600);
     await tester.pump();
     expect(doc.line('row-2'), findsNothing);
     expect(doc.selection.text, contains('translated'));
@@ -266,21 +265,20 @@ void main() {
     await doc.selection.copy();
     expect(clipboard(), contains('row-1\nrow-2\nrow-3'));
     expect(clipboard(), isNot(contains('translated')));
-    scroll.jumpTo(0);
+    scroll.currentState!.jumpTo(0);
     await tester.pump();
     expect(doc.range('row-2'), const TextRange(start: 0, end: 5));
   });
 
   testDocument('离屏更换语言：仅已回收的译文回退为原文，回挂按新语言显示且端点不越界', (tester, doc) async {
-    final scroll = ScrollDriver();
-    addTearDown(scroll.dispose);
+    final scroll = GlobalKey<ScrollState>();
     doc.words['row-2'] = 'station';
     doc.words['row-3'] = 'bridge';
     doc.words['row-4'] = 'street';
     await doc.mount(scroll: scroll);
     await mouseDrag(tester, doc.point('row-2', 3), doc.point('row-4', 3));
     expect(doc.selection.text, 'tion\nbridge\nstr');
-    scroll.jumpTo(600);
+    scroll.currentState!.jumpTo(600);
     await tester.pump();
     expect(doc.line('row-2'), findsNothing);
     final next = _Words()
@@ -290,7 +288,7 @@ void main() {
     TextResolver.instance = next;
     await tester.pump();
     expect(doc.selection.text, 'row-2\nrow-3');
-    scroll.jumpTo(0);
+    scroll.currentState!.jumpTo(0);
     await tester.pump();
     expect(doc.selection.text, '駅\n橋');
     expect(doc.range('row-2'), const TextRange(start: 0, end: 1));
@@ -298,19 +296,18 @@ void main() {
   });
 
   testDocument('回收后更正同一策略的译文，回挂时不能将旧选区偏移套在新译文上', (tester, doc) async {
-    final scroll = ScrollDriver();
-    addTearDown(scroll.dispose);
+    final scroll = GlobalKey<ScrollState>();
     doc.words['row-2'] = 'translated';
     await doc.mount(scroll: scroll);
     await mouseDrag(tester, doc.point('row-2', 2), doc.point('row-2', 6));
     expect(doc.selection.text, 'ansl');
-    scroll.jumpTo(600);
+    scroll.currentState!.jumpTo(600);
     await tester.pump();
     expect(doc.line('row-2'), findsNothing);
     doc.words['row-2'] = 'correction';
     await tester.pump();
     expect(doc.selection.text, 'ansl', reason: '选中内容离屏后按快照复制，不继续订阅');
-    scroll.jumpTo(0);
+    scroll.currentState!.jumpTo(0);
     await tester.pump();
     expect(doc.selection.text, isNull);
     expect(doc.range('row-2'), isNull);

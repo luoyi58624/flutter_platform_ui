@@ -6,7 +6,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
   final _popup = GlobalKey<PopupState>();
   final _ownFocus = FocusNode(debugLabel: 'Select');
   final _revision = ValueNotifier(0);
-  final _scroll = ScrollDriver();
+  final _scroll = GlobalKey<ScrollState>();
   _SelectAnchor? _anchor;
   bool _alignSelection = false;
 
@@ -372,10 +372,10 @@ class SelectState<T extends Object> extends State<Select<T>> {
 
   /// 键盘弹起和字号变化都可能在定位后再次改变视口。只在高亮移出可视范围时滚动。
   void _revealActive() {
-    if (!mounted || !_open || !_scroll.attached || _active < 0) return;
-    final position = _scroll.position;
+    if (!mounted || !_open || _scroll.currentState == null || _active < 0) return;
+    final position = _scroll.currentState!.position;
     final offset = _offsetFor(position, position.pixels);
-    if (offset != position.pixels) _scroll.jumpTo(offset);
+    if (offset != position.pixels) _scroll.currentState!.jumpTo(offset);
   }
 
   double _offsetFor(ScrollHostPosition position, double pixels) {
@@ -626,7 +626,6 @@ class SelectState<T extends Object> extends State<Select<T>> {
     _attachedFocus.removeListener(_focusChanged);
     _ownFocus.dispose();
     _revision.dispose();
-    _scroll.dispose();
     queryModel.dispose();
     super.dispose();
   }

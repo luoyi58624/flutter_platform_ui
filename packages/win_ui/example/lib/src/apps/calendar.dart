@@ -85,7 +85,6 @@ class _Schedule extends State<CalendarApp> {
   void dispose() {
     widget.instance.route.removeListener(_route);
     _focus.dispose();
-    _hours.dispose();
     _query.dispose();
     _searchFocus.dispose();
     super.dispose();
@@ -184,7 +183,7 @@ class _Schedule extends State<CalendarApp> {
 
   Widget _panel() => Div(
     style: .new(bgColor: rail),
-    child: Scroll.single(
+    child: Scroll(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -554,10 +553,10 @@ class _Schedule extends State<CalendarApp> {
         : weekly
         ? '${start.month}月${start.day}日 – ${end.month}月${end.day}日'
         : ShellClock.longDate(chosen);
-    return Scroll.virtual(
+    return Scroll(
       key: ValueKey((view, start, query)),
       primary: false,
-      segments: [
+      child: [
         VirtualPadding(
           padding: const .all(12),
           child: VirtualList.builder(
@@ -779,8 +778,9 @@ class _Schedule extends State<CalendarApp> {
             ),
           ),
           Expanded(
-            child: Scroll.single(
-              controller: _hours,
+            child: Scroll(
+              initialPixels: 48 * 7,
+              key: _hours,
               child: SizedBox(
                 height: 24 * hour,
                 child: Row(
@@ -816,7 +816,7 @@ class _Schedule extends State<CalendarApp> {
     },
   );
 
-  final _hours = ScrollDriver(initialPixels: 48 * 7);
+  final _hours = GlobalKey<ScrollState>();
 
   @override
   Widget build(BuildContext context) {

@@ -103,9 +103,8 @@ void main() {
 
     testWidgets('viewport 滚动后端点使用新几何', (tester) async {
       final controller = SelectionController();
-      final scrollController = ScrollDriver();
+      final scrollController = GlobalKey<ScrollState>();
       addTearDown(controller.dispose);
-      addTearDown(scrollController.dispose);
       await tester.pumpWidget(
         _app(
           Div(
@@ -113,8 +112,8 @@ void main() {
             child: DocsSelection(
               controller: controller,
               child: Scroll(
-                controller: scrollController,
-                children: const [
+                key: scrollController,
+                child: const [
                   Div(child: 'row 0 selectable text content'),
                   Div(child: 'row 1 selectable text content'),
                   Div(child: 'row 2 selectable text content'),
@@ -142,7 +141,7 @@ void main() {
       await tester.pump();
       final startBefore = render.session.endpointsListenable.value!.start.globalPosition;
 
-      scrollController.jumpTo(50);
+      scrollController.currentState!.jumpTo(50);
       await tester.pump();
       render.session.updateHandleDrag(endEndpoint.globalPosition + const Offset(0, 5));
       await tester.pump();
@@ -158,16 +157,15 @@ void main() {
 
     testWidgets('拖选中滚动持续扩展到新进入视口的文字', (tester) async {
       const tickCount = 8;
-      final controller = ScrollDriver();
-      addTearDown(controller.dispose);
+      final controller = GlobalKey<ScrollState>();
       await tester.pumpWidget(
         _app(
           Div(
             style: Style(width: 400, height: 240),
             child: DocsSelection(
               child: Scroll(
-                controller: controller,
-                children: [
+                key: controller,
+                child: [
                   for (var row = 0; row < 40; row++)
                     Div(
                       key: ValueKey('scroll-contract-row-$row'),
@@ -191,7 +189,7 @@ void main() {
       final selectedBefore = _selectedTextParticipantCount(tester);
       expect(selectedBefore, greaterThan(0), reason: '测试前提：拖选必须已建立');
       for (var tick = 0; tick < tickCount; tick++) {
-        controller.jumpTo(controller.offset + 12);
+        controller.currentState!.jumpTo(controller.currentState!.offset + 12);
         await tester.pump();
       }
       expect(_selectedTextParticipantCount(tester), greaterThan(selectedBefore), reason: '滚动同步必须让拖选焦点跟随指针下的新内容');
@@ -201,16 +199,15 @@ void main() {
     });
 
     testWidgets('连续文本拖选建立选区且不误触自动滚动', semanticsEnabled: false, (tester) async {
-      final controller = ScrollDriver();
-      addTearDown(controller.dispose);
+      final controller = GlobalKey<ScrollState>();
       await tester.pumpWidget(
         _app(
           Div(
             style: Style(width: 800, height: 600),
             child: DocsSelection(
               child: Scroll(
-                controller: controller,
-                children: const [
+                key: controller,
+                child: const [
                   Div(
                     key: ValueKey('continuous-text-contract'),
                     style: Style(fontSize: 14, lineHeight: 1.5),
@@ -237,7 +234,7 @@ void main() {
       final textRender = tester.renderObject<RenderDiv>(find.byKey(const ValueKey('continuous-text-contract')));
       expect(selectionParticipantOf(textRender)?.currentSelectionRange, isNotNull);
       expect(selectionParticipantOf(textRender)?.currentSelectionRange!.isCollapsed, isFalse);
-      expect(controller.offset, 0, reason: '指针远离边缘时连续文本拖选不应启动自动滚动');
+      expect(controller.currentState!.offset, 0, reason: '指针远离边缘时连续文本拖选不应启动自动滚动');
 
       await gesture.up();
       await tester.pump();

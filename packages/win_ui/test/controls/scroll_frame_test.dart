@@ -1,4 +1,4 @@
-import 'package:core_widgets/cores.dart' as core show Div, Scroll, VirtualList, ScrollDriver;
+import 'package:core_widgets/cores.dart' as core show Div, Scroll, VirtualList, ScrollState;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,6 +20,31 @@ void main() {
       ),
     ),
   );
+
+  testWidgets('固定轨道只关闭本层浮动条，嵌套列表保留独立滚动条', (tester) async {
+    final inner = GlobalKey<core.ScrollState>();
+    await tester.pumpWidget(
+      stage(
+        WinScrollFrame(
+          child: core.Scroll(
+            child: [
+              SizedBox(
+                height: 120,
+                child: core.Scroll(key: inner, child: const SizedBox(height: 800)),
+              ),
+              const SizedBox(height: 600),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final bars = find.byWidgetPredicate((w) => w is CustomPaint && w.foregroundPainter is ScrollbarPainter);
+    // 框的独立轨道也使用 ScrollbarPainter；正文内唯一的浮动条必须属于内层。
+    expect(bars, findsNWidgets(2));
+    expect(find.descendant(of: find.byType(core.Scroll).first, matching: bars), findsOneWidget);
+    expect(find.descendant(of: find.byKey(inner), matching: bars), findsOneWidget);
+  });
 
   Finder step(String direction) =>
       find.byWidgetPredicate((w) => w is core.Div && w.semantics?.properties.label == '向$direction滚动');
@@ -48,7 +73,7 @@ void main() {
             key: boundary,
             child: const WinScrollFrame(
               fixedTracks: {.vertical, .horizontal},
-              child: core.Scroll.single(child: SizedBox(height: 180000)),
+              child: core.Scroll(child: SizedBox(height: 180000)),
             ),
           ),
           width: 240,
@@ -85,13 +110,13 @@ void main() {
   });
 
   testWidgets('在反向滚动条、端点和轨道上滚轮只派发一次', (t) async {
-    final controller = core.ScrollDriver(initialPixels: 600);
-    addTearDown(controller.dispose);
+    final controller = GlobalKey<core.ScrollState>();
     await t.pumpWidget(
       stage(
         WinScrollFrame(
-          child: core.Scroll.single(
-            controller: controller,
+          child: core.Scroll(
+            initialPixels: 600,
+            key: controller,
             reverse: true,
             scrollDirection: .horizontal,
             child: const SizedBox(width: 2200),
@@ -107,9 +132,9 @@ void main() {
     }
 
     await wheel(end, const .new(0, 35));
-    expect(controller.offset, 565);
+    expect(controller.currentState!.offset, 565);
     await wheel(end - const Offset(72, 0), const .new(-15, 0));
-    expect(controller.offset, 580);
+    expect(controller.currentState!.offset, 580);
   });
 
   testWidgets('两个方向的常驻轨道避开表头和底行，箭头与拖动命中真实表格', (t) async {
@@ -165,41 +190,40 @@ void main() {
   });
 
   testWidgets('滚动框不创建多余的滚动位置，长按连发、换向、轨道直接定位与取消', (t) async {
-    final controller = core.ScrollDriver();
-    addTearDown(controller.dispose);
+    final controller = GlobalKey<core.ScrollState>();
     Widget frame(bool reverse, {int count = 60}) => stage(
       WinScrollFrame(
-        child: core.Scroll.virtual(
+        child: core.Scroll(
           reverse: reverse,
-          controller: controller,
-          segments: [core.VirtualList.builder(itemExtent: 24, itemCount: count, itemBuilder: (_, i) => Text('行$i'))],
+          key: controller,
+          child: [core.VirtualList.builder(itemExtent: 24, itemCount: count, itemBuilder: (_, i) => Text('行$i'))],
         ),
       ),
     );
     await t.pumpWidget(frame(false));
     await t.pumpAndSettle();
-    expect(controller.positions, hasLength(1));
+    expect(controller.currentState, isNotNull);
     expect(step('左'), findsNothing);
     final down = t.getCenter(step('下'));
     final hold = await t.startGesture(down, kind: PointerDeviceKind.mouse);
     await t.pump(const Duration(milliseconds: 520));
-    expect(controller.offset, greaterThan(24));
+    expect(controller.currentState!.offset, greaterThan(24));
     await hold.cancel();
     await t.pumpAndSettle();
-    final stop = controller.offset;
+    final stop = controller.currentState!.offset;
     await t.pump(const Duration(milliseconds: 350));
-    expect(controller.offset, stop);
+    expect(controller.currentState!.offset, stop);
     final middle = (t.getCenter(step('上')) + down) / 2;
     final track = await t.startGesture(middle, kind: .mouse);
-    expect(controller.offset, closeTo(controller.position.maxScrollExtent / 2, .01));
+    expect(controller.currentState!.offset, closeTo(controller.currentState!.maxScrollExtent / 2, .01));
     await track.up();
     await t.pumpAndSettle();
-    expect(controller.offset, closeTo(controller.position.maxScrollExtent / 2, .01));
+    expect(controller.currentState!.offset, closeTo(controller.currentState!.maxScrollExtent / 2, .01));
     await t.pumpWidget(frame(true));
     await t.pumpAndSettle();
-    final current = controller.offset;
+    final current = controller.currentState!.offset;
     await tap(t, '上');
-    expect(controller.offset, current + 24);
+    expect(controller.currentState!.offset, current + 24);
     await t.pumpWidget(frame(true, count: 2));
     await t.pumpAndSettle();
     expect(step('下'), findsNothing);
@@ -231,7 +255,7 @@ void main() {
       stage(
         WinScrollFrame(
           child: core.Scroll(
-            children: [
+            child: [
               SizedBox(height: 120, child: ListView.builder(itemCount: 100, itemBuilder: (_, i) => Text('内层$i'))),
             ],
           ),

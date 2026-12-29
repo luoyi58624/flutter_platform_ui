@@ -164,7 +164,7 @@ class _GalleryAppState extends State<GalleryApp> {
                   ),
                 if (wide) const M2Divider(vertical: true),
                 Expanded(
-                  child: Scroll.single(
+                  child: Scroll(
                     key: ValueKey(page?.id ?? 'home'),
                     padding: .all(wide ? 32 : 16),
                     child: Div(
@@ -249,15 +249,18 @@ class _NavigationState extends State<_Navigation> {
   late final _initialText = widget.memory?.search ?? '';
   late String _query = _initialText.trim().toLowerCase();
   late bool _reveal = widget.memory == null || widget.memory!.page != widget.selected;
-  late final _scroll = ScrollDriver(
-    initialPixels: widget.memory?.offset ?? 0,
-    onDetach: (position) {
-      final memory = widget.memory;
-      if (memory == null || !position.hasDimensions) return;
-      memory.offset = position.pixels;
+  final _scroll = GlobalKey<ScrollState>();
+
+  @override
+  void deactivate() {
+    final memory = widget.memory;
+    final state = _scroll.currentState;
+    if (memory != null && state != null && state.hasDimensions) {
+      memory.offset = state.offset;
       memory.page = widget.selected;
-    },
-  );
+    }
+    super.deactivate();
+  }
 
   @override
   void didUpdateWidget(_Navigation oldWidget) {
@@ -285,19 +288,13 @@ class _NavigationState extends State<_Navigation> {
     if (!_reveal || index < 0) return;
     _reveal = false;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_scroll.attached) return;
-      final viewport = _scroll.position;
+      if (!mounted || _scroll.currentState == null) return;
+      final viewport = _scroll.currentState!;
       final top = index * extent;
-      if (top >= viewport.pixels && top + extent <= viewport.pixels + viewport.viewportDimension) return;
+      if (top >= viewport.offset && top + extent <= viewport.offset + viewport.viewportDimension) return;
       final target = top + (extent - viewport.viewportDimension) / 2;
-      _scroll.jumpTo(target.clamp(0.0, viewport.maxScrollExtent));
+      viewport.jumpTo(target.clamp(0.0, viewport.maxScrollExtent));
     });
-  }
-
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
   }
 
   @override
@@ -385,7 +382,7 @@ class _NavigationState extends State<_Navigation> {
               clearable: true,
               onChanged: (v) {
                 widget.memory?.search = v;
-                if (_scroll.attached) _scroll.jumpTo(0);
+                _scroll.currentState?.jumpTo(0);
                 setState(() {
                   _query = v.trim().toLowerCase();
                   _reveal = _query.isEmpty;
@@ -396,19 +393,22 @@ class _NavigationState extends State<_Navigation> {
           Expanded(
             // 已滚出视口的缓存行不能按负坐标排在顶栏和搜索框之前。
             child: FocusTraversalGroup(
-              child: Scroll.virtual(
+              child: KeyedSubtree(
                 key: const Key('gallery-navigation'),
-                controller: _scroll,
-                segments: [
-                  VirtualPadding(
-                    padding: const .fromLTRB(12, 0, 12, 20),
-                    child: VirtualList.builder(
-                      itemExtent: extent,
-                      itemCount: rows.length,
-                      itemBuilder: (_, i) => rows[i],
+                child: Scroll(
+                  initialPixels: widget.memory?.offset ?? 0,
+                  key: _scroll,
+                  child: [
+                    VirtualPadding(
+                      padding: const .fromLTRB(12, 0, 12, 20),
+                      child: VirtualList.builder(
+                        itemExtent: extent,
+                        itemCount: rows.length,
+                        itemBuilder: (_, i) => rows[i],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

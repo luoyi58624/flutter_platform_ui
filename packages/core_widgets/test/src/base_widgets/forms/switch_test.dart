@@ -361,12 +361,11 @@ void main() {
   testWidgets('纵向滚动不归开关；切换为禁用时终止水平预览，迟到的释放不能写入', (tester) async {
     final positions = <double?>[];
     final calls = <bool>[];
-    final scroll = ScrollDriver();
-    addTearDown(scroll.dispose);
+    final scroll = GlobalKey<ScrollState>();
     Widget host(bool disabled) => ElTestApp(
       home: Scroll(
-        controller: scroll,
-        children: [
+        key: scroll,
+        child: [
           Center(
             child: Switch(
               disabled: disabled,
@@ -391,7 +390,7 @@ void main() {
     positions.clear();
     await tester.drag(control, const Offset(0, -125));
     await tester.pumpAndSettle();
-    expect(scroll.offset, greaterThan(0));
+    expect(scroll.currentState!.offset, greaterThan(0));
     expect(positions, isEmpty);
     expect(calls, isEmpty);
   });

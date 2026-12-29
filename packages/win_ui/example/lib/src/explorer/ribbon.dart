@@ -640,7 +640,7 @@ class _RibbonState extends State<_Ribbon> {
                     child: const Text('文件', style: .new(fontSize: 12, color: .new(0xffffffff))),
                   ),
                   Expanded(
-                    child: Scroll.single(
+                    child: Scroll(
                       scrollDirection: Axis.horizontal,
                       child: Row(children: [for (final t in tabs) _label(t)]),
                     ),
@@ -675,9 +675,9 @@ class _RibbonState extends State<_Ribbon> {
                       ? null
                       : const [BoxShadow(color: Color(0x30000000), blurRadius: 5, offset: Offset(0, 3))],
                 ),
-                child: Scroll.single(
+                child: Scroll(
                   scrollDirection: Axis.horizontal,
-                  child: Scroll.single(
+                  child: Scroll(
                     padding: const EdgeInsets.symmetric(vertical: 3),
                     child: Row(mainAxisSize: MainAxisSize.min, children: _groups(_tab!)),
                   ),

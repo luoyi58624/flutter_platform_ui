@@ -21,7 +21,7 @@ class _ScrollExampleState extends State<ScrollExample> {
       height: 5 * 56,
       child: Scroll(
         primary: false,
-        children: [
+        child: <Widget>[
           for (var i = _latest; i > 0; i--)
             M2ListTile(
               leading: _selected == i ? Icons.check_circle : Icons.description_outlined,

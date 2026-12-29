@@ -71,7 +71,7 @@ class _DrawerExampleState extends State<DrawerExample> {
                       final group = M2CheckboxGroup.of(context);
                       return Scroll(
                         primary: false,
-                        children: [
+                        child: [
                           for (final type in _options)
                             M2ListTile(
                               title: type,

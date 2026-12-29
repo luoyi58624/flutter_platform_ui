@@ -20,7 +20,6 @@ class _Fixture {
     tester.view.physicalSize = size ?? .new(320, 240);
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(controller.dispose);
   }
 
   final WidgetTester tester;
@@ -30,7 +29,7 @@ class _Fixture {
   final double spacing;
   final double crossSpacing;
   final double cacheExtent;
-  final controller = ScrollDriver();
+  final controller = GlobalKey<ScrollState>();
   final builtIndices = <int>{};
   final taps = <int>[];
 
@@ -56,12 +55,9 @@ class _Fixture {
     ),
   );
 
-  Widget _scrollView(Widget sliver) => Scroll.virtual(
+  Widget _scrollView(Widget sliver) => KeyedSubtree(
     key: ValueKey('masonry-stability'),
-    controller: controller,
-    physics: .clamp,
-    scrollCacheExtent: .pixels(cacheExtent),
-    segments: [sliver],
+    child: Scroll(key: controller, physics: .clamp, scrollCacheExtent: .pixels(cacheExtent), child: [sliver]),
   );
 
   Future<void> mount({bool rebuildForConstraints = false}) async {
@@ -79,7 +75,7 @@ class _Fixture {
   }
 
   Future<void> jump(double pixels) async {
-    controller.jumpTo(pixels);
+    controller.currentState!.jumpTo(pixels);
     await settle();
   }
 
@@ -149,7 +145,7 @@ void main() {
       final before = fixture.visibleRects();
       final builtBefore = fixture.builtIndices.toSet();
       final delta = step.isEven ? -12.0 : -24.0;
-      await fixture.jump(fixture.controller.offset + delta);
+      await fixture.jump(fixture.controller.currentState!.offset + delta);
       expect(fixture.builtIndices.difference(builtBefore).length, lessThanOrEqualTo(8));
       final after = fixture.visibleRects();
       for (final entry in before.entries) {
@@ -185,10 +181,10 @@ void main() {
       fixture.expectFilledViewport();
 
       var comparedAwayFromHead = 0;
-      for (var step = 0; step < 72 && fixture.controller.offset > .01; step++) {
+      for (var step = 0; step < 72 && fixture.controller.currentState!.offset > .01; step++) {
         final before = fixture.visibleRects();
         final builtBefore = fixture.builtIndices.toSet();
-        await fixture.jump((fixture.controller.offset - 32).clamp(0.0, double.infinity));
+        await fixture.jump((fixture.controller.currentState!.offset - 32).clamp(0.0, double.infinity));
         expect(fixture.builtIndices.difference(builtBefore).length, lessThanOrEqualTo(16));
         final after = fixture.visibleRects();
         // 到真实列头允许一次共同坐标收敛；仅缓存触头时仍必须保住可见片段。
@@ -207,11 +203,11 @@ void main() {
           }
         }
         fixture.expectFilledViewport();
-        expect(fixture.controller.position.maxScrollExtent.isFinite, isTrue);
-        expect(fixture.controller.position.maxScrollExtent, greaterThanOrEqualTo(0));
+        expect(fixture.controller.currentState!.maxScrollExtent.isFinite, isTrue);
+        expect(fixture.controller.currentState!.maxScrollExtent, greaterThanOrEqualTo(0));
       }
       expect(comparedAwayFromHead, greaterThan(4));
-      expect(fixture.controller.offset, closeTo(0, .01), reason: '自然尺寸列头必须在有限次连续滚动内可达。');
+      expect(fixture.controller.currentState!.offset, closeTo(0, .01), reason: '自然尺寸列头必须在有限次连续滚动内可达。');
       final first = fixture.visibleRects();
       expect(first.keys, containsAll([0, 1]));
       expect(first[0]!.top, closeTo(0, .01));
@@ -240,8 +236,9 @@ void main() {
     expect(before.keys, containsAll([80, 81, 82, 83, 84, 85]));
     expect(before[80]!.top, 0);
     expect(before[81]!.top, 0);
-    final beforeOffset = fixture.controller.offset;
-    final beforeTotal = fixture.controller.position.maxScrollExtent + fixture.controller.position.viewportDimension;
+    final beforeOffset = fixture.controller.currentState!.offset;
+    final beforeTotal =
+        fixture.controller.currentState!.maxScrollExtent + fixture.controller.currentState!.viewportDimension;
 
     // 新露出的第100项给出250高的首次样本；前方10..18仍只拥有已推算的位置。
     tester.view.physicalSize = Size(320, 1400);
@@ -251,15 +248,21 @@ void main() {
       same(originalSliver),
     );
     expect(fixture.builtIndices.contains(100), isTrue);
-    expect(fixture.controller.offset, closeTo(beforeOffset, .01), reason: '新类型的估值只能影响后续推算，不能回溯移动已经显示的卡片。');
+    expect(
+      fixture.controller.currentState!.offset,
+      closeTo(beforeOffset, .01),
+      reason: '新类型的估值只能影响后续推算，不能回溯移动已经显示的卡片。',
+    );
     fixture.expectSamePositions(before);
     fixture.expectFilledViewport();
-    final afterTotal = fixture.controller.position.maxScrollExtent + fixture.controller.position.viewportDimension;
+    final afterTotal =
+        fixture.controller.currentState!.maxScrollExtent + fixture.controller.currentState!.viewportDimension;
     expect(afterTotal, greaterThan(beforeTotal), reason: '新测尺寸仍须更新后续范围，不能通过冻结总长度掩盖跳动。');
 
-    await fixture.jump(fixture.controller.position.maxScrollExtent);
+    await fixture.jump(fixture.controller.currentState!.maxScrollExtent);
     expect(find.byKey(ValueKey(fixture.count - 1)), findsOneWidget, reason: '必须实际布局到最后一张卡片。');
-    final finalTotal = fixture.controller.position.maxScrollExtent + fixture.controller.position.viewportDimension;
+    final finalTotal =
+        fixture.controller.currentState!.maxScrollExtent + fixture.controller.currentState!.viewportDimension;
     expect((finalTotal - afterTotal).abs(), lessThanOrEqualTo(250.01), reason: '末尾都是已知100高条目，列尾差不能吞掉前方9张未测卡片的整段估值差。');
     await fixture.unmount();
   });
@@ -278,17 +281,17 @@ void main() {
     // 跳到未知区域后首次获得第二种卡片的真实高度；前方仍有同类型的未测条目。
     await fixture.jump(5000);
     expect(fixture.builtIndices.any(lateType), isTrue);
-    expect(fixture.controller.offset, closeTo(5000, .01), reason: '拖动目标没有真实旧可见锚点，不能用估算条目反向改写用户请求的位置。');
+    expect(fixture.controller.currentState!.offset, closeTo(5000, .01), reason: '拖动目标没有真实旧可见锚点，不能用估算条目反向改写用户请求的位置。');
     fixture.expectFilledViewport();
 
     // 滚动条连续改写目标时，下一帧只应服从最后一次用户请求。
-    fixture.controller.jumpTo(2200);
-    fixture.controller.jumpTo(7800);
+    fixture.controller.currentState!.jumpTo(2200);
+    fixture.controller.currentState!.jumpTo(7800);
     await fixture.settle();
-    expect(fixture.controller.offset, closeTo(7800, .01));
+    expect(fixture.controller.currentState!.offset, closeTo(7800, .01));
     fixture.expectFilledViewport();
     await fixture.jump(1200);
-    expect(fixture.controller.offset, closeTo(1200, .01));
+    expect(fixture.controller.currentState!.offset, closeTo(1200, .01));
     fixture.expectFilledViewport();
 
     final visible = fixture.visibleRects().entries.first;
@@ -313,7 +316,7 @@ void main() {
     for (final pixels in [300.0, 700.0, 1100.0]) {
       await fixture.jump(pixels);
     }
-    final beforeOffset = fixture.controller.offset;
+    final beforeOffset = fixture.controller.currentState!.offset;
     final before = Map<int, Rect>.fromEntries(
       fixture.visibleRects().entries.where((entry) => entry.value.top < 240 && entry.value.bottom > 0),
     );
@@ -324,7 +327,7 @@ void main() {
     for (final height in [360.0, 430.0, 480.0]) {
       tester.view.physicalSize = Size(360, height);
       await fixture.settle();
-      expect(fixture.controller.offset, closeTo(beforeOffset, .01), reason: '仅主轴可视范围变化不能把已测尺寸和位置重置成估值。');
+      expect(fixture.controller.currentState!.offset, closeTo(beforeOffset, .01), reason: '仅主轴可视范围变化不能把已测尺寸和位置重置成估值。');
       fixture.expectSamePositions(before);
     }
     await fixture.unmount();

@@ -43,9 +43,9 @@ class _CellState extends State<_Cell> {
   );
 }
 
-Widget _host(Widget sliver, ScrollDriver controller) => Directionality(
+Widget _host(Widget sliver, GlobalKey<ScrollState> controller) => Directionality(
   textDirection: .ltr,
-  child: Scroll.virtual(controller: controller, scrollCacheExtent: .pixels(0), segments: [sliver]),
+  child: Scroll(key: controller, scrollCacheExtent: .pixels(0), child: [sliver]),
 );
 
 void _size(WidgetTester tester) {
@@ -82,9 +82,8 @@ void main() {
   for (final layout in ['list', 'grid', 'masonry']) {
     testWidgets('$layout builder 响应子项自然高度变化，保留已挂载业务状态', (tester) async {
       _size(tester);
-      final controller = ScrollDriver();
+      final controller = GlobalKey<ScrollState>();
       final height = ValueNotifier(40.0);
-      addTearDown(controller.dispose);
       addTearDown(height.dispose);
       var firstBuilds = 0;
       Widget item(BuildContext context, int index) {
@@ -124,8 +123,7 @@ void main() {
     for (final mode in ['children', 'builder', 'recycler']) {
       testWidgets('$layout $mode 生命周期、自然尺寸与远跳', (tester) async {
         _size(tester);
-        final controller = ScrollDriver();
-        addTearDown(controller.dispose);
+        final controller = GlobalKey<ScrollState>();
         final log = _Log();
         Widget item(BuildContext context, int i) => _Cell(AlwaysStoppedAnimation(i), log, key: ValueKey(i));
         Widget recycled(BuildContext context, ValueListenable<int> i) => _Cell(i, log);
@@ -184,7 +182,7 @@ void main() {
         if (layout == 'list') expect(tester.getTopLeft(find.elText('item 1')).dy, 35);
         if (layout == 'grid') expect(tester.getTopLeft(find.elText('item 2')).dy, 55);
         if (layout == 'masonry') expect(tester.getTopLeft(find.elText('item 2')).dy, 35);
-        controller.jumpTo(10000);
+        controller.currentState!.jumpTo(10000);
         await tester.pump();
         await tester.pump();
         expect(tester.takeException(), isNull);
@@ -195,7 +193,7 @@ void main() {
           expect(log.disposed, 0);
           if (mode == 'children') expect(log.created, created);
         }
-        controller.jumpTo(0);
+        controller.currentState!.jumpTo(0);
         await tester.pump();
         await tester.pump();
         expect(find.elText('item 0'), findsOneWidget);
@@ -210,8 +208,7 @@ void main() {
     for (final mode in ['children', 'builder', 'recycler']) {
       testWidgets('$kind $mode 重绘和语义开关可关闭，只有 children 常驻', (tester) async {
         _size(tester);
-        final controller = ScrollDriver();
-        addTearDown(controller.dispose);
+        final controller = GlobalKey<ScrollState>();
         Widget item(BuildContext context, int index) => Div(style: .new(height: 50), child: Text('cell $index'));
         Widget recycled(BuildContext context, ValueListenable<int> index) =>
             ValueListenableBuilder<int>(valueListenable: index, builder: (context, value, _) => item(context, value));
@@ -309,8 +306,7 @@ void main() {
   for (final keepAlive in [false, true]) {
     testWidgets('builder KeepAlive=$keepAlive 保活、回访和主动释放', (tester) async {
       _size(tester);
-      final controller = ScrollDriver();
-      addTearDown(controller.dispose);
+      final controller = GlobalKey<ScrollState>();
       final sliver = VirtualList.builder(
         itemCount: 100,
         addAutomaticKeepAlives: keepAlive,
@@ -318,14 +314,14 @@ void main() {
       );
       await tester.pumpWidget(_host(sliver, controller));
       final state = tester.state<_KeptState>(find.byType(_Kept));
-      controller.jumpTo(1000);
+      controller.currentState!.jumpTo(1000);
       await tester.pump();
       expect(state.mounted, keepAlive);
-      controller.jumpTo(0);
+      controller.currentState!.jumpTo(0);
       await tester.pump();
       expect(identical(tester.state(find.byType(_Kept)), state), keepAlive);
       if (keepAlive) {
-        controller.jumpTo(1000);
+        controller.currentState!.jumpTo(1000);
         await tester.pump();
         state.release();
         await tester.pump();
@@ -338,8 +334,7 @@ void main() {
 
   testWidgets('separated 自然分隔符、无尾间隔与业务语义索引', (tester) async {
     _size(tester);
-    final controller = ScrollDriver();
-    addTearDown(controller.dispose);
+    final controller = GlobalKey<ScrollState>();
     await tester.pumpWidget(
       _host(
         VirtualList.separated(
@@ -366,8 +361,7 @@ void main() {
 
   testWidgets('builder 保留显式 KeepAlive，重排后跟随业务 Key', (tester) async {
     _size(tester);
-    final controller = ScrollDriver();
-    addTearDown(controller.dispose);
+    final controller = GlobalKey<ScrollState>();
     final ids = List.generate(100, (i) => i);
     Widget content() => _host(
       VirtualList.builder(
@@ -380,10 +374,10 @@ void main() {
     );
     await tester.pumpWidget(content());
     final state = tester.state(find.byType(_Kept));
-    controller.jumpTo(1000);
+    controller.currentState!.jumpTo(1000);
     await tester.pump();
     expect(state.mounted, isTrue);
-    controller.jumpTo(0);
+    controller.currentState!.jumpTo(0);
     await tester.pump();
     expect(tester.state(find.byType(_Kept)), same(state));
     ids[0] = 1;

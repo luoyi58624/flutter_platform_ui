@@ -26,7 +26,7 @@ class _SliderPageState extends State<SliderPage> {
   @override
   Widget build(BuildContext context) => ExamplePage(
     title: '滑块',
-    child: Scroll.single(
+    child: Scroll(
       padding: const EdgeInsets.all(24),
       child: Column(
         crossAxisAlignment: .stretch,

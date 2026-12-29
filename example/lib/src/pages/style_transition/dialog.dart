@@ -70,7 +70,7 @@ extension on _StyleTransitionPageState {
       color: .new(0xff17253d),
       borderRadius: .all(.circular(18)),
     ),
-    child: Scroll.single(
+    child: Scroll(
       child: Column(
         crossAxisAlignment: .stretch,
         spacing: 16,

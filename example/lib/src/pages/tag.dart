@@ -36,7 +36,7 @@ class _TagPageState extends State<TagPage> {
   @override
   Widget build(BuildContext context) => ExamplePage(
     title: '标签',
-    child: Scroll.single(
+    child: Scroll(
       padding: const EdgeInsets.all(24),
       child: Column(
         crossAxisAlignment: .start,

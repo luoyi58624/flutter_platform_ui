@@ -137,7 +137,7 @@ class _DropdownExampleState extends State<DropdownExample> {
             builder: (_) => ValueListenableBuilder(
               valueListenable: _results,
               builder: (context, results, _) => ExcludeFocus(
-                child: Scroll.single(
+                child: Scroll(
                   primary: false,
                   child: Column(
                     mainAxisSize: .min,

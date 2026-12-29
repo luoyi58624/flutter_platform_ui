@@ -34,7 +34,7 @@ class HomePage extends StatelessWidget {
             child: Scroll(
               padding: const .all(16),
               spacing: 16,
-              children: [
+              child: [
                 MobileSettingGroup([
                   MobileSettingTile(
                     title: '打开测试页面',

@@ -23,7 +23,7 @@ void main() {
             child: Scroll(
               padding: .all(40),
               spacing: 24,
-              children: [
+              child: [
                 for (final (i, text) in paragraphs.indexed)
                   Text(text, key: ValueKey(i), style: Style(fontSize: 20, lineHeight: 1)),
               ],

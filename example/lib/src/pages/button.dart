@@ -49,7 +49,7 @@ class _ButtonPageState extends State<ButtonPage> {
       style: const Style(bgColor: Color(0xfff5f7fb), alignment: Alignment.center),
       child: SizedBox(
         width: 420,
-        child: Scroll.single(
+        child: Scroll(
           padding: const EdgeInsets.all(24),
           child: Div(
             style: const Style(

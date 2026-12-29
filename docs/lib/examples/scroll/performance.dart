@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:core_widgets/base_widgets.dart' show Button;
 import 'package:core_widgets/cores.dart'
-    show Div, NoScrollbar, Scroll, ScrollDriver, VirtualGrid, VirtualList;
+    show Div, NoScrollbar, Scroll, ScrollState, VirtualGrid, VirtualList;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/scheduler.dart' show Ticker;
 // Only the Flutter baseline and the shared item use unfiltered SDK widgets.
@@ -55,8 +55,7 @@ class ScrollPerformance extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final flutter = useScrollController(keepScrollOffset: false);
-    final scroll = useMemoized(() => ScrollDriver(keepOffset: false));
-    useEffect(() => scroll.dispose, [scroll]);
+    final scroll = useMemoized(GlobalKey<ScrollState>.new);
 
     // #region measure
     final busy = useValueListenable(_busy);
@@ -80,7 +79,7 @@ class ScrollPerformance extends HookWidget {
         if (active.value == .flutter) {
           flutter.jumpTo(offset);
         } else {
-          scroll.jumpTo(offset);
+          scroll.currentState!.jumpTo(offset);
         }
         WidgetsBinding.instance.addPostFrameCallback((_) {
           watch.stop();
@@ -124,7 +123,7 @@ class ScrollPerformance extends HookWidget {
     void run() {
       if (_busy.value) return;
       flutter.jumpTo(0);
-      scroll.jumpTo(0);
+      scroll.currentState!.jumpTo(0);
       results.clear();
       active.value = .flutter;
       _busy.value = true;
@@ -230,11 +229,12 @@ class ScrollPerformance extends HookWidget {
   // #endregion baseline
 
   // #region scroll
-  Widget _scrollView(ScrollDriver controller) => Scroll.virtual(
-    controller: controller,
+  Widget _scrollView(GlobalKey<ScrollState> key) => Scroll(
+    keepOffset: false,
+    key: key,
     scrollbar: const NoScrollbar(),
     scrollCacheExtent: const .pixels(250),
-    segments: [
+    child: <Widget>[
       if (_grid)
         // #region grid
         VirtualGrid.builder(

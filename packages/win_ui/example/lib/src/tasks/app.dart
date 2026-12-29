@@ -49,7 +49,7 @@ class _TaskState extends State<TasksApp> {
 
   final _popup = GlobalKey<PopupState>();
   final _gridKey = GlobalKey<_GridState>();
-  final _compactScroll = ScrollDriver();
+  final _compactScroll = GlobalKey<ScrollState>();
   Object? _quickSelected;
   final _root = FocusNode(debugLabel: '任务管理器');
   final _views = {for (final p in TaskPage.values) p: _PageState()};
@@ -133,7 +133,6 @@ class _TaskState extends State<TasksApp> {
     widget.instance.route.removeListener(_route);
     monitor.removeListener(_refresh);
     _root.dispose();
-    _compactScroll.dispose();
     super.dispose();
   }
 

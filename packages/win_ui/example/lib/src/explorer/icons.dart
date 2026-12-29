@@ -36,7 +36,7 @@ typedef _GridGroup = ({List<Entry> items, int columns, double top, double height
 class _IconsState extends State<_Icons> {
   _ExplorerState get owner => widget.owner;
   ExplorerModel get model => owner.model;
-  final _scroll = ScrollDriver();
+  final _scroll = GlobalKey<ScrollState>();
   final _groups = <_GridGroup>[];
   late int _location;
 
@@ -52,40 +52,34 @@ class _IconsState extends State<_Icons> {
     if (model.routeRevision != _location) {
       _location = model.routeRevision;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || !_scroll.attached) return;
-        _scroll.jumpTo(0);
+        if (!mounted || _scroll.currentState == null) return;
+        _scroll.currentState!.jumpTo(0);
         if (model.current case final e?) reveal(e);
       });
     }
   }
 
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
-  }
-
   void reveal(Entry e) {
-    if (!_scroll.attached) return;
+    if (_scroll.currentState == null) return;
     for (final g in _groups) {
       final index = g.items.indexOf(e);
       if (index < 0) continue;
       final y = g.top + index ~/ g.columns * g.height;
-      final pos = _scroll.position;
+      final pos = _scroll.currentState!;
       final bottom = y + g.height - pos.viewportDimension;
-      final desired = y < pos.pixels
+      final desired = y < pos.offset
           ? y
-          : bottom > pos.pixels
+          : bottom > pos.offset
           ? bottom
-          : pos.pixels;
-      if (desired != pos.pixels) _scroll.jumpTo(desired.clamp(0, pos.maxScrollExtent));
+          : pos.offset;
+      if (desired != pos.offset) pos.jumpTo(desired.clamp(0, pos.maxScrollExtent));
       return;
     }
   }
 
   KeyEventResult _key(FocusNode focus, KeyEvent event) {
     if (!mounted ||
-        !_scroll.attached ||
+        _scroll.currentState == null ||
         event is KeyUpEvent ||
         !focus.hasPrimaryFocus ||
         HardwareKeyboard.instance.isAltPressed ||
@@ -98,7 +92,7 @@ class _IconsState extends State<_Icons> {
     final current = model.current;
     final pos = current == null ? -1 : items.indexOf(current);
     final group = _groups.where((g) => g.items.contains(current)).firstOrNull ?? _groups.first;
-    final page = math.max(1, (_scroll.position.viewportDimension / group.height).floor() - 1) * group.columns;
+    final page = math.max(1, (_scroll.currentState!.viewportDimension / group.height).floor() - 1) * group.columns;
     final next = switch (event.logicalKey) {
       LogicalKeyboardKey.arrowLeft => pos - 1,
       LogicalKeyboardKey.arrowRight => pos + 1,
@@ -395,7 +389,7 @@ class _IconsState extends State<_Icons> {
                 ),
               );
             }
-            return Scroll.virtual(controller: _scroll, segments: segments);
+            return Scroll(key: _scroll, child: segments);
           },
         ),
       ),

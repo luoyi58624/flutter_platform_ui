@@ -731,17 +731,16 @@ void main() {
     testWidgets('可编辑正文上触摸滚动保留文档选区，长按选词接管选区', (tester) async {
       final outer = SelectionController();
       final editable = EditorProbe(text: 'alpha beta');
-      final scroll = ScrollDriver();
+      final scroll = GlobalKey<ScrollState>();
       addTearDown(outer.dispose);
       addTearDown(editable.dispose);
-      addTearDown(scroll.dispose);
       await tester.pumpWidget(
         _host(
           Div(
             style: Style(height: 160),
             child: Scroll(
-              controller: scroll,
-              children: [
+              key: scroll,
+              child: [
                 Column(
                   children: [
                     _document(outer, _editor(editable, readOnly: false, height: 120)),
@@ -766,10 +765,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       await touch.up();
       await tester.pumpAndSettle();
-      expect(scroll.offset, greaterThan(0));
+      expect(scroll.currentState!.offset, greaterThan(0));
       expect(outer.text, selected);
 
-      scroll.jumpTo(0);
+      scroll.currentState!.jumpTo(0);
       await tester.pump();
       final hold = await tester.startGesture(_editorAt(tester, const Offset(15, 5)));
       await tester.pump(const Duration(milliseconds: 700));

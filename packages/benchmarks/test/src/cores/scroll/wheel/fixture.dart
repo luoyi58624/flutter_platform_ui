@@ -57,7 +57,7 @@ class WheelCase {
           child: switch (scene) {
             'list' => core.Scroll(
               scrollbar: const core.NoScrollbar(),
-              children: [
+              child: [
                 for (var i = 0; i < count; i++)
                   core.Div(
                     style: const .new(height: 24, onHover: hover),

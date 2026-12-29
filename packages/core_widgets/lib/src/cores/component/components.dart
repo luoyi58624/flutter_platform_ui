@@ -93,9 +93,9 @@ class Components {
 
   /// 列表未指定滚动条时，按当前滚动行为的平台选择默认滚动条。返回 [NoScrollbar] 可关闭。
   ScrollbarBuilder get scrollbarBuilder => (context) {
-    // 此时本层滚动视口尚未构建，向上查找会拿到外层列表的行为。
-    final host = context.widget;
-    final behavior = (host is Scroll ? host.scrollBehavior : null) ?? ScrollConfiguration.of(context);
+    // Scroll 在本层作用域内构建预设；双轴和编辑器用自身 context，不能继承外层单轴的覆盖。
+    final host = context.widget is Builder ? Scroll.maybeOf(context) : null;
+    final behavior = host?.widget.scrollBehavior ?? ScrollConfiguration.of(context);
     return switch (behavior.getPlatform(context)) {
       .android || .fuchsia => const AndroidScrollbar(),
       .iOS => const IosScrollbar(),
@@ -103,7 +103,7 @@ class Components {
     };
   };
 
-  /// 按平台为每个列表创建独立刷新器。主动刷新时，将返回的实例传给 [Scroll.refresher]。
+  /// 按平台为每个列表创建独立刷新器。可通过 [ScrollState.refresh] 主动触发。
   RefresherBuilder get refresherBuilder => (context) {
     final behavior = ScrollConfiguration.of(context);
     return switch (behavior.getPlatform(context)) {

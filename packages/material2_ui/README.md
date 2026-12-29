@@ -125,7 +125,7 @@ Widget reader(Widget child) => ComponentProvider(
 `M2Components` 直接继承 `Components` 的[平台滚动条和刷新器](../core_widgets/lib/src/cores/scroll/README.md#平台预设)。即使没有 `Material2Root`，列表有滚动范围时也会使用平台悬浮条，传入 `onRefresh` 即可启用下拉刷新。
 
 ```dart
-Scroll(onRefresh: reload, children: rows)
+Scroll(onRefresh: reload, child: rows)
 ```
 
 Windows、macOS 和 Linux 悬停轨道显示滑块，悬停滑块时颜色加深。iOS 拖动时加宽滑块。Android 和 Fuchsia 使用窄边滚动条，Web 跟随浏览器对应的平台。停止滚动且鼠标离开后滑块会淡出。
@@ -135,9 +135,9 @@ Windows、macOS 和 Linux 悬停轨道显示滑块，悬停滑块时颜色加深
 单个列表可以独立定制，例如常驻显示，或用 `const NoScrollbar()` 关闭：
 
 ```dart
-Scroll.virtual(
+Scroll(
   scrollbar: const DesktopScrollbar(alwaysVisible: true),
-  segments: segments,
+  child: segments,
 )
 ```
 

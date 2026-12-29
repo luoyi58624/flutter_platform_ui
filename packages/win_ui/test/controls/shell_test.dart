@@ -29,14 +29,13 @@ void main() {
       onPressed: () => events.add(label),
       child: const WinIcon(.taskView),
     );
-    final scroll = ScrollDriver();
-    addTearDown(scroll.dispose);
+    final scroll = GlobalKey<ScrollState>();
     await tester.pumpWidget(
       host(
         SizedBox(
           width: 320,
           child: WinTaskbar(
-            controller: scroll,
+            scrollKey: scroll,
             leading: task('开始'),
             trailing: task('通知'),
             tasks: [for (var i = 0; i < 20; i++) task('应用$i')],
@@ -57,7 +56,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     expect(events.length, 2);
-    scroll.jumpTo(scroll.position.maxScrollExtent);
+    scroll.currentState!.jumpTo(scroll.currentState!.maxScrollExtent);
     await tester.pumpAndSettle();
     expect(tester.getRect(start), left);
     expect(tester.getRect(end), right);

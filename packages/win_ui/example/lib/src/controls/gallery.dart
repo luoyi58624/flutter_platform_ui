@@ -26,14 +26,8 @@ class const ControlGallery({super.key, required final DesktopSession session}) e
 
 class _GalleryState extends State<ControlGallery> {
   final _search = GlobalKey<WinSearchBoxState<String>>();
-  final _scroll = ScrollDriver();
+  final _scroll = GlobalKey<ScrollState>();
   String _query = '';
-
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
-  }
 
   void _open(ControlSample sample) => widget.session.launch(.controls, page: sample.id);
 
@@ -41,7 +35,7 @@ class _GalleryState extends State<ControlGallery> {
     final query = value.trim().toLowerCase();
     if (query == _query) return;
     setState(() => _query = query);
-    if (_scroll.attached) _scroll.jumpTo(0);
+    _scroll.currentState?.jumpTo(0);
   }
 
   KeyEventResult _key(FocusNode node, KeyEvent event) {
@@ -87,8 +81,8 @@ class _GalleryState extends State<ControlGallery> {
             children: [
               Expanded(
                 child: WinScrollFrame(
-                  child: Scroll.single(
-                    controller: _scroll,
+                  child: Scroll(
+                    key: _scroll,
                     child: Padding(
                       padding: const .fromLTRB(18, 20, 18, 16),
                       child: Column(
@@ -254,7 +248,7 @@ class _SampleState extends State<_SampleWindow> {
                 child: KeyedSubtree(
                   key: ValueKey(_revision),
                   child: WinScrollFrame(
-                    child: Scroll.single(
+                    child: Scroll(
                       child: Padding(padding: const .fromLTRB(16, 12, 16, 16), child: sample.child),
                     ),
                   ),

@@ -14,7 +14,7 @@ extension _TabsStrip<T> on TabsState<T> {
             widget.equalWidth &&
             constraints.hasBoundedWidth &&
             constraints.maxWidth >= widget.tabs.length * widget.minTabWidth;
-        return Scroll.single(
+        return Scroll(
           primary: false,
           scrollDirection: .horizontal,
           child: SizedBox(

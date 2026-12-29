@@ -1,6 +1,6 @@
 # Scroll 重构执行计划：一个入口、两种视口、分段混排
 
-**状态：设计评估完成，P0–P7 均未实施。** 当前仓库基线 `44e56e4b`，只读参照 `D:\project\my-project\el` 的 `91f51a72c`。下文的行数统计是源码事实；开发量是估算，性能门槛是验收目标，不是跑分。
+**状态：P0–P6 已验收，P7 已执行。滚动相关回归通过，全仓仍有两项非滚动失败，详见文末。** 当前仓库基线 `44e56e4b`，只读参照 `D:\project\my-project\el` 的 `91f51a72c`。下文的行数统计是源码事实；开发量是估算，性能门槛是验收目标，不是跑分。
 
 后续接手人先读本文件和当时生效的 AGENTS.md，再看工作树和执行记录。从第一个未验收阶段开始，**按 P0 → P7 串行执行**。不按日期猜进度，不以代码已写代替验收。前一份[手势与滚动独立计划](../core-input-scroll/README.md)保留作为历史资料；本次单轴 Scroll 的入口、视口数量和控制方式以本文件为准，不重开手势引擎重写。
 
@@ -18,9 +18,9 @@
 | 交互 | 移除 `Scroll.controller`。公开 `ScrollState`，父级可用稳定的 `GlobalKey<ScrollState>`；后代通过 `Scroll.of/maybeOf` 非订阅读取。无需外部操作就无需业务 Key。 |
 | 不做 | 不在入口加 `is Virtual`、`any`、模式枚举或第三套布局；不保留 `Scroll.single` / `Scroll.virtual` / `children:` / `segments:` 的单轴兼容入口；不把 List 塞进 Column 或整包改成 VirtualList；不复制 el 的全局扁平挂载引擎、不引入 SDK Sliver、第二套物理或平台分支。 |
 
-**控制器范围的技术建议**：保留现有可选 `VirtualListController`，不另造控制器。其职责止于一个 builder/recycler 列表的局部行号、插删锚点和取消；不持有像素、不启动第二套动画。多个列表都可能有第 20 行，头部、广告或网格变化不应改业务行号。`ScrollState` 独占对外的视口操作，不增加含义不明的全局 `jumpToIndex`。`PageDriver`、双轴的横纵控制及编辑器对外约定不在本次删除范围。此项是建议，不冒充已确认需求；执行前在 P0 核准，变更须先改计划。
+**控制器范围（2026-12-29 用户核准）**：保留现有可选 `VirtualListController`，不另造控制器。其职责止于一个 builder/recycler 列表的局部行号、插删锚点和取消；不持有像素、不启动第二套动画。多个列表都可能有第 20 行，头部、广告或网格变化不应改业务行号。`ScrollState` 独占对外的视口操作，不增加含义不明的全局 `jumpToIndex`。`PageDriver`、双轴的横纵控制及编辑器对外约定不在本次删除范围。不新增控制器；变更须先改计划。
 
-### 1.1 目标调用（非现有 API）
+### 1.1 目标调用
 
 ```dart
 // 作为页面 State 的字段长期持有，不能在 build 里重新创建。
@@ -81,7 +81,7 @@ await rows.jumpToIndex(89999, alignment: .5);
 
 ## 3. 目标算法：外层按直接成员索引，段内自行开窗
 
-当前 [VirtualViewport](../../../packages/core_widgets/lib/src/cores/scroll/virtual/viewport.dart#L279) 已能区分普通盒和 `VirtualSegment`，也已有 `VirtualConstraints`、`canPan` 及 `correction`。问题在于 [滚动通知](../../../packages/core_widgets/lib/src/cores/scroll/virtual/viewport.dart#L179)、布局循环、[绘制／命中／语义](../../../packages/core_widgets/lib/src/cores/scroll/virtual/viewport.dart#L362) 都可能遍历所有直接成员。新实现把 [multi.dart 的可见区定位](../../../packages/core_widgets/lib/src/cores/scroll/box/multi.dart#L129) 融进同一个复杂视口，用**段目录**消除这个开销。
+当前 [VirtualViewport](../../../packages/core_widgets/lib/src/cores/scroll/virtual/viewport.dart#L279) 已能区分普通盒和 `VirtualSegment`，也已有 `VirtualConstraints`、`canPan` 及 `correction`。问题在于 [滚动通知](../../../packages/core_widgets/lib/src/cores/scroll/virtual/viewport.dart#L179)、布局循环、[绘制／命中／语义](../../../packages/core_widgets/lib/src/cores/scroll/virtual/viewport.dart#L362) 都可能遍历所有直接成员。新实现把 旧版可见区定位（`44e56e4b:packages/core_widgets/lib/src/cores/scroll/box/multi.dart:129`） 融进同一个复杂视口，用**段目录**消除这个开销。
 
 ### 3.1 挂载与身份
 
@@ -197,51 +197,51 @@ P0 在实际工作树重扫，并记录对基线的增量。P6 同时查 `.md`�
 
 ### P0 — 锁定基线和失败样本
 
-- [ ] 核对当时的用户决策、入口类型、控制器边界、两个仓库的版本和本仓工作树。读取本计划及后续勘误。核准 `VirtualListController` 的保留建议，未核准不启动破坏性迁移。记录 SDK、平台、测试配置、当前失败和并行会话修改，不改 el。
-- [ ] 对第 5 节的引用按“单正文／普通 List／混排／跨轴和分页／仅文档／测试夹具”列台账。记录每处 initialPixels、keepOffset、PageStorage、observer、外部 addListener、共享绑定、空正文和卸载处理。找出依赖具体视口类型的断言。
-- [ ] 固定第 7 节输入、可见几何及计数器。旧 `Scroll(children:)` 与旧 `Scroll.virtual` 分别基线；必须能区分“扫描 10,001 个候选后只画 15 个”和“只遍历相交候选”。负控若检不出旧全扫，修计数器再继续，不以负控预期失败污染常规测试。
+- [x] 核对当时的用户决策、入口类型、控制器边界、两个仓库的版本和本仓工作树。读取本计划及后续勘误。核准 `VirtualListController` 的保留建议，未核准不启动破坏性迁移。记录 SDK、平台、测试配置、当前失败和并行会话修改，不改 el。
+- [x] 对第 5 节的引用按“单正文／普通 List／混排／跨轴和分页／仅文档／测试夹具”列台账。记录每处 initialPixels、keepOffset、PageStorage、observer、外部 addListener、共享绑定、空正文和卸载处理。找出依赖具体视口类型的断言。
+- [x] 固定第 7 节输入、可见几何及计数器。旧 `Scroll(children:)` 与旧 `Scroll.virtual` 分别基线；必须能区分“扫描 10,001 个候选后只画 15 个”和“只遍历相交候选”。负控若检不出旧全扫，修计数器再继续，不以负控预期失败污染常规测试。
 - **出口**：基线可重放、旧例通过或已有失败明确隔离、负控成立，形成台账。此阶段不改公开 API。
 
 ### P1 — 只实现可测试的段目录
 
-- [ ] 新增 `scroll/virtual/internal/segment_index.dart` 及 `T/virtual/internal/segment_index_test.dart`。实现线性初始化、单点尺寸更新、总长、前缀、区间反查、等距优化和重复起点处理。只处理几何，不接触 Widget、BuildContext、controller 或业务 builder。
-- [ ] 固定种子构造朴素线性参考，逐次核对查询、改高、插删重建、空段、连续零高、超大高度和小数间距。实际访问计数证明单次反查不做前缀嵌套二分。
+- [x] 新增 `scroll/virtual/internal/segment_index.dart` 及 `T/virtual/internal/segment_index_test.dart`。实现线性初始化、单点尺寸更新、总长、前缀、区间反查、等距优化和重复起点处理。只处理几何，不接触 Widget、BuildContext、controller 或业务 builder。
+- [x] 固定种子构造朴素线性参考，逐次核对查询、改高、插删重建、空段、连续零高、超大高度和小数间距。实际访问计数证明单次反查不做前缀嵌套二分。
 - **出口**：参考模型和边界用例通过，现有 `T/virtual/internal/extent_index_test.dart` 不退化。未完成前不动视口。
 
 ### P2 — 建立单一 List 内容树
 
-- [ ] 在 `scroll/virtual/viewport.dart`、`scroll/viewport.dart` 和 `scroll/box/base.dart` 接入插槽、方向性 padding、spacing、center、刷新末槽和结构版本。将普通项测量、交叉轴和 dry layout 逻辑从 `box/multi.dart` 迁入新路径，不复制第二份长期维护。
-- [ ] 在 `virtual/internal/layout.dart`、`render.dart`、`items.dart` 补足必要的段计数、局部几何、离窗、失效和目标唤醒协议。转交 VirtualPadding 内外留白，不把包装层算成新的业务行。纯 Widget 视口不参与目录。
-- [ ] 暂由现有 `Scroll.virtual` 作为内部验证入口，旧 public 构造尚未切换，不发布试验参数。验证普通盒、列表、网格、瀑布流、刷新切换、有键重排和空列表。不能用测试特例识别假段。
+- [x] 在 `scroll/virtual/viewport.dart`、`scroll/viewport.dart` 和 `scroll/box/base.dart` 接入插槽、方向性 padding、spacing、center、刷新末槽和结构版本。将普通项测量、交叉轴和 dry layout 逻辑从 `box/multi.dart` 迁入新路径，不复制第二份长期维护。
+- [x] 在 `virtual/internal/layout.dart`、`render.dart`、`items.dart` 补足必要的段计数、局部几何、离窗、失效和目标唤醒协议。转交 VirtualPadding 内外留白，不把包装层算成新的业务行。纯 Widget 视口不参与目录。
+- [x] 暂由现有 `Scroll.virtual` 作为内部验证入口，旧 public 构造尚未切换，不发布试验参数。验证普通盒、列表、网格、瀑布流、刷新切换、有键重排和空列表。不能用测试特例识别假段。
 - **出口**：基本几何与语义、普通项重绘隔离和真实混排通过；无新增滚动宿主，无兼容分派开关。
 
 ### P3 — 消除逐帧全量扫描
 
-- [ ] 替换 `_onScroll`、`_layoutSegments`、`_paintBody`、`hitTestChildren` 和 `_visitBody` 对全链的常规遍历。维护上一缓存窗、本次缓存窗、脏段及命令目标。布局以本段最近一次局部位置判定 `canPan`，绘制、命中使用最新 pixels；非布局平移不使用上次可见集合冒充当前集合。
-- [ ] `render.dart` 明确区分未入窗估算、首次入窗、在窗滑动和退出。保持 builder 请求保活、recycler 换绑／停放、separated 语义及 `_advance` 重叠复用。多次远跳后离窗段不能累积活跃行。保活释放和非可见目标定位即使不滚动也必须生效。
-- [ ] 运行 `T/virtual/window_test.dart`、`T/virtual/internal/layout_regression_test.dart`、`T/virtual/list_lifecycle_regression_test.dart` 和对应 builder/recycler、网格、瀑布流子集。先验缓存内平移，再验跨越缓存、换向、零缓存和跳过大量中间段。
+- [x] 替换 `_onScroll`、`_layoutSegments`、`_paintBody`、`hitTestChildren` 和 `_visitBody` 对全链的常规遍历。维护上一缓存窗、本次缓存窗、脏段及命令目标。布局以本段最近一次局部位置判定 `canPan`，绘制、命中使用最新 pixels；非布局平移不使用上次可见集合冒充当前集合。
+- [x] `render.dart` 明确区分未入窗估算、首次入窗、在窗滑动和退出。保持 builder 请求保活、recycler 换绑／停放、separated 语义及 `_advance` 重叠复用。多次远跳后离窗段不能累积活跃行。保活释放和非可见目标定位即使不滚动也必须生效。
+- [x] 运行 `T/virtual/window_test.dart`、`T/virtual/internal/layout_regression_test.dart`、`T/virtual/list_lifecycle_regression_test.dart` 和对应 builder/recycler、网格、瀑布流子集。先验缓存内平移，再验跨越缓存、换向、零缓存和跳过大量中间段。
 - **出口**：第 7 节 V2–V5 访问量达标。只减少 paint 而仍扫描全链不算通过。
 
 ### P4 — 几何闭环与淘汰第三个视口
 
-- [ ] 完成第 3 节锚点、反向、中心前段、刷新、宽度换代、显露和同帧收敛。检查 `position.dart` 的静默修正与 `applyDimensions`，`pinToEnd` 与编辑器／表单的 `adjust` 各执行一次，不覆盖用户新命令。
-- [ ] 打通跨段业务语义前缀、点击、真实坐标、拖选、停放隔离及双轴平移。前面虚拟段行数变化时必须更新后面业务索引；不能重建无关行。
-- [ ] 此时将旧 `Scroll(children:)` 也接入唯一复杂视口，删除 `scroll/box/multi.dart`、对应 part 和旧根类引用。保留 `T/box/multi_test.dart` 行为场景，替换绑定旧实现类型的定位方式；重绘与读屏用实际边界和业务序号验证，不删行为断言。
+- [x] 完成第 3 节锚点、反向、中心前段、刷新、宽度换代、显露和同帧收敛。检查 `position.dart` 的静默修正与 `applyDimensions`，`pinToEnd` 与编辑器／表单的 `adjust` 各执行一次，不覆盖用户新命令。
+- [x] 打通跨段业务语义前缀、点击、真实坐标、拖选、停放隔离及双轴平移。前面虚拟段行数变化时必须更新后面业务索引；不能重建无关行。
+- [x] 此时将旧 `Scroll(children:)` 也接入唯一复杂视口，删除 `scroll/box/multi.dart`、对应 part 和旧根类引用。保留 `T/box/multi_test.dart` 行为场景，替换绑定旧实现类型的定位方式；重绘与读屏用实际边界和业务序号验证，不删行为断言。
 - **出口**：V1–V7 通过，旧三个构造暂时仍可编译但根视口已只剩两个。纯普通列表与混排互换时同一个 RenderObject 和 keyed 后代保持身份。此时才能开始公开 API 切换。
 
 ### P5 — 接管宿主与公开状态
 
-- [ ] 将 `internal/host.dart` 的共用逻辑提取给 `ScrollState` 和现有专用宿主，落实第 4 节的 Scope、只读监听、方法、命令取消和资源归属。先在当前可编译调用树上验证新 State，不能先删构造让整个包无法运行测试。
-- [ ] 新增 `T/state_test.dart`：GlobalKey 与后代读到同一对象、最近层、无祖先、无依赖、只监听单个值、切换内容、位置恢复、键盘与刷新、命令中断、重挂与卸载。核对滚动条和刷新器的 context 位于本层 Scope 内。
-- [ ] 冻结单构造目标签名、示例编译夹具和旧 API 负例，记录即将移除项。与 P6 在同一集成变更内完成；过渡期仅供内部验证，不能提交可对外使用的双套接口。
+- [x] 将 `internal/host.dart` 的共用逻辑提取给 `ScrollState` 和现有专用宿主，落实第 4 节的 Scope、只读监听、方法、命令取消和资源归属。先在当前可编译调用树上验证新 State，不能先删构造让整个包无法运行测试。
+- [x] 新增 `T/state_test.dart`：GlobalKey 与后代读到同一对象、最近层、无祖先、无依赖、只监听单个值、切换内容、位置恢复、键盘与刷新、命令中断、重挂与卸载。核对滚动条和刷新器的 context 位于本层 Scope 内。
+- [x] 冻结单构造目标签名、示例编译夹具和旧 API 负例，记录即将移除项。与 P6 在同一集成变更内完成；过渡期仅供内部验证，不能提交可对外使用的双套接口。
 - **出口**：新增状态路径用例和 V8 通过，旧调用仍能运行；无第二份滚动状态、命令或监听链。下一步必须一次切换，不能发布半迁移版本。
 
 ### P6 — 一次切换及仓库迁移
 
-- [ ] 将 `scroll/scroll.dart` 切成 `required Object child` 单构造，移除旧命名构造、旧字段和单轴 controller。`scroll/index.dart`、`cores.dart` 及品牌包 show 链正确公开 ScrollState、ScrollDimensions 和需要命名的类型。同步迁移依赖方后才运行整包检查。
-- [ ] 机械部分：`Scroll.single(child: w) → Scroll(child: w)`；`Scroll(children: xs) → Scroll(child: xs)`；`Scroll.virtual(segments: xs) → Scroll(child: xs)`，一个段也不解包。手工检查 null、空列表、方向、宽高、Key、controller 及从参数类型推断的点简写。
-- [ ] 按下表逐组核对真实使用方。对旧 driver 的订阅区分：后代读取、上级命令、独立观察、其他组件拥有的轴。不能将同一个 GlobalKey 挂给多个 Scroll；原先的广播命令按存活 State 分别发出。旧位置监听必须解绑，不能每次 build 新建 Key。
-- [ ] 对旧构造和 `Scroll(controller: …)` 做解析后的反例检查，临时反例不入常规源码。运行 `docs` 下的 `dart run tool/api.dart --write`，审查实际差异后 `dart run tool/api.dart --check`。历史计划、迁移前示例和旧基线可明确标为历史，不算残留。被删文件的链接改用基线提交和路径说明，不留失效相对链接。
+- [x] 将 `scroll/scroll.dart` 切成 `required Object child` 单构造，移除旧命名构造、旧字段和单轴 controller。`scroll/index.dart`、`cores.dart` 及品牌包 show 链正确公开 ScrollState、ScrollDimensions 和需要命名的类型。同步迁移依赖方后才运行整包检查。
+- [x] 机械部分：`Scroll.single(child: w) → Scroll(child: w)`；`Scroll(children: xs) → Scroll(child: xs)`；`Scroll.virtual(segments: xs) → Scroll(child: xs)`，一个段也不解包。手工检查 null、空列表、方向、宽高、Key、controller 及从参数类型推断的点简写。
+- [x] 按下表逐组核对真实使用方。对旧 driver 的订阅区分：后代读取、上级命令、独立观察、其他组件拥有的轴。不能将同一个 GlobalKey 挂给多个 Scroll；原先的广播命令按存活 State 分别发出。旧位置监听必须解绑，不能每次 build 新建 Key。
+- [x] 对旧构造和 `Scroll(controller: …)` 做解析后的反例检查，临时反例不入常规源码。运行 `docs` 下的 `dart run tool/previews.dart --write`，审查实际差异后 `dart run tool/previews.dart --check`。历史计划、迁移前示例和旧基线可明确标为历史，不算残留。被删文件的链接改用基线提交和路径说明，不留失效相对链接。
 - **出口**：V9 通过；活跃生产、测试、示例、生成工具及新用法中旧单轴调用为 0，专用控制 API 未误删。P5–P6 合并作为一次 breaking change 验收。
 
 | 消费面 | 必查对象和做法 |
@@ -250,12 +250,12 @@ P0 在实际工作树重扫，并记录对基线的增量。P6 同时查 `.md`�
 | 编辑器与输入 | `cores/editable/state.dart` 的折行单轴分支仍需和非折行双轴共用编辑器持有的轴。通过内部共用宿主和同一 VirtualViewport 接入，不给 Scroll 偷加私有 controller 参数；保留 `VirtualPadding.listen`、行定位、内外滚动条、IME、光标、双轴切换和输入框对外绑定。 |
 | 公共能力 | `widgets/page_view.dart`、`internal/two_axis_scroll.dart`、Table、Tree、Selection、Form、Scaffold、Tabs、Drawer、MenuBar：保留分页吸附、共享投影、双轴锁定、按轴找祖先、跨层显露和观察边界。 |
 | 品牌 | `material2_ui` 的日期／时间、日历、弹窗；`win_ui` 的 ScrollStrip、ScrollFrame、导航、搜索、ListBox、RadioButtons、Taskbar、向导和弹窗。只转发单轴控制的壳同步改为 State 定位，滚动条装饰仍使用真实位置。 |
-| 交付面 | 根 `example`、两个品牌 example、`packages/benchmarks`、`docs/lib`、`docs/test`、`docs/tool/api.dart`、`docs/tool/notes.dart`、`docs/docs/scroll`、内核 README、相关导出和各包测试。更新操作示例及 API 引用，不篡改历史跑分数据。 |
+| 交付面 | 根 `example`、两个品牌 example、`packages/benchmarks`、`docs/lib`、`docs/test`、`docs/tool/previews.dart`、`docs/docs/scroll`、内核 README、相关导出和各包测试。更新操作示例及 API 引用，不篡改历史跑分数据。 |
 
 ### P7 — 复核和交付
 
-- [ ] 完成本节之后的全矩阵，汇总基线/新值、失败及重测、版本、真实命令、行数和遗留项。复核所有导入、类型和公共 API 注释。新增公共类型写中文文档，关键私有算法说明不变量；代码、测试、示例、文档可推断时使用 Dart 点简写。
-- [ ] 清理本次创建的临时内容并确认无所属测试残留；只暂存本任务路径，检查 `git diff --check` 和暂存差异，按仓库历史自动提交。功能提交示例：`refactor(core_widgets)!: 统一 Scroll 入口和混排视口，由 ScrollState 提供滚动交互`。
+- [x] 完成本节之后的全矩阵，汇总基线/新值、失败及重测、版本、真实命令、行数和遗留项。复核所有导入、类型和公共 API 注释。新增公共类型写中文文档，关键私有算法说明不变量；代码、测试、示例、文档可推断时使用 Dart 点简写。
+- [x] 清理本次创建的临时内容并确认无所属测试残留；只暂存本任务路径，检查 `git diff --check` 和暂存差异，按仓库历史自动提交。功能提交示例：`refactor(core_widgets)!: 统一 Scroll 入口和混排视口，由 ScrollState 提供滚动交互`。
 - **出口**：P0–P7 与 V1–V10 均有实证，无未授权偏离。不得把“尚未跑”“等待用户决策”或“受其他会话阻塞”登记为通过。
 
 ## 7. 验收矩阵和停止规则
@@ -285,14 +285,80 @@ P0 在实际工作树重扫，并记录对基线的增量。P6 同时查 `.md`�
 
 ### 执行台账
 
+2026-12-29 勘误（用户核准）：docs 自 f5194476 起撤出旧 API 生成链，P6 改用现有 previews.dart --write / --check 和示例源码验收，不恢复已删除的工具。详见[调用点和复测记录](BASELINE.md)。
+
 | 阶段 | 状态 | 证据／阻塞 |
 |---|---|---|
 | 设计 | 已完成源码评估 | 见第 2、5 节；未改运行时代码，未做新实现跑分 |
-| P0 | 待执行 | 核准控制器范围，建立实测基线 |
-| P1 | 待执行 | 段目录参考模型 |
-| P2 | 待执行 | 插槽、尺寸和混排 |
-| P3 | 待执行 | V2–V5，候选访问计数 |
-| P4 | 待执行 | V1–V7，两种视口 |
-| P5 | 待执行 | V8，State 与通知 |
-| P6 | 待执行 | V9，调用与公开出口 |
-| P7 | 待执行 | V1–V10 重放、全量、差异与清理 |
+| P0 | 已验收（2026-12-29，本次功能提交） | 用户核准保留行控制器；详见 BASELINE。core_widgets 下 flutter test --no-pub --concurrency=1（下同）：multi_test 11/11 5.67s、list_lifecycle_regression 3/3 5.84s。work_test 按规模拆分（误用 -n 已改 --name）：100 含 V5 8.62s、1000 5.67s、万项混排/普通 6.14/6.55s。viewport、multi、virtual/viewport 断言探针：32 帧普通候选 15，混排 101/1001/10001，实画 15，业务 build/layout/挂卸 +0。定高增删旧值 800/800 而非 920/840，已隔离，P3 修。下一步 P1。 |
+| P1 | 已验收（2026-12-29，本次功能提交） | virtual/internal/segment_index.dart 与同名测试：400 轮固定种子对照，单点更新、重建、等距、1e12、零高、直接树下降。segment_index_test 3/3 6.69s，extent_index_test 4/4 5.19s。下一步 P2。 |
+| P2 | 已验收（2026-12-29，本次功能提交） | virtual/viewport、internal/{items,layout,render}、viewport 增加薄槽与协议。parameters 10/10 9.28s、window --plain-name 混排色块 4/4 6.12s、segments 3/3 5.73s、semantics 33/33 7.38s；新 V2 在内部视口注入间距。下一步 P3。 |
+| P3 | 已验收（2026-12-29，本次功能提交） | virtual/viewport 与 internal/render、position：窗口游标、脏段与退出集、取消和插删修复。work 100/1000 4.72s、万项混排 5.67s（滚动/画/命中/语义候选 16/17/16/16，实画 15，业务增量 0）；组合首轮超时清理无残留，按场景拆分并直接启动 SDK flutter_tools.snapshot test --no-pub --concurrency=1 --no-version-check（下同），V4/V5 4.20/5.38s。window 10、layout_regression 8、list_lifecycle 3、grid_recycler 23、masonry_stability 6、list_recycler 13 通过（5.34–6.73s）。邻近自然段估值导致 3100≠1300，补近邻首测后 list 10/10 6s、segments 7/7 5.16s，下一步 P4。 |
+| P4 | 已验收（2026-12-29，本次功能提交） | 删除 box/multi.dart，整合 scroll、viewport、position、virtual/{viewport,internal/{render,layout}}、box/base。修正旧 IndexedSemantics 定位、Offset 同名遮蔽和测试语义父节点读取后，geometry 6/6 4.49s（132、逆向中心、贴尾、身份、跨段读屏），work 万项 2/2 6.14s（纯/混候选 16/17），segments 7/7 4.70s、multi 11/11 4.56s、parameters 10/10 5.51s、single 14/14 5.91s、refresh 15/15 6.01s、双轴 13/13 4.53s、semantics 33/33 6.39s、selection/docs/virtual 17/17 6.84s。下一步 P5。 |
+| P5 | 已验收（2026-12-29，本次功能提交） | internal/host、position、scroll、index、state；冻结 const Scroll({super.key, required Object child, …})，去除 single/virtual/children/segments/controller，保留 initialPixels、keepOffset 与配置。parameters 10/10 4.67s（断言无第二宿主）、scroll 24/24 5.27s、双轴 13/13 4.56s、page_view 51/51 5.91s；state 首轮刷新等待未推进动画，超时清理无残留，修正模拟帧后 6/6 4.31s。P6 使用同一测试夹具和隔离旧签名反例，一次集成。 |
+| P6 | 已验收（2026-12-29，本次功能提交） | 以 ea29fc94 的最新文档为准，239 个已跟踪文件及新增夹具见本次 diff。临时反例 5 种均拒绝（7 条预期诊断），正例通过，旧单轴调用为 0。previews --write 无差异，--check 163。State 9、segments 7、scroll 24、single 14、smooth 8、选区 6、折行/工具条 6、分页 51、touch 7、表/树 2/1、picker 7、form 6、M2 drawer 5、Win frame 5、docs 性能 3 均通过（4.09–6.75s）。修正 docs 工作目录及无匹配的 form 筛选；docs scroll 冷启动超时清理无残留，按场景拆分 4+3 通过，5.86/5.30s。下一步 P7 无头全量，长基准已授权。 |
+| P7 | 已执行（2026-12-29，本次功能提交） | V1–V9 通过，V10 工作量通过，静态分析 9/9，常规回归 5,293 通过、2 项无关失败；无头长基准 47/47。复核 90 组进程记录，所属测试进程及 flutter_tester 残留均为 0，专属临时目录已删除。见下文。 |
+
+### P7：重放与实测（2026-12-29）
+
+运行环境同 [P0 迁移台账](BASELINE.md)，集成复核基线 `2e7cdf51`。P0 之后并行提交的示例分组和 ComponentProvider 合并照常保留。改动文件以本次功能提交为准。按 Git 物理行口径（含注释、格式和机械迁移）：
+
+| 范围 | 文件数 | 加行 | 删行 | 净变化 |
+|---|---:|---:|---:|---:|
+| 核心 scroll 目录 Dart | 13 | 926 | 555 | +371 |
+| 所有非测试 Dart（含上行、示例） | 133 | 1,576 | 1,212 | +364 |
+| 测试 Dart（含基准） | 108 | 2,474 | 1,682 | +792 |
+
+核心 scroll 从 **44 个文件 / 7,947 行**变为 **45 个文件 / 8,318 行**。删除 `box/multi.dart`，新增 `state.dart` 与 `virtual/internal/segment_index.dart`，没有另建第三个根视口。统计口径与第 5 节排除机械迁移的估算有别。
+
+#### 工作量和正确性
+
+- V1–V2：`state_test`、`box/multi_test`、`virtual/segments_test` 验证 Widget 忽略 spacing、普通项收缩为 76、混排窗口高 600 时首行 y=120、总长 8,220、上限 7,620、尾项 y=520。
+- V3–V4：`virtual/work_test` 的普通区高 600、每行 40、零缓存、连续整行平移 32 帧，逐帧断言实际绘制 15，业务 build / layout / mount / dispose 各增 0。两个方向的边界检查计入候选。虚拟缓存内平移业务增量也为 0；`virtual/segments_test` 和 `virtual/window_test` 覆盖三档缓存、跳过中间段、十亿行、混合网格/瀑布流快速换向。
+- V5–V7：行定位穿过头部和 VirtualPadding 后为 950；固定行插删锚点从旧值 800 → 800 → 800 修正为 800 → 920 → 840。跨段定位、取消、移除、同帧 132、中心前增量 0、贴尾、Key 身份、语义、选区、IME 均由核心包回归覆盖。
+- V8–V9：`state_test` 验证 GlobalKey、最近层非订阅读取、帧尾尺寸与位移、换轴中断、恢复、显露、刷新与非法参数。P6 的编译反例和预览命令见台账。P7 初跑核心包 3,758 通过、2 失败（159.97 s）：本层滚动条平台选择、卸载后测试夹具仍强取 State。修正后子集 27/27、2/2，耗时 5.34、4.59 s。Windows 嵌套滚动条测试先误计固定轨道，分开检查框和正文后 6/6，5.22 s。
+- V10 工作量对照如下。普通列表与混排现在使用同一 List 视口；额外一次边界检查不等于多画一项。
+
+| 普通项数 | P0 纯普通 / 混排绘制候选 | 最终纯普通 / 混排绘制候选 | 最终实画 | 最终滚动 / 命中 / 语义候选 |
+|---:|---:|---:|---:|---:|
+| 100 | 15 / 101 | 16 / 16 | 15 | 16 / 17 / 16 |
+| 1,000 | 15 / 1,001 | 16 / 16 | 15 | 16 / 17 / 16 |
+| 10,000 | 15 / 10,001 | 16 / 16 | 15 | 16 / 17 / 16 |
+
+#### 静态分析与无头全量
+
+在根目录及 8 个成员分别执行 `dart analyze --format machine`，最终均为 0 诊断。测试从成员目录调用 SDK 的 `flutter_tools.snapshot --no-version-check test --no-pub --concurrency=4 -r expanded`，各包串行，长基准单列且并发为 1。下表不累计重跑次数，耗时含工具启动。
+
+| 常规成员 | 通过 | 失败 | 跳过 | 秒 |
+|---|---:|---:|---:|---:|
+| packages/core_widgets | 3,760 | 0 | 0 | 155.98 |
+| docs | 62 | 1 | 0 | 15.80 |
+| example | 91 | 0 | 0 | 27.59 |
+| packages/material2_ui | 480 | 0 | 0 | 60.69 |
+| packages/material2_ui/example | 128 | 0 | 0 | 36.88 |
+| packages/win_ui | 354 | 1 | 0 | 46.86 |
+| packages/win_ui/example | 418 | 0 | 0 | 110.20 |
+| **合计** | **5,293** | **2** | **0** | |
+
+两项失败不在滚动路径：`docs/test/widget_boundary_test.dart` 的 IDE 字族约束、`packages/win_ui/test/example_imports_test.dart` 的 WinLabels 目录缺项。核对 `45a45a92` 时已有同样的声明及目录差集，未改字体、目录或放宽测试。滚动回归通过；全仓不能登记为全绿。
+
+#### 经授权的无头长基准
+
+`packages/benchmarks`：**47 通过、0 失败、0 跳过，30.45 s**。复用 `test/src/cores/docs_performance_test.dart` 挂载 docs 实际示例并点击 Run。每侧预热 12 帧、采样 96 帧、结束位置 1,296。页面从派发位移到帧末停表，再对比段的直接渲染子项。以下为本轮无头 Flutter 测试的毫秒读数，不是设备 profile、栅格耗时或 FPS。
+
+| 场景 | 实现 | Min | Avg | P95 | Max | 峰值帧 | 该帧新增 / 移除 | 同帧既增又减的帧数 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| List | ListView | 0.380 | 0.665 | 1.070 | 2.370 | 13 | 0 / 1 | 0 |
+| List | VirtualList | 0.213 | 0.641 | 2.362 | 3.720 | 16 | 1 / 1 | 21 |
+| Grid | GridView | 0.343 | 0.948 | 2.738 | 5.272 | 39 | 0 / 0 | 0 |
+| Grid | VirtualGrid | 0.198 | 0.637 | 2.001 | 2.748 | 44 | 2 / 2 | 21 |
+
+List 在部分帧仅平移，在换窗帧集中处理增删。本次最小值与均值较低，而 P95 和峰值较高；这与换窗工作集中相符，单次测量不能证明全部慢帧的原因。Grid 本次峰值反而更低。同负载 1,000 项 builder 的正反向计数两侧一致，List 各构建/布局 22 项，Grid 各 44 项。Div 同一预览的 100 行首次挂载（Flutter / Div，ms）：SizedBox 8.696 / 6.024、ColoredBox 7.584 / 5.107、Text 21.380 / 20.949、Button 40.149 / 19.399。没有启动前台或真机。
+
+#### 收尾评估：能否移除 VirtualListController？
+
+**可以取消业务方持有的控制器，保留内部按段执行命令的能力。** 本次按已核准的 P0 边界保留现有类，以下仅为后续建议，没有发布第二套入口。
+
+1. 现在的 `VirtualListController` 仅引用一段 `RenderVirtualItems`。行定位、插删和取消实际由该段处理；位置、运动和请求互斥已经属于宿主。仓库内除测试和导出外，调用方是 docs 跳转/增删两个示例及编辑器行定位。
+2. 后续可把行定位、插删通知收进 `ScrollState`。仅有一个可定位列表时自动选它，混排中有多个列表时按稳定的段 Key 指定，未指定且有歧义时明确报错；不能因头部或网格变化而让同一行号定位到别的列表。复用目录，在结构变更时维护目标，透传 VirtualPadding，不为每帧滚动增加扫描。
+3. 停止与新请求复用宿主的取消通道，段卸载或换绑必须结束原 Future。折行编辑器与双轴编辑器都复用内部行定位协议，不强制依赖单轴 ScrollState。下一轮切换时重跑 V5、编辑器定位、docs 跳转/增删和 V3 工作量对照。

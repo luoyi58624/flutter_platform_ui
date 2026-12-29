@@ -8,8 +8,8 @@ class const ScrollRecycle({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // #region usage
-    return Scroll.virtual(
-      segments: [
+    return Scroll(
+      child: [
         VirtualList.recycler(
           itemCount: 10000,
           itemExtent: 40,

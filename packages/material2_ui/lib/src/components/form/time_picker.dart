@@ -55,7 +55,7 @@ class M2TimePicker extends TimePicker {
       style: Style(maxWidth: 328),
       cancelText: labels?.cancelButtonLabel ?? (zh ? '取消' : 'CANCEL'),
       confirmText: labels?.okButtonLabel ?? (zh ? '确定' : 'OK'),
-      child: Scroll.single(
+      child: Scroll(
         primary: false,
         viewportDecorator: _ClockViewport.wrap,
         child: session.build((context, _) => buildPanel(context, session)),

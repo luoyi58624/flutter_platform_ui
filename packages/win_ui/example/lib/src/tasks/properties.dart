@@ -223,7 +223,7 @@ class _ChooseColumnsState extends State<_ChooseColumns> {
             ),
             child: WinScrollFrame(
               verticalStep: 24,
-              child: Scroll.single(
+              child: Scroll(
                 primary: false,
                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                 child: Column(

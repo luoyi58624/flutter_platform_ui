@@ -3,7 +3,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
-import 'package:material2_ui/material2_ui.dart' show Scroll;
+import 'package:material2_ui/material2_ui.dart' show Scroll, ScrollState;
 
 import 'support/gallery_find.dart';
 import 'support/evidence.dart';
@@ -14,15 +14,15 @@ void main() {
     final tree = find.byKey(const Key('nav-tree'));
     final home = find.byKey(const Key('nav-home'));
     expect(tree.hitTestable(), findsOneWidget);
-    final list = tester.widget<Scroll>(find.byKey(const Key('gallery-navigation')));
-    final controller = list.controller!;
+    final list = find.byKey(const Key('gallery-navigation'));
+    final controller = tester.state<ScrollState>(find.descendant(of: list, matching: find.byType(Scroll)).first);
     controller.jumpTo(0);
     await tester.pump();
     expect(home.hitTestable(), findsOneWidget);
     await tester.tap(find.byKey(const Key('theme')));
     await tester.pumpAndSettle();
     expect(controller.offset, 0);
-    controller.jumpTo(controller.position.maxScrollExtent);
+    controller.jumpTo(controller.maxScrollExtent);
     await tester.pump();
     await tester.tap(find.byKey(const Key('back')));
     await tester.pump();
@@ -36,8 +36,8 @@ void main() {
     final input = find.byKey(const Key('search'));
     final table = find.byKey(const Key('nav-table'));
     final list = find.byKey(const Key('gallery-navigation'));
-    final controller = tester.widget<Scroll>(list).controller!;
-    controller.jumpTo(controller.position.maxScrollExtent);
+    final controller = tester.state<ScrollState>(find.descendant(of: list, matching: find.byType(Scroll)).first);
+    controller.jumpTo(controller.maxScrollExtent);
     await tester.pumpAndSettle();
     expect(table.hitTestable(), findsOneWidget);
     final offset = controller.offset;
@@ -52,7 +52,7 @@ void main() {
     }
 
     await roundTrip();
-    expect(tester.widget<Scroll>(list).controller!.offset, offset);
+    expect(tester.state<ScrollState>(find.descendant(of: list, matching: find.byType(Scroll)).first).offset, offset);
     expect(table.hitTestable(), findsOneWidget);
     await tester.tap(input);
     await tester.pump();

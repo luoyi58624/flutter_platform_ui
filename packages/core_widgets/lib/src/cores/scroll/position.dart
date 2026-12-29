@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show defaultTargetPlatform, precisionErrorTolerance, internal;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, precisionErrorTolerance, internal, protected;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/physics.dart' show FrictionSimulation, ScrollSpringSimulation, Simulation, SpringDescription;
 import 'package:flutter/rendering.dart' show BoxHitTestResult, RenderAbstractViewport, RenderClipRect, RevealedOffset;
@@ -44,7 +44,7 @@ enum ScrollMotion {
   thumb,
 }
 
-/// 由业务持有的单轴控制器。每个轴使用独立实例，宿主释放时自动解绑。
+/// 分页、双轴、编辑器和自定义滚动条使用的位置绑定。普通单轴 Scroll 请通过 ScrollState 操作。
 class ScrollDriver extends ChangeNotifier {
   ScrollDriver({this.initialPixels = 0, this.keepOffset = true, this.onAttach, this.onDetach})
     : assert(initialPixels.isFinite);
@@ -317,6 +317,24 @@ final class ScrollHostPosition extends ChangeNotifier {
   VoidCallback? _onStop;
   int _generation = 0;
 
+  /// 行定位和像素运动互斥，新的输入或另一段的定位会撤销前一个请求。
+  @internal
+  VoidCallback? cancelRowRequest;
+
+  /// 主动定位代次，防止本帧旧锚覆盖用户刚发出的命令。
+  @internal
+  int command = 0;
+
+  @internal
+  bool get preserveAnchor =>
+      hasDimensions &&
+      cancelRowRequest == null &&
+      !outOfRange &&
+      motion != .thumb &&
+      motion != .driven &&
+      _adjust == null &&
+      !(_pinToEnd && pixels >= maxScrollExtent - precisionErrorTolerance);
+
   /// 只在宿主构建时订阅接力链，拖动与语义更新不查找 InheritedWidget。
   void _bind(ScrollDriver next) {
     _nested = nestedScrollNodeOf(context);
@@ -327,12 +345,39 @@ final class ScrollHostPosition extends ChangeNotifier {
   }
 
   /// 仅在布局过程中修正锚点，不发起新的输入或驱动动画。
-  void correctBy(double delta) => _pixels += delta;
+  void correctBy(double delta) {
+    if (delta == 0) return;
+    _pixels += delta;
+    corrected?.call();
+  }
+
+  /// 在帧尾发布布局中的静默修正，不伪造滚动事件。
+  void _reportDimensions() {
+    if (_reportPending) return;
+    _reportPending = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _reportPending = false;
+      if (alive) dimensions.value++;
+    });
+  }
+
+  /// 运动阶段比布尔活动状态更细，按需接入单轴 State。
+  @internal
+  VoidCallback? motionChanged;
+
+  /// 范围没有改变也可能发生锚点校正，独立于尺寸观察者。
+  @internal
+  VoidCallback? corrected;
 
   /// 一次提交可见长度与偏移范围。返回 false 表示位置被修正，虚拟窗口需要重新定位。
   bool applyDimensions({required double viewport, required double max, double min = 0}) {
     final first = !hasDimensions;
-    if (!first && viewport == viewportDimension && min == minScrollExtent && max == maxScrollExtent) return true;
+    if (!first && viewport == viewportDimension && min == minScrollExtent && max == maxScrollExtent) {
+      if (!outOfRange || isScrollingNotifier.value && physics.allowOverscroll) return true;
+      _pixels = _bound(_pixels);
+      corrected?.call();
+      return false;
+    }
     final follow = _pinToEnd && !first && pixels >= maxScrollExtent - precisionErrorTolerance;
     _viewport = viewport;
     _min = min;
@@ -344,14 +389,7 @@ final class ScrollHostPosition extends ChangeNotifier {
       _pixels = _bound(_pixels);
     }
     if (_adjust case final fn?) _pixels = _bound(fn(this, pixels));
-    if (!_reportPending) {
-      _reportPending = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        _reportPending = false;
-        if (!alive) return;
-        dimensions.value++;
-      });
-    }
+    _reportDimensions();
     return pixels == before;
   }
 
@@ -372,6 +410,7 @@ final class ScrollHostPosition extends ChangeNotifier {
   /// 所有打断都使先前的 tick 和输入凭证失效；结束回调可能立即发起新命令。
   @internal
   int begin(ScrollMotion motion, {VoidCallback? onStop, bool keepChain = false}) {
+    cancelRowRequest?.call();
     final id = ++_generation;
     final previous = _onStop;
     final chain = keepChain ? null : _chain;
@@ -384,13 +423,18 @@ final class ScrollHostPosition extends ChangeNotifier {
     velocity = 0;
     if (isDirectDrag) _stretch?.release();
     // 程序定位结束也可能进入分页吸附，不能沿用上次手势的命中策略。
-    if (motion == .driven) _dragBlocksHits = false;
+    if (motion == .driven) {
+      command++;
+      _dragBlocksHits = false;
+    }
     final endWheel = _motion == .wheel && motion != .wheel;
+    final changed = _motion != motion;
     _motion = motion;
     if (endWheel) _WheelScrollChain.finish(this);
     previous?.call();
     chain?.end();
     if (id == _generation && !_disposed) isScrollingNotifier.value = motion != .idle;
+    if (changed && id == _generation && !_disposed) motionChanged?.call();
     return id;
   }
 

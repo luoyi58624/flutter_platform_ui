@@ -245,10 +245,13 @@ extension _ResourceCharts on _ResourcesState {
             child: WinScrollFrame(
               fixedTracks: const {.vertical},
               verticalStep: 36,
-              child: Scroll.virtual(
-                controller: _charts,
+              child: KeyedSubtree(
                 key: const ValueKey('res-graphs'),
-                segments: [VirtualList.builder(itemCount: traces.length, itemBuilder: (_, i) => _chart(traces[i]))],
+                child: Scroll(
+                  key: _charts,
+
+                  child: [VirtualList.builder(itemCount: traces.length, itemBuilder: (_, i) => _chart(traces[i]))],
+                ),
               ),
             ),
           ),

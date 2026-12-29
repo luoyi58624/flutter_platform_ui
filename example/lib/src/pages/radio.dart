@@ -12,7 +12,7 @@ class RadioPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const ExamplePage(
     title: '单选框',
-    child: Scroll.single(
+    child: Scroll(
       padding: EdgeInsets.all(24),
       child: Column(
         crossAxisAlignment: .start,

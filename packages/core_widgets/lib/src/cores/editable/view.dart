@@ -18,15 +18,9 @@ import '../div/index.dart';
 import '../div/element/element.dart' show DivInheritance;
 import '../div/render/render.dart' show RenderDivBinding;
 import '../scroll/index.dart'
-    show
-        NoScrollbar,
-        Scroll,
-        VirtualPadding,
-        ScrollPhysics,
-        ScrollDriver,
-        ScrollHostPosition,
-        VirtualList,
-        VirtualListController;
+    show VirtualPadding, ScrollPhysics, ScrollDriver, ScrollHostPosition, VirtualList, VirtualListController;
+import '../scroll/position.dart' show ScrollHost, ScrollOverscroll;
+import '../scroll/viewport.dart' show VirtualViewport;
 import '../scroll/internal/two_axis_scroll.dart' show TwoAxisScroll;
 import '../selection/core/core.dart'
     show

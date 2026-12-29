@@ -1,5 +1,7 @@
 # Scroll 滚动
 
+`Scroll(child: …)` 只有一个入口。单个 Widget 按内容收缩，忽略 `spacing`；列表在有界约束下默认撑满。普通项常驻，只绘制相交项，长列表请把 `VirtualList.builder` 等虚拟段直接放在 `<Widget>[…]` 里。外层 `spacing` 只分隔相邻成员，行间距由各段自己定义。空列表写作 `<Widget>[]`。
+
 ## 纵向与横向
 
 上下拖动行列表，再左右拖动列列表。
@@ -58,7 +60,7 @@
 Scroll(
   physics: .clamp,
   overscrollBuilder: StretchEffect.new,
-  children: rows,
+  child: rows,
 )
 ```
 
@@ -70,7 +72,7 @@ Scroll(
 ComponentProvider(
   components: const PageComponents(),
   child: Scroll(
-    children: const [Div(child: 'Pull even when the list is short')],
+    child: const [Div(child: 'Pull even when the list is short')],
   ),
 )
 ```
@@ -111,7 +113,9 @@ class PageComponents extends Components {
 
 ## 回到开头，滚到末尾 {#position}
 
-用 Top 和 End 控制位置，再手动滚动。
+用 Top 和 End 控制位置，再手动滚动。父级持有稳定的 `GlobalKey<ScrollState>`，没有外部操作时可以不传 key。后代通过 `Scroll.of(context)` 或 `Scroll.maybeOf(context)` 非订阅读取最近的 State。观察单一值请监听 `offsetListenable`、`isScrolling`、`motion` 或 `dimensions`，不必重建整个滚动区。
+
+首次位置依次取恢复数据、PageStorage 和 `initialPixels`。不需要保存位置时设置 `keepOffset: false`。需要同时使用 PageStorageKey 和 GlobalKey 时，把前者放在外层 KeyedSubtree。
 
 <flutter-preview name="scrollPosition">
 
@@ -128,6 +132,17 @@ class PageComponents extends Components {
 :::
 
 </flutter-preview>
+
+在正文内部读取当前偏移，只让数字随滚动更新：
+
+```dart
+Builder(
+  builder: (context) => ValueListenableBuilder<double>(
+    valueListenable: Scroll.of(context).offsetListenable,
+    builder: (_, pixels, _) => Div(child: pixels.toStringAsFixed(1)),
+  ),
+)
+```
 
 ### 监听内容尺寸与滚动位置
 
@@ -148,10 +163,10 @@ SizedBox(
 ```dart [Implementation]
 import 'package:core_widgets/base_widgets.dart' show Button;
 import 'package:core_widgets/cores.dart'
-    show Scroll, ScrollDriver, ScrollObserver, Stack;
+    show Scroll, ScrollState, ScrollObserver, Stack;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_hooks/flutter_hooks.dart'
-    show HookWidget, useEffect, useMemoized, useState;
+    show HookWidget, useMemoized, useState;
 
 /// Check the offset after scrolling and after a resize.
 class const Article({
@@ -161,8 +176,7 @@ class const Article({
 }) extends HookWidget {
   @override
   Widget build(BuildContext context) {
-    final driver = useMemoized(ScrollDriver.new);
-    useEffect(() => driver.dispose, [driver]);
+    final key = useMemoized(GlobalKey<ScrollState>.new);
     final showTop = useState(false);
 
     return Stack(
@@ -171,10 +185,10 @@ class const Article({
         ScrollObserver(
           onScroll: (p) => showTop.value = p.extentBefore > threshold,
           onDimensions: (p) => showTop.value = p.extentBefore > threshold,
-          child: Scroll.single(controller: driver, child: child),
+          child: Scroll(key: key, child: child),
         ),
         if (showTop.value)
-          Button(onTap: (_) => driver.jumpTo(0), child: 'Back to top'),
+          Button(onTap: (_) => key.currentState?.scrollToStart(), child: 'Back to top'),
       ],
     );
   }

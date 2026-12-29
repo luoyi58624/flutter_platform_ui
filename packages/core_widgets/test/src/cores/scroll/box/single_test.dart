@@ -21,16 +21,15 @@ void main() {
     ),
   );
 
-  late ScrollDriver controller;
-  setUp(() => controller = ScrollDriver());
-  tearDown(() => controller.dispose());
+  late GlobalKey<ScrollState> controller;
+  setUp(() => controller = GlobalKey<ScrollState>());
 
   for (final axis in Axis.values) {
     testWidgets('宽松约束下按正文与内边距收缩，干布局与固有尺寸一致：${axis.name}', (tester) async {
       await tester.pumpWidget(
         host(
-          Scroll.single(
-            controller: controller,
+          Scroll(
+            key: controller,
             scrollDirection: axis,
             padding: const .fromLTRB(3, 5, 7, 9),
             child: const SizedBox(key: key, width: 80, height: 40),
@@ -45,8 +44,8 @@ void main() {
       expect(box.getMaxIntrinsicWidth(100), 90);
       expect(box.getMinIntrinsicHeight(200), 54);
       expect(box.getMaxIntrinsicHeight(200), 54);
-      expect(controller.position.maxScrollExtent, 0);
-      expect(controller.position.semanticChildCount, isNull);
+      expect(controller.currentState!.maxScrollExtent, 0);
+      expect(controller.currentState!.position.semanticChildCount, isNull);
       expect(find.byType(IndexedSemantics), findsNothing);
     });
 
@@ -58,8 +57,8 @@ void main() {
             SizedBox(
               width: 120,
               height: 100,
-              child: Scroll.single(
-                controller: controller,
+              child: Scroll(
+                key: controller,
                 scrollDirection: axis,
                 reverse: reverse,
                 child: const SizedBox(key: key, width: 420, height: 400),
@@ -68,14 +67,14 @@ void main() {
           ),
         );
         expect(tester.getSize(body), vertical ? const Size(120, 400) : const Size(420, 100));
-        expect(controller.position.maxScrollExtent, 300);
+        expect(controller.currentState!.maxScrollExtent, 300);
         Offset origin(double pixels) {
           final delta = reverse ? pixels - 300 : -pixels;
           return vertical ? .new(0, delta) : .new(delta, 0);
         }
 
         expect(tester.getTopLeft(body), origin(0));
-        controller.jumpTo(80);
+        controller.currentState!.jumpTo(80);
         await tester.pump();
         expect(tester.getTopLeft(body), origin(80));
       });
@@ -87,8 +86,8 @@ void main() {
       host(
         Div(
           style: const .new(maxWidth: 240, maxHeight: 180),
-          child: Scroll.single(
-            controller: controller,
+          child: Scroll(
+            key: controller,
             padding: const .all(10),
             child: const SizedBox(key: key, width: 120, height: 500),
           ),
@@ -96,25 +95,25 @@ void main() {
       ),
     );
     expect(tester.getSize(viewport), const Size(140, 180));
-    expect(controller.position.maxScrollExtent, 340);
+    expect(controller.currentState!.maxScrollExtent, 340);
     await tester.drag(viewport, const .new(0, -90));
     await tester.pumpAndSettle();
-    expect(controller.offset, greaterThan(0));
-    expect(tester.getTopLeft(body).dy, closeTo(10 - controller.offset, .01));
+    expect(controller.currentState!.offset, greaterThan(0));
+    expect(tester.getTopLeft(body).dy, closeTo(10 - controller.currentState!.offset, .01));
   });
 
   testWidgets('主轴无界时按正文收缩，空正文不保留旧尺寸', (tester) async {
     Widget page(Widget? child) => host(
       Column(
         mainAxisSize: .min,
-        children: [Scroll.single(controller: controller, child: child)],
+        children: [Scroll(key: controller, child: child ?? const SizedBox.shrink())],
       ),
     );
     await tester.pumpWidget(page(const SizedBox(width: 125, height: 85)));
     expect(tester.getSize(viewport), const Size(125, 85));
     await tester.pumpWidget(page(null));
     expect(tester.getSize(viewport), Size.zero);
-    expect(controller.position.maxScrollExtent, 0);
+    expect(controller.currentState!.maxScrollExtent, 0);
   });
 
   testWidgets('RTL 水平方向从右侧起滚，方向性内边距随正文滚动', (tester) async {
@@ -122,8 +121,8 @@ void main() {
       host(
         SizedBox(
           width: 100,
-          child: Scroll.single(
-            controller: controller,
+          child: Scroll(
+            key: controller,
             scrollDirection: .horizontal,
             padding: const EdgeInsetsDirectional.only(start: 12, end: 8),
             child: const SizedBox(key: key, width: 200, height: 30),
@@ -132,9 +131,9 @@ void main() {
         direction: .rtl,
       ),
     );
-    expect(controller.position.maxScrollExtent, 120);
+    expect(controller.currentState!.maxScrollExtent, 120);
     expect(tester.getTopRight(body).dx, 88);
-    controller.jumpTo(120);
+    controller.currentState!.jumpTo(120);
     await tester.pump();
     expect(tester.getTopLeft(body).dx, 8);
   });
@@ -145,7 +144,7 @@ void main() {
       SizedBox(
         width: 160,
         height: 100,
-        child: Scroll.single(controller: controller, child: child),
+        child: Scroll(key: controller, child: child ?? const SizedBox.shrink()),
       ),
     );
     await tester.pumpWidget(
@@ -165,15 +164,15 @@ void main() {
     );
     await ScrollScope.reveal(tester.element(body));
     await tester.pumpAndSettle();
-    expect(controller.offset, 250);
+    expect(controller.currentState!.offset, 250);
     await tester.tap(body);
     await tester.pumpAndSettle();
     expect(taps, 1);
     await tester.pumpWidget(page(const SizedBox(height: 150)));
-    expect(controller.offset, 50);
+    expect(controller.currentState!.offset, 50);
     await tester.pumpWidget(page(null));
-    expect(controller.offset, 0);
-    expect(controller.position.maxScrollExtent, 0);
+    expect(controller.currentState!.offset, 0);
+    expect(controller.currentState!.maxScrollExtent, 0);
   });
 
   testWidgets('回弹视口显露首尾项：先约束目的地，再插值，已在边界时不启动动画', (tester) async {
@@ -182,9 +181,9 @@ void main() {
       host(
         SizedBox(
           height: 100,
-          child: Scroll.single(
+          child: Scroll(
             physics: .bounce,
-            controller: controller,
+            key: controller,
             child: const Column(
               children: [
                 SizedBox(key: key, height: 20),
@@ -196,7 +195,7 @@ void main() {
         ),
       ),
     );
-    final p = controller.position;
+    final p = controller.currentState!.position;
     const duration = Duration(milliseconds: 160);
     final first = tester.renderObject(body);
     p.ensureVisible(first, alignment: .5, duration: duration);
@@ -228,24 +227,24 @@ void main() {
     Widget page(double height) => host(
       SizedBox(
         height: 100,
-        child: Scroll.single(
+        child: Scroll(
           physics: .bounce,
-          controller: controller,
+          key: controller,
           child: SizedBox(height: height),
         ),
       ),
     );
     await tester.pumpWidget(page(500));
-    final done = controller.animateTo(400, duration: const .new(milliseconds: 160), curve: Curves.linear);
+    final done = controller.currentState!.animateTo(400, duration: const .new(milliseconds: 160), curve: Curves.linear);
     await tester.pump();
     await tester.pump(const .new(milliseconds: 80));
-    expect(controller.offset, 200);
+    expect(controller.currentState!.offset, 200);
     await tester.pumpWidget(page(140));
-    expect(controller.offset, 40);
+    expect(controller.currentState!.offset, 40);
     await tester.pump(const .new(milliseconds: 80));
     await done;
-    expect(controller.offset, 40);
-    expect(controller.position.motion, ScrollMotion.idle);
+    expect(controller.currentState!.offset, 40);
+    expect(controller.currentState!.motion.value, ScrollMotion.idle);
   });
 
   testWidgets('Android 悬浮刷新器回拉可取消，达标松手才刷新且正文不让位', (tester) async {
@@ -253,7 +252,7 @@ void main() {
     final task = Completer<void>();
     await tester.pumpWidget(
       host(
-        Scroll.single(
+        Scroll(
           refresher: AndroidRefresher(),
           onRefresh: () {
             calls++;
@@ -300,8 +299,8 @@ void main() {
         SizedBox(
           width: 160,
           height: 100,
-          child: Scroll.single(
-            controller: controller,
+          child: Scroll(
+            key: controller,
             onRefresh: () => task.future,
             refresher: refresh,
             child: const SizedBox(key: key, height: 300),
@@ -313,11 +312,11 @@ void main() {
     await tester.pump();
     await tester.pump(const .new(seconds: 1));
     expect(tester.getTopLeft(body).dy, closeTo(refresh.refreshingExtent, .01));
-    expect(controller.position.maxScrollExtent, closeTo(200 + refresh.refreshingExtent, .01));
+    expect(controller.currentState!.maxScrollExtent, closeTo(200 + refresh.refreshingExtent, .01));
     task.complete();
     await tester.pumpAndSettle();
     await result;
     expect(tester.getTopLeft(body).dy, 0);
-    expect(controller.position.maxScrollExtent, closeTo(200, .01));
+    expect(controller.currentState!.maxScrollExtent, closeTo(200, .01));
   });
 }

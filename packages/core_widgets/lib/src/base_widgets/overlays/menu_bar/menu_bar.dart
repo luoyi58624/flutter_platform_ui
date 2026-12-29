@@ -339,7 +339,7 @@ class MenuBarState extends State<MenuBar> {
       semantics: Semantics(container: true, explicitChildNodes: true, role: SemanticsRole.menuBar),
       child: TapRegion(
         groupId: _popups[_active]?.currentState ?? this,
-        child: Scroll.single(
+        child: Scroll(
           primary: false,
           scrollDirection: .horizontal,
           child: Row(

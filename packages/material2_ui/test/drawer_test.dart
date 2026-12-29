@@ -144,19 +144,15 @@ void main() {
 
   testWidgets('双向连续模式把列表边界的剩余拖动交给面板，反向展开后还能继续滚动', (tester) async {
     final context = await mount(tester);
-    final scroll = ScrollDriver(initialPixels: 50);
-    addTearDown(scroll.dispose);
+    final scroll = GlobalKey<ScrollState>();
     final result = M2Drawer.show<void>(
       context,
       placement: .down,
       nestedScrollMode: .continuous,
       style: Style(height: 300),
-      child: Scroll(
+      child: KeyedSubtree(
         key: ValueKey('scroll'),
-        controller: scroll,
-        primary: false,
-        physics: .clamp,
-        children: [SizedBox(height: 1200)],
+        child: Scroll(initialPixels: 50, key: scroll, primary: false, physics: .clamp, child: [SizedBox(height: 1200)]),
       ),
     );
     await tester.pumpAndSettle();
@@ -167,11 +163,11 @@ void main() {
     await tester.pump();
     await drag.moveBy(Offset(0, 130));
     await tester.pump();
-    expect(scroll.offset, 0);
+    expect(scroll.currentState!.offset, 0);
     expect(tester.getTopLeft(content).dy, greaterThan(start.dy));
     await drag.moveBy(Offset(0, -150));
     await tester.pump();
-    expect(scroll.offset, greaterThan(0));
+    expect(scroll.currentState!.offset, greaterThan(0));
     await drag.up();
     await tester.pumpAndSettle();
     Navigator.of(context).pop();

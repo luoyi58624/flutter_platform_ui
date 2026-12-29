@@ -37,7 +37,7 @@ void main() {
         DocsSelection(
           controller: selection,
           child: Scroll(
-            children: List.generate(20, (index) => Div(style: Style(height: 40), child: 'row-$index')),
+            child: List.generate(20, (index) => Div(style: Style(height: 40), child: 'row-$index')),
           ),
         ),
       ),
@@ -150,39 +150,42 @@ void main() {
   for (final indexed in [false, true]) {
     testWidgets('自动滚动回收后，拖选只引用当前宿主，按序号保存经过的内容 indexed=$indexed', (tester) async {
       final selection = SelectionController();
-      final scroll = ScrollDriver();
+      final scroll = GlobalKey<ScrollState>();
       addTearDown(selection.dispose);
-      addTearDown(scroll.dispose);
       await tester.pumpWidget(
         _host(
           DocsSelection(
             controller: selection,
             child: !indexed
-                ? Scroll.single(
-                    controller: scroll,
-                    child: AnimatedBuilder(
-                      animation: scroll,
-                      builder: (context, _) {
-                        // 没有序号协议的普通内容：只挂载与窗口相交的行，离屏后不可复制。
-                        final first = scroll.attached ? (scroll.offset / 40).floor().clamp(0, 115) : 0;
-                        final end = (first + 6).clamp(0, 120);
-                        return Column(
-                          mainAxisSize: .min,
-                          crossAxisAlignment: .stretch,
-                          children: [
-                            SizedBox(height: 40.0 * first),
-                            for (var index = first; index < end; index++)
-                              Div(key: ValueKey(index), style: .new(height: 40), child: 'row-$index'),
-                            SizedBox(height: 40.0 * (120 - end)),
-                          ],
-                        );
-                      },
+                ? Scroll(
+                    key: scroll,
+                    child: Builder(
+                      builder: (ctx) => AnimatedBuilder(
+                        animation: Scroll.of(ctx).offsetListenable,
+                        builder: (context, _) {
+                          // 没有序号协议的普通内容：只挂载与窗口相交的行，离屏后不可复制。
+                          final first = scroll.currentState != null
+                              ? (scroll.currentState!.offset / 40).floor().clamp(0, 115)
+                              : 0;
+                          final end = (first + 6).clamp(0, 120);
+                          return Column(
+                            mainAxisSize: .min,
+                            crossAxisAlignment: .stretch,
+                            children: [
+                              SizedBox(height: 40.0 * first),
+                              for (var index = first; index < end; index++)
+                                Div(key: ValueKey(index), style: .new(height: 40), child: 'row-$index'),
+                              SizedBox(height: 40.0 * (120 - end)),
+                            ],
+                          );
+                        },
+                      ),
                     ),
                   )
-                : Scroll.virtual(
-                    controller: scroll,
+                : Scroll(
+                    key: scroll,
                     scrollCacheExtent: .pixels(0),
-                    segments: [
+                    child: [
                       VirtualList.builder(
                         itemCount: 120,
                         itemBuilder: (_, index) =>
@@ -205,7 +208,7 @@ void main() {
       for (var frame = 0; frame < 18; frame++) {
         await tester.pump(Duration(milliseconds: 16));
       }
-      expect(scroll.offset, greaterThan(200));
+      expect(scroll.currentState!.offset, greaterThan(200));
       expect(initial.difference(_mountedLabels(tester)), isNotEmpty);
       await pointer.moveTo(Offset(90, 150));
       await tester.pump();

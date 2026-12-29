@@ -30,15 +30,9 @@ class _BarState extends State<DesktopTaskbar> {
   DeskApp? _pointed;
   bool _start = false;
   bool _corner = false;
-  final _scroll = ScrollDriver();
+  final _scroll = GlobalKey<ScrollState>();
   final _anchors = <DeskApp, GlobalKey>{};
   (WinWindow?, WinTaskbarEdge, int)? _shown;
-
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
-  }
 
   List<MenuItem> _menu() {
     if (_corner) {
@@ -269,7 +263,7 @@ class _BarState extends State<DesktopTaskbar> {
     _shown = state;
     if (active?.id case final AppInstance instance) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || _shown != state || !_scroll.attached) return;
+        if (!mounted || _shown != state || _scroll.currentState == null) return;
         final render = _anchors[instance.app]?.currentContext?.findRenderObject();
         if (render == null || !render.attached) return;
         render.showOnScreen();
@@ -576,7 +570,7 @@ class _BarState extends State<DesktopTaskbar> {
               lanes: widget.lanes,
               background: _drop(null, widget.background),
               compact: prefs.compactTaskbar,
-              controller: _scroll,
+              scrollKey: _scroll,
               dark: prefs.useDarkShell,
               color: prefs.shellTint,
               leading: _leading(width),

@@ -6,9 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 final _innerKey = ValueKey('inner');
 
-ScrollDriver _controller() {
-  final controller = ScrollDriver();
-  addTearDown(controller.dispose);
+GlobalKey<ScrollState> _controller() {
+  final controller = GlobalKey<ScrollState>();
   return controller;
 }
 
@@ -32,27 +31,28 @@ Widget _box(double extent, {Axis axis = .vertical, Widget? child}) => SizedBox(
 );
 
 // 外层视口 400、可滚 1300；内层视口 300、可滚 600。
-Widget _nested(ScrollDriver? outer, ScrollDriver? inner, {ScrollPhysics? outerPhysics, bool innerReverse = false}) =>
-    _app(
-      Scroll.virtual(
-        controller: outer,
-        physics: outerPhysics ?? .clamp,
-        segments: [
-          _box(200),
-          _box(
-            300,
-            child: Scroll.virtual(
-              key: _innerKey,
-              controller: inner,
-              reverse: innerReverse,
-              physics: .clamp,
-              segments: [_box(900)],
-            ),
-          ),
-          _box(1200),
-        ],
+Widget _nested(
+  GlobalKey<ScrollState>? outer,
+  GlobalKey<ScrollState>? inner, {
+  ScrollPhysics? outerPhysics,
+  bool innerReverse = false,
+}) => _app(
+  Scroll(
+    key: outer,
+    physics: outerPhysics ?? .clamp,
+    child: [
+      _box(200),
+      _box(
+        300,
+        child: KeyedSubtree(
+          key: _innerKey,
+          child: Scroll(key: inner, reverse: innerReverse, physics: .clamp, child: [_box(900)]),
+        ),
       ),
-    );
+      _box(1200),
+    ],
+  ),
+);
 
 // 每笔 moveBy 都产生更新；同样的事件在基础滚动视口 下也会消费第一笔 30px。
 Future<TestGesture> _drag(WidgetTester tester, List<double> steps, {Axis axis = .vertical, Finder? on}) async {
@@ -110,10 +110,10 @@ class _Header extends NestedScrollParent {
 }
 
 // 视口 400、可滚 800 的单层滚动，外面包一个折叠头协作方。
-Widget _withHeader(_Header header, ScrollDriver controller) => _app(
+Widget _withHeader(_Header header, GlobalKey<ScrollState> controller) => _app(
   NestedScroll(
     parent: header,
-    child: Scroll.virtual(controller: controller, physics: .clamp, segments: [_box(1200)]),
+    child: Scroll(key: controller, physics: .clamp, child: [_box(1200)]),
   ),
 );
 
@@ -121,10 +121,10 @@ void main() {
   group('独立滚动输入', () {
     testWidgets('不构建官方手势宿主，基础视口响应完整的起始位移', (tester) async {
       final controller = _controller();
-      await tester.pumpWidget(_app(Scroll.virtual(controller: controller, physics: .clamp, segments: [_box(1200)])));
+      await tester.pumpWidget(_app(Scroll(key: controller, physics: .clamp, child: [_box(1200)])));
       expect(find.byType(Scrollable), findsNothing);
       final gesture = await _drag(tester, [-30, -20, -20], on: find.byType(Scroll));
-      expect(controller.offset, closeTo(70, 0.01));
+      expect(controller.currentState!.offset, closeTo(70, 0.01));
       await _release(tester, gesture);
     });
   });
@@ -137,11 +137,11 @@ void main() {
       await tester.pumpWidget(
         _app(
           Scroll(
-            controller: controller,
+            key: controller,
             physics: .clamp,
             padding: .all(10),
             spacing: 20,
-            children: [
+            child: [
               Div(key: first, style: .new(height: 300)),
               Div(key: second, style: .new(height: 300)),
               Div(style: .new(height: 300)),
@@ -153,10 +153,10 @@ void main() {
       expect(tester.getSize(find.byKey(first)).width, 280);
       expect(tester.getTopLeft(find.byKey(second)).dy - tester.getBottomLeft(find.byKey(first)).dy, 20);
       // 内容总长 10 + 300 + 20 + 300 + 20 + 300 + 10，视口 400。
-      expect(controller.position.maxScrollExtent, 560);
+      expect(controller.currentState!.maxScrollExtent, 560);
 
       final gesture = await _drag(tester, [-30, -20, -20], on: find.byType(Scroll));
-      expect(controller.offset, closeTo(70, 0.01));
+      expect(controller.currentState!.offset, closeTo(70, 0.01));
       await _release(tester, gesture);
     });
   });
@@ -169,7 +169,7 @@ void main() {
 
       final gesture = await _drag(tester, [-30, -20, -20, -20], on: find.byType(Scroll));
       expect(header.collapsed, 50);
-      expect(controller.offset, closeTo(40, 0.01));
+      expect(controller.currentState!.offset, closeTo(40, 0.01));
       await _release(tester, gesture);
     });
 
@@ -177,11 +177,11 @@ void main() {
       final header = _Header()..collapsed = 50;
       final controller = _controller();
       await tester.pumpWidget(_withHeader(header, controller));
-      controller.jumpTo(30);
+      controller.currentState!.jumpTo(30);
       await tester.pump();
 
       final gesture = await _drag(tester, [30, 20, 20, 20], on: find.byType(Scroll));
-      expect(controller.offset, 0);
+      expect(controller.currentState!.offset, 0);
       expect(header.collapsed, closeTo(0, 0.01));
       await _release(tester, gesture);
     });
@@ -199,7 +199,7 @@ void main() {
     });
 
     testWidgets('PointerCancel 只通知一次取消，正文保留与无协作方相同的惯性', (tester) async {
-      Future<double> cancel(ScrollDriver controller, Widget child) async {
+      Future<double> cancel(GlobalKey<ScrollState> controller, Widget child) async {
         await tester.pumpWidget(child);
         final drag = await tester.startGesture(tester.getCenter(find.byType(Scroll)));
         const step = Duration(milliseconds: 8);
@@ -208,17 +208,14 @@ void main() {
           await tester.pump(step);
         }
         await drag.cancel(timeStamp: step * 7);
-        final before = controller.offset;
+        final before = controller.currentState!.offset;
         await tester.pump();
         await tester.pump(const .new(milliseconds: 80));
-        return controller.offset - before;
+        return controller.currentState!.offset - before;
       }
 
       final baseline = _controller();
-      final inertia = await cancel(
-        baseline,
-        _app(Scroll.virtual(controller: baseline, physics: .clamp, segments: [_box(1200)])),
-      );
+      final inertia = await cancel(baseline, _app(Scroll(key: baseline, physics: .clamp, child: [_box(1200)])));
       expect(inertia, isPositive);
       final header = _Header()..collapsed = 50; // 页头已收满，不消费位移。
       final controller = _controller();
@@ -256,7 +253,7 @@ void main() {
 
       expect(header.releaseVelocity, lessThan(0), reason: '协作方收到的是手指方向的速度');
       expect(header.collapsed, closeTo(50, 0.001));
-      expect(controller.offset, greaterThan(0), reason: '协作方收满后惯性继续推动正文');
+      expect(controller.currentState!.offset, greaterThan(0), reason: '协作方收满后惯性继续推动正文');
       expect(header.log, ['start', 'fling', 'end']);
     });
 
@@ -270,12 +267,12 @@ void main() {
         await tester.pump(.new(milliseconds: 6));
       }
       expect(header.collapsed, inExclusiveRange(0, 50));
-      expect(controller.offset, 0);
+      expect(controller.currentState!.offset, 0);
       await drag.up(timeStamp: .new(milliseconds: 40));
       await tester.pumpAndSettle();
       expect(header.releaseVelocity, greaterThan(0));
       expect(header.collapsed, closeTo(0, 0.001));
-      expect(controller.offset, 0);
+      expect(controller.currentState!.offset, 0);
     });
 
     testWidgets('页头惯性运行中执行 jumpTo 必须接管活动，旧弹道不得回写正文', (tester) async {
@@ -289,9 +286,9 @@ void main() {
       }
       await drag.up(timeStamp: .new(milliseconds: 40));
       await tester.pump(.new(milliseconds: 16));
-      controller.jumpTo(200);
+      controller.currentState!.jumpTo(200);
       await tester.pumpAndSettle();
-      expect(controller.offset, closeTo(200, 0.001));
+      expect(controller.currentState!.offset, closeTo(200, 0.001));
       expect(tester.takeException(), isNull);
     });
 
@@ -301,16 +298,19 @@ void main() {
       final inner = _controller();
       await tester.pumpWidget(
         _app(
-          Scroll.virtual(
-            controller: outer,
+          Scroll(
+            key: outer,
             physics: .clamp,
-            segments: [
+            child: [
               _box(200),
               _box(
                 300,
                 child: NestedScroll(
                   parent: header,
-                  child: Scroll.virtual(key: _innerKey, controller: inner, physics: .clamp, segments: [_box(900)]),
+                  child: KeyedSubtree(
+                    key: _innerKey,
+                    child: Scroll(key: inner, physics: .clamp, child: [_box(900)]),
+                  ),
                 ),
               ),
               _box(1200),
@@ -318,12 +318,12 @@ void main() {
           ),
         ),
       );
-      outer.jumpTo(120);
-      inner.jumpTo(inner.position.maxScrollExtent);
+      outer.currentState!.jumpTo(120);
+      inner.currentState!.jumpTo(inner.currentState!.maxScrollExtent);
       await tester.pump();
 
       final gesture = await _drag(tester, [-30, -20, -20]);
-      expect(outer.offset, closeTo(160, 0.01));
+      expect(outer.currentState!.offset, closeTo(160, 0.01));
       expect(header.log, isEmpty);
       expect(header.collapsed, 0);
       await _release(tester, gesture);
@@ -335,27 +335,27 @@ void main() {
       final outer = _controller();
       final inner = _controller();
       await tester.pumpWidget(_nested(outer, inner));
-      outer.jumpTo(120);
-      inner.jumpTo(inner.position.maxScrollExtent);
+      outer.currentState!.jumpTo(120);
+      inner.currentState!.jumpTo(inner.currentState!.maxScrollExtent);
       await tester.pump();
 
       final gesture = await _drag(tester, [-30, -20, -20]);
-      expect(inner.offset, 600);
-      expect(outer.offset, closeTo(160, 0.01));
+      expect(inner.currentState!.offset, 600);
+      expect(outer.currentState!.offset, closeTo(160, 0.01));
       await _release(tester, gesture);
-      expect(inner.offset, 600);
+      expect(inner.currentState!.offset, 600);
     });
 
     testWidgets('内层起手贴头部边界，拖动由外层接力', (tester) async {
       final outer = _controller();
       final inner = _controller();
       await tester.pumpWidget(_nested(outer, inner));
-      outer.jumpTo(120);
+      outer.currentState!.jumpTo(120);
       await tester.pump();
 
       final gesture = await _drag(tester, [30, 20, 20]);
-      expect(inner.offset, 0);
-      expect(outer.offset, closeTo(80, 0.01));
+      expect(inner.currentState!.offset, 0);
+      expect(outer.currentState!.offset, closeTo(80, 0.01));
       await _release(tester, gesture);
     });
 
@@ -377,34 +377,34 @@ void main() {
       final outer = _controller();
       final inner = _controller();
       await tester.pumpWidget(_nested(outer, inner));
-      outer.jumpTo(120);
-      inner.jumpTo(500);
+      outer.currentState!.jumpTo(120);
+      inner.currentState!.jumpTo(500);
       await tester.pump();
 
       final gesture = await _drag(tester, [-30, -20, -20]);
-      expect(inner.offset, closeTo(540, 0.01));
-      expect(outer.offset, 120);
+      expect(inner.currentState!.offset, closeTo(540, 0.01));
+      expect(outer.currentState!.offset, 120);
 
       await gesture.moveBy(.new(0, -90));
       await tester.pump();
-      expect(inner.offset, 600);
-      expect(outer.offset, 120, reason: '撞边界的余量不能写入外层');
+      expect(inner.currentState!.offset, 600);
+      expect(outer.currentState!.offset, 120, reason: '撞边界的余量不能写入外层');
 
       await gesture.moveBy(.new(0, -30));
       await tester.pump();
-      expect(outer.offset, 120, reason: '同一手势的后续输入也不能交给外层');
+      expect(outer.currentState!.offset, 120, reason: '同一手势的后续输入也不能交给外层');
 
       await gesture.moveBy(.new(0, 25));
       await tester.pump();
-      expect(inner.offset, closeTo(575, 0.01), reason: '回拖仍归内层');
-      expect(outer.offset, 120);
+      expect(inner.currentState!.offset, closeTo(575, 0.01), reason: '回拖仍归内层');
+      expect(outer.currentState!.offset, 120);
       await _release(tester, gesture);
 
-      inner.jumpTo(600);
+      inner.currentState!.jumpTo(600);
       await tester.pump();
       final next = await _drag(tester, [-30, -20, -20]);
-      expect(inner.offset, 600);
-      expect(outer.offset, closeTo(160, 0.01));
+      expect(inner.currentState!.offset, 600);
+      expect(outer.currentState!.offset, closeTo(160, 0.01));
       await _release(tester, next);
     });
 
@@ -412,52 +412,52 @@ void main() {
       final outer = _controller();
       final inner = _controller();
       await tester.pumpWidget(_nested(outer, inner));
-      outer.jumpTo(120);
-      inner.jumpTo(440);
+      outer.currentState!.jumpTo(120);
+      inner.currentState!.jumpTo(440);
       await tester.pump();
 
       var outerMoved = false;
-      outer.addListener(() => outerMoved = true);
+      outer.currentState!.offsetListenable.addListener(() => outerMoved = true);
       // 拖动段最多走 120，离边界还有余量，边界只能由释放后的惯性到达。
       await tester.fling(find.byKey(_innerKey), .new(0, -120), 2000);
       await tester.pumpAndSettle();
 
-      expect(inner.offset, 600);
+      expect(inner.currentState!.offset, 600);
       expect(outerMoved, isFalse);
-      expect(outer.offset, 120);
+      expect(outer.currentState!.offset, 120);
     });
 
     testWidgets('外层接力后的释放惯性属于外层', (tester) async {
       final outer = _controller();
       final inner = _controller();
       await tester.pumpWidget(_nested(outer, inner));
-      outer.jumpTo(120);
-      inner.jumpTo(inner.position.maxScrollExtent);
+      outer.currentState!.jumpTo(120);
+      inner.currentState!.jumpTo(inner.currentState!.maxScrollExtent);
       await tester.pump();
 
       await tester.fling(find.byKey(_innerKey), .new(0, -120), 2000);
       await tester.pumpAndSettle();
 
-      expect(inner.offset, 600);
-      expect(outer.offset, greaterThan(260), reason: '外层应继续走完释放惯性');
+      expect(inner.currentState!.offset, 600);
+      expect(outer.currentState!.offset, greaterThan(260), reason: '外层应继续走完释放惯性');
     });
 
     testWidgets('内层 reverse 时各层按自己的方向判定', (tester) async {
       final outer = _controller();
       final inner = _controller();
       await tester.pumpWidget(_nested(outer, inner, innerReverse: true));
-      outer.jumpTo(120);
+      outer.currentState!.jumpTo(120);
       await tester.pump();
 
       // 反向内层的 0 在视觉底部，手指上推已无余量，应由外层前进。
       final gesture = await _drag(tester, [-30, -20, -20]);
-      expect(inner.offset, 0);
-      expect(outer.offset, closeTo(160, 0.01));
+      expect(inner.currentState!.offset, 0);
+      expect(outer.currentState!.offset, closeTo(160, 0.01));
       await _release(tester, gesture);
 
       final next = await _drag(tester, [30, 20, 20]);
-      expect(inner.offset, closeTo(40, 0.01));
-      expect(outer.offset, closeTo(160, 0.01));
+      expect(inner.currentState!.offset, closeTo(40, 0.01));
+      expect(outer.currentState!.offset, closeTo(160, 0.01));
       await _release(tester, next);
     });
   });
@@ -467,15 +467,15 @@ void main() {
       final outer = _controller();
       final inner = _controller();
       await tester.pumpWidget(_nested(outer, inner, outerPhysics: .locked));
-      outer.jumpTo(120);
-      inner.jumpTo(inner.position.maxScrollExtent);
+      outer.currentState!.jumpTo(120);
+      inner.currentState!.jumpTo(inner.currentState!.maxScrollExtent);
       await tester.pump();
 
       final gesture = await _drag(tester, [-30, -20, -20]);
-      expect(inner.offset, 600);
-      expect(outer.offset, 120);
+      expect(inner.currentState!.offset, 600);
+      expect(outer.currentState!.offset, 120);
       await _release(tester, gesture);
-      expect(outer.offset, 120);
+      expect(outer.currentState!.offset, 120);
     });
 
     testWidgets('异轴外层不会被接力', (tester) async {
@@ -483,71 +483,78 @@ void main() {
       final inner = _controller();
       await tester.pumpWidget(
         _app(
-          Scroll.virtual(
-            controller: outer,
+          Scroll(
+            key: outer,
             scrollDirection: .horizontal,
             physics: .clamp,
-            segments: [
+            child: [
               _box(
                 300,
                 axis: .horizontal,
-                child: Scroll.virtual(key: _innerKey, controller: inner, physics: .clamp, segments: [_box(900)]),
+                child: KeyedSubtree(
+                  key: _innerKey,
+                  child: Scroll(key: inner, physics: .clamp, child: [_box(900)]),
+                ),
               ),
               _box(1200, axis: .horizontal),
             ],
           ),
         ),
       );
-      inner.jumpTo(inner.position.maxScrollExtent);
+      inner.currentState!.jumpTo(inner.currentState!.maxScrollExtent);
       await tester.pump();
-      final edge = inner.offset;
+      final edge = inner.currentState!.offset;
 
       final gesture = await _drag(tester, [-30, -20, -20]);
-      expect(inner.offset, edge);
-      expect(outer.offset, 0);
+      expect(inner.currentState!.offset, edge);
+      expect(outer.currentState!.offset, 0);
       await _release(tester, gesture);
     });
 
     // 中层视口 350、可滚 550，内层排在中层末尾；外层可滚 1250。
-    Widget threeLevels(ScrollDriver outer, ScrollDriver middle, ScrollDriver inner) => _app(
-      Scroll.virtual(
-        controller: outer,
-        physics: .clamp,
-        segments: [
-          _box(100),
-          _box(
-            350,
-            child: Scroll.virtual(
-              controller: middle,
-              physics: .clamp,
-              segments: [
-                _box(600),
-                _box(
-                  300,
-                  child: Scroll.virtual(key: _innerKey, controller: inner, physics: .clamp, segments: [_box(900)]),
+    Widget threeLevels(GlobalKey<ScrollState> outer, GlobalKey<ScrollState> middle, GlobalKey<ScrollState> inner) =>
+        _app(
+          Scroll(
+            key: outer,
+            physics: .clamp,
+            child: [
+              _box(100),
+              _box(
+                350,
+                child: Scroll(
+                  key: middle,
+                  physics: .clamp,
+                  child: [
+                    _box(600),
+                    _box(
+                      300,
+                      child: KeyedSubtree(
+                        key: _innerKey,
+                        child: Scroll(key: inner, physics: .clamp, child: [_box(900)]),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+              _box(1200),
+            ],
           ),
-          _box(1200),
-        ],
-      ),
-    );
+        );
 
     testWidgets('三级嵌套先交给仍可滚动的中层', (tester) async {
       final outer = _controller();
       final middle = _controller();
       final inner = _controller();
       await tester.pumpWidget(threeLevels(outer, middle, inner));
-      middle.jumpTo(500);
+      middle.currentState!.jumpTo(500);
       await tester.pump();
-      inner.jumpTo(inner.position.maxScrollExtent);
+      inner.currentState!.jumpTo(inner.currentState!.maxScrollExtent);
       await tester.pump();
 
       final gesture = await _drag(tester, [-30, -20, -20]);
-      expect(inner.offset, 600);
-      expect(middle.offset, closeTo(540, 0.01));
-      expect(outer.offset, 0);
+      expect(inner.currentState!.offset, 600);
+      expect(middle.currentState!.offset, closeTo(540, 0.01));
+      expect(outer.currentState!.offset, 0);
       await _release(tester, gesture);
     });
 
@@ -556,40 +563,39 @@ void main() {
       final middle = _controller();
       final inner = _controller();
       await tester.pumpWidget(threeLevels(outer, middle, inner));
-      middle.jumpTo(middle.position.maxScrollExtent);
+      middle.currentState!.jumpTo(middle.currentState!.maxScrollExtent);
       await tester.pump();
-      inner.jumpTo(inner.position.maxScrollExtent);
+      inner.currentState!.jumpTo(inner.currentState!.maxScrollExtent);
       await tester.pump();
 
       final gesture = await _drag(tester, [-30, -20, -20]);
-      expect(inner.offset, 600);
-      expect(middle.offset, 550);
-      expect(outer.offset, closeTo(40, 0.01));
+      expect(inner.currentState!.offset, 600);
+      expect(middle.currentState!.offset, 550);
+      expect(outer.currentState!.offset, closeTo(40, 0.01));
       await _release(tester, gesture);
     });
   });
 
-  group('外部控制器', () {
-    testWidgets('更换控制器沿用同一滚动位置', (tester) async {
+  group('外部状态键', () {
+    testWidgets('更换 Key 后明确传入旧偏移，新旧 State 独立', (tester) async {
       final first = _controller();
       final second = _controller();
-      Widget page(ScrollDriver controller) =>
-          _app(Scroll.virtual(controller: controller, physics: .clamp, segments: [_box(1200)]));
+      Widget page(GlobalKey<ScrollState> controller, {double initialPixels = 0}) =>
+          _app(Scroll(key: controller, initialPixels: initialPixels, physics: .clamp, child: [_box(1200)]));
 
       await tester.pumpWidget(page(first));
-      first.jumpTo(80);
-      await tester.pumpWidget(page(second));
+      first.currentState!.jumpTo(80);
+      await tester.pumpWidget(page(second, initialPixels: first.currentState!.offset));
 
-      expect(first.attached, isFalse);
-      expect(second.attached, isTrue);
-      expect(second.offset, 80);
+      expect(first.currentState, isNull);
+      expect(second.currentState, isNotNull);
+      expect(second.currentState!.offset, 80);
     });
 
-    testWidgets('控制器的初始偏移生效', (tester) async {
-      final controller = ScrollDriver(initialPixels: 150);
-      addTearDown(controller.dispose);
-      await tester.pumpWidget(_app(Scroll.virtual(controller: controller, physics: .clamp, segments: [_box(1200)])));
-      expect(controller.offset, 150);
+    testWidgets('初始偏移生效', (tester) async {
+      final controller = GlobalKey<ScrollState>();
+      await tester.pumpWidget(_app(Scroll(initialPixels: 150, key: controller, physics: .clamp, child: [_box(1200)])));
+      expect(controller.currentState!.offset, 150);
     });
   });
 }

@@ -77,15 +77,9 @@ class const _OptionGroup<T extends Object>({
 
 class _OptionGroupState<T extends Object> extends State<_OptionGroup<T>> {
   Widget? _body;
-  ScrollDriver? _strip;
+  final _strip = GlobalKey<ScrollState>();
   BuildContext? _current;
   bool _pending = false;
-
-  @override
-  void dispose() {
-    _strip?.dispose();
-    super.dispose();
-  }
 
   void _select(BuildContext item, bool selected) {
     if (!selected) {
@@ -105,10 +99,10 @@ class _OptionGroupState<T extends Object> extends State<_OptionGroup<T>> {
       _pending = false;
       final item = _current;
       if (!mounted || item == null || !item.mounted) return;
-      final position = _strip?.positions.lastOrNull;
+      final position = _strip.currentState;
       final object = item.findRenderObject();
       if (object == null || !object.attached || position == null || !position.hasDimensions) return;
-      if (position.maxScrollExtent > 0) position.ensureVisible(object, alignment: .5);
+      if (position.maxScrollExtent > 0) position.ensureVisible(item, alignment: .5);
     });
     WidgetsBinding.instance.ensureVisualUpdate();
   }
@@ -140,11 +134,9 @@ class _OptionGroupState<T extends Object> extends State<_OptionGroup<T>> {
     if (max == null) {
       return WinScrollStrip(
         label: '选择栏',
-        controller: _strip ??= ScrollDriver(
-          keepOffset: false,
-          onAttach: (p) => p.dimensions.addListener(_scheduleReveal),
-          onDetach: (p) => p.dimensions.removeListener(_scheduleReveal),
-        ),
+        scrollKey: _strip,
+        keepOffset: false,
+        onDimensions: _scheduleReveal,
         child: Row(mainAxisSize: .min, children: items),
       );
     }

@@ -51,17 +51,16 @@ void main() {
   ]) {
     testWidgets('列表内点击节点不提升外层起拖优先级，内层拖动轴=$axis 阈值=$threshold', (tester) async {
       final childWins = axis == Axis.vertical && threshold == null;
-      final scroll = ScrollDriver();
-      addTearDown(scroll.dispose);
+      final scroll = GlobalKey<ScrollState>();
       var taps = 0, inner = 0, outer = 0;
       await tester.pumpWidget(
         _shell(
           Div(
             event: Event(onVerticalDragStart: (_) => outer++),
             child: Scroll(
-              controller: scroll,
+              key: scroll,
               padding: EdgeInsets.zero,
-              children: [
+              child: [
                 Div(
                   event: Event(
                     config: EventConfig(dragStartDistance: threshold),
@@ -91,7 +90,7 @@ void main() {
       await drag.moveBy(const Offset(0, -40));
       await drag.up();
       expect((taps, inner, outer), (1, childWins ? 1 : 0, 0));
-      expect(scroll.offset, childWins ? 0 : 40);
+      expect(scroll.currentState!.offset, childWins ? 0 : 40);
     });
   }
 

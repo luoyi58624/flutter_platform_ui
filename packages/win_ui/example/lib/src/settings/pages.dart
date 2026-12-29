@@ -467,7 +467,7 @@ class _Page extends State<SettingsBody> {
       builder: (context, _) => LayoutBuilder(
         builder: (context, box) {
           final wide = box.maxWidth >= 860 * math.max(1, scale * .85);
-          final main = Scroll.single(
+          final main = Scroll(
             key: PageStorageKey(page),
             primary: false,
             padding: const EdgeInsets.fromLTRB(24, 4, 24, 40),
@@ -489,11 +489,7 @@ class _Page extends State<SettingsBody> {
               if (wide)
                 SizedBox(
                   width: 266,
-                  child: Scroll.single(
-                    primary: false,
-                    padding: const EdgeInsets.fromLTRB(0, 0, 20, 32),
-                    child: _rail(),
-                  ),
+                  child: Scroll(primary: false, padding: const .fromLTRB(0, 0, 20, 32), child: _rail()),
                 ),
             ],
           );

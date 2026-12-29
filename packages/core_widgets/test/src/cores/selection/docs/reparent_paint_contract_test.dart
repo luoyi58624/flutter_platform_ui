@@ -24,7 +24,7 @@ void main() {
   Widget demoApp({required int generation, required GlobalKey stage, required SelectionController selection}) {
     return ElTestApp(
       home: Scroll(
-        children: [
+        child: [
           Div(
             style: const Style(padding: .all(12)),
             child: Column(

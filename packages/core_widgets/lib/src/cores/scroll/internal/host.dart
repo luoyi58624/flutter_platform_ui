@@ -20,6 +20,8 @@ class ScrollHost extends StatefulWidget {
   const ScrollHost({
     super.key,
     this.driver,
+    this.initialPixels = 0,
+    this.keepOffset = true,
     this.secondary,
     this.crossDirection,
     required this.direction,
@@ -38,6 +40,8 @@ class ScrollHost extends StatefulWidget {
   });
 
   final ScrollDriver? driver, secondary;
+  final double initialPixels;
+  final bool keepOffset;
   final AxisDirection direction;
   final AxisDirection? crossDirection;
   final ScrollPhysics physics;
@@ -65,23 +69,41 @@ class ScrollHost extends StatefulWidget {
   State<ScrollHost> createState() => _HostState();
 }
 
-class _HostState extends State<ScrollHost> with TickerProviderStateMixin, RestorationMixin {
+class _HostState extends ScrollHostState<ScrollHost> {
+  @override
+  ScrollHost configureHost() => widget;
+}
+
+/// 单轴 State 与分页、双轴等专用宿主共用此生命周期。一份配置只创建一组位置与输入。
+abstract class ScrollHostState<T extends StatefulWidget> extends State<T>
+    with TickerProviderStateMixin, RestorationMixin {
+  late ScrollHost _host;
+
+  /// 只读取配置，不把另一个 StatefulWidget 挂进正文树。
+  @protected
+  ScrollHost configureHost();
+
+  /// 宿主底层位置，供交互与布局协议使用。
+  @internal
+  ScrollHostPosition get position => _main;
+
   final _viewKey = GlobalKey();
   final _saved = RestorableDouble(0);
   // 只为显式参与 Tab 遍历的主滚动区保留焦点节点。
   FocusNode? _keyboard;
   ScrollDriver? _own, _ownCross;
-  ScrollDriver get _driver => widget.driver ?? (_own ??= ScrollDriver());
-  ScrollDriver get _secondary => widget.secondary ?? (_ownCross ??= ScrollDriver());
-  late final _main = ScrollHostPosition._(context, this, _driver, widget.direction, widget.physics);
-  late final _cross = widget.crossDirection == null
+  ScrollDriver get _driver =>
+      _host.driver ?? (_own ??= ScrollDriver(initialPixels: _host.initialPixels, keepOffset: _host.keepOffset));
+  ScrollDriver get _secondary => _host.secondary ?? (_ownCross ??= ScrollDriver());
+  late final _main = ScrollHostPosition._(context, this, _driver, _host.direction, _host.physics);
+  late final _cross = _host.crossDirection == null
       ? null
-      : ScrollHostPosition._(context, this, _secondary, widget.crossDirection!, widget.physics);
-  late final _input = _ScrollInput(_main, _cross);
+      : ScrollHostPosition._(context, this, _secondary, _host.crossDirection!, _host.physics);
+  late _ScrollInput _input = _ScrollInput(_main, _cross);
   bool _loaded = false;
   ScrollObserver? _observer;
 
-  double get _unit => widget.page?.extent ?? 1;
+  double get _unit => _host.page?.extent ?? 1;
 
   void _changed() => _observer?.onScroll?.call(_main);
   void _pan() => _observer?.onScroll?.call(_cross!);
@@ -89,7 +111,7 @@ class _HostState extends State<ScrollHost> with TickerProviderStateMixin, Restor
   void _width() => _observer?.onDimensions?.call(_cross!);
 
   @override
-  String? get restorationId => widget.restorationId;
+  String? get restorationId => _host.restorationId;
 
   @override
   void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
@@ -101,23 +123,25 @@ class _HostState extends State<ScrollHost> with TickerProviderStateMixin, Restor
     }
   }
 
-  @override
-  void initState() {
-    super.initState();
-    if (widget.page case final page?) _main.correctBy(page.initial * page.extent);
-    _main.isScrollingNotifier.addListener(_save);
-    _cross?.isScrollingNotifier.addListener(_save);
-  }
+  bool _started = false;
 
   @override
-  void didUpdateWidget(ScrollHost oldWidget) {
+  void didUpdateWidget(T oldWidget) {
+    final previous = _unit;
+    _host = configureHost();
     super.didUpdateWidget(oldWidget);
-    final previous = oldWidget.page?.extent ?? 1;
     if (_unit != previous) _main.correctBy(_main.pixels / previous * _unit - _main.pixels);
   }
 
   @override
   void didChangeDependencies() {
+    _host = configureHost();
+    if (!_started) {
+      _started = true;
+      if (_host.page case final page?) _main.correctBy(page.initial * page.extent);
+      _main.isScrollingNotifier.addListener(_save);
+      _cross?.isScrollingNotifier.addListener(_save);
+    }
     super.didChangeDependencies();
     final next = context.dependOnInheritedWidgetOfExactType<ScrollObserver>();
     if ((_observer?.onScroll != null) != (next?.onScroll != null)) {
@@ -175,37 +199,43 @@ class _HostState extends State<ScrollHost> with TickerProviderStateMixin, Restor
 
   @override
   Widget build(BuildContext context) {
-    final behavior = widget.behavior;
+    if (_main.axisDirection != _host.direction) {
+      _input.dispose();
+      _main.stop();
+      _main._measured = false;
+      _input = _ScrollInput(_main, _cross);
+    }
+    final behavior = _host.behavior;
     final devices = behavior.dragDevices;
     _main
       .._bind(_driver)
-      ..axisDirection = widget.direction
-      .._primary = widget.keyboard
-      .._physics = widget.physics
+      ..axisDirection = _host.direction
+      .._primary = _host.keyboard
+      .._physics = _host.physics
       .._modifiers = behavior.pointerAxisModifiers
-      ..semanticChildCount = widget.semanticChildCount
-      .._pinToEnd = widget.pinToEnd
-      .._adjust = widget.adjust;
+      ..semanticChildCount = _host.semanticChildCount
+      .._pinToEnd = _host.pinToEnd
+      .._adjust = _host.adjust;
     _cross
       ?.._bind(_secondary)
-      ..axisDirection = widget.crossDirection!
-      .._physics = widget.physics
+      ..axisDirection = _host.crossDirection!
+      .._physics = _host.physics
       .._modifiers = behavior.pointerAxisModifiers;
-    _input.dismissKeyboard = widget.dismiss == .onDrag;
+    _input.dismissKeyboard = _host.dismiss == .onDrag;
     final body = ScrollScope(
       main: _main,
       cross: _cross,
       child: Div(
-        focusNode: widget.keyboard ? (_keyboard ??= FocusNode()) : null,
+        focusNode: _host.keyboard ? (_keyboard ??= FocusNode()) : null,
         event: _input.event(
           devices,
-          keyboard: widget.keyboard,
+          keyboard: _host.keyboard,
           axis: _main.axis,
-          behavior: widget.hitTest == .translucent ? .translucent : .deferToChild,
-          dragStartBehavior: widget.dragStart,
+          behavior: _host.hitTest == .translucent ? .translucent : .deferToChild,
+          dragStartBehavior: _host.dragStart,
           gestureSettings: MediaQuery.maybeGestureSettingsOf(context),
         ),
-        child: Builder(builder: (context) => widget.builder(context, _main, _cross, devices, _viewKey)),
+        child: Builder(builder: (context) => _host.builder(context, _main, _cross, devices, _viewKey)),
       ),
     );
     return _observer?.onDimensions == null && _observer?.onScroll == null ? body : ScrollObserver(child: body);

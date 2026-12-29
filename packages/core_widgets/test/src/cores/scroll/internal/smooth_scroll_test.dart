@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/layout.dart';
 
-Widget _app(ScrollDriver controller) => Directionality(
+Widget _app(GlobalKey<ScrollState> controller, {double initialPixels = 0}) => Directionality(
   textDirection: .ltr,
   child: ScrollConfiguration(
     behavior: ScrollBehavior().copyWith(scrollbars: false, overscroll: false),
@@ -15,12 +15,15 @@ Widget _app(ScrollDriver controller) => Directionality(
       style: .new(alignment: .center),
       child: Div(
         style: .new(width: 300, height: 400),
-        child: Scroll.virtual(
+        child: KeyedSubtree(
           key: ValueKey('smooth-scroll'),
-          controller: controller,
-          scrollbar: const NoScrollbar(),
-          physics: .clamp,
-          segments: [SizedBox(child: Div(style: .new(height: 1800)))],
+          child: Scroll(
+            initialPixels: initialPixels,
+            key: controller,
+            scrollbar: const NoScrollbar(),
+            physics: .clamp,
+            child: [SizedBox(child: Div(style: .new(height: 1800)))],
+          ),
         ),
       ),
     ),
@@ -38,9 +41,8 @@ Future<void> _wheel(WidgetTester tester, double delta, {int ms = 0}) => tester.s
 void main() {
   final windows = TargetPlatformVariant.only(.windows);
   testWidgets('嵌套的官方子列表不误用 ScrollHostPosition', (tester) async {
-    final outer = ScrollDriver();
+    final outer = GlobalKey<ScrollState>();
     final inner = ScrollController();
-    addTearDown(outer.dispose);
     addTearDown(inner.dispose);
     await tester.pumpWidget(
       Directionality(
@@ -48,8 +50,8 @@ void main() {
         child: Div(
           style: .new(height: 400),
           child: Scroll(
-            controller: outer,
-            children: [
+            key: outer,
+            child: [
               Div(
                 style: .new(height: 240),
                 child: Scrollable(
@@ -72,38 +74,36 @@ void main() {
       ),
     );
     expect(inner.position, isNot(isA<ScrollHostPosition>()));
-    expect(outer.position, isA<ScrollHostPosition>());
+    expect(outer.currentState!.position, isA<ScrollHostPosition>());
   });
 
   testWidgets('Windows 默认滚轮在真实位置上逐帧变化并累积连滚目标', (tester) async {
-    final controller = ScrollDriver(initialPixels: 140);
-    addTearDown(controller.dispose);
-    await tester.pumpWidget(_app(controller));
-    expect(controller.position, isA<ScrollHostPosition>());
-    expect(controller.offset, closeTo(140, 0.01));
+    final controller = GlobalKey<ScrollState>();
+    await tester.pumpWidget(_app(controller, initialPixels: 140));
+    expect(controller.currentState!.position, isA<ScrollHostPosition>());
+    expect(controller.currentState!.offset, closeTo(140, 0.01));
 
     await _wheel(tester, 120);
     await tester.pump();
     await tester.pump(.new(milliseconds: 16));
-    expect(controller.offset, inExclusiveRange(140, 260));
+    expect(controller.currentState!.offset, inExclusiveRange(140, 260));
 
     await _wheel(tester, 120, ms: 50);
     await tester.pumpAndSettle();
-    expect(controller.offset, closeTo(440, 0.01));
+    expect(controller.currentState!.offset, closeTo(440, 0.01));
   }, variant: windows);
 
   testWidgets('滚轮到位后不再逐帧等待，续滚仍属于同一次活动', (tester) async {
-    final controller = ScrollDriver();
-    addTearDown(controller.dispose);
+    final controller = GlobalKey<ScrollState>();
     await tester.pumpWidget(_app(controller));
-    final activity = controller.position.isScrollingNotifier;
+    final activity = controller.currentState!.position.isScrollingNotifier;
     final changes = <bool>[];
     activity.addListener(() => changes.add(activity.value));
 
     await _wheel(tester, 120);
     await tester.pump();
     await tester.pump(const .new(milliseconds: 200));
-    expect(controller.offset, 120);
+    expect(controller.currentState!.offset, 120);
     expect(tester.binding.transientCallbackCount, 0);
     expect(changes, [true]);
 
@@ -111,10 +111,10 @@ void main() {
     await _wheel(tester, 120, ms: 300);
     await tester.pump();
     await tester.pump(const .new(milliseconds: 75));
-    expect(controller.offset, inExclusiveRange(120, 240));
+    expect(controller.currentState!.offset, inExclusiveRange(120, 240));
     expect(changes, [true]);
     await tester.pump(const .new(milliseconds: 150));
-    expect(controller.offset, 240);
+    expect(controller.currentState!.offset, 240);
     expect(tester.binding.transientCallbackCount, 0);
     await tester.pump(const .new(milliseconds: 124));
     expect(changes, [true]);
@@ -123,8 +123,7 @@ void main() {
   }, variant: windows);
 
   testWidgets('平滑滚轮沿用当前系统光标，停稳或主动移鼠才切换到落点', (tester) async {
-    final controller = ScrollDriver();
-    addTearDown(controller.dispose);
+    final controller = GlobalKey<ScrollState>();
     // 直接记录平台换形命令，不能只看 Flutter 内部是否进入 uncontrolled 状态。
     final commands = <String>[];
     final messenger = tester.binding.defaultBinaryMessenger;
@@ -136,14 +135,16 @@ void main() {
     await tester.pumpWidget(
       Directionality(
         textDirection: .ltr,
-        child: Scroll(
+        child: KeyedSubtree(
           key: const ValueKey('smooth-scroll'),
-          controller: controller,
-          scrollbar: const NoScrollbar(),
-          children: const [
-            MouseRegion(cursor: SystemMouseCursors.text, child: SizedBox(height: 360)),
-            MouseRegion(cursor: SystemMouseCursors.click, child: SizedBox(height: 800)),
-          ],
+          child: Scroll(
+            key: controller,
+            scrollbar: const NoScrollbar(),
+            child: const [
+              MouseRegion(cursor: SystemMouseCursors.text, child: SizedBox(height: 360)),
+              MouseRegion(cursor: SystemMouseCursors.click, child: SizedBox(height: 800)),
+            ],
+          ),
         ),
       ),
     );
@@ -173,26 +174,27 @@ void main() {
   }, variant: windows);
 
   testWidgets('静止鼠标下续滚不点亮中途行，停止或跳转后只恢复真实落点', (tester) async {
-    final controller = ScrollDriver();
-    addTearDown(controller.dispose);
+    final controller = GlobalKey<ScrollState>();
     final entries = <int>[];
     await tester.pumpWidget(
       Directionality(
         textDirection: .ltr,
-        child: Scroll.virtual(
+        child: KeyedSubtree(
           key: const ValueKey('smooth-scroll'),
-          controller: controller,
-          scrollbar: const NoScrollbar(),
-          segments: [
-            VirtualList.builder(
-              itemCount: 100,
-              itemExtent: 40,
-              itemBuilder: (_, i) => Div(
-                style: const .new(onHover: .new(bgColor: .new(0xffe5f3ff))),
-                event: .new(onPointerEnter: (_) => entries.add(i)),
+          child: Scroll(
+            key: controller,
+            scrollbar: const NoScrollbar(),
+            child: [
+              VirtualList.builder(
+                itemCount: 100,
+                itemExtent: 40,
+                itemBuilder: (_, i) => Div(
+                  style: const .new(onHover: .new(bgColor: .new(0xffe5f3ff))),
+                  event: .new(onPointerEnter: (_) => entries.add(i)),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -216,47 +218,48 @@ void main() {
     await _wheel(tester, 120, ms: 700);
     await tester.pump();
     await tester.pump(const .new(milliseconds: 64));
-    controller.jumpTo(400);
+    controller.currentState!.jumpTo(400);
     await tester.pump();
     expect(entries, [first, first + 6, first + 10]);
     await mouse.removePointer();
   }, variant: windows);
 
   testWidgets('续滚等待期间启动的定位动画不会被旧活动中断', (tester) async {
-    final controller = ScrollDriver();
-    addTearDown(controller.dispose);
+    final controller = GlobalKey<ScrollState>();
     await tester.pumpWidget(_app(controller));
     await _wheel(tester, 120);
     await tester.pump();
     await tester.pump(const .new(milliseconds: 200));
-    final moving = controller.animateTo(500, duration: const .new(milliseconds: 300), curve: Curves.linear);
+    final moving = controller.currentState!.animateTo(
+      500,
+      duration: const .new(milliseconds: 300),
+      curve: Curves.linear,
+    );
     await tester.pump();
     await tester.pump(const .new(milliseconds: 175));
-    expect(controller.offset, inExclusiveRange(120, 500));
+    expect(controller.currentState!.offset, inExclusiveRange(120, 500));
     await tester.pump(const .new(milliseconds: 125));
     await moving;
-    expect(controller.offset, 500);
+    expect(controller.currentState!.offset, 500);
   }, variant: windows);
 
   testWidgets('Android 的滚轮直接更新位置', (tester) async {
-    final controller = ScrollDriver();
-    addTearDown(controller.dispose);
+    final controller = GlobalKey<ScrollState>();
     await tester.pumpWidget(_app(controller));
     await _wheel(tester, 120);
     await tester.pump();
-    expect(controller.offset, closeTo(120, 0.01));
+    expect(controller.currentState!.offset, closeTo(120, 0.01));
   }, variant: TargetPlatformVariant.only(.android));
 
   testWidgets('滚轮动画进行中 jumpTo 接管活动，不允许旧目标回写', (tester) async {
-    final controller = ScrollDriver();
-    addTearDown(controller.dispose);
+    final controller = GlobalKey<ScrollState>();
     await tester.pumpWidget(_app(controller));
     await _wheel(tester, 400);
     await tester.pump();
     await tester.pump(.new(milliseconds: 16));
-    expect(controller.offset, inExclusiveRange(0, 400));
-    controller.jumpTo(800);
+    expect(controller.currentState!.offset, inExclusiveRange(0, 400));
+    controller.currentState!.jumpTo(800);
     await tester.pumpAndSettle();
-    expect(controller.offset, closeTo(800, 0.01));
+    expect(controller.currentState!.offset, closeTo(800, 0.01));
   }, variant: windows);
 }

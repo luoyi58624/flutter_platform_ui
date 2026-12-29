@@ -11,7 +11,10 @@ class FrameScope extends InheritedWidget {
 
   static bool hosts(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<FrameScope>();
-    return scope != null && scope.outer == ScrollScope.maybeOf(context);
+    if (scope == null) return false;
+    // 单轴预设由视口内的 Builder 调用，判断父层时须从 Scroll 自身向外找。
+    final host = context.widget is Builder ? Scroll.maybeOf(context)?.context : null;
+    return scope.outer == ScrollScope.maybeOf(host ?? context);
   }
 
   @override

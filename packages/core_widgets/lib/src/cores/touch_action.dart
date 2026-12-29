@@ -12,6 +12,7 @@ import 'div/event/engin.dart' show EventInput;
 import 'div/index.dart' show Div;
 import 'div/element/element.dart' show DivElement, DivInput;
 import 'scroll/position.dart';
+import 'scroll/scroll.dart' show ScrollState;
 import 'div/render/render.dart';
 
 /// 让同一组操作支持按住滑选，松手时执行当前项。
@@ -27,13 +28,13 @@ import 'div/render/render.dart';
 /// ```
 class TouchActionScope extends StatefulWidget {
   /// 为子树内显式加入的 [TouchAction] 启用滑选。
-  const TouchActionScope({super.key, required this.child, this.scrollController});
+  const TouchActionScope({super.key, required this.child, this.scrollKey});
 
   /// 包含可滑选操作的内容。
   final Widget child;
 
-  /// 纵向滚动视口的控制器。内容可滚动时先长按，滑选中可触发边缘滚动。
-  final ScrollDriver? scrollController;
+  /// 纵向滚动视口的状态键。内容可滚动时先长按，滑选中可触发边缘滚动。
+  final GlobalKey<ScrollState>? scrollKey;
 
   /// 当前节点是否处于触摸操作组内。
   static bool contains(BuildContext context) => _TouchActionRegion.of(context) != null;
@@ -123,9 +124,8 @@ class _TouchActionState extends State<TouchActionScope> with SingleTickerProvide
   Duration _elapsed = Duration.zero;
 
   ScrollHostPosition? get _scrollPosition {
-    final controller = widget.scrollController;
-    if (controller == null || controller.positions.length != 1) return null;
-    final position = controller.position;
+    final position = widget.scrollKey?.currentState?.position;
+    if (position == null) return null;
     return position.hasDimensions && position.maxScrollExtent > position.minScrollExtent ? position : null;
   }
 
@@ -285,7 +285,7 @@ class _TouchActionState extends State<TouchActionScope> with SingleTickerProvide
         onPointerMove: _move,
         onPointerUp: (e) => _finish(e.pointerEvent),
         onPointerCancel: _finish,
-        onLongPress: widget.scrollController == null ? null : _longPress,
+        onLongPress: widget.scrollKey == null ? null : _longPress,
       ),
       child: widget.child,
     ),

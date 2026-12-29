@@ -1,5 +1,5 @@
 import 'package:core_widgets/cores.dart'
-    show ScrollDriver, ScrollScope, Div, EventEngin, NoScrollbar, Scroll, TwoAxisScroll;
+    show ScrollState, ScrollDriver, ScrollScope, Div, EventEngin, NoScrollbar, Scroll, TwoAxisScroll;
 import 'package:core_widgets/event.dart' show Event;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/src/cores/div/event/engin.dart' show EventInputBinding;
@@ -49,7 +49,7 @@ void main() {
     WidgetTester tester, {
     Event? body,
     Event? ancestor,
-    ScrollDriver? outer,
+    GlobalKey<ScrollState>? outer,
     double width = 1200,
     Set<PointerDeviceKind> devices = const {.touch},
   }) async {
@@ -70,10 +70,10 @@ void main() {
     );
     if (outer != null) {
       scroll = Scroll(
-        controller: outer,
+        key: outer,
         scrollbar: const NoScrollbar(),
         physics: .clamp,
-        children: [
+        child: [
           SizedBox(height: 200, child: scroll),
           const SizedBox(height: 900),
         ],
@@ -227,8 +227,7 @@ void main() {
   });
 
   testWidgets('双轴父子接力只在起手时选层，途中撞边不转交，下一次贴边起拖才交给外层', (tester) async {
-    final outer = ScrollDriver();
-    addTearDown(outer.dispose);
+    final outer = GlobalKey<ScrollState>();
     final (x, y) = await mount(tester, outer: outer);
     final end = y.position.maxScrollExtent;
     y.jumpTo(end - 10);
@@ -241,16 +240,16 @@ void main() {
     await first.up();
     await tester.pumpAndSettle();
     expect(y.offset, end);
-    expect(outer.offset, 0);
+    expect(outer.currentState!.offset, 0);
 
     final next = await tester.startGesture(tester.getCenter(view));
     await next.moveBy(const .new(0, -20));
     await next.moveBy(const .new(0, -60));
-    expect(outer.offset, closeTo(60, .01));
+    expect(outer.currentState!.offset, closeTo(60, .01));
     await next.moveBy(const .new(0, 20));
     await next.up();
     await tester.pumpAndSettle();
-    expect(outer.offset, closeTo(40, .01));
+    expect(outer.currentState!.offset, closeTo(40, .01));
     expect(y.offset, end);
     expect(x.offset, 0);
     await tester.pumpWidget(const SizedBox.shrink());
@@ -335,10 +334,9 @@ void main() {
 
   for (final reverse in [false, true]) {
     testWidgets('定位内层目标：纵向、横向和外部视口各用自己的坐标 reverse=$reverse', (tester) async {
-      final x = ScrollDriver(), y = ScrollDriver(), outer = ScrollDriver();
+      final x = ScrollDriver(), y = ScrollDriver(), outer = GlobalKey<ScrollState>();
       addTearDown(x.dispose);
       addTearDown(y.dispose);
-      addTearDown(outer.dispose);
       const target = ValueKey('远处');
       await tester.pumpWidget(
         Directionality(
@@ -348,8 +346,8 @@ void main() {
               width: 240,
               height: 200,
               child: Scroll(
-                controller: outer,
-                children: [
+                key: outer,
+                child: [
                   const SizedBox(height: 300),
                   SizedBox(
                     height: 200,
@@ -378,7 +376,7 @@ void main() {
       await tester.pump();
       expect(x.offset, reverse ? 460 : 500);
       expect(y.offset, 420);
-      expect(outer.offset, 300);
+      expect(outer.currentState!.offset, 300);
       expect(tester.getCenter(find.byKey(target)), tester.getCenter(view));
     });
   }

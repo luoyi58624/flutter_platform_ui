@@ -544,7 +544,7 @@ void main() {
   });
 
   testWidgets('滚动一帧内 selection chrome handle 跟随端点全局位置', (tester) async {
-    final scrollController = ScrollDriver();
+    final scrollController = GlobalKey<ScrollState>();
     await tester.pumpWidget(
       _app(
         child: Div(
@@ -556,8 +556,8 @@ void main() {
             showToolbar: false,
 
             child: Scroll(
-              controller: scrollController,
-              children: const [
+              key: scrollController,
+              child: const [
                 Div(
                   key: _pageTextKey,
                   style: Style(width: 260, padding: .all(8)),
@@ -592,7 +592,7 @@ void main() {
     final beforeEndpointY = render.session.endpointsListenable.value!.start.globalPosition.dy;
 
     const scrollDelta = 24.0;
-    scrollController.jumpTo(scrollController.offset + scrollDelta);
+    scrollController.currentState!.jumpTo(scrollController.currentState!.offset + scrollDelta);
     await tester.pump();
 
     final afterHandleTop = tester.getRect(find.byKey(selectionHandleVisualKey).first).top;

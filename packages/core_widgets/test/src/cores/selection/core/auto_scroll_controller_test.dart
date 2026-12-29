@@ -8,20 +8,33 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../testing.dart';
 
-class _TrackedScrollController extends ScrollDriver {
+/// 包装真实通知通道，只计数选区订阅，不接管位置。
+class _TrackedAxis implements Listenable {
+  final key = GlobalKey<ScrollState>();
   int listenerCount = 0;
-
   @override
   void addListener(VoidCallback listener) {
     listenerCount++;
-    super.addListener(listener);
+    key.currentState!.offsetListenable.addListener(listener);
   }
 
   @override
   void removeListener(VoidCallback listener) {
     listenerCount--;
-    super.removeListener(listener);
+    key.currentState?.offsetListenable.removeListener(listener);
   }
+}
+
+class _Target extends SelectionScrollTarget {
+  _Target(this.scrollOffsetListenable, GlobalKey key, bool allowParentScroll, Rect Function(RenderBox)? rect)
+    : super.controller(
+        controller: scrollOffsetListenable.key.currentState!.position.driver,
+        renderBox: () => key.currentContext?.findRenderObject() as RenderBox?,
+        viewportRect: rect ?? (box) => Offset.zero & box.size,
+        allowParentScroll: allowParentScroll,
+      );
+  @override
+  final _TrackedAxis scrollOffsetListenable;
 }
 
 class _ScrollFixture extends StatefulWidget {
@@ -36,9 +49,9 @@ class _ScrollFixture extends StatefulWidget {
 class _ScrollFixtureState extends State<_ScrollFixture>
     with TickerProviderStateMixin
     implements SelectionAutoScrollHost {
-  final vertical = _TrackedScrollController();
-  final horizontal = _TrackedScrollController();
-  final outer = _TrackedScrollController();
+  final vertical = _TrackedAxis();
+  final horizontal = _TrackedAxis();
+  final outer = _TrackedAxis();
   final viewportKey = GlobalKey();
   final outerViewportKey = GlobalKey();
   final contentKey = GlobalKey();
@@ -54,17 +67,12 @@ class _ScrollFixtureState extends State<_ScrollFixture>
   Offset global(Offset local) => viewport.localToGlobal(local);
 
   SelectionScrollTarget target(
-    ScrollDriver controller, {
+    _TrackedAxis controller, {
     bool allowParentScroll = false,
     Rect Function(RenderBox)? viewportRect,
   }) {
     final key = identical(controller, outer) ? outerViewportKey : viewportKey;
-    return SelectionScrollTarget.controller(
-      controller: controller,
-      renderBox: () => key.currentContext?.findRenderObject() as RenderBox?,
-      viewportRect: viewportRect ?? (box) => Offset.zero & box.size,
-      allowParentScroll: allowParentScroll,
-    );
+    return _Target(controller, key, allowParentScroll, viewportRect);
   }
 
   @override
@@ -91,9 +99,6 @@ class _ScrollFixtureState extends State<_ScrollFixture>
   @override
   void dispose() {
     driver.dispose();
-    vertical.dispose();
-    horizontal.dispose();
-    outer.dispose();
     super.dispose();
   }
 
@@ -107,8 +112,8 @@ class _ScrollFixtureState extends State<_ScrollFixture>
           key: outerViewportKey,
           style: Style(width: 200, height: 260),
           child: Scroll(
-            controller: outer,
-            children: [
+            key: outer.key,
+            child: [
               Column(
                 children: [
                   const Div(style: Style(height: 20)),
@@ -116,15 +121,15 @@ class _ScrollFixtureState extends State<_ScrollFixture>
                     key: viewportKey,
                     style: Style(width: 200, height: 200),
                     child: Scroll(
-                      controller: vertical,
+                      key: vertical.key,
                       reverse: widget.reverse,
-                      children: [
+                      child: [
                         Div(
                           style: Style(width: 200, height: 1600),
                           child: Scroll(
-                            controller: horizontal,
+                            key: horizontal.key,
                             scrollDirection: Axis.horizontal,
-                            children: [Div(key: contentKey, style: Style(width: 1600, height: 1600))],
+                            child: [Div(key: contentKey, style: Style(width: 1600, height: 1600))],
                           ),
                         ),
                       ],
@@ -150,16 +155,16 @@ void main() {
 
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 16));
-    expect(state.vertical.offset, closeTo(9.6, 0.001));
-    expect(state.horizontal.offset, closeTo(9.6, 0.001));
+    expect(state.vertical.key.currentState!.offset, closeTo(9.6, 0.001));
+    expect(state.horizontal.key.currentState!.offset, closeTo(9.6, 0.001));
     expect(state.syncCount, 1);
     expect(state.syncPhase, SchedulerPhase.postFrameCallbacks);
-    expect(state.contentOffsetAtSync!.dx, closeTo(-state.horizontal.offset, 0.001));
-    expect(state.contentOffsetAtSync!.dy, closeTo(-state.vertical.offset, 0.001));
+    expect(state.contentOffsetAtSync!.dx, closeTo(-state.horizontal.key.currentState!.offset, 0.001));
+    expect(state.contentOffsetAtSync!.dy, closeTo(-state.vertical.key.currentState!.offset, 0.001));
 
     await tester.pump(const Duration(milliseconds: 32));
-    expect(state.vertical.offset, closeTo(28.8, 0.001));
-    expect(state.horizontal.offset, closeTo(28.8, 0.001));
+    expect(state.vertical.key.currentState!.offset, closeTo(28.8, 0.001));
+    expect(state.horizontal.key.currentState!.offset, closeTo(28.8, 0.001));
     expect(state.syncCount, 2);
     await tester.pumpWidget(const Div(style: Style(width: 0, height: 0)));
   });
@@ -173,20 +178,20 @@ void main() {
 
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 16));
-    expect(state.vertical.offset, greaterThan(0));
-    expect(state.outer.offset, 0);
+    expect(state.vertical.key.currentState!.offset, greaterThan(0));
+    expect(state.outer.key.currentState!.offset, 0);
 
-    state.vertical.jumpTo(state.vertical.position.maxScrollExtent);
+    state.vertical.key.currentState!.jumpTo(state.vertical.key.currentState!.maxScrollExtent);
     await tester.pump(const Duration(milliseconds: 16));
-    expect(state.outer.offset, greaterThan(0));
+    expect(state.outer.key.currentState!.offset, greaterThan(0));
 
     state.driver.cancel();
-    state.outer.jumpTo(0);
+    state.outer.key.currentState!.jumpTo(0);
     state.targets = [state.target(state.vertical), state.target(state.outer)];
     state.driver.updateForDrag(state.global(const Offset(100, 280)));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 32));
-    expect(state.outer.offset, 0);
+    expect(state.outer.key.currentState!.offset, 0);
     await tester.pumpWidget(const Div(style: Style(width: 0, height: 0)));
   });
 
@@ -198,14 +203,14 @@ void main() {
     state.driver.updateForDrag(state.global(const Offset(100, 180)));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 16));
-    expect(state.vertical.offset, greaterThan(0));
+    expect(state.vertical.key.currentState!.offset, greaterThan(0));
 
     state.driver.cancel();
-    state.vertical.jumpTo(0);
+    state.vertical.key.currentState!.jumpTo(0);
     state.driver.updateForDrag(state.global(const Offset(100, 155)));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 32));
-    expect(state.vertical.offset, 0);
+    expect(state.vertical.key.currentState!.offset, 0);
     await tester.pumpWidget(const Div(style: Style(width: 0, height: 0)));
   });
 
@@ -214,11 +219,11 @@ void main() {
     await tester.pumpWidget(_ScrollFixture(key: key, reverse: true));
     final state = key.currentState!..active = true;
     state.targets = [state.target(state.vertical)];
-    expect(state.vertical.position.axisDirection, AxisDirection.up);
+    expect(state.vertical.key.currentState!.axisDirection, AxisDirection.up);
     state.driver.updateForDrag(state.global(const Offset(100, -40)));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 16));
-    expect(state.vertical.offset, greaterThan(0));
+    expect(state.vertical.key.currentState!.offset, greaterThan(0));
     await tester.pumpWidget(const Div(style: Style(width: 0, height: 0)));
   });
 
@@ -237,8 +242,8 @@ void main() {
       );
       await tester.sendEventToBinding(event);
       await tester.pump();
-      expect(state.vertical.offset, 0);
-      expect(state.horizontal.offset, 30);
+      expect(state.vertical.key.currentState!.offset, 0);
+      expect(state.horizontal.key.currentState!.offset, 30);
     } finally {
       await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
     }
@@ -256,7 +261,7 @@ void main() {
     state.driver.updateForDrag(pointer, activateAutoScroll: false);
     expect(state.vertical.listenerCount, verticalListeners + 1);
     expect(state.horizontal.listenerCount, horizontalListeners + 1);
-    state.vertical.jumpTo(40);
+    state.vertical.key.currentState!.jumpTo(40);
     state.driver.detach();
     await tester.pump();
     expect(state.syncCount, 0);
@@ -269,7 +274,7 @@ void main() {
     expect(state.syncCount, 1);
     expect(state.vertical.listenerCount, verticalListeners + 1);
 
-    state.vertical.jumpTo(80);
+    state.vertical.key.currentState!.jumpTo(80);
     state.driver.cancel();
     state.active = false;
     await tester.pump();
@@ -279,7 +284,7 @@ void main() {
 
     state.active = true;
     state.driver.updateForDrag(pointer, activateAutoScroll: false);
-    state.vertical.jumpTo(120);
+    state.vertical.key.currentState!.jumpTo(120);
     state.driver.dispose();
     await tester.pump();
     expect(state.syncCount, 1);

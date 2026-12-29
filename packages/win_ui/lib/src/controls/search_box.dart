@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:core_widgets/base_widgets.dart' show InputState, SelectOption;
 import 'package:core_widgets/cores.dart'
-    show Div, Scroll, ScrollDriver, VirtualList, KeepFocusScope, Popup, PopupPlacement, PopupState, StopPropagation;
+    show Div, Scroll, ScrollState, VirtualList, KeepFocusScope, Popup, PopupPlacement, PopupState, StopPropagation;
 import 'package:core_widgets/style.dart' as core show BoxShadow, Style;
 import 'package:flutter/services.dart';
 import 'package:core_widgets/flutter_widgets.dart';
@@ -46,7 +46,7 @@ class WinSearchBoxState<T extends Object> extends State<WinSearchBox<T>> {
   final _field = GlobalKey<InputState>();
   final _popup = GlobalKey<PopupState>();
   final _ownFocus = FocusNode(debugLabel: '搜索框');
-  final _scroll = ScrollDriver();
+  final _scroll = GlobalKey<ScrollState>();
   final _revision = ValueNotifier(0);
   List<SelectOption<T>> _items = const [];
   int _index = -1;
@@ -94,7 +94,7 @@ class WinSearchBoxState<T extends Object> extends State<WinSearchBox<T>> {
     }
     if (!isOpen) _popup.currentState?.open();
     _revision.value++;
-    if (!keep && _scroll.attached && _scroll.offset != 0) _scroll.jumpTo(0);
+    if (_scroll.currentState case final scroll? when !keep && scroll.offset != 0) scroll.jumpTo(0);
   }
 
   void _toggleHistory() {
@@ -181,13 +181,13 @@ class WinSearchBoxState<T extends Object> extends State<WinSearchBox<T>> {
       _index = next;
       _revision.value++;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || !isOpen || _index < 0 || !_scroll.attached) return;
-        final p = _scroll.position;
+        if (!mounted || !isOpen || _index < 0 || _scroll.currentState == null) return;
+        final p = _scroll.currentState!;
         final h = _extent(context);
         final start = _index * h;
         final last = start + h - p.viewportDimension;
-        if (start < p.pixels || last > p.pixels) {
-          _scroll.jumpTo((start < p.pixels ? start : last).clamp(0, p.maxScrollExtent));
+        if (start < p.offset || last > p.offset) {
+          p.jumpTo((start < p.offset ? start : last).clamp(0, p.maxScrollExtent));
         }
       });
       break;
@@ -218,9 +218,9 @@ class WinSearchBoxState<T extends Object> extends State<WinSearchBox<T>> {
                 padding: .all(line),
               ),
               child: ExcludeFocus(
-                child: Scroll.virtual(
-                  controller: _scroll,
-                  segments: [
+                child: Scroll(
+                  key: _scroll,
+                  child: [
                     VirtualList.builder(
                       itemExtent: extent,
                       itemCount: options.length,
@@ -360,7 +360,6 @@ class WinSearchBoxState<T extends Object> extends State<WinSearchBox<T>> {
 
   @override
   void dispose() {
-    _scroll.dispose();
     _ownFocus.dispose();
     _revision.dispose();
     super.dispose();

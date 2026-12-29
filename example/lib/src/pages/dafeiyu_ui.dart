@@ -43,7 +43,7 @@ class _DafeiyuUiPageState extends State<DafeiyuUiPage> {
           padding: EdgeInsets.symmetric(horizontal: 20),
           sm: Style(padding: EdgeInsets.symmetric(horizontal: 14)),
         ),
-        child: Scroll.single(
+        child: Scroll(
           child: Div(
             style: const Style(width: '100%', alignment: Alignment.topCenter),
             child: Div(

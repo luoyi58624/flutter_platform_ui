@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:core_widgets/cores.dart' show Scroll, VirtualGrid, VirtualList;
+import 'package:core_widgets/cores.dart' show Scroll, ScrollState, VirtualGrid, VirtualList;
 import 'package:flutter/foundation.dart' show debugPrintSynchronously;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,9 +37,9 @@ void main() {
       scroll = .new(tester.renderObject(find.byType(grid ? VirtualGrid : VirtualList)));
       final table = await tester.runDocsPreview('scroll-results');
       final native = tester.widget<ScrollView>(find.byType(grid ? GridView : ListView));
-      final custom = tester.widget<Scroll>(find.byType(Scroll));
+      final custom = tester.state<ScrollState>(find.byType(Scroll));
       expect(native.controller!.offset, 1296);
-      expect(custom.controller!.offset, native.controller!.offset);
+      expect(custom.offset, native.controller!.offset);
       final report = {
         'table': table,
         'Flutter': flutter.summary('Flutter', table),

@@ -12,7 +12,7 @@ class SwitchPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ExamplePage(
     title: '开关',
-    child: Scroll.single(
+    child: Scroll(
       padding: const EdgeInsets.all(24),
       child: ListGroup(
         itemStyle: const Style(minHeight: 60),

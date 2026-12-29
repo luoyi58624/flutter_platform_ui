@@ -8,7 +8,7 @@ Widget _host(double width, Widget sliver, {Axis direction = .vertical, double he
     style: .new(alignment: .topLeft),
     child: Div(
       style: .new(width: width, height: height),
-      child: Scroll.virtual(scrollDirection: direction, segments: [sliver]),
+      child: Scroll(scrollDirection: direction, child: [sliver]),
     ),
   ),
 );
@@ -190,8 +190,7 @@ void main() {
 
   testWidgets('固定格尺寸的 builder 不做探测构建，远跳只构建目标窗口', (tester) async {
     final built = <int>{};
-    final controller = ScrollDriver(initialPixels: 10000);
-    addTearDown(controller.dispose);
+    final controller = GlobalKey<ScrollState>();
     await tester.pumpWidget(
       Directionality(
         textDirection: .ltr,
@@ -199,10 +198,11 @@ void main() {
           style: .new(alignment: .topLeft),
           child: Div(
             style: .new(width: 300, height: 600),
-            child: Scroll.virtual(
-              controller: controller,
+            child: Scroll(
+              initialPixels: 10000,
+              key: controller,
               scrollCacheExtent: .pixels(0),
-              segments: [
+              child: [
                 VirtualGrid.builder(
                   itemCount: 10000,
                   crossAxisCount: 3,
@@ -218,7 +218,7 @@ void main() {
     // 偏移 10000 对应第 100 行；视口 600 高恰好容纳 6 行。
     expect(built, {for (var i = 300; i < 318; i++) i});
     expect(tester.getTopLeft(find.byKey(ValueKey(300))), Offset(0, 0));
-    expect(controller.position.maxScrollExtent, (10000 / 3).ceil() * 100.0 - 600);
+    expect(controller.currentState!.maxScrollExtent, (10000 / 3).ceil() * 100.0 - 600);
   });
 
   testWidgets('未指定格尺寸时保持自然测量，行高取最高条目', (tester) async {

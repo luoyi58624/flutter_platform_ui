@@ -46,13 +46,12 @@ Future<void> _pressCtrl(WidgetTester tester, LogicalKeyboardKey key) async {
 void main() {
   testWidgets('滚出起点后依次展开两份源码，标题和源码仍按文档顺序选中', (tester) async {
     final page = SelectionController();
-    final scroll = ScrollDriver();
+    final scroll = GlobalKey<ScrollState>();
     final first = ValueNotifier(false);
     final second = ValueNotifier(false);
     final firstCode = 'first code';
     final secondCode = 'second code';
     addTearDown(page.dispose);
-    addTearDown(scroll.dispose);
     addTearDown(first.dispose);
     addTearDown(second.dispose);
 
@@ -102,8 +101,8 @@ void main() {
           child: DocsSelection(
             controller: page,
             child: Scroll(
-              controller: scroll,
-              children: [
+              key: scroll,
+              child: [
                 section('first heading', first, firstCode),
                 section('second heading', second, secondCode),
                 const Div(key: ValueKey('last heading'), child: 'last heading'),
@@ -125,7 +124,7 @@ void main() {
     await tester.pumpAndSettle();
     final firstExpanded = page.text;
     final nextToggle = find.byKey(ValueKey(second));
-    scroll.jumpTo(tester.getCenter(nextToggle).dy - 140);
+    scroll.currentState!.jumpTo(tester.getCenter(nextToggle).dy - 140);
     await tester.pumpAndSettle();
     expect(nextToggle.hitTestable(), findsOneWidget);
     expect(tester.getBottomLeft(start).dy, lessThan(0));
@@ -144,13 +143,12 @@ void main() {
     const toggle = ValueKey('toggle code');
     const code = 'readonly source\nline 2\nline 3';
     final page = SelectionController();
-    final scroll = ScrollDriver();
+    final scroll = GlobalKey<ScrollState>();
     final expanded = ValueNotifier(false);
     final changes = <String?>[];
     var notifications = 0;
     page.addListener(() => notifications++);
     addTearDown(page.dispose);
-    addTearDown(scroll.dispose);
     addTearDown(expanded.dispose);
 
     await tester.pumpWidget(
@@ -161,8 +159,8 @@ void main() {
             controller: page,
             onSelectionChanged: changes.add,
             child: Scroll(
-              controller: scroll,
-              children: [
+              key: scroll,
+              child: [
                 const Div(key: heading, child: 'start text'),
                 const Div(style: Style(height: 45)),
                 Div(
@@ -202,11 +200,11 @@ void main() {
     expect(expanded.value, isTrue);
     expect(page.text, 'start text\n$code\nfinish text');
 
-    scroll.jumpTo(123);
+    scroll.currentState!.jumpTo(123);
     await tester.pumpAndSettle();
     expect(page.text, 'start text\n$code\nfinish text');
 
-    scroll.jumpTo(0);
+    scroll.currentState!.jumpTo(0);
     await tester.pumpAndSettle();
     final beforeCollapse = changes.length;
     final notificationsBeforeCollapse = notifications;

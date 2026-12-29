@@ -227,7 +227,7 @@ class PerformanceExample extends HookWidget {
                         color: .new(0xffffffff),
                       ),
                     ),
-                    child: Scroll.single(child: _results(results.value)),
+                    child: Scroll(child: _results(results.value)),
                   ),
                 ],
               ),
@@ -241,7 +241,7 @@ class PerformanceExample extends HookWidget {
   /// Lay out and paint samples behind the results without resizing them.
   Widget _samples(ValueNotifier<Widget> content) =>
       MediaQuery.withNoTextScaling(
-        child: Scroll.single(
+        child: Scroll(
           primary: false,
           child: Center(
             // Listen for sample changes without walking up to Scroll.

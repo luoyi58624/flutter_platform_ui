@@ -143,14 +143,14 @@ class _WizardState extends State<_Wizard> {
               final body = _content(skin);
               final footer = _actions(skin);
               if (box.maxHeight < 210 * scale || box.maxWidth < 352 * scale) {
-                return Scroll.single(
+                return Scroll(
                   child: Column(mainAxisSize: .min, crossAxisAlignment: .stretch, children: [body, footer]),
                 );
               }
               return Column(
                 crossAxisAlignment: .stretch,
                 children: [
-                  Expanded(child: Scroll.single(child: body)),
+                  Expanded(child: Scroll(child: body)),
                   footer,
                 ],
               );

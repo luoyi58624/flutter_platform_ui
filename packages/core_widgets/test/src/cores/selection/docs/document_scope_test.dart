@@ -264,17 +264,16 @@ void main() {
 
   testWidgets('鼠标拖选到滚动边缘会推进视口，抬手结束自动滚动', (tester) async {
     final controller = SelectionController();
-    final scroll = ScrollDriver();
+    final scroll = GlobalKey<ScrollState>();
     addTearDown(controller.dispose);
-    addTearDown(scroll.dispose);
     final first = GlobalKey();
     await tester.pumpWidget(
       _host(
         DocsSelection(
           controller: controller,
           child: Scroll(
-            controller: scroll,
-            children: [for (var i = 0; i < 40; i++) _line('row $i', key: i == 0 ? first : null)],
+            key: scroll,
+            child: <Widget>[for (var i = 0; i < 40; i++) _line('row $i', key: i == 0 ? first : null)],
           ),
         ),
       ),
@@ -284,13 +283,13 @@ void main() {
     await pointer.moveTo(Offset(80, 238));
     await tester.pump(Duration(milliseconds: 20));
     await tester.pump(Duration(milliseconds: 100));
-    expect(scroll.offset, greaterThan(0));
+    expect(scroll.currentState!.offset, greaterThan(0));
     expect(controller.text, isNotEmpty);
     await pointer.up();
     await pointer.removePointer();
     await tester.pump();
-    final offset = scroll.offset;
+    final offset = scroll.currentState!.offset;
     await tester.pump(Duration(milliseconds: 100));
-    expect(scroll.offset, offset);
+    expect(scroll.currentState!.offset, offset);
   });
 }

@@ -237,9 +237,8 @@ void main() {
   testWidgets('句柄拖到视口边缘触发自动滚动；端点滚出视口时句柄隐藏，回来后恢复', (tester) async {
     final probe = SelectionProbeControls();
     final controller = SelectionController();
-    final scroll = ScrollDriver();
+    final scroll = GlobalKey<ScrollState>();
     addTearDown(controller.dispose);
-    addTearDown(scroll.dispose);
     Finder row(int i, {bool skipOffstage = true}) => find.byKey(ValueKey('row-$i'), skipOffstage: skipOffstage);
     await tester.pumpWidget(
       _app(
@@ -250,8 +249,8 @@ void main() {
             DocsSelection(
               controller: controller,
               child: Scroll(
-                controller: scroll,
-                children: [for (var i = 0; i < 40; i++) _text(ValueKey('row-$i'), 'row-$i')],
+                key: scroll,
+                child: <Widget>[for (var i = 0; i < 40; i++) _text(ValueKey('row-$i'), 'row-$i')],
               ),
             ),
           ),
@@ -270,18 +269,18 @@ void main() {
     for (var i = 0; i < 40; i++) {
       await tester.pump(const Duration(milliseconds: 16));
     }
-    expect(scroll.offset, greaterThan(0), reason: '句柄停在视口底边触发自动滚动');
+    expect(scroll.currentState!.offset, greaterThan(0), reason: '句柄停在视口底边触发自动滚动');
     expect(controller.text, startsWith('row-2\n'));
     expect(controller.text, contains('row-10'), reason: '选区随滚动延伸到原视口之外的行');
     await drag.up();
     await _settle(tester);
 
-    scroll.jumpTo(300);
+    scroll.currentState!.jumpTo(300);
     await _settle(tester);
     expect(participantRange(tester, row(2, skipOffstage: false)), isNotNull, reason: '起点仍在选区内');
     expect(isPainted(tester, _handle(TextSelectionHandleType.left)), isFalse, reason: '起点滚出视口时句柄隐藏');
 
-    scroll.jumpTo(0);
+    scroll.currentState!.jumpTo(0);
     await _settle(tester);
     expect(isPainted(tester, _handle(TextSelectionHandleType.left)), isTrue, reason: '起点回到视口后句柄恢复');
     final handle = tester.getRect(_handle(TextSelectionHandleType.left));

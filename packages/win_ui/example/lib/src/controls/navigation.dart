@@ -40,7 +40,7 @@ class _Navigation extends State<NavigationSample> {
           padding: const .symmetric(horizontal: 14, vertical: 9),
           child: Text(titles[_page], style: const .new(fontSize: 20, maxLines: 1, textOverflow: .ellipsis)),
         ),
-        child: Scroll.single(
+        child: Scroll(
           key: ValueKey(_page),
           child: Padding(
             padding: const .symmetric(horizontal: 10, vertical: 5),

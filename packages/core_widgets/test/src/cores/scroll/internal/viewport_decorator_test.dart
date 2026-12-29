@@ -12,6 +12,7 @@ void main() {
       final semantics = tester.ensureSemantics();
       try {
         final vertical = ScrollDriver();
+        final single = GlobalKey<ScrollState>();
         addTearDown(() async {
           await tester.pumpWidget(const Div(style: .new(width: 0, height: 0)));
           vertical.dispose();
@@ -40,7 +41,7 @@ void main() {
                 viewportDecorator: decorate,
                 segments: slivers,
               )
-            : Scroll.virtual(controller: vertical, viewportDecorator: decorate, segments: slivers);
+            : Scroll(key: single, viewportDecorator: decorate, child: slivers);
 
         await tester.pumpWidget(
           ElTestApp(
@@ -55,17 +56,18 @@ void main() {
 
         // 装饰使用普通 Column/Text，不在测试端补语义标记。
         expect(tester.takeException(), isNull);
-        expect(vertical.position.maxScrollExtent, greaterThan(64));
+        final position = twoAxis ? vertical.position : single.currentState!.position;
+        expect(position.maxScrollExtent, greaterThan(64));
         expect(tester.getSemantics(find.byKey(const ValueKey('body-0'))).getSemanticsData().label, contains('正文 0'));
         expect(tester.getSemantics(find.byKey(footerKey)).getSemanticsData().label, contains('固定装饰'));
         final footerBefore = tester.getRect(find.byKey(footerKey));
 
-        vertical.jumpTo(64);
+        position.jumpTo(64);
         await tester.pump();
         await tester.pump();
 
         expect(tester.takeException(), isNull);
-        expect(vertical.offset, closeTo(64, 0.01));
+        expect(position.pixels, closeTo(64, 0.01));
         expect(tester.getRect(find.byKey(footerKey)), footerBefore);
         // 每次重新读取当前语义节点，避免持有上一次构建的旧节点。
         expect(tester.getSemantics(find.byKey(const ValueKey('body-2'))).getSemanticsData().label, contains('正文 2'));

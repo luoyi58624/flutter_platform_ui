@@ -3,7 +3,7 @@ import 'dart:math' as math;
 
 import 'package:core_widgets/base_widgets.dart' show InputState, SelectOption;
 import 'package:core_widgets/cores.dart'
-    show Div, PointerEventDetails, Scroll, ScrollDriver, VirtualGrid, VirtualList, Text;
+    show Div, PointerEventDetails, Scroll, ScrollState, VirtualGrid, VirtualList, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/gestures.dart' show kPrimaryButton;
@@ -110,7 +110,7 @@ class WinGridView<T extends Object> extends WinListBox<T> {
 }
 
 class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
-  final _scroll = ScrollDriver(keepOffset: false);
+  final _scroll = GlobalKey<ScrollState>();
   FocusNode? _local;
   FocusNode get _focus => widget.focusNode ?? (_local ??= FocusNode());
   bool get _enabled => widget.onChanged != null;
@@ -203,7 +203,6 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
   @override
   void dispose() {
     _local?.dispose();
-    _scroll.dispose();
     super.dispose();
   }
 
@@ -218,13 +217,13 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
   }
 
   void _reveal({bool start = false}) {
-    if (_cursor < 0 || !_scroll.attached || !_scroll.position.hasDimensions) return;
-    final p = _scroll.position;
+    if (_cursor < 0 || _scroll.currentState == null || !_scroll.currentState!.hasDimensions) return;
+    final p = _scroll.currentState!;
     final top = (_cursor ~/ _columns) * _height;
     final bottom = top + _height - p.viewportDimension;
     // 常开组合框首次展示时将当前值排在顶部，后续方向键只滚动必要的距离。
-    if (start || top < p.pixels || bottom > p.pixels) {
-      _scroll.jumpTo((start || top < p.pixels ? top : bottom).clamp(0, p.maxScrollExtent));
+    if (start || top < p.offset || bottom > p.offset) {
+      p.jumpTo((start || top < p.offset ? top : bottom).clamp(0, p.maxScrollExtent));
     }
   }
 
@@ -308,7 +307,9 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
       return .handled;
     }
     final last = _items.length - 1;
-    final rows = _scroll.attached ? math.max(1, (_scroll.position.viewportDimension / _height).floor() - 1) : 1;
+    final rows = _scroll.currentState != null
+        ? math.max(1, (_scroll.currentState!.viewportDimension / _height).floor() - 1)
+        : 1;
     final page = _columns * rows;
     if (widget is WinGridView<T> && (key == .arrowRight || key == .arrowLeft)) {
       final forward = (key == .arrowRight) != (Directionality.of(context) == .rtl);
@@ -454,10 +455,11 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
         _columns = columns;
         if (_cursor >= 0) _afterLayout();
       }
-      return Scroll.virtual(
-        controller: _scroll,
+      return Scroll(
+        keepOffset: false,
+        key: _scroll,
         semanticChildCount: _items.length,
-        segments: [
+        child: [
           VirtualGrid.builder(
             itemCount: _items.length,
             crossAxisCount: columns,
@@ -471,10 +473,11 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
     },
   );
 
-  Widget _linear(ControlSkin skin) => Scroll.virtual(
-    controller: _scroll,
+  Widget _linear(ControlSkin skin) => Scroll(
+    keepOffset: false,
+    key: _scroll,
     semanticChildCount: _items.length,
-    segments: [
+    child: [
       VirtualList.builder(
         itemCount: _items.length,
         itemExtent: _height,

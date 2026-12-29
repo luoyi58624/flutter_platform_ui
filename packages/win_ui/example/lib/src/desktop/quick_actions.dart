@@ -132,7 +132,7 @@ class _ActionsState extends State<DesktopQuickActions> {
   DesktopPreferences get prefs => session.prefs;
   Color get ink => prefs.shellInk;
   Color get link => prefs.useDarkShell ? Color.lerp(prefs.accent, const Color(0xffffffff), .56)! : prefs.accent;
-  final _scroll = ScrollDriver();
+  final _scroll = GlobalKey<ScrollState>();
   final _viewport = GlobalKey();
   final _focus = FocusNode(debugLabel: '编辑快速操作');
   List<QuickAction>? _draft;
@@ -154,7 +154,6 @@ class _ActionsState extends State<DesktopQuickActions> {
 
   @override
   void dispose() {
-    _scroll.dispose();
     _focus.dispose();
     super.dispose();
   }
@@ -177,11 +176,13 @@ class _ActionsState extends State<DesktopQuickActions> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !editing || target != _selected) return;
       _focus.requestFocus();
-      if (target == null || !_scroll.attached) return;
+      if (target == null || _scroll.currentState == null) return;
       final top = items.indexOf(target) ~/ _columns * _row;
-      final p = _scroll.position;
+      final p = _scroll.currentState!;
       final end = top + _row - 4 - p.viewportDimension;
-      if (top < p.pixels || end > p.pixels) _scroll.jumpTo((top < p.pixels ? top : end).clamp(0, p.maxScrollExtent));
+      if (top < p.offset || end > p.offset) {
+        p.jumpTo((top < p.offset ? top : end).clamp(0, p.maxScrollExtent));
+      }
     });
   }
 
@@ -241,8 +242,8 @@ class _ActionsState extends State<DesktopQuickActions> {
 
   void _dragScroll(Offset global) {
     final view = _viewport.currentContext?.findRenderObject();
-    if (!_scroll.attached || view is! RenderBox || !view.hasSize) return;
-    final position = _scroll.position;
+    if (_scroll.currentState == null || view is! RenderBox || !view.hasSize) return;
+    final position = _scroll.currentState!;
     if (position.maxScrollExtent == 0) return;
     final point = view.globalToLocal(global);
     if (point.dx < 0 || point.dx > view.size.width) return;
@@ -251,8 +252,8 @@ class _ActionsState extends State<DesktopQuickActions> {
         : point.dy > view.size.height - 14
         ? 12.0
         : 0.0;
-    final next = (position.pixels + dy).clamp(0.0, position.maxScrollExtent);
-    if (position.pixels != next) _scroll.jumpTo(next);
+    final next = (position.offset + dy).clamp(0.0, position.maxScrollExtent);
+    if (position.offset != next) position.jumpTo(next);
   }
 
   Widget _editable(QuickAction item) {
@@ -343,8 +344,8 @@ class _ActionsState extends State<DesktopQuickActions> {
       height: math.min(height, rows * _row - 4),
       child: WinScrollFrame(
         verticalStep: _row,
-        child: Scroll.single(
-          controller: _scroll,
+        child: Scroll(
+          key: _scroll,
           child: SizedBox(
             height: height,
             child: WinUniformGrid(

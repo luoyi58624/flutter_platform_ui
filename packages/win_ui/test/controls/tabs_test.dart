@@ -30,11 +30,10 @@ void main() {
   );
 
   testWidgets('横向内容条按需显示命令，滚轮向后滚动、键盘和外部定位共用同一视口', (t) async {
-    final ctrl = ScrollDriver();
-    addTearDown(ctrl.dispose);
+    final ctrl = GlobalKey<ScrollState>();
     Widget view(double width) => stage(
       WinScrollStrip(
-        controller: ctrl,
+        scrollKey: ctrl,
         label: '桌面',
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -47,17 +46,17 @@ void main() {
     await t.pumpWidget(view(295));
     await t.pumpAndSettle();
     expect(next.hitTestable(), findsOne);
-    expect(ctrl.position.viewportDimension, 247);
+    expect(ctrl.currentState!.viewportDimension, 247);
     await t.sendEventToBinding(
       PointerScrollEvent(position: t.getCenter(find.text('桌面 0')), scrollDelta: const Offset(0, 48)),
     );
     await t.pumpAndSettle();
-    expect(ctrl.offset, 48);
+    expect(ctrl.currentState!.offset, 48);
     await t.tap(next);
     await t.pumpAndSettle();
-    expect(ctrl.offset, greaterThan(200));
+    expect(ctrl.currentState!.offset, greaterThan(200));
     expect(find.text('桌面 3').hitTestable(), findsOne);
-    ctrl.jumpTo(0);
+    ctrl.currentState!.jumpTo(0);
     await t.pumpWidget(view(492));
     await t.pumpAndSettle();
     expect(next, findsNothing);

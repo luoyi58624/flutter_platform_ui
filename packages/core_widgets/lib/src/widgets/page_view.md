@@ -1,6 +1,6 @@
 # PageView 分页
 
-少量页面用 `PageView(children: …)`。页数多时，`PageView.builder` 按需创建屏幕内的页面。它和 `Scroll.virtual` 使用同一个视口，翻页时增加了一步：松手后把位置吸附到最近的一页。
+少量页面用 `PageView(children: …)`。页数多时，`PageView.builder` 按需创建屏幕内的页面。它和 `Scroll(child: <Widget>[…])` 使用同一个视口，翻页时增加了一步：松手后把位置吸附到最近的一页。
 
 ```dart
 import 'package:core_widgets/cores.dart' show Text;

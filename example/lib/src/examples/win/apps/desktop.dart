@@ -62,7 +62,7 @@ class _ExplorerState extends State<_Explorer> {
               Div(
                 style: const Style(width: 156, bgColor: Color(0xfff8f8f8)),
                 child: Scroll(
-                  children: [
+                  child: [
                     for (final entry in const [
                       _Entry.user,
                       _Entry.docs,
@@ -78,7 +78,7 @@ class _ExplorerState extends State<_Explorer> {
             Expanded(
               child: Scroll(
                 key: ValueKey(location),
-                children: [
+                child: [
                   _heading(path, detail: items.isEmpty ? '此位置为空' : '${items.length} 个项目'),
                   if (_grid)
                     Wrap(
@@ -136,7 +136,7 @@ class _TaskManager extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: windows,
     builder: (context, _) => Scroll(
-      children: [
+      child: [
         _heading('应用 (${windows.windows.length})', detail: '选择窗口可切换到前台'),
         for (final w in windows.windows)
           _appRow(
@@ -198,7 +198,7 @@ class _Settings extends StatelessWidget {
     return ValueListenableBuilder(
       valueListenable: prefs,
       builder: (context, p, _) => Scroll(
-        children: [
+        child: [
           _heading('个性化', detail: '更改当前桌面的外观'),
           Div(
             style: Style(
@@ -261,9 +261,9 @@ class _StoreState extends State<_Store> {
         for (final name in [..._catalog.keys, '百万列表'])
           _action(name, () => setState(() => _tab = name), active: name == _tab),
       ],
-      Scroll.virtual(
+      Scroll(
         key: ValueKey('catalog-$_tab'),
-        segments: [
+        child: <Widget>[
           if (!stress)
             Div(
               style: const Style(

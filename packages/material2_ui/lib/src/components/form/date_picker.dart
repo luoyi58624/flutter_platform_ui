@@ -53,7 +53,7 @@ class M2DatePicker extends DatePicker {
   Future<bool> showPicker(BuildContext context, PickerSession<DateTime> session) async {
     final labels = Localizations.of<material.MaterialLocalizations>(context, material.MaterialLocalizations);
     final zh = Localizations.maybeLocaleOf(context)?.languageCode == 'zh';
-    final body = Scroll.single(
+    final body = Scroll(
       primary: false,
       viewportDecorator: (context, viewport) => LayoutBuilder(
         builder: (context, box) {

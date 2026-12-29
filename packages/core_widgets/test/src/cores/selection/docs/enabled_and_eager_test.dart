@@ -81,8 +81,7 @@ void main() {
       addTearDown(() => messenger.setMockMethodCallHandler(SystemChannels.platform, null));
 
       final controller = SelectionController();
-      final scrollController = ScrollDriver();
-      addTearDown(scrollController.dispose);
+      final scrollController = GlobalKey<ScrollState>();
       const firstRowKey = Key('scroll-vs-selection-row-0');
 
       // 足够多的行保证可滚动。
@@ -106,7 +105,7 @@ void main() {
               showToolbar: false,
 
               controller: controller,
-              child: Scroll(controller: scrollController, physics: .clamp, children: rows),
+              child: Scroll(key: scrollController, physics: .clamp, child: rows),
             ),
           ),
         ),

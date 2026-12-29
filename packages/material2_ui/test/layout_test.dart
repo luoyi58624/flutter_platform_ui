@@ -142,19 +142,18 @@ void main() {
   });
 
   testWidgets('滚动投影只响应本页纵向列表，关闭后还原', (tester) async {
-    final controller = ScrollDriver();
-    addTearDown(controller.dispose);
-    Widget list() => Scroll(controller: controller, children: const [SizedBox(height: 1800)]);
+    final controller = GlobalKey<ScrollState>();
+    Widget list() => Scroll(key: controller, child: const [SizedBox(height: 1800)]);
     const appBar = M2AppBar();
     const theme = M2AppBarThemeData(elevation: 0, scrolledUnderElevation: 2);
     List<Object>? shadows() =>
         tester.widget<Card>(find.descendant(of: bar, matching: find.byType(Card))).style!.boxShadow;
     await tester.pumpWidget(page(bar: appBar, theme: theme, body: list()));
     expect(shadows(), isNull);
-    controller.jumpTo(80);
+    controller.currentState!.jumpTo(80);
     await tester.pumpAndSettle();
     expect(shadows(), M2Shadow.scale(M2Shadow.appBar, .5));
-    controller.jumpTo(0);
+    controller.currentState!.jumpTo(0);
     await tester.pumpAndSettle();
     expect(shadows(), isNull);
     await tester.pumpWidget(
@@ -164,11 +163,11 @@ void main() {
         body: Scaffold(body: list()),
       ),
     );
-    controller.jumpTo(80);
+    controller.currentState!.jumpTo(80);
     await tester.pumpAndSettle();
     expect(shadows(), isNull);
     await tester.pumpWidget(page(bar: appBar, body: list()));
-    controller.jumpTo(40);
+    controller.currentState!.jumpTo(40);
     await tester.pumpAndSettle();
     expect(shadows(), M2Shadow.appBar);
   });

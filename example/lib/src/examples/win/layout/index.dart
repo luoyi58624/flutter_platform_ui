@@ -92,7 +92,7 @@ class Win10DesktopGrid extends StatelessWidget {
       if (width <= constraints.maxWidth) return grid;
       return Scroll(
         scrollDirection: Axis.horizontal,
-        children: [
+        child: [
           Div(
             style: Style(width: width),
             child: grid,

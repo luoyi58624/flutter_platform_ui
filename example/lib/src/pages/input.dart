@@ -38,7 +38,7 @@ class _InputPageState extends State<InputPage> {
     title: '输入框',
     child: Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: Scroll.single(
+      child: Scroll(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
         child: Center(
           child: SizedBox(

@@ -351,14 +351,13 @@ void main() {
   testWidgets('连续亚像素滚动每帧精确跟随，报告坐标与实际渲染一致且内容不重建', (tester) async {
     _screen(tester);
     final popup = GlobalKey<PopupState>();
-    final scroll = ScrollDriver();
-    addTearDown(scroll.dispose);
+    final scroll = GlobalKey<ScrollState>();
     var builds = 0;
     await tester.pumpWidget(
       ElTestApp(
         home: Scroll(
-          controller: scroll,
-          children: [
+          key: scroll,
+          child: [
             Div(
               style: Style(height: 1400),
               child: Stack(
@@ -388,7 +387,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     for (final offset in [0.0, .25, .5, 30.75, 100.0, 190.25, 80.5, 0.0]) {
-      scroll.jumpTo(offset);
+      scroll.currentState!.jumpTo(offset);
       await tester.pump();
       final expected = Rect.fromLTWH(160, 268 - offset, 180, 100);
       _rect(tester.getRect(find.byKey(_panelKey)), expected, reason: '$offset, first frame');

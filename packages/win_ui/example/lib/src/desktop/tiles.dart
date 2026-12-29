@@ -10,13 +10,7 @@ class const _Tiles({required final StartLayout layout, required final List<MenuI
 class _TilesState extends State<_Tiles> {
   late DesktopSession session;
   DesktopPreferences get prefs => session.prefs;
-  final _scroll = ScrollDriver();
-
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
-  }
+  final _scroll = GlobalKey<ScrollState>();
 
   Widget _calendar(bool roomy) => ListenableBuilder(
     listenable: session.calendar,
@@ -117,7 +111,8 @@ class _TilesState extends State<_Tiles> {
   }
 
   void _edgeScroll(DragTargetDetails<AppLink> d) {
-    if (!_scroll.attached) return;
+    final scroll = _scroll.currentState;
+    if (scroll == null) return;
     final box = context.findRenderObject()! as RenderBox;
     final dy = box.globalToLocal(d.offset + const Offset(28, 28)).dy;
     final step = dy < 30
@@ -125,8 +120,8 @@ class _TilesState extends State<_Tiles> {
         : dy > box.size.height - 30
         ? 12.0
         : 0.0;
-    final next = (_scroll.offset + step).clamp(0.0, _scroll.position.maxScrollExtent);
-    if (next != _scroll.offset) _scroll.jumpTo(next);
+    final next = (scroll.offset + step).clamp(0.0, scroll.maxScrollExtent);
+    if (next != scroll.offset) scroll.jumpTo(next);
   }
 
   Widget _destination(StartGroup? group, Widget child, {DeskApp? target}) => DragTarget<AppLink>(
@@ -198,8 +193,8 @@ class _TilesState extends State<_Tiles> {
       builder: (context, box) {
         final width = math.min(StartLayout.groupWidth, math.max(100.0, box.maxWidth - 24));
         final full = prefs.fullStart;
-        return Scroll.single(
-          controller: _scroll,
+        return Scroll(
+          key: _scroll,
           padding: EdgeInsets.fromLTRB(9, full && box.maxHeight > 460 ? 60 : 4, 10, 20),
           child: ValueListenableBuilder(
             valueListenable: session.draggingApp,

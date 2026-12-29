@@ -31,8 +31,7 @@ void main() {
   testWidgets('Windows 换色拖选跨多行：每 move partial 绘制至多 1 遍', semanticsEnabled: false, (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.windows;
     try {
-      final controller = ScrollDriver();
-      addTearDown(controller.dispose);
+      final controller = GlobalKey<ScrollState>();
       await tester.pumpWidget(
         ElTestApp(
           home: Div(
@@ -41,8 +40,8 @@ void main() {
               style: Style(width: 800, height: 600),
               child: DocsSelection(
                 child: Scroll(
-                  controller: controller,
-                  children: [
+                  key: controller,
+                  child: [
                     Div(
                       style: const Style(
                         fontSize: 14,

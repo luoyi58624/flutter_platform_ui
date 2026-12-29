@@ -366,7 +366,7 @@ void main() {
             child: Scroll(
               scrollDirection: Axis.horizontal,
               padding: const .symmetric(vertical: 8),
-              children: [
+              child: [
                 Row(
                   spacing: 16,
                   children: [

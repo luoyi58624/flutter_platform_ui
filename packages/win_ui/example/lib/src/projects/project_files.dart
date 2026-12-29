@@ -58,7 +58,7 @@ class _ProjectFilesState extends State<ProjectFiles> {
   static const _rowPadding = EdgeInsets.all(6);
   final _table = FocusNode(canRequestFocus: false);
   final _showAll = FocusNode();
-  final _rows = ScrollDriver(keepOffset: false);
+  final _rows = GlobalKey<ScrollState>();
   _Entry? _current = _items[3];
   String _query = '';
   String _notice = '';
@@ -97,7 +97,6 @@ class _ProjectFilesState extends State<ProjectFiles> {
   void dispose() {
     _table.dispose();
     _showAll.dispose();
-    _rows.dispose();
     super.dispose();
   }
 
@@ -130,15 +129,15 @@ class _ProjectFilesState extends State<ProjectFiles> {
   /// 筛选会默认选中首项，不能沿用旧偏移，否则菜单会操作一条看不见的记录。
   /// 文件等高，按索引比例分配滚动范围即可让首末项贴边，中间项也完整留在视口。
   void _revealRow([_Entry? item]) {
-    if (!_rows.attached || !_rows.position.hasDimensions) return;
-    final position = _rows.position;
+    if (_rows.currentState == null || !_rows.currentState!.hasDimensions) return;
+    final position = _rows.currentState!;
     var offset = 0.0;
     if (item != null && position.maxScrollExtent > 0) {
       final visible = _visible;
       final index = visible.indexOf(item);
       if (index > 0) offset = position.maxScrollExtent * (index / (visible.length - 1));
     }
-    if (position.pixels != offset || position.isScrollingNotifier.value) position.jumpTo(offset);
+    if (position.offset != offset || position.isScrolling.value) position.jumpTo(offset);
   }
 
   void _filter({Kind? type, bool favorites = false, String? query}) => setState(() {
@@ -515,7 +514,7 @@ class _ProjectFilesState extends State<ProjectFiles> {
         border: .only(borderRight: .new(borderColor: _line)),
       ),
       child: Scroll(
-        children: [
+        child: [
           link('项目文档', WinIcon(.folder, size: 19, color: _blue)),
           link('收藏夹', const WinIcon(.favorite, size: 19, color: Color(0xffefaf20)), pinned: true),
           Div(
@@ -615,7 +614,7 @@ class _ProjectFilesState extends State<ProjectFiles> {
         if (data.isEmpty)
           Expanded(
             child: Center(
-              child: Scroll.single(
+              child: Scroll(
                 primary: false,
                 child: Wrap(
                   direction: showHeader ? Axis.vertical : Axis.horizontal,
@@ -632,51 +631,54 @@ class _ProjectFilesState extends State<ProjectFiles> {
           )
         else
           Expanded(
-            child: Scroll.virtual(
+            child: KeyedSubtree(
               key: const ValueKey('project-rows'),
-              controller: _rows,
-              segments: [
-                VirtualPadding(
-                  padding: _rowPadding,
-                  child: VirtualList.builder(
-                    itemCount: data.length,
-                    // 仅设置 key 无法让懒列表在重排时迁移已有行，菜单退场后会找不到原焦点。
-                    findChildIndexCallback: (key) =>
-                        (indices ??= {for (var i = 0; i < data.length; i++) ValueKey(data[i].name): i})[key],
-                    itemBuilder: (context, index) {
-                      final item = data[index];
-                      return WinContextMenu(
-                        key: ValueKey(item.name),
-                        getItems: () => _context(item),
-                        onOpenChanged: (open) {
-                          if (open && mounted && item != _current) _choose(item);
-                        },
-                        child: Div(
-                          event: .new(
-                            behavior: .deferToChild,
-                            onPointerDown: (e) {
-                              if (e.buttons == kSecondaryMouseButton && _current != item) _choose(item);
-                            },
-                          ),
-                          child: WinListItem(
-                            selected: item == _current,
-                            compact: _compact,
-                            leading: item.kind.glyph(),
-                            title: columns(
-                              item.name,
-                              item.date,
-                              item.kind.label,
-                              item.size,
-                              starred: _stars.contains(item),
+              child: Scroll(
+                keepOffset: false,
+                key: _rows,
+                child: [
+                  VirtualPadding(
+                    padding: _rowPadding,
+                    child: VirtualList.builder(
+                      itemCount: data.length,
+                      // 仅设置 key 无法让懒列表在重排时迁移已有行，菜单退场后会找不到原焦点。
+                      findChildIndexCallback: (key) =>
+                          (indices ??= {for (var i = 0; i < data.length; i++) ValueKey(data[i].name): i})[key],
+                      itemBuilder: (context, index) {
+                        final item = data[index];
+                        return WinContextMenu(
+                          key: ValueKey(item.name),
+                          getItems: () => _context(item),
+                          onOpenChanged: (open) {
+                            if (open && mounted && item != _current) _choose(item);
+                          },
+                          child: Div(
+                            event: .new(
+                              behavior: .deferToChild,
+                              onPointerDown: (e) {
+                                if (e.buttons == kSecondaryMouseButton && _current != item) _choose(item);
+                              },
                             ),
-                            onTap: (_) => _choose(item),
+                            child: WinListItem(
+                              selected: item == _current,
+                              compact: _compact,
+                              leading: item.kind.glyph(),
+                              title: columns(
+                                item.name,
+                                item.date,
+                                item.kind.label,
+                                item.size,
+                                starred: _stars.contains(item),
+                              ),
+                              onTap: (_) => _choose(item),
+                            ),
                           ),
-                        ),
-                      );
-                    },
+                        );
+                      },
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
       ],
@@ -693,7 +695,7 @@ class _ProjectFilesState extends State<ProjectFiles> {
     child: entry == null
         ? const Text('未选中任何项目')
         : Scroll(
-            children: [
+            child: [
               Text('详细信息', style: .new(color: _blue)),
               Padding(
                 padding: const EdgeInsets.only(top: 30, bottom: 18),

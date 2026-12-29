@@ -441,7 +441,7 @@ class _TrayState extends State<TrayPanel> {
                     );
                   }
                   return Scroll(
-                    children: [
+                    child: [
                       _text('清除所有通知', () => session.alerts.value = [], highlight: true),
                       for (final item in items)
                         Div(
@@ -526,7 +526,7 @@ class _TrayState extends State<TrayPanel> {
           translucent: prefs.transparency,
           child: widget.type == .notifications
               ? _center()
-              : Scroll.single(
+              : Scroll(
                   child: switch (widget.type) {
                     .volume => ListenableBuilder(listenable: session.device, builder: (_, _) => _volume()),
                     .clock => ListenableBuilder(listenable: session.calendar, builder: (_, _) => _clock()),

@@ -34,7 +34,7 @@ class _StyleTransitionPageState extends State<StyleTransitionPage> {
     child: Center(
       child: SizedBox(
         width: 560,
-        child: Scroll.single(
+        child: Scroll(
           padding: const .all(24),
           child: Column(
             crossAxisAlignment: .stretch,

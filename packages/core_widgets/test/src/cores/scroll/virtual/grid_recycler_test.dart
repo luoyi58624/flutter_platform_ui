@@ -8,18 +8,17 @@ import '../../div/support/el_test_app.dart';
 
 typedef _Builder = Widget Function(BuildContext, ValueListenable<int>);
 
-ScrollDriver _setup(WidgetTester tester, {Size size = const .new(320, 240)}) {
+GlobalKey<ScrollState> _setup(WidgetTester tester, {Size size = const .new(320, 240)}) {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
   addTearDown(tester.view.resetDevicePixelRatio);
   addTearDown(tester.view.resetPhysicalSize);
-  final controller = ScrollDriver();
-  addTearDown(controller.dispose);
+  final controller = GlobalKey<ScrollState>();
   return controller;
 }
 
 Widget _app(
-  ScrollDriver controller,
+  GlobalKey<ScrollState> controller,
   Widget sliver, {
   Axis axis = .vertical,
   bool reverse = false,
@@ -30,12 +29,12 @@ Widget _app(
 }) => ElTestApp(
   home: Directionality(
     textDirection: direction,
-    child: Scroll.virtual(
-      controller: controller,
+    child: Scroll(
+      key: controller,
       scrollDirection: axis,
       reverse: reverse,
       scrollCacheExtent: .pixels(cache),
-      segments: [...before, sliver, ...after],
+      child: [...before, sliver, ...after],
     ),
   ),
 );
@@ -166,7 +165,7 @@ void main() {
     expect(_rect(tester, 3).top, 78);
     expect(_rect(tester, 4).top, 136);
     expect(_rect(tester, 5).top, 136);
-    expect(controller.position.maxScrollExtent, closeTo(196 - 160, .01));
+    expect(controller.currentState!.maxScrollExtent, closeTo(196 - 160, .01));
     expect(tester.takeException(), isNull);
   });
 
@@ -184,17 +183,17 @@ void main() {
       await _settle(tester);
 
       final pixels = 110 + cache;
-      controller.jumpTo(pixels);
+      controller.currentState!.jumpTo(pixels);
       await _settle(tester);
       expect(tester.binding.hasScheduledFrame, isFalse);
-      expect(controller.offset, pixels);
-      expect(controller.position.maxScrollExtent, 20 * 100 + 19 * 20 - 240);
+      expect(controller.currentState!.offset, pixels);
+      expect(controller.currentState!.maxScrollExtent, 20 * 100 + 19 * 20 - 240);
       expect(_rect(tester, 0).bottom, 100 - pixels);
       expect(_rect(tester, 2).top, 120 - pixels);
       for (var frame = 0; frame < 4; frame++) {
         await tester.pump(.new(milliseconds: 16));
         expect(tester.binding.hasScheduledFrame, isFalse);
-        expect(controller.offset, pixels);
+        expect(controller.currentState!.offset, pixels);
         expect(_rect(tester, 2).top, 120 - pixels);
       }
 
@@ -233,7 +232,7 @@ void main() {
     expect(_rect(tester, 3), const Rect.fromLTWH(165, 86, 155, 80));
     expect(_rect(tester, 4), const Rect.fromLTWH(0, 108, 155, 20));
     expect(_rect(tester, 5), const Rect.fromLTWH(0, 136, 155, 50));
-    expect(controller.position.maxScrollExtent, closeTo(186 - 160, .01));
+    expect(controller.currentState!.maxScrollExtent, closeTo(186 - 160, .01));
     expect(tester.takeException(), isNull);
   });
 
@@ -256,7 +255,7 @@ void main() {
       ),
     );
     await _settle(tester);
-    controller.jumpTo(1200);
+    controller.currentState!.jumpTo(1200);
     await _settle(tester);
 
     final active = tester.stateList<_ProbeState>(find.byType(_Probe)).toList();
@@ -267,7 +266,7 @@ void main() {
     expect(indices.length, inInclusiveRange(7, 9));
     expect(log.mounts, lessThanOrEqualTo(12));
     expect(log.live.length, lessThanOrEqualTo(9));
-    expect(controller.offset, closeTo(1200, .01));
+    expect(controller.currentState!.offset, closeTo(1200, .01));
     final tall = active.singleWhere((state) => state.widget.index.value == 0);
     expect(tester.getRect(find.byWidget(tall.widget)), const Rect.fromLTWH(0, -1200, 160, 2000));
     expect(tester.takeException(), isNull);
@@ -345,7 +344,7 @@ void main() {
         ),
       );
       await _settle(tester);
-      controller.jumpTo(4000);
+      controller.currentState!.jumpTo(4000);
       await _settle(tester);
       final before = _snapshot(tester);
       final factories = log.factories;
@@ -354,7 +353,7 @@ void main() {
       expect(before.length, inInclusiveRange(12, 14));
 
       for (final offset in <double>[8000, 12000, 20000, 6000]) {
-        controller.jumpTo(offset);
+        controller.currentState!.jumpTo(offset);
         await _settle(tester);
         final after = _snapshot(tester);
         expect(after.keys, unorderedEquals(before.keys));
@@ -406,10 +405,10 @@ void main() {
         ),
       );
       await _settle(tester);
-      controller.jumpTo(2400);
+      controller.currentState!.jumpTo(2400);
       await _settle(tester);
       expect(find.elText('record 120').hitTestable(), findsOneWidget);
-      controller.jumpTo(controller.position.maxScrollExtent);
+      controller.currentState!.jumpTo(controller.currentState!.maxScrollExtent);
       await _settle(tester);
       expect(find.elText('record 199').hitTestable(), findsOneWidget);
       // 尾部窗口更小，确认缩量前同时存在缓存条目和空闲槽位。
@@ -421,8 +420,8 @@ void main() {
 
       records.value = List.generate(18, (index) => 'short $index');
       await _settle(tester);
-      expect(controller.position.maxScrollExtent, closeTo(120, .01));
-      expect(controller.offset, closeTo(120, .01));
+      expect(controller.currentState!.maxScrollExtent, closeTo(120, .01));
+      expect(controller.currentState!.offset, closeTo(120, .01));
       expect(find.elText('short 17').hitTestable(), findsOneWidget);
       expect(_rect(tester, 17).bottom, closeTo(240, .01));
       expect(find.elTextContaining('record ', skipOffstage: false), findsNothing);
@@ -430,17 +429,17 @@ void main() {
 
       records.value = [];
       await _settle(tester);
-      expect(controller.position.maxScrollExtent, 0);
-      expect(controller.offset, 0);
+      expect(controller.currentState!.maxScrollExtent, 0);
+      expect(controller.currentState!.offset, 0);
       expect(find.elTextContaining('short ', skipOffstage: false), findsNothing);
       expect(tester.takeException(), isNull);
 
       records.value = List.generate(60, (index) => 'restored $index');
       await _settle(tester);
-      expect(controller.position.maxScrollExtent, closeTo(960, .01));
-      expect(controller.offset, 0);
+      expect(controller.currentState!.maxScrollExtent, closeTo(960, .01));
+      expect(controller.currentState!.offset, 0);
       expect(find.elText('restored 0').hitTestable(), findsOneWidget);
-      controller.jumpTo(controller.position.maxScrollExtent);
+      controller.currentState!.jumpTo(controller.currentState!.maxScrollExtent);
       await _settle(tester);
       expect(find.elText('restored 59').hitTestable(), findsOneWidget);
       expect(_rect(tester, 59).bottom, closeTo(240, .01));
@@ -470,7 +469,7 @@ void main() {
         ),
       );
       await _settle(tester);
-      controller.jumpTo(120);
+      controller.currentState!.jumpTo(120);
       await _settle(tester);
       final top = _rect(tester, 6).top;
       final warmFactories = factories;
@@ -481,7 +480,7 @@ void main() {
       await _settle(tester);
 
       expect(_rect(tester, 6).top, closeTo(top, .01));
-      expect(controller.offset, closeTo(180, .01));
+      expect(controller.currentState!.offset, closeTo(180, .01));
       expect(factories, lessThanOrEqualTo(warmFactories + 2));
       expect(tester.takeException(), isNull);
     });
@@ -495,10 +494,10 @@ void main() {
         ElTestApp(
           home: ValueListenableBuilder<int>(
             valueListenable: columns,
-            builder: (_, count, _) => Scroll.virtual(
-              controller: controller,
+            builder: (_, count, _) => Scroll(
+              key: controller,
               scrollCacheExtent: const .pixels(0),
-              segments: [
+              child: [
                 _matrix(
                   masonry,
                   columns: count,
@@ -547,13 +546,13 @@ void main() {
       expect(_rect(tester, 1).height, 40);
       expect(_rect(tester, 3).height, 60);
       expect(_rect(tester, 3).top, masonry ? 0 : 40);
-      expect(controller.position.maxScrollExtent, 0);
+      expect(controller.currentState!.maxScrollExtent, 0);
       expect(tester.takeException(), isNull);
 
       heights.fillRange(0, heights.length, 0);
       await tester.pumpWidget(page());
       await _settle(tester);
-      expect(controller.position.maxScrollExtent, 0);
+      expect(controller.currentState!.maxScrollExtent, 0);
       expect(tester.takeException(), isNull);
     });
 
@@ -607,7 +606,7 @@ void main() {
           same(grid),
         );
         expect(factories, initialFactories);
-        expect(controller.position.maxScrollExtent, 0);
+        expect(controller.currentState!.maxScrollExtent, 0);
         expect(tester.takeException(), isNull);
       }
     });
@@ -633,8 +632,8 @@ void main() {
       );
       await _settle(tester);
       expect(_rect(tester, 0).top, 50);
-      expect(controller.position.maxScrollExtent, closeTo(50 + 200 + 70 - 240, .01));
-      controller.jumpTo(controller.position.maxScrollExtent);
+      expect(controller.currentState!.maxScrollExtent, closeTo(50 + 200 + 70 - 240, .01));
+      controller.currentState!.jumpTo(controller.currentState!.maxScrollExtent);
       await _settle(tester);
       expect(find.elText('footer').hitTestable(), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('cell 8')));
@@ -679,7 +678,7 @@ void main() {
       }
       await tester.tap(find.byKey(const ValueKey('cell 1')));
       expect(taps, [1]);
-      controller.jumpTo(80);
+      controller.currentState!.jumpTo(80);
       await _settle(tester);
       await tester.tap(find.byKey(const ValueKey('cell 4')));
       expect(taps, [1, 4]);

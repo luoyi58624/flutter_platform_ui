@@ -248,7 +248,7 @@ class _GameBarState extends State<GameBar> {
     final width = box.maxWidth - side * 2;
     final columns = width >= 660;
     final size = columns ? math.min(340.0, (width - 24) / 2) : math.min(380.0, width);
-    return Scroll.single(
+    return Scroll(
       hitTestBehavior: HitTestBehavior.deferToChild,
       padding: EdgeInsets.fromLTRB(side, 16, side, 28),
       child: Column(

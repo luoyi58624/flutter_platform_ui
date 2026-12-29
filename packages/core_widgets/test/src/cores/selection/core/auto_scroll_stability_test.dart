@@ -18,7 +18,7 @@ class _FastScrollFixture extends StatefulWidget {
 class _FastScrollFixtureState extends State<_FastScrollFixture>
     with TickerProviderStateMixin
     implements SelectionAutoScrollHost {
-  final scroll = ScrollDriver();
+  final scroll = GlobalKey<ScrollState>();
   final viewportKey = GlobalKey();
   late final driver = SelectionAutoScrollController(this);
   bool active = true;
@@ -34,7 +34,7 @@ class _FastScrollFixtureState extends State<_FastScrollFixture>
   @override
   List<SelectionScrollTarget> get autoScrollTargets => [
     SelectionScrollTarget.controller(
-      controller: scroll,
+      controller: scroll.currentState!.position.driver,
       renderBox: () => viewport,
       viewportRect: (box) => Offset.zero & box.size,
     ),
@@ -50,7 +50,7 @@ class _FastScrollFixtureState extends State<_FastScrollFixture>
   void syncSelectionAfterScrollDelta() {
     syncCount++;
     syncPhase = SchedulerBinding.instance.schedulerPhase;
-    offsetAtSync = scroll.offset;
+    offsetAtSync = scroll.currentState!.offset;
   }
 
   void start() {
@@ -60,7 +60,6 @@ class _FastScrollFixtureState extends State<_FastScrollFixture>
   @override
   void dispose() {
     driver.dispose();
-    scroll.dispose();
     super.dispose();
   }
 
@@ -73,8 +72,8 @@ class _FastScrollFixtureState extends State<_FastScrollFixture>
         key: viewportKey,
         style: Style(width: 200, height: 200),
         child: Scroll(
-          controller: scroll,
-          children: [const Div(style: Style(width: 200, height: 1000000))],
+          key: scroll,
+          child: [const Div(style: Style(width: 200, height: 1000000))],
         ),
       ),
     ),
@@ -94,10 +93,10 @@ void main() {
       for (var index = 1; index <= 12; index++) {
         await tester.pump(frame);
         final expected = 60000 * frame.inMicroseconds / Duration.microsecondsPerSecond * index;
-        expect(state.scroll.offset, closeTo(expected, 0.001));
+        expect(state.scroll.currentState!.offset, closeTo(expected, 0.001));
         expect(state.syncCount, index);
         expect(state.syncPhase, SchedulerPhase.postFrameCallbacks);
-        expect(state.offsetAtSync, state.scroll.offset);
+        expect(state.offsetAtSync, state.scroll.currentState!.offset);
       }
       state.active = false;
       state.driver.cancel();
@@ -112,16 +111,16 @@ void main() {
     state.start();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 16));
-    final before = state.scroll.offset;
+    final before = state.scroll.currentState!.offset;
     final beforeSync = state.syncCount;
 
     await tester.pump(const Duration(seconds: 2));
-    expect(state.scroll.offset - before, closeTo(3000, 0.001));
+    expect(state.scroll.currentState!.offset - before, closeTo(3000, 0.001));
     expect(state.syncCount, beforeSync + 1, reason: '长帧只消费本帧最新滚动位置，不补跑错过的帧');
 
-    final afterLongFrame = state.scroll.offset;
+    final afterLongFrame = state.scroll.currentState!.offset;
     await tester.pump(const Duration(milliseconds: 16));
-    expect(state.scroll.offset - afterLongFrame, closeTo(960, 0.001));
+    expect(state.scroll.currentState!.offset - afterLongFrame, closeTo(960, 0.001));
     expect(state.syncCount, beforeSync + 2);
     state.active = false;
     state.driver.cancel();
@@ -135,13 +134,13 @@ void main() {
     final pointer = state.viewport.localToGlobal(const Offset(100, 100));
     state.driver.updateForDrag(pointer, activateAutoScroll: false);
     for (var index = 1; index <= 40; index++) {
-      state.scroll.jumpTo(index * 10);
+      state.scroll.currentState!.jumpTo(index * 10);
     }
     await tester.pump();
     expect(state.syncCount, 1);
     expect(state.offsetAtSync, 400);
 
-    state.scroll.jumpTo(500);
+    state.scroll.currentState!.jumpTo(500);
     state.active = false;
     state.driver.cancel();
     await tester.pump();
@@ -151,14 +150,14 @@ void main() {
     state.start();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 16));
-    final stoppedOffset = state.scroll.offset;
+    final stoppedOffset = state.scroll.currentState!.offset;
     final stoppedSync = state.syncCount;
     state.active = false;
     state.driver.cancel();
     for (var index = 0; index < 4; index++) {
       await tester.pump(const Duration(milliseconds: 250));
     }
-    expect(state.scroll.offset, stoppedOffset);
+    expect(state.scroll.currentState!.offset, stoppedOffset);
     expect(state.syncCount, stoppedSync);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const Div(style: Style(width: 0, height: 0)));

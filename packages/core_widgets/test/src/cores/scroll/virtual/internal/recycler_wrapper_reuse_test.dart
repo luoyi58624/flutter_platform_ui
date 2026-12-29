@@ -20,18 +20,17 @@ class _LabelScope extends InheritedWidget {
   bool updateShouldNotify(_LabelScope oldWidget) => label != oldWidget.label;
 }
 
-ScrollDriver _setup(WidgetTester tester) {
+GlobalKey<ScrollState> _setup(WidgetTester tester) {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = Size(320, 240);
   addTearDown(tester.view.resetDevicePixelRatio);
   addTearDown(tester.view.resetPhysicalSize);
-  final controller = ScrollDriver(keepOffset: false);
-  addTearDown(controller.dispose);
+  final controller = GlobalKey<ScrollState>();
   return controller;
 }
 
-Widget _scroll(ScrollDriver controller, Widget sliver) =>
-    Scroll.virtual(controller: controller, scrollCacheExtent: .pixels(0), segments: [sliver]);
+Widget _scroll(GlobalKey<ScrollState> controller, Widget sliver) =>
+    Scroll(keepOffset: false, key: controller, scrollCacheExtent: .pixels(0), child: [sliver]);
 
 Map<Element, Widget> _stateWrappers(Element item) {
   final result = <Element, Widget>{};
@@ -110,9 +109,9 @@ void main() {
 
       for (final index in [1, 2, 3]) {
         rebuilt.clear();
-        controller.jumpTo(index * 240);
+        controller.currentState!.jumpTo(index * 240);
         await tester.pump();
-        expect(controller.offset, index * 240);
+        expect(controller.currentState!.offset, index * 240);
         expect(bindings.single.value, index);
         expect(keys, hasLength(1));
         expect(tester.element(finder), same(element));
@@ -174,7 +173,7 @@ void main() {
     expect(find.elText('新环境'), findsOneWidget);
     expect(tester.element(find.byKey(itemKey)), same(element));
     expect(tester.renderObject(find.byKey(itemKey)), same(render));
-    expect(controller.offset, 0);
+    expect(controller.currentState!.offset, 0);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(Div(style: .new(width: 0, height: 0)));
   });

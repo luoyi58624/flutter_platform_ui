@@ -1,4 +1,4 @@
-import 'package:core_widgets/cores.dart' show ScrollDriver, ScrollPhysics;
+import 'package:core_widgets/cores.dart' show ScrollState, ScrollPhysics;
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/src/cores/div/event/engin.dart' show EventInput;
@@ -305,7 +305,7 @@ void main() {
           style: const .new(width: 200, height: 200),
           child: Scroll(
             physics: physics,
-            children: [
+            child: [
               Div(
                 key: key,
                 style: .new(
@@ -329,15 +329,14 @@ void main() {
 
   testWidgets('Scroll 内纯样式节点延迟变色，实际滚动会取消反馈', (tester) async {
     final key = UniqueKey();
-    final controller = ScrollDriver();
-    addTearDown(controller.dispose);
+    final controller = GlobalKey<ScrollState>();
     await pumpEventDiv(
       tester,
       Div(
         style: Style(width: 200, height: 200),
         child: Scroll(
-          controller: controller,
-          children: [
+          key: controller,
+          child: [
             Div(
               key: key,
               style: Style(
@@ -360,7 +359,7 @@ void main() {
     await gesture.moveBy(Offset(0, -60));
     await gesture.moveBy(Offset(0, -30));
     await tester.pump();
-    expect(controller.offset, greaterThan(0));
+    expect(controller.currentState!.offset, greaterThan(0));
     expect(render.committedResolvedStyle.box.bgColor, Color(0xFF00FF00));
     await gesture.cancel();
     await tester.pumpAndSettle();

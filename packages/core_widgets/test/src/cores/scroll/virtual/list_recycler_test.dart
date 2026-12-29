@@ -10,26 +10,25 @@ import '../../div/support/el_finders.dart' show ElTextFinders;
 import '../../div/support/el_test_app.dart';
 
 Widget _app(
-  ScrollDriver controller,
+  GlobalKey<ScrollState> controller,
   List<Widget> slivers, {
   Axis axis = .vertical,
   bool reverse = false,
   double cache = 0,
 }) => ElTestApp(
-  home: Scroll.virtual(
-    controller: controller,
+  home: Scroll(
+    key: controller,
     scrollDirection: axis,
     reverse: reverse,
     scrollCacheExtent: .pixels(cache),
-    segments: slivers,
+    child: slivers,
   ),
 );
 
-ScrollDriver _setup(WidgetTester tester) {
+GlobalKey<ScrollState> _setup(WidgetTester tester) {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = Size(320, 240);
-  final controller = ScrollDriver();
-  addTearDown(controller.dispose);
+  final controller = GlobalKey<ScrollState>();
   addTearDown(tester.view.resetDevicePixelRatio);
   addTearDown(tester.view.resetPhysicalSize);
   return controller;
@@ -238,9 +237,9 @@ void main() {
     final before = visibleItems();
     final initialCreations = creations;
     expect(before.length, inInclusiveRange(6, 7));
-    expect(controller.position.maxScrollExtent, 10000 * 40 - 240);
+    expect(controller.currentState!.maxScrollExtent, 10000 * 40 - 240);
 
-    controller.jumpTo(4000);
+    controller.currentState!.jumpTo(4000);
     await tester.pump();
     final after = visibleItems();
     expect(find.elText('条目 100').hitTestable(), findsOneWidget);
@@ -278,14 +277,14 @@ void main() {
       ]),
     );
 
-    expect(controller.position.maxScrollExtent, 60 + 20 * 40 + 80 - 240);
+    expect(controller.currentState!.maxScrollExtent, 60 + 20 * 40 + 80 - 240);
     expect(find.elText('条目 6').hitTestable(), findsNothing);
-    controller.jumpTo(60 + 40 * 10);
+    controller.currentState!.jumpTo(60 + 40 * 10);
     await tester.pump();
     expect(tester.getTopLeft(find.elText('条目 10')).dy, closeTo(0, .01));
     await tester.tap(find.elText('条目 10'));
     expect(taps, [10]);
-    controller.jumpTo(controller.position.maxScrollExtent);
+    controller.currentState!.jumpTo(controller.currentState!.maxScrollExtent);
     await tester.pump();
     expect(find.elText('列表下方').hitTestable(), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -316,7 +315,7 @@ void main() {
     );
     expect(tester.getCenter(find.elText('横向 0')).dx, closeTo(280, .01));
     expect(tester.getCenter(find.elText('横向 1')).dx, closeTo(200, .01));
-    controller.jumpTo(80 * 10);
+    controller.currentState!.jumpTo(80 * 10);
     await tester.pump();
     await tester.tap(find.elText('横向 10'));
     expect(taps, [10]);
@@ -336,13 +335,13 @@ void main() {
     ]);
 
     await tester.pumpWidget(page(100, 40, '旧数据'));
-    controller.jumpTo(800);
+    controller.currentState!.jumpTo(800);
     await tester.pump();
     expect(find.elText('旧数据 20').hitTestable(), findsOneWidget);
     await tester.pumpWidget(page(3, 60, '新数据'));
     await tester.pumpAndSettle();
-    expect(controller.offset, 0);
-    expect(controller.position.maxScrollExtent, 0);
+    expect(controller.currentState!.offset, 0);
+    expect(controller.currentState!.maxScrollExtent, 0);
     expect(find.elText('新数据 0').hitTestable(), findsOneWidget);
     expect(tester.getTopLeft(find.elText('新数据 1')).dy, 60);
     expect(find.elText('旧数据 20'), findsNothing);
@@ -369,7 +368,7 @@ void main() {
     await tester.tap(find.elText('状态 0'));
     expect(log.taps, [(first.identity, 0)]);
 
-    controller.jumpTo(4000);
+    controller.currentState!.jumpTo(4000);
     await tester.pump();
 
     final after = tester.stateList<_StatefulItemState>(find.byType(_StatefulItem)).toSet();
@@ -403,7 +402,7 @@ void main() {
     );
 
     // 先进入完整缓存窗口，再遍历新索引，避免仅靠按序号缓存也能通过往返检查。
-    controller.jumpTo(4000);
+    controller.currentState!.jumpTo(4000);
     await tester.pump();
     final warmMounts = log.mounts;
     final warmLive = log.live.length;
@@ -411,7 +410,7 @@ void main() {
 
     for (var step = 0; step < 18; step++) {
       final index = step.isEven ? 1000 + step * 200 : 100 + step * 37;
-      controller.jumpTo(index * 40.0);
+      controller.currentState!.jumpTo(index * 40.0);
       await tester.pump();
       expect(find.elText('状态 $index').hitTestable(), findsOneWidget);
       expect(log.mounts, warmMounts);
@@ -439,7 +438,7 @@ void main() {
     expect(activeCapacity, inInclusiveRange(6, 7));
 
     for (var type = 1; type <= 12; type++) {
-      controller.jumpTo(type * 20 * 40.0);
+      controller.currentState!.jumpTo(type * 20 * 40.0);
       await tester.pump();
       expect(log.live.length, lessThanOrEqualTo(activeCapacity + 4));
       final visible = tester.stateList<_StatefulItemState>(find.byType(_StatefulItem).hitTestable()).toList();
@@ -488,31 +487,31 @@ void main() {
     Widget page(int count) => _app(controller, [VirtualList.recycler(itemCount: count, itemBuilder: builder)]);
 
     await tester.pumpWidget(page(0));
-    expect(controller.position.maxScrollExtent, 0);
+    expect(controller.currentState!.maxScrollExtent, 0);
     expect(log.mounts, 0);
     expect(find.byType(_StatefulItem), findsNothing);
 
     await tester.pumpWidget(page(100));
     final initialStates = tester.stateList<_StatefulItemState>(find.byType(_StatefulItem)).toSet();
-    expect(controller.position.maxScrollExtent, 100 * 40 - 240);
+    expect(controller.currentState!.maxScrollExtent, 100 * 40 - 240);
     await tester.pumpWidget(page(200));
     expect(tester.stateList<_StatefulItemState>(find.byType(_StatefulItem)), unorderedEquals(initialStates));
-    expect(controller.position.maxScrollExtent, 200 * 40 - 240);
+    expect(controller.currentState!.maxScrollExtent, 200 * 40 - 240);
 
-    controller.jumpTo(150 * 40);
+    controller.currentState!.jumpTo(150 * 40);
     await tester.pump();
     expect(find.elText('状态 150').hitTestable(), findsOneWidget);
     await tester.pumpWidget(page(3));
     await tester.pumpAndSettle();
-    expect(controller.offset, 0);
-    expect(controller.position.maxScrollExtent, 0);
+    expect(controller.currentState!.offset, 0);
+    expect(controller.currentState!.maxScrollExtent, 0);
     expect(find.byType(_StatefulItem).hitTestable(), findsNWidgets(3));
     expect(find.elText('状态 0').hitTestable(), findsOneWidget);
     expect(find.elText('状态 150').hitTestable(), findsNothing);
 
     await tester.pumpWidget(page(0));
     await tester.pumpAndSettle();
-    expect(controller.position.maxScrollExtent, 0);
+    expect(controller.currentState!.maxScrollExtent, 0);
     expect(find.byType(_StatefulItem), findsNothing);
     expect(log.live, isEmpty);
     expect(log.disposals, log.mounts);
@@ -534,13 +533,13 @@ void main() {
         _app(controller, [VirtualList.recycler(itemCount: 100, itemBuilder: builder)]);
 
     await tester.pumpWidget(page(oldBuilder));
-    controller.jumpTo(800);
+    controller.currentState!.jumpTo(800);
     await tester.pump();
     expect(find.elText('旧 20').hitTestable(), findsOneWidget);
 
     await tester.pumpWidget(page(newBuilder));
     await tester.pumpAndSettle();
-    expect(controller.offset, 800);
+    expect(controller.currentState!.offset, 800);
     expect(find.elText('旧 20').hitTestable(), findsNothing);
     expect(find.elText('新 20').hitTestable(), findsOneWidget);
     final first = tester
@@ -585,7 +584,7 @@ void main() {
     signal.value++;
     await tester.pump();
     expect(find.elText('局部 1 · 信号 1'), findsOneWidget);
-    expect(controller.offset, 0);
+    expect(controller.currentState!.offset, 0);
     expect(factoryCalls, initialCalls);
     await tester.pumpWidget(Div(style: .new(width: 0, height: 0)));
     signal.value++;
@@ -614,7 +613,7 @@ void main() {
       expect(first.focus.hasFocus, isTrue);
       expect(_semanticsLabels(tester), contains('生命周期 0'));
 
-      controller.jumpTo(240);
+      controller.currentState!.jumpTo(240);
       await tester.pump();
       expect(log.live.single, same(first));
       expect(first.widget.index.value, 1);
@@ -625,7 +624,7 @@ void main() {
       first.focus.requestFocus();
       await tester.pump();
       expect(first.focus.hasFocus, isTrue);
-      controller.jumpTo(480);
+      controller.currentState!.jumpTo(480);
       await tester.pump();
       expect(log.live.length, 2);
       expect(first.mounted, isTrue);
@@ -664,7 +663,7 @@ void main() {
     await tester.pump(.new(milliseconds: 20));
     expect(first.ticks, greaterThan(0));
 
-    controller.jumpTo(240);
+    controller.currentState!.jumpTo(240);
     await tester.pump();
     expect(log.live.length, 2);
     expect(first.mounted, isTrue);
@@ -673,7 +672,7 @@ void main() {
     await tester.pump(.new(milliseconds: 100));
     expect(first.ticks, pausedTicks);
 
-    controller.jumpTo(480);
+    controller.currentState!.jumpTo(480);
     await tester.pump();
     expect(first.widget.index.value, 2);
     await tester.pump(.new(milliseconds: 20));

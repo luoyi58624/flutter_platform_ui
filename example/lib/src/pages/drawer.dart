@@ -72,7 +72,7 @@ class _DrawerPageState extends State<DrawerPage> {
               Expanded(
                 child: Scroll(
                   primary: false,
-                  children: [
+                  child: [
                     for (final city in _cities)
                       ListTile(
                         title: city,
@@ -95,7 +95,7 @@ class _DrawerPageState extends State<DrawerPage> {
   @override
   Widget build(BuildContext context) => ExamplePage(
     title: '抽屉',
-    child: Scroll.single(
+    child: Scroll(
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: .stretch,

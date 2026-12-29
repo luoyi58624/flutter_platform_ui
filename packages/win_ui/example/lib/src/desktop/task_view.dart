@@ -18,8 +18,8 @@ class DesktopTaskView extends StatefulWidget {
 
 class _TaskViewState extends State<DesktopTaskView> {
   final _focus = FocusNode(debugLabel: '任务视图');
-  final _scroll = ScrollDriver();
-  final _strip = ScrollDriver();
+  final _scroll = GlobalKey<ScrollState>();
+  final _strip = GlobalKey<ScrollState>();
   final _anchors = <WinWorkspace, GlobalKey>{};
   Timer? _hover;
   late DesktopSession session;
@@ -34,8 +34,6 @@ class _TaskViewState extends State<DesktopTaskView> {
   void dispose() {
     _hover?.cancel();
     _focus.dispose();
-    _scroll.dispose();
-    _strip.dispose();
     super.dispose();
   }
 
@@ -47,7 +45,7 @@ class _TaskViewState extends State<DesktopTaskView> {
       _selected = null;
     });
     _focus.requestFocus();
-    if (_scroll.attached) _scroll.jumpTo(0);
+    _scroll.currentState?.jumpTo(0);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final anchor = _anchors[desktop]?.currentContext;
@@ -127,12 +125,12 @@ class _TaskViewState extends State<DesktopTaskView> {
   void _select(List<WinWindow> windows, int index) {
     final next = index.clamp(0, windows.length - 1);
     setState(() => _selected = windows[next]);
-    if (!_scroll.attached) return;
-    final pos = _scroll.position;
+    if (_scroll.currentState == null) return;
+    final pos = _scroll.currentState!;
     final top = next ~/ _columns * _stride;
     final bottom = top + _stride - 18;
-    final offset = top < pos.pixels ? top : math.max(pos.pixels, bottom - pos.viewportDimension);
-    if (offset != pos.pixels) _scroll.jumpTo(offset.clamp(0.0, pos.maxScrollExtent));
+    final offset = top < pos.offset ? top : math.max(pos.offset, bottom - pos.viewportDimension);
+    if (offset != pos.offset) pos.jumpTo(offset.clamp(0.0, pos.maxScrollExtent));
   }
 
   KeyEventResult _keys(FocusNode node, KeyEvent event) {
@@ -304,7 +302,7 @@ class _TaskViewState extends State<DesktopTaskView> {
             child: WinScrollStrip(
               label: '桌面',
               foreground: const Color(0xffffffff),
-              controller: _strip,
+              scrollKey: _strip,
               child: Row(
                 spacing: 18,
                 children: [
@@ -369,9 +367,9 @@ class _TaskViewState extends State<DesktopTaskView> {
           Expanded(
             child: windows.isEmpty
                 ? const Center(child: Text('没有打开的窗口'))
-                : Scroll.virtual(
-                    controller: _scroll,
-                    segments: [
+                : Scroll(
+                    key: _scroll,
+                    child: [
                       VirtualPadding(
                         padding: const .only(bottom: 18),
                         child: VirtualGrid.builder(

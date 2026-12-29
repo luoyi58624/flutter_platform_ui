@@ -149,7 +149,7 @@ class _SettingsAppState extends State<SettingsApp> {
   );
 
   Widget _home() {
-    return Scroll.single(
+    return Scroll(
       key: const PageStorageKey('settings-home'),
       padding: const EdgeInsets.only(top: 20, bottom: 38, left: 16, right: 16),
       child: Column(
@@ -215,7 +215,7 @@ class _SettingsAppState extends State<SettingsApp> {
                 key: PageStorageKey(model.location),
                 primary: false,
                 padding: const EdgeInsets.fromLTRB(12, 12, 12, 36),
-                children: [
+                child: [
                   Padding(
                     padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
                     child: Div(

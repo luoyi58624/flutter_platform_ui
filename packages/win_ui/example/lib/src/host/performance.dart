@@ -112,7 +112,7 @@ class const _Performance({
     child: Scroll(
       primary: false,
       padding: const .all(5),
-      children: [
+      child: <Widget>[
         for (final id in _Resource.values)
           WinListItem(
             key: ValueKey('host-resource-${id.name}'),

@@ -487,18 +487,18 @@ extension _TaskCommands on _TaskState {
         final current = apps.indexWhere((a) => a.id == _quickSelected);
         final i = (current + (key == LogicalKeyboardKey.arrowUp ? -1 : 1)).clamp(0, apps.length - 1);
         update(() => _quickSelected = apps[i].id);
-        final position = _compactScroll.position;
+        final position = _compactScroll.currentState!;
         final target = (i * 39.0).clamp(0.0, position.maxScrollExtent);
-        if (target < position.pixels || target + 39 > position.pixels + position.viewportDimension) {
-          _compactScroll.jumpTo(target);
+        if (target < position.offset || target + 39 > position.offset + position.viewportDimension) {
+          position.jumpTo(target);
         }
         return .handled;
       },
       child: WinScrollFrame(
         verticalStep: 39,
-        child: Scroll.virtual(
-          controller: _compactScroll,
-          segments: [
+        child: Scroll(
+          key: _compactScroll,
+          child: [
             VirtualPadding(
               padding: const .symmetric(vertical: 4),
               child: VirtualList.builder(

@@ -1,4 +1,4 @@
-import 'package:core_widgets/cores.dart' show ScrollDriver;
+import 'package:core_widgets/cores.dart' show ScrollState;
 import 'package:core_widgets/cores.dart' show Div, EventEngin, Scroll;
 import 'package:core_widgets/event.dart' show Event;
 import 'package:flutter/gestures.dart';
@@ -9,18 +9,17 @@ import 'package:flutter_test/flutter_test.dart';
 void register() {
   const point = Offset(80, 250);
 
-  Future<ScrollDriver> mount(WidgetTester tester, {Event? childEvent}) async {
-    final controller = ScrollDriver();
-    addTearDown(controller.dispose);
+  Future<GlobalKey<ScrollState>> mount(WidgetTester tester, {Event? childEvent}) async {
+    final controller = GlobalKey<ScrollState>();
     await tester.pumpWidget(
       EventEngin.root(
         child: Directionality(
           textDirection: .ltr,
           child: Scroll(
-            controller: controller,
+            key: controller,
             scrollBehavior: const ScrollBehavior().copyWith(overscroll: false, scrollbars: false),
             physics: .clamp,
-            children: [SizedBox(height: 1800, child: Div(event: childEvent))],
+            child: [SizedBox(height: 1800, child: Div(event: childEvent))],
           ),
         ),
       ),
@@ -53,14 +52,14 @@ void register() {
     await wheel(tester, replies, 72);
     await tester.pump();
     expect(replies, [false]);
-    expect(controller.offset, 60);
+    expect(controller.currentState!.offset, 60);
 
     final drag = await tester.startGesture(point);
     await drag.moveBy(const Offset(0, -30));
-    expect(controller.offset, 90);
+    expect(controller.currentState!.offset, 90);
     await drag.moveBy(const Offset(0, -20));
     await drag.up();
-    expect(controller.offset, 110);
+    expect(controller.currentState!.offset, 110);
     expect(routed, isEmpty);
     await tester.pumpWidget(const SizedBox.shrink());
   });
@@ -69,7 +68,7 @@ void register() {
     final controller = await mount(tester);
     final replies = <bool>[];
     await wheel(tester, replies, 3000);
-    expect(controller.offset, controller.position.maxScrollExtent);
+    expect(controller.currentState!.offset, controller.currentState!.maxScrollExtent);
     await tester.pump(const Duration(milliseconds: 499));
     await wheel(tester, replies, 20);
     await wheel(tester, replies, 20, device: 2);
@@ -77,7 +76,7 @@ void register() {
     await tester.pump(const Duration(milliseconds: 500));
     await wheel(tester, replies, 20);
     expect(replies, [false, false, true, true]);
-    expect(controller.offset, controller.position.maxScrollExtent);
+    expect(controller.currentState!.offset, controller.currentState!.maxScrollExtent);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }

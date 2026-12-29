@@ -37,6 +37,13 @@ class _RenderTimedSliver extends RenderProxySliver {
 }
 
 class _TimedBox extends RenderProxyBox with VirtualSegment {
+  @override
+  bool get lazy => (child! as VirtualSegment).lazy;
+  @override
+  int get businessCount => (child! as VirtualSegment).businessCount;
+  @override
+  set semanticBase(int value) => (child! as VirtualSegment).semanticBase = value;
+
   _TimedBox(this.work);
   final _Work work;
   @override
@@ -79,12 +86,12 @@ void main() {
         final work = _Work();
         final official = mode.startsWith('official');
         final controller = ScrollController();
-        final driver = ScrollDriver();
+        final driver = GlobalKey<ScrollState>();
         void jump(double value) {
           if (official) {
             controller.jumpTo(value);
           } else {
-            driver.jumpTo(value);
+            driver.currentState!.jumpTo(value);
           }
         }
 
@@ -119,10 +126,10 @@ void main() {
           Directionality(
             textDirection: TextDirection.ltr,
             child: !official
-                ? Scroll.virtual(
-                    controller: driver,
+                ? Scroll(
+                    key: driver,
                     scrollCacheExtent: const .pixels(250),
-                    segments: [_TimedSliver(work, child: sliver)],
+                    child: [_TimedSliver(work, child: sliver)],
                   )
                 : CustomScrollView(
                     controller: controller,
@@ -159,7 +166,6 @@ void main() {
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(Div(style: Style(width: 0, height: 0)));
         controller.dispose();
-        driver.dispose();
       }
       // 计数是稳定回归门槛；无头 debug 的墙钟结果只用于同环境对照，不冒充设备帧时间。
       for (final kind in ['list', 'grid']) {

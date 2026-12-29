@@ -1,5 +1,5 @@
 import 'package:core_widgets/cores.dart'
-    show Div, Scroll, VirtualGrid, VirtualList;
+    show Div, Scroll, ScrollState, VirtualGrid, VirtualList;
 import 'package:docs/examples/scroll/performance.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -27,7 +27,7 @@ void main() {
       final left = find.byType(native);
       final right = find.byType(Scroll);
       final flutter = t.widget<ScrollView>(left).controller!;
-      final scroll = t.widget<Scroll>(right).controller!;
+      final scroll = t.state<ScrollState>(right);
       expect(find.byType(segment), findsOneWidget);
       expect(t.getSize(left), t.getSize(right));
       expect(find.text(first).hitTestable(), findsNWidgets(2));

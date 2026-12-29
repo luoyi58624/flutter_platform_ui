@@ -49,8 +49,8 @@ class const ScrollChangesExample({super.key}) extends HookWidget {
         // #region usage
         SizedBox(
           height: 180,
-          child: Scroll.virtual(
-            segments: [
+          child: Scroll(
+            child: [
               VirtualList.builder(
                 controller: rows,
                 itemCount: notes.value.length,

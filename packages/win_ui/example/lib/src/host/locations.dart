@@ -283,7 +283,7 @@ class _HomeState extends State<_Home> {
         child: Scroll(
           primary: false,
           padding: const .fromLTRB(9, 4, 12, 10),
-          children: [
+          child: <Widget>[
             for (final group in groups.entries)
               if (group.value.isNotEmpty) _group(group.key, group.value),
           ],

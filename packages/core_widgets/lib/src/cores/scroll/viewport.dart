@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show precisionErrorTolerance, ValueListenable;
 import 'package:flutter/gestures.dart';
@@ -9,6 +8,8 @@ import 'package:flutter/services.dart' show MouseTrackerAnnotation;
 
 import '../../../flutter_widgets.dart';
 import '../selection/core/boundary.dart' show SelectionGeometryObserver, SelectionItemVisibility;
+import 'virtual/internal/segment_index.dart';
+import 'virtual/internal/render.dart' show ItemRenderBoundary;
 import 'virtual/internal/layout.dart' show VirtualConstraints, VirtualSegment;
 import 'position.dart' show ScrollHitTest, ScrollHostPosition, ScrollViewport, WheelHoverRegion;
 
@@ -16,8 +17,16 @@ export 'position.dart' show ScrollViewport;
 
 part 'box/base.dart';
 part 'box/single.dart';
-part 'box/multi.dart';
 part 'virtual/viewport.dart';
+
+/// 仅在断言模式下观察滚动候选与实际绘制，供工作量回归使用。
+class ViewportProbe {
+  static void Function(String phase)? onVisit;
+  static bool visit(String phase) {
+    onVisit?.call(phase);
+    return true;
+  }
+}
 
 /// 刷新间隙变化时只更新视口布局，不重新测量常驻项。
 abstract interface class RefreshViewport {

@@ -12,7 +12,7 @@ class const ScrollBasic({super.key}) extends StatelessWidget {
         height: 132,
         child: Scroll(
           spacing: 6,
-          children: [
+          child: <Widget>[
             for (var i = 1; i <= 12; i++)
               Div(
                 style: .new(
@@ -35,7 +35,7 @@ class const ScrollBasic({super.key}) extends StatelessWidget {
         child: Scroll(
           scrollDirection: .horizontal,
           spacing: 8,
-          children: [
+          child: <Widget>[
             for (var i = 1; i <= 12; i++)
               Div(
                 style: .new(

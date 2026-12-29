@@ -147,7 +147,7 @@ class _Rail extends StatelessWidget {
     return Div(
       style: const .new(width: width, padding: .symmetric(vertical: 3)),
       child: LayoutBuilder(
-        builder: (context, box) => Scroll.single(
+        builder: (context, box) => Scroll(
           primary: false,
           child: Div(
             style: .new(width: width, height: math.max(minHeight, box.maxHeight), alignment: .topCenter),

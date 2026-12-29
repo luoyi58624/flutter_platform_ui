@@ -111,11 +111,10 @@ void main() {
       tester.view.physicalSize = Size(320, 240);
       addTearDown(tester.view.resetDevicePixelRatio);
       addTearDown(tester.view.resetPhysicalSize);
-      final controller = ScrollDriver();
+      final controller = GlobalKey<ScrollState>();
       final count = ValueNotifier(10);
       final records = List.generate(10, _Record.new);
       final log = _Log();
-      addTearDown(controller.dispose);
       addTearDown(count.dispose);
       addTearDown(() {
         for (final record in records) {
@@ -129,10 +128,10 @@ void main() {
         ElTestApp(
           home: ValueListenableBuilder<int>(
             valueListenable: count,
-            builder: (context, value, child) => Scroll.virtual(
-              controller: controller,
+            builder: (context, value, child) => Scroll(
+              key: controller,
               scrollCacheExtent: .pixels(0),
-              segments: [
+              child: <Widget>[
                 if (masonry)
                   VirtualMasonry.recycler(
                     crossAxisCount: 1,
@@ -161,7 +160,7 @@ void main() {
       expect(original.tickerEnabled, isTrue);
       expect(tester.getSize(find.byKey(original.bodyKey)).height, 240);
 
-      controller.jumpTo(240);
+      controller.currentState!.jumpTo(240);
       await _settle(tester);
       expect(tester.takeException(), isNull);
       expect(original.mounted, isTrue);
@@ -172,7 +171,7 @@ void main() {
         find.byWidgetPredicate((widget) => masonry ? widget is VirtualMasonry : widget is VirtualList),
       );
       final beforeParkedUpdate = render.size;
-      final range = controller.position.maxScrollExtent;
+      final range = controller.currentState!.maxScrollExtent;
       final visible = log.live.singleWhere((state) => state.widget.index.value == 1);
       final visibleRect = tester.getRect(find.byKey(visible.bodyKey));
       final parkedLayouts = original.layouts;
@@ -183,13 +182,13 @@ void main() {
       expect(original.layouts, greaterThan(parkedLayouts));
       expect(tester.getSize(find.byKey(original.bodyKey, skipOffstage: false)).height, 300);
       expect(original.tickerEnabled, isFalse);
-      expect(controller.offset, 240);
+      expect(controller.currentState!.offset, 240);
       expect(render.size, beforeParkedUpdate);
-      expect(controller.position.maxScrollExtent, range);
+      expect(controller.currentState!.maxScrollExtent, range);
       expect(tester.getRect(find.byKey(visible.bodyKey)), visibleRect);
       expect(find.elText('parked update', skipOffstage: false).hitTestable(), findsNothing);
 
-      controller.jumpTo(480);
+      controller.currentState!.jumpTo(480);
       await _settle(tester);
       expect(tester.takeException(), isNull);
       final rebound = log.live.singleWhere((state) => state.widget.index.value == 2);
@@ -200,7 +199,7 @@ void main() {
       expect(rebound.tickerEnabled, isTrue);
       expect(find.elText('record 2').hitTestable(), findsOneWidget);
       expect(tester.getSize(find.byKey(rebound.bodyKey)).height, 240);
-      expect(controller.offset, 480);
+      expect(controller.currentState!.offset, 480);
       final beforeActiveUpdate = render.size.height;
 
       records[2].update(label: 'active update', height: 300);
@@ -208,8 +207,8 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(tester.getSize(find.byKey(rebound.bodyKey)).height, 300);
       expect(render.size.height, greaterThan(beforeActiveUpdate));
-      expect(controller.offset, 480);
-      controller.jumpTo(600);
+      expect(controller.currentState!.offset, 480);
+      controller.currentState!.jumpTo(600);
       await _settle(tester);
       final following = log.live.singleWhere((state) => state.widget.index.value == 3);
       expect(tester.getTopLeft(find.byKey(following.bodyKey)).dy, 180);

@@ -26,7 +26,10 @@ class ItemRenderBoundary extends RenderRepaintBoundary {
   @override
   void describeSemanticsConfiguration(SemanticsConfiguration config) {
     super.describeSemanticsConfiguration(config);
-    if (_index case final index?) config.indexInParent = index;
+    if (_index case final index?) {
+      final owner = parent;
+      config.indexInParent = index + (owner is RenderVirtualItems ? owner.semanticBase : 0);
+    }
   }
 
   bool repaintBoundary;
@@ -71,6 +74,20 @@ class RenderVirtualItems extends RenderBox
   RenderVirtualItems(this.source, VirtualLayoutSpec spec) : _spec = spec, _layout = spec.createLayout();
 
   final VirtualSource source;
+  @override
+  set semanticBase(int value) {
+    if (value == semanticBase) return;
+    super.semanticBase = value;
+    for (final index in _window) {
+      source.childAt(index)?.markNeedsSemanticsUpdate();
+    }
+  }
+
+  int? lazyCount;
+  @override
+  int get businessCount => lazyCount ?? source.childCount;
+  @override
+  bool get lazy => !source.mountsAll;
   VirtualLayoutSpec _spec;
   VirtualLayout _layout;
   // 本轮缓存窗口内的条目，升序；绘制、命中与语义都只遍历它。
@@ -162,6 +179,7 @@ class RenderVirtualItems extends RenderBox
 
   set controller(VirtualListController? value) {
     if (identical(_controller, value)) return;
+    _cancelReveal();
     final previous = _controller;
     if (previous != null && identical(previous._items, this)) previous._items = null;
     _controller = value;
@@ -204,10 +222,12 @@ class RenderVirtualItems extends RenderBox
 
   Future<bool> _revealIndex(int index, double alignment) {
     // 新请求覆盖尚未执行的旧请求，旧请求按未完成返回。
-    _reveal?.complete(false);
+    _cancelReveal();
+    final position = _position;
+    position?.stop();
     final request = _reveal = _Reveal(index, alignment);
     // 定位是一次跳转：先停下惯性、平滑滚轮等进行中的活动。
-    if (_position case final position?) position.jumpTo(position.pixels);
+    position?.cancelRowRequest = _cancelReveal;
     scheduleLayoutCallback();
     return request.completer.future;
   }
@@ -215,6 +235,7 @@ class RenderVirtualItems extends RenderBox
   void _cancelReveal() {
     _reveal?.complete(false);
     _reveal = null;
+    if (_position?.cancelRowRequest == _cancelReveal) _position?.cancelRowRequest = null;
   }
 
   void _shift(int index, int delta) {
@@ -309,6 +330,25 @@ class RenderVirtualItems extends RenderBox
       _contentDirty = false;
       _resize(0);
       _cancelReveal();
+      _notifySelectionLayout();
+      return;
+    }
+    // 紧邻视口的自然段首测一个单元以稳定短列表范围，远端段不逐一探测。
+    final probe =
+        _unmeasured &&
+        layout.usesEstimates &&
+        constraints.localPixels + 2 * constraints.viewportMainAxisExtent > 0 &&
+        constraints.localPixels < layout.total + constraints.viewportMainAxisExtent;
+    if (!source.mountsAll &&
+        !probe &&
+        _reveal == null &&
+        beforeShift == null &&
+        (constraints.remainingCacheExtent <= 0 ||
+            layout.total > 0 && constraints.localPixels >= layout.total + constraints.cache)) {
+      // 离窗时仅交还活跃槽；未经测量的自然段保留估值，不能提前构建第 0 行。
+      source.endLayout(const []);
+      _setWindow(const []);
+      _resize(layout.total);
       _notifySelectionLayout();
       return;
     }
@@ -433,13 +473,17 @@ class RenderVirtualItems extends RenderBox
         measureUnit(anchor?.$1 ?? 0);
         keepAnchor();
       }
-    } else if (anchorShifted) {
+    }
+    if (anchorShifted) {
       // 同帧增删可保持总数量和类型序列不变，先按新序号定位窗口。
       keepAnchor();
     }
 
     if (_reveal case final reveal?) {
       _reveal = null;
+      final owner = constraints.position;
+      void cancel() => reveal.complete(false);
+      owner.cancelRowRequest = cancel;
       final index = reveal.index.clamp(0, count - 1);
       measureUnit(index);
       final viewportExtent = constraints.viewportMainAxisExtent;
@@ -448,7 +492,10 @@ class RenderVirtualItems extends RenderBox
           .clamp(lowest, math.max(lowest, layout.total - viewportExtent))
           .toDouble();
       final current = constraints.localPixels;
-      SchedulerBinding.instance.addPostFrameCallback((_) => reveal.complete(attached));
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (owner.cancelRowRequest == cancel) owner.cancelRowRequest = null;
+        reveal.complete(attached && owner.alive);
+      });
       if ((target - current).abs() > precisionErrorTolerance) {
         final window = [index];
         source.endLayout(window);

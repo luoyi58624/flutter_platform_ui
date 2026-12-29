@@ -104,7 +104,7 @@ extension _Picture on _Photos {
             child: Scroll(
               primary: false,
               padding: const EdgeInsets.fromLTRB(18, 8, 14, 22),
-              children: [
+              child: [
                 for (final (label, value) in properties) ...[
                   Text(label, style: .new(color: muted, fontSize: 13)),
                   const SizedBox(height: 3),

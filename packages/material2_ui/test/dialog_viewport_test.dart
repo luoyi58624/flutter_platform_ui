@@ -80,7 +80,7 @@ void main() {
         attempts.add(false);
         return false;
       },
-      child: custom ? const Scroll.single(primary: false, child: body) : body,
+      child: custom ? const Scroll(primary: false, child: body) : body,
     );
     await tester.pumpAndSettle();
     final state = tester.state<InputState>(editor);

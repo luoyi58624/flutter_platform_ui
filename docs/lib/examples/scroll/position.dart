@@ -1,15 +1,13 @@
-import 'package:core_widgets/cores.dart' show Div, Scroll, ScrollDriver;
+import 'package:core_widgets/cores.dart' show Div, Scroll, ScrollState;
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:flutter_hooks/flutter_hooks.dart'
-    show HookWidget, useEffect, useMemoized;
+import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useMemoized;
 
 import 'action.dart';
 
 class const ScrollPositionExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
-    final driver = useMemoized(ScrollDriver.new);
-    useEffect(() => driver.dispose, [driver]);
+    final scrollKey = useMemoized(GlobalKey<ScrollState>.new);
 
     return Column(
       mainAxisSize: .min,
@@ -19,11 +17,13 @@ class const ScrollPositionExample({super.key}) extends HookWidget {
         Wrap(
           spacing: 8,
           children: [
-            Jump(label: 'Top', run: () => driver.jumpTo(0)),
+            Jump(
+              label: 'Top',
+              run: () => scrollKey.currentState?.scrollToStart(),
+            ),
             Jump(
               label: 'End',
-              run: () => driver.animateTo(
-                driver.position.maxScrollExtent,
+              run: () => scrollKey.currentState?.scrollToEnd(
                 duration: const .new(milliseconds: 400),
               ),
             ),
@@ -33,8 +33,8 @@ class const ScrollPositionExample({super.key}) extends HookWidget {
         // #region usage
         SizedBox(
           height: 160,
-          child: Scroll.single(
-            controller: driver,
+          child: Scroll(
+            key: scrollKey,
             primary: true,
             child: Div(
               style: const .new(

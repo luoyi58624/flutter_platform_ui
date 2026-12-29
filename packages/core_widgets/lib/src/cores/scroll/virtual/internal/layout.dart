@@ -27,7 +27,26 @@ final class IndexSpan(final int start, final int end) extends ListBase<int> {
 /// 区段给出整段尺寸；只有与缓存窗口相交的条目才需要挂载。
 mixin VirtualSegment on RenderBox {
   @override
-  VirtualConstraints get constraints => super.constraints as VirtualConstraints;
+  VirtualConstraints get constraints {
+    final value = super.constraints;
+    if (value is! VirtualConstraints) {
+      throw FlutterError('虚拟段需要虚拟滚动约束，请放入 Scroll 的 child: <Widget>[…]，留白请用 VirtualPadding。');
+    }
+    return value;
+  }
+
+  /// 真实业务数量不包含分隔符，也不把包装层计为新的一行。
+  int get businessCount;
+  bool get lazy;
+  int _base = 0;
+  int get semanticBase => _base;
+  set semanticBase(int value) {
+    if (_base == value) return;
+    _base = value;
+    markNeedsSemanticsUpdate();
+  }
+
+  bool get participates => businessCount != 0;
 
   /// 实测尺寸改变时，视口在本次布局内抵消锚点位移。
   double correction = 0;

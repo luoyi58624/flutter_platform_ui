@@ -64,10 +64,10 @@ extension _SelectPanel<T extends Object> on SelectState<T> {
                   child: widget.emptyText,
                 )
               : TouchActionScope(
-                  scrollController: _scroll,
-                  child: Scroll.virtual(
+                  scrollKey: _scroll,
+                  child: Scroll(
                     primary: false,
-                    controller: _scroll,
+                    key: _scroll,
                     adjust: (p, offset) {
                       if (p.isScrollingNotifier.value || !mounted || !isOpen) return offset;
                       if (_anchor case final anchor? when _alignSelection || _active == anchor.index) {
@@ -75,7 +75,7 @@ extension _SelectPanel<T extends Object> on SelectState<T> {
                       }
                       return _active < 0 ? offset : _offsetFor(p, offset);
                     },
-                    segments: [
+                    child: [
                       VirtualList.builder(
                         itemExtent: extent,
                         itemCount: options.length,

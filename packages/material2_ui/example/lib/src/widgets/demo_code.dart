@@ -259,10 +259,10 @@ class _DartBody extends StatelessWidget {
         ),
       ),
     );
-    return Scroll.single(
+    return Scroll(
       primary: false,
       padding: const EdgeInsets.all(12),
-      child: wrap ? text : Scroll.single(primary: false, scrollDirection: .horizontal, child: text),
+      child: wrap ? text : Scroll(primary: false, scrollDirection: .horizontal, child: text),
     );
   }
 }

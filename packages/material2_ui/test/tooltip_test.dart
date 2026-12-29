@@ -318,9 +318,8 @@ void main() {
   testWidgets('长按提示在缩放的 RTL 横纵视口间滚动，同帧隐藏与恢复，离屏不重置计时', (tester) async {
     final key = GlobalKey<PopupState>();
     final x = ScrollController();
-    final y = ScrollDriver();
+    final y = GlobalKey<ScrollState>();
     addTearDown(x.dispose);
-    addTearDown(y.dispose);
     final target = M2Tooltip(
       popupKey: key,
       message: '分享链接',
@@ -344,8 +343,8 @@ void main() {
           child: SizedBox(
             width: 180,
             height: 144,
-            child: Scroll.single(
-              controller: y,
+            child: Scroll(
+              key: y,
               child: Column(
                 children: [
                   SizedBox(height: 52),
@@ -368,21 +367,21 @@ void main() {
     x.jumpTo(210);
     await tester.pump();
     expect(bubble, findsNothing);
-    y.jumpTo(160);
+    y.currentState!.jumpTo(160);
     await tester.pump();
     x.jumpTo(0);
     await tester.pump();
     expect(bubble, findsNothing, reason: '内层目标已回到水平范围，外层仍然裁剪');
-    y.jumpTo(0);
+    y.currentState!.jumpTo(0);
     await tester.pump();
     expect(bubble, findsOneWidget);
     expect(key.currentState!.geometry, first);
 
-    y.jumpTo(160);
+    y.currentState!.jumpTo(160);
     await tester.pump();
     await tester.pump(Duration(seconds: 3));
     await tester.pumpAndSettle();
-    y.jumpTo(0);
+    y.currentState!.jumpTo(0);
     await tester.pumpAndSettle();
     expect(key.currentState!.isOpen, isFalse);
     expect(bubble, findsNothing);

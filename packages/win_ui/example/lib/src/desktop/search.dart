@@ -39,7 +39,7 @@ class _SearchState extends State<DesktopSearch> {
   late DesktopSession session;
   final _field = GlobalKey<InputState>();
   final _focus = FocusNode(debugLabel: 'Windows 搜索');
-  final _scroll = ScrollDriver();
+  final _scroll = GlobalKey<ScrollState>();
   String? _query;
   _Filter _filter = .all;
   int _current = 0;
@@ -62,7 +62,6 @@ class _SearchState extends State<DesktopSearch> {
   @override
   void dispose() {
     _focus.dispose();
-    _scroll.dispose();
     super.dispose();
   }
 
@@ -109,7 +108,7 @@ class _SearchState extends State<DesktopSearch> {
       _query = query ?? _query;
       _filter = filter ?? _filter;
     });
-    if (_scroll.attached) _scroll.jumpTo(0);
+    _scroll.currentState?.jumpTo(0);
   }
 
   KeyEventResult _navigate(FocusNode _, KeyEvent e) {
@@ -121,12 +120,12 @@ class _SearchState extends State<DesktopSearch> {
     if (_results.isEmpty) return .ignored;
     if (e.logicalKey == LogicalKeyboardKey.arrowUp || e.logicalKey == LogicalKeyboardKey.arrowDown) {
       setState(() => _current = (_current + (e.logicalKey == LogicalKeyboardKey.arrowDown ? 1 : -1)) % _results.length);
-      if (_scroll.attached) {
-        final view = _scroll.position;
+      if (_scroll.currentState != null) {
+        final view = _scroll.currentState!;
         final top = _current * 56.0;
         final bottom = top + 56;
-        if (top < view.pixels || bottom > view.pixels + view.viewportDimension) {
-          _scroll.jumpTo((top < view.pixels ? top : bottom - view.viewportDimension).clamp(0, view.maxScrollExtent));
+        if (top < view.offset || bottom > view.offset + view.viewportDimension) {
+          view.jumpTo((top < view.offset ? top : bottom - view.viewportDimension).clamp(0, view.maxScrollExtent));
         }
       }
       return .handled;
@@ -198,7 +197,7 @@ class _SearchState extends State<DesktopSearch> {
     );
     return Div(
       style: .new(bgColor: p.shellInk.withValues(alpha: .06)),
-      child: Scroll.single(
+      child: Scroll(
         padding: const EdgeInsets.symmetric(vertical: 28),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -313,9 +312,9 @@ class _SearchState extends State<DesktopSearch> {
                           Expanded(
                             child: _results.isEmpty
                                 ? const Padding(padding: EdgeInsets.all(16), child: Text('没有找到匹配的结果。'))
-                                : Scroll.virtual(
-                                    controller: _scroll,
-                                    segments: [
+                                : Scroll(
+                                    key: _scroll,
+                                    child: [
                                       VirtualList.builder(
                                         itemCount: _results.length,
                                         itemExtent: 56,

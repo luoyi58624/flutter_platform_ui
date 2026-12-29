@@ -10,9 +10,9 @@ class const ScrollTiles({super.key}) extends StatelessWidget {
     const ['Grid', 'Masonry'],
     (mode) => SizedBox(
       height: 210,
-      child: Scroll.virtual(
+      child: Scroll(
         key: ValueKey(mode),
-        segments: [
+        child: <Widget>[
           if (mode == 0)
             // #region grid
             VirtualGrid.builder(

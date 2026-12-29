@@ -1,14 +1,18 @@
 part of 'tabs.dart';
 
 /// 内容条。空间够用时只显示内容，溢出后提供翻页按钮，并支持鼠标滚轮、
-/// 触摸拖动以及通过 [controller] 定位。子级自行决定主轴长度（如最小尺寸的 Row 或 Column）。
+/// 触摸拖动以及通过 [scrollKey] 定位。子级自行决定主轴长度（如最小尺寸的 Row 或 Column）。
 ///
 /// [label] 用于辅助功能描述，例如“向后滚动桌面”。[foreground] 可匹配浮层的前景色。
 class const WinScrollStrip({
   super.key,
   required final Widget child,
   final Axis axis = Axis.horizontal,
-  final ScrollDriver? controller,
+
+  /// 需要从外部显露条目时传入内部单轴视口的状态键。
+  final GlobalKey<ScrollState>? scrollKey,
+  final bool keepOffset = true,
+  final VoidCallback? onDimensions,
   final String label = '内容',
   final Color? foreground,
 }) extends StatelessWidget {
@@ -20,7 +24,8 @@ class const WinScrollStrip({
     flat: true,
     label: label,
     foreground: foreground,
-    strip: Scroll.single(controller: controller, scrollDirection: axis, primary: false, child: child),
+    onDimensions: onDimensions,
+    strip: Scroll(key: scrollKey, keepOffset: keepOffset, scrollDirection: axis, primary: false, child: child),
   );
 }
 
@@ -29,6 +34,7 @@ class const _OverflowStrip({
   super.key,
   final Axis axis = Axis.horizontal,
   required final Widget strip,
+  final VoidCallback? onDimensions,
   required final double height,
   final bool flat = false,
   final String? label,
@@ -47,6 +53,7 @@ class _OverflowStripState extends State<_OverflowStrip> {
 
   void _metrics(ScrollHostPosition metrics) {
     if (metrics.axis != widget.axis) return;
+    widget.onDimensions?.call();
     final reserved = _position == null ? 0.0 : _reserved;
     final overflow = metrics.maxScrollExtent - metrics.minScrollExtent;
     final next = overflow > reserved + .01 && metrics.viewportDimension + reserved >= _reserved + 30 ? metrics : null;

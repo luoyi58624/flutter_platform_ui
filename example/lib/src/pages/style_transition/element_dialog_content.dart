@@ -46,7 +46,7 @@ class _ElementDialogContent extends StatelessWidget {
       fontSize: 15,
       lineHeight: 1.4,
     ),
-    child: Scroll.single(
+    child: Scroll(
       child: Column(
         crossAxisAlignment: .stretch,
         spacing: 16,

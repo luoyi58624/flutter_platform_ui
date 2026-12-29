@@ -82,12 +82,14 @@ class ScrollCase {
   final Scene scene;
   final int count;
   late final _flutter = ScrollController(keepScrollOffset: false);
-  late final _core = core.ScrollDriver(keepOffset: false);
+  late final _core = GlobalKey<core.ScrollState>();
 
-  bool get attached => scene.flutter ? _flutter.hasClients : _core.attached;
-  double get offset => scene.flutter ? _flutter.offset : _core.offset;
-  double get viewport => scene.flutter ? _flutter.position.viewportDimension : _core.position.viewportDimension;
-  void dispose() => scene.flutter ? _flutter.dispose() : _core.dispose();
+  bool get attached => scene.flutter ? _flutter.hasClients : _core.currentState != null;
+  double get offset => scene.flutter ? _flutter.offset : _core.currentState!.offset;
+  double get viewport => scene.flutter ? _flutter.position.viewportDimension : _core.currentState!.viewportDimension;
+  void dispose() {
+    if (scene.flutter) _flutter.dispose();
+  }
 
   int builds = 0, layouts = 0, mounts = 0, live = 0, types = 0, slots = 0;
   int layoutUs = 0, paintUs = 0;
@@ -178,13 +180,14 @@ class ScrollCase {
                 scrollCacheExtent: const .pixels(250),
                 slivers: [timed],
               )
-            : core.Scroll.virtual(
-                controller: _core,
+            : core.Scroll(
+                keepOffset: false,
+                key: _core,
                 dragStartBehavior: .down,
                 physics: .clamp,
                 scrollbar: const core.NoScrollbar(),
                 scrollCacheExtent: const .pixels(250),
-                segments: [timed],
+                child: [timed],
               ),
       ),
     );
@@ -237,6 +240,13 @@ class _RenderSegment extends RenderProxySliver with _Timed {
 }
 
 class _RenderCoreSegment extends RenderProxyBox with VirtualSegment, _Timed {
+  @override
+  bool get lazy => (child! as VirtualSegment).lazy;
+  @override
+  int get businessCount => (child! as VirtualSegment).businessCount;
+  @override
+  set semanticBase(int value) => (child! as VirtualSegment).semanticBase = value;
+
   _RenderCoreSegment(this.run);
   @override
   bool canPan(double delta) => (child! as VirtualSegment).canPan(delta);

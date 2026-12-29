@@ -241,8 +241,7 @@ void main() {
   testWidgets('TAP-B11: Scroll 内按住后起滑，移回子按钮不得复燃变体也不得 tap', (tester) async {
     var taps = 0;
     var cancels = 0;
-    final controller = ScrollDriver();
-    addTearDown(controller.dispose);
+    final controller = GlobalKey<ScrollState>();
 
     await tester.pumpWidget(
       shell(
@@ -250,8 +249,8 @@ void main() {
           width: 200,
           height: 400,
           child: Scroll(
-            controller: controller,
-            children: [
+            key: controller,
+            child: [
               Column(
                 children: [
                   for (var i = 0; i < 30; i++)
@@ -287,7 +286,7 @@ void main() {
     await tester.pump();
     await g.moveBy(const Offset(0, -60));
     await tester.pump();
-    expect(controller.offset, greaterThan(0), reason: '确认滚动真的动了');
+    expect(controller.currentState!.offset, greaterThan(0), reason: '确认滚动真的动了');
     expect(bg(), const Color(0xFFFF0000), reason: '内容被搬走 → 按压态必须熄灭');
     expect(cancels, 1);
 
@@ -412,8 +411,7 @@ void main() {
 
   testWidgets('TAP-B15: 长距离滚动全程跟手，不得出现停顿帧', (tester) async {
     // 漂移判据跑在每个 move 上，必须证明它不会掐断滚动本身。
-    final controller = ScrollDriver();
-    addTearDown(controller.dispose);
+    final controller = GlobalKey<ScrollState>();
 
     await tester.pumpWidget(
       shell(
@@ -423,8 +421,8 @@ void main() {
             width: 200,
             height: 400,
             child: Scroll(
-              controller: controller,
-              children: [
+              key: controller,
+              child: [
                 for (var i = 0; i < 60; i++)
                   Div(
                     style: const Style(width: 200, height: 100, bgColor: Color(0xFF884422)),
@@ -445,7 +443,7 @@ void main() {
     for (var i = 0; i < 20; i++) {
       await g.moveBy(const Offset(0, -20));
       await tester.pump();
-      offsets.add(controller.offset);
+      offsets.add(controller.currentState!.offset);
     }
     await g.up();
     await tester.pump();
@@ -494,8 +492,7 @@ void main() {
 
   testWidgets('TAP-B7: 滚动容器里的子项——滚动后抬手不得误触发 tap', (tester) async {
     var taps = 0;
-    final controller = ScrollDriver();
-    addTearDown(controller.dispose);
+    final controller = GlobalKey<ScrollState>();
 
     await tester.pumpWidget(
       shell(
@@ -505,8 +502,8 @@ void main() {
             width: 200,
             height: 300,
             child: Scroll(
-              controller: controller,
-              children: List<Widget>.generate(
+              key: controller,
+              child: List<Widget>.generate(
                 40,
                 // 子项做得很高：滚动位移全程都落在同一个子项盒内，
                 // 距离口径的"移动即取消"帮不上忙，只能靠 drag 接受取消。
@@ -531,14 +528,13 @@ void main() {
     await g.up();
     await tester.pumpAndSettle();
 
-    expect(controller.offset, greaterThan(0), reason: '确认这一手势真的滚动了');
+    expect(controller.currentState!.offset, greaterThan(0), reason: '确认这一手势真的滚动了');
     expect(taps, 0, reason: '滚动接受拖拽后必须取消子项 tap 候选');
   });
 
   testWidgets('TAP-B8: 滚动容器里的子项——原地轻点仍触发 tap', (tester) async {
     var taps = 0;
-    final controller = ScrollDriver();
-    addTearDown(controller.dispose);
+    final controller = GlobalKey<ScrollState>();
 
     await tester.pumpWidget(
       shell(
@@ -548,8 +544,8 @@ void main() {
             width: 200,
             height: 300,
             child: Scroll(
-              controller: controller,
-              children: List<Widget>.generate(
+              key: controller,
+              child: List<Widget>.generate(
                 40,
                 (i) => Div(
                   key: ValueKey('item-$i'),

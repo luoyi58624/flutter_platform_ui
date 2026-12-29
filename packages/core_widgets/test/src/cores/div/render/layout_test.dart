@@ -857,7 +857,7 @@ void main() {
             home: TestFrame(
               child: Scroll(
                 scrollDirection: Axis.horizontal,
-                children: [
+                child: [
                   const Div(
                     key: ValueKey('target'),
                     style: Style(width: '50%', height: 40),

@@ -19,9 +19,7 @@ abstract class _BoxViewport extends MultiChildRenderObjectWidget {
   final HitTestBehavior hitTestBehavior;
 }
 
-class _ItemData extends ContainerBoxParentData<RenderBox> {
-  int index = 0;
-}
+class _ItemData extends ContainerBoxParentData<RenderBox> {}
 
 /// 共用滚动范围、刷新间隙、裁剪和定位。具体视口只负责正文的测量和访问。
 abstract class _RenderBoxViewport<T extends _BoxViewport> extends RenderBox
@@ -146,6 +144,8 @@ abstract class _RenderBoxViewport<T extends _BoxViewport> extends RenderBox
 
   void _paintBody(PaintingContext context, Offset offset);
 
+  int? get _businessCount => position.semanticChildCount;
+
   @override
   void describeSemanticsConfiguration(SemanticsConfiguration config) {
     super.describeSemanticsConfiguration(config);
@@ -157,7 +157,7 @@ abstract class _RenderBoxViewport<T extends _BoxViewport> extends RenderBox
       ..scrollPosition = p.pixels
       ..scrollExtentMin = p.minScrollExtent
       ..scrollExtentMax = p.maxScrollExtent
-      ..scrollChildCount = p.semanticChildCount;
+      ..scrollChildCount = _businessCount;
     if (!p.acceptsInput) return;
     void step(double delta) => p.animateTo(
       p.pixels + delta * p.viewportDimension * .8,

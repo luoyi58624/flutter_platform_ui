@@ -78,12 +78,11 @@ void main() {
   testWidgets('长按后的正文可独立拖读，按住不会超时，松开重新计时且父滚动区不漂移', (t) async {
     viewport(t);
     final tip = GlobalKey<PopupState>();
-    final outer = ScrollDriver();
-    addTearDown(outer.dispose);
+    final outer = GlobalKey<ScrollState>();
     await t.pumpWidget(
       M2TestHost.build(
-        Scroll.single(
-          controller: outer,
+        Scroll(
+          key: outer,
           child: Column(
             children: [
               const SizedBox(height: 160),
@@ -111,7 +110,7 @@ void main() {
     await t.pump(const Duration(seconds: 3));
     expect(tip.currentState!.isOpen, isTrue);
     expect(position(t).pixels, greaterThan(0));
-    expect(outer.offset, 0);
+    expect(outer.currentState!.offset, 0);
     await finger.up();
     await t.pump(const Duration(milliseconds: 2999));
     expect(tip.currentState!.isOpen, isTrue);

@@ -22,7 +22,7 @@ class _TerminalState extends State<TerminalApp> {
   final _focus = FocusNode(debugLabel: '命令行');
   final _input = GlobalKey<InputState>();
   final _selection = SelectionController();
-  final _scroll = ScrollDriver();
+  final _scroll = GlobalKey<ScrollState>();
   static const _colors = [
     0xff0c0c0c,
     0xff0037da,
@@ -58,7 +58,6 @@ class _TerminalState extends State<TerminalApp> {
     model.fs.removeListener(_folderChanged);
     _focus.dispose();
     _selection.dispose();
-    _scroll.dispose();
     super.dispose();
   }
 
@@ -66,7 +65,7 @@ class _TerminalState extends State<TerminalApp> {
   void _afterCommand() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || widget.task.window.closed) return;
-      if (_scroll.attached) _scroll.jumpTo(_scroll.position.maxScrollExtent);
+      _scroll.currentState?.scrollToEnd();
       if (widget.task.window.active) _focus.requestFocus();
     });
   }
@@ -132,33 +131,35 @@ class _TerminalState extends State<TerminalApp> {
           child: WinScrollFrame(
             fixedTracks: const {Axis.vertical},
             verticalStep: 20,
-            child: Scroll.single(
+            child: KeyedSubtree(
               key: const ValueKey('terminal-viewport'),
-              primary: false,
-              controller: _scroll,
-              padding: const EdgeInsets.fromLTRB(4, 1, 4, 3),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (output.isNotEmpty)
-                    WinTextBlock(
-                      output,
-                      controller: _selection,
-                      contextMenuEnabled: false,
-                      style: .new(fontSize: 16, lineHeight: 1.25, color: ink),
+              child: Scroll(
+                primary: false,
+                key: _scroll,
+                padding: const .fromLTRB(4, 1, 4, 3),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (output.isNotEmpty)
+                      WinTextBlock(
+                        output,
+                        controller: _selection,
+                        contextMenuEnabled: false,
+                        style: .new(fontSize: 16, lineHeight: 1.25, color: ink),
+                      ),
+                    WinCommandLine(
+                      key: _input,
+                      prompt: model.prompt,
+                      color: ink,
+                      autofocus: true,
+                      focusNode: _focus,
+                      maxLength: 2048,
+                      onCommand: _send,
+                      onInterrupt: (line) => _send(line, interrupt: true),
+                      complete: model.complete,
                     ),
-                  WinCommandLine(
-                    key: _input,
-                    prompt: model.prompt,
-                    color: ink,
-                    autofocus: true,
-                    focusNode: _focus,
-                    maxLength: 2048,
-                    onCommand: _send,
-                    onInterrupt: (line) => _send(line, interrupt: true),
-                    complete: model.complete,
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

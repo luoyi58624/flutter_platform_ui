@@ -114,12 +114,14 @@ abstract class LazyItems extends RenderObjectWidget {
   VirtualLayoutSpec get spec => items.spec;
 
   @override
-  RenderVirtualItems createRenderObject(BuildContext context) =>
-      RenderVirtualItems(context as VirtualSource, spec)..controller = items.controller;
+  RenderVirtualItems createRenderObject(BuildContext context) => RenderVirtualItems(context as VirtualSource, spec)
+    ..lazyCount = items.itemCount
+    ..controller = items.controller;
 
   @override
   void updateRenderObject(BuildContext context, RenderVirtualItems renderObject) {
     renderObject
+      ..lazyCount = items.itemCount
       ..controller = items.controller
       ..spec = spec
       ..scheduleLayoutCallback();

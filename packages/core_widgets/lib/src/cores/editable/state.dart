@@ -1262,15 +1262,32 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
     );
     final cache = ScrollCacheExtent.pixels(cacheExtent);
     final Widget scroll = softWrap
-        ? Scroll.virtual(
-            controller: _vertical,
-            // 外层负责整个编辑区域的滚动条。
-            scrollbar: const NoScrollbar(),
-            physics: scrollPhysics,
-            scrollCacheExtent: cache,
-            shrinkWrap: config.inlineRules.isNotEmpty,
-            viewportDecorator: decorateViewport,
-            segments: [lines],
+        ? Builder(
+            builder: (context) {
+              // 折行和双轴模式共用编辑器持有的纵轴；外层统一绘制滚动条。
+              final components = ComponentProvider.of(context);
+              final behavior = ScrollConfiguration.of(context);
+              return ScrollHost(
+                driver: _vertical,
+                behavior: behavior,
+                direction: .down,
+                physics: scrollPhysics ?? components.scrollPhysics(behavior.getPlatform(context)),
+                builder: (context, position, _, devices, key) {
+                  final viewport = VirtualViewport(
+                    axisDirection: .down,
+                    offset: position,
+                    dragDevices: devices,
+                    scrollCacheExtent: cache,
+                    shrinkWrap: config.inlineRules.isNotEmpty,
+                    segments: [lines],
+                  );
+                  return position.decorateOverscroll(
+                    components.overscrollBuilder,
+                    KeyedSubtree(key: key, child: decorateViewport(context, viewport)),
+                  );
+                },
+              );
+            },
           )
         : TwoAxisScroll.virtual(
             horizontalController: _horizontal,

@@ -132,19 +132,18 @@ void main() {
   for (final reverse in [false, true]) {
     testWidgets('横向框选 reverse=$reverse 随自动滚动延伸', (tester) async {
       final selection = BoxSelectionController();
-      final scroll = ScrollDriver();
+      final scroll = GlobalKey<ScrollState>();
       addTearDown(selection.dispose);
-      addTearDown(scroll.dispose);
       await tester.pumpWidget(
         _host(
           BoxSelection(
             controller: selection,
-            child: Scroll.virtual(
-              controller: scroll,
+            child: Scroll(
+              key: scroll,
               scrollDirection: .horizontal,
               reverse: reverse,
               scrollCacheExtent: .pixels(0),
-              segments: [
+              child: [
                 VirtualList.builder(
                   itemCount: 1000,
                   itemBuilder: (_, i) => BoxSelectable(value: i, style: Style(width: 40, height: 100)),
@@ -162,7 +161,7 @@ void main() {
       for (var i = 0; i < 12; i++) {
         await tester.pump(Duration(milliseconds: 16));
       }
-      expect(scroll.offset, greaterThan(200));
+      expect(scroll.currentState!.offset, greaterThan(200));
       expect(selection.selectedCount, greaterThan(10));
       // 官方 reverse 让 0 号贴在起始的右缘，按下点正落在 0 号。
       expect(selection.isSelected(0), isTrue);
@@ -172,18 +171,17 @@ void main() {
 
   testWidgets('十万虚拟对象全选只取可见项，不包含缓存且不额外调用 builder', (tester) async {
     final controller = BoxSelectionController();
-    final scroll = ScrollDriver();
+    final scroll = GlobalKey<ScrollState>();
     addTearDown(controller.dispose);
-    addTearDown(scroll.dispose);
     var builds = 0;
     await tester.pumpWidget(
       _host(
         BoxSelection(
           controller: controller,
-          child: Scroll.virtual(
-            controller: scroll,
+          child: Scroll(
+            key: scroll,
             scrollCacheExtent: .pixels(800),
-            segments: [
+            child: [
               VirtualList.builder(
                 itemCount: 100000,
                 itemBuilder: (_, i) {
@@ -202,7 +200,7 @@ void main() {
     await tester.pump();
     expect(controller.selectedValues, {0, 1, 2, 3, 4, 5});
     expect(builds, initialBuilds);
-    scroll.jumpTo(4000);
+    scroll.currentState!.jumpTo(4000);
     await tester.pumpAndSettle();
     final scrolledBuilds = builds;
     controller.clear();
@@ -214,18 +212,17 @@ void main() {
 
   testWidgets('虚拟拖选滚动新挂载项首次绘制就选中，释放指针立即停滚', (tester) async {
     final controller = BoxSelectionController();
-    final scroll = ScrollDriver();
+    final scroll = GlobalKey<ScrollState>();
     addTearDown(controller.dispose);
-    addTearDown(scroll.dispose);
     final painted = <int, bool>{};
     await tester.pumpWidget(
       _host(
         BoxSelection(
           controller: controller,
-          child: Scroll.virtual(
-            controller: scroll,
+          child: Scroll(
+            key: scroll,
             scrollCacheExtent: .pixels(0),
-            segments: [
+            child: [
               VirtualList.builder(
                 itemCount: 10000,
                 itemBuilder: (_, i) => BoxSelectable(
@@ -249,18 +246,18 @@ void main() {
     for (var frame = 0; frame < 12; frame++) {
       painted.clear();
       await tester.pump(Duration(milliseconds: 16));
-      final first = (scroll.offset / 40).floor();
-      final last = ((scroll.offset + 238) / 40).floor();
+      final first = (scroll.currentState!.offset / 40).floor();
+      final last = ((scroll.currentState!.offset + 238) / 40).floor();
       for (var i = first; i <= last; i++) {
-        expect(controller.isSelected(i), isTrue, reason: '第 $frame 帧，第 $i 项，滚动 ${scroll.offset}');
+        expect(controller.isSelected(i), isTrue, reason: '第 $frame 帧，第 $i 项，滚动 ${scroll.currentState!.offset}');
         if (painted.containsKey(i)) expect(painted[i], isTrue, reason: '新项不能先绘制未选中状态');
       }
     }
-    expect(scroll.offset, greaterThan(240));
+    expect(scroll.currentState!.offset, greaterThan(240));
     await mouse.up();
-    final stopped = scroll.offset;
+    final stopped = scroll.currentState!.offset;
     await tester.pump(Duration(milliseconds: 80));
-    expect(scroll.offset, stopped);
+    expect(scroll.currentState!.offset, stopped);
   });
 
   testWidgets('尺寸样式改变排布后同次拖选不抖动，下次拖动使用新布局', (tester) async {

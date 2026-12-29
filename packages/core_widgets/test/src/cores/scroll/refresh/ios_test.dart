@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  Widget shell({required ScrollDriver controller, required Future<void> Function() onRefresh}) {
+  Widget shell({required GlobalKey<ScrollState> controller, required Future<void> Function() onRefresh}) {
     return Directionality(
       textDirection: .ltr,
       child: Div(
@@ -14,11 +14,11 @@ void main() {
         child: SizedBox(
           width: 300,
           height: 400,
-          child: Scroll.virtual(
-            controller: controller,
+          child: Scroll(
+            key: controller,
             onRefresh: onRefresh,
             refresher: IosRefresher(triggerExtent: 100),
-            segments: [
+            child: [
               VirtualList(
                 children: [
                   for (var i = 0; i < 40; i++)
@@ -35,8 +35,7 @@ void main() {
   Finder spinnerFinder() => find.byWidgetPredicate((widget) => widget.runtimeType.toString() == '_IosRefreshSpinner');
 
   testWidgets('armed 即起转但不触发，松手才触发', (tester) async {
-    final controller = ScrollDriver();
-    addTearDown(controller.dispose);
+    final controller = GlobalKey<ScrollState>();
     var refreshCount = 0;
     await tester.pumpWidget(shell(controller: controller, onRefresh: () async => refreshCount++));
     await tester.pump();
@@ -59,8 +58,7 @@ void main() {
   }, variant: TargetPlatformVariant.only(.iOS));
 
   testWidgets('armed 后拉回阈值内再松手：不触发（刷新承诺可撤销）', (tester) async {
-    final controller = ScrollDriver();
-    addTearDown(controller.dispose);
+    final controller = GlobalKey<ScrollState>();
     var refreshCount = 0;
     await tester.pumpWidget(shell(controller: controller, onRefresh: () async => refreshCount++));
     await tester.pump();
@@ -82,8 +80,7 @@ void main() {
   }, variant: TargetPlatformVariant.only(.iOS));
 
   testWidgets('停靠：刷新期内容落在指示器下方（60px 间隙），完成后送回 0', (tester) async {
-    final controller = ScrollDriver();
-    addTearDown(controller.dispose);
+    final controller = GlobalKey<ScrollState>();
     late void Function() completeRefresh;
     await tester.pumpWidget(
       shell(
@@ -109,7 +106,7 @@ void main() {
     for (var i = 0; i < 80; i++) {
       await tester.pump(const .new(milliseconds: 16));
     }
-    expect(controller.position.pixels, 0.0, reason: '刷新间隙由 Sliver 占位，滚动位置留在边界内');
+    expect(controller.currentState!.position.pixels, 0.0, reason: '刷新间隙由 Sliver 占位，滚动位置留在边界内');
     expect(
       tester.getTopLeft(find.byKey(const ValueKey('ios-refresh-row-0'))).dy,
       closeTo(60.0, 1.0),
@@ -124,7 +121,7 @@ void main() {
     for (var i = 0; i < 80; i++) {
       await tester.pump(const .new(milliseconds: 16));
     }
-    expect(controller.position.pixels, closeTo(0.0, 0.1));
+    expect(controller.currentState!.position.pixels, closeTo(0.0, 0.1));
     expect(spinnerFinder(), findsNothing);
   }, variant: TargetPlatformVariant.only(.iOS));
 
@@ -138,8 +135,7 @@ void main() {
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null);
     });
 
-    final controller = ScrollDriver();
-    addTearDown(controller.dispose);
+    final controller = GlobalKey<ScrollState>();
     await tester.pumpWidget(shell(controller: controller, onRefresh: () async {}));
     await tester.pump();
 
@@ -162,8 +158,7 @@ void main() {
   }, variant: TargetPlatformVariant.only(.iOS));
 
   testWidgets('指示器钉在间隙顶部 16px（官方 margin），直径 28', (tester) async {
-    final controller = ScrollDriver();
-    addTearDown(controller.dispose);
+    final controller = GlobalKey<ScrollState>();
     await tester.pumpWidget(shell(controller: controller, onRefresh: () async {}));
     await tester.pump();
 
@@ -180,8 +175,7 @@ void main() {
   }, variant: TargetPlatformVariant.only(.iOS));
 
   testWidgets('finishing 首帧不突缩：满尺寸连续缩小（官方 radius×progress 突缩不跟随）', (tester) async {
-    final controller = ScrollDriver();
-    addTearDown(controller.dispose);
+    final controller = GlobalKey<ScrollState>();
     late void Function() completeRefresh;
     await tester.pumpWidget(
       shell(

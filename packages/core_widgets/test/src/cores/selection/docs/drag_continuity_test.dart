@@ -17,7 +17,7 @@ List<String> _paragraphs(int count) => [
   ],
 ];
 
-Widget _host(SelectionController selection, List<String> paragraphs, {ScrollDriver? scroll}) => ElTestApp(
+Widget _host(SelectionController selection, List<String> paragraphs, {GlobalKey<ScrollState>? scroll}) => ElTestApp(
   home: Div(
     style: Style(alignment: Alignment.topLeft),
     child: Div(
@@ -25,8 +25,8 @@ Widget _host(SelectionController selection, List<String> paragraphs, {ScrollDriv
       child: DocsSelection(
         controller: selection,
         child: Scroll(
-          controller: scroll,
-          children: [
+          key: scroll,
+          child: [
             Div(
               style: Style(padding: const EdgeInsets.all(32)),
               child: Column(
@@ -139,12 +139,11 @@ void main() {
     testWidgets('全量文档底部拖选时滚动并反向，固定锚点与中间正文不丢失 wheel=$wheel', (tester) async {
       final paragraphs = _paragraphs(80);
       final selection = SelectionController();
-      final scroll = ScrollDriver();
+      final scroll = GlobalKey<ScrollState>();
       addTearDown(selection.dispose);
-      addTearDown(scroll.dispose);
       await tester.pumpWidget(_host(selection, paragraphs, scroll: scroll));
       await tester.pumpAndSettle();
-      scroll.jumpTo(scroll.position.maxScrollExtent);
+      scroll.currentState!.jumpTo(scroll.currentState!.maxScrollExtent);
       await tester.pumpAndSettle();
       final participants = _participants(tester, paragraphs);
       const anchor = (155, 8);
@@ -153,7 +152,7 @@ void main() {
         kind: PointerDeviceKind.mouse,
       );
       await tester.pump();
-      final bottom = scroll.offset;
+      final bottom = scroll.currentState!.offset;
       for (final step in [
         (0.0, (151, 30)),
         (0.0, (159, 20)),
@@ -166,12 +165,15 @@ void main() {
         final target = bottom + step.$1;
         if (wheel) {
           await tester.sendEventToBinding(
-            PointerScrollEvent(position: const Offset(200, 280), scrollDelta: Offset(0, target - scroll.offset)),
+            PointerScrollEvent(
+              position: const Offset(200, 280),
+              scrollDelta: Offset(0, target - scroll.currentState!.offset),
+            ),
           );
           await tester.pumpAndSettle();
-          expect(scroll.offset, closeTo(target, 1), reason: '滚轮必须实际把视口滚到测试位置');
+          expect(scroll.currentState!.offset, closeTo(target, 1), reason: '滚轮必须实际把视口滚到测试位置');
         } else {
-          scroll.jumpTo(target);
+          scroll.currentState!.jumpTo(target);
           await tester.pump();
         }
         final focus = _point(participants[step.$2.$1], step.$2.$2);
@@ -212,12 +214,11 @@ void main() {
   testWidgets('全量文档向上自动滚动时，每一帧都保留原锚点并完整选中经过的正文', (tester) async {
     final paragraphs = _paragraphs(80);
     final selection = SelectionController();
-    final scroll = ScrollDriver();
+    final scroll = GlobalKey<ScrollState>();
     addTearDown(selection.dispose);
-    addTearDown(scroll.dispose);
     await tester.pumpWidget(_host(selection, paragraphs, scroll: scroll));
     await tester.pumpAndSettle();
-    scroll.jumpTo(scroll.position.maxScrollExtent);
+    scroll.currentState!.jumpTo(scroll.currentState!.maxScrollExtent);
     await tester.pumpAndSettle();
     final participants = _participants(tester, paragraphs);
     const anchor = (155, 8);
@@ -227,7 +228,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 16));
     _expectEndpoints(selection, participants, anchor, (159, 20), reason: '先向下拖选');
     await mouse.moveTo(const Offset(140, 5));
-    final before = scroll.offset;
+    final before = scroll.currentState!.offset;
     for (var frame = 0; frame < 120; frame++) {
       await tester.pump(const Duration(milliseconds: 16));
       _expectContinuous(selection, participants, reason: '自动滚动第 $frame 帧');
@@ -237,7 +238,7 @@ void main() {
         expect(range == null || range.isCollapsed, isTrue, reason: '向上反选后不能残留锚点下方的正文 $i');
       }
     }
-    expect(scroll.offset, lessThan(before), reason: '该路径必须实际触发向上自动滚动');
+    expect(scroll.currentState!.offset, lessThan(before), reason: '该路径必须实际触发向上自动滚动');
     await mouse.up();
     await mouse.removePointer();
     await tester.pump();

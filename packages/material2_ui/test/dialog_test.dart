@@ -80,7 +80,7 @@ void main() {
     Navigator.of(context).pop();
     await tester.pumpAndSettle();
     await result;
-    final custom = Scroll.single(primary: false, padding: EdgeInsets.all(3), child: SizedBox(height: 60));
+    final custom = Scroll(primary: false, padding: .all(3), child: SizedBox(height: 60));
     final second = M2Dialog.show<void>(context, builder: (_) => M2Dialog(child: custom));
     await tester.pumpAndSettle();
     expect(find.descendant(of: dialog, matching: find.byType(Scroll)), findsOneWidget);

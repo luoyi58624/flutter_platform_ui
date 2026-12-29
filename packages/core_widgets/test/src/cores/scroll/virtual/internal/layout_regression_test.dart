@@ -103,7 +103,7 @@ void main() {
         'grid' => VirtualGrid(crossAxisCount: 2, children: children),
         _ => VirtualMasonry(crossAxisCount: 2, children: children),
       };
-      final scroll = Scroll.virtual(scrollCacheExtent: .pixels(0), segments: [segment]);
+      final scroll = Scroll(scrollCacheExtent: .pixels(0), child: [segment]);
       Widget host(TextDirection direction) => Directionality(textDirection: direction, child: scroll);
 
       await tester.pumpWidget(host(.ltr));
@@ -129,8 +129,7 @@ void main() {
   testWidgets('瀑布流向前滑一行，只测量两列中新进窗口的卡片', (tester) async {
     _size(tester);
     final work = _LayoutWork();
-    final controller = ScrollDriver();
-    addTearDown(controller.dispose);
+    final controller = GlobalKey<ScrollState>();
     final items = VirtualMasonry.builder(
       itemCount: 100000,
       crossAxisCount: 2,
@@ -139,15 +138,11 @@ void main() {
     await tester.pumpWidget(
       Directionality(
         textDirection: .ltr,
-        child: Scroll.virtual(
-          controller: controller,
-          scrollCacheExtent: .pixels(0),
-          segments: [_CountedItems(items, work)],
-        ),
+        child: Scroll(key: controller, scrollCacheExtent: .pixels(0), child: [_CountedItems(items, work)]),
       ),
     );
     final before = work.measurements;
-    controller.jumpTo(40);
+    controller.currentState!.jumpTo(40);
     await tester.pump();
     expect(tester.getTopLeft(find.byKey(const ValueKey(2))).dy, 0);
     expect(tester.getBottomRight(find.byKey(const ValueKey(13))).dy, 240);
@@ -158,8 +153,7 @@ void main() {
     testWidgets('$kind 新行比首行矮时只补足尾部，不重复测量重叠区', (tester) async {
       _size(tester);
       final log = _LayoutWork();
-      final controller = ScrollDriver();
-      addTearDown(controller.dispose);
+      final controller = GlobalKey<ScrollState>();
       final columns = kind == 'list' ? 1 : 3;
       Widget item(BuildContext context, int i) =>
           SizedBox(key: ValueKey(i), height: i ~/ columns < 3 ? 80 : (i % columns + 1) * 12 / columns);
@@ -170,15 +164,11 @@ void main() {
       await tester.pumpWidget(
         Directionality(
           textDirection: .ltr,
-          child: Scroll.virtual(
-            controller: controller,
-            scrollCacheExtent: .pixels(0),
-            segments: [_CountedItems(items, log)],
-          ),
+          child: Scroll(key: controller, scrollCacheExtent: .pixels(0), child: [_CountedItems(items, log)]),
         ),
       );
       final measurements = log.measurements;
-      controller.jumpTo(72);
+      controller.currentState!.jumpTo(72);
       await tester.pump();
       // 原来 3 行每行 80；上移 72 后刚好再补 6 行，每行最高 12。
       expect(tester.getBottomRight(find.byKey(ValueKey(9 * columns - 1))).dy, 240);
@@ -200,22 +190,17 @@ void main() {
         'list' => VirtualList.builder(itemCount: count, itemBuilder: item),
         _ => VirtualGrid.builder(crossAxisCount: 3, itemCount: count, itemBuilder: item),
       };
-      final controller = ScrollDriver();
-      addTearDown(controller.dispose);
+      final controller = GlobalKey<ScrollState>();
       await tester.pumpWidget(
         Directionality(
           textDirection: .ltr,
-          child: Scroll.virtual(
-            controller: controller,
-            scrollCacheExtent: .pixels(0),
-            segments: [_CountedItems(original, work)],
-          ),
+          child: Scroll(key: controller, scrollCacheExtent: .pixels(0), child: [_CountedItems(original, work)]),
         ),
       );
 
       expect(tester.takeException(), isNull);
       expect(built, count);
-      expect(controller.position.maxScrollExtent, 0);
+      expect(controller.currentState!.maxScrollExtent, 0);
       expect(work.measurements, lessThanOrEqualTo(count * 2));
       expect(
         work.candidates,

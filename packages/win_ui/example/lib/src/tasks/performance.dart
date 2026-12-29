@@ -7,8 +7,8 @@ class const _Performance({required final _TaskState owner}) extends StatefulWidg
 }
 
 class _PerformanceState extends State<_Performance> {
-  final _list = ScrollDriver();
-  final _body = ScrollDriver();
+  final _list = GlobalKey<ScrollState>();
+  final _body = GlobalKey<ScrollState>();
   final _focus = FocusNode(debugLabel: '性能设备列表');
   _TaskState get owner => widget.owner;
   TaskMonitor get monitor => owner.monitor;
@@ -21,21 +21,19 @@ class _PerformanceState extends State<_Performance> {
   @override
   void dispose() {
     _focus.dispose();
-    _list.dispose();
-    _body.dispose();
     super.dispose();
   }
 
   void _select(Resource next) {
     owner.update(() => owner.resource = next);
     _focus.requestFocus();
-    if (_body.attached) _body.jumpTo(0);
-    if (!_list.attached) return;
-    final p = _list.position;
+    _body.currentState?.jumpTo(0);
+    if (_list.currentState == null) return;
+    final p = _list.currentState!;
     final start = next.index * _itemHeight;
     final end = start + _itemHeight;
-    if (start < p.pixels || end > p.pixels + p.viewportDimension) {
-      _list.jumpTo((start < p.pixels ? start : end - p.viewportDimension).clamp(0, p.maxScrollExtent));
+    if (start < p.offset || end > p.offset + p.viewportDimension) {
+      p.jumpTo((start < p.offset ? start : end - p.viewportDimension).clamp(0, p.maxScrollExtent));
     }
   }
 
@@ -183,9 +181,9 @@ class _PerformanceState extends State<_Performance> {
     width: width,
     child: WinScrollFrame(
       verticalStep: _itemHeight,
-      child: Scroll.virtual(
-        controller: _list,
-        segments: [
+      child: Scroll(
+        key: _list,
+        child: [
           VirtualPadding(
             padding: const .fromLTRB(6, 9, 9, 8),
             child: VirtualList.builder(
@@ -538,25 +536,27 @@ class _PerformanceState extends State<_Performance> {
         _ => ('活动时间', '100%'),
       };
       return WinScrollFrame(
-        child: Scroll.single(
+        child: KeyedSubtree(
           key: ValueKey(resource),
-          controller: _body,
-          padding: EdgeInsets.fromLTRB(inset, narrow ? 7 : 17, inset, 14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _heading(narrow),
-              const SizedBox(height: 6),
-              if (resource != .gpu) _axis(axis.$1, axis.$2),
-              const SizedBox(height: 2),
-              SizedBox(height: chartHeight, child: _graphic()),
-              const SizedBox(height: 1),
-              _axis('60 秒', '0'),
-              if (resource == .memory) _memoryDetail(),
-              if (resource.drive) _diskDetail(),
-              const SizedBox(height: 13),
-              _facts(box.maxWidth - 2 * inset),
-            ],
+          child: Scroll(
+            key: _body,
+            padding: .fromLTRB(inset, narrow ? 7 : 17, inset, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _heading(narrow),
+                const SizedBox(height: 6),
+                if (resource != .gpu) _axis(axis.$1, axis.$2),
+                const SizedBox(height: 2),
+                SizedBox(height: chartHeight, child: _graphic()),
+                const SizedBox(height: 1),
+                _axis('60 秒', '0'),
+                if (resource == .memory) _memoryDetail(),
+                if (resource.drive) _diskDetail(),
+                const SizedBox(height: 13),
+                _facts(box.maxWidth - 2 * inset),
+              ],
+            ),
           ),
         ),
       );

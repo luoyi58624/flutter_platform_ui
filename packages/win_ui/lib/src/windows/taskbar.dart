@@ -1,4 +1,4 @@
-import 'package:core_widgets/cores.dart' show Div, Positioned, ScrollDriver, Stack;
+import 'package:core_widgets/cores.dart' show Div, Positioned, ScrollState, Stack;
 import 'package:core_widgets/style.dart' as core show Style, LinearGradient, BoxShadow;
 import 'package:core_widgets/flutter_widgets.dart';
 
@@ -69,7 +69,9 @@ class const WinTaskbar({
   final bool compact = false,
   final bool dark = true,
   final Color? color,
-  final ScrollDriver? controller,
+
+  /// 任务条内部滚动视口的状态键。
+  final GlobalKey<ScrollState>? scrollKey,
 }) extends StatelessWidget {
   Widget _items(BuildContext context, Color ink, double extent) {
     final vertical = edge.vertical;
@@ -85,7 +87,7 @@ class const WinTaskbar({
             label: '任务栏',
             foreground: ink,
             axis: edge.axis,
-            controller: controller,
+            scrollKey: scrollKey,
             child: SizedBox(
               width: vertical ? extent * lanes : null,
               height: vertical ? null : extent * lanes,

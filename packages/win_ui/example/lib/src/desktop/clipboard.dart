@@ -20,15 +20,9 @@ class _DesktopClipboardState extends State<DesktopClipboard> {
   late DesktopSession session;
   FileStore get files => session.files;
   Color get ink => session.prefs.shellInk;
-  final _scroll = ScrollDriver();
+  final _scroll = GlobalKey<ScrollState>();
   static const _extent = 84.0;
   int _current = 0;
-
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
-  }
 
   /// 复制历史不保留剪切意图。用目标窗口自己的命令执行，面板收起后冲突对话框仍由窗口持有。
   void _choose(int id, {bool copyOnly = false}) {
@@ -58,12 +52,12 @@ class _DesktopClipboardState extends State<DesktopClipboard> {
     if (next != null) {
       node.requestFocus();
       setState(() => _current = next.clamp(0, clips.length - 1));
-      if (_scroll.attached) {
-        final pos = _scroll.position;
+      if (_scroll.currentState != null) {
+        final pos = _scroll.currentState!;
         final top = _current * _extent;
         final end = top + _extent - pos.viewportDimension;
-        if (top < pos.pixels || end > pos.pixels) {
-          _scroll.jumpTo((top < pos.pixels ? top : end).clamp(0, pos.maxScrollExtent));
+        if (top < pos.offset || end > pos.offset) {
+          pos.jumpTo((top < pos.offset ? top : end).clamp(0, pos.maxScrollExtent));
         }
       }
     } else if (node.hasPrimaryFocus && e is KeyDownEvent && (e.logicalKey == .enter || e.logicalKey == .numpadEnter)) {
@@ -174,7 +168,7 @@ class _DesktopClipboardState extends State<DesktopClipboard> {
   Widget _empty() {
     final enabled = files.historyEnabled;
     return Center(
-      child: Scroll.single(
+      child: Scroll(
         padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 12),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -245,9 +239,9 @@ class _DesktopClipboardState extends State<DesktopClipboard> {
           child: clips.isEmpty
               ? _empty()
               : WinScrollFrame(
-                  child: Scroll.virtual(
-                    controller: _scroll,
-                    segments: [
+                  child: Scroll(
+                    key: _scroll,
+                    child: [
                       VirtualList.builder(
                         itemExtent: _extent,
                         itemCount: clips.length,

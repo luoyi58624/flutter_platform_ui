@@ -160,12 +160,12 @@ class const _Secondary({required final _ExplorerState owner}) extends StatelessW
       );
     }
     if (preview) {
-      return Scroll.single(
+      return Scroll(
         padding: const EdgeInsets.all(14),
         child: Text(entry!.text, style: .new(fontSize: 13, lineHeight: 1.5, color: owner.ink)),
       );
     }
-    return Scroll.single(
+    return Scroll(
       padding: const EdgeInsets.fromLTRB(18, 12, 14, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

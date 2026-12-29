@@ -35,8 +35,8 @@ class ExampleGallery extends StatelessWidget {
 
   Widget _index(BuildContext context) => M2Scaffold(
     appBar: const M2AppBar(title: 'Flutter Platform UI'),
-    body: Scroll.virtual(
-      segments: [
+    body: Scroll(
+      child: [
         VirtualList.builder(
           itemCount: exampleIndex.length,
           itemBuilder: (context, index) {

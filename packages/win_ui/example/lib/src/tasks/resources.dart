@@ -34,7 +34,7 @@ class _ResourcesState extends State<ResourcesApp> {
   WinWindow get window => widget.instance.window;
   late final report = ResourceReport(monitor);
   final _popup = GlobalKey<PopupState>();
-  final _body = ScrollDriver(), _charts = ScrollDriver();
+  final _body = GlobalKey<ScrollState>(), _charts = GlobalKey<ScrollState>();
   final _views = <(MonitorPage, MonitorSection), _TableView>{};
   final _folded = {..._defaults};
   static const _defaults = <(MonitorPage, MonitorSection)>{
@@ -118,7 +118,7 @@ class _ResourcesState extends State<ResourcesApp> {
     if (next == page) return;
     _popup.currentState?.close();
     for (final scroll in [_body, _charts]) {
-      if (scroll.attached) scroll.jumpTo(0);
+      scroll.currentState?.jumpTo(0);
     }
     setState(() => page = next);
   }
@@ -289,8 +289,6 @@ class _ResourcesState extends State<ResourcesApp> {
   @override
   void dispose() {
     _timer?.cancel();
-    _body.dispose();
-    _charts.dispose();
     widget.instance.route.removeListener(_route);
     monitor.removeListener(_refresh);
     super.dispose();
@@ -315,8 +313,8 @@ class _ResourcesState extends State<ResourcesApp> {
               getItems: _rowCommands,
               child: WinScrollFrame(
                 fixedTracks: const {.vertical},
-                child: Scroll.single(
-                  controller: _body,
+                child: Scroll(
+                  key: _body,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [

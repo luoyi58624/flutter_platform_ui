@@ -13,7 +13,7 @@ class const ScrollSingle({super.key}) extends StatelessWidget {
         // #region body
         return Div(
           style: const .new(maxHeight: 160),
-          child: Scroll.single(
+          child: Scroll(
             child: Div(
               style: const .new(
                 padding: .all(16),

@@ -88,15 +88,13 @@ void main() {
 
   testWidgets('同一表单跨页签：保留隐藏页校验，缩短外层视口时优先展示当前页输入框和错误', (t) async {
     final tabs = ValueNotifier<int?>(0);
-    final outer = ScrollDriver(), first = ScrollDriver(), second = ScrollDriver();
-    for (final controller in [tabs, outer, first, second]) {
-      addTearDown(controller.dispose);
-    }
+    final outer = GlobalKey<ScrollState>(), first = GlobalKey<ScrollState>(), second = GlobalKey<ScrollState>();
+    addTearDown(tabs.dispose);
     final form = GlobalKey<M2FormState>();
-    Widget pane(String prop, ScrollDriver scroll) => SizedBox(
+    Widget pane(String prop, GlobalKey<ScrollState> scroll) => SizedBox(
       height: 243,
-      child: Scroll.single(
-        controller: scroll,
+      child: Scroll(
+        key: scroll,
         child: Column(
           children: [
             const SizedBox(height: 336),
@@ -110,8 +108,8 @@ void main() {
         ),
       ),
     );
-    final body = Scroll.single(
-      controller: outer,
+    final body = Scroll(
+      key: outer,
       child: Column(
         children: [
           const SizedBox(height: 298),
@@ -152,7 +150,7 @@ void main() {
       const Size(360, 620),
       scale: 1.5,
     );
-    outer.jumpTo(63);
+    outer.currentState!.jumpTo(63);
     tabs.value = 1;
     await t.pumpAndSettle();
     expect(form.currentState!.submit(), isFalse);
@@ -161,14 +159,14 @@ void main() {
     final message = label('请确认乙组姓名');
     expect(form.currentState!.errorMessages.keys, unorderedEquals(['甲', '乙']));
     expect(t.getSemantics(message).flagsCollection.isLiveRegion, isTrue);
-    expect(first.offset, 0);
-    expect(second.offset, greaterThan(0));
+    expect(first.currentState!.offset, 0);
+    expect(second.currentState!.offset, greaterThan(0));
     expect(t.state<InputState>(current).focused, isTrue);
     // 内层仍有 243 高，外层只剩 100，完整标签 + 控件 + 错误放不下。
     t.view.viewInsets = const FakeViewPadding(bottom: 520);
     await t.pumpAndSettle();
     expect(tabs.value, 1);
-    expect(first.offset, 0);
+    expect(first.currentState!.offset, 0);
     expect(current.hitTestable(), findsOneWidget);
     expect(t.getTopLeft(current).dy, greaterThanOrEqualTo(-.01));
     expect(t.getBottomRight(message).dy, lessThanOrEqualTo(100.01));

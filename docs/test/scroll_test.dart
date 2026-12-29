@@ -1,5 +1,12 @@
 import 'package:core_widgets/cores.dart'
-    show Div, Editable, EditableState, Scroll, ScrollScope, TwoAxisScroll;
+    show
+        Div,
+        Editable,
+        EditableState,
+        Scroll,
+        ScrollState,
+        ScrollScope,
+        TwoAxisScroll;
 import 'package:docs/preview.g.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -29,7 +36,7 @@ void main() {
     await t.pumpAndSettle();
   }
 
-  testWidgets('普通滚动两条轴互不干扰，控制器可立即回到开头', (t) async {
+  testWidgets('普通滚动两条轴互不干扰，ScrollState 可立即回到开头', (t) async {
     await show(t, 'scrollBasic');
     final scopes = t.widgetList<ScrollScope>(find.byType(ScrollScope)).toList();
     await t.drag(find.byType(Scroll).first, const .new(0, -75));
@@ -41,9 +48,9 @@ void main() {
     expect(scopes.last.main.pixels, greaterThan(0));
 
     await show(t, 'scrollPosition');
-    final driver = t.widget<Scroll>(find.byType(Scroll)).controller!;
+    final driver = t.state<ScrollState>(find.byType(Scroll));
     await tap(t, 'End');
-    expect(driver.offset, driver.position.maxScrollExtent);
+    expect(driver.offset, driver.maxScrollExtent);
     expect(driver.offset, greaterThan(0));
     await tap(t, 'Top');
     expect(driver.offset, 0);

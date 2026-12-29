@@ -105,10 +105,10 @@ class _DragListState<T extends Object> extends _ListBoxState<T> with SingleTicke
   }
 
   void _down(PointerEventDetails e) {
-    if (_pointer != null || e.buttons != kPrimaryButton || !_canMove || !_scroll.attached) return;
+    if (_pointer != null || e.buttons != kPrimaryButton || !_canMove || _scroll.currentState == null) return;
     final kind = e.pointerEvent.kind;
     if (kind != .mouse && kind != .stylus) return;
-    final index = ((_scroll.offset + e.localPosition.dy) / _height).floor();
+    final index = ((_scroll.currentState!.offset + e.localPosition.dy) / _height).floor();
     if (index < 0 || index >= _items.length) return;
     final item = _items[index];
     if (item.disabled) return;
@@ -129,29 +129,29 @@ class _DragListState<T extends Object> extends _ListBoxState<T> with SingleTicke
       _moving = true;
       _focus.requestFocus();
       _select(_from);
-      _scroll.addListener(_track);
+      _scroll.currentState?.offsetListenable.addListener(_track);
     }
     _track();
   }
 
   /// 插入线先按原列表的行边界定位，回调再扣掉移出的源行。
   void _track() {
-    if (!_moving || !_scroll.attached) return;
+    if (!_moving || _scroll.currentState == null) return;
     if (!_viewport.contains(_position)) {
       _to = -1;
       _indicator.value = null;
       _auto(0);
       return;
     }
-    final p = _scroll.position;
+    final p = _scroll.currentState!;
     final y = _position.dy, h = _viewport.height;
-    final gap = ((p.pixels + y) / _height).round().clamp(0, _items.length);
+    final gap = ((p.offset + y) / _height).round().clamp(0, _items.length);
     _to = gap > _from ? gap - 1 : gap;
-    _indicator.value = _from == _to ? null : gap * _height - p.pixels;
+    _indicator.value = _from == _to ? null : gap * _height - p.offset;
     final edge = math.min(_height, h / 3);
-    if (y < edge && p.pixels > 0) {
+    if (y < edge && p.offset > 0) {
       _auto((y - edge) * 16);
-    } else if (y > h - edge && p.pixels < p.maxScrollExtent) {
+    } else if (y > h - edge && p.offset < p.maxScrollExtent) {
       _auto((y - h + edge) * 16);
     } else {
       _auto(0);
@@ -174,11 +174,11 @@ class _DragListState<T extends Object> extends _ListBoxState<T> with SingleTicke
   }
 
   void _tick(Duration elapsed) {
-    if (!_moving || !_scroll.attached) return _cancel();
+    if (!_moving || _scroll.currentState == null) return _cancel();
     final dt = math.min(.05, (elapsed - _last).inMicroseconds / Duration.microsecondsPerSecond);
     _last = elapsed;
-    final p = _scroll.position;
-    _scroll.jumpTo((p.pixels + dt * _speed).clamp(0, p.maxScrollExtent));
+    final p = _scroll.currentState!;
+    p.jumpTo((p.offset + dt * _speed).clamp(0, p.maxScrollExtent));
   }
 
   void _up(PointerEventDetails e) {
@@ -194,7 +194,7 @@ class _DragListState<T extends Object> extends _ListBoxState<T> with SingleTicke
   void _cancel() {
     _unlock?.call();
     _unlock = null;
-    if (_moving) _scroll.removeListener(_track);
+    if (_moving) _scroll.currentState?.offsetListenable.removeListener(_track);
     _auto(0);
     _moving = false;
     _value = null;

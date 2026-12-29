@@ -77,7 +77,7 @@ class _Preview extends StatelessWidget {
             child: Scroll(
               key: PageStorageKey(file),
               primary: false,
-              children: [
+              child: [
                 for (final (index, line) in _source.indexed)
                   Div(
                     style: .new(height: 21, bgColor: index == 9 ? const .new(0xff333334) : null),

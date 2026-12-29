@@ -63,11 +63,11 @@ class _SelectionPageState extends State<SelectionPage> {
                 return Scroll(
                   padding: padding,
                   spacing: 20,
-                  children: [for (final (index, text) in paragraphs.indexed) _paragraph(index, text)],
+                  child: <Widget>[for (final (index, text) in paragraphs.indexed) _paragraph(index, text)],
                 );
               }
-              return Scroll.virtual(
-                segments: [
+              return Scroll(
+                child: [
                   VirtualPadding(
                     padding: padding,
                     child: VirtualList.builder(

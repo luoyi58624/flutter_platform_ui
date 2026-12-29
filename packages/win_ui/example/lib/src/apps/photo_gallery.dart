@@ -33,7 +33,7 @@ extension _Gallery on _Photos {
       section = next;
       folder = null;
     });
-    if (scroll.attached) scroll.jumpTo(0);
+    scroll.currentState?.jumpTo(0);
     focus.requestFocus();
   }
 
@@ -232,7 +232,7 @@ extension _Gallery on _Photos {
         Expanded(
           child: items.isEmpty
               ? Center(
-                  child: Scroll.single(
+                  child: Scroll(
                     padding: const EdgeInsets.all(20),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -256,96 +256,98 @@ extension _Gallery on _Photos {
                     ),
                   ),
                 )
-              : Scroll.virtual(
+              : KeyedSubtree(
                   key: PageStorageKey((instance.pid, section, folder?.id, searching)),
-                  controller: scroll,
-                  segments: [
-                    Padding(
-                      padding: .fromLTRB(inset, 21, inset, 15),
-                      child: Wrap(
-                        spacing: 14,
-                        crossAxisAlignment: .center,
-                        children: [
-                          Text(label, style: .new(fontSize: 26, fontWeight: .w400)),
-                          Text(
-                            grouping ? '${groups.length} 个文件夹' : '${items.length} 张',
-                            style: .new(fontSize: 14, color: muted),
-                          ),
-                        ],
+                  child: Scroll(
+                    key: scroll,
+                    child: [
+                      Padding(
+                        padding: .fromLTRB(inset, 21, inset, 15),
+                        child: Wrap(
+                          spacing: 14,
+                          crossAxisAlignment: .center,
+                          children: [
+                            Text(label, style: .new(fontSize: 26, fontWeight: .w400)),
+                            Text(
+                              grouping ? '${groups.length} 个文件夹' : '${items.length} 张',
+                              style: .new(fontSize: 14, color: muted),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    VirtualPadding(
-                      padding: .fromLTRB(inset, 0, inset, 18),
-                      child: VirtualGrid.builder(
-                        crossAxisCount: columns,
-                        mainAxisSpacing: 4,
-                        crossAxisSpacing: 4,
-                        mainAxisExtent: tile * .84 + (grouping ? 65 : 0),
-                        itemCount: grouping ? folders.length : items.length,
-                        itemBuilder: (context, i) {
-                          if (grouping) {
-                            final dir = folders[i];
-                            final values = groups[dir]!;
-                            return WinCommandButton(
-                              key: ValueKey('album-${dir.id}'),
-                              tooltip: dir.path,
-                              style: const Style(padding: EdgeInsets.zero),
-                              onPressed: () => update(() => folder = dir),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  Expanded(child: WallpaperPicture.entry(values.first, fit: BoxFit.cover)),
-                                  Padding(
-                                    padding: const EdgeInsets.fromLTRB(5, 4, 5, 5),
-                                    child: MediaQuery.withClampedTextScaling(
-                                      maxScaleFactor: 1.3,
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            dir.name,
-                                            style: .new(
-                                              color: ink,
-                                              fontSize: 15,
-                                              fontWeight: .w600,
-                                              maxLines: 1,
-                                              textOverflow: .ellipsis,
+                      VirtualPadding(
+                        padding: .fromLTRB(inset, 0, inset, 18),
+                        child: VirtualGrid.builder(
+                          crossAxisCount: columns,
+                          mainAxisSpacing: 4,
+                          crossAxisSpacing: 4,
+                          mainAxisExtent: tile * .84 + (grouping ? 65 : 0),
+                          itemCount: grouping ? folders.length : items.length,
+                          itemBuilder: (context, i) {
+                            if (grouping) {
+                              final dir = folders[i];
+                              final values = groups[dir]!;
+                              return WinCommandButton(
+                                key: ValueKey('album-${dir.id}'),
+                                tooltip: dir.path,
+                                style: const .new(padding: .zero),
+                                onPressed: () => update(() => folder = dir),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    Expanded(child: WallpaperPicture.entry(values.first, fit: BoxFit.cover)),
+                                    Padding(
+                                      padding: const .fromLTRB(5, 4, 5, 5),
+                                      child: MediaQuery.withClampedTextScaling(
+                                        maxScaleFactor: 1.3,
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              dir.name,
+                                              style: .new(
+                                                color: ink,
+                                                fontSize: 15,
+                                                fontWeight: .w600,
+                                                maxLines: 1,
+                                                textOverflow: .ellipsis,
+                                              ),
                                             ),
-                                          ),
-                                          Text(
-                                            '${values.length} 张',
-                                            style: .new(color: muted, fontSize: 13, maxLines: 1),
-                                          ),
-                                        ],
+                                            Text(
+                                              '${values.length} 张',
+                                              style: .new(color: muted, fontSize: 13, maxLines: 1),
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
+                              );
+                            }
+                            final item = items[i];
+                            return WinContextMenu(
+                              getItems: () => [
+                                MenuItem(
+                                  title: '查看',
+                                  onPressed: () => _show(item, list: items),
+                                ),
+                                MenuItem(title: _star(item) ? '从收藏夹中删除' : '添加到收藏夹', onPressed: () => _favorite(item)),
+                                ..._actions(item),
+                              ],
+                              child: WinCommandButton(
+                                key: ValueKey('picture-${item.id}'),
+                                tooltip: '${item.name}\n${item.timeText}',
+                                style: const .new(padding: .zero),
+                                onPressed: () => _show(item, list: items),
+                                child: _PhotoTile(entry: item, favorite: _star(item)),
                               ),
                             );
-                          }
-                          final item = items[i];
-                          return WinContextMenu(
-                            getItems: () => [
-                              MenuItem(
-                                title: '查看',
-                                onPressed: () => _show(item, list: items),
-                              ),
-                              MenuItem(title: _star(item) ? '从收藏夹中删除' : '添加到收藏夹', onPressed: () => _favorite(item)),
-                              ..._actions(item),
-                            ],
-                            child: WinCommandButton(
-                              key: ValueKey('picture-${item.id}'),
-                              tooltip: '${item.name}\n${item.timeText}',
-                              style: const Style(padding: EdgeInsets.zero),
-                              onPressed: () => _show(item, list: items),
-                              child: _PhotoTile(entry: item, favorite: _star(item)),
-                            ),
-                          );
-                        },
+                          },
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
         ),
       ],

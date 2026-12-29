@@ -95,7 +95,7 @@ class const Tooltip({
     final text = Div(child: message);
     if (message is! String || popupBuilder != null) return text;
     if (!Popup.reachesHeightLimit(context) && style?.height == null && style?.maxHeight == null) return text;
-    return ExcludeFocus(child: Scroll.single(primary: false, child: text));
+    return ExcludeFocus(child: Scroll(primary: false, child: text));
   }
 
   /// 有箭头时由 PopupBubble 一次绘制整个轮廓，避免半透明底色叠加。

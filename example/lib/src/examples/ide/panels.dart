@@ -44,7 +44,7 @@ class _Panel extends StatelessWidget {
       child: tool.title,
     );
     if (tool != .terminal) return title;
-    return Scroll.single(
+    return Scroll(
       primary: false,
       scrollDirection: .horizontal,
       child: Row(
@@ -161,7 +161,7 @@ class _ProjectState extends State<_Project> {
         ),
       );
     }
-    return Scroll(primary: false, padding: const .symmetric(vertical: 6), children: rows);
+    return Scroll(primary: false, padding: const .symmetric(vertical: 6), child: rows);
   }
 }
 
@@ -195,7 +195,7 @@ class _Notifications extends StatelessWidget {
       primary: false,
       padding: const .all(8),
       spacing: 8,
-      children: [
+      child: [
         Row(
           children: [
             const Expanded(
@@ -244,7 +244,7 @@ class _Terminal extends StatelessWidget {
       key: PageStorageKey(session),
       primary: false,
       padding: const .all(8),
-      children: [
+      child: <Widget>[
         if (session == 1) ...[
           const Div(
             style: .new(color: .new(0xff8bbb4c)),
@@ -302,7 +302,7 @@ class _ToolContent extends StatelessWidget {
       primary: false,
       padding: const .all(10),
       spacing: 8,
-      children: [
+      child: <Widget>[
         for (final (i, text) in rows.indexed)
           Div(
             style: .new(
