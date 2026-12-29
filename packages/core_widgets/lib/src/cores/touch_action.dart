@@ -12,7 +12,6 @@ import 'div/event/engin.dart' show EventInput;
 import 'div/index.dart' show Div;
 import 'div/element/element.dart' show DivElement, DivInput;
 import 'scroll/scroll.dart' show ScrollState;
-import 'div/render/render.dart';
 
 /// 让同一组操作支持按住滑选，松手时执行当前项。
 /// ```dart
@@ -67,28 +66,24 @@ class _RenderTouchAction extends RenderProxyBox {
   _TouchActionState? scope;
   bool enabled;
 
-  // 读取实际宿主而不是构造时的配置，保留波纹等包装附加的事件。
-  DivElement? get _item {
-    RenderBox? node = child;
-    while (node is RenderProxyBox && node is! RenderDiv) {
-      node = node.child;
-    }
-    return DivElement.from(node);
-  }
+  // 每次命中时记录实际操作项，不依赖外层装饰的具体类型和层数。
+  DivElement? _item;
 
   EventHandler<TapEventDetails>? get onTap {
     final item = _item;
-    return !enabled || item == null || item.disabled ? null : item.widget.event?.onTap;
+    if (!enabled || item == null || !item.mounted || item.disabled) return null;
+    return EventEngin.of(item.renderObject)?.event?.onTap;
   }
 
   void press(bool value) {
-    if (attached) _item?.setPressed(value);
+    if (attached && _item?.mounted == true) _item!.setPressed(value);
   }
 
   void activate(PointerUpEvent event) {
-    final renderDiv = _item?.renderObject;
-    if (!attached || renderDiv == null) return;
-    onTap?.call(
+    final handler = onTap;
+    if (!attached || handler == null) return;
+    final renderDiv = _item!.renderObject;
+    handler(
       TapEventDetails(
         originalEvent: event.original ?? event,
         globalPosition: event.position,
@@ -132,11 +127,17 @@ class _TouchActionState extends State<TouchActionScope> with SingleTickerProvide
     // 每个位置重新命中，自动滚动后也能选到指针下新出现的条目。
     final result = HitTestResult();
     RendererBinding.instance.hitTestInView(result, event.position, event.viewId);
+    DivElement? item;
     for (final entry in result.path) {
       final target = entry.target;
       if (target is _RenderTouchAction) {
-        return identical(target.scope, this) && target.onTap != null ? target : null;
+        if (!identical(target.scope, this)) return null;
+        target._item = item;
+        return target.onTap == null ? null : target;
       }
+      // 命中顺序由内向外，保留最靠近 TouchAction 的可点击视图。
+      final view = DivElement.from(target);
+      if (view != null && EventEngin.of(view.renderObject)?.event?.onTap != null) item = view;
     }
     return null;
   }

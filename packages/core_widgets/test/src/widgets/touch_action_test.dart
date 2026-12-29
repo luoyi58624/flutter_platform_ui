@@ -10,27 +10,31 @@ class _Binding extends AutomatedTestWidgetsFlutterBinding with EventInputBinding
 void main() {
   _Binding();
 
-  Widget actions(List<int> calls) => Directionality(
-    textDirection: .ltr,
-    child: Center(
-      child: TouchActionScope(
-        child: Row(
-          mainAxisSize: .min,
-          children: [
-            for (var i = 0; i < 3; i++)
-              TouchAction(
-                key: ValueKey(i),
-                enabled: i != 2,
-                child: Div(
-                  style: const .new(width: 64, height: 44, onTap: .new(opacity: .5)),
-                  event: Event(onTap: (_) => calls.add(i)),
-                ),
-              ),
-          ],
+  Widget actions(List<int> calls, {bool decorate = false}) {
+    Widget item(int i) {
+      final action = Div(
+        style: const .new(width: 64, height: 44, onTap: .new(opacity: .5)),
+        event: Event(onTap: (_) => calls.add(i)),
+      );
+      if (!decorate) return action;
+      return Div(
+        event: Event(behavior: .deferToChild, onTapDown: (_) {}),
+        child: Stack(children: [action]),
+      );
+    }
+
+    return Directionality(
+      textDirection: .ltr,
+      child: Center(
+        child: TouchActionScope(
+          child: Row(
+            mainAxisSize: .min,
+            children: [for (var i = 0; i < 3; i++) TouchAction(key: ValueKey(i), enabled: i != 2, child: item(i))],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   testWidgets('无需按键单独配置，滑选组的按压跟手且松手即恢复', (tester) async {
     final calls = <int>[];
@@ -45,9 +49,9 @@ void main() {
     expect(input.debugRetainedStates, isEmpty);
   });
 
-  testWidgets('同组滑选只在松手时执行当前项一次', (tester) async {
+  testWidgets('透明事件层和 Stack 内的操作项仍能滑选，松手只执行当前项一次', (tester) async {
     final calls = <int>[];
-    await tester.pumpWidget(actions(calls));
+    await tester.pumpWidget(actions(calls, decorate: true));
     final gesture = await tester.startGesture(tester.getCenter(find.byKey(const ValueKey(0))));
     await gesture.moveTo(tester.getCenter(find.byKey(const ValueKey(1))));
     expect(calls, isEmpty);
