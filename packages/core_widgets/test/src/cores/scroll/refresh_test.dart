@@ -328,6 +328,76 @@ void main() {
     expect(state.maxScrollExtent, 300);
   });
 
+  for (final remove in [false, true]) {
+    testWidgets('越过阈值后移接指示器不丢松手，撤下正文则取消拉动，remove=$remove', (tester) async {
+      final key = GlobalKey<ScrollState>();
+      final task = Completer<void>();
+      final changed = ValueNotifier(false);
+      addTearDown(changed.dispose);
+      var calls = 0;
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: .ltr,
+          child: Scroll.single(
+            key: key,
+            refresher: const _Refresher(movesContent: true),
+            onRefresh: () {
+              calls++;
+              return task.future;
+            },
+            builder: (_, view) => ValueListenableBuilder(
+              valueListenable: changed,
+              builder: (_, wrap, _) => !wrap
+                  ? view
+                  : remove
+                  ? const SizedBox.shrink()
+                  : RepaintBoundary(child: view),
+            ),
+            child: const SizedBox(height: 900),
+          ),
+        ),
+      );
+      final state = key.currentState!;
+      final finger = await tester.startGesture(const .new(200, 100));
+      await finger.moveBy(const .new(0, 30));
+      await finger.moveBy(const .new(0, 140));
+      await tester.pump();
+      expect(find.byKey(const ValueKey('armed')), findsOneWidget);
+      changed.value = true;
+      await tester.pump();
+      await finger.up();
+      expect(calls, remove ? 0 : 1);
+      changed.value = false;
+      await tester.pump();
+      if (remove) expect(state.maxScrollExtent, 300);
+      final pending = state.showRefresh();
+      expect(calls, 1);
+      task.complete();
+      await tester.pumpAndSettle();
+      await pending;
+      expect(state.maxScrollExtent, 300);
+    });
+  }
+
+  testWidgets('停靠动画尚未完成时换成让位式预设，首帧使用新间隙，不打断原请求结算', (tester) async {
+    final key = GlobalKey<ScrollState>();
+    final task = Completer<void>();
+    Widget page(Refresher skin) => _page(sliver: false, scroll: key, refresher: skin, onRefresh: () => task.future);
+    await tester.pumpWidget(page(const AndroidRefresher()));
+    final state = key.currentState!;
+    final request = state.showRefresh();
+    await tester.pump();
+    await tester.pump(const .new(milliseconds: 80));
+    const ios = IosRefresher();
+    await tester.pumpWidget(page(ios));
+    expect(state.showRefresh(), same(request));
+    expect(state.maxScrollExtent, 300 + ios.refreshingExtent);
+    task.complete();
+    await tester.pumpAndSettle();
+    await request;
+    expect(state.maxScrollExtent, 300);
+  });
+
   testWidgets('完成停留与收起不延长业务 Future，换回调只影响下一次请求', (tester) async {
     final key = GlobalKey<ScrollState>();
     final calls = <int>[];
