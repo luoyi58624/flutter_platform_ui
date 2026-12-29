@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' show FrameTiming;
 
-import 'package:core_widgets/base_widgets.dart' show Button, Slider, Switch;
+import 'package:core_widgets/base_widgets.dart' show Button, Slider;
 import 'package:core_widgets/cores.dart' show Div, Scroll, Stack;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
@@ -9,7 +9,7 @@ import 'package:flutter/scheduler.dart' show SchedulerBinding, Ticker;
 
 import 'example_page.dart';
 
-/// 用相同的反弹轨迹对照逐 Div 样式动画与 Canvas 绘制。
+/// 用相同的反弹轨迹对照 Div、SizedBox 和 Canvas 三种绘制方式。
 class DivParticlesPage extends StatefulWidget {
   const DivParticlesPage({super.key});
 
@@ -18,6 +18,17 @@ class DivParticlesPage extends StatefulWidget {
 }
 
 typedef _FrameSample = ({double rate, double uiMs, double rasterMs});
+
+enum _ParticleRenderer {
+  div('Div', '逐 Div 样式动画'),
+  sizedBox('SizedBox', '逐 SizedBox、Flow 位移'),
+  canvas('Canvas', 'Canvas 集中绘制');
+
+  const _ParticleRenderer(this.label, this.description);
+
+  final String label;
+  final String description;
+}
 
 class _DivParticlesPageState extends State<DivParticlesPage> {
   static const _min = 100;
@@ -30,7 +41,7 @@ class _DivParticlesPageState extends State<DivParticlesPage> {
   final _sample = ValueNotifier<_FrameSample?>(null);
   int _count = _min;
   bool _running = false;
-  bool _useCanvas = false;
+  _ParticleRenderer _renderer = .div;
   bool _skipFrameBatch = false;
   bool? _reduceMotion;
   int? _sampleStart;
@@ -110,18 +121,18 @@ class _DivParticlesPageState extends State<DivParticlesPage> {
     setState(() => _count = next);
   }
 
-  void _setCanvas(bool value) {
-    if (_useCanvas == value) return;
+  void _selectRenderer(_ParticleRenderer next) {
+    if (_renderer == next) return;
     _resetWindow();
     _skipFrameBatch = true;
     _sample.value = null;
-    setState(() => _useCanvas = value);
+    setState(() => _renderer = next);
   }
 
   @override
   Widget build(BuildContext context) => ExamplePage(
-    title: 'Div 粒子压测',
-    trailing: _rendererSwitch(),
+    title: '粒子压测',
+    trailing: _rendererButtons(),
     child: Div(
       style: const .new(bgColor: .new(0xfff0f5f7)),
       child: LayoutBuilder(
@@ -138,13 +149,9 @@ class _DivParticlesPageState extends State<DivParticlesPage> {
                     _controls(),
                     SizedBox(
                       height: (bounds.maxHeight - 206).clamp(170.0, 560.0),
-                      child: _ParticleArena(count: _count, running: _running, useCanvas: _useCanvas),
+                      child: _ParticleArena(count: _count, running: _running, renderer: _renderer),
                     ),
-                    _label(
-                      '${_useCanvas ? 'Canvas 集中绘制' : '逐 Div 样式动画'} · 圆点只和边界反弹。读数是整帧平均值；建议用 Profile 模式比较。',
-                      size: 12,
-                      color: _muted,
-                    ),
+                    _label('${_renderer.description} · 圆点只和边界反弹。读数是整帧平均值；建议用 Profile 模式比较。', size: 12, color: _muted),
                   ],
                 ),
               ),
@@ -155,43 +162,43 @@ class _DivParticlesPageState extends State<DivParticlesPage> {
     ),
   );
 
-  Widget _rendererSwitch() => Switch(
-    key: const .new('div-particle-renderer'),
-    value: _useCanvas,
-    onChanged: _setCanvas,
-    style: const .new(
-      minHeight: 40,
-      alignment: .center,
-      padding: .symmetric(horizontal: 5),
-      borderRadius: .all(.circular(8)),
-      cursor: SystemMouseCursors.click,
-      onFocusVisible: .new(outline: .new(outlineColor: _accent, outlineWidth: 2)),
+  Widget _rendererButtons() => SizedBox(
+    width: 170,
+    child: Div(
+      style: const .new(bgColor: .new(0xffeaf2f4), padding: .all(3), borderRadius: .all(.circular(11))),
+      child: Row(
+        spacing: 2,
+        children: [
+          Expanded(flex: 3, child: _rendererButton(.div)),
+          Expanded(flex: 5, child: _rendererButton(.sizedBox)),
+          Expanded(flex: 4, child: _rendererButton(.canvas)),
+        ],
+      ),
     ),
-    labelBuilder: (indicator) => Row(
-      mainAxisSize: .min,
-      spacing: 6,
-      children: [
-        _label('Canvas', size: 12, weight: .w700),
-        indicator,
-      ],
-    ),
-    builder: (context, _) {
-      final enabled = Div.of(context).isSelected;
-      return Div(
-        style: .new(
-          width: 38,
-          height: 22,
-          padding: const .all(3),
-          alignment: enabled ? .centerRight : .centerLeft,
-          borderRadius: .circular(11),
-          bgColor: enabled ? _accent : const .new(0xff9eafb9),
-        ),
-        child: const Div(
-          style: .new(width: 16, height: 16, bgColor: .new(0xffffffff), borderRadius: .all(.circular(8))),
-        ),
-      );
-    },
   );
+
+  Widget _rendererButton(_ParticleRenderer renderer) {
+    final selected = renderer == _renderer;
+    final color = selected ? const Color(0xffffffff) : _ink;
+    return Button(
+      key: .new('div-particle-mode-${renderer.name}'),
+      semanticLabel: selected ? '${renderer.label}（当前模式）' : '切换到 ${renderer.label}',
+      onTap: (_) => _selectRenderer(renderer),
+      style: .new(
+        height: 38,
+        padding: const .symmetric(horizontal: 3),
+        bgColor: selected ? _accent : null,
+        borderRadius: .circular(8),
+        cursor: SystemMouseCursors.click,
+        onHover: const .new(opacity: .72),
+        onFocusVisible: const .new(outline: .new(outlineColor: _accent, outlineWidth: 2)),
+      ),
+      child: FittedBox(
+        fit: .scaleDown,
+        child: _label(renderer.label, size: 11, color: color, weight: .w700),
+      ),
+    );
+  }
 
   Widget _controls() => Div(
     style: .new(
@@ -206,7 +213,9 @@ class _DivParticlesPageState extends State<DivParticlesPage> {
         Row(
           spacing: 8,
           children: [
-            Expanded(child: _label('$_count 个 ${_useCanvas ? '粒子' : 'Div'}', size: 24, weight: .w800)),
+            Expanded(
+              child: _label('$_count 个 ${_renderer == .canvas ? '粒子' : _renderer.label}', size: 24, weight: .w800),
+            ),
             Button(
               key: const .new('div-particle-playback'),
               onTap: (_) => _toggle(),
@@ -295,11 +304,11 @@ class _DivParticlesPageState extends State<DivParticlesPage> {
 }
 
 class _ParticleArena extends StatefulWidget {
-  const _ParticleArena({required this.count, required this.running, required this.useCanvas});
+  const _ParticleArena({required this.count, required this.running, required this.renderer});
 
   final int count;
   final bool running;
-  final bool useCanvas;
+  final _ParticleRenderer renderer;
 
   @override
   State<_ParticleArena> createState() => _ParticleArenaState();
@@ -316,7 +325,7 @@ class _ParticleArenaState extends State<_ParticleArena> {
   @override
   void didUpdateWidget(_ParticleArena oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.useCanvas && !oldWidget.useCanvas) _views.clear();
+    if (oldWidget.renderer == .div && widget.renderer != .div) _views.clear();
   }
 
   @override
@@ -338,9 +347,15 @@ class _ParticleArenaState extends State<_ParticleArena> {
             child: RepaintBoundary(
               child: SizedBox.expand(
                 key: const .new('div-particle-field'),
-                child: widget.useCanvas
-                    ? _CanvasParticles(seeds: _seeds, count: widget.count, running: widget.running)
-                    : _divParticles(size),
+                child: widget.renderer == .div
+                    ? _divParticles(size)
+                    : _FlutterParticles(
+                        key: .new(widget.renderer.name),
+                        renderer: widget.renderer,
+                        seeds: _seeds,
+                        count: widget.count,
+                        running: widget.running,
+                      ),
               ),
             ),
           );
@@ -416,7 +431,7 @@ class _ParticleSeed {
     return (running: node(paused: false), paused: node(paused: true));
   }
 
-  /// 两种渲染器用同一套位置函数；Canvas 以圆心绘制，Div 以左上角定位。
+  /// 三种渲染器用同一套位置函数；Canvas 以圆心绘制，其余以左上角定位。
   Offset positionAt(Size size, num percent, {double centerOffset = 0}) => .new(
     centerOffset + math.max(0.0, size.width - diameter) * _fold(percent + xPhase, xHalf),
     centerOffset + math.max(0.0, size.height - diameter) * _fold(percent + yPhase, yHalf),
@@ -425,86 +440,157 @@ class _ParticleSeed {
   double _fold(num t, int half) => 1 - ((t % (2 * half)) - half).abs() / half;
 }
 
-/// Canvas 模式仅有一个时钟和一个绘制节点，粒子本身不参与 Widget 树或布局。
-class _CanvasParticles extends StatefulWidget {
-  const _CanvasParticles({required this.seeds, required this.count, required this.running});
+/// SizedBox、Canvas 共用单时钟，只有 SizedBox 保留每粒子的 Widget 和布局。
+class _FlutterParticles extends StatefulWidget {
+  const _FlutterParticles({
+    super.key,
+    required this.renderer,
+    required this.seeds,
+    required this.count,
+    required this.running,
+  });
 
+  final _ParticleRenderer renderer;
   final List<_ParticleSeed> seeds;
   final int count;
   final bool running;
 
   @override
-  State<_CanvasParticles> createState() => _CanvasParticlesState();
+  State<_FlutterParticles> createState() => _FlutterParticlesState();
 }
 
-class _CanvasParticlesState extends State<_CanvasParticles> with SingleTickerProviderStateMixin {
-  final _elapsedUs = ValueNotifier(0);
-  final _birthUs = <int>[];
+class _FlutterParticlesState extends State<_FlutterParticles> with SingleTickerProviderStateMixin {
+  final _timeline = _ParticleTimeline();
+  final _boxes = <SizedBox>[];
   late final Ticker _ticker;
   int _resumeBaseUs = 0;
 
   @override
   void initState() {
     super.initState();
-    _ticker = createTicker((elapsed) => _elapsedUs.value = _resumeBaseUs + elapsed.inMicroseconds);
-    _syncCount();
+    _ticker = createTicker((elapsed) => _timeline.value = _resumeBaseUs + elapsed.inMicroseconds);
+    _timeline.setCount(widget.count);
     if (widget.running) _ticker.start();
   }
 
   @override
-  void didUpdateWidget(_CanvasParticles oldWidget) {
+  void didUpdateWidget(_FlutterParticles oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _syncCount();
+    _timeline.setCount(widget.count);
     if (widget.running == oldWidget.running) return;
     if (widget.running) {
-      _resumeBaseUs = _elapsedUs.value;
+      _resumeBaseUs = _timeline.value;
       _ticker.start();
     } else {
       _ticker.stop();
     }
   }
 
-  /// 增量新增和 Div 一样从种子初始位置起跑，剩余粒子的时钟不受滑块影响。
-  void _syncCount() {
-    if (_birthUs.length > widget.count) _birthUs.length = widget.count;
-    while (_birthUs.length < widget.count) {
-      _birthUs.add(_elapsedUs.value);
-    }
-  }
-
   @override
-  Widget build(BuildContext context) => CustomPaint(
-    key: const .new('div-particle-canvas'),
-    willChange: widget.running,
-    painter: _CanvasParticlePainter(seeds: widget.seeds, count: widget.count, elapsedUs: _elapsedUs, birthUs: _birthUs),
-  );
+  Widget build(BuildContext context) {
+    if (widget.renderer == .canvas) {
+      return CustomPaint(
+        key: const .new('div-particle-canvas'),
+        willChange: widget.running,
+        painter: _CanvasParticlePainter(seeds: widget.seeds, count: widget.count, timeline: _timeline),
+      );
+    }
+    while (_boxes.length < widget.count) {
+      final index = _boxes.length;
+      final seed = widget.seeds[index];
+      _boxes.add(
+        SizedBox.square(
+          key: .new('sized-particle-$index'),
+          dimension: seed.diameter,
+          child: CustomPaint(painter: _ParticleDotPainter(seed.color)),
+        ),
+      );
+    }
+    return Flow.unwrapped(
+      clipBehavior: .none,
+      delegate: _SizedBoxParticleFlow(seeds: widget.seeds, count: widget.count, timeline: _timeline),
+      children: _boxes.sublist(0, widget.count),
+    );
+  }
 
   @override
   void dispose() {
     _ticker.dispose();
-    _elapsedUs.dispose();
+    _timeline.dispose();
     super.dispose();
   }
 }
 
-/// 时钟直接触发重绘，无需逐帧进入 build 或 layout。
-class _CanvasParticlePainter extends CustomPainter {
-  _CanvasParticlePainter({required this.seeds, required this.count, required this.elapsedUs, required this.birthUs})
-    : super(repaint: elapsedUs);
+/// 新增项从种子初始位置起跑，存留项不受滑块或暂停影响。
+class _ParticleTimeline extends ValueNotifier<int> {
+  _ParticleTimeline() : super(0);
+
+  final _birthUs = <int>[];
+
+  void setCount(int count) {
+    if (_birthUs.length > count) _birthUs.length = count;
+    while (_birthUs.length < count) {
+      _birthUs.add(value);
+    }
+  }
+
+  double percentAt(int index, _ParticleSeed seed) {
+    final period = seed.duration.inMicroseconds;
+    return ((value - _birthUs[index]) % period) * 100 / period;
+  }
+}
+
+/// 用原生 Widget 保留每粒子布局节点；Flow 只在绘制时平移它们。
+class _SizedBoxParticleFlow extends FlowDelegate {
+  _SizedBoxParticleFlow({required this.seeds, required this.count, required this.timeline}) : super(repaint: timeline);
 
   final List<_ParticleSeed> seeds;
   final int count;
-  final ValueNotifier<int> elapsedUs;
-  final List<int> birthUs;
+  final _ParticleTimeline timeline;
+
+  @override
+  BoxConstraints getConstraintsForChild(int i, BoxConstraints constraints) => constraints.loosen();
+
+  @override
+  void paintChildren(FlowPaintingContext context) {
+    for (var i = 0; i < count; i++) {
+      final seed = seeds[i];
+      final position = seed.positionAt(context.size, timeline.percentAt(i, seed));
+      context.paintChild(i, transform: .translationValues(position.dx, position.dy, 0));
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _SizedBoxParticleFlow oldDelegate) => oldDelegate.count != count;
+}
+
+class _ParticleDotPainter extends CustomPainter {
+  _ParticleDotPainter(this.color) : _brush = Paint()..color = color;
+
+  final Color color;
+  final Paint _brush;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawCircle(size.center(.zero), size.shortestSide / 2, _brush);
+
+  @override
+  bool shouldRepaint(covariant _ParticleDotPainter oldDelegate) => oldDelegate.color != color;
+}
+
+/// 时钟直接触发重绘，无需逐帧进入 build 或 layout。
+class _CanvasParticlePainter extends CustomPainter {
+  _CanvasParticlePainter({required this.seeds, required this.count, required this.timeline}) : super(repaint: timeline);
+
+  final List<_ParticleSeed> seeds;
+  final int count;
+  final _ParticleTimeline timeline;
   final _brush = Paint();
 
   @override
   void paint(Canvas canvas, Size size) {
-    final now = elapsedUs.value;
     for (var i = 0; i < count; i++) {
       final seed = seeds[i];
-      final period = seed.duration.inMicroseconds;
-      final percent = ((now - birthUs[i]) % period) * 100 / period;
+      final percent = timeline.percentAt(i, seed);
       final radius = seed.diameter / 2;
       canvas.drawCircle(seed.positionAt(size, percent, centerOffset: radius), radius, _brush..color = seed.color);
     }

@@ -1,4 +1,4 @@
-import 'package:core_widgets/base_widgets.dart' show Slider;
+import 'package:core_widgets/base_widgets.dart' show Button, Slider;
 import 'package:core_widgets/cores.dart' show Div, RenderDiv;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart' show Transform;
@@ -76,7 +76,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('右上角开关对照同一组粒子，Canvas 不挂载粒子 Div 且可调数量和暂停', (tester) async {
+  testWidgets('三个模式使用同样的粒子起点，只挂载当前模式的节点', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const .new(320, 640);
     addTearDown(tester.view.reset);
@@ -91,14 +91,22 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final toggle = _Particles.key('div-particle-renderer');
+    final divMode = _Particles.key('div-particle-mode-div');
+    final sizedMode = _Particles.key('div-particle-mode-sizedBox');
+    final canvasMode = _Particles.key('div-particle-mode-canvas');
     final play = _Particles.key('div-particle-playback');
     final arena = _Particles.key('div-particle-field');
     final nodes = find.descendant(of: arena, matching: find.byType(Div));
-    final canvas = find.descendant(of: arena, matching: find.byType(CustomPaint));
+    final boxes = find.descendant(of: arena, matching: find.byType(SizedBox));
+    final canvas = _Particles.key('div-particle-canvas');
+    final painters = find.descendant(of: arena, matching: find.byType(CustomPaint));
     expect(nodes, findsNWidgets(100));
+    expect(boxes, findsNothing);
     expect(canvas, findsNothing);
-    expect(tester.getCenter(toggle).dx, greaterThan(tester.getCenter(_Particles.key('back')).dx));
+    expect(tester.widget<Button>(divMode).semanticLabel, 'Div（当前模式）');
+    expect(tester.getCenter(divMode).dx, greaterThan(tester.getCenter(_Particles.key('back')).dx));
+    expect(tester.getCenter(sizedMode).dx, greaterThan(tester.getCenter(divMode).dx));
+    expect(tester.getCenter(canvasMode).dx, greaterThan(tester.getCenter(sizedMode).dx));
     final first = _Particles.key('div-particle-0');
     final radius = tester.getSize(first).width / 2;
     final firstBox = tester.renderObject<RenderDiv>(first).committedResolvedStyle.box;
@@ -106,10 +114,42 @@ void main() {
     final initialX = matrix.entry(0, 3) + radius;
     final initialY = matrix.entry(1, 3) + radius;
 
-    await tester.tap(toggle);
+    await tester.tap(sizedMode);
     await tester.pump();
+    expect(tester.widget<Button>(sizedMode).semanticLabel, 'SizedBox（当前模式）');
     expect(nodes, findsNothing);
+    expect(boxes, findsNWidgets(100));
+    expect(painters, findsNWidgets(100));
+    expect(canvas, findsNothing);
+    final firstSized = _Particles.key('sized-particle-0');
+    final box = tester.widget<SizedBox>(firstSized);
+    Offset sizedCenter() => tester.getCenter(firstSized) - tester.getTopLeft(arena);
+    final sizedStart = sizedCenter();
+    expect(sizedStart.dx, closeTo(initialX, .001));
+    expect(sizedStart.dy, closeTo(initialY, .001));
+    expect(tester.getSize(firstSized).width, closeTo(radius * 2, .001));
+
+    await _Particles.setCount(tester, 1000);
+    expect(boxes.evaluate(), hasLength(1000));
+    expect(tester.widget<SizedBox>(firstSized), same(box));
+    await tester.tap(play);
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(const .new(milliseconds: 42));
+    expect(sizedCenter(), isNot(sizedStart));
+    expect(tester.widget<SizedBox>(firstSized), same(box));
+    await tester.tap(play);
+    await tester.pump();
+    final sizedStopped = sizedCenter();
+    await tester.pump(const .new(milliseconds: 120));
+    expect(sizedCenter(), sizedStopped);
+    await tester.tap(canvasMode);
+    await tester.pump();
+    expect(tester.widget<Button>(canvasMode).semanticLabel, 'Canvas（当前模式）');
+    expect(nodes, findsNothing);
+    expect(boxes, findsNothing);
     expect(canvas, findsOneWidget);
+    expect(painters, findsOneWidget);
     CustomPainter painter() => tester.widget<CustomPaint>(canvas).painter!;
     _CircleRecorder draw() {
       final recorder = _CircleRecorder();
@@ -118,15 +158,16 @@ void main() {
     }
 
     final initial = draw().circles;
-    expect(initial, hasLength(100));
+    expect(initial.length, 1000);
     expect(initial.first.center.dx, closeTo(initialX, .001));
     expect(initial.first.center.dy, closeTo(initialY, .001));
     expect(initial.first.radius, closeTo(radius, .001));
     expect(initial.first.color.toARGB32(), firstBox.bgColor!.toARGB32());
 
-    await _Particles.setCount(tester, 1000);
-    expect(draw().circles, hasLength(1000));
-    expect(draw().circles.first.center, initial.first.center);
+    await _Particles.setCount(tester, 100);
+    final reduced = draw().circles;
+    expect(reduced.length, 100);
+    expect(reduced.first.center, initial.first.center);
     await tester.tap(play);
     await tester.pump();
     await tester.pump();
@@ -140,10 +181,12 @@ void main() {
     final stopped = draw().circles.first.center;
     await tester.pump(const .new(milliseconds: 150));
     expect(draw().circles.first.center, stopped);
-    await tester.tap(toggle);
+    await tester.tap(divMode);
     await tester.pumpAndSettle();
+    expect(tester.widget<Button>(divMode).semanticLabel, 'Div（当前模式）');
     expect(canvas, findsNothing);
-    expect(nodes, findsNWidgets(1000));
+    expect(boxes, findsNothing);
+    expect(nodes, findsNWidgets(100));
     expect(tester.takeException(), isNull);
   });
 }
