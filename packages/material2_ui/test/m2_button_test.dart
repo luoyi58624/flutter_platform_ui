@@ -117,37 +117,29 @@ void main() {
     expect(taps, 1);
   });
 
-  testWidgets('M2Button 沿用扩展的文字色和强度，直接调用扩展可独立换色或关闭反馈', (tester) async {
+  testWidgets('按钮反馈跟随文字或图标色，直接调用扩展可独立换色或关闭反馈', (tester) async {
     const ink = Color(0xff492581);
     const hover = Color(0xff155577);
     const wave = Color(0xff008855);
     const surface = Color(0xffffeeee);
     const style = Style(color: ink, bgColor: surface, vars: {Tokens.currentColor: Color(0xffcc9900)});
     const base = Button(style: style, child: '保存');
+    const icon = M2IconButton(
+      icon: SizedBox.square(dimension: 20),
+      style: .new(iconColor: ink, bgColor: surface),
+    );
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     addTearDown(mouse.removePointer);
     final overlays = find.byWidgetPredicate((w) => w is Div && w.style?.bgColor != null && w.style!.bgColor!.a < 1);
     for (final (button, over, pulse, opacity) in [
       (base.withRipple(), ink.withValues(alpha: .04), ink, .25),
       (const M2Button(style: style, child: '保存'), ink.withValues(alpha: .04), ink, .25),
+      (icon, ink.withValues(alpha: .04), ink, .25),
       (
         base.withRipple(hoverColor: hover, hoverOpacity: .1, color: wave, opacity: .2),
         hover.withValues(alpha: .1),
         wave,
         .2,
-      ),
-      (
-        const M2IconButton(
-          icon: SizedBox.square(dimension: 20),
-          style: style,
-          hoverColor: hover,
-          hoverOpacity: .08,
-          rippleColor: wave,
-          rippleOpacity: .16,
-        ),
-        hover.withValues(alpha: .08),
-        wave,
-        .16,
       ),
       (base.withRipple(hoverOpacity: 0, opacity: 0), null, null, 0.0),
     ]) {

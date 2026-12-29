@@ -67,7 +67,7 @@
 
 默认用实际文字色画反馈：悬停层取文字色不透明度的 4%，按下时波纹最高取 25%。圆角和裁剪路径跟随原视图，背景、边框、阴影、点击和焦点仍由原视图处理。
 
-`M2Button` 直接沿用扩展的默认值。要改变文字和波纹的颜色，设置 `style.color` 即可。指定 `style.onHover.bgColor` 后，扩展不会再叠加悬停色。
+波纹参数只在调用 `.withRipple(...)` 时指定，不在组件构造函数里重复声明。`M2Button` 的反馈跟随文字色，`M2IconButton` 的反馈跟随图标色。指定 `style.onHover.bgColor` 后，扩展不会再叠加悬停色。
 
 如果需要让反馈色和文字色不同，在基础 `Button` 或 `Div` 的 `.withRipple()` 上用 `color`、`opacity` 调波纹，用 `hoverColor`、`hoverOpacity` 调悬停。例如 `.withRipple(hoverOpacity: 0, opacity: .12)` 只在按下时画较浅的波纹。
 

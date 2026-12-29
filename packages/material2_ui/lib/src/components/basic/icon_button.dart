@@ -18,18 +18,6 @@ class const M2IconButton({
   /// 完整交互配置，优先级与基础 [Button] 一致。
   final Event? event,
 
-  /// 覆盖波纹颜色。默认使用当前图标前景色。
-  final Color? rippleColor,
-
-  /// 覆盖波纹强度。设为 0 关闭按压着色。
-  final double? rippleOpacity,
-
-  /// 悬停叠色，默认跟随波纹色。
-  final Color? hoverColor,
-
-  /// 悬停强度。设为 0 关闭悬停着色。
-  final double hoverOpacity = .04,
-
   /// 用作折叠开关时，将展开状态传给按钮的读屏节点。
   final bool? expanded,
 
@@ -100,13 +88,9 @@ class const M2IconButton({
           center: true,
           radius: 32,
           hoverRadius: 24,
-          hoverColor: hoverColor,
-          hoverOpacity: hoverOpacity,
-          color: rippleColor ?? busy?.wave ?? ink,
+          color: busy?.wave ?? ink,
           followColor: loading,
-          opacity:
-              rippleOpacity ??
-              (fill == null || disabled || loading ? .25 : _pressOpacity(ink ?? state.currentColor, fill)),
+          opacity: fill == null || disabled || loading ? .25 : _pressOpacity(ink ?? state.currentColor, fill),
           foreground: busy == null
               ? null
               : Progress.circle(
