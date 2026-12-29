@@ -233,11 +233,15 @@ class _PageState extends State<PageView> with RestorationMixin {
   void _activityChanged() {
     final page = _page;
     if (page == null) return;
-    if (!_scroll!.isScrolling.value) {
-      if (widget.controller?.keepPage != false) PageStorage.maybeOf(context)?.writeState(context, page);
-      if (!restorePending) _savedPage.value = page;
-    }
+    _remember(page);
     _attachedDriver?._changed();
+  }
+
+  /// 瞬时跳页不会切换活动状态。它和动画停稳都要在本次回调内保存分数页码。
+  void _remember(double page) {
+    if (_scroll!.isScrolling.value) return;
+    if (widget.controller?.keepPage != false) PageStorage.maybeOf(context)?.writeState(context, page);
+    if (!restorePending) _savedPage.value = page;
   }
 
   /// 只接入本层已创建的位置，不替换视口，也不改变内层列表的手势或吸附规则。
@@ -283,6 +287,7 @@ class _PageState extends State<PageView> with RestorationMixin {
   void _report() {
     final current = _page;
     if (current == null) return;
+    _remember(current);
     _attachedDriver?._changed();
     final page = current.round().clamp(0, (_count - 1).clamp(0, _count));
     if (page == _lastPage) return;
