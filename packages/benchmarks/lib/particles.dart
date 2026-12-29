@@ -5,12 +5,13 @@ import 'dart:ui' show FrameTiming;
 import 'package:core_widgets/base_widgets.dart' show Button, Slider;
 import 'package:core_widgets/cores.dart' show Div, Scroll;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/painting.dart' show LinearGradient;
 import 'package:flutter/rendering.dart'
     show ContainerBoxParentData, ContainerRenderObjectMixin, PaintingContext, PipelineOwner, RenderBox;
 import 'package:flutter/scheduler.dart' show SchedulerBinding, Ticker;
 import 'package:flutter/widgets.dart' as baseline show DecoratedBox;
 
-/// Compares three ways to draw each particle using the same motion and positions.
+/// Compares three ways to draw particles with the same motion, contours and colors.
 class ParticleBenchmark extends StatefulWidget {
   /// Embeds a paused benchmark in a preview with bounded width and height.
   const ParticleBenchmark({super.key}) : _wrap = null;
@@ -128,7 +129,7 @@ class _ParticleBenchmarkState extends State<ParticleBenchmark> {
   }
 
   void _setCount(double value) {
-    final next = value.round();
+    final next = value.round().clamp(_min, _max);
     if (next == _count) return;
     _resetWindow();
     _sample.value = null;
@@ -168,7 +169,7 @@ class _ParticleBenchmarkState extends State<ParticleBenchmark> {
                   child: _content(
                     SizedBox(height: (bounds.maxHeight - 206).clamp(170.0, 560.0), child: arena),
                     note: _label(
-                      '${_renderer.description} · 三种模式共用同一时钟和位置。读数是整帧平均值；建议用 Profile 模式比较。',
+                      '${_renderer.description} · 三种模式共用运动轨迹、变形和渐变色。读数是整帧平均值；建议用 Profile 模式比较。',
                       size: 12,
                       color: _muted,
                     ),
@@ -398,7 +399,14 @@ class _ParticleArenaState extends State<_ParticleArena> with SingleTickerProvide
   Widget build(BuildContext context) => Div(
     style: .new(bgColor: const .new(0xff142a3c), borderRadius: .circular(16), padding: const .all(7)),
     child: Div(
-      style: const .new(bgColor: .new(0xff091622), clipBehavior: .hardEdge),
+      style: const .new(
+        gradient: RadialGradient(
+          center: Alignment(-.4, -.6),
+          radius: 1.2,
+          colors: [.new(0xff182654), .new(0xff0d1231), .new(0xff050b1c)],
+        ),
+        clipBehavior: .hardEdge,
+      ),
       child: IgnorePointer(
         child: RepaintBoundary(
           child: SizedBox.expand(
@@ -415,23 +423,29 @@ class _ParticleArenaState extends State<_ParticleArena> with SingleTickerProvide
     while (_visuals.length < widget.count) {
       final i = _visuals.length;
       final seed = _motion.seedAt(i);
-      // 这里是唯一和模式有关的地方：不搭时钟、不读坐标，仅决定如何绘制外观。
+      final shape = _ParticleShape(_motion, i);
+      // 三种画法只在这里分流。固定外接盒，让变形、旋转和缩放只发生在绘制阶段。
       _visuals.add(switch (renderer) {
         .div => Div(
           key: .new('div-particle-$i'),
-          style: .new(width: seed.side, height: seed.side, bgColor: seed.color, borderRadius: .circular(seed.side / 2)),
+          style: .new(
+            width: seed.side,
+            height: seed.side,
+            gradient: shape.gradient,
+            clipPath: ShapeBorderClipper(shape: shape),
+          ),
         ),
         .sizedBox => SizedBox.square(
           key: .new('sized-particle-$i'),
           dimension: seed.side,
           child: baseline.DecoratedBox(
-            decoration: BoxDecoration(color: seed.color, shape: .circle),
+            decoration: ShapeDecoration(gradient: shape.gradient, shape: shape),
           ),
         ),
         .canvas => CustomPaint(
           key: .new('canvas-particle-$i'),
           size: .square(seed.side),
-          painter: _ParticleCirclePainter(seed.color),
+          painter: _ParticlePainter(shape),
         ),
       });
     }
@@ -439,18 +453,19 @@ class _ParticleArenaState extends State<_ParticleArena> with SingleTickerProvide
   }
 }
 
-/// 只负责运动：一帧算一次圆心坐标，所有渲染方式读取同一份结果。
+/// 一帧算一次中心坐标，各种画法用同一份粒子年龄驱动位移和外观。
 class _ParticleMotion extends ChangeNotifier {
   final _random = math.Random(1703);
   final _seeds = <_ParticleSeed>[];
   final _birthUs = <int>[];
-  // 两列交错存圆心 x、y。原地写入，不为每个粒子每帧创建位置对象。
+  // 两列交错存中心坐标 x、y。原地写入，不为每个粒子每帧创建位置对象。
   Float64List _centers = .new(0);
   Float64List _travel = .new(0);
   Size _bounds = .zero;
   int _elapsedUs = 0;
 
   int get elapsedUs => _elapsedUs;
+  int ageUsAt(int i) => _elapsedUs - _birthUs[i];
   _ParticleSeed seedAt(int i) => _seeds[i];
   double centerXAt(int i) => _centers[2 * i];
   double centerYAt(int i) => _centers[2 * i + 1];
@@ -464,7 +479,9 @@ class _ParticleMotion extends ChangeNotifier {
       return;
     }
     while (_seeds.length < count) {
-      _seeds.add(_ParticleSeed(_random));
+      // 后加入的粒子更细小，避免高密度时遮满场地。只按序号缩放，不打断已有粒子的轨迹。
+      final scale = math.min(1.0, math.sqrt(_ParticleBenchmarkState._min / (_seeds.length + 1)));
+      _seeds.add(_ParticleSeed(_random, scale));
     }
     while (_birthUs.length < count) {
       _birthUs.add(_elapsedUs);
@@ -506,7 +523,7 @@ class _ParticleMotion extends ChangeNotifier {
   void _sample(int from) {
     for (var i = from; i < _birthUs.length; i++) {
       final seed = _seeds[i];
-      final t = ((_elapsedUs - _birthUs[i]) % seed.periodUs) * 100 / seed.periodUs;
+      final t = (ageUsAt(i) % seed.periodUs) * 100 / seed.periodUs;
       final x = 2 * i;
       final radius = seed.side / 2;
       _centers[x] = radius + _travel[x] * _reflect(t + seed.xPhase, seed.xHalf);
@@ -519,39 +536,150 @@ class _ParticleMotion extends ChangeNotifier {
 }
 
 class _ParticleSeed {
-  _ParticleSeed(math.Random random)
-    : side = 4 + 6 * random.nextDouble(),
-      color = _colors[random.nextInt(_colors.length)],
+  _ParticleSeed(math.Random random, double scale)
+    : side = (15 + 13 * random.nextDouble()) * scale,
+      hue = random.nextInt(360) / 360,
       periodUs = (7500 + random.nextInt(10000)) * Duration.microsecondsPerMillisecond,
       xHalf = random.nextBool() ? 25 : 50,
       yHalf = random.nextBool() ? 25 : 50,
       xPhase = random.nextInt(100),
       yPhase = random.nextInt(100);
 
-  static const List<Color> _colors = [
-    .new(0xff67ead1),
-    .new(0xff5baefa),
-    .new(0xff8295fa),
-    .new(0xfff3b65f),
-    .new(0xffe88ab4),
-  ];
-
-  final double side;
-  final Color color;
+  final double side, hue;
   final int periodUs, xHalf, yHalf, xPhase, yPhase;
 }
 
-class _ParticleCirclePainter extends CustomPainter {
-  _ParticleCirclePainter(this.color) : _brush = Paint()..color = color;
+/// 一个粒子的动态轮廓和流光。场地每帧统一重绘，不给粒子单独挂时钟或监听器。
+class _ParticleShape extends ShapeBorder implements GradientTransform {
+  _ParticleShape(this._motion, this._index);
 
-  final Color color;
-  final Paint _brush;
+  final _ParticleMotion _motion;
+  final int _index;
+
+  // 每个轮廓都从正上方顺时针取相同数量的点，插值时尖角不会交叉。
+  static const _samples = 40;
+  static final _outlines = [
+    _radial(_samples), // 圆
+    _polygon(_radial(10, .44)), // 五角星
+    // 矩形从上边中点起步，保持相邻形态的顶点顺序。
+    _polygon(const [
+      .new(0, -.56),
+      .new(.82, -.56),
+      .new(.82, 0),
+      .new(.82, .56),
+      .new(0, .56),
+      .new(-.82, .56),
+      .new(-.82, 0),
+      .new(-.82, -.56),
+    ]),
+    _polygon(_radial(8, .32)), // 四芒星
+    _polygon(_radial(6)), // 六边形
+    _polygon(_radial(3)), // 三角形
+  ];
+
+  static List<Offset> _radial(int count, [double innerRadius = 1]) => [
+    for (var i = 0; i < count; i++) .fromDirection(2 * math.pi * i / count - math.pi / 2, i.isOdd ? innerRadius : 1),
+  ];
+
+  /// 沿边补点并保留所有顶点，即使采样数不能整除边数也不会削掉尖角。
+  static List<Offset> _polygon(List<Offset> vertices) {
+    final points = <Offset>[];
+    for (var i = 0; i < vertices.length; i++) {
+      final count = ((i + 1) * _samples / vertices.length).round() - points.length;
+      final next = vertices[(i + 1) % vertices.length];
+      for (var j = 0; j < count; j++) {
+        points.add(Offset.lerp(vertices[i], next, j / count)!);
+      }
+    }
+    return points;
+  }
+
+  /// 每隔 1～1.32 秒经过一个关键形状，按序号错开起点和速度。
+  double get _phase {
+    final stepUs = (1000 + _index % 5 * 80) * Duration.microsecondsPerMillisecond;
+    return _index * 2.618 + _motion.ageUsAt(_index) / stepUs;
+  }
+
+  late final gradient = LinearGradient(
+    begin: const Alignment(-3, -3),
+    end: const Alignment(3, 3),
+    tileMode: .repeated,
+    transform: this,
+    stops: const [0, 1 / 6, 2 / 6, .5, 4 / 6, 5 / 6, 1],
+    colors: const [
+      .new(0xff4effdb),
+      .new(0xff50caff),
+      .new(0xff9280ff),
+      .new(0xffff79e6),
+      .new(0xffff817b),
+      .new(0xffffdd66),
+      .new(0xff4effdb),
+    ],
+  );
+
+  /// 平移一条首尾同色的光谱，避免换色时跳变。
+  @override
+  Matrix4 transform(Rect bounds, {TextDirection? textDirection}) {
+    final shift = 3 * ((_motion.seedAt(_index).hue + _phase / 8) % 1);
+    return .translationValues(-bounds.width * shift, -bounds.height * shift, 0);
+  }
 
   @override
-  void paint(Canvas canvas, Size size) => canvas.drawCircle(size.center(.zero), size.shortestSide / 2, _brush);
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) {
+    final phase = _phase;
+    final step = phase.floor();
+    final from = _outlines[step % _outlines.length];
+    final to = _outlines[(step + 1) % _outlines.length];
+    final t = phase - step;
+    final blend = t * t * (3 - 2 * t);
+    // 在形态最清晰时舒展，过渡时收缩。所有顶点都在单位圆内，旋转不会穿墙。
+    final radius = rect.shortestSide * (.5 - .56 * blend * (1 - blend));
+    final angle = phase * (_index.isEven ? 1 : -1) * math.pi / 3;
+    final cos = math.cos(angle) * radius;
+    final sin = math.sin(angle) * radius;
+    final center = rect.center;
+    final path = Path();
+    for (var i = 0; i < _samples; i++) {
+      final x = from[i].dx + (to[i].dx - from[i].dx) * blend;
+      final y = from[i].dy + (to[i].dy - from[i].dy) * blend;
+      final dx = center.dx + cos * x - sin * y;
+      final dy = center.dy + sin * x + cos * y;
+      if (i == 0) {
+        path.moveTo(dx, dy);
+      } else {
+        path.lineTo(dx, dy);
+      }
+    }
+    return path..close();
+  }
 
   @override
-  bool shouldRepaint(covariant _ParticleCirclePainter oldDelegate) => oldDelegate.color != color;
+  EdgeInsetsGeometry get dimensions => .zero;
+
+  @override
+  ShapeBorder scale(double t) => this;
+
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) => getOuterPath(rect);
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {}
+}
+
+class _ParticlePainter extends CustomPainter {
+  _ParticlePainter(this.shape);
+
+  final _ParticleShape shape;
+  final _brush = Paint();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    canvas.drawPath(shape.getOuterPath(rect), _brush..shader = shape.gradient.createShader(rect));
+  }
+
+  @override
+  bool shouldRepaint(covariant _ParticlePainter oldDelegate) => oldDelegate.shape != shape;
 }
 
 class _ParticleField extends MultiChildRenderObjectWidget {
@@ -626,7 +754,7 @@ class _RenderParticleField extends RenderBox with ContainerRenderObjectMixin<Ren
   void paint(PaintingContext context, Offset offset) {
     for (var child = firstChild; child != null; child = childAfter(child)) {
       final data = child.parentData! as _ParticleParentData;
-      // 圆心来自运动，半尺寸来自外观；即使换尺寸，圆心也不会偏移。
+      // 中心来自运动，半尺寸来自外观；即使换尺寸，中心也不会偏移。
       context.paintChild(
         child,
         .new(
