@@ -36,7 +36,7 @@ features:
     link: /win_ui/
     linkText: 安装 Windows 组件
   - title: iOS · ios_ui
-    details: 切换 iOS 18 和 26，比较经典圆角和玻璃胶囊按钮的外观与按压反馈。
+    details: 用分段选择器切换 iOS 18 和 26，试用音量开关、滑块、按钮和加载指示器。
     link: /ios_ui/
     linkText: 安装 iOS 组件
 ---

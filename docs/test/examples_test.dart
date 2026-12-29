@@ -6,7 +6,13 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:docs/examples/base_widgets/canvas.dart';
 import 'package:docs/preview.g.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ios_ui/ios_ui.dart' show CupertinoComponents, CupertinoVersion;
+import 'package:ios_ui/ios_ui.dart'
+    show
+        CupertinoActivityIndicator,
+        CupertinoComponents,
+        CupertinoSlider,
+        CupertinoSwitch,
+        CupertinoVersion;
 import 'package:material2_ui/material2_ui.dart'
     show M2Button, M2ButtonGroup, M2Checkbox;
 import 'package:win_ui/win_ui.dart' show WinToggleButton;
@@ -36,6 +42,50 @@ void main() {
     await tester.tapAt(tester.getCenter(label(text).first));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('iOS settings keep volume and mute state across presets', (
+    tester,
+  ) async {
+    await show(tester, 'iosControls');
+    final slider = find.byType(CupertinoSlider);
+    final toggle = find.byType(CupertinoSwitch);
+    expect(label('60%'), findsOneWidget);
+    // On a narrow screen the thumb at 60% overlaps the midpoint.
+    await tester.tapAt(tester.getRect(slider).centerRight.translate(-4, 0));
+    await tester.pumpAndSettle();
+    expect(label('100%'), findsOneWidget);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    await tap(tester, 'iOS 18');
+    expect(tester.getSize(toggle), const Size(51, 44));
+    expect(tester.widget<CupertinoSlider>(slider).disabled, isTrue);
+    await tap(tester, 'iOS 26');
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(tester.widget<CupertinoSlider>(slider).disabled, isFalse);
+    expect(label('100%'), findsOneWidget);
+  });
+
+  testWidgets('iOS activity indicator starts and pauses in place', (
+    tester,
+  ) async {
+    await show(tester, 'iosActivity');
+    final indicator = find.byType(CupertinoActivityIndicator);
+    final size = tester.getSize(indicator);
+    await tester.tap(label('Start'));
+    await tester.pump();
+    await tester.pump(const .new(milliseconds: 200));
+    expect(
+      tester.widget<CupertinoActivityIndicator>(indicator).animating,
+      isTrue,
+    );
+    await tap(tester, 'Pause');
+    expect(
+      tester.widget<CupertinoActivityIndicator>(indicator).animating,
+      isFalse,
+    );
+    expect(tester.getSize(indicator), size);
+  });
 
   testWidgets('Switch iOS versions without losing the cart', (tester) async {
     await show(tester, 'iosButtons');

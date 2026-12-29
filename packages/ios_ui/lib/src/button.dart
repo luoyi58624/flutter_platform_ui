@@ -1,5 +1,3 @@
-import 'dart:ui' as ui;
-
 import 'package:core_widgets/base_widgets.dart' show Button, ButtonThemeData;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
@@ -8,8 +6,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
 import 'components.dart';
-
-part 'button_lens.dart';
+import 'glass.dart';
 
 /// iOS 操作按钮。外观跟随 [CupertinoComponents]，交互、焦点和读屏由 [Button] 处理。
 class CupertinoButton extends StatefulWidget {
@@ -74,40 +71,11 @@ class CupertinoButton extends StatefulWidget {
   State<CupertinoButton> createState() => _CupertinoButtonState();
 }
 
-class _CupertinoButtonState extends State<CupertinoButton> {
+class _CupertinoButtonState extends State<CupertinoButton> with GlassSurface {
   Alignment _light = .center;
-  _ButtonLens? _lens;
-  bool _requestedLens = false;
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _prepareLens();
-  }
-
-  @override
-  void didUpdateWidget(CupertinoButton oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.disabled != widget.disabled || oldWidget.style != widget.style) _prepareLens();
-  }
-
-  /// 只为支持背景着色器的胶囊加载程序。加载期间沿用普通背景滤镜。
-  Future<void> _prepareLens() async {
-    if (_requestedLens || !ui.ImageFilter.isShaderFilterSupported || widget.disabled) return;
-    final preset = ComponentProvider.maybeOf(context);
-    if (preset is! CupertinoComponents || preset.version != .ios26 || MediaQuery.highContrastOf(context)) return;
-    if (widget.style?.backdropFilter != null || widget.style?.borderRadius != null) return;
-    _requestedLens = true;
-    final program = await _ButtonLens.program;
-    if (!mounted || program == null) return;
-    setState(() => _lens = _ButtonLens(program.fragmentShader()));
-  }
-
-  @override
-  void dispose() {
-    _lens?.shader.dispose();
-    super.dispose();
-  }
+  bool get needsLens => !widget.disabled && widget.style?.backdropFilter == null && widget.style?.borderRadius == null;
 
   /// 记录局部光源，按下、取消和滚动竞争仍由 Button 的按压态控制。
   void _trackLight(PointerEventDetails details) {
@@ -131,15 +99,6 @@ class _CupertinoButtonState extends State<CupertinoButton> {
       widget.event?.onPointerMove?.call(details);
     },
   );
-
-  /// 斜入射光在左上和右下形成两段反光，侧面自然收窄，不画整圈边框。
-  static const _reflections = <BoxShadow>[
-    .new(color: .new(0x220b1128), blurRadius: 12, offset: .new(0, 3)),
-    .new(inset: true, color: .new(0x17082848), blurRadius: 4, offset: .new(0, -.8)),
-    .new(inset: true, color: .new(0x40ffffff), blurRadius: 3, offset: .new(-.8, -1.4), spreadRadius: -.5),
-    .new(inset: true, color: .new(0x9cffffff), offset: .new(.7, .95), spreadRadius: -.15),
-    .new(inset: true, color: .new(0x72ffffff), offset: .new(-.6, -.8), spreadRadius: -.2),
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -202,11 +161,11 @@ class _CupertinoButtonState extends State<CupertinoButton> {
     final background = glass ? fill.withValues(alpha: fill.a * tint) : fill;
     final pressed = Color.alphaBlend(.new(dark ? 0x26ffffff : 0x18000000), style?.bgColor ?? background);
     final capsule = style?.borderRadius == null && vars.getVar<ButtonThemeData>(Tokens.button)?.rounded == 999;
-    final filter = (capsule ? _lens : null) ?? const Filter(blur: 6, saturate: 1.3);
+    final filter = capsule ? glassFilter : GlassSurface.fallback;
     final feedback = surface.copyWith(
       bgColor: background,
       backdropFilter: glass ? filter : null,
-      boxShadow: glass ? _reflections : null,
+      boxShadow: glass ? GlassSurface.reflections : null,
       transition: track ? const <TransitionStyle>[.field(.gradient, .new(milliseconds: 150), Curves.easeOut)] : null,
       onTap: Style(
         bgColor: pressed,

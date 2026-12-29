@@ -261,6 +261,16 @@ export const ios: Section[] = [
         description: '切换 iOS 18 和 26，比较普通按钮、填充按钮与按压反馈。',
         keywords: 'CupertinoButton.filled 玻璃 Liquid Glass block 整行 disabled 禁用',
       },
+      {
+        text: '开关、滑块与分段选择', link: '/ios_ui/controls',
+        description: '用分段选择器切换外观，开关控制音量滑块，保留当前设置。',
+        keywords: 'CupertinoSwitch CupertinoSlider CupertinoSegmentedControl ButtonGroupItem modelValue step',
+      },
+      {
+        text: 'CupertinoActivityIndicator 加载指示器', link: '/ios_ui/activity_indicator',
+        description: '开始或暂停加载动画，保留组件占位和读屏描述。',
+        keywords: 'CupertinoActivityIndicator 进度 菊花 loading animating radius',
+      },
     ],
   },
 ]
