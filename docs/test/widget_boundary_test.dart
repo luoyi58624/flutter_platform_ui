@@ -7,6 +7,7 @@ void main() {
   final root = Directory.current.parent;
   const folders = [
     'packages/core_widgets/lib',
+    'packages/ios_ui/lib',
     'packages/material2_ui/lib',
     'packages/material2_ui/example/lib',
     'packages/material2_ui/example/test',
