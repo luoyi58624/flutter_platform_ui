@@ -33,13 +33,11 @@ final class _DivBox extends RenderDiv implements EventHost, EventFocusHost, Even
   EventEngin? get eventInput => _element?._input;
 
   @override
-  bool get animatingPress => _element?._timeline?._pressFields.isNotEmpty ?? false;
+  bool get acceptsFocus => _element?._focus?.acceptsPointer == true && _element!._focus!.node.canRequestFocus;
 
   @override
-  void completeTouchPress() {
-    final node = _element;
-    if (node != null && node.pressed && !node.disabled) node._timeline?._finishPress = true;
-  }
+  VoidCallback? get cancelFeedback =>
+      _element?._timeline?._pressFields.isNotEmpty == true ? _element!._requestInput : null;
 
   @override
   Rect? hoverEntryBounds;

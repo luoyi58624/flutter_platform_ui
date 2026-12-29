@@ -65,6 +65,7 @@ final class EventEngin {
 
   // 能力状态只在实际输入时建立，宿主挂载和读取状态不会分配集合或计时器。
   _PressState? _pressState;
+  VoidCallback? _cancelFeedback;
   _TapSequence? _tapSequence;
   _KeyboardState? _keyboard;
   _Drag? _drag;
@@ -204,7 +205,9 @@ final class EventEngin {
 
   /// 状态全部释放后退出登记，纯指针输入通常只用活跃路线。
   void _settle() {
-    if (_retaining.isNotEmpty && _pressState == null && _tapSequence == null && _keyboard == null) {
+    if (_cancelFeedback != null) {
+      _retaining.add(this);
+    } else if (_retaining.isNotEmpty && _pressState == null && _tapSequence == null && _keyboard == null) {
       _retaining.remove(this);
     }
   }
@@ -669,6 +672,7 @@ final class EventEngin {
   void cancel() {
     final routes = _myRoutes;
     final revision = _revision;
+    _endFeedback()?.call();
     _resetTaps();
     // 只结清当前这次反馈。通知 false 时业务可能已同步开始另一根指针。
     _pressState?.pointer = null;

@@ -147,7 +147,7 @@ final class _Route {
         if (_closed) return;
         if (!identical(path, hosts) && !host._belongs(this)) continue;
         if (host.onTapChanged != null && host._drag == null && host._live && _allowsRaw(host)) {
-          host._press(this, i);
+          host._press(this);
         }
       }
     }

@@ -132,8 +132,9 @@ extension DivInput on DivElement {
   void setPressed(bool value) {
     if (_has(.pressed) == value) return;
     final before = targetStyle;
+    final states = _stateBits;
     _setVisualState(.pressed, value);
-    if (value && pressed) _timeline?._trackPress(before);
+    if (value && pressed) _timeline?._trackPress(before, states);
   }
 
   /// 设置自身主焦点状态。由 Element 层 FocusNode listener 驱动。
@@ -173,8 +174,6 @@ extension DivInput on DivElement {
       _set(.hovered, false);
       _set(.pressed, false);
       (renderObject as _DivBox).hoverEntryBounds = null;
-      // 松手后可能只剩独立的视觉反馈，即使没有 onDisabled 声明也要撤销。
-      if (_timeline?._pressFields.isNotEmpty ?? false) _requestInput();
     }
     _statesChanged(previous);
     renderObject.markNeedsPaint();

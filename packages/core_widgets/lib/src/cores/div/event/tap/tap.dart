@@ -141,10 +141,7 @@ final class _RouteTaps extends _TapTarget {
         final candidate = host._wantsTap(input);
         // 在业务回调前配对；取消自身点击仍保留 TapUp。
         if (candidate) reseed(host, true);
-        if (_primary && (candidate || host.onTapChanged != null)) {
-          if (!candidate) route._feedback = true;
-          host._press(route, i);
-        }
+        if (_primary && (candidate || host.onTapChanged != null)) host._press(route);
         if (!candidate || !host._live || !eligible(host)) continue;
         if (_primary && host._shape.maxTaps > 1) _multiple = true;
         if (_primary && host._e.onLongPress != null && host._allowsLongPress(input.kind)) {
@@ -156,8 +153,7 @@ final class _RouteTaps extends _TapTarget {
       } else {
         if (!paired(host)) continue;
         // TapUp 回调仍可取消自己或截断祖先。只有整条路径确认后，才补亮或保证动画进度。
-        final press = host._pressState;
-        if (press != null && press.pointer == route.pointer && press.pending == null && !press.animated) {
+        if (host._pressed == route.pointer && (_down.kind != .touch || !route._feedback)) {
           host._release(tapped: !flung);
           if (!host._live || !paired(host)) continue;
         }
@@ -316,7 +312,7 @@ final class _RouteTaps extends _TapTarget {
     if (inside != slot.outside || !_canReenter(host, event)) return;
     slot.outside = !inside;
     // 滑行时移回也不能提前点亮，要等轻点成立。
-    if (host._pressed == route.pointer && host._pressState?.pending == null) host._show(inside);
+    if (host._pressed == route.pointer && !host._pressState!.pending) host._show(inside);
     if (!inside) return host._invoke(host._event?.onTapCancel, event);
     if (host._event?.onTapDown == null || !_canReenter(host, event)) return;
     final path = route.hosts;

@@ -131,6 +131,10 @@ abstract final class EventInput {
   /// 滚动活动只能在当前信号的同步回调内消费余量。
   static PointerEventDetails? activeSignal(PointerSignalEvent event) => EventEngin._current(event);
 
+  /// 独立播放的按压过渡沿用子树取消登记，完成时只释放登记，不再派发输入。
+  static bool isFinishingPress(EventEngin? host) => host?._cancelFeedback != null;
+  static void finishPress(EventEngin? host) => host?._endFeedback();
+
   /// 宿主自行结清手势后，可静默退出本次按下的路线，不取消同链其他节点或键盘输入。
   /// 按原始 Down 校验，避免同号指针重用后误删新路线；不持有旧路线及其命中树。
   static VoidCallback? pointerRouteRelease(PointerEventDetails down) {
@@ -144,16 +148,17 @@ abstract final class EventInput {
   }
 
   // 只在滑行尾段标记真实命中的正文。与 InputPath 共用 path 身份，不持有全局窗口或指针。
-  static final _tapOnly = Expando<({RenderBox viewport, Object scope, _AcceptTap accepts})>();
+  static final _tapOnly = Expando<Map<Object, _TapGuard>>();
 
-  /// 命中测试只标记范围，不能停滚动。外层的受限视口覆盖内层，固定装饰不在范围内。
+  /// 只收集视口本次新增的命中，排除先命中的透明兄弟及后加入的装饰。双轴共用一张票。
   static void markTapOnly(
     Iterable<HitTestEntry> path,
-    RenderBox viewport,
+    int start,
     Object scope,
     bool Function(PointerDownEvent, PointerUpEvent) accepts,
   ) {
-    _tapOnly[path] = (viewport: viewport, scope: scope, accepts: accepts);
+    final body = path.skip(start).take(path.length - start);
+    (_tapOnly[path] ??= {})[scope] ??= .new(body.map((e) => e.target), accepts);
   }
 
   /// 只有实际参加 DragDown 的宿主能暂存轻点。移动、原始指针和长按仍用同一条真实路线。
@@ -162,9 +167,11 @@ abstract final class EventInput {
     if (source == null || down.pointerEvent.kind != .touch) return false;
     final route = _Route.byPointer(down.pointer);
     if (route == null || !identical(route.down, down.pointerEvent)) return false;
-    final guard = _tapOnly[route._hits];
-    if (scope != null && !identical(guard?.scope, scope)) return false;
-    route._prepress = _Prepress(route, source, guard?.accepts);
+    final guard = scope == null
+        ? _TapGuard(route.hosts.takeWhile((h) => h != source).map((h) => h._render))
+        : _tapOnly[route._hits]?[scope];
+    if (guard == null) return false;
+    (route._prepress ??= _Prepress(route)).guards[scope] = (source, guard);
     return true;
   }
 
@@ -233,14 +240,13 @@ abstract final class EventInput {
   /// 只有按下、悬停与信号遍历命中表。其余输入复用已登记的路线。
   static bool _hit(PointerEvent event, Iterable<HitTestEntry> path, bool down) {
     final press = event is PointerDownEvent;
-    var boundary = press && event.kind == .touch ? _tapOnly[path]?.viewport : null;
-    List<HitTestEntry>? focus;
+    final guards = press && event.kind == .touch ? _tapOnly[path] : null;
+    HitTestEntry? focus;
     _Route? route;
     var previous = press ? EventEngin._raw[event] : null;
     for (final entry in path) {
       final box = entry.target;
       if (box is! RenderBox) continue;
-      if (identical(box, boundary)) boundary = null;
       if (!down && previous?.propagationStopped == true) break;
       final target = box is EventInputHost ? box as EventInputHost : null;
       final host = target?.eventInput ?? EventEngin._hosts[box];
@@ -270,23 +276,22 @@ abstract final class EventInput {
         previous = host._dispatchRaw(event, previous);
         if (!down) host._matrix = old;
       }
-      if (press && target != null && previous?.focusPreserved != true) {
-        if (boundary == null) {
+      if (press && target != null && focus == null && previous?.focusPreserved != true) {
+        // 深层正文已经认领此次按下，祖先不能趁它等待时抢焦点。
+        if (guards != null && target.acceptsFocus && guards.values.any((g) => g.body.contains(box))) {
+          focus = entry;
+        } else {
           target.focusOnDown(event, entry);
-        } else if (box is EventFocusHost && (box as EventFocusHost).eventFocus != null) {
-          (focus ??= []).add(entry);
         }
       }
     }
     if (route != null && !route._closed) route._begin();
     if (focus != null && route?._closed != true && press) {
       final pending = route?._prepress;
-      if (pending != null) {
+      if (pending != null && pending.covers(focus.target)) {
         pending.focus = focus;
       } else {
-        for (final entry in focus) {
-          (entry.target as EventInputHost).focusOnDown(event, entry);
-        }
+        (focus.target as EventInputHost).focusOnDown(event, focus);
       }
     }
     return previous != null &&
@@ -299,11 +304,9 @@ abstract final class EventInput {
 @internal
 abstract interface class EventInputHost {
   EventEngin? get eventInput;
+  bool get acceptsFocus;
   void focusOnDown(PointerDownEvent input, HitTestEntry entry);
 
-  /// 样式宿主可以在指针释放后独立完成反馈，不必延长输入状态。
-  bool get animatingPress;
-
-  /// 仅在触摸点击成立时、清除按压状态前调用；拖动或取消不补动画。
-  void completeTouchPress();
+  /// 可独立收尾的过渡只需留下撤销回调；离散样式仍短暂保留。
+  VoidCallback? get cancelFeedback;
 }

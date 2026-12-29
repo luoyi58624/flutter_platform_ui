@@ -100,8 +100,8 @@ extension _Input on ScrollState {
     }
     if (_down?.pointer == pointer) {
       _down = null;
-      if (_outside(_main)) _settle(_main, 0);
-      if (_cross case final other? when _outside(other)) _settle(other, 0);
+      if (_outside(_main)) _settle(_main, 0, resume: true);
+      if (_cross case final other? when _outside(other)) _settle(other, 0, resume: true);
     }
   }
 

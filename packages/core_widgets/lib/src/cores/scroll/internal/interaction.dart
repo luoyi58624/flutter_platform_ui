@@ -34,23 +34,19 @@ extension ScrollInteractionPolicy on ScrollState {
   }
 
   /// 命中时取快照，早于子项 raw Down 的同步跳转。净位移只用于确认点击，不缩短起拖容差。
-  void markTapOnly(Iterable<HitTestEntry> path, RenderBox viewport) {
+  void markTapOnly(Iterable<HitTestEntry> path, int start) {
     final main = _main, cross = _cross;
-    // stop() 对每条轴各开一次 idle；重入定位、换窗或任何新运动都会使这张票失效。
+    // stop() 每轴各开一次 idle。只豁免本指 Up 接续的归位，定位、换窗和新运动仍失效。
     final mainId = main.generation + 1;
     final crossId = cross == null ? null : cross.generation + 1;
     final tolerance = _tapRadius / _ratio;
-    EventInput.markTapOnly(
-      path,
-      viewport,
-      this,
-      (input, up) =>
-          mounted &&
+    EventInput.markTapOnly(path, start, this, (input, up) {
+      return mounted &&
           !_disposed &&
-          main.generation == mainId &&
-          cross?.generation == crossId &&
+          main.touchGeneration == mainId &&
+          cross?.touchGeneration == crossId &&
           up.timeStamp - input.timeStamp < kLongPressTimeout &&
-          (up.position - input.position).distanceSquared < tolerance * tolerance,
-    );
+          (up.position - input.position).distanceSquared < tolerance * tolerance;
+    });
   }
 }

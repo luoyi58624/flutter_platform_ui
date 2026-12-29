@@ -1,40 +1,40 @@
 part of '../engin.dart';
 
-typedef _AcceptTap = bool Function(PointerDownEvent down, PointerUpEvent up);
+/// 只在触摸真的进入时索引命中片段。鼠标重命中和几何查询不扫描路径。
+final class _TapGuard(
+  final Iterable<HitTestTarget> hits, [
+  final bool Function(PointerDownEvent, PointerUpEvent)? accepts,
+]) {
+  late final body = Set<HitTestTarget>.identity()..addAll(hits);
+}
 
-/// 滑行中按停：只有手势结算能放行，不能因为用户在屏幕上停留就自动点亮正文。
-final class _Prepress(this.route, this.boundary, this.accepts) {
+/// 滑行中按停：每个实际接管的视口只约束自己的正文，不因停留而自动点亮。
+final class _Prepress(this.route) {
   final _Route route;
-  final EventEngin boundary;
-  final _AcceptTap? accepts;
-  List<HitTestEntry>? focus;
-  late final int end = route.hosts.indexOf(boundary);
+  final guards = <Object?, (EventEngin, _TapGuard)>{};
+  HitTestEntry? focus;
+  bool covers(HitTestTarget target) => guards.values.any((g) => g.$2.body.contains(target));
 
-  /// 轻扫、长按或原视口失效时只撤销本层以下的候选，不取消同一路线上的祖先。
+  /// 按真实命中撤销候选，包含按下后重建才加入的监听，不依赖是否有视觉反馈。
   void settle(PointerUpEvent up) {
     final down = route.down as PointerDownEvent;
-    if (boundary._belongs(route) && (accepts?.call(down, up) ?? true)) return _applyFocus(down);
-    for (final host in route.hosts) {
-      if (route._closed) return;
-      if (host._pressState?.pending != this) continue;
-      route._taps?.cancel(host);
-      if (!route._closed && host._pressState?.pending == this) host._release();
+    for (final (owner, guard) in guards.values) {
+      if (owner._belongs(route) && (guard.accepts?.call(down, up) ?? true)) continue;
+      if (guard.body.contains(focus?.target)) focus = null;
+      for (final host in route.hosts) {
+        if (route._closed) return;
+        if (!guard.body.contains(host._render)) continue;
+        route._taps?.cancel(host);
+        if (!route._closed && host._pressed == route.pointer) host._release();
+      }
     }
-  }
-
-  /// TapUp 仍然可以放弃点击。只在整条路线确认后，按原始顺序向仍在树上的目标传递焦点。
-  void _applyFocus(PointerDownEvent down) {
-    final entries = focus;
-    if (entries == null) return;
-    for (final entry in entries) {
-      if (route._closed || route._owner != null) return;
-      final box = entry.target as RenderBox;
-      if (!box.attached) continue;
-      final host = box as EventInputHost;
-      final input = host.eventInput;
-      if (input != null && (!input._belongs(route) || route._taps?._slot(input)?.active == false)) continue;
-      host.focusOnDown(down, entry);
-    }
+    // TapUp 也能放弃点击，确认后才把焦点交给仍在树上的最深目标。
+    final entry = focus;
+    if (entry == null || route._closed || route._owner != null || !(entry.target as RenderBox).attached) return;
+    final host = entry.target as EventInputHost;
+    final input = host.eventInput;
+    if (input != null && (!input._belongs(route) || route._taps?._slot(input)?.active == false)) return;
+    host.focusOnDown(down, entry);
   }
 }
 
@@ -44,69 +44,62 @@ final class _PressState {
 
   int? pointer;
   bool shown = false;
-  bool animated = false;
-  _Prepress? pending;
+  bool pending = false;
+  VoidCallback? cancel;
   Timer? hold;
 }
 
 extension _PressFeedback on EventEngin {
-  /// 压下立即生效；只推迟视觉反馈，不推迟原始输入、TapDown 或长按识别。
-  void _press(_Route route, int index) {
+  /// 只推迟视觉反馈，原始输入、TapDown 和长按不等。重新按下会收回上次保留的颜色。
+  void _press(_Route route) {
     if (_pressed != null) return;
     final state = _pressState ??= _PressState();
     state.hold?.cancel();
-    state.hold = null;
-    state.animated = false;
     state.pointer = route.pointer;
-    if (route.down.kind == .touch && route._directPress != _render) {
-      final pending = route._prepress;
-      if (pending != null && index < pending.end) {
-        // 只有点击监听、没有样式的节点也要在 TapUp 回调全部结束后清账。
-        route._feedback = true;
-        state.pending = pending;
-        // 上一次轻点可能还在显示，不能让它延续到本次起滑。
-        _show(false);
-        return;
-      }
-      _show(true);
-      if (_pressState != state || state.pointer != route.pointer || route._closed) return;
-      // 有过渡时由样式时间线保证可见进度。离散样式没有进度，只保留最短可见时间。
-      if (_render case EventInputHost(animatingPress: true)) {
-        state.animated = true;
-        return;
-      }
-      state.hold = Timer(kPressTimeout, () {
-        if (state.pointer == null) _show(false);
-      });
-      return;
-    }
-    _show(true);
+    route._feedback |= route._prepress != null || onTapChanged != null || _event?.onTapUp != null;
+    if (route.down.kind != .touch || route._directPress == _render) return _show(true);
+    state.pending = route._prepress?.covers(_render) ?? false;
+    if (state.pending) return _show(false);
+    _enter(state, kPressTimeout);
   }
 
-  /// 等待中的有效轻点同栈进入和退出。取消不合成反馈，也不保护尚未播完的进入动画。
+  /// 正常按下与确认后的瞬时进入共用此入口。离散样式保留最短可见时间；双向过渡按进度退出。
+  void _enter(_PressState state, Duration duration) {
+    final pointer = state.pointer;
+    _show(true);
+    if (_pressState != state || state.pointer != pointer) return;
+    state.cancel = _render is EventInputHost ? (_render as EventInputHost).cancelFeedback : null;
+    if (state.cancel == null) {
+      state.hold = Timer(duration, () {
+        if (state.pointer == null) _show(false);
+      });
+    }
+  }
+
+  /// TapUp 仍可取消。只有轻点成立才补画，取消不能遗留保留期或启动进入动画。
   void _release({bool tapped = false}) {
     final state = _pressState;
     if (state == null || state.pointer == null) return;
     state.pointer = null;
-    final pulse = tapped && state.pending != null;
-    state.pending = null;
-    if (pulse) {
-      _show(true);
+    if (!tapped) return _show(false);
+    if (state.pending) {
+      state.pending = false;
+      _enter(state, const .new(milliseconds: 64));
       if (_pressState != state || state.pointer != null) return;
-      if (_render case EventInputHost(animatingPress: true)) {
-        state.animated = true;
-      } else {
-        state.hold = Timer(const .new(milliseconds: 64), () => _show(false));
-      }
     }
-    if (tapped && state.shown && state.animated && _keyboard?.held?.isNotEmpty != true) {
-      (_render as EventInputHost).completeTouchPress();
-    }
-    if (tapped && state.shown && state.hold?.isActive == true) {
+    if (state.shown && state.hold?.isActive == true) {
       EventEngin._retaining.add(this);
     } else {
+      if (state.shown && onTapChanged != null && _keyboard?.held?.isNotEmpty != true) _cancelFeedback = state.cancel;
       _show(false);
     }
+  }
+
+  VoidCallback? _endFeedback() {
+    final callback = _cancelFeedback;
+    _cancelFeedback = null;
+    if (callback != null) _settle();
+    return callback;
   }
 
   /// 只有松手后仍可见的节点才需跨路线登记。先完成清理，再通知可能重入的宿主。

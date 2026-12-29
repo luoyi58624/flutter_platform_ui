@@ -267,8 +267,9 @@ mixin _ScrollViewportMixin on RenderBox implements ScrollViewport, SelectionItem
     } else if (state.deferWheelHover(axis, this, position)) {
       result.add(HitTestEntry(const _WheelCursorHold()));
     } else {
+      final start = interaction == .tapOnly ? result.path.length : null;
       final hit = super.hitTest(result, position: position);
-      if (hit && interaction == .tapOnly) state.markTapOnly(result.path, this);
+      if (hit && start != null) state.markTapOnly(result.path, start);
       return hit;
     }
     result.add(BoxHitTestEntry(this, position));

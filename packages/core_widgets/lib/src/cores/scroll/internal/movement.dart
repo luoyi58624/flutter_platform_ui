@@ -11,6 +11,9 @@ final class _ScrollData(final Axis axis) {
   // 只记录本次甩动和被当前手指打断的上一次甩动，不复用连续甩动的瞬时动量。
   double launchSpeed = 0, interruptedSpeed = 0;
   int generation = 0, command = 0;
+  // 触摸收尾只认这一次回弹的代次；回调同步接管时 generation 会继续前进。
+  int resumed = -1;
+  int get touchGeneration => generation == resumed ? generation - 1 : generation;
   _Motion motion = .idle;
   bool blocksHits = false, instant = false, dispatching = false;
   final active = ValueNotifier(false);
