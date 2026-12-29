@@ -162,29 +162,37 @@ void main() {
     expect(panel, findsNothing);
   });
 
-  testWidgets('showGeneralDialog 点击遮罩和系统返回都先淡出，不会误关示例页', (tester) async {
+  testWidgets('showGeneralDialog 遮罩与面板同步渐变，点击遮罩或中途返回都不会提前变亮', (tester) async {
     await open(tester, 'Style 过渡');
     for (final barrier in [true, false]) {
       await tester.tap(label('打开弹窗'));
       await tester.pump();
       final node = tester.element<DivElement>(panel);
       final scrim = node.div.element;
+      final fullAlpha = scrim.targetStyle.box.bgColor!.a;
       double alpha() => scrim.currentStyle.box.bgColor!.a;
+
+      void expectInSync() {
+        final opacity = node.currentStyle.box.opacity!;
+        expect(opacity, inExclusiveRange(0, 1));
+        expect(alpha() / fullAlpha, closeTo(opacity, .01), reason: '遮罩剩余深度应与面板不透明度一致');
+      }
+
       expect(alpha(), 0);
       await tester.pump(const .new(milliseconds: 100));
-      final entering = alpha();
-      await tester.pumpAndSettle();
-      final shown = alpha();
-      expect(entering, inExclusiveRange(0, shown));
+      expectInSync();
       if (barrier) {
+        await tester.pumpAndSettle();
+        expect(alpha(), fullAlpha);
         await tester.tapAt(const .new(12, 12));
       } else {
         await tester.binding.handlePopRoute();
       }
       await tester.pump();
-      await tester.pump(const .new(milliseconds: 120));
-      expect(node.currentStyle.box.opacity, inExclusiveRange(0, 1));
-      expect(alpha(), inExclusiveRange(0, shown));
+      for (var i = 0; i < 3; i++) {
+        await tester.pump(const .new(milliseconds: 60));
+        expectInSync();
+      }
       await tester.pumpAndSettle();
       expect(panel, findsNothing);
       expect(label('打开弹窗').hitTestable(), findsOneWidget);

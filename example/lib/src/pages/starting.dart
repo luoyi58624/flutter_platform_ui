@@ -238,12 +238,13 @@ class _FloatingPanel extends StatefulWidget {
 }
 
 class _FloatingPanelState extends State<_FloatingPanel> {
+  // 面板用 opacity 和 transform，遮罩用 bgColor。共用过渡声明，让两者同进同退。
   static const Style _enter = .new(
     opacity: 1,
     transform: .translateY(0),
     starting: .new(opacity: 0, transform: .translateY(-36)),
     transition: [
-      .fields({.opacity, .transform}, .new(milliseconds: 400), Curves.easeOutCubic),
+      .fields({.opacity, .transform, .bgColor}, .new(milliseconds: 400), Curves.easeOutCubic),
     ],
   );
   Style? _exit;
@@ -255,7 +256,9 @@ class _FloatingPanelState extends State<_FloatingPanel> {
       _exit = .new(
         opacity: 0,
         transform: panel.currentStyle.box.transform,
-        transition: const [.field(.opacity, .new(milliseconds: 240), Curves.easeIn)],
+        transition: const [
+          .fields({.opacity, .bgColor}, .new(milliseconds: 240), Curves.easeInOut),
+        ],
       );
     });
 
@@ -272,13 +275,14 @@ class _FloatingPanelState extends State<_FloatingPanel> {
 
   @override
   Widget build(BuildContext context) {
+    final motion = _exit ?? _enter;
     final panel = SafeArea(
       minimum: const .all(20),
       child: Center(
         child: Div(
           key: const .new('floating-panel'),
           disabled: _exit != null,
-          style: _exit ?? _enter,
+          style: motion,
           child: Builder(builder: (context) => widget.builder(() => _close(context.div.element))),
         ),
       ),
@@ -292,7 +296,7 @@ class _FloatingPanelState extends State<_FloatingPanel> {
       style: .new(
         bgColor: _exit == null ? const .new(0x6617253d) : clear,
         starting: const .new(bgColor: clear),
-        transition: const [.field(.bgColor, .new(milliseconds: 200))],
+        transition: motion.transition,
       ),
       child: panel,
     );
