@@ -1,5 +1,9 @@
 # ButtonGroup 按钮组
 
+`ButtonGroup` 直接读取上层的 `Tokens.button`，和 `Button` 共用一份 `ButtonThemeData`。圆角作用于整个外框，最小高度、字号和图标尺寸作用于每一项。铺满时优先用 `blockHeight`，未指定时用 `height`。
+
+只改这组时用 `style` 设置外框，用 `itemStyle` 设置各项；个别项的 `ButtonGroupItem.style` 最后覆盖。
+
 ## 无样式 · 命令与单选
 
 第一排改字号，第二排选对齐方向。

@@ -21,6 +21,7 @@ extension _TabsStrip<T> on TabsState<T> {
             SizedBox(
               width: wide ? math.min(constraints.maxWidth, widget.tabs.length * widget.maxTabWidth) : null,
               child: ButtonGroup<T>.single(
+                resolveButtonTheme: null,
                 semantics: Semantics(container: true, explicitChildNodes: true, role: .tabBar),
                 block: wide,
                 modelValue: _stripModel,

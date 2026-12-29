@@ -56,7 +56,7 @@ class M2ButtonThemeData extends ButtonThemeData with _$M2ButtonThemeData {
        );
 
   /// 读取上层按钮主题，缺项使用当前明暗主题的默认值。
-  /// 按钮组、弹窗等容器在布局子按钮前可以传入将要提供给后代的 [vars]。
+  /// 弹窗等容器在布局子按钮前可以传入将要提供给后代的 [vars]。
   static M2ButtonThemeData of(BuildContext context, [Map<Object, Object>? vars]) {
     final scope = Div.maybeOf(context);
     final defaults = ThemeModeProvider.isDark(context) ? darkTheme : theme;
@@ -279,11 +279,7 @@ class M2Button extends StatelessWidget {
       widthFactor: minTapHeight != null && !block ? 1 : null,
       heightFactor: minTapHeight == null ? null : 1,
       clipBehavior: .antiAlias,
-      minHeight: style?.height != null
-          ? null
-          : block
-          ? theme.blockHeight
-          : theme.height,
+      minHeight: style?.height == null ? theme.heightFor(block: block) : null,
       minWidth: style?.width == null ? 64 : null,
       padding: const EdgeInsets.symmetric(horizontal: 16),
       borderRadius: .circular(theme.rounded!),

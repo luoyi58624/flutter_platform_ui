@@ -29,7 +29,7 @@ class const M2ThemeExample({super.key}) extends HookWidget {
 
     return Column(
       mainAxisSize: .min,
-      spacing: 12,
+      spacing: 4,
       children: [
         AccentPicker(
           options: themes.keys,
@@ -41,7 +41,7 @@ class const M2ThemeExample({super.key}) extends HookWidget {
           crossAxisAlignment: .center,
           spacing: 8,
           children: [
-            const Div(child: 'Tokens.button'),
+            const Div(style: .new(fontSize: 12), child: 'Tokens.button'),
             M2Switch(value: enabled.value, onChanged: (v) => enabled.value = v),
           ],
         ),
@@ -76,6 +76,14 @@ class const M2ThemeExample({super.key}) extends HookWidget {
                 style: const .new(width: 104, padding: .zero),
                 onTap: toggle,
                 child: 'M2Button',
+              ),
+              const M2ButtonGroup<int>.single(
+                value: 1,
+                itemStyle: .new(width: 108, padding: .zero),
+                items: [
+                  .new(value: 1, child: 'One'),
+                  .new(value: 2, child: 'Two'),
+                ],
               ),
             ],
           ),

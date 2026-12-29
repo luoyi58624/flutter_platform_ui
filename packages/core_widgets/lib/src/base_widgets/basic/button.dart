@@ -12,6 +12,12 @@ part 'button.g.dart';
 class ButtonThemeData with _$ButtonThemeData {
   const ButtonThemeData({this.height, this.blockHeight, this.rounded, this.fontSize, this.iconSize});
 
+  /// 按钮与按钮组共享上层的 [Tokens.button]。不指定时保留内容的自然尺寸。
+  static ButtonThemeData? maybeOf(BuildContext context) => Div.maybeOf(context)?.getVar<ButtonThemeData>(Tokens.button);
+
+  /// 块级按钮和铺满的按钮组优先使用 [blockHeight]。
+  double? heightFor({required bool block}) => block ? blockHeight ?? height : height;
+
   /// 普通按钮的最小高度。显式设置 Style.height 时不再附加主题最小高度。
   final double? height;
 
@@ -151,13 +157,12 @@ class ButtonElement extends DivElement {
     final button = widget;
     final layout = button.block ? _blockLayout : _inlineLayout;
     final style = button.defaultStyle?.merge(button.style) ?? button.style;
-    final theme = Div.maybeOf(this)?.getVar<ButtonThemeData>(Tokens.button);
+    final theme = ButtonThemeData.maybeOf(this);
     if (theme == null) return layout.merge(style);
 
-    final height = button.block ? theme.blockHeight ?? theme.height : theme.height;
     return layout
         .copyWith(
-          minHeight: style?.height == null ? height : null,
+          minHeight: style?.height == null ? theme.heightFor(block: button.block) : null,
           borderRadius: theme.rounded == null ? null : BorderRadius.circular(theme.rounded!),
           fontSize: theme.fontSize,
           iconSize: theme.iconSize,

@@ -6,7 +6,8 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:docs/examples/base_widgets/canvas.dart';
 import 'package:docs/preview.g.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material2_ui/material2_ui.dart' show M2Button, M2Checkbox;
+import 'package:material2_ui/material2_ui.dart'
+    show M2Button, M2ButtonGroup, M2Checkbox;
 import 'package:win_ui/win_ui.dart' show WinToggleButton;
 
 void main() {
@@ -41,19 +42,25 @@ void main() {
       await show(tester, 'm2Theme');
       final basic = label('Button');
       final brand = find.byType(M2Button);
+      final group = find.byType(M2ButtonGroup<int>);
+      await tap(tester, 'Two');
       for (final (name, height) in [('Lake', 36), ('Clay', 44), ('Plum', 52)]) {
         await tap(tester, name);
         expect(tester.getSize(basic).height, height);
         expect(tester.getSize(brand).height, height);
+        expect(tester.getSize(group).height, height);
       }
       final accent = tester.widget<Button>(basic).style!.bgColor;
       await tap(tester, 'Button');
       expect(tester.getSize(basic).height, lessThan(36));
       expect(tester.getSize(brand).height, 36);
+      expect(tester.getSize(group).height, 36);
       expect(tester.widget<Button>(basic).style!.bgColor, accent);
       await tap(tester, 'M2Button');
       expect(tester.getSize(basic).height, 52);
       expect(tester.getSize(brand).height, 52);
+      expect(tester.getSize(group).height, 52);
+      expect(tester.widget<Div>(label('Two')).selected, isTrue);
     },
   );
 

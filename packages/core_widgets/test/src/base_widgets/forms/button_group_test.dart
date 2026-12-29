@@ -21,6 +21,66 @@ void main() {
     ButtonGroupItem(value: 'c', child: 'C'),
   ];
 
+  testWidgets('按钮组和按钮共享主题，主题变化不替换按项持有的焦点', (tester) async {
+    const group = ButtonGroup<int>(
+      items: [
+        .new(value: 1, child: 'A'),
+        .new(value: 2, child: 'B', style: .new(fontSize: 13)),
+      ],
+    );
+    Widget scene(ButtonThemeData? theme) => host(
+      Div(
+        style: .new(vars: {Tokens.button: ?theme}),
+        child: const Column(
+          mainAxisSize: .min,
+          children: [
+            Button(child: 'Save'),
+            group,
+          ],
+        ),
+      ),
+    );
+    await tester.pumpWidget(scene(null));
+    final natural = tester.getSize(row('A')).height;
+    final focus = tester.widget<Div>(row('A')).focusNode;
+    for (final height in [48.0, 56.0]) {
+      await tester.pumpWidget(scene(.new(height: height, rounded: 12, fontSize: 17, iconSize: 22)));
+      expect(tester.getSize(row('A')).height, height);
+      expect(tester.getSize(find.byType(Button)).height, height);
+      final outer = tester.renderObject<RenderDiv>(find.byWidget(group)).committedResolvedStyle.box;
+      expect(outer.borderRadius, BorderRadius.circular(12));
+      final first = tester.renderObject<RenderDiv>(row('A')).committedResolvedStyle;
+      expect(first.textStyle.fontSize, 17);
+      expect(first.inheritedBox.iconSize, 22);
+      expect(tester.renderObject<RenderDiv>(row('B')).committedResolvedStyle.textStyle.fontSize, 13);
+    }
+    await tester.pumpWidget(scene(null));
+    expect(tester.getSize(row('A')).height, natural);
+    expect(tester.widget<Div>(row('A')).focusNode, same(focus));
+  });
+
+  testWidgets('纵向铺满组采用块级高度，显式高度和组内样式覆盖主题', (tester) async {
+    await tester.pumpWidget(
+      host(
+        const Div(
+          style: .new(vars: {Tokens.button: ButtonThemeData(height: 40, blockHeight: 56, fontSize: 16)}),
+          child: ButtonGroup<int>.single(
+            axis: .vertical,
+            block: true,
+            itemStyle: .new(fontSize: 15),
+            items: [
+              .new(value: 1, child: 'A'),
+              .new(value: 2, child: 'B', style: .new(height: 30)),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(tester.getSize(row('A')).height, 56);
+    expect(tester.getSize(row('B')).height, 30);
+    expect(tester.renderObject<RenderDiv>(row('B')).committedResolvedStyle.textStyle.fontSize, 15);
+  });
+
   testWidgets('按实际内容对齐交叉轴，无需向自定义子项查询固有尺寸', (tester) async {
     var calls = 0;
     final group = find.byType(ButtonGroup<int>);

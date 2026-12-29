@@ -119,15 +119,23 @@ class _GroupBodyState<T> extends State<_GroupBody<T>> {
     }
     // 只转交给本次更新仍可用的项。清空后异步补回不能从用户已进入的其它控件抢焦点。
     _restoreFocus = false;
-    final style = group.defaultStyle(context)?.merge(group.style) ?? group.style;
+    final theme = group.resolveButtonTheme?.call(context);
+    final height = theme?.heightFor(block: group.block);
+    final rounded = theme?.rounded;
+    final custom = group.defaultStyle(context)?.merge(group.style) ?? group.style;
+    final style = rounded == null
+        ? custom
+        : Style(borderRadius: .circular(rounded), clipBehavior: .antiAlias).merge(custom);
     final groupStyle = style?.resolveEnvironment(context);
 
     Widget item(int index) {
       final data = group.items[index];
-      final state = ButtonGroupItemState<T>._(group, groupStyle, index, _selected, _disabled);
+      final state = ButtonGroupItemState<T>._(group, groupStyle, theme, index, _selected, _disabled);
       final node = _nodes.putIfAbsent(data.value, () => FocusNode(debugLabel: 'ButtonGroup ${data.value}'));
       node.skipTraversal = data != entry;
       void invoke() => _invoke(data.value);
+      final appearance = group.itemStyleBuilder?.call(context, state);
+      final fixedHeight = data.style?.height ?? group.itemStyle?.height ?? appearance?.height;
       final row = Div(
         key: ValueKey(data.value),
         focusNode: node,
@@ -138,7 +146,10 @@ class _GroupBodyState<T> extends State<_GroupBody<T>> {
           alignment: .center,
           widthFactor: 1,
           heightFactor: 1,
-        ).merge(group.itemStyleBuilder?.call(context, state)).merge(group.itemStyle).merge(data.style),
+          minHeight: fixedHeight == null ? height : null,
+          fontSize: theme?.fontSize,
+          iconSize: theme?.iconSize,
+        ).merge(appearance).merge(group.itemStyle).merge(data.style),
         event: Button.wrapEvent(
           event: Event(onKeyDown: (e) => _key(e, data.value), onFocus: (_) => _focused(data.value)),
           onTap: (_) => invoke(),

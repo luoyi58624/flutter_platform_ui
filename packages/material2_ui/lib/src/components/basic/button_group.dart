@@ -9,7 +9,7 @@ import 'icon_button.dart';
 
 /// Material 2 连续按钮组。模型、数量限制、键盘和焦点完全复用基础组。
 ///
-/// 每项使用带唯一业务值的 ButtonGroupItem；多选以 values/modelValues 绑定列表。
+/// 与 [M2Button] 共享 [Tokens.button]，通过 [style] 和 [itemStyle] 局部覆盖。
 class M2ButtonGroup<T> extends ButtonGroup<T> {
   /// 普通命令组，onPressed 定义各项动作。
   const M2ButtonGroup({
@@ -21,7 +21,7 @@ class M2ButtonGroup<T> extends ButtonGroup<T> {
     super.autofocus,
     super.style,
     super.itemStyle,
-  });
+  }) : super(resolveButtonTheme: M2ButtonThemeData.of);
 
   /// 单选组，支持基础表单接管及再次点击取消选择。
   const M2ButtonGroup.single({
@@ -37,7 +37,7 @@ class M2ButtonGroup<T> extends ButtonGroup<T> {
     super.autofocus,
     super.style,
     super.itemStyle,
-  }) : super.single();
+  }) : super.single(resolveButtonTheme: M2ButtonThemeData.of);
 
   /// 多选组，支持空列表初值、数量限制和表单重置。
   const M2ButtonGroup.multi({
@@ -54,16 +54,10 @@ class M2ButtonGroup<T> extends ButtonGroup<T> {
     super.autofocus,
     super.style,
     super.itemStyle,
-  }) : super.multi();
+  }) : super.multi(resolveButtonTheme: M2ButtonThemeData.of);
 
   @override
   Widget build(BuildContext context) => M2Theme.withDefaults(context, (context) => super.build(context));
-
-  @override
-  Style defaultStyle(BuildContext context) => Style(
-    borderRadius: .circular(M2ButtonThemeData.of(context, style?.vars).rounded!),
-    clipBehavior: .antiAlias,
-  ).merge(Div.of(context).getVar<Style>(M2ButtonGroup));
 
   @override
   ButtonGroupItemStyleBuilder<T> get itemStyleBuilder => _style;
@@ -73,7 +67,7 @@ class M2ButtonGroup<T> extends ButtonGroup<T> {
 
   /// 外边保留完整描边，相邻共用边交给后一项的装饰层绘制。
   Style _style(BuildContext context, ButtonGroupItemState<T> state) {
-    final theme = M2ButtonThemeData.of(context, style?.vars);
+    final theme = state.buttonTheme as M2ButtonThemeData;
     final vars = Div.of(context);
     final compact = state.item.child is IconData || state.item.child is Icon;
     final ink = state.selected ? vars.primary : vars.currentColor;
@@ -92,7 +86,6 @@ class M2ButtonGroup<T> extends ButtonGroup<T> {
     // 组裁剪只能限制波纹，不能把直线变成弧线。每个外角由同时拥有两条外边的项绘制。
     final radius = state.groupStyle?.borderRadius?.resolve(direction) ?? BorderRadius.zero;
     return Style(
-      minHeight: block ? theme.blockHeight : theme.height,
       minWidth: block
           ? 0
           : compact
@@ -105,9 +98,13 @@ class M2ButtonGroup<T> extends ButtonGroup<T> {
             ? 4
             : 16,
       ),
-      fontSize: theme.fontSize,
       fontWeight: .w500,
-      iconSize: compact ? vars.getVar<Style>(M2IconButton)?.resolveEnvironment(context).iconSize ?? 24 : theme.iconSize,
+      // 纯图标默认 24，只有显式配置的按钮尺寸才覆盖它，不能套用文字按钮的默认 16。
+      iconSize: compact
+          ? vars.getVar<ButtonThemeData>(Tokens.button)?.iconSize ??
+                vars.getVar<Style>(M2IconButton)?.resolveEnvironment(context).iconSize ??
+                24
+          : null,
       // 大字自然换行，继承居中而不裁去操作名称。
       textAlign: .center,
       userSelect: .none,
@@ -146,7 +143,7 @@ class M2ButtonGroup<T> extends ButtonGroup<T> {
 
   /// 首项也保留同一层 Stack。重排或切换线宽时，只增减共用边，不重建波纹和内容。
   Widget _decorate(BuildContext context, ButtonGroupItemState<T> state, Div row) {
-    final theme = M2ButtonThemeData.of(context, style?.vars);
+    final theme = state.buttonTheme as M2ButtonThemeData;
     return Stack(
       fit: .passthrough,
       children: [row.withRipple(), if (state.index > 0 && theme.borderWidth! > 0) _seam(context, state, theme)],

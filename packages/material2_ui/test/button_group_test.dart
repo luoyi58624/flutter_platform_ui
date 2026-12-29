@@ -25,6 +25,49 @@ void main() {
     for (final line in tester.widgetList<IgnorePointer>(lines)) (line.child! as Div).style!.bgColor!,
   ];
 
+  testWidgets('同一份按钮主题决定组内排版、首尾圆角、外框和共用边', (tester) async {
+    const ink = Color(0xff914025);
+    const theme = M2ButtonThemeData(
+      height: 46,
+      rounded: 12,
+      fontSize: 17,
+      iconSize: 20,
+      borderWidth: 3,
+      borderColor: ink,
+    );
+    await tester.pumpWidget(
+      M2TestHost.build(
+        const Div(
+          style: .new(vars: {Tokens.button: theme}),
+          child: Column(
+            mainAxisSize: .min,
+            children: [
+              M2Button(variant: .outline, child: 'Save'),
+              M2ButtonGroup<int>.multi(
+                items: [
+                  .new(value: 1, child: 'A'),
+                  .new(value: 2, child: 'B'),
+                  .new(value: 3, child: Icons.add),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(tester.getSize(find.byType(M2Button)).height, 46);
+    expect(tester.getSize(row('A')).height, 46);
+    final first = tester.widget<Div>(row('A')).style!;
+    expect(first.fontSize, 17);
+    expect(first.iconSize, 20);
+    expect(tester.widget<Div>(row(Icons.add)).style!.iconSize, 20);
+    expect(first.borderRadius, const BorderRadius.horizontal(left: .circular(12)));
+    expect(tester.widget<Div>(row('B')).style!.borderRadius, BorderRadius.zero);
+    expect(first.border!.borderTop.borderWidth, 3);
+    expect(tester.getSize(lines.first).width, 3);
+    expect(seams(tester), [ink, ink]);
+  });
+
   testWidgets('普通 36 高/64 最小宽，图标 48 宽/24 大小，整组 6 圆角裁剪', (tester) async {
     await tester.pumpWidget(
       M2TestHost.build(
@@ -63,7 +106,7 @@ void main() {
     const marker = ValueKey('content');
     Widget scene(List<int> order, {double width = 1}) => M2TestHost.build(
       Div(
-        style: Style(vars: {M2ButtonThemeData: M2ButtonThemeData(borderWidth: width)}),
+        style: .new(vars: {Tokens.button: M2ButtonThemeData(borderWidth: width)}),
         child: M2ButtonGroup<int>(
           autofocus: true,
           items: [
@@ -238,7 +281,7 @@ void main() {
     await tester.pumpWidget(
       M2TestHost.build(
         Div(
-          style: Style(vars: {M2ButtonThemeData: M2ButtonThemeData(height: 40, borderWidth: 0, rounded: 10)}),
+          style: .new(vars: {Tokens.button: M2ButtonThemeData(height: 40, borderWidth: 0, rounded: 10)}),
           child: M2ButtonGroup<int>(
             axis: .vertical,
             items: [
