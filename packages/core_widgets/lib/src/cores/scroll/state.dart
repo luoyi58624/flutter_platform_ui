@@ -102,6 +102,9 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
       if (p == null || !p.hasDimensions) return null;
       final pixels = p.axis == .horizontal ? x : y;
       if (pixels == null || !pixels.isFinite) return null;
+      if (p.measuring && duration <= Duration.zero && !p.moving) {
+        return _layoutJump(p, pixels);
+      }
       return p.animateTo(pixels, duration: duration, curve: curve);
     }
 

@@ -407,7 +407,15 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
   }
 
   @override
-  void performLayout() => _layoutSegments();
+  void performLayout() {
+    final cross = _view.crossOffset;
+    cross?.measuring = true;
+    try {
+      _layoutSegments();
+    } finally {
+      cross?.measuring = false;
+    }
+  }
 
   int _paintedCommand = -1;
   double? _minCross;

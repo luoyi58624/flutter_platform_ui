@@ -3,21 +3,23 @@ part of '../scroll.dart';
 /// 只供包内渲染、分页和输入管线绑定轴。公共入口不导出此扩展。
 @internal
 extension ScrollInternals on ScrollState {
-  /// 未测量的树行等布局目标可先按新坐标校正，不能用旧边界截断。
-  /// 显式命令在该轴完成布局后提交真实终点；被替换或窗口失效时取消。
-  void correctLayoutBy(double delta, {required Axis axis, bool command = false}) {
-    if (!mounted || !delta.isFinite || delta == 0) return;
-    final p = _positionOf(axis);
-    if (p == null || !p.alive || !(p.pixels + delta).isFinite) return;
+  /// 布局过程中得到的显式目标先按新坐标投影，视口按本轮实测结果夹断。
+  /// 只有最终位移才是命令事件；校正本身不通知，后发命令使旧提交失效。
+  Future<void> _layoutJump(ScrollHostPosition p, double target) {
     final before = p.pixels;
+    final delta = target - before;
+    if (!p.alive || !delta.isFinite || delta == 0) return .value();
     final generation = p.generation;
+    final axis = p.axis;
     p.correctBy(delta);
-    if (!command) return;
+    final done = Completer<void>();
     SchedulerBinding.instance.addPostFrameCallback((_) {
       if (mounted && _active && p == _positionOf(axis) && p.hasDimensions && generation == p.generation) {
         p.commitRowJump(before);
       }
+      done.complete();
     });
+    return done.future;
   }
 
   /// 由输入路径在所有边缘协作之后报告未消费的拖动。

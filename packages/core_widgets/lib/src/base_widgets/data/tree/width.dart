@@ -3,7 +3,6 @@ import 'dart:typed_data';
 
 import 'package:core_widgets/cores.dart' show ScrollState;
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/src/cores/scroll/scroll.dart' show ScrollInternals;
 import 'package:flutter/rendering.dart';
 
 /// 只测量实际挂载的行，已滚出视口的宽度仍保留，避免横向滚动范围来回跳变。
@@ -13,7 +12,7 @@ class TreeWidths extends ChangeNotifier {
   double _peak = 0;
   ({int index, double start, ScrollState state})? _pending;
   // 行在布局中只提交一次，帧尾还要按选中后的实际标签复核。两次都不能覆盖后发的横向命令。
-  ({int index, int generation})? _recheck;
+  ({int index, double x, ScrollState state})? _recheck;
 
   /// 仅计实际分配的数值页，不含 Dart 对象头和页索引。
   @visibleForTesting
@@ -33,14 +32,16 @@ class TreeWidths extends ChangeNotifier {
 
   bool _replaced(int index, ScrollState state) {
     final check = _recheck;
-    return check != null && check.index == index && state.positionOf(.horizontal)?.generation != check.generation;
+    return check != null &&
+        check.index == index &&
+        (check.state != state || state.offset2D.dx != check.x || state.isScrolling.value);
   }
 
   /// [revealEnd] 是从阅读起点到首段标签的距离，不包括自然排版的长文件名后半段。
   void report(int index, double width, double revealEnd) {
     final before = _peak;
     _write(index, width, revealEnd);
-    // 目标行刚刚挂载时范围仍是上一帧的，不能用 scrollTo 按旧范围截断本次远跳。
+    // 首次挂载的行到这里才知道实际前缀。混排视口按本次测量结果裁剪横向命令。
     final request = _pending;
     if (request != null && request.index == index) {
       _pending = null;
@@ -49,7 +50,8 @@ class TreeWidths extends ChangeNotifier {
       if (viewport != null) {
         final pixels = state.offset2D.dx;
         final offset = _offset(pixels, request.start, revealEnd, viewport, contentWidth(viewport) - viewport);
-        state.correctLayoutBy(offset - pixels, axis: .horizontal, command: true);
+        if (offset != pixels) state.scrollTo(x: offset);
+        _recheck = (index: index, x: state.offset2D.dx, state: state);
       }
     }
     if (before != _peak) notifyListeners();
@@ -91,9 +93,8 @@ class TreeWidths extends ChangeNotifier {
       if (defer) {
         // 远跳尚不知道最终 X。按键时就中止旧横移动画，不在行布局里打断活动、回调监听者。
         state.stop(axis: .horizontal);
-        final position = state.positionOf(.horizontal);
-        if (!state.mounted || position == null) return;
-        _recheck = (index: index, generation: position.generation);
+        if (!state.mounted) return;
+        _recheck = (index: index, x: state.offset2D.dx, state: state);
         _pending = (index: index, start: start, state: state);
       }
       return;

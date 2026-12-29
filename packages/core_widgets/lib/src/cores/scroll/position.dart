@@ -208,6 +208,10 @@ final class ScrollHostPosition extends ChangeNotifier {
   @internal
   int get generation => _generation;
 
+  /// 混排正文正在实测本轴的新范围，不能按上一帧的范围截断布局内的立即命令。
+  @internal
+  bool measuring = false;
+
   /// 行定位和像素运动互斥，新的输入或另一段的定位会撤销前一个请求。
   @internal
   VoidCallback? cancelRowRequest;
