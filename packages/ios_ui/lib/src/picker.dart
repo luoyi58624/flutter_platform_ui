@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:core_widgets/base_widgets.dart' show DatePicker, FormModelValueMixin, PickerOption;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/foundation.dart' show TouchHaptics;
 import 'package:core_widgets/style.dart';
 import 'package:core_widgets/widgets.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
@@ -194,6 +196,11 @@ class _WheelView extends StatefulWidget {
 class _WheelViewState extends State<_WheelView> {
   _Wheel get column => widget.column;
   late final _controller = FixedExtentScrollController(initialItem: column.index, keepScrollOffset: false);
+  final _contacts = <int>{};
+  final _haptics = TouchHaptics();
+  int? _feedbackIndex;
+  int? _animateTo;
+  bool _waitingForRelease = false;
   bool _syncPending = false;
 
   @override
@@ -208,23 +215,72 @@ class _WheelViewState extends State<_WheelView> {
     }
   }
 
-  /// 等新月份的行数和行高完成布局再对齐。忽略校正产生的停靠通知，避免回写旧值。
+  /// 日期联动和外部赋值要等新尺寸布局后再对齐，不能用旧任务打断新一轮拖动。
   void _syncPosition() {
     if (_syncPending) return;
     _syncPending = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      if (_controller.hasClients && _controller.offset != column.index * widget.extent) {
-        _controller.jumpToItem(column.index);
+      final animate = _animateTo == column.index && MediaQuery.maybeDisableAnimationsOf(context) != true;
+      _animateTo = null;
+      if (_controller.hasClients && (column.disabled || _contacts.isEmpty)) {
+        final target = column.index * widget.extent;
+        if ((_controller.offset - target).abs() > .01) {
+          if (animate) {
+            _controller.animateToItem(
+              column.index,
+              duration: const .new(milliseconds: 180),
+              curve: Curves.easeOutCubic,
+            );
+          } else {
+            _controller.jumpToItem(column.index);
+          }
+        }
       }
       _syncPending = false;
     });
+    // 禁用末项可能退回原值，模型没有变化时也需要执行上面的校正。
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
-  void _select(int? index) {
+  void _select(int? index, {bool animate = true}) {
     if (!mounted || column.disabled || index == null || index < 0 || index >= column.count) return;
     if (column.disabledAt?.call(index) == true) return;
+    _animateTo = animate && column.index != index ? index : null;
     column.onSelected(index);
+  }
+
+  /// 按住减速中的滚轮也会产生 ScrollEnd。此时既不提交中途经过的日期，也不吸走手指。
+  /// 用通知而不是 onSelectedItemChanged：放手后同一索引再次停稳也必须能提交。
+  bool _scroll(ScrollNotification event) {
+    if (event.depth != 0 || column.disabled || _syncPending) return false;
+    final metrics = event.metrics;
+    if (metrics is! FixedExtentMetrics) return false;
+    if (event is ScrollUpdateNotification) {
+      final i = metrics.itemIndex;
+      if (_feedbackIndex != null && i != _feedbackIndex && i < column.count && column.disabledAt?.call(i) != true) {
+        _feedbackIndex = i;
+        _haptics.selection();
+      }
+    } else if (event is ScrollEndNotification) {
+      _waitingForRelease = true;
+      // 等 ScrollPosition 完成活动交接，区分按停、继续滚动与真正静止。
+      scheduleMicrotask(_commitIfIdle);
+    }
+    return false;
+  }
+
+  void _release(int pointer) {
+    _contacts.remove(pointer);
+    if (_waitingForRelease) scheduleMicrotask(_commitIfIdle);
+  }
+
+  void _commitIfIdle() {
+    if (!mounted || !_waitingForRelease || _contacts.isNotEmpty || !_controller.hasClients) return;
+    if (_controller.position.isScrollingNotifier.value) return;
+    _waitingForRelease = false;
+    _feedbackIndex = null;
+    _settled(_controller.selectedItem);
   }
 
   /// 拖动期间只预览，停到禁用项时优先继续向前寻找，末端则反向回退。
@@ -233,7 +289,7 @@ class _WheelViewState extends State<_WheelView> {
     final step = index > column.index ? 1 : -1;
     final next = column.find(index, step) ?? column.find(index, -step);
     if (next != index) _syncPosition();
-    _select(next);
+    _select(next, animate: next != index);
   }
 
   void _key(KeyEventDetails event) {
@@ -262,6 +318,7 @@ class _WheelViewState extends State<_WheelView> {
   @override
   Widget build(BuildContext context) {
     final current = column.index;
+    final behavior = ScrollConfiguration.of(context);
     final next = column.disabled ? null : column.find(current + 1, 1);
     final previous = column.disabled ? null : column.find(current - 1, -1);
     return Div(
@@ -272,7 +329,31 @@ class _WheelViewState extends State<_WheelView> {
         onDisabled: const .new(opacity: .42),
         onFocusVisible: .new(outline: .new(outlineColor: Div.of(context).primary, outlineWidth: 2, outlineOffset: -2)),
       ),
-      event: .new(onKeyDown: _key, onKeyRepeat: _key),
+      event: .new(
+        onKeyDown: _key,
+        onKeyRepeat: _key,
+        onPointerDown: (event) {
+          if (column.disabled || !_contacts.add(event.pointer)) return;
+          _animateTo = null;
+          _haptics.reset();
+          _feedbackIndex = TouchHaptics.accepts(event.pointerEvent) ? _controller.selectedItem : null;
+        },
+        onPointerUp: (event) => _release(event.pointer),
+        onPointerCancel: (event) => _release(event.pointer),
+        onPointerSignal: (event) {
+          if (column.disabled || !_controller.hasClients) return;
+          final delta = event.remainingPrimaryDelta(.vertical);
+          final position = _controller.position;
+          // SDK 会消费当前列内的滚轮信号。只有越过首尾时，才交给外面的 core Scroll。
+          if (delta < 0 && position.extentBefore > 0 || delta > 0 && position.extentAfter > 0) {
+            event.stopPropagation();
+          }
+        },
+        // SDK 滚轮和外层的 core Scroll 使用两套路由，同一次纵向拖动只应由滚轮消费。
+        onVerticalDragStart: column.disabled || column.count < 2
+            ? null
+            : (event) => event.eagerGesture(cancelSelfTap: true),
+      ),
       semantics: .new(
         container: true,
         exclude: true,
@@ -289,35 +370,37 @@ class _WheelViewState extends State<_WheelView> {
       ),
       child: IgnorePointer(
         ignoring: column.disabled,
-        child: ListWheelScrollView.useDelegate(
-          controller: _controller,
-          physics: const FixedExtentScrollPhysics(),
-          itemExtent: widget.extent,
-          diameterRatio: 1.5,
-          useMagnifier: true,
-          magnification: 1.04,
-          overAndUnderCenterOpacity: widget.contrast ? .8 : .46,
-          changeReportingBehavior: .onScrollEnd,
-          onSelectedItemChanged: _settled,
-          childDelegate: ListWheelChildBuilderDelegate(
-            childCount: column.count,
-            builder: (context, index) {
-              final disabled = column.disabledAt?.call(index) == true;
-              return Div(
-                disabled: disabled,
-                event: disabled ? null : .new(config: const .new(tapCancelDistance: 6), onTap: (_) => _select(index)),
-                style: .new(
-                  alignment: .center,
-                  maxLines: 1,
-                  softWrap: false,
-                  textOverflow: .ellipsis,
-                  cursor: disabled ? SystemMouseCursors.basic : SystemMouseCursors.click,
-                  // 非中心行已有透视淡化，禁用时不要再叠加一层很低的透明度。
-                  onDisabled: .new(opacity: widget.contrast ? .8 : .62),
-                ),
-                child: column.childAt?.call(index) ?? column.textAt(index),
-              );
-            },
+        child: NotificationListener<ScrollNotification>(
+          onNotification: _scroll,
+          child: ListWheelScrollView.useDelegate(
+            controller: _controller,
+            physics: const FixedExtentScrollPhysics(parent: BouncingScrollPhysics()),
+            scrollBehavior: behavior.copyWith(dragDevices: {...behavior.dragDevices, .mouse}, scrollbars: false),
+            itemExtent: widget.extent,
+            diameterRatio: 1.5,
+            useMagnifier: true,
+            magnification: 1.04,
+            overAndUnderCenterOpacity: widget.contrast ? .8 : .46,
+            childDelegate: ListWheelChildBuilderDelegate(
+              childCount: column.count,
+              builder: (context, index) {
+                final disabled = column.disabledAt?.call(index) == true;
+                return Div(
+                  disabled: disabled,
+                  event: disabled ? null : .new(config: const .new(tapCancelDistance: 6), onTap: (_) => _select(index)),
+                  style: .new(
+                    alignment: .center,
+                    maxLines: 1,
+                    softWrap: false,
+                    textOverflow: .ellipsis,
+                    cursor: disabled ? SystemMouseCursors.basic : SystemMouseCursors.click,
+                    // 非中心行已有透视淡化，禁用时不要再叠加一层很低的透明度。
+                    onDisabled: .new(opacity: widget.contrast ? .8 : .62),
+                  ),
+                  child: column.childAt?.call(index) ?? column.textAt(index),
+                );
+              },
+            ),
           ),
         ),
       ),

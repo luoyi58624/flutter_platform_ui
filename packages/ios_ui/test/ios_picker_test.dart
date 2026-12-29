@@ -1,5 +1,6 @@
-import 'package:core_widgets/cores.dart' show Div;
+import 'package:core_widgets/cores.dart' show Div, Scroll, ScrollState;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/gestures.dart' show PointerScrollEvent;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ios_ui/ios_ui.dart';
@@ -118,6 +119,115 @@ void main() {
     await tester.pumpAndSettle();
     expect(date.value, DateTime(2025, 2, 28));
     expect(controller(tester, 2).selectedItem, 27);
+  });
+
+  testWidgets('日期吸附中再次按下、立即反向拖动，不会被上次的居中任务截断', (tester) async {
+    final date = ValueNotifier(DateTime(2026, 6, 12));
+    addTearDown(date.dispose);
+    final changes = <int>[];
+    await tester.pumpWidget(host(CupertinoDatePicker(modelValue: date, onChanged: (v) => changes.add(v.day))));
+    final days = controller(tester, 2);
+    final center = tester.getCenter(wheels.at(2));
+    final first = await tester.startGesture(center);
+    await first.moveBy(const .new(0, -20));
+    await first.moveBy(const .new(0, -47));
+    await tester.pump(const .new(milliseconds: 200));
+    await first.up();
+    await tester.pump();
+    await tester.pump(const .new(milliseconds: 16));
+    final second = await tester.startGesture(center);
+    final caught = days.offset;
+    await tester.pump(const .new(milliseconds: 16));
+    expect(changes, isEmpty, reason: '按停惯性不是一次新的选择');
+    expect(days.offset, closeTo(caught, .01));
+    await second.moveBy(const .new(0, 22));
+    await tester.pump();
+    await second.moveBy(const .new(0, 84));
+    await tester.pump(const .new(milliseconds: 200));
+    expect(days.offset, lessThan(caught - 60));
+    await second.up();
+    await tester.pumpAndSettle();
+    expect(changes, [days.selectedItem + 1]);
+    expect(date.value.day, lessThan(12));
+  });
+
+  testWidgets('桌面和网页可按住鼠标连续拖动月份，松开后立即再次拖动', (tester) async {
+    final date = ValueNotifier(DateTime(2026, 2, 12));
+    addTearDown(date.dispose);
+    await tester.pumpWidget(host(CupertinoDatePicker(modelValue: date)));
+    for (var i = 0; i < 2; i++) {
+      final previous = date.value.month;
+      await tester.drag(wheels.at(1), const .new(0, -64), kind: .mouse);
+      await tester.pumpAndSettle();
+      expect(date.value.month, greaterThan(previous));
+      expect(controller(tester, 1).selectedItem, date.value.month - 1);
+    }
+  });
+
+  testWidgets('按停后原地松手也提交当前行，下一笔短拖可立即继续', (tester) async {
+    final changes = <int>[];
+    await tester.pumpWidget(host(CupertinoDatePicker(value: .new(2026, 6, 12), onChanged: (v) => changes.add(v.day))));
+    final center = tester.getCenter(wheels.at(2));
+    final drag = await tester.startGesture(center);
+    await drag.moveBy(const .new(0, -20));
+    await drag.moveBy(const .new(0, -40));
+    await tester.pump(const .new(milliseconds: 200));
+    await drag.up();
+    await tester.pump();
+    final stop = await tester.startGesture(center);
+    await tester.pump();
+    expect(changes, isEmpty);
+    final caught = controller(tester, 2).selectedItem + 1;
+    await stop.up();
+    await tester.pumpAndSettle();
+    expect(changes, [caught]);
+    final next = await tester.startGesture(center);
+    await next.moveBy(const .new(0, -34));
+    await tester.pump(const .new(milliseconds: 200));
+    await next.up();
+    await tester.pumpAndSettle();
+    expect(changes, [caught, caught + 1]);
+  });
+
+  testWidgets('日期内嵌长页时拖动和鼠标滚轮只操作命中的列，外页不跟着滚', (tester) async {
+    final parent = GlobalKey<ScrollState>();
+    final date = ValueNotifier(DateTime(2026, 6, 12));
+    addTearDown(date.dispose);
+    await tester.pumpWidget(
+      host(
+        SizedBox(
+          height: 240,
+          child: Scroll(
+            key: parent,
+            primary: false,
+            children: [
+              CupertinoDatePicker(modelValue: date),
+              const SizedBox(height: 640),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.drag(wheels.at(1), const .new(0, -60));
+    await tester.pumpAndSettle();
+    expect(parent.currentState!.offset, 0);
+    expect(date.value.month, greaterThan(6));
+    expect(date.value.day, 12);
+    await tester.sendEventToBinding(
+      PointerScrollEvent(position: tester.getCenter(wheels.at(2)), scrollDelta: const .new(0, 36)),
+    );
+    await tester.pumpAndSettle();
+    expect(parent.currentState!.offset, 0);
+    expect(date.value.day, 13);
+
+    date.value = .new(2026, 12, 31);
+    await tester.pumpAndSettle();
+    await tester.sendEventToBinding(
+      PointerScrollEvent(position: tester.getCenter(wheels.at(2)), scrollDelta: const .new(0, 36)),
+    );
+    await tester.pumpAndSettle();
+    expect(date.value.day, 31);
+    expect(parent.currentState!.offset, greaterThan(0));
   });
 
   testWidgets('外部越界只修正显示，包含起止日期且不接受倒置范围', (tester) async {
