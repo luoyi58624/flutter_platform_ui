@@ -572,11 +572,6 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
     _publish();
   }
 
-  /// 装饰器可以不重建 Scroll 就撤下视口；同帧已换上新窗口时不能清掉新尺寸。
-  void _onViewportUnmount() {
-    if (mounted && _viewKey.currentContext == null) _resetViewport();
-  }
-
   // ── 构建 ──
 
   @override
@@ -602,7 +597,6 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
   ViewportConfig get _viewportConfig => (
     axisDirection: axisDirection,
     state: this,
-    onUnmount: widget.builder == null ? null : _onViewportUnmount,
     crossAxis: _cross?.axis,
     clipBehavior: widget.clipBehavior,
     dragDevices: _behavior.dragDevices,

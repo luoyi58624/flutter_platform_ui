@@ -6,6 +6,14 @@ extension ScrollLayout on ScrollState {
   double pixelsOf(Axis a) => _enabled(a)?.pixels ?? 0;
   FixedScrollMetrics? metricsOf(Axis a) => dimensionsOf(a) == null ? null : _metrics(_data(a));
 
+  /// 首次添加 builder 就可能撤下旧视口，不能依赖旧配置。帧尾确认没有新视口接替再清空行程。
+  void didUnmountViewport() {
+    if (!_active) return;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _viewKey.currentContext == null) _resetViewport();
+    });
+  }
+
   /// 渲染层按物理轴长期订阅。静默布局校正不触发第二轮布局。
   Listenable changesOf(Axis a) => _data(a).changes;
   ValueListenable<bool>? activityOf(Axis a) => _enabled(a)?.active;

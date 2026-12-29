@@ -200,6 +200,49 @@ void main() {
     expect(x('middle'), middle);
   });
 
+  for (final mode in ['list', 'single', 'viewport']) {
+    testWidgets('$mode 首次添加 builder 就撤下正文时，两轴当帧失效且不接受隐藏定位', (tester) async {
+      const item = SizedBox(key: key, width: 800, height: 1500);
+      Widget hide(BuildContext _, Widget _) => const SizedBox.shrink();
+      Widget page(bool hidden) {
+        final builder = hidden ? hide : null;
+        return host(switch (mode) {
+          'list' => Scroll(overflowX: true, builder: builder, children: const [item]),
+          'single' => Scroll.single(overflowX: true, builder: builder, child: item),
+          _ => Scroll.viewport(
+            overflowX: true,
+            builder: builder,
+            viewportBuilder: (_, scroll) => _Window(scroll, child: item),
+          ),
+        });
+      }
+
+      await tester.pumpWidget(page(false));
+      final scroll = state(tester);
+      await scroll.scrollTo(x: 40, y: 90);
+      final motion = scroll.animateTo(590, duration: const .new(seconds: 1), curve: Curves.linear);
+      await tester.pump();
+      await tester.pump(const .new(milliseconds: 100));
+      final before = scroll.offset2D;
+      expect(before, const Offset(40, 140));
+
+      await tester.pumpWidget(page(true));
+      expect(state(tester), same(scroll));
+      expect(scroll.hasDimensions, isFalse);
+      expect(scroll.dimensions.value, isNull);
+      expect(scroll.dimensionsOf(.horizontal), isNull);
+      expect(scroll.isScrolling.value, isFalse);
+      await motion;
+      scroll.jumpTo(500);
+      await scroll.scrollTo(x: 200);
+      expect(scroll.offset2D, before);
+
+      await tester.pumpWidget(page(false));
+      expect(scroll.offset2D, before);
+      expect(origin(tester), -before);
+    });
+  }
+
   testWidgets('换窗只撤销本层指针，保留祖先点击、长按、起拖候选及主焦点按键', (tester) async {
     var taps = 0, holds = 0, drags = 0;
     const item = SizedBox(height: 1500);
