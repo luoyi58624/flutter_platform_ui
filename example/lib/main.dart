@@ -16,6 +16,7 @@ import 'src/pages/example_page.dart';
 import 'src/pages/home.dart';
 import 'src/pages/input.dart';
 import 'src/pages/large_editor.dart';
+import 'src/pages/pelican_bike/index.dart';
 import 'src/pages/radio.dart';
 import 'src/pages/refresh.dart';
 import 'src/pages/rich_text.dart';
@@ -81,6 +82,7 @@ class _MainAppState extends State<MainApp> {
           '/ide': (_) => const IdePanelPage(),
           '/input': (_) => const InputPage(),
           '/large-editor': (_) => const LargeEditorPage(),
+          '/pelican-bike': (_) => const PelicanBikePage(),
           '/radio': (_) => const RadioPage(),
           '/refresh': (_) => const RefreshPage(),
           '/rich-text': (_) => const RichTextPage(),
