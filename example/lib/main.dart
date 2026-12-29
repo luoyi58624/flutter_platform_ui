@@ -21,6 +21,7 @@ import 'src/pages/pelican_bike/index.dart';
 import 'src/pages/radio.dart';
 import 'src/pages/refresh.dart';
 import 'src/pages/rich_text.dart';
+import 'src/pages/scroll_performance.dart';
 import 'src/pages/selection.dart';
 import 'src/pages/shortcut_test.dart';
 import 'src/pages/slider.dart';
@@ -88,6 +89,7 @@ class _MainAppState extends State<MainApp> {
           '/radio': (_) => const RadioPage(),
           '/refresh': (_) => const RefreshPage(),
           '/rich-text': (_) => const RichTextPage(),
+          '/scroll-performance': (_) => const ScrollPerformancePage(),
           '/selection': (_) => const SelectionPage(),
           '/slider': (_) => const SliderPage(),
           '/starting': (_) => const StyleTransitionPage(),

@@ -43,6 +43,7 @@ void main() {
     // 按文件限定原件：滚动对照仅需两种原生视口和双方共用的条目内容。
     const measurementWidgets = {
       'packages/benchmarks/lib/particles.dart': {'DecoratedBox'},
+      'example/lib/src/pages/scroll_performance.dart': {'ListView'},
       'docs/lib/examples/div/performance.dart': {
         'ColoredBox',
         'DecoratedBox',
