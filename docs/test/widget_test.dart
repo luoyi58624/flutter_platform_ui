@@ -9,6 +9,7 @@ import 'package:docs/preview.g.dart';
 import 'package:flutter/gestures.dart' show PointerScrollEvent;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ios_ui/ios_ui.dart' show CupertinoButton;
 import 'package:material2_ui/material2_ui.dart'
     show M2Button, M2Form, M2IconButton, M2Input;
 import 'package:win_ui/win_ui.dart'
@@ -69,11 +70,15 @@ void main() {
     expect(tester.state(find.byType(Navigator)), same(navigator));
   });
 
-  testWidgets('品牌入门：两个按钮都能从零开始计数', (tester) async {
-    for (final id in ['m2Start', 'winStart']) {
+  testWidgets('品牌入门：三个按钮都能从零开始计数', (tester) async {
+    for (final (id, type) in [
+      ('m2Start', M2Button),
+      ('winStart', WinButton),
+      ('iosStart', CupertinoButton),
+    ]) {
       await webPreview(tester, id);
       await tester.pumpAndSettle();
-      final button = find.byType(id == 'm2Start' ? M2Button : WinButton);
+      final button = find.byType(type);
       expect(label('Clicks: 0'), findsWidgets);
       await tester.tap(button);
       await tester.pumpAndSettle();

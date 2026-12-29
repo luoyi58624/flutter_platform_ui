@@ -1,10 +1,10 @@
 # Flutter Platform UI 文档
 
-[core_widgets](docs/core_widgets/index.md)、[material2_ui](docs/material2_ui/index.md)、[win_ui](docs/win_ui/index.md) 分别提供在线示例与同源代码。VitePress 根目录是本包下的 `docs/`。
+[core_widgets](docs/core_widgets/index.md)、[material2_ui](docs/material2_ui/index.md)、[win_ui](docs/win_ui/index.md)、[ios_ui](docs/ios_ui/index.md) 分别提供在线示例与同源代码。VitePress 根目录是本包下的 `docs/`。
 
 ## 运行
 
-`docs` 是根 Pub Workspace 成员，与 `core_widgets`、`material2_ui`、`win_ui` 共享根锁文件。`el_docs` 开发依赖使用 [pubspec.yaml](pubspec.yaml) 中已有的本地路径 `../../el/packages/el_docs`，请先准备相邻的 `el` 仓库。使用项目对应 Flutter SDK 和 Node.js 22+。
+`docs` 是根 Pub Workspace 成员，与各组件包共享根锁文件。`el_docs` 开发依赖使用 [pubspec.yaml](pubspec.yaml) 中已有的本地路径 `../../el/packages/el_docs`，请先准备相邻的 `el` 仓库。使用项目对应 Flutter SDK 和 Node.js 22+。
 
 在仓库根执行：
 

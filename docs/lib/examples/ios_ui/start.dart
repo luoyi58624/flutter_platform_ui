@@ -1,0 +1,54 @@
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
+import 'package:ios_ui/ios_ui.dart';
+
+// #region setup
+void main() => runApp(const IosStartExample());
+
+/// Install the iOS preset once, above routes and overlays.
+class IosStartExample extends StatelessWidget {
+  const IosStartExample({
+    super.key,
+    this.version = .ios18,
+    this.child = const _Counter(),
+  });
+
+  /// Replace the preset without replacing the navigator.
+  final CupertinoVersion version;
+
+  /// The example to run inside the app.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => WidgetsApp(
+    debugShowCheckedModeBanner: false,
+    color: const .new(0xff007aff),
+    initialRoute: '/',
+    pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
+      settings: settings,
+      pageBuilder: (context, _, _) => builder(context),
+    ),
+    builder: (_, navigator) => ComponentProvider(
+      components: CupertinoComponents(version: version),
+      child: navigator!,
+    ),
+    home: Center(child: child),
+  );
+}
+// #endregion setup
+
+class _Counter extends HookWidget {
+  const _Counter();
+
+  @override
+  Widget build(BuildContext context) {
+    // #region usage
+    final count = useState(0);
+
+    return CupertinoButton.filled(
+      onTap: (_) => count.value++,
+      child: 'Clicks: ${count.value}',
+    );
+    // #endregion usage
+  }
+}

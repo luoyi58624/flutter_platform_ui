@@ -247,8 +247,27 @@ export const windows: Section[] = [
   },
 ]
 
+export const ios: Section[] = [
+  {
+    text: 'iOS · ios_ui',
+    items: [
+      {
+        text: '安装与入门', link: '/ios_ui/',
+        description: '安装 CupertinoComponents，运行第一个计数按钮。',
+        keywords: 'ComponentProvider CupertinoVersion ios18 ios26',
+      },
+      {
+        text: 'CupertinoButton 按钮', link: '/ios_ui/button',
+        description: '切换 iOS 18 和 26，比较普通按钮、填充按钮与按压反馈。',
+        keywords: 'CupertinoButton.filled 玻璃 Liquid Glass block 整行 disabled 禁用',
+      },
+    ],
+  },
+]
+
 export const packages = [
   { name: 'core_widgets', paths: ['core_widgets', 'guide', 'div', 'scroll', 'event'], groups: core },
   { name: 'material2_ui', paths: ['material2_ui'], groups: material },
   { name: 'win_ui', paths: ['win_ui'], groups: windows },
+  { name: 'ios_ui', paths: ['ios_ui'], groups: ios },
 ]

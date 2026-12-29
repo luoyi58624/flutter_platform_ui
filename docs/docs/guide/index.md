@@ -1,6 +1,6 @@
 # core_widgets · 安装与入门
 
-`cores.dart` 提供视图、交互、滚动、浮层与文本能力。`base_widgets.dart` 在这些能力上组合按钮、开关、输入框等控件，不要求安装 Material 2 或 Windows 预设。
+`cores.dart` 提供视图、交互、滚动、浮层与文本能力。`base_widgets.dart` 在这些能力上组合按钮、开关、输入框等控件，不要求安装品牌预设。
 
 ## 添加依赖
 
@@ -49,4 +49,4 @@ void main() => runApp(const CoreExample(child: AnchorExample()));
 - 预览用 `ComponentProvider` 安装基础的 `Components`，只给出根颜色、图标、选区与滚动预设。改按钮的外观直接用 `style`，不必改应用入口。
 - 从 `flutter_widgets.dart` 引入过滤过的 Flutter 类型，避免 `Text`、`Table` 等与本包同名。
 
-[浏览 core_widgets 示例](../core_widgets/) · [直接使用 Material 2](../material2_ui/) · [直接使用 Windows 控件](../win_ui/)
+[浏览 core_widgets 示例](../core_widgets/) · [直接使用 Material 2](../material2_ui/) · [直接使用 Windows 控件](../win_ui/) · [直接使用 iOS 控件](../ios_ui/)

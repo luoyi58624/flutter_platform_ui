@@ -1,0 +1,49 @@
+# iOS · 安装与入门
+
+`ios_ui` 目前提供 [CupertinoButton 按钮](./button)。通过 `CupertinoVersion` 选择 iOS 18 或 26 的外观，不需要在对应版本的设备上运行。
+
+## 添加依赖
+
+把下面的依赖合并到应用的 `pubspec.yaml`，按实际位置调整 `path`，再执行 `flutter pub get`。示例用 `flutter_hooks` 管理计数。
+
+```yaml
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_hooks: ^0.21.3+1
+  core_widgets:
+    path: ../packages/core_widgets
+  ios_ui:
+    path: ../packages/ios_ui
+```
+
+## 运行第一个按钮
+
+点两下按钮，计数从 0 变成 2。要独立运行，把 **Full example** 里的源码保存为 `lib/main.dart`，执行 `flutter run`。
+
+<flutter-preview name="iosStart" expanded>
+
+::: code-group
+
+<<< @/../lib/examples/ios_ui/start.dart#usage [Usage]
+
+<<< @/../lib/examples/ios_ui/start.dart#setup [App setup]
+
+<<< @/../lib/examples/ios_ui/start.dart [Full example]
+
+:::
+
+</flutter-preview>
+
+## 安装和切换预设
+
+在 `WidgetsApp.builder` 中把 `ComponentProvider` 放在导航器外，让页面和弹层共享 `CupertinoComponents`。默认是 `.ios18`，把 `version` 改为 `.ios26` 即可切换，按钮本身不需要传版本号。
+
+已有应用如果还导入了 Flutter 自带的同名按钮，可用 `import 'package:ios_ui/ios_ui.dart' as ios;`，然后写 `ios.CupertinoButton`。
+
+<script setup>
+import Directory from '../.vitepress/theme/Directory.vue'
+import { ios } from '../.vitepress/catalog'
+</script>
+
+<Directory :groups="ios" placeholder="搜索 ios_ui 示例，例如 CupertinoButton、玻璃" />

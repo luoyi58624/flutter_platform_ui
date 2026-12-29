@@ -88,6 +88,8 @@ import 'examples/event/scale.dart';
 import 'examples/event/tap.dart';
 import 'examples/event/wheel.dart';
 import 'examples/host.dart';
+import 'examples/ios_ui/button.dart';
+import 'examples/ios_ui/start.dart';
 import 'examples/material2_ui/buttons.dart';
 import 'examples/material2_ui/cards.dart';
 import 'examples/material2_ui/checks.dart';
@@ -1220,3 +1222,11 @@ Widget winWorkspace() => const WinStartExample(child: WinWorkspaceExample());
   size: .new(640, 310),
 )
 Widget winRebar() => const WinStartExample(child: WinRebarExample());
+
+/// First iOS button.
+@Preview(name: 'First iOS button', group: 'iOS', size: .new(640, 184))
+Widget iosStart() => const IosStartExample();
+
+/// Keep the cart while switching between iOS 18 and iOS 26.
+@Preview(name: 'iOS 18 and 26 buttons', group: 'iOS', size: .new(640, 280))
+Widget iosButtons() => const IosButtonsExample();

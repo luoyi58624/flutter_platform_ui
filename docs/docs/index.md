@@ -18,6 +18,9 @@ hero:
     - theme: alt
       text: win_ui
       link: /win_ui/
+    - theme: alt
+      text: ios_ui
+      link: /ios_ui/
 
 features:
   - title: core_widgets · 自定义外观
@@ -32,4 +35,8 @@ features:
     details: 切换平面和 Aero 外观，试用键盘菜单、文档页签和应用内窗口。
     link: /win_ui/
     linkText: 安装 Windows 组件
+  - title: iOS · ios_ui
+    details: 切换 iOS 18 和 26，比较经典圆角和玻璃胶囊按钮的外观与按压反馈。
+    link: /ios_ui/
+    linkText: 安装 iOS 组件
 ---

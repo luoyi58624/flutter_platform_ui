@@ -6,6 +6,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:docs/examples/base_widgets/canvas.dart';
 import 'package:docs/preview.g.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ios_ui/ios_ui.dart' show CupertinoComponents, CupertinoVersion;
 import 'package:material2_ui/material2_ui.dart'
     show M2Button, M2ButtonGroup, M2Checkbox;
 import 'package:win_ui/win_ui.dart' show WinToggleButton;
@@ -35,6 +36,29 @@ void main() {
     await tester.tapAt(tester.getCenter(label(text).first));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('Switch iOS versions without losing the cart', (tester) async {
+    await show(tester, 'iosButtons');
+    final navigator = tester.state(find.byType(Navigator));
+    final reset = label('Reset');
+    expect(label('iOS 18'), findsOneWidget);
+    expect(tester.widget<Button>(reset).disabled, isTrue);
+    await tap(tester, 'Add item');
+    await tap(tester, 'Add item');
+    expect(tester.widget<Button>(reset).disabled, isFalse);
+
+    for (final version in const <CupertinoVersion>[.ios26, .ios18]) {
+      await tap(tester, 'Switch');
+      expect(tester.state(find.byType(Navigator)), same(navigator));
+      expect(CupertinoComponents.of(navigator.context).version, version);
+      expect(label(version == .ios26 ? 'iOS 26' : 'iOS 18'), findsOneWidget);
+      expect(label('Items: 2'), findsOneWidget);
+    }
+
+    await tap(tester, 'Reset');
+    expect(label('Items: 0'), findsOneWidget);
+    expect(tester.widget<Button>(reset).disabled, isTrue);
+  });
 
   testWidgets(
     'Share a button token and remove it without changing the accent',

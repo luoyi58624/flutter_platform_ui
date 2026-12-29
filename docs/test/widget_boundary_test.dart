@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  // 工作区集成检查放在同时依赖三个包的文档工程，不让内核反向依赖品牌库。
+  // 在文档工程检查各组件包的边界，不让内核反向依赖品牌库。
   final root = Directory.current.parent;
   const folders = [
     'packages/core_widgets/lib',

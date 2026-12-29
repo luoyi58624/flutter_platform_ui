@@ -177,4 +177,6 @@ const exampleIndex = [
   (id: 'winTask', preview: Preview(name: 'Commands and verification', group: 'Windows', size: .new(640, 420)), build: winTask),
   (id: 'winWorkspace', preview: Preview(name: 'Tabs and scroll frames', group: 'Windows', size: .new(640, 362)), build: winWorkspace),
   (id: 'winRebar', preview: Preview(name: 'Reorder and lock tool bands', group: 'Windows', size: .new(640, 310)), build: winRebar),
+  (id: 'iosStart', preview: Preview(name: 'First iOS button', group: 'iOS', size: .new(640, 184)), build: iosStart),
+  (id: 'iosButtons', preview: Preview(name: 'iOS 18 and 26 buttons', group: 'iOS', size: .new(640, 280)), build: iosButtons),
 ];
