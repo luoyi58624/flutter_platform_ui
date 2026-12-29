@@ -29,5 +29,6 @@
 放在 `Scaffold.footer`，至少提供两个 `BottomTabBarItem`。用 `currentIndex` 指定当前页，在 `onTap` 中更新下标和正文。组件不管理页面栈；需要保留多页状态时可以搭配 `IndexedStack`。
 
 - `selectedIcon` 在选中时替换普通图标。单项设置 `enabled: false` 后不能激活。
+- 在 iOS 26 下按住 **Explore**，滑向 **Favorites**。移动过程中只预览，不提前换页。松手后调用一次 `onTap`；滑出底栏或落在禁用项上不会切页。若外部没有更新 `currentIndex`，指示器会回到原页。
 - iOS 18 的栏底色延伸至屏幕下沿；iOS 26 的浮动胶囊避开手势区。栏内已处理安全区，不需要再加一层底部留白。
 - 想让列表从浮动栏下方透出时，打开 `Scaffold.extendBody`，并为最后一项预留滚动空间。

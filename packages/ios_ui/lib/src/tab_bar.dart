@@ -5,8 +5,10 @@ import 'package:core_widgets/style.dart';
 
 import 'components.dart';
 import 'glass.dart';
+import 'selection.dart';
 
 /// 受控的底部标签栏。页面内容与历史记录由调用方维护，切换外观不改变选中项。
+/// iOS 26 可按住左右滑动预览，只有在可用的标签上松手才切换页面。
 class CupertinoTabBar extends StatefulWidget {
   /// 建议放在基础 Scaffold.footer 中，至少提供两个标签。
   const CupertinoTabBar({
@@ -39,6 +41,14 @@ class CupertinoTabBar extends StatefulWidget {
 }
 
 class _TabBarState extends State<CupertinoTabBar> with GlassSurface {
+  bool _holding = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (CupertinoComponents.of(context).version != .ios26) _holding = false;
+  }
+
   @override
   bool get needsLens => widget.style?.backdropFilter == null && widget.style?.borderRadius == null;
 
@@ -55,31 +65,34 @@ class _TabBarState extends State<CupertinoTabBar> with GlassSurface {
     final surface = Color(vars.isDark ? 0xff232325 : 0xfffafafa);
     final ink = vars.textColor;
     final label = modern ? 11.0 : 10.0;
+    final motion = modern && MediaQuery.maybeDisableAnimationsOf(context) != true;
     final extra = (MediaQuery.textScalerOf(context).scale(label) - label).clamp(0.0, double.infinity);
+    final rail = Style(
+      height: (modern ? 62 : 49) + extra * 1.3,
+      padding: modern ? const .all(4) : null,
+      bgColor: contrast ? surface : surface.withValues(alpha: modern ? .72 : .88),
+      borderRadius: modern ? .circular(999) : null,
+      border: modern ? null : .only(borderTop: .new(borderColor: ink.withValues(alpha: .22), borderWidth: .5)),
+      backdropFilter: contrast ? null : (modern && needsLens ? glassFilter : GlassSurface.fallback),
+      boxShadow: modern && !contrast ? GlassSurface.reflections : null,
+    ).merge(widget.style);
     final bar = BottomTabBar(
       selectedIndex: widget.currentIndex,
       onChanged: widget.onTap,
       children: widget.items,
       spacing: 2,
-      style: Style(
-        height: (modern ? 62 : 49) + extra * 1.3,
-        padding: modern ? const .all(4) : null,
-        bgColor: contrast ? surface : surface.withValues(alpha: modern ? .72 : .88),
-        borderRadius: modern ? .circular(999) : null,
-        border: modern ? null : .only(borderTop: .new(borderColor: ink.withValues(alpha: .22), borderWidth: .5)),
-        backdropFilter: contrast ? null : (modern && needsLens ? glassFilter : GlassSurface.fallback),
-        boxShadow: modern && !contrast ? GlassSurface.reflections : null,
-      ).merge(widget.style),
+      style: modern ? .new(height: '100%', padding: rail.padding) : rail,
+      itemBuilder: modern ? GlassSelection.item : null,
       itemStyle: .new(
         color: inactive,
         iconSize: 24,
         cursor: SystemMouseCursors.click,
         borderRadius: modern ? .circular(999) : null,
-        onSelected: .new(
-          color: active,
-          bgColor: modern ? ink.withValues(alpha: vars.isDark ? .14 : .075) : null,
-        ),
-        onTap: const .new(opacity: .58),
+        onSelected: .new(color: _holding ? inactive : active),
+        onTap: modern
+            ? .new(color: active, iconColor: active, transform: motion ? .scale(1.055) : null)
+            : const .new(opacity: .58),
+        transition: motion ? const [.field(.transform, .new(milliseconds: 155), Curves.easeOutBack)] : null,
         onDisabled: const .new(opacity: .36, cursor: SystemMouseCursors.basic),
         onFocusVisible: .new(outline: .new(outlineColor: active, outlineWidth: 2, outlineOffset: -2)),
       ),
@@ -91,6 +104,19 @@ class _TabBarState extends State<CupertinoTabBar> with GlassSurface {
       ),
     );
     // 经典底色延伸至屏幕边缘；浮动胶囊只包住内容，底部手势区由外层消费一次。
-    return modern ? SafeArea(top: false, minimum: const .fromLTRB(12, 6, 12, 8), child: bar) : bar;
+    if (!modern) return bar;
+    return SafeArea(
+      top: false,
+      minimum: const .fromLTRB(12, 6, 12, 8),
+      child: Div(
+        style: rail.copyWith(padding: null),
+        child: GlassSelection(
+          modern: true,
+          tabs: true,
+          onHoldChanged: (value) => setState(() => _holding = value),
+          child: bar,
+        ),
+      ),
+    );
   }
 }

@@ -4,9 +4,10 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
 import 'components.dart';
-import 'glass.dart';
+import 'selection.dart';
 
 /// 一组互斥的短选项。方向键只移动焦点，空格、回车或点击确认选择。
+/// 按住后可在分段间滑选，抬起时才提交最终选项；滑出组件松手不会更改选择。
 class CupertinoSegmentedControl<T extends Object> extends StatelessWidget {
   /// 默认等分可用宽度；没有宽度约束时随内容收缩。
   const CupertinoSegmentedControl({
@@ -50,45 +51,41 @@ class CupertinoSegmentedControl<T extends Object> extends StatelessWidget {
     final modern = CupertinoComponents.of(context).version == .ios26;
     final vars = Div.of(context);
     final dark = vars.isDark;
-    final motion = MediaQuery.maybeDisableAnimationsOf(context) != true;
-    final glass = modern && !MediaQuery.highContrastOf(context);
-    final selected = Color(dark ? 0xff636366 : 0xffffffff);
-    return ButtonGroup<T>.single(
-      items: items,
-      value: value,
-      modelValue: modelValue,
-      onChanged: onChanged,
-      disabled: disabled,
-      autofocus: autofocus,
-      block: block,
-      inheritTheme: false,
+    final motion = modern && MediaQuery.maybeDisableAnimationsOf(context) != true;
+    return Div(
       style: Style(
         padding: .all(modern ? 3 : 2),
         borderRadius: .circular(modern ? 999 : 9),
         bgColor: .new(dark ? 0xff2c2c2e : 0xffefeff0),
       ).merge(style),
-      itemStyleBuilder: (_, item) => .new(
-        minHeight: modern ? 30 : 28,
-        padding: const .symmetric(horizontal: 8, vertical: 4),
-        borderRadius: .circular(modern ? 999 : 7),
-        fontSize: 13,
-        fontWeight: item.selected ? .w600 : .w500,
-        color: vars.textColor,
-        iconColor: vars.textColor,
-        iconSize: 16,
-        cursor: item.disabled ? SystemMouseCursors.basic : SystemMouseCursors.click,
-        bgColor: item.selected ? selected : selected.withValues(alpha: 0),
-        boxShadow: item.selected ? const [.new(color: .new(0x20000000), blurRadius: 3, offset: .new(0, 1))] : null,
-        onTap: glass && item.selected
-            ? .new(
-                bgColor: selected.withValues(alpha: .5),
-                backdropFilter: GlassSurface.fallback,
-                boxShadow: GlassSurface.reflections,
-              )
-            : .new(bgColor: selected.withValues(alpha: .65)),
-        onDisabled: const .new(opacity: .38),
-        onFocusVisible: .new(outline: .new(outlineColor: vars.primary, outlineWidth: 2)),
-        transition: motion ? const [.field(.bgColor, .new(milliseconds: 140))] : null,
+      child: GlassSelection(
+        modern: modern,
+        child: ButtonGroup<T>.single(
+          items: items,
+          value: value,
+          modelValue: modelValue,
+          onChanged: onChanged,
+          disabled: disabled,
+          autofocus: autofocus,
+          block: block,
+          inheritTheme: false,
+          itemBuilder: (_, _, row) => GlassSelection.item(row),
+          itemStyleBuilder: (_, item) => .new(
+            minHeight: modern ? 30 : 28,
+            padding: const .symmetric(horizontal: 8, vertical: 4),
+            borderRadius: .circular(modern ? 999 : 7),
+            fontSize: 13,
+            fontWeight: item.selected ? .w600 : .w500,
+            color: vars.textColor,
+            iconColor: vars.textColor,
+            iconSize: 16,
+            cursor: item.disabled ? SystemMouseCursors.basic : SystemMouseCursors.click,
+            onTap: .new(transform: motion ? .scale(1.055) : null, opacity: modern ? 1 : .7),
+            onDisabled: const .new(opacity: .38),
+            onFocusVisible: .new(outline: .new(outlineColor: vars.primary, outlineWidth: 2)),
+            transition: motion ? const [.field(.transform, .new(milliseconds: 155), Curves.easeOutBack)] : null,
+          ),
+        ),
       ),
     );
   }

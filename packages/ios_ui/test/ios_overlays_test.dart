@@ -52,6 +52,26 @@ void main() {
     expect(calls, 2);
   });
 
+  testWidgets('确认按钮上按住滑回取消，松手只执行取消一次', (tester) async {
+    await tester.pumpWidget(host(const Div(child: '首页')));
+    var cancelled = 0;
+    final result = CupertinoAlertDialog.show(
+      tester.element(label('首页')),
+      title: '保存更改？',
+      onConfirm: () => fail('滑回取消后不能确认'),
+      onCancel: () => ++cancelled == 1,
+    );
+    await tester.pumpAndSettle();
+    final drag = await tester.startGesture(tester.getCenter(label('确定')));
+    await drag.moveTo(tester.getCenter(label('取消')));
+    await tester.pump();
+    expect(cancelled, 0);
+    await drag.up();
+    await tester.pumpAndSettle();
+    expect(await result, isFalse);
+    expect(cancelled, 1);
+  });
+
   testWidgets('经典确认框取消或点击遮罩都返回 false，未执行危险操作', (tester) async {
     await tester.pumpWidget(host(const Div(child: '首页'), version: .ios18));
     for (final barrier in [true, false]) {

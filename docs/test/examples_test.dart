@@ -176,6 +176,13 @@ void main() {
     await show(tester, 'iosControls');
     final slider = find.byType(CupertinoSlider);
     final toggle = find.byType(CupertinoSwitch);
+    final slide = await tester.startGesture(tester.getCenter(label('Bell')));
+    await slide.moveTo(tester.getCenter(label('Echo')));
+    await tester.pumpAndSettle();
+    expect(tester.widget<Div>(label('Bell')).selected, isTrue);
+    await slide.up();
+    await tester.pumpAndSettle();
+    expect(tester.widget<Div>(label('Echo')).selected, isTrue);
     expect(label('60%'), findsOneWidget);
     // On a narrow screen the thumb at 60% overlaps the midpoint.
     await tester.tapAt(tester.getRect(slider).centerRight.translate(-4, 0));
@@ -190,6 +197,7 @@ void main() {
     await tester.tap(toggle);
     await tester.pumpAndSettle();
     expect(tester.widget<CupertinoSlider>(slider).disabled, isFalse);
+    expect(tester.widget<Div>(label('Echo')).selected, isTrue);
     expect(label('100%'), findsOneWidget);
   });
 

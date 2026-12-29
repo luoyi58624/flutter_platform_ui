@@ -169,9 +169,7 @@ class _CupertinoButtonState extends State<CupertinoButton> with GlassSurface {
       transition: track ? const <TransitionStyle>[.field(.gradient, .new(milliseconds: 150), Curves.easeOut)] : null,
       onTap: Style(
         bgColor: pressed,
-        gradient: track
-            ? RadialGradient(center: _light, radius: 1.2, colors: const [.new(0x54ffffff), .new(0x00ffffff)])
-            : null,
+        gradient: track ? GlassSurface.glow(_light, dark: dark) : null,
       ),
     );
     return reduceMotion

@@ -5,3 +5,5 @@
 - 新增 `CupertinoSwitch`、`CupertinoSlider`、`CupertinoSegmentedControl` 和 `CupertinoActivityIndicator`，支持运行时切换两套外观。
 - 新增 `CupertinoTextField`、`CupertinoSearchTextField`、`CupertinoNavigationBar`、`CupertinoTabBar` 和 `CupertinoActionSheet`，提供编辑、搜索、页面导航和底部操作菜单。
 - 新增日期和单列滚轮选择器、确认对话框、长按上下文菜单，以及由 `CupertinoListSection` 和 `CupertinoListTile` 组成的设置列表。
+- 修复滚轮吸附中再次按住会提前提交、中断后续拖动的问题，支持鼠标拖动并避免嵌套页面重复滚动。
+- 分段、iOS 26 底栏、操作菜单和确认框接入滑选；玻璃指示器、开关和滑块支持跟手高光、拉伸与回弹。

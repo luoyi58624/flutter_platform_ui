@@ -99,6 +99,7 @@ class CupertinoSlider extends StatelessWidget {
           child: ControlThumb(
             modern: modern,
             pressed: state.isThumbPressed(index),
+            progress: min == max ? 0 : (state.previewValue - min) / (max - min),
             focused: state.isThumbFocused(index),
             size: thumb,
           ),

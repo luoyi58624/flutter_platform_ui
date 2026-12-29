@@ -102,6 +102,7 @@ class _SwitchState extends State<CupertinoSwitch> {
             child: ControlThumb(
               modern: modern,
               pressed: pressed || preview != null,
+              progress: preview ?? (selected ? 1 : 0),
               size: thumb,
               child: loading ? const CupertinoActivityIndicator(radius: 7, color: .new(0xff636366)) : null,
             ),

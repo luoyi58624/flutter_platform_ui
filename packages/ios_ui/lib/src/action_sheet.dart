@@ -32,7 +32,8 @@ class CupertinoActionSheetAction<T extends Object> {
 }
 
 /// 底部操作菜单。用 [show] 以模态路由展示，或自行挂载并处理选择与取消。
-class CupertinoActionSheet<T extends Object> extends StatelessWidget {
+/// 短菜单可直接按住滑选，长菜单先长按再滑动，普通拖动仍滚动内容。
+class CupertinoActionSheet<T extends Object> extends StatefulWidget {
   /// 手动挂载时不操作导航栈。未提供 [onCancel] 时不显示独立取消区。
   const CupertinoActionSheet({
     super.key,
@@ -113,7 +114,18 @@ class CupertinoActionSheet<T extends Object> extends StatelessWidget {
   }
 
   @override
+  State<CupertinoActionSheet<T>> createState() => _SheetState<T>();
+}
+
+class _SheetState<T extends Object> extends State<CupertinoActionSheet<T>> {
+  final _scroll = GlobalKey<ScrollState>();
+  final _compactScroll = GlobalKey<ScrollState>();
+
+  @override
   Widget build(BuildContext context) {
+    final actions = widget.actions;
+    final title = widget.title;
+    final message = widget.message;
     assert(actions.isNotEmpty, 'CupertinoActionSheet 至少需要一个操作。');
     final modern = CupertinoComponents.of(context).version == .ios26;
     final vars = Div.of(context);
@@ -153,6 +165,7 @@ class CupertinoActionSheet<T extends Object> extends StatelessWidget {
     final content = Div(
       style: group,
       child: Scroll(
+        key: _scroll,
         primary: false,
         children: [
           if (title != null || message != null) ...[
@@ -183,46 +196,56 @@ class CupertinoActionSheet<T extends Object> extends StatelessWidget {
           ],
           for (final (index, action) in actions.indexed) ...[
             if (index != 0) separator,
-            Button(
-              inheritTheme: false,
-              block: true,
-              disabled: action.disabled,
-              semanticLabel: action.semanticLabel,
-              style: option.copyWith(
-                color: action.isDestructiveAction ? danger : option.color,
-                fontWeight: action.isDefaultAction ? FontWeight.w600 : FontWeight.w400,
+            TouchAction(
+              enabled: !action.disabled,
+              child: Button(
+                inheritTheme: false,
+                block: true,
+                disabled: action.disabled,
+                semanticLabel: action.semanticLabel,
+                style: option.copyWith(
+                  color: action.isDestructiveAction ? danger : option.color,
+                  fontWeight: action.isDefaultAction ? FontWeight.w600 : FontWeight.w400,
+                ),
+                onTap: (_) => widget.onSelected(action.value),
+                child: action.child,
               ),
-              onTap: (_) => onSelected(action.value),
-              child: action.child,
             ),
           ],
         ],
       ),
     );
-    if (onCancel == null) return content;
+    final onCancel = widget.onCancel;
+    if (onCancel == null) return TouchActionScope(scrollKey: _scroll, child: content);
     final cancel = Div(
       style: group,
-      child: Button(
-        inheritTheme: false,
-        block: true,
-        style: option.copyWith(fontWeight: FontWeight.w600),
-        onTap: (_) => onCancel!(),
-        child: cancelLabel,
+      child: TouchAction(
+        child: Button(
+          inheritTheme: false,
+          block: true,
+          style: option.copyWith(fontWeight: FontWeight.w600),
+          onTap: (_) => onCancel(),
+          child: widget.cancelLabel,
+        ),
       ),
     );
     // 常规高度只滚动操作区。横屏键盘或大字挤压时，允许整张菜单滚动到取消按钮。
     return LayoutBuilder(
       builder: (context, box) {
-        if (box.maxHeight < 110 + MediaQuery.textScalerOf(context).scale(20) * 2) {
-          return Scroll(primary: false, spacing: 8, children: [content, cancel]);
-        }
-        return Column(
-          mainAxisSize: .min,
-          spacing: 8,
-          children: [
-            Flexible(child: content),
-            cancel,
-          ],
+        final compact = box.maxHeight < 110 + MediaQuery.textScalerOf(context).scale(20) * 2;
+        // 只让实际有行程的视口仲裁滑选，避免横屏滚动时误触菜单命令。
+        return TouchActionScope(
+          scrollKey: compact ? _compactScroll : _scroll,
+          child: compact
+              ? Scroll(key: _compactScroll, primary: false, spacing: 8, children: [content, cancel])
+              : Column(
+                  mainAxisSize: .min,
+                  spacing: 8,
+                  children: [
+                    Flexible(child: content),
+                    cancel,
+                  ],
+                ),
         );
       },
     );

@@ -51,6 +51,7 @@ class CupertinoAlertDialog extends StatelessWidget {
     bool useRootNavigator = false,
   }) async {
     final modern = CupertinoComponents.of(context).version == .ios26;
+    final reduce = MediaQuery.maybeDisableAnimationsOf(context) == true;
     final result = await Dialog.show<bool>(
       context,
       dismissible: dismissible,
@@ -59,16 +60,26 @@ class CupertinoAlertDialog extends StatelessWidget {
       constraints: .new(maxWidth: modern ? 300 : 270),
       insetPadding: const .all(16),
       modalColor: const .new(0x66000000),
-      duration: MediaQuery.maybeDisableAnimationsOf(context) == true ? .zero : const .new(milliseconds: 180),
-      builder: (_) => CupertinoAlertDialog(
-        title: title,
-        content: content,
-        confirmText: confirmText,
-        cancelText: cancelText,
-        isDestructiveAction: isDestructiveAction,
-        onConfirm: onConfirm,
-        onCancel: onCancel,
-      ),
+      duration: reduce ? .zero : const .new(milliseconds: 220),
+      builder: (context) {
+        final dialog = CupertinoAlertDialog(
+          title: title,
+          content: content,
+          confirmText: confirmText,
+          cancelText: cancelText,
+          isDestructiveAction: isDestructiveAction,
+          onConfirm: onConfirm,
+          onCancel: onCancel,
+        );
+        if (reduce) return dialog;
+        final animation = ModalRoute.of(context)!.animation!;
+        return ScaleTransition(
+          scale: animation
+              .drive(CurveTween(curve: modern ? Curves.easeOutBack : Curves.easeOutCubic))
+              .drive(Tween<double>(begin: modern ? .88 : 1.08, end: 1)),
+          child: dialog,
+        );
+      },
     );
     return result == true;
   }
@@ -116,7 +127,8 @@ class CupertinoAlertDialog extends StatelessWidget {
                 ],
               ),
             ),
-            _buttons(context, actions, modern),
+            // 滑选只覆盖操作区，不接管正文中滚轮和表单控件的手势。
+            TouchActionScope(child: _buttons(context, actions, modern)),
           ],
         ),
       ),
@@ -128,7 +140,7 @@ class CupertinoAlertDialog extends StatelessWidget {
     final vars = Div.of(context);
     final danger = Color(vars.isDark ? 0xffff453a : 0xffff3b30);
     final line = vars.textColor.withValues(alpha: .2);
-    Widget action(bool confirm) {
+    Widget button(bool confirm) {
       final label = confirm ? confirmText : cancelText;
       final waiting = confirm ? actions.confirming : actions.cancelling;
       final submit = confirm ? actions.confirm : actions.cancel;
@@ -171,6 +183,8 @@ class CupertinoAlertDialog extends StatelessWidget {
         child: child,
       );
     }
+
+    Widget action(bool confirm) => TouchAction(enabled: !actions.busy, child: button(confirm));
 
     final divider = Div(
       style: .new(width: '100%', height: .5, bgColor: line),

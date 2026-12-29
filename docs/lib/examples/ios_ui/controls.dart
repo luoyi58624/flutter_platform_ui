@@ -52,6 +52,7 @@ class _SoundSettings extends HookWidget {
     // #region usage
     final enabled = useState(true);
     final volume = useState(60.0);
+    final tone = useState<String?>('Bell');
     return Div(
       style: .new(
         padding: .symmetric(horizontal: 16, vertical: 10),
@@ -81,6 +82,16 @@ class _SoundSettings extends HookWidget {
             step: 5,
             disabled: !enabled.value,
             valueLabelFormat: (value) => '${value.round()}%',
+          ),
+          const SizedBox(height: 8),
+          CupertinoSegmentedControl<String>(
+            modelValue: tone,
+            disabled: !enabled.value,
+            items: const [
+              .new(value: 'Chime', child: 'Chime'),
+              .new(value: 'Bell', child: 'Bell'),
+              .new(value: 'Echo', child: 'Echo'),
+            ],
           ),
         ],
       ),

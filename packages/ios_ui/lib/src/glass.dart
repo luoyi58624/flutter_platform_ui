@@ -16,6 +16,16 @@ mixin GlassSurface<T extends StatefulWidget> on State<T> {
   Filter get glassFilter => _lens ?? glassBackdrop;
   static const fallback = Filter(blur: 6, saturate: 1.3);
 
+  /// 光晕随触点展开，并向上缘偏移。深色背景降低照度，避免透镜中央变成白色光斑。
+  static RadialGradient glow(Alignment light, {required bool dark, double lift = 1}) {
+    final strength = lift.clamp(0.0, 1.0);
+    return RadialGradient(
+      center: Alignment(light.x, (light.y * .55 - .65).clamp(-1, 1)),
+      radius: .68 + .64 * strength,
+      colors: [.fromRGBO(255, 255, 255, (dark ? .16 : .35) * strength), const .new(0x00ffffff)],
+    );
+  }
+
   /// 斜入射光在左上和右下形成两段反光，侧面自然收窄，不画整圈边框。
   static const reflections = <BoxShadow>[
     .new(color: .new(0x220b1128), blurRadius: 12, offset: .new(0, 3)),

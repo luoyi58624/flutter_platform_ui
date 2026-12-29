@@ -26,13 +26,26 @@ import 'scroll/scroll.dart' show ScrollState;
 /// ```
 class TouchActionScope extends StatefulWidget {
   /// 为子树内显式加入的 [TouchAction] 启用滑选。
-  const TouchActionScope({super.key, required this.child, this.scrollKey});
+  const TouchActionScope({
+    super.key,
+    required this.child,
+    this.scrollKey,
+    this.onPositionChanged,
+    this.allowMouseDrag = false,
+  });
 
   /// 包含可滑选操作的内容。
   final Widget child;
 
   /// 纵向滚动视口的状态键。内容可滚动时先长按，滑选中可触发边缘滚动。
   final GlobalKey<ScrollState>? scrollKey;
+
+  /// 有效按下和移动时报告全局位置，松手或取消时报告 null。
+  /// 仅供连续的视觉反馈使用，命令仍由松手时命中的 [TouchAction] 激活。
+  final ValueChanged<Offset?>? onPositionChanged;
+
+  /// 让鼠标主键也能拖过多个操作再松手。默认仍只响应触摸和手写笔。
+  final bool allowMouseDrag;
 
   /// 当前节点是否处于触摸操作组内。
   static bool contains(BuildContext context) => _TouchActionRegion.of(context) != null;
@@ -148,13 +161,14 @@ class _TouchActionState extends State<TouchActionScope> with SingleTickerProvide
     if (_pointer != null ||
         details.defaultPrevented ||
         event.buttons != kPrimaryButton ||
-        !TouchHaptics.accepts(event)) {
+        !(TouchHaptics.accepts(event) || widget.allowMouseDrag && event.kind == .mouse)) {
       return;
     }
     _origin = _hit(event);
     if (_origin == null) return;
     _pointer = event;
     _waitForHold = _scrollPosition != null;
+    widget.onPositionChanged?.call(event.position);
     // 可滚动时先由视口区分轻点与起滑，长按接管后才由滑选组直接切换样式。
     if (!_waitForHold) {
       final item = _origin?._item;
@@ -189,7 +203,7 @@ class _TouchActionState extends State<TouchActionScope> with SingleTickerProvide
     _target = next;
     if (next == null) return;
     next.press(true);
-    if (!identical(next, _lastItem)) _haptics.selection();
+    if (!identical(next, _lastItem) && TouchHaptics.accepts(event)) _haptics.selection();
     _lastItem = next;
   }
 
@@ -197,6 +211,7 @@ class _TouchActionState extends State<TouchActionScope> with SingleTickerProvide
     if (details.pointer != _pointer?.pointer) return;
     final event = details.pointerEvent;
     _pointer = event;
+    widget.onPositionChanged?.call(event.position);
     if (_origin != null) {
       if (_waitForHold || details.defaultPrevented) return;
       final next = _hit(event);
@@ -259,6 +274,7 @@ class _TouchActionState extends State<TouchActionScope> with SingleTickerProvide
     _ticker?.stop();
     _target?.press(false);
     _target = null;
+    widget.onPositionChanged?.call(null);
     if (up != null) selected?.activate(up);
   }
 

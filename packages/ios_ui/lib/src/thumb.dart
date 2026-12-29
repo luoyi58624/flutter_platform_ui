@@ -11,12 +11,16 @@ class ControlThumb extends StatefulWidget {
     required this.modern,
     required this.pressed,
     required this.size,
+    required this.progress,
     this.focused = false,
     this.child,
   });
 
   final bool modern, pressed, focused;
   final Size size;
+
+  /// 轨道内的逻辑进度，光源沿物理移动方向扫过滑钮。
+  final double progress;
   final Widget? child;
 
   @override
@@ -39,22 +43,38 @@ class _ThumbState extends State<ControlThumb> with GlassSurface {
   @override
   Widget build(BuildContext context) {
     final motion = MediaQuery.maybeDisableAnimationsOf(context) != true;
-    final glass = needsLens && !MediaQuery.highContrastOf(context);
+    final contrast = MediaQuery.highContrastOf(context);
+    final vars = Div.of(context);
     final size = widget.size;
-    return Div(
-      style: .new(
-        width: size.width,
-        height: size.height,
-        alignment: .center,
-        borderRadius: .circular(999),
-        bgColor: glass ? const .new(0x32ffffff) : const .new(0xffffffff),
-        backdropFilter: glass ? glassFilter : null,
-        boxShadow: glass ? GlassSurface.reflections : _shadow,
-        outline: widget.focused ? .new(outlineColor: Div.of(context).primary, outlineWidth: 2, outlineOffset: 2) : null,
-        transform: motion && widget.pressed ? .scale(widget.modern ? 1.16 : 1.06) : null,
-        transition: motion ? const [.field(.transform, .new(milliseconds: 160), Curves.easeOutBack)] : null,
-      ),
+    final travel = Directionality.of(context) == .rtl ? 1 - widget.progress : widget.progress;
+    final light = Alignment((travel - .5) * 1.4, -.45);
+    return TweenAnimationBuilder<double>(
+      tween: .new(begin: 0, end: widget.pressed ? 1.0 : 0.0),
+      duration: !motion ? .zero : Duration(milliseconds: widget.pressed ? 135 : 210),
+      curve: widget.pressed ? Curves.easeOutBack : Curves.easeOutCubic,
       child: widget.child,
+      builder: (_, lift, child) {
+        // 抬起时由实色逐渐透出轨道，松开过程可以被下一次按压直接反向接管。
+        final glass = widget.modern && !contrast && lift > .01;
+        final tint = Color(vars.isDark ? 0x20ffffff : 0x32ffffff);
+        return Div(
+          style: .new(
+            width: size.width,
+            height: size.height,
+            alignment: .center,
+            borderRadius: .circular(999),
+            bgColor: glass ? Color.lerp(const .new(0xffffffff), tint, lift.clamp(0, 1)) : const .new(0xffffffff),
+            backdropFilter: glass ? glassFilter : null,
+            gradient: glass ? GlassSurface.glow(light, dark: vars.isDark, lift: lift) : null,
+            boxShadow: glass ? GlassSurface.reflections : _shadow,
+            outline: widget.focused ? .new(outlineColor: vars.primary, outlineWidth: 2, outlineOffset: 2) : null,
+            transform: motion && lift > .01
+                ? .scale(1 + lift * (widget.modern ? .16 : .06), 1 + lift * (widget.modern ? .23 : .06))
+                : null,
+          ),
+          child: child,
+        );
+      },
     );
   }
 }

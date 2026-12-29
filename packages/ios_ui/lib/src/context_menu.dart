@@ -43,7 +43,7 @@ class CupertinoContextMenu extends ContextMenu {
     super.viewportPadding = const .all(8),
     super.triggers,
     super.style,
-  }) : super(menus: actions);
+  }) : super(menus: actions, transition: const .connected());
 
   @override
   Widget buildMenu(BuildContext context, List<MenuItem> items) {
