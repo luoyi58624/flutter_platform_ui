@@ -250,7 +250,7 @@ void main() {
     await tester.pumpWidget(
       M2TestHost.build(
         flutter.Align(
-          alignment: Alignment.topCenter,
+          alignment: .topCenter,
           child: M2Tooltip(
             popupKey: key,
             message: '复制当前文件链接',
@@ -283,7 +283,7 @@ void main() {
         M2TestHost.build(
           M2Tooltip(
             message: '共享',
-            style: Style(bgColor: color),
+            style: .new(bgColor: color),
             child: const SizedBox.square(dimension: 48),
           ),
           brightness: .dark,
@@ -299,10 +299,10 @@ void main() {
       await tester.pumpWidget(
         M2TestHost.build(
           Div(
-            style: Style(bgColor: base, vars: {Tokens.currentBgColor: base}),
+            style: .new(bgColor: base, vars: {Tokens.currentBgColor: base}),
             child: const M2Tooltip(
               message: '权限设置',
-              style: Style(bgColor: bg),
+              style: .new(bgColor: bg),
               child: SizedBox.square(dimension: 48),
             ),
           ),
@@ -394,10 +394,12 @@ void main() {
       await tester.pumpWidget(
         M2TestHost.build(
           Div(
-            style: const Style(vars: {M2Tooltip: Style(bgColor: Color(0xffffffff))}),
+            style: const .new(
+              vars: {Tokens.tooltip: TooltipThemeData(style: .new(bgColor: .new(0xffffffff)))},
+            ),
             child: M2Tooltip(
               message: '打开',
-              style: custom ? const Style(color: Color(0xff174188)) : null,
+              style: custom ? const Style(color: .new(0xff174188)) : null,
               child: const SizedBox.square(dimension: 48),
             ),
           ),
@@ -417,7 +419,7 @@ void main() {
     await tester.pumpWidget(
       M2TestHost.build(
         Div(
-          style: Style(vars: {M2TooltipThemeData: M2TooltipThemeData(arrow: true)}),
+          style: .new(vars: {Tokens.tooltip: TooltipThemeData(arrow: true)}),
           child: M2Tooltip(
             message: '下载副本',
             popupKey: key,

@@ -5,12 +5,31 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/foundation.dart' show FocusUtil;
 import 'package:core_widgets/style.dart';
 import 'package:core_widgets/widgets.dart';
+import 'package:el_annotation/el_annotation.dart' show ElMergeModel;
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 
 import '../../forms/checkbox/index.dart' show CheckboxGroup, CheckboxGroupScope;
 import '../../forms/form/index.dart' show FormModelValueMixin;
 import '../button.dart' show Button;
 import 'tag_group.dart' show TagGroup;
+
+/// [Tokens.tag]：标签的主体和删除按钮分别继承样式。
+@immutable
+class const TagThemeData({
+  /// 标签表面。
+  final Style? style,
+
+  /// 删除按钮。
+  final Style? closeStyle,
+}) implements ElMergeModel<TagThemeData> {
+  @override
+  TagThemeData merge(TagThemeData? other) => other == null
+      ? this
+      : .new(
+          style: style?.merge(other.style) ?? other.style,
+          closeStyle: closeStyle?.merge(other.closeStyle) ?? other.closeStyle,
+        );
+}
 
 /// 组合标签外观。用 [TagState.buildItem] 与 [TagState.buildCloseButton] 保留基础交互入口。
 typedef TagBuilder = Widget Function(BuildContext context, TagState state);
@@ -219,6 +238,7 @@ class TagState extends State<Tag> with ModelValueMixin<Tag, Object>, FormModelVa
   }) {
     final button = Button(
       key: _closeKey,
+      inheritTheme: false,
       disabled: closeDisabled,
       style: style,
       semanticLabel: semanticLabel,
@@ -241,17 +261,18 @@ class TagState extends State<Tag> with ModelValueMixin<Tag, Object>, FormModelVa
     _group = scope?.widget is TagGroup ? scope : null;
     final builder = widget.builder;
     if (builder != null) return builder(context, this);
+    final theme = StyleContext(context).getVar<TagThemeData>(Tokens.tag);
     final label = Div(child: widget.label ?? (widget.isToggle ? null : widget.value));
     return buildItem(
       context,
-      style: widget.style,
+      style: theme?.style?.merge(widget.style) ?? widget.style,
       child: closable
           ? Row(
               mainAxisSize: .min,
               spacing: 6,
               children: [
                 Flexible(child: label),
-                buildCloseButton(child: widget.closeIcon ?? '×'),
+                buildCloseButton(style: theme?.closeStyle, child: widget.closeIcon ?? '×'),
               ],
             )
           : label,

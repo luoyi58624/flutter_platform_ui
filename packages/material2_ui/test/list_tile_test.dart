@@ -48,12 +48,12 @@ void main() {
     const title = SizedBox.square(dimension: 10);
     const children = [
       M2ListTile(title: title, leading: Icons.home),
-      M2ListTile(title: '设置', style: Style(fontSize: 19)),
+      M2ListTile(title: '设置', style: .new(fontSize: 19)),
       M2ListTile(title: M2ListTile(title: '嵌套')),
     ];
     for (final gap in [8.0, 16.0]) {
       await tester.pumpWidget(
-        host(M2ListGroup(spacing: gap, leadingWidth: 36, itemStyle: const Style(fontSize: 17), children: children)),
+        host(M2ListGroup(spacing: gap, leadingWidth: 36, itemStyle: const .new(fontSize: 17), children: children)),
       );
       expect(tester.getTopLeft(find.byWidget(title)).dx - tester.getTopLeft(rows.first).dx, 16 + 36 + gap);
       final tiles = tester.widgetList<ListTile>(rows).toList();
@@ -68,8 +68,8 @@ void main() {
       await tester.pumpWidget(
         host(
           const Div(
-            style: Style(vars: {ThemeType.primary: primary, M2ListTile: Style(minHeight: 60, iconSize: 30)}),
-            child: M2ListTile(title: '选中', selected: true, style: Style(minHeight: 64)),
+            style: .new(vars: {ThemeType.primary: primary, Tokens.listTile: Style(minHeight: 60, iconSize: 30)}),
+            child: M2ListTile(title: '选中', selected: true, style: .new(minHeight: 64)),
           ),
           brightness: mode,
         ),

@@ -113,7 +113,7 @@ void main() {
           child: M2FormItem(
             prop: 'enabled',
             child: M2Switch(
-              themeData: M2SwitchThemeData(trackStyle: Style(bgColor: Color(0xff123456))),
+              themeData: .new(trackStyle: .new(bgColor: .new(0xff123456))),
             ),
           ),
         ),
@@ -134,8 +134,8 @@ void main() {
         M2Switch(
           disabled: true,
           value: true,
-          themeData: M2SwitchThemeData(
-            thumbStyle: Style(onDisabled: Style(bgColor: Color(0xff112233))),
+          themeData: .new(
+            thumbStyle: .new(onDisabled: .new(bgColor: .new(0xff112233))),
           ),
         ),
       ),
@@ -159,7 +159,7 @@ void main() {
               child: SizedBox(
                 width: width,
                 child: M2Switch(
-                  themeData: M2SwitchThemeData(thumbStyle: Style(width: 34, onSelected: Style(width: 43))),
+                  themeData: .new(thumbStyle: .new(width: 34, onSelected: .new(width: 43))),
                   onChanged: changes.add,
                 ),
               ),

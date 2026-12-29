@@ -187,7 +187,7 @@ void main() {
     expect(tester.getRect(text('邮箱')).left, bounds.left);
     await tester.pumpWidget(page(.rtl));
     expect(tester.getRect(text('邮箱')).right, bounds.right);
-    await tester.pumpWidget(page(.rtl, labelStyle: Style(alignment: .centerLeft)));
+    await tester.pumpWidget(page(.rtl, labelStyle: .new(alignment: .centerLeft)));
     expect(tester.getRect(text('邮箱')).left, bounds.left);
   });
 
@@ -242,15 +242,15 @@ void main() {
   testWidgets('外部错误优先，紧凑主题和局部字号覆盖，不在 M2Form 内也能独立显示', (tester) async {
     Widget page(String? error) => M2TestHost.build(
       Div(
-        style: Style(vars: {M2FormItemThemeData: M2FormItemThemeData(compact: true)}),
+        style: .new(vars: {Tokens.formItem: FormItemThemeData(compact: true)}),
         child: SizedBox(
           width: 240,
           child: M2FormItem(
             label: '邮箱',
             required: true,
             error: error,
-            labelStyle: Style(fontSize: 18),
-            errorStyle: Style(color: Color(0xff123456)),
+            labelStyle: .new(fontSize: 18),
+            errorStyle: .new(color: .new(0xff123456)),
             child: SizedBox(height: 44),
           ),
         ),

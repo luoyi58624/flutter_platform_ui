@@ -19,13 +19,13 @@ void main() {
         Column(
           mainAxisSize: .min,
           children: [
-            M2DatePicker(key: date, style: Style(minHeight: 64)),
+            M2DatePicker(key: date, style: .new(minHeight: 64)),
             SizedBox(
               height: 200,
               child: Center(
                 child: M2TimePicker(
                   key: time,
-                  style: Style(minHeight: '50%'),
+                  style: .new(minHeight: '50%'),
                 ),
               ),
             ),
@@ -44,7 +44,7 @@ void main() {
     const fonts = ['Host SC', 'Host JP'];
     await tester.pumpWidget(
       WidgetsApp(
-        color: const Color(0xffffffff),
+        color: const .new(0xffffffff),
         locale: const Locale('zh', 'CN'),
         supportedLocales: const [Locale('zh', 'CN')],
         localizationsDelegates: M2Components.localizationsDelegates,
@@ -52,7 +52,7 @@ void main() {
             PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
         builder: (context, child) => ComponentProvider(
           components: const M2Components(),
-          style: const Style(fontFamily: 'Host', fontFamilyFallback: fonts),
+          style: const .new(fontFamily: 'Host', fontFamilyFallback: fonts),
           child: child!,
         ),
         home: Center(
@@ -139,7 +139,7 @@ void main() {
             placeholder: '选择日期',
             readOnly: readOnly,
             disabled: disabled,
-            themeData: M2InputThemeData(filled: true),
+            themeData: .new(filled: true),
           ),
         ),
       ),

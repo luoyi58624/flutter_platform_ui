@@ -7,30 +7,6 @@ import '../basic/icon.dart';
 import '../basic/icon_button.dart';
 import '../form/checkbox.dart';
 
-/// 表格常用结构面的共享外观，尺寸等完整配置用 styleBuilder 调整。
-@immutable
-class M2TableThemeData {
-  const M2TableThemeData({this.rowStyle, this.currentRowStyle, this.headerStyle});
-
-  /// 普通数据行，包括悬停和底线。
-  final Style? rowStyle;
-
-  /// 当前行，包括主色、背景和状态反馈。
-  final Style? currentRowStyle;
-
-  /// 表头文字和底线。
-  final Style? headerStyle;
-
-  /// 按字段合并结构面，未覆盖的样式属性继续继承。
-  M2TableThemeData merge(M2TableThemeData? other) => other == null
-      ? this
-      : M2TableThemeData(
-          rowStyle: rowStyle?.merge(other.rowStyle) ?? other.rowStyle,
-          currentRowStyle: currentRowStyle?.merge(other.currentRowStyle) ?? other.currentRowStyle,
-          headerStyle: headerStyle?.merge(other.headerStyle) ?? other.headerStyle,
-        );
-}
-
 /// Material 2 数据表。数据、排序、选择、编辑槽位和虚拟滚动均由基础 Table 管理。
 class const M2Table({
   super.key,
@@ -45,7 +21,7 @@ class const M2Table({
   final TableEvent event = const TableEvent(),
 
   /// 共享主题后的局部结构面外观。
-  final M2TableThemeData? themeData,
+  final TableThemeData? themeData,
 
   /// 在完整 M2 预设上 copyWith，例如开启斑马纹或固定列投影，不丢失其他默认值。
   final TableStyle Function(TableStyle defaults)? styleBuilder,
@@ -100,9 +76,9 @@ class const M2Table({
   }
 
   /// 在已安装配色的作用域中解析完整预设，可供基础 Table 或自定义组合复用。
-  static TableStyle styleFor(BuildContext context, {double? height, M2TableThemeData? themeData}) {
+  static TableStyle styleFor(BuildContext context, {double? height, TableThemeData? themeData}) {
     final vars = Div.of(context);
-    final theme = (vars.getVar<M2TableThemeData>(M2TableThemeData) ?? const M2TableThemeData()).merge(themeData);
+    final theme = (vars.getVar<TableThemeData>(Tokens.table) ?? const TableThemeData()).merge(themeData);
     final secondary = vars.currentColor.withValues(alpha: .60);
     final hint = vars.currentColor.withValues(alpha: .54);
     final outline = vars.currentColor.withValues(alpha: .12);
@@ -121,8 +97,8 @@ class const M2Table({
       // 基础皮肤的此开关也门禁 row.border；M2 保留行底线，但不绘制纵向网格。
       horizontalGridLines: true,
       verticalGridLines: false,
-      frame: Style(border: Border.all(borderColor: outline)),
-      table: Style(fontSize: 14, lineHeight: 20 / 14, color: vars.currentColor, bgColor: vars.currentBgColor),
+      frame: .new(border: .all(borderColor: outline)),
+      table: .new(fontSize: 14, lineHeight: 20 / 14, color: vars.currentColor, bgColor: vars.currentBgColor),
       cell: cell,
       header: cell
           .merge(
@@ -130,49 +106,49 @@ class const M2Table({
               color: secondary,
               fontSize: 12,
               fontWeight: .w500,
-              border: Border.only(borderBottom: line),
+              border: .only(borderBottom: line),
             ),
           )
           .merge(theme.headerStyle),
       row: Style(
-        border: Border.only(borderBottom: line),
+        border: .only(borderBottom: line),
         onSelected: Style(bgColor: vars.primary.withValues(alpha: .06))
             .merge(M2RippleExt.feedback(vars.primary, hoverOpacity: .10)),
       ).merge(M2RippleExt.feedback(vars.currentColor)).merge(theme.rowStyle),
-      stripeRow: Style(bgColor: vars.currentColor.withValues(alpha: .04)),
+      stripeRow: .new(bgColor: vars.currentColor.withValues(alpha: .04)),
       currentRow: Style(
         color: vars.primary,
         iconColor: vars.primary,
         bgColor: vars.primary.withValues(alpha: .08),
-        onFocusVisible: Style(bgColor: vars.primary.withValues(alpha: .16)),
+        onFocusVisible: .new(bgColor: vars.primary.withValues(alpha: .16)),
       ).merge(M2RippleExt.feedback(vars.primary, hoverOpacity: .12, pressOpacity: .20)).merge(theme.currentRowStyle),
-      expanded: Style(padding: .all(16), color: vars.currentColor),
-      summary: Style(
+      expanded: .new(padding: .all(16), color: vars.currentColor),
+      summary: .new(
         fontWeight: .w500,
-        border: Border.only(borderTop: line),
+        border: .only(borderTop: line),
       ),
-      empty: Style(alignment: .center, color: secondary),
-      loading: Style(alignment: .center, color: secondary),
-      loadError: Style(alignment: .center, color: vars.error),
+      empty: .new(alignment: .center, color: secondary),
+      loading: .new(alignment: .center, color: secondary),
+      loadError: .new(alignment: .center, color: vars.error),
       fixedDividerColor: outline,
-      selection: Style(
+      selection: .new(
         width: 18,
         height: 18,
         alignment: .center,
-        border: Border.all(borderColor: hint, borderWidth: 2),
+        border: .all(borderColor: hint, borderWidth: 2),
         borderRadius: .circular(2),
       ),
-      selectionActive: Style(
+      selectionActive: .new(
         iconSize: 18,
         bgColor: vars.primary,
         color: vars.primary.isDark ? vars.white : vars.black,
         iconColor: vars.primary.isDark ? vars.white : vars.black,
-        border: Border.all(borderColor: vars.primary),
+        border: .all(borderColor: vars.primary),
       ),
-      sort: Style(width: 18, height: 18, iconSize: 18, alignment: .center, color: hint),
-      sortActive: Style(color: vars.primary),
+      sort: .new(width: 18, height: 18, iconSize: 18, alignment: .center, color: hint),
+      sortActive: .new(color: vars.primary),
       // 只收紧点击热区；让 M2IconButton 的波纹像行内编辑按钮一样继续向外扩散。
-      expand: Style(
+      expand: .new(
         width: 40,
         height: 40,
         iconSize: 22,

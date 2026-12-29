@@ -1,5 +1,27 @@
 part of 'table.dart';
 
+/// [Tokens.table]：共享表格中最常用的行样式；尺寸、列和网格仍用 TableStyle 设置。
+@immutable
+class const TableThemeData({
+  /// 普通数据行。
+  final Style? rowStyle,
+
+  /// 当前行。
+  final Style? currentRowStyle,
+
+  /// 表头。
+  final Style? headerStyle,
+}) implements ElMergeModel<TableThemeData> {
+  @override
+  TableThemeData merge(TableThemeData? other) => other == null
+      ? this
+      : .new(
+          rowStyle: rowStyle?.merge(other.rowStyle) ?? other.rowStyle,
+          currentRowStyle: currentRowStyle?.merge(other.currentRowStyle) ?? other.currentRowStyle,
+          headerStyle: headerStyle?.merge(other.headerStyle) ?? other.headerStyle,
+        );
+}
+
 /// 底层表格：把 [controller] 的状态画成可双轴滚动的网格。
 ///
 /// [controller] 持有数据、列与全部运行状态，[style] 决定外观与尺寸，
@@ -15,7 +37,7 @@ class Table extends StatefulWidget {
     this.checkboxBuilder,
     this.expandButtonBuilder,
     this.sortHeaderBuilder,
-    this.style = const TableStyle(),
+    this._style,
     this.event = const TableEvent(),
     this.immediateTap = false,
   });
@@ -24,7 +46,8 @@ class Table extends StatefulWidget {
   final TableController controller;
 
   /// 表格外观与尺寸。
-  final TableStyle style;
+  TableStyle get style => _style ?? const TableStyle();
+  final TableStyle? _style;
 
   /// 表格内置动作的显示标记，不改变排序和选择行为。
   final ({Object check, Object remove, Object expand, Object ascending, Object descending})? icons;
@@ -76,6 +99,29 @@ class _TableViewState extends State<Table> {
 
   // ── 样式：按皮肤与列解析一次，逐列按需缓存 ──
   TableStyle? _styleSource;
+  TableThemeData? _theme;
+
+  /// 显式 TableStyle 是完整皮肤；未指定时才把共享行样式叠加在基础皮肤上。
+  TableStyle _themedStyle() {
+    if (widget._style != null) {
+      _theme = null;
+      return widget.style;
+    }
+    final theme = StyleContext(context).getVar<TableThemeData>(Tokens.table);
+    if (theme == null) {
+      _theme = null;
+      return widget.style;
+    }
+    if (identical(_theme, theme)) return _styleSource!;
+    _theme = theme;
+    const base = TableStyle();
+    return base.copyWith(
+      row: base.row.merge(theme.rowStyle),
+      currentRow: base.currentRow?.merge(theme.currentRowStyle) ?? theme.currentRowStyle,
+      header: base.header.merge(theme.headerStyle),
+    );
+  }
+
   Style _rowStyle = const Style();
   Style _expandedStyle = const Style();
   Style? _columnDivider;
@@ -166,7 +212,7 @@ class _TableViewState extends State<Table> {
   @override
   Widget build(BuildContext context) {
     final controller = _controller;
-    final style = widget.style;
+    final style = _themedStyle();
     _resolveColumns();
     _resolveStyles(style);
     final rowHeight = _positive(style.rowHeight, 40, 'TableStyle.rowHeight');
@@ -394,7 +440,7 @@ class _TableViewState extends State<Table> {
   /// 单元格基础样式：几何与溢出 → 表头或数据单元格 → 竖线 → 列级表头样式。
   Style _cellStyle(_TableColumnPlan plan, {required bool header}) =>
       (header ? _headerCellStyles : _cellStyles)[plan] ??= () {
-        final style = widget.style;
+        final style = _styleSource!;
         final align = header ? plan.headerAlign : plan.align;
         final singleLine = header || plan.column.showOverflow == true;
         // 48px 固定控件列本身已经包含留白，不能再用文本列的 padding 挤窄热区。

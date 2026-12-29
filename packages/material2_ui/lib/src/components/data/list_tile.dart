@@ -10,7 +10,7 @@ extension M2MenuTiles on StyleContext {
     iconSize: 20,
     fontWeight: .w500,
     vars: {#_tileIconSlot: Style(minWidth: 24, alignment: .center, heightFactor: 1)},
-  ).merge(getVar<Style>(M2ListTile));
+  ).merge(getStyle(Tokens.listTile));
 }
 
 /// Material 2 列表行。布局、键盘、读屏和内嵌控件的点击由 [ListTile] 处理。
@@ -38,7 +38,7 @@ class const M2ListTile({
   /// 点击、键盘和读屏激活整行时调用。未设置时不添加行波纹。
   final EventHandler<TapEventDetails>? onTap,
 
-  /// 局部样式，优先于祖先以 [M2ListTile] 为键提供的行样式。
+  /// 局部样式，优先于祖先以 [Tokens.listTile] 为键提供的行样式。
   final Style? style,
 }) extends StatelessWidget {
   static const _inset = 16.0;
@@ -52,8 +52,7 @@ class const M2ListTile({
   Widget build(BuildContext context) {
     final group = ListGroup.maybeOf(context);
     final theme = Div.of(context);
-    final inherited = theme.getVar<Style>(M2ListTile);
-    final grouped = inherited?.merge(group?.itemStyle) ?? group?.itemStyle;
+    final grouped = theme.getStyle(Tokens.listTile, group?.itemStyle);
     final overrides = grouped?.merge(style) ?? style;
     final local = overrides?.resolveEnvironment(context, selected: selected, disabled: disabled);
     final menuSlot = local?.vars?[#_tileIconSlot] as Style?;

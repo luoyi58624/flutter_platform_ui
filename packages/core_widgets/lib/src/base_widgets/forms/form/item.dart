@@ -1,5 +1,31 @@
 part of 'form.dart';
 
+/// [Tokens.formItem]：表单项的标签、错误提示与布局密度。
+@immutable
+class const FormItemThemeData({
+  /// 整体样式，底部外边距可用于预留错误槽。
+  final Style? style,
+
+  /// 标签样式。
+  final Style? labelStyle,
+
+  /// 错误样式，颜色同时用于必填标记。
+  final Style? errorStyle,
+
+  /// 使用紧凑布局。
+  final bool? compact,
+}) implements ElMergeModel<FormItemThemeData> {
+  @override
+  FormItemThemeData merge(FormItemThemeData? other) => other == null
+      ? this
+      : .new(
+          style: style?.merge(other.style) ?? other.style,
+          labelStyle: labelStyle?.merge(other.labelStyle) ?? other.labelStyle,
+          errorStyle: errorStyle?.merge(other.errorStyle) ?? other.errorStyle,
+          compact: other.compact ?? compact,
+        );
+}
+
 /// 将控件绑定到表单字段；不在 [Form] 内时仍可显示标签和外部错误。
 class const FormItem({
   super.key,
@@ -47,6 +73,9 @@ class _FormItemState extends State<FormItem> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = StyleContext(context).getVar<FormItemThemeData>(Tokens.formItem);
+    final style = theme?.style?.merge(widget.style) ?? widget.style;
+    final errorStyle = theme?.errorStyle?.merge(widget.errorStyle) ?? widget.errorStyle;
     final form = Form.configurationOf(context)?.widget;
     final prop = widget.prop;
     final error =
@@ -57,7 +86,7 @@ class _FormItemState extends State<FormItem> {
       width: horizontal ? widget.labelWidth ?? form?.labelWidth : null,
       heightFactor: 1,
       alignment: position == .right ? Alignment.centerRight : Alignment.centerLeft,
-    ).merge(widget.labelStyle);
+    ).merge(theme?.labelStyle).merge(widget.labelStyle);
     final required = widget.required ?? (prop != null && form?.rules?[prop]?.any((r) => r is RequiredFormRule) == true);
     final row = Flex(
       direction: horizontal ? .horizontal : .vertical,
@@ -72,7 +101,7 @@ class _FormItemState extends State<FormItem> {
               children: [
                 if (required)
                   Div(
-                    style: Style(color: widget.errorStyle?.color),
+                    style: Style(color: errorStyle?.color),
                     child: '*',
                   ),
                 Flexible(child: Div(child: '$label${form?.labelSuffix ?? ''}')),
@@ -90,7 +119,7 @@ class _FormItemState extends State<FormItem> {
                   clipBehavior: .none,
                   children: [
                     widget.child,
-                    Positioned(top: '100%', left: 0, right: 0, child: _buildError(error)),
+                    Positioned(top: '100%', left: 0, right: 0, child: _buildError(error, errorStyle)),
                   ],
                 ),
         ),
@@ -99,14 +128,21 @@ class _FormItemState extends State<FormItem> {
     return _FormItemScope(
       item: widget,
       child: widget.growForError
-          ? _withErrorSpace(context, row, error, horizontal ? labelStyle.width : null)
-          : Div(style: widget.style, child: row),
+          ? _withErrorSpace(context, row, style, error, errorStyle, horizontal ? labelStyle.width : null)
+          : Div(style: style, child: row),
     );
   }
 
   /// 整行和错误分开布局，长错误只推开下一项，不改变横向标签与输入框的中心对齐。
-  Widget _withErrorSpace(BuildContext context, Widget row, String? error, Object? labelWidth) {
-    final style = widget.style?.resolveEnvironment(context);
+  Widget _withErrorSpace(
+    BuildContext context,
+    Widget row,
+    Style? style,
+    String? error,
+    Style? errorStyle,
+    Object? labelWidth,
+  ) {
+    style = style?.resolveEnvironment(context);
     final margin = style?.margin?.resolve(Directionality.of(context)) ?? EdgeInsets.zero;
     final reserve = margin.bottom > 0 ? margin.bottom : 0.0;
     return Div(
@@ -122,14 +158,14 @@ class _FormItemState extends State<FormItem> {
               padding: EdgeInsetsDirectional.only(start: labelWidth is num ? labelWidth.toDouble() : 0),
               minHeight: reserve,
             ),
-            child: _buildError(error),
+            child: _buildError(error, errorStyle),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildError(String? error) {
+  Widget _buildError(String? error, Style? errorStyle) {
     final visible = error?.isNotEmpty == true;
     if (visible) _lastError = error;
     if (_lastError == null) return const Div(style: Style(width: 0, height: 0));
@@ -140,7 +176,7 @@ class _FormItemState extends State<FormItem> {
       duration: const Duration(milliseconds: 300),
       curve: const Cubic(.23, 1, .32, 1),
       child: Div(
-        style: widget.errorStyle,
+        style: errorStyle,
         // 退场仅保留绘制，立即移除过时的语义。
         semantics: !visible
             ? const Semantics(exclude: true)

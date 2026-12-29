@@ -4,7 +4,6 @@ import 'package:material2_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show Input, InputState;
 import 'package:material_ui/material_ui.dart' show Icons;
 
-import '../basic/icon_button.dart';
 import 'input_appearance.dart';
 
 /// Material 2 输入框，继承基础 [Input] 的编辑、表单与值绑定，不复制文本状态。
@@ -39,7 +38,7 @@ class M2Input extends Input {
     super.obscuringCharacter,
     super.onSubmitted,
     super.onClear,
-    this.themeData,
+    super.themeData,
     this.prefix,
     this.suffix,
     this.prefixIcon,
@@ -84,7 +83,7 @@ class M2Input extends Input {
     super.autosize,
     super.minLine,
     super.maxLine,
-    this.themeData,
+    super.themeData,
     this.prefix,
     this.suffix,
     this.prefixIcon,
@@ -95,9 +94,6 @@ class M2Input extends Input {
     this.error = false,
   }) : showPassword = false,
        super.textarea();
-
-  /// 局部填充/描边配置，优先于祖先和自身样式变量。
-  final M2InputThemeData? themeData;
 
   /// 位于正文起始侧的文字、图标或组件。
   final Object? prefix;
@@ -133,7 +129,6 @@ class M2Input extends Input {
 /// 只组合外壳与附属操作，正文始终是同一个基础编辑器。
 class _M2InputState extends InputState {
   M2Input get input => widget as M2Input;
-  InputAppearance? _appearance;
   double _width = 0;
   bool _passwordVisible = false;
 
@@ -152,15 +147,6 @@ class _M2InputState extends InputState {
   bool get _hasSuffix => _hasTrailingSlot || _canClear || input.showPassword;
 
   @override
-  Style? get style => _appearance?.field ?? super.style;
-
-  @override
-  Style? get placeholderStyle => _appearance?.placeholder.merge(super.placeholderStyle) ?? super.placeholderStyle;
-
-  @override
-  CaretStyle? get caretStyle => _appearance?.caret.merge(super.caretStyle) ?? super.caretStyle;
-
-  @override
   String? get obscuringCharacter =>
       input.showPassword ? (_passwordVisible ? null : input.obscuringCharacter ?? '•') : super.obscuringCharacter;
 
@@ -177,11 +163,9 @@ class _M2InputState extends InputState {
   @override
   Widget build(BuildContext context) {
     final invalid = input.error || InputAppearance.hasError(context, formError);
-    final shared = Div.of(context).getVar<Style>(M2Input);
-    final local = shared?.merge(input.style) ?? input.style;
-    _appearance = InputAppearance.resolve(
+    final appearance = InputAppearance.resolve(
       context,
-      style: local,
+      style: input.style,
       themeData: input.themeData,
       error: invalid,
       disabled: disabled,
@@ -189,11 +173,11 @@ class _M2InputState extends InputState {
       rows: input.minLine == input.maxLine ? input.minLine : null,
     );
     final editor = !_hasPrefix && !_hasSuffix && !input.clearable
-        ? super.build(context)
+        ? buildWithTheme(context, appearance)
         : LayoutBuilder(
             builder: (context, constraints) {
-              _width = _appearance!.availableWidth(constraints, Directionality.of(context));
-              return super.build(context);
+              _width = appearance.availableWidth(constraints, Directionality.of(context));
+              return buildWithTheme(context, appearance);
             },
           );
     if (!input.showWordLimit || input.maxLength == null) return editor;
@@ -205,13 +189,13 @@ class _M2InputState extends InputState {
         ValueListenableBuilder(
           valueListenable: editingValue,
           builder: (context, _, _) => Div(
-            style: Style(
+            style: .new(
               direction: Directionality.maybeOf(context),
               padding: EdgeInsetsDirectional.only(end: 12, top: 4),
               fontSize: 12,
               alignment: AlignmentDirectional.centerEnd,
               color: committedTextLength > input.maxLength!
-                  ? InputAppearance.errorInk(Div.of(context))
+                  ? InputAppearance.errorInk(context)
                   : Div.of(context).currentColor.withValues(alpha: .60),
             ),
             child: '$committedTextLength/${input.maxLength}',
@@ -243,10 +227,12 @@ class _M2InputState extends InputState {
     final actionWidth = InputAppearance.actionWidth(
       width,
       count: buttons,
-      compact: _appearance!.compact,
+      compact: theme!.compact!,
       reserve: reserve + (_hasPrefix || _hasTrailingSlot ? slots * 36 : 0),
     );
     final slotWidth = math.max(0.0, width - buttons * actionWidth - reserve) / slots;
+    Widget action(String label, Object icon, VoidCallback onTap) =>
+        theme!.action(tapRegionGroup, actionWidth, label, icon, disabled ? null : onTap);
     return Row(
       crossAxisAlignment: input.singleLine ? .center : .start,
       children: [
@@ -254,20 +240,15 @@ class _M2InputState extends InputState {
         Expanded(child: editor),
         if (_hasTrailingSlot) _slot(context, input.suffix, input.suffixIcon, false, slotWidth),
         if (canClear)
-          _action(actionWidth, '清除', input.clearIcon ?? Icons.clear, () {
+          action('清除', input.clearIcon ?? Icons.clear, () {
             clear();
             requestEditorFocus();
           }),
         if (input.showPassword)
-          _action(
-            actionWidth,
-            _passwordVisible ? '隐藏密码' : '显示密码',
-            _passwordVisible ? Icons.visibility : Icons.visibility_off,
-            () {
-              setState(() => _passwordVisible = !_passwordVisible);
-              requestEditorFocus();
-            },
-          ),
+          action(_passwordVisible ? '隐藏密码' : '显示密码', _passwordVisible ? Icons.visibility : Icons.visibility_off, () {
+            setState(() => _passwordVisible = !_passwordVisible);
+            requestEditorFocus();
+          }),
       ],
     );
   }
@@ -292,15 +273,13 @@ class _M2InputState extends InputState {
         mainAxisSize: .min,
         spacing: 8,
         children: [
-          if (child is String && hasRoom)
+          if (child != null && hasRoom)
             Flexible(
               child: Div(
-                style: const Style(maxLines: 1, textOverflow: .ellipsis),
+                style: child is String ? const .new(maxLines: 1, textOverflow: .ellipsis) : null,
                 child: child,
               ),
-            )
-          else if (child != null && hasRoom)
-            Flexible(child: Div(child: child)),
+            ),
           if (icon != null) Icon(icon, size: size),
         ],
       ),
@@ -310,19 +289,4 @@ class _M2InputState extends InputState {
       child: content,
     );
   }
-
-  /// 热区保持编辑焦点；阻止事件冒泡，清除或密码按钮不再执行正文的点击动作。
-  Widget _action(double width, String label, Object icon, VoidCallback onTap) => TapRegion(
-    groupId: tapRegionGroup,
-    child: Div(
-      event: Event(onTapDown: (event) => event.stopPropagation(), onTap: (event) => event.stopPropagation()),
-      child: M2IconButton(
-        icon: icon,
-        tooltip: label,
-        disabled: disabled,
-        style: Style(width: width, height: width, iconSize: _appearance!.field.iconSize),
-        onTap: (_) => onTap(),
-      ),
-    ),
-  );
 }

@@ -6,12 +6,31 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/foundation.dart';
 import 'package:core_widgets/style.dart';
 import 'package:core_widgets/widgets.dart';
+import 'package:el_annotation/el_annotation.dart' show ElMergeModel;
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 
 import '../form/index.dart' show FormModelValueMixin;
 
 part 'column.dart';
+
+/// [Tokens.picker]：多列滚轮的标题与选项外观。
+@immutable
+class const PickerThemeData({
+  /// 列标题。
+  final Style? labelStyle,
+
+  /// 每项的内容和状态。
+  final Style? itemStyle,
+}) implements ElMergeModel<PickerThemeData> {
+  @override
+  PickerThemeData merge(PickerThemeData? other) => other == null
+      ? this
+      : .new(
+          labelStyle: labelStyle?.merge(other.labelStyle) ?? other.labelStyle,
+          itemStyle: itemStyle?.merge(other.itemStyle) ?? other.itemStyle,
+        );
+}
 
 /// 级联选择节点。同一列的业务值须唯一，children 表示选择此项后显示的下一列。
 @immutable
@@ -86,6 +105,7 @@ class Picker<T extends Object> extends ModelValue<List<T>> {
     this.style,
     this.labelStyle,
     this.itemStyle,
+    this.themeData,
   }) : assert((options == null) != (columns == null), 'options 与 columns 必须提供且只提供一个'),
        assert(visibleItemCount > 0),
        assert(itemExtent > 0 && itemExtent < double.infinity);
@@ -109,6 +129,12 @@ class Picker<T extends Object> extends ModelValue<List<T>> {
 
   /// 容器、标题和行的局部外观，优先于品牌默认值。
   final Style? style, labelStyle, itemStyle;
+
+  /// 标题和选项的局部配置。实例的 [labelStyle] 和 [itemStyle] 优先。
+  final PickerThemeData? themeData;
+
+  PickerThemeData? _theme(BuildContext context) =>
+      StyleContext(context).getVar<PickerThemeData>(Tokens.picker)?.merge(themeData) ?? themeData;
 
   /// 解析合法路径，不写回传入集合或外部模型。
   PickerResolution<T> resolve(List<T> requested) {
@@ -142,11 +168,16 @@ class Picker<T extends Object> extends ModelValue<List<T>> {
   }
 
   /// 默认只安排标题布局，文字样式沿用上层设置。
-  Style buildLabelStyle(BuildContext context) => const Style(minHeight: 32, alignment: .center).merge(labelStyle);
+  Style buildLabelStyle(BuildContext context) =>
+      const Style(minHeight: 32, alignment: .center).merge(_theme(context)?.labelStyle).merge(labelStyle);
 
   /// 行的选中和禁用状态由基础层传给 [Div]，配色由 [itemStyle] 或包装层提供。
-  Style buildOptionStyle(BuildContext context, PickerOptionState<T> option) =>
-      const Style(alignment: .center, userSelect: .none, textOverflow: .ellipsis, maxLines: 1).merge(itemStyle);
+  Style buildOptionStyle(BuildContext context, PickerOptionState<T> option) => const Style(
+    alignment: .center,
+    userSelect: .none,
+    textOverflow: .ellipsis,
+    maxLines: 1,
+  ).merge(_theme(context)?.itemStyle).merge(itemStyle);
 
   /// 装饰已有交互的选项，例如波纹，不建立第二个点击或焦点节点。
   Widget decorateOption(BuildContext context, PickerOptionState<T> option, Div row) => row;

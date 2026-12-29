@@ -120,7 +120,7 @@ void main() {
         width: 170,
         child: M2Tree(
           controller: data,
-          themeData: M2TreeThemeData(rowStyle: override),
+          themeData: .new(rowStyle: override),
         ),
       ),
       brightness: .dark,
@@ -145,7 +145,7 @@ void main() {
     await touch.cancel();
     await tester.pumpAndSettle();
     const custom = Color(0xffcfeefa);
-    await tester.pumpWidget(view(const Style(onSelected: Style(color: custom))));
+    await tester.pumpWidget(view(const Style(onSelected: .new(color: custom))));
     expect(tester.renderObject<RenderDiv>(row(1)).committedResolvedStyle.textStyle.color, custom);
   });
 
@@ -161,14 +161,14 @@ void main() {
       await tester.pumpWidget(
         M2TestHost.build(
           Div(
-            style: Style(
-              vars: {M2TreeThemeData: M2TreeThemeData(indent: 28, rowStyle: Style(fontWeight: .w600))},
+            style: .new(
+              vars: {Tokens.tree: TreeThemeData(indent: 28, rowStyle: .new(fontWeight: .w600))},
             ),
             child: SizedBox(
               width: 240,
               child: M2Tree(
                 controller: data,
-                themeData: M2TreeThemeData(rowStyle: Style(fontSize: 18)),
+                themeData: .new(rowStyle: .new(fontSize: 18)),
               ),
             ),
           ),

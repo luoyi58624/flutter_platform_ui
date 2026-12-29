@@ -20,8 +20,8 @@ class _DesktopMenu extends _MenuInteraction {
 
   @override
   Widget buildPanel() => panel(
-    list(_MenuRows(widget.style, widget.items, mobile: false)),
-    style: widget.style.style,
+    list(_MenuRows(menu._style, widget.items, mobile: false)),
+    style: menu._style.style,
     event: Event(onPointerEnter: (_) => _retainAncestors()),
   );
 
@@ -34,11 +34,11 @@ class _DesktopMenu extends _MenuInteraction {
       .right => false,
       _ => Directionality.of(context) == .rtl,
     };
-    final padding = item?.submenuStyle?.style?.padding ?? widget.style.style?.padding;
+    final padding = item?.submenuStyle?.style?.padding ?? menu._style.style?.padding;
     return Popup(
       key: menu._popup,
       placement: left ? .leftStart : .rightStart,
-      offset: widget.style.submenuOffset ?? Offset.zero,
+      offset: menu._style.submenuOffset ?? Offset.zero,
       crossOffset: open == null ? 0 : open!.row.top - (padding?.resolve(Directionality.of(context)).top ?? 0),
       viewportPadding: widget.viewportPadding,
       preventBack: true,

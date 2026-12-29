@@ -41,6 +41,8 @@ class Divider extends Div {
 
   static const _defaultLine = Style(width: '100%', height: 1, bgColor: Color(0x33000000));
 
+  Style? get _overrides => super.style;
+
   bool get _plain => size == null && child == null && (indent ?? 0) == 0;
 
   Style get _line {
@@ -54,6 +56,9 @@ class Divider extends Div {
 
   EdgeInsets _insets(double value) =>
       vertical ? EdgeInsets.symmetric(vertical: value) : EdgeInsets.symmetric(horizontal: value);
+
+  @override
+  DivElement createElement() => _DividerElement(this);
 
   /// 普通线直接绘制背景，不创建子节点。只有需要留白或内容时才使用外框。
   @override
@@ -69,9 +74,11 @@ class Divider extends Div {
 
   /// 只在有内容时拆成两段；两端等分扣除内容和间距后的剩余空间。
   @override
-  Widget? resolveContent(Object? child) {
+  Widget? resolveContent(Object? child) => _content(child, _line);
+
+  Widget? _content(Object? child, Style lineStyle) {
     if (_plain) return null;
-    final line = Div(style: _line);
+    final line = Div(style: lineStyle);
     if (child == null) return line;
     final segment = Flexible(child: line);
     return Flex(
@@ -87,4 +94,21 @@ class Divider extends Div {
       ],
     );
   }
+}
+
+/// 主题只作用于线条，不给带文字、缩进或留白的外框上色。
+class _DividerElement(super.widget) extends DivElement {
+  @override
+  Divider get widget => super.widget as Divider;
+
+  Style get _line {
+    final theme = StyleContext(this).getStyle(Tokens.divider);
+    return widget._line.merge(theme).merge(widget.color == null ? null : Style(bgColor: widget.color));
+  }
+
+  @override
+  Style get widgetStyle => widget._plain ? _line.merge(widget._overrides) : widget.style;
+
+  @override
+  Object? resolveContent(Object? child) => widget._content(child, _line);
 }

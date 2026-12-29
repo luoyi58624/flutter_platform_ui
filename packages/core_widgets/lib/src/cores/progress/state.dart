@@ -25,8 +25,11 @@ class _ProgressState extends State<Progress> with SingleTickerProviderStateMixin
     _update();
   }
 
+  Style? _style;
+
   /// 归一化读数和尺寸，切换模式时复用同一时钟，连续更新时从当前画面过渡。
   void _update() {
+    _style = StyleContext(context).getStyle(Tokens.progress, widget.style);
     final total = widget.max.isFinite && widget.max > 0 ? widget.max : 100.0;
     final amount = widget.value?.isFinite == true ? widget.value!.clamp(0.0, total) : null;
     final ratio = (amount ?? 0) / total;
@@ -36,10 +39,10 @@ class _ProgressState extends State<Progress> with SingleTickerProviderStateMixin
     final indefinite = amount == null;
     _data = ProgressValue(value: amount, max: total, percentage: ratio * 100);
     double? dimension(Object? value) => value is num && value.isFinite && value > 0 ? value.toDouble() : null;
-    final width = dimension(widget.style?.width), height = dimension(widget.style?.height);
+    final width = dimension(_style?.width), height = dimension(_style?.height);
     _size = math.min(width ?? height ?? 96, height ?? width ?? 96);
     _height = height ?? 6;
-    _borderRadius = widget.style?.borderRadius?.resolve(Directionality.maybeOf(context) ?? TextDirection.ltr);
+    _borderRadius = _style?.borderRadius?.resolve(Directionality.maybeOf(context) ?? TextDirection.ltr);
     final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     _clock.duration = reduced ? Duration.zero : widget.duration;
     if (!indefinite && _clock.duration == Duration.zero && _clock.isAnimating) _clock.value = 1;
@@ -104,7 +107,7 @@ class _ProgressState extends State<Progress> with SingleTickerProviderStateMixin
         foregroundPainter: widget.foregroundPainter,
       ),
     );
-    final surface = Style(width: circle ? _size : '100%', height: circle ? _size : null).merge(widget.style);
+    final surface = Style(width: circle ? _size : '100%', height: circle ? _size : null).merge(_style);
     final result = Div(
       // 有尾部读数时，height 只描述轨道，外层按轨道与内容中的较高者排版。
       style: !circle && content != null ? surface.copyWith(height: null) : surface,

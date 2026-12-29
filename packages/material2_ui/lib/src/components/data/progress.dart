@@ -10,13 +10,28 @@ class M2Progress extends StatelessWidget {
     this.color,
     this.trackColor,
     this.style,
-    this.duration = const Duration(milliseconds: 200),
+    this.duration = const .new(milliseconds: 200),
     this.semanticLabel,
     this.contentBuilder,
   }) : shape = .line,
        strokeWidth = null;
 
-  /// 环形进度，默认直径 40，省略 value 时显示不确定加载动画。
+  /// 完成量，null 表示不确定进度。
+  final double? value;
+  final double max;
+  final double? buffer;
+  final Color? color;
+  final Color? trackColor;
+  final Style? style;
+  final Duration duration;
+  final String? semanticLabel;
+
+  /// 尾部或圆心内容，接收基础组件归一化后的进度。
+  final Widget Function(BuildContext context, ProgressValue value)? contentBuilder;
+  final ProgressShape shape;
+  final double? strokeWidth;
+
+  /// 环形进度，默认直径 40。
   const M2Progress.circle({
     super.key,
     this.value,
@@ -25,45 +40,12 @@ class M2Progress extends StatelessWidget {
     this.color,
     this.trackColor,
     this.style,
-    this.duration = const Duration(milliseconds: 200),
+    this.duration = const .new(milliseconds: 200),
     this.semanticLabel,
     this.contentBuilder,
     this.strokeWidth = 4,
   }) : shape = .circle,
        assert(strokeWidth == null || strokeWidth > 0 && strokeWidth < double.infinity);
-
-  /// 完成量，null 或非有限值表示不确定进度。
-  final double? value;
-
-  /// 总量，非正或非有限值回退为 100。
-  final double max;
-
-  /// 缓冲量，与完成量使用相同单位。
-  final double? buffer;
-
-  /// 完成层颜色，默认跟随当前 M2 主色。
-  final Color? color;
-
-  /// 轨道颜色，默认是完成层的 24% 透明色。
-  final Color? trackColor;
-
-  /// 条形默认高 4；圆环默认 40×40，可覆盖尺寸与圆角。
-  final Style? style;
-
-  /// 圆环线宽。
-  final double? strokeWidth;
-
-  /// 跟手场景使用 Duration.zero，不重新实现进度时钟。
-  final Duration duration;
-
-  /// 进度的读屏名称，确定进度还会提供百分比。
-  final String? semanticLabel;
-
-  /// 可选的尾部或圆环中心内容，接收规范化进度。
-  final Widget Function(BuildContext context, ProgressValue value)? contentBuilder;
-
-  /// 条形或环形，由构造函数决定。
-  final ProgressShape shape;
 
   @override
   Widget build(BuildContext context) {
@@ -72,7 +54,7 @@ class M2Progress extends StatelessWidget {
     final total = max.isFinite && max > 0 ? max : 100.0;
     final amount = value?.isFinite == true ? value!.clamp(0.0, total) : null;
     final surface = (shape == .line ? Style(height: 4, borderRadius: .circular(2)) : Style(width: 40, height: 40))
-        .merge(theme.getVar<Style>(M2Progress))
+        .merge(theme.getStyle(Tokens.progress))
         .merge(style);
     return Div(
       semantics: .new(label: semanticLabel, value: amount == null ? null : '${(amount / total * 100).round()}%'),

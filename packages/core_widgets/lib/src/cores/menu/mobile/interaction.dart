@@ -16,7 +16,7 @@ class _MobileMenu extends _MenuInteraction {
   @override
   Widget buildPanel() {
     if (_flight != null && menu._popup.currentState?.animation == null) _endFlight();
-    final style = widget.style;
+    final style = menu._style;
     final incoming = widget._incoming;
     // 把上下留白划给首尾行，滑到圆角附近松手时仍能命中命令。
     final padding = style.style?.padding?.resolve(Directionality.of(context));

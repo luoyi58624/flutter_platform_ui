@@ -170,7 +170,7 @@ void main() {
     await tester.pumpWidget(
       M2TestHost.build(
         Div(
-          style: Style(vars: {M2InputThemeData: M2InputThemeData(filled: true)}),
+          style: .new(vars: {Tokens.input: InputThemeData(filled: true)}),
           child: SizedBox(
             width: 280,
             child: M2Form(
@@ -432,7 +432,7 @@ void main() {
           options: options,
           searchable: true,
           clearable: true,
-          themeData: const M2InputThemeData(compact: true),
+          themeData: const .new(compact: true),
           error: true,
           disabled: disabled,
           readOnly: readOnly,

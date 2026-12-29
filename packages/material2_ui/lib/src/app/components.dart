@@ -1,11 +1,22 @@
-import 'package:core_widgets/base_widgets.dart' show ButtonThemeData, Form, FormItem;
+import 'package:core_widgets/base_widgets.dart'
+    show
+        AppBarThemeData,
+        ButtonThemeData,
+        Form,
+        FormItem,
+        GroupBoxThemeData,
+        PickerThemeData,
+        SliderThemeData,
+        SwitchThemeData;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 
 import '../commons/color.dart';
+import '../commons/shadow.dart';
 import '../components/basic/icon.dart';
+import '../components/form/slider.dart' show MaterialSliderStyle;
 import '../selection/menus.dart';
 
 /// 安装品牌配色、图标和选区工具栏。滚动条与刷新器继续按当前平台选择。
@@ -18,6 +29,19 @@ class M2Components extends Components {
 
   @override
   Style get style => _style;
+
+  // 选择控件共用最小热区；单个控件的 style 仍可覆盖。
+  static const _choice = Style(
+    minWidth: 48,
+    minHeight: 48,
+    widthFactor: 1,
+    heightFactor: 1,
+    alignment: .center,
+    clipBehavior: .none,
+    userSelect: .none,
+    cursor: SystemMouseCursors.click,
+    onDisabled: .new(cursor: SystemMouseCursors.forbidden),
+  );
 
   static final _style = const Components().style.merge(
     Style(
@@ -40,6 +64,54 @@ class M2Components extends Components {
         ThemeType.info: M2Colors.grey,
         ThemeType.warning: M2Colors.orange,
         ThemeType.error: Color(0xffb00020),
+        Tokens.checkbox: _choice,
+        Tokens.radio: _choice,
+        Tokens.switchControl: const SwitchThemeData(style: _choice),
+        Tokens.dialog: const Style(width: '100%', maxWidth: 560, boxShadow: M2Shadow.dialog, clipBehavior: .antiAlias),
+        Tokens.message: const Style(
+          width: '100%',
+          maxWidth: 560,
+          minHeight: 48,
+          fontSize: 14,
+          lineHeight: 20 / 14,
+          borderRadius: .all(.circular(4)),
+          boxShadow: M2Shadow.popup,
+        ),
+        Tokens.toast: const Style(
+          margin: .only(bottom: 24),
+          padding: .symmetric(horizontal: 24, vertical: 15),
+          borderRadius: .all(.circular(22)),
+          bgColor: .new(0xe6eeeeee),
+          color: .new(0xde000000),
+          iconColor: .new(0xde000000),
+          fontSize: 14,
+          lineHeight: 20 / 14,
+          maxWidth: 560,
+          widthFactor: 1,
+          heightFactor: 1,
+        ),
+        Tokens.appBar: const AppBarThemeData(centerTitle: false, statusBarShadow: true, elevation: 4),
+        Tokens.groupBox: const GroupBoxThemeData(
+          titleStyle: .new(
+            padding: .fromLTRB(16, 16, 16, 8),
+            fontSize: 14,
+            lineHeight: 20 / 14,
+            fontWeight: .w500,
+            letterSpacing: .1,
+          ),
+        ),
+        Tokens.picker: const PickerThemeData(
+          labelStyle: .new(fontSize: 12),
+          itemStyle: .new(padding: .symmetric(horizontal: 8), fontSize: 16, lineHeight: 1.5),
+        ),
+        Tokens.slider: SliderThemeData(
+          builder: MaterialSliderStyle.build,
+          thumbSize: .square(20),
+          height: 48,
+          trackHeight: 4,
+          settleDuration: .new(milliseconds: 120),
+          settleCurve: Curves.easeOut,
+        ),
       },
       onDark: Style(
         vars: {
@@ -53,6 +125,7 @@ class M2Components extends Components {
           ThemeType.info: Color(0xff6489af),
           ThemeType.warning: Color(0xffb58b51),
           ThemeType.error: Color(0xffb96874),
+          Tokens.toast: const Style(bgColor: .new(0xffeeeeee)),
         },
       ),
     ),

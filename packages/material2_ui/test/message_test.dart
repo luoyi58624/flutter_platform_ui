@@ -66,14 +66,14 @@ void main() {
     final context = await mount(
       tester,
       style: .new(
-        vars: {M2MessageThemeData: M2MessageThemeData(bgColor: Color(0x80000000), rounded: 12, elevation: 0)},
+        vars: {Tokens.message: Style(bgColor: .new(0x80000000), borderRadius: .circular(12), boxShadow: [])},
       ),
     );
     final notice = M2Message.show(
       context,
       '自定义',
       duration: Duration.zero,
-      style: Style(color: Color(0xffabcdef)),
+      style: .new(color: .new(0xffabcdef)),
     );
     await tester.pumpAndSettle();
     final surface = tester.widget<Div>(getSurface()).style!;
@@ -174,12 +174,7 @@ void main() {
     final toast = find.byType(M2Toast);
     await tester.pumpAndSettle();
     expect(tester.getBottomLeft(toast).dy, tester.getSize(find.byType(Overlay).first).height);
-    final top = M2Toast.show(
-      context,
-      '左上角',
-      duration: Duration.zero,
-      themeData: const M2ToastThemeData(alignment: AlignmentDirectional.topEnd),
-    );
+    final top = M2Toast.show(context, '左上角', duration: Duration.zero, alignment: AlignmentDirectional.topEnd);
     await tester.pumpAndSettle();
     expect(hint.isClosed, isTrue);
     final before = tester.getRect(toast);
@@ -256,7 +251,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       WidgetsApp(
-        color: Color(0xffffffff),
+        color: .new(0xffffffff),
         pageRouteBuilder: <T>(settings, builder) =>
             PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
         builder: (context, child) => MediaQuery(

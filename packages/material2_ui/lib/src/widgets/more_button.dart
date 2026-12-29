@@ -61,25 +61,21 @@ class M2MoreButton extends StatelessWidget {
   /// 顶栏更多菜单与自定义内容使用同一张卡面。普通浮层的海拔提亮不叠加到这里。
   static Widget _buildCommands(BuildContext context, List<MenuItem> items) {
     final vars = Div.of(context);
-    final panel = vars.getVar<MenuStyle>(M2Menu)?.style?.resolveEnvironment(context);
-    M2MenuThemeData? card;
-    if (vars.isDark) {
-      // 显式换底时必须让菜单按合成后的颜色选字色，不能把深色主题的白字压上去。
-      final theme = (vars.getVar<M2MenuThemeData>(M2MenuThemeData) ?? const M2MenuThemeData()).merge(
-        panel?.vars?[M2MenuThemeData] as M2MenuThemeData?,
-      );
-      if (panel?.bgColor == null && theme.bgColor == null) {
-        card = .new(bgColor: vars.cardColor, color: theme.color ?? vars.textColor);
-      }
-    }
+    final panel = vars.getVar<MenuStyle>(Tokens.menu)?.style?.resolveEnvironment(context);
+    final card = vars.isDark && panel?.bgColor == null;
     // 长标题或放大文字也不要把顶栏菜单铺成整屏。宿主显式设置的宽度与自定义内容不受影响。
     final autoWidth = panel?.width == null && panel?.minWidth == null && panel?.maxWidth == null;
     return M2Menu.popup(
       context,
       items: items,
       viewportPadding: _edges,
-      themeData: card,
-      style: autoWidth ? const .new(style: .new(maxWidth: 280)) : null,
+      style: .new(
+        style: .new(
+          maxWidth: autoWidth ? 280 : null,
+          bgColor: card ? vars.cardColor : null,
+          color: card ? panel?.color ?? vars.textColor : null,
+        ),
+      ),
     );
   }
 
@@ -89,12 +85,12 @@ class M2MoreButton extends StatelessWidget {
     final style = Style(
       borderRadius: BorderRadius.zero,
       clipBehavior: .none,
-      color: M2MenuInk.foreground(theme),
+      color: M2MenuInk.foreground(context),
       iconColor: theme.iconColor,
       fontSize: 16,
       fontWeight: .w500,
       letterSpacing: .15,
-      vars: {M2IconButton: const Style(), M2ListTile: theme.menuTileStyle},
+      vars: {Tokens.iconButton: const Style(), Tokens.listTile: theme.menuTileStyle},
     );
     return IntrinsicWidth(
       child: M2Card(variant: .flat, style: style, child: child),
@@ -105,7 +101,7 @@ class M2MoreButton extends StatelessWidget {
 /// 动画时钟由 Popup 管理，不为菜单另建控制器。
 class _Reveal extends PopupTransition {
   const _Reveal({required this.panelDrawsShadow})
-    : super(duration: const Duration(milliseconds: 250), reverseDuration: const Duration(milliseconds: 300));
+    : super(duration: const .new(milliseconds: 250), reverseDuration: const .new(milliseconds: 300));
 
   final bool panelDrawsShadow;
 

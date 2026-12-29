@@ -1,52 +1,10 @@
 import 'package:material2_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show AppBar, Scaffold;
-import 'package:el_annotation/el_annotation.dart' show $absent, ElFieldGenerator, ElMergeModel, ElModelGenerator;
 import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 
 import '../../commons/contrast.dart';
 import '../../commons/shadow.dart';
 import '../basic/icon_button.dart';
-
-part 'app_bar.g.dart';
-
-/// 以 [M2AppBarThemeData] 为键放入 `Style.vars`，也可用 [M2AppBar.themeData] 局部覆盖。
-@ElModelGenerator.copy()
-@immutable
-class M2AppBarThemeData with _$M2AppBarThemeData {
-  const M2AppBarThemeData({
-    this.style,
-    this.centerTitle,
-    this.statusBarShadow,
-    this.elevation,
-    this.scrolledUnderElevation,
-  }) : assert(elevation == null || elevation >= 0 && elevation < double.infinity),
-       assert(
-         scrolledUnderElevation == null || scrolledUnderElevation >= 0 && scrolledUnderElevation < double.infinity,
-       );
-
-  /// 默认标题靠起始侧，状态栏加深，顶栏下方使用 4 级投影。
-  static const theme = M2AppBarThemeData(centerTitle: false, statusBarShadow: true, elevation: 4);
-
-  /// 读取并订阅所在区域的顶栏主题。
-  static M2AppBarThemeData of(BuildContext context) =>
-      theme.merge(Div.maybeOf(context)?.getVar<M2AppBarThemeData>(M2AppBarThemeData));
-
-  /// 工具栏样式，默认高 56，不含状态栏。显式阴影优先于投影层级。
-  @ElFieldGenerator(useMerge: true)
-  final Style? style;
-
-  /// 标题是否居中。
-  final bool? centerTitle;
-
-  /// 是否在纯色顶栏的状态栏区域叠加 20% 黑色。
-  final bool? statusBarShadow;
-
-  /// 常规投影层级，0 表示无投影。
-  final double? elevation;
-
-  /// 正文滚离顶部后的投影层级。未配置时不监听滚动。
-  final double? scrolledUnderElevation;
-}
 
 /// Material 2 顶栏。导航、状态栏和正文滚动由 [AppBar] 处理。
 class const M2AppBar({
@@ -67,8 +25,8 @@ class const M2AppBar({
   /// 不预留状态栏空间，也不修改系统图标明暗。
   final bool ignoreStatusBar = false,
 
-  /// 仅覆盖当前顶栏的外观，未指定的字段继承祖先的 [M2AppBarThemeData]。
-  final M2AppBarThemeData? themeData,
+  /// 仅覆盖当前顶栏的外观，未指定的字段继承祖先的 [AppBarThemeData]。
+  final AppBarThemeData? themeData,
 }) extends StatelessWidget implements PreferredSizeWidget {
   @override
   Size get preferredSize => Size.fromHeight(Style.resolveLength(themeData?.style?.height, double.infinity) ?? 56);
@@ -87,7 +45,7 @@ class const M2AppBar({
   @override
   Widget build(BuildContext context) {
     final vars = Div.of(context);
-    final theme = M2AppBarThemeData.of(context).merge(themeData);
+    final theme = vars.getVar<AppBarThemeData>(Tokens.appBar)!.merge(themeData);
     final overrides = theme.style?.resolveEnvironment(context);
     final elevation = theme.elevation!;
     final scrolled = theme.scrolledUnderElevation;
@@ -98,10 +56,10 @@ class const M2AppBar({
     final actionsStyle = Style(
       height: '100%',
       vars: {Tokens.currentColor: overrides?.iconColor ?? ink, Tokens.currentBgColor: surface},
-    ).merge(vars.getVar<Style>(M2IconButton));
+    ).merge(vars.getStyle(Tokens.iconButton));
     final style = Style(
       height: 56,
-      vars: {M2IconButton: actionsStyle, Tokens.currentColor: ink, Tokens.currentBgColor: surface},
+      vars: {Tokens.iconButton: actionsStyle, Tokens.currentColor: ink, Tokens.currentBgColor: surface},
       bgColor: fill,
       color: ink,
       iconSize: 24,
@@ -117,7 +75,7 @@ class const M2AppBar({
           ? null
           : Style(boxShadow: M2Shadow.scale(M2Shadow.appBar, scrolled / 4)),
       child: Div(
-        style: Style(
+        style: .new(
           clipBehavior: .hardEdge,
           padding: style.padding == null ? const EdgeInsets.symmetric(horizontal: 4) : null,
         ),

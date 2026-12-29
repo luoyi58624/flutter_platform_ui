@@ -10,26 +10,6 @@ import '../../commons/ripple.dart';
 import '../../commons/shadow.dart';
 import '../data/list_tile.dart';
 
-/// 开关轨道与滑块的独立样式，支持 onSelected、onDisabled 等状态。
-@immutable
-class M2SwitchThemeData {
-  const M2SwitchThemeData({this.trackStyle, this.thumbStyle});
-
-  /// 轨道的颜色、圆角和过渡，outline 可覆盖键盘焦点轮廓。
-  final Style? trackStyle;
-
-  /// 滑块的颜色、阴影和轮廓，iconColor 控制异步加载图标。
-  final Style? thumbStyle;
-
-  /// 按字段合并；未声明的字段保留原样。
-  M2SwitchThemeData merge(M2SwitchThemeData? other) => other == null
-      ? this
-      : M2SwitchThemeData(
-          trackStyle: trackStyle?.merge(other.trackStyle) ?? other.trackStyle,
-          thumbStyle: thumbStyle?.merge(other.thumbStyle) ?? other.thumbStyle,
-        );
-}
-
 /// Material 2 开关。拖动时滑块和轨道随行程变色，不提前提交值。
 /// 基础 [Switch] 负责表单与异步确认；等待成功前滑块回到原位。
 class M2Switch extends HookWidget {
@@ -46,8 +26,17 @@ class M2Switch extends HookWidget {
        subtitle = null,
        assert(value == null || modelValue == null);
 
-  /// 整行开关。标题、说明和滑块共用一个焦点和一次切换，横向拖动只从滑块区开始。
-  /// 放在有宽度约束的容器中；需要独立操作的标题或按钮时改用 M2ListTile 和普通开关。
+  final bool? value;
+  final ValueNotifier<bool>? modelValue;
+
+  /// 返回 Future 时先等待确认，失败时保留原值。
+  final FutureOr<void> Function(bool)? onChanged;
+  final bool disabled;
+  final FocusNode? focusNode;
+  final Style? style;
+  final SwitchThemeData? themeData;
+
+  /// 整行共用一个焦点和一次切换，横向拖动只从滑块区开始。
   const M2Switch.tile({
     super.key,
     required String this.title,
@@ -61,41 +50,16 @@ class M2Switch extends HookWidget {
     this.themeData,
   }) : assert(value == null || modelValue == null);
 
-  /// 整行模式的主标题。独立开关为 null。
-  final String? title;
-
-  /// 整行模式的补充说明，可随剩余宽度换行。
-  final String? subtitle;
-
-  /// 初始值；父级传入不同值时同步更新。
-  final bool? value;
-
-  /// 双向模型，由调用方释放，与 value 二选一。
-  final ValueNotifier<bool>? modelValue;
-
-  /// 返回 Future 时先等待确认，失败保留原值；不在样式层重复处理生命周期。
-  final FutureOr<void> Function(bool)? onChanged;
-
-  /// 禁止操作和聚焦。
-  final bool disabled;
-
-  /// 调用方持有的焦点，异步等待时保留。
-  final FocusNode? focusNode;
-
-  /// 热区样式，默认至少 48×48。
-  final Style? style;
-
-  /// 局部轨道与滑块样式，优先于祖先 M2SwitchThemeData 变量。
-  final M2SwitchThemeData? themeData;
+  final String? title, subtitle;
 
   @override
   Widget build(BuildContext context) {
     final link = useMemoized(LayerLink.new);
     final drag = useValueNotifier<double?>(null);
     final theme = Div.of(context);
-    final custom = theme.getVar<M2SwitchThemeData>(M2SwitchThemeData)?.merge(themeData) ?? themeData;
+    final custom = theme.getVar<SwitchThemeData>(Tokens.switchControl)?.merge(themeData) ?? themeData;
     final tint = custom?.thumbStyle?.onSelected?.bgColor ?? theme.secondary;
-    final local = theme.getVar<Style>(M2Switch)?.merge(style) ?? style;
+    final local = custom?.style?.merge(style) ?? style;
     final background = local?.bgColor ?? theme.currentBgColor;
     // 同色或低透明度的波纹仍需要可辨的反馈；不让透明度和波纹自身的 .16 相乘。
     final checkedInk = tint.a == 1 && tint != background ? tint : theme.currentColor;
@@ -106,15 +70,7 @@ class M2Switch extends HookWidget {
       disabled: disabled,
       focusNode: focusNode,
       drag: (extent: (size) => _dragExtent(size, link), preview: (position) => drag.value = position),
-      style: Style(
-        minWidth: 48,
-        minHeight: 48,
-        widthFactor: 1,
-        heightFactor: 1,
-        alignment: .center,
-        clipBehavior: .none,
-        cursor: disabled ? SystemMouseCursors.forbidden : SystemMouseCursors.click,
-      ).merge(local),
+      style: themeData?.style?.merge(style) ?? style,
       // 保留按下时的颜色；切换途中只跟随滑块位置，不把灰色余波突然染成紫色。
       itemBuilder: (item) => item.withRipple(
         follow: link,
@@ -155,7 +111,7 @@ class M2Switch extends HookWidget {
     bool loading,
     LayerLink link,
     ValueNotifier<double?> drag,
-    M2SwitchThemeData? custom,
+    SwitchThemeData? custom,
     Style? local,
   ) {
     final theme = Div.of(context);
@@ -306,13 +262,7 @@ class M2Switch extends HookWidget {
 }
 
 /// 两端配色只在主题或状态改变时解析。将填色从静态 Div 分离，拖动不重建滑块内容、轮廓或表单。
-class _SwitchFill {
-  const _SwitchFill(this.style, this.off, this.on);
-
-  final Style style;
-  final Color off;
-  final Color on;
-
+class const _SwitchFill(final Style style, final Color off, final Color on) {
   Widget paint(double progress, TextDirection direction, Div child, {bool elevated = false, Color? halo}) =>
       CustomPaint(
         painter: _SwitchSurface(
@@ -326,14 +276,12 @@ class _SwitchFill {
 }
 
 /// 在同一张画布上按光晕、投影、填色的顺序绘制，位置和颜色共用当前帧进度。
-class _SwitchSurface extends CustomPainter {
-  const _SwitchSurface({required this.fill, required this.radius, required this.elevated, required this.halo});
-
-  final Color? fill;
-  final BorderRadius radius;
-  final bool elevated;
-  final Color? halo;
-
+class const _SwitchSurface({
+  required final Color? fill,
+  required final BorderRadius radius,
+  required final bool elevated,
+  required final Color? halo,
+}) extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;

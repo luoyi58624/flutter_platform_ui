@@ -79,7 +79,7 @@ class const ListTile({
           : () => tap(TapEventDetails(globalPosition: Offset.zero, localPosition: Offset.zero, tapCount: 1)),
     );
     final item = Div(
-      style: group?.itemStyle?.merge(style) ?? style,
+      style: StyleContext(context).getStyle(Tokens.listTile, group?.itemStyle?.merge(style) ?? style),
       selected: selected,
       disabled: disabled,
       semantics: semantics,

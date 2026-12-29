@@ -203,7 +203,7 @@ class TabsState<T> extends State<Tabs<T>> with ModelValueMixin<Tabs<T>, T?> {
     if (selected != null) _visited.add(selected.value);
     final strip = _buildStrip(active);
     return Div(
-      style: widget.style,
+      style: StyleContext(context).getStyle(Tokens.tabs, widget.style),
       child: LayoutBuilder(
         builder: (context, bounds) => Column(
           mainAxisSize: .min,

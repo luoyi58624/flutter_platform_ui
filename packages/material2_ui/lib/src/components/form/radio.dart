@@ -24,7 +24,16 @@ class M2Radio<T> extends HookWidget {
        isToggle = false,
        modelValue = null;
 
-  /// 独立布尔控件，不读取分组。使用 `M2Radio<bool>.toggle`，未传值时从 false 开始。
+  final T? value;
+  final Object? label;
+  final ValueChanged<T>? onChanged;
+  final bool disabled;
+  final double size;
+  final Style? style;
+  final Style? labelStyle;
+  final FocusNode? focusNode;
+
+  /// 独立布尔控件，不读取分组。未传值时从 false 开始。
   const M2Radio.toggle({
     super.key,
     this.value,
@@ -41,34 +50,8 @@ class M2Radio<T> extends HookWidget {
        assert(size > 0 && size < double.infinity),
        isToggle = true;
 
-  /// 分组业务值；独立布尔模式下是初始选中值。
-  final T? value;
-
-  /// 独立布尔模式的双向模型，由调用方释放。
+  /// 独立模式的双向模型。
   final ValueNotifier<T>? modelValue;
-
-  /// 用户选择后的通知，分组的整体变更仍通过 RadioGroup.onChanged 接收。
-  final ValueChanged<T>? onChanged;
-
-  /// 文字、图标或自定义内容，与标记共用点击和读屏区域。
-  final Object? label;
-
-  /// 禁止点击和键盘操作，保留外部选中状态。
-  final bool disabled;
-
-  /// 标记直径；触控区域至少为 48。
-  final double size;
-
-  /// 控件根样式，优先于祖先以 [M2Radio] 为键提供的 Style。
-  final Style? style;
-
-  /// 标签的局部样式。
-  final Style? labelStyle;
-
-  /// 调用方管理的焦点节点。
-  final FocusNode? focusNode;
-
-  /// 是否为不参与分组的布尔模式。
   final bool isToggle;
 
   @override
@@ -88,7 +71,7 @@ class M2Radio<T> extends HookWidget {
       toggleable: isToggle || group?.widget.required != true,
       disabled: disabled,
       focusNode: focusNode,
-      style: ChoiceContent.surface(context, disabled: disabled, theme: theme.getVar<Style>(M2Radio), style: style),
+      style: Style(direction: Directionality.maybeOf(context)).merge(style),
       onChanged: (checked) {
         if (isToggle) {
           onChanged?.call(checked as T);

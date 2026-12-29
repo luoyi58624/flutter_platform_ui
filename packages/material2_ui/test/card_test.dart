@@ -66,11 +66,11 @@ void main() {
     await tester.pumpWidget(
       host(
         Div(
-          style: Style(
-            vars: {M2Card: Style(bgColor: tint, borderRadius: .circular(13))},
+          style: .new(
+            vars: {Tokens.card: Style(bgColor: tint, borderRadius: .circular(13))},
           ),
           child: const M2Card(
-            style: Style(boxShadow: []),
+            style: .new(boxShadow: []),
             child: body,
           ),
         ),
@@ -89,12 +89,12 @@ void main() {
     var taps = 0;
     await tester.pumpWidget(
       WidgetsApp(
-        color: const Color(0xffffffff),
+        color: const .new(0xffffffff),
         pageRouteBuilder: <T>(settings, builder) =>
             PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
         home: host(
           M2Card(
-            event: Event(onTap: (_) => taps++),
+            event: .new(onTap: (_) => taps++),
             onTap: (_) => fail('不能重复执行 onTap'),
             child: const SizedBox(height: 72),
           ),
@@ -127,7 +127,7 @@ void main() {
         loading: loading,
         onTap: (_) => outer++,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 18, 12, 10),
+          padding: const .fromLTRB(24, 18, 12, 10),
           child: StopPropagation(child: button),
         ),
       ),

@@ -29,6 +29,7 @@ class const InputNumber({
   super.inputConfiguration,
   super.style,
   super.placeholderStyle,
+  super.themeData,
   super.caretStyle,
 
   /// 紧随数值的只读单位。编辑、复制与输入法仍使用原始数值草稿。
@@ -67,6 +68,9 @@ class const InputNumber({
 
 /// [InputNumber] 的编辑状态，负责文本与 `num?` 之间的转换和失焦规整。
 class InputNumberState extends _InputBaseState<InputNumber, num?> {
+  @override
+  Style? get fieldStyle => StyleContext(context).getStyle(Tokens.inputNumber, widget.style);
+
   @override
   String? get trailingText {
     final unit = widget.unit?.trim();

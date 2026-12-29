@@ -8,7 +8,7 @@
 - 原入口原样转导的 RadioGroup、CheckboxGroup、TagGroup、ListGroup 改为 **M2RadioGroup、M2CheckboxGroup、M2TagGroup、M2ListGroup**。原本依赖裸控件的调用方要显式改名，不要把 Base 整包转导回来。表单用 M2Form、M2FormItem，原生表单与品牌表单不是同一套字段协议。
 - 本次核对未发现 Base 反向导入品牌库，也未发现 M2 从 `package:core_widgets/src/` 取实现。M2 自己的 `src/core.dart` 是内部聚合入口，不能用作对外出口。
 - 迁移范围由原品牌库的能力决定。对 Base 中原库没有品牌版的工具，不应仅为凑齐名称导出基础 Widget。新增品牌版也应只在品牌包内决定外观。
-- ComponentProvider 提供子树的根样式、图标、选区和滚动预设，**不根据控件名分派构造器**。即使安装了 M2Components，直接使用核心 Menu 也不会得到 M2 波纹。由 M2Menu 显式传行样式和装饰器。
+- ComponentProvider 在应用入口提供根样式、图标、选区和滚动预设；局部样式用祖先 Div 的 [公共 token](../../../packages/material2_ui/README.md#共用基础组件主题)，**不根据控件名分派构造器**。即使安装了 M2Components，直接使用核心 Menu 也不会得到 M2 波纹。由 M2Menu 显式传行样式和装饰器。
 
 ## 模块地图
 
@@ -21,11 +21,11 @@
 | foundation、foundation/models | ToggleState 统一布尔交互；LabelModel、Option 定义标签、值、禁用信息 | ToggleState 是内部复用，不导出；面向应用优先用具体的 SelectOption、PickerOption |
 | forms、forms/button_group | Switch 切换、异步状态；ButtonGroup 处理选择模式、分段键盘焦点 | M2Switch、M2ButtonGroup；可公开 ButtonGroupSelection、ButtonGroupItem |
 | forms/checkbox、forms/radio | 单选/复选与组绑定、数量限制、禁用行为 | M2Checkbox、M2Radio 与各自的 M2 分组；需要组控制时可公开相应状态或作用域 |
-| forms/form | [表单](../../../packages/core_widgets/lib/src/base_widgets/forms/form/README.md)负责字段注册、写回、校验、重置和唯一错误槽 | M2Form、M2FormItem 控制标签和错误外观；M2FormState、FormRule、RequiredFormRule、RangeFormRule、FormLabelPosition |
+| forms/form | [表单](../../../packages/core_widgets/lib/src/base_widgets/forms/form/README.md)负责字段注册、写回、校验、重置和唯一错误槽 | M2Form 复用基础 Form，M2FormItem 控制标签和错误外观；M2FormState、FormRule、RequiredFormRule、RangeFormRule、FormLabelPosition |
 | forms/input | 同一个编辑器处理输入法、选区、焦点、撤销、数值转换和表单绑定 | M2Input、M2Input.textarea、M2InputNumber 添加描边、前后缀和辅助操作；InputState、InputNumberState 用于 GlobalKey |
-| forms/picker | 滚轮列、候选值归一、PickerSession 草稿及确认写回；PickerField 是字段基类 | M2Picker、M2DatePicker、M2TimePicker 组合面板；PickerOption、PickerSession、时间和日期字段状态按需公开 |
+| forms/picker | 滚轮列、Calendar 翻页和键盘导航、候选值归一、PickerSession 草稿及确认写回；PickerField 是字段基类 | M2Picker、M2DatePicker、M2TimePicker 组合面板；PickerOption、PickerSession、时间和日期字段状态按需公开 |
 | forms/select | 单多选、搜索、键盘导航、虚拟列表和弹层开关 | M2Select、M2Select.multi 组合触发器和行；SelectOption、SelectState、SelectTriggerBuilder |
-| forms/slider | 刻度映射、轴向拖动、键盘与语义、布局 | M2Slider 负责轨道、滑块、值提示；SliderMark、SliderState、SliderValueLabelDisplay |
+| forms/slider | 刻度映射、轴向拖动、键盘与语义、布局 | M2Slider 是 Slider 的别名，Tokens.slider 配置轨道、滑块、值提示；SliderMark、SliderState、SliderValueLabelDisplay |
 | data、data/list_tile | [Preview](../../../packages/core_widgets/lib/src/base_widgets/data/preview.md) 管理缩放、旋转、翻页；ListGroup 管理行间距和前缀槽宽，分隔线不截获点击 | M2ListTile、M2ListGroup；预览如需包装，控制器由页面持有，品牌只加工具栏 |
 | data/table | [表格](../../../packages/core_widgets/lib/src/base_widgets/data/table/README.md)负责虚拟视口、固定列、缓存、排序、选择及展开 | M2Table 装配外观；TableController、TableColumn、TableRow、单元格与构建回调可公开，不导出视口实现 |
 | data/tree | [树](../../../packages/core_widgets/lib/src/base_widgets/data/tree/README.md)负责可见节点、双轴滚动、选择、展开与焦点 | M2Tree 装配节点；TreeItem、TreeController；不另存展开集合 |
@@ -33,7 +33,7 @@
 | navigation/tabs | 等分或滚动、键盘切换、正文状态保留 | M2Tabs 绘制选中线和波纹；TabItem 以业务值识别 |
 | overlays | ContextMenu、Dropdown、PopupMenu、Tooltip 复用定位/关闭；Notice 管理分组和句柄；PopupBubble、OverlayTransition、遮罩是组合工具 | M2ContextMenu、M2Dropdown、M2PopupMenu、M2Tooltip、M2MoreButton、M2Message、M2Toast；NoticeController、PopupMenuItemsBuilder |
 | overlays/menu_bar | 菜单根项、键盘导航、级联关闭与焦点归还 | M2MenuBar 替换行装饰和面板；MenuBarState。Menu、MenuItem 本身属于 Core，不属于 Base |
-| overlays/dialog、overlays/drawer | 弹窗路由、结果、异步确认防重入；[抽屉](../../../packages/core_widgets/lib/src/base_widgets/overlays/drawer/README.md)负责拖动、嵌套滚动交接和关闭约束 | M2Dialog、M2DialogConfirm、M2Drawer；DialogActionCallback、DialogActionsState、DrawerScrollMode |
+| overlays/dialog、overlays/drawer | 弹窗路由、标题与正文滚动、焦点避让、结果、异步确认防重入；[抽屉](../../../packages/core_widgets/lib/src/base_widgets/overlays/drawer/README.md)负责拖动、嵌套滚动交接和关闭约束 | M2Dialog、M2DialogConfirm、M2Drawer；DialogActionCallback、DialogActionsState、DrawerScrollMode |
 
 **不要按源码目录猜 import。** `cores.dart` 提供 Div、ComponentProvider、Popup、Menu、FloatingToolbar、Progress 等；`style.dart` 提供 Style、TableStyle、TreeStyle、MenuStyle；`event.dart` 提供 Event、TableEvent、TreeEvent；`foundation.dart` 提供 Shortcut；`widgets.dart` 提供 ModelValue。M2Progress 和 M2FloatingToolbar 直接包装核心能力。事件配置和视觉样式不从 Base 按钮导出。
 

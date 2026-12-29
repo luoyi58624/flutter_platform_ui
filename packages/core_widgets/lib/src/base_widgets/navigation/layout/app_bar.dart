@@ -1,5 +1,39 @@
 part of 'index.dart';
 
+/// [Tokens.appBar]：顶栏通用外观，阴影层级由具体品牌绘制。
+@immutable
+class const AppBarThemeData({
+  /// 外观及不含安全区的高度。
+  final Style? style,
+
+  /// 标题居中。
+  final bool? centerTitle,
+
+  /// 是否在状态栏叠加遮罩。
+  final bool? statusBarShadow,
+
+  /// 默认阴影层级。
+  final double? elevation,
+
+  /// 正文滚入顶栏下方时的阴影层级。
+  final double? scrolledUnderElevation,
+}) implements ElMergeModel<AppBarThemeData> {
+  this
+    : assert(elevation == null || elevation >= 0 && elevation < double.infinity),
+      assert(scrolledUnderElevation == null || scrolledUnderElevation >= 0 && scrolledUnderElevation < double.infinity);
+
+  @override
+  AppBarThemeData merge(AppBarThemeData? other) => other == null
+      ? this
+      : .new(
+          style: style?.merge(other.style) ?? other.style,
+          centerTitle: other.centerTitle ?? centerTitle,
+          statusBarShadow: other.statusBarShadow ?? statusBarShadow,
+          elevation: other.elevation ?? elevation,
+          scrolledUnderElevation: other.scrolledUnderElevation ?? scrolledUnderElevation,
+        );
+}
+
 /// 构建顶栏返回按钮。全屏对话框的 [close] 为 true，应显示关闭图标。
 /// 直接把 [onTap] 传给按钮即可，路由退出由 [AppBar] 处理。
 typedef BackButtonBuilder = Widget Function(
@@ -80,6 +114,7 @@ class const AppBar({
   /// 未定制返回按钮时只提供图标和点击区域，不依赖上层组件库。
   static Widget _backButton(BuildContext context, {required bool close, required EventHandler<TapEventDetails> onTap}) {
     return Button(
+      inheritTheme: false,
       style: const Style(width: 48, height: '100%', cursor: SystemMouseCursors.click),
       onTap: onTap,
       child: close
@@ -133,12 +168,15 @@ class _AppBarState extends State<AppBar> {
   @override
   Widget build(BuildContext context) {
     final top = widget.ignoreStatusBar ? 0.0 : MediaQuery.paddingOf(context).top;
-    final style = (widget.style ?? const Style())
+    final theme = StyleContext(context).getVar<AppBarThemeData>(Tokens.appBar);
+    final style = (theme?.style ?? const Style())
+        .merge(widget.style)
         .merge(_scrolledUnder ? widget.scrolledUnderStyle : null)
         ._withInset(context, top);
     // 文字和图标直接继承顶栏样式，滚动时保持工具栏子树不变。
     final iconColor = style.iconColor ?? style.color;
     final bar = Card(
+      inheritTheme: false,
       style: style.copyWith(iconColor: iconColor),
       child: SafeArea(top: !widget.ignoreStatusBar, bottom: false, child: widget.child),
     );

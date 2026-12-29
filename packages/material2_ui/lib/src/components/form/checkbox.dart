@@ -29,7 +29,25 @@ class M2Checkbox<T> extends HookWidget {
        controlled = false,
        modelValue = null;
 
-  /// 独立布尔模式，用于全选或表单外的布尔选项，不参与所在多选组。
+  final T? value;
+  final Object? label;
+
+  /// 组内选中时报告业务值，独立模式报告布尔值。
+  final ValueChanged<T>? onChanged;
+  final bool disabled;
+  final bool indeterminate;
+  final Object? indeterminateIcon;
+
+  /// 只替换三态标记，不接管点击、键盘或波纹。
+  final CheckboxBuilder? markerBuilder;
+  final double size;
+  final Style? style;
+  final Style? labelStyle;
+  final FocusNode? focusNode;
+  final String? semanticLabel;
+  final Event? event;
+
+  /// 独立布尔控件，不参与祖先分组。受控模式由调用者回传 [value]。
   const M2Checkbox.toggle({
     super.key,
     this.value,
@@ -53,53 +71,9 @@ class M2Checkbox<T> extends HookWidget {
        assert(size > 0 && size < double.infinity),
        isToggle = true;
 
-  /// 分组业务值，缺省使用 label；布尔模式下为初始值，受控时为当前值。
-  final T? value;
-
-  /// 独立布尔模式的双向模型，由创建者释放。
-  final ValueNotifier<T>? modelValue;
-
-  /// 只报告切换请求，选中状态始终以外部传入的 [value] 为准。
-  final bool controlled;
-
-  /// 独立于可见文字的读屏名称，适用于图标形式的复选框。
-  final String? semanticLabel;
-
-  /// 传递给基础复选框的交互配置，不另加点击区域。
-  final Event? event;
-
-  /// 布尔模式报告目标值；组内模式在选中时报告业务值。
-  final ValueChanged<T>? onChanged;
-
-  /// 与标记共用热区的文字、图标或组件。
-  final Object? label;
-
-  /// 禁用本项；分组的 min/max 还可进一步限制交互。
-  final bool disabled;
-
-  /// 半选只改变外观与语义，激活时总是确认选中。
-  final bool indeterminate;
-
-  /// 替换半选标记，不替换状态机。
-  final Object? indeterminateIcon;
-
-  /// 可自定义三态标记，不替换点击、键盘、读屏或标记周围的波纹。
-  final CheckboxBuilder? markerBuilder;
-
-  /// 方形标记尺寸；默认热区至少为 48，紧凑布局可通过 [style] 调整。
-  final double size;
-
-  /// 根样式，优先于祖先以 [M2Checkbox] 为键提供的 Style。
-  final Style? style;
-
-  /// 标签局部样式。
-  final Style? labelStyle;
-
-  /// 外部焦点节点。
-  final FocusNode? focusNode;
-
-  /// 是否独立于分组。
   final bool isToggle;
+  final bool controlled;
+  final ValueNotifier<T>? modelValue;
 
   @override
   Widget build(BuildContext context) {
@@ -128,7 +102,7 @@ class M2Checkbox<T> extends HookWidget {
       indeterminate: indeterminate,
       disabled: inactive,
       focusNode: focusNode,
-      style: ChoiceContent.surface(context, disabled: inactive, theme: theme.getVar<Style>(M2Checkbox), style: style),
+      style: Style(direction: Directionality.maybeOf(context)).merge(style),
       onChanged: (next) {
         if (isToggle) {
           onChanged?.call(next as T);

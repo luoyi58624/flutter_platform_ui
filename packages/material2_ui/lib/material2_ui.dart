@@ -8,6 +8,17 @@ export 'package:core_widgets/base_widgets.dart'
         ButtonGroupItem,
         ButtonGroupSelection,
         ButtonThemeData,
+        InputThemeData,
+        SliderThemeData,
+        SwitchThemeData,
+        TagThemeData,
+        PickerThemeData,
+        GroupBoxThemeData,
+        FormItemThemeData,
+        AppBarThemeData,
+        TooltipThemeData,
+        TableThemeData,
+        TreeThemeData,
         CheckboxGroupScope,
         CheckboxGroupState,
         DatePickerState,
@@ -122,36 +133,35 @@ export 'src/components/basic/card.dart' show M2Card;
 export 'src/components/basic/icon.dart' show M2PlatformIcons;
 export 'src/components/basic/icon_button.dart' show M2IconButton;
 export 'src/components/data/list_tile.dart' show M2ListTile;
-export 'src/components/data/menu_item.dart' show M2MenuItem, M2MenuItemThemeData;
-export 'src/components/data/menu.dart' show M2Menu, M2MenuThemeData;
+export 'src/components/data/menu_item.dart' show M2MenuItem;
+export 'src/components/data/menu.dart' show M2Menu;
 export 'src/components/data/progress.dart' show M2Progress;
-export 'src/components/data/tag.dart' show M2Tag, M2TagThemeData;
-export 'src/components/data/table.dart' show M2Table, M2TableThemeData;
-export 'src/components/data/tree.dart' show M2Tree, M2TreeThemeData;
+export 'src/components/data/tag.dart' show M2Tag;
+export 'src/components/data/table.dart' show M2Table;
+export 'src/components/data/tree.dart' show M2Tree;
 export 'src/components/form/radio.dart' show M2Radio;
 export 'src/components/form/checkbox.dart' show M2Checkbox;
-export 'src/components/form/switch.dart' show M2Switch, M2SwitchThemeData;
-export 'src/components/form/slider.dart' show M2Slider, M2SliderThemeData;
-export 'src/components/form/form_item.dart' show M2FormItem, M2FormItemThemeData;
+export 'src/components/form/switch.dart' show M2Switch;
+export 'src/components/form/slider.dart' show M2Slider;
+export 'src/components/form/form_item.dart' show M2FormItem;
 export 'src/components/form/input.dart' show M2Input;
 export 'src/components/form/input_number.dart' show M2InputNumber;
 export 'src/components/form/select.dart' show M2Select;
 export 'src/components/form/date_picker.dart' show M2DatePicker;
 export 'src/components/form/time_picker.dart' show M2TimePicker;
-export 'src/components/form/input_appearance.dart' show M2InputThemeData;
-export 'src/components/feedback/tooltip.dart' show M2Tooltip, M2TooltipThemeData;
-export 'src/components/feedback/drawer.dart' show M2Drawer, M2DrawerThemeData;
-export 'src/components/feedback/dialog.dart' show M2Dialog, M2DialogThemeData;
+export 'src/components/feedback/tooltip.dart' show M2Tooltip;
+export 'src/components/feedback/drawer.dart' show M2Drawer;
+export 'src/components/feedback/dialog.dart' show M2Dialog;
 export 'src/components/feedback/dialog_confirm.dart' show M2DialogConfirm;
-export 'src/components/feedback/message.dart' show M2Message, M2MessageThemeData;
-export 'src/components/feedback/toast.dart' show M2Toast, M2ToastThemeData;
+export 'src/components/feedback/message.dart' show M2Message;
+export 'src/components/feedback/toast.dart' show M2Toast;
 export 'src/components/feedback/popup_menu.dart' show M2PopupMenu;
 export 'src/components/feedback/dropdown.dart' show M2Dropdown;
 export 'src/components/mobile/floating_toolbar.dart' show M2FloatingToolbar;
-export 'src/components/mobile/picker.dart' show M2Picker, M2PickerThemeData;
-export 'src/components/desktop/group_box.dart' show M2GroupBox, M2GroupBoxThemeData;
-export 'src/components/desktop/menu_bar.dart' show M2MenuBar, M2MenuBarThemeData;
+export 'src/components/mobile/picker.dart' show M2Picker;
+export 'src/components/desktop/group_box.dart' show M2GroupBox;
+export 'src/components/desktop/menu_bar.dart' show M2MenuBar;
 export 'src/components/navigation/tabs.dart' show M2Tabs;
-export 'src/components/layout/app_bar.dart' show M2AppBar, M2AppBarThemeData;
+export 'src/components/layout/app_bar.dart' show M2AppBar;
 export 'src/components/layout/bottom_tab_bar.dart' show M2BottomTabBar;
 export 'src/widgets/more_button.dart' show M2MoreButton;

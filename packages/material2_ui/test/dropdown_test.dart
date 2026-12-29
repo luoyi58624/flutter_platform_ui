@@ -18,7 +18,7 @@ void main() {
               : M2Dropdown(popupKey: key, builder: (_) => SizedBox(), child: SizedBox(width: 100, height: 40)),
         ),
       );
-      expect(find.byType(Dropdown), findsOneWidget);
+      expect(find.byWidgetPredicate((w) => w is Dropdown), findsOneWidget);
       expect(
         tester.widget<Popup>(find.byType(Popup)).transition,
         raw ? isNull : same(const PopupTransition.connected()),
@@ -62,7 +62,7 @@ void main() {
             ],
           ),
           popupBuilder: (_, child) => M2Card(
-            style: Style(padding: .all(16)),
+            style: .new(padding: .all(16)),
             child: child,
           ),
           child: SizedBox(

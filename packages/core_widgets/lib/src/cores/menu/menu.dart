@@ -90,7 +90,7 @@ class Menu extends StatefulWidget {
   Menu._submenu(MenuItem item, _MenuState parent, this._incoming)
     : _parent = parent,
       items = item.children,
-      style = parent.widget.style.merge(item.submenuStyle),
+      style = parent._style.merge(item.submenuStyle),
       hoverIntent = parent.widget.hoverIntent,
       onClose = parent.widget.onClose,
       viewportPadding = parent.widget.viewportPadding,
@@ -175,6 +175,7 @@ typedef _Branch = ({int index, FocusNode anchor, Rect row});
 
 /// 每层共享一个子菜单入口，末级只构建列表。
 class _MenuState extends State<Menu> {
+  late MenuStyle _style;
   var _popup = GlobalKey<PopupState>();
   FocusScopeNode? _nextScope;
   _Branch? _open;
@@ -291,6 +292,10 @@ class _MenuState extends State<Menu> {
 
   @override
   Widget build(BuildContext context) {
+    // 面板与各类行只合并一次；子菜单在父级结果上叠加自身的 submenuStyle。
+    _style = widget._parent == null
+        ? StyleContext(context).getVar<MenuStyle>(Tokens.menu)?.merge(widget.style) ?? widget.style
+        : widget.style;
     if (widget.items.isEmpty) return const Div(style: Style(width: 0, height: 0));
     // 焦点域只包住本层列表，上下键不会走进其他面板。
     Widget panel = FocusScope(

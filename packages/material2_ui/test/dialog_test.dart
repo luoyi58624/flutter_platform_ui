@@ -186,15 +186,16 @@ void main() {
     final context = await mount(
       tester,
       brightness: .dark,
-      style: .new(vars: {M2DialogThemeData: M2DialogThemeData(rounded: 12, bgColor: Color(0xff123456))}),
+      style: .new(
+        vars: {Tokens.dialog: Style(borderRadius: .circular(12), bgColor: .new(0xff123456))},
+      ),
     );
     const marker = SizedBox(key: ValueKey('marker'), height: 30);
     final result = M2Dialog.show<void>(
       context,
       useRootNavigator: true,
       builder: (_) => M2Dialog(
-        style: Style(bgColor: Color(0x80000000)),
-        themeData: M2DialogThemeData(elevation: 0, color: Color(0xffabcdef)),
+        style: .new(bgColor: .new(0x80000000), boxShadow: [], color: .new(0xffabcdef)),
         child: marker,
       ),
     );

@@ -82,7 +82,7 @@ class M2Select<T extends Object> extends Select<T> {
   }) : super.multi();
 
   /// 和文本、数字输入共享填充/描边设置。
-  final M2InputThemeData? themeData;
+  final InputThemeData? themeData;
 
   /// 只改变描边；错误文案仍由外部 FormItem 的唯一错误槽展示。
   final bool error;
@@ -94,10 +94,11 @@ class M2Select<T extends Object> extends Select<T> {
   Widget buildTrigger(BuildContext context, SelectState<T> state) {
     if (triggerBuilder != null) return triggerBuilder!(context, state);
     final view = state is _M2SelectState<T> ? state : null;
-    final inherited = Div.of(context).getVar<Style>(M2Select);
-    final local = inherited?.merge(style) ?? style;
-    final compact = InputAppearance.isCompact(context, local?.vars, themeData);
-    final inputPadding = searchable ? Div.of(context).getVar<Style>(M2Input)?.padding : null;
+    final vars = Div.of(context);
+    final local = vars.getStyle(Tokens.select, style);
+    final input = vars.getVar<InputThemeData>(Tokens.input)?.merge(themeData) ?? themeData;
+    final compact = input?.compact ?? false;
+    final inputPadding = input?.style?.padding;
     final fieldStyle = Style(
       direction: Directionality.of(context),
       alignment: AlignmentDirectional.centerStart,
@@ -147,26 +148,9 @@ class M2Select<T extends Object> extends Select<T> {
       error: invalid,
       disabled: disabled,
     );
-    void key(KeyEventDetails event) {
-      if (state.handleKey(state.triggerFocusNode, event.originalEvent) == .handled) {
-        event.preventDefault();
-        event.stopPropagation();
-      }
-    }
-
     final text = state.displayText;
-    return Div(
-      focusNode: state.triggerFocusNode,
-      autofocus: autofocus,
-      disabled: disabled,
-      style: appearance.field,
-      event: Event(
-        onTap: (event) {
-          if (!event.defaultPrevented) state.toggle();
-        },
-        onKeyDown: key,
-        onKeyUp: key,
-      ),
+    return state.buildTriggerBox(
+      style: appearance.style!,
       child: LayoutBuilder(
         builder: (context, constraints) => Row(
           children: [
@@ -178,12 +162,12 @@ class M2Select<T extends Object> extends Select<T> {
                         style: Style(
                           maxLines: 1,
                           textOverflow: .ellipsis,
-                        ).merge(state.values.isEmpty ? appearance.placeholder : null),
+                        ).merge(state.values.isEmpty ? appearance.placeholderStyle : null),
                         child: text.isEmpty ? placeholder : text,
                       ),
               ),
             ),
-            _actions(context, state, constraints.maxWidth, appearance.compact),
+            _actions(context, state, constraints.maxWidth, appearance.compact!),
           ],
         ),
       ),
@@ -237,7 +221,7 @@ class M2Select<T extends Object> extends Select<T> {
         else
           ExcludeSemantics(
             child: Div(
-              style: Style(width: width, alignment: .center),
+              style: .new(width: width, alignment: .center),
               child: arrow,
             ),
           ),
@@ -296,22 +280,21 @@ class _M2SelectState<T extends Object> extends SelectState<T> {
     BuildContext context,
     BoxConstraints constraints,
     Style style,
-    M2InputThemeData? theme,
+    InputThemeData? theme,
     bool compact,
     String text,
   ) {
-    final inputStyle = Div.of(context).getVar<Style>(M2Input);
-    final appearance = InputAppearance.resolve(context, style: inputStyle?.merge(style) ?? style, themeData: theme);
+    final appearance = InputAppearance.resolve(context, style: style, themeData: theme);
     final direction = Directionality.of(context);
     final width = appearance.availableWidth(constraints, direction);
-    final padding = appearance.field.padding!.resolve(direction);
+    final padding = appearance.style!.padding!.resolve(direction);
     final (start, end) = direction == .rtl ? (padding.right, padding.left) : (padding.left, padding.right);
     final slot = width - InputAppearance.contentReserve(width);
     final (:edge, :gap) = InputAppearance.slotInsets(slot, end);
     final clear = canClear;
     final button = M2Select._searchActionWidth(slot - edge - gap, clear, compact);
-    final budget = width - start - edge - gap - (clear ? 2 : 1) * button - (appearance.caret.width ?? 1.5);
-    return selectedCaption(context, text, budget, field: appearance.field);
+    final budget = width - start - edge - gap - (clear ? 2 : 1) * button - (appearance.caretStyle!.width ?? 1.5);
+    return selectedCaption(context, text, budget, field: appearance.style!);
   }
 
   /// 仅在编辑器静止时投影，保留原文、选区和读屏；获焦、组字和键盘选择始终使用原始文本。
@@ -335,7 +318,7 @@ class _M2SelectState<T extends Object> extends SelectState<T> {
         );
       }
       return Div(
-        style: const Style(maxLines: 1, textOverflow: .ellipsis),
+        style: const .new(maxLines: 1, textOverflow: .ellipsis),
         child: caption,
       );
     },

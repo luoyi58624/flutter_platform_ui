@@ -65,7 +65,7 @@ void main() {
                   error: error,
                   child: M2Input(
                     focusNode: focus,
-                    themeData: M2InputThemeData(compact: compact),
+                    themeData: .new(compact: compact),
                   ),
                 ),
               ],

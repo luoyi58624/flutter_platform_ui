@@ -27,7 +27,7 @@ class _FormItemExampleState extends State<FormItemExample> {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.textScalerOf(context).scale(14) * 3 + 24;
-    final theme = M2InputThemeData(compact: _compact);
+    final theme = InputThemeData(compact: _compact);
     return MyCard(
       title: '个人资料',
       child: Column(
@@ -81,7 +81,7 @@ class _FormItemExampleState extends State<FormItemExample> {
             labelPosition: _position,
             labelWidth: width,
             compact: _compact,
-            style: Style(margin: EdgeInsets.zero),
+            style: .new(margin: EdgeInsets.zero),
             child: M2Input.textarea(placeholder: '简单介绍自己（选填）', minLine: 2, maxLine: 4, themeData: theme),
           ),
         ],

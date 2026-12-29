@@ -20,9 +20,9 @@ class _Icons extends M2PlatformIcons {
 void main() {
   const target = Div(
     key: ValueKey('target'),
-    style: Style(width: 88, height: 48, bgColor: Color(0xffeeeeee)),
+    style: .new(width: 88, height: 48, bgColor: .new(0xffeeeeee)),
   );
-  const skin = M2MenuThemeData(bgColor: Color(0xff263443), rounded: 11, elevation: 0);
+  const skin = Style(bgColor: .new(0xff263443), borderRadius: .all(.circular(11)), boxShadow: []);
   const commands = [
     MenuItem(title: '已选', selected: true),
     MenuItem(title: '禁用', disabled: true),
@@ -50,10 +50,7 @@ void main() {
     brightness: .dark,
     direction: .rtl,
     style: const .new(
-      vars: {
-        M2MenuThemeData: skin,
-        M2MenuItemThemeData: M2MenuItemThemeData(itemStyle: .new(fontSize: 17)),
-      },
+      vars: {Tokens.menu: MenuStyle(style: skin, itemStyle: .new(fontSize: 17))},
     ),
   );
 
@@ -170,8 +167,10 @@ void main() {
           child: M2ContextMenu(
             popupKey: popup,
             menus: commands,
-            themeData: const M2MenuThemeData(rounded: 13),
-            style: const MenuStyle(selectedIcon: Icons.star),
+            style: const .new(
+              style: .new(borderRadius: .all(.circular(13))),
+              selectedIcon: Icons.star,
+            ),
             child: target,
           ),
         ),

@@ -46,8 +46,9 @@ class const BottomTabBar({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final base = const Style(height: 56).merge(style);
+    final base = const Style(height: 56).merge(StyleContext(context).getStyle(Tokens.bottomTabBar, style));
     return Card(
+      inheritTheme: false,
       style: base._withInset(context, MediaQuery.paddingOf(context).bottom),
       child: SafeArea(top: false, child: Builder(builder: _buildRow)),
     );

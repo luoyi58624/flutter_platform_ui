@@ -37,16 +37,18 @@ void main() {
     await t.pumpWidget(
       M2TestHost.build(
         Div(
-          style: const Style(bgColor: page, vars: {Tokens.currentBgColor: page}),
+          style: const .new(bgColor: page, vars: {Tokens.currentBgColor: page}),
           child: const Column(
             mainAxisSize: .min,
             children: [
               M2MenuBar(
-                style: Style(bgColor: panel),
+                style: .new(bgColor: panel),
                 items: [MenuItem(title: '文件', children: commands)],
               ),
               M2Menu(
-                themeData: M2MenuThemeData(bgColor: panel, elevation: 0),
+                style: .new(
+                  style: .new(bgColor: panel, boxShadow: []),
+                ),
                 items: commands,
               ),
             ],
@@ -88,11 +90,11 @@ void main() {
 
   testWidgets('暗色浮层随海拔区分于卡片，零海拔与指定颜色不再额外叠色', (t) async {
     const custom = Color(0xff202129);
-    Future<Color> background(M2MenuThemeData theme) async {
+    Future<Color> background(Style theme) async {
       await t.pumpWidget(
         M2TestHost.build(
           M2Menu(
-            themeData: theme,
+            style: .new(style: theme),
             items: const [M2MenuItem(title: '保存')],
           ),
           brightness: .dark,
@@ -104,7 +106,7 @@ void main() {
       return panel;
     }
 
-    final flat = await background(const .new(elevation: 0));
+    final flat = await background(const .new(boxShadow: []));
     expect(flat, Div.of(t.element(label('保存'))).cardColor);
     final floating = await background(const .new());
     expect(ratio(flat, floating), greaterThan(1.2));
@@ -192,7 +194,7 @@ void main() {
                     M2ListTile(title: '选中', selected: true, onTap: (_) => calls++),
                     M2Menu(
                       autofocus: false,
-                      themeData: const .new(elevation: 0),
+                      style: const .new(style: .new(boxShadow: [])),
                       items: [M2MenuItem(title: '命令', onPressed: () => calls++)],
                     ),
                   ],
@@ -241,9 +243,11 @@ void main() {
         RepaintBoundary(
           key: boundary,
           child: Div(
-            style: const Style(bgColor: Color(0xffffffff), vars: {Tokens.currentBgColor: Color(0xffffffff)}),
+            style: const .new(bgColor: .new(0xffffffff), vars: {Tokens.currentBgColor: Color(0xffffffff)}),
             child: M2Menu(
-              themeData: const M2MenuThemeData(bgColor: Color(0x88000000), elevation: 0),
+              style: const .new(
+                style: .new(bgColor: .new(0x88000000), boxShadow: []),
+              ),
               items: [MenuItem(title: '共享', leading: glyph, onPressed: () => taps++)],
             ),
           ),
@@ -298,7 +302,7 @@ void main() {
       MenuItem(
         title: '更多',
         autofocus: true,
-        submenuStyle: MenuStyle(style: Style(bgColor: dark)),
+        submenuStyle: MenuStyle(style: .new(bgColor: dark)),
         children: [
           MenuItem(title: '子项'),
           MenuItem(title: '子选项', selected: true),
@@ -306,24 +310,28 @@ void main() {
       ),
       MenuItem(
         title: '独立',
-        style: Style(bgColor: dark),
+        style: .new(bgColor: dark),
       ),
-      MenuItem(
-        title: '主题',
-        style: Style(
-          vars: {M2MenuItemThemeData: M2MenuItemThemeData(itemStyle: Style(bgColor: dark))},
-        ),
-      ),
+      MenuItem(title: '主题'),
       MenuItem(
         title: '定制',
-        style: Style(
+        style: .new(
           bgColor: dark,
           color: custom,
-          onHover: Style(bgColor: hover),
+          onHover: .new(bgColor: hover),
         ),
       ),
     ];
-    await t.pumpWidget(M2TestHost.build(const M2Menu(items: commands)));
+    await t.pumpWidget(
+      M2TestHost.build(
+        const Div(
+          style: .new(
+            vars: {Tokens.menu: MenuStyle(itemStyle: .new(bgColor: dark))},
+          ),
+          child: M2Menu(items: commands),
+        ),
+      ),
+    );
     await t.pumpAndSettle();
     await t.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await t.pumpAndSettle();
@@ -354,7 +362,7 @@ void main() {
           menus: [for (var i = 0; i < 40; i++) MenuItem(title: '命令 $i', disabled: i == 8, onPressed: () => log.add(i))],
           child: const Div(
             key: target,
-            style: Style(width: 100, height: 52, bgColor: Color(0xffeeeeee)),
+            style: .new(width: 100, height: 52, bgColor: .new(0xffeeeeee)),
           ),
         ),
         direction: .rtl,

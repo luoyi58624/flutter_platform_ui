@@ -35,17 +35,17 @@ void main() {
         width: 320,
         height: 112,
         child: Div(
-          style: Style(
+          style: .new(
             vars: {
               ThemeType.primary: ?brand,
-              if (inherited != null) M2AppBarThemeData: M2AppBarThemeData(style: inherited),
-              M2IconButton: ?buttonTheme,
+              if (inherited != null) Tokens.appBar: AppBarThemeData(style: inherited),
+              Tokens.iconButton: ?buttonTheme,
             },
           ),
           child: Scaffold(
             style: .new(bgColor: page),
             appBar: M2AppBar(
-              themeData: M2AppBarThemeData(style: bar, elevation: 0),
+              themeData: .new(style: bar, elevation: 0),
               ignoreStatusBar: true,
               title: '收件箱',
               actions: [
@@ -165,8 +165,8 @@ void main() {
   }, variant: windows);
 
   testWidgets('顶栏的标题、图标与图标按钮局部色独立，悬停跟随最终图标色', (t) async {
-    const theme = Style(bgColor: Color(0xffeeeeee), color: Color(0xff112244), iconColor: Color(0xff000077));
-    const override = Style(iconColor: Color(0xff880000));
+    const theme = Style(bgColor: .new(0xffeeeeee), color: .new(0xff112244), iconColor: .new(0xff000077));
+    const override = Style(iconColor: .new(0xff880000));
     await t.pumpWidget(scene(inherited: theme, button: override));
     await t.pumpAndSettle();
     final idle = await sample(t, action);
@@ -212,20 +212,20 @@ void main() {
 
   testWidgets('深色顶栏按钮继承分层样式，局部颜色、禁用和加载设置优先', (t) async {
     const theme = Style(
-      onDark: Style(
-        bgColor: Color(0xcc202044),
+      onDark: .new(
+        bgColor: .new(0xcc202044),
         vars: {
-          M2IconButton: Style(
-            iconColor: Color(0xff33ddff),
-            onDisabled: Style(iconColor: Color(0xffdddddd), opacity: 1),
+          Tokens.iconButton: Style(
+            iconColor: .new(0xff33ddff),
+            onDisabled: .new(iconColor: .new(0xffdddddd), opacity: 1),
           ),
         },
       ),
     );
-    const inherited = Style(iconColor: Color(0xffddffaa), width: 54);
+    const inherited = Style(iconColor: .new(0xffddffaa), width: 54);
     const local = Style(
-      onDark: Style(iconColor: Color(0xffffbb33)),
-      onDisabled: Style(iconColor: Color(0xffeeddcc), opacity: .7),
+      onDark: .new(iconColor: .new(0xffffbb33)),
+      onDisabled: .new(iconColor: .new(0xffeeddcc), opacity: .7),
     );
     Widget host({Style? button, bool loading = false}) =>
         scene(mode: .dark, inherited: theme, buttonTheme: inherited, button: button, loading: loading);

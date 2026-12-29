@@ -10,7 +10,7 @@ class const M2Card({
   /// 默认浮起，另有平面、描边和无底色三种外观。
   final ComponentVariant variant = .base,
 
-  /// 局部样式，优先于祖先以 [M2Card] 为键提供的 [Style]。
+  /// 局部样式，优先于祖先以 [Tokens.card] 为键提供的 [Style]。
   final Style? style,
 
   /// 显示顶部进度条，暂停交互和正文动画，保留正文状态。
@@ -44,10 +44,10 @@ class const M2Card({
     final tap = event?.onTap ?? onTap;
     final interactive = tap != null;
     final blocked = loading || disabled == true;
-    final inherited = theme.getVar<Style>(M2Card);
-    final local = (inherited?.merge(style) ?? style)?.resolveEnvironment(context);
+    final local = theme.getStyle(Tokens.card, style)?.resolveEnvironment(context);
     final surface = _surface(theme, local, interactive && !blocked);
     final card = Card(
+      inheritTheme: false,
       style: surface,
       focusNode: focusNode,
       autofocus: autofocus,
@@ -61,7 +61,7 @@ class const M2Card({
           TickerMode(
             enabled: !loading,
             child: Div(
-              style: const Style(width: '100%'),
+              style: const .new(width: '100%'),
               child: child,
             ),
           ),
@@ -115,7 +115,7 @@ class const M2Card({
       cursor: active ? SystemMouseCursors.click : null,
       userSelect: active ? .none : null,
       onHover: active && raised && local?.boxShadow == null ? .new(boxShadow: M2Shadow.elevation(4)) : null,
-      onFocusVisible: active ? Style(outline: Outline(outlineColor: theme.primary, outlineWidth: 2)) : null,
+      onFocusVisible: active ? Style(outline: .new(outlineColor: theme.primary, outlineWidth: 2)) : null,
     ).merge(local);
   }
 }

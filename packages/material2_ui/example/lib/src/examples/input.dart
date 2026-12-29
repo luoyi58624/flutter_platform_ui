@@ -36,14 +36,14 @@ class _InputExampleState extends State<InputExample> {
           Div(child: '联系邮箱'),
           M2FormItem(
             error: _emailError ? '请输入有效邮箱' : null,
-            errorStyle: Style(padding: EdgeInsetsDirectional.only(start: 12, top: 4)),
+            errorStyle: .new(padding: EdgeInsetsDirectional.only(start: 12, top: 4)),
             child: M2Input(
               placeholder: '邮箱',
               value: 'xiaolin@',
               // 地址还没输入域名时，段尾的 @ 也要跟在用户名后面。前后缀仍随页面布局。
-              style: Style(direction: .ltr, textAlign: Directionality.of(context) == .rtl ? .right : .left),
+              style: .new(direction: .ltr, textAlign: Directionality.of(context) == .rtl ? .right : .left),
               prefixIcon: Icons.email,
-              suffix: _emailError ? Icon(Icons.error, style: Style(iconColor: vars.error)) : null,
+              suffix: _emailError ? Icon(Icons.error, style: .new(iconColor: vars.error)) : null,
               error: _emailError,
               inputConfiguration: TextInputConfiguration(inputType: TextInputType.emailAddress, autocorrect: false),
               onChanged: (value) {
@@ -94,7 +94,7 @@ class _InputExampleState extends State<InputExample> {
             value: 'EVT-2026-0318',
             readOnly: true,
             prefixIcon: Icons.receipt_long,
-            themeData: M2InputThemeData(filled: true, compact: true),
+            themeData: .new(filled: true, compact: true),
           ),
           M2Divider(),
           Div(child: '课前提问'),

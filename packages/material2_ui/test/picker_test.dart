@@ -64,7 +64,7 @@ void main() {
             key: key,
             columns: [options, options],
             columnLabels: ['很长的第一列标题', '第二列'],
-            themeData: M2PickerThemeData(labelStyle: Style(maxLines: 1, textOverflow: .ellipsis)),
+            themeData: .new(labelStyle: .new(maxLines: 1, textOverflow: .ellipsis)),
           ),
         ),
       ),

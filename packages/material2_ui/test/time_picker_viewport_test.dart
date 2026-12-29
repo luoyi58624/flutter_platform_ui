@@ -23,7 +23,7 @@ void main() {
         disabled: disabled,
         readOnly: readOnly,
         error: true,
-        themeData: M2InputThemeData(filled: true),
+        themeData: .new(filled: true),
       ),
       brightness: .dark,
       direction: .rtl,
@@ -45,7 +45,8 @@ void main() {
     expect(rect.top, greaterThanOrEqualTo(30));
     expect(rect.bottom, lessThanOrEqualTo(550));
     final oldPart = tester.widget<Div>(find.byKey(ValueKey('time-part-1'))).semantics!.properties.onTap!;
-    final oldIncrease = tester.widget<Div>(find.byKey(ValueKey('time-increase'))).semantics!.properties.onTap!;
+    final increase = tester.widget<Button>(find.byKey(const ValueKey('time-increase')));
+    final oldIncrease = Button.wrapSemantics(onTap: increase.onTap, disabled: increase.disabled).properties.onTap!;
     await tester.pumpWidget(scene(disabled: true));
     await tester.pumpAndSettle();
     expect(await pending, isNull);

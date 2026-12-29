@@ -23,7 +23,7 @@ void main() {
     await tester.pumpWidget(
       M2TestHost.build(
         Div(
-          event: Event(onTap: (_) => onTap?.call()),
+          event: .new(onTap: (_) => onTap?.call()),
           child: Focus(
             focusNode: focus,
             autofocus: true,
@@ -78,7 +78,7 @@ void main() {
       final notice = M2Toast.show(
         context,
         '已归档',
-        style: Style(bgColor: color),
+        style: .new(bgColor: color),
         duration: Duration.zero,
       );
       await tester.pumpAndSettle();
@@ -94,11 +94,8 @@ void main() {
       direction: .rtl,
       style: .new(
         vars: {
-          M2ToastThemeData: M2ToastThemeData(
-            alignment: AlignmentDirectional.topEnd,
-            style: Style(bgColor: Color(0xff123456), padding: .all(10)),
-          ),
-          M2Toast: Style(vars: {M2ToastThemeData: M2ToastThemeData(alignment: AlignmentDirectional.topStart)}),
+          Tokens.toastAlignment: AlignmentDirectional.topEnd,
+          Tokens.toast: Style(bgColor: .new(0xff123456), padding: .all(10)),
         },
       ),
     );
@@ -106,8 +103,8 @@ void main() {
       context,
       '定制',
       duration: Duration.zero,
-      style: Style(fontSize: 16),
-      themeData: M2ToastThemeData(style: Style(color: Color(0xffabcdef))),
+      alignment: AlignmentDirectional.topStart,
+      style: .new(fontSize: 16, color: .new(0xffabcdef)),
     );
     await tester.pumpAndSettle();
     expect(tester.getTopRight(toast), Offset(336, 0));

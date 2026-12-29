@@ -12,6 +12,7 @@ class Card extends Div {
   const Card({
     super.key,
     super.style,
+    this.inheritTheme = true,
     super.event,
     bool? disabled,
     bool? selected,
@@ -22,6 +23,12 @@ class Card extends Div {
   }) : _semanticEnabled = disabled == null ? null : !disabled,
        _semanticSelected = selected,
        super(disabled: disabled ?? false, selected: selected ?? false);
+
+  /// 读取 [Tokens.card]。其他组件只复用卡片的语义边界时可关闭。
+  final bool inheritTheme;
+
+  @override
+  DivElement createElement() => _CardElement(this);
 
   /// 供读屏识别的区域名称，正文和内部控件仍可独立访问。
   final String? semanticLabel;
@@ -61,4 +68,10 @@ class Card extends Div {
     if (_semanticEnabled == null || child is! Widget) return child;
     return ExcludeFocus(excluding: disabled, child: child);
   }
+}
+
+class _CardElement(super.widget) extends DivElement {
+  @override
+  Style? get widgetStyle =>
+      (widget as Card).inheritTheme ? StyleContext(this).getStyle(Tokens.card, widget.style) : widget.style;
 }

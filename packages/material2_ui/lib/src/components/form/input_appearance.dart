@@ -5,50 +5,35 @@ import 'package:material2_ui/src/core.dart';
 
 import '../../commons/contrast.dart';
 import '../../commons/ripple.dart';
-import '../../app/components.dart';
-
-/// 文本、数值和后续选择器共用的输入卡面配置。
-@immutable
-class M2InputThemeData {
-  const M2InputThemeData({this.filled, this.compact});
-
-  /// true 使用填充底色与下划线，false 使用描边，默认 false。
-  final bool? filled;
-
-  /// 紧凑时采用普通按钮高度与字号，并缩小槽位与正文留白。
-  /// 行内数字框默认紧凑，块级数字框和其他字段默认使用块级按钮高度。
-  final bool? compact;
-}
+import '../basic/icon_button.dart';
 
 /// 包内共用的 M2 输入外观，不持有编辑、数值或焦点状态。
-class InputAppearance {
-  InputAppearance._({required this.field, required this.placeholder, required this.caret, required this.compact});
-
-  final Style field;
-  final Style placeholder;
-  final CaretStyle caret;
-  final bool compact;
+extension InputAppearance on InputThemeData {
+  /// 附属按钮与编辑器共享焦点区域；阻止点击再次触发正文操作。
+  Widget action(Object group, double width, String label, Object icon, VoidCallback? onTap, {Color? color}) =>
+      TapRegion(
+        groupId: group,
+        child: Div(
+          event: .new(onTapDown: (event) => event.stopPropagation(), onTap: (event) => event.stopPropagation()),
+          child: M2IconButton(
+            icon: icon,
+            tooltip: label,
+            disabled: onTap == null,
+            style: .new(width: width, height: width, iconSize: style?.iconSize, iconColor: color),
+            onTap: (_) => onTap?.call(),
+          ),
+        ),
+      );
 
   /// 在编辑器根节点创建之前计算附件可用宽度。不能等到根内布局时才挂载正文，
   /// 否则首帧 Editable 尚未接管 padding，外框和文字会各留一次边距。
   double availableWidth(BoxConstraints constraints, TextDirection direction) {
+    final field = style!;
     final box = constraints.deflate(field.margin?.resolve(direction) ?? EdgeInsets.zero);
     final width = Style.resolveLength(field.width, box.maxWidth) ?? box.maxWidth;
     final max = Style.resolveLength(field.maxWidth, box.maxWidth) ?? box.maxWidth;
     return box.constrainWidth(math.min(width, max));
   }
-
-  /// 密度和填充各自继承，局部只切换一项时不覆盖另一项。
-  static bool isCompact(
-    BuildContext context,
-    Map<Object, Object>? vars,
-    M2InputThemeData? themeData, {
-    bool fallback = false,
-  }) =>
-      themeData?.compact ??
-      (vars?[M2InputThemeData] as M2InputThemeData?)?.compact ??
-      Div.of(context).getVar<M2InputThemeData>(M2InputThemeData)?.compact ??
-      fallback;
 
   /// 给正文留出可编辑宽度；极窄时正文和每个操作至少平分可用空间。
   /// 传 reserve: 0 表示已排除正文的独立操作区。
@@ -72,18 +57,19 @@ class InputAppearance {
       (FormItem.maybeOf(context)?.error ?? validationError)?.isNotEmpty == true;
 
   /// 提示和超限计数落在字段外，按所在卡面计算。只校正品牌默认暗色，保留宿主语义色。
-  static Color errorInk(StyleContext vars, {Color? background}) {
+  static Color errorInk(BuildContext context, {Color? background}) {
+    final vars = Div.of(context);
     final error = vars.error;
-    if (!vars.isDark || error != const M2Components().style.onDark!.vars?[ThemeType.error]) return error;
+    if (!vars.isDark || error != ComponentProvider.of(context).style.onDark?.vars?[ThemeType.error]) return error;
     final bg = background == null ? vars.currentBgColor : Color.alphaBlend(background, vars.currentBgColor);
     return M2Contrast.readableInk(error, bg);
   }
 
   /// 解析主题和局部样式；错误只改变描边，不在输入框内创建第二份错误提示。
-  static InputAppearance resolve(
+  static InputThemeData resolve(
     BuildContext context, {
     Style? style,
-    M2InputThemeData? themeData,
+    InputThemeData? themeData,
     bool error = false,
     bool disabled = false,
     bool singleLine = true,
@@ -91,10 +77,10 @@ class InputAppearance {
     int? rows,
   }) {
     final vars = Div.of(context);
+    final theme = vars.getVar<InputThemeData>(Tokens.input)?.merge(themeData) ?? themeData;
+    style = theme?.style?.merge(style) ?? style;
     final local = style?.resolveEnvironment(context);
-    final localTheme = local?.vars?[M2InputThemeData] as M2InputThemeData?;
-    final filled =
-        themeData?.filled ?? localTheme?.filled ?? vars.getVar<M2InputThemeData>(M2InputThemeData)?.filled ?? false;
+    final filled = theme?.filled ?? false;
     final ink = local?.color ?? vars.currentColor;
     final muted = ink.withValues(alpha: .38);
     // 静息和聚焦共用一条中心线；只增减线宽，不让描边在过渡中向正文移动。
@@ -134,8 +120,8 @@ class InputAppearance {
       border: line(ink.withValues(alpha: .12)),
       cursor: SystemMouseCursors.forbidden,
     );
-    final buttons = vars.getVar<ButtonThemeData>(Tokens.button)!.merge(local?.vars?[Tokens.button] as ButtonThemeData?);
-    final compact = isCompact(context, local?.vars, themeData, fallback: compactByDefault);
+    final buttons = vars.getVar<ButtonThemeData>(Tokens.button)!;
+    final compact = theme?.compact ?? compactByDefault;
     final height = compact ? buttons.height! : buttons.blockHeight!;
     final fontSize = compact ? buttons.fontSize! : 16.0;
     final leading = compact ? 20 / 14 : 1.5;
@@ -184,11 +170,11 @@ class InputAppearance {
         .fields({.border, .bgColor}, .new(milliseconds: 150)),
       ],
     ).merge(feedback).merge(disabled ? inactive : null).merge(style);
-    return InputAppearance._(
+    return .new(
       compact: compact,
-      field: field,
-      placeholder: Style(color: hint),
-      caret: CaretStyle(color: active),
+      style: field,
+      placeholderStyle: Style(color: hint).merge(theme?.placeholderStyle),
+      caretStyle: CaretStyle(color: active).merge(theme?.caretStyle),
     );
   }
 }

@@ -22,12 +22,12 @@ void main() {
     MediaQuery(
       data: const MediaQueryData(size: Size(320, 760), textScaler: TextScaler.linear(1.5)),
       child: Div(
-        style: Style(width: 284, bgColor: base, vars: {Tokens.currentBgColor: base, ThemeType.error: ?token}),
+        style: .new(width: 284, bgColor: base, vars: {Tokens.currentBgColor: base, ThemeType.error: ?token}),
         child: M2Card(
           variant: .flat,
-          style: const Style(bgColor: card),
+          style: const .new(bgColor: card),
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const .all(12),
             child: Column(
               mainAxisSize: .min,
               crossAxisAlignment: .stretch,
@@ -41,7 +41,7 @@ void main() {
                   child: M2Input(
                     style: style,
                     placeholder: '选填',
-                    themeData: M2InputThemeData(filled: filled),
+                    themeData: .new(filled: filled),
                   ),
                 ),
                 Div(child: '备用邮箱'),
@@ -60,23 +60,23 @@ void main() {
       await tester.pumpWidget(
         M2TestHost.build(
           Div(
-            style: Style(bgColor: surface, color: const Color(0xff232137), vars: {Tokens.currentBgColor: surface}),
+            style: .new(bgColor: surface, color: const .new(0xff232137), vars: {Tokens.currentBgColor: surface}),
             child: const M2Input(placeholder: '输入项目名称'),
           ),
         ),
       );
       final context = tester.element(find.byType(M2Input));
       for (final filled in [false, true]) {
-        final appearance = InputAppearance.resolve(context, themeData: M2InputThemeData(filled: filled));
-        final field = appearance.field;
+        final appearance = InputAppearance.resolve(context, themeData: .new(filled: filled));
+        final field = appearance.style!;
         for (final state in [field, field.onHover!, field.onFocusWithin!]) {
           final bg = Color.alphaBlend(state.bgColor ?? field.bgColor!, surface);
-          expect(contrast(appearance.placeholder.color!, bg), greaterThanOrEqualTo(4.5));
+          expect(contrast(appearance.placeholderStyle!.color!, bg), greaterThanOrEqualTo(4.5));
           expect(contrast(state.border!.borderBottom.borderColor!, bg), greaterThanOrEqualTo(3));
         }
       }
       final disabled = InputAppearance.resolve(context, disabled: true);
-      expect(disabled.placeholder.color!.a, closeTo(.38, .001));
+      expect(disabled.placeholderStyle!.color!.a, closeTo(.38, .001));
     }
   });
 
@@ -88,10 +88,10 @@ void main() {
       final next = tester.getTopLeft(text('备用邮箱'));
       final context = tester.element(frame);
       expect(Div.of(context).currentBgColor, surface);
-      final appearance = InputAppearance.resolve(context, themeData: M2InputThemeData(filled: filled));
-      final field = appearance.field;
+      final appearance = InputAppearance.resolve(context, themeData: .new(filled: filled));
+      final field = appearance.style!;
       final background = Color.alphaBlend(field.bgColor!, surface);
-      expect(contrast(appearance.placeholder.color!, background), greaterThanOrEqualTo(4.5));
+      expect(contrast(appearance.placeholderStyle!.color!, background), greaterThanOrEqualTo(4.5));
       expect(contrast(field.border!.borderBottom.borderColor!, background), greaterThanOrEqualTo(3));
       expect(contrast(field.onFocus!.border!.borderBottom.borderColor!, background), greaterThanOrEqualTo(3));
       await tester.pumpWidget(page(filled: filled, error: '请填写邮箱'));
@@ -121,8 +121,8 @@ void main() {
     await tester.pumpWidget(
       page(
         error: message,
-        errorStyle: const Style(color: custom),
-        style: Style(border: Border.all(borderColor: custom)),
+        errorStyle: const .new(color: custom),
+        style: .new(border: .all(borderColor: custom)),
       ),
     );
     await tester.pumpAndSettle();

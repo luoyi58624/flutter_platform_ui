@@ -102,7 +102,7 @@ class _RadioState extends ToggleState<Radio> {
   Widget build(BuildContext context) {
     final item = buildToggle(
       focusNode: _focusNode(),
-      style: widget.style,
+      style: StyleContext(context).getStyle(Tokens.radio, widget.style),
       disabled: widget.disabled,
       semantics: Semantics(
         mergeDescendants: true,

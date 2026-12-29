@@ -5,24 +5,6 @@ import '../../commons/contrast.dart';
 import '../../commons/ripple.dart';
 import '../feedback/tooltip.dart';
 
-/// 树的共享缩进和行外观；不持有节点或选择状态。
-@immutable
-class M2TreeThemeData {
-  const M2TreeThemeData({this.indent, this.rowStyle})
-    : assert(indent == null || indent >= 0 && indent < double.infinity);
-
-  /// 层级缩进，默认 20。
-  final double? indent;
-
-  /// 覆盖默认行文字与交互状态样式。
-  final Style? rowStyle;
-
-  /// 按字段合并，行样式逐属性覆盖。
-  M2TreeThemeData merge(M2TreeThemeData? other) => other == null
-      ? this
-      : M2TreeThemeData(indent: other.indent ?? indent, rowStyle: rowStyle?.merge(other.rowStyle) ?? other.rowStyle);
-}
-
 /// Material 2 树。默认整行激活分支，控制器、虚拟化和键盘沿用基础 Tree。
 /// 省略的默认字符串标签在鼠标悬停或键盘定位半秒后展示原文；自定义行自行处理。
 class const M2Tree({
@@ -44,7 +26,7 @@ class const M2Tree({
   final bool expandOnTap = true,
 
   /// 共享主题之后的局部外观。
-  final M2TreeThemeData? themeData,
+  final TreeThemeData? themeData,
 
   /// 在完整 M2 预设上 copyWith，修改视口、行高或溢出策略而不丢失其他默认值。
   final TreeStyle Function(TreeStyle defaults)? styleBuilder,
@@ -72,7 +54,7 @@ class const M2Tree({
       // 锚点是单行文字；默认行上下各 12，再留 4 的提示间距。
       spacing: 16,
       // 密集列表上用实色隔开下层文件名。已设置的提示主题仍由 M2Tooltip 解析。
-      style: Div.of(context).getVar<Style>(M2Tooltip) == null
+      style: Div.of(context).getVar<TooltipThemeData>(Tokens.tooltip)?.style == null
           ? const .new(bgColor: .new(0xff616161), maxWidth: 336)
           : null,
       message: label,
@@ -81,9 +63,9 @@ class const M2Tree({
   );
 
   /// 在已有配色作用域内解析 M2 外观，供基础树或其他组合复用。
-  static TreeStyle styleFor(BuildContext context, {double? height, M2TreeThemeData? themeData}) {
+  static TreeStyle styleFor(BuildContext context, {double? height, TreeThemeData? themeData}) {
     final vars = Div.of(context);
-    final theme = (vars.getVar<M2TreeThemeData>(M2TreeThemeData) ?? const M2TreeThemeData()).merge(themeData);
+    final theme = (vars.getVar<TreeThemeData>(Tokens.tree) ?? const TreeThemeData()).merge(themeData);
     final scaler = MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling;
     final ink = vars.currentColor;
     final accent = vars.primary;
@@ -99,13 +81,13 @@ class const M2Tree({
       labelReserve: scaler.scale(16) * 6,
       rowPadding: EdgeInsetsDirectional.only(start: 8, end: 16),
       // 整棵树只有一个键盘落点。不要给每个节点挂 onFocusVisible，避免 Tab 依次停在所有可见行。
-      tree: Style(
+      tree: .new(
         fontSize: 16,
         lineHeight: 1.5,
         iconSize: 24,
         iconColor: ink.withValues(alpha: .60),
         borderRadius: .circular(6),
-        onFocusVisible: Style(outline: Outline(outlineWidth: 2, outlineColor: selected)),
+        onFocusVisible: .new(outline: .new(outlineWidth: 2, outlineColor: selected)),
       ),
       row: Style(
         color: ink,
@@ -113,7 +95,7 @@ class const M2Tree({
         textOverflow: .ellipsis,
         cursor: SystemMouseCursors.click,
         borderRadius: .circular(6),
-        onDisabled: Style(color: muted, iconColor: muted, opacity: 1, cursor: SystemMouseCursors.forbidden),
+        onDisabled: .new(color: muted, iconColor: muted, opacity: 1, cursor: SystemMouseCursors.forbidden),
         onSelected: Style(
           color: selected,
           iconColor: selected,
@@ -127,8 +109,8 @@ class const M2Tree({
         iconSize: 20,
         color: ink.withValues(alpha: .60),
         borderRadius: .circular(20),
-        onSelected: Style(color: selected),
-        onDisabled: Style(color: muted),
+        onSelected: .new(color: selected),
+        onDisabled: .new(color: muted),
       ).merge(M2RippleExt.feedback(ink, hoverOpacity: .06, pressOpacity: .12)),
     );
   }

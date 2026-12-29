@@ -27,7 +27,7 @@ void main() {
                 precision: 2,
                 max: .4,
                 unit: 'kg',
-                themeData: const M2InputThemeData(compact: true),
+                themeData: const .new(compact: true),
                 onChanged: changes.add,
               ),
             ),
@@ -205,7 +205,7 @@ void main() {
     await tester.pumpWidget(
       M2TestHost.build(
         Div(
-          style: Style(vars: {M2InputThemeData: M2InputThemeData(filled: true)}),
+          style: .new(vars: {Tokens.input: InputThemeData(filled: true)}),
           child: M2Form(
             key: form,
             model: data,
@@ -214,12 +214,7 @@ void main() {
             },
             child: M2FormItem(
               prop: 'amount',
-              child: M2InputNumber(
-                key: key,
-                focusNode: focus,
-                precision: 2,
-                themeData: M2InputThemeData(filled: false),
-              ),
+              child: M2InputNumber(key: key, focusNode: focus, precision: 2, themeData: .new(filled: false)),
             ),
           ),
         ),

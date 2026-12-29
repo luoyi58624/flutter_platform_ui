@@ -5,7 +5,7 @@ import 'package:material2_ui/material2_ui.dart';
 import 'support/ripple_frame.dart';
 
 void main() {
-  const hostStyle = Style(bgColor: Color(0xffeeeeee));
+  const hostStyle = Style(bgColor: .new(0xffeeeeee));
   final scene = RippleFrame.host;
   final snapshot = RippleFrame.capture;
 
@@ -49,7 +49,7 @@ void main() {
       scene(
         const M2Switch(
           style: hostStyle,
-          themeData: M2SwitchThemeData(thumbStyle: Style(boxShadow: [])),
+          themeData: .new(thumbStyle: .new(boxShadow: [])),
         ),
       ),
     );

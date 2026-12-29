@@ -13,7 +13,7 @@ class const _DrawerPanel({
     final resolved = Style(
       width: side ? null : '100%',
       height: side ? '100%' : null,
-    ).merge(style).resolveEnvironment(context);
+    ).merge(StyleContext(context).getStyle(Tokens.drawer, style)).resolveEnvironment(context);
     final bg = resolved.bgColor;
     // 无底色也需要拦截面板内的点击，不能让空白区域触发路由遮罩。
     final panel = Div(

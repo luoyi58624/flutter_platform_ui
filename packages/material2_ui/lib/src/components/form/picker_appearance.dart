@@ -1,9 +1,12 @@
 import 'dart:math' as math;
 
 import 'package:material2_ui/src/core.dart';
-import 'package:core_widgets/base_widgets.dart' show PickerFieldState;
+import 'package:core_widgets/base_widgets.dart' show PickerField, PickerFieldState, PickerSession;
+import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 
 import '../../commons/contrast.dart';
+import '../feedback/dialog.dart';
+import '../feedback/dialog_confirm.dart';
 import 'input_appearance.dart';
 
 /// 日期和时间选择器共用的外观，焦点/键盘/语义由基础字段建立。
@@ -19,12 +22,58 @@ abstract final class PickerAppearance {
   static Color onColor(StyleContext vars, Color surface) =>
       M2Contrast.prefersBlack(surface.computeLuminance()) ? vars.black : vars.white;
 
+  /// 日期与时间共用确认栏、路由与滚动区；横屏放得下时才把日期标题移到侧边。
+  static Future<bool> show<T extends Object>(
+    BuildContext context,
+    PickerField<T> field,
+    PickerSession<T> session, {
+    Widget Function(BuildContext, T)? sideHeader,
+  }) async {
+    final labels = Localizations.of<MaterialLocalizations>(context, MaterialLocalizations);
+    final zh = Localizations.maybeLocaleOf(context)?.languageCode == 'zh';
+    final body = Scroll(
+      primary: false,
+      builder: (_, viewport) => LayoutBuilder(
+        builder: (context, box) {
+          final layout = PickerViewport(box, child: viewport);
+          if (sideHeader == null) return layout;
+          return Row(
+            children: [
+              if (layout.side)
+                SizedBox(
+                  width: (box.maxWidth - 304).clamp(0.0, 152.0),
+                  height: box.maxHeight.clamp(0.0, 340.0),
+                  child: session.build(sideHeader),
+                ),
+              Expanded(child: layout),
+            ],
+          );
+        },
+      ),
+      children: [session.build((context, _) => field.buildPanel(context, session))],
+    );
+    return await M2Dialog.show<bool>(
+          context,
+          builder: (context) {
+            final size = MediaQuery.sizeOf(context);
+            final wide = sideHeader != null && size.width > size.height && size.height < 520;
+            return M2DialogConfirm(
+              style: .new(maxWidth: wide ? 480 : 328),
+              cancelText: labels?.cancelButtonLabel ?? (zh ? '取消' : 'CANCEL'),
+              confirmText: labels?.okButtonLabel ?? (zh ? '确定' : 'OK'),
+              child: body,
+            );
+          },
+        ) ==
+        true;
+  }
+
   static Widget build<T extends Object>(
     BuildContext context,
     PickerFieldState<T> state, {
     required Object icon,
     Style? style,
-    M2InputThemeData? themeData,
+    InputThemeData? themeData,
     bool error = false,
   }) {
     final appearance = InputAppearance.resolve(
@@ -35,22 +84,23 @@ abstract final class PickerAppearance {
       disabled: state.widget.disabled || !state.hasCandidates,
     );
     final scaler = MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling;
-    final minHeight = appearance.field.minHeight;
-    final size = scaler.scale(appearance.field.fontSize ?? 16);
+    final field = appearance.style!;
+    final minHeight = field.minHeight;
+    final size = scaler.scale(field.fontSize ?? 16);
     final height = math.max(
       minHeight is num ? minHeight.toDouble() : 44,
-      scaler.scale((appearance.field.fontSize ?? 16) * (appearance.field.lineHeight ?? 1.5)) + 20,
+      scaler.scale((field.fontSize ?? 16) * (field.lineHeight ?? 1.5)) + 20,
     );
     final label = Div(
       style: const Style(
         maxLines: 1,
         textOverflow: .ellipsis,
-      ).merge(state.value == null ? appearance.placeholder : null),
+      ).merge(state.value == null ? appearance.placeholderStyle : null),
       child: state.displayText,
     );
     return state.buildTrigger(
       context,
-      style: appearance.field.copyWith(width: 200, height: null, minHeight: height).merge(style),
+      style: field.copyWith(width: 200, height: null, minHeight: height).merge(style),
       child: ExcludeSemantics(
         child: Row(
           spacing: 8,
@@ -67,7 +117,7 @@ abstract final class PickerAppearance {
                         child: Div(
                           style: .new(
                             // 数字自身是 LTR，默认由外层按字段方向定位；指定 textAlign 时仍交给文本布局。
-                            minWidth: appearance.field.textAlign == null ? 0 : box.maxWidth,
+                            minWidth: field.textAlign == null ? 0 : box.maxWidth,
                             maxWidth: box.maxWidth * size / 14,
                           ),
                           child: label,
@@ -81,4 +131,12 @@ abstract final class PickerAppearance {
       ),
     );
   }
+}
+
+/// 滚动内容本身高度无界，使用扣除键盘与操作区后的可见尺寸。
+class const PickerViewport(final BoxConstraints box, {super.key, required super.child}) extends InheritedWidget {
+  bool get side => box.maxWidth >= 416 && box.maxHeight < 440;
+
+  @override
+  bool updateShouldNotify(PickerViewport oldWidget) => box != oldWidget.box;
 }

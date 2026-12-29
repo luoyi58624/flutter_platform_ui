@@ -7,6 +7,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/foundation.dart';
 import 'package:core_widgets/style.dart';
 import 'package:core_widgets/widgets.dart';
+import 'package:el_annotation/el_annotation.dart' show ElMergeModel;
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, listEquals;
 import 'package:flutter/gestures.dart' show PointerDeviceKind, kPrimaryButton;
 import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
@@ -18,6 +19,53 @@ import '../form/index.dart' show FormModelValueMixin;
 part 'interaction.dart';
 part 'layout.dart';
 part 'scale.dart';
+
+/// [Tokens.slider]：单值、区间滑块共用的尺寸与吸附动效。
+@immutable
+class const SliderThemeData({
+  /// 交互区样式。
+  final Style? style,
+
+  /// 组装轨道、填充、刻度和端点的样式，不参与数值与事件处理。
+  final SliderBuilder? builder,
+
+  /// 激活色。
+  final Color? color,
+
+  /// 圆形滑块用短边作为直径。
+  final Size? thumbSize,
+
+  /// 交互区的最小厚度。
+  final double? height,
+
+  /// 轨道厚度。
+  final double? trackHeight,
+
+  /// 定位和松手吸附的时间。
+  final Duration? settleDuration,
+
+  /// 吸附曲线。
+  final Curve? settleCurve,
+}) implements ElMergeModel<SliderThemeData> {
+  this
+    : assert(height == null || height >= 0 && height < double.infinity),
+      assert(trackHeight == null || trackHeight >= 0 && trackHeight < double.infinity),
+      assert(settleDuration == null || settleDuration >= Duration.zero);
+
+  @override
+  SliderThemeData merge(SliderThemeData? other) => other == null
+      ? this
+      : .new(
+          style: style?.merge(other.style) ?? other.style,
+          builder: other.builder ?? builder,
+          color: other.color ?? color,
+          thumbSize: other.thumbSize ?? thumbSize,
+          height: other.height ?? height,
+          trackHeight: other.trackHeight ?? trackHeight,
+          settleDuration: other.settleDuration ?? settleDuration,
+          settleCurve: other.settleCurve ?? settleCurve,
+        );
+}
 
 /// 数值浮层的显示方式。
 enum SliderValueLabelDisplay { off, auto, on }
@@ -43,6 +91,8 @@ class Slider<D> extends ModelValue<D> {
     this.disabled = false,
     this.focusNode,
     this.builder,
+    this.style,
+    this.themeData,
     this.onChangeStart,
     this.onChangeEnd,
     this.marks = false,
@@ -73,6 +123,8 @@ class Slider<D> extends ModelValue<D> {
     this.disabled = false,
     this.focusNode,
     this.builder,
+    this.style,
+    this.themeData,
     this.onChangeStart,
     this.onChangeEnd,
     this.marks = false,
@@ -92,6 +144,12 @@ class Slider<D> extends ModelValue<D> {
 
   // 保留 const 构造和 double/List<double> 的参数上下文；在读取时转换到模型类型。
   final Object? _declaredValue;
+
+  /// 交互区实例样式，最后合并。
+  final Style? style;
+
+  /// 局部尺寸和动效，优先于 [Tokens.slider]。
+  final SliderThemeData? themeData;
 
   /// 构建轨道、滑块和数值浮层。
   final SliderBuilder? builder;
@@ -328,6 +386,24 @@ class SliderState<D> extends State<Slider<D>>
   bool _tapping = false, _focusVisible = false;
 
   late SliderStyle _skin;
+
+  /// 当前样式构建器可直接使用的合并结果。
+  SliderThemeData get theme => _theme;
+  late SliderThemeData _theme;
+
+  SliderStyle _defaultStyle() {
+    const base = SliderStyle();
+    return .new(
+      style: theme.style,
+      minHeight: theme.height ?? base.minHeight,
+      trackHeight: theme.trackHeight ?? base.trackHeight,
+      thumbSize: theme.thumbSize?.shortestSide ?? base.thumbSize,
+      settleDuration: theme.settleDuration ?? base.settleDuration,
+      settleCurve: theme.settleCurve ?? base.settleCurve,
+      fill: theme.color == null ? null : Div(style: .new(bgColor: theme.color)),
+    );
+  }
+
   bool _desktop = false, _rtl = false;
 
   // 指针按下但拖动手势还未胜出时，仅高亮命中的端点。
@@ -479,13 +555,14 @@ class SliderState<D> extends State<Slider<D>>
 
   @override
   Widget build(BuildContext context) {
-    final builder = widget.builder;
-    _skin = builder?.call(context, this) ?? const SliderStyle();
+    final shared = StyleContext(context).getVar<SliderThemeData>(Tokens.slider);
+    _theme = shared?.merge(widget.themeData) ?? widget.themeData ?? const .new();
+    _skin = (widget.builder ?? theme.builder)?.call(context, this) ?? _defaultStyle();
     final single = !widget.isRange;
     Widget host = Div(
       disabled: disabled,
       focusNode: single ? _focusNode : null,
-      style: Style(width: _vertical ? null : '100%', userSelect: .none).merge(_skin.style),
+      style: Style(width: _vertical ? null : '100%', userSelect: .none).merge(_skin.style).merge(widget.style),
       event: _events(single),
       semantics: single ? Semantics(container: true, properties: _semantics(0)) : null,
       child: LayoutBuilder(builder: _layout),

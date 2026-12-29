@@ -1,7 +1,6 @@
 import 'dart:ui' show SemanticsRole;
 
 import 'package:material2_ui/src/core.dart';
-import 'package:core_widgets/base_widgets.dart' show Tabs;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material2_ui/material2_ui.dart';
@@ -66,7 +65,7 @@ void main() {
           width: 360,
           child: M2Tabs<int>(
             tabs: tabs,
-            tabStyle: const Style(onTap: Style(bgColor: custom)),
+            tabStyle: const .new(onTap: .new(bgColor: custom)),
           ),
         ),
       ),
@@ -80,12 +79,12 @@ void main() {
         M2TestHost.build(
           SizedBox(
             width: 360,
-            child: M2Tabs<int>(tabs: tabs, tabStyle: Style(fontSize: 16)),
+            child: M2Tabs<int>(tabs: tabs, tabStyle: .new(fontSize: 16)),
           ),
           brightness: dark ? .dark : .light,
         ),
       );
-      final vars = Div.of(tester.element(find.byType(Tabs<int>)));
+      final vars = Div.of(tester.element(find.byType(M2Tabs<int>)));
       final inactive = tester.widget<Div>(row('B')).style!;
       expect(inactive.color, vars.currentColor.withValues(alpha: .60));
       expect(inactive.fontSize, 16);

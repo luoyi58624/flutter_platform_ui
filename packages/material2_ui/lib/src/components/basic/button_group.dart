@@ -4,7 +4,6 @@ import 'package:core_widgets/base_widgets.dart'
 
 import '../../commons/ripple.dart';
 import 'button.dart';
-import 'icon_button.dart';
 
 /// Material 2 连续按钮组。模型、数量限制、键盘和焦点完全复用基础组。
 ///
@@ -82,22 +81,12 @@ class M2ButtonGroup<T> extends ButtonGroup<T> {
     // 组裁剪只能限制波纹，不能把直线变成弧线。每个外角由同时拥有两条外边的项绘制。
     final radius = state.groupStyle?.borderRadius?.resolve(direction) ?? BorderRadius.zero;
     return Style(
-      minWidth: block
-          ? 0
-          : compact
-          ? 48
-          : 64,
-      padding: .symmetric(
-        horizontal: compact
-            ? 0
-            : block
-            ? 4
-            : 16,
-      ),
+      minWidth: block ? 0 : (compact ? 48 : 64),
+      padding: .symmetric(horizontal: compact ? 0 : (block ? 4 : 16)),
       fontWeight: .w500,
       iconSize:
           theme.iconSize ??
-          (compact ? vars.getVar<Style>(M2IconButton)?.resolveEnvironment(context).iconSize ?? 24 : 16),
+          (compact ? vars.getStyle(Tokens.iconButton)?.resolveEnvironment(context).iconSize ?? 24 : 16),
       // 大字自然换行，继承居中而不裁去操作名称。
       textAlign: .center,
       userSelect: .none,
@@ -107,20 +96,20 @@ class M2ButtonGroup<T> extends ButtonGroup<T> {
       iconColor: ink,
       vars: {Tokens.currentColor: ink},
       bgColor: state.selected ? vars.primary.withValues(alpha: .08) : Color(0x00000000),
-      borderRadius: BorderRadius.only(
+      borderRadius: .only(
         topLeft: top && left ? radius.topLeft : Radius.zero,
         topRight: top && right ? radius.topRight : Radius.zero,
         bottomLeft: bottom && left ? radius.bottomLeft : Radius.zero,
         bottomRight: bottom && right ? radius.bottomRight : Radius.zero,
       ),
-      border: Border.only(
+      border: .only(
         borderTop: top ? side : .none,
         borderBottom: bottom ? side : .none,
         borderLeft: left ? side : .none,
         borderRight: right ? side : .none,
       ),
-      onFocusVisible: Style(outline: Outline(outlineColor: ink, outlineWidth: 2, outlineOffset: -3)),
-      onDisabled: Style(
+      onFocusVisible: .new(outline: .new(outlineColor: ink, outlineWidth: 2, outlineOffset: -3)),
+      onDisabled: .new(
         opacity: 1,
         cursor: SystemMouseCursors.forbidden,
         color: disabledColor,

@@ -22,9 +22,9 @@ void main() {
         itemBuilder: M2MenuItem.decorate,
         itemStyleBuilder: M2MenuItem.styleFor,
         style: MenuStyle(
-          style: Style(width: 224, padding: .symmetric(vertical: 8)),
-          itemStyle: Style(),
-          leadingStyle: Style(width: 24),
+          style: .new(width: 224, padding: .symmetric(vertical: 8)),
+          itemStyle: .new(),
+          leadingStyle: .new(width: 24),
           selectedIcon: Icons.check,
           leadingGap: 12,
         ),
@@ -87,19 +87,10 @@ void main() {
   testWidgets('主题逐槽合并、单项覆盖优先，RTL 勾选前缀仍与标题共用行', (tester) async {
     await tester.pumpWidget(
       host(
-        [
-          M2MenuItem(
-            title: '自定义',
-            selected: true,
-            style: Style(
-              minHeight: 60,
-              vars: {M2MenuItemThemeData: M2MenuItemThemeData(itemStyle: Style(fontSize: 18))},
-            ),
-          ),
-        ],
+        [M2MenuItem(title: '自定义', selected: true, style: .new(minHeight: 60, fontSize: 18))],
         direction: .rtl,
-        style: Style(
-          vars: {M2MenuItemThemeData: M2MenuItemThemeData(itemStyle: Style(padding: .symmetric(horizontal: 20)))},
+        style: .new(
+          vars: {Tokens.menu: MenuStyle(itemStyle: .new(padding: .symmetric(horizontal: 20)))},
         ),
       ),
     );

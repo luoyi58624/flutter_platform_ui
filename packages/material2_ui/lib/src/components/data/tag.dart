@@ -6,26 +6,6 @@ import 'package:material_ui/material_ui.dart' show Icons, MaterialLocalizations;
 import '../../commons/contrast.dart';
 import '../../commons/ripple.dart';
 
-/// 标签卡面和删除按钮的共享外观，不影响基础分组和值绑定。
-@immutable
-class M2TagThemeData {
-  const M2TagThemeData({this.style, this.closeStyle});
-
-  /// 卡面的尺寸、颜色、内边距和状态样式。
-  final Style? style;
-
-  /// 独立删除按钮的样式。
-  final Style? closeStyle;
-
-  /// 按字段合并，卡面与删除按钮分别保留未覆盖的属性。
-  M2TagThemeData merge(M2TagThemeData? other) => other == null
-      ? this
-      : M2TagThemeData(
-          style: style?.merge(other.style) ?? other.style,
-          closeStyle: closeStyle?.merge(other.closeStyle) ?? other.closeStyle,
-        );
-}
-
 /// Material 2 Chip。分组、关闭、表单和键盘行为继承基础 [Tag]。
 /// 可直接放进 `M2TagGroup` 或 `M2TagGroup.closable`，不额外建立选择模型。
 class M2Tag extends Tag {
@@ -72,8 +52,8 @@ class M2Tag extends Tag {
   /// 默认浅底；flat 实心，outline 描边，text 无底色。
   final ComponentVariant variant;
 
-  /// 局部主题，优先于祖先 M2TagThemeData 变量。
-  final M2TagThemeData? themeData;
+  /// 局部主题，优先于 [Tokens.tag]。
+  final TagThemeData? themeData;
 
   /// 删除按钮读屏名称，默认在本地化操作名后附带文字标签。
   final String? closeSemanticLabel;
@@ -87,18 +67,13 @@ class M2Tag extends Tag {
 }
 
 /// 48 像素热区转发按压到 32 像素视觉盒；波纹随选中标记导致的宽度变化重新布局。
-class _TagBody extends HookWidget {
-  const _TagBody({required this.state, required this.tag});
-
-  final TagState state;
-  final M2Tag tag;
-
+class const _TagBody({required final TagState state, required final M2Tag tag}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final ripple = useMemoized(() => state.interactive ? M2RippleController() : null, [state.interactive]);
     useEffect(() => ripple?.dispose, [ripple]);
     final vars = Div.of(context);
-    final config = (vars.getVar<M2TagThemeData>(M2TagThemeData) ?? M2TagThemeData()).merge(tag.themeData);
+    final config = (vars.getVar<TagThemeData>(Tokens.tag) ?? TagThemeData()).merge(tag.themeData);
     final local = (config.style?.merge(tag.style) ?? tag.style)?.resolveEnvironment(
       context,
       selected: state.selected,
@@ -190,7 +165,7 @@ class _TagBody extends HookWidget {
     }
     final item = state.buildItem(
       context,
-      style: Style(
+      style: .new(
         minHeight: state.interactive || state.closable ? hitHeight : null,
         widthFactor: 1,
         heightFactor: 1,
@@ -201,11 +176,9 @@ class _TagBody extends HookWidget {
             : state.interactive
             ? SystemMouseCursors.click
             : null,
-        onDisabled: Style(opacity: .38),
+        onDisabled: .new(opacity: .38),
         onFocusVisible: state.interactive
-            ? Style(
-                outline: Outline(outlineWidth: 2, outlineColor: M2Contrast.readableInk(accent, backdrop, minimum: 3)),
-              )
+            ? Style(outline: .new(outlineWidth: 2, outlineColor: M2Contrast.readableInk(accent, backdrop, minimum: 3)))
             : null,
       ),
       child: body,
@@ -228,7 +201,7 @@ class _TagBody extends HookWidget {
         iconSize: 18,
         iconColor: icon,
         borderRadius: .circular(24),
-        onDisabled: Style(opacity: state.disabled ? 1 : .38, cursor: SystemMouseCursors.forbidden),
+        onDisabled: .new(opacity: state.disabled ? 1 : .38, cursor: SystemMouseCursors.forbidden),
       ).merge(style),
       itemBuilder: (button) => state.closeDisabled
           ? button
@@ -241,7 +214,7 @@ class _TagBody extends HookWidget {
                 final flags = Div.of(context);
                 final focus = flags.hasFocusVisible;
                 return Div(
-                  style: Style(
+                  style: .new(
                     width: 32,
                     height: 32,
                     alignment: .center,

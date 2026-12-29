@@ -46,18 +46,15 @@ void main() {
     addTearDown(focus.dispose);
     Widget scene(bool dark, Object? heading) => M2TestHost.build(
       Div(
-        style: Style(
-          vars: {
-            M2GroupBoxThemeData: M2GroupBoxThemeData(titleStyle: Style(fontSize: 18), dividerColor: Color(0xff123456)),
-          },
+        style: .new(
+          vars: {Tokens.groupBox: GroupBoxThemeData(titleStyle: .new(fontSize: 18), dividerColor: Color(0xff123456))},
         ),
         child: SizedBox(
           width: 260,
           child: M2GroupBox(
             title: heading,
-            themeData: M2GroupBoxThemeData(
-              titleStyle: Style(fontWeight: .w700),
-              titlePadding: .all(10),
+            themeData: .new(
+              titleStyle: .new(fontWeight: .w700, padding: .all(10)),
             ),
             child: M2Input(key: input, focusNode: focus, value: '原值'),
           ),
@@ -75,7 +72,7 @@ void main() {
       (header.style!.fontSize, header.style!.fontWeight, header.style!.padding),
       (18, FontWeight.w700, EdgeInsets.all(10)),
     );
-    expect(tester.renderObject<RenderCustomPaint>(painter()), paints..rect(color: Color(0xff123456)));
+    expect(tester.renderObject<RenderCustomPaint>(painter()), paints..rect(color: .new(0xff123456)));
     await tester.pumpWidget(scene(true, null));
     expect(input.currentState, same(state));
     expect(state.text, '原值编辑');

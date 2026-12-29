@@ -101,14 +101,13 @@ void main() {
   testWidgets('局部主题跨路由保留，半透明面板传递合成底色，零海拔明确清除投影', (tester) async {
     final context = await mount(
       tester,
-      style: Style(vars: {M2DrawerThemeData: M2DrawerThemeData(bgColor: Color(0xff123456))}),
+      style: .new(vars: {Tokens.drawer: Style(bgColor: .new(0xff123456))}),
     );
     final result = M2Drawer.show<void>(
       context,
       placement: .left,
       child: panel,
-      style: Style(width: '50%', bgColor: Color(0x80000000)),
-      themeData: M2DrawerThemeData(elevation: 0),
+      style: .new(width: '50%', bgColor: .new(0x80000000), boxShadow: []),
     );
     await tester.pumpAndSettle();
     expect(tester.getSize(sheet).width, 180);
@@ -149,7 +148,7 @@ void main() {
       context,
       placement: .down,
       nestedScrollMode: .continuous,
-      style: Style(height: 300),
+      style: .new(height: 300),
       child: KeyedSubtree(
         key: ValueKey('scroll'),
         child: Scroll(

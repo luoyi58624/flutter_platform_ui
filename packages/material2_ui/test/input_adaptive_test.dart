@@ -264,7 +264,7 @@ void main() {
         child: Directionality(
           textDirection: .rtl,
           child: Div(
-            style: const Style(vars: {M2InputThemeData: M2InputThemeData(compact: true, filled: true)}),
+            style: const .new(vars: {Tokens.input: InputThemeData(compact: true, filled: true)}),
             child: SizedBox(width: 256, child: input),
           ),
         ),
@@ -274,7 +274,7 @@ void main() {
     await tester.pumpWidget(scene(const M2Input()));
     expect(tester.getSize(editor()).height, 36);
     expect(tester.widget<Div>(editor()).style!.fontSize, 14);
-    await tester.pumpWidget(scene(const M2Input(themeData: M2InputThemeData(compact: false))));
+    await tester.pumpWidget(scene(const M2Input(themeData: .new(compact: false))));
     expect(tester.getSize(editor()).height, 44);
     expect(tester.widget<Div>(editor()).style!.border!.borderTop.borderWidth, 0);
     await tester.pumpWidget(scene(const M2Input.textarea(rows: 3), scale: 2));

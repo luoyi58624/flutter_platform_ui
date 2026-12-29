@@ -97,10 +97,16 @@ void main() {
     await tester.pumpWidget(
       M2TestHost.build(
         Div(
-          style: Style(vars: {M2MenuThemeData: M2MenuThemeData(bgColor: Color(0x80000000), rounded: 10, elevation: 0)}),
+          style: .new(
+            vars: {
+              Tokens.menu: MenuStyle(
+                style: .new(bgColor: .new(0x80000000), borderRadius: .circular(10), boxShadow: []),
+              ),
+            },
+          ),
           child: M2Menu(
             items: [M2MenuItem(title: '主题')],
-            themeData: M2MenuThemeData(rounded: 12),
+            style: .new(style: .new(borderRadius: .circular(12))),
           ),
         ),
         brightness: .dark,
@@ -282,7 +288,7 @@ void main() {
             MenuItem(title: '仅波纹'),
             MenuItem(
               title: '自定义',
-              style: const Style(onTap: Style(bgColor: custom)),
+              style: const .new(onTap: .new(bgColor: custom)),
             ),
           ],
         ),

@@ -18,16 +18,16 @@ class _NavigationIcons extends M2PlatformIcons {
 }
 
 void main() {
-  Widget page({Widget? bar, Widget? footer, Widget? body, Brightness mode = .light, M2AppBarThemeData? theme}) =>
+  Widget page({Widget? bar, Widget? footer, Widget? body, Brightness mode = .light, AppBarThemeData? theme}) =>
       MediaQuery(
-        data: const MediaQueryData(padding: EdgeInsets.only(top: 24, bottom: 20)),
+        data: const MediaQueryData(padding: .only(top: 24, bottom: 20)),
         child: Directionality(
           textDirection: .ltr,
           child: ThemeModeProvider(
             data: ThemeModeData(brightness: mode),
             child: ComponentProvider(
               components: const M2Components(),
-              style: theme == null ? null : Style(vars: {M2AppBarThemeData: theme}),
+              style: theme == null ? null : Style(vars: {Tokens.appBar: theme}),
               child: Scaffold(appBar: bar, footer: footer, body: body),
             ),
           ),
@@ -101,13 +101,13 @@ void main() {
   testWidgets('顶栏主题按字段合并，局部样式保留上层背景和标题位置', (tester) async {
     const local = M2AppBar(
       title: '浅色顶栏',
-      themeData: M2AppBarThemeData(style: Style(height: 48), elevation: 0),
+      themeData: .new(style: .new(height: 48), elevation: 0),
     );
     await tester.pumpWidget(
       page(
-        theme: const M2AppBarThemeData(
+        theme: const AppBarThemeData(
           centerTitle: true,
-          style: Style(height: 60, bgColor: Color(0xffffffff)),
+          style: .new(height: 60, bgColor: .new(0xffffffff)),
           elevation: 2,
           statusBarShadow: false,
         ),
@@ -139,7 +139,7 @@ void main() {
     final controller = GlobalKey<ScrollState>();
     Widget list() => Scroll(key: controller, children: const [SizedBox(height: 1800)]);
     const appBar = M2AppBar();
-    const theme = M2AppBarThemeData(elevation: 0, scrolledUnderElevation: 2);
+    const theme = AppBarThemeData(elevation: 0, scrolledUnderElevation: 2);
     List<Object>? shadows() =>
         tester.widget<Card>(find.descendant(of: bar, matching: find.byType(Card))).style!.boxShadow;
     await tester.pumpWidget(page(bar: appBar, theme: theme, body: list()));
@@ -192,7 +192,7 @@ void main() {
       page(
         body: Center(
           child: Div(
-            style: const Style(vars: {Tokens.removeHitPadding: true}),
+            style: const .new(vars: {Tokens.removeHitPadding: true}),
             child: button(),
           ),
         ),
@@ -212,7 +212,7 @@ void main() {
     expect(find.byType(Tooltip), findsNothing);
     await tester.pumpWidget(
       WidgetsApp(
-        color: const Color(0xffffffff),
+        color: const .new(0xffffffff),
         builder: (_, child) => ComponentProvider(components: const M2Components(), child: child!),
         pageRouteBuilder: <T>(settings, builder) =>
             PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
@@ -254,12 +254,12 @@ void main() {
     await tester.pumpWidget(
       page(
         bar: const M2AppBar(
-          themeData: M2AppBarThemeData(style: Style(height: 64, iconColor: color, iconSize: 28)),
+          themeData: .new(style: .new(height: 64, iconColor: color, iconSize: 28)),
           leading: M2IconButton(icon: glyph),
           actions: [
             M2IconButton(
               icon: glyph,
-              style: Style(iconColor: custom, iconSize: 20),
+              style: .new(iconColor: custom, iconSize: 20),
             ),
           ],
         ),
@@ -353,7 +353,7 @@ void main() {
             child: MediaQuery(
               data: const MediaQueryData(textScaler: TextScaler.linear(2)),
               child: Div(
-                style: const Style(vars: {ThemeType.primary: primary}),
+                style: const .new(vars: {ThemeType.primary: primary}),
                 child: M2BottomTabBar(
                   selectedIndex: 1,
                   onChanged: (_) {},
@@ -383,7 +383,7 @@ void main() {
     final changes = <int>[];
     await tester.pumpWidget(
       WidgetsApp(
-        color: const Color(0xffffffff),
+        color: const .new(0xffffffff),
         pageRouteBuilder: <T>(settings, builder) =>
             PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
         home: page(

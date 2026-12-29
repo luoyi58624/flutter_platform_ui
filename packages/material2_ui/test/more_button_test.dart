@@ -11,7 +11,7 @@ import 'support/host.dart';
 
 void main() {
   Widget host(Widget child, {TextDirection direction = .ltr}) => WidgetsApp(
-    color: const Color(0xffffffff),
+    color: const .new(0xffffffff),
     pageRouteBuilder: <T>(settings, builder) =>
         PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
     home: Directionality(
@@ -177,7 +177,7 @@ void main() {
         M2TestHost.build(
           Div(
             style: .new(
-              vars: {if (width != null) M2Menu: MenuStyle(style: .new(width: width))},
+              vars: {if (width != null) Tokens.menu: MenuStyle(style: .new(width: width))},
             ),
             child: const M2MoreButton(menus: [M2MenuItem(title: title, selected: true)]),
           ),
@@ -197,13 +197,13 @@ void main() {
     for (final skin in const [
       MenuStyle(style: .new(bgColor: white)),
       MenuStyle(
-        style: .new(vars: {M2MenuThemeData: M2MenuThemeData(bgColor: white)}),
+        style: .new(onDark: .new(bgColor: white)),
       ),
     ]) {
       await t.pumpWidget(
         M2TestHost.build(
           Div(
-            style: .new(vars: {M2Menu: skin}),
+            style: .new(vars: {Tokens.menu: skin}),
             child: const M2MoreButton(menus: [M2MenuItem(title: '设置', selected: false)]),
           ),
           brightness: .dark,
@@ -298,7 +298,7 @@ void main() {
   });
 
   testWidgets('自定义触发区域不插入默认按钮，展开中途关闭时保持已展开的范围并淡出', (tester) async {
-    const target = Div(style: Style(width: 48, height: 48, bgColor: Color(0xff333333)));
+    const target = Div(style: .new(width: 48, height: 48, bgColor: .new(0xff333333)));
     await tester.pumpWidget(host(M2MoreButton(builder: (_) => panel, child: target)));
     expect(button, findsNothing);
     await tester.tap(find.byWidget(target));

@@ -8,6 +8,7 @@ abstract class _InputBase<D> extends Editable implements ModelValue<D> {
     this.modelValue,
     this.onChanged,
     super.style,
+    this.themeData,
     super.minLine,
     super.maxLine,
     super.placeholder,
@@ -31,6 +32,9 @@ abstract class _InputBase<D> extends Editable implements ModelValue<D> {
     super.onAction,
   }) : assert(value == null || modelValue == null, 'value 与 modelValue 互斥，二选一');
 
+  /// 局部外观，在 [Tokens.input] 上按字段覆盖。
+  final InputThemeData? themeData;
+
   @override
   final D? value;
 
@@ -45,6 +49,41 @@ abstract class _InputBase<D> extends Editable implements ModelValue<D> {
 abstract class _InputBaseState<W extends _InputBase<D>, D> extends EditableState<W>
     with ModelValueMixin<W, D>, FormModelValueMixin<W, D>
     implements FormEditor {
+  /// 输入框和数字框使用同一套正文、占位与光标样式。
+  @protected
+  InputThemeData? theme;
+
+  /// 数字字段在通用输入框配置之后合并自身样式。
+  @protected
+  Style? get fieldStyle => widget.style;
+
+  @override
+  Style? get style => theme?.style ?? widget.style;
+
+  @override
+  Style? get placeholderStyle => theme?.placeholderStyle?.merge(widget.placeholderStyle) ?? widget.placeholderStyle;
+
+  @override
+  CaretStyle? get caretStyle => theme?.caretStyle?.merge(widget.caretStyle) ?? widget.caretStyle;
+
+  @override
+  Widget build(BuildContext context) {
+    final shared = StyleContext(context).getVar<InputThemeData>(Tokens.input);
+    final config = shared?.merge(widget.themeData) ?? widget.themeData;
+    final local = fieldStyle;
+    return buildWithTheme(
+      context,
+      local == null ? config : (config ?? const InputThemeData()).merge(.new(style: local)),
+    );
+  }
+
+  /// 已计算好最终外观的子类直接传入，避免再读取、合并一次主题。
+  @protected
+  Widget buildWithTheme(BuildContext context, InputThemeData? resolved) {
+    theme = resolved;
+    return super.build(context);
+  }
+
   // 最近提交或从模型接收的文本。取消组字后不能把舍入过的显示值写回模型。
   late String _reported;
   bool _textDirty = false;

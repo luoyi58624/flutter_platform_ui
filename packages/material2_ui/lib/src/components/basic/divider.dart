@@ -21,7 +21,10 @@ class const M2Divider({
     thickness: thickness,
     indent: indent,
     gap: gap,
-    color: color ?? Div.of(context).currentColor.withValues(alpha: .12),
+    color:
+        color ??
+        Div.of(context).getStyle(Tokens.divider)?.bgColor ??
+        Div.of(context).currentColor.withValues(alpha: .12),
     style: style,
     child: child,
   );

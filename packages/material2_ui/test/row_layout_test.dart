@@ -192,7 +192,7 @@ void main() {
                 children: [
                   M2ListTile(title: '当前', selected: true, onTap: (_) {}),
                   M2Menu(
-                    themeData: .new(bgColor: surface),
+                    style: .new(style: .new(bgColor: surface)),
                     items: const [M2MenuItem(title: '选中', selected: true)],
                   ),
                 ],

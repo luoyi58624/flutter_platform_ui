@@ -243,7 +243,9 @@ void main() {
     await tester.pumpWidget(
       M2TestHost.build(
         Div(
-          style: const Style(vars: {M2Tooltip: Style(bgColor: surface)}),
+          style: const .new(
+            vars: {Tokens.tooltip: TooltipThemeData(style: .new(bgColor: surface))},
+          ),
           child: ValueListenableBuilder<double>(
             valueListenable: width,
             builder: (_, value, child) => SizedBox(width: value, child: child),

@@ -75,9 +75,9 @@ void main() {
     final key = GlobalKey<SliderState<List<double>>>();
     Widget page(bool disabled) => host(
       Div(
-        style: Style(vars: {M2TooltipThemeData: M2TooltipThemeData(arrow: false)}),
+        style: .new(vars: {Tokens.tooltip: TooltipThemeData(arrow: false)}),
         child: M2Slider<List<double>>.range(
-          controlKey: key,
+          key: key,
           value: [20, 75],
           disabled: disabled,
           valueLabelDisplay: .on,
@@ -87,13 +87,15 @@ void main() {
     );
     await tester.pumpWidget(page(false));
     await tester.pumpAndSettle();
-    expect(find.byType(PopupBubble), findsNWidgets(2));
-    expect(tester.widgetList<PopupBubble>(find.byType(PopupBubble)).every((bubble) => !bubble.arrow), isTrue);
+    final labels = find.byWidgetPredicate((w) => w is Div && (w.child == '20元' || w.child == '75元'));
+    expect(labels, findsNWidgets(2));
+    expect(find.byType(PopupBubble), findsNothing, reason: '没有箭头时由 Tooltip 直接绘制文字面板');
     expect(key.currentState!.valueText(0), '20元');
     expect(key.currentState!.valueText(1), '75元');
     expect(tester.getCenter(last).dx, greaterThan(tester.getCenter(first).dx));
     await tester.pumpWidget(page(true));
     await tester.pumpAndSettle();
+    expect(labels, findsNothing);
     expect(find.byType(PopupBubble), findsNothing);
   });
 
@@ -103,7 +105,7 @@ void main() {
     addTearDown(focus.dispose);
     await tester.pumpWidget(
       host(
-        M2Slider<double>(controlKey: key, focusNode: focus, value: 3, max: 8, step: 1, marks: true),
+        M2Slider<double>(key: key, focusNode: focus, value: 3, max: 8, step: 1, marks: true),
         direction: .rtl,
       ),
     );
@@ -113,7 +115,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
     await tester.pumpAndSettle();
     expect(key.currentState!.value, 4);
-    await tester.pumpWidget(host(M2Slider<double>(controlKey: key, value: 0, orientation: .vertical), vertical: true));
+    await tester.pumpWidget(host(M2Slider<double>(key: key, value: 0, orientation: .vertical), vertical: true));
     final start = tester.getCenter(first);
     await tester.tapAt(start - Offset(0, 110));
     await tester.pumpAndSettle();
@@ -128,16 +130,11 @@ void main() {
     await tester.pumpWidget(
       host(
         M2Slider<double>(
-          controlKey: key,
+          key: key,
           modelValue: model,
           relativeDrag: true,
           commitOnEnd: true,
-          themeData: M2SliderThemeData(
-            thumbSize: Size.square(26),
-            trackHeight: 8,
-            height: 56,
-            color: Color(0xff123456),
-          ),
+          themeData: .new(thumbSize: .square(26), trackHeight: 8, height: 56, color: .new(0xff123456)),
         ),
       ),
     );

@@ -36,14 +36,13 @@ class const M2IconButton({
   /// 不需要可视提示时，单独提供给读屏的操作名称。
   final String? semanticLabel,
 
-  /// 局部样式，覆盖祖先以 [M2IconButton] 为键提供的热区和图标样式。
+  /// 局部样式，覆盖祖先以 [Tokens.iconButton] 为键提供的热区和图标样式。
   final Style? style,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = Div.of(context);
-    final inherited = state.getVar<Style>(M2IconButton);
-    final custom = inherited?.merge(style) ?? style;
+    final custom = state.getStyle(Tokens.iconButton, style);
     final local = custom?.resolveEnvironment(context, disabled: disabled || loading);
     // 顶栏可直接指定按钮表面；卡片通过当前区域传递合成色。未知底色时不擅自套用页面配色。
     final background = local?.vars?[Tokens.currentBgColor] as Color? ?? state.getVar<Color>(Tokens.currentBgColor);
@@ -64,7 +63,7 @@ class const M2IconButton({
               cursor: SystemMouseCursors.click,
               clipBehavior: .none,
               userSelect: .none,
-              onDisabled: Style(opacity: .38, cursor: SystemMouseCursors.forbidden),
+              onDisabled: .new(opacity: .38, cursor: SystemMouseCursors.forbidden),
             )
             .merge(color == null ? null : Style(color: color, iconColor: color, vars: {Tokens.currentColor: color}))
             .merge(custom);
@@ -113,7 +112,7 @@ class const M2IconButton({
     final highlight = !disabled && !loading && focused;
     final glyph = icon;
     return Div(
-      style: Style(
+      style: .new(
         width: size,
         height: size,
         alignment: .center,
@@ -122,14 +121,7 @@ class const M2IconButton({
         borderRadius: .circular(24),
         bgColor: highlight ? (ink ?? state.currentColor).withValues(alpha: .12) : null,
       ),
-      child: Div(
-        style: loading ? const .new(opacity: 0) : null,
-        child: glyph is IconData
-            ? Icon(glyph)
-            : glyph is Widget
-            ? glyph
-            : Div(child: glyph),
-      ),
+      child: Div(style: loading ? const .new(opacity: 0) : null, child: glyph is IconData ? Icon(glyph) : glyph),
     );
   }
 

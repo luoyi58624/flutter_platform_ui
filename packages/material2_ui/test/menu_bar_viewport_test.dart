@@ -27,7 +27,7 @@ void main() {
         width: 240,
         child: M2MenuBar(
           key: key,
-          themeData: M2MenuBarThemeData(itemStyle: Style(lineHeight: 1.5)),
+          itemStyle: .new(lineHeight: 1.5),
           items: disableHelp
               ? [...items.take(3), M2MenuItem(title: '帮助', disabled: true, children: items.last.children)]
               : items,

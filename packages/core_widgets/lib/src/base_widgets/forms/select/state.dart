@@ -513,15 +513,34 @@ class SelectState<T extends Object> extends State<Select<T>> {
     return .ignored;
   }
 
+  /// 非搜索触发器只换外观，焦点、键盘和点击共用基础选择器的事件入口。
+  Widget buildTriggerBox({required Style style, required Widget child}) => Div(
+    focusNode: widget.searchable ? null : triggerFocusNode,
+    autofocus: !widget.searchable && widget.autofocus,
+    disabled: widget.disabled,
+    style: style,
+    event: widget.searchable
+        ? null
+        : .new(
+            onTap: (e) {
+              if (!e.defaultPrevented) toggle();
+            },
+            onKeyDown: _key,
+            onKeyUp: _key,
+          ),
+    child: child,
+  );
+
   /// 无品牌默认触发器；品牌构建器可替换卡面，但应使用同一状态入口。
   Widget buildDefaultTrigger(BuildContext context) {
     final icons = widget.icons;
-    return Div(
-      focusNode: widget.searchable ? null : triggerFocusNode,
-      autofocus: !widget.searchable && widget.autofocus,
-      disabled: widget.disabled,
-      style: Style(width: '100%', minWidth: 120, minHeight: 40, padding: .symmetric(horizontal: 8)).merge(widget.style),
-      event: widget.searchable ? null : Event(onTap: (_) => toggle(), onKeyDown: _key, onKeyUp: _key),
+    return buildTriggerBox(
+      style: Style(
+        width: '100%',
+        minWidth: 120,
+        minHeight: 40,
+        padding: .symmetric(horizontal: 8),
+      ).merge(StyleContext(context).getStyle(Tokens.select, widget.style)),
       child: Row(
         children: [
           Expanded(

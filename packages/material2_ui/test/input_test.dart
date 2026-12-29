@@ -18,13 +18,10 @@ void main() {
     await tester.pumpWidget(
       host(
         Div(
-          style: Style(
-            vars: {M2InputThemeData: M2InputThemeData(filled: true), Tokens.button: ButtonThemeData(blockHeight: 52)},
+          style: .new(
+            vars: {Tokens.input: InputThemeData(filled: true), Tokens.button: ButtonThemeData(blockHeight: 52)},
           ),
-          child: M2Input(
-            focusNode: focus,
-            style: Style(vars: {M2InputThemeData: M2InputThemeData(filled: false)}),
-          ),
+          child: M2Input(focusNode: focus, themeData: .new(filled: false)),
         ),
       ),
     );
@@ -36,7 +33,7 @@ void main() {
     await tester.pumpAndSettle();
     final render = tester.renderObject<RenderDiv>(frame());
     expect(render.committedResolvedStyle.box.border!.borderTop.borderWidth, 2);
-    await tester.pumpWidget(host(M2Input(themeData: M2InputThemeData(filled: true))));
+    await tester.pumpWidget(host(M2Input(themeData: .new(filled: true))));
     expect(tester.widget<Div>(frame()).style!.bgColor!.a, closeTo(.06, .001));
   });
 

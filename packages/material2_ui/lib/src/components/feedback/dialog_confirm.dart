@@ -29,7 +29,6 @@ class const M2DialogConfirm({
 
   /// 面板实例样式，与 M2Dialog 保持一致。
   final Style? style,
-  final M2DialogThemeData? themeData,
 
   /// 静止时是否允许遮罩/返回键关闭；等待操作期间始终阻止用户关闭。
   final bool dismissible = true,
@@ -50,7 +49,6 @@ class const M2DialogConfirm({
     DialogActionCallback? onConfirm,
     DialogActionCallback? onCancel,
     Style? style,
-    M2DialogThemeData? themeData,
     bool dismissible = true,
     AxisDirection? placement,
     Color modalColor = const Color(0x99000000),
@@ -76,7 +74,6 @@ class const M2DialogConfirm({
           onConfirm: onConfirm,
           onCancel: onCancel,
           style: style,
-          themeData: themeData,
           dismissible: dismissible,
           child: child,
         ),
@@ -134,7 +131,6 @@ class const M2DialogConfirm({
         return M2Dialog(
           title: title,
           style: style,
-          themeData: themeData,
           dismissible: dismissible,
           footer: confirmText == null && cancelText == null
               ? null

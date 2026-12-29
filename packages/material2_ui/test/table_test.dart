@@ -379,12 +379,12 @@ void main() {
             child: SizedBox(
               width: 320,
               child: Div(
-                style: Style(
-                  vars: {M2TableThemeData: M2TableThemeData(rowStyle: Style(bgColor: Color(0xff123456)))},
+                style: .new(
+                  vars: {Tokens.table: TableThemeData(rowStyle: .new(bgColor: .new(0xff123456)))},
                 ),
                 child: M2Table(
                   controller: data,
-                  themeData: M2TableThemeData(rowStyle: Style(color: Color(0xffabcdef))),
+                  themeData: .new(rowStyle: .new(color: .new(0xffabcdef))),
                 ),
               ),
             ),

@@ -5,12 +5,30 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
+import 'package:el_annotation/el_annotation.dart' show ElMergeModel;
 import 'package:flutter/semantics.dart' show SemanticsProperties;
 import 'package:flutter/services.dart' show KeyDownEvent, LogicalKeyboardKey;
 
 import 'controller.dart';
 import 'item.dart';
 import 'width.dart';
+
+/// [Tokens.tree]：多棵树共享的缩进与行样式。
+@immutable
+class const TreeThemeData({
+  /// 每一级的缩进。
+  final double? indent,
+
+  /// 行文字、图标和状态。
+  final Style? rowStyle,
+}) implements ElMergeModel<TreeThemeData> {
+  this : assert(indent == null || indent >= 0 && indent < double.infinity);
+
+  @override
+  TreeThemeData merge(TreeThemeData? other) => other == null
+      ? this
+      : .new(indent: other.indent ?? indent, rowStyle: rowStyle?.merge(other.rowStyle) ?? other.rowStyle);
+}
 
 /// 树行布局已经用 TreeWidths 的峰值撑宽。不能把共享宽度作为各行的自然尺寸再次缓存。
 class _TreeRows extends VirtualList {
@@ -36,7 +54,7 @@ class Tree extends StatefulWidget {
   const Tree({
     super.key,
     required this.controller,
-    this.style = const TreeStyle(),
+    this._style,
     this.expandIcon,
     this.event = const TreeEvent(),
     this.builder,
@@ -49,7 +67,8 @@ class Tree extends StatefulWidget {
   final TreeController controller;
 
   /// 行高、缩进、树与行的外观。
-  final TreeStyle style;
+  TreeStyle get style => _style ?? const TreeStyle();
+  final TreeStyle? _style;
 
   /// 收起时指向下一级的标记。默认使用内联矢量图；替换图标时应支持随文字方向镜像。
   /// 展开时树负责将图标转向下方，图标本身不接管焦点或语义。
@@ -92,6 +111,16 @@ class _TreeViewState extends State<Tree> {
   late final _labelKey = GlobalKey();
   late final _popupKey = GlobalKey<PopupState>();
 
+  // 显式 TreeStyle 是完整皮肤；默认树在当前主题下计算一次缩进和行样式。
+  late TreeStyle _style;
+  TreeStyle _resolveStyle() {
+    if (widget._style != null) return widget.style;
+    final theme = StyleContext(context).getVar<TreeThemeData>(Tokens.tree);
+    const base = TreeStyle();
+    if (theme == null) return base;
+    return base.copyWith(indent: theme.indent ?? base.indent, row: base.row.merge(theme.rowStyle));
+  }
+
   TreeController get _controller => widget.controller;
   FocusNode get _focusNode => _controller.focusNode ?? _focus;
 
@@ -109,6 +138,7 @@ class _TreeViewState extends State<Tree> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _style = _resolveStyle();
     _resetPreview();
     _viewport = null;
     _widths.clear();
@@ -118,7 +148,9 @@ class _TreeViewState extends State<Tree> {
   void didUpdateWidget(Tree oldWidget) {
     super.didUpdateWidget(oldWidget);
     _viewport = null;
-    final resize = oldWidget.style != widget.style && _affectsWidth(oldWidget.style, widget.style);
+    final previous = _style;
+    if (widget._style != oldWidget._style) _style = _resolveStyle();
+    final resize = previous != _style && _affectsWidth(previous, _style);
     if (resize ||
         oldWidget.controller != _controller ||
         oldWidget.labelTooltip != widget.labelTooltip ||
@@ -141,7 +173,7 @@ class _TreeViewState extends State<Tree> {
       _widths.clear();
       _scheduleClamp();
     }
-    if (oldWidget.style != widget.style) {
+    if (previous != _style) {
       if (resize) _widths.clear();
       _scheduleClamp();
     }
@@ -199,7 +231,7 @@ class _TreeViewState extends State<Tree> {
   void _previewAfterPause(TreeItem node, {bool hover = false}) {
     if (hover && _hovered == node.value) return;
     _dismissPreview();
-    if (widget.labelTooltip == null || node.label is! String || !_fits(widget.style)) return;
+    if (widget.labelTooltip == null || node.label is! String || !_fits(_style)) return;
     if (hover) _hovered = node.value;
     _delay = Timer(const Duration(milliseconds: 500), () {
       _delay = null;
@@ -291,8 +323,8 @@ class _TreeViewState extends State<Tree> {
   void _reveal(int index) {
     final scroll = _scroll.currentState;
     if (scroll == null || !scroll.hasDimensions) return;
-    final top = index * widget.style.rowHeight;
-    final bottom = top + widget.style.rowHeight;
+    final top = index * _style.rowHeight;
+    final bottom = top + _style.rowHeight;
     final target = top < scroll.offset
         ? top
         : bottom > scroll.offset + scroll.viewportDimension
@@ -306,7 +338,7 @@ class _TreeViewState extends State<Tree> {
     if (key == null) return;
     final row = data.visibleIndexOf(key);
     if (row != null && identical(_rows, data.visibleNodes)) {
-      _widths.reveal(row, data.visibleNodes[row].depth * widget.style.indent, scroll, defer: true);
+      _widths.reveal(row, data.visibleNodes[row].depth * _style.indent, scroll, defer: true);
     }
     // 自定义内容可能在选中后改变宽度；仅此时才需再次定位。
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -314,11 +346,11 @@ class _TreeViewState extends State<Tree> {
       if (!mounted || data != _controller || key != data.selectedKey || !_focusNode.hasPrimaryFocus) return;
       final current = data.visibleIndexOf(key);
       if (current == null || !scroll.mounted) return;
-      _widths.reveal(current, data.visibleNodes[current].depth * widget.style.indent, scroll);
+      _widths.reveal(current, data.visibleNodes[current].depth * _style.indent, scroll);
       // 整棵树可能随内容增高，实际滚动的是外层列表。只请求露出当前行，不让外层把整树对齐到起点。
       final viewport = scroll.context.findRenderObject();
       if (viewport is RenderBox && viewport.attached && viewport.hasSize) {
-        final height = widget.style.rowHeight;
+        final height = _style.rowHeight;
         final rect = Rect.fromLTWH(0, current * height - scroll.offset, viewport.size.width, height);
         final visible = rect.intersect(Offset.zero & viewport.size);
         if (!visible.isEmpty) viewport.showOnScreen(rect: visible);
@@ -410,7 +442,7 @@ class _TreeViewState extends State<Tree> {
       }
       _scheduleClamp();
     }
-    final style = widget.style;
+    final style = _style;
     final hints = widget.labelTooltip != null && _fits(style);
     final viewport = _TreeSelection(
       selected: _controller.selectedKey,
@@ -574,9 +606,7 @@ class _TreeViewState extends State<Tree> {
       child: TreeRow(
         widths: _widths,
         index: index,
-        padding: widget.style.rowPadding
-            .add(EdgeInsetsDirectional.only(start: row.depth * widget.style.indent))
-            .resolve(direction),
+        padding: _style.rowPadding.add(EdgeInsetsDirectional.only(start: row.depth * _style.indent)).resolve(direction),
         labelFit: labelFit,
         textDirection: direction,
         lead: ExcludeSemantics(
@@ -628,7 +658,7 @@ class _TreeViewState extends State<Tree> {
                   : gap,
               if (_controller.reservesLeading(key)) ...[
                 switch (node.leading) {
-                  null => SizedBox(width: style.iconSize ?? widget.style.tree.iconSize ?? 24),
+                  null => SizedBox(width: style.iconSize ?? _style.tree.iconSize ?? 24),
                   IconData icon => Icon(icon),
                   final leading => Div(child: leading),
                 },
@@ -660,7 +690,7 @@ class _TreeViewState extends State<Tree> {
     final child = Div(
       key: preview ? _labelKey : null,
       style:
-          _labelStyles[widget.style.row.textOverflow ?? widget.style.tree.textOverflow] ??
+          _labelStyles[_style.row.textOverflow ?? _style.tree.textOverflow] ??
           const Style(softWrap: false, maxLines: 1),
       child: node.label ?? '',
     );

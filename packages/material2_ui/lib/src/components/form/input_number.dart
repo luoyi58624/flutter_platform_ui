@@ -2,7 +2,6 @@ import 'package:material2_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show InputNumber, InputNumberState;
 import 'package:material_ui/material_ui.dart' show Icons;
 
-import '../basic/icon_button.dart';
 import 'input_appearance.dart';
 
 /// Material 2 数字输入框，直接继承基础数值、草稿、精度、步进和表单协议。
@@ -36,14 +35,11 @@ class M2InputNumber extends InputNumber {
     super.min,
     super.max,
     super.precision,
-    this.themeData,
+    super.themeData,
     this.block = false,
     this.controls = true,
     this.error = false,
   });
-
-  /// 与普通输入框共用填充/描边主题。
-  final M2InputThemeData? themeData;
 
   /// 默认宽 144，与普通按钮同高。设为 true 时占满可用宽度，采用块级按钮高度。
   /// 宽度不足时自动收窄；显式样式和输入框密度优先。
@@ -62,17 +58,7 @@ class M2InputNumber extends InputNumber {
 /// 只组合输入外观和步进按钮，数值解析与边界判断始终使用基础状态。
 class _M2InputNumberState extends InputNumberState {
   M2InputNumber get input => widget as M2InputNumber;
-  InputAppearance? _appearance;
   late double _buttonWidth;
-
-  @override
-  Style? get style => _appearance?.field ?? super.style;
-
-  @override
-  Style? get placeholderStyle => _appearance?.placeholder.merge(super.placeholderStyle) ?? super.placeholderStyle;
-
-  @override
-  CaretStyle? get caretStyle => _appearance?.caret.merge(super.caretStyle) ?? super.caretStyle;
 
   @override
   EdgeInsets resolveContentPadding(EdgeInsets padding) =>
@@ -95,8 +81,8 @@ class _M2InputNumberState extends InputNumberState {
     final local = Style(
       width: input.block && constraints.hasBoundedWidth ? '100%' : 144,
       textAlign: .center,
-    ).merge(Div.of(context).getVar<Style>(M2InputNumber)).merge(input.style);
-    _appearance = InputAppearance.resolve(
+    ).merge(Div.of(context).getStyle(Tokens.inputNumber)).merge(input.style);
+    final appearance = InputAppearance.resolve(
       context,
       style: local,
       themeData: input.themeData,
@@ -107,13 +93,13 @@ class _M2InputNumberState extends InputNumberState {
     if (input.controls) {
       final scaler = MediaQuery.maybeTextScalerOf(context) ?? .noScaling;
       _buttonWidth = InputAppearance.actionWidth(
-        _appearance!.availableWidth(constraints, Directionality.of(context)),
+        appearance.availableWidth(constraints, Directionality.of(context)),
         count: 2,
-        compact: _appearance!.compact,
+        compact: appearance.compact!,
         reserve: scaler.scale(56),
       );
     }
-    return super.build(context);
+    return buildWithTheme(context, appearance);
   }
 
   @override
@@ -132,23 +118,12 @@ class _M2InputNumberState extends InputNumberState {
     );
   }
 
-  /// 保持编辑焦点；按钮不向正文重复派发点击，到达边界后沿用基础 canIncrease/canDecrease 门禁。
-  Widget _step(bool increase, double width) => TapRegion(
-    groupId: tapRegionGroup,
-    child: Div(
-      event: Event(onTapDown: (event) => event.stopPropagation(), onTap: (event) => event.stopPropagation()),
-      child: M2IconButton(
-        icon: increase ? Icons.add : Icons.remove,
-        tooltip: increase ? '增加' : '减少',
-        disabled: increase ? !canIncrease : !canDecrease,
-        style: Style(
-          width: width,
-          height: width,
-          iconSize: _appearance!.field.iconSize,
-          iconColor: _appearance!.caret.color,
-        ),
-        onTap: (_) => stepBy(increase ? 1 : -1, selectText: true),
-      ),
-    ),
+  Widget _step(bool increase, double width) => theme!.action(
+    tapRegionGroup,
+    width,
+    increase ? '增加' : '减少',
+    increase ? Icons.add : Icons.remove,
+    (increase ? canIncrease : canDecrease) ? () => stepBy(increase ? 1 : -1, selectText: true) : null,
+    color: theme!.caretStyle!.color,
   );
 }

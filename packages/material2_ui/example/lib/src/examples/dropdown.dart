@@ -126,7 +126,7 @@ class _DropdownExampleState extends State<DropdownExample> {
             popupBuilder: (context, child) {
               final panel = Style(
                 width: constraints.maxWidth,
-                vars: const {M2ListTile: Style(minHeight: 48, fontWeight: .w500)},
+                vars: const {Tokens.listTile: Style(minHeight: 48, fontWeight: .w500)},
               );
               return M2Card(
                 variant: Div.of(context).isDark ? .outline : .flat,

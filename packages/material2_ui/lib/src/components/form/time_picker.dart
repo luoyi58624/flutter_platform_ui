@@ -4,12 +4,10 @@ import 'package:material2_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show PickerFieldState, PickerSession, TimePicker;
 import 'package:flutter/gestures.dart' show computeHitSlop, kTouchSlop;
 import 'package:flutter/services.dart' show KeyDownEvent;
-import 'package:material_ui/material_ui.dart' show Icons, MaterialLocalizations;
+import 'package:material_ui/material_ui.dart' show Icons;
 
 import '../../commons/contrast.dart';
 import '../../commons/ripple.dart';
-import '../feedback/dialog_confirm.dart';
-import 'input_appearance.dart';
 import 'picker_appearance.dart';
 
 /// Material 2 时间字段。输入卡面与日期字段一致，双圈 24 小时表盘只编辑本次草稿。
@@ -37,7 +35,7 @@ class M2TimePicker extends TimePicker {
   });
 
   /// 与文本/日期字段共用描边或填充外观。
-  final M2InputThemeData? themeData;
+  final InputThemeData? themeData;
 
   /// 外部错误只改变描边，错误文本仍由 FormItem 展示。
   final bool error;
@@ -47,53 +45,11 @@ class M2TimePicker extends TimePicker {
       PickerAppearance.build(context, state, icon: Icons.access_time, style: style, themeData: themeData, error: error);
 
   @override
-  Future<bool> showPicker(BuildContext context, PickerSession<Duration> session) {
-    final labels = Localizations.of<MaterialLocalizations>(context, MaterialLocalizations);
-    final zh = Localizations.maybeLocaleOf(context)?.languageCode == 'zh';
-    return M2DialogConfirm.show(
-      context,
-      style: Style(maxWidth: 328),
-      cancelText: labels?.cancelButtonLabel ?? (zh ? '取消' : 'CANCEL'),
-      confirmText: labels?.okButtonLabel ?? (zh ? '确定' : 'OK'),
-      child: Scroll(
-        primary: false,
-        builder: _ClockViewport.wrap,
-        children: [session.build((context, _) => buildPanel(context, session))],
-      ),
-    );
-  }
+  Future<bool> showPicker(BuildContext context, PickerSession<Duration> session) =>
+      PickerAppearance.show(context, this, session);
 
   @override
   Widget buildPanel(BuildContext context, PickerSession<Duration> session) => _Clock(picker: this, session: session);
-}
-
-/// 滚动内容的纵向约束无界，从视口取得扣除底部操作区和输入法后的真实空间。
-class _ClockViewport extends InheritedWidget {
-  const _ClockViewport(this.insets, this.headerHeight, {required super.child});
-  final EdgeInsets insets;
-  final double headerHeight;
-  static const normalHeader = 96.0;
-
-  /// 先收紧上下留白，再缩小盘面；不足以容纳双圈时保留正文滚动，不继续挤压刻度。
-  static Widget wrap(BuildContext context, Widget child) => LayoutBuilder(
-    builder: (_, box) {
-      // 横屏和键盘抬起时优先压缩标题的空白，不能把 6 点刻度藏在固定操作栏下。
-      final available = math.max(0.0, box.maxWidth - 32);
-      final minDial = math.min(184.0, available);
-      final header = (box.maxHeight - minDial - 8).clamp(56.0, normalHeader);
-      final room = box.maxHeight - header;
-      final diameter = math.min(available, math.max(minDial, room - 8));
-      final padding = EdgeInsets.symmetric(
-        horizontal: (box.maxWidth - diameter) / 2,
-        vertical: ((room - diameter) / 2).clamp(4.0, 16.0),
-      );
-      return _ClockViewport(padding, header, child: child);
-    },
-  );
-
-  @override
-  bool updateShouldNotify(_ClockViewport oldWidget) =>
-      insets != oldWidget.insets || headerHeight != oldWidget.headerHeight;
 }
 
 /// 表盘只维护正在编辑的单位，候选与草稿仍来自基础层，不复制步长/边界算法。
@@ -158,7 +114,18 @@ class _ClockState extends State<_Clock> {
   @override
   Widget build(BuildContext context) {
     final vars = Div.of(context);
-    final viewport = context.dependOnInheritedWidgetOfExactType<_ClockViewport>();
+    // 先收紧标题留白；表盘不再适合双圈时保留正文滚动。
+    final box =
+        context.dependOnInheritedWidgetOfExactType<PickerViewport>()?.box ?? const BoxConstraints.tightFor(width: 328);
+    final available = math.max(0.0, box.maxWidth - 32);
+    final minDial = math.min(184.0, available);
+    final header = (box.maxHeight - minDial - 8).clamp(56.0, 96.0);
+    final room = box.maxHeight - header;
+    final diameter = math.min(available, math.max(minDial, room - 8));
+    final insets = EdgeInsets.symmetric(
+      horizontal: (box.maxWidth - diameter) / 2,
+      vertical: ((room - diameter) / 2).clamp(4.0, 16.0),
+    );
     final part = _part;
     final draft = widget.session.value;
     final resolved = widget.picker.resolveParts(draft)!;
@@ -171,19 +138,13 @@ class _ClockState extends State<_Clock> {
     final (:background, :surface, :ink) = PickerAppearance.header(vars);
     final muted = M2Contrast.readableInk(ink.withValues(alpha: .64), surface, contrast: ink);
     // 临界色的标题若直接叠加文字色会冲淡数字，改向另一侧着色。
-    final tint =
-        M2Contrast.isReadable(
-          ink.computeLuminance(),
-          Color.alphaBlend(ink.withValues(alpha: .16), surface).computeLuminance(),
-        )
-        ? ink
-        : ink == vars.black
-        ? vars.white
-        : vars.black;
+    final pressed = Color.alphaBlend(ink.withValues(alpha: .16), surface);
+    final inverse = ink == vars.black ? vars.white : vars.black;
+    final tint = M2Contrast.isReadable(ink.computeLuminance(), pressed.computeLuminance()) ? ink : inverse;
     final focused = Style(
       bgColor: tint.withValues(alpha: .12),
       color: ink,
-      outline: Outline(outlineWidth: 2, outlineColor: ink),
+      outline: .new(outlineWidth: 2, outlineColor: ink),
     );
     // 指针、轴心和选中圆点会重叠。预先合成一次，半透明品牌色才不会在交点重复着色。
     final face = Color.alphaBlend(vars.currentColor.withValues(alpha: .12), vars.currentBgColor);
@@ -212,11 +173,13 @@ class _ClockState extends State<_Clock> {
 
     Widget step(int direction) {
       final enabled = direction < 0 ? index > 0 : index + 1 < values.length;
-      void action() => adjust(direction);
-      return Div(
+      return Button(
+        inheritTheme: false,
+        semanticLabel: '${direction < 0 ? '减少' : '增加'}${_units[_part]}',
+        onTap: (_) => adjust(direction),
         key: ValueKey(direction < 0 ? 'time-decrease' : 'time-increase'),
         disabled: !enabled,
-        style: Style(
+        style: .new(
           userSelect: .none,
           width: 48,
           height: 48,
@@ -225,19 +188,41 @@ class _ClockState extends State<_Clock> {
           iconColor: ink,
           borderRadius: .circular(24),
           cursor: SystemMouseCursors.click,
-          onDisabled: Style(opacity: .38, cursor: SystemMouseCursors.forbidden),
+          onDisabled: .new(opacity: .38, cursor: SystemMouseCursors.forbidden),
           onFocusVisible: focused,
         ),
-        event: Button.wrapEvent(onTap: (_) => action()),
-        semantics: Semantics(
+        child: direction < 0 ? Icons.remove : Icons.add,
+      ).withRipple(color: tint, hoverOpacity: .08, opacity: .16);
+    }
+
+    Widget unit(int part, int value) {
+      final active = part == _part;
+      return Div(
+        key: ValueKey('time-part-$part'),
+        selected: active,
+        event: Button.wrapEvent(onTap: (_) => _selectPart(part)),
+        semantics: .new(
           container: true,
           button: true,
-          mergeDescendants: true,
-          enabled: enabled,
-          label: '${direction < 0 ? '减少' : '增加'}${_units[_part]}',
-          onTap: enabled ? action : null,
+          selected: active,
+          enabled: true,
+          label: _units[part],
+          value: _digits(value),
+          onTap: () => _selectPart(part),
         ),
-        child: ExcludeSemantics(child: Div(child: direction < 0 ? Icons.remove : Icons.add)),
+        style: .new(
+          userSelect: .none,
+          minWidth: 56,
+          minHeight: 56,
+          alignment: .center,
+          color: active ? ink : muted,
+          fontSize: 36,
+          cursor: SystemMouseCursors.click,
+          // 标题和活动单位可能同色，用底线标明当前单位。
+          border: active ? .only(borderBottom: .new(borderWidth: 2, borderColor: ink)) : null,
+          onFocusVisible: focused,
+        ),
+        child: ExcludeSemantics(child: Div(child: _digits(value))),
       ).withRipple(color: tint, hoverOpacity: .08, opacity: .16);
     }
 
@@ -245,9 +230,9 @@ class _ClockState extends State<_Clock> {
       mainAxisSize: .min,
       children: [
         Div(
-          style: Style(
-            minHeight: viewport?.headerHeight ?? _ClockViewport.normalHeader,
-            maxHeight: viewport?.headerHeight ?? _ClockViewport.normalHeader,
+          style: .new(
+            minHeight: header,
+            maxHeight: header,
             alignment: .center,
             bgColor: background,
             color: ink,
@@ -266,35 +251,7 @@ class _ClockState extends State<_Clock> {
                     children: [
                       for (final (part, value) in selected.indexed) ...[
                         if (part != 0) Div(child: ':'),
-                        Div(
-                          key: ValueKey('time-part-$part'),
-                          selected: part == _part,
-                          event: Button.wrapEvent(onTap: (_) => _selectPart(part)),
-                          semantics: Semantics(
-                            container: true,
-                            button: true,
-                            selected: part == _part,
-                            enabled: true,
-                            label: _units[part],
-                            value: _digits(value),
-                            onTap: () => _selectPart(part),
-                          ),
-                          style: Style(
-                            userSelect: .none,
-                            minWidth: 56,
-                            minHeight: 56,
-                            alignment: .center,
-                            color: part == _part ? ink : muted,
-                            fontSize: 36,
-                            cursor: SystemMouseCursors.click,
-                            // 中间亮度的标题上，各单位可能同色；活动单位仍须清晰可辨。
-                            border: part == _part
-                                ? Border.only(borderBottom: BorderSide(borderWidth: 2, borderColor: ink))
-                                : null,
-                            onFocusVisible: focused,
-                          ),
-                          child: ExcludeSemantics(child: Div(child: _digits(value))),
-                        ).withRipple(color: tint, hoverOpacity: .08, opacity: .16),
+                        unit(part, value),
                       ],
                     ],
                   ),
@@ -305,7 +262,7 @@ class _ClockState extends State<_Clock> {
           ),
         ),
         Padding(
-          padding: viewport?.insets ?? .all(16),
+          padding: insets,
           child: LayoutBuilder(
             builder: (context, box) {
               final radius = box.biggest.shortestSide / 2;
@@ -370,7 +327,26 @@ class _ClockState extends State<_Clock> {
                 event.stopPropagation();
               }
 
+              final target = point(current);
               final ticks = hour ? stops : _minuteTicks(stops, current);
+              Widget tick(int value) {
+                final center = point(value);
+                final onHand = (center - target).distance < radius * .16;
+                final color = values.contains(value)
+                    ? (onHand ? onAccent : vars.currentColor)
+                    : vars.currentColor.withValues(alpha: .38);
+                return Positioned.fromRect(
+                  rect: .fromCircle(center: center, radius: radius * .13),
+                  child: FittedBox(
+                    fit: .scaleDown,
+                    child: Div(
+                      style: .new(fontSize: 14, color: color),
+                      child: _digits(value),
+                    ),
+                  ),
+                );
+              }
+
               final settings = MediaQuery.maybeGestureSettingsOf(context);
               return SizedBox.square(
                 dimension: radius * 2,
@@ -446,35 +422,11 @@ class _ClockState extends State<_Clock> {
                       painter: _Dial(
                         face,
                         accent,
-                        point(current),
+                        target,
                         _preview,
                         crossesInnerRing: hour && current >= 1 && current <= 12,
                       ),
-                      child: Stack(
-                        children: [
-                          for (final value in ticks)
-                            Positioned(
-                              left: point(value).dx - radius * .13,
-                              top: point(value).dy - radius * .13,
-                              width: radius * .26,
-                              height: radius * .26,
-                              child: FittedBox(
-                                fit: .scaleDown,
-                                child: Div(
-                                  style: Style(
-                                    fontSize: 14,
-                                    color: !values.contains(value)
-                                        ? vars.currentColor.withValues(alpha: .38)
-                                        : (point(value) - point(current)).distance < radius * .16
-                                        ? onAccent
-                                        : vars.currentColor,
-                                  ),
-                                  child: _digits(value),
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
+                      child: Stack(children: ticks.map(tick).toList()),
                     ),
                   ),
                 ),

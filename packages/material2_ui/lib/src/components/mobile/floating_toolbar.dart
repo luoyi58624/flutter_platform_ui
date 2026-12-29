@@ -12,7 +12,7 @@ class const M2FloatingToolbar({
   /// 宿主计算的上/下方定位结果，决定更多菜单的首选展开侧。
   final bool isAbove = true,
 
-  /// 外壳局部样式，优先于祖先以 M2FloatingToolbar 为键提供的 Style。
+  /// 外壳局部样式，优先于祖先以 [Tokens.floatingToolbar] 为键提供的 Style。
   final Style? style,
 
   /// 按钮局部样式，文字测量、主栏和更多菜单使用一致的字号及字重。
@@ -23,10 +23,10 @@ class const M2FloatingToolbar({
     final vars = Div.of(context);
     final dark = vars.isDark;
     final ink = dark ? Color(0xffe8eaed) : Color(0xff222222);
-    final local = vars.getVar<Style>(M2FloatingToolbar)?.merge(style) ?? style;
+    final local = vars.getStyle(Tokens.floatingToolbar, style);
     final surface = Style(
-      bgColor: Color(0xeafdfdfd),
-      onDark: Style(bgColor: Color(0xe82c2c2c)),
+      bgColor: .new(0xeafdfdfd),
+      onDark: .new(bgColor: .new(0xe82c2c2c)),
       borderRadius: .circular(10),
       clipBehavior: .antiAlias,
       backdropFilter: Filter(blur: 13),
@@ -42,7 +42,7 @@ class const M2FloatingToolbar({
               fontWeight: surface.fontWeight,
               color: surface.color,
               iconColor: surface.iconColor,
-              onDisabled: Style(opacity: .36),
+              onDisabled: .new(opacity: .36),
             )
             .merge(
               M2RippleExt.feedback(

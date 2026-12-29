@@ -24,15 +24,15 @@ void main() {
     Color bg = paper,
     Color? accent,
     Color? fill,
-    M2SwitchThemeData? theme,
-    M2SwitchThemeData? local,
+    SwitchThemeData? theme,
+    SwitchThemeData? local,
     FutureOr<void> Function(bool)? submit,
     TextDirection direction = .ltr,
   }) => M2TestHost.build(
     RepaintBoundary(
       key: frame,
       child: Div(
-        style: Style(
+        style: .new(
           width: 120,
           height: 80,
           bgColor: bg,
@@ -41,7 +41,7 @@ void main() {
             Tokens.currentBgColor: bg,
             Tokens.currentColor: bg == paper ? const Color(0xff232137) : const Color(0xfff7f4ff),
             ThemeType.secondary: ?accent,
-            M2SwitchThemeData: ?theme,
+            Tokens.switchControl: ?theme,
           },
         ),
         child: M2Switch(
@@ -124,7 +124,7 @@ void main() {
   testWidgets('拖动当帧按真实行程混合滑块和轨道，回拖、取消和松手从当前色继续', (t) async {
     const off = Color(0xffeeeeee);
     const on = Color(0xff2222ee);
-    const colors = M2SwitchThemeData(
+    const colors = SwitchThemeData(
       trackStyle: .new(
         bgColor: .new(0xffff0000),
         onSelected: .new(bgColor: .new(0xff0000ff)),
@@ -311,11 +311,11 @@ void main() {
         scene(
           value: true,
           submit: (_) => wait.future,
-          theme: const M2SwitchThemeData(
-            trackStyle: Style(onSelected: Style(bgColor: track)),
+          theme: const SwitchThemeData(
+            trackStyle: .new(onSelected: .new(bgColor: track)),
           ),
-          local: M2SwitchThemeData(
-            thumbStyle: Style(
+          local: SwitchThemeData(
+            thumbStyle: .new(
               // 显式清除海拔投影，才能逐通道验证下方轨道原色与按压叠色。
               onSelected: .new(bgColor: paper, iconColor: explicit ? custom : null, boxShadow: const []),
             ),

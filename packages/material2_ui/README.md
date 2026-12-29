@@ -11,16 +11,16 @@ import 'package:material2_ui/material2_ui.dart';
 void main() {
   var city = '';
   runApp(WidgetsApp(
-    color: const Color(0xff6200ee),
+    color: const .new(0xff6200ee),
     // 日期、时间等弹层跟随应用语言；不必再导入别的组件库。
-    supportedLocales: const [Locale('zh', 'CN')],
+    supportedLocales: const [.new('zh', 'CN')],
     localizationsDelegates: M2Components.localizationsDelegates,
     builder: (_, _) => ComponentProvider(
       components: const M2Components(),
       child: Center(
         child: SizedBox(
           width: 280,
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
+          child: Column(mainAxisSize: .min, children: [
             M2Input(placeholder: '城市', clearable: true, onChanged: (v) => city = v),
             M2Button(type: .primary, child: '保存', onTap: (_) => debugPrint(city)),
           ]),
@@ -32,6 +32,31 @@ void main() {
 ```
 
 含弹层的页面要保留 Navigator 和 Overlay。已有应用可在 `WidgetsApp.builder` 中返回 `ComponentProvider(components: const M2Components(), child: child!)`，不要丢弃传入的导航子树。完整写法见[画廊入口](example/lib/main.dart)。在宿主 pubspec 中开启 `flutter: uses-material-design: true` 以打包图标字体。
+
+## 共用基础组件主题
+
+应用入口安装一次 `M2Components`。应用级调整传给这一层的 `style`，只改一块界面就用祖先 `Div.style.vars`，只改单个控件就传它的 `style`。不要为局部配色再套一层 `ComponentProvider`，它替换预设，不合并祖先预设。
+
+```dart
+const Div(
+  style: .new(vars: {
+    Tokens.button: ButtonThemeData(bgColor: .new(0xffeeeeee), rounded: 8),
+    Tokens.input: InputThemeData(filled: true),
+    Tokens.slider: SliderThemeData(height: 56),
+  }),
+  child: Column(mainAxisSize: .min, children: [
+    M2Input(placeholder: '填充输入框'),
+    M2Input(placeholder: '仅这一项用描边', themeData: .new(filled: false)),
+    M2Slider<double>(value: 30),
+    M2Button(child: '保存'),
+  ]),
+)
+```
+
+- 主题按字段合并，未设置的值继续继承。组件读取**祖先**的 token，当前组件自己声明的 `style.vars` 留给后代。按钮组直接使用 `Tokens.button`，数字框、下拉、日期和时间字段共用 `Tokens.input`。
+- 迁移旧主题时，把组件类名键改为 [Tokens 中对应的键](../core_widgets/lib/src/cores/component/token.dart)。输入框、滑块、开关、标签、表单项、滚轮、分组框、顶栏、表格、树和提示的主题类型去掉 `M2` 前缀。例如 `Tokens.switchControl: SwitchThemeData(...)`。
+- 对话框、抽屉、消息和轻提示分别用 `Tokens.dialog`、`Tokens.drawer`、`Tokens.message`、`Tokens.toast` 对应的 `Style`。轻提示位置用 `Tokens.toastAlignment` 或 `M2Toast.show(alignment: ...)`。菜单面板与菜单行共用 `Tokens.menu: MenuStyle(style: ..., itemStyle: ...)`，菜单栏根项用 `Tokens.menuBarItem`。
+- `M2Slider` 是基础 `Slider` 的别名。原来的 `controlKey` 改传 `key`，读写同一个 `SliderState`。可运行的共享与覆盖示例见[主题测试](test/shared_themes_test.dart)。
 
 ## 使用哪些类型
 

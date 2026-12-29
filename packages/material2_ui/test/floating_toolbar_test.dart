@@ -26,7 +26,7 @@ void main() {
     Stack(
       fit: .expand,
       children: [
-        Div(event: Event(onTap: (_) => outside?.call())),
+        Div(event: .new(onTap: (_) => outside?.call())),
         Center(
           child: SizedBox(
             width: 180,
@@ -107,9 +107,9 @@ void main() {
     await tester.pumpWidget(
       M2TestHost.build(
         Div(
-          style: Style(vars: {M2FloatingToolbar: Style(fontSize: 18, borderRadius: .circular(16))}),
+          style: .new(vars: {Tokens.floatingToolbar: Style(fontSize: 18, borderRadius: .circular(16))}),
           child: M2FloatingToolbar(
-            style: Style(borderRadius: .circular(12)),
+            style: .new(borderRadius: .circular(12)),
             actionStyle: Style(fontWeight: .w700),
             items: [
               MenuItem(title: 'Copy', disabled: true, onPressed: () => calls++),

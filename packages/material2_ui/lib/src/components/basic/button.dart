@@ -5,76 +5,38 @@ import '../../commons/ripple.dart';
 import '../../commons/shadow.dart';
 
 /// Material 2 按钮。外观和波纹由本组件提供，交互、焦点与语义由 [Button] 处理。
-class M2Button extends StatelessWidget {
-  const M2Button({
-    super.key,
-    this.type,
-    this.variant = .base,
-    this.style,
-    this.event,
-    this.onTap,
-    this.disabled = false,
-    this.loading = false,
-    this.block = false,
-    this.minTapHeight,
-    this.autofocus = false,
-    this.focusNode,
-    this.semanticLabel,
-    this.child,
-  }) : assert(minTapHeight == null || minTapHeight >= 0 && minTapHeight < double.infinity);
+class const M2Button({
+  super.key,
 
-  /// 实心按钮用语义色填充，按底色明暗选择白字或黑字；文字和描边按钮直接使用语义色。
-  /// 省略时沿用所在容器的配色。
-  final ThemeType? type;
+  /// 实心按钮按背景明暗取字色，文字和描边按钮直接使用语义色。
+  final ThemeType? type,
+  final ComponentVariant variant = .base,
+  final Style? style,
+  final Event? event,
 
-  /// 默认带投影，也可选择扁平、描边或文本按钮。
-  final ComponentVariant variant;
+  /// 点击简写，显式 [Event.onTap] 优先。
+  final EventHandler<TapEventDetails>? onTap,
+  final bool disabled = false,
 
-  /// 在 Material 2 外观之后合并的局部样式。
-  final Style? style;
+  /// 保留内容尺寸和读屏名称，显示进度环并阻止重复激活。
+  final bool loading = false,
+  final bool block = false,
 
-  /// 其他事件及自定义键盘配置。
-  final Event? event;
-
-  /// 点击事件简写，若 [Event.onTap] 已设置则优先使用它。
-  final EventHandler<TapEventDetails>? onTap;
-
-  /// 禁用交互并使用禁用配色。
-  final bool disabled;
-
-  /// 保留原内容的布局和读屏名称，展示进度环并阻止重复激活。
-  /// 圆环沿用禁用图标色，对合成底色不足 3:1 时才调整。通过 [style] 指定的
-  /// onDisabled.iconColor 或 iconColor 原样保留。
-  final bool loading;
-
-  /// 默认占满可用宽度并使用块级按钮高度。
-  final bool block;
-
-  /// 扩大点击和读屏区域，不拉高背景与波纹。例如弹窗操作可取 48，保留 36 高的按钮外观。
-  /// 默认随按钮自身高度；不会压低更大的主题或多行文字。
-  final double? minTapHeight;
-
-  /// 插入树时自动申请焦点。
-  final bool autofocus;
-
-  /// 由调用方管理的焦点节点。
-  final FocusNode? focusNode;
-
-  /// 无文字按钮的读屏名称。
-  final String? semanticLabel;
-
-  /// 支持文本、图标和自定义 Widget。
-  final Object? child;
+  /// 仅扩大点击和读屏区域，不拉高背景与波纹。例如弹窗操作使用 48。
+  final double? minTapHeight,
+  final bool autofocus = false,
+  final FocusNode? focusNode,
+  final String? semanticLabel,
+  final Object? child,
+}) extends StatelessWidget {
+  this : assert(minTapHeight == null || minTapHeight >= 0 && minTapHeight < double.infinity);
 
   @override
   Widget build(BuildContext context) {
     final surface = _surface(context).merge(style);
     final busy = loading ? _loadingColors(context, surface) : null;
-    final content = switch (child) {
-      IconData icon => Icon(icon),
-      Widget widget => widget,
-      _ => Div(child: child),
-    };
+    final value = child;
+    final content = value is IconData ? Icon(value) : value;
     final height = minTapHeight;
     final controller = height == null ? null : M2RippleController();
     Widget decorate(Div view) => view.withRipple(
@@ -148,13 +110,7 @@ class M2Button extends StatelessWidget {
     const transparent = Color(0x00000000);
     final fill = type == null ? theme.bgColor! : brand;
     final bgColor = style?.bgColor ?? (filled ? fill : transparent);
-    final foreground =
-        style?.color ??
-        (!filled
-            ? brand
-            : bgColor.isDark
-            ? vars.white
-            : vars.black);
+    final foreground = style?.color ?? (filled ? (bgColor.isDark ? vars.white : vars.black) : brand);
 
     final disabledBackground = theme.disabledBgColor;
     final disabledColor = theme.disabledColor;
@@ -180,7 +136,7 @@ class M2Button extends StatelessWidget {
       clipBehavior: .antiAlias,
       minHeight: style?.height == null ? theme.heightFor(block: block) : null,
       minWidth: style?.width == null ? 64 : null,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const .symmetric(horizontal: 16),
       borderRadius: .circular(theme.rounded!),
       fontSize: theme.fontSize,
       fontWeight: .w500,
@@ -198,9 +154,9 @@ class M2Button extends StatelessWidget {
       onHover: raised ? const .new(boxShadow: M2Shadow.buttonHover) : null,
       onTap: raised ? const .new(boxShadow: M2Shadow.buttonPressed) : null,
       onDisabled: disabledStyle,
-      onFocusVisible: Style(
+      onFocusVisible: .new(
         boxShadow: raised ? M2Shadow.buttonHover : null,
-        outline: Outline(outlineColor: filled ? brand : foreground, outlineWidth: 2, outlineOffset: 1),
+        outline: .new(outlineColor: filled ? brand : foreground, outlineWidth: 2, outlineOffset: 1),
       ),
       // 圆环出现时同步切换底色，避免明暗底色过渡中间帧与圆环同色。按压波纹独立淡出。
       transition: loading ? const [] : const [.all()],

@@ -5,10 +5,33 @@ import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:core_widgets/widgets.dart';
+import 'package:el_annotation/el_annotation.dart' show ElMergeModel;
 import 'package:flutter/gestures.dart' show kTouchSlop;
 
 import '../foundation/toggle.dart';
 import 'form/index.dart' show FormModelValueMixin;
+
+/// [Tokens.switchControl]：开关各部位可独立配置选中和禁用样式。
+@immutable
+class const SwitchThemeData({
+  /// 交互区。
+  final Style? style,
+
+  /// 轨道。
+  final Style? trackStyle,
+
+  /// 滑块。
+  final Style? thumbStyle,
+}) implements ElMergeModel<SwitchThemeData> {
+  @override
+  SwitchThemeData merge(SwitchThemeData? other) => other == null
+      ? this
+      : .new(
+          style: style?.merge(other.style) ?? other.style,
+          trackStyle: trackStyle?.merge(other.trackStyle) ?? other.trackStyle,
+          thumbStyle: thumbStyle?.merge(other.thumbStyle) ?? other.thumbStyle,
+        );
+}
 
 /// 在开关内部绘制外观，选中状态通过 Div.of(context).isSelected 读取。
 typedef SwitchBuilder = Widget Function(BuildContext context, bool loading);
@@ -250,7 +273,9 @@ class _SwitchState extends ToggleState<Switch> with FormModelValueMixin<Switch, 
     final active = !widget.disabled && !loading;
     final item = buildToggle(
       focusNode: widget.focusNode,
-      style: widget.style,
+      style:
+          StyleContext(context).getVar<SwitchThemeData>(Tokens.switchControl)?.style?.merge(widget.style) ??
+          widget.style,
       disabled: widget.disabled,
       semantics: Semantics(
         container: true,

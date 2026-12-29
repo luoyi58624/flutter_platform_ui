@@ -2,42 +2,10 @@ import 'dart:math' as math;
 
 import 'package:material2_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show Notice, NoticeController, OverlayTransition, Scaffold;
-import 'package:flutter/semantics.dart' show SemanticsProperties;
 import 'package:material_ui/material_ui.dart' show Icons;
 
 import '../../commons/contrast.dart';
 import '../../commons/ripple.dart';
-import '../../commons/shadow.dart';
-
-/// 底部消息的颜色、圆角和投影，非空字段覆盖祖先配置。
-@immutable
-class M2MessageThemeData {
-  const M2MessageThemeData({this.bgColor, this.color, this.rounded, this.elevation})
-    : assert(rounded == null || rounded >= 0 && rounded < double.infinity),
-      assert(elevation == null || elevation >= 0 && elevation < double.infinity);
-
-  /// 未指定语义类型时，亮色默认 #323232，暗色默认 #e0e0e0。
-  final Color? bgColor;
-
-  /// 默认按合成背景选择黑色或白色。
-  final Color? color;
-
-  /// 默认 4。
-  final double? rounded;
-
-  /// 默认 6；0 明确清除投影。
-  final double? elevation;
-
-  /// 仅覆盖有值字段。
-  M2MessageThemeData merge(M2MessageThemeData? other) => other == null
-      ? this
-      : M2MessageThemeData(
-          bgColor: other.bgColor ?? bgColor,
-          color: other.color ?? color,
-          rounded: other.rounded ?? rounded,
-          elevation: other.elevation ?? elevation,
-        );
-}
 
 /// Material 2 底部消息面板，可展示多行文字或包含撤销动作的自定义内容。
 class const M2Message({
@@ -45,7 +13,6 @@ class const M2Message({
   required final Object message,
   final ThemeType? type,
   final Style? style,
-  final M2MessageThemeData? themeData,
 
   /// 显示右侧关闭按钮，默认不显示。
   final bool showClose = false,
@@ -66,7 +33,6 @@ class const M2Message({
     ThemeType? type,
     Duration duration = const Duration(seconds: 3),
     Style? style,
-    M2MessageThemeData? themeData,
     bool showClose = false,
     String closeLabel = '关闭消息',
     bool rootOverlay = true,
@@ -81,7 +47,6 @@ class const M2Message({
         message: message,
         type: type,
         style: style,
-        themeData: themeData,
         showClose: showClose,
         closeLabel: closeLabel,
         onClose: notice.close,
@@ -96,43 +61,28 @@ class const M2Message({
   @override
   Widget build(BuildContext context) {
     final vars = Div.of(context);
-    final local = (vars.getVar<Style>(M2Message)?.merge(style) ?? style)?.resolveEnvironment(context);
-    final theme = M2MessageThemeData(rounded: 4, elevation: 6)
-        .merge(vars.getVar<M2MessageThemeData>(M2MessageThemeData))
-        .merge(local?.vars?[M2MessageThemeData] as M2MessageThemeData?)
-        .merge(themeData);
+    final local = vars.getStyle(Tokens.message, style)!.resolveEnvironment(context);
     final bg =
-        local?.bgColor ??
-        theme.bgColor ??
+        local.bgColor ??
         (type != null
             ? vars.getThemeColor(type!)
             : vars.isDark
             ? Color(0xffe0e0e0)
             : Color(0xff323232));
     final background = Color.alphaBlend(bg, vars.currentBgColor);
-    final ink =
-        local?.color ??
-        theme.color ??
-        (M2Contrast.prefersBlack(background.computeLuminance()) ? vars.black : vars.white);
+    final ink = local.color ?? (M2Contrast.prefersBlack(background.computeLuminance()) ? vars.black : vars.white);
     return Div(
-      semantics: .new(container: true, properties: SemanticsProperties(liveRegion: true)),
+      semantics: .new(container: true, properties: .new(liveRegion: true)),
       style: Style(
         direction: Directionality.of(context),
-        width: '100%',
-        maxWidth: 560,
-        minHeight: 48,
         // 关闭图标距尾边 16，48 × 48 点击热区完整留在面板内部。
         padding: showClose
             ? const EdgeInsetsDirectional.only(start: 16, end: 2)
             : const EdgeInsets.symmetric(horizontal: 16),
-        fontSize: 14,
-        lineHeight: 20 / 14,
         bgColor: bg,
         color: ink,
         iconColor: ink,
         vars: {Tokens.currentColor: ink, Tokens.currentBgColor: background},
-        borderRadius: .circular(theme.rounded!),
-        boxShadow: M2Shadow.elevation(theme.elevation!),
       ).merge(local),
       child: Row(
         spacing: 12,
@@ -146,11 +96,12 @@ class const M2Message({
             }, size: 20),
           Expanded(
             child: Padding(
-              padding: local?.padding == null ? const EdgeInsets.symmetric(vertical: 14) : EdgeInsets.zero,
+              padding: local.padding == null ? const EdgeInsets.symmetric(vertical: 14) : EdgeInsets.zero,
               child: Div(child: message),
             ),
           ),
           if (showClose)
+            // 消息关闭键的波纹留在面板内，不沿用普通图标按钮向外扩散的 32 半径。
             Button(
               inheritTheme: false,
               semanticLabel: closeLabel,
@@ -162,7 +113,6 @@ class const M2Message({
                 clipBehavior: .hardEdge,
                 iconSize: 20,
                 cursor: onClose == null ? SystemMouseCursors.forbidden : SystemMouseCursors.click,
-
                 onFocusVisible: .new(bgColor: ink.withValues(alpha: .12)),
               ),
               onTap: (_) => onClose?.call(),
@@ -190,17 +140,17 @@ class const _MessageOverlay({required final NoticeController notice, required fi
     return ValueListenableBuilder<double>(
       valueListenable: Scaffold.footerHeightOf(notice.overlay),
       builder: (context, footer, child) => Padding(
-        padding: EdgeInsets.only(bottom: math.max(footer, math.max(keyboard, padding))),
+        padding: .only(bottom: math.max(footer, math.max(keyboard, padding))),
         child: child,
       ),
-      child: CustomSingleChildLayout(
-        delegate: _MessageLayout(notice, inset),
+      child: notice.bottom(
+        inset: inset,
         child: Div(
           style: const .new(clipBehavior: .hardEdge),
           child: Padding(
-            padding: EdgeInsets.all(inset),
+            padding: .all(inset),
             child: OverlayTransition(
-              duration: Duration(milliseconds: 250),
+              duration: .new(milliseconds: 250),
               builder: (context, animation) => SlideTransition(
                 position: animation.drive(
                   Tween(begin: Offset(0, 1.5), end: Offset.zero).chain(CurveTween(curve: Curves.fastOutSlowIn)),
@@ -213,50 +163,4 @@ class const _MessageOverlay({required final NoticeController notice, required fi
       ),
     );
   }
-}
-
-/// 只登记同一浮层中实际占用的底部空间；新旧消息交替时保留较高者直到退场结束。
-/// 默认轻提示用它让出操作区，但不会接管消息的计时、关闭或替换。
-final class MessageInsets extends ValueNotifier<double> {
-  MessageInsets._() : super(0);
-
-  static final _overlays = Expando<MessageInsets>();
-
-  static MessageInsets of(OverlayState overlay) => _overlays[overlay] ??= MessageInsets._();
-
-  final _heights = <NoticeController, double>{};
-
-  void _report(NoticeController notice, double height) {
-    if (notice.isClosed || _heights[notice] == height) return;
-    if (!_heights.containsKey(notice)) {
-      notice.closed.then((_) {
-        _heights.remove(notice);
-        _publish();
-      });
-    }
-    _heights[notice] = height;
-    WidgetsBinding.instance.addPostFrameCallback((_) => _publish());
-  }
-
-  void _publish() => value = _heights.values.fold<double>(0, math.max);
-}
-
-/// 直接复用居中布局得到的子节点尺寸，不重测文案，不监听每一帧滑入动画。
-class _MessageLayout extends SingleChildLayoutDelegate {
-  const _MessageLayout(this.notice, this.inset);
-
-  final NoticeController notice;
-  final double inset;
-
-  @override
-  BoxConstraints getConstraintsForChild(BoxConstraints constraints) => constraints.loosen();
-
-  @override
-  Offset getPositionForChild(Size size, Size childSize) {
-    MessageInsets.of(notice.overlay)._report(notice, math.max(0, childSize.height - inset));
-    return Offset((size.width - childSize.width) / 2, size.height - childSize.height);
-  }
-
-  @override
-  bool shouldRelayout(_MessageLayout oldDelegate) => notice != oldDelegate.notice || inset != oldDelegate.inset;
 }

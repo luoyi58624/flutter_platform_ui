@@ -2,19 +2,6 @@ import 'package:material2_ui/src/core.dart';
 
 /// 单选与复选共用的标记和文字排版。交互与读屏始终属于外层的同一个控件。
 abstract final class ChoiceContent {
-  /// 热区、鼠标和起边对齐使用同一份默认样式。显式方向和局部样式仍然优先。
-  static Style surface(BuildContext context, {required bool disabled, Style? theme, Style? style}) => Style(
-    minWidth: 48,
-    minHeight: 48,
-    widthFactor: 1,
-    heightFactor: 1,
-    direction: Directionality.maybeOf(context),
-    alignment: .center,
-    clipBehavior: .none,
-    userSelect: .none,
-    cursor: disabled ? SystemMouseCursors.forbidden : SystemMouseCursors.click,
-  ).merge(theme).merge(style);
-
   /// 只缩小容纳不下的标记，不缩放同一点击区内的文字，也不在布局时重建子树。
   static Widget build(
     BuildContext context, {
@@ -34,7 +21,7 @@ abstract final class ChoiceContent {
       fit: .scaleDown,
       child: Div(
         key: marker,
-        style: Style(
+        style: .new(
           width: diameter,
           height: diameter,
           alignment: .center,

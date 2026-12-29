@@ -2,9 +2,24 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/extensions.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
+import 'package:el_annotation/el_annotation.dart' show ElMergeModel;
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 
 import 'popup_bubble.dart' show PopupBubble;
+
+/// [Tokens.tooltip]：常规气泡与滑块值提示共用的外观。
+@immutable
+class const TooltipThemeData({
+  /// 气泡样式。
+  final Style? style,
+
+  /// 显示指向目标的箭头。
+  final bool? arrow,
+}) implements ElMergeModel<TooltipThemeData> {
+  @override
+  TooltipThemeData merge(TooltipThemeData? other) =>
+      other == null ? this : .new(style: style?.merge(other.style) ?? other.style, arrow: other.arrow ?? arrow);
+}
 
 /// 悬停或长按 [child] 显示提示，默认在目标上方，空间不足时自动翻转。
 class const Tooltip({
@@ -35,11 +50,14 @@ class const Tooltip({
   final Widget Function(BuildContext context, Widget child)? popupBuilder,
 
   /// 提示的进退场过渡，默认淡入淡出。传 null 关闭动画。
-  final PopupTransition? transition = const _TooltipTransition(),
+  final PopupTransition? transition = fadeTransition,
 
   /// 触发提示的目标。
   required final Widget child,
 }) extends StatelessWidget {
+  /// 可交互气泡默认的淡入淡出过渡。
+  static const PopupTransition fadeTransition = _TooltipTransition();
+
   /// 只展示、不拦截下层点击的淡入淡出提示，适用于树节点的省略文字预览。
   /// 配合空的 [triggers] 由外部控制；可滚动或交互的气泡应使用默认过渡。
   static const PopupTransition previewTransition = _TooltipTransition(preview: true);
@@ -71,8 +89,10 @@ class const Tooltip({
         : child,
   );
 
-  Style _panelStyle(BuildContext context) =>
-      (defaultTargetPlatform.isDesktop ? _desktop : _mobile(context)).merge(style);
+  Style _panelStyle(BuildContext context) {
+    final theme = StyleContext(context).getVar<TooltipThemeData>(Tokens.tooltip);
+    return (defaultTargetPlatform.isDesktop ? _desktop : _mobile(context)).merge(theme?.style).merge(style);
+  }
 
   /// 侧边至少留三个全角字，纵向至少能读一行。自定义内容和显式尺寸仍由调用方决定。
   ({bool hideWhenClipped, double? sideWidthFloor, double? minPanelHeight}) _anchorPolicy(BuildContext context) {
@@ -101,7 +121,10 @@ class const Tooltip({
   /// 有箭头时由 PopupBubble 一次绘制整个轮廓，避免半透明底色叠加。
   Widget _buildBubble(BuildContext context, Widget child) {
     final panel = _panelStyle(context);
-    final showArrow = arrow ?? !defaultTargetPlatform.isDesktop;
+    final showArrow =
+        arrow ??
+        StyleContext(context).getVar<TooltipThemeData>(Tokens.tooltip)?.arrow ??
+        !defaultTargetPlatform.isDesktop;
     if (!showArrow) return Div(style: panel, child: child);
 
     final resolved = panel.resolveEnvironment(context);

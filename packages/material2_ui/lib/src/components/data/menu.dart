@@ -7,44 +7,13 @@ import '../../commons/contrast.dart';
 import '../../commons/shadow.dart';
 import 'menu_item.dart';
 
-/// 菜单面板的颜色、圆角与海拔，未配置字段沿用祖先。
-@immutable
-class M2MenuThemeData {
-  const M2MenuThemeData({this.bgColor, this.color, this.rounded, this.elevation})
-    : assert(rounded == null || rounded >= 0 && rounded < double.infinity),
-      assert(elevation == null || elevation >= 0 && elevation < double.infinity);
-
-  /// 默认卡片色，深色主题下随海拔抬亮。显式指定的颜色不再叠加，支持半透明背景。
-  final Color? bgColor;
-
-  /// 默认跟随主题正文；显式换底时按合成背景选择黑色或白色。
-  final Color? color;
-
-  /// 默认 4。
-  final double? rounded;
-
-  /// 默认 8，0 明确清除投影。
-  final double? elevation;
-
-  /// 只覆盖非空字段。
-  M2MenuThemeData merge(M2MenuThemeData? other) => other == null
-      ? this
-      : M2MenuThemeData(
-          bgColor: other.bgColor ?? bgColor,
-          color: other.color ?? color,
-          rounded: other.rounded ?? rounded,
-          elevation: other.elevation ?? elevation,
-        );
-}
-
 /// Material 2 命令菜单。键盘、快捷键、触屏滑选和层级状态复用基础 Menu。
 class const M2Menu({
   super.key,
   required final List<MenuItem> items,
 
-  /// 整个菜单的槽位和面板样式，优先于祖先以 M2Menu 为键提供的 MenuStyle。
+  /// 整个菜单的槽位和面板样式，优先于祖先以 [Tokens.menu] 为键提供的 MenuStyle。
   final MenuStyle? style,
-  final M2MenuThemeData? themeData,
   final HoverIntent hoverIntent = Menu.defaultHoverIntent,
 
   /// 命令执行后请求关闭；为空时可常驻页面。
@@ -60,34 +29,25 @@ class const M2Menu({
     BuildContext context, {
     required List<MenuItem> items,
     MenuStyle? style,
-    M2MenuThemeData? themeData,
     HoverIntent hoverIntent = Menu.defaultHoverIntent,
     EdgeInsets viewportPadding = EdgeInsets.zero,
   }) => M2Menu(
     items: items,
     style: style,
-    themeData: themeData,
     hoverIntent: hoverIntent,
     viewportPadding: viewportPadding,
     onClose: Popup.of(context).close,
   );
 
   /// 供选择器、菜单栏和弹出菜单按实例复用，不影响未包装的核心菜单。
-  static MenuStyle styleFor(BuildContext context, {MenuStyle? style, M2MenuThemeData? themeData}) =>
-      _resolve(context, style, themeData);
+  static MenuStyle styleFor(BuildContext context, {MenuStyle? style}) => _resolve(context, style);
 
   /// 独立菜单按实际约束收紧，右键菜单等只借用主题的入口按可用视口收紧。
-  static MenuStyle _resolve(
-    BuildContext context,
-    MenuStyle? style,
-    M2MenuThemeData? themeData, {
-    double? availableWidth,
-    List<MenuItem>? items,
-  }) {
+  static MenuStyle _resolve(BuildContext context, MenuStyle? style, {double? availableWidth, List<MenuItem>? items}) {
     final vars = Div.of(context);
     final icons = ComponentProvider.of(context).icons;
     final check = icons.check;
-    final config = (vars.getVar<MenuStyle>(M2Menu) ?? const MenuStyle()).merge(style);
+    final config = (vars.getVar<MenuStyle>(Tokens.menu) ?? const MenuStyle()).merge(style);
     final local = config.style?.resolveEnvironment(context);
     final limit = availableWidth ?? MediaQuery.maybeSizeOf(context)?.width ?? double.infinity;
     final width = min(
@@ -99,18 +59,14 @@ class const M2Menu({
     final em = MediaQuery.textScalerOf(context).scale(16);
     final compact = width < 132 + 2.5 * em;
     final narrow = width < 96 + 3 * em;
-    final theme = const M2MenuThemeData(rounded: 4, elevation: 8)
-        .merge(vars.getVar<M2MenuThemeData>(M2MenuThemeData))
-        .merge(local?.vars?[M2MenuThemeData] as M2MenuThemeData?)
-        .merge(themeData);
-    final custom = local?.bgColor ?? theme.bgColor;
-    final bg = custom ?? M2MenuInk.elevatedSurface(vars, elevation: theme.elevation!) ?? vars.cardColor;
+    final custom = local?.bgColor;
+    final flat = local?.boxShadow?.isEmpty == true;
+    final bg = custom ?? (flat ? null : M2MenuInk.elevatedSurface(vars)) ?? vars.cardColor;
     final background = Color.alphaBlend(bg, vars.currentBgColor);
     final ink =
         local?.color ??
-        theme.color ??
         (custom == null
-            ? M2Contrast.readableInk(M2MenuInk.foreground(vars), background)
+            ? M2Contrast.readableInk(M2MenuInk.foreground(context), background)
             : M2Contrast.prefersBlack(background.computeLuminance())
             ? vars.black
             : vars.white);
@@ -125,8 +81,8 @@ class const M2Menu({
         iconColor: ink,
         fontWeight: .w500,
         vars: M2MenuInk.panel(vars.currentBgColor, background, ink),
-        boxShadow: M2Shadow.elevation(theme.elevation!),
-        borderRadius: .circular(theme.rounded!),
+        boxShadow: M2Shadow.menu,
+        borderRadius: .circular(4),
         clipBehavior: .antiAlias,
         userSelect: .none,
       ),
@@ -165,7 +121,7 @@ class const M2Menu({
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) => Menu(
       items: items,
-      style: _resolve(context, style, themeData, availableWidth: box.maxWidth, items: items),
+      style: _resolve(context, style, availableWidth: box.maxWidth, items: items),
       itemStyleBuilder: M2MenuItem.styleFor,
       itemBuilder: M2MenuItem.decorate,
       backIcon: ComponentProvider.of(context).icons.back,

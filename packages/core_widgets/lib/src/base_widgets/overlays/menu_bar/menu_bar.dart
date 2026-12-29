@@ -277,7 +277,7 @@ class MenuBarState extends State<MenuBar> {
         focusNode: node,
         disabled: data.disabled,
         autofocus: widget.autofocus && key == _entry,
-        style: base.merge(widget.itemStyle).merge(item.style),
+        style: base.merge(StyleContext(context).getStyle(Tokens.menuBarItem, widget.itemStyle)).merge(item.style),
         event: Button.wrapEvent(
           onTap: (event) => _activate(key, reason: event.keyEvent != null ? .keyboard : .pointer),
           event: Event(

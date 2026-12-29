@@ -70,9 +70,9 @@ class _GalleryAppState extends State<GalleryApp> {
           data: ThemeModeData(brightness: _dark ? .dark : .light),
           child: ComponentProvider(
             components: const M2Components(),
-            style: Style(
+            style: .new(
               vars: colors,
-              onDark: Style(vars: colors),
+              onDark: .new(vars: colors),
               direction: _rtl ? .rtl : .ltr,
               fontSize: 14,
               color: ink,
@@ -90,9 +90,9 @@ class _GalleryAppState extends State<GalleryApp> {
           final page = _page;
           return Scaffold(
             appBar: M2AppBar(
-              themeData: M2AppBarThemeData(
+              themeData: .new(
                 elevation: 1,
-                style: Style(bgColor: surface, color: ink, iconColor: ink, height: 64),
+                style: .new(bgColor: surface, color: ink, iconColor: ink, height: 64),
               ),
               automaticallyImplyLeading: false,
               leading: wide
@@ -315,17 +315,17 @@ class _NavigationState extends State<_Navigation> {
       if (selected) _showSelection(rows.length, extent);
       final color = selected ? active : vars.textColor.withValues(alpha: .84);
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 2),
+        padding: const .symmetric(vertical: 2),
         child: M2Button(
           key: ValueKey('nav-${entry?.id ?? 'home'}'),
           block: true,
           variant: .text,
-          style: Style(
+          style: .new(
             bgColor: selected ? active.withValues(alpha: .1) : null,
             color: color,
             iconColor: color,
             borderRadius: .circular(6),
-            padding: const EdgeInsets.symmetric(horizontal: 14),
+            padding: const .symmetric(horizontal: 14),
             minHeight: 42,
           ),
           onTap: (_) => widget.pick(entry),
@@ -377,7 +377,7 @@ class _NavigationState extends State<_Navigation> {
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
+            padding: const .fromLTRB(16, 20, 16, 12),
             child: M2Input(
               key: const Key('search'),
               value: _initialText,
