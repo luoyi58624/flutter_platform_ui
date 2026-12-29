@@ -99,15 +99,15 @@ class BuilderElement(BuilderItems super.widget) extends SlotRegistry<Slot> {
       for (final slot in slots.toList(growable: false)) {
         final key = _itemKey(slot);
         final index = key == null ? slot.index : slotForKey(key);
+        // 显式增删本身也会移动 Key。只在实际去向偏离通知时，才判为额外的业务重排。
+        if (!moved && key != null && index != renderObject.shiftedIndex(slot.index)) moved = true;
         if (index == null || index >= count) {
-          if (key != null) moved = true;
           discard(slot);
         } else if (index == slot.index) {
           stayed.add(slot);
         } else if (placed.containsKey(index)) {
           discard(slot);
         } else {
-          moved = true;
           slot.index = index;
           placed[index] = slot;
         }
