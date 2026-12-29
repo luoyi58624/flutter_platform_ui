@@ -45,7 +45,7 @@ class const SizeDialog({super.key, required final String selected})
   @override
   Widget build(BuildContext context) => M2Dialog(
     title: 'Text size',
-    themeData: const .new(rounded: 16),
+    style: .new(borderRadius: .circular(16)),
     footer: M2Button(
       variant: .text,
       onTap: (_) => Navigator.pop(context),
