@@ -4,6 +4,8 @@
 
 修改三个字段，观察导出名称。
 
+Fluent 样式下，非搜索的单选 `WinComboBox` 默认让已选行与触发器原位对齐，即使该值后来被禁用。面板贴近窗口边缘时只裁剪可用范围；键盘导航移动高亮，不挪动面板。指定 `placement`、启用搜索或多选时，列表改为就近显露高亮行。
+
 <flutter-preview name="winFields">
 
 ::: code-group

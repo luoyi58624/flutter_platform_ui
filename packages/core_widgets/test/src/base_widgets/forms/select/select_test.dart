@@ -28,8 +28,15 @@ class _Probe {
 }
 
 class _DenseSelect extends Select<int> {
-  const _DenseSelect({super.key, required super.options, super.value, super.onChanged, super.panelStyle})
-    : super(optionExtent: 32, menuMaxHeight: 96);
+  const _DenseSelect({
+    super.key,
+    required super.options,
+    super.value,
+    super.modelValue,
+    super.onChanged,
+    super.panelStyle,
+    super.transition,
+  }) : super(optionExtent: 32, menuMaxHeight: 96);
   @override
   EdgeInsetsGeometry? selectedItemInsets(BuildContext context) => panelStyle?.padding;
 
@@ -97,6 +104,10 @@ void main() {
     await t.pump();
     expect(t.getCenter(selected), target);
     expect(find.byKey(const ValueKey(0)), findsNothing);
+    final scroll = Scroll.of(t.element(selected));
+    expect(scroll.widget.keepOffset, isFalse);
+    expect(scroll.widget.initialPixels, scroll.offset);
+    expect(scroll.viewportDimension, 86);
     await t.pumpAndSettle();
     expect(t.getCenter(selected), target);
     final popup = Popup.of(t.element(selected));
@@ -107,6 +118,133 @@ void main() {
     expect(find.byKey(const ValueKey(9999)).hitTestable(), findsOne);
     expect(selected, findsNothing);
     expect(popup.geometry!.panelRect, panel);
+  });
+
+  testWidgets('退场中换值重开，第一帧按新业务值对齐且不丢触发器焦点', (t) async {
+    final key = GlobalKey<SelectState<int>>();
+    final model = ValueNotifier<int?>(60);
+    addTearDown(model.dispose);
+    await t.pumpWidget(
+      host(
+        _DenseSelect(
+          key: key,
+          modelValue: model,
+          options: [for (var i = 0; i < 400; i++) .new(value: i, disabled: i == 320)],
+          panelStyle: const .new(padding: .only(top: 3, bottom: 7)),
+          transition: const .slide(distance: 0),
+        ),
+      ),
+    );
+    final state = key.currentState!;
+    final target = t.getCenter(find.byKey(key));
+    final first = find.byKey(const ValueKey(60)), next = find.byKey(const ValueKey(320));
+    state.open();
+    await t.pumpAndSettle();
+    expect(t.getCenter(first), target);
+    final popup = Popup.of(t.element(first));
+    state.close();
+    model.value = 320;
+    await t.pump(const .new(milliseconds: 16));
+    expect(popup.animation, isNotNull);
+    state.open();
+    await t.pump();
+    expect(t.getCenter(next), target);
+    expect(first, findsNothing);
+    expect(state.triggerFocusNode.hasPrimaryFocus, isTrue);
+    await t.pumpAndSettle();
+    expect(t.getCenter(next), target);
+    expect(state.value, 320);
+  });
+
+  testWidgets('多选搜索首帧按实际窗口显露可用项，空查询恢复时不重建输入焦点', (t) async {
+    final key = GlobalKey<SelectState<int>>();
+    await t.pumpWidget(
+      host(
+        Select<int>.multi(
+          key: key,
+          options: [for (var i = 0; i < 500; i++) .new(value: i, label: 'Row $i', disabled: i == 20)],
+          values: const [477, 20, 411],
+          searchable: true,
+          emptyText: '无匹配项',
+          menuMaxHeight: 132,
+          panelStyle: const .new(padding: .only(top: 3, bottom: 7)),
+        ),
+      ),
+    );
+    final state = key.currentState!;
+    final input = state.searchInputKey.currentState;
+    final row = find.byKey(const ValueKey(411));
+    void expectActive() {
+      expect(state.activeOption?.value, 411);
+      expect(row.hitTestable(), findsOneWidget);
+      expect(find.byKey(const ValueKey(0)), findsNothing);
+      final scroll = Scroll.of(t.element(row));
+      expect(scroll.viewportDimension, 122);
+      expect(scroll.offset, 412 * 48 - 122);
+      expect(t.getBottomRight(row).dy, t.getBottomRight(find.byKey(scroll.widget.key!)).dy);
+      expect(state.searchInputKey.currentState, same(input));
+      expect(state.triggerFocusNode.hasPrimaryFocus, isTrue);
+    }
+
+    state.open();
+    await t.pump();
+    expectActive();
+    state.setQuery('没有这项');
+    await t.pump();
+    expect(state.activeOption, isNull);
+    expect(find.byWidgetPredicate((w) => w is Div && w.child == '无匹配项'), findsOneWidget);
+    state.setQuery('');
+    await t.pump();
+    expectActive();
+    expect(state.values, [477, 20, 411]);
+  });
+
+  testWidgets('键盘挤压与行高变化后显露当前高亮，不吸回已选值', (t) async {
+    t.view.devicePixelRatio = 1;
+    t.view.physicalSize = const .new(800, 600);
+    addTearDown(t.view.reset);
+    final key = GlobalKey<SelectState<int>>();
+    final items = [for (var i = 0; i < 100; i++) SelectOption(value: i)];
+    Widget page(double extent) => ElTestApp(
+      home: Column(
+        children: [
+          const SizedBox(height: 52),
+          SizedBox(
+            width: 240,
+            child: Select(key: key, options: items, value: 3, optionExtent: extent, menuMaxHeight: 220),
+          ),
+        ],
+      ),
+    );
+    await t.pumpWidget(page(48));
+    final state = key.currentState!;
+    state.open();
+    await t.pumpAndSettle();
+    await t.sendKeyEvent(.end);
+    await t.pumpAndSettle();
+    await t.sendKeyEvent(.arrowUp);
+    await t.pumpAndSettle();
+    final row = find.byKey(const ValueKey(98));
+    final scroll = Scroll.of(t.element(row));
+    final original = scroll.viewportDimension;
+    void expectVisible() {
+      final window = t.getRect(find.byKey(scroll.widget.key!));
+      expect(t.getRect(row).top, greaterThanOrEqualTo(window.top));
+      expect(t.getRect(row).bottom, lessThanOrEqualTo(window.bottom));
+      expect(row.hitTestable(), findsOneWidget);
+      expect(state.activeOption?.value, 98);
+      expect(state.value, 3);
+      expect(state.triggerFocusNode.hasPrimaryFocus, isTrue);
+    }
+
+    t.view.viewInsets = const FakeViewPadding(bottom: 360);
+    await t.pumpAndSettle();
+    expect(scroll.viewportDimension, lessThan(original));
+    expectVisible();
+    await t.pumpWidget(page(72));
+    await t.pumpAndSettle();
+    expect(t.getSize(row).height, 72);
+    expectVisible();
   });
 
   testWidgets('面板不足一行时高亮文字稳定居中；增高后显露整行，收窄后仍可点击', (tester) async {
@@ -160,6 +298,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(position.offset, greaterThan(dragged));
     expect(key.currentState!.activeOption?.value, 1);
+    final wheeled = position.offset;
+    await tester.pumpWidget(page(items));
+    await tester.pumpAndSettle();
+    expect(position.offset, wheeled);
+    expect(first.hitTestable(), findsNothing);
     await tester.sendKeyEvent(LogicalKeyboardKey.end);
     await tester.pumpAndSettle();
     expect(last.hitTestable(), findsOneWidget);
@@ -176,6 +319,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(key.currentState!.activeOption?.value, 40);
     expect(last.hitTestable(), findsOneWidget);
+    expect(Scroll.of(tester.element(last)), same(position));
+    expect(position.offset, 0);
     await tester.pumpWidget(page(items.sublist(38)));
     await tester.pumpAndSettle();
     expect(position.offset, 0);

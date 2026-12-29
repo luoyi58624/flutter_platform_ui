@@ -121,7 +121,6 @@ final class ScrollHostPosition extends ChangeNotifier {
   @internal
   bool allowImplicitScrolling = true;
   bool _pinToEnd = false;
-  double Function(ScrollState state, double pixels)? _adjust;
 
   /// 松手后用当前偏移和速度计算目标偏移。未指定时自由滑行。
   @internal
@@ -243,7 +242,6 @@ final class ScrollHostPosition extends ChangeNotifier {
       !outOfRange &&
       _motion != .thumb &&
       _motion != .driven &&
-      _adjust == null &&
       !(_pinToEnd && pixels >= maxScrollExtent - precisionErrorTolerance);
 
   /// 只在宿主构建时订阅接力链，拖动与语义更新不查找 InheritedWidget。
@@ -255,7 +253,6 @@ final class ScrollHostPosition extends ChangeNotifier {
     bool primary = false,
     int? childCount,
     bool pinToEnd = false,
-    double Function(ScrollState, double)? adjust,
   }) {
     devicePixelRatio = View.of(context).devicePixelRatio;
     if (axisDirection != direction) _measured = false;
@@ -265,7 +262,6 @@ final class ScrollHostPosition extends ChangeNotifier {
     _primary = primary;
     semanticChildCount = childCount;
     _pinToEnd = pinToEnd;
-    _adjust = adjust;
     _nested = nestedScrollNodeOf(context);
   }
 
@@ -321,7 +317,6 @@ final class ScrollHostPosition extends ChangeNotifier {
     if (first || _motion == .driven || !physics.allowOverscroll || !isScrollingNotifier.value) {
       _pixels = _bound(_pixels);
     }
-    if (_adjust case final fn?) _pixels = _bound(fn(state, pixels));
     _reportDimensions();
     return pixels == before;
   }

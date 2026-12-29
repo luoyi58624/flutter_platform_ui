@@ -14,7 +14,7 @@
 
 ## 三个构造，共用一份 State
 
-- 默认 `Scroll` 必填 `List<Widget> children`。空、单项、多段都使用[混排视口](viewports/virtual/viewport.dart)，不按数量切换类型。只有这里接收 `spacing`、`paintOrder`、`scrollCacheExtent` 和 `adjust`。
+- 默认 `Scroll` 必填 `List<Widget> children`。空、单项、多段都使用[混排视口](viewports/virtual/viewport.dart)，不按数量切换类型。只有这里接收 `spacing`、`paintOrder` 和 `scrollCacheExtent`。选项的初始位置由 Select 根据面板实际可用高度计算，后续通过本层 `dimensions` 复核。
 - [Scroll.single](viewports/single/viewport.dart) 必填 `Widget child`，不创建段目录。single 指一个普通子项，不限制轴数。按需列表、网格和瀑布流仍放到默认构造。
 - 单盒少一层段节点，但不自动为正文创建独立绘制层。静态大图或复杂画布滚动时若重绘昂贵，可用 `RepaintBoundary` 包裹正文；不要仅依据节点数量判断帧耗时。
 - [Scroll.viewport](viewports/custom.dart) 必填 `viewportBuilder(context, state)`，返回普通 Widget。布局自行处理内部留白、行列、缓存和投影。前两个构造的 `padding` 随内容滚动，三个构造的 `builder(context, viewport)` 都只在窗口外放固定装饰。

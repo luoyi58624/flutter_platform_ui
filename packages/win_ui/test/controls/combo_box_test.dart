@@ -138,6 +138,7 @@ void main() {
       expect(t.getRect(row).height, closeTo(rect.height, .001));
       expect(t.getCenter(row).dy, closeTo(rect.center.dy, .001));
       expect(option(0), findsNothing);
+      expect(row.hitTestable(), findsOne);
       final popup = Popup.of(t.element(row));
       final panel = popup.geometry!.panelRect;
       expect(panel.top, 0);
@@ -173,6 +174,9 @@ void main() {
     );
     final field = find.byType(WinComboBox<int>);
     await t.tap(field);
+    await t.pump();
+    expect(option(30).hitTestable(), findsOne);
+    expect(t.getRect(option(30)).bottom, lessThanOrEqualTo(t.getRect(field).top));
     await t.pumpAndSettle();
     final panel = Popup.of(t.element(option(30))).geometry!.panelRect;
     expect(panel.bottomRight, t.getRect(field).topRight);

@@ -499,7 +499,6 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
       primary: widget.primary == true,
       childCount: widget.semanticChildCount,
       pinToEnd: widget.pinToEnd,
-      adjust: widget.adjust,
     );
     _cross?.bind(direction: _crossDirection!, physics: physics, modifiers: behavior.pointerAxisModifiers);
     _input.dismissKeyboard = widget.keyboardDismissBehavior == .onDrag;

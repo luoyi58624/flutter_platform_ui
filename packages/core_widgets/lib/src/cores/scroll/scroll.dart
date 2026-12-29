@@ -95,7 +95,6 @@ class Scroll extends StatefulWidget {
     this.refresher,
     this.physics,
     this.overscrollBuilder,
-    this.adjust,
     this.pinToEnd = false,
     this.scrollAxis = .vertical,
     this.overflowX = false,
@@ -150,7 +149,6 @@ class Scroll extends StatefulWidget {
        spacing = 0,
        paintOrder = .lastIsTop,
        scrollCacheExtent = null,
-       adjust = null,
        assert(initialPixels > double.negativeInfinity && initialPixels < double.infinity),
        assert(onRefresh == null || !reverse, '反向列表不支持下拉刷新'),
        assert(semanticChildCount == null || semanticChildCount >= 0);
@@ -187,7 +185,6 @@ class Scroll extends StatefulWidget {
        spacing = 0,
        paintOrder = .lastIsTop,
        scrollCacheExtent = null,
-       adjust = null,
        assert(initialPixels > double.negativeInfinity && initialPixels < double.infinity),
        assert(onRefresh == null || !reverse, '反向列表不支持下拉刷新'),
        assert(semanticChildCount == null || semanticChildCount >= 0);
@@ -219,9 +216,6 @@ class Scroll extends StatefulWidget {
   /// 覆盖 Components.overscrollBuilder 的硬边界效果，默认使用 Flutter 的 StretchEffect。
   final Widget Function({required Axis axis, required double stretchStrength, required Widget child})?
   overscrollBuilder;
-
-  /// 尺寸变化时重新计算定位，例如使选项保持居中。返回目标像素值。
-  final double Function(ScrollState state, double pixels)? adjust;
 
   /// 当前已在尾部时，追加内容后继续跟随尾部。
   final bool pinToEnd;
