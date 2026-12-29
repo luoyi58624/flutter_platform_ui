@@ -72,8 +72,8 @@ final class _EditableSelectionBackend implements SelectionBackend {
   Iterable<Listenable> get geometryDependencies {
     final layout = state._editableLayout;
     if (layout == null) return const [];
-    // 纵向视口位于编辑布局内部，祖先链无法发现它，需要单独监听正文偏移。
-    return [?state.scrollState?.offsetListenable, ...selectionScrollDependencies(layout)];
+    // 正文的两个轴都在编辑布局内部，祖先链只负责外层滚动区。
+    return [?state.scrollState?.offset2DListenable, ...selectionScrollDependencies(layout)];
   }
 
   _EditableSelectionPosition _position(TextPosition position, {Offset? globalPosition}) => _EditableSelectionPosition(

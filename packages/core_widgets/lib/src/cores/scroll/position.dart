@@ -206,6 +206,12 @@ final class ScrollHostPosition extends ChangeNotifier {
   @internal
   VoidCallback? cancelRowRequest;
 
+  /// 行定位和普通位移共用通知通道。等所有段完成校正、裁到视口行程后再发布一次。
+  @internal
+  void commitRowJump(double before) {
+    if (alive && (pixels - before).abs() > precisionErrorTolerance) notifyListeners();
+  }
+
   /// 主动定位代次，防止本帧旧锚覆盖用户刚发出的命令。
   @internal
   int command = 0;
@@ -346,12 +352,14 @@ final class ScrollHostPosition extends ChangeNotifier {
   }
 
   /// 先将目标限制在可滚动范围内，再按 duration 和 curve 定位。时长为零时立即移动，被打断也会完成 Future。
-  Future<void> animateTo(double value, {required Duration duration, required Curve curve}) {
+  /// 传入 [trajectory] 时，先写入实际像素端点。布局改变坐标比例后可更新这两个端点，不重启时钟。
+  Future<void> animateTo(double value, {required Duration duration, required Curve curve, Tween<double>? trajectory}) {
     if (!alive || !value.isFinite) return .value();
     // 显露首尾项时，理想对齐点可能在内容之外。不能先滚过边界再靠手势物理回弹。
     if (hasDimensions) value = _bound(value);
     if (value == pixels) {
-      if (_motion != .idle) stop();
+      // 同轴命令即使无需移动，也要撤销尚未进入布局的行定位。
+      if (_motion != .idle || cancelRowRequest != null) stop();
       return .value();
     }
     if (duration <= Duration.zero) {
@@ -362,10 +370,15 @@ final class ScrollHostPosition extends ChangeNotifier {
     if (id != _generation) return .value();
     final done = _completion = Completer<void>();
     final from = pixels;
+    trajectory
+      ?..begin = from
+      ..end = value;
     _ticker = vsync.createTicker((elapsed) {
       final t = (elapsed.inMicroseconds / duration.inMicroseconds).clamp(0.0, 1.0);
+      final progress = curve.transform(t);
+      final target = trajectory?.transform(progress) ?? from + (value - from) * progress;
       // 接管已越界的手势时允许平滑回程；正常定位不因曲线过冲或视口变宽而产生新越界。
-      setPixels(from + (value - from) * curve.transform(t), bounce: outOfRange && physics.allowOverscroll);
+      setPixels(target, bounce: outOfRange && physics.allowOverscroll);
       if (id == _generation && t == 1) _settle(0);
     })..start();
     return done.future;
@@ -389,7 +402,7 @@ final class ScrollHostPosition extends ChangeNotifier {
             : parent.getOffsetToReveal(target, alignment);
         if (reveal == null) {
           // 快速换目标时取消上一条定位，但不打断用户正在进行的拖动。
-          if (_motion == .driven) stop();
+          if (_motion == .driven || cancelRowRequest != null) stop();
           return .value();
         }
         return animateTo(reveal.offset, duration: duration, curve: curve);
@@ -406,7 +419,10 @@ final class ScrollHostPosition extends ChangeNotifier {
         (delta * candidate._sign > 0 ? candidate.extentBefore : candidate.extentAfter) <
             1 / candidate.devicePixelRatio) {
       var parent = Scroll.maybeOf(candidate.context, axis: axis)?.positionOf(axis);
-      while (parent != null && !parent.acceptsInput) {
+      while (parent != null) {
+        // 允许交叉轴溢出不代表允许正文沿该轴拖动；跳过锁轴宿主后继续向外接力。
+        final dragAxis = parent.state.widget.scrollAxis;
+        if ((dragAxis == null || dragAxis == axis) && parent.acceptsInput) break;
         parent = Scroll.maybeOf(parent.context, axis: axis)?.positionOf(axis);
       }
       if (parent == null) break;

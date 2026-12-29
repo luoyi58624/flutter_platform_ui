@@ -227,6 +227,127 @@ class _Input {
 }
 
 void main() {
+  Widget frame(PageDriver pages, double width, {double? second}) => Directionality(
+    textDirection: .ltr,
+    child: Center(
+      child: Column(
+        mainAxisSize: .min,
+        children: [
+          for (final w in [width, ?second])
+            SizedBox(
+              width: w,
+              height: 200,
+              child: PageView.builder(controller: pages, itemCount: 5, itemBuilder: (_, _) => const SizedBox.expand()),
+            ),
+        ],
+      ),
+    ),
+  );
+
+  testWidgets('animateToPage 途中视口从 300 加宽到 600，按原进度到达目标页', (tester) async {
+    final pages = PageDriver();
+    addTearDown(pages.dispose);
+    await tester.pumpWidget(frame(pages, 300));
+    final scroll = tester.state<ScrollState>(find.byType(Scroll));
+    final animation = pages.animateToPage(2, duration: const .new(milliseconds: 500), curve: Curves.linear);
+    await tester.pump();
+    await tester.pump(const .new(milliseconds: 200));
+    expect(scroll.offset, closeTo(240, .01));
+
+    await tester.pumpWidget(frame(pages, 600));
+    expect(tester.state<ScrollState>(find.byType(Scroll)), same(scroll));
+    expect(scroll.offset, closeTo(480, .01));
+    await tester.pump(const .new(milliseconds: 150));
+    final midway = pages.page;
+    await tester.pump(const .new(milliseconds: 150));
+    final atDeadline = scroll.offset;
+    await tester.pumpAndSettle();
+    await animation;
+    expect(scroll.offset, closeTo(1200, .01));
+    expect(pages.page, 2);
+    expect(midway, closeTo(1.4, .001));
+    expect(atDeadline, closeTo(1200, .01));
+  });
+
+  testWidgets('共享 PageDriver 的两个视口同时缩窄和加宽，各自换算动画起点与终点', (tester) async {
+    final pages = PageDriver(initialPage: 1, viewportFraction: .8);
+    addTearDown(pages.dispose);
+    await tester.pumpWidget(frame(pages, 600, second: 300));
+    final first = tester.state<ScrollState>(find.byType(Scroll).first);
+    final second = tester.state<ScrollState>(find.byType(Scroll).last);
+    final animation = pages.animateToPage(3, duration: const .new(milliseconds: 400), curve: Curves.linear);
+    await tester.pump();
+    await tester.pump(const .new(milliseconds: 100));
+    await tester.pumpWidget(frame(pages, 300, second: 500));
+    await tester.pump(const .new(milliseconds: 100));
+    expect(first.offset, closeTo(480, .01));
+    expect(second.offset, closeTo(800, .01));
+    await tester.pumpAndSettle();
+    await animation;
+    expect(first.offset, closeTo(720, .01));
+    expect(second.offset, closeTo(1200, .01));
+  });
+
+  testWidgets('动画途中收缩为零再按新分页比例恢复，沿用原时钟与请求', (tester) async {
+    final original = PageDriver();
+    final next = PageDriver(viewportFraction: .5);
+    addTearDown(original.dispose);
+    addTearDown(next.dispose);
+    await tester.pumpWidget(frame(original, 300));
+    var completions = 0;
+    final animation = original
+        .animateToPage(4, duration: const .new(milliseconds: 400), curve: Curves.linear)
+        .then((_) => completions++);
+    await tester.pump();
+    await tester.pump(const .new(milliseconds: 100));
+    await tester.pumpWidget(frame(original, 0));
+    expect(original.page, isNull);
+    await tester.pump(const .new(milliseconds: 100));
+    expect(completions, 0);
+    await tester.pumpWidget(frame(next, 300));
+    expect(next.page, closeTo(2, .001));
+    await tester.pump(const .new(milliseconds: 200));
+    expect(next.page, 4);
+    await tester.pumpAndSettle();
+    await animation;
+    expect(completions, 1);
+  });
+
+  testWidgets('换宽后手指接管翻页，原动画结束不再写入旧目标', (tester) async {
+    final pages = PageDriver();
+    addTearDown(pages.dispose);
+    await tester.pumpWidget(frame(pages, 300));
+    final animation = pages.animateToPage(4, duration: const .new(milliseconds: 400), curve: Curves.linear);
+    await tester.pump();
+    await tester.pump(const .new(milliseconds: 100));
+    await tester.pumpWidget(frame(pages, 600));
+    final finger = await tester.startGesture(tester.getCenter(find.byType(PageView)));
+    await tester.pump(const .new(milliseconds: 500));
+    expect(pages.page, closeTo(1, .001));
+    await finger.up();
+    await tester.pumpAndSettle();
+    await animation;
+    expect(pages.page, closeTo(1, .001));
+  });
+
+  testWidgets('新翻页请求接管后仍能随视口改宽，卸载时完成剩余请求', (tester) async {
+    final pages = PageDriver();
+    addTearDown(pages.dispose);
+    await tester.pumpWidget(frame(pages, 300));
+    final first = pages.animateToPage(4, duration: const .new(milliseconds: 400), curve: Curves.linear);
+    await tester.pump();
+    await tester.pump(const .new(milliseconds: 100));
+    final next = pages.animateToPage(3, duration: const .new(milliseconds: 400), curve: Curves.linear);
+    await tester.pump();
+    await first;
+    await tester.pumpWidget(frame(pages, 600));
+    await tester.pump(const .new(milliseconds: 200));
+    expect(pages.page, closeTo(2, .001));
+    await tester.pumpWidget(const SizedBox.shrink());
+    await next;
+    expect(pages.attached, isFalse);
+  });
+
   testWidgets('builder 按初始页挂载，跳到远页只创建目标附近的内容并报告新页', (tester) async {
     final controller = PageDriver(initialPage: 420);
     addTearDown(controller.dispose);

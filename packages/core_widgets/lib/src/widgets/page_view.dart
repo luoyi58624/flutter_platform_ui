@@ -47,10 +47,7 @@ class PageDriver extends ChangeNotifier {
 
   /// 动画定位到指定页；用户按下或发出新命令时可中断。
   Future<void> animateToPage(int page, {required Duration duration, Curve curve = Curves.easeOut}) async {
-    await Future.wait([
-      for (final view in _views.toList())
-        if (view._scroll case final scroll?) scroll.animateTo(page * view._extent, duration: duration, curve: curve),
-    ]);
+    await Future.wait([for (final view in _views.toList()) view._animateToPage(page, duration, curve)]);
   }
 
   /// 从最接近的整页向后翻一页。时长由 duration 指定，默认先快后慢。
@@ -195,7 +192,24 @@ class _PageState extends State<PageView> with RestorationMixin {
   ScrollState? _scroll;
   int _lastPage = 0;
   double _extent = 0;
+  bool _collapsed = false;
+  ({double from, double to, Tween<double> pixels})? _animation;
   double? get _page => _scroll?.hasDimensions == true ? _scroll!.offset / _extent : null;
+
+  /// 起点和终点按页保存。每个视口只更新自己这次请求的像素区间，时钟和打断仍由本层滚动管理。
+  Future<void> _animateToPage(int page, Duration duration, Curve curve) async {
+    final scroll = _scroll;
+    if (scroll == null || !scroll.hasDimensions) return;
+    final target = (page * _extent).clamp(scroll.minScrollExtent, scroll.maxScrollExtent);
+    final pixels = Tween<double>();
+    _animation = (from: scroll.offset / _extent, to: target / _extent, pixels: pixels);
+    try {
+      await scroll.position.animateTo(target, duration: duration, curve: curve, trajectory: pixels);
+    } finally {
+      // 新请求可在旧 Future 完成前接管，旧请求不能清掉新请求的端点。
+      if (identical(_animation?.pixels, pixels)) _animation = null;
+    }
+  }
 
   @override
   String? get restorationId => widget.restorationId;
@@ -229,13 +243,14 @@ class _PageState extends State<PageView> with RestorationMixin {
   /// 只接入本层已创建的位置，不替换视口，也不改变内层列表的手势或吸附规则。
   Widget _bind(BuildContext context, Widget viewport) {
     final scroll = Scroll.of(context);
-    if (_scroll != scroll || _attachedDriver != widget.controller) {
+    final driver = _collapsed ? null : widget.controller;
+    if (_scroll != scroll || _attachedDriver != driver) {
       _detach();
       _scroll = scroll;
       _lastPage = (scroll.offset / _extent).round();
       scroll.offsetListenable.addListener(_report);
       scroll.isScrolling.addListener(_activityChanged);
-      _attachedDriver = widget.controller;
+      _attachedDriver = driver;
       _attachedDriver?._views.add(this);
     }
     scroll.position
@@ -289,14 +304,21 @@ class _PageState extends State<PageView> with RestorationMixin {
       final vertical = widget.scrollDirection == .vertical;
       final viewport = vertical ? box.maxHeight : box.maxWidth;
       if (!viewport.isFinite) throw FlutterError('PageView 的翻页方向需要有限的视口尺寸。');
-      if (viewport <= 0) {
+      _collapsed = viewport <= 0;
+      if (_collapsed && _animation == null) {
         _detach();
         return const SizedBox.shrink();
       }
-      final extent = viewport * (widget.controller?.viewportFraction ?? 1);
+      // 临时收缩到零时，保留原时钟和最近一次有效的页长，避免中途完成请求或用零作除数。
+      final extent = _collapsed ? _extent : viewport * (widget.controller?.viewportFraction ?? 1);
       final position = _scroll?.position;
       // 换宽、换轴或换比例时，按变化前的实际页内进度修正，不产生一次虚假的翻页事件。
       if (position != null && extent != _extent) {
+        if (_animation case final animation?) {
+          animation.pixels
+            ..begin = animation.from * extent
+            ..end = animation.to * extent;
+        }
         position.correctBy(position.pixels / _extent * extent - position.pixels);
       }
       _extent = extent;

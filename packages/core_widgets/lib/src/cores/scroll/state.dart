@@ -204,7 +204,8 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
   bool hasList({Key? listKey}) => _list(listKey) != null;
 
   /// 在下一帧定位到业务行号；alignment 为 0 对齐起点，1 对齐末端。
-  /// 多列表用 [listKey] 消歧。缺失、空列表、卸载、被新命令或 [stop] 打断时返回 false。
+  /// 多列表用 [listKey] 消歧，越界行号取当前首行或末行。
+  /// 列表缺失、为空、卸载、目标被删除或被同轴新命令、[stop] 打断时返回 false。
   Future<bool> jumpToIndex(int index, {Key? listKey, double alignment = 0}) {
     if (!alignment.isFinite) return .value(false);
     return _list(listKey)?.revealIndex(index, alignment) ?? .value(false);
@@ -252,6 +253,8 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
 
   // 两个方向各注册一次。先更新 State 的公开值，再向最近的外部观察者分发。
   void _changed() {
+    // 行定位在帧尾直接提交终点，没有额外的动画停稳信号。
+    if (!_main.isScrollingNotifier.value) _save();
     _move();
     _observer?.onScroll?.call(this, _main.axis);
   }
@@ -337,6 +340,8 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
     if (!restorePending) {
       _saved.value = value;
       _savedCross.value = cross?.pixels ?? 0;
+      // 行定位可能在最后一帧的帧尾才完成，此时未必还有下一帧触发系统序列化。
+      if (bucket != null) WidgetsBinding.instance.restorationManager.flushData();
     }
   }
 
@@ -454,9 +459,10 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
       paintOrder: widget.paintOrder,
       scrollCacheExtent: widget.scrollCacheExtent,
     );
-    final body = KeyedSubtree(key: key, child: viewport);
+    // 两轴共用实际裁剪窗口；builder 的固定留白不参与显露距离，仍由外层宿主接收输入。
+    Widget body = KeyedSubtree(key: key, child: viewport);
+    if (cross != null) body = ScrollAxisPort(position: cross, dragDevices: devices, child: body);
     Widget content = widget.builder?.call(context, body) ?? body;
-    if (cross != null) content = ScrollAxisPort(position: cross, dragDevices: devices, child: content);
     if (cross != null) content = cross.decorateOverscroll(effect, content);
     content = _main.decorateOverscroll(effect, content);
     content = bar.build(context, content, this, axis);

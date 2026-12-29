@@ -1216,7 +1216,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
       singleLine: _buffer.singleLine,
       paddingHost: _styleSource?.renderObject,
       paddingResolver: resolveContentPadding,
-      horizontalScroll: scroll.secondaryPosition,
+      scrollOffset: scroll.offset2DListenable,
       onLayout: _scheduleGeometry,
       onLinesChanged: config.inlineRules.isEmpty
           ? _caretRepaint.notify
