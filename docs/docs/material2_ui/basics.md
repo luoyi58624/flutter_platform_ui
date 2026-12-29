@@ -67,12 +67,9 @@
 
 默认用实际文字色画反馈：悬停层取文字色不透明度的 4%，按下时波纹最高取 25%。圆角和裁剪路径跟随原视图，背景、边框、阴影、点击和焦点仍由原视图处理。
 
-| 想调整什么 | 基础视图的 `.withRipple(…)` | `M2Button` 或 `M2IconButton` |
-| --- | --- | --- |
-| 悬停颜色、强度 | `hoverColor`、`hoverOpacity` | `hoverColor`、`hoverOpacity` |
-| 波纹颜色、强度 | `color`、`opacity` | `rippleColor`、`rippleOpacity` |
+`M2Button` 直接沿用扩展的默认值。要改变文字和波纹的颜色，设置 `style.color` 即可。指定 `style.onHover.bgColor` 后，扩展不会再叠加悬停色。
 
-强度设为 `0` 就能单独关闭一种反馈。比如 `.withRipple(hoverOpacity: 0, opacity: .12)` 只在按下时画较浅的波纹。已有 `style.onHover.bgColor` 时保留调用方指定的底色，不再叠加悬停色。
+如果需要让反馈色和文字色不同，在基础 `Button` 或 `Div` 的 `.withRipple()` 上用 `color`、`opacity` 调波纹，用 `hoverColor`、`hoverOpacity` 调悬停。例如 `.withRipple(hoverOpacity: 0, opacity: .12)` 只在按下时画较浅的波纹。
 
 扩展监听的是冒泡事件。如果想避免点中行内按钮时也触发整行，把拦截放在外面：`StopPropagation(child: button.withRipple())`。如果在按钮自己的 `onTapDown` 里停止冒泡，外层就收不到按下事件，也不会出现波纹。
 

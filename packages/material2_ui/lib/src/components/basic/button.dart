@@ -90,10 +90,6 @@ class M2Button extends StatelessWidget {
     this.type,
     this.variant = .base,
     this.style,
-    this.rippleColor,
-    this.rippleOpacity = .25,
-    this.hoverColor,
-    this.hoverOpacity = .04,
     this.event,
     this.onTap,
     this.disabled = false,
@@ -115,18 +111,6 @@ class M2Button extends StatelessWidget {
 
   /// 在 Material 2 外观之后合并的局部样式。
   final Style? style;
-
-  /// 波纹颜色，默认取按钮实际文字色。
-  final Color? rippleColor;
-
-  /// 波纹峰值透明度，设为 0 关闭按压着色。
-  final double rippleOpacity;
-
-  /// 悬停叠色，默认跟随波纹色。显式 onHover.bgColor 优先。
-  final Color? hoverColor;
-
-  /// 悬停叠色强度，设为 0 关闭。
-  final double hoverOpacity;
 
   /// 其他事件及自定义键盘配置。
   final Event? event;
@@ -177,11 +161,8 @@ class M2Button extends StatelessWidget {
     final controller = height == null ? null : M2RippleController();
     Widget decorate(Div view) => view.withRipple(
       controller: controller,
-      color: rippleColor ?? busy?.wave,
+      color: busy?.wave,
       followColor: loading,
-      opacity: rippleOpacity,
-      hoverColor: hoverColor,
-      hoverOpacity: hoverOpacity,
       foreground: busy == null
           ? null
           : Progress.circle(strokeWidth: 2, color: busy.ring, style: const .new(width: 23, height: 23)),
