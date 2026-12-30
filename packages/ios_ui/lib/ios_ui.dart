@@ -12,7 +12,16 @@ export 'package:core_widgets/base_widgets.dart'
         RangeFormRule,
         RequiredFormRule;
 export 'package:core_widgets/cores.dart'
-    show ComponentProvider, TapEventDetails, ThemeModeData, ThemeModeProvider, ThemeType, Tokens;
+    show
+        ComponentProvider,
+        PopupPlacement,
+        PopupState,
+        PopupTrigger,
+        TapEventDetails,
+        ThemeModeData,
+        ThemeModeProvider,
+        ThemeType,
+        Tokens;
 export 'package:core_widgets/event.dart' show Event, EventHandler;
 export 'package:core_widgets/style.dart' show Style;
 
@@ -31,6 +40,7 @@ export 'src/expansion_tile.dart' show CupertinoExpansionTile, CupertinoExpansion
 export 'src/form.dart'
     show CupertinoForm, CupertinoFormRow, CupertinoFormSection, CupertinoFormState, CupertinoTextFormFieldRow;
 export 'src/list_section.dart' show CupertinoListSection, CupertinoListTile, CupertinoListTileChevron;
+export 'src/menu.dart' show CupertinoMenuAnchor, CupertinoMenuButton, CupertinoMenuItem;
 export 'src/navigation_bar.dart' show CupertinoNavigationBar, CupertinoNavigationBarBackButton;
 export 'src/page_route.dart'
     show CupertinoFullscreenDialogTransition, CupertinoPage, CupertinoPageRoute, CupertinoPageTransition;
@@ -47,6 +57,7 @@ export 'src/picker.dart'
         CupertinoTimerPicker,
         CupertinoTimerPickerMode;
 export 'src/picker_field.dart' show CupertinoDatePickerField, CupertinoPickerField, CupertinoTimePickerField;
+export 'src/popover.dart' show CupertinoPopover, CupertinoPopupSurface, CupertinoTooltip;
 export 'src/scroll_view.dart' show CupertinoScrollView, CupertinoSliverNavigationBar;
 export 'src/scrollbar.dart' show CupertinoScrollbar;
 export 'src/segmented_control.dart' show CupertinoSegmentedControl;
@@ -62,3 +73,4 @@ export 'src/tab_scaffold.dart' show CupertinoTabController, CupertinoTabScaffold
 export 'src/text_field.dart' show CupertinoSearchTextField, CupertinoTextField;
 export 'src/theme.dart'
     show CupertinoColors, CupertinoDynamicColor, CupertinoTextThemeData, CupertinoTheme, CupertinoThemeData;
+export 'src/toolbar.dart' show CupertinoToolbar, CupertinoToolbarItem;

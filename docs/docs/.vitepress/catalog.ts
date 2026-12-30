@@ -339,6 +339,16 @@ export const ios: Section[] = [
         keywords: 'CupertinoSwipeAction CupertinoSwipeActionsController CupertinoSwipeSide CupertinoExpansionTile CupertinoExpansionTileController CupertinoListTileChevron CupertinoDivider CupertinoBadge 收件箱 分隔线 侧滑 全滑 折叠 徽章',
       },
       {
+        text: 'CupertinoMenuButton 下拉菜单与气泡', link: '/ios_ui/menu',
+        description: '点按锚点展开分级命令、筛选气泡和长按提示。',
+        keywords: 'CupertinoMenuAnchor CupertinoMenuItem CupertinoPopover CupertinoPopupSurface CupertinoTooltip 弹出层 分组 下拉菜单 气泡 提示',
+      },
+      {
+        text: 'CupertinoToolbar 工具栏', link: '/ios_ui/toolbar',
+        description: '按住在工具间滑选，缩窄后从更多菜单访问收起的命令。',
+        keywords: 'CupertinoToolbarItem 玻璃 分组 滑选 溢出 更多 操作',
+      },
+      {
         text: 'CupertinoActionSheet 操作菜单', link: '/ios_ui/action_sheet',
         description: '从底部选择操作，区分置顶、移除与取消。',
         keywords: 'CupertinoActionSheetAction 操作表 action sheet 弹层 危险操作 取消',

@@ -121,6 +121,7 @@ import 'examples/ios_ui/date_picker.dart' show iosDatePicker;
 import 'examples/ios_ui/fields.dart' show iosFields;
 import 'examples/ios_ui/form.dart' show iosForm;
 import 'examples/ios_ui/list_section.dart' show iosListSection;
+import 'examples/ios_ui/menu.dart' show iosMenu;
 import 'examples/ios_ui/navigation.dart' show iosNavigation;
 import 'examples/ios_ui/picker.dart' show iosPicker;
 import 'examples/ios_ui/picker_field.dart' show iosPickerField;
@@ -129,6 +130,7 @@ import 'examples/ios_ui/sheet.dart' show iosSheet;
 import 'examples/ios_ui/start.dart' show iosStart;
 import 'examples/ios_ui/swipe_actions.dart' show iosSwipeActions;
 import 'examples/ios_ui/time_picker.dart' show iosTimePicker;
+import 'examples/ios_ui/toolbar.dart' show iosToolbar;
 import 'examples/material2_ui/buttons.dart' show m2Buttons;
 import 'examples/material2_ui/cards.dart' show m2Cards;
 import 'examples/material2_ui/checks.dart' show m2Checks;
@@ -354,6 +356,7 @@ const exampleIndex = [
   (id: 'iosFields', page: 'ios_ui/fields', preview: Preview(name: 'Edit and search', group: 'iOS', size: .new(640, 352)), build: iosFields),
   (id: 'iosForm', page: 'ios_ui/form', preview: Preview(name: 'Booking form', group: 'iOS', size: .new(396, 458)), build: iosForm),
   (id: 'iosListSection', page: 'ios_ui/list_section', preview: Preview(name: 'Reminder settings', group: 'iOS', size: .new(640, 448)), build: iosListSection),
+  (id: 'iosMenu', page: 'ios_ui/menu', preview: Preview(name: 'Library menus', group: 'iOS', size: .new(402, 472)), build: iosMenu),
   (id: 'iosNavigation', page: 'ios_ui/navigation', preview: Preview(name: 'Navigation and tabs', group: 'iOS', size: .new(640, 374)), build: iosNavigation),
   (id: 'iosPicker', page: 'ios_ui/picker', preview: Preview(name: 'Departure wheel', group: 'iOS', size: .new(640, 324)), build: iosPicker),
   (id: 'iosPickerField', page: 'ios_ui/picker_field', preview: Preview(name: 'Picker fields and routes', group: 'iOS', size: .new(396, 538)), build: iosPickerField),
@@ -362,6 +365,7 @@ const exampleIndex = [
   (id: 'iosStart', page: 'ios_ui/index', preview: Preview(name: 'First iOS button', group: 'iOS', size: .new(640, 184)), build: iosStart),
   (id: 'iosSwipeActions', page: 'ios_ui/swipe_actions', preview: Preview(name: 'Inbox actions', group: 'iOS', size: .new(402, 530)), build: iosSwipeActions),
   (id: 'iosTimePicker', page: 'ios_ui/time_picker', preview: Preview(name: 'Clocks and timers', group: 'iOS', size: .new(402, 394)), build: iosTimePicker),
+  (id: 'iosToolbar', page: 'ios_ui/toolbar', preview: Preview(name: 'Postcard tools', group: 'iOS', size: .new(402, 420)), build: iosToolbar),
   (id: 'm2Buttons', page: 'material2_ui/basics', preview: Preview(name: 'Add to cart', group: 'Material 2', size: .new(640, 274)), build: m2Buttons),
   (id: 'm2Cards', page: 'material2_ui/basics', preview: Preview(name: 'Outlined, raised and selectable cards', group: 'Material 2', size: .new(640, 306)), build: m2Cards),
   (id: 'm2Checks', page: 'material2_ui/forms', preview: Preview(name: 'Select all with a mixed state', group: 'Material 2', size: .new(640, 282)), build: m2Checks),
