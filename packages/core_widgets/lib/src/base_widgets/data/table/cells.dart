@@ -1,6 +1,6 @@
 part of 'table.dart';
 
-/// 图形取自实例，尺寸、颜色和交互状态由 TableStyle 控制。
+/// 实例图标优先；内置矢量标记跟随 TableStyle 的图标尺寸和颜色，不参与正文排版。
 extension on _TableViewState {
   /// 保留表格的 Enter / 空格策略并截断行点击，切换和半选语义交给 Checkbox。
   static final _selectionEvent = Event(
@@ -26,8 +26,7 @@ extension on _TableViewState {
     required bool disabled,
     required VoidCallback onPressed,
   }) {
-    final active = checked || indeterminate;
-    final icons = active ? widget.icons : null;
+    final icons = widget.icons;
     final checkbox = Checkbox(
       grouped: true,
       value: checked,
@@ -37,9 +36,13 @@ extension on _TableViewState {
       event: _selectionEvent,
       onChanged: disabled ? null : (_) => onPressed(),
       style: _checkboxHitStyle,
-      builder: (_, _) => Div(
-        style: active ? style.selection.merge(style.selectionActive) : style.selection,
-        child: active ? (indeterminate ? icons?.remove ?? '−' : icons?.check ?? '✓') : null,
+      builder: (_, state) => Div(
+        style: state == false ? style.selection : style.selection.merge(style.selectionActive),
+        child: switch (state) {
+          false => null,
+          null => icons?.remove ?? PlatformIcons.current.remove,
+          true => icons?.check ?? PlatformIcons.current.check,
+        },
       ),
     );
     // 在控件及其装饰之外截断按压，防止行也响应。
@@ -70,7 +73,7 @@ extension on _TableViewState {
               : null,
           transition: const [.field(.transform, .new(milliseconds: 160))],
         ),
-        child: widget.icons?.expand ?? '›',
+        child: widget.icons?.expand ?? PlatformIcons.current.tableExpand,
       ),
     );
     return StopPropagation(child: widget.expandButtonBuilder?.call(button) ?? button);
@@ -79,8 +82,8 @@ extension on _TableViewState {
   /// 标题和箭头组成一个整体。数值列从尾部对齐时将箭头移到标题前面，避免遮住数字。
   Object _sortableContent(TableStyle style, Object content, TextAlign? align, bool? ascending) {
     final mark = switch (ascending) {
-      true => widget.icons?.ascending ?? '▲',
-      false => widget.icons?.descending ?? '▼',
+      true => widget.icons?.ascending ?? PlatformIcons.current.sortAscending,
+      false => widget.icons?.descending ?? PlatformIcons.current.sortDescending,
       null => widget.unsortedIcon,
     };
     if (mark == null) return content;

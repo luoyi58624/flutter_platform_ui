@@ -25,7 +25,7 @@ class const TableThemeData({
 /// 底层表格：把 [controller] 的状态画成可双轴滚动的网格。
 ///
 /// [controller] 持有数据、列与全部运行状态，[style] 决定外观与尺寸，
-/// [event] 接收用户交互。内置标记和读屏文案由上层注入。
+/// [event] 接收用户交互。上层可替换默认矢量标记并提供读屏文案。
 class Table extends StatefulWidget {
   /// 创建表格。
   const Table({

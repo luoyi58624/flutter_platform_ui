@@ -36,6 +36,19 @@ void main() {
         ),
       );
 
+  testWidgets('默认轨道和端点跟随进度与指定颜色，空外观仍可交给外层绘制', (tester) async {
+    const accent = Color(0xff087565);
+    await show(tester, const Slider<double>(value: 25, themeData: .new(color: accent)));
+    final fill = find.byWidgetPredicate((w) => w is Div && w.style?.bgColor == accent);
+    final thumb = find.byWidgetPredicate((w) => w is Div && w.style?.border?.borderTop.borderColor == accent);
+    expect(tester.getSize(fill).width, 50);
+    expect(tester.getRect(fill).centerRight, tester.getCenter(thumb));
+    await show(tester, Slider<double>(value: 25, builder: (_, _) => const .new()));
+    expect(fill, findsNothing);
+    expect(thumb, findsNothing);
+    expect(first, findsOneWidget);
+  });
+
   testWidgets('区间滑块只为键盘落点亮环，鼠标收环不失焦，换绑后不再监听旧节点', (tester) async {
     final key = GlobalKey<SliderState<List<double>>>();
     final start = FocusNode(), next = FocusNode();

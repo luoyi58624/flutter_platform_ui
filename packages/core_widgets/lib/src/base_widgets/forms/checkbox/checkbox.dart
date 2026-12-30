@@ -27,6 +27,9 @@ class const Checkbox({
   /// 由调用方控制半选外观，不改变布尔值。激活半选项表示确认选中。
   final bool indeterminate = false,
 
+  /// 标记旁的文字或内容，和方框共用点击、焦点与读屏区域。
+  final Object? label,
+
   /// 无文字复选框的读屏名称，不影响选中、半选和禁用语义。
   final String? semanticLabel,
 
@@ -42,7 +45,7 @@ class const Checkbox({
   /// 装饰已配置交互和语义的视图，必须保留传入视图的点击与键盘逻辑。
   final Widget Function(Div item)? itemBuilder,
 
-  /// 构建选中或半选标记。未提供时只绘制 [style]。
+  /// 替换默认复选标记。只传 [style] 时保留纯样式绘制。
   final CheckboxBuilder? builder,
 }) extends ModelValue<bool> {
   @override
@@ -91,6 +94,7 @@ class _CheckboxState extends ToggleState<Checkbox> {
   Widget build(BuildContext context) {
     final checked = widget.indeterminate ? null : value;
     final builder = widget.builder;
+    final showMark = builder == null && (widget.style == null || widget.label != null);
     final item = buildToggle(
       focusNode: widget.focusNode,
       style: StyleContext(context).getStyle(Tokens.checkbox, widget.style),
@@ -107,6 +111,26 @@ class _CheckboxState extends ToggleState<Checkbox> {
         ),
       ),
       builder: builder == null ? null : (context) => builder(context, checked),
+      label: widget.label,
+      indicator: !showMark
+          ? null
+          : Div(
+              style: .new(
+                width: 18,
+                height: 18,
+                alignment: .center,
+                borderRadius: const .all(.circular(4)),
+                border: checked == false ? const .all(borderWidth: 1.5, borderColor: .new(0xff78869b)) : null,
+                bgColor: checked == false ? null : const .new(0xff2861dd),
+                iconSize: 14,
+                iconColor: const .new(0xffffffff),
+              ),
+              child: switch (checked) {
+                false => null,
+                true => PlatformIcons.current.check,
+                null => PlatformIcons.current.remove,
+              },
+            ),
     );
     return widget.itemBuilder?.call(item) ?? item;
   }

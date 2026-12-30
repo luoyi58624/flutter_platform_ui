@@ -1,8 +1,8 @@
 # Radio、Checkbox 与 Tag
 
-## 无样式 · 独立切换
+## 默认外观 · 独立切换
 
-用文字显示单选、勾选和标签状态。
+点圆点、方框或旁边的文字都可以切换，点 Priority 试试标签的选中态。只需传入 `label`，不必自己维护显示状态。要替换标记，使用 `builder`；只传 `style` 不传文字和构建器时，单选框与复选框仍只绘制指定样式。
 
 <flutter-preview name="baseChoices" expanded>
 
@@ -43,8 +43,6 @@
 ::: code-group
 
 <<< @/../lib/examples/base_widgets/tags.dart#usage [Usage]
-
-<<< @/../lib/examples/base_widgets/tags.dart#implementation [Implementation]
 
 <<< @/../lib/examples/base_widgets/tags.dart [Full example]
 

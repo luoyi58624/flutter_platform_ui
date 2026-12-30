@@ -75,8 +75,8 @@ class const SliderMark({required final double value, final Object? label});
 
 /// 单值用 `Slider<double>`，区间用 `Slider<List<double>>.range`。
 ///
-/// 通过 [builder] 提供外观。未指定时，
-/// 仍处理布局、焦点、读屏和手势，但不绘制轨道或滑块。
+/// 默认绘制轨道、填充和圆形端点。[builder] 可完整替换外观，
+/// 返回空的 [SliderStyle] 时只保留布局、焦点、读屏和手势。
 class Slider<D> extends ModelValue<D> {
   /// 单值模型为 double；省略值时从 min 开始。
   const Slider({
@@ -397,14 +397,38 @@ class SliderState<D> extends State<Slider<D>>
 
   SliderStyle _defaultStyle() {
     const base = SliderStyle();
+    final accent = theme.color ?? const Color(0xff2861dd);
     return .new(
-      style: theme.style,
+      style:
+          theme.style ??
+          const .new(
+            cursor: SystemMouseCursors.click,
+            onDisabled: .new(opacity: .45, cursor: SystemMouseCursors.forbidden),
+          ),
       minHeight: theme.height ?? base.minHeight,
       trackHeight: theme.trackHeight ?? base.trackHeight,
       thumbSize: theme.thumbSize?.shortestSide ?? base.thumbSize,
       settleDuration: theme.settleDuration ?? base.settleDuration,
       settleCurve: theme.settleCurve ?? base.settleCurve,
-      fill: theme.color == null ? null : Div(style: .new(bgColor: theme.color)),
+      rail: const Div(
+        style: .new(bgColor: .new(0xffc6d0df), borderRadius: .all(.circular(4))),
+      ),
+      buffer: const Div(
+        style: .new(bgColor: .new(0xff99b7ee), borderRadius: .all(.circular(4))),
+      ),
+      fill: Div(
+        style: .new(bgColor: accent, borderRadius: const .all(.circular(4))),
+      ),
+      thumbBuilder: (_, index) => Div(
+        style: .new(
+          bgColor: const .new(0xffffffff),
+          borderRadius: const .all(.circular(100)),
+          border: .all(borderWidth: isThumbPressed(index) ? 5 : 3, borderColor: accent),
+          outline: isThumbFocused(index) || isThumbHovered(index)
+              ? .new(outlineWidth: 3, outlineColor: accent.withValues(alpha: .35))
+              : null,
+        ),
+      ),
     );
   }
 

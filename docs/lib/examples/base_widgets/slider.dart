@@ -6,15 +6,15 @@ import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 
 import '../cores/start.dart' show CoreExample;
 
-/// Read a slider without a skin.
+/// Read the current slider value.
 @Preview(
-  name: 'Read a slider without a skin',
+  name: 'Read the current slider value',
   group: 'Base widgets',
   size: .new(640, 182),
 )
 Widget baseSlider() => const CoreExample(child: BaseSliderExample());
 
-/// Read a slider without a skin.
+/// Read the current slider value.
 class const BaseSliderExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
@@ -28,13 +28,7 @@ class const BaseSliderExample({super.key}) extends HookWidget {
         spacing: 12,
         children: [
           Div(child: 'Level: ${level.value.round()}'),
-          Div(
-            style: const .new(border: .all(borderColor: .new(0xff9eaebe))),
-            child: Slider<double>(
-              value: level.value,
-              onChanged: (v) => level.value = v,
-            ),
-          ),
+          Slider<double>(modelValue: level),
         ],
       ),
     );

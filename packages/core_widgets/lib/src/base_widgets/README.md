@@ -32,6 +32,10 @@ class SaveButton extends StatelessWidget {
 | `data` | ListTile、[Preview](data/preview.md)、[Table](data/table/README.md)、[Tree](data/tree/README.md) |
 | `foundation` | 布尔控件状态、选项和标签 |
 
+`Radio(label: '快递')`、`Checkbox(label: '礼品包装')` 和 `Tag.toggle(label: '加急')` 可以直接使用。单选框和复选框的文字与标记共用同一个点击和键盘入口；`indeterminate: true` 将复选框显示为半选。
+
+`Radio`、`Checkbox`、`Switch` 只传样式、不传标签或构建器时仍只画样式本身。组件库用 `builder` 替换标记时不会叠加默认外观。`Slider` 默认绘制轨道和端点，若只需保留交互，可传 `builder: (_, _) => const .new()`。
+
 `Button` 和 `Card` 都直接继承 `Div`，不预设品牌外观。按钮统一处理指针、键盘和读屏激活。卡片用 `semanticLabel` 命名区域，正文和内部控件保留各自的语义。省略 `selected` 表示普通区域，显式传入布尔值才声明选中状态。`disabled` 禁用交互但保留可读内容；`autofocus`、`focusNode` 和 `event` 沿用 Div 的行为，不自动添加按钮语义。
 
 [ModelValue](../widgets/model_value.dart) 从 `widgets.dart` 导入，[Popup](../cores/popup/README.md) 和 [Progress](../cores/progress/README.md) 从 `cores.dart` 导入。表单绑定 `FormModelValueMixin` 由 `base_widgets.dart` 提供。

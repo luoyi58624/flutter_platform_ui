@@ -11,6 +11,34 @@ void main() {
   final radio = find.byType(Radio);
   const size = Style(width: 32, height: 32);
 
+  testWidgets('默认单选框有独立热区，文字和圆点共用同一个开关', (tester) async {
+    await tester.pumpWidget(
+      const Directionality(
+        textDirection: .rtl,
+        child: Center(child: Radio(label: '选项')),
+      ),
+    );
+    final label = find.byWidgetPredicate((w) => w is Div && w.child == '选项');
+    final mark = find.byWidgetPredicate((w) => w is Div && w.style?.border != null);
+    final props = tester.renderObject<RenderDiv>(radio);
+    expect(tester.getCenter(mark).dx, greaterThan(tester.getCenter(label).dx));
+    final initial = tester.widget<Div>(mark).style!.border;
+    await tester.tap(label);
+    await tester.pump();
+    expect(props.semantics!.properties.toggled, isTrue);
+    expect(tester.widget<Div>(mark).style!.border, isNot(initial));
+    await tester.tapAt(tester.getCenter(mark));
+    await tester.pump();
+    expect(props.semantics!.properties.toggled, isFalse);
+    await tester.pumpWidget(
+      const Directionality(
+        textDirection: .ltr,
+        child: Center(child: Radio()),
+      ),
+    );
+    expect(tester.getSize(radio), const Size.square(32));
+  });
+
   testWidgets('改选依照最新视觉顺序；节点换绑、移除、外部跳过遍历和独立控件均不篡改焦点', (tester) async {
     final nodes = List.generate(7, (index) => FocusNode(skipTraversal: index == 4));
     for (final node in nodes) {

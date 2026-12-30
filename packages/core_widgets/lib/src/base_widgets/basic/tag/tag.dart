@@ -80,7 +80,7 @@ class Tag extends ModelValue<Object> {
   /// 可替换的关闭标记。
   final Object? closeIcon;
 
-  /// 标签外观，支持 [Style.onSelected] 和 [Style.onDisabled]。
+  /// 替换基础标签外观，支持 [Style.onSelected] 和 [Style.onDisabled]。
   final Style? style;
 
   /// 局部外观构建器；分组和表单模型仍由 [TagState] 管理。
@@ -198,6 +198,31 @@ class TagState extends State<Tag> with ModelValueMixin<Tag, Object>, FormModelVa
 
   static const _closeKey = ValueKey(#tagClose);
 
+  // 仅在没有自定义外观时使用。静态标签不显示可点击的指针和悬停反馈。
+  static const _plain = Style(
+    padding: .symmetric(horizontal: 12, vertical: 6),
+    borderRadius: .all(.circular(16)),
+    bgColor: .new(0xfff4f7fc),
+    color: .new(0xff344563),
+    border: .all(borderColor: .new(0xffc2cddd)),
+    onDisabled: .new(opacity: .45),
+  );
+  static final _action = _plain.merge(
+    const .new(
+      cursor: SystemMouseCursors.click,
+      userSelect: .none,
+      onHover: .new(border: .all(borderColor: .new(0xff2861dd))),
+      onTap: .new(opacity: .8),
+      onSelected: .new(
+        bgColor: .new(0xff2861dd),
+        color: .new(0xffffffff),
+        border: .all(borderColor: .new(0xff2861dd)),
+      ),
+      onFocusVisible: .new(outline: .new(outlineWidth: 2, outlineOffset: 2, outlineColor: .new(0xff2861dd))),
+      onDisabled: .new(cursor: SystemMouseCursors.forbidden),
+    ),
+  );
+
   /// 只在键盘实际移除标签后接力。按声明顺序优先下一枚，末项退回上一枚；
   /// 用户在回调里指定的焦点、数量下限和禁用项优先于自动移焦。
   void _activateClose(TapEventDetails event) {
@@ -265,7 +290,7 @@ class TagState extends State<Tag> with ModelValueMixin<Tag, Object>, FormModelVa
     final label = Div(child: widget.label ?? (widget.isToggle ? null : widget.value));
     return buildItem(
       context,
-      style: theme?.style?.merge(widget.style) ?? widget.style,
+      style: theme?.style?.merge(widget.style) ?? widget.style ?? (interactive ? _action : _plain),
       child: closable
           ? Row(
               mainAxisSize: .min,

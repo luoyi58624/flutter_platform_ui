@@ -1,8 +1,8 @@
 # Switch 开关
 
-## 无样式 · 只显示开关值
+## 默认外观 · 点击切换
 
-`builder` 只显示 On 和 Off。点击文字或按空格切换。
+`Switch()` 自带轨道和滑块。用 `labelBuilder` 加上文字后，点文字或开关都能切换，聚焦时也可以按空格。
 
 <flutter-preview name="baseSwitch" expanded>
 

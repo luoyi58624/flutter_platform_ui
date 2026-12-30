@@ -23,6 +23,22 @@ abstract class ToggleState<T extends ModelValue<bool>> extends State<T> with Mod
   @protected
   Event get toggleEvent => _event;
 
+  /// 只用于内置标记；自绘控件保留自己的尺寸和反馈。
+  static const defaultStyle = Style(
+    minWidth: 32,
+    minHeight: 32,
+    widthFactor: 1,
+    heightFactor: 1,
+    alignment: .center,
+    borderRadius: .all(.circular(6)),
+    userSelect: .none,
+    cursor: SystemMouseCursors.click,
+    onHover: .new(bgColor: .new(0x102861dd)),
+    onTap: .new(bgColor: .new(0x202861dd)),
+    onFocusVisible: .new(outline: .new(outlineWidth: 2, outlineOffset: 2, outlineColor: .new(0xff2861dd))),
+    onDisabled: .new(opacity: .45, cursor: SystemMouseCursors.forbidden),
+  );
+
   /// 在交互节点内构建外观，保证 Div.of 订阅的是控件自身状态。
   Div buildToggle({
     FocusNode? focusNode,
@@ -30,13 +46,27 @@ abstract class ToggleState<T extends ModelValue<bool>> extends State<T> with Mod
     required bool disabled,
     required Semantics semantics,
     required WidgetBuilder? builder,
-  }) => Div(
-    focusNode: focusNode,
-    style: style,
-    selected: value,
-    disabled: disabled,
-    event: disabled ? null : toggleEvent,
-    semantics: semantics,
-    child: builder == null ? null : Builder(builder: builder),
-  );
+    Widget? indicator,
+    Object? label,
+  }) {
+    final mark = builder == null ? indicator : Builder(builder: builder);
+    return Div(
+      focusNode: focusNode,
+      style: style ?? (indicator == null ? null : defaultStyle),
+      selected: value,
+      disabled: disabled,
+      event: disabled ? null : toggleEvent,
+      semantics: semantics,
+      child: label == null
+          ? mark
+          : Row(
+              mainAxisSize: .min,
+              spacing: 8,
+              children: [
+                ?mark,
+                Flexible(child: Div(child: label)),
+              ],
+            ),
+    );
+  }
 }

@@ -253,7 +253,7 @@ class Select<T extends Object> extends StatefulWidget {
   Widget decorateOption(BuildContext context, SelectOptionState<T> option, Div row) => row;
 
   /// 业务选中标记。只用背景色表示选中的品牌可返回 null；没有前缀时不再预留空列。
-  Object? selectedMark(BuildContext context) => icons?.check ?? '✓';
+  Object? selectedMark(BuildContext context) => icons?.check ?? PlatformIcons.current.check;
 
   @override
   SelectState<T> createState() => SelectState<T>();

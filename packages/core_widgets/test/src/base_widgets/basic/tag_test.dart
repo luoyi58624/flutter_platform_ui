@@ -12,6 +12,28 @@ void main() {
   final tags = find.byType(Tag);
   Widget host(Widget child) => ElTestApp(home: Center(child: child));
 
+  testWidgets('默认标签选中时换色但不跳动，显式样式不混入默认间距', (tester) async {
+    await tester.pumpWidget(host(const Tag.toggle(label: '置顶')));
+    final box = tester.renderObject<RenderDiv>(tags);
+    final color = box.committedResolvedStyle.box.bgColor;
+    final size = box.size;
+    expect(color, isNotNull);
+    await tester.tap(tags);
+    await tester.pump();
+    expect(box.committedResolvedStyle.box.bgColor, isNot(color));
+    expect(box.size, size);
+    await tester.pumpWidget(
+      host(
+        const Tag(
+          label: '普通',
+          style: .new(color: .new(0xff234567)),
+        ),
+      ),
+    );
+    expect(box.committedResolvedStyle.box.bgColor, isNull);
+    expect(box.size.width, lessThan(size.width));
+  });
+
   testWidgets('键盘移除按声明顺序接力、跳过禁用，删除末项回前一项，回调移焦不被抢回', (tester) async {
     final visible = ValueNotifier<List<String>>(['戊', '丁', '丙', '乙', '甲']);
     final editor = FocusNode();

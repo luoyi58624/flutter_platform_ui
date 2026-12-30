@@ -53,42 +53,8 @@ class CheckboxPage extends StatelessWidget {
             : all
             ? (checked) => group.modelValue = checked ? _items : <String>[]
             : (_) => group.toggleElement(label),
-        style: const .new(
-          padding: .symmetric(vertical: 10),
-          cursor: SystemMouseCursors.click,
-          onFocusVisible: .new(outline: .new(outlineWidth: 2, outlineColor: .new(0xff2861dd))),
-        ),
-        builder: (context, checked) => _content(label, checked),
+        label: label,
       );
     },
   );
-
-  /// 圆角方框用平台图标区分选中和半选，文字与标记共享命中区域。
-  Widget _content(String label, bool? checked) {
-    final icons = PlatformIcons.current;
-    return Row(
-      mainAxisSize: .min,
-      spacing: 8,
-      children: [
-        Div(
-          style: .new(
-            width: 18,
-            height: 18,
-            alignment: .center,
-            borderRadius: .circular(4),
-            border: checked == false ? const .all(borderColor: .new(0xff919eb3)) : null,
-            bgColor: checked == false ? null : const .new(0xff2861dd),
-            iconSize: 14,
-            iconColor: const .new(0xffffffff),
-          ),
-          child: switch (checked) {
-            true => icons.check,
-            null => icons.remove,
-            false => null,
-          },
-        ),
-        Text(label),
-      ],
-    );
-  }
 }

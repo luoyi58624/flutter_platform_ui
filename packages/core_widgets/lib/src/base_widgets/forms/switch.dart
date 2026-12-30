@@ -36,7 +36,7 @@ class const SwitchThemeData({
 /// 在开关内部绘制外观，选中状态通过 Div.of(context).isSelected 读取。
 typedef SwitchBuilder = Widget Function(BuildContext context, bool loading);
 
-/// 无预设外观的开关，支持表单绑定和异步确认。
+/// 带简易轨道和滑块的开关，支持表单绑定和异步确认。
 class const Switch({
   super.key,
   super.value,
@@ -51,7 +51,7 @@ class const Switch({
   /// 交互区域的样式，支持 [Style.onSelected] 等状态变体。
   final Style? style,
 
-  /// 构建轨道和滑块，未提供时只绘制 [style]。
+  /// 替换默认轨道和滑块。只传 [style] 时保留纯样式绘制。
   final SwitchBuilder? builder,
 
   /// 在指示器外围排版标题、说明等非交互内容，整块共用开关的焦点、点击和读屏动作。
@@ -256,7 +256,23 @@ class _SwitchState extends ToggleState<Switch> with FormModelValueMixin<Switch, 
   /// 点击留在整行。指示器单独参加横拖，文字上的横滑仍可交给外层分页。
   /// 异步等待只暂停内部事件，不卸载滑块的动画和波纹锚点。
   Widget _buildIndicator(BuildContext context) {
-    final indicator = widget.builder!(context, loading);
+    final indicator =
+        widget.builder?.call(context, loading) ??
+        Div(
+          style: .new(
+            width: 40,
+            height: 22,
+            padding: const .all(3),
+            borderRadius: const .all(.circular(11)),
+            direction: Directionality.maybeOf(context),
+            alignment: value ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
+            bgColor: .new(value ? 0xff2861dd : 0xff78869b),
+            opacity: loading ? .6 : 1,
+          ),
+          child: const Div(
+            style: .new(width: 16, height: 16, borderRadius: .all(.circular(8)), bgColor: .new(0xffffffff)),
+          ),
+        );
     final label = widget.labelBuilder;
     if (label == null) return indicator;
     if (widget.drag == null) return label(indicator);
@@ -271,11 +287,11 @@ class _SwitchState extends ToggleState<Switch> with FormModelValueMixin<Switch, 
   @override
   Widget build(BuildContext context) {
     final active = !widget.disabled && !loading;
+    final style = StyleContext(context).getVar<SwitchThemeData>(Tokens.switchControl)?.style;
+    final styleOnly = widget.builder == null && widget.style != null && widget.labelBuilder == null;
     final item = buildToggle(
       focusNode: widget.focusNode,
-      style:
-          StyleContext(context).getVar<SwitchThemeData>(Tokens.switchControl)?.style?.merge(widget.style) ??
-          widget.style,
+      style: style?.merge(widget.style) ?? widget.style ?? (widget.builder == null ? ToggleState.defaultStyle : null),
       disabled: widget.disabled,
       semantics: Semantics(
         container: true,
@@ -284,7 +300,7 @@ class _SwitchState extends ToggleState<Switch> with FormModelValueMixin<Switch, 
         enabled: active,
         onTap: active ? toggle : null,
       ),
-      builder: widget.builder == null ? null : _buildIndicator,
+      builder: styleOnly ? null : _buildIndicator,
     );
     return widget.itemBuilder?.call(item) ?? item;
   }

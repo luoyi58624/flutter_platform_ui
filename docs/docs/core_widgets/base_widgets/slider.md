@@ -1,8 +1,8 @@
 # Slider 滑块
 
-## 无样式 · 拖动取值
+## 默认轨道 · 拖动取值
 
-外框只标出命中范围，原始滑块不画轨道。
+拖动圆形滑块，观察填充进度和数值同步变化。用 `builder` 可以替换整套外观；如果由外层负责绘制，返回空的 `SliderStyle` 即可。
 
 <flutter-preview name="baseSlider" expanded>
 

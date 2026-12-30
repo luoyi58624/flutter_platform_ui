@@ -1,5 +1,7 @@
 ## 未发布
 
+- `Radio`、`Checkbox` 支持用 `label` 显示可点击的文字。单选框、复选框、标签、开关和滑块提供简单默认外观，自定义 `builder` 仍完全接管绘制。
+- 表格选择、半选、展开和排序标记以及下拉选择的勾选标记改用内置矢量图标，不再受正文字体、字号和基线影响。
 - **破坏性变更**：移除 `StyleOptions` 的四个未生效选项：`repaintBoundary`、`filterQuality`、`transformHitTests`、`ignoreSemantics`。从构造函数和 `copyWith` 调用中删除这些参数即可，渲染行为不变。
 - **破坏性变更**：仅保留 `RenderDiv.resolved`。`DivElement` 分别提供当前帧、目标、焦点和交互状态，不再从 RenderDiv 写入声明或挂接观察器。`ResolvedBox` 改为 final，直接构造不可变值。见[源码入口](lib/src/cores/div/element/README.md)。
 - 手工盒通过 `applyStyle`、`updateContent`、`semantics` 更新；组件盒只能从声明更新。`isContentClipped` 替代内部正文访问，移除 `hasDefiniteHeight`，盒布局计数只供测试。

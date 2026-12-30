@@ -44,31 +44,7 @@ class const _Choice(final String label) extends StatelessWidget {
       grouped: group != null,
       value: group == null ? null : group.modelValue == label,
       onChanged: group == null ? null : (_) => group.modelValue = label,
-      style: const .new(
-        padding: .symmetric(vertical: 10),
-        cursor: SystemMouseCursors.click,
-        onFocusVisible: .new(outline: .new(outlineWidth: 2, outlineColor: .new(0xff2861dd))),
-      ),
-      builder: (context) {
-        final checked = Div.of(context).isSelected;
-        return Row(
-          mainAxisSize: .min,
-          spacing: 8,
-          children: [
-            Div(
-              style: .new(
-                width: 18,
-                height: 18,
-                borderRadius: .circular(9),
-                border: checked
-                    ? .all(borderWidth: 5, borderColor: const .new(0xff2861dd))
-                    : .all(borderWidth: 1.5, borderColor: const .new(0xff919eb3)),
-              ),
-            ),
-            Text(label),
-          ],
-        );
-      },
+      label: label,
     );
   }
 }

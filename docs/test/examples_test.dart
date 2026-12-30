@@ -1,5 +1,15 @@
 import 'package:core_widgets/base_widgets.dart'
-    show Button, Checkbox, Switch, Preview, Input, InputState, Table;
+    show
+        Button,
+        Checkbox,
+        Radio,
+        Tag,
+        TagState,
+        Switch,
+        Preview,
+        Input,
+        InputState,
+        Table;
 import 'package:core_widgets/cores.dart'
     show Div, Editable, EditableState, RenderDiv, Scroll, TokenExt;
 import 'package:core_widgets/flutter_widgets.dart';
@@ -488,6 +498,36 @@ void main() {
     await tap(tester, '›');
     expect(tester.state<EditableState>(find.byType(Editable)).text, note);
   });
+
+  testWidgets(
+    'Choice labels toggle and the mixed checkbox restores closed tags',
+    (tester) async {
+      await show(tester, 'baseChoices');
+      final radio = tester.renderObject<RenderDiv>(find.byType(Radio));
+      final box = tester.renderObject<RenderDiv>(find.byType(Checkbox));
+      final tag = tester.state<TagState>(find.byType(Tag));
+      expect(radio.semantics!.properties.toggled, isTrue);
+      expect(box.semantics!.properties.checked, isTrue);
+      expect(tag.selected, isFalse);
+      await tap(tester, 'Express');
+      await tap(tester, 'Gift');
+      await tap(tester, 'Priority');
+      expect(radio.semantics!.properties.toggled, isFalse);
+      expect(box.semantics!.properties.checked, isFalse);
+      expect(tag.selected, isTrue);
+
+      await show(tester, 'baseTags');
+      await tester.tap(find.byType(Button).first);
+      await tester.pumpAndSettle();
+      final all = tester.renderObject<RenderDiv>(find.byType(Checkbox));
+      expect(all.semantics!.properties.mixed, isTrue);
+      expect(find.byType(Tag), findsNWidgets(2));
+      await tap(tester, 'Select all (2 / 3)');
+      expect(find.byType(Tag), findsNWidgets(3));
+      expect(all.semantics!.properties.mixed, isFalse);
+      expect(all.semantics!.properties.checked, isTrue);
+    },
+  );
 
   testWidgets('Raw and styled buttons and switches remain interactive', (
     tester,

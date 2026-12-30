@@ -759,9 +759,11 @@ void main() {
   });
 
   final icons = PlatformIcons.current;
+  const customCheck = SizedBox.square(key: ValueKey('check'), dimension: 10);
+  const customMixed = SizedBox.square(key: ValueKey('mixed'), dimension: 10);
   final tableIcons = (
-    check: icons.check,
-    remove: icons.remove,
+    check: customCheck,
+    remove: customMixed,
     expand: icons.tableExpand,
     ascending: icons.sortAscending,
     descending: icons.sortDescending,
@@ -916,11 +918,14 @@ void main() {
     expect(controller.selectedRowKeys, {1});
     final mixed = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.mixed == true);
     expect(tester.getCenter(mixed), centers.first);
+    expect(find.byWidget(customMixed), findsOneWidget);
+    expect(find.byWidget(customCheck), findsOneWidget);
     tester.widget<Div>(mixed).semantics!.properties.onTap!();
     await tester.pump();
     expect(controller.selectedRowKeys, {1, 2});
     expect(mixed, findsNothing);
-    expect(find.byWidget(icons.check as Icon), findsNWidgets(3));
+    expect(find.byWidget(customCheck), findsNWidgets(3));
+    expect(find.byWidget(customMixed), findsNothing);
     await tester.tapAt(tester.getCenter(arrows.first));
     await tester.pumpAndSettle();
     expect(_text('详情'), findsOneWidget);
@@ -942,7 +947,7 @@ void main() {
       ],
     );
     addTearDown(controller.dispose);
-    await tester.pumpWidget(_host(Table(controller: controller, icons: tableIcons)));
+    await tester.pumpWidget(_host(Table(controller: controller)));
     expect(find.byWidget(icons.tableExpand as Icon), findsOneWidget);
     for (final indicator in [icons.sortAscending, icons.sortDescending]) {
       await tester.tapAt(tester.getCenter(_text('Name')));
@@ -1010,7 +1015,7 @@ void main() {
     await tester.pumpWidget(const TestBox(width: 0, height: 0));
   }, timeout: Timeout(Duration(seconds: 1)));
 
-  testWidgets('选择列的全选和单选可在无国际化作用域下使用', (tester) async {
+  testWidgets('无国际化和外部图标时，全选和半选标记保持白色居中，不随正文字号缩放', (tester) async {
     final controller = TableController(
       rowKey: 'id',
       data: const [
@@ -1020,17 +1025,31 @@ void main() {
       columns: const [TableColumn(type: TableColumnType.checkbox)],
     );
     addTearDown(controller.dispose);
-    await tester.pumpWidget(_host(Table(controller: controller, icons: tableIcons)));
+    await tester.pumpWidget(
+      _host(
+        MediaQuery(
+          data: const .new(textScaler: .linear(2)),
+          child: Table(controller: controller),
+        ),
+      ),
+    );
     final checkboxes = _checkboxCenters(tester);
     expect(checkboxes, hasLength(3));
+    expect(find.byType(Icon), findsNothing);
     await tester.tapAt(checkboxes[0]);
     await tester.pump();
     expect(controller.selectedRowKeys, {1, 2});
+    expect(find.byWidget(icons.check as Icon), findsNWidgets(3));
     await tester.tapAt(checkboxes[1]);
     await tester.pump();
     expect(controller.selectedRowKeys, {2});
-    expect(find.byWidget(icons.check as Icon), findsOneWidget);
-    expect(find.byWidget(icons.remove as Icon), findsOneWidget);
+    for (final (mark, center) in [(icons.check, checkboxes.last), (icons.remove, checkboxes.first)]) {
+      final icon = find.byWidget(mark as Icon);
+      expect(icon, findsOneWidget);
+      expect(tester.getCenter(icon), center);
+      expect(tester.getSize(icon), const Size.square(12));
+      expect(tester.element<DivElement>(icon).currentStyle.inheritedBox.iconColor, const Color(0xffffffff));
+    }
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const TestBox(width: 0, height: 0));
   }, timeout: Timeout(Duration(seconds: 1)));

@@ -24,6 +24,9 @@ class const Radio({
   /// 是否允许再次点击取消选中。
   final bool toggleable = true,
 
+  /// 标记旁的文字或内容，和圆点共用点击、焦点与读屏区域。
+  final Object? label,
+
   /// 作用于交互区域，可通过 [Style.onSelected] 等变体定制外观。
   final Style? style,
 
@@ -34,7 +37,7 @@ class const Radio({
   /// 必须保留传入视图，不要另建点击或键盘状态机。
   final Widget Function(Div item)? itemBuilder,
 
-  /// 构建单选标记，可通过 [Div.of] 读取选中态。未提供时只绘制 [style]。
+  /// 替换默认圆点，可通过 [Div.of] 读取选中态。只传 [style] 时保留纯样式绘制。
   final WidgetBuilder? builder,
 }) extends ModelValue<bool> {
   @override
@@ -100,6 +103,7 @@ class _RadioState extends ToggleState<Radio> {
 
   @override
   Widget build(BuildContext context) {
+    final showMark = widget.builder == null && (widget.style == null || widget.label != null);
     final item = buildToggle(
       focusNode: _focusNode(),
       style: StyleContext(context).getStyle(Tokens.radio, widget.style),
@@ -115,6 +119,19 @@ class _RadioState extends ToggleState<Radio> {
         ),
       ),
       builder: widget.builder,
+      label: widget.label,
+      indicator: !showMark
+          ? null
+          : Div(
+              style: .new(
+                width: 18,
+                height: 18,
+                borderRadius: const .all(.circular(9)),
+                border: value
+                    ? const .all(borderWidth: 5, borderColor: .new(0xff2861dd))
+                    : const .all(borderWidth: 1.5, borderColor: .new(0xff78869b)),
+              ),
+            ),
     );
     return widget.itemBuilder?.call(item) ?? item;
   }

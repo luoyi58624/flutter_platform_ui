@@ -99,7 +99,8 @@ class _Skin extends HookWidget {
                       bgColor: .new(0xffc4e7df),
                     ),
                     selectionActive: const .new(
-                      color: .new(0xffffffff),
+                      iconColor: .new(0xffffffff),
+                      iconSize: 16,
                       bgColor: .new(0xff087565),
                     ),
                     sort: const .new(
@@ -114,13 +115,6 @@ class _Skin extends HookWidget {
                     expand: const .new(color: .new(0xff087565)),
                   ),
             // #region controls
-            icons: (
-              check: '✓',
-              remove: '–',
-              expand: '▸',
-              ascending: '↑',
-              descending: '↓',
-            ),
             unsortedIcon: '↕',
             labels: (
               selectAll: 'All plans',
