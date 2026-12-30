@@ -4,8 +4,11 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart' show Style;
 
+import 'app.dart' show CupertinoScrollBehavior;
 import 'components.dart';
 import 'navigation_bar.dart';
+import 'scrollbar.dart';
+import 'sliver_refresh.dart';
 import 'theme.dart';
 
 /// 为 core_widgets 的 Scroll 组合可折叠大标题、边缘回弹、iOS 滚动条和下拉刷新。
@@ -105,7 +108,62 @@ class CupertinoScrollView extends StatelessWidget {
   }
 }
 
-/// Flutter CustomScrollView 用的吸顶导航栏。标题移出视口时，居中标题逐渐显现。
+/// 正向的竖直 Sliver 视口，支持短列表回弹、下拉刷新和可拖动的 iOS 滚动条。
+///
+/// 刷新控件始终位于吸顶栏之前，二者与正文共享同一个滚动位置。普通盒子请放入
+/// [SliverToBoxAdapter]；如需与 Sheet 接力或混排 core_widgets 虚拟列表，请用 [CupertinoScrollView]。
+class CupertinoSliverScrollView extends ScrollView {
+  /// 可传入外部 [controller]，或按 [primary] 规则继承宿主的滚动控制器。
+  const CupertinoSliverScrollView({
+    super.key,
+    required this.slivers,
+    this.refreshControl,
+    this.navigationBar,
+    this.showScrollbar = true,
+    super.controller,
+    super.primary,
+    super.keyboardDismissBehavior,
+    super.restorationId,
+    super.scrollCacheExtent,
+    super.semanticChildCount,
+    super.clipBehavior,
+  }) : super(
+         physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+         scrollBehavior: showScrollbar ? const _SliverScrollBehavior(true) : const _SliverScrollBehavior(false),
+       );
+
+  /// 正文 Sliver，不要重复传入顶部刷新控件或导航栏。
+  final List<Widget> slivers;
+
+  /// 在内容不足一屏时也能通过下拉启动。
+  final CupertinoSliverRefreshControl? refreshControl;
+
+  /// 可选的折叠大标题和吸顶栏。
+  final CupertinoSliverNavigationBar? navigationBar;
+
+  /// 默认在滚动时短暂显示。使用自定义外层滚动条时请关闭。
+  final bool showScrollbar;
+
+  @override
+  List<Widget> buildSlivers(BuildContext context) => [?refreshControl, ?navigationBar, ...slivers];
+}
+
+/// 从 Scrollable 取得实际生效的控制器，避免主控制器、私有回退控制器和滑块各自定位。
+class _SliverScrollBehavior extends CupertinoScrollBehavior {
+  const _SliverScrollBehavior(this.visible);
+  final bool visible;
+
+  // 运行时切换时，Scrollable 需要重新读取装饰配置，不能仅更换委托实例。
+  @override
+  bool shouldNotify(ScrollBehavior oldDelegate) =>
+      oldDelegate is! _SliverScrollBehavior || visible != oldDelegate.visible;
+
+  @override
+  Widget buildScrollbar(BuildContext context, Widget child, ScrollableDetails details) =>
+      visible ? CupertinoScrollbar(controller: details.controller, child: child) : child;
+}
+
+/// [CupertinoSliverScrollView] 等 Sliver 视口用的吸顶导航栏。标题移出视口时，居中标题逐渐显现。
 class CupertinoSliverNavigationBar extends StatelessWidget {
   /// 把它放在 slivers 中。已有 SafeArea 时传入 ignoreStatusBar。
   const CupertinoSliverNavigationBar({

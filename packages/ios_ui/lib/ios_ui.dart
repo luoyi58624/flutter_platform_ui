@@ -68,7 +68,7 @@ export 'src/picker_field.dart'
 export 'src/popover.dart' show CupertinoPopover, CupertinoPopupSurface, CupertinoTooltip;
 export 'src/popup_route.dart' show CupertinoDialogRoute, CupertinoModalPopupRoute;
 export 'src/progress.dart' show CupertinoProgressView;
-export 'src/scroll_view.dart' show CupertinoScrollView, CupertinoSliverNavigationBar;
+export 'src/scroll_view.dart' show CupertinoScrollView, CupertinoSliverNavigationBar, CupertinoSliverScrollView;
 export 'src/scrollbar.dart' show CupertinoScrollbar;
 export 'src/segmented_control.dart' show CupertinoSegmentedControl;
 export 'src/sheet.dart' show CupertinoSheet, CupertinoSheetDetent, CupertinoSheetRoute;

@@ -1,9 +1,7 @@
 import 'package:core_widgets/cores.dart' show Icon;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/widget_previews.dart' show Preview;
-import 'package:flutter/widgets.dart' show CustomScrollView;
-import 'package:flutter_hooks/flutter_hooks.dart'
-    show HookWidget, useScrollController, useState;
+import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:ios_ui/ios_ui.dart';
 
 /// Compare pull to refresh in a core scroll view and a Flutter sliver viewport.
@@ -23,7 +21,6 @@ class _Inbox extends HookWidget {
   Widget build(BuildContext context) {
     final layout = useState<int?>(0);
     final count = useState(0);
-    final controller = useScrollController();
     final add = CupertinoButton(
       semanticLabel: 'New ticket',
       style: const .new(width: 44, height: 44, padding: .zero, iconSize: 22),
@@ -57,26 +54,17 @@ class _Inbox extends HookWidget {
             onRefresh: refresh,
             children: [messages],
           )
-        : CupertinoScrollbar(
-            controller: controller,
-            child: CustomScrollView(
-              controller: controller,
-              physics: const BouncingScrollPhysics(
-                parent: AlwaysScrollableScrollPhysics(),
-              ),
-              slivers: [
-                CupertinoSliverRefreshControl(
-                  onRefresh: refresh,
-                  semanticLabel: 'Refreshing',
-                ),
-                CupertinoSliverNavigationBar(
-                  largeTitle: 'Inbox',
-                  trailing: add,
-                  ignoreStatusBar: true,
-                ),
-                SliverToBoxAdapter(child: messages),
-              ],
+        : CupertinoSliverScrollView(
+            refreshControl: .new(
+              onRefresh: refresh,
+              semanticLabel: 'Refreshing',
             ),
+            navigationBar: .new(
+              largeTitle: 'Inbox',
+              trailing: add,
+              ignoreStatusBar: true,
+            ),
+            slivers: [SliverToBoxAdapter(child: messages)],
           );
     // #endregion usage
 

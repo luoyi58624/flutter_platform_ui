@@ -306,7 +306,7 @@ export const ios: Section[] = [
       {
         text: '大标题与下拉刷新', link: '/ios_ui/scroll_view',
         description: '上推折叠大标题，回到顶部刷新收件箱，对比 Scroll 和 Sliver。',
-        keywords: 'CupertinoScrollView CupertinoSliverNavigationBar CupertinoScrollbar CupertinoSliverRefreshControl 滚动条 吸顶 惯性',
+        keywords: 'CupertinoScrollView CupertinoSliverScrollView CupertinoSliverNavigationBar CupertinoScrollbar CupertinoSliverRefreshControl 滚动条 吸顶 惯性',
       },
       {
         text: '单选、多选与步进器', link: '/ios_ui/choice',
