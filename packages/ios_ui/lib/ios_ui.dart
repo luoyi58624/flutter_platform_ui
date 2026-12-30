@@ -26,6 +26,7 @@ export 'package:core_widgets/cores.dart'
         Tokens;
 export 'package:core_widgets/event.dart' show Event, EventHandler;
 export 'package:core_widgets/style.dart' show Style;
+export 'package:core_widgets/widgets.dart' show PageDriver;
 
 export 'src/accessories.dart' show CupertinoBadge, CupertinoDivider;
 export 'src/action_sheet.dart' show CupertinoActionSheet, CupertinoActionSheetAction;
@@ -46,6 +47,7 @@ export 'src/list_section.dart' show CupertinoListSection, CupertinoListTile, Cup
 export 'src/menu.dart' show CupertinoMenuAnchor, CupertinoMenuButton, CupertinoMenuItem;
 export 'src/navigation_bar.dart' show CupertinoNavigationBar, CupertinoNavigationBarBackButton;
 export 'src/notice.dart' show CupertinoBanner, CupertinoToast;
+export 'src/page_control.dart' show CupertinoPageControl, CupertinoPageControlBackgroundStyle, CupertinoPageView;
 export 'src/page_route.dart'
     show CupertinoFullscreenDialogTransition, CupertinoPage, CupertinoPageRoute, CupertinoPageTransition;
 export 'src/page_scaffold.dart' show CupertinoPageScaffold;
@@ -68,7 +70,7 @@ export 'src/scroll_view.dart' show CupertinoScrollView, CupertinoSliverNavigatio
 export 'src/scrollbar.dart' show CupertinoScrollbar;
 export 'src/segmented_control.dart' show CupertinoSegmentedControl;
 export 'src/sheet.dart' show CupertinoSheet, CupertinoSheetDetent, CupertinoSheetRoute;
-export 'src/slider.dart' show CupertinoSlider;
+export 'src/slider.dart' show CupertinoRangeSlider, CupertinoSlider;
 export 'src/sliver_refresh.dart' show CupertinoSliverRefreshControl;
 export 'src/stepper.dart' show CupertinoStepper;
 export 'src/swipe_actions.dart'

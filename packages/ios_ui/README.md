@@ -12,6 +12,8 @@
 
 | 组件 | 用途 |
 | --- | --- |
+| [`CupertinoPageView`、`CupertinoPageControl`、`PageDriver`](../../docs/docs/ios_ui/pages.md) | 按需构建、页码进度和拖动圆点翻页 |
+| [`CupertinoRangeSlider`](../../docs/docs/ios_ui/range_slider.md) | 双端点、交换与延迟提交 |
 | [`CupertinoTabs`、`TabItem`](../../docs/docs/ios_ui/tabs.md) | 页内滑选、标题滚动与正文保活 |
 | [`CupertinoProgressView`](../../docs/docs/ios_ui/progress.md) | 已知与未知进度、缓冲、环形读数 |
 | [`CupertinoLabel`、`CupertinoContentUnavailableView`](../../docs/docs/ios_ui/feedback.md) | 图文标签、可恢复的空状态和无搜索结果 |

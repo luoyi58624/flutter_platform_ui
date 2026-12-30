@@ -124,10 +124,12 @@ import 'examples/ios_ui/form.dart' show iosForm;
 import 'examples/ios_ui/list_section.dart' show iosListSection;
 import 'examples/ios_ui/menu.dart' show iosMenu;
 import 'examples/ios_ui/navigation.dart' show iosNavigation;
+import 'examples/ios_ui/pages.dart' show iosPages;
 import 'examples/ios_ui/picker.dart' show iosPicker;
 import 'examples/ios_ui/picker_field.dart' show iosPickerField;
 import 'examples/ios_ui/popup_route.dart' show iosPopupRoute;
 import 'examples/ios_ui/progress.dart' show iosProgress;
+import 'examples/ios_ui/range_slider.dart' show iosRangeSlider;
 import 'examples/ios_ui/scroll_view.dart' show iosScrollView;
 import 'examples/ios_ui/sheet.dart' show iosSheet;
 import 'examples/ios_ui/start.dart' show iosStart;
@@ -363,10 +365,12 @@ const exampleIndex = [
   (id: 'iosListSection', page: 'ios_ui/list_section', preview: Preview(name: 'Reminder settings', group: 'iOS', size: .new(640, 448)), build: iosListSection),
   (id: 'iosMenu', page: 'ios_ui/menu', preview: Preview(name: 'Library menus', group: 'iOS', size: .new(402, 472)), build: iosMenu),
   (id: 'iosNavigation', page: 'ios_ui/navigation', preview: Preview(name: 'Navigation and tabs', group: 'iOS', size: .new(640, 374)), build: iosNavigation),
+  (id: 'iosPages', page: 'ios_ui/pages', preview: Preview(name: 'Poster gallery', group: 'iOS', size: .new(382, 452)), build: iosPages),
   (id: 'iosPicker', page: 'ios_ui/picker', preview: Preview(name: 'Departure wheel', group: 'iOS', size: .new(640, 324)), build: iosPicker),
   (id: 'iosPickerField', page: 'ios_ui/picker_field', preview: Preview(name: 'Picker fields and routes', group: 'iOS', size: .new(396, 538)), build: iosPickerField),
   (id: 'iosPopupRoute', page: 'ios_ui/popup_route', preview: Preview(name: 'Custom modal routes', group: 'iOS', size: .new(402, 490)), build: iosPopupRoute),
   (id: 'iosProgress', page: 'ios_ui/progress', preview: Preview(name: 'Transfer progress', group: 'iOS', size: .new(402, 384)), build: iosProgress),
+  (id: 'iosRangeSlider', page: 'ios_ui/range_slider', preview: Preview(name: 'Time window', group: 'iOS', size: .new(394, 356)), build: iosRangeSlider),
   (id: 'iosScrollView', page: 'ios_ui/scroll_view', preview: Preview(name: 'Large titles and refresh', group: 'iOS', size: .new(396, 514)), build: iosScrollView),
   (id: 'iosSheet', page: 'ios_ui/sheet', preview: Preview(name: 'Trip sheet', group: 'iOS', size: .new(408, 604)), build: iosSheet),
   (id: 'iosStart', page: 'ios_ui/index', preview: Preview(name: 'First iOS button', group: 'iOS', size: .new(640, 184)), build: iosStart),

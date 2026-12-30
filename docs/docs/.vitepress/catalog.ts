@@ -369,6 +369,16 @@ export const ios: Section[] = [
         keywords: 'CupertinoTabs TabItem 标签栏 页签 越界跟随 横向滚动 保活',
       },
       {
+        text: 'CupertinoPageView 分页画廊', link: '/ios_ui/pages',
+        description: '按需翻页、可滑选的分页指示器与连续进度。',
+        keywords: 'CupertinoPageView CupertinoPageControl PageDriver 圆点 分页 翻页',
+      },
+      {
+        text: 'CupertinoRangeSlider 区间滑块', link: '/ios_ui/range_slider',
+        description: '调节上下限，选择实时写入或只在松手时提交。',
+        keywords: 'CupertinoRangeSlider CupertinoSlider 范围 双端点 区间滑块',
+      },
+      {
         text: 'CupertinoActionSheet 操作菜单', link: '/ios_ui/action_sheet',
         description: '从底部选择操作，区分置顶、移除与取消。',
         keywords: 'CupertinoActionSheetAction 操作表 action sheet 弹层 危险操作 取消',
