@@ -74,6 +74,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.widget<BottomTabBar>(bar).selectedIndex, 2);
     expect(tester.getSize(bar).height, 72);
+    final drag = await tester.startGesture(tester.getCenter(label('收藏')));
+    await drag.moveTo(tester.getCenter(label('列表')).translate(0, -135));
+    await tester.pumpAndSettle();
+    expect(selected.value, 2);
+    await drag.up();
+    await tester.pumpAndSettle();
+    expect(selected.value, 0);
   });
 
   testWidgets('菜单捕获当前预设，点击可用项后返回业务值，取消和遮罩均不触发操作', (tester) async {

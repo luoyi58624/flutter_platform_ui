@@ -12,14 +12,14 @@ class GlassSelection extends StatefulWidget {
     super.key,
     required this.modern,
     required this.child,
+    required this.followFinger,
     this.tabs = false,
-    this.followFinger = false,
     this.onHoldChanged,
   });
 
   final bool modern, tabs;
 
-  /// 仅用于单排切换栏；工具栏也使用 tabs 外观，但移出时要取消。
+  /// 单排跟随独立于底板外观；工具栏的每一组有自己的跟随范围。
   final bool followFinger;
   final Widget child;
 
@@ -27,7 +27,7 @@ class GlassSelection extends StatefulWidget {
   final ValueChanged<bool>? onHoldChanged;
 
   /// 保留基础项的语义、焦点、禁用和激活逻辑；不在滑动预览时改写选中值。
-  static Widget item(Div row) => _Cell(row);
+  static Widget item(Div row, {bool requireDirectHit = false}) => _Cell(row, requireDirectHit);
 
   @override
   State<GlassSelection> createState() => _SelectionState();
@@ -35,9 +35,10 @@ class GlassSelection extends StatefulWidget {
 
 /// 记录实际布局而非按总宽估算，兼容非等宽选项、RTL、文字缩放与重排。
 class _Cell extends StatefulWidget {
-  const _Cell(this.row);
+  const _Cell(this.row, this.requireDirectHit);
 
   final Div row;
+  final bool requireDirectHit;
 
   @override
   State<_Cell> createState() => _CellState();
@@ -51,7 +52,7 @@ class _CellState extends State<_Cell> {
     final owner = _owner ??= context.findAncestorStateOfType<_SelectionState>()!;
     owner._cells.add(this);
     owner._measure();
-    return TouchAction(enabled: !widget.row.disabled, child: widget.row);
+    return TouchAction(enabled: !widget.row.disabled, requireDirectHit: widget.requireDirectHit, child: widget.row);
   }
 
   @override

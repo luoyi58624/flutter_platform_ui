@@ -24,13 +24,14 @@ void main() {
   Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
   final glass = find.byWidgetPredicate((w) => w is Div && w.style?.gradient != null && w.style?.backdropFilter != null);
 
-  testWidgets('跨分段滑动时只有一块跟手透镜，松手提交，取消或移出后回到原值', (tester) async {
+  testWidgets('关闭越界跟随后，跨分段仍只有一块透镜，取消或移出后回到原值', (tester) async {
     final calls = <int?>[];
     final model = ValueNotifier<int?>(1);
     addTearDown(model.dispose);
     await tester.pumpWidget(
       host(
         CupertinoSegmentedControl<int>(
+          followFinger: false,
           modelValue: model,
           onChanged: calls.add,
           items: const [

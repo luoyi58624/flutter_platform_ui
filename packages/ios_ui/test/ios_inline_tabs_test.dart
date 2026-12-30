@@ -76,6 +76,17 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.element(label('Body0')), same(first));
       expect(calls, [2, 0]);
+      // 横向先移动超过滑动阈值，固定栏内置的标题视口也不能抢走本次滑选。
+      final sideways = await tester.startGesture(start);
+      for (var i = 1; i <= 10; i++) {
+        await sideways.moveTo(.lerp(start, center(1), i / 10)!);
+        await tester.pump(const .new(milliseconds: 8));
+      }
+      await sideways.moveTo(center(1).translate(0, 100));
+      await sideways.up();
+      await tester.pumpAndSettle();
+      expect(calls, [2, 0, 1]);
+      expect(label('Body1'), findsOneWidget);
     });
   }
 

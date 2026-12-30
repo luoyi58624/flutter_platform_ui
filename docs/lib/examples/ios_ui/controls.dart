@@ -29,7 +29,6 @@ class IosControlsExample extends HookWidget {
           spacing: 16,
           children: [
             CupertinoSegmentedControl<CupertinoVersion>(
-              followFinger: true,
               modelValue: version,
               items: const [
                 .new(value: .ios18, child: 'iOS 18'),

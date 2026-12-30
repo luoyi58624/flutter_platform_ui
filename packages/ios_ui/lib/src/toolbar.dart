@@ -55,6 +55,7 @@ class CupertinoToolbar extends StatefulWidget {
     required this.items,
     this.itemExtent = 52,
     this.moreLabel = '更多',
+    this.followFinger = true,
     this.padding = const .symmetric(horizontal: 14, vertical: 8),
     this.style,
   }) : assert(itemExtent >= 44 && itemExtent < double.infinity);
@@ -67,6 +68,11 @@ class CupertinoToolbar extends StatefulWidget {
 
   /// 收纳菜单的读屏名称。
   final String moreLabel;
+
+  /// 默认从工具按下后，移出仍沿横轴跟随，松手只执行起手组内的最后一项。
+  /// [CupertinoToolbarItem.spacer] 分隔的组互不接管，破坏性操作和更多菜单必须实际命中。
+  /// 设为 false 可让所有操作在移出组时取消。
+  final bool followFinger;
 
   /// 工具栏整体留白和外观。
   final EdgeInsetsGeometry padding;
@@ -88,7 +94,18 @@ class _ToolbarState extends State<CupertinoToolbar> {
     final modern = CupertinoComponents.of(context).version == .ios26;
     final vars = Div.of(context);
     final high = MediaQuery.highContrastOf(context);
-    final commands = widget.items.where((item) => !item._spacer).toList();
+    final commands = <CupertinoToolbarItem>[];
+    final groupIds = <int>[];
+    var separate = false;
+    for (final item in widget.items) {
+      if (item._spacer) {
+        separate = true;
+        continue;
+      }
+      groupIds.add(groupIds.isEmpty ? 0 : groupIds.last + (separate ? 1 : 0));
+      commands.add(item);
+      separate = false;
+    }
     if (commands.isEmpty) return const SizedBox.shrink();
     return Div(
       style: Style(
@@ -106,34 +123,31 @@ class _ToolbarState extends State<CupertinoToolbar> {
         padding: widget.padding,
         child: LayoutBuilder(
           builder: (context, constraints) {
-            // 先预留玻璃边缘，再依次放入操作。空间只够一项时仍能从更多菜单访问全部命令。
+            // 先保证每项至少 44 点、每组边缘 8 点及组间留白。宽度不够就收纳，不合并滑选区域。
             final width = constraints.maxWidth;
             final slots = width.isFinite ? math.max(1, ((width - 8) / widget.itemExtent).floor()) : commands.length;
-            final overflow = slots < commands.length;
-            final hidden = overflow ? commands.skip(slots - 1).toList() : const <CupertinoToolbarItem>[];
+            var visible = slots >= commands.length ? commands.length : slots - 1;
+            while (visible > 0) {
+              final count = visible + (visible < commands.length ? 1 : 0);
+              final groups = groupIds[visible - 1] + 1;
+              if (count * 44 + groups * 8 + (groups - 1) * 10 <= width) break;
+              visible--;
+            }
             final groups = <List<Widget>>[];
-            var group = <Widget>[];
-            void separate() {
-              if (group.isEmpty) return;
-              groups.add(group);
-              group = [];
+            for (var i = 0; i < visible; i++) {
+              if (groupIds[i] == groups.length) groups.add([]);
+              groups.last.add(_action(context, commands[i], modern));
             }
-
-            for (final item in overflow ? commands.take(slots - 1) : widget.items) {
-              if (item._spacer) {
-                separate();
-              } else {
-                group.add(_action(context, item, modern));
-              }
-            }
+            final overflow = visible < commands.length;
             if (overflow) {
-              group.add(
+              if (groups.isEmpty) groups.add([]);
+              groups.last.add(
                 CupertinoMenuAnchor(
                   popupKey: _more,
                   placement: .top,
                   triggers: const {},
                   items: [
-                    for (final item in hidden)
+                    for (final item in commands.skip(visible))
                       .new(
                         child: item.label,
                         leading: item.icon,
@@ -147,33 +161,25 @@ class _ToolbarState extends State<CupertinoToolbar> {
                     context,
                     .new(label: widget.moreLabel, icon: _ellipsis, onPressed: () => _more.currentState?.toggle()),
                     modern,
+                    more: true,
                   ),
                 ),
               );
             }
-            separate();
-            // 边界尺寸下宁可合并相邻的组，也不把按钮压到 44 点以下。
-            final count = overflow ? slots : commands.length;
-            if (groups.length > 1 && count * 44 + groups.length * 8 + (groups.length - 1) * 10 > width) {
-              final combined = groups.expand((g) => g).toList();
-              groups
-                ..clear()
-                ..add(combined);
-            }
-            Widget buildGroup(List<Widget> actions) => _ToolsGroup(modern: modern, children: actions);
-            if (!width.isFinite) {
-              return Row(
-                mainAxisSize: .min,
-                spacing: 10,
-                children: [
-                  for (final actions in groups)
-                    SizedBox(width: actions.length * widget.itemExtent + 8, child: buildGroup(actions)),
-                ],
-              );
-            }
+            final count = visible + (overflow ? 1 : 0);
+            final extent = width.isFinite
+                ? math.max(0.0, (width - groups.length * 8 - (groups.length - 1) * 10) / count)
+                : widget.itemExtent;
             return Row(
+              mainAxisSize: .min,
               spacing: 10,
-              children: [for (final actions in groups) Expanded(flex: actions.length, child: buildGroup(actions))],
+              children: [
+                for (final actions in groups)
+                  SizedBox(
+                    width: math.min(width, actions.length * extent + 8),
+                    child: _ToolsGroup(modern: modern, followFinger: widget.followFinger, children: actions),
+                  ),
+              ],
             );
           },
         ),
@@ -182,7 +188,7 @@ class _ToolbarState extends State<CupertinoToolbar> {
   }
 
   /// 只让强调色表示持续状态。底板交给 GlassSelection 跟随指针，多个切换项不会争抢同一块底板。
-  Widget _action(BuildContext context, CupertinoToolbarItem item, bool modern) {
+  Widget _action(BuildContext context, CupertinoToolbarItem item, bool modern, {bool more = false}) {
     final vars = Div.of(context);
     final enabled = item.onPressed != null;
     final tint = item.isDestructiveAction
@@ -230,14 +236,15 @@ class _ToolbarState extends State<CupertinoToolbar> {
           ),
         ),
       ),
+      requireDirectHit: more || item.isDestructiveAction,
     );
   }
 }
 
-/// 每个独立工具组使用自己的材质和滑选区域，留白处松手不会误执行。
+/// 每个独立工具组使用自己的材质和滑选区域，越界也不能把指针交给另一组。
 class _ToolsGroup extends StatefulWidget {
-  const _ToolsGroup({required this.modern, required this.children});
-  final bool modern;
+  const _ToolsGroup({required this.modern, required this.followFinger, required this.children});
+  final bool modern, followFinger;
   final List<Widget> children;
 
   @override
@@ -266,6 +273,7 @@ class _ToolsGroupState extends State<_ToolsGroup> with GlassSurface {
       child: GlassSelection(
         modern: widget.modern,
         tabs: true,
+        followFinger: widget.followFinger,
         child: Row(children: [for (final item in widget.children) Expanded(child: item)]),
       ),
     );

@@ -66,7 +66,7 @@ class CupertinoTabScaffold extends StatefulWidget {
   /// 是否避让键盘或让正文延伸至底栏背后。
   final bool resizeToAvoidBottomInset, extendBody;
 
-  /// 传给 [CupertinoTabBar.followFinger]，控制 iOS 26 底栏能否在栏外继续滑选。
+  /// 传给 [CupertinoTabBar.followFinger]，控制底栏能否在栏外继续滑选。
   final bool followFinger;
 
   @override

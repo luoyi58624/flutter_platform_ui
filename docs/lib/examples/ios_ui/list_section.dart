@@ -28,7 +28,6 @@ class _Settings extends HookWidget {
             Padding(
               padding: const .symmetric(horizontal: 16),
               child: CupertinoSegmentedControl<CupertinoVersion>(
-                followFinger: true,
                 modelValue: version,
                 items: const [
                   .new(value: .ios18, child: 'iOS 18'),

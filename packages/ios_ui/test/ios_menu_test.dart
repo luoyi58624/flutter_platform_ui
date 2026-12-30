@@ -150,10 +150,11 @@ void main() {
   });
 
   for (final version in CupertinoVersion.values) {
-    testWidgets('$version 工具栏组内滑选，跨组取消，窄屏更多菜单保留命令', (tester) async {
+    testWidgets('$version 关闭跟随时工具栏组内可滑选，跨组取消，窄屏更多菜单保留命令', (tester) async {
       final calls = <String>[];
       Widget bar(double width) => host(
         CupertinoToolbar(
+          followFinger: false,
           moreLabel: 'More',
           items: [
             .new(label: 'A', onPressed: () => calls.add('A')),
@@ -187,6 +188,48 @@ void main() {
       await tester.pumpWidget(bar(320));
       await tester.pumpAndSettle();
       expect(find.byType(CupertinoMenuAnchor), findsNothing);
+    });
+
+    testWidgets('$version 工具栏默认越界跟随且收纳后不串组，更多与破坏性操作必须实际命中', (tester) async {
+      final calls = <String>[];
+      Widget bar(double width) => host(
+        CupertinoToolbar(
+          items: [
+            .new(label: 'A', onPressed: () => calls.add('A')),
+            const .spacer(),
+            .new(label: 'B', onPressed: () => calls.add('B')),
+            .new(label: 'Delete', isDestructiveAction: true, onPressed: () => calls.add('Delete')),
+            const .new(label: 'D', onPressed: null),
+            const .new(label: 'E', onPressed: null),
+          ],
+        ),
+        version: version,
+        width: width,
+      );
+      Offset center(String s) => tester.getCenter(label(s));
+      Future<void> slide(String start, Offset to) async {
+        final drag = await tester.startGesture(center(start));
+        await drag.moveTo(to);
+        await drag.up();
+        await tester.pumpAndSettle();
+      }
+
+      await tester.pumpWidget(bar(345));
+      await tester.pumpAndSettle();
+      await slide('B', center('Delete').translate(0, -100));
+      await slide('B', center('D').translate(0, -100));
+      expect(calls, isEmpty);
+      await slide('B', center('Delete'));
+      expect(calls, ['Delete']);
+      await tester.pumpWidget(bar(201));
+      await tester.pumpAndSettle();
+      expect(find.byType(CupertinoMenuAnchor), findsOneWidget);
+      expect(label('Delete'), findsNothing);
+      await slide('A', center('B').translate(0, -100));
+      expect(calls, ['Delete', 'A']);
+      await slide('B', tester.getCenter(find.byType(CupertinoMenuAnchor)).translate(0, -100));
+      expect(label('Delete'), findsNothing);
+      expect(calls, ['Delete', 'A']);
     });
   }
 }

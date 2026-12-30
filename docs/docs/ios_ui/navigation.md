@@ -31,6 +31,6 @@
 - `selectedIcon` 在选中时替换普通图标。单项设置 `enabled: false` 后不能激活。
 - 在 iOS 26 下按住 **Explore**，把手指移到底栏上方，再横向滑到 **Favorites** 上方。玻璃和强调色会跟着走，正文不变；在栏外松手也会按最后跟随的标签切页，只调用一次 `onTap`。若外部没有更新 `currentIndex`，指示器会回到原页。
 - 底栏默认 `followFinger: true`。设为 `false` 就是移出取消。两种模式都要从可用标签起手，停在禁用项上或手势被系统取消不会切页。
-- 自定义单排滑选可在 `TouchActionScope` 设置 `followAxis: .horizontal`，纵排用 `.vertical`。它只跟踪从本组按下的指针，不扩展初次点击区域。`onPositionChanged` 返回未投影的全局位置，命令只写在各项的 `onTap` 中。工具栏、菜单等操作组不指定方向，仍需实际命中。
+- 自定义单排滑选可在 `TouchActionScope` 设置 `followAxis: .horizontal`，纵排用 `.vertical`。它只跟踪从本组按下的指针，不扩展初次点击区域。`onPositionChanged` 返回未投影的全局位置，命令只写在各项的 `onTap` 中。单项可用 `TouchAction(requireDirectHit: true, …)` 排除越界激活，例如[工具栏](./toolbar)中的删除命令。
 - iOS 18 的栏底色延伸至屏幕下沿；iOS 26 的浮动胶囊避开手势区。栏内已处理安全区，不需要再加一层底部留白。
 - 想让列表从浮动栏下方透出时，打开 `Scaffold.extendBody`，并为最后一项预留滚动空间。
