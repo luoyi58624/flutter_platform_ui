@@ -119,6 +119,7 @@ import 'examples/ios_ui/fields.dart' show iosFields;
 import 'examples/ios_ui/list_section.dart' show iosListSection;
 import 'examples/ios_ui/navigation.dart' show iosNavigation;
 import 'examples/ios_ui/picker.dart' show iosPicker;
+import 'examples/ios_ui/sheet.dart' show iosSheet;
 import 'examples/ios_ui/start.dart' show iosStart;
 import 'examples/material2_ui/buttons.dart' show m2Buttons;
 import 'examples/material2_ui/cards.dart' show m2Cards;
@@ -343,6 +344,7 @@ const exampleIndex = [
   (id: 'iosListSection', page: 'ios_ui/list_section', preview: Preview(name: 'Reminder settings', group: 'iOS', size: .new(640, 448)), build: iosListSection),
   (id: 'iosNavigation', page: 'ios_ui/navigation', preview: Preview(name: 'Navigation and tabs', group: 'iOS', size: .new(640, 374)), build: iosNavigation),
   (id: 'iosPicker', page: 'ios_ui/picker', preview: Preview(name: 'Departure wheel', group: 'iOS', size: .new(640, 324)), build: iosPicker),
+  (id: 'iosSheet', page: 'ios_ui/sheet', preview: Preview(name: 'Trip sheet', group: 'iOS', size: .new(408, 604)), build: iosSheet),
   (id: 'iosStart', page: 'ios_ui/index', preview: Preview(name: 'First iOS button', group: 'iOS', size: .new(640, 184)), build: iosStart),
   (id: 'm2Buttons', page: 'material2_ui/basics', preview: Preview(name: 'Add to cart', group: 'Material 2', size: .new(640, 274)), build: m2Buttons),
   (id: 'm2Cards', page: 'material2_ui/basics', preview: Preview(name: 'Outlined, raised and selectable cards', group: 'Material 2', size: .new(640, 306)), build: m2Cards),

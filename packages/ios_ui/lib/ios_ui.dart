@@ -18,6 +18,7 @@ export 'src/list_section.dart' show CupertinoListSection, CupertinoListTile;
 export 'src/navigation_bar.dart' show CupertinoNavigationBar;
 export 'src/picker.dart' show CupertinoDatePicker, CupertinoPicker;
 export 'src/segmented_control.dart' show CupertinoSegmentedControl;
+export 'src/sheet.dart' show CupertinoSheet, CupertinoSheetDetent, CupertinoSheetRoute;
 export 'src/slider.dart' show CupertinoSlider;
 export 'src/switch.dart' show CupertinoSwitch;
 export 'src/tab_bar.dart' show CupertinoTabBar;

@@ -294,6 +294,11 @@ export const ios: Section[] = [
         keywords: 'CupertinoNavigationBar CupertinoTabBar BottomTabBarItem 返回 顶栏 底栏 Tab',
       },
       {
+        text: 'CupertinoSheet 模态页面', link: '/ios_ui/sheet',
+        description: '从底部展开行程编辑器，上一页随拖动缩放，列表和半高面板连续滚动。',
+        keywords: 'CupertinoSheetRoute CupertinoSheetDetent 半屏 弹窗 下拉 关闭 detents',
+      },
+      {
         text: 'CupertinoActionSheet 操作菜单', link: '/ios_ui/action_sheet',
         description: '从底部选择操作，区分置顶、移除与取消。',
         keywords: 'CupertinoActionSheetAction 操作表 action sheet 弹层 危险操作 取消',
