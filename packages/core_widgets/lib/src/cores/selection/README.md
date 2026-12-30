@@ -138,17 +138,17 @@ class ReadingComponents extends Components {
 
 在 `WidgetsApp.builder` 中用 `ComponentProvider(components: const ReadingComponents(), child: navigator!)` 安装一次。用品牌库时应继承该品牌的预设，而不是再包一层核心预设；`components` 不合并祖先配置。
 
-例如，使用 Material 2 的分享、打开链接和系统文本处理时，继承 `M2Components` 和 `M2SelectionStyle`，在应用入口安装 `const AppComponents()`：
+例如，使用 Material 2 的分享、打开链接和系统文本处理时，继承 `AndroidComponents` 和 `AndroidSelectionStyle`，在应用入口安装 `const AppComponents()`：
 
 ```dart
-class AppComponents extends M2Components {
+class AppComponents extends AndroidComponents {
   const AppComponents();
 
   @override
   SelectionStyle get selectionStyle => const AppSelectionStyle();
 }
 
-class AppSelectionStyle extends M2SelectionStyle {
+class AppSelectionStyle extends AndroidSelectionStyle {
   const AppSelectionStyle();
 
   @override
@@ -166,7 +166,7 @@ class AppSelectionStyle extends M2SelectionStyle {
 
   @override
   SelectionMenuBuilder? get floatingToolbarBuilder => (context, state) =>
-      MaterialSelectionMenus.toolbarWith(
+      AndroidSelectionMenus.toolbarWith(
         state,
         builder: (_, items, {required isAbove}) =>
             FloatingToolbar(items: items, isAbove: isAbove),

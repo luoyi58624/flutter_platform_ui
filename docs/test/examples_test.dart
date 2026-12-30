@@ -25,8 +25,8 @@ import 'package:ios_ui/ios_ui.dart'
         CupertinoSwitch,
         CupertinoTextField,
         CupertinoVersion;
-import 'package:material2_ui/material2_ui.dart'
-    show M2Button, M2ButtonGroup, M2Checkbox;
+import 'package:android_ui/android_ui.dart'
+    show AndroidButton, AndroidButtonGroup, AndroidCheckbox;
 import 'package:win_ui/win_ui.dart' show WinToggleButton;
 
 void main() {
@@ -260,14 +260,14 @@ void main() {
     (tester) async {
       await show(tester, 'm2Theme');
       final basic = label('Button');
-      final brand = find.byType(M2Button);
+      final brand = find.byType(AndroidButton);
       final flat = find.descendant(of: brand, matching: find.byType(Button));
       Color? background(Finder button) => tester
           .renderObject<RenderDiv>(button)
           .committedResolvedStyle
           .box
           .bgColor;
-      final group = find.byType(M2ButtonGroup<int>);
+      final group = find.byType(AndroidButtonGroup<int>);
       await tap(tester, 'Two');
       for (final (name, height) in [('Lake', 36), ('Clay', 44), ('Plum', 52)]) {
         await tap(tester, name);
@@ -285,7 +285,7 @@ void main() {
       expect(background(basic), const Color(0xffeeeeee));
       expect(background(flat), const Color(0xffeeeeee));
       expect(Div.of(tester.element(brand)).primary, accent);
-      await tap(tester, 'M2Button');
+      await tap(tester, 'AndroidButton');
       expect(tester.getSize(basic).height, 52);
       expect(tester.getSize(brand).height, 52);
       expect(tester.getSize(group).height, 52);
@@ -650,8 +650,8 @@ void main() {
     tester,
   ) async {
     await show(tester, 'm2Checks');
-    final checks = find.byType(M2Checkbox<bool>);
-    M2Checkbox<bool> item(int index) => tester.widget(checks.at(index));
+    final checks = find.byType(AndroidCheckbox<bool>);
+    AndroidCheckbox<bool> item(int index) => tester.widget(checks.at(index));
     expect(item(0).indeterminate, isTrue);
     await tester.tap(checks.at(2));
     await tester.pumpAndSettle();
@@ -695,7 +695,7 @@ void main() {
     tester,
   ) async {
     await show(tester, 'm2Save');
-    await tester.tap(find.byType(M2Button).first);
+    await tester.tap(find.byType(AndroidButton).first);
     await tester.pump();
     await show(tester, 'baseButton');
     await tester.pump(const .new(seconds: 1));
@@ -706,10 +706,10 @@ void main() {
 
   testWidgets('Brand examples update their own state', (tester) async {
     await show(tester, 'm2Save');
-    await tester.tap(find.byType(M2Button).first);
+    await tester.tap(find.byType(AndroidButton).first);
     await tester.pump();
     expect(
-      tester.widget<M2Button>(find.byType(M2Button).first).loading,
+      tester.widget<AndroidButton>(find.byType(AndroidButton).first).loading,
       isTrue,
     );
     await tester.pump(const .new(seconds: 1));

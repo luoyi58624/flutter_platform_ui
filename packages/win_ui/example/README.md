@@ -129,4 +129,4 @@ cmake --build build/windows/x64 --config Release --target win_host_tests
 
 `flutter test` 运行 [交互、布局与换肤测试](test/explorer_test.dart)。测试窗口覆盖 320–1190 逻辑像素，断点组使用 1.3 倍字号，窄屏三级菜单另测 1.5 倍。截图来自 Flutter 渲染树，不是系统窗口截图。
 
-需要按系统默认字体离屏复核时，在本示例目录使用[截图复核命令](../../material2_ui/example/README.md#截图复核)，将 `$entry` 改为 `'test/explorer_test.dart'`。运行前设置 `$env:UI_CASES = '^phone$'` 复现窄屏菜单；其他可选用例有 `win7`、`win10`、`switch`、`resize`。
+需要按系统默认字体离屏复核时，在本示例目录使用[截图复核命令](../../android_ui/example/README.md#截图复核)，将 `$entry` 改为 `'test/explorer_test.dart'`。运行前设置 `$env:UI_CASES = '^phone$'` 复现窄屏菜单；其他可选用例有 `win7`、`win10`、`switch`、`resize`。

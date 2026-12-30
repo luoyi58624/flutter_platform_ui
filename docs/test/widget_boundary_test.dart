@@ -8,9 +8,9 @@ void main() {
   const folders = [
     'packages/core_widgets/lib',
     'packages/ios_ui/lib',
-    'packages/material2_ui/lib',
-    'packages/material2_ui/example/lib',
-    'packages/material2_ui/example/test',
+    'packages/android_ui/lib',
+    'packages/android_ui/example/lib',
+    'packages/android_ui/example/test',
     'packages/win_ui/lib',
     'packages/win_ui/example/lib',
     'packages/win_ui/example/test',

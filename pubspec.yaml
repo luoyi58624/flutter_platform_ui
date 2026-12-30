@@ -13,8 +13,8 @@ workspace:
   - packages/benchmarks
   - packages/core_widgets
   - packages/ios_ui
-  - packages/material2_ui
-  - packages/material2_ui/example
+  - packages/android_ui
+  - packages/android_ui/example
   - packages/win_ui
   - packages/win_ui/example
 

@@ -13,8 +13,8 @@ hero:
       text: core_widgets
       link: /core_widgets/
     - theme: alt
-      text: material2_ui
-      link: /material2_ui/
+      text: android_ui
+      link: /android_ui/
     - theme: alt
       text: win_ui
       link: /win_ui/
@@ -27,9 +27,9 @@ features:
     details: 试用布局、滚动、浮层和文本编辑，再从无样式的按钮、开关开始设计自己的控件。
     link: /core_widgets/
     linkText: 浏览核心与原始组件
-  - title: Material 2 · material2_ui
+  - title: Material 2 · android_ui
     details: 从一个计数按钮开始，试用报名表、文件表格和可撤销的消息。
-    link: /material2_ui/
+    link: /android_ui/
     linkText: 安装 Material 2
   - title: Windows · win_ui
     details: 切换平面和 Aero 外观，试用键盘菜单、文档页签和应用内窗口。

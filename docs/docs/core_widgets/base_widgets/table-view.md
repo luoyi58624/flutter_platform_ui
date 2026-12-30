@@ -58,7 +58,7 @@
 - `gridLines` 是总开关，`horizontalGridLines` 和 `verticalGridLines` 可以分别覆盖它。行分隔线来自行样式或 `rowDivider`，列分隔线需要 `columnDivider`。`border` 与 `frame` 单独负责外框。
 - 默认的勾、半选横线、展开和排序箭头都是内置矢量图标。用 `selectionActive.iconColor` 和 `selectionActive.iconSize` 调整勾和横线，不必改表格正文字号。用 `icons` 替换图标，`unsortedIcon` 指定未排序提示。
 - `labels` 提供读屏文案。`checkboxBuilder`、`expandButtonBuilder`、`sortHeaderBuilder` 收到的控件已经绑定事件。装饰控件时保留传入的实例；替换成品牌组件时也要转交选中、禁用、语义与事件。
-- Material 2 对主题的合成顺序不同，参见 [M2Table 的局部密度设置](../../material2_ui/data#table)。
+- Material 2 对主题的合成顺序不同，参见 [AndroidTable 的局部密度设置](../../android_ui/data#table)。
 
 ## 加载、失败、空结果与重试 {#states}
 

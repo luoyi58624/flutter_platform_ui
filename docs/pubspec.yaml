@@ -41,8 +41,8 @@ dependencies:
     path: ../packages/core_widgets
   ios_ui:
     path: ../packages/ios_ui
-  material2_ui:
-    path: ../packages/material2_ui
+  android_ui:
+    path: ../packages/android_ui
   win_ui:
     path: ../packages/win_ui
 

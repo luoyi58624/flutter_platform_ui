@@ -2,7 +2,7 @@ import 'package:core_widgets/base_widgets.dart'
     show Divider, ListGroup, ListTile, Scaffold;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
-import 'package:material2_ui/material2_ui.dart';
+import 'package:android_ui/android_ui.dart';
 
 import 'preview.g.dart';
 
@@ -16,13 +16,13 @@ class ExampleGallery extends StatelessWidget {
     title: 'Flutter Platform UI',
     color: const .new(0xff087565),
     supportedLocales: const [.new('en', 'US')],
-    localizationsDelegates: M2Components.localizationsDelegates,
+    localizationsDelegates: AndroidComponents.localizationsDelegates,
     pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
       settings: settings,
       pageBuilder: (context, _, _) => builder(context),
     ),
     builder: (_, navigator) => ComponentProvider(
-      components: const M2Components(),
+      components: const AndroidComponents(),
       style: const .new(vars: {ThemeType.primary: Color(0xff087565)}),
       child: navigator!,
     ),
@@ -30,7 +30,7 @@ class ExampleGallery extends StatelessWidget {
       '/': (_) => const _GalleryHome(),
       for (final entry in exampleIndex)
         '/${entry.id}': (_) => Scaffold(
-          appBar: M2AppBar(title: entry.preview.name ?? entry.id),
+          appBar: AndroidAppBar(title: entry.preview.name ?? entry.id),
           body: entry.build(),
         ),
     },
@@ -184,7 +184,7 @@ class _GalleryHome extends HookWidget {
         bgColor: dark ? const .new(0xff14161a) : const .new(0xffeeeeee),
         vars: {ThemeType.primary: accent},
       ),
-      appBar: M2AppBar(
+      appBar: AndroidAppBar(
         leading: Padding(
           padding: const .symmetric(horizontal: 12),
           child: Icon(tab.icon),
@@ -212,7 +212,7 @@ class _GalleryHome extends HookWidget {
             children: [
               Padding(
                 padding: const .fromLTRB(16, 16, 16, 0),
-                child: M2Input(
+                child: AndroidInput(
                   modelValue: search,
                   prefixIcon: Icons.search,
                   placeholder: 'Search ${tab.label} examples',
@@ -228,7 +228,7 @@ class _GalleryHome extends HookWidget {
           ),
         ),
       ),
-      footer: M2BottomTabBar(
+      footer: AndroidBottomTabBar(
         selectedIndex: tab.index,
         children: [
           for (final platform in _Platform.values)

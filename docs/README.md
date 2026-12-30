@@ -1,6 +1,6 @@
 # Flutter Platform UI 文档
 
-[core_widgets](docs/core_widgets/index.md)、[material2_ui](docs/material2_ui/index.md)、[win_ui](docs/win_ui/index.md)、[ios_ui](docs/ios_ui/index.md) 分别提供在线示例与同源代码。VitePress 根目录是本包下的 `docs/`。
+[core_widgets](docs/core_widgets/index.md)、[android_ui](docs/android_ui/index.md)、[win_ui](docs/win_ui/index.md)、[ios_ui](docs/ios_ui/index.md) 分别提供在线示例与同源代码。VitePress 根目录是本包下的 `docs/`。
 
 ## 运行
 

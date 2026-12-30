@@ -10,7 +10,7 @@
 | 自定义列 | [分组表头](./table-columns#headers) · [状态标签与溢出](./table-columns#tags) · [本地与服务端排序](./table-columns#sort) |
 | 用控制器操作表格 | [显隐与冻结](./table-state#columns) · [尺寸与配置恢复](./table-state#layout) · [勾选、当前行与展开](./table-state#rows) |
 | 交互和外观 | [全部事件日志](./table-view#events) · [主题、网格与内置控件](./table-view#skin) · [加载、失败与空结果](./table-view#states) · [固定行列和大表定位](../../scroll/table) |
-| 查参数、默认值和方法 | [Table API 索引](./table-api) · [Material 2 表格](../../material2_ui/data#table) |
+| 查参数、默认值和方法 | [Table API 索引](./table-api) · [Material 2 表格](../../android_ui/data#table) |
 
 ## 从两列数据开始 {#basic}
 

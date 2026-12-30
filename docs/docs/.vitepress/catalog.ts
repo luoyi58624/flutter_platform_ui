@@ -165,47 +165,47 @@ export const core: Section[] = [
 
 export const material: Section[] = [
   {
-    text: 'Material 2 · material2_ui',
+    text: 'Android · android_ui',
     items: [
       {
-        text: '安装与入门', link: '/material2_ui/',
+        text: '安装与入门', link: '/android_ui/',
         description: '装好组件预设，运行第一个计数按钮。',
-        keywords: 'M2Components Material2Root M2Button',
+        keywords: 'AndroidComponents AndroidVersion AndroidButton',
       },
       {
-        text: '按钮、卡片与列表', link: '/material2_ui/basics',
+        text: '按钮、卡片与列表', link: '/android_ui/basics',
         description: '选择份数，加入清单；用整行开关和独立操作做通知设置。',
-        keywords: 'M2Button M2ButtonGroup M2Theme ThemeType 局部主题色 M2IconButton 波纹 withRipple hoverOpacity rippleOpacity M2Card M2Switch M2ListGroup M2ListTile M2Divider',
+        keywords: 'AndroidButton AndroidButtonGroup AndroidTheme ThemeType 局部主题色 AndroidIconButton 波纹 withRipple hoverOpacity rippleOpacity AndroidCard AndroidSwitch AndroidListGroup AndroidListTile AndroidDivider',
       },
       {
-        text: '表单与选项', link: '/material2_ui/forms',
+        text: '表单与选项', link: '/android_ui/forms',
         description: '校验报名信息，限制人数，用单选、复选框和标签筛选。',
-        keywords: 'M2Form M2FormItem M2Input M2InputNumber M2GroupBox M2Radio M2RadioGroup M2Checkbox M2CheckboxGroup M2Tag M2TagGroup',
+        keywords: 'AndroidForm AndroidFormItem AndroidInput AndroidInputNumber AndroidGroupBox AndroidRadio AndroidRadioGroup AndroidCheckbox AndroidCheckboxGroup AndroidTag AndroidTagGroup',
       },
       {
-        text: '下拉选择、日期与时间', link: '/material2_ui/pickers',
+        text: '下拉选择、日期与时间', link: '/android_ui/pickers',
         description: '搜索城市、选择交通方式、联动省市，预约到店时间。',
-        keywords: 'M2Select M2Picker M2DatePicker M2TimePicker',
+        keywords: 'AndroidSelect AndroidPicker AndroidDatePicker AndroidTimePicker',
       },
       {
-        text: '进度、表格与树', link: '/material2_ui/data',
+        text: '进度、表格与树', link: '/android_ui/data',
         description: '用滑块控制进度，勾选和排序文件，展开目录。',
-        keywords: 'M2Slider M2Slider.range M2Progress M2Table TableController M2Tree TreeController',
+        keywords: 'AndroidSlider AndroidSlider.range AndroidProgress AndroidTable TableController AndroidTree TreeController',
       },
       {
-        text: '页面布局与导航', link: '/material2_ui/navigation',
+        text: '页面布局与导航', link: '/android_ui/navigation',
         description: '组合顶栏和底栏，在页签之间保留编辑内容。',
-        keywords: 'Scaffold M2AppBar M2MoreButton M2BottomTabBar M2Tabs M2Input.textarea',
+        keywords: 'Scaffold AndroidAppBar AndroidMoreButton AndroidBottomTabBar AndroidTabs AndroidInput.textarea',
       },
       {
-        text: '菜单与工具栏', link: '/material2_ui/menus',
+        text: '菜单与工具栏', link: '/android_ui/menus',
         description: '从菜单栏、更多按钮和右键执行同一命令，定制下拉面板。',
-        keywords: 'M2MenuBar M2MenuItem M2Menu M2PopupMenu M2ContextMenu M2Dropdown M2FloatingToolbar',
+        keywords: 'AndroidMenuBar AndroidMenuItem AndroidMenu AndroidPopupMenu AndroidContextMenu AndroidDropdown AndroidFloatingToolbar',
       },
       {
-        text: '提示、对话框与抽屉', link: '/material2_ui/feedback',
+        text: '提示、对话框与抽屉', link: '/android_ui/feedback',
         description: '保存后短暂提示，归档后允许撤销，移动前请求确认。',
-        keywords: 'M2Tooltip M2Toast M2Message M2Dialog M2DialogConfirm M2Drawer',
+        keywords: 'AndroidTooltip AndroidToast AndroidMessage AndroidDialog AndroidDialogConfirm AndroidDrawer',
       },
     ],
   },
@@ -429,7 +429,7 @@ export const ios: Section[] = [
 
 export const packages = [
   { name: 'core_widgets', paths: ['core_widgets', 'guide', 'div', 'scroll', 'event'], groups: core },
-  { name: 'material2_ui', paths: ['material2_ui'], groups: material },
+  { name: 'android_ui', paths: ['android_ui'], groups: material },
   { name: 'win_ui', paths: ['win_ui'], groups: windows },
   { name: 'ios_ui', paths: ['ios_ui'], groups: ios },
 ]

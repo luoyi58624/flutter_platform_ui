@@ -4,7 +4,7 @@
 
 ## 实施记录
 
-**后续变更**：拆包时的静态选区注册已由 `ComponentProvider` 和 `M2Components` 替代。主题变量与平台图标均已归入 Core，见[现行架构](README.md)。
+**后续变更**：拆包时的静态选区注册已由 `ComponentProvider` 和 `AndroidComponents` 替代。主题变量与平台图标均已归入 Core，见[现行架构](README.md)。
 
 **当前结构**：基础组件已合入 `core_widgets/lib/src/base_widgets/`，独立入口为 `package:core_widgets/base_widgets.dart`。组件测试随迁至 `core_widgets/test/src/base_widgets/`，表格存储等依赖由 `core_widgets` 声明。下表和原计划中的三包依赖关系记录首次拆包时的状态。
 
@@ -14,7 +14,7 @@
 | --- | ---: | ---: | ---: |
 | core_widgets | 121 | 2,203 | 89.91 s |
 | 基础组件包（当时独立） | 53 | 325 | 61.05 s |
-| material2_ui | 14 | 112 | 38.33 s |
+| android_ui | 14 | 112 | 38.33 s |
 | example | 18 | 58 | 54.23 s |
 | flutter_platform_ui | 106 | 717 | 94.97 s |
 
@@ -60,7 +60,7 @@ flowchart TD
 ### P0 · 固定包身份和可核对的基线
 
 - [ ] 记录当前分支和已有工作区差异，保存迁移前的外部入口、使用者、现有失败和受影响测试清单。优先调查仓库外是否依赖根包路径和 `base_widgets.dart`。
-- [x] 保留 packages/material2_ui，直接替换模板。根工程命名为 flutter_platform_ui。
+- [x] 保留 packages/android_ui，直接替换模板。根工程命名为 flutter_platform_ui。
 - [x] 在新包各自目录解析依赖。过渡期根旧包和新 Base 不在同一依赖图；根改名后不再有同名包；各包独立解析。新包 path 仅指向下层；在 P7 才切换正式 example。
 - [x] 逐包用真实入口冒烟测试替换 Calculator 测试。保护旧测试，迁移契约时标注替代用例，不能靠清空测试目录获得绿色结果。
 
@@ -112,7 +112,7 @@ flowchart TD
 - [x] 将平台刷新器接到成品滚动入口。Android 的主题色和 Progress 走上层组合；iOS 使用上层暗色策略。显式传入的自定义刷新器始终优先。
 - [ ] 在 Material 包测试中跑通首条路径，再迁正式 example；不要为了提前演示让主应用同时依赖两个同名 Base。
 
-**通过条件**：测试应用只导入 `package:material2_ui/material2_ui.dart` 与必要 SDK 类型，即可使用成品组件和四项反馈；不出现双弹层、重复打开或重复点击。
+**通过条件**：测试应用只导入 `package:android_ui/android_ui.dart` 与必要 SDK 类型，即可使用成品组件和四项反馈；不出现双弹层、重复打开或重复点击。
 
 ### P6 · 批量迁入剩余家族
 

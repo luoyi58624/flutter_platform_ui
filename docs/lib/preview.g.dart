@@ -2,6 +2,38 @@
 // dart format off
 import 'package:flutter/widget_previews.dart';
 
+import 'examples/android_ui/buttons.dart' show m2Buttons;
+import 'examples/android_ui/cards.dart' show m2Cards;
+import 'examples/android_ui/checks.dart' show m2Checks;
+import 'examples/android_ui/choices.dart' show m2Choices;
+import 'examples/android_ui/dialog.dart' show m2Dialog;
+import 'examples/android_ui/feedback.dart' show m2Feedback;
+import 'examples/android_ui/fields.dart' show m2Fields;
+import 'examples/android_ui/filters.dart' show m2Filters;
+import 'examples/android_ui/form.dart' show m2Form;
+import 'examples/android_ui/menu_list.dart' show m2MenuList;
+import 'examples/android_ui/menus.dart' show m2Menus;
+import 'examples/android_ui/navigation.dart' show m2Navigation;
+import 'examples/android_ui/overlays.dart' show m2Overlays;
+import 'examples/android_ui/picker.dart' show m2Picker;
+import 'examples/android_ui/progress.dart' show m2Progress;
+import 'examples/android_ui/quantity.dart' show m2Quantity;
+import 'examples/android_ui/range.dart' show m2Range;
+import 'examples/android_ui/ripple.dart' show m2Ripple;
+import 'examples/android_ui/save.dart' show m2Save;
+import 'examples/android_ui/schedule.dart' show m2Schedule;
+import 'examples/android_ui/segments.dart' show m2Segments;
+import 'examples/android_ui/select.dart' show m2Select;
+import 'examples/android_ui/settings.dart' show m2Settings;
+import 'examples/android_ui/start.dart' show m2Start;
+import 'examples/android_ui/tab_state.dart' show m2TabState;
+import 'examples/android_ui/table.dart' show m2Table;
+import 'examples/android_ui/table_style.dart' show m2TableStyle;
+import 'examples/android_ui/tabs.dart' show m2Tabs;
+import 'examples/android_ui/theme.dart' show m2Theme;
+import 'examples/android_ui/toolbar.dart' show m2Toolbar;
+import 'examples/android_ui/tree.dart' show m2Tree;
+import 'examples/android_ui/variants.dart' show m2Variants;
 import 'examples/base_widgets/badge.dart' show baseBadge;
 import 'examples/base_widgets/button.dart' show baseButton;
 import 'examples/base_widgets/button_expand.dart' show baseButtonExpand;
@@ -140,38 +172,6 @@ import 'examples/ios_ui/tabs.dart' show iosTabs;
 import 'examples/ios_ui/text_selection.dart' show iosTextSelection;
 import 'examples/ios_ui/time_picker.dart' show iosTimePicker;
 import 'examples/ios_ui/toolbar.dart' show iosToolbar;
-import 'examples/material2_ui/buttons.dart' show m2Buttons;
-import 'examples/material2_ui/cards.dart' show m2Cards;
-import 'examples/material2_ui/checks.dart' show m2Checks;
-import 'examples/material2_ui/choices.dart' show m2Choices;
-import 'examples/material2_ui/dialog.dart' show m2Dialog;
-import 'examples/material2_ui/feedback.dart' show m2Feedback;
-import 'examples/material2_ui/fields.dart' show m2Fields;
-import 'examples/material2_ui/filters.dart' show m2Filters;
-import 'examples/material2_ui/form.dart' show m2Form;
-import 'examples/material2_ui/menu_list.dart' show m2MenuList;
-import 'examples/material2_ui/menus.dart' show m2Menus;
-import 'examples/material2_ui/navigation.dart' show m2Navigation;
-import 'examples/material2_ui/overlays.dart' show m2Overlays;
-import 'examples/material2_ui/picker.dart' show m2Picker;
-import 'examples/material2_ui/progress.dart' show m2Progress;
-import 'examples/material2_ui/quantity.dart' show m2Quantity;
-import 'examples/material2_ui/range.dart' show m2Range;
-import 'examples/material2_ui/ripple.dart' show m2Ripple;
-import 'examples/material2_ui/save.dart' show m2Save;
-import 'examples/material2_ui/schedule.dart' show m2Schedule;
-import 'examples/material2_ui/segments.dart' show m2Segments;
-import 'examples/material2_ui/select.dart' show m2Select;
-import 'examples/material2_ui/settings.dart' show m2Settings;
-import 'examples/material2_ui/start.dart' show m2Start;
-import 'examples/material2_ui/tab_state.dart' show m2TabState;
-import 'examples/material2_ui/table.dart' show m2Table;
-import 'examples/material2_ui/table_style.dart' show m2TableStyle;
-import 'examples/material2_ui/tabs.dart' show m2Tabs;
-import 'examples/material2_ui/theme.dart' show m2Theme;
-import 'examples/material2_ui/toolbar.dart' show m2Toolbar;
-import 'examples/material2_ui/tree.dart' show m2Tree;
-import 'examples/material2_ui/variants.dart' show m2Variants;
 import 'examples/scroll/axes.dart' show scrollAxes;
 import 'examples/scroll/basic.dart' show scrollBasic;
 import 'examples/scroll/editor.dart' show scrollEditor;
@@ -248,6 +248,38 @@ const exampleIndex = [
   (id: 'divSpacing', page: 'div/index', preview: Preview(name: 'Padding and margin', group: 'Div', size: .new(640, 224)), build: divSpacing),
   (id: 'divTheme', page: 'div/usage', preview: Preview(name: 'Day and night', group: 'Div', size: .new(640, 194)), build: divTheme),
   (id: 'divTransform', page: 'div/usage', preview: Preview(name: 'Transform origin', group: 'Div', size: .new(640, 226)), build: divTransform),
+  (id: 'm2Buttons', page: 'android_ui/basics', preview: Preview(name: 'Add to cart', group: 'Material 2', size: .new(640, 274)), build: m2Buttons),
+  (id: 'm2Cards', page: 'android_ui/basics', preview: Preview(name: 'Outlined, raised and selectable cards', group: 'Material 2', size: .new(640, 306)), build: m2Cards),
+  (id: 'm2Checks', page: 'android_ui/forms', preview: Preview(name: 'Select all with a mixed state', group: 'Material 2', size: .new(640, 282)), build: m2Checks),
+  (id: 'm2Choices', page: 'android_ui/forms', preview: Preview(name: 'Choice controls', group: 'Material 2', size: .new(640, 410)), build: m2Choices),
+  (id: 'm2Dialog', page: 'android_ui/feedback', preview: Preview(name: 'Custom dialog footer and return values', group: 'Material 2', size: .new(640, 352)), build: m2Dialog),
+  (id: 'm2Feedback', page: 'android_ui/feedback', preview: Preview(name: 'Messages and undo', group: 'Material 2', size: .new(640, 314)), build: m2Feedback),
+  (id: 'm2Fields', page: 'android_ui/forms', preview: Preview(name: 'Prefixes, password visibility and text limits', group: 'Material 2', size: .new(640, 380)), build: m2Fields),
+  (id: 'm2Filters', page: 'android_ui/basics', preview: Preview(name: 'Style a live text sample with a multi-select group', group: 'Material 2', size: .new(640, 232)), build: m2Filters),
+  (id: 'm2Form', page: 'android_ui/forms', preview: Preview(name: 'Validate a form', group: 'Material 2', size: .new(640, 406)), build: m2Form),
+  (id: 'm2MenuList', page: 'android_ui/menus', preview: Preview(name: 'Grouped menu with nested commands', group: 'Material 2', size: .new(640, 326)), build: m2MenuList),
+  (id: 'm2Menus', page: 'android_ui/menus', preview: Preview(name: 'File actions', group: 'Material 2', size: .new(640, 384)), build: m2Menus),
+  (id: 'm2Navigation', page: 'android_ui/navigation', preview: Preview(name: 'Page navigation', group: 'Material 2', size: .new(640, 318)), build: m2Navigation),
+  (id: 'm2Overlays', page: 'android_ui/feedback', preview: Preview(name: 'Drawer and confirmation', group: 'Material 2', size: .new(640, 418)), build: m2Overlays),
+  (id: 'm2Picker', page: 'android_ui/pickers', preview: Preview(name: 'Linked columns', group: 'Material 2', size: .new(640, 376)), build: m2Picker),
+  (id: 'm2Progress', page: 'android_ui/data', preview: Preview(name: 'Progress and slider', group: 'Material 2', size: .new(640, 256)), build: m2Progress),
+  (id: 'm2Quantity', page: 'android_ui/forms', preview: Preview(name: 'Numeric precision and live totals', group: 'Material 2', size: .new(640, 220)), build: m2Quantity),
+  (id: 'm2Range', page: 'android_ui/data', preview: Preview(name: 'Range selection and buffered playback', group: 'Material 2', size: .new(640, 262)), build: m2Range),
+  (id: 'm2Ripple', page: 'android_ui/basics', preview: Preview(name: 'Tap the grey edges', group: 'Material 2', size: .new(640, 200)), build: m2Ripple),
+  (id: 'm2Save', page: 'android_ui/basics', preview: Preview(name: 'Loading, disabled and full-width buttons', group: 'Material 2', size: .new(640, 236)), build: m2Save),
+  (id: 'm2Schedule', page: 'android_ui/pickers', preview: Preview(name: 'Schedule a visit', group: 'Material 2', size: .new(640, 570)), build: m2Schedule),
+  (id: 'm2Segments', page: 'android_ui/pickers', preview: Preview(name: 'Independent picker columns with a disabled option', group: 'Material 2', size: .new(640, 310)), build: m2Segments),
+  (id: 'm2Select', page: 'android_ui/pickers', preview: Preview(name: 'Search and select', group: 'Material 2', size: .new(640, 398)), build: m2Select),
+  (id: 'm2Settings', page: 'android_ui/basics', preview: Preview(name: 'Notification settings', group: 'Material 2', size: .new(640, 324)), build: m2Settings),
+  (id: 'm2Start', page: 'android_ui/index', preview: Preview(name: 'First Material button', group: 'Material 2', size: .new(640, 184)), build: m2Start),
+  (id: 'm2TabState', page: 'android_ui/navigation', preview: Preview(name: 'Preserve or recreate the inactive tab', group: 'Material 2', size: .new(640, 362)), build: m2TabState),
+  (id: 'm2Table', page: 'android_ui/data', preview: Preview(name: 'Sort and select', group: 'Material 2', size: .new(640, 338)), build: m2Table),
+  (id: 'm2TableStyle', page: 'android_ui/data', preview: Preview(name: 'Material table density and theme', group: 'Material 2', size: .new(640, 394)), build: m2TableStyle),
+  (id: 'm2Tabs', page: 'android_ui/navigation', preview: Preview(name: 'Draft and preview', group: 'Material 2', size: .new(640, 306)), build: m2Tabs),
+  (id: 'm2Theme', page: 'android_ui/basics', preview: Preview(name: 'Local primary color', group: 'Material 2', size: .new(640, 320)), build: m2Theme),
+  (id: 'm2Toolbar', page: 'android_ui/menus', preview: Preview(name: 'Floating toolbar', group: 'Material 2', size: .new(640, 298)), build: m2Toolbar),
+  (id: 'm2Tree', page: 'android_ui/data', preview: Preview(name: 'Project tree', group: 'Material 2', size: .new(640, 322)), build: m2Tree),
+  (id: 'm2Variants', page: 'android_ui/basics', preview: Preview(name: 'Button variants and semantic colors', group: 'Material 2', size: .new(640, 400)), build: m2Variants),
   (id: 'baseBadge', page: 'core_widgets/base_widgets/status', preview: Preview(name: 'Numeric, text and dot badges', group: 'Base widgets', size: .new(640, 198)), build: baseBadge),
   (id: 'baseButton', page: 'core_widgets/base_widgets/button', preview: Preview(name: 'Default button and keyboard activation', group: 'Base widgets', size: .new(640, 136)), build: baseButton),
   (id: 'baseButtonExpand', page: 'core_widgets/base_widgets/button', preview: Preview(name: 'Disclosure with a custom child', group: 'Base widgets', size: .new(640, 232)), build: baseButtonExpand),
@@ -384,38 +416,6 @@ const exampleIndex = [
   (id: 'iosTextSelection', page: 'ios_ui/text_selection', preview: Preview(name: 'Edit a note', group: 'iOS', size: .new(418, 406)), build: iosTextSelection),
   (id: 'iosTimePicker', page: 'ios_ui/time_picker', preview: Preview(name: 'Clocks and timers', group: 'iOS', size: .new(402, 394)), build: iosTimePicker),
   (id: 'iosToolbar', page: 'ios_ui/toolbar', preview: Preview(name: 'Postcard tools', group: 'iOS', size: .new(402, 420)), build: iosToolbar),
-  (id: 'm2Buttons', page: 'material2_ui/basics', preview: Preview(name: 'Add to cart', group: 'Material 2', size: .new(640, 274)), build: m2Buttons),
-  (id: 'm2Cards', page: 'material2_ui/basics', preview: Preview(name: 'Outlined, raised and selectable cards', group: 'Material 2', size: .new(640, 306)), build: m2Cards),
-  (id: 'm2Checks', page: 'material2_ui/forms', preview: Preview(name: 'Select all with a mixed state', group: 'Material 2', size: .new(640, 282)), build: m2Checks),
-  (id: 'm2Choices', page: 'material2_ui/forms', preview: Preview(name: 'Choice controls', group: 'Material 2', size: .new(640, 410)), build: m2Choices),
-  (id: 'm2Dialog', page: 'material2_ui/feedback', preview: Preview(name: 'Custom dialog footer and return values', group: 'Material 2', size: .new(640, 352)), build: m2Dialog),
-  (id: 'm2Feedback', page: 'material2_ui/feedback', preview: Preview(name: 'Messages and undo', group: 'Material 2', size: .new(640, 314)), build: m2Feedback),
-  (id: 'm2Fields', page: 'material2_ui/forms', preview: Preview(name: 'Prefixes, password visibility and text limits', group: 'Material 2', size: .new(640, 380)), build: m2Fields),
-  (id: 'm2Filters', page: 'material2_ui/basics', preview: Preview(name: 'Style a live text sample with a multi-select group', group: 'Material 2', size: .new(640, 232)), build: m2Filters),
-  (id: 'm2Form', page: 'material2_ui/forms', preview: Preview(name: 'Validate a form', group: 'Material 2', size: .new(640, 406)), build: m2Form),
-  (id: 'm2MenuList', page: 'material2_ui/menus', preview: Preview(name: 'Grouped menu with nested commands', group: 'Material 2', size: .new(640, 326)), build: m2MenuList),
-  (id: 'm2Menus', page: 'material2_ui/menus', preview: Preview(name: 'File actions', group: 'Material 2', size: .new(640, 384)), build: m2Menus),
-  (id: 'm2Navigation', page: 'material2_ui/navigation', preview: Preview(name: 'Page navigation', group: 'Material 2', size: .new(640, 318)), build: m2Navigation),
-  (id: 'm2Overlays', page: 'material2_ui/feedback', preview: Preview(name: 'Drawer and confirmation', group: 'Material 2', size: .new(640, 418)), build: m2Overlays),
-  (id: 'm2Picker', page: 'material2_ui/pickers', preview: Preview(name: 'Linked columns', group: 'Material 2', size: .new(640, 376)), build: m2Picker),
-  (id: 'm2Progress', page: 'material2_ui/data', preview: Preview(name: 'Progress and slider', group: 'Material 2', size: .new(640, 256)), build: m2Progress),
-  (id: 'm2Quantity', page: 'material2_ui/forms', preview: Preview(name: 'Numeric precision and live totals', group: 'Material 2', size: .new(640, 220)), build: m2Quantity),
-  (id: 'm2Range', page: 'material2_ui/data', preview: Preview(name: 'Range selection and buffered playback', group: 'Material 2', size: .new(640, 262)), build: m2Range),
-  (id: 'm2Ripple', page: 'material2_ui/basics', preview: Preview(name: 'Tap the grey edges', group: 'Material 2', size: .new(640, 200)), build: m2Ripple),
-  (id: 'm2Save', page: 'material2_ui/basics', preview: Preview(name: 'Loading, disabled and full-width buttons', group: 'Material 2', size: .new(640, 236)), build: m2Save),
-  (id: 'm2Schedule', page: 'material2_ui/pickers', preview: Preview(name: 'Schedule a visit', group: 'Material 2', size: .new(640, 570)), build: m2Schedule),
-  (id: 'm2Segments', page: 'material2_ui/pickers', preview: Preview(name: 'Independent picker columns with a disabled option', group: 'Material 2', size: .new(640, 310)), build: m2Segments),
-  (id: 'm2Select', page: 'material2_ui/pickers', preview: Preview(name: 'Search and select', group: 'Material 2', size: .new(640, 398)), build: m2Select),
-  (id: 'm2Settings', page: 'material2_ui/basics', preview: Preview(name: 'Notification settings', group: 'Material 2', size: .new(640, 324)), build: m2Settings),
-  (id: 'm2Start', page: 'material2_ui/index', preview: Preview(name: 'First Material button', group: 'Material 2', size: .new(640, 184)), build: m2Start),
-  (id: 'm2TabState', page: 'material2_ui/navigation', preview: Preview(name: 'Preserve or recreate the inactive tab', group: 'Material 2', size: .new(640, 362)), build: m2TabState),
-  (id: 'm2Table', page: 'material2_ui/data', preview: Preview(name: 'Sort and select', group: 'Material 2', size: .new(640, 338)), build: m2Table),
-  (id: 'm2TableStyle', page: 'material2_ui/data', preview: Preview(name: 'Material table density and theme', group: 'Material 2', size: .new(640, 394)), build: m2TableStyle),
-  (id: 'm2Tabs', page: 'material2_ui/navigation', preview: Preview(name: 'Draft and preview', group: 'Material 2', size: .new(640, 306)), build: m2Tabs),
-  (id: 'm2Theme', page: 'material2_ui/basics', preview: Preview(name: 'Local primary color', group: 'Material 2', size: .new(640, 320)), build: m2Theme),
-  (id: 'm2Toolbar', page: 'material2_ui/menus', preview: Preview(name: 'Floating toolbar', group: 'Material 2', size: .new(640, 298)), build: m2Toolbar),
-  (id: 'm2Tree', page: 'material2_ui/data', preview: Preview(name: 'Project tree', group: 'Material 2', size: .new(640, 322)), build: m2Tree),
-  (id: 'm2Variants', page: 'material2_ui/basics', preview: Preview(name: 'Button variants and semantic colors', group: 'Material 2', size: .new(640, 400)), build: m2Variants),
   (id: 'winActions', page: 'win_ui/controls', preview: Preview(name: 'Toggle, split and drop-down buttons', group: 'Windows', size: .new(640, 310)), build: winActions),
   (id: 'winAppearance', page: 'win_ui/index', preview: Preview(name: 'Flat and Aero', group: 'Windows', size: .new(640, 258)), build: winAppearance),
   (id: 'winAppointment', page: 'win_ui/pickers', preview: Preview(name: 'Calendar and time', group: 'Windows', size: .new(640, 554)), build: winAppointment),

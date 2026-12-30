@@ -31,8 +31,14 @@ import 'package:flutter/gestures.dart' show PointerScrollEvent;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ios_ui/ios_ui.dart' show CupertinoButton;
-import 'package:material2_ui/material2_ui.dart'
-    show M2AppBar, M2BottomTabBar, M2Button, M2Form, M2IconButton, M2Input;
+import 'package:android_ui/android_ui.dart'
+    show
+        AndroidAppBar,
+        AndroidBottomTabBar,
+        AndroidButton,
+        AndroidForm,
+        AndroidIconButton,
+        AndroidInput;
 import 'package:win_ui/win_ui.dart'
     show WinButton, WinComponents, WinInput, WinTaskButton, WinTextEditor;
 
@@ -66,7 +72,7 @@ void main() {
     await tester.tap(label('Shapes and motion'));
     await tester.pumpAndSettle();
     expect(find.byWidget(rectangles), findsOneWidget);
-    await tester.tap(find.byType(M2IconButton).first);
+    await tester.tap(find.byType(AndroidIconButton).first);
     await tester.pumpAndSettle();
     expect(find.byWidget(rectangles), findsNothing);
     final app = tester.widget<WidgetsApp>(find.byType(WidgetsApp));
@@ -83,7 +89,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    expect(find.byType(M2BottomTabBar), findsOneWidget);
+    expect(find.byType(AndroidBottomTabBar), findsOneWidget);
     expect(find.byType(ListGroup), findsAtLeastNWidgets(2));
     final group = find.ancestor(
       of: label('Shapes and motion'),
@@ -101,11 +107,11 @@ void main() {
     expect(label('First Material button'), findsOneWidget);
     expect(label('Add to cart'), findsOneWidget);
     await tap('Add to cart');
-    expect(find.byType(M2BottomTabBar), findsNothing);
+    expect(find.byType(AndroidBottomTabBar), findsNothing);
     await tester.tap(
       find.descendant(
-        of: find.byType(M2AppBar),
-        matching: find.byType(M2IconButton),
+        of: find.byType(AndroidAppBar),
+        matching: find.byType(AndroidIconButton),
       ),
     );
     await tester.pumpAndSettle();
@@ -140,7 +146,7 @@ void main() {
     await tester.tap(label('Core'));
     await tester.pumpAndSettle();
     expect(catalog().offset, 180);
-    await tester.tap(find.byType(M2Input));
+    await tester.tap(find.byType(AndroidInput));
     await tester.pump();
     tester.testTextInput.enterText('DIVtheme');
     await tester.pumpAndSettle();
@@ -188,7 +194,7 @@ void main() {
 
   testWidgets('品牌入门：三个按钮都能从零开始计数', (tester) async {
     for (final (id, type) in [
-      ('m2Start', M2Button),
+      ('m2Start', AndroidButton),
       ('winStart', WinButton),
       ('iosStart', CupertinoButton),
     ]) {
@@ -207,14 +213,14 @@ void main() {
     await tester.pumpAndSettle();
     final draft = label('Draft');
     final origin = tester.getCenter(draft);
-    final editor = tester.state(find.byType(M2Input));
+    final editor = tester.state(find.byType(AndroidInput));
     await tester.tapAt(tester.getCenter(label('Preview')));
     await tester.pumpAndSettle();
     expect(label('See you Saturday!'), findsOneWidget);
     expect(tester.getCenter(draft), origin);
     await tester.tap(draft);
     await tester.pumpAndSettle();
-    expect(tester.state(find.byType(M2Input)), same(editor));
+    expect(tester.state(find.byType(AndroidInput)), same(editor));
     expect(tester.getCenter(draft), origin);
   });
 
@@ -222,13 +228,13 @@ void main() {
     await webPreview(tester, 'm2Form');
     await tester.pumpAndSettle();
     final buttons = find.descendant(
-      of: find.byType(M2Form),
-      matching: find.byType(M2Button),
+      of: find.byType(AndroidForm),
+      matching: find.byType(AndroidButton),
     );
     await tester.tap(buttons.first);
     await tester.pumpAndSettle();
     expect(label('Not sent'), findsOneWidget);
-    await tester.tap(find.byType(M2Input).first);
+    await tester.tap(find.byType(AndroidInput).first);
     await tester.pump();
     tester.testTextInput.enterText('Lin');
     await tester.pump();
@@ -243,7 +249,7 @@ void main() {
   testWidgets('品牌弹层：从抽屉返回目标，确认后才更新页面', (tester) async {
     await webPreview(tester, 'm2Overlays');
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(M2Button));
+    await tester.tap(find.byType(AndroidButton));
     await tester.pumpAndSettle();
     await tester.tap(label('Work').first);
     await tester.pumpAndSettle();
