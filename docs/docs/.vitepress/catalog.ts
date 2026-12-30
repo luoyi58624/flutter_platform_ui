@@ -354,6 +354,16 @@ export const ios: Section[] = [
         keywords: 'CupertinoModalPopupRoute CupertinoDialogAction CupertinoAlertDialog CupertinoPopupSurface 模态弹层 自定义对话框 多选项',
       },
       {
+        text: 'CupertinoProgressView 任务进度', link: '/ios_ui/progress',
+        description: '条形缓冲、环形计数和不确定进度。',
+        keywords: '进度条 进度环 下载 缓冲 circular',
+      },
+      {
+        text: 'CupertinoBanner 通知与空状态', link: '/ios_ui/feedback',
+        description: '归档、上滑关闭、撤销以及不拦截点击的底部提示。',
+        keywords: 'CupertinoLabel CupertinoContentUnavailableView CupertinoToast 标签 空白页 搜索无结果 提示 反馈 横幅',
+      },
+      {
         text: 'CupertinoActionSheet 操作菜单', link: '/ios_ui/action_sheet',
         description: '从底部选择操作，区分置顶、移除与取消。',
         keywords: 'CupertinoActionSheetAction 操作表 action sheet 弹层 危险操作 取消',

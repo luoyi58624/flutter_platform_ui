@@ -12,6 +12,9 @@
 
 | 组件 | 用途 |
 | --- | --- |
+| [`CupertinoProgressView`](../../docs/docs/ios_ui/progress.md) | 已知与未知进度、缓冲、环形读数 |
+| [`CupertinoLabel`、`CupertinoContentUnavailableView`](../../docs/docs/ios_ui/feedback.md) | 图文标签、可恢复的空状态和无搜索结果 |
+| [`CupertinoBanner`、`CupertinoToast`](../../docs/docs/ios_ui/feedback.md) | 带命令的应用内通知和轻提示 |
 | [`CupertinoDialogRoute`、`CupertinoModalPopupRoute`、`CupertinoDialogAction`](../../docs/docs/ios_ui/popup_route.md) | 类型化模态结果、自定义操作、键盘与安全区避让 |
 | [`CupertinoMenuButton`、`CupertinoMenuAnchor`、`CupertinoMenuItem`](../../docs/docs/ios_ui/menu.md) | 锚定命令、分组、快捷键和多级菜单 |
 | [`CupertinoPopover`、`CupertinoPopupSurface`、`CupertinoTooltip`](../../docs/docs/ios_ui/menu.md) | 气泡面板、弹出材质与长按提示 |

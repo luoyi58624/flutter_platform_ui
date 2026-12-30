@@ -8,6 +8,7 @@ export 'package:core_widgets/base_widgets.dart'
         ButtonThemeData,
         FormRule,
         InputState,
+        NoticeController,
         PickerOption,
         RangeFormRule,
         RequiredFormRule;
@@ -35,6 +36,7 @@ export 'src/calendar.dart' show CupertinoCalendar;
 export 'src/choice.dart'
     show CupertinoCheckbox, CupertinoCheckboxGroup, CupertinoChoice, CupertinoRadio, CupertinoRadioGroup;
 export 'src/components.dart' show CupertinoComponents, CupertinoVersion;
+export 'src/content.dart' show CupertinoLabel, CupertinoLabelStyle, CupertinoContentUnavailableView;
 export 'src/context_menu.dart' show CupertinoContextMenu, CupertinoContextMenuAction;
 export 'src/expansion_tile.dart' show CupertinoExpansionTile, CupertinoExpansionTileController;
 export 'src/form.dart'
@@ -42,6 +44,7 @@ export 'src/form.dart'
 export 'src/list_section.dart' show CupertinoListSection, CupertinoListTile, CupertinoListTileChevron;
 export 'src/menu.dart' show CupertinoMenuAnchor, CupertinoMenuButton, CupertinoMenuItem;
 export 'src/navigation_bar.dart' show CupertinoNavigationBar, CupertinoNavigationBarBackButton;
+export 'src/notice.dart' show CupertinoBanner, CupertinoToast;
 export 'src/page_route.dart'
     show CupertinoFullscreenDialogTransition, CupertinoPage, CupertinoPageRoute, CupertinoPageTransition;
 export 'src/page_scaffold.dart' show CupertinoPageScaffold;
@@ -59,6 +62,7 @@ export 'src/picker.dart'
 export 'src/picker_field.dart' show CupertinoDatePickerField, CupertinoPickerField, CupertinoTimePickerField;
 export 'src/popover.dart' show CupertinoPopover, CupertinoPopupSurface, CupertinoTooltip;
 export 'src/popup_route.dart' show CupertinoDialogRoute, CupertinoModalPopupRoute;
+export 'src/progress.dart' show CupertinoProgressView;
 export 'src/scroll_view.dart' show CupertinoScrollView, CupertinoSliverNavigationBar;
 export 'src/scrollbar.dart' show CupertinoScrollbar;
 export 'src/segmented_control.dart' show CupertinoSegmentedControl;
