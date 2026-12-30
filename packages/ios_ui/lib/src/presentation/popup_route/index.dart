@@ -2,7 +2,7 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/services.dart' show KeyRepeatEvent, LogicalKeyboardKey;
 
-import '../../app/index.dart';
+import '../../components/skin/index.dart';
 
 /// 居中的自定义弹窗路由。可直接 push 或通过 [show] 保留发起位置的主题与阅读方向。
 ///
@@ -37,7 +37,7 @@ class CupertinoDialogRoute<T> extends _PopupRoute<T> {
     RouteSettings? settings,
   }) {
     final nav = Navigator.of(context, rootNavigator: useRootNavigator);
-    final modern = CupertinoComponents.of(context).version == .ios26;
+    final skin = ControlSkin.of(context);
     return nav.push<T>(
       CupertinoDialogRoute<T>(
         builder: builder,
@@ -45,7 +45,7 @@ class CupertinoDialogRoute<T> extends _PopupRoute<T> {
         barrierLabel: barrierLabel,
         barrierColor: barrierColor,
         insetPadding: insetPadding,
-        maxWidth: maxWidth ?? (modern ? 300 : 270),
+        maxWidth: maxWidth ?? skin.dialogWidth,
         requestFocus: requestFocus,
         settings: settings,
         reduceMotion: MediaQuery.disableAnimationsOf(context),
@@ -214,11 +214,11 @@ abstract class _PopupRoute<T> extends PopupRoute<T> {
         child: panel,
       );
     }
-    final modern = CupertinoComponents.of(context).version == .ios26;
+    final skin = ControlSkin.of(context);
     return FadeTransition(
       opacity: progress,
       child: ScaleTransition(
-        scale: progress.drive(Tween<double>(begin: modern ? .88 : 1.08, end: 1)),
+        scale: progress.drive(Tween<double>(begin: skin.dialogScale, end: 1)),
         child: panel,
       ),
     );

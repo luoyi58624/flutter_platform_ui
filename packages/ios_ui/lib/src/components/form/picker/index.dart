@@ -11,6 +11,7 @@ import 'package:core_widgets/widgets.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 
 import '../../../app/index.dart';
+import '../../skin/index.dart';
 
 part 'date_picker.dart';
 part 'multi_picker.dart';
@@ -127,9 +128,9 @@ class CupertinoPickerDefaultSelectionOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final modern = CupertinoComponents.of(context).version == .ios26;
+    final skin = ControlSkin.of(context);
     final vars = Div.of(context);
-    final radius = Radius.circular(modern ? 999 : 9);
+    final radius = Radius.circular(skin.pickerRadius);
     final rtl = Directionality.of(context) == .rtl;
     return Div(
       style: .new(

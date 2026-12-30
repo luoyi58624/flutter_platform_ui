@@ -5,6 +5,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
 import '../../app/index.dart';
+import 'index.dart';
 
 /// 按钮与可拖动滑钮共用的玻璃材质。按需加载，每个控件独立释放着色器。
 mixin GlassSurface<T extends StatefulWidget> on State<T> {
@@ -54,7 +55,7 @@ mixin GlassSurface<T extends StatefulWidget> on State<T> {
   Future<void> _prepareLens() async {
     if (_requestedLens || !ui.ImageFilter.isShaderFilterSupported || !needsLens) return;
     final preset = ComponentProvider.maybeOf(context);
-    if (preset is! CupertinoComponents || preset.version != .ios26 || MediaQuery.highContrastOf(context)) return;
+    if (preset is! CupertinoComponents || !ControlSkin.forVersion(preset.version).canUseGlass(context)) return;
     _requestedLens = true;
     final program = await _GlassLens.program;
     if (!mounted || program == null) return;

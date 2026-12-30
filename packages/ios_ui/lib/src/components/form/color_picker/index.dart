@@ -8,7 +8,7 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart'
     show FilteringTextInputFormatter, LengthLimitingTextInputFormatter, LogicalKeyboardKey;
 
-import '../../../app/index.dart';
+import '../../skin/index.dart';
 import '../segmented_control/index.dart';
 import '../slider/index.dart';
 import '../text_field/index.dart';

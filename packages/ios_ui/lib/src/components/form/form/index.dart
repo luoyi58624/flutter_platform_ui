@@ -6,6 +6,7 @@ import 'package:flutter/services.dart' show TextInputConfiguration, TextInputFor
 
 import '../../../app/index.dart';
 import '../../data/list_section/index.dart';
+import '../../skin/index.dart';
 import '../text_field/index.dart';
 
 /// iOS 表单。复用基础表单的字段注册、输入法提交、首错定位和模型重置。
@@ -104,7 +105,7 @@ class CupertinoFormRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final modern = CupertinoComponents.of(context).version == .ios26;
+    final skin = ControlSkin.of(context);
     final scale = MediaQuery.textScalerOf(context).scale(17);
     final label = prefix;
     return FormItem(
@@ -113,7 +114,7 @@ class CupertinoFormRow extends StatelessWidget {
       growForError: true,
       style: Style(
         padding: const .symmetric(horizontal: 16, vertical: 6),
-        minHeight: modern ? 52 : 46,
+        minHeight: skin.formRowHeight,
         fontSize: 17,
       ).merge(style),
       errorStyle: .new(color: CupertinoColors.systemRed.resolveFrom(context), fontSize: 13),

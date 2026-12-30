@@ -1,7 +1,7 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 
-import '../../../app/index.dart';
+import '../../skin/index.dart';
 
 /// 任务进度。条形按阅读方向填充，环形按顺时针填充；传 null 表示没有可用的完成量。
 class CupertinoProgressView extends StatelessWidget {
@@ -63,7 +63,7 @@ class CupertinoProgressView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final modern = CupertinoComponents.of(context).version == .ios26;
+    final skin = ControlSkin.of(context);
     final vars = Div.of(context);
     final contrast = MediaQuery.highContrastOf(context);
     final tint = tintColor ?? vars.primary;
@@ -94,7 +94,7 @@ class CupertinoProgressView extends StatelessWidget {
               reverse: Directionality.of(context) == .rtl,
               duration: duration,
               motion: .bounce,
-              style: .new(height: thickness ?? (modern ? 6 : 4), borderRadius: .circular(999)),
+              style: .new(height: thickness ?? skin.trackThickness, borderRadius: .circular(999)),
             )
           : Progress.circle(
               value: valid,

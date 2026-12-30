@@ -2,6 +2,7 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 
 import '../../../app/index.dart';
+import '../../skin/index.dart';
 
 /// 图文标签的布局。仅图标模式仍保留文字的读屏名称。
 enum CupertinoLabelStyle { titleAndIcon, titleOnly, iconOnly }
@@ -102,7 +103,7 @@ class CupertinoContentUnavailableView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final modern = CupertinoComponents.of(context).version == .ios26;
+    final skin = ControlSkin.of(context);
     final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
     final detail =
         description ??
@@ -119,13 +120,13 @@ class CupertinoContentUnavailableView extends StatelessWidget {
           if (image != null)
             ExcludeSemantics(
               child: Div(
-                style: .new(iconColor: secondary, iconSize: modern ? 56 : 50, padding: const .only(bottom: 14)),
+                style: .new(iconColor: secondary, iconSize: skin.emptyIconSize, padding: const .only(bottom: 14)),
                 child: image,
               ),
             ),
           Div(
             semantics: const .new(header: true),
-            style: .new(fontSize: modern ? 23 : 21, fontWeight: .w700, textAlign: .center),
+            style: .new(fontSize: skin.emptyTitleSize, fontWeight: .w700, textAlign: .center),
             child: title,
           ),
           if (detail != null)

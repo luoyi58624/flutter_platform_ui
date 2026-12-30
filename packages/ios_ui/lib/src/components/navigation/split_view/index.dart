@@ -4,12 +4,12 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/widgets.dart' show ModelValue, ModelValueMixin;
 
-import '../../../app/index.dart';
 import '../../../presentation/page_route/index.dart';
 import '../../basic/accessories/index.dart';
 import '../../data/list_section/index.dart';
 import '../../layout/page_scaffold/index.dart';
 import '../../layout/scroll_view/index.dart';
+import '../../skin/index.dart';
 import '../navigation_bar/index.dart';
 
 /// 侧边栏中的一个目标。用 [value] 表示身份，不依赖顺序或翻译后的名称。
@@ -122,7 +122,7 @@ class _SidebarState<T extends Object> extends State<CupertinoSidebar<T>> {
 
   @override
   Widget build(BuildContext context) {
-    final modern = CupertinoComponents.of(context).version == .ios26;
+    final skin = ControlSkin.of(context);
     final vars = Div.of(context);
     final contrast = MediaQuery.maybeHighContrastOf(context) == true;
     final tint = vars.primary;
@@ -157,7 +157,7 @@ class _SidebarState<T extends Object> extends State<CupertinoSidebar<T>> {
                   showChevron: widget.showChevron && !item.disabled,
                   onTap: (_) => widget.onSelected(item.value),
                   style: .new(
-                    borderRadius: .circular(modern ? 24 : 10),
+                    borderRadius: .circular(skin.sidebarRadius),
                     iconColor: tint,
                     padding: .symmetric(horizontal: 14, vertical: item.subtitle == null ? 0 : 8),
                     onSelected: .new(

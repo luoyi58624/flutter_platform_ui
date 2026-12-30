@@ -6,6 +6,7 @@ import 'package:core_widgets/style.dart' show Style;
 
 import '../../../app/index.dart';
 import '../../navigation/navigation_bar/index.dart';
+import '../../skin/index.dart';
 import '../scrollbar/index.dart';
 import '../sliver_refresh/index.dart';
 
@@ -191,11 +192,11 @@ class CupertinoSliverNavigationBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final modern = CupertinoComponents.of(context).version == .ios26;
+    final skin = ControlSkin.of(context);
     final safe = ignoreStatusBar ? 0.0 : MediaQuery.paddingOf(context).top;
     return SliverPersistentHeader(
       pinned: pinned,
-      delegate: _PinnedHeader(this, (modern ? 56 : 44) + safe, _LargeTitle.extentOf(context)),
+      delegate: _PinnedHeader(this, skin.navigationHeight + safe, _LargeTitle.extentOf(context)),
     );
   }
 }

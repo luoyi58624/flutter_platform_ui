@@ -182,7 +182,7 @@ class _PlaneState extends State<_ColorPlane> {
           style: .new(
             width: '100%',
             aspectRatio: 1.55,
-            borderRadius: .circular(CupertinoComponents.of(context).version == .ios26 ? 16 : 9),
+            borderRadius: .circular(ControlSkin.of(context).spectrumRadius),
             clipBehavior: .antiAlias,
             cursor: widget.disabled ? SystemMouseCursors.basic : SystemMouseCursors.precise,
             onFocusVisible: .new(outline: .new(outlineWidth: 2, outlineColor: vars.primary)),

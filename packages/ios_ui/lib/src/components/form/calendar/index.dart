@@ -6,8 +6,8 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart' show Style;
 import 'package:core_widgets/widgets.dart' show ModelValue, ModelValueMixin;
 
-import '../../../app/index.dart';
 import '../../basic/button/index.dart';
+import '../../skin/index.dart';
 
 /// 可横滑翻月、切换年份网格和用键盘选日的内嵌月历。浏览月份不会修改已选日期。
 class CupertinoCalendar extends ModelValue<DateTime> {
@@ -87,14 +87,14 @@ class _CalendarState extends State<CupertinoCalendar>
 
   @override
   Widget build(BuildContext context) {
-    final modern = CupertinoComponents.of(context).version == .ios26;
+    final skin = ControlSkin.of(context);
     final date = DatePicker(min: widget.minimumDate, max: widget.maximumDate).resolve(value);
     final row = math.max(41.0, MediaQuery.textScalerOf(context).scale(17) * 1.6);
     return Div(
       style: Style(
         height: 86 + 6 * row,
         padding: const .symmetric(horizontal: 6, vertical: 4),
-        borderRadius: .circular(modern ? 24 : 13),
+        borderRadius: .circular(skin.calendarRadius),
         bgColor: Div.of(context).bgColor,
         opacity: widget.disabled ? .45 : 1,
       ).merge(widget.style),

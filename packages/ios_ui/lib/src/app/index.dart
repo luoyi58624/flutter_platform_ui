@@ -9,6 +9,11 @@ export 'app.dart' show CupertinoApp, CupertinoScrollBehavior;
 export 'theme.dart'
     show CupertinoColors, CupertinoDynamicColor, CupertinoTextThemeData, CupertinoTheme, CupertinoThemeData;
 
+part 'ios18.dart';
+part 'ios26.dart';
+
+typedef _Palette = ({Color primary, Color darkPrimary, double buttonRadius});
+
 /// iOS 组件的设计版本，和运行设备的系统版本无关。
 enum CupertinoVersion {
   /// 经典圆角与按压淡化。
@@ -39,7 +44,10 @@ class CupertinoComponents extends Components {
 
   @override
   Style get style {
-    final modern = version == .ios26;
+    final palette = switch (version) {
+      .ios18 => _ios18,
+      .ios26 => _ios26,
+    };
     return super.style.merge(
       Style(
         vars: {
@@ -47,11 +55,11 @@ class CupertinoComponents extends Components {
           Tokens.cardColor: const Color(0xfff2f2f7),
           Tokens.textColor: const Color(0xff000000),
           Tokens.iconColor: const Color(0xff000000),
-          ThemeType.primary: Color(modern ? 0xff0088ff : 0xff007aff),
+          ThemeType.primary: palette.primary,
           Tokens.button: ButtonThemeData(
             height: 44,
             blockHeight: 50,
-            rounded: modern ? 999 : 12,
+            rounded: palette.buttonRadius,
             fontSize: 17,
             iconSize: 20,
             // 按钮主题逐字段合并，不能沿用外层品牌的底色和描边。
@@ -65,7 +73,7 @@ class CupertinoComponents extends Components {
             Tokens.cardColor: const Color(0xff1c1c1e),
             Tokens.textColor: const Color(0xffffffff),
             Tokens.iconColor: const Color(0xffffffff),
-            ThemeType.primary: Color(modern ? 0xff0091ff : 0xff0a84ff),
+            ThemeType.primary: palette.darkPrimary,
           },
         ),
       ),

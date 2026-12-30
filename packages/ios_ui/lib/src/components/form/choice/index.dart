@@ -4,7 +4,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:core_widgets/widgets.dart' show ModelValue, ModelValueMixin;
 
-import '../../../app/index.dart';
+import '../../skin/index.dart';
 
 /// 单选和多选共用的选项。业务值不依赖显示文案。
 @immutable
@@ -304,7 +304,7 @@ class _ChoiceBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final vars = Div.of(context);
-    final modern = CupertinoComponents.of(context).version == .ios26;
+    final skin = ControlSkin.of(context);
     final ink = vars.textColor;
     final contrast = MediaQuery.highContrastOf(context);
     final marker = TweenAnimationBuilder<double>(
@@ -317,7 +317,7 @@ class _ChoiceBody extends StatelessWidget {
           t,
           radio,
           checked == null,
-          modern,
+          skin.checkboxRadius,
           activeColor ?? vars.primary,
           ink.withValues(alpha: contrast ? .85 : .31),
         ),
@@ -349,24 +349,16 @@ class _ChoiceBody extends StatelessWidget {
 }
 
 class _Mark extends CustomPainter {
-  const _Mark(this.t, this.radio, this.mixed, this.modern, this.color, this.edge);
+  const _Mark(this.t, this.radio, this.mixed, this.cornerRadius, this.color, this.edge);
   final double t;
-  final bool radio, mixed, modern;
+  final bool radio, mixed;
+  final double cornerRadius;
   final Color color, edge;
 
   @override
   void paint(Canvas canvas, Size size) {
     final r = size.shortestSide / 2;
-    final outline = RRect.fromRectAndRadius(
-      (Offset.zero & size).deflate(.9),
-      .circular(
-        radio
-            ? r
-            : modern
-            ? 8
-            : 5,
-      ),
-    );
+    final outline = RRect.fromRectAndRadius((Offset.zero & size).deflate(.9), .circular(radio ? r : cornerRadius));
     final ink = Paint()..isAntiAlias = true;
     if (t < 1) {
       ink
@@ -409,5 +401,5 @@ class _Mark extends CustomPainter {
       radio != oldDelegate.radio ||
       color != oldDelegate.color ||
       edge != oldDelegate.edge ||
-      modern != oldDelegate.modern;
+      cornerRadius != oldDelegate.cornerRadius;
 }

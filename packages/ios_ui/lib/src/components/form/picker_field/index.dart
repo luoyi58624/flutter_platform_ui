@@ -4,9 +4,9 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart' show Style;
 
-import '../../../app/index.dart';
 import '../../../presentation/sheet/index.dart';
 import '../../basic/button/index.dart';
+import '../../skin/index.dart';
 import '../calendar/index.dart';
 import '../color_picker/index.dart';
 import '../picker/index.dart';
@@ -268,14 +268,14 @@ mixin _SheetField<T extends Object> on PickerField<T> {
 
   @override
   Widget buildTrigger(BuildContext context, PickerFieldState<T> state) {
-    final modern = CupertinoComponents.of(context).version == .ios26;
+    final skin = ControlSkin.of(context);
     final vars = Div.of(context);
     return state.buildTrigger(
       context,
       style: Style(
         minHeight: 42,
         padding: const .symmetric(horizontal: 13, vertical: 7),
-        borderRadius: .circular(modern ? 22 : 9),
+        borderRadius: .circular(skin.fieldRadius),
         bgColor: vars.textColor.withValues(alpha: .065),
         fontSize: 17,
         color: state.value == null ? vars.textColor.withValues(alpha: .6) : vars.primary,
