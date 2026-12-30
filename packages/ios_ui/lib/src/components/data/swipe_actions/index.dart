@@ -2,11 +2,16 @@ import 'dart:math' as math;
 
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/services.dart' show HapticFeedback, LogicalKeyboardKey;
 
 import '../../../app/index.dart';
 import '../../skin/glass.dart';
+import '../../skin/index.dart';
+
+part 'ios18.dart';
+part 'ios26.dart';
 
 /// 露出操作的逻辑边缘，随阅读方向翻转。
 enum CupertinoSwipeSide { leading, trailing }
@@ -100,6 +105,8 @@ class CupertinoSwipeActions extends StatefulWidget {
   @override
   State<CupertinoSwipeActions> createState() => _SwipeState();
 }
+
+typedef _ActionSkin = ({EdgeInsets? margin, BorderRadius? radius, List<BoxShadow>? shadow, Style pressed});
 
 class _SwipeState extends State<CupertinoSwipeActions> with SingleTickerProviderStateMixin {
   // 用菜单宽度为单位，正数表示 leading，尺寸改变后仍能对齐停靠位置。
@@ -244,7 +251,7 @@ class _SwipeState extends State<CupertinoSwipeActions> with SingleTickerProvider
   Widget build(BuildContext context) {
     final rtl = Directionality.of(context) == .rtl;
     final sign = rtl ? -1.0 : 1.0;
-    final modern = CupertinoComponents.of(context).version == .ios26;
+    final skin = ControlSkin.of(context);
     final active = !widget.disabled && (widget.leading.isNotEmpty || widget.trailing.isNotEmpty);
     final customActions = <CustomSemanticsAction, VoidCallback>{
       if (active)
@@ -346,7 +353,7 @@ class _SwipeState extends State<CupertinoSwipeActions> with SingleTickerProvider
                                 crossAxisAlignment: .stretch,
                                 children: [
                                   for (final item in (_armed ? _items(side).take(1) : _items(side)))
-                                    Expanded(child: _button(context, item, modern)),
+                                    Expanded(child: _button(context, item, skin)),
                                 ],
                               ),
                             ),
@@ -363,7 +370,7 @@ class _SwipeState extends State<CupertinoSwipeActions> with SingleTickerProvider
     );
   }
 
-  Widget _button(BuildContext context, CupertinoSwipeAction item, bool modern) {
+  Widget _button(BuildContext context, CupertinoSwipeAction item, ControlSkin skin) {
     final enabled = item.onPressed != null;
     final autofocus =
         _returnFocus != null &&
@@ -371,7 +378,7 @@ class _SwipeState extends State<CupertinoSwipeActions> with SingleTickerProvider
         _items(_target!).where((i) => i.onPressed != null).firstOrNull == item;
     final vars = Div.of(context);
     final color = item.color ?? (item.isDestructive ? CupertinoColors.systemRed.resolveFrom(context) : vars.primary);
-    final glass = modern && !MediaQuery.highContrastOf(context);
+    final appearance = skin.liquid ? _ios26(vars, glass: skin.canUseGlass(context)) : _ios18;
     final foreground = color.computeLuminance() > .48 ? const Color(0xff111111) : const Color(0xffffffff);
     void press() => _activate(item);
     return TouchAction(
@@ -394,8 +401,8 @@ class _SwipeState extends State<CupertinoSwipeActions> with SingleTickerProvider
                 onTap: (_) => press(),
               ),
         style: .new(
-          margin: modern ? const .symmetric(horizontal: 3, vertical: 4) : null,
-          borderRadius: modern ? .circular(999) : null,
+          margin: appearance.margin,
+          borderRadius: appearance.radius,
           bgColor: color,
           color: foreground,
           iconColor: foreground,
@@ -406,8 +413,8 @@ class _SwipeState extends State<CupertinoSwipeActions> with SingleTickerProvider
           clipBehavior: .antiAlias,
           onDisabled: const .new(opacity: .4),
           cursor: enabled ? SystemMouseCursors.click : null,
-          boxShadow: glass ? GlassSurface.reflections : null,
-          onTap: .new(opacity: .78, gradient: glass ? GlassSurface.glow(.topCenter, dark: vars.isDark) : null),
+          boxShadow: appearance.shadow,
+          onTap: appearance.pressed,
           onFocusVisible: .new(outline: .new(outlineColor: foreground, outlineWidth: 2, outlineOffset: -3)),
         ),
         child: ExcludeSemantics(

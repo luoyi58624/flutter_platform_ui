@@ -2,9 +2,12 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
-import '../../../app/index.dart';
 import '../../../menus/menu/index.dart';
 import '../../skin/glass.dart';
+import '../../skin/index.dart';
+
+part 'ios18.dart';
+part 'ios26.dart';
 
 /// 追加当前选区的编辑命令。异步操作返回后可检查 selection.isActive 再更新界面。
 typedef CupertinoSelectionActionsBuilder = Iterable<CupertinoMenuItem> Function(
@@ -74,14 +77,18 @@ class CupertinoTextSelectionToolbar extends StatefulWidget {
   State<CupertinoTextSelectionToolbar> createState() => _ToolbarState();
 }
 
+typedef _ToolbarSkin = ({double radius, double inset, double actionRadius, Filter filter});
+typedef _LensSkin = ({double width, Style? reflection});
+
 class _ToolbarState extends State<CupertinoTextSelectionToolbar> with GlassSurface {
   @override
   bool get needsLens => true;
 
   @override
   Widget build(BuildContext context) {
-    final modern = CupertinoComponents.of(context).version == .ios26;
+    final skin = ControlSkin.of(context);
     final contrast = MediaQuery.maybeHighContrastOf(context) == true;
+    final appearance = skin.liquid ? _ios26 : _ios18;
     final menu = CupertinoMenuPanel.styleOf(context);
     final panel = menu.style!;
     final ink = Div.of(context).textColor;
@@ -96,14 +103,10 @@ class _ToolbarState extends State<CupertinoTextSelectionToolbar> with GlassSurfa
         matchTextDirection: true,
       ),
       style: Style(
-        borderRadius: .circular(modern ? 24 : 12),
-        padding: .all(modern ? 3 : 0),
+        borderRadius: .circular(appearance.radius),
+        padding: .all(appearance.inset),
         bgColor: panel.bgColor,
-        backdropFilter: contrast
-            ? const .new(blur: 0)
-            : modern
-            ? glassFilter
-            : GlassSurface.fallback,
+        backdropFilter: contrast ? const .new(blur: 0) : appearance.filter,
         boxShadow: panel.boxShadow,
         color: ink,
         onDark: .new(color: ink, bgColor: panel.bgColor),
@@ -112,7 +115,7 @@ class _ToolbarState extends State<CupertinoTextSelectionToolbar> with GlassSurfa
         color: ink,
         fontSize: 15,
         fontWeight: .w500,
-        borderRadius: .circular(modern ? 21 : 5),
+        borderRadius: .circular(appearance.actionRadius),
         onTap: .new(bgColor: ink.withValues(alpha: .12)),
       ).merge(widget.actionStyle),
     );
@@ -157,18 +160,13 @@ class CupertinoMagnifier extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final modern = CupertinoComponents.of(context).version == .ios26;
+    final skin = ControlSkin.of(context);
     final contrast = MediaQuery.maybeHighContrastOf(context) == true;
     final tint = Div.of(context).primary;
+    final appearance = skin.liquid ? _lens26 : _lens18;
+    final reflection = contrast ? null : appearance.reflection;
     final shape = StadiumBorder(
-      side: .new(
-        color: tint,
-        width: contrast
-            ? 3
-            : modern
-            ? 1.5
-            : 2,
-      ),
+      side: .new(color: tint, width: contrast ? 3 : appearance.width),
     );
     return IgnorePointer(
       child: RawMagnifier(
@@ -181,12 +179,7 @@ class CupertinoMagnifier extends StatelessWidget {
           shape: shape,
           shadows: const [.new(color: .new(0x24001133), blurRadius: 11, offset: .new(0, 3), blurStyle: .outer)],
         ),
-        child: modern && !contrast
-            ? Div(
-                style: const .new(borderRadius: .all(.circular(999)), boxShadow: GlassSurface.reflections),
-                child: child,
-              )
-            : child,
+        child: reflection == null ? child : Div(style: reflection, child: child),
       ),
     );
   }

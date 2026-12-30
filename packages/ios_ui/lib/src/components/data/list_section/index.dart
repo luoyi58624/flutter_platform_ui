@@ -4,8 +4,17 @@ import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
-import '../../../app/index.dart';
 import '../../basic/accessories/index.dart';
+import '../../skin/index.dart';
+
+part 'ios18.dart';
+part 'ios26.dart';
+
+typedef _ListSkin = ({double titleSize, FontWeight titleWeight, bool secondaryTitle, double radius, double rowHeight});
+
+extension on ControlSkin {
+  _ListSkin get _list => liquid ? _ios26 : _ios18;
+}
 
 /// 设置列表的一组行，支持标题、说明和随阅读方向缩进的分隔线。
 ///
@@ -49,7 +58,7 @@ class CupertinoListSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final modern = CupertinoComponents.of(context).version == .ios26;
+    final appearance = ControlSkin.of(context)._list;
     final vars = Div.of(context);
     final contrast = MediaQuery.highContrastOf(context);
     final ink = vars.textColor;
@@ -68,9 +77,9 @@ class CupertinoListSection extends StatelessWidget {
               semantics: const .new(header: true),
               style: .new(
                 padding: const .fromLTRB(16, 8, 16, 6),
-                fontSize: modern ? 15 : 13,
-                fontWeight: modern ? .w600 : .w400,
-                color: modern ? ink : detail,
+                fontSize: appearance.titleSize,
+                fontWeight: appearance.titleWeight,
+                color: appearance.secondaryTitle ? detail : ink,
               ),
               child: header,
             ),
@@ -78,7 +87,7 @@ class CupertinoListSection extends StatelessWidget {
             style: Style(
               bgColor: card,
               vars: {Tokens.currentBgColor: card},
-              borderRadius: _inset ? .circular(modern ? 22 : 11) : null,
+              borderRadius: _inset ? .circular(appearance.radius) : null,
               clipBehavior: .antiAlias,
             ).merge(style),
             child: ListGroup(
@@ -144,7 +153,7 @@ class CupertinoListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final modern = CupertinoComponents.of(context).version == .ios26;
+    final appearance = ControlSkin.of(context)._list;
     final vars = Div.of(context);
     final ink = vars.textColor;
     final detail = ink.withValues(alpha: MediaQuery.highContrastOf(context) ? .85 : .58);
@@ -155,7 +164,7 @@ class CupertinoListTile extends StatelessWidget {
       onTap: onTap,
       spacing: 10,
       style: Style(
-        minHeight: modern ? 50 : 44,
+        minHeight: appearance.rowHeight,
         padding: .symmetric(horizontal: 16, vertical: subtitle == null ? 0 : 8),
         fontSize: 17,
         iconSize: 20,

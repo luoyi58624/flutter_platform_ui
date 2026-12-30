@@ -8,6 +8,24 @@ import 'package:core_widgets/style.dart';
 import '../../../app/index.dart';
 import '../../basic/button/index.dart';
 import '../../skin/glass.dart';
+import '../../skin/index.dart';
+
+part 'ios18.dart';
+part 'ios26.dart';
+
+typedef _NoticeSkin = ({
+  double bannerOpacity,
+  double bannerRadius,
+  List<BoxShadow> bannerShadow,
+  double toastRadius,
+  Filter? toastFilter,
+});
+
+const _shadow = <BoxShadow>[.new(color: .new(0x24000000), blurRadius: 14, offset: .new(0, 4))];
+
+extension on ControlSkin {
+  _NoticeSkin get _notice => liquid ? _ios26 : _ios18;
+}
 
 /// 应用内非模态通知。可以放进页面，也能通过 [show] 从顶部滑入，向上扫走。
 ///
@@ -107,7 +125,7 @@ class CupertinoBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final modern = CupertinoComponents.of(context).version == .ios26;
+    final appearance = ControlSkin.of(context)._notice;
     final vars = Div.of(context);
     final high = MediaQuery.highContrastOf(context);
     final surface = Color(vars.isDark ? 0xff303033 : 0xfff8f8fb);
@@ -119,15 +137,13 @@ class CupertinoBanner extends StatelessWidget {
         maxWidth: 480,
         minHeight: 60,
         padding: const .fromLTRB(16, 10, 8, 10),
-        bgColor: high ? surface : surface.withValues(alpha: modern ? .8 : .96),
+        bgColor: high ? surface : surface.withValues(alpha: appearance.bannerOpacity),
         color: vars.textColor,
         iconColor: vars.primary,
         iconSize: 28,
         backdropFilter: high ? null : GlassSurface.fallback,
-        borderRadius: .circular(modern ? 28 : 16),
-        boxShadow: modern && !high
-            ? GlassSurface.reflections
-            : const [.new(color: .new(0x24000000), blurRadius: 14, offset: .new(0, 4))],
+        borderRadius: .circular(appearance.bannerRadius),
+        boxShadow: high ? _shadow : appearance.bannerShadow,
       ).merge(style),
       child: Row(
         spacing: 8,
@@ -308,7 +324,7 @@ class CupertinoToast extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final vars = Div.of(context);
-    final modern = CupertinoComponents.of(context).version == .ios26;
+    final appearance = ControlSkin.of(context)._notice;
     final high = MediaQuery.highContrastOf(context);
     return Div(
       semantics: const .new(container: true, properties: .new(liveRegion: true)),
@@ -322,8 +338,8 @@ class CupertinoToast extends StatelessWidget {
         iconSize: 19,
         fontWeight: .w500,
         fontSize: 15,
-        backdropFilter: modern && !high ? GlassSurface.fallback : null,
-        borderRadius: .circular(modern ? 24 : 12),
+        backdropFilter: high ? null : appearance.toastFilter,
+        borderRadius: .circular(appearance.toastRadius),
       ),
       child: Row(
         mainAxisSize: .min,

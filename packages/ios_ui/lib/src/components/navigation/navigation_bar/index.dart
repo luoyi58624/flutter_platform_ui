@@ -8,6 +8,12 @@ import '../../../app/index.dart';
 import '../../../presentation/page_route/index.dart';
 import '../../basic/button/index.dart';
 import '../../skin/glass.dart';
+import '../../skin/index.dart';
+
+part 'ios18.dart';
+part 'ios26.dart';
+
+typedef _BarSkin = ({double inset, Border? edge, Style? resting, Style? scrolled});
 
 /// 单行 iOS 导航栏。放在基础 Scaffold.appBar 时，由 [AppBar] 处理状态栏和路由返回。
 class CupertinoNavigationBar extends StatelessWidget {
@@ -47,7 +53,7 @@ class CupertinoNavigationBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final modern = CupertinoComponents.of(context).version == .ios26;
+    final skin = ControlSkin.of(context);
     final vars = Div.of(context);
     final contrast = MediaQuery.highContrastOf(context);
     final theme = CupertinoTheme.of(context);
@@ -63,25 +69,22 @@ class CupertinoNavigationBar extends StatelessWidget {
       bgColor: contrast ? surface : surface.withValues(alpha: .86),
       backdropFilter: contrast ? null : GlassSurface.fallback,
     );
+    final appearance = skin.liquid
+        ? _ios26(under, contrast: contrast, tinted: theme.barBackgroundColor != null)
+        : _ios18(vars.textColor, under);
     // NavigationToolbar 把前置槽强制拉到整栏高度，让槽位居中而不拉长玻璃按钮。
     Widget leadingSlot(Widget child) => Center(widthFactor: 1, child: child);
     return AppBar(
       ignoreStatusBar: ignoreStatusBar,
-      style:
-          Style(
-                height: modern ? 56 : 44,
-                padding: .symmetric(horizontal: modern ? 8 : 4),
-                color: vars.textColor,
-                fontSize: 17,
-                fontWeight: .w600,
-                border: modern
-                    ? null
-                    : .only(borderBottom: .new(borderColor: vars.textColor.withValues(alpha: .23), borderWidth: .5)),
-              )
-              .merge(theme.textTheme.navTitleTextStyle)
-              .merge(modern && !contrast && theme.barBackgroundColor == null ? null : under)
-              .merge(style),
-      scrolledUnderStyle: modern && !contrast ? under.merge(style) : null,
+      style: Style(
+        height: skin.navigationHeight,
+        padding: .symmetric(horizontal: appearance.inset),
+        color: vars.textColor,
+        fontSize: 17,
+        fontWeight: .w600,
+        border: appearance.edge,
+      ).merge(theme.textTheme.navTitleTextStyle).merge(appearance.resting).merge(style),
+      scrolledUnderStyle: appearance.scrolled?.merge(style),
       child: AppBar.buildToolbar(
         context,
         leading: leading == null ? null : leadingSlot(leading!),

@@ -2,11 +2,15 @@ import 'dart:math' as math;
 
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 import 'package:core_widgets/widgets.dart' show PageDriver, PageView;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 
-import '../../../app/index.dart';
 import '../../skin/glass.dart';
+import '../../skin/index.dart';
+
+part 'ios18.dart';
+part 'ios26.dart';
 
 /// 分页指示器的底板何时可见。高对比度下使用实色。
 enum CupertinoPageControlBackgroundStyle {
@@ -203,6 +207,8 @@ class CupertinoPageControl extends StatefulWidget {
   State<CupertinoPageControl> createState() => _ControlState();
 }
 
+typedef _PageSkin = ({double stretch, Filter? filter, Gradient? gradient, List<BoxShadow>? shadow});
+
 class _ControlState extends State<CupertinoPageControl> with GlassSurface {
   final _area = GlobalKey();
   double? _preview;
@@ -263,7 +269,7 @@ class _ControlState extends State<CupertinoPageControl> with GlassSurface {
   @override
   Widget build(BuildContext context) {
     if (_end < 0 || (_end == 0 && widget.hidesForSinglePage)) return const SizedBox.shrink();
-    final modern = CupertinoComponents.of(context).version == .ios26;
+    final skin = ControlSkin.of(context);
     final contrast = MediaQuery.highContrastOf(context);
     final vars = Div.of(context);
     final tint = widget.activeColor ?? vars.textColor;
@@ -275,7 +281,6 @@ class _ControlState extends State<CupertinoPageControl> with GlassSurface {
       _end.toDouble(),
     );
     final background = widget.backgroundStyle == .always || widget.backgroundStyle == .automatic && _preview != null;
-    final glass = modern && background && !contrast;
     final canNext = _interactive && _current < _end;
     final canBack = _interactive && _current > 0;
     return LayoutBuilder(
@@ -289,6 +294,7 @@ class _ControlState extends State<CupertinoPageControl> with GlassSurface {
         if (_preview == null) _first = (page - (_slots - 1) / 2).clamp(0.0, limit);
         final start = _first.clamp(page - _slots + 1, page).clamp(0.0, limit);
         final light = (page - start + .5) * 2 / _slots - 1;
+        final appearance = skin.liquid ? _ios26(vars, light, glass: background && !contrast) : _ios18;
         return Center(
           widthFactor: 1,
           heightFactor: 1,
@@ -335,11 +341,11 @@ class _ControlState extends State<CupertinoPageControl> with GlassSurface {
                     height: _preview == null ? 28 : 34,
                     borderRadius: .circular(999),
                     bgColor: background ? vars.cardColor.withValues(alpha: contrast ? 1 : .8) : null,
-                    backdropFilter: glass ? glassFilter : null,
-                    gradient: glass ? GlassSurface.glow(.new(_rtl ? -light : light, 0), dark: vars.isDark) : null,
-                    boxShadow: glass ? GlassSurface.reflections : null,
+                    backdropFilter: appearance.filter,
+                    gradient: appearance.gradient,
+                    boxShadow: appearance.shadow,
                   ),
-                  child: _dots(start, page, modern, tint, muted),
+                  child: _dots(start, page, appearance.stretch, tint, muted),
                 ),
               ),
             ),
@@ -350,7 +356,7 @@ class _ControlState extends State<CupertinoPageControl> with GlassSurface {
   }
 
   /// 最多绘制可见窗口和一个过渡点。相邻两点依进度交接，缩小首尾并给出继续滑动提示。
-  Widget _dots(double start, double page, bool modern, Color active, Color inactive) => LayoutBuilder(
+  Widget _dots(double start, double page, double stretch, Color active, Color inactive) => LayoutBuilder(
     builder: (_, box) {
       final step = box.maxWidth / _slots;
       final end = start + _slots - 1;
@@ -367,7 +373,7 @@ class _ControlState extends State<CupertinoPageControl> with GlassSurface {
           child: Center(
             child: Div(
               style: .new(
-                width: size + (modern ? amount * 3 : 0),
+                width: size + amount * stretch,
                 height: size,
                 borderRadius: .circular(999),
                 bgColor: Color.lerp(inactive, active, amount),

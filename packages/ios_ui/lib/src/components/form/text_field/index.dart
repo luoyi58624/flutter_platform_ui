@@ -6,8 +6,11 @@ import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
-import '../../../app/index.dart';
 import '../../skin/glass.dart';
+import '../../skin/index.dart';
+
+part 'ios18.dart';
+part 'ios26.dart';
 
 /// iOS 文本框。编辑、选区、输入法组字和表单绑定均沿用 [Input]。
 ///
@@ -128,6 +131,16 @@ class CupertinoSearchTextField extends CupertinoTextField {
   });
 }
 
+typedef _FieldSkin = ({
+  double minHeight,
+  double inset,
+  double radius,
+  Color fill,
+  Border? edge,
+  Filter? filter,
+  List<BoxShadow>? shadow,
+});
+
 /// 只组合正文外观和附件。始终挂载同一个编辑器，不在输入、清空或切换版本时复制文本。
 class _FieldState extends InputState with GlassSurface {
   CupertinoTextField get field => widget as CupertinoTextField;
@@ -153,39 +166,32 @@ class _FieldState extends InputState with GlassSurface {
 
   @override
   Widget build(BuildContext context) {
-    final modern = CupertinoComponents.of(context).version == .ios26;
+    final skin = ControlSkin.of(context);
     final vars = Div.of(context);
-    final dark = vars.isDark;
     final search = field is CupertinoSearchTextField;
     final contrast = MediaQuery.highContrastOf(context);
-    final glass = modern && search && !contrast && !disabled;
+    final material = skin.liquid ? _ios26(vars, search: search, contrast: contrast) : _ios18(vars, search: search);
     final ink = vars.textColor;
     final secondary = ink.withValues(alpha: contrast ? .8 : .5);
     final line = MediaQuery.textScalerOf(context).scale(field.style?.fontSize ?? 17) * (field.style?.lineHeight ?? 1.3);
-    final height = math.max(modern ? 44.0 : 36.0, line + 12);
-    final surface = Color(dark ? 0xff2c2c2e : 0xffffffff);
+    final height = math.max(material.minHeight, line + 12);
     final frame = Style(
       width: '100%',
       minHeight: height,
       height: field.singleLine ? height : null,
       heightFactor: field.singleLine ? 1 : null,
       alignment: field.singleLine ? AlignmentDirectional.centerStart : null,
-      padding: .symmetric(horizontal: modern ? 14 : 10, vertical: field.singleLine ? 0 : 9),
+      padding: .symmetric(horizontal: material.inset, vertical: field.singleLine ? 0 : 9),
       fontSize: 17,
       lineHeight: 1.3,
       iconSize: 18,
       iconColor: secondary,
       color: ink,
-      borderRadius: .circular(modern ? (search ? 999 : 14) : (search ? 10 : 7)),
-      bgColor: glass ? vars.cardColor.withValues(alpha: .72) : (search || modern ? vars.cardColor : surface),
-      border: contrast || !modern && !search
-          ? .all(
-              borderColor: ink.withValues(alpha: contrast ? .65 : .19),
-              borderWidth: contrast ? 1 : .5,
-            )
-          : null,
-      backdropFilter: glass ? (needsLens ? glassFilter : GlassSurface.fallback) : null,
-      boxShadow: glass ? GlassSurface.reflections : null,
+      borderRadius: .circular(material.radius),
+      bgColor: material.fill,
+      border: contrast ? .all(borderColor: ink.withValues(alpha: .65), borderWidth: 1) : material.edge,
+      backdropFilter: material.filter,
+      boxShadow: material.shadow,
       onFocusVisible: .new(outline: .new(outlineColor: vars.primary, outlineWidth: 2, outlineOffset: 2)),
       onDisabled: const .new(opacity: .45, cursor: SystemMouseCursors.basic),
     ).merge(field.style);
