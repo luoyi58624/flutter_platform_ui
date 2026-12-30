@@ -12,6 +12,7 @@
 
 | 组件 | 用途 |
 | --- | --- |
+| [`CupertinoColorWell`、`CupertinoColorPicker`](../../docs/docs/ios_ui/color_picker.md) | 确认式色井、内嵌色板、光谱和通道编辑 |
 | [`CupertinoPageView`、`CupertinoPageControl`、`PageDriver`](../../docs/docs/ios_ui/pages.md) | 按需构建、页码进度和拖动圆点翻页 |
 | [`CupertinoRangeSlider`](../../docs/docs/ios_ui/range_slider.md) | 双端点、交换与延迟提交 |
 | [`CupertinoTabs`、`TabItem`](../../docs/docs/ios_ui/tabs.md) | 页内滑选、标题滚动与正文保活 |

@@ -379,6 +379,11 @@ export const ios: Section[] = [
         keywords: 'CupertinoRangeSlider CupertinoSlider 范围 双端点 区间滑块',
       },
       {
+        text: 'CupertinoColorWell 取色器', link: '/ios_ui/color_picker',
+        description: '在色环面板中确认颜色，或用嵌入式网格、光谱和通道滑块调色。',
+        keywords: 'CupertinoColorPicker CupertinoColorWell color palette spectrum HSV RGB hex 颜色 色板 透明度',
+      },
+      {
         text: 'CupertinoActionSheet 操作菜单', link: '/ios_ui/action_sheet',
         description: '从底部选择操作，区分置顶、移除与取消。',
         keywords: 'CupertinoActionSheetAction 操作表 action sheet 弹层 危险操作 取消',

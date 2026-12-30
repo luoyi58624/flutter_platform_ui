@@ -22,10 +22,13 @@ class CupertinoSlider extends StatelessWidget {
     this.disabled = false,
     this.commitOnEnd = false,
     this.activeColor,
+    this.track,
+    this.trackHeight,
     this.focusNode,
     this.valueLabelFormat,
     this.style,
   }) : assert(value == null || modelValue == null),
+       assert(trackHeight == null || trackHeight > 0 && trackHeight < double.infinity),
        assert(min > double.negativeInfinity && max < double.infinity && min <= max),
        assert(step == null || step > 0 && step < double.infinity);
 
@@ -56,6 +59,13 @@ class CupertinoSlider extends StatelessWidget {
   /// 已选轨道颜色，默认使用主题强调色。
   final Color? activeColor;
 
+  /// 完整轨道视图，例如取色器的渐变色带。传入时不再叠加 [activeColor]。
+  /// 自定义色带可通过 Directionality 判断低值端是否在右侧。
+  final Widget? track;
+
+  /// 可见轨道高度。不会缩小滑块的触摸区域。
+  final double? trackHeight;
+
   /// 调用方管理的焦点节点。
   final FocusNode? focusNode;
 
@@ -82,7 +92,7 @@ class CupertinoSlider extends StatelessWidget {
       focusNode: focusNode,
       valueLabelDisplay: .off,
       valueLabelFormat: format == null ? null : (value, _) => format(value),
-      builder: _SliderSkin.of(context, min, max, activeColor, style),
+      builder: _SliderSkin.of(context, min, max, activeColor, style, track: track, trackHeight: trackHeight),
     );
   }
 }
@@ -172,7 +182,15 @@ class CupertinoRangeSlider extends StatelessWidget {
 
 /// 单值、双端点共用材质与尺寸。按端点取预览值，只有当前操作的滑钮抬起。
 abstract final class _SliderSkin {
-  static SliderBuilder of(BuildContext context, double min, double max, Color? activeColor, Style? style) {
+  static SliderBuilder of(
+    BuildContext context,
+    double min,
+    double max,
+    Color? activeColor,
+    Style? style, {
+    Widget? track,
+    double? trackHeight,
+  }) {
     final modern = CupertinoComponents.of(context).version == .ios26;
     final vars = Div.of(context);
     final thumb = modern ? const Size(38, 24) : const Size.square(28);
@@ -185,14 +203,18 @@ abstract final class _SliderSkin {
           onDisabled: .new(opacity: .42),
         ).merge(style),
         thumbSize: thumb.width,
-        trackHeight: modern ? 6 : 4,
+        trackHeight: trackHeight ?? (modern ? 6 : 4),
         settleDuration: reduce ? .zero : const .new(milliseconds: 120),
-        rail: Div(
-          style: .new(borderRadius: .circular(999), bgColor: .new(vars.isDark ? 0xff39393d : 0xffe5e5ea)),
-        ),
-        fill: Div(
-          style: .new(borderRadius: .circular(999), bgColor: activeColor ?? vars.primary),
-        ),
+        rail:
+            track ??
+            Div(
+              style: .new(borderRadius: .circular(999), bgColor: .new(vars.isDark ? 0xff39393d : 0xffe5e5ea)),
+            ),
+        fill: track != null
+            ? null
+            : Div(
+                style: .new(borderRadius: .circular(999), bgColor: activeColor ?? vars.primary),
+              ),
         thumbBuilder: (_, index) => Center(
           child: ControlThumb(
             modern: modern,

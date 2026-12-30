@@ -37,6 +37,7 @@ export 'src/button.dart' show CupertinoButton;
 export 'src/calendar.dart' show CupertinoCalendar;
 export 'src/choice.dart'
     show CupertinoCheckbox, CupertinoCheckboxGroup, CupertinoChoice, CupertinoRadio, CupertinoRadioGroup;
+export 'src/color_picker.dart' show CupertinoColorPicker, CupertinoColorPickerMode, CupertinoColorPickerLabels;
 export 'src/components.dart' show CupertinoComponents, CupertinoVersion;
 export 'src/content.dart' show CupertinoLabel, CupertinoLabelStyle, CupertinoContentUnavailableView;
 export 'src/context_menu.dart' show CupertinoContextMenu, CupertinoContextMenuAction;
@@ -62,7 +63,8 @@ export 'src/picker.dart'
         CupertinoTimePickerLabels,
         CupertinoTimerPicker,
         CupertinoTimerPickerMode;
-export 'src/picker_field.dart' show CupertinoDatePickerField, CupertinoPickerField, CupertinoTimePickerField;
+export 'src/picker_field.dart'
+    show CupertinoColorWell, CupertinoDatePickerField, CupertinoPickerField, CupertinoTimePickerField;
 export 'src/popover.dart' show CupertinoPopover, CupertinoPopupSurface, CupertinoTooltip;
 export 'src/popup_route.dart' show CupertinoDialogRoute, CupertinoModalPopupRoute;
 export 'src/progress.dart' show CupertinoProgressView;

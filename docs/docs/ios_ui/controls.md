@@ -29,6 +29,7 @@
 ## CupertinoSlider 滑块
 
 - 默认连续调节 0 到 1。示例设置 `max: 100`、`step: 5`，每次键盘步进 5 个单位。
+- 用 `track` 替换整条轨道，用 `trackHeight` 指定厚度。例如[取色器](./color_picker)在滑钮下方显示渐变色带，不叠加单色填充。
 - `onChangeStart`、`onChanged` 和 `onChangeEnd` 分别用于开始调节、数值更新和调节结束。通过 `valueLabelFormat` 让读屏软件读出带单位的值。
 
 ## CupertinoSegmentedControl 分段选择器

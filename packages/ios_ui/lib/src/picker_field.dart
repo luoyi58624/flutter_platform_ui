@@ -6,6 +6,7 @@ import 'package:core_widgets/style.dart' show Style;
 
 import 'button.dart';
 import 'calendar.dart';
+import 'color_picker.dart';
 import 'components.dart';
 import 'picker.dart';
 import 'sheet.dart';
@@ -167,7 +168,101 @@ class CupertinoTimePickerField extends TimePicker with _SheetField<Duration> {
   );
 }
 
-/// 三类字段复用基础层的会话失效、焦点和输入法交接；不额外缓存一份业务值。
+/// 颜色选择按钮。点击打开带临时草稿的 Sheet，只有点确认才更新模型或表单。
+class CupertinoColorWell extends PickerField<Color> with _SheetField<Color> {
+  /// [value] 与 [modelValue] 二选一。未选颜色时使用 [defaultColor] 预览。
+  const CupertinoColorWell({
+    super.key,
+    super.value,
+    super.modelValue,
+    super.onChanged,
+    super.disabled,
+    super.readOnly,
+    super.autofocus,
+    super.focusNode,
+    super.semanticLabel = '选择颜色',
+    super.placeholder = '未选择颜色',
+    super.cancelText = '取消',
+    super.confirmText = '完成',
+    super.style,
+    this.defaultColor = const .new(0xff007aff),
+    this.supportsOpacity = true,
+    this.initialMode = .grid,
+    this.labels = const .new(),
+    this.diameter = 32,
+  }) : assert(diameter > 0 && diameter < double.infinity);
+
+  /// 空值时的预览色，不自动写入模型。
+  final Color defaultColor;
+
+  /// 关闭后隐藏不透明度，确认的颜色始终不透明。
+  final bool supportsOpacity;
+
+  /// 每次打开时默认展示的调色方式。
+  final CupertinoColorPickerMode initialMode;
+
+  /// 调色器文案。取消和确认按钮分别由 [cancelText]、[confirmText] 设置。
+  final CupertinoColorPickerLabels labels;
+
+  /// 色环外径。默认点击区域至少 44 点。
+  final double diameter;
+
+  @override
+  Color resolve(Color? requested) {
+    final color = requested ?? defaultColor;
+    return supportsOpacity ? color : color.withValues(alpha: 1);
+  }
+
+  @override
+  Object get pickerConfiguration => (supportsOpacity, defaultColor);
+
+  @override
+  String format(Color value) =>
+      '#${CupertinoColorPicker.hex(value)}${value.a < 1 ? ' ${(value.a * 100).round()}%' : ''}';
+
+  @override
+  bool get _openLarge => true;
+
+  @override
+  Widget buildTrigger(BuildContext context, PickerFieldState<Color> state) => state.buildTrigger(
+    context,
+    style: Style(
+      alignment: .center,
+      widthFactor: 1,
+      heightFactor: 1,
+      minWidth: 44,
+      minHeight: 44,
+      borderRadius: .circular(999),
+      cursor: state.enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
+      onTap: const .new(opacity: .68),
+      onDisabled: const .new(opacity: .4),
+      onFocusVisible: .new(outline: .new(outlineColor: Div.of(context).primary, outlineWidth: 2)),
+    ).merge(style),
+    child: ColorSample(color: resolve(state.value), diameter: diameter, ring: true),
+  );
+
+  @override
+  Widget buildPanel(BuildContext context, PickerSession<Color> session) => Center(
+    child: Div(
+      style: const .new(maxWidth: 440),
+      child: Padding(
+        padding: const .fromLTRB(6, 6, 6, 18),
+        child: CupertinoColorPicker(
+          value: session.value,
+          onChanged: session.select,
+          supportsOpacity: supportsOpacity,
+          initialMode: initialMode,
+          labels: labels,
+        ),
+      ),
+    ),
+  );
+
+  @override
+  PickerFieldState<Color> createState() => .new();
+}
+
+/// 确认式字段复用基础层的会话失效、焦点和输入法交接；不额外缓存一份业务值。
 mixin _SheetField<T extends Object> on PickerField<T> {
   bool get _openLarge => false;
 

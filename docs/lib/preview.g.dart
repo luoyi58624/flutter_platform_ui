@@ -115,6 +115,7 @@ import 'examples/ios_ui/app.dart' show iosApp;
 import 'examples/ios_ui/button.dart' show iosButtons;
 import 'examples/ios_ui/calendar.dart' show iosCalendar;
 import 'examples/ios_ui/choice.dart' show iosChoice;
+import 'examples/ios_ui/color_picker.dart' show iosColorPicker;
 import 'examples/ios_ui/context_menu.dart' show iosContextMenu;
 import 'examples/ios_ui/controls.dart' show iosControls;
 import 'examples/ios_ui/date_picker.dart' show iosDatePicker;
@@ -356,6 +357,7 @@ const exampleIndex = [
   (id: 'iosButtons', page: 'ios_ui/button', preview: Preview(name: 'iOS 18 and 26 buttons', group: 'iOS', size: .new(640, 280)), build: iosButtons),
   (id: 'iosCalendar', page: 'ios_ui/calendar', preview: Preview(name: 'Weekday calendar', group: 'iOS', size: .new(386, 466)), build: iosCalendar),
   (id: 'iosChoice', page: 'ios_ui/choice', preview: Preview(name: 'Ticket options', group: 'iOS', size: .new(396, 568)), build: iosChoice),
+  (id: 'iosColorPicker', page: 'ios_ui/color_picker', preview: Preview(name: 'Ink colors', group: 'iOS', size: .new(396, 572)), build: iosColorPicker),
   (id: 'iosContextMenu', page: 'ios_ui/context_menu', preview: Preview(name: 'Long-press menu', group: 'iOS', size: .new(640, 370)), build: iosContextMenu),
   (id: 'iosControls', page: 'ios_ui/controls', preview: Preview(name: 'Sound settings', group: 'iOS', size: .new(640, 304)), build: iosControls),
   (id: 'iosDatePicker', page: 'ios_ui/date_picker', preview: Preview(name: 'Trip date', group: 'iOS', size: .new(640, 354)), build: iosDatePicker),
