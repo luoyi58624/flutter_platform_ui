@@ -34,6 +34,7 @@ class CupertinoTabScaffold extends StatefulWidget {
     this.inactiveColor,
     this.backgroundColor,
     this.tabBarStyle,
+    this.followFinger = true,
     this.resizeToAvoidBottomInset = true,
     this.extendBody = false,
   }) : assert(initialIndex >= 0);
@@ -64,6 +65,9 @@ class CupertinoTabScaffold extends StatefulWidget {
 
   /// 是否避让键盘或让正文延伸至底栏背后。
   final bool resizeToAvoidBottomInset, extendBody;
+
+  /// 传给 [CupertinoTabBar.followFinger]，控制 iOS 26 底栏能否在栏外继续滑选。
+  final bool followFinger;
 
   @override
   State<CupertinoTabScaffold> createState() => _TabScaffoldState();
@@ -139,6 +143,7 @@ class _TabScaffoldState extends State<CupertinoTabScaffold> {
       extendBody: widget.extendBody,
       bottomBar: CupertinoTabBar(
         currentIndex: _index,
+        followFinger: widget.followFinger,
         items: widget.items,
         activeColor: widget.activeColor,
         inactiveColor: widget.inactiveColor,

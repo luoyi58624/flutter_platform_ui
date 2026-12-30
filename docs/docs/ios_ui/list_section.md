@@ -16,6 +16,10 @@
 
 独立运行时，先把[入门示例](./#运行第一个按钮)的 **Full example** 保存为 `lib/start.dart`，再把本页的 **Full example** 保存为 `lib/main.dart`。
 
+## 滑动切换外观
+
+上方的[分段选择器](./controls)开启了 `followFinger: true`。按住 **iOS 26** 右侧慢慢拖过中线，再把手指移到设置行上方。松手前仍是原来的外观，松手才按横向位置确定版本，不会误触设置行。
+
 ## 组织设置行
 
 - `CupertinoListSection` 平铺整组内容，`.insetGrouped` 添加横向留白和圆角卡面。用 `header` 和 `footer` 标注分组标题和说明。分组本身不滚动，多组内容可以放在同一个 Scroll 中。

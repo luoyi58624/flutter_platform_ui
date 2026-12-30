@@ -8,9 +8,19 @@ import 'glass.dart';
 
 /// 分段控件和标签栏共用一块移动的选中底板。只负责绘制，命中与提交仍由 TouchAction 处理。
 class GlassSelection extends StatefulWidget {
-  const GlassSelection({super.key, required this.modern, required this.child, this.tabs = false, this.onHoldChanged});
+  const GlassSelection({
+    super.key,
+    required this.modern,
+    required this.child,
+    this.tabs = false,
+    this.followFinger = false,
+    this.onHoldChanged,
+  });
 
   final bool modern, tabs;
+
+  /// 仅用于单排切换栏；工具栏也使用 tabs 外观，但移出时要取消。
+  final bool followFinger;
   final Widget child;
 
   /// 触摸预览时允许宿主把强调色交给按住的标签，不改动页面选中状态。
@@ -53,13 +63,18 @@ class _CellState extends State<_Cell> {
   }
 }
 
-typedef _Plate = ({Rect rect, bool pressed, Alignment light});
+typedef _Plate = ({Rect rect, bool pressed, bool dragging, Alignment light});
 
 class _SelectionState extends State<GlassSelection> with GlassSurface {
   final _cells = <_CellState>{};
   final _plate = ValueNotifier<_Plate?>(null);
+  final _rail = <({Rect bounds, bool enabled})>[];
+  Rect? _selected;
+  Rect? _lastDrawn;
   Offset? _finger;
   Offset? _anchor;
+  bool _following = false;
+  bool _dragging = false;
   bool _queued = false;
 
   @override
@@ -74,53 +89,92 @@ class _SelectionState extends State<GlassSelection> with GlassSurface {
     _queued = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _queued = false;
-      if (mounted) _update();
+      if (mounted) _readLayout();
     });
   }
 
   void _track(Offset? point) {
-    if ((_finger == null) != (point == null)) widget.onHoldChanged?.call(point != null);
+    final down = _finger == null && point != null;
+    if (down || point == null) widget.onHoldChanged?.call(point != null);
     _finger = point;
     if (point == null) {
       _anchor = null;
       // 同一笔松手会先后更新按压态和业务值，合在一次布局里读取最终目标。
       _measure();
       WidgetsBinding.instance.scheduleFrame();
+    } else if (down) {
+      _following = widget.followFinger;
+      _dragging = false;
+      _readLayout();
     } else {
+      _dragging = true;
       _update();
     }
   }
 
-  /// 在指尖附近连续移动，经过每格中心略有吸附。离开或经过禁用项时退回已选位置。
-  void _update() {
+  /// 按下或重新布局时才测量。拖动中复用物理顺序，避免每个指针事件都遍历渲染树。
+  void _readLayout() {
     final root = context.findRenderObject()! as RenderBox;
-    final point = _finger == null ? null : root.globalToLocal(_finger!);
-    Rect? selected, hovered;
+    _rail.clear();
+    _selected = null;
     for (final cell in _cells) {
       final box = cell.context.findRenderObject()! as RenderBox;
       if (!box.hasSize || box.size.isEmpty) continue;
       final bounds = box.localToGlobal(.zero, ancestor: root) & box.size;
-      if (cell.widget.row.selected) selected = bounds;
-      if (point != null && bounds.contains(point) && !cell.widget.row.disabled) hovered = bounds;
+      if (cell.widget.row.selected) _selected = bounds;
+      _rail.add((bounds: bounds, enabled: !cell.widget.row.disabled));
     }
-    if (point == null || hovered == null) {
-      _plate.value = selected == null ? null : (rect: selected, pressed: false, light: .center);
+    _rail.sort((a, b) => a.bounds.center.dx.compareTo(b.bounds.center.dx));
+    _update();
+  }
+
+  /// 只对整条轨道的两端施加阻尼。跨越选项时按中心插值尺寸，保持触点与透镜的初始偏移，
+  /// 避免偏心起手时提前撞上半格限制、换格后再突然跳走。
+  Rect _follow(Offset position) {
+    final first = _rail.first.bounds;
+    final last = _rail.last.bounds;
+    final x = position.dx.clamp(first.center.dx, last.center.dx);
+    var rect = first;
+    for (var i = 1; i < _rail.length; i++) {
+      final next = _rail[i].bounds;
+      if (x <= next.center.dx && next.center.dx > rect.center.dx) {
+        rect = .lerp(rect, next, (x - rect.center.dx) / (next.center.dx - rect.center.dx))!;
+        break;
+      }
+      rect = next;
+    }
+    final overflow = position.dx - x;
+    final dx = overflow * 9 / (overflow.abs() + 64);
+    final dy = (position.dy - rect.center.dy).clamp(-rect.height / 2, rect.height / 2);
+    return rect.shift(.new(dx, widget.modern ? dy * .18 : 0));
+  }
+
+  /// 跟随模式允许指针离开整栏，但是否可以提交仍由 TouchActionScope 校验。
+  void _update() {
+    final root = context.findRenderObject()! as RenderBox;
+    final point = _finger == null ? null : root.globalToLocal(_finger!);
+    final needsHit = !_following || _anchor == null;
+    Rect? hit;
+    if (point != null && needsHit) {
+      for (final cell in _rail) {
+        if (cell.enabled && cell.bounds.contains(point)) {
+          hit = cell.bounds;
+          break;
+        }
+      }
+    }
+    if (point == null || _rail.isEmpty || (needsHit && hit == null)) {
+      final selected = _selected;
+      if (selected == null) _lastDrawn = null;
+      _plate.value = selected == null ? null : (rect: selected, pressed: false, dragging: false, light: .center);
       return;
     }
-
-    final center = hovered.center;
-    final anchor = _anchor ??= point - center;
-    final dx = (point.dx - anchor.dx - center.dx).clamp(-hovered.width / 2, hovered.width / 2);
-    final dy = (point.dy - anchor.dy - center.dy).clamp(-hovered.height / 2, hovered.height / 2);
-    // 在首尾增加阻尼，避免手指靠近轨道边缘时把半个透镜拖出控件。
-    final x = center.dx + dx * (widget.modern ? .84 : .75);
-    final edge = math.min(hovered.width, root.size.width) / 2;
-    final bound = x.clamp(edge, root.size.width - edge);
-    final shift = Offset(bound + (x - bound) * .13 - center.dx, widget.modern ? dy * .18 : 0);
-    final rect = hovered.shift(shift);
+    final anchor = _anchor ??= point - hit!.center;
+    final rect = _follow(point - anchor);
     _plate.value = (
       rect: rect,
       pressed: true,
+      dragging: _dragging,
       light: .new(
         ((point.dx - rect.center.dx) * 2 / rect.width).clamp(-1, 1),
         ((point.dy - rect.center.dy) * 2 / rect.height - .4).clamp(-1, 1),
@@ -144,6 +198,7 @@ class _SelectionState extends State<GlassSelection> with GlassSurface {
         : Color(vars.isDark ? 0xff636366 : 0xffffffff);
     return TouchActionScope(
       allowMouseDrag: true,
+      followAxis: widget.followFinger ? .horizontal : null,
       onPositionChanged: _track,
       child: Stack(
         fit: .passthrough,
@@ -156,17 +211,22 @@ class _SelectionState extends State<GlassSelection> with GlassSurface {
                 builder: (_, plate, _) {
                   if (plate == null) return const SizedBox.shrink();
                   final target = plate.rect;
-                  return TweenAnimationBuilder<Rect?>(
-                    tween: RectTween(begin: target, end: target),
-                    duration: reduce ? .zero : Duration(milliseconds: plate.pressed ? 55 : 310),
-                    curve: plate.pressed ? Curves.easeOutCubic : Curves.easeOutBack,
-                    builder: (_, rect, _) => TweenAnimationBuilder<double>(
-                      tween: .new(begin: 0, end: plate.pressed && widget.modern ? 1.0 : 0.0),
-                      duration: reduce ? .zero : Duration(milliseconds: plate.pressed ? 140 : 220),
-                      curve: plate.pressed ? Curves.easeOutBack : Curves.easeOutCubic,
-                      builder: (_, lift, _) =>
-                          _indicator(plate, rect!, rest, lift, dark: vars.isDark, reduce: reduce, contrast: contrast),
-                    ),
+                  return TweenAnimationBuilder<double>(
+                    tween: .new(begin: 0, end: plate.pressed && widget.modern ? 1.0 : 0.0),
+                    duration: reduce ? .zero : .new(milliseconds: plate.pressed ? 140 : 220),
+                    curve: plate.pressed ? Curves.easeOutBack : Curves.easeOutCubic,
+                    builder: (_, lift, _) {
+                      Widget paint(Rect rect) =>
+                          _indicator(plate, rect, rest, lift, dark: vars.isDark, reduce: reduce, contrast: contrast);
+                      // 真正拖动时直达最新位置。轻点其他项和松手吸附则从上一帧继续，不从旧选中项跳起。
+                      if (plate.dragging || reduce) return paint(target);
+                      return TweenAnimationBuilder<Rect?>(
+                        tween: RectTween(begin: _lastDrawn ?? target, end: target),
+                        duration: .new(milliseconds: plate.pressed ? 140 : 310),
+                        curve: plate.pressed ? Curves.easeOutCubic : Curves.easeOutBack,
+                        builder: (_, rect, _) => paint(rect!),
+                      );
+                    },
                   );
                 },
               ),
@@ -184,7 +244,7 @@ class _SelectionState extends State<GlassSelection> with GlassSurface {
     );
   }
 
-  /// 只拉伸透明底板，不改变文字或热区。拖得越快，追赶指尖的前缘越长。
+  /// 只拉伸透明底板，不改变文字或热区。吸附时的拉伸随抬升量衰减，首帧不能移动中心。
   Widget _indicator(
     _Plate plate,
     Rect rect,
@@ -194,9 +254,10 @@ class _SelectionState extends State<GlassSelection> with GlassSurface {
     required bool reduce,
     required bool contrast,
   }) {
+    _lastDrawn = rect;
     final glass = lift > .01 && !contrast;
-    final lag = (plate.rect.center.dx - rect.center.dx).clamp(-32.0, 32.0);
     final scale = reduce ? 0.0 : lift;
+    final lag = (plate.rect.center.dx - rect.center.dx).clamp(-32.0, 32.0) * (1 - scale.clamp(0, 1));
     final shape = Rect.fromLTRB(
       rect.left - (4 - math.min(0.0, lag * .3)) * scale,
       rect.top - 4 * scale,

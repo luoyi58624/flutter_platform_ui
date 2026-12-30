@@ -9,7 +9,7 @@ import 'selection.dart';
 import 'theme.dart';
 
 /// 受控的底部标签栏。页面内容与历史记录由调用方维护，切换外观不改变选中项。
-/// iOS 26 可按住左右滑动预览，只有在可用的标签上松手才切换页面。
+/// iOS 26 可按住左右滑动预览，默认移出栏后仍跟随指尖，在松手时才切页。
 class CupertinoTabBar extends StatefulWidget {
   /// 建议放在基础 Scaffold.footer 中，至少提供两个标签。
   const CupertinoTabBar({
@@ -17,6 +17,7 @@ class CupertinoTabBar extends StatefulWidget {
     required this.items,
     required this.onTap,
     this.currentIndex = 0,
+    this.followFinger = true,
     this.activeColor,
     this.inactiveColor,
     this.style,
@@ -27,6 +28,10 @@ class CupertinoTabBar extends StatefulWidget {
 
   /// 当前页下标，从 0 开始。
   final int currentIndex;
+
+  /// iOS 26 从标签按下后，移到栏外仍按横坐标预览；松手激活最后跟随的可用标签。
+  /// 设为 false 则移出取消。落在禁用项上、系统取消或从栏外起手都不会激活。
+  final bool followFinger;
 
   /// 点击或用键盘激活可用项时调用。重复点击当前页也会通知，方便业务回到页首。
   final ValueChanged<int> onTap;
@@ -99,6 +104,9 @@ class _TabBarState extends State<CupertinoTabBar> with GlassSurface {
       ),
       labelStyle: .new(
         fontSize: label,
+        maxLines: 1,
+        softWrap: false,
+        textOverflow: .ellipsis,
         lineHeight: 1.2,
         fontWeight: .w500,
         onSelected: const .new(fontWeight: .w600),
@@ -114,6 +122,7 @@ class _TabBarState extends State<CupertinoTabBar> with GlassSurface {
         child: GlassSelection(
           modern: true,
           tabs: true,
+          followFinger: widget.followFinger,
           onHoldChanged: (value) => setState(() => _holding = value),
           child: bar,
         ),

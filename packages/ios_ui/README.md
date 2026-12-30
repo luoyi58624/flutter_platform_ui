@@ -54,7 +54,9 @@
 
 选择与设置：[日期](../../docs/docs/ios_ui/date_picker.md) · [滚轮](../../docs/docs/ios_ui/picker.md) · [确认框](../../docs/docs/ios_ui/alert_dialog.md) · [长按菜单](../../docs/docs/ios_ui/context_menu.md) · [提醒设置](../../docs/docs/ios_ui/list_section.md)。
 
-[分段选择器](../../docs/docs/ios_ui/controls.md)和 iOS 26 底栏支持按住滑选，移动时玻璃指示器跟随触点，松手才提交。日期和普通滚轮在减速时可以立即再次拖动。支持背景着色器的平台使用边缘折射，其余平台使用模糊、局部高光和阴影。高对比度模式保留实色，减少动态效果时避免弹性缩放。
+[分段选择器](../../docs/docs/ios_ui/controls.md)和 iOS 26 [底栏](../../docs/docs/ios_ui/navigation.md)按住滑选时连续跟手，松手才提交。`followFinger` 控制移到栏外时是否继续按横坐标选项并允许松手切换：底栏默认开启，普通分段默认关闭。菜单、对话框和工具栏仍需实际命中。
+
+日期和普通滚轮在减速时可以立即再次拖动。支持背景着色器的平台使用边缘折射，其余平台使用模糊、局部高光和阴影。高对比度模式保留实色，减少动态效果时避免弹性缩放。
 
 ## 运行示例
 

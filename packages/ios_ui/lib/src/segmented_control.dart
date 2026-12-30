@@ -7,7 +7,7 @@ import 'components.dart';
 import 'selection.dart';
 
 /// 一组互斥的短选项。方向键只移动焦点，空格、回车或点击确认选择。
-/// 按住后可在分段间滑选，抬起时才提交最终选项；滑出组件松手不会更改选择。
+/// 按住后可在分段间滑选，抬起时才提交最终选项。默认移出取消。
 class CupertinoSegmentedControl<T extends Object> extends StatelessWidget {
   /// 默认等分可用宽度；没有宽度约束时随内容收缩。
   const CupertinoSegmentedControl({
@@ -18,6 +18,7 @@ class CupertinoSegmentedControl<T extends Object> extends StatelessWidget {
     this.onChanged,
     this.disabled = false,
     this.block = true,
+    this.followFinger = false,
     this.autofocus = false,
     this.style,
   }) : assert(value == null || modelValue == null);
@@ -40,6 +41,10 @@ class CupertinoSegmentedControl<T extends Object> extends StatelessWidget {
   /// 横向等分可用宽度。设为 false 时，各项宽度由内容决定。
   final bool block;
 
+  /// 当作页签切换栏时可开启。按住移出后仍按横坐标跟随，松手才提交。
+  /// 普通表单项建议保持默认值，以便移出取消选择。
+  final bool followFinger;
+
   /// 挂载后聚焦选中项或第一个可用项。
   final bool autofocus;
 
@@ -60,6 +65,7 @@ class CupertinoSegmentedControl<T extends Object> extends StatelessWidget {
       ).merge(style),
       child: GlassSelection(
         modern: modern,
+        followFinger: followFinger,
         child: ButtonGroup<T>.single(
           items: items,
           value: value,

@@ -66,6 +66,7 @@ class _Trips extends HookWidget {
                 child: place,
               ),
               CupertinoSegmentedControl<CupertinoVersion>(
+                followFinger: true,
                 modelValue: version,
                 items: const [
                   .new(value: .ios18, child: 'iOS 18'),
