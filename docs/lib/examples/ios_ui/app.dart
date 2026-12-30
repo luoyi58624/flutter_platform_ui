@@ -67,6 +67,7 @@ class _Cities extends StatelessWidget {
     return CupertinoPageScaffold(
       navigationBar: const CupertinoNavigationBar(),
       child: Scroll(
+        spacing: 16,
         children: [
           CupertinoListSection.insetGrouped(
             header: 'Cities',

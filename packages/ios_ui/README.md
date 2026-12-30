@@ -12,6 +12,8 @@
 
 | 组件 | 用途 |
 | --- | --- |
+| [`CupertinoScrollView`、`CupertinoSliverNavigationBar`](../../docs/docs/ios_ui/scroll_view.md) | 可折叠的大标题和吸顶栏，兼容两种滚动视口 |
+| [`CupertinoScrollbar`、`CupertinoSliverRefreshControl`](../../docs/docs/ios_ui/scroll_view.md) | 长按加宽拖动、下拉逐段点亮与异步刷新 |
 | [`CupertinoApp`、`CupertinoTheme`、`CupertinoColors`](../../docs/docs/ios_ui/app.md) | 切换 iOS 版本、明暗模式、主题与导航器 |
 | [`CupertinoPageScaffold`、`CupertinoPageRoute`、`CupertinoPage`](../../docs/docs/ios_ui/app.md) | 安全区、侧滑返回、全屏表单和声明式页面 |
 | [`CupertinoTabScaffold`、`CupertinoTabView`、`CupertinoTabController`](../../docs/docs/ios_ui/app.md) | 按需创建并保留独立的标签页导航栈 |

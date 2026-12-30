@@ -304,6 +304,11 @@ export const ios: Section[] = [
         keywords: 'CupertinoPageScaffold CupertinoTheme CupertinoColors CupertinoPageRoute CupertinoTabController CupertinoTabScaffold CupertinoTabView 侧滑 返回 路由',
       },
       {
+        text: '大标题与下拉刷新', link: '/ios_ui/scroll_view',
+        description: '上推折叠大标题，回到顶部刷新收件箱，对比 Scroll 和 Sliver。',
+        keywords: 'CupertinoScrollView CupertinoSliverNavigationBar CupertinoScrollbar CupertinoSliverRefreshControl 滚动条 吸顶 惯性',
+      },
+      {
         text: 'CupertinoActionSheet 操作菜单', link: '/ios_ui/action_sheet',
         description: '从底部选择操作，区分置顶、移除与取消。',
         keywords: 'CupertinoActionSheetAction 操作表 action sheet 弹层 危险操作 取消',

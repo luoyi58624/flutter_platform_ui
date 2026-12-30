@@ -21,9 +21,12 @@ export 'src/page_route.dart'
     show CupertinoFullscreenDialogTransition, CupertinoPage, CupertinoPageRoute, CupertinoPageTransition;
 export 'src/page_scaffold.dart' show CupertinoPageScaffold;
 export 'src/picker.dart' show CupertinoDatePicker, CupertinoPicker;
+export 'src/scroll_view.dart' show CupertinoScrollView, CupertinoSliverNavigationBar;
+export 'src/scrollbar.dart' show CupertinoScrollbar;
 export 'src/segmented_control.dart' show CupertinoSegmentedControl;
 export 'src/sheet.dart' show CupertinoSheet, CupertinoSheetDetent, CupertinoSheetRoute;
 export 'src/slider.dart' show CupertinoSlider;
+export 'src/sliver_refresh.dart' show CupertinoSliverRefreshControl;
 export 'src/switch.dart' show CupertinoSwitch;
 export 'src/tab_bar.dart' show CupertinoTabBar;
 export 'src/tab_scaffold.dart' show CupertinoTabController, CupertinoTabScaffold, CupertinoTabView;

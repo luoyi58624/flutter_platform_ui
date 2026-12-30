@@ -9,7 +9,22 @@ import 'components.dart';
 class CupertinoActivityIndicator extends StatefulWidget {
   /// 停止动画时保留当前帧和布局尺寸。
   const CupertinoActivityIndicator({super.key, this.radius = 10, this.color, this.animating = true, this.semanticLabel})
-    : assert(radius > 0 && radius < double.infinity);
+    : progress = null,
+      assert(radius > 0 && radius < double.infinity);
+
+  /// 按下拉进度逐段显露，不启动时钟。到达阈值后可换回默认的旋转状态。
+  const CupertinoActivityIndicator.partiallyRevealed({
+    super.key,
+    this.radius = 10,
+    this.color,
+    double this.progress = 1,
+    this.semanticLabel,
+  }) : animating = false,
+       assert(progress >= 0 && progress <= 1),
+       assert(radius > 0 && radius < double.infinity);
+
+  /// 0 到 1 对应显露的刻度比例。普通加载指示器为 null。
+  final double? progress;
 
   /// 外接圆半径，单位为逻辑像素。
   final double radius;
@@ -65,17 +80,18 @@ class _ActivityState extends State<CupertinoActivityIndicator> with SingleTicker
     final color = widget.color ?? Color(Div.of(context).isDark ? 0xffababaf : 0xff737378);
     return Div(
       semantics: widget.semanticLabel == null ? null : .new(label: widget.semanticLabel),
-      child: CustomPaint(size: .square(widget.radius * 2), painter: _Ticks(_clock, color)),
+      child: CustomPaint(size: .square(widget.radius * 2), painter: _Ticks(_clock, color, widget.progress)),
     );
   }
 }
 
 /// 时钟只驱动绘制，按整段轮换亮度，不逐帧重建周围的控件。
 class _Ticks extends CustomPainter {
-  _Ticks(this.clock, this.color) : super(repaint: clock);
+  _Ticks(this.clock, this.color, this.progress) : super(repaint: clock);
 
   final AnimationController clock;
   final Color color;
+  final double? progress;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -85,9 +101,10 @@ class _Ticks extends CustomPainter {
       ..strokeCap = .round;
     canvas.save();
     canvas.translate(size.width / 2, size.height / 2);
-    canvas.rotate((clock.value * 8).floor() * math.pi / 4);
-    for (var i = 0; i < 8; i++) {
-      brush.color = color.withValues(alpha: color.a * (1 - i * .11));
+    if (progress == null) canvas.rotate((clock.value * 8).floor() * math.pi / 4);
+    final count = ((progress ?? 1) * 8).ceil();
+    for (var i = 0; i < count; i++) {
+      brush.color = progress == null ? color.withValues(alpha: color.a * (1 - i * .11)) : color;
       canvas.drawLine(.new(0, -radius * .48), .new(0, -radius * .88), brush);
       canvas.rotate(-math.pi / 4);
     }
@@ -95,5 +112,6 @@ class _Ticks extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Ticks oldDelegate) => oldDelegate.color != color || oldDelegate.clock != clock;
+  bool shouldRepaint(_Ticks oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.clock != clock || oldDelegate.progress != progress;
 }
