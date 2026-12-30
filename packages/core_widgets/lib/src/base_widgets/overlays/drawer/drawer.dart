@@ -12,6 +12,7 @@ import '../modal_barrier.dart' show ModalFocusScope, ModalScrim;
 part 'interaction.dart';
 part 'panel.dart';
 part 'route.dart';
+part 'style.dart';
 
 /// 同轴滚动内容与抽屉在一次拖动中的交接方式。
 ///
@@ -42,7 +43,7 @@ abstract final class Drawer {
     Style? style,
     bool dismissible = true,
     DrawerScrollMode nestedScrollMode = .locked,
-    Color modalColor = const Color(0x99000000),
+    Color modalColor = _defaultModalColor,
     bool ignoreModalPointer = false,
   }) {
     final navigator = Navigator.of(context);

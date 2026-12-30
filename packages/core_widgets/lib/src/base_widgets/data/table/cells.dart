@@ -35,9 +35,9 @@ extension on _TableViewState {
       semanticLabel: label,
       event: _selectionEvent,
       onChanged: disabled ? null : (_) => onPressed(),
-      style: _checkboxHitStyle,
+      style: _checkboxStyle ??= widget.style._checkboxHitStyle,
       builder: (_, state) => Div(
-        style: state == false ? style.selection : style.selection.merge(style.selectionActive),
+        style: style._selectionStyle(state),
         child: switch (state) {
           false => null,
           null => icons?.remove ?? PlatformIcons.current.remove,
@@ -65,14 +65,7 @@ extension on _TableViewState {
       style: style,
       event: disabled ? null : _tableCellEvent(onPressed),
       child: Div(
-        style: Style(
-          iconSize: style.iconSize ?? 10,
-          iconColor: style.iconColor ?? style.color ?? const Color(0xff727984),
-          transform: expanded
-              ? Transform.rotate(Directionality.maybeOf(context) == .rtl ? -math.pi / 2 : math.pi / 2)
-              : null,
-          transition: const [.field(.transform, .new(milliseconds: 160))],
-        ),
+        style: style._expandIconStyle(context, expanded),
         child: widget.icons?.expand ?? PlatformIcons.current.tableExpand,
       ),
     );
@@ -88,13 +81,10 @@ extension on _TableViewState {
     };
     if (mark == null) return content;
     final title = content is Widget ? content : Div(child: content);
-    final icon = ascending == null ? style.sort : style.sort.merge(style.sortActive);
+    final icon = style._sortIconStyle(sorted: ascending != null);
     final width = icon.width is num ? (icon.width as num).toDouble() : 20.0;
     final indicator = ExcludeSemantics(
-      child: Div(
-        style: icon.copyWith(iconSize: icon.iconSize ?? 8, iconColor: icon.iconColor ?? icon.color),
-        child: mark,
-      ),
+      child: Div(style: icon, child: mark),
     );
     return LayoutBuilder(
       builder: (context, constraints) {

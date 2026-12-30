@@ -2,6 +2,8 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
+part 'style.dart';
+
 /// 带圆角和细边框的卡片，正文和内部控件保留各自的语义节点。
 class Card extends Div {
   /// [style] 整份替换预设外观，传入空样式即可去掉装饰和内边距。
@@ -26,19 +28,6 @@ class Card extends Div {
 
   /// 未指定样式时读取 [Tokens.card] 或使用默认外观。只复用语义边界时可关闭。
   final bool inheritTheme;
-
-  static const _defaultStyle = Style(
-    padding: .all(12),
-    bgColor: .new(0xffffffff),
-    color: .new(0xff344563),
-    border: .all(borderColor: .new(0xffc2cddd)),
-    borderRadius: .all(.circular(8)),
-    onSelected: .new(
-      bgColor: .new(0xfff4f7fc),
-      border: .all(borderColor: .new(0xff2861dd)),
-    ),
-    onDisabled: .new(opacity: .45),
-  );
 
   @override
   DivElement createElement() => _CardElement(this);
@@ -88,6 +77,6 @@ class _CardElement(super.widget) extends DivElement {
   Style? get widgetStyle {
     final card = widget as Card;
     if (card.style != null || !card.inheritTheme) return card.style;
-    return StyleContext(this).getStyle(Tokens.card) ?? Card._defaultStyle;
+    return StyleContext(this).getStyle(Tokens.card) ?? _defaultStyle;
   }
 }

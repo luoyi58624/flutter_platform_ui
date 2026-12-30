@@ -5,7 +5,9 @@ import 'package:core_widgets/style.dart';
 import 'package:core_widgets/widgets.dart';
 import 'package:flutter/semantics.dart' show SemanticsProperties;
 
-import '../../foundation/toggle.dart';
+import '../../foundation/toggle/toggle.dart';
+
+part 'style.dart';
 
 /// 构建复选标记。checked 为 null 表示半选，可通过 [Div.of] 读取交互状态。
 typedef CheckboxBuilder = Widget Function(BuildContext context, bool? checked);
@@ -115,16 +117,7 @@ class _CheckboxState extends ToggleState<Checkbox> {
       indicator: !showMark
           ? null
           : Div(
-              style: .new(
-                width: 18,
-                height: 18,
-                alignment: .center,
-                borderRadius: const .all(.circular(4)),
-                border: checked == false ? const .all(borderWidth: 1.5, borderColor: .new(0xff78869b)) : null,
-                bgColor: checked == false ? null : const .new(0xff2861dd),
-                iconSize: 14,
-                iconColor: const .new(0xffffffff),
-              ),
+              style: checked == false ? _unchecked : _checked,
               child: switch (checked) {
                 false => null,
                 true => PlatformIcons.current.check,

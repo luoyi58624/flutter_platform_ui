@@ -46,7 +46,7 @@ class Table extends StatefulWidget {
   final TableController controller;
 
   /// 表格外观与尺寸。
-  TableStyle get style => _style ?? const TableStyle();
+  TableStyle get style => _style ?? _defaultStyle;
   final TableStyle? _style;
 
   /// 表格内置动作的显示标记，不改变排序和选择行为。
@@ -114,11 +114,10 @@ class _TableViewState extends State<Table> {
     }
     if (identical(_theme, theme)) return _styleSource!;
     _theme = theme;
-    const base = TableStyle();
-    return base.copyWith(
-      row: theme.rowStyle ?? base.row,
-      currentRow: theme.currentRowStyle ?? base.currentRow,
-      header: theme.headerStyle ?? base.header,
+    return _defaultStyle.copyWith(
+      row: theme.rowStyle ?? _defaultStyle.row,
+      currentRow: theme.currentRowStyle ?? _defaultStyle.currentRow,
+      header: theme.headerStyle ?? _defaultStyle.header,
     );
   }
 
@@ -126,26 +125,6 @@ class _TableViewState extends State<Table> {
   Style _expandedStyle = const Style();
   Style? _columnDivider;
   Style? _checkboxStyle;
-
-  static const _disabledControl = Style(opacity: .36, cursor: SystemMouseCursors.forbidden);
-
-  /// 操作层单独响应焦点和悬停，不改变勾选框边长或命中范围。
-  Style get _checkboxHitStyle => _checkboxStyle ??= () {
-    final size = widget.style.controlHitSize;
-    final accent = widget.style.selectionActive.bgColor;
-    return Style(
-      width: size,
-      height: size,
-      alignment: .center,
-      userSelect: .none,
-      cursor: SystemMouseCursors.click,
-      borderRadius: .circular(size / 2),
-      onHover: Style(bgColor: accent?.withValues(alpha: .08)),
-      onTap: Style(bgColor: accent?.withValues(alpha: .16)),
-      onFocusVisible: Style(bgColor: accent?.withValues(alpha: .16)),
-      onDisabled: _disabledControl,
-    );
-  }();
 
   final Map<_TableColumnPlan, Style> _cellStyles = HashMap<_TableColumnPlan, Style>.identity();
   final Map<_TableColumnPlan, Style> _headerCellStyles = HashMap<_TableColumnPlan, Style>.identity();
@@ -595,13 +574,7 @@ class _TableViewState extends State<Table> {
     final reorderEvent = controller.columnReorderable ? _reorderEvent(plan) : null;
     final child = content ?? const Div(style: Style(width: 0, height: 0));
     var cellStyle = _cellStyle(plan, header: true);
-    if (column.sort) {
-      final tint = style.sortActive.iconColor ?? style.sortActive.color;
-      cellStyle = cellStyle.copyWith(
-        onHover: cellStyle.onHover ?? Style(bgColor: tint?.withValues(alpha: .06)),
-        onFocusVisible: cellStyle.onFocusVisible ?? Style(bgColor: tint?.withValues(alpha: .12)),
-      );
-    }
+    if (column.sort) cellStyle = style._sortableHeaderStyle(cellStyle, draggable: reorderEvent != null);
     final reorder = _reorder;
     if (reorderEvent != null &&
         reorder != null &&
@@ -612,7 +585,7 @@ class _TableViewState extends State<Table> {
     void toggleSort() => _toggleSort(plan);
     final cellView = column.sort
         ? Div(
-            style: reorderEvent == null ? cellStyle.copyWith(cursor: SystemMouseCursors.click) : cellStyle,
+            style: cellStyle,
             event: _tableCellEvent(toggleSort, stopRowTap: false).merge(reorderEvent),
             semantics: Semantics(
               container: true,

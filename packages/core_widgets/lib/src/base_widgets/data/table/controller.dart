@@ -732,7 +732,7 @@ class TableController extends ChangeNotifier {
       totalRows: _data.length,
       firstNumber: firstOrdinal,
       minChars: 1,
-      templates: [text?.template ?? .new(style: Style.toTextStyle(const .new(fontSize: 15)))],
+      templates: [text?.template ?? .new(style: Style.toTextStyle(_indexTextStyle))],
       textDirection: text?.direction ?? TextDirection.ltr,
       textScaler: text?.scaler ?? TextScaler.noScaling,
       padding: EdgeInsets.only(right: _indexPadding),

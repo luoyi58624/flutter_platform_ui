@@ -74,25 +74,15 @@ class _FormItemState extends State<FormItem> {
   @override
   Widget build(BuildContext context) {
     final theme = StyleContext(context).getVar<FormItemThemeData>(Tokens.formItem);
-    final style = widget.style ?? theme?.style ?? const Style(margin: .only(bottom: 20));
-    final errorStyle =
-        widget.errorStyle ??
-        theme?.errorStyle ??
-        const Style(color: .new(0xffb42318), fontSize: 12, padding: .only(top: 2));
+    final style = widget.style ?? theme?.style ?? _defaultItemStyle;
+    final errorStyle = widget.errorStyle ?? theme?.errorStyle ?? _defaultErrorStyle;
     final form = Form.configurationOf(context)?.widget;
     final prop = widget.prop;
     final error =
         widget.error ?? (prop == null ? null : Form.maybeOf(context, listen: true, prop: prop)?.errorMessages[prop]);
     final position = widget.labelPosition ?? form?.labelPosition ?? FormLabelPosition.right;
     final horizontal = widget.label != null && position != .top;
-    final label =
-        widget.labelStyle ??
-        theme?.labelStyle ??
-        Style(
-          fontSize: 14,
-          fontWeight: .w500,
-          padding: horizontal ? const EdgeInsetsDirectional.only(end: 10) : const EdgeInsets.only(bottom: 6),
-        );
+    final label = widget.labelStyle ?? theme?.labelStyle ?? (horizontal ? _sideLabelStyle : _topLabelStyle);
     // 标签宽度与摆放方向属于表单布局，不从其他外观补色或补间距。
     final labelStyle = label.copyWith(
       width: label.width ?? (horizontal ? widget.labelWidth ?? form?.labelWidth : null),

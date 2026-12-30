@@ -2,6 +2,8 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
+part 'style.dart';
+
 /// 默认是一条水平细线。传入 [child] 时，内容居中，两侧线段等长。
 class Divider extends Div {
   /// [style] 设置外框；没有留白和内容时，分割线自身就是外框。
@@ -39,24 +41,9 @@ class Divider extends Div {
   /// 是否竖向排列线条和内容。
   final bool vertical;
 
-  static const _defaultLine = Style(width: '100%', height: 1, bgColor: .new(0x33000000));
-
   bool get _plain => size == null && child == null && (indent ?? 0) == 0;
 
-  /// 线条的几何尺寸来自方向和粗细，显式样式不补默认底色。公共线色只从祖先读取。
-  Style _line([BuildContext? context]) {
-    final local = _plain ? super.style : null;
-    final line = local ?? (context == null ? null : StyleContext(context).getStyle(Tokens.divider));
-    if (line == null && !vertical && thickness == 1 && color == null) return _defaultLine;
-    final width = vertical ? thickness : '100%';
-    final height = vertical ? '100%' : thickness;
-    if (line == null) return .new(width: width, height: height, bgColor: color ?? _defaultLine.bgColor);
-    return line.copyWith(
-      width: line.width ?? width,
-      height: line.height ?? height,
-      bgColor: local?.bgColor ?? color ?? line.bgColor,
-    );
-  }
+  Style _line([BuildContext? context]) => _lineStyle(_plain ? super.style : null, context);
 
   EdgeInsets _insets(double value) =>
       vertical ? EdgeInsets.symmetric(vertical: value) : EdgeInsets.symmetric(horizontal: value);

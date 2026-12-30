@@ -2,6 +2,8 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
+part 'style.dart';
+
 /// 数字、文字或圆点徽章，可单独使用或附着于子节点。
 class Badge extends StatelessWidget {
   /// 创建数字、文本或圆点徽章。
@@ -13,7 +15,7 @@ class Badge extends StatelessWidget {
     this.isDot = false,
     this.hidden = false,
     this.showZero = true,
-    this.bgColor = const .new(0xff2861dd),
+    this.bgColor = _defaultColor,
     this.offset,
   });
 
@@ -41,9 +43,6 @@ class Badge extends StatelessWidget {
   /// 相对默认位置的偏移（x 正为右、y 正为下）
   final Offset? offset;
 
-  static const _height = 18.0;
-  static const _dotSize = 8.0;
-
   String? get _displayValue {
     if (isDot) return null;
     final raw = value;
@@ -54,23 +53,7 @@ class Badge extends StatelessWidget {
     return raw?.toString();
   }
 
-  Widget _buildMark(String? content) {
-    final style = isDot
-        ? Style(width: _dotSize, height: _dotSize, bgColor: bgColor, borderRadius: .circular(_dotSize / 2))
-        : Style(
-            height: _height,
-            minWidth: _height,
-            padding: .symmetric(horizontal: 6),
-            alignment: .center,
-            bgColor: bgColor,
-            color: const Color(0xffffffff),
-            fontSize: 12,
-            lineHeight: 1,
-            softWrap: false,
-            borderRadius: .circular(_height / 2),
-          );
-    return Div(style: style, child: content);
-  }
+  Widget _buildMark(String? content) => Div(style: _markStyle, child: content);
 
   @override
   Widget build(BuildContext context) {

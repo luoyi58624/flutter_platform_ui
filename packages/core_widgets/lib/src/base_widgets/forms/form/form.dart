@@ -16,6 +16,7 @@ import 'rule.dart' show FormRule, RequiredFormRule;
 
 part 'item.dart';
 part 'reveal.dart';
+part 'style.dart';
 
 /// label 布局位置（对齐 element-plus label-position）。
 enum FormLabelPosition { left, right, top }

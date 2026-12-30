@@ -49,17 +49,6 @@ abstract class _InputBase<D> extends Editable implements ModelValue<D> {
 abstract class _InputBaseState<W extends _InputBase<D>, D> extends EditableState<W>
     with ModelValueMixin<W, D>, FormModelValueMixin<W, D>
     implements FormEditor {
-  static const _defaultStyle = Style(
-    minHeight: 40,
-    padding: .symmetric(horizontal: 10, vertical: 8),
-    color: .new(0xff24324a),
-    bgColor: .new(0xffffffff),
-    border: .all(borderColor: .new(0xffc2cddd)),
-    borderRadius: .all(.circular(6)),
-    onFocus: .new(border: .all(borderColor: .new(0xff2861dd))),
-    onDisabled: .new(bgColor: .new(0xfff4f7fc), opacity: .6),
-  );
-
   /// 输入框和数字框使用同一套正文、占位与光标样式。
   @protected
   InputThemeData? theme;
@@ -75,9 +64,7 @@ abstract class _InputBaseState<W extends _InputBase<D>, D> extends EditableState
 
   @override
   Style? get placeholderStyle =>
-      widget.placeholderStyle ??
-      theme?.placeholderStyle ??
-      (_resolvedStyle == null ? const .new(color: .new(0xff687991)) : null);
+      widget.placeholderStyle ?? theme?.placeholderStyle ?? (_resolvedStyle == null ? _defaultPlaceholderStyle : null);
 
   @override
   CaretStyle? get caretStyle => widget.caretStyle ?? theme?.caretStyle;

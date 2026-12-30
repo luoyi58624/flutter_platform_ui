@@ -40,22 +40,6 @@ class const ListTile({
   /// 点击、键盘或读屏激活整行时调用。行内按钮、开关等控件独立响应。
   final EventHandler<TapEventDetails>? onTap,
 }) extends StatelessWidget {
-  static const _defaultStyle = Style(
-    minHeight: 40,
-    padding: .symmetric(horizontal: 12, vertical: 8),
-    borderRadius: .all(.circular(6)),
-    onSelected: .new(bgColor: .new(0xffe8efff), color: .new(0xff2861dd)),
-    onDisabled: .new(opacity: .45),
-  );
-
-  static final _interactiveStyle = _defaultStyle.copyWith(
-    cursor: SystemMouseCursors.click,
-    onHover: const Style(bgColor: .new(0xfff4f7fc)),
-    onTap: const Style(bgColor: .new(0xffdae6ff)),
-    onFocusVisible: const Style(outline: .new(outlineWidth: 2, outlineOffset: -2, outlineColor: .new(0xff2861dd))),
-    onDisabled: const Style(opacity: .45, cursor: SystemMouseCursors.forbidden),
-  );
-
   /// 品牌传入的组件本身就是槽位，不必再包空盒。带键的内容保留独立父级，允许不同槽位复用同名键。
   static Widget _slot(Object value) => value is Widget && value.key == null ? value : Div(child: value);
 
@@ -64,7 +48,7 @@ class const ListTile({
     final group = ListGroup.maybeOf(context);
     final width = leadingWidth ?? group?.leadingWidth;
     final row = Row(
-      spacing: spacing ?? group?.spacing ?? 8,
+      spacing: spacing ?? group?.spacing ?? _defaultSpacing,
       children: [
         if (width != null)
           SizedBox(

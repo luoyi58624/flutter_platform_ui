@@ -15,7 +15,7 @@ import 'package:flutter/rendering.dart' hide BoxShadow;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 
-import '../../basic/button.dart';
+import '../../basic/button/button.dart';
 import '../../forms/checkbox/checkbox.dart';
 import 'column.dart';
 
@@ -26,6 +26,7 @@ part 'cache.dart';
 part 'cells.dart';
 part 'controller.dart';
 part 'sort.dart';
+part 'style.dart';
 part 'view.dart';
 part 'viewport.dart';
 
@@ -33,7 +34,7 @@ part 'viewport.dart';
 //
 // - column.dart   列配置与各类上下文，公开名称由 index.dart 列出
 // - table_controller    数据、列、运行状态与命令（TableController）
-// - style.dart 入口      外观（TableStyle）
+// - style.dart          内部默认样式与行内控件反馈，公开 TableStyle 仍从 core_widgets/style.dart 导入
 // - event.dart 入口      用户交互事件（TableEvent、TableSelectionChange）
 // - table_view          装配：把 controller 状态投影成表头行 / 数据行 / 合计行（Table）
 // - table_cells         表头与数据单元格、内置控件的构建

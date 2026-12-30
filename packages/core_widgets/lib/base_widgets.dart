@@ -1,8 +1,8 @@
 /// 可独立使用的组件与行为模型。样式、图标和装饰通过实例参数传入。
 library;
 
-export 'src/base_widgets/basic/button.dart' show Button, ButtonElement, ButtonThemeData;
-export 'src/base_widgets/basic/card.dart' show Card;
+export 'src/base_widgets/basic/button/button.dart' show Button, ButtonElement, ButtonThemeData;
+export 'src/base_widgets/basic/card/card.dart' show Card;
 export 'src/base_widgets/forms/button_group/button_group.dart'
     show
         ButtonGroup,
@@ -17,7 +17,7 @@ export 'src/base_widgets/overlays/dialog/actions.dart'
 export 'src/base_widgets/overlays/dialog/dialog.dart' show Dialog;
 export 'src/base_widgets/overlays/drawer/index.dart';
 export 'src/base_widgets/overlays/dropdown.dart' show Dropdown;
-export 'src/base_widgets/basic/group_box.dart' show GroupBox, GroupBoxThemeData;
+export 'src/base_widgets/basic/group_box/group_box.dart' show GroupBox, GroupBoxThemeData;
 export 'src/base_widgets/forms/input/index.dart';
 export 'src/base_widgets/navigation/layout/index.dart'
     show AppBar, AppBarThemeData, BackButtonBuilder, BottomTabBar, BottomTabBarItem;
@@ -35,12 +35,12 @@ export 'src/base_widgets/forms/radio/index.dart';
 export 'src/base_widgets/forms/select/select.dart'
     show Select, SelectState, SelectOption, SelectOptionState, SelectTriggerBuilder;
 export 'src/base_widgets/forms/slider/index.dart';
-export 'src/base_widgets/forms/switch.dart' show Switch, SwitchThemeData, SwitchBuilder;
+export 'src/base_widgets/forms/switch/switch.dart' show Switch, SwitchThemeData, SwitchBuilder;
 export 'src/base_widgets/data/table/index.dart';
 export 'src/base_widgets/navigation/tabs/tabs.dart'
     show Tabs, TabsState, TabItem, TabItemState, TabStyleBuilder, TabBuilder;
 export 'src/base_widgets/basic/tag/index.dart';
-export 'src/base_widgets/overlays/tooltip.dart' show Tooltip, TooltipThemeData;
+export 'src/base_widgets/overlays/tooltip/tooltip.dart' show Tooltip, TooltipThemeData;
 export 'src/base_widgets/data/tree/index.dart';
 
 export 'src/base_widgets/foundation/models/label.dart' show LabelModel;
@@ -51,8 +51,8 @@ export 'src/base_widgets/navigation/scaffold.dart' show Scaffold, ScaffoldScope,
 export 'src/base_widgets/overlays/context_menu.dart' show ContextMenu;
 export 'src/base_widgets/overlays/overlay_transition.dart' show OverlayTransition;
 export 'src/base_widgets/overlays/popup_bubble.dart' show PopupBubble;
-export 'src/base_widgets/basic/divider.dart' show Divider;
-export 'src/base_widgets/basic/badge.dart' show Badge;
+export 'src/base_widgets/basic/divider/divider.dart' show Divider;
+export 'src/base_widgets/basic/badge/badge.dart' show Badge;
 export 'src/base_widgets/basic/loading.dart' show LoadingWidget;
-export 'src/base_widgets/basic/skeleton.dart' show Skeleton;
-export 'src/base_widgets/basic/watermark.dart' show Watermark;
+export 'src/base_widgets/basic/skeleton/skeleton.dart' show Skeleton;
+export 'src/base_widgets/basic/watermark/watermark.dart' show Watermark;

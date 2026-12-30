@@ -21,11 +21,18 @@ class SaveButton extends StatelessWidget {
 }
 ```
 
-单文件组件直接放在所属分类下，例如 `basic/divider.dart`。包含多个实现文件的组件保留独立目录，例如 `data/table/`。使用组件时统一从 `package:core_widgets/base_widgets.dart` 导入。
+## 目录与样式
+
+有默认外观的组件按目录管理，例如 [basic/button/](basic/button/)：
+
+- [button.dart](basic/button/button.dart) 负责声明、布局和交互，通过 `part 'style.dart';` 接入外观。
+- [style.dart](basic/button/style.dart) 以 `part of 'button.dart';` 开头。默认样式、状态反馈和配色计算均为库私有成员，不单独导入或导出。同目录有多组外观时用 `组件名_style.dart` 区分。
+
+只负责行为且没有默认外观的组件无需空样式文件。上层仍统一从 `package:core_widgets/base_widgets.dart` 导入组件。
 
 | 目录 | 职责 |
 | --- | --- |
-| `basic` | [Button](basic/button.dart)、[Card](basic/card.dart)、Divider、Tag、Badge、Skeleton 等 |
+| `basic` | [Button](basic/button/button.dart)、[Card](basic/card/card.dart)、Divider、Tag、Badge、Skeleton 等 |
 | `forms` | [Form](forms/form/README.md)、Input、Select、Picker、Slider、开关和选择组 |
 | `overlays` | PopupBubble、OverlayTransition、MenuBar、ContextMenu、Dropdown、弹窗和通知 |
 | `navigation` | Scaffold、AppBar、BottomTabBar、Tabs |

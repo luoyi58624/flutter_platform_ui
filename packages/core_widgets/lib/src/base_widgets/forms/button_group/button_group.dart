@@ -6,11 +6,12 @@ import 'package:flutter/rendering.dart' show FlexParentData, RenderFlex;
 import 'package:flutter/semantics.dart' show SemanticsProperties;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 
-import '../../basic/button.dart' show Button, ButtonThemeData;
+import '../../basic/button/button.dart' show Button, ButtonThemeData;
 import '../checkbox/index.dart';
 import '../radio/index.dart';
 
 part 'body.dart';
+part 'style.dart';
 
 /// 按钮组的激活方式；单/多选模型分别复用 RadioGroup、CheckboxGroup。
 enum ButtonGroupSelection { none, single, multiple }

@@ -11,24 +11,6 @@ class _GroupBody<T> extends StatefulWidget {
 }
 
 class _GroupBodyState<T> extends State<_GroupBody<T>> {
-  static const _defaultItem = Style(
-    minWidth: 48,
-    minHeight: 36,
-    alignment: .center,
-    widthFactor: 1,
-    heightFactor: 1,
-    userSelect: .none,
-    cursor: SystemMouseCursors.click,
-    bgColor: .new(0xfff4f7fc),
-    color: .new(0xff24324a),
-    onHover: .new(bgColor: .new(0xffe5edff)),
-    onSelected: .new(bgColor: .new(0xff2861dd), color: .new(0xffffffff), iconColor: .new(0xffffffff)),
-    onDisabled: .new(opacity: .45, cursor: SystemMouseCursors.forbidden),
-    onFocusVisible: .new(outline: .new(outlineColor: .new(0xff24324a), outlineWidth: 2, outlineOffset: -3)),
-  );
-  // 自定义组件自行管理内容区域，普通文字需要为相邻按钮留出间距。
-  static final _textItem = _defaultItem.copyWith(padding: const EdgeInsets.symmetric(horizontal: 10));
-
   final _nodes = <T, FocusNode>{};
   late Map<T, ButtonGroupItem<T>> _items;
   T? _lastFocus;
@@ -138,23 +120,9 @@ class _GroupBodyState<T> extends State<_GroupBody<T>> {
     // 只转交给本次更新仍可用的项。清空后异步补回不能从用户已进入的其它控件抢焦点。
     _restoreFocus = false;
     final theme = group.inheritTheme ? Div.maybeOf(context)?.getVar<ButtonThemeData>(Tokens.button) : null;
-    final height = theme?.heightFor(block: group.block);
-    final rounded = theme?.rounded ?? (group.inheritTheme && group.itemStyleBuilder == null ? 6.0 : null);
-    final style =
-        group.style ??
-        group.defaultStyle(context) ??
-        (rounded == null ? null : Style(borderRadius: .circular(rounded), clipBehavior: .antiAlias));
+    final style = group.style ?? group.defaultStyle(context) ?? group._containerStyle(theme);
     final groupStyle = style?.resolveEnvironment(context);
-    late final preset = Style(
-      alignment: .center,
-      widthFactor: 1,
-      heightFactor: 1,
-      minHeight: height,
-      fontSize: theme?.fontSize,
-      iconSize: theme?.iconSize,
-      bgColor: theme?.bgColor,
-      border: theme?.border,
-    );
+    late final preset = group._presetItemStyle(theme);
 
     Widget item(int index) {
       final data = group.items[index];

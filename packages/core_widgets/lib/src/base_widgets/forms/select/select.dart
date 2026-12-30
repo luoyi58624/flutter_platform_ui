@@ -9,7 +9,7 @@ import 'package:core_widgets/style.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart';
 
-import '../../basic/button.dart' show Button;
+import '../../basic/button/button.dart' show Button;
 import '../checkbox/index.dart';
 import '../form/index.dart';
 import '../input/index.dart';
@@ -18,6 +18,7 @@ import '../radio/index.dart';
 part 'state.dart';
 part 'panel.dart';
 part 'caption.dart';
+part 'style.dart';
 
 /// 选择器的扁平候选项。业务值必须唯一且非空，空值留给单选清除操作。
 @immutable
@@ -234,19 +235,7 @@ class Select<T extends Object> extends StatefulWidget {
       triggerBuilder?.call(context, state) ?? state.buildDefaultTrigger(context);
 
   /// 面板外壳不参与命令或焦点管理。
-  Widget buildPanel(BuildContext context, Widget child) => Div(
-    style:
-        panelStyle ??
-        const .new(
-          padding: .symmetric(horizontal: 8),
-          bgColor: .new(0xffffffff),
-          color: .new(0xff24324a),
-          border: .all(borderColor: .new(0xffc2cddd)),
-          borderRadius: .all(.circular(8)),
-          clipBehavior: .antiAlias,
-        ),
-    child: child,
-  );
+  Widget buildPanel(BuildContext context, Widget child) => Div(style: panelStyle ?? _defaultPanelStyle, child: child);
 
   /// 非编辑单选框可返回 [buildPanel] 中列表外的留白，让当前选项在触发器原位展开。
   /// 默认返回 null，沿用方向定位。显式 [placement]、没有匹配值、搜索和多选时不启用。
@@ -258,16 +247,7 @@ class Select<T extends Object> extends StatefulWidget {
       math.max(optionExtent, (MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling).scale(24) + 24);
 
   /// 行外观与行装饰独立于基础激活入口。
-  Style buildOptionStyle(BuildContext context, SelectOptionState<T> option) =>
-      optionStyle ??
-      .new(
-        alignment: AlignmentDirectional.centerStart,
-        userSelect: .none,
-        cursor: SystemMouseCursors.click,
-        bgColor: option.active ? const .new(0xfff4f7fc) : null,
-        onSelected: const .new(color: .new(0xff2861dd), iconColor: .new(0xff2861dd), fontWeight: .w600),
-        onDisabled: const .new(opacity: .45, cursor: SystemMouseCursors.forbidden),
-      );
+  Style buildOptionStyle(BuildContext context, SelectOptionState<T> option) => optionStyle ?? option._defaultStyle;
 
   /// 装饰已经包含选择、键盘和语义的行，不要再创建激活入口。
   Widget decorateOption(BuildContext context, SelectOptionState<T> option, Div row) => row;

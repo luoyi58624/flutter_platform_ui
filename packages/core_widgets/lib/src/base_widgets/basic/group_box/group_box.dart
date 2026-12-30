@@ -3,6 +3,8 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:el_annotation/el_annotation.dart' show ElMergeModel;
 
+part 'style.dart';
+
 /// [Tokens.groupBox]：标题分组的样式，不改变正文的焦点与布局。
 @immutable
 class const GroupBoxThemeData({
@@ -53,8 +55,6 @@ class const GroupBox({
   /// 分组正文，切换标题有无不会重建正文状态。
   required final Widget child,
 }) extends StatelessWidget {
-  static const _defaultTitleStyle = Style(fontWeight: .w600, color: .new(0xff344563), padding: .only(bottom: 8));
-
   @override
   Widget build(BuildContext context) {
     final shared = StyleContext(context).getVar<GroupBoxThemeData>(Tokens.groupBox);
@@ -82,14 +82,4 @@ class const GroupBox({
     final line = theme?.dividerColor;
     return line == null ? group : CustomPaint(foregroundPainter: _GroupDivider(line), child: group);
   }
-}
-
-/// 底线画在正文上方，不增加分组高度，也不裁剪子控件。
-class const _GroupDivider(final Color color) extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) =>
-      canvas.drawRect(Rect.fromLTWH(0, size.height - 1, size.width, 1), Paint()..color = color);
-
-  @override
-  bool shouldRepaint(_GroupDivider oldDelegate) => oldDelegate.color != color;
 }

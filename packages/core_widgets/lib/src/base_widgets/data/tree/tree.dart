@@ -13,6 +13,8 @@ import 'controller.dart';
 import 'item.dart';
 import 'width.dart';
 
+part 'style.dart';
+
 /// [Tokens.tree]：多棵树共享的缩进与行样式。
 @immutable
 class const TreeThemeData({
@@ -65,19 +67,6 @@ class Tree extends StatefulWidget {
 
   /// 数据、展开与单选；可通过 [TreeController.scrollState] 访问实际视口。
   final TreeController controller;
-
-  static const _defaultStyle = TreeStyle(
-    tree: .new(
-      onFocusVisible: .new(outline: .new(outlineWidth: 2, outlineOffset: -2, outlineColor: .new(0xff2861dd))),
-    ),
-    row: .new(
-      userSelect: .none,
-      borderRadius: .all(.circular(6)),
-      onHover: .new(bgColor: .new(0xfff4f7fc)),
-      onSelected: .new(bgColor: .new(0xffe8efff), color: .new(0xff2861dd)),
-      onDisabled: .new(opacity: .45),
-    ),
-  );
 
   /// 行高、缩进、树与行的外观。传入空的 [TreeStyle] 可只保留结构布局。
   TreeStyle get style => _style ?? _defaultStyle;
@@ -568,10 +557,7 @@ class _TreeViewState extends State<Tree> {
     final selected = InheritedModel.inheritFrom<_TreeSelection>(context, aspect: key)!.selected == key;
     final hint = labelFit != null && widget.labelTooltip != null && node.label is String;
     final direction = Directionality.of(context);
-    final rtl = direction == TextDirection.rtl;
     void toggle() => _expand(node, !_controller.isExpanded(key));
-    final chevron = expandStyle.iconSize ?? 12.0;
-    const motion = Duration(milliseconds: 150);
     return Div(
       key: ValueKey<Object>(key),
       selected: selected,
@@ -649,21 +635,11 @@ class _TreeViewState extends State<Tree> {
                         onDoubleTapDown: widget.expandOnTap ? null : (event) => event.stopPropagation(),
                       ),
                       style: expandStyle,
-                      // 同一个箭头转向阅读方向的下方，展开与收起之间连续过渡。
                       child: Div(
-                        style: Style(
-                          transform: expanded ? Transform.rotate(rtl ? -math.pi / 2 : math.pi / 2) : null,
-                          transition: const [.field(.transform, motion, Curves.easeOut)],
-                        ),
+                        style: _expandMotion(expanded, direction),
                         child: Builder(
                           builder: (context) => Div(
-                            style: Style(
-                              width: chevron,
-                              height: chevron,
-                              iconSize: chevron,
-                              iconColor: expandStyle.iconColor ?? Div.of(context).textStyle.color,
-                              alignment: .center,
-                            ),
+                            style: _expandIconStyle(context, expandStyle),
                             child: widget.expandIcon ?? PlatformIcons.current.treeExpand,
                           ),
                         ),
@@ -693,21 +669,10 @@ class _TreeViewState extends State<Tree> {
     );
   }
 
-  // 溢出策略是盒自身的排版配置，不从外层 Div 继承。复用单行样式，避免每个节点另建 Style。
-  static final _labelStyles = {
-    for (final overflow in TextOverflow.values) overflow: Style(softWrap: false, maxLines: 1, textOverflow: overflow),
-  };
-
   /// 只隐藏和行语义重复的标签；自定义编辑器仍在行样式作用域内构建。
   Widget _label(TreeItem node) {
     final preview = _preview == node.value;
-    final child = Div(
-      key: preview ? _labelKey : null,
-      style:
-          _labelStyles[_style.row.textOverflow ?? _style.tree.textOverflow] ??
-          const Style(softWrap: false, maxLines: 1),
-      child: node.label ?? '',
-    );
+    final child = Div(key: preview ? _labelKey : null, style: _labelStyle, child: node.label ?? '');
     return ExcludeSemantics(
       excluding: node.semanticLabel != null || node.label is String || node.label is num,
       child: preview ? widget.labelTooltip!(_popupKey, node.label as String, child) : child,

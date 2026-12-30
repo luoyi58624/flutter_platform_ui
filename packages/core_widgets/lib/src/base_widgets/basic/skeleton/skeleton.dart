@@ -2,6 +2,8 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
+part 'style.dart';
+
 /// 加载时展示占位骨架，保留正文状态。
 class Skeleton extends StatelessWidget {
   /// 创建带有可选头像占位的骨架屏。
@@ -64,24 +66,12 @@ class Skeleton extends StatelessWidget {
 
   /// 在根 Div 内订阅背景色，让局部变量只刷新占位部分。
   Widget _buildPlaceholder(BuildContext context) {
-    final fill = color ?? (ThemeModeProvider.isDark(context) ? const Color(0x22ffffff) : const Color(0x15000000));
+    final fill = _fillColor(context);
     final count = _rowCount;
-    Widget block(Object width, double height, [double? radius]) => Div(
-      style: Style(width: width, height: height, bgColor: fill, borderRadius: .circular(radius ?? 6)),
-    );
+    Widget block(Object width, double height, [double? radius]) => Div(style: _blockStyle(fill, width, height, radius));
 
     return Div(
-      style: Style(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        animation: const [
-          Animation(
-            animationDuration: Duration(milliseconds: 1500),
-            animationTimingFunction: Curves.easeInOut,
-            animationIterationCount: double.infinity,
-            keyframes: {0: Style(opacity: 1), 50: Style(opacity: .45), 100: Style(opacity: 1)},
-          ),
-        ],
-      ),
+      style: _pulseStyle,
       child: Row(
         crossAxisAlignment: .start,
         spacing: avatar ? 14 : 0,

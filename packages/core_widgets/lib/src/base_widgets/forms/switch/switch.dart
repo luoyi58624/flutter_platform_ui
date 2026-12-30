@@ -8,8 +8,10 @@ import 'package:core_widgets/widgets.dart';
 import 'package:el_annotation/el_annotation.dart' show ElMergeModel;
 import 'package:flutter/gestures.dart' show kTouchSlop;
 
-import '../foundation/toggle.dart';
-import 'form/index.dart' show FormModelValueMixin;
+import '../../foundation/toggle/toggle.dart';
+import '../form/index.dart' show FormModelValueMixin;
+
+part 'style.dart';
 
 /// [Tokens.switchControl]：开关各部位可独立配置选中和禁用样式。
 @immutable
@@ -259,19 +261,8 @@ class _SwitchState extends ToggleState<Switch> with FormModelValueMixin<Switch, 
     final indicator =
         widget.builder?.call(context, loading) ??
         Div(
-          style: .new(
-            width: 40,
-            height: 22,
-            padding: const .all(3),
-            borderRadius: const .all(.circular(11)),
-            direction: Directionality.maybeOf(context),
-            alignment: value ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
-            bgColor: .new(value ? 0xff2861dd : 0xff78869b),
-            opacity: loading ? .6 : 1,
-          ),
-          child: const Div(
-            style: .new(width: 16, height: 16, borderRadius: .all(.circular(8)), bgColor: .new(0xffffffff)),
-          ),
+          style: _trackStyle(context),
+          child: const Div(style: _thumbStyle),
         );
     final label = widget.labelBuilder;
     if (label == null) return indicator;
@@ -291,7 +282,7 @@ class _SwitchState extends ToggleState<Switch> with FormModelValueMixin<Switch, 
     final styleOnly = widget.builder == null && widget.style != null && widget.labelBuilder == null;
     final item = buildToggle(
       focusNode: widget.focusNode,
-      style: style ?? (widget.builder == null ? ToggleState.defaultStyle : null),
+      style: style,
       disabled: widget.disabled,
       semantics: Semantics(
         container: true,
@@ -300,7 +291,8 @@ class _SwitchState extends ToggleState<Switch> with FormModelValueMixin<Switch, 
         enabled: active,
         onTap: active ? toggle : null,
       ),
-      builder: styleOnly ? null : _buildIndicator,
+      builder: widget.builder == null ? null : _buildIndicator,
+      indicator: widget.builder == null && !styleOnly ? Builder(builder: _buildIndicator) : null,
     );
     return widget.itemBuilder?.call(item) ?? item;
   }

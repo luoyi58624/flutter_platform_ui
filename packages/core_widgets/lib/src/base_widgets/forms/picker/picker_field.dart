@@ -4,10 +4,12 @@ import 'package:core_widgets/style.dart';
 import 'package:core_widgets/widgets.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 
-import '../../basic/button.dart' show Button;
+import '../../basic/button/button.dart' show Button;
 import '../../overlays/dialog/actions.dart';
 import '../../overlays/dialog/dialog.dart';
 import '../form/index.dart' show FormModelValueMixin;
+
+part 'picker_field_style.dart';
 
 /// 对话框内独立于业务值的选择草稿。只有基础字段收到确认结果后才提交。
 class PickerSession<T extends Object> extends ChangeNotifier implements ValueListenable<T> {
@@ -103,25 +105,8 @@ abstract class PickerField<T extends Object> extends ModelValue<T?> {
   Widget buildPanel(BuildContext context, PickerSession<T> session);
 
   /// 品牌可替换触发器的内容与外观，交互仍使用 state.buildTrigger。
-  Widget buildTrigger(BuildContext context, PickerFieldState<T> state) => state.buildTrigger(
-    context,
-    style:
-        style ??
-        const .new(
-          minWidth: 120,
-          minHeight: 40,
-          padding: .symmetric(horizontal: 10, vertical: 8),
-          alignment: AlignmentDirectional.centerStart,
-          widthFactor: 1,
-          heightFactor: 1,
-          bgColor: .new(0xffffffff),
-          color: .new(0xff24324a),
-          border: .all(borderColor: .new(0xffc2cddd)),
-          borderRadius: .all(.circular(6)),
-          onFocus: .new(border: .all(borderColor: .new(0xff2861dd))),
-          onDisabled: .new(bgColor: .new(0xfff4f7fc), opacity: .6),
-        ),
-  );
+  Widget buildTrigger(BuildContext context, PickerFieldState<T> state) =>
+      state.buildTrigger(context, style: style ?? _defaultTriggerStyle);
 
   /// 默认使用基础对话框。品牌只组合面板和确认操作，不复制路由/草稿生命周期。
   Future<bool> showPicker(BuildContext context, PickerSession<T> session) async =>

@@ -7,9 +7,10 @@ import 'package:core_widgets/foundation.dart';
 import 'package:core_widgets/style.dart';
 import 'package:flutter/services.dart' show HardwareKeyboard, KeyDownEvent, KeyEvent, KeyUpEvent, LogicalKeyboardKey;
 
-import '../../basic/button.dart' show Button;
+import '../../basic/button/button.dart' show Button;
 
 part 'keyboard.dart';
+part 'style.dart';
 
 /// 顶层菜单项的只读外观状态，展开状态与业务 selected 状态互不混淆。
 @immutable
@@ -72,20 +73,7 @@ class MenuBar extends StatefulWidget {
   final PopupTransition? transition;
 
   /// 仅在没有单项、共享或祖先样式时构建顶层行的默认外观。
-  Style buildItemStyle(BuildContext context, MenuBarItemState item) => .new(
-    minHeight: 40,
-    widthFactor: 1,
-    heightFactor: 1,
-    padding: .symmetric(horizontal: 12),
-    alignment: .center,
-    userSelect: .none,
-    borderRadius: .circular(6),
-    color: item.expanded ? const .new(0xff2861dd) : null,
-    bgColor: item.expanded ? const .new(0xfff4f7fc) : null,
-    onHover: const .new(bgColor: .new(0xfff4f7fc), color: .new(0xff2861dd)),
-    onFocusVisible: const .new(bgColor: .new(0xffdce8ff), color: .new(0xff2861dd)),
-    onDisabled: const .new(opacity: .4),
-  );
+  Style buildItemStyle(BuildContext context, MenuBarItemState item) => item._defaultStyle;
 
   /// 装饰已建立焦点/交互/语义的顶层行，不添加重复激活入口。
   Widget decorateItem(BuildContext context, MenuBarItemState item, Div row) => row;

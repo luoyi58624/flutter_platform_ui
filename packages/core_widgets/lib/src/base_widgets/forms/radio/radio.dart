@@ -5,7 +5,9 @@ import 'package:core_widgets/style.dart';
 import 'package:core_widgets/widgets.dart';
 import 'package:flutter/semantics.dart' show SemanticsProperties;
 
-import '../../foundation/toggle.dart';
+import '../../foundation/toggle/toggle.dart';
+
+part 'style.dart';
 
 /// 独立的布尔控件，默认未选中。点击或松开空格切换，不自动接入分组或表单。
 class const Radio({
@@ -120,18 +122,7 @@ class _RadioState extends ToggleState<Radio> {
       ),
       builder: widget.builder,
       label: widget.label,
-      indicator: !showMark
-          ? null
-          : Div(
-              style: .new(
-                width: 18,
-                height: 18,
-                borderRadius: const .all(.circular(9)),
-                border: value
-                    ? const .all(borderWidth: 5, borderColor: .new(0xff2861dd))
-                    : const .all(borderWidth: 1.5, borderColor: .new(0xff78869b)),
-              ),
-            ),
+      indicator: showMark ? Div(style: value ? _checked : _unchecked) : null,
     );
     return widget.itemBuilder?.call(item) ?? item;
   }

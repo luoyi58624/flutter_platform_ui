@@ -8,6 +8,7 @@ import 'package:core_widgets/widgets.dart';
 import '../../forms/button_group/button_group.dart';
 
 part 'strip.dart';
+part 'style.dart';
 
 /// 页签和正文以唯一业务值关联；正文默认在首次访问时挂载并保留状态。
 @immutable

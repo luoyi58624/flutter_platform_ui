@@ -14,6 +14,7 @@ import '../form/index.dart' show FormModelValueMixin, RequiredFormRule;
 
 part 'editable.dart';
 part 'input_number.dart';
+part 'style.dart';
 
 /// [Tokens.input]：文本、数字及选择字段共用同一份主题。显式样式和开关优先。
 @immutable

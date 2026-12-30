@@ -5,7 +5,9 @@ import 'package:core_widgets/style.dart';
 import 'package:el_annotation/el_annotation.dart' show ElMergeModel;
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 
-import 'popup_bubble.dart' show PopupBubble;
+import '../popup_bubble.dart' show PopupBubble;
+
+part 'style.dart';
 
 /// [Tokens.tooltip]：常规气泡与滑块值提示共用的外观。
 @immutable
@@ -92,7 +94,7 @@ class const Tooltip({
   Style _panelStyle(BuildContext context) =>
       style ??
       StyleContext(context).getVar<TooltipThemeData>(Tokens.tooltip)?.style ??
-      (defaultTargetPlatform.isDesktop ? _desktop : _mobile(context));
+      (defaultTargetPlatform.isDesktop ? _desktopStyle : _mobileStyle(context));
 
   /// 侧边至少留三个全角字，纵向至少能读一行。自定义内容和显式尺寸仍由调用方决定。
   ({bool hideWhenClipped, double? sideWidthFloor, double? minPanelHeight}) _anchorPolicy(BuildContext context) {
@@ -138,32 +140,6 @@ class const Tooltip({
         style: resolved.copyWith(bgColor: null, onDark: null, xs: null, sm: null, md: null, lg: null, xl: null),
         child: child,
       ),
-    );
-  }
-
-  static const _desktop = Style(
-    padding: EdgeInsets.all(5),
-    borderRadius: BorderRadius.all(Radius.circular(4)),
-    bgColor: Color(0xe6222222),
-    color: Color(0xffffffff),
-  );
-
-  static Style _mobile(BuildContext context) {
-    final dark = ThemeModeProvider.isDark(context);
-    final ink = dark ? const Color(0xff000000) : const Color(0xffffffff);
-    return Style(
-      maxWidth: 280,
-      minHeight: 34,
-      widthFactor: 1,
-      heightFactor: 1,
-      alignment: .center,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-      borderRadius: BorderRadius.circular(8),
-      bgColor: dark ? const Color(0xe6ffffff) : const Color(0xe6616161),
-      color: ink,
-      iconColor: ink,
-      fontSize: 14,
-      lineHeight: 20 / 14,
     );
   }
 }

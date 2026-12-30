@@ -546,21 +546,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
     final style = widget.style ?? StyleContext(context).getStyle(Tokens.select);
     late final text = displayText;
     return buildTriggerBox(
-      style:
-          style ??
-          const .new(
-            width: '100%',
-            minWidth: 120,
-            minHeight: 40,
-            padding: .symmetric(horizontal: 10),
-            color: .new(0xff24324a),
-            iconSize: 16,
-            bgColor: .new(0xffffffff),
-            border: .all(borderColor: .new(0xffc2cddd)),
-            borderRadius: .all(.circular(6)),
-            onFocusWithin: .new(border: .all(borderColor: .new(0xff2861dd))),
-            onDisabled: .new(bgColor: .new(0xfff4f7fc), opacity: .6),
-          ),
+      style: style ?? _defaultTriggerStyle,
       child: Row(
         children: [
           Expanded(
@@ -582,7 +568,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
                   )
                 : ExcludeSemantics(
                     child: Div(
-                      style: style == null && text.isEmpty ? const .new(color: .new(0xff687991)) : null,
+                      style: style == null && text.isEmpty ? _defaultPlaceholderStyle : null,
                       child: text.isEmpty ? widget.placeholder : text,
                     ),
                   ),
@@ -605,7 +591,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
             ExcludeSemantics(
               child: Div(
                 // 复用内联三角标记，不依赖图标字体或网络加载。
-                style: icons == null ? const .new(iconSize: 10, iconColor: .new(0xff53637a)) : null,
+                style: icons == null ? _defaultArrowStyle : null,
                 child: _open
                     ? icons?.collapse ?? PlatformIcons.current.sortAscending
                     : icons?.expand ?? PlatformIcons.current.sortDescending,

@@ -13,6 +13,7 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import '../form/index.dart' show FormModelValueMixin;
 
 part 'column.dart';
+part 'style.dart';
 
 /// [Tokens.picker]：多列滚轮的标题与选项外观。
 @immutable
@@ -172,7 +173,7 @@ class Picker<T extends Object> extends ModelValue<List<T>> {
     if (labelStyle case final style?) return style;
     final label = _theme(context)?.labelStyle;
     return label?.copyWith(minHeight: label.minHeight ?? 32, alignment: label.alignment ?? Alignment.center) ??
-        const .new(minHeight: 32, alignment: .center, fontSize: 13, fontWeight: .w500);
+        _defaultLabelStyle;
   }
 
   /// 裸用时区分选中、键盘焦点与禁用；品牌自绘行只复用滚轮布局。
@@ -187,16 +188,7 @@ class Picker<T extends Object> extends ModelValue<List<T>> {
         maxLines: item.maxLines ?? 1,
       );
     }
-    return .new(
-      alignment: .center,
-      userSelect: .none,
-      textOverflow: .ellipsis,
-      maxLines: 1,
-      borderRadius: .circular(6),
-      onSelected: const .new(bgColor: .new(0xfff4f7fc), color: .new(0xff2861dd), fontWeight: .w600),
-      onDisabled: const .new(opacity: .45),
-      outline: option.focused ? const .new(outlineColor: .new(0xff2861dd), outlineWidth: 2, outlineOffset: -2) : null,
-    );
+    return option._defaultStyle;
   }
 
   /// 装饰已有交互的选项，例如波纹，不建立第二个点击或焦点节点。

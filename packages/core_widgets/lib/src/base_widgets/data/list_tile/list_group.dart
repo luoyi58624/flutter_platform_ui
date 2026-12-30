@@ -14,7 +14,7 @@ class const ListGroup({
   final Style? itemStyle,
 
   /// 组内前缀、正文、后缀之间的水平间距，默认 8。
-  final double spacing = 8,
+  final double spacing = _defaultSpacing,
 
   /// 统一前缀槽宽度，未提供前缀的行也占位。省略时各行按内容布局。
   final double? leadingWidth,

@@ -6,12 +6,14 @@ import 'package:el_annotation/el_annotation.dart' show ElMergeModel;
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 
-import '../../basic/button.dart' show Button;
-import '../../basic/card.dart' show Card;
+import '../../basic/button/button.dart' show Button;
+import '../../basic/card/card.dart' show Card;
 import '../scaffold.dart' show Scaffold;
 
 part 'app_bar.dart';
+part 'app_bar_style.dart';
 part 'bottom_tab_bar.dart';
+part 'bottom_tab_bar_style.dart';
 
 extension on Style {
   /// 栏高不含安全区。先解析主题和断点，避免 Div 再次用变体中的高度覆盖安全区。

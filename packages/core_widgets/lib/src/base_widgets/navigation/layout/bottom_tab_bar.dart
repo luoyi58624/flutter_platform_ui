@@ -46,11 +46,8 @@ class const BottomTabBar({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final Style surface =
-        style ??
-        StyleContext(context).getStyle(Tokens.bottomTabBar) ??
-        const .new(height: 56, bgColor: .new(0xffffffff), color: .new(0xff1b2738));
-    final base = surface.height == null ? surface.copyWith(height: 56) : surface;
+    final surface = style ?? StyleContext(context).getStyle(Tokens.bottomTabBar) ?? _defaultBottomTabBarStyle;
+    final base = surface.height == null ? surface.copyWith(height: _defaultBottomTabBarStyle.height) : surface;
     return Card(
       inheritTheme: false,
       style: base._withInset(context, MediaQuery.paddingOf(context).bottom),
@@ -60,15 +57,8 @@ class const BottomTabBar({
 
   /// 选中外观由 itemStyle.onSelected 提供。
   Widget _buildRow(BuildContext context) {
-    final Style effectiveItemStyle =
-        itemStyle ??
-        const .new(
-          onSelected: .new(color: .new(0xff2861dd), bgColor: .new(0xfff4f7fc)),
-          onFocusVisible: .new(bgColor: .new(0xffdce8ff)),
-          onDisabled: .new(opacity: .36),
-        );
-    final Style effectiveLabelStyle =
-        labelStyle ?? const .new(fontSize: 12, maxLines: 1, softWrap: false, textOverflow: .ellipsis);
+    final effectiveItemStyle = itemStyle ?? _defaultBottomTabItemStyle;
+    final effectiveLabelStyle = labelStyle ?? _defaultBottomTabLabelStyle;
     return Div(
       style: const Style(clipBehavior: .hardEdge),
       child: Row(

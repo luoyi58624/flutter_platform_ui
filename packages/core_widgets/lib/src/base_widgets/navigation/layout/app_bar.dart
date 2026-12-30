@@ -98,13 +98,7 @@ class const AppBar({
     }
     return NavigationToolbar(
       leading: leading,
-      middle: title == null
-          ? null
-          : Div(
-              semantics: const .new(header: true),
-              style: const .new(maxLines: 1, softWrap: false, textOverflow: .ellipsis),
-              child: title,
-            ),
+      middle: title == null ? null : Div(semantics: const .new(header: true), style: _appBarTitleStyle, child: title),
       trailing: actions.isEmpty ? null : Row(mainAxisSize: .min, children: actions),
       centerMiddle: centerTitle,
       middleSpacing: middleSpacing,
@@ -115,7 +109,7 @@ class const AppBar({
   static Widget _backButton(BuildContext context, {required bool close, required EventHandler<TapEventDetails> onTap}) {
     return Button(
       inheritTheme: false,
-      style: const Style(width: 48, height: '100%', cursor: SystemMouseCursors.click),
+      style: _appBarBackStyle,
       onTap: onTap,
       child: close
           ? '×'
@@ -170,11 +164,11 @@ class _AppBarState extends State<AppBar> {
     final top = widget.ignoreStatusBar ? 0.0 : MediaQuery.paddingOf(context).top;
     final under = _scrolledUnder ? widget.scrolledUnderStyle : null;
     // 滚动变体只叠在调用方配置的顶栏上，不把默认外观混入自定义样式。
-    final Style surface =
+    final surface =
         widget.style?.merge(under) ??
         under ??
         StyleContext(context).getVar<AppBarThemeData>(Tokens.appBar)?.style ??
-        const .new(bgColor: .new(0xffffffff), color: .new(0xff1b2738), fontWeight: .w600);
+        _defaultAppBarStyle;
     final style = surface._withInset(context, top);
     // 文字和图标直接继承顶栏样式，滚动时保持工具栏子树不变。
     final iconColor = style.iconColor ?? style.color;
@@ -185,22 +179,9 @@ class _AppBarState extends State<AppBar> {
     );
     if (widget.ignoreStatusBar) return bar;
 
-    // 只在管理系统栏时订阅页面底色。状态栏按页面、工具栏、渐变首色和遮罩的绘制顺序合成。
-    var background = ThemeModeProvider.isDark(context) ? const Color(0xff000000) : const Color(0xffffffff);
-    final page = Scaffold.maybeOf(context)?.style.resolveEnvironment(context);
-    if (page?.bgColor case final color?) background = Color.alphaBlend(color, background);
-    if (style.bgColor case final color?) background = Color.alphaBlend(color, background);
-    if (style.gradient case final gradient?) background = Color.alphaBlend(gradient.colors.first, background);
     final scrim = top > 0 ? widget.statusBarScrim : null;
-    // 比较白色与黑色图标的对比度 1.05 / (L + .05) 和 (L + .05) / .05。
-    final adjusted = (scrim == null ? background : Color.alphaBlend(scrim, background)).computeLuminance() + .05;
-    final dark = adjusted * adjusted < 1.05 * .05;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle(
-        statusBarColor: const Color(0x00000000),
-        statusBarIconBrightness: dark ? .light : .dark,
-        statusBarBrightness: dark ? .dark : .light,
-      ),
+      value: style._statusBarStyle(context, scrim),
       child: Stack(
         fit: StackFit.passthrough,
         clipBehavior: .none,

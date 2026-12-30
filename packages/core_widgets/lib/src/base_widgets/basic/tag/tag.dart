@@ -10,8 +10,10 @@ import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 
 import '../../forms/checkbox/index.dart' show CheckboxGroup, CheckboxGroupScope;
 import '../../forms/form/index.dart' show FormModelValueMixin;
-import '../button.dart' show Button;
+import '../button/button.dart' show Button;
 import 'tag_group.dart' show TagGroup;
+
+part 'style.dart';
 
 /// [Tokens.tag]：标签的主体和删除按钮分别继承样式。
 @immutable
@@ -197,31 +199,6 @@ class TagState extends State<Tag> with ModelValueMixin<Tag, Object>, FormModelVa
   }
 
   static const _closeKey = ValueKey(#tagClose);
-
-  // 仅在没有自定义外观时使用。静态标签不显示可点击的指针和悬停反馈。
-  static const _plain = Style(
-    padding: .symmetric(horizontal: 12, vertical: 6),
-    borderRadius: .all(.circular(16)),
-    bgColor: .new(0xfff4f7fc),
-    color: .new(0xff344563),
-    border: .all(borderColor: .new(0xffc2cddd)),
-    onDisabled: .new(opacity: .45),
-  );
-  static final _action = _plain.merge(
-    const .new(
-      cursor: SystemMouseCursors.click,
-      userSelect: .none,
-      onHover: .new(border: .all(borderColor: .new(0xff2861dd))),
-      onTap: .new(opacity: .8),
-      onSelected: .new(
-        bgColor: .new(0xff2861dd),
-        color: .new(0xffffffff),
-        border: .all(borderColor: .new(0xff2861dd)),
-      ),
-      onFocusVisible: .new(outline: .new(outlineWidth: 2, outlineOffset: 2, outlineColor: .new(0xff2861dd))),
-      onDisabled: .new(cursor: SystemMouseCursors.forbidden),
-    ),
-  );
 
   /// 只在键盘实际移除标签后接力。按声明顺序优先下一枚，末项退回上一枚；
   /// 用户在回调里指定的焦点、数量下限和禁用项优先于自动移焦。
