@@ -5,7 +5,7 @@
 - 基础交互：[按钮](./button)、[开关、滑块和分段选择器](./controls)、[加载指示器](./activity_indicator)。
 - 输入和表单：[输入框与搜索框](./fields)、[单选、多选与步进器](./choice)、[表单与输入行](./form)。
 - 日期和选择：[日期选择器](./date_picker)、[时钟与计时器](./time_picker)、[月历](./calendar)、[滚轮选择器](./picker)、[确认式字段与级联滚轮](./picker_field)。
-- 页面与列表：[应用、主题与页面栈](./app)、[导航栏与底部标签栏](./navigation)、[大标题与下拉刷新](./scroll_view)、[设置列表](./list_section)。
+- 页面与列表：[应用、主题与页面栈](./app)、[导航栏与底部标签栏](./navigation)、[大标题与下拉刷新](./scroll_view)、[设置列表](./list_section)、[侧滑与折叠](./swipe_actions)。
 - 弹层与菜单：[模态页面](./sheet)、[确认对话框](./alert_dialog)、[长按上下文菜单](./context_menu)、[底部操作菜单](./action_sheet)。
 
 ## 添加依赖

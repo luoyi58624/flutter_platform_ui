@@ -16,6 +16,7 @@ export 'package:core_widgets/cores.dart'
 export 'package:core_widgets/event.dart' show Event, EventHandler;
 export 'package:core_widgets/style.dart' show Style;
 
+export 'src/accessories.dart' show CupertinoBadge, CupertinoDivider;
 export 'src/action_sheet.dart' show CupertinoActionSheet, CupertinoActionSheetAction;
 export 'src/activity_indicator.dart' show CupertinoActivityIndicator;
 export 'src/alert_dialog.dart' show CupertinoAlertDialog;
@@ -26,9 +27,10 @@ export 'src/choice.dart'
     show CupertinoCheckbox, CupertinoCheckboxGroup, CupertinoChoice, CupertinoRadio, CupertinoRadioGroup;
 export 'src/components.dart' show CupertinoComponents, CupertinoVersion;
 export 'src/context_menu.dart' show CupertinoContextMenu, CupertinoContextMenuAction;
+export 'src/expansion_tile.dart' show CupertinoExpansionTile, CupertinoExpansionTileController;
 export 'src/form.dart'
     show CupertinoForm, CupertinoFormRow, CupertinoFormSection, CupertinoFormState, CupertinoTextFormFieldRow;
-export 'src/list_section.dart' show CupertinoListSection, CupertinoListTile;
+export 'src/list_section.dart' show CupertinoListSection, CupertinoListTile, CupertinoListTileChevron;
 export 'src/navigation_bar.dart' show CupertinoNavigationBar, CupertinoNavigationBarBackButton;
 export 'src/page_route.dart'
     show CupertinoFullscreenDialogTransition, CupertinoPage, CupertinoPageRoute, CupertinoPageTransition;
@@ -52,6 +54,8 @@ export 'src/sheet.dart' show CupertinoSheet, CupertinoSheetDetent, CupertinoShee
 export 'src/slider.dart' show CupertinoSlider;
 export 'src/sliver_refresh.dart' show CupertinoSliverRefreshControl;
 export 'src/stepper.dart' show CupertinoStepper;
+export 'src/swipe_actions.dart'
+    show CupertinoSwipeActions, CupertinoSwipeAction, CupertinoSwipeActionsController, CupertinoSwipeSide;
 export 'src/switch.dart' show CupertinoSwitch;
 export 'src/tab_bar.dart' show CupertinoTabBar;
 export 'src/tab_scaffold.dart' show CupertinoTabController, CupertinoTabScaffold, CupertinoTabView;

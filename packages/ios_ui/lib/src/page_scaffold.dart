@@ -40,8 +40,9 @@ class CupertinoPageScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     CupertinoComponents.of(context);
+    final background = backgroundColor ?? Div.of(context).bgColor;
     return Scaffold(
-      style: .new(bgColor: backgroundColor ?? Div.of(context).bgColor),
+      style: .new(bgColor: background, vars: {Tokens.currentBgColor: background}),
       appBar: navigationBar,
       body: child,
       footer: bottomBar,

@@ -334,6 +334,11 @@ export const ios: Section[] = [
         keywords: 'CupertinoPickerField CupertinoDatePickerField CupertinoTimePickerField CupertinoMultiPicker CupertinoPickerDefaultSelectionOverlay 联动 多列 草稿',
       },
       {
+        text: 'CupertinoSwipeActions 侧滑与折叠', link: '/ios_ui/swipe_actions',
+        description: '滑出操作并滑选，归档或撤销邮件，折叠带未读徽章的列表。',
+        keywords: 'CupertinoSwipeAction CupertinoSwipeActionsController CupertinoSwipeSide CupertinoExpansionTile CupertinoExpansionTileController CupertinoListTileChevron CupertinoDivider CupertinoBadge 收件箱 分隔线 侧滑 全滑 折叠 徽章',
+      },
+      {
         text: 'CupertinoActionSheet 操作菜单', link: '/ios_ui/action_sheet',
         description: '从底部选择操作，区分置顶、移除与取消。',
         keywords: 'CupertinoActionSheetAction 操作表 action sheet 弹层 危险操作 取消',

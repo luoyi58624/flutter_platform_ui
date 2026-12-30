@@ -4,6 +4,7 @@ import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
+import 'accessories.dart';
 import 'components.dart';
 
 /// 设置列表的一组行，支持标题、说明和随阅读方向缩进的分隔线。
@@ -53,7 +54,9 @@ class CupertinoListSection extends StatelessWidget {
     final contrast = MediaQuery.highContrastOf(context);
     final ink = vars.textColor;
     final detail = ink.withValues(alpha: contrast ? .85 : .6);
-    final card = vars.currentBgColor == vars.cardColor ? Color(vars.isDark ? 0xff2c2c2e : 0xffffffff) : vars.cardColor;
+    final card =
+        style?.bgColor ??
+        (vars.currentBgColor == vars.cardColor ? Color(vars.isDark ? 0xff2c2c2e : 0xffffffff) : vars.cardColor);
     return Padding(
       padding: .symmetric(horizontal: _inset ? 16 : 0),
       child: Column(
@@ -74,16 +77,12 @@ class CupertinoListSection extends StatelessWidget {
           Div(
             style: Style(
               bgColor: card,
+              vars: {Tokens.currentBgColor: card},
               borderRadius: _inset ? .circular(modern ? 22 : 11) : null,
               clipBehavior: .antiAlias,
             ).merge(style),
             child: ListGroup(
-              divider: Padding(
-                padding: EdgeInsetsDirectional.only(start: dividerInset),
-                child: Div(
-                  style: .new(height: .5, bgColor: ink.withValues(alpha: contrast ? .5 : .18)),
-                ),
-              ),
+              divider: CupertinoDivider(indent: dividerInset),
               children: children,
             ),
           ),
@@ -149,7 +148,7 @@ class CupertinoListTile extends StatelessWidget {
     final vars = Div.of(context);
     final ink = vars.textColor;
     final detail = ink.withValues(alpha: MediaQuery.highContrastOf(context) ? .85 : .58);
-    final end = trailing ?? (showChevron && onTap != null ? _chevron : null);
+    final end = trailing ?? (showChevron && onTap != null ? const CupertinoListTileChevron() : null);
     return ListTile(
       disabled: disabled,
       selected: selected,
@@ -193,10 +192,25 @@ class CupertinoListTile extends StatelessWidget {
       trailing: end,
     );
   }
+}
 
-  static const _chevron = Icon.svg(
-    '<svg viewBox="0 0 20 20"><path d="m7 4 6 6-6 6" stroke="currentColor" stroke-opacity=".4" '
+/// 列表末端的导航指示。默认按文字方向指向下一页，不单独响应点击。
+class CupertinoListTileChevron extends StatelessWidget {
+  /// 默认使用 20 点的方形图标槽。
+  const CupertinoListTileChevron({super.key, this.size = 20, this.color}) : assert(size >= 0);
+
+  /// 正方形边长。
+  final double size;
+
+  /// 省略时使用随对比度变化的次要图标色。
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => Icon.svg(
+    '<svg viewBox="0 0 20 20"><path d="m7 4 6 6-6 6" stroke="currentColor" '
     'stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" fill="none"/></svg>',
+    size: size,
+    color: color ?? Div.of(context).textColor.withValues(alpha: MediaQuery.highContrastOf(context) ? .7 : .4),
     matchTextDirection: true,
   );
 }

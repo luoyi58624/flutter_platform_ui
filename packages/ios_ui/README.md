@@ -12,6 +12,8 @@
 
 | 组件 | 用途 |
 | --- | --- |
+| [`CupertinoSwipeActions`、`CupertinoExpansionTile`](../../docs/docs/ios_ui/swipe_actions.md) | 双向滑动、滑选、全滑执行和折叠列表 |
+| [`CupertinoListTileChevron`、`CupertinoBadge`、`CupertinoDivider`](../../docs/docs/ios_ui/swipe_actions.md) | 列表箭头、徽章和分隔线 |
 | [`CupertinoCalendar`](../../docs/docs/ios_ui/calendar.md) | 翻月、年份定位和不可选日期过滤 |
 | [`CupertinoTimePicker`、`CupertinoTimerPicker`](../../docs/docs/ios_ui/time_picker.md) | 12/24 小时制、秒列、范围与时长步长 |
 | [`CupertinoMultiPicker`、`CupertinoPickerField`、`CupertinoDatePickerField`、`CupertinoTimePickerField`](../../docs/docs/ios_ui/picker_field.md) | 独立或级联多列、Sheet 草稿和确认提交 |
