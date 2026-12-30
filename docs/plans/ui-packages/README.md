@@ -86,7 +86,7 @@ flowchart TD
 | `package:core_widgets/flutter_widgets.dart` | 统一处理 Flutter 同名类型冲突的辅助入口 | 保持 hide 列表可审计；不作为所有包互相转导的通道 |
 | `package:core_widgets/base_widgets.dart` | 基础控件、控制器、模型、局部样式和 Builder | 不整库转导 Core；组件作者需要 `Style` 等时显式导入 Core |
 | `package:material2_ui/material2_ui.dart` | 成品组件和用户实际需要的模型、控制器、视图、选区入口 | 使用 show 白名单；不同时公开基础版和成品版的同名 Widget |
-| `package:ios_ui/ios_ui.dart` | CupertinoComponents、CupertinoVersion、CupertinoButton 和按钮所需的配置 | 复用基础 Button，不依赖其他品牌包 |
+| `package:ios_ui/ios_ui.dart` | [CupertinoComponents、应用与导航、控件、表单、选择器、菜单和弹层](../../docs/ios_ui/index.md) | 共用 Core 手势、选区与 Base 状态，在 iOS 18 / 26 间切换，不依赖其他品牌包 |
 
 **类型只有一个定义。** 例如 `M2Button` 与 `WinButton` 都在构建时组合 `base_widgets.Button`，应用不接触基础按钮；`FormRule`、`MenuItem` 或 `SelectionController` 若无需二次封装则直接转导原类型。不要为同一个模型制造两个不兼容的 Dart 类型。跨层复用由包入口限定公开名称，测试从包外视角验证可导入性。
 

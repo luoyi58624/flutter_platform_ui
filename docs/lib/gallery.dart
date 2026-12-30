@@ -87,6 +87,28 @@ enum _Topic {
     'div/interaction' => .events,
     'scroll/virtual' || 'scroll/viewport' || 'scroll/table' => .virtual,
     'div/engines' || 'div/performance' || 'scroll/performance' => .performance,
+    'ios_ui/scroll_view' => .scroll,
+    'ios_ui/range_slider' => .controls,
+    'ios_ui/text_selection' => .editing,
+    'ios_ui/calendar' ||
+    'ios_ui/choice' ||
+    'ios_ui/color_picker' ||
+    'ios_ui/date_picker' ||
+    'ios_ui/picker' ||
+    'ios_ui/picker_field' ||
+    'ios_ui/time_picker' => .pickers,
+    'ios_ui/list_section' || 'ios_ui/swipe_actions' => .data,
+    'ios_ui/app' ||
+    'ios_ui/pages' ||
+    'ios_ui/split_view' ||
+    'ios_ui/tabs' ||
+    'ios_ui/toolbar' => .navigation,
+    'ios_ui/alert_dialog' ||
+    'ios_ui/context_menu' ||
+    'ios_ui/menu' ||
+    'ios_ui/popup_route' ||
+    'ios_ui/sheet' => .menus,
+    'ios_ui/progress' => .feedback,
     _ when page.startsWith('event/') => .events,
     _ when page.startsWith('scroll/') => .scroll,
     _ when page.startsWith('core_widgets/editable') => .editing,
@@ -131,8 +153,11 @@ class _GalleryHome extends HookWidget {
       if (_Platform.of(group) != tab) continue;
       final name = entry.preview.name ?? entry.id;
       final topic = _Topic.of(entry.page);
-      final terms = '$name ${entry.id} $group ${topic.title}';
-      if (query.isNotEmpty && !terms.toLowerCase().contains(query)) continue;
+      if (query.isNotEmpty) {
+        final page = entry.page.split('/').last.replaceAll('_', ' ');
+        final terms = '$name ${entry.id} $group ${topic.title} $page';
+        if (!terms.toLowerCase().contains(query)) continue;
+      }
       (groups[topic] ??= []).add((id: entry.id, name: name));
       count++;
     }
