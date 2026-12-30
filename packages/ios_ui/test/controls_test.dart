@@ -5,7 +5,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ios_ui/ios_ui.dart';
-import 'package:ios_ui/src/thumb.dart' show ControlThumb;
+import 'package:ios_ui/src/components/skin/thumb/index.dart' show ControlThumb;
 
 void main() {
   Widget host(
