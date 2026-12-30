@@ -1,3 +1,18 @@
 part of 'index.dart';
 
-// 预留 Material 3 外观，当前沿用 Material 2。
+extension on StyleContext {
+  Style _m3Selected() =>
+      Style(
+        color: onSecondaryContainer,
+        iconColor: onSecondaryContainer,
+        fontWeight: .w500,
+        bgColor: secondaryContainer,
+      ).merge(
+        AndroidRippleExt.feedback(
+          onSecondaryContainer,
+          hoverOpacity: .08,
+          pressOpacity: .10,
+          background: secondaryContainer,
+        ),
+      );
+}

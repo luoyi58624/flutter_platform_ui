@@ -1,3 +1,3 @@
 part of 'index.dart';
 
-// 预留 Material 3 外观，当前沿用 Material 2。
+// M3 分组不单独绘制，外观由 AndroidTag 提供。

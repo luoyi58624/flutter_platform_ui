@@ -1,3 +1,3 @@
 part of 'index.dart';
 
-// 预留 Material 3 外观，当前沿用 Material 2。
+// M3 背景、前景和圆角由 AndroidComponents 的 Tokens.toast 一起注入。

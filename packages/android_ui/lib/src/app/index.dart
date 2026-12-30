@@ -5,10 +5,13 @@ import 'package:core_widgets/base_widgets.dart'
         Form,
         FormItem,
         GroupBoxThemeData,
+        InputThemeData,
         PickerThemeData,
         SliderThemeData,
-        SwitchThemeData;
+        SwitchThemeData,
+        TooltipThemeData;
 import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/extensions.dart' show ColorExt;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
@@ -22,13 +25,34 @@ import '../selection/menus.dart';
 part 'm2.dart';
 part 'm3.dart';
 
+// 两版单选、复选和开关都保留至少 48 的热区，指示器分别由版本文件绘制。
+const _choice = Style(
+  minWidth: 48,
+  minHeight: 48,
+  widthFactor: 1,
+  heightFactor: 1,
+  alignment: .center,
+  clipBehavior: .none,
+  userSelect: .none,
+  cursor: SystemMouseCursors.click,
+  onDisabled: .new(cursor: SystemMouseCursors.forbidden),
+);
+
 /// Android 组件使用的 Material 设计版本，与设备系统版本无关。
 enum AndroidVersion {
   /// 当前默认外观。
   m2,
 
-  /// 预留 Material 3；独立外观实现之前沿用 M2。
+  /// Material 3，使用分层表面色、圆形按钮与选中指示器。
   m3,
+}
+
+/// 仅供品牌内部需要更换布局或绘制方式的控件使用。普通样式直接读取公共 token。
+extension AndroidDesign on BuildContext {
+  bool get useM3 {
+    final components = ComponentProvider.of(this);
+    return components is AndroidComponents && components.version == .m3;
+  }
 }
 
 /// 安装品牌配色、图标和选区工具栏。滚动条与刷新器继续按当前平台选择。

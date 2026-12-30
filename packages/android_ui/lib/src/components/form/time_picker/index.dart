@@ -4,16 +4,17 @@ import 'package:android_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show PickerFieldState, PickerSession, TimePicker;
 import 'package:flutter/gestures.dart' show computeHitSlop, kTouchSlop;
 import 'package:flutter/services.dart' show KeyDownEvent;
-import 'package:material_ui/material_ui.dart' show Icons;
+import 'package:material_ui/material_ui.dart' show Icons, MaterialLocalizations;
 
 import '../../../commons/contrast.dart';
 import '../../../commons/ripple.dart';
 import '../picker_appearance.dart';
 
+part 'clock.dart';
 part 'm2.dart';
 part 'm3.dart';
 
-/// Material 2 时间字段。输入卡面与日期字段一致，双圈 24 小时表盘只编辑本次草稿。
+/// Material 时间字段。输入卡面与日期字段一致，双圈 24 小时表盘只编辑本次草稿。
 class AndroidTimePicker extends TimePicker {
   AndroidTimePicker({
     super.key,

@@ -1,7 +1,8 @@
 ## 未发布
 
-- **破坏性变更**：包名改为 `android_ui`，组件统一使用 `Android` 前缀，例如 `AndroidButton`。在入口用 `AndroidComponents(version: .m2)` 选择外观；`.m3` 仅预留，暂用 M2 外观。
-- 新增 ComponentProvider 直接使用示例和带 33 个交互页面的独立画廊。
+- **破坏性变更**：包名改为 `android_ui`，组件统一使用 `Android` 前缀，例如 `AndroidButton`。在入口用 `AndroidComponents(version: .m2)` 选择外观。
+- 新增 Material 3 浅色和深色预设。入口使用 `AndroidComponents(version: .m3)`，按钮、选择标记、输入框、菜单、导航栏和浮层复用同一套 Android 组件；默认仍为 M2。
+- 新增 ComponentProvider 直接使用示例和带 34 个交互页面的独立画廊。顶栏可切换版本、亮暗和文字方向。
 - 顶栏 AndroidMoreButton 支持直接传菜单数据；显式声明 selected 的叶子项改为行尾勾选框，普通命令不占勾选位。常规菜单最小宽度从 224 调整为 196。
 - 恢复旧版文字和描边按钮的 25% 波纹。列表、菜单将旧版按压底色与波纹合为一圈，悬停时不重复加深。确认弹窗的按钮保留 48 高热区，默认可见高度为 36。
 - AndroidSwitch 恢复 24×14 轨道、20 直径滑块和 250 毫秒切换动画；仅高对比度模式默认加描边。独立开关和整行开关横拖时，轨道、滑块及光晕同步变色，松手才提交。

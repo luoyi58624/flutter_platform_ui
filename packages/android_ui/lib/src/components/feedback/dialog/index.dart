@@ -14,12 +14,12 @@ class DialogActionBar extends PreferredSize {
   final double inset;
 }
 
-/// Material 2 对话框面板。默认固定标题和操作区；可用高度不足时，长标题随正文滚动。
+/// Android 对话框面板。默认固定标题和操作区；可用高度不足时，长标题随正文滚动。
 class const AndroidDialog({
   super.key,
   required final Object child,
 
-  /// 文字标题使用 20 号中等字重、24/18 内边距；自定义 Widget 自行决定标题布局。
+  /// 文字标题按当前版本排版，自定义 Widget 自行决定标题布局。
   final Object? title,
 
   /// 自定义操作区，外层有 8 像素内边距。高度紧张时仅纵向减至 4。
@@ -40,29 +40,34 @@ class const AndroidDialog({
     required WidgetBuilder builder,
     AxisDirection? placement,
     bool dismissible = true,
-    Color modalColor = const Color(0x99000000),
+    Color? modalColor,
     bool ignoreModalPointer = false,
     bool useRootNavigator = false,
     String? barrierLabel,
     RouteSettings? settings,
-  }) => Dialog.show<T>(
-    context,
-    builder: (context) => Div(
-      // 路由遮罩位于页面和面板之间。只传递静止时的合成色，不重复绘制或逐帧重建正文。
-      style: .new(
-        maxWidth: _width(context),
-        vars: {Tokens.currentBgColor: Color.alphaBlend(modalColor, Div.of(context).currentBgColor)},
+  }) {
+    final m3 = context.useM3;
+    final scrim = modalColor ?? Color(m3 ? 0x52000000 : 0x99000000);
+    return Dialog.show<T>(
+      context,
+      insetPadding: .all(m3 ? 24 : 10),
+      builder: (context) => Div(
+        // 路由遮罩位于页面和面板之间。只传递静止时的合成色，不重复绘制或逐帧重建正文。
+        style: .new(
+          maxWidth: m3 ? 560 : _width(context),
+          vars: {Tokens.currentBgColor: Color.alphaBlend(scrim, Div.of(context).currentBgColor)},
+        ),
+        child: Builder(builder: builder),
       ),
-      child: Builder(builder: builder),
-    ),
-    alignment: placement?.toAlignment ?? Alignment.center,
-    dismissible: dismissible,
-    modalColor: modalColor,
-    ignoreModalPointer: ignoreModalPointer,
-    useRootNavigator: useRootNavigator,
-    barrierLabel: barrierLabel,
-    settings: settings,
-  );
+      alignment: placement?.toAlignment ?? Alignment.center,
+      dismissible: dismissible,
+      modalColor: scrim,
+      ignoreModalPointer: ignoreModalPointer,
+      useRootNavigator: useRootNavigator,
+      barrierLabel: barrierLabel,
+      settings: settings,
+    );
+  }
 
   /// 旧版的横/竖屏宽度公式；路由仍会按安全区和键盘横向占用进一步限宽。
   static double _width(BuildContext context) {
@@ -71,5 +76,5 @@ class const AndroidDialog({
   }
 
   @override
-  Widget build(BuildContext context) => _buildM2(context);
+  Widget build(BuildContext context) => context.useM3 ? _buildM3(context) : _buildM2(context);
 }

@@ -11,12 +11,11 @@ import '../../basic/icon_button/index.dart';
 import '../../data/menu/index.dart';
 import '../../data/menu_item/index.dart';
 import '../input/index.dart';
-import '../input/appearance.dart';
 
 part 'm2.dart';
 part 'm3.dart';
 
-/// Material 2 下拉选择。44 为基准高度，大字号按正文增高；业务值、搜索、键盘、虚拟列表和表单由基础 Select 统一管理。
+/// Material 下拉选择。高度跟随输入框，大字号按正文增高；业务值、搜索、键盘、虚拟列表和表单由基础 Select 统一管理。
 class AndroidSelect<T extends Object> extends Select<T> {
   const AndroidSelect({
     super.key,
@@ -107,7 +106,15 @@ class AndroidSelect<T extends Object> extends Select<T> {
       alignment: AlignmentDirectional.centerStart,
       minWidth: 120,
       // 尾部热区本身已包住图标，两种选择器无需再在箭头外添加输入框默认留白。
-      padding: inputPadding ?? EdgeInsetsDirectional.only(start: compact ? 8 : 12),
+      padding:
+          inputPadding ??
+          EdgeInsetsDirectional.only(
+            start: compact
+                ? 8
+                : context.useM3
+                ? 16
+                : 12,
+          ),
     ).merge(local);
     final invalid = error || InputAppearance.hasError(context, state.validationError);
     if (searchable) {
@@ -233,10 +240,42 @@ class AndroidSelect<T extends Object> extends Select<T> {
   }
 
   @override
-  Widget buildPanel(BuildContext context, Widget child) => _panel(context, child);
+  Widget buildPanel(BuildContext context, Widget child) {
+    // 在选色前就带入局部面板底色。选择器按触发器定宽，不继承命令菜单的宽度下限。
+    final style = AndroidMenu.styleFor(
+      context,
+      style: .new(style: panelStyle),
+    ).style!.copyWith(width: panelStyle?.width, minWidth: panelStyle?.minWidth, maxWidth: panelStyle?.maxWidth);
+    // 不改业务指定的内边距。横屏软键盘上方只够展示一项时，优先留给选项本身。
+    if (panelStyle?.padding != null || style.padding != const EdgeInsets.symmetric(vertical: 8)) {
+      return Div(style: style, child: child);
+    }
+    final extent = math.max(optionExtent, MediaQuery.textScalerOf(context).scale(24) + 24);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final inset = ((constraints.maxHeight - extent) / 2).clamp(0.0, 8.0);
+        return Div(
+          style: inset == 8 ? style : style.copyWith(padding: EdgeInsets.symmetric(vertical: inset)),
+          child: child,
+        );
+      },
+    );
+  }
 
   @override
-  Style buildOptionStyle(BuildContext context, SelectOptionState<T> option) => _option(context, option);
+  Style buildOptionStyle(BuildContext context, SelectOptionState<T> option) {
+    final item = MenuItem(
+      title: option.option.label,
+      selected: option.selected,
+      disabled: option.disabled,
+      style: optionStyle,
+    );
+    final base = AndroidMenuItem.styleFor(context, item);
+    // 选项本身不接收键盘焦点，使用菜单已校正过的同一层焦点色。
+    final active = option.active ? base.onFocusVisible?.bgColor : null;
+    return base.copyWith(onSelected: null, bgColor: active ?? base.bgColor).merge(optionStyle);
+  }
+
   @override
   Widget decorateOption(BuildContext context, SelectOptionState<T> option, Div row) => AndroidRowInk.ripple(row);
 
@@ -296,4 +335,19 @@ class _AndroidSelectState<T extends Object> extends SelectState<T> {
   );
 }
 
-/// 旧版选择器从实际锚点 92% 缩放淡入，不采用连接式 Dropdown 的大范围位移。
+/// 选择菜单从实际锚点缩放淡入，M3 使用更短的缩放行程。
+class _SelectTransition extends PopupTransition {
+  const _SelectTransition();
+  @override
+  Widget build(BuildContext context, animation, Widget child) {
+    final progress = animation.drive(CurveTween(curve: Curves.easeOut));
+    return FadeTransition(
+      opacity: progress,
+      child: ScaleTransition(
+        alignment: Popup.watch(context)?.geometry?.origin ?? Alignment.topCenter,
+        scale: progress.drive(Tween(begin: context.useM3 ? _m3Scale : _m2Scale, end: 1.0)),
+        child: child,
+      ),
+    );
+  }
+}

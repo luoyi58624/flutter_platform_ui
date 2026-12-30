@@ -1,3 +1,6 @@
 part of 'index.dart';
 
-// 预留 Material 3 外观，当前沿用 Material 2。
+extension on StyleContext {
+  /// 数据菜单、下拉选择、右键和多级子菜单共用同一层表面。
+  Style get _m3Panel => Style(bgColor: surfaceContainer, fontWeight: .w400, boxShadow: AndroidShadow.button);
+}

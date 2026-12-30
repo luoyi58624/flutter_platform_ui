@@ -7,7 +7,7 @@ import '../dialog/index.dart';
 part 'm2.dart';
 part 'm3.dart';
 
-/// 带确认/取消操作的 Material 2 对话框。
+/// 带确认/取消操作的 Material 对话框。
 ///
 /// 只负责组合按钮外观，异步状态、防重入和关闭门禁由基础 DialogActions 统一管理。
 class const AndroidDialogConfirm({
@@ -54,7 +54,7 @@ class const AndroidDialogConfirm({
     Style? style,
     bool dismissible = true,
     AxisDirection? placement,
-    Color modalColor = const Color(0x99000000),
+    Color? modalColor,
     bool ignoreModalPointer = false,
     bool useRootNavigator = false,
     String? barrierLabel,
@@ -96,9 +96,12 @@ class const AndroidDialogConfirm({
         final theme = Div.of(context)
             .getVar<ButtonThemeData>(Tokens.button)!
             .merge(style?.vars?[Tokens.button] as ButtonThemeData?);
-        // 原版 36 高按钮上下各留 8；其中各 6 给热区，剩余各 2 才是外边距。
-        // 键盘挤到只剩一行时，滚动视口还须容纳 3 像素的焦点轮廓。
-        final inset = compact ? 4.0 : 8 - (48 - theme.height!).clamp(0.0, 12.0) / 2;
+        final m3 = context.useM3;
+        final inset = compact
+            ? 4.0
+            : m3
+            ? _m3ActionInset(box, panel)
+            : _m2ActionInset(theme.height!);
         var rowHeight = theme.height!.clamp(48.0, double.infinity);
         if (compact) {
           final size = MediaQuery.textScalerOf(context).scale(theme.fontSize!);
@@ -140,11 +143,52 @@ class const AndroidDialogConfirm({
               : DialogActionBar(
                   preferredSize: .fromHeight(rowHeight),
                   inset: inset,
-                  child: panel ? controls : FocusTraversalGroup(policy: WidgetOrderTraversalPolicy(), child: controls),
+                  child: panel
+                      ? controls
+                      : FocusTraversalGroup(
+                          policy: WidgetOrderTraversalPolicy(),
+                          child: m3 && !compact
+                              ? Padding(padding: const .symmetric(horizontal: 16), child: controls)
+                              : controls,
+                        ),
                 ),
           child: child,
         );
       },
+    ),
+  );
+}
+
+extension on AndroidDialogConfirm {
+  /// 让操作区的 48 像素都可点击，但不拉伸文字按钮的悬停背景和波纹。
+  Widget _action({
+    required bool compact,
+    required Object child,
+    required ThemeType type,
+    required bool loading,
+    required VoidCallback? onPressed,
+  }) => Focus(
+    canRequestFocus: false,
+    includeSemantics: false,
+    onFocusChange: (focused) {
+      if (!focused) return;
+      final node = FocusManager.instance.primaryFocus;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final target = node?.context;
+        if (target == null || !target.mounted || !node!.hasPrimaryFocus) return;
+        final render = target.findRenderObject();
+        if (render != null && render.attached) render.showOnScreen(rect: render.paintBounds.inflate(3));
+      });
+    },
+    child: AndroidButton(
+      variant: .text,
+      minTapHeight: 48,
+      style: compact ? const .new(padding: .symmetric(horizontal: 4)) : null,
+      type: type,
+      loading: loading,
+      disabled: onPressed == null,
+      onTap: (_) => onPressed?.call(),
+      child: child,
     ),
   );
 }

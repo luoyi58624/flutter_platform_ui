@@ -1,7 +1,7 @@
 part of 'index.dart';
 
 extension on AndroidDatePicker {
-  Widget _header(BuildContext context, DateTime day, {bool side = false}) {
+  Widget _m2Header(BuildContext context, DateTime day, {required bool side}) {
     final header = PickerAppearance.header(Div.of(context));
     final labels = Localizations.of<material.MaterialLocalizations>(context, material.MaterialLocalizations);
     final caption = Div(

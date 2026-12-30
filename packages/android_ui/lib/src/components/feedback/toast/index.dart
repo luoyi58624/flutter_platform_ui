@@ -6,7 +6,7 @@ import 'package:core_widgets/base_widgets.dart' show Notice, NoticeController, O
 part 'm2.dart';
 part 'm3.dart';
 
-/// 不包含交互动作的 Material 2 胶囊轻提示。
+/// 不包含交互动作的 Material 胶囊轻提示。
 class const AndroidToast({super.key, required final Object message, final Style? style}) extends StatelessWidget {
   /// 默认展示 2 秒并原位淡入淡出，完全穿透指针且不抢焦点。
   ///
@@ -77,10 +77,22 @@ class const AndroidToast({super.key, required final Object message, final Style?
     },
   );
 
-  /// 只关闭当前 Overlay 中的 M2 Toast，等待全部退场移除。
+  /// 只关闭当前 Overlay 中的 Toast，等待全部退场移除。
   static Future<void> closeAll(BuildContext context, {bool rootOverlay = true}) =>
       Notice.closeAll(context, group: AndroidToast, rootOverlay: rootOverlay);
 
   @override
-  Widget build(BuildContext context) => _buildM2(context);
+  Widget build(BuildContext context) {
+    final vars = Div.of(context);
+    final surface = vars.getStyle(Tokens.toast, style)!.resolveEnvironment(context);
+    final bg = surface.bgColor!;
+    final background = Color.alphaBlend(bg, vars.currentBgColor);
+    return Div(
+      semantics: .new(container: true, properties: .new(liveRegion: true)),
+      style: surface.copyWith(
+        vars: {...?surface.vars, Tokens.currentBgColor: background, Tokens.currentColor: surface.color!},
+      ),
+      child: message,
+    );
+  }
 }

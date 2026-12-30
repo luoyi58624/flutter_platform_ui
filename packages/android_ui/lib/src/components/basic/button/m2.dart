@@ -1,14 +1,6 @@
 part of 'index.dart';
 
 extension on AndroidButton {
-  /// 加载中仍需识别进度。只调整圆环，不改变禁用文字、图标或普通按钮的热路径。
-  ({Color ring, Color wave}) _loadingColors(BuildContext context, Style surface) {
-    final custom = style?.resolveEnvironment(context, disabled: true).iconColor;
-    final disabled = surface.resolveEnvironment(context, disabled: true);
-    final bg = Color.alphaBlend(disabled.bgColor!, Div.of(context).currentBgColor);
-    return AndroidContrast.loadingColors(disabled.iconColor!, bg, explicit: custom);
-  }
-
   /// 组合 Material 2 的尺寸、变体与状态样式，布局模式由 Button 决定。
   Style _m2Surface(BuildContext context) {
     final vars = Div.of(context);

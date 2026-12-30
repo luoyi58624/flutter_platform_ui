@@ -1,3 +1,10 @@
 part of 'index.dart';
 
-// 预留 Material 3 外观，当前沿用 Material 2。
+extension on AndroidTooltip {
+  /// 局部主题只改底色时，不能把预设的反色文字搬到新底色上。实例指定的字色仍优先。
+  Color? _m3Foreground(BuildContext context, StyleContext vars, Style? panel) {
+    if (panel?.bgColor == vars.inverseSurface) return panel?.color ?? vars.onInverseSurface;
+    if (panel?.color == vars.onInverseSurface) return style?.resolveEnvironment(context).color;
+    return panel?.color;
+  }
+}

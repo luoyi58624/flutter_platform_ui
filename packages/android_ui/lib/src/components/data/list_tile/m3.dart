@@ -1,3 +1,12 @@
 part of 'index.dart';
 
-// 预留 Material 3 外观，当前沿用 Material 2。
+extension on AndroidListTile {
+  AndroidRowInk _m3Colors(StyleContext theme, Style? local, bool interactive) => AndroidRowInk.m3(
+    theme,
+    backdrop: theme.currentBgColor,
+    foreground: local?.color ?? theme.currentColor,
+    fill: local?.bgColor,
+    selected: selected,
+    interactive: interactive,
+  );
+}

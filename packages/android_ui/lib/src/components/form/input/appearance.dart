@@ -1,13 +1,6 @@
-import 'dart:math' as math;
+part of 'index.dart';
 
-import 'package:core_widgets/base_widgets.dart' show FormItem;
-import 'package:android_ui/src/core.dart';
-
-import '../../../commons/contrast.dart';
-import '../../../commons/ripple.dart';
-import '../../basic/icon_button/index.dart';
-
-/// 包内共用的 M2 输入外观，不持有编辑、数值或焦点状态。
+/// 输入框、数字框和选择器共享的外观。布局不持有编辑状态或焦点。
 extension InputAppearance on InputThemeData {
   /// 附属按钮与编辑器共享焦点区域；阻止点击再次触发正文操作。
   Widget action(Object group, double width, String label, Object icon, VoidCallback? onTap, {Color? color}) =>
@@ -81,6 +74,7 @@ extension InputAppearance on InputThemeData {
     style = theme?.style?.merge(style) ?? style;
     final local = style?.resolveEnvironment(context);
     final filled = theme?.filled ?? false;
+    final m3 = context.useM3;
     final ink = local?.color ?? vars.currentColor;
     final muted = ink.withValues(alpha: .38);
     // 静息和聚焦共用一条中心线；只增减线宽，不让描边在过渡中向正文移动。
@@ -91,12 +85,15 @@ extension InputAppearance on InputThemeData {
             borderBottom: .new(borderColor: color, borderWidth: width),
           )
         : .all(align: align, borderColor: color, borderWidth: width);
-    final fill = filled ? ink.withValues(alpha: .06) : const Color(0x00000000);
-    final feedback = filled ? AndroidRippleExt.feedback(ink, hoverOpacity: .08) : null;
+    final colors = m3 ? vars._m3Field(filled) : vars._m2Field(ink, filled);
+    final fill = colors.fill;
+    final feedback = filled
+        ? AndroidRippleExt.feedback(ink, hoverOpacity: .08, background: m3 ? local?.bgColor ?? fill : null)
+        : null;
     final primary = vars.primary;
-    var normal = error ? vars.error : ink.withValues(alpha: filled ? .60 : .38);
+    var normal = error ? vars.error : colors.edge;
     var active = primary;
-    var hint = disabled ? muted : ink.withValues(alpha: .54);
+    var hint = disabled ? muted : colors.hint;
     if (!disabled) {
       // 填充底悬停时更接近前景色。亮色白卡上原 .54 提示和 .38 细线也会过淡，
       // 用实际合成底校正默认色；显式的边框与提示样式仍在最后合并。
@@ -117,25 +114,34 @@ extension InputAppearance on InputThemeData {
       opacity: 1,
       color: muted,
       iconColor: muted,
+      bgColor: m3 && filled ? ink.withValues(alpha: .04) : null,
       border: line(ink.withValues(alpha: .12)),
       cursor: SystemMouseCursors.forbidden,
     );
     final buttons = vars.getVar<ButtonThemeData>(Tokens.button)!;
     final compact = theme?.compact ?? compactByDefault;
-    final height = compact ? buttons.height! : buttons.blockHeight!;
+    final height = compact
+        ? buttons.height!
+        : m3
+        ? 56.0
+        : buttons.blockHeight!;
     final fontSize = compact ? buttons.fontSize! : 16.0;
     final leading = compact ? 20 / 14 : 1.5;
     final padding =
         local?.padding ??
         EdgeInsets.symmetric(
-          horizontal: compact ? 8 : 12,
+          horizontal: compact
+              ? 8
+              : m3
+              ? 16
+              : 12,
           vertical: singleLine
               ? 0
               : compact
               ? 8
               : 16,
         );
-    // 默认字号时与对应的按钮同高；放大文字时给光标和固定行高的正文留出空间。
+    // 标准字号使用预设高度；放大时给光标与正文留出完整行高。
     final scaler = MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling;
     final lineHeight = scaler.scale(local?.fontSize ?? fontSize) * (local?.lineHeight ?? leading);
     final fixedHeight = singleLine
@@ -156,9 +162,10 @@ extension InputAppearance on InputThemeData {
       borderRadius: filled ? BorderRadius.vertical(top: Radius.circular(4)) : BorderRadius.circular(4),
       bgColor: fill,
       color: ink,
-      iconColor: ink.withValues(alpha: .60),
+      iconColor: m3 ? vars.iconColor : ink.withValues(alpha: .60),
       iconSize: compact ? 20 : 24,
       fontSize: fontSize,
+      letterSpacing: m3 ? .5 : null,
       lineHeight: leading,
       border: line(normal),
       clipBehavior: singleLine ? .none : .antiAlias,
@@ -178,3 +185,5 @@ extension InputAppearance on InputThemeData {
     );
   }
 }
+
+typedef _FieldColors = ({Color fill, Color edge, Color hint});

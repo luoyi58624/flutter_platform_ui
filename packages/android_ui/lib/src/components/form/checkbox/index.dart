@@ -9,7 +9,7 @@ import '../choice_content.dart';
 part 'm2.dart';
 part 'm3.dart';
 
-/// Material 2 复选项，自动使用最近的 [CheckboxGroup] 业务值和数量限制。
+/// Android 复选项，自动使用最近的 [CheckboxGroup] 业务值和数量限制。
 class AndroidCheckbox<T> extends HookWidget {
   const AndroidCheckbox({
     super.key,
@@ -82,6 +82,7 @@ class AndroidCheckbox<T> extends HookWidget {
   Widget build(BuildContext context) {
     final marker = useMemoized(GlobalKey.new);
     final theme = Div.of(context);
+    final m3 = context.useM3;
     final local = style ?? theme.getStyle(Tokens.checkbox) ?? const Style();
     final choice = value ?? label;
     final group = isToggle ? null : CheckboxGroup.maybeOf(context, option: choice);
@@ -104,9 +105,32 @@ class AndroidCheckbox<T> extends HookWidget {
           if (selected == true) onChanged?.call(choice as T);
         }
       },
-      itemBuilder: (item) =>
-          item.withRipple(indicator: marker, color: theme.secondary, opacity: .12, hoverOpacity: .08),
+      itemBuilder: (item) => item.withRipple(
+        indicator: marker,
+        color: m3 ? theme.primary : theme.secondary,
+        opacity: m3 ? null : .12,
+        hoverOpacity: .08,
+      ),
       builder: (context, checked) => _content(context, marker, checked, inactive),
+    );
+  }
+}
+
+extension<T> on AndroidCheckbox<T> {
+  /// 半选可替换图标；无论点哪里，波纹都以标记为中心。
+  Widget _content(BuildContext context, GlobalKey marker, bool? checked, bool inactive) {
+    return ChoiceContent.build(
+      context,
+      marker: marker,
+      diameter: 40 + (size - 18).clamp(0.0, double.infinity),
+      glyph:
+          markerBuilder?.call(context, checked) ??
+          (context.useM3 ? _m3Check(context, checked, inactive) : _m2Check(checked)),
+      iconSize: checked == null && indeterminateIcon != null ? size : size * 24 / 18,
+      checked: checked != false,
+      disabled: inactive,
+      label: label,
+      labelStyle: labelStyle,
     );
   }
 }

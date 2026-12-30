@@ -1,3 +1,6 @@
 part of 'index.dart';
 
-// 预留 Material 3 外观，当前沿用 Material 2。
+extension on AndroidProgress {
+  (Color, Color) _m3Tracks(StyleContext vars, Color ink) =>
+      (vars.secondaryContainer, ink.withValues(alpha: ink.a * .54));
+}

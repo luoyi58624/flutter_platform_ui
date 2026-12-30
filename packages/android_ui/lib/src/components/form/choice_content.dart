@@ -15,7 +15,8 @@ abstract final class ChoiceContent {
     required Style? labelStyle,
   }) {
     final theme = Div.of(context);
-    final accent = theme.secondary;
+    final m3 = context.useM3;
+    final accent = m3 ? theme.primary : theme.secondary;
     final ink = theme.currentColor;
     final indicator = FittedBox(
       fit: .scaleDown,
@@ -33,13 +34,20 @@ abstract final class ChoiceContent {
               ? ink.withValues(alpha: .38)
               : checked
               ? accent
+              : m3
+              ? theme.iconColor
               : ink.withValues(alpha: .54),
         ),
         child: glyph,
       ),
     );
     if (label == null) return indicator;
-    final text = Style(fontSize: 14, color: disabled ? ink.withValues(alpha: .38) : ink).merge(labelStyle);
+    final text = Style(
+      fontSize: 14,
+      lineHeight: m3 ? 20 / 14 : null,
+      letterSpacing: m3 ? .25 : null,
+      color: disabled ? ink.withValues(alpha: .38) : ink,
+    ).merge(labelStyle);
     final em = MediaQuery.textScalerOf(context).scale(text.fontSize ?? 14);
     // 圆形焦点环向外绘制 2 像素，同行与换行都要和文字留出间隔。
     const gap = 6.0;

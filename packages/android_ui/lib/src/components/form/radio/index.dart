@@ -9,7 +9,7 @@ import '../choice_content.dart';
 part 'm2.dart';
 part 'm3.dart';
 
-/// Material 2 单选项。放在 [RadioGroup] 内时以 [value]（缺省为 [label]）作为业务值。
+/// Android 单选项。放在 [RadioGroup] 内时以 [value]（缺省为 [label]）作为业务值。
 /// 分组、表单绑定与是否允许取消由基础 [RadioGroup] 负责。
 class AndroidRadio<T> extends HookWidget {
   const AndroidRadio({
@@ -61,6 +61,7 @@ class AndroidRadio<T> extends HookWidget {
   Widget build(BuildContext context) {
     final marker = useMemoized(GlobalKey.new);
     final theme = Div.of(context);
+    final m3 = context.useM3;
     final local = style ?? theme.getStyle(Tokens.radio) ?? const Style();
     final choice = value ?? label;
     final group = isToggle ? null : RadioGroup.maybeOf(context, option: choice);
@@ -87,9 +88,32 @@ class AndroidRadio<T> extends HookWidget {
           if (selecting) onChanged?.call(choice as T);
         }
       },
-      itemBuilder: (item) =>
-          item.withRipple(indicator: marker, color: theme.secondary, opacity: .12, hoverOpacity: .08),
+      itemBuilder: (item) => item.withRipple(
+        indicator: marker,
+        color: m3 ? theme.primary : theme.secondary,
+        opacity: m3 ? null : .12,
+        hoverOpacity: .08,
+      ),
       builder: (context) => _content(context, marker),
+    );
+  }
+}
+
+extension<T> on AndroidRadio<T> {
+  /// 标记跟随基础控件的状态；文字点击时波纹中心仍锚定这里。
+  Widget _content(BuildContext context, GlobalKey marker) {
+    final vars = Div.of(context);
+    final checked = vars.isSelected;
+    return ChoiceContent.build(
+      context,
+      marker: marker,
+      diameter: 40 + (size - 20).clamp(0.0, double.infinity),
+      glyph: context.useM3 ? _m3Ring(vars, checked) : _m2Ring(checked),
+      iconSize: size * 24 / 20,
+      checked: checked,
+      disabled: disabled,
+      label: label,
+      labelStyle: labelStyle,
     );
   }
 }

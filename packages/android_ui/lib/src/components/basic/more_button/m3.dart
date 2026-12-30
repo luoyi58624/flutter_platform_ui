@@ -1,3 +1,11 @@
 part of 'index.dart';
 
-// 预留 Material 3 外观，当前沿用 Material 2。
+extension on AndroidMoreButton {
+  Style _m3Panel(StyleContext vars, Style style) => style.copyWith(
+    bgColor: vars.surfaceContainer,
+    borderRadius: BorderRadius.circular(4),
+    clipBehavior: Clip.antiAlias,
+    boxShadow: AndroidShadow.button,
+    fontWeight: FontWeight.w400,
+  );
+}

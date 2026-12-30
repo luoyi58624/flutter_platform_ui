@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:android_ui/android_ui.dart';
-import 'package:android_ui/src/components/form/input/appearance.dart';
+import 'package:android_ui/src/components/form/input/index.dart' show InputAppearance;
 import 'package:android_ui/src/core.dart';
 
 import 'support/host.dart';

@@ -30,37 +30,8 @@ extension on AndroidSwitch {
     final active = Color.alphaBlend(readable(accent, highContrast ? 4.5 : 3), surface);
     Color track(Color color) => highContrast ? readable(color, 3.1) : color;
     final focus = !disabled && theme.hasFocusVisible;
-    // 普通开关直接使用两个端点。仅有自定义样式时，依照 Div 的主题和断点顺序各求值一次。
-    _SwitchFill fill(Style shape, Style? overrides, {required Color off, required Color on}) {
-      if (overrides == null || disabled) return _SwitchFill(shape.merge(overrides), off, on);
-      final colors = Style(
-        bgColor: off,
-        onSelected: .new(bgColor: on),
-      ).merge(overrides);
-      final normal = colors.resolveEnvironment(context);
-      final checked = colors.resolveEnvironment(context, selected: true);
-      // 颜色由行程控制，不能让静态 Div 再次叠加已解析的状态色。
-      final shell = (selected ? checked : normal).copyWith(
-        bgColor: null,
-        onSelected: null,
-        onDark: null,
-        xs: null,
-        sm: null,
-        md: null,
-        lg: null,
-        xl: null,
-      );
-      // 填色绘制在 Div 下方，须分别带上两端的整体透明度，避免透明轨道重新显色。
-      Color tone(Style state) {
-        final color = state.bgColor!;
-        final opacity = state.opacity;
-        return opacity == null ? color : color.withValues(alpha: color.a * opacity.clamp(0.0, 1.0));
-      }
-
-      return _SwitchFill(shape.merge(shell), tone(normal), tone(checked));
-    }
-
-    final trackFill = fill(
+    final trackFill = _fill(
+      context,
       Style(
         borderRadius: .circular(7),
         onDisabled: .new(bgColor: ink.withValues(alpha: .12)),
@@ -70,7 +41,8 @@ extension on AndroidSwitch {
       off: track(ink.withValues(alpha: .32)),
       on: track(active.withValues(alpha: .54)),
     );
-    final thumbFill = fill(
+    final thumbFill = _fill(
+      context,
       Style(
         width: AndroidSwitch._thumbSize,
         height: AndroidSwitch._thumbSize,
@@ -161,8 +133,7 @@ extension on AndroidSwitch {
   }
 }
 
-/// 两端配色只在主题或状态改变时解析。将填色从静态 Div 分离，拖动不重建滑块内容、轮廓或表单。
-class const _SwitchFill(final Style style, final Color off, final Color on) {
+extension on _SwitchFill {
   Widget paint(double progress, TextDirection direction, Div child, {bool elevated = false, Color? halo}) =>
       CustomPaint(
         painter: _SwitchSurface(

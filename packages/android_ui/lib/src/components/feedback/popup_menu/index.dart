@@ -5,13 +5,13 @@ import '../../../commons/shadow.dart';
 import '../../basic/card/index.dart';
 import '../../data/list_tile/index.dart';
 import '../../data/menu/index.dart';
-import '../../data/menu_item/index.dart' show AndroidMenuInk;
+import '../../data/menu_item/index.dart' show AndroidMenuElevation;
 import '../../overlays/transitions.dart';
 
 part 'm2.dart';
 part 'm3.dart';
 
-/// Material 2 弹出菜单，复用基础 PopupMenu 的定位、过渡、关闭及焦点恢复。
+/// Material 弹出菜单，复用基础 PopupMenu 的定位、过渡、关闭及焦点恢复。
 class AndroidPopupMenu extends PopupMenu {
   const AndroidPopupMenu({
     super.key,
@@ -36,7 +36,10 @@ class AndroidPopupMenu extends PopupMenu {
   /// 数据菜单已经有面板，仅为自定义内容补充卡片和列表行样式。
   @override
   Widget Function(BuildContext, Widget)? get popupBuilder =>
-      super.popupBuilder ?? (super.builder == null ? null : _card);
+      super.popupBuilder ??
+      (super.builder == null
+          ? null
+          : (context, child) => context.useM3 ? _m3Card(context, child) : _card(context, child));
 
   @override
   WidgetBuilder? get builder {

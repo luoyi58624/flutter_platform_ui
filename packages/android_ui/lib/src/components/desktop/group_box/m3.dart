@@ -1,3 +1,3 @@
 part of 'index.dart';
 
-// 预留 Material 3 外观，当前沿用 Material 2。
+// M3 标题规格由 Tokens.groupBox 提供。分隔线使用所在区域的前景或分隔线色。

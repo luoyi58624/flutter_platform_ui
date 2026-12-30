@@ -6,7 +6,7 @@ import 'package:android_ui/src/core.dart';
 import 'support/host.dart';
 
 void main() {
-  testWidgets('切换 AndroidVersion 复用按钮和编辑器，M3 暂时沿用 M2 的按钮外观', (tester) async {
+  testWidgets('切换 AndroidVersion 同步更换按钮外观，保留交互节点和编辑草稿', (tester) async {
     final field = GlobalKey<InputState>();
     var taps = 0;
     final page = SizedBox(
@@ -27,15 +27,21 @@ void main() {
     final target = find.byType(AndroidButton);
     final button = find.descendant(of: target, matching: find.byType(base.Button));
     final element = tester.element(button);
-    final background = tester.widget<base.Button>(button).style!.bgColor;
+    expect(tester.widget<base.Button>(button).style!.bgColor, const Color(0xff6200ee));
+    editor.selectAll();
+    editor.insertText('修改后的草稿');
+    await tester.pump();
     for (final version in [AndroidVersion.m3, AndroidVersion.m2]) {
       await tester.pumpWidget(AndroidTestHost.build(page, components: AndroidComponents(version: version)));
       await tester.pumpAndSettle();
       expect((ComponentProvider.of(element) as AndroidComponents).version, version);
       expect(tester.element(button), same(element));
-      expect(tester.widget<base.Button>(button).style!.bgColor, background);
+      final surface = tester.widget<base.Button>(button).style!;
+      expect(surface.bgColor, Color(version == .m3 ? 0xff6750a4 : 0xff6200ee));
+      expect(surface.borderRadius, BorderRadius.circular(version == .m3 ? 20 : 6));
+      expect(tester.getSize(target).height, version == .m3 ? 40 : 36);
       expect(field.currentState, same(editor));
-      expect(editor.text, '草稿');
+      expect(editor.text, '修改后的草稿');
       await tester.tap(target);
       await tester.pumpAndSettle();
     }

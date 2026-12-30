@@ -1,3 +1,6 @@
 part of 'index.dart';
 
-// 预留 Material 3 外观，当前沿用 Material 2。
+extension on AndroidMenuBar {
+  AndroidRowInk _m3BarItem(StyleContext vars, Color surface, Color? fill, Color ink, bool expanded) =>
+      AndroidRowInk.m3(vars, backdrop: surface, fill: fill, foreground: ink, menu: true, selected: expanded);
+}

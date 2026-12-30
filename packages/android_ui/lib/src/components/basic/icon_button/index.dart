@@ -7,7 +7,7 @@ import '../../feedback/tooltip/index.dart' show AndroidTooltip;
 part 'm2.dart';
 part 'm3.dart';
 
-/// Material 2 图标按钮。默认热区为 48×48，图标继承所在区域的尺寸和颜色。
+/// Android 图标按钮。默认热区为 48×48，图标继承所在区域的尺寸和颜色。
 class const AndroidIconButton({
   super.key,
 
@@ -42,8 +42,15 @@ class const AndroidIconButton({
   /// 局部样式，覆盖祖先以 [Tokens.iconButton] 为键提供的热区和图标样式。
   final Style? style,
 }) extends StatelessWidget {
+  /// 与原禁用图标的视觉颜色一致，只有对比度不足时才调整。
+  ({Color ring, Color wave}) _loadingColors(Style? custom, Color ink, Color surface) {
+    final explicit = custom?.iconColor ?? custom?.color ?? (custom?.opacity != null ? ink : null);
+    return AndroidContrast.loadingColors(ink.withValues(alpha: ink.a * .38), surface, explicit: explicit);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final m3 = context.useM3;
     final state = Div.of(context);
     final custom = state.getStyle(Tokens.iconButton, style);
     final local = custom?.resolveEnvironment(context, disabled: disabled || loading);
@@ -83,14 +90,14 @@ class const AndroidIconButton({
           expanded: expanded,
           onTap: onTap,
           semanticLabel: semanticLabel,
-          child: Builder(builder: (context) => _buildFace(context, ink)),
+          child: Builder(builder: (context) => m3 ? _m3Face(context, ink) : _buildFace(context, ink)),
         ).withRipple(
           center: true,
-          radius: 32,
-          hoverRadius: 24,
+          radius: m3 ? 20 : 32,
+          hoverRadius: m3 ? 20 : 24,
           color: busy?.wave ?? ink,
           followColor: loading,
-          opacity: fill == null || disabled || loading ? .25 : _pressOpacity(ink ?? state.currentColor, fill),
+          opacity: m3 || fill == null || disabled || loading ? null : _pressOpacity(ink ?? state.currentColor, fill),
           foreground: busy == null
               ? null
               : Progress.circle(

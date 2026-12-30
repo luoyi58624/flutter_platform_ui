@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 import '../../commons/contrast.dart';
 import '../feedback/dialog/index.dart';
 import '../feedback/dialog_confirm/index.dart';
-import 'input/appearance.dart';
+import 'input/index.dart' show InputAppearance;
 
 /// 日期和时间选择器共用的外观，焦点/键盘/语义由基础字段建立。
 abstract final class PickerAppearance {
@@ -58,7 +58,13 @@ abstract final class PickerAppearance {
             final size = MediaQuery.sizeOf(context);
             final wide = sideHeader != null && size.width > size.height && size.height < 520;
             return AndroidDialogConfirm(
-              style: .new(maxWidth: wide ? 480 : 328),
+              style: .new(
+                maxWidth: wide
+                    ? 480
+                    : context.useM3 && sideHeader != null
+                    ? 360
+                    : 328,
+              ),
               cancelText: labels?.cancelButtonLabel ?? (zh ? '取消' : 'CANCEL'),
               confirmText: labels?.okButtonLabel ?? (zh ? '确定' : 'OK'),
               child: body,

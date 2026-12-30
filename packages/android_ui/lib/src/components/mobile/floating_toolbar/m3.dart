@@ -1,3 +1,16 @@
 part of 'index.dart';
 
-// 预留 Material 3 外观，当前沿用 Material 2。
+extension on AndroidFloatingToolbar {
+  /// 浮动操作栏使用不透明的高层表面，避免底下的选区文字透到命令上。
+  Style _m3Surface(StyleContext vars) => .new(
+    bgColor: vars.surfaceContainerHigh,
+    color: vars.textColor,
+    iconColor: vars.iconColor,
+    borderRadius: .circular(24),
+    clipBehavior: .antiAlias,
+    boxShadow: AndroidShadow.menu,
+    fontSize: 14,
+    fontWeight: .w500,
+    letterSpacing: .1,
+  );
+}

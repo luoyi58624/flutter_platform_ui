@@ -5,7 +5,7 @@ extension on AndroidPopupMenu {
   Widget _card(BuildContext context, Widget child) => IntrinsicWidth(
     child: AndroidCard(
       style: .new(
-        bgColor: AndroidMenuInk.elevatedSurface(Div.of(context)),
+        bgColor: Div.of(context).elevatedMenuSurface,
         boxShadow: AndroidShadow.menu,
         borderRadius: .circular(4),
         padding: const .symmetric(vertical: 8),

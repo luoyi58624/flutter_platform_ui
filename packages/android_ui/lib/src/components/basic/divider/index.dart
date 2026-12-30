@@ -18,5 +18,20 @@ class const AndroidDivider({
   final Object? child,
 }) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => _buildM2(context);
+  Widget build(BuildContext context) {
+    final vars = Div.of(context);
+    return Divider(
+      vertical: vertical,
+      size: size,
+      thickness: thickness,
+      indent: indent,
+      gap: gap,
+      color:
+          color ??
+          vars.getStyle(Tokens.divider)?.bgColor ??
+          (context.useM3 ? vars.dividerColor : vars.currentColor.withValues(alpha: .12)),
+      style: style,
+      child: child,
+    );
+  }
 }

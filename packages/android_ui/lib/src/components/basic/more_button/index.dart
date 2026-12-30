@@ -11,11 +11,12 @@ import '../icon_button/index.dart';
 import '../../data/list_tile/index.dart';
 import '../../data/menu/index.dart';
 import '../../data/menu_item/index.dart' show AndroidMenuInk;
+import '../../overlays/transitions.dart';
 
 part 'm2.dart';
 part 'm3.dart';
 
-/// 从顶栏末端向内展开的 Material 2 更多菜单，自动跟随文字方向和可用空间。
+/// 从顶栏末端向内展开的 Material 更多菜单，自动跟随文字方向和可用空间。
 class AndroidMoreButton extends StatelessWidget {
   const AndroidMoreButton({super.key, this.menus, this.builder, this.tooltip, this.child})
     : assert((menus == null) != (builder == null), 'menus 和 builder 只能指定一个');
@@ -42,7 +43,7 @@ class AndroidMoreButton extends StatelessWidget {
     // 数据菜单直接从锚点顶边揭示；保留既有自定义内容的 4 像素偏移。
     spacing: builder == null ? 0 : 4,
     viewportPadding: _edges,
-    transition: _Reveal(panelDrawsShadow: builder == null),
+    transition: context.useM3 ? AndroidMenuTransitions.popupMenu : _Reveal(panelDrawsShadow: builder == null),
     popupBuilder: builder == null ? null : _buildPanel,
     builder: builder,
     menus: menus,
@@ -65,7 +66,7 @@ class AndroidMoreButton extends StatelessWidget {
   static Widget _buildCommands(BuildContext context, List<MenuItem> items) {
     final vars = Div.of(context);
     final panel = vars.getVar<MenuStyle>(Tokens.menu)?.style?.resolveEnvironment(context);
-    final card = vars.isDark && panel?.bgColor == null;
+    final card = !context.useM3 && vars.isDark && panel?.bgColor == null;
     // 长标题或放大文字也不要把顶栏菜单铺成整屏。宿主显式设置的宽度与自定义内容不受影响。
     final autoWidth = panel?.width == null && panel?.minWidth == null && panel?.maxWidth == null;
     return AndroidMenu.popup(
@@ -96,7 +97,7 @@ class AndroidMoreButton extends StatelessWidget {
       vars: {Tokens.iconButton: const Style(), Tokens.listTile: theme.menuTileStyle},
     );
     return IntrinsicWidth(
-      child: AndroidCard(variant: .flat, style: style, child: child),
+      child: AndroidCard(variant: .flat, style: context.useM3 ? _m3Panel(theme, style) : style, child: child),
     );
   }
 }

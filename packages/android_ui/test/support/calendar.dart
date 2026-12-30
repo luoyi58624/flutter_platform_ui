@@ -4,7 +4,7 @@ import 'package:android_ui/src/core.dart';
 
 /// 只查找月历里的实际绘制文字、交互格与导航，不匹配外面的日期字段或对话框标题。
 abstract final class CalendarProbe {
-  static final panel = find.byKey(const ValueKey('m2-calendar'));
+  static final panel = find.byKey(const ValueKey('month-calendar'));
 
   static Finder text(String value) => find.descendant(
     of: panel,

@@ -1,18 +1,5 @@
 part of 'index.dart';
 
-// 选择控件共用最小热区；单个控件的 style 仍可覆盖。
-const _choice = Style(
-  minWidth: 48,
-  minHeight: 48,
-  widthFactor: 1,
-  heightFactor: 1,
-  alignment: .center,
-  clipBehavior: .none,
-  userSelect: .none,
-  cursor: SystemMouseCursors.click,
-  onDisabled: .new(cursor: SystemMouseCursors.forbidden),
-);
-
 final _m2Style = const Components().style.merge(
   Style(
     vars: {

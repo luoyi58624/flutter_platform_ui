@@ -9,6 +9,38 @@ typedef _RowWave = ({Color color, double idle, double hover, double focus});
 final class AndroidRowInk {
   const AndroidRowInk._(this.style, this.supporting, this.disabled);
 
+  /// M3 用容器色区分选中项。悬停和按压由 withRipple 使用同一行的前景色绘制。
+  factory AndroidRowInk.m3(
+    StyleContext vars, {
+    required Color backdrop,
+    required Color foreground,
+    Color? fill,
+    bool selected = false,
+    bool interactive = true,
+    bool menu = false,
+  }) {
+    final bg = fill ?? (selected ? vars.secondaryContainer : null);
+    final surface = bg == null ? backdrop : Color.alphaBlend(bg, backdrop);
+    final ink = AndroidContrast.readableInk(selected ? vars.onSecondaryContainer : foreground, surface);
+    final supporting = AndroidContrast.readableInk(vars.iconColor, surface);
+    final muted = vars.textColor.withValues(alpha: .38);
+    final style = Style(
+      color: ink,
+      iconColor: selected ? ink : supporting,
+      bgColor: bg,
+      vars: {Tokens.currentColor: ink, Tokens.currentBgColor: surface, if (menu) Tokens.menuShortcutColor: supporting},
+      onFocusVisible: interactive ? .new(bgColor: .alphaBlend(ink.withValues(alpha: .10), surface)) : null,
+      onSelected: menu && !selected ? .new(bgColor: vars.secondaryContainer) : null,
+      onDisabled: .new(
+        color: muted,
+        iconColor: muted,
+        opacity: 1,
+        vars: {Tokens.currentColor: muted, if (menu) Tokens.menuShortcutColor: muted},
+      ),
+    );
+    return ._(style, supporting, muted);
+  }
+
   /// 前景与各状态层都在构建时确定。指针移动和按压不重复计算亮度。
   factory AndroidRowInk({
     required Color backdrop,

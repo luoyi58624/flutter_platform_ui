@@ -1,3 +1,3 @@
 part of 'index.dart';
 
-// 预留 Material 3 外观，当前沿用 Material 2。
+// M3 数字框沿用 InputAppearance；步进按钮复用输入框的操作槽与前景色。

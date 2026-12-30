@@ -2,12 +2,12 @@ import 'package:android_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show InputNumber, InputNumberState;
 import 'package:material_ui/material_ui.dart' show Icons;
 
-import '../input/appearance.dart';
+import '../input/index.dart' show InputAppearance;
 
 part 'm2.dart';
 part 'm3.dart';
 
-/// Material 2 数字输入框，直接继承基础数值、草稿、精度、步进和表单协议。
+/// Material 数字输入框，直接继承基础数值、草稿、精度、步进和表单协议。
 class AndroidInputNumber extends InputNumber {
   const AndroidInputNumber({
     super.key,
@@ -120,4 +120,13 @@ class _AndroidInputNumberState extends InputNumberState {
       ),
     );
   }
+
+  Widget _step(InputThemeData appearance, bool increase, double width) => appearance.action(
+    tapRegionGroup,
+    width,
+    increase ? '增加' : '减少',
+    increase ? Icons.add : Icons.remove,
+    (increase ? canIncrease : canDecrease) ? () => stepBy(increase ? 1 : -1, selectText: true) : null,
+    color: appearance.caretStyle!.color,
+  );
 }

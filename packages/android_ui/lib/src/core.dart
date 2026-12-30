@@ -1,6 +1,8 @@
 /// Shared implementation imports; not a public entry point.
 library;
 
+export 'app/index.dart' show AndroidDesign, Material3Colors;
+
 export 'package:core_widgets/flutter_widgets.dart';
 export 'package:core_widgets/cores.dart';
 export 'package:core_widgets/style.dart';

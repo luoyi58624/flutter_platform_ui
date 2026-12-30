@@ -1,3 +1,3 @@
 part of 'index.dart';
 
-// 预留 Material 3 外观，当前沿用 Material 2。
+// M3 列表的图文间距默认为 16，行高和选中色由 AndroidListTile 提供。

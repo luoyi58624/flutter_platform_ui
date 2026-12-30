@@ -1,6 +1,5 @@
 import 'package:android_ui/src/core.dart';
 
-import '../../../app/index.dart';
 import '../../../commons/contrast.dart';
 import '../../../commons/ripple.dart';
 import '../../../commons/shadow.dart';
@@ -8,12 +7,15 @@ import '../../../commons/shadow.dart';
 part 'm2.dart';
 part 'm3.dart';
 
-/// Material 2 按钮。外观和波纹由本组件提供，交互、焦点与语义由 [Button] 处理。
+/// Android 按钮。外观和波纹由本组件提供，交互、焦点与语义由 [Button] 处理。
 class const AndroidButton({
   super.key,
 
   /// 实心按钮按背景明暗取字色，文字和描边按钮直接使用语义色。
   final ThemeType? type,
+
+  /// M3 的 base 默认浮起，指定 [type] 后为填充按钮；flat 为色调按钮。
+  /// outline 和 text 在两版中都分别表示描边和纯文字。
   final ComponentVariant variant = .base,
   final Style? style,
   final Event? event,
@@ -35,13 +37,17 @@ class const AndroidButton({
 }) extends StatelessWidget {
   this : assert(minTapHeight == null || minTapHeight >= 0 && minTapHeight < double.infinity);
 
+  /// 加载中仍需识别进度。只调整圆环，不改变禁用文字、图标或普通按钮的热路径。
+  ({Color ring, Color wave}) _loadingColors(BuildContext context, Style surface) {
+    final custom = style?.resolveEnvironment(context, disabled: true).iconColor;
+    final disabled = surface.resolveEnvironment(context, disabled: true);
+    final bg = Color.alphaBlend(disabled.bgColor!, Div.of(context).currentBgColor);
+    return AndroidContrast.loadingColors(disabled.iconColor!, bg, explicit: custom);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final preset = ComponentProvider.of(context) as AndroidComponents;
-    final surface = (switch (preset.version) {
-      .m2 => _m2Surface(context),
-      .m3 => _m3Surface(context),
-    }).merge(style);
+    final surface = (context.useM3 ? _m3Surface(context) : _m2Surface(context)).merge(style);
     final busy = loading ? _loadingColors(context, surface) : null;
     final value = child;
     final content = value is IconData ? Icon(value) : value;

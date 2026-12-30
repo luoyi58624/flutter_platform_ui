@@ -1,3 +1,10 @@
 part of 'index.dart';
 
-// 预留 Material 3 外观，当前沿用 Material 2。
+extension on AndroidDialogConfirm {
+  /// 24 的面板留白里已有 4 属于按钮热区。横屏软键盘出现时优先保留正文。
+  double _m3ActionInset(BoxConstraints box, bool panel) => panel
+      ? 4
+      : box.maxHeight < 280
+      ? 8
+      : 20;
+}

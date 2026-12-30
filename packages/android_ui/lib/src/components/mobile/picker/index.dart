@@ -6,7 +6,7 @@ import '../../../commons/ripple.dart';
 part 'm2.dart';
 part 'm3.dart';
 
-/// Material 2 五行多列选择。级联、表单、键盘与虚拟滚动均复用基础 Picker。
+/// Material 五行多列选择。级联、表单、键盘与虚拟滚动均复用基础 Picker。
 class AndroidPicker<T extends Object> extends Picker<T> {
   const AndroidPicker({
     super.key,
@@ -30,11 +30,14 @@ class AndroidPicker<T extends Object> extends Picker<T> {
   /// 在共享主题后合并本实例的标题/选项配置。
   @override
   Style buildLabelStyle(BuildContext context) =>
-      Style(color: Div.of(context).currentColor.withValues(alpha: .60)).merge(super.buildLabelStyle(context));
+      Style(color: context.useM3 ? Div.of(context).iconColor : Div.of(context).currentColor.withValues(alpha: .60))
+          .merge(super.buildLabelStyle(context));
 
   @override
   Style buildOptionStyle(BuildContext context, PickerOptionState<T> option) =>
-      _option(context, option).merge(super.buildOptionStyle(context, option));
+      (context.useM3 ? _m3Option(context, option) : _m2Option(context, option)).merge(
+        super.buildOptionStyle(context, option),
+      );
 
   @override
   Widget decorateOption(BuildContext context, PickerOptionState<T> option, Div row) => row.withRipple();

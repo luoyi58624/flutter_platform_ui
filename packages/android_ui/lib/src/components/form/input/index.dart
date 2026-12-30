@@ -1,15 +1,19 @@
 import 'dart:math' as math;
 
 import 'package:android_ui/src/core.dart';
-import 'package:core_widgets/base_widgets.dart' show Input, InputState;
+import 'package:core_widgets/base_widgets.dart' show FormItem, Input, InputState;
 import 'package:material_ui/material_ui.dart' show Icons;
 
-import 'appearance.dart';
+import '../../../commons/contrast.dart';
+import '../../../commons/ripple.dart';
+import '../../basic/icon_button/index.dart';
+
+part 'appearance.dart';
 
 part 'm2.dart';
 part 'm3.dart';
 
-/// Material 2 输入框，继承基础 [Input] 的编辑、表单与值绑定，不复制文本状态。
+/// Android 输入框，继承基础 [Input] 的编辑、表单与值绑定，不复制文本状态。
 class AndroidInput extends Input {
   const AndroidInput({
     super.key,
@@ -253,6 +257,45 @@ class _AndroidInputState extends InputState {
             requestEditorFocus();
           }),
       ],
+    );
+  }
+}
+
+extension on _AndroidInputState {
+  Widget _slot(BuildContext context, Object? child, IconData? icon, bool start, double slotWidth) {
+    final padding = style?.padding?.resolve(Directionality.of(context)) ?? EdgeInsets.zero;
+    final rtl = Directionality.of(context) == .rtl;
+    final size = icon == null ? 0.0 : math.min(slotWidth, style?.iconSize ?? 24);
+    final (:edge, :gap) = InputAppearance.slotInsets(
+      slotWidth,
+      start != rtl ? padding.left : padding.right,
+      icon: size,
+    );
+    final hasRoom = icon == null || slotWidth >= size + edge + gap + 16;
+    final content = Padding(
+      padding: EdgeInsetsDirectional.only(
+        start: start ? edge : gap,
+        end: start ? gap : edge,
+        top: input.singleLine ? 0 : padding.top,
+      ),
+      child: Row(
+        mainAxisSize: .min,
+        spacing: 8,
+        children: [
+          if (child != null && hasRoom)
+            Flexible(
+              child: Div(
+                style: child is String ? const .new(maxLines: 1, textOverflow: .ellipsis) : null,
+                child: child,
+              ),
+            ),
+          if (icon != null) Icon(icon, size: size),
+        ],
+      ),
+    );
+    return Div(
+      style: .new(maxWidth: slotWidth),
+      child: content,
     );
   }
 }

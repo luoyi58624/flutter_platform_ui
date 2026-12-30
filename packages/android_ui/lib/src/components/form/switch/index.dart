@@ -13,7 +13,7 @@ import '../../data/list_tile/index.dart';
 part 'm2.dart';
 part 'm3.dart';
 
-/// Material 2 开关。拖动时滑块和轨道随行程变色，不提前提交值。
+/// Android 开关。拖动时滑块和轨道随行程变色，不提前提交值。
 /// 基础 [Switch] 负责表单与异步确认；等待成功前滑块回到原位。
 class AndroidSwitch extends HookWidget {
   const AndroidSwitch({
@@ -60,8 +60,9 @@ class AndroidSwitch extends HookWidget {
     final link = useMemoized(LayerLink.new);
     final drag = useValueNotifier<double?>(null);
     final theme = Div.of(context);
+    final m3 = context.useM3;
     final custom = theme.getVar<SwitchThemeData>(Tokens.switchControl)?.merge(themeData) ?? themeData;
-    final tint = custom?.thumbStyle?.onSelected?.bgColor ?? theme.secondary;
+    final tint = custom?.thumbStyle?.onSelected?.bgColor ?? (m3 ? theme.primary : theme.secondary);
     final local = style ?? custom?.style;
     final background = local?.bgColor ?? theme.currentBgColor;
     // 同色或低透明度的波纹仍需要可辨的反馈；不让透明度和波纹自身的 .16 相乘。
@@ -72,14 +73,17 @@ class AndroidSwitch extends HookWidget {
       onChanged: onChanged,
       disabled: disabled,
       focusNode: focusNode,
-      drag: (extent: (size) => _dragExtent(size, link), preview: (position) => drag.value = position),
+      drag: (
+        extent: (size) => m3 ? _m3Travel(size) : _dragExtent(size, link),
+        preview: (position) => drag.value = position,
+      ),
       style: local,
       // 保留按下时的颜色；切换途中只跟随滑块位置，不把灰色余波突然染成紫色。
       itemBuilder: (item) => item.withRipple(
         follow: link,
-        followSpread: 12,
+        followSpread: m3 ? 4 : 12,
         clipBehavior: .none,
-        opacity: .16,
+        opacity: m3 ? null : .16,
         hoverOpacity: custom?.thumbStyle?.boxShadow == null ? .08 : 0,
         color: item.selected ? checkedInk : null,
       ),
@@ -87,8 +91,15 @@ class AndroidSwitch extends HookWidget {
           ? null
           : (indicator) => AndroidListTile(title: title!, subtitle: subtitle, disabled: disabled, trailing: indicator),
       // 显式 style 会替换主题；只换底色时，滑块仍应在完整热区内居中。
-      builder: (context, loading) =>
-          SizedBox.square(dimension: 48, child: Center(child: _indicator(context, loading, link, drag, custom, local))),
+      builder: (context, loading) => SizedBox(
+        width: m3 ? 52 : 48,
+        height: 48,
+        child: Center(
+          child: m3
+              ? _m3Indicator(context, loading, link, drag, custom)
+              : _indicator(context, loading, link, drag, custom, local),
+        ),
+      ),
     );
   }
 
@@ -107,4 +118,38 @@ class AndroidSwitch extends HookWidget {
     final side = (box.maxWidth * .8).clamp(0.0, box.maxHeight);
     return BoxConstraints(maxWidth: side, maxHeight: side);
   }
+
+  /// 拖动前只解析一次两个端点。轨道和滑块都由行程插值，不让 Div 再次叠加静态选中色。
+  _SwitchFill _fill(BuildContext context, Style shape, Style? overrides, {required Color off, required Color on}) {
+    if (overrides == null || disabled) return _SwitchFill(shape.merge(overrides), off, on);
+    final colors = Style(
+      bgColor: off,
+      onSelected: .new(bgColor: on),
+    ).merge(overrides);
+    final normal = colors.resolveEnvironment(context);
+    final checked = colors.resolveEnvironment(context, selected: true);
+    final selected = Div.of(context).isSelected;
+    final shell = (selected ? checked : normal).copyWith(
+      bgColor: null,
+      onSelected: null,
+      onDark: null,
+      xs: null,
+      sm: null,
+      md: null,
+      lg: null,
+      xl: null,
+    );
+    // M2 独立画布在 Div 下方，需要将透明度合入填色；M3 直接使用 Div 的整体透明度。
+    final separatePaint = !context.useM3;
+    Color tone(Style state) {
+      final color = state.bgColor!;
+      final opacity = separatePaint ? state.opacity : null;
+      return opacity == null ? color : color.withValues(alpha: color.a * opacity.clamp(0.0, 1.0));
+    }
+
+    return _SwitchFill(shape.merge(shell), tone(normal), tone(checked));
+  }
 }
+
+/// 两个版本共用已解析的端点颜色；M2 独立绘制投影，M3 在变径时同步更新底色。
+class const _SwitchFill(final Style style, final Color off, final Color on) {}

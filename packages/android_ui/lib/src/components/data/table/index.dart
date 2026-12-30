@@ -10,7 +10,7 @@ import '../../form/checkbox/index.dart';
 part 'm2.dart';
 part 'm3.dart';
 
-/// Material 2 数据表。数据、排序、选择、编辑槽位和虚拟滚动均由基础 Table 管理。
+/// Material 数据表。数据、排序、选择、编辑槽位和虚拟滚动均由基础 Table 管理。
 class const AndroidTable({
   super.key,
 
@@ -26,7 +26,7 @@ class const AndroidTable({
   /// 共享主题后的局部结构面外观。
   final TableThemeData? themeData,
 
-  /// 在完整 M2 预设上 copyWith，例如开启斑马纹或固定列投影，不丢失其他默认值。
+  /// 在完整预设上 copyWith，例如开启斑马纹或固定列投影，不丢失其他默认值。
   final TableStyle Function(TableStyle defaults)? styleBuilder,
 }) extends StatelessWidget {
   @override
@@ -64,8 +64,10 @@ class const AndroidTable({
         event: button.event,
         style: style.expand,
       ),
-      sortHeaderBuilder: (header) =>
-          header.withRipple(color: style.sortActive.iconColor ?? style.sortActive.color, opacity: .12),
+      sortHeaderBuilder: (header) => header.withRipple(
+        color: style.sortActive.iconColor ?? style.sortActive.color,
+        opacity: context.useM3 ? null : .12,
+      ),
       icons: (
         check: icons.check,
         remove: icons.remove,
@@ -81,4 +83,96 @@ class const AndroidTable({
   /// 在已安装配色的作用域中解析完整预设，可供基础 Table 或自定义组合复用。
   static TableStyle styleFor(BuildContext context, {double? height, TableThemeData? themeData}) =>
       _SkinTable.styleFor(context, height: height, themeData: themeData);
+}
+
+abstract final class _SkinTable {
+  static TableStyle styleFor(BuildContext context, {double? height, TableThemeData? themeData}) {
+    final vars = Div.of(context);
+    final theme = (vars.getVar<TableThemeData>(Tokens.table) ?? const TableThemeData()).merge(themeData);
+    final m3 = context.useM3;
+    final (normal, current) = m3 ? vars._m3Rows() : vars._m2Rows();
+    final secondary = m3 ? vars.iconColor : vars.currentColor.withValues(alpha: .60);
+    final hint = m3 ? vars.iconColor : vars.currentColor.withValues(alpha: .54);
+    final outline = m3 ? vars.dividerColor : vars.currentColor.withValues(alpha: .12);
+    final rowHeight = (MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling).scale(20) + 28;
+    final line = BorderSide(borderColor: outline);
+    final checkInk = m3
+        ? vars.onFill(vars.primary)
+        : vars.primary.isDark
+        ? vars.white
+        : vars.black;
+    const cell = Style(maxLines: 1, textOverflow: .ellipsis, softWrap: false);
+    return TableStyle(
+      height: height,
+      rowHeight: rowHeight,
+      headerHeight: rowHeight + 8,
+      cellPadding: .symmetric(horizontal: 16),
+      minColumnWidth: 48,
+      controlHitSize: 40,
+      border: false,
+      gridLines: false,
+      // 基础皮肤的此开关也门禁 row.border；保留行底线，但不绘制纵向网格。
+      horizontalGridLines: true,
+      verticalGridLines: false,
+      frame: .new(border: .all(borderColor: outline)),
+      table: .new(
+        fontSize: 14,
+        lineHeight: 20 / 14,
+        letterSpacing: m3 ? .25 : null,
+        color: vars.currentColor,
+        bgColor: vars.currentBgColor,
+      ),
+      cell: cell,
+      header: cell
+          .merge(
+            Style(
+              color: secondary,
+              fontSize: m3 ? 14 : 12,
+              bgColor: m3 ? vars.surfaceContainer : null,
+              fontWeight: .w500,
+              border: .only(borderBottom: line),
+            ),
+          )
+          .merge(theme.headerStyle),
+      row: Style(border: .only(borderBottom: line)).merge(normal).merge(theme.rowStyle),
+      stripeRow: .new(bgColor: vars.currentColor.withValues(alpha: .04)),
+      currentRow: current.merge(theme.currentRowStyle),
+      expanded: .new(padding: .all(16), color: vars.currentColor),
+      summary: .new(
+        fontWeight: .w500,
+        border: .only(borderTop: line),
+      ),
+      empty: .new(alignment: .center, textAlign: .center, color: secondary),
+      loading: .new(alignment: .center, color: secondary),
+      loadError: .new(alignment: .center, color: vars.error),
+      fixedDividerColor: outline,
+      selection: .new(
+        width: 18,
+        height: 18,
+        alignment: .center,
+        border: .all(borderColor: hint, borderWidth: 2),
+        borderRadius: .circular(2),
+      ),
+      selectionActive: .new(
+        iconSize: 18,
+        bgColor: vars.primary,
+        color: checkInk,
+        iconColor: checkInk,
+        border: .all(borderColor: vars.primary),
+      ),
+      sort: .new(width: 18, height: 18, iconSize: 18, alignment: .center, color: hint),
+      sortActive: .new(color: vars.primary),
+      // 只收紧点击热区；让 AndroidIconButton 的波纹像行内编辑按钮一样继续向外扩散。
+      expand: .new(
+        width: 40,
+        height: 40,
+        iconSize: 22,
+        alignment: .center,
+        borderRadius: .circular(20),
+        color: secondary,
+        userSelect: .none,
+        onDisabled: const .new(opacity: .36, cursor: SystemMouseCursors.forbidden),
+      ),
+    );
+  }
 }

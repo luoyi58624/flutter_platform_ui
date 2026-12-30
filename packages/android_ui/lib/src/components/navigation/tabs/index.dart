@@ -6,7 +6,7 @@ import '../../../commons/ripple.dart';
 part 'm2.dart';
 part 'm3.dart';
 
-/// Material 2 页签。宽屏等分、窄屏滚动与正文生命周期均由基础 Tabs 管理。
+/// Android 页签。宽屏等分、窄屏滚动与正文生命周期均由基础 Tabs 管理。
 class AndroidTabs<T> extends Tabs<T> {
   const AndroidTabs({
     super.key,
@@ -23,9 +23,11 @@ class AndroidTabs<T> extends Tabs<T> {
   }) : super(minTabWidth: 90, maxTabWidth: 264, minTabHeight: 48);
 
   @override
-  TabStyleBuilder<T> get tabStyleBuilder => _style;
+  TabStyleBuilder<T> get tabStyleBuilder =>
+      (context, tab) => context.useM3 ? _m3Style(context, tab) : _style(context, tab);
 
   @override
   TabBuilder<T> get tabBuilder =>
-      (context, _, row) => row.withRipple(color: Div.of(context).primary, opacity: .12);
+      (context, tab, row) =>
+          context.useM3 ? _m3Tab(context, tab, row) : row.withRipple(color: Div.of(context).primary, opacity: .12);
 }

@@ -9,7 +9,7 @@ import '../../../commons/ripple.dart';
 part 'm2.dart';
 part 'm3.dart';
 
-/// Material 2 Chip。分组、关闭、表单和键盘行为继承基础 [Tag]。
+/// Material Chip。分组、关闭、表单和键盘行为继承基础 [Tag]。
 /// 可直接放进 `AndroidTagGroup` 或 `AndroidTagGroup.closable`，不额外建立选择模型。
 class AndroidTag extends Tag {
   const AndroidTag({
@@ -52,7 +52,7 @@ class AndroidTag extends Tag {
   /// 语义色；info 沿用所在表面的前景色。
   final ThemeType type;
 
-  /// 默认浅底；flat 实心，outline 描边，text 无底色。
+  /// M2 默认浅底，M3 默认描边、选中后填充；flat 实心，outline 描边，text 无底色。
   final ComponentVariant variant;
 
   /// 局部主题，优先于 [Tokens.tag]。
@@ -67,4 +67,165 @@ class AndroidTag extends Tag {
   /// 基础状态只构建一次热区，品牌内容在该状态内按当前选择重建。
   static Widget _buildMaterial(BuildContext context, TagState state) =>
       _TagBody(state: state, tag: state.widget as AndroidTag);
+}
+
+/// 48 像素热区转发按压到 32 像素视觉盒；波纹随选中标记导致的宽度变化重新布局。
+class const _TagBody({required final TagState state, required final AndroidTag tag}) extends HookWidget {
+  @override
+  Widget build(BuildContext context) {
+    final ripple = useMemoized(() => state.interactive ? AndroidRippleController() : null, [state.interactive]);
+    useEffect(() => ripple?.dispose, [ripple]);
+    final vars = Div.of(context);
+    final config = (vars.getVar<TagThemeData>(Tokens.tag) ?? TagThemeData()).merge(tag.themeData);
+    final local = (config.style?.merge(tag.style) ?? tag.style)?.resolveEnvironment(
+      context,
+      selected: state.selected,
+      disabled: state.disabled,
+    );
+    final accent = tag.type == .info ? vars.currentColor : vars.getThemeColor(tag.type);
+    final backdrop = vars.currentBgColor;
+    final m3 = context.useM3;
+    final (fill, ink, edge) = m3 ? _m3Chip(vars, accent, local) : _m2Chip(vars, accent, local);
+    // 典型字号保持 32 高；系统放大字号时保留单行文字和上下各 6 的留白。
+    final scaler = MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling;
+    final lineHeight = scaler.scale(local?.fontSize ?? 14) * (local?.lineHeight ?? 20 / 14);
+    final height = lineHeight > 20 ? lineHeight + 12 : 32.0;
+    final hitHeight = local?.height ?? (height > 48 ? height : 48.0);
+    final closeStyle = state.closable
+        ? config.closeStyle?.resolveEnvironment(context, disabled: state.closeDisabled)
+        : null;
+    final end = state.closable ? Style.resolveLength(closeStyle?.width, 48) ?? 48.0 : 0.0;
+    final direction = local?.direction ?? Directionality.of(context);
+    final surface = Style(
+      height: height,
+      minWidth: state.interactive && local?.width == null ? 48 + end : null,
+      direction: direction,
+      widthFactor: 1,
+      heightFactor: 1,
+      alignment: .center,
+      borderRadius: .circular(m3 ? 8 : height / 2),
+      clipBehavior: .antiAlias,
+      maxLines: 1,
+      softWrap: false,
+      textOverflow: .ellipsis,
+      padding: EdgeInsetsDirectional.only(start: state.selected ? 6 : 12, end: state.closable ? 0 : 12),
+      bgColor: fill,
+      border: edge == null ? null : .all(borderColor: edge),
+      fontWeight: m3 ? .w500 : null,
+      letterSpacing: m3 ? .1 : null,
+      color: ink,
+      iconColor: ink,
+      iconSize: 18,
+      fontSize: 14,
+      lineHeight: 20 / 14,
+    ).merge(local);
+    final label = tag.label ?? (tag.isToggle ? null : tag.value);
+    Widget content = Div(child: label);
+    if (state.selected) {
+      // 标签可被约束到比勾选图标更窄；Padding 先让文字省略，不让固定宽度的行挤出关闭列。
+      content = Stack(
+        alignment: AlignmentDirectional.centerStart,
+        textDirection: direction,
+        children: [
+          Padding(padding: EdgeInsetsDirectional.only(start: 24).resolve(direction), child: content),
+          const Div(child: Icons.check),
+        ],
+      );
+    }
+    final visual = Div(
+      style: surface,
+      disabled: state.disabled,
+      selected: state.selected,
+      child: state.closable
+          ? Padding(
+              padding: EdgeInsetsDirectional.only(end: end).resolve(direction),
+              child: content,
+            )
+          : content,
+    );
+    Widget body = ripple == null
+        ? visual
+        : visual.withRipple(controller: ripple, hoverOpacity: state.closable ? 0 : null);
+    if (state.closable) {
+      // 独立热区在卡面外，不经过卡面圆角裁剪。标签内预留等宽空列，两者没有重叠的文字。
+      body = Stack(
+        alignment: AlignmentDirectional.centerEnd,
+        textDirection: direction,
+        children: [body, _close(context, label, surface.iconColor ?? ink, closeStyle, hitHeight)],
+      );
+    }
+    final item = state.buildItem(
+      context,
+      style: .new(
+        minHeight: state.interactive || state.closable ? hitHeight : null,
+        widthFactor: 1,
+        heightFactor: 1,
+        alignment: .center,
+        userSelect: .none,
+        cursor: state.disabled
+            ? SystemMouseCursors.forbidden
+            : state.interactive
+            ? SystemMouseCursors.click
+            : null,
+        onDisabled: .new(opacity: .38),
+        onFocusVisible: state.interactive
+            ? Style(
+                outline: .new(outlineWidth: 2, outlineColor: AndroidContrast.readableInk(accent, backdrop, minimum: 3)),
+              )
+            : null,
+      ),
+      child: body,
+    );
+    return ripple == null ? item : Div(event: ripple.event, child: item);
+  }
+
+  /// 删除动作由基础标签统一处理，只有按钮自身显示中心波纹。
+  Widget _close(BuildContext context, Object? label, Color ink, Style? style, Object height) {
+    final labels = Localizations.of<MaterialLocalizations>(context, MaterialLocalizations);
+    final action = labels?.deleteButtonTooltip ?? '移除标签';
+    final icon = style?.iconColor ?? ink;
+    final glyph = context.useM3 ? Icons.close : Icons.cancel;
+    return state.buildCloseButton(
+      semanticLabel: tag.closeSemanticLabel ?? (label is String ? '$action $label' : action),
+      style: Style(
+        width: 48,
+        height: height,
+        alignment: .center,
+        cursor: SystemMouseCursors.click,
+        iconSize: 18,
+        iconColor: icon,
+        borderRadius: .circular(24),
+        onDisabled: .new(opacity: state.disabled ? 1 : .38, cursor: SystemMouseCursors.forbidden),
+      ).merge(style),
+      itemBuilder: (button) => state.closeDisabled
+          ? button
+          : button.withRipple(
+              center: true,
+              radius: 16,
+              hoverRadius: 16,
+              hoverOpacity: context.useM3 ? null : .06,
+              color: icon,
+            ),
+      child: state.closeDisabled
+          ? glyph
+          : Builder(
+              builder: (context) {
+                // 白色图标的焦点圈必须留在实心底色内，不能画到卡面外的白底上。
+                final flags = Div.of(context);
+                final focus = flags.hasFocusVisible;
+                return Div(
+                  style: .new(
+                    width: 32,
+                    height: 32,
+                    alignment: .center,
+                    borderRadius: .circular(16),
+                    bgColor: focus ? icon.withValues(alpha: .12) : null,
+                    border: focus ? Border.all(borderColor: icon) : null,
+                  ),
+                  child: glyph,
+                );
+              },
+            ),
+    );
+  }
 }

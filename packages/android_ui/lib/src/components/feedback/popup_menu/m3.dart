@@ -1,3 +1,15 @@
 part of 'index.dart';
 
-// 预留 Material 3 外观，当前沿用 Material 2。
+extension on AndroidPopupMenu {
+  Widget _m3Card(BuildContext context, Widget child) => IntrinsicWidth(
+    child: AndroidCard(
+      style: .new(
+        bgColor: Div.of(context).surfaceContainer,
+        boxShadow: AndroidShadow.button,
+        borderRadius: .circular(4),
+        padding: .symmetric(vertical: 8),
+      ),
+      child: child,
+    ),
+  );
+}

@@ -6,7 +6,7 @@ import '../../../commons/shadow.dart';
 part 'm2.dart';
 part 'm3.dart';
 
-/// Material 2 卡片。默认占满可用宽度，正文贴边，内部控件保留独立的读屏操作。
+/// Android 卡片。默认占满可用宽度，正文贴边，内部控件保留独立的读屏操作。
 class const AndroidCard({
   super.key,
 
@@ -48,7 +48,24 @@ class const AndroidCard({
     final interactive = tap != null;
     final blocked = loading || disabled == true;
     final local = theme.getStyle(Tokens.card, style)?.resolveEnvironment(context);
-    final surface = _surface(theme, local, interactive && !blocked);
+    final active = interactive && !blocked;
+    final face = context.useM3 ? _m3Face(theme, active, local) : _m2Face(theme, active, local);
+    final bg = local?.bgColor ?? face.bgColor;
+    final fill = bg == null ? theme.currentBgColor : Color.alphaBlend(bg, theme.currentBgColor);
+    var ink = local?.color ?? (bg == null ? theme.currentColor : theme.textColor);
+    if (local?.color == null && bg != null && ink.isDark == fill.isDark) {
+      ink = fill.isDark ? theme.white : theme.black;
+    }
+    final surface = Style(
+      width: '100%',
+      color: ink,
+      iconColor: ink,
+      clipBehavior: .antiAlias,
+      vars: {Tokens.currentColor: ink, if (bg != null) Tokens.currentBgColor: fill},
+      cursor: active ? SystemMouseCursors.click : null,
+      userSelect: active ? .none : null,
+      onFocusVisible: active ? .new(outline: .new(outlineColor: theme.primary, outlineWidth: 2)) : null,
+    ).merge(face).merge(local);
     final card = Card(
       inheritTheme: false,
       style: surface,
@@ -90,7 +107,7 @@ class const AndroidCard({
         excluding: blocked,
         child: AbsorbPointer(
           absorbing: blocked,
-          child: interactive && disabled != true ? card.withRipple(opacity: .12) : card,
+          child: interactive && disabled != true ? card.withRipple(opacity: context.useM3 ? null : .12) : card,
         ),
       ),
     );

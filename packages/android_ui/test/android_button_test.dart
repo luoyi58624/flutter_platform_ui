@@ -4,12 +4,12 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:android_ui/android_ui.dart';
 
-Widget _host(Widget child, {bool reduced = false}) => MediaQuery(
+Widget _host(Widget child, {bool reduced = false, AndroidVersion version = .m2}) => MediaQuery(
   data: MediaQueryData(disableAnimations: reduced),
   child: Directionality(
     textDirection: .ltr,
     child: ComponentProvider(
-      components: const AndroidComponents(),
+      components: AndroidComponents(version: version),
       child: Center(child: child),
     ),
   ),
@@ -120,56 +120,60 @@ void main() {
     expect(taps, 1);
   });
 
-  testWidgets('按钮反馈跟随文字或图标色，直接调用扩展可独立换色或关闭反馈', (tester) async {
-    const ink = Color(0xff492581);
-    const hover = Color(0xff155577);
-    const wave = Color(0xff008855);
-    const surface = Color(0xffffeeee);
-    const style = Style(color: ink, bgColor: surface, vars: {Tokens.currentColor: Color(0xffcc9900)});
-    const base = Button(style: style, child: '保存');
-    const icon = AndroidIconButton(
-      icon: SizedBox.square(dimension: 20),
-      style: .new(iconColor: ink, bgColor: surface),
-    );
-    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-    addTearDown(mouse.removePointer);
-    final overlays = find.byWidgetPredicate((w) => w is Div && w.style?.bgColor != null && w.style!.bgColor!.a < 1);
-    for (final (button, over, pulse, opacity) in [
-      (base.withRipple(), ink.withValues(alpha: .04), ink, .25),
-      (const AndroidButton(style: style, child: '保存'), ink.withValues(alpha: .04), ink, .25),
-      (icon, ink.withValues(alpha: .04), ink, .25),
-      (
-        base.withRipple(hoverColor: hover, hoverOpacity: .1, color: wave, opacity: .2),
-        hover.withValues(alpha: .1),
-        wave,
-        .2,
-      ),
-      (base.withRipple(hoverOpacity: 0, opacity: 0), null, null, 0.0),
-    ]) {
-      await tester.pumpWidget(_host(button));
-      final center = tester.getCenter(_button);
-      await mouse.moveTo(center);
-      await tester.pumpAndSettle();
-      if (over == null) {
-        expect(overlays, findsNothing);
-      } else {
-        expect(tester.widget<Div>(overlays).style!.bgColor, over);
+  for (final version in AndroidVersion.values) {
+    testWidgets('${version.name} 按钮反馈跟随文字或图标色，直接调用扩展可独立换色或关闭反馈', (tester) async {
+      const ink = Color(0xff492581);
+      const hover = Color(0xff155577);
+      const wave = Color(0xff008855);
+      const surface = Color(0xffffeeee);
+      const style = Style(color: ink, bgColor: surface, vars: {Tokens.currentColor: Color(0xffcc9900)});
+      const base = Button(style: style, child: '保存');
+      const icon = AndroidIconButton(
+        icon: SizedBox.square(dimension: 20),
+        style: .new(iconColor: ink, bgColor: surface),
+      );
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(mouse.removePointer);
+      final overlays = find.byWidgetPredicate((w) => w is Div && w.style?.bgColor != null && w.style!.bgColor!.a < 1);
+      final tint = ink.withValues(alpha: version == .m3 ? .08 : .04);
+      final press = version == .m3 ? .10 : .25;
+      for (final (button, over, pulse, opacity) in [
+        (base.withRipple(), tint, ink, press),
+        (const AndroidButton(style: style, child: '保存'), tint, ink, press),
+        (icon, tint, ink, press),
+        (
+          base.withRipple(hoverColor: hover, hoverOpacity: .1, color: wave, opacity: .2),
+          hover.withValues(alpha: .1),
+          wave,
+          .2,
+        ),
+        (base.withRipple(hoverOpacity: 0, opacity: 0), null, null, 0.0),
+      ]) {
+        await tester.pumpWidget(_host(button, version: version));
+        final center = tester.getCenter(_button);
+        await mouse.moveTo(center);
+        await tester.pumpAndSettle();
+        if (over == null) {
+          expect(overlays, findsNothing);
+        } else {
+          expect(tester.widget<Div>(overlays).style!.bgColor, over);
+        }
+        await mouse.down(center);
+        await tester.pump();
+        if (pulse == null) {
+          expect(_waves, findsNothing);
+        } else {
+          final paint = tester.widget<Div>(_waves).style!;
+          expect(paint.bgColor, pulse);
+          expect(paint.animation!.single.keyframes[100]!.opacity, opacity);
+        }
+        expect(tester.renderObject<RenderDiv>(_button).committedResolvedStyle.box.bgColor, surface);
+        await mouse.up();
+        await mouse.moveTo(.zero);
+        await tester.pumpAndSettle();
       }
-      await mouse.down(center);
-      await tester.pump();
-      if (pulse == null) {
-        expect(_waves, findsNothing);
-      } else {
-        final paint = tester.widget<Div>(_waves).style!;
-        expect(paint.bgColor, pulse);
-        expect(paint.animation!.single.keyframes[100]!.opacity, opacity);
-      }
-      expect(tester.renderObject<RenderDiv>(_button).committedResolvedStyle.box.bgColor, surface);
-      await mouse.up();
-      await mouse.moveTo(.zero);
-      await tester.pumpAndSettle();
-    }
-  });
+    });
+  }
 
   testWidgets('自定义悬停底色不与默认悬停叠加，加高热区也一样', (tester) async {
     const fill = Color(0xff315489);

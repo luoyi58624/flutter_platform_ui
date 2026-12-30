@@ -28,10 +28,4 @@ extension on AndroidIconButton {
     final visible = ink.a == 1 ? ink : Color.alphaBlend(ink, held);
     return AndroidContrast.isReadable(visible.computeLuminance(), held.computeLuminance(), minimum: 3.1) ? .25 : .10;
   }
-
-  /// 与原禁用图标的视觉颜色一致，只有对比度不足时才调整。
-  ({Color ring, Color wave}) _loadingColors(Style? custom, Color ink, Color surface) {
-    final explicit = custom?.iconColor ?? custom?.color ?? (custom?.opacity != null ? ink : null);
-    return AndroidContrast.loadingColors(ink.withValues(alpha: ink.a * .38), surface, explicit: explicit);
-  }
 }

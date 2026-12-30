@@ -23,7 +23,8 @@ extension AndroidRippleExt on Div {
 
   /// 指针默认从落点扩散，键盘和 [center] 从中心扩散。[radius] 可指定固定半径。
   /// 默认沿视图圆角或路径裁剪，视图声明的裁剪方式优先于 [clipBehavior]。
-  /// 默认以实际文字色叠加 4% 悬停和 25% 波纹。[color]、[hoverColor] 可分别换色，
+  /// 默认沿用实际文字色。M2 悬停 / 按压为 4% / 25%，M3 为 8% / 10%。
+  /// [color]、[hoverColor] 可分别换色，
   /// [opacity]、[hoverOpacity] 调整强度。[hoverRadius] 仅限制圆形悬停区。
   /// 视图已有悬停底色时不再叠加。[followColor] 允许播放中的波纹随颜色更新。
   /// [opacityFor] 可按目标按下时的状态覆盖 [opacity]。
@@ -34,12 +35,12 @@ extension AndroidRippleExt on Div {
   Widget withRipple({
     Color? color,
     Color? hoverColor,
-    double hoverOpacity = .04,
+    double? hoverOpacity,
     double? hoverRadius,
     bool followColor = false,
     bool center = false,
     double? radius,
-    double opacity = .25,
+    double? opacity,
     double Function(DivElement target)? opacityFor,
     Clip clipBehavior = .hardEdge,
     GlobalKey? indicator,
@@ -48,8 +49,8 @@ extension AndroidRippleExt on Div {
     AndroidRippleController? controller,
     Widget? foreground,
   }) {
-    assert(opacity >= 0 && opacity <= 1);
-    assert(hoverOpacity >= 0 && hoverOpacity <= 1);
+    assert(opacity == null || opacity >= 0 && opacity <= 1);
+    assert(hoverOpacity == null || hoverOpacity >= 0 && hoverOpacity <= 1);
     assert(hoverRadius == null || hoverRadius > 0 && hoverRadius.isFinite);
     assert(radius == null || radius > 0 && radius.isFinite);
     assert(followSpread == null || follow != null && followSpread >= 0 && followSpread.isFinite);
@@ -122,6 +123,9 @@ extension AndroidRippleExt on Div {
     return HookBuilder(
       key: key == null ? null : ValueKey(key),
       builder: (context) {
+        final m3 = context.useM3;
+        final hoverAlpha = hoverOpacity ?? (m3 ? .08 : .04);
+        final pressAlpha = opacity ?? (m3 ? .10 : .25);
         final stack = useMemoized(GlobalKey.new);
         final waves = useState(<_Wave>[]);
         final hover = useState(false);
@@ -139,7 +143,7 @@ extension AndroidRippleExt on Div {
           if (inactive || event.defaultPrevented) return;
           final host = target();
           if (host == null || host.disabled) return;
-          final strength = opacityFor?.call(host) ?? opacity;
+          final strength = opacityFor?.call(host) ?? pressAlpha;
           if (strength == 0) return;
           final box = host.renderObject;
           final rect = box.selfHitRect;
@@ -187,7 +191,7 @@ extension AndroidRippleExt on Div {
           }
         }
 
-        final showHover = hover.value && !inactive && hoverOpacity > 0 && style?.onHover?.bgColor == null;
+        final showHover = hover.value && !inactive && hoverAlpha > 0 && style?.onHover?.bgColor == null;
         final host = showHover || waves.value.isNotEmpty ? target() : null;
         final body = Stack(
           key: stack,
@@ -203,7 +207,7 @@ extension AndroidRippleExt on Div {
                     builder: (_, _) {
                       final inkColor = ink(host);
                       final tint = hoverColor ?? inkColor;
-                      final shade = showHover ? tint.withValues(alpha: tint.a * hoverOpacity) : null;
+                      final shade = showHover ? tint.withValues(alpha: tint.a * hoverAlpha) : null;
                       return overlay(host, waves.value, shade, followColor ? inkColor : null);
                     },
                   ),

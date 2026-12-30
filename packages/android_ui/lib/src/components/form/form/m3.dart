@@ -1,3 +1,3 @@
 part of 'index.dart';
 
-// 预留 Material 3 外观，当前沿用 Material 2。
+// M3 表单本身没有装饰，字段外观由 AndroidFormItem 提供。

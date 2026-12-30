@@ -9,7 +9,7 @@ class AndroidListGroup extends base.ListGroup {
     super.key,
     required super.children,
     super.itemStyle,
-    super.spacing = _spacing,
+    super.spacing = 16,
     super.leadingWidth,
     super.divider,
   });

@@ -12,7 +12,7 @@ part 'calendar.dart';
 part 'm2.dart';
 part 'm3.dart';
 
-/// Material 2 日期字段：200 宽输入卡面、主色标题与 M2 月历。确认才写回业务值。
+/// Material 日期字段。版本只改变标题、日期格和输入外观，确认才写回业务值。
 class AndroidDatePicker extends DatePicker {
   AndroidDatePicker({
     super.key,
@@ -52,6 +52,9 @@ class AndroidDatePicker extends DatePicker {
   Future<bool> showPicker(BuildContext context, PickerSession<DateTime> session) =>
       PickerAppearance.show(context, this, session, sideHeader: (context, day) => _header(context, day, side: true));
 
+  Widget _header(BuildContext context, DateTime day, {bool side = false}) =>
+      context.useM3 ? _m3Header(context, day, side: side) : _m2Header(context, day, side: side);
+
   @override
   Widget buildPanel(BuildContext context, PickerSession<DateTime> session) {
     final vars = Div.of(context);
@@ -60,11 +63,13 @@ class AndroidDatePicker extends DatePicker {
     final side = context.dependOnInheritedWidgetOfExactType<PickerViewport>()?.side ?? false;
     final surface = vars.currentBgColor;
     final ink = AndroidContrast.readableInk(vars.currentColor, surface);
-    // 同一主色用于选中圆点和“今天”的小号数字。按叠加交互底色后的小字校正，
-    // 使选中态再叠悬停色时也能与日历底色区分。
+    final m3 = context.useM3;
     final primary = Color.alphaBlend(vars.primary, surface);
-    final accent = AndroidContrast.readableInk(primary, Color.alphaBlend(ink.withValues(alpha: .12), surface));
-    final onAccent = PickerAppearance.onColor(vars, accent);
+    // M3 选中圆点直接使用主色。M2 还需保证反色悬停时能区分“今天”的数字。
+    final accent = m3
+        ? primary
+        : AndroidContrast.readableInk(primary, Color.alphaBlend(ink.withValues(alpha: .12), surface));
+    final onAccent = m3 ? vars.onFill(accent) : PickerAppearance.onColor(vars, accent);
     final (:first, :last) = bounds(session.initial);
     return Column(
       mainAxisSize: .min,
@@ -78,7 +83,8 @@ class AndroidDatePicker extends DatePicker {
             builder: (_, box) => MediaQuery.withClampedTextScaling(
               maxScaleFactor: (((box.maxWidth - 16) / 7 - 4) / 28).clamp(1.0, 1.5),
               child: _Calendar(
-                key: const ValueKey('m2-calendar'),
+                key: const ValueKey('month-calendar'),
+                cellSize: m3 ? 40 : 36,
                 width: box.maxWidth,
                 first: first,
                 last: last,
@@ -88,7 +94,11 @@ class AndroidDatePicker extends DatePicker {
                 ink: ink,
                 accent: accent,
                 onAccent: onAccent,
-                shade: onAccent == vars.black ? vars.white : vars.black,
+                shade: m3
+                    ? onAccent
+                    : onAccent == vars.black
+                    ? vars.white
+                    : vars.black,
               ),
             ),
           ),

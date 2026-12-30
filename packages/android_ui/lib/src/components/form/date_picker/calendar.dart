@@ -4,6 +4,7 @@ part of 'index.dart';
 class _Calendar extends Calendar {
   _Calendar({
     required this.width,
+    required this.cellSize,
     super.key,
     required super.first,
     required super.last,
@@ -17,7 +18,7 @@ class _Calendar extends Calendar {
   }) : super(weekStart: labels?.firstDayOfWeekIndex ?? 0, monthPadding: const .symmetric(horizontal: 8));
 
   final material.MaterialLocalizations? labels;
-  final double width;
+  final double width, cellSize;
   final Color ink, accent, onAccent, shade;
   final _today = DatePicker.day(DateTime.now());
 
@@ -116,7 +117,7 @@ class _Calendar extends Calendar {
     final label = year ? text : labels?.formatFullDate(date) ?? date.toIso8601String().split('T').first;
     final current = year ? date.year == _today.year : date == _today;
     final chosen = year ? date.year == selected.year : date == selected;
-    final width = year ? (this.width / 3 - 8).clamp(0.0, 72.0) : ((this.width - 16) / 7).clamp(0.0, 36.0);
+    final width = year ? (this.width / 3 - 8).clamp(0.0, 72.0) : ((this.width - 16) / 7).clamp(0.0, cellSize);
     final enabled = activate != null;
     final color = !enabled
         ? ink.withValues(alpha: .38)
@@ -130,9 +131,9 @@ class _Calendar extends Calendar {
     return Div(
       style: .new(
         width: width,
-        height: width.clamp(0, 36),
+        height: width.clamp(0, cellSize),
         alignment: .center,
-        borderRadius: .circular(18),
+        borderRadius: .circular(cellSize / 2),
         cursor: enabled ? SystemMouseCursors.click : null,
         bgColor: chosen
             ? accent

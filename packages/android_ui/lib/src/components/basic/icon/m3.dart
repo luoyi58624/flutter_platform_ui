@@ -1,3 +1,3 @@
 part of 'index.dart';
 
-// 预留 Material 3 外观，当前沿用 Material 2。
+// M3 使用宿主的 Material Icons 字体。图标颜色、尺寸和选中指示器由所在组件决定。

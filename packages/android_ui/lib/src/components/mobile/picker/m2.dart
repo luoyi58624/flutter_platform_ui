@@ -1,7 +1,7 @@
 part of 'index.dart';
 
 extension<T extends Object> on AndroidPicker<T> {
-  Style _option(BuildContext context, PickerOptionState<T> option) {
+  Style _m2Option(BuildContext context, PickerOptionState<T> option) {
     final vars = Div.of(context);
     final ink = option.selected ? vars.primary : vars.currentColor;
     return .new(
