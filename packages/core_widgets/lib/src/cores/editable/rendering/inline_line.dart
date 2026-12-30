@@ -1,24 +1,17 @@
 part of 'line.dart';
 
-typedef _InlineSource = ({String text, TextRange composing});
 typedef _InlineBox = ({TextRange range, Rect rect, TextDirection direction, double rowTop});
 
 /// 只在启用行内规则时挂载，未命中的行仍使用原来的叶子节点。
-class EditableInlineLine extends StatefulWidget {
-  const EditableInlineLine({super.key, required this.scope, required this.index});
-
-  final EditableScope scope;
-  final int index;
-
+class const EditableInlineLine({super.key, required final EditableScope scope, required final int index})
+    extends StatefulWidget {
   @override
   State<EditableInlineLine> createState() => _EditableInlineLineState();
 }
 
 class _EditableInlineLineState extends State<EditableInlineLine> {
-  late _InlineSource _source;
+  late ({String text, TextRange composing}) _source;
   late EditableInlineRules _rules;
-  late int _revision;
-  late TextRange _composing;
 
   @override
   void initState() {
@@ -50,33 +43,15 @@ class _EditableInlineLineState extends State<EditableInlineLine> {
     scope.buffer.removeListener(_changed);
   }
 
-  _InlineSource _readSource() {
-    final buffer = widget.scope.buffer;
-    if (widget.index >= buffer.lineCount) return (text: '', composing: TextRange.empty);
-    final range = buffer.lineRange(widget.index);
-    return (
-      text: buffer.getText(range.start, range.end),
-      composing: EditableLineLayout._local(buffer.composing, range),
-    );
-  }
-
   void _changed() {
     final scope = widget.scope;
-    final buffer = scope.buffer;
-    final rules = scope.config.inlineRules;
-    if (_revision == buffer.docRevision && _composing == buffer.composing && identical(rules, _rules)) return;
-    _revision = buffer.docRevision;
-    _composing = buffer.composing;
-    if (_readSource() == _source && identical(rules, _rules)) return;
-    setState(() {});
+    if (!identical(scope.config.inlineRules, _rules) || scope.inlineSource(widget.index) != _source) setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
     final scope = widget.scope;
-    _revision = scope.buffer.docRevision;
-    _composing = scope.buffer.composing;
-    _source = _readSource();
+    _source = scope.inlineSource(widget.index);
     _rules = scope.config.inlineRules;
     final matches = editableInlineMatches(_source.text, _source.composing, _rules);
     final ranges = <TextRange>[];
@@ -102,18 +77,16 @@ class _EditableInlineLineState extends State<EditableInlineLine> {
       scope: scope,
       index: widget.index,
       content: _InlineContent(_source, EditableInlineProjection(ranges), spans),
+      children: [for (final span in spans) span.child],
     );
   }
 }
 
-class _InlineContent {
-  _InlineContent(_InlineSource source, this.projection, this.spans) : text = source.text, composing = source.composing;
-
-  final String text;
-  final TextRange composing;
-  final EditableInlineProjection projection;
-  final List<WidgetSpan> spans;
-}
+class _InlineContent(
+  final ({String text, TextRange composing}) source,
+  final EditableInlineProjection projection,
+  final List<WidgetSpan> spans,
+);
 
 /// 将命中的原文片段压成同一段落里的占位符，保留其余 TextSpan 的样式。
 InlineSpan _withInlineChildren(InlineSpan base, _InlineContent inline) {
@@ -156,14 +129,12 @@ InlineSpan _withInlineChildren(InlineSpan base, _InlineContent inline) {
   return TextSpan(style: base.style, children: children);
 }
 
-class _InlineLine extends MultiChildRenderObjectWidget {
-  _InlineLine({required this.scope, required this.index, required this.content})
-    : super(children: [for (final span in content.spans) span.child]);
-
-  final EditableScope scope;
-  final int index;
-  final _InlineContent content;
-
+class const _InlineLine({
+  required final EditableScope scope,
+  required final int index,
+  required final _InlineContent content,
+  required super.children,
+}) extends MultiChildRenderObjectWidget {
   @override
   _RenderInlineLine createRenderObject(BuildContext context) => _RenderInlineLine(scope, index, content);
 

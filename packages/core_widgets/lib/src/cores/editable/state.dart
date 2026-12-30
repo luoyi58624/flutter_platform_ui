@@ -394,23 +394,27 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
   }
 
   /// 范围内已排版文字的矩形；[global] 为 false 时相对编辑器。
-  List<Rect> rectsForRange(TextRange range, {bool global = false}) {
+  List<Rect> rectsForRange(TextRange range, {bool global = false}) => _rangeRects(range, global: global).toList();
+
+  /// 公共查询返回全部已排版字框；选区附属层只消费落进视口的视觉行。
+  Iterable<Rect> _rangeRects(TextRange range, {required bool global, Rect? clip}) sync* {
     final box = _box;
-    if (box == null || !range.isValid || range.isCollapsed) return const [];
-    final result = <Rect>[];
-    for (final line in _mountedLines) {
+    if (box == null || !range.isValid || range.isCollapsed) return;
+    for (final line in _scope.lines.values) {
+      if (!line.hasViewportOffset) continue;
       final layout = line.lineLayout;
       final from = math.max(range.start, layout.start) - layout.start;
       final to = math.min(range.end, layout.start + layout.text.length) - layout.start;
       if (to <= from) continue;
       final transform = line.getTransformTo(global ? null : box);
+      final local = clip == null ? null : MatrixUtils.transformRect(Matrix4.inverted(transform), clip);
+      if (local != null && !local.overlaps(Offset.zero & line.size)) continue;
       final centered = layout.caretBand != null;
-      for (final rect in layout.boxes(from, to)) {
+      for (final rect in layout.boxes(from, to, clip: local)) {
         // 单行定高时字框贴合光标带，输入法组字矩形不随撑高的行盒拉长。
-        result.add(MatrixUtils.transformRect(transform, centered ? layout.alignRow(rect) : rect));
+        yield MatrixUtils.transformRect(transform, centered ? layout.alignRow(rect) : rect);
       }
     }
-    return result;
   }
 
   /// 由全局坐标命中文本位置；尚未排版时返回光标位置。
@@ -470,16 +474,11 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
 
   EditableScope get _scope => _scopeOrNull!;
 
-  ({int revision, EditableInlineRules rules, List<TextRange> ranges})? _inlineEdits;
+  EditableSelectionNavigation get _navigation => .new(_scope, acceptsInline: _acceptsInline);
 
-  EditableSelectionNavigation get _navigation {
-    final scope = _scope, edits = _inlineEdits;
-    final pending =
-        edits != null && edits.revision == _buffer.docRevision && identical(edits.rules, scope.config.inlineRules)
-        ? edits.ranges
-        : null;
-    return EditableSelectionNavigation(scope, pendingInlineRanges: pending);
-  }
+  /// 普通规则匹配即生效，不预建离窗组件。只有允许返回 null 的构建器需要确认是否保留原文。
+  bool _acceptsInline(EditableInlineMatch entry) =>
+      entry.builder is Widget Function(BuildContext, RegExpMatch) || entry.builder(context, entry.match) != null;
 
   EditableSelectionNavigation? get _inlineNavigation =>
       _scopeOrNull?.config.inlineRules.isNotEmpty == true ? _navigation : null;
@@ -722,31 +721,12 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
 
   void _handleReplacement(EditableEdit edit) {
     final scope = _scopeOrNull;
-    if (scope != null && scope.config.inlineRules.isNotEmpty) {
-      final rules = scope.config.inlineRules, revision = _buffer.docRevision, previous = _inlineEdits;
-      final ranges = previous != null && previous.revision == revision - 1 && identical(previous.rules, rules)
-          ? previous.ranges
-          : [
-              for (final row in scope.lines.values)
-                if (row.laidOut)
-                  for (final range in row.lineLayout.inlineProjection?.ranges ?? const <TextRange>[])
-                    TextRange(start: row.lineLayout.start + range.start, end: row.lineLayout.start + range.end),
-            ];
-      final start = edit.start, end = edit.start + edit.removed.length;
-      final delta = edit.inserted.length - edit.removed.length;
-      // 回收行在通知后会失效。下一帧前只沿用未被改动的真实组件，不能重新猜测规则是否会返回 Widget。
-      _inlineEdits = (
-        revision: revision,
-        rules: rules,
-        ranges: [
-          for (final range in ranges)
-            if (range.end <= start)
-              range
-            else if (range.start >= end)
-              TextRange(start: range.start + delta, end: range.end + delta),
-        ],
-      );
-    }
+    scope?.applyEdit(edit);
+    // 窗内首行会自行重测；离窗行则必须连同旧宽高一起替换，即使总行数没变。
+    final keep = scope?.lines[edit.line]?.inWindow == true ? 1 : 0;
+    scrollState
+      ?..notifyItemsRemoved(edit.line + keep, edit.removedLines + 1 - keep)
+      ..notifyItemsInserted(edit.line + keep, edit.insertedLines + 1 - keep);
     didReplaceText(edit);
   }
 
@@ -976,14 +956,6 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
       _geometryAfterLayout = false;
       if (!mounted || !_active) return;
       final current = _buffer.selection;
-      if (_inlineEdits != null) {
-        final lines = _scopeOrNull?.lines;
-        // 更早的帧尾回调可能刚写入原文，此时仍要给下一次排版前的按键保留区间。
-        if (lines?[_buffer.lineAtOffset(current.start)]?.laidOut != false &&
-            lines?[_buffer.lineAtOffset(current.end)]?.laidOut != false) {
-          _inlineEdits = null;
-        }
-      }
       // 外部规则数据可以把光标所在的原文变成组件，完成排版后再同步边界。
       final selection = isComposing ? current : _alignInlineSelection(current);
       if (selection != current) _buffer.setSelection(selection);
@@ -1119,11 +1091,6 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
     final layout = _editableLayout;
     return layout == null ? null : MatrixUtils.transformRect(layout.getTransformTo(null), layout.viewportRect);
   }
-
-  List<RenderEditableLine> get _mountedLines => [
-    for (final line in _scope.lines.values)
-      if (line.hasViewportOffset) line,
-  ]..sort((a, b) => a.index.compareTo(b.index));
 
   ({RenderEditableLine render, Rect rect})? _caretIn(int offset, TextAffinity affinity, {double? width}) {
     final clamped = offset.clamp(0, _buffer.length);

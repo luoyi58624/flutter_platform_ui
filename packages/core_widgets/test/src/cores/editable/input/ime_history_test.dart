@@ -106,6 +106,37 @@ void main() {
     expect(buffer.canUndo, isFalse);
   });
 
+  test('输入分组抵消不能重新打开上一组，重做仍按原边界回放', () {
+    final buffer = create();
+    buffer.insertText('a ');
+    buffer.insertText('b');
+    buffer.applyInput(2, 3, '');
+    buffer.insertText('c');
+    expect(buffer.undoDepth, 2);
+    buffer.undo();
+    expect(buffer.text, 'a ');
+    buffer.undo();
+    expect(buffer.text, isEmpty);
+    buffer.redo();
+    buffer.redo();
+    expect(buffer.text, 'a c');
+  });
+
+  test('连续替换向两侧扩展，只交换本组原文与最终正文', () {
+    final buffer = create('012345');
+    buffer.applyInput(2, 4, 'abc');
+    buffer.applyInput(1, 3, 'x');
+    buffer.applyInput(3, 5, 'y');
+    expect(buffer.text, '0xby5');
+    expect(buffer.undoDepth, 1);
+    for (var i = 0; i < 2; i++) {
+      buffer.undo();
+      expect(buffer.text, '012345');
+      buffer.redo();
+      expect(buffer.text, '0xby5');
+    }
+  });
+
   test('拼音与前后两次普通输入各为一步，不依靠宿主手动切断历史', () {
     final buffer = create();
     buffer.insertText('I');

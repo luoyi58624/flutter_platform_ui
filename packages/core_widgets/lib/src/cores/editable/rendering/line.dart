@@ -1,3 +1,4 @@
+import 'dart:collection';
 import 'dart:math' as math;
 import 'dart:ui' show BoxHeightStyle, PlaceholderAlignment;
 
@@ -26,39 +27,64 @@ typedef EditableSpanBuilder = InlineSpan Function({
 
 /// 所有行共用的排版与绘制配置。
 @immutable
-class EditableTextConfig {
-  /// 创建排版配置。
-  const EditableTextConfig({
-    required this.style,
-    required this.direction,
-    required this.align,
-    required this.scaler,
-    required this.softWrap,
-    this.lineHeight,
-    required this.caretColor,
-    required this.caretWidth,
-    required this.selectionColor,
-    required this.selectionTextColor,
-    this.selectionExtendToLineEnd = false,
-    this.selectionRadius = 0,
-    required this.composingUnderline,
-    required this.obscuringCharacter,
-    this.revealObscuredText = false,
-    this.trailing,
-    required this.spanBuilder,
-    this.growLineForSpans = false,
-    this.inlineRules = const {},
-  });
-
+class const EditableTextConfig({
   /// 正文基础样式。
-  final TextStyle style;
+  required final TextStyle style,
 
   /// 段落方向。
-  final TextDirection direction;
+  required final TextDirection direction,
 
   /// 水平对齐。
-  final TextAlign align;
+  required final TextAlign align,
 
+  /// 系统文字缩放。
+  required final TextScaler scaler,
+
+  /// 是否按宽度换行。
+  required final bool softWrap,
+
+  /// 绝对行高（未缩放的逻辑像素），null 时按正文行高倍数或字体度量。
+  final double? lineHeight,
+
+  /// 已解析的光标颜色，也是选区句柄的缺省色；光标本身由编辑器的叠层绘制。
+  required final Color caretColor,
+
+  /// 已解析的光标宽度，行尾按它留位；光标不可见时同样留位。
+  required final double caretWidth,
+
+  /// 选区底色。
+  required final Color selectionColor,
+
+  /// 选中文字颜色。
+  required final Color? selectionTextColor,
+
+  /// 是否把选中的换行符和完整行铺到行盒边缘。
+  final bool selectionExtendToLineEnd = false,
+
+  /// 选区轮廓圆角，仅影响底色绘制。
+  final double selectionRadius = 0,
+
+  /// 是否给组合范围加下划线。
+  required final bool composingUnderline,
+
+  /// 掩码字符，null 表示显示明文。
+  required final String? obscuringCharacter,
+
+  /// 短暂显示正文时保持其他操作使用 [obscuringCharacter]，不把明文交给自定义行装配器。
+  final bool revealObscuredText = false,
+
+  /// 段落末尾的不可编辑文字；输入法、选区和剪贴板仍使用正文坐标。
+  final ({String text, bool showWhenEmpty})? trailing,
+
+  /// 上层的行装配器。
+  required final EditableSpanBuilder? spanBuilder,
+
+  /// 仅需要不同字号的多行编辑器选择启用，普通输入和语法高亮不扫描行内样式。
+  final bool growLineForSpans = false,
+
+  /// 当前输入启用的行内组件规则。
+  final EditableInlineRules inlineRules = const {},
+}) {
   /// 不换行时各行共用的水平锚点。换行时每行等宽，不需要额外平移。
   double get lineAnchor => softWrap
       ? 0
@@ -70,57 +96,9 @@ class EditableTextConfig {
           .start || .justify => direction == .rtl ? 1 : 0,
         };
 
-  /// 系统文字缩放。
-  final TextScaler scaler;
-
-  /// 是否按宽度换行。
-  final bool softWrap;
-
-  /// 绝对行高（未缩放的逻辑像素），null 时按正文行高倍数或字体度量。
-  final double? lineHeight;
-
-  /// 已解析的光标颜色，也是选区句柄的缺省色；光标本身由编辑器的叠层绘制。
-  final Color caretColor;
-
-  /// 已解析的光标宽度，行尾按它留位；光标不可见时同样留位。
-  final double caretWidth;
-
-  /// 选区底色。
-  final Color selectionColor;
-
-  /// 选中文字颜色。
-  final Color? selectionTextColor;
-
-  /// 是否把选中的换行符和完整行铺到行盒边缘。
-  final bool selectionExtendToLineEnd;
-
-  /// 选区轮廓圆角，仅影响底色绘制。
-  final double selectionRadius;
-
-  /// 是否给组合范围加下划线。
-  final bool composingUnderline;
-
-  /// 掩码字符，null 表示显示明文。
-  final String? obscuringCharacter;
-
-  /// 短暂显示正文时保持其他操作使用 [obscuringCharacter]，不把明文交给自定义行装配器。
-  final bool revealObscuredText;
-
-  /// 段落末尾的不可编辑文字；输入法、选区和剪贴板仍使用正文坐标。
-  final ({String text, bool showWhenEmpty})? trailing;
-
-  /// 上层的行装配器。
-  final EditableSpanBuilder? spanBuilder;
-
-  /// 仅需要不同字号的多行编辑器选择启用，普通输入和语法高亮不扫描行内样式。
-  final bool growLineForSpans;
-
-  /// 当前输入启用的行内组件规则。
-  final EditableInlineRules inlineRules;
-
   /// 影响排版的字段是否相同；行装配器另由各行比较新旧呈现，颜色变化不必整屏重排。
   bool sameLayout(EditableTextConfig other) =>
-      style == other.style &&
+      style.compareTo(other.style) != .layout &&
       direction == other.direction &&
       align == other.align &&
       scaler == other.scaler &&
@@ -136,6 +114,7 @@ class EditableTextConfig {
   @override
   bool operator ==(Object other) =>
       other is EditableTextConfig &&
+      style == other.style &&
       sameLayout(other) &&
       spanBuilder == other.spanBuilder &&
       inlineRules == other.inlineRules &&
@@ -152,10 +131,10 @@ class EditableTextConfig {
 /// 编辑器与行渲染之间的共享状态：配置、选区显隐和已排版的行。
 class EditableScope extends ChangeNotifier {
   /// 创建共享状态。
-  EditableScope(this.buffer, this._config) : _lineCount = buffer.lineCount {
+  EditableScope(this.buffer, this._config) {
     PaintingBinding.instance.systemFonts.addListener(_fontsChanged);
-    // 先于各行注册，行比较新文字前已经换到原文相同的段落。
-    buffer.addListener(_reuseShiftedLayouts);
+    buffer.addListener(_syncLines);
+    addListener(_syncLines);
   }
 
   /// 正文、选区与组字范围。
@@ -383,8 +362,22 @@ class EditableScope extends ChangeNotifier {
   /// 通知行的位置或排版已经变化。
   void markLinesChanged() => onLinesChanged?.call();
 
-  /// 已挂载的行，键为逻辑行号。
-  final Map<int, RenderEditableLine> lines = {};
+  /// 按逻辑行号维护回收窗口，命中、语义和区间查询不必各自重新排序。
+  final lines = SplayTreeMap<int, RenderEditableLine>();
+
+  /// 行内匹配和组件构建共用相同的原文。优先复用本次修订已同步的行，不要求已排版。
+  ({String text, TextRange composing}) inlineSource(int index) {
+    if (index >= buffer.lineCount) return (text: '', composing: .empty);
+    final layout = lines[index]?.lineLayout;
+    final cached = layout != null && layout._line == index && layout._docRevision == buffer.docRevision;
+    final range = cached
+        ? TextRange(start: layout.start, end: layout.start + layout.text.length)
+        : buffer.lineRange(index);
+    return (
+      text: cached ? layout.text : buffer.getText(range.start, range.end),
+      composing: EditableLineLayout._local(buffer.composing, range),
+    );
+  }
 
   /// 最近一次行排版使用的宽度，供未挂载行的临时测量沿用。
   double wrapWidth = double.infinity;
@@ -412,7 +405,7 @@ class EditableScope extends ChangeNotifier {
     var changed = false;
     if (config != null && config != _config) {
       if (!config.sameLayout(_config)) _layoutRevision++;
-      if (config.spanBuilder != _config.spanBuilder) _spanRevision++;
+      if (config.style != _config.style || config.spanBuilder != _config.spanBuilder) _spanRevision++;
       _config = config;
       changed = true;
     }
@@ -434,12 +427,10 @@ class EditableScope extends ChangeNotifier {
 
   /// 全局坐标命中的全文位置：纵向落在行内的那一行优先，否则取最近的已挂载行；没有挂载行时为 null。
   TextPosition? positionAtGlobal(Offset position) {
-    // 回收槽位的 Map 插入顺序不代表正文顺序。这里只整理有效的缓存窗口，
-    // 再按逻辑行二分，避免每次指针/自动滚动更新都对所有行反算全局矩阵。
     final mounted = [
-      for (final line in lines.values)
-        if (line.hasViewportOffset) line,
-    ]..sort((a, b) => a.index.compareTo(b.index));
+      for (final row in lines.values)
+        if (row.hasViewportOffset) row,
+    ];
     if (mounted.isEmpty) return null;
     RenderEditableLine? target;
     Offset? local;
@@ -477,53 +468,46 @@ class EditableScope extends ChangeNotifier {
     return TextPosition(offset: layout.start + hit.offset, affinity: hit.affinity);
   }
 
-  int _lineCount;
+  /// 正文已提交，先平移未改动行的坐标。边界行或错过修订的缓存由同步阶段重新读取。
+  void applyEdit(EditableEdit edit) {
+    final rows = edit.insertedLines - edit.removedLines;
+    final offset = edit.inserted.length - edit.removed.length;
+    final last = edit.line + edit.removedLines;
+    for (final row in lines.values) {
+      final layout = row.lineLayout;
+      if (layout._docRevision != buffer.docRevision - 1 || layout._line != row.index) continue;
+      if (row.index >= edit.line) {
+        if (row.index <= last) continue;
+        layout._line += rows;
+        layout.start += offset;
+        // 自定义呈现可能依赖行号或绝对偏移，即使原文未变。
+        if (_config.spanBuilder != null && (rows != 0 || offset != 0)) layout._spanRevision = -1;
+      }
+      layout._docRevision = buffer.docRevision;
+    }
+    // 按移动方向从远端交换，避免覆盖下一个来源。含 Widget 的段落不能脱离原来的子树。
+    if (rows == 0) return;
+    final sources = lines.values.where((row) => row.index > last);
+    for (final row in rows > 0 ? sources.toList().reversed : sources) {
+      final target = lines[row.index + rows];
+      if (target == null || target is _RenderInlineLine || row is _RenderInlineLine) continue;
+      final spare = target.lineLayout;
+      target._adoptLayout(row.lineLayout);
+      row._adoptLayout(spare);
+    }
+  }
 
-  // 增删行后，编辑点以下的行号整体平移，各行显示的原文随之错位。
-  // 把已排版的段落交给新位置上原文相同的行，只有内容真正改变的行重新排版。
-  void _reuseShiftedLayouts() {
-    final count = buffer.lineCount;
-    if (count == _lineCount) return;
-    _lineCount = count;
-    if (_config.inlineRules.isNotEmpty) return;
-    final pending = <RenderEditableLine>[];
-    final donors = <String, List<RenderEditableLine>>{};
-    for (final line in lines.values) {
-      if (!line.laidOut || line.index >= count) continue;
-      final text = line.lineLayout.text;
-      final range = buffer.lineRange(line.index);
-      if (range.end - range.start == text.length && buffer.getText(range.start, range.end) == text) continue;
-      pending.add(line);
-      (donors[text] ??= []).add(line);
-    }
-    if (pending.length < 2) return;
-    final assigned = <RenderEditableLine, EditableLineLayout>{};
-    final given = <RenderEditableLine>{};
-    for (final line in pending) {
-      final candidates = donors[buffer.lineText(line.index)];
-      if (candidates == null || candidates.isEmpty) continue;
-      final donor = candidates.removeLast();
-      assigned[line] = donor.lineLayout;
-      given.add(donor);
-    }
-    if (assigned.isEmpty) return;
-    // 其余段落分给没有匹配到的行，这些行本来就要重新排版。
-    final spare = [
-      for (final line in pending)
-        if (!given.contains(line)) line.lineLayout,
-    ];
-    for (final line in pending) {
-      assigned[line] ??= spare.removeLast();
-    }
-    for (final MapEntry(key: line, value: layout) in assigned.entries) {
-      if (!identical(line.lineLayout, layout)) line._adoptLayout(layout);
+  /// 等历史附属状态恢复后再同步正文和呈现；行节点本身不订阅编辑引擎。
+  void _syncLines() {
+    for (final row in lines.values) {
+      row._handleChanged();
     }
   }
 
   @override
   void dispose() {
     PaintingBinding.instance.systemFonts.removeListener(_fontsChanged);
-    buffer.removeListener(_reuseShiftedLayouts);
+    buffer.removeListener(_syncLines);
     _scratch.dispose();
     _probe.dispose();
     contentPadding.dispose();
@@ -591,6 +575,8 @@ class EditableLineLayout {
       final range = line < buffer.lineCount ? buffer.lineRange(line) : TextRange.collapsed(buffer.length);
       final next = buffer.getText(range.start, range.end);
       textChanged = next != text;
+      // 同文换绑也可能换掉全部格式，不能凭字符串相等复用旧文档的 span。
+      if (config.spanBuilder != null) _spanRevision = -1;
       text = next;
       start = range.start;
       _source = buffer;
@@ -662,8 +648,9 @@ class EditableLineLayout {
     final config = scope.config;
     final content =
         inlineContent != null &&
-            inlineContent.text == text &&
-            inlineContent.composing == _local(scope.buffer.composing, TextRange(start: start, end: start + text.length))
+            inlineContent.source.text == text &&
+            inlineContent.source.composing ==
+                _local(scope.buffer.composing, TextRange(start: start, end: start + text.length))
         ? inlineContent
         : null;
     final base = _buildSpan(config, line);
@@ -679,7 +666,7 @@ class EditableLineLayout {
       ..textScaler = config.scaler
       ..strutStyle = config.growLineForSpans ? scope._spanStrut(span, standard) : standard
       ..setPlaceholderDimensions(content == null ? null : inlineDimensions)
-      ..layout(minWidth: math.min(minWidth, maxWidth), maxWidth: maxWidth);
+      ..refreshLayout(minWidth: math.min(minWidth, maxWidth), maxWidth: maxWidth);
     _band = strut == null ? scope.caretBand : null;
     _boxCache = null;
     // 强制行高下各视觉行等高：总高与排版配置都没变时视觉行数也没变，不必重新读取行度量。
@@ -770,8 +757,15 @@ class EditableLineLayout {
     return Rect.fromLTRB(rect.left, math.max(0.0, top), rect.right, math.min(bottom ?? painter.height, top + height));
   }
 
-  /// 行内范围覆盖的矩形，每个视觉行一段。
-  List<Rect> boxes(int from, int to) {
+  /// 行内范围覆盖的矩形。长行先按 [clip] 收窄视觉行，避免为屏外文字生成字框。
+  List<Rect> boxes(int from, int to, {Rect? clip}) {
+    if (clip != null && clip.height < height && height > rowHeight) {
+      final first = visualLineAt(positionAt(Offset(0, math.max(0, clip.top))));
+      final last = visualLineAt(positionAt(Offset(0, math.max(0, clip.bottom - 1e-3))));
+      from = math.max(from, first.start);
+      to = math.min(to, last.end);
+      if (from >= to) return const [];
+    }
     final cached = _boxCache;
     if (cached != null && cached.from == from && cached.to == to) return cached.rects;
     // 连续色带、选中文字覆盖层、工具条锚点共用同一份排版字框。
@@ -882,18 +876,17 @@ class EditableLineLayout {
 }
 
 /// 一个逻辑行的叶子节点，由回收列表按可见范围挂载。
-class EditableLine extends LeafRenderObjectWidget {
-  /// 创建行节点。
-  const EditableLine({super.key, required this.scope, required this.index});
+class const EditableLine({
+  super.key,
 
   /// 共享状态。
-  final EditableScope scope;
+  required final EditableScope scope,
 
   /// 逻辑行号。
-  final int index;
-
+  required final int index,
+}) extends LeafRenderObjectWidget {
   @override
-  RenderEditableLine createRenderObject(BuildContext context) => RenderEditableLine(scope, index);
+  RenderEditableLine createRenderObject(BuildContext context) => .new(scope, index);
 
   @override
   void updateRenderObject(BuildContext context, RenderEditableLine renderObject) {
@@ -908,7 +901,7 @@ class RenderEditableLine extends RenderBox {
   /// 创建行渲染对象。
   RenderEditableLine(this._scope, this._index);
 
-  /// 本行排版；增删行后可能换成原先排版过相同原文的段落。
+  /// 本行排版；增删行时跟随未被修改的逻辑行移动。
   EditableLineLayout get lineLayout => _lineLayout;
   EditableLineLayout _lineLayout = EditableLineLayout();
 
@@ -929,8 +922,11 @@ class RenderEditableLine extends RenderBox {
   bool get laidOut => !_stale && hasSize;
 
   /// 行已排版且位于回收列表的有效窗口，坐标可用于命中与显露。
-  bool get hasViewportOffset {
-    if (!attached || !laidOut) return false;
+  bool get hasViewportOffset => laidOut && inWindow;
+
+  /// 本轮会参与视口布局的行；同一帧重复编辑时，上次排版可能已经失效。
+  bool get inWindow {
+    if (!attached) return false;
     RenderObject child = this;
     for (var parent = child.parent; parent != null; parent = parent.parent) {
       // 停放的行仍挂载，但列表不会为它提供滚动偏移。
@@ -968,16 +964,9 @@ class RenderEditableLine extends RenderBox {
     markNeedsLayout();
   }
 
-  void _bind() {
-    _scope
-      ..addListener(_handleChanged)
-      ..lines[_index] = this;
-    _scope.buffer.addListener(_handleChanged);
-  }
+  void _bind() => _scope.lines[_index] = this;
 
   void _unbind() {
-    _scope.removeListener(_handleChanged);
-    _scope.buffer.removeListener(_handleChanged);
     if (identical(_scope.lines[_index], this)) _scope.lines.remove(_index);
   }
 
@@ -1103,17 +1092,10 @@ class RenderEditableLine extends RenderBox {
     if (selection.end <= start || selection.start > start + length) return null;
     final newline = selection.end > start + length;
     if (extend && newline && selection.start <= start) return (fillsLine: true, rects: [_lineBox]);
-    var from = (selection.start - start).clamp(0, length), to = (selection.end - start).clamp(0, length);
-    // 长逻辑行可能折成大量视觉行，只查询视口相交的视觉行，避免全选时生成屏外字框。
-    if (clip != null && _scope.config.softWrap && clip.height < size.height) {
-      final first = layout.visualLineAt(layout.positionAt(Offset(0, math.max(0, clip.top))));
-      final last = layout.visualLineAt(layout.positionAt(Offset(0, math.max(0, clip.bottom - 1e-3))));
-      from = math.max(from, first.start);
-      to = math.min(to, last.end);
-    }
+    final from = (selection.start - start).clamp(0, length), to = (selection.end - start).clamp(0, length);
     final rects = <Rect>[
       if (to > from)
-        for (final rect in layout.boxes(from, to)) _alignSelectionRow(rect),
+        for (final rect in layout.boxes(from, to, clip: clip)) _alignSelectionRow(rect),
     ];
     if (newline && extend) {
       final tail = layout.caretRect(length, TextAffinity.upstream, 0);

@@ -367,17 +367,8 @@ final class _EditableSelectionBackend implements SelectionBackend {
     if (start != null) include(Rect.fromLTWH(start.left, start.top, math.max(1.0, start.width), start.height));
     if (end != null) include(Rect.fromLTWH(end.left, end.top, math.max(1.0, end.width), end.height));
     if (!collapsed) {
-      // 只遍历已排版行并累加可见锚点，不构造全文或背景矩形列表。
-      for (final line in state._scope.lines.values) {
-        if (!line.hasViewportOffset) continue;
-        final row = line.lineLayout;
-        final from = math.max(selection.start, row.start) - row.start;
-        final to = math.min(selection.end, row.start + row.text.length) - row.start;
-        if (to <= from) continue;
-        final transform = line.getTransformTo(null);
-        for (final rect in row.boxes(from, to)) {
-          include(MatrixUtils.transformRect(transform, rect));
-        }
+      for (final rect in state._rangeRects(selection, global: true, clip: viewport)) {
+        include(rect);
       }
     }
     final startEndpoint = endpoint(SelectionHandleSide.start, start);

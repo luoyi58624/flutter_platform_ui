@@ -199,9 +199,6 @@ class WinRichEditBoxState extends _DocumentState {
       if (inserted > 0) out.add(start, start + inserted, style);
     });
     _pending = null;
-    // 跨行增删后，原行号的字符串可能恰好没变。此时也要让排版器比较新旧格式；
-    // 同行键入已有正文修订通知，不逐行刷新可见区。
-    if (edit.removedLines != 0 || edit.insertedLines != 0) markSpansChanged();
   }
 
   @override

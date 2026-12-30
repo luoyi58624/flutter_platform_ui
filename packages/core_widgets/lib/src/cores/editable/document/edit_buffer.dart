@@ -7,35 +7,25 @@ import 'document.dart';
 
 /// 一次文本替换，偏移按替换前的文档计算。
 @immutable
-final class EditableEdit {
-  /// 创建替换描述。
-  const EditableEdit({
-    required this.start,
-    required this.removed,
-    required this.inserted,
-    required this.line,
-    required this.removedLines,
-    required this.insertedLines,
-  });
-
+final class const EditableEdit({
   /// 替换起点。
-  final int start;
+  required final int start,
 
   /// 被删除的文字。
-  final String removed;
+  required final String removed,
 
   /// 插入的文字。
-  final String inserted;
+  required final String inserted,
 
   /// 起点所在的逻辑行。
-  final int line;
+  required final int line,
 
   /// 删除的换行符数量。
-  final int removedLines;
+  required final int removedLines,
 
   /// 插入的换行符数量。
-  final int insertedLines;
-}
+  required final int insertedLines,
+});
 
 /// 编辑引擎：持有文档、选区与组字范围，执行输入规则并维护撤销历史。
 ///
@@ -59,7 +49,7 @@ final class EditBuffer extends ChangeNotifier implements ValueListenable<TextEdi
 
   final _undo = <_Edit>[];
   final _redo = <_Edit>[];
-  bool _runOpen = false;
+  _Edit? _run;
   _Edit? _draft;
 
   /// 正文替换后、通知监听者之前调用，此时文档、选区与组字范围都已更新。
@@ -149,7 +139,7 @@ final class EditBuffer extends ChangeNotifier implements ValueListenable<TextEdi
     _draft = null;
     _undo.clear();
     _redo.clear();
-    _runOpen = false;
+    _run = null;
     _selection = const TextSelection.collapsed(offset: 0);
     _composing = TextRange.empty;
     _docRevision++;
@@ -168,8 +158,8 @@ final class EditBuffer extends ChangeNotifier implements ValueListenable<TextEdi
     TextRange composing = TextRange.empty,
     bool addToHistory = true,
   }) {
+    closeHistoryRun();
     _replace(start, end, text, selection: selection, composing: composing, history: addToHistory ? .record : .clear);
-    _runOpen = false;
   }
 
   /// 按用户输入处理文字：依次应用单行、长度上限和格式化规则，缺省替换当前选区。
@@ -188,7 +178,7 @@ final class EditBuffer extends ChangeNotifier implements ValueListenable<TextEdi
     if (next == _selection && composing == _composing) return;
     _selection = next;
     _composing = composing;
-    _runOpen = false;
+    closeHistoryRun();
     notifyListeners();
   }
 
@@ -213,15 +203,7 @@ final class EditBuffer extends ChangeNotifier implements ValueListenable<TextEdi
     } else {
       final draft = _draft!;
       _draft = null;
-      _runOpen = false;
-      _replace(
-        draft.start,
-        draft.start + draft.inserted.length,
-        draft.removed,
-        selection: draft.before,
-        history: .skip,
-        restore: draft.restore,
-      );
+      _replace(draft.start, draft.end, draft.removed, selection: draft.before, history: .skip, restore: draft.restore);
     }
     return true;
   }
@@ -233,16 +215,16 @@ final class EditBuffer extends ChangeNotifier implements ValueListenable<TextEdi
   bool get canRedo => !hasActiveImeComposition && _redo.isNotEmpty;
 
   /// 结束连续输入的撤销分组，之后的输入另起一步。
-  void closeHistoryRun() => _runOpen = false;
+  void closeHistoryRun() => _run = null;
 
   /// 将不改变文字的操作（如加粗选区）与输入放入同一撤销栈，切断前后的连续输入。
   /// [change] 只应同步修改附属状态。未注册快照、组字中或已销毁时什么也不做，返回 false。
   bool changeHistoryState(VoidCallback change) {
     final capture = captureHistoryState;
     if (_disposed || capture == null || hasActiveImeComposition) return false;
-    final record = _Edit(_selection.start, '', '', _selection, _selection, capture());
+    final record = _Edit(_selection.start, '', 0, _selection, _selection, capture());
     change();
-    _runOpen = false;
+    closeHistoryRun();
     _push(record);
     notifyListeners();
     return true;
@@ -255,38 +237,19 @@ final class EditBuffer extends ChangeNotifier implements ValueListenable<TextEdi
   int get redoDepth => _redo.length;
 
   /// 撤销最近一次编辑。
-  bool undo() {
-    if (hasActiveImeComposition) return finishImeComposition(commit: false);
-    if (_undo.isEmpty) return false;
-    final edit = _undo.removeLast();
-    _redo.add(edit);
-    _runOpen = false;
-    _replay(edit, undo: true);
-    return true;
-  }
+  bool undo() => hasActiveImeComposition ? finishImeComposition(commit: false) : _replay(_undo, _redo);
 
   /// 重做最近一次撤销。
-  bool redo() {
-    if (!canRedo) return false;
-    final edit = _redo.removeLast();
-    _undo.add(edit);
-    _runOpen = false;
-    _replay(edit, undo: false);
-    return true;
-  }
+  bool redo() => !hasActiveImeComposition && _replay(_redo, _undo);
 
-  // 栈间移动时交换方向，单条记录始终只持有一个快照。
-  void _replay(_Edit edit, {required bool undo}) {
-    final restore = edit.restore;
-    if (restore != null) edit.restore = captureHistoryState?.call();
-    _replace(
-      edit.start,
-      edit.start + (undo ? edit.inserted : edit.removed).length,
-      undo ? edit.removed : edit.inserted,
-      selection: undo ? edit.before : edit.after,
-      history: .skip,
-      restore: restore,
-    );
+  /// 栈中只存反向替换；回放时用刚取出的原文和格式快照构造反方向的记录。
+  bool _replay(List<_Edit> from, List<_Edit> to) {
+    if (from.isEmpty) return false;
+    closeHistoryRun();
+    final edit = from.removeLast();
+    to.add(edit);
+    _replace(edit.start, edit.end, edit.removed, selection: edit.before, history: .skip, replay: edit);
+    return true;
   }
 
   @override
@@ -294,6 +257,7 @@ final class EditBuffer extends ChangeNotifier implements ValueListenable<TextEdi
     _disposed = true;
     onReplaced = null;
     captureHistoryState = null;
+    _run = null;
     _draft = null;
     _undo.clear();
     _redo.clear();
@@ -319,7 +283,7 @@ final class EditBuffer extends ChangeNotifier implements ValueListenable<TextEdi
         final draft = _draft;
         if (draft != null && length - (end - start) + text.length > limit) {
           final low = math.min(start, draft.start);
-          final high = math.max(end, draft.start + draft.inserted.length);
+          final high = math.max(end, draft.end);
           if (low < start) text = _document.slice(low, start) + text;
           if (high > end) text += _document.slice(end, high);
           start = low;
@@ -340,7 +304,7 @@ final class EditBuffer extends ChangeNotifier implements ValueListenable<TextEdi
         final old = draft == null
             ? TextEditingValue(text: current, selection: _selection)
             : TextEditingValue(
-                text: current.replaceRange(draft.start, draft.start + draft.inserted.length, draft.removed),
+                text: current.replaceRange(draft.start, draft.end, draft.removed),
                 selection: draft.before,
               );
         final proposed = TextEditingValue(
@@ -366,7 +330,7 @@ final class EditBuffer extends ChangeNotifier implements ValueListenable<TextEdi
     final wasComposing = hasActiveImeComposition;
     _replace(start, end, text, selection: explicit, composing: composing, history: .merge);
     // 英文按空白分词成组，输入法每次上屏单独成组。
-    if (!active && (wasComposing || text.isNotEmpty && _whitespace.hasMatch(text[text.length - 1]))) _runOpen = false;
+    if (!active && (wasComposing || text.isNotEmpty && _whitespace.hasMatch(text[text.length - 1]))) closeHistoryRun();
   }
 
   // 组合不带文本修改地结束时，把候选文字补走一遍输入规则。
@@ -383,22 +347,32 @@ final class EditBuffer extends ChangeNotifier implements ValueListenable<TextEdi
     TextRange composing = TextRange.empty,
     required _History history,
     VoidCallback? restore,
+    _Edit? replay,
   }) {
     start = start.clamp(0, length);
     end = end.clamp(start, length);
-    final removed = _document.slice(start, end);
+    final removed = start == end ? '' : _document.slice(start, end);
     final nextLength = length - removed.length + inserted.length;
-    final after = _clamp(selection ?? TextSelection.collapsed(offset: start + inserted.length), nextLength);
+    final after = _clamp(selection ?? .collapsed(offset: start + inserted.length), nextLength);
+    if (replay != null) {
+      restore = replay.restore;
+      replay
+        ..removed = removed
+        ..length = inserted.length
+        ..restore = restore == null ? null : captureHistoryState?.call()
+        ..before = replay.after
+        ..after = after;
+    }
     final textChanged = removed != inserted;
     var first = 0, removedLines = 0, insertedLines = 0;
     if (textChanged) {
       switch (history) {
         case .record || .merge:
-          restore = _record(
+          _record(
             start,
             end,
             removed,
-            inserted,
+            inserted.length,
             after,
             merge: history == .merge,
             composing: composing.isValid && !composing.isCollapsed,
@@ -415,6 +389,11 @@ final class EditBuffer extends ChangeNotifier implements ValueListenable<TextEdi
       insertedLines = _document.replace(start, end, inserted, firstLine: first, lastLine: last);
       removedLines = last - first;
       _docRevision++;
+      // 只抵消当前输入组。露出的上一条历史已经关闭，不能继续向它追加。
+      if (_run case final run? when _unchanged(run)) {
+        closeHistoryRun();
+        restore = _undo.removeLast().restore;
+      }
     }
     final next = composing.isValid && !composing.isCollapsed && composing.end <= nextLength
         ? composing
@@ -425,8 +404,8 @@ final class EditBuffer extends ChangeNotifier implements ValueListenable<TextEdi
       restore ??= cancelled;
     } else {
       // 输入法可能先标记已有文字再改写。即便首帧没有文字差量，也要保存最初的选区。
-      _draft ??= _Edit(next.start, '', '', _selection, after, captureHistoryState?.call());
-      _runOpen = false;
+      _draft ??= _Edit(next.start, '', 0, _selection, after, captureHistoryState?.call());
+      closeHistoryRun();
     }
     if (!textChanged && restore == null && after == _selection && next == _composing) return;
     _selection = after;
@@ -448,42 +427,37 @@ final class EditBuffer extends ChangeNotifier implements ValueListenable<TextEdi
     notifyListeners();
   }
 
-  // 与上一步相接的连续输入并入同一条记录：覆盖范围取并集，旧文字和新文字各自拼接。
-  // 组合期间新开的记录先留在 [_draft]，候选中间态不进入历史，组合结束时才转正。
-  VoidCallback? _record(
+  /// 组内只补入向两侧扩展时覆盖的原文。键入的文字已经在文档里，不再逐键拼接前缀。
+  void _record(
     int start,
     int end,
     String removed,
-    String inserted,
+    int inserted,
     TextSelection after, {
     required bool merge,
     required bool composing,
   }) {
     // 首次候选不能粘到上次输入；等确认后才使原有的重做分支失效。
-    final last = _draft ?? (merge && !composing && _runOpen && _undo.isNotEmpty ? _undo.last : null);
-    final lastEnd = last == null ? 0 : last.start + last.inserted.length;
-    if (last != null && (_draft != null && merge || start <= lastEnd && end >= last.start)) {
-      final low = math.min(start, last.start), high = math.max(end, lastEnd);
-      final mergedRemoved = _document.slice(low, last.start) + last.removed + _document.slice(lastEnd, high);
-      final mergedInserted = _document.slice(low, start) + inserted + _document.slice(end, high);
+    final last = _draft ?? (merge && !composing ? _run : null);
+    if (last != null && (_draft != null && merge || start <= last.end && end >= last.start)) {
+      final low = math.min(start, last.start), high = math.max(end, last.end);
+      if (start < last.start) last.removed = _document.slice(start, last.start) + last.removed;
+      if (end > last.end) last.removed += _document.slice(last.end, end);
       last
         ..start = low
-        ..removed = mergedRemoved
-        ..inserted = mergedInserted
+        ..length = high - low - removed.length + inserted
         ..after = after;
-      // 候选中途可能变回原文，等确认时再判定是否抵消，避免丢掉原选区。
-      if (_draft == null && mergedRemoved == mergedInserted) return _undo.removeLast().restore;
-      return null;
+      return;
     }
     _commitDraft()?.call();
     final edit = _Edit(start, removed, inserted, _selection, after, captureHistoryState?.call());
     if (composing) {
+      closeHistoryRun();
       _draft = edit;
     } else {
       _push(edit);
+      _run = merge ? edit : null;
     }
-    _runOpen = merge;
-    return null;
   }
 
   void _push(_Edit edit) {
@@ -492,11 +466,14 @@ final class EditBuffer extends ChangeNotifier implements ValueListenable<TextEdi
     if (_undo.length > _historyLimit) _undo.removeAt(0);
   }
 
+  bool _unchanged(_Edit edit) =>
+      edit.length == edit.removed.length && _document.slice(edit.start, edit.end) == edit.removed;
+
   VoidCallback? _commitDraft() {
     final draft = _draft;
     if (draft == null) return null;
     _draft = null;
-    if (draft.removed == draft.inserted) return draft.restore;
+    if (_unchanged(draft)) return draft.restore;
     _push(draft);
     return null;
   }
@@ -533,14 +510,16 @@ final class EditBuffer extends ChangeNotifier implements ValueListenable<TextEdi
 
 enum _History { record, merge, clear, skip }
 
-final class _Edit {
-  _Edit(this.start, this.removed, this.inserted, this.before, this.after, this.restore);
-  VoidCallback? restore;
-  int start;
-  String removed;
-  String inserted;
-  final TextSelection before;
-  TextSelection after;
+/// 以 [removed] 替换当前 [start, end) 即可恢复本组之前的状态。
+final class _Edit(
+  var int start,
+  var String removed,
+  var int length,
+  var TextSelection before,
+  var TextSelection after,
+  var VoidCallback? restore,
+) {
+  int get end => start + length;
 }
 
 final class _Notifier extends ChangeNotifier {

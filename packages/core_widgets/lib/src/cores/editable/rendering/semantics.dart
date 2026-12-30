@@ -62,15 +62,15 @@ extension _EditableSemantics on EditableState {
     setSelection(selection);
   }
 
-  void _semanticMove(_Boundary boundary, bool forward, bool extend) {
+  void _semanticMove(bool forward, bool extend, {bool word = false}) {
     if (!_active || _disposed || disabled || !_interactive) return;
-    _move(boundary, forward, extend: extend);
+    _move(word ? _navigation.word : _navigation.character, forward, extend: extend);
   }
 
-  void _semanticForwardCharacter(bool extend) => _semanticMove(_character, true, extend);
-  void _semanticBackwardCharacter(bool extend) => _semanticMove(_character, false, extend);
-  void _semanticForwardWord(bool extend) => _semanticMove(_word, true, extend);
-  void _semanticBackwardWord(bool extend) => _semanticMove(_word, false, extend);
+  void _semanticForwardCharacter(bool extend) => _semanticMove(true, extend);
+  void _semanticBackwardCharacter(bool extend) => _semanticMove(false, extend);
+  void _semanticForwardWord(bool extend) => _semanticMove(true, extend, word: true);
+  void _semanticBackwardWord(bool extend) => _semanticMove(false, extend, word: true);
 
   void _semanticScroll(ScrollState scroll, AxisDirection direction) {
     if (!_active || _disposed || disabled || !scroll.mounted || scroll != scrollState) return;
@@ -183,10 +183,7 @@ class _RenderEditableBodySemantics extends RenderProxyBox {
   void visitChildrenForSemantics(RenderObjectVisitor visitor) {
     final scope = state._scopeOrNull;
     if (scope == null || scope.config.inlineRules.isEmpty || !hasSize) return;
-    final lines = scope.lines.entries.toList();
-    lines.sort((a, b) => a.key.compareTo(b.key));
-    for (final entry in lines) {
-      final line = entry.value;
+    for (final line in scope.lines.values) {
       if (!line.hasViewportOffset) continue;
       final rect = MatrixUtils.transformRect(line.getTransformTo(this), line.semanticBounds);
       if (rect.overlaps(Offset.zero & size)) line.visitChildrenForSemantics(visitor);

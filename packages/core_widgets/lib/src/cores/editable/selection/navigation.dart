@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 
 import '../document/edit_buffer.dart';
+import '../input/ime_window.dart';
+import '../rendering/inline.dart';
 import '../rendering/line.dart';
 
 /// 编辑器的内容定位与文本导航，供本地选择、文档投影和键盘操作共同使用。
@@ -10,41 +12,41 @@ import '../rendering/line.dart';
 /// 只查询正文与行布局，不持有交互会话，也不管理滚动、句柄或选区绘制。
 final class EditableSelectionNavigation {
   /// 绑定当前编辑器的正文与排版来源。
-  const EditableSelectionNavigation(this.scope, {this.pendingInlineRanges});
+  const EditableSelectionNavigation(this.scope, {this.acceptsInline});
 
   /// 当前正文与已挂载行。
   final EditableScope scope;
 
-  /// 同一帧内上一轮真实排版的行内范围，已按后续原文编辑平移。
-  final List<TextRange>? pendingInlineRanges;
+  /// 尚未排版时，仅需为允许返回 null 的规则判定是否保留原文。
+  final bool Function(EditableInlineMatch)? acceptsInline;
 
   EditBuffer get _buffer => scope.buffer;
 
-  TextRange? _inlineRangeAt(int offset, {int? line}) {
+  TextRange? _inlineRangeAt(int offset) {
     if (scope.config.inlineRules.isEmpty || offset < 0 || offset >= _buffer.length) return null;
-    if (pendingInlineRanges case final pending?) {
-      for (final range in pending) {
-        if (offset < range.start || offset >= range.end) continue;
-        final composing = _buffer.composing;
-        if (_buffer.hasActiveImeComposition && range.start < composing.end && composing.start < range.end) return null;
-        return range;
+    final line = _buffer.lineAtOffset(offset);
+    final row = scope.lines[line];
+    if (row != null && row.laidOut) {
+      final layout = row.lineLayout, local = offset - row.lineLayout.start;
+      for (final range in layout.inlineProjection?.ranges ?? const <TextRange>[]) {
+        if (range.start > local) break;
+        if (local < range.end) return .new(start: layout.start + range.start, end: layout.start + range.end);
       }
       return null;
     }
-    final row = scope.lines[line ?? _buffer.lineAtOffset(offset)];
-    if (row == null || !row.laidOut) return null;
-    final layout = row.lineLayout;
-    final projection = layout.inlineProjection;
-    if (projection == null) return null;
-    final local = offset - layout.start;
-    for (final range in projection.ranges) {
-      if (range.start > local) break;
-      if (local < range.end) return TextRange(start: layout.start + range.start, end: layout.start + range.end);
+    // 同帧连续按键或离窗编辑只解析目标行，不重建窗口，也不沿用上一版的匹配。
+    final source = scope.inlineSource(line);
+    final start = _buffer.lineRange(line).start;
+    for (final entry in editableInlineMatches(source.text, source.composing, scope.config.inlineRules)) {
+      final match = entry.match;
+      if (offset < start + match.start || offset >= start + match.end) continue;
+      if (acceptsInline?.call(entry) != true) return null;
+      return .new(start: start + match.start, end: start + match.end);
     }
     return null;
   }
 
-  /// 已渲染的标记作为整体编辑。跨过标记边界的区间已经包含原文，无需再次扩展。
+  /// 行内标记作为整体编辑。跨过标记边界的区间已经包含原文，无需再次扩展。
   TextRange expandInlineRange(TextRange range) {
     if (scope.config.inlineRules.isEmpty || !range.isValid || range.isCollapsed) return range;
     final start = _inlineRangeAt(range.start)?.start ?? range.start;
@@ -115,24 +117,13 @@ final class EditableSelectionNavigation {
     if (forward ? offset == _buffer.length : offset == 0) {
       return offset == position.offset ? position : TextPosition(offset: offset);
     }
-    final beside = forward ? offset : offset - 1;
-    final line = _buffer.lineAtOffset(beside);
-    if (_inlineRangeAt(beside, line: line) case final inline?) {
+    if (_inlineRangeAt(forward ? offset : offset - 1) case final inline?) {
       return TextPosition(
         offset: forward ? inline.end : inline.start,
         affinity: forward ? TextAffinity.upstream : TextAffinity.downstream,
       );
     }
-    final range = _buffer.lineRange(line);
-    // 把行尾 LF 一起交给 Unicode 分段，程序写入的 CRLF 仍算一个字素。
-    final end = math.min(range.end + 1, _buffer.length);
-    final boundary = CharacterBoundary(_buffer.getText(range.start, end));
-    final local = offset - range.start;
-    final next = forward
-        ? boundary.getTrailingTextBoundaryAt(local) ?? end - range.start
-        : boundary.getLeadingTextBoundaryAt(local - 1) ?? 0;
-    final target = range.start + next;
-    return target == position.offset ? position : TextPosition(offset: target);
+    return .new(offset: _buffer.adjacentCharacter(offset, forward));
   }
 
   /// 按词导航并跳过空白和标点，区别于直接选中当前位置的词。

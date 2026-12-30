@@ -151,27 +151,33 @@ void main() {
     await t.pumpAndSettle();
   });
 
-  testWidgets('删除长得相同的第一行后，原第二行的字色也随正文前移，不能复用旧行着色', (t) async {
+  testWidgets('重复行删除与撤销跟随原格式，同文换绑不得沿用上一份文档的字色', (t) async {
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     final key = GlobalKey();
-    await t.pumpWidget(
-      WinStage.build(
-        RepaintBoundary(
-          key: key,
-          child: const SizedBox(
-            height: 84,
-            child: WinRichEditBox(
-              value: 'AAA\nAAA',
-              initialRuns: [
-                .new(0, 3, .new(color: .new(0xffff0000))),
-                .new(4, 7, .new(color: .new(0xff0000ff))),
-              ],
+    Future<void> bind() {
+      final model = ValueNotifier('AAA\nAAA');
+      addTearDown(model.dispose);
+      return t.pumpWidget(
+        WinStage.build(
+          RepaintBoundary(
+            key: key,
+            child: SizedBox(
+              height: 84,
+              child: WinRichEditBox(
+                modelValue: model,
+                initialRuns: const [
+                  .new(0, 3, .new(color: .new(0xffff0000))),
+                  .new(4, 7, .new(color: .new(0xff0000ff))),
+                ],
+              ),
             ),
           ),
         ),
-      ),
-    );
+      );
+    }
+
+    await bind();
     final state = t.state<WinRichEditBoxState>(find.byType(WinRichEditBox));
     Future<int> firstInk() async {
       await t.pumpAndSettle();
@@ -192,6 +198,10 @@ void main() {
     expect(await firstInk(), lessThan(-2000));
     state.undo();
     expect(await firstInk(), greaterThan(2000));
+    await bind();
+    expect(t.state(find.byType(WinRichEditBox)), same(state));
+    expect(state.runs, isEmpty);
+    expect(await firstInk(), closeTo(0, 100));
   });
 
   testWidgets('大号字符只撑高所在行，清除和撤销后光标几何随行距还原', (t) async {

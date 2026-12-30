@@ -189,9 +189,11 @@ final class _EditableDocumentContent extends SelectionContent {
     final result = <Rect>[];
     for (final line in _scope.lines.values) {
       if (!line.hasViewportOffset) continue;
-      final bands = line.selectionBands(selection);
-      if (bands == null) continue;
       final transform = line.getTransformTo(_box);
+      final clip = MatrixUtils.transformRect(Matrix4.inverted(transform), viewport);
+      if (clip.bottom <= 0 || clip.top >= line.size.height) continue;
+      final bands = line.selectionBands(selection, clip: clip);
+      if (bands == null) continue;
       for (final box in bands.rects) {
         final rect = MatrixUtils.transformRect(transform, box).intersect(viewport);
         if (!rect.isEmpty) result.add(rect);
