@@ -389,6 +389,11 @@ export const ios: Section[] = [
         keywords: 'CupertinoSelectionStyle CupertinoMagnifier CupertinoTextSelectionToolbar DocsSelection 放大镜 复制 剪切 粘贴 编辑',
       },
       {
+        text: 'CupertinoNavigationSplitView 分栏导航', link: '/ios_ui/split_view',
+        description: '在侧边栏双栏布局和可侧滑返回的页面栈之间切换，保留当前编辑状态。',
+        keywords: 'CupertinoSidebar CupertinoSidebarItem CupertinoNavigationSplitView 分屏 主从导航 sidebar iPad',
+      },
+      {
         text: 'CupertinoActionSheet 操作菜单', link: '/ios_ui/action_sheet',
         description: '从底部选择操作，区分置顶、移除与取消。',
         keywords: 'CupertinoActionSheetAction 操作表 action sheet 弹层 危险操作 取消',

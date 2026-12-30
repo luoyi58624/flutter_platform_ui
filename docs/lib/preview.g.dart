@@ -133,6 +133,7 @@ import 'examples/ios_ui/progress.dart' show iosProgress;
 import 'examples/ios_ui/range_slider.dart' show iosRangeSlider;
 import 'examples/ios_ui/scroll_view.dart' show iosScrollView;
 import 'examples/ios_ui/sheet.dart' show iosSheet;
+import 'examples/ios_ui/split_view.dart' show iosSplitView;
 import 'examples/ios_ui/start.dart' show iosStart;
 import 'examples/ios_ui/swipe_actions.dart' show iosSwipeActions;
 import 'examples/ios_ui/tabs.dart' show iosTabs;
@@ -376,6 +377,7 @@ const exampleIndex = [
   (id: 'iosRangeSlider', page: 'ios_ui/range_slider', preview: Preview(name: 'Time window', group: 'iOS', size: .new(394, 356)), build: iosRangeSlider),
   (id: 'iosScrollView', page: 'ios_ui/scroll_view', preview: Preview(name: 'Large titles and refresh', group: 'iOS', size: .new(396, 514)), build: iosScrollView),
   (id: 'iosSheet', page: 'ios_ui/sheet', preview: Preview(name: 'Trip sheet', group: 'iOS', size: .new(408, 604)), build: iosSheet),
+  (id: 'iosSplitView', page: 'ios_ui/split_view', preview: Preview(name: 'Field journal', group: 'iOS', size: .new(764, 484)), build: iosSplitView),
   (id: 'iosStart', page: 'ios_ui/index', preview: Preview(name: 'First iOS button', group: 'iOS', size: .new(640, 184)), build: iosStart),
   (id: 'iosSwipeActions', page: 'ios_ui/swipe_actions', preview: Preview(name: 'Inbox actions', group: 'iOS', size: .new(402, 530)), build: iosSwipeActions),
   (id: 'iosTabs', page: 'ios_ui/tabs', preview: Preview(name: 'Slide between tabs', group: 'iOS', size: .new(398, 408)), build: iosTabs),

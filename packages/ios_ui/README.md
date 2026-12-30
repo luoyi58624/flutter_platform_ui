@@ -12,6 +12,7 @@
 
 | 组件 | 用途 |
 | --- | --- |
+| [`CupertinoNavigationSplitView`、`CupertinoSidebar`、`CupertinoSidebarItem`](../../docs/docs/ios_ui/split_view.md) | 双栏布局、窄屏独立页面栈与按需构建的侧栏 |
 | [`CupertinoSelectionStyle`、`CupertinoMagnifier`、`CupertinoTextSelectionToolbar`](../../docs/docs/ios_ui/text_selection.md) | 文本选区、放大镜与可扩展的编辑命令 |
 | [`CupertinoColorWell`、`CupertinoColorPicker`](../../docs/docs/ios_ui/color_picker.md) | 确认式色井、内嵌色板、光谱和通道编辑 |
 | [`CupertinoPageView`、`CupertinoPageControl`、`PageDriver`](../../docs/docs/ios_ui/pages.md) | 按需构建、页码进度和拖动圆点翻页 |

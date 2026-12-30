@@ -74,6 +74,7 @@ export 'src/segmented_control.dart' show CupertinoSegmentedControl;
 export 'src/sheet.dart' show CupertinoSheet, CupertinoSheetDetent, CupertinoSheetRoute;
 export 'src/slider.dart' show CupertinoRangeSlider, CupertinoSlider;
 export 'src/sliver_refresh.dart' show CupertinoSliverRefreshControl;
+export 'src/split_view.dart' show CupertinoNavigationSplitView, CupertinoSidebar, CupertinoSidebarItem;
 export 'src/stepper.dart' show CupertinoStepper;
 export 'src/swipe_actions.dart'
     show CupertinoSwipeActions, CupertinoSwipeAction, CupertinoSwipeActionsController, CupertinoSwipeSide;
