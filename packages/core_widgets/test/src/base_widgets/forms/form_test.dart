@@ -37,6 +37,48 @@ void main() {
     expect(builds, 2);
   });
 
+  testWidgets('默认给错误预留空间；整行、标签、错误可独立替换且保留标签布局', (tester) async {
+    final label = find.byWidgetPredicate((w) => w is Div && w.child is Row);
+    await tester.pumpWidget(
+      host(const FormItem(label: '姓名', required: true, error: '不能为空', child: TestBox(height: 32))),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.getSize(find.byType(FormItem)).height, greaterThan(32));
+    expect(tester.widget<Div>(label).style?.padding, isNotNull);
+    final ink = tester.widget<Div>(text('不能为空')).style?.color;
+    expect(ink, isNotNull);
+    expect(tester.widget<Div>(text('*')).style?.color, ink);
+    await tester.pumpWidget(
+      host(
+        const Div(
+          style: .new(
+            vars: {
+              Tokens.formItem: FormItemThemeData(
+                style: .new(margin: .only(bottom: 22)),
+                labelStyle: .new(padding: .all(8)),
+                errorStyle: .new(fontSize: 15),
+              ),
+            },
+          ),
+          child: FormItem(
+            label: '姓名',
+            labelWidth: 64,
+            error: '不能为空',
+            style: .new(),
+            labelStyle: .new(),
+            errorStyle: .new(),
+            child: TestBox(height: 32),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.getSize(find.byType(FormItem)).height, 32);
+    expect(tester.getSize(label).width, 64);
+    expect(tester.widget<Div>(label).style?.padding, isNull);
+    expect(tester.widget<Div>(text('不能为空')).style, const Style());
+  });
+
   testWidgets('独立使用：直接设置整行、标签和错误样式，错误退场不改变行高', (tester) async {
     Widget scene(String? error) => host(
       FormItem(

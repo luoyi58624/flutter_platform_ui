@@ -56,13 +56,24 @@ extension _TabsStrip<T> on TabsState<T> {
 
   Style _tabStyle(BuildContext context, ButtonGroupItemState<T> state) {
     final tab = _tabState(state);
-    return Style(
-      minWidth: widget.minTabWidth,
-      maxWidth: widget.maxTabWidth,
-      minHeight: widget.minTabHeight,
-      alignment: .center,
-      userSelect: .none,
-    ).merge(widget.tabStyleBuilder?.call(context, tab)).merge(widget.tabStyle).merge(tab.item.style);
+    final Style style =
+        tab.item.style ??
+        widget.tabStyle ??
+        widget.tabStyleBuilder?.call(context, tab) ??
+        const .new(
+          borderRadius: .all(.circular(6)),
+          onSelected: .new(color: .new(0xff2861dd), bgColor: .new(0xfff4f7fc)),
+          onHover: .new(bgColor: .new(0xfff4f7fc), color: .new(0xff2861dd)),
+          onFocusVisible: .new(outline: .new(outlineWidth: 2, outlineOffset: -2, outlineColor: .new(0xff2861dd))),
+          onDisabled: .new(opacity: .4),
+        );
+    return style.copyWith(
+      minWidth: style.minWidth ?? widget.minTabWidth,
+      maxWidth: style.maxWidth ?? widget.maxTabWidth,
+      minHeight: style.minHeight ?? widget.minTabHeight,
+      alignment: style.alignment ?? Alignment.center,
+      userSelect: style.userSelect ?? UserSelect.none,
+    );
   }
 
   /// 沿用按钮组提供的焦点、激活回调与样式，只将角色替换为页签并补上滚动揭示。

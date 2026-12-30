@@ -9,6 +9,13 @@ void main() {
     child: Center(child: child),
   );
 
+  testWidgets('独立徽章只需传值即可显示默认底色和上限', (tester) async {
+    await tester.pumpWidget(host(const Badge(value: 100)));
+    final mark = tester.widget<Div>(find.byType(Div));
+    expect(mark.child, '99+');
+    expect(mark.style?.bgColor, const Color(0xff2861dd));
+  });
+
   testWidgets('徽章切换位数、圆点和显隐不改变宿主尺寸与状态', (tester) async {
     final color = Color(0xffbc3456);
     final child = StatefulBuilder(builder: (_, _) => SizedBox.square(dimension: 32));

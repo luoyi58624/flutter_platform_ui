@@ -103,7 +103,25 @@ abstract class PickerField<T extends Object> extends ModelValue<T?> {
   Widget buildPanel(BuildContext context, PickerSession<T> session);
 
   /// 品牌可替换触发器的内容与外观，交互仍使用 state.buildTrigger。
-  Widget buildTrigger(BuildContext context, PickerFieldState<T> state) => state.buildTrigger(context);
+  Widget buildTrigger(BuildContext context, PickerFieldState<T> state) => state.buildTrigger(
+    context,
+    style:
+        style ??
+        const .new(
+          minWidth: 120,
+          minHeight: 40,
+          padding: .symmetric(horizontal: 10, vertical: 8),
+          alignment: AlignmentDirectional.centerStart,
+          widthFactor: 1,
+          heightFactor: 1,
+          bgColor: .new(0xffffffff),
+          color: .new(0xff24324a),
+          border: .all(borderColor: .new(0xffc2cddd)),
+          borderRadius: .all(.circular(6)),
+          onFocus: .new(border: .all(borderColor: .new(0xff2861dd))),
+          onDisabled: .new(bgColor: .new(0xfff4f7fc), opacity: .6),
+        ),
+  );
 
   /// 默认使用基础对话框。品牌只组合面板和确认操作，不复制路由/草稿生命周期。
   Future<bool> showPicker(BuildContext context, PickerSession<T> session) async =>
@@ -115,10 +133,12 @@ abstract class PickerField<T extends Object> extends ModelValue<T?> {
             style: const Style(padding: .all(16)),
             child: Column(
               mainAxisSize: .min,
+              spacing: 12,
               children: [
                 session.build((context, _) => buildPanel(context, session)),
                 Row(
                   mainAxisAlignment: .end,
+                  spacing: 8,
                   children: [
                     Button(onTap: (_) => actions.cancel(), child: cancelText),
                     Button(onTap: (_) => actions.confirm(), child: confirmText),

@@ -57,7 +57,7 @@ void main() {
     expect(last.semantics!.properties.onTap, isNull);
   });
 
-  testWidgets('常量按钮原地响应主题的新增、更新和移除，没有主题时按内容布局', (tester) async {
+  testWidgets('常量按钮原地响应预设的新增、更新和移除，预设不混入内置外观', (tester) async {
     const button = Button(child: SizedBox(width: 24, height: 12));
     Widget scene(ButtonThemeData? data) => buttons(
       Div(
@@ -67,20 +67,22 @@ void main() {
     );
     await tester.pumpWidget(scene(null));
     final element = tester.element<ButtonElement>(buttonSurface);
-    expect(tester.getSize(buttonSurface), const Size(24, 12));
+    expect(tester.getSize(buttonSurface), const Size(52, 36));
     for (final height in [36.0, 48.0]) {
       await tester.pumpWidget(scene(.new(height: height, rounded: 8, iconSize: 18, fontSize: 17)));
       expect(tester.element(buttonSurface), same(element));
       expect(tester.getSize(buttonSurface).height, height);
       final style = element.currentStyle;
       expect(style.box.borderRadius, BorderRadius.circular(8));
+      expect(style.box.padding, isNull);
+      expect(style.box.bgColor, isNull);
       expect(style.inheritedBox.iconSize, 18);
       expect(style.textStyle.fontSize, 17);
     }
     await tester.pumpWidget(scene(null));
     expect(tester.element(buttonSurface), same(element));
-    expect(tester.getSize(buttonSurface), const Size(24, 12));
-    expect(element.currentStyle.box.borderRadius, isNull);
+    expect(tester.getSize(buttonSurface), const Size(52, 36));
+    expect(element.currentStyle.box.borderRadius, BorderRadius.circular(7));
   });
 
   testWidgets('按钮只消费上层主题，自身变量传给后代，显式样式优先', (tester) async {
@@ -101,6 +103,7 @@ void main() {
           child: Column(
             mainAxisSize: .min,
             children: [
+              Button(block: true, child: '预设'),
               Button(
                 block: true,
                 style: .new(vars: {Tokens.button: ButtonThemeData(rounded: 0)}),
@@ -115,18 +118,24 @@ void main() {
       ),
     );
     final first = tester.element<ButtonElement>(buttonSurface.first).currentStyle;
-    final second = tester.element<ButtonElement>(buttonSurface.last).currentStyle;
+    final local = tester.element<ButtonElement>(buttonSurface.at(1)).currentStyle;
+    final last = tester.element<ButtonElement>(buttonSurface.last).currentStyle;
     expect(tester.getSize(buttonSurface.first).height, 60);
     expect(first.box.borderRadius, BorderRadius.circular(12));
     expect(first.box.bgColor, theme.bgColor);
     expect(first.box.border!.borderTop.borderWidth, 3);
     expect(first.box.border!.borderTop.borderColor, theme.borderColor);
+    expect(local.box.borderRadius, isNull);
+    expect(local.box.bgColor, isNull);
+    expect(local.box.border, isNull);
+    expect(local.inheritedBox.iconSize, isNot(22));
+    expect(tester.getSize(buttonSurface.at(1)).height, lessThan(60));
     expect(Div.of(tester.element(find.byWidget(label))).getVar<ButtonThemeData>(Tokens.button)?.rounded, 0);
     expect(first.inheritedBox.iconSize, 22);
     expect(tester.getSize(buttonSurface.last).height, 24);
-    expect(second.box.borderRadius, BorderRadius.circular(3));
-    expect(second.box.bgColor, const Color(0xff112233));
-    expect(second.box.border, const Border.all());
+    expect(last.box.borderRadius, BorderRadius.circular(3));
+    expect(last.box.bgColor, const Color(0xff112233));
+    expect(last.box.border, const Border.all());
   });
 
   test('主题只传边色时默认 1 像素，显式零宽可清除描边', () {
@@ -136,7 +145,7 @@ void main() {
     expect(theme.copyWith(borderColor: null).border, isNull);
   });
 
-  testWidgets('首挂和换配置只读取一次声明，只换主题时复用事件与读屏回调', (tester) async {
+  testWidgets('显式样式的按钮不订阅外层预设，换主题时复用事件与读屏回调', (tester) async {
     final reads = <String>[];
     for (var i = 0; i < 2; i++) {
       final button = _MeasuredButton(reads);
@@ -151,10 +160,11 @@ void main() {
       expect(reads, unorderedEquals(['style', 'event']));
       final box = tester.renderObject<RenderDiv>(find.byWidget(button));
       final semantics = box.semantics;
+      final size = box.size;
       reads.clear();
       await tester.pumpWidget(scene(48));
-      expect(box.size.height, 48);
-      expect(reads, ['style']);
+      expect(box.size, size);
+      expect(reads, isEmpty);
       expect(box.semantics, same(semantics));
     }
   });

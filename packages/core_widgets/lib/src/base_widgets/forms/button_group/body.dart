@@ -11,6 +11,24 @@ class _GroupBody<T> extends StatefulWidget {
 }
 
 class _GroupBodyState<T> extends State<_GroupBody<T>> {
+  static const _defaultItem = Style(
+    minWidth: 48,
+    minHeight: 36,
+    alignment: .center,
+    widthFactor: 1,
+    heightFactor: 1,
+    userSelect: .none,
+    cursor: SystemMouseCursors.click,
+    bgColor: .new(0xfff4f7fc),
+    color: .new(0xff24324a),
+    onHover: .new(bgColor: .new(0xffe5edff)),
+    onSelected: .new(bgColor: .new(0xff2861dd), color: .new(0xffffffff), iconColor: .new(0xffffffff)),
+    onDisabled: .new(opacity: .45, cursor: SystemMouseCursors.forbidden),
+    onFocusVisible: .new(outline: .new(outlineColor: .new(0xff24324a), outlineWidth: 2, outlineOffset: -3)),
+  );
+  // 自定义组件自行管理内容区域，普通文字需要为相邻按钮留出间距。
+  static final _textItem = _defaultItem.copyWith(padding: const EdgeInsets.symmetric(horizontal: 10));
+
   final _nodes = <T, FocusNode>{};
   late Map<T, ButtonGroupItem<T>> _items;
   T? _lastFocus;
@@ -121,13 +139,22 @@ class _GroupBodyState<T> extends State<_GroupBody<T>> {
     _restoreFocus = false;
     final theme = group.inheritTheme ? Div.maybeOf(context)?.getVar<ButtonThemeData>(Tokens.button) : null;
     final height = theme?.heightFor(block: group.block);
-    final border = theme?.border;
-    final rounded = theme?.rounded;
-    final custom = group.defaultStyle(context)?.merge(group.style) ?? group.style;
-    final style = rounded == null
-        ? custom
-        : Style(borderRadius: .circular(rounded), clipBehavior: .antiAlias).merge(custom);
+    final rounded = theme?.rounded ?? (group.inheritTheme && group.itemStyleBuilder == null ? 6.0 : null);
+    final style =
+        group.style ??
+        group.defaultStyle(context) ??
+        (rounded == null ? null : Style(borderRadius: .circular(rounded), clipBehavior: .antiAlias));
     final groupStyle = style?.resolveEnvironment(context);
+    late final preset = Style(
+      alignment: .center,
+      widthFactor: 1,
+      heightFactor: 1,
+      minHeight: height,
+      fontSize: theme?.fontSize,
+      iconSize: theme?.iconSize,
+      bgColor: theme?.bgColor,
+      border: theme?.border,
+    );
 
     Widget item(int index) {
       final data = group.items[index];
@@ -135,24 +162,21 @@ class _GroupBodyState<T> extends State<_GroupBody<T>> {
       final node = _nodes.putIfAbsent(data.value, () => FocusNode(debugLabel: 'ButtonGroup ${data.value}'));
       node.skipTraversal = data != entry;
       void invoke() => _invoke(data.value);
-      final appearance = group.itemStyleBuilder?.call(context, state);
-      final fixedHeight = data.style?.height ?? group.itemStyle?.height ?? appearance?.height;
       final row = Div(
         key: ValueKey(data.value),
         focusNode: node,
         autofocus: group.autofocus && data == entry,
         selected: state.selected,
         disabled: state.disabled,
-        style: Style(
-          alignment: .center,
-          widthFactor: 1,
-          heightFactor: 1,
-          minHeight: fixedHeight == null ? height : null,
-          fontSize: theme?.fontSize,
-          iconSize: theme?.iconSize,
-          bgColor: theme?.bgColor,
-          border: border,
-        ).merge(appearance).merge(group.itemStyle).merge(data.style),
+        style:
+            data.style ??
+            group.itemStyle ??
+            group.itemStyleBuilder?.call(context, state) ??
+            (theme != null || !group.inheritTheme
+                ? preset
+                : data.child is Widget
+                ? _defaultItem
+                : _textItem),
         event: Button.wrapEvent(
           event: Event(onKeyDown: (e) => _key(e, data.value), onFocus: (_) => _focused(data.value)),
           onTap: (_) => invoke(),

@@ -42,6 +42,10 @@ void main() {
     );
     await tester.pumpWidget(scene(null));
     final natural = tester.getSize(row('A')).height;
+    expect(tester.widget<Div>(row('A')).style?.padding?.horizontal, greaterThan(0));
+    expect(tester.widget<Div>(row('B')).style?.padding, isNull);
+    expect(tester.widget<Div>(row('A')).style?.onSelected?.bgColor, isNotNull);
+    expect(tester.widget<Div>(row('A')).style?.onDisabled, isNotNull);
     final focus = tester.widget<Div>(row('A')).focusNode;
     for (final height in [48.0, 56.0]) {
       await tester.pumpWidget(
@@ -57,13 +61,14 @@ void main() {
       expect(first.textStyle.fontSize, 17);
       expect(first.inheritedBox.iconSize, 22);
       expect(tester.renderObject<RenderDiv>(row('B')).committedResolvedStyle.textStyle.fontSize, 13);
+      expect(tester.widget<Div>(row('B')).style?.bgColor, isNull);
     }
     await tester.pumpWidget(scene(null));
     expect(tester.getSize(row('A')).height, natural);
     expect(tester.widget<Div>(row('A')).focusNode, same(focus));
   });
 
-  testWidgets('纵向铺满组采用块级高度，显式高度和组内样式覆盖主题', (tester) async {
+  testWidgets('纵向铺满组中，单项样式替换共享样式，共享样式替换主题', (tester) async {
     await tester.pumpWidget(
       host(
         const Div(
@@ -71,7 +76,7 @@ void main() {
           child: ButtonGroup<int>.single(
             axis: .vertical,
             block: true,
-            itemStyle: .new(fontSize: 15),
+            itemStyle: .new(height: 38, fontSize: 15),
             items: [
               .new(value: 1, child: 'A'),
               .new(value: 2, child: 'B', style: .new(height: 30)),
@@ -80,9 +85,10 @@ void main() {
         ),
       ),
     );
-    expect(tester.getSize(row('A')).height, 56);
+    expect(tester.getSize(row('A')).height, 38);
     expect(tester.getSize(row('B')).height, 30);
-    expect(tester.renderObject<RenderDiv>(row('B')).committedResolvedStyle.textStyle.fontSize, 15);
+    expect(tester.widget<Div>(row('A')).style?.minHeight, isNull);
+    expect(tester.widget<Div>(row('B')).style?.fontSize, isNull);
   });
 
   testWidgets('按实际内容对齐交叉轴，无需向自定义子项查询固有尺寸', (tester) async {

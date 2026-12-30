@@ -23,7 +23,7 @@ void main() {
   testWidgets('顶栏按内容高度布局，只消费顶部安全区，透明背景沿用页面明暗', (tester) async {
     await tester.pumpWidget(
       page(
-        const AppBar(child: content),
+        const AppBar(style: .new(), child: content),
         style: const Style(bgColor: Color(0xff181818)),
       ),
     );
@@ -37,13 +37,14 @@ void main() {
 
     await tester.pumpWidget(page(const AppBar(ignoreStatusBar: true, child: content)));
     expect(region, findsNothing);
+    expect(tester.widget<Card>(find.byType(Card)).style?.bgColor, const Color(0xffffffff));
     expect(tester.getRect(find.byType(AppBar)).height, 36);
     expect(tester.getTopLeft(child).dy, 0);
     expect(MediaQuery.paddingOf(tester.element(child)), padding);
   });
 
   testWidgets('透明顶栏跟随页面的主题底色，而非系统明暗模式', (tester) async {
-    final screen = page(.new(child: content));
+    final screen = page(const .new(style: .new(), child: content));
     for (final (color, icons) in const <(Color, Brightness)>[(.new(0xff181818), .light), (.new(0xffffffff), .dark)]) {
       await tester.pumpWidget(
         Div(

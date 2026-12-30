@@ -49,38 +49,52 @@ abstract class _InputBase<D> extends Editable implements ModelValue<D> {
 abstract class _InputBaseState<W extends _InputBase<D>, D> extends EditableState<W>
     with ModelValueMixin<W, D>, FormModelValueMixin<W, D>
     implements FormEditor {
+  static const _defaultStyle = Style(
+    minHeight: 40,
+    padding: .symmetric(horizontal: 10, vertical: 8),
+    color: .new(0xff24324a),
+    bgColor: .new(0xffffffff),
+    border: .all(borderColor: .new(0xffc2cddd)),
+    borderRadius: .all(.circular(6)),
+    onFocus: .new(border: .all(borderColor: .new(0xff2861dd))),
+    onDisabled: .new(bgColor: .new(0xfff4f7fc), opacity: .6),
+  );
+
   /// 输入框和数字框使用同一套正文、占位与光标样式。
   @protected
   InputThemeData? theme;
 
-  /// 数字字段在通用输入框配置之后合并自身样式。
+  /// 数字字段可在通用外观之前选用数字框自己的样式。
   @protected
   Style? get fieldStyle => widget.style;
 
-  @override
-  Style? get style => theme?.style ?? widget.style;
+  Style? _resolvedStyle;
 
   @override
-  Style? get placeholderStyle => theme?.placeholderStyle?.merge(widget.placeholderStyle) ?? widget.placeholderStyle;
+  Style? get style => _resolvedStyle ?? _defaultStyle;
 
   @override
-  CaretStyle? get caretStyle => theme?.caretStyle?.merge(widget.caretStyle) ?? widget.caretStyle;
+  Style? get placeholderStyle =>
+      widget.placeholderStyle ??
+      theme?.placeholderStyle ??
+      (_resolvedStyle == null ? const .new(color: .new(0xff687991)) : null);
+
+  @override
+  CaretStyle? get caretStyle => widget.caretStyle ?? theme?.caretStyle;
 
   @override
   Widget build(BuildContext context) {
     final shared = StyleContext(context).getVar<InputThemeData>(Tokens.input);
-    final config = shared?.merge(widget.themeData) ?? widget.themeData;
-    final local = fieldStyle;
-    return buildWithTheme(
-      context,
-      local == null ? config : (config ?? const InputThemeData()).merge(.new(style: local)),
-    );
+    theme = shared?.merge(widget.themeData) ?? widget.themeData;
+    _resolvedStyle = fieldStyle ?? theme?.style;
+    return super.build(context);
   }
 
   /// 已计算好最终外观的子类直接传入，避免再读取、合并一次主题。
   @protected
   Widget buildWithTheme(BuildContext context, InputThemeData? resolved) {
     theme = resolved;
+    _resolvedStyle = resolved?.style ?? widget.style;
     return super.build(context);
   }
 

@@ -33,24 +33,28 @@ class Divider extends Div {
   /// 线条粗细，默认为 1 个逻辑像素。
   final double thickness;
 
-  /// 线条颜色，默认使用半透明黑色。
+  /// 线条颜色。未指定线条样式和颜色时使用半透明黑色。
   final Color? color;
 
   /// 是否竖向排列线条和内容。
   final bool vertical;
 
-  static const _defaultLine = Style(width: '100%', height: 1, bgColor: Color(0x33000000));
-
-  Style? get _overrides => super.style;
+  static const _defaultLine = Style(width: '100%', height: 1, bgColor: .new(0x33000000));
 
   bool get _plain => size == null && child == null && (indent ?? 0) == 0;
 
-  Style get _line {
-    if (!vertical && thickness == 1 && color == null) return _defaultLine;
-    return Style(
-      width: vertical ? thickness : '100%',
-      height: vertical ? '100%' : thickness,
-      bgColor: color ?? _defaultLine.bgColor,
+  /// 线条的几何尺寸来自方向和粗细，显式样式不补默认底色。公共线色只从祖先读取。
+  Style _line([BuildContext? context]) {
+    final local = _plain ? super.style : null;
+    final line = local ?? (context == null ? null : StyleContext(context).getStyle(Tokens.divider));
+    if (line == null && !vertical && thickness == 1 && color == null) return _defaultLine;
+    final width = vertical ? thickness : '100%';
+    final height = vertical ? '100%' : thickness;
+    if (line == null) return .new(width: width, height: height, bgColor: color ?? _defaultLine.bgColor);
+    return line.copyWith(
+      width: line.width ?? width,
+      height: line.height ?? height,
+      bgColor: local?.bgColor ?? color ?? line.bgColor,
     );
   }
 
@@ -63,18 +67,19 @@ class Divider extends Div {
   /// 普通线直接绘制背景，不创建子节点。只有需要留白或内容时才使用外框。
   @override
   Style get style {
-    if (_plain) return _line.merge(super.style);
-    return Style(
-      width: vertical ? size : '100%',
-      height: vertical ? size ?? '100%' : size,
-      padding: _insets(indent ?? 0),
-      alignment: size == null ? null : .center,
-    ).merge(super.style);
+    if (_plain) return _line();
+    final frame = super.style ?? const Style();
+    return frame.copyWith(
+      width: frame.width ?? (vertical ? size : '100%'),
+      height: frame.height ?? (vertical ? size ?? '100%' : size),
+      padding: frame.padding ?? _insets(indent ?? 0),
+      alignment: frame.alignment ?? (size == null ? null : Alignment.center),
+    );
   }
 
   /// 只在有内容时拆成两段；两端等分扣除内容和间距后的剩余空间。
   @override
-  Widget? resolveContent(Object? child) => _plain ? null : _content(child, _line);
+  Widget? resolveContent(Object? child) => _plain ? null : _content(child, _line());
 
   Widget _content(Object? child, Style lineStyle) {
     final line = Div(style: lineStyle);
@@ -100,14 +105,10 @@ class _DividerElement(super.widget) extends DivElement {
   @override
   Divider get widget => super.widget as Divider;
 
-  Style get _line {
-    final theme = StyleContext(this).getStyle(Tokens.divider);
-    if (theme == null) return widget._line;
-    return widget._line.merge(theme).merge(widget.color == null ? null : Style(bgColor: widget.color));
-  }
+  Style get _line => widget._line(this);
 
   @override
-  Style get widgetStyle => widget._plain ? _line.merge(widget._overrides) : widget.style;
+  Style get widgetStyle => widget._plain ? _line : widget.style;
 
   @override
   Object? resolveContent(Object? child) => widget._plain ? null : widget._content(child, _line);

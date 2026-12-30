@@ -1,11 +1,12 @@
 # base_widgets
 
-独立的无品牌基础组件。无需组件 Provider 或全局样式注册，样式、图标、装饰、动画均在实例上提供。基础组件、Flutter 类型和样式分别导入。
+独立的无品牌基础组件。无需组件 Provider 或全局样式注册，直接使用就有简单外观。基础组件、Flutter 类型和样式分别导入。
+
+同一位置的外观只选一份：实例样式优先，其次是已有的上层预设，最后才用内置默认值。传入 `style: const .new()` 即可去掉这一位置的外观，不需要逐个清除背景、内边距和交互色。布局、焦点和读屏行为独立于外观；多部件控件的外框、选项等分别设置。
 
 ```dart
 import 'package:core_widgets/base_widgets.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart';
 
 class SaveButton extends StatelessWidget {
   const SaveButton({super.key, required this.onSave});
@@ -14,7 +15,6 @@ class SaveButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Button(
-    style: const Style(padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
     onTap: (_) => onSave(),
     child: '保存',
   );

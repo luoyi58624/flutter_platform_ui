@@ -17,9 +17,9 @@ class const Dialog({
   final Object? title,
   final Widget? footer,
 
-  /// 覆盖祖先 [Tokens.dialog] 的面板样式。
+  /// 整体替换面板外观。未指定时依次使用祖先 [Tokens.dialog] 和默认白底圆角面板。
   final Style? style,
-  final Style titleStyle = const .new(),
+  final Style titleStyle = const .new(fontSize: 18, fontWeight: .w600, padding: .only(bottom: 8)),
   final Style? bodyStyle,
 
   /// 正文留白。空间不足时顶部留白用作内联标题间距。
@@ -141,7 +141,15 @@ class const Dialog({
     return PopScope<Object?>(
       canPop: dismissible,
       child: Div(
-        style: Div.of(context).getStyle(Tokens.dialog, style),
+        style:
+            style ??
+            StyleContext(context).getStyle(Tokens.dialog) ??
+            const .new(
+              bgColor: .new(0xffffffff),
+              color: .new(0xff1b2738),
+              borderRadius: .all(.circular(8)),
+              padding: .all(16),
+            ),
         child: LayoutBuilder(
           builder: (context, box) {
             // 自带 Scroll 的正文不能搬到标题滚动区。即使在横屏键盘上方，也给它保留一行完整的编辑空间。

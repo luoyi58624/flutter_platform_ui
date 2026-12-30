@@ -17,7 +17,7 @@ void main() {
   testWidgets('桌面悬停 500 毫秒显示无箭头提示，目标聚焦时按 Escape 收起', (tester) async {
     final focus = FocusNode();
     addTearDown(focus.dispose);
-    final button = Button(focusNode: focus, onTap: (_) {}, child: target);
+    final button = Button(style: const .new(), focusNode: focus, onTap: (_) {}, child: target);
     await tester.pumpWidget(
       ElTestApp(
         home: Center(
@@ -76,6 +76,29 @@ void main() {
     await tester.pumpAndSettle();
     expect(bubble, findsNothing);
   }, variant: const TargetPlatformVariant({TargetPlatform.android}));
+
+  testWidgets('显式提示样式不补默认背景、圆角或内边距，缺少底色时不画箭头', (tester) async {
+    for (final style in const <Style>[.new(bgColor: .new(0xff123456)), .new()]) {
+      final key = GlobalKey<PopupState>();
+      await tester.pumpWidget(
+        ElTestApp(
+          home: Center(
+            child: Tooltip(message: '复制', popupKey: key, arrow: true, transition: null, style: style, child: target),
+          ),
+        ),
+      );
+      key.currentState!.open();
+      await tester.pumpAndSettle();
+      expect(message, findsOneWidget);
+      if (style.bgColor != null) {
+        final panel = tester.widget<PopupBubble>(bubble);
+        expect(panel.radius, BorderRadius.zero);
+        expect((panel.child as Div).style?.padding, isNull);
+      } else {
+        expect(bubble, findsNothing);
+      }
+    }
+  });
 
   testWidgets('纯文字提示仅启用长按时，鼠标掠入和轻触面板都不应永久取消倒计时', (tester) async {
     final key = GlobalKey<PopupState>();

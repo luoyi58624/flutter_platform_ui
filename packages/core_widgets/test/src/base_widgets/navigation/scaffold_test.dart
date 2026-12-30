@@ -175,6 +175,10 @@ void main() {
       ),
     );
     expect(background(), explicit);
+
+    await tester.pumpWidget(page(.new(style: const .new(), body: reader)));
+    expect(background(), isNull);
+    expect(observed, isNull);
   });
 
   testWidgets('无需组件预设，顶栏和底栏按自身高度布局，各区域共享页面背景', (tester) async {

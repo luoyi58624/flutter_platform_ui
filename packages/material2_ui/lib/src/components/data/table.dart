@@ -127,7 +127,7 @@ class const M2Table({
         fontWeight: .w500,
         border: .only(borderTop: line),
       ),
-      empty: .new(alignment: .center, color: secondary),
+      empty: .new(alignment: .center, textAlign: .center, color: secondary),
       loading: .new(alignment: .center, color: secondary),
       loadError: .new(alignment: .center, color: vars.error),
       fixedDividerColor: outline,
@@ -155,6 +155,8 @@ class const M2Table({
         alignment: .center,
         borderRadius: .circular(20),
         color: secondary,
+        userSelect: .none,
+        onDisabled: const .new(opacity: .36, cursor: SystemMouseCursors.forbidden),
       ),
     );
   }

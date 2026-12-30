@@ -54,7 +54,7 @@
 
 </flutter-preview>
 
-- 基础 `Table` **没有显式 style** 时，才从 `Tokens.table` 读取 `TableThemeData`，把 `headerStyle`、`rowStyle`、`currentRowStyle` 合到默认表格。即使只写一个 `height`，传入的 `TableStyle` 也会接管皮肤。若只想限高，可以像示例一样在外层使用 `SizedBox`。
+- 基础 `Table` **没有显式 style** 时，才从 `Tokens.table` 读取 `TableThemeData`。`headerStyle`、`rowStyle`、`currentRowStyle` 各自整份替换对应位置的默认样式。即使只写一个 `height`，传入的 `TableStyle` 也会接管皮肤。若只想限高，可以像示例一样在外层使用 `SizedBox`。
 - `gridLines` 是总开关，`horizontalGridLines` 和 `verticalGridLines` 可以分别覆盖它。行分隔线来自行样式或 `rowDivider`，列分隔线需要 `columnDivider`。`border` 与 `frame` 单独负责外框。
 - 默认的勾、半选横线、展开和排序箭头都是内置矢量图标。用 `selectionActive.iconColor` 和 `selectionActive.iconSize` 调整勾和横线，不必改表格正文字号。用 `icons` 替换图标，`unsortedIcon` 指定未排序提示。
 - `labels` 提供读屏文案。`checkboxBuilder`、`expandButtonBuilder`、`sortHeaderBuilder` 收到的控件已经绑定事件。装饰控件时保留传入的实例；替换成品牌组件时也要转交选中、禁用、语义与事件。

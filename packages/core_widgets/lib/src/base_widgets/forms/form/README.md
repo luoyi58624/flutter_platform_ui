@@ -107,7 +107,7 @@ RangeFormRule(min: 2, max: 20, message: '长度为 2～20');
 
 ## 表单项样式
 
-直接在 `FormItem` 上用 `style`、`labelStyle` 和 `errorStyle` 设置整行、标签和错误提示的样式。错误提示显示在控件下方，不占布局高度，可用表单项下边距留出空间。必填标记只复用错误提示的颜色。
+直接在 `FormItem` 上用 `style`、`labelStyle` 和 `errorStyle` 分别替换整行、标签和错误提示的样式。错误提示默认显示在控件下方，不占布局高度；默认整行样式留有 20 的下边距，自定义整行样式时请按需预留。必填标记只复用错误提示的颜色。
 
 ```dart
 Form(

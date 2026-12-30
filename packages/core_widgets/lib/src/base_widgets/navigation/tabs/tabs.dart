@@ -47,7 +47,7 @@ class const TabItemState<T>({
   required final bool disabled,
 });
 
-/// 构建页签默认外观，实例 tabStyle 和各项 style 仍可覆盖。
+/// 仅在未提供单项 style 和共享 tabStyle 时构建页签外观。
 typedef TabStyleBuilder<T> = Style? Function(BuildContext context, TabItemState<T> tab);
 
 /// 装饰已经具有 tab 角色、焦点和事件的行，不另建激活动作。
@@ -203,7 +203,7 @@ class TabsState<T> extends State<Tabs<T>> with ModelValueMixin<Tabs<T>, T?> {
     if (selected != null) _visited.add(selected.value);
     final strip = _buildStrip(active);
     return Div(
-      style: StyleContext(context).getStyle(Tokens.tabs, widget.style),
+      style: widget.style ?? StyleContext(context).getStyle(Tokens.tabs),
       child: LayoutBuilder(
         builder: (context, bounds) => Column(
           mainAxisSize: .min,

@@ -59,7 +59,7 @@ class M2Switch extends HookWidget {
     final theme = Div.of(context);
     final custom = theme.getVar<SwitchThemeData>(Tokens.switchControl)?.merge(themeData) ?? themeData;
     final tint = custom?.thumbStyle?.onSelected?.bgColor ?? theme.secondary;
-    final local = custom?.style?.merge(style) ?? style;
+    final local = style ?? custom?.style;
     final background = local?.bgColor ?? theme.currentBgColor;
     // 同色或低透明度的波纹仍需要可辨的反馈；不让透明度和波纹自身的 .16 相乘。
     final checkedInk = tint.a == 1 && tint != background ? tint : theme.currentColor;
@@ -70,7 +70,7 @@ class M2Switch extends HookWidget {
       disabled: disabled,
       focusNode: focusNode,
       drag: (extent: (size) => _dragExtent(size, link), preview: (position) => drag.value = position),
-      style: themeData?.style?.merge(style) ?? style,
+      style: local,
       // 保留按下时的颜色；切换途中只跟随滑块位置，不把灰色余波突然染成紫色。
       itemBuilder: (item) => item.withRipple(
         follow: link,

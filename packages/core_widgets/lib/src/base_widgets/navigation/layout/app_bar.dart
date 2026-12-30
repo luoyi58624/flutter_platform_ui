@@ -54,7 +54,7 @@ typedef BackButtonBuilder = Widget Function(
 class const AppBar({
   super.key,
 
-  /// 背景延伸到状态栏。数值高度不含顶部安全区，未指定高度时由内容决定。
+  /// 背景延伸到状态栏。默认白底，传空样式可透明。数值高度不含顶部安全区，未指定高度时由内容决定。
   final Style? style,
 
   /// 本页纵向正文滚离顶部时叠加的样式。未设置时不监听滚动。
@@ -168,11 +168,14 @@ class _AppBarState extends State<AppBar> {
   @override
   Widget build(BuildContext context) {
     final top = widget.ignoreStatusBar ? 0.0 : MediaQuery.paddingOf(context).top;
-    final theme = StyleContext(context).getVar<AppBarThemeData>(Tokens.appBar);
-    final style = (theme?.style ?? const Style())
-        .merge(widget.style)
-        .merge(_scrolledUnder ? widget.scrolledUnderStyle : null)
-        ._withInset(context, top);
+    final under = _scrolledUnder ? widget.scrolledUnderStyle : null;
+    // 滚动变体只叠在调用方配置的顶栏上，不把默认外观混入自定义样式。
+    final Style surface =
+        widget.style?.merge(under) ??
+        under ??
+        StyleContext(context).getVar<AppBarThemeData>(Tokens.appBar)?.style ??
+        const .new(bgColor: .new(0xffffffff), color: .new(0xff1b2738), fontWeight: .w600);
+    final style = surface._withInset(context, top);
     // 文字和图标直接继承顶栏样式，滚动时保持工具栏子树不变。
     final iconColor = style.iconColor ?? style.color;
     final bar = Card(

@@ -27,6 +27,30 @@ void main() {
     return tester.element(find.byWidget(home));
   }
 
+  testWidgets('默认面板有白底圆角，实例样式不混入默认或祖先外观', (tester) async {
+    final surface = find.descendant(of: find.byType(Dialog), matching: find.byType(Div)).first;
+    await tester.pumpWidget(
+      const ElTestApp(
+        home: Center(child: Dialog(child: panel)),
+      ),
+    );
+    final style = tester.widget<Div>(surface).style!;
+    expect(style.bgColor, const Color(0xffffffff));
+    expect(style.borderRadius, BorderRadius.circular(8));
+    expect(style.padding, const EdgeInsets.all(16));
+
+    const local = Style(width: 280);
+    await tester.pumpWidget(
+      const ElTestApp(
+        home: Div(
+          style: .new(vars: {Tokens.dialog: Style(bgColor: .new(0xff123456))}),
+          child: Dialog(style: local, child: panel),
+        ),
+      ),
+    );
+    expect(tester.widget<Div>(surface).style, same(local));
+  });
+
   testWidgets('对话框读取 Navigator 上方而非调用处的变量，面板透明区域不触发遮罩关闭', (tester) async {
     final context = await mount(
       tester,

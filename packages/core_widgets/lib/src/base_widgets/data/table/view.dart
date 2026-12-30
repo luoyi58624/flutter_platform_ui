@@ -101,7 +101,7 @@ class _TableViewState extends State<Table> {
   TableStyle? _styleSource;
   TableThemeData? _theme;
 
-  /// 显式 TableStyle 是完整皮肤；未指定时才把共享行样式叠加在基础皮肤上。
+  /// 显式 TableStyle 是完整皮肤；未指定时按位置选用共享样式或内置外观。
   TableStyle _themedStyle() {
     if (widget._style != null) {
       _theme = null;
@@ -116,16 +116,15 @@ class _TableViewState extends State<Table> {
     _theme = theme;
     const base = TableStyle();
     return base.copyWith(
-      row: base.row.merge(theme.rowStyle),
-      currentRow: base.currentRow?.merge(theme.currentRowStyle) ?? theme.currentRowStyle,
-      header: base.header.merge(theme.headerStyle),
+      row: theme.rowStyle ?? base.row,
+      currentRow: theme.currentRowStyle ?? base.currentRow,
+      header: theme.headerStyle ?? base.header,
     );
   }
 
   Style _rowStyle = const Style();
   Style _expandedStyle = const Style();
   Style? _columnDivider;
-  Style? _expandStyle;
   Style? _checkboxStyle;
 
   static const _disabledControl = Style(opacity: .36, cursor: SystemMouseCursors.forbidden);
@@ -418,7 +417,7 @@ class _TableViewState extends State<Table> {
   void _resolveStyles(TableStyle style) {
     if (identical(_styleSource, style)) return;
     _styleSource = style;
-    _checkboxStyle = _expandStyle = null;
+    _checkboxStyle = null;
     _cellStyles.clear();
     _headerCellStyles.clear();
     // 横线开关关闭时摘掉数据行与展开详情自带的下边框，声明 rowDivider 时由它接管；
@@ -790,7 +789,7 @@ class _TableViewState extends State<Table> {
         final expanded = controller.isExpanded(cell.row);
         return _tableExpandArrow(
           context,
-          _expandStyle ??= const Style(userSelect: .none, onDisabled: _disabledControl).merge(style.expand),
+          style.expand,
           label: widget.labels == null ? null : '${widget.labels!.details} ${cell.rowIndex + 1}',
           expanded: expanded,
           disabled: !(column.expandable?.call(cell.row) ?? true),
@@ -837,12 +836,10 @@ class _TableViewState extends State<Table> {
 
   /// 空态：内容只有 controller.emptyBuilder 一个入口，外观由 style.empty / emptyHeight 决定。
   Widget _empty(TableStyle style, double rowHeight) => Div(
-    style: Style(
-      width: '100%',
-      height: style.emptyHeight ?? rowHeight * 2,
-      alignment: .center,
-      textAlign: .center,
-    ).merge(style.empty),
+    style: style.empty.copyWith(
+      width: style.empty.width ?? '100%',
+      height: style.empty.height ?? style.emptyHeight ?? rowHeight * 2,
+    ),
     child: _controller.emptyBuilder?.call(context, _controller),
   );
 

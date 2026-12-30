@@ -106,7 +106,7 @@ class _RadioState extends ToggleState<Radio> {
     final showMark = widget.builder == null && (widget.style == null || widget.label != null);
     final item = buildToggle(
       focusNode: _focusNode(),
-      style: StyleContext(context).getStyle(Tokens.radio, widget.style),
+      style: widget.style ?? StyleContext(context).getStyle(Tokens.radio),
       disabled: widget.disabled,
       semantics: Semantics(
         mergeDescendants: true,

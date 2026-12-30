@@ -97,7 +97,7 @@ class _CheckboxState extends ToggleState<Checkbox> {
     final showMark = builder == null && (widget.style == null || widget.label != null);
     final item = buildToggle(
       focusNode: widget.focusNode,
-      style: StyleContext(context).getStyle(Tokens.checkbox, widget.style),
+      style: widget.style ?? StyleContext(context).getStyle(Tokens.checkbox),
       disabled: widget.disabled,
       semantics: Semantics(
         container: widget.semanticLabel != null,

@@ -10,7 +10,7 @@ import 'package:flutter/foundation.dart' show ValueListenable;
 class const Scaffold({
   super.key,
 
-  /// 整页样式。背景色默认取 [Tokens.bgColor]，变量由顶栏、正文和底栏共同继承。
+  /// 整页样式。仅省略样式时使用 [Tokens.bgColor]，变量由顶栏、正文和底栏共同继承。
   final Style? style,
 
   /// 顶栏，自行处理顶部安全区。
@@ -231,9 +231,7 @@ class ScaffoldState extends State<Scaffold> {
         : null;
     _attachFooter(overlay == null ? null : Scaffold._footersOf(overlay));
     final media = MediaQuery.maybeOf(context);
-    // 页面可以是首个 Div；只在缺少显式底色时订阅主题变量。
-    final Style style = widget.style ?? const .new();
-    final pageStyle = style.bgColor == null ? style.copyWith(bgColor: StyleContext(context).bgColor) : style;
+    final Style pageStyle = widget.style ?? .new(bgColor: StyleContext(context).bgColor);
     return ScaffoldScope._(
       state: this,
       style: pageStyle,
@@ -296,7 +294,7 @@ class ScaffoldScope extends InheritedWidget {
   /// 当前区域所属的页面状态。
   final ScaffoldState state;
 
-  /// 页面实际使用的样式，包含主题补齐的底色，供半透明顶栏计算前景色。
+  /// 页面实际使用的样式，供半透明顶栏计算前景色。
   final Style style;
 
   /// 当前节点是否位于最近一层脚手架的 appBar 槽位中。

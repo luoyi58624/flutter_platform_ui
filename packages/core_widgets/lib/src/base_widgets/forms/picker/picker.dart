@@ -167,17 +167,37 @@ class Picker<T extends Object> extends ModelValue<List<T>> {
     return PickerResolution(columns: result, selected: selected);
   }
 
-  /// 默认只安排标题布局，文字样式沿用上层设置。
-  Style buildLabelStyle(BuildContext context) =>
-      const Style(minHeight: 32, alignment: .center).merge(_theme(context)?.labelStyle).merge(labelStyle);
+  /// 标题的实例样式整份替换主题或默认外观。
+  Style buildLabelStyle(BuildContext context) {
+    if (labelStyle case final style?) return style;
+    final label = _theme(context)?.labelStyle;
+    return label?.copyWith(minHeight: label.minHeight ?? 32, alignment: label.alignment ?? Alignment.center) ??
+        const .new(minHeight: 32, alignment: .center, fontSize: 13, fontWeight: .w500);
+  }
 
-  /// 行的选中和禁用状态由基础层传给 [Div]，配色由 [itemStyle] 或包装层提供。
-  Style buildOptionStyle(BuildContext context, PickerOptionState<T> option) => const Style(
-    alignment: .center,
-    userSelect: .none,
-    textOverflow: .ellipsis,
-    maxLines: 1,
-  ).merge(_theme(context)?.itemStyle).merge(itemStyle);
+  /// 裸用时区分选中、键盘焦点与禁用；品牌自绘行只复用滚轮布局。
+  Style buildOptionStyle(BuildContext context, PickerOptionState<T> option) {
+    if (itemStyle case final style?) return style;
+    final item = _theme(context)?.itemStyle;
+    if (item != null) {
+      return item.copyWith(
+        alignment: item.alignment ?? Alignment.center,
+        userSelect: item.userSelect ?? UserSelect.none,
+        textOverflow: item.textOverflow ?? TextOverflow.ellipsis,
+        maxLines: item.maxLines ?? 1,
+      );
+    }
+    return .new(
+      alignment: .center,
+      userSelect: .none,
+      textOverflow: .ellipsis,
+      maxLines: 1,
+      borderRadius: .circular(6),
+      onSelected: const .new(bgColor: .new(0xfff4f7fc), color: .new(0xff2861dd), fontWeight: .w600),
+      onDisabled: const .new(opacity: .45),
+      outline: option.focused ? const .new(outlineColor: .new(0xff2861dd), outlineWidth: 2, outlineOffset: -2) : null,
+    );
+  }
 
   /// 装饰已有交互的选项，例如波纹，不建立第二个点击或焦点节点。
   Widget decorateOption(BuildContext context, PickerOptionState<T> option, Div row) => row;

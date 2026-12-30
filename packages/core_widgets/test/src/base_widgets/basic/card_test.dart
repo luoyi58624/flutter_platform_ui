@@ -20,6 +20,19 @@ void main() {
     ),
   );
 
+  testWidgets('默认卡片带底色和留白，显式样式不补默认背景、内边距或选中反馈', (tester) async {
+    const child = SizedBox(width: 80, height: 20);
+    final card = find.byType(Card);
+    Color? background() => tester.renderObject<RenderDiv>(card).committedResolvedStyle.box.bgColor;
+    await tester.pumpWidget(host(const Card(child: child)));
+    expect(background(), const Color(0xffffffff));
+    expect(tester.getSize(card).width, greaterThan(80));
+
+    await tester.pumpWidget(host(const Card(style: .new(fontSize: 16), selected: true, child: child)));
+    expect(background(), isNull);
+    expect(tester.getSize(card), const Size(80, 20));
+  });
+
   testWidgets('常量卡片的区域名称不覆盖正文，同名文本不重复朗读', (tester) async {
     await tester.pumpWidget(host(const Card(semanticLabel: '订单状态', child: '待发货')));
     final card = tester.getSemantics(find.byType(Card));

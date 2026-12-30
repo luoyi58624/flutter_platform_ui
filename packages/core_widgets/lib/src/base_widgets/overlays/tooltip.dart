@@ -28,7 +28,7 @@ class const Tooltip({
   /// 提示文字或自定义内容。字符串也会作为目标的无障碍提示；超高时可在气泡内滚动。
   required final Object message,
 
-  /// 覆盖气泡样式，例如内边距、最大宽度、圆角和背景色。
+  /// 整体替换气泡样式。未指定背景色时不绘制箭头。
   final Style? style,
 
   /// 是否绘制指向目标的箭头。默认桌面端隐藏，移动端显示。
@@ -89,10 +89,10 @@ class const Tooltip({
         : child,
   );
 
-  Style _panelStyle(BuildContext context) {
-    final theme = StyleContext(context).getVar<TooltipThemeData>(Tokens.tooltip);
-    return (defaultTargetPlatform.isDesktop ? _desktop : _mobile(context)).merge(theme?.style).merge(style);
-  }
+  Style _panelStyle(BuildContext context) =>
+      style ??
+      StyleContext(context).getVar<TooltipThemeData>(Tokens.tooltip)?.style ??
+      (defaultTargetPlatform.isDesktop ? _desktop : _mobile(context));
 
   /// 侧边至少留三个全角字，纵向至少能读一行。自定义内容和显式尺寸仍由调用方决定。
   ({bool hideWhenClipped, double? sideWidthFloor, double? minPanelHeight}) _anchorPolicy(BuildContext context) {
@@ -128,9 +128,11 @@ class const Tooltip({
     if (!showArrow) return Div(style: panel, child: child);
 
     final resolved = panel.resolveEnvironment(context);
+    final color = resolved.bgColor;
+    if (color == null) return Div(style: panel, child: child);
     return PopupBubble(
-      color: resolved.bgColor!,
-      radius: resolved.borderRadius!.resolve(Directionality.of(context)),
+      color: color,
+      radius: resolved.borderRadius?.resolve(Directionality.of(context)) ?? .zero,
       child: Div(
         // 已解析的主题和断点不要再把背景色写回内容层。
         style: resolved.copyWith(bgColor: null, onDark: null, xs: null, sm: null, md: null, lg: null, xl: null),

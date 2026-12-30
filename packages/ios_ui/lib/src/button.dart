@@ -121,9 +121,10 @@ class _CupertinoButtonState extends State<CupertinoButton> with GlassSurface {
     );
   }
 
-  /// 只补品牌外观，高度、字号和圆角由基础按钮统一读取 [Tokens.button]。
+  /// 在品牌层解析尺寸和圆角，基础按钮直接使用这里交付的整份样式。
   Style _surface({required bool modern, required bool glass, required bool reduceMotion, required bool track}) {
     final vars = Div.of(context);
+    final theme = vars.getVar<ButtonThemeData>(Tokens.button);
     final dark = vars.isDark;
     final style = widget.style;
     final filled = widget._filled;
@@ -133,6 +134,11 @@ class _CupertinoButtonState extends State<CupertinoButton> with GlassSurface {
     final muted = Color(dark ? 0x61ebebf5 : 0x613c3c43);
     final surface = Style(
       minWidth: style?.width == null ? 44 : null,
+      minHeight: style?.height == null ? theme?.heightFor(block: widget.block) : null,
+      borderRadius: theme?.rounded == null ? null : .circular(theme!.rounded!),
+      border: theme?.border,
+      fontSize: theme?.fontSize,
+      iconSize: theme?.iconSize,
       padding: widget.child is IconData ? const .all(8) : const .symmetric(horizontal: 16, vertical: 8),
       fontWeight: filled ? .w600 : (modern ? .w500 : .w400),
       lineHeight: 22 / 17,
@@ -142,7 +148,7 @@ class _CupertinoButtonState extends State<CupertinoButton> with GlassSurface {
       color: ink,
       iconColor: ink,
       vars: {Tokens.currentColor: ink},
-      bgColor: filled ? accent : null,
+      bgColor: filled ? accent : theme?.bgColor,
       onFocusVisible: .new(outline: .new(outlineColor: accent, outlineWidth: 2, outlineOffset: 2)),
       onDisabled: .new(
         cursor: SystemMouseCursors.basic,
@@ -161,7 +167,7 @@ class _CupertinoButtonState extends State<CupertinoButton> with GlassSurface {
     final tint = filled ? .94 : (dark ? .56 : .46);
     final background = glass ? fill.withValues(alpha: fill.a * tint) : fill;
     final pressed = Color.alphaBlend(.new(dark ? 0x26ffffff : 0x18000000), style?.bgColor ?? background);
-    final capsule = style?.borderRadius == null && vars.getVar<ButtonThemeData>(Tokens.button)?.rounded == 999;
+    final capsule = style?.borderRadius == null && theme?.rounded == 999;
     final filter = capsule ? glassFilter : GlassSurface.fallback;
     final feedback = surface.copyWith(
       bgColor: background,

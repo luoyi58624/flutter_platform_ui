@@ -29,7 +29,7 @@ class const BaseButtonGroupExample({super.key}) extends HookWidget {
         ButtonGroup<int>(
           items: [
             for (final n in [14, 18, 22])
-              .new(value: n, child: '  $n  ', onPressed: () => size.value = n),
+              .new(value: n, child: '$n', onPressed: () => size.value = n),
           ],
         ),
         // #endregion usage
@@ -39,7 +39,7 @@ class const BaseButtonGroupExample({super.key}) extends HookWidget {
           onChanged: (v) => align.value = v!,
           items: [
             for (final label in ['Left', 'Center', 'Right'])
-              .new(value: label, child: '  $label  '),
+              .new(value: label, child: label),
           ],
         ),
         // #endregion selection

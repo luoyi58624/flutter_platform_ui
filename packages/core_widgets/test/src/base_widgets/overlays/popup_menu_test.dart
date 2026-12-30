@@ -242,7 +242,7 @@ void main() {
             transition: const .slide(),
             getMenus: () => fail('自定义内容不应访问菜单项'),
             popupBuilder: (_, child) => Padding(padding: const .all(10), child: child),
-            builder: (context) => Button(onTap: (_) => Popup.of(context).close(), child: content),
+            builder: (context) => Button(style: const .new(), onTap: (_) => Popup.of(context).close(), child: content),
             child: target,
           ),
         ),

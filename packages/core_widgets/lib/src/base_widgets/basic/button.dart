@@ -6,7 +6,7 @@ import 'package:el_annotation/el_annotation.dart' show $absent, ElMergeModel, El
 
 part 'button.g.dart';
 
-/// [Button] 和按钮组通过上层的 [Tokens.button] 共用外观，局部样式优先。
+/// [Button] 和按钮组可通过上层的 [Tokens.button] 指定预设。
 @ElModelGenerator.copy()
 @immutable
 class ButtonThemeData with _$ButtonThemeData {
@@ -24,7 +24,7 @@ class ButtonThemeData with _$ButtonThemeData {
   /// 块级按钮和铺满的按钮组优先使用 [blockHeight]。
   double? heightFor({required bool block}) => block ? blockHeight ?? height : height;
 
-  /// 普通按钮的最小高度。显式设置 Style.height 时不再附加主题最小高度。
+  /// 普通按钮的最小高度。传入按钮实例样式时不再使用此预设。
   final double? height;
 
   /// 块级按钮的最小高度，省略时使用 [height]。
@@ -39,7 +39,7 @@ class ButtonThemeData with _$ButtonThemeData {
   /// 按钮内容继承的图标尺寸。
   final double? iconSize;
 
-  /// 默认背景色。未设置时基础按钮不填充背景。
+  /// 预设背景色。预设中未指定时不填充背景。
   final Color? bgColor;
 
   /// 描边宽度。只指定颜色时默认为 1，设为 0 关闭描边。
@@ -55,9 +55,10 @@ class ButtonThemeData with _$ButtonThemeData {
   }
 }
 
-/// 无预设外观的按钮。直接使用 [Div] 的布局、内容和焦点机制。
+/// 自带简易外观的按钮。直接使用 [Div] 的布局、内容和焦点机制。
 ///
 /// 普通按钮在宽松约束下按内容布局；父级强制尺寸时，可用 [Center] 放松约束。
+/// [style] 整份替换预设和默认外观，传入空的 [Style] 即可只保留布局与交互。
 /// [style] 和 [event] 保留调用方的声明，布局、键盘激活和读屏语义由 [ButtonElement] 提供。
 class Button extends Div {
   /// [onTap] 是 [Event.onTap] 的简写，两者同时提供时只调用后者。
@@ -94,9 +95,27 @@ class Button extends Div {
 
   static const _buttonConfig = EventConfig(keyboardActivation: .button);
 
-  /// 子类提供的默认外观。优先级低于调用方的 [style]，高于按钮的基础布局。
+  /// 没有实例样式和上层预设时使用。子类可以直接替换，不与 [style] 合并。
   @protected
-  Style? get defaultStyle => null;
+  Style? get defaultStyle => const .new(
+    minHeight: 36,
+    padding: .symmetric(horizontal: 14, vertical: 8),
+    alignment: .center,
+    widthFactor: 1,
+    heightFactor: 1,
+    borderRadius: .all(.circular(7)),
+    bgColor: .new(0xff2861dd),
+    color: .new(0xffffffff),
+    fontWeight: .w500,
+    iconColor: .new(0xffffffff),
+    iconSize: 18,
+    cursor: SystemMouseCursors.click,
+    userSelect: .none,
+    onHover: .new(bgColor: .new(0xff2055c7)),
+    onTap: .new(bgColor: .new(0xff1845a6)),
+    onFocusVisible: .new(outline: .new(outlineWidth: 2, outlineOffset: 2, outlineColor: .new(0xff2861dd))),
+    onDisabled: .new(opacity: .45, cursor: SystemMouseCursors.forbidden),
+  );
 
   @override
   ButtonElement createElement() => ButtonElement(this);
@@ -137,8 +156,6 @@ class ButtonElement extends DivElement {
     _bind(button);
   }
 
-  static const _inlineLayout = Style(alignment: .center, widthFactor: 1, heightFactor: 1);
-  static const _blockLayout = Style(width: '100%', alignment: .center, heightFactor: 1);
   static final _enabledSemantics = Button.wrapSemantics();
   static final _disabledSemantics = Button.wrapSemantics(disabled: true);
 
@@ -176,24 +193,34 @@ class ButtonElement extends DivElement {
     super.update(newWidget);
   }
 
-  /// 只读祖先的 [Tokens.button]。自己的变量留给后代，显式样式最后覆盖。
+  /// 显式样式不订阅预设，也不补默认背景、内边距或状态变体。只保留按钮本身的布局规则。
   @override
   Style get widgetStyle {
     final button = widget;
-    final layout = button.block ? _blockLayout : _inlineLayout;
-    final style = button.defaultStyle?.merge(button.style) ?? button.style;
-    final theme = button.inheritTheme ? Div.maybeOf(this)?.getVar<ButtonThemeData>(Tokens.button) : null;
-    if (theme == null) return layout.merge(style);
+    final style = button.style ?? _preset ?? button.defaultStyle ?? const Style();
+    if (!button.block && style.alignment != null && style.widthFactor != null && style.heightFactor != null) {
+      return style;
+    }
+    return style.copyWith(
+      alignment: style.alignment ?? Alignment.center,
+      width: style.width ?? (button.block ? '100%' : null),
+      widthFactor: style.widthFactor ?? (button.block ? null : 1.0),
+      heightFactor: style.heightFactor ?? 1.0,
+    );
+  }
 
-    return layout
-        .copyWith(
-          minHeight: style?.height == null ? theme.heightFor(block: button.block) : null,
-          borderRadius: theme.rounded == null ? null : BorderRadius.circular(theme.rounded!),
-          fontSize: theme.fontSize,
-          iconSize: theme.iconSize,
-          bgColor: theme.bgColor,
-          border: theme.border,
-        )
-        .merge(style);
+  /// 预设只在未指定实例样式时读取，按钮自身的变量仍可传给后代。
+  Style? get _preset {
+    if (!widget.inheritTheme) return null;
+    final theme = StyleContext(this).getVar<ButtonThemeData>(Tokens.button);
+    if (theme == null) return null;
+    return .new(
+      minHeight: theme.heightFor(block: widget.block),
+      borderRadius: theme.rounded == null ? null : .circular(theme.rounded!),
+      fontSize: theme.fontSize,
+      iconSize: theme.iconSize,
+      bgColor: theme.bgColor,
+      border: theme.border,
+    );
   }
 }

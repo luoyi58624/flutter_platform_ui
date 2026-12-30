@@ -457,7 +457,36 @@ void main() {
     expect(key.currentState!.displayText, 'Alpha');
   });
 
-  testWidgets('基础选择器使用实例图标与局部读屏名，不自行叠加品牌行底色', (tester) async {
+  testWidgets('默认下拉标记跟随开合，显式空样式不附带默认标记', (tester) async {
+    final key = GlobalKey<SelectState<String>>();
+    Finder mark(Object icon) => find.byWidgetPredicate((w) => w is Div && w.child == icon);
+    await tester.pumpWidget(host(Select(key: key, options: options)));
+    expect(mark(PlatformIcons.current.sortDescending), findsOneWidget);
+    key.currentState!.open();
+    await tester.pumpAndSettle();
+    expect(mark(PlatformIcons.current.sortAscending), findsOneWidget);
+    key.currentState!.close();
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(host(Select(key: key, options: options, style: const .new())));
+    expect(mark(PlatformIcons.current.sortDescending), findsNothing);
+  });
+
+  testWidgets('搜索只绘制外框，默认候选区分键盘高亮、选中和禁用', (tester) async {
+    final key = GlobalKey<SelectState<String>>();
+    await tester.pumpWidget(host(Select(key: key, options: options, searchable: true, value: 'a')));
+    final boxes = find.descendant(of: find.byKey(key), matching: find.byType(Div));
+    expect(tester.widgetList<Div>(boxes).where((w) => w.style?.border != null), hasLength(1));
+    key.currentState!.open();
+    await tester.pumpAndSettle();
+    expect(tester.widget<Div>(option('a')).style?.onSelected?.color, isNotNull);
+    expect(tester.widget<Div>(option('b')).style?.onDisabled, isNotNull);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    expect(tester.widget<Div>(option('a')).style?.bgColor, isNull);
+    expect(tester.widget<Div>(option('c')).style?.bgColor, isNotNull);
+  });
+
+  testWidgets('基础选择器使用实例图标与局部读屏名，显式样式不叠加默认外观', (tester) async {
     final key = GlobalKey<SelectState<String>>();
     const icons = PlatformIcons.mobile();
     Finder icon(Object data) => find.byWidgetPredicate((w) => w is Div && w.child == data);
@@ -470,6 +499,9 @@ void main() {
           options: options,
           clearable: true,
           clearLabel: '清空目的地',
+          style: const .new(minHeight: 42),
+          panelStyle: const .new(padding: .all(4)),
+          optionStyle: const .new(fontSize: 15),
         ),
       ),
     );
@@ -480,7 +512,9 @@ void main() {
     expect(icon(icons.collapse), findsOneWidget);
     expect(icon(icons.check), findsOneWidget);
     final style = tester.widget<Div>(option('a')).style!;
+    expect(style.fontSize, 15);
     expect(style.bgColor, isNull);
+    expect(style.onSelected, isNull);
     expect(style.onTap, isNull);
     expect(style.onHover, isNull);
   });

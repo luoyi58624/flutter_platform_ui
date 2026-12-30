@@ -35,12 +35,33 @@ void main() {
     expect(reads.last, isNull);
   });
 
-  testWidgets('默认无留白、箭头、分割线和行高，正文占满剩余宽度', (tester) async {
+  testWidgets('默认行有留白和选中反馈，只有可点击行带悬停效果', (tester) async {
+    const title = SizedBox(height: 16);
+    await tester.pumpWidget(
+      host(
+        ListGroup(
+          children: [
+            const ListTile(title: title),
+            ListTile(title: title, selected: true, onTap: (_) {}),
+          ],
+        ),
+      ),
+    );
+    final rows = find.descendant(of: find.byType(ListGroup), matching: find.byType(Div));
+    expect(tester.getSize(rows.first).height, 40);
+    expect(tester.getTopLeft(find.byWidget(title).first).dx - tester.getTopLeft(rows.first).dx, 12);
+    expect(tester.widget<Div>(rows.first).style?.onHover, isNull);
+    expect(tester.widget<Div>(rows.last).style?.onHover, isNotNull);
+    expect(tester.renderObject<RenderDiv>(rows.last).committedResolvedStyle.box.bgColor, const Color(0xffe8efff));
+  });
+
+  testWidgets('空样式不补留白、箭头、分割线和行高，正文占满剩余宽度', (tester) async {
     const title = SizedBox(width: double.infinity, height: 18);
     const subtitle = SizedBox(width: 20, height: 12);
     await tester.pumpWidget(
       host(
         ListGroup(
+          itemStyle: const .new(),
           children: [
             ListTile(title: title, subtitle: subtitle, selected: true, onTap: (_) {}),
             const ListTile(title: SizedBox(height: 8), disabled: true),
@@ -53,7 +74,7 @@ void main() {
     expect(tester.getRect(find.byWidget(title)), row.topLeft & const Size(240, 18));
     expect(tester.getBottomLeft(find.byWidget(subtitle)), row.bottomLeft);
     expect(tester.getSize(find.byType(ListGroup)).height, 38);
-    expect(tester.widget<Div>(find.byType(Div).first).style, isNull);
+    expect(tester.widget<Div>(find.byType(Div).first).style, const Style());
     expect(find.byType(Icon), findsNothing);
     expect(find.byType(Divider), findsNothing);
   });
@@ -71,7 +92,7 @@ void main() {
     await tester.pumpWidget(host(const ListTile(leading: keyed, title: keyed, subtitle: keyed, trailing: keyed)));
     expect(find.byKey(shared), findsNWidgets(4));
     expect(tester.takeException(), isNull);
-    expect(tester.getSize(find.byType(ListTile)), const Size(240, 32));
+    expect(tester.getSize(find.byType(ListTile)), const Size(240, 48));
   });
 
   testWidgets('列表组配置前缀对齐与分割线，单行可覆盖样式，分割线不占高度也不拦截点击', (tester) async {
@@ -104,9 +125,12 @@ void main() {
       expect(group.height, 80);
       expect(line.bottom, group.top + 36);
       expect(line.width, 196);
-      for (final item in tester.renderObjectList<RenderBox>(find.byWidget(title))) {
-        expect(start(item.localToGlobal(Offset.zero) & item.size), start(line));
-      }
+      expect(start(tester.getRect(find.byWidget(title).first)), start(line));
+      expect(
+        start(tester.getRect(find.byWidget(title).last)),
+        start(line) + (direction == .ltr ? -8 : 8),
+        reason: '单行样式整份替换组样式，不继承组内边距，仍保留前缀槽和间距',
+      );
       await tester.tapAt(line.center);
       await tester.pump();
     }

@@ -8,7 +8,7 @@ void main() {
   final buttonSurface = find.byType(Button);
   Widget buttons(Widget child) => Directionality(textDirection: .ltr, child: child);
 
-  testWidgets('默认紧贴内容，安装组件预设也不注入按钮外观', (tester) async {
+  testWidgets('缺省按钮自带内边距、圆角、对比色和禁用反馈', (tester) async {
     await tester.pumpWidget(
       buttons(
         ComponentProvider(
@@ -17,19 +17,41 @@ void main() {
         ),
       ),
     );
-    expect(tester.getSize(buttonSurface), Size(23, 12));
+    expect(tester.getSize(buttonSurface), const Size(51, 36));
     final button = tester.element<ButtonElement>(buttonSurface);
     expect(button.widget.style, isNull);
     final style = button.currentStyle.box;
-    expect(style.padding, isNull);
-    expect(style.bgColor, isNull);
-    expect(button.currentStyle.textStyle.color, Div.of(button).textStyle.color);
+    expect(style.padding, const EdgeInsets.symmetric(horizontal: 14, vertical: 8));
+    expect(style.bgColor, const Color(0xff2861dd));
+    expect(button.currentStyle.textStyle.color, const Color(0xffffffff));
     expect(style.border, isNull);
-    expect(style.borderRadius, isNull);
-    expect(style.opacity, isNull);
+    expect(style.borderRadius, BorderRadius.circular(7));
+    expect(style.opacity, .45);
   });
 
-  testWidgets('外层 Center 放松紧约束，按钮内容以外的留白不响应点击', (tester) async {
+  testWidgets('空样式或仅指定文字颜色都不会带入默认外观和按下反馈', (tester) async {
+    for (final style in const <Style>[.new(), .new(color: .new(0xff18642c))]) {
+      await tester.pumpWidget(
+        buttons(
+          Center(
+            child: Button(style: style, onTap: (_) {}, child: const SizedBox(width: 23, height: 12)),
+          ),
+        ),
+      );
+      final button = tester.element<ButtonElement>(buttonSurface);
+      expect(tester.getSize(buttonSurface), const Size(23, 12));
+      expect(button.currentStyle.box.padding, isNull);
+      expect(button.currentStyle.box.borderRadius, isNull);
+      expect(button.currentStyle.box.bgColor, isNull);
+      if (style.color != null) expect(button.currentStyle.textStyle.color, style.color);
+      final press = await tester.startGesture(tester.getCenter(buttonSurface));
+      await tester.pump();
+      expect(button.currentStyle.box.bgColor, isNull);
+      await press.up();
+    }
+  });
+
+  testWidgets('按钮内边距可点，外层 Center 留白不响应点击', (tester) async {
     var presses = 0;
     final frame = UniqueKey();
     await tester.pumpWidget(
@@ -51,11 +73,13 @@ void main() {
     );
     final center = tester.getCenter(find.byKey(frame));
     expect(tester.getCenter(buttonSurface), center);
-    expect(tester.getSize(buttonSurface), Size(32, 16));
-    await tester.tapAt(center + Offset(24, 0));
+    expect(tester.getSize(buttonSurface), const Size(60, 36));
+    await tester.tapAt(center + const Offset(36, 0));
     expect(presses, 0);
-    await tester.tapAt(center);
+    await tester.tapAt(center + const Offset(24, 0));
     expect(presses, 1);
+    await tester.tapAt(center);
+    expect(presses, 2);
   });
 
   testWidgets('普通按钮直接遵守父级紧约束，整个按钮都响应点击', (tester) async {
@@ -128,7 +152,7 @@ void main() {
     expect(tester.getSize(buttonSurface.first), Size(40, 24));
     final width = tester.getSize(find.byType(Column)).width;
     expect(tester.getSize(buttonSurface.at(1)), Size(width, 48));
-    expect(tester.getSize(buttonSurface.at(2)), Size(width, 20));
+    expect(tester.getSize(buttonSurface.at(2)), Size(width, 36));
     expect(tester.getSize(buttonSurface.last).width, 80);
   });
 }

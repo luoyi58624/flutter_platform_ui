@@ -50,6 +50,31 @@ class _ParentPainter extends CustomPainter {
 }
 
 void main() {
+  testWidgets('共享表头整份替换默认外观，显式 TableStyle 不再读取共享表头', (tester) async {
+    final controller = TableController(
+      rowKey: 'id',
+      columns: const [.new(title: '名称', prop: 'id')],
+      data: const [
+        {'id': 1},
+      ],
+    );
+    addTearDown(controller.dispose);
+    const header = Style(color: .new(0xff336699));
+    final shared = find.byWidgetPredicate((w) => w is Div && identical(w.style, header));
+    Widget scene(TableStyle? style) => _host(
+      Div(
+        style: const .new(vars: {Tokens.table: TableThemeData(headerStyle: header)}),
+        child: Table(controller: controller, style: style),
+      ),
+    );
+    await tester.pumpWidget(scene(null));
+    expect(shared, findsOneWidget);
+    expect(tester.renderObject<RenderDiv>(shared).committedResolvedStyle.box.bgColor, isNull);
+    await tester.pumpWidget(scene(const .new()));
+    expect(shared, findsNothing);
+    expect(_text('名称'), findsOneWidget);
+  });
+
   testWidgets('鼠标在固定表头上滚动正文，表头悬停不中断', (tester) async {
     final controller = TableController(
       rowKey: 'id',
@@ -902,6 +927,7 @@ void main() {
       (e) => e is ButtonElement && e.renderObject.semantics?.properties.expanded != null,
     );
     expect(checks, findsNWidgets(4));
+    expect(tester.widget<Button>(arrows.first).style?.onDisabled, isNull);
     for (final target in [checks.first, checks.last, arrows.first]) {
       expect(tester.getSize(target), const Size.square(40));
     }

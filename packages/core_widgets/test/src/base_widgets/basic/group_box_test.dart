@@ -24,6 +24,7 @@ void main() {
     expect(tester.getSize(find.byType(GroupBox)).width, 260);
     final header = tester.widget<Div>(find.byWidgetPredicate((w) => w is Div && w.child == '标题'));
     expect(header.semantics!.properties.header, true);
+    expect(header.style?.fontWeight, isNull);
     expect(tester.getTopLeft(find.byType(_Counter)).dy - tester.getTopLeft(find.byType(GroupBox)).dy, 38);
     await tester.pumpWidget(scene(null));
     expect(tester.state(find.byType(_Counter)), same(state));
@@ -43,6 +44,9 @@ void main() {
       ),
     );
     expect(tester.getSize(find.byType(GroupBox)).width, 80);
+    final header = tester.widget<Div>(find.byKey(const ValueKey(#groupTitle)));
+    expect(header.style?.fontWeight, FontWeight.w600);
+    expect(header.style?.padding, const EdgeInsets.only(bottom: 8));
     expect(tester.takeException(), isNull);
   });
 }

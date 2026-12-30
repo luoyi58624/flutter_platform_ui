@@ -543,20 +543,32 @@ class SelectState<T extends Object> extends State<Select<T>> {
   /// 无品牌默认触发器；品牌构建器可替换卡面，但应使用同一状态入口。
   Widget buildDefaultTrigger(BuildContext context) {
     final icons = widget.icons;
+    final style = widget.style ?? StyleContext(context).getStyle(Tokens.select);
     late final text = displayText;
     return buildTriggerBox(
-      style: Style(
-        width: '100%',
-        minWidth: 120,
-        minHeight: 40,
-        padding: .symmetric(horizontal: 8),
-      ).merge(StyleContext(context).getStyle(Tokens.select, widget.style)),
+      style:
+          style ??
+          const .new(
+            width: '100%',
+            minWidth: 120,
+            minHeight: 40,
+            padding: .symmetric(horizontal: 10),
+            color: .new(0xff24324a),
+            iconSize: 16,
+            bgColor: .new(0xffffffff),
+            border: .all(borderColor: .new(0xffc2cddd)),
+            borderRadius: .all(.circular(6)),
+            onFocusWithin: .new(border: .all(borderColor: .new(0xff2861dd))),
+            onDisabled: .new(bgColor: .new(0xfff4f7fc), opacity: .6),
+          ),
       child: Row(
         children: [
           Expanded(
             child: widget.searchable
                 ? Input(
                     key: searchInputKey,
+                    // 外层已绘制字段，搜索只复用编辑行为。
+                    style: style == null ? const .new(minHeight: 40) : const .new(),
                     modelValue: queryModel,
                     focusNode: triggerFocusNode,
                     autofocus: widget.autofocus,
@@ -568,7 +580,12 @@ class SelectState<T extends Object> extends State<Select<T>> {
                     onKeyEvent: handleKey,
                     onSubmitted: (_) => chooseActive(),
                   )
-                : ExcludeSemantics(child: Div(child: text.isEmpty ? widget.placeholder : text)),
+                : ExcludeSemantics(
+                    child: Div(
+                      style: style == null && text.isEmpty ? const .new(color: .new(0xff687991)) : null,
+                      child: text.isEmpty ? widget.placeholder : text,
+                    ),
+                  ),
           ),
           if (canClear)
             Div(
@@ -584,7 +601,16 @@ class SelectState<T extends Object> extends State<Select<T>> {
               ),
               child: icons?.close ?? widget.clearLabel,
             ),
-          if (icons != null) ExcludeSemantics(child: Div(child: _open ? icons.collapse : icons.expand)),
+          if (icons != null || style == null && !widget.searchable)
+            ExcludeSemantics(
+              child: Div(
+                // 复用内联三角标记，不依赖图标字体或网络加载。
+                style: icons == null ? const .new(iconSize: 10, iconColor: .new(0xff53637a)) : null,
+                child: _open
+                    ? icons?.collapse ?? PlatformIcons.current.sortAscending
+                    : icons?.expand ?? PlatformIcons.current.sortDescending,
+              ),
+            ),
         ],
       ),
     );

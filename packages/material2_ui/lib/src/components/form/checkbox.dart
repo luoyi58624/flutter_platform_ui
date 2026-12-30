@@ -79,6 +79,7 @@ class M2Checkbox<T> extends HookWidget {
   Widget build(BuildContext context) {
     final marker = useMemoized(GlobalKey.new);
     final theme = Div.of(context);
+    final local = style ?? theme.getStyle(Tokens.checkbox) ?? const Style();
     final choice = value ?? label;
     final group = isToggle ? null : CheckboxGroup.maybeOf(context, option: choice);
     final inactive = disabled || (group?.isLimited(choice, indeterminate: indeterminate) ?? false);
@@ -91,7 +92,7 @@ class M2Checkbox<T> extends HookWidget {
       indeterminate: indeterminate,
       disabled: inactive,
       focusNode: focusNode,
-      style: Style(direction: Directionality.maybeOf(context)).merge(style),
+      style: local.copyWith(direction: local.direction ?? Directionality.maybeOf(context)),
       onChanged: (next) {
         if (isToggle) {
           onChanged?.call(next as T);

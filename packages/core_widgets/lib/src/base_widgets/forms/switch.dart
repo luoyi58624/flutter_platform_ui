@@ -287,11 +287,11 @@ class _SwitchState extends ToggleState<Switch> with FormModelValueMixin<Switch, 
   @override
   Widget build(BuildContext context) {
     final active = !widget.disabled && !loading;
-    final style = StyleContext(context).getVar<SwitchThemeData>(Tokens.switchControl)?.style;
+    final style = widget.style ?? StyleContext(context).getVar<SwitchThemeData>(Tokens.switchControl)?.style;
     final styleOnly = widget.builder == null && widget.style != null && widget.labelBuilder == null;
     final item = buildToggle(
       focusNode: widget.focusNode,
-      style: style?.merge(widget.style) ?? widget.style ?? (widget.builder == null ? ToggleState.defaultStyle : null),
+      style: style ?? (widget.builder == null ? ToggleState.defaultStyle : null),
       disabled: widget.disabled,
       semantics: Semantics(
         container: true,

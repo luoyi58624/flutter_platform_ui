@@ -12,7 +12,7 @@ import '../cores/start.dart' show CoreExample;
 @Preview(
   name: 'Styled tree with expand and collapse controls',
   group: 'Base widgets',
-  size: .new(640, 312),
+  size: .new(640, 352),
 )
 Widget baseFolders() => const CoreExample(child: BaseFoldersExample());
 
@@ -33,7 +33,8 @@ class const BaseFoldersExample({super.key}) extends HookWidget {
         spacing: 12,
         children: [
           Wrap(
-            spacing: 22,
+            spacing: 12,
+            runSpacing: 8,
             children: [
               Button(onTap: (_) => tree.expandAll(), child: 'Expand'),
               Button(onTap: (_) => tree.collapseAll(), child: 'Collapse'),

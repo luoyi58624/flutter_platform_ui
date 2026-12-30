@@ -82,7 +82,12 @@ class M2ButtonGroup<T> extends ButtonGroup<T> {
     final radius = state.groupStyle?.borderRadius?.resolve(direction) ?? BorderRadius.zero;
     return Style(
       minWidth: block ? 0 : (compact ? 48 : 64),
+      minHeight: theme.heightFor(block: block),
+      alignment: .center,
+      widthFactor: 1,
+      heightFactor: 1,
       padding: .symmetric(horizontal: compact ? 0 : (block ? 4 : 16)),
+      fontSize: theme.fontSize,
       fontWeight: .w500,
       iconSize:
           theme.iconSize ??

@@ -265,7 +265,7 @@ class TagState extends State<Tag> with ModelValueMixin<Tag, Object>, FormModelVa
       key: _closeKey,
       inheritTheme: false,
       disabled: closeDisabled,
-      style: style,
+      style: style ?? const .new(),
       semanticLabel: semanticLabel,
       onTap: _activateClose,
       child: child,
@@ -286,11 +286,11 @@ class TagState extends State<Tag> with ModelValueMixin<Tag, Object>, FormModelVa
     _group = scope?.widget is TagGroup ? scope : null;
     final builder = widget.builder;
     if (builder != null) return builder(context, this);
-    final theme = StyleContext(context).getVar<TagThemeData>(Tokens.tag);
+    final theme = widget.style == null || closable ? StyleContext(context).getVar<TagThemeData>(Tokens.tag) : null;
     final label = Div(child: widget.label ?? (widget.isToggle ? null : widget.value));
     return buildItem(
       context,
-      style: theme?.style?.merge(widget.style) ?? widget.style ?? (interactive ? _action : _plain),
+      style: widget.style ?? theme?.style ?? (interactive ? _action : _plain),
       child: closable
           ? Row(
               mainAxisSize: .min,

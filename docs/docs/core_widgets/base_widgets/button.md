@@ -1,12 +1,12 @@
 # Button 按钮
 
-只改一颗按钮，直接写它的 `style`。一组按钮共用外观，把 `Tokens.button: ButtonThemeData(height: 40, rounded: 8, bgColor: .new(0xffeeeeee), borderWidth: 2, borderColor: .new(0xff006b79))` 放到上层 `Div` 的 `style.vars`。只设边色时默认宽度为 1，设为 0 隐藏描边。没有主题时，按钮按内容布局，不添加品牌外观。
+直接写 `Button(child: '保存')` 就有蓝底白字、圆角和内边距。传入 `style` 时整份替换：只指定文字颜色不会保留蓝底，传 `style: const .new()` 则只保留按钮布局和交互。
 
-`Button` 保留传入的声明。`ButtonElement` 在原节点上合并布局和主题，并把同一点击动作交给键盘和读屏。调试时，`element.currentStyle` 是当前生效的样式，`element.renderObject.semantics` 是实际提交的语义。
+一组按钮共用外观时，在上层 `Div` 的 `style.vars` 中设置 `Tokens.button: ButtonThemeData(height: 40, rounded: 8, bgColor: .new(0xffeeeeee))`。只有未传 `style` 的按钮才读取这份预设，预设同样不会叠加内置外观。`block: true` 仍让按钮占满可用宽度。
 
-## 无样式 · 点击与键盘
+## 默认外观 · 点击与键盘
 
-点击文字，或用 Tab 聚焦后按 Enter、空格。
+点击按钮，或用 Tab 聚焦后按 Enter、空格。
 
 <flutter-preview name="baseButton" expanded>
 

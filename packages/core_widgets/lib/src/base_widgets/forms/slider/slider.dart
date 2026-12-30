@@ -145,7 +145,7 @@ class Slider<D> extends ModelValue<D> {
   // 保留 const 构造和 double/List<double> 的参数上下文；在读取时转换到模型类型。
   final Object? _declaredValue;
 
-  /// 交互区实例样式，最后合并。
+  /// 整份替换交互区的外观，不影响轨道和端点。
   final Style? style;
 
   /// 局部尺寸和动效，优先于 [Tokens.slider]。
@@ -588,10 +588,14 @@ class SliderState<D> extends State<Slider<D>>
     _theme = shared?.merge(widget.themeData) ?? widget.themeData ?? const .new();
     _skin = (widget.builder ?? theme.builder)?.call(context, this) ?? _defaultStyle();
     final single = !widget.isRange;
+    final style = widget.style ?? _skin.style ?? const Style();
     Widget host = Div(
       disabled: disabled,
       focusNode: single ? _focusNode : null,
-      style: Style(width: _vertical ? null : '100%', userSelect: .none).merge(_skin.style).merge(widget.style),
+      style: style.copyWith(
+        width: style.width ?? (_vertical ? null : '100%'),
+        userSelect: style.userSelect ?? UserSelect.none,
+      ),
       event: _events(single),
       semantics: single ? Semantics(container: true, properties: _semantics(0)) : null,
       child: LayoutBuilder(builder: _layout),

@@ -5,15 +5,15 @@ import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 
 import '../cores/start.dart' show CoreExample;
 
-/// A button without a skin.
+/// Default button and keyboard activation.
 @Preview(
-  name: 'A button without a skin',
+  name: 'Default button and keyboard activation',
   group: 'Base widgets',
   size: .new(640, 136),
 )
 Widget baseButton() => const CoreExample(child: BaseButtonExample());
 
-/// A button without a skin.
+/// Default button and keyboard activation.
 class const BaseButtonExample({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {

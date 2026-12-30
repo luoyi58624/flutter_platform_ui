@@ -13,7 +13,7 @@ class Badge extends StatelessWidget {
     this.isDot = false,
     this.hidden = false,
     this.showZero = true,
-    required this.bgColor,
+    this.bgColor = const .new(0xff2861dd),
     this.offset,
   });
 
@@ -35,7 +35,7 @@ class Badge extends StatelessWidget {
   /// 值为 0 时是否仍然显示
   final bool showZero;
 
-  /// 徽章背景颜色。
+  /// 徽章背景颜色，默认使用蓝底白字。
   final Color bgColor;
 
   /// 相对默认位置的偏移（x 正为右、y 正为下）

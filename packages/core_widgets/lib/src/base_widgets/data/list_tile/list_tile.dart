@@ -1,6 +1,6 @@
 part of 'index.dart';
 
-/// 无预设外观的列表项。默认按内容高度布局，不添加内边距、图标或交互颜色。
+/// 列表项默认至少高 40，选中时高亮。只有可点击的行才显示悬停和按下反馈。
 ///
 /// 各槽位均支持 [Div.child] 接受的内容。需要独立样式时可直接传入带样式的 [Div]。
 class const ListTile({
@@ -18,14 +18,14 @@ class const ListTile({
   /// 正文后的内容。即使整行可点击，也不会自动添加箭头。
   final Object? trailing,
 
-  /// 行外观，支持 [Style.onSelected]、[Style.onDisabled] 等状态样式。
+  /// 整份替换组内或默认行外观，支持 [Style.onSelected]、[Style.onDisabled] 等状态样式。
   final Style? style,
 
   /// 装饰已配置好事件和语义的整行，例如给 [Div] 添加波纹。
   /// 装饰器应先转发原按下回调，若事件已被阻止则跳过反馈，避免和行内控件重复响应。
   final Widget Function(Div item)? itemBuilder,
 
-  /// 前缀、正文、后缀之间的水平间距。默认沿用 [ListGroup.spacing]，独立使用时为零。
+  /// 前缀、正文、后缀之间的水平间距。默认沿用 [ListGroup.spacing]，独立使用时为 8。
   final double? spacing,
 
   /// 前缀槽宽度，设置后即使没有前缀也会占位。默认沿用 [ListGroup.leadingWidth]。
@@ -40,6 +40,22 @@ class const ListTile({
   /// 点击、键盘或读屏激活整行时调用。行内按钮、开关等控件独立响应。
   final EventHandler<TapEventDetails>? onTap,
 }) extends StatelessWidget {
+  static const _defaultStyle = Style(
+    minHeight: 40,
+    padding: .symmetric(horizontal: 12, vertical: 8),
+    borderRadius: .all(.circular(6)),
+    onSelected: .new(bgColor: .new(0xffe8efff), color: .new(0xff2861dd)),
+    onDisabled: .new(opacity: .45),
+  );
+
+  static final _interactiveStyle = _defaultStyle.copyWith(
+    cursor: SystemMouseCursors.click,
+    onHover: const Style(bgColor: .new(0xfff4f7fc)),
+    onTap: const Style(bgColor: .new(0xffdae6ff)),
+    onFocusVisible: const Style(outline: .new(outlineWidth: 2, outlineOffset: -2, outlineColor: .new(0xff2861dd))),
+    onDisabled: const Style(opacity: .45, cursor: SystemMouseCursors.forbidden),
+  );
+
   /// 品牌传入的组件本身就是槽位，不必再包空盒。带键的内容保留独立父级，允许不同槽位复用同名键。
   static Widget _slot(Object value) => value is Widget && value.key == null ? value : Div(child: value);
 
@@ -48,7 +64,7 @@ class const ListTile({
     final group = ListGroup.maybeOf(context);
     final width = leadingWidth ?? group?.leadingWidth;
     final row = Row(
-      spacing: spacing ?? group?.spacing ?? 0,
+      spacing: spacing ?? group?.spacing ?? 8,
       children: [
         if (width != null)
           SizedBox(
@@ -79,7 +95,11 @@ class const ListTile({
           : () => tap(TapEventDetails(globalPosition: Offset.zero, localPosition: Offset.zero, tapCount: 1)),
     );
     final item = Div(
-      style: StyleContext(context).getStyle(Tokens.listTile, group?.itemStyle?.merge(style) ?? style),
+      style:
+          style ??
+          group?.itemStyle ??
+          StyleContext(context).getStyle(Tokens.listTile) ??
+          (interactive ? _interactiveStyle : _defaultStyle),
       selected: selected,
       disabled: disabled,
       semantics: semantics,

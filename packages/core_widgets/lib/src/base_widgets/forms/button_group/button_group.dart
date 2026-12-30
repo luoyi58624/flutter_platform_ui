@@ -33,7 +33,7 @@ class const ButtonGroupItem<T>({
   /// 激活命令，先更新选择模型，再调用此回调。
   final VoidCallback? onPressed,
 
-  /// 本项样式，优先于共享及品牌行样式。
+  /// 本项样式，整份替换共享及品牌行样式。
   final Style? style,
 });
 
@@ -246,7 +246,7 @@ class ButtonGroupItemState<T> {
   /// 组布局与模式。
   final ButtonGroup<T> group;
 
-  /// 整组合并默认值和实例覆盖后的样式，已解析主题和断点，供首尾项对齐外框。
+  /// 组容器实际采用的样式，已解析主题和断点，供首尾项对齐外框。
   final Style? groupStyle;
 
   /// 本次构建中各项和装饰共享的按钮主题。

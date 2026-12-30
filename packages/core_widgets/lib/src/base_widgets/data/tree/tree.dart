@@ -47,7 +47,7 @@ class _TreeRows extends VirtualList {
 /// 纵向虚拟树，宽行允许横向溢出。按固定行高挂载视口附近的展开节点。
 ///
 /// [controller] 持有数据与状态，[style] 决定尺寸和外观，[event] 接收用户交互。
-/// 默认仅提供布局和展开指示，不注入主题色、悬停、选中或焦点装饰。
+/// 默认提供行悬停、选中和键盘焦点反馈，显式传入 [TreeStyle] 可整份替换。
 /// 控制器由调用方持有，卸载树之后再释放。
 class Tree extends StatefulWidget {
   /// 创建树视图。
@@ -66,8 +66,21 @@ class Tree extends StatefulWidget {
   /// 数据、展开与单选；可通过 [TreeController.scrollState] 访问实际视口。
   final TreeController controller;
 
-  /// 行高、缩进、树与行的外观。
-  TreeStyle get style => _style ?? const TreeStyle();
+  static const _defaultStyle = TreeStyle(
+    tree: .new(
+      onFocusVisible: .new(outline: .new(outlineWidth: 2, outlineOffset: -2, outlineColor: .new(0xff2861dd))),
+    ),
+    row: .new(
+      userSelect: .none,
+      borderRadius: .all(.circular(6)),
+      onHover: .new(bgColor: .new(0xfff4f7fc)),
+      onSelected: .new(bgColor: .new(0xffe8efff), color: .new(0xff2861dd)),
+      onDisabled: .new(opacity: .45),
+    ),
+  );
+
+  /// 行高、缩进、树与行的外观。传入空的 [TreeStyle] 可只保留结构布局。
+  TreeStyle get style => _style ?? _defaultStyle;
   final TreeStyle? _style;
 
   /// 收起时指向下一级的标记。默认使用内联矢量图；替换图标时应支持随文字方向镜像。
@@ -116,9 +129,9 @@ class _TreeViewState extends State<Tree> {
   TreeStyle _resolveStyle() {
     if (widget._style != null) return widget.style;
     final theme = StyleContext(context).getVar<TreeThemeData>(Tokens.tree);
-    const base = TreeStyle();
+    final base = widget.style;
     if (theme == null) return base;
-    return base.copyWith(indent: theme.indent ?? base.indent, row: base.row.merge(theme.rowStyle));
+    return base.copyWith(indent: theme.indent ?? base.indent, row: theme.rowStyle ?? base.row);
   }
 
   TreeController get _controller => widget.controller;
@@ -467,19 +480,20 @@ class _TreeViewState extends State<Tree> {
         onBlur: hints ? (_) => _dismissPreview() : null,
       ),
       semantics: const Semantics(container: true, explicitChildNodes: true),
-      style: style.tree.merge(style.height == null ? null : Style(height: style.height)),
+      style: style.height == null ? style.tree : style.tree.copyWith(height: style.height),
       child: viewport,
     );
   }
 
   Widget _buildViewport(List<({TreeItem node, int depth})> rows, TreeStyle style) {
-    final rowStyle = const Style(userSelect: .none).merge(style.row);
-    final expandStyle = Style(
-      width: 24,
-      height: style.rowHeight,
-      alignment: .center,
-      userSelect: .none,
-    ).merge(style.expand);
+    final rowStyle = style.row.userSelect == null ? style.row.copyWith(userSelect: UserSelect.none) : style.row;
+    final expand = style.expand;
+    final expandStyle = expand.copyWith(
+      width: expand.width ?? 24,
+      height: expand.height ?? style.rowHeight,
+      alignment: expand.alignment ?? Alignment.center,
+      userSelect: expand.userSelect ?? UserSelect.none,
+    );
     // 叶子没有可交互的展开控件。固定尺寸只留一个空盒，不为每行解析样式；
     // 百分比、表达式或外边距仍由 Div 处理，和同层分支对齐。
     final gap = switch ((expandStyle.width, expandStyle.height, expandStyle.margin)) {

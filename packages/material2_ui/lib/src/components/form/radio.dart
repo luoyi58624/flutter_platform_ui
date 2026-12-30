@@ -58,6 +58,7 @@ class M2Radio<T> extends HookWidget {
   Widget build(BuildContext context) {
     final marker = useMemoized(GlobalKey.new);
     final theme = Div.of(context);
+    final local = style ?? theme.getStyle(Tokens.radio) ?? const Style();
     final choice = value ?? label;
     final group = isToggle ? null : RadioGroup.maybeOf(context, option: choice);
     return Radio(
@@ -71,7 +72,7 @@ class M2Radio<T> extends HookWidget {
       toggleable: isToggle || group?.widget.required != true,
       disabled: disabled,
       focusNode: focusNode,
-      style: Style(direction: Directionality.maybeOf(context)).merge(style),
+      style: local.copyWith(direction: local.direction ?? Directionality.maybeOf(context)),
       onChanged: (checked) {
         if (isToggle) {
           onChanged?.call(checked as T);

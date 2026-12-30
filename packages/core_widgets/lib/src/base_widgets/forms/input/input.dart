@@ -45,9 +45,10 @@ class const InputThemeData({
         );
 }
 
-/// 无预设外观的文本输入框。使用 [value] 提供初值，或用 [modelValue] 双向绑定字符串。
+/// 文本输入框。使用 [value] 提供初值，或用 [modelValue] 双向绑定字符串。
 ///
 /// 两者都不传时，可由上层 FormItem 接管。多行输入使用 [Input.textarea]。
+/// [style] 替换整个输入区域外观；嵌入已有边框的组合控件时可传空样式。
 class Input extends _InputBase<String> {
   /// 单行输入，用户键入或粘贴的换行符会被移除。
   const Input({

@@ -10,15 +10,19 @@ class const _DrawerPanel({
   @override
   Widget build(BuildContext context) {
     final side = placement.isHorizontal;
-    final resolved = Style(
-      width: side ? null : '100%',
-      height: side ? '100%' : null,
-    ).merge(StyleContext(context).getStyle(Tokens.drawer, style)).resolveEnvironment(context);
-    final bg = resolved.bgColor;
+    final Style surface =
+        style ??
+        StyleContext(context).getStyle(Tokens.drawer) ??
+        const .new(bgColor: .new(0xffffffff), color: .new(0xff1b2738));
+    final resolved = surface.resolveEnvironment(context);
     // 无底色也需要拦截面板内的点击，不能让空白区域触发路由遮罩。
     final panel = Div(
       semantics: .new(container: true),
-      style: resolved.copyWith(bgColor: bg ?? const Color(0x00000000)),
+      style: resolved.copyWith(
+        width: resolved.width ?? (side ? null : '100%'),
+        height: resolved.height ?? (side ? '100%' : null),
+        bgColor: resolved.bgColor ?? const Color(0x00000000),
+      ),
       child: child,
     );
     Widget content = KeepFocusScope(child: panel);

@@ -75,6 +75,7 @@ void main() {
           child: Column(
             mainAxisSize: .min,
             children: [
+              base.Divider(),
               base.Divider(
                 style: .new(vars: {Tokens.divider: Style(bgColor: custom)}),
               ),
@@ -88,7 +89,8 @@ void main() {
     final lines = find.byType(base.Divider);
     Color? background(Finder f) => tester.renderObject<RenderDiv>(f).committedResolvedStyle.box.bgColor;
     expect(background(lines.first), ink);
-    expect(background(lines.at(1)), custom);
+    expect(background(lines.at(1)), isNull);
+    expect(background(lines.at(2)), custom);
     expect(background(lines.last), isNull);
     final pieces = find.descendant(
       of: lines.last,

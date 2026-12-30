@@ -38,6 +38,27 @@ void main() {
   );
   Finder row(int column, int value) => find.byKey(ValueKey((column, value)));
 
+  testWidgets('标题与选项默认显示选中和禁用状态，传入样式时不再叠加默认与主题', (tester) async {
+    final title = find.byWidgetPredicate((w) => w is Div && w.child == '分类');
+    await tester.pumpWidget(host(Picker(options: options, columnLabels: const ['分类'])));
+    expect(tester.widget<Div>(title).style?.fontWeight, isNotNull);
+    expect(tester.widget<Div>(row(0, 1)).style?.onSelected?.bgColor, isNotNull);
+    expect(tester.widget<Div>(row(0, 3)).style?.onDisabled, isNotNull);
+    final custom = Picker(
+      options: options,
+      columnLabels: const ['分类'],
+      themeData: const .new(
+        labelStyle: .new(fontSize: 18),
+        itemStyle: .new(padding: .all(6)),
+      ),
+      labelStyle: const .new(fontWeight: .w600),
+      itemStyle: const .new(fontSize: 15),
+    );
+    await tester.pumpWidget(host(custom));
+    expect(tester.widget<Div>(title).style, same(custom.labelStyle));
+    expect(tester.widget<Div>(row(0, 1)).style, same(custom.itemStyle));
+  });
+
   testWidgets('选项只响应列的键盘焦点指示，鼠标点击不误亮并能收起同列焦点环', (tester) async {
     await tester.pumpWidget(host(_FocusPicker(options: options)));
     await tester.tap(row(0, 1), kind: PointerDeviceKind.mouse);

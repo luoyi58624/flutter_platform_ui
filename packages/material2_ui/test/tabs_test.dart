@@ -73,26 +73,44 @@ void main() {
     expect(tester.widget<Div>(target).style!.onTap!.bgColor, custom);
   });
 
-  testWidgets('明暗禁用与未选中前景分别为 38% 和 60%，局部样式不改变选择模型', (tester) async {
+  testWidgets('明暗主题下默认禁用与未选中前景分别为 38% 和 60%', (tester) async {
     for (final dark in [false, true]) {
       await tester.pumpWidget(
         M2TestHost.build(
-          SizedBox(
-            width: 360,
-            child: M2Tabs<int>(tabs: tabs, tabStyle: .new(fontSize: 16)),
-          ),
+          SizedBox(width: 360, child: M2Tabs<int>(tabs: tabs)),
           brightness: dark ? .dark : .light,
         ),
       );
       final vars = Div.of(tester.element(find.byType(M2Tabs<int>)));
       final inactive = tester.widget<Div>(row('B')).style!;
       expect(inactive.color, vars.currentColor.withValues(alpha: .60));
-      expect(inactive.fontSize, 16);
+      expect(inactive.fontSize, 14);
       final disabled = tester.renderObject<RenderDiv>(row('C')).committedResolvedStyle;
       expect(disabled.textStyle.color, vars.currentColor.withValues(alpha: .38));
       expect(disabled.box.opacity, 1);
       expect(tester.widget<Div>(row('C')).semantics!.properties.onTap, isNull);
     }
+  });
+
+  testWidgets('显式页签样式替换品牌外观，不改变选择和禁用行为', (tester) async {
+    await tester.pumpWidget(
+      M2TestHost.build(
+        SizedBox(
+          width: 360,
+          child: M2Tabs<int>(tabs: tabs, tabStyle: const .new(fontSize: 16)),
+        ),
+      ),
+    );
+    final style = tester.widget<Div>(row('B')).style!;
+    expect(style.fontSize, 16);
+    expect(style.color, isNull);
+    expect(style.padding, isNull);
+    expect(style.border, isNull);
+    expect(style.onDisabled, isNull);
+    await tester.tap(row('B'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<Div>(row('B')).selected, isTrue);
+    expect(tester.widget<Div>(row('C')).semantics!.properties.onTap, isNull);
   });
 
   testWidgets('宽屏每项不超 264，窄屏不低于 90，RTL 键盘可揭示并激活末项', (tester) async {
