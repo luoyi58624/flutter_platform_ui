@@ -1,7 +1,8 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:core_widgets/base_widgets.dart' show DatePicker, FormModelValueMixin, PickerOption;
+import 'package:core_widgets/base_widgets.dart'
+    show DatePicker, FormModelValueMixin, Picker, PickerOption, PickerState, TimePicker;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/foundation.dart' show TouchHaptics;
@@ -12,6 +13,8 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'components.dart';
 
 part 'date_picker.dart';
+part 'multi_picker.dart';
+part 'time_picker.dart';
 
 /// 单列滚轮。停稳时按中心行的业务值提交，点击、方向键和读屏调节使用同一选择逻辑。
 ///
@@ -31,6 +34,7 @@ class CupertinoPicker<T extends Object> extends ModelValue<T> {
     this.semanticLabel,
     this.itemExtent = 36,
     this.visibleItemCount = 5,
+    this.selectionOverlay = const CupertinoPickerDefaultSelectionOverlay(),
     this.style,
   }) : assert(itemExtent > 0 && itemExtent < double.infinity),
        assert(visibleItemCount > 0 && visibleItemCount % 2 == 1);
@@ -55,6 +59,9 @@ class CupertinoPicker<T extends Object> extends ModelValue<T> {
 
   /// 可见行数，使用奇数使选中行始终居中。
   final int visibleItemCount;
+
+  /// 选中行的底色或装饰。设为 null 不绘制，装饰不会拦截滚动。
+  final Widget? selectionOverlay;
 
   /// 滚轮外观，文字与图标样式由行继承。
   final Style? style;
@@ -83,6 +90,7 @@ class _PickerState<T extends Object> extends State<CupertinoPicker<T>>
       itemExtent: widget.itemExtent,
       visibleItemCount: widget.visibleItemCount,
       style: widget.style,
+      selectionOverlay: widget.selectionOverlay,
       columns: [
         .new(
           index: math.max(0, index),
@@ -101,18 +109,60 @@ class _PickerState<T extends Object> extends State<CupertinoPicker<T>>
   }
 }
 
-/// 三列日期和普通滚轮共用一条选中带；它不随滚动内容移动，也不参与命中。
+/// 定高滚轮的选中带。组合多个独立滚轮时可分别关闭内侧圆角。
+class CupertinoPickerDefaultSelectionOverlay extends StatelessWidget {
+  /// 首尾圆角按照阅读方向解析。
+  const CupertinoPickerDefaultSelectionOverlay({
+    super.key,
+    this.background,
+    this.capStartEdge = true,
+    this.capEndEdge = true,
+  });
+
+  /// 覆盖选中带的填充色。
+  final Color? background;
+
+  /// 是否保留起点和终点的圆角。
+  final bool capStartEdge, capEndEdge;
+
+  @override
+  Widget build(BuildContext context) {
+    final modern = CupertinoComponents.of(context).version == .ios26;
+    final vars = Div.of(context);
+    final radius = Radius.circular(modern ? 999 : 9);
+    final rtl = Directionality.of(context) == .rtl;
+    return Div(
+      style: .new(
+        borderRadius: .horizontal(
+          left: (rtl ? capEndEdge : capStartEdge) ? radius : .zero,
+          right: (rtl ? capStartEdge : capEndEdge) ? radius : .zero,
+        ),
+        bgColor: background ?? vars.textColor.withValues(alpha: vars.isDark ? .15 : .075),
+        border: MediaQuery.highContrastOf(context) ? .all(borderColor: vars.textColor) : null,
+      ),
+    );
+  }
+}
+
+/// 日期、时长和普通滚轮共用一条选中带；它不随滚动内容移动，也不参与命中。
 class _WheelGroup extends StatelessWidget {
-  const _WheelGroup({required this.itemExtent, required this.visibleItemCount, required this.columns, this.style});
+  const _WheelGroup({
+    required this.itemExtent,
+    required this.visibleItemCount,
+    required this.columns,
+    this.style,
+    this.selectionOverlay = const CupertinoPickerDefaultSelectionOverlay(),
+  });
 
   final double itemExtent;
   final int visibleItemCount;
   final List<_Wheel> columns;
   final Style? style;
+  final Widget? selectionOverlay;
 
   @override
   Widget build(BuildContext context) {
-    final modern = CupertinoComponents.of(context).version == .ios26;
+    CupertinoComponents.of(context);
     final vars = Div.of(context);
     final extent = math.max(itemExtent, MediaQuery.textScalerOf(context).scale(style?.fontSize ?? 21) * 1.25 + 6);
     final contrast = MediaQuery.highContrastOf(context);
@@ -123,22 +173,25 @@ class _WheelGroup extends StatelessWidget {
         child: Stack(
           fit: .expand,
           children: [
-            Center(
-              child: Div(
-                style: .new(
-                  width: '100%',
-                  height: extent,
-                  borderRadius: .circular(modern ? 999 : 9),
-                  bgColor: vars.textColor.withValues(alpha: vars.isDark ? .15 : .075),
-                  border: contrast ? .all(borderColor: vars.textColor) : null,
+            if (selectionOverlay != null)
+              Center(
+                child: IgnorePointer(
+                  child: SizedBox(width: double.infinity, height: extent, child: selectionOverlay),
                 ),
               ),
-            ),
             Row(
               children: [
                 for (final column in columns)
                   Expanded(
-                    child: _WheelView(column: column, extent: extent, contrast: contrast),
+                    flex: column.flex,
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: _WheelView(column: column, extent: extent, contrast: contrast),
+                        ),
+                        if (column.unit case final unit?) _FixedUnit(text: unit),
+                      ],
+                    ),
                   ),
               ],
             ),
@@ -147,6 +200,20 @@ class _WheelGroup extends StatelessWidget {
       ),
     );
   }
+}
+
+/// 固定单位不跟随数字滚动。长名称在窄屏下让位于数值。
+class _FixedUnit extends StatelessWidget {
+  const _FixedUnit({required this.text});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Div(
+      style: const .new(maxWidth: 32, fontSize: 13, maxLines: 1, textOverflow: .ellipsis),
+      child: text,
+    ),
+  );
 }
 
 /// 用索引描述列，长年份区间仅按需构建可见行，不预分配整列 Widget。
@@ -162,9 +229,13 @@ class _Wheel {
     this.autofocus = false,
     this.focusNode,
     this.semanticLabel,
+    this.flex = 1,
+    this.unit,
   });
 
   final int index, count;
+  final int flex;
+  final String? unit;
   final bool disabled, autofocus;
   final FocusNode? focusNode;
   final String? semanticLabel;

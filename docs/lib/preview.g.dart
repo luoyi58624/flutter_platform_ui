@@ -113,6 +113,7 @@ import 'examples/ios_ui/activity_indicator.dart' show iosActivity;
 import 'examples/ios_ui/alert_dialog.dart' show iosAlertDialog;
 import 'examples/ios_ui/app.dart' show iosApp;
 import 'examples/ios_ui/button.dart' show iosButtons;
+import 'examples/ios_ui/calendar.dart' show iosCalendar;
 import 'examples/ios_ui/choice.dart' show iosChoice;
 import 'examples/ios_ui/context_menu.dart' show iosContextMenu;
 import 'examples/ios_ui/controls.dart' show iosControls;
@@ -122,9 +123,11 @@ import 'examples/ios_ui/form.dart' show iosForm;
 import 'examples/ios_ui/list_section.dart' show iosListSection;
 import 'examples/ios_ui/navigation.dart' show iosNavigation;
 import 'examples/ios_ui/picker.dart' show iosPicker;
+import 'examples/ios_ui/picker_field.dart' show iosPickerField;
 import 'examples/ios_ui/scroll_view.dart' show iosScrollView;
 import 'examples/ios_ui/sheet.dart' show iosSheet;
 import 'examples/ios_ui/start.dart' show iosStart;
+import 'examples/ios_ui/time_picker.dart' show iosTimePicker;
 import 'examples/material2_ui/buttons.dart' show m2Buttons;
 import 'examples/material2_ui/cards.dart' show m2Cards;
 import 'examples/material2_ui/checks.dart' show m2Checks;
@@ -342,6 +345,7 @@ const exampleIndex = [
   (id: 'iosAlertDialog', page: 'ios_ui/alert_dialog', preview: Preview(name: 'Confirm removal', group: 'iOS', size: .new(640, 350)), build: iosAlertDialog),
   (id: 'iosApp', page: 'ios_ui/app', preview: Preview(name: 'Independent tabs', group: 'iOS', size: .new(396, 506)), build: iosApp),
   (id: 'iosButtons', page: 'ios_ui/button', preview: Preview(name: 'iOS 18 and 26 buttons', group: 'iOS', size: .new(640, 280)), build: iosButtons),
+  (id: 'iosCalendar', page: 'ios_ui/calendar', preview: Preview(name: 'Weekday calendar', group: 'iOS', size: .new(386, 466)), build: iosCalendar),
   (id: 'iosChoice', page: 'ios_ui/choice', preview: Preview(name: 'Ticket options', group: 'iOS', size: .new(396, 568)), build: iosChoice),
   (id: 'iosContextMenu', page: 'ios_ui/context_menu', preview: Preview(name: 'Long-press menu', group: 'iOS', size: .new(640, 370)), build: iosContextMenu),
   (id: 'iosControls', page: 'ios_ui/controls', preview: Preview(name: 'Sound settings', group: 'iOS', size: .new(640, 304)), build: iosControls),
@@ -351,9 +355,11 @@ const exampleIndex = [
   (id: 'iosListSection', page: 'ios_ui/list_section', preview: Preview(name: 'Reminder settings', group: 'iOS', size: .new(640, 448)), build: iosListSection),
   (id: 'iosNavigation', page: 'ios_ui/navigation', preview: Preview(name: 'Navigation and tabs', group: 'iOS', size: .new(640, 374)), build: iosNavigation),
   (id: 'iosPicker', page: 'ios_ui/picker', preview: Preview(name: 'Departure wheel', group: 'iOS', size: .new(640, 324)), build: iosPicker),
+  (id: 'iosPickerField', page: 'ios_ui/picker_field', preview: Preview(name: 'Picker fields and routes', group: 'iOS', size: .new(396, 538)), build: iosPickerField),
   (id: 'iosScrollView', page: 'ios_ui/scroll_view', preview: Preview(name: 'Large titles and refresh', group: 'iOS', size: .new(396, 514)), build: iosScrollView),
   (id: 'iosSheet', page: 'ios_ui/sheet', preview: Preview(name: 'Trip sheet', group: 'iOS', size: .new(408, 604)), build: iosSheet),
   (id: 'iosStart', page: 'ios_ui/index', preview: Preview(name: 'First iOS button', group: 'iOS', size: .new(640, 184)), build: iosStart),
+  (id: 'iosTimePicker', page: 'ios_ui/time_picker', preview: Preview(name: 'Clocks and timers', group: 'iOS', size: .new(402, 394)), build: iosTimePicker),
   (id: 'm2Buttons', page: 'material2_ui/basics', preview: Preview(name: 'Add to cart', group: 'Material 2', size: .new(640, 274)), build: m2Buttons),
   (id: 'm2Cards', page: 'material2_ui/basics', preview: Preview(name: 'Outlined, raised and selectable cards', group: 'Material 2', size: .new(640, 306)), build: m2Cards),
   (id: 'm2Checks', page: 'material2_ui/forms', preview: Preview(name: 'Select all with a mixed state', group: 'Material 2', size: .new(640, 282)), build: m2Checks),

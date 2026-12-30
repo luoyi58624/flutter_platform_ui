@@ -12,6 +12,9 @@
 
 | 组件 | 用途 |
 | --- | --- |
+| [`CupertinoCalendar`](../../docs/docs/ios_ui/calendar.md) | 翻月、年份定位和不可选日期过滤 |
+| [`CupertinoTimePicker`、`CupertinoTimerPicker`](../../docs/docs/ios_ui/time_picker.md) | 12/24 小时制、秒列、范围与时长步长 |
+| [`CupertinoMultiPicker`、`CupertinoPickerField`、`CupertinoDatePickerField`、`CupertinoTimePickerField`](../../docs/docs/ios_ui/picker_field.md) | 独立或级联多列、Sheet 草稿和确认提交 |
 | [`CupertinoCheckbox`、`CupertinoCheckboxGroup`、`CupertinoRadio`、`CupertinoRadioGroup`](../../docs/docs/ios_ui/choice.md) | 半选、多选数量限制与键盘单选 |
 | [`CupertinoStepper`](../../docs/docs/ios_ui/choice.md) | 步长、边界循环、长按连发和跨按钮滑选 |
 | [`CupertinoForm`、`CupertinoFormSection`、`CupertinoFormRow`、`CupertinoTextFormFieldRow`](../../docs/docs/ios_ui/form.md) | 可校验的内缩或平面表单，支持模型提交、纠错与重置 |

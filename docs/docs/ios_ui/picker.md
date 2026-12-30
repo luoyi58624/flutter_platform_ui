@@ -1,5 +1,7 @@
 # CupertinoPicker 滚轮选择器
 
+需要多列联动、先编辑再确认，或想定制滚轮中间的选中带？参见[确认式字段与级联滚轮](./picker_field)。
+
 向上拖动滚轮并松手，使 **10:00 (full)** 靠近中线。这个班次已满，滚轮会跳过它，顶部显示最终选中的出发时间。也可直接点选可用行。
 
 <flutter-preview name="iosPicker" expanded>

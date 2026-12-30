@@ -18,7 +18,11 @@
 
 独立运行时，先把[入门示例](./#运行第一个按钮)的 **Full example** 保存为 `lib/start.dart`，再把本页的 **Full example** 保存为 `lib/main.dart`。
 
-## 选择规则
+## 布局
+
+默认 `mode: .date` 提供年月日三列。`.monthYear` 仅显示年月并返回该月第一个可用日期，`.time` 保留日期并调整时间，`.dateAndTime` 把连续日期和时分放在一起。含时间的模式会按分钟步长收窄可选范围，可在[时间示例](./time_picker)中试用。需要直接点选日历格时使用[月历](./calendar)。
+
+## 日期模式的选择规则
 
 - `value` 设置初值，`modelValue` 接受 `ValueNotifier<DateTime>`，二选一。两者均未设置时，未绑定表单的组件从今天开始。
 - `minimumDate`、`maximumDate` 包含两端，只比较日历年月日。下界晚于上界时抛出 `ArgumentError`。传入范围外的值时只修正界面显示，不在构建时改写模型。

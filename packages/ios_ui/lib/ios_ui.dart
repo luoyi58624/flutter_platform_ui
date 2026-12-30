@@ -21,6 +21,7 @@ export 'src/activity_indicator.dart' show CupertinoActivityIndicator;
 export 'src/alert_dialog.dart' show CupertinoAlertDialog;
 export 'src/app.dart' show CupertinoApp, CupertinoScrollBehavior;
 export 'src/button.dart' show CupertinoButton;
+export 'src/calendar.dart' show CupertinoCalendar;
 export 'src/choice.dart'
     show CupertinoCheckbox, CupertinoCheckboxGroup, CupertinoChoice, CupertinoRadio, CupertinoRadioGroup;
 export 'src/components.dart' show CupertinoComponents, CupertinoVersion;
@@ -32,7 +33,18 @@ export 'src/navigation_bar.dart' show CupertinoNavigationBar, CupertinoNavigatio
 export 'src/page_route.dart'
     show CupertinoFullscreenDialogTransition, CupertinoPage, CupertinoPageRoute, CupertinoPageTransition;
 export 'src/page_scaffold.dart' show CupertinoPageScaffold;
-export 'src/picker.dart' show CupertinoDatePicker, CupertinoPicker;
+export 'src/picker.dart'
+    show
+        CupertinoDatePicker,
+        CupertinoDatePickerMode,
+        CupertinoMultiPicker,
+        CupertinoPicker,
+        CupertinoPickerDefaultSelectionOverlay,
+        CupertinoTimePicker,
+        CupertinoTimePickerLabels,
+        CupertinoTimerPicker,
+        CupertinoTimerPickerMode;
+export 'src/picker_field.dart' show CupertinoDatePickerField, CupertinoPickerField, CupertinoTimePickerField;
 export 'src/scroll_view.dart' show CupertinoScrollView, CupertinoSliverNavigationBar;
 export 'src/scrollbar.dart' show CupertinoScrollbar;
 export 'src/segmented_control.dart' show CupertinoSegmentedControl;

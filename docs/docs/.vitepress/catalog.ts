@@ -319,6 +319,21 @@ export const ios: Section[] = [
         keywords: 'CupertinoFormState CupertinoFormRow CupertinoFormSection CupertinoTextFormFieldRow FormRule 输入行 验证 规则 重置',
       },
       {
+        text: 'CupertinoCalendar 月历', link: '/ios_ui/calendar',
+        description: '翻月、切换年份，排除周末和不可用日期。',
+        keywords: '日历 年份网格 日期 工作日',
+      },
+      {
+        text: '时钟与计时器', link: '/ios_ui/time_picker',
+        description: '调整 12 小时制时钟、跨年日程或一段时长。',
+        keywords: 'CupertinoDatePickerMode CupertinoTimePicker CupertinoTimerPicker 分秒 时间滚轮 步长',
+      },
+      {
+        text: '确认式字段与级联滚轮', link: '/ios_ui/picker_field',
+        description: '选择城市和出发时间，点完成后再写入表单。',
+        keywords: 'CupertinoPickerField CupertinoDatePickerField CupertinoTimePickerField CupertinoMultiPicker CupertinoPickerDefaultSelectionOverlay 联动 多列 草稿',
+      },
+      {
         text: 'CupertinoActionSheet 操作菜单', link: '/ios_ui/action_sheet',
         description: '从底部选择操作，区分置顶、移除与取消。',
         keywords: 'CupertinoActionSheetAction 操作表 action sheet 弹层 危险操作 取消',
