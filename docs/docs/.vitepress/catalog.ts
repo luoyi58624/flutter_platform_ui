@@ -384,6 +384,11 @@ export const ios: Section[] = [
         keywords: 'CupertinoColorPicker CupertinoColorWell color palette spectrum HSV RGB hex 颜色 色板 透明度',
       },
       {
+        text: 'CupertinoTextSelectionToolbar 文本选择', link: '/ios_ui/text_selection',
+        description: '长按拖选、镜框跟手和选区工具栏，支持追加文字替换命令。',
+        keywords: 'CupertinoSelectionStyle CupertinoMagnifier CupertinoTextSelectionToolbar DocsSelection 放大镜 复制 剪切 粘贴 编辑',
+      },
+      {
         text: 'CupertinoActionSheet 操作菜单', link: '/ios_ui/action_sheet',
         description: '从底部选择操作，区分置顶、移除与取消。',
         keywords: 'CupertinoActionSheetAction 操作表 action sheet 弹层 危险操作 取消',

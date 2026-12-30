@@ -3,6 +3,8 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
+import 'text_selection.dart';
+
 /// iOS 组件的设计版本，和运行设备的系统版本无关。
 enum CupertinoVersion {
   /// 经典圆角与按压淡化。
@@ -15,10 +17,14 @@ enum CupertinoVersion {
 /// 通过 [ComponentProvider] 安装的 iOS 预设。切换 [version] 时保留组件状态。
 class CupertinoComponents extends Components {
   /// 默认采用 iOS 18 外观。
-  const CupertinoComponents({this.version = .ios18});
+  const CupertinoComponents({this.version = .ios18, this.selectionStyle = const CupertinoSelectionStyle()});
 
   /// 当前子树统一使用的设计版本。
   final CupertinoVersion version;
+
+  /// 文本输入与可选正文共用的选区反馈，默认在所有设备上采用 iOS 手柄与工具栏。
+  @override
+  final SelectionStyle selectionStyle;
 
   /// 订阅最近的预设，避免在未安装或混用其他品牌时默默套用另一套外观。
   static CupertinoComponents of(BuildContext context) {

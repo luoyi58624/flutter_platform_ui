@@ -25,7 +25,7 @@ export 'package:core_widgets/cores.dart'
         ThemeType,
         Tokens;
 export 'package:core_widgets/event.dart' show Event, EventHandler;
-export 'package:core_widgets/style.dart' show Style;
+export 'package:core_widgets/style.dart' show SelectionMenuState, SelectionMenuType, SelectionStyle, Style;
 export 'package:core_widgets/widgets.dart' show PageDriver;
 
 export 'src/accessories.dart' show CupertinoBadge, CupertinoDivider;
@@ -82,6 +82,8 @@ export 'src/tab_bar.dart' show CupertinoTabBar;
 export 'src/tab_scaffold.dart' show CupertinoTabController, CupertinoTabScaffold, CupertinoTabView;
 export 'src/tabs.dart' show CupertinoTabs;
 export 'src/text_field.dart' show CupertinoSearchTextField, CupertinoTextField;
+export 'src/text_selection.dart'
+    show CupertinoSelectionStyle, CupertinoSelectionActionsBuilder, CupertinoTextSelectionToolbar, CupertinoMagnifier;
 export 'src/theme.dart'
     show CupertinoColors, CupertinoDynamicColor, CupertinoTextThemeData, CupertinoTheme, CupertinoThemeData;
 export 'src/toolbar.dart' show CupertinoToolbar, CupertinoToolbarItem;

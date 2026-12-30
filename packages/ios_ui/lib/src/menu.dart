@@ -164,68 +164,76 @@ abstract final class CupertinoMenuPanel {
     List<MenuItem> items, {
     required EdgeInsets viewportPadding,
     MenuStyle? style,
-  }) {
+    VoidCallback? onClose,
+  }) => Menu(
+    items: items,
+    viewportPadding: viewportPadding,
+    backIcon: _back,
+    onClose: onClose ?? Popup.of(context).close,
+    itemStyleBuilder: _commandStyle,
+    style: styleOf(context).merge(style),
+  );
+
+  static Style? _commandStyle(BuildContext context, MenuItem item) {
+    if (item is! CupertinoMenuItem || !item.isDestructiveAction) return null;
+    final danger = Color(Div.of(context).isDark ? 0xffff453a : 0xffff3b30);
+    return .new(color: danger, iconColor: danger);
+  }
+
+  /// 弹出菜单、选区右键菜单和收纳面板使用相同的圆角、字号与按压反馈。
+  static MenuStyle styleOf(BuildContext context) {
     final modern = CupertinoComponents.of(context).version == .ios26;
     final vars = Div.of(context);
     final ink = vars.textColor;
-    final danger = Color(vars.isDark ? 0xffff453a : 0xffff3b30);
     final surface = Color(vars.isDark ? 0xff28282a : 0xfffafafa);
     final contrast = MediaQuery.highContrastOf(context);
     final pressed = Style(bgColor: ink.withValues(alpha: .12));
-    return Menu.popup(
-      context,
-      items: items,
-      viewportPadding: viewportPadding,
-      backIcon: _back,
-      itemStyleBuilder: (_, item) =>
-          item is CupertinoMenuItem && item.isDestructiveAction ? .new(color: danger, iconColor: danger) : null,
-      style: MenuStyle(
-        style: .new(
-          minWidth: 192,
-          maxWidth: 288,
-          padding: .all(modern ? 5 : 0),
-          color: ink,
-          iconColor: ink,
-          fontSize: 17,
-          bgColor: contrast ? surface : surface.withValues(alpha: modern ? .78 : .94),
-          clipBehavior: .antiAlias,
-          borderRadius: .circular(modern ? 24 : 14),
-          backdropFilter: contrast ? null : GlassSurface.fallback,
-          boxShadow: modern && !contrast
-              ? GlassSurface.reflections
-              : const [.new(color: .new(0x28000000), blurRadius: 18, offset: .new(0, 5))],
-        ),
-        itemStyle: .new(
-          minHeight: 44,
-          padding: const .symmetric(horizontal: 14, vertical: 9),
-          borderRadius: modern ? .circular(18) : null,
-          cursor: SystemMouseCursors.click,
-          onTap: pressed,
-          onHover: pressed,
-          onFocus: pressed,
-          onDisabled: const .new(opacity: .38, cursor: SystemMouseCursors.basic),
-        ),
-        groupStyle: .new(
-          padding: const .fromLTRB(14, 10, 14, 4),
-          fontSize: 13,
-          fontWeight: .w600,
-          color: ink.withValues(alpha: contrast ? .8 : .6),
-        ),
-        checkIndicator: (
-          width: 20,
-          build: (_, checked, _) => checked
-              ? const Icon.svg(
-                  '<svg viewBox="0 0 20 20"><path d="m3 10 5 5L17 5" fill="none" stroke="currentColor" '
-                  'stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-                  size: 18,
-                )
-              : const SizedBox.shrink(),
-        ),
-        dividerStyle: .new(height: 1, bgColor: ink.withValues(alpha: .16)),
-        leadingGap: 10,
-        trailingGap: 12,
-        submenuIcon: _forward,
-      ).merge(style),
+    return .new(
+      style: .new(
+        minWidth: 192,
+        maxWidth: 288,
+        padding: .all(modern ? 5 : 0),
+        color: ink,
+        iconColor: ink,
+        fontSize: 17,
+        bgColor: contrast ? surface : surface.withValues(alpha: modern ? .78 : .94),
+        clipBehavior: .antiAlias,
+        borderRadius: .circular(modern ? 24 : 14),
+        backdropFilter: contrast ? null : GlassSurface.fallback,
+        boxShadow: modern && !contrast
+            ? GlassSurface.reflections
+            : const [.new(color: .new(0x28000000), blurRadius: 18, offset: .new(0, 5))],
+      ),
+      itemStyle: .new(
+        minHeight: 44,
+        padding: const .symmetric(horizontal: 14, vertical: 9),
+        borderRadius: modern ? .circular(18) : null,
+        cursor: SystemMouseCursors.click,
+        onTap: pressed,
+        onHover: pressed,
+        onFocus: pressed,
+        onDisabled: const .new(opacity: .38, cursor: SystemMouseCursors.basic),
+      ),
+      groupStyle: .new(
+        padding: const .fromLTRB(14, 10, 14, 4),
+        fontSize: 13,
+        fontWeight: .w600,
+        color: ink.withValues(alpha: contrast ? .8 : .6),
+      ),
+      checkIndicator: (
+        width: 20,
+        build: (_, checked, _) => checked
+            ? const Icon.svg(
+                '<svg viewBox="0 0 20 20"><path d="m3 10 5 5L17 5" fill="none" stroke="currentColor" '
+                'stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+                size: 18,
+              )
+            : const SizedBox.shrink(),
+      ),
+      dividerStyle: .new(height: 1, bgColor: ink.withValues(alpha: .16)),
+      leadingGap: 10,
+      trailingGap: 12,
+      submenuIcon: _forward,
     );
   }
 

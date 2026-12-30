@@ -3,6 +3,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
 import 'components.dart';
+import 'text_selection.dart';
 
 /// 随明暗模式和高对比度变化的语义颜色。调用 [resolveFrom] 时才订阅当前环境。
 @immutable
@@ -114,6 +115,7 @@ class CupertinoThemeData {
     this.scaffoldBackgroundColor,
     this.barBackgroundColor,
     this.textTheme = const .new(),
+    this.selectionStyle,
     this.style,
   });
 
@@ -125,6 +127,9 @@ class CupertinoThemeData {
 
   /// 组件字体与排版。
   final CupertinoTextThemeData textTheme;
+
+  /// 自定义选区菜单或放大镜。未指定时沿用外层 iOS 选区预设。
+  final SelectionStyle? selectionStyle;
 
   /// 额外的 core_widgets 样式与变量。
   final Style? style;
@@ -155,11 +160,14 @@ class CupertinoTheme extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final inherited = ComponentProvider.maybeOf(context);
-    final effective = version ?? (inherited is CupertinoComponents ? inherited.version : CupertinoVersion.ios18);
+    final parent = inherited is CupertinoComponents ? inherited : null;
     return ThemeModeProvider(
       data: .new(brightness: data.brightness),
       child: ComponentProvider(
-        components: CupertinoComponents(version: effective),
+        components: CupertinoComponents(
+          version: version ?? parent?.version ?? .ios18,
+          selectionStyle: data.selectionStyle ?? parent?.selectionStyle ?? const CupertinoSelectionStyle(),
+        ),
         style: data._root,
         child: _ThemeScope(data: data, child: child),
       ),
