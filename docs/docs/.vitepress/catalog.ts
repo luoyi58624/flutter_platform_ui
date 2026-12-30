@@ -364,6 +364,11 @@ export const ios: Section[] = [
         keywords: 'CupertinoLabel CupertinoContentUnavailableView CupertinoToast 标签 空白页 搜索无结果 提示 反馈 横幅',
       },
       {
+        text: 'CupertinoTabs 页内标签', link: '/ios_ui/tabs',
+        description: '拖出标题区继续滑选，松手后切换正文；标题过多时滚动浏览。',
+        keywords: 'CupertinoTabs TabItem 标签栏 页签 越界跟随 横向滚动 保活',
+      },
+      {
         text: 'CupertinoActionSheet 操作菜单', link: '/ios_ui/action_sheet',
         description: '从底部选择操作，区分置顶、移除与取消。',
         keywords: 'CupertinoActionSheetAction 操作表 action sheet 弹层 危险操作 取消',

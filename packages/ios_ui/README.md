@@ -12,6 +12,7 @@
 
 | 组件 | 用途 |
 | --- | --- |
+| [`CupertinoTabs`、`TabItem`](../../docs/docs/ios_ui/tabs.md) | 页内滑选、标题滚动与正文保活 |
 | [`CupertinoProgressView`](../../docs/docs/ios_ui/progress.md) | 已知与未知进度、缓冲、环形读数 |
 | [`CupertinoLabel`、`CupertinoContentUnavailableView`](../../docs/docs/ios_ui/feedback.md) | 图文标签、可恢复的空状态和无搜索结果 |
 | [`CupertinoBanner`、`CupertinoToast`](../../docs/docs/ios_ui/feedback.md) | 带命令的应用内通知和轻提示 |

@@ -132,6 +132,7 @@ import 'examples/ios_ui/scroll_view.dart' show iosScrollView;
 import 'examples/ios_ui/sheet.dart' show iosSheet;
 import 'examples/ios_ui/start.dart' show iosStart;
 import 'examples/ios_ui/swipe_actions.dart' show iosSwipeActions;
+import 'examples/ios_ui/tabs.dart' show iosTabs;
 import 'examples/ios_ui/time_picker.dart' show iosTimePicker;
 import 'examples/ios_ui/toolbar.dart' show iosToolbar;
 import 'examples/material2_ui/buttons.dart' show m2Buttons;
@@ -370,6 +371,7 @@ const exampleIndex = [
   (id: 'iosSheet', page: 'ios_ui/sheet', preview: Preview(name: 'Trip sheet', group: 'iOS', size: .new(408, 604)), build: iosSheet),
   (id: 'iosStart', page: 'ios_ui/index', preview: Preview(name: 'First iOS button', group: 'iOS', size: .new(640, 184)), build: iosStart),
   (id: 'iosSwipeActions', page: 'ios_ui/swipe_actions', preview: Preview(name: 'Inbox actions', group: 'iOS', size: .new(402, 530)), build: iosSwipeActions),
+  (id: 'iosTabs', page: 'ios_ui/tabs', preview: Preview(name: 'Slide between tabs', group: 'iOS', size: .new(398, 408)), build: iosTabs),
   (id: 'iosTimePicker', page: 'ios_ui/time_picker', preview: Preview(name: 'Clocks and timers', group: 'iOS', size: .new(402, 394)), build: iosTimePicker),
   (id: 'iosToolbar', page: 'ios_ui/toolbar', preview: Preview(name: 'Postcard tools', group: 'iOS', size: .new(402, 420)), build: iosToolbar),
   (id: 'm2Buttons', page: 'material2_ui/basics', preview: Preview(name: 'Add to cart', group: 'Material 2', size: .new(640, 274)), build: m2Buttons),

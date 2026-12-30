@@ -11,7 +11,8 @@ export 'package:core_widgets/base_widgets.dart'
         NoticeController,
         PickerOption,
         RangeFormRule,
-        RequiredFormRule;
+        RequiredFormRule,
+        TabItem;
 export 'package:core_widgets/cores.dart'
     show
         ComponentProvider,
@@ -75,6 +76,7 @@ export 'src/swipe_actions.dart'
 export 'src/switch.dart' show CupertinoSwitch;
 export 'src/tab_bar.dart' show CupertinoTabBar;
 export 'src/tab_scaffold.dart' show CupertinoTabController, CupertinoTabScaffold, CupertinoTabView;
+export 'src/tabs.dart' show CupertinoTabs;
 export 'src/text_field.dart' show CupertinoSearchTextField, CupertinoTextField;
 export 'src/theme.dart'
     show CupertinoColors, CupertinoDynamicColor, CupertinoTextThemeData, CupertinoTheme, CupertinoThemeData;
