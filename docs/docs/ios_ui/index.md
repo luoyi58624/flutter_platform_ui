@@ -9,6 +9,19 @@
 - 页面与列表：[应用、主题与页面栈](./app)、[导航栏与底部标签栏](./navigation)、[大标题与下拉刷新](./scroll_view)、[设置列表](./list_section)、[侧滑与折叠](./swipe_actions)、[工具栏](./toolbar)、[页内标签](./tabs)、[分页画廊](./pages)。
 - 弹层与菜单：[模态页面](./sheet)、[确认对话框](./alert_dialog)、[长按上下文菜单](./context_menu)、[底部操作菜单](./action_sheet)、[下拉菜单与气泡](./menu)、[自定义模态路由](./popup_route)。
 
+## 哪些控件默认跟手
+
+必须从可用项上按下。这里的“越界”是指同一根手指还没松开，在控件外继续改变横坐标，不是让页面任意位置都能开始滑选。
+
+| 场景 | 移出后松手 |
+| --- | --- |
+| [固定页签](./tabs)、[底部标签栏](./navigation)、[分段选择器](./controls) | 默认保持跟随，松手只选当前跟到的项，停在禁用项上不提交。切换到可滚动页签时横拖用于滚动。 |
+| [工具栏](./toolbar) | 只在按下的组内跟随。按住 Warm 滑到 Grid 上方，只会执行 Cool。更多和破坏性操作须直接命中。 |
+| [开关和滑块](./controls)、[区间滑块](./range_slider) | 横拖开始后可在控件外往返，数值限制在轨道范围。开关只在松手时判定。 |
+| [普通按钮](./button)、[操作菜单](./action_sheet)、[文本编辑命令](./text_selection) | 移到有效操作之外松手不会执行命令。 |
+
+前两类的 `followFinger` 默认为 `true`，设为 `false` 后需要回到有效项内松手。iOS 18 和 26 的命中规则一致，只有 26 显示按住时抬起的液态玻璃。自定义操作组可用 `TouchActionScope(followAxis: .horizontal, child: group)`；不传轴时保持严格命中。
+
 ## 添加依赖
 
 把下面的依赖合并到应用的 `pubspec.yaml`，按实际位置调整 `path`，再执行 `flutter pub get`。示例用 `flutter_hooks` 管理计数。
