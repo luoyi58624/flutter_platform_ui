@@ -61,6 +61,12 @@ dependencies:
 
 已有应用如果还导入了 Flutter 自带的同名控件，可用 `import 'package:ios_ui/ios_ui.dart' as ios;`，然后写 `ios.CupertinoButton`、`ios.CupertinoSwitch` 等。
 
+## 查找组件源码
+
+在 `packages/ios_ui/lib/src` 下，`app` 放应用与主题，`components` 放控件，`menus` 放菜单与气泡，`presentation` 放路由和弹层。可在各目录的 `index.dart` 按类名查找组件。
+
+例如 [按钮](./button) 在 `components/basic/button/`，共用参数和事件在 `index.dart`，两套外观分别在 `ios18.dart` 和 `ios26.dart`。只差尺寸或圆角的控件从 `components/skin/` 读取对应版本的值。应用代码仍然只需导入 `package:ios_ui/ios_ui.dart`。
+
 <script setup>
 import Directory from '../.vitepress/theme/Directory.vue'
 import { ios } from '../.vitepress/catalog'

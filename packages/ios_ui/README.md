@@ -98,3 +98,19 @@ void main() {
 - `block: true` 占满可用宽度。普通和块级按钮的默认最小高度分别为 44 和 50。通过 `Tokens.button` 设置共享的 `ButtonThemeData`，通过 `ThemeType.primary` 设置强调色，单个按钮的 `style` 最后合并。
 - 明暗跟随 `ThemeModeProvider` 或平台。iOS 26 的普通玻璃透出背景色，强调色玻璃保留更浓的着色。在支持 `ImageFilter.shader` 的设备上，默认胶囊使用包内着色器折射背景边缘；其他平台保留模糊、透色和方向性高光。效果由 Flutter 绘制，不调用 UIKit。
 - 高对比度模式改用实色，减少动态效果时关闭缩放和跟手光斑，保留按压明暗反馈。
+
+## 维护组件
+
+应用只导入 [`package:ios_ui/ios_ui.dart`](lib/ios_ui.dart)。从下列入口按类名查找实现，新增公开类型时在所属分区的 `index.dart` 用 `show` 列出。
+
+| 入口 | 负责内容 |
+| --- | --- |
+| [app](lib/src/app/index.dart) | 应用入口、版本预设、系统色与主题 |
+| [components](lib/src/components/index.dart) | 基础、数据、反馈、表单、布局与导航控件 |
+| [menus](lib/src/menus/index.dart) | 锚定菜单、长按菜单、气泡与提示 |
+| [presentation](lib/src/presentation/index.dart) | 页面路由、对话框、操作菜单与 Sheet |
+
+以按钮为例，[index.dart](lib/src/components/basic/button/index.dart) 管参数、状态和事件；[ios18.dart](lib/src/components/basic/button/ios18.dart) 管文字与淡化，[ios26.dart](lib/src/components/basic/button/ios26.dart) 管玻璃与回弹。两个外观文件都是入口的 `part`，不单独导出。
+
+- 只差高度、圆角等尺寸时，在 [skin/ios18.dart](lib/src/components/skin/ios18.dart) 和 [skin/ios26.dart](lib/src/components/skin/ios26.dart) 定义差异，用 [ControlSkin.of(context)](lib/src/components/skin/index.dart) 读取，不复制组件。
+- 滑选的命中、越界跟随和松手提交由 [TouchActionScope](../core_widgets/lib/src/cores/touch_action.dart) 处理。[选中底板](lib/src/components/skin/selection/index.dart) 和 [滑钮](lib/src/components/skin/thumb/index.dart) 分别复用各自的几何与动画，不在外观文件中另建手势识别器。
