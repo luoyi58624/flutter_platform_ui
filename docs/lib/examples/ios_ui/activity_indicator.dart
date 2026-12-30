@@ -19,9 +19,11 @@ class _ActivityExample extends HookWidget {
   Widget build(BuildContext context) {
     // #region usage
     final running = useState(false);
-    return Row(
-      mainAxisSize: .min,
+    return Wrap(
+      alignment: .center,
+      crossAxisAlignment: .center,
       spacing: 20,
+      runSpacing: 8,
       children: [
         CupertinoActivityIndicator(
           animating: running.value,

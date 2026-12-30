@@ -1,3 +1,4 @@
+import 'package:core_widgets/cores.dart' show Scroll;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
@@ -15,11 +16,15 @@ class IosStartExample extends StatelessWidget {
   const IosStartExample({
     super.key,
     this.version = .ios18,
+    this.fill = false,
     this.child = const _Counter(),
   });
 
   /// Replace the preset without replacing the navigator.
   final CupertinoVersion version;
+
+  /// A full page owns its viewport. Compact examples scroll only if needed.
+  final bool fill;
 
   /// The example to run inside the app.
   final Widget child;
@@ -37,7 +42,7 @@ class IosStartExample extends StatelessWidget {
       components: CupertinoComponents(version: version),
       child: navigator!,
     ),
-    home: Center(child: child),
+    home: fill ? child : Center(child: Scroll.single(child: child)),
   );
 }
 // #endregion setup

@@ -63,16 +63,17 @@ class IosButtonsExample extends HookWidget {
         style: _panel,
         child: Column(
           mainAxisSize: .min,
+          crossAxisAlignment: .stretch,
           spacing: 12,
           children: [
-            Row(
-              mainAxisAlignment: .spaceBetween,
+            Wrap(
+              alignment: .spaceBetween,
+              crossAxisAlignment: .center,
+              runSpacing: 6,
               children: [
-                Flexible(
-                  child: Text(
-                    classic ? 'iOS 18' : 'iOS 26',
-                    style: const .new(fontWeight: .w600),
-                  ),
+                Text(
+                  classic ? 'iOS 18' : 'iOS 26',
+                  style: const .new(fontWeight: .w600),
                 ),
                 CupertinoButton(
                   onTap: (_) => version.value = classic ? .ios26 : .ios18,
@@ -99,12 +100,15 @@ class _Cart extends HookWidget {
 
     return Column(
       mainAxisSize: .min,
+      crossAxisAlignment: .stretch,
       spacing: 12,
       children: [
-        Row(
-          mainAxisAlignment: .spaceBetween,
+        Wrap(
+          alignment: .spaceBetween,
+          crossAxisAlignment: .center,
+          runSpacing: 6,
           children: [
-            Flexible(child: Text('Items: ${items.value}')),
+            Text('Items: ${items.value}'),
             CupertinoButton(
               disabled: items.value == 0,
               onTap: (_) => items.value = 0,

@@ -61,16 +61,19 @@ class _SoundSettings extends HookWidget {
       ),
       child: Column(
         mainAxisSize: .min,
+        crossAxisAlignment: .stretch,
         children: [
-          Row(
-            mainAxisAlignment: .spaceBetween,
+          Wrap(
+            alignment: .spaceBetween,
+            crossAxisAlignment: .center,
             children: [
               const Text('Sound', style: .new(fontWeight: .w600)),
               CupertinoSwitch(modelValue: enabled, semanticLabel: 'Sound'),
             ],
           ),
-          Row(
-            mainAxisAlignment: .spaceBetween,
+          Wrap(
+            alignment: .spaceBetween,
+            crossAxisAlignment: .center,
             children: [
               const Text('Volume', style: .new(fontSize: 14)),
               Text('${volume.value.round()}%'),

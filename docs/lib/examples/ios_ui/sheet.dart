@@ -8,10 +8,8 @@ import 'start.dart' show IosStartExample;
 
 /// A half-height editor that expands with its list.
 @Preview(name: 'Trip sheet', group: 'iOS', size: .new(408, 604))
-Widget iosSheet() => const IosStartExample(
-  version: .ios26,
-  child: SizedBox.expand(child: _Trip()),
-);
+Widget iosSheet() =>
+    const IosStartExample(version: .ios26, fill: true, child: _Trip());
 
 void main() => runApp(iosSheet());
 

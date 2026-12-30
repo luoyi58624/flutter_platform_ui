@@ -1,4 +1,4 @@
-import 'package:core_widgets/cores.dart' show Div;
+import 'package:core_widgets/cores.dart' show Div, Scroll;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
@@ -11,7 +11,9 @@ Widget iosTabs() => const CupertinoApp(
   initialRoute: '/',
   home: CupertinoPageScaffold(
     navigationBar: CupertinoNavigationBar(middle: 'Day trips'),
-    child: Center(child: SizedBox(width: 360, child: _Trips())),
+    child: Center(
+      child: SizedBox(width: 360, child: Scroll.single(child: _Trips())),
+    ),
   ),
 );
 
@@ -42,7 +44,7 @@ class _Trips extends HookWidget {
           Row(
             mainAxisAlignment: .spaceBetween,
             children: [
-              const Div(child: 'Follow'),
+              const Flexible(child: Div(child: 'Follow')),
               CupertinoSwitch(
                 modelValue: follow,
                 semanticLabel: 'Follow outside',

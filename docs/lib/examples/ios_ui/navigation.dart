@@ -1,5 +1,5 @@
 import 'package:core_widgets/base_widgets.dart' show Scaffold;
-import 'package:core_widgets/cores.dart' show Div, Icon;
+import 'package:core_widgets/cores.dart' show Div, Icon, Scroll;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
@@ -21,6 +21,7 @@ class _NavigationExample extends HookWidget {
     final version = useState<CupertinoVersion?>(.ios26);
     return IosStartExample(
       version: version.value ?? .ios18,
+      fill: true,
       child: _Trips(version: version),
     );
   }
@@ -57,22 +58,24 @@ class _Trips extends HookWidget {
       body: Center(
         child: SizedBox(
           width: 264,
-          child: Column(
-            mainAxisSize: .min,
-            spacing: 18,
-            children: [
-              Div(
-                style: const .new(fontSize: 28, fontWeight: .w600),
-                child: place,
-              ),
-              CupertinoSegmentedControl<CupertinoVersion>(
-                modelValue: version,
-                items: const [
-                  .new(value: .ios18, child: 'iOS 18'),
-                  .new(value: .ios26, child: 'iOS 26'),
-                ],
-              ),
-            ],
+          child: Scroll.single(
+            child: Column(
+              mainAxisSize: .min,
+              spacing: 18,
+              children: [
+                Div(
+                  style: const .new(fontSize: 28, fontWeight: .w600),
+                  child: place,
+                ),
+                CupertinoSegmentedControl<CupertinoVersion>(
+                  modelValue: version,
+                  items: const [
+                    .new(value: .ios18, child: 'iOS 18'),
+                    .new(value: .ios26, child: 'iOS 26'),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

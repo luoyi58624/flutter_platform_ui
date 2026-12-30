@@ -1,4 +1,4 @@
-import 'package:core_widgets/cores.dart' show Div;
+import 'package:core_widgets/cores.dart' show Div, Scroll;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
@@ -9,7 +9,9 @@ import 'package:ios_ui/ios_ui.dart';
 Widget iosTimePicker() => const CupertinoApp(
   version: .ios26,
   initialRoute: '/',
-  home: CupertinoPageScaffold(child: Center(child: _Clocks())),
+  home: CupertinoPageScaffold(
+    child: Center(child: Scroll.single(child: _Clocks())),
+  ),
 );
 
 void main() => runApp(iosTimePicker());

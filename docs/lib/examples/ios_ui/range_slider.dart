@@ -1,4 +1,4 @@
-import 'package:core_widgets/cores.dart' show Div;
+import 'package:core_widgets/cores.dart' show Div, Scroll;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
@@ -11,7 +11,9 @@ Widget iosRangeSlider() => const CupertinoApp(
   initialRoute: '/',
   home: CupertinoPageScaffold(
     navigationBar: CupertinoNavigationBar(middle: 'Hours'),
-    child: Center(child: SizedBox(width: 360, child: _Hours())),
+    child: Center(
+      child: SizedBox(width: 360, child: Scroll.single(child: _Hours())),
+    ),
   ),
 );
 
@@ -48,7 +50,9 @@ class _Hours extends HookWidget {
           Row(
             mainAxisAlignment: .spaceBetween,
             children: [
-              const Div(style: .new(fontSize: 13), child: 'On release'),
+              const Flexible(
+                child: Div(style: .new(fontSize: 13), child: 'On release'),
+              ),
               CupertinoSwitch(modelValue: delayed, semanticLabel: 'On release'),
             ],
           ),
