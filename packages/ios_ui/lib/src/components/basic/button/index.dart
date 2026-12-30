@@ -7,6 +7,10 @@ import 'package:core_widgets/style.dart';
 
 import '../../../app/index.dart';
 import '../../skin/glass.dart';
+import '../../skin/index.dart';
+
+part 'ios18.dart';
+part 'ios26.dart';
 
 /// iOS 操作按钮。外观跟随 [CupertinoComponents]，交互、焦点和读屏由 [Button] 处理。
 class CupertinoButton extends StatefulWidget {
@@ -102,11 +106,15 @@ class _CupertinoButtonState extends State<CupertinoButton> with GlassSurface {
 
   @override
   Widget build(BuildContext context) {
-    final modern = CupertinoComponents.of(context).version == .ios26;
-    final glass = modern && !widget.disabled && !MediaQuery.highContrastOf(context);
+    final skin = ControlSkin.of(context);
+    final glass = !widget.disabled && skin.canUseGlass(context);
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) == true;
     final track = glass && !reduceMotion && widget.style?.gradient == null;
-    final surface = _surface(modern: modern, glass: glass, reduceMotion: reduceMotion, track: track);
+    final vars = Div.of(context);
+    final theme = vars.getVar<ButtonThemeData>(Tokens.button);
+    final surface = skin.liquid
+        ? _ios26(vars, theme, glass: glass, reduceMotion: reduceMotion, track: track)
+        : _ios18(vars, theme, reduceMotion: reduceMotion);
     return Button(
       onTap: widget.onTap,
       event: track ? _trackingEvent : widget.event,
@@ -121,17 +129,20 @@ class _CupertinoButtonState extends State<CupertinoButton> with GlassSurface {
   }
 
   /// 在品牌层解析尺寸和圆角，基础按钮直接使用这里交付的整份样式。
-  Style _surface({required bool modern, required bool glass, required bool reduceMotion, required bool track}) {
-    final vars = Div.of(context);
-    final theme = vars.getVar<ButtonThemeData>(Tokens.button);
+  Style _surface(
+    StyleContext vars,
+    ButtonThemeData? theme, {
+    required Color normalInk,
+    required FontWeight normalWeight,
+    required bool fillDisabled,
+  }) {
     final dark = vars.isDark;
     final style = widget.style;
     final filled = widget._filled;
     final accent = vars.primary;
-    final normalInk = modern ? vars.textColor : accent;
     final ink = style?.color ?? (filled ? vars.white : normalInk);
     final muted = Color(dark ? 0x61ebebf5 : 0x613c3c43);
-    final surface = Style(
+    return Style(
       minWidth: style?.width == null ? 44 : null,
       minHeight: style?.height == null ? theme?.heightFor(block: widget.block) : null,
       borderRadius: theme?.rounded == null ? null : .circular(theme!.rounded!),
@@ -139,7 +150,7 @@ class _CupertinoButtonState extends State<CupertinoButton> with GlassSurface {
       fontSize: theme?.fontSize,
       iconSize: theme?.iconSize,
       padding: widget.child is IconData ? const .all(8) : const .symmetric(horizontal: 16, vertical: 8),
-      fontWeight: filled ? .w600 : (modern ? .w500 : .w400),
+      fontWeight: filled ? .w600 : normalWeight,
       lineHeight: 22 / 17,
       textAlign: .center,
       userSelect: .none,
@@ -154,32 +165,8 @@ class _CupertinoButtonState extends State<CupertinoButton> with GlassSurface {
         color: muted,
         iconColor: muted,
         vars: {Tokens.currentColor: muted},
-        bgColor: filled || modern ? .new(dark ? 0x3d767680 : 0x1e767680) : null,
+        bgColor: fillDisabled ? .new(dark ? 0x3d767680 : 0x1e767680) : null,
       ),
     );
-    if (!modern) {
-      return surface.withTapFade(opacity: .4, duration: reduceMotion ? .zero : const .new(milliseconds: 180));
-    }
-
-    // 普通玻璃透出底层颜色，强调玻璃保留接近实色的色调，保证白色内容清晰。
-    final fill = filled ? accent : vars.cardColor;
-    final tint = filled ? .94 : (dark ? .56 : .46);
-    final background = glass ? fill.withValues(alpha: fill.a * tint) : fill;
-    final pressed = Color.alphaBlend(.new(dark ? 0x26ffffff : 0x18000000), style?.bgColor ?? background);
-    final capsule = style?.borderRadius == null && theme?.rounded == 999;
-    final filter = capsule ? glassFilter : GlassSurface.fallback;
-    final feedback = surface.copyWith(
-      bgColor: background,
-      backdropFilter: glass ? filter : null,
-      boxShadow: glass ? GlassSurface.reflections : null,
-      transition: track ? const <TransitionStyle>[.field(.gradient, .new(milliseconds: 150), Curves.easeOut)] : null,
-      onTap: Style(
-        bgColor: pressed,
-        gradient: track ? GlassSurface.glow(_light, dark: dark) : null,
-      ),
-    );
-    return reduceMotion
-        ? feedback
-        : feedback.withTapScale(scale: 1.04, duration: const .new(milliseconds: 175), curve: Curves.easeOutBack);
   }
 }

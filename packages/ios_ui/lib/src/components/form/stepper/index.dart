@@ -3,10 +3,16 @@ import 'dart:async';
 import 'package:core_widgets/base_widgets.dart' show FormModelValueMixin;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart' show Style;
 import 'package:core_widgets/widgets.dart' show ModelValue, ModelValueMixin;
 
-import '../../../app/index.dart';
 import '../../skin/glass.dart';
+import '../../skin/index.dart';
+
+part 'ios18.dart';
+part 'ios26.dart';
+
+typedef _StepperSkin = ({Style rail, Style pressed});
 
 /// 成对的减、加按钮。轻点或用键盘单步调整，长按连发，可在两侧之间滑动。
 class CupertinoStepper extends ModelValue<double> {
@@ -123,9 +129,9 @@ class _StepperState extends State<CupertinoStepper>
 
   @override
   Widget build(BuildContext context) {
-    final modern = CupertinoComponents.of(context).version == .ios26;
+    final skin = ControlSkin.of(context);
     final vars = Div.of(context);
-    final glass = modern && !MediaQuery.highContrastOf(context);
+    final appearance = skin.liquid ? _ios26(vars, glass: skin.canUseGlass(context)) : _ios18(vars);
     final ink = vars.textColor;
     Widget action(int direction) {
       final enabled = _can(direction);
@@ -159,14 +165,11 @@ class _StepperState extends State<CupertinoStepper>
               alignment: .center,
               iconSize: 19,
               iconColor: ink,
-              borderRadius: .circular(modern ? 22 : 9),
+              borderRadius: .circular(skin.fieldRadius),
               cursor: enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
               onDisabled: const .new(opacity: .32),
               onFocusVisible: .new(outline: .new(outlineColor: vars.primary, outlineWidth: 2, outlineOffset: -2)),
-              onTap: .new(
-                bgColor: ink.withValues(alpha: .1),
-                gradient: glass ? GlassSurface.glow(.topCenter, dark: vars.isDark) : null,
-              ),
+              onTap: appearance.pressed,
             ),
             child: direction < 0 ? _minus : _plus,
           ),
@@ -181,13 +184,7 @@ class _StepperState extends State<CupertinoStepper>
         allowMouseDrag: true,
         onPositionChanged: _track,
         child: Div(
-          style: .new(
-            padding: const .all(2),
-            borderRadius: .circular(modern ? 22 : 11),
-            bgColor: glass ? vars.cardColor.withValues(alpha: .72) : ink.withValues(alpha: .085),
-            backdropFilter: glass ? glassFilter : null,
-            boxShadow: glass ? GlassSurface.reflections : null,
-          ),
+          style: appearance.rail,
           child: Row(
             children: [
               action(-1),

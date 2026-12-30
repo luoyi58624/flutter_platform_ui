@@ -3,7 +3,7 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
-import '../../../app/index.dart';
+import '../../skin/index.dart';
 import '../../skin/thumb/index.dart';
 
 /// 水平单值滑块。轨道点击、拖动、键盘步进和读屏调节由基础 [Slider] 处理。
@@ -191,9 +191,9 @@ abstract final class _SliderSkin {
     Widget? track,
     double? trackHeight,
   }) {
-    final modern = CupertinoComponents.of(context).version == .ios26;
+    final skin = ControlSkin.of(context);
     final vars = Div.of(context);
-    final thumb = modern ? const Size(38, 24) : const Size.square(28);
+    final thumb = skin.thumbs.sliderThumb;
     final reduce = MediaQuery.maybeDisableAnimationsOf(context) == true;
     return (_, state) {
       final values = state.previewValues;
@@ -203,7 +203,7 @@ abstract final class _SliderSkin {
           onDisabled: .new(opacity: .42),
         ).merge(style),
         thumbSize: thumb.width,
-        trackHeight: trackHeight ?? (modern ? 6 : 4),
+        trackHeight: trackHeight ?? skin.trackThickness,
         settleDuration: reduce ? .zero : const .new(milliseconds: 120),
         rail:
             track ??
@@ -217,7 +217,7 @@ abstract final class _SliderSkin {
               ),
         thumbBuilder: (_, index) => Center(
           child: ControlThumb(
-            modern: modern,
+            skin: skin,
             pressed: state.isThumbPressed(index),
             progress: min == max ? 0 : (values[index] - min) / (max - min),
             focused: state.isThumbFocused(index),

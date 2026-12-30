@@ -5,8 +5,8 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
-import '../../../app/index.dart';
 import '../../feedback/activity_indicator/index.dart';
+import '../../skin/index.dart';
 import '../../skin/thumb/index.dart';
 
 /// 双态开关。轻点、横拖、空格键和读屏激活均使用基础 [Switch] 的提交逻辑。
@@ -64,9 +64,9 @@ class _SwitchState extends State<CupertinoSwitch> {
 
   @override
   Widget build(BuildContext context) {
-    final modern = CupertinoComponents.of(context).version == .ios26;
-    final track = modern ? const Size(64, 28) : const Size(51, 31);
-    final thumb = modern ? const Size(38, 24) : const Size.square(27);
+    final skin = ControlSkin.of(context);
+    final track = skin.thumbs.switchTrack;
+    final thumb = skin.thumbs.switchThumb;
     const inset = 2.0;
     final theme = Div.of(context);
     final on = widget.activeColor ?? Color(theme.isDark ? 0xff30d158 : 0xff34c759);
@@ -100,7 +100,7 @@ class _SwitchState extends State<CupertinoSwitch> {
             duration: reduce || preview != null ? .zero : const .new(milliseconds: 200),
             curve: Curves.easeOutCubic,
             child: ControlThumb(
-              modern: modern,
+              skin: skin,
               pressed: pressed || preview != null,
               progress: preview ?? (selected ? 1 : 0),
               size: thumb,
