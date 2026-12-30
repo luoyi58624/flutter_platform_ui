@@ -3,8 +3,11 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
-import '../../../app/index.dart';
+import '../../skin/index.dart';
 import '../../skin/selection/index.dart';
+
+part 'ios18.dart';
+part 'ios26.dart';
 
 /// 一组互斥的短选项。方向键只移动焦点，空格、回车或点击确认选择。
 /// 按住后可在分段间滑选，默认移出后也继续跟随，抬起时才提交最终选项。
@@ -53,18 +56,20 @@ class CupertinoSegmentedControl<T extends Object> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final modern = CupertinoComponents.of(context).version == .ios26;
+    final skin = ControlSkin.of(context);
     final vars = Div.of(context);
     final dark = vars.isDark;
-    final motion = modern && MediaQuery.maybeDisableAnimationsOf(context) != true;
+    final appearance = skin.liquid ? _ios26 : _ios18;
+    final transition = skin.selectionTransition(context);
+    final pressed = appearance.pressed(animated: transition != null);
     return Div(
       style: Style(
-        padding: .all(modern ? 3 : 2),
-        borderRadius: .circular(modern ? 999 : 9),
+        padding: .all(appearance.inset),
+        borderRadius: .circular(appearance.radius),
         bgColor: .new(dark ? 0xff2c2c2e : 0xffefeff0),
       ).merge(style),
       child: GlassSelection(
-        modern: modern,
+        skin: skin,
         followFinger: followFinger,
         child: ButtonGroup<T>.single(
           items: items,
@@ -77,23 +82,23 @@ class CupertinoSegmentedControl<T extends Object> extends StatelessWidget {
           inheritTheme: false,
           itemBuilder: (_, _, row) => GlassSelection.item(row),
           itemStyleBuilder: (_, item) => .new(
-            minHeight: modern ? 30 : 28,
+            minHeight: appearance.minHeight,
             alignment: .center,
             widthFactor: 1,
             heightFactor: 1,
             userSelect: .none,
             padding: const .symmetric(horizontal: 8, vertical: 4),
-            borderRadius: .circular(modern ? 999 : 7),
+            borderRadius: .circular(appearance.itemRadius),
             fontSize: 13,
             fontWeight: item.selected ? .w600 : .w500,
             color: vars.textColor,
             iconColor: vars.textColor,
             iconSize: 16,
             cursor: item.disabled ? SystemMouseCursors.basic : SystemMouseCursors.click,
-            onTap: .new(transform: motion ? .scale(1.055) : null, opacity: modern ? 1 : .7),
+            onTap: pressed,
             onDisabled: const .new(opacity: .38),
             onFocusVisible: .new(outline: .new(outlineColor: vars.primary, outlineWidth: 2)),
-            transition: motion ? const [.field(.transform, .new(milliseconds: 155), Curves.easeOutBack)] : null,
+            transition: transition,
           ),
         ),
       ),

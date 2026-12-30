@@ -3,8 +3,11 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
-import '../../../app/index.dart';
+import '../../skin/index.dart';
 import '../../skin/selection/index.dart';
+
+part 'ios18.dart';
+part 'ios26.dart';
 
 /// 页内标签与正文。复用 [Tabs] 的焦点、读屏、滚动定位及按需保活，不建立新的导航栈。
 ///
@@ -61,15 +64,17 @@ class CupertinoTabs<T extends Object> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final vars = Div.of(context);
-    final modern = CupertinoComponents.of(context).version == .ios26;
-    final motion = modern && MediaQuery.maybeDisableAnimationsOf(context) != true;
+    final skin = ControlSkin.of(context);
+    final appearance = skin.liquid ? _ios26 : _ios18;
+    final transition = skin.selectionTransition(context);
+    final pressed = appearance.pressed(animated: transition != null);
     final minimum = minTabWidth * (MediaQuery.textScalerOf(context).scale(14) / 14).clamp(1.0, double.infinity);
-    final inset = modern ? 4.0 : 2.0;
+    final inset = appearance.inset;
     final color = vars.textColor;
     final selected = Color(vars.isDark ? 0xff636366 : 0xffffffff);
     final rail = Style(
       padding: .all(inset),
-      borderRadius: .circular(modern ? 999 : 10),
+      borderRadius: .circular(appearance.radius),
       bgColor: .new(vars.isDark ? 0xff2c2c2e : 0xffefeff0),
     );
     return Div(
@@ -87,11 +92,11 @@ class CupertinoTabs<T extends Object> extends StatelessWidget {
             keepAlive: keepAlive,
             contentStyle: contentStyle,
             minTabWidth: minimum,
-            minTabHeight: modern ? 36 : 32,
+            minTabHeight: appearance.minHeight,
             equalWidth: fixed,
             tabStyleBuilder: (_, tab) => .new(
               padding: const .symmetric(horizontal: 8, vertical: 6),
-              borderRadius: .circular(modern ? 999 : 8),
+              borderRadius: .circular(appearance.itemRadius),
               color: color,
               iconColor: color,
               iconSize: 17,
@@ -101,17 +106,17 @@ class CupertinoTabs<T extends Object> extends StatelessWidget {
               fontWeight: tab.selected ? .w600 : .w500,
               bgColor: !fixed && tab.selected ? selected : null,
               cursor: tab.disabled ? SystemMouseCursors.basic : SystemMouseCursors.click,
-              onTap: .new(opacity: modern ? 1 : .65, transform: motion ? .scale(1.04) : null),
+              onTap: pressed,
               onDisabled: const .new(opacity: .36),
               onFocusVisible: .new(outline: .new(outlineColor: vars.primary, outlineWidth: 2, outlineOffset: -2)),
-              transition: motion ? const [.field(.transform, .new(milliseconds: 155), Curves.easeOutBack)] : null,
+              transition: transition,
             ),
             tabBuilder: fixed ? (_, _, row) => GlassSelection.item(row) : null,
             stripBuilder: (_, strip) => tabs.isEmpty
                 ? const SizedBox.shrink()
                 : Div(
                     style: rail,
-                    child: fixed ? GlassSelection(modern: modern, followFinger: followFinger, child: strip) : strip,
+                    child: fixed ? GlassSelection(skin: skin, followFinger: followFinger, child: strip) : strip,
                   ),
           );
         },

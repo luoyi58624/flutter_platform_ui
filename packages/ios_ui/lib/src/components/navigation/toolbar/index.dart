@@ -7,7 +7,11 @@ import 'package:core_widgets/style.dart';
 import '../../../app/index.dart';
 import '../../../menus/menu/index.dart';
 import '../../skin/glass.dart';
+import '../../skin/index.dart';
 import '../../skin/selection/index.dart';
+
+part 'ios18.dart';
+part 'ios26.dart';
 
 /// 工具栏命令。窄屏收纳到更多菜单时，图标与名称都会保留。
 @immutable
@@ -81,6 +85,8 @@ class CupertinoToolbar extends StatefulWidget {
   State<CupertinoToolbar> createState() => _ToolbarState();
 }
 
+typedef _ToolbarSkin = ({Style background, Color Function(StyleContext vars) normal});
+
 class _ToolbarState extends State<CupertinoToolbar> {
   final _more = GlobalKey<PopupState>();
   static const _ellipsis = Icon.svg(
@@ -90,9 +96,7 @@ class _ToolbarState extends State<CupertinoToolbar> {
 
   @override
   Widget build(BuildContext context) {
-    final modern = CupertinoComponents.of(context).version == .ios26;
-    final vars = Div.of(context);
-    final high = MediaQuery.highContrastOf(context);
+    final skin = ControlSkin.of(context);
     final commands = <CupertinoToolbarItem>[];
     final groupIds = <int>[];
     var separate = false;
@@ -106,23 +110,16 @@ class _ToolbarState extends State<CupertinoToolbar> {
       separate = false;
     }
     if (commands.isEmpty) return const SizedBox.shrink();
+    final appearance = skin.liquid ? _ios26 : _ios18(Div.of(context));
     return Div(
-      style: Style(
-        bgColor: modern
-            ? null
-            : high
-            ? vars.bgColor
-            : vars.bgColor.withValues(alpha: .9),
-        backdropFilter: modern || high ? null : GlassSurface.fallback,
-        border: modern
-            ? null
-            : .only(borderTop: .new(borderWidth: .5, borderColor: CupertinoColors.separator.resolveFrom(context))),
-      ).merge(widget.style),
+      style: appearance.background.merge(widget.style),
       child: Padding(
         padding: widget.padding,
         child: LayoutBuilder(
           builder: (context, constraints) {
             // 先保证每项至少 44 点、每组边缘 8 点及组间留白。宽度不够就收纳，不合并滑选区域。
+            // 先合并调用方的局部样式，再从栏内读取操作颜色。
+            final normal = appearance.normal(Div.of(context));
             final width = constraints.maxWidth;
             final slots = width.isFinite ? math.max(1, ((width - 8) / widget.itemExtent).floor()) : commands.length;
             var visible = slots >= commands.length ? commands.length : slots - 1;
@@ -135,7 +132,7 @@ class _ToolbarState extends State<CupertinoToolbar> {
             final groups = <List<Widget>>[];
             for (var i = 0; i < visible; i++) {
               if (groupIds[i] == groups.length) groups.add([]);
-              groups.last.add(_action(context, commands[i], modern));
+              groups.last.add(_action(context, commands[i], normal));
             }
             final overflow = visible < commands.length;
             if (overflow) {
@@ -159,7 +156,7 @@ class _ToolbarState extends State<CupertinoToolbar> {
                   child: _action(
                     context,
                     .new(label: widget.moreLabel, icon: _ellipsis, onPressed: () => _more.currentState?.toggle()),
-                    modern,
+                    normal,
                     more: true,
                   ),
                 ),
@@ -176,7 +173,7 @@ class _ToolbarState extends State<CupertinoToolbar> {
                 for (final actions in groups)
                   SizedBox(
                     width: math.min(width, actions.length * extent + 8),
-                    child: _ToolsGroup(modern: modern, followFinger: widget.followFinger, children: actions),
+                    child: _ToolsGroup(skin: skin, followFinger: widget.followFinger, children: actions),
                   ),
               ],
             );
@@ -187,14 +184,14 @@ class _ToolbarState extends State<CupertinoToolbar> {
   }
 
   /// 只让强调色表示持续状态。底板交给 GlassSelection 跟随指针，多个切换项不会争抢同一块底板。
-  Widget _action(BuildContext context, CupertinoToolbarItem item, bool modern, {bool more = false}) {
+  Widget _action(BuildContext context, CupertinoToolbarItem item, Color normal, {bool more = false}) {
     final vars = Div.of(context);
     final enabled = item.onPressed != null;
     final tint = item.isDestructiveAction
         ? CupertinoColors.systemRed.resolveFrom(context)
-        : item.selected || !modern
+        : item.selected
         ? vars.primary
-        : vars.textColor;
+        : normal;
     return GlassSelection.item(
       Div(
         disabled: !enabled,
@@ -242,8 +239,9 @@ class _ToolbarState extends State<CupertinoToolbar> {
 
 /// 每个独立工具组使用自己的材质和滑选区域，越界也不能把指针交给另一组。
 class _ToolsGroup extends StatefulWidget {
-  const _ToolsGroup({required this.modern, required this.followFinger, required this.children});
-  final bool modern, followFinger;
+  const _ToolsGroup({required this.skin, required this.followFinger, required this.children});
+  final ControlSkin skin;
+  final bool followFinger;
   final List<Widget> children;
 
   @override
@@ -252,25 +250,14 @@ class _ToolsGroup extends StatefulWidget {
 
 class _ToolsGroupState extends State<_ToolsGroup> with GlassSurface {
   @override
-  bool get needsLens => widget.modern;
+  bool get needsLens => widget.skin.liquid;
 
   @override
   Widget build(BuildContext context) {
-    final vars = Div.of(context);
-    final glass = widget.modern && !MediaQuery.highContrastOf(context);
-    final surface = CupertinoTheme.of(context).barBackgroundColor ?? vars.cardColor;
     return Div(
-      style: widget.modern
-          ? .new(
-              padding: const .all(4),
-              borderRadius: .circular(999),
-              bgColor: glass ? surface.withValues(alpha: .68) : surface,
-              backdropFilter: glass ? glassFilter : null,
-              boxShadow: glass ? GlassSurface.reflections : null,
-            )
-          : null,
+      style: widget.skin.liquid ? _capsule(context) : null,
       child: GlassSelection(
-        modern: widget.modern,
+        skin: widget.skin,
         tabs: true,
         followFinger: widget.followFinger,
         child: Row(children: [for (final item in widget.children) Expanded(child: item)]),

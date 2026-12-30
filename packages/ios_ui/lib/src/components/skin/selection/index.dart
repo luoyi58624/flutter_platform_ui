@@ -5,19 +5,48 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
 import '../glass.dart';
+import '../index.dart';
+
+part 'ios18.dart';
+part 'ios26.dart';
+
+/// 分段与页内标签共用尺寸协议。具体数值由各自的版本文件提供。
+typedef StripSkin = ({
+  double inset,
+  double radius,
+  double itemRadius,
+  double minHeight,
+  double pressedOpacity,
+  double? pressedScale,
+});
+
+/// 同一栏的所有项复用按压样式；减少动态效果时不缩放。
+extension StripFeedback on StripSkin {
+  Style pressed({required bool animated}) {
+    final scale = pressedScale;
+    return .new(opacity: pressedOpacity, transform: animated && scale != null ? .scale(scale) : null);
+  }
+}
+
+/// 只在液态玻璃外观且允许动画时启用标签缩放过渡。
+extension SelectionMotion on ControlSkin {
+  List<TransitionStyle>? selectionTransition(BuildContext context) =>
+      liquid && MediaQuery.maybeDisableAnimationsOf(context) != true ? _liftTransition : null;
+}
 
 /// 分段控件和标签栏共用一块移动的选中底板。只负责绘制，命中与提交仍由 TouchAction 处理。
 class GlassSelection extends StatefulWidget {
   const GlassSelection({
     super.key,
-    required this.modern,
+    required this.skin,
     required this.child,
     required this.followFinger,
     this.tabs = false,
     this.onHoldChanged,
   });
 
-  final bool modern, tabs;
+  final ControlSkin skin;
+  final bool tabs;
 
   /// 单排跟随独立于底板外观；工具栏的每一组有自己的跟随范围。
   final bool followFinger;
@@ -64,6 +93,7 @@ class _CellState extends State<_Cell> {
   }
 }
 
+typedef _Indicator = ({Rect rect, Style style});
 typedef _Plate = ({Rect rect, bool pressed, bool dragging, Alignment light});
 
 class _SelectionState extends State<GlassSelection> with GlassSurface {
@@ -79,7 +109,7 @@ class _SelectionState extends State<GlassSelection> with GlassSurface {
   bool _queued = false;
 
   @override
-  bool get needsLens => widget.modern;
+  bool get needsLens => widget.skin.liquid;
 
   @override
   Filter get glassBackdrop => const .new(blur: 1.5, saturate: 1.4);
@@ -146,8 +176,7 @@ class _SelectionState extends State<GlassSelection> with GlassSurface {
     }
     final overflow = position.dx - x;
     final dx = overflow * 9 / (overflow.abs() + 64);
-    final dy = (position.dy - rect.center.dy).clamp(-rect.height / 2, rect.height / 2);
-    return rect.shift(.new(dx, widget.modern ? dy * .18 : 0));
+    return rect.shift(.new(dx, widget.skin.liquid ? _drift(position, rect) : 0));
   }
 
   /// 跟随模式允许指针离开整栏，但是否可以提交仍由 TouchActionScope 校验。
@@ -213,7 +242,7 @@ class _SelectionState extends State<GlassSelection> with GlassSurface {
                   if (plate == null) return const SizedBox.shrink();
                   final target = plate.rect;
                   return TweenAnimationBuilder<double>(
-                    tween: .new(begin: 0, end: plate.pressed && widget.modern ? 1.0 : 0.0),
+                    tween: .new(begin: 0, end: plate.pressed && widget.skin.liquid ? 1.0 : 0.0),
                     duration: reduce ? .zero : .new(milliseconds: plate.pressed ? 140 : 220),
                     curve: plate.pressed ? Curves.easeOutBack : Curves.easeOutCubic,
                     builder: (_, lift, _) {
@@ -245,7 +274,10 @@ class _SelectionState extends State<GlassSelection> with GlassSurface {
     );
   }
 
-  /// 只拉伸透明底板，不改变文字或热区。吸附时的拉伸随抬升量衰减，首帧不能移动中心。
+  List<BoxShadow>? get _restingShadow =>
+      widget.tabs ? null : const [.new(color: .new(0x20000000), blurRadius: 3, offset: .new(0, 1))];
+
+  /// 在同一坐标系内记录最近绘制位置；两套材质共享命中、拖动和松手吸附。
   Widget _indicator(
     _Plate plate,
     Rect rect,
@@ -256,34 +288,15 @@ class _SelectionState extends State<GlassSelection> with GlassSurface {
     required bool contrast,
   }) {
     _lastDrawn = rect;
-    final glass = lift > .01 && !contrast;
-    final scale = reduce ? 0.0 : lift;
-    final lag = (plate.rect.center.dx - rect.center.dx).clamp(-32.0, 32.0) * (1 - scale.clamp(0, 1));
-    final shape = Rect.fromLTRB(
-      rect.left - (4 - math.min(0.0, lag * .3)) * scale,
-      rect.top - 4 * scale,
-      rect.right + (4 + math.max(0.0, lag * .3)) * scale,
-      rect.bottom + 4 * scale,
-    );
-    final tint = Color(dark ? 0x18ffffff : 0x28ffffff);
+    final frame = widget.skin.liquid
+        ? _ios26(plate, rect, rest, lift, dark: dark, reduce: reduce, contrast: contrast)
+        : _ios18(rect, rest);
     return Stack(
       clipBehavior: .none,
       children: [
         Positioned.fromRect(
-          rect: shape,
-          child: Div(
-            style: .new(
-              borderRadius: .circular(widget.modern ? 999 : 7),
-              bgColor: glass ? Color.lerp(rest, tint, lift.clamp(0, 1)) : rest,
-              backdropFilter: glass ? glassFilter : null,
-              gradient: glass ? GlassSurface.glow(plate.light, dark: dark, lift: lift) : null,
-              boxShadow: glass
-                  ? GlassSurface.reflections
-                  : widget.tabs
-                  ? null
-                  : const [.new(color: .new(0x20000000), blurRadius: 3, offset: .new(0, 1))],
-            ),
-          ),
+          rect: frame.rect,
+          child: Div(style: frame.style),
         ),
       ],
     );
