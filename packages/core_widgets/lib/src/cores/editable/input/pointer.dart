@@ -37,6 +37,7 @@ extension _Pointer on EditableState {
       longPressDelay: defaultTargetPlatform == TargetPlatform.iOS
           ? const Duration(milliseconds: 500)
           : touchLongPressDelay,
+      longPressAutoScrollThreshold: _autoScrollDistance ?? SelectionSessionPolicy.defaultLongPressAutoScrollThreshold,
       clearOnTapOutside: false,
       clearOnEsc: false,
       longPressHaptics: !desktop,
@@ -64,6 +65,7 @@ extension _Pointer on EditableState {
       case SelectionActivation.caret:
         _takeSelectionOwnership();
         _requestKeyboard(requireCaret: true);
+        _scheduleReveal();
       case SelectionActivation.caretDrag:
       case SelectionActivation.range:
       case SelectionActivation.contextMenu:

@@ -110,7 +110,7 @@
 | `requestEditorFocus()`、`finishEditingOnBlur()`、`didChangeFocus(bool)` | 请求已有焦点而不改选区；失焦收尾默认确认组字；之后通知编辑焦点变化，卸载时不发 |
 | `defaultCaretStyle`、`defaultInputConfiguration`、`didPerformAction` | 宿主提供默认光标和键盘配置；动作钩子位于 `onAction` 之后、焦点切换之前 |
 | `imeWindow()`、`documentAtomic` | 前者返回平台同步的全文范围，要容纳活动端与候选，边界不能切断字素。后者默认 `!readOnly`，决定外层文档选区是否将本组件视作原子位置 |
-| `verticalAutoScrollBeltExtent`、`horizontalAutoScrollBeltExtent` | 触发拖选自动滚动的纵横感应带。纵向默认按设备决定，0 表示越界才滚动 |
+| `verticalAutoScrollBeltExtent`、`horizontalAutoScrollBeltExtent` | 拖选自动滚动的纵横感应带。桌面端默认 0（越界才滚动），移动端单行输入框默认 20 个逻辑像素，多行沿用文档选区默认值 |
 | `growLineForSpans`、`markSpansChanged()` | 默认不随高亮字号增加行距。颜色或格式变化、正文不变时显式使已排版行重新装配 |
 | `revealObscuredText` | 子类的临时明文绘制开关，默认 false，不移除输入法、剪贴板和语义遮蔽。松手、失焦、窗口失活应立即恢复 |
 | `resolveContentPadding`、`buildEditable`、`buildContent`、`buildDiv` | 依次处理附件占用的内边距、正文、正文和附件组合、承载焦点与语义的根。普通布局优先用 `contentBuilder` |

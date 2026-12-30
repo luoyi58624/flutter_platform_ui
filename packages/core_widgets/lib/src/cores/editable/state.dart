@@ -61,13 +61,17 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
   @protected
   TextInputConfiguration? get inputConfiguration => widget.inputConfiguration;
 
-  /// 纵向拖选的自动滚动感应带。默认沿用文档选区按设备区分的距离，覆写为 0 时仅越界起滚。
-  @protected
-  double? get verticalAutoScrollBeltExtent => null;
+  /// 边缘感应带和长按后的激活距离。桌面仅越界起滚，移动端多行沿用文档选区的各项默认值。
+  double? get _autoScrollDistance => defaultTargetPlatform.isDesktop ? 0 : (_buffer.singleLine ? 20 : null);
 
-  /// 横向拖动自动滚动感应带。
+  /// 纵向拖选的自动滚动感应带，null 表示沿用文档选区的指针配置。
   @protected
-  double get horizontalAutoScrollBeltExtent => SelectionAutoScrollConfig.defaultHorizontalBeltExtent;
+  double? get verticalAutoScrollBeltExtent => _autoScrollDistance;
+
+  /// 横向拖选的自动滚动感应带，移动端单行输入框为 20 个逻辑像素。
+  @protected
+  double get horizontalAutoScrollBeltExtent =>
+      _autoScrollDistance ?? SelectionAutoScrollConfig.defaultHorizontalBeltExtent;
 
   /// 是否允许用户交互选择文字。
   @protected
@@ -757,7 +761,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
     }
     _restartBlink();
     _ime.sync();
-    if (_focused && !_selectionSession.isSelectionDragActive && (textChanged || selectionChanged)) _scheduleReveal();
+    if (_focused && (textChanged || selectionChanged)) _scheduleReveal();
     _scheduleGeometry();
     // 调整方向或亲和性没有产生新范围，失焦也不会主动移交原选区。
     if (selection.start != previousSelection?.start || selection.end != previousSelection?.end) {
@@ -937,8 +941,8 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
     _revealScheduled = true;
     SchedulerBinding.instance.addPostFrameCallback((_) {
       _revealScheduled = false;
-      // 长按和拖选期间由触点控制视口，保持放大镜与手指对齐。
-      if (mounted && _active && _focused && !_selectionSession.isSelectionDragActive) revealCaret();
+      // 从按下到拖选结束由指针控制视口。提前显露贴边光标会移动正文，取消尚未起拖的选区。
+      if (mounted && _active && _focused && _selectionSession.activePointerKind == null) revealCaret();
     });
     SchedulerBinding.instance.ensureVisualUpdate();
   }
@@ -1348,8 +1352,9 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
             showMagnifier: enabledMagnifier,
             showToolbar: enabledSelectionToolbar,
             contextMenuEnabled: enabledContextMenu,
-            verticalAutoScrollBeltExtent: verticalAutoScrollBeltExtent,
-            horizontalAutoScrollBeltExtent: horizontalAutoScrollBeltExtent,
+            longPressAutoScrollThreshold: policy.longPressAutoScrollThreshold,
+            touchAutoScroll: policy.touchAutoScroll,
+            mouseAutoScroll: policy.mouseAutoScroll,
             child: editorRoot,
           )
         : SelectionHost(
