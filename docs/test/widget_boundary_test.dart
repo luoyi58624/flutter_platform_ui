@@ -108,7 +108,7 @@ void main() {
         // Style 自动生成的 copyWith/merge 处理空值，并不选择字族。
         if (path.endsWith('/styles/style/style.g.dart')) continue;
         code = code.replaceAll(forwarded, '');
-      } else if (path.endsWith('/win_ui/lib/src/controls/text_format.dart')) {
+      } else if (path.endsWith('/win_ui/lib/src/components/form/text_format/index.dart')) {
         // 富文本只传递调用方在对话框中选定的值。
         code = code.replaceFirst('fontFamily: family,', '');
       }

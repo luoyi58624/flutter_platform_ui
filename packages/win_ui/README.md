@@ -2,6 +2,8 @@
 
 以同一套公开控件切换 Windows 10 平面风格和 Windows 7 Aero 风格。**这是外观预设，不是系统检测，也不意味着 Flutter 支持在 Windows 7 上运行。**
 
+源码按组件分目录。例如 [按钮](lib/src/components/basic/button/index.dart)的参数、交互和高对比度处理共用，Aero 外观在 [win7.dart](lib/src/components/basic/button/win7.dart)，桌面与 Fluent 外观在 [win10.dart](lib/src/components/basic/button/win10.dart)。只差圆角或像素对齐的控件共用 [skin](lib/src/components/skin/index.dart)，相同的实现不复制。应用只导入 `package:win_ui/win_ui.dart`。
+
 想直接上手：运行[桌面示例](example/README.md)，双击 **Windows 控件**，按 Ctrl+F 搜索中文标题或 `Win*` 类型名。目录中的示例各自开窗，能并排对照经典、设置和 Aero 样式。
 
 在应用入口安装一次 `WinComponents`。把 `ComponentProvider` 放在 `WidgetsApp.builder` 里、Navigator 上方，页面、菜单和弹窗就能读取同一套预设。

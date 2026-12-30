@@ -1,0 +1,168 @@
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
+
+import '../menus/menu/index.dart' show WinSelectionStyle;
+
+part 'win7.dart';
+part 'win10.dart';
+
+/// 只关闭框内直接子视口的浮动条；滚动行中的编辑器仍按自己的样式工作。
+class FrameScope extends InheritedWidget {
+  const FrameScope({super.key, required this.owner, required this.outer, required super.child});
+  final BuildContext owner;
+  final ScrollState? outer;
+
+  /// 识别框内的首层视口。固定装饰中的列表或 SDK Scrollable 也会送达 depth 0 的通知。
+  static ScrollState? source(BuildContext owner, ScrollMetricsNotification n) {
+    final context = n.context;
+    if (n.depth != 0 || !context.mounted) return null;
+    final scope = context.getInheritedWidgetOfExactType<FrameScope>();
+    if (scope == null || scope.owner != owner) return null;
+    final state = Scroll.maybeOf(context);
+    if (state == null || !state.mounted || state == scope.outer || Scroll.maybeOf(state.context) != scope.outer) {
+      return null;
+    }
+    if (context.findAncestorStateOfType<ScrollableState>() !=
+        state.context.findAncestorStateOfType<ScrollableState>()) {
+      return null;
+    }
+    return state;
+  }
+
+  static bool hosts(BuildContext context) {
+    final scope = context.dependOnInheritedWidgetOfExactType<FrameScope>();
+    if (scope == null) return false;
+    // 单轴预设由视口内的 Builder 调用，判断父层时须从 Scroll 自身向外找。
+    final host = context.widget is Builder ? Scroll.maybeOf(context)?.context : null;
+    return scope.outer == Scroll.maybeOf(host ?? context);
+  }
+
+  @override
+  bool updateShouldNotify(FrameScope oldWidget) => outer != oldWidget.outer;
+}
+
+/// 局部启用 Windows 10 应用样式，例如“设置”中的 32 像素表单和 20 像素勾选框。
+/// 亮度、强调色和事件仍由外层 [WinComponents] 提供。移出该区域即恢复紧凑桌面控件。
+class WinFluent extends InheritedTheme {
+  const WinFluent({super.key, required super.child, this.enabled = true});
+
+  /// 在现代页面的嵌入式工具栏内可显式恢复经典布局。
+  final bool enabled;
+
+  static bool of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<WinFluent>()?.enabled ?? false;
+
+  @override
+  Widget wrap(BuildContext context, Widget child) => WinFluent(enabled: enabled, child: child);
+
+  @override
+  bool updateShouldNotify(WinFluent oldWidget) => oldWidget.enabled != enabled;
+}
+
+/// Built-in calendar, picker and dialog labels. Explicit widget labels take priority.
+enum WinLabels {
+  chinese,
+  english;
+
+  /// Monday first. Calendar views rotate these for the requested start of week.
+  List<String> get weekdays => this == english
+      ? const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+      : const ['一', '二', '三', '四', '五', '六', '日'];
+
+  /// Short label for the month grid.
+  String month(int number) => this == english
+      ? const ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][number - 1]
+      : '$number 月';
+
+  /// Full date for the active cell and accessibility announcements.
+  String date(DateTime value) => this == english
+      ? '${month(value.month)} ${value.day}, ${value.year}'
+      : '${value.year}年${value.month}月${value.day}日';
+}
+
+/// 在应用入口通过 [ComponentProvider] 安装的 Windows 预设，默认使用 Windows 10 桌面样式。
+@immutable
+class WinComponents extends Components {
+  const WinComponents({
+    this.win7 = false,
+    this.accent,
+    this.accentTitleBar = false,
+    this.caretStyle,
+    this.labels = .chinese,
+  });
+
+  /// Labels for the calendar, picker panels and dialog actions in this subtree.
+  final WinLabels labels;
+
+  /// Win32 直角边线和相邻色块。四边按视图的物理像素取整，线宽 1 即一个物理像素。
+  /// 不移动文字或命中区域，适合工具栏、表头和分隔线；圆角、斜线不要关闭抗锯齿。
+  static const nativeLines = StyleOptions(snapDecoration: true, physicalPixels: true, isAntiAlias: false);
+
+  /// 与经典输入框共用的单像素外框。内容、命中区域跟随左上角一起吸附，
+  /// 适合在只读视图和编辑控件之间切换；只对齐装饰、不移动内容时使用 [nativeLines]。
+  static const nativeEdges = StyleOptions(pixelSnap: true, physicalPixels: true);
+
+  /// 使用 Aero 表面、经典菜单图标栏和圆角控件。
+  final bool win7;
+
+  /// 可选的个性化强调色，未设置时仍按亮度与版本选择预设。
+  final Color? accent;
+
+  /// 激活的窗口是否在标题栏使用强调色。非活动窗口保持中性以标识前后关系。
+  final bool accentTitleBar;
+
+  /// 当前作用域内的插入光标预设。单个文本框指定的颜色、宽度或闪烁配置优先。
+  final CaretStyle? caretStyle;
+
+  /// 桌面偏好包含大量与外观无关的开关。等值预设不必让所有依赖控件重建。
+  /// 子类可增加自己的预设，不能只比较这里的字段，否则会吞掉子类的变化。
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      runtimeType == WinComponents &&
+          other is WinComponents &&
+          other.runtimeType == WinComponents &&
+          labels == other.labels &&
+          win7 == other.win7 &&
+          accent == other.accent &&
+          accentTitleBar == other.accentTitleBar &&
+          caretStyle == other.caretStyle;
+
+  @override
+  int get hashCode => Object.hash(runtimeType, win7, accent, accentTitleBar, caretStyle, labels);
+
+  /// 右键编辑命令使用桌面面板。触摸菜单、选区手柄与放大镜仍由选区宿主决定。
+  @override
+  SelectionStyle get selectionStyle => const WinSelectionStyle();
+
+  /// 经典列表使用独立的滚动框；普通滚动区域仍保留浮动条，不遮挡固定列。
+  @override
+  ScrollbarBuilder get scrollbarBuilder =>
+      (context) => FrameScope.hosts(context)
+      ? const NoScrollbar()
+      : WinFluent.of(context)
+      ? const DesktopScrollbar(radius: 0, crossAxisMargin: 2, thickness: 2, activeThickness: 8)
+      : const DesktopScrollbar(radius: 0, crossAxisMargin: 1, thickness: 7, activeThickness: 10);
+
+  @override
+  Style get style => super.style.merge(win7 ? _win7 : _win10);
+
+  Style _palette({required double font, required Color primary, Style? selection}) => Style(
+    fontSize: font,
+    onSelection: selection,
+    vars: {
+      Tokens.bgColor: const Color(0xfff0f0f0),
+      Tokens.cardColor: const Color(0xffffffff),
+      Tokens.textColor: const Color(0xff161616),
+      ThemeType.primary: accent ?? primary,
+    },
+    onDark: Style(
+      vars: {
+        Tokens.bgColor: const Color(0xff202020),
+        Tokens.cardColor: const Color(0xff2b2b2b),
+        Tokens.textColor: const Color(0xfff5f5f5),
+        ThemeType.primary: accent ?? const Color(0xff60cdff),
+      },
+    ),
+  );
+}

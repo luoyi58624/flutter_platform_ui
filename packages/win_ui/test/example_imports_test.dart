@@ -7,7 +7,7 @@ void main() {
     final show = RegExp(r'\bshow\s+([^;]+);');
     final name = RegExp(r'\bWin[A-Z]\w+\b');
     final exported = <String>{};
-    for (final path in ['lib/win_ui.dart', 'lib/src/controls/index.dart', 'lib/src/menus/index.dart']) {
+    for (final path in ['lib/win_ui.dart', 'lib/src/components/index.dart', 'lib/src/menus/index.dart']) {
       final source = File(path).readAsStringSync().replaceAll(RegExp(r'//[^\n]*'), '');
       for (final list in show.allMatches(source)) {
         exported.addAll(name.allMatches(list[1]!).map((m) => m[0]!));
