@@ -299,6 +299,11 @@ export const ios: Section[] = [
         keywords: 'CupertinoSheetRoute CupertinoSheetDetent 半屏 弹窗 下拉 关闭 detents',
       },
       {
+        text: 'CupertinoApp 应用与页面栈', link: '/ios_ui/app',
+        description: '在不同标签下保留独立历史，试用边缘滑动返回、重选和明暗切换。',
+        keywords: 'CupertinoPageScaffold CupertinoTheme CupertinoColors CupertinoPageRoute CupertinoTabController CupertinoTabScaffold CupertinoTabView 侧滑 返回 路由',
+      },
+      {
         text: 'CupertinoActionSheet 操作菜单', link: '/ios_ui/action_sheet',
         description: '从底部选择操作，区分置顶、移除与取消。',
         keywords: 'CupertinoActionSheetAction 操作表 action sheet 弹层 危险操作 取消',

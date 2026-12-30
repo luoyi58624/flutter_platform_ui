@@ -111,6 +111,7 @@ import 'examples/host.dart' show eventHost;
 import 'examples/ios_ui/action_sheet.dart' show iosActionSheet;
 import 'examples/ios_ui/activity_indicator.dart' show iosActivity;
 import 'examples/ios_ui/alert_dialog.dart' show iosAlertDialog;
+import 'examples/ios_ui/app.dart' show iosApp;
 import 'examples/ios_ui/button.dart' show iosButtons;
 import 'examples/ios_ui/context_menu.dart' show iosContextMenu;
 import 'examples/ios_ui/controls.dart' show iosControls;
@@ -336,6 +337,7 @@ const exampleIndex = [
   (id: 'iosActionSheet', page: 'ios_ui/action_sheet', preview: Preview(name: 'Action sheet', group: 'iOS', size: .new(640, 376)), build: iosActionSheet),
   (id: 'iosActivity', page: 'ios_ui/activity_indicator', preview: Preview(name: 'Activity indicator', group: 'iOS', size: .new(640, 160)), build: iosActivity),
   (id: 'iosAlertDialog', page: 'ios_ui/alert_dialog', preview: Preview(name: 'Confirm removal', group: 'iOS', size: .new(640, 350)), build: iosAlertDialog),
+  (id: 'iosApp', page: 'ios_ui/app', preview: Preview(name: 'Independent tabs', group: 'iOS', size: .new(396, 506)), build: iosApp),
   (id: 'iosButtons', page: 'ios_ui/button', preview: Preview(name: 'iOS 18 and 26 buttons', group: 'iOS', size: .new(640, 280)), build: iosButtons),
   (id: 'iosContextMenu', page: 'ios_ui/context_menu', preview: Preview(name: 'Long-press menu', group: 'iOS', size: .new(640, 370)), build: iosContextMenu),
   (id: 'iosControls', page: 'ios_ui/controls', preview: Preview(name: 'Sound settings', group: 'iOS', size: .new(640, 304)), build: iosControls),

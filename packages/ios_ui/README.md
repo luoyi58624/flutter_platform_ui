@@ -1,6 +1,6 @@
 # ios_ui
 
-在应用入口用 `ComponentProvider` 安装 `CupertinoComponents`。默认版本是 `.ios18`，不依赖设备系统版本。更新 `version` 即可切换整棵子树的外观，无需替换控件。
+新应用可直接用 [`CupertinoApp`](../../docs/docs/ios_ui/app.md)，已有应用可通过 `ComponentProvider` 安装 `CupertinoComponents`。默认版本是 `.ios18`，不依赖设备系统版本。更新 `version` 即可切换整棵子树的外观，无需替换控件。
 
 | 按钮 | `.ios18` | `.ios26` |
 | --- | --- | --- |
@@ -12,6 +12,9 @@
 
 | 组件 | 用途 |
 | --- | --- |
+| [`CupertinoApp`、`CupertinoTheme`、`CupertinoColors`](../../docs/docs/ios_ui/app.md) | 切换 iOS 版本、明暗模式、主题与导航器 |
+| [`CupertinoPageScaffold`、`CupertinoPageRoute`、`CupertinoPage`](../../docs/docs/ios_ui/app.md) | 安全区、侧滑返回、全屏表单和声明式页面 |
+| [`CupertinoTabScaffold`、`CupertinoTabView`、`CupertinoTabController`](../../docs/docs/ios_ui/app.md) | 按需创建并保留独立的标签页导航栈 |
 | `CupertinoSwitch` | 点击或横拖切换，异步确认期间显示加载状态 |
 | `CupertinoSlider` | 单值调节，支持连续或按步长调节、键盘和读屏操作 |
 | `CupertinoSegmentedControl<T>` | 在一组 `ButtonGroupItem<T>` 之间单选，支持逐项禁用 |

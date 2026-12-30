@@ -7,6 +7,7 @@ import 'package:core_widgets/style.dart';
 
 import 'components.dart';
 import 'glass.dart';
+import 'theme.dart';
 
 /// iOS 操作按钮。外观跟随 [CupertinoComponents]，交互、焦点和读屏由 [Button] 处理。
 class CupertinoButton extends StatefulWidget {
@@ -115,7 +116,7 @@ class _CupertinoButtonState extends State<CupertinoButton> with GlassSurface {
       autofocus: widget.autofocus,
       focusNode: widget.focusNode,
       semanticLabel: widget.semanticLabel,
-      style: surface.merge(widget.style),
+      style: surface.merge(CupertinoTheme.of(context).textTheme.actionTextStyle).merge(widget.style),
       child: widget.child,
     );
   }

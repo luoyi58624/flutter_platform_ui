@@ -6,6 +6,7 @@ import 'package:core_widgets/style.dart';
 import 'components.dart';
 import 'glass.dart';
 import 'selection.dart';
+import 'theme.dart';
 
 /// 受控的底部标签栏。页面内容与历史记录由调用方维护，切换外观不改变选中项。
 /// iOS 26 可按住左右滑动预览，只有在可用的标签上松手才切换页面。
@@ -62,7 +63,7 @@ class _TabBarState extends State<CupertinoTabBar> with GlassSurface {
     final active = widget.activeColor ?? vars.primary;
     final inactive =
         widget.inactiveColor ?? (modern || contrast ? vars.textColor : Color(vars.isDark ? 0xffaeaeb2 : 0xff74747a));
-    final surface = Color(vars.isDark ? 0xff232325 : 0xfffafafa);
+    final surface = CupertinoTheme.of(context).barBackgroundColor ?? Color(vars.isDark ? 0xff232325 : 0xfffafafa);
     final ink = vars.textColor;
     final label = modern ? 11.0 : 10.0;
     final motion = modern && MediaQuery.maybeDisableAnimationsOf(context) != true;

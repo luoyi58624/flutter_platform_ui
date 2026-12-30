@@ -1,11 +1,14 @@
 import 'package:core_widgets/base_widgets.dart' show AppBar;
 import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/event.dart' show EventHandler;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
 import 'button.dart';
 import 'components.dart';
 import 'glass.dart';
+import 'page_route.dart';
+import 'theme.dart';
 
 /// 单行 iOS 导航栏。放在基础 Scaffold.appBar 时，由 [AppBar] 处理状态栏和路由返回。
 class CupertinoNavigationBar extends StatelessWidget {
@@ -48,41 +51,76 @@ class CupertinoNavigationBar extends StatelessWidget {
     final modern = CupertinoComponents.of(context).version == .ios26;
     final vars = Div.of(context);
     final contrast = MediaQuery.highContrastOf(context);
-    final surface = Color(vars.isDark ? 0xff1c1c1e : 0xfff9f9fb);
+    final theme = CupertinoTheme.of(context);
+    final surface = theme.barBackgroundColor ?? Color(vars.isDark ? 0xff1c1c1e : 0xfff9f9fb);
+    final route = ModalRoute.of(context);
+    final page = route?.settings;
+    final title = page is CupertinoPage
+        ? page.title
+        : route is CupertinoPageRoute
+        ? route.title
+        : null;
     final under = Style(
       bgColor: contrast ? surface : surface.withValues(alpha: .86),
       backdropFilter: contrast ? null : GlassSurface.fallback,
     );
     return AppBar(
       ignoreStatusBar: ignoreStatusBar,
-      style: Style(
-        height: modern ? 56 : 44,
-        padding: .symmetric(horizontal: modern ? 8 : 4),
-        color: vars.textColor,
-        fontSize: 17,
-        fontWeight: .w600,
-        border: modern
-            ? null
-            : .only(borderBottom: .new(borderColor: vars.textColor.withValues(alpha: .23), borderWidth: .5)),
-      ).merge(modern && !contrast ? null : under).merge(style),
+      style:
+          Style(
+                height: modern ? 56 : 44,
+                padding: .symmetric(horizontal: modern ? 8 : 4),
+                color: vars.textColor,
+                fontSize: 17,
+                fontWeight: .w600,
+                border: modern
+                    ? null
+                    : .only(borderBottom: .new(borderColor: vars.textColor.withValues(alpha: .23), borderWidth: .5)),
+              )
+              .merge(theme.textTheme.navTitleTextStyle)
+              .merge(modern && !contrast && theme.barBackgroundColor == null ? null : under)
+              .merge(style),
       scrolledUnderStyle: modern && !contrast ? under.merge(style) : null,
       child: AppBar.buildToolbar(
         context,
         leading: leading,
         automaticallyImplyLeading: automaticallyImplyLeading,
-        backButtonBuilder: (_, {required close, required onTap}) => CupertinoButton(
+        backButtonBuilder: (_, {required close, required onTap}) => CupertinoNavigationBarBackButton(
           onTap: onTap,
+          close: close,
           semanticLabel: close ? closeButtonLabel : backButtonLabel,
-          style: const .new(width: 44, height: 44, padding: .zero, iconSize: 23),
-          child: close ? _close : _back,
         ),
-        title: middle,
+        title: middle ?? title,
         centerTitle: true,
         middleSpacing: 6,
         actions: [?trailing],
       ),
     );
   }
+}
+
+/// 可独立使用的返回按钮，自动适配从右到左的布局。默认先询问当前路由是否允许退出。
+class CupertinoNavigationBarBackButton extends StatelessWidget {
+  /// [close] 为 true 时使用关闭图标，适合全屏模态页。
+  const CupertinoNavigationBarBackButton({super.key, this.close = false, this.onTap, this.semanticLabel, this.style});
+
+  /// 使用关闭图标而不是方向箭头。
+  final bool close;
+
+  /// 覆盖默认的 Navigator.maybePop。
+  final EventHandler<TapEventDetails>? onTap;
+
+  /// 自定义读屏名称和样式。
+  final String? semanticLabel;
+  final Style? style;
+
+  @override
+  Widget build(BuildContext context) => CupertinoButton(
+    onTap: onTap ?? (_) => Navigator.of(context).maybePop(),
+    semanticLabel: semanticLabel ?? (close ? '关闭' : '返回'),
+    style: const Style(width: 44, height: 44, padding: .zero, iconSize: 23).merge(style),
+    child: close ? _close : _back,
+  );
 
   // 使用内联图标，应用不需要注册额外字体或联网下载返回箭头。
   static const _back = Icon.svg(

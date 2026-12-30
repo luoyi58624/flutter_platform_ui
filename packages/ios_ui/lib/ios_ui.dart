@@ -11,15 +11,22 @@ export 'package:core_widgets/style.dart' show Style;
 export 'src/action_sheet.dart' show CupertinoActionSheet, CupertinoActionSheetAction;
 export 'src/activity_indicator.dart' show CupertinoActivityIndicator;
 export 'src/alert_dialog.dart' show CupertinoAlertDialog;
+export 'src/app.dart' show CupertinoApp, CupertinoScrollBehavior;
 export 'src/button.dart' show CupertinoButton;
 export 'src/components.dart' show CupertinoComponents, CupertinoVersion;
 export 'src/context_menu.dart' show CupertinoContextMenu, CupertinoContextMenuAction;
 export 'src/list_section.dart' show CupertinoListSection, CupertinoListTile;
-export 'src/navigation_bar.dart' show CupertinoNavigationBar;
+export 'src/navigation_bar.dart' show CupertinoNavigationBar, CupertinoNavigationBarBackButton;
+export 'src/page_route.dart'
+    show CupertinoFullscreenDialogTransition, CupertinoPage, CupertinoPageRoute, CupertinoPageTransition;
+export 'src/page_scaffold.dart' show CupertinoPageScaffold;
 export 'src/picker.dart' show CupertinoDatePicker, CupertinoPicker;
 export 'src/segmented_control.dart' show CupertinoSegmentedControl;
 export 'src/sheet.dart' show CupertinoSheet, CupertinoSheetDetent, CupertinoSheetRoute;
 export 'src/slider.dart' show CupertinoSlider;
 export 'src/switch.dart' show CupertinoSwitch;
 export 'src/tab_bar.dart' show CupertinoTabBar;
+export 'src/tab_scaffold.dart' show CupertinoTabController, CupertinoTabScaffold, CupertinoTabView;
 export 'src/text_field.dart' show CupertinoSearchTextField, CupertinoTextField;
+export 'src/theme.dart'
+    show CupertinoColors, CupertinoDynamicColor, CupertinoTextThemeData, CupertinoTheme, CupertinoThemeData;
