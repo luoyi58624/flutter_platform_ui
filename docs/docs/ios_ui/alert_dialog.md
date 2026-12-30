@@ -25,3 +25,5 @@
 - 在触屏上按住 **Remove** 滑回 **Cancel** 再松手，只执行取消。滑选范围只包括按钮，不接管对话框内的滚轮或输入框。
 - `isDestructiveAction` 将确认操作标为红色，不会自动执行删除。需要二次确认时，实际修改应放在拿到确认结果之后。
 - `content` 也可以是组件。[设置列表](./list_section)演示了如何嵌入滚轮，仅保存确认后的草稿。
+
+需要三个或更多操作、保留对话框就地修改内容，或返回布尔值以外的结果时，使用 [CupertinoDialogRoute 与 CupertinoDialogAction](./popup_route)。自定义 `actions` 不与内置的确认、取消回调混用。

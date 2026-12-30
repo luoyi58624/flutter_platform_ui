@@ -125,6 +125,7 @@ import 'examples/ios_ui/menu.dart' show iosMenu;
 import 'examples/ios_ui/navigation.dart' show iosNavigation;
 import 'examples/ios_ui/picker.dart' show iosPicker;
 import 'examples/ios_ui/picker_field.dart' show iosPickerField;
+import 'examples/ios_ui/popup_route.dart' show iosPopupRoute;
 import 'examples/ios_ui/scroll_view.dart' show iosScrollView;
 import 'examples/ios_ui/sheet.dart' show iosSheet;
 import 'examples/ios_ui/start.dart' show iosStart;
@@ -360,6 +361,7 @@ const exampleIndex = [
   (id: 'iosNavigation', page: 'ios_ui/navigation', preview: Preview(name: 'Navigation and tabs', group: 'iOS', size: .new(640, 374)), build: iosNavigation),
   (id: 'iosPicker', page: 'ios_ui/picker', preview: Preview(name: 'Departure wheel', group: 'iOS', size: .new(640, 324)), build: iosPicker),
   (id: 'iosPickerField', page: 'ios_ui/picker_field', preview: Preview(name: 'Picker fields and routes', group: 'iOS', size: .new(396, 538)), build: iosPickerField),
+  (id: 'iosPopupRoute', page: 'ios_ui/popup_route', preview: Preview(name: 'Custom modal routes', group: 'iOS', size: .new(402, 490)), build: iosPopupRoute),
   (id: 'iosScrollView', page: 'ios_ui/scroll_view', preview: Preview(name: 'Large titles and refresh', group: 'iOS', size: .new(396, 514)), build: iosScrollView),
   (id: 'iosSheet', page: 'ios_ui/sheet', preview: Preview(name: 'Trip sheet', group: 'iOS', size: .new(408, 604)), build: iosSheet),
   (id: 'iosStart', page: 'ios_ui/index', preview: Preview(name: 'First iOS button', group: 'iOS', size: .new(640, 184)), build: iosStart),

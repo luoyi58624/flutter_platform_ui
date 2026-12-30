@@ -12,6 +12,7 @@
 
 | 组件 | 用途 |
 | --- | --- |
+| [`CupertinoDialogRoute`、`CupertinoModalPopupRoute`、`CupertinoDialogAction`](../../docs/docs/ios_ui/popup_route.md) | 类型化模态结果、自定义操作、键盘与安全区避让 |
 | [`CupertinoMenuButton`、`CupertinoMenuAnchor`、`CupertinoMenuItem`](../../docs/docs/ios_ui/menu.md) | 锚定命令、分组、快捷键和多级菜单 |
 | [`CupertinoPopover`、`CupertinoPopupSurface`、`CupertinoTooltip`](../../docs/docs/ios_ui/menu.md) | 气泡面板、弹出材质与长按提示 |
 | [`CupertinoToolbar`、`CupertinoToolbarItem`](../../docs/docs/ios_ui/toolbar.md) | 分组滑选、窄屏自动收纳 |

@@ -28,7 +28,7 @@ export 'package:core_widgets/style.dart' show Style;
 export 'src/accessories.dart' show CupertinoBadge, CupertinoDivider;
 export 'src/action_sheet.dart' show CupertinoActionSheet, CupertinoActionSheetAction;
 export 'src/activity_indicator.dart' show CupertinoActivityIndicator;
-export 'src/alert_dialog.dart' show CupertinoAlertDialog;
+export 'src/alert_dialog.dart' show CupertinoAlertDialog, CupertinoDialogAction;
 export 'src/app.dart' show CupertinoApp, CupertinoScrollBehavior;
 export 'src/button.dart' show CupertinoButton;
 export 'src/calendar.dart' show CupertinoCalendar;
@@ -58,6 +58,7 @@ export 'src/picker.dart'
         CupertinoTimerPickerMode;
 export 'src/picker_field.dart' show CupertinoDatePickerField, CupertinoPickerField, CupertinoTimePickerField;
 export 'src/popover.dart' show CupertinoPopover, CupertinoPopupSurface, CupertinoTooltip;
+export 'src/popup_route.dart' show CupertinoDialogRoute, CupertinoModalPopupRoute;
 export 'src/scroll_view.dart' show CupertinoScrollView, CupertinoSliverNavigationBar;
 export 'src/scrollbar.dart' show CupertinoScrollbar;
 export 'src/segmented_control.dart' show CupertinoSegmentedControl;
