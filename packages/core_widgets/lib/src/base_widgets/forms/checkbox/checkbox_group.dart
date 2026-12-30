@@ -33,9 +33,9 @@ class const CheckboxGroup<T>({
     return inherited?.scope;
   }
 
-  /// 读取最近分组，调用处必须位于分组子树内。
-  static CheckboxGroupScope of(BuildContext context, {bool listen = true}) {
-    final scope = maybeOf(context, listen: listen);
+  /// 读取最近分组。单个选项传 [option]，全选、计数等依赖整组时省略。
+  static CheckboxGroupScope of(BuildContext context, {bool listen = true, Object? option}) {
+    final scope = maybeOf(context, listen: listen, option: option);
     assert(scope != null, '当前 context 没有找到 CheckboxGroup');
     return scope!;
   }
@@ -109,6 +109,12 @@ class CheckboxGroupScope<T> {
 
   /// 判断业务值是否已选择。
   bool hasElement(Object? value) => _state._members.contains(value);
+
+  /// 本次切换是否受数量限制。已在组内的半选项只需确认，不受下限限制。
+  bool isLimited(Object? value, {bool indeterminate = false}) {
+    if (widget.min == null && widget.max == null) return false;
+    return hasElement(value) ? !indeterminate && disabledRemove : disabledAdd;
+  }
 
   /// 添加选项。半选项可要求确认已有选择，此时只通知调用方，不重复写入列表。
   void addElement(Object? value, {bool notifyIfSelected = false}) =>

@@ -190,7 +190,7 @@ class const _Choice<T extends Object>({
   @override
   Widget build(BuildContext context) {
     final value = option.value;
-    final group = RadioGroup.maybeOf(context, option: value)!;
+    final group = RadioGroup.of(context, option: value);
     final selected = group.modelValue == value;
     final caption = _caption();
     final face = _Face(context, caption);

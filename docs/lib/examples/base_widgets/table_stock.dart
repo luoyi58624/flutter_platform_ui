@@ -94,7 +94,7 @@ class const StockTableExample({super.key}) extends HookWidget {
         HookBuilder(
           builder: (_) {
             useListenable(table);
-            final here = table.selectedRows.length;
+            final here = table.selectedRowCount;
             final total = table.selectedRowKeys.length;
             return Wrap(
               alignment: .center,

@@ -57,7 +57,7 @@ class _Density extends HookWidget {
         themeData: theme,
         event: .new(
           onSelectionChanged: (change) =>
-              count.value = change.selectedRows.length,
+              count.value = change.controller.selectedRowCount,
         ),
         styleBuilder: (base) => !compact.value
             ? base

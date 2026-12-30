@@ -88,7 +88,7 @@ class _States extends HookWidget {
             : () => table.toggleSelection(rows.first),
       },
       status:
-          'Picked ${table.selectedRows.length}/${table.selectedRowKeys.length}\nQty: $align · $resize · pad ${skin.cellHorizontalPadding.round()}',
+          'Picked ${table.selectedRowCount}/${table.selectedRowKeys.length}\nQty: $align · $resize · pad ${skin.cellHorizontalPadding.round()}',
       child: Table(controller: table, style: skin),
     );
     // #endregion commands

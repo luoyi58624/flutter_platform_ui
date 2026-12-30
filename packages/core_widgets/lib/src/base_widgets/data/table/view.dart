@@ -527,7 +527,8 @@ class _TableViewState extends State<Table> {
     ).merge(style.cell).merge(_columnDivider).merge(column?.headerStyle);
     final key = ValueKey<int>(span.start);
     if (column == null) return Div(key: key, style: cellStyle);
-    if (_reorder?.sourceTopLevel == controller._topLevelIndexOfColumn(column)) {
+    final reorder = _reorder;
+    if (reorder != null && reorder.sourceTopLevel == controller._topLevelIndices.byGroup[column]) {
       cellStyle = style.draggingHeaderCell.merge(cellStyle);
     }
     final header = TableHeaderCell(
@@ -592,8 +593,7 @@ class _TableViewState extends State<Table> {
     final sort = controller.sortState;
     final sorted = sort?.columnKey == plan.key;
     final ascending = sorted ? sort!.ascending : null;
-    final topLevel = controller.columnReorderable ? controller._topLevelIndexOfColumnKey(plan.key) : -1;
-    final reorderEvent = topLevel >= 0 ? _reorderEvent(plan) : null;
+    final reorderEvent = controller.columnReorderable ? _reorderEvent(plan) : null;
     final child = content ?? const Div(style: Style(width: 0, height: 0));
     var cellStyle = _cellStyle(plan, header: true);
     if (column.sort) {
@@ -603,7 +603,12 @@ class _TableViewState extends State<Table> {
         onFocusVisible: cellStyle.onFocusVisible ?? Style(bgColor: tint?.withValues(alpha: .12)),
       );
     }
-    if (topLevel >= 0 && _reorder?.sourceTopLevel == topLevel) cellStyle = style.draggingHeaderCell.merge(cellStyle);
+    final reorder = _reorder;
+    if (reorderEvent != null &&
+        reorder != null &&
+        reorder.sourceTopLevel == controller._topLevelIndices.byKey[plan.key]) {
+      cellStyle = style.draggingHeaderCell.merge(cellStyle);
+    }
 
     void toggleSort() => _toggleSort(plan);
     final cellView = column.sort
@@ -1091,15 +1096,16 @@ class _TableViewState extends State<Table> {
   /// 建立换序会话：拖动的是源列所属的顶层列或分组，落点只能是同一固定带里的其他顶层列或分组。
   _ColumnReorder? _beginReorder(_TableColumnPlan source, double pointer) {
     final controller = _controller;
-    final sourceTopLevel = controller._topLevelIndexOfColumnKey(source.key);
-    if (sourceTopLevel < 0) return null;
+    final byKey = controller._topLevelIndices.byKey;
+    final sourceTopLevel = byKey[source.key];
+    if (sourceTopLevel == null) return null;
     final sourceBand = _bandOf(_plans.indexOf(source));
     // 每个顶层列或分组覆盖的显示列范围；叶子列分散在多个固定带里的分组不参与换序。
     final ranges = <int, (int, int)>{};
     final split = <int>{};
     for (var column = 0; column < _plans.length; column++) {
-      final topLevel = controller._topLevelIndexOfColumnKey(_plans[column].key);
-      if (topLevel < 0) continue;
+      final topLevel = byKey[_plans[column].key];
+      if (topLevel == null) continue;
       final range = ranges[topLevel];
       if (range == null) {
         ranges[topLevel] = (column, column + 1);
@@ -1117,7 +1123,7 @@ class _TableViewState extends State<Table> {
     final origin = targets.where((target) => target.topLevel == sourceTopLevel).firstOrNull;
     if (origin == null || targets.length < 2) return null;
     return _ColumnReorder(
-      sourceKey: controller.columnOrderKeys[sourceTopLevel],
+      sourceKey: controller._topLevelColumnKeyOf(controller._columns[sourceTopLevel], sourceTopLevel),
       sourceTopLevel: sourceTopLevel,
       start: origin.start,
       end: origin.end,

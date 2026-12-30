@@ -1,7 +1,6 @@
 import 'package:core_widgets/base_widgets.dart';
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart';
 
 import 'example_page.dart';
 
@@ -40,15 +39,15 @@ class RadioPage extends StatelessWidget {
 class const _Choice(final String label) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final group = RadioGroup.maybeOf(context);
+    final group = RadioGroup.maybeOf(context, option: label);
     return Radio(
+      grouped: group != null,
       value: group == null ? null : group.modelValue == label,
-      toggleable: group?.widget.required != true,
       onChanged: group == null ? null : (_) => group.modelValue = label,
-      style: const Style(
-        padding: EdgeInsets.symmetric(vertical: 10),
+      style: const .new(
+        padding: .symmetric(vertical: 10),
         cursor: SystemMouseCursors.click,
-        onFocusVisible: Style(outline: Outline(outlineWidth: 2, outlineColor: Color(0xff2861dd))),
+        onFocusVisible: .new(outline: .new(outlineWidth: 2, outlineColor: .new(0xff2861dd))),
       ),
       builder: (context) {
         final checked = Div.of(context).isSelected;
@@ -57,13 +56,13 @@ class const _Choice(final String label) extends StatelessWidget {
           spacing: 8,
           children: [
             Div(
-              style: Style(
+              style: .new(
                 width: 18,
                 height: 18,
                 borderRadius: .circular(9),
                 border: checked
-                    ? .all(borderWidth: 5, borderColor: const Color(0xff2861dd))
-                    : .all(borderWidth: 1.5, borderColor: const Color(0xff919eb3)),
+                    ? .all(borderWidth: 5, borderColor: const .new(0xff2861dd))
+                    : .all(borderWidth: 1.5, borderColor: const .new(0xff919eb3)),
               ),
             ),
             Text(label),

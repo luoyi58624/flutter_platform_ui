@@ -326,7 +326,7 @@ class WinComboBox<T extends Object> extends Select<T> {
         autofocus: autofocus,
         readOnly: readOnly,
         disabled: disabled,
-        placeholder: state.isOpen && state.values.isNotEmpty ? state.displayText : placeholder,
+        placeholder: state.isOpen && state.value != null ? state.displayText : placeholder,
         style: appearance,
         onPressed: (_) => state.open(),
         onChanged: state.setQuery,
@@ -336,29 +336,12 @@ class WinComboBox<T extends Object> extends Select<T> {
       );
     }
 
-    void key(KeyEventDetails e) {
-      if (state.handleKey(state.triggerFocusNode, e.originalEvent) == .handled) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
-    }
-
     final label = state.displayText;
     final field = state as _ComboState<T>;
     final leading = selectedLeadingWidth == null ? null : state.selectedOption?.leading;
-    return Div(
-      focusNode: state.triggerFocusNode,
-      autofocus: autofocus,
-      disabled: disabled,
+    return state.buildTriggerBox(
       style: appearance,
-      event: Event(
-        onTap: (e) {
-          if (!e.defaultPrevented) state.toggle();
-        },
-        onKeyDown: key,
-        onKeyUp: key,
-        onKeyRepeat: key,
-      ),
+      repeatKeys: true,
       child: LayoutBuilder(
         builder: (context, box) {
           final tail = _suffix(context, state, skin, (box.maxWidth - 12).clamp(0, 52));

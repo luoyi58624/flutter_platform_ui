@@ -112,7 +112,7 @@ class M2Select<T extends Object> extends Select<T> {
         listenable: state.triggerFocusNode,
         builder: (context, _) => M2Input(
           key: state.searchInputKey,
-          inlineRules: state.isOpen || state.triggerFocusNode.hasFocus || state.values.isEmpty ? null : view?._summary,
+          inlineRules: state.isOpen || state.triggerFocusNode.hasFocus || state.value == null ? null : view?._summary,
           modelValue: state.queryModel,
           focusNode: state.triggerFocusNode,
           autofocus: autofocus,
@@ -132,7 +132,7 @@ class M2Select<T extends Object> extends Select<T> {
           ),
         ),
       );
-      final showSelection = state.isOpen && (!multiple || state.query.isEmpty) && state.values.isNotEmpty;
+      final showSelection = state.isOpen && (!multiple || state.query.isEmpty) && state.value != null;
       final hint = showSelection ? state.displayText : placeholder;
       if (!multiple || view == null) return editor(hint);
       // 保持编辑根稳定。只在打开且无检索草稿时按当帧约束计算占位摘要，不监听滚动或修改输入值。
@@ -162,7 +162,7 @@ class M2Select<T extends Object> extends Select<T> {
                         style: Style(
                           maxLines: 1,
                           textOverflow: .ellipsis,
-                        ).merge(state.values.isEmpty ? appearance.placeholderStyle : null),
+                        ).merge(state.value == null ? appearance.placeholderStyle : null),
                         child: text.isEmpty ? placeholder : text,
                       ),
               ),

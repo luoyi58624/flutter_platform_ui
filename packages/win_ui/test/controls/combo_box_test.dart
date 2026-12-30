@@ -241,14 +241,17 @@ void main() {
     expect(option(30), findsNothing);
     await key(.arrowDown, alt: true);
     expect(option(30), findsOne);
-    await key(.arrowDown);
+    await t.sendKeyDownEvent(.arrowDown);
+    await t.pump(const .new(milliseconds: 110));
+    await t.sendKeyRepeatEvent(.arrowDown);
+    await t.sendKeyUpEvent(.arrowDown);
     await key(.enter);
-    expect(changes, [15]);
+    expect(changes, [30]);
     expect(focus.hasPrimaryFocus, isTrue);
     await key(.f4);
     await key(.arrowUp, alt: true);
     expect(option(30), findsNothing);
-    expect(changes, [15]);
+    expect(changes, [30]);
   });
 
   testWidgets('可搜索组合框组字不提交，中文确认过滤后 Enter 提交，焦点不进入浮层', (t) async {

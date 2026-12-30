@@ -174,6 +174,41 @@ void main() {
     expect(tester.getTopLeft(_text('右')), right);
   });
 
+  testWidgets('拖动表头优先匹配顶层键，换序后按新下标移动整个分组', (tester) async {
+    final controller = TableController(
+      columnReorderable: true,
+      columns: const [
+        .new(
+          key: 'group',
+          title: '分组',
+          children: [
+            .new(key: 'b', visible: false),
+            .new(key: 'a', title: '甲', width: 80),
+          ],
+        ),
+        .new(key: 'b', title: '乙', width: 80),
+        .new(key: 'c', title: '丙', width: 80),
+      ],
+    );
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(_host(Table(controller: controller)));
+
+    Future<void> dragToEnd(String title) async {
+      final gesture = await tester.startGesture(tester.getCenter(_text(title)), kind: .mouse);
+      await gesture.moveBy(const .new(20, 0));
+      await tester.pump();
+      await gesture.moveBy(const .new(160, 0));
+      await gesture.up();
+      await tester.pumpAndSettle();
+    }
+
+    await dragToEnd('乙');
+    expect(controller.columnOrderKeys, ['group', 'c', 'b']);
+    await dragToEnd('甲');
+    expect(controller.columnOrderKeys, ['c', 'b', 'group']);
+    await tester.pumpWidget(const TestBox(width: 0, height: 0));
+  });
+
   testWidgets('滚动至末端后筛选及收窄列，双轴在同一帧完成偏移修正并派发新范围', (tester) async {
     final controller = TableController(
       rowKey: 'id',
@@ -752,11 +787,14 @@ void main() {
     controller.select({'id': 3});
     controller.select({'id': 1});
     expect(read(), TableSelectionState.none);
+    expect(controller.selectedRowCount, 1, reason: '计入本页已选的锁定行，不计入跨页键');
     controller.select({'id': 2, 'locked': true});
     expect(read(), TableSelectionState.all);
+    expect(controller.selectedRowCount, 2);
     expect(visits, 4);
     controller.toggleAllSelection(where: selectable);
     expect(controller.selectedRowKeys, {1, 3});
+    expect(controller.selectedRowCount, 1);
     expect(read(), TableSelectionState.none);
     controller.data = const [
       {'id': 3},
@@ -798,6 +836,7 @@ void main() {
     final seen = <TableSelectionState>[];
     controller.addListener(() => seen.add(read()));
     controller.selectedRowKeys = [3, 3, 10001];
+    expect(controller.selectedRowCount, 1);
     expect(controller.selectionState(), TableSelectionState.partial);
     controller.selectedRows = const [
       {'id': 2, 'locked': true},
@@ -820,9 +859,11 @@ void main() {
 
     // 大范围替换不需要为每个键单独查索引。
     controller.selectedRowKeys = List.generate(10000, (i) => i);
+    expect(controller.selectedRowCount, 10000);
     expect(controller.selectionState(), TableSelectionState.all);
     expect(read(), TableSelectionState.all);
     controller.selectedRowKeys = [12000];
+    expect(controller.selectedRowCount, 0);
     expect(controller.selectionState(), TableSelectionState.none);
     expect(read(), TableSelectionState.none);
   });

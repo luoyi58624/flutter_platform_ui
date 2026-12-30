@@ -221,7 +221,7 @@ class ButtonGroup<T> extends StatelessWidget {
           return _GroupBody<T>(
             group: this,
             selected: scope.hasElement,
-            restricted: (v) => scope.hasElement(v) ? scope.disabledRemove : scope.disabledAdd,
+            restricted: scope.isLimited,
             // 即使 T 本身是集合，按下一个按钮也只切换该项，不能走整组赋值。
             activate: scope.toggleElement,
           );

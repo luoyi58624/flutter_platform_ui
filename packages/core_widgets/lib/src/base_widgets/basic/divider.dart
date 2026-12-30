@@ -74,10 +74,9 @@ class Divider extends Div {
 
   /// 只在有内容时拆成两段；两端等分扣除内容和间距后的剩余空间。
   @override
-  Widget? resolveContent(Object? child) => _content(child, _line);
+  Widget? resolveContent(Object? child) => _plain ? null : _content(child, _line);
 
-  Widget? _content(Object? child, Style lineStyle) {
-    if (_plain) return null;
+  Widget _content(Object? child, Style lineStyle) {
     final line = Div(style: lineStyle);
     if (child == null) return line;
     final segment = Flexible(child: line);
@@ -103,6 +102,7 @@ class _DividerElement(super.widget) extends DivElement {
 
   Style get _line {
     final theme = StyleContext(this).getStyle(Tokens.divider);
+    if (theme == null) return widget._line;
     return widget._line.merge(theme).merge(widget.color == null ? null : Style(bgColor: widget.color));
   }
 
@@ -110,5 +110,5 @@ class _DividerElement(super.widget) extends DivElement {
   Style get widgetStyle => widget._plain ? _line.merge(widget._overrides) : widget.style;
 
   @override
-  Object? resolveContent(Object? child) => widget._content(child, _line);
+  Object? resolveContent(Object? child) => widget._plain ? null : widget._content(child, _line);
 }

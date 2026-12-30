@@ -89,6 +89,7 @@ table.emptyBuilder = null;
 | `sortedRows(rows)` | 返回排序后的只读快照。无排序、关闭本地排序或目标列不可见时保持输入顺序。升降序都稳定；默认按数字、同类型可比较值或字符串比较，升序时 null 在最后。[服务端排序](./table-columns#sort) |
 | `currentRowKey`、`currentRow` | 可按键或按行设置，传 null 清除。和复选框不是同一状态 |
 | `selectedRowKeys`、`selectedRows` | 可按键集合或行集合整体替换。前者可跨页，后者只返回当前数据中命中的行 |
+| `selectedRowCount` | 当前数据中的选中行数，不构建选中行列表。跨页总数用 `selectedRowKeys.length` |
 | `isSelectable(row, [column])`、`isSelected(row)` | 传选择列才能运行该列谓词。一个查询资格，一个查询结果 |
 | `select(row)`、`unselect(row)`、`toggleSelection(row)` | 增加、移除、翻转单行选择。参数是行对象，不是行号 |
 | `hasSelectableRows`、`selectionState` | 可传 `where`。无符合行或没有选中时 `TableSelectionState.none`，部分为 `.partial`，全部为 `.all` |

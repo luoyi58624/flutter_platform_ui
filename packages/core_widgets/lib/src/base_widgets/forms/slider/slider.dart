@@ -265,6 +265,10 @@ class SliderState<D> extends State<Slider<D>>
   late int _stepDigits = _gridPrecision();
   late List<SliderMark> _marks = List.unmodifiable(_createMarks());
 
+  // 不绘制刻度、仅用来吸附时，拖动和动画都不需要逐项检查标签。
+  bool? _hasLabels;
+  bool get _hasMarkLabels => _hasLabels ??= marks.any((mark) => mark.label != null);
+
   D _model(List<double> values) => (widget.isRange ? List<double>.of(values) : values.first) as D;
 
   List<double> _valuesOf(Object? raw) {
@@ -494,6 +498,7 @@ class SliderState<D> extends State<Slider<D>>
     if (scaleChanged) {
       _stepDigits = _gridPrecision();
       _marks = List.unmodifiable(_createMarks());
+      _hasLabels = null;
     }
     if (disabled ||
         scaleChanged ||
@@ -567,7 +572,7 @@ class SliderState<D> extends State<Slider<D>>
       semantics: single ? Semantics(container: true, properties: _semantics(0)) : null,
       child: LayoutBuilder(builder: _layout),
     );
-    if (marks.any((mark) => mark.label != null)) {
+    if (_hasMarkLabels) {
       host = Padding(
         padding: _vertical ? const EdgeInsets.only(right: 24) : const EdgeInsets.only(bottom: 24),
         child: host,

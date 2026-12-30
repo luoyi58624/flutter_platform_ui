@@ -67,7 +67,7 @@ class _Events extends HookWidget {
           onSort: (sort) => record('sort ${sort.columnKey}: ${sort.ascending}'),
           onClearSort: () => record('clear sort'),
           onSelectionChanged: (change) => record(
-            'select ${change.row?.rowKey ?? "all"}: ${change.controller.selectedRows.length}',
+            'select ${change.row?.rowKey ?? "all"}: ${change.controller.selectedRowCount}',
           ),
           onCurrentChanged: (row) => record('current ${row?["id"]}'),
           onExpansionChanged: (row, open) =>

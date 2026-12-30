@@ -154,7 +154,7 @@ class TagState extends State<Tag> with ModelValueMixin<Tag, Object>, FormModelVa
     final scope = _group;
     if (widget.disabled || scope == null) return widget.disabled;
     if (closable) return !interactive && scope.disabledRemove;
-    return selected ? scope.disabledRemove : scope.disabledAdd;
+    return scope.isLimited(value);
   }
 
   /// 可关闭组的数量下限只限制删除，主体仍可执行独立操作。

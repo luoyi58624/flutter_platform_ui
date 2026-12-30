@@ -90,6 +90,7 @@ class TableController extends ChangeNotifier {
   late List<List<TableColumn>> _visibleColumnPaths;
   late List<_TableColumnPlan> _visibleColumnPlans;
   late Map<TableColumn, _TableColumnPlan> _plansByColumn;
+  ({Map<Object, int> byKey, Map<TableColumn, int> byGroup})? _reorderIndex;
   _TableDisplay? _display;
   Map<Object, int>? _displayIndex;
   ({List<TableRow> rows, _TableColumnPlan plan, _TableSortOrders orders})? _sortCache;
@@ -439,6 +440,10 @@ class TableController extends ChangeNotifier {
 
   /// 直接替换选中行 key。
   set selectedRowKeys(Iterable<Object> keys) => _replaceSelection(Set<Object>.of(keys));
+
+  /// 当前 [data] 中的选中行数。复用选择聚合，不为计数构建 [selectedRows] 列表。
+  /// 包含其他页或已被筛掉的选中键时，用 `selectedRowKeys.length` 读取总数。
+  int get selectedRowCount => _selectionAggregate(null).selectedCount;
 
   /// 当前选中行快照。
   List<TableRow> get selectedRows => _selectedRowsCache ??= List<TableRow>.unmodifiable([
@@ -956,20 +961,20 @@ class TableController extends ChangeNotifier {
     return _tableColumnToken(column) ?? _columnKeyCandidate(column, index);
   }
 
-  int _topLevelIndexOfColumnKey(Object columnKey) {
-    final direct = columnOrderKeys.indexOf(columnKey);
-    if (direct >= 0) return direct;
-    for (final entry in _declaredColumnEntries()) {
-      if (entry.key == columnKey) return entry.topLevelIndex;
+  /// 首次拖动才索引列归属。顶层键优先，同名声明取首个；分组表头按实例匹配。
+  ({Map<Object, int> byKey, Map<TableColumn, int> byGroup}) get _topLevelIndices {
+    final cached = _reorderIndex;
+    if (cached != null) return cached;
+    final byKey = <Object, int>{};
+    final byGroup = HashMap<TableColumn, int>.identity();
+    for (var i = 0; i < _columns.length; i++) {
+      byKey[_topLevelColumnKeyOf(_columns[i], i)] ??= i;
     }
-    return -1;
-  }
-
-  int _topLevelIndexOfColumn(TableColumn column) {
     for (final entry in _declaredColumnEntries()) {
-      if (identical(entry.column, column)) return entry.topLevelIndex;
+      byKey[entry.key] ??= entry.topLevelIndex;
+      if (entry.column.children.isNotEmpty) byGroup[entry.column] ??= entry.topLevelIndex;
     }
-    return -1;
+    return _reorderIndex = (byKey: byKey, byGroup: byGroup);
   }
 
   /// 分组内列的嵌套身份：父身份 + 本级身份，层级之间用 `/` 连接。
@@ -1272,6 +1277,7 @@ class TableController extends ChangeNotifier {
 
   /// 把列配置展开成可见叶子列，并为每个叶子列确定唯一身份。
   void _rebuildColumnPlans() {
+    _reorderIndex = null;
     // 列可携带闭包，换列后不能保留旧选择条件和比较器。
     _selectionAggregates.clear();
     _sortCache = null;

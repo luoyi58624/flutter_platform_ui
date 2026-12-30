@@ -64,15 +64,16 @@ extension _SliderLayout on SliderState {
               // 原生凹槽可以画在整个交互面上；没有任何轨道内容时无需空 Stack 和旋转层。
               if (_skin.rail != null || _skin.fill != null || (_skin.buffer != null && widget.buffer != null))
                 _buildRail(start, stop),
-              for (final mark in marks) ...[
-                if (_skin.markBuilder case final build?)
-                  _anchor(
-                    _position(mark.value),
-                    cross / 2,
-                    build(context, mark, mark.value >= start && mark.value <= stop),
-                  ),
-                if (mark.label case final label?) _anchor(_position(mark.value), cross + 10, Div(child: label)),
-              ],
+              if (_skin.markBuilder != null || _hasMarkLabels)
+                for (final mark in marks) ...[
+                  if (_skin.markBuilder case final build?)
+                    _anchor(
+                      _position(mark.value),
+                      cross / 2,
+                      build(context, mark, mark.value >= start && mark.value <= stop),
+                    ),
+                  if (mark.label case final label?) _anchor(_position(mark.value), cross + 10, Div(child: label)),
+                ],
               if (!single) _positionThumb(context, 1 - _activeThumb, cross),
               _positionThumb(context, _activeThumb, cross),
               if (_skin.valueLabelBuilder case final build?)

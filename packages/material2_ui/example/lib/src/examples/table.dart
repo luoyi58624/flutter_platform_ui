@@ -151,7 +151,7 @@ class _TableExampleState extends State<TableExample> {
               listenable: _data,
               builder: (context, _) {
                 final selected = _data.selectedRowKeys.length;
-                final hidden = selected - _data.selectedRows.length;
+                final hidden = selected - _data.selectedRowCount;
                 return Wrap(
                   alignment: .spaceBetween,
                   crossAxisAlignment: .center,

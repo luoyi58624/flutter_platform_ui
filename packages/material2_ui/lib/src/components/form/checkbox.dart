@@ -81,23 +81,12 @@ class M2Checkbox<T> extends HookWidget {
     final theme = Div.of(context);
     final choice = value ?? label;
     final group = isToggle ? null : CheckboxGroup.maybeOf(context, option: choice);
-    final checked = group?.hasElement(choice) ?? false;
-    final inactive =
-        disabled ||
-        (group == null
-            ? false
-            : checked && !indeterminate
-            ? group.disabledRemove
-            : !checked && group.disabledAdd);
+    final inactive = disabled || (group?.isLimited(choice, indeterminate: indeterminate) ?? false);
     return Checkbox(
       grouped: controlled || group != null,
       semanticLabel: semanticLabel,
       event: event,
-      value: isToggle
-          ? value as bool?
-          : group == null
-          ? null
-          : checked,
+      value: isToggle ? value as bool? : group?.hasElement(choice),
       modelValue: modelValue as ValueNotifier<bool>?,
       indeterminate: indeterminate,
       disabled: inactive,

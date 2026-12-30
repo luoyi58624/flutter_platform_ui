@@ -232,7 +232,7 @@ void main() {
         for (var i = 0; i < 128; i++)
           Builder(
             builder: (context) {
-              RadioGroup.maybeOf(context, option: i);
+              RadioGroup.of(context, option: i);
               built.add(i);
               return const SizedBox.shrink();
             },

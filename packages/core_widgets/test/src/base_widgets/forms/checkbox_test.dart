@@ -93,10 +93,15 @@ void main() {
     await tester.tap(checkbox);
     await tester.pump();
     expect(group.disabledRemove, isTrue);
+    expect(group.isLimited('A'), isTrue);
+    expect(group.isLimited('A', indeterminate: true), isFalse);
+    expect(group.isLimited('B'), isFalse);
     group.modelValue = 'A';
     expect(changes, isEmpty);
     group.modelValue = 'B';
     expect(group.disabledAdd, isTrue);
+    expect(group.isLimited('A'), isFalse);
+    expect(group.isLimited('C', indeterminate: true), isTrue);
     group.addElement('C');
     group.addElement('B');
     expect(model.value, ['A', 'B']);
@@ -158,7 +163,7 @@ void main() {
               for (var i = 0; i < 5; i++)
                 Builder(
                   builder: (context) {
-                    CheckboxGroup.maybeOf(context, option: i);
+                    CheckboxGroup.of(context, option: i);
                     built.add(i);
                     return const SizedBox.shrink();
                   },

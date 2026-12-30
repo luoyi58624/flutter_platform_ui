@@ -15,6 +15,7 @@ abstract final class Notice {
   static final _pools = Expando<Set<NoticeController>>();
 
   static final _heights = Expando<ValueNotifier<double>>();
+  static final _heightScheduled = Expando<bool>();
 
   /// 由 [NoticeController.bottom] 停靠的通知所占高度，供同一浮层里的其他内容避让。
   static ValueListenable<double> bottomHeightOf(OverlayState overlay) => _heights[overlay] ??= ValueNotifier(0);
@@ -107,13 +108,16 @@ final class NoticeController {
   Widget bottom({required Widget child, double inset = 0}) =>
       CustomSingleChildLayout(delegate: _BottomNotice(this, inset), child: child);
 
-  // 交替进退场时取较高者，布局完成后再通知，避免重进布局或跟随动画逐帧重测。
+  // 同一浮层的多条通知可能一起换行或退场，每帧只汇总一次最终高度。
   void _report(double height) {
     if (_height == height || isClosed) return;
     _height = height;
+    if (Notice._heightScheduled[overlay] == true) return;
+    Notice._heightScheduled[overlay] = true;
     Notice.bottomHeightOf(overlay);
     final pool = _pool!;
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      Notice._heightScheduled[overlay] = null;
       Notice._heights[overlay]?.value = pool.fold<double>(0, (h, n) => math.max(h, n._height));
     });
   }

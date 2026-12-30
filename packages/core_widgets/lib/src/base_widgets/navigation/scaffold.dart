@@ -287,7 +287,11 @@ class _OverlayFooters extends ValueNotifier<double> {
 
 /// 页面和顶栏共用的作用域，位置属于当前子树而非整页状态。
 class ScaffoldScope extends InheritedWidget {
-  const ScaffoldScope._({required this.state, required this.style, this.inAppBar = false, required super.child});
+  ScaffoldScope._({required this.state, required this.style, this.inAppBar = false, required super.child})
+    : _config = state.widget;
+
+  // 新旧作用域共用 State，比较时 state.widget 已指向新配置。
+  final Scaffold _config;
 
   /// 当前区域所属的页面状态。
   final ScaffoldState state;
@@ -299,7 +303,22 @@ class ScaffoldScope extends InheritedWidget {
   final bool inAppBar;
 
   @override
-  bool updateShouldNotify(ScaffoldScope oldWidget) => true;
+  bool updateShouldNotify(ScaffoldScope oldWidget) {
+    if (state != oldWidget.state || inAppBar != oldWidget.inAppBar || style != oldWidget.style) return true;
+    final old = oldWidget._config;
+    if (identical(_config, old)) return false;
+    // 后代可以读取 state.widget，槽位内容被替换时也要通知；子类还可能声明额外字段。
+    return _config.runtimeType != Scaffold ||
+        _config.appBar != old.appBar ||
+        _config.body != old.body ||
+        _config.footer != old.footer ||
+        _config.sidebar != old.sidebar ||
+        _config.safeArea != old.safeArea ||
+        _config.resizeToAvoidBottomInset != old.resizeToAvoidBottomInset ||
+        _config.extendBody != old.extendBody ||
+        _config.extendBodyBehindAppBar != old.extendBodyBehindAppBar ||
+        _config.style != old.style;
+  }
 }
 
 enum _Slot { body, appBar, footer }

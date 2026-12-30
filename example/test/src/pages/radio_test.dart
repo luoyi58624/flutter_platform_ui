@@ -7,7 +7,11 @@ void main() {
   testWidgets('单选框示例：点文字和圆点都能切换，分组互斥且不影响独立项', (tester) async {
     Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
     final radios = find.byType(Radio);
-    bool selected(int index) => tester.renderObject<RenderDiv>(radios.at(index)).semantics!.properties.toggled!;
+    bool selected(int index) {
+      final props = tester.renderObject<RenderDiv>(radios.at(index)).semantics!.properties;
+      return index == 0 ? props.toggled! : props.checked!;
+    }
+
     await tester.pumpWidget(const MainApp());
     await tester.pumpAndSettle();
     await Scroll.reveal(tester.element(label('单选框')));
