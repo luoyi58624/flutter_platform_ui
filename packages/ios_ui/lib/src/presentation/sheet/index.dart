@@ -5,10 +5,15 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart' show Style;
 import 'package:flutter/animation.dart' as flutter show Animation;
 
-import '../../app/index.dart';
 import '../../components/skin/glass.dart';
+import '../../components/skin/index.dart';
 
 part 'drag.dart';
+part 'ios18.dart';
+part 'ios26.dart';
+
+/// 只描述当前帧的面板外观。停靠、路由和上一页缩放始终共用同一套进度。
+typedef _SheetFrame = ({double gap, Style surface});
 
 /// Sheet 可以停靠的高度。比例以最大可用高度为基准，不包含键盘。
 enum CupertinoSheetDetent {
@@ -274,10 +279,9 @@ class CupertinoSheetRoute<T> extends PageRoute<T> {
   Widget buildTransitions(BuildContext context, animation, secondaryAnimation, Widget child) {
     final frame = Builder(
       builder: (context) {
-        final modern = CupertinoComponents.of(context).version == .ios26;
+        final skin = ControlSkin.of(context);
         final vars = Div.of(context);
         final media = MediaQuery.of(context);
-        final glass = modern && !media.highContrast;
         final color = vars.isDark ? vars.cardColor : vars.bgColor;
         final sheet = _drag.wrap(
           SafeArea(
@@ -304,10 +308,10 @@ class CupertinoSheetRoute<T> extends PageRoute<T> {
               child: sheet,
               builder: (_, panel) {
                 final fraction = _extent.value;
-                final floating = modern ? (2 - fraction * 2).clamp(0.0, 1.0) : 0.0;
-                final inset = math.max(math.min(10 * floating, box.maxWidth / 4), (box.maxWidth - 640) / 2);
-                final radius = modern ? 30.0 : 14.0;
-                final bottomRadius = radius * floating;
+                final frame = skin.liquid
+                    ? _ios26(color, skin.panelRadius, fraction, glass: !media.highContrast)
+                    : _ios18(color, skin.panelRadius);
+                final inset = math.max(math.min(frame.gap, box.maxWidth / 4), (box.maxWidth - 640) / 2);
                 final minimum = detents.contains(CupertinoSheetDetent.medium) ? .5 : 1.0;
                 return Stack(
                   fit: .expand,
@@ -316,15 +320,9 @@ class CupertinoSheetRoute<T> extends PageRoute<T> {
                       left: inset,
                       right: inset,
                       top: available - height * _progress(animation.value),
-                      height: math.max(0, height * math.max(fraction, minimum) - floating * 10),
+                      height: math.max(0, height * math.max(fraction, minimum) - frame.gap),
                       child: Div(
-                        style: Style(
-                          bgColor: glass ? color.withValues(alpha: .92) : color,
-                          clipBehavior: .antiAlias,
-                          borderRadius: .vertical(top: .circular(radius), bottom: .circular(bottomRadius)),
-                          backdropFilter: glass ? GlassSurface.fallback : null,
-                          boxShadow: glass ? GlassSurface.reflections : null,
-                        ).merge(style),
+                        style: frame.surface.merge(style),
                         child: MediaQuery(
                           data: media.removeViewInsets(removeBottom: true).removePadding(removeTop: true),
                           child: panel!,

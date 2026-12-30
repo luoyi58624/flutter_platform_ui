@@ -3,9 +3,12 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
-import '../../app/index.dart';
 import '../../components/basic/button/index.dart';
 import '../../components/skin/glass.dart';
+import '../../components/skin/index.dart';
+
+part 'ios18.dart';
+part 'ios26.dart';
 
 /// 锚定菜单与上下文菜单共用的命令。含子项时进入子菜单，不调用父项回调。
 class CupertinoMenuItem extends MenuItem {
@@ -157,6 +160,10 @@ class _MenuButtonState extends State<CupertinoMenuButton> {
   );
 }
 
+typedef _MenuSkin = ({double inset, double opacity, double radius, BorderRadius? itemRadius, List<BoxShadow> shadow});
+
+const _shadow = <BoxShadow>[.new(color: .new(0x28000000), blurRadius: 18, offset: .new(0, 5))];
+
 /// 所有 iOS 菜单共用面板外观，命中、导航、弹层开关仍由 Menu 处理。
 abstract final class CupertinoMenuPanel {
   static Widget build(
@@ -182,7 +189,7 @@ abstract final class CupertinoMenuPanel {
 
   /// 弹出菜单、选区右键菜单和收纳面板使用相同的圆角、字号与按压反馈。
   static MenuStyle styleOf(BuildContext context) {
-    final modern = CupertinoComponents.of(context).version == .ios26;
+    final appearance = ControlSkin.of(context).liquid ? _ios26 : _ios18;
     final vars = Div.of(context);
     final ink = vars.textColor;
     final surface = Color(vars.isDark ? 0xff28282a : 0xfffafafa);
@@ -192,22 +199,20 @@ abstract final class CupertinoMenuPanel {
       style: .new(
         minWidth: 192,
         maxWidth: 288,
-        padding: .all(modern ? 5 : 0),
+        padding: .all(appearance.inset),
         color: ink,
         iconColor: ink,
         fontSize: 17,
-        bgColor: contrast ? surface : surface.withValues(alpha: modern ? .78 : .94),
+        bgColor: contrast ? surface : surface.withValues(alpha: appearance.opacity),
         clipBehavior: .antiAlias,
-        borderRadius: .circular(modern ? 24 : 14),
+        borderRadius: .circular(appearance.radius),
         backdropFilter: contrast ? null : GlassSurface.fallback,
-        boxShadow: modern && !contrast
-            ? GlassSurface.reflections
-            : const [.new(color: .new(0x28000000), blurRadius: 18, offset: .new(0, 5))],
+        boxShadow: contrast ? _shadow : appearance.shadow,
       ),
       itemStyle: .new(
         minHeight: 44,
         padding: const .symmetric(horizontal: 14, vertical: 9),
-        borderRadius: modern ? .circular(18) : null,
+        borderRadius: appearance.itemRadius,
         cursor: SystemMouseCursors.click,
         onTap: pressed,
         onHover: pressed,

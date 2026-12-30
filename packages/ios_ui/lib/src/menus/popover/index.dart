@@ -3,8 +3,25 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
-import '../../app/index.dart';
 import '../../components/skin/glass.dart';
+import '../../components/skin/index.dart';
+
+part 'ios18.dart';
+part 'ios26.dart';
+
+typedef _PopupSkin = ({
+  double surfaceOpacity,
+  double bubbleRadius,
+  double bubbleOpacity,
+  bool tooltipArrow,
+  double tooltipRadius,
+  Filter? tooltipFilter,
+  List<BoxShadow>? reflections,
+});
+
+extension on ControlSkin {
+  _PopupSkin get _popup => liquid ? _ios26 : _ios18;
+}
 
 /// 对话框、自定义暂显区域和模态弹出层共用的圆角背景。
 ///
@@ -24,22 +41,22 @@ class CupertinoPopupSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final modern = CupertinoComponents.of(context).version == .ios26;
+    final skin = ControlSkin.of(context);
     final vars = Div.of(context);
     final high = MediaQuery.highContrastOf(context);
     final background = Color(vars.isDark ? 0xff29292b : 0xfffafafa);
     return Div(
       style: Style(
         color: vars.textColor,
-        borderRadius: .circular(modern ? 30 : 14),
+        borderRadius: .circular(skin.panelRadius),
         clipBehavior: .antiAlias,
         bgColor: !isSurfacePainted
             ? null
             : high
             ? background
-            : background.withValues(alpha: modern ? .8 : .94),
+            : background.withValues(alpha: skin._popup.surfaceOpacity),
         backdropFilter: !isSurfacePainted || high ? null : GlassSurface.fallback,
-        boxShadow: isSurfacePainted && modern && !high ? GlassSurface.reflections : null,
+        boxShadow: isSurfacePainted && !high ? skin._popup.reflections : null,
       ).merge(style),
       child: child,
     );
@@ -110,13 +127,13 @@ class CupertinoPopover extends StatelessWidget {
   /// 带箭头时由同一路径填充面板与箭头，避免接缝处叠出两层半透明色。
   Widget _surface(BuildContext context, Widget child) {
     if (!arrow) return CupertinoPopupSurface(child: child);
-    final modern = CupertinoComponents.of(context).version == .ios26;
+    final skin = ControlSkin.of(context);
     final dark = Div.of(context).isDark;
     final high = MediaQuery.highContrastOf(context);
-    final radius = BorderRadius.circular(modern ? 24 : 14);
+    final radius = BorderRadius.circular(skin._popup.bubbleRadius);
     final surface = Color(dark ? 0xff303033 : 0xfffafafa);
     return PopupBubble(
-      color: high ? surface : surface.withValues(alpha: modern ? .96 : .98),
+      color: high ? surface : surface.withValues(alpha: skin._popup.bubbleOpacity),
       radius: radius,
       size: 9,
       inset: 30,
@@ -157,7 +174,7 @@ class CupertinoTooltip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final modern = CupertinoComponents.of(context).version == .ios26;
+    final skin = ControlSkin.of(context);
     final vars = Div.of(context);
     final high = MediaQuery.highContrastOf(context);
     return Tooltip(
@@ -165,19 +182,19 @@ class CupertinoTooltip extends StatelessWidget {
       popupKey: popupKey,
       placement: placement,
       triggers: triggers,
-      arrow: !modern,
+      arrow: skin._popup.tooltipArrow,
       transition: MediaQuery.disableAnimationsOf(context) ? null : Tooltip.fadeTransition,
       style: Style(
         padding: const .symmetric(horizontal: 13, vertical: 8),
         maxWidth: 268,
-        borderRadius: .circular(modern ? 18 : 8),
+        borderRadius: .circular(skin._popup.tooltipRadius),
         fontSize: 14,
         fontWeight: .w500,
         lineHeight: 1.3,
         bgColor: high ? vars.textColor : vars.textColor.withValues(alpha: .88),
         color: vars.bgColor,
-        backdropFilter: modern && !high ? GlassSurface.fallback : null,
-        boxShadow: modern && !high ? GlassSurface.reflections : null,
+        backdropFilter: high ? null : skin._popup.tooltipFilter,
+        boxShadow: high ? null : skin._popup.reflections,
       ).merge(style),
       child: child,
     );

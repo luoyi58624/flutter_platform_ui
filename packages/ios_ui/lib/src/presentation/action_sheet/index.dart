@@ -3,8 +3,24 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
-import '../../app/index.dart';
 import '../../components/skin/glass.dart';
+import '../../components/skin/index.dart';
+
+part 'ios18.dart';
+part 'ios26.dart';
+
+typedef _ActionSheetSkin = ({
+  double inset,
+  double opacity,
+  double radius,
+  List<BoxShadow>? shadow,
+  bool accentActions,
+  double fontSize,
+});
+
+extension on ControlSkin {
+  _ActionSheetSkin get _actions => liquid ? _ios26 : _ios18;
+}
 
 /// 一项有类型的菜单操作。取消使用 null 表示，不占用业务值。
 class CupertinoActionSheetAction<T extends Object> {
@@ -73,13 +89,13 @@ class CupertinoActionSheet<T extends Object> extends StatefulWidget {
     bool dismissible = true,
     bool useRootNavigator = false,
   }) {
-    final modern = CupertinoComponents.of(context).version == .ios26;
+    final appearance = ControlSkin.of(context)._actions;
     final reduce = MediaQuery.maybeDisableAnimationsOf(context) == true;
     return Dialog.show<T>(
       context,
       alignment: .bottomCenter,
       constraints: const .new(maxWidth: 480),
-      insetPadding: .all(modern ? 12 : 8),
+      insetPadding: .all(appearance.inset),
       duration: reduce ? .zero : const .new(milliseconds: 260),
       curve: Curves.easeOutCubic,
       reverseCurve: Curves.easeInCubic,
@@ -127,7 +143,7 @@ class _SheetState<T extends Object> extends State<CupertinoActionSheet<T>> {
     final title = widget.title;
     final message = widget.message;
     assert(actions.isNotEmpty, 'CupertinoActionSheet 至少需要一个操作。');
-    final modern = CupertinoComponents.of(context).version == .ios26;
+    final appearance = ControlSkin.of(context)._actions;
     final vars = Div.of(context);
     final dark = vars.isDark;
     final contrast = MediaQuery.highContrastOf(context);
@@ -138,10 +154,10 @@ class _SheetState<T extends Object> extends State<CupertinoActionSheet<T>> {
     final group = Style(
       width: '100%',
       clipBehavior: .antiAlias,
-      bgColor: contrast ? surface : surface.withValues(alpha: modern ? .78 : .94),
-      borderRadius: .circular(modern ? 26 : 14),
+      bgColor: contrast ? surface : surface.withValues(alpha: appearance.opacity),
+      borderRadius: .circular(appearance.radius),
       backdropFilter: contrast ? null : GlassSurface.fallback,
-      boxShadow: modern && !contrast ? GlassSurface.reflections : null,
+      boxShadow: contrast ? null : appearance.shadow,
     );
     final separator = Div(
       style: .new(
@@ -153,8 +169,8 @@ class _SheetState<T extends Object> extends State<CupertinoActionSheet<T>> {
     final option = Style(
       minHeight: 54,
       padding: const .symmetric(horizontal: 14, vertical: 12),
-      color: modern ? ink : accent,
-      fontSize: modern ? 17 : 20,
+      color: appearance.accentActions ? accent : ink,
+      fontSize: appearance.fontSize,
       fontWeight: .w400,
       textAlign: .center,
       cursor: SystemMouseCursors.click,

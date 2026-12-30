@@ -6,7 +6,24 @@ import '../../app/index.dart';
 import '../../components/basic/accessories/index.dart';
 import '../../components/basic/button/index.dart';
 import '../../components/feedback/activity_indicator/index.dart';
+import '../../components/skin/index.dart';
 import '../../menus/popover/index.dart';
+
+part 'ios18.dart';
+part 'ios26.dart';
+
+typedef _DialogSkin = ({
+  Curve curve,
+  bool emphasizeCancel,
+  EdgeInsets padding,
+  Widget? top,
+  Widget betweenRows,
+  Widget betweenColumns,
+});
+
+extension on ControlSkin {
+  _DialogSkin get _dialog => liquid ? _ios26 : _ios18;
+}
 
 /// 使用 [show] 打开双操作确认框，或提供 [actions] 放到自定义对话框路由中。
 class CupertinoAlertDialog extends StatelessWidget {
@@ -54,14 +71,14 @@ class CupertinoAlertDialog extends StatelessWidget {
     bool dismissible = false,
     bool useRootNavigator = false,
   }) async {
-    final modern = CupertinoComponents.of(context).version == .ios26;
+    final skin = ControlSkin.of(context);
     final reduce = MediaQuery.maybeDisableAnimationsOf(context) == true;
     final result = await Dialog.show<bool>(
       context,
       dismissible: dismissible,
       barrierLabel: cancelText,
       useRootNavigator: useRootNavigator,
-      constraints: .new(maxWidth: modern ? 300 : 270),
+      constraints: .new(maxWidth: skin.dialogWidth),
       insetPadding: const .all(16),
       modalColor: const .new(0x66000000),
       duration: reduce ? .zero : const .new(milliseconds: 220),
@@ -79,8 +96,8 @@ class CupertinoAlertDialog extends StatelessWidget {
         final animation = ModalRoute.of(context)!.animation!;
         return ScaleTransition(
           scale: animation
-              .drive(CurveTween(curve: modern ? Curves.easeOutBack : Curves.easeOutCubic))
-              .drive(Tween<double>(begin: modern ? .88 : 1.08, end: 1)),
+              .drive(CurveTween(curve: skin._dialog.curve))
+              .drive(Tween<double>(begin: skin.dialogScale, end: 1)),
           child: dialog,
         );
       },
@@ -105,7 +122,7 @@ class CupertinoAlertDialog extends StatelessWidget {
           return CupertinoDialogAction(
             semanticLabel: text,
             isDefaultAction: isDestructiveAction
-                ? !confirm && CupertinoComponents.of(context).version == .ios18
+                ? !confirm && ControlSkin.of(context)._dialog.emphasizeCancel
                 : confirm,
             isDestructiveAction: confirm && isDestructiveAction,
             onPressed: state.busy
@@ -151,8 +168,7 @@ class CupertinoDialogAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final modern = CupertinoComponents.of(context).version == .ios26;
-    final vars = Div.of(context);
+    final skin = ControlSkin.of(context);
     final danger = CupertinoColors.systemRed.resolveFrom(context);
     final enabled = onPressed != null;
     void press(TapEventDetails event) {
@@ -160,47 +176,9 @@ class CupertinoDialogAction extends StatelessWidget {
       if (ModalRoute.isCurrentOf(context) != false) onPressed?.call();
     }
 
-    final Widget button;
-    if (modern) {
-      button = isDefaultAction || isDestructiveAction
-          ? CupertinoButton.filled(
-              disabled: !enabled,
-              autofocus: autofocus,
-              semanticLabel: semanticLabel,
-              style: .new(padding: const .all(8), bgColor: isDestructiveAction ? danger : null),
-              onTap: press,
-              child: child,
-            )
-          : CupertinoButton(
-              disabled: !enabled,
-              autofocus: autofocus,
-              semanticLabel: semanticLabel,
-              style: const .new(padding: .all(8)),
-              onTap: press,
-              child: child,
-            );
-    } else {
-      button = Button(
-        inheritTheme: false,
-        disabled: !enabled,
-        autofocus: autofocus,
-        semanticLabel: semanticLabel,
-        style: .new(
-          minHeight: 44,
-          padding: const .all(8),
-          textAlign: .center,
-          fontSize: 17,
-          fontWeight: isDefaultAction ? .w600 : .w400,
-          color: isDestructiveAction ? danger : vars.primary,
-          cursor: SystemMouseCursors.click,
-          onTap: .new(bgColor: vars.textColor.withValues(alpha: .16)),
-          onDisabled: const .new(opacity: .45),
-          onFocusVisible: .new(outline: .new(outlineColor: vars.primary, outlineWidth: 2, outlineOffset: -2)),
-        ),
-        onTap: press,
-        child: child,
-      );
-    }
+    final button = skin.liquid
+        ? _glassButton(danger, enabled, press)
+        : _classicButton(Div.of(context), danger, enabled, press);
     return TouchAction(enabled: enabled, child: button);
   }
 }
@@ -223,7 +201,7 @@ class _AlertBodyState extends State<_AlertBody> {
 
   @override
   Widget build(BuildContext context) {
-    final modern = CupertinoComponents.of(context).version == .ios26;
+    final appearance = ControlSkin.of(context)._dialog;
     return CupertinoPopupSurface(
       style: const .new(width: '100%'),
       child: Scroll(
@@ -255,7 +233,7 @@ class _AlertBodyState extends State<_AlertBody> {
             scrollKey: _scroll,
             allowMouseDrag: true,
             child: Padding(
-              padding: modern ? const .fromLTRB(12, 0, 12, 12) : .zero,
+              padding: appearance.padding,
               child: LayoutBuilder(
                 builder: (_, box) {
                   final actions = widget.actions;
@@ -265,19 +243,16 @@ class _AlertBodyState extends State<_AlertBody> {
                     mainAxisSize: .min,
                     crossAxisAlignment: .stretch,
                     children: [
-                      if (!modern) const CupertinoDivider(),
+                      ?appearance.top,
                       if (stacked)
-                        for (final (i, action) in order.indexed) ...[
-                          if (i > 0) modern ? const SizedBox(height: 8) : const CupertinoDivider(),
-                          action,
-                        ]
+                        for (final (i, action) in order.indexed) ...[if (i > 0) appearance.betweenRows, action]
                       else
                         IntrinsicHeight(
                           child: Row(
                             crossAxisAlignment: .stretch,
                             children: [
                               Expanded(child: actions.first),
-                              if (modern) const SizedBox(width: 8) else const CupertinoDivider(vertical: true),
+                              appearance.betweenColumns,
                               Expanded(child: actions.last),
                             ],
                           ),
