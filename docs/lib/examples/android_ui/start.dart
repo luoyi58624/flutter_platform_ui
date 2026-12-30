@@ -16,7 +16,14 @@ void main() => runApp(const AndroidStartExample());
 
 /// Install the preset above routes and overlays.
 class AndroidStartExample extends StatelessWidget {
-  const AndroidStartExample({super.key, this.child = const _Counter()});
+  const AndroidStartExample({
+    super.key,
+    this.version = .m2,
+    this.child = const _Counter(),
+  });
+
+  /// Use the same preset for the page, routes and overlays.
+  final AndroidVersion version;
 
   /// Replace this child to run a different example.
   final Widget child;
@@ -24,7 +31,7 @@ class AndroidStartExample extends StatelessWidget {
   @override
   Widget build(BuildContext context) => WidgetsApp(
     debugShowCheckedModeBanner: false,
-    color: const .new(0xff6200ee),
+    color: .new(version == .m3 ? 0xff6750a4 : 0xff6200ee),
     initialRoute: '/',
     supportedLocales: const [.new('en', 'US')],
     localizationsDelegates: AndroidComponents.localizationsDelegates,
@@ -32,20 +39,11 @@ class AndroidStartExample extends StatelessWidget {
       settings: settings,
       pageBuilder: (context, _, _) => builder(context),
     ),
-    builder: (context, navigator) {
-      final dark = ThemeModeProvider.isDark(context);
-      return ComponentProvider(
-        components: const AndroidComponents(),
-        child: Div(
-          style: .new(
-            bgColor: .new(dark ? 0xff202124 : 0xffffffff),
-            color: .new(dark ? 0xffffffff : 0xff202124),
-            fontSize: 14,
-          ),
-          child: navigator!,
-        ),
-      );
-    },
+    builder: (_, navigator) => ComponentProvider(
+      components: AndroidComponents(version: version),
+      style: const .new(fontSize: 14),
+      child: navigator!,
+    ),
     home: Center(child: child),
   );
 }

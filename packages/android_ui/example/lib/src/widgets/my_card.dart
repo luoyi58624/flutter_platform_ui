@@ -16,7 +16,7 @@ class DemoTitle extends StatelessWidget {
   );
 }
 
-/// 示例卡面沿用 M2 的配色与投影，外部留白由画廊统一控制。
+/// 示例卡面跟随 AndroidComponents 的配色与投影，外部留白由画廊统一控制。
 class MyCard extends StatelessWidget {
   const MyCard({super.key, required this.title, this.inset = true, required this.child});
 

@@ -19,7 +19,7 @@
 | Base（`base_widgets.dart`） | 构建设计系统的人 | 可独立工作的 Button、Card、Form、Input、PopupBubble、ContextMenu 等；状态、键盘、焦点、无障碍、组合关系 | 从 Provider 查皮肤、注册选区默认外观、强制 Material 图标或动效 |
 | `android_ui` | 使用组件的应用开发者 | 成品组件、根样式、菜单过渡、选区平台扩展命令 | 重写底层命中、文本排版、选区算法或复制一份表单状态机 |
 
-三个品牌包处于同一层。iOS 通过 [CupertinoComponents](../../../packages/ios_ui/README.md) 在 18 和 26 两套外观间切换。Windows 使用 `WinComponents(win7: ...)`，详见 [Windows 示例](../../../packages/win_ui/example/README.md)。Material 2 的基础组件复用边界见[逐模块审计](material2-base-audit.md)。
+三个品牌包处于同一层。Android 使用 `AndroidComponents(version: .m3)` 选择 Material 3，默认是 Material 2。iOS 通过 [CupertinoComponents](../../../packages/ios_ui/README.md) 在 18 和 26 两套外观间切换。Windows 使用 `WinComponents(win7: ...)`，详见 [Windows 示例](../../../packages/win_ui/example/README.md)。Material 2 的基础组件复用边界见[逐模块审计](material2-base-audit.md)。
 
 这里的“原子”指**独立的使用和定制单元**，不是“不能组合其他组件”。例如 `Menu` 可以复用 `Popup` 和 `Scroll`，但不能要求祖先提供一份组件注册表。无品牌也不等于不可用：没有主题时仍要有合理布局、命中范围、禁用态语义与键盘操作。
 
@@ -62,7 +62,7 @@ flowchart TD
 │   ├── ios_ui/                        # iOS 成品，支持 18 和 26 两套外观
 │   ├── win_ui/                        # Windows 成品与 example/
 │   └── android_ui/
-│       ├── example/                   # Material 2 画廊
+│       ├── example/                   # Material 2 / 3 画廊
 │       ├── lib/{android_ui.dart,src/}
 │       ├── test/                      # 成品外观、主题、命令及安装
 │       └── pubspec.yaml

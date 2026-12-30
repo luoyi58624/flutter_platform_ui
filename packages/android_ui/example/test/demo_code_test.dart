@@ -40,7 +40,7 @@ void main() {
       ],
       for (final id in ['button', 'input', 'switch', 'popup_menu']) 'lib/src/previews/$id.dart',
     ];
-    expect(paths.toSet(), hasLength(40));
+    expect(paths.toSet(), hasLength(41));
     for (final path in paths) {
       final source = await DemoSource.load(files, path);
       expect(source, contains("import 'package:android_ui/android_ui.dart';"), reason: path);

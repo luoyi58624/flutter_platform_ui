@@ -24,7 +24,7 @@ class Overview extends StatelessWidget {
     Widget panel(String id, Widget sample) {
       final entry = Exhibit.named(id);
       return AndroidCard(
-        style: Style(borderRadius: BorderRadius.circular(12)),
+        style: .new(borderRadius: .circular(12)),
         child: Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(20, 12, 12, 20),
           child: Column(
@@ -74,7 +74,7 @@ class Overview extends StatelessWidget {
     return Column(
       crossAxisAlignment: .stretch,
       children: [
-        _HeroPanel(dark: vars.isDark),
+        _HeroPanel(dark: vars.isDark, m3: (ComponentProvider.of(context) as AndroidComponents).version == .m3),
         const SizedBox(height: 26),
         Row(
           children: [
@@ -121,16 +121,16 @@ class Overview extends StatelessWidget {
 }
 
 class _HeroPanel extends StatelessWidget {
-  const _HeroPanel({required this.dark});
-  final bool dark;
+  const _HeroPanel({required this.dark, required this.m3});
+  final bool dark, m3;
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
       final compact = box.maxWidth < 510;
       return Div(
-        style: .new(clipBehavior: .antiAlias, borderRadius: .circular(16)),
+        style: .new(clipBehavior: .antiAlias, borderRadius: .circular(m3 ? 28 : 16)),
         child: Div(
-          style: .new(bgColor: .new(dark ? 0xff382b60 : 0xffe9e4ff)),
+          style: .new(bgColor: .new(m3 ? (dark ? 0xff4f378b : 0xffeaddff) : (dark ? 0xff382b60 : 0xffe9e4ff))),
           child: Stack(
             children: [
               PositionedDirectional(
@@ -150,7 +150,7 @@ class _HeroPanel extends StatelessWidget {
                   spacing: 10,
                   children: [
                     Text(
-                      'MATERIAL  DESIGN  2',
+                      m3 ? 'MATERIAL  DESIGN  3' : 'MATERIAL  DESIGN  2',
                       style: .new(
                         fontWeight: .bold,
                         letterSpacing: 1.8,
@@ -168,7 +168,7 @@ class _HeroPanel extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      '预览组件外观，试用真实交互。',
+                      '在顶栏切换 M2 / M3，比较同一组控件。',
                       style: .new(
                         color: .new(dark ? 0xffded7f6 : 0xff51426f),
                         lineHeight: 1.5,

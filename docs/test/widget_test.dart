@@ -36,9 +36,13 @@ import 'package:android_ui/android_ui.dart'
         AndroidAppBar,
         AndroidBottomTabBar,
         AndroidButton,
+        AndroidComponents,
         AndroidForm,
         AndroidIconButton,
-        AndroidInput;
+        AndroidInput,
+        AndroidSwitch,
+        AndroidVersion,
+        InputState;
 import 'package:win_ui/win_ui.dart'
     show WinButton, WinComponents, WinInput, WinTaskButton, WinTextEditor;
 
@@ -103,7 +107,8 @@ void main() {
     );
     expect(label('divBasic'), findsOneWidget);
     expect(label('First Material button'), findsNothing);
-    await tap('Material 2');
+    await tap('Android');
+    expect(label('Material 2 and 3'), findsOneWidget);
     expect(label('First Material button'), findsOneWidget);
     expect(label('Add to cart'), findsOneWidget);
     await tap('Add to cart');
@@ -205,6 +210,34 @@ void main() {
       await tester.tap(button);
       await tester.pumpAndSettle();
       expect(label('Clicks: 1'), findsWidgets);
+    }
+  });
+
+  testWidgets('Android 预设：版本切换保留表单和导航器，确认框看得到新值', (tester) async {
+    await webPreview(tester, 'androidVersions');
+    await tester.pumpAndSettle();
+    final navigator = tester.state(find.byType(Navigator));
+    final field = find.byType(AndroidInput);
+    final editor = tester.state<InputState>(field);
+    editor.selectAll();
+    editor.insertText('Piano');
+    await tester.pump();
+    await tester.tap(find.byType(AndroidSwitch));
+    await tester.pumpAndSettle();
+    for (final version in [AndroidVersion.m2, AndroidVersion.m3]) {
+      await tester.tap(label(version.name.toUpperCase()));
+      await tester.pumpAndSettle();
+      final preset =
+          ComponentProvider.of(navigator.context) as AndroidComponents;
+      expect(preset.version, version);
+      expect(tester.state(field), same(editor));
+      expect(editor.text, 'Piano');
+      expect(tester.state(find.byType(Navigator)), same(navigator));
+      await tester.tap(label('Review'));
+      await tester.pumpAndSettle();
+      expect(label('25 min · Sound off'), findsOneWidget);
+      await tester.tap(label('Done'));
+      await tester.pumpAndSettle();
     }
   });
 

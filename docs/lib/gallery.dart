@@ -40,7 +40,7 @@ class ExampleGallery extends StatelessWidget {
 /// Keep the platform colors local to the catalog, never the example routes.
 enum _Platform {
   core('Core', Icons.layers, .new(0xff087565)),
-  material('Material 2', Icons.android, .new(0xff6441b6)),
+  material('Android', Icons.android, .new(0xff6750a4)),
   ios('iOS', Icons.apple, .new(0xff0066cc)),
   windows('Windows', Icons.window, .new(0xff00658d));
 
@@ -50,7 +50,7 @@ enum _Platform {
   final Color color;
 
   static _Platform of(String group) => switch (group) {
-    'Material 2' => .material,
+    'Material 2' || 'Material 3' => .material,
     'iOS' => .ios,
     'Windows' => .windows,
     _ => .core,

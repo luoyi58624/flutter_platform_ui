@@ -169,8 +169,8 @@ export const material: Section[] = [
     items: [
       {
         text: '安装与入门', link: '/android_ui/',
-        description: '装好组件预设，运行第一个计数按钮。',
-        keywords: 'AndroidComponents AndroidVersion AndroidButton',
+        description: '运行计数按钮，在同一份表单上切换 Material 2 和 Material 3。',
+        keywords: 'AndroidComponents AndroidVersion AndroidButton Material 2 Material 3 M2 M3',
       },
       {
         text: '按钮、卡片与列表', link: '/android_ui/basics',

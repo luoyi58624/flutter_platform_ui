@@ -9,18 +9,17 @@ class MoreButtonExample extends StatefulWidget {
 }
 
 class _MoreButtonExampleState extends State<MoreButtonExample> {
-  static const _names = ['M2 UI', 'Material UI'];
-  String _current = _names.first;
+  int _current = 0;
   int _count = 0;
 
   void _increment() => setState(() => _count++);
 
   /// 不嵌套可点击的复选框。点文字、点框和键盘确认都只执行一次 onPressed。
-  Widget get _more => AndroidMoreButton(
+  Widget _more(List<String> names) => AndroidMoreButton(
     tooltip: '切换按钮样式',
     menus: [
-      for (final name in _names)
-        AndroidMenuItem(title: name, selected: _current == name, onPressed: () => setState(() => _current = name)),
+      for (final (index, name) in names.indexed)
+        AndroidMenuItem(title: name, selected: _current == index, onPressed: () => setState(() => _current = index)),
     ],
   );
 
@@ -29,7 +28,8 @@ class _MoreButtonExampleState extends State<MoreButtonExample> {
 
   Widget _preview(BuildContext context, BoxConstraints box) {
     final theme = Div.of(context);
-    final m2 = _current == _names.first;
+    final version = (ComponentProvider.of(context) as AndroidComponents).version;
+    final names = [version == .m3 ? 'M3 UI' : 'M2 UI', 'Material UI'];
     // 只在卡片内切换样式，顶栏和更多菜单保留原来的主题和位置。
     final tone = theme.isDark ? const Color(0xff90caf9) : const Color(0xff1565c0);
     final alternate = Style(
@@ -57,8 +57,8 @@ class _MoreButtonExampleState extends State<MoreButtonExample> {
               ],
             ),
             for (final (variant, label) in [
-              (ComponentVariant.base, 'Elevated'),
-              (ComponentVariant.flat, 'Filled'),
+              (ComponentVariant.base, version == .m3 ? 'Filled' : 'Elevated'),
+              (ComponentVariant.flat, version == .m3 ? 'Tonal' : 'Filled'),
               (ComponentVariant.outline, 'Outlined'),
             ])
               Wrap(
@@ -95,12 +95,12 @@ class _MoreButtonExampleState extends State<MoreButtonExample> {
           AndroidAppBar(
             automaticallyImplyLeading: false,
             ignoreStatusBar: true,
-            title: _current,
-            actions: [SizedBox.square(dimension: 48, child: _more)],
+            title: names[_current],
+            actions: [SizedBox.square(dimension: 48, child: _more(names))],
           ),
           Padding(
             padding: const .all(8),
-            child: Div(style: m2 ? null : alternate, child: card),
+            child: Div(style: _current == 0 ? null : alternate, child: card),
           ),
         ],
       ),

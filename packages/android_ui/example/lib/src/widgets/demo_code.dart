@@ -9,7 +9,7 @@ import 'package:android_ui/android_ui.dart';
 import 'dart_highlight.dart';
 
 /// 从正在演示的源文件读取代码。相对导入只限画廊的三份共享辅助文件：
-/// 展开公开依赖并在末尾附上实际用到的外壳，使复制结果能独立放进用户的 M2 工程。
+/// 展开公开依赖并在末尾附上实际用到的外壳，使复制结果能独立放进用户的 Android UI 工程。
 abstract final class DemoSource {
   /// 展示和复制共享同一个字符串。Windows 的 CRLF 统一为 LF，避免跨行着色留下孤立控制符。
   static Future<String> load(AssetBundle bundle, String path) async {

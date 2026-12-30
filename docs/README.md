@@ -21,7 +21,7 @@ npm --prefix docs run docs:dev
 | --- | --- |
 | `dart analyze lib test tool` | 检查预览、测试和文档工具 |
 | `flutter test --no-pub` | 运行预览交互回归 |
-| `flutter run` | 打开示例目录。底栏切换 Core、Material 2、iOS 和 Windows；示例按主题分组平铺，点行直接进入。宽屏显示预览 ID，可搜索标题、分组和 ID。加 `--route /divPosition` 可直达对齐示例 |
+| `flutter run` | 打开示例目录。底栏切换 Core、Android（Material 2 / 3）、iOS 和 Windows；示例按主题分组平铺，点行直接进入。宽屏显示预览 ID，可搜索标题、分组和 ID。加 `--route /divPosition` 可直达对齐示例 |
 | `dart run tool/previews.dart --check` | 检查示例目录、代码分组、源码区段和示例用语 |
 | `dart run tool/previews.dart --write` | 由注解更新独立 Flutter 目录 |
 | `npm --prefix docs run docs:build` | 检查目录，编译 Flutter Web 预览和 VitePress |

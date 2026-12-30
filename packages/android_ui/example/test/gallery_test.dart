@@ -14,6 +14,37 @@ void main() {
   final filter = RegExp(Platform.environment['UI_CASES'] ?? '.');
   final stress = Platform.environment['UI_STRESS'] == '1';
   if (filter.hasMatch('overview')) {
+    testWidgets('顶栏原地切换版本和亮暗，保留项目名称和开关状态', (tester) async {
+      final key = await Evidence.mount(tester, const GalleryApp(), const .new(1280, 880));
+      final version = find.byKey(const Key('version'));
+      final name = find.byKey(const Key('name'));
+      final editor = tester.state<InputState>(name);
+      editor.insertText('相册');
+      final toggle = find.byKey(const Key('notify'));
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      final node = tester.element(toggle);
+      for (final next in [AndroidVersion.m3, AndroidVersion.m2]) {
+        await tester.tap(version);
+        await tester.pumpAndSettle();
+        final context = tester.element(name);
+        expect((ComponentProvider.of(context) as AndroidComponents).version, next);
+        expect(find.byType(ComponentProvider), findsOneWidget);
+        expect(tester.state(name), same(editor));
+        expect(editor.text, '相册');
+        expect(tester.element(toggle), same(node));
+        expect(tester.getSize(name).height, next == .m3 ? 56 : 44);
+        if (next == .m3) {
+          expect(Div.of(context).primary, const Color(0xff6750a4));
+          await Evidence.save(tester, key, 'm3-desktop');
+          await tester.tap(find.byKey(const Key('theme')));
+          await tester.pumpAndSettle();
+          expect(Div.of(context).primary, const Color(0xffd0bcff));
+          await Evidence.save(tester, key, 'm3-dark');
+        }
+      }
+    });
+
     testWidgets('桌面：注入、保存、弹出菜单、切换主题和组件页', (tester) async {
       final key = await Evidence.mount(tester, const GalleryApp(), const Size(1280, 880));
       expect(ComponentProvider.of(tester.element(find.byKey(const Key('save')))), isA<AndroidComponents>());
@@ -62,35 +93,37 @@ void main() {
     });
   }
   for (final entry in Exhibit.all.where((e) => filter.hasMatch(e.id))) {
-    testWidgets('画廊 ${entry.id}：窄屏暗色与桌面', (tester) async {
-      // 额外的可复核窄屏档位。只跑大字模式时无需重复渲染桌面。
-      for (final narrow in [if (!stress) false, true]) {
-        final size = stress
-            ? const Size(320, 760)
-            : narrow
-            ? const Size(360, 844)
-            : const Size(1240, 920);
-        final key = await Evidence.mount(
-          tester,
-          GalleryApp(initialPage: entry, initialDark: narrow, initialRtl: narrow),
-          size,
-          scale: stress
-              ? 1.5
+    for (final version in AndroidVersion.values) {
+      testWidgets('画廊 ${version.name} ${entry.id}：窄屏暗色与桌面', (tester) async {
+        // 额外的可复核窄屏档位。只跑大字模式时无需重复渲染桌面。
+        for (final narrow in [if (!stress) false, true]) {
+          final size = stress
+              ? const Size(320, 760)
               : narrow
-              ? 1.15
-              : 1,
-        );
-        expect(find.byWidget(entry.page), findsOneWidget);
-        final suffix = stress
-            ? 'large'
-            : narrow
-            ? 'rtl'
-            : 'wide';
-        await Evidence.save(tester, key, 'm2-${entry.id}-$suffix');
-        await tester.pumpWidget(const SizedBox.shrink());
-        await tester.pump(const Duration(seconds: 3));
-        expect(tester.takeException(), isNull);
-      }
-    });
+              ? const Size(360, 844)
+              : const Size(1240, 920);
+          final key = await Evidence.mount(
+            tester,
+            GalleryApp(initialVersion: version, initialPage: entry, initialDark: narrow, initialRtl: narrow),
+            size,
+            scale: stress
+                ? 1.5
+                : narrow
+                ? 1.15
+                : 1,
+          );
+          expect(find.byWidget(entry.page), findsOneWidget);
+          final suffix = stress
+              ? 'large'
+              : narrow
+              ? 'rtl'
+              : 'wide';
+          await Evidence.save(tester, key, '${version.name}-${entry.id}-$suffix');
+          await tester.pumpWidget(const SizedBox.shrink());
+          await tester.pump(const Duration(seconds: 3));
+          expect(tester.takeException(), isNull);
+        }
+      });
+    }
   }
 }

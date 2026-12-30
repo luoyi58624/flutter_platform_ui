@@ -3,12 +3,37 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
-import 'package:android_ui/android_ui.dart' show Scroll, ScrollState;
+import 'package:android_ui/android_ui.dart'
+    show AndroidBottomTabBar, AndroidIconButton, AndroidListTile, Scroll, ScrollState;
 
 import 'support/gallery_find.dart';
 import 'support/evidence.dart';
 
 void main() {
+  Evidence.enableShadows();
+  testWidgets('同一个导航栏从 M2 切到 M3，保留收藏页和收藏记录', (tester) async {
+    final key = await Evidence.mount(
+      tester,
+      GalleryApp(initialPage: Exhibit.named('navigation')),
+      const .new(390, 844),
+    );
+    final bar = find.byType(AndroidBottomTabBar);
+    expect(tester.getSize(bar).height, 56);
+    await tester.tapAt(tester.getCenter(bar));
+    await tester.pumpAndSettle();
+    expect(tester.widget<AndroidBottomTabBar>(bar).selectedIndex, 1);
+    expect(tester.widget<AndroidListTile>(find.byType(AndroidListTile)).title, '暂无收藏');
+    await tester.tap(find.byWidgetPredicate((w) => w is AndroidIconButton && w.tooltip == '收藏节目'));
+    await tester.pumpAndSettle();
+    await Evidence.save(tester, key, 'm2-navigation');
+    await tester.tap(find.byKey(const Key('version')));
+    await tester.pumpAndSettle();
+    expect(tester.getSize(bar).height, 80);
+    expect(tester.widget<AndroidBottomTabBar>(bar).selectedIndex, 1);
+    expect(tester.widget<AndroidListTile>(find.byType(AndroidListTile)).title, '漫步湖畔');
+    await Evidence.save(tester, key, 'm3-navigation');
+  });
+
   testWidgets('直接打开靠后示例可见选中项，手动上翻不被换肤打断，返回总览时重新定位', (tester) async {
     await Evidence.mount(tester, GalleryApp(initialPage: Exhibit.named('tree')), const Size(1100, 640));
     final tree = find.byKey(const Key('nav-tree'));
@@ -35,11 +60,13 @@ void main() {
     await Evidence.mount(tester, GalleryApp(initialPage: Exhibit.named('switch')), desktop);
     final input = find.byKey(const Key('search'));
     final table = find.byKey(const Key('nav-table'));
+    // 新增示例会改变表格距底部的行数，滚到底应检查最后一个入口。
+    final last = find.byKey(ValueKey('nav-${Exhibit.all.last.id}'));
     final list = find.byKey(const Key('gallery-navigation'));
     final controller = tester.state<ScrollState>(find.descendant(of: list, matching: find.byType(Scroll)).first);
     controller.jumpTo(controller.maxScrollExtent);
     await tester.pumpAndSettle();
-    expect(table.hitTestable(), findsOneWidget);
+    expect(last.hitTestable(), findsOneWidget);
     final offset = controller.offset;
 
     Future<void> roundTrip() async {
@@ -53,7 +80,7 @@ void main() {
 
     await roundTrip();
     expect(tester.state<ScrollState>(find.descendant(of: list, matching: find.byType(Scroll)).first).offset, offset);
-    expect(table.hitTestable(), findsOneWidget);
+    expect(last.hitTestable(), findsOneWidget);
     await tester.tap(input);
     await tester.pump();
     tester.testTextInput.enterText('table');

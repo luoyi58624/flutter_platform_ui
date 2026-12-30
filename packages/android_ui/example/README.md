@@ -1,20 +1,31 @@
-# Material 2 组件画廊
+# Android · Material 2 / 3 组件画廊
 
 本目录是独立的 `m2_example` 应用，不是另一个组件库。依赖 [android_ui](../README.md) 的公开入口，不需要原独立仓库。
 
 包含 Android、iOS、Windows、macOS、Linux 和 Web 工程。在本目录执行 `flutter pub get`，用 `flutter devices` 查看设备，再运行 `flutter run -d <设备 ID>`。例如连接 Android 手机后指定其设备 ID，或使用 `flutter run -d windows`、`flutter run -d chrome`。仅构建 Android 调试安装包可执行 `flutter build apk --debug`。
 
 - [应用入口](lib/main.dart)：ComponentProvider、AndroidComponents、局部配色、暗色和 RTL。
-- [组件索引](lib/src/catalog.dart)：33 个示例。宽屏显示侧栏，窄屏从顶栏的菜单按钮打开目录。按中文名、类型或目录 ID 搜索；按回车或软键盘搜索键只打开唯一命中或精确同名的示例，多个模糊结果不自动跳页。
+- [组件索引](lib/src/catalog.dart)：34 个示例。宽屏显示侧栏，窄屏从顶栏的菜单按钮打开目录。按中文名、类型或目录 ID 搜索；按回车或软键盘搜索键只打开唯一命中或精确同名的示例，多个模糊结果不自动跳页。
 - 总览中的输入框、保存、重置、通知开关、排序菜单都可以直接操作。点击卡片标题旁的箭头查看详细用法。
 
-![桌面画廊](screenshots/m2-code-home.png)
+## 切换版本
+
+顶栏显示当前版本，旁边的 **M3** 或 **M2** 按钮切换到另一版。不需要重启应用；月亮 / 太阳独立切换亮暗。M2 保留画廊的自定义配色，M3 直接使用组件包预设。
+
+1. **总览**：输入项目名称，关掉消息通知再换版本。字段和开关保留原值，注意看填充、下划线、圆角和滑块尺寸。
+2. **操作 → 按钮**：在「外观与语义色」切换填充、色调、描边和文字，比较无类型按钮与指定 `type` 的按钮。
+3. **布局与反馈 → [导航栏](lib/src/examples/navigation.dart)**：点「收藏」再点顶栏爱心，原地切换版本。对比[同一页的 M2](screenshots/m2-navigation.png) 和 [M3](screenshots/m3-navigation.png)，选中的页面和节目不变。
+4. **表单**：打开[日期选择](screenshots/m3-date_picker-phone.png)和[时间选择](screenshots/m3-time_picker-phone.png)，查看 M3 的高层表面、标题和选中单位。
+
+![Material 3 桌面画廊](screenshots/m3-desktop.png)
+
+[M3 深色](screenshots/m3-dark.png) · [M2 桌面](screenshots/m2-code-home.png)
 
 [窄屏总览](screenshots/m2-phone.png) · [深色模式](screenshots/m2-dark.png) · [弹出菜单](screenshots/m2-popup.png) · [RTL 菜单](screenshots/m2-menu-rtl.png) · [语义色按钮](screenshots/m2-button-wide.png)
 
 ## 顶栏更多菜单
 
-在「操作 → [更多菜单](lib/src/examples/more_button.dart)」里打开顶栏三点。两行分别切换 M2 UI 和 Material UI 两种按钮外观。两套配色和圆角都使用同一组 AndroidButton，保留点击次数，不加载官方按钮。
+在「操作 → [更多菜单](lib/src/examples/more_button.dart)」里打开顶栏三点。两行仅切换当前版本的默认样式和 Material UI 自定义样式。两套配色和圆角都使用同一组 AndroidButton，保留点击次数，不加载官方按钮。
 
 ![浅色更多菜单](screenshots/m2-more.png)
 
@@ -24,7 +35,7 @@
 
 ## 查看与复制示例代码
 
-在每个演示下方点「查看代码」，或按 Tab 聚焦后用回车、空格展开。源码在按钮下方展开，加载完成不会自动滚动页面。总览的四张卡片和 33 个详情页都能操作；[按钮](screenshots/m2-code-two-demos.png)、列表行和开关各有两段演示，分别展开。可以[同时对照](screenshots/m2-code-overview.png)，收起不重置演示状态。源码默认折行；[窄屏](screenshots/m2-code-narrow.png)下可关闭换行横向阅读。[复制](screenshots/m2-code-copy.png)取整段代码，不只取当前可见的行。
+在每个演示下方点「查看代码」，或按 Tab 聚焦后用回车、空格展开。源码在按钮下方展开，加载完成不会自动滚动页面。总览的四张卡片和 34 个详情页都能操作；[按钮](screenshots/m2-code-two-demos.png)、列表行和开关各有两段演示，分别展开。可以[同时对照](screenshots/m2-code-overview.png)，收起不重置演示状态。源码默认折行；[窄屏](screenshots/m2-code-narrow.png)下可关闭换行横向阅读。[复制](screenshots/m2-code-copy.png)取整段代码，不只取当前可见的行。
 
 每段都是一个 Dart 库，不是带 `main()` 的完整应用。放到已按[应用入口](lib/main.dart)注册 `ComponentProvider(components: const AndroidComponents(), …)` 和本地化的工程中，使用对应的示例组件即可。复制时会把示例私有导入换成公开导入，并在末尾补齐用到的卡片或加载辅助组件。不同示例请分文件保存。
 
@@ -121,7 +132,7 @@ foreach ($kind in 'table','tree','folders','paths') {
 
 ## 截图复核
 
-在示例目录运行 `flutter test`。默认不写图片，不依赖系统字体。每个示例都在 1240×920 浅色和 360×844 深色 RTL、1.15 倍字号下挂载并卸载，检查构建、布局和延迟异常；总览另测抽屉、返回、主题、消息和菜单开闭。截图供人工复核，不是跨字体的逐像素 golden。
+在示例目录运行 `flutter test`。默认不写图片，不依赖系统字体。每个示例都用 M2 和 M3 分别在 1240×920 浅色和 360×844 深色 RTL、1.15 倍字号下挂载并卸载，检查构建、布局和延迟异常；总览另测抽屉、返回、主题、消息和菜单开闭。截图供人工复核，不是跨字体的逐像素 golden。
 
 常规 `flutter test` 使用测试字形，适合验证交互和布局，不用它验收字形和图标。要在 Windows 上复现上方的菜单截图，在示例目录单独打开 PowerShell，先构建测试入口，再用 SDK 自带的 `flutter_tester` 离屏绘制。这样不启动桌面窗口，正文使用运行环境的默认字体。模拟 Android 视口只能校验尺寸与布局，真机字形仍需在相应设备复核。
 

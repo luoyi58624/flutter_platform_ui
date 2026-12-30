@@ -51,7 +51,7 @@ class _MenuBarExampleState extends State<MenuBarExample> {
             ),
             AndroidMenuItem(
               title: '帮助',
-              children: [AndroidMenuItem(title: '关于', onPressed: () => _record('关于 Material 2'))],
+              children: [AndroidMenuItem(title: '关于', onPressed: () => _record('关于 Material Design'))],
             ),
           ],
         ),

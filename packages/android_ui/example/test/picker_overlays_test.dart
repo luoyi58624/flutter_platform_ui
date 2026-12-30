@@ -8,6 +8,7 @@ import 'support/gallery_find.dart';
 import 'support/evidence.dart';
 
 void main() {
+  Evidence.enableShadows();
   Finder action(String name) => find.byWidgetPredicate((w) => w is AndroidButton && w.child == name);
 
   Future<GlobalKey> open(WidgetTester tester, String id, Type type) async {
@@ -23,6 +24,26 @@ void main() {
     expect(action('确定').hitTestable(), findsOneWidget);
     return key;
   }
+
+  testWidgets('M3 中文弹层：默认色阶与暗色 RTL 大字下都能点到取消和确定', (tester) async {
+    for (final (id, type) in [('date_picker', AndroidDatePicker), ('time_picker', AndroidTimePicker)]) {
+      for (final compact in [false, true]) {
+        final key = await Evidence.mount(
+          tester,
+          GalleryApp(initialPage: Exhibit.named(id), initialVersion: .m3, initialDark: compact, initialRtl: compact),
+          compact ? const .new(320, 760) : const .new(390, 844),
+          scale: compact ? 1.5 : 1,
+        );
+        await tester.tap(find.byType(type));
+        await tester.pumpAndSettle();
+        expect(action('确定').hitTestable(), findsOneWidget);
+        await Evidence.save(tester, key, 'm3-$id-${compact ? 'large' : 'phone'}');
+        await tester.tap(action('取消'));
+        await tester.pumpAndSettle();
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
+    }
+  });
 
   testWidgets('中文月历在窄屏翻年选元旦，确认前后字段值相互隔离', (tester) async {
     final key = await open(tester, 'date_picker', AndroidDatePicker);

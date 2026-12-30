@@ -22,7 +22,7 @@ const sidebar = Object.fromEntries(packages.flatMap(({ paths, groups }) => {
 export default withElDocs(defineConfig({
   lang: 'zh-CN',
   title: 'Flutter Platform UI',
-  description: '按包试用核心视图、无样式控件、Material 2、Windows 和 iOS 组件，查看对应的 Flutter 示例源码。',
+  description: '按包试用核心视图、无样式控件、Android（Material 2 / 3）、Windows 和 iOS 组件，查看对应的 Flutter 示例源码。',
   markdown: {
     theme: 'one-dark-pro',
     codeTransformers: [{

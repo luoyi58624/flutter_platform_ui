@@ -31,6 +31,7 @@ import 'examples/tag.dart';
 import 'examples/table.dart';
 import 'examples/tree.dart';
 import 'examples/progress.dart';
+import 'examples/navigation.dart';
 import 'examples/scroll.dart';
 import 'examples/group_box.dart';
 import 'examples/drawer.dart';
@@ -128,6 +129,15 @@ class Exhibit {
     Exhibit('数据展示', 'table', '表格', 'AndroidTable', Icons.table_chart, TableExample()),
     Exhibit('数据展示', 'tree', '树形控件', 'AndroidTree', Icons.account_tree, TreeExample()),
     Exhibit('数据展示', 'progress', '进度条', 'AndroidProgress', Icons.donut_large, ProgressExample()),
+    Exhibit(
+      '布局与反馈',
+      'navigation',
+      '导航栏',
+      'AndroidBottomTabBar',
+      Icons.view_carousel,
+      NavigationExample(),
+      maxWidth: 440,
+    ),
     Exhibit('布局与反馈', 'scroll', '滚动', 'Scroll', Icons.swap_vert, ScrollExample(), maxWidth: 600),
     Exhibit('布局与反馈', 'group_box', '分组框', 'AndroidGroupBox', Icons.select_all, GroupBoxExample()),
     Exhibit('布局与反馈', 'drawer', '抽屉', 'AndroidDrawer', Icons.view_sidebar, DrawerExample()),

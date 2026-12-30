@@ -4,7 +4,7 @@ Flutter 组件工作仓库。组件和示例在各自目录内测试，性能基
 
 | 用途 | 导入 | 主要内容 |
 | --- | --- | --- |
-| Android 组件（Material 2） | [`package:android_ui/android_ui.dart`](packages/android_ui/README.md) | AndroidComponents、AndroidButton、AndroidInput、表单、菜单、表格与树 |
+| Android 组件（Material 2 / 3） | [`package:android_ui/android_ui.dart`](packages/android_ui/README.md) | AndroidComponents、AndroidButton、AndroidInput、表单、菜单、表格与树 |
 | Windows 成品 | [`package:win_ui/win_ui.dart`](packages/win_ui/README.md) | WinComponents(win7: …)、桌面控件、菜单栏、下拉和右键级联 |
 | iOS 成品 | [`package:ios_ui/ios_ui.dart`](packages/ios_ui/README.md) | CupertinoComponents、表单、日期滚轮、导航、设置列表、对话框和菜单，支持 iOS 18 和 26 |
 | 基础组件 | [`package:core_widgets/base_widgets.dart`](packages/core_widgets/lib/src/base_widgets/README.md) | Button、Card、Form、Input、ContextMenu、PopupBubble、导航和数据控件 |
@@ -20,9 +20,9 @@ Flutter 组件工作仓库。组件和示例在各自目录内测试，性能基
 
 ## 应用入口
 
-使用成品控件时，在 `WidgetsApp.builder` 的导航子树外放置 `ComponentProvider`，传入 `const AndroidComponents()`、`WinComponents(win7: useAero)` 或 `const CupertinoComponents(version: .ios26)`。页面布局直接使用 `package:core_widgets/base_widgets.dart` 中的 `Scaffold`，背景色跟随预设的 `Tokens.bgColor`。
+使用成品控件时，在 `WidgetsApp.builder` 的导航子树外放置 `ComponentProvider`，传入 `const AndroidComponents(version: .m3)`（默认 `.m2`）、`WinComponents(win7: useAero)` 或 `const CupertinoComponents(version: .ios26)`。页面布局直接使用 `package:core_widgets/base_widgets.dart` 中的 `Scaffold`，背景色跟随预设的 `Tokens.bgColor`。
 
-- [Material 2 画廊](packages/android_ui/example/README.md)：32 个示例，支持暗色、窄屏和 RTL。
+- [Android 画廊](packages/android_ui/example/README.md)：34 个示例，支持原地切换 M2 / M3、深色、窄屏和 RTL。
 - [Windows 桌面](packages/win_ui/example/README.md)：在同一个工作区试用开始菜单、设置、文件资源管理器和任务管理器。
 - [基础组件封装边界](docs/plans/ui-packages/material2-base-audit.md)：各模块职责和迁移注意事项。
 

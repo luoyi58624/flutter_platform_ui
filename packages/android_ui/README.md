@@ -2,11 +2,11 @@
 
 从 `package:android_ui/android_ui.dart` 导入 Android 组件。安装 `AndroidComponents` 后直接使用 **AndroidButton、AndroidInput**，不用在预设里注册控件构造器。
 
-应用入口通过 `AndroidComponents(version: .m2)` 选择外观，默认是 `AndroidVersion.m2`。预留的 `.m3` 当前仍使用 M2 外观，不是独立的 Material 3 实现。切换预设无需更换组件类名。
+在应用入口用 `AndroidComponents(version: .m3)` 启用 Material 3。省略 `version` 时仍使用 Material 2。两版共享组件类、控制器和业务值，运行中切换不必替换页面。
 
-以 [AndroidButton](lib/src/components/basic/button/index.dart) 为例，参数、交互与波纹共用一个入口，[m2.dart](lib/src/components/basic/button/m2.dart) 定义现有外观，[m3.dart](lib/src/components/basic/button/m3.dart) 预留下一版。应用不需要直接导入内部文件。
+以 [AndroidButton](lib/src/components/basic/button/index.dart) 为例，参数、交互与波纹共用一个入口，[m2.dart](lib/src/components/basic/button/m2.dart) 和 [m3.dart](lib/src/components/basic/button/m3.dart) 分别定义两种外观。应用不需要直接导入内部文件。
 
-[33 个交互示例与截图](example/README.md) · [只用公开入口的实测](test/public_api_test.dart) · [基础层职责与迁移对照](../../docs/plans/ui-packages/material2-base-audit.md)
+[34 个交互示例与截图](example/README.md) · [只用公开入口的实测](test/public_api_test.dart) · [基础层职责与迁移对照](../../docs/plans/ui-packages/material2-base-audit.md)
 
 ```dart
 import 'package:core_widgets/flutter_widgets.dart';
@@ -15,12 +15,12 @@ import 'package:android_ui/android_ui.dart';
 void main() {
   var city = '';
   runApp(WidgetsApp(
-    color: const .new(0xff6200ee),
+    color: const .new(0xff6750a4),
     // 日期、时间等弹层跟随应用语言；不必再导入别的组件库。
     supportedLocales: const [.new('zh', 'CN')],
     localizationsDelegates: AndroidComponents.localizationsDelegates,
     builder: (_, _) => ComponentProvider(
-      components: const AndroidComponents(version: .m2),
+      components: const AndroidComponents(version: .m3),
       child: Center(
         child: SizedBox(
           width: 280,
@@ -37,9 +37,25 @@ void main() {
 
 含弹层的页面要保留 Navigator 和 Overlay。已有应用可在 `WidgetsApp.builder` 中返回 `ComponentProvider(components: const AndroidComponents(), child: child!)`，不要丢弃传入的导航子树。完整写法见[画廊入口](example/lib/main.dart)。在宿主 pubspec 中开启 `flutter: uses-material-design: true` 以打包图标字体。
 
+## 切换 M2 / M3
+
+只更新应用根部 `ComponentProvider` 的 `components`，不要给 Navigator 或页面加版本 Key。试着在[画廊](example/lib/main.dart)录入项目名称，再切换版本；或者直接运行[带表单的版本对照](../../docs/lib/examples/android_ui/versions.dart)。
+
+| 组件 | 默认 M2 | M3 |
+| --- | --- | --- |
+| AndroidButton | 36 高、6 圆角 | 40 高、20 圆角；默认浮起，指定 `type` 实心填充，`.flat` 色调填充，另有 `.outline` 和 `.text` |
+| AndroidInput、AndroidSelect | 默认描边，44 高 | 默认填充，56 高，`themeData: .new(filled: false)` 可切回描边 |
+| AndroidSwitch | 细轨道，固定大小的圆形滑块 | 52 × 32 轨道，滑块直径关闭 16、开启 24、按住 28 |
+| 顶栏 / 底部导航 | 56 / 56 | 64 / 80，底部选中图标使用 64 × 32 指示器 |
+| 卡片 / 弹窗 | 卡面加投影 | 低层和高层表面，圆角分别为 12 / 28 |
+| 工具提示 | 最小高度 32，宽度不超过 280 | [纯文本提示](https://github.com/androidx/androidx/blob/androidx-main/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Tooltip.kt)最小 40 × 24、最大宽度 200，滑块数值提示共用反色底 |
+| `withRipple()` | 悬停 4%，按下 25% | 悬停 8%，按下 10%；显式传入的透明度优先 |
+
+[M2](lib/src/app/m2.dart) 和 [M3](lib/src/app/m3.dart) 各自提供浅色和深色预设，不读取系统壁纸。M3 参考 [Android 官方说明中的颜色角色、形状与层级](https://developer.android.com/develop/ui/compose/designsystems/material3)。`success`、`info`、`warning` 等扩展语义色，以及表格、树等控件沿用本项目 API，不是 Android 原生控件的封装。
+
 ## 共用基础组件主题
 
-应用入口安装一次 `AndroidComponents`。应用级调整传给这一层的 `style`，只改一块界面就用祖先 `Div.style.vars`，只改单个控件就传它的 `style`。不要为局部配色再套一层 `ComponentProvider`，它替换预设，不合并祖先预设。
+应用入口安装一次 `AndroidComponents`。应用级调整传给 `ComponentProvider.style`，只改一块界面就用祖先 `Div.style.vars`，只改单个控件就传它的 `style`。不要为局部配色再套一层 `ComponentProvider`，它替换预设，不合并祖先预设。
 
 ```dart
 const Div(

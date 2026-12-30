@@ -34,6 +34,7 @@ import 'examples/android_ui/theme.dart' show m2Theme;
 import 'examples/android_ui/toolbar.dart' show m2Toolbar;
 import 'examples/android_ui/tree.dart' show m2Tree;
 import 'examples/android_ui/variants.dart' show m2Variants;
+import 'examples/android_ui/versions.dart' show androidVersions;
 import 'examples/base_widgets/badge.dart' show baseBadge;
 import 'examples/base_widgets/button.dart' show baseButton;
 import 'examples/base_widgets/button_expand.dart' show baseButtonExpand;
@@ -280,6 +281,7 @@ const exampleIndex = [
   (id: 'm2Toolbar', page: 'android_ui/menus', preview: Preview(name: 'Floating toolbar', group: 'Material 2', size: .new(640, 298)), build: m2Toolbar),
   (id: 'm2Tree', page: 'android_ui/data', preview: Preview(name: 'Project tree', group: 'Material 2', size: .new(640, 322)), build: m2Tree),
   (id: 'm2Variants', page: 'android_ui/basics', preview: Preview(name: 'Button variants and semantic colors', group: 'Material 2', size: .new(640, 400)), build: m2Variants),
+  (id: 'androidVersions', page: 'android_ui/index', preview: Preview(name: 'Material 2 and 3', group: 'Material 3', size: .new(520, 488)), build: androidVersions),
   (id: 'baseBadge', page: 'core_widgets/base_widgets/status', preview: Preview(name: 'Numeric, text and dot badges', group: 'Base widgets', size: .new(640, 198)), build: baseBadge),
   (id: 'baseButton', page: 'core_widgets/base_widgets/button', preview: Preview(name: 'Default button and keyboard activation', group: 'Base widgets', size: .new(640, 136)), build: baseButton),
   (id: 'baseButtonExpand', page: 'core_widgets/base_widgets/button', preview: Preview(name: 'Disclosure with a custom child', group: 'Base widgets', size: .new(640, 232)), build: baseButtonExpand),

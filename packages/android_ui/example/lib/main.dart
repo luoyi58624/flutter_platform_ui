@@ -19,10 +19,18 @@ Future<void> main() async {
   runApp(const GalleryApp());
 }
 
-/// 画廊从公开入口使用 Material 2；「更多菜单」在同一组按钮上切换两套样式。
+/// 在顶栏切换整个画廊的 Material 版本。导航器、当前页面和表单草稿不会重建。
 class GalleryApp extends StatefulWidget {
-  const GalleryApp({super.key, this.initialPage, this.initialDark = false, this.initialRtl = false});
+  const GalleryApp({
+    super.key,
+    this.initialPage,
+    this.initialDark = false,
+    this.initialRtl = false,
+    this.initialVersion = .m2,
+  });
 
+  /// 初始设计版本，默认保留 M2。
+  final AndroidVersion initialVersion;
   final Exhibit? initialPage;
   final bool initialDark;
   final bool initialRtl;
@@ -32,6 +40,7 @@ class GalleryApp extends StatefulWidget {
 }
 
 class _GalleryAppState extends State<GalleryApp> {
+  late AndroidVersion _version = widget.initialVersion;
   late bool _dark = widget.initialDark;
   late bool _rtl = widget.initialRtl;
   late Exhibit? _page = widget.initialPage;
@@ -44,6 +53,10 @@ class _GalleryAppState extends State<GalleryApp> {
 
   @override
   Widget build(BuildContext context) {
+    final m3 = _version == .m3;
+    final target = m3 ? 'M2' : 'M3';
+    final name = m3 ? 'Material 3' : 'Material 2';
+    // M2 保留原来的画廊配色；M3 直接展示组件包的基准明暗色。
     final ink = Color(_dark ? 0xfff7f4ff : 0xff232137);
     final accent = Color(_dark ? 0xffb9a5ff : 0xff5933c5);
     final canvas = Color(_dark ? 0xff17161f : 0xfff6f6fb);
@@ -56,26 +69,25 @@ class _GalleryAppState extends State<GalleryApp> {
       Tokens.cardColor: surface,
     };
     return WidgetsApp(
-      title: 'Material 2 · 组件画廊',
+      title: '$name · 组件画廊',
       locale: const Locale('zh', 'CN'),
       supportedLocales: const [Locale('zh', 'CN')],
       localizationsDelegates: AndroidComponents.localizationsDelegates,
-      color: accent,
+      color: m3 ? const .new(0xff6750a4) : accent,
       debugShowCheckedModeBanner: false,
       pageRouteBuilder: <T>(settings, builder) =>
           PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
       builder: (context, child) => Directionality(
         textDirection: _rtl ? .rtl : .ltr,
         child: ThemeModeProvider(
-          data: ThemeModeData(brightness: _dark ? .dark : .light),
+          data: .new(brightness: _dark ? .dark : .light),
           child: ComponentProvider(
-            components: const AndroidComponents(),
+            components: AndroidComponents(version: _version),
             style: .new(
-              vars: colors,
-              onDark: .new(vars: colors),
+              vars: m3 ? null : colors,
+              onDark: m3 ? null : .new(vars: colors),
               direction: _rtl ? .rtl : .ltr,
               fontSize: 14,
-              color: ink,
               textDecorationLine: .none,
             ),
             child: child!,
@@ -87,18 +99,21 @@ class _GalleryAppState extends State<GalleryApp> {
           // 开发用的拖拽采样对照独立启动，不打断用户在画廊里的调节。
           if (const bool.fromEnvironment('DRAG_COMPARISON')) return const DragComparisonPage();
           final wide = constraints.maxWidth >= 900;
+          final vars = Div.of(context);
           final page = _page;
           return Scaffold(
             appBar: AndroidAppBar(
-              themeData: .new(
-                elevation: 1,
-                style: .new(bgColor: surface, color: ink, iconColor: ink, height: 64),
-              ),
+              themeData: m3
+                  ? null
+                  : .new(
+                      elevation: 1,
+                      style: .new(bgColor: surface, color: ink, iconColor: ink, height: 64),
+                    ),
               automaticallyImplyLeading: false,
               leading: wide
                   ? Padding(
                       padding: const EdgeInsetsDirectional.only(start: 14),
-                      child: Icon(Icons.layers, color: accent, size: 32),
+                      child: Icon(Icons.layers, color: vars.primary, size: 32),
                     )
                   : AndroidIconButton(
                       key: const Key('catalog'),
@@ -126,13 +141,13 @@ class _GalleryAppState extends State<GalleryApp> {
                 builder: (context, space) {
                   final compact = space.maxWidth < 5.3 * MediaQuery.textScalerOf(context).scale(20);
                   return Text(
-                    compact ? 'M2' : 'Material 2',
-                    semantics: const .new(label: 'Material 2'),
+                    compact ? _version.name.toUpperCase() : name,
+                    semantics: .new(label: name),
                     style: .new(
-                      color: ink,
-                      fontSize: 20,
-                      fontWeight: .w700,
-                      letterSpacing: -.4,
+                      color: vars.textColor,
+                      fontSize: m3 ? 22 : 20,
+                      fontWeight: m3 ? .w400 : .w700,
+                      letterSpacing: m3 ? 0 : -.4,
                       direction: .ltr,
                       maxLines: 1,
                     ),
@@ -140,6 +155,15 @@ class _GalleryAppState extends State<GalleryApp> {
                 },
               ),
               actions: [
+                AndroidButton(
+                  key: const .new('version'),
+                  variant: .outline,
+                  type: .primary,
+                  semanticLabel: '切换到 $target',
+                  style: .new(minWidth: 48, padding: .symmetric(horizontal: wide ? 16 : 8)),
+                  onTap: (_) => setState(() => _version = m3 ? .m2 : .m3),
+                  child: wide ? '切换到 $target' : target,
+                ),
                 AndroidIconButton(
                   key: const Key('direction'),
                   icon: _rtl ? Icons.format_textdirection_l_to_r : Icons.format_textdirection_r_to_l,
@@ -208,7 +232,7 @@ class _GalleryAppState extends State<GalleryApp> {
                                           crossAxisAlignment: .center,
                                           children: [
                                             Text(page.title, style: const .new(fontSize: 26, fontWeight: .bold)),
-                                            Text(page.symbol, style: .new(fontSize: 16, color: accent)),
+                                            Text(page.symbol, style: .new(fontSize: 16, color: vars.primary)),
                                           ],
                                         ),
                                         page.page,
@@ -306,9 +330,10 @@ class _NavigationState extends State<_Navigation> {
   @override
   Widget build(BuildContext context) {
     final vars = Div.of(context);
+    final m3 = (ComponentProvider.of(context) as AndroidComponents).version == .m3;
     final active = vars.primary;
     final entries = _matches(_query);
-    final extent = (MediaQuery.textScalerOf(context).scale(14) * 1.5 + 24).clamp(46.0, double.infinity);
+    final extent = (MediaQuery.textScalerOf(context).scale(14) * 1.5 + 24).clamp(m3 ? 56.0 : 46.0, double.infinity);
     final rows = <Widget>[];
     Widget item(Exhibit? entry) {
       final selected = entry == widget.selected;
@@ -324,9 +349,9 @@ class _NavigationState extends State<_Navigation> {
             bgColor: selected ? active.withValues(alpha: .1) : null,
             color: color,
             iconColor: color,
-            borderRadius: .circular(6),
+            borderRadius: .circular(m3 ? extent / 2 : 6),
             padding: const .symmetric(horizontal: 14),
-            minHeight: 42,
+            minHeight: m3 ? 52 : 42,
           ),
           onTap: (_) => widget.pick(entry),
           child: Row(
