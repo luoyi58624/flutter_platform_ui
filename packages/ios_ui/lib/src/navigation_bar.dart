@@ -64,6 +64,8 @@ class CupertinoNavigationBar extends StatelessWidget {
       bgColor: contrast ? surface : surface.withValues(alpha: .86),
       backdropFilter: contrast ? null : GlassSurface.fallback,
     );
+    // NavigationToolbar 把前置槽强制拉到整栏高度，让槽位居中而不拉长玻璃按钮。
+    Widget leadingSlot(Widget child) => Center(widthFactor: 1, child: child);
     return AppBar(
       ignoreStatusBar: ignoreStatusBar,
       style:
@@ -83,12 +85,14 @@ class CupertinoNavigationBar extends StatelessWidget {
       scrolledUnderStyle: modern && !contrast ? under.merge(style) : null,
       child: AppBar.buildToolbar(
         context,
-        leading: leading,
+        leading: leading == null ? null : leadingSlot(leading!),
         automaticallyImplyLeading: automaticallyImplyLeading,
-        backButtonBuilder: (_, {required close, required onTap}) => CupertinoNavigationBarBackButton(
-          onTap: onTap,
-          close: close,
-          semanticLabel: close ? closeButtonLabel : backButtonLabel,
+        backButtonBuilder: (_, {required close, required onTap}) => leadingSlot(
+          CupertinoNavigationBarBackButton(
+            onTap: onTap,
+            close: close,
+            semanticLabel: close ? closeButtonLabel : backButtonLabel,
+          ),
         ),
         title: middle ?? title,
         centerTitle: true,

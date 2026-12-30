@@ -22,6 +22,39 @@ void main() {
   Finder label(String s) => find.byWidgetPredicate((w) => w is Div && w.child == s);
   Finder button(String name) => find.byWidgetPredicate((w) => w is Button && w.semanticLabel == name);
 
+  testWidgets('iOS 26 的返回按钮和自定义前置按钮均保留圆形，不被 56 点导航栏拉长', (tester) async {
+    const first = Scaffold(
+      appBar: CupertinoNavigationBar(
+        leading: CupertinoNavigationBarBackButton(semanticLabel: '退出'),
+        middle: '列表',
+      ),
+    );
+    await tester.pumpWidget(host(first));
+    await tester.pumpAndSettle();
+    final nav = tester.state<NavigatorState>(find.byType(Navigator));
+    for (final name in ['退出', '返回', '关闭']) {
+      if (name != '退出') {
+        nav.push<void>(
+          CupertinoPageRoute(
+            fullscreenDialog: name == '关闭',
+            builder: (_) => const Scaffold(appBar: CupertinoNavigationBar(middle: '详情')),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+      final slot = tester.getRect(find.byType(AppBar));
+      final rect = tester.getRect(button(name));
+      expect(slot.height, 56);
+      expect(rect.size, const Size.square(44));
+      expect(rect.center.dy, slot.center.dy);
+      if (name != '退出') {
+        await tester.tap(button(name));
+        await tester.pumpAndSettle();
+      }
+    }
+    expect(nav.canPop(), isFalse);
+  });
+
   testWidgets('导航栏消费顶部安全区，子路由自动返回，全屏路由可关闭', (tester) async {
     const home = Scaffold(appBar: CupertinoNavigationBar(middle: '首页'));
     await tester.pumpWidget(host(home, version: .ios18, padding: const .only(top: 24)));
