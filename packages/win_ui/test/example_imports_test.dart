@@ -32,18 +32,23 @@ void main() {
       multiLine: true,
     );
     final failures = <String>[];
+    const docs = '../../docs/lib/examples/win_ui';
     // 独立使用 packages/ 时不要求同时检出文档站。
-    for (final root in [
-      'example/lib',
-      'example/test',
-      if (Directory('../../docs/lib/examples').existsSync()) '../../docs/lib/examples/win_ui',
-    ]) {
+    for (final root in ['example/lib', 'example/test', if (Directory('../../docs/lib/examples').existsSync()) docs]) {
       for (final file in Directory(root).listSync(recursive: true, followLinks: false).whereType<File>()) {
         if (!file.path.endsWith('.dart')) continue;
         final code = file.readAsStringSync();
         for (final directive in directives.allMatches(code)) {
           final path = directive[2]!;
           if (directive[1] == 'core_widgets' && !path.startsWith('src/')) continue;
+          // 文档索引从示例本身读取 @Preview；只允许导入这个注解，不开放其他 Flutter 组件。
+          if (root == docs &&
+              path == 'widget_previews.dart' &&
+              directive[0]!.trimLeft().startsWith('import') &&
+              directive[3]!.trim() == 'show Preview' &&
+              code.contains('@Preview(')) {
+            continue;
+          }
           if (const {'foundation.dart', 'gestures.dart', 'services.dart'}.contains(path)) continue;
           if (path == 'rendering.dart' || path == 'semantics.dart') {
             final show = RegExp(r'^\s*show\s+([\w\s,]+)$').firstMatch(directive[3]!);
