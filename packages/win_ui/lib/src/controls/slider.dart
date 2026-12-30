@@ -17,6 +17,9 @@ class const WinSlider({
   final double min = 0,
   final double max = 100,
   final double? step,
+
+  /// 设为 true 时，拖动只在滑块内预览，松手才触发 [onChanged]。键盘调节仍逐档提交。
+  final bool commitOnEnd = false,
   final Color? color,
   final bool showValue = true,
   final Axis orientation = .horizontal,
@@ -33,6 +36,7 @@ class const WinSlider({
       min: min,
       max: max,
       step: step,
+      commitOnEnd: commitOnEnd,
       focusNode: focusNode,
       disabled: onChanged == null,
       onChanged: onChanged,

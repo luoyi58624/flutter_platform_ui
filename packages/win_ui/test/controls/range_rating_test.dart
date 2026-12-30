@@ -7,6 +7,41 @@ import '../../../core_widgets/test/testing.dart' show RenderDivTestAccess;
 import '../support/stage.dart';
 
 void main() {
+  testWidgets('单值滑块延迟提交：拖动取消不写回，松手只提交一次，键盘逐档提交', (t) async {
+    final events = <double>[];
+    final ends = <double>[];
+    await t.pumpWidget(
+      WinStage.build(
+        WinSlider(value: 50, step: 5, commitOnEnd: true, onChanged: events.add, onChangeEnd: ends.add),
+        fluent: true,
+      ),
+    );
+    final center = t.getCenter(find.byType(WinSlider));
+    final cancelled = await t.startGesture(center, kind: .mouse);
+    await cancelled.moveBy(const .new(-42, 0));
+    await t.pump();
+    await cancelled.cancel();
+    await t.pumpAndSettle();
+    expect(events, isEmpty);
+    expect(ends, isEmpty);
+
+    final drag = await t.startGesture(center, kind: .mouse);
+    await drag.moveBy(const .new(32, 0));
+    await t.pump();
+    await drag.moveBy(const .new(30, 0));
+    await t.pump();
+    expect(events, isEmpty);
+    await drag.up();
+    await t.pumpAndSettle();
+    final value = events.single;
+    expect(value, greaterThan(50));
+    expect(ends, [value]);
+    await t.sendKeyEvent(.arrowLeft);
+    await t.pumpAndSettle();
+    expect(events, [value, value - 5]);
+    expect(ends, events);
+  });
+
   testWidgets('双游标独立方向键与 Tab，约束端点不穿越，切换 RTL 不丢焦点', (t) async {
     final focus = FocusNode();
     addTearDown(focus.dispose);

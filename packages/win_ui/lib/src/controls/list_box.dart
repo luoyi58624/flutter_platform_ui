@@ -123,6 +123,7 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
   int _cursor = -1, _anchor = -1;
   int _columns = 1;
   double _height = 0;
+  Widget? _rows;
   bool _active = false, _pending = false;
   String _prefix = '';
   Duration? _lastTyped;
@@ -158,8 +159,16 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _rows = null;
+  }
+
+  @override
   void didUpdateWidget(WinListBox<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
+    // 只在内部移动光标时复用视口。外部选区、数据和构建器更新均按新配置重建。
+    _rows = null;
     // 单选的外部跳转即使仍有键盘焦点也要同步光标。扩展选择的 Ctrl 移动则不能重置锚点。
     final changed = (!_active || widget.mode == .single) && !setEquals(oldWidget.selected, widget.selected);
     if (widget.mode != oldWidget.mode ||
@@ -233,13 +242,15 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
 
   /// 单击与键盘共用选择规则。锚点不随 Shift 伸缩而移动，禁用行不能被加入选区。
   void _select(int index, {bool move = false, bool control = false, bool shift = false}) {
-    if (!_enabled || index < 0 || index >= _items.length || _items[index].disabled) return;
+    if (!_enabled || index < 0 || index >= _items.length) return;
+    final item = _items[index];
+    if (item.disabled) return;
     final range = shift && widget.mode == .extended && _anchor >= 0;
     if (!range && !(move && control)) _anchor = index;
     if (_cursor != index) setState(() => _cursor = index);
     _reveal();
     if (move && (_checked || (control && !range))) return;
-    final value = _items[index].value;
+    final value = item.value;
     if (range) {
       final next = control ? {...widget.selected} : <T>{};
       final first = math.min(index, _anchor);
@@ -356,6 +367,17 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
 
   Widget _row(int index, ControlSkin s, [WinGridView<T>? grid]) {
     final item = _items[index];
+    // 订阅落在单行，不让虚拟列表的共享 builder 重新读取整窗数据。
+    return Builder(
+      key: _SlotKey<T>(item.value),
+      builder: (context) {
+        context.dependOnInheritedWidgetOfExactType<_ListCursor>(aspect: item.value);
+        return _buildRow(index, item, s, grid);
+      },
+    );
+  }
+
+  Widget _buildRow(int index, SelectOption<T> item, ControlSkin s, WinGridView<T>? grid) {
     final enabled = _enabled && !item.disabled;
     final selected = widget.selected.contains(item.value);
     final current = _active && index == _cursor;
@@ -519,12 +541,38 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
           fontSize: s.controlFontSize,
           lineHeight: 1.3,
         ),
-        child: WinScrollFrame(
-          verticalStep: _height,
-          fixedTracks: _simple ? const {.vertical} : const {},
-          child: widget is WinGridView<T> ? _grid(widget as WinGridView<T>, s) : _linear(s),
+        child: _ListCursor(
+          value: _active && _cursor >= 0 && _cursor < _items.length ? _items[_cursor].value : null,
+          child: _rows ??= WinScrollFrame(
+            verticalStep: _height,
+            fixedTracks: _simple ? const {.vertical} : const {},
+            child: widget is WinGridView<T> ? _grid(widget as WinGridView<T>, s) : _linear(s),
+          ),
         ),
       ),
     );
   }
+}
+
+/// 虚拟槽位与行内 Div 保留各自的业务键，重排时仍按值迁移。
+class _SlotKey<T extends Object> extends ValueKey<T> {
+  const _SlotKey(super.value);
+}
+
+/// Ctrl 移动或复选列表导航只影响新旧行，得失焦还需刷新选区配色。
+class _ListCursor extends InheritedModel<Object> {
+  const _ListCursor({required this.value, required super.child});
+
+  final Object? value;
+
+  /// 视口本身更新时，虚拟列表会重新传入当前行数据，无需再唤醒旧行。
+  @override
+  bool updateShouldNotify(_ListCursor oldWidget) => identical(child, oldWidget.child) && value != oldWidget.value;
+
+  @override
+  bool updateShouldNotifyDependent(_ListCursor oldWidget, Set<Object> dependencies) =>
+      value == null ||
+      oldWidget.value == null ||
+      dependencies.contains(value) ||
+      dependencies.contains(oldWidget.value);
 }

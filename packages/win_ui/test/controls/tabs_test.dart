@@ -52,10 +52,17 @@ void main() {
     );
     await t.pumpAndSettle();
     expect(ctrl.currentState!.offset, 48);
+    final forward = t.widget<WinCommandButton>(next);
+    ctrl.currentState!.jumpTo(66);
+    await t.pump();
+    expect(t.widget<WinCommandButton>(next), same(forward), reason: '中间滚动不重建翻页命令');
     await t.tap(next);
     await t.pumpAndSettle();
     expect(ctrl.currentState!.offset, greaterThan(200));
     expect(find.text('桌面 3').hitTestable(), findsOne);
+    ctrl.currentState!.jumpTo(ctrl.currentState!.maxScrollExtent);
+    await t.pump();
+    expect(t.widget<WinCommandButton>(next).onPressed, isNull);
     ctrl.currentState!.jumpTo(0);
     await t.pumpWidget(view(492));
     await t.pumpAndSettle();

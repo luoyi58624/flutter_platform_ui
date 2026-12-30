@@ -208,6 +208,76 @@ void main() {
     expect(submitted, isEmpty);
   });
 
+  testWidgets('万项按需建议：键盘高亮复用标题和其他行，点击、回车按位置提交新建的候选', (t) async {
+    var reads = 0;
+    var lookups = 0;
+    final source = WinListSource<int>(
+      itemCount: 10000,
+      indexOfValue: (value) {
+        lookups++;
+        return value;
+      },
+      itemAt: (i) {
+        reads++;
+        return .new(value: i, label: '项目 $i');
+      },
+    );
+    Widget search() =>
+        WinStage.build(WinSearchBox<int>(autofocus: true, suggestions: (_) => source, onSelected: selected.add));
+    await t.pumpWidget(search());
+    await t.pumpAndSettle();
+    await type(t, '项目');
+    final first = t.widget<WinSelectionItem>(option(0));
+    final other = t.widget<WinSelectionItem>(option(1));
+    reads = 0;
+    await press(t, .arrowDown);
+    expect(reads, 1, reason: '首行可用且已在视口内，只需检查一个候选');
+    expect(t.widget<WinSelectionItem>(option(0)).child, same(first.child));
+    expect(t.widget<WinSelectionItem>(option(1)), same(other));
+    await t.tap(option(0));
+    await t.pumpAndSettle();
+    expect(selected, [0]);
+    await type(t, '更多项目');
+    await press(t, .arrowUp);
+    expect(option(9999).hitTestable(), findsOne);
+    reads = 0;
+    await t.pumpWidget(search());
+    await t.pumpAndSettle();
+    expect(lookups, 1);
+    expect(reads, lessThan(100), reason: '刷新末项高亮不能从第一项开始查找');
+    expect(t.widget<WinSelectionItem>(option(9999)).selected, isTrue);
+    reads = 0;
+    await t.sendKeyEvent(.enter);
+    expect(reads, 1, reason: '确认末项不应重扫所有候选');
+    expect(selected, [0, 9999]);
+    await t.pumpAndSettle();
+  });
+
+  testWidgets('旧建议回调不能提交换序、禁用或新查询中的候选', (t) async {
+    final items = [...choices];
+    await t.pumpWidget(
+      WinStage.build(
+        WinSearchBox<int>(autofocus: true, suggestions: (q) => q == '旧' ? items : choices, onSelected: selected.add),
+      ),
+    );
+    await t.pumpAndSettle();
+    await type(t, '旧');
+    final choose = t.widget<WinSelectionItem>(option(2)).onSelect;
+    await press(t, .arrowDown);
+    items[0] = items.removeLast();
+    choose();
+    await press(t, .enter);
+    expect(selected, isEmpty, reason: '原来的键盘落点不能提交新占据该行的候选');
+    items[0] = const .new(value: 2, disabled: true);
+    choose();
+    await type(t, '新');
+    choose();
+    expect(selected, isEmpty);
+    await t.tap(option(2));
+    await t.pumpAndSettle();
+    expect(selected, [2]);
+  });
+
   testWidgets('大字号 RTL 反向揭示最后一个候选；未传选中回调时提交标签', (t) async {
     await t.pumpWidget(build(count: 1000, fallback: true));
     await t.pumpAndSettle();

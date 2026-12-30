@@ -9,6 +9,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 
 import 'command.dart';
 import 'input.dart';
+import 'list_box.dart' show WinListSource;
 import 'selection_item.dart';
 import 'skin.dart';
 import 'symbol.dart';
@@ -25,6 +26,8 @@ class const WinSearchBox<T extends Object>({
   final String searchLabel = '搜索',
   final ValueChanged<String>? onChanged,
   final ValueChanged<String>? onSubmitted,
+
+  /// 返回当前查询的候选。大列表可返回 [WinListSource]，刷新时按业务值索引恢复高亮。
   final List<SelectOption<T>> Function(String query)? suggestions,
   final ValueChanged<T>? onSelected,
   final bool autofocus = false,
@@ -45,13 +48,15 @@ class const WinSearchBox<T extends Object>({
 class WinSearchBoxState<T extends Object> extends State<WinSearchBox<T>> {
   final _field = GlobalKey<InputState>();
   final _popup = GlobalKey<PopupState>();
-  final _ownFocus = FocusNode(debugLabel: '搜索框');
+  FocusNode? _ownFocus;
   final _scroll = GlobalKey<ScrollState>();
   final _revision = ValueNotifier(0);
   List<SelectOption<T>> _items = const [];
-  int _index = -1;
+  // 同时记住业务值，避免原列表换序后按旧下标提交另一条建议。
+  final _highlight = ValueNotifier<({int index, T value})?>(null);
+  int get _index => _highlight.value?.index ?? -1;
   bool _all = false, _filling = false;
-  FocusNode get _focus => widget.focusNode ?? _ownFocus;
+  FocusNode get _focus => widget.focusNode ?? (_ownFocus ??= FocusNode(debugLabel: '搜索框'));
 
   String get text => _field.currentState?.text ?? widget.modelValue?.value ?? widget.value ?? '';
   bool get isOpen => _popup.currentState?.isOpen ?? false;
@@ -84,10 +89,11 @@ class WinSearchBoxState<T extends Object> extends State<WinSearchBox<T>> {
       close();
       return;
     }
-    final previous = keep && _index >= 0 ? _items[_index].value : null;
+    final previous = keep ? _highlight.value?.value : null;
     _all = all;
     _items = widget.suggestions!(all ? '' : query);
-    _index = previous == null ? -1 : _items.indexWhere((o) => !o.disabled && o.value == previous);
+    final index = previous == null ? -1 : _locate(previous);
+    _highlight.value = index < 0 || previous == null ? null : (index: index, value: previous);
     if (_items.isEmpty) {
       close();
       return;
@@ -95,6 +101,16 @@ class WinSearchBoxState<T extends Object> extends State<WinSearchBox<T>> {
     if (!isOpen) _popup.currentState?.open();
     _revision.value++;
     if (_scroll.currentState case final scroll? when !keep && scroll.offset != 0) scroll.jumpTo(0);
+  }
+
+  /// 按需数据源已有反查索引，不遍历窗口外的建议。索引过期或该项已禁用时取消高亮。
+  int _locate(T value) {
+    final items = _items;
+    if (items is! WinListSource<T>) return items.indexWhere((o) => !o.disabled && o.value == value);
+    final i = items.indexOfValue(value);
+    if (i == null || i < 0 || i >= items.length) return -1;
+    final option = items[i];
+    return !option.disabled && option.value == value ? i : -1;
   }
 
   void _toggleHistory() {
@@ -115,16 +131,20 @@ class WinSearchBoxState<T extends Object> extends State<WinSearchBox<T>> {
 
   void _submit({bool raw = false}) {
     if (_composing || widget.disabled) return;
-    if (!raw && isOpen && _index >= 0) {
-      _choose(_items[_index]);
+    final active = _highlight.value;
+    if (!raw && isOpen && active != null) {
+      _choose(active.index, active.value);
       return;
     }
     close();
     widget.onSubmitted?.call(text);
   }
 
-  void _choose(SelectOption<T> option) {
-    if (!isOpen || widget.disabled || _composing || option.disabled || !_items.contains(option)) return;
+  /// 按当前行号取一次最新候选。按需列表每次读取可以返回新对象，不能用实例查找整列。
+  void _choose(int index, T expected) {
+    if (!isOpen || widget.disabled || _composing || index < 0 || index >= _items.length) return;
+    final option = _items[index];
+    if (option.disabled || option.value != expected) return;
     close();
     if (widget.historyMode) {
       _filling = true;
@@ -177,9 +197,9 @@ class WinSearchBoxState<T extends Object> extends State<WinSearchBox<T>> {
     final origin = _index == -1 && !forward ? 0 : _index;
     for (int step = 1; step <= _items.length; ++step) {
       final next = (origin + (forward ? step : -step)) % _items.length;
-      if (_items[next].disabled) continue;
-      _index = next;
-      _revision.value++;
+      final option = _items[next];
+      if (option.disabled) continue;
+      _highlight.value = (index: next, value: option.value);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted || !isOpen || _index < 0 || _scroll.currentState == null) return;
         final p = _scroll.currentState!;
@@ -270,12 +290,21 @@ class WinSearchBoxState<T extends Object> extends State<WinSearchBox<T>> {
                           ),
                         );
                         if (option.disabled) return Div(semantics: .new(enabled: false), child: content);
-                        return WinSelectionItem(
+                        // 方向键只换高亮，不重新构建整个列表。非高亮行直接沿用原来的选择面。
+                        WinSelectionItem row(bool selected) => .new(
                           key: ValueKey(option.value),
                           semanticLabel: option.text,
-                          selected: i == _index,
-                          onSelect: () => _choose(option),
+                          selected: selected,
+                          onSelect: () {
+                            // 换了查询或同一列表原地换序时，旧行不能提交现在占据该位置的项。
+                            if (identical(options, _items)) _choose(i, option.value);
+                          },
                           child: content,
+                        );
+                        return ValueListenableBuilder(
+                          valueListenable: _highlight,
+                          child: row(false),
+                          builder: (_, active, child) => i == active?.index ? row(true) : child!,
                         );
                       },
                     ),
@@ -306,7 +335,7 @@ class WinSearchBoxState<T extends Object> extends State<WinSearchBox<T>> {
               anchorPolicy: const (hideWhenClipped: true, sideWidthFloor: null, minPanelHeight: 0.0),
               onOpening: (_) => !widget.disabled && _focus.hasFocus && _items.isNotEmpty,
               onOpenChanged: (opened) {
-                if (!opened) _index = -1;
+                if (!opened) _highlight.value = null;
               },
               popupBuilder: (_, child) => TapRegion(groupId: group, child: child),
               builder: _list,
@@ -360,8 +389,9 @@ class WinSearchBoxState<T extends Object> extends State<WinSearchBox<T>> {
 
   @override
   void dispose() {
-    _ownFocus.dispose();
+    _ownFocus?.dispose();
     _revision.dispose();
+    _highlight.dispose();
     super.dispose();
   }
 }

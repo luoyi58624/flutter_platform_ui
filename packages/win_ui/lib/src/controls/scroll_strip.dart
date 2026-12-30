@@ -100,39 +100,48 @@ class _OverflowStripState extends State<_OverflowStrip> {
     super.dispose();
   }
 
-  Widget _buttons(ScrollState state) => ListenableBuilder(
-    listenable: state.offsetListenable,
-    builder: (context, _) {
-      final skin = ControlSkin.of(context);
-      final rtl = Directionality.of(context) == TextDirection.rtl;
-      Widget arrow(bool next) {
-        final available = next ? state.extentAfter : state.extentBefore;
-        return WinCommandButton(
-          semanticLabel: '${_vertical ? (next ? '向下' : '向上') : (next ? '向后' : '向前')}滚动${widget.label ?? '页签'}',
-          width: _width / 2,
-          height: _vertical ? _reserved : widget.height - 3,
-          style: core.Style(
-            bgColor: widget.flat ? null : Color(skin.dark ? 0xff383838 : 0xfff0f0f0),
-            border: widget.flat ? null : core.Border.all(borderColor: skin.edge),
-          ),
-          onPressed: available < .01
-              ? null
-              : () {
-                  if (_scroll != state || !state.mounted) return;
-                  final delta = state.viewportDimension * (next ? .7 : -.7);
-                  state.jumpBy(delta);
-                },
-          child: WinIcon(
-            _vertical ? (next ? .down : .up) : (next == rtl ? .left : .right),
-            size: 11,
-            color: widget.foreground ?? skin.ink,
-          ),
-        );
-      }
+  /// 偏移量逐帧变化，但翻页按钮只关心能否前后滚动。外观或视口变化时随外层重新构造。
+  Widget _buttons(ScrollState state) {
+    final skin = ControlSkin.of(context);
+    final rtl = Directionality.of(context) == .rtl;
+    Widget arrow(bool next, bool enabled) {
+      return WinCommandButton(
+        semanticLabel: '${_vertical ? (next ? '向下' : '向上') : (next ? '向后' : '向前')}滚动${widget.label ?? '页签'}',
+        width: _width / 2,
+        height: _vertical ? _reserved : widget.height - 3,
+        style: .new(
+          bgColor: widget.flat ? null : .new(skin.dark ? 0xff383838 : 0xfff0f0f0),
+          border: widget.flat ? null : .all(borderColor: skin.edge),
+        ),
+        onPressed: !enabled
+            ? null
+            : () {
+                if (_scroll != state || !state.mounted) return;
+                final delta = state.viewportDimension * (next ? .7 : -.7);
+                state.jumpBy(delta);
+              },
+        child: WinIcon(
+          _vertical ? (next ? .down : .up) : (next == rtl ? .left : .right),
+          size: 11,
+          color: widget.foreground ?? skin.ink,
+        ),
+      );
+    }
 
-      return Row(mainAxisSize: MainAxisSize.min, children: [arrow(false), arrow(true)]);
-    },
-  );
+    (bool, bool)? previous;
+    late Widget buttons;
+    return ListenableBuilder(
+      listenable: state.offsetListenable,
+      builder: (_, _) {
+        final edges = (state.extentBefore >= .01, state.extentAfter >= .01);
+        if (edges != previous) {
+          previous = edges;
+          buttons = Row(mainAxisSize: .min, children: [arrow(false, edges.$1), arrow(true, edges.$2)]);
+        }
+        return buttons;
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {

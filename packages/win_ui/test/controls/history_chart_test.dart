@@ -139,6 +139,22 @@ void main() {
     }
   });
 
+  testWidgets('隐藏网格或移动整格不重绘历史曲线，网格相位变化仍重绘', (t) async {
+    final samples = List<double>.filled(21, 50);
+    Future<CustomPainter> painter(int phase, {bool grid = true}) async {
+      await t.pumpWidget(WinStage.build(WinHistoryChart(samples: samples, showGrid: grid, divisions: 5, phase: phase)));
+      final plot = find.descendant(of: find.byType(WinHistoryChart), matching: find.byType(CustomPaint));
+      return t.widget<CustomPaint>(plot).painter!;
+    }
+
+    final hidden = await painter(0, grid: false);
+    expect((await painter(1, grid: false)).shouldRepaint(hidden), isFalse);
+    final first = await painter(0);
+    expect(first.shouldRepaint(hidden), isTrue);
+    expect((await painter(4)).shouldRepaint(first), isFalse);
+    expect((await painter(5)).shouldRepaint(first), isTrue);
+  });
+
   testWidgets('空值、负载越界、单点与极小视口仍可绘制', (t) async {
     await t.pumpWidget(stage([]));
     await t.pumpWidget(stage([double.infinity], second: [21]));

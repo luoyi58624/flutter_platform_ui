@@ -276,6 +276,56 @@ void main() {
     expect(WinWindowMode.right.areaFor(const Size(643, 452)), const Rect.fromLTRB(321, 0, 643, 452));
   });
 
+  test('重复定位不广播，解除最大化或移除排列记录仍各通知一次', () {
+    final window = open('A');
+    var changes = 0;
+    manager.addListener(() => changes++);
+    const rect = Rect.fromLTWH(40, 20, 400, 200);
+    for (var i = 0; i < 20; i++) {
+      window.setBounds(rect);
+    }
+    expect(changes, 1);
+    window.maximize();
+    window.setBounds(rect);
+    expect(window.mode, WinWindowMode.normal);
+    expect(changes, 3);
+
+    const area = Size(800, 600);
+    final desk = manager.currentWorkspace;
+    expect(desk.arrange(.cascade, area), isTrue);
+    final arranged = window.boundsFor(area);
+    window.setBounds(arranged);
+    expect(desk.lastLayout, isNull);
+    window.setBounds(arranged);
+    expect(changes, 5);
+  });
+
+  testWidgets('三窗口改名只更新自身标题栏，平移和松手复用所有窗框命令', (t) async {
+    open('A');
+    final middle = open('B');
+    final front = open('C');
+    await t.pumpWidget(host());
+    await t.pumpAndSettle();
+    // 比较命令 Widget 而非 Element，避免把正常的元素复用误计为跳过构建。
+    Set<WinCommandButton> commands() => t.widgetList<WinCommandButton>(button('关闭')).toSet();
+    final before = commands();
+    expect(before, hasLength(3));
+    middle.title = '已改名';
+    await t.pumpAndSettle();
+    expect(find.winText('已改名'), findsOne);
+    final renamed = commands();
+    expect(renamed.intersection(before), hasLength(2));
+
+    final mouse = await t.startGesture(const .new(250, 76), kind: .mouse);
+    await mouse.moveBy(const .new(40, 25));
+    await t.pump();
+    expect(commands(), renamed);
+    await mouse.up();
+    await t.pumpAndSettle();
+    expect(front.boundsFor(const .new(800, 600)).topLeft, const Offset(120, 85));
+    expect(commands(), renamed);
+  });
+
   testWidgets('移动只在释放时提交通知；贴靠再拖回；从右下角缩小到最小尺寸', (tester) async {
     final w = open('资源');
     var ticks = 0;

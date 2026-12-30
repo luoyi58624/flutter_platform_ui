@@ -38,7 +38,7 @@ Widget app(bool useAero, Widget home) => WidgetsApp(
 | 输入与编辑 | `WinInput`、`WinPasswordBox`、`WinIpAddressBox`、`WinHotKeyBox`、`WinSimpleComboBox`、`WinTextEditor`、`WinRichEditBox`。 |
 | `WinComboBox` | 在 `WinFluent` 中，非编辑单选框展开时，当前选项原位覆盖触发框。经典窗口、搜索和多选默认沿边展开。显式 `placement` 优先；`.center` 居中的是整个面板，不是选中行。 |
 | 列表与导航 | `WinListBox`、`WinGridView` 和 `WinDragListBox` 支持按需读取；`WinNavigationView`、`WinFlipView`、`WinPagerControl` 管理导航和翻页。 |
-| 数值、日期和颜色 | `WinRangeSlider`、`WinRatingControl`、`WinProgressBar`、`WinRangeCalendar`、`WinDatePicker`、`WinTimePicker`、`WinColorSpectrum`。 |
+| 数值、日期和颜色 | `WinSlider`、`WinRangeSlider`、`WinRatingControl`、`WinProgressBar`、`WinRangeCalendar`、`WinDatePicker`、`WinTimePicker`、`WinColorSpectrum`。 |
 | 命令 | `WinCommandButton` 提供平面工具栏按钮。无回调即禁用；纯图标可提供 `tooltip` 和读屏标签。`WinTooltip` 可单独用于其他目标。 |
 | 工作区 | `WinWindowHost`、`WinWindowManager` 管理应用内窗口。`WinWindowThumbnail` 从现有图层生成预览，避免二次构建客户区。 |
 | 桌面外壳 | `WinTaskbar`、`WinTaskButton`、`WinFlyoutSurface`、`WinQuickAction` 与 `WinTileGrid`。 |
@@ -122,5 +122,11 @@ Widget reportList(Set<int> selected, ValueChanged<Set<int>> update) => SizedBox(
 ```
 
 虚拟化只减少可见范围以外的创建工作，不会把全选变成常数时间。要做大列表的按键定位，可另外提供 `findPrefix`，避免逐项读取。参见[列表选择](example/lib/src/controls/choices.dart)和[拖动排序](example/lib/src/controls/ordering.dart)。
+
+`WinSearchBox.suggestions` 也可以直接返回 `WinListSource`，不必先转成普通列表。刷新候选时用 `indexOfValue` 恢复高亮，确认时按行号读取并核对业务值，`itemAt` 无需保留上次返回的对象。
+
+### 滑块松手再提交
+
+拖动会触发昂贵的筛选或图表更新时，给 `WinSlider` 或 `WinRangeSlider` 传 `commitOnEnd: true`。滑块自行显示预览，松手时才通过 `onChanged` 提交变化，取消拖动不写回。键盘仍逐档提交。需要实时联动时保留默认值 `false`。
 
 [运行示例与验收说明](example/README.md) · [菜单回归](test/menus/menu_test.dart) · [控件回归](test/controls/controls_test.dart)

@@ -345,6 +345,10 @@ class _SlotState extends State<_Slot> {
   final _focus = FocusScopeNode(traversalEdgeBehavior: TraversalEdgeBehavior.closedLoop);
   final _systemMenu = GlobalKey<PopupState>();
   final _motion = ValueNotifier<Rect?>(null);
+  // 槽位按窗口身份复用。窗框自行订阅 _Scope；八个热区只在输入时读取当前布局。
+  late final _floatingFrame = _chrome(true);
+  late final _maximizedFrame = _chrome(false);
+  late final _edges = [for (final grip in _Grip.values.skip(1)) _edge(grip)];
   _Drag? _drag;
   PointerUpEvent? _lastTitleTap;
   WinWindow get window => widget.window;
@@ -556,6 +560,13 @@ class _SlotState extends State<_Slot> {
     );
   }
 
+  _Frame _chrome(bool floating) => .new(
+    floating: floating,
+    menu: _systemMenu,
+    openMenu: _openSystemMenu,
+    grip: (child) => _handle(.move, child: child),
+  );
+
   Widget _frame(bool floating) => IgnorePointer(
     ignoring: widget.peek != null,
     child: Offstage(
@@ -590,19 +601,9 @@ class _SlotState extends State<_Slot> {
                   right: 4,
                   top: 4,
                   bottom: 4,
-                  child: _Scope(
-                    window: window,
-                    child: _Frame(
-                      window: window,
-                      floating: floating,
-                      menu: _systemMenu,
-                      openMenu: _openSystemMenu,
-                      grip: (child) => _handle(.move, child: child),
-                    ),
-                  ),
+                  child: _Scope(window: window, child: floating ? _floatingFrame : _maximizedFrame),
                 ),
-                if (window.resizable && floating)
-                  for (final grip in _Grip.values.skip(1)) _edge(grip),
+                if (window.resizable && floating) ..._edges,
               ],
             ),
           ),

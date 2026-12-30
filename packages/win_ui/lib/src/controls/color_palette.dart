@@ -89,9 +89,12 @@ class const WinColorPalette({
 }
 
 class _PaletteState extends State<WinColorPalette> {
-  final _own = FocusNode(debugLabel: '颜色选择');
+  FocusNode? _own;
   final _anchor = GlobalKey();
-  FocusNode get _focus => widget.focusNode ?? _own;
+  FocusNode get _focus => widget.focusNode ?? (_own ??= FocusNode(debugLabel: '颜色选择'));
+  // 只在同一份配置内复用普通色块。带定位键的当前项始终单独构建，不放进列表。
+  List<Widget?> _idle = const [];
+  double? _size;
   int _columnCount = 1;
   int _index = 0;
   bool _keyboard = false;
@@ -106,12 +109,20 @@ class _PaletteState extends State<WinColorPalette> {
   @override
   void didUpdateWidget(WinColorPalette oldWidget) {
     super.didUpdateWidget(oldWidget);
+    // 自定义标签可能捕获外部状态，颜色列表也可能被调用方重新排序。
+    _idle = const [];
     if (oldWidget.value != widget.value || _index >= widget.colors.length || !_focus.hasFocus) _index = start;
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _idle = const [];
+  }
+
+  @override
   void dispose() {
-    _own.dispose();
+    _own?.dispose();
     super.dispose();
   }
 
@@ -236,6 +247,10 @@ class _PaletteState extends State<WinColorPalette> {
           if (box.maxWidth <= 0) return const SizedBox.shrink();
           final size = math.min(box.maxWidth, widget.size);
           final count = math.min(widget.columns, widget.colors.length);
+          if (_size != size || _idle.length != widget.colors.length) {
+            _size = size;
+            _idle = .filled(widget.colors.length, null);
+          }
           _columnCount = box.hasBoundedWidth
               ? ((box.maxWidth + widget.gap) / (size + widget.gap)).floor().clamp(1, count)
               : count;
@@ -250,7 +265,10 @@ class _PaletteState extends State<WinColorPalette> {
               child: Wrap(
                 spacing: widget.gap,
                 runSpacing: widget.gap,
-                children: [for (var i = 0; i < widget.colors.length; i++) _swatch(theme, i, size)],
+                children: [
+                  for (var i = 0; i < widget.colors.length; i++)
+                    if (i == _index) _swatch(theme, i, size) else _idle[i] ??= _swatch(theme, i, size),
+                ],
               ),
             ),
           );

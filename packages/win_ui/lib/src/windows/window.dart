@@ -448,18 +448,24 @@ class WinWindow {
 
   void _setBounds(Rect rect, {Size? draggedIn, bool resize = true}) {
     if (closed || !rect.isFinite || rect.isEmpty) return;
-    _forgetPlacement();
+    final position = (origin: rect.topLeft, draggedIn: draggedIn);
+    final size = resize && resizable ? rect.size : _size;
+    // 即使矩形相同，手动定位也要撤销批量排列记录，并区分允许越界的拖放位置。
+    final removed = _forgetPlacement();
+    if (!removed && _mode == .normal && _position == position && _size == size) return;
     _mode = .normal;
-    _position = (origin: rect.topLeft, draggedIn: draggedIn);
-    if (resize && resizable) _size = rect.size;
+    _position = position;
+    _size = size;
     manager._changed();
   }
 
   // 手动移动、主动贴靠或在另一桌面排列共享窗口后，不能用过期的快照把它拉回原位。
-  void _forgetPlacement() {
+  bool _forgetPlacement() {
+    var removed = false;
     for (final space in manager._workspaces) {
-      space._undo.remove(this);
+      if (space._undo.remove(this) != null) removed = true;
     }
+    return removed;
   }
 
   /// 关闭成功返回 true；[force] 仅用于应用明确允许忽略关闭拦截时。

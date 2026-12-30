@@ -100,11 +100,16 @@ class _HistoryPainter extends CustomPainter {
   final bool dark, showGrid, contrast, monitor;
   final int phase, divisions;
 
+  int get _steps => math.max(1, math.max(primary.length, secondary?.length ?? 0) - 1);
+
+  // 按采样步数取余。跨过一整个网格后，网格与曲线都在原位。
+  int get _phaseStep => phase % _steps * divisions % _steps;
+
   @override
   void paint(Canvas canvas, Size size) {
     final rect = (Offset.zero & size).deflate(pixel / 2);
     if (rect.isEmpty) return;
-    final steps = math.max(1, math.max(primary.length, secondary?.length ?? 0) - 1);
+    final steps = _steps;
     if (showGrid) {
       final lines = Paint()
         ..color = monitor ? const Color(0xff006600) : Color.lerp(paper, ink, dark ? .31 : .20)!
@@ -113,7 +118,7 @@ class _HistoryPainter extends CustomPainter {
       double start(double center) => (center / pixel).floorToDouble() * pixel;
       final dx = rect.width / divisions;
       // 按采样步数取余，整格时右侧只画边框。不要先把网格线取整到逻辑像素。
-      final phaseStep = phase % steps * divisions % steps;
+      final phaseStep = _phaseStep;
       final shift = phaseStep * dx / steps;
       final columns = phaseStep == 0 ? divisions - 1 : divisions;
       for (var i = 1; i <= columns; i++) {
@@ -131,6 +136,7 @@ class _HistoryPainter extends CustomPainter {
   }
 
   void _plot(Canvas canvas, Rect rect, List<double> values, int steps, Color color, {required bool filled}) {
+    if (values.isEmpty) return;
     final pen = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
@@ -140,7 +146,8 @@ class _HistoryPainter extends CustomPainter {
           : monitor
           ? .9
           : 1.15;
-    final area = Paint()
+    late final dot = Paint()..color = color;
+    late final area = Paint()
       ..color = color.withValues(
         alpha: monitor
             ? .36
@@ -155,7 +162,7 @@ class _HistoryPainter extends CustomPainter {
     void flush() {
       if (points == 0) return;
       if (points == 1) {
-        canvas.drawCircle(Offset(end, previousY), 1.5, Paint()..color = color);
+        canvas.drawCircle(.new(end, previousY), 1.5, dot);
       } else if (filled) {
         canvas.drawPath(path, pen);
         path
@@ -203,12 +210,11 @@ class _HistoryPainter extends CustomPainter {
       secondary != oldDelegate.secondary ||
       maximum != oldDelegate.maximum ||
       ink != oldDelegate.ink ||
-      second != oldDelegate.second ||
+      (secondary != null && second != oldDelegate.second) ||
       paper != oldDelegate.paper ||
       monitor != oldDelegate.monitor ||
       dark != oldDelegate.dark ||
       showGrid != oldDelegate.showGrid ||
-      phase != oldDelegate.phase ||
-      divisions != oldDelegate.divisions ||
+      (showGrid && (divisions != oldDelegate.divisions || _phaseStep != oldDelegate._phaseStep)) ||
       contrast != oldDelegate.contrast;
 }

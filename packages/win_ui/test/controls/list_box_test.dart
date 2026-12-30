@@ -106,6 +106,68 @@ void main() {
     expect(values, hasLength(10));
   });
 
+  for (final grid in [false, true]) {
+    testWidgets('同窗移动光标不重查虚拟行，只刷新新旧焦点项 grid=$grid', (t) async {
+      final reads = <int>[];
+      final builds = <int>[];
+      var lookups = 0;
+      final source = WinListSource<int>(
+        itemCount: 1000000,
+        itemAt: (index) {
+          reads.add(index);
+          return .new(value: index);
+        },
+        indexOfValue: (value) {
+          lookups++;
+          return value;
+        },
+      );
+      void changed(Set<int> _) => fail('移动光标不应提交选区');
+
+      await t.pumpWidget(
+        WinStage.build(
+          SizedBox(
+            height: 196,
+            child: grid
+                ? WinGridView<int>(
+                    options: source,
+                    selected: const {0},
+                    mode: .extended,
+                    autofocus: true,
+                    onChanged: changed,
+                    itemHeight: 48,
+                    itemBuilder: (_, item) {
+                      builds.add(item.value);
+                      return const SizedBox.shrink();
+                    },
+                  )
+                : WinListBox<int>(
+                    options: source,
+                    selected: const {0},
+                    mode: .checked,
+                    autofocus: true,
+                    onChanged: changed,
+                  ),
+          ),
+          width: 360,
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(row(2), findsOneWidget);
+      reads.clear();
+      builds.clear();
+      lookups = 0;
+      await key(t, grid ? .arrowRight : .arrowDown, control: grid);
+      expect(lookups, 0);
+      expect(reads, everyElement(1));
+      expect(reads.length, lessThanOrEqualTo(3));
+      if (grid) expect(builds, unorderedEquals([0, 1]));
+      expect(t.widget<Div>(row(0)).style!.outline, isNull);
+      expect(t.widget<Div>(row(1)).style!.outline, isNotNull);
+      expect(t.widget<Div>(row(0)).selected, isTrue);
+    });
+  }
+
   testWidgets('一万行列表按视口构建，End、PageUp 和 Home 不挂载中间行，相邻选择无空隙', (t) async {
     var builds = 0;
     final items = <SelectOption<int>>[

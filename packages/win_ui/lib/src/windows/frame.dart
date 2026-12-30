@@ -1,13 +1,12 @@
 part of 'window.dart';
 
 class const _Frame({
-  required final WinWindow window,
   required final bool floating,
   required final GlobalKey<PopupState> menu,
   required final VoidCallback openMenu,
   required final Widget Function(Widget child) grip,
 }) extends StatelessWidget {
-  List<MenuItem> _commands() => [
+  static List<MenuItem> _commands(WinWindow window) => [
     if (window.titleBar.showMinMax) ...[
       MenuItem(title: '还原(R)', disabled: window.mode == .normal, onPressed: window.restore),
       MenuItem(title: '最小化(N)', onPressed: window.minimize),
@@ -19,6 +18,7 @@ class const _Frame({
 
   @override
   Widget build(BuildContext context) {
+    final window = WinWindow.of(context);
     final skin = ControlSkin.of(context);
     final bar = window.titleBar;
     final line = skin.lineExtent(context);
@@ -88,7 +88,7 @@ class const _Frame({
                   ),
                   child: WinContextMenu(
                     popupKey: menu,
-                    getItems: _commands,
+                    getItems: () => _commands(window),
                     child: SizedBox(
                       height: barHeight,
                       child: LayoutBuilder(
