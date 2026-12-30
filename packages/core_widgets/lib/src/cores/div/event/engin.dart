@@ -258,8 +258,9 @@ final class EventEngin {
     final was = _shape;
     final next = value?.shape ?? EventShape.none;
     final reshaped = old != null && value != null && was != next;
-    final routes = _myRoutes;
-    if (old != null && value != null && !(_sameTapSettings(old, value) && was.sameDiscrete(next))) {
+    final tapsChanged = old != null && value != null && !(_sameTapSettings(old, value) && was.sameDiscrete(next));
+    final routes = reshaped || tapsChanged ? _myRoutes : const <_Route>[];
+    if (tapsChanged) {
       _resetTaps();
       for (final route in routes) {
         route._taps?.clearLongPress(this);

@@ -168,7 +168,7 @@ final class _Route {
       if (nextReady > i &&
           (!move ||
               host._event?.onPointerMove != null ||
-              _taps != null ||
+              _taps?.eligible(host) == true ||
               host._pressing(pointer) ||
               host._drag != null ||
               host._scaleState != null ||

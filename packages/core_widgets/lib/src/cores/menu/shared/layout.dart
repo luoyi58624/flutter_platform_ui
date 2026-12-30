@@ -83,15 +83,15 @@ class _RenderMenuLayout extends RenderProxyBox {
     // 多预留一个逻辑像素；空列和显式最小宽度仍保留原值。
     if (hasShortcut) {
       shortcut = max(_minShortcutWidth, (shortcut * _pixelRatio).ceilToDouble() / _pixelRatio);
+      // 窄窗口至少为标题留出 24，剩余宽度才分给快捷键。
+      shortcut = min(shortcut, max(0, constraints.maxWidth - fixed - 24));
+      final column = BoxConstraints.tightFor(width: shortcut);
+      invokeLayoutCallback<BoxConstraints>((_) {
+        for (final cell in cells) {
+          if (cell.column == .shortcut) cell.additionalConstraints = column;
+        }
+      });
     }
-    // 窄窗口至少为标题留出 24，剩余宽度才分给快捷键。
-    shortcut = min(shortcut, max(0, constraints.maxWidth - fixed - 24));
-    final column = BoxConstraints.tightFor(width: shortcut);
-    invokeLayoutCallback<BoxConstraints>((_) {
-      for (final cell in cells) {
-        if (cell.column == .shortcut) cell.additionalConstraints = column;
-      }
-    });
     final width = fill ? constraints.maxWidth : max(title, pairedTitle + shortcut);
     child!.layout(constraints.tighten(width: width), parentUsesSize: true);
     size = child!.size;

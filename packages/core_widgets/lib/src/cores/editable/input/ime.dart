@@ -427,7 +427,9 @@ final class _Ime with TextInputClient, DeltaTextInputClient implements AutofillC
     final start = _windowStart;
     final beyondWindow = _selectionBeyondWindow;
     final textUnchanged = edit == null && old.text == value.text;
-    var change = edit ?? editableDiff(old.text, value.text);
+    var change = textUnchanged
+        ? (start: old.text.length, end: old.text.length, text: '')
+        : edit ?? editableDiff(old.text, value.text);
     var documentStart = start + change.start;
     var documentEnd = start + change.end;
     var mappingBase = start;

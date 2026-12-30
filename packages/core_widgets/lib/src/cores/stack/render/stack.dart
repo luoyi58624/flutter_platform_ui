@@ -251,16 +251,8 @@ final class _RenderStack extends RenderBox
     while (child != null) {
       final currentChild = child;
       final pd = currentChild.parentData! as _StackParentData;
-      if (pd.zIndex < 0) {
-        if (ordered == null) {
-          child = pd.previousSibling;
-        } else if (orderedIndex == 0) {
-          child = null;
-        } else {
-          child = ordered[--orderedIndex];
-        }
-        continue;
-      }
+      // 两种路径都按层级从高到低命中，遇到首个负层时剩余子项全部隐藏。
+      if (pd.zIndex < 0) return false;
       final hit = result.addWithPaintOffset(
         offset: pd.offset,
         position: position,

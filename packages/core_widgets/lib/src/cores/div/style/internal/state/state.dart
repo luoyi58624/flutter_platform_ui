@@ -49,16 +49,18 @@ final class DivStateSource implements BuildDependencySource {
     onListenerPresenceChanged?.call(changed);
   }
 
-  /// 仅在读者删除或可能放弃旧位时扫描，未重建的读者仍保留上次登记。
+  /// 新增位已即时合入，退订时只可能收缩；凑齐原有位就不必再扫描。
   void _refreshInterest() {
     var mask = 0;
     for (final entry in _listeners) {
       mask |= entry.mask;
+      if (mask == _interest) return;
     }
     final map = _buildDependents;
     if (map != null) {
       for (final entry in map.values) {
         mask |= entry.$1;
+        if (mask == _interest) return;
       }
     }
     _setInterest(mask);
@@ -128,12 +130,11 @@ final class DivStateSource implements BuildDependencySource {
 
   /// 按 Element 本轮提交的状态位通知对应读者。
   void updateNodeStateBits(int nextBits) {
-    if (nextBits == _bits) return;
-
     final changedMask = _bits ^ nextBits;
     _bits = nextBits;
+    if ((changedMask & _interest) == 0) return;
     _notifyBuildDependents(changedMask);
-    if (!_hasImperativeListenerForMask(changedMask)) return;
+    if (!_listeners.any((entry) => (entry.mask & changedMask) != 0)) return;
     for (final entry in List<_StateListenerEntry>.of(_listeners)) {
       if ((entry.mask & changedMask) != 0 && _listeners.contains(entry)) entry.listener();
     }
@@ -180,6 +181,4 @@ final class DivStateSource implements BuildDependencySource {
     _pendingBuildDependents?.clear();
     _interest = 0;
   }
-
-  bool _hasImperativeListenerForMask(int changedMask) => _listeners.any((entry) => (entry.mask & changedMask) != 0);
 }
