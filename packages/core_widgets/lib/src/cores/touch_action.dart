@@ -66,24 +66,30 @@ class TouchActionScope extends StatefulWidget {
 /// 将一个可点击视图加入最近的触摸操作组，也支持透明包装。
 class TouchAction extends SingleChildRenderObjectWidget {
   /// 滑入时使用子节点的 `style.onTap`，松手时调用该节点的 `event.onTap`。
-  const TouchAction({super.key, required super.child, this.enabled = true});
+  const TouchAction({super.key, required super.child, this.enabled = true, this.requireDirectHit = false});
 
   /// 此操作能否通过滑选激活。
   final bool enabled;
 
+  /// 即使组允许越界跟随，此项也只能在指针实际命中时激活。
+  /// 可用于同一排里的删除或更多菜单；移到它的投影范围不会误选相邻命令。
+  final bool requireDirectHit;
+
   @override
-  RenderObject createRenderObject(BuildContext context) => _RenderTouchAction(_TouchActionRegion.of(context), enabled);
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderTouchAction(_TouchActionRegion.of(context), enabled, requireDirectHit);
 
   @override
   void updateRenderObject(BuildContext context, covariant RenderObject renderObject) {
     (renderObject as _RenderTouchAction)
       ..scope = _TouchActionRegion.of(context)
-      ..enabled = enabled;
+      ..enabled = enabled
+      ..requireDirectHit = requireDirectHit;
   }
 }
 
 class _RenderTouchAction extends RenderProxyBox {
-  _RenderTouchAction(this._scope, this.enabled);
+  _RenderTouchAction(this._scope, this.enabled, this.requireDirectHit);
 
   // 只登记已挂载的命中节点。GlobalKey 重挂到另一组时不能保留旧组的候选项。
   _TouchActionState? _scope;
@@ -108,6 +114,7 @@ class _RenderTouchAction extends RenderProxyBox {
   }
 
   bool enabled;
+  bool requireDirectHit;
 
   Rect _boundsIn(RenderBox root) => MatrixUtils.transformRect(getTransformTo(root), Offset.zero & size);
 
@@ -205,6 +212,7 @@ class _TouchActionState extends State<TouchActionScope> with SingleTickerProvide
     if (event is PointerMoveEvent &&
         current != null &&
         current.scope == this &&
+        !current.requireDirectHit &&
         current.attached &&
         current.hasSize &&
         current.onTap != null) {
@@ -232,6 +240,7 @@ class _TouchActionState extends State<TouchActionScope> with SingleTickerProvide
       if (inside) break;
     }
     if (nearest == null || !nearest.enabled) return null;
+    if (nearest.requireDirectHit) return identical(_hit(event), nearest) ? nearest : null;
     // 间距和首尾外侧也复用原目标。跨项及松手仍验证遮挡、卸载和最新的可点击节点。
     if (event is PointerMoveEvent && nearest == _target && nearest.onTap != null) return nearest;
     final hit = _hit(event, position: root.localToGlobal(area!.center));

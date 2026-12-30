@@ -14,7 +14,13 @@ void main() {
     samples.clear();
   });
 
-  Widget bar({Axis? follow = .horizontal, bool disabled = false, bool rtl = false, bool local = false}) {
+  Widget bar({
+    Axis? follow = .horizontal,
+    bool disabled = false,
+    bool rtl = false,
+    bool local = false,
+    bool direct = false,
+  }) {
     final vertical = follow == Axis.vertical;
     final row = TouchActionScope(
       followAxis: follow,
@@ -31,6 +37,7 @@ void main() {
               TouchAction(
                 key: ValueKey(i),
                 enabled: !disabled || i != 1,
+                requireDirectHit: direct && i == 1,
                 child: Div(
                   disabled: disabled && i == 1,
                   style: .new(
@@ -79,6 +86,25 @@ void main() {
       expect(calls, [1, 0]);
     });
   }
+
+  testWidgets('同组中必须命中的命令禁止投影激活，也不回落到相邻命令', (tester) async {
+    await tester.pumpWidget(bar(direct: true));
+    Offset at(int i) => tester.getCenter(item(i));
+    for (final inside in [false, true]) {
+      final drag = await tester.startGesture(at(0));
+      await drag.moveTo(at(1));
+      expect(pressed(tester, 1), isTrue);
+      await drag.moveTo(at(1).translate(0, -90));
+      expect(pressed(tester, 1), isFalse);
+      if (inside) await drag.moveTo(at(1));
+      await drag.up();
+      expect(calls, inside ? [1] : isEmpty);
+    }
+    final drag = await tester.startGesture(at(1));
+    await drag.moveTo(at(2).translate(0, 90));
+    await drag.up();
+    expect(calls, [1, 2]);
+  });
 
   testWidgets('按实测宽度选项，RTL 越过首尾仍选物理边缘；鼠标可从栏外滑回', (tester) async {
     await tester.pumpWidget(bar(rtl: true));
