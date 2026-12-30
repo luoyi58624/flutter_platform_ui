@@ -173,7 +173,7 @@ class _ToolbarState extends State<_Toolbar> with SingleTickerProviderStateMixin 
     final transition = widget.host.transition;
     final animate =
         MediaQuery.maybeDisableAnimationsOf(context) != true &&
-        (transition == null ? _android : transition.totalDuration > Duration.zero);
+        (transition == null ? widget.host._android : transition.totalDuration > .zero);
     if (request != null) {
       if (shown == null) _positioned = false;
       shown = request;

@@ -29,11 +29,6 @@ part 'chrome.dart';
 part 'overlay.dart';
 part 'toolbar.dart';
 
-bool get _ios => defaultTargetPlatform == TargetPlatform.iOS;
-
-/// Fuchsia 的选区手柄和工具栏沿用 Android 的交互。
-bool get _android => defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.fuchsia;
-
 /// 起手文档的样式和局部开关。context 只在 Widget 层用于把该根的主题带入浮层。
 typedef SelectionStyleSource = ({
   BuildContext context,
@@ -85,6 +80,11 @@ class _SelectionHostState extends State<SelectionHost> {
   SelectionStyleSource? get look => widget.styleSource?.call();
   // 先选起手文档的整份样式，不能用宿主的样式补齐其中的 null。
   SelectionStyle get style => look?.style ?? _style;
+  // 同一设备内允许不同子树使用不同的触摸反馈。Fuchsia 沿用 Android 的手柄避让和工具栏动效。
+  bool get _android => switch (style.feedbackPlatform) {
+    .android || .fuchsia => true,
+    _ => false,
+  };
   bool get _menuEnabled => widget.visibility.contextMenu && look?.menu != false && style.contextMenuBuilder != null;
   bool get _allowed =>
       mounted &&
