@@ -113,10 +113,12 @@ import 'examples/ios_ui/activity_indicator.dart' show iosActivity;
 import 'examples/ios_ui/alert_dialog.dart' show iosAlertDialog;
 import 'examples/ios_ui/app.dart' show iosApp;
 import 'examples/ios_ui/button.dart' show iosButtons;
+import 'examples/ios_ui/choice.dart' show iosChoice;
 import 'examples/ios_ui/context_menu.dart' show iosContextMenu;
 import 'examples/ios_ui/controls.dart' show iosControls;
 import 'examples/ios_ui/date_picker.dart' show iosDatePicker;
 import 'examples/ios_ui/fields.dart' show iosFields;
+import 'examples/ios_ui/form.dart' show iosForm;
 import 'examples/ios_ui/list_section.dart' show iosListSection;
 import 'examples/ios_ui/navigation.dart' show iosNavigation;
 import 'examples/ios_ui/picker.dart' show iosPicker;
@@ -340,10 +342,12 @@ const exampleIndex = [
   (id: 'iosAlertDialog', page: 'ios_ui/alert_dialog', preview: Preview(name: 'Confirm removal', group: 'iOS', size: .new(640, 350)), build: iosAlertDialog),
   (id: 'iosApp', page: 'ios_ui/app', preview: Preview(name: 'Independent tabs', group: 'iOS', size: .new(396, 506)), build: iosApp),
   (id: 'iosButtons', page: 'ios_ui/button', preview: Preview(name: 'iOS 18 and 26 buttons', group: 'iOS', size: .new(640, 280)), build: iosButtons),
+  (id: 'iosChoice', page: 'ios_ui/choice', preview: Preview(name: 'Ticket options', group: 'iOS', size: .new(396, 568)), build: iosChoice),
   (id: 'iosContextMenu', page: 'ios_ui/context_menu', preview: Preview(name: 'Long-press menu', group: 'iOS', size: .new(640, 370)), build: iosContextMenu),
   (id: 'iosControls', page: 'ios_ui/controls', preview: Preview(name: 'Sound settings', group: 'iOS', size: .new(640, 304)), build: iosControls),
   (id: 'iosDatePicker', page: 'ios_ui/date_picker', preview: Preview(name: 'Trip date', group: 'iOS', size: .new(640, 354)), build: iosDatePicker),
   (id: 'iosFields', page: 'ios_ui/fields', preview: Preview(name: 'Edit and search', group: 'iOS', size: .new(640, 352)), build: iosFields),
+  (id: 'iosForm', page: 'ios_ui/form', preview: Preview(name: 'Booking form', group: 'iOS', size: .new(396, 458)), build: iosForm),
   (id: 'iosListSection', page: 'ios_ui/list_section', preview: Preview(name: 'Reminder settings', group: 'iOS', size: .new(640, 448)), build: iosListSection),
   (id: 'iosNavigation', page: 'ios_ui/navigation', preview: Preview(name: 'Navigation and tabs', group: 'iOS', size: .new(640, 374)), build: iosNavigation),
   (id: 'iosPicker', page: 'ios_ui/picker', preview: Preview(name: 'Departure wheel', group: 'iOS', size: .new(640, 324)), build: iosPicker),

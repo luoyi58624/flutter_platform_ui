@@ -1,0 +1,87 @@
+import 'package:core_widgets/cores.dart' show Div, Scroll;
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/widget_previews.dart' show Preview;
+import 'package:flutter_hooks/flutter_hooks.dart'
+    show HookWidget, useMemoized, useState;
+import 'package:ios_ui/ios_ui.dart';
+
+/// Validate and reset a small booking form.
+@Preview(name: 'Booking form', group: 'iOS', size: .new(396, 458))
+Widget iosForm() => const CupertinoApp(
+  version: .ios26,
+  initialRoute: '/',
+  home: CupertinoPageScaffold(child: _Booking()),
+);
+
+void main() => runApp(iosForm());
+
+class _Booking extends HookWidget {
+  const _Booking();
+
+  @override
+  Widget build(BuildContext context) {
+    // #region usage
+    final key = useMemoized(GlobalKey<CupertinoFormState>.new);
+    final data = useMemoized(
+      () => <String, dynamic>{'name': '', 'notify': true},
+    );
+    final saved = useState('');
+
+    void save() {
+      if (key.currentState!.submit()) saved.value = 'Saved: ${data['name']}';
+    }
+
+    return CupertinoForm(
+      key: key,
+      model: data,
+      rules: const {
+        'name': [RequiredFormRule(message: 'Enter a name')],
+      },
+      child: Scroll(
+        padding: const .symmetric(vertical: 14),
+        spacing: 16,
+        children: [
+          const CupertinoFormSection.insetGrouped(
+            header: 'Booking',
+            children: [
+              CupertinoTextFormFieldRow(
+                prop: 'name',
+                prefix: 'Name',
+                placeholder: 'Full name',
+                clearable: true,
+                clearButtonLabel: 'Clear',
+              ),
+              CupertinoFormRow(
+                prop: 'notify',
+                helper: 'One day before the trip.',
+                child: CupertinoCheckbox(label: 'Remind me'),
+              ),
+            ],
+          ),
+          Padding(
+            padding: const .symmetric(horizontal: 16),
+            child: Column(
+              spacing: 8,
+              children: [
+                CupertinoButton.filled(
+                  block: true,
+                  onTap: (_) => save(),
+                  child: 'Save',
+                ),
+                CupertinoButton(
+                  onTap: (_) {
+                    key.currentState!.reset();
+                    saved.value = '';
+                  },
+                  child: 'Reset',
+                ),
+                if (saved.value.isNotEmpty) Div(child: saved.value),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+    // #endregion usage
+  }
+}

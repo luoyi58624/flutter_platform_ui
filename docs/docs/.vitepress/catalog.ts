@@ -309,6 +309,16 @@ export const ios: Section[] = [
         keywords: 'CupertinoScrollView CupertinoSliverNavigationBar CupertinoScrollbar CupertinoSliverRefreshControl 滚动条 吸顶 惯性',
       },
       {
+        text: '单选、多选与步进器', link: '/ios_ui/choice',
+        description: '选择票种和附加服务，长按、滑选调整乘客数量。',
+        keywords: 'CupertinoChoice CupertinoCheckbox CupertinoCheckboxGroup CupertinoRadio CupertinoRadioGroup CupertinoStepper 复选框 计数器 数量 加减',
+      },
+      {
+        text: 'CupertinoForm 表单', link: '/ios_ui/form',
+        description: '填写行程表单，验证必填项，提交后重置模型。',
+        keywords: 'CupertinoFormState CupertinoFormRow CupertinoFormSection CupertinoTextFormFieldRow FormRule 输入行 验证 规则 重置',
+      },
+      {
         text: 'CupertinoActionSheet 操作菜单', link: '/ios_ui/action_sheet',
         description: '从底部选择操作，区分置顶、移除与取消。',
         keywords: 'CupertinoActionSheetAction 操作表 action sheet 弹层 危险操作 取消',

@@ -12,6 +12,9 @@
 
 | 组件 | 用途 |
 | --- | --- |
+| [`CupertinoCheckbox`、`CupertinoCheckboxGroup`、`CupertinoRadio`、`CupertinoRadioGroup`](../../docs/docs/ios_ui/choice.md) | 半选、多选数量限制与键盘单选 |
+| [`CupertinoStepper`](../../docs/docs/ios_ui/choice.md) | 步长、边界循环、长按连发和跨按钮滑选 |
+| [`CupertinoForm`、`CupertinoFormSection`、`CupertinoFormRow`、`CupertinoTextFormFieldRow`](../../docs/docs/ios_ui/form.md) | 可校验的内缩或平面表单，支持模型提交、纠错与重置 |
 | [`CupertinoScrollView`、`CupertinoSliverNavigationBar`](../../docs/docs/ios_ui/scroll_view.md) | 可折叠的大标题和吸顶栏，兼容两种滚动视口 |
 | [`CupertinoScrollbar`、`CupertinoSliverRefreshControl`](../../docs/docs/ios_ui/scroll_view.md) | 长按加宽拖动、下拉逐段点亮与异步刷新 |
 | [`CupertinoApp`、`CupertinoTheme`、`CupertinoColors`](../../docs/docs/ios_ui/app.md) | 切换 iOS 版本、明暗模式、主题与导航器 |
