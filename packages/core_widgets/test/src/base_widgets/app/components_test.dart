@@ -1,4 +1,4 @@
-import 'package:core_widgets/base_widgets.dart' show App, Components, ThemeType, TokenExt, Tokens;
+import 'package:core_widgets/base_widgets.dart' show App, ColorTokenExt, Components, ThemeType, TokenExt, Tokens;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/extensions.dart' show ColorExt;
 import 'package:core_widgets/flutter_widgets.dart';
@@ -70,10 +70,30 @@ void main() {
       final vars = Div.of(tester.element(find.byWidget(child)));
       final color = local ? ink : vars.textColor;
       final bg = local ? paper : vars.bgColor;
-      expect(vars.primaryTextColor, color);
+      expect(vars.primaryTextColor, color.mix(bg, 20));
       expect(vars.secondaryTextColor, color.mix(bg, 40));
       expect(vars.tertiaryTextColor, color.mix(bg, 60));
       expect(vars.quaternaryTextColor, color.mix(bg, 80));
+    }
+  });
+
+  testWidgets('同一上下文按传入背景的明暗选取主题黑白色，再与该背景混色', (tester) async {
+    const white = Color(0xfff3f6fa);
+    const black = Color(0xff162436);
+    const child = SizedBox.shrink();
+    await tester.pumpWidget(
+      const Div(
+        style: .new(vars: {Tokens.white: white, Tokens.black: black}),
+        child: child,
+      ),
+    );
+    final context = tester.element(find.byWidget(child));
+    for (final (bg, ink) in const <(Color, Color)>[(.new(0xff123456), white), (.new(0xffffe9cc), black)]) {
+      expect(bg.resolveTextColor(context), ink);
+      expect(bg.resolvePrimaryTextColor(context), ink.mix(bg, 20));
+      expect(bg.resolveSecondaryTextColor(context), ink.mix(bg, 40));
+      expect(bg.resolveTertiaryTextColor(context), ink.mix(bg, 60));
+      expect(bg.resolveQuaternaryTextColor(context), ink.mix(bg, 80));
     }
   });
 

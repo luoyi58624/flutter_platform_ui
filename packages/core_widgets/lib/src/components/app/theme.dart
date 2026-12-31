@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/extensions.dart' show ColorExt;
+import 'package:core_widgets/flutter_widgets.dart' show BuildContext;
 import 'package:el_annotation/el_annotation.dart';
 
 /// 组件外观变体，留空时由品牌预设选择。
@@ -265,8 +266,8 @@ extension TokenExt on StyleContext {
     return color!;
   }
 
-  /// 一级文本，跟随当前容器的前景色，未指定时使用 [textColor]。
-  Color get primaryTextColor => currentColor;
+  /// 一级文本，跟随当前容器的前景色
+  Color get primaryTextColor => currentColor.mix(currentBgColor, 20);
 
   /// 二级文本，用于副标题和辅助说明。
   Color get secondaryTextColor => currentColor.mix(currentBgColor, 40);
@@ -295,4 +296,25 @@ extension TokenExt on StyleContext {
 
   /// 当前区域是否移除控件的额外点击留白。
   bool get removeHitPadding => getVar<bool>(Tokens.removeHitPadding) ?? false;
+}
+
+/// 把当前颜色作为背景，按背景自身的明暗解析文本色。
+extension ColorTokenExt on Color {
+  /// 暗底取主题白色，亮底取主题黑色，不依赖页面的明暗模式。
+  Color resolveTextColor(BuildContext context) {
+    final vars = StyleContext(context);
+    return isDark ? vars.white : vars.black;
+  }
+
+  /// 一级文本色。
+  Color resolvePrimaryTextColor(BuildContext context) => resolveTextColor(context).mix(this, 20);
+
+  /// 二级文本色。
+  Color resolveSecondaryTextColor(BuildContext context) => resolveTextColor(context).mix(this, 40);
+
+  /// 三级文本色。
+  Color resolveTertiaryTextColor(BuildContext context) => resolveTextColor(context).mix(this, 60);
+
+  /// 四级文本色。
+  Color resolveQuaternaryTextColor(BuildContext context) => resolveTextColor(context).mix(this, 80);
 }
