@@ -13,7 +13,7 @@ import '../../extensions/target_platform.dart' show TargetPlatformExt;
 import '../../foundation/shortcut/shortcut.dart' show Shortcut;
 import '../../styles/caret.dart';
 import '../../styles/style/style.dart' show Style, TransitionStyle, TransitionField;
-import '../../base_widgets/app/index.dart';
+import '../../components/app/index.dart';
 import '../div/index.dart';
 import '../div/element/element.dart' show DivInheritance;
 import '../div/render/render.dart' show RenderDivBinding;

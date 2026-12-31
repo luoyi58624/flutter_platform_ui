@@ -30,6 +30,16 @@ void main() {
 
   final coreLib = Directory('lib').absolute.uri;
   final tests = Directory('test').absolute.uri;
+  final components = coreLib.resolve('src/components/');
+  // 这四个模块迁入 components，仍由 cores.dart 导出，测试目录也沿用原名。
+  final coreComponents = {
+    'src/cores/icon/': components.resolve('basic/icon/'),
+    'src/cores/text/': components.resolve('basic/text/'),
+    'src/cores/menu/': components.resolve('data/menu/'),
+    'src/cores/floating_toolbar/': components.resolve('overlays/floating_toolbar/'),
+  };
+  bool isCoreComponent(Uri file) => coreComponents.values.any((dir) => file.path.startsWith(dir.path));
+  bool isBaseComponent(Uri file) => file.path.startsWith(components.path) && !isCoreComponent(file);
   late final sources = {for (final file in _sources('lib')) file.absolute.uri: file.readAsStringSync()};
   late final testSources = {for (final file in _sources('test')) file.absolute.uri: file.readAsStringSync()};
 
@@ -92,6 +102,7 @@ void main() {
   });
 
   test('组件测试跟随源码目录，包入口和导入检查放在 test 目录', () {
+    final directories = {'src/base_widgets/': components, ...coreComponents};
     final misplaced = <String>[];
     for (final file in testSources.keys) {
       final relative = file.path.substring(tests.path.length);
@@ -99,8 +110,13 @@ void main() {
       final slash = relative.lastIndexOf('/');
       if (slash < 0) {
         if (publicEntries.contains(relative.replaceFirst('_test.dart', '.dart'))) continue;
-      } else if (Directory.fromUri(coreLib.resolve(relative.substring(0, slash))).existsSync()) {
-        continue;
+      } else {
+        final dir = relative.substring(0, slash + 1);
+        final prefix = directories.keys.where(dir.startsWith).firstOrNull;
+        final source = prefix == null
+            ? coreLib.resolve(dir)
+            : directories[prefix]!.resolve(dir.substring(prefix.length));
+        if (Directory.fromUri(source).existsSync()) continue;
       }
       misplaced.add(relative);
     }
@@ -143,6 +159,11 @@ void main() {
           final reason = '$file → $target';
           if (entry && name == 'flutter_widgets.dart') {
             expect(target, 'package:flutter/widgets.dart', reason: reason);
+          } else if (entry && name == 'base_widgets.dart') {
+            expect(isBaseComponent(file.resolve(target)), isTrue, reason: reason);
+          } else if (entry && name == 'cores.dart') {
+            final local = file.resolve(target);
+            expect(local.path.startsWith(owner.path) || isCoreComponent(local), isTrue, reason: reason);
           } else {
             expect(file.resolve(target).toString(), startsWith(owner.toString()), reason: reason);
           }
@@ -277,31 +298,29 @@ void main() {
   });
 
   test('内核不依赖独立组件，Text 不依赖 Icon 和加载器', () {
-    final iconWidget = coreLib.resolve('src/cores/icon/icon.dart');
+    final iconWidget = components.resolve('basic/icon/icon.dart');
     // Components 直接构造平台 State，允许依赖应用配置；其他路径不能绕到组件或其聚合入口。
-    final app = coreLib.resolve('src/base_widgets/app/index.dart');
+    final app = components.resolve('app/index.dart');
     final visited = reachable('cores.dart', boundary: app);
-    final base = coreLib.resolve('src/base_widgets/').path;
-    expect(visited.where((file) => file.path.startsWith(base)), [app]);
+    expect(visited.where(isBaseComponent), [app]);
     final widgetDir = coreLib.resolve('src/widgets/').path;
     expect(visited.where((file) => file.path.startsWith(widgetDir)), isEmpty);
     expect(visited, isNot(contains(coreLib.resolve('widgets.dart'))));
     expect(visited, contains(iconWidget));
-    final textFiles = reachable('src/cores/text.dart');
+    final textFiles = reachable('src/components/basic/text/text.dart');
     expect(textFiles, isNot(contains(iconWidget)));
-    expect(textFiles, isNot(contains(coreLib.resolve('src/cores/icon/loader.dart'))));
+    expect(textFiles, isNot(contains(components.resolve('basic/icon/loader.dart'))));
   });
 
   test('各层只允许依赖公开入口，条件导入、转导和 part 都不能绕过边界', () {
     final errors = <String>[];
     final baseEntry = coreLib.resolve('base_widgets.dart');
-    final appEntry = coreLib.resolve('src/base_widgets/app/index.dart');
+    final appEntry = components.resolve('app/index.dart');
     final styleEntry = coreLib.resolve('style.dart');
     final eventEntry = coreLib.resolve('event.dart');
     final events = coreLib.resolve('src/events/').path;
     final baseEvents = coreLib.resolve('src/events/base/').path;
     final styles = coreLib.resolve('src/styles/').path;
-    final baseDir = coreLib.resolve('src/base_widgets/').path;
     final baseStyles = coreLib.resolve('src/styles/base/').path;
     final coreEntries = publicEntries.map(coreLib.resolve).toSet();
     // 样式和事件入口汇总了 Base 的配置，内核不能通过该入口反向依赖基础组件。
@@ -309,7 +328,7 @@ void main() {
         file == baseEntry ||
         file == styleEntry ||
         file == eventEntry ||
-        file.path.startsWith(baseDir) ||
+        isBaseComponent(file) ||
         file.path.startsWith(baseStyles) ||
         file.path.startsWith(baseEvents);
 
@@ -385,7 +404,8 @@ void main() {
     final violations = <String>[];
     final baseSources = [...sources.entries, ...testSources.entries].where((entry) {
       final path = entry.key.path;
-      return path.contains('/src/base_widgets/') ||
+      return isBaseComponent(entry.key) ||
+          path.startsWith(tests.resolve('src/base_widgets/').path) ||
           path.endsWith('/base_widgets.dart') ||
           path.endsWith('/base_widgets_test.dart') ||
           path.startsWith(tests.resolve('support/').path);

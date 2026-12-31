@@ -4,9 +4,12 @@ import 'package:el_annotation/el_annotation.dart' show $ElIconify;
 import 'package:flutter/foundation.dart' show SynchronousFuture, immutable;
 import 'package:flutter/services.dart' show AssetManifest, rootBundle;
 
-import '../../../flutter_widgets.dart' show Color;
-import '../div/icon/resource.dart' show VectorIconResource, VectorIconSource;
-import '../image/provider_resolver_stub.dart' if (dart.library.io) '../image/provider_resolver_io.dart' as network;
+import 'package:core_widgets/flutter_widgets.dart' show Color;
+
+import '../../../cores/div/icon/resource.dart' show VectorIconResource, VectorIconSource;
+import '../../../cores/image/provider_resolver_stub.dart'
+    if (dart.library.io) '../../../cores/image/provider_resolver_io.dart'
+    as network;
 
 typedef _IconBundle = ({Uri? baseUrl, Map<String, dynamic> icons});
 

@@ -1,7 +1,7 @@
 import 'package:core_widgets/flutter_widgets.dart' show Offset, ValueChanged, VoidCallback, immutable;
 import 'package:el_annotation/el_annotation.dart' show $absent, ElMergeModel, ElModelGenerator;
 
-import '../../base_widgets/data/table/index.dart' show TableCell, TableController, TableRow, TableRowContext, TableSort;
+import '../../components/data/table/index.dart' show TableCell, TableController, TableRow, TableRowContext, TableSort;
 
 part 'table.g.dart';
 

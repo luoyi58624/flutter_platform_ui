@@ -2,7 +2,7 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/foundation.dart';
 
-import '../../base_widgets/app/index.dart' show Components;
+import '../../components/app/index.dart' show Components;
 import '../menu/platform.dart';
 import 'menu_state.dart';
 

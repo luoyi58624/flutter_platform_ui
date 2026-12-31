@@ -1,4 +1,4 @@
-export 'package:core_widgets/src/cores/text.dart' show Text;
+export 'package:core_widgets/src/components/basic/text/text.dart' show Text;
 export 'package:core_widgets/cores.dart' show EventEngin;
 export 'package:core_widgets/src/cores/div/event/drag_pointer_lock.dart';
 export 'package:core_widgets/src/cores/div/element/element.dart'

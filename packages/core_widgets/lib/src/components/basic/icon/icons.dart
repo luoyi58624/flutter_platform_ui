@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 
-import '../../extensions/target_platform.dart' show TargetPlatformExt;
+import '../../../extensions/target_platform.dart' show TargetPlatformExt;
 import 'icon.dart' show Icon;
 
 /// 桌面端和移动端共用的平台图标集。

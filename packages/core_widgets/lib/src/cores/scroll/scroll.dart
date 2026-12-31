@@ -10,7 +10,7 @@ import 'package:flutter/scheduler.dart' show SchedulerBinding, Ticker;
 import 'package:flutter/services.dart' show HapticFeedback, HardwareKeyboard;
 
 import '../../../flutter_widgets.dart';
-import '../../base_widgets/app/index.dart';
+import '../../components/app/index.dart';
 import '../div/index.dart' show Div;
 import '../../events/event.dart' show Event, EventConfig;
 import '../div/event/engin.dart' show DragEventDetails, EventEngin, EventInput, PointerEventDetails, KeyEventDetails;

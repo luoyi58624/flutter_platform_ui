@@ -197,6 +197,24 @@ extension TokenExt on StyleContext {
     return color!;
   }
 
+  /// 品牌主色。
+  Color get primary => getColor(ThemeType.primary);
+
+  /// 辅助强调色。
+  Color get secondary => getColor(ThemeType.secondary);
+
+  /// 成功色。
+  Color get success => getColor(ThemeType.success);
+
+  /// 信息色。
+  Color get info => getColor(ThemeType.info);
+
+  /// 警告色。
+  Color get warning => getColor(ThemeType.warning);
+
+  /// 错误色。
+  Color get error => getColor(ThemeType.error);
+
   /// 白色基准。
   Color get white => getColor(Tokens.white);
 
@@ -226,22 +244,4 @@ extension TokenExt on StyleContext {
 
   /// 当前区域是否移除控件的额外点击留白。
   bool get removeHitPadding => getVar<bool>(Tokens.removeHitPadding) ?? false;
-
-  /// 品牌主色。
-  Color get primary => getColor(ThemeType.primary);
-
-  /// 辅助强调色。
-  Color get secondary => getColor(ThemeType.secondary);
-
-  /// 成功色。
-  Color get success => getColor(ThemeType.success);
-
-  /// 信息色。
-  Color get info => getColor(ThemeType.info);
-
-  /// 警告色。
-  Color get warning => getColor(ThemeType.warning);
-
-  /// 错误色。
-  Color get error => getColor(ThemeType.error);
 }

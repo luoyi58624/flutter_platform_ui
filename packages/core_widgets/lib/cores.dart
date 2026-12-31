@@ -3,14 +3,15 @@ library;
 
 export 'src/cores/div/index.dart';
 export 'src/cores/editable/index.dart';
-export 'src/cores/floating_toolbar/index.dart' show FloatingToolbar, FloatingToolbarBuilder, FloatingToolbarInteraction;
-export 'src/cores/icon/index.dart';
+export 'src/components/overlays/floating_toolbar/index.dart'
+    show FloatingToolbar, FloatingToolbarBuilder, FloatingToolbarInteraction;
+export 'src/components/basic/icon/index.dart';
 export 'src/cores/image/index.dart' show Image, ImageLoadInfo;
-export 'src/cores/menu/index.dart';
+export 'src/components/data/menu/index.dart';
 export 'src/cores/popup/index.dart';
 export 'src/cores/progress/index.dart';
 export 'src/cores/scroll/index.dart';
 export 'src/cores/selection/index.dart';
 export 'src/cores/stack/index.dart';
-export 'src/cores/text.dart' show Text;
+export 'src/components/basic/text/text.dart' show Text;
 export 'src/cores/touch_action.dart' show TouchAction, TouchActionScope;

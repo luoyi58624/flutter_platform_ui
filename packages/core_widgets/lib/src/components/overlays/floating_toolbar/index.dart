@@ -5,13 +5,13 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/rendering.dart' show RenderFlex;
 
-import '../../base_widgets/app/index.dart' show Components, TokenExt;
-import '../../foundation/viewport_bounds.dart';
-import '../../styles/menu.dart';
-import '../../styles/menu/platform.dart';
-import '../../styles/menu/shared.dart';
-import '../../styles/style/style.dart';
-import '../popup/popup.dart' show PassiveEscape;
+import '../../app/index.dart' show Components, TokenExt;
+import '../../../foundation/viewport_bounds.dart';
+import '../../../styles/menu.dart';
+import '../../../styles/menu/platform.dart';
+import '../../../styles/menu/shared.dart';
+import '../../../styles/style/style.dart';
+import '../../../cores/popup/popup.dart' show PassiveEscape;
 
 /// 构建移动端选区工具条的内容。用于定制选区工具条的按钮布局。
 ///

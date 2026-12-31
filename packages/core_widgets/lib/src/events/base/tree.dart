@@ -1,6 +1,6 @@
 import 'package:core_widgets/flutter_widgets.dart' show Offset, ValueChanged;
 
-import '../../base_widgets/data/tree/item.dart' show TreeItem;
+import '../../components/data/tree/item.dart' show TreeItem;
 
 /// 树的用户交互回调；直接调用控制器命令不会触发这些事件。
 class TreeEvent {

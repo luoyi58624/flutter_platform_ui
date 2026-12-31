@@ -2,23 +2,43 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart' show SelectionStyle, Style;
 
-import '../basic/button/button.dart' show ButtonState;
+import '../basic/button/button.dart' show ButtonState, ButtonThemeData;
 import '../basic/icon_button/icon_button.dart' show IconButtonState;
 import 'theme.dart' show ThemeType, Tokens;
 
-/// 应用的组件实现和默认样式。未指定品牌时使用基础实现。
+/// App 应用的全局组件实现，由 [instance] 持有全局唯一当前 UI 设计，若要替换自己的设计，可以执行：
+/// ```dart
+/// class MyComponents extends Components {}
 ///
-/// 在 main 中设置 [instance]，覆写 [createButtonState] 选择按钮实现。
-/// 各挂载点独立管理状态，不在这里保存焦点、动画或滚动位置。
+/// void main(){
+///   Components.instance = MyComponents();
+/// }
+/// ```
+///
+/// 之所以这样设计，只为了一件事：保持简单性，几乎所有的正经 App 都遵守一套主题风格，通过 Provider 注入主题的方式对使用者来说没有区别，
+/// 但对于组件实现来说，二者区别很大，不依赖 context 可以让你轻松实现多态，例如：
+/// ```dart
+/// Button(child: 'hello');
+///
+/// // 切换不同的平台实现，你不需要更改上层使用
+/// Components.instance = AndroidComponents();
+/// Components.instance = IosComponents();
+/// ```
+///
+/// 对于上层业务来说，用户不需要指定 AndroidButton、IosButton 等命名，Button 在面向对象的设计中，它就是相当于接口，
+/// 现在你可能会有一个疑虑，Button 的参数那么少，不同平台的组件所需的参数不一样怎么办？
+/// 1. 如果你是使用者，有需求只能自己封装；
+/// 2. 如果你是定制组件库，若不打算兼容 Button 这个接口，你可以 class MyButton extends Button，随便扩充参数；
+/// 3. 若你希望继续兼容 Button 的公开接口的用法，可以选择在 [style] 的 vars 注入自己的私有配置，然后在 State 实现它们；
+///
+/// 从技术性、易用性、合理性角度上看，第二点是最优解，想象一下 web 提供的 button 标签，你是不是要对它进行二次封装？
+/// 将 [Components] 提供的组件当作原生标签你就不会有这些疑问了。
 @immutable
 class Components {
   const Components();
 
   /// 在 main 中选择应用实现。赋值不会重建已挂载的组件。
   static Components instance = const .new();
-
-  /// 每次挂载创建一个新按钮状态。品牌子类覆盖此方法，不转发配置。
-  ButtonState createButtonState() => .new();
 
   /// 根样式。覆写时可用 `super.style.merge(...)` 保留默认变量和暗色覆盖。
   Style get style => const .new(
@@ -31,11 +51,22 @@ class Components {
       ThemeType.error: Color(0xfff56c6c),
       Tokens.white: Color(0xffffffff),
       Tokens.black: Color(0xff000000),
-      Tokens.bgColor: Color(0xffeeeeee),
+      Tokens.bgColor: Color(0xfffafafa),
       Tokens.cardColor: Color(0xffffffff),
       Tokens.textColor: Color(0xff242424),
       Tokens.iconColor: Color(0xff242424),
       Tokens.dividerColor: Color(0x18000000),
+      Tokens.button: ButtonThemeData(
+        minWidth: 64,
+        minHeight: 40,
+        blockMinHeight: 48,
+        rounded: 6,
+        fontSize: 15,
+        iconSize: 16,
+        borderWidth: 1,
+        bgColor: Color(0xfff5f5f5),
+        padding: .symmetric(vertical: 6, horizontal: 16),
+      ),
     },
     onDark: .new(
       vars: {
@@ -50,6 +81,9 @@ class Components {
 
   /// 默认跟随目标平台。覆写可为应用指定图标集。
   PlatformIcons get icons => .current;
+
+  /// 每次挂载创建一个新按钮状态。品牌子类覆盖此方法，不转发配置。
+  ButtonState createButtonState() => .new();
 
   /// 每次挂载创建独立的图标按钮状态。
   IconButtonState createIconButtonState() => .new();

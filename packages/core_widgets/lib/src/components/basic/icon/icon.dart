@@ -1,12 +1,13 @@
 import 'package:flutter/foundation.dart' show internal;
 
-import '../../../flutter_widgets.dart';
-import '../div/element/element.dart' show DivElement;
-import '../div/icon/engine.dart' show VectorIconData;
-import '../div/index.dart' show Div;
-import '../../styles/style/style.dart' show Style, TextOptions;
-import '../div/text/icon_span.dart' show FontIconSpan;
-import '../div/text/inline.dart' show InlineSpanProvider, SelfScaledWidgetSpan;
+import 'package:core_widgets/flutter_widgets.dart';
+
+import '../../../cores/div/element/element.dart' show DivElement;
+import '../../../cores/div/icon/engine.dart' show VectorIconData;
+import '../../../cores/div/index.dart' show Div;
+import '../../../cores/div/text/icon_span.dart' show FontIconSpan;
+import '../../../cores/div/text/inline.dart' show InlineSpanProvider, SelfScaledWidgetSpan;
+import '../../../styles/style/style.dart' show Style, TextOptions;
 import 'loader.dart' show IconLoader;
 
 part 'element.dart';

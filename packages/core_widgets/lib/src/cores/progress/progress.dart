@@ -4,7 +4,7 @@ import 'package:flutter/animation.dart' show Animation;
 
 import '../../../flutter_widgets.dart';
 import '../../styles/style/style.dart' show Border, Style;
-import '../../base_widgets/app/index.dart' show Tokens;
+import '../../components/app/index.dart' show Tokens;
 import '../div/index.dart' show Div, DivBorderPainter, StyleContext;
 import '../stack/index.dart' show Positioned, Stack;
 

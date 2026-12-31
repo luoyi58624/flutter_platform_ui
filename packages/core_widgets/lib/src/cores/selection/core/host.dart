@@ -17,7 +17,7 @@ import '../../../styles/selection/index.dart';
 import '../../../styles/selection/magnifier/index.dart' show SelectionMagnifierBuilder;
 import '../../../styles/selection/menu_state.dart';
 import '../../../styles/style/style.dart' show Style, TransitionStyle;
-import '../../../base_widgets/app/index.dart';
+import '../../../components/app/index.dart';
 import '../../div/index.dart';
 import '../../stack/index.dart' show Stack, Positioned;
 import 'core.dart';

@@ -13,11 +13,11 @@ import 'package:flutter/gestures.dart' show PointerEvent, PointerHoverEvent;
 import 'package:flutter/rendering.dart' show PipelineOwner, RenderConstrainedBox, RenderProxyBox;
 import 'package:flutter/services.dart' show KeyDownEvent, KeyEvent, KeyUpEvent, LogicalKeyboardKey;
 
-import '../../base_widgets/app/index.dart' show Tokens;
-import '../../events/event.dart';
-import '../../styles/menu.dart';
-import '../../styles/style/dimension.dart';
-import '../../styles/style/style.dart' hide Animation;
+import '../../app/index.dart' show Tokens;
+import '../../../events/event.dart';
+import '../../../styles/menu.dart';
+import '../../../styles/style/dimension.dart';
+import '../../../styles/style/style.dart' hide Animation;
 
 part 'rows.dart';
 part 'desktop_interaction.dart';

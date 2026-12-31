@@ -13,7 +13,7 @@ import 'package:flutter/services.dart';
 import '../../../../flutter_widgets.dart';
 import '../../../extensions/target_platform.dart' show TargetPlatformExt;
 import '../../../foundation/shortcut/shortcut.dart' show Shortcut;
-import '../../../base_widgets/app/index.dart';
+import '../../../components/app/index.dart';
 import '../../div/event/pointer/path.dart';
 import '../../../events/event.dart';
 import '../../div/event/engin.dart';

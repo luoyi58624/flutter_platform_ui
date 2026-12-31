@@ -1,13 +1,14 @@
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/semantics.dart' show SemanticsProperties;
 
-import '../../flutter_widgets.dart';
-import '../styles/style/style.dart' show Style, StyleVariants, TextOptions;
-import 'div/element/element.dart' show DivElement;
-import '../events/event.dart' show Event;
-import 'div/index.dart' show Div, Semantics;
-import 'div/div.dart' show DivContentAccess;
-import 'div/text/inline.dart' show InlineSpanProvider;
+import 'package:core_widgets/flutter_widgets.dart';
+
+import '../../../cores/div/div.dart' show DivContentAccess;
+import '../../../cores/div/element/element.dart' show DivElement;
+import '../../../cores/div/index.dart' show Div, Semantics;
+import '../../../cores/div/text/inline.dart' show InlineSpanProvider;
+import '../../../events/event.dart' show Event;
+import '../../../styles/style/style.dart' show Style, StyleVariants, TextOptions;
 
 /// 使用 [Div] 直接排版的文字。段落设置写在 [Style]，高级排版参数写在 [TextOptions]。
 /// 焦点、禁用和选中状态由外层控件管理。

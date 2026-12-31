@@ -1,6 +1,6 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/src/base_widgets/overlays/overlay_transition.dart';
+import 'package:core_widgets/src/components/overlays/overlay_transition.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

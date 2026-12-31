@@ -1,6 +1,6 @@
 import 'package:core_widgets/base_widgets.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/src/base_widgets/data/tree/width.dart';
+import 'package:core_widgets/src/components/data/tree/width.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/layout.dart';

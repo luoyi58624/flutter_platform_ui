@@ -3,7 +3,7 @@ import 'package:core_widgets/extensions.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 
-import '../../base_widgets/app/index.dart' show TokenExt;
+import '../../components/app/index.dart' show TokenExt;
 import '../menu.dart';
 import '../style/box_shadow.dart';
 import '../style/style.dart';
