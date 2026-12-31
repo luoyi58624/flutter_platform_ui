@@ -13,6 +13,9 @@ class const NewButton({
   /// 显式设置的键盘激活策略优先于按钮默认行为。
   final Event? event,
 
+  /// [Event.onTap] 的简写。两者同时提供时只调用 [Event.onTap]。
+  final EventHandler<TapEventDetails>? onTap,
+
   /// 禁止交互和读屏激活，保留可读内容。
   final bool disabled = false,
 
@@ -33,18 +36,26 @@ class const NewButton({
 }
 
 class _NewButtonState extends State<NewButton> {
+  /// 指针、键盘和读屏使用同一个点击回调。
+  EventHandler<TapEventDetails>? get _onTap => widget.event?.onTap ?? widget.onTap;
+
   /// 仅为可点击且未指定策略的按钮启用 Enter 首按、空格松开激活。
   Event? get _event {
     final event = widget.event;
-    if (event == null || event.onTap == null || event.config?.keyboardActivation != null) return event;
+    final tap = _onTap;
+    if (tap == null) return event;
     const defaults = EventConfig(keyboardActivation: .button);
-    return event.copyWith(config: defaults.merge(event.config));
+    if (event == null) return .new(config: defaults, onTap: tap);
+    if (event.config?.keyboardActivation != null) {
+      return event.onTap == null ? event.copyWith(onTap: tap) : event;
+    }
+    return event.copyWith(config: defaults.merge(event.config), onTap: tap);
   }
 
   /// 读屏激活没有指针坐标。触发时重新读取当前回调和禁用状态。
   void _handleSemanticTap() {
     if (!mounted || widget.disabled) return;
-    widget.event?.onTap?.call(.new(globalPosition: .zero, localPosition: .zero, tapCount: 1));
+    _onTap?.call(.new(globalPosition: .zero, localPosition: .zero, tapCount: 1));
   }
 
   @override

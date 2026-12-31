@@ -45,6 +45,39 @@ void main() {
     expect(taps, 4);
   });
 
+  testWidgets('onTap 可单独使用，显式 event.onTap 优先且不重复触发', (tester) async {
+    final calls = <String>[];
+    Widget scene({Event? event}) =>
+        host(.new(autofocus: true, event: event, onTap: (_) => calls.add('简写'), child: '保存'));
+
+    await tester.pumpWidget(scene());
+    await tester.pump();
+    final activate = tester.widget<Div>(surface).semantics!.properties.onTap!;
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.tap(surface);
+    activate();
+    expect(calls, ['简写', '简写', '简写']);
+
+    calls.clear();
+    await tester.pumpWidget(scene(event: .new(onTap: (_) => calls.add('显式'))));
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await tester.tap(surface);
+    activate();
+    expect(calls, ['显式', '显式', '显式']);
+
+    calls.clear();
+    await tester.pumpWidget(
+      scene(
+        event: const .new(config: .new(keyboardActivation: .none)),
+      ),
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    expect(calls, isEmpty);
+    await tester.tap(surface);
+    activate();
+    expect(calls, ['简写', '简写']);
+  });
+
   testWidgets('保留显式键盘策略，不为无点击的事件添加激活行为', (tester) async {
     final explicit = Event(
       config: const .new(keyboardActivation: .none),
