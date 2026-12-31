@@ -65,8 +65,7 @@ class _GalleryAppState extends State<GalleryApp> {
     final surface = Color(_dark ? 0xff252431 : 0xffffffff);
     final colors = <Object, Object>{
       ThemeType.primary: accent,
-      Tokens.textColor: ink,
-      Tokens.iconColor: ink,
+      Tokens.text: Style(color: ink, iconColor: ink),
       Tokens.bgColor: canvas,
       Tokens.cardColor: surface,
     };

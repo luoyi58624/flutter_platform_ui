@@ -14,10 +14,9 @@ final _m2Style = Style(
     Tokens.black: Color(0xff000000),
     // 无投影的平面卡片也要能与页面底色区分。
     Tokens.bgColor: Color(0xfff5f5f5),
-    Tokens.textColor: Color(0xff242424),
-    Tokens.iconColor: Color(0xff242424),
     Tokens.cardColor: Color(0xffffffff),
     Tokens.dividerColor: Color(0x18000000),
+    Tokens.text: const Style(color: .new(0xff242424), iconColor: .new(0xff242424)),
 
     // 基础组件
     Tokens.h1: const Style(fontSize: 96, fontWeight: .w300),
@@ -101,10 +100,9 @@ final _m2Style = Style(
       ThemeType.warning: Color(0xffb58b51),
       ThemeType.error: Color(0xffb96874),
       Tokens.bgColor: Color(0xff181818),
-      Tokens.textColor: Color(0xfff5f5f5),
-      Tokens.iconColor: Color(0xfff1f2f3),
       Tokens.cardColor: Color(0xff252525),
       Tokens.dividerColor: Color(0x24ffffff),
+      Tokens.text: const Style(color: .new(0xfff5f5f5), iconColor: .new(0xfff1f2f3)),
 
       Tokens.button: const ButtonThemeData(bgColor: .new(0xff414141)),
       Tokens.toast: const Style(bgColor: .new(0xffeeeeee)),

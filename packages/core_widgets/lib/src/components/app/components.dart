@@ -53,9 +53,14 @@ class Components {
       Tokens.black: Color(0xff000000),
       Tokens.bgColor: Color(0xfffafafa),
       Tokens.cardColor: Color(0xffffffff),
-      Tokens.textColor: Color(0xff242424),
-      Tokens.iconColor: Color(0xff242424),
       Tokens.dividerColor: Color(0x18000000),
+      Tokens.text: Style(
+        fontSize: 16,
+        fontWeight: .normal,
+        color: .new(0xff242424),
+        iconSize: 24,
+        iconColor: .new(0xff242424),
+      ),
       Tokens.h1: Style(fontSize: 28, fontWeight: .bold),
       Tokens.h2: Style(fontSize: 24, fontWeight: .bold),
       Tokens.h3: Style(fontSize: 20, fontWeight: .bold),
@@ -78,9 +83,8 @@ class Components {
       vars: {
         Tokens.bgColor: Color(0xff303438),
         Tokens.cardColor: Color(0xff3a3e42),
-        Tokens.textColor: Color(0xfff1f2f3),
-        Tokens.iconColor: Color(0xfff1f2f3),
         Tokens.dividerColor: Color(0x24ffffff),
+        Tokens.text: Style(color: .new(0xfff1f2f3), iconColor: .new(0xfff1f2f3)),
       },
     ),
   );

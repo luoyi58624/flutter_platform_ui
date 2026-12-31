@@ -14,10 +14,9 @@ final _m3Style = Style(
     Tokens.white: Color(0xffffffff),
     Tokens.black: Color(0xff000000),
     Tokens.bgColor: Color(0xfffef7ff),
-    Tokens.textColor: Color(0xff1d1b20),
-    Tokens.iconColor: Color(0xff49454f),
     Tokens.cardColor: Color(0xfff7f2fa),
     Tokens.dividerColor: Color(0xffcac4d0),
+    Tokens.text: const Style(color: .new(0xff1d1b20), iconColor: .new(0xff49454f)),
 
     // 基础组件
     Tokens.h1: const Style(fontSize: 57, fontWeight: .w400),
@@ -134,10 +133,9 @@ final _m3Style = Style(
       ThemeType.warning: Color(0xffffb870),
       ThemeType.error: Color(0xfff2b8b5),
       Tokens.bgColor: Color(0xff141218),
-      Tokens.textColor: Color(0xffe6e0e9),
-      Tokens.iconColor: Color(0xffcac4d0),
       Tokens.cardColor: Color(0xff1d1b20),
       Tokens.dividerColor: Color(0xff49454f),
+      Tokens.text: const Style(color: .new(0xffe6e0e9), iconColor: .new(0xffcac4d0)),
 
       Tokens.button: const ButtonThemeData(bgColor: .new(0xff1d1b20), borderColor: .new(0xff938f99)),
       Tokens.bottomTabBar: const Style(bgColor: .new(0xff211f26)),

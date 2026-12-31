@@ -28,16 +28,16 @@ final class App extends StatelessWidget {
     return Div(style: _rootStyle(Components.instance.style.merge(style)), child: child);
   }
 
-  /// 在明暗两层分别用变量补齐绘制颜色，显式颜色不反写变量。
+  /// 亮暗两层分别将文本和图标预设应用到根 Div，同层显式样式优先。
   static Style _rootStyle(Style source) {
     final vars = source.vars;
     final dark = source.onDark;
     if (vars == null && dark == null) return source;
-    return source.copyWith(
-      color: source.color ?? vars?[Tokens.textColor],
-      iconColor: source.iconColor ?? vars?[Tokens.iconColor],
+    final text = vars?[Tokens.text] as Style?;
+    final root = source.copyWith(
       bgColor: source.bgColor ?? vars?[Tokens.bgColor],
       onDark: dark == null ? null : _rootStyle(dark),
     );
+    return text?.merge(root) ?? root;
   }
 }

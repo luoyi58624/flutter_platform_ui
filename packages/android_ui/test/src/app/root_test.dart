@@ -39,8 +39,7 @@ void main() {
       style: const .new(
         vars: {
           ThemeType.primary: Color(0xff123456),
-          Tokens.textColor: ink,
-          Tokens.iconColor: icon,
+          Tokens.text: Style(color: ink, iconColor: icon),
           Tokens.bgColor: page,
           Tokens.removeHitPadding: true,
         },

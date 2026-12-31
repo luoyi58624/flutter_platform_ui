@@ -13,7 +13,10 @@ class _DesktopComponents extends Components {
   @override
   Style get style => super.style.merge(
     const Style(
-      vars: {#size: 12, Tokens.textColor: Color(0xff123456)},
+      vars: {
+        #size: 12,
+        Tokens.text: Style(color: .new(0xff123456)),
+      },
       onDark: Style(vars: {#size: 16}),
     ),
   );
@@ -27,8 +30,8 @@ void main() {
     Components.instance = const _DesktopComponents();
     const provider = App(
       style: Style(
-        vars: {Tokens.textColor: ink},
-        onDark: Style(vars: {Tokens.iconColor: darkIcon}),
+        vars: {Tokens.text: Style(color: ink)},
+        onDark: .new(vars: {Tokens.text: Style(iconColor: darkIcon)}),
       ),
       child: child,
     );

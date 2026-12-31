@@ -398,8 +398,8 @@ Core 通过 `Div.style.vars` 提供局部变量。以下示例在 `main()` 选�
 Components.instance = const AndroidComponents();
 runApp(App(
   style: const .new(
-    vars: {ThemeType.primary: Color(0xff1677ff), Tokens.textColor: Color(0xff242424)},
-    onDark: .new(vars: {Tokens.textColor: Color(0xffeeeeee)}),
+    vars: {ThemeType.primary: Color(0xff1677ff), Tokens.text: Style(color: .new(0xff242424))},
+    onDark: .new(vars: {Tokens.text: Style(color: .new(0xffeeeeee))}),
     onSelection: .new(bgColor: .new(0xff3367d1), color: .new(0xffffffff)),
   ),
   child: const MyApp(),
@@ -407,7 +407,8 @@ runApp(App(
 ```
 
 - `App` 将 `Components.instance.style.merge(style)` 应用到根 Div。基础样式和 `onDark` 分别合并；暗色下，预设已有的 `onDark` 仍优先于基础声明。要同时改两种模式，请分别覆盖对应的键。
-- 根节点用 `Tokens.textColor`、`Tokens.iconColor`、`Tokens.bgColor` 补齐对应层的 `color`、`iconColor`、`bgColor`。同层显式颜色优先，不反向改写主题变量。
+- 根节点将 `Tokens.text` 中的 `Style` 作为文字和图标的默认样式，用 `Tokens.bgColor` 补齐背景色。同层显式样式优先，不反向改写主题变量。
+- `textColor` 和 `iconColor` 分别读取 `Tokens.text` 的 `color` 和 `iconColor`，缺少对应颜色时会报错。
 - 后代通过 `Div.of(context)` 读取当前作用域的值。`primary`、`dividerColor` 和 `getColor(key)` 只订阅所需的键。颜色由 `App` 或祖先 `Div` 的 `style.vars` 提供，缺少所读的颜色时会触发断言。
 - 卡片等容器可用 `vars` 向内部提供 `Tokens.currentColor` 和 `Tokens.currentBgColor`。`currentColor`、`currentBgColor` 缺省时分别跟随 `textColor`、`bgColor`，不会把局部表面色当成全局颜色。
 

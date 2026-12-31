@@ -68,9 +68,8 @@ class IosComponents extends Components {
         Tokens.black: const Color(0xff000000),
         Tokens.bgColor: IosColors.systemBackground.color,
         Tokens.cardColor: IosColors.secondarySystemBackground.color,
-        Tokens.textColor: IosColors.label.color,
-        Tokens.iconColor: IosColors.label.color,
         Tokens.dividerColor: IosColors.separator.color,
+        Tokens.text: Style(color: IosColors.label.color, iconColor: IosColors.label.color),
 
         Tokens.h1: const Style(fontSize: 34, fontWeight: .w700),
         Tokens.h2: const Style(fontSize: 28, fontWeight: .w700),
@@ -102,9 +101,8 @@ class IosComponents extends Components {
           ThemeType.error: IosColors.systemRed.darkColor,
           Tokens.bgColor: IosColors.systemBackground.darkColor,
           Tokens.cardColor: IosColors.secondarySystemBackground.darkColor,
-          Tokens.textColor: IosColors.label.darkColor,
-          Tokens.iconColor: IosColors.label.darkColor,
           Tokens.dividerColor: IosColors.separator.darkColor,
+          Tokens.text: Style(color: IosColors.label.darkColor, iconColor: IosColors.label.darkColor),
         },
       ),
     );

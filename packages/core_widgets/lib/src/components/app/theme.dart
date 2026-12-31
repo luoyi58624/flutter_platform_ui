@@ -71,12 +71,6 @@ class Tokens {
   /// 卡片等独立容器的背景色。
   static const cardColor = #cardColor;
 
-  /// 全局文本颜色。
-  static const textColor = #textColor;
-
-  /// 全局图标颜色。
-  static const iconColor = #iconColor;
-
   /// 分割线颜色。
   static const dividerColor = #dividerColor;
 
@@ -86,8 +80,11 @@ class Tokens {
   /// 当前容器的背景色，未指定时跟随 [bgColor]。
   static const currentBgColor = #currentBgColor;
 
-  /// 当前容器的文本色，未指定时跟随 [textColor]。
+  /// 当前容器的文本色，未指定时跟随 [TokenExt.textColor]。
   static const currentColor = #currentColor;
+
+  /// 全局文本、图标样式（Style），此样式会直接作为全局默认样式注入到后代。
+  static const text = #text;
 
   /// 一级标题样式（Style）。
   static const h1 = #h1;
@@ -245,11 +242,19 @@ extension TokenExt on StyleContext {
   /// 卡片、对话框等独立容器的底色。
   Color get cardColor => getColor(Tokens.cardColor);
 
-  /// 主题默认文字色。
-  Color get textColor => getColor(Tokens.textColor);
+  /// [Tokens.text] 中配置的默认文字色。
+  Color get textColor {
+    final color = getStyle(Tokens.text)?.color;
+    assert(color != null, '请在 Tokens.text 的 Style 中设置 color。');
+    return color!;
+  }
 
-  /// 主题默认图标色。
-  Color get iconColor => getColor(Tokens.iconColor);
+  /// [Tokens.text] 中配置的默认图标色。
+  Color get iconColor {
+    final color = getStyle(Tokens.text)?.iconColor;
+    assert(color != null, '请在 Tokens.text 的 Style 中设置 iconColor。');
+    return color!;
+  }
 
   /// 菜单、工具条等组件的分割线颜色。
   Color get dividerColor => getColor(Tokens.dividerColor);

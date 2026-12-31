@@ -89,9 +89,10 @@ abstract final class AndroidMenuInk {
   /// 旧版顶栏菜单的浅色正文为黑色 87%，白底上合成为 #212121。保留宿主指定的正文色。
   static Color foreground(BuildContext context) {
     final theme = Div.of(context);
-    if (context.useM3) return theme.textColor;
-    final defaults = Components.instance.style.vars;
-    return !theme.isDark && theme.textColor == defaults?[Tokens.textColor] ? const .new(0xde000000) : theme.textColor;
+    final color = theme.textColor;
+    if (context.useM3 || theme.isDark) return color;
+    final text = Components.instance.style.vars?[Tokens.text] as Style?;
+    return color == text?.color ? const .new(0xde000000) : color;
   }
 
   /// 48 宽槽位里的 24 图标实际画出 18 的方框；不创建第二个可点击、可聚焦控件。

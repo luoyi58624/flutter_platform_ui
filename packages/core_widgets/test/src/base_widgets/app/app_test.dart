@@ -48,8 +48,8 @@ void main() {
     const darkIcon = Color(0xff456789);
     const app = App(
       style: .new(
-        vars: {Tokens.textColor: ink},
-        onDark: .new(vars: {Tokens.iconColor: darkIcon}),
+        vars: {Tokens.text: Style(color: ink)},
+        onDark: .new(vars: {Tokens.text: Style(iconColor: darkIcon)}),
       ),
       child: Center(child: Button(child: SizedBox.square(dimension: 12))),
     );
