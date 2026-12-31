@@ -69,7 +69,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final button = tester.widget<AndroidIconButton>(find.byType(AndroidIconButton));
+      final button = tester.widget<IconButton>(find.byType(IconButton));
       expect(button.icon, icon);
       expect(button.tooltip, isNull); // WidgetsApp 未安装 Material 本地化资源。
       expect(find.byType(Tooltip), findsNothing);
@@ -174,7 +174,7 @@ void main() {
     var taps = 0;
     const icon = SizedBox.square(dimension: 20);
     Widget button({bool disabled = false}) =>
-        AndroidIconButton(icon: icon, disabled: disabled, tooltip: '搜索', onTap: (_) => taps++);
+        IconButton(icon: icon, disabled: disabled, tooltip: '搜索', onTap: (_) => taps++);
     await tester.pumpWidget(page(body: Center(child: button())));
     expect(tester.getSize(items), const Size.square(48));
     expect(tester.getCenter(find.byWidget(icon)), tester.getCenter(items));
@@ -210,7 +210,7 @@ void main() {
     final message = find.byWidgetPredicate((w) => w is Div && w.child == '搜索');
     await tester.pumpWidget(
       page(
-        body: const AndroidIconButton(icon: Icons.search, tooltip: ''),
+        body: const IconButton(icon: Icons.search, tooltip: ''),
       ),
     );
     expect(find.byType(Tooltip), findsNothing);
@@ -223,7 +223,7 @@ void main() {
           pageRouteBuilder: <T>(settings, builder) =>
               PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
           home: Center(
-            child: AndroidIconButton(icon: Icons.search, tooltip: '搜索', onTap: (_) => taps++),
+            child: IconButton(icon: Icons.search, tooltip: '搜索', onTap: (_) => taps++),
           ),
         ),
       ),
@@ -262,9 +262,9 @@ void main() {
       page(
         bar: const AndroidAppBar(
           themeData: .new(style: .new(height: 64, iconColor: color, iconSize: 28)),
-          leading: AndroidIconButton(icon: glyph),
+          leading: IconButton(icon: glyph),
           actions: [
-            AndroidIconButton(
+            IconButton(
               icon: glyph,
               style: .new(iconColor: custom, iconSize: 20),
             ),
@@ -283,7 +283,7 @@ void main() {
 
   testWidgets('顶栏前后图标按钮只扩展热区，圆形表面和中心波纹与正文一致', (tester) async {
     var taps = 0;
-    final button = AndroidIconButton(icon: const SizedBox.square(dimension: 24), tooltip: '打开', onTap: (_) => taps++);
+    final button = IconButton(icon: const SizedBox.square(dimension: 24), tooltip: '打开', onTap: (_) => taps++);
     await tester.pumpWidget(
       page(
         bar: AndroidAppBar(title: '标题', leading: button, actions: [button]),

@@ -73,7 +73,7 @@ class _TooltipExampleState extends State<TooltipExample> {
                 arrow: true,
                 placement: Directionality.of(context) == .rtl ? .left : .right,
                 message: _shared ? '关闭共享后已有链接将失效' : '开启共享后团队成员可通过链接查看',
-                child: AndroidIconButton(
+                child: IconButton(
                   key: const Key('share-file'),
                   icon: Icons.share,
                   type: _shared ? .primary : null,
@@ -82,17 +82,13 @@ class _TooltipExampleState extends State<TooltipExample> {
                 ),
               ),
             ),
-            AndroidIconButton(
+            IconButton(
               icon: Icons.file_download,
               tooltip: '查看下载大小',
               onTap: (_) => AndroidToast.show(context, '文件大小 2.4 MB'),
             ),
-            AndroidIconButton(
-              icon: Icons.print,
-              tooltip: '查看打印范围',
-              onTap: (_) => AndroidToast.show(context, '打印范围：全部 8 页'),
-            ),
-            AndroidIconButton(
+            IconButton(icon: Icons.print, tooltip: '查看打印范围', onTap: (_) => AndroidToast.show(context, '打印范围：全部 8 页')),
+            IconButton(
               icon: _saved ? Icons.star : Icons.star_border,
               tooltip: _saved ? '取消收藏' : '收藏文件',
               type: _saved ? .primary : null,

@@ -13,6 +13,7 @@ export 'package:core_widgets/base_widgets.dart'
         TokenExt,
         Button,
         ButtonThemeData,
+        IconButton,
         BottomTabBarItem,
         ButtonGroupItem,
         ButtonGroupSelection,
@@ -129,7 +130,6 @@ export 'src/components/basic/button_group/index.dart' show AndroidButtonGroup;
 export 'src/components/basic/card/index.dart' show AndroidCard;
 export 'src/components/basic/divider/index.dart' show AndroidDivider;
 export 'src/components/basic/icon/index.dart' show AndroidPlatformIcons;
-export 'src/components/basic/icon_button/index.dart' show AndroidIconButton;
 export 'src/components/basic/more_button/index.dart' show AndroidMoreButton;
 export 'src/components/data/list_group/index.dart' show AndroidListGroup;
 export 'src/components/data/list_tile/index.dart' show AndroidListTile;

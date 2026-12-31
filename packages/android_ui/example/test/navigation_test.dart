@@ -4,8 +4,7 @@ import 'package:core_widgets/widgets.dart' show PageView;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
-import 'package:android_ui/android_ui.dart'
-    show AndroidBottomTabBar, AndroidIconButton, AndroidListTile, Scroll, ScrollState;
+import 'package:android_ui/android_ui.dart' show AndroidBottomTabBar, IconButton, AndroidListTile, Scroll, ScrollState;
 
 import 'support/gallery_find.dart';
 import 'support/evidence.dart';
@@ -24,7 +23,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.widget<AndroidBottomTabBar>(bar).selectedIndex, 1);
     expect(tester.widget<AndroidListTile>(find.byType(AndroidListTile)).title, '暂无收藏');
-    await tester.tap(find.byWidgetPredicate((w) => w is AndroidIconButton && w.tooltip == '收藏节目'));
+    await tester.tap(find.byWidgetPredicate((w) => w is IconButton && w.tooltip == '收藏节目'));
     await tester.pumpAndSettle();
     await Evidence.save(tester, key, 'm2-navigation');
     await tester.tap(find.byKey(const Key('version')));

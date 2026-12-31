@@ -126,7 +126,7 @@ void main() {
         ),
       ),
     );
-    expect(find.byWidgetPredicate((w) => w is AndroidIconButton && w.tooltip == '移除目的地'), findsOneWidget);
+    expect(find.byWidgetPredicate((w) => w is IconButton && w.tooltip == '移除目的地'), findsOneWidget);
   });
 
   testWidgets('搜索点击与清除保留焦点/输入法，箭头独立开闭，清除不重开', (tester) async {
@@ -152,7 +152,7 @@ void main() {
     expect(state.value, 'b');
     expect(state.triggerFocusNode.hasPrimaryFocus, true);
     expect(tester.testTextInput.hasAnyClients, true);
-    await tester.tap(find.byWidgetPredicate((w) => w is AndroidIconButton && w.tooltip == '清除选择'));
+    await tester.tap(find.byWidgetPredicate((w) => w is IconButton && w.tooltip == '清除选择'));
     await tester.pumpAndSettle();
     expect(state.value, isNull);
     expect(state.isOpen, false);
@@ -325,7 +325,7 @@ void main() {
       input.insertText('市场');
       await tester.pumpAndSettle();
       expect(state.visibleOptions.single.value, 'marketing');
-      await tester.tap(find.byWidgetPredicate((w) => w is AndroidIconButton && w.tooltip == '清除选择'));
+      await tester.tap(find.byWidgetPredicate((w) => w is IconButton && w.tooltip == '清除选择'));
       await tester.pumpAndSettle();
       expect(model.value, isEmpty);
       expect(input.text, isEmpty);
@@ -394,7 +394,7 @@ void main() {
         );
         await tester.pumpAndSettle();
         final box = tester.getRect(find.byKey(key));
-        final clear = find.byWidgetPredicate((w) => w is AndroidIconButton && w.tooltip == '清除选择');
+        final clear = find.byWidgetPredicate((w) => w is IconButton && w.tooltip == '清除选择');
         final action = tester.getRect(clear);
         expect(box.size, const Size(120, 68));
         expect(action.center.dy, closeTo(box.center.dy, .01));
@@ -461,7 +461,7 @@ void main() {
       expect(editor.text, 'Alpha');
       expect(state.triggerFocusNode.hasPrimaryFocus, !disabled);
       expect(tester.testTextInput.hasAnyClients, isFalse);
-      expect(tester.widget<AndroidIconButton>(find.byKey(const ValueKey('select-toggle'))).disabled, isTrue);
+      expect(tester.widget<IconButton>(find.byKey(const ValueKey('select-toggle'))).disabled, isTrue);
       state
         ..open()
         ..choose('b')
@@ -484,21 +484,21 @@ void main() {
     );
     const icons = _SelectIcons();
     final toggle = find.byKey(const ValueKey('select-toggle'));
-    final clear = find.byWidgetPredicate((w) => w is AndroidIconButton && w.tooltip == '清除选择');
+    final clear = find.byWidgetPredicate((w) => w is IconButton && w.tooltip == '清除选择');
     final mark = find.byWidgetPredicate((w) => w is Div && w.child == icons.check);
     await tester.pumpWidget(scene(icons));
-    expect(tester.widget<AndroidIconButton>(toggle).icon, icons.expand);
-    expect(tester.widget<AndroidIconButton>(clear).icon, icons.close);
+    expect(tester.widget<IconButton>(toggle).icon, icons.expand);
+    expect(tester.widget<IconButton>(clear).icon, icons.close);
     await tester.tap(toggle);
     await tester.pumpAndSettle();
-    expect(tester.widget<AndroidIconButton>(toggle).icon, icons.collapse);
+    expect(tester.widget<IconButton>(toggle).icon, icons.collapse);
     expect(mark, findsOneWidget);
     await tester.tap(toggle);
     await tester.pumpAndSettle();
     await tester.pumpWidget(scene(const AndroidPlatformIcons()));
     await tester.pumpAndSettle();
-    expect(tester.widget<AndroidIconButton>(toggle).icon, Icons.arrow_drop_down);
-    expect(tester.widget<AndroidIconButton>(clear).icon, Icons.close);
+    expect(tester.widget<IconButton>(toggle).icon, Icons.arrow_drop_down);
+    expect(tester.widget<IconButton>(clear).icon, Icons.close);
     await tester.tap(toggle);
     await tester.pumpAndSettle();
     expect(key.currentState!.isOpen, isTrue);

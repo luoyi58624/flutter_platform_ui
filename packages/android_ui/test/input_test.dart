@@ -8,7 +8,7 @@ import 'support/host.dart';
 void main() {
   Finder frame() =>
       find.byWidgetPredicate((w) => w is Div && w.focusNode != null && w.semantics?.properties.textField == true);
-  Finder action(String label) => find.byWidgetPredicate((w) => w is AndroidIconButton && w.tooltip == label);
+  Finder action(String label) => find.byWidgetPredicate((w) => w is IconButton && w.tooltip == label);
   Finder text(String value) => find.byWidgetPredicate((w) => w is Div && w.child == value);
   Widget host(Widget input) => AndroidTestHost.build(SizedBox(width: 280, child: input));
 

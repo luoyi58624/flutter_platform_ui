@@ -1,5 +1,6 @@
 import 'package:core_widgets/base_widgets.dart' show ButtonState;
 import 'package:ios_ui/src/components/basic/button/index.dart' show IosButtonState;
+import 'package:ios_ui/src/components/basic/icon_button/index.dart' show IosIconButtonState;
 import 'package:core_widgets/cores.dart' show Div, RenderDiv;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
@@ -42,6 +43,32 @@ void main() {
     expect(tester.state(find.byWidget(button)).runtimeType, ButtonState);
     await tester.pumpWidget(host(button));
     expect(tester.state(find.byWidget(button)), isA<IosButtonState>());
+  });
+
+  testWidgets('图标按钮共用 44 点热区，经典按压淡化，玻璃反馈跟随对比度和动态效果设置', (tester) async {
+    var calls = 0;
+    final icon = IconButton(icon: const IconData(0xe001), tooltip: '添加', onTap: (_) => calls++);
+    final target = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.button == true);
+    await tester.pumpWidget(host(icon));
+    final state = tester.state<IosIconButtonState>(find.byWidget(icon));
+    Style style() => tester.widget<Div>(target).style!;
+    expect(find.byType(IosTooltip), findsOneWidget);
+    expect(tester.getSize(target), const Size.square(44));
+    expect(style().iconSize, 22);
+    expect(style().onTap!.opacity, .4);
+    expect(style().backdropFilter, isNull);
+    await tester.tap(target);
+    await tester.pumpAndSettle();
+    expect(calls, 1);
+
+    await tester.pumpWidget(host(icon, version: .ios26));
+    expect(tester.state(find.byWidget(icon)), same(state));
+    expect(style().backdropFilter, isNotNull);
+    expect(style().onTap!.transform, isNotNull);
+    await tester.pumpWidget(host(icon, version: .ios26, highContrast: true, reduceMotion: true));
+    expect(style().backdropFilter, isNull);
+    expect(style().onTap!.transform, isNull);
+    expect(style().onTap!.bgColor, isNot(style().bgColor));
   });
 
   testWidgets('切换设计版本和明暗时复用原按钮，返回经典风格时撤下滤镜', (tester) async {

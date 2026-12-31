@@ -60,12 +60,12 @@ void main() {
           child: AndroidListTile(
             title: '文档',
             onTap: (_) => taps++,
-            trailing: AndroidIconButton(icon: Icons.more_vert, onTap: (_) => actions++),
+            trailing: IconButton(icon: Icons.more_vert, onTap: (_) => actions++),
           ),
         ),
       ),
     );
-    final action = t.getRect(find.byType(AndroidIconButton));
+    final action = t.getRect(find.byType(IconButton));
     expect(action.size, const Size.square(48));
     expect(t.getSize(rows).height, 56);
     expect(action.center.dy, t.getCenter(rows).dy);
@@ -86,13 +86,13 @@ void main() {
               title: '文件',
               disabled: disabled,
               onTap: (_) => actions += 10,
-              trailing: AndroidIconButton(icon: Icons.more_vert, onTap: (_) => actions++),
+              trailing: IconButton(icon: Icons.more_vert, onTap: (_) => actions++),
             ),
           ),
         ),
       );
       await t.pumpAndSettle();
-      await t.tapAt(t.getCenter(find.byType(AndroidIconButton)));
+      await t.tapAt(t.getCenter(find.byType(IconButton)));
       await t.pumpAndSettle();
       expect(actions, disabled ? 0 : 1);
       await t.tapAt(t.getCenter(rows));

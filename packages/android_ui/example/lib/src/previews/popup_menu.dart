@@ -58,7 +58,7 @@ class _PopupMenuPreviewState extends State<PopupMenuPreview> {
                 ),
               ),
             ),
-            AndroidIconButton(
+            IconButton(
               icon: _star ? Icons.star : Icons.star_outline,
               tooltip: action,
               type: .primary,

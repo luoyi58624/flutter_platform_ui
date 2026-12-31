@@ -57,7 +57,7 @@ class _CardExampleState extends State<CardExample> {
                 title: '湖畔日落',
                 subtitle: loading ? '正在加载…' : '点击卡片加载图片',
                 trailing: StopPropagation(
-                  child: AndroidIconButton(
+                  child: IconButton(
                     icon: _saved ? Icons.favorite : Icons.favorite_border,
                     tooltip: _saved ? '取消收藏' : '收藏',
                     onTap: (_) => setState(() => _saved = !_saved),

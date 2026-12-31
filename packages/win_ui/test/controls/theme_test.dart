@@ -2,6 +2,7 @@ import 'package:core_widgets/cores.dart' show Div, RenderDiv;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_ui/win_ui.dart';
+import 'package:win_ui/src/components/basic/icon_button/index.dart' show WinIconButtonState;
 
 import '../support/stage.dart';
 
@@ -10,6 +11,32 @@ void main() {
     of: find.byType(Button),
     matching: find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.button == true),
   );
+  testWidgets('图标按钮跟随经典和 Fluent 密度，提示和焦点留在同一按钮上', (t) async {
+    var calls = 0;
+    final icon = IconButton(icon: const IconData(0xe001), tooltip: '固定', onTap: (_) => calls++);
+    final target = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.button == true);
+    for (final (aero, fluent) in [(false, false), (true, false), (false, true)]) {
+      await t.pumpWidget(
+        WinStage.build(
+          Center(child: icon),
+          components: .new(win7: aero),
+          fluent: fluent,
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(t.state(find.byWidget(icon)), isA<WinIconButtonState>());
+      expect(find.byType(WinTooltip), findsOneWidget);
+      expect(t.getSize(target), Size.square(fluent ? 32 : 24));
+      final style = t.widget<Div>(target).style!;
+      expect(style.iconSize, 16);
+      expect(style.onFocusVisible!.outline!.outlineOffset, -2);
+      expect(style.onTap!.boxShadow, aero ? isNotEmpty : isNull);
+      await t.tap(target);
+      await t.pumpAndSettle();
+    }
+    expect(calls, 3);
+  });
+
   testWidgets('Windows 按钮读取局部主题，撤销后恢复当前外观，不影响同级按钮', (t) async {
     const theme = ButtonThemeData(
       minWidth: 110,

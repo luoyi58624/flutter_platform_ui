@@ -4,6 +4,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
 import '../components/basic/button/index.dart' show WinButtonState;
+import '../components/basic/icon_button/index.dart' show WinIconButtonState;
 import '../menus/menu/index.dart' show WinSelectionStyle;
 
 part 'win7.dart';
@@ -88,6 +89,9 @@ class WinComponents extends Components {
   @override
   WinButtonState createButtonState() => .new();
 
+  @override
+  WinIconButtonState createIconButtonState() => .new();
+
   const WinComponents({
     this.win7 = false,
     this.accent,
@@ -165,6 +169,7 @@ class WinComponents extends Components {
       ThemeType.primary: accent ?? primary,
 
       Tokens.button: const ButtonThemeData(iconSize: 14, padding: .symmetric(horizontal: 12, vertical: 3)),
+      Tokens.iconButton: const Style(iconSize: 16),
     },
     onDark: Style(
       vars: {

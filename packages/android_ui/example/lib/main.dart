@@ -118,7 +118,7 @@ class _GalleryAppState extends State<GalleryApp> {
                       padding: const EdgeInsetsDirectional.only(start: 14),
                       child: Icon(Icons.layers, color: vars.primary, size: 32),
                     )
-                  : AndroidIconButton(
+                  : IconButton(
                       key: const Key('catalog'),
                       icon: Icons.menu,
                       tooltip: '组件目录',
@@ -171,13 +171,13 @@ class _GalleryAppState extends State<GalleryApp> {
                   },
                   child: wide ? '切换到 $target' : target,
                 ),
-                AndroidIconButton(
+                IconButton(
                   key: const Key('direction'),
                   icon: _rtl ? Icons.format_textdirection_l_to_r : Icons.format_textdirection_r_to_l,
                   tooltip: _rtl ? '从左到右' : '从右到左',
                   onTap: (_) => setState(() => _rtl = !_rtl),
                 ),
-                AndroidIconButton(
+                IconButton(
                   key: const Key('theme'),
                   icon: _dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
                   tooltip: _dark ? '切换浅色' : '切换深色',

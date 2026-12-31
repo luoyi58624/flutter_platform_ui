@@ -2,11 +2,34 @@ import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:android_ui/android_ui.dart';
+import 'package:android_ui/src/components/basic/icon_button/index.dart' show AndroidIconButtonState;
 import 'package:android_ui/src/core.dart';
 
 import 'support/host.dart';
 
 void main() {
+  testWidgets('同一图标按钮随 M2 / M3 切换圆形状态层，热区、焦点和激活动作保持独立', (tester) async {
+    var calls = 0;
+    final button = IconButton(icon: Icons.star, semanticLabel: '收藏', onTap: (_) => calls++);
+    final surface = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.button == true);
+    for (final version in AndroidVersion.values) {
+      await tester.pumpWidget(AndroidTestHost.build(button, components: .new(version: version)));
+      await tester.pumpAndSettle();
+      final state = tester.state<AndroidIconButtonState>(find.byWidget(button));
+      expect(tester.widget<Div>(surface).style, same(state.style));
+      expect(tester.getSize(surface), const Size.square(48));
+      final radius = version == AndroidVersion.m2 ? 24.0 : 20.0;
+      final face = find.byWidgetPredicate((w) => w is Div && w.style?.borderRadius == BorderRadius.circular(radius));
+      expect(tester.getSize(face), Size.square(radius * 2));
+      expect(tester.getCenter(face), tester.getCenter(surface));
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+    }
+    expect(calls, 2);
+  });
+
   testWidgets('收藏图标和上传环按实际卡面校正，含键盘按住、半透明语义色和局部背景', (tester) async {
     final key = GlobalKey();
     final issues = <String>[];
@@ -14,7 +37,7 @@ void main() {
     Future<double> check(String stage) async {
       final node = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
       final centers = [
-        for (final finder in [find.byType(AndroidIconButton).first, find.byType(AndroidIconButton).last])
+        for (final finder in [find.byType(IconButton).first, find.byType(IconButton).last])
           node.globalToLocal(tester.getCenter(finder)),
       ];
       return (await tester.runAsync(() async {
@@ -84,7 +107,7 @@ void main() {
                 child: Row(
                   mainAxisAlignment: .spaceEvenly,
                   children: [
-                    AndroidIconButton(
+                    IconButton(
                       icon: const Icon.svg(
                         '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 6h12v12H6z"/></svg>',
                       ),
@@ -92,7 +115,7 @@ void main() {
                       style: Style(bgColor: fill),
                       onTap: (_) {},
                     ),
-                    AndroidIconButton(
+                    IconButton(
                       icon: Icons.file_upload,
                       type: .primary,
                       loading: true,
@@ -124,7 +147,7 @@ void main() {
   testWidgets('普通禁用透明度不变，加载时保留调用方的图标色与透明度', (tester) async {
     final button = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.button == true);
     Widget page(bool loading, [Style? style, ThemeType? type]) => AndroidTestHost.build(
-      AndroidIconButton(
+      IconButton(
         icon: const SizedBox.square(dimension: 24),
         type: type,
         disabled: true,
@@ -159,7 +182,7 @@ void main() {
     var taps = 0;
     final child = GlobalKey();
     Widget scene(bool loading) => AndroidTestHost.build(
-      AndroidIconButton(
+      IconButton(
         icon: SizedBox(key: child, width: 24, height: 24),
         type: .warning,
         loading: loading,

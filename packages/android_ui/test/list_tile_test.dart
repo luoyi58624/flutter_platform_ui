@@ -99,7 +99,7 @@ void main() {
             AndroidListTile(
               title: '文档',
               onTap: (_) => taps++,
-              trailing: AndroidIconButton(icon: Icons.more_vert, onTap: (_) => actions++),
+              trailing: IconButton(icon: Icons.more_vert, onTap: (_) => actions++),
             ),
             AndroidListTile(title: '禁用', disabled: true, onTap: (_) => taps++),
             const AndroidListTile(title: '说明'),
@@ -117,7 +117,7 @@ void main() {
       await tester.pumpAndSettle();
     }
     expect(taps, 1);
-    final action = await tester.startGesture(tester.getCenter(find.byType(AndroidIconButton)));
+    final action = await tester.startGesture(tester.getCenter(find.byType(IconButton)));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 120));
     expect(waves, findsOneWidget);

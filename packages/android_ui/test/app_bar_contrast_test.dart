@@ -13,8 +13,8 @@ import 'support/host.dart';
 void main() {
   const key = ValueKey('appbar-pixels');
   const glyph = Icon.svg('<svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 6h12v12H6z"/></svg>');
-  final action = find.byType(AndroidIconButton).first;
-  final disabled = find.byType(AndroidIconButton).last;
+  final action = find.byType(IconButton).first;
+  final disabled = find.byType(IconButton).last;
   final windows = TargetPlatformVariant({TargetPlatform.windows});
 
   Widget scene({
@@ -49,14 +49,8 @@ void main() {
               ignoreStatusBar: true,
               title: '收件箱',
               actions: [
-                AndroidIconButton(
-                  icon: glyph,
-                  type: type,
-                  loading: loading,
-                  style: button,
-                  onTap: (_) => onTap?.call(),
-                ),
-                AndroidIconButton(icon: glyph, disabled: true, onTap: (_) => fail('禁用按钮不能执行')),
+                IconButton(icon: glyph, type: type, loading: loading, style: button, onTap: (_) => onTap?.call()),
+                IconButton(icon: glyph, disabled: true, onTap: (_) => fail('禁用按钮不能执行')),
               ],
             ),
           ),

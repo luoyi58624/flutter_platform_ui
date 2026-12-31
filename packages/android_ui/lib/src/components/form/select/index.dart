@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart' show Icons;
 
 import '../../../commons/row_ink.dart';
 import '../../basic/icon/index.dart';
-import '../../basic/icon_button/index.dart';
 import '../../data/menu/index.dart';
 import '../../data/menu_item/index.dart';
 import '../input/index.dart';
@@ -206,7 +205,7 @@ class AndroidSelect<T extends Object> extends Select<T> {
       children: [
         if (clear)
           StopPropagation(
-            child: AndroidIconButton(
+            child: IconButton(
               icon: icons.close,
               tooltip: clearLabel,
               style: action(math.min(width, 40)),
@@ -217,7 +216,7 @@ class AndroidSelect<T extends Object> extends Select<T> {
             ),
           ),
         if (searchable)
-          AndroidIconButton(
+          IconButton(
             key: const ValueKey('select-toggle'),
             style: action(width),
             icon: arrow,

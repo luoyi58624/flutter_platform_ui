@@ -77,7 +77,7 @@ class Exhibit {
       ButtonExample(),
       extra: (id: 'button_variants', title: '外观与语义色', page: ButtonVariantsExample()),
     ),
-    Exhibit('操作', 'icon_button', '图标按钮', 'AndroidIconButton', Icons.star_outline, IconButtonExample()),
+    Exhibit('操作', 'icon_button', '图标按钮', 'IconButton', Icons.star_outline, IconButtonExample()),
     Exhibit('操作', 'button_group', '按钮组', 'AndroidButtonGroup', Icons.view_week, ButtonGroupExample()),
     Exhibit('操作', 'menu', '命令菜单', 'AndroidMenu', Icons.menu_open, MenuExample(), maxWidth: 768),
     Exhibit('操作', 'more_button', '更多菜单', 'AndroidMoreButton', Icons.more_vert, MoreButtonExample(), maxWidth: 390),

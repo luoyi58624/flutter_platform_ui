@@ -126,7 +126,7 @@ void main() {
                         ValueListenableBuilder(
                           valueListenable: loading,
                           builder: (_, busy, _) => variant == null
-                              ? AndroidIconButton(
+                              ? IconButton(
                                   loading: busy,
                                   icon: const SizedBox.square(key: label, dimension: 24),
                                   onTap: (_) => loading.value = true,
@@ -200,7 +200,7 @@ void main() {
                   children: [
                     for (final variant in ComponentVariant.values)
                       Button(loading: true, type: .primary, variant: variant, child: '提交', onTap: (_) => taps++),
-                    AndroidIconButton(loading: true, icon: const SizedBox.square(dimension: 24), onTap: (_) => taps++),
+                    IconButton(loading: true, icon: const SizedBox.square(dimension: 24), onTap: (_) => taps++),
                   ],
                 ),
               ),

@@ -73,7 +73,7 @@ class _TableExampleState extends State<TableExample> {
         title: '编辑',
         width: compact ? 52 : 88,
         align: .center,
-        slotBuilder: (_, cell) => AndroidIconButton(
+        slotBuilder: (_, cell) => IconButton(
           icon: Icons.edit,
           tooltip: '编辑${cell.row['name']}',
           style: const Style(iconSize: 20),

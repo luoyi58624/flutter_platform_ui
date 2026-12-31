@@ -207,13 +207,13 @@ class _SourcePanelState extends State<_SourcePanel> {
                       ),
                     ),
                   ),
-                  AndroidIconButton(
+                  IconButton(
                     icon: Icons.wrap_text,
                     type: _wrap ? .primary : null,
                     tooltip: _wrap ? '关闭自动换行' : '开启自动换行',
                     onTap: (_) => setState(() => _wrap = !_wrap),
                   ),
-                  AndroidIconButton(
+                  IconButton(
                     key: const ValueKey('code-copy'),
                     icon: _copied ? Icons.check : Icons.content_copy,
                     tooltip: _copied ? '已复制' : '复制代码',

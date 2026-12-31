@@ -1,13 +1,12 @@
 part of 'index.dart';
 
-extension on AndroidIconButton {
+extension on AndroidIconButtonState {
   /// 顶栏只拉高外层热区，悬停和键盘焦点仍绘制在图标周围的圆形表面上。
-  Widget _buildFace(BuildContext context, Color? ink) {
+  Widget _buildFace(BuildContext context, Color? ink, Widget icon) {
     final state = Div.of(context);
     final size = state.removeHitPadding ? null : 48.0;
     final focused = state.hasFocusVisible;
-    final highlight = !disabled && !loading && focused;
-    final glyph = icon;
+    final highlight = !disabled && focused;
     return Div(
       style: .new(
         width: size,
@@ -18,7 +17,7 @@ extension on AndroidIconButton {
         borderRadius: .circular(24),
         bgColor: highlight ? (ink ?? state.currentColor).withValues(alpha: .12) : null,
       ),
-      child: Div(style: loading ? const .new(opacity: 0) : null, child: glyph is IconData ? Icon(glyph) : glyph),
+      child: icon,
     );
   }
 

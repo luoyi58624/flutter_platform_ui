@@ -3,6 +3,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
 import '../components/basic/button/index.dart' show IosButtonState;
+import '../components/basic/icon_button/index.dart' show IosIconButtonState;
 import '../components/form/text_selection/index.dart';
 
 export 'app.dart' show IosApp, IosScrollBehavior;
@@ -26,6 +27,9 @@ enum IosVersion {
 class IosComponents extends Components {
   @override
   IosButtonState createButtonState() => .new();
+
+  @override
+  IosIconButtonState createIconButtonState() => .new();
 
   /// 默认采用 iOS 18 外观。
   const IosComponents({this.version = .ios18, this.selectionStyle = const IosSelectionStyle()});
@@ -71,6 +75,7 @@ class IosComponents extends Components {
             bgColor: const .new(0x00000000),
             borderWidth: 0,
           ),
+          Tokens.iconButton: const Style(width: 44, height: 44, iconSize: 22, borderRadius: .all(.circular(22))),
         },
         onDark: .new(
           vars: {

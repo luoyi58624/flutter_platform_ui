@@ -106,7 +106,7 @@ void main() {
       expect(editor.text, 'shi');
       expect(state.query, isEmpty);
       expect(model.value, chosen);
-      await tester.tap(find.byWidgetPredicate((w) => w is AndroidIconButton && w.tooltip == '清除选择'));
+      await tester.tap(find.byWidgetPredicate((w) => w is IconButton && w.tooltip == '清除选择'));
       await tester.pumpAndSettle();
       expect(state.searchInputKey.currentState, same(editor));
       expect(editor.isComposing, isFalse);

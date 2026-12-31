@@ -10,7 +10,7 @@ import 'support/evidence.dart';
 void main() {
   Evidence.enableShadows();
   final field = find.byWidgetPredicate((w) => w is AndroidInput && w.placeholder == '搜索开发技术');
-  final clear = find.byWidgetPredicate((w) => w is AndroidIconButton && w.tooltip == '清除');
+  final clear = find.byWidgetPredicate((w) => w is IconButton && w.tooltip == '清除');
   final active = find.byWidgetPredicate((w) => w is AndroidListTile && w.selected);
   Finder item(String text) => find.byWidgetPredicate((w) => w is AndroidListTile && w.title == text);
 

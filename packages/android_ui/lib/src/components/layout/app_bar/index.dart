@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 
 import '../../../commons/contrast.dart';
 import '../../../commons/shadow.dart';
-import '../../basic/icon_button/index.dart';
 
 part 'm2.dart';
 part 'm3.dart';
@@ -38,7 +37,7 @@ class const AndroidAppBar({
   static Widget _backButton(BuildContext context, {required bool close, required EventHandler<TapEventDetails> onTap}) {
     final icons = Components.instance.icons;
     final labels = Localizations.of<MaterialLocalizations>(context, MaterialLocalizations);
-    return AndroidIconButton(
+    return IconButton(
       icon: close ? icons.close : icons.back,
       tooltip: close ? labels?.closeButtonTooltip : labels?.backButtonTooltip,
       onTap: onTap,

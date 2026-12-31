@@ -34,7 +34,7 @@ class _NavigationExampleState extends State<NavigationExample> {
           automaticallyImplyLeading: false,
           title: const ['正在收听', '我的收藏', '最近播放'][_index],
           actions: [
-            AndroidIconButton(
+            IconButton(
               icon: _saved ? Icons.favorite : Icons.favorite_border,
               tooltip: _saved ? '取消收藏' : '收藏节目',
               onTap: (_) => setState(() => _saved = !_saved),

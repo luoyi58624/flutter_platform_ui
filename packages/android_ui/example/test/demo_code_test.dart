@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
 import 'package:m2_example/src/widgets/demo_code.dart';
-import 'package:android_ui/android_ui.dart' show Scroll, AndroidIconButton, Button;
+import 'package:android_ui/android_ui.dart' show Scroll, IconButton, Button;
 
 import 'support/gallery_find.dart';
 import 'support/evidence.dart';
@@ -263,9 +263,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(Directionality.of(tester.element(panel)), TextDirection.ltr);
     await Evidence.save(tester, key, 'm2-code-narrow');
-    await tester.tap(find.byWidgetPredicate((w) => w is AndroidIconButton && w.tooltip == '关闭自动换行'));
+    await tester.tap(find.byWidgetPredicate((w) => w is IconButton && w.tooltip == '关闭自动换行'));
     await tester.pumpAndSettle();
-    expect(find.byWidgetPredicate((w) => w is AndroidIconButton && w.tooltip == '开启自动换行'), findsOneWidget);
+    expect(find.byWidgetPredicate((w) => w is IconButton && w.tooltip == '开启自动换行'), findsOneWidget);
     final before = tester.getTopLeft(panel);
     await tester.dragFrom(before + const Offset(160, 60), const Offset(-140, 0));
     await tester.pumpAndSettle();

@@ -123,7 +123,7 @@ void main() {
 
   testWidgets('加载条贴齐卡面，加载时保留正文并阻止卡片和内部按钮激活', (tester) async {
     var outer = 0, inner = 0;
-    final button = AndroidIconButton(icon: Icons.favorite, onTap: (_) => inner++);
+    final button = IconButton(icon: Icons.favorite, onTap: (_) => inner++);
     Widget page(bool loading) => host(
       AndroidCard(
         loading: loading,

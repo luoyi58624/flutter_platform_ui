@@ -3,6 +3,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart' show SelectionStyle, Style;
 
 import '../basic/button/button.dart' show ButtonState;
+import '../basic/icon_button/icon_button.dart' show IconButtonState;
 import 'theme.dart' show TokenExt;
 
 /// 应用的组件实现和默认样式。未指定品牌时使用基础实现。
@@ -27,6 +28,9 @@ class Components {
 
   /// 默认跟随目标平台。覆写可为应用指定图标集。
   PlatformIcons get icons => .current;
+
+  /// 每次挂载创建独立的图标按钮状态。
+  IconButtonState createIconButtonState() => .new();
 
   /// 应用默认的选区样式。
   SelectionStyle get selectionStyle => const .new();

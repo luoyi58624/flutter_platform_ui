@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart' show Icons, MaterialLocalizations;
 
 import '../../../commons/shadow.dart';
 import '../card/index.dart';
-import '../icon_button/index.dart';
 import '../../data/list_tile/index.dart';
 import '../../data/menu/index.dart';
 import '../../data/menu_item/index.dart' show AndroidMenuInk;
@@ -53,7 +52,7 @@ class AndroidMoreButton extends StatelessWidget {
     child:
         child ??
         Builder(
-          builder: (context) => AndroidIconButton(
+          builder: (context) => IconButton(
             icon: Icons.more_vert,
             tooltip:
                 tooltip ?? Localizations.of<MaterialLocalizations>(context, MaterialLocalizations)?.moreButtonTooltip,

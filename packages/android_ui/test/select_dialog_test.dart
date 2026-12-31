@@ -8,7 +8,7 @@ import 'support/host.dart';
 void main() {
   final panel = find.byWidgetPredicate((w) => w is Div && w.style?.boxShadow == AndroidShadow.menu);
   final save = find.byWidgetPredicate((w) => w is Button && w.child == '保存');
-  final clear = find.byWidgetPredicate((w) => w is AndroidIconButton && w.tooltip == '清除选择');
+  final clear = find.byWidgetPredicate((w) => w is IconButton && w.tooltip == '清除选择');
   final last = find.byKey(const ValueKey(30));
   final options = [for (var i = 1; i <= 30; i++) SelectOption(value: i, label: i == 1 ? '滨江' : '活动室 $i')];
 

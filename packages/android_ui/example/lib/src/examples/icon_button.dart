@@ -109,14 +109,14 @@ class _AlbumState extends State<_Album> {
         Row(
           mainAxisSize: .min,
           children: [
-            AndroidIconButton(
+            IconButton(
               icon: _saved ? Icons.star : Icons.star_border,
               type: .warning,
               semanticLabel: widget.name,
               tooltip: _saved ? '取消收藏' : '收藏',
               onTap: (_) => setState(() => _saved = !_saved),
             ),
-            AndroidIconButton(
+            IconButton(
               icon: online ? Icons.cloud_off_outlined : Icons.cloud_upload_outlined,
               type: online ? null : .primary,
               semanticLabel: widget.name,
@@ -128,7 +128,7 @@ class _AlbumState extends State<_Album> {
               loading: _sync == .sending,
               onTap: (_) => _toggleBackup(),
             ),
-            AndroidIconButton(
+            IconButton(
               icon: shared ? Icons.link_off : Icons.share,
               type: shared ? .primary : null,
               semanticLabel: widget.name,

@@ -12,6 +12,20 @@
 
 工具栏里的“加粗”按钮可以用 `selected` 表示当前是否启用加粗，用 `style.onSelected` 定义选中外观。点击只触发回调，由调用方更新 `selected`。省略该参数时是普通按钮，显式传入 `false` 才会向读屏软件声明“未选中”。
 
+## IconButton 图标按钮
+
+`IconButton` 是独立的有状态组件。它通过 `Components.instance.createIconButtonState()` 选择平台实现，接收 `icon` 而不是 `child`。用 `tooltip` 提供操作提示，或用 `semanticLabel` 单独提供读屏名称。
+
+```dart
+IconButton(
+  icon: Components.instance.icons.close,
+  tooltip: '关闭',
+  onTap: (_) => Navigator.of(context).pop(),
+)
+```
+
+在祖先的 `style.vars` 中使用 `Tokens.iconButton: Style(width: 40, height: 40, iconSize: 20)` 设置热区和图标大小。普通按钮的 `Tokens.button` 不影响图标按钮。
+
 ## 默认外观 · 点击与键盘
 
 点击按钮，或用 Tab 聚焦后按 Enter、空格。

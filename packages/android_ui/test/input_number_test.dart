@@ -6,7 +6,7 @@ import 'package:android_ui/android_ui.dart';
 import 'support/host.dart';
 
 void main() {
-  Finder action(String label) => find.byWidgetPredicate((w) => w is AndroidIconButton && w.tooltip == label);
+  Finder action(String label) => find.byWidgetPredicate((w) => w is IconButton && w.tooltip == label);
   Finder frame() =>
       find.byWidgetPredicate((w) => w is Div && w.focusNode != null && w.semantics?.properties.textField == true);
 
@@ -49,7 +49,7 @@ void main() {
     }
     expect(changes, [.2, .3, .4]);
     expect(key.currentState!.text, '0.40');
-    expect(tester.widget<AndroidIconButton>(action('增加')).disabled, isTrue);
+    expect(tester.widget<IconButton>(action('增加')).disabled, isTrue);
   });
 
   testWidgets('普通数字框与按钮同高，步进按钮独立命中，到达边界只回调一次', (tester) async {
@@ -78,7 +78,7 @@ void main() {
     expect(key.currentState!.value, 3);
     expect(changes, [3]);
     expect(taps, 0);
-    expect(tester.widget<AndroidIconButton>(action('增加')).disabled, isTrue);
+    expect(tester.widget<IconButton>(action('增加')).disabled, isTrue);
     await tester.tap(action('增加'), warnIfMissed: false);
     await tester.pumpAndSettle();
     expect(changes, [3]);
@@ -260,7 +260,7 @@ void main() {
     await tester.pumpWidget(
       AndroidTestHost.build(AndroidInputNumber(key: key, value: 2, readOnly: true), direction: .rtl),
     );
-    expect(tester.widget<AndroidIconButton>(action('增加')).disabled, isTrue);
+    expect(tester.widget<IconButton>(action('增加')).disabled, isTrue);
     await tester.tap(action('减少'), warnIfMissed: false);
     await tester.pumpAndSettle();
     expect(key.currentState!.value, 2);
@@ -270,14 +270,14 @@ void main() {
         direction: .rtl,
       ),
     );
-    expect(find.byType(AndroidIconButton), findsNothing);
+    expect(find.byType(IconButton), findsNothing);
     focus.requestFocus();
     await tester.pump();
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
     await tester.pumpAndSettle();
     expect(key.currentState!.value, 3);
     await tester.pumpWidget(AndroidTestHost.build(AndroidInputNumber(key: key, value: 4, disabled: true)));
-    expect(tester.widget<AndroidIconButton>(action('增加')).disabled, isTrue);
+    expect(tester.widget<IconButton>(action('增加')).disabled, isTrue);
     expect(key.currentState!.value, 4);
   });
 }

@@ -10,6 +10,7 @@ export 'package:core_widgets/base_widgets.dart'
         Tokens,
         Button,
         ButtonThemeData,
+        IconButton,
         BottomTabBarItem,
         ButtonGroupItem,
         FormRule,

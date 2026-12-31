@@ -130,7 +130,7 @@ void main() {
       const surface = Color(0xffffeeee);
       const style = Style(color: ink, bgColor: surface, vars: {Tokens.currentColor: Color(0xffcc9900)});
       final base = Div(style: style, semantics: Button.wrapSemantics(), child: '保存');
-      const icon = AndroidIconButton(
+      const icon = IconButton(
         icon: SizedBox.square(dimension: 20),
         style: .new(iconColor: ink, bgColor: surface),
       );
@@ -306,7 +306,7 @@ void main() {
     for (final button in <Widget>[
       Button(onTap: (_) {}, child: '保存'),
       Button(style: const .new(minHeight: 48), onTap: (_) {}, child: '确认'),
-      AndroidIconButton(onTap: (_) {}, icon: const SizedBox.square(dimension: 20)),
+      IconButton(onTap: (_) {}, icon: const SizedBox.square(dimension: 20)),
     ]) {
       await tester.pumpWidget(_host(button));
       final host = _button;

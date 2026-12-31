@@ -14,7 +14,7 @@ void main() {
 
   Finder close(String label) =>
       find.byElementPredicate((e) => e is DivElement && e.renderObject.semantics?.properties.label == label);
-  Finder action(String label) => find.byWidgetPredicate((w) => w is AndroidIconButton && w.tooltip == label);
+  Finder action(String label) => find.byWidgetPredicate((w) => w is IconButton && w.tooltip == label);
 
   // 在圆周内侧的上下左右验证真实着色，在外接方形四角排除方形背景或截断。
   // 按下状态与悬停帧对比，不能用悬停本身掩盖被裁掉的波纹。
@@ -80,11 +80,11 @@ void main() {
       host(
         Div(
           style: const Style(vars: {Tokens.removeHitPadding: true}),
-          child: AndroidIconButton(icon: const SizedBox.square(dimension: 20), onTap: (_) {}),
+          child: IconButton(icon: const SizedBox.square(dimension: 20), onTap: (_) {}),
         ),
       ),
     );
-    final action = find.byType(AndroidIconButton);
+    final action = find.byType(IconButton);
     expect(tester.getSize(action), const Size.square(20));
     await exercise(tester, action, probe: 28, hover: 8);
   }, variant: desktop);
@@ -92,7 +92,7 @@ void main() {
   testWidgets('宿主显式圆角裁剪仍对固定半径、普通按钮和卡片生效', (tester) async {
     final style = Style(width: 48, height: 48, borderRadius: BorderRadius.circular(24), clipBehavior: .antiAlias);
     for (final action in [
-      AndroidIconButton(icon: const SizedBox.square(dimension: 20), style: style, onTap: (_) {}),
+      IconButton(icon: const SizedBox.square(dimension: 20), style: style, onTap: (_) {}),
       Button(style: style, variant: .flat, onTap: (_) {}, child: ''),
       AndroidCard(style: style, variant: .flat, onTap: (_) {}, child: const SizedBox.shrink()),
     ]) {

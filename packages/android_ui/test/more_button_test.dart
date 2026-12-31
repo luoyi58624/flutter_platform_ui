@@ -22,7 +22,7 @@ void main() {
 
   const panel = SizedBox(width: 180, height: 100);
   final content = find.byWidget(panel);
-  final button = find.byType(AndroidIconButton);
+  final button = find.byType(IconButton);
   final menu = find.byType(AndroidMenu);
   Finder mark(bool checked) => find.byWidgetPredicate(
     (w) => w is Icon && w.child == (checked ? Icons.check_box : Icons.check_box_outline_blank),

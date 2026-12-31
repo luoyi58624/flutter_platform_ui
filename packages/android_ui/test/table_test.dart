@@ -13,7 +13,7 @@ void main() {
   Finder mark(IconData icon) => find.byWidgetPredicate((w) => w is Div && w.child == icon);
   Finder control(String label) =>
       find.byElementPredicate((e) => e is DivElement && e.renderObject.semantics?.properties.label == label);
-  final edit = find.byWidgetPredicate((w) => w is AndroidIconButton && w.icon == Icons.edit);
+  final edit = find.byWidgetPredicate((w) => w is IconButton && w.icon == Icons.edit);
   TableController controller() => TableController(
     rowKey: 'id',
     data: [
@@ -36,7 +36,7 @@ void main() {
           key: 'edit',
           width: 88,
           align: .center,
-          slotBuilder: (_, _) => AndroidIconButton(icon: Icons.edit, onTap: (_) {}),
+          slotBuilder: (_, _) => IconButton(icon: Icons.edit, onTap: (_) {}),
         ),
       ],
     );
@@ -309,7 +309,7 @@ void main() {
         TableColumn(type: .expanded, slotBuilder: (_, _) => '关于成员'),
         TableColumn(
           key: 'edit',
-          slotBuilder: (_, cell) => AndroidIconButton(
+          slotBuilder: (_, cell) => IconButton(
             icon: Icons.edit,
             tooltip: '编辑成员',
             onTap: (event) {

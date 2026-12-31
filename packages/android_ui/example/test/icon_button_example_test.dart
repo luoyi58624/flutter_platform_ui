@@ -4,7 +4,7 @@ import 'package:core_widgets/cores.dart' show Text;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
-import 'package:android_ui/android_ui.dart' show Icons, AndroidIconButton;
+import 'package:android_ui/android_ui.dart' show Icons, IconButton;
 
 import 'support/gallery_find.dart';
 import 'support/evidence.dart';
@@ -13,7 +13,7 @@ void main() {
   const coast = '海岸漫步';
   const camp = '山间露营';
   Finder action(String hint, {String album = coast}) =>
-      find.byWidgetPredicate((w) => w is AndroidIconButton && w.semanticLabel == album && w.tooltip == hint);
+      find.byWidgetPredicate((w) => w is IconButton && w.semanticLabel == album && w.tooltip == hint);
 
   Future<GlobalKey> mount(WidgetTester tester, {bool compact = false}) async {
     final key = await Evidence.mount(
@@ -48,14 +48,14 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     final busy = action('正在上传');
-    expect(tester.widget<AndroidIconButton>(busy).loading, isTrue);
+    expect(tester.widget<IconButton>(busy).loading, isTrue);
     expect(tester.getSemantics(busy).getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
     await tester.tap(busy);
     await tester.tap(locked);
     await tester.tap(star);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
-    expect(tester.widget<AndroidIconButton>(action('取消收藏')).icon, Icons.star);
+    expect(tester.widget<IconButton>(action('取消收藏')).icon, Icons.star);
     expect(GalleryFind.text('12 张 · 正在上传'), findsOneWidget);
     await Evidence.save(tester, key, 'icons-album-upload-rtl');
 

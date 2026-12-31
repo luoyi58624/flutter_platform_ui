@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart' show Icons;
 
 import '../../../commons/contrast.dart';
 import '../../../commons/ripple/index.dart';
-import '../../basic/icon_button/index.dart';
 
 part 'appearance.dart';
 

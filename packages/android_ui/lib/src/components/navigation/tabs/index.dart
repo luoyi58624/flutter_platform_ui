@@ -4,7 +4,6 @@ import 'package:core_widgets/base_widgets.dart'
 import 'package:material_ui/material_ui.dart' show Icons;
 
 import '../../../commons/ripple/index.dart';
-import '../../basic/icon_button/index.dart';
 
 part 'm2.dart';
 part 'm3.dart';
@@ -75,7 +74,7 @@ class AndroidTabs<T> extends Tabs<T> {
     final range = scroll.dimensions.value;
     Widget arrow(bool next) {
       // chevron 字形会自动镜像。滚动期间只在到达或离开边界时更新按钮。
-      Widget button(bool disabled) => AndroidIconButton(
+      Widget button(bool disabled) => IconButton(
         icon: next ? Icons.chevron_right : Icons.chevron_left,
         semanticLabel: next ? '向后滚动页签' : '向前滚动页签',
         disabled: disabled,

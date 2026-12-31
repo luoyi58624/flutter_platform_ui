@@ -73,7 +73,7 @@ class _ProgressExampleState extends State<ProgressExample> {
                   ],
                 ),
               ),
-              AndroidIconButton(
+              IconButton(
                 key: const Key('transfer'),
                 icon: finished
                     ? Icons.refresh

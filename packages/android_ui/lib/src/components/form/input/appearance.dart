@@ -8,7 +8,7 @@ extension InputAppearance on InputThemeData {
         groupId: group,
         child: Div(
           event: .new(onTapDown: (event) => event.stopPropagation(), onTap: (event) => event.stopPropagation()),
-          child: AndroidIconButton(
+          child: IconButton(
             icon: icon,
             tooltip: label,
             disabled: onTap == null,

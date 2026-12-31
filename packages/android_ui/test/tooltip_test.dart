@@ -14,14 +14,14 @@ void main() {
       AndroidTestHost.build(
         AndroidTooltip(
           message: '分享文件',
-          child: AndroidIconButton(icon: Icons.share, onTap: (_) {}),
+          child: IconButton(icon: Icons.share, onTap: (_) {}),
         ),
       ),
     );
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     await mouse.addPointer(location: Offset.zero);
     addTearDown(mouse.removePointer);
-    await mouse.moveTo(tester.getCenter(find.byType(AndroidIconButton)));
+    await mouse.moveTo(tester.getCenter(find.byType(IconButton)));
     await tester.pump(Duration(milliseconds: 499));
     expect(find.byWidgetPredicate((w) => w is Div && w.child == '分享文件'), findsNothing);
     await tester.pump(Duration(milliseconds: 1));
@@ -220,7 +220,7 @@ void main() {
               placement: rtl ? .rightEnd : .leftStart,
               arrow: true,
               message: '复制当前文件链接，可通过 Ctrl+C 复制。',
-              child: AndroidIconButton(icon: Icons.share, onTap: (_) {}),
+              child: IconButton(icon: Icons.share, onTap: (_) {}),
             ),
           ),
           direction: rtl ? .rtl : .ltr,
@@ -256,7 +256,7 @@ void main() {
             message: '复制当前文件链接',
             placement: .right,
             arrow: true,
-            child: AndroidIconButton(icon: Icons.share, onTap: (_) {}),
+            child: IconButton(icon: Icons.share, onTap: (_) {}),
           ),
         ),
       ),
@@ -264,7 +264,7 @@ void main() {
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     await mouse.addPointer(location: Offset.zero);
     addTearDown(mouse.removePointer);
-    await mouse.moveTo(tester.getCenter(find.byType(AndroidIconButton)));
+    await mouse.moveTo(tester.getCenter(find.byType(IconButton)));
     await tester.pump(Duration(milliseconds: 500));
     await tester.pumpAndSettle();
     final geometry = key.currentState!.geometry!;
@@ -423,12 +423,12 @@ void main() {
           child: AndroidTooltip(
             message: '下载副本',
             popupKey: key,
-            child: AndroidIconButton(icon: Icons.download, onTap: (_) => taps++),
+            child: IconButton(icon: Icons.download, onTap: (_) => taps++),
           ),
         ),
       ),
     );
-    await tester.longPress(find.byType(AndroidIconButton));
+    await tester.longPress(find.byType(IconButton));
     await tester.pumpAndSettle();
     expect(taps, 0);
     expect(key.currentState!.isOpen, isTrue);

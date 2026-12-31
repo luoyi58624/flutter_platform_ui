@@ -37,7 +37,7 @@ class AndroidButtonsExample extends HookWidget {
               child: 'Add',
               onTap: (_) => total.value += copies.value,
             ),
-            AndroidIconButton(
+            IconButton(
               icon: Icons.undo,
               tooltip: 'Minus one',
               disabled: total.value == 0,

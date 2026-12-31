@@ -29,7 +29,7 @@ import 'package:android_ui/android_ui.dart'
         AndroidBottomTabBar,
         AndroidComponents,
         AndroidForm,
-        AndroidIconButton,
+        IconButton,
         AndroidInput,
         AndroidSwitch,
         AndroidVersion,
@@ -73,7 +73,7 @@ void main() {
     await tester.tap(label('Shapes and motion'));
     await tester.pumpAndSettle();
     expect(find.byWidget(rectangles), findsOneWidget);
-    await tester.tap(find.byType(AndroidIconButton).first);
+    await tester.tap(find.byType(IconButton).first);
     await tester.pumpAndSettle();
     expect(find.byWidget(rectangles), findsNothing);
     final app = tester.widget<WidgetsApp>(find.byType(WidgetsApp));
@@ -114,7 +114,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byType(AndroidAppBar),
-        matching: find.byType(AndroidIconButton),
+        matching: find.byType(IconButton),
       ),
     );
     await tester.pumpAndSettle();

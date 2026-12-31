@@ -77,7 +77,7 @@ class _Calendar extends Calendar {
             ),
             if (!years)
               for (final prev in [true, false])
-                AndroidIconButton(
+                IconButton(
                   style: .new(iconColor: secondary),
                   tooltip: prev
                       ? labels?.previousMonthTooltip ?? 'Previous month'

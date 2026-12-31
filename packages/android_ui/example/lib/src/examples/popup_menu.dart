@@ -73,7 +73,7 @@ class _PopupMenuExampleState extends State<PopupMenuExample> {
             }),
           ),
         ],
-        child: AndroidIconButton(icon: Icons.more_vert, tooltip: '${file.title}的操作'),
+        child: IconButton(icon: Icons.more_vert, tooltip: '${file.title}的操作'),
       ),
     );
     // 用行高作位移单位。列表顺序立即更新，已打开过的按钮和焦点仍属于同一个文件。

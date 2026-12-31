@@ -2,7 +2,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
-import 'package:android_ui/android_ui.dart' show Button, AndroidIconButton, AndroidDatePicker, AndroidTimePicker;
+import 'package:android_ui/android_ui.dart' show Button, IconButton, AndroidDatePicker, AndroidTimePicker;
 
 import 'support/gallery_find.dart';
 import 'support/evidence.dart';
@@ -49,7 +49,7 @@ void main() {
     final key = await open(tester, 'date_picker', AndroidDatePicker);
     final field = find.byType(AndroidDatePicker);
     await Evidence.save(tester, key, 'm2-calendar-large');
-    await tester.tap(find.byWidgetPredicate((w) => w is AndroidIconButton && w.tooltip == '下个月'));
+    await tester.tap(find.byWidgetPredicate((w) => w is IconButton && w.tooltip == '下个月'));
     await tester.pumpAndSettle();
     await tester.tap(GalleryFind.text('1').last);
     await tester.pumpAndSettle();

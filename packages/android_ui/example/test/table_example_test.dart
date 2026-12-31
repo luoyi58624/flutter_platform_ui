@@ -28,7 +28,7 @@ void main() {
     Finder label(String label) => find.byWidgetPredicate((w) => w is Div && w.child == label);
     Finder control(String label) =>
         find.byElementPredicate((e) => e is DivElement && e.renderObject.semantics?.properties.label == label);
-    Finder edit(String name) => find.byWidgetPredicate((w) => w is AndroidIconButton && w.tooltip == '编辑$name');
+    Finder edit(String name) => find.byWidgetPredicate((w) => w is IconButton && w.tooltip == '编辑$name');
     Finder action(String label) => find.byWidgetPredicate((w) => w is Button && w.child == label);
     Future<void> click(Finder f) async {
       await tester.tapAt(tester.getCenter(f));
@@ -94,7 +94,7 @@ void main() {
     final data = tester.widget<AndroidTable>(find.byType(AndroidTable)).controller;
     final filter = find.byKey(const Key('developers-only'));
     final save = find.byWidgetPredicate((w) => w is Button && w.child == '保存');
-    Finder edit(String name) => find.byWidgetPredicate((w) => w is AndroidIconButton && w.tooltip == '编辑$name');
+    Finder edit(String name) => find.byWidgetPredicate((w) => w is IconButton && w.tooltip == '编辑$name');
     Future<void> click(Finder f) async {
       await tester.tapAt(tester.getCenter(f));
       await tester.pumpAndSettle();

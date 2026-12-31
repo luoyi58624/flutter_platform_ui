@@ -114,7 +114,7 @@ void main() {
     await tester.pumpWidget(page(const InputNumberExample(), width: 760));
     await tester.pumpAndSettle();
     expect(label('合计 ¥105.00'), findsOneWidget);
-    final increase = find.byWidgetPredicate((w) => w is AndroidIconButton && w.tooltip == '增加');
+    final increase = find.byWidgetPredicate((w) => w is IconButton && w.tooltip == '增加');
     await tester.tap(increase.first);
     await tester.pumpAndSettle();
     expect(label('合计 ¥153.50'), findsOneWidget);

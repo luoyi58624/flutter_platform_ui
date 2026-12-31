@@ -182,20 +182,20 @@ void main() {
         ),
         direction: direction,
       );
-      final arrows = find.byType(AndroidIconButton);
+      final arrows = find.byType(IconButton);
       await tester.pumpWidget(scene(320));
       await tester.pumpAndSettle();
       expect(arrows, findsNWidgets(2));
-      expect(tester.widget<AndroidIconButton>(arrows.first).disabled, isTrue);
+      expect(tester.widget<IconButton>(arrows.first).disabled, isTrue);
       await tester.tap(row(1));
       await tester.pumpAndSettle();
       final center = tester.getCenter(find.byType(AndroidTabs<int>));
       expect(tester.getCenter(row(1)).dx, closeTo(center.dx, .1));
-      for (var i = 0; i < 4 && !tester.widget<AndroidIconButton>(arrows.last).disabled; i++) {
+      for (var i = 0; i < 4 && !tester.widget<IconButton>(arrows.last).disabled; i++) {
         await tester.tap(arrows.last);
         await tester.pumpAndSettle();
       }
-      expect(tester.widget<AndroidIconButton>(arrows.last).disabled, isTrue);
+      expect(tester.widget<IconButton>(arrows.last).disabled, isTrue);
       expect(row(6).hitTestable(), findsOneWidget);
       expect(changes, [1]);
       await tester.tap(row(6));

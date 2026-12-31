@@ -18,7 +18,7 @@ void main() {
 
   testWidgets('编辑成员操作栏：按钮 36 高居中，表单末项不再额外空一整行，热区下缘可取消', (tester) async {
     final key = await Evidence.mount(tester, GalleryApp(initialPage: Exhibit.named('table')), const .new(1240, 920));
-    final edit = find.byWidgetPredicate((w) => w is AndroidIconButton && (w.tooltip?.startsWith('编辑') ?? false));
+    final edit = find.byWidgetPredicate((w) => w is IconButton && (w.tooltip?.startsWith('编辑') ?? false));
     await tester.tap(edit.first);
     await tester.pumpAndSettle();
     final panel = tester.getRect(find.byType(AndroidDialog));

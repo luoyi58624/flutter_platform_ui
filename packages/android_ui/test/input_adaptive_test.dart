@@ -6,7 +6,7 @@ import 'support/host.dart';
 
 void main() {
   Finder editor() => find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.textField == true);
-  Finder action(String label) => find.byWidgetPredicate((w) => w is AndroidIconButton && w.tooltip == label);
+  Finder action(String label) => find.byWidgetPredicate((w) => w is IconButton && w.tooltip == label);
 
   testWidgets('表单实宽与非整数行高下，单行正文和光标在首帧、聚焦、编辑后都垂直居中', (tester) async {
     final key = GlobalKey<InputState>();

@@ -133,7 +133,7 @@ void main() {
             arrow: true,
             popupKey: tip,
             placement: .right,
-            child: AndroidIconButton(icon: Icons.share, onTap: (_) {}),
+            child: IconButton(icon: Icons.share, onTap: (_) {}),
           ),
         ),
       ),
@@ -141,7 +141,7 @@ void main() {
     final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
     await mouse.addPointer(location: Offset.zero);
     addTearDown(mouse.removePointer);
-    await mouse.moveTo(t.getCenter(find.byType(AndroidIconButton)));
+    await mouse.moveTo(t.getCenter(find.byType(IconButton)));
     await t.pump(const Duration(milliseconds: 500));
     await t.pumpAndSettle();
     final geometry = tip.currentState!.geometry!;

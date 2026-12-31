@@ -7,7 +7,7 @@ import 'support/host.dart';
 
 void main() {
   final panel = find.byWidgetPredicate((w) => w is Div && w.style?.boxShadow == AndroidShadow.menu);
-  final clear = find.byWidgetPredicate((w) => w is AndroidIconButton && w.tooltip == '清除选择');
+  final clear = find.byWidgetPredicate((w) => w is IconButton && w.tooltip == '清除选择');
   final field = find.byType(AndroidInput);
   for (final direction in TextDirection.values) {
     testWidgets('$direction 确认框检索时键盘挤压菜单，不遮挡清空与编辑入口，高亮末项仍可提交', (tester) async {

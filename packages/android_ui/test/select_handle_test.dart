@@ -7,7 +7,7 @@ import 'support/host.dart';
 void main() {
   final field = find.byType(AndroidInput);
   final handles = find.byKey(const ValueKey('selection-handle-visual'));
-  final clear = find.byWidgetPredicate((w) => w is AndroidIconButton && w.tooltip == '清除选择');
+  final clear = find.byWidgetPredicate((w) => w is IconButton && w.tooltip == '清除选择');
   for (final direction in TextDirection.values) {
     testWidgets('$direction 拖动检索选区不关闭面板或回填标签，清空及外部点击正常', (tester) async {
       final key = GlobalKey<SelectState<String>>();

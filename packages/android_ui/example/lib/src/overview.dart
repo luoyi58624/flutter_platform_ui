@@ -43,7 +43,7 @@ class Overview extends StatelessWidget {
                       ],
                     ),
                   ),
-                  AndroidIconButton(
+                  IconButton(
                     key: ValueKey('open-$id'),
                     icon: Icons.arrow_forward,
                     tooltip: '查看${entry.title}',

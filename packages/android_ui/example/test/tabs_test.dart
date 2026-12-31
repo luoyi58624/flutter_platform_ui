@@ -105,7 +105,7 @@ void main() {
     final cafe = tab('午后咖啡馆');
     expect(tester.getCenter(cafe).dx, closeTo(tester.getCenter(strip).dx, .1));
     await tester.tap(
-      find.descendant(of: strip, matching: find.byType(AndroidIconButton)).last,
+      find.descendant(of: strip, matching: find.byType(IconButton)).last,
       kind: .mouse,
     );
     await tester.pumpAndSettle();

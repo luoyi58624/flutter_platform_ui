@@ -21,6 +21,7 @@ export 'package:core_widgets/base_widgets.dart'
         TokenExt,
         Button,
         ButtonThemeData,
+        IconButton,
         Card,
         InputThemeData,
         SliderThemeData,

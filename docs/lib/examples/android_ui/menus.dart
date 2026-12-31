@@ -43,7 +43,7 @@ class AndroidMenusExample extends HookWidget {
             title: 'Trip.pdf',
             trailing: AndroidPopupMenu(
               getMenus: () => actions,
-              child: const AndroidIconButton(
+              child: const IconButton(
                 icon: Icons.more_vert,
                 tooltip: 'File actions',
               ),
