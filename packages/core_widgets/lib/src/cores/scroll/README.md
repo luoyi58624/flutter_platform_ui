@@ -75,8 +75,8 @@ Windows 的[平滑滚轮](internal/smooth_pointer_scroll.dart)只在帧尾把静
 
 ## 平台预设
 
-- [ScrollPhysics](physics/physics.dart) 的 `interactionVelocity` 默认是 240 逻辑像素/秒。低速惯性时按下可直接命中正文，继续拖动则取消点击。回弹和拉伸还需正在归位且剩余位移不超过 2 逻辑像素。设为 0 恢复全程拦截，不改变运动曲线或分页吸附规则。
-- 命中后，[滚动输入](internal/input.dart)只在实际接受触摸拖动时通知[事件引擎](../div/event/tap/feedback.dart)推迟子项的按压反馈。静止和低速可点时都适用。内外视口共用本次指针的 100ms 等待时间，轻点不用等满，起滑不闪色。锁定和不接受拖动的短列表不推迟反馈。
+- [交互判断](internal/interaction.dart)在停下运动前读取速度。静止时正文立即响应；高速滑行、拖动和分页吸附拦截正文。`interactionVelocity` 默认是 240 逻辑像素/秒，设为 0 时须完全停稳。回弹和拉伸还需正在归位且剩余位移不超过 2 逻辑像素。硬边界列表要求本次或被中止的上一次甩动起速超过 1000 设备像素/秒，避免连续小幅划动误点。
+- 可点的滑行尾段保留真实指针路线，原始 Down 只派发一次。正文按压和聚焦等松手确认：未被拖动或轻扫接管、短于长按时限、净位移小于 10 设备像素，且窗口与运动代次仍有效。换窗、重新定位或取消都不补亮。固定装饰不借用正文的等待资格。
 - [ClampScrollPhysics](physics/clamp.dart) 在 Android 和 Fuchsia 上生效。位置停在首尾之间，速度降到 60 px/s 后衔接指数尾段，默认以 1 px/s 收尾。
 - [硬边界效果](internal/overscroll.dart) 独立于惯性模型。`Components.overscrollBuilder` 默认提供 `StretchEffect.new`，可换成自己的 Widget 构造函数或返回 null。只接收正文、刷新等协作方都没用掉的越界量，不派发系统滚动通知。
 - [BounceScrollPhysics](physics/bounce.dart) 在 iOS、Windows、Linux 上使用普通减速率，macOS 使用 `fast: true`。向外拉有阻力，向内甩得足够快时会穿过边界继续滑行。短内容需要回弹时使用 `alwaysScrollable: true`。

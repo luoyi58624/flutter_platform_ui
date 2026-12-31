@@ -49,6 +49,12 @@ final class _Timeline {
   ThemeModeData? _pendingThemeTransition;
   bool _pendingThemeClearScheduled = false;
 
+  // 只保护这次触摸释放时正在进入的字段。真实状态与目标照常变更，不把整份 Style 锁在按下态。
+  static const _minPressProgress = .7;
+  Map<TransitionField, Object?>? _press;
+  late FieldMask _pressTracks;
+  FieldMask _painted = FieldMask.empty;
+
   Style? get _style => _node._style;
   int get _stateBits => _node._stateBits;
 
@@ -100,11 +106,52 @@ final class _Timeline {
     _scheduleMeasurement(_node.renderObject);
   }
 
+  /// 只有本次按下产生了进入轨道才跟踪，离散字段随同行的过渡保留，不替代动画时钟。
+  void _trackPress(ResolvedStyle before) {
+    _endPress();
+    if (!_hasActiveAnimations) return;
+    final changed = FieldSpecs.diff(before, target);
+    _pressTracks = .and(changed, FieldSpecs.maskOf(_animDriver!.activeFields));
+    if (_pressTracks.isNotEmpty) {
+      _press = {for (final f in changed.fields) f: f.read(target)};
+    }
+  }
+
+  void _endPress() {
+    _press = null;
+    _painted = .empty;
+    EventInput.finishPress(_node._input);
+  }
+
+  /// 只保留仍能推进的进入目标。阶跃或量化值可能早于进度到达端点，不能等待已消失的轨道。
+  ResolvedStyle _pressFrame(ResolvedStyle previous, ResolvedStyle frame, Map<TransitionField, Object?>? keyframes) {
+    final held = _press!;
+    var running = false;
+    if (EventInput.isFinishingPress(_node._input) && _pendingThemeTransition == null) {
+      held.removeWhere((field, value) {
+        final old = field.read(previous), next = field.read(frame);
+        if (next == value || old != value && old != next || keyframes?.containsKey(field) == true) return true;
+        if (!FieldMask.has(_painted, field.index)) {
+          final anim = _animDriver?.animationOf(field);
+          if (anim == null) return FieldMask.has(_pressTracks, field.index);
+          if (anim.isThemeMode || anim.to != value) return true;
+          if (field.read(_node.currentStyle) == value || anim.progress >= _minPressProgress) return true;
+        }
+        running = true;
+        return false;
+      });
+    }
+    if (running) return CascadeTick.writeFieldsFromAnimation(oldCommitted: frame, fieldValues: held).$1;
+    _endPress();
+    return frame;
+  }
+
   /// 先叠加关键帧，再由未被占用的字段参与过渡。
   void resolve(ResolvedStyle next, {required bool mounting, required FieldMask theme, required bool inherited}) {
     // 保留倒放目标，但只在换向那次求值镜像时间，不影响后续普通样式更新。
     final reverse = _changingDirection ? _backwards : null;
     _changingDirection = false;
+    final previousTarget = target;
     target = next;
     final box = _node.renderObject;
     final previous = _node.currentStyle;
@@ -117,9 +164,10 @@ final class _Timeline {
                 : parameters.duration != Duration.zero));
     final keyframes = _syncKeyframes(target);
     if (_backwards) target = _startingFrame(null).$1;
-    final frame = keyframes == null
+    var frame = keyframes == null
         ? target
         : CascadeTick.writeFieldsFromAnimation(oldCommitted: target, fieldValues: keyframes).$1;
+    if (_press != null && !_node.pressed) frame = _pressFrame(previousTarget, frame, keyframes);
     final sample = needsDriver
         ? CascadeTick.tick(
             newTarget: frame,
@@ -150,7 +198,8 @@ final class _Timeline {
   /// 空轨道、未命中变体和撤掉动效的节点不保留目标副本或时钟。
   /// 仍声明过渡时复用实际启动过的驱动；关键帧填充期即使停表也要保留采样。
   void _releaseIfIdle() {
-    if (!identical(_node._timeline, this) || _keyframeRunner != null || _pendingThemeTransition != null) return;
+    if (!identical(_node._timeline, this) || _press?.isNotEmpty == true) return;
+    if (_keyframeRunner != null || _pendingThemeTransition != null) return;
     if (_animDriver != null && (_hasActiveAnimations || StyleVariants.mayDeclareTransitionsOf(_style))) return;
     _node._timeline = null;
     dispose();
@@ -161,15 +210,30 @@ final class _Timeline {
     final driver = _animDriver!;
     final fieldValues = <TransitionField, Object?>{};
     var themeAnimationMask = FieldMask.empty;
+    final held = _node.pressed ? null : _press;
     for (final field in driver.activeFields) {
       final anim = driver.animationOf(field);
       if (anim == null) continue;
       fieldValues[field] = anim.currentValue();
+      if (held?.containsKey(field) == true && anim.progress >= _minPressProgress) {
+        _painted = .setBit(_painted, field.index);
+      }
       if (anim.isThemeMode) {
-        themeAnimationMask = FieldMask.setBit(themeAnimationMask, field.index);
+        themeAnimationMask = .setBit(themeAnimationMask, field.index);
       }
     }
     if (fieldValues.isNotEmpty) _commitSample(fieldValues, themeAnimationMask);
+    // 达标字段先绘制一帧，期间即使重建也不退色。下一帧按本次身份归还，不依赖轨道是否还在。
+    if (held != null && _painted.isNotEmpty) {
+      SchedulerBinding.instance.scheduleFrameCallback((_) {
+        if (!identical(_press, held) || !_node._isActiveInTree) return;
+        for (final field in _painted.fields) {
+          held.remove(field);
+        }
+        _painted = .empty;
+        _node._requestInput();
+      });
+    }
   }
 
   /// 过渡、关键帧和入场都从当前帧只写入变化字段，不重新解析声明。
@@ -252,6 +316,7 @@ final class _Timeline {
     if (values.isEmpty) return;
     if (_hasActiveAnimations) {
       for (final field in values.keys) {
+        if (_press?.containsKey(field) == true && !_node.pressed) return _node._requestInput();
         _animDriver!.cancelAnimation(field);
       }
     }
@@ -284,6 +349,7 @@ final class _Timeline {
   }
 
   void stop() {
+    _endPress();
     _pendingThemeTransition = null;
     _animDriver?.cancelAll();
     _keyframeRunner?.reset();
@@ -292,6 +358,7 @@ final class _Timeline {
   }
 
   void dispose() {
+    _endPress();
     _tickerModeNotifier?.removeListener(_updateTickerMode);
     _tickerModeNotifier = null;
     _animDriver?.dispose();

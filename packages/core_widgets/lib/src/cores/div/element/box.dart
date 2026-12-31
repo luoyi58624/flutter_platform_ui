@@ -33,6 +33,12 @@ final class _DivBox extends RenderDiv implements EventHost, EventFocusHost, Even
   EventEngin? get eventInput => _element?._input;
 
   @override
+  bool get acceptsFocus => _element?._focus?.acceptsPointer == true && _element!._focus!.node.canRequestFocus;
+
+  @override
+  VoidCallback? get cancelFeedback => _element?._timeline?._press?.isNotEmpty == true ? _element!._requestInput : null;
+
+  @override
   Rect? hoverEntryBounds;
 
   @override
@@ -71,7 +77,10 @@ final class _DivBox extends RenderDiv implements EventHost, EventFocusHost, Even
     final input = eventInput;
     if (input != null) return input.event?.behavior ?? .opaque;
     final element = _element;
-    return element != null && (element._tracksHover || element._focus?.acceptsPointer == true) ? .opaque : null;
+    if (element != null && (element._tracksHover || element._focus?.acceptsPointer == true)) return .opaque;
+    // 纯光标样式也要覆盖无底色的留白，但不能因此拦截后方点击或改变有底色盒的命中。
+    final frame = committedResolvedStyle;
+    return frame.inheritedBox.cursor != null && frame.box.bgColor == null ? .translucent : null;
   }
 
   bool get _enter => eventInput?.event?.onPointerEnter != null || _element?._tracksHover == true;
@@ -84,17 +93,14 @@ final class _DivBox extends RenderDiv implements EventHost, EventFocusHost, Even
   PointerExitEventListener? get onExit => _exit ? _element?._handlePointerBoundary : null;
 
   @override
-  MouseCursor get cursor => resolveCursor(
-    disabled ? SystemMouseCursors.forbidden : committedResolvedStyle.inheritedBox.cursor ?? eventInput?.event?.cursor,
-  );
+  MouseCursor get cursor => disabled ? resolveCursor(SystemMouseCursors.forbidden) : super.cursor;
 
   @override
   bool get validForMouseTracker =>
       attached &&
       (_enter ||
           _exit ||
-          (disabled || committedResolvedStyle.inheritedBox.cursor != null || eventInput?.event?.cursor != null) &&
-              !ScrollCursorFreeze.contains(this));
+          (disabled || committedResolvedStyle.inheritedBox.cursor != null) && !ScrollCursorFreeze.contains(this));
 
   @override
   void attach(PipelineOwner owner) {

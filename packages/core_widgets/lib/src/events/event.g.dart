@@ -113,7 +113,6 @@ mixin _$Event implements ElMergeModel<Event> {
   Event copyWith({
     Object? config = $absent,
     Object? behavior = $absent,
-    Object? cursor = $absent,
     Object? onPointerEnter = $absent,
     Object? onPointerHover = $absent,
     Object? onPointerExit = $absent,
@@ -174,7 +173,6 @@ mixin _$Event implements ElMergeModel<Event> {
     return Event(
       config: identical(config, $absent) ? $self.config : config as EventConfig?,
       behavior: identical(behavior, $absent) ? $self.behavior : behavior! as HitTestBehavior,
-      cursor: identical(cursor, $absent) ? $self.cursor : cursor as MouseCursor?,
       onPointerEnter: identical(onPointerEnter, $absent)
           ? $self.onPointerEnter
           : onPointerEnter as void Function(PointerEventDetails)?,
@@ -320,7 +318,6 @@ mixin _$Event implements ElMergeModel<Event> {
     return Event(
       config: $self.config == null ? $config : ($config == null ? $self.config : $self.config!.merge($config)),
       behavior: other.behavior,
-      cursor: other.cursor ?? $self.cursor,
       onPointerEnter: other.onPointerEnter ?? $self.onPointerEnter,
       onPointerHover: other.onPointerHover ?? $self.onPointerHover,
       onPointerExit: other.onPointerExit ?? $self.onPointerExit,

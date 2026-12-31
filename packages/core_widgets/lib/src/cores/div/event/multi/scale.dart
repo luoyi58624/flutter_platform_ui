@@ -15,7 +15,7 @@ extension _ScaleEvents on EventEngin {
     if (!_canStartScale(declaration, state)) return;
     _endDrag(input, null);
     if (!_canStartScale(declaration, state)) return;
-    _release();
+    _release(null);
     if (!_canStartScale(declaration, state)) return;
     // 回调可同步移除当前宿主，截断边界以派发前的祖先为准，不能事后按缺失的下标重算。
     final listen = _event?.onScaleStart != null;

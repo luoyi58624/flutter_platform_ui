@@ -40,7 +40,8 @@ void main() {
           SizedBox(
             height: 1000,
             child: Div(
-              event: .new(cursor: SystemMouseCursors.text, onPointerEnter: (_) => enters++),
+              style: .new(cursor: SystemMouseCursors.text),
+              event: .new(onPointerEnter: (_) => enters++),
             ),
           ),
         ],

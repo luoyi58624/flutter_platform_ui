@@ -222,12 +222,13 @@ class TagState extends State<Tag> with ModelValueMixin<Tag, Object>, FormModelVa
       disabled: closeDisabled,
       style: style,
       semanticLabel: semanticLabel,
-      event: Event(onTapDown: (event) => event.stopPropagation()),
       onTap: _activateClose,
       child: child,
     );
     final result = itemBuilder?.call(button) ?? button;
-    if (!closeDisabled || !interactive || disabled) return result;
+    // 装饰层也属于关闭按钮；按下到达它之后再隔开标签主体。
+    if (!closeDisabled) return StopPropagation(child: result);
+    if (!interactive || disabled) return result;
     return Div(
       event: Event(onTapDown: (event) => event.stopPropagation(), onTap: (event) => event.stopPropagation()),
       child: result,

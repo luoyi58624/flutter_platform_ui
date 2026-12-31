@@ -4,7 +4,7 @@ part of '../scroll.dart';
 extension _Flight on ScrollState {
   static const _page = SpringDescription(mass: 1, stiffness: 324, damping: 36);
 
-  void _settle(_ScrollData p, double speed) {
+  void _settle(_ScrollData p, double speed, {bool resume = false}) {
     if (_disposed) return;
     final snapping = p == _main ? _snap?.call(p.pixels, speed) : null;
     final flight = snapping == null ? _physics.createFling(_metrics(p), speed) : null;
@@ -24,6 +24,8 @@ extension _Flight on ScrollState {
     if (flight == null && returning == null) return stop(axis: p.axis);
     final id = _begin(p, .fling, keepChain: true);
     if (id != p.generation) return;
+    if (resume) p.resumed = id;
+    p.launchSpeed = flight == null ? 0 : speed.abs();
     p.velocity = speed;
     p.ticker = createTicker((elapsed) {
       if (id != p.generation || elapsed == .zero) return;
@@ -48,6 +50,7 @@ extension _Flight on ScrollState {
         origin = flight is FrictionSimulation && excess * step > 0
             ? flight.timeAtX(distance - excess).clamp(0.0, t)
             : t;
+        p.launchSpeed = 0;
         returning = _physics.createRebound(_metrics(p), origin < t ? goal : next, goal, flight.dx(origin));
       }
       // 让整条吸附轨迹随布局缩放，包括目标为零的回程；普通惯性和回弹始终用实际像素。

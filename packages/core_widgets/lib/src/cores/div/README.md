@@ -392,10 +392,11 @@ expect(node.renderObject.committedResolvedStyle, same(node.currentStyle));
 
 ### 组件主题
 
-Core 通过 `Div.style.vars` 提供局部变量，不依赖主题库。以下示例使用 `cores.dart` 的语义色和 `package:material2_ui/material2_ui.dart` 的 `Material2Root`。它按 `Style.merge` 合并 `theme` 和 `style` 后交给根 Div。
+Core 通过 `Div.style.vars` 提供局部变量，不依赖主题库。以下示例用 `ComponentProvider` 安装 `package:material2_ui/material2_ui.dart` 的 `M2Components`，再用 `style` 覆盖应用的主色、文字色和选区样式。
 
 ```dart
-Material2Root(
+ComponentProvider(
+  components: const M2Components(),
   style: const .new(
     vars: {ThemeType.primary: Color(0xff1677ff), Tokens.textColor: Color(0xff242424)},
     onDark: .new(vars: {Tokens.textColor: Color(0xffeeeeee)}),
@@ -408,7 +409,7 @@ Material2Root(
 );
 ```
 
-- 品牌预设可通过 `Material2Root(theme: ..., child: ...)` 传入。基础样式和 `onDark` 分别合并；暗色下，预设已有的 `onDark` 仍优先于基础声明。要同时改两种模式，请分别覆盖对应的键。
+- `ComponentProvider` 将 `components.style.merge(style)` 应用到根 Div。基础样式和 `onDark` 分别合并；暗色下，预设已有的 `onDark` 仍优先于基础声明。要同时改两种模式，请分别覆盖对应的键。
 - 根节点用 `Tokens.textColor`、`Tokens.iconColor`、`Tokens.bgColor` 补齐对应层的 `color`、`iconColor`、`bgColor`。同层显式颜色优先，不反向改写主题变量。
 - 后代通过 `Div.of(context)` 读取当前作用域的值，而不是直接查预设的变量表。`primary`、`dividerColor`、`getThemeColor(type)` 等只订阅所需的键；有 `Div` 但没有组件预设时，缺省颜色使用中性配色。
 - 卡片等容器可用 `vars` 向内部提供 `Tokens.currentColor` 和 `Tokens.currentBgColor`。`currentColor`、`currentBgColor` 缺省时分别跟随 `textColor`、`bgColor`，不会把局部表面色当成全局颜色。
@@ -547,7 +548,7 @@ Web 上，命中路径中的 `onSecondaryTapDown`、`onSecondaryTapUp` 或 `onSe
 
 `onTapUp` 表示点击候选收到配对释放，移出边界后仍可能收到。物理释放用 `onPointerUp`，确认点击用 `onTap`。同一次松手同时产生连击和即时单击时，先派发双击或三击，最后派发 `onTap`。延迟等待连击的 `onTap` 无法撤回已派发的祖先事件。`EventConfig` 可调整移动容差和长按、连击、拖动参数。
 
-[`Style.onTap` 反馈](event/tap/feedback.dart)由引擎自动管理，不需要事件配置。可拖动的 `Scroll` 内，手指按住 100ms 才显示；提前松手且点击成立则从松手起显示 64ms。滚动接管立即取消，不推迟原始指针、点击或长按。普通触摸立即显示，最短显示时间从按下起算。鼠标、笔、键盘和已接管的滑选跟随实际按压。
+[`Style.onTap` 反馈](event/tap/feedback.dart)由引擎自动管理，不需要子项配置。静止列表立即响应；滑行尾段按停时暂存反馈，确认轻点才点亮。成功的触摸点击即使同帧松手，[样式时间线](element/timeline.dart)仍让各按压过渡达到 70% 的缓动进度再退出，不延后业务回调。拖动或取消不补足进度。没有过渡的离散样式沿用短暂显示；鼠标、笔、键盘和已接管的滑选跟随实际按压。
 
 `EventConfig(longPressDevices: {.touch, .stylus})` 只为手指和触控笔识别长按，同一节点的鼠标点击仍然有效。未设置时沿用全局配置，默认允许全部设备，空集合禁用长按。若节点只监听长按，提前松手时外层 Flutter 点击识别器仍可完成点击。
 

@@ -10,27 +10,55 @@ class _Binding extends AutomatedTestWidgetsFlutterBinding with EventInputBinding
 void main() {
   _Binding();
 
-  Widget actions(List<int> calls) => Directionality(
-    textDirection: .ltr,
-    child: Center(
-      child: TouchActionScope(
-        child: Row(
-          mainAxisSize: .min,
-          children: [
-            for (var i = 0; i < 3; i++)
-              TouchAction(
-                key: ValueKey(i),
-                enabled: i != 2,
-                child: Div(
-                  style: const .new(width: 64, height: 44, onTap: .new(opacity: .5)),
-                  event: Event(onTap: (_) => calls.add(i)),
-                ),
-              ),
-          ],
+  Widget actions(List<int> calls, {bool decorate = false, bool mouse = false, ValueChanged<Offset?>? track}) {
+    Widget item(int i) {
+      final action = Div(
+        style: const .new(width: 64, height: 44, onTap: .new(opacity: .5)),
+        event: Event(onTap: (_) => calls.add(i)),
+      );
+      if (!decorate) return action;
+      return Div(
+        event: Event(behavior: .deferToChild, onTapDown: (_) {}),
+        child: Stack(children: [action]),
+      );
+    }
+
+    return Directionality(
+      textDirection: .ltr,
+      child: Center(
+        child: TouchActionScope(
+          allowMouseDrag: mouse,
+          onPositionChanged: track,
+          child: Row(
+            mainAxisSize: .min,
+            children: [for (var i = 0; i < 3; i++) TouchAction(key: ValueKey(i), enabled: i != 2, child: item(i))],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
+
+  testWidgets('鼠标滑选按需启用；位置随按下和移动变化，松手或取消后清空', (tester) async {
+    final calls = <int>[];
+    final positions = <Offset?>[];
+    Offset center(int i) => tester.getCenter(find.byKey(ValueKey(i)));
+    await tester.pumpWidget(actions(calls, track: positions.add));
+    await tester.tapAt(center(0), kind: .mouse);
+    expect(positions, isEmpty);
+    expect(calls, [0]);
+    await tester.pumpWidget(actions(calls, mouse: true, track: positions.add));
+    final drag = await tester.startGesture(center(0), kind: .mouse);
+    await drag.moveTo(center(1));
+    expect(positions, [center(0), center(1)]);
+    expect(calls, [0]);
+    await drag.up();
+    expect(positions.last, isNull);
+    expect(calls, [0, 1]);
+    final touch = await tester.startGesture(center(1));
+    await touch.cancel();
+    expect(positions.last, isNull);
+    expect(calls, [0, 1]);
+  });
 
   testWidgets('无需按键单独配置，滑选组的按压跟手且松手即恢复', (tester) async {
     final calls = <int>[];
@@ -45,9 +73,9 @@ void main() {
     expect(input.debugRetainedStates, isEmpty);
   });
 
-  testWidgets('同组滑选只在松手时执行当前项一次', (tester) async {
+  testWidgets('透明事件层和 Stack 内的操作项仍能滑选，松手只执行当前项一次', (tester) async {
     final calls = <int>[];
-    await tester.pumpWidget(actions(calls));
+    await tester.pumpWidget(actions(calls, decorate: true));
     final gesture = await tester.startGesture(tester.getCenter(find.byKey(const ValueKey(0))));
     await gesture.moveTo(tester.getCenter(find.byKey(const ValueKey(1))));
     expect(calls, isEmpty);

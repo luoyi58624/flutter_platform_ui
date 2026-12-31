@@ -19,12 +19,12 @@ void main() {
     test('复制保留省略字段，显式 null 清空配置与回调，数值接受整数', () {
       void tap(EventDetails _) {}
       const config = EventConfig(tapCancelDistance: 12, ignoreDoubleTapDelay: true);
-      final event = Event(config: config, onTap: tap, cursor: SystemMouseCursors.click);
+      final event = Event(config: config, onTap: tap, behavior: .translucent);
 
-      final copied = event.copyWith(cursor: null);
+      final copied = event.copyWith();
       expect(identical(copied.config, config), isTrue);
       expect(identical(copied.onTap, tap), isTrue);
-      expect(copied.cursor, isNull);
+      expect(copied.behavior, HitTestBehavior.translucent);
       expect(event.copyWith(config: null, onTap: null).config, isNull);
       expect(event.copyWith(config: null, onTap: null).onTap, isNull);
       expect(config.copyWith(tapCancelDistance: 20).tapCancelDistance, 20.0);
@@ -85,11 +85,11 @@ void main() {
           dragDevices: {PointerDeviceKind.mouse},
         ),
         onTap: tap,
-        cursor: SystemMouseCursors.click,
       );
       final merged = event.merge(
-        Event(
-          config: const EventConfig(ignoreDoubleTapDelay: true, dragDevices: {PointerDeviceKind.touch}),
+        .new(
+          config: const .new(ignoreDoubleTapDelay: true, dragDevices: {.touch}),
+          behavior: .translucent,
           onBlur: blur,
         ),
       );
@@ -100,7 +100,7 @@ void main() {
       expect(merged.config!.dragDevices, {PointerDeviceKind.touch});
       expect(identical(merged.onTap, tap), isTrue);
       expect(identical(merged.onBlur, blur), isTrue);
-      expect(merged.cursor, SystemMouseCursors.click);
+      expect(merged.behavior, HitTestBehavior.translucent);
       expect(identical(event.merge(null), event), isTrue);
     });
   });
@@ -129,19 +129,23 @@ void main() {
     });
   });
 
-  testWidgets('只更新 cursor 不打断已按下的鼠标侧键', (tester) async {
-    final host = DispatcherTestHost.chain();
-    addTearDown(host.dispose);
+  testWidgets('只更新样式光标不打断已按下的鼠标侧键', (tester) async {
     final phases = <String>[];
-    host.leafDispatcher.event = Event(
-      cursor: SystemMouseCursors.click,
+    final event = Event(
       onSecondaryTapDown: (_) => phases.add('secondaryTapDown'),
       onSecondaryTapUp: (_) => phases.add('secondaryTapUp'),
       onSecondaryTap: (_) => phases.add('secondaryTap'),
     );
-    host.dispatch(PointerDownEvent(pointer: 61, kind: .mouse, buttons: kSecondaryButton, position: Offset(20, 20)));
-    host.leafDispatcher.event = host.leafDispatcher.event!.copyWith(cursor: SystemMouseCursors.text);
-    host.dispatch(PointerUpEvent(pointer: 61, kind: .mouse, position: Offset(20, 20)));
+    Div surface(MouseCursor cursor) => .new(
+      style: eventTestDefaultStyle.copyWith(cursor: cursor),
+      event: event,
+    );
+    await pumpEventDiv(tester, surface(SystemMouseCursors.click));
+    final mouse = await tester.createGesture(kind: .mouse, buttons: kSecondaryButton);
+    addTearDown(mouse.removePointer);
+    await mouse.down(.new(20, 20));
+    await pumpEventDiv(tester, surface(SystemMouseCursors.text));
+    await mouse.up();
     expect(phases, ['secondaryTapDown', 'secondaryTapUp', 'secondaryTap']);
   });
 
@@ -262,7 +266,6 @@ void main() {
       final event = Event(onTap: (_) {});
       final variants = <String, Event>{
         'behavior': event.copyWith(behavior: HitTestBehavior.translucent),
-        'cursor': event.copyWith(cursor: SystemMouseCursors.click),
         'doubleTapInterval': event.copyWith(
           config: (event.config ?? const EventConfig()).copyWith(doubleTapInterval: Duration(milliseconds: 400)),
         ),

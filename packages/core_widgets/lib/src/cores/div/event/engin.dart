@@ -65,12 +65,14 @@ final class EventEngin {
 
   // 能力状态只在实际输入时建立，宿主挂载和读取状态不会分配集合或计时器。
   _PressState? _pressState;
+  VoidCallback? _cancelFeedback;
   _TapSequence? _tapSequence;
   _KeyboardState? _keyboard;
   _Drag? _drag;
   _ScaleState? _scaleState;
 
-  int? get _pressed => _pressState?.pointer;
+  static bool _stillDown(int? id) => id != null && _Route.byPointer(id)?._ended != true;
+  bool _pressing(int id) => _pressState?.pointer == id || _pressState?.contacts?.containsKey(id) == true;
 
   /// 当前仍保留的交互状态，仅用于检查按需分配与清理。
   @visibleForTesting
@@ -171,22 +173,20 @@ final class EventEngin {
     final branch = Set<RenderObject>.identity();
     bool mark(RenderObject? node) {
       if (node == null) return false;
-      if (identical(node, root) || branch.contains(node)) return true;
-      if (!mark(node.parent)) return false;
-      branch.add(node);
-      return true;
+      if (branch.contains(node)) return true;
+      if (identical(node, root) || mark(node.parent)) return branch.add(node);
+      return false;
     }
 
-    var active = false;
     for (final host in _retaining) {
-      active = mark(host._render) || active;
+      mark(host._render);
     }
     for (final route in _Route.active) {
       for (final host in route.hosts) {
-        active = mark(host._render) || active;
+        mark(host._render);
       }
     }
-    if (!active) return;
+    if (branch.isEmpty) return;
     void visit(RenderObject node) {
       assert(++BenchmarkProbe.eventTerminateVisitCount > 0);
       node.visitChildren((child) {
@@ -204,7 +204,9 @@ final class EventEngin {
 
   /// 状态全部释放后退出登记，纯指针输入通常只用活跃路线。
   void _settle() {
-    if (_retaining.isNotEmpty && _pressState == null && _tapSequence == null && _keyboard == null) {
+    if (_cancelFeedback != null) {
+      _retaining.add(this);
+    } else if (_retaining.isNotEmpty && _pressState == null && _tapSequence == null && _keyboard == null) {
       _retaining.remove(this);
     }
   }
@@ -256,8 +258,9 @@ final class EventEngin {
     final was = _shape;
     final next = value?.shape ?? EventShape.none;
     final reshaped = old != null && value != null && was != next;
-    final routes = _myRoutes;
-    if (old != null && value != null && !(_sameTapSettings(old, value) && was.sameDiscrete(next))) {
+    final tapsChanged = old != null && value != null && !(_sameTapSettings(old, value) && was.sameDiscrete(next));
+    final routes = reshaped || tapsChanged ? _myRoutes : const <_Route>[];
+    if (tapsChanged) {
       _resetTaps();
       for (final route in routes) {
         route._taps?.clearLongPress(this);
@@ -287,7 +290,7 @@ final class EventEngin {
         if (route._ended) {
           route._taps?.drop(this);
           // 同步更换监听后不再派发旧 TapUp，按压也在退出时释放。
-          if (_pressed == route.pointer) _release();
+          _release(route.pointer);
           if (write != _eventWrite || _disposed) return;
         }
         if (!was.sameScale(next)) route._releaseScale(this);
@@ -309,8 +312,7 @@ final class EventEngin {
       }
     }
     if (_render.attached &&
-        (old?.cursor != value?.cursor ||
-            old?.behavior != value?.behavior ||
+        (old?.behavior != value?.behavior ||
             (old?.onPointerEnter == null) != (value?.onPointerEnter == null) ||
             (old?.onPointerExit == null) != (value?.onPointerExit == null))) {
       RendererBinding.instance.ensureVisualUpdate();
@@ -355,7 +357,7 @@ final class EventEngin {
   }
 
   /// 当前指针是否仍然按下，不含释放后的视觉保持时间。
-  bool get pressed => _pressed != null && _pressState?.pending?.route._ended != true;
+  bool get pressed => _pressState?.contacts?.keys.any(_stillDown) ?? _stillDown(_pressState?.pointer);
 
   /// 当前是否处于拖动中。
   bool get dragging => _drag != null;
@@ -408,8 +410,7 @@ final class EventEngin {
   }
 
   /// 仅回答自身是否挡住后方；纯键盘和焦点声明不会占用空白命中。
-  bool hitTestSelf(Offset position) =>
-      _event?.behavior == HitTestBehavior.opaque && (_shape.pointer || _event?.cursor != null);
+  bool hitTestSelf(Offset position) => _event?.behavior == .opaque && _shape.pointer;
 
   /// 高频移动在路线入口判别一次，不对每层重复检查滚轮、悬停和触控板。
   PointerEventDetails? _dispatchMove(PointerMoveEvent input, PointerEventDetails? previous) {
@@ -669,10 +670,10 @@ final class EventEngin {
   void cancel() {
     final routes = _myRoutes;
     final revision = _revision;
+    _endFeedback()?.call();
     _resetTaps();
     // 只结清当前这次反馈。通知 false 时业务可能已同步开始另一根指针。
-    _pressState?.pointer = null;
-    _show(false);
+    _release(null);
     _releaseKeys();
     DragPointerLock.release(_render);
     for (final route in routes) {

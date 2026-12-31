@@ -121,12 +121,12 @@ void main() {
     expect(phases, ['start', 'move -40.0', 'end']);
   });
 
-  testWidgets('直接更新 dispatcher 光标会调度静止鼠标刷新', (tester) async {
+  testWidgets('更新命中行为会刷新静止鼠标下的样式光标', (tester) async {
     await tester.pumpWidget(
       _shell(
         Div(
-          event: Event(cursor: SystemMouseCursors.click),
-          child: _box(),
+          style: .new(width: 100, height: 100, cursor: SystemMouseCursors.click),
+          event: .new(behavior: .opaque),
         ),
       ),
     );
@@ -137,15 +137,45 @@ void main() {
     expect(tester.binding.mouseTracker.debugDeviceActiveCursor(1), SystemMouseCursors.click);
     final render = tester.renderObject<RenderBox>(find.byType(Div));
     final dispatcher = EventEngin.of(render)!;
-    dispatcher.event = dispatcher.event!.copyWith(cursor: SystemMouseCursors.text);
+    dispatcher.event = dispatcher.event!.copyWith(behavior: HitTestBehavior.deferToChild);
     expect(tester.binding.hasScheduledFrame, isTrue);
     expect(render.debugNeedsPaint, isFalse);
     expect(render.debugNeedsLayout, isFalse);
     await tester.pump();
-    expect(tester.binding.mouseTracker.debugDeviceActiveCursor(1), SystemMouseCursors.text);
-    dispatcher.event = dispatcher.event!.copyWith(cursor: null);
-    await tester.pump();
     expect(tester.binding.mouseTracker.debugDeviceActiveCursor(1), SystemMouseCursors.basic);
+    dispatcher.event = dispatcher.event!.copyWith(behavior: HitTestBehavior.opaque);
+    await tester.pump();
+    expect(tester.binding.mouseTracker.debugDeviceActiveCursor(1), SystemMouseCursors.click);
+  });
+
+  testWidgets('仅声明光标的透明留白不挡点击，有底色或显式 opaque 时仍拦截', (tester) async {
+    var taps = 0;
+    Widget tree({Color? background, Event? event}) => _shell(
+      Stack(
+        fit: .expand,
+        children: [
+          Div(event: .new(onTap: (_) => taps++)),
+          Div(
+            style: .new(bgColor: background, cursor: SystemMouseCursors.help),
+            event: event,
+          ),
+        ],
+      ),
+    );
+    await tester.pumpWidget(tree());
+    final mouse = await tester.createGesture(kind: .mouse, pointer: 1);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: .new(20, 20));
+    await tester.pump();
+    expect(tester.binding.mouseTracker.debugDeviceActiveCursor(1), SystemMouseCursors.help);
+    await tester.tapAt(.new(20, 20));
+    expect(taps, 1);
+    await tester.pumpWidget(tree(background: .new(0xff123456)));
+    await tester.tapAt(.new(20, 20));
+    expect(taps, 1);
+    await tester.pumpWidget(tree(event: .new(behavior: .opaque)));
+    await tester.tapAt(.new(20, 20));
+    expect(taps, 1);
   });
 
   testWidgets('禁用外层也清除后代已经抬起的延迟 Tap', (tester) async {
@@ -455,7 +485,8 @@ void main() {
     Widget tree(MouseCursor cursor, {bool disabled = false}) => _shell(
       Div(
         disabled: disabled,
-        event: event.copyWith(cursor: cursor),
+        style: .new(cursor: cursor),
+        event: event,
         child: _box(),
       ),
     );
@@ -525,7 +556,7 @@ void main() {
     await tester.pumpWidget(
       _shell(
         Div(
-          event: Event(cursor: SystemMouseCursors.click),
+          style: .new(cursor: SystemMouseCursors.click),
           child: _box(),
         ),
       ),

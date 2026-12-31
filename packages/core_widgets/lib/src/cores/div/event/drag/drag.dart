@@ -282,7 +282,7 @@ final class _RouteDrags {
     if (identical(drag.changed, event.original ?? event)) {
       drag.queued = true;
       route._taps?.suppress(host);
-      if (host._pressed == route.pointer) host._release();
+      host._release(route.pointer);
     } else {
       host._startDrag(drag, event);
     }

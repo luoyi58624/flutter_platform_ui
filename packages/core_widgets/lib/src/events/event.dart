@@ -67,7 +67,10 @@ class const EventConfig({
 
   /// 允许拖拽和缩放的设备，默认 null，表示全部设备。
   final Set<PointerDeviceKind>? dragDevices,
-}) with _$EventConfig;
+}) with _$EventConfig {
+  /// 仅手指和触控笔可起拖的移动端手势，例如侧滑返回、滑动关闭。鼠标点击不受影响。
+  static const EventConfig touchDrag = .new(dragDevices: {.touch, .stylus, .invertedStylus});
+}
 
 /// 视图的事件声明。等值比较只区分回调是否存在，不比较闭包身份。
 @ElModelGenerator.copy(generateEquality: false)
@@ -77,9 +80,6 @@ class const Event({
 
   /// 事件宿主的命中行为，默认覆盖布局盒。
   final HitTestBehavior behavior = HitTestBehavior.opaque,
-
-  /// 基础光标；null 表示未声明，Div 生效的样式光标优先。
-  final MouseCursor? cursor,
 
   /// 指针进入回调。
   final EventHandler<PointerEventDetails>? onPointerEnter,
@@ -295,13 +295,9 @@ class const Event({
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     // 只换闭包不改变相等性，回调只比较声明了哪些。
-    return other is Event &&
-        behavior == other.behavior &&
-        cursor == other.cursor &&
-        config == other.config &&
-        shape == other.shape;
+    return other is Event && behavior == other.behavior && config == other.config && shape == other.shape;
   }
 
   @override
-  int get hashCode => Object.hash(behavior, cursor, config, shape);
+  int get hashCode => Object.hash(behavior, config, shape);
 }

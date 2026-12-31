@@ -20,7 +20,7 @@ part 'style/context.dart';
 /// 不会像 [SizedBox] 一样强制子组件撑满。没有自然尺寸的 [CustomPaint] 需要显式设置
 /// [CustomPaint.size]，或在有界的内容区用 [SizedBox.expand] 包裹。
 class Div extends RenderObjectWidget {
-  /// 创建单子视图，基础光标由 [event] 配置。
+  /// 创建单子视图，鼠标光标由 [Style.cursor] 配置。
   const Div({
     super.key,
     this.style,

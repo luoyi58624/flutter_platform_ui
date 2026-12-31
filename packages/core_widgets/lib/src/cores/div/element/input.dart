@@ -26,23 +26,15 @@ extension DivInput on DivElement {
       renderObject.owner?.requestVisualUpdate();
     }
     if (changed & _dispatcherStateGate == 0 || _disposed) return;
-    final input = _input;
-    if (input != null) {
-      if (_needsPressFeedback) {
-        if (input.onTapChanged == null) {
-          input.onTapChanged = setPressed;
-          if (input.pressVisible) setPressed(true);
-        }
-      } else if (input.onTapChanged != null) {
-        input.onTapChanged = null;
-        setPressed(false);
-      }
+    final needed = _needsInput;
+    final input = needed ? _ensureInput() : _input;
+    if (input == null) return;
+    final feedback = _needsPressFeedback;
+    if (feedback != (input.onTapChanged != null)) {
+      input.onTapChanged = feedback ? setPressed : null;
+      setPressed(feedback && input.pressVisible);
     }
-    if (_needsInput) {
-      _ensureInput();
-    } else {
-      _releaseInputIfUnused();
-    }
+    if (!needed) _releaseInputIfUnused();
   }
 
   static final int _dispatcherStateGate =
@@ -129,7 +121,12 @@ extension DivInput on DivElement {
   void setHover(bool value) => _setVisualState(.hovered, value);
 
   /// 触摸滑选与事件派发器复用同一条按压反馈线。
-  void setPressed(bool value) => _setVisualState(.pressed, value);
+  void setPressed(bool value) {
+    if (_has(.pressed) == value) return;
+    final before = targetStyle;
+    _setVisualState(.pressed, value);
+    if (value && pressed) _timeline?._trackPress(before);
+  }
 
   /// 设置自身主焦点状态。由 Element 层 FocusNode listener 驱动。
   ///

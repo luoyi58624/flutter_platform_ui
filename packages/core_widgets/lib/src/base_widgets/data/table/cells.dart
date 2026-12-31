@@ -5,14 +5,12 @@ extension on _TableViewState {
   /// 保留表格的 Enter / 空格策略并截断行点击，切换和半选语义交给 Checkbox。
   static final _selectionEvent = Event(
     config: const EventConfig(keyboardActivation: .button),
-    onTapDown: (event) => event.stopPropagation(),
     onTap: (event) => event.stopPropagation(),
   );
 
   /// 排序表头允许点击冒泡，行内按钮独占点击。
   Event _tableCellEvent(VoidCallback activate, {bool stopRowTap = true}) => Event(
     config: const EventConfig(keyboardActivation: .button),
-    onTapDown: stopRowTap ? (event) => event.stopPropagation() : null,
     onTap: (event) {
       if (stopRowTap) event.stopPropagation();
       if (!event.defaultPrevented) activate();
@@ -44,7 +42,8 @@ extension on _TableViewState {
         child: active ? (indeterminate ? icons?.remove ?? '−' : icons?.check ?? '✓') : null,
       ),
     );
-    return widget.checkboxBuilder?.call(checkbox) ?? checkbox;
+    // 在控件及其装饰之外截断按压，防止行也响应。
+    return StopPropagation(child: widget.checkboxBuilder?.call(checkbox) ?? checkbox);
   }
 
   /// 展开列的箭头按钮。
@@ -74,7 +73,7 @@ extension on _TableViewState {
         child: widget.icons?.expand ?? '›',
       ),
     );
-    return widget.expandButtonBuilder?.call(button) ?? button;
+    return StopPropagation(child: widget.expandButtonBuilder?.call(button) ?? button);
   }
 
   /// 标题和箭头组成一个整体。数值列从尾部对齐时将箭头移到标题前面，避免遮住数字。

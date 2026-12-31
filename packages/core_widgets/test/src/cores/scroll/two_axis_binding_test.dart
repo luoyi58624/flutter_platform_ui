@@ -55,6 +55,7 @@ void main() {
   Future<ScrollState> mount(
     WidgetTester tester, {
     Event? body,
+    MouseCursor? cursor,
     Event? ancestor,
     GlobalKey<ScrollState>? outer,
     double width = 1200,
@@ -70,7 +71,10 @@ void main() {
         SizedBox(
           width: width,
           height: 1000,
-          child: Div(event: body),
+          child: Div(
+            style: cursor == null ? null : .new(cursor: cursor),
+            event: body,
+          ),
         ),
       ],
     );
@@ -102,11 +106,7 @@ void main() {
   }
 
   testWidgets('允许鼠标拖动正文时，只在滚动胜出后锁光标，按下和取消不锁', (tester) async {
-    final state = await mount(
-      tester,
-      devices: {.mouse},
-      body: const .new(cursor: SystemMouseCursors.click),
-    );
+    final state = await mount(tester, devices: {.mouse}, cursor: SystemMouseCursors.click);
     final point = tester.getCenter(view);
     final mouse = await tester.createGesture(kind: .mouse, pointer: 1);
     addTearDown(mouse.removePointer);
@@ -156,12 +156,8 @@ void main() {
     var enters = 0, exits = 0, downs = 0;
     final state = await mount(
       tester,
-      body: .new(
-        cursor: SystemMouseCursors.text,
-        onPointerEnter: (_) => enters++,
-        onPointerExit: (_) => exits++,
-        onPointerDown: (_) => downs++,
-      ),
+      cursor: SystemMouseCursors.text,
+      body: .new(onPointerEnter: (_) => enters++, onPointerExit: (_) => exits++, onPointerDown: (_) => downs++),
     );
     final point = tester.getCenter(view);
     final mouse = await tester.createGesture(kind: .mouse, pointer: 1);

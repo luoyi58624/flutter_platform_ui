@@ -76,9 +76,10 @@ final class _RefreshMotion extends NestedScrollParent {
 
   @override
   double onNestedPostScroll(double unconsumed, ScrollDeltaSource source) {
-    // 只有手指拖动能拉出刷新，惯性撞到边界不算；刷新进行中多余的位移交还正文物理。
+    // 沿用滚动区允许的拖动设备，滚轮和惯性撞到边界不触发刷新。
+    if (source != .touchDrag && source != .pointerDrag) return 0;
     final idle = _status == null || _status == .canceled;
-    if (unconsumed <= 0 || source != .touchDrag || !_ready || !(idle || _pulling)) {
+    if (unconsumed <= 0 || !_ready || !(idle || _pulling)) {
       return 0;
     }
     _dragTo(_pulledAfter(unconsumed));
