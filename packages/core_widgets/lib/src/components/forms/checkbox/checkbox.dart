@@ -1,12 +1,10 @@
 import 'package:core_widgets/cores.dart';
-import 'package:core_widgets/event.dart';
+import 'package:core_widgets/event.dart' show EventConfig;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:core_widgets/widgets.dart';
-import 'package:flutter/semantics.dart' show SemanticsProperties;
 
 import '../../app/index.dart' show Components, Tokens;
-import '../../foundation/toggle/toggle.dart';
 import '../form/index.dart' show FormModelValueMixin;
 import 'checkbox_group.dart' show CheckboxGroup, CheckboxGroupScope;
 
@@ -15,107 +13,94 @@ part 'state.dart';
 /// 构建复选标记。checked 为 null 表示半选。
 typedef CheckboxBuilder = Widget Function(BuildContext context, bool? checked);
 
-/// 复选框。默认作为 [CheckboxGroup] 的一个选项，独立布尔值使用 [Checkbox.toggle]。
-class Checkbox<T> extends ModelValue<Object?> {
-  /// [value] 是选项的业务值；省略时用 [label]。选中时通知本项，整组变化由分组报告。
+/// 复选框。组内使用 [Checkbox] 和 [Checkbox.indeterminate]，独立使用 [Checkbox.toggle]。
+class Checkbox<T> extends ModelValue<bool> {
+  /// [value] 是组选项的业务值，和 [label] 无关。增删由 [CheckboxGroup] 统一通知。
   const Checkbox({
     super.key,
-    T? value,
+    required T value,
     this.label,
-    ValueChanged<T>? onChanged,
     this.disabled = false,
-    this.indeterminate = false,
-    this.indeterminateIcon,
-    this.event,
-    this.semanticLabel,
-    this.size,
-    this.style,
-    this.labelStyle,
     this.focusNode,
-    this.itemBuilder,
+    this.style,
     this.builder,
-  }) : assert(value != null || (label != null && label is T), '组内选项必须提供 value 或 label'),
-       assert(size == null || (size > 0 && size < double.infinity)),
-       isToggle = false,
-       grouped = true,
-       _onSelected = onChanged,
-       _onChanged = null,
-       super(value: value ?? label);
+  }) : assert(value != null),
+       _option = value,
+       _values = null,
+       indeterminate = false,
+       _table = false,
+       super(value: false);
+
+  /// 传入整组可选业务值。未选或半选时点击全选，已全选时点击清空。
+  /// 全选项本身不占一个名额，不能与 [CheckboxGroup.max] 同时使用。
+  const Checkbox.indeterminate(
+    Iterable<T> values, {
+    super.key,
+    this.label,
+    this.disabled = false,
+    this.focusNode,
+    this.style,
+    this.builder,
+  }) : _option = null,
+       _values = values,
+       indeterminate = false,
+       _table = false,
+       super(value: false);
 
   /// 独立布尔值，不读取祖先分组。未指定值时可由 FormItem 接管。
   const Checkbox.toggle({
     super.key,
-    bool? value,
-    ValueNotifier<bool>? modelValue,
-    this._onChanged,
+    super.value,
+    super.modelValue,
+    super.onChanged,
     this.label,
     this.disabled = false,
-    this.grouped = false,
     this.indeterminate = false,
-    this.indeterminateIcon,
-    this.event,
-    this.semanticLabel,
-    this.size,
-    this.style,
-    this.labelStyle,
     this.focusNode,
-    this.itemBuilder,
+    this.style,
     this.builder,
-  }) : assert(size == null || (size > 0 && size < double.infinity)),
-       isToggle = true,
-       _onSelected = null,
-       super(value: value, modelValue: modelValue);
+  }) : _option = null,
+       _values = null,
+       _table = false;
 
-  /// 是否使用独立布尔值。
-  final bool isToggle;
+  /// 表格选择列由表格决定是否接受操作。标签只用于读屏，支持 Enter 和空格。
+  const Checkbox.table({
+    super.key,
+    required bool value,
+    required String? this.label,
+    required this.indeterminate,
+    required this.disabled,
+    required this.style,
+    this.builder,
+    super.onChanged,
+  }) : _option = null,
+       _values = null,
+       _table = true,
+       focusNode = null,
+       super(value: value);
 
-  /// 选中结果由外部回传，例如表格的全选按钮。此时只请求切换，不提前写入本地值。
-  final bool grouped;
+  // 分组业务值不参与独立复选框的布尔绑定。
+  final T? _option;
+  final Iterable<T>? _values;
+  final bool _table;
 
   /// 禁止交互和聚焦。
   final bool disabled;
 
-  /// 半选只控制显示，点击半选项总是请求确认选中。
+  /// 独立控件由外部指定半选，例如表格表头。点击半选项总是请求选中。
   final bool indeterminate;
 
-  /// 可选的半选图标。
-  final Object? indeterminateIcon;
-
-  /// 额外事件。onTap 可通过 preventDefault 取消切换。
-  final Event? event;
-
-  /// 和标记共用点击、焦点和读屏区域的标签。
+  /// 普通选项与标记共用热区的文字或组件，表格中仅作读屏名称。
   final Object? label;
-
-  /// 没有可见文字时的读屏名称。
-  final String? semanticLabel;
-
-  /// 标记尺寸，未指定时由平台决定。
-  final double? size;
 
   /// 交互区域样式。
   final Style? style;
 
-  /// 标签样式。
-  final Style? labelStyle;
-
   /// 由调用方管理的焦点节点。
   final FocusNode? focusNode;
 
-  /// 装饰已有交互节点，不要再创建一套点击或键盘操作。
-  final Widget Function(Div item)? itemBuilder;
-
-  /// 替换默认复选标记。
+  /// 只替换复选标记，半选时收到 null，仍与标签共用点击和键盘入口。
   final CheckboxBuilder? builder;
-
-  final ValueChanged<T>? _onSelected;
-  final ValueChanged<bool>? _onChanged;
-
-  @override
-  ValueChanged<Object?>? get onChanged {
-    final callback = _onChanged;
-    return callback == null ? null : (next) => callback(next as bool);
-  }
 
   @override
   // ignore: no_logic_in_create_state

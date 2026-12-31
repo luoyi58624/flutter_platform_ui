@@ -16,19 +16,16 @@ class DefaultCheckboxState<T> extends CheckboxState<T> {
 
   @override
   Widget buildContent(BuildContext context) {
-    final label = widget.label;
     if (widget.style != null && label == null && widget.builder == null) return const SizedBox.shrink();
     final state = checkState;
     final marker =
         widget.builder?.call(context, state) ??
         Div(
-          style: (state == false ? _unchecked : _checked).merge(
-            widget.size == null ? null : .new(width: widget.size, height: widget.size),
-          ),
+          style: state == false ? _unchecked : _checked,
           child: switch (state) {
             false => null,
             true => Components.instance.icons.check,
-            null => widget.indeterminateIcon ?? Components.instance.icons.remove,
+            null => Components.instance.icons.remove,
           },
         );
     return label == null
@@ -38,9 +35,7 @@ class DefaultCheckboxState<T> extends CheckboxState<T> {
             spacing: 8,
             children: [
               marker,
-              Flexible(
-                child: Div(style: widget.labelStyle, child: label),
-              ),
+              Flexible(child: Div(child: label)),
             ],
           );
   }

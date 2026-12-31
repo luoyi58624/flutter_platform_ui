@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   testWidgets('复选框示例：半选、全选、清空和单项选择联动', (tester) async {
     Finder label(String value) => find.byWidgetPredicate((w) => w is Div && w.child == value);
-    final boxes = find.byType(Checkbox);
+    final boxes = find.byWidgetPredicate((widget) => widget is Checkbox);
     bool? checked(int index) {
       final props = tester.renderObject<RenderDiv>(boxes.at(index)).semantics!.properties;
       return props.mixed == true ? null : props.checked;

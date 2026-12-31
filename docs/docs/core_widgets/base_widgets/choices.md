@@ -20,7 +20,13 @@
 
 ## 定制分组 · 互斥与多选
 
-交通方式只能选一个，附加服务最多选两项。在 `RadioGroup<T>` 和 `CheckboxGroup<T>` 的子树里直接写 `Radio` 和 `Checkbox`。单选框用 `value` 指定选项值，`label` 只负责显示。复选框省略 `value` 时使用 `label` 作为值。
+交通方式只能选一个，附加服务最多选两项。在 `RadioGroup<T>` 和 `CheckboxGroup<T>` 中，`Radio` 和 `Checkbox` 都必须传业务值 `value`，`label` 只负责显示。通过分组的 `onChanged` 接收结果。
+
+没有设置 `max` 的复选组可以加一项 `Checkbox.indeterminate(items, label: '全选')`。`items` 是完整的可选值列表，不是已选值。未选或半选时点击会全选，全部选中时点击会清空；设置了正数 `min` 时不允许清空。
+
+从旧写法迁移时，组内选项的 `onChanged` 移到 `CheckboxGroup`，回调接收完整列表。不再用 `grouped` 手动同步全选。外部数据决定半选状态时仍可用 `Checkbox.toggle(indeterminate: true)`。
+
+自定义标记的尺寸或半选图标用 `builder: (context, checked) => ...`，其中 `checked == null` 表示半选。单独设置文字样式时给 `label` 传组件，整项的外边距或装饰直接包在 `Checkbox` 外面。
 
 <flutter-preview name="baseGroups">
 

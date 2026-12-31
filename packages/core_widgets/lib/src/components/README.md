@@ -39,7 +39,7 @@ class SaveButton extends StatelessWidget {
 | `data` | ListTile、[Preview](data/preview.md)、[Table](data/table/README.md)、[Tree](data/tree/README.md) |
 | `foundation` | 布尔控件状态、选项和标签 |
 
-`Radio.toggle(label: '快递')`、`Checkbox.toggle(label: '礼品包装')` 和 `Tag.toggle(label: '加急')` 可以直接使用。单选框和复选框的文字与标记共用同一个点击和键盘入口；`indeterminate: true` 将复选框显示为半选。分组内用 `Radio(value: 1, label: '快递')`、`Checkbox(label: '礼品包装')`，由 `RadioGroup`、`CheckboxGroup` 管理业务值。单选框必须传 `value`，复选框可省略并使用 `label` 作为值。
+`Radio.toggle(label: '快递')`、`Checkbox.toggle(label: '礼品包装')` 和 `Tag.toggle(label: '加急')` 可以直接使用。独立复选框可用 `indeterminate: true` 显示半选。分组内用 `Radio(value: 1, label: '快递')`、`Checkbox(value: 'gift', label: '礼品包装')`，两者都必须传 `value`，`label` 只负责显示。分组的 `onChanged` 通知选择结果。未设置 `max` 的复选组可用 `Checkbox.indeterminate(items, label: '全选')` 按全部可选值自动切换全选和清空。
 
 `Radio`、`Checkbox`、`Switch` 只传样式、不传标签或构建器时仍只画样式本身。组件库用 `builder` 替换标记时不会叠加默认外观。`Slider` 默认绘制轨道和端点，若只需保留交互，可传 `builder: (_, _) => const .new()`。
 

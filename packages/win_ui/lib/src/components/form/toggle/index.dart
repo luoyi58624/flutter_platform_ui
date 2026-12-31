@@ -18,17 +18,14 @@ class WinCheckboxState<T> extends CheckboxState<T> {
 
   @override
   Style buildDefaultStyle() {
-    _face = _Face(context, widget.label, widget.labelStyle);
+    _face = _Face(context, label);
     return super.buildDefaultStyle().merge(_face.root);
   }
 
   @override
   Widget buildContent(BuildContext context) {
-    if (widget.builder != null || widget.indeterminateIcon != null && widget.indeterminate) {
-      final marker = widget.builder?.call(context, checkState) ?? Div(child: widget.indeterminateIcon);
-      return _face._content(marker);
-    }
-    return _face.option(context, checked: checkState, size: widget.size);
+    final marker = widget.builder?.call(context, checkState);
+    return marker == null ? _face.option(context, checked: checkState) : _face._content(marker);
   }
 }
 
@@ -93,12 +90,11 @@ typedef _TrackState = ({ControlSkin skin, bool on, bool loading, bool disabled, 
 
 /// 三类布尔控件只共用几何和调色；状态由基础控件在自己的 Div 内分发。
 class _Face {
-  _Face(BuildContext context, this.label, [this.labelStyle])
+  _Face(BuildContext context, this.label)
     : skin = ControlSkin.of(context),
       dpi = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
   final ControlSkin skin;
   final Object? label;
-  final Style? labelStyle;
   final double dpi;
 
   static final _roots = Expando<Style>();
@@ -124,13 +120,11 @@ class _Face {
   late final _caption = Flexible(
     child: Div(
       // 中文小字号的字面比按钮字心低一物理像素。只校正默认字符串，不挪动自定义组件。
-      style:
-          labelStyle ??
-          (skin.classic && label is String
-              ? dpi < 1.5
-                    ? const .new(padding: .only(bottom: 2))
-                    : const .new(padding: .only(bottom: 1))
-              : null),
+      style: skin.classic && label is String
+          ? dpi < 1.5
+                ? const .new(padding: .only(bottom: 2))
+                : const .new(padding: .only(bottom: 1))
+          : null,
       child: label,
     ),
   );

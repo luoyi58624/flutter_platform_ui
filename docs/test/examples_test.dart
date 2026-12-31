@@ -667,20 +667,28 @@ void main() {
     tester,
   ) async {
     await show(tester, 'm2Checks');
-    final checks = find.byType(Checkbox<bool>);
-    Checkbox<bool> item(int index) => tester.widget(checks.at(index));
-    expect(item(0).indeterminate, isTrue);
+    final checks = find.descendant(
+      of: find.byType(Checkbox<String>),
+      matching: find.byWidgetPredicate(
+        (w) => w is Div && w.semantics?.properties.checked != null,
+      ),
+    );
+    bool? checked(int index) {
+      final props = tester.widget<Div>(checks.at(index)).semantics!.properties;
+      return props.mixed == true ? null : props.checked;
+    }
+
+    expect(checked(0), isNull);
     await tester.tap(checks.at(2));
     await tester.pumpAndSettle();
-    expect(item(2).value, isTrue);
+    expect(checked(2), isTrue);
     await tester.tap(checks.at(3));
     await tester.pumpAndSettle();
-    expect(item(0).indeterminate, isFalse);
-    expect(item(0).value, isTrue);
+    expect(checked(0), isTrue);
     await tester.tap(checks.first);
     await tester.pumpAndSettle();
     for (var i = 0; i < 4; i++) {
-      expect(item(i).value, isFalse);
+      expect(checked(i), isFalse);
     }
   });
 

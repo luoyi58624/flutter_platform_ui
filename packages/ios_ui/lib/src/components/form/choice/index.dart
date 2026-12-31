@@ -11,13 +11,8 @@ class IosCheckboxState<T> extends CheckboxState<T> {
   Style buildDefaultStyle() => super.buildDefaultStyle().merge(_ChoiceBody.styleOf(context));
 
   @override
-  Widget buildContent(BuildContext context) => _ChoiceBody(
-    checked: checkState,
-    label: widget.label,
-    labelStyle: widget.labelStyle,
-    size: widget.size,
-    marker: widget.builder?.call(context, checkState) ?? (widget.indeterminate ? widget.indeterminateIcon : null),
-  );
+  Widget buildContent(BuildContext context) =>
+      _ChoiceBody(checked: checkState, label: label, marker: widget.builder?.call(context, checkState));
 }
 
 /// iOS 单选标记，与其他平台使用相同的分组焦点和键盘遍历。
@@ -31,10 +26,9 @@ class IosRadioState<T> extends RadioState<T> {
 
 /// 外层 Div 承担焦点、键盘与单次点击，动画只更新标记，不复制语义动作。
 class _ChoiceBody extends StatelessWidget {
-  const _ChoiceBody({required this.checked, this.label, this.labelStyle, this.size, this.marker, this.radio = false});
+  const _ChoiceBody({required this.checked, this.label, this.size, this.marker, this.radio = false});
   final bool? checked;
   final Object? label, marker;
-  final Style? labelStyle;
   final double? size;
   final bool radio;
 
@@ -76,21 +70,13 @@ class _ChoiceBody extends StatelessWidget {
             ),
           )
         : Div(child: marker);
-    final mark = radio || size == null
-        ? indicator
-        : SizedBox.square(
-            dimension: size,
-            child: FittedBox(child: indicator),
-          );
-    if (label == null) return mark;
+    if (label == null) return indicator;
     return Row(
       mainAxisSize: .min,
       spacing: 12,
       children: [
-        mark,
-        Flexible(
-          child: Div(style: labelStyle, child: label),
-        ),
+        indicator,
+        Flexible(child: Div(child: label)),
       ],
     );
   }

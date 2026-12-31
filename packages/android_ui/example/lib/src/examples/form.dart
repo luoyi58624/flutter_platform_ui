@@ -71,9 +71,9 @@ class _FormExampleState extends State<FormExample> {
                   child: Wrap(
                     spacing: 4,
                     children: [
-                      Checkbox<String>(label: '设计'),
-                      Checkbox<String>(label: '开发'),
-                      Checkbox<String>(label: '测试'),
+                      Checkbox(value: '设计', label: '设计'),
+                      Checkbox(value: '开发', label: '开发'),
+                      Checkbox(value: '测试', label: '测试'),
                     ],
                   ),
                 ),

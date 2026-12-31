@@ -56,7 +56,7 @@
 
 ## 全选、半选与取消
 
-从部分选中开始切换总开关，再单独勾选一项。
+把全部可选值传给 `Checkbox.indeterminate(sources, label: 'Select all')`，它会从 `CheckboxGroup` 读取选中项。部分选中时点它会全选，全部选中时再点会清空。普通选项用 `value` 标识，不用手动计算半选状态。
 
 <flutter-preview name="m2Checks">
 

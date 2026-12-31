@@ -28,7 +28,6 @@ class const BaseTagsExample({super.key}) extends HookWidget {
       children: [
         Checkbox.toggle(
           label: 'Select all ($count / ${names.length})',
-          grouped: true,
           value: count == names.length,
           indeterminate: count > 0 && count < names.length,
           onChanged: (all) => visible.value = all ? names : [],

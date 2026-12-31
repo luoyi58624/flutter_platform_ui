@@ -91,9 +91,9 @@ void main() {
           modelValue: model,
           child: Wrap(
             children: [
-              Checkbox<String>(label: '照片'),
+              Checkbox(value: '照片', label: '照片'),
               Checkbox<String>(value: 'video', label: '视频'),
-              Checkbox<String>(label: '音频'),
+              Checkbox(value: '音频', label: '音频'),
             ],
           ),
         ),
@@ -151,7 +151,12 @@ void main() {
     for (final disabled in [false, true]) {
       await tester.pumpWidget(
         AndroidTestHost.build(
-          Checkbox<bool>.toggle(label: '长标签', indeterminate: true, indeterminateIcon: Icons.remove, disabled: disabled),
+          Checkbox<bool>.toggle(
+            label: '长标签',
+            indeterminate: true,
+            builder: (_, state) => Div(child: state == null ? Icons.remove : Icons.check),
+            disabled: disabled,
+          ),
           direction: .rtl,
           brightness: .dark,
         ),
@@ -179,11 +184,12 @@ void main() {
         CheckboxGroup<String>(
           modelValue: model,
           max: 1,
+          onChanged: changes.addAll,
           child: Row(
             mainAxisSize: .min,
             children: [
-              Checkbox<String>(label: 'A', onChanged: changes.add),
-              Checkbox<String>(label: 'B', onChanged: changes.add),
+              Checkbox(value: 'A', label: 'A'),
+              Checkbox(value: 'B', label: 'B'),
             ],
           ),
         ),

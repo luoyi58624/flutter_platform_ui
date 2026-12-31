@@ -40,18 +40,17 @@ void main() {
     await tester.pumpWidget(
       ElTestApp(
         home: Center(
-          child: Checkbox.toggle(
-            focusNode: focus,
-            style: size,
-            indeterminate: true,
-            onChanged: changes.add,
-            itemBuilder: (item) => Padding(padding: EdgeInsets.all(4), child: item),
+          child: Padding(
+            padding: const .all(4),
+            child: Checkbox.toggle(focusNode: focus, style: size, indeterminate: true, onChanged: changes.add),
           ),
         ),
       ),
     );
     focus.requestFocus();
     await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    expect(changes, isEmpty);
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
     await tester.pump();
     expect(changes, [true]);
@@ -116,14 +115,13 @@ void main() {
     await tester.pump();
     expect(group.disabledRemove, isTrue);
     expect(group.isLimited('A'), isTrue);
-    expect(group.isLimited('A', indeterminate: true), isFalse);
     expect(group.isLimited('B'), isFalse);
     group.modelValue = 'A';
     expect(changes, isEmpty);
     group.modelValue = 'B';
     expect(group.disabledAdd, isTrue);
     expect(group.isLimited('A'), isFalse);
-    expect(group.isLimited('C', indeterminate: true), isTrue);
+    expect(group.isLimited('C'), isTrue);
     group.addElement('C');
     group.addElement('B');
     expect(model.value, ['A', 'B']);
@@ -219,19 +217,91 @@ void main() {
     await change([0, 3], [0, 3]);
   });
 
+  testWidgets('全选按业务值判断半选，点击一次只通知一次，清空后普通选项仍可切换', (tester) async {
+    final model = ValueNotifier<List<int>>(const [1, 1, 9]);
+    addTearDown(model.dispose);
+    final changes = <List<int>>[];
+    await tester.pumpWidget(
+      ElTestApp(
+        home: CheckboxGroup<int>(
+          modelValue: model,
+          onChanged: changes.add,
+          child: const Column(
+            children: [
+              Checkbox.indeterminate([1, 2, 2], label: '全选'),
+              Checkbox(value: 1, label: '相同标签'),
+              Checkbox(value: 2, label: '相同标签'),
+            ],
+          ),
+        ),
+      ),
+    );
+    final items = find.byType(Checkbox<int>);
+    final all = tester.renderObject<RenderDiv>(items.first);
+    expect(all.semantics!.properties.mixed, isTrue);
+    await tester.tap(items.first);
+    await tester.pump();
+    expect(model.value, [1, 2]);
+    expect(all.semantics!.properties.checked, isTrue);
+    expect(all.semantics!.properties.mixed, isFalse);
+    all.semantics!.properties.onTap!();
+    await tester.pump();
+    expect(model.value, isEmpty);
+    expect(all.semantics!.properties.checked, isFalse);
+    expect(all.semantics!.properties.mixed, isFalse);
+    await tester.tap(items.last);
+    await tester.pump();
+    expect(all.semantics!.properties.mixed, isTrue);
+    expect(changes, [
+      [1, 2],
+      <int>[],
+      [2],
+    ]);
+  });
+
+  testWidgets('全选不能清空有下限的分组，空选项列表不响应', (tester) async {
+    await tester.pumpWidget(
+      const ElTestApp(
+        home: CheckboxGroup<int>(
+          value: [1, 2],
+          min: 1,
+          child: Column(
+            children: [
+              Checkbox.indeterminate([1, 2], label: '全选'),
+              Checkbox.indeterminate(<int>[], label: '空'),
+            ],
+          ),
+        ),
+      ),
+    );
+    final items = find.byType(Checkbox<int>);
+    final all = tester.renderObject<RenderDiv>(items.first);
+    final empty = tester.renderObject<RenderDiv>(items.last);
+    expect(all.semantics!.properties.checked, isTrue);
+    expect(empty.semantics!.properties.checked, isFalse);
+    expect(all.semantics!.properties.onTap, isNull);
+    expect(empty.semantics!.properties.onTap, isNull);
+  });
+
   testWidgets('同一个节点由独立模式转为分组时以组值为准', (tester) async {
     Widget host(bool grouped) => ElTestApp(
-      home: Center(
-        child: Checkbox.toggle(style: size, grouped: grouped, value: false),
+      home: CheckboxGroup<int>(
+        child: Center(
+          child: grouped
+              ? const Checkbox(value: 1, style: size)
+              : const Checkbox<int>.toggle(style: size, value: false),
+        ),
       ),
     );
     await tester.pumpWidget(host(false));
-    final control = find.byType(Checkbox);
+    final control = find.byType(Checkbox<int>);
     await tester.tap(control);
     await tester.pump();
     final render = tester.renderObject<RenderDiv>(control);
     expect(render.semantics!.properties.checked, isTrue);
     await tester.pumpWidget(host(true));
+    expect(render.semantics!.properties.checked, isFalse);
+    await tester.pumpWidget(host(false));
     expect(render.semantics!.properties.checked, isFalse);
   });
 

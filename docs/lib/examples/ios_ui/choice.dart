@@ -23,7 +23,6 @@ class _Ticket extends HookWidget {
   Widget build(BuildContext context) {
     // #region usage
     final fare = useState<String?>('flex');
-    final extras = useState(['bag']);
     final seats = useState(2.0);
 
     return Scroll(
@@ -45,27 +44,21 @@ class _Ticket extends HookWidget {
             ),
           ],
         ),
-        IosFormSection.insetGrouped(
-          header: 'Extras',
-          children: [
-            Checkbox.toggle(
-              label: 'Select all',
-              value: extras.value.length == 2,
-              indeterminate: extras.value.length == 1,
-              onChanged: (checked) =>
-                  extras.value = checked ? ['bag', 'meal'] : [],
-            ),
-            CheckboxGroup<String>(
-              modelValue: extras,
-              child: const Column(
+        CheckboxGroup<String>(
+          value: const ['bag'],
+          child: IosFormSection.insetGrouped(
+            header: 'Extras',
+            children: const [
+              Checkbox.indeterminate(['bag', 'meal'], label: 'Select all'),
+              Column(
                 crossAxisAlignment: .stretch,
                 children: [
                   Checkbox(value: 'bag', label: 'Bag'),
                   Checkbox(value: 'meal', label: 'Meal'),
                 ],
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         IosListSection.insetGrouped(
           header: 'Passengers',

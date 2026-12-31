@@ -103,35 +103,26 @@ class CheckboxGroupScope<T> {
   }
 
   /// 按最新模型处理一次交互，而不是信任上一帧的布尔值。返回确认后的状态，受限时返回 null。
-  /// 半选项总是请求确认，已在组内时即使达到上限也能解除半选。
-  bool? toggleElement(Object? value, {bool indeterminate = false}) =>
-      _change(value, indeterminate ? true : null, notifyIfSelected: indeterminate);
+  bool? toggleElement(Object? value) => _change(value, null);
 
   /// 判断业务值是否已选择。
   bool hasElement(Object? value) => _state._members.contains(value);
 
-  /// 本次切换是否受数量限制。已在组内的半选项只需确认，不受下限限制。
-  bool isLimited(Object? value, {bool indeterminate = false}) {
-    if (widget.min == null && widget.max == null) return false;
-    return hasElement(value) ? !indeterminate && disabledRemove : disabledAdd;
-  }
+  /// 已选项检查下限，未选项检查上限。
+  bool isLimited(Object? value) => hasElement(value) ? disabledRemove : disabledAdd;
 
-  /// 添加选项。半选项可要求确认已有选择，此时只通知调用方，不重复写入列表。
-  void addElement(Object? value, {bool notifyIfSelected = false}) =>
-      _change(value, true, notifyIfSelected: notifyIfSelected);
+  /// 添加未选中的选项。
+  void addElement(Object? value) => _change(value, true);
 
   /// 移除业务值，以新列表触发更新。
   void removeElement(Object? value) => _change(value, false);
 
   /// 添加、移除和切换共用限制检查；一次请求只查询一次成员关系。
-  bool? _change(Object? value, bool? requested, {bool notifyIfSelected = false}) {
+  bool? _change(Object? value, bool? requested) {
     final current = modelValue;
     final selected = hasElement(value);
     final next = requested ?? !selected;
-    if (next == selected) {
-      if (selected && notifyIfSelected) widget.onChanged?.call(current);
-      return selected;
-    }
+    if (next == selected) return selected;
     if (next ? disabledAdd : disabledRemove) return null;
     _state.setValue(next ? [...current, value as T] : current.where((item) => item != value).toList());
     return next;

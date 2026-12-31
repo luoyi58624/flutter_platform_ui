@@ -47,8 +47,8 @@ class AndroidChoicesExample extends HookWidget {
           onChanged: (v) => topics.value = v,
           child: const Wrap(
             children: [
-              Checkbox<String>(label: 'Design'),
-              Checkbox<String>(label: 'Code'),
+              Checkbox(value: 'Design', label: 'Design'),
+              Checkbox(value: 'Code', label: 'Code'),
             ],
           ),
         ),

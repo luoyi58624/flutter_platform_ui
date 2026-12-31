@@ -259,9 +259,9 @@ class _ComponentsPageState extends State<ComponentsPage> {
             child: Wrap(
               spacing: 16,
               children: [
-                Checkbox(label: '文档'),
-                Checkbox(label: '照片'),
-                Checkbox(label: '视频'),
+                Checkbox(value: '文档', label: '文档'),
+                Checkbox(value: '照片', label: '照片'),
+                Checkbox(value: '视频', label: '视频'),
               ],
             ),
           ),

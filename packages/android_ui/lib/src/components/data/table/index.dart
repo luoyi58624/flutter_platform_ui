@@ -43,13 +43,11 @@ class const AndroidTable({
       controller: controller,
       event: event,
       style: style,
-      checkboxBuilder: (box) => Checkbox<bool>.toggle(
-        grouped: true,
-        value: box.value as bool?,
+      checkboxBuilder: (box) => Checkbox<bool>.table(
+        value: box.value!,
         indeterminate: box.indeterminate,
         disabled: box.disabled,
-        semanticLabel: box.semanticLabel,
-        event: box.event,
+        label: box.label as String?,
         onChanged: box.onChanged,
         style: checkboxStyle,
         builder: customMarker ? box.builder : null,

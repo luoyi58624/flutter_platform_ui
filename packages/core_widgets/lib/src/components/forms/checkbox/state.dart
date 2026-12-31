@@ -1,64 +1,68 @@
 part of 'checkbox.dart';
 
 /// 复选框的分组订阅、独立值和键盘操作。平台只需绘制内容与反馈。
-abstract class CheckboxState<T> extends ToggleState<Checkbox<T>, Object?>
-    with FormModelValueMixin<Checkbox<T>, Object?> {
+abstract class CheckboxState<T> extends State<Checkbox<T>>
+    with ModelValueMixin<Checkbox<T>, bool>, FormModelValueMixin<Checkbox<T>, bool> {
+  static const _keyboard = EventConfig(keyboardActivation: .space);
+  static const _tableKeyboard = EventConfig(keyboardActivation: .button);
+
   @override
   bool get defaultValue => false;
 
-  /// 独立模式不读取分组；组内直接查询当前选择，不复制一份布尔值。
-  CheckboxGroupScope? get group => _group;
   CheckboxGroupScope? _group;
 
-  @override
-  bool get checked => group?.hasElement(widget.value) ?? (value == true);
+  /// 表格的选择列没有可见标签。
+  Object? get label => widget._table ? null : widget.label;
 
-  /// null 表示半选。
-  bool? get checkState => widget.indeterminate ? null : checked;
+  @override
+  void didUpdateWidget(Checkbox<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // 进入分组后丢弃独立控件的本地选择，不让它在切回时复活。
+    if (widget._option != null || widget._values != null) receiveValue(false);
+  }
+
+  /// 标记与读屏使用同一个三态值。全选按成员判断，不把重复值或失效值算作已选项。
+  bool? get checkState {
+    final group = _group;
+    if (group == null) return widget.indeterminate ? null : value;
+    final values = widget._values;
+    if (values == null) return group.hasElement(widget._option);
+    if (values.isEmpty || group.modelValue.isEmpty) return false;
+    if (values.every(group.hasElement)) return true;
+    return values.any(group.hasElement) ? null : false;
+  }
 
   /// 数量限制只禁用当前不允许的操作。
-  bool get disabled =>
-      widget.disabled || (group?.isLimited(widget.value, indeterminate: widget.indeterminate) ?? false);
-
-  @override
-  Event get toggleEvent {
-    final base = super.toggleEvent;
-    final extra = widget.event;
-    if (extra == null) return base;
-    final merged = base.merge(extra);
-    if (extra.onTap == null) return merged;
-    return merged.copyWith(
-      onTap: (event) {
-        extra.onTap!(event);
-        base.onTap!(event);
-      },
-    );
+  bool get disabled {
+    if (widget.disabled) return true;
+    final group = _group;
+    if (group == null) return false;
+    final values = widget._values;
+    if (values == null) return group.isLimited(widget._option);
+    return values.isEmpty || group.widget.max != null || (group.widget.min ?? 0) > 0 && checkState == true;
   }
 
-  @override
-  void didUpdateWidget(covariant Checkbox<T> oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.isToggle && (widget.grouped && !oldWidget.grouped || !oldWidget.isToggle) && !formBound) {
-      receiveValue(widget.modelValue?.value ?? widget.value ?? false);
+  /// 普通选项只切换自身，全选项一次写入整组，表格只通知控制器。
+  void toggle([TapEventDetails? event]) {
+    if (widget._table) event?.stopPropagation();
+    if (!mounted || disabled || event?.defaultPrevented == true) return;
+    final group = _group;
+    if (group == null) {
+      if (widget._table || widget.indeterminate && value) return notifyChanged(checkState != true);
+      return setValue(!value);
     }
-  }
-
-  @override
-  void toggle() {
-    if (disabled) return;
-    final owner = group;
-    if (owner != null) {
-      final selected = owner.toggleElement(widget.value, indeterminate: widget.indeterminate);
-      if (selected == true) widget._onSelected?.call(widget.value as T);
-    } else if (widget.grouped || (widget.indeterminate && checked)) {
-      notifyChanged(checkState != true);
+    final values = widget._values;
+    if (values == null) {
+      group.toggleElement(widget._option);
+    } else if (checkState == true) {
+      group.clear();
     } else {
-      setValue(!checked);
+      group.modelValue = values.toSet();
     }
   }
 
   /// 交互区域沿用当前平台的 Checkbox 样式。
-  @override
+  @protected
   @mustCallSuper
   Style buildDefaultStyle() => StyleContext(context).getStyle(Tokens.checkbox) ?? const .new();
 
@@ -66,26 +70,36 @@ abstract class CheckboxState<T> extends ToggleState<Checkbox<T>, Object?>
   @protected
   Widget buildContent(BuildContext context);
 
+  /// 在复选框的交互节点上绘制平台反馈。
+  @protected
+  Widget buildFeedback(Div item) => item;
+
   @override
   Widget build(BuildContext context) {
-    _group = widget.isToggle ? null : CheckboxGroup.of(context, option: widget.value);
-    return buildToggle(
-      itemBuilder: widget.itemBuilder,
+    final option = widget._option;
+    _group = option == null && widget._values == null ? null : CheckboxGroup.of(context, option: option);
+    assert(widget._values == null || _group!.widget.max == null, 'Checkbox.indeterminate 不支持设置 max 的复选框组。');
+    final state = checkState;
+    final inactive = disabled;
+    final item = Div(
       focusNode: widget.focusNode,
-      style: widget.style,
-      disabled: disabled,
+      style: buildDefaultStyle().merge(widget.style),
+      disabled: inactive,
+      selected: state == true,
+      event: inactive ? null : .new(config: widget._table ? _tableKeyboard : _keyboard, onTap: toggle),
       semantics: .new(
-        container: widget.semanticLabel != null,
+        container: widget._table,
         mergeDescendants: true,
-        properties: SemanticsProperties(
-          label: widget.semanticLabel,
-          enabled: !disabled,
-          checked: checked && !widget.indeterminate,
-          mixed: widget.indeterminate,
-          onTap: disabled ? null : toggle,
+        properties: .new(
+          label: widget._table ? widget.label as String? : null,
+          enabled: !inactive,
+          checked: state == true,
+          mixed: state == null,
+          onTap: inactive ? null : toggle,
         ),
       ),
-      builder: buildContent,
+      child: Builder(builder: buildContent),
     );
+    return buildFeedback(item);
   }
 }

@@ -67,7 +67,7 @@ void main() {
   });
 
   test('基础组件和内核直接使用所属入口的绑定、快捷键与样式', () {
-    expect(const base.Checkbox.toggle(), isA<widgets.ModelValue<Object?>>());
+    expect(const base.Checkbox.toggle(), isA<widgets.ModelValue<bool>>());
     const item = core.MenuItem(title: '复制', shortcut: foundation.Shortcut.copy);
     expect(item.shortcut, same(foundation.Shortcut.copy));
     const view = style.Style(opacity: 0.5);

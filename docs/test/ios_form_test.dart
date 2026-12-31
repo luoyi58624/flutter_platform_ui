@@ -1,3 +1,4 @@
+import 'package:core_widgets/cores.dart' show RenderDiv;
 import 'package:docs/examples/ios_ui/choice.dart';
 import 'package:docs/examples/ios_ui/form.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,12 +9,14 @@ import 'ios_preview.dart';
 void main() {
   testWidgets('iOS 半选与全选联动，增加人数不改变票种', (tester) async {
     await tester.preview(iosChoice(), height: 520);
-    Checkbox all() => tester.widget(find.byType(Checkbox));
-    expect(all().indeterminate, isTrue);
+    final all = tester.renderObject<RenderDiv>(
+      find.byType(Checkbox<String>).first,
+    );
+    expect(all.semantics!.properties.mixed, isTrue);
     await tester.tapLabel('Select all');
-    expect(all().value, isTrue);
+    expect(all.semantics!.properties.checked, isTrue);
     await tester.tapLabel('Meal');
-    expect(all().indeterminate, isTrue);
+    expect(all.semantics!.properties.mixed, isTrue);
     await tester.tapLabel('Basic');
     final center = tester.getCenter(find.byType(IosStepper));
     await tester.tapAt(center.translate(23, 0));

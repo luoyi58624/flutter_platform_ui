@@ -122,8 +122,9 @@ class _DialogExampleState extends State<DialogExample> {
             children: [
               for (final album in ['旅行计划', '周末街拍', '收藏'])
                 Checkbox<String>(
+                  value: album,
                   label: album,
-                  style: const Style(alignment: AlignmentDirectional.centerStart),
+                  style: const .new(alignment: AlignmentDirectional.centerStart),
                 ),
             ],
           ),

@@ -2,12 +2,6 @@ part of 'table.dart';
 
 /// 实例图标优先；内置矢量标记跟随 TableStyle 的图标尺寸和颜色，不参与正文排版。
 extension on _TableViewState {
-  /// 保留表格的 Enter / 空格策略并截断行点击，切换和半选语义交给 Checkbox。
-  static final _selectionEvent = Event(
-    config: const EventConfig(keyboardActivation: .button),
-    onTap: (event) => event.stopPropagation(),
-  );
-
   /// 排序表头允许点击冒泡，行内按钮独占点击。
   Event _tableCellEvent(VoidCallback activate, {bool stopRowTap = true}) => Event(
     config: const EventConfig(keyboardActivation: .button),
@@ -27,13 +21,11 @@ extension on _TableViewState {
     required VoidCallback onPressed,
   }) {
     final icons = widget.icons;
-    final checkbox = Checkbox.toggle(
-      grouped: true,
+    final checkbox = Checkbox.table(
       value: checked,
       indeterminate: indeterminate,
       disabled: disabled,
-      semanticLabel: label,
-      event: _selectionEvent,
+      label: label,
       onChanged: disabled ? null : (_) => onPressed(),
       style: _checkboxStyle ??= widget.style._checkboxHitStyle,
       builder: (_, state) => Div(

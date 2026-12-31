@@ -1,12 +1,16 @@
 part of 'switch.dart';
 
 /// 开关的唯一值和交互状态。拖动只更新预览，松手后仍要等待切换确认。
-abstract class SwitchState extends ToggleState<Switch, bool> with FormModelValueMixin<Switch, bool> {
+abstract class SwitchState extends State<Switch> with ModelValueMixin<Switch, bool>, FormModelValueMixin<Switch, bool> {
   @override
   bool get defaultValue => false;
 
-  @override
+  /// 已确认的选中状态，不包含拖动预览。
   bool get checked => value;
+
+  /// 平台轨道和滑块读取的交互区样式。
+  Style get style => _style;
+  late Style _style;
 
   Object? _boundSource;
   String? _boundProp;
@@ -49,19 +53,25 @@ abstract class SwitchState extends ToggleState<Switch, bool> with FormModelValue
     super.dispose();
   }
 
-  @override
-  Event get toggleEvent {
+  late final _tapEvent = Event(
+    config: const .new(keyboardActivation: .space),
+    onTap: (event) {
+      if (!event.defaultPrevented) toggle();
+    },
+  );
+
+  Event get _toggleEvent {
     if (_hasLabel) return _labelEvent;
-    return dragExtent == null || loading ? super.toggleEvent : _slideEvent;
+    return dragExtent == null || loading ? _tapEvent : _slideEvent;
   }
 
   // 大范围滑动后指针仍可能留在行内，不能把翻页或未被消费的横滑当作点击。
-  late final _labelEvent = super.toggleEvent.copyWith(
+  late final _labelEvent = _tapEvent.copyWith(
     config: const EventConfig(keyboardActivation: .space, tapCancelDistance: kTouchSlop),
   );
 
   // 独立开关仍在原节点同时处理点击和拖动，不添加额外的命中层。
-  late final _slideEvent = _withDrag(super.toggleEvent, context);
+  late final _slideEvent = _withDrag(_tapEvent, context);
 
   Event _withDrag(Event event, BuildContext handle) => event.copyWith(
     onDragDown: (DragEventDetails event) {
@@ -116,7 +126,7 @@ abstract class SwitchState extends ToggleState<Switch, bool> with FormModelValue
     (previous ?? widget).drag?.preview(null);
   }
 
-  @override
+  /// 由点击、键盘、读屏或拖动发起切换，异步确认后才提交。
   void toggle() {
     if (widget.disabled || loading || dragPosition.value != null || !_stillBound) return;
     final next = !value;
@@ -201,13 +211,17 @@ abstract class SwitchState extends ToggleState<Switch, bool> with FormModelValue
   }
 
   /// 交互区域样式。平台只补充自己的布局和反馈。
-  @override
+  @protected
   @mustCallSuper
   Style buildDefaultStyle() => themeData?.style ?? const .new();
 
   /// 构建轨道和滑块；context 位于交互节点内，可读取按下和选中状态。
   @protected
   Widget buildIndicator(BuildContext context);
+
+  /// 在开关的交互节点上绘制平台反馈。
+  @protected
+  Widget buildFeedback(Div item) => item;
 
   /// 标签和滑块共用同一个焦点；只有滑块区域接收横向拖动。
   @protected
@@ -236,10 +250,12 @@ abstract class SwitchState extends ToggleState<Switch, bool> with FormModelValue
   @override
   Widget build(BuildContext context) {
     final active = !widget.disabled && !loading;
-    return buildToggle(
-      itemBuilder: widget.itemBuilder,
+    _style = buildDefaultStyle().merge(widget.style);
+    final item = Div(
       focusNode: widget.focusNode,
-      style: widget.style,
+      style: style,
+      selected: value,
+      event: widget.disabled ? null : _toggleEvent,
       disabled: widget.disabled,
       semantics: .new(
         container: true,
@@ -249,7 +265,8 @@ abstract class SwitchState extends ToggleState<Switch, bool> with FormModelValue
         enabled: active,
         onTap: active ? toggle : null,
       ),
-      builder: _buildIndicator,
+      child: Builder(builder: _buildIndicator),
     );
+    return widget.itemBuilder?.call(item) ?? buildFeedback(item);
   }
 }

@@ -1,4 +1,5 @@
 import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/event.dart' show EventConfig;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/foundation.dart' show FocusUtil;
 import 'package:core_widgets/style.dart';
@@ -6,7 +7,6 @@ import 'package:core_widgets/widgets.dart';
 import 'package:el_annotation/el_annotation.dart' show $absent, ElFieldGenerator, ElMergeModel, ElModelGenerator;
 
 import '../../app/index.dart' show Components, Tokens;
-import '../../foundation/toggle/toggle.dart';
 import '../form/index.dart' show FormModelValueMixin;
 
 part 'state.dart';

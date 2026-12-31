@@ -30,8 +30,8 @@ class CheckboxPage extends StatelessWidget {
                 child: Wrap(
                   spacing: 20,
                   children: [
-                    Builder(builder: _selectAll),
-                    for (final item in _items) Checkbox(label: item),
+                    const Checkbox.indeterminate(_items, label: '全选'),
+                    for (final item in _items) Checkbox(value: item, label: item),
                   ],
                 ),
               ),
@@ -41,17 +41,4 @@ class CheckboxPage extends StatelessWidget {
       ],
     ),
   );
-
-  /// 全选项依赖整组；普通项只订阅各自的选中和可用状态。
-  Widget _selectAll(BuildContext context) {
-    final group = CheckboxGroup.of(context);
-    final count = group.modelValue.length;
-    return Checkbox.toggle(
-      label: '全选',
-      grouped: true,
-      value: count == _items.length,
-      indeterminate: count > 0 && count < _items.length,
-      onChanged: (checked) => group.modelValue = checked ? _items : <String>[],
-    );
-  }
 }
