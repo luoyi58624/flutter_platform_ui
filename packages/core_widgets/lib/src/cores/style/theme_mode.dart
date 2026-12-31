@@ -19,9 +19,12 @@ class ThemeModeProvider extends StatelessWidget {
   /// 使用此主题的子树。
   final Widget child;
 
-  /// 当前主题是否为暗色
-  static bool isDark(BuildContext context) =>
-      (ThemeModeProvider.maybeOf(context)?.brightness ?? MediaQuery.platformBrightnessOf(context)) == .dark;
+  /// 优先读取主题作用域，再订阅平台明暗。环境缺失不能默认为亮色。
+  static bool isDark(BuildContext context) => (maybeOf(context)?.brightness ?? _platformBrightness(context)) == .dark;
+
+  static Brightness _platformBrightness(BuildContext context) =>
+      MediaQuery.maybePlatformBrightnessOf(context) ??
+      (throw FlutterError('读取明暗变体需要 ThemeModeProvider 或 MediaQuery。无 Widget 环境请使用 StyleEngin.resolveWith。'));
 
   /// 读取并订阅最近作用域补齐后的配置，没有作用域时返回 null。
   static ThemeModeData? maybeOf(BuildContext context) =>
@@ -68,7 +71,7 @@ class ThemeModeData {
     final inherited = ThemeModeProvider.maybeOf(context);
     if (inherited != null) return inherited.merge(this);
     return ThemeModeData(
-      brightness: brightness ?? MediaQuery.platformBrightnessOf(context),
+      brightness: brightness ?? ThemeModeProvider._platformBrightness(context),
       duration: duration ?? Duration.zero,
       curve: curve ?? Curves.linear,
     );

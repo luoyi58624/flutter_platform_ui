@@ -2,6 +2,8 @@
 
 盒模型、文本、样式、事件和语义的基础宿主。`Div`、`Text`、`Icon` 从 `package:core_widgets/cores.dart` 导入，`Event` 等事件声明从 `package:core_widgets/event.dart` 导入，`Style` 等样式声明从 `package:core_widgets/style.dart` 导入。
 
+**想单独算样式、接事件或渲染盒子？** 先看 [三个独立入口](../style/README.md)。普通 Div 如何把它们接在一起，见[组合层导读](style/README.md)。
+
 ## 公开入口与内部实现
 
 [模块入口](index.dart) 只写 `export … show`。它是本模块公开名称的唯一清单，直接转导到 [cores.dart](../../../cores.dart)。**不根据类名前缀判断是否公开**。新增声明或扩展不会自动成为包 API。
@@ -9,7 +11,7 @@
 从包入口导入时，`Animation`、`Border`、`BorderSide`、`BorderStyle`、`BoxShadow`、`LinearGradient`、`Semantics`、`TextPainter` 和 `Transform` 都是本模块的类型。需要 Flutter 同名类型时，请为 Flutter 库指定前缀，例如 `import 'package:flutter/painting.dart' as flutter;`。
 
 - [视图](div.dart) 声明 Widget，业务侧用 `Div.of(context)` 读取[样式上下文](style/context.dart)，不直接管理样式依赖。
-- [样式](../../styles/style/style.dart)、[主题](theme_mode.dart)、[断点](breakpoint.dart)、[事件引擎](event/README.md)、[焦点](focus/) 和 [语义](semantics/semantics.dart) 按职责组织。Div 负责挂接和事件；来源与键盘指示由[公共焦点模块](../../foundation/focus/focus.dart)维护。
+- [样式](../../styles/style/style.dart)、[主题](../style/theme_mode.dart)、[断点](../style/breakpoint.dart)、[事件引擎](event/README.md)、[焦点](focus/) 和 [语义](semantics/semantics.dart) 按职责组织。Div 负责挂接和事件；来源与键盘指示由[公共焦点模块](../../foundation/focus/focus.dart)维护。
 - 自绘组件通过 [DivRenderObserver](render/observer.dart) 观察样式和交互。需要读取渲染结果时使用 `RenderDiv.committedResolvedStyle`。
 - Element、布局参照、变量订阅、绘制控制器和测试探针属于实现细节。同库使用的实现以 `_` 开头；跨库协作直接导入定义文件，不通过公开入口转发。测试专用的渲染扩展只在测试中导入。
 
@@ -311,7 +313,7 @@ Div(
 
 ## 主题与断点作用域
 
-[theme_mode.dart](theme_mode.dart) · [breakpoint.dart](breakpoint.dart)
+[theme_mode.dart](../style/theme_mode.dart) · [breakpoint.dart](../style/breakpoint.dart)
 
 ```dart
 ThemeModeProvider(
@@ -355,7 +357,7 @@ ThemeModeProvider(
 
 ## 样式工具与解析结果
 
-组件需要的样式能力集中在 `Style` 的静态成员上：
+解析完整结果使用 [StyleEngin](../style/README.md)，而以下 `Style` 静态方法只回答局部问题：
 
 ```dart
 Style.hasFocusStyle(style);         // 样式或嵌套变体声明了 onFocus / onFocusVisible
@@ -365,7 +367,7 @@ Style.toTextStyle(style);           // 自身声明的文字字段转为 TextSty
 
 从 `RenderDiv.committedResolvedStyle` 读取 `ResolvedStyle`：
 
-- `textStyle` 是后代共享的 Flutter `TextStyle`，`textAlign` 单独继承。当前节点的文字装饰、背景和高级选项由 `effectiveTextStyle(textOptions)` 合入。
+- `textStyle` 是后代共享的 Flutter `TextStyle`，`textAlign` 单独继承。当前节点的文字装饰、背景和高级选项由 `effectiveTextStyle()` 合入。
 - `softWrap`、`textOverflow`、`maxLines`、`textDecorationLine` 和 `textBackgroundColor` 仅作用于当前节点。
 - `inheritedBox` 保存方向、光标、命中和图标设置，`inheritedVars` 保存有效变量，`box` 保存盒模型与装饰。长度字段使用 `Dimension`，可用 `resolve(available)` 折算为像素。
 
@@ -618,19 +620,20 @@ Div 并不是将多个 Flutter Widget 简单包装成一个便捷组件，而是
 
 ```mermaid
 flowchart TD
-    A[Div / DivElement] --> B[RenderDiv]
-    C[Style 声明] --> D[StyleSpec 稀疏编译]
-    D --> E[StyleResolver / CascadeTick]
+    A[Div / DivElement] --> B[绑定父级与环境]
+    B --> F
+    C[Style 声明] --> E[StyleEngin.evaluate]
+    D[StyleSpec 稀疏字段] --> E
+    T[EventEngin 可选] -->|按压| F
     F[交互、主题、断点、继承] --> E
     E --> G[目标样式 target]
-    G --> H[Transition Driver / Keyframe Runner]
-    G --> I[当前提交样式 committed]
+    G -->|有动画| H[关键帧与过渡采样]
+    G -->|无动画| I[RenderDiv._commitResolved]
     H --> I
+    N[手工 ResolvedStyle] -->|applyStyle| I
     I --> J[DamageRouter]
     J --> K[Layout / Paint / Semantics]
-    J --> L[InheritancePropagator]
-    B --> M[_PaintController / TextEngine / EventEngin]
-    I --> M
+    J --> L[InheritedDelta → SubtreeWalker]
 ```
 
 以上为职责关系示意，不等同于严格调用顺序或完整 Widget 树。`div.dart` 定义 `Div extends RenderObjectWidget`，`element/element.dart` 定义 `DivElement extends RenderObjectElement`，`render/div.dart` 定义 `RenderDiv extends RenderBox`。不同内容形态仍可能产生子 Widget、子 RenderObject 或语义辅助节点，并非所有 Div 用法都只有一个运行时节点。
@@ -639,21 +642,21 @@ flowchart TD
 
 ## 3. 样式声明与级联优化
 
-**源码：** `style/cascade/spec.dart`、`style/cascade/resolver.dart`、`style/cascade/tick.dart`、`style/internal/field_spec.dart`、`style/internal/bit_mask.dart`。
+**从哪里断点？** 独立计算直接看 [StyleEngin.evaluate](../style/engin.dart)。普通 Div 首挂看 [`_attachStyle`](render/binding.dart) → [`_reresolve`](render/timeline.dart) → 同一个 `evaluate`。只画结果时从 [`applyStyle`](render/div.dart) 开始，前面三步都不走。
 
 ### 3.1 稀疏样式编译与身份缓存
 
-首次解析时，`StyleSpec` 按字段表顺序把非空声明保存为 `(TransitionField, Object)` 列表，同时记录显式声明位图。级联、入场过渡和关键帧直接遍历这份列表，不必重新扫描整个字段表。
+[StyleEngin.evaluate](../style/engin.dart) 决定要不要建表。[StyleSpec._read](../style/spec.dart) 只把非空属性交给写入方。默认继承下首次解析 `Style(width: 48, height: 8)`，两项直接写进结果，不预建列表。需要逐字段覆盖、入场过渡或关键帧时，`declarations` 才将非空项保存为 `(TransitionField, Object)` 列表。继承剪枝或动画需要显式声明位图时再从列表推导一次。
 
-编译结果通过 `Expando<StyleSpec>` 按声明对象身份缓存，使用同一个 `const Style` 的节点可以共享。
+`Expando<StyleSpec>` 按声明对象身份缓存，使用同一个 `const Style` 的节点可以共享。默认继承输入下的纯静态声明，[还可以复用整份结果](../style/README.md#什么时候能复用整份结果)。缓存不持有宿主。
 
-**边界：** 首次遇到新身份样式仍要编译；值相等但身份不同的动态声明不会自动共享这份缓存。已解析字段组也不等同于稀疏声明本身，不能据此认定所有级联与差异比较都只扫描非空字段。
+**边界：** 首次遇到新身份样式仍要检查属性；值相等但身份不同的动态声明不会自动共享这份缓存。已解析字段组也不等同于稀疏声明本身，不能据此认定所有级联与差异比较都只扫描非空字段。
 
 ### 3.2 变体预扫描与状态门控
 
-`StyleSpec._scan()` 缓存嵌套变体、触发条件位图、过渡/动画声明存在性以及变体变量信息。状态变体按规则优先级和嵌套具体程度应用。
+`StyleVariants._scan()` 缓存嵌套变体、触发条件位图、过渡/动画声明存在性以及变体变量信息。状态变体按规则优先级和嵌套具体程度应用。
 
-`activeVariantsOf()` 在当前状态与变体状态位无交集时直接退出。`render/div.dart` 的状态更新路径也根据 `variantStatesMaskOf` 判断是否需要重新解析。
+`activeVariantsOf()` 在当前状态与变体状态位无交集时直接退出。[组合输入](render/binding.dart)和 [StyleEngin 实例](../style/engin.dart) 通过 `StyleVariants.matchesDiffer` 判断命中的分支是否真的改变。只有 `onSelected.onHover` 时，未选中先悬停不触发求值，之后选中才应用这条规则。
 
 因此，不声明 Hover 样式的节点并不会仅因为 Hover 状态变化就必然执行完整 cascade；没有动画、主题或断点相关声明的节点也不必承担相应的全部订阅工作。
 
@@ -667,7 +670,7 @@ flowchart TD
 
 ## 4. 结构共享与继承传播
 
-**源码：** `style/resolved/builder.dart`、`../../styles/style/resolved.dart`、`style/resolved/inherited_vars.dart`、`style/inheritance/propagator.dart`、`style/state/vars_dependents.dart`、`render/div.dart`。
+**源码：** `../style/builder.dart`、`../../styles/style/resolved.dart`、`../style/inherited_vars.dart`、`style/damage.dart`、`style/state/vars_dependents.dart`、`render/div.dart`。
 
 ### 4.1 不可变解析快照与懒写缓冲
 
@@ -677,19 +680,9 @@ flowchart TD
 
 ### 4.2 按字段截断继承传播
 
-`InheritancePropagator` 根据子节点显式声明字段计算实际需要传播的字段：
+[DamageRouter.route](style/damage.dart) 在一次提交中收齐可继承字段、变量变化和主题动画掩码。它把这次提交的元组交给 [SubtreeWalker.walkWithState](style/inheritance/subtree_walker.dart)，同一条继承边只访问一次。
 
-```dart
-final effectiveMask = FieldMask.andNot(
-  state.changedMask,
-  child.explicitlySetMask,
-);
-if (effectiveMask.isEmpty) return null;
-```
-
-如果父级改变 `color`，而某个子分支已显式指定 `color`，则这次变化在该分支可以被截断。 `_activeWalkMask` 还用于剥离外层遍历已承担的字段，避免嵌套传播重复处理。
-
-这不是无条件的整树广播。真正继承且依赖变化字段的后代仍需要更新；`reresolveFromInheritance()` 对命中的分支仍可能执行完整级联。
+子级 `reresolveFromInheritance()` **先**换上最新父快照，**再**剔除本地显式覆盖的字段。例如父红 → 蓝而子显式为绿，子无需为这次颜色更新重排，日后移除绿仍能恢复蓝。变量和未被遮挡的字段一起变化时最多完整求值一次。下一层只接收该子级实际提交的差异；回调产生的新提交和其他根互不屏蔽。
 
 ### 4.3 变量依赖按实际键追踪
 
@@ -701,7 +694,7 @@ if (effectiveMask.isEmpty) return null;
 
 ## 5. 动画运行时
 
-**源码：** `style/animation/driver.dart`、`style/animation/frame_clock.dart`、`style/animation/keyframe_runner.dart`、`style/cascade/tick.dart`、`render/div.dart`（`_onAnimTick`、`_commitResolved`）。
+**源码：** [`_onAnimTick` 与 `_commitSample`](render/timeline.dart)、[字段采样](style/cascade/tick.dart)、[提交](render/div.dart)、[过渡驱动](style/animation/driver.dart)、[帧时钟](style/animation/frame_clock.dart)、[关键帧](style/animation/keyframe_runner.dart)。
 
 ### 5.1 target / committed 双快照
 
@@ -735,7 +728,7 @@ changed = FieldMask.setBit(changed, entry.key.index);
 
 ## 6. 精细失效与布局优化
 
-**源码：** `style/damage.dart`、`style/internal/field_spec.dart`、`render/div.dart`、`render/layout_reference.dart`、`render/_intrinsics.dart`。
+**源码：** `style/damage.dart`、`../style/field_spec.dart`、`render/div.dart`、`render/layout_reference.dart`、`render/_intrinsics.dart`。
 
 `DamageRouter.route()` 根据变化字段位图选择失效路径，空变化直接返回：
 
@@ -769,7 +762,7 @@ if (FieldMask.and(changedMask, paintAffectingMask).isNotEmpty) {
 
 ### 7.1 OP 位图与零装饰直通
 
-`_PaintController.classifyPaintOps()` 将最终盒装饰转换为背景、圆角、边框、阴影、渐变、滤镜等绘制 OP 位。解析 Box 引用不变时复用分类结果。`RenderDiv.paint()` 对无装饰 Box 保存 `_zeroPaintOpsFor`，命中后直接绘制内容，无需创建 `_PaintController`。
+`_PaintController.classifyPaintOps()` 将最终盒装饰转换为背景、圆角、边框、阴影、渐变、滤镜等绘制 OP 位。解析 Box 引用不变时复用分类结果。`RenderDiv.paint()` 对无装饰和纯矩形底色保存 `_directPaintFor`。这两种形态直接画底色（若有）和内容，无需创建 `_PaintController`。已有控制器在换装时仍负责清理图片和图层。
 
 ### 7.2 纯色矩形快速路径
 
@@ -802,7 +795,7 @@ if (bits == _opBg) {
 
 | 对象或资源 | 分配或登记时机 |
 | --- | --- |
-| `_PaintController` | 有实际盒装饰绘制需求 |
+| `_PaintController` | 复杂装饰或物理像素换算；普通纯色矩形不需要 |
 | TextEngine / 文本协作体 | 需要内部文本或图标等内容处理 |
 | EventEngin | 存在相应事件或状态需求 |
 | StyleAnimationDriver | 通过过渡需求门控 |
@@ -843,15 +836,16 @@ renderDiv.content?.tryUpdatePayload(value) ?? false
 
 ## 10. 性能观测能力
 
-**源码：** `style/internal/benchmark_probe.dart`。
+**源码：** [BenchmarkProbe](../../foundation/benchmark_probe.dart)。
 
-当前共有 26 项计数，覆盖 cascade、Builder、布局、继承、各类按需实例化、焦点监听、事件路径及文本排版。核心探针的增量调用采用断言路径，适合在启用断言的测试环境中检查结构性不变量。
+计数覆盖样式求值、结果构建、布局、继承、各类按需实例化、焦点监听、事件路径及文本排版。核心探针的增量调用采用断言路径，适合在启用断言的测试环境中检查结构性不变量。
 
 代表性指标：
 
 | 指标 | 用途 |
 | --- | --- |
-| `cascadeTickCount` | 统计完整 cascade 次数 |
+| `cascadeTickCount` | 进入目标求值的次数，含命中缓存 |
+| `declarationListCount` | 真正分配字段表的次数，直接读静态计数，不在 `snapshot()` 中 |
 | `builderBuildCount` | 统计解析快照构建次数 |
 | `performLayoutCount` | 统计 RenderDiv 布局次数 |
 | `propagateCount` | 统计继承传播入口次数 |

@@ -1,6 +1,6 @@
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/src/cores/div/style/internal/benchmark_probe.dart';
+import 'package:core_widgets/src/foundation/benchmark_probe.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';

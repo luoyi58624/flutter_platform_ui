@@ -7,7 +7,13 @@ import '../../../../../flutter_widgets.dart' show TickerModeData;
 @internal
 final class AnimationClock {
   /// 创建时钟，回调接收两次 tick 之间的增量。
-  AnimationClock(this.onTick, {this._tickerMode = TickerModeData.fallback});
+  AnimationClock(this.onTick, {this.onActivity, this._tickerMode = TickerModeData.fallback});
+
+  /// 首次开始与最后停止时通知宿主，只有活动时钟需要 TickerMode。
+  final void Function()? onActivity;
+
+  bool get active => _active;
+  bool _active = false;
 
   /// 每帧增量回调。
   final void Function(Duration delta) onTick;
@@ -26,10 +32,13 @@ final class AnimationClock {
 
   /// 开始或继续播放，重新启动时清除上一轮的时间基准。
   void start() {
+    if (_active) return;
+    _active = true;
+    // 第一次调度前先取得当前静音和强制帧策略。
+    onActivity?.call();
     final ticker = _ticker ??= (Ticker(_tick)
       ..forceFrames = _tickerMode.forceFrames
       ..muted = !_tickerMode.enabled);
-    if (ticker.isActive) return;
     _lastElapsed = Duration.zero;
     ticker.start();
   }
@@ -41,10 +50,16 @@ final class AnimationClock {
   }
 
   /// 停止计时，保留可复用的 Ticker。
-  void stop() => _ticker?.stop();
+  void stop() {
+    if (!_active) return;
+    _active = false;
+    _ticker?.stop();
+    onActivity?.call();
+  }
 
   /// 释放 Ticker。
   void dispose() {
+    _active = false;
     _ticker?.dispose();
     _ticker = null;
   }

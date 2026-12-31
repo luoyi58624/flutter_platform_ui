@@ -2,8 +2,9 @@
 /// 此入口随内部实现变化，不由任何组件库转导。
 library;
 
-export 'package:core_widgets/src/cores/div/style/internal/benchmark_probe.dart' show BenchmarkProbe;
-export 'package:core_widgets/src/cores/div/style/state/state.dart' show DivState;
+export 'package:core_widgets/src/foundation/benchmark_probe.dart' show BenchmarkProbe;
+export 'package:core_widgets/src/cores/style/bit_mask.dart' show FieldMask;
+export 'package:core_widgets/src/styles/style/style.dart' show DivState;
 export 'package:core_widgets/src/cores/div/text/engine.dart' show TextEngine, TextStyleAdapter;
 export 'package:core_widgets/src/cores/editable/document/edit_buffer.dart' show EditBuffer;
 export 'package:core_widgets/src/cores/editable/document/flat_document.dart' show FlatDocument;
@@ -51,3 +52,4 @@ export 'package:core_widgets/src/cores/selection/core/host.dart'
 export 'package:core_widgets/src/cores/selection/core/magnifier_motion.dart' show SelectionMagnifierMotion;
 export 'package:core_widgets/src/cores/selection/core/session.dart' show SelectionSession;
 export 'package:core_widgets/src/cores/selection/docs/index.dart' show RenderSelectionView;
+export 'package:core_widgets/src/widgets/base.dart' show EmptyWidget;

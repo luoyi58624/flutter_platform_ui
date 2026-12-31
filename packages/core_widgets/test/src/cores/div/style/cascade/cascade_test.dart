@@ -1,7 +1,6 @@
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/src/cores/div/style/cascade/spec.dart';
-import 'package:core_widgets/src/cores/div/style/internal/bit_mask.dart';
-import 'package:core_widgets/src/cores/div/style/resolved/builder.dart';
+import 'package:core_widgets/src/cores/style/bit_mask.dart';
+import 'package:core_widgets/src/cores/style/builder.dart';
 import 'package:core_widgets/style.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/painting.dart' show TextStyle;
@@ -1838,9 +1837,9 @@ void main() {
   group('基础解析', () {
     final emptyState = 0;
 
-    group('StyleResolver.resolve 基础', () {
+    group('StyleEngin.evaluate 基础', () {
       test('null style + null parent → initial', () {
-        final r = StyleResolver.resolve(style: null, parent: null, state: emptyState);
+        final r = StyleEngin.evaluate(style: null, parent: null, state: emptyState);
         expect(r.textStyle.color, ResolvedStyle.initialTextStyle.color);
         expect(r.textStyle.fontSize, ResolvedStyle.initialTextStyle.fontSize);
         expect(r.box.width, isNull);
@@ -1848,7 +1847,7 @@ void main() {
       });
 
       test('全 group 字段写入', () {
-        final r = StyleResolver.resolve(
+        final r = StyleEngin.evaluate(
           style: const Style(
             color: Color(0xFFFF0000),
             fontSize: 16,
@@ -1867,17 +1866,17 @@ void main() {
       });
 
       test('Adjuster: 负 width → null', () {
-        final r = StyleResolver.resolve(style: const Style(width: -10), parent: null, state: emptyState);
+        final r = StyleEngin.evaluate(style: const .new(width: -10), parent: null, state: emptyState);
         expect(r.box.width, isNull, reason: '负值应被 adjuster clamp 成 null');
       });
 
       test('Adjuster: maxLines = 0 → null', () {
-        final r = StyleResolver.resolve(style: const Style(maxLines: 0), parent: null, state: emptyState);
+        final r = StyleEngin.evaluate(style: const .new(maxLines: 0), parent: null, state: emptyState);
         expect(r.maxLines, isNull);
       });
 
       test('Adjuster: 负 lineHeight → null', () {
-        final r = StyleResolver.resolve(style: const Style(lineHeight: -1.0), parent: null, state: emptyState);
+        final r = StyleEngin.evaluate(style: const .new(lineHeight: -1.0), parent: null, state: emptyState);
         expect(r.textStyle.height, isNull);
       });
     });
@@ -1893,7 +1892,7 @@ void main() {
           inheritedBox: InheritedBox(direction: TextDirection.ltr),
           box: ResolvedBox(),
         );
-        final r = StyleResolver.resolve(
+        final r = StyleEngin.evaluate(
           style: const Style(width: 100, height: 50, bgColor: Color(0xFFFFFFFF)),
           parent: parent,
           state: emptyState,
@@ -1911,7 +1910,7 @@ void main() {
           inheritedBox: InheritedBox(direction: TextDirection.ltr),
           box: ResolvedBox(),
         );
-        final r = StyleResolver.resolve(
+        final r = StyleEngin.evaluate(
           style: const Style(color: Color(0xFF00FF00)),
           parent: parent,
           state: emptyState,
@@ -1928,7 +1927,7 @@ void main() {
           inheritedBox: InheritedBox(direction: TextDirection.ltr),
           box: ResolvedBox(),
         );
-        final r = StyleResolver.resolve(
+        final r = StyleEngin.evaluate(
           style: const Style(cursor: SystemMouseCursors.click),
           parent: parent,
           state: emptyState,
@@ -1946,7 +1945,7 @@ void main() {
           box: ResolvedBox(),
         );
         // 状态未激活：identical 保持
-        final r1 = StyleResolver.resolve(
+        final r1 = StyleEngin.evaluate(
           style: const Style(onHover: Style(color: Color(0xFF00FF00))),
           parent: parent,
           state: emptyState,
@@ -1955,7 +1954,7 @@ void main() {
 
         // 激活 hover：写入新 color，identical 断
         final hoverState = (1 << DivState.hovered.index);
-        final r2 = StyleResolver.resolve(
+        final r2 = StyleEngin.evaluate(
           style: const Style(onHover: Style(color: Color(0xFF00FF00))),
           parent: parent,
           state: hoverState,
@@ -1970,7 +1969,7 @@ void main() {
           inheritedBox: InheritedBox(),
           box: ResolvedBox(),
         );
-        final r = StyleResolver.resolve(
+        final r = StyleEngin.evaluate(
           style: const Style(color: Color(0xFFFF0000)),
           parent: parent,
           state: emptyState,
@@ -1988,7 +1987,7 @@ void main() {
           inheritedBox: InheritedBox.initial,
           box: ResolvedBox.initial,
         );
-        final r = StyleResolver.resolve(
+        final r = StyleEngin.evaluate(
           style: const Style(color: Color(0xFF00FF00)),
           parent: parent,
           state: 0,
@@ -1998,7 +1997,7 @@ void main() {
 
       test('selfVariant (hover) 覆盖 base', () {
         final state = (1 << DivState.hovered.index);
-        final r = StyleResolver.resolve(
+        final r = StyleEngin.evaluate(
           style: const Style(
             color: Color(0xFF000000),
             onHover: Style(color: Color(0xFFFF0000)),
@@ -2010,7 +2009,7 @@ void main() {
       });
 
       test('selfVariant 未激活时不生效', () {
-        final r = StyleResolver.resolve(
+        final r = StyleEngin.evaluate(
           style: const Style(
             color: Color(0xFF000000),
             onHover: Style(color: Color(0xFFFF0000)),
@@ -2023,7 +2022,7 @@ void main() {
 
       test('disabled 优先级最高（在 selfVariants 内排最后）', () {
         final state = ((1 << DivState.hovered.index) | (1 << DivState.disabled.index));
-        final r = StyleResolver.resolve(
+        final r = StyleEngin.evaluate(
           style: const Style(
             color: Color(0xFF000000),
             onHover: Style(color: Color(0xFFFF0000)),
@@ -2041,7 +2040,7 @@ void main() {
 
       test('多 selfVariant 同字段时按 DivState 顺序，后者胜', () {
         final state = ((1 << DivState.hovered.index) | (1 << DivState.focused.index));
-        final r = StyleResolver.resolve(
+        final r = StyleEngin.evaluate(
           style: const Style(
             color: Color(0xFF000000),
             onHover: Style(color: Color(0xFFFF0000)),
@@ -2063,7 +2062,7 @@ void main() {
     }
 
     ResolvedStyle applyAndBuild({Style? style, ResolvedStyle? parent, int? state}) {
-      return StyleResolver.resolve(style: style, parent: parent, state: state ?? 0);
+      return StyleEngin.evaluate(style: style, parent: parent, state: state ?? 0);
     }
 
     group('五类 origin 末态语义', () {
@@ -2107,13 +2106,26 @@ void main() {
         expect(on.textStyle.color, const Color(0xFFFF0000));
       });
 
+      test('首提交显式区分无旧值和默认值，后续增删字段均能产生相同差异', () {
+        const value = ResolvedStyle(
+          box: .new(width: .pixels(24), bgColor: .new(0xff112233)),
+        );
+        expect(CascadeTick.diff(null, value, hasConsumers: false).isEmpty, isTrue);
+        final add = CascadeTick.diff(.initial, value, hasConsumers: false);
+        expect(add.fields, unorderedEquals([TransitionField.width, TransitionField.bgColor]));
+        expect(CascadeTick.diff(value, .initial, hasConsumers: false), add);
+        expect(CascadeTick.diff(value, value.copyWith()).isEmpty, isTrue);
+      });
+
       test('transition 采样只写 committed，target 始终保留声明值', () {
         const red = Color(0xFFFF0000), blue = Color(0xFF0000FF);
         final driver = StyleAnimationDriver(onTick: () {});
         addTearDown(driver.dispose);
+        const declaration = Style(color: red, transition: [.all(.new(milliseconds: 100), Curves.linear)]);
+        final target = applyAndBuild(style: declaration);
         final result = CascadeTick.tick(
-          style: const Style(color: red, transition: [Transition.all(Duration(milliseconds: 100), Curves.linear)]),
-          parent: null,
+          style: declaration,
+          newTarget: target,
           oldCommitted: applyAndBuild(style: const Style(color: blue)),
           state: 0,
           driver: driver,
@@ -2125,7 +2137,7 @@ void main() {
         );
         expect(sampled.textStyle.color, PremulColor.lerp(blue, red, 0.5));
         expect(FieldMask.has(changed, TransitionField.color.index), isTrue);
-        expect(result.newTarget.textStyle.color, red);
+        expect(target.textStyle.color, red);
         expect(result.newCommitted.textStyle.color, blue);
       });
     });
@@ -2133,7 +2145,7 @@ void main() {
     group('四种 origin 优先级序（端到端）', () {
       test('inherited fall-back：所有 origin 都未声明 color → 走 parent identity', () {
         final parent = parentWithColor(const Color(0xFF040404));
-        final resolved = StyleResolver.resolve(style: const Style(), parent: parent, state: 0);
+        final resolved = StyleEngin.evaluate(style: const .new(), parent: parent, state: 0);
         expect(resolved.textStyle.color, const Color(0xFF040404));
         expect(identical(resolved.textStyle, parent.textStyle), isTrue);
       });
@@ -2151,9 +2163,9 @@ void main() {
   });
 
   group('显式继承字段', () {
-    group('StyleResolver.explicitInheritedMask', () {
+    group('StyleSpec.explicitInheritedMask', () {
       test('null style → 空集', () {
-        expect(StyleResolver.explicitInheritedMask(null).fields.toSet(), isEmpty);
+        expect(StyleSpec.explicitInheritedMask(null).fields.toSet(), isEmpty);
       });
 
       test('只含 isInherited 字段（非继承字段被过滤）', () {
@@ -2167,9 +2179,9 @@ void main() {
           softWrap: false, // 同上
           color: Color(0xFFFF0000), // 唯一继承字段
         );
-        final result = StyleResolver.explicitInheritedMask(style).fields.toSet();
+        final result = StyleSpec.explicitInheritedMask(style).fields.toSet();
         expect(result, <TransitionField>{TransitionField.color});
-        expect(result.difference(FieldSpecs.inheritedFields), isEmpty, reason: '派生结果必须是 inheritedFields 子集');
+        expect(result.difference(inheritedFieldsMask.fields.toSet()), isEmpty, reason: '派生结果必须是 inheritedFields 子集');
       });
 
       test('设置全部继承字段 → 派生 == inheritedFields（同步护栏）', () {
@@ -2202,13 +2214,13 @@ void main() {
           fontFeatureSettings: <FontFeature>[const FontFeature.enable('smcp')],
           fontVariationSettings: const <FontVariation>[FontVariation('wght', 700)],
         );
-        final result = StyleResolver.explicitInheritedMask(style).fields.toSet();
+        final result = StyleSpec.explicitInheritedMask(style).fields.toSet();
         expect(
           result.length,
-          FieldSpecs.inheritedFields.length,
+          inheritedFieldsMask.fields.length,
           reason: '新增继承字段后须在此处可见：若 emitStyleFields 漏 emit 或 isInherited 标错，长度不符',
         );
-        expect(result.containsAll(FieldSpecs.inheritedFields), isTrue);
+        expect(result.containsAll(inheritedFieldsMask.fields), isTrue);
       });
 
       test('回归：曾被手写清单漏掉的继承字段都被收进', () {
@@ -2225,7 +2237,7 @@ void main() {
           fontVariationSettings: const <FontVariation>[FontVariation('wght', 700)],
         );
         expect(
-          StyleResolver.explicitInheritedMask(style).fields.toSet(),
+          StyleSpec.explicitInheritedMask(style).fields.toSet(),
           containsAll(<TransitionField>{
             TransitionField.fontFamilyFallback,
             TransitionField.fontFeatureSettings,
@@ -2689,7 +2701,7 @@ void main() {
     int stateOf(List<DivState> active) => active.fold(0, (bits, state) => bits | (1 << state.index));
 
     ResolvedStyle resolve(Style? style, {int? state, ResolvedStyle? parent}) {
-      return StyleResolver.resolve(style: style, parent: parent, state: state ?? 0);
+      return StyleEngin.evaluate(style: style, parent: parent, state: state ?? 0);
     }
 
     group('AND 链语义', () {
@@ -2846,9 +2858,9 @@ void main() {
       test('单层变体仅在状态命中时进入级联', () {
         const s = Style(onHover: Style(bgColor: Color(0xFF111111)));
         // mask 至少包含 hover 位（顶层声明）
-        expect(StyleSpec.variantStatesMaskOf(s) & (1 << DivState.hovered.index), isNot(0));
-        expect(StyleSpec.activeVariantsOf(s, 0), isEmpty);
-        expect(StyleSpec.activeVariantsOf(s, stateOf([DivState.hovered])), [same(s.onHover)]);
+        expect(StyleVariants.variantStatesMaskOf(s) & (1 << DivState.hovered.index), isNot(0));
+        expect(StyleVariants.activeVariantsOf(s, 0), isEmpty);
+        expect(StyleVariants.activeVariantsOf(s, stateOf([DivState.hovered])), [same(s.onHover)]);
       });
 
       test('嵌套条件必须全部命中，mask 涵盖各层状态', () {
@@ -2857,12 +2869,12 @@ void main() {
             onHover: Style(onTap: Style(bgColor: Color(0xFF222222))),
           ),
         );
-        final m = StyleSpec.variantStatesMaskOf(s);
+        final m = StyleVariants.variantStatesMaskOf(s);
         expect(m & (1 << DivState.dark.index), isNot(0));
         expect(m & (1 << DivState.hovered.index), isNot(0));
         expect(m & (1 << DivState.pressed.index), isNot(0));
-        expect(StyleSpec.activeVariantsOf(s, stateOf([DivState.hovered, DivState.pressed])), isEmpty);
-        expect(StyleSpec.activeVariantsOf(s, m), [
+        expect(StyleVariants.activeVariantsOf(s, stateOf([DivState.hovered, DivState.pressed])), isEmpty);
+        expect(StyleVariants.activeVariantsOf(s, m), [
           same(s.onDark),
           same(s.onDark!.onHover),
           same(s.onDark!.onHover!.onTap),
@@ -2870,9 +2882,9 @@ void main() {
       });
 
       test('null style 判据平稳返回', () {
-        expect(StyleSpec.variantStatesMaskOf(null), 0);
-        expect(StyleSpec.mayDeclareTransitionsOf(null), isFalse);
-        expect(StyleSpec.mayDeclareAnimationsOf(null), isFalse);
+        expect(StyleVariants.variantStatesMaskOf(null), 0);
+        expect(StyleVariants.mayDeclareTransitionsOf(null), isFalse);
+        expect(StyleVariants.mayDeclareAnimationsOf(null), isFalse);
       });
 
       test('按组合深度保持优先级，共享声明经不同路径出现时不去重', () {
@@ -2886,7 +2898,7 @@ void main() {
         final tap = Style(onHover: tapHover, onDark: tapDark);
         final dark = Style(onHover: hoverTap);
         final style = Style(onHover: hover, onTap: tap, onDark: dark);
-        final active = StyleSpec.activeVariantsOf(
+        final active = StyleVariants.activeVariantsOf(
           style,
           stateOf([DivState.hovered, DivState.pressed, DivState.dark, DivState.disabled]),
         );
@@ -2987,10 +2999,10 @@ void main() {
     int stateOf(List<DivState> active) => active.fold(0, (bits, state) => bits | (1 << state.index));
 
     ResolvedStyle resolve(Style? style, {int? state}) {
-      return StyleResolver.resolve(style: style, parent: null, state: state ?? 0);
+      return StyleEngin.evaluate(style: style, parent: null, state: state ?? 0);
     }
 
-    group('StyleResolver 响应式变体 emit', () {
+    group('StyleEngin 响应式变体 emit', () {
       const bg = Color(0xFF000000);
       const bgSm = Color(0xFF00FF00);
       const bgMd = Color(0xFF0000FF);
@@ -3144,6 +3156,20 @@ void main() {
 
   group('声明掩码', () {
     group('StyleSpec.declaredMask', () {
+      test('按字段索引编译，低段第 29 位和高段第 0 位可同时置位', () {
+        const style = Style(heightFactor: .75, bgColor: .new(0xff112233), onHover: .new(width: 100));
+        final spec = StyleSpec.of(style);
+        final result = StyleEngin.evaluate(style: style, parent: null, state: 0);
+        expect(result.box.heightFactor, .75);
+        expect(result.box.bgColor, const Color(0xff112233));
+        expect(spec.declarations.map((entry) => entry.$1), <TransitionField>[.heightFactor, .bgColor]);
+        final mask = spec.declaredMask;
+        expect((mask.low, mask.high), (1 << 29, 1));
+        expect(mask.fields, <TransitionField>[.heightFactor, .bgColor]);
+        expect(StyleSpec.of(style).declaredMask, same(mask));
+        expect(StyleSpec.explicitInheritedMask(style).isEmpty, isTrue);
+      });
+
       test('empty Style → mask == 0', () {
         expect(StyleSpec.of(Style()).declaredMask, FieldMask.empty);
       });
@@ -3242,7 +3268,7 @@ void main() {
       required List<DivState> activeStates,
       List<DivState>? oldActiveStates,
     }) {
-      final oldCommitted = StyleResolver.resolve(
+      final oldCommitted = StyleEngin.evaluate(
         style: style,
         parent: null,
         state: stateWith(oldActiveStates ?? const []),
@@ -3250,7 +3276,7 @@ void main() {
       final driver = StyleAnimationDriver(onTick: () {});
       final result = CascadeTick.tick(
         style: style,
-        parent: null,
+        newTarget: StyleEngin.evaluate(style: style, parent: null, state: stateWith(activeStates)),
         oldCommitted: oldCommitted,
         state: stateWith(activeStates),
 

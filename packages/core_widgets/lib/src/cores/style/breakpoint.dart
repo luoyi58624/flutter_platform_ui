@@ -54,7 +54,11 @@ class BreakpointProvider extends StatelessWidget {
     if (mask == 0) return 0;
     final element = context.getElementForInheritedWidgetOfExactType<_BreakpointScope>();
     if (element == null) {
-      return const BreakpointData().match(MediaQuery.sizeOf(context).width) & mask;
+      final size = MediaQuery.maybeSizeOf(context);
+      if (size == null) {
+        throw FlutterError('读取断点变体需要 BreakpointProvider 或 MediaQuery。无 Widget 环境请使用 StyleEngin.resolveWith。');
+      }
+      return const BreakpointData().match(size.width) & mask;
     }
     context.dependOnInheritedElement(element, aspect: mask);
     return (element.widget as _BreakpointScope).bits & mask;

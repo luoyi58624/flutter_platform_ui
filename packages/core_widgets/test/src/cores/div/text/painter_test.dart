@@ -1,5 +1,5 @@
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/src/cores/div/style/internal/benchmark_probe.dart';
+import 'package:core_widgets/src/foundation/benchmark_probe.dart';
 import 'package:flutter/painting.dart' as flutter show TextPainter, TextStyle;
 import 'package:flutter_test/flutter_test.dart';
 

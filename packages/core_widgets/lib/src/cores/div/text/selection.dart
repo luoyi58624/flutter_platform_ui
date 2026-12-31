@@ -22,8 +22,8 @@ final class _TextSelectionAdapter extends SelectionContent {
     return _participant ??= BoundSelectionParticipant(
       box: host,
       contentOf: () => this,
-      styleOf: () => host.style,
-      participatesOf: () => _engine.rawChild != null && host.style?.userSelect != UserSelect.none,
+      userSelectOf: () => host.committedResolvedStyle.userSelect,
+      participatesOf: () => _engine.rawChild != null && host.committedResolvedStyle.userSelect != UserSelect.none,
       lastHitCursorOf: () => _showsSelectableTextCursor && _engine._lastHitIncludedTextContent,
       textDirectionOf: () => _engine._direction(host.committedResolvedStyle),
       fallbackWidthOf: () => host.boxSize.width,
@@ -369,7 +369,7 @@ final class _TextSelectionAdapter extends SelectionContent {
 
   bool get _showsSelectableTextCursor =>
       (_participant?.hasEnabledSelectionRoot ?? false) &&
-      _engine._host!.style?.userSelect != UserSelect.none &&
+      _engine._host!.committedResolvedStyle.userSelect != UserSelect.none &&
       selectionTextLength > 0;
 
   OnSelectionPaint _resolveSelectionPaint() => _engine._host?.resolveSelectionPaint() ?? OnSelectionPaint.empty;

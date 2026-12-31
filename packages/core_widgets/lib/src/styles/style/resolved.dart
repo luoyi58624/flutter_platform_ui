@@ -4,7 +4,7 @@ import 'package:flutter/painting.dart' hide Border;
 import 'package:flutter/rendering.dart' show CustomClipper;
 import 'package:flutter/services.dart' show MouseCursor;
 
-import '../../cores/div/style/resolved/inherited_vars.dart';
+import '../../cores/style/inherited_vars.dart';
 import 'dimension.dart';
 import 'style.dart';
 
@@ -12,12 +12,22 @@ part 'inherited.dart';
 part 'resolved_box.dart';
 part 'resolved.g.dart';
 
+/// 本地输入只有一个可空槽。调用方通过 [ResolvedStyle] 上的同名 getter 读取。
+typedef LocalStyleValues = ({
+  StyleOptions? options,
+  TextOptions? textOptions,
+  UserSelect? userSelect,
+  Color? selectionColor,
+  Color? selectionBackgroundColor,
+});
+
 /// 当前节点的级联结果。可继承的 [textStyle] 与段落对齐独立于本地排版和装饰。
 @ElModelGenerator.copy(merge: false)
 @immutable
 class ResolvedStyle with _$ResolvedStyle {
   const ResolvedStyle({
     this.textStyle = initialTextStyle,
+    this.local,
     this.textAlign,
     this.softWrap,
     this.textOverflow,
@@ -42,6 +52,48 @@ class ResolvedStyle with _$ResolvedStyle {
 
   /// 子节点未覆盖文字属性时，直接共享父级的 Flutter 样式。
   final TextStyle textStyle;
+
+  /// 仅作用在当前节点的值。更新时由 copyWith 一起替换，传 null 清除。
+  final LocalStyleValues? local;
+
+  /// 构造当前节点的局部配置。普通盒子不分配配置对象。
+  static LocalStyleValues? localValues({
+    StyleOptions? options,
+    TextOptions? textOptions,
+    UserSelect? userSelect,
+    Color? selectionColor,
+    Color? selectionBackgroundColor,
+  }) {
+    if (options == null &&
+        textOptions == null &&
+        userSelect == null &&
+        selectionColor == null &&
+        selectionBackgroundColor == null) {
+      return null;
+    }
+    return (
+      options: options,
+      textOptions: textOptions,
+      userSelect: userSelect,
+      selectionColor: selectionColor,
+      selectionBackgroundColor: selectionBackgroundColor,
+    );
+  }
+
+  /// 本节点绘制选项，不向子节点传递。
+  StyleOptions? get options => local?.options;
+
+  /// 本段文字的高级排版选项。
+  TextOptions? get textOptions => local?.textOptions;
+
+  /// 本节点对文字选择的声明，未指定时由选择宿主沿实际边界查找。
+  UserSelect? get userSelect => local?.userSelect;
+
+  /// 本节点激活的选区文字色，与正文色和组件选中态无关。
+  Color? get selectionColor => local?.selectionColor;
+
+  /// 本节点激活的选区背景色。两种颜色独立回退，不在解析时展开祖先。
+  Color? get selectionBackgroundColor => local?.selectionBackgroundColor;
 
   /// 继承自父级的段落对齐方式，未声明时按文字方向从行首排起。
   final TextAlign? textAlign;
@@ -75,6 +127,7 @@ class ResolvedStyle with _$ResolvedStyle {
 
   /// 仅在本地覆盖文字装饰或基线时派生样式，绘制和构建阶段共用此规则。
   TextStyle effectiveTextStyle([TextOptions? options]) {
+    options ??= textOptions;
     if (textDecorationLine == null &&
         textBackgroundColor == null &&
         options?.leadingDistribution == null &&
@@ -91,8 +144,8 @@ class ResolvedStyle with _$ResolvedStyle {
 
   /// 仅可继承字段变化时才通知后代。
   bool inheritedValuesDiffer(ResolvedStyle other) =>
-      !identical(textStyle, other.textStyle) ||
+      textStyle != other.textStyle ||
       textAlign != other.textAlign ||
-      !identical(inheritedBox, other.inheritedBox) ||
-      !identical(inheritedVars, other.inheritedVars);
+      inheritedBox != other.inheritedBox ||
+      inheritedVars != other.inheritedVars;
 }

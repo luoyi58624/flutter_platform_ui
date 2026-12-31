@@ -2,19 +2,29 @@ import 'package:flutter/painting.dart' hide Border;
 import 'package:flutter/rendering.dart' show CustomClipper;
 import 'package:flutter/services.dart' show MouseCursor;
 
-import '../../../../styles/style/dimension.dart';
-import '../../../../styles/style/resolved.dart';
-import '../../../../styles/style/style.dart';
-import '../internal/benchmark_probe.dart';
+import '../../styles/style/dimension.dart';
+import '../../styles/style/resolved.dart';
+import '../../styles/style/style.dart';
+import '../../foundation/benchmark_probe.dart';
 import 'inherited_vars.dart';
 
 /// 合并样式声明或动画采样值。继承字段默认借用父级，局部字段从空值开始。
 class ResolvedStyleBuilder {
-  ResolvedStyleBuilder.fromParent(ResolvedStyle? parent)
+  /// 和 [ResolvedStyleBuilder.fromParent] 的继承入口保持一致。
+  /// 只接受四组默认引用，不把“等值但属于其他树”的对象写进声明缓存。
+  static bool inheritsDefaults(ResolvedStyle? parent) =>
+      parent == null ||
+      (identical(parent.textStyle, ResolvedStyle.initialTextStyle) &&
+          parent.textAlign == null &&
+          identical(parent.inheritedBox, InheritedBox.initial) &&
+          identical(parent.inheritedVars, InheritedVars.empty));
+
+  /// [localBox] 只来自当前节点自己的静态声明，不从父快照复制。
+  ResolvedStyleBuilder.fromParent(ResolvedStyle? parent, {this.local, ResolvedBox? localBox})
     : _textStyle = parent?.textStyle ?? ResolvedStyle.initialTextStyle,
       textAlign = parent?.textAlign,
       _inheritedBox = parent?.inheritedBox ?? InheritedBox.initial,
-      _baseBox = ResolvedBox.initial,
+      _baseBox = localBox ?? ResolvedBox.initial,
       _inheritedVars = parent?.inheritedVars ?? InheritedVars.empty;
 
   /// 创建空白根。
@@ -23,6 +33,7 @@ class ResolvedStyleBuilder {
   /// 更新已有快照时保留本地排版和装饰，包括动画帧未写入的字段。
   ResolvedStyleBuilder.fromExisting(ResolvedStyle existing)
     : _textStyle = existing.textStyle,
+      local = existing.local,
       textAlign = existing.textAlign,
       softWrap = existing.softWrap,
       textOverflow = existing.textOverflow,
@@ -34,6 +45,9 @@ class ResolvedStyleBuilder {
       _inheritedVars = existing.inheritedVars;
 
   final TextStyle _textStyle;
+
+  /// 动画和变量补丁保留本节点配置；继承时只带入新的本地值。
+  final LocalStyleValues? local;
   // 对齐可继承；其余五项仅在更新已有快照时带入。
   TextAlign? textAlign;
   bool? softWrap;
@@ -67,12 +81,10 @@ class ResolvedStyleBuilder {
 
   /// 产出不可变快照。
   ResolvedStyle build() {
-    assert(() {
-      BenchmarkProbe.builderBuildCount++;
-      return true;
-    }());
+    assert(++BenchmarkProbe.builderBuildCount > 0);
     return ResolvedStyle(
       textStyle: _textBuffer?.build() ?? _textStyle,
+      local: local,
       textAlign: textAlign,
       softWrap: softWrap,
       textOverflow: textOverflow,

@@ -15,10 +15,10 @@ import '../div.dart' show Div;
 import '../element/content_binding.dart';
 import '../render/content_sizes.dart';
 import '../render/div.dart' show RenderDiv, RenderDivStateAccess;
-import '../style/internal/benchmark_probe.dart';
-import '../style/internal/bit_mask.dart';
+import '../../../foundation/benchmark_probe.dart';
+import '../../style/bit_mask.dart';
 import '../style/internal/content.dart';
-import '../style/internal/field_spec.dart';
+import '../../style/field_spec.dart';
 import '../../../styles/style/resolved.dart';
 import '../../../styles/style/style.dart';
 import 'binding.dart';
@@ -105,6 +105,7 @@ class TextContent {
       child: widget,
     ),
     Iterable items => TextSpan(children: inlineChildren(items)),
+    RenderObject _ => throw FlutterError('不能将 RenderObject 用作文本混排载荷。'),
     _ => TextSpan(text: item?.toString() ?? ''),
   };
 
@@ -126,8 +127,10 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
   /// 只为自绘载荷创建文本内核，Widget 子树始终交给 Element。
   static TextEngine? create(RenderDiv host, Object? payload) {
     if (payload == null) return null;
-    assert(host.ownerNode != null || payload is! Widget, 'RenderDiv 无 Element，不能直接接收 Widget 内容。');
-    if (payload is Widget) return null;
+    if (payload is Widget) {
+      if (host.ownerNode == null) throw FlutterError('RenderDiv 无 Element，不能直接接收 Widget 内容。');
+      return null;
+    }
     assert(() {
       BenchmarkProbe.textLayerInstantiateCount++;
       return true;
@@ -258,7 +261,7 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
 
   TextPaintInput _paintInput({ResolvedStyle? style, Offset? origin}) {
     final resolved = style ?? _host!.committedResolvedStyle;
-    final options = _host?.style?.textOptions;
+    final options = resolved.textOptions;
     final view = _elementManaged ? null : _attachedView();
     final factor = view?.platformDispatcher.textScaleFactor ?? 1;
     return (
@@ -299,18 +302,18 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
   /// 等价内容保留缓存；非空换字沿用已解析样式和旧配置键，下一次布局仍校验新环境。
   @override
   void setPayload(Object? value, {TextContent? content, bool contentEquivalent = false}) {
-    assert(value is! Widget, '文本内核只接收自绘载荷，Widget 子树应由 Element 管理。');
+    if (value is Widget || value is RenderObject) {
+      throw FlutterError('文本内核只接收自绘载荷，Widget 子树应由 Element 管理。');
+    }
     if (value is Iterable) value = value.where((item) => item != null).toList(growable: false);
     if (identical(rawChild, value)) return;
     contentEquivalent = contentEquivalent || _samePayload(rawChild, value);
     if (!_elementManaged) {
-      assert(() {
-        final parsed = content ?? TextContent.parse(value);
-        if (parsed.spans.isNotEmpty) {
-          throw FlutterError('RenderDiv 无 Element，不能接收需要挂载 WidgetSpan 的混排内容。');
-        }
-        return true;
-      }());
+      // 只解析一次：校验和显示使用同一批占位，发布模式同样不能静默丢掉 Widget。
+      content ??= TextContent.parse(value);
+      if (content.spans.isNotEmpty) {
+        throw FlutterError('RenderDiv 无 Element，不能接收需要挂载 WidgetSpan 的混排内容。');
+      }
     }
     final previous = rawChild;
     final wasPlain = _plainText;
@@ -372,7 +375,7 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
 
   TextStyle _baseStyle(TextPaintInput input) {
     if (!_icon) {
-      final style = input.style.effectiveTextStyle(_host?.style?.textOptions);
+      final style = input.style.effectiveTextStyle();
       final alpha = _host?.contentAlpha(input.style) ?? 255;
       if (alpha == 255) return style;
       final color = style.color!;
@@ -404,7 +407,7 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
     input.style.textBackgroundColor,
     input.style.inheritedBox,
     _host?.contentAlpha(input.style) ?? 255,
-    _host?.style?.textOptions,
+    input.style.textOptions,
     input.textDirection,
     input.textScaler,
     input.locale,
@@ -866,20 +869,15 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
   @override
   void styleCommit(ResolvedStyle previous, ResolvedStyle current, FieldMask changedMask) {
     final directionChanged = previous.inheritedBox.direction != current.inheritedBox.direction;
-    if (directionChanged || FieldMask.and(changedMask, textLayoutAffectingMask).isNotEmpty) {
+    if (directionChanged ||
+        previous.textOptions != current.textOptions ||
+        FieldMask.and(changedMask, textLayoutAffectingMask).isNotEmpty) {
       invalidateLayout();
       _host!.markNeedsLayout();
     } else if (FieldMask.and(changedMask, textGroupMask).isNotEmpty) {
       invalidatePaint();
     }
     if (directionChanged) _host!.markNeedsSemanticsUpdate();
-  }
-
-  @override
-  void declarationChanged(Style? previous, Style? current) {
-    if (previous?.textOptions == current?.textOptions) return;
-    invalidateLayout();
-    _host!.markNeedsLayout();
   }
 
   @override

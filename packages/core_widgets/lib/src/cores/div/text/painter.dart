@@ -4,7 +4,7 @@ import 'package:android_system_font_weight/android_system_font_weight.dart';
 import 'package:flutter/painting.dart' as flutter show TextPainter;
 import 'package:flutter/rendering.dart';
 
-import '../style/internal/benchmark_probe.dart';
+import '../../../foundation/benchmark_probe.dart';
 import 'style_adapter.dart' show TextStyleAdapter;
 
 /// Div 的文字排版器：应用全局字重策略，并托管选中字色覆盖层与测量副本。

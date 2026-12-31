@@ -78,8 +78,8 @@ void visitSelectionChildren(RenderObject node, RenderObjectVisitor visitor) {
 /// 节点上显式声明的 userSelect（参与者宿主 / 纯容器 [RenderDiv]）。
 UserSelect? _declaredUserSelectOf(RenderObject node) {
   final participant = selectionParticipantOf(node);
-  if (participant != null) return participant.selectionStyle?.userSelect;
-  if (node is RenderDiv) return node.style?.userSelect;
+  if (participant != null) return participant.userSelect;
+  if (node is RenderDiv) return node.committedResolvedStyle.userSelect;
   return null;
 }
 
@@ -496,8 +496,8 @@ abstract class SelectionParticipant {
 
   TextDirection get selectionTextDirection => TextDirection.ltr;
 
-  /// 当前节点样式。
-  Style? get selectionStyle => null;
+  /// 当前节点的局部选择策略，沿真实选择边界查找，不继承整份样式。
+  UserSelect? get userSelect => null;
 
   // --- box 转发（选区 root 大量按 RenderBox 语义调用）------------------------
 
@@ -614,7 +614,7 @@ abstract class SelectionParticipant {
       }
     }
 
-    if (!resolved) declare(selectionStyle?.userSelect, box);
+    if (!resolved) declare(userSelect, box);
     for (RenderObject? node = box.parent; node != null; node = node.parent) {
       if (node is SelectionBoundary) return (root: null, eligible: false);
       if (node is SelectionParticipantRegistrar) {
@@ -634,7 +634,7 @@ abstract class SelectionParticipant {
 final class BoundSelectionParticipant({
   @override required final RenderBox box,
   required final SelectionContent? Function() contentOf,
-  final Style? Function()? styleOf,
+  final UserSelect? Function()? userSelectOf,
   final bool Function()? participatesOf,
   final bool Function()? lastHitCursorOf,
   final TextDirection Function()? textDirectionOf,
@@ -645,7 +645,7 @@ final class BoundSelectionParticipant({
   SelectionContent? get selectionContent => contentOf();
 
   @override
-  Style? get selectionStyle => styleOf?.call();
+  UserSelect? get userSelect => userSelectOf?.call();
 
   @override
   OnSelectionPaint? get selectionPaint => selectionPaintOf?.call();
@@ -676,26 +676,8 @@ class const OnSelectionPaint({final Color? bgColor, final Color? color}) {
 
 /// 按级联优先级合并已激活变体的 onSelection，范围变化只触发绘制。
 OnSelectionPaint extractOnSelectionPaint(Style? style, {int stateBits = 0}) {
-  if (style == null) return OnSelectionPaint.empty;
-  Style? merged;
-  void visit(Style v) {
-    final sel = v.onSelection;
-    if (sel != null) merged = merged == null ? sel : merged!.merge(sel);
-    if (stateBits == 0) return;
-    for (final entry in selfVariantEntries) {
-      if ((stateBits >> entry.$2.index) & 1 == 0) continue;
-      final sub = entry.$1(v);
-      if (sub != null) visit(sub);
-    }
-  }
-
-  visit(style);
-  final m = merged;
-  if (m == null) return OnSelectionPaint.empty;
-  final bg = m.bgColor;
-  final fg = m.color;
-  if (bg == null && fg == null) return OnSelectionPaint.empty;
-  return OnSelectionPaint(bgColor: bg, color: fg);
+  final paint = StyleVariants.selectionOf(style, stateBits);
+  return paint == null ? .empty : .new(bgColor: paint.bgColor, color: paint.color);
 }
 
 /// [extractOnSelectionPaint] 的宿主侧 memo：输入 identity / 值不变时零重算。

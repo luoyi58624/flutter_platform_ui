@@ -17,6 +17,7 @@ mixin _$ResolvedStyle {
     }
     final $self = this as ResolvedStyle;
     return $self.textStyle == other.textStyle &&
+        $self.local == other.local &&
         $self.textAlign == other.textAlign &&
         $self.softWrap == other.softWrap &&
         $self.textOverflow == other.textOverflow &&
@@ -34,6 +35,7 @@ mixin _$ResolvedStyle {
     return Object.hash(
       runtimeType,
       $self.textStyle.hashCode,
+      $self.local.hashCode,
       $self.textAlign.hashCode,
       $self.softWrap.hashCode,
       $self.textOverflow.hashCode,
@@ -48,6 +50,7 @@ mixin _$ResolvedStyle {
 
   ResolvedStyle copyWith({
     Object? textStyle = $absent,
+    Object? local = $absent,
     Object? textAlign = $absent,
     Object? softWrap = $absent,
     Object? textOverflow = $absent,
@@ -61,6 +64,16 @@ mixin _$ResolvedStyle {
     final $self = this as ResolvedStyle;
     return ResolvedStyle(
       textStyle: identical(textStyle, $absent) ? $self.textStyle : textStyle! as TextStyle,
+      local: identical(local, $absent)
+          ? $self.local
+          : local
+                as ({
+                  StyleOptions? options,
+                  Color? selectionBackgroundColor,
+                  Color? selectionColor,
+                  TextOptions? textOptions,
+                  UserSelect? userSelect,
+                })?,
       textAlign: identical(textAlign, $absent) ? $self.textAlign : textAlign as TextAlign?,
       softWrap: identical(softWrap, $absent) ? $self.softWrap : softWrap as bool?,
       textOverflow: identical(textOverflow, $absent) ? $self.textOverflow : textOverflow as TextOverflow?,

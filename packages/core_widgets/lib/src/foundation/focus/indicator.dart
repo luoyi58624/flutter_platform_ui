@@ -62,15 +62,10 @@ final class FocusRing {
   final VoidCallback _retractOwner;
   int? _bucket;
 
-  // 仅在断言中递增，便于验证无焦点节点的常态开销。
-  static int debugListenerAdds = 0;
-  static int debugListenerRemoves = 0;
-  static int debugViewLookups = 0;
-
   /// 跨 View 重挂时先登记新桶，避免最后一个环搬迁时重新安装全局监听。
   void updateView(BuildContext context) {
     assert(() {
-      debugViewLookups++;
+      BenchmarkProbe.focusViewIdResolveCount++;
       return true;
     }());
     final previous = _bucket;
@@ -113,7 +108,7 @@ final class FocusRing {
       _stopObserving = EventEngin.observe(_handleGlobalPointer);
       _focusManager = FocusManager.instance..addHighlightModeListener(_handleHighlightModeChanged);
       assert(() {
-        debugListenerAdds++;
+        BenchmarkProbe.focusHighlightListenerAddCount++;
         return true;
       }());
     }
@@ -130,7 +125,7 @@ final class FocusRing {
       _focusManager!.removeHighlightModeListener(_handleHighlightModeChanged);
       _focusManager = null;
       assert(() {
-        debugListenerRemoves++;
+        BenchmarkProbe.focusHighlightListenerRemoveCount++;
         return true;
       }());
     }
