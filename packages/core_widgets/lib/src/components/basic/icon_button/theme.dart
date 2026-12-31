@@ -4,7 +4,7 @@ part of 'icon_button.dart';
 @ElModelGenerator.copy()
 @immutable
 class IconButtonThemeData with _$IconButtonThemeData {
-  const IconButtonThemeData({this.size, this.iconSize, this.rounded, this.style});
+  const IconButtonThemeData({this.size, this.iconSize, this.rounded});
 
   /// 正方形点击区域的边长。
   final double? size;
@@ -14,8 +14,4 @@ class IconButtonThemeData with _$IconButtonThemeData {
 
   /// 按钮圆角半径，0 表示直角。
   final double? rounded;
-
-  /// 局部外观和交互样式，例如顶栏可单独将高度设为 100%。
-  @ElFieldGenerator(useMerge: true)
-  final Style? style;
 }

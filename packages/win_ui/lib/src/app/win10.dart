@@ -28,12 +28,7 @@ class _WinFluentElement extends InheritedElement {
         borderColor: .new(0xffcccccc),
         padding: .symmetric(horizontal: 12, vertical: 3),
       ),
-      Tokens.iconButton: IconButtonThemeData(
-        size: 32,
-        iconSize: 16,
-        rounded: 0,
-        style: .new(cursor: SystemMouseCursors.basic),
-      ),
+      Tokens.iconButton: IconButtonThemeData(size: 32, iconSize: 16, rounded: 0),
     },
     onDark: .new(
       vars: {Tokens.button: ButtonThemeData(bgColor: .new(0xff555555), borderColor: .new(0xff555555))},

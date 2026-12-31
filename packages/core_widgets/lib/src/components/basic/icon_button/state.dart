@@ -19,16 +19,17 @@ class IconButtonState extends State<IconButton> {
   Style buildDefaultStyle() {
     final theme = themeData;
     final size = StyleContext(context).removeHitPadding ? null : theme.size;
-    return Style(
+    return .new(
       alignment: .center,
       widthFactor: 1,
       heightFactor: 1,
       userSelect: .none,
+      cursor: SystemMouseCursors.click,
       width: size,
       height: size,
       iconSize: theme.iconSize,
       borderRadius: theme.rounded == null ? null : .circular(theme.rounded!),
-    ).merge(theme.style);
+    );
   }
 
   /// 即使读屏保留了旧操作，也只激活当前仍可用的图标。

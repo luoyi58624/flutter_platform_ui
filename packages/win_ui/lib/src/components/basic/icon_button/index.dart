@@ -14,16 +14,19 @@ class WinIconButtonState extends IconButtonState {
     final skin = ControlSkin.of(context);
     final ink = widget.type == null ? skin.ink : Div.of(context).getColor(widget.type!);
     final highlight = Style(bgColor: skin.accent, color: skin.onAccent, iconColor: skin.onAccent);
-    return Style(
-      color: ink,
-      iconColor: ink,
-      onFocusVisible: skin.innerFocus,
-      onHover: skin.contrast ? highlight : .new(bgColor: skin.hotFill),
-      onTap: skin.contrast
-          ? .new(bgColor: skin.ink, color: skin.paper, iconColor: skin.paper)
-          : .new(bgColor: skin.downFill, boxShadow: skin.aero ? skin.relief(pressed: true) : null),
-      onDisabled: .new(color: skin.disabledInk, iconColor: skin.disabledInk),
-    ).merge(base);
+    return base.merge(
+      .new(
+        cursor: SystemMouseCursors.basic,
+        color: ink,
+        iconColor: ink,
+        onFocusVisible: skin.innerFocus,
+        onHover: skin.contrast ? highlight : .new(bgColor: skin.hotFill),
+        onTap: skin.contrast
+            ? .new(bgColor: skin.ink, color: skin.paper, iconColor: skin.paper)
+            : .new(bgColor: skin.downFill, boxShadow: skin.aero ? skin.relief(pressed: true) : null),
+        onDisabled: .new(color: skin.disabledInk, iconColor: skin.disabledInk),
+      ),
+    );
   }
 
   @override

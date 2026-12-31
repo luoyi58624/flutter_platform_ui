@@ -18,8 +18,7 @@ mixin _$IconButtonThemeData implements ElMergeModel<IconButtonThemeData> {
     final $self = this as IconButtonThemeData;
     return $self.size == other.size &&
         $self.iconSize == other.iconSize &&
-        $self.rounded == other.rounded &&
-        $self.style == other.style;
+        $self.rounded == other.rounded;
   }
 
   @override
@@ -30,7 +29,6 @@ mixin _$IconButtonThemeData implements ElMergeModel<IconButtonThemeData> {
       $self.size.hashCode,
       $self.iconSize.hashCode,
       $self.rounded.hashCode,
-      $self.style.hashCode,
     );
   }
 
@@ -38,7 +36,6 @@ mixin _$IconButtonThemeData implements ElMergeModel<IconButtonThemeData> {
     Object? size = $absent,
     Object? iconSize = $absent,
     Object? rounded = $absent,
-    Object? style = $absent,
   }) {
     final $self = this as IconButtonThemeData;
     return IconButtonThemeData(
@@ -49,7 +46,6 @@ mixin _$IconButtonThemeData implements ElMergeModel<IconButtonThemeData> {
       rounded: identical(rounded, $absent)
           ? $self.rounded
           : (rounded as num?)?.toDouble(),
-      style: identical(style, $absent) ? $self.style : style as Style?,
     );
   }
 
@@ -57,15 +53,11 @@ mixin _$IconButtonThemeData implements ElMergeModel<IconButtonThemeData> {
   IconButtonThemeData merge(IconButtonThemeData? other) {
     final $self = this as IconButtonThemeData;
     if (other == null) return $self;
-    final $style = other.style;
 
     return IconButtonThemeData(
       size: other.size ?? $self.size,
       iconSize: other.iconSize ?? $self.iconSize,
       rounded: other.rounded ?? $self.rounded,
-      style: $self.style == null
-          ? $style
-          : ($style == null ? $self.style : $self.style!.merge($style)),
     );
   }
 }

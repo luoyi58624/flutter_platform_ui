@@ -100,12 +100,7 @@ class Components {
         bgColor: Color(0xfff5f5f5),
         padding: .symmetric(vertical: 6, horizontal: 16),
       ),
-      Tokens.iconButton: IconButtonThemeData(
-        size: 36,
-        iconSize: 20,
-        rounded: 6,
-        style: .new(cursor: SystemMouseCursors.click),
-      ),
+      Tokens.iconButton: IconButtonThemeData(size: 36, iconSize: 20, rounded: 6),
     },
     onDark: .new(
       vars: {

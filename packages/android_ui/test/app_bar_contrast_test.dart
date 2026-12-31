@@ -50,7 +50,7 @@ void main() {
               title: '收件箱',
               actions: [
                 IconButton(icon: glyph, type: type, loading: loading, style: button, onTap: (_) => onTap?.call()),
-                IconButton(icon: glyph, disabled: true, onTap: (_) => fail('禁用按钮不能执行')),
+                IconButton(icon: glyph, disabled: true, style: button, onTap: (_) => fail('禁用按钮不能执行')),
               ],
             ),
           ),
@@ -181,12 +181,7 @@ void main() {
     await t.pumpWidget(scene(inherited: theme));
     await t.pumpAndSettle();
     expect((await sample(t, action))(0, 0), theme.iconColor);
-    await t.pumpWidget(
-      scene(
-        inherited: theme,
-        buttonTheme: const .new(style: override),
-      ),
-    );
+    await t.pumpWidget(scene(inherited: theme, bar: override));
     await t.pumpAndSettle();
     expect((await sample(t, action))(0, 0), override.iconColor);
     expect(t.getSize(action), const Size(48, 56));
@@ -217,24 +212,15 @@ void main() {
 
   testWidgets('深色顶栏按钮继承分层样式，局部颜色、禁用和加载设置优先', (t) async {
     const theme = Style(
-      onDark: .new(
-        bgColor: .new(0xcc202044),
-        vars: {
-          Tokens.iconButton: AndroidIconButtonThemeData(
-            style: .new(
-              iconColor: .new(0xff33ddff),
-              onDisabled: .new(iconColor: .new(0xffdddddd), opacity: 1),
-            ),
-          ),
-        },
-      ),
+      onDark: .new(bgColor: .new(0xcc202044), iconColor: .new(0xff33ddff)),
     );
-    const inherited = AndroidIconButtonThemeData(style: .new(iconColor: .new(0xffddffaa), width: 54));
+    const inherited = AndroidIconButtonThemeData(size: 54);
+    const disabledStyle = Style(onDisabled: .new(iconColor: .new(0xffdddddd), opacity: 1));
     const local = Style(
       onDark: .new(iconColor: .new(0xffffbb33)),
       onDisabled: .new(iconColor: .new(0xffeeddcc), opacity: .7),
     );
-    Widget host({Style? button, bool loading = false}) =>
+    Widget host({Style button = disabledStyle, bool loading = false}) =>
         scene(mode: .dark, inherited: theme, buttonTheme: inherited, button: button, loading: loading);
     await t.pumpWidget(host());
     await t.pumpAndSettle();

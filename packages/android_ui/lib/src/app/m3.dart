@@ -54,7 +54,6 @@ final _m3Style = Style(
       rounded: 20,
       rippleRadius: 20,
       hoverRadius: 20,
-      style: .new(cursor: SystemMouseCursors.click, clipBehavior: .none),
     ),
 
     // 表单

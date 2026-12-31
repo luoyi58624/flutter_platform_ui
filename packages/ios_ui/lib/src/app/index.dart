@@ -120,12 +120,7 @@ class IosComponents extends Components {
           borderColor: transparent,
           padding: const .symmetric(horizontal: 16, vertical: 8),
         ),
-        Tokens.iconButton: const IconButtonThemeData(
-          size: 44,
-          iconSize: 22,
-          rounded: 22,
-          style: .new(cursor: SystemMouseCursors.click),
-        ),
+        Tokens.iconButton: const IconButtonThemeData(size: 44, iconSize: 22, rounded: 22),
       },
       onDark: .new(
         vars: {

@@ -2,7 +2,7 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
-import 'package:el_annotation/el_annotation.dart' show $absent, ElFieldGenerator, ElMergeModel, ElModelGenerator;
+import 'package:el_annotation/el_annotation.dart' show $absent, ElMergeModel, ElModelGenerator;
 
 import '../../app/index.dart' show Components, ThemeType, TokenExt, Tokens;
 import '../../overlays/tooltip/tooltip.dart' show Tooltip;

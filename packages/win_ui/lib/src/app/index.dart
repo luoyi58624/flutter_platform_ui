@@ -196,12 +196,7 @@ class WinComponents extends Components {
   ButtonThemeData get _darkButton =>
       .new(bgColor: win7 ? transparent : const .new(0xff333333), borderColor: const .new(0xff777777));
 
-  IconButtonThemeData get _iconButton => .new(
-    size: 24,
-    iconSize: 16,
-    rounded: win7 ? 3 : 0,
-    style: const .new(cursor: SystemMouseCursors.basic),
-  );
+  IconButtonThemeData get _iconButton => .new(size: 24, iconSize: 16, rounded: win7 ? 3 : 0);
 
   Style _palette({required double font, required Color primary, Style? selection}) => .new(
     onSelection: selection,

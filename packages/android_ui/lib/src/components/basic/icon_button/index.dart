@@ -24,20 +24,17 @@ class AndroidIconButtonState extends IconButtonState {
   Style buildDefaultStyle() {
     final base = super.buildDefaultStyle();
     final state = Div.of(context);
-    final theme = base.resolveEnvironment(context, disabled: disabled);
     final local = widget.style?.resolveEnvironment(context, disabled: disabled);
-    // 顶栏可直接指定按钮表面；卡片通过当前区域传递合成色。未知底色时不擅自套用页面配色。
-    final background =
-        (local?.vars?[Tokens.currentBgColor] ?? theme.vars?[Tokens.currentBgColor]) as Color? ??
-        state.getVar<Color>(Tokens.currentBgColor);
-    final own = local?.bgColor ?? theme.bgColor;
+    // 顶栏和卡片传递合成色。未知底色时不擅自套用页面配色。
+    final background = local?.vars?[Tokens.currentBgColor] as Color? ?? state.getVar<Color>(Tokens.currentBgColor);
+    final own = local?.bgColor;
     final hasFill = own != null && own.a > 0;
     final fill = hasFill ? Color.alphaBlend(own, background ?? state.currentBgColor) : background;
     _fill = fill;
-    final foreground = (local?.vars?[Tokens.currentColor] ?? theme.vars?[Tokens.currentColor]) as Color?;
-    final iconColor = local?.iconColor ?? theme.iconColor;
-    final textColor = local?.color ?? theme.color;
-    final opacity = local?.opacity ?? theme.opacity;
+    final foreground = local?.vars?[Tokens.currentColor] as Color?;
+    final iconColor = local?.iconColor;
+    final textColor = local?.color;
+    final opacity = local?.opacity;
     var color = widget.type == null ? null : state.getColor(widget.type!);
     if (fill != null && iconColor == null) {
       // 仅在按钮自己换底时重新判断继承色；没有局部底色的普通图标继续沿用祖先样式。
@@ -57,6 +54,7 @@ class AndroidIconButtonState extends IconButtonState {
     return Style(
       color: color,
       iconColor: color,
+      clipBehavior: .none,
       vars: color == null ? null : {Tokens.currentColor: color},
       // 加载时只调整进度环，不重复叠加禁用透明度。
       onDisabled: .new(opacity: widget.loading ? opacity ?? 1 : .38, cursor: SystemMouseCursors.forbidden),
@@ -67,7 +65,10 @@ class AndroidIconButtonState extends IconButtonState {
   Widget buildButton() {
     final m3 = context.useM3;
     final local = style.resolveEnvironment(context, disabled: disabled);
-    final ink = local.iconColor ?? local.vars?[Tokens.currentColor] as Color?;
+    final ink =
+        local.iconColor ??
+        local.vars?[Tokens.currentColor] as Color? ??
+        Div.of(context).getVar<Color>(Tokens.currentColor);
     final fill = _fill;
     final busy = _busy;
     final theme = themeData;

@@ -35,10 +35,7 @@ class IosIconButtonState extends IconButtonState with GlassSurface {
 
     final glass = !disabled && skin.canUseGlass(context);
     final fill = glass ? vars.cardColor.withValues(alpha: vars.isDark ? .56 : .46) : vars.cardColor;
-    final pressed = Color.alphaBlend(
-      .new(vars.isDark ? 0x26ffffff : 0x18000000),
-      widget.style?.bgColor ?? base.bgColor ?? fill,
-    );
+    final pressed = Color.alphaBlend(.new(vars.isDark ? 0x26ffffff : 0x18000000), widget.style?.bgColor ?? fill);
     final circle = surface.copyWith(
       bgColor: fill,
       backdropFilter: glass ? glassFilter : null,

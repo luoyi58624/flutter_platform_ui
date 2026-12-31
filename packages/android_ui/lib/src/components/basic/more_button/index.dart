@@ -82,7 +82,7 @@ class AndroidMoreButton extends StatelessWidget {
     );
   }
 
-  /// 将顶栏的前景和图标按钮高度隔离在菜单之外，卡面的圆角和阴影由展开动画绘制。
+  /// 菜单使用自己的前景色，卡面的圆角和阴影由展开动画绘制。
   Widget _buildPanel(BuildContext context, Widget child) {
     final theme = Div.of(context);
     final style = Style(
@@ -93,8 +93,7 @@ class AndroidMoreButton extends StatelessWidget {
       fontSize: 16,
       fontWeight: .w500,
       letterSpacing: .15,
-      // 用公共主题替换顶栏的 Android 主题，菜单图标重新读取当前版本的预设。
-      vars: {Tokens.iconButton: const IconButtonThemeData(), Tokens.listTile: theme.menuTileStyle},
+      vars: {Tokens.listTile: theme.menuTileStyle},
     );
     return IntrinsicWidth(
       child: AndroidCard(variant: .flat, style: context.useM3 ? _m3Panel(theme, style) : style, child: child),

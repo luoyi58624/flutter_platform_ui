@@ -13,7 +13,7 @@ class DefaultIconButtonState extends IconButtonState {
     final vars = StyleContext(context);
     final type = widget.type;
     final color = type == null ? null : vars.getColor(type);
-    final ink = widget.style?.iconColor ?? base.iconColor ?? color ?? vars.iconColor;
+    final ink = widget.style?.iconColor ?? color ?? vars.iconColor;
     return Style(
       color: color,
       iconColor: color,

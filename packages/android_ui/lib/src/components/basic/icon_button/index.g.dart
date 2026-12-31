@@ -37,7 +37,6 @@ mixin _$AndroidIconButtonThemeData on IconButtonThemeData {
     Object? size = $absent,
     Object? iconSize = $absent,
     Object? rounded = $absent,
-    Object? style = $absent,
     Object? rippleRadius = $absent,
     Object? hoverRadius = $absent,
   }) {
@@ -50,7 +49,6 @@ mixin _$AndroidIconButtonThemeData on IconButtonThemeData {
       rounded: identical(rounded, $absent)
           ? $self.rounded
           : (rounded as num?)?.toDouble(),
-      style: identical(style, $absent) ? $self.style : style as Style?,
       rippleRadius: identical(rippleRadius, $absent)
           ? $self.rippleRadius
           : (rippleRadius as num?)?.toDouble(),
@@ -64,7 +62,6 @@ mixin _$AndroidIconButtonThemeData on IconButtonThemeData {
   AndroidIconButtonThemeData merge(IconButtonThemeData? other) {
     final $self = this as AndroidIconButtonThemeData;
     if (other == null) return $self;
-    final $style = other.style;
     final $AndroidIconButtonThemeData = other is AndroidIconButtonThemeData
         ? other
         : null;
@@ -73,9 +70,6 @@ mixin _$AndroidIconButtonThemeData on IconButtonThemeData {
       size: other.size ?? $self.size,
       iconSize: other.iconSize ?? $self.iconSize,
       rounded: other.rounded ?? $self.rounded,
-      style: $self.style == null
-          ? $style
-          : ($style == null ? $self.style : $self.style!.merge($style)),
       rippleRadius:
           $AndroidIconButtonThemeData?.rippleRadius ?? $self.rippleRadius,
       hoverRadius:

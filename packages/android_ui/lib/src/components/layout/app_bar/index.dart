@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 
 import '../../../commons/contrast.dart';
 import '../../../commons/shadow.dart';
+import '../../basic/more_button/index.dart' show AndroidMoreButton;
 
 part 'm2.dart';
 part 'm3.dart';
@@ -67,32 +68,20 @@ class const AndroidAppBar({
         : m3
         ? _m3Under(vars, scrolled, overrides)
         : Style(boxShadow: AndroidShadow.scale(AndroidShadow.appBar, scrolled / 4));
-    // 背景仍按原透明度绘制。将最终表面色与各自的前景色传给标题和操作，避免取到页面配色。
-    final icons = context.iconButtonTheme(vars.getVar<IconButtonThemeData>(Tokens.iconButton)!);
-    final actionsStyle = Style(
-      height: '100%',
-      vars: {Tokens.currentColor: overrides?.iconColor ?? ink, Tokens.currentBgColor: surface},
-    ).merge(icons.style);
-    final style = base.copyWith(bgColor: fill, color: ink).merge(overrides);
-    final actionsTheme = icons
-        .copyWith(style: actionsStyle)
-        .merge(style.vars?[Tokens.iconButton] as IconButtonThemeData?);
+    // 按原透明度绘制，子组件按合成后的表面色计算对比度。
+    final style = base
+        .copyWith(bgColor: fill, color: ink, vars: {Tokens.currentColor: ink, Tokens.currentBgColor: surface})
+        .merge(overrides);
     return AppBar(
       ignoreStatusBar: ignoreStatusBar,
       statusBarScrim: theme.statusBarShadow! && style.gradient == null ? const Color(0x33000000) : null,
-      style: style.copyWith(
-        vars: {
-          Tokens.currentColor: ink,
-          Tokens.currentBgColor: surface,
-          ...?style.vars,
-          Tokens.iconButton: actionsTheme,
-        },
-      ),
+      style: style,
       scrolledUnderStyle: under,
       child: Div(
         style: .new(
           clipBehavior: .hardEdge,
           padding: style.padding == null ? const EdgeInsets.symmetric(horizontal: 4) : null,
+          vars: style.iconColor == null ? null : {Tokens.currentColor: style.iconColor!},
         ),
         child: AppBar.buildToolbar(
           context,
@@ -100,7 +89,15 @@ class const AndroidAppBar({
           automaticallyImplyLeading: automaticallyImplyLeading,
           backButtonBuilder: AndroidAppBar._backButton,
           title: title,
-          actions: actions,
+          // leading 已由 NavigationToolbar 撑满高度，末尾只拉高默认图标热区。
+          actions: [
+            for (final action in actions)
+              if (action is IconButton && action.style?.height == null ||
+                  action is AndroidMoreButton && action.child == null)
+                SizedBox(height: double.infinity, child: action)
+              else
+                action,
+          ],
           centerTitle: theme.centerTitle!,
           middleSpacing: 12,
         ),
