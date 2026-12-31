@@ -1,6 +1,7 @@
 import 'dart:ui' show SemanticsRole;
 
 import 'package:android_ui/src/core.dart';
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:android_ui/android_ui.dart';
@@ -17,7 +18,7 @@ void main() {
     TabItem(value: 3, label: 'C', disabled: true),
   ];
 
-  testWidgets('48 高、14/500/1.25 字样与主色 2 像素指示线，激活后更新旧版进度内容', (tester) async {
+  testWidgets('48 高、14/500/1.25 字样，激活后更新旧版进度内容', (tester) async {
     await tester.pumpWidget(AndroidTestHost.build(SizedBox(width: 360, child: AndroidTabs<int>(tabs: tabs))));
     expect(tester.getSize(row('A')), Size(120, 48));
     final style = tester.widget<Div>(row('A')).style!;
@@ -25,15 +26,72 @@ void main() {
     expect((style.fontSize, style.fontWeight, style.letterSpacing), (14, FontWeight.w500, 1.25));
     expect(style.padding, EdgeInsets.symmetric(horizontal: 16));
     expect(style.color, vars.primary);
-    expect(style.border!.borderBottom.borderWidth, 2);
-    expect(style.border!.borderBottom.borderColor, vars.primary);
+    expect(style.border, isNull, reason: '指示线由整栏共享，不再给选中项单独画边框');
     expect(tester.widget<AndroidProgress>(find.byType(AndroidProgress)).value, 42);
     await tester.tap(label('B'));
     await tester.pumpAndSettle();
     expect(tester.widget<AndroidProgress>(find.byType(AndroidProgress)).value, 2);
-    expect(tester.widget<Div>(row('A')).style!.border!.borderBottom.borderColor, Color(0x00000000));
+    expect(tester.widget<Div>(row('A')).selected, isFalse);
     expect(tester.widget<Div>(row('B')).selected, true);
   });
+
+  for (final version in AndroidVersion.values) {
+    testWidgets('${version.name} 一条指示线连续滑动，实测宽高、颜色和中间帧', (tester) async {
+      final active = ValueNotifier<int?>(1);
+      addTearDown(active.dispose);
+      final frame = GlobalKey();
+      await tester.pumpWidget(
+        AndroidTestHost.build(
+          RepaintBoundary(
+            key: frame,
+            child: SizedBox(
+              width: 360,
+              child: AndroidTabs<int>(
+                modelValue: active,
+                tabs: const [
+                  .new(value: 1, label: 'A'),
+                  .new(value: 2, label: 'B'),
+                  .new(value: 3, label: 'C'),
+                ],
+              ),
+            ),
+          ),
+          components: AndroidComponents(version: version),
+        ),
+      );
+      final primary = Div.of(tester.element(row('A'))).primary.toARGB32();
+      final layer = tester.renderObject<RenderRepaintBoundary>(find.byKey(frame));
+      Future<Rect> line() async => (await tester.runAsync(() async {
+        final image = await layer.toImage();
+        final pixels = (await image.toByteData())!;
+        image.dispose();
+        final rgba = (primary & 0xffffff) << 8 | 255;
+        final xs = [
+          for (var x = 0; x < 360; x++)
+            if (pixels.getUint32(4 * (47 * 360 + x)) == rgba) x,
+        ];
+        expect(xs, isNotEmpty);
+        expect(xs, hasLength(xs.last - xs.first + 1), reason: '不能只给两个标题分别画下边框');
+        var top = 47;
+        while (pixels.getUint32(4 * ((top - 1) * 360 + xs[xs.length ~/ 2])) == rgba) {
+          top--;
+        }
+        return Rect.fromLTRB(xs.first.toDouble(), top.toDouble(), xs.last + 1.0, 48);
+      }))!;
+
+      final first = await line();
+      expect(first.center.dx, 60);
+      expect(first.height, version == .m2 ? 2 : 3);
+      // M3 两侧圆弧最边上的像素可被抗锯齿混色，只计完全覆盖的主色像素。
+      expect(first.width, version == .m2 ? equals(120) : inInclusiveRange(58, 60));
+      active.value = 3;
+      await tester.pump();
+      await tester.pump(const .new(milliseconds: 100));
+      expect((await line()).center.dx, inExclusiveRange(60, 300));
+      await tester.pumpAndSettle();
+      expect(await line(), first.shift(const .new(240, 0)));
+    });
+  }
 
   testWidgets('触摸按下和松开时只有波纹，不在最短按压时长结束时闪动整块底色', (tester) async {
     await tester.pumpWidget(AndroidTestHost.build(SizedBox(width: 360, child: AndroidTabs<int>(tabs: tabs))));

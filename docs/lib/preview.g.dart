@@ -26,6 +26,7 @@ import 'examples/android_ui/segments.dart' show m2Segments;
 import 'examples/android_ui/select.dart' show m2Select;
 import 'examples/android_ui/settings.dart' show m2Settings;
 import 'examples/android_ui/start.dart' show m2Start;
+import 'examples/android_ui/tab_pages.dart' show m3TabPages;
 import 'examples/android_ui/tab_state.dart' show m2TabState;
 import 'examples/android_ui/table.dart' show m2Table;
 import 'examples/android_ui/table_style.dart' show m2TableStyle;
@@ -281,6 +282,7 @@ const exampleIndex = [
   (id: 'm2Toolbar', page: 'android_ui/menus', preview: Preview(name: 'Floating toolbar', group: 'Material 2', size: .new(640, 298)), build: m2Toolbar),
   (id: 'm2Tree', page: 'android_ui/data', preview: Preview(name: 'Project tree', group: 'Material 2', size: .new(640, 322)), build: m2Tree),
   (id: 'm2Variants', page: 'android_ui/basics', preview: Preview(name: 'Button variants and semantic colors', group: 'Material 2', size: .new(640, 400)), build: m2Variants),
+  (id: 'm3TabPages', page: 'android_ui/navigation', preview: Preview(name: 'Linked pages', group: 'Material 3', size: .new(520, 252)), build: m3TabPages),
   (id: 'androidVersions', page: 'android_ui/index', preview: Preview(name: 'Material 2 and 3', group: 'Material 3', size: .new(520, 488)), build: androidVersions),
   (id: 'baseBadge', page: 'core_widgets/base_widgets/status', preview: Preview(name: 'Numeric, text and dot badges', group: 'Base widgets', size: .new(640, 198)), build: baseBadge),
   (id: 'baseButton', page: 'core_widgets/base_widgets/button', preview: Preview(name: 'Default button and keyboard activation', group: 'Base widgets', size: .new(640, 136)), build: baseButton),

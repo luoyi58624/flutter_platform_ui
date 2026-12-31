@@ -6,6 +6,10 @@
 
 下面的 M2 示例中，切换 Mail 和 Star，再从顶栏菜单返回收件箱。换成 `AndroidComponents(version: .m3)` 后，顶栏由 56 增高到 64，底栏由 56 增高到 80，选中图标背后会出现胶囊形标记。参见[版本对照](./#versions)。
 
+把鼠标停在底部导航项上，再按住。悬停和波纹以同一个圆心、半径绘制，边缘由整条栏裁剪，点击范围仍是完整的一项。普通页签也使用这种反馈。
+
+![底栏从静止到悬停、按住、松开](./tab-hover.gif)
+
 <flutter-preview name="m2Navigation" expanded>
 
 ::: code-group
@@ -18,9 +22,36 @@
 
 </flutter-preview>
 
+## 滚动标题与滑动翻页 {#tab-pages}
+
+拖动色块到一半再停住：标题栏和指示条会跟着手指移动。点击另一个标题，正文滚到对应页。两侧箭头只滚动标题，适合先找到较远的频道再切换。
+
+<flutter-preview name="m3TabPages" expanded>
+
+::: code-group
+
+<<< @/../lib/examples/android_ui/tab_pages.dart#usage [Usage]
+
+<<< @/../lib/examples/android_ui/tab_pages.dart [Full example]
+
+:::
+
+</flutter-preview>
+
+从 `package:core_widgets/widgets.dart` 导入 `PageDriver` 和 `PageView`。把同一个实例传给两边的 `controller`，标题与页面按顺序一一对应。此时正文由 `PageView` 布局，给它明确的高度，省略 `TabItem.child`。无需在两个回调里互相改下标。
+
+- **标题宽度**：默认能放下时等分，不够时横向滚动。`equalWidth: false` 按内容排布，`minTabWidth`、`maxTabWidth` 限制单项宽度。还有余量时可用 `alignment: .center` 或 `.centerEnd`。
+- **滚动**：默认只滚出被遮挡的部分。`centerActive: true` 尽量居中，两端不留空白。`showArrows: true` 只在内容溢出且放得下按钮时显示箭头。
+- **指示条**：M2 是与当前页签等宽的 2 像素线，M3 是 3 像素圆角短线。`animationDuration` 控制点击切换的时长，拖动直接使用页面进度。用 `indicator` 自定义绘制，或用 `showIndicator: false` 隐藏。
+- **选中值**：`initialPage` 从 0 起算，显式 `value` 或 `modelValue` 优先。点击直接选中目标；拖动停稳后才通过页签的 `onChanged` 报告业务值。控制器由创建方释放。
+
+画廊的「数据展示 → 标签页」可以开关居中与箭头，切换 M2 / M3 时会保留当前频道。
+
+![拖动正文、点击标题切换频道](./tabs.gif)
+
 ## 编辑与预览同一份草稿
 
-输入几行文字，切换到 Preview，再返回 Draft。
+如果内容需要自然撑高，直接把正文放进各自的 `TabItem.child`，不用控制器。输入几行文字，切换到 Preview，再返回 Draft。
 
 <flutter-preview name="m2Tabs">
 

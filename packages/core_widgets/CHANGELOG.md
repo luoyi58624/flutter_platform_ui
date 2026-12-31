@@ -1,5 +1,6 @@
 ## 未发布
 
+- `Tabs` 支持共享 `PageDriver`、激活项居中、标题对齐与指示条绘制。新挂载的 `PageView` 首次布局后会通知控制器监听者读取初始页码。
 - **破坏性变更**：移除 `Button.inheritTheme`、`Button.expanded` 和 `Button.wrapSemantics` 的 `expanded` 参数。显式 `style` 已跳过按钮预设。展开状态由内容通过 `semantics: .new(expanded: open)` 声明，不再触发选中样式。
 - `Button` 支持受控的 `selected`，同步驱动 `style.onSelected` 和读屏选中状态。普通按钮省略即可。
 - `Button`、卡片、表单、列表、导航和浮层补齐简易默认外观。显式 `style` 整份替换对应位置的预设和默认样式；只需要按钮布局和交互时传 `style: const .new()`。

@@ -15,7 +15,6 @@ extension<T> on AndroidTabs<T> {
       textOverflow: .ellipsis,
       color: ink,
       iconColor: ink,
-      border: .only(borderBottom: .new(borderWidth: 2, borderColor: tab.selected ? vars.primary : Color(0x00000000))),
       onFocusVisible: .new(bgColor: vars.currentColor.withValues(alpha: .12)),
       onDisabled: .new(
         color: vars.currentColor.withValues(alpha: .38),
@@ -24,4 +23,8 @@ extension<T> on AndroidTabs<T> {
       ),
     );
   }
+
+  TabIndicator _m2Indicator(Color color) => (canvas, bounds) {
+    canvas.drawRect(.fromLTWH(bounds.left, bounds.bottom - 2, bounds.width, 2), Paint()..color = color);
+  };
 }

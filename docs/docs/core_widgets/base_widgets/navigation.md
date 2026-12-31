@@ -16,6 +16,12 @@
 
 </flutter-preview>
 
+## 标题栏与分页视口
+
+标题放不下时可横向滚动。`equalWidth: false` 让每项按内容取宽，`alignment: .center` 将未占满的标题栏居中，`centerActive: true` 在切换时尽量把激活项移到视口中央。
+
+单独使用标题栏时，省略 `TabItem.child`，让 `Tabs` 和 `package:core_widgets/widgets.dart` 的 `PageView` 共享一个 `PageDriver`。标题与页面按下标对应，`value` 和 `onChanged` 仍使用业务值。拖动中的小数页码驱动标题滚动和 `indicator` 的绘制位置，停稳后才报告新值。参见[可拖动的 Android 示例](../../android_ui/navigation#tab-pages)。
+
 ## 自定义页面 · 顶栏与底部导航 {#scaffold}
 
 页面未传 `style` 时使用 `Tokens.bgColor`，传空样式即可透明。背景铺满页面，`Scaffold` 只让 `body` 避开剩余安全区。传入 `appBar` 或 `footer` 时，对应栏自行处理顶部或底部安全区，正文不会重复留白。

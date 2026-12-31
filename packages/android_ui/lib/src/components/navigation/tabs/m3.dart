@@ -21,25 +21,13 @@ extension<T> on AndroidTabs<T> {
     );
   }
 
-  Widget _m3Tab(BuildContext context, TabItemState<T> tab, Div row) {
-    final primary = Div.of(context).primary;
-    return row.withRipple(
-      color: primary,
-      foreground: !tab.selected || tab.item.style?.border != null || tabStyle?.border != null
-          ? null
-          : Div(
-              style: const .new(width: '100%', height: '100%', alignment: .bottomCenter),
-              child: Div(
-                style: .new(
-                  width: '50%',
-                  minWidth: 24,
-                  maxWidth: 72,
-                  height: 3,
-                  borderRadius: .vertical(top: .circular(3)),
-                  bgColor: tab.disabled ? primary.withValues(alpha: .38) : primary,
-                ),
-              ),
-            ),
+  /// M3 短指示器上沿为圆角，下沿与分隔线齐平。
+  TabIndicator _m3Indicator(Color color) => (canvas, bounds) {
+    final width = (bounds.width / 2).clamp(24.0, 72.0);
+    final bar = Rect.fromLTWH(bounds.center.dx - width / 2, bounds.bottom - 3, width, 3);
+    canvas.drawRRect(
+      .fromRectAndCorners(bar, topLeft: const .circular(3), topRight: const .circular(3)),
+      Paint()..color = color,
     );
-  }
+  };
 }

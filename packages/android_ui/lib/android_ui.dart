@@ -41,6 +41,7 @@ export 'package:core_widgets/base_widgets.dart'
         SliderState,
         SliderValueLabelDisplay,
         TabItem,
+        TabIndicator,
         TableCell,
         TableCellBuilder,
         TableCellFormatter,
@@ -115,6 +116,7 @@ export 'package:core_widgets/style.dart'
 export 'package:core_widgets/event.dart'
     show Event, EventHandler, EventConfig, KeyboardActivation, TableEvent, TableSelectionChange, TreeEvent;
 export 'package:core_widgets/foundation.dart' show Shortcut;
+export 'package:core_widgets/widgets.dart' show PageDriver;
 export 'package:material_ui/material_ui.dart' show Icons;
 
 export 'src/commons/color.dart' show AndroidColor, AndroidColors;

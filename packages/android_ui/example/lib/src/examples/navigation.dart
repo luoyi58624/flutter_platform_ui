@@ -1,3 +1,5 @@
+import 'package:core_widgets/widgets.dart' show PageView;
+
 import '../widgets/demo_imports.dart';
 import '../widgets/my_card.dart';
 
@@ -10,8 +12,15 @@ class NavigationExample extends StatefulWidget {
 }
 
 class _NavigationExampleState extends State<NavigationExample> {
+  final _pages = PageDriver();
   int _index = 0;
   bool _saved = false;
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => MyCard(
@@ -32,15 +41,34 @@ class _NavigationExampleState extends State<NavigationExample> {
             ),
           ],
         ),
-        Padding(
-          padding: const .symmetric(vertical: 32),
-          child: _index == 1 && !_saved
-              ? const AndroidListTile(leading: Icons.favorite_border, title: '暂无收藏', subtitle: '点击顶栏爱心收藏节目')
-              : const AndroidListTile(leading: Icons.headphones, title: '漫步湖畔', subtitle: '城市声音 · 第 8 期'),
+        SizedBox(
+          height: 64 + MediaQuery.textScalerOf(context).scale(72),
+          child: PageView(
+            controller: _pages,
+            scrollBehavior: ScrollConfiguration.of(context)
+                .copyWith(dragDevices: {...ScrollConfiguration.of(context).dragDevices, .mouse}),
+            onPageChanged: (page) => setState(() => _index = page),
+            children: [
+              const Center(
+                child: AndroidListTile(leading: Icons.headphones, title: '漫步湖畔', subtitle: '城市声音 · 第 8 期'),
+              ),
+              Center(
+                child: _saved
+                    ? const AndroidListTile(leading: Icons.favorite, title: '漫步湖畔', subtitle: '城市声音 · 第 8 期')
+                    : const AndroidListTile(leading: Icons.favorite_border, title: '暂无收藏', subtitle: '点击顶栏爱心收藏节目'),
+              ),
+              const Center(
+                child: AndroidListTile(leading: Icons.history, title: '清晨的街道', subtitle: '城市声音 · 第 7 期'),
+              ),
+            ],
+          ),
         ),
         AndroidBottomTabBar(
           selectedIndex: _index,
-          onChanged: (next) => setState(() => _index = next),
+          onChanged: (next) => _pages.animateToPage(
+            next,
+            duration: MediaQuery.disableAnimationsOf(context) ? .zero : const .new(milliseconds: 280),
+          ),
           children: const [
             .new(icon: Icons.play_circle_outline, selectedIcon: Icons.play_circle, label: '收听'),
             .new(icon: Icons.favorite_border, selectedIcon: Icons.favorite, label: '收藏'),

@@ -38,7 +38,7 @@ export 'src/base_widgets/forms/slider/index.dart';
 export 'src/base_widgets/forms/switch/switch.dart' show Switch, SwitchThemeData, SwitchBuilder;
 export 'src/base_widgets/data/table/index.dart';
 export 'src/base_widgets/navigation/tabs/tabs.dart'
-    show Tabs, TabsState, TabItem, TabItemState, TabStyleBuilder, TabBuilder;
+    show Tabs, TabsState, TabItem, TabItemState, TabStyleBuilder, TabBuilder, TabIndicator;
 export 'src/base_widgets/basic/tag/index.dart';
 export 'src/base_widgets/overlays/tooltip/tooltip.dart' show Tooltip, TooltipThemeData;
 export 'src/base_widgets/data/tree/index.dart';

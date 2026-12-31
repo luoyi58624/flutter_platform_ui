@@ -33,6 +33,7 @@ class PageDriver extends ChangeNotifier {
   bool get isScrolling => _views.any((view) => view._scroll!.isScrolling.value);
 
   /// 最近挂载的视口当前页码，包括滑动中的小数部分。未挂载或主轴长度为零时返回 null。
+  /// 新视口完成首次布局时也会通知监听者，此时可读取恢复后的页码。
   double? get page => attached ? _views.last._page : null;
 
   void _changed() => notifyListeners();
@@ -267,7 +268,13 @@ class _PageState extends State<PageView> with RestorationMixin {
       scroll.offsetListenable.addListener(_report);
       scroll.isScrolling.addListener(_activityChanged);
       _attachedDriver = driver;
-      _attachedDriver?._views.add(this);
+      if (driver != null) {
+        driver._views.add(this);
+        // 标题栏等观察者可能先于正文挂载。等本帧行程就绪，不在 build 中通知。
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _attachedDriver == driver && driver._views.last == this) driver._changed();
+        });
+      }
     }
     scroll
       ..snap = widget.pageSnapping ? _snap : null

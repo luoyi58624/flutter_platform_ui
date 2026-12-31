@@ -112,7 +112,7 @@ class const AndroidMessage({
               ),
               onTap: (_) => onClose?.call(),
               child: Icons.close,
-            ).withRipple(center: true, radius: 20),
+            ).withRipple(center: true, radius: 20, hoverRadius: 24),
         ],
       ),
     );

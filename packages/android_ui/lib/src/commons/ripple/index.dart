@@ -35,7 +35,8 @@ extension AndroidRippleExt on Div {
   /// 不切换视图本身的主题。M2 是纯色扩散，M3 是 Android 的颗粒波纹。
   /// 默认沿用实际文字色。M2 悬停 / 按压为 4% / 25%，M3 为 8% / 10%。
   /// [color]、[hoverColor] 可分别换色，
-  /// [opacity]、[hoverOpacity] 调整强度。[hoverRadius] 仅限制圆形悬停区。
+  /// [opacity]、[hoverOpacity] 调整强度。[center] 让悬停和按压共用同一个圆，
+  /// 需要不同大小的悬停区时再指定 [hoverRadius]。
   /// 视图已有悬停底色时不再叠加。[followColor] 允许播放中的波纹随颜色更新。
   /// [opacityFor] 可按目标按下时的状态覆盖 [opacity]。
   /// [foreground] 是波纹上方的居中装饰（如加载环），不参与布局、点击或读屏。
@@ -70,7 +71,7 @@ extension AndroidRippleExt on Div {
     Widget overlay(DivElement host, List<_Wave> waves, Color? hover, Color? tint) {
       final style = host.currentStyle;
       final box = style.box;
-      final circle = indicator != null || follow != null || hoverRadius != null;
+      final circle = center || indicator != null || follow != null || hoverRadius != null;
       return Div(
         style: .new(
           margin: box.margin,

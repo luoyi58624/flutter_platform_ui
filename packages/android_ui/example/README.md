@@ -14,8 +14,9 @@
 
 1. **总览**：输入项目名称，关掉消息通知再换版本。字段和开关保留原值，注意看填充、下划线、圆角和滑块尺寸。
 2. **操作 → 按钮**：在「外观与语义色」切换填充、色调、描边和文字，比较无类型按钮与指定 `type` 的按钮。
-3. **布局与反馈 → [导航栏](lib/src/examples/navigation.dart)**：点「收藏」再点顶栏爱心，原地切换版本。对比[同一页的 M2](screenshots/m2-navigation.png) 和 [M3](screenshots/m3-navigation.png)，选中的页面和节目不变。
+3. **布局与反馈 → [导航栏](lib/src/examples/navigation.dart)**：悬停并按住「收藏」，比较圆形反馈的边缘。点顶栏爱心，左右拖动正文，再切换版本。对比[同一页的 M2](screenshots/m2-navigation.png) 和 [M3](screenshots/m3-navigation.png)，选中的页面和节目不变。
 4. **表单**：打开[日期选择](screenshots/m3-date_picker-phone.png)和[时间选择](screenshots/m3-time_picker-phone.png)，查看 M3 的高层表面、标题和选中单位。
+5. **数据展示 → [标签页](lib/src/examples/tabs.dart)**：左右拖动频道卡片或点标题换台，开关「激活项居中」比较滚动距离。两侧箭头只移动标题，不切换频道。下方草稿演示自然高度与状态保留。查看[联动实录](../../../docs/docs/android_ui/tabs.gif)。
 
 ![Material 3 桌面画廊](screenshots/m3-desktop.png)
 

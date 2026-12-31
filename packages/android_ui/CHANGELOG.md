@@ -1,5 +1,6 @@
 ## 未发布
 
+- `AndroidTabs` 支持与 `PageView` 共用 `PageDriver`，按内容取宽、滚动箭头、激活项居中和自定义指示条。M2 / M3 指示条连续跟随翻页，页签和底栏的悬停与按压使用相同的圆形范围。
 - **破坏性变更**：包名改为 `android_ui`，组件统一使用 `Android` 前缀，例如 `AndroidButton`。在入口用 `AndroidComponents(version: .m2)` 选择外观。
 - 新增 Material 3 浅色和深色预设。入口使用 `AndroidComponents(version: .m3)`，按钮、选择标记、输入框、菜单、导航栏和浮层复用同一套 Android 组件；默认仍为 M2。
 - `withRipple()` 默认跟随 `AndroidComponents.version`，也可传 `version: .m2` 或 `version: .m3` 单独切换。M2 保留纯色扩散，M3 使用 Android 原生颗粒波纹的着色和时序。

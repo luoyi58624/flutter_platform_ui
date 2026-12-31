@@ -2,44 +2,70 @@ part of 'tabs.dart';
 
 /// 水平滚动、分组键盘导航与 tab 语义只作用于标签栏，不改变正文生命周期。
 extension _TabsStrip<T> on TabsState<T> {
-  Widget _buildStrip(T? active) => Div(
+  Widget _buildStrip(TabItem<T>? active) => Div(
     child: LayoutBuilder(
       builder: (context, constraints) {
         if (widget.tabs.isEmpty) return const SizedBox.shrink();
-        if (_width != constraints.maxWidth) {
-          _width = constraints.maxWidth;
-          _reveal(active);
-        }
         final wide =
             widget.equalWidth &&
             constraints.hasBoundedWidth &&
             constraints.maxWidth >= widget.tabs.length * widget.minTabWidth;
+        final indicator = active == null ? null : widget.buildIndicator(context, active);
+        final group = SizedBox(
+          width: wide ? math.min(constraints.maxWidth, widget.tabs.length * widget.maxTabWidth) : null,
+          child: ButtonGroup<T>.single(
+            inheritTheme: false,
+            semantics: Semantics(container: true, explicitChildNodes: true, role: .tabBar),
+            block: wide,
+            modelValue: _stripModel,
+            disabled: widget.disabled,
+            autofocus: widget.autofocus,
+            items: [
+              for (final tab in widget.tabs)
+                ButtonGroupItem(
+                  value: tab.value,
+                  child: tab.label,
+                  disabled: tab.disabled,
+                  semanticLabel: tab.semanticLabel,
+                  onPressed: () => _choose(tab.value),
+                ),
+            ],
+            itemStyleBuilder: _tabStyle,
+            itemBuilder: _buildTab,
+          ),
+        );
         return Scroll(
           primary: false,
           scrollAxis: .horizontal,
+          // 默认横向滚动条和选中指示器在同一条底边，不能在滑动时互相覆盖。
+          scrollbar: indicator == null ? null : const NoScrollbar(),
+          builder: (context, viewport) => ValueListenableBuilder(
+            valueListenable: Scroll.of(context).dimensions,
+            child: viewport,
+            builder: (_, range, child) {
+              // 窗口宽度或字号改变会影响真实行程。单纯滚动标题栏不重置它。
+              if (range != null && _range != range) {
+                _range = range;
+                _reveal(active?.value);
+              }
+              return widget.buildViewport(context, child!);
+            },
+          ),
           children: [
-            SizedBox(
-              width: wide ? math.min(constraints.maxWidth, widget.tabs.length * widget.maxTabWidth) : null,
-              child: ButtonGroup<T>.single(
-                inheritTheme: false,
-                semantics: Semantics(container: true, explicitChildNodes: true, role: .tabBar),
-                block: wide,
-                modelValue: _stripModel,
-                disabled: widget.disabled,
-                autofocus: widget.autofocus,
-                items: [
-                  for (final tab in widget.tabs)
-                    ButtonGroupItem(
-                      value: tab.value,
-                      child: tab.label,
-                      disabled: tab.disabled,
-                      semanticLabel: tab.semanticLabel,
-                      onPressed: () => _choose(tab.value),
-                    ),
-                ],
-                itemStyleBuilder: _tabStyle,
-                itemBuilder: _buildTab,
+            Div(
+              style: .new(
+                minWidth: constraints.hasBoundedWidth ? constraints.maxWidth : null,
+                widthFactor: 1,
+                heightFactor: 1,
+                alignment: widget.alignment.resolve(Directionality.of(context)),
               ),
+              child: indicator == null && widget.controller == null
+                  ? group
+                  : CustomPaint(
+                      key: _track,
+                      foregroundPainter: indicator == null ? null : _TabPainter(_position, _bounds, indicator),
+                      child: group,
+                    ),
             ),
           ],
         );

@@ -8,6 +8,7 @@ import 'package:core_widgets/widgets.dart';
 import '../../forms/button_group/button_group.dart';
 
 part 'strip.dart';
+part 'motion.dart';
 part 'style.dart';
 
 /// 页签和正文以唯一业务值关联；正文默认在首次访问时挂载并保留状态。
@@ -54,6 +55,9 @@ typedef TabStyleBuilder<T> = Style? Function(BuildContext context, TabItemState<
 /// 装饰已经具有 tab 角色、焦点和事件的行，不另建激活动作。
 typedef TabBuilder<T> = Widget Function(BuildContext context, TabItemState<T> tab, Div row);
 
+/// 在标题栏上绘制一条共享指示器。[bounds] 是随选择或翻页进度插值的实际页签范围。
+typedef TabIndicator = void Function(Canvas canvas, Rect bounds);
+
 /// 手动激活的页签：方向键/Home/End 移焦，Enter/空格激活，支持窄屏滚动与 RTL。
 ///
 /// 不隐式绑定表单。未传值时选择首个可用项；外部值不存在时只在界面回退到首个可用项，
@@ -65,6 +69,11 @@ class Tabs<T> extends ModelValue<T?> {
     super.modelValue,
     super.onChanged,
     required this.tabs,
+    this.controller,
+    this.centerActive = false,
+    this.alignment = .centerStart,
+    this.indicator,
+    this.animationDuration = const .new(milliseconds: 280),
     this.style,
     this.tabStyle,
     this.contentStyle,
@@ -84,6 +93,30 @@ class Tabs<T> extends ModelValue<T?> {
 
   /// 按阅读顺序排列，value 必须唯一。
   final List<TabItem<T>> tabs;
+
+  /// 与外部 [PageView] 共用的控制器。第 i 页对应第 i 个标题，模型仍然使用 [TabItem.value]。
+  /// 只提供标题时不用设置 [TabItem.child]。控制器由创建方释放。
+  final PageDriver? controller;
+
+  /// 激活时尽量把标题滚到可见区域中心。默认只移动被遮挡的部分。
+  final bool centerActive;
+
+  /// 标题栏未占满宽度时的对齐方式，方向随文字方向变化。
+  final AlignmentDirectional alignment;
+
+  /// 在所有标题上方绘制的指示器。只负责绘制，不接收手势。
+  final TabIndicator? indicator;
+
+  /// 点击标题切换指示器和页面的时长。拖动时直接跟随页面，不另做动画。
+  final Duration animationDuration;
+
+  /// 品牌在这里解析当前主题下的指示器，避免绘制期间再查找上级样式。
+  @protected
+  TabIndicator? buildIndicator(BuildContext context, TabItem<T> active) => indicator;
+
+  /// 在滚动视口两侧添加品牌控件。滚动范围改变时重新调用，可用 [Scroll.of] 读取当前范围。
+  @protected
+  Widget buildViewport(BuildContext context, Widget viewport) => viewport;
 
   /// 容器、页签共享外观和正文槽外观。
   final Style? style, tabStyle, contentStyle;
@@ -122,17 +155,38 @@ class Tabs<T> extends ModelValue<T?> {
 }
 
 /// 页签模型和正文生命周期。品牌层只替换外观，不接管选择与滚动逻辑。
-class TabsState<T> extends State<Tabs<T>> with ModelValueMixin<Tabs<T>, T?> {
+class TabsState<T> extends State<Tabs<T>> with SingleTickerProviderStateMixin, ModelValueMixin<Tabs<T>, T?> {
   final _visited = <T>{};
   final _anchors = <T, GlobalKey>{};
+  final _track = GlobalKey();
+  late final AnimationController _position;
+  int? _indexBeforeAttach;
+  bool _drivingPage = false;
   // 页签栏只同步当前可见的选择，不让内部单选组接管祖先表单，也不把回退值当作用户提交。
   late final _stripModel = ValueNotifier<T?>(effectiveValue);
   bool _revealScheduled = false;
   T? _revealValue;
-  double? _width;
+  ({double viewport, double min, double max})? _range;
 
   @override
   T? get defaultValue => widget.tabs.where((tab) => !tab.disabled).firstOrNull?.value;
+
+  @override
+  T? get initialValue {
+    final pages = widget.controller;
+    if (pages == null || widget.value != null || widget.modelValue != null || widget.tabs.isEmpty) {
+      return super.initialValue;
+    }
+    final page = pages.page?.round() ?? pages.initialPage;
+    return widget.tabs[page.clamp(0, widget.tabs.length - 1)].value;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _position = .unbounded(vsync: this, value: _activeIndex.toDouble());
+    _connectPages();
+  }
 
   /// 当前显示的业务值；无有效项时为 null。不存在的外部值不会被回写。
   T? get effectiveValue => widget.tabs.any((tab) => tab.value == value) ? value : defaultValue;
@@ -140,39 +194,87 @@ class TabsState<T> extends State<Tabs<T>> with ModelValueMixin<Tabs<T>, T?> {
   @override
   void didChangeValue(T? previous) {
     _stripModel.value = effectiveValue;
-    _reveal(effectiveValue);
+    // 页面对齐后提交的值不用再反向发起一次翻页。
+    final pages = widget.controller;
+    if (pages == null || pages.isScrolling || pages.page?.round() != _activeIndex) _selectPage();
   }
 
   @override
   void didUpdateWidget(Tabs<T> oldWidget) {
+    final changedDriver = widget.controller != oldWidget.controller;
+    if (changedDriver) oldWidget.controller?.removeListener(_readPage);
     super.didUpdateWidget(oldWidget);
+    if (changedDriver) {
+      _drivingPage = false;
+      _position.value = _activeIndex.toDouble();
+      _connectPages();
+    }
     // 只更新正文或刷新外观时，保留用户手动滚到的标题；顺序和选中项变化才重新定位。
     final active = effectiveValue;
-    var reposition =
-        _stripModel.value != active ||
-        widget.tabs.length != oldWidget.tabs.length ||
-        widget.equalWidth != oldWidget.equalWidth ||
-        widget.minTabWidth != oldWidget.minTabWidth ||
-        widget.maxTabWidth != oldWidget.maxTabWidth;
+    var reordered = widget.tabs.length != oldWidget.tabs.length;
     final values = <T>{};
     for (var i = 0; i < widget.tabs.length; i++) {
       final key = widget.tabs[i].value;
       values.add(key);
-      if (!reposition && key != oldWidget.tabs[i].value) reposition = true;
+      if (!reordered && key != oldWidget.tabs[i].value) reordered = true;
     }
     _visited.retainAll(values);
     _anchors.removeWhere((value, _) => !values.contains(value));
-    _stripModel.value = active;
-    if (reposition) _reveal(active);
+    if (reordered || _stripModel.value != active) {
+      _stripModel.value = active;
+      _selectPage(jump: true);
+    } else if (widget.centerActive != oldWidget.centerActive ||
+        widget.equalWidth != oldWidget.equalWidth ||
+        widget.minTabWidth != oldWidget.minTabWidth ||
+        widget.maxTabWidth != oldWidget.maxTabWidth) {
+      _reveal(active);
+    }
+  }
+
+  /// 滑动只更新指示器与标题栏位置。停稳后才提交一次，跨多页时不逐个激活途经项。
+  void _readPage() {
+    final pages = widget.controller;
+    if (pages == null) return;
+    final page = pages.page;
+    if (page == null || widget.tabs.isEmpty) return;
+    final previous = _indexBeforeAttach;
+    _indexBeforeAttach = null;
+    if (previous != null) {
+      final index = _activeIndex;
+      // 显式选中值或正文就绪前做出的选择优先，否则沿用 PageView 恢复的页码。
+      final explicit = widget.modelValue != null || widget.value != null || index != previous;
+      if (explicit && index >= 0 && page != index) {
+        pages.jumpToPage(index);
+        return;
+      }
+    }
+    final p = page.clamp(0.0, (widget.tabs.length - 1).toDouble());
+    _position.value = p;
+    // 主动点标题时，从用户当前滚到的位置揭示目标，不能在第一帧跳回旧页。
+    final moving = pages.isScrolling;
+    if (!moving) _drivingPage = false;
+    if (!_drivingPage) _followPage(p);
+    if (moving) return;
+    final next = widget.tabs[p.round()].value;
+    if (next == effectiveValue) return;
+    if (previous != null) {
+      receiveValue(next);
+    } else {
+      setValue(next);
+    }
   }
 
   /// 即使点击的是已显示的回退项，也应提交这次明确的选择。
   void _choose(T next) {
     if (!mounted || widget.disabled || !widget.tabs.any((t) => t.value == next && !t.disabled)) return;
-    setValue(next);
+    if (next == value) {
+      if (widget.centerActive || widget.controller?.isScrolling == true) _selectPage();
+    } else {
+      setValue(next);
+    }
   }
 
-  /// 只移动横向栏中被遮挡的部分。已可见的页签不能在指针按下或选中时从指针下滑走。
+  /// 焦点移动只揭示标题；显式开启居中后也只对激活项居中。
   void _reveal(T? value) {
     _revealValue = value;
     if (_revealScheduled) return;
@@ -183,15 +285,24 @@ class TabsState<T> extends State<Tabs<T>> with ModelValueMixin<Tabs<T>, T?> {
       final target = _anchors[_revealValue]?.currentContext;
       if (target == null) return;
       final scroll = Scroll.maybeOf(target, axis: .horizontal);
+      final center = widget.centerActive && _revealValue == effectiveValue;
+      if (!_drivingPage && widget.controller?.isScrolling == true && _revealValue == effectiveValue) return;
       scroll?.ensureVisible(
         target,
-        duration: MediaQuery.maybeDisableAnimationsOf(context) == true ? .zero : const .new(milliseconds: 160),
+        alignment: center ? .5 : null,
+        duration: _duration == Duration.zero
+            ? .zero
+            : center
+            ? _duration
+            : const .new(milliseconds: 160),
       );
     });
   }
 
   @override
   void dispose() {
+    widget.controller?.removeListener(_readPage);
+    _position.dispose();
     _stripModel.dispose();
     super.dispose();
   }
@@ -202,7 +313,7 @@ class TabsState<T> extends State<Tabs<T>> with ModelValueMixin<Tabs<T>, T?> {
     final active = effectiveValue;
     final selected = widget.tabs.where((t) => t.value == active).firstOrNull;
     if (selected != null) _visited.add(selected.value);
-    final strip = _buildStrip(active);
+    final strip = _buildStrip(selected);
     return Div(
       style: widget.style ?? StyleContext(context).getStyle(Tokens.tabs),
       child: LayoutBuilder(

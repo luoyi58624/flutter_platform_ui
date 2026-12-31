@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/widgets.dart' show PageView;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
@@ -32,6 +33,14 @@ void main() {
     expect(tester.widget<AndroidBottomTabBar>(bar).selectedIndex, 1);
     expect(tester.widget<AndroidListTile>(find.byType(AndroidListTile)).title, '漫步湖畔');
     await Evidence.save(tester, key, 'm3-navigation');
+    await tester.drag(find.byType(PageView), const .new(-260, 0));
+    await tester.pumpAndSettle();
+    expect(tester.widget<AndroidBottomTabBar>(bar).selectedIndex, 2);
+    expect(tester.widget<AndroidListTile>(find.byType(AndroidListTile)).title, '清晨的街道');
+    await tester.drag(find.byType(PageView), const .new(260, 0));
+    await tester.pumpAndSettle();
+    expect(tester.widget<AndroidBottomTabBar>(bar).selectedIndex, 1);
+    expect(tester.widget<AndroidListTile>(find.byType(AndroidListTile)).title, '漫步湖畔');
   });
 
   testWidgets('直接打开靠后示例可见选中项，手动上翻不被换肤打断，返回总览时重新定位', (tester) async {

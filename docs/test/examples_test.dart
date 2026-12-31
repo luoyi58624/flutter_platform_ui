@@ -13,6 +13,7 @@ import 'package:core_widgets/base_widgets.dart'
 import 'package:core_widgets/cores.dart'
     show Div, Editable, EditableState, RenderDiv, Scroll, TokenExt;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/widgets.dart' show PageView;
 import 'package:docs/examples/base_widgets/canvas.dart';
 import 'package:docs/preview.g.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -670,6 +671,23 @@ void main() {
     for (var i = 0; i < 4; i++) {
       expect(item(i).value, isFalse);
     }
+  });
+
+  testWidgets('Linked tabs follow a swipe inside the narrow web preview', (
+    tester,
+  ) async {
+    await show(tester, 'm3TabPages');
+    final body = find.byType(PageView);
+    final pages = tester.widget<PageView>(body).controller!;
+    expect(pages.page, 2);
+    await tester.drag(body, const .new(-164, 0));
+    await tester.pumpAndSettle();
+    expect(label('4 / Coffee shop'), findsOneWidget);
+    expect(tester.widget<Div>(label('Coffee shop')).selected, isTrue);
+    pages.jumpToPage(8);
+    await tester.pumpAndSettle();
+    expect(label('After dark').hitTestable(), findsOneWidget);
+    expect(label('9 / After dark'), findsOneWidget);
   });
 
   testWidgets('Ripple preview separates the hit area from the painted face', (
