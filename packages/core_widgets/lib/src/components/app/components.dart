@@ -3,6 +3,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart' show SelectionStyle, Style;
 
 import '../basic/button/button.dart' show ButtonState, ButtonThemeData;
+import '../basic/button/default.dart' show DefaultButtonState;
 import '../basic/button_group/button_group.dart' show ButtonGroupState;
 import '../basic/icon_button/icon_button.dart' show IconButtonState;
 import 'theme.dart' show ThemeType, Tokens;
@@ -106,7 +107,7 @@ class Components {
   PlatformIcons get icons => .current;
 
   /// 每次挂载创建一个新按钮状态。品牌子类覆盖此方法，不转发配置。
-  ButtonState createButtonState() => .new();
+  ButtonState createButtonState() => DefaultButtonState();
 
   /// 每个按钮组独立维护绑定值和焦点，平台只创建对应类型的状态。
   ButtonGroupState<D> createButtonGroupState<D>() => .new();
