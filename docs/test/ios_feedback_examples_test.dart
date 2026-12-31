@@ -9,7 +9,7 @@ void main() {
   testWidgets('进度示例在两种模式之间切换时保留实际计数', (tester) async {
     await tester.preview(iosProgress(), height: 336);
     expect(tester.label('3/5'), findsOneWidget);
-    final stepper = tester.getCenter(find.byType(CupertinoStepper));
+    final stepper = tester.getCenter(find.byType(IosStepper));
     await tester.tapAt(stepper.translate(29, 0));
     await tester.pumpAndSettle();
     expect(tester.label('4/5'), findsOneWidget);
@@ -27,7 +27,7 @@ void main() {
       await tester.tapLabel('Archive');
       expect(tester.label('No messages'), findsOneWidget);
       if (action == 'Restore') {
-        await tester.drag(find.byType(CupertinoBanner), const .new(0, -160));
+        await tester.drag(find.byType(IosBanner), const .new(0, -160));
         await tester.pumpAndSettle();
         expect(tester.label('Undo'), findsNothing);
       }

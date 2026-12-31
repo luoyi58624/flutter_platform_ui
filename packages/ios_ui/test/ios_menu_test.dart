@@ -6,10 +6,10 @@ import 'package:ios_ui/ios_ui.dart';
 
 void main() {
   Finder label(String value) => find.byWidgetPredicate((w) => w is Div && w.child == value);
-  Widget host(Widget child, {CupertinoVersion version = .ios26, double width = 326}) {
-    Components.instance = CupertinoComponents(version: version);
+  Widget host(Widget child, {IosVersion version = .ios26, double width = 326}) {
+    Components.instance = IosComponents(version: version);
     return App(
-      child: CupertinoApp(
+      child: IosApp(
         home: Center(
           child: SizedBox(width: width, child: child),
         ),
@@ -21,7 +21,7 @@ void main() {
     final calls = <String>[];
     final changes = <bool>[];
     Widget menu(bool disabled) => host(
-      CupertinoMenuButton(
+      IosMenuButton(
         disabled: disabled,
         onOpenChanged: changes.add,
         items: [
@@ -58,7 +58,7 @@ void main() {
     final key = GlobalKey<PopupState>();
     int calls = 0;
     Widget anchor(bool empty) => host(
-      CupertinoMenuAnchor(
+      IosMenuAnchor(
         popupKey: key,
         triggers: const {},
         items: [
@@ -96,14 +96,14 @@ void main() {
 
   testWidgets('气泡在页面底部翻转方向，关闭按钮只关闭自身，点外部也能收起', (tester) async {
     final states = <bool>[];
-    Components.instance = const CupertinoComponents(version: .ios18);
+    Components.instance = const IosComponents(version: .ios18);
     await tester.pumpWidget(
       App(
-        child: CupertinoApp(
+        child: IosApp(
           home: Column(
             mainAxisAlignment: .end,
             children: [
-              CupertinoPopover(
+              IosPopover(
                 width: 210,
                 onOpenChanged: states.add,
                 builder: (_, close) => Button(onTap: (_) => close(), child: 'Done'),
@@ -137,9 +137,9 @@ void main() {
   testWidgets('提示气泡长按显示，自动消失；未绘制材质时仍然裁剪', (tester) async {
     await tester.pumpWidget(
       host(
-        const CupertinoPopupSurface(
+        const IosPopupSurface(
           isSurfacePainted: false,
-          child: CupertinoTooltip(
+          child: IosTooltip(
             message: 'Sort by date',
             child: Div(child: 'Target'),
           ),
@@ -156,11 +156,11 @@ void main() {
     expect(label('Sort by date'), findsNothing);
   });
 
-  for (final version in CupertinoVersion.values) {
+  for (final version in IosVersion.values) {
     testWidgets('$version 关闭跟随时工具栏组内可滑选，跨组取消，窄屏更多菜单保留命令', (tester) async {
       final calls = <String>[];
       Widget bar(double width) => host(
-        CupertinoToolbar(
+        IosToolbar(
           followFinger: false,
           moreLabel: 'More',
           items: [
@@ -187,20 +187,20 @@ void main() {
       await tester.pumpWidget(bar(154));
       await tester.pumpAndSettle();
       expect(label('B'), findsNothing);
-      await tester.tap(find.byType(CupertinoMenuAnchor));
+      await tester.tap(find.byType(IosMenuAnchor));
       await tester.pumpAndSettle();
       await tester.tap(label('C'));
       await tester.pumpAndSettle();
       expect(calls, ['B', 'C']);
       await tester.pumpWidget(bar(320));
       await tester.pumpAndSettle();
-      expect(find.byType(CupertinoMenuAnchor), findsNothing);
+      expect(find.byType(IosMenuAnchor), findsNothing);
     });
 
     testWidgets('$version 工具栏默认越界跟随且收纳后不串组，更多与破坏性操作必须实际命中', (tester) async {
       final calls = <String>[];
       Widget bar(double width) => host(
-        CupertinoToolbar(
+        IosToolbar(
           items: [
             .new(label: 'A', onPressed: () => calls.add('A')),
             const .spacer(),
@@ -230,11 +230,11 @@ void main() {
       expect(calls, ['Delete']);
       await tester.pumpWidget(bar(201));
       await tester.pumpAndSettle();
-      expect(find.byType(CupertinoMenuAnchor), findsOneWidget);
+      expect(find.byType(IosMenuAnchor), findsOneWidget);
       expect(label('Delete'), findsNothing);
       await slide('A', center('B').translate(0, -100));
       expect(calls, ['Delete', 'A']);
-      await slide('B', tester.getCenter(find.byType(CupertinoMenuAnchor)).translate(0, -100));
+      await slide('B', tester.getCenter(find.byType(IosMenuAnchor)).translate(0, -100));
       expect(label('Delete'), findsNothing);
       expect(calls, ['Delete', 'A']);
     });

@@ -8,7 +8,7 @@
 
 现有未命名构造的逐参数对照，来自工作区解析结果。表中的 — 表示没有这个命名参数，不代表默认值为 false。onTap 显示为解析后的函数类型，源码使用 EventHandler。iOS 的 filled 是另一个具名构造，不是 bool 参数。
 
-| 命名参数 | [Button](../../../../packages/core_widgets/lib/src/base_widgets/basic/button/button.dart#L73) | [AndroidButton](../../../../packages/android_ui/lib/src/components/basic/button/index.dart#L11) | [CupertinoButton](../../../../packages/ios_ui/lib/src/components/basic/button/index.dart#L16) | [WinButton](../../../../packages/win_ui/lib/src/components/basic/button/index.dart#L13) |
+| 命名参数 | [Button](../../../../packages/core_widgets/lib/src/base_widgets/basic/button/button.dart#L73) | [AndroidButton](../../../../packages/android_ui/lib/src/components/basic/button/index.dart#L11) | [IosButton](../../../../packages/ios_ui/lib/src/components/basic/button/index.dart#L16) | [WinButton](../../../../packages/win_ui/lib/src/components/basic/button/index.dart#L13) |
 | --- | --- | --- | --- | --- |
 | `key` | `Key?` | `Key?` | `Key?` | `Key?` |
 | `style` | `Style?` | `Style?` | `Style?` | `Style?` |
@@ -51,7 +51,7 @@
 1. **冻结基线。** 重新核实 [19 处正式库内构造和外部位置](03-button-uses.md)。对每处标明是一般动作、定制热区、复用声明、还是品牌自身。重新搜构造引用、别名、类型判断、扩展接收者和 show/hide。若工作区已经迁移目录，先按符号定位，不拷旧文件。
 2. **列出不可兼得项。** 用户已经要求 Button 不继承 Div；所以任意第三方把 Button 赋给 Div 的代码不可能原样兼容。Tag 关闭回调依赖这个关系；Table 展开回调主要读取参数。未确认怎样迁移公开回调，不允许顺带改两个签名。
 3. **先收口直接依赖。** Android 图标按钮、消息关闭、日期和时间热区、Tag 回调共五个直接的 Button.withRipple 接收者，外加 AndroidButton 本体通过 decorate(Div) 间接使用。逐一证明保留事件与语义、最后接收者确实是 Div；不改波纹实现。
-4. **排除递归。** 旧 AndroidButton、CupertinoButton、WinButton 的 build 都会创建 Base Button。先用测试验证候选平台 State 最后不会构造自身或再回公共入口，才能启用对应品牌。保留原入口时也必须明确哪个节点唯一拥有行为。若删除入口，先列全调用者的修改，不留“临时转发”。
+4. **排除递归。** 旧 AndroidButton、IosButton、WinButton 的 build 都会创建 Base Button。先用测试验证候选平台 State 最后不会构造自身或再回公共入口，才能启用对应品牌。保留原入口时也必须明确哪个节点唯一拥有行为。若删除入口，先列全调用者的修改，不留“临时转发”。
 5. **一次通过依赖边界。** 正式切断旧类型关系的提交必须同时处理仍引用 ButtonElement、ButtonFactory 的导出与测试，以及所有必须同改的调用。允许为前置步骤分别提交可独立编译的改动；不允许先提交坏掉的公共类型，让后续三个品牌逐步救回来。
 6. **分端启用及验证。** 只在相应入口和回退方式确定后逐端接入。如果一端必须先改共享部件或其他包才能通过，先给出最小关联文件，不以“顺便统一”为由放大本次范围。
 
@@ -89,12 +89,12 @@
 
 ## 6. iOS：先证明版本能读到，再谈玻璃
 
-- [CupertinoComponents.of](../../../../packages/ios_ui/lib/src/app/index.dart#L39) 在仅 App 的用例已经失败，详见[两版实测](05-probe.md)。[ControlSkin.of](../../../../packages/ios_ui/lib/src/components/skin/index.dart#L32) 依赖它；[GlassSurface](../../../../packages/ios_ui/lib/src/components/skin/glass.dart#L55) 另查局部值。**两条路径是独立检查**。前者不抛错不能证明后者加载了透镜。
-- [现有 State](../../../../packages/ios_ui/lib/src/components/basic/button/index.dart#L76) 已经有本地光源，不要再创建一个外层 StatefulWidget 来转发字段。默认和 filled 的外观选择不可因改声明而丢失。若复用 State，先确认新 Widget 静态类型如何访问原私有 _filled，不能对每个普通 Button 强转成 CupertinoButton。
+- [IosComponents.of](../../../../packages/ios_ui/lib/src/app/index.dart#L39) 在仅 App 的用例已经失败，详见[两版实测](05-probe.md)。[ControlSkin.of](../../../../packages/ios_ui/lib/src/components/skin/index.dart#L32) 依赖它；[GlassSurface](../../../../packages/ios_ui/lib/src/components/skin/glass.dart#L55) 另查局部值。**两条路径是独立检查**。前者不抛错不能证明后者加载了透镜。
+- [现有 State](../../../../packages/ios_ui/lib/src/components/basic/button/index.dart#L76) 已经有本地光源，不要再创建一个外层 StatefulWidget 来转发字段。默认和 filled 的外观选择不可因改声明而丢失。若复用 State，先确认新 Widget 静态类型如何访问原私有 _filled，不能对每个普通 Button 强转成 IosButton。
 - 18 的文字与实色、26 的中性与着色玻璃分别验证；高对比度、禁用、减弱动态效果、用户自定义渐变、圆角、滤镜各有影响。禁止用“iOS 就是玻璃”覆盖回退分支。
 - 按下和移动时从局部坐标计算光源，仍转发用户原始回调一次。拖出、取消、滚动冲突后外观恢复。禁用或不追光时不丢用户事件。滤镜未加载、加载成功与卸载后异步返回均检查。
 - 原顺序为版本表面、主题 actionTextStyle、实例 style。主入口只有 App 时也要验证来源。区分输入清除、ActionSheet 选项、iOS 18 对话框自定义操作与 iOS 26 显式按钮，不能每行再套玻璃。
-- 本次调查不决定删除 CupertinoTheme 或局部 Provider。若目标变为删除，必须先把旧测试的版本、明暗、样式、导航和选区来源逐项列明，不能仅改 Button。
+- 本次调查不决定删除 IosTheme 或局部 Provider。若目标变为删除，必须先把旧测试的版本、明暗、样式、导航和选区来源逐项列明，不能仅改 Button。
 
 ## 7. Windows：焦点、主命令、外观缓存各自验证
 

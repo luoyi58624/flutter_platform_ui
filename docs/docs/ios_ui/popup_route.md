@@ -1,4 +1,4 @@
-# CupertinoDialogRoute 自定义模态路由
+# IosDialogRoute 自定义模态路由
 
 点 **Quality** 调整滑块。点遮罩放弃修改，点 **Apply** 把整数带回编辑器。再点 **Finish**，选择 **Save** 保存、**Discard** 恢复或 **Stay** 留在原地。自定义对话框里的返回值是枚举，不是布尔值。
 
@@ -21,11 +21,11 @@
 
 | 需求 | 入口 | 背景页面 |
 | --- | --- | --- |
-| 二选一，可异步校验 | [CupertinoAlertDialog.show](./alert_dialog) | 保持原大小 |
-| 多项决策或自定义表单 | `CupertinoDialogRoute.show<T>` + `CupertinoDialogAction` | 保持原大小 |
-| 从底部临时展开自定义内容 | `CupertinoModalPopupRoute.show<T>` + `CupertinoPopupSurface` | 保持原大小 |
-| 仅从底部选择一个命令 | [CupertinoActionSheet.show](./action_sheet) | 保持原大小 |
-| 连续拖动高度、承载另一页 | [CupertinoSheet.show](./sheet) | 随拖动退到后方 |
+| 二选一，可异步校验 | [IosAlertDialog.show](./alert_dialog) | 保持原大小 |
+| 多项决策或自定义表单 | `IosDialogRoute.show<T>` + `IosDialogAction` | 保持原大小 |
+| 从底部临时展开自定义内容 | `IosModalPopupRoute.show<T>` + `IosPopupSurface` | 保持原大小 |
+| 仅从底部选择一个命令 | [IosActionSheet.show](./action_sheet) | 保持原大小 |
+| 连续拖动高度、承载另一页 | [IosSheet.show](./sheet) | 随拖动退到后方 |
 
 两个路由都能直接通过 `Navigator.push` 使用。`show` 还会捕获入口的主题、阅读方向和减少动态效果偏好。用 `useRootNavigator: true` 盖住整个标签容器。
 

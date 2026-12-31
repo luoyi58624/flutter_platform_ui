@@ -10,7 +10,7 @@ Widget iosStart() => const IosStartExample();
 
 // #region setup
 void main() {
-  Components.instance = const CupertinoComponents();
+  Components.instance = const IosComponents();
   runApp(const App(child: IosStartExample()));
 }
 
@@ -24,7 +24,7 @@ class IosStartExample extends StatelessWidget {
   });
 
   /// Replace the preset without replacing the navigator.
-  final CupertinoVersion version;
+  final IosVersion version;
 
   /// A full page owns its viewport. Compact examples scroll only if needed.
   final bool fill;
@@ -42,7 +42,7 @@ class IosStartExample extends StatelessWidget {
       pageBuilder: (context, _, _) => builder(context),
     ),
     builder: (_, navigator) => Div(
-      style: CupertinoComponents(version: version).style,
+      style: IosComponents(version: version).style,
       child: navigator!,
     ),
     home: fill ? child : Center(child: Scroll.single(child: child)),

@@ -5,9 +5,9 @@ import 'package:core_widgets/flutter_widgets.dart';
 import '../../../app/index.dart';
 
 /// 通知数量或状态点。既能放在行尾，也能叠在图标上，隐藏时保留宿主的状态。
-class CupertinoBadge extends StatelessWidget {
+class IosBadge extends StatelessWidget {
   /// 展示数字或短文本。超过 [max] 的数字带加号，零默认隐藏。
-  const CupertinoBadge({
+  const IosBadge({
     super.key,
     required this.value,
     this.child,
@@ -21,7 +21,7 @@ class CupertinoBadge extends StatelessWidget {
        assert(max >= 0);
 
   /// 不带文本的状态点。建议为其提供 [semanticLabel]。
-  const CupertinoBadge.dot({super.key, this.child, this.hidden = false, this.color, this.offset, this.semanticLabel})
+  const IosBadge.dot({super.key, this.child, this.hidden = false, this.color, this.offset, this.semanticLabel})
     : _dot = true,
       value = null,
       max = 0,
@@ -60,7 +60,7 @@ class CupertinoBadge extends StatelessWidget {
         max: max,
         hidden: !visible,
         isDot: _dot,
-        bgColor: color ?? CupertinoColors.systemRed.resolveFrom(context),
+        bgColor: color ?? IosColors.systemRed.resolveFrom(context),
         offset: offset,
         child: child,
       ),
@@ -69,9 +69,9 @@ class CupertinoBadge extends StatelessWidget {
 }
 
 /// 分隔内容的细线。水平线的 [indent] 随阅读方向翻转，竖线按上下缩进。
-class CupertinoDivider extends StatelessWidget {
+class IosDivider extends StatelessWidget {
   /// 线段默认占满主轴；竖向使用时需由父级限定高度。
-  const CupertinoDivider({
+  const IosDivider({
     super.key,
     this.vertical = false,
     this.indent = 0,

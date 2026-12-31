@@ -5,9 +5,9 @@ import 'package:core_widgets/flutter_widgets.dart';
 import '../../../app/index.dart';
 
 /// 带导航栏、底部操作区和键盘避让的 iOS 页面。各栏分别消费对应的安全区。
-class CupertinoPageScaffold extends StatelessWidget {
+class IosPageScaffold extends StatelessWidget {
   /// 将正文放在 [navigationBar] 与 [bottomBar] 之间。透明浮动栏可按需让内容延伸到底部。
-  const CupertinoPageScaffold({
+  const IosPageScaffold({
     super.key,
     required this.child,
     this.navigationBar,
@@ -39,7 +39,7 @@ class CupertinoPageScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    CupertinoComponents.of(context);
+    IosComponents.of(context);
     final background = backgroundColor ?? Div.of(context).bgColor;
     return Scaffold(
       style: .new(bgColor: background, vars: {Tokens.currentBgColor: background}),

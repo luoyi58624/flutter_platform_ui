@@ -12,7 +12,7 @@ import 'start.dart' show IosStartExample;
 Widget iosControls() => const IosControlsExample();
 
 void main() {
-  Components.instance = const CupertinoComponents(version: .ios26);
+  Components.instance = const IosComponents(version: .ios26);
   runApp(const App(child: IosControlsExample()));
 }
 
@@ -23,7 +23,7 @@ class IosControlsExample extends HookWidget {
   @override
   Widget build(BuildContext context) {
     // #region version
-    final version = useState<CupertinoVersion?>(.ios26);
+    final version = useState<IosVersion?>(.ios26);
     return IosStartExample(
       version: version.value ?? .ios18,
       child: SizedBox(
@@ -32,11 +32,11 @@ class IosControlsExample extends HookWidget {
           mainAxisSize: .min,
           spacing: 16,
           children: [
-            CupertinoSegmentedControl<CupertinoVersion>(
+            IosSegmentedControl<IosVersion>(
               modelValue: version,
               onChanged: (next) {
                 if (next != null) {
-                  Components.instance = CupertinoComponents(version: next);
+                  Components.instance = IosComponents(version: next);
                 }
               },
               items: const [
@@ -77,7 +77,7 @@ class _SoundSettings extends HookWidget {
             crossAxisAlignment: .center,
             children: [
               const Text('Sound', style: .new(fontWeight: .w600)),
-              CupertinoSwitch(modelValue: enabled, semanticLabel: 'Sound'),
+              IosSwitch(modelValue: enabled, semanticLabel: 'Sound'),
             ],
           ),
           Wrap(
@@ -88,7 +88,7 @@ class _SoundSettings extends HookWidget {
               Text('${volume.value.round()}%'),
             ],
           ),
-          CupertinoSlider(
+          IosSlider(
             modelValue: volume,
             max: 100,
             step: 5,
@@ -96,7 +96,7 @@ class _SoundSettings extends HookWidget {
             valueLabelFormat: (value) => '${value.round()}%',
           ),
           const SizedBox(height: 8),
-          CupertinoSegmentedControl<String>(
+          IosSegmentedControl<String>(
             modelValue: tone,
             disabled: !enabled.value,
             items: const [

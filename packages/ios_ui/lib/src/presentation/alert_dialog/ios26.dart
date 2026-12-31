@@ -10,7 +10,7 @@ const _DialogSkin _ios26 = (
   betweenColumns: SizedBox(width: 8),
 );
 
-extension on CupertinoDialogAction {
+extension on IosDialogAction {
   /// 默认及破坏性操作采用着色玻璃，普通操作保持中性。
   Widget _glassButton(Color danger, bool enabled, void Function(TapEventDetails) press) =>
       isDefaultAction || isDestructiveAction

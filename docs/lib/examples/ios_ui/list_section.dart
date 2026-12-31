@@ -10,7 +10,7 @@ import 'start.dart' show IosStartExample;
 Widget iosListSection() => const _Settings();
 
 void main() {
-  Components.instance = const CupertinoComponents(version: .ios26);
+  Components.instance = const IosComponents(version: .ios26);
   runApp(App(child: iosListSection()));
 }
 
@@ -19,7 +19,7 @@ class _Settings extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final version = useState<CupertinoVersion?>(.ios26);
+    final version = useState<IosVersion?>(.ios26);
     return IosStartExample(
       version: version.value ?? .ios18,
       child: SizedBox(
@@ -30,11 +30,11 @@ class _Settings extends HookWidget {
           children: [
             Padding(
               padding: const .symmetric(horizontal: 16),
-              child: CupertinoSegmentedControl<CupertinoVersion>(
+              child: IosSegmentedControl<IosVersion>(
                 modelValue: version,
                 onChanged: (next) {
                   if (next != null) {
-                    Components.instance = CupertinoComponents(version: next);
+                    Components.instance = IosComponents(version: next);
                   }
                 },
                 items: const [
@@ -61,10 +61,10 @@ class _Reminders extends HookWidget {
     final hour = useState(9);
     Future<void> chooseTime() async {
       var draft = hour.value;
-      final saved = await CupertinoAlertDialog.show(
+      final saved = await IosAlertDialog.show(
         context,
         title: 'Alert time',
-        content: CupertinoPicker<int>(
+        content: IosPicker<int>(
           value: draft,
           semanticLabel: 'Hour',
           visibleItemCount: 3,
@@ -77,24 +77,21 @@ class _Reminders extends HookWidget {
       if (context.mounted && saved) hour.value = draft;
     }
 
-    return CupertinoListSection.insetGrouped(
+    return IosListSection.insetGrouped(
       header: 'Reminders',
       footer: 'Changes apply to this trip only.',
       children: [
-        CupertinoListTile(
+        IosListTile(
           title: 'Alerts',
-          trailing: CupertinoSwitch(
-            modelValue: enabled,
-            semanticLabel: 'Alerts',
-          ),
+          trailing: IosSwitch(modelValue: enabled, semanticLabel: 'Alerts'),
         ),
-        CupertinoListTile(
+        IosListTile(
           title: 'Time',
           additionalInfo: '${hour.value} AM',
           disabled: !enabled.value,
           onTap: (_) => chooseTime(),
         ),
-        const CupertinoListTile(title: 'Repeat', additionalInfo: 'Daily'),
+        const IosListTile(title: 'Repeat', additionalInfo: 'Daily'),
       ],
     );
     // #endregion usage

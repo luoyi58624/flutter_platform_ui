@@ -15,13 +15,13 @@ part 'ios18.dart';
 part 'ios26.dart';
 
 /// 露出操作的逻辑边缘，随阅读方向翻转。
-enum CupertinoSwipeSide { leading, trailing }
+enum IosSwipeSide { leading, trailing }
 
 /// 侧滑操作。每一侧的第一项靠近外边缘，也是开启全滑执行时的候选项。
 @immutable
-class CupertinoSwipeAction {
+class IosSwipeAction {
   /// [label] 供视觉和辅助功能使用；有图标时仍保留读屏文字。
-  const CupertinoSwipeAction({
+  const IosSwipeAction({
     required this.label,
     required this.onPressed,
     this.icon,
@@ -46,20 +46,20 @@ class CupertinoSwipeAction {
 }
 
 /// 从外部打开或收起一行。仅在绑定期间持有行的引用，一个控制器对应一个行。
-class CupertinoSwipeActionsController {
+class IosSwipeActionsController {
   _SwipeState? _owner;
 
   /// 当前露出的操作侧。拖动中仍返回上一次停靠位置。
-  CupertinoSwipeSide? get side => _owner?._target;
+  IosSwipeSide? get side => _owner?._target;
 
   /// 展开指定侧，不执行操作。未挂载、无操作或禁用时返回 false。
-  bool open(CupertinoSwipeSide side) => _owner?._settle(side) ?? false;
+  bool open(IosSwipeSide side) => _owner?._settle(side) ?? false;
 
   /// 取消当前手势并收起。
   void close() => _owner?._settle(null);
 
   void _attach(_SwipeState state) {
-    assert(_owner == null, '一个 CupertinoSwipeActionsController 只能绑定一行');
+    assert(_owner == null, '一个 IosSwipeActionsController 只能绑定一行');
     _owner = state;
   }
 }
@@ -68,9 +68,9 @@ class CupertinoSwipeActionsController {
 ///
 /// 短滑露出按钮，点正文或别处收起。按住已露出的按钮可滑到另一项后松手。
 /// 只有显式启用 [allowsFullSwipe]、滑过阈值且松手时，才执行对应侧的第一项。
-class CupertinoSwipeActions extends StatefulWidget {
+class IosSwipeActions extends StatefulWidget {
   /// 动态列表应把代表业务数据的 key 放在本组件上，避免状态跟随位置移动。
-  const CupertinoSwipeActions({
+  const IosSwipeActions({
     super.key,
     required this.child,
     this.leading = const [],
@@ -86,10 +86,10 @@ class CupertinoSwipeActions extends StatefulWidget {
   final Widget child;
 
   /// 分别从阅读起点和终点向内排列，建议每侧不超过三个短操作。
-  final List<CupertinoSwipeAction> leading, trailing;
+  final List<IosSwipeAction> leading, trailing;
 
   /// 可从键盘命令、编辑按钮等位置主动展开或收起。
-  final CupertinoSwipeActionsController? controller;
+  final IosSwipeActionsController? controller;
 
   /// 单个按钮的期望宽度。多项在窄屏上自动收缩，保留正文的关闭区域。
   final double actionExtent;
@@ -101,28 +101,27 @@ class CupertinoSwipeActions extends StatefulWidget {
   final bool disabled;
 
   /// 停靠目标改变时回调，收起传 null；逐帧拖动不会重复触发。
-  final ValueChanged<CupertinoSwipeSide?>? onChanged;
+  final ValueChanged<IosSwipeSide?>? onChanged;
 
   @override
-  State<CupertinoSwipeActions> createState() => _SwipeState();
+  State<IosSwipeActions> createState() => _SwipeState();
 }
 
 typedef _ActionSkin = ({EdgeInsets? margin, BorderRadius? radius, List<BoxShadow>? shadow, Style pressed});
 
-class _SwipeState extends State<CupertinoSwipeActions> with SingleTickerProviderStateMixin {
+class _SwipeState extends State<IosSwipeActions> with SingleTickerProviderStateMixin {
   // 用菜单宽度为单位，正数表示 leading，尺寸改变后仍能对齐停靠位置。
   late final _offset = AnimationController.unbounded(vsync: this);
-  CupertinoSwipeSide? _target;
+  IosSwipeSide? _target;
   double? _down;
   double _origin = 0;
   bool _dragging = false, _armed = false;
   bool _reserveBackEdge = false;
   FocusNode? _returnFocus;
 
-  List<CupertinoSwipeAction> _items(CupertinoSwipeSide side) => side == .leading ? widget.leading : widget.trailing;
-  CupertinoSwipeSide _side(double value) => value > 0 ? .leading : .trailing;
-  double _extent(double width, CupertinoSwipeSide side) =>
-      math.min(width * .72, widget.actionExtent * _items(side).length);
+  List<IosSwipeAction> _items(IosSwipeSide side) => side == .leading ? widget.leading : widget.trailing;
+  IosSwipeSide _side(double value) => value > 0 ? .leading : .trailing;
+  double _extent(double width, IosSwipeSide side) => math.min(width * .72, widget.actionExtent * _items(side).length);
   double _pixels(double width) => _offset.value * _extent(width, _side(_offset.value));
 
   @override
@@ -132,7 +131,7 @@ class _SwipeState extends State<CupertinoSwipeActions> with SingleTickerProvider
   }
 
   @override
-  void didUpdateWidget(CupertinoSwipeActions oldWidget) {
+  void didUpdateWidget(IosSwipeActions oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.controller != oldWidget.controller) {
       oldWidget.controller?._owner = null;
@@ -153,13 +152,13 @@ class _SwipeState extends State<CupertinoSwipeActions> with SingleTickerProvider
   }
 
   /// 键盘打开时把焦点交给第一个可用操作，收起后还给原来的行。
-  void _openFromKeyboard(CupertinoSwipeSide side) {
+  void _openFromKeyboard(IosSwipeSide side) {
     if (!_items(side).any((item) => item.onPressed != null)) return;
     _returnFocus ??= FocusManager.instance.primaryFocus;
     _settle(side);
   }
 
-  bool _settle(CupertinoSwipeSide? target) {
+  bool _settle(IosSwipeSide? target) {
     if (target != null && (widget.disabled || _items(target).isEmpty)) return false;
     final changed = _target != target;
     _target = target;
@@ -190,7 +189,7 @@ class _SwipeState extends State<CupertinoSwipeActions> with SingleTickerProvider
     return true;
   }
 
-  void _activate(CupertinoSwipeAction action) {
+  void _activate(IosSwipeAction action) {
     if (widget.disabled || action.onPressed == null) return;
     _settle(null);
     action.onPressed!();
@@ -371,14 +370,14 @@ class _SwipeState extends State<CupertinoSwipeActions> with SingleTickerProvider
     );
   }
 
-  Widget _button(BuildContext context, CupertinoSwipeAction item, ControlSkin skin) {
+  Widget _button(BuildContext context, IosSwipeAction item, ControlSkin skin) {
     final enabled = item.onPressed != null;
     final autofocus =
         _returnFocus != null &&
         _target != null &&
         _items(_target!).where((i) => i.onPressed != null).firstOrNull == item;
     final vars = Div.of(context);
-    final color = item.color ?? (item.isDestructive ? CupertinoColors.systemRed.resolveFrom(context) : vars.primary);
+    final color = item.color ?? (item.isDestructive ? IosColors.systemRed.resolveFrom(context) : vars.primary);
     final appearance = skin.liquid ? _ios26(vars, glass: skin.canUseGlass(context)) : _ios18;
     final foreground = color.computeLuminance() > .48 ? const Color(0xff111111) : const Color(0xffffffff);
     void press() => _activate(item);

@@ -12,7 +12,7 @@ import 'start.dart' show IosStartExample;
 Widget iosNavigation() => const _NavigationExample();
 
 void main() {
-  Components.instance = const CupertinoComponents(version: .ios26);
+  Components.instance = const IosComponents(version: .ios26);
   runApp(App(child: iosNavigation()));
 }
 
@@ -21,7 +21,7 @@ class _NavigationExample extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final version = useState<CupertinoVersion?>(.ios26);
+    final version = useState<IosVersion?>(.ios26);
     return IosStartExample(
       version: version.value ?? .ios18,
       fill: true,
@@ -33,7 +33,7 @@ class _NavigationExample extends HookWidget {
 class _Trips extends HookWidget {
   const _Trips({required this.version});
 
-  final ValueNotifier<CupertinoVersion?> version;
+  final ValueNotifier<IosVersion?> version;
 
   @override
   Widget build(BuildContext context) {
@@ -41,13 +41,13 @@ class _Trips extends HookWidget {
     final index = useState(0);
     final place = index.value == 0 ? 'Kyoto' : 'Osaka';
     return Scaffold(
-      appBar: CupertinoNavigationBar(
+      appBar: IosNavigationBar(
         middle: index.value == 0 ? 'Trips' : 'Saved',
         trailing: Button(
           onTap: (_) => Navigator.of(context).push<void>(
             PageRouteBuilder(
               pageBuilder: (_, _, _) => Scaffold(
-                appBar: CupertinoNavigationBar(
+                appBar: IosNavigationBar(
                   middle: place,
                   backButtonLabel: 'Back',
                 ),
@@ -70,11 +70,11 @@ class _Trips extends HookWidget {
                   style: const .new(fontSize: 28, fontWeight: .w600),
                   child: place,
                 ),
-                CupertinoSegmentedControl<CupertinoVersion>(
+                IosSegmentedControl<IosVersion>(
                   modelValue: version,
                   onChanged: (next) {
                     if (next != null) {
-                      Components.instance = CupertinoComponents(version: next);
+                      Components.instance = IosComponents(version: next);
                     }
                   },
                   items: const [
@@ -87,7 +87,7 @@ class _Trips extends HookWidget {
           ),
         ),
       ),
-      footer: CupertinoTabBar(
+      footer: IosTabBar(
         currentIndex: index.value,
         onTap: (i) => index.value = i,
         items: const [

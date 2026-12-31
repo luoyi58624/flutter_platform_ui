@@ -15,9 +15,9 @@ part 'ios26.dart';
 typedef _BarSkin = ({double inset, Border? edge, Style? resting, Style? scrolled});
 
 /// 单行 iOS 导航栏。放在基础 Scaffold.appBar 时，由 [AppBar] 处理状态栏和路由返回。
-class CupertinoNavigationBar extends StatelessWidget {
+class IosNavigationBar extends StatelessWidget {
   /// middle 使用标题语义。左右操作建议使用 Button。
-  const CupertinoNavigationBar({
+  const IosNavigationBar({
     super.key,
     this.leading,
     this.middle,
@@ -55,13 +55,13 @@ class CupertinoNavigationBar extends StatelessWidget {
     final skin = ControlSkin.of(context);
     final vars = Div.of(context);
     final contrast = MediaQuery.highContrastOf(context);
-    final theme = CupertinoTheme.of(context);
+    final theme = IosTheme.of(context);
     final surface = theme.barBackgroundColor ?? Color(vars.isDark ? 0xff1c1c1e : 0xfff9f9fb);
     final route = ModalRoute.of(context);
     final page = route?.settings;
-    final title = page is CupertinoPage
+    final title = page is IosPage
         ? page.title
-        : route is CupertinoPageRoute
+        : route is IosPageRoute
         ? route.title
         : null;
     final under = Style(
@@ -89,7 +89,7 @@ class CupertinoNavigationBar extends StatelessWidget {
         leading: leading == null ? null : leadingSlot(leading!),
         automaticallyImplyLeading: automaticallyImplyLeading,
         backButtonBuilder: (_, {required close, required onTap}) => leadingSlot(
-          CupertinoNavigationBarBackButton(
+          IosNavigationBarBackButton(
             onTap: onTap,
             close: close,
             semanticLabel: close ? closeButtonLabel : backButtonLabel,
@@ -105,9 +105,9 @@ class CupertinoNavigationBar extends StatelessWidget {
 }
 
 /// 可独立使用的返回按钮，自动适配从右到左的布局。默认先询问当前路由是否允许退出。
-class CupertinoNavigationBarBackButton extends StatelessWidget {
+class IosNavigationBarBackButton extends StatelessWidget {
   /// [close] 为 true 时使用关闭图标，适合全屏模态页。
-  const CupertinoNavigationBarBackButton({super.key, this.close = false, this.onTap, this.semanticLabel, this.style});
+  const IosNavigationBarBackButton({super.key, this.close = false, this.onTap, this.semanticLabel, this.style});
 
   /// 使用关闭图标而不是方向箭头。
   final bool close;

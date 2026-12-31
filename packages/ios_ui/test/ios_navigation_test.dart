@@ -5,8 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ios_ui/ios_ui.dart';
 
 void main() {
-  Widget host(Widget child, {CupertinoVersion version = .ios26, EdgeInsets padding = .zero}) {
-    Components.instance = CupertinoComponents(version: version);
+  Widget host(Widget child, {IosVersion version = .ios26, EdgeInsets padding = .zero}) {
+    Components.instance = IosComponents(version: version);
     return App(
       child: WidgetsApp(
         color: const .new(0xffffffff),
@@ -26,8 +26,8 @@ void main() {
 
   testWidgets('iOS 26 的返回按钮和自定义前置按钮均保留圆形，不被 56 点导航栏拉长', (tester) async {
     const first = Scaffold(
-      appBar: CupertinoNavigationBar(
-        leading: CupertinoNavigationBarBackButton(semanticLabel: '退出'),
+      appBar: IosNavigationBar(
+        leading: IosNavigationBarBackButton(semanticLabel: '退出'),
         middle: '列表',
       ),
     );
@@ -37,9 +37,9 @@ void main() {
     for (final name in ['退出', '返回', '关闭']) {
       if (name != '退出') {
         nav.push<void>(
-          CupertinoPageRoute(
+          IosPageRoute(
             fullscreenDialog: name == '关闭',
-            builder: (_) => const Scaffold(appBar: CupertinoNavigationBar(middle: '详情')),
+            builder: (_) => const Scaffold(appBar: IosNavigationBar(middle: '详情')),
           ),
         );
         await tester.pumpAndSettle();
@@ -58,7 +58,7 @@ void main() {
   });
 
   testWidgets('导航栏消费顶部安全区，子路由自动返回，全屏路由可关闭', (tester) async {
-    const home = Scaffold(appBar: CupertinoNavigationBar(middle: '首页'));
+    const home = Scaffold(appBar: IosNavigationBar(middle: '首页'));
     await tester.pumpWidget(host(home, version: .ios18, padding: const .only(top: 24)));
     await tester.pumpAndSettle();
     expect(button('返回'), findsNothing);
@@ -68,7 +68,7 @@ void main() {
       navigator.push<void>(
         PageRouteBuilder(
           fullscreenDialog: fullscreen,
-          pageBuilder: (_, _, _) => const Scaffold(appBar: CupertinoNavigationBar(middle: '详情')),
+          pageBuilder: (_, _, _) => const Scaffold(appBar: IosNavigationBar(middle: '详情')),
         ),
       );
       await tester.pumpAndSettle();
@@ -85,7 +85,7 @@ void main() {
     final page = ValueListenableBuilder(
       valueListenable: selected,
       builder: (_, index, _) => Scaffold(
-        footer: CupertinoTabBar(
+        footer: IosTabBar(
           currentIndex: index,
           onTap: (i) => selected.value = i,
           items: const [
@@ -134,7 +134,7 @@ void main() {
       builder: (context) => Center(
         child: Button(
           onTap: (_) async {
-            final result = await CupertinoActionSheet.show<int>(
+            final result = await IosActionSheet.show<int>(
               context,
               title: '选择操作',
               message: '说明',
@@ -151,11 +151,11 @@ void main() {
       ),
     );
     await tester.pumpWidget(host(page));
-    final sheet = find.byType(CupertinoActionSheet<int>);
+    final sheet = find.byType(IosActionSheet<int>);
     for (final action in ['删除', '取消', '遮罩']) {
       await tester.tap(label('打开'));
       await tester.pumpAndSettle();
-      expect(CupertinoComponents.of(tester.element(sheet)).version, CupertinoVersion.ios26);
+      expect(IosComponents.of(tester.element(sheet)).version, IosVersion.ios26);
       await tester.tap(label('移动'), warnIfMissed: false);
       await tester.pumpAndSettle();
       expect(sheet, findsOneWidget);
@@ -175,12 +175,12 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
       host(
-        const Center(child: CupertinoNavigationBar(middle: '详情')),
+        const Center(child: IosNavigationBar(middle: '详情')),
         version: .ios18,
       ),
     );
-    final context = tester.element(find.byType(CupertinoNavigationBar));
-    final result = CupertinoActionSheet.show<int>(
+    final context = tester.element(find.byType(IosNavigationBar));
+    final result = IosActionSheet.show<int>(
       context,
       dismissible: false,
       actions: [for (var i = 0; i < 5; i++) .new(value: i, child: '操作$i')],
@@ -193,7 +193,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(label('取消'));
     await tester.pumpAndSettle();
-    expect(find.byType(CupertinoActionSheet<int>), findsNothing);
+    expect(find.byType(IosActionSheet<int>), findsNothing);
     expect(await result, isNull);
   });
 }

@@ -1,6 +1,6 @@
 # flutter_platform_ui 示例
 
-[应用入口](lib/main.dart) 用 `App` 应用根样式。[按钮多态](lib/src/pages/platform_button/index.dart) 演示同一个 `Button` 如何切换桌面、移动和带波纹的移动实现。波纹直接使用 Android 包的 `Div.withRipple()`。
+[应用入口](lib/main.dart) 使用默认的 `Components`，通过 `App` 应用根样式。
 
 ```sh
 flutter pub get

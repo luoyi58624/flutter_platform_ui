@@ -7,9 +7,9 @@ import '../../layout/page_scaffold/index.dart';
 import '../tab_bar/index.dart';
 
 /// 外部控制标签栏。控制器由创建方释放，可在不进入标签页的情况下切换标签。
-class CupertinoTabController extends ValueNotifier<int> {
+class IosTabController extends ValueNotifier<int> {
   /// 初始下标从 0 开始。
-  CupertinoTabController({int initialIndex = 0}) : assert(initialIndex >= 0), super(initialIndex);
+  IosTabController({int initialIndex = 0}) : assert(initialIndex >= 0), super(initialIndex);
 
   /// 当前页下标，设置相同值不会重复通知。
   int get index => value;
@@ -20,9 +20,9 @@ class CupertinoTabController extends ValueNotifier<int> {
 }
 
 /// 按需创建并保留每个标签的子树。隐藏的页面不会响应焦点、动画或系统返回。
-class CupertinoTabScaffold extends StatefulWidget {
-  /// [tabBuilder] 可返回普通页面，或为每个标签提供独立的 [CupertinoTabView]。
-  const CupertinoTabScaffold({
+class IosTabScaffold extends StatefulWidget {
+  /// [tabBuilder] 可返回普通页面，或为每个标签提供独立的 [IosTabView]。
+  const IosTabScaffold({
     super.key,
     required this.items,
     required this.tabBuilder,
@@ -39,14 +39,14 @@ class CupertinoTabScaffold extends StatefulWidget {
     this.extendBody = false,
   }) : assert(initialIndex >= 0);
 
-  /// 标签定义，与 CupertinoTabBar 共用。
+  /// 标签定义，与 IosTabBar 共用。
   final List<BottomTabBarItem> items;
 
   /// 按下标构建页面，不会提前创建未访问的页面。
   final IndexedWidgetBuilder tabBuilder;
 
   /// 可选的外部控制器。提供时优先于 [initialIndex]。
-  final CupertinoTabController? controller;
+  final IosTabController? controller;
 
   /// 无控制器时的初始页。
   final int initialIndex;
@@ -66,14 +66,14 @@ class CupertinoTabScaffold extends StatefulWidget {
   /// 是否避让键盘或让正文延伸至底栏背后。
   final bool resizeToAvoidBottomInset, extendBody;
 
-  /// 传给 [CupertinoTabBar.followFinger]，控制底栏能否在栏外继续滑选。
+  /// 传给 [IosTabBar.followFinger]，控制底栏能否在栏外继续滑选。
   final bool followFinger;
 
   @override
-  State<CupertinoTabScaffold> createState() => _TabScaffoldState();
+  State<IosTabScaffold> createState() => _TabScaffoldState();
 }
 
-class _TabScaffoldState extends State<CupertinoTabScaffold> {
+class _TabScaffoldState extends State<IosTabScaffold> {
   late int _index;
   final Set<int> _visited = {};
 
@@ -81,7 +81,7 @@ class _TabScaffoldState extends State<CupertinoTabScaffold> {
   int _validIndex(int index) {
     if (index >= 0 && index < widget.items.length && widget.items[index].enabled) return index;
     final first = widget.items.indexWhere((item) => item.enabled);
-    if (first < 0) throw FlutterError('CupertinoTabScaffold 至少需要一个可用的标签。');
+    if (first < 0) throw FlutterError('IosTabScaffold 至少需要一个可用的标签。');
     final controller = widget.controller;
     if (controller != null) {
       // 不能在父级 build 期间通知控制器的其他订阅者，也不能覆盖同一帧内的新选择。
@@ -100,7 +100,7 @@ class _TabScaffoldState extends State<CupertinoTabScaffold> {
   }
 
   @override
-  void didUpdateWidget(CupertinoTabScaffold oldWidget) {
+  void didUpdateWidget(IosTabScaffold oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.controller != oldWidget.controller) {
       oldWidget.controller?.removeListener(_sync);
@@ -134,14 +134,14 @@ class _TabScaffoldState extends State<CupertinoTabScaffold> {
 
   @override
   Widget build(BuildContext context) {
-    assert(widget.items.length >= 2, 'CupertinoTabScaffold 至少需要两个标签。');
+    assert(widget.items.length >= 2, 'IosTabScaffold 至少需要两个标签。');
     _visited.add(_index);
-    return CupertinoPageScaffold(
+    return IosPageScaffold(
       safeArea: false,
       backgroundColor: widget.backgroundColor,
       resizeToAvoidBottomInset: widget.resizeToAvoidBottomInset,
       extendBody: widget.extendBody,
-      bottomBar: CupertinoTabBar(
+      bottomBar: IosTabBar(
         currentIndex: _index,
         followFinger: widget.followFinger,
         items: widget.items,
@@ -172,9 +172,9 @@ class _TabScaffoldState extends State<CupertinoTabScaffold> {
 }
 
 /// 标签内部的独立导航器。仅可见的标签响应系统返回，详情页退出后底栏仍然可用。
-class CupertinoTabView extends StatefulWidget {
+class IosTabView extends StatefulWidget {
   /// 每个标签应使用不同的导航器 key 和观察者。可用 Navigator.of(context) 在本标签内跳转。
-  const CupertinoTabView({
+  const IosTabView({
     super.key,
     required this.builder,
     this.navigatorKey,
@@ -208,10 +208,10 @@ class CupertinoTabView extends StatefulWidget {
   final String? restorationScopeId;
 
   @override
-  State<CupertinoTabView> createState() => _TabViewState();
+  State<IosTabView> createState() => _TabViewState();
 }
 
-class _TabViewState extends State<CupertinoTabView> {
+class _TabViewState extends State<IosTabView> {
   final _localKey = GlobalKey<NavigatorState>();
   GlobalKey<NavigatorState> get _key => widget.navigatorKey ?? _localKey;
 
@@ -219,7 +219,7 @@ class _TabViewState extends State<CupertinoTabView> {
     final root = settings.name == Navigator.defaultRouteName;
     final builder = root ? widget.builder : widget.routes[settings.name];
     if (builder == null) return widget.onGenerateRoute?.call(settings);
-    return CupertinoPageRoute<dynamic>(
+    return IosPageRoute<dynamic>(
       settings: settings,
       title: root ? widget.defaultTitle : null,
       builder: root

@@ -9,11 +9,10 @@ import 'package:ios_ui/ios_ui.dart';
 
 /// Pick a specimen. Edit the note and resize while it is open.
 @Preview(name: 'Field journal', group: 'iOS', size: .new(764, 484))
-Widget iosSplitView() =>
-    const CupertinoApp(initialRoute: '/', home: _Journal());
+Widget iosSplitView() => const IosApp(initialRoute: '/', home: _Journal());
 
 void main() {
-  Components.instance = const CupertinoComponents(version: .ios26);
+  Components.instance = const IosComponents(version: .ios26);
   runApp(App(child: iosSplitView()));
 }
 
@@ -32,7 +31,7 @@ class _Journal extends HookWidget {
     // #region usage
     final notes = useMemoized(() => <int, String>{});
     final selected = useState<int?>(null);
-    return CupertinoNavigationSplitView<int>(
+    return IosNavigationSplitView<int>(
       modelValue: selected,
       sidebarTitle: 'Field journal',
       sidebarWidth: 248,
@@ -50,7 +49,7 @@ class _Journal extends HookWidget {
             ),
           ),
       ],
-      placeholder: const CupertinoContentUnavailableView(
+      placeholder: const IosContentUnavailableView(
         title: 'Choose a flower',
         description: 'Open a page to add a field note.',
       ),
@@ -72,7 +71,7 @@ class _Journal extends HookWidget {
                 painter: _Petals(color, petals),
               ),
             ),
-            CupertinoTextField.textarea(
+            IosTextField.textarea(
               value: notes[i] ?? 'Found near the ${place.toLowerCase()}.',
               placeholder: 'Field notes',
               rows: 3,

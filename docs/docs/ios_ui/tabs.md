@@ -1,4 +1,4 @@
-# CupertinoTabs 页内标签
+# IosTabs 页内标签
 
 在 **Today** 中点 **Save**。按住 **Today** 往下拖出标题栏，保持按住并移到 **Next** 下方，在那里松手。正文这时才从 Kyoto 切到 Osaka。切回 **Today**，仍是 **Saved**。关掉 **Follow** 再试，移出后松手会保留原页。
 
@@ -20,7 +20,7 @@
 
 - 每个 `TabItem<T>` 的 `value` 必须唯一，`label` 是标题，`child` 是正文。没有正文也可单独使用标题栏。纯图标标题请设置 `semanticLabel`。
 - `value` 提供初值，或使用 `modelValue` 双向绑定。用户提交或外部模型更新会触发 `onChanged`；移动预览和系统取消不会。禁用页签不能被用户激活。
-- 默认首次访问才创建正文，离开后保留状态并暂停动画。设为 `keepAlive: false` 会卸载隐藏页。需要每一页有独立的返回历史时，改用 [CupertinoTabScaffold](./app)。
+- 默认首次访问才创建正文，离开后保留状态并暂停动画。设为 `keepAlive: false` 会卸载隐藏页。需要每一页有独立的返回历史时，改用 [IosTabScaffold](./app)。
 
 ## 滑动与横向滚动
 

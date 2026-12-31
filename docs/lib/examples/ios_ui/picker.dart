@@ -13,7 +13,7 @@ Widget iosPicker() =>
     const IosStartExample(version: .ios26, child: _Departure());
 
 void main() {
-  Components.instance = const CupertinoComponents(version: .ios26);
+  Components.instance = const IosComponents(version: .ios26);
   runApp(App(child: iosPicker()));
 }
 
@@ -34,7 +34,7 @@ class _Departure extends HookWidget {
             style: .new(color: Div.of(context).primary, fontWeight: .w600),
             child: 'Departure: ${hour.value}:00',
           ),
-          CupertinoPicker<int>(
+          IosPicker<int>(
             modelValue: hour,
             semanticLabel: 'Departure time',
             items: [

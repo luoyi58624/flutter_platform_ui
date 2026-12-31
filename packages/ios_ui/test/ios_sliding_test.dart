@@ -6,12 +6,12 @@ import 'package:ios_ui/ios_ui.dart';
 void main() {
   Widget host(
     Widget child, {
-    CupertinoVersion version = .ios26,
+    IosVersion version = .ios26,
     bool contrast = false,
     bool reduce = false,
     TextDirection direction = .ltr,
   }) {
-    Components.instance = CupertinoComponents(version: version);
+    Components.instance = IosComponents(version: version);
     return MediaQuery(
       data: .new(highContrast: contrast, disableAnimations: reduce),
       child: Directionality(
@@ -32,7 +32,7 @@ void main() {
     addTearDown(model.dispose);
     await tester.pumpWidget(
       host(
-        CupertinoSegmentedControl<int>(
+        IosSegmentedControl<int>(
           followFinger: false,
           modelValue: model,
           onChanged: calls.add,
@@ -83,7 +83,7 @@ void main() {
 
   testWidgets('非等宽反向分段支持鼠标拖选；高对比度不启动折射', (tester) async {
     final calls = <int?>[];
-    final picker = CupertinoSegmentedControl<int>(
+    final picker = IosSegmentedControl<int>(
       value: 1,
       block: false,
       onChanged: calls.add,
@@ -114,7 +114,7 @@ void main() {
     final calls = <int>[];
     await tester.pumpWidget(
       host(
-        CupertinoTabBar(
+        IosTabBar(
           items: const [
             .new(icon: null, label: '甲'),
             .new(icon: null, label: '乙'),
@@ -148,7 +148,7 @@ void main() {
     final calls = <int>[];
     await tester.pumpWidget(
       host(
-        CupertinoActionSheet<int>(
+        IosActionSheet<int>(
           actions: const [
             .new(value: 1, child: '复制'),
             .new(value: 2, child: '共享', disabled: true),
@@ -178,7 +178,7 @@ void main() {
         host(
           SizedBox(
             height: height,
-            child: CupertinoActionSheet<int>(
+            child: IosActionSheet<int>(
               key: ValueKey(height),
               actions: [for (var i = 0; i < 9; i++) .new(value: i, child: '操作$i')],
               onSelected: calls.add,

@@ -9,9 +9,9 @@ import 'package:core_widgets/widgets.dart' show ModelValue, ModelValueMixin;
 import '../../skin/index.dart';
 
 /// 可横滑翻月、切换年份网格和用键盘选日的内嵌月历。浏览月份不会修改已选日期。
-class CupertinoCalendar extends ModelValue<DateTime> {
+class IosCalendar extends ModelValue<DateTime> {
   /// 日期范围包含两端。星期标签始终从周日开始提供，按 weekStart 自动旋转。
-  CupertinoCalendar({
+  IosCalendar({
     super.key,
     super.value,
     super.modelValue,
@@ -56,11 +56,11 @@ class CupertinoCalendar extends ModelValue<DateTime> {
   final Style? style;
 
   @override
-  State<CupertinoCalendar> createState() => _CalendarState();
+  State<IosCalendar> createState() => _CalendarState();
 }
 
-class _CalendarState extends State<CupertinoCalendar>
-    with ModelValueMixin<CupertinoCalendar, DateTime>, FormModelValueMixin<CupertinoCalendar, DateTime> {
+class _CalendarState extends State<IosCalendar>
+    with ModelValueMixin<IosCalendar, DateTime>, FormModelValueMixin<IosCalendar, DateTime> {
   @override
   DateTime get defaultValue => .now();
 
@@ -130,7 +130,7 @@ class _MonthGrid extends Calendar {
     required super.yearHeight,
   }) : today = DatePicker.day(DateTime.now());
 
-  final CupertinoCalendar options;
+  final IosCalendar options;
   final DateTime today;
 
   @override

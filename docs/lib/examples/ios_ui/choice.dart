@@ -6,13 +6,13 @@ import 'package:ios_ui/ios_ui.dart';
 
 /// Choose a fare, extras and a passenger count.
 @Preview(name: 'Ticket options', group: 'iOS', size: .new(396, 568))
-Widget iosChoice() => const CupertinoApp(
+Widget iosChoice() => const IosApp(
   initialRoute: '/',
-  home: CupertinoPageScaffold(child: _Ticket()),
+  home: IosPageScaffold(child: _Ticket()),
 );
 
 void main() {
-  Components.instance = const CupertinoComponents(version: .ios26);
+  Components.instance = const IosComponents(version: .ios26);
   runApp(App(child: iosChoice()));
 }
 
@@ -30,10 +30,10 @@ class _Ticket extends HookWidget {
       spacing: 12,
       padding: const .symmetric(vertical: 12),
       children: [
-        CupertinoFormSection.insetGrouped(
+        IosFormSection.insetGrouped(
           header: 'Fare',
           children: [
-            CupertinoRadioGroup<String>(
+            IosRadioGroup<String>(
               modelValue: fare,
               items: const [
                 .new(value: 'basic', label: 'Basic'),
@@ -42,17 +42,17 @@ class _Ticket extends HookWidget {
             ),
           ],
         ),
-        CupertinoFormSection.insetGrouped(
+        IosFormSection.insetGrouped(
           header: 'Extras',
           children: [
-            CupertinoCheckbox(
+            IosCheckbox(
               label: 'Select all',
               value: extras.value.length == 2,
               indeterminate: extras.value.length == 1,
               onChanged: (checked) =>
                   extras.value = checked ? ['bag', 'meal'] : [],
             ),
-            CupertinoCheckboxGroup<String>(
+            IosCheckboxGroup<String>(
               modelValue: extras,
               items: const [
                 .new(value: 'bag', label: 'Bag'),
@@ -61,12 +61,12 @@ class _Ticket extends HookWidget {
             ),
           ],
         ),
-        CupertinoListSection.insetGrouped(
+        IosListSection.insetGrouped(
           header: 'Passengers',
           children: [
-            CupertinoListTile(
+            IosListTile(
               title: '${seats.value.toInt()}',
-              trailing: CupertinoStepper(
+              trailing: IosStepper(
                 modelValue: seats,
                 min: 1,
                 max: 9,

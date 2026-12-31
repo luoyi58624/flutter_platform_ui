@@ -11,7 +11,7 @@ Widget iosActivity() =>
     const IosStartExample(version: .ios26, child: _ActivityExample());
 
 void main() {
-  Components.instance = const CupertinoComponents(version: .ios26);
+  Components.instance = const IosComponents(version: .ios26);
   runApp(App(child: iosActivity()));
 }
 
@@ -28,7 +28,7 @@ class _ActivityExample extends HookWidget {
       spacing: 20,
       runSpacing: 8,
       children: [
-        CupertinoActivityIndicator(
+        IosActivityIndicator(
           animating: running.value,
           radius: 12,
           semanticLabel: running.value ? 'Loading' : 'Paused',

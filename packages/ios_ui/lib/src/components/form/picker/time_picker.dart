@@ -2,9 +2,9 @@ part of 'index.dart';
 
 /// 时钟和计时器共用的读屏名称、固定单位与半日标识。
 @immutable
-class CupertinoTimePickerLabels {
+class IosTimePickerLabels {
   /// 12 小时制使用 [am] 与 [pm]，24 小时制不显示半日列。
-  const CupertinoTimePickerLabels({
+  const IosTimePickerLabels({
     this.hour = '时',
     this.minute = '分',
     this.second = '秒',
@@ -21,9 +21,9 @@ class CupertinoTimePickerLabels {
 }
 
 /// 一天之内的时间，使用距零点的 Duration 表达。支持时段、秒列和有效范围。
-class CupertinoTimePicker extends ModelValue<Duration> {
+class IosTimePicker extends ModelValue<Duration> {
   /// 未提供初值时从第一个合法刻度开始，分钟与秒间隔需整除 60。
-  CupertinoTimePicker({
+  IosTimePicker({
     super.key,
     super.value,
     super.modelValue,
@@ -68,7 +68,7 @@ class CupertinoTimePicker extends ModelValue<Duration> {
   final int visibleItemCount;
 
   /// 本地化列名称与整体样式。
-  final CupertinoTimePickerLabels labels;
+  final IosTimePickerLabels labels;
   final Style? style;
 
   TimePicker get _picker => .new(
@@ -80,11 +80,11 @@ class CupertinoTimePicker extends ModelValue<Duration> {
   );
 
   @override
-  State<CupertinoTimePicker> createState() => _TimePickerState();
+  State<IosTimePicker> createState() => _TimePickerState();
 }
 
-class _TimePickerState extends State<CupertinoTimePicker>
-    with ModelValueMixin<CupertinoTimePicker, Duration>, FormModelValueMixin<CupertinoTimePicker, Duration> {
+class _TimePickerState extends State<IosTimePicker>
+    with ModelValueMixin<IosTimePicker, Duration>, FormModelValueMixin<IosTimePicker, Duration> {
   @override
   Duration get defaultValue => widget._picker.resolve(null)!;
 
@@ -108,7 +108,7 @@ class _TimePickerState extends State<CupertinoTimePicker>
 }
 
 /// 计时器可见的单位。
-enum CupertinoTimerPickerMode {
+enum IosTimerPickerMode {
   /// 小时、分钟。
   hm,
 
@@ -120,9 +120,9 @@ enum CupertinoTimerPickerMode {
 }
 
 /// 选择一段小于 24 小时的时长，不涉及日期、时区或倒计时任务。
-class CupertinoTimerPicker extends ModelValue<Duration> {
+class IosTimerPicker extends ModelValue<Duration> {
   /// 隐藏的单位归零。初值超界时只修正显示，用户操作后再提交。
-  CupertinoTimerPicker({
+  IosTimerPicker({
     super.key,
     super.value,
     super.modelValue,
@@ -143,7 +143,7 @@ class CupertinoTimerPicker extends ModelValue<Duration> {
   }
 
   /// 可见的单位。
-  final CupertinoTimerPickerMode mode;
+  final IosTimerPickerMode mode;
 
   /// 分钟与秒步长，须整除 60。
   final int minuteInterval, secondInterval;
@@ -152,17 +152,17 @@ class CupertinoTimerPicker extends ModelValue<Duration> {
   final bool disabled, autofocus, showUnits;
 
   /// 单位名称、行高、可见行数和样式。
-  final CupertinoTimePickerLabels labels;
+  final IosTimePickerLabels labels;
   final double itemExtent;
   final int visibleItemCount;
   final Style? style;
 
   @override
-  State<CupertinoTimerPicker> createState() => _TimerPickerState();
+  State<IosTimerPicker> createState() => _TimerPickerState();
 }
 
-class _TimerPickerState extends State<CupertinoTimerPicker>
-    with ModelValueMixin<CupertinoTimerPicker, Duration>, FormModelValueMixin<CupertinoTimerPicker, Duration> {
+class _TimerPickerState extends State<IosTimerPicker>
+    with ModelValueMixin<IosTimerPicker, Duration>, FormModelValueMixin<IosTimerPicker, Duration> {
   @override
   Duration get defaultValue => .zero;
 
@@ -211,7 +211,7 @@ class _Clock {
   final _ClockReading Function() source;
   final ValueChanged<Duration> onChanged;
   final bool disabled, autofocus, hideHours, units, use24hFormat;
-  final CupertinoTimePickerLabels labels;
+  final IosTimePickerLabels labels;
 
   static void validate(int minutes, int seconds) {
     if (minutes <= 0 || 60 % minutes != 0) throw ArgumentError.value(minutes, 'minuteInterval');

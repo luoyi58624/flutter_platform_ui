@@ -9,9 +9,9 @@ import '../../skin/index.dart';
 
 /// 单选和多选共用的选项。业务值不依赖显示文案。
 @immutable
-class CupertinoChoice<T extends Object> {
+class IosChoice<T extends Object> {
   /// 创建一个带可选说明和禁用状态的选项。
-  const CupertinoChoice({required this.value, required this.label, this.subtitle, this.disabled = false});
+  const IosChoice({required this.value, required this.label, this.subtitle, this.disabled = false});
 
   /// 选项值。
   final T value;
@@ -25,9 +25,9 @@ class CupertinoChoice<T extends Object> {
 }
 
 /// 独立布尔复选项。半选态表示一部分子项已选，点击时总是先请求全选。
-class CupertinoCheckbox extends ModelValue<bool> {
-  /// 传 value 设置初始值，用 modelValue 双向绑定；也可交给 CupertinoFormRow 的 prop 管理。
-  const CupertinoCheckbox({
+class IosCheckbox extends ModelValue<bool> {
+  /// 传 value 设置初始值，用 modelValue 双向绑定；也可交给 IosFormRow 的 prop 管理。
+  const IosCheckbox({
     super.key,
     super.value,
     super.modelValue,
@@ -59,11 +59,11 @@ class CupertinoCheckbox extends ModelValue<bool> {
   final bool disabled, indeterminate;
 
   @override
-  State<CupertinoCheckbox> createState() => _CheckboxState();
+  State<IosCheckbox> createState() => _CheckboxState();
 }
 
-class _CheckboxState extends State<CupertinoCheckbox>
-    with ModelValueMixin<CupertinoCheckbox, bool>, FormModelValueMixin<CupertinoCheckbox, bool> {
+class _CheckboxState extends State<IosCheckbox>
+    with ModelValueMixin<IosCheckbox, bool>, FormModelValueMixin<IosCheckbox, bool> {
   @override
   bool get defaultValue => false;
 
@@ -89,9 +89,9 @@ class _CheckboxState extends State<CupertinoCheckbox>
 }
 
 /// 有数量限制的多选组。在上下限处只禁用会违反限制的操作。
-class CupertinoCheckboxGroup<T extends Object> extends StatelessWidget {
+class IosCheckboxGroup<T extends Object> extends StatelessWidget {
   /// 选项的业务值应互不重复。组内的值由同一个 CheckboxGroup 维护。
-  const CupertinoCheckboxGroup({
+  const IosCheckboxGroup({
     super.key,
     required this.items,
     this.value,
@@ -104,7 +104,7 @@ class CupertinoCheckboxGroup<T extends Object> extends StatelessWidget {
   }) : assert(value == null || modelValue == null);
 
   /// 候选项，按顺序纵向排列。
-  final List<CupertinoChoice<T>> items;
+  final List<IosChoice<T>> items;
 
   /// 初始值或外部模型。
   final List<T>? value;
@@ -160,9 +160,9 @@ class CupertinoCheckboxGroup<T extends Object> extends StatelessWidget {
 }
 
 /// 单个单选项。可放在 RadioGroup 里，或通过 groupValue 和 onChanged 受控使用。
-class CupertinoRadio<T extends Object> extends StatelessWidget {
+class IosRadio<T extends Object> extends StatelessWidget {
   /// 值与当前选中项相等时显示圆点。独立使用且没有回调时只读。
-  const CupertinoRadio({
+  const IosRadio({
     super.key,
     required this.value,
     this.groupValue,
@@ -224,9 +224,9 @@ class CupertinoRadio<T extends Object> extends StatelessWidget {
 }
 
 /// 共用业务值和方向键焦点策略的单选组。可选中一个值，也可显式允许清空。
-class CupertinoRadioGroup<T extends Object> extends StatelessWidget {
+class IosRadioGroup<T extends Object> extends StatelessWidget {
   /// 默认不允许再次点击选中项来取消选择。
-  const CupertinoRadioGroup({
+  const IosRadioGroup({
     super.key,
     required this.items,
     this.value,
@@ -238,7 +238,7 @@ class CupertinoRadioGroup<T extends Object> extends StatelessWidget {
   }) : assert(value == null || modelValue == null);
 
   /// 不重复的选项。
-  final List<CupertinoChoice<T>> items;
+  final List<IosChoice<T>> items;
 
   /// 初始值或可空的外部模型。
   final T? value;
@@ -266,7 +266,7 @@ class CupertinoRadioGroup<T extends Object> extends StatelessWidget {
         crossAxisAlignment: .stretch,
         children: [
           for (final item in items)
-            CupertinoRadio<T>(
+            IosRadio<T>(
               key: ValueKey(item.value),
               value: item.value,
               label: item.label,

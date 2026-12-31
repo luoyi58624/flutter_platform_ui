@@ -4,7 +4,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:android_ui/android_ui.dart';
 
-import 'package:ios_ui/ios_ui.dart' show CupertinoComponents;
+import 'package:ios_ui/ios_ui.dart' show IosComponents;
 import 'package:win_ui/win_ui.dart' show WinComponents;
 
 import 'examples/ios_ui/text_selection.dart' show noteComponents;
@@ -29,8 +29,8 @@ class ExampleGallery extends StatelessWidget {
       'Material 3' => const AndroidComponents(version: .m3),
       'iOS' when id == 'iosTextSelection' => noteComponents,
       'iOS' when id == 'iosStart' || id == 'iosButtons' =>
-        const CupertinoComponents(),
-      'iOS' => const CupertinoComponents(version: .ios26),
+        const IosComponents(),
+      'iOS' => const IosComponents(version: .ios26),
       'Windows' => const WinComponents(labels: .english),
       _ => const Components(),
     };

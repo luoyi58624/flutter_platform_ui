@@ -5,12 +5,12 @@ const _DialogSkin _ios18 = (
   curve: Curves.easeOutCubic,
   emphasizeCancel: true,
   padding: .zero,
-  top: CupertinoDivider(),
-  betweenRows: CupertinoDivider(),
-  betweenColumns: CupertinoDivider(vertical: true),
+  top: IosDivider(),
+  betweenRows: IosDivider(),
+  betweenColumns: IosDivider(vertical: true),
 );
 
-extension on CupertinoDialogAction {
+extension on IosDialogAction {
   /// 整行按钮以文字颜色和字重区分操作。
   Widget _classicButton(StyleContext vars, Color danger, bool enabled, void Function(TapEventDetails) press) => Div(
     autofocus: autofocus,

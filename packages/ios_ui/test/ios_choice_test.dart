@@ -6,16 +6,16 @@ import 'package:ios_ui/ios_ui.dart';
 
 void main() {
   Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
-  Widget app(Widget child, {CupertinoVersion version = .ios26}) {
-    Components.instance = CupertinoComponents(version: version);
+  Widget app(Widget child, {IosVersion version = .ios26}) {
+    Components.instance = IosComponents(version: version);
     return App(
-      child: CupertinoApp(
+      child: IosApp(
         home: Center(child: SizedBox(width: 256, child: child)),
       ),
     );
   }
 
-  const options = <CupertinoChoice<String>>[
+  const options = <IosChoice<String>>[
     .new(value: 'a', label: 'A'),
     .new(value: 'b', label: 'B', disabled: true),
     .new(value: 'c', label: 'C'),
@@ -27,13 +27,8 @@ void main() {
     final model = ValueNotifier(false);
     addTearDown(focus.dispose);
     addTearDown(model.dispose);
-    Widget field({bool mixed = false, bool disabled = false}) => CupertinoCheckbox(
-      focusNode: focus,
-      label: 'Alerts',
-      modelValue: model,
-      indeterminate: mixed,
-      disabled: disabled,
-    );
+    Widget field({bool mixed = false, bool disabled = false}) =>
+        IosCheckbox(focusNode: focus, label: 'Alerts', modelValue: model, indeterminate: mixed, disabled: disabled);
     await tester.pumpWidget(app(field(mixed: true)));
     await tester.tap(label('Alerts'));
     await tester.pumpAndSettle();
@@ -54,7 +49,7 @@ void main() {
     final initial = ['a'];
     final values = ValueNotifier(initial);
     addTearDown(values.dispose);
-    await tester.pumpWidget(app(CupertinoCheckboxGroup<String>(items: options, modelValue: values, min: 1, max: 2)));
+    await tester.pumpWidget(app(IosCheckboxGroup<String>(items: options, modelValue: values, min: 1, max: 2)));
     for (final item in ['A', 'B', 'C', 'D']) {
       await tester.tapAt(tester.getCenter(label(item)));
       await tester.pumpAndSettle();
@@ -69,7 +64,7 @@ void main() {
   testWidgets('单选组支持取消选择和程序同步，不会激活禁用项', (tester) async {
     final selected = ValueNotifier<String?>('a');
     addTearDown(selected.dispose);
-    await tester.pumpWidget(app(CupertinoRadioGroup<String>(items: options, modelValue: selected, allowEmpty: true)));
+    await tester.pumpWidget(app(IosRadioGroup<String>(items: options, modelValue: selected, allowEmpty: true)));
     await tester.tapAt(tester.getCenter(label('B')));
     await tester.pump();
     expect(selected.value, 'a');
@@ -93,11 +88,11 @@ void main() {
     await tester.pumpWidget(
       app(
         Center(
-          child: CupertinoStepper(modelValue: value, step: .1, max: 1, onChanged: changes.add),
+          child: IosStepper(modelValue: value, step: .1, max: 1, onChanged: changes.add),
         ),
       ),
     );
-    final center = tester.getCenter(find.byType(CupertinoStepper));
+    final center = tester.getCenter(find.byType(IosStepper));
     final plus = center.translate(23, 0);
     await tester.tapAt(plus);
     await tester.pumpAndSettle();
@@ -123,11 +118,11 @@ void main() {
     addTearDown(value.dispose);
     await tester.pumpWidget(
       app(
-        Center(child: CupertinoStepper(modelValue: value, max: 5, wraps: true)),
+        Center(child: IosStepper(modelValue: value, max: 5, wraps: true)),
         version: .ios18,
       ),
     );
-    final center = tester.getCenter(find.byType(CupertinoStepper));
+    final center = tester.getCenter(find.byType(IosStepper));
     final plus = center.translate(23, 0);
     final gesture = await tester.startGesture(plus);
     await gesture.moveTo(center.translate(-23, 0));

@@ -12,7 +12,7 @@ import 'start.dart' show IosStartExample;
 Widget iosButtons() => const IosButtonsExample();
 
 void main() {
-  Components.instance = const CupertinoComponents();
+  Components.instance = const IosComponents();
   runApp(const App(child: IosButtonsExample()));
 }
 
@@ -57,7 +57,7 @@ class IosButtonsExample extends HookWidget {
   @override
   Widget build(BuildContext context) {
     // #region version
-    final version = useState<CupertinoVersion>(.ios18);
+    final version = useState<IosVersion>(.ios18);
     final classic = version.value == .ios18;
 
     return IosStartExample(
@@ -81,9 +81,7 @@ class IosButtonsExample extends HookWidget {
                 Button(
                   onTap: (_) {
                     version.value = classic ? .ios26 : .ios18;
-                    Components.instance = CupertinoComponents(
-                      version: version.value,
-                    );
+                    Components.instance = IosComponents(version: version.value);
                   },
                   child: 'Switch',
                 ),

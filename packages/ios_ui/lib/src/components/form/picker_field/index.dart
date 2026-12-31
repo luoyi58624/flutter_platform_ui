@@ -11,9 +11,9 @@ import '../color_picker/index.dart';
 import '../picker/index.dart';
 
 /// 确认式单选字段。只有点完成才把滚轮草稿写入模型；取消、下拉和外部改值不提交。
-class CupertinoPickerField<T extends Object> extends PickerField<T> with _SheetField<T> {
+class IosPickerField<T extends Object> extends PickerField<T> with _SheetField<T> {
   /// 候选全部禁用或为空时字段不可打开。已绑定的无效值仅回退显示，不触发写入。
-  const CupertinoPickerField({
+  const IosPickerField({
     super.key,
     required this.items,
     super.value,
@@ -47,16 +47,16 @@ class CupertinoPickerField<T extends Object> extends PickerField<T> with _SheetF
 
   @override
   Widget buildPanel(BuildContext context, PickerSession<T> session) =>
-      CupertinoPicker<T>(items: items, value: session.value, onChanged: session.select, semanticLabel: semanticLabel);
+      IosPicker<T>(items: items, value: session.value, onChanged: session.select, semanticLabel: semanticLabel);
 
   @override
   PickerFieldState<T> createState() => PickerFieldState<T>();
 }
 
 /// 可使用日期滚轮或内嵌月历的确认式日期字段。
-class CupertinoDatePickerField extends DatePicker with _SheetField<DateTime> {
+class IosDatePickerField extends DatePicker with _SheetField<DateTime> {
   /// 选择结果为本地零点。外部日期范围变化会使正在编辑的旧草稿失效。
-  CupertinoDatePickerField({
+  IosDatePickerField({
     super.key,
     super.value,
     super.modelValue,
@@ -99,7 +99,7 @@ class CupertinoDatePickerField extends DatePicker with _SheetField<DateTime> {
   Widget buildPanel(BuildContext context, PickerSession<DateTime> session) {
     final (:first, :last) = bounds(session.initial);
     if (calendar) {
-      return CupertinoCalendar(
+      return IosCalendar(
         minimumDate: first,
         maximumDate: last,
         weekStart: weekStart,
@@ -107,14 +107,14 @@ class CupertinoDatePickerField extends DatePicker with _SheetField<DateTime> {
         onChanged: session.select,
       );
     }
-    return CupertinoDatePicker(minimumDate: first, maximumDate: last, value: session.value, onChanged: session.select);
+    return IosDatePicker(minimumDate: first, maximumDate: last, value: session.value, onChanged: session.select);
   }
 }
 
 /// 当天时间的确认式字段。合法刻度由基础时间解析器和滚轮共用。
-class CupertinoTimePickerField extends TimePicker with _SheetField<Duration> {
+class IosTimePickerField extends TimePicker with _SheetField<Duration> {
   /// 以距零点的 Duration 表示。若范围内没有合法刻度，字段会自动禁用。
-  CupertinoTimePickerField({
+  IosTimePickerField({
     super.key,
     super.value,
     super.modelValue,
@@ -141,7 +141,7 @@ class CupertinoTimePickerField extends TimePicker with _SheetField<Duration> {
 
   /// 是否使用 24 小时制和列名称。
   final bool use24hFormat;
-  final CupertinoTimePickerLabels labels;
+  final IosTimePickerLabels labels;
 
   @override
   String format(Duration value) {
@@ -154,7 +154,7 @@ class CupertinoTimePickerField extends TimePicker with _SheetField<Duration> {
   Object get pickerConfiguration => (super.pickerConfiguration, use24hFormat);
 
   @override
-  Widget buildPanel(BuildContext context, PickerSession<Duration> session) => CupertinoTimePicker(
+  Widget buildPanel(BuildContext context, PickerSession<Duration> session) => IosTimePicker(
     minimumTime: min,
     maximumTime: max,
     minuteInterval: minuteStep,
@@ -168,9 +168,9 @@ class CupertinoTimePickerField extends TimePicker with _SheetField<Duration> {
 }
 
 /// 颜色选择按钮。点击打开带临时草稿的 Sheet，只有点确认才更新模型或表单。
-class CupertinoColorWell extends PickerField<Color> with _SheetField<Color> {
+class IosColorWell extends PickerField<Color> with _SheetField<Color> {
   /// [value] 与 [modelValue] 二选一。未选颜色时使用 [defaultColor] 预览。
-  const CupertinoColorWell({
+  const IosColorWell({
     super.key,
     super.value,
     super.modelValue,
@@ -198,10 +198,10 @@ class CupertinoColorWell extends PickerField<Color> with _SheetField<Color> {
   final bool supportsOpacity;
 
   /// 每次打开时默认展示的调色方式。
-  final CupertinoColorPickerMode initialMode;
+  final IosColorPickerMode initialMode;
 
   /// 调色器文案。取消和确认按钮分别由 [cancelText]、[confirmText] 设置。
-  final CupertinoColorPickerLabels labels;
+  final IosColorPickerLabels labels;
 
   /// 色环外径。默认点击区域至少 44 点。
   final double diameter;
@@ -216,8 +216,7 @@ class CupertinoColorWell extends PickerField<Color> with _SheetField<Color> {
   Object get pickerConfiguration => (supportsOpacity, defaultColor);
 
   @override
-  String format(Color value) =>
-      '#${CupertinoColorPicker.hex(value)}${value.a < 1 ? ' ${(value.a * 100).round()}%' : ''}';
+  String format(Color value) => '#${IosColorPicker.hex(value)}${value.a < 1 ? ' ${(value.a * 100).round()}%' : ''}';
 
   @override
   bool get _openLarge => true;
@@ -246,7 +245,7 @@ class CupertinoColorWell extends PickerField<Color> with _SheetField<Color> {
       style: const .new(maxWidth: 440),
       child: Padding(
         padding: const .fromLTRB(6, 6, 6, 18),
-        child: CupertinoColorPicker(
+        child: IosColorPicker(
           value: session.value,
           onChanged: session.select,
           supportsOpacity: supportsOpacity,
@@ -292,7 +291,7 @@ mixin _SheetField<T extends Object> on PickerField<T> {
 
   @override
   Future<bool> showPicker(BuildContext context, PickerSession<T> session) async {
-    final accepted = await CupertinoSheet.show<bool>(
+    final accepted = await IosSheet.show<bool>(
       context,
       detents: const {.medium, .large},
       initialDetent: _openLarge ? .large : .medium,
@@ -305,10 +304,10 @@ mixin _SheetField<T extends Object> on PickerField<T> {
               mainAxisAlignment: .spaceBetween,
               children: [
                 Flexible(
-                  child: Button(onTap: (_) => CupertinoSheet.pop(context, false), child: cancelText),
+                  child: Button(onTap: (_) => IosSheet.pop(context, false), child: cancelText),
                 ),
                 Flexible(
-                  child: Button(variant: .flat, onTap: (_) => CupertinoSheet.pop(context, true), child: confirmText),
+                  child: Button(variant: .flat, onTap: (_) => IosSheet.pop(context, true), child: confirmText),
                 ),
               ],
             ),

@@ -1,4 +1,4 @@
-# CupertinoPageView 与分页指示器
+# IosPageView 与分页指示器
 
 用手指向左翻动海报，圆点随页面一起移动。再按住圆点，向上移到海报上，横向拖选后松手。圆点先预览目标页，松手才翻页。用鼠标时，直接点击目标圆点，按住一个圆点拖到另一个不会换页。
 
@@ -18,11 +18,11 @@
 
 ## 分页视口
 
-- `CupertinoPageView(children: …)` 展示已有页面，`.builder` 按索引创建。需要同时限定宽高，例如放在页面正文或 `Expanded` 中。
+- `IosPageView(children: …)` 展示已有页面，`.builder` 按索引创建。需要同时限定宽高，例如放在页面正文或 `Expanded` 中。
 - 传入 `PageDriver` 可调用 `jumpToPage`、`animateToPage`，并读取分数页码 `page`。控制器由创建方释放。未传入时可指定 `initialPage`。
 - 外部滚动最接近的页码发生变化时通知 `onPageChanged`。开启 `overlayPageControl` 时圆点浮在页面底部，`showPageControl: false` 隐藏它；切换这些选项不会重建分页视口。
 
-## 独立使用 CupertinoPageControl
+## 独立使用 IosPageControl
 
 用 `numberOfPages` 指定总页数，用从 0 开始的 `currentPage` 标记当前页。还可传入 `progress` 让圆点跟随连续的翻页进度。
 

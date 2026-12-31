@@ -10,10 +10,8 @@ void main() {
     for (final index in [1, 2]) {
       if (index == 2) {
         await tester.tapLabel('Sliver');
-        expect(find.byType(CupertinoSliverScrollView), findsOneWidget);
-        final bar = tester.widget<CupertinoScrollbar>(
-          find.byType(CupertinoScrollbar),
-        );
+        expect(find.byType(IosSliverScrollView), findsOneWidget);
+        final bar = tester.widget<IosScrollbar>(find.byType(IosScrollbar));
         expect(bar.controller!.hasClients, isTrue);
         bar.controller!.jumpTo(120);
         await tester.pumpAndSettle();

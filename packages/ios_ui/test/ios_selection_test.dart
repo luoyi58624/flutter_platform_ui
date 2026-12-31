@@ -6,9 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ios_ui/ios_ui.dart';
 
 void main() {
-  final field = find.byType(CupertinoTextField);
-  final bar = find.byType(CupertinoTextSelectionToolbar);
-  final lens = find.byType(CupertinoMagnifier);
+  final field = find.byType(IosTextField);
+  final bar = find.byType(IosTextSelectionToolbar);
+  final lens = find.byType(IosMagnifier);
   final menu = find.byType(Menu);
   const text = 'hello world again';
   const document = DocsSelection(
@@ -20,25 +20,25 @@ void main() {
   Finder caption(String text) =>
       find.byWidgetPredicate((w) => w is Text && (w.data ?? w.textSpan?.toPlainText()) == text);
   Widget host({
-    CupertinoVersion version = .ios26,
-    CupertinoSelectionActionsBuilder? actions,
+    IosVersion version = .ios26,
+    IosSelectionActionsBuilder? actions,
     bool readOnly = false,
     bool secure = false,
     Widget? body,
   }) {
-    Components.instance = CupertinoComponents(
+    Components.instance = IosComponents(
       version: version,
-      selectionStyle: CupertinoSelectionStyle(additionalActions: actions),
+      selectionStyle: IosSelectionStyle(additionalActions: actions),
     );
     return App(
-      child: CupertinoApp(
-        home: CupertinoPageScaffold(
+      child: IosApp(
+        home: IosPageScaffold(
           child: Center(
             child: SizedBox(
               width: 480,
               child:
                   body ??
-                  CupertinoTextField(
+                  IosTextField(
                     value: text,
                     obscureText: secure,
                     readOnly: readOnly,
@@ -67,7 +67,7 @@ void main() {
     return () => data;
   }
 
-  for (final version in CupertinoVersion.values) {
+  for (final version in IosVersion.values) {
     testWidgets('$version 在安卓触摸编辑器，按住拖选出现 iOS 镜框和手柄，点击复制真实文本', (tester) async {
       final read = clipboard(tester);
       await tester.pumpWidget(host(version: version));
@@ -121,7 +121,7 @@ void main() {
       final center = tester.getCenter(lens);
       expect(center.dx - first.dx, closeTo(24, .1));
       expect(center.dy - first.dy, inInclusiveRange(-.1, 5));
-      final glass = tester.widget<CupertinoMagnifier>(lens);
+      final glass = tester.widget<IosMagnifier>(lens);
       expect(glass.opacity, 1);
       expect((center + glass.focalPointOffset).dy, closeTo(start.dy, 1));
       expect(bar, findsNothing);
@@ -147,7 +147,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(lens, findsOneWidget);
     expect(bar, findsNothing);
-    final sample = tester.getCenter(lens) + tester.widget<CupertinoMagnifier>(lens).focalPointOffset;
+    final sample = tester.getCenter(lens) + tester.widget<IosMagnifier>(lens).focalPointOffset;
     expect(sample.dx, closeTo(start.dx + text.length * 18, 1));
     expect(sample.dy, closeTo(start.dy + 9, 1));
     await drag.up();
@@ -169,9 +169,9 @@ void main() {
               .new(child: 'Caps', onPressed: () => state.replace(selected.toUpperCase())),
           ];
         },
-        body: const CupertinoTheme(
+        body: const IosTheme(
           data: .new(brightness: .dark),
-          child: CupertinoTextField(value: 'hello world again'),
+          child: IosTextField(value: 'hello world again'),
         ),
       ),
     );

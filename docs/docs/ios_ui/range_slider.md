@@ -1,4 +1,4 @@
-# CupertinoRangeSlider 区间滑块
+# IosRangeSlider 区间滑块
 
 拖动左边的滑钮调整开始时间。**On release** 开启时，轨道先预览，松手后上面的时间才更新。关闭开关再拖，读数实时变化。点 **Reset** 回到 09:00–16:00。
 

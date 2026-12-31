@@ -16,9 +16,9 @@ typedef _TabBarSkin = ({double label, Style bar, Style item, Style? shell});
 
 /// 受控的底部标签栏。页面内容与历史记录由调用方维护，切换外观不改变选中项。
 /// 可按住左右滑动预览，默认移出栏后仍跟随指尖，在松手时才切页。iOS 26 额外显示玻璃透镜。
-class CupertinoTabBar extends StatefulWidget {
+class IosTabBar extends StatefulWidget {
   /// 建议放在基础 Scaffold.footer 中，至少提供两个标签。
-  const CupertinoTabBar({
+  const IosTabBar({
     super.key,
     required this.items,
     required this.onTap,
@@ -49,10 +49,10 @@ class CupertinoTabBar extends StatefulWidget {
   final Style? style;
 
   @override
-  State<CupertinoTabBar> createState() => _TabBarState();
+  State<IosTabBar> createState() => _TabBarState();
 }
 
-class _TabBarState extends State<CupertinoTabBar> with GlassSurface {
+class _TabBarState extends State<IosTabBar> with GlassSurface {
   bool _holding = false;
 
   @override
@@ -66,13 +66,13 @@ class _TabBarState extends State<CupertinoTabBar> with GlassSurface {
 
   @override
   Widget build(BuildContext context) {
-    assert(widget.items.length >= 2, 'CupertinoTabBar 至少需要两个标签。');
+    assert(widget.items.length >= 2, 'IosTabBar 至少需要两个标签。');
     assert(widget.currentIndex >= 0 && widget.currentIndex < widget.items.length, 'currentIndex 超出标签范围。');
     final skin = ControlSkin.of(context);
     final vars = Div.of(context);
     final contrast = MediaQuery.highContrastOf(context);
     final active = widget.activeColor ?? vars.primary;
-    final surface = CupertinoTheme.of(context).barBackgroundColor ?? Color(vars.isDark ? 0xff232325 : 0xfffafafa);
+    final surface = IosTheme.of(context).barBackgroundColor ?? Color(vars.isDark ? 0xff232325 : 0xfffafafa);
     final appearance = skin.liquid
         ? _ios26(vars, active, surface, contrast, skin.selectionTransition(context))
         : _ios18(vars, active, surface, contrast);

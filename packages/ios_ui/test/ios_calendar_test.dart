@@ -5,9 +5,9 @@ import 'package:ios_ui/ios_ui.dart';
 
 void main() {
   Widget host(Widget child) {
-    Components.instance = const CupertinoComponents(version: .ios26);
+    Components.instance = const IosComponents(version: .ios26);
     return App(
-      child: CupertinoApp(
+      child: IosApp(
         home: Center(child: SizedBox(width: 300, child: child)),
       ),
     );
@@ -31,7 +31,7 @@ void main() {
     addTearDown(date.dispose);
     await tester.pumpWidget(
       host(
-        CupertinoCalendar(
+        IosCalendar(
           modelValue: date,
           weekStart: 1,
           minimumDate: .new(2024, 2, 1),
@@ -61,7 +61,7 @@ void main() {
   testWidgets('年份网格跳转后只在选择日时提交，横滑不修改已有值', (tester) async {
     final date = ValueNotifier(DateTime(2024, 2, 29));
     addTearDown(date.dispose);
-    await tester.pumpWidget(host(CupertinoCalendar(modelValue: date)));
+    await tester.pumpWidget(host(IosCalendar(modelValue: date)));
     await tap(tester, '2024年2月');
     await tap(tester, '2025');
     expect(label('2025年2月'), findsOneWidget);
@@ -83,7 +83,7 @@ void main() {
     final events = <int?>[];
     await tester.pumpWidget(
       host(
-        CupertinoPickerField<int>(
+        IosPickerField<int>(
           items: const [
             .new(value: 1, label: 'One'),
             .new(value: 2, label: 'Two'),
@@ -122,8 +122,8 @@ void main() {
         Column(
           mainAxisSize: .min,
           children: [
-            CupertinoDatePickerField(calendar: true, modelValue: date),
-            CupertinoTimePickerField(modelValue: time, use24hFormat: false, minuteInterval: 15),
+            IosDatePickerField(calendar: true, modelValue: date),
+            IosTimePickerField(modelValue: time, use24hFormat: false, minuteInterval: 15),
           ],
         ),
       ),
@@ -140,7 +140,7 @@ void main() {
 
   testWidgets('候选全禁用时不打开会话', (tester) async {
     await tester.pumpWidget(
-      host(const CupertinoPickerField<int>(items: [.new(value: 4, disabled: true)], placeholder: 'None')),
+      host(const IosPickerField<int>(items: [.new(value: 4, disabled: true)], placeholder: 'None')),
     );
     await tap(tester, 'None');
     expect(wheels, findsNothing);

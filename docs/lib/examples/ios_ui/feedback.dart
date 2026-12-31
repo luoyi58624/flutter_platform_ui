@@ -6,13 +6,13 @@ import 'package:ios_ui/ios_ui.dart';
 
 /// Archive a conversation and restore it from the banner or the empty state.
 @Preview(name: 'Banners and empty states', group: 'iOS', size: .new(402, 476))
-Widget iosFeedback() => const CupertinoApp(
+Widget iosFeedback() => const IosApp(
   initialRoute: '/',
-  home: CupertinoPageScaffold(child: _Messages()),
+  home: IosPageScaffold(child: _Messages()),
 );
 
 void main() {
-  Components.instance = const CupertinoComponents(version: .ios26);
+  Components.instance = const IosComponents(version: .ios26);
   runApp(App(child: iosFeedback()));
 }
 
@@ -34,12 +34,12 @@ class _Messages extends HookWidget {
       if (!context.mounted) return;
       current.value?.close();
       empty.value = false;
-      CupertinoToast.show(context, message: 'Restored');
+      IosToast.show(context, message: 'Restored');
     }
 
     void archive() {
       empty.value = true;
-      current.value = CupertinoBanner.show(
+      current.value = IosBanner.show(
         context,
         title: 'Archived',
         message: 'Moved to Archive.',
@@ -51,7 +51,7 @@ class _Messages extends HookWidget {
     }
 
     if (empty.value) {
-      return CupertinoContentUnavailableView(
+      return IosContentUnavailableView(
         title: 'No messages',
         description: 'Your inbox is clear.',
         image: envelope,
@@ -67,12 +67,10 @@ class _Messages extends HookWidget {
         children: [
           const Div(
             style: .new(fontSize: 21, iconSize: 24, fontWeight: .w600),
-            child: CupertinoLabel(title: 'Inbox', icon: envelope),
+            child: IosLabel(title: 'Inbox', icon: envelope),
           ),
-          const CupertinoListSection.insetGrouped(
-            children: [
-              CupertinoListTile(title: 'Nora', subtitle: 'New sketches'),
-            ],
+          const IosListSection.insetGrouped(
+            children: [IosListTile(title: 'Nora', subtitle: 'New sketches')],
           ),
           Button(variant: .flat, onTap: (_) => archive(), child: 'Archive'),
         ],

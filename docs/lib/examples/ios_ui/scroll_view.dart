@@ -6,13 +6,13 @@ import 'package:ios_ui/ios_ui.dart';
 
 /// Compare pull to refresh in a core scroll view and a Flutter sliver viewport.
 @Preview(name: 'Large titles and refresh', group: 'iOS', size: .new(396, 514))
-Widget iosScrollView() => const CupertinoApp(
+Widget iosScrollView() => const IosApp(
   initialRoute: '/',
-  home: CupertinoPageScaffold(child: _Inbox()),
+  home: IosPageScaffold(child: _Inbox()),
 );
 
 void main() {
-  Components.instance = const CupertinoComponents(version: .ios26);
+  Components.instance = const IosComponents(version: .ios26);
   runApp(App(child: iosScrollView()));
 }
 
@@ -32,11 +32,11 @@ class _Inbox extends HookWidget {
         'stroke-linecap="round" stroke-width="2"/></svg>',
       ),
     );
-    final messages = CupertinoListSection.insetGrouped(
+    final messages = IosListSection.insetGrouped(
       header: 'Updates: ${count.value}',
       children: [
         for (var i = 0; i < 18; i++)
-          CupertinoListTile(
+          IosListTile(
             title: 'Ticket ${100 + count.value - i}',
             subtitle: 'Travel desk',
           ),
@@ -50,13 +50,13 @@ class _Inbox extends HookWidget {
     }
 
     final body = layout.value == 0
-        ? CupertinoScrollView(
+        ? IosScrollView(
             largeTitle: 'Inbox',
             trailing: add,
             onRefresh: refresh,
             children: [messages],
           )
-        : CupertinoSliverScrollView(
+        : IosSliverScrollView(
             refreshControl: .new(
               onRefresh: refresh,
               semanticLabel: 'Refreshing',
@@ -74,7 +74,7 @@ class _Inbox extends HookWidget {
       children: [
         Padding(
           padding: const .all(12),
-          child: CupertinoSegmentedControl<int>(
+          child: IosSegmentedControl<int>(
             modelValue: layout,
             items: const [
               .new(value: 0, child: 'Scroll'),

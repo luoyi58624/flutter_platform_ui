@@ -12,22 +12,22 @@ void main() {
   final keys = [for (var i = 0; i < 3; i++) GlobalKey<NavigatorState>()];
   Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
 
-  Widget app({CupertinoTabController? controller, ValueChanged<int>? onReselect, CupertinoVersion version = .ios26}) {
-    Components.instance = CupertinoComponents(version: version);
+  Widget app({IosTabController? controller, ValueChanged<int>? onReselect, IosVersion version = .ios26}) {
+    Components.instance = IosComponents(version: version);
     return App(
-      child: CupertinoApp(
-        home: CupertinoTabScaffold(
+      child: IosApp(
+        home: IosTabScaffold(
           controller: controller,
           items: items,
           onReselect: onReselect,
-          tabBuilder: (_, i) => CupertinoTabView(
+          tabBuilder: (_, i) => IosTabView(
             navigatorKey: keys[i],
             defaultTitle: 'Tab $i',
-            builder: (_) => CupertinoPageScaffold(
-              navigationBar: const CupertinoNavigationBar(),
+            builder: (_) => IosPageScaffold(
+              navigationBar: const IosNavigationBar(),
               child: Div(child: 'Root $i'),
             ),
-            routes: {'/details': (_) => CupertinoPageScaffold(child: Div(child: 'Page $i'))},
+            routes: {'/details': (_) => IosPageScaffold(child: Div(child: 'Page $i'))},
           ),
         ),
       ),
@@ -35,7 +35,7 @@ void main() {
   }
 
   testWidgets('标签按需创建，各自保留返回历史，只有当前栈接收系统返回', (tester) async {
-    final controller = CupertinoTabController();
+    final controller = IosTabController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(app(controller: controller));
     await tester.pumpAndSettle();
@@ -68,8 +68,8 @@ void main() {
   });
 
   testWidgets('外部控制器可替换，重选不创建页面，切换版本不丢子导航器', (tester) async {
-    final a = CupertinoTabController();
-    final b = CupertinoTabController(initialIndex: 1);
+    final a = IosTabController();
+    final b = IosTabController(initialIndex: 1);
     addTearDown(a.dispose);
     addTearDown(b.dispose);
     final hits = <int>[];
@@ -97,7 +97,7 @@ void main() {
     await tester.pumpAndSettle();
     final ctx = tester.element(label('Root 0').first);
     for (final root in [false, true]) {
-      final value = CupertinoSheet.show<int>(
+      final value = IosSheet.show<int>(
         ctx,
         useRootNavigator: root,
         builder: (_) => const Div(child: 'Sheet'),
@@ -105,7 +105,7 @@ void main() {
       await tester.pumpAndSettle();
       final editor = tester.element(label('Sheet'));
       expect(Navigator.of(editor) == keys[0].currentState, !root);
-      CupertinoSheet.pop(editor, 3);
+      IosSheet.pop(editor, 3);
       await tester.pumpAndSettle();
       expect(await value, 3);
     }

@@ -5,9 +5,9 @@ import 'package:core_widgets/flutter_widgets.dart';
 import '../list_section/index.dart';
 
 /// 控制分组的展开状态，可共享给多个折叠行。由创建者负责释放。
-class CupertinoExpansionTileController extends ValueNotifier<bool> {
+class IosExpansionTileController extends ValueNotifier<bool> {
   /// 默认折叠。
-  CupertinoExpansionTileController({bool initiallyExpanded = false}) : super(initiallyExpanded);
+  IosExpansionTileController({bool initiallyExpanded = false}) : super(initiallyExpanded);
 
   /// 展开并显示内容。
   void expand() => value = true;
@@ -20,9 +20,9 @@ class CupertinoExpansionTileController extends ValueNotifier<bool> {
 }
 
 /// 带旋转箭头的可折叠列表行。标题使用设置行原有的键盘、语义和禁用逻辑。
-class CupertinoExpansionTile extends StatefulWidget {
+class IosExpansionTile extends StatefulWidget {
   /// [controller] 优先于 [initiallyExpanded]。默认折叠后释放子树。
-  const CupertinoExpansionTile({
+  const IosExpansionTile({
     super.key,
     required this.title,
     required this.children,
@@ -44,7 +44,7 @@ class CupertinoExpansionTile extends StatefulWidget {
   final List<Widget> children;
 
   /// 外部控制器。切换控制器时直接采用新值，不触发业务回调。
-  final CupertinoExpansionTileController? controller;
+  final IosExpansionTileController? controller;
 
   /// 默认展开状态；折叠后是否保留输入值等子树状态。
   final bool initiallyExpanded, maintainState;
@@ -56,10 +56,10 @@ class CupertinoExpansionTile extends StatefulWidget {
   final ValueChanged<bool>? onExpansionChanged;
 
   @override
-  State<CupertinoExpansionTile> createState() => _ExpansionState();
+  State<IosExpansionTile> createState() => _ExpansionState();
 }
 
-class _ExpansionState extends State<CupertinoExpansionTile> with SingleTickerProviderStateMixin {
+class _ExpansionState extends State<IosExpansionTile> with SingleTickerProviderStateMixin {
   late bool _open;
   late final AnimationController _progress;
   late final CurvedAnimation _motion;
@@ -74,7 +74,7 @@ class _ExpansionState extends State<CupertinoExpansionTile> with SingleTickerPro
   }
 
   @override
-  void didUpdateWidget(CupertinoExpansionTile oldWidget) {
+  void didUpdateWidget(IosExpansionTile oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.controller == widget.controller) return;
     oldWidget.controller?.removeListener(_read);
@@ -115,7 +115,7 @@ class _ExpansionState extends State<CupertinoExpansionTile> with SingleTickerPro
       children: [
         Div(
           semantics: .new(expanded: _open),
-          child: CupertinoListTile(
+          child: IosListTile(
             title: widget.title,
             subtitle: widget.subtitle,
             leading: widget.leading,
@@ -123,7 +123,7 @@ class _ExpansionState extends State<CupertinoExpansionTile> with SingleTickerPro
             disabled: widget.disabled,
             trailing: RotationTransition(
               turns: _motion.drive(Tween<double>(begin: 0, end: turns)),
-              child: CupertinoListTileChevron(color: Div.of(context).primary),
+              child: IosListTileChevron(color: Div.of(context).primary),
             ),
             onTap: (_) {
               final controller = widget.controller;

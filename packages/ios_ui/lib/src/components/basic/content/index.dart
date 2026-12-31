@@ -5,12 +5,12 @@ import '../../../app/index.dart';
 import '../../skin/index.dart';
 
 /// 图文标签的布局。仅图标模式仍保留文字的读屏名称。
-enum CupertinoLabelStyle { titleAndIcon, titleOnly, iconOnly }
+enum IosLabelStyle { titleAndIcon, titleOnly, iconOnly }
 
 /// 行内图标和名称，在工具栏、列表和按钮内继承字号与颜色。
-class CupertinoLabel extends StatelessWidget {
+class IosLabel extends StatelessWidget {
   /// 图标从阅读起始侧排列。自定义标题或纯图标模式请提供 [semanticLabel]。
-  const CupertinoLabel({
+  const IosLabel({
     super.key,
     required this.title,
     required this.icon,
@@ -26,7 +26,7 @@ class CupertinoLabel extends StatelessWidget {
   final Widget icon;
 
   /// 图文排列方式和间距。
-  final CupertinoLabelStyle style;
+  final IosLabelStyle style;
   final double spacing;
 
   /// 显式读屏名称。
@@ -61,9 +61,9 @@ class CupertinoLabel extends StatelessWidget {
 }
 
 /// 内容为空、找不到结果或请求失败时的占位视图，不占用路由或滚动控制器。
-class CupertinoContentUnavailableView extends StatelessWidget {
+class IosContentUnavailableView extends StatelessWidget {
   /// [actions] 适合传入刷新按钮或筛选入口。
-  const CupertinoContentUnavailableView({
+  const IosContentUnavailableView({
     super.key,
     required this.title,
     this.description,
@@ -73,7 +73,7 @@ class CupertinoContentUnavailableView extends StatelessWidget {
   }) : _query = null;
 
   /// 搜索结果为空。未提供 [description] 时根据搜索词生成说明。
-  const CupertinoContentUnavailableView.search({
+  const IosContentUnavailableView.search({
     super.key,
     String this._query = '',
     this.title = '没有搜索结果',
@@ -104,7 +104,7 @@ class CupertinoContentUnavailableView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
-    final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
+    final secondary = IosColors.secondaryLabel.resolveFrom(context);
     final detail =
         description ??
         (_query == null

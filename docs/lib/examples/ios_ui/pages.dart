@@ -5,16 +5,16 @@ import 'package:ios_ui/ios_ui.dart';
 
 /// Swipe the gallery, or slide along the dots and release.
 @Preview(name: 'Poster gallery', group: 'iOS', size: .new(382, 452))
-Widget iosPages() => const CupertinoApp(
+Widget iosPages() => const IosApp(
   initialRoute: '/',
-  home: CupertinoPageScaffold(
-    navigationBar: CupertinoNavigationBar(middle: 'Prints'),
+  home: IosPageScaffold(
+    navigationBar: IosNavigationBar(middle: 'Prints'),
     child: _Gallery(),
   ),
 );
 
 void main() {
-  Components.instance = const CupertinoComponents(version: .ios26);
+  Components.instance = const IosComponents(version: .ios26);
   runApp(App(child: iosPages()));
 }
 
@@ -32,7 +32,7 @@ class _Gallery extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // #region usage
-    return CupertinoPageView.builder(
+    return IosPageView.builder(
       itemCount: _prints.length,
       semanticLabel: 'Prints',
       itemBuilder: (_, i) {

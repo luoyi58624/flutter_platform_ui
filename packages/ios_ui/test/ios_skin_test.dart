@@ -13,7 +13,7 @@ void main() {
         children: [
           Button(variant: .flat, child: id),
           const SizedBox(height: 14),
-          CupertinoSegmentedControl<int>(
+          IosSegmentedControl<int>(
             value: 0,
             onChanged: (value) => events.add('$id:$value'),
             items: [
@@ -27,7 +27,7 @@ void main() {
 
     final left = controls('L');
     final right = controls('R');
-    Components.instance = const CupertinoComponents(version: .ios26);
+    Components.instance = const IosComponents(version: .ios26);
     Widget host({required bool leftContrast}) => App(
       child: Directionality(
         textDirection: .ltr,

@@ -5,7 +5,7 @@ import 'package:ios_ui/ios_ui.dart';
 
 void main() {
   Widget host(Widget child, {TextDirection direction = .ltr, bool reduce = false}) {
-    Components.instance = const CupertinoComponents(version: .ios26);
+    Components.instance = const IosComponents(version: .ios26);
     return MediaQuery(
       data: .new(disableAnimations: reduce),
       child: Directionality(
@@ -24,7 +24,7 @@ void main() {
     final calls = <int>[];
     await tester.pumpWidget(
       host(
-        CupertinoTabBar(
+        IosTabBar(
           items: const [
             .new(icon: null, label: 'Explore'),
             .new(icon: null, label: 'Map'),
@@ -66,7 +66,7 @@ void main() {
     final calls = <int?>[];
     await tester.pumpWidget(
       host(
-        CupertinoTabs<int>(
+        IosTabs<int>(
           value: 1,
           onChanged: calls.add,
           tabs: const [
@@ -105,7 +105,7 @@ void main() {
   testWidgets('起跳途中改为拖动，逐渐追上触点，接管后反向也不重播动画', (tester) async {
     await tester.pumpWidget(
       host(
-        const CupertinoSegmentedControl<int>(
+        const IosSegmentedControl<int>(
           value: 0,
           items: [
             .new(value: 0, child: 'One'),
@@ -140,7 +140,7 @@ void main() {
     addTearDown(warm.dispose);
     final bar = ValueListenableBuilder(
       valueListenable: warm,
-      builder: (_, value, _) => CupertinoToolbar(
+      builder: (_, value, _) => IosToolbar(
         items: [
           .new(label: 'Warm', selected: value, onPressed: () => calls.add('Warm')),
           .new(
@@ -195,7 +195,7 @@ void main() {
     final calls = <String>[];
     await tester.pumpWidget(
       host(
-        CupertinoToolbar(
+        IosToolbar(
           items: [
             .new(label: 'Flip', onPressed: () => calls.add('Flip')),
             .new(label: 'Grid', onPressed: () => calls.add('Grid')),
@@ -235,7 +235,7 @@ void main() {
   testWidgets('偏心起手每帧移动 3 像素，跨分段不能停住再跳，反向也应当帧跟手', (tester) async {
     await tester.pumpWidget(
       host(
-        const CupertinoSegmentedControl<int>(
+        const IosSegmentedControl<int>(
           value: 26,
           items: [
             .new(value: 18, child: 'iOS 18'),
@@ -268,7 +268,7 @@ void main() {
   testWidgets('轻按其他分段保留过渡，拖动接管后同一帧跟手，松手从末次显示位置吸附', (tester) async {
     await tester.pumpWidget(
       host(
-        const CupertinoSegmentedControl<int>(
+        const IosSegmentedControl<int>(
           value: 0,
           items: [
             .new(value: 0, child: 'Left'),
@@ -302,7 +302,7 @@ void main() {
     final calls = <int>[];
     await tester.pumpWidget(
       host(
-        CupertinoTabBar(
+        IosTabBar(
           currentIndex: 2,
           items: const [
             .new(icon: null, label: 'Explore'),
@@ -339,7 +339,7 @@ void main() {
     final calls = <int?>[];
     await tester.pumpWidget(
       host(
-        CupertinoSegmentedControl<int>(
+        IosSegmentedControl<int>(
           block: false,
           followFinger: true,
           modelValue: model,
@@ -385,7 +385,7 @@ void main() {
     for (final follow in [true, false]) {
       await tester.pumpWidget(
         host(
-          CupertinoTabBar(
+          IosTabBar(
             followFinger: follow,
             items: const [
               .new(icon: null, label: 'A'),

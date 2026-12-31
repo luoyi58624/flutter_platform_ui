@@ -49,13 +49,13 @@ void main() {
 
   testWidgets('声音设置：音量滑块和开关横拖后可在控件外往返，经过其他控件不串值', (tester) async {
     await tester.preview(iosControls(), width: 359, height: 480);
-    final slider = find.byType(CupertinoSlider);
+    final slider = find.byType(IosSlider);
     final thumb = find.byKey(const ValueKey('slider-thumb-0'));
-    final toggle = find.byType(CupertinoSwitch);
+    final toggle = find.byType(IosSwitch);
     final version = tester.label('iOS 26');
     final tone = tester.label('Bell');
-    double volume() => tester.widget<CupertinoSlider>(slider).modelValue!.value;
-    bool sound() => tester.widget<CupertinoSwitch>(toggle).modelValue!.value;
+    double volume() => tester.widget<IosSlider>(slider).modelValue!.value;
+    bool sound() => tester.widget<IosSwitch>(toggle).modelValue!.value;
     final track = tester.getRect(slider);
     final y = tester.getCenter(version).dy;
     final adjust = await tester.startGesture(tester.getCenter(thumb));
@@ -97,7 +97,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(glass, findsNothing);
       expect(sound(), cancel);
-      expect(tester.widget<CupertinoSlider>(slider).disabled, !cancel);
+      expect(tester.widget<IosSlider>(slider).disabled, !cancel);
       expect(volume(), 50);
       expect(tester.widget<Div>(tone).selected, isTrue);
       expect(tester.widget<Div>(version).selected, isTrue);
@@ -106,8 +106,7 @@ void main() {
 
   testWidgets('明信片：两组默认都跟随，越过另一组仍只激活起手组的边缘项', (tester) async {
     await tester.preview(iosToolbar(), width: 359, height: 480);
-    CupertinoToolbar bar() =>
-        tester.widget<CupertinoToolbar>(find.byType(CupertinoToolbar));
+    IosToolbar bar() => tester.widget<IosToolbar>(find.byType(IosToolbar));
     final warm = tester.getCenter(tester.label('Warm'));
     final cool = tester.getCenter(tester.label('Cool'));
     final flip = tester.getCenter(tester.label('Flip'));

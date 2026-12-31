@@ -6,13 +6,13 @@ import 'package:ios_ui/ios_ui.dart';
 
 /// Edit a travel class in a sheet and choose a connected route.
 @Preview(name: 'Picker fields and routes', group: 'iOS', size: .new(396, 538))
-Widget iosPickerField() => const CupertinoApp(
+Widget iosPickerField() => const IosApp(
   initialRoute: '/',
-  home: CupertinoPageScaffold(child: _Route()),
+  home: IosPageScaffold(child: _Route()),
 );
 
 void main() {
-  Components.instance = const CupertinoComponents(version: .ios26);
+  Components.instance = const IosComponents(version: .ios26);
   runApp(App(child: iosPickerField()));
 }
 
@@ -28,12 +28,12 @@ class _Route extends HookWidget {
       padding: const .symmetric(vertical: 12, horizontal: 8),
       spacing: 12,
       children: [
-        CupertinoFormSection.insetGrouped(
+        IosFormSection.insetGrouped(
           header: 'Journey',
           children: [
-            CupertinoFormRow(
+            IosFormRow(
               prefix: 'Class',
-              child: CupertinoPickerField<String>(
+              child: IosPickerField<String>(
                 modelValue: cabin,
                 cancelText: 'Cancel',
                 confirmText: 'Done',
@@ -43,9 +43,9 @@ class _Route extends HookWidget {
                 ],
               ),
             ),
-            CupertinoFormRow(
+            IosFormRow(
               prefix: 'Departure',
-              child: CupertinoTimePickerField(
+              child: IosTimePickerField(
                 value: const .new(hours: 9, minutes: 15),
                 cancelText: 'Cancel',
                 confirmText: 'Done',
@@ -55,7 +55,7 @@ class _Route extends HookWidget {
             ),
           ],
         ),
-        CupertinoMultiPicker<String>(
+        IosMultiPicker<String>(
           modelValue: stops,
           semanticLabels: const ['Country', 'City'],
           visibleItemCount: 3,

@@ -1,4 +1,4 @@
-/// 在 main 中通过 [Components.instance] 设置 [CupertinoComponents] 的 iOS 风格组件。
+/// 在 main 中通过 [Components.instance] 设置 [IosComponents] 的 iOS 风格组件。
 library;
 
 export 'package:core_widgets/base_widgets.dart'

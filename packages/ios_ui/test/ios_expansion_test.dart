@@ -8,7 +8,7 @@ void main() {
   Finder label(String value) => find.byWidgetPredicate((w) => w is Div && w.child == value);
 
   Widget host(Widget child, {TextDirection direction = .ltr, bool reduce = false}) {
-    Components.instance = const CupertinoComponents(version: .ios26);
+    Components.instance = const IosComponents(version: .ios26);
     return MediaQuery(
       data: .new(disableAnimations: reduce),
       child: Directionality(
@@ -21,15 +21,15 @@ void main() {
   }
 
   testWidgets('标题和控制器可中断折叠，保活的内容不接受焦点；更换控制器时解绑', (tester) async {
-    final control = CupertinoExpansionTileController();
-    final other = CupertinoExpansionTileController(initiallyExpanded: true);
+    final control = IosExpansionTileController();
+    final other = IosExpansionTileController(initiallyExpanded: true);
     final node = FocusNode();
     addTearDown(control.dispose);
     addTearDown(other.dispose);
     addTearDown(node.dispose);
     final calls = <bool>[];
-    Widget item(CupertinoExpansionTileController controller) => host(
-      CupertinoExpansionTile(
+    Widget item(IosExpansionTileController controller) => host(
+      IosExpansionTile(
         title: 'Inbox',
         controller: controller,
         onExpansionChanged: calls.add,
@@ -68,7 +68,7 @@ void main() {
 
   testWidgets('默认折叠不构建内容，关闭动画时同步切换，禁用行不可点', (tester) async {
     Widget item(bool disabled) => host(
-      CupertinoExpansionTile(
+      IosExpansionTile(
         title: 'Drafts',
         disabled: disabled,
         children: const [Div(child: 'Message')],
@@ -92,18 +92,18 @@ void main() {
   testWidgets('分组卡面读取页面背景色而非全局颜色，向内层提供实际表面色', (tester) async {
     const grouped = Color(0xfff2f2f7);
     Color? surface;
-    Components.instance = const CupertinoComponents(version: .ios18);
+    Components.instance = const IosComponents(version: .ios18);
     await tester.pumpWidget(
       App(
-        child: CupertinoApp(
-          home: CupertinoPageScaffold(
+        child: IosApp(
+          home: IosPageScaffold(
             backgroundColor: grouped,
-            child: CupertinoListSection.insetGrouped(
+            child: IosListSection.insetGrouped(
               children: [
                 Builder(
                   builder: (context) {
                     surface = Div.of(context).currentBgColor;
-                    return const CupertinoListTile(title: 'Preview');
+                    return const IosListTile(title: 'Preview');
                   },
                 ),
               ],
@@ -122,12 +122,12 @@ void main() {
         Column(
           mainAxisSize: .min,
           children: [
-            const CupertinoBadge(value: 123),
-            const CupertinoBadge(value: 0),
-            const CupertinoBadge(value: 0, showZero: true),
-            const CupertinoBadge.dot(child: Div(child: 'Avatar')),
-            const CupertinoDivider(indent: 30, endIndent: 10),
-            CupertinoListTile(title: 'Inbox', onTap: (_) {}),
+            const IosBadge(value: 123),
+            const IosBadge(value: 0),
+            const IosBadge(value: 0, showZero: true),
+            const IosBadge.dot(child: Div(child: 'Avatar')),
+            const IosDivider(indent: 30, endIndent: 10),
+            IosListTile(title: 'Inbox', onTap: (_) {}),
           ],
         ),
         direction: .rtl,
@@ -139,8 +139,8 @@ void main() {
     expect(label('Avatar'), findsOneWidget);
     final line = find.byType(Divider);
     expect(tester.getSize(line), const Size(280, .5));
-    expect(tester.getTopLeft(line).dx, tester.getTopLeft(find.byType(CupertinoDivider)).dx + 10);
-    final icon = find.descendant(of: find.byType(CupertinoListTileChevron), matching: find.byType(Icon));
+    expect(tester.getTopLeft(line).dx, tester.getTopLeft(find.byType(IosDivider)).dx + 10);
+    final icon = find.descendant(of: find.byType(IosListTileChevron), matching: find.byType(Icon));
     expect(tester.widget<Icon>(icon).matchTextDirection, isTrue);
   });
 }

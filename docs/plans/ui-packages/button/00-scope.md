@@ -49,7 +49,7 @@ AndroidButtonState createButtonState() => .new();
 | Core | Components、App、ComponentProvider、Div、事件和语义 | 首选 0 个新类型，不引入 Base | 不把 Button 搬进 cores，不让 Core import Base，不增加全局刷新、注册表或监听 |
 | Base | Button、ButtonElement、ButtonFactory、ButtonThemeData、wrapEvent、wrapSemantics | Button 改为 StatefulWidget；一个可直接实例化的 ButtonState；至多一个用户示例已有的 PlatformComponents 类型入口，需确认 | 不加 ButtonTarget、CoreButtonState、ButtonOptions、适配器、协议树、公共 mixin、额外 Loader 或另一份全局可写实例 |
 | Android | AndroidComponents、AndroidButton、现有波纹和外观算法 | 一个本品牌 State；旧的控件参数留在品牌内部 | 不为普通 Button 新增 type、variant、loading、minTapHeight、ripple；不改波纹曲线和 shader |
-| iOS | CupertinoComponents、CupertinoButton、已有私有 State 与 GlassSurface | 优先迁移原 State，不保留两个并行的玻璃实现 | 不把玻璃、指针光源、filled 和路由行为放进 Base |
+| iOS | IosComponents、IosButton、已有私有 State 与 GlassSurface | 优先迁移原 State，不保留两个并行的玻璃实现 | 不把玻璃、指针光源、filled 和路由行为放进 Base |
 | Windows | WinComponents、WinButton、ControlSkin、两份样式缓存 | 一个本品牌 State；保持 primary 在品牌侧 | 不把默认命令、快捷键、窗口、强调色缓存塞进 ButtonState |
 | 其他控件 | 已有表单、绑定、分组、手势、浮层、布局与编辑模型 | 第一批没有新增工厂方法 | 不照搬 Button 模式到所有 Widget；不为对齐数量给各端造对应名称 |
 
@@ -63,7 +63,7 @@ AndroidButtonState createButtonState() => .new();
 4. **已有用户代码把 Button 当布局和交互底座**：Tag 的关闭键、Table 的展开列、Android 的独立图标热区、iOS 清除键和 Windows 导航项都不是一个“普通保存按钮”。把这些地方统一套品牌外观会改变尺寸、焦点顺序和事件冒泡。
 5. **跨端预设不同**：旧 Base 的显式 style 整份替换，品牌通常先算背景/文字对比度和控件状态，再合并覆盖。改成单一 `widget.style ?? defaultStyle` 并不保留三端行为。
 6. **首次读取就锁定**：Core 的 Components.instance 会在未初始化时设置默认值。静态初始化中提前读取可能让 main 的赋值抛错；检查顶级变量、静态字段和测试入口，不能新增生产 reset。
-7. **全局安装不等于局部安装**：[六组真实控件试验](05-probe.md)中，只使用全局 App 时，两个 iOS 版本的 CupertinoButton 都抛错；再包相同实例的局部 Provider 才能挂载。调整这条读取路径前要保留“确实没安装 iOS”的错误检查，也要核查单独读取预设的玻璃透镜。
+7. **全局安装不等于局部安装**：[六组真实控件试验](05-probe.md)中，只使用全局 App 时，两个 iOS 版本的 IosButton 都抛错；再包相同实例的局部 Provider 才能挂载。调整这条读取路径前要保留“确实没安装 iOS”的错误检查，也要核查单独读取预设的玻璃透镜。
 
 ## 5. 开工之前要得到哪些具体答案
 
@@ -71,7 +71,7 @@ AndroidButtonState createButtonState() => .new();
 | --- | --- | --- |
 | 正式应用初始化和类型入口 | Core 的 Components.instance 是唯一存储；Base 的 PlatformComponents 只提供类型视图，三端现有类继承它 | 若要求 Core 直接返回 Base ButtonState，先解决依赖方向。未确认就不改 Components 或导出 |
 | 纯 Base 默认外观 | 第一次迁移保留现有默认色、block、semanticLabel 和显式样式替换行为；示例仍无外观 | 若希望正式 Base 彻底无外观，列出依赖默认蓝色的页面和测试另行评审 |
-| 旧品牌接口 | 先对照 AndroidButton、CupertinoButton.filled、WinButton(primary: …) 的真实调用，决定是仅迁移 Button 还是全面替换旧声明 | 保留时不能有两份行为；删除时先逐一给出专用参数的替代写法和外部迁移方案，不自行补参数 |
+| 旧品牌接口 | 先对照 AndroidButton、IosButton.filled、WinButton(primary: …) 的真实调用，决定是仅迁移 Button 还是全面替换旧声明 | 保留时不能有两份行为；删除时先逐一给出专用参数的替代写法和外部迁移方案，不自行补参数 |
 | 兼容性破坏 | 明确接受 Button 不再是 Div、旧 ButtonFactory / ButtonElement 的迁移范围和版本边界 | 不能同时承诺所有旧扩展原样编译。未经同意不删除旧接口、不强改调用者 |
 | ButtonThemeData | 单独议题，先不删 | 如要求删除，需输入框、弹窗、分组和局部覆盖的完整对照；不能和换 State 混在一次提交 |
 | 本次范围 | 每次提交必须可独立编译验证；必须同改的直接依赖先列出，不留中间断点 | 提及全平台是要求调查影响，不是允许批量替换 286 个 Widget 类 |

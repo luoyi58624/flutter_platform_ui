@@ -23,13 +23,13 @@ import 'package:docs/preview.g.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ios_ui/ios_ui.dart'
     show
-        CupertinoActivityIndicator,
-        CupertinoComponents,
-        CupertinoSearchTextField,
-        CupertinoSlider,
-        CupertinoSwitch,
-        CupertinoTextField,
-        CupertinoVersion;
+        IosActivityIndicator,
+        IosComponents,
+        IosSearchTextField,
+        IosSlider,
+        IosSwitch,
+        IosTextField,
+        IosVersion;
 import 'package:android_ui/android_ui.dart'
     show Button, AndroidButtonGroup, AndroidCheckbox;
 import 'package:win_ui/win_ui.dart' show WinToggleButton;
@@ -121,7 +121,7 @@ void main() {
     await tap(tester, 'Save');
     expect(label('10 AM'), findsOneWidget);
     await tap(tester, 'iOS 18');
-    await tester.tap(find.byType(CupertinoSwitch));
+    await tester.tap(find.byType(IosSwitch));
     await tester.pumpAndSettle();
     await tap(tester, 'Time');
     expect(label('Alert time'), findsNothing);
@@ -132,12 +132,12 @@ void main() {
     tester,
   ) async {
     await show(tester, 'iosFields');
-    await tester.tap(find.byType(CupertinoTextField));
+    await tester.tap(find.byType(IosTextField));
     await tester.pumpAndSettle();
     tester.testTextInput.enterText('Holiday');
     await tester.pump();
     expect(label('Holiday'), findsWidgets);
-    await tester.tap(find.byType(CupertinoSearchTextField));
+    await tester.tap(find.byType(IosSearchTextField));
     await tester.pumpAndSettle();
     tester.testTextInput.enterText('TEA');
     await tester.pumpAndSettle();
@@ -192,8 +192,8 @@ void main() {
     tester,
   ) async {
     await show(tester, 'iosControls');
-    final slider = find.byType(CupertinoSlider);
-    final toggle = find.byType(CupertinoSwitch);
+    final slider = find.byType(IosSlider);
+    final toggle = find.byType(IosSwitch);
     final slide = await tester.startGesture(tester.getCenter(label('Bell')));
     await slide.moveTo(tester.getCenter(label('Echo')));
     await tester.pumpAndSettle();
@@ -210,11 +210,11 @@ void main() {
     await tester.pumpAndSettle();
     await tap(tester, 'iOS 18');
     expect(tester.getSize(toggle), const Size(51, 44));
-    expect(tester.widget<CupertinoSlider>(slider).disabled, isTrue);
+    expect(tester.widget<IosSlider>(slider).disabled, isTrue);
     await tap(tester, 'iOS 26');
     await tester.tap(toggle);
     await tester.pumpAndSettle();
-    expect(tester.widget<CupertinoSlider>(slider).disabled, isFalse);
+    expect(tester.widget<IosSlider>(slider).disabled, isFalse);
     expect(tester.widget<Div>(label('Echo')).selected, isTrue);
     expect(label('100%'), findsOneWidget);
   });
@@ -223,20 +223,14 @@ void main() {
     tester,
   ) async {
     await show(tester, 'iosActivity');
-    final indicator = find.byType(CupertinoActivityIndicator);
+    final indicator = find.byType(IosActivityIndicator);
     final size = tester.getSize(indicator);
     await tester.tap(label('Start'));
     await tester.pump();
     await tester.pump(const .new(milliseconds: 200));
-    expect(
-      tester.widget<CupertinoActivityIndicator>(indicator).animating,
-      isTrue,
-    );
+    expect(tester.widget<IosActivityIndicator>(indicator).animating, isTrue);
     await tap(tester, 'Pause');
-    expect(
-      tester.widget<CupertinoActivityIndicator>(indicator).animating,
-      isFalse,
-    );
+    expect(tester.widget<IosActivityIndicator>(indicator).animating, isFalse);
     expect(tester.getSize(indicator), size);
   });
 
@@ -250,10 +244,10 @@ void main() {
     await tap(tester, 'Add item');
     expect(tester.widget<Div>(reset).disabled, isFalse);
 
-    for (final version in const <CupertinoVersion>[.ios26, .ios18]) {
+    for (final version in const <IosVersion>[.ios26, .ios18]) {
       await tap(tester, 'Switch');
       expect(tester.state(find.byType(Navigator)), same(navigator));
-      expect(CupertinoComponents.of(navigator.context).version, version);
+      expect(IosComponents.of(navigator.context).version, version);
       expect(label(version == .ios26 ? 'iOS 26' : 'iOS 18'), findsOneWidget);
       expect(label('Items: 2'), findsOneWidget);
     }

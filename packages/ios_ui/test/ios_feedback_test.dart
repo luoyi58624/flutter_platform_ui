@@ -6,9 +6,9 @@ import 'package:ios_ui/ios_ui.dart';
 void main() {
   Finder label(String s) => find.byWidgetPredicate((w) => w is Div && w.child == s);
   Widget host(Widget child, {bool accessible = false, bool reduced = false}) {
-    Components.instance = const CupertinoComponents(version: .ios26);
+    Components.instance = const IosComponents(version: .ios26);
     return App(
-      child: CupertinoApp(
+      child: IosApp(
         builder: (context, nav) => MediaQuery(
           data: MediaQuery.of(context).copyWith(accessibleNavigation: accessible, disableAnimations: reduced),
           child: nav!,
@@ -27,8 +27,8 @@ void main() {
           child: Column(
             mainAxisSize: .min,
             children: [
-              const CupertinoProgressView(value: 15, total: 12, buffer: 16, semanticLabel: 'Downloading'),
-              CupertinoProgressView.circular(
+              const IosProgressView(value: 15, total: 12, buffer: 16, semanticLabel: 'Downloading'),
+              IosProgressView.circular(
                 value: .5,
                 diameter: 82,
                 child: Button(onTap: (_) => tapped = true, child: 'II'),
@@ -52,7 +52,7 @@ void main() {
 
   testWidgets('未知进度遵守减少动态效果，不持续请求帧', (tester) async {
     await tester.pumpWidget(
-      host(const Column(children: [CupertinoProgressView(), CupertinoProgressView.circular()]), reduced: true),
+      host(const Column(children: [IosProgressView(), IosProgressView.circular()]), reduced: true),
     );
     await tester.pumpAndSettle();
     expect(tester.binding.hasScheduledFrame, isFalse);
@@ -65,12 +65,12 @@ void main() {
         SizedBox(
           height: 130,
           width: 210,
-          child: CupertinoContentUnavailableView.search(
+          child: IosContentUnavailableView.search(
             query: 'Lisbon',
             actions: [
               Button(
                 onTap: (_) => calls++,
-                child: const CupertinoLabel(
+                child: const IosLabel(
                   title: 'Retry',
                   style: .iconOnly,
                   icon: Div(child: 'R'),
@@ -94,7 +94,7 @@ void main() {
     var count = 0;
     await tester.pumpWidget(host(Button(onTap: (_) => count++, child: 'Page'), accessible: true));
     await tester.pumpAndSettle();
-    final notice = CupertinoBanner.show(
+    final notice = IosBanner.show(
       tester.element(label('Page')),
       title: 'Moved',
       message: 'Saved in Archive',
@@ -118,9 +118,9 @@ void main() {
     await tester.pumpWidget(host(const Div(child: 'Page')));
     await tester.pumpAndSettle();
     final source = tester.element(label('Page'));
-    final first = CupertinoBanner.show(source, title: 'First', duration: .zero);
+    final first = IosBanner.show(source, title: 'First', duration: .zero);
     await tester.pumpAndSettle();
-    final next = CupertinoBanner.show(source, title: 'Second', duration: .zero);
+    final next = IosBanner.show(source, title: 'Second', duration: .zero);
     await tester.pumpAndSettle();
     expect(first.isClosed, isTrue);
     final origin = tester.getCenter(label('Second'));
@@ -138,7 +138,7 @@ void main() {
     await tester.drag(label('Second'), const .new(0, -70));
     await tester.pumpAndSettle();
     expect(next.isClosed, isTrue);
-    final timed = CupertinoBanner.show(source, title: 'Last', actionLabel: 'Send', onAction: () => fail('误触命令'));
+    final timed = IosBanner.show(source, title: 'Last', actionLabel: 'Send', onAction: () => fail('误触命令'));
     await tester.pumpAndSettle();
     await tester.pump(const .new(seconds: 5));
     await tester.pumpAndSettle();
@@ -149,14 +149,14 @@ void main() {
     await tester.pumpWidget(host(const Div(child: 'Page'), reduced: true));
     await tester.pumpAndSettle();
     final source = tester.element(label('Page'));
-    final toast = CupertinoToast.show(source, message: 'One');
+    final toast = IosToast.show(source, message: 'One');
     await tester.pumpAndSettle();
-    expect(tester.getBottomLeft(find.byType(CupertinoToast)).dy, 588);
+    expect(tester.getBottomLeft(find.byType(IosToast)).dy, 588);
     tester.view.viewInsets = .new(bottom: 200 * tester.view.devicePixelRatio);
     addTearDown(tester.view.resetViewInsets);
     await tester.pumpAndSettle();
-    expect(tester.getBottomLeft(find.byType(CupertinoToast)).dy, 388);
-    final last = CupertinoToast.show(source, message: 'Two', duration: .zero);
+    expect(tester.getBottomLeft(find.byType(IosToast)).dy, 388);
+    final last = IosToast.show(source, message: 'Two', duration: .zero);
     await tester.pumpAndSettle();
     expect(toast.isClosed, isTrue);
     expect(label('Two'), findsOneWidget);

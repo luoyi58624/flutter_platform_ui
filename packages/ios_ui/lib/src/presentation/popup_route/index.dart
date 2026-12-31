@@ -6,10 +6,10 @@ import '../../components/skin/index.dart';
 
 /// 居中的自定义弹窗路由。可直接 push 或通过 [show] 保留发起位置的主题与阅读方向。
 ///
-/// 只提供路由行为和尺寸约束，不强制绘制背景。通常搭配 CupertinoAlertDialog 或 CupertinoPopupSurface。
-class CupertinoDialogRoute<T> extends _PopupRoute<T> {
+/// 只提供路由行为和尺寸约束，不强制绘制背景。通常搭配 IosAlertDialog 或 IosPopupSurface。
+class IosDialogRoute<T> extends _PopupRoute<T> {
   /// 默认必须通过内容操作显式退出。使用 [settings] 可为路由设置名称。
-  CupertinoDialogRoute({
+  IosDialogRoute({
     required super.builder,
     super.barrierDismissible = false,
     super.barrierLabel = '关闭对话框',
@@ -39,7 +39,7 @@ class CupertinoDialogRoute<T> extends _PopupRoute<T> {
     final nav = Navigator.of(context, rootNavigator: useRootNavigator);
     final skin = ControlSkin.of(context);
     return nav.push<T>(
-      CupertinoDialogRoute<T>(
+      IosDialogRoute<T>(
         builder: builder,
         barrierDismissible: dismissible,
         barrierLabel: barrierLabel,
@@ -56,10 +56,10 @@ class CupertinoDialogRoute<T> extends _PopupRoute<T> {
   }
 }
 
-/// 从底部滑入的轻量模态内容。与 CupertinoSheetRoute 不同，不缩小上一页，也不接管子控件拖动。
-class CupertinoModalPopupRoute<T> extends _PopupRoute<T> {
+/// 从底部滑入的轻量模态内容。与 IosSheetRoute 不同，不缩小上一页，也不接管子控件拖动。
+class IosModalPopupRoute<T> extends _PopupRoute<T> {
   /// 宽屏居中并限制宽度。底部自动避开安全区和键盘。
-  CupertinoModalPopupRoute({
+  IosModalPopupRoute({
     required super.builder,
     super.barrierDismissible = true,
     super.barrierLabel = '关闭面板',
@@ -88,7 +88,7 @@ class CupertinoModalPopupRoute<T> extends _PopupRoute<T> {
   }) {
     final nav = Navigator.of(context, rootNavigator: useRootNavigator);
     return nav.push<T>(
-      CupertinoModalPopupRoute<T>(
+      IosModalPopupRoute<T>(
         builder: builder,
         barrierDismissible: dismissible,
         barrierLabel: barrierLabel,

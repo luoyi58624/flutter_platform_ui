@@ -3,10 +3,10 @@ import 'package:core_widgets/flutter_widgets.dart';
 import '../presentation/page_route/index.dart';
 import 'theme.dart';
 
-/// 提供 iOS 路由、明暗模式与滚动行为的应用入口。也可在现有 WidgetsApp 中单独使用 CupertinoTheme。
-class CupertinoApp extends StatelessWidget {
+/// 提供 iOS 路由、明暗模式与滚动行为的应用入口。也可在现有 WidgetsApp 中单独使用 IosTheme。
+class IosApp extends StatelessWidget {
   /// 首页、命名路由和路由工厂沿用 WidgetsApp 的查找顺序。
-  const CupertinoApp({
+  const IosApp({
     super.key,
     this.home,
     this.theme = const .new(),
@@ -22,12 +22,12 @@ class CupertinoApp extends StatelessWidget {
     this.localizationsDelegates,
     this.supportedLocales = const [Locale('en', 'US')],
     this.restorationScopeId,
-    this.scrollBehavior = const CupertinoScrollBehavior(),
+    this.scrollBehavior = const IosScrollBehavior(),
     this.debugShowCheckedModeBanner = false,
   }) : routerConfig = null;
 
   /// 由应用提供声明式路由与深链解析，组件预设和滚动行为与普通入口一致。
-  const CupertinoApp.router({
+  const IosApp.router({
     super.key,
     required RouterConfig<Object> this.routerConfig,
     this.theme = const .new(),
@@ -37,7 +37,7 @@ class CupertinoApp extends StatelessWidget {
     this.localizationsDelegates,
     this.supportedLocales = const [Locale('en', 'US')],
     this.restorationScopeId,
-    this.scrollBehavior = const CupertinoScrollBehavior(),
+    this.scrollBehavior = const IosScrollBehavior(),
     this.debugShowCheckedModeBanner = false,
   }) : home = null,
        navigatorKey = null,
@@ -47,14 +47,14 @@ class CupertinoApp extends StatelessWidget {
        onUnknownRoute = null,
        navigatorObservers = const [];
 
-  /// 声明式路由配置，仅由 [CupertinoApp.router] 使用。
+  /// 声明式路由配置，仅由 [IosApp.router] 使用。
   final RouterConfig<Object>? routerConfig;
 
   /// 根页面。
   final Widget? home;
 
-  /// 全局外观。版本在 main 中通过 CupertinoComponents 选择。
-  final CupertinoThemeData theme;
+  /// 全局外观。版本在 main 中通过 IosComponents 选择。
+  final IosThemeData theme;
 
   /// 根导航器与命名路由表。
   final GlobalKey<NavigatorState>? navigatorKey;
@@ -105,7 +105,7 @@ class CupertinoApp extends StatelessWidget {
       );
     }
     if (home == null && builder == null && routes.isEmpty && onGenerateRoute == null && onUnknownRoute == null) {
-      throw FlutterError('CupertinoApp 需要首页、路由或 builder。');
+      throw FlutterError('IosApp 需要首页、路由或 builder。');
     }
     return WidgetsApp(
       color: theme.primaryColor ?? const .new(0xff007aff),
@@ -116,7 +116,7 @@ class CupertinoApp extends StatelessWidget {
       onGenerateRoute: onGenerateRoute,
       onUnknownRoute: onUnknownRoute,
       navigatorObservers: navigatorObservers,
-      pageRouteBuilder: <T>(settings, builder) => CupertinoPageRoute<T>(settings: settings, builder: builder),
+      pageRouteBuilder: <T>(settings, builder) => IosPageRoute<T>(settings: settings, builder: builder),
       title: title,
       locale: locale,
       localizationsDelegates: localizationsDelegates,
@@ -127,7 +127,7 @@ class CupertinoApp extends StatelessWidget {
     );
   }
 
-  Widget _wrap(BuildContext context, Widget? child) => CupertinoTheme(
+  Widget _wrap(BuildContext context, Widget? child) => IosTheme(
     data: theme,
     child: ScrollConfiguration(
       behavior: scrollBehavior,
@@ -137,9 +137,9 @@ class CupertinoApp extends StatelessWidget {
 }
 
 /// 无论宿主平台如何，使用 iOS 的滚动惯性；拖动设备和键盘修饰键沿用 Flutter 默认值。
-class CupertinoScrollBehavior extends ScrollBehavior {
+class IosScrollBehavior extends ScrollBehavior {
   /// 适用于 Flutter Scrollable 与 core_widgets 的 Scroll。
-  const CupertinoScrollBehavior();
+  const IosScrollBehavior();
 
   @override
   TargetPlatform getPlatform(BuildContext context) => .iOS;

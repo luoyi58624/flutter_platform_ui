@@ -13,7 +13,7 @@ part 'ios18.dart';
 part 'ios26.dart';
 
 /// 玻璃光源、透镜和当前按钮共用一次挂载周期。
-class CupertinoButtonState extends ButtonState with GlassSurface {
+class IosButtonState extends ButtonState with GlassSurface {
   bool get _filled => widget.variant == .flat;
 
   Alignment _light = .center;
@@ -67,7 +67,7 @@ class CupertinoButtonState extends ButtonState with GlassSurface {
     final surface = skin.liquid
         ? _ios26(vars, theme, glass: glass, reduceMotion: reduceMotion, track: _track)
         : _ios18(vars, theme, reduceMotion: reduceMotion);
-    return surface.merge(CupertinoTheme.of(context).textTheme.actionTextStyle).merge(widget.style);
+    return surface.merge(IosTheme.of(context).textTheme.actionTextStyle).merge(widget.style);
   }
 
   /// 在品牌层解析尺寸和圆角，基础按钮直接使用这里交付的整份样式。

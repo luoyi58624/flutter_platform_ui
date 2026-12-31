@@ -25,9 +25,9 @@ extension on ControlSkin {
 }
 
 /// 使用 [show] 打开双操作确认框，或提供 [actions] 放到自定义对话框路由中。
-class CupertinoAlertDialog extends StatelessWidget {
+class IosAlertDialog extends StatelessWidget {
   /// onConfirm 和 onCancel 可以异步检查是否允许退出。返回 false 时保留对话框。
-  const CupertinoAlertDialog({
+  const IosAlertDialog({
     super.key,
     required this.title,
     this.content,
@@ -40,7 +40,7 @@ class CupertinoAlertDialog extends StatelessWidget {
   }) : assert(actions == null || onConfirm == null && onCancel == null);
 
   /// 非空的自定义操作列表，替代内置的确认和取消按钮。关闭方式与返回值由各操作决定。
-  final List<CupertinoDialogAction>? actions;
+  final List<IosDialogAction>? actions;
 
   /// 标题与可选说明，可以是文字或自定义组件。
   final Object title;
@@ -82,7 +82,7 @@ class CupertinoAlertDialog extends StatelessWidget {
       modalColor: const .new(0x66000000),
       duration: reduce ? .zero : const .new(milliseconds: 220),
       builder: (context) {
-        final dialog = CupertinoAlertDialog(
+        final dialog = IosAlertDialog(
           title: title,
           content: content,
           confirmText: confirmText,
@@ -115,10 +115,10 @@ class CupertinoAlertDialog extends StatelessWidget {
       onConfirm: onConfirm,
       onCancel: onCancel,
       builder: (context, state) {
-        CupertinoDialogAction button(bool confirm) {
+        IosDialogAction button(bool confirm) {
           final text = confirm ? confirmText : cancelText;
           final waiting = confirm ? state.confirming : state.cancelling;
-          return CupertinoDialogAction(
+          return IosDialogAction(
             semanticLabel: text,
             isDefaultAction: isDestructiveAction
                 ? !confirm && ControlSkin.of(context)._dialog.emphasizeCancel
@@ -129,7 +129,7 @@ class CupertinoAlertDialog extends StatelessWidget {
                 : confirm
                 ? state.confirm
                 : state.cancel,
-            child: waiting ? const CupertinoActivityIndicator(radius: 9) : text,
+            child: waiting ? const IosActivityIndicator(radius: 9) : text,
           );
         }
 
@@ -140,9 +140,9 @@ class CupertinoAlertDialog extends StatelessWidget {
 }
 
 /// 对话框操作。由回调负责是否关闭路由，因此既可返回业务值，也能就地更新内容。
-class CupertinoDialogAction extends StatelessWidget {
+class IosDialogAction extends StatelessWidget {
   /// 回调为空时禁止滑选、按键和读屏激活。
-  const CupertinoDialogAction({
+  const IosDialogAction({
     super.key,
     required this.child,
     required this.onPressed,
@@ -168,7 +168,7 @@ class CupertinoDialogAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
-    final danger = CupertinoColors.systemRed.resolveFrom(context);
+    final danger = IosColors.systemRed.resolveFrom(context);
     final enabled = onPressed != null;
     void press(TapEventDetails event) {
       // 避免快速连点退出正在反向过渡的弹窗下面的页面。
@@ -188,7 +188,7 @@ class _AlertBody extends StatefulWidget {
 
   final Object title;
   final Object? content;
-  final List<CupertinoDialogAction> actions;
+  final List<IosDialogAction> actions;
   final bool confirmation;
 
   @override
@@ -201,7 +201,7 @@ class _AlertBodyState extends State<_AlertBody> {
   @override
   Widget build(BuildContext context) {
     final appearance = ControlSkin.of(context)._dialog;
-    return CupertinoPopupSurface(
+    return IosPopupSurface(
       style: const .new(width: '100%'),
       child: Scroll(
         key: _scroll,

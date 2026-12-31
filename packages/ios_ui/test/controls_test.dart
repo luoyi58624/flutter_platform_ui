@@ -10,12 +10,12 @@ import 'package:ios_ui/src/components/skin/thumb/index.dart' show ControlThumb;
 void main() {
   Widget host(
     Widget child, {
-    CupertinoVersion version = .ios26,
+    IosVersion version = .ios26,
     bool reduce = false,
     bool contrast = false,
     TextDirection direction = .ltr,
   }) {
-    Components.instance = CupertinoComponents(version: version);
+    Components.instance = IosComponents(version: version);
     return MediaQuery(
       data: .new(disableAnimations: reduce, highContrast: contrast),
       child: Directionality(
@@ -25,13 +25,13 @@ void main() {
     );
   }
 
-  final toggle = find.byType(CupertinoSwitch);
+  final toggle = find.byType(IosSwitch);
   final thumb = find.byType(ControlThumb);
-  final spinner = find.byType(CupertinoActivityIndicator);
+  final spinner = find.byType(IosActivityIndicator);
 
   testWidgets('开关在两个预设之间保留值，横拖取消不提交，反向布局时反转行程', (tester) async {
     final calls = <bool>[];
-    final control = CupertinoSwitch(onChanged: calls.add, semanticLabel: '通知');
+    final control = IosSwitch(onChanged: calls.add, semanticLabel: '通知');
     await tester.pumpWidget(host(control, version: .ios18));
     expect(tester.getSize(toggle), const Size(51, 44));
     expect(tester.getSize(thumb), const Size.square(27));
@@ -68,7 +68,7 @@ void main() {
     var calls = 0;
     await tester.pumpWidget(
       host(
-        CupertinoSwitch(
+        IosSwitch(
           modelValue: model,
           onChanged: (_) {
             calls++;
@@ -87,7 +87,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(model.value, isTrue);
     expect(spinner, findsNothing);
-    await tester.pumpWidget(host(CupertinoSwitch(modelValue: model, disabled: true)));
+    await tester.pumpWidget(host(IosSwitch(modelValue: model, disabled: true)));
     await tester.tap(toggle, warnIfMissed: false);
     await tester.pumpAndSettle();
     expect(model.value, isTrue);
@@ -101,7 +101,7 @@ void main() {
     final changes = <double>[];
     Widget slider({bool disabled = false}) => SizedBox(
       width: 240,
-      child: CupertinoSlider(
+      child: IosSlider(
         modelValue: model,
         focusNode: focus,
         disabled: disabled,
@@ -121,7 +121,7 @@ void main() {
     await tester.pumpWidget(host(slider()));
     expect(tester.getSize(thumb), const Size(38, 24));
     expect(focus.hasPrimaryFocus, isTrue);
-    final sliderFinder = find.byType(CupertinoSlider);
+    final sliderFinder = find.byType(IosSlider);
     expect(tester.renderObject<RenderDiv>(sliderFinder).semantics!.properties.value, '50%');
     final drag = await tester.startGesture(tester.getCenter(thumb));
     await drag.moveBy(const .new(70, 0));
@@ -145,7 +145,7 @@ void main() {
     final calls = <int?>[];
     final control = SizedBox(
       width: 240,
-      child: CupertinoSegmentedControl<int>(
+      child: IosSegmentedControl<int>(
         value: 1,
         onChanged: calls.add,
         autofocus: true,
@@ -178,7 +178,7 @@ void main() {
   });
 
   testWidgets('高对比度不折射；减少动画时不缩放，进度指示器停表但保留语义和尺寸', (tester) async {
-    await tester.pumpWidget(host(const CupertinoSwitch(), contrast: true, reduce: true));
+    await tester.pumpWidget(host(const IosSwitch(), contrast: true, reduce: true));
     final press = await tester.startGesture(tester.getCenter(toggle));
     await tester.pumpAndSettle();
     final box = tester.renderObject<RenderDiv>(thumb).committedResolvedStyle.box;
@@ -186,7 +186,7 @@ void main() {
     expect(box.transform, isNull);
     await press.cancel();
 
-    const progress = CupertinoActivityIndicator(radius: 12, semanticLabel: '同步中');
+    const progress = IosActivityIndicator(radius: 12, semanticLabel: '同步中');
     await tester.pumpWidget(host(progress));
     await tester.pump(const .new(milliseconds: 100));
     expect(tester.binding.hasScheduledFrame, isTrue);
@@ -194,7 +194,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.getSize(spinner), const Size.square(24));
     expect(tester.renderObject<RenderDiv>(spinner).semantics!.properties.label, '同步中');
-    await tester.pumpWidget(host(const CupertinoActivityIndicator(animating: false)));
+    await tester.pumpWidget(host(const IosActivityIndicator(animating: false)));
     await tester.pumpAndSettle();
     expect(tester.binding.hasScheduledFrame, isFalse);
   });

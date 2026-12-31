@@ -1,4 +1,4 @@
-# CupertinoPicker 滚轮选择器
+# IosPicker 滚轮选择器
 
 需要多列联动、先编辑再确认，或想定制滚轮中间的选中带？参见[确认式字段与级联滚轮](./picker_field)。
 

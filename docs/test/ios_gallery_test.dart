@@ -4,7 +4,7 @@ import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:docs/gallery.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ios_ui/ios_ui.dart' show CupertinoToolbar;
+import 'package:ios_ui/ios_ui.dart' show IosToolbar;
 
 import 'ios_preview.dart';
 
@@ -70,7 +70,7 @@ void main() {
     await drag.up();
     await tester.pumpAndSettle();
     expect(tester.label('Dawn'), findsOneWidget);
-    final bar = tester.widget<CupertinoToolbar>(find.byType(CupertinoToolbar));
+    final bar = tester.widget<IosToolbar>(find.byType(IosToolbar));
     expect(bar.items.last.selected, isFalse);
 
     gallery.pop();

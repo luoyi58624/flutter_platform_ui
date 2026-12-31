@@ -10,7 +10,7 @@ import 'package:ios_ui/ios_ui.dart';
 Widget iosApp() => const _TravelApp();
 
 void main() {
-  Components.instance = const CupertinoComponents(version: .ios26);
+  Components.instance = const IosComponents(version: .ios26);
   runApp(App(child: iosApp()));
 }
 
@@ -24,20 +24,20 @@ class _TravelApp extends HookWidget {
     final keys = useMemoized(
       () => [for (var i = 0; i < 2; i++) GlobalKey<NavigatorState>()],
     );
-    return CupertinoApp(
+    return IosApp(
       initialRoute: '/',
-      theme: CupertinoThemeData(
+      theme: IosThemeData(
         brightness: dark.value ? .dark : .light,
         primaryColor: const .new(0xff007e77),
       ),
-      home: CupertinoTabScaffold(
+      home: IosTabScaffold(
         items: const [
           .new(icon: _compass, label: 'Explore'),
           .new(icon: _bookmark, label: 'Saved'),
         ],
         onReselect: (i) =>
             keys[i].currentState?.popUntil((route) => route.isFirst),
-        tabBuilder: (_, i) => CupertinoTabView(
+        tabBuilder: (_, i) => IosTabView(
           navigatorKey: keys[i],
           defaultTitle: i == 0 ? 'Explore' : 'Saved',
           builder: (_) => _Cities(dark: dark, saved: i == 1),
@@ -66,22 +66,22 @@ class _Cities extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cities = saved ? ['Oslo', 'Paris'] : ['Kyoto', 'Lisbon', 'Taipei'];
-    return CupertinoPageScaffold(
-      navigationBar: const CupertinoNavigationBar(),
+    return IosPageScaffold(
+      navigationBar: const IosNavigationBar(),
       child: Scroll(
         spacing: 16,
         children: [
-          CupertinoListSection.insetGrouped(
+          IosListSection.insetGrouped(
             header: 'Cities',
             children: [
               for (final city in cities)
-                CupertinoListTile(
+                IosListTile(
                   title: city,
                   onTap: (_) => Navigator.of(context).push<void>(
-                    CupertinoPageRoute(
+                    IosPageRoute(
                       title: city,
-                      builder: (_) => CupertinoPageScaffold(
-                        navigationBar: const CupertinoNavigationBar(
+                      builder: (_) => IosPageScaffold(
+                        navigationBar: const IosNavigationBar(
                           backButtonLabel: 'Back',
                         ),
                         child: Center(
@@ -96,11 +96,11 @@ class _Cities extends StatelessWidget {
                 ),
             ],
           ),
-          CupertinoListSection.insetGrouped(
+          IosListSection.insetGrouped(
             children: [
-              CupertinoListTile(
+              IosListTile(
                 title: 'Dark',
-                trailing: CupertinoSwitch(
+                trailing: IosSwitch(
                   modelValue: dark,
                   semanticLabel: 'Dark appearance',
                 ),

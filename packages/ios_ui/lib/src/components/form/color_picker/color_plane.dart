@@ -168,7 +168,7 @@ class _PlaneState extends State<_ColorPlane> {
               slider: true,
               label: widget.label,
               enabled: !widget.disabled,
-              value: '#${CupertinoColorPicker.hex(widget.color)}',
+              value: '#${IosColorPicker.hex(widget.color)}',
               onIncrease: widget.disabled ? null : () => _adjust(1, 0),
               onDecrease: widget.disabled ? null : () => _adjust(-1, 0),
             ),

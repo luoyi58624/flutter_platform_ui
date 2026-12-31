@@ -1,6 +1,6 @@
 # ios_ui
 
-在 `main()` 中设置 `Components.instance = const CupertinoComponents();`，再用 `App` 包住 [`CupertinoApp`](../../docs/docs/ios_ui/app.md) 或已有应用。默认版本是 `.ios18`，不依赖设备系统版本。
+在 `main()` 中设置 `Components.instance = const IosComponents();`，再用 `App` 包住 [`IosApp`](../../docs/docs/ios_ui/app.md) 或已有应用。默认版本是 `.ios18`，不依赖设备系统版本。
 
 | 按钮 | `.ios18` | `.ios26` |
 | --- | --- | --- |
@@ -12,47 +12,47 @@
 
 | 组件 | 用途 |
 | --- | --- |
-| [`CupertinoNavigationSplitView`、`CupertinoSidebar`、`CupertinoSidebarItem`](../../docs/docs/ios_ui/split_view.md) | 双栏布局、窄屏独立页面栈与按需构建的侧栏 |
-| [`CupertinoSelectionStyle`、`CupertinoMagnifier`、`CupertinoTextSelectionToolbar`](../../docs/docs/ios_ui/text_selection.md) | 文本选区、放大镜与可扩展的编辑命令 |
-| [`CupertinoColorWell`、`CupertinoColorPicker`](../../docs/docs/ios_ui/color_picker.md) | 确认式色井、内嵌色板、光谱和通道编辑 |
-| [`CupertinoPageView`、`CupertinoPageControl`、`PageDriver`](../../docs/docs/ios_ui/pages.md) | 按需构建、页码进度和拖动圆点翻页 |
-| [`CupertinoRangeSlider`](../../docs/docs/ios_ui/range_slider.md) | 双端点、交换与延迟提交 |
-| [`CupertinoTabs`、`TabItem`](../../docs/docs/ios_ui/tabs.md) | 页内滑选、标题滚动与正文保活 |
-| [`CupertinoProgressView`](../../docs/docs/ios_ui/progress.md) | 已知与未知进度、缓冲、环形读数 |
-| [`CupertinoLabel`、`CupertinoContentUnavailableView`](../../docs/docs/ios_ui/feedback.md) | 图文标签、可恢复的空状态和无搜索结果 |
-| [`CupertinoBanner`、`CupertinoToast`](../../docs/docs/ios_ui/feedback.md) | 带命令的应用内通知和轻提示 |
-| [`CupertinoDialogRoute`、`CupertinoModalPopupRoute`、`CupertinoDialogAction`](../../docs/docs/ios_ui/popup_route.md) | 类型化模态结果、自定义操作、键盘与安全区避让 |
-| [`CupertinoMenuButton`、`CupertinoMenuAnchor`、`CupertinoMenuItem`](../../docs/docs/ios_ui/menu.md) | 锚定命令、分组、快捷键和多级菜单 |
-| [`CupertinoPopover`、`CupertinoPopupSurface`、`CupertinoTooltip`](../../docs/docs/ios_ui/menu.md) | 气泡面板、弹出材质与长按提示 |
-| [`CupertinoToolbar`、`CupertinoToolbarItem`](../../docs/docs/ios_ui/toolbar.md) | 分组滑选、窄屏自动收纳 |
-| [`CupertinoSwipeActions`、`CupertinoExpansionTile`](../../docs/docs/ios_ui/swipe_actions.md) | 双向滑动、滑选、全滑执行和折叠列表 |
-| [`CupertinoListTileChevron`、`CupertinoBadge`、`CupertinoDivider`](../../docs/docs/ios_ui/swipe_actions.md) | 列表箭头、徽章和分隔线 |
-| [`CupertinoCalendar`](../../docs/docs/ios_ui/calendar.md) | 翻月、年份定位和不可选日期过滤 |
-| [`CupertinoTimePicker`、`CupertinoTimerPicker`](../../docs/docs/ios_ui/time_picker.md) | 12/24 小时制、秒列、范围与时长步长 |
-| [`CupertinoMultiPicker`、`CupertinoPickerField`、`CupertinoDatePickerField`、`CupertinoTimePickerField`](../../docs/docs/ios_ui/picker_field.md) | 独立或级联多列、Sheet 草稿和确认提交 |
-| [`CupertinoCheckbox`、`CupertinoCheckboxGroup`、`CupertinoRadio`、`CupertinoRadioGroup`](../../docs/docs/ios_ui/choice.md) | 半选、多选数量限制与键盘单选 |
-| [`CupertinoStepper`](../../docs/docs/ios_ui/choice.md) | 步长、边界循环、长按连发和跨按钮滑选 |
-| [`CupertinoForm`、`CupertinoFormSection`、`CupertinoFormRow`、`CupertinoTextFormFieldRow`](../../docs/docs/ios_ui/form.md) | 可校验的内缩或平面表单，支持模型提交、纠错与重置 |
-| [`CupertinoScrollView`、`CupertinoSliverScrollView`、`CupertinoSliverNavigationBar`](../../docs/docs/ios_ui/scroll_view.md) | 可折叠的大标题和吸顶栏，兼容两种滚动视口 |
-| [`CupertinoScrollbar`、`CupertinoSliverRefreshControl`](../../docs/docs/ios_ui/scroll_view.md) | 长按加宽拖动、下拉逐段点亮与异步刷新 |
-| [`CupertinoApp`、`CupertinoTheme`、`CupertinoColors`](../../docs/docs/ios_ui/app.md) | 切换 iOS 版本、明暗模式、主题与导航器 |
-| [`CupertinoPageScaffold`、`CupertinoPageRoute`、`CupertinoPage`](../../docs/docs/ios_ui/app.md) | 安全区、侧滑返回、全屏表单和声明式页面 |
-| [`CupertinoTabScaffold`、`CupertinoTabView`、`CupertinoTabController`](../../docs/docs/ios_ui/app.md) | 按需创建并保留独立的标签页导航栈 |
-| `CupertinoSwitch` | 点击或横拖切换，异步确认期间显示加载状态 |
-| `CupertinoSlider` | 单值调节，支持连续或按步长调节、键盘和读屏操作 |
-| `CupertinoSegmentedControl<T>` | 在一组 `ButtonGroupItem<T>` 之间单选，支持逐项禁用 |
-| `CupertinoActivityIndicator` | 八段加载指示器，支持暂停、自定义颜色、半径和读屏描述 |
-| `CupertinoTextField` | 单行、密码与多行编辑，支持前后缀、长度限制和清除按钮 |
-| `CupertinoSearchTextField` | 带放大镜和清除按钮的搜索框，支持键盘确认 |
-| `CupertinoNavigationBar` | 居中标题、自动返回或关闭按钮、状态栏安全区 |
-| `CupertinoTabBar` | 受控的底部标签栏，支持选中图标和单项禁用 |
-| [`CupertinoSheet`、`CupertinoSheetRoute<T>`](../../docs/docs/ios_ui/sheet.md) | 可拖动的半高或全高页面，联动后页缩放，支持列表接力、键盘避让与结果回传 |
-| `CupertinoActionSheet` | 通过 `show<T>` 弹出底部操作菜单，选中返回业务值，取消返回 null |
-| `CupertinoDatePicker` | 年月日联动，按月末和指定日期范围调整选择 |
-| `CupertinoPicker<T>` | 单列定高滚轮，停稳后提交业务值，跳过禁用项 |
-| `CupertinoAlertDialog` | 确认或取消，可在关闭前异步检查 |
-| `CupertinoContextMenu` | 触屏长按或鼠标右击打开上下文菜单 |
-| `CupertinoListSection`、`CupertinoListTile` | 平面或内缩分组，组合标题、说明和独立的行尾操作 |
+| [`IosNavigationSplitView`、`IosSidebar`、`IosSidebarItem`](../../docs/docs/ios_ui/split_view.md) | 双栏布局、窄屏独立页面栈与按需构建的侧栏 |
+| [`IosSelectionStyle`、`IosMagnifier`、`IosTextSelectionToolbar`](../../docs/docs/ios_ui/text_selection.md) | 文本选区、放大镜与可扩展的编辑命令 |
+| [`IosColorWell`、`IosColorPicker`](../../docs/docs/ios_ui/color_picker.md) | 确认式色井、内嵌色板、光谱和通道编辑 |
+| [`IosPageView`、`IosPageControl`、`PageDriver`](../../docs/docs/ios_ui/pages.md) | 按需构建、页码进度和拖动圆点翻页 |
+| [`IosRangeSlider`](../../docs/docs/ios_ui/range_slider.md) | 双端点、交换与延迟提交 |
+| [`IosTabs`、`TabItem`](../../docs/docs/ios_ui/tabs.md) | 页内滑选、标题滚动与正文保活 |
+| [`IosProgressView`](../../docs/docs/ios_ui/progress.md) | 已知与未知进度、缓冲、环形读数 |
+| [`IosLabel`、`IosContentUnavailableView`](../../docs/docs/ios_ui/feedback.md) | 图文标签、可恢复的空状态和无搜索结果 |
+| [`IosBanner`、`IosToast`](../../docs/docs/ios_ui/feedback.md) | 带命令的应用内通知和轻提示 |
+| [`IosDialogRoute`、`IosModalPopupRoute`、`IosDialogAction`](../../docs/docs/ios_ui/popup_route.md) | 类型化模态结果、自定义操作、键盘与安全区避让 |
+| [`IosMenuButton`、`IosMenuAnchor`、`IosMenuItem`](../../docs/docs/ios_ui/menu.md) | 锚定命令、分组、快捷键和多级菜单 |
+| [`IosPopover`、`IosPopupSurface`、`IosTooltip`](../../docs/docs/ios_ui/menu.md) | 气泡面板、弹出材质与长按提示 |
+| [`IosToolbar`、`IosToolbarItem`](../../docs/docs/ios_ui/toolbar.md) | 分组滑选、窄屏自动收纳 |
+| [`IosSwipeActions`、`IosExpansionTile`](../../docs/docs/ios_ui/swipe_actions.md) | 双向滑动、滑选、全滑执行和折叠列表 |
+| [`IosListTileChevron`、`IosBadge`、`IosDivider`](../../docs/docs/ios_ui/swipe_actions.md) | 列表箭头、徽章和分隔线 |
+| [`IosCalendar`](../../docs/docs/ios_ui/calendar.md) | 翻月、年份定位和不可选日期过滤 |
+| [`IosTimePicker`、`IosTimerPicker`](../../docs/docs/ios_ui/time_picker.md) | 12/24 小时制、秒列、范围与时长步长 |
+| [`IosMultiPicker`、`IosPickerField`、`IosDatePickerField`、`IosTimePickerField`](../../docs/docs/ios_ui/picker_field.md) | 独立或级联多列、Sheet 草稿和确认提交 |
+| [`IosCheckbox`、`IosCheckboxGroup`、`IosRadio`、`IosRadioGroup`](../../docs/docs/ios_ui/choice.md) | 半选、多选数量限制与键盘单选 |
+| [`IosStepper`](../../docs/docs/ios_ui/choice.md) | 步长、边界循环、长按连发和跨按钮滑选 |
+| [`IosForm`、`IosFormSection`、`IosFormRow`、`IosTextFormFieldRow`](../../docs/docs/ios_ui/form.md) | 可校验的内缩或平面表单，支持模型提交、纠错与重置 |
+| [`IosScrollView`、`IosSliverScrollView`、`IosSliverNavigationBar`](../../docs/docs/ios_ui/scroll_view.md) | 可折叠的大标题和吸顶栏，兼容两种滚动视口 |
+| [`IosScrollbar`、`IosSliverRefreshControl`](../../docs/docs/ios_ui/scroll_view.md) | 长按加宽拖动、下拉逐段点亮与异步刷新 |
+| [`IosApp`、`IosTheme`、`IosColors`](../../docs/docs/ios_ui/app.md) | 切换 iOS 版本、明暗模式、主题与导航器 |
+| [`IosPageScaffold`、`IosPageRoute`、`IosPage`](../../docs/docs/ios_ui/app.md) | 安全区、侧滑返回、全屏表单和声明式页面 |
+| [`IosTabScaffold`、`IosTabView`、`IosTabController`](../../docs/docs/ios_ui/app.md) | 按需创建并保留独立的标签页导航栈 |
+| `IosSwitch` | 点击或横拖切换，异步确认期间显示加载状态 |
+| `IosSlider` | 单值调节，支持连续或按步长调节、键盘和读屏操作 |
+| `IosSegmentedControl<T>` | 在一组 `ButtonGroupItem<T>` 之间单选，支持逐项禁用 |
+| `IosActivityIndicator` | 八段加载指示器，支持暂停、自定义颜色、半径和读屏描述 |
+| `IosTextField` | 单行、密码与多行编辑，支持前后缀、长度限制和清除按钮 |
+| `IosSearchTextField` | 带放大镜和清除按钮的搜索框，支持键盘确认 |
+| `IosNavigationBar` | 居中标题、自动返回或关闭按钮、状态栏安全区 |
+| `IosTabBar` | 受控的底部标签栏，支持选中图标和单项禁用 |
+| [`IosSheet`、`IosSheetRoute<T>`](../../docs/docs/ios_ui/sheet.md) | 可拖动的半高或全高页面，联动后页缩放，支持列表接力、键盘避让与结果回传 |
+| `IosActionSheet` | 通过 `show<T>` 弹出底部操作菜单，选中返回业务值，取消返回 null |
+| `IosDatePicker` | 年月日联动，按月末和指定日期范围调整选择 |
+| `IosPicker<T>` | 单列定高滚轮，停稳后提交业务值，跳过禁用项 |
+| `IosAlertDialog` | 确认或取消，可在关闭前异步检查 |
+| `IosContextMenu` | 触屏长按或鼠标右击打开上下文菜单 |
+| `IosListSection`、`IosListTile` | 平面或内缩分组，组合标题、说明和独立的行尾操作 |
 
 开关、滑块、分段选择器、输入框和滚轮用 `value` 设置初值，或传 `modelValue` 双向绑定；用 `disabled` 禁止交互。iOS 18 的开关与滑块采用圆形滑钮，iOS 26 改为胶囊形，按住时呈现玻璃效果。切换预设保留当前值。
 
@@ -71,9 +71,9 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:ios_ui/ios_ui.dart';
 
 void main() {
-  Components.instance = const CupertinoComponents(version: .ios26);
+  Components.instance = const IosComponents(version: .ios26);
   runApp(App(
-    child: CupertinoApp(
+    child: IosApp(
       home: Center(
         child: Row(
           mainAxisSize: .min,

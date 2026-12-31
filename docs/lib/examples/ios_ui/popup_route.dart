@@ -6,13 +6,13 @@ import 'package:ios_ui/ios_ui.dart';
 
 /// Return a number from a modal panel and a decision from a dialog.
 @Preview(name: 'Custom modal routes', group: 'iOS', size: .new(402, 490))
-Widget iosPopupRoute() => const CupertinoApp(
+Widget iosPopupRoute() => const IosApp(
   initialRoute: '/',
-  home: CupertinoPageScaffold(child: Center(child: _Editor())),
+  home: IosPageScaffold(child: Center(child: _Editor())),
 );
 
 void main() {
-  Components.instance = const CupertinoComponents(version: .ios26);
+  Components.instance = const IosComponents(version: .ios26);
   runApp(App(child: iosPopupRoute()));
 }
 
@@ -28,7 +28,7 @@ class _Editor extends HookWidget {
     final saved = useState(80);
 
     Future<void> edit() async {
-      final result = await CupertinoModalPopupRoute.show<int>(
+      final result = await IosModalPopupRoute.show<int>(
         context,
         barrierLabel: 'Cancel',
         insetPadding: const .all(12),
@@ -38,24 +38,24 @@ class _Editor extends HookWidget {
     }
 
     Future<void> finish() async {
-      final result = await CupertinoDialogRoute.show<_Decision>(
+      final result = await IosDialogRoute.show<_Decision>(
         context,
         barrierLabel: 'Stay',
-        builder: (dialog) => CupertinoAlertDialog(
+        builder: (dialog) => IosAlertDialog(
           title: 'Finish editing?',
           content: 'Quality: ${quality.value}%',
           actions: [
-            CupertinoDialogAction(
+            IosDialogAction(
               child: 'Save',
               isDefaultAction: true,
               onPressed: () => Navigator.pop(dialog, _Decision.save),
             ),
-            CupertinoDialogAction(
+            IosDialogAction(
               child: 'Discard',
               isDestructiveAction: true,
               onPressed: () => Navigator.pop(dialog, _Decision.reset),
             ),
-            CupertinoDialogAction(
+            IosDialogAction(
               child: 'Stay',
               onPressed: () => Navigator.pop(dialog),
             ),
@@ -92,7 +92,7 @@ class _Quality extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final value = useState(initial.toDouble());
-    return CupertinoPopupSurface(
+    return IosPopupSurface(
       child: Scroll(
         primary: false,
         spacing: 12,
@@ -106,7 +106,7 @@ class _Quality extends HookWidget {
             ),
             child: '${value.value.round()}%',
           ),
-          CupertinoSlider(modelValue: value, min: 10, max: 100, step: 5),
+          IosSlider(modelValue: value, min: 10, max: 100, step: 5),
           Button(
             variant: .flat,
             onTap: (_) => Navigator.pop(context, value.value.round()),

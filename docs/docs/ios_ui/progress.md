@@ -1,4 +1,4 @@
-# CupertinoProgressView 任务进度
+# IosProgressView 任务进度
 
 点加、减号调整完成量。圆环和进度条使用相同的计数，进度条还显示已缓冲的部分。点 **Estimate** 切换为不确定进度，再点 **Show count** 恢复。
 

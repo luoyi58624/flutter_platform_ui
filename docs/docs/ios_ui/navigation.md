@@ -18,13 +18,13 @@
 
 独立运行时，先把[入门示例](./#运行第一个按钮)的 **Full example** 保存为 `lib/start.dart`，再把本页的 **Full example** 保存为 `lib/main.dart`。
 
-## CupertinoNavigationBar 导航栏
+## IosNavigationBar 导航栏
 
 放在 `core_widgets` 的 `Scaffold.appBar`。用 `middle` 设置居中标题，`trailing` 放置操作。在可返回的路由上自动显示返回按钮；全屏对话框显示关闭按钮。显式传入 `leading` 或将 `automaticallyImplyLeading` 设为 false 可替代或关闭自动按钮。
 
 默认处理状态栏安全区。若父级已负责占位和状态栏图标明暗，设置 `ignoreStatusBar: true`。iOS 26 下，正文滚到导航栏下方时才加背景柔化效果。
 
-## CupertinoTabBar 底部标签栏
+## IosTabBar 底部标签栏
 
 放在 `Scaffold.footer`，至少提供两个 `BottomTabBarItem`。用 `currentIndex` 指定当前页，在 `onTap` 中更新下标和正文。组件不管理页面栈；需要保留多页状态时可以搭配 `IndexedStack`。
 

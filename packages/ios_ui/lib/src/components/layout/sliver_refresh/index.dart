@@ -8,9 +8,9 @@ import '../../feedback/activity_indicator/index.dart';
 
 /// 使用 Flutter Sliver 布局的下拉刷新。放在竖直、正向且允许越界回弹的视口顶部。
 /// 对 core_widgets 的 Scroll 请直接传 onRefresh，避免两层同时消费下拉。
-class CupertinoSliverRefreshControl extends StatefulWidget {
+class IosSliverRefreshControl extends StatefulWidget {
   /// 超过 [refreshTriggerPullDistance] 时触发一次，等待任务完成后收回指示器。
-  const CupertinoSliverRefreshControl({
+  const IosSliverRefreshControl({
     super.key,
     required this.onRefresh,
     this.refreshTriggerPullDistance = 100,
@@ -31,10 +31,10 @@ class CupertinoSliverRefreshControl extends StatefulWidget {
   final String semanticLabel;
 
   @override
-  State<CupertinoSliverRefreshControl> createState() => _SliverRefreshState();
+  State<IosSliverRefreshControl> createState() => _SliverRefreshState();
 }
 
-class _SliverRefreshState extends State<CupertinoSliverRefreshControl> with SingleTickerProviderStateMixin {
+class _SliverRefreshState extends State<IosSliverRefreshControl> with SingleTickerProviderStateMixin {
   late final _hold = AnimationController(vsync: this, duration: const .new(milliseconds: 220));
   bool _armed = true;
   bool _running = false;
@@ -59,14 +59,14 @@ class _SliverRefreshState extends State<CupertinoSliverRefreshControl> with Sing
 
   @override
   Widget build(BuildContext context) {
-    CupertinoComponents.of(context);
+    IosComponents.of(context);
     return AnimatedBuilder(
       animation: _hold,
       builder: (context, _) => SliverLayoutBuilder(
         builder: (context, constraints) {
           assert(
             constraints.axisDirection == .down && constraints.growthDirection == .forward,
-            'CupertinoSliverRefreshControl 只适用于从上向下排列的竖向视口。',
+            'IosSliverRefreshControl 只适用于从上向下排列的竖向视口。',
           );
           final pull = math.max(0.0, -constraints.overlap);
           final progress = (pull / widget.refreshTriggerPullDistance).clamp(0.0, 1.0);
@@ -79,8 +79,8 @@ class _SliverRefreshState extends State<CupertinoSliverRefreshControl> with Sing
             reserved: reserve,
             child: Center(
               child: _running
-                  ? CupertinoActivityIndicator(color: widget.color, semanticLabel: widget.semanticLabel)
-                  : CupertinoActivityIndicator.partiallyRevealed(
+                  ? IosActivityIndicator(color: widget.color, semanticLabel: widget.semanticLabel)
+                  : IosActivityIndicator.partiallyRevealed(
                       progress: math.max(progress, _hold.value),
                       color: widget.color,
                     ),

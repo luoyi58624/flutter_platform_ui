@@ -7,16 +7,14 @@ import 'ios_preview.dart';
 void main() {
   testWidgets('窄屏面板的草稿、提交、丢弃和保存相互独立', (tester) async {
     await tester.preview(iosPopupRoute(), height: 442);
-    final slider = find.byType(CupertinoSlider);
+    final slider = find.byType(IosSlider);
     for (final choice in ['Cancel', 'Discard', 'Save']) {
       await tester.tapLabel('Quality');
       await tester.drag(slider, const .new(130, 0));
       await tester.pumpAndSettle();
       if (choice == 'Cancel') {
         await tester.tapAt(
-          tester
-              .getTopLeft(find.byType(CupertinoPageScaffold))
-              .translate(22, 16),
+          tester.getTopLeft(find.byType(IosPageScaffold)).translate(22, 16),
         );
         await tester.pumpAndSettle();
         expect(tester.label('80%'), findsOneWidget);

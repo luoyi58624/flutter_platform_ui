@@ -12,7 +12,7 @@ import 'start.dart' show IosStartExample;
 Widget iosFields() => const IosStartExample(version: .ios26, child: _Places());
 
 void main() {
-  Components.instance = const CupertinoComponents(version: .ios26);
+  Components.instance = const IosComponents(version: .ios26);
   runApp(App(child: iosFields()));
 }
 
@@ -37,14 +37,14 @@ class _Places extends HookWidget {
         mainAxisSize: .min,
         spacing: 14,
         children: [
-          CupertinoTextField(
+          IosTextField(
             modelValue: title,
             placeholder: 'List name',
             clearable: true,
             clearButtonLabel: 'Clear name',
             maxLength: 28,
           ),
-          CupertinoSearchTextField(
+          IosSearchTextField(
             modelValue: query,
             placeholder: 'Search places',
             clearButtonLabel: 'Clear search',

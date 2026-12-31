@@ -6,11 +6,10 @@ import 'package:ios_ui/ios_ui.dart';
 
 /// Swipe a message, slide across the actions and expand a folder.
 @Preview(name: 'Inbox actions', group: 'iOS', size: .new(402, 530))
-Widget iosSwipeActions() =>
-    const CupertinoApp(initialRoute: '/', home: _Inbox());
+Widget iosSwipeActions() => const IosApp(initialRoute: '/', home: _Inbox());
 
 void main() {
-  Components.instance = const CupertinoComponents(version: .ios26);
+  Components.instance = const IosComponents(version: .ios26);
   runApp(App(child: iosSwipeActions()));
 }
 
@@ -38,7 +37,7 @@ class _Inbox extends HookWidget {
     Widget message(String name) {
       final seen = read.value.contains(name);
       final flag = flagged.value.contains(name);
-      return CupertinoSwipeActions(
+      return IosSwipeActions(
         key: ValueKey(name),
         allowsFullSwipe: true,
         leading: [
@@ -55,11 +54,11 @@ class _Inbox extends HookWidget {
           ),
           .new(
             label: flag ? 'Unflag' : 'Flag',
-            color: CupertinoColors.systemOrange.resolveFrom(context),
+            color: IosColors.systemOrange.resolveFrom(context),
             onPressed: () => toggle(flagged, name),
           ),
         ],
-        child: CupertinoListTile(
+        child: IosListTile(
           title: Div(
             style: .new(fontWeight: seen ? .w400 : .w600),
             child: name,
@@ -67,13 +66,13 @@ class _Inbox extends HookWidget {
           subtitle: notes[name],
           leading: SizedBox(
             width: 8,
-            child: CupertinoBadge.dot(
+            child: IosBadge.dot(
               hidden: seen,
-              color: CupertinoColors.systemBlue.resolveFrom(context),
+              color: IosColors.systemBlue.resolveFrom(context),
               semanticLabel: 'Unread',
             ),
           ),
-          trailing: flag ? const CupertinoBadge(value: 'Flag') : null,
+          trailing: flag ? const IosBadge(value: 'Flag') : null,
           showChevron: false,
           onTap: (_) => toggle(read, name),
         ),
@@ -82,28 +81,26 @@ class _Inbox extends HookWidget {
 
     final active = notes.keys.where((name) => !archive.value.contains(name));
     final unread = active.where((name) => !read.value.contains(name)).length;
-    final messages = CupertinoListSection.insetGrouped(
+    final messages = IosListSection.insetGrouped(
       children: [
-        CupertinoExpansionTile(
+        IosExpansionTile(
           title: 'Inbox',
           initiallyExpanded: true,
-          additionalInfo: CupertinoBadge(value: unread),
+          additionalInfo: IosBadge(value: unread),
           children: [
             for (final name in active) ...[
-              const CupertinoDivider(indent: 34),
+              const IosDivider(indent: 34),
               message(name),
             ],
-            if (active.isEmpty) const CupertinoListTile(title: 'All done'),
+            if (active.isEmpty) const IosListTile(title: 'All done'),
           ],
         ),
       ],
     );
     // #endregion usage
 
-    return CupertinoPageScaffold(
-      backgroundColor: CupertinoColors.secondarySystemBackground.resolveFrom(
-        context,
-      ),
+    return IosPageScaffold(
+      backgroundColor: IosColors.secondarySystemBackground.resolveFrom(context),
       child: Scroll(
         padding: const .symmetric(vertical: 20),
         spacing: 16,
@@ -117,10 +114,10 @@ class _Inbox extends HookWidget {
             child: 'Mail',
           ),
           messages,
-          CupertinoListSection.insetGrouped(
+          IosListSection.insetGrouped(
             footer: 'Swipe to read, flag or archive. Tap Inbox to collapse.',
             children: [
-              CupertinoListTile(
+              IosListTile(
                 title: 'Archive',
                 additionalInfo: '${archive.value.length}',
                 trailing: archive.value.isEmpty

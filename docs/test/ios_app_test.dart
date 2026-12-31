@@ -11,7 +11,7 @@ void main() {
     expect(tester.label('A day in Kyoto'), findsOneWidget);
     await tester.tapLabel('Saved');
     expect(tester.label('Oslo'), findsWidgets);
-    await tester.tap(find.byType(CupertinoSwitch));
+    await tester.tap(find.byType(IosSwitch));
     await tester.pumpAndSettle();
     await tester.tapLabel('Explore');
     expect(tester.label('A day in Kyoto'), findsOneWidget);

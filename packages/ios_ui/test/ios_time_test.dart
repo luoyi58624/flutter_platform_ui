@@ -5,9 +5,9 @@ import 'package:ios_ui/ios_ui.dart';
 
 void main() {
   Widget host(Widget child) {
-    Components.instance = const CupertinoComponents(version: .ios26);
+    Components.instance = const IosComponents(version: .ios26);
     return App(
-      child: CupertinoApp(
+      child: IosApp(
         home: Center(child: SizedBox(width: 300, child: child)),
       ),
     );
@@ -22,17 +22,13 @@ void main() {
   }
 
   test('没有合法刻度、倒置范围或步长不能整除时拒绝配置', () {
-    expect(() => CupertinoTimerPicker(minuteInterval: 7), throwsArgumentError);
+    expect(() => IosTimerPicker(minuteInterval: 7), throwsArgumentError);
     expect(
-      () => CupertinoTimePicker(
-        minimumTime: const .new(minutes: 2),
-        maximumTime: const .new(minutes: 4),
-        minuteInterval: 5,
-      ),
+      () => IosTimePicker(minimumTime: const .new(minutes: 2), maximumTime: const .new(minutes: 4), minuteInterval: 5),
       throwsArgumentError,
     );
     expect(
-      () => CupertinoDatePicker(
+      () => IosDatePicker(
         mode: .time,
         minimumDate: .new(2024, 1, 1, 0, 0, 1),
         maximumDate: .new(2024, 1, 1, 0, 4),
@@ -47,7 +43,7 @@ void main() {
     addTearDown(date.dispose);
     await tester.pumpWidget(
       host(
-        CupertinoDatePicker(
+        IosDatePicker(
           mode: .dateAndTime,
           modelValue: date,
           minuteInterval: 5,
@@ -70,7 +66,7 @@ void main() {
     final date = ValueNotifier(DateTime(2024, 2, 29, 12, 30));
     addTearDown(date.dispose);
     await tester.pumpWidget(
-      host(CupertinoDatePicker(mode: .time, modelValue: date, minuteInterval: 15, use24hFormat: false)),
+      host(IosDatePicker(mode: .time, modelValue: date, minuteInterval: 15, use24hFormat: false)),
     );
     expect(row(0, '12'), findsOneWidget);
     await select(tester, 2, '上午');
@@ -84,9 +80,7 @@ void main() {
   testWidgets('年月模式进入前一个月，结果不早于起始日', (tester) async {
     final date = ValueNotifier(DateTime(2026, 2, 28));
     addTearDown(date.dispose);
-    await tester.pumpWidget(
-      host(CupertinoDatePicker(mode: .monthYear, modelValue: date, minimumDate: .new(2026, 1, 26))),
-    );
+    await tester.pumpWidget(host(IosDatePicker(mode: .monthYear, modelValue: date, minimumDate: .new(2026, 1, 26))));
     expect(wheels, findsNWidgets(2));
     await select(tester, 1, '01');
     expect(date.value, DateTime(2026, 1, 26));
@@ -99,7 +93,7 @@ void main() {
     addTearDown(time.dispose);
     await tester.pumpWidget(
       host(
-        CupertinoTimePicker(
+        IosTimePicker(
           modelValue: time,
           minuteInterval: 10,
           minimumTime: const .new(hours: 8, minutes: 43),
@@ -119,8 +113,8 @@ void main() {
   testWidgets('计时器的三种列组合、异步重设与秒步长', (tester) async {
     final value = ValueNotifier(const Duration(minutes: 25));
     addTearDown(value.dispose);
-    Widget pane(CupertinoTimerPickerMode mode) =>
-        host(CupertinoTimerPicker(mode: mode, modelValue: value, minuteInterval: 5, secondInterval: 15));
+    Widget pane(IosTimerPickerMode mode) =>
+        host(IosTimerPicker(mode: mode, modelValue: value, minuteInterval: 5, secondInterval: 15));
     await tester.pumpWidget(pane(.ms));
     expect(wheels, findsNWidgets(2));
     await select(tester, 1, '15');
@@ -143,7 +137,7 @@ void main() {
     addTearDown(model.dispose);
     await tester.pumpWidget(
       host(
-        CupertinoMultiPicker<String>(
+        IosMultiPicker<String>(
           modelValue: model,
           options: const [
             .new(
@@ -169,7 +163,7 @@ void main() {
     expect(row(1, 'Kyoto'), findsNothing);
     await tester.pumpWidget(
       host(
-        CupertinoMultiPicker<String>(
+        IosMultiPicker<String>(
           modelValue: model,
           selectionOverlay: null,
           columns: const [
@@ -180,7 +174,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.byType(CupertinoPickerDefaultSelectionOverlay), findsNothing);
+    expect(find.byType(IosPickerDefaultSelectionOverlay), findsNothing);
     await select(tester, 0, 'PM');
     expect(model.value, ['PM', 'Oslo']);
   });

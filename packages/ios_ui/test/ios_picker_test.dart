@@ -6,8 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ios_ui/ios_ui.dart';
 
 void main() {
-  Widget host(Widget child, {CupertinoVersion version = .ios26}) {
-    Components.instance = CupertinoComponents(version: version);
+  Widget host(Widget child, {IosVersion version = .ios26}) {
+    Components.instance = IosComponents(version: version);
     return App(
       child: WidgetsApp(
         color: const .new(0xffffffff),
@@ -27,7 +27,7 @@ void main() {
     addTearDown(model.dispose);
     final focus = FocusNode();
     addTearDown(focus.dispose);
-    Widget picker({bool disabled = false}) => CupertinoPicker<int>(
+    Widget picker({bool disabled = false}) => IosPicker<int>(
       modelValue: model,
       focusNode: focus,
       semanticLabel: '人数',
@@ -69,7 +69,7 @@ void main() {
 
   testWidgets('拖动中不提前提交，停到禁用项自动吸附，切换外观保留位置', (tester) async {
     final calls = <int>[];
-    final picker = CupertinoPicker<int>(
+    final picker = IosPicker<int>(
       value: 1,
       items: [for (var i = 0; i < 10; i++) .new(value: i, disabled: i == 2)],
       onChanged: calls.add,
@@ -95,7 +95,7 @@ void main() {
     final date = ValueNotifier(DateTime(2024, 1, 31, 18));
     addTearDown(date.dispose);
     await tester.pumpWidget(
-      host(CupertinoDatePicker(modelValue: date, minimumDate: .new(2023), maximumDate: .new(2025, 3, 2))),
+      host(IosDatePicker(modelValue: date, minimumDate: .new(2023), maximumDate: .new(2025, 3, 2))),
     );
     expect(wheels, findsNWidgets(3));
     await tester.tap(row(1, '02'));
@@ -115,7 +115,7 @@ void main() {
   testWidgets('同一帧内两列先后选中时，第二列不覆盖第一列的新值', (tester) async {
     final date = ValueNotifier(DateTime(2024, 1, 31));
     addTearDown(date.dispose);
-    await tester.pumpWidget(host(CupertinoDatePicker(modelValue: date)));
+    await tester.pumpWidget(host(IosDatePicker(modelValue: date)));
     await tester.tap(row(0, '2025'));
     await tester.tap(row(1, '02'));
     await tester.pumpAndSettle();
@@ -127,7 +127,7 @@ void main() {
     final date = ValueNotifier(DateTime(2026, 6, 12));
     addTearDown(date.dispose);
     final changes = <int>[];
-    await tester.pumpWidget(host(CupertinoDatePicker(modelValue: date, onChanged: (v) => changes.add(v.day))));
+    await tester.pumpWidget(host(IosDatePicker(modelValue: date, onChanged: (v) => changes.add(v.day))));
     final days = controller(tester, 2);
     final center = tester.getCenter(wheels.at(2));
     final first = await tester.startGesture(center);
@@ -156,7 +156,7 @@ void main() {
   testWidgets('桌面和网页可按住鼠标连续拖动月份，松开后立即再次拖动', (tester) async {
     final date = ValueNotifier(DateTime(2026, 2, 12));
     addTearDown(date.dispose);
-    await tester.pumpWidget(host(CupertinoDatePicker(modelValue: date)));
+    await tester.pumpWidget(host(IosDatePicker(modelValue: date)));
     for (var i = 0; i < 2; i++) {
       final previous = date.value.month;
       await tester.drag(wheels.at(1), const .new(0, -64), kind: .mouse);
@@ -168,7 +168,7 @@ void main() {
 
   testWidgets('按停后原地松手也提交当前行，下一笔短拖可立即继续', (tester) async {
     final changes = <int>[];
-    await tester.pumpWidget(host(CupertinoDatePicker(value: .new(2026, 6, 12), onChanged: (v) => changes.add(v.day))));
+    await tester.pumpWidget(host(IosDatePicker(value: .new(2026, 6, 12), onChanged: (v) => changes.add(v.day))));
     final center = tester.getCenter(wheels.at(2));
     final drag = await tester.startGesture(center);
     await drag.moveBy(const .new(0, -20));
@@ -203,7 +203,7 @@ void main() {
             key: parent,
             primary: false,
             children: [
-              CupertinoDatePicker(modelValue: date),
+              IosDatePicker(modelValue: date),
               const SizedBox(height: 640),
             ],
           ),
@@ -237,8 +237,8 @@ void main() {
     addTearDown(date.dispose);
     final first = DateTime(2026, 4, 25);
     final last = DateTime(2026, 5, 3);
-    expect(() => CupertinoDatePicker(minimumDate: last, maximumDate: first), throwsArgumentError);
-    await tester.pumpWidget(host(CupertinoDatePicker(modelValue: date, minimumDate: first, maximumDate: last)));
+    expect(() => IosDatePicker(minimumDate: last, maximumDate: first), throwsArgumentError);
+    await tester.pumpWidget(host(IosDatePicker(modelValue: date, minimumDate: first, maximumDate: last)));
     expect(date.value, DateTime(2020));
     expect(row(2, '25'), findsOneWidget);
     expect(row(2, '24'), findsNothing);

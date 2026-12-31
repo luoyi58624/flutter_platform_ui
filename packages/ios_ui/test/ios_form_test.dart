@@ -8,31 +8,31 @@ void main() {
 
   testWidgets('文本提交与错误回验、布尔项和数字项都接入表单模型，重置不重建编辑器', (tester) async {
     final fields = <String, dynamic>{'guest': '', 'optIn': false, 'adults': 1};
-    final key = GlobalKey<CupertinoFormState>();
+    final key = GlobalKey<IosFormState>();
     final focus = FocusNode();
     addTearDown(focus.dispose);
-    Components.instance = const CupertinoComponents(version: .ios18);
+    Components.instance = const IosComponents(version: .ios18);
     await tester.pumpWidget(
       App(
-        child: CupertinoApp(
+        child: IosApp(
           home: Center(
             child: SizedBox(
               width: 350,
-              child: CupertinoForm(
+              child: IosForm(
                 key: key,
                 model: fields,
                 rules: const {
                   'guest': [RequiredFormRule(message: 'Name required')],
                 },
-                child: CupertinoFormSection.insetGrouped(
+                child: IosFormSection.insetGrouped(
                   header: 'Booking',
                   children: [
-                    CupertinoTextFormFieldRow(prop: 'guest', prefix: 'Guest', focusNode: focus),
-                    const CupertinoFormRow(
+                    IosTextFormFieldRow(prop: 'guest', prefix: 'Guest', focusNode: focus),
+                    const IosFormRow(
                       prop: 'optIn',
-                      child: CupertinoCheckbox(label: 'Alerts'),
+                      child: IosCheckbox(label: 'Alerts'),
                     ),
-                    const CupertinoFormRow(prop: 'adults', prefix: 'Adults', child: CupertinoStepper(min: 1, max: 4)),
+                    const IosFormRow(prop: 'adults', prefix: 'Adults', child: IosStepper(min: 1, max: 4)),
                   ],
                 ),
               ),
@@ -42,7 +42,7 @@ void main() {
       ),
     );
     final form = key.currentState!;
-    final editor = tester.state<InputState>(find.byType(CupertinoTextField));
+    final editor = tester.state<InputState>(find.byType(IosTextField));
     expect(form.submit(), isFalse);
     await tester.pumpAndSettle();
     expect(label('Name required'), findsOneWidget);
@@ -54,14 +54,14 @@ void main() {
     expect(fields['guest'], 'Ada');
     await tester.tap(label('Alerts'));
     await tester.pumpAndSettle();
-    await tester.tapAt(tester.getCenter(find.byType(CupertinoStepper)).translate(22, 0));
+    await tester.tapAt(tester.getCenter(find.byType(IosStepper)).translate(22, 0));
     await tester.pumpAndSettle();
     expect(form.submit(), isTrue);
     expect(fields, {'guest': 'Ada', 'optIn': true, 'adults': 2.0});
     form.reset();
     await tester.pumpAndSettle();
     expect(fields, {'guest': '', 'optIn': false, 'adults': 1});
-    expect(tester.state(find.byType(CupertinoTextField)), same(editor));
+    expect(tester.state(find.byType(IosTextField)), same(editor));
     expect(editor.text, '');
     form.setField('guest', 'Lin');
     await tester.pumpAndSettle();
@@ -70,29 +70,29 @@ void main() {
 
   testWidgets('窄屏自动换行，选项组支持表单单选和多选', (tester) async {
     final data = <String, dynamic>{'plan': 'a', 'extras': <String>[]};
-    const items = <CupertinoChoice<String>>[.new(value: 'a', label: 'A'), .new(value: 'b', label: 'B')];
-    Components.instance = const CupertinoComponents(version: .ios18);
+    const items = <IosChoice<String>>[.new(value: 'a', label: 'A'), .new(value: 'b', label: 'B')];
+    Components.instance = const IosComponents(version: .ios18);
     await tester.pumpWidget(
       App(
-        child: CupertinoApp(
+        child: IosApp(
           home: Center(
             child: SizedBox(
               width: 195,
-              child: CupertinoForm(
+              child: IosForm(
                 model: data,
-                child: const CupertinoFormSection(
+                child: const IosFormSection(
                   children: [
-                    CupertinoFormRow(
+                    IosFormRow(
                       prop: 'plan',
                       prefix: 'Plan',
-                      child: CupertinoRadioGroup<String>(items: items),
+                      child: IosRadioGroup<String>(items: items),
                     ),
-                    CupertinoFormRow(
+                    IosFormRow(
                       prop: 'extras',
                       prefix: 'Extras',
-                      child: CupertinoCheckboxGroup<String>(items: items),
+                      child: IosCheckboxGroup<String>(items: items),
                     ),
-                    CupertinoTextFormFieldRow(prefix: 'Remarks', helper: 'Optional', value: 'No'),
+                    IosTextFormFieldRow(prefix: 'Remarks', helper: 'Optional', value: 'No'),
                   ],
                 ),
               ),

@@ -13,7 +13,7 @@ Widget iosContextMenu() =>
     const IosStartExample(version: .ios26, child: _Note());
 
 void main() {
-  Components.instance = const CupertinoComponents(version: .ios26);
+  Components.instance = const IosComponents(version: .ios26);
   runApp(App(child: iosContextMenu()));
 }
 
@@ -31,7 +31,7 @@ class _Note extends HookWidget {
         child: 'Restore note',
       );
     }
-    return CupertinoContextMenu(
+    return IosContextMenu(
       actions: [
         .new(
           child: pinned.value ? 'Unpin' : 'Pin note',

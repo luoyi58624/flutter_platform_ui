@@ -5,8 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ios_ui/ios_ui.dart';
 
 void main() {
-  Widget host(Widget child, {bool rtl = false, bool reduce = false, CupertinoVersion version = .ios26}) {
-    Components.instance = CupertinoComponents(version: version);
+  Widget host(Widget child, {bool rtl = false, bool reduce = false, IosVersion version = .ios26}) {
+    Components.instance = IosComponents(version: version);
     return MediaQuery(
       data: .new(disableAnimations: reduce),
       child: Directionality(
@@ -20,14 +20,14 @@ void main() {
 
   final strip = find.byType(TouchActionScope);
   final lens = find.byWidgetPredicate((w) => w is Div && w.style?.gradient != null && w.style?.backdropFilter != null);
-  final control = find.byType(CupertinoPageControl);
+  final control = find.byType(IosPageControl);
   Finder label(String s) => find.byWidgetPredicate((w) => w is Div && w.child == s);
 
   testWidgets('长列表连续翻过半页时圆点窗口平移，不能在中线跳过一个点', (tester) async {
     final dot = find.descendant(of: control, matching: find.byKey(const ValueKey(20)));
     for (final rtl in [false, true]) {
       Widget app(double progress) => host(
-        CupertinoPageControl(numberOfPages: 70, currentPage: progress.round(), progress: progress),
+        IosPageControl(numberOfPages: 70, currentPage: progress.round(), progress: progress),
         rtl: rtl,
       );
       await tester.pumpWidget(app(20.49));
@@ -43,7 +43,7 @@ void main() {
       PageStorage(
         bucket: bucket,
         child: show
-            ? const CupertinoPageView(
+            ? const IosPageView(
                 key: PageStorageKey('posters'),
                 children: [
                   Div(child: 'One'),
@@ -64,14 +64,12 @@ void main() {
     await tester.pumpWidget(app(true));
     await tester.pumpAndSettle();
     expect(label('Three'), findsOneWidget);
-    expect(tester.widget<CupertinoPageControl>(control).currentPage, 2);
+    expect(tester.widget<IosPageControl>(control).currentPage, 2);
   });
 
   testWidgets('圆点从栏外滑选，长列表只布局一小段，取消与重复选择不通知', (tester) async {
     final changes = <int>[];
-    await tester.pumpWidget(
-      host(CupertinoPageControl(numberOfPages: 1000, currentPage: 500, onPageChanged: changes.add)),
-    );
+    await tester.pumpWidget(host(IosPageControl(numberOfPages: 1000, currentPage: 500, onPageChanged: changes.add)));
     await tester.pumpAndSettle();
     final center = tester.getCenter(strip);
     expect(tester.getSize(strip).width, 133);
@@ -112,7 +110,7 @@ void main() {
     addTearDown(focus.dispose);
     final values = <int>[];
     Widget app(int count) => host(
-      CupertinoPageControl(
+      IosPageControl(
         numberOfPages: count,
         focusNode: focus,
         semanticLabel: 'Images',
@@ -151,7 +149,7 @@ void main() {
     final pages = <int>[];
     final builds = <int>{};
     Widget app({bool overlay = false, bool show = true, int count = 16}) => host(
-      CupertinoPageView.builder(
+      IosPageView.builder(
         controller: driver,
         overlayPageControl: overlay,
         showPageControl: show,
@@ -176,7 +174,7 @@ void main() {
     await drag.moveBy(const .new(-90, 0));
     await tester.pump(const .new(milliseconds: 16));
     expect(driver.page, inExclusiveRange(2, 3));
-    expect(tester.widget<CupertinoPageControl>(control).progress, closeTo(driver.page!, .01));
+    expect(tester.widget<IosPageControl>(control).progress, closeTo(driver.page!, .01));
     await drag.moveBy(const .new(-150, 0));
     await drag.up();
     await tester.pumpAndSettle();
@@ -199,7 +197,7 @@ void main() {
     expect(driver.page, closeTo(5, .01));
     await tester.pumpWidget(app(count: 2));
     await tester.pumpAndSettle();
-    expect(tester.widget<CupertinoPageControl>(control).currentPage, 1);
+    expect(tester.widget<IosPageControl>(control).currentPage, 1);
     expect(driver.page, closeTo(1, .01));
     await tester.pumpWidget(const SizedBox.shrink());
     expect(driver.attached, isFalse);
@@ -207,7 +205,7 @@ void main() {
 
   testWidgets('减少动画时立即翻页；页数缩减或为空不越界', (tester) async {
     Widget app(int n) => host(
-      CupertinoPageView(
+      IosPageView(
         children: [for (var i = 0; i < n; i++) Center(child: Div(child: 'P$i'))],
       ),
       reduce: true,

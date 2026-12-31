@@ -8,8 +8,8 @@ void main() {
   Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
   final glass = find.byWidgetPredicate((w) => w is Div && w.style?.gradient != null && w.style?.backdropFilter != null);
 
-  Widget host(Widget child, {double width = 360, CupertinoVersion version = .ios26, TextDirection direction = .ltr}) {
-    Components.instance = CupertinoComponents(version: version);
+  Widget host(Widget child, {double width = 360, IosVersion version = .ios26, TextDirection direction = .ltr}) {
+    Components.instance = IosComponents(version: version);
     return MediaQuery(
       data: const .new(),
       child: Directionality(
@@ -23,7 +23,7 @@ void main() {
     );
   }
 
-  for (final version in CupertinoVersion.values) {
+  for (final version in IosVersion.values) {
     testWidgets('$version 固定页签越界横移只绘制指示器，松手后按需创建正文并保留旧页状态', (tester) async {
       final calls = <int?>[];
       final built = <int>[];
@@ -31,7 +31,7 @@ void main() {
       addTearDown(model.dispose);
       await tester.pumpWidget(
         host(
-          CupertinoTabs<int>(
+          IosTabs<int>(
             modelValue: model,
             onChanged: calls.add,
             tabs: [
@@ -99,7 +99,7 @@ void main() {
     final calls = <int?>[];
     await tester.pumpWidget(
       host(
-        CupertinoTabs<int>(
+        IosTabs<int>(
           autofocus: true,
           followFinger: false,
           onChanged: calls.add,
@@ -136,7 +136,7 @@ void main() {
     addTearDown(model.dispose);
     final calls = <int?>[];
     Widget tabs(double width, {int length = 5}) => host(
-      CupertinoTabs<int>(
+      IosTabs<int>(
         modelValue: model,
         onChanged: calls.add,
         minTabWidth: 74,

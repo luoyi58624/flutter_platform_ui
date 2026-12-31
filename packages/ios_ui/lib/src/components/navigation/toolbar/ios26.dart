@@ -9,7 +9,7 @@ extension on _ToolsGroupState {
   /// 每个分组只采样自己的胶囊范围。
   Style _capsule(BuildContext context) {
     final glass = widget.skin.canUseGlass(context);
-    final surface = CupertinoTheme.of(context).barBackgroundColor ?? Div.of(context).cardColor;
+    final surface = IosTheme.of(context).barBackgroundColor ?? Div.of(context).cardColor;
     return .new(
       padding: const .all(4),
       borderRadius: .circular(999),

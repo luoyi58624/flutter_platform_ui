@@ -1,6 +1,6 @@
 part of 'index.dart';
 
-extension on CupertinoButtonState {
+extension on IosButtonState {
   /// 玻璃按钮按下时向触点聚光；减少动态效果时保留静态材质。
   Style _ios26(
     StyleContext vars,

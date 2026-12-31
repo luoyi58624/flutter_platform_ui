@@ -28,7 +28,7 @@ void main() {
   });
 
   test('版本外观与组件入口成组，控件不单独判断版本号', () {
-    final versions = CupertinoVersion.values.map((v) => v.name).toSet();
+    final versions = IosVersion.values.map((v) => v.name).toSet();
     final folders = <String>{};
     final versionCheck = RegExp(r'\.(' + versions.join('|') + r')\b');
     for (final MapEntry(key: path, value: source) in files.entries) {

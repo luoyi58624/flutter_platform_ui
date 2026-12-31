@@ -13,7 +13,7 @@ Widget iosDatePicker() =>
     const IosStartExample(version: .ios26, child: _TripDate());
 
 void main() {
-  Components.instance = const CupertinoComponents(version: .ios26);
+  Components.instance = const IosComponents(version: .ios26);
   runApp(App(child: iosDatePicker()));
 }
 
@@ -48,7 +48,7 @@ class _TripDate extends HookWidget {
                 ),
             ],
           ),
-          CupertinoDatePicker(
+          IosDatePicker(
             modelValue: date,
             minimumDate: .new(2022, 4, 15),
             maximumDate: .new(2028, 10, 20),

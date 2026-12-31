@@ -7,8 +7,8 @@ import 'package:ios_ui/ios_ui.dart';
 void main() {
   final glass = find.byWidgetPredicate((w) => w is Div && w.style?.gradient != null && w.style?.backdropFilter != null);
   Finder thumb(int i) => find.byKey(ValueKey('slider-thumb-$i'));
-  Widget host(Widget child, {CupertinoVersion version = .ios26, bool rtl = false}) {
-    Components.instance = CupertinoComponents(version: version);
+  Widget host(Widget child, {IosVersion version = .ios26, bool rtl = false}) {
+    Components.instance = IosComponents(version: version);
     return MediaQuery(
       data: const .new(),
       child: Directionality(
@@ -28,7 +28,7 @@ void main() {
     final ends = <List<double>>[];
     await tester.pumpWidget(
       host(
-        CupertinoRangeSlider(
+        IosRangeSlider(
           modelValue: model,
           max: 100,
           step: 5,
@@ -78,7 +78,7 @@ void main() {
       final results = <List<double>>[];
       await tester.pumpWidget(
         host(
-          CupertinoRangeSlider(
+          IosRangeSlider(
             key: ValueKey(locked),
             value: const [20, 60],
             max: 100,
@@ -103,7 +103,7 @@ void main() {
     addTearDown(focus.dispose);
     addTearDown(model.dispose);
     Widget app({bool disabled = false}) => host(
-      CupertinoRangeSlider(
+      IosRangeSlider(
         modelValue: model,
         max: 100,
         step: 5,
@@ -127,7 +127,7 @@ void main() {
     expect(spoken('To 70'), findsOneWidget);
     await tester.pumpWidget(app(disabled: true));
     await tester.pumpAndSettle();
-    await tester.tapAt(tester.getCenter(find.byType(CupertinoRangeSlider)));
+    await tester.tapAt(tester.getCenter(find.byType(IosRangeSlider)));
     await tester.pumpAndSettle();
     expect(model.value, [25, 70]);
     expect(focus.hasFocus, isFalse);

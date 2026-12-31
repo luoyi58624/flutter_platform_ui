@@ -7,13 +7,13 @@ import 'package:ios_ui/ios_ui.dart';
 
 /// Validate and reset a small booking form.
 @Preview(name: 'Booking form', group: 'iOS', size: .new(396, 458))
-Widget iosForm() => const CupertinoApp(
+Widget iosForm() => const IosApp(
   initialRoute: '/',
-  home: CupertinoPageScaffold(child: _Booking()),
+  home: IosPageScaffold(child: _Booking()),
 );
 
 void main() {
-  Components.instance = const CupertinoComponents(version: .ios26);
+  Components.instance = const IosComponents(version: .ios26);
   runApp(App(child: iosForm()));
 }
 
@@ -23,7 +23,7 @@ class _Booking extends HookWidget {
   @override
   Widget build(BuildContext context) {
     // #region usage
-    final key = useMemoized(GlobalKey<CupertinoFormState>.new);
+    final key = useMemoized(GlobalKey<IosFormState>.new);
     final data = useMemoized(
       () => <String, dynamic>{'name': '', 'notify': true},
     );
@@ -33,7 +33,7 @@ class _Booking extends HookWidget {
       if (key.currentState!.submit()) saved.value = 'Saved: ${data['name']}';
     }
 
-    return CupertinoForm(
+    return IosForm(
       key: key,
       model: data,
       rules: const {
@@ -43,20 +43,20 @@ class _Booking extends HookWidget {
         padding: const .symmetric(vertical: 14),
         spacing: 16,
         children: [
-          const CupertinoFormSection.insetGrouped(
+          const IosFormSection.insetGrouped(
             header: 'Booking',
             children: [
-              CupertinoTextFormFieldRow(
+              IosTextFormFieldRow(
                 prop: 'name',
                 prefix: 'Name',
                 placeholder: 'Full name',
                 clearable: true,
                 clearButtonLabel: 'Clear',
               ),
-              CupertinoFormRow(
+              IosFormRow(
                 prop: 'notify',
                 helper: 'One day before the trip.',
-                child: CupertinoCheckbox(label: 'Remind me'),
+                child: IosCheckbox(label: 'Remind me'),
               ),
             ],
           ),

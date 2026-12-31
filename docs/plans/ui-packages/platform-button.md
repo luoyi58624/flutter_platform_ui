@@ -79,7 +79,7 @@ ButtonState createState() => PlatformComponents.instance.createButtonState();
 AndroidButtonState createButtonState() => .new();
 ```
 
-- 正式应用只写一次 `Components.instance = const AndroidComponents(version: .m3);`，或换成 `CupertinoComponents(version: .ios26)`、`WinComponents(win7: true)`、用户自定义实现。根部仍由 `App` 合并样式。不要先读默认实例再覆盖：当前首次读取也会锁定实例。
+- 正式应用只写一次 `Components.instance = const AndroidComponents(version: .m3);`，或换成 `IosComponents(version: .ios26)`、`WinComponents(win7: true)`、用户自定义实现。根部仍由 `App` 合并样式。不要先读默认实例再覆盖：当前首次读取也会锁定实例。
 - 无品牌时上面返回的常量只提供 Base 的按钮构造行为，不替换现有 Core 对象及其图标、样式、选区、滚动配置。品牌内部读取自己的类型化配置，不在每个属性旁重复判断。显式调用错品牌组件不属于无品牌回退。
 - 现有 `ComponentProvider` 仍服务旧组件、画廊和文档。它能改变局部样式，不能在无 context 的 `createState()` 中替换全局实现。不要要求同一个普通 Button 按局部 Provider 变成另一种品牌。画廊的显式品牌组件仍需兼容原入口；确有同屏不同品牌要求时，先另定边界。
 - 由各平台公开入口重导出**同一份** Base Button，避免多份同名 Widget。平台内部的 `components` getter 不统一转导到业务入口。检查现有 show/hide、Flutter 同名控件和仅导入品牌包的示例。
@@ -100,7 +100,7 @@ AndroidButtonState createButtonState() => .new();
 3. **事件和语义**：显式 `event.onTap` 优先，简写只补缺；不覆盖自定义键盘策略。Enter 首按、Space 松开、指针和读屏各只激活一次。禁用、卸载、无回调时不激活；旧语义回调要检查 mounted、当前 disabled 与最新回调。区分普通按钮 `selected == null` 和未选中 `false`。焦点节点由创建者释放。
 4. **布局与样式**：保留显式宽度优先、block、按内容收缩、焦点框、图标色及 RTL。示例使用 `widget.style ?? defaultStyle`；旧基础按钮显式样式整份替换，三端成品按钮通常在平台外观上合并。不能把示例的替换规则直接套给三端，否则一次局部颜色覆盖就会丢失平台尺寸和反馈。迁移前分别固定测试。
 5. **组合控件**只需要点击、焦点和按钮语义时，直接构造 Div，复用已有 `Button.wrapEvent`、`Button.wrapSemantics` 的行为；需要专属选择、展开等语义时保留原语义。不要再让内部按钮走全局分派，也不发布一个 `ButtonTarget extends Div` 来绕过自己。
-6. **显式品牌入口**建议保留现有构造签名。可让 AndroidButton、CupertinoButton、WinButton 继承公共 Button，并直接创建本品牌的同一个 State；普通 Button 由全局对象创建。只在品牌内部识别显式入口的特殊参数，普通 Button 走品牌默认值。不得把普通 `widget` 无条件强转成品牌 Widget。保留旧 Provider 入口时，显式品牌的版本和材质必须从同一来源读取，不能用全局强转破坏画廊。
+6. **显式品牌入口**建议保留现有构造签名。可让 AndroidButton、IosButton、WinButton 继承公共 Button，并直接创建本品牌的同一个 State；普通 Button 由全局对象创建。只在品牌内部识别显式入口的特殊参数，普通 Button 走品牌默认值。不得把普通 `widget` 无条件强转成品牌 Widget。保留旧 Provider 入口时，显式品牌的版本和材质必须从同一来源读取，不能用全局强转破坏画廊。
 
 **必须先断开递归**：三端现有成品按钮的 build 都会再创建 Base Button。不能做成 `Button → AndroidButtonState → AndroidButton → Button`。两种入口最终共用平台已有的样式与交互实现，终点是 Div，特殊材质、额外热区与装饰只建立一次。
 
@@ -117,7 +117,7 @@ AndroidButtonState createButtonState() => .new();
 **实际兼容点：**
 
 - Android 的 [版本判断](../../../packages/android_ui/lib/src/app/index.dart) 与 [波纹扩展](../../../packages/android_ui/lib/src/commons/ripple/index.dart) 必须一致。`withRipple` 扩展在 **Div** 上；改完后 `Button(...).withRipple()` 将不再成立。把装饰移到真正的 Div，不给普通 Button 再包一遍波纹。保留 M2 合法的按压阴影，不要统一清空所有 `onTap` 样式。
-- iOS 的 [CupertinoComponents.of](../../../packages/ios_ui/lib/src/app/index.dart) 和 [GlassSurface](../../../packages/ios_ui/lib/src/components/skin/glass.dart) 目前用 `ComponentProvider.maybeOf`。只装全局 App 而无局部 Provider 时，前者可能抛错，后者可能直接跳过透镜准备。要同时验证这两条读取路径；玻璃 mixin 还服务别的控件。
+- iOS 的 [IosComponents.of](../../../packages/ios_ui/lib/src/app/index.dart) 和 [GlassSurface](../../../packages/ios_ui/lib/src/components/skin/glass.dart) 目前用 `ComponentProvider.maybeOf`。只装全局 App 而无局部 Provider 时，前者可能抛错，后者可能直接跳过透镜准备。要同时验证这两条读取路径；玻璃 mixin 还服务别的控件。
 - Windows 的 [ControlSkin.of](../../../packages/win_ui/lib/src/components/skin/index.dart) 读取局部 Fluent、WinComponents、明暗、对比度和强调色。不能把所有这些值在 main 中固定。保留键盘导览和视觉反馈的分工。
 - 品牌版本、样式、局部 Provider 的兼容要在**同品牌**里验证。Android 画廊仍可展示 M2/M3，局部 WinFluent 仍可变；不承诺在同一 isolate 内把所有已挂载的普通按钮从 Android 热切成 iOS。
 

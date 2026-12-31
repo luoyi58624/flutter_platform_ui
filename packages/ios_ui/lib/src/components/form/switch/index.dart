@@ -10,9 +10,9 @@ import '../../skin/index.dart';
 import '../../skin/thumb/index.dart';
 
 /// 双态开关。轻点、横拖、空格键和读屏激活均使用基础 [Switch] 的提交逻辑。
-class CupertinoSwitch extends StatefulWidget {
+class IosSwitch extends StatefulWidget {
   /// 未传初值且没有表单绑定时默认关闭。
-  const CupertinoSwitch({
+  const IosSwitch({
     super.key,
     this.value,
     this.modelValue,
@@ -49,10 +49,10 @@ class CupertinoSwitch extends StatefulWidget {
   final Style? style;
 
   @override
-  State<CupertinoSwitch> createState() => _SwitchState();
+  State<IosSwitch> createState() => _SwitchState();
 }
 
-class _SwitchState extends State<CupertinoSwitch> {
+class _SwitchState extends State<IosSwitch> {
   /// 仅在横向手势获胜后有值，取消时回到已确认的位置。
   final _drag = ValueNotifier<double?>(null);
 
@@ -104,7 +104,7 @@ class _SwitchState extends State<CupertinoSwitch> {
               pressed: pressed || preview != null,
               progress: preview ?? (selected ? 1 : 0),
               size: thumb,
-              child: loading ? const CupertinoActivityIndicator(radius: 7, color: .new(0xff636366)) : null,
+              child: loading ? const IosActivityIndicator(radius: 7, color: .new(0xff636366)) : null,
             ),
             builder: (_, position, child) => Div(
               semantics: widget.semanticLabel == null ? null : .new(label: widget.semanticLabel),

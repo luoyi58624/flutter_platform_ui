@@ -4,8 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ios_ui/ios_ui.dart';
 
 void main() {
-  Widget host(Widget child, {CupertinoVersion version = .ios26, double width = 260, bool contrast = false}) {
-    Components.instance = CupertinoComponents(version: version);
+  Widget host(Widget child, {IosVersion version = .ios26, double width = 260, bool contrast = false}) {
+    Components.instance = IosComponents(version: version);
     return App(
       child: WidgetsApp(
         color: const .new(0xffffffff),
@@ -29,14 +29,14 @@ void main() {
     final calls = <String>[];
     final submitted = <String>[];
     var cleared = 0;
-    final field = CupertinoSearchTextField(
+    final field = IosSearchTextField(
       modelValue: model,
       focusNode: focus,
       onChanged: calls.add,
       onSubmitted: submitted.add,
       onClear: () => cleared++,
     );
-    final search = find.byType(CupertinoSearchTextField);
+    final search = find.byType(IosSearchTextField);
     final surface = find.byWidgetPredicate((w) => w is Div && w.focusNode == focus);
     final magnifier = find.byWidgetPredicate((w) => w is Div && w.child == field.prefix);
     await tester.pumpWidget(host(field, version: .ios18));
@@ -77,7 +77,7 @@ void main() {
     addTearDown(model.dispose);
     addTearDown(focus.dispose);
     Widget field({bool readOnly = false, bool disabled = false}) => host(
-      CupertinoTextField(
+      IosTextField(
         modelValue: model,
         focusNode: focus,
         clearable: true,
@@ -107,7 +107,7 @@ void main() {
 
   testWidgets('多行编辑器保留换行，父级更新初值时同步但不重建编辑器', (tester) async {
     final key = GlobalKey<InputState>();
-    Widget field(String value) => host(CupertinoTextField.textarea(key: key, value: value, autosize: true, maxLine: 4));
+    Widget field(String value) => host(IosTextField.textarea(key: key, value: value, autosize: true, maxLine: 4));
     await tester.pumpWidget(field('A\nB'));
     final editor = key.currentState!;
     expect(editor.text, 'A\nB');

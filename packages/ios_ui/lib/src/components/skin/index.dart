@@ -1,7 +1,7 @@
 import 'package:core_widgets/cores.dart' show StyleContext;
 import 'package:core_widgets/flutter_widgets.dart';
 
-import '../../app/index.dart' show CupertinoComponents, CupertinoVersion;
+import '../../app/index.dart' show IosComponents, IosVersion;
 
 part 'ios18.dart';
 part 'ios26.dart';
@@ -31,12 +31,12 @@ final class ControlSkin {
 
   /// 读取应用选定的设计版本。对比度、亮度等继续随组件树更新。
   static ControlSkin of(BuildContext context) {
-    final preset = CupertinoComponents.of(context);
-    return forVersion(StyleContext(context).getVar<CupertinoVersion>(CupertinoVersion) ?? preset.version);
+    final preset = IosComponents.of(context);
+    return forVersion(StyleContext(context).getVar<IosVersion>(IosVersion) ?? preset.version);
   }
 
   /// 不依赖组件树的版本选择，供可选的着色器预加载等场景使用。
-  static ControlSkin forVersion(CupertinoVersion version) => switch (version) {
+  static ControlSkin forVersion(IosVersion version) => switch (version) {
     .ios18 => _ios18,
     .ios26 => _ios26,
   };

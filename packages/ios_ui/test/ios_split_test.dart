@@ -4,36 +4,36 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ios_ui/ios_ui.dart';
 
 void main() {
-  const items = <CupertinoSidebarItem<String>>[
+  const items = <IosSidebarItem<String>>[
     .new(value: 'a', title: 'Notes'),
     .new(value: 'b', title: 'Trips', subtitle: 'Later'),
     .new(value: 'c', title: 'Locked', disabled: true),
   ];
-  final field = find.byType(CupertinoTextField);
-  final side = find.byType(CupertinoSidebar<String>);
-  final back = find.byType(CupertinoNavigationBarBackButton);
+  final field = find.byType(IosTextField);
+  final side = find.byType(IosSidebar<String>);
+  final back = find.byType(IosNavigationBarBackButton);
   final empty = find.byKey(const ValueKey('empty'));
   Finder row(String name) =>
       find.descendant(of: side, matching: find.byWidgetPredicate((w) => w is Div && w.child == name));
   Widget host(
     double width, {
-    CupertinoVersion version = .ios26,
+    IosVersion version = .ios26,
     bool rtl = false,
     String? value,
-    List<CupertinoSidebarItem<String>> targets = items,
+    List<IosSidebarItem<String>> targets = items,
     ValueNotifier<String?>? model,
     ValueChanged<String?>? onChanged,
   }) {
-    Components.instance = CupertinoComponents(version: version);
+    Components.instance = IosComponents(version: version);
     return App(
-      child: CupertinoApp(
+      child: IosApp(
         home: Directionality(
           textDirection: rtl ? .rtl : .ltr,
           child: Center(
             child: SizedBox(
               width: width,
               height: 482,
-              child: CupertinoNavigationSplitView<String>(
+              child: IosNavigationSplitView<String>(
                 value: value,
                 modelValue: model,
                 onChanged: onChanged,
@@ -41,7 +41,7 @@ void main() {
                 items: targets,
                 sidebarWidth: 230,
                 placeholder: const SizedBox.expand(key: ValueKey('empty')),
-                detailBuilder: (_, id) => Center(child: CupertinoTextField(value: 'draft $id')),
+                detailBuilder: (_, id) => Center(child: IosTextField(value: 'draft $id')),
               ),
             ),
           ),
@@ -55,7 +55,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  for (final version in CupertinoVersion.values) {
+  for (final version in IosVersion.values) {
     testWidgets('$version 窄屏列表、详情和系统返回；禁用目标、重复进出不会二次提交', (tester) async {
       final model = ValueNotifier<String?>(null);
       addTearDown(model.dispose);
@@ -128,7 +128,7 @@ void main() {
     addTearDown(model.dispose);
     await tester.pumpWidget(host(350, model: model, rtl: true));
     await tester.pumpAndSettle();
-    final rect = tester.getRect(find.byType(CupertinoNavigationSplitView<String>));
+    final rect = tester.getRect(find.byType(IosNavigationSplitView<String>));
     for (final accept in [false, true]) {
       final drag = await tester.startGesture(rect.topRight.translate(-4, 105));
       await drag.moveBy(const .new(-38, 0));
@@ -150,13 +150,13 @@ void main() {
   });
 
   testWidgets('千项侧栏只构建可见行，外部切换、重排会显露当前项，手动滚动不切页', (tester) async {
-    final targets = List<CupertinoSidebarItem<String>>.generate(1000, (i) => .new(value: '$i', title: 'Folder $i'));
+    final targets = List<IosSidebarItem<String>>.generate(1000, (i) => .new(value: '$i', title: 'Folder $i'));
     final model = ValueNotifier<String?>('951');
     addTearDown(model.dispose);
     await tester.pumpWidget(host(740, model: model, targets: targets));
     await tester.pumpAndSettle();
     expect(row('Folder 951').hitTestable(), findsOneWidget);
-    expect(find.byType(CupertinoListTile).evaluate().length, lessThan(44));
+    expect(find.byType(IosListTile).evaluate().length, lessThan(44));
     model.value = '12';
     await tester.pumpAndSettle();
     expect(row('Folder 12').hitTestable(), findsOneWidget);

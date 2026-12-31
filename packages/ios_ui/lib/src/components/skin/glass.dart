@@ -55,7 +55,7 @@ mixin GlassSurface<T extends StatefulWidget> on State<T> {
   Future<void> _prepareLens() async {
     if (_requestedLens || !ui.ImageFilter.isShaderFilterSupported || !needsLens) return;
     final preset = Components.instance;
-    if (preset is! CupertinoComponents || !ControlSkin.forVersion(preset.version).canUseGlass(context)) return;
+    if (preset is! IosComponents || !ControlSkin.forVersion(preset.version).canUseGlass(context)) return;
     _requestedLens = true;
     final program = await _GlassLens.program;
     if (!mounted || program == null) return;

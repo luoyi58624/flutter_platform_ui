@@ -16,9 +16,9 @@ part 'ios26.dart';
 ///
 /// 用 value 设置初值，或通过 modelValue 双向绑定，不能同时传入。
 /// 需要主动清除、选中或撤销时可通过 `GlobalKey<InputState>` 访问原编辑器。
-class CupertinoTextField extends Input {
+class IosTextField extends Input {
   /// 单行正文。obscureText 仅遮蔽显示，不修改绑定值。
-  const CupertinoTextField({
+  const IosTextField({
     super.key,
     super.value,
     super.modelValue,
@@ -48,7 +48,7 @@ class CupertinoTextField extends Input {
   });
 
   /// 多行正文。默认显示两行；autosize 为真时随内容增长，最多显示 maxLine 行。
-  const CupertinoTextField.textarea({
+  const IosTextField.textarea({
     super.key,
     super.value,
     super.modelValue,
@@ -98,9 +98,9 @@ class CupertinoTextField extends Input {
 /// 带放大镜、清除按钮和搜索键的单行输入框。
 ///
 /// onChanged 适合实时筛选；onSubmitted 在用户确认搜索时收到完整文本。
-class CupertinoSearchTextField extends CupertinoTextField {
+class IosSearchTextField extends IosTextField {
   /// 默认不自动纠错，提交动作为搜索。自定义 inputConfiguration 时以传入配置为准。
-  const CupertinoSearchTextField({
+  const IosSearchTextField({
     super.key,
     super.value,
     super.modelValue,
@@ -143,14 +143,14 @@ typedef _FieldSkin = ({
 
 /// 只组合正文外观和附件。始终挂载同一个编辑器，不在输入、清空或切换版本时复制文本。
 class _FieldState extends InputState with GlassSurface {
-  CupertinoTextField get field => widget as CupertinoTextField;
+  IosTextField get field => widget as IosTextField;
   bool get _showClear => field.clearable && !disabled && !readOnly && focused && text.isNotEmpty;
   bool get _hasSlots => field.clearable || field.prefix != null || field.suffix != null;
   double _width = 0;
 
   @override
   bool get needsLens =>
-      field is CupertinoSearchTextField &&
+      field is IosSearchTextField &&
       !disabled &&
       field.style?.backdropFilter == null &&
       field.style?.borderRadius == null;
@@ -168,7 +168,7 @@ class _FieldState extends InputState with GlassSurface {
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
     final vars = Div.of(context);
-    final search = field is CupertinoSearchTextField;
+    final search = field is IosSearchTextField;
     final contrast = MediaQuery.highContrastOf(context);
     final material = skin.liquid ? _ios26(vars, search: search, contrast: contrast) : _ios18(vars, search: search);
     final ink = vars.textColor;

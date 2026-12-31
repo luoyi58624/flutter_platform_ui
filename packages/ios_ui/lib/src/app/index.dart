@@ -2,12 +2,11 @@ import 'package:core_widgets/base_widgets.dart' show Components, ThemeType, Toke
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
-import '../components/basic/button/index.dart' show CupertinoButtonState;
+import '../components/basic/button/index.dart' show IosButtonState;
 import '../components/form/text_selection/index.dart';
 
-export 'app.dart' show CupertinoApp, CupertinoScrollBehavior;
-export 'theme.dart'
-    show CupertinoColors, CupertinoDynamicColor, CupertinoTextThemeData, CupertinoTheme, CupertinoThemeData;
+export 'app.dart' show IosApp, IosScrollBehavior;
+export 'theme.dart' show IosColors, IosDynamicColor, IosTextThemeData, IosTheme, IosThemeData;
 
 part 'ios18.dart';
 part 'ios26.dart';
@@ -15,7 +14,7 @@ part 'ios26.dart';
 typedef _Palette = ({Color primary, Color darkPrimary, double buttonRadius});
 
 /// iOS 组件的设计版本，和运行设备的系统版本无关。
-enum CupertinoVersion {
+enum IosVersion {
   /// 经典圆角与按压淡化。
   ios18,
 
@@ -24,25 +23,25 @@ enum CupertinoVersion {
 }
 
 /// 在 main 中通过 [Components.instance] 安装的 iOS 预设。
-class CupertinoComponents extends Components {
+class IosComponents extends Components {
   @override
-  CupertinoButtonState createButtonState() => .new();
+  IosButtonState createButtonState() => .new();
 
   /// 默认采用 iOS 18 外观。
-  const CupertinoComponents({this.version = .ios18, this.selectionStyle = const CupertinoSelectionStyle()});
+  const IosComponents({this.version = .ios18, this.selectionStyle = const IosSelectionStyle()});
 
   /// 应用统一使用的设计版本。
-  final CupertinoVersion version;
+  final IosVersion version;
 
   /// 文本输入与可选正文共用的选区反馈，默认在所有设备上采用 iOS 手柄与工具栏。
   @override
   final SelectionStyle selectionStyle;
 
   /// 检查 main 中选择的设计语言，不默默切换版本。
-  static CupertinoComponents of(BuildContext context) {
+  static IosComponents of(BuildContext context) {
     final components = Components.instance;
-    if (components is CupertinoComponents) return components;
-    throw FlutterError('请在 main 中将 Components.instance 设为 CupertinoComponents。');
+    if (components is IosComponents) return components;
+    throw FlutterError('请在 main 中将 Components.instance 设为 IosComponents。');
   }
 
   @override
@@ -54,7 +53,7 @@ class CupertinoComponents extends Components {
     return super.style.merge(
       Style(
         vars: {
-          CupertinoVersion: version,
+          IosVersion: version,
           Tokens.bgColor: const Color(0xffffffff),
           Tokens.cardColor: const Color(0xfff2f2f7),
           Tokens.textColor: const Color(0xff000000),

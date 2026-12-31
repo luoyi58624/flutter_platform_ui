@@ -9,7 +9,7 @@ extension on _ToolbarState {
       background: .new(
         bgColor: high ? vars.bgColor : vars.bgColor.withValues(alpha: .9),
         backdropFilter: high ? null : GlassSurface.fallback,
-        border: .only(borderTop: .new(borderWidth: .5, borderColor: CupertinoColors.separator.resolveFrom(context))),
+        border: .only(borderTop: .new(borderWidth: .5, borderColor: IosColors.separator.resolveFrom(context))),
       ),
     );
   }

@@ -20,8 +20,8 @@ class AndroidButtonState extends ButtonState {
   }
 
   @override
-  Widget buildButton(BuildContext context) {
-    final button = super.buildButton(context) as Div;
+  Widget buildButton() {
+    final button = super.buildButton() as Div;
     if (!widget.loading) return button.withRipple();
     final busy = _loadingColors(context, button.style!);
     return button.withRipple(

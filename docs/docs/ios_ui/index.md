@@ -1,6 +1,6 @@
 # iOS · 安装与入门
 
-`ios_ui` 通过 `CupertinoVersion` 选择 iOS 18 或 26 的外观，不需要在对应版本的设备上运行。
+`ios_ui` 通过 `IosVersion` 选择 iOS 18 或 26 的外观，不需要在对应版本的设备上运行。
 
 - 基础交互：[按钮](./button)、[开关、滑块和分段选择器](./controls)、[加载指示器](./activity_indicator)、[区间滑块](./range_slider)。
 - 内容与反馈：[任务进度](./progress)、[通知与空状态](./feedback)。
@@ -59,9 +59,9 @@ dependencies:
 
 ## 安装和切换预设
 
-在 `main()` 中设置 `Components.instance = const CupertinoComponents();`，再用 `App` 包住应用。默认版本是 `.ios18`，在入口指定 `version: .ios26` 即可切换，按钮本身不需要传版本号。
+在 `main()` 中设置 `Components.instance = const IosComponents();`，再用 `App` 包住应用。默认版本是 `.ios18`，在入口指定 `version: .ios26` 即可切换，按钮本身不需要传版本号。
 
-已有应用如果还导入了 Flutter 自带的同名控件，可用 `import 'package:ios_ui/ios_ui.dart' as ios;`，然后写 `ios.Button`、`ios.CupertinoSwitch` 等。
+已有应用如果还导入了 Flutter 自带的同名控件，可用 `import 'package:ios_ui/ios_ui.dart' as ios;`，然后写 `ios.Button`、`ios.IosSwitch` 等。
 
 ## 查找组件源码
 
@@ -74,4 +74,4 @@ import Directory from '../.vitepress/theme/Directory.vue'
 import { ios } from '../.vitepress/catalog'
 </script>
 
-<Directory :groups="ios" placeholder="搜索 ios_ui 示例，例如 CupertinoPicker、设置列表、长按菜单" />
+<Directory :groups="ios" placeholder="搜索 ios_ui 示例，例如 IosPicker、设置列表、长按菜单" />

@@ -10,30 +10,30 @@ void main() {
   testWidgets('声明式应用入口把路由放在预设里面', (tester) async {
     final delegate = _Delegate();
     addTearDown(delegate.dispose);
-    Components.instance = const CupertinoComponents(version: .ios26);
+    Components.instance = const IosComponents(version: .ios26);
     await tester.pumpWidget(
       App(
-        child: CupertinoApp.router(routerConfig: .new(routerDelegate: delegate)),
+        child: IosApp.router(routerConfig: .new(routerDelegate: delegate)),
       ),
     );
     await tester.pumpAndSettle();
-    expect(CupertinoComponents.of(tester.element(home)).version, CupertinoVersion.ios26);
+    expect(IosComponents.of(tester.element(home)).version, IosVersion.ios26);
   });
-  const first = CupertinoPageScaffold(
-    navigationBar: CupertinoNavigationBar(middle: 'Home'),
+  const first = IosPageScaffold(
+    navigationBar: IosNavigationBar(middle: 'Home'),
     child: SizedBox.expand(key: ValueKey('home')),
   );
-  const second = CupertinoPageScaffold(
-    navigationBar: CupertinoNavigationBar(),
+  const second = IosPageScaffold(
+    navigationBar: IosNavigationBar(),
     child: SizedBox.expand(key: ValueKey('detail')),
   );
 
   testWidgets('版本与颜色切换时保留导航栈，预设进入命名路由和 Sheet', (tester) async {
     final nav = GlobalKey<NavigatorState>();
-    Widget app(CupertinoVersion version, Brightness brightness) {
-      Components.instance = CupertinoComponents(version: version);
+    Widget app(IosVersion version, Brightness brightness) {
+      Components.instance = IosComponents(version: version);
       return App(
-        child: CupertinoApp(
+        child: IosApp(
           navigatorKey: nav,
           theme: .new(brightness: brightness, primaryColor: const .new(0xffe45e17)),
           routes: {'/details': (_) => second},
@@ -47,17 +47,17 @@ void main() {
     current.pushNamed<void>('/details');
     await tester.pumpAndSettle();
     final context = tester.element(detail);
-    expect(CupertinoComponents.of(context).version, CupertinoVersion.ios18);
+    expect(IosComponents.of(context).version, IosVersion.ios18);
     expect(ScrollConfiguration.of(context).getPlatform(context), TargetPlatform.iOS);
     await tester.pumpWidget(app(.ios26, .dark));
     await tester.pumpAndSettle();
     expect(nav.currentState, same(current));
     expect(tester.element(detail), same(context));
-    expect(CupertinoComponents.of(context).version, CupertinoVersion.ios26);
+    expect(IosComponents.of(context).version, IosVersion.ios26);
     expect(Div.of(context).isDark, isTrue);
     expect(Div.of(context).primary, const Color(0xffe45e17));
-    expect(CupertinoColors.label.resolveFrom(context), const Color(0xffffffff));
-    CupertinoSheet.show<void>(
+    expect(IosColors.label.resolveFrom(context), const Color(0xffffffff));
+    IosSheet.show<void>(
       context,
       builder: (_) => const Div(key: ValueKey('edit'), child: 'Edit'),
     );
@@ -65,9 +65,9 @@ void main() {
     final editor = tester.element(find.byKey(const ValueKey('edit')));
     expect(Div.of(editor).isDark, isTrue);
     expect(tester.getTopLeft(detail).dx, closeTo(32, .01));
-    CupertinoSheet.pop(editor);
+    IosSheet.pop(editor);
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(CupertinoNavigationBarBackButton));
+    await tester.tap(find.byType(IosNavigationBarBackButton));
     await tester.pumpAndSettle();
     expect(home, findsOneWidget);
   });
@@ -75,10 +75,10 @@ void main() {
   for (final direction in TextDirection.values) {
     testWidgets('$direction 侧滑只从起始边缘触发，取消复位，完成后返回上一页', (tester) async {
       final nav = GlobalKey<NavigatorState>();
-      Components.instance = const CupertinoComponents(version: .ios18);
+      Components.instance = const IosComponents(version: .ios18);
       await tester.pumpWidget(
         App(
-          child: CupertinoApp(
+          child: IosApp(
             home: first,
             navigatorKey: nav,
             builder: (context, child) => Directionality(textDirection: direction, child: child!),
@@ -86,7 +86,7 @@ void main() {
         ),
       );
       final state = nav.currentState!;
-      final result = state.push(CupertinoPageRoute<int>(builder: (_) => second, title: 'Details'));
+      final result = state.push(IosPageRoute<int>(builder: (_) => second, title: 'Details'));
       await tester.pumpAndSettle();
       expect(find.byWidgetPredicate((w) => w is Div && w.child == 'Details'), findsWidgets);
       final sign = direction == .ltr ? 1.0 : -1.0;
@@ -115,12 +115,12 @@ void main() {
   }
 
   testWidgets('返回拦截与全屏表单禁用侧滑，后者由下而上且显示关闭图标', (tester) async {
-    Components.instance = const CupertinoComponents(version: .ios18);
-    await tester.pumpWidget(App(child: const CupertinoApp(home: first)));
+    Components.instance = const IosComponents(version: .ios18);
+    await tester.pumpWidget(App(child: const IosApp(home: first)));
     final nav = Navigator.of(tester.element(home));
     for (final dialog in [true, false]) {
       nav.push(
-        CupertinoPageRoute<void>(
+        IosPageRoute<void>(
           builder: (_) => PopScope<void>(canPop: dialog, child: second),
           fullscreenDialog: dialog,
         ),
@@ -132,7 +132,7 @@ void main() {
         expect(tester.getTopLeft(detail).dy, greaterThan(44));
       }
       await tester.pumpAndSettle();
-      final button = tester.widget<CupertinoNavigationBarBackButton>(find.byType(CupertinoNavigationBarBackButton));
+      final button = tester.widget<IosNavigationBarBackButton>(find.byType(IosNavigationBarBackButton));
       expect(button.close, dialog);
       await tester.dragFrom(const .new(5, 160), const .new(650, 0));
       await tester.pumpAndSettle();
@@ -144,12 +144,12 @@ void main() {
 
   testWidgets('声明式页面替换同键正文，不丢失路由', (tester) async {
     Widget app(String label) {
-      Components.instance = const CupertinoComponents(version: .ios18);
+      Components.instance = const IosComponents(version: .ios18);
       return App(
-        child: CupertinoApp(
+        child: IosApp(
           home: Navigator(
             pages: [
-              CupertinoPage<void>(
+              IosPage<void>(
                 key: const ValueKey('ticket'),
                 child: Div(key: ValueKey(label), child: label),
               ),

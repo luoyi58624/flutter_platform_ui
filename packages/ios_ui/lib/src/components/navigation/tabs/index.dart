@@ -13,9 +13,9 @@ part 'ios26.dart';
 ///
 /// 所有标题能排下时可以按住滑选，只有松手才切换正文。宽度不够时把横向手势交还给
 /// 可滚动的标题栏，避免为了查看屏外标题而意外切页。
-class CupertinoTabs<T extends Object> extends StatelessWidget {
+class IosTabs<T extends Object> extends StatelessWidget {
   /// 每个 [TabItem] 通过唯一业务值关联标题与内容。未指定选项时显示首个可用项。
-  const CupertinoTabs({
+  const IosTabs({
     super.key,
     required this.tabs,
     this.value,

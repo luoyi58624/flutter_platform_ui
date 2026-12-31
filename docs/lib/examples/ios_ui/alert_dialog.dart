@@ -12,7 +12,7 @@ Widget iosAlertDialog() =>
     const IosStartExample(version: .ios26, child: _ConfirmRemoval());
 
 void main() {
-  Components.instance = const CupertinoComponents(version: .ios26);
+  Components.instance = const IosComponents(version: .ios26);
   runApp(App(child: iosAlertDialog()));
 }
 
@@ -24,7 +24,7 @@ class _ConfirmRemoval extends HookWidget {
     // #region usage
     final removed = useState(false);
     Future<void> remove() async {
-      final confirmed = await CupertinoAlertDialog.show(
+      final confirmed = await IosAlertDialog.show(
         context,
         title: 'Remove ticket?',
         content: 'You can restore this ticket later.',

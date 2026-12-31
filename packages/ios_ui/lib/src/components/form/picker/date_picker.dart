@@ -1,7 +1,7 @@
 part of 'index.dart';
 
 /// 日期滚轮的布局和提交粒度。
-enum CupertinoDatePickerMode {
+enum IosDatePickerMode {
   /// 年、月、日，提交本地零点。
   date,
 
@@ -16,9 +16,9 @@ enum CupertinoDatePickerMode {
 }
 
 /// 内嵌日期与时间选择器。默认保持原有的年月日布局，不受设备时区转换影响。
-class CupertinoDatePicker extends ModelValue<DateTime> {
+class IosDatePicker extends ModelValue<DateTime> {
   /// 不传初值时显示今天。外部值超出范围时仅调整显示，不在构建阶段回写。
-  CupertinoDatePicker({
+  IosDatePicker({
     super.key,
     super.value,
     super.modelValue,
@@ -44,7 +44,7 @@ class CupertinoDatePicker extends ModelValue<DateTime> {
   }
 
   /// 只在时间模式下按步长向区间内部对齐，避免显示一个实际上不能提交的时刻。
-  static DateTime _bound(DateTime date, CupertinoDatePickerMode mode, int interval, bool lower) {
+  static DateTime _bound(DateTime date, IosDatePickerMode mode, int interval, bool lower) {
     _Clock.validate(interval, 1);
     if (mode == .date || mode == .monthYear) return DatePicker.day(date);
     final minute = date.minute ~/ interval * interval;
@@ -59,7 +59,7 @@ class CupertinoDatePicker extends ModelValue<DateTime> {
   final DateTime minimumDate, maximumDate;
 
   /// 选择日期、时间、日期时间或年月。
-  final CupertinoDatePickerMode mode;
+  final IosDatePickerMode mode;
 
   /// 分钟步长，须整除 60。
   final int minuteInterval;
@@ -68,7 +68,7 @@ class CupertinoDatePicker extends ModelValue<DateTime> {
   final bool use24hFormat;
 
   /// 时间列的本地化名称。
-  final CupertinoTimePickerLabels timeLabels;
+  final IosTimePickerLabels timeLabels;
 
   /// 日期时间模式下的日期显示文本，默认按 MM-DD 展示。
   final String Function(DateTime date)? dateLabelBuilder;
@@ -92,11 +92,11 @@ class CupertinoDatePicker extends ModelValue<DateTime> {
   final Style? style;
 
   @override
-  State<CupertinoDatePicker> createState() => _DatePickerState();
+  State<IosDatePicker> createState() => _DatePickerState();
 }
 
-class _DatePickerState extends State<CupertinoDatePicker>
-    with ModelValueMixin<CupertinoDatePicker, DateTime>, FormModelValueMixin<CupertinoDatePicker, DateTime> {
+class _DatePickerState extends State<IosDatePicker>
+    with ModelValueMixin<IosDatePicker, DateTime>, FormModelValueMixin<IosDatePicker, DateTime> {
   @override
   DateTime get defaultValue => .now();
 

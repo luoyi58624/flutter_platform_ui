@@ -7,8 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ios_ui/ios_ui.dart';
 
 void main() {
-  Widget host(Widget child, {CupertinoVersion version = .ios26}) {
-    Components.instance = CupertinoComponents(version: version);
+  Widget host(Widget child, {IosVersion version = .ios26}) {
+    Components.instance = IosComponents(version: version);
     return App(
       child: WidgetsApp(
         color: const .new(0xffffffff),
@@ -26,7 +26,7 @@ void main() {
     await tester.pumpWidget(host(const Div(child: '首页')));
     final pending = Completer<bool>();
     var calls = 0;
-    final result = CupertinoAlertDialog.show(
+    final result = IosAlertDialog.show(
       tester.element(label('首页')),
       title: '移除？',
       content: '清单将移至回收站。',
@@ -37,19 +37,19 @@ void main() {
     final position = tester.getCenter(label('确定'));
     await tester.tapAt(position);
     await tester.pump();
-    expect(find.byType(CupertinoActivityIndicator), findsOneWidget);
+    expect(find.byType(IosActivityIndicator), findsOneWidget);
     await tester.tapAt(position);
     await tester.tap(label('取消'), warnIfMissed: false);
     await tester.binding.handlePopRoute();
     await tester.pump();
     expect(calls, 1);
-    expect(find.byType(CupertinoAlertDialog), findsOneWidget);
+    expect(find.byType(IosAlertDialog), findsOneWidget);
     pending.complete(false);
     await tester.pumpAndSettle();
     expect(label('确定'), findsOneWidget);
     await tester.tap(label('确定'));
     await tester.pumpAndSettle();
-    expect(find.byType(CupertinoAlertDialog), findsNothing);
+    expect(find.byType(IosAlertDialog), findsNothing);
     expect(await result, isTrue);
     expect(calls, 2);
   });
@@ -57,7 +57,7 @@ void main() {
   testWidgets('确认按钮上按住滑回取消，松手只执行取消一次', (tester) async {
     await tester.pumpWidget(host(const Div(child: '首页')));
     var cancelled = 0;
-    final result = CupertinoAlertDialog.show(
+    final result = IosAlertDialog.show(
       tester.element(label('首页')),
       title: '保存更改？',
       onConfirm: () => fail('滑回取消后不能确认'),
@@ -81,7 +81,7 @@ void main() {
   testWidgets('经典确认框取消或点击遮罩都返回 false，未执行危险操作', (tester) async {
     await tester.pumpWidget(host(const Div(child: '首页'), version: .ios18));
     for (final barrier in [true, false]) {
-      final result = CupertinoAlertDialog.show(
+      final result = IosAlertDialog.show(
         tester.element(label('首页')),
         title: '删除？',
         dismissible: true,
@@ -90,7 +90,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tapAt(barrier ? const .new(6, 6) : tester.getCenter(label('取消')));
       await tester.pumpAndSettle();
-      expect(find.byType(CupertinoAlertDialog), findsNothing);
+      expect(find.byType(IosAlertDialog), findsNothing);
       expect(await result, isFalse);
     }
   });
@@ -100,7 +100,7 @@ void main() {
     final key = GlobalKey<PopupState>();
     await tester.pumpWidget(
       host(
-        CupertinoContextMenu(
+        IosContextMenu(
           popupKey: key,
           onOpenChanged: (open) => events.add(open ? '打开' : '关闭'),
           actions: [
@@ -141,19 +141,19 @@ void main() {
       host(
         SizedBox(
           width: 232,
-          child: CupertinoListSection.insetGrouped(
+          child: IosListSection.insetGrouped(
             children: [
-              CupertinoListTile(
+              IosListTile(
                 title: '声音',
                 additionalInfo: info,
-                trailing: CupertinoSwitch(modelValue: sound),
+                trailing: IosSwitch(modelValue: sound),
               ),
             ],
           ),
         ),
       ),
     );
-    final toggle = find.byType(CupertinoSwitch);
+    final toggle = find.byType(IosSwitch);
     expect(tester.takeException(), isNull);
     expect(tester.getSize(toggle).width, 64);
     expect(tester.getRect(label(info)).right, lessThanOrEqualTo(tester.getRect(toggle).left));
@@ -168,30 +168,30 @@ void main() {
     var taps = 0;
     Widget list({bool disabled = false}) => SizedBox(
       width: 240,
-      child: CupertinoListSection.insetGrouped(
+      child: IosListSection.insetGrouped(
         header: '设置',
         footer: '本机生效',
         children: [
-          CupertinoListTile(
+          IosListTile(
             title: '声音',
             subtitle: '提示音',
             onTap: (_) => taps++,
             disabled: disabled,
-            trailing: CupertinoSwitch(modelValue: sound),
+            trailing: IosSwitch(modelValue: sound),
           ),
-          const CupertinoListTile(title: '时区', additionalInfo: '上海'),
+          const IosListTile(title: '时区', additionalInfo: '上海'),
         ],
       ),
     );
     await tester.pumpWidget(host(list()));
-    await tester.tap(find.byType(CupertinoSwitch));
+    await tester.tap(find.byType(IosSwitch));
     await tester.pumpAndSettle();
     expect(sound.value, isTrue);
     expect(taps, 0);
     await tester.tap(label('声音'));
     expect(taps, 1);
     await tester.pumpWidget(host(list(disabled: true), version: .ios18));
-    await tester.tap(find.byType(CupertinoSwitch), warnIfMissed: false);
+    await tester.tap(find.byType(IosSwitch), warnIfMissed: false);
     await tester.tap(label('声音'), warnIfMissed: false);
     await tester.pumpAndSettle();
     expect(sound.value, isTrue);

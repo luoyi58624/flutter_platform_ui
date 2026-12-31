@@ -5,9 +5,9 @@ import 'package:core_widgets/flutter_widgets.dart';
 import '../../skin/index.dart';
 
 /// 任务进度。条形按阅读方向填充，环形按顺时针填充；传 null 表示没有可用的完成量。
-class CupertinoProgressView extends StatelessWidget {
+class IosProgressView extends StatelessWidget {
   /// 条形进度。默认总量为 1，也可直接传入字节数、文件数等业务单位。
-  const CupertinoProgressView({
+  const IosProgressView({
     super.key,
     this.value,
     this.total = 1,
@@ -24,7 +24,7 @@ class CupertinoProgressView extends StatelessWidget {
        assert(thickness == null || thickness > 0 && thickness < double.infinity);
 
   /// 环形进度。中心可以放图标、百分比或暂停/继续按钮。
-  const CupertinoProgressView.circular({
+  const IosProgressView.circular({
     super.key,
     this.value,
     this.total = 1,

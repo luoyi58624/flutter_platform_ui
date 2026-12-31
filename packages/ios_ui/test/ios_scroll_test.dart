@@ -1,26 +1,27 @@
 import 'dart:async';
 
-import 'package:core_widgets/cores.dart' show Div, IosScrollbar, IosRefresher, Scroll, ScrollState;
+import 'package:core_widgets/cores.dart' show Div, IosRefresher, Scroll, ScrollState;
+import 'package:core_widgets/cores.dart' as core show IosScrollbar;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ios_ui/ios_ui.dart';
 
 void main() {
   Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
-  Widget app(Widget child, {CupertinoVersion version = .ios26}) {
-    Components.instance = CupertinoComponents(version: version);
+  Widget app(Widget child, {IosVersion version = .ios26}) {
+    Components.instance = IosComponents(version: version);
     return App(
-      child: CupertinoApp(home: CupertinoPageScaffold(child: child)),
+      child: IosApp(home: IosPageScaffold(child: child)),
     );
   }
 
-  for (final version in CupertinoVersion.values) {
+  for (final version in IosVersion.values) {
     testWidgets('$version 大标题随 Scroll 折叠，刷新期间保留原来的滚动区', (tester) async {
       final key = GlobalKey<ScrollState>();
       var calls = 0;
       await tester.pumpWidget(
         app(
-          CupertinoScrollView(
+          IosScrollView(
             largeTitle: 'Inbox',
             scrollKey: key,
             onRefresh: () async {
@@ -33,7 +34,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       final scroll = key.currentState!;
-      expect(tester.widget<Scroll>(find.byKey(key)).scrollbar, isA<IosScrollbar>());
+      expect(tester.widget<Scroll>(find.byKey(key)).scrollbar, isA<core.IosScrollbar>());
       expect(scroll.widget.refresher, isA<IosRefresher>());
       expect(tester.getTopLeft(label('Inbox').first).dy, greaterThanOrEqualTo(44));
       scroll.jumpTo(140);
@@ -53,10 +54,10 @@ void main() {
     addTearDown(controller.dispose);
     await tester.pumpWidget(
       app(
-        CupertinoScrollbar(
+        IosScrollbar(
           thumbVisibility: true,
           controller: controller,
-          child: CupertinoSliverScrollView(
+          child: IosSliverScrollView(
             controller: controller,
             showScrollbar: false,
             navigationBar: const .new(largeTitle: 'Cities', middle: 'Places'),
@@ -66,7 +67,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.byType(CupertinoScrollbar), findsOneWidget);
+    expect(find.byType(IosScrollbar), findsOneWidget);
     expect(label('Cities'), findsWidgets);
     expect(label('Places'), findsNothing);
     controller.jumpTo(140);
@@ -85,7 +86,7 @@ void main() {
     final controller = ScrollController();
     addTearDown(controller.dispose);
     Widget view(bool show) => app(
-      CupertinoSliverScrollView(
+      IosSliverScrollView(
         controller: controller,
         showScrollbar: show,
         slivers: const [SliverToBoxAdapter(child: SizedBox(height: 1800))],
@@ -107,7 +108,7 @@ void main() {
     for (final show in [false, true]) {
       await tester.pumpWidget(view(show));
       await tester.pumpAndSettle();
-      expect(find.byType(CupertinoScrollbar), show ? findsOneWidget : findsNothing);
+      expect(find.byType(IosScrollbar), show ? findsOneWidget : findsNothing);
       expect(controller.offset, closeTo(offset, .01));
     }
   });
@@ -123,7 +124,7 @@ void main() {
         app(
           PrimaryScrollController(
             controller: primary,
-            child: CupertinoSliverScrollView(
+            child: IosSliverScrollView(
               primary: usePrimary,
               controller: usePrimary ? null : external,
               refreshControl: .new(
@@ -138,7 +139,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final slider = tester.widget<CupertinoScrollbar>(find.byType(CupertinoScrollbar));
+      final slider = tester.widget<IosScrollbar>(find.byType(IosScrollbar));
       expect(slider.controller, same(usePrimary ? primary : external));
       expect(slider.controller!.position.maxScrollExtent, 0);
       expect((usePrimary ? external : primary).hasClients, isFalse);
@@ -155,7 +156,7 @@ void main() {
     final pending = Completer<void>();
     await tester.pumpWidget(
       app(
-        CupertinoSliverScrollView(
+        IosSliverScrollView(
           refreshControl: .new(
             refreshTriggerPullDistance: 75,
             onRefresh: () {
@@ -177,10 +178,7 @@ void main() {
     await gesture.moveBy(const .new(0, 32));
     await tester.pump();
     expect(calls, 0);
-    expect(
-      tester.widget<CupertinoActivityIndicator>(find.byType(CupertinoActivityIndicator)).progress,
-      inExclusiveRange(0, 1),
-    );
+    expect(tester.widget<IosActivityIndicator>(find.byType(IosActivityIndicator)).progress, inExclusiveRange(0, 1));
     await gesture.moveBy(const .new(0, 240));
     await tester.pump();
     await tester.pump();

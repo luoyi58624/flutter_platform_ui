@@ -19,9 +19,9 @@ extension on ControlSkin {
 /// 设置列表的一组行，支持标题、说明和随阅读方向缩进的分隔线。
 ///
 /// 不创建滚动视口。多组内容可放在同一个 Scroll 中。
-class CupertinoListSection extends StatelessWidget {
+class IosListSection extends StatelessWidget {
   /// 铺满可用宽度的平面列表。
-  const CupertinoListSection({
+  const IosListSection({
     super.key,
     required this.children,
     this.header,
@@ -32,7 +32,7 @@ class CupertinoListSection extends StatelessWidget {
        assert(dividerInset >= 0);
 
   /// 带圆角和水平留白的设置分组。
-  const CupertinoListSection.insetGrouped({
+  const IosListSection.insetGrouped({
     super.key,
     required this.children,
     this.header,
@@ -44,7 +44,7 @@ class CupertinoListSection extends StatelessWidget {
 
   final bool _inset;
 
-  /// 按顺序排列的设置行。可传入 [CupertinoListTile] 或自定义组件。
+  /// 按顺序排列的设置行。可传入 [IosListTile] 或自定义组件。
   final List<Widget> children;
 
   /// 组标题和下方说明，可使用文字或组件。
@@ -91,7 +91,7 @@ class CupertinoListSection extends StatelessWidget {
               clipBehavior: .antiAlias,
             ).merge(style),
             child: ListGroup(
-              divider: CupertinoDivider(indent: dividerInset),
+              divider: IosDivider(indent: dividerInset),
               children: children,
             ),
           ),
@@ -107,9 +107,9 @@ class CupertinoListSection extends StatelessWidget {
 }
 
 /// 设置行。整行操作与行内开关、按钮互相独立，不重复触发。
-class CupertinoListTile extends StatelessWidget {
+class IosListTile extends StatelessWidget {
   /// 有 onTap 且没有 trailing 时自动显示箭头，可通过 showChevron 关闭。
-  const CupertinoListTile({
+  const IosListTile({
     super.key,
     required this.title,
     this.subtitle,
@@ -133,7 +133,7 @@ class CupertinoListTile extends StatelessWidget {
   /// 结束侧的辅助信息，例如当前选择的名称。
   final Object? additionalInfo;
 
-  /// 末尾操作，可直接放入 CupertinoSwitch。
+  /// 末尾操作，可直接放入 IosSwitch。
   final Object? trailing;
 
   /// 点击、键盘或读屏激活整行时回调。
@@ -157,7 +157,7 @@ class CupertinoListTile extends StatelessWidget {
     final vars = Div.of(context);
     final ink = vars.textColor;
     final detail = ink.withValues(alpha: MediaQuery.highContrastOf(context) ? .85 : .58);
-    final end = trailing ?? (showChevron && onTap != null ? const CupertinoListTileChevron() : null);
+    final end = trailing ?? (showChevron && onTap != null ? const IosListTileChevron() : null);
     return ListTile(
       disabled: disabled,
       selected: selected,
@@ -204,9 +204,9 @@ class CupertinoListTile extends StatelessWidget {
 }
 
 /// 列表末端的导航指示。默认按文字方向指向下一页，不单独响应点击。
-class CupertinoListTileChevron extends StatelessWidget {
+class IosListTileChevron extends StatelessWidget {
   /// 默认使用 20 点的方形图标槽。
-  const CupertinoListTileChevron({super.key, this.size = 20, this.color}) : assert(size >= 0);
+  const IosListTileChevron({super.key, this.size = 20, this.color}) : assert(size >= 0);
 
   /// 正方形边长。
   final double size;

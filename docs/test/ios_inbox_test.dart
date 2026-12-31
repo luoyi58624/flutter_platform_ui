@@ -7,10 +7,7 @@ import 'ios_preview.dart';
 void main() {
   testWidgets('窄屏收件箱支持全滑归档、撤销和整组折叠', (tester) async {
     await tester.preview(iosSwipeActions(), height: 482);
-    await tester.drag(
-      find.byType(CupertinoSwipeActions).first,
-      const .new(-189, 0),
-    );
+    await tester.drag(find.byType(IosSwipeActions).first, const .new(-189, 0));
     await tester.pumpAndSettle();
     expect(tester.label('Nora'), findsNothing);
     await tester.tapLabel('Undo');

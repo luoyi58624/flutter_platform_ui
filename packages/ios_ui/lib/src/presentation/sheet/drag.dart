@@ -5,7 +5,7 @@ part of 'index.dart';
 class _SheetDrag extends NestedScrollParent {
   _SheetDrag(this.route);
 
-  final CupertinoSheetRoute<dynamic> route;
+  final IosSheetRoute<dynamic> route;
   double height = 0;
   double _direction = 1;
   bool _active = false;
@@ -36,8 +36,8 @@ class _SheetDrag extends NestedScrollParent {
   double _move(double delta) {
     if (_closing || !route.isCurrent || route.animation?.isCompleted != true || height <= 0) return 0;
     final before = route._extent.value;
-    final lower = route.barrierDismissible ? 0.0 : (route.detents.contains(CupertinoSheetDetent.medium) ? .5 : 1.0);
-    final after = (before - delta / height).clamp(lower, route.detents.contains(CupertinoSheetDetent.large) ? 1.0 : .5);
+    final lower = route.barrierDismissible ? 0.0 : (route.detents.contains(IosSheetDetent.medium) ? .5 : 1.0);
+    final after = (before - delta / height).clamp(lower, route.detents.contains(IosSheetDetent.large) ? 1.0 : .5);
     if (before == after) return 0;
     _active = true;
     route._extent.value = after;
@@ -49,12 +49,12 @@ class _SheetDrag extends NestedScrollParent {
     if (!_active || !route.isCurrent) return;
     _active = false;
     final predicted = route._extent.value - velocity.clamp(-2200, 2200) * .16 / math.max(height, 1.0);
-    final medium = route.detents.contains(CupertinoSheetDetent.medium);
+    final medium = route.detents.contains(IosSheetDetent.medium);
     if (route.barrierDismissible && predicted < (medium ? .25 : .5)) {
       _dismiss();
       return;
     }
-    route.snapTo(medium && (predicted < .75 || !route.detents.contains(CupertinoSheetDetent.large)) ? .medium : .large);
+    route.snapTo(medium && (predicted < .75 || !route.detents.contains(IosSheetDetent.large)) ? .medium : .large);
   }
 
   Future<void> _dismiss() async {

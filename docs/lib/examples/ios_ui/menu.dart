@@ -7,10 +7,10 @@ import 'package:ios_ui/ios_ui.dart';
 
 /// Pin a menu to a button and present filters in a separate popover.
 @Preview(name: 'Library menus', group: 'iOS', size: .new(402, 472))
-Widget iosMenu() => const CupertinoApp(initialRoute: '/', home: _Library());
+Widget iosMenu() => const IosApp(initialRoute: '/', home: _Library());
 
 void main() {
-  Components.instance = const CupertinoComponents(version: .ios26);
+  Components.instance = const IosComponents(version: .ios26);
   runApp(App(child: iosMenu()));
 }
 
@@ -28,7 +28,7 @@ class _Library extends HookWidget {
         .where((name) => !onlyFavorites.value || library[name]!)
         .toList();
     if (sort.value == 'Name') visible.sort();
-    final menu = CupertinoMenuButton(
+    final menu = IosMenuButton(
       items: [
         const .group('Sort by'),
         for (final order in ['Recent', 'Name'])
@@ -49,7 +49,7 @@ class _Library extends HookWidget {
       ],
       child: 'Sort',
     );
-    final filter = CupertinoPopover(
+    final filter = IosPopover(
       width: 240,
       popupKey: popup,
       triggers: const {},
@@ -73,7 +73,7 @@ class _Library extends HookWidget {
             ),
         ],
       ),
-      child: CupertinoTooltip(
+      child: IosTooltip(
         message: 'Choose visible albums',
         child: Button(
           onTap: (_) => popup.currentState?.toggle(),
@@ -83,10 +83,8 @@ class _Library extends HookWidget {
     );
     // #endregion usage
 
-    return CupertinoPageScaffold(
-      backgroundColor: CupertinoColors.secondarySystemBackground.resolveFrom(
-        context,
-      ),
+    return IosPageScaffold(
+      backgroundColor: IosColors.secondarySystemBackground.resolveFrom(context),
       child: Scroll(
         padding: const .symmetric(vertical: 20),
         spacing: 16,
@@ -107,11 +105,11 @@ class _Library extends HookWidget {
               children: [menu, filter],
             ),
           ),
-          CupertinoListSection.insetGrouped(
+          IosListSection.insetGrouped(
             header: '${sort.value} · ${visible.length}',
             children: [
               for (final name in visible)
-                CupertinoListTile(
+                IosListTile(
                   title: name,
                   leading: Div(
                     style: .new(
@@ -126,7 +124,7 @@ class _Library extends HookWidget {
                     ),
                   ),
                   trailing: library[name]!
-                      ? const CupertinoBadge.dot(semanticLabel: 'Favorite')
+                      ? const IosBadge.dot(semanticLabel: 'Favorite')
                       : null,
                 ),
             ],

@@ -15,9 +15,9 @@ part 'ios26.dart';
 typedef _StepperSkin = ({Style rail, Style pressed});
 
 /// 成对的减、加按钮。轻点或用键盘单步调整，长按连发，可在两侧之间滑动。
-class CupertinoStepper extends ModelValue<double> {
+class IosStepper extends ModelValue<double> {
   /// value 或 modelValue 为空时读取所在表单，否则从 min 起步。
-  const CupertinoStepper({
+  const IosStepper({
     super.key,
     super.value,
     super.modelValue,
@@ -46,11 +46,11 @@ class CupertinoStepper extends ModelValue<double> {
   final String decreaseLabel, increaseLabel;
 
   @override
-  State<CupertinoStepper> createState() => _StepperState();
+  State<IosStepper> createState() => _StepperState();
 }
 
-class _StepperState extends State<CupertinoStepper>
-    with ModelValueMixin<CupertinoStepper, double>, FormModelValueMixin<CupertinoStepper, double>, GlassSurface {
+class _StepperState extends State<IosStepper>
+    with ModelValueMixin<IosStepper, double>, FormModelValueMixin<IosStepper, double>, GlassSurface {
   Timer? _repeat;
   int _side = 0;
   bool _repeated = false;
@@ -116,7 +116,7 @@ class _StepperState extends State<CupertinoStepper>
   }
 
   @override
-  void didUpdateWidget(CupertinoStepper oldWidget) {
+  void didUpdateWidget(IosStepper oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.disabled || !widget.autorepeat || widget.modelValue != oldWidget.modelValue) _stop();
   }

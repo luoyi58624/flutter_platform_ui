@@ -26,9 +26,9 @@ extension on ControlSkin {
 /// 对话框、自定义暂显区域和模态弹出层共用的圆角背景。
 ///
 /// 内容始终裁剪到轮廓内。关闭 [isSurfacePainted] 后只保留圆角裁剪。
-class CupertinoPopupSurface extends StatelessWidget {
+class IosPopupSurface extends StatelessWidget {
   /// 传入 [style] 覆盖默认的背景、边缘和阴影。
-  const CupertinoPopupSurface({super.key, required this.child, this.isSurfacePainted = true, this.style});
+  const IosPopupSurface({super.key, required this.child, this.isSurfacePainted = true, this.style});
 
   /// 面板内容。
   final Widget child;
@@ -63,10 +63,10 @@ class CupertinoPopupSurface extends StatelessWidget {
   }
 }
 
-/// 锚定到指定组件的小面板。适合颜色、筛选或局部表单；菜单命令建议使用 CupertinoMenuButton。
-class CupertinoPopover extends StatelessWidget {
+/// 锚定到指定组件的小面板。适合颜色、筛选或局部表单；菜单命令建议使用 IosMenuButton。
+class IosPopover extends StatelessWidget {
   /// [builder] 第二个参数只关闭当前面板，不弹出所在页面。
-  const CupertinoPopover({
+  const IosPopover({
     super.key,
     required this.child,
     required this.builder,
@@ -126,7 +126,7 @@ class CupertinoPopover extends StatelessWidget {
 
   /// 带箭头时由同一路径填充面板与箭头，避免接缝处叠出两层半透明色。
   Widget _surface(BuildContext context, Widget child) {
-    if (!arrow) return CupertinoPopupSurface(child: child);
+    if (!arrow) return IosPopupSurface(child: child);
     final skin = ControlSkin.of(context);
     final dark = Div.of(context).isDark;
     final high = MediaQuery.highContrastOf(context);
@@ -138,7 +138,7 @@ class CupertinoPopover extends StatelessWidget {
       size: 9,
       inset: 30,
       shadows: const [.new(color: .new(0x3200001a), blurRadius: 24, offset: .new(0, 6))],
-      child: CupertinoPopupSurface(
+      child: IosPopupSurface(
         isSurfacePainted: false,
         style: .new(borderRadius: radius),
         child: child,
@@ -148,9 +148,9 @@ class CupertinoPopover extends StatelessWidget {
 }
 
 /// 短提示。默认长按或悬停显示，字符串同时提供读屏提示。
-class CupertinoTooltip extends StatelessWidget {
+class IosTooltip extends StatelessWidget {
   /// [triggers] 设为空时，仅通过 [popupKey] 控制。
-  const CupertinoTooltip({
+  const IosTooltip({
     super.key,
     required this.message,
     required this.child,

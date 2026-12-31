@@ -8,14 +8,14 @@ import 'package:core_widgets/style.dart' show Style;
 import '../../../app/index.dart';
 import '../../navigation/navigation_bar/index.dart';
 import '../../skin/index.dart';
-import '../scrollbar/index.dart';
+import '../scrollbar/index.dart' as ios;
 import '../sliver_refresh/index.dart';
 
 /// 为 core_widgets 的 Scroll 组合可折叠大标题、边缘回弹、iOS 滚动条和下拉刷新。
-/// 建议作为 CupertinoPageScaffold 的正文使用，不必再指定外部导航栏。
-class CupertinoScrollView extends StatelessWidget {
+/// 建议作为 IosPageScaffold 的正文使用，不必再指定外部导航栏。
+class IosScrollView extends StatelessWidget {
   /// [children] 可以混用普通组件和 VirtualList。只在提供 largeTitle 时安装顶栏。
-  const CupertinoScrollView({
+  const IosScrollView({
     super.key,
     required this.children,
     this.scrollKey,
@@ -69,7 +69,7 @@ class CupertinoScrollView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    CupertinoComponents.of(context);
+    IosComponents.of(context);
     final title = largeTitle;
     final extent = _LargeTitle.extentOf(context);
     return Scroll(
@@ -89,7 +89,7 @@ class CupertinoScrollView extends StatelessWidget {
               final scroll = Scroll.of(context);
               return Column(
                 children: [
-                  CupertinoNavigationBar(
+                  IosNavigationBar(
                     ignoreStatusBar: true,
                     automaticallyImplyLeading: automaticallyImplyLeading,
                     leading: leading,
@@ -111,10 +111,10 @@ class CupertinoScrollView extends StatelessWidget {
 /// 正向的竖直 Sliver 视口，支持短列表回弹、下拉刷新和可拖动的 iOS 滚动条。
 ///
 /// 刷新控件始终位于吸顶栏之前，二者与正文共享同一个滚动位置。普通盒子请放入
-/// [SliverToBoxAdapter]；如需与 Sheet 接力或混排 core_widgets 虚拟列表，请用 [CupertinoScrollView]。
-class CupertinoSliverScrollView extends ScrollView {
+/// [SliverToBoxAdapter]；如需与 Sheet 接力或混排 core_widgets 虚拟列表，请用 [IosScrollView]。
+class IosSliverScrollView extends ScrollView {
   /// 可传入外部 [controller]，或按 [primary] 规则继承宿主的滚动控制器。
-  const CupertinoSliverScrollView({
+  const IosSliverScrollView({
     super.key,
     required this.slivers,
     this.refreshControl,
@@ -136,10 +136,10 @@ class CupertinoSliverScrollView extends ScrollView {
   final List<Widget> slivers;
 
   /// 在内容不足一屏时也能通过下拉启动。
-  final CupertinoSliverRefreshControl? refreshControl;
+  final IosSliverRefreshControl? refreshControl;
 
   /// 可选的折叠大标题和吸顶栏。
-  final CupertinoSliverNavigationBar? navigationBar;
+  final IosSliverNavigationBar? navigationBar;
 
   /// 默认在滚动时短暂显示。使用自定义外层滚动条时请关闭。
   final bool showScrollbar;
@@ -149,7 +149,7 @@ class CupertinoSliverScrollView extends ScrollView {
 }
 
 /// 从 Scrollable 取得实际生效的控制器，避免主控制器、私有回退控制器和滑块各自定位。
-class _SliverScrollBehavior extends CupertinoScrollBehavior {
+class _SliverScrollBehavior extends IosScrollBehavior {
   const _SliverScrollBehavior(this.visible);
   final bool visible;
 
@@ -160,13 +160,13 @@ class _SliverScrollBehavior extends CupertinoScrollBehavior {
 
   @override
   Widget buildScrollbar(BuildContext context, Widget child, ScrollableDetails details) =>
-      visible ? CupertinoScrollbar(controller: details.controller, child: child) : child;
+      visible ? ios.IosScrollbar(controller: details.controller, child: child) : child;
 }
 
-/// [CupertinoSliverScrollView] 等 Sliver 视口用的吸顶导航栏。标题移出视口时，居中标题逐渐显现。
-class CupertinoSliverNavigationBar extends StatelessWidget {
+/// [IosSliverScrollView] 等 Sliver 视口用的吸顶导航栏。标题移出视口时，居中标题逐渐显现。
+class IosSliverNavigationBar extends StatelessWidget {
   /// 把它放在 slivers 中。已有 SafeArea 时传入 ignoreStatusBar。
-  const CupertinoSliverNavigationBar({
+  const IosSliverNavigationBar({
     super.key,
     required this.largeTitle,
     this.middle,
@@ -204,7 +204,7 @@ class CupertinoSliverNavigationBar extends StatelessWidget {
 
 class _PinnedHeader extends SliverPersistentHeaderDelegate {
   _PinnedHeader(this.config, this.minExtent, this.extra);
-  final CupertinoSliverNavigationBar config;
+  final IosSliverNavigationBar config;
   final double extra;
 
   @override
@@ -238,7 +238,7 @@ class _PinnedHeader extends SliverPersistentHeaderDelegate {
             right: 0,
             top: 0,
             height: minExtent,
-            child: CupertinoNavigationBar(
+            child: IosNavigationBar(
               automaticallyImplyLeading: config.automaticallyImplyLeading,
               ignoreStatusBar: config.ignoreStatusBar,
               leading: config.leading,
@@ -273,7 +273,7 @@ class _LargeTitle extends StatelessWidget {
       fontWeight: .w700,
       maxLines: 1,
       textOverflow: .ellipsis,
-    ).merge(CupertinoTheme.of(context).textTheme.navLargeTitleTextStyle),
+    ).merge(IosTheme.of(context).textTheme.navLargeTitleTextStyle),
     semantics: const .new(properties: .new(header: true)),
     child: title,
   );

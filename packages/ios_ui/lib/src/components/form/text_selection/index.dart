@@ -11,22 +11,19 @@ part 'ios18.dart';
 part 'ios26.dart';
 
 /// 追加当前选区的编辑命令。异步操作返回后可检查 selection.isActive 再更新界面。
-typedef CupertinoSelectionActionsBuilder = Iterable<CupertinoMenuItem> Function(
-  BuildContext context,
-  SelectionMenuState selection,
-);
+typedef IosSelectionActionsBuilder = Iterable<IosMenuItem> Function(BuildContext context, SelectionMenuState selection);
 
 /// 可编辑文本和可选正文共用的触摸反馈。长按使用浮动选区栏，鼠标右键使用带快捷键的纵向菜单。
 /// 剪切、复制、粘贴与全选沿用宿主的权限、命令有效期和本地化。
-class CupertinoSelectionStyle extends SelectionStyle {
+class IosSelectionStyle extends SelectionStyle {
   /// 只切换当前子树的反馈方式，不改变设备平台或输入方式。
-  const CupertinoSelectionStyle({this.additionalActions}) : super(feedbackPlatform: .iOS);
+  const IosSelectionStyle({this.additionalActions}) : super(feedbackPlatform: .iOS);
 
   /// 在两类菜单后追加单层命令。可根据 selection.canReplace 和 selection.selectedText 决定可用操作。
-  final CupertinoSelectionActionsBuilder? additionalActions;
+  final IosSelectionActionsBuilder? additionalActions;
 
   @override
-  SelectionMagnifierBuilder get magnifierBuilder => CupertinoMagnifier._forSelection;
+  SelectionMagnifierBuilder get magnifierBuilder => IosMagnifier._forSelection;
 
   @override
   SelectionMenuBuilder get floatingToolbarBuilder => _buildMenu;
@@ -42,28 +39,22 @@ class CupertinoSelectionStyle extends SelectionStyle {
       return SelectionMenuPositioned(
         state: state,
         builder: (context, _) =>
-            CupertinoMenuPanel.build(context, items, viewportPadding: const .all(8), onClose: state.close),
+            IosMenuPanel.build(context, items, viewportPadding: const .all(8), onClose: state.close),
       );
     }
     return SelectionMenus.toolbarWith(
       state,
       items: items,
-      builder: (context, items, {required isAbove}) => CupertinoTextSelectionToolbar(items: items, isAbove: isAbove),
+      builder: (context, items, {required isAbove}) => IosTextSelectionToolbar(items: items, isAbove: isAbove),
     );
   }
 }
 
-/// iOS 选区浮动工具栏。由 [CupertinoSelectionStyle] 自动安装，也可用于自定义选区布局。
+/// iOS 选区浮动工具栏。由 [IosSelectionStyle] 自动安装，也可用于自定义选区布局。
 /// 空间不足时收起尾部命令。编辑命令需要直接点击，不把栏外松手投影到剪切或粘贴。
-class CupertinoTextSelectionToolbar extends StatefulWidget {
-  /// [items] 可以使用 [CupertinoMenuItem] 声明标题和回调。
-  const CupertinoTextSelectionToolbar({
-    super.key,
-    required this.items,
-    this.isAbove = true,
-    this.style,
-    this.actionStyle,
-  });
+class IosTextSelectionToolbar extends StatefulWidget {
+  /// [items] 可以使用 [IosMenuItem] 声明标题和回调。
+  const IosTextSelectionToolbar({super.key, required this.items, this.isAbove = true, this.style, this.actionStyle});
 
   /// 单层命令，禁用或没有回调的操作不可执行。
   final List<MenuItem> items;
@@ -75,13 +66,13 @@ class CupertinoTextSelectionToolbar extends StatefulWidget {
   final Style? style, actionStyle;
 
   @override
-  State<CupertinoTextSelectionToolbar> createState() => _ToolbarState();
+  State<IosTextSelectionToolbar> createState() => _ToolbarState();
 }
 
 typedef _ToolbarSkin = ({double radius, double inset, double actionRadius, Filter filter});
 typedef _LensSkin = ({double width, Style? reflection});
 
-class _ToolbarState extends State<CupertinoTextSelectionToolbar> with GlassSurface {
+class _ToolbarState extends State<IosTextSelectionToolbar> with GlassSurface {
   @override
   bool get needsLens => true;
 
@@ -90,7 +81,7 @@ class _ToolbarState extends State<CupertinoTextSelectionToolbar> with GlassSurfa
     final skin = ControlSkin.of(context);
     final contrast = MediaQuery.maybeHighContrastOf(context) == true;
     final appearance = skin.liquid ? _ios26 : _ios18;
-    final menu = CupertinoMenuPanel.styleOf(context);
+    final menu = IosMenuPanel.styleOf(context);
     final panel = menu.style!;
     final ink = Div.of(context).textColor;
     return FloatingToolbar(
@@ -125,9 +116,9 @@ class _ToolbarState extends State<CupertinoTextSelectionToolbar> with GlassSurfa
 
 /// 采样下方真实内容的镜框。选区宿主负责跟手、边缘避让和淡入淡出，无需手动定位。
 /// 单独使用时将镜框置于要放大的内容上方，用 [focalPointOffset] 指向采样位置。
-class CupertinoMagnifier extends StatelessWidget {
+class IosMagnifier extends StatelessWidget {
   /// 默认平移显示文字。可通过 [magnificationScale] 放大。
-  const CupertinoMagnifier({
+  const IosMagnifier({
     super.key,
     this.size = const .new(80, 47.5),
     this.focalPointOffset = .zero,
@@ -157,7 +148,7 @@ class CupertinoMagnifier extends StatelessWidget {
     required Size size,
     required Offset focalPointOffset,
     required double opacity,
-  }) => CupertinoMagnifier(size: size, focalPointOffset: focalPointOffset, opacity: opacity);
+  }) => IosMagnifier(size: size, focalPointOffset: focalPointOffset, opacity: opacity);
 
   @override
   Widget build(BuildContext context) {

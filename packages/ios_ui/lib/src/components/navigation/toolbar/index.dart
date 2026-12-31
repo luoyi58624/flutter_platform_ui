@@ -16,9 +16,9 @@ part 'ios26.dart';
 
 /// 工具栏命令。窄屏收纳到更多菜单时，图标与名称都会保留。
 @immutable
-class CupertinoToolbarItem {
+class IosToolbarItem {
   /// 没有 [icon] 时直接显示 [label]，回调为空即禁用。
-  const CupertinoToolbarItem({
+  const IosToolbarItem({
     required this.label,
     required this.onPressed,
     this.icon,
@@ -28,7 +28,7 @@ class CupertinoToolbarItem {
        _spacer = false;
 
   /// 把两侧的操作拆成两个独立的组，不占用操作名额。
-  const CupertinoToolbarItem.spacer()
+  const IosToolbarItem.spacer()
     : _spacer = true,
       label = '',
       onPressed = null,
@@ -52,9 +52,9 @@ class CupertinoToolbarItem {
 }
 
 /// 底部或行内工具栏。滑选只改变预览，松手触发命令；操作过多时自动收纳到末尾菜单。
-class CupertinoToolbar extends StatefulWidget {
-  /// 通常放在 CupertinoPageScaffold.bottomBar。建议单个图标占 48 至 56 点。
-  const CupertinoToolbar({
+class IosToolbar extends StatefulWidget {
+  /// 通常放在 IosPageScaffold.bottomBar。建议单个图标占 48 至 56 点。
+  const IosToolbar({
     super.key,
     required this.items,
     this.itemExtent = 52,
@@ -65,7 +65,7 @@ class CupertinoToolbar extends StatefulWidget {
   }) : assert(itemExtent >= 44 && itemExtent < double.infinity);
 
   /// 命令及可选的组间隔。
-  final List<CupertinoToolbarItem> items;
+  final List<IosToolbarItem> items;
 
   /// 常规操作宽度，用于计算可见个数。
   final double itemExtent;
@@ -74,7 +74,7 @@ class CupertinoToolbar extends StatefulWidget {
   final String moreLabel;
 
   /// 默认从工具按下后，移出仍沿横轴跟随，松手只执行起手组内的最后一项。
-  /// [CupertinoToolbarItem.spacer] 分隔的组互不接管，破坏性操作和更多菜单必须实际命中。
+  /// [IosToolbarItem.spacer] 分隔的组互不接管，破坏性操作和更多菜单必须实际命中。
   /// 设为 false 可让所有操作在移出组时取消。
   final bool followFinger;
 
@@ -83,12 +83,12 @@ class CupertinoToolbar extends StatefulWidget {
   final Style? style;
 
   @override
-  State<CupertinoToolbar> createState() => _ToolbarState();
+  State<IosToolbar> createState() => _ToolbarState();
 }
 
 typedef _ToolbarSkin = ({Style background, Color Function(StyleContext vars) normal});
 
-class _ToolbarState extends State<CupertinoToolbar> {
+class _ToolbarState extends State<IosToolbar> {
   final _more = GlobalKey<PopupState>();
   static const _ellipsis = Icon.svg(
     '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/>'
@@ -98,7 +98,7 @@ class _ToolbarState extends State<CupertinoToolbar> {
   @override
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
-    final commands = <CupertinoToolbarItem>[];
+    final commands = <IosToolbarItem>[];
     final groupIds = <int>[];
     var separate = false;
     for (final item in widget.items) {
@@ -139,7 +139,7 @@ class _ToolbarState extends State<CupertinoToolbar> {
             if (overflow) {
               if (groups.isEmpty) groups.add([]);
               groups.last.add(
-                CupertinoMenuAnchor(
+                IosMenuAnchor(
                   popupKey: _more,
                   placement: .top,
                   triggers: const {},
@@ -185,11 +185,11 @@ class _ToolbarState extends State<CupertinoToolbar> {
   }
 
   /// 只让强调色表示持续状态。底板交给 GlassSelection 跟随指针，多个切换项不会争抢同一块底板。
-  Widget _action(BuildContext context, CupertinoToolbarItem item, Color normal, {bool more = false}) {
+  Widget _action(BuildContext context, IosToolbarItem item, Color normal, {bool more = false}) {
     final vars = Div.of(context);
     final enabled = item.onPressed != null;
     final tint = item.isDestructiveAction
-        ? CupertinoColors.systemRed.resolveFrom(context)
+        ? IosColors.systemRed.resolveFrom(context)
         : item.selected
         ? vars.primary
         : normal;

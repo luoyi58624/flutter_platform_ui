@@ -7,9 +7,9 @@ import '../../skin/index.dart';
 import '../../skin/thumb/index.dart';
 
 /// 水平单值滑块。轨道点击、拖动、键盘步进和读屏调节由基础 [Slider] 处理。
-class CupertinoSlider extends StatelessWidget {
+class IosSlider extends StatelessWidget {
   /// 默认连续调节 0 到 1；显式 [step] 使用与数值相同的单位。
-  const CupertinoSlider({
+  const IosSlider({
     super.key,
     this.value,
     this.modelValue,
@@ -98,9 +98,9 @@ class CupertinoSlider extends StatelessWidget {
 }
 
 /// 由两个端点确定一个区间。拖动、焦点、键盘和读屏复用 [Slider.range]。
-class CupertinoRangeSlider extends StatelessWidget {
+class IosRangeSlider extends StatelessWidget {
   /// 两个值使用同一单位。默认选中整个区间，拖动时两个端点不能互相穿过。
-  const CupertinoRangeSlider({
+  const IosRangeSlider({
     super.key,
     this.value,
     this.modelValue,

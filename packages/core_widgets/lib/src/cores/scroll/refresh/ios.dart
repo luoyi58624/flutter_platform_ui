@@ -7,7 +7,7 @@ import '../../div/index.dart' show Div;
 import '../../div/style/theme_mode.dart' show ThemeModeProvider;
 import 'refresher.dart' show Refresher, RefreshSnapshot;
 
-// ---- 官方 CupertinoSliverRefreshControl / CupertinoActivityIndicator 常量 ----
+// ---- Flutter 官方 iOS 下拉刷新和活动指示器常量 ----
 
 /// 指示器在露出间隙中央时允许松手刷新。
 const double _kTriggerPullDistance = 60.0;
@@ -31,7 +31,7 @@ const int _kPartialAlpha = 147;
 /// iOS 13.2 提取的 tick 亮色。
 const Color _kTickColor = .new(0xFF3C3C44);
 
-/// iOS 风格下拉刷新，视觉对齐官方 CupertinoSliverRefreshControl。
+/// iOS 风格下拉刷新，视觉对齐 Flutter 的 iOS 下拉刷新控件。
 ///
 /// 内容跟手让出间隙，指示器钉在间隙顶部 16 像素处：拉出期 8 根刻度逐根点亮并淡入，
 /// 到达触发距离开始旋转，刷新中内容停靠在 60 像素间隙下方，完成后弹簧送回，指示器随间隙塌缩连续缩小。
@@ -91,7 +91,7 @@ class IosRefresher extends Refresher {
   }
 }
 
-/// iOS 放射状 spinner，复刻官方 CupertinoActivityIndicator：8 根圆头刻度，
+/// iOS 放射状 spinner，复刻 Flutter 的 iOS 活动指示器：8 根圆头刻度，
 /// 拉出期按进度逐根点亮，旋转时每秒一圈步进，亮度尾迹用 iOS 13.2 提取的 alpha 序列。
 class const _IosRefreshSpinner(final Color color, final double progress, final bool spinning) extends StatefulWidget {
   @override

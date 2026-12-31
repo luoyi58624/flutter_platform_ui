@@ -21,7 +21,7 @@
 | Base（`base_widgets.dart`） | 构建设计系统的人 | 可独立工作的 Button、Card、Form、Input、PopupBubble、ContextMenu 等；状态、键盘、焦点、无障碍、组合关系 | 从 Provider 查皮肤、注册选区默认外观、强制 Material 图标或动效 |
 | `android_ui` | 使用组件的应用开发者 | 成品组件、根样式、菜单过渡、选区平台扩展命令 | 重写底层命中、文本排版、选区算法或复制一份表单状态机 |
 
-三个品牌包处于同一层。Android 使用 `AndroidComponents(version: .m3)` 选择 Material 3，默认是 Material 2。iOS 通过 [CupertinoComponents](../../../packages/ios_ui/README.md) 在 18 和 26 两套外观间切换。Windows 使用 `WinComponents(win7: ...)`，详见 [Windows 示例](../../../packages/win_ui/example/README.md)。Material 2 的基础组件复用边界见[逐模块审计](material2-base-audit.md)。
+三个品牌包处于同一层。Android 使用 `AndroidComponents(version: .m3)` 选择 Material 3，默认是 Material 2。iOS 通过 [IosComponents](../../../packages/ios_ui/README.md) 在 18 和 26 两套外观间切换。Windows 使用 `WinComponents(win7: ...)`，详见 [Windows 示例](../../../packages/win_ui/example/README.md)。Material 2 的基础组件复用边界见[逐模块审计](material2-base-audit.md)。
 
 这里的“原子”指**独立的使用和定制单元**，不是“不能组合其他组件”。例如 `Menu` 可以复用 `Popup` 和 `Scroll`，但不能要求祖先提供一份组件注册表。无品牌也不等于不可用：没有主题时仍要有合理布局、命中范围、禁用态语义与键盘操作。
 
@@ -45,7 +45,7 @@ flowchart TD
   Core --> Flutter["Flutter SDK / 必要的底层依赖"]
   Material -.->|提供 AndroidComponents| Config["ComponentProvider（定义在 core_widgets）"]
   Other -.->|提供 WinComponents| Config
-  iOS -.->|提供 CupertinoComponents| Config
+  iOS -.->|提供 IosComponents| Config
   Core --- Config
 ```
 
@@ -88,7 +88,7 @@ flowchart TD
 | `package:core_widgets/flutter_widgets.dart` | 统一处理 Flutter 同名类型冲突的辅助入口 | 保持 hide 列表可审计；不作为所有包互相转导的通道 |
 | `package:core_widgets/base_widgets.dart` | 基础控件、控制器、模型、局部样式和 Builder | 不整库转导 Core；组件作者需要 `Style` 等时显式导入 Core |
 | `package:android_ui/android_ui.dart` | 成品组件和用户实际需要的模型、控制器、视图、选区入口 | 使用 show 白名单；不同时公开基础版和成品版的同名 Widget |
-| `package:ios_ui/ios_ui.dart` | [CupertinoComponents、应用与导航、控件、表单、选择器、菜单和弹层](../../docs/ios_ui/index.md) | 共用 Core 手势、选区与 Base 状态，在 iOS 18 / 26 间切换，不依赖其他品牌包 |
+| `package:ios_ui/ios_ui.dart` | [IosComponents、应用与导航、控件、表单、选择器、菜单和弹层](../../docs/ios_ui/index.md) | 共用 Core 手势、选区与 Base 状态，在 iOS 18 / 26 间切换，不依赖其他品牌包 |
 
 **类型只有一个定义。** 例如 `AndroidButton` 与 `WinButton` 都在构建时组合 `base_widgets.Button`，应用不接触基础按钮；`FormRule`、`MenuItem` 或 `SelectionController` 若无需二次封装则直接转导原类型。不要为同一个模型制造两个不兼容的 Dart 类型。跨层复用由包入口限定公开名称，测试从包外视角验证可导入性。
 

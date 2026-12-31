@@ -14,7 +14,7 @@ part 'ios18.dart';
 part 'ios26.dart';
 
 /// 分页指示器的底板何时可见。高对比度下使用实色。
-enum CupertinoPageControlBackgroundStyle {
+enum IosPageControlBackgroundStyle {
   /// 仅在滑选期间显示。
   automatic,
 
@@ -27,9 +27,9 @@ enum CupertinoPageControlBackgroundStyle {
 
 /// 横向分页视口，使用内核的 [PageView] 处理拖动、回弹、按需构建和历史位置。
 /// 圆点随分数页码移动，点击或按住圆点滑选可以反向驱动页面。
-class CupertinoPageView extends StatefulWidget {
+class IosPageView extends StatefulWidget {
   /// 显示已有的页面列表。控制器由外部传入时采用它的初始页。
-  const CupertinoPageView({
+  const IosPageView({
     super.key,
     required this.children,
     this.controller,
@@ -45,7 +45,7 @@ class CupertinoPageView extends StatefulWidget {
        assert(initialPage >= 0);
 
   /// 只构建视口需要的页面。
-  const CupertinoPageView.builder({
+  const IosPageView.builder({
     super.key,
     required IndexedWidgetBuilder this.itemBuilder,
     required int this.itemCount,
@@ -88,10 +88,10 @@ class CupertinoPageView extends StatefulWidget {
   final String? restorationId;
 
   @override
-  State<CupertinoPageView> createState() => _PageViewState();
+  State<IosPageView> createState() => _PageViewState();
 }
 
-class _PageViewState extends State<CupertinoPageView> {
+class _PageViewState extends State<IosPageView> {
   PageDriver? _owned;
   PageDriver get _driver => widget.controller ?? (_owned ??= .new(initialPage: widget.initialPage));
 
@@ -122,7 +122,7 @@ class _PageViewState extends State<CupertinoPageView> {
         animation: driver,
         builder: (_, _) {
           final progress = driver.page ?? driver.initialPage.toDouble();
-          return CupertinoPageControl(
+          return IosPageControl(
             numberOfPages: count,
             currentPage: progress.round().clamp(0, count - 1),
             progress: progress,
@@ -152,9 +152,9 @@ class _PageViewState extends State<CupertinoPageView> {
 }
 
 /// 受控的页码指示器。可点击、按住拖选、用方向键或读屏调节，松手后才切页。
-class CupertinoPageControl extends StatefulWidget {
+class IosPageControl extends StatefulWidget {
   /// 零页不占空间。页数较多时仅显示当前页附近的圆点，边缘小圆点表示还有更多。
-  const CupertinoPageControl({
+  const IosPageControl({
     super.key,
     required this.numberOfPages,
     this.currentPage = 0,
@@ -190,7 +190,7 @@ class CupertinoPageControl extends StatefulWidget {
   final int maxVisibleDots;
 
   /// 在滑动时、始终或从不显示底板。
-  final CupertinoPageControlBackgroundStyle backgroundStyle;
+  final IosPageControlBackgroundStyle backgroundStyle;
 
   /// 当前圆点和其他圆点的颜色。
   final Color? activeColor, inactiveColor;
@@ -205,12 +205,12 @@ class CupertinoPageControl extends StatefulWidget {
   final FocusNode? focusNode;
 
   @override
-  State<CupertinoPageControl> createState() => _ControlState();
+  State<IosPageControl> createState() => _ControlState();
 }
 
 typedef _PageSkin = ({double stretch, Filter? filter, Gradient? gradient, List<BoxShadow>? shadow});
 
-class _ControlState extends State<CupertinoPageControl> with GlassSurface {
+class _ControlState extends State<IosPageControl> with GlassSurface {
   final _area = GlobalKey();
   double? _preview;
   double _first = 0;
@@ -262,7 +262,7 @@ class _ControlState extends State<CupertinoPageControl> with GlassSurface {
       widget.pageLabel?.call(page, widget.numberOfPages) ?? '${page + 1} / ${widget.numberOfPages}';
 
   @override
-  void didUpdateWidget(CupertinoPageControl oldWidget) {
+  void didUpdateWidget(IosPageControl oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!_interactive || oldWidget.numberOfPages != widget.numberOfPages) _preview = null;
   }

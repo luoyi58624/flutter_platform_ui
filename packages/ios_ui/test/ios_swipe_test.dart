@@ -7,10 +7,10 @@ import 'package:ios_ui/ios_ui.dart';
 void main() {
   Finder label(String value) => find.byWidgetPredicate((w) => w is Div && w.child == value);
 
-  Widget host(Widget child, {CupertinoVersion version = .ios26, TextDirection direction = .ltr, bool reduce = false}) {
-    Components.instance = CupertinoComponents(version: version);
+  Widget host(Widget child, {IosVersion version = .ios26, TextDirection direction = .ltr, bool reduce = false}) {
+    Components.instance = IosComponents(version: version);
     return App(
-      child: CupertinoApp(
+      child: IosApp(
         home: Directionality(
           textDirection: direction,
           child: MediaQuery(
@@ -23,18 +23,18 @@ void main() {
   }
 
   final calls = <String>[];
-  final sides = <CupertinoSwipeSide?>[];
+  final sides = <IosSwipeSide?>[];
   setUp(() {
     calls.clear();
     sides.clear();
   });
 
   Widget row({
-    CupertinoSwipeActionsController? controller,
+    IosSwipeActionsController? controller,
     bool full = false,
     bool disabled = false,
     bool blockDelete = false,
-  }) => CupertinoSwipeActions(
+  }) => IosSwipeActions(
     controller: controller,
     allowsFullSwipe: full,
     disabled: disabled,
@@ -44,18 +44,18 @@ void main() {
       .new(label: 'Delete', isDestructive: true, onPressed: blockDelete ? null : () => calls.add('delete')),
       .new(label: 'Flag', onPressed: () => calls.add('flag')),
     ],
-    child: CupertinoListTile(title: 'Mail', onTap: (_) => calls.add('mail')),
+    child: IosListTile(title: 'Mail', onTap: (_) => calls.add('mail')),
   );
 
-  for (final version in CupertinoVersion.values) {
+  for (final version in IosVersion.values) {
     testWidgets('$version 短滑只是露出操作，滑过两个按钮时只执行松手处的命令', (tester) async {
       await tester.pumpWidget(host(row(), version: version));
       await tester.pumpAndSettle();
-      final mail = find.byType(CupertinoListTile);
+      final mail = find.byType(IosListTile);
       final before = tester.getTopLeft(mail);
       await tester.drag(mail, const .new(-140, 0));
       await tester.pumpAndSettle();
-      expect(sides, [CupertinoSwipeSide.trailing]);
+      expect(sides, [IosSwipeSide.trailing]);
       expect(calls, isEmpty);
       expect(tester.getTopLeft(mail).dx, before.dx - 156);
       final finger = await tester.startGesture(tester.getCenter(label('Delete')));
@@ -71,10 +71,10 @@ void main() {
   }
 
   testWidgets('鼠标不能横拖列表露出或执行命令；控制器展开后仍能用鼠标点击', (tester) async {
-    final controller = CupertinoSwipeActionsController();
+    final controller = IosSwipeActionsController();
     await tester.pumpWidget(host(row(controller: controller, full: true)));
     await tester.pumpAndSettle();
-    final mail = find.byType(CupertinoListTile);
+    final mail = find.byType(IosListTile);
     final before = tester.getTopLeft(mail);
     await tester.drag(mail, const .new(-265, 0), kind: .mouse);
     await tester.pumpAndSettle();
@@ -93,16 +93,16 @@ void main() {
   });
 
   testWidgets('默认全滑也只展开；点正文先收起，点击行外和控制器都能关闭', (tester) async {
-    final control = CupertinoSwipeActionsController();
+    final control = IosSwipeActionsController();
     expect(control.open(.leading), isFalse);
     await tester.pumpWidget(host(row(controller: control)));
     await tester.pumpAndSettle();
-    final mail = find.byType(CupertinoListTile);
+    final mail = find.byType(IosListTile);
     await tester.drag(mail, const .new(-260, 0));
     await tester.pumpAndSettle();
-    expect(control.side, CupertinoSwipeSide.trailing);
+    expect(control.side, IosSwipeSide.trailing);
     expect(calls, isEmpty);
-    await tester.tapAt(tester.getTopLeft(find.byType(CupertinoSwipeActions)).translate(60, 20));
+    await tester.tapAt(tester.getTopLeft(find.byType(IosSwipeActions)).translate(60, 20));
     await tester.pumpAndSettle();
     expect(calls, isEmpty);
     expect(control.side, isNull);
@@ -125,7 +125,7 @@ void main() {
   testWidgets('全滑越过阈值后可以退回或取消，松手只执行边缘一项', (tester) async {
     await tester.pumpWidget(host(row(full: true)));
     await tester.pumpAndSettle();
-    final mail = find.byType(CupertinoListTile);
+    final mail = find.byType(IosListTile);
     final center = tester.getCenter(mail);
     for (final cancel in [true, false]) {
       final finger = await tester.startGesture(center.translate(110, 0));
@@ -150,14 +150,14 @@ void main() {
   });
 
   testWidgets('RTL 镜像，禁用第一项时不会改为执行第二项，动态禁用仍能点击正文', (tester) async {
-    final control = CupertinoSwipeActionsController();
+    final control = IosSwipeActionsController();
     await tester.pumpWidget(host(row(controller: control, full: true, blockDelete: true), direction: .rtl));
     await tester.pumpAndSettle();
-    final mail = find.byType(CupertinoListTile);
+    final mail = find.byType(IosListTile);
     await tester.drag(mail, const .new(250, 0));
     await tester.pumpAndSettle();
     expect(calls, isEmpty);
-    expect(control.side, CupertinoSwipeSide.trailing);
+    expect(control.side, IosSwipeSide.trailing);
     expect(tester.getCenter(label('Delete')).dx, lessThan(tester.getCenter(label('Flag')).dx));
     await tester.tapAt(tester.getCenter(label('Delete')));
     expect(calls, isEmpty);
@@ -172,10 +172,10 @@ void main() {
   testWidgets('Alt 加方向键把焦点移入操作区，Escape 返回正文后仍能再次打开', (tester) async {
     final focus = FocusNode();
     addTearDown(focus.dispose);
-    final control = CupertinoSwipeActionsController();
+    final control = IosSwipeActionsController();
     await tester.pumpWidget(
       host(
-        CupertinoSwipeActions(
+        IosSwipeActions(
           controller: control,
           trailing: [
             const .new(label: 'Disabled', onPressed: null),
@@ -193,7 +193,7 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
       await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
       await tester.pumpAndSettle();
-      expect(control.side, CupertinoSwipeSide.trailing);
+      expect(control.side, IosSwipeSide.trailing);
       await tester.sendKeyEvent(activate ? LogicalKeyboardKey.enter : LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();
       expect(control.side, isNull);
@@ -204,10 +204,10 @@ void main() {
   testWidgets('纵向拖动滚动列表，返回边缘从行内起手仍能弹出路由', (tester) async {
     final key = GlobalKey<ScrollState>();
     final nav = GlobalKey<NavigatorState>();
-    Components.instance = const CupertinoComponents(version: .ios18);
+    Components.instance = const IosComponents(version: .ios18);
     await tester.pumpWidget(
       App(
-        child: CupertinoApp(
+        child: IosApp(
           navigatorKey: nav,
           home: const Div(child: 'Home'),
         ),
@@ -215,12 +215,12 @@ void main() {
     );
     await tester.pumpAndSettle();
     nav.currentState!.push(
-      CupertinoPageRoute<void>(
+      IosPageRoute<void>(
         builder: (_) => Scroll(key: key, children: [row(), const SizedBox(height: 1200)]),
       ),
     );
     await tester.pumpAndSettle();
-    await tester.drag(find.byType(CupertinoListTile), const .new(2, -100));
+    await tester.drag(find.byType(IosListTile), const .new(2, -100));
     await tester.pumpAndSettle();
     expect(key.currentState!.offset, greaterThan(0));
     key.currentState!.jumpTo(0);

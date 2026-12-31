@@ -1,9 +1,9 @@
 part of 'index.dart';
 
 /// 多列滚轮。columns 为互不影响的列，options 为级联选项，两种方式只传一种。
-class CupertinoMultiPicker<T extends Object> extends Picker<T> {
+class IosMultiPicker<T extends Object> extends Picker<T> {
   /// 提交的是完整业务值路径。切换父项时根据新分支重新解析后续列。
-  const CupertinoMultiPicker({
+  const IosMultiPicker({
     super.key,
     super.value,
     super.modelValue,
@@ -17,7 +17,7 @@ class CupertinoMultiPicker<T extends Object> extends Picker<T> {
     super.itemExtent = 36,
     super.style,
     this.semanticLabels = const [],
-    this.selectionOverlay = const CupertinoPickerDefaultSelectionOverlay(),
+    this.selectionOverlay = const IosPickerDefaultSelectionOverlay(),
   }) : assert(visibleItemCount % 2 == 1);
 
   /// 按列排列的读屏标签。
@@ -46,7 +46,7 @@ class _MultiPickerState<T extends Object> extends PickerState<T> {
 
   @override
   Widget build(BuildContext context) {
-    final config = widget as CupertinoMultiPicker<T>;
+    final config = widget as IosMultiPicker<T>;
     final snapshot = resolved;
     if (snapshot.columns.isEmpty) return const SizedBox.shrink();
 

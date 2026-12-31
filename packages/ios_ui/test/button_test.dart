@@ -1,5 +1,5 @@
 import 'package:core_widgets/base_widgets.dart' show ButtonState;
-import 'package:ios_ui/src/components/basic/button/index.dart' show CupertinoButtonState;
+import 'package:ios_ui/src/components/basic/button/index.dart' show IosButtonState;
 import 'package:core_widgets/cores.dart' show Div, RenderDiv;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
@@ -14,13 +14,13 @@ void main() {
 
   Widget host(
     Widget child, {
-    CupertinoVersion version = .ios18,
+    IosVersion version = .ios18,
     Brightness brightness = .light,
     bool reduceMotion = false,
     bool highContrast = false,
     Style? style,
   }) {
-    Components.instance = CupertinoComponents(version: version);
+    Components.instance = IosComponents(version: version);
     return MediaQuery(
       data: .new(platformBrightness: brightness, disableAnimations: reduceMotion, highContrast: highContrast),
       child: Directionality(
@@ -41,7 +41,7 @@ void main() {
     await tester.pumpWidget(const Directionality(textDirection: .ltr, child: button));
     expect(tester.state(find.byWidget(button)).runtimeType, ButtonState);
     await tester.pumpWidget(host(button));
-    expect(tester.state(find.byWidget(button)), isA<CupertinoButtonState>());
+    expect(tester.state(find.byWidget(button)), isA<IosButtonState>());
   });
 
   testWidgets('切换设计版本和明暗时复用原按钮，返回经典风格时撤下滤镜', (tester) async {
@@ -52,7 +52,7 @@ void main() {
         Button(variant: .flat, child: '确认'),
       ],
     );
-    expect(const CupertinoComponents().version, CupertinoVersion.ios18);
+    expect(const IosComponents().version, IosVersion.ios18);
     await tester.pumpWidget(host(actions));
     final [normal, filled] = tester.renderObjectList<RenderDiv>(buttons).toList();
     final classic = normal.committedResolvedStyle;
@@ -125,7 +125,7 @@ void main() {
   testWidgets('按压和取消：经典淡化，玻璃缩放，减少动态效果时仍有颜色反馈', (tester) async {
     var calls = 0;
     final action = Button(onTap: (_) => calls++, child: '编辑');
-    for (final version in CupertinoVersion.values) {
+    for (final version in IosVersion.values) {
       for (final reduced in [false, true]) {
         await tester.pumpWidget(host(action, version: version, reduceMotion: reduced));
         final button = tester.renderObject<RenderDiv>(buttons);

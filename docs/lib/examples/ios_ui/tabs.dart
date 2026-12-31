@@ -6,10 +6,10 @@ import 'package:ios_ui/ios_ui.dart';
 
 /// Drag above the tabs and release to change the itinerary.
 @Preview(name: 'Slide between tabs', group: 'iOS', size: .new(398, 408))
-Widget iosTabs() => const CupertinoApp(
+Widget iosTabs() => const IosApp(
   initialRoute: '/',
-  home: CupertinoPageScaffold(
-    navigationBar: CupertinoNavigationBar(middle: 'Day trips'),
+  home: IosPageScaffold(
+    navigationBar: IosNavigationBar(middle: 'Day trips'),
     child: Center(
       child: SizedBox(width: 360, child: Scroll.single(child: _Trips())),
     ),
@@ -17,7 +17,7 @@ Widget iosTabs() => const CupertinoApp(
 );
 
 void main() {
-  Components.instance = const CupertinoComponents(version: .ios26);
+  Components.instance = const IosComponents(version: .ios26);
   runApp(App(child: iosTabs()));
 }
 
@@ -34,7 +34,7 @@ class _Trips extends HookWidget {
         mainAxisSize: .min,
         spacing: 20,
         children: [
-          CupertinoTabs<int>(
+          IosTabs<int>(
             followFinger: follow.value,
             contentStyle: const .new(padding: .only(top: 16)),
             tabs: const [
@@ -42,15 +42,12 @@ class _Trips extends HookWidget {
               .new(value: 2, label: 'Next', child: _Trip('Osaka')),
             ],
           ),
-          const CupertinoDivider(),
+          const IosDivider(),
           Row(
             mainAxisAlignment: .spaceBetween,
             children: [
               const Flexible(child: Div(child: 'Follow')),
-              CupertinoSwitch(
-                modelValue: follow,
-                semanticLabel: 'Follow outside',
-              ),
+              IosSwitch(modelValue: follow, semanticLabel: 'Follow outside'),
             ],
           ),
         ],

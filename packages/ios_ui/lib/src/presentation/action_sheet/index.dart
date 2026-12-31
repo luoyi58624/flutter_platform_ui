@@ -23,9 +23,9 @@ extension on ControlSkin {
 }
 
 /// 一项有类型的菜单操作。取消使用 null 表示，不占用业务值。
-class CupertinoActionSheetAction<T extends Object> {
+class IosActionSheetAction<T extends Object> {
   /// 默认操作加粗，危险操作使用红色。disabled 为真时不能选中。
-  const CupertinoActionSheetAction({
+  const IosActionSheetAction({
     required this.value,
     required this.child,
     this.isDefaultAction = false,
@@ -49,9 +49,9 @@ class CupertinoActionSheetAction<T extends Object> {
 
 /// 底部操作菜单。用 [show] 以模态路由展示，或自行挂载并处理选择与取消。
 /// 短菜单可直接按住滑选，长菜单先长按再滑动，普通拖动仍滚动内容。
-class CupertinoActionSheet<T extends Object> extends StatefulWidget {
+class IosActionSheet<T extends Object> extends StatefulWidget {
   /// 手动挂载时不操作导航栈。未提供 [onCancel] 时不显示独立取消区。
-  const CupertinoActionSheet({
+  const IosActionSheet({
     super.key,
     this.title,
     this.message,
@@ -65,7 +65,7 @@ class CupertinoActionSheet<T extends Object> extends StatefulWidget {
   final Object? title, message;
 
   /// 按显示顺序提供的操作，至少一项。
-  final List<CupertinoActionSheetAction<T>> actions;
+  final List<IosActionSheetAction<T>> actions;
 
   /// 选中可用项时收到对应的业务值。
   final ValueChanged<T> onSelected;
@@ -84,7 +84,7 @@ class CupertinoActionSheet<T extends Object> extends StatefulWidget {
     BuildContext context, {
     Object? title,
     Object? message,
-    required List<CupertinoActionSheetAction<T>> actions,
+    required List<IosActionSheetAction<T>> actions,
     String cancelLabel = '取消',
     bool dismissible = true,
     bool useRootNavigator = false,
@@ -110,7 +110,7 @@ class CupertinoActionSheet<T extends Object> extends StatefulWidget {
           if (route.isCurrent) Navigator.of(context).pop<T>(value);
         }
 
-        final panel = CupertinoActionSheet<T>(
+        final panel = IosActionSheet<T>(
           title: title,
           message: message,
           actions: actions,
@@ -130,10 +130,10 @@ class CupertinoActionSheet<T extends Object> extends StatefulWidget {
   }
 
   @override
-  State<CupertinoActionSheet<T>> createState() => _SheetState<T>();
+  State<IosActionSheet<T>> createState() => _SheetState<T>();
 }
 
-class _SheetState<T extends Object> extends State<CupertinoActionSheet<T>> {
+class _SheetState<T extends Object> extends State<IosActionSheet<T>> {
   final _scroll = GlobalKey<ScrollState>();
   final _compactScroll = GlobalKey<ScrollState>();
 
@@ -142,7 +142,7 @@ class _SheetState<T extends Object> extends State<CupertinoActionSheet<T>> {
     final actions = widget.actions;
     final title = widget.title;
     final message = widget.message;
-    assert(actions.isNotEmpty, 'CupertinoActionSheet 至少需要一个操作。');
+    assert(actions.isNotEmpty, 'IosActionSheet 至少需要一个操作。');
     final appearance = ControlSkin.of(context)._actions;
     final vars = Div.of(context);
     final dark = vars.isDark;
@@ -181,7 +181,7 @@ class _SheetState<T extends Object> extends State<CupertinoActionSheet<T>> {
       onDisabled: const .new(opacity: .38, cursor: SystemMouseCursors.basic),
       onFocusVisible: .new(outline: .new(outlineColor: accent, outlineWidth: 2, outlineOffset: -2)),
     );
-    Widget optionButton(CupertinoActionSheetAction<T> action) {
+    Widget optionButton(IosActionSheetAction<T> action) {
       final activation = Button.wrapEvent(onTap: (_) => widget.onSelected(action.value));
       return Div(
         disabled: action.disabled,

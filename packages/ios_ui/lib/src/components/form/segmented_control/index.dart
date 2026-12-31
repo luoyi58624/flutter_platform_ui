@@ -11,9 +11,9 @@ part 'ios26.dart';
 
 /// 一组互斥的短选项。方向键只移动焦点，空格、回车或点击确认选择。
 /// 按住后可在分段间滑选，默认移出后也继续跟随，抬起时才提交最终选项。
-class CupertinoSegmentedControl<T extends Object> extends StatelessWidget {
+class IosSegmentedControl<T extends Object> extends StatelessWidget {
   /// 默认等分可用宽度；没有宽度约束时随内容收缩。
-  const CupertinoSegmentedControl({
+  const IosSegmentedControl({
     super.key,
     required this.items,
     this.value,

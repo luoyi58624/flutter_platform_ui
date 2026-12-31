@@ -18,7 +18,6 @@ import 'src/pages/home.dart';
 import 'src/pages/input.dart';
 import 'src/pages/large_editor.dart';
 import 'src/pages/pelican_bike/index.dart';
-import 'src/pages/platform_button/index.dart' show DesktopComponents, PlatfromCompoentExample;
 import 'src/pages/radio.dart';
 import 'src/pages/refresh.dart';
 import 'src/pages/rich_text.dart';
@@ -31,7 +30,7 @@ import 'src/pages/switch.dart';
 import 'src/pages/tag.dart';
 
 void main() {
-  Components.instance = const DesktopComponents();
+  Components.instance = const .new();
   runApp(const MainApp());
 }
 
@@ -72,7 +71,6 @@ class _MainAppState extends State<MainApp> {
         routes: {
           AppShortcuts.testRoute: (_) => const ShortcutTestPage(),
           '/button': (_) => const ButtonPage(),
-          '/button-spi': (_) => const PlatfromCompoentExample(),
           '/checkbox': (_) => const CheckboxPage(),
           '/context-menu': (_) => ContextMenuPage(shortcuts: _shortcuts),
           '/dafeiyu-ui': (_) => const DafeiyuUiPage(),

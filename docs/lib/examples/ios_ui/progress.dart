@@ -6,13 +6,13 @@ import 'package:ios_ui/ios_ui.dart';
 
 /// Drive two progress indicators from the same completion count.
 @Preview(name: 'Transfer progress', group: 'iOS', size: .new(402, 384))
-Widget iosProgress() => const CupertinoApp(
+Widget iosProgress() => const IosApp(
   initialRoute: '/',
-  home: CupertinoPageScaffold(child: Center(child: _Transfer())),
+  home: IosPageScaffold(child: Center(child: _Transfer())),
 );
 
 void main() {
-  Components.instance = const CupertinoComponents(version: .ios26);
+  Components.instance = const IosComponents(version: .ios26);
   runApp(App(child: iosProgress()));
 }
 
@@ -26,7 +26,7 @@ class _Transfer extends HookWidget {
     final unknown = useState(false);
     final current = unknown.value ? null : files.value;
     final count = current == null ? '...' : '${current.toInt()}/5';
-    final ring = CupertinoProgressView.circular(
+    final ring = IosProgressView.circular(
       value: current,
       total: 5,
       diameter: 88,
@@ -36,7 +36,7 @@ class _Transfer extends HookWidget {
         child: count,
       ),
     );
-    final line = CupertinoProgressView(
+    final line = IosProgressView(
       value: current,
       total: 5,
       buffer: 4,
@@ -51,7 +51,7 @@ class _Transfer extends HookWidget {
         children: [
           ring,
           line,
-          CupertinoStepper(
+          IosStepper(
             modelValue: files,
             max: 5,
             disabled: unknown.value,

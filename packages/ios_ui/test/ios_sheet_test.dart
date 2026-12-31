@@ -10,8 +10,8 @@ void main() {
   final back = find.byKey(page);
   final front = find.byKey(panel);
 
-  Widget host({CupertinoVersion version = .ios26, bool reduce = false}) {
-    Components.instance = CupertinoComponents(version: version);
+  Widget host({IosVersion version = .ios26, bool reduce = false}) {
+    Components.instance = IosComponents(version: version);
     return App(
       child: WidgetsApp(
         color: const .new(0xffffffff),
@@ -30,16 +30,16 @@ void main() {
   }
 
   test('停靠配置非法时立即报错', () {
-    expect(() => CupertinoSheetRoute<void>(builder: (_) => body, detents: const {}), throwsArgumentError);
-    expect(() => CupertinoSheetRoute<void>(builder: (_) => body, initialDetent: .medium), throwsArgumentError);
-    expect(() => CupertinoSheetRoute<void>(builder: (_) => body, topGap: double.nan), throwsArgumentError);
+    expect(() => IosSheetRoute<void>(builder: (_) => body, detents: const {}), throwsArgumentError);
+    expect(() => IosSheetRoute<void>(builder: (_) => body, initialDetent: .medium), throwsArgumentError);
+    expect(() => IosSheetRoute<void>(builder: (_) => body, topGap: double.nan), throwsArgumentError);
   });
 
-  for (final version in CupertinoVersion.values) {
+  for (final version in IosVersion.values) {
     testWidgets('$version 真实后页按进度缩放，结果回传且保留同一棵子树', (tester) async {
       await tester.pumpWidget(host(version: version));
       final original = tester.element(back);
-      final result = CupertinoSheet.show<String>(original, builder: (_) => body);
+      final result = IosSheet.show<String>(original, builder: (_) => body);
       await tester.pump();
       await tester.pump(const .new(milliseconds: 90));
       final x = tester.getTopLeft(back).dx;
@@ -49,7 +49,7 @@ void main() {
       expect(tester.getTopLeft(back).dx, closeTo(32, .1));
       expect(tester.getTopLeft(front).dy, closeTo(72, .1));
       expect(tester.element(back), same(original));
-      CupertinoSheet.pop(tester.element(front), 'saved');
+      IosSheet.pop(tester.element(front), 'saved');
       await tester.pumpAndSettle();
       expect(await result, 'saved');
       expect(front, findsNothing);
@@ -60,25 +60,25 @@ void main() {
 
   testWidgets('抓手、程序吸附、半途取消和下拖退出共用进度', (tester) async {
     await tester.pumpWidget(host());
-    final changes = <CupertinoSheetDetent>[];
-    final result = CupertinoSheet.show<int>(
+    final changes = <IosSheetDetent>[];
+    final result = IosSheet.show<int>(
       tester.element(back),
       detents: const {.large, .medium},
       builder: (_) => body,
       onDetentChanged: changes.add,
     );
     await tester.pumpAndSettle();
-    final route = CupertinoSheet.of(tester.element(front));
-    expect(route.currentDetent, CupertinoSheetDetent.medium);
+    final route = IosSheet.of(tester.element(front));
+    expect(route.currentDetent, IosSheetDetent.medium);
     expect(tester.getTopLeft(back).dx, closeTo(16, .1));
     final medium = tester.getTopLeft(front).dy;
     await tester.tapAt(.new(400, medium - 16));
     await tester.pumpAndSettle();
-    expect(changes, [CupertinoSheetDetent.large]);
+    expect(changes, [IosSheetDetent.large]);
     await tester.dragFrom(const .new(400, 64), const .new(0, 400), kind: .mouse);
     await tester.pumpAndSettle();
     expect(tester.getTopLeft(front).dy, closeTo(80, .1));
-    expect(changes, [CupertinoSheetDetent.large]);
+    expect(changes, [IosSheetDetent.large]);
     final gesture = await tester.startGesture(const .new(400, 64));
     await gesture.moveBy(const .new(0, 24));
     await gesture.moveBy(const .new(0, 100));
@@ -90,7 +90,7 @@ void main() {
     expect(tester.getTopLeft(front).dy, closeTo(80, .1));
     route.snapTo(.medium);
     await tester.pumpAndSettle();
-    expect(changes, [CupertinoSheetDetent.large, CupertinoSheetDetent.medium]);
+    expect(changes, [IosSheetDetent.large, IosSheetDetent.medium]);
     await tester.dragFrom(.new(400, medium - 16), const .new(0, 225));
     await tester.pumpAndSettle();
     expect(front, findsNothing);
@@ -100,9 +100,9 @@ void main() {
 
   testWidgets('不可随意关闭时忽略背景、系统返回和下拖；手动 pop 仍可用', (tester) async {
     await tester.pumpWidget(host(reduce: true));
-    CupertinoSheet.show<void>(tester.element(back), builder: (_) => body, dismissible: false);
+    IosSheet.show<void>(tester.element(back), builder: (_) => body, dismissible: false);
     await tester.pumpAndSettle();
-    final route = CupertinoSheet.of(tester.element(front));
+    final route = IosSheet.of(tester.element(front));
     expect(route.transitionDuration, Duration.zero);
     expect(() => route.snapTo(.medium), throwsArgumentError);
     await tester.tapAt(const .new(400, 15));
@@ -110,14 +110,14 @@ void main() {
     await tester.dragFrom(const .new(400, 60), const .new(0, 340));
     await tester.pumpAndSettle();
     expect(tester.getTopLeft(front).dy, closeTo(72, .1));
-    CupertinoSheet.pop(tester.element(front));
+    IosSheet.pop(tester.element(front));
     await tester.pumpAndSettle();
     expect(front, findsNothing);
   });
 
   testWidgets('正文拒绝退出后回弹至原高度；极低视口下不溢出', (tester) async {
     await tester.pumpWidget(host());
-    CupertinoSheet.show<void>(tester.element(back), builder: (_) => const PopScope<void>(canPop: false, child: body));
+    IosSheet.show<void>(tester.element(back), builder: (_) => const PopScope<void>(canPop: false, child: body));
     await tester.pumpAndSettle();
     final top = tester.getTopLeft(front);
     await tester.dragFrom(const .new(400, 58), const .new(0, 410));
@@ -132,7 +132,7 @@ void main() {
 
   testWidgets('正文列表先展开面板再滚动，回到顶部才允许拖走', (tester) async {
     await tester.pumpWidget(host());
-    CupertinoSheet.show<void>(
+    IosSheet.show<void>(
       tester.element(back),
       detents: const {.medium, .large},
       builder: (_) => Scroll(
@@ -142,7 +142,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final route = CupertinoSheet.of(tester.element(front));
+    final route = IosSheet.of(tester.element(front));
     final finger = await tester.startGesture(const .new(400, 520));
     for (var i = 0; i < 8; i++) {
       await finger.moveBy(const .new(0, -50));
@@ -152,7 +152,7 @@ void main() {
     await finger.up();
     await tester.pumpAndSettle();
     expect(tester.getTopLeft(front).dy, closeTo(80, .1));
-    expect(route.currentDetent, CupertinoSheetDetent.large);
+    expect(route.currentDetent, IosSheetDetent.large);
     final backDown = await tester.startGesture(const .new(400, 140));
     await backDown.moveBy(const .new(0, 48));
     await tester.pump();
@@ -167,14 +167,14 @@ void main() {
 
   testWidgets('适配底部键盘；上层关闭不移除下层的 Sheet', (tester) async {
     await tester.pumpWidget(host());
-    CupertinoSheet.show<void>(tester.element(back), builder: (_) => body, showDragHandle: false, enableDrag: false);
+    IosSheet.show<void>(tester.element(back), builder: (_) => body, showDragHandle: false, enableDrag: false);
     await tester.pumpAndSettle();
     tester.view.viewInsets = .new(bottom: 200 * tester.view.devicePixelRatio);
     addTearDown(tester.view.resetViewInsets);
     await tester.pumpAndSettle();
     expect(tester.getBottomLeft(front).dy, 400);
     expect(MediaQuery.of(tester.element(front)).viewInsets.bottom, 0);
-    CupertinoSheet.show<void>(tester.element(front), builder: (_) => const Div(child: 'Second'));
+    IosSheet.show<void>(tester.element(front), builder: (_) => const Div(child: 'Second'));
     await tester.pumpAndSettle();
     await tester.tapAt(const .new(400, 18));
     await tester.pumpAndSettle();

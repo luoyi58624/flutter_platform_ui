@@ -6,22 +6,22 @@ import 'package:ios_ui/ios_ui.dart';
 
 /// Compare a calendar time, a wall clock and a duration.
 @Preview(name: 'Clocks and timers', group: 'iOS', size: .new(402, 394))
-Widget iosTimePicker() => const CupertinoApp(
+Widget iosTimePicker() => const IosApp(
   initialRoute: '/',
-  home: CupertinoPageScaffold(
+  home: IosPageScaffold(
     child: Center(child: Scroll.single(child: _Clocks())),
   ),
 );
 
 void main() {
-  Components.instance = const CupertinoComponents(version: .ios26);
+  Components.instance = const IosComponents(version: .ios26);
   runApp(App(child: iosTimePicker()));
 }
 
 class _Clocks extends HookWidget {
   const _Clocks();
 
-  static const labels = CupertinoTimePickerLabels(
+  static const labels = IosTimePickerLabels(
     hour: 'h',
     minute: 'min',
     second: 's',
@@ -38,7 +38,7 @@ class _Clocks extends HookWidget {
     final time = useState(const Duration(hours: 9, minutes: 30));
     final length = useState(const Duration(minutes: 25));
     final editor = switch (mode.value) {
-      0 => CupertinoDatePicker(
+      0 => IosDatePicker(
         modelValue: date,
         mode: .dateAndTime,
         minimumDate: DateTime(2026, 12, 30),
@@ -47,13 +47,13 @@ class _Clocks extends HookWidget {
         labels: const (year: 'Year', month: 'Month', day: 'Date'),
         timeLabels: labels,
       ),
-      1 => CupertinoTimePicker(
+      1 => IosTimePicker(
         modelValue: time,
         use24hFormat: false,
         minuteInterval: 5,
         labels: labels,
       ),
-      _ => CupertinoTimerPicker(
+      _ => IosTimerPicker(
         modelValue: length,
         minuteInterval: 5,
         secondInterval: 15,
@@ -73,7 +73,7 @@ class _Clocks extends HookWidget {
         mainAxisSize: .min,
         spacing: 14,
         children: [
-          CupertinoSegmentedControl<int>(
+          IosSegmentedControl<int>(
             modelValue: mode,
             items: const [
               .new(value: 0, child: 'Date'),

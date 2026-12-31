@@ -5,9 +5,9 @@ import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:ios_ui/ios_ui.dart';
 
 /// The note preview adds a Caps action to its selection menu.
-final noteComponents = CupertinoComponents(
+final noteComponents = IosComponents(
   version: .ios26,
-  selectionStyle: CupertinoSelectionStyle(
+  selectionStyle: IosSelectionStyle(
     additionalActions: (_, selection) {
       final word = selection.selectedText;
       return [
@@ -25,10 +25,10 @@ final noteComponents = CupertinoComponents(
 @Preview(name: 'Edit a note', group: 'iOS', size: .new(418, 406))
 Widget iosTextSelection() {
   // #region usage
-  return CupertinoApp(
+  return IosApp(
     initialRoute: '/',
-    home: const CupertinoPageScaffold(
-      navigationBar: CupertinoNavigationBar(middle: 'Note'),
+    home: const IosPageScaffold(
+      navigationBar: IosNavigationBar(middle: 'Note'),
       child: _Note(),
     ),
   );
@@ -55,7 +55,7 @@ class _Note extends StatelessWidget {
             style: .new(fontSize: 25, fontWeight: .w700),
             child: 'Friday',
           ),
-          const CupertinoTextField.textarea(
+          const IosTextField.textarea(
             value: 'Meet at the marina at sunset.\nBring the camera and a warm coat.',
             rows: 4,
           ),

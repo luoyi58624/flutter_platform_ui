@@ -12,7 +12,7 @@ Widget iosSheet() =>
     const IosStartExample(version: .ios26, fill: true, child: _Trip());
 
 void main() {
-  Components.instance = const CupertinoComponents(version: .ios26);
+  Components.instance = const IosComponents(version: .ios26);
   runApp(App(child: iosSheet()));
 }
 
@@ -37,7 +37,7 @@ class _Trip extends HookWidget {
     // #region usage
     final place = useState(0);
     Future<void> edit() async {
-      final saved = await CupertinoSheet.show<int>(
+      final saved = await IosSheet.show<int>(
         context,
         detents: const {.medium, .large},
         barrierLabel: 'Dismiss',
@@ -131,7 +131,7 @@ class _Editor extends HookWidget {
               Flexible(
                 flex: 3,
                 child: Button(
-                  onTap: (_) => CupertinoSheet.pop(context),
+                  onTap: (_) => IosSheet.pop(context),
                   child: 'Cancel',
                 ),
               ),
@@ -139,7 +139,7 @@ class _Editor extends HookWidget {
                 flex: 2,
                 child: Button(
                   variant: .flat,
-                  onTap: (_) => CupertinoSheet.pop(context, draft.value),
+                  onTap: (_) => IosSheet.pop(context, draft.value),
                   child: 'Save',
                 ),
               ),
@@ -150,12 +150,12 @@ class _Editor extends HookWidget {
           child: Scroll(
             primary: false,
             children: [
-              CupertinoListSection(
+              IosListSection(
                 header: 'Destination',
                 children: [
                   for (final (i, (city, country, color))
                       in _Trip.places.indexed)
-                    CupertinoListTile(
+                    IosListTile(
                       leading: Div(
                         style: .new(
                           width: 14,

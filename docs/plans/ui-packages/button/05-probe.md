@@ -21,7 +21,7 @@
 | Windows 10 | 42 × 36 | 92 × 24 | 92 × 24 | 4.48 s |
 
 - **不能把读到预设等同于已经构造品牌按钮。** Android 的普通 Button 高度受到 Tokens.button 影响，但实际宽度与 AndroidButton 不同。Windows 的普通 Button 也没有自动应用 WinButton 的尺寸。不要只凭看到颜色或高度变化，就宣布 State 分派成功。
-- **iOS 两个版本的失败都已复现。** 异常为「请在应用入口通过 ComponentProvider 安装 CupertinoComponents。」测试明确断言了这条错误，且有 Provider 的对照组成功。所以“6 个测试通过”意为记录的现状可复现，**不是**六组都支持仅全局安装。正式目标应另立成功断言，不能把当前异常当验收结果。
+- **iOS 两个版本的失败都已复现。** 异常为「请在应用入口通过 ComponentProvider 安装 IosComponents。」测试明确断言了这条错误，且有 Provider 的对照组成功。所以“6 个测试通过”意为记录的现状可复现，**不是**六组都支持仅全局安装。正式目标应另立成功断言，不能把当前异常当验收结果。
 - **能挂载不代表效果正确。** 没有测点击、键盘、读屏、暗色、RTL、动画、透镜、波纹、热区、性能或真机。测试里的 iOS 18/26、Win7/10 是库的设计版本，不是运行测试的操作系统。
 - 每个进程都在 10 秒限制内结束，跟踪到的本次测试进程和 flutter_tester 余量均为 0。
 
@@ -29,7 +29,7 @@
 
 1. [App 只安装根样式](../../../../packages/core_widgets/lib/src/cores/component/components.dart#L49)，并不向子树安装局部组件对象。[ComponentProvider.of](../../../../packages/core_widgets/lib/src/cores/component/components.dart#L29) 可以回退全局，maybeOf 不会。
 2. [Android 版本判断](../../../../packages/android_ui/lib/src/app/index.dart#L52) 和 [Windows 外观选择](../../../../packages/win_ui/lib/src/components/skin/index.dart#L19) 走 of；Windows 还读取局部 Fluent、明暗、对比度和强调色。
-3. [CupertinoComponents.of](../../../../packages/ios_ui/lib/src/app/index.dart#L39) 只检查局部作用域。[ControlSkin.of](../../../../packages/ios_ui/lib/src/components/skin/index.dart#L32) 依赖这条路径。另一个 [GlassSurface._prepareLens](../../../../packages/ios_ui/lib/src/components/skin/glass.dart#L55) 则自行查 maybeOf 并可能直接返回。最后一条来自源码，不是本测试观测到的透镜效果。
+3. [IosComponents.of](../../../../packages/ios_ui/lib/src/app/index.dart#L39) 只检查局部作用域。[ControlSkin.of](../../../../packages/ios_ui/lib/src/components/skin/index.dart#L32) 依赖这条路径。另一个 [GlassSurface._prepareLens](../../../../packages/ios_ui/lib/src/components/skin/glass.dart#L55) 则自行查 maybeOf 并可能直接返回。最后一条来自源码，不是本测试观测到的透镜效果。
 4. [已有 iOS 按钮测试](../../../../packages/ios_ui/test/button_test.dart#L28) 还要求完全没有安装 iOS 预设时提示错误。若未来允许正确的全局 iOS 实例，仍要区分“全局安装了 iOS”和“根本没装 iOS”，不能静默选择版本。
 
 ## 复现方式
@@ -40,8 +40,8 @@
 | --- | --- | --- | --- | --- |
 | Android M2 | `android_ui` | `ui.AndroidComponents(version: .m2)` | `false` | `ui.AndroidButton(child: 'A')` |
 | Android M3 | `android_ui` | `ui.AndroidComponents(version: .m3)` | `false` | `ui.AndroidButton(child: 'A')` |
-| iOS 18 | `ios_ui` | `ui.CupertinoComponents(version: .ios18)` | `true` | `ui.CupertinoButton(child: 'A')` |
-| iOS 26 | `ios_ui` | `ui.CupertinoComponents(version: .ios26)` | `true` | `ui.CupertinoButton(child: 'A')` |
+| iOS 18 | `ios_ui` | `ui.IosComponents(version: .ios18)` | `true` | `ui.IosButton(child: 'A')` |
+| iOS 26 | `ios_ui` | `ui.IosComponents(version: .ios26)` | `true` | `ui.IosButton(child: 'A')` |
 | Windows 7 | `win_ui` | `ui.WinComponents(win7: true)` | `false` | `ui.WinButton(child: 'A')` |
 | Windows 10 | `win_ui` | `ui.WinComponents(win7: false)` | `false` | `ui.WinButton(child: 'A')` |
 
@@ -53,9 +53,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ios_ui/ios_ui.dart' as ui;
 
 void main() {
-  const design = ui.CupertinoComponents(version: .ios18);
+  const design = ui.IosComponents(version: .ios18);
   const needsProvider = true;
-  const explicit = ui.CupertinoButton(child: 'A');
+  const explicit = ui.IosButton(child: 'A');
   Components.instance = design;
   testWidgets('current brand button with global App and with local provider', (tester) async {
     Widget scene(Widget child) => App(
@@ -71,7 +71,7 @@ void main() {
     await tester.pumpWidget(scene(explicit));
     final error = tester.takeException();
     if (needsProvider) {
-      expect(error, isA<FlutterError>().having((e) => e.message, 'provider', contains('CupertinoComponents')));
+      expect(error, isA<FlutterError>().having((e) => e.message, 'provider', contains('IosComponents')));
       debugPrint('global: ${(error as FlutterError).message}');
     } else {
       expect(error, isNull);

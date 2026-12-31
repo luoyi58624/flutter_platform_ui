@@ -44,13 +44,12 @@ void main() {
       await tester.pump(const .new(milliseconds: 8));
       expect(tester.getCenter(lens).dx, closeTo(origin.dx - i * 5, .2));
     }
-    CupertinoVersion version() =>
-        CupertinoComponents.of(tester.element(find.byType(CupertinoSwitch)))
-            .version;
-    expect(version(), CupertinoVersion.ios26);
+    IosVersion version() =>
+        IosComponents.of(tester.element(find.byType(IosSwitch))).version;
+    expect(version(), IosVersion.ios26);
     await drag.up();
     await tester.pumpAndSettle();
-    expect(version(), CupertinoVersion.ios18);
+    expect(version(), IosVersion.ios18);
     expect(lens, findsNothing);
     expect(tester.label('9 AM'), findsOneWidget);
   });

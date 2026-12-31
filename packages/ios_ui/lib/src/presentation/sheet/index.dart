@@ -17,21 +17,21 @@ part 'ios26.dart';
 typedef _SheetFrame = ({double gap, Style surface});
 
 /// Sheet 可以停靠的高度。比例以最大可用高度为基准，不包含键盘。
-enum CupertinoSheetDetent {
+enum IosSheetDetent {
   /// 半高，保留上一页的上下文。
   medium(.5),
 
   /// 接近全屏，仍露出后方卡片的上缘。
   large(1);
 
-  const CupertinoSheetDetent(this.fraction);
+  const IosSheetDetent(this.fraction);
 
   /// 占完整面板的比例。
   final double fraction;
 }
 
 /// 从底部展开的模态页面。与操作菜单不同，正文可以是一张表单、一段列表或自定义页面。
-abstract final class CupertinoSheet {
+abstract final class IosSheet {
   /// 展示页面，显式 pop 的结果原样返回，下拉、点遮罩或系统返回得到 null。
   ///
   /// 默认推入最近的导航器。跨越局部导航器时可以用 useRootNavigator；
@@ -39,9 +39,9 @@ abstract final class CupertinoSheet {
   static Future<T?> show<T>(
     BuildContext context, {
     required WidgetBuilder builder,
-    Set<CupertinoSheetDetent> detents = const {.large},
-    CupertinoSheetDetent? initialDetent,
-    ValueChanged<CupertinoSheetDetent>? onDetentChanged,
+    Set<IosSheetDetent> detents = const {.large},
+    IosSheetDetent? initialDetent,
+    ValueChanged<IosSheetDetent>? onDetentChanged,
     double topGap = .08,
     bool enableDrag = true,
     bool dismissible = true,
@@ -54,7 +54,7 @@ abstract final class CupertinoSheet {
   }) {
     final navigator = Navigator.of(context, rootNavigator: useRootNavigator);
     return navigator.push<T>(
-      CupertinoSheetRoute<T>(
+      IosSheetRoute<T>(
         settings: settings,
         builder: builder,
         detents: detents,
@@ -75,9 +75,9 @@ abstract final class CupertinoSheet {
   }
 
   /// 获取最近的 Sheet 路由。可在面板正文内调用 snapTo 切换停靠位置。
-  static CupertinoSheetRoute<dynamic> of(BuildContext context) {
+  static IosSheetRoute<dynamic> of(BuildContext context) {
     final host = context.getInheritedWidgetOfExactType<_SheetHost>();
-    if (host == null) throw FlutterError('当前上下文不在 CupertinoSheet 中。');
+    if (host == null) throw FlutterError('当前上下文不在 IosSheet 中。');
     return host.route;
   }
 
@@ -90,13 +90,13 @@ abstract final class CupertinoSheet {
 
 /// 可直接推入 Navigator 的半屏或全高面板。上一页通过 delegatedTransition 实时退到后方，
 /// 不截图、不复制页面，也不要求上一页手动安装过渡组件。
-class CupertinoSheetRoute<T> extends PageRoute<T> {
-  /// 指定可停靠高度和面板正文。一般通过 [CupertinoSheet.show] 自动捕获主题。
-  CupertinoSheetRoute({
+class IosSheetRoute<T> extends PageRoute<T> {
+  /// 指定可停靠高度和面板正文。一般通过 [IosSheet.show] 自动捕获主题。
+  IosSheetRoute({
     required this.builder,
     super.settings,
-    Set<CupertinoSheetDetent> detents = const {.large},
-    CupertinoSheetDetent? initialDetent,
+    Set<IosSheetDetent> detents = const {.large},
+    IosSheetDetent? initialDetent,
     this.onDetentChanged,
     this.topGap = .08,
     this.enableDrag = true,
@@ -109,7 +109,7 @@ class CupertinoSheetRoute<T> extends PageRoute<T> {
     this.textDirection,
     this.reduceMotion = false,
   }) : detents = .unmodifiable(detents),
-       _detent = initialDetent ?? (detents.contains(CupertinoSheetDetent.medium) ? .medium : .large),
+       _detent = initialDetent ?? (detents.contains(IosSheetDetent.medium) ? .medium : .large),
        super(
          barrierDismissible: dismissible,
          allowSnapshotting: false,
@@ -124,10 +124,10 @@ class CupertinoSheetRoute<T> extends PageRoute<T> {
   final WidgetBuilder builder;
 
   /// 可用档位。没有指定初始值时，从最小档位打开。
-  final Set<CupertinoSheetDetent> detents;
+  final Set<IosSheetDetent> detents;
 
   /// 档位改变时通知一次；手指移动途中不触发。
-  final ValueChanged<CupertinoSheetDetent>? onDetentChanged;
+  final ValueChanged<IosSheetDetent>? onDetentChanged;
 
   /// 展开时顶部留白与视口高度的比值，范围为 0 到 0.9。仍会避开状态栏。
   final double topGap;
@@ -172,8 +172,8 @@ class CupertinoSheetRoute<T> extends PageRoute<T> {
   Duration get reverseTransitionDuration => reduceMotion ? .zero : const .new(milliseconds: 290);
 
   /// 最近一次确定的停靠位置，拖动中的预览不改变它。
-  CupertinoSheetDetent get currentDetent => _detent;
-  CupertinoSheetDetent _detent;
+  IosSheetDetent get currentDetent => _detent;
+  IosSheetDetent _detent;
   late final AnimationController _extent;
   late final _drag = _SheetDrag(this);
 
@@ -190,7 +190,7 @@ class CupertinoSheetRoute<T> extends PageRoute<T> {
   }
 
   /// 将面板吸附到指定高度。无效档位会直接报错，不会让面板停在半路。
-  void snapTo(CupertinoSheetDetent target) {
+  void snapTo(IosSheetDetent target) {
     if (!detents.contains(target)) throw ArgumentError.value(target, 'target', '未配置的停靠位置');
     if (!isCurrent) return;
     final changed = _detent != target;
@@ -210,7 +210,7 @@ class CupertinoSheetRoute<T> extends PageRoute<T> {
   DelegatedTransitionBuilder get delegatedTransition => _behind;
 
   Widget _behind(BuildContext context, _, flutter.Animation<double> secondary, bool allowSnapshotting, Widget? child) {
-    final stacked = ModalRoute.of(context) is CupertinoSheetRoute;
+    final stacked = ModalRoute.of(context) is IosSheetRoute;
     final color = Div.of(context).bgColor;
     return AnimatedBuilder(
       animation: _extent,
@@ -313,7 +313,7 @@ class CupertinoSheetRoute<T> extends PageRoute<T> {
                     ? _ios26(color, skin.panelRadius, fraction, glass: !media.highContrast)
                     : _ios18(color, skin.panelRadius);
                 final inset = math.max(math.min(frame.gap, box.maxWidth / 4), (box.maxWidth - 640) / 2);
-                final minimum = detents.contains(CupertinoSheetDetent.medium) ? .5 : 1.0;
+                final minimum = detents.contains(IosSheetDetent.medium) ? .5 : 1.0;
                 return Stack(
                   fit: .expand,
                   children: [
@@ -374,7 +374,7 @@ class CupertinoSheetRoute<T> extends PageRoute<T> {
 class _SheetHost extends InheritedWidget {
   const _SheetHost({required this.route, required super.child});
 
-  final CupertinoSheetRoute<dynamic> route;
+  final IosSheetRoute<dynamic> route;
 
   @override
   bool updateShouldNotify(_SheetHost oldWidget) => oldWidget.route != route;

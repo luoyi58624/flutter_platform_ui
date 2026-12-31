@@ -7,10 +7,10 @@ import 'package:ios_ui/ios_ui.dart';
 
 /// Try a color here, or use the color well to edit a draft.
 @Preview(name: 'Ink colors', group: 'iOS', size: .new(396, 572))
-Widget iosColorPicker() => const CupertinoApp(initialRoute: '/', home: _Ink());
+Widget iosColorPicker() => const IosApp(initialRoute: '/', home: _Ink());
 
 void main() {
-  Components.instance = const CupertinoComponents(version: .ios26);
+  Components.instance = const IosComponents(version: .ios26);
   runApp(App(child: iosColorPicker()));
 }
 
@@ -23,10 +23,10 @@ class _Ink extends HookWidget {
     final color = useState<Color?>(const .new(0xff7841d9));
     final ink = color.value!;
     final sample = Color.alphaBlend(ink, Div.of(context).bgColor);
-    return CupertinoPageScaffold(
-      navigationBar: CupertinoNavigationBar(
+    return IosPageScaffold(
+      navigationBar: IosNavigationBar(
         middle: 'Ink',
-        trailing: CupertinoColorWell(
+        trailing: IosColorWell(
           modelValue: color,
           initialMode: .spectrum,
           labels: const .english(),
@@ -64,14 +64,14 @@ class _Ink extends HookWidget {
                         fit: .scaleDown,
                         child: Div(
                           style: const .new(fontWeight: .w600, fontSize: 16),
-                          child: '#${CupertinoColorPicker.hex(ink)}',
+                          child: '#${IosColorPicker.hex(ink)}',
                         ),
                       ),
                     ),
                   ],
                 ),
               ),
-              CupertinoColorPicker(
+              IosColorPicker(
                 value: ink,
                 labels: const .english(),
                 onChanged: (next) => color.value = next,

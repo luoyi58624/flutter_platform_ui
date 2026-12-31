@@ -15,9 +15,9 @@ import '../navigation_bar/index.dart';
 
 /// 侧边栏中的一个目标。用 [value] 表示身份，不依赖顺序或翻译后的名称。
 @immutable
-class CupertinoSidebarItem<T extends Object> {
+class IosSidebarItem<T extends Object> {
   /// 建议使用简短的 [title]，它也是内置详情导航栏的标题。
-  const CupertinoSidebarItem({
+  const IosSidebarItem({
     required this.value,
     required this.title,
     this.subtitle,
@@ -33,7 +33,7 @@ class CupertinoSidebarItem<T extends Object> {
   final String title;
   final String? subtitle;
 
-  /// 起始图标与末尾附件，例如 CupertinoBadge。
+  /// 起始图标与末尾附件，例如 IosBadge。
   final Widget? leading, trailing;
 
   /// 禁止此目标被选择。
@@ -42,9 +42,9 @@ class CupertinoSidebarItem<T extends Object> {
 
 /// 独立侧边栏。内部可滚动，放在高度有限的区域。由父级管理当前选择。
 /// 导航目标需要直接激活；上下滑动只滚动列表，不会切换目标。
-class CupertinoSidebar<T extends Object> extends StatefulWidget {
+class IosSidebar<T extends Object> extends StatefulWidget {
   /// [selectedValue] 为空时没有高亮行。
-  const CupertinoSidebar({
+  const IosSidebar({
     super.key,
     required this.items,
     required this.onSelected,
@@ -55,7 +55,7 @@ class CupertinoSidebar<T extends Object> extends StatefulWidget {
   });
 
   /// 按显示顺序排列的目标。
-  final List<CupertinoSidebarItem<T>> items;
+  final List<IosSidebarItem<T>> items;
 
   /// 已选业务键。重新排序不影响选择。
   final T? selectedValue;
@@ -70,10 +70,10 @@ class CupertinoSidebar<T extends Object> extends StatefulWidget {
   final bool showChevron;
 
   @override
-  State<CupertinoSidebar<T>> createState() => _SidebarState<T>();
+  State<IosSidebar<T>> createState() => _SidebarState<T>();
 }
 
-class _SidebarState<T extends Object> extends State<CupertinoSidebar<T>> {
+class _SidebarState<T extends Object> extends State<IosSidebar<T>> {
   final _scroll = GlobalKey<ScrollState>();
   final _list = UniqueKey();
   final _indices = <T, int>{};
@@ -88,7 +88,7 @@ class _SidebarState<T extends Object> extends State<CupertinoSidebar<T>> {
   }
 
   @override
-  void didUpdateWidget(CupertinoSidebar<T> oldWidget) {
+  void didUpdateWidget(IosSidebar<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
     _indexItems(previous: oldWidget.selectedValue);
   }
@@ -127,7 +127,7 @@ class _SidebarState<T extends Object> extends State<CupertinoSidebar<T>> {
     final vars = Div.of(context);
     final contrast = MediaQuery.maybeHighContrastOf(context) == true;
     final tint = vars.primary;
-    return CupertinoScrollView(
+    return IosScrollView(
       scrollKey: _scroll,
       primary: false,
       padding: const .fromLTRB(10, 8, 10, 16),
@@ -145,7 +145,7 @@ class _SidebarState<T extends Object> extends State<CupertinoSidebar<T>> {
               key: ValueKey<T>(item.value),
               builder: (context) {
                 if (_revealScheduled && index == _active) _current = context;
-                return CupertinoListTile(
+                return IosListTile(
                   title: Div(
                     style: const .new(maxLines: 1, textOverflow: .ellipsis),
                     child: item.title,
@@ -188,9 +188,9 @@ class _SidebarState<T extends Object> extends State<CupertinoSidebar<T>> {
 ///
 /// [value] 和 [modelValue] 二选一，空值表示未选择。窄屏返回时清空选择，
 /// 调整窗口宽度、横竖屏切换、重排或修改标题均保留同一目标的编辑状态。
-class CupertinoNavigationSplitView<T extends Object> extends ModelValue<T?> {
+class IosNavigationSplitView<T extends Object> extends ModelValue<T?> {
   /// [detailBuilder] 构建导航栏下方的正文；没有目标、目标被禁用时不调用。
-  const CupertinoNavigationSplitView({
+  const IosNavigationSplitView({
     super.key,
     super.value,
     super.modelValue,
@@ -208,7 +208,7 @@ class CupertinoNavigationSplitView<T extends Object> extends ModelValue<T?> {
        assert(breakpoint > 0 && breakpoint < double.infinity);
 
   /// 每个目标使用唯一的业务键。移除或禁用选中项时不自动选择其他项，也不改写外部模型。
-  final List<CupertinoSidebarItem<T>> items;
+  final List<IosSidebarItem<T>> items;
 
   /// 打开目标时才构建。切换到不同目标会创建新的详情子树。
   final Widget Function(BuildContext context, T value) detailBuilder;
@@ -230,24 +230,24 @@ class CupertinoNavigationSplitView<T extends Object> extends ModelValue<T?> {
   final String backButtonLabel;
 
   @override
-  State<CupertinoNavigationSplitView<T>> createState() => _SplitState<T>();
+  State<IosNavigationSplitView<T>> createState() => _SplitState<T>();
 }
 
-class _SplitState<T extends Object> extends State<CupertinoNavigationSplitView<T>>
-    with ModelValueMixin<CupertinoNavigationSplitView<T>, T?> {
+class _SplitState<T extends Object> extends State<IosNavigationSplitView<T>>
+    with ModelValueMixin<IosNavigationSplitView<T>, T?> {
   final _navigator = GlobalKey<NavigatorState>();
   final _sidebar = GlobalKey();
   T? _shown;
   GlobalKey? _detail;
 
   @override
-  void didUpdateWidget(CupertinoNavigationSplitView<T> oldWidget) {
+  void didUpdateWidget(IosNavigationSplitView<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.modelValue == null && widget.value == null && oldWidget.value != null) receiveValue(null);
   }
 
   /// 一次展示对应一把身份键。窗口折叠时移动原子树；换目标后，旧路由的退场不能清空新值。
-  CupertinoSidebarItem<T>? _resolve() {
+  IosSidebarItem<T>? _resolve() {
     final current = widget.items.where((item) => !item.disabled && item.value == value).firstOrNull;
     if (current?.value != _shown) {
       _shown = current?.value;
@@ -265,10 +265,10 @@ class _SplitState<T extends Object> extends State<CupertinoNavigationSplitView<T
       builder: (context, constraints) {
         final width = constraints.maxWidth;
         final compact = width < widget.breakpoint;
-        final sidebar = CupertinoPageScaffold(
+        final sidebar = IosPageScaffold(
           backgroundColor: compact ? null : vars.cardColor,
-          navigationBar: CupertinoNavigationBar(middle: widget.sidebarTitle, automaticallyImplyLeading: false),
-          child: CupertinoSidebar<T>(
+          navigationBar: IosNavigationBar(middle: widget.sidebarTitle, automaticallyImplyLeading: false),
+          child: IosSidebar<T>(
             key: _sidebar,
             items: widget.items,
             selectedValue: current?.value,
@@ -280,8 +280,8 @@ class _SplitState<T extends Object> extends State<CupertinoNavigationSplitView<T
         );
         final detail = current == null
             ? null
-            : CupertinoPageScaffold(
-                navigationBar: CupertinoNavigationBar(
+            : IosPageScaffold(
+                navigationBar: IosNavigationBar(
                   middle: current.title,
                   automaticallyImplyLeading: compact,
                   backButtonLabel: widget.backButtonLabel,
@@ -297,8 +297,8 @@ class _SplitState<T extends Object> extends State<CupertinoNavigationSplitView<T
             child: Navigator(
               key: _navigator,
               pages: [
-                CupertinoPage<void>(key: const ValueKey('sidebar'), title: widget.sidebarTitle, child: sidebar),
-                if (detail != null) CupertinoPage<void>(key: ObjectKey(_detail), title: current!.title, child: detail),
+                IosPage<void>(key: const ValueKey('sidebar'), title: widget.sidebarTitle, child: sidebar),
+                if (detail != null) IosPage<void>(key: ObjectKey(_detail), title: current!.title, child: detail),
               ],
               onDidRemovePage: (page) {
                 if (mounted && _detail != null && page.key == ObjectKey(_detail) && _shown == value) setValue(null);
@@ -315,13 +315,13 @@ class _SplitState<T extends Object> extends State<CupertinoNavigationSplitView<T
               width: math.min(widget.sidebarWidth, width * .45),
               child: MediaQuery.removePadding(context: context, removeLeft: rtl, removeRight: !rtl, child: sidebar),
             ),
-            const CupertinoDivider(vertical: true),
+            const IosDivider(vertical: true),
             Expanded(
               child: MediaQuery.removePadding(
                 context: context,
                 removeLeft: !rtl,
                 removeRight: rtl,
-                child: detail ?? CupertinoPageScaffold(child: widget.placeholder),
+                child: detail ?? IosPageScaffold(child: widget.placeholder),
               ),
             ),
           ],

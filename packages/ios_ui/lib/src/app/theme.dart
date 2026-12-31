@@ -5,9 +5,9 @@ import 'package:core_widgets/style.dart';
 
 /// 随明暗模式和高对比度变化的语义颜色。调用 [resolveFrom] 时才订阅当前环境。
 @immutable
-class CupertinoDynamicColor {
+class IosDynamicColor {
   /// 高对比度配色可选；没有提供时沿用对应明暗模式下的常规颜色。
-  const CupertinoDynamicColor({
+  const IosDynamicColor({
     required this.color,
     required this.darkColor,
     this.highContrastColor,
@@ -30,12 +30,12 @@ class CupertinoDynamicColor {
 }
 
 /// 常用语义色。业务强调色应优先读取应用主题中的 primary。
-abstract final class CupertinoColors {
+abstract final class IosColors {
   /// 正文。
-  static const label = CupertinoDynamicColor(color: .new(0xff000000), darkColor: .new(0xffffffff));
+  static const label = IosDynamicColor(color: .new(0xff000000), darkColor: .new(0xffffffff));
 
   /// 附加说明。
-  static const secondaryLabel = CupertinoDynamicColor(
+  static const secondaryLabel = IosDynamicColor(
     color: .new(0x993c3c43),
     darkColor: .new(0x99ebebf5),
     highContrastColor: .new(0xcc3c3c43),
@@ -43,7 +43,7 @@ abstract final class CupertinoColors {
   );
 
   /// 列表和工具栏的细分隔线。
-  static const separator = CupertinoDynamicColor(
+  static const separator = IosDynamicColor(
     color: .new(0x4a3c3c43),
     darkColor: .new(0x99545458),
     highContrastColor: .new(0x993c3c43),
@@ -51,13 +51,13 @@ abstract final class CupertinoColors {
   );
 
   /// 普通页面背景。
-  static const systemBackground = CupertinoDynamicColor(color: .new(0xffffffff), darkColor: .new(0xff000000));
+  static const systemBackground = IosDynamicColor(color: .new(0xffffffff), darkColor: .new(0xff000000));
 
   /// 分组背景。
-  static const secondarySystemBackground = CupertinoDynamicColor(color: .new(0xfff2f2f7), darkColor: .new(0xff1c1c1e));
+  static const secondarySystemBackground = IosDynamicColor(color: .new(0xfff2f2f7), darkColor: .new(0xff1c1c1e));
 
   /// 默认链接与选择色。
-  static const systemBlue = CupertinoDynamicColor(
+  static const systemBlue = IosDynamicColor(
     color: .new(0xff007aff),
     darkColor: .new(0xff0a84ff),
     highContrastColor: .new(0xff0040dd),
@@ -65,7 +65,7 @@ abstract final class CupertinoColors {
   );
 
   /// 删除、错误等警示。
-  static const systemRed = CupertinoDynamicColor(
+  static const systemRed = IosDynamicColor(
     color: .new(0xffff3b30),
     darkColor: .new(0xffff453a),
     highContrastColor: .new(0xffd70015),
@@ -73,25 +73,20 @@ abstract final class CupertinoColors {
   );
 
   /// 表示成功或开启。
-  static const systemGreen = CupertinoDynamicColor(color: .new(0xff34c759), darkColor: .new(0xff30d158));
+  static const systemGreen = IosDynamicColor(color: .new(0xff34c759), darkColor: .new(0xff30d158));
 
   /// 橙色提醒。
-  static const systemOrange = CupertinoDynamicColor(color: .new(0xffff9500), darkColor: .new(0xffff9f0a));
+  static const systemOrange = IosDynamicColor(color: .new(0xffff9500), darkColor: .new(0xffff9f0a));
 
   /// 次要图标和占位信息。
-  static const systemGrey = CupertinoDynamicColor(color: .new(0xff8e8e93), darkColor: .new(0xff98989d));
+  static const systemGrey = IosDynamicColor(color: .new(0xff8e8e93), darkColor: .new(0xff98989d));
 }
 
 /// 组件排版，按字段叠加在当前版本的默认样式上。
 @immutable
-class CupertinoTextThemeData {
+class IosTextThemeData {
   /// 各类文字只需填写要覆盖的样式。
-  const CupertinoTextThemeData({
-    this.textStyle,
-    this.navTitleTextStyle,
-    this.navLargeTitleTextStyle,
-    this.actionTextStyle,
-  });
+  const IosTextThemeData({this.textStyle, this.navTitleTextStyle, this.navLargeTitleTextStyle, this.actionTextStyle});
 
   /// 页面正文。
   final Style? textStyle;
@@ -105,9 +100,9 @@ class CupertinoTextThemeData {
 
 /// 可共享的应用主题。未指定的明暗模式跟随外部主题或平台。
 @immutable
-class CupertinoThemeData {
+class IosThemeData {
   /// 颜色同时作用于浅色和深色。按模式分别设置时可用 [style] 的 onDark。
-  const CupertinoThemeData({
+  const IosThemeData({
     this.brightness,
     this.primaryColor,
     this.scaffoldBackgroundColor,
@@ -123,7 +118,7 @@ class CupertinoThemeData {
   final Color? primaryColor, scaffoldBackgroundColor, barBackgroundColor;
 
   /// 组件字体与排版。
-  final CupertinoTextThemeData textTheme;
+  final IosTextThemeData textTheme;
 
   /// 额外的 core_widgets 样式与变量。
   final Style? style;
@@ -136,17 +131,17 @@ class CupertinoThemeData {
 }
 
 /// 覆盖局部配色、亮度与排版，组件实现仍由 main 选择。
-class CupertinoTheme extends StatelessWidget {
-  const CupertinoTheme({super.key, required this.data, required this.child});
+class IosTheme extends StatelessWidget {
+  const IosTheme({super.key, required this.data, required this.child});
 
   /// 局部主题。
-  final CupertinoThemeData data;
+  final IosThemeData data;
 
   /// 使用该主题的子树。
   final Widget child;
 
   /// 读取局部主题。没有局部主题时仍能使用默认配置。
-  static CupertinoThemeData of(BuildContext context) =>
+  static IosThemeData of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_ThemeScope>()?.data ?? const .new();
 
   @override
@@ -163,7 +158,7 @@ class CupertinoTheme extends StatelessWidget {
 
 class _ThemeScope extends InheritedTheme {
   const _ThemeScope({required this.data, required super.child});
-  final CupertinoThemeData data;
+  final IosThemeData data;
 
   @override
   bool updateShouldNotify(_ThemeScope oldWidget) => data != oldWidget.data;

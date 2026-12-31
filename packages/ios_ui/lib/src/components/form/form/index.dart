@@ -10,30 +10,30 @@ import '../../skin/index.dart';
 import '../text_field/index.dart';
 
 /// iOS 表单。复用基础表单的字段注册、输入法提交、首错定位和模型重置。
-class CupertinoForm extends Form {
+class IosForm extends Form {
   /// model 是可写的业务数据。保持同一个 Map 实例，reset 会恢复接入时的值。
-  const CupertinoForm({super.key, required super.model, super.rules, required super.child});
+  const IosForm({super.key, required super.model, super.rules, required super.child});
 
   /// 在子控件的回调里获取表单状态，调用 submit、setField 或 reset。
-  static CupertinoFormState of(BuildContext context) =>
-      context.findAncestorStateOfType<CupertinoFormState>() ?? (throw FlutterError('未找到 CupertinoForm。'));
+  static IosFormState of(BuildContext context) =>
+      context.findAncestorStateOfType<IosFormState>() ?? (throw FlutterError('未找到 IosForm。'));
 
   @override
-  CupertinoFormState createState() => CupertinoFormState();
+  IosFormState createState() => IosFormState();
 }
 
 /// 可通过 GlobalKey 访问。submit 会先提交活动编辑器草稿，再校验并定位第一个错误。
-class CupertinoFormState extends FormState {
+class IosFormState extends FormState {
   @override
   Widget build(BuildContext context) {
-    CupertinoComponents.of(context);
+    IosComponents.of(context);
     return FocusTraversalGroup(
       child: Div(
         style: .new(
           vars: {
             Tokens.formItem: FormItemThemeData(
               compact: true,
-              errorStyle: .new(fontSize: 13, color: CupertinoColors.systemRed.resolveFrom(context)),
+              errorStyle: .new(fontSize: 13, color: IosColors.systemRed.resolveFrom(context)),
             ),
           },
         ),
@@ -44,13 +44,12 @@ class CupertinoFormState extends FormState {
 }
 
 /// 将表单行组织为整宽或内缩分组。本身不创建滚动视口，也不会隔离外层表单模型。
-class CupertinoFormSection extends StatelessWidget {
+class IosFormSection extends StatelessWidget {
   /// 整宽分组。
-  const CupertinoFormSection({super.key, required this.children, this.header, this.footer, this.style})
-    : _inset = false;
+  const IosFormSection({super.key, required this.children, this.header, this.footer, this.style}) : _inset = false;
 
   /// 内缩圆角分组。
-  const CupertinoFormSection.insetGrouped({super.key, required this.children, this.header, this.footer, this.style})
+  const IosFormSection.insetGrouped({super.key, required this.children, this.header, this.footer, this.style})
     : _inset = true;
 
   final bool _inset;
@@ -64,7 +63,7 @@ class CupertinoFormSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final section = _inset ? CupertinoListSection.insetGrouped : CupertinoListSection.new;
+    final section = _inset ? IosListSection.insetGrouped : IosListSection.new;
     return FocusTraversalGroup(
       child: section(header: header, footer: footer, style: style, children: children),
     );
@@ -72,9 +71,9 @@ class CupertinoFormSection extends StatelessWidget {
 }
 
 /// 由标签、内容、说明和错误组成的表单行。窄屏或大字体下自动把标签移到上方。
-class CupertinoFormRow extends StatelessWidget {
-  /// prop 对应 CupertinoForm.model 的键。子控件没有显式 value/modelValue 时由表单接管。
-  const CupertinoFormRow({
+class IosFormRow extends StatelessWidget {
+  /// prop 对应 IosForm.model 的键。子控件没有显式 value/modelValue 时由表单接管。
+  const IosFormRow({
     super.key,
     required this.child,
     this.prop,
@@ -100,7 +99,7 @@ class CupertinoFormRow extends StatelessWidget {
   /// 整行样式。
   final Style? style;
 
-  /// 一个表单字段，例如 CupertinoStepper 或 CupertinoCheckboxGroup。
+  /// 一个表单字段，例如 IosStepper 或 IosCheckboxGroup。
   final Widget child;
 
   @override
@@ -117,7 +116,7 @@ class CupertinoFormRow extends StatelessWidget {
         minHeight: skin.formRowHeight,
         fontSize: 17,
       ).merge(style),
-      errorStyle: .new(color: CupertinoColors.systemRed.resolveFrom(context), fontSize: 13),
+      errorStyle: .new(color: IosColors.systemRed.resolveFrom(context), fontSize: 13),
       child: LayoutBuilder(
         builder: (context, bounds) {
           final stacked = scale > 22 || bounds.maxWidth < prefixWidth + 128;
@@ -144,7 +143,7 @@ class CupertinoFormRow extends StatelessWidget {
                 ),
               if (helper != null)
                 Div(
-                  style: .new(fontSize: 13, color: CupertinoColors.secondaryLabel.resolveFrom(context)),
+                  style: .new(fontSize: 13, color: IosColors.secondaryLabel.resolveFrom(context)),
                   child: helper,
                 ),
             ],
@@ -156,9 +155,9 @@ class CupertinoFormRow extends StatelessWidget {
 }
 
 /// 内嵌单行编辑器的表单行。显式值、外部模型和表单 prop 三选一。
-class CupertinoTextFormFieldRow extends StatelessWidget {
+class IosTextFormFieldRow extends StatelessWidget {
   /// 无边框输入区与分组背景融为一体，保留清除、密码、键盘动作和光标操作。
-  const CupertinoTextFormFieldRow({
+  const IosTextFormFieldRow({
     super.key,
     this.prop,
     this.prefix,
@@ -221,13 +220,13 @@ class CupertinoTextFormFieldRow extends StatelessWidget {
   final Style? style;
 
   @override
-  Widget build(BuildContext context) => CupertinoFormRow(
+  Widget build(BuildContext context) => IosFormRow(
     prop: prop,
     prefix: prefix,
     prefixWidth: prefixWidth,
     helper: helper,
     error: error,
-    child: CupertinoTextField(
+    child: IosTextField(
       value: value,
       modelValue: modelValue,
       onChanged: onChanged,

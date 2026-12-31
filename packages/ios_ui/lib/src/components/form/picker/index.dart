@@ -21,9 +21,9 @@ part 'time_picker.dart';
 ///
 /// 传 value 设置初值，或传 modelValue 双向绑定。无效值只在界面回退到首个可选项，
 /// 不主动修改外部数据；用户停止在禁用项上时沿滚动方向寻找下一项。
-class CupertinoPicker<T extends Object> extends ModelValue<T> {
+class IosPicker<T extends Object> extends ModelValue<T> {
   /// 默认显示五行，行高会随系统文字缩放增大。
-  const CupertinoPicker({
+  const IosPicker({
     super.key,
     super.value,
     super.modelValue,
@@ -35,7 +35,7 @@ class CupertinoPicker<T extends Object> extends ModelValue<T> {
     this.semanticLabel,
     this.itemExtent = 36,
     this.visibleItemCount = 5,
-    this.selectionOverlay = const CupertinoPickerDefaultSelectionOverlay(),
+    this.selectionOverlay = const IosPickerDefaultSelectionOverlay(),
     this.style,
   }) : assert(itemExtent > 0 && itemExtent < double.infinity),
        assert(visibleItemCount > 0 && visibleItemCount % 2 == 1);
@@ -68,13 +68,13 @@ class CupertinoPicker<T extends Object> extends ModelValue<T> {
   final Style? style;
 
   @override
-  State<CupertinoPicker<T>> createState() => _PickerState<T>();
+  State<IosPicker<T>> createState() => _PickerState<T>();
 }
 
-class _PickerState<T extends Object> extends State<CupertinoPicker<T>>
-    with ModelValueMixin<CupertinoPicker<T>, T>, FormModelValueMixin<CupertinoPicker<T>, T> {
+class _PickerState<T extends Object> extends State<IosPicker<T>>
+    with ModelValueMixin<IosPicker<T>, T>, FormModelValueMixin<IosPicker<T>, T> {
   List<PickerOption<T>> get _items {
-    if (widget.items.isEmpty) throw FlutterError('CupertinoPicker 至少需要一个选项。');
+    if (widget.items.isEmpty) throw FlutterError('IosPicker 至少需要一个选项。');
     return widget.items;
   }
 
@@ -111,9 +111,9 @@ class _PickerState<T extends Object> extends State<CupertinoPicker<T>>
 }
 
 /// 定高滚轮的选中带。组合多个独立滚轮时可分别关闭内侧圆角。
-class CupertinoPickerDefaultSelectionOverlay extends StatelessWidget {
+class IosPickerDefaultSelectionOverlay extends StatelessWidget {
   /// 首尾圆角按照阅读方向解析。
-  const CupertinoPickerDefaultSelectionOverlay({
+  const IosPickerDefaultSelectionOverlay({
     super.key,
     this.background,
     this.capStartEdge = true,
@@ -152,7 +152,7 @@ class _WheelGroup extends StatelessWidget {
     required this.visibleItemCount,
     required this.columns,
     this.style,
-    this.selectionOverlay = const CupertinoPickerDefaultSelectionOverlay(),
+    this.selectionOverlay = const IosPickerDefaultSelectionOverlay(),
   });
 
   final double itemExtent;
@@ -163,7 +163,7 @@ class _WheelGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    CupertinoComponents.of(context);
+    IosComponents.of(context);
     final vars = Div.of(context);
     final extent = math.max(itemExtent, MediaQuery.textScalerOf(context).scale(style?.fontSize ?? 21) * 1.25 + 6);
     final contrast = MediaQuery.highContrastOf(context);

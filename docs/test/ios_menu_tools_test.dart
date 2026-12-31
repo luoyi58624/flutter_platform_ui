@@ -25,10 +25,10 @@ void main() {
     await tester.tapLabel('Cool');
     expect(tester.label('Dawn'), findsOneWidget);
     expect(tester.label('Grid'), findsNothing);
-    await tester.tap(find.byType(CupertinoMenuAnchor));
+    await tester.tap(find.byType(IosMenuAnchor));
     await tester.pumpAndSettle();
     await tester.tapLabel('Grid');
-    final bar = tester.widget<CupertinoToolbar>(find.byType(CupertinoToolbar));
+    final bar = tester.widget<IosToolbar>(find.byType(IosToolbar));
     expect(bar.items.last.selected, isTrue);
   });
 }

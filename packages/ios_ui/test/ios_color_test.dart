@@ -5,11 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ios_ui/ios_ui.dart';
 
 void main() {
-  Widget host(Widget child, {CupertinoVersion version = .ios26}) {
-    Components.instance = CupertinoComponents(version: version);
+  Widget host(Widget child, {IosVersion version = .ios26}) {
+    Components.instance = IosComponents(version: version);
     return App(
-      child: CupertinoApp(
-        home: CupertinoPageScaffold(
+      child: IosApp(
+        home: IosPageScaffold(
           child: Center(child: SizedBox(width: 320, child: child)),
         ),
       ),
@@ -20,8 +20,8 @@ void main() {
   Finder plane(String title) => find.byWidgetPredicate(
     (w) => w is Div && w.semantics?.properties.label == title && w.semantics?.properties.slider == true,
   );
-  final field = find.byType(CupertinoTextField);
-  final well = find.byType(CupertinoColorWell);
+  final field = find.byType(IosTextField);
+  final well = find.byType(IosColorWell);
   Future<void> tap(WidgetTester tester, Finder finder) async {
     await tester.tapAt(tester.getCenter(finder.first));
     await tester.pumpAndSettle();
@@ -31,7 +31,7 @@ void main() {
     final model = ValueNotifier(const Color(0x80336699));
     addTearDown(model.dispose);
     final calls = <Color>[];
-    await tester.pumpWidget(host(CupertinoColorPicker(modelValue: model, onChanged: calls.add)));
+    await tester.pumpWidget(host(IosColorPicker(modelValue: model, onChanged: calls.add)));
     await tester.pumpAndSettle();
     final grid = plane('网格');
     final area = tester.getRect(grid);
@@ -58,7 +58,7 @@ void main() {
   testWidgets('光谱越界取边缘，灰阶后还原色相；输入、RGB 通道和外部更新共用模型', (tester) async {
     final model = ValueNotifier(const Color(0xff00ff00));
     addTearDown(model.dispose);
-    await tester.pumpWidget(host(CupertinoColorPicker(modelValue: model, initialMode: .spectrum)));
+    await tester.pumpWidget(host(IosColorPicker(modelValue: model, initialMode: .spectrum)));
     await tester.pumpAndSettle();
     final surface = tester.getRect(plane('光谱'));
     for (final x in [-20.0, surface.width + 20]) {
@@ -78,14 +78,14 @@ void main() {
     expect(model.value.toARGB32(), 0xffc01e74);
     await tap(tester, label('滑块'));
     expect(tester.state<InputState>(field).text, 'C01E74');
-    expect(find.byType(CupertinoSlider), findsNWidgets(4));
+    expect(find.byType(IosSlider), findsNWidgets(4));
     model.value = const .new(0xff1199bb);
     await tester.pumpAndSettle();
     expect(tester.state<InputState>(field).text, '1199BB');
-    final red = tester.getRect(find.byType(CupertinoSlider).first);
+    final red = tester.getRect(find.byType(IosSlider).first);
     await tester.tapAt(red.centerRight.translate(-2, 0));
     await tester.pumpAndSettle();
-    expect(CupertinoColorPicker.hex(model.value), 'FF99BB');
+    expect(IosColorPicker.hex(model.value), 'FF99BB');
   });
 
   testWidgets('色板焦点和读屏命令共用色表；透明度与禁用中的触摸互不干扰', (tester) async {
@@ -94,7 +94,7 @@ void main() {
     addTearDown(focus.dispose);
     addTearDown(model.dispose);
     Widget app({bool disabled = false}) =>
-        host(CupertinoColorPicker(modelValue: model, planeFocusNode: focus, disabled: disabled));
+        host(IosColorPicker(modelValue: model, planeFocusNode: focus, disabled: disabled));
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
     focus.requestFocus();
@@ -113,11 +113,11 @@ void main() {
     tester.widget<Div>(grid).semantics!.properties.onDecrease!();
     await tester.pumpAndSettle();
     expect(model.value, swatch);
-    final opacity = tester.getRect(find.byType(CupertinoSlider));
+    final opacity = tester.getRect(find.byType(IosSlider));
     await tester.tapAt(opacity.centerLeft.translate(2, 0));
     await tester.pumpAndSettle();
     expect(model.value.a, 0);
-    expect(CupertinoColorPicker.hex(model.value), CupertinoColorPicker.hex(swatch));
+    expect(IosColorPicker.hex(model.value), IosColorPicker.hex(swatch));
     final prev = model.value;
     final drag = await tester.startGesture(tester.getCenter(grid));
     await drag.moveBy(const .new(44, 22));
@@ -132,13 +132,13 @@ void main() {
     expect(tester.state<InputState>(field).text, '446622');
   });
 
-  for (final version in CupertinoVersion.values) {
+  for (final version in IosVersion.values) {
     testWidgets('$version 色井独立草稿，取消不回写、确认只交一次，外部改值撤销旧会话', (tester) async {
       final model = ValueNotifier<Color?>(const .new(0x4000ffee));
       addTearDown(model.dispose);
       final calls = <Color?>[];
       Widget app({bool disabled = false}) => host(
-        CupertinoColorWell(modelValue: model, onChanged: calls.add, supportsOpacity: false, disabled: disabled),
+        IosColorWell(modelValue: model, onChanged: calls.add, supportsOpacity: false, disabled: disabled),
         version: version,
       );
       await tester.pumpWidget(app());
@@ -146,7 +146,7 @@ void main() {
       expect(tester.getSize(well).width, greaterThanOrEqualTo(44));
       for (final accept in [false, true]) {
         await tap(tester, well);
-        expect(find.byType(CupertinoSlider), findsNothing);
+        expect(find.byType(IosSlider), findsNothing);
         final area = tester.getRect(plane('网格'));
         await tester.tapAt(area.topLeft.translate(area.width * .05, area.height * .06));
         await tester.pumpAndSettle();

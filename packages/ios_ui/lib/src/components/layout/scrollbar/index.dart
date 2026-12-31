@@ -2,10 +2,10 @@ import 'package:core_widgets/cores.dart' show ThemeModeProvider;
 import 'package:core_widgets/flutter_widgets.dart';
 
 /// Flutter Scrollable 的细型悬浮滚动条。长按滑块可加宽并拖动定位。
-/// core_widgets 的 Scroll 已有等价的 IosScrollbar 配置，无需再包一层。
-class CupertinoScrollbar extends RawScrollbar {
+/// core_widgets 的 Scroll 已有同名滚动条配置，使用它时无需再包一层。
+class IosScrollbar extends RawScrollbar {
   /// 常显或交互拖动时应为滚动视图和滚动条传入同一个 controller。
-  const CupertinoScrollbar({
+  const IosScrollbar({
     super.key,
     required super.child,
     super.controller,
@@ -33,10 +33,10 @@ class CupertinoScrollbar extends RawScrollbar {
   final double thicknessWhileDragging;
 
   @override
-  RawScrollbarState<CupertinoScrollbar> createState() => _ScrollbarState();
+  RawScrollbarState<IosScrollbar> createState() => _ScrollbarState();
 }
 
-class _ScrollbarState extends RawScrollbarState<CupertinoScrollbar> {
+class _ScrollbarState extends RawScrollbarState<IosScrollbar> {
   late final _press = AnimationController(vsync: this, duration: const .new(milliseconds: 120))..addListener(_resize);
 
   void _resize() {

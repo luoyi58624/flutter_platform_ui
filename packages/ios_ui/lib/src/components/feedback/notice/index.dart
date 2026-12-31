@@ -30,9 +30,9 @@ extension on ControlSkin {
 /// 应用内非模态通知。可以放进页面，也能通过 [show] 从顶部滑入，向上扫走。
 ///
 /// 不请求系统通知权限，不跨应用展示。要在页面关闭时撤销通知，可保存返回的 NoticeController。
-class CupertinoBanner extends StatelessWidget {
+class IosBanner extends StatelessWidget {
   /// 行内展示时不创建计时器，是否移除由 [onDismiss] 决定。
-  const CupertinoBanner({
+  const IosBanner({
     super.key,
     required this.title,
     this.message,
@@ -72,7 +72,7 @@ class CupertinoBanner extends StatelessWidget {
     VoidCallback? onAction,
     String dismissLabel = '关闭',
     Duration duration = const .new(seconds: 4),
-    Object group = CupertinoBanner,
+    Object group = IosBanner,
     bool rootOverlay = true,
     Style? style,
   }) {
@@ -94,7 +94,7 @@ class CupertinoBanner extends StatelessWidget {
               builder: (_, animation) => _BannerGesture(
                 animation: animation,
                 notice: notice,
-                child: CupertinoBanner(
+                child: IosBanner(
                   title: title,
                   message: message,
                   leading: leading,
@@ -129,7 +129,7 @@ class CupertinoBanner extends StatelessWidget {
     final vars = Div.of(context);
     final high = MediaQuery.highContrastOf(context);
     final surface = Color(vars.isDark ? 0xff303033 : 0xfff8f8fb);
-    final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
+    final secondary = IosColors.secondaryLabel.resolveFrom(context);
     return Div(
       semantics: .new(container: true, properties: .new(liveRegion: true, onDismiss: onDismiss)),
       style: Style(
@@ -269,10 +269,10 @@ class _BannerGestureState extends State<_BannerGesture> {
   }
 }
 
-/// 不拦截点击的底部轻提示。需要用户做选择时应改用 CupertinoBanner。
-class CupertinoToast extends StatelessWidget {
+/// 不拦截点击的底部轻提示。需要用户做选择时应改用 IosBanner。
+class IosToast extends StatelessWidget {
   /// 简短的状态文字，可配合前缀图标。
-  const CupertinoToast({super.key, required this.message, this.icon});
+  const IosToast({super.key, required this.message, this.icon});
 
   /// 提示文字、可选前缀。
   final String message;
@@ -284,7 +284,7 @@ class CupertinoToast extends StatelessWidget {
     required String message,
     Widget? icon,
     Duration duration = const .new(seconds: 2),
-    Object group = CupertinoToast,
+    Object group = IosToast,
     bool rootOverlay = true,
   }) => Notice.show(
     context,
@@ -312,7 +312,7 @@ class CupertinoToast extends StatelessWidget {
                 opacity: animation,
                 child: ScaleTransition(
                   scale: animation.drive(Tween<double>(begin: .94, end: 1)),
-                  child: CupertinoToast(message: message, icon: icon),
+                  child: IosToast(message: message, icon: icon),
                 ),
               ),
             ),

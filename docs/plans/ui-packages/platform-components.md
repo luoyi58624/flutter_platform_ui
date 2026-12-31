@@ -43,7 +43,7 @@
 |---|---|---|
 | [应用入口](../../../packages/core_widgets/lib/src/base_widgets/app/components.dart) | `Components.instance` 默认可用，赋值不会通知组件树。`App` 只负责根样式 | 普通应用在 `main` 选择一次。只有演示切换时才手动重挂预览范围 |
 | [Base 入口](../../../packages/core_widgets/lib/base_widgets.dart) 与 [依赖测试](../../../packages/core_widgets/test/imports_test.dart) | `App`、`Components`、主题枚举和 token 放在 `src/base_widgets/app/` | 内核通过这个入口读应用配置，不直接导入具体按钮、表单等控件 |
-| [组件实验](../../../example/lib/src/pages/platform_button/index.dart) 与 [示例测试](../../../example/test/src/pages/platform_button_test.dart) | 工厂无参，每挂载一次产生一个 State。只有预览区域使用 `ObjectKey(components)` | 上方的选择组、计数、焦点和导航不随预览重挂。离开页面恢复原实现 |
+| [按钮测试](../../../example/test/src/pages/button_test.dart) | 工厂无参，每挂载一次产生一个 State。普通更新复用当前 State | 指针、键盘、读屏共用点击回调，不给 WidgetsApp 加平台 key |
 | [Base 按钮](../../../packages/core_widgets/lib/src/base_widgets/basic/button/button.dart) | `Button` 是有状态组件，内部构造 `Div` | 直接更新同一位置的声明时保留 State；按外观和语义查找内部的 Div，不把 Button 当 RenderDiv |
 | [Android](../../../packages/android_ui/lib/android_ui.dart)、[iOS](../../../packages/ios_ui/lib/ios_ui.dart)、[Windows](../../../packages/win_ui/lib/win_ui.dart) | 同时存在别名、Widget 子类、外层组合、静态调用、渲染和路由类型 | 不能按前缀批量改名。以实际类型定义和调用约定为准 |
 
@@ -53,7 +53,7 @@
 
 1. **Core** 保留 `Div`、图标、滚动、选区、编辑、浮层和菜单。需要应用默认值的代码经 `app/index.dart` 精确导入对应声明，不再查找 Provider。
 2. **Base** 在 `src/base_widgets/app/components.dart` 的 `Components` 上直接实现 `createButtonState()`，由 `base_widgets.dart` 导出。无品牌时默认返回可用的 `ButtonState`，不加中间类。
-3. **端包** 的 `AndroidComponents`、`CupertinoComponents`、`WinComponents` 直接继承它。一个端包可以不覆盖某项，此时继承基础实现。没有该端成品的功能明确标成“基础呈现”，不要把可调用误报为已有该端风格。
+3. **端包** 的 `AndroidComponents`、`IosComponents`、`WinComponents` 直接继承它。一个端包可以不覆盖某项，此时继承基础实现。没有该端成品的功能明确标成“基础呈现”，不要把可调用误报为已有该端风格。
 4. **导入** 端包使用 Base 的公开类型。应用从所选端包的同名导出拿到公共控件，也可直接导入 Base。品牌包内的 State 若跨 Dart library 被工厂引用，放在端包 `src` 下并使用可见类名，根入口不转导。不能跨文件 import 私有 `_State`。保留既有合理的 `part`，不把整个包拼成一个 library。
 5. **库内依赖** 工厂文件精确 import 具体 State 文件，控件只 import 所需的安装类型和自身依赖，避开从自己的聚合入口反向导入。声明间循环引用不应伴随顶层相互求值。工厂不能在顶层变量、类静态初始化、主题常量初始化时抢先读取单例。
 
@@ -73,12 +73,12 @@ void main() {
 | `Button.createState()` | `Components.instance.createButtonState()` |
 | `Components` | `ButtonState createButtonState() => .new();` |
 | `AndroidComponents` | `AndroidButtonState createButtonState() => .new();` |
-| `CupertinoComponents` | `CupertinoButtonState createButtonState() => .new();` |
+| `IosComponents` | `IosButtonState createButtonState() => .new();` |
 | `WinComponents` | `WinButtonState createButtonState() => .new();` |
 
 - 不传按钮、平台、版本或波纹参数。State 从 `widget` 读本次声明；需要应用级选项时直接读取 `Components.instance`。不共享 State，不缓存创建出来的按钮。
 - 端包内部可用文件级 `AndroidComponents get components => Components.instance as AndroidComponents`。前提是该代码由对应端的工厂或已明确安装该端的专属入口执行。禁止把这个 getter 转导到应用。**可以收窄全局实现，不能把公共 `widget` 强转回已经删除的品牌 Widget。**
-- `App` 位于根视图，包住 `WidgetsApp`、`CupertinoApp` 或现有应用壳。根应用的 `App`、根样式、主 Navigator 各由一个位置安装。标签页的独立 Navigator 保留。注册不放进 `build`、路由、页面、`WidgetsApp.builder`，也不在遇到异常后再次写实例。
+- `App` 位于根视图，包住 `WidgetsApp`、`IosApp` 或现有应用壳。根应用的 `App`、根样式、主 Navigator 各由一个位置安装。标签页的独立 Navigator 保留。注册不放进 `build`、路由、页面、`WidgetsApp.builder`，也不在遇到异常后再次写实例。
 - 每个 isolate 一次。多个视图共享同一 isolate 时共用设计系统。普通 rebuild、热重载、GlobalKey 搬迁都不能被用作更换类型的机制。新预览实例按第 10 节处理。
 
 <a id="installation"></a>
@@ -94,12 +94,12 @@ void main() {
 | 选区 host、文档选择、输入框右键、`styles/selection/menus.dart`、`FloatingToolbar` | 实现由 `Components.instance.selectionStyle` 与 `icons` 提供。颜色和可变样式仍从选区宿主读取 | 菜单和工具栏选到不同实现，禁用命令复活，Overlay 读取错误的背景和缩放 |
 | `PlatformIcons.current` 在 Checkbox、Tree、Table、Select 的直接回退 | 先显式图标，再取 `Components.instance.icons`。只有 Core 默认 `icons` 自己决定设备回退 | Windows 运行 Android 主题时混入桌面箭头。禁止让 `PlatformIcons.current` 再反查 `Components.icons` 形成循环 |
 | Android 的 `context.useM3`、`withRipple`、输入对比度、菜单前景色 | 设计版本、原始调色板读同一个 `AndroidComponents`。实际背景、交互色、明暗从局部 StyleContext 读 | 波纹 M2、表面 M3。把局部覆盖当作品牌基准，导致对比度计算错误 |
-| `CupertinoApp → CupertinoTheme.build`、`CupertinoComponents.of`、`ControlSkin.of`、`GlassSurface` | 删除重复安装和局部版本入口。版本与选区行为在启动时指定。`CupertinoTheme` 继续传播文字、动态色和亮度，局部 `Div` 承载已有样式 | 只改 `of` 会让玻璃路径在找不到旧作用域时静默跳过。不能把 `selectionStyle` 命令构造器误当作普通颜色变量 |
+| `IosApp → IosTheme.build`、`IosComponents.of`、`ControlSkin.of`、`GlassSurface` | 删除重复安装和局部版本入口。版本与选区行为在启动时指定。`IosTheme` 继续传播文字、动态色和亮度，局部 `Div` 承载已有样式 | 只改 `of` 会让玻璃路径在找不到旧作用域时静默跳过。不能把 `selectionStyle` 命令构造器误当作普通颜色变量 |
 | Win 的 `ControlSkin`、MenuStyle、Frame、Dialog、PropertySheet、Calendar、ColorPicker、InputFrame、TextEditor | 固定实现、默认语言与启动预设从 `WinComponents` 读取。动态样式跟随已有 `MediaQuery`、`ThemeModeProvider`、`WinFluent`、`Style.vars` 和输入主题 | 不能再用替换整个实例刷新强调色、标题栏和光标。`FrameScope` 与 `WinFluent` 仍需对应 context |
 
 ### 2.1 什么固定，什么继续动态
 
-- **应用启动**　Android、Cupertino、Windows 或自定义类型在入口选择。实际应用只用一个设计系统。同一实现内的 M2/M3、iOS 18/26 和 Windows 外观差异由已有的样式变量更新，不靠替换 State、给导航加 key 或重建整个应用。
+- **应用启动**　Android、iOS、Windows 或自定义类型在入口选择。实际应用只用一个设计系统。同一实现内的 M2/M3、iOS 18/26 和 Windows 外观差异由已有的样式变量更新，不靠替换 State、给导航加 key 或重建整个应用。
 - **保留运行时变化**　亮度、窗口尺寸、文字缩放、RTL、强调色、高对比度、动画偏好、输入法、安全区、焦点可见性、悬停、按压、选中和禁用。这些值不能在工厂里取，更不能用平台 Key 触发重新挂载。状态色由已有的 Style 机制处理。明暗覆盖只改绘制属性时应检查没有额外布局。
 - **Windows 偏好**　当前 `DesktopApp` 每次根据 `DesktopSession.prefs` 构造新 `WinComponents`。拆开之后，`prefs.accent` 更新主色变量，文字和图标跟随已有排版 Div，`caretColor/width/motionDuration` 走现有 `CaretStyle` 与输入主题，文本编辑器也要消费同一来源。标题栏着色由窗口框架读取当前窗口设置或已有局部样式，不能在通用 Button 上加字段。窗体激活、高对比度和可变强调色要共同参与决策。保留 `WinFluent` 的局部密度和弹层捕获。
 - **不删局部行为作用域**　`Form`、`FormItem`、`RadioGroup`、`CheckboxGroup`、`ScaffoldScope`、`FrameScope`、各 Navigator 与选择、弹层会话解决的是身份、所有权与更新范围。删除 `_ComponentScope` 不能顺手把这些对象改成全局对象。
@@ -177,10 +177,10 @@ void main() {
 |---|---|---|
 | [Base Button](../../../packages/core_widgets/lib/src/base_widgets/basic/button/button.dart) | `Button extends StatefulWidget`，只存声明。公共 State 建立事件、焦点、语义、最终布局和内容。基础版自己能工作，不预设某个品牌 | `ButtonFactory`、`ButtonElement`、`createButtonElement`、`_ButtonStyle on ButtonElement` 及对外导出 |
 | [Android](../../../packages/android_ui/lib/src/components/basic/button/index.dart) | 按一个版本源解析 M2/M3，合并一次调用方覆盖。真实热区、可见表面、进度覆盖和波纹分工保持清楚 | `AndroidButton` 外壳，所有 `return Button(...)` 回调路径 |
-| [iOS](../../../packages/ios_ui/lib/src/components/basic/button/index.dart) | 现有带 `GlassSurface` 的 State 直接继承 `ButtonState`。保留按下/移动光源、系统动作字体和减少动态效果 | `CupertinoButton`、`.filled` 的重复声明、向内部 Base Button 转发配置 |
+| [iOS](../../../packages/ios_ui/lib/src/components/basic/button/index.dart) | 现有带 `GlassSurface` 的 State 直接继承 `ButtonState`。保留按下/移动光源、系统动作字体和减少动态效果 | `IosButton`、`.filled` 的重复声明、向内部 Base Button 转发配置 |
 | [Windows](../../../packages/win_ui/lib/src/components/basic/button/index.dart) | 在该端 State 读取 `ControlSkin`，保留普通与强调外观缓存、Aero、Fluent、高对比度、焦点框 | `WinButton`、品牌外层 StatelessWidget 和重复构造字段 |
 
-**公共声明。** `Button` 保留 `type`、`variant`、`loading`，不加平台字段。`buildStyle()` 返回本次外观，基础实现合并空样式和 `widget.style`。`buildButton(BuildContext context)` 返回 `Widget`，内部构造 `Div`。`build` 在 `block` 时直接返回它，其余情况只包 `Center(widthFactor: 1, heightFactor: 1)`。
+**公共声明。** `Button` 保留 `type`、`variant`、`loading`，不加平台字段。`buildStyle()` 返回本次外观，基础实现合并空样式和 `widget.style`。`buildButton()` 返回 `Widget`，内部构造 `Div`。`build` 在 `block` 时直接返回它，其余情况只包 `Center(widthFactor: 1, heightFactor: 1)`。
 
 | 场景 | 当前写法与验收 |
 |---|---|
@@ -194,8 +194,8 @@ void main() {
 
 1. `event?.onTap ?? onTap` 为唯一业务回调。继续使用现有 `Button.wrapEvent` 的职责。已有点击和显式键盘策略时原样返回，无回调不加键盘激活。Enter 首按、Space 同一节点松开，各一次，重复键不连发。已有 `.none`、长按、双击和取消配置保留。
 2. `selected == null` 是普通按钮。显式 false 是允许选择但未选中。投给 Div 的布尔态与读屏可空态分开。`disabled || loading` 时不可激活，内容仍可读。读屏回调触发时检查当前 mounted、禁用、加载和当前回调。旧闭包不能提交旧对象。
-3. iOS 的 `buildEvent()` 在公共点击绑定上合成原有的光源跟踪，不另建手势区。平台需要修饰最终节点时覆写 `buildButton(context)`，不在内部再套一个 `Button`。
-4. Android 在原 Div 上只装一次 `withRipple()`。加载环绘制在波纹上方。移动示例直接读 `MobileComponents.ripple`，为 false 时不装扩展。保留原扩展的触点、键盘、多指、取消、M2 阴影和 M3 颗粒效果，不改动画代码。
+3. iOS 的 `buildEvent()` 在公共点击绑定上合成原有的光源跟踪，不另建手势区。平台需要修饰最终节点时覆写 `buildButton()`，不在内部再套一个 `Button`。
+4. Android 在原 Div 上只装一次 `withRipple()`。加载环绘制在波纹上方。保留原扩展的触点、键盘、多指、取消、M2 阴影和 M3 颗粒效果，不改动画代码。
 5. iOS 的指针跟踪必须链回原回调一次，光源更新不接管点击和滚动竞争。异步准备透镜完成后检查实例是否仍有效。Windows 默认值可按现有 skin 身份缓存，缓存外再处理本次覆盖和减少动画。
 
 ### 4.2 在换掉 Button 前先改完这些调用
@@ -238,7 +238,7 @@ void main() {
 
 ### 5.2 Form、FormItem 和组
 
-- `FormState` 持有 formData、字段注册、重置身份、校验错误、焦点定位和滚入视口。删除 `AndroidForm / AndroidFormState` 别名。CupertinoFormState 的焦点遍历和外观归入同一表单的构建，保留现有表单生命周期。普通表单无需多一份品牌模型。
+- `FormState` 持有 formData、字段注册、重置身份、校验错误、焦点定位和滚入视口。删除 `AndroidForm / AndroidFormState` 别名。IosFormState 的焦点遍历和外观归入同一表单的构建，保留现有表单生命周期。普通表单无需多一份品牌模型。
 - `FormItem` 统一 label、required、prop、错误槽和可访问描述。Android 的 `growForError` 会影响选区句柄尺寸，错误文字不能被 Input、FormItem 和品牌壳各绘一次。iOS 行式输入归入同一字段注册，分区和自定义行只负责排版。
 - `CheckboxGroup<T>` 和 `RadioGroup<T>` 保留按 option 订阅的 InheritedModel。组保存业务值，单项只显示 bool。`TagGroup<T>` 继续复用复选组，不增加独立的选择集合。`ButtonGroup` 的 single / multiple 复用同一套组能力。外观更新不重置 selected、校验结果或键盘遍历策略。
 - 旧 Android 选项的业务 `value`、iOS 的 `groupValue`、Windows 的独立布尔值不能批量同名替换。普通 `Checkbox/Radio` 只接受布尔值。把业务键交给组，在有组上下文的位置读 scope 并传入 `grouped`、`value` 和请求回调。现有列表和组构建逻辑直接消化这种映射，移除 `isToggle`、同一泛型在 T 与 bool 间来回强转、隐式拿 label 当 ID 的路径。
@@ -276,10 +276,10 @@ Slider 尤其要避免两个隐藏回归。现有 iOS 外层把区间 `disableSw
 
 | 现有入口 | 替换动作 |
 |---|---|
-| `AndroidInput`、`CupertinoTextField`、`WinInput` | `Input` 和现有多行构造共用 `InputState`。把已有前后缀、清除动作等多端共有字段合到一处。把 `widget as AndroidInput / CupertinoTextField / WinInput` 以及对应旧 widget 强转全部移除 |
+| `AndroidInput`、`IosTextField`、`WinInput` | `Input` 和现有多行构造共用 `InputState`。把已有前后缀、清除动作等多端共有字段合到一处。把 `widget as AndroidInput / IosTextField / WinInput` 以及对应旧 widget 强转全部移除 |
 | 现有 `InputState.buildWithTheme` 和 `buildContent` | 沿用直接传最终外观的路径。留给端实现处理错误边线、填充、前后缀、清除、装饰与内容布局。`editable` 子树只插一次。已经算出完整主题就不回到默认主题合并 |
 | `AndroidInputNumber`、`WinNumberBox` | 复用 InputNumberState 的 num? 模型、格式化和键盘步进。上下按钮、单位、错误提示与读屏标签在现有数字控件中消化。输入法草稿和业务数值分开，不能输入 `1.` 就强制写回 `1` |
-| `CupertinoSearchTextField`、`WinPasswordBox` | 纯图标、placeholder、清除组合改用 Input。真正的按住显密、搜索命令等专属交互保留，直接依赖公共 Input/State。删掉对旧父类字段和生命周期参数的强转。失焦、取消、禁用、松手必须重新遮蔽 |
+| `IosSearchTextField`、`WinPasswordBox` | 纯图标、placeholder、清除组合改用 Input。真正的按住显密、搜索命令等专属交互保留，直接依赖公共 Input/State。删掉对旧父类字段和生命周期参数的强转。失焦、取消、禁用、松手必须重新遮蔽 |
 | `WinTextEditor → WinRichEditBox`、`WinCommandLine`、`WinSearchBox`、IP 分段、快捷键框 | 保留独立文档、格式化、历史、命令和分段逻辑。已有专用 State 的子类显式创建自身 State，不得继承成品 Input 的分派后再次套输入框。只需要文本内核的地方用已有 Editable。仍需表单、数值与输入绑定时沿原 InputState 路径，不复制绑定 |
 | Select 搜索、Table 编辑器、Picker 触发器、菜单内输入 | 搜索 query 与选中值各一份。控件已有外框时只渲染一次边框和清除区。非编辑触发器不创建输入连接。表格提交后方向键和焦点归属要恢复 |
 
@@ -305,10 +305,10 @@ Slider 尤其要避免两个隐藏回归。现有 iOS 外层把区间 `disableSw
 
 ### 6.2 区分滚轮、字段和弹层
 
-1. **滚轮**　`Picker<T extends Object>` 的模型是 `List<T>`，沿用 `PickerResolution`、列关系、禁用行跳过和滚动对齐。AndroidPicker 的标题、选项样式和 CupertinoMultiPicker 的列绘制从 Widget 迁移到现有 State 或既有列构建逻辑。删除 `widget as CupertinoMultiPicker<T>`。iOS 单值内联 `CupertinoPicker<T>` 的模型是 `T`，不能把它机械改成 `Picker<T>` 后假设回调类型相同。
+1. **滚轮**　`Picker<T extends Object>` 的模型是 `List<T>`，沿用 `PickerResolution`、列关系、禁用行跳过和滚动对齐。AndroidPicker 的标题、选项样式和 IosMultiPicker 的列绘制从 Widget 迁移到现有 State 或既有列构建逻辑。删除 `widget as IosMultiPicker<T>`。iOS 单值内联 `IosPicker<T>` 的模型是 `T`，不能把它机械改成 `Picker<T>` 后假设回调类型相同。
 2. **字段**　[PickerFieldState](../../../packages/core_widgets/lib/src/base_widgets/forms/picker/picker_field.dart) 只保留一次 open、一次草稿和一次销毁。`resolve / format / pickerConfiguration` 等业务纯计算留在声明，`buildPanel / buildTrigger / showPicker` 的平台差异迁入 State。现有 `buildTrigger` 绑定焦点的工具与要迁入的同名方法合并，避免自己调用自己。把 `await widget.showPicker(...)` 的实际调用点改到 State。
 3. **面板**　Android 复用现有日历、时钟和受限高度。iOS 复用 Sheet、滚轮与确认栏。Win 复用 Calendar、键盘和既有弹层。DatePicker 的选择值是 DateTime，TimePicker 用 Duration。`today / firstWeekday`、步长、日期范围、格式、标签等原默认值随迁移明确归属。端内纯计算可继续调用 `DatePicker.day` 等静态方法，不属于组件递归。
-4. **名字相近但行为不同**　`CupertinoDatePickerField / CupertinoTimePickerField` 对应公共确认字段，`CupertinoDatePicker / CupertinoTimePicker / CupertinoTimerPicker` 是直接编辑的内联轮，保留其独立模型。`CupertinoColorWell` 的颜色会话也可继续使用 PickerField。`Calendar` 在 Base 是带抽象 header/cell 的基础日历，不能把 Windows 范围日历和 iOS 内联月历硬做成同一字段。
+4. **名字相近但行为不同**　`IosDatePickerField / IosTimePickerField` 对应公共确认字段，`IosDatePicker / IosTimePicker / IosTimerPicker` 是直接编辑的内联轮，保留其独立模型。`IosColorWell` 的颜色会话也可继续使用 PickerField。`Calendar` 在 Base 是带抽象 header/cell 的基础日历，不能把 Windows 范围日历和 iOS 内联月历硬做成同一字段。
 
 | 会话步骤 | 允许修改的对象 | 拒绝条件 |
 |---|---|---|
@@ -363,7 +363,7 @@ Slider 尤其要避免两个隐藏回归。现有 iOS 外层把区间 `disableSw
 | 使用路径 | 删除什么 | 留在哪里 |
 |---|---|---|
 | AndroidMenu、WinMenu 直接嵌入，iOS 菜单面板 | 各端重复包装的公开 Menu 壳 | 继续使用 Core Menu。现有端内构建逻辑解析面板尺寸、密度、标题、图标、助记键、波纹，填给已有 `MenuStyle / itemBuilder / itemStyleBuilder / itemTitleBuilder / accessKey`。公共入口和子菜单必须走同一份结果 |
-| AndroidMenuItem、CupertinoMenuItem、CupertinoContextMenuAction | 同义数据包装和转发构造 | `MenuItem` 的 title、leading、trailing、children、shortcut、selected、group、divider。破坏性命令色经现有语义色/Style 明确给出，不能丢到普通前景色。模型不建 State |
+| AndroidMenuItem、IosMenuItem、IosContextMenuAction | 同义数据包装和转发构造 | `MenuItem` 的 title、leading、trailing、children、shortcut、selected、group、divider。破坏性命令色经现有语义色/Style 明确给出，不能丢到普通前景色。模型不建 State |
 | `ContextMenu` | 三端重复触发器和面板外层 | Base 建立唯一 `Popup.pointer`，端差异迁入实际菜单构建点。Win 的键盘打开、焦点归还和快捷键随端 State 迁移。空列表不弹，普通轻点仍交给原内容 |
 | `PopupMenu / Dropdown` | 同一层重复 Popup、重复的转场选择与焦点代理 | 保持原 root key、anchor、placement、overlapTarget、viewportPadding、disabled、onOpenChanged。自定义 builder 优先。Dropdown 仅因默认过渡不同无需一颗新 State |
 | `MenuBar` | Widget 子类上的行样式和 `buildMenu` 以及 `widget as WinMenuBar` | 原 `MenuBarState` 保留活动项、路由、键盘与焦点。标题、面板参数、compact、全局快捷键、accessKey 在实际调用点处理。每次打开只注册一次并在关闭时归还 |
@@ -429,7 +429,7 @@ Slider 尤其要避免两个隐藏回归。现有 iOS 外层把区间 `disableSw
 
 ### 9.2 iOS
 
-来源为 [app](../../../packages/ios_ui/lib/src/app/index.dart)、[components](../../../packages/ios_ui/lib/src/components/index.dart)、[menus](../../../packages/ios_ui/lib/src/menus/index.dart)、[presentation](../../../packages/ios_ui/lib/src/presentation/index.dart)。下表省略 `Cupertino`。
+来源为 [app](../../../packages/ios_ui/lib/src/app/index.dart)、[components](../../../packages/ios_ui/lib/src/components/index.dart)、[menus](../../../packages/ios_ui/lib/src/menus/index.dart)、[presentation](../../../packages/ios_ui/lib/src/presentation/index.dart)。下表省略 `Ios`。
 
 | 现有名称 | 去向和必须随之迁移的调用 |
 |---|---|
@@ -456,7 +456,7 @@ Slider 尤其要避免两个隐藏回归。现有 iOS 外层把区间 `disableSw
 | ActionSheet、ActionSheetAction、AlertDialog、DialogAction | 保留平台动作分组、破坏性动作、取消与焦点。内部操作行移除同义成品按钮 |
 | FullscreenDialogTransition、Page、PageRoute、PageTransition、DialogRoute、ModalPopupRoute、Sheet、SheetDetent、SheetRoute | 原路由协议与停靠模型。验证交互返回、中途取消、拖拽与子滚动交接、嵌套导航、主题捕获与路由结果，不生成 State 工厂 |
 
-`CupertinoComponents` 和 `CupertinoVersion` 是唯一的版本来源。保留 iOS 18 与 26。`GlassSurface` 同时服务 Button、输入、Thumb、GlassSelection、Toolbar、工具栏、PageControl 和 TabBar。修改一次读取方式后要覆盖所有调用者，特别检查异步初始化中途销毁、减弱动画、透明材质失效、动态色切换与着色器资源释放。
+`IosComponents` 和 `IosVersion` 是唯一的版本来源。保留 iOS 18 与 26。`GlassSurface` 同时服务 Button、输入、Thumb、GlassSelection、Toolbar、工具栏、PageControl 和 TabBar。修改一次读取方式后要覆盖所有调用者，特别检查异步初始化中途销毁、减弱动画、透明材质失效、动态色切换与着色器资源释放。
 
 <a id="windows"></a>
 
@@ -497,16 +497,16 @@ Slider 尤其要避免两个隐藏回归。现有 iOS 外层把区间 `disableSw
 | 旧写法或假设 | 仓库内替换方式 |
 |---|---|
 | `AndroidButton(onTap: save, child: '保存')` 等普通按钮 | `Button(onTap: save, child: '保存')`。前提是启动已选择对应端，save 接收 TapEventDetails |
-| `CupertinoButton.filled`、`WinButton(primary: true)`、Android 变体 | 分别改为 `Button(variant: .flat)`、`Button(type: .primary)` 和公用 `Button` 的 `type / variant`。保留原回调与加载状态 |
-| `AndroidCheckbox<T>(value: id)`、`CupertinoRadio(groupValue: …)` | `CheckboxGroup<T> / RadioGroup<T>` 负责业务值，控制项投影为 bool。独立布尔控件直接传值，不访问组 |
+| `IosButton.filled`、`WinButton(primary: true)`、Android 变体 | 分别改为 `Button(variant: .flat)`、`Button(type: .primary)` 和公用 `Button` 的 `type / variant`。保留原回调与加载状态 |
+| `AndroidCheckbox<T>(value: id)`、`IosRadio(groupValue: …)` | `CheckboxGroup<T> / RadioGroup<T>` 负责业务值，控制项投影为 bool。独立布尔控件直接传值，不访问组 |
 | `WinComboBox<T>.multi` | `Select<T>.multi`，保留 values、modelValues、onValuesChanged、min/max。不能转成单选 value |
-| `WinRangeSlider / CupertinoRangeSlider` | `Slider<List<double>>.range`，显式迁移旧 `disableSwap`、`commitOnEnd` 和格式化回调的参数个数 |
-| `CupertinoDatePickerField` 与 `CupertinoDatePicker` | 前者迁成确认式 DatePicker，后者继续为内联滚轮。时间字段同理 |
+| `WinRangeSlider / IosRangeSlider` | `Slider<List<double>>.range`，显式迁移旧 `disableSwap`、`commitOnEnd` 和格式化回调的参数个数 |
+| `IosDatePickerField` 与 `IosDatePicker` | 前者迁成确认式 DatePicker，后者继续为内联滚轮。时间字段同理 |
 | `WinDetailsView` 与 `WinListBox` | 前者迁 Table，后者保留虚拟数据源模型。controller、选中行身份与 header 定制不能丢 |
 | `find.byType(WinButton)` 等 | 检查业务 Key、真实 Button 声明、State 与内部 Div 的行为。要确认实现时检查 State 类型或特有表现，不靠 runtimeType 字符串 |
 | `Widget Function(Button)`、`is Div`、`as WinInput`、`GlobalKey<旧 State>` | 对应改为真实 Div 装饰、公共 State 或已有专属状态。同时检查推断类型、泛型边界、扩展接收者和祖先查询 |
 
-在每个 package 的真实解析上下文中核对定义与引用。搜索结果要包括命名构造、点简写、`.new`、构造 tear-off、参数默认、类型参数、`show/hide`、part 文件、返回 Widget 的辅助函数、`super.build`、`createState`、WidgetTester 的 finder 和文档代码区。尤其不能全局删除 `Cupertino` 或 `Win` 前缀，Flutter SDK 同名类、外部依赖和仍然独立的控件都在同一代码库里。
+在每个 package 的真实解析上下文中核对定义与引用。搜索结果要包括命名构造、点简写、`.new`、构造 tear-off、参数默认、类型参数、`show/hide`、part 文件、返回 Widget 的辅助函数、`super.build`、`createState`、WidgetTester 的 finder 和文档代码区。尤其不能全局删除 `Ios` 或 `Win` 前缀，Flutter SDK 同名类、外部依赖和仍然独立的控件都在同一代码库里。
 
 - [Base 入口](../../../packages/core_widgets/lib/base_widgets.dart) 只导出 Base 自己的声明。端包使用已有的显式 show 列表转导同一个公共 Widget、模型和控制器，不再导出旧 Widget、typedef 或内部平台 State。`Components` 和 `App` 取自 Base，由三个端包转导。
 - [Flutter 过滤入口](../../../packages/core_widgets/lib/flutter_widgets.dart) 继续处理 Form、RadioGroup、Table、PageView 等冲突。与 SDK 原生控件对比的示例用显式前缀。避免一处 import 同时暴露 SDK 和自定义同名语义、图标或事件类型。
@@ -516,7 +516,7 @@ Slider 尤其要避免两个隐藏回归。现有 iOS 外层把区间 `disableSw
 
 | 当前宿主 | 明确改法 |
 |---|---|
-| [根 example](../../../example/lib/main.dart) | 启动选择 `DesktopComponents`。演示复用公共 Button，保留上方切换组和桌面、移动两个实现文件。仅下方预览重挂，不给 WidgetsApp 加 key |
+| [根 example](../../../example/lib/main.dart) | 启动使用默认 `Components`。普通按钮使用公共 `Button`，不再保留单独的平台切换实验页 |
 | [Android 画廊](../../../packages/android_ui/example/lib/main.dart) | 启动读取 M2/M3 选择，装一次 AndroidComponents。删 `_version` 驱动 Provider 重装的逻辑。目录、overview、button_variants、more_button 和 `tool/large_data.dart` 读取同一来源。保留本地化代理和正常页面状态 |
 | [Windows 桌面](../../../packages/win_ui/example/lib/src/desktop/app.dart) | 启动偏好选择 Win7/Win10。局部调整样式变量，不在子树安装另一个组件实现。检查菜单、托盘、项目文件和目录索引 |
 | [独立文档画廊](../../../docs/lib/gallery.dart) | 应用根部使用基础样式。Android 目录样式只给目录页和顶栏。进入示例时按 ID 选择实现，预览正文只继承自己的样式；返回目录恢复目录实现。这个专用预览场景不是普通应用的初始化模板 |
@@ -630,8 +630,8 @@ try {
 ```powershell
 git status --short
 git grep -n -E 'ComponentProvider|_ComponentScope|ButtonFactory|ButtonElement|createButtonElement' -- '*.dart'
-git grep -n -E 'AndroidButton\b|CupertinoButton\b|WinButton\b|WinComboBox\b|AndroidSelect\b|CupertinoTextField\b' -- '*.dart'
-git grep -n -E '(oldWidget|widget) as (Android|Cupertino|Win)|\.withRipple\(|Function\(Button\b' -- '*.dart'
+git grep -n -E 'AndroidButton\b|IosButton\b|WinButton\b|WinComboBox\b|AndroidSelect\b|IosTextField\b' -- '*.dart'
+git grep -n -E '(oldWidget|widget) as (Android|Ios|Win)|\.withRipple\(|Function\(Button\b' -- '*.dart'
 git grep -n -E 'Components\.instance[[:space:]]*=|create[A-Z][A-Za-z]+State[<(]' -- '*.dart'
 git diff --stat 267bdf94 -- packages example docs
 git diff --check

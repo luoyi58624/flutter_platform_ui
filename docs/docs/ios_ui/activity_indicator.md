@@ -1,4 +1,4 @@
-# CupertinoActivityIndicator 加载指示器
+# IosActivityIndicator 加载指示器
 
 点 **Start** 开始转动，再点 **Pause** 暂停。指示器停在当前帧，仍然占据相同空间。它适用于无法预测完成时间的任务。
 

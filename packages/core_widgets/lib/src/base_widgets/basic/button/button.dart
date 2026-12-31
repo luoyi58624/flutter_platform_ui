@@ -136,7 +136,7 @@ class ButtonState extends State<Button> {
 
   /// 构造最终交互节点；品牌可在返回的 Div 上挂载反馈，不再构造第二颗按钮。
   @protected
-  Widget buildButton(BuildContext context) {
+  Widget buildButton() {
     final binding = buildEvent();
     final disabled = widget.disabled || widget.loading;
     final selected = widget.selected;
@@ -160,7 +160,7 @@ class ButtonState extends State<Button> {
 
   @override
   Widget build(BuildContext context) {
-    final button = buildButton(context);
+    final button = buildButton();
     return widget.block ? button : Center(widthFactor: 1, heightFactor: 1, child: button);
   }
 }

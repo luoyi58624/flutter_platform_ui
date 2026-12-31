@@ -10,9 +10,9 @@ part 'ios18.dart';
 part 'ios26.dart';
 
 /// 锚定菜单与上下文菜单共用的命令。含子项时进入子菜单，不调用父项回调。
-class CupertinoMenuItem extends MenuItem {
+class IosMenuItem extends MenuItem {
   /// 为 [selected] 显式传入布尔值可在叶子项末尾显示勾选状态。
-  const CupertinoMenuItem({
+  const IosMenuItem({
     required Object child,
     super.onPressed,
     super.disabled,
@@ -22,24 +22,24 @@ class CupertinoMenuItem extends MenuItem {
     super.autofocus,
     super.shortcut,
     super.style,
-    List<CupertinoMenuItem> children = const [],
+    List<IosMenuItem> children = const [],
     this.isDestructiveAction = false,
   }) : super(title: child, children: children);
 
   /// 分隔线不进入键盘、滑选和快捷键序列。
-  const CupertinoMenuItem.divider() : isDestructiveAction = false, super.divider();
+  const IosMenuItem.divider() : isDestructiveAction = false, super.divider();
 
   /// 菜单内的分组标题，不可操作。
-  const CupertinoMenuItem.group(Object title) : isDestructiveAction = false, super.group(title: title);
+  const IosMenuItem.group(Object title) : isDestructiveAction = false, super.group(title: title);
 
   /// 破坏性操作显示系统红色。
   final bool isDestructiveAction;
 }
 
 /// 将自定义触发区域连接到弹出菜单。支持视口避让、分组、子菜单和键盘导航。
-class CupertinoMenuAnchor extends StatelessWidget {
+class IosMenuAnchor extends StatelessWidget {
   /// 默认轻点触发。设 [triggers] 为空可以只通过 [popupKey] 控制开关。
-  const CupertinoMenuAnchor({
+  const IosMenuAnchor({
     super.key,
     required this.child,
     required this.items,
@@ -56,7 +56,7 @@ class CupertinoMenuAnchor extends StatelessWidget {
   final Widget child;
 
   /// 空列表不打开菜单。
-  final List<CupertinoMenuItem> items;
+  final List<IosMenuItem> items;
 
   /// 控制弹出层，例如调用 currentState?.open()。
   final GlobalKey<PopupState>? popupKey;
@@ -87,16 +87,15 @@ class CupertinoMenuAnchor extends StatelessWidget {
     onOpenChanged: onOpenChanged,
     spacing: spacing,
     transition: MediaQuery.disableAnimationsOf(context) ? null : const .connected(),
-    menuBuilder: (context, items) =>
-        CupertinoMenuPanel.build(context, items, viewportPadding: viewportPadding, style: style),
+    menuBuilder: (context, items) => IosMenuPanel.build(context, items, viewportPadding: viewportPadding, style: style),
     child: child,
   );
 }
 
 /// 自带可聚焦触发按钮的下拉菜单，空菜单或显式禁用时不可操作。
-class CupertinoMenuButton extends StatefulWidget {
+class IosMenuButton extends StatefulWidget {
   /// 按钮支持文字、图标或自定义内容。
-  const CupertinoMenuButton({
+  const IosMenuButton({
     super.key,
     required this.child,
     required this.items,
@@ -112,7 +111,7 @@ class CupertinoMenuButton extends StatefulWidget {
   final String? semanticLabel;
 
   /// 菜单项。
-  final List<CupertinoMenuItem> items;
+  final List<IosMenuItem> items;
 
   /// 禁用时关闭正在展示的面板。
   final bool disabled;
@@ -125,15 +124,15 @@ class CupertinoMenuButton extends StatefulWidget {
   final Style? style;
 
   @override
-  State<CupertinoMenuButton> createState() => _MenuButtonState();
+  State<IosMenuButton> createState() => _MenuButtonState();
 }
 
-class _MenuButtonState extends State<CupertinoMenuButton> {
+class _MenuButtonState extends State<IosMenuButton> {
   final _popup = GlobalKey<PopupState>();
   bool get _disabled => widget.disabled || widget.items.isEmpty;
 
   @override
-  void didUpdateWidget(CupertinoMenuButton oldWidget) {
+  void didUpdateWidget(IosMenuButton oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (_disabled && _popup.currentState?.isOpen == true) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -143,7 +142,7 @@ class _MenuButtonState extends State<CupertinoMenuButton> {
   }
 
   @override
-  Widget build(BuildContext context) => CupertinoMenuAnchor(
+  Widget build(BuildContext context) => IosMenuAnchor(
     popupKey: _popup,
     items: widget.items,
     placement: widget.placement,
@@ -164,7 +163,7 @@ typedef _MenuSkin = ({double inset, double opacity, double radius, BorderRadius?
 const _shadow = <BoxShadow>[.new(color: .new(0x28000000), blurRadius: 18, offset: .new(0, 5))];
 
 /// 所有 iOS 菜单共用面板外观，命中、导航、弹层开关仍由 Menu 处理。
-abstract final class CupertinoMenuPanel {
+abstract final class IosMenuPanel {
   static Widget build(
     BuildContext context,
     List<MenuItem> items, {
@@ -181,7 +180,7 @@ abstract final class CupertinoMenuPanel {
   );
 
   static Style? _commandStyle(BuildContext context, MenuItem item) {
-    if (item is! CupertinoMenuItem || !item.isDestructiveAction) return null;
+    if (item is! IosMenuItem || !item.isDestructiveAction) return null;
     final danger = Color(Div.of(context).isDark ? 0xffff453a : 0xffff3b30);
     return .new(color: danger, iconColor: danger);
   }

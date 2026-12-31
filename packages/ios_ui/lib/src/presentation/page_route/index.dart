@@ -6,9 +6,9 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/animation.dart' as flutter show Animation;
 
 /// 支持侧滑返回、后页视差和全屏模态过渡的页面路由。可直接交给 Navigator.push。
-class CupertinoPageRoute<T> extends PageRoute<T> {
+class IosPageRoute<T> extends PageRoute<T> {
   /// 全屏对话框从底部进入，不参与侧滑返回。
-  CupertinoPageRoute({
+  IosPageRoute({
     required this.builder,
     this.title,
     this.maintainState = true,
@@ -62,7 +62,7 @@ class CupertinoPageRoute<T> extends PageRoute<T> {
   Widget buildTransitions(BuildContext context, animation, secondaryAnimation, Widget child) {
     final reduce = MediaQuery.maybeDisableAnimationsOf(context) == true;
     if (fullscreenDialog) {
-      return CupertinoFullscreenDialogTransition(
+      return IosFullscreenDialogTransition(
         primaryRouteAnimation: animation,
         secondaryRouteAnimation: secondaryAnimation,
         linearTransition: popGestureInProgress,
@@ -107,7 +107,7 @@ class CupertinoPageRoute<T> extends PageRoute<T> {
             onHorizontalDragEnd: (event) => _end((event.primaryVelocity ?? 0) * (rtl ? -1 : 1), width),
             onHorizontalDragCancel: (_) => _end(0, width, cancel: true),
           ),
-          child: CupertinoPageTransition(
+          child: IosPageTransition(
             primaryRouteAnimation: animation,
             secondaryRouteAnimation: secondaryAnimation,
             linearTransition: popGestureInProgress,
@@ -168,9 +168,9 @@ class CupertinoPageRoute<T> extends PageRoute<T> {
 }
 
 /// 声明式 Navigator.pages 使用的 iOS 页面。更新同键页面时从最新的 settings 取正文。
-class CupertinoPage<T> extends Page<T> {
+class IosPage<T> extends Page<T> {
   /// 页面变更时保留匹配的 key、名称、业务参数和系统恢复标识。
-  const CupertinoPage({
+  const IosPage({
     required this.child,
     this.title,
     this.fullscreenDialog = false,
@@ -197,20 +197,20 @@ class CupertinoPage<T> extends Page<T> {
   final bool enablePopGesture;
 
   @override
-  Route<T> createRoute(BuildContext context) => CupertinoPageRoute<T>(
+  Route<T> createRoute(BuildContext context) => IosPageRoute<T>(
     settings: this,
     title: title,
     fullscreenDialog: fullscreenDialog,
     maintainState: maintainState,
     enablePopGesture: enablePopGesture,
-    builder: (context) => (ModalRoute.settingsOf(context) as CupertinoPage<T>).child,
+    builder: (context) => (ModalRoute.settingsOf(context) as IosPage<T>).child,
   );
 }
 
 /// 新页从阅读结束侧滑入，旧页以较小位移退到后方。交互返回时可直接跟随手指。
-class CupertinoPageTransition extends StatelessWidget {
+class IosPageTransition extends StatelessWidget {
   /// 分别传入当前路由和下一层路由的动画。
-  const CupertinoPageTransition({
+  const IosPageTransition({
     super.key,
     required this.primaryRouteAnimation,
     required this.secondaryRouteAnimation,
@@ -257,9 +257,9 @@ class CupertinoPageTransition extends StatelessWidget {
 }
 
 /// 从下方推入、不把后页横向推开的全屏表单过渡。
-class CupertinoFullscreenDialogTransition extends CupertinoPageTransition {
-  /// 配合 fullscreenDialog 路由使用；需要保留后页边缘时改用 CupertinoSheet。
-  const CupertinoFullscreenDialogTransition({
+class IosFullscreenDialogTransition extends IosPageTransition {
+  /// 配合 fullscreenDialog 路由使用；需要保留后页边缘时改用 IosSheet。
+  const IosFullscreenDialogTransition({
     super.key,
     required super.primaryRouteAnimation,
     required super.secondaryRouteAnimation,

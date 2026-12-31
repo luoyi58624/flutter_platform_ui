@@ -12,7 +12,7 @@ Widget iosActionSheet() =>
     const IosStartExample(version: .ios26, child: _ListActions());
 
 void main() {
-  Components.instance = const CupertinoComponents(version: .ios26);
+  Components.instance = const IosComponents(version: .ios26);
   runApp(App(child: iosActionSheet()));
 }
 
@@ -28,7 +28,7 @@ class _ListActions extends HookWidget {
 
     // #region usage
     Future<void> showActions() async {
-      final action = await CupertinoActionSheet.show<_Action>(
+      final action = await IosActionSheet.show<_Action>(
         context,
         title: 'Weekend in Kyoto',
         message: 'Choose a list action.',

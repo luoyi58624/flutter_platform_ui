@@ -8,13 +8,13 @@ import 'package:ios_ui/ios_ui.dart';
 
 /// Slide across the editing tools to change an illustrated postcard.
 @Preview(name: 'Postcard tools', group: 'iOS', size: .new(402, 420))
-Widget iosToolbar() => const CupertinoApp(
+Widget iosToolbar() => const IosApp(
   initialRoute: '/',
-  home: CupertinoPageScaffold(child: _Postcard()),
+  home: IosPageScaffold(child: _Postcard()),
 );
 
 void main() {
-  Components.instance = const CupertinoComponents(version: .ios26);
+  Components.instance = const IosComponents(version: .ios26);
   runApp(App(child: iosToolbar()));
 }
 
@@ -27,7 +27,7 @@ class _Postcard extends HookWidget {
     final warm = useState(true);
     final flipped = useState(false);
     final grid = useState(false);
-    final tools = CupertinoToolbar(
+    final tools = IosToolbar(
       itemExtent: 65,
       moreLabel: 'More',
       items: [

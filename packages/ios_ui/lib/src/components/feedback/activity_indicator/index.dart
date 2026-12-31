@@ -6,14 +6,14 @@ import 'package:core_widgets/flutter_widgets.dart';
 import '../../../app/index.dart';
 
 /// 不确定耗时的进度指示器。两套预设都使用八段逐级淡出的短线。
-class CupertinoActivityIndicator extends StatefulWidget {
+class IosActivityIndicator extends StatefulWidget {
   /// 停止动画时保留当前帧和布局尺寸。
-  const CupertinoActivityIndicator({super.key, this.radius = 10, this.color, this.animating = true, this.semanticLabel})
+  const IosActivityIndicator({super.key, this.radius = 10, this.color, this.animating = true, this.semanticLabel})
     : progress = null,
       assert(radius > 0 && radius < double.infinity);
 
   /// 按下拉进度逐段显露，不启动时钟。到达阈值后可换回默认的旋转状态。
-  const CupertinoActivityIndicator.partiallyRevealed({
+  const IosActivityIndicator.partiallyRevealed({
     super.key,
     this.radius = 10,
     this.color,
@@ -39,10 +39,10 @@ class CupertinoActivityIndicator extends StatefulWidget {
   final String? semanticLabel;
 
   @override
-  State<CupertinoActivityIndicator> createState() => _ActivityState();
+  State<IosActivityIndicator> createState() => _ActivityState();
 }
 
-class _ActivityState extends State<CupertinoActivityIndicator> with SingleTickerProviderStateMixin {
+class _ActivityState extends State<IosActivityIndicator> with SingleTickerProviderStateMixin {
   late final _clock = AnimationController(vsync: this, duration: const .new(milliseconds: 800));
 
   @override
@@ -52,7 +52,7 @@ class _ActivityState extends State<CupertinoActivityIndicator> with SingleTicker
   }
 
   @override
-  void didUpdateWidget(CupertinoActivityIndicator oldWidget) {
+  void didUpdateWidget(IosActivityIndicator oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.animating != oldWidget.animating) _sync();
   }
@@ -76,7 +76,7 @@ class _ActivityState extends State<CupertinoActivityIndicator> with SingleTicker
 
   @override
   Widget build(BuildContext context) {
-    CupertinoComponents.of(context);
+    IosComponents.of(context);
     final color = widget.color ?? Color(Div.of(context).isDark ? 0xffababaf : 0xff737378);
     return Div(
       semantics: widget.semanticLabel == null ? null : .new(label: widget.semanticLabel),

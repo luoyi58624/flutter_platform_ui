@@ -17,7 +17,7 @@ import '../text_field/index.dart';
 part 'color_plane.dart';
 
 /// 挑选颜色的三种入口。切换入口不会清空当前颜色或不透明度。
-enum CupertinoColorPickerMode {
+enum IosColorPickerMode {
   /// 预设色块与灰阶。
   grid,
 
@@ -30,9 +30,9 @@ enum CupertinoColorPickerMode {
 
 /// 取色器标题与读屏名称。
 @immutable
-class CupertinoColorPickerLabels {
+class IosColorPickerLabels {
   /// 默认中文。
-  const CupertinoColorPickerLabels({
+  const IosColorPickerLabels({
     this.grid = '网格',
     this.spectrum = '光谱',
     this.sliders = '滑块',
@@ -44,7 +44,7 @@ class CupertinoColorPickerLabels {
   });
 
   /// 英文版本。
-  const CupertinoColorPickerLabels.english()
+  const IosColorPickerLabels.english()
     : this(
         grid: 'Grid',
         spectrum: 'Spectrum',
@@ -64,10 +64,10 @@ class CupertinoColorPickerLabels {
 }
 
 /// 内嵌取色面板。支持色块、二维光谱、RGB 滑块和六位十六进制输入。
-/// 需要确认再写入表单时，可改用 CupertinoColorWell 的面板会话。
-class CupertinoColorPicker extends ModelValue<Color> {
+/// 需要确认再写入表单时，可改用 IosColorWell 的面板会话。
+class IosColorPicker extends ModelValue<Color> {
   /// [value] 和 [modelValue] 不能同时使用。未指定时从蓝色开始。
-  const CupertinoColorPicker({
+  const IosColorPicker({
     super.key,
     super.value,
     super.modelValue,
@@ -80,7 +80,7 @@ class CupertinoColorPicker extends ModelValue<Color> {
   });
 
   /// 初次展示的调色方式。
-  final CupertinoColorPickerMode initialMode;
+  final IosColorPickerMode initialMode;
 
   /// 关闭后不显示透明度滑块，所选颜色始终不透明。
   final bool supportsOpacity;
@@ -89,7 +89,7 @@ class CupertinoColorPicker extends ModelValue<Color> {
   final bool disabled;
 
   /// 标题和读屏文字。
-  final CupertinoColorPickerLabels labels;
+  final IosColorPickerLabels labels;
 
   /// 网格或光谱的键盘焦点。切到 RGB 模式后改由各滑块管理焦点。
   final FocusNode? planeFocusNode;
@@ -98,12 +98,12 @@ class CupertinoColorPicker extends ModelValue<Color> {
   static String hex(Color color) => (color.toARGB32() & 0xffffff).toRadixString(16).padLeft(6, '0').toUpperCase();
 
   @override
-  State<CupertinoColorPicker> createState() => _ColorPickerState();
+  State<IosColorPicker> createState() => _ColorPickerState();
 }
 
-class _ColorPickerState extends State<CupertinoColorPicker> with ModelValueMixin<CupertinoColorPicker, Color> {
-  late CupertinoColorPickerMode _mode = widget.initialMode;
-  late final _code = ValueNotifier(CupertinoColorPicker.hex(value));
+class _ColorPickerState extends State<IosColorPicker> with ModelValueMixin<IosColorPicker, Color> {
+  late IosColorPickerMode _mode = widget.initialMode;
+  late final _code = ValueNotifier(IosColorPicker.hex(value));
   late double _hue = HSVColor.fromColor(value).hue;
   late double _saturation = HSVColor.fromColor(value).saturation;
   bool _syncing = false;
@@ -125,7 +125,7 @@ class _ColorPickerState extends State<CupertinoColorPicker> with ModelValueMixin
   }
 
   void _syncText() {
-    final code = CupertinoColorPicker.hex(value);
+    final code = IosColorPicker.hex(value);
     if (_code.value == code) return;
     _syncing = true;
     try {
@@ -173,7 +173,7 @@ class _ColorPickerState extends State<CupertinoColorPicker> with ModelValueMixin
         ),
       ),
       Expanded(
-        child: CupertinoSlider(
+        child: IosSlider(
           value: amount,
           max: max,
           step: 1,
@@ -207,7 +207,7 @@ class _ColorPickerState extends State<CupertinoColorPicker> with ModelValueMixin
     return Column(
       mainAxisSize: .min,
       children: [
-        CupertinoSegmentedControl<CupertinoColorPickerMode>(
+        IosSegmentedControl<IosColorPickerMode>(
           value: _mode,
           disabled: widget.disabled,
           items: [
@@ -259,7 +259,7 @@ class _ColorPickerState extends State<CupertinoColorPicker> with ModelValueMixin
           children: [
             ColorSample(color: color, diameter: 38),
             Expanded(
-              child: CupertinoTextField(
+              child: IosTextField(
                 modelValue: _code,
                 disabled: widget.disabled,
                 prefix: '#',

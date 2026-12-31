@@ -17,7 +17,7 @@ void main() {
       height: 358,
       components: noteComponents,
     );
-    final state = tester.state<InputState>(find.byType(CupertinoTextField));
+    final state = tester.state<InputState>(find.byType(IosTextField));
     final start = state.text;
     final at = state
         .rectAtOffset(start.indexOf('marina') + 3, global: true)!
@@ -25,7 +25,7 @@ void main() {
     await tester.longPressAt(at);
     await tester.pumpAndSettle();
     expect(state.selection.textInside(start), 'marina');
-    final bar = find.byType(CupertinoTextSelectionToolbar);
+    final bar = find.byType(IosTextSelectionToolbar);
     final bounds = tester.getRect(bar);
     expect(bounds.left, greaterThanOrEqualTo(0));
     expect(bounds.right, lessThanOrEqualTo(232));
