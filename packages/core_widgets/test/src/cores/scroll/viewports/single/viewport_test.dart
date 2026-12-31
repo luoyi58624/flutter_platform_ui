@@ -41,6 +41,39 @@ void main() {
     ),
   );
 
+  testWidgets('三个构造都直接提供本层的视口构建器', (tester) async {
+    const mixed = Scroll(children: [SizedBox(height: 800)]);
+    const single = Scroll.single(child: SizedBox(height: 900));
+    await tester.pumpWidget(host(mixed));
+    final scroll = state(tester);
+    expect(mixed.viewportBuilder(scroll.context, scroll), isA<VirtualViewport>());
+    expect(scroll.maxScrollExtent, 300);
+    await tester.pumpWidget(host(single));
+    expect(state(tester), same(scroll));
+    expect(single.viewportBuilder(scroll.context, scroll), isA<SingleViewport>());
+    expect(scroll.maxScrollExtent, 400);
+    await tester.pumpWidget(
+      host(
+        Scroll(children: [VirtualList.builder(itemCount: 50, itemExtent: 40, itemBuilder: (_, _) => const SizedBox())]),
+      ),
+    );
+    expect(scroll.hasList(), isTrue);
+    var builds = 0;
+    Widget custom(BuildContext context, ScrollState owner) {
+      builds++;
+      expect(Scroll.of(context), same(owner));
+      expect(owner, same(scroll));
+      expect(owner.hasList(), isFalse);
+      return const SizedBox.expand();
+    }
+
+    final view = Scroll.viewport(viewportBuilder: custom);
+    await tester.pumpWidget(host(view));
+    expect(view.viewportBuilder, same(custom));
+    expect(builds, 1);
+    expect(scroll.hasDimensions, isFalse);
+  });
+
   testWidgets('单盒正文直接挂在视口下，双轴内边距随正文滚动，平移不重新布局', (tester) async {
     await tester.pumpWidget(host(const Scroll.single(overflowX: true, padding: .all(10), child: _Probe())));
     final scroll = state(tester);

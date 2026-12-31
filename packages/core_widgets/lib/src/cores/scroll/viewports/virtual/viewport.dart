@@ -9,104 +9,6 @@ enum VirtualPaintOrder {
   lastIsTop,
 }
 
-/// 虚拟区段周围的留白。与普通 Padding 不同，留白会参与窗口位置计算。
-class VirtualPadding extends SingleChildRenderObjectWidget {
-  const VirtualPadding({super.key, required this.padding, required super.child}) : listenable = null;
-
-  /// 从布局层读取留白，例如编辑器的首尾空隙，不必因此重新构建行。
-  const VirtualPadding.listen({super.key, required ValueListenable<EdgeInsets> this.listenable, required super.child})
-    : padding = .zero;
-
-  /// 静态内边距，随正文一起移动。listen 构造使用监听值而不是此字段。
-  final EdgeInsetsGeometry padding;
-
-  /// 动态内边距来源。变更时只更新布局，未传入时使用 padding。
-  final ValueListenable<EdgeInsets>? listenable;
-
-  @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderVirtualPadding(padding.resolve(Directionality.maybeOf(context)), listenable);
-
-  @override
-  void updateRenderObject(BuildContext context, RenderObject renderObject) =>
-      (renderObject as _RenderVirtualPadding).update(padding.resolve(Directionality.maybeOf(context)), listenable);
-}
-
-class _RenderVirtualPadding(var EdgeInsets _padding, var ValueListenable<EdgeInsets>? _listen)
-    extends RenderShiftedBox
-    with VirtualSegment {
-  this : super(null);
-
-  // 整个视口和嵌套留白均按逻辑主轴起点扣除偏移，反向时从尾边开始。
-  static double leading(EdgeInsets p, AxisDirection direction) => switch (direction) {
-    .down => p.top,
-    .up => p.bottom,
-    .right => p.left,
-    .left => p.right,
-  };
-
-  void update(EdgeInsets padding, ValueListenable<EdgeInsets>? listen) {
-    if (_padding == padding && _listen == listen) return;
-    if (attached) _listen?.removeListener(markNeedsLayout);
-    _listen = listen;
-    if (attached) _listen?.addListener(markNeedsLayout);
-    _padding = padding;
-    markNeedsLayout();
-  }
-
-  @override
-  void attach(PipelineOwner owner) {
-    super.attach(owner);
-    _listen?.addListener(markNeedsLayout);
-  }
-
-  @override
-  void detach() {
-    _listen?.removeListener(markNeedsLayout);
-    super.detach();
-  }
-
-  VirtualSegment? get _inner => child is VirtualSegment ? child as VirtualSegment : null;
-  @override
-  int get businessCount => _inner?.businessCount ?? 1;
-  @override
-  bool get lazy => _inner?.lazy ?? false;
-  @override
-  set semanticBase(int value) => _inner?.semanticBase = value;
-  @override
-  bool get participates => (_listen?.value ?? _padding) != .zero || (_inner?.participates ?? true);
-
-  @override
-  bool canPan(double delta) => _inner?.canPan(delta) ?? true;
-
-  @override
-  void performLayout() {
-    final p = _listen?.value ?? _padding;
-    final c = constraints;
-    final before = leading(p, c.axisDirection);
-    final vertical = c.axis == .vertical;
-    final cross = math.max(0.0, c.crossAxisExtent - (vertical ? p.horizontal : p.vertical));
-    final item = child!;
-    final inner = VirtualConstraints(
-      state: c.state,
-      axisDirection: c.axisDirection,
-      crossAxisDirection: c.crossAxisDirection,
-      crossAxisExtent: cross,
-      allowCrossOverflow: c.allowCrossOverflow,
-      localPixels: c.localPixels - before,
-      viewportMainAxisExtent: c.viewportMainAxisExtent,
-      cache: c.cache,
-      precedingScrollExtent: c.precedingScrollExtent + before,
-    );
-    item.layout(item is VirtualSegment ? inner : inner.asBoxConstraints(), parentUsesSize: true);
-    correction = item is VirtualSegment ? item.correction : 0;
-    (item.parentData! as BoxParentData).offset = Offset(p.left, p.top);
-    size = vertical
-        ? .new(math.max(c.crossAxisExtent, item.size.width + p.horizontal), item.size.height + p.vertical)
-        : .new(item.size.width + p.horizontal, math.max(c.crossAxisExtent, item.size.height + p.vertical));
-  }
-}
-
 /// 普通盒与虚拟区段共用一份主轴位置。交叉轴平移走绘制路径。
 class VirtualViewport extends _BoxViewport {
   VirtualViewport({
@@ -116,24 +18,19 @@ class VirtualViewport extends _BoxViewport {
     super.padding,
     this.spacing = 0,
     Widget? refresh,
-    this.scrollCacheExtent,
     this.paintOrder = .firstIsTop,
   }) : assert(spacing.isFinite && spacing >= 0),
        super(children: [for (final item in segments) _SegmentSlot(item), ?refresh]);
 
   final double spacing;
-  final ScrollCacheExtent? scrollCacheExtent;
   final VirtualPaintOrder paintOrder;
 
-  /// 只在发出行命令时查本层的直接段。允许穿透虚拟留白，不能进入普通子树或嵌套滚动。
+  /// 只在发出行命令时查本层的直接段，不能进入普通子树或嵌套滚动。
   static RenderVirtualItems? findList(RenderObject? root, Key? key) {
     if (root is! _RenderVirtualViewport || !root.attached) return null;
     RenderVirtualItems? result;
     for (final slot in root._slots) {
-      RenderBox? item = slot.child;
-      while (item is _RenderVirtualPadding) {
-        item = item.child;
-      }
+      final item = slot.child;
       if (item is! RenderVirtualItems || !item.attached || !item.isLazyList) continue;
       if (key != null && key != item.listKey) continue;
       if (result != null) return null;
@@ -169,6 +66,8 @@ class _SlotBox extends ItemRenderBoundary {
   bool inFlow = false;
   double local = 0;
   double start = 0;
+  // 普通和常驻内容保留原有的读屏覆盖范围，无需提前构建。
+  double cache = RenderAbstractViewport.defaultCacheExtent;
 
   @override
   void markNeedsLayout() {
@@ -200,7 +99,7 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
   int _business = 0;
   @override
   int get _businessCount => super._businessCount ?? _business;
-  double? _width, _limit;
+  double? _width, _minCross, _limit;
   // 段目录不含首尾留白。所有窗口查询和坐标变换都从第一个段的起点算起。
   double _leading = 0;
   double get _start => _gap + _leading;
@@ -226,7 +125,7 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
     super.remove(child);
   }
 
-  double _cache = 0;
+  SegmentWindows? _windows;
 
   @override
   void update(VirtualViewport view) {
@@ -263,8 +162,8 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
     var seen = 0;
     final missed =
         _changed ||
-        _selectionObserver != null ||
-        _walk('scroll', _cache, false, (slot, start) {
+        _selectionObserver?.isSelectionDragActive == true ||
+        _walkCached('scroll', (slot, start) {
           final segment = slot.segment;
           if (segment == null) return false;
           seen++;
@@ -272,6 +171,19 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
         });
     if (missed || seen != _active.length) markNeedsLayout();
     super._onScroll();
+  }
+
+  /// 滚动、布局和语义共用同一候选集合。绘制和命中仍走零扩展的可见区查询。
+  bool _walkCached(String phase, bool Function(_SlotBox, double) visit) {
+    if (_slots.isEmpty || !hasSize || size.isEmpty) return false;
+    final windows = _windows;
+    if (windows == null || windows.uniform != null) {
+      return _walk(phase, windows?.uniform ?? _slots.first.cache, false, visit);
+    }
+    return windows.visit(_x, _x + _extent, (i, start) {
+      assert(ViewportProbe.visit(phase));
+      return visit(_slots[i], start);
+    });
   }
 
   /// 固有尺寸只询问普通项，不为回答尺寸查询挂载虚拟行。
@@ -318,32 +230,45 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
     return constraints.constrain(_vertical ? .new(cross, main) : .new(main, cross));
   }
 
+  /// 倍数以实际正文窗口为基准，不能使用屏幕或段的剩余高度。
+  double _resolveCache(ScrollCacheExtent? policy, double extent) {
+    if (policy == null) return RenderAbstractViewport.defaultCacheExtent;
+    final value = policy.style == .pixel ? policy.value : policy.value * extent;
+    if (!value.isFinite || !policy.value.isFinite || policy.value < 0) {
+      throw FlutterError('scrollCacheExtent 及其换算结果必须是非负有限值，收到 $policy，视口长度 $extent。');
+    }
+    return extent == 0 ? 0 : value;
+  }
+
   /// 局部坐标以本段的生长方向为正；反向只在投影时翻转一次。
   void _layoutSlot(_SlotBox slot, double cross, double extent, double local, double preceding) {
     final segment = slot.segment;
+    if (segment != null && (!cross.isFinite || segment.lazy && !extent.isFinite)) {
+      throw FlutterError('虚拟段需要有限的交叉轴；按需构建还需要有限的主轴窗口。');
+    }
+    slot.cache = _resolveCache(segment?.cacheExtent, extent);
     if (segment == null) {
       slot.layout(_ordinary(constraints), parentUsesSize: true);
       return;
     }
-    if (!cross.isFinite || segment.lazy && !extent.isFinite) {
-      throw FlutterError('虚拟段需要有限的交叉轴；按需构建还需要有限的主轴窗口。');
-    }
     slot.local = local;
+    // 目录保存含留白的段尺寸，段内算法只处理内容。留白不缩小实际视口或倍数预算。
+    final padding = segment.insets;
+    if (!padding.isNonNegative || !padding.horizontal.isFinite || !padding.vertical.isFinite) {
+      throw FlutterError('虚拟段 padding 必须非负且有限，收到 $padding。');
+    }
+    final before = VirtualSegment.leading(padding, axisDirection);
     slot.layout(
       VirtualConstraints(
         state: state,
         axisDirection: axisDirection,
-        crossAxisDirection: !_vertical
-            ? .down
-            : _textDirection == .rtl
-            ? .left
-            : .right,
-        crossAxisExtent: cross,
+        crossAxisDirection: _vertical ? textDirectionToAxisDirection(_textDirection ?? .ltr) : .down,
+        crossAxisExtent: math.max(0, cross - (_vertical ? padding.horizontal : padding.vertical)),
         allowCrossOverflow: _config.crossAxis != null,
-        localPixels: local,
+        localPixels: local - before,
         viewportMainAxisExtent: extent,
-        cache: _cache,
-        precedingScrollExtent: preceding,
+        cache: slot.cache,
+        precedingScrollExtent: preceding + before,
       ),
       parentUsesSize: true,
     );
@@ -360,7 +285,6 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
   }
 
   int _paintedCommand = -1;
-  double? _minCross;
 
   /// 记录上次实测的段坐标而非绝对像素。惯性在两帧之间消费的位移不能被覆盖。
   /// 重排时以槽身份跟随；锚被移除先找后继，其次前驱。
@@ -388,10 +312,11 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
   }
 
   void _layoutSegments() {
+    final followEnd = state.followingEnd;
     final reading = _readingAnchor();
     var reference = reading?.$2 ?? 0;
     // 先用上一轮的起边记录阅读锚点，再切换到新边距。反向只改变起边，不翻转物理边距。
-    _leading = _RenderVirtualPadding.leading(_padding, axisDirection);
+    _leading = VirtualSegment.leading(_padding, axisDirection);
     final limit = _vertical ? constraints.maxHeight : constraints.maxWidth;
     // 轨道按视口的有限预算排版，不继承普通项放开的上限。
     final inner = _inner(constraints);
@@ -399,19 +324,10 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
     final minCross = _cross(inner.smallest);
     final refresh = _refresh;
     _syncGap(refresh);
-    final settings = _view.scrollCacheExtent;
-    _cache = settings == null
-        ? 250
-        : settings.style == .pixel
-        ? settings.value
-        : limit.isFinite
-        ? limit * settings.value
-        : 0;
-    _changed |=
-        _width != cross ||
-        _limit != limit ||
-        _minCross != minCross ||
-        _dirty.any((slot) => slot.inFlow != slot.participates || slot.count != (slot.segment?.businessCount ?? 1));
+    _changed |= _width != cross || _limit != limit || _minCross != minCross;
+    if (!_changed && _dirty.isNotEmpty) _updateCounts();
+    _width = cross;
+    _limit = limit;
     _minCross = minCross;
     var extent = limit;
     // 区段实测纠偏、尾部收缩与选区变化在同一帧收敛，不发送额外滚动事件。
@@ -421,11 +337,7 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
         throw StateError('虚拟段 ${reading?.$1.order} 未收敛：offset=${state.offset} viewport=$extent 总长=$_contentExtent');
       }
       final reset = _changed;
-      _width = cross;
-      _limit = limit;
-      if (reset) {
-        _reset(cross, extent);
-      }
+      if (reset) _reset(cross, extent);
       _contentExtent = _index.total + _mainPadding;
       size = _measure(constraints, dry: false);
       if (extent != _extent) {
@@ -433,38 +345,66 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
         continue;
       }
       if (reading != null) {
-        final i = reading.$1.order;
-        final point = _leading + _index.start(i);
+        final point = _leading + _index.start(reading.$1.order);
         if ((point - reference).abs() > precisionErrorTolerance) state.correctLayout(point - reference);
         reference = point;
       }
       if (_updateWindow(cross, extent, reset)) continue;
       _submitCross(_cross(size), _crossContent);
       refresh?.layout(BoxConstraints.tight(size));
-      if (!_submitMain(extent)) continue;
+      if (!state.applyRange(axis, viewport: extent, max: _contentExtent + _gap - extent, followEnd: followEnd)) {
+        continue;
+      }
       if (!_syncSelection()) break;
+    }
+  }
+
+  /// 行数变化只影响后续段的读屏序号。间距参与关系不变时，尺寸照常由脏段单点更新。
+  void _updateCounts() {
+    var first = _slots.length, total = _business;
+    for (final slot in _dirty) {
+      if (slot.inFlow != slot.participates) {
+        _changed = true;
+        return;
+      }
+      final count = slot.segment?.businessCount ?? 1;
+      if (count == slot.count) continue;
+      total += count - slot.count;
+      slot.count = count;
+      first = math.min(first, slot.order);
+    }
+    if (first < _slots.length) _updateSemantics(first + 1, total);
+  }
+
+  /// 逆向计算可从已知总数直接更新后缀，末段追加无需访问其他段。
+  void _updateSemantics(int from, int total) {
+    if (_business != total) markNeedsSemanticsUpdate();
+    _business = total;
+    for (var i = _slots.length - 1; i >= from; i--) {
+      final slot = _slots[i];
+      total -= slot.count;
+      slot.index = slot.segment == null ? total : null;
+      slot.segment?.semanticBase = total;
     }
   }
 
   /// 仅结构和约束换代重建目录。普通项全部实测，远端懒段只报估值。
   void _reset(double cross, double extent) {
+    assert(ViewportProbe.visit('reset'));
     _slots.clear();
     _active.clear();
     _widest = 0;
-    var started = false, order = 0, business = 0;
+    var started = false, business = 0;
     for (var slot = firstChild; slot is _SlotBox; slot = childAfter(slot)) {
-      slot.order = order++;
+      slot.order = _slots.length;
       _slots.add(slot);
       slot.count = slot.segment?.businessCount ?? 1;
       slot.inFlow = slot.participates;
-      slot.gap = started && slot.participates ? _view.spacing : 0;
-      started |= slot.participates;
-      slot.index = slot.segment == null ? business : null;
-      slot.segment?.semanticBase = business;
-      business += slot.segment?.businessCount ?? 1;
+      slot.gap = started && slot.inFlow ? _view.spacing : 0;
+      started |= slot.inFlow;
+      business += slot.count;
     }
-    if (_business != business) markNeedsSemanticsUpdate();
-    _business = business;
+    _updateSemantics(0, business);
     var start = _start;
     for (final slot in _slots) {
       start += slot.gap;
@@ -474,30 +414,34 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
       start += _main(slot.size);
     }
     _index = SegmentIndex(_slots.length)..reset((i) => _main(_slots[i].size), (i) => _slots[i].gap);
+    _windows = _slots.length > 1 && _active.isNotEmpty ? SegmentWindows(_index, (i) => _slots[i].cache) : null;
     _changed = false;
     _dirty.clear();
   }
 
-  /// 工作集只有上轮退出、本轮进入/补窗及被内容或显露请求唤醒的槽。
+  /// 上轮全段活跃且无脏段时复用目录，否则合并脏段和进出窗口的段。
   bool _updateWindow(double cross, double extent, bool reset) {
-    final work = {..._dirty, ..._active};
+    final work = _dirty.isEmpty && _active.length == _slots.length ? null : {..._dirty, ..._active};
     _dirty.clear();
     _active.clear();
-    _walk('layout', _cache, false, (slot, start) {
+    _walkCached('layout', (slot, start) {
       if (slot.segment != null) {
         _active.add(slot);
-        work.add(slot);
+        work?.add(slot);
         slot.start = start;
       }
       return false;
     });
     var changed = false, remeasureCross = false;
     var adjust = 0.0;
-    for (final slot in work) {
+    var firstResized = _slots.length;
+    (int, double)? jump;
+    for (final slot in work ?? _slots) {
       final i = slot.order;
       if (reset && !_active.contains(slot) && slot.segment?.correction == 0) continue;
       final start = _active.contains(slot) ? slot.start : _index.start(i);
       final local = _x - start;
+      final previousCache = slot.cache;
       if (!reset || slot.local != local) {
         final previous = _cross(slot.size);
         _layoutSlot(slot, cross, extent, local, start + _start);
@@ -510,12 +454,26 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
         }
       }
       final length = _main(slot.size);
-      if (length != _index.extent(i)) {
+      final resized = length != _index.extent(i);
+      if (resized && i < firstResized) firstResized = i;
+      if (resized || previousCache != slot.cache) {
         _index.update(i, length, slot.gap);
+        _windows?.update(i);
+        if (previousCache != slot.cache) markNeedsSemanticsUpdate();
         changed = true;
+      }
+      if (slot.child case RenderVirtualItems(:final rowTarget?)) {
+        jump = (i, rowTarget);
+      } else if (state.hasRowRequest) {
+        continue; // 其他段的等长换序也可能产生阅读锚校正，不可覆盖行命令。
       }
       final delta = slot.segment?.correction ?? 0;
       if (delta.abs() > precisionErrorTolerance) adjust = delta;
+    }
+    // 工作集不按段序排列，前段也可能在远跳后的补窗轮才实测。用更新后的前缀重新对齐，
+    // 不在旧起点已夹断的 correction 上叠加差值。尾端仍由 applyRange 统一裁剪。
+    if (jump != null && firstResized < jump.$1) {
+      adjust = math.max(0.0, _start + _index.start(jump.$1) + jump.$2) - state.offset;
     }
     // 一批旧最大项变窄也只扫描一次；纯滚动不扫描常驻项。
     if (remeasureCross) {
@@ -565,11 +523,11 @@ class _RenderVirtualViewport extends _RenderBoxViewport<VirtualViewport> {
       : _refresh?.active ?? false;
 
   @override
-  Rect describeSemanticsClip(RenderObject? child) => (Offset.zero & size).inflate(_cache);
+  Rect describeSemanticsClip(RenderObject? child) => (Offset.zero & size).inflate(child is _SlotBox ? child.cache : 0);
 
   @override
   void _visitBody(RenderObjectVisitor visitor) {
-    _walk('semantics', _cache, false, (slot, _) {
+    _walkCached('semantics', (slot, _) {
       if (!slot.size.isEmpty) visitor(slot);
       return false;
     });

@@ -19,6 +19,8 @@ class _BoxRegionRender extends RenderProxyBox implements SelectionGeometryObserv
   @override
   bool get isRepaintBoundary => true;
   @override
+  bool get isSelectionDragActive => regionOwner.isSelectionDragActive;
+  @override
   bool selectionLayoutChanged() => regionOwner._flushGeometry();
   @override
   void performLayout() {

@@ -8,6 +8,7 @@ mixin VirtualSource {
   int get businessCount => childCount;
   int get rowStride => 1;
   Key? get listKey => null;
+  ScrollCacheExtent? get cacheExtent => null;
 
   /// children 模式：全部常驻，内容没有变脏时不逐项布局。
   bool get mountsAll => true;
@@ -16,7 +17,7 @@ mixin VirtualSource {
   int get generation => 0;
 
   /// 读取锚点前调用：builder 按 Key 重排槽位，recycler 丢弃越界或类型失效的槽位。
-  /// 返回已有条目的序号是否被重排，重排后实测尺寸不再对应原序号。
+  /// 返回是否存在增删通知无法解释的换序，此时不能仅按槽号迁移实测尺寸。
   bool beginLayout() => false;
 
   /// 预告本轮窗口：recycler 提前腾出窗口外的槽位，同一轮即可换绑。
@@ -32,6 +33,12 @@ mixin VirtualSource {
 
   /// 按需模式当前绑定的槽位。按 Key 重排后旧窗口的序号已经失效。
   Iterable<Slot> get activeSlots => const [];
+
+  /// 当前已挂载条目的业务 Key；无可靠反查或属于分隔项时返回 null。
+  Key? keyAt(int index) => null;
+
+  /// 将旧业务 Key 映射至本轮槽位。已删除或无法定位时返回 null。
+  int? slotForKey(Key key) => null;
 }
 
 /// 按需模式下一个已挂载的子树及其当前绑定的序号。

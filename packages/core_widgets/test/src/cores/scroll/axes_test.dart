@@ -89,6 +89,105 @@ void main() {
     expect(sizes, [Axis.horizontal]);
   });
 
+  Widget observed(void Function(ScrollState, Axis) onScroll, {Axis axis = .vertical, bool cross = true}) => host(
+    NotificationListener<ScrollNotification>(
+      onNotification: (event) {
+        if (event.depth != 0 || event is! ScrollUpdateNotification) return false;
+        final state = Scroll.of(event.context!);
+        final axis = event.metrics.axis;
+        expect(state, same(key.currentState));
+        expect(event.metrics.pixels, axis == .horizontal ? state.offset2D.dx : state.offset2D.dy);
+        expect(state.offset2DListenable.value, state.offset2D);
+        onScroll(state, axis);
+        return false;
+      },
+      child: Scroll(
+        key: key,
+        scrollAxis: axis,
+        overflowX: cross,
+        overflowY: cross,
+        physics: .clamp,
+        scrollbar: const NoScrollbar(),
+        children: [const SizedBox(width: 3000, height: 3000)],
+      ),
+    ),
+  );
+
+  testWidgets('主轴监听同步跳转时丢弃过期的祖先事件，不重复报告新终点', (tester) async {
+    final offsets = <double>[], updates = <double>[];
+    await tester.pumpWidget(observed((state, _) => updates.add(state.offset), cross: false));
+    final state = key.currentState!;
+    state.offsetListenable.addListener(() {
+      offsets.add(state.offsetListenable.value);
+      if (state.offset == 1200) state.jumpTo(40);
+    });
+    state.jumpTo(1200);
+    expect(offsets, [1200, 40]);
+    expect(updates, [40]);
+    expect(state.offset, 40);
+  });
+
+  for (final axis in Axis.values) {
+    testWidgets('立即 XY 命令同步提交一次完整坐标，祖先仍按变化轴接收事件：${axis.name}', (tester) async {
+      final events = <(Axis, Offset)>[];
+      await tester.pumpWidget(observed((state, axis) => events.add((axis, state.offset2D)), axis: axis));
+      final state = key.currentState!;
+      final main = state.offsetListenable, plane = state.offset2DListenable;
+      final xy = <Offset>[], duringMain = <(Offset, Offset)>[];
+      plane.addListener(() => xy.add(plane.value));
+      main.addListener(() => duringMain.add((state.offset2D, plane.value)));
+      final pending = state.scrollTo(x: 100, y: 200);
+      const end = Offset(100, 200);
+      expect(xy, [end]);
+      expect(duringMain, [(end, end)]);
+      expect(events, [(axis, end), (flipAxis(axis), end)]);
+      await pending;
+      await state.scrollTo(x: 100, y: 200);
+      expect(xy, [end]);
+      expect(events, hasLength(2));
+      await state.scrollTo(x: 5000, y: 200);
+      expect(xy, [end, const Offset(2700, 200)]);
+      expect(events.last, (Axis.horizontal, const Offset(2700, 200)));
+      expect(events, hasLength(3));
+    });
+  }
+
+  testWidgets('二维监听接管副轴后只撤销该轴的过期事件，旧命令不再写回', (tester) async {
+    final events = <Axis>[], xy = <Offset>[];
+    await tester.pumpWidget(observed((_, axis) => events.add(axis)));
+    final state = key.currentState!;
+    final plane = state.offset2DListenable;
+    plane.addListener(() {
+      xy.add(plane.value);
+      if (plane.value == const Offset(100, 200)) state.scrollTo(x: 40);
+    });
+    await state.scrollTo(x: 100, y: 200);
+    expect(xy, [const Offset(100, 200), const Offset(40, 200)]);
+    expect(events, unorderedEquals(Axis.values));
+    expect(state.offset2D, const Offset(40, 200));
+  });
+
+  testWidgets('单轴立即命令同步发布，不合并或中止另一轴独立动画', (tester) async {
+    await tester.pumpWidget(observed((_, _) {}));
+    final state = key.currentState!;
+    final plane = state.offset2DListenable;
+    final xy = <Offset>[];
+    plane.addListener(() => xy.add(plane.value));
+    final motion = state.scrollTo(y: 400, duration: const .new(milliseconds: 400), curve: Curves.linear);
+    await tester.pump();
+    await tester.pump(const .new(milliseconds: 100));
+    expect(xy, [const Offset(0, 100)]);
+    final immediate = state.scrollTo(x: 70);
+    expect(xy.last, const Offset(70, 100));
+    expect(state.isScrolling.value, isTrue);
+    await immediate;
+    await tester.pump(const .new(milliseconds: 100));
+    expect(xy.last, const Offset(70, 200));
+    await tester.pumpAndSettle();
+    await motion;
+    expect(xy.last, const Offset(70, 400));
+  });
+
   testWidgets('一份 PageStorage 按屏幕 x/y 恢复两轴，换主轴不会把坐标互换', (tester) async {
     final bucket = PageStorageBucket();
     Widget mount(Axis axis) => host(

@@ -40,6 +40,51 @@ Future<void> _pump(
 );
 
 void main() {
+  testWidgets('超宽末页保留页内进度，当前页、回调和越界命令使用合法页码', (tester) async {
+    final pages = PageDriver(viewportFraction: 2, initialPage: 99);
+    addTearDown(pages.dispose);
+    final changes = <int>[];
+    Widget frame(int count) => Directionality(
+      textDirection: .ltr,
+      child: Center(
+        child: SizedBox(
+          width: 300,
+          height: 120,
+          child: PageView(
+            controller: pages,
+            onPageChanged: changes.add,
+            children: [for (var i = 0; i < count; i++) SizedBox(key: ValueKey(i))],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpWidget(frame(3));
+    final scroll = tester.state<ScrollState>(find.byType(Scroll));
+    expect(scroll.offset, 1200);
+    pages.jumpToPage(0);
+    scroll.jumpTo(scroll.maxScrollExtent);
+    await tester.pump();
+    expect(pages.page, 2.5);
+    expect(changes, [0, 2]);
+    expect(PageView.isCurrent(tester.renderObject(find.byKey(const ValueKey(2)))), isTrue);
+    await pages.previousPage(duration: .zero);
+    expect(pages.page, 1);
+    pages.jumpToPage(99);
+    expect(scroll.offset, 1200);
+    pages.jumpToPage(-1);
+    expect(scroll.offset, 0);
+    final animation = pages.animateToPage(99, duration: const .new(milliseconds: 100));
+    await tester.pumpAndSettle();
+    await animation;
+    expect(scroll.offset, 1200);
+    changes.clear();
+    await tester.pumpWidget(frame(0));
+    pages.jumpToPage(1);
+    await pages.animateToPage(1, duration: .zero);
+    expect(changes, isEmpty);
+    expect(scroll.offset, 0);
+  });
+
   testWidgets('拖动后进入分页吸附，即使速度已低也不提前命中下一页', (tester) async {
     final pages = PageDriver();
     addTearDown(pages.dispose);

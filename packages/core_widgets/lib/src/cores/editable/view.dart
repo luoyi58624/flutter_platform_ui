@@ -17,8 +17,9 @@ import '../component/index.dart';
 import '../div/index.dart';
 import '../div/element/element.dart' show DivInheritance;
 import '../div/render/render.dart' show RenderDivBinding;
-import '../scroll/index.dart' show Scroll, NoScrollbar, VirtualPadding, ScrollPhysics, VirtualList, ScrollState;
+import '../scroll/index.dart' show Scroll, NoScrollbar, ScrollPhysics, VirtualList, ScrollState;
 import '../scroll/scroll.dart' show ScrollLayout;
+import '../scroll/viewports/virtual/internal/items.dart' show RecyclerItems;
 import '../selection/core/core.dart'
     show
         SelectionActions,

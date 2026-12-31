@@ -103,7 +103,7 @@ void main() {
         'grid' => VirtualGrid(crossAxisCount: 2, children: children),
         _ => VirtualMasonry(crossAxisCount: 2, children: children),
       };
-      final scroll = Scroll(scrollCacheExtent: .pixels(0), children: [segment]);
+      final scroll = Scroll(children: [segment]);
       Widget host(TextDirection direction) => Directionality(textDirection: direction, child: scroll);
 
       await tester.pumpWidget(host(.ltr));
@@ -131,6 +131,7 @@ void main() {
     final work = _LayoutWork();
     final controller = GlobalKey<ScrollState>();
     final items = VirtualMasonry.builder(
+      scrollCacheExtent: const .pixels(0),
       itemCount: 100000,
       crossAxisCount: 2,
       itemBuilder: (_, i) => SizedBox(key: ValueKey(i), height: 40),
@@ -138,7 +139,7 @@ void main() {
     await tester.pumpWidget(
       Directionality(
         textDirection: .ltr,
-        child: Scroll(key: controller, scrollCacheExtent: .pixels(0), children: [_CountedItems(items, work)]),
+        child: Scroll(key: controller, children: [_CountedItems(items, work)]),
       ),
     );
     final before = work.measurements;
@@ -159,12 +160,17 @@ void main() {
           SizedBox(key: ValueKey(i), height: i ~/ columns < 3 ? 80 : (i % columns + 1) * 12 / columns);
 
       final items = columns == 1
-          ? VirtualList.builder(itemCount: 100000, itemBuilder: item)
-          : VirtualGrid.builder(crossAxisCount: columns, itemCount: 100000, itemBuilder: item);
+          ? VirtualList.builder(scrollCacheExtent: const .pixels(0), itemCount: 100000, itemBuilder: item)
+          : VirtualGrid.builder(
+              scrollCacheExtent: const .pixels(0),
+              crossAxisCount: columns,
+              itemCount: 100000,
+              itemBuilder: item,
+            );
       await tester.pumpWidget(
         Directionality(
           textDirection: .ltr,
-          child: Scroll(key: controller, scrollCacheExtent: .pixels(0), children: [_CountedItems(items, log)]),
+          child: Scroll(key: controller, children: [_CountedItems(items, log)]),
         ),
       );
       final measurements = log.measurements;
@@ -187,14 +193,19 @@ void main() {
       }
 
       final original = switch (kind) {
-        'list' => VirtualList.builder(itemCount: count, itemBuilder: item),
-        _ => VirtualGrid.builder(crossAxisCount: 3, itemCount: count, itemBuilder: item),
+        'list' => VirtualList.builder(scrollCacheExtent: const .pixels(0), itemCount: count, itemBuilder: item),
+        _ => VirtualGrid.builder(
+          scrollCacheExtent: const .pixels(0),
+          crossAxisCount: 3,
+          itemCount: count,
+          itemBuilder: item,
+        ),
       };
       final controller = GlobalKey<ScrollState>();
       await tester.pumpWidget(
         Directionality(
           textDirection: .ltr,
-          child: Scroll(key: controller, scrollCacheExtent: .pixels(0), children: [_CountedItems(original, work)]),
+          child: Scroll(key: controller, children: [_CountedItems(original, work)]),
         ),
       );
 

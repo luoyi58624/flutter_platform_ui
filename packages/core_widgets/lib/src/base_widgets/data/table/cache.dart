@@ -5,74 +5,89 @@ const _tableStorageName = 'el_ui_tables';
 const _tableStoragePrefix = 'table.v1.';
 
 abstract final class _TableCacheBackend {
-  static final Map<String, Object?> _memory = <String, Object?>{};
   static final ElStorageGroup _group = ElStorageGroup(key: 'el_ui_table');
   static ElStorage? _storage;
-  static Future<ElStorage?>? _openingStorage;
+  static Future<void>? _openingStorage;
+  static int _users = 0;
 
-  static ElStorage? _currentStorage() {
-    final current = _storage;
-    return current == null || current.isClose ? null : current;
+  // ElStorage 已持有打开的配置。只暂存未提交的修改，同一表格以最后一次操作为准，null 表示删除。
+  static final _pending = <String, Object?>{};
+  static const _fallbackLimit = 64;
+
+  static void retain() => _users++;
+
+  static void release() {
+    assert(_users > 0);
+    _users--;
+    _closeIfIdle();
   }
 
-  static Future<ElStorage?> ensureStorage() {
-    final current = _currentStorage();
-    if (current != null) return Future<ElStorage?>.value(current);
-
-    final opening = _openingStorage;
-    if (opening != null) return opening;
-
-    return _openingStorage = _openStorage();
-  }
-
-  static Future<ElStorage?> _openStorage() async {
+  /// 最后一个使用者离开后落盘并释放已加载的整张配置表，不删除持久化记录。
+  static void _closeIfIdle() {
+    if (_users != 0 || _storage == null) return;
     try {
-      return _storage = await _group.open(_tableStorageName);
+      _group.close(_tableStorageName);
+      _storage = null;
     } catch (_) {
-      // 存储不可用时，内存镜像仍保持完整缓存合同。
-      return null;
+      // 关闭时写盘失败，保留仍打开的存储供下次重试。
+    }
+  }
+
+  static Future<void> ensureStorage() {
+    if (_storage != null && _pending.isEmpty) return Future.value();
+    return _openingStorage ??= Future.microtask(_openStorage);
+  }
+
+  static Future<void> _openStorage() async {
+    try {
+      final storage = _storage ??= await _group.open(_tableStorageName);
+      _pending.forEach((key, value) => _apply(storage, key, value));
+      _pending.clear();
+    } catch (_) {
+      // 打不开存储时仅保留最近修改的表格。正常打开期间不丢弃排队的写入。
+      while (_pending.length > _fallbackLimit) {
+        _pending.remove(_pending.keys.first);
+      }
     } finally {
       _openingStorage = null;
+      _closeIfIdle();
     }
   }
 
   static Object? read(String key) {
+    if (_pending.containsKey(key)) return _pending[key];
     try {
-      final persisted = _currentStorage()?.getItem<Object?>(key);
-      if (persisted != null) _memory[key] = persisted;
+      return _storage?.getItem<Object?>(key);
     } catch (_) {
-      // 存储损坏或未就绪时只忽略持久化层，不影响表格运行态。
-    }
-    return _memory[key];
-  }
-
-  static void write(String key, Object value) {
-    _memory[key] = value;
-    try {
-      final storage = _currentStorage();
-      if (storage == null) {
-        unawaited(ensureStorage().then((storage) => storage?.setItem<Object?>(key, value)));
-      } else {
-        storage.setItem<Object?>(key, value);
-      }
-    } catch (_) {
-      // 后续配置变化会再次尝试落盘，当前进程内恢复能力不受影响。
+      return null;
     }
   }
 
-  static void remove(String key) {
-    _memory.remove(key);
-    try {
-      final storage = _currentStorage();
-      if (storage == null) {
-        unawaited(ensureStorage().then((storage) => storage?.removeItem(key)));
-      } else {
-        storage.removeItem(key);
-      }
-    } catch (_) {
-      // remove 对内存镜像已生效，未初始化存储时保持幂等。
+  static void _apply(ElStorage storage, String key, Object? value) {
+    if (value == null) {
+      storage.removeItem(key);
+    } else {
+      storage.setItem<Object>(key, value);
     }
   }
+
+  static void write(String key, Object? value) {
+    final storage = _storage;
+    if (storage != null && _pending.isEmpty) {
+      try {
+        _apply(storage, key, value);
+        _closeIfIdle();
+        return;
+      } catch (_) {
+        // 本次修改进入待写队列。
+      }
+    }
+    _pending.remove(key);
+    _pending[key] = value;
+    unawaited(ensureStorage());
+  }
+
+  static void remove(String key) => write(key, null);
 }
 
 @immutable

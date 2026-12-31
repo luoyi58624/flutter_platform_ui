@@ -85,6 +85,51 @@ void main() {
     });
   }
 
+  for (final atEnd in [false, true]) {
+    testWidgets('跟尾不覆盖追加同帧的明确行目标，原贴尾=$atEnd', (tester) async {
+      Widget page(int count) => host(
+        Center(
+          child: SizedBox(
+            height: 200,
+            child: Scroll(key: driver, pinToEnd: true, children: [list(count)]),
+          ),
+        ),
+      );
+      await tester.pumpWidget(page(100));
+      final scroll = driver.currentState!;
+      if (atEnd) {
+        scroll.jumpTo(3800);
+        await tester.pump();
+      }
+      final pending = scroll.jumpToIndex(95);
+      scroll.notifyItemsInserted(100, 20);
+      await tester.pumpWidget(page(120));
+      expect(await pending, isTrue);
+      expect((scroll.offset, scroll.maxScrollExtent), (3800, 4600));
+    });
+  }
+
+  for (final remaining in [0.0, 20.0]) {
+    testWidgets('头部增高前决定是否跟尾，保留原距尾 $remaining', (tester) async {
+      Widget page(double height) => host(
+        Scroll(
+          key: driver,
+          pinToEnd: true,
+          children: [
+            SizedBox(height: height),
+            list(100),
+          ],
+        ),
+      );
+      await tester.pumpWidget(page(40));
+      final scroll = driver.currentState!;
+      scroll.jumpTo(scroll.maxScrollExtent - remaining);
+      await tester.pump();
+      await tester.pumpWidget(page(100));
+      expect(scroll.extentAfter, remaining);
+    });
+  }
+
   testWidgets('V6 贴尾跟随；不贴尾保留阅读位置', (tester) async {
     Widget page(int count) => host(Scroll(key: driver, pinToEnd: true, children: [list(count)]));
     await tester.pumpWidget(page(50));
@@ -123,16 +168,14 @@ void main() {
       semantics: .new(container: true, label: label),
       style: .new(height: 35),
     );
-    final last = VirtualPadding(
+    final last = VirtualList.builder(
       padding: const .all(4),
-      child: VirtualList.builder(
-        itemCount: 2,
-        itemExtent: 35,
-        itemBuilder: (_, i) {
-          builds++;
-          return row('last $i');
-        },
-      ),
+      itemCount: 2,
+      itemExtent: 35,
+      itemBuilder: (_, i) {
+        builds++;
+        return row('last $i');
+      },
     );
     Widget page(int count) => host(
       Scroll(

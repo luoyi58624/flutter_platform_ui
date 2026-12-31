@@ -85,6 +85,222 @@ void main() {
     expect((scroll.offset2D.dx, scroll.dimensionsOf(.horizontal)!.max), (0, 0));
   });
 
+  for (final at in [100, 0]) {
+    testWidgets('在 $at 插入窄行保留未改动的离窗宽行，按新序号删除后回收横向行程', (tester) async {
+      final ids = List.generate(100, (i) => i);
+      var builds = 0;
+      Widget list() => host(
+        Scroll(
+          overflowX: true,
+          physics: .clamp,
+          scrollbar: const NoScrollbar(),
+          children: [
+            VirtualList.builder(
+              itemCount: ids.length,
+              itemExtent: 40,
+              findChildIndexCallback: at == 0 ? (key) => ids.indexOf((key as ValueKey<int>).value) : null,
+              itemBuilder: (_, index) {
+                final id = ids[index];
+                if (id == 0) builds++;
+                return SizedBox(key: ValueKey(id), width: id == 0 ? 800 : 300);
+              },
+            ),
+          ],
+        ),
+      );
+      await tester.pumpWidget(list());
+      final scroll = state(tester);
+      await scroll.scrollTo(x: 250, y: 1800);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey(0)), findsNothing);
+      final before = builds;
+      scroll.notifyItemsInserted(at, 1);
+      ids.insert(at, 100);
+      await tester.pumpWidget(list());
+      await tester.pumpAndSettle();
+      expect((scroll.offset2D.dx, scroll.dimensionsOf(.horizontal)!.max), (250, 500));
+      expect(scroll.offset, at == 0 ? 1840 : 1800);
+      expect(builds, before);
+
+      final peak = ids.indexOf(0);
+      scroll.notifyItemsRemoved(peak, 1);
+      ids.removeAt(peak);
+      await tester.pumpWidget(list());
+      await tester.pumpAndSettle();
+      expect((scroll.offset2D.dx, scroll.dimensionsOf(.horizontal)!.max), (0, 0));
+      expect(builds, before);
+    });
+  }
+
+  testWidgets('同帧删峰值再补窄行，总数不变时保留离窗次宽行', (tester) async {
+    final widths = [800.0, 600.0, ...List.filled(98, 300.0)];
+    Widget list() => host(
+      Scroll(
+        overflowX: true,
+        physics: .clamp,
+        scrollbar: const NoScrollbar(),
+        children: [
+          VirtualList.builder(
+            itemCount: widths.length,
+            itemExtent: 40,
+            itemBuilder: (_, i) => SizedBox(width: widths[i]),
+          ),
+        ],
+      ),
+    );
+    await tester.pumpWidget(list());
+    final scroll = state(tester);
+    await scroll.scrollTo(x: 450, y: 1800);
+    await tester.pumpAndSettle();
+    scroll.notifyItemsRemoved(0, 1);
+    widths.removeAt(0);
+    scroll.notifyItemsInserted(99, 1);
+    widths.add(300);
+    await tester.pumpWidget(list());
+    await tester.pumpAndSettle();
+    expect((scroll.offset2D.dx, scroll.dimensionsOf(.horizontal)!.max), (300, 300));
+  });
+
+  group('按 Key 迁移离窗宽度', () {
+    late List<int> ids;
+    final lookedUp = <int>{};
+    setUp(() {
+      ids = List.generate(100, (i) => i);
+      lookedUp.clear();
+    });
+
+    Widget list({double peak = 800, double runnerUp = 300}) => host(
+      Scroll(
+        overflowX: true,
+        physics: .clamp,
+        scrollbar: const NoScrollbar(),
+        children: [
+          VirtualList.builder(
+            itemCount: ids.length,
+            itemExtent: 40,
+            findChildIndexCallback: (key) {
+              final id = (key as ValueKey<int>).value;
+              lookedUp.add(id);
+              return ids.indexOf(id);
+            },
+            itemBuilder: (_, i) => SizedBox(
+              key: ValueKey(ids[i]),
+              width: switch (ids[i]) {
+                0 => peak,
+                1 => runnerUp,
+                _ => 300,
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+    Future<ScrollState> leavePeak(WidgetTester tester, {double runnerUp = 300}) async {
+      await tester.pumpWidget(list(runnerUp: runnerUp));
+      final scroll = state(tester);
+      await scroll.scrollTo(x: 250, y: 1800);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey(0)), findsNothing);
+      expect((scroll.offset2D.dx, scroll.dimensionsOf(.horizontal)!.max), (250, 500));
+      lookedUp.clear();
+      return scroll;
+    }
+
+    for (final (width, runnerUp, max) in [(400.0, 300.0, 100.0), (300.0, 300.0, 0.0), (400.0, 600.0, 300.0)]) {
+      testWidgets('离窗 Key 互换后先回访新槽，按实测宽度 $width 与次峰 $runnerUp 回收行程', (tester) async {
+        final scroll = await leavePeak(tester, runnerUp: runnerUp);
+        expect(find.byKey(const ValueKey(90)), findsNothing);
+        ids[0] = 90;
+        ids[90] = 0;
+        await tester.pumpWidget(list(peak: width, runnerUp: runnerUp));
+        expect((scroll.offset2D.dx, scroll.dimensionsOf(.horizontal)!.max), (250, 500));
+        expect(lookedUp, isNot(contains(0)));
+        scroll.jumpTo(3500);
+        await tester.pumpAndSettle();
+        expect(tester.getSize(find.byKey(const ValueKey(0))).width, width);
+        expect(find.byKey(const ValueKey(90)), findsNothing);
+        expect(lookedUp, isNot(contains(1)), reason: '不回查无关离窗次峰');
+        expect((scroll.offset2D.dx, scroll.dimensionsOf(.horizontal)!.max), (max.clamp(0, 250), max));
+      });
+    }
+
+    testWidgets('离窗 Key 互换后先回访原槽，宽度随原 Key 迁移，删除时才回收', (tester) async {
+      final scroll = await leavePeak(tester);
+      ids[0] = 90;
+      ids[90] = 0;
+      await tester.pumpWidget(list());
+      scroll.jumpTo(0);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey(90)), findsOneWidget);
+      expect(find.byKey(const ValueKey(0)), findsNothing);
+      expect((scroll.offset2D.dx, scroll.dimensionsOf(.horizontal)!.max), (250, 500));
+      scroll.notifyItemsRemoved(90, 1);
+      ids.removeAt(90);
+      await tester.pumpWidget(list());
+      expect((scroll.offset2D.dx, scroll.dimensionsOf(.horizontal)!.max), (0, 0));
+    });
+
+    testWidgets('离窗峰值移入次峰旧槽，继续迁移被挤出的次峰', (tester) async {
+      final scroll = await leavePeak(tester, runnerUp: 600);
+      ids[0] = 90;
+      ids[1] = 0;
+      ids[90] = 1;
+      await tester.pumpWidget(list(peak: 400, runnerUp: 600));
+      scroll.jumpTo(0);
+      await tester.pumpAndSettle();
+      expect(tester.getSize(find.byKey(const ValueKey(0))).width, 400);
+      expect(find.byKey(const ValueKey(1)), findsNothing);
+      expect((scroll.offset2D.dx, scroll.dimensionsOf(.horizontal)!.max), (250, 300));
+    });
+
+    for (final append in [false, true]) {
+      testWidgets('按 Key 重排并缩窄原峰值，旧序号不再贡献离窗宽度 append=$append', (tester) async {
+        final scroll = await leavePeak(tester);
+        ids[0] = 45;
+        ids[45] = 0;
+        if (append) {
+          scroll.notifyItemsInserted(100, 1);
+          ids.add(100);
+        }
+        await tester.pumpWidget(list(peak: 400));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey(0)), findsOneWidget);
+        expect((scroll.offset2D.dx, scroll.dimensionsOf(.horizontal)!.max), (100, 100));
+      });
+    }
+
+    testWidgets('仅交换可见行不丢离窗峰值，后续纯尾增不回查离窗 Key', (tester) async {
+      final scroll = await leavePeak(tester);
+      ids[45] = 46;
+      ids[46] = 45;
+      await tester.pumpWidget(list());
+      await tester.pumpAndSettle();
+      expect((scroll.offset2D.dx, scroll.dimensionsOf(.horizontal)!.max), (250, 500));
+      lookedUp.clear();
+      scroll.notifyItemsInserted(100, 1);
+      ids.add(100);
+      await tester.pumpWidget(list());
+      expect(lookedUp, isNot(contains(0)));
+      expect(find.byKey(const ValueKey(0)), findsNothing);
+      expect((scroll.offset2D.dx, scroll.dimensionsOf(.horizontal)!.max), (250, 500));
+    });
+
+    testWidgets('离窗峰值随 Key 换到新序号，删除后由离窗次峰接管', (tester) async {
+      final scroll = await leavePeak(tester, runnerUp: 600);
+      ids[0] = 10;
+      ids[10] = 0;
+      ids[45] = 46;
+      ids[46] = 45;
+      await tester.pumpWidget(list(runnerUp: 600));
+      expect((scroll.offset2D.dx, scroll.dimensionsOf(.horizontal)!.max), (250, 500));
+      scroll.notifyItemsRemoved(10, 1);
+      ids.removeAt(10);
+      await tester.pumpWidget(list(runnerUp: 600));
+      expect(find.byKey(const ValueKey(1)), findsNothing);
+      expect((scroll.offset2D.dx, scroll.dimensionsOf(.horizontal)!.max), (250, 300));
+    });
+  });
+
   testWidgets('缩短当前宽行时退回离窗次宽行，纯横移不重建列表', (tester) async {
     var builds = 0;
     Widget list(double width) => host(
@@ -197,6 +413,37 @@ void main() {
     expect(updates, [1200, 3500]);
     expect(metrics, isEmpty);
   });
+
+  for (final takeover in ['row', 'pixel', 'unmount']) {
+    testWidgets('停稳监听同步接管行定位，两个请求各完成一次：$takeover', (tester) async {
+      await tester.pumpWidget(host(page()));
+      final scroll = state(tester);
+      final animation = scroll.animateTo(1000, duration: const .new(seconds: 1));
+      expect(scroll.isScrolling.value, isTrue);
+      final outer = <bool>[], inner = <bool>[];
+      var took = false;
+      scroll.isScrolling.addListener(() {
+        if (took || scroll.isScrolling.value) return;
+        took = true;
+        if (takeover == 'pixel') {
+          scroll.jumpTo(700);
+        } else {
+          scroll.jumpToIndex(20).then(inner.add);
+        }
+      });
+      scroll.jumpToIndex(10).then(outer.add);
+      if (takeover == 'unmount') {
+        await tester.pumpWidget(const SizedBox.shrink());
+      } else {
+        await tester.pump();
+        expect(scroll.offset, takeover == 'pixel' ? 700 : 800);
+      }
+      await animation;
+      expect(took, isTrue);
+      expect(outer, [false]);
+      expect(inner, [if (takeover != 'pixel') takeover == 'row']);
+    });
+  }
 
   testWidgets('通知增删时定位跟随原行，等量替换被删目标也要取消', (tester) async {
     await tester.pumpWidget(host(page()));

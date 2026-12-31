@@ -14,10 +14,12 @@
 
 ## 三个构造，共用一份 State
 
+三个构造的 `viewportBuilder` 均非空。默认构造传入混排构建器，`single` 传入单盒构建器，`viewport` 使用调用方提供的构建器。宿主统一调用 `viewportBuilder(context, state)`；`builder(context, viewport)` 只负责视口外的固定装饰。
+
 滚动区只有一个写入者：[ScrollState](state.dart)。主轴和副轴共用命令与通知逻辑，按物理轴分别保存位置、尺寸和活动代次。停下 X 不会打断 Y；切换主轴时，仍启用双轴的窗口保留原来的 XY。
 视口负责测量、布局、投影、命中和语义，不持有第二套位置对象。普通位移在写入后发布；同一轮布局多次修订横向目标时，按最初位置到最终可达位置的净位移发布一次，回到起点或仅修正几何不发位移通知。
 
-- 默认 `Scroll` 必填 `List<Widget> children`。空、单项、多段都使用[混排视口](viewports/virtual/viewport.dart)，不按数量切换类型。只有这里接收 `spacing`、`paintOrder` 和 `scrollCacheExtent`。选项的初始位置由 Select 根据面板实际可用高度计算，后续通过本层 `dimensions` 复核。
+- 默认 `Scroll` 必填 `List<Widget> children`。空、单项、多段都使用[混排视口](viewports/virtual/viewport.dart)，不按数量切换类型。只有这里接收 `spacing`、`paintOrder`，缓存由各按需段的 `scrollCacheExtent` 控制。选项的初始位置由 Select 根据面板实际可用高度计算，后续通过本层 `dimensions` 复核。
 - [Scroll.single](viewports/single/viewport.dart) 必填 `Widget child`，不创建段目录。single 指一个普通子项，不限制轴数。按需列表、网格和瀑布流仍放到默认构造。
 - 单盒少一层段节点，但不自动为正文创建独立绘制层。静态大图或复杂画布滚动时若重绘昂贵，可用 `RepaintBoundary` 包裹正文；不要仅依据节点数量判断帧耗时。
 - [Scroll.viewport](viewports/custom.dart) 必填 `viewportBuilder(context, state)`，返回普通 Widget。布局自行处理内部留白、行列、缓存和投影。前两个构造的 `padding` 随内容滚动，三个构造的 `builder(context, viewport)` 都只在窗口外放固定装饰。
@@ -35,13 +37,13 @@
 
 ## 迁移
 
-- 从 Sliver 迁移时，直接把普通组件和虚拟段放进 `Scroll(children: […])`，不需要适配器。列表、网格、瀑布流分别使用 `VirtualList`、`VirtualGrid`、`VirtualMasonry`。在虚拟段外加留白用 `VirtualPadding(padding: const .all(8), child: segment)`。
+- 从 Sliver 迁移时，直接把普通组件和虚拟段放进 `Scroll(children: […])`，不需要适配器。列表、网格、瀑布流分别使用 `VirtualList`、`VirtualGrid`、`VirtualMasonry`。三类段的所有构造都接受 `padding`，默认 `.zero`；原来套在段外的多层留白合并后传给该段即可。
 - 默认构造的普通内容主轴长度是各项长度、间距和首尾内边距之和，交叉轴取最大项再加两侧留白，最后按父约束决定视口。松约束下自然收缩；按需段必须有有限窗口。没有单独的收缩开关。
 - `scrollAxis` 默认纵向，普通项宽度受限；`overflowX` 显式放开宽度。横排时用 `overflowY` 放开高度。自由平移放开两轴，子项自行提供有限尺寸。网格和瀑布流仍按视口预算排轨道。
 - 每个 `Scroll` 的位置、运动和恢复都由本层 `ScrollState` 管理。父级使用稳定的 `GlobalKey<ScrollState>`，后代用 `Scroll.of(context)` 非订阅读取，不需要创建或释放滚动控制器。主轴用 `jumpTo`、`animateTo`；按坐标移动用 `scrollTo`、`scrollBy`。
 - 有 `restorationId` 对应的恢复数据时优先使用，否则先读 PageStorage，最后用 `initialPixels` 设置主轴初值。`keepOffset: false` 只关闭 PageStorage。双轴视口停稳后一起保存两个偏移。
 - `physics` 接收本库的 [ScrollPhysics](physics/physics.dart)，未指定时调用 `Components.scrollPhysics(platform)`。`ScrollBehavior` 只提供允许拖动的设备、切换轴的按键和目标平台。
-- 整组内容使用 `Scroll(padding: const .all(16), children: rows)`。首尾内边距随内容滚动，交叉轴两侧从子项可用尺寸中扣除；视口、裁剪和滚动条不缩小。单项留白用 `Padding` 或 `VirtualPadding`。仅固定装饰、对齐等布局使用 `builder`。
+- 整组内容使用 `Scroll(padding: const .all(16), children: rows)`。首尾内边距随内容滚动，交叉轴两侧从子项可用尺寸中扣除；视口、裁剪和滚动条不缩小。普通盒单独留白用 `Padding`，虚拟段直接传 `padding: const .all(8)`。仅固定装饰、对齐等布局使用 `builder`。
 - `Scroll.maybeOf(context, axis: .vertical)` 返回最近启用纵轴的 `ScrollState`。用 `Scroll.reveal(context)` 从内到外显露目标，或用 `state.ensureVisible(context)` 只移动本层。
 - 已知宿主时直接订阅 `offsetListenable`、`offset2DListenable`、`dimensions` 和 `isScrolling`。固定 X 或 Y 用 `dimensionsListenableOf(axis)`；禁用为 null，恢复后继续使用原监听对象。`dimensionsOf(axis)` 返回当前尺寸，主轴 `dimensions` 跟随换轴。
 - 祖先用 Flutter 的 `NotificationListener<ScrollNotification>` 接收位移和活动，另用 `NotificationListener<ScrollMetricsNotification>` 观察尺寸。最近一层的 `depth == 0`，双轴仍只算一层；从来源上下文取得本层 State，混用 SDK 列表时还要核对实际来源。布局夹断不伪造位移事件，保持通知冒泡时返回 false。
@@ -55,6 +57,8 @@
 Windows 的[平滑滚轮](internal/smooth_pointer_scroll.dart)只在帧尾把静止指针的命中截到滚动视口：旧行退出，经过的行不逐个进入。此时[视口](viewport.dart)用 `MouseCursor.uncontrolled` 保留当前系统光标，避免文字光标临时变回箭头；不缓存旧行或旧坐标。续滚期结束或运动被打断后，按最新布局重新命中，不要求用户挪动鼠标。实际移动、按下和滚轮信号仍走完整路径；移鼠后到下一格滚轮前正常跟踪悬停。表格按轴区分移动区域，纵滚不清除固定表头的悬停，横滚不清除固定列的悬停。触控板小步和程序定位不使用这个策略。
 
 ## 窗口与条目
+
+预取预算由每个按需段的 `scrollCacheExtent` 决定，默认前后各 `const .pixels(250)`。`.viewport(1)` 按正文实际窗口计算，`.pixels(0)` 关闭该段预取。普通盒、常驻构造和 Scroll 不接收预算。混排目录在等预算时沿用前缀反查；异预算按块记录扩展边界，滚动只检查可能相交的块。预算只改变开窗，不是行高、保活或回收池配置。
 
 1. [行布局](viewports/virtual/internal/rows.dart) 只决定几何。固定行高、固定网格用算术定位；自然行高用[稀疏前缀和](../../foundation/extent_index.dart)，未出现高度差时不分配逐行记录，树状数组只覆盖出现过偏差的前缀，后面的等高部分仍直接换算。表格也用同一份行高索引。
 2. [渲染](viewports/virtual/internal/render.dart) 在布局中确定挂载窗口。单段连续列表的缓存仍覆盖可见区时只平移，越过窗口后只处理进出项。尾部新行比估值矮就补到铺满，比估值高则提前停下。前缀变动、重排或远跳时按锚点校准。瀑布流按列选取条目，前滑复用重叠区的测量结果。

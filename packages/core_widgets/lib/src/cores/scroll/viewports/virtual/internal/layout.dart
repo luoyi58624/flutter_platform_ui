@@ -30,7 +30,7 @@ mixin VirtualSegment on RenderBox {
   VirtualConstraints get constraints {
     final value = super.constraints;
     if (value is! VirtualConstraints) {
-      throw FlutterError('虚拟段需要虚拟滚动约束，请放入 Scroll 的 children: […]，留白请用 VirtualPadding。');
+      throw FlutterError('虚拟段需要虚拟滚动约束，请放入 Scroll 的 children: […]，留白请用段自身的 padding。');
     }
     return value;
   }
@@ -38,6 +38,21 @@ mixin VirtualSegment on RenderBox {
   /// 真实业务数量不包含分隔符，也不把包装层计为新的一行。
   int get businessCount;
   bool get lazy;
+
+  /// 仅按需段提供预取策略，常驻项不因邻段的预算扩大窗口。
+  ScrollCacheExtent? get cacheExtent => null;
+
+  /// 已按阅读方向解析的段内边距。业务序号只计条目，空段若有留白仍占布局空间。
+  EdgeInsets get insets => .zero;
+
+  /// 逻辑起边随主轴方向变化，绘制仍使用物理左、上边距。
+  static double leading(EdgeInsets insets, AxisDirection direction) => switch (direction) {
+    .down => insets.top,
+    .up => insets.bottom,
+    .right => insets.left,
+    .left => insets.right,
+  };
+
   int _base = 0;
   int get semanticBase => _base;
   set semanticBase(int value) {
@@ -46,7 +61,7 @@ mixin VirtualSegment on RenderBox {
     markNeedsSemanticsUpdate();
   }
 
-  bool get participates => businessCount != 0;
+  bool get participates => businessCount != 0 || insets != EdgeInsets.zero;
 
   /// 实测尺寸改变时，视口在本次布局内抵消锚点位移。
   double correction = 0;
@@ -113,6 +128,19 @@ abstract class VirtualLayoutSpec {
 abstract class VirtualLayout {
   (int, Axis, double, bool)? _geometry;
   int get count => _geometry?.$1 ?? -1;
+
+  /// 增删只改变序号时可迁移已测宽度；轴向、溢出策略或可用宽度改变时必须重测。
+  bool matchesCrossConstraints(VirtualConstraints c) =>
+      _geometry == (count, c.axis, c.crossAxisExtent, c.allowCrossOverflow);
+
+  /// 仅已知增删且测量条件未变时调用。多列和瀑布流不能按单条业务行迁移。
+  bool shiftRows(int count, int? Function(int)? move) => false;
+
+  @protected
+  set count(int value) {
+    final (_, axis, width, overflow) = _geometry!;
+    _geometry = (value, axis, width, overflow);
+  }
 
   /// 几何与预取窗口、复用类型无关；只在布局输入改变或显式重排时重新实测。
   bool sync(int count, VirtualConstraints constraints, {bool force = false}) {

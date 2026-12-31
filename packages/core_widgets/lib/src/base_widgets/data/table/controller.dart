@@ -58,6 +58,7 @@ class TableController extends ChangeNotifier {
   String? _id;
   bool _cacheEnabled;
   int _cacheReadyGeneration = 0;
+  bool _usesStorage = false;
   List<TableRow> _data;
   List<TableColumn> _columns;
   String? _rowKey;
@@ -130,7 +131,8 @@ class TableController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// 是否把列显隐、排序、显示顺序与列宽持久化；修改开关会清除当前身份的旧缓存。
+  /// 是否按稳定的 [id] 持久化列显隐、排序、显示顺序与列宽。修改开关会清除当前身份的旧配置。
+  /// 最后一个使用者销毁后关闭存储，重新打开时异步恢复。存储不可用时只保留最近 64 张表的修改。
   bool get cacheEnabled => _cacheEnabled;
 
   /// 动态开启或关闭配置缓存；切换前先删除当前身份的旧快照。
@@ -1105,7 +1107,14 @@ class TableController extends ChangeNotifier {
 
   void _scheduleCacheReadyRestore() {
     final currentId = _id;
-    if (!_cacheEnabled || currentId == null) return;
+    if (!_cacheEnabled || currentId == null) {
+      _releaseStorage();
+      return;
+    }
+    if (!_usesStorage) {
+      _TableCacheBackend.retain();
+      _usesStorage = true;
+    }
     final generation = ++_cacheReadyGeneration;
     unawaited(
       _TableCacheBackend.ensureStorage().then((_) {
@@ -1113,6 +1122,12 @@ class TableController extends ChangeNotifier {
         if (_restoreCachedConfiguration()) notifyListeners();
       }),
     );
+  }
+
+  void _releaseStorage() {
+    if (!_usesStorage) return;
+    _usesStorage = false;
+    _TableCacheBackend.release();
   }
 
   bool _restoreCachedConfiguration() {
@@ -1251,7 +1266,8 @@ class TableController extends ChangeNotifier {
     );
   }
 
-  /// 把指定行滚到数据区域顶部；固定行始终可见。表格尚未挂载或行不存在时返回 false。
+  /// 把指定行滚到数据区域顶部；固定行始终可见。
+  /// 表格未挂载、行不存在，或等待布局期间被新定位或控制器换绑取代时返回 false。
   Future<bool> scrollTo(Object rowKey) async => _view?._scrollToRow(rowKey) ?? false;
 
   /// 把列配置展开成可见叶子列，并为每个叶子列确定唯一身份。
@@ -1381,6 +1397,7 @@ class TableController extends ChangeNotifier {
   void dispose() {
     assert(_view == null, 'TableController.dispose 前必须先从 Table 卸载。');
     _cacheReadyGeneration++;
+    _releaseStorage();
     super.dispose();
   }
 

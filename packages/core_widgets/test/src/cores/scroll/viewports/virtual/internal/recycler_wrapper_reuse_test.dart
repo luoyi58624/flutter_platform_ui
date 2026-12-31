@@ -30,7 +30,7 @@ GlobalKey<ScrollState> _setup(WidgetTester tester) {
 }
 
 Widget _scroll(GlobalKey<ScrollState> controller, Widget sliver) =>
-    Scroll(keepOffset: false, key: controller, scrollCacheExtent: .pixels(0), children: [sliver]);
+    Scroll(keepOffset: false, key: controller, children: [sliver]);
 
 Map<Element, Widget> _stateWrappers(Element item) {
   final result = <Element, Widget>{};
@@ -72,6 +72,7 @@ void main() {
           home: _scroll(
             controller,
             VirtualList.recycler(
+              scrollCacheExtent: const .pixels(0),
               itemCount: 20,
               maxRecycledItems: 0,
               itemBuilder: (_, index) {
@@ -142,6 +143,7 @@ void main() {
     var factoryCalls = 0;
     final itemKey = UniqueKey();
     final sliver = VirtualList.recycler(
+      scrollCacheExtent: const .pixels(0),
       itemCount: 20,
       itemBuilder: (context, _) {
         factoryCalls++;
@@ -202,8 +204,10 @@ void main() {
             setOuter = setState;
             return ValueListenableBuilder<List<String>>(
               valueListenable: records,
-              builder: (_, list, _) =>
-                  _scroll(controller, VirtualList.recycler(itemCount: list.length, itemBuilder: builder)),
+              builder: (_, list, _) => _scroll(
+                controller,
+                VirtualList.recycler(scrollCacheExtent: const .pixels(0), itemCount: list.length, itemBuilder: builder),
+              ),
             );
           },
         ),
@@ -267,6 +271,7 @@ void main() {
         home: _scroll(
           controller,
           VirtualList.recycler(
+            scrollCacheExtent: const .pixels(0),
             itemCount: 20,
             addRepaintBoundaries: boundaries,
             addSemanticIndexes: indexes,

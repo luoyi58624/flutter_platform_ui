@@ -15,6 +15,9 @@ abstract interface class SelectionItemVisibility {
 
 /// 布局结束后同步新挂载对象；返回是否应用了需要重新布局的选中样式。
 abstract interface class SelectionGeometryObserver {
+  /// 仅框选期间需要滚动视口逐帧同步；闲置的选区不妨碍缓存内平移。
+  bool get isSelectionDragActive;
+
   bool selectionLayoutChanged();
 }
 

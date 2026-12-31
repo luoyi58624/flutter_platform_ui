@@ -285,6 +285,102 @@ void main() {
     expect(active, [true, false]);
   });
 
+  for (final single in [false, true]) {
+    testWidgets('运动中切换构造按原快照结束一次，single=$single', (tester) async {
+      final key = GlobalKey<ScrollState>();
+      final sessions = <(Type, Axis, double, double)>[];
+      Widget frame(bool box) => host(
+        NotificationListener<ScrollNotification>(
+          onNotification: (n) {
+            if (n is ScrollStartNotification || n is ScrollEndNotification) {
+              final m = n.metrics;
+              sessions.add((n.runtimeType, m.axis, m.maxScrollExtent, m.pixels));
+            }
+            return false;
+          },
+          child: box
+              ? Scroll.single(key: key, child: const SizedBox(height: 1400))
+              : Scroll(key: key, children: const [SizedBox(height: 900)]),
+        ),
+      );
+      await tester.pumpWidget(frame(single));
+      final state = key.currentState!;
+      final motion = state.animateTo(500, duration: const .new(seconds: 1), curve: Curves.linear);
+      await tester.pump();
+      await tester.pump(const .new(milliseconds: 100));
+      final end = state.offset;
+      final max = state.maxScrollExtent;
+      await tester.pumpWidget(frame(!single));
+      await motion;
+      expect(key.currentState, same(state));
+      expect(state.maxScrollExtent, isNot(max));
+      expect(state.isScrolling.value, isFalse);
+      expect(sessions.map((e) => e.$1), [ScrollStartNotification, ScrollEndNotification]);
+      expect(sessions.last, (ScrollEndNotification, Axis.vertical, max, end));
+      state.jumpTo(100);
+      expect(sessions.length, 4);
+      expect(sessions.last, (ScrollEndNotification, Axis.vertical, state.maxScrollExtent, 100));
+    });
+
+    testWidgets('装饰器仅移接正文保留运动，撤下当帧清空尺寸并拒绝隐藏定位，single=$single', (tester) async {
+      final key = GlobalKey<ScrollState>();
+      final mode = ValueNotifier(0);
+      addTearDown(mode.dispose);
+      Widget wrap(BuildContext context, Widget viewport) => ValueListenableBuilder(
+        valueListenable: mode,
+        builder: (_, value, _) => switch (value) {
+          0 => viewport,
+          1 => RepaintBoundary(child: viewport),
+          _ => const SizedBox.shrink(),
+        },
+      );
+      const child = SizedBox(height: 1500);
+      final sessions = <(Type, double, double)>[];
+      await tester.pumpWidget(
+        host(
+          NotificationListener<ScrollNotification>(
+            onNotification: (n) {
+              expect(n.depth, 0);
+              expect(Scroll.of(n.context!), same(key.currentState));
+              if (n is ScrollStartNotification || n is ScrollEndNotification) {
+                sessions.add((n.runtimeType, n.metrics.pixels, n.metrics.maxScrollExtent));
+              }
+              return false;
+            },
+            child: single
+                ? Scroll.single(key: key, builder: wrap, child: child)
+                : Scroll(key: key, builder: wrap, children: const [child]),
+          ),
+        ),
+      );
+      final state = key.currentState!;
+      final seen = <double?>[];
+      state.dimensions.addListener(() => seen.add(state.dimensions.value?.max));
+      state.jumpTo(90);
+      sessions.clear();
+      final motion = state.animateTo(600, duration: const .new(seconds: 1), curve: Curves.linear);
+      mode.value = 1;
+      await tester.pump();
+      await tester.pump(const .new(milliseconds: 100));
+      expect(sessions, [(ScrollStartNotification, 90, 1300)]);
+      expect(state.isScrolling.value, isTrue);
+      expect(seen, isEmpty);
+      mode.value = 2;
+      await tester.pump();
+      expect(state.hasDimensions, isFalse);
+      expect(state.dimensions.value, isNull);
+      expect(state.isScrolling.value, isFalse);
+      await motion;
+      state.jumpTo(500);
+      expect(state.offset, 141);
+      mode.value = 0;
+      await tester.pump();
+      expect(state.offset, 141);
+      expect(sessions, [(ScrollStartNotification, 90, 1300), (ScrollEndNotification, 141, 1300)]);
+      expect(seen, [null, 1300]);
+    });
+  }
+
   testWidgets('活动期间换主轴用原轴结束，不能冒出没有起点的横向 End', (tester) async {
     final key = GlobalKey<ScrollState>();
     final events = <(Type, Axis)>[];

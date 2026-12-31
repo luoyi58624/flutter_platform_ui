@@ -130,10 +130,10 @@ void main() {
             valueListenable: count,
             builder: (context, value, child) => Scroll(
               key: controller,
-              scrollCacheExtent: .pixels(0),
               children: <Widget>[
                 if (masonry)
                   VirtualMasonry.recycler(
+                    scrollCacheExtent: const .pixels(0),
                     crossAxisCount: 1,
                     itemCount: value,
                     itemType: (index) => index % 2,
@@ -142,6 +142,7 @@ void main() {
                   )
                 else
                   VirtualList.recycler(
+                    scrollCacheExtent: const .pixels(0),
                     itemCount: value,
                     itemType: (index) => index % 2,
                     maxRecycledItems: 2,

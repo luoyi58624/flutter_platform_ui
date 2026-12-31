@@ -51,6 +51,14 @@ final class _Rows(final RowSpec spec) extends VirtualLayout {
   bool get usesEstimates => _sizes != null;
 
   @override
+  bool shiftRows(int count, int? Function(int)? move) {
+    if (spec.tracks != null || _sizes == null) return false;
+    _sizes = _sizes!.resize(count, move: move);
+    this.count = _rows = count;
+    return true;
+  }
+
+  @override
   void rebuild(int count, VirtualConstraints constraints) {
     final vertical = constraints.axis == .vertical;
     final ratio = spec.aspectRatio;
@@ -110,18 +118,15 @@ final class _Rows(final RowSpec spec) extends VirtualLayout {
 
   int _rowAt(double pixels, {bool first = false}) =>
       _sizes?.indexAt(pixels, spacing: spec.spacing, preferFirst: first) ??
-      (_stride > 0
-          ? (pixels / _stride).floor().clamp(0, _rows - 1)
-          : first
-          ? 0
-          : _rows - 1);
+      (pixels / _stride).floor().clamp(0, _rows - 1);
 
   @override
   int? anchorAt(double pixels) => spec.tracks == null ? _rowAt(pixels) : null;
 
   @override
   List<int> indicesIn(double start, double end) {
-    if (_rows == 0) return const [];
+    // 固定行压到零时，步长只剩行距。间隙仍贡献总行程，但没有可见项；自然尺寸仍需首测。
+    if (_rows == 0 || _sizes == null && _stride == spec.spacing) return const [];
     final first = _rowAt(start, first: true);
     final last = math.max(first, _rowAt(end - precisionErrorTolerance));
     return IndexSpan(first * _columns, math.min(count, (last + 1) * _columns));

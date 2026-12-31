@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart' show ValueListenable;
 import '../../../../flutter_widgets.dart';
 import '../../div/index.dart' show Div;
 import '../../div/style/theme_mode.dart' show ThemeModeProvider;
-import '../scroll.dart' show Refresher, RefreshSnapshot;
+import 'refresher.dart' show Refresher, RefreshSnapshot;
 
 // ---- 官方 CupertinoSliverRefreshControl / CupertinoActivityIndicator 常量 ----
 

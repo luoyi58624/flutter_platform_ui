@@ -77,6 +77,28 @@ void main() {
     expect(index.indexAt(edge + 79), end + 2);
   });
 
+  test('尾增原位放宽索引边界；重排只回查非等高项并释放已删记录', () {
+    final heights = ExtentIndex(100)
+      ..measure(0, 40)
+      ..measure(5, 120)
+      ..measure(45, 0);
+    const count = 1000000000;
+    expect(heights.resize(count), same(heights));
+    expect(heights.total, count * 40 + 40);
+    final moved = <int>[];
+    final next = heights.resize(
+      count - 1,
+      move: (i) {
+        moved.add(i);
+        return i == 5 ? null : i - 1;
+      },
+    );
+    expect(moved, [5, 45]);
+    expect(next.total, (count - 2) * 40);
+    expect(next.indexAt(44 * 40), 45);
+    expect(next.indexAt(44 * 40, preferFirst: true), 44);
+  });
+
   test('空索引可查总长，越界读写不能污染后续前缀', () {
     final empty = ExtentIndex(0);
     expect(empty.total, 0);

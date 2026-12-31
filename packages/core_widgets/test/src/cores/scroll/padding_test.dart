@@ -84,13 +84,11 @@ void main() {
         page(
           [
             const SizedBox(height: 60),
-            VirtualPadding(
+            VirtualList.builder(
               padding: const .only(top: 4, bottom: 6),
-              child: VirtualList.builder(
-                itemCount: 10,
-                itemExtent: 40,
-                itemBuilder: (_, index) => SizedBox(key: ValueKey(index)),
-              ),
+              itemCount: 10,
+              itemExtent: 40,
+              itemBuilder: (_, index) => SizedBox(key: ValueKey(index)),
             ),
             const SizedBox(height: 720),
           ],
@@ -128,6 +126,90 @@ void main() {
       expect(reverse ? last.right : last.left, reverse ? 288 : 20);
     });
   }
+
+  for (final reverse in [false, true]) {
+    testWidgets('横排 RTL 段独立解析方向留白，行跳转只累计一次 reverse=$reverse', (tester) async {
+      await tester.pumpWidget(
+        page(
+          [
+            const SizedBox(width: 50),
+            VirtualList.builder(
+              padding: const .directional(start: 11, end: 23, top: 7, bottom: 13),
+              scrollCacheExtent: const .pixels(0),
+              itemCount: 20,
+              itemExtent: 40,
+              itemBuilder: (_, i) => SizedBox(key: ValueKey(i)),
+            ),
+            const SizedBox(width: 400),
+          ],
+          padding: const .directional(start: 17, end: 29),
+          spacing: 6,
+          axis: .horizontal,
+          direction: .rtl,
+          reverse: reverse,
+        ),
+      );
+      final scroll = state(tester);
+      expect(scroll.maxScrollExtent, 46 + 50 + 12 + 34 + 800 + 400 - 300);
+      final result = scroll.jumpToIndex(15);
+      await tester.pump();
+      expect(await result, isTrue);
+      expect(scroll.offset, (reverse ? 29 + 23 : 17 + 11) + 50 + 6 + 600);
+      expect(bounds(tester, const ValueKey(15)), Rect.fromLTWH(reverse ? 0 : 260, 7, 40, 480));
+    });
+  }
+
+  testWidgets('段内留白只影响本段，离窗宽度、交叉平移和动态收缩共用内容坐标', (tester) async {
+    Widget list(EdgeInsets padding) => page([
+      VirtualList.builder(
+        padding: padding,
+        itemCount: 100,
+        itemExtent: 40,
+        itemBuilder: (_, i) => SizedBox(key: ValueKey(i), width: 600),
+      ),
+    ], cross: true);
+    await tester.pumpWidget(list(const .fromLTRB(11, 13, 17, 19)));
+    final scroll = state(tester);
+    expect(scroll.dimensionsOf(.horizontal)!.max, 360);
+    expect(scroll.maxScrollExtent, 3564);
+    expect(bounds(tester, const ValueKey(0)), const Rect.fromLTWH(27, 29, 600, 40));
+    await scroll.scrollTo(x: 360, y: 3564);
+    await tester.pump();
+    expect(bounds(tester, const ValueKey(99)).bottomRight, const Offset(267, 465));
+    await tester.pumpWidget(list(.zero));
+    expect(scroll.offset2D, const Offset(332, 3532));
+    expect(bounds(tester, const ValueKey(99)).bottomRight, const Offset(284, 484));
+  });
+
+  testWidgets('常驻网格和按需瀑布流各自扣留白，空段的留白也参与混排间距', (tester) async {
+    const card = ValueKey('card');
+    await tester.pumpWidget(
+      page(
+        [
+          const VirtualGrid(
+            padding: .fromLTRB(10, 8, 20, 12),
+            mainAxisExtent: 40,
+            crossAxisCount: 2,
+            children: [
+              SizedBox(key: body),
+              SizedBox(),
+            ],
+          ),
+          const VirtualMasonry(padding: .symmetric(vertical: 4), crossAxisCount: 1, children: []),
+          VirtualMasonry.builder(
+            padding: const .all(10),
+            crossAxisCount: 2,
+            itemCount: 4,
+            itemBuilder: (_, i) => SizedBox(key: i == 0 ? card : null, height: 50),
+          ),
+        ],
+        spacing: 6,
+        padding: .zero,
+      ),
+    );
+    expect(bounds(tester, body), const Rect.fromLTWH(10, 8, 135, 40));
+    expect(bounds(tester, card), const Rect.fromLTWH(10, 90, 140, 50));
+  });
 
   testWidgets('同一视口动态缩小内边距并清空列表，两轴行程和位置一起收回', (tester) async {
     await tester.pumpWidget(page(const [large], cross: true));

@@ -1,6 +1,7 @@
 library;
 
-export 'scroll.dart' show Scroll, ScrollState, Refresher, RefresherBuilder, RefreshSnapshot, RefreshIndicatorStatus;
+export 'scroll.dart' show Scroll, ScrollState;
+export 'viewport.dart' show VirtualPaintOrder;
 
 export 'scrollbar/scrollbar.dart' show Scrollbar, ScrollbarBuilder, NoScrollbar;
 export 'scrollbar/android.dart' show AndroidScrollbar;
@@ -10,12 +11,12 @@ export 'scrollbar/desktop.dart' show DesktopScrollbar;
 export 'physics/physics.dart' show ScrollPhysics;
 export 'physics/clamp.dart' show ClampScrollPhysics;
 export 'physics/bounce.dart' show BounceScrollPhysics;
-export 'viewport.dart' show VirtualPaintOrder, VirtualPadding;
 
 export 'nested/chain.dart' show NestedScrollParent;
 export 'nested/delta_source.dart' show ScrollDeltaSource;
 export 'nested/scroll.dart' show NestedScroll;
 
+export 'refresh/refresher.dart' show Refresher, RefresherBuilder, RefreshSnapshot, RefreshIndicatorStatus;
 export 'refresh/android.dart' show AndroidRefresher;
 export 'refresh/ios.dart' show IosRefresher;
 

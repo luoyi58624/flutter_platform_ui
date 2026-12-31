@@ -9,6 +9,7 @@ class VirtualList extends VirtualItems {
   /// 一次挂载全部子项，滚动时只绘制可见项。
   const VirtualList({
     super.key,
+    super.padding,
     required super.children,
     this.itemExtent,
     this.spacing = 0,
@@ -19,9 +20,12 @@ class VirtualList extends VirtualItems {
   });
 
   /// 按需构建。离开缓存区时销毁未请求保活的子树。
+  /// `scrollCacheExtent` 独立控制本段前后预取，默认各 250px，也可按实际视口长度指定倍数。
   const VirtualList.builder({
     super.key,
+    super.padding,
     required int super.itemCount,
+    super.scrollCacheExtent,
     required IndexedWidgetBuilder super.itemBuilder,
     super.findChildIndexCallback,
     super.addAutomaticKeepAlives = true,
@@ -34,9 +38,12 @@ class VirtualList extends VirtualItems {
   });
 
   /// 按类型复用子树。订阅构建器收到的活索引，换绑时只更新依赖索引的内容。
+  /// `scrollCacheExtent` 独立控制本段前后预取，默认各 250px，也可按实际视口长度指定倍数。
   const VirtualList.recycler({
     super.key,
+    super.padding,
     required int super.itemCount,
+    super.scrollCacheExtent,
     required Widget Function(BuildContext, ValueListenable<int>) itemBuilder,
     super.itemType,
     super.maxRecycledItems = 32,
@@ -49,9 +56,12 @@ class VirtualList extends VirtualItems {
   }) : super(recycler: itemBuilder);
 
   /// 在相邻条目之间插入分隔符，不添加尾部分隔符。
+  /// `scrollCacheExtent` 独立控制本段前后预取，默认各 250px，也可按实际视口长度指定倍数。
   const VirtualList.separated({
     super.key,
+    super.padding,
     required int super.itemCount,
+    super.scrollCacheExtent,
     required IndexedWidgetBuilder super.itemBuilder,
     required IndexedWidgetBuilder separatorBuilder,
     ChildIndexGetter? findItemIndexCallback,

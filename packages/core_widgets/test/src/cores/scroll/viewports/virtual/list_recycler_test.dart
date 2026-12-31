@@ -9,21 +9,10 @@ import '../../../../../support/layout.dart';
 import '../../../div/support/el_finders.dart' show ElTextFinders;
 import '../../../div/support/el_test_app.dart';
 
-Widget _app(
-  GlobalKey<ScrollState> controller,
-  List<Widget> slivers, {
-  Axis axis = .vertical,
-  bool reverse = false,
-  double cache = 0,
-}) => ElTestApp(
-  home: Scroll(
-    key: controller,
-    scrollAxis: axis,
-    reverse: reverse,
-    scrollCacheExtent: .pixels(cache),
-    children: slivers,
-  ),
-);
+Widget _app(GlobalKey<ScrollState> controller, List<Widget> slivers, {Axis axis = .vertical, bool reverse = false}) =>
+    ElTestApp(
+      home: Scroll(key: controller, scrollAxis: axis, reverse: reverse, children: slivers),
+    );
 
 GlobalKey<ScrollState> _setup(WidgetTester tester) {
   tester.view.devicePixelRatio = 1;
@@ -219,6 +208,7 @@ void main() {
     await tester.pumpWidget(
       _app(controller, [
         VirtualList.recycler(
+          scrollCacheExtent: const .pixels(0),
           itemCount: 10000,
           itemType: (index) => index % 2,
           itemBuilder: (_, index) {
@@ -258,9 +248,10 @@ void main() {
     final controller = _setup(tester);
     final taps = <int>[];
     await tester.pumpWidget(
-      _app(controller, cache: 80, [
+      _app(controller, [
         SizedBox(child: TestBox(height: 60, child: Text('列表上方'))),
         VirtualList.recycler(
+          scrollCacheExtent: const .pixels(80),
           itemCount: 20,
           itemBuilder: (_, index) => ValueListenableBuilder<int>(
             valueListenable: index,
@@ -296,6 +287,7 @@ void main() {
     await tester.pumpWidget(
       _app(controller, axis: .horizontal, reverse: true, [
         VirtualList.recycler(
+          scrollCacheExtent: const .pixels(0),
           itemCount: 200,
           itemBuilder: (_, index) => ValueListenableBuilder<int>(
             valueListenable: index,
@@ -326,6 +318,7 @@ void main() {
     final controller = _setup(tester);
     Widget page(int count, double extent, String prefix) => _app(controller, [
       VirtualList.recycler(
+        scrollCacheExtent: const .pixels(0),
         itemCount: count,
         itemBuilder: (_, index) => TestBox(
           height: extent,
@@ -354,6 +347,7 @@ void main() {
     await tester.pumpWidget(
       _app(controller, [
         VirtualList.recycler(
+          scrollCacheExtent: const .pixels(0),
           itemCount: 10000,
           itemBuilder: (_, index) => _StatefulItem(index: index, log: log),
         ),
@@ -392,8 +386,9 @@ void main() {
     final controller = _setup(tester);
     final log = _ReuseLog();
     await tester.pumpWidget(
-      _app(controller, cache: 80, [
+      _app(controller, [
         VirtualList.recycler(
+          scrollCacheExtent: const .pixels(80),
           itemCount: 10000,
           maxRecycledItems: 0,
           itemBuilder: (_, index) => _StatefulItem(index: index, log: log),
@@ -427,6 +422,7 @@ void main() {
     await tester.pumpWidget(
       _app(controller, [
         VirtualList.recycler(
+          scrollCacheExtent: const .pixels(0),
           itemCount: 1000,
           maxRecycledItems: 4,
           itemType: typeFor,
@@ -461,7 +457,13 @@ void main() {
     Widget builder(BuildContext context, ValueListenable<int> index) =>
         _StatefulItem(index: index, log: log, type: typeFor(index.value));
     Widget page() => _app(controller, [
-      VirtualList.recycler(itemCount: 100, maxRecycledItems: 4, itemType: typeFor, itemBuilder: builder),
+      VirtualList.recycler(
+        scrollCacheExtent: const .pixels(0),
+        itemCount: 100,
+        maxRecycledItems: 4,
+        itemType: typeFor,
+        itemBuilder: builder,
+      ),
     ]);
 
     await tester.pumpWidget(page());
@@ -484,7 +486,9 @@ void main() {
     final controller = _setup(tester);
     final log = _ReuseLog();
     Widget builder(BuildContext context, ValueListenable<int> index) => _StatefulItem(index: index, log: log);
-    Widget page(int count) => _app(controller, [VirtualList.recycler(itemCount: count, itemBuilder: builder)]);
+    Widget page(int count) => _app(controller, [
+      VirtualList.recycler(scrollCacheExtent: const .pixels(0), itemCount: count, itemBuilder: builder),
+    ]);
 
     await tester.pumpWidget(page(0));
     expect(controller.currentState!.maxScrollExtent, 0);
@@ -529,8 +533,9 @@ void main() {
         _StatefulItem(index: index, log: log, prefix: '旧');
     Widget newBuilder(BuildContext context, ValueListenable<int> index) =>
         _StatefulItem(index: index, log: log, prefix: '新');
-    Widget page(Widget Function(BuildContext, ValueListenable<int>) builder) =>
-        _app(controller, [VirtualList.recycler(itemCount: 100, itemBuilder: builder)]);
+    Widget page(Widget Function(BuildContext, ValueListenable<int>) builder) => _app(controller, [
+      VirtualList.recycler(scrollCacheExtent: const .pixels(0), itemCount: 100, itemBuilder: builder),
+    ]);
 
     await tester.pumpWidget(page(oldBuilder));
     controller.currentState!.jumpTo(800);
@@ -560,6 +565,7 @@ void main() {
     await tester.pumpWidget(
       _app(controller, [
         VirtualList.recycler(
+          scrollCacheExtent: const .pixels(0),
           itemCount: 1,
           itemBuilder: (_, _) {
             factoryCalls++;
@@ -600,6 +606,7 @@ void main() {
       await tester.pumpWidget(
         _app(controller, [
           VirtualList.recycler(
+            scrollCacheExtent: const .pixels(0),
             itemCount: 20,
             maxRecycledItems: 2,
             itemType: (index) => index ~/ 2,
@@ -651,6 +658,7 @@ void main() {
     await tester.pumpWidget(
       _app(controller, [
         VirtualList.recycler(
+          scrollCacheExtent: const .pixels(0),
           itemCount: 20,
           maxRecycledItems: 2,
           itemType: (index) => index % 2,

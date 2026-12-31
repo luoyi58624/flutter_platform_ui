@@ -14,9 +14,15 @@ typedef ViewportConfig = ({
 abstract class _BoxViewport extends MultiChildRenderObjectWidget {
   _BoxViewport({super.key, required this.config, this.padding = .zero, required super.children})
     : assert(padding.isNonNegative && padding.horizontal.isFinite && padding.vertical.isFinite),
+      _semanticChildCount = config.state.widget.semanticChildCount,
+      _allowUserScrolling = config.state.effectivePhysics.allowUserScrolling,
       crossDirection = config.crossAxis == null ? null : config.state.axisDirectionOf(config.crossAxis!);
 
   final ViewportConfig config;
+
+  // 新旧视口共用同一个 State，必须保存本次构建的值才能识别仅影响读屏的变化。
+  final int? _semanticChildCount;
+  final bool _allowUserScrolling;
 
   /// 随正文滚动的整组留白。按阅读方向解析，计入行程，不缩小裁剪窗口。
   final EdgeInsets padding;
@@ -28,6 +34,10 @@ abstract class _BoxViewport extends MultiChildRenderObjectWidget {
 
   @override
   MultiChildRenderObjectElement createElement() => _ViewportElement(this);
+
+  /// GlobalKey 移接也会 detach，只有永久卸载才通知宿主。
+  @override
+  void didUnmountRenderObject(RenderObject renderObject) => config.state.didUnmountViewport();
 
   @override
   void updateRenderObject(BuildContext context, RenderObject renderObject) =>
@@ -60,8 +70,11 @@ abstract class _RenderBoxViewport<T extends _BoxViewport>(var T _view)
     _view = view;
     _rebind(previous.config);
     if (previous._geometry != view._geometry) markNeedsLayout();
-    if (previous.config.clipBehavior != _config.clipBehavior) {
-      markNeedsPaint();
+    final clipChanged = previous.config.clipBehavior != _config.clipBehavior;
+    if (clipChanged) markNeedsPaint();
+    if (clipChanged ||
+        previous._semanticChildCount != view._semanticChildCount ||
+        previous._allowUserScrolling != view._allowUserScrolling) {
       markNeedsSemanticsUpdate();
     }
   }
@@ -199,7 +212,7 @@ abstract class _RenderBoxViewport<T extends _BoxViewport>(var T _view)
 
   void _paintBody(PaintingContext context, Offset offset);
 
-  int? get _businessCount => state.widget.semanticChildCount;
+  int? get _businessCount => _view._semanticChildCount;
 
   @override
   void describeSemanticsConfiguration(SemanticsConfiguration config) {
@@ -222,12 +235,12 @@ abstract class _RenderBoxViewport<T extends _BoxViewport>(var T _view)
     final p = state.metricsOf(axis)!;
     final sign = axisDirectionIsReversed(p.axisDirection) ? -1.0 : 1.0;
     final (before, after) = sign < 0 ? (p.extentAfter, p.extentBefore) : (p.extentBefore, p.extentAfter);
-    void step(double direction) => _revealAxis(
-      axis,
-      state.pixelsOf(axis) + p.viewportDimension * .8 * direction,
-      const .new(milliseconds: 160),
-      Curves.easeOut,
-    );
+    void step(double direction) {
+      // 锁定后、新语义树提交前，旧节点仍可能收到动作。程序定位本身不受锁定限制。
+      if (!attached || !state.acceptsInput(axis)) return;
+      final target = state.pixelsOf(axis) + p.viewportDimension * .8 * direction;
+      _revealAxis(axis, target, const .new(milliseconds: 160), Curves.easeOut);
+    }
 
     if (axis == .vertical) {
       if (after > precisionErrorTolerance) config.onScrollUp = () => step(sign);

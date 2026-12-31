@@ -33,17 +33,30 @@ extension _Notifications on ScrollState {
     p?.user = null;
   }
 
-  /// 换向会原地重绑主位置，必须在 bind 前截取原轴终点，不能用新方向补发旧 End。
+  /// 换轴或换视口前截取旧行程与终点。装饰器独立撤下正文时，由仍挂载的宿主结束会话。
   void _finishBeforeRebind(_ScrollData p) {
-    final source = _viewKey.currentContext;
-    if (p.user != null && source != null) {
+    if (p.user != null) {
+      final source = _viewKey.currentContext;
       final snapshot = _metrics(p);
       final idle = p.user != .idle;
-      SchedulerBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || !_active || _viewKey.currentContext != source || !source.mounted) return;
-        ScrollEndNotification(metrics: snapshot, context: source).dispatch(source);
-        if (idle) UserScrollNotification(metrics: snapshot, context: source, direction: .idle).dispatch(source);
-      });
+      void end(BuildContext origin) {
+        ScrollEndNotification(metrics: snapshot, context: origin).dispatch(origin);
+        if (idle) UserScrollNotification(metrics: snapshot, context: origin, direction: .idle).dispatch(origin);
+      }
+
+      void finish() {
+        if (!mounted || !_active) return;
+        // Scroll 的直接子节点始终是本层输入宿主，Scroll.of 和通知深度都不依赖已移除的正文。
+        if (source != null && source.mounted) return end(source);
+        context.visitChildElements(end);
+      }
+
+      final binding = SchedulerBinding.instance;
+      if (binding.schedulerPhase == .postFrameCallbacks) {
+        scheduleMicrotask(finish); // 先让 State 完成复位，不依赖下一帧。
+      } else {
+        binding.addPostFrameCallback((_) => finish());
+      }
     }
     _resetEvents(p);
   }
@@ -83,23 +96,21 @@ extension _Notifications on ScrollState {
   /// 避免在新命令之后继续发送旧终点或递归派发同一笔。
   void _flush(_ScrollData p, bool endOnly) {
     if (p.dispatching) return;
-    if (!endOnly && p.layoutStart != null) {
-      final before = p.layoutStart!;
+    if (p.layoutStart case final before? when !endOnly) {
       p.layoutStart = null;
       if (p.range != null && (p.pixels - before).abs() > precisionErrorTolerance) {
         p.from ??= before;
         p.changes.value++;
       }
     }
-    if (p.from == null && p.user == null) return;
-    if (endOnly && (p.from != null || p.active.value)) return;
+    bool pending() => p.from != null || p.user != null && !p.active.value;
+    if (!pending() || endOnly && p.from != null) return;
     final source = _source(p);
     if (source == null) return;
     p.dispatching = true;
     try {
-      while (_source(p) == source) {
+      do {
         if (p.from == null) {
-          if (p.user == null || p.active.value) break;
           final idle = p.user != .idle;
           p.user = null;
           ScrollEndNotification(metrics: _metrics(p), context: source).dispatch(source);
@@ -120,7 +131,7 @@ extension _Notifications on ScrollState {
           p.from = null;
           ScrollUpdateNotification(metrics: _metrics(p), context: source, scrollDelta: delta).dispatch(source);
         }
-      }
+      } while (pending() && _source(p) == source);
     } finally {
       p.dispatching = false;
     }

@@ -56,17 +56,18 @@ void main() {
         final driver = GlobalKey<ScrollState>();
         final rows = <Widget>[
           for (var i = 0; i < count; i++) work.row(),
-          if (mixed) VirtualList.builder(itemCount: 100000, itemExtent: 40, itemBuilder: (_, _) => work.row()),
+          if (mixed)
+            VirtualList.builder(
+              scrollCacheExtent: const .pixels(0),
+              itemCount: 100000,
+              itemExtent: 40,
+              itemBuilder: (_, _) => work.row(),
+            ),
         ];
         await tester.pumpWidget(
           Directionality(
             textDirection: .ltr,
-            child: Scroll(
-              key: driver,
-              scrollbar: const NoScrollbar(),
-              scrollCacheExtent: const .pixels(0),
-              children: rows,
-            ),
+            child: Scroll(key: driver, scrollbar: const NoScrollbar(), children: rows),
           ),
         );
         final viewport = tester.renderObject<RenderBox>(
@@ -82,13 +83,18 @@ void main() {
           await tester.pump();
           viewport.hitTest(.new(), position: const .new(100, 100));
           work.counts.remove('semantics');
-          var semantics = 0;
-          viewport.visitChildrenForSemantics((_) => semantics++);
-          expect(semantics, 15);
+          var semantics = 0, visible = 0;
+          viewport.visitChildrenForSemantics((child) {
+            semantics++;
+            if (viewport.paintsChild(child)) visible++;
+          });
+          // 普通常驻项不再受懒段的零预算影响，读屏在两端各覆盖 250px（7 个整行或部分行）。
+          expect(visible, 15);
+          expect(semantics, 15 + i.clamp(0, 7) + 7);
           expect(work.counts['draw'], 15);
           expect(work.counts['paint'], inInclusiveRange(15, 17));
           expect(work.counts['hit'], inInclusiveRange(15, 17));
-          expect(work.counts['semantics'], inInclusiveRange(15, 17));
+          expect(work.counts['semantics'], inInclusiveRange(semantics, semantics + 1));
           expect((work.builds, work.layouts, work.mounts, work.drops), initial);
         }
         debugPrint('V3 n=$count mixed=$mixed 32 frames: ${work.counts}; build/layout/mount/drop +0');
@@ -115,6 +121,99 @@ void main() {
       await tester.pump();
       expect((work.builds, work.layouts, work.mounts, work.drops), initial);
     }
+  });
+
+  testWidgets('闲置的框选区域不会让缓存内平移重复进入混排布局', (tester) async {
+    final work = _Work();
+    final driver = GlobalKey<ScrollState>();
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: .ltr,
+        child: BoxSelection(
+          child: Scroll(
+            key: driver,
+            children: [VirtualList.builder(itemCount: 1000, itemExtent: 40, itemBuilder: (_, _) => work.row())],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    ViewportProbe.onVisit = work.record;
+    addTearDown(() => ViewportProbe.onVisit = null);
+    for (var i = 0; i < 8; i++) {
+      driver.currentState!.jumpBy(1);
+      await tester.pump();
+    }
+    expect(work.counts['layout'], isNull);
+    expect(driver.currentState!.offset, 8);
+  });
+
+  testWidgets('千段之后的列表追加只更新末段长度，清空改变间距时才重建目录', (tester) async {
+    final driver = GlobalKey<ScrollState>();
+    final count = ValueNotifier(2);
+    addTearDown(count.dispose);
+    final work = _Work();
+    ViewportProbe.onVisit = work.record;
+    addTearDown(() => ViewportProbe.onVisit = null);
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: .ltr,
+        child: Scroll(
+          key: driver,
+          spacing: 1,
+          children: [
+            ...List<Widget>.filled(1000, const SizedBox(height: 10)),
+            ValueListenableBuilder(
+              valueListenable: count,
+              builder: (_, n, _) =>
+                  VirtualList.builder(itemCount: n, itemExtent: 40, itemBuilder: (_, _) => work.row()),
+            ),
+          ],
+        ),
+      ),
+    );
+    final scroll = driver.currentState!;
+    final initial = scroll.maxScrollExtent;
+    expect(work.counts['reset'], 1);
+    count.value++;
+    await tester.pump();
+    expect(scroll.maxScrollExtent, initial + 40);
+    expect(work.counts['reset'], 1);
+    count.value = 0;
+    await tester.pump();
+    expect(scroll.maxScrollExtent, initial - 81);
+    expect(work.counts['reset'], 2);
+    expect(work.mounts, 0);
+  }, semanticsEnabled: false);
+
+  testWidgets('持续拖动有空闲帧时不将尾行销毁集中到新行挂载帧', (tester) async {
+    final work = _Work();
+    final driver = GlobalKey<ScrollState>();
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: .ltr,
+        child: Scroll(
+          key: driver,
+          initialPixels: 576,
+          dragStartBehavior: .down,
+          children: [VirtualList.builder(itemCount: 100000, itemExtent: 72, itemBuilder: (_, _) => work.row())],
+        ),
+      ),
+    );
+    final drag = await tester.startGesture(const .new(200, 540));
+    var simultaneous = 0;
+    final initial = work.mounts;
+    for (var i = 0; i < 48; i++) {
+      final mounts = work.mounts, drops = work.drops;
+      await drag.moveBy(const .new(0, -48));
+      await tester.pump(const .new(milliseconds: 16));
+      if (work.mounts > mounts && work.drops > drops) simultaneous++;
+      expect(work.mounts - work.drops, lessThanOrEqualTo(17));
+    }
+    await drag.up();
+    expect(driver.currentState!.offset, 576 + 48 * 48);
+    expect(work.mounts - initial, inInclusiveRange(29, 33));
+    expect(simultaneous, lessThanOrEqualTo(2));
   });
 
   testWidgets('V5 插删锚点、越界行号、同段取消与卸载', (tester) async {

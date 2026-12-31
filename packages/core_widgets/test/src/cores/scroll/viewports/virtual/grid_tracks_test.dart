@@ -188,6 +188,102 @@ void main() {
     expect(tester.getTopLeft(find.byKey(ValueKey(2))), Offset(106, 0));
   });
 
+  for (final recycler in [false, true]) {
+    for (final padded in [false, true]) {
+      testWidgets('比例格交叉轴归零时不建行，恢复后只建可见窗口 recycler=$recycler padded=$padded', (tester) async {
+        final built = <int>{};
+        Widget frame(bool collapsed) {
+          final cross = collapsed && !padded ? 0.0 : 300.0;
+          final pad = collapsed && padded ? 150.0 : 0.0;
+          if (recycler) {
+            return _host(
+              200,
+              direction: .horizontal,
+              height: cross,
+              VirtualGrid.recycler(
+                padding: .symmetric(vertical: pad),
+                scrollCacheExtent: const .pixels(0),
+                crossAxisCount: 2,
+                aspectRatio: 1,
+                itemCount: 200,
+                itemBuilder: (_, i) => _Probe(i.value, built),
+              ),
+            );
+          }
+          return _host(
+            cross,
+            height: 200,
+            VirtualGrid.builder(
+              padding: .symmetric(horizontal: pad),
+              scrollCacheExtent: const .pixels(0),
+              crossAxisCount: 2,
+              aspectRatio: 1,
+              itemCount: 200,
+              itemBuilder: (_, i) => _Probe(i, built),
+            ),
+          );
+        }
+
+        await tester.pumpWidget(frame(true));
+        expect(built, isEmpty);
+        expect(find.byKey(const ValueKey(199)), findsNothing);
+        await tester.pumpWidget(frame(false));
+        expect(built, {0, 1, 2, 3});
+        expect(tester.getSize(find.byKey(const ValueKey(0))), const Size.square(150));
+        built.clear();
+        await tester.pumpWidget(frame(true));
+        expect(built, isEmpty);
+        expect(find.byKey(const ValueKey(199)), findsNothing);
+      });
+    }
+  }
+
+  for (final gap in [1.0, 4.0]) {
+    testWidgets('比例格压扁后行距仍占行程，不为间隙挂载空格 gap=$gap', (tester) async {
+      final built = <int>{};
+      Widget frame(bool collapsed) => _host(
+        300,
+        height: 200,
+        VirtualGrid.builder(
+          padding: .symmetric(horizontal: collapsed ? 150 : 0),
+          scrollCacheExtent: const .pixels(0),
+          mainAxisSpacing: gap,
+          crossAxisCount: 2,
+          aspectRatio: 1,
+          itemCount: 200,
+          itemBuilder: (_, i) => _Probe(i, built),
+        ),
+      );
+      await tester.pumpWidget(frame(true));
+      final scroll = tester.state<ScrollState>(find.byType(Scroll));
+      expect(scroll.maxScrollExtent, gap == 1 ? 0 : 196);
+      expect(built, isEmpty);
+      await tester.pumpWidget(frame(false));
+      expect(built, {0, 1, 2, 3});
+      expect(scroll.maxScrollExtent, 14800 + 99 * gap);
+    });
+  }
+
+  testWidgets('零宽不跳过自然行高的首测和非零间距', (tester) async {
+    final built = <int>{};
+    await tester.pumpWidget(
+      _host(
+        300,
+        height: 90,
+        VirtualGrid.builder(
+          padding: const .symmetric(horizontal: 150),
+          scrollCacheExtent: const .pixels(0),
+          crossAxisCount: 2,
+          mainAxisSpacing: 10,
+          itemCount: 200,
+          itemBuilder: (_, i) => _Probe(i, built, height: 40),
+        ),
+      ),
+    );
+    expect(built, {0, 1, 2, 3});
+    expect(tester.getTopLeft(find.byKey(const ValueKey(2))).dy, 50);
+  });
+
   testWidgets('固定格尺寸的 builder 不做探测构建，远跳只构建目标窗口', (tester) async {
     final built = <int>{};
     final controller = GlobalKey<ScrollState>();
@@ -201,9 +297,9 @@ void main() {
             child: Scroll(
               initialPixels: 10000,
               key: controller,
-              scrollCacheExtent: .pixels(0),
               children: [
                 VirtualGrid.builder(
+                  scrollCacheExtent: const .pixels(0),
                   itemCount: 10000,
                   crossAxisCount: 3,
                   mainAxisExtent: 100,

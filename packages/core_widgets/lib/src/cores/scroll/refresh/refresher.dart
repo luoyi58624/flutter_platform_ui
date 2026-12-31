@@ -1,6 +1,8 @@
-part of '../scroll.dart';
+import 'package:flutter/foundation.dart' show ValueListenable, immutable;
 
-/// 选择可共享的刷新配置。由 [Scroll] 调用时，可通过 [Scroll.maybeOf] 读取本层滚动位置。
+import '../../../../flutter_widgets.dart' show BuildContext, Widget;
+
+/// 为当前滚动区域选择下拉刷新的样式，例如根据平台返回不同的指示器。
 typedef RefresherBuilder = Refresher Function(BuildContext context);
 
 /// 下拉刷新状态；未激活时使用 null。
@@ -21,12 +23,10 @@ enum RefreshIndicatorStatus {
   canceled,
 }
 
-/// 提供给指示器的不可变刷新状态。
+/// 指示器绘制时用到的信息：现在处于哪个阶段、拉了多远、还差多少触发刷新。
 @immutable
 class const RefreshSnapshot({
-  /// 当前刷新状态，null 表示未激活。
-  ///
-  /// drag / armed / canceled / refresh / done 分别对应拉出、待释放、取消、刷新中和收起。
+  /// 当前刷新阶段。没有下拉也没有刷新时为 null。
   required final RefreshIndicatorStatus? status,
 
   /// 当前拉出距离：内容让位时为真实间隙，悬浮时为指示器接收的手指行程。
@@ -35,7 +35,7 @@ class const RefreshSnapshot({
   /// 松手触发刷新的拉出阈值。
   required final double triggerExtent,
 }) {
-  /// 0..1 的触发进度。
+  /// 下拉进度，从 0 到 1。达到 1 表示松手即可刷新，不是网络请求的完成进度。
   double get progress => triggerExtent <= 0 ? 0.0 : (pulledExtent / triggerExtent).clamp(0.0, 1.0);
 
   (RefreshIndicatorStatus?, double, double) get _value => (status, pulledExtent, triggerExtent);
@@ -47,11 +47,13 @@ class const RefreshSnapshot({
   int get hashCode => _value.hashCode;
 }
 
-/// 下拉刷新配置。子类定义触发距离并实现 [buildIndicator]。
+/// 决定下拉多远可以刷新，以及刷新指示器长什么样。
 ///
-/// 默认由 [Components.refresherBuilder] 按平台选择。同一配置可以供多个列表共用，
-/// 每个 [ScrollState] 独立管理手势、请求、快照和动画。更换配置不会重启在途请求。
-/// 主动刷新和提前收起分别使用 [ScrollState.showRefresh] 和 [ScrollState.closeRefresh]。
+/// 自定义样式时，指定 [triggerExtent] 并实现 [buildIndicator]。
+/// 多个列表可以共用同一个样式，各自的刷新任务互不影响。更换样式不会重新发起请求。
+///
+/// 要刷新的操作写在 `Scroll.onRefresh` 里。主动刷新用 `ScrollState.showRefresh()`，
+/// 只想收起指示器用 `ScrollState.closeRefresh()`。
 @immutable
 abstract class Refresher {
   /// 供子类初始化。需要为指示器让出空间时，设置 [movesContent] 为 true。

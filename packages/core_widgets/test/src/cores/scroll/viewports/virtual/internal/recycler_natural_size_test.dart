@@ -108,10 +108,10 @@ class _Fixture {
       scrollAxis: axis,
       reverse: reverse,
       physics: .clamp,
-      scrollCacheExtent: .pixels(0),
       children: [
         ...?before,
         VirtualList.recycler(
+          scrollCacheExtent: const .pixels(0),
           itemCount: count ?? extents.value.length,
           itemType: typeFor,
           maxRecycledItems: 4,
@@ -393,9 +393,9 @@ void main() {
       home: Scroll(
         key: controller,
         physics: .clamp,
-        scrollCacheExtent: .pixels(0),
         children: [
           VirtualList.recycler(
+            scrollCacheExtent: const .pixels(0),
             itemCount: data.value.length,
             itemType: typeFor,
             maxRecycledItems: 4,
@@ -463,10 +463,10 @@ void main() {
       Widget page() => ElTestApp(
         home: Scroll(
           key: controller,
-          scrollCacheExtent: .pixels(0),
           children: [
             switch (layout) {
               'Grid' => VirtualGrid.recycler(
+                scrollCacheExtent: const .pixels(0),
                 itemCount: data.value.length,
                 itemType: typeFor,
                 maxRecycledItems: 4,
@@ -474,6 +474,7 @@ void main() {
                 crossAxisCount: 2,
               ),
               'Masonry' => VirtualMasonry.recycler(
+                scrollCacheExtent: const .pixels(0),
                 itemCount: data.value.length,
                 itemType: typeFor,
                 maxRecycledItems: 4,
@@ -481,6 +482,7 @@ void main() {
                 crossAxisCount: 2,
               ),
               _ => VirtualList.recycler(
+                scrollCacheExtent: const .pixels(0),
                 itemCount: data.value.length,
                 itemType: typeFor,
                 maxRecycledItems: 4,
@@ -569,9 +571,9 @@ void main() {
           initialPixels: 1100,
           key: controller,
           physics: .clamp,
-          scrollCacheExtent: .pixels(500),
           children: [
             VirtualList.recycler(
+              scrollCacheExtent: const .pixels(500),
               itemCount: sizes.length,
               itemType: (index) => index == 0 ? 'A' : 'B',
               itemBuilder: (_, index) => ValueListenableBuilder<int>(
@@ -620,9 +622,9 @@ void main() {
       ElTestApp(
         home: Scroll(
           key: controller,
-          scrollCacheExtent: .pixels(0),
           children: [
             VirtualList.recycler(
+              scrollCacheExtent: const .pixels(0),
               itemCount: texts.length,
               itemBuilder: (_, index) => ValueListenableBuilder<int>(
                 valueListenable: index,
