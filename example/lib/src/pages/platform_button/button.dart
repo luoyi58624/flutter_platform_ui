@@ -2,11 +2,20 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 
 /// 平台组件入口。默认实现只提供按钮行为，不指定外观。
 class PlatformComponents {
-  /// 新挂载的按钮从当前实例获取实现。
-  static PlatformComponents instance = .new();
+  const PlatformComponents();
+
+  static final _current = ValueNotifier<PlatformComponents>(const .new());
+
+  /// 新挂载的按钮从当前实例获取实现。切换实例时通知应用根节点。
+  static PlatformComponents get instance => _current.value;
+  static set instance(PlatformComponents value) => _current.value = value;
+
+  /// 只在应用根部监听，按钮本身不需要订阅或提供平台 Key。
+  static ValueListenable<PlatformComponents> get changes => _current;
 
   /// 每次挂载都创建独立的状态，不能在多个按钮之间共享。
   ButtonState createButtonState() => .new();
@@ -46,11 +55,15 @@ class const Button({
   ButtonState createState() => PlatformComponents.instance.createButtonState();
 }
 
-/// 共用 [Div] 的交互和语义。平台可以提供默认外观，也可以覆写 [build]。
+/// 共用 [Div] 的交互和语义。平台可以提供默认外观，也可以装饰原按钮。
 class ButtonState extends State<Button> {
   /// 调用方未声明样式时使用的平台外观。
   @protected
   Style? get defaultStyle => null;
+
+  /// 在已绑定点击、焦点和语义的按钮上附加平台反馈。
+  @protected
+  Widget decorate(Div button) => button;
 
   /// 指针、键盘和读屏使用同一个点击回调。
   EventHandler<TapEventDetails>? get _onTap => widget.event?.onTap ?? widget.onTap;
@@ -77,7 +90,7 @@ class ButtonState extends State<Button> {
   @override
   Widget build(BuildContext context) {
     final event = _event;
-    return Div(
+    final button = Div(
       style: widget.style ?? defaultStyle,
       event: event,
       semantics: .new(
@@ -94,5 +107,6 @@ class ButtonState extends State<Button> {
       focusNode: widget.focusNode,
       child: widget.child,
     );
+    return decorate(button);
   }
 }

@@ -1,3 +1,4 @@
+import 'package:core_widgets/base_widgets.dart' show ButtonGroup;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
@@ -13,38 +14,85 @@ void main() {
     child: Center(child: button),
   );
 
-  testWidgets('首页按钮多态切换真实的 State，离开示例恢复原来的平台实例', (tester) async {
+  testWidgets('按钮组切换实现后重挂整个应用，只有开启波纹的移动按钮在点击时扩散', (tester) async {
+    Finder label(String text) => find.byWidgetPredicate((widget) => widget is Div && widget.child == text);
     final previous = PlatformComponents.instance;
     addTearDown(() => PlatformComponents.instance = previous);
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const .new(320, 640);
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(const MainApp());
     await tester.pumpAndSettle();
-    final entry = find.byWidgetPredicate((widget) => widget is Div && widget.child == '按钮多态');
-    await Scroll.reveal(tester.element(entry));
-    await tester.tap(entry);
-    await tester.pumpAndSettle();
 
+    final group = find.byType(ButtonGroup<PlatformComponents>);
     final button = find.byType(Button);
+    final views = find.descendant(of: button, matching: surface);
+    final waves = find.descendant(
+      of: button,
+      matching: find.byWidgetPredicate((w) => w is Div && w.style?.bgColor != null && w.style?.animation != null),
+    );
+
+    Future<void> open() async {
+      final entry = label('按钮多态');
+      await Scroll.reveal(tester.element(entry));
+      await tester.tap(entry);
+      await tester.pumpAndSettle();
+      expect(tester.widget<Button>(button).key, isNull);
+      expect(label('已点击 0 次'), findsOneWidget);
+    }
+
+    Future<void> switchTo(String option) async {
+      final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+      await tester.tap(label(option));
+      await tester.pumpAndSettle();
+      expect(navigator.mounted, isFalse);
+      expect(label('Base UI'), findsOneWidget);
+      expect(button, findsNothing);
+      await open();
+      expect(tester.widget<Div>(label(option)).selected, isTrue);
+    }
+
+    await open();
+    expect(tester.getBottomLeft(group).dy, lessThan(tester.getTopLeft(button).dy));
     final desktop = tester.state<ButtonState>(button);
     final desktopHeight = tester.getSize(button).height;
     expect(PlatformComponents.instance, isA<DesktopComponents>());
     expect(desktop, isA<DesktopButtonState>());
+    expect(views, findsOneWidget);
 
-    await tester.tap(button);
-    await tester.pumpAndSettle();
-    final mobile = tester.state<ButtonState>(button);
+    await switchTo('移动端');
+    final mobile = tester.state<MobileButtonState>(button);
     expect(desktop.mounted, isFalse);
     expect(PlatformComponents.instance, isA<MobileComponents>());
-    expect(mobile, isA<MobileButtonState>());
+    expect(mobile.ripple, isFalse);
+    expect(views, findsOneWidget);
     expect(tester.getSize(button).height, greaterThan(desktopHeight));
+    await tester.tap(button);
+    await tester.pump();
+    expect(label('已点击 1 次'), findsOneWidget);
+    expect(tester.state<ButtonState>(button), same(mobile));
+    expect(waves, findsNothing);
 
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
+    await switchTo('移动端 + 波纹');
     expect(mobile.mounted, isFalse);
+    final ripple = tester.state<MobileButtonState>(button);
+    expect(ripple.ripple, isTrue);
+    await tester.tap(button);
+    await tester.pump();
+    expect(label('已点击 1 次'), findsOneWidget);
+    expect(tester.state<ButtonState>(button), same(ripple));
+    expect(waves, findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(waves, findsNothing);
+
+    await switchTo('桌面端');
+    expect(ripple.mounted, isFalse);
     expect(tester.state<ButtonState>(button), isA<DesktopButtonState>());
+    expect(views, findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('back')));
     await tester.pumpAndSettle();
-    expect(PlatformComponents.instance, same(previous));
+    expect(PlatformComponents.instance, isA<DesktopComponents>());
   });
 
   testWidgets('无预设外观，指针、回车、空格和读屏共用点击回调', (tester) async {

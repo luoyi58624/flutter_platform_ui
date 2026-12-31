@@ -12,6 +12,8 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  android_ui:
+    path: ../packages/android_ui
   benchmarks:
     path: ../packages/benchmarks
   core_widgets:

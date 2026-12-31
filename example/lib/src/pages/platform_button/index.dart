@@ -1,63 +1,17 @@
+import 'package:core_widgets/base_widgets.dart' show ButtonGroup, ButtonGroupItem;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart';
 
 import '../example_page.dart';
 import 'button.dart';
+import 'desktop.dart';
+import 'mobile.dart';
 
 export 'button.dart' show Button, ButtonState, PlatformComponents;
+export 'desktop.dart' show DesktopButtonState, DesktopComponents;
+export 'mobile.dart' show MobileButtonState, MobileComponents;
 
-/// 桌面端为每个按钮创建独立的桌面状态。
-class DesktopComponents extends PlatformComponents {
-  @override
-  DesktopButtonState createButtonState() => .new();
-}
-
-/// 移动端使用同一份按钮声明，替换其状态实现。
-class MobileComponents extends PlatformComponents {
-  @override
-  MobileButtonState createButtonState() => .new();
-}
-
-/// 桌面按钮使用紧凑布局和鼠标悬停反馈。
-class DesktopButtonState extends ButtonState {
-  @override
-  Style get defaultStyle => const .new(
-    alignment: .center,
-    widthFactor: 1,
-    padding: .symmetric(horizontal: 20, vertical: 9),
-    borderRadius: .all(.circular(6)),
-    color: .new(0xffffffff),
-    bgColor: .new(0xff2861dd),
-    cursor: SystemMouseCursors.click,
-    onHover: .new(bgColor: .new(0xff174fcd)),
-    onTap: .new(bgColor: .new(0xff133fa4)),
-    onFocusVisible: .new(outline: .new(outlineWidth: 2, outlineOffset: 3, outlineColor: .new(0xff2861dd))),
-    onDisabled: .new(opacity: .4),
-  );
-}
-
-/// 移动按钮增大触控区域，按下时降低不透明度。
-class MobileButtonState extends ButtonState {
-  @override
-  Style get defaultStyle => const .new(
-    alignment: .center,
-    widthFactor: 1,
-    minHeight: 48,
-    padding: .symmetric(horizontal: 32, vertical: 12),
-    borderRadius: .all(.circular(32)),
-    fontSize: 16,
-    fontWeight: .w600,
-    color: .new(0xffffffff),
-    bgColor: .new(0xff087766),
-    cursor: SystemMouseCursors.click,
-    onTap: .new(opacity: .7),
-    onFocusVisible: .new(outline: .new(outlineWidth: 2, outlineOffset: 3, outlineColor: .new(0xff087766))),
-    onDisabled: .new(opacity: .4),
-  );
-}
-
-/// 点击同一个 [Button] 声明，在桌面和移动实现之间切换。
+/// 上方切换平台实现，下方用同一个 [Button] 声明体验点击反馈。
 class PlatfromCompoentExample extends StatefulWidget {
   const new({super.key});
 
@@ -66,48 +20,56 @@ class PlatfromCompoentExample extends StatefulWidget {
 }
 
 class _PlatformExampleState extends State<PlatfromCompoentExample> {
-  late final PlatformComponents _previous;
+  static const _implementations = <ButtonGroupItem<PlatformComponents>>[
+    .new(value: DesktopComponents(), child: '桌面端'),
+    .new(value: MobileComponents(), child: '移动端'),
+    .new(value: MobileComponents(ripple: true), child: '移动端 + 波纹'),
+  ];
 
-  @override
-  void initState() {
-    super.initState();
-    _previous = PlatformComponents.instance;
-    PlatformComponents.instance = DesktopComponents();
-  }
-
-  @override
-  void dispose() {
-    PlatformComponents.instance = _previous;
-    super.dispose();
-  }
+  int _count = 0;
 
   @override
   Widget build(BuildContext context) {
     final components = PlatformComponents.instance;
-    final desktop = components is DesktopComponents;
     return ExamplePage(
       title: '按钮多态',
-      child: Center(
-        child: Column(
-          mainAxisSize: .min,
-          spacing: 16,
-          children: [
-            Div(
-              style: const .new(fontSize: 20, fontWeight: .w600),
-              child: desktop ? '桌面端' : '移动端',
-            ),
-            Div(child: '${components.runtimeType}'),
-            Button(
-              // 同类型、同 Key 的按钮会复用旧 State。只在切换实例时重新挂载此按钮。
-              key: ObjectKey(components),
+      child: Column(
+        children: [
+          Padding(
+            padding: const .fromLTRB(16, 24, 16, 10),
+            child: ButtonGroup<PlatformComponents>.single(
               autofocus: true,
-              onTap: (_) => setState(() {
-                PlatformComponents.instance = desktop ? MobileComponents() : DesktopComponents();
-              }),
-              child: '切换实现',
+              items: _implementations,
+              value: components,
+              onChanged: (next) {
+                if (next != null) PlatformComponents.instance = next;
+              },
             ),
-          ],
-        ),
+          ),
+          const Div(
+            style: .new(fontSize: 13, color: .new(0xff65738b), textAlign: .center),
+            child: '切换后会返回首页，请重新进入「按钮多态」体验。',
+          ),
+          Expanded(
+            child: Center(
+              child: Column(
+                mainAxisSize: .min,
+                spacing: 16,
+                children: [
+                  Div(
+                    style: const .new(fontSize: 18, fontWeight: .w600),
+                    child: '${components.runtimeType}',
+                  ),
+                  Button(onTap: (_) => setState(() => _count++), child: '点击体验'),
+                  Div(
+                    style: const .new(color: .new(0xff65738b)),
+                    child: '已点击 $_count 次',
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

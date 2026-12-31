@@ -1,0 +1,40 @@
+import 'package:android_ui/android_ui.dart' show AndroidRippleExt;
+import 'package:core_widgets/cores.dart' show Div;
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
+
+import 'button.dart';
+
+/// 移动端使用同一份按钮声明，替换其状态实现。
+class MobileComponents extends PlatformComponents {
+  const MobileComponents({this.ripple = false});
+
+  /// 是否为新挂载的移动按钮添加波纹。
+  final bool ripple;
+
+  @override
+  MobileButtonState createButtonState() => .new(ripple: ripple);
+}
+
+/// 移动按钮增大触控区域，按需在原按钮上挂载波纹。
+class MobileButtonState({final bool ripple = false}) extends ButtonState {
+  @override
+  Widget decorate(Div button) => ripple ? button.withRipple() : button;
+
+  @override
+  Style get defaultStyle => const .new(
+    alignment: .center,
+    widthFactor: 1,
+    minHeight: 48,
+    padding: .symmetric(horizontal: 32, vertical: 12),
+    borderRadius: .all(.circular(32)),
+    fontSize: 16,
+    fontWeight: .w600,
+    color: .new(0xffffffff),
+    bgColor: .new(0xff087766),
+    cursor: SystemMouseCursors.click,
+    onTap: .new(opacity: .7),
+    onFocusVisible: .new(outline: .new(outlineWidth: 2, outlineOffset: 3, outlineColor: .new(0xff087766))),
+    onDisabled: .new(opacity: .4),
+  );
+}

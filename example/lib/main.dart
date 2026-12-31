@@ -17,7 +17,7 @@ import 'src/pages/home.dart';
 import 'src/pages/input.dart';
 import 'src/pages/large_editor.dart';
 import 'src/pages/pelican_bike/index.dart';
-import 'src/pages/platform_button/index.dart' show PlatfromCompoentExample;
+import 'src/pages/platform_button/index.dart' show DesktopComponents, PlatformComponents, PlatfromCompoentExample;
 import 'src/pages/radio.dart';
 import 'src/pages/refresh.dart';
 import 'src/pages/rich_text.dart';
@@ -42,6 +42,31 @@ class MainApp extends StatefulWidget {
 }
 
 class _MainAppState extends State<MainApp> {
+  @override
+  void initState() {
+    super.initState();
+    // 仅在尚未选择平台时安装默认实现，重挂应用时保留新选择。
+    if (PlatformComponents.instance.runtimeType == PlatformComponents) {
+      PlatformComponents.instance = const DesktopComponents();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: PlatformComponents.changes,
+    builder: (_, platform, _) => _AppSession(key: ObjectKey(platform)),
+  );
+}
+
+/// 平台切换时整棵应用树重新挂载，导航栈和快捷键历史一并重置。
+class _AppSession extends StatefulWidget {
+  const _AppSession({super.key});
+
+  @override
+  State<_AppSession> createState() => _AppSessionState();
+}
+
+class _AppSessionState extends State<_AppSession> {
   final _shortcuts = AppShortcuts();
 
   @override
