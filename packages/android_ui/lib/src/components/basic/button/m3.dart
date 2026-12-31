@@ -8,13 +8,12 @@ extension on AndroidButtonState {
     final loading = widget.loading;
     final style = widget.style;
     final vars = Div.of(context);
-    final theme = vars.getVar<ButtonThemeData>(Tokens.button)!;
     final raised = variant == .base && type == null;
     final filled = variant == .base || variant == .flat;
     final accent = vars.getColor(type ?? ThemeType.primary);
     const clear = Color(0x00000000);
     final (fill, label) = switch ((variant, type)) {
-      (.base, null) => (theme.bgColor!, AndroidContrast.readableInk(accent, theme.bgColor!)),
+      (.base, null) => (themeData.bgColor!, AndroidContrast.readableInk(accent, themeData.bgColor!)),
       (.flat, null) => (vars.secondaryContainer, vars.onSecondaryContainer),
       (.flat, _) => _tonal(vars, accent),
       (.outline || .text, _) => (clear, accent),
@@ -26,16 +25,18 @@ extension on AndroidButtonState {
         local?.color ?? (bg == fill || bg.a == 0 ? label : vars.onFill(Color.alphaBlend(bg, vars.currentBgColor)));
     final muted = vars.textColor.withValues(alpha: .38);
     final faint = vars.textColor.withValues(alpha: .12);
-    Border? edge(Color? color) => variant == .outline ? .all(borderWidth: theme.borderWidth, borderColor: color) : null;
+    Border? edge(Color? color) =>
+        variant == .outline ? .all(borderWidth: themeData.borderWidth, borderColor: color) : null;
 
     return Style(
+      padding: variant == .text ? themeData.padding! * .5 : null,
       lineHeight: 20 / 14,
       letterSpacing: .1,
       bgColor: bg,
       color: ink,
       iconColor: ink,
       vars: {Tokens.currentColor: ink},
-      border: edge(theme.borderColor),
+      border: edge(themeData.borderColor),
       cursor: SystemMouseCursors.click,
       boxShadow: raised ? AndroidShadow.card : null,
       onHover: filled ? .new(boxShadow: raised ? AndroidShadow.button : AndroidShadow.card) : null,

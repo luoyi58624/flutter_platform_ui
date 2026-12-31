@@ -40,10 +40,13 @@ final _m2Style = Style(
       minHeight: 36,
       blockMinHeight: 44,
       rounded: 6,
-      fontWeight: .w500,
       fontSize: 14,
+      fontWeight: .w500,
+      iconSize: 16,
       bgColor: .new(0xffeeeeee),
       borderWidth: 1,
+      borderColor: .new(0xff242424),
+      padding: .symmetric(horizontal: 16),
     ),
     Tokens.iconButton: const Style(cursor: SystemMouseCursors.click, clipBehavior: .none),
 
@@ -113,7 +116,7 @@ final _m2Style = Style(
       Tokens.dividerColor: Color(0x24ffffff),
       Tokens.text: const Style(color: .new(0xfff5f5f5), iconColor: .new(0xfff1f2f3)),
 
-      Tokens.button: const ButtonThemeData(bgColor: .new(0xff414141)),
+      Tokens.button: const ButtonThemeData(bgColor: .new(0xff414141), borderColor: .new(0xfff5f5f5)),
       Tokens.toast: const Style(bgColor: .new(0xffeeeeee)),
     },
   ),

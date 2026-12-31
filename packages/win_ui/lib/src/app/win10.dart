@@ -8,3 +8,46 @@ extension on WinComponents {
     selection: const .new(bgColor: .new(0xff0078d7), color: .new(0xffffffff)),
   );
 }
+
+/// Fluent 是局部外观。先在作用域设置按钮预设，内部的 Div 仍能按字段覆盖。
+class _WinFluentElement extends InheritedElement {
+  _WinFluentElement(WinFluent super.widget);
+
+  static const _style = Style(
+    vars: {
+      Tokens.button: ButtonThemeData(
+        minWidth: 64,
+        minHeight: 32,
+        blockMinHeight: 32,
+        rounded: 0,
+        fontSize: 14,
+        fontWeight: .normal,
+        iconSize: 14,
+        bgColor: .new(0xffcccccc),
+        borderWidth: 2,
+        borderColor: .new(0xffcccccc),
+        padding: .symmetric(horizontal: 12, vertical: 3),
+      ),
+    },
+    onDark: .new(
+      vars: {Tokens.button: ButtonThemeData(bgColor: .new(0xff555555), borderColor: .new(0xff555555))},
+    ),
+  );
+
+  @override
+  Widget build() {
+    final scope = widget as WinFluent;
+    Style? style;
+    if (scope.enabled) {
+      style = _style;
+    } else if (findAncestorWidgetOfExactType<WinFluent>() != null) {
+      // 在 Fluent 页面内显式关掉现代外观时，恢复当前桌面版本。
+      final desktop = WinComponents(win7: Div.of(this).getVar<bool>(#win7) == true);
+      style = .new(
+        vars: {Tokens.button: desktop._button},
+        onDark: .new(vars: {Tokens.button: desktop._darkButton}),
+      );
+    }
+    return Div(style: style, child: scope.child);
+  }
+}

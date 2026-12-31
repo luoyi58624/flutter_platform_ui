@@ -8,18 +8,17 @@ extension on AndroidButtonState {
     final loading = widget.loading;
     final style = widget.style;
     final vars = Div.of(context);
-    final theme = vars.getVar<ButtonThemeData>(Tokens.button)!;
     final raised = variant == .base;
     final text = variant == .text;
     final outlined = variant == .outline;
     final filled = raised || variant == .flat;
     final brand = type == null ? vars.currentColor : vars.getColor(type);
-    final fill = type == null ? theme.bgColor! : brand;
+    final fill = type == null ? themeData.bgColor! : brand;
     final bgColor = style?.bgColor ?? (filled ? fill : transparent);
     final foreground = style?.color ?? (filled ? (bgColor.isDark ? white : black) : brand);
 
-    final disabledBackground = theme.disabledBgColor;
-    final disabledColor = theme.disabledColor;
+    final disabledBackground = themeData.disabledBgColor;
+    final disabledColor = themeData.disabledColor;
     final disabledForeground = text ? disabledColor.withValues(alpha: .5) : disabledColor;
 
     final disabledStyle = Style(
@@ -31,7 +30,7 @@ extension on AndroidButtonState {
       bgColor: text ? transparent : disabledBackground,
       // 空列表清除基础阴影，null 会保留基础样式。
       boxShadow: const [],
-      border: outlined ? .all(borderWidth: theme.borderWidth, borderColor: disabledBackground) : null,
+      border: outlined ? .all(borderWidth: themeData.borderWidth, borderColor: disabledBackground) : null,
     );
     return Style(
       boxShadow: raised ? AndroidShadow.button : const [],
@@ -39,7 +38,9 @@ extension on AndroidButtonState {
       iconColor: foreground,
       vars: {Tokens.currentColor: foreground},
       bgColor: bgColor,
-      border: outlined ? .all(borderWidth: theme.borderWidth, borderColor: theme.borderColor ?? foreground) : null,
+      border: outlined
+          ? .all(borderWidth: themeData.borderWidth, borderColor: type == null ? themeData.borderColor : foreground)
+          : null,
       cursor: SystemMouseCursors.click,
       onHover: raised ? const .new(boxShadow: AndroidShadow.buttonHover) : null,
       onTap: raised ? const .new(boxShadow: AndroidShadow.buttonPressed) : null,

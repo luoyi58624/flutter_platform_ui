@@ -13,15 +13,8 @@ class AndroidButtonState extends ButtonState {
   @override
   Style buildDefaultStyle() {
     final base = super.buildDefaultStyle();
-    final m3 = context.useM3;
-    final surface = m3 ? _m3Surface(context) : _m2Surface(context);
-    return base
-        .copyWith(
-          clipBehavior: Clip.antiAlias,
-          padding: base.padding ?? EdgeInsets.symmetric(horizontal: m3 ? (widget.variant == .text ? 12 : 24) : 16),
-          iconSize: base.iconSize ?? 16,
-        )
-        .merge(surface);
+    final surface = context.useM3 ? _m3Surface(context) : _m2Surface(context);
+    return base.copyWith(clipBehavior: Clip.antiAlias).merge(surface);
   }
 
   @override

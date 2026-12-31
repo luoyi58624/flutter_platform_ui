@@ -11,8 +11,10 @@ class WinButtonGroupState<D> extends ButtonGroupState<D> {
     final base = super.buildDefaultStyle();
     final skin = ControlSkin.of(context);
     return base.copyWith(
-      borderRadius: base.borderRadius ?? skin.edges.control,
-      border: Border.all(borderColor: skin.edge),
+      border: Border.all(
+        borderWidth: themeData.borderWidth,
+        borderColor: skin.contrast ? skin.edge : themeData.borderColor,
+      ),
     );
   }
 
@@ -21,16 +23,14 @@ class WinButtonGroupState<D> extends ButtonGroupState<D> {
     final base = super.buildButtonStyle(index);
     final skin = ControlSkin.of(context);
     final highlight = Style(bgColor: skin.accent, color: skin.onAccent, iconColor: skin.onAccent);
-    final line = BorderSide(borderWidth: 1, borderColor: skin.edge);
+    final line = style.border?.borderTop ?? BorderSide.none;
     final horizontal = widget.axis == .horizontal;
     final rtl = Directionality.of(context) == .rtl;
     return base.copyWith(
-      minHeight: base.minHeight ?? skin.controlHeight,
-      fontSize: base.fontSize ?? skin.controlFontSize,
       cursor: SystemMouseCursors.basic,
       color: skin.controlInk,
       iconColor: skin.controlInk,
-      bgColor: base.bgColor ?? skin.paper,
+      bgColor: skin.contrast || themeData.bgColor!.a == 0 ? skin.paper : base.bgColor,
       border:
           base.border ??
           (index == 0

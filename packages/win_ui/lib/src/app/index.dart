@@ -1,4 +1,4 @@
-import 'package:core_widgets/base_widgets.dart' show ButtonThemeData, Components, ThemeType, Tokens;
+import 'package:core_widgets/base_widgets.dart' show ButtonThemeData, Components, ThemeType, Tokens, transparent;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
@@ -57,6 +57,9 @@ class WinFluent extends InheritedTheme {
   final bool enabled;
 
   static bool of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<WinFluent>()?.enabled ?? false;
+
+  @override
+  InheritedElement createElement() => _WinFluentElement(this);
 
   @override
   Widget wrap(BuildContext context, Widget child) => WinFluent(enabled: enabled, child: child);
@@ -174,6 +177,24 @@ class WinComponents extends Components {
   @override
   Style get style => win7 ? _win7 : _win10;
 
+  ButtonThemeData get _button => .new(
+    minWidth: 92,
+    minHeight: 24,
+    blockMinHeight: 24,
+    rounded: win7 ? 3 : 0,
+    fontSize: win7 ? 13 : 12,
+    fontWeight: .normal,
+    iconSize: 14,
+    // Aero 的表面由渐变绘制，不叠加纯色底。
+    bgColor: win7 ? transparent : const .new(0xffe1e1e1),
+    borderWidth: 1,
+    borderColor: win7 ? const .new(0xff898989) : const .new(0xffadadad),
+    padding: const .symmetric(horizontal: 12, vertical: 3),
+  );
+
+  ButtonThemeData get _darkButton =>
+      .new(bgColor: win7 ? transparent : const .new(0xff333333), borderColor: const .new(0xff777777));
+
   Style _palette({required double font, required Color primary, Style? selection}) => .new(
     onSelection: selection,
     vars: {
@@ -209,8 +230,7 @@ class WinComponents extends Components {
         border: .all(borderColor: .new(0x77808080)),
         borderRadius: .all(.circular(2)),
       ),
-      // 最小尺寸跟随局部 WinFluent 密度，不继承基础按钮的尺寸。
-      Tokens.button: const ButtonThemeData(iconSize: 14, padding: .symmetric(horizontal: 12, vertical: 3)),
+      Tokens.button: _button,
       Tokens.iconButton: const Style(iconSize: 16),
     },
     onDark: .new(
@@ -225,6 +245,7 @@ class WinComponents extends Components {
         Tokens.cardColor: const Color(0xff2b2b2b),
         Tokens.dividerColor: const Color(0x24ffffff),
         Tokens.text: const Style(color: .new(0xfff5f5f5), iconColor: .new(0xfff1f2f3)),
+        Tokens.button: _darkButton,
       },
     ),
   );

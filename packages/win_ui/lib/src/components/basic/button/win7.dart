@@ -14,8 +14,6 @@ extension on WinButtonState {
         ? gloss(0xfffbfdff, 0xfff0f8fd, 0xffdcecf6, 0xffd2eafa)
         : gloss(0xfff8f8f8, 0xffededed, 0xffdddddd, 0xffcfcfcf);
     return .new(
-      borderRadius: .circular(3),
-      border: .all(borderColor: _primary ? s.stroke : s.edge),
       color: s.ink,
       iconColor: s.ink,
       gradient: raised,

@@ -73,16 +73,9 @@ class IosButtonState extends ButtonState with GlassSurface {
             track: _track,
           )
         : _ios18(vars, reduceMotion: reduceMotion);
-    return base
-        .copyWith(
-          padding:
-              base.padding ??
-              (widget.child is IconData
-                  ? const EdgeInsets.all(8)
-                  : const EdgeInsets.symmetric(horizontal: 16, vertical: 8)),
-        )
-        .merge(surface)
-        .merge(IosTheme.of(context).textTheme.actionTextStyle);
+    // 纯图标沿用上下留白，四边等距。
+    final content = widget.child is IconData ? base.copyWith(padding: EdgeInsets.all(themeData.padding!.top)) : base;
+    return content.merge(surface).merge(IosTheme.of(context).textTheme.actionTextStyle);
   }
 
   /// 两个版本共用的 iOS 配色与禁用样式。

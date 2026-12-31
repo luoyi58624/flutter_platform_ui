@@ -1,4 +1,4 @@
-import 'package:core_widgets/base_widgets.dart' show ButtonThemeData, Components, ThemeType, Tokens;
+import 'package:core_widgets/base_widgets.dart' show ButtonThemeData, Components, ThemeType, Tokens, transparent;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
@@ -106,7 +106,6 @@ class IosComponents extends Components {
           border: .all(borderColor: .new(0x668e8e93)),
           borderRadius: .all(.circular(5)),
         ),
-        // 内边距由内容决定，纯图标不继承基础文字按钮的留白。
         Tokens.button: ButtonThemeData(
           minWidth: 44,
           minHeight: 44,
@@ -115,8 +114,10 @@ class IosComponents extends Components {
           fontSize: 17,
           fontWeight: version == .ios26 ? .w500 : .w400,
           iconSize: 20,
-          bgColor: const .new(0x00000000),
+          bgColor: transparent,
           borderWidth: 0,
+          borderColor: transparent,
+          padding: const .symmetric(horizontal: 16, vertical: 8),
         ),
         Tokens.iconButton: const Style(width: 44, height: 44, iconSize: 22, borderRadius: .all(.circular(22))),
       },

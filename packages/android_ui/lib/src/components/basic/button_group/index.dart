@@ -15,13 +15,12 @@ class AndroidButtonGroupState<D> extends ButtonGroupState<D> {
   Style buildButtonStyle(int index) {
     final base = super.buildButtonStyle(index);
     final vars = Div.of(context);
-    final theme = vars.getVar<ButtonThemeData>(Tokens.button)!;
     final label = widget.children[index].label;
     final compact = label is IconData || label is Icon || label is Div && label.child is IconData;
-    final colors = context.useM3 ? _m3Segment(vars, theme, index) : _m2Segment(vars, theme, index);
+    final colors = context.useM3 ? _m3Segment(vars, index) : _m2Segment(vars, index);
     final ink = colors.ink;
     final disabledColor = colors.disabled;
-    final side = BorderSide(borderWidth: theme.borderWidth, borderColor: colors.border);
+    final side = BorderSide(borderWidth: themeData.borderWidth, borderColor: colors.border);
     final horizontal = widget.axis == .horizontal;
     final direction = Directionality.of(context);
     final first = index == 0, last = index == widget.children.length - 1;
@@ -33,10 +32,7 @@ class AndroidButtonGroupState<D> extends ButtonGroupState<D> {
     final radius = style.borderRadius?.resolve(direction) ?? BorderRadius.zero;
     return base.copyWith(
       minWidth: compact && !widget.block ? 48 : base.minWidth,
-      padding: base.padding ?? EdgeInsets.symmetric(horizontal: compact ? 0 : (widget.block ? 4 : 16)),
-      iconSize:
-          base.iconSize ??
-          (compact ? vars.getStyle(Tokens.iconButton)?.resolveEnvironment(context).iconSize ?? 24 : 16),
+      padding: compact ? EdgeInsets.zero : (widget.block ? const EdgeInsets.symmetric(horizontal: 4) : base.padding),
       onSelected: null,
       // 大字自然换行，继承居中而不裁去操作名称。
       textAlign: TextAlign.center,
@@ -73,21 +69,20 @@ class AndroidButtonGroupState<D> extends ButtonGroupState<D> {
   Widget buildButton(int index) {
     final button = super.buildButton(index);
     if (!widget.inheritTheme || button is! Div) return button;
-    final theme = Div.of(context).getVar<ButtonThemeData>(Tokens.button)!;
     return Stack(
       fit: .passthrough,
-      children: [button.withRipple(), if (index > 0 && (theme.borderWidth ?? 0) > 0) _seam(index, theme)],
+      children: [button.withRipple(), if (index > 0 && themeData.borderWidth! > 0) _seam(index)],
     );
   }
 
   /// 共用边优先选中色，其次可用色，两侧都禁用时才用禁用色，矩形避免接缝斜角混色。
-  Widget _seam(int index, ButtonThemeData theme) {
-    final width = theme.borderWidth!;
+  Widget _seam(int index) {
+    final width = themeData.borderWidth!;
     final active = !context.useM3 && (isSelected(index) || isSelected(index - 1));
     final disabled = isDisabled(index) && isDisabled(index - 1);
     final inset = active || isDisabled(index) ? 0.0 : width;
     final vars = Div.of(context);
-    final color = context.useM3 ? _m3Edge(vars, theme, disabled) : _m2Edge(vars, theme, disabled, active);
+    final color = context.useM3 ? _m3Edge(vars, disabled) : _m2Edge(vars, disabled, active);
     final horizontal = widget.axis == .horizontal;
     return PositionedDirectional(
       start: horizontal ? 0 : inset,

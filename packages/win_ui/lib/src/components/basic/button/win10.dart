@@ -3,23 +3,19 @@ part of 'index.dart';
 extension on WinButtonState {
   /// 应用样式只在悬停时强调轮廓，按下时改变明度，不改变外框尺寸。
   Style _modern(ControlSkin s) {
-    final fill = _primary ? s.accent : Color(s.dark ? 0xff555555 : 0xffcccccc);
-    final ink = _primary ? s.onAccent : s.ink;
+    final fill = _primary ? s.accent : themeData.bgColor!;
+    final ink = _primary ? s.onAccent : s.foregroundFor(widget.style?.bgColor ?? fill);
+    final width = themeData.borderWidth!;
+    Border? edge(Color color) => width > 0 ? .all(borderColor: color, borderWidth: width) : null;
     final pressed = Color.lerp(fill, _primary ? _awayFrom(ink) : s.ink, .16)!;
     return .new(
       bgColor: fill,
       color: ink,
       iconColor: ink,
-      border: .all(borderColor: fill, borderWidth: 2),
-      onHover: .new(border: .all(borderColor: s.muted, borderWidth: 2)),
-      onTap: .new(
-        bgColor: pressed,
-        border: const .all(borderColor: .new(0x00000000), borderWidth: 2),
-      ),
-      onDisabled: .new(
-        bgColor: .new(s.dark ? 0xff3c3c3c : 0xffe5e5e5),
-        border: const .all(borderColor: .new(0x00000000), borderWidth: 2),
-      ),
+      border: edge(_primary ? fill : themeData.borderColor!),
+      onHover: .new(border: edge(s.muted)),
+      onTap: .new(bgColor: pressed, border: edge(transparent)),
+      onDisabled: .new(bgColor: .new(s.dark ? 0xff3c3c3c : 0xffe5e5e5), border: edge(transparent)),
     );
   }
 
@@ -52,7 +48,6 @@ extension on WinButtonState {
       bgColor: s.accent,
       color: s.onAccent,
       iconColor: s.onAccent,
-      border: .all(borderColor: s.accent),
       transition: ControlSkin.transition,
       onHover: .new(
         bgColor: Color.lerp(s.accent, target, .1),

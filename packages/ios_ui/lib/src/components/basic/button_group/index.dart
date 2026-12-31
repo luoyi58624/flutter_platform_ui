@@ -33,7 +33,7 @@ class IosButtonGroupState<D> extends ButtonGroupState<D> {
     final transition = skin.selectionTransition(context);
     return base.copyWith(
       minHeight: _sliding ? appearance.minHeight : base.minHeight,
-      padding: base.padding ?? const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: themeData.padding! * .5,
       borderRadius: BorderRadius.circular(appearance.itemRadius),
       fontWeight: isSelected(index) ? FontWeight.w600 : base.fontWeight,
       color: vars.textColor,
