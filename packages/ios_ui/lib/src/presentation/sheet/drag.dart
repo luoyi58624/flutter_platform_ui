@@ -19,6 +19,7 @@ class _SheetDrag extends NestedScrollParent {
     return Div(
       event: .new(
         behavior: .opaque,
+        config: .touchDrag,
         onVerticalDragUpdate: (event) {
           final delta = event.remainingPrimaryDelta(.vertical);
           if (_move(delta) != 0) event.eagerGesture(cancelSelfTap: true);

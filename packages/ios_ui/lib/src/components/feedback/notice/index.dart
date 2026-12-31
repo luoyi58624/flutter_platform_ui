@@ -241,7 +241,8 @@ class _BannerGestureState extends State<_BannerGesture> {
     final panel = Div(
       event: .new(
         behavior: .opaque,
-        onPointerDown: (event) {
+        config: .touchDrag,
+        onDragDown: (event) {
           if (_origin != null) return;
           _start = event.globalY;
         },

@@ -680,6 +680,9 @@ void main() {
     final body = find.byType(PageView);
     final pages = tester.widget<PageView>(body).controller!;
     expect(pages.page, 2);
+    await tester.drag(body, const .new(-164, 0), kind: .mouse);
+    await tester.pumpAndSettle();
+    expect(pages.page, 2);
     await tester.drag(body, const .new(-164, 0));
     await tester.pumpAndSettle();
     expect(label('4 / Coffee shop'), findsOneWidget);

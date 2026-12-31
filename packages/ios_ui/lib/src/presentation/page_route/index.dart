@@ -79,7 +79,8 @@ class CupertinoPageRoute<T> extends PageRoute<T> {
         return Div(
           event: .new(
             behavior: .opaque,
-            onPointerDown: (event) {
+            config: .touchDrag,
+            onDragDown: (event) {
               if (_dragging || !popGestureEnabled) return;
               final x = distance(event.localX);
               _start = x <= edge ? x : null;

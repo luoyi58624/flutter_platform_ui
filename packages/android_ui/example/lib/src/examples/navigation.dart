@@ -45,8 +45,6 @@ class _NavigationExampleState extends State<NavigationExample> {
           height: 64 + MediaQuery.textScalerOf(context).scale(72),
           child: PageView(
             controller: _pages,
-            scrollBehavior: ScrollConfiguration.of(context)
-                .copyWith(dragDevices: {...ScrollConfiguration.of(context).dragDevices, .mouse}),
             onPageChanged: (page) => setState(() => _index = page),
             children: [
               const Center(

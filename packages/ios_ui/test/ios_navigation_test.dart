@@ -100,13 +100,23 @@ void main() {
     expect(tester.getBottomLeft(bar).dy, 577);
     await tester.tap(label('禁用'), warnIfMissed: false);
     expect(selected.value, 0);
-    await tester.tap(label('收藏'));
+    Future<void> mouseAcross(String from, String to) async {
+      final start = tester.getCenter(label(from));
+      await tester.dragFrom(start, tester.getCenter(label(to)) - start, kind: .mouse);
+      await tester.pumpAndSettle();
+    }
+
+    await mouseAcross('列表', '收藏');
+    expect(selected.value, 0);
+    await tester.tap(label('收藏'), kind: .mouse);
     await tester.pumpAndSettle();
     expect(selected.value, 2);
     await tester.pumpWidget(host(page, version: .ios18, padding: const .only(bottom: 23)));
     await tester.pumpAndSettle();
     expect(tester.widget<BottomTabBar>(bar).selectedIndex, 2);
     expect(tester.getSize(bar).height, 72);
+    await mouseAcross('收藏', '列表');
+    expect(selected.value, 2);
     final drag = await tester.startGesture(tester.getCenter(label('收藏')));
     await drag.moveTo(tester.getCenter(label('列表')).translate(0, -135));
     await tester.pumpAndSettle();

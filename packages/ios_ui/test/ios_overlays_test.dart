@@ -62,7 +62,11 @@ void main() {
       onCancel: () => ++cancelled == 1,
     );
     await tester.pumpAndSettle();
-    final drag = await tester.startGesture(tester.getCenter(label('确定')));
+    final confirm = tester.getCenter(label('确定'));
+    await tester.dragFrom(confirm, tester.getCenter(label('取消')) - confirm, kind: .mouse);
+    await tester.pumpAndSettle();
+    expect(cancelled, 0);
+    final drag = await tester.startGesture(confirm);
     await drag.moveTo(tester.getCenter(label('取消')));
     await tester.pump();
     expect(cancelled, 0);

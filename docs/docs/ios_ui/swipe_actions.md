@@ -1,6 +1,8 @@
 # CupertinoSwipeActions 侧滑操作与折叠行
 
-短距离向左滑动邮件，露出 **Flag** 和 **Archive**。按住一项滑到另一项上松手，或者直接继续左滑归档。向右滑可以调整已读状态。点 **Undo** 撤销最近一次归档，点 **Inbox** 折叠整组。
+用手指向左短滑邮件，露出 **Flag** 和 **Archive**。按住一项滑到另一项上松手，或者直接继续左滑归档。向右滑可以调整已读状态。点 **Undo** 撤销最近一次归档，点 **Inbox** 折叠整组。
+
+桌面端可先让行获得焦点，用 Alt 加方向键展开操作，再用鼠标点击。鼠标横拖不会执行归档。
 
 
 <flutter-preview name="iosSwipeActions" expanded>

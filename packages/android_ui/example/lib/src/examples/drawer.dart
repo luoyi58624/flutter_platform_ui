@@ -127,7 +127,7 @@ class _DrawerExampleState extends State<DrawerExample> {
         ),
         AndroidDivider(),
         Div(child: '底部抽屉 · 嵌套滚动'),
-        Div(child: '在列表里按住并上下拖动，比较抽屉展开与列表滚动的衔接'),
+        Div(child: '用手指上下拖动列表，比较到达边界后抽屉和列表如何衔接。鼠标滚轮只滚动列表。'),
         Wrap(
           spacing: 8,
           runSpacing: 8,

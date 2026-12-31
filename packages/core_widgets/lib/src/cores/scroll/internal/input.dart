@@ -1,7 +1,7 @@
 part of '../scroll.dart';
 
-/// 起手选定接收者后只保留宿主、物理轴与动作代号。换轴或程序接管会使旧票失效。
-typedef _Drag = (ScrollState, Axis, int);
+/// 起手时确定宿主、轴、动作代号和输入来源。换轴或程序接管会使旧票失效。
+typedef _Drag = (ScrollState, Axis, int, ScrollDeltaSource);
 
 /// 一个视口只维护一份指针序列，锁轴、换指及速度由 EventEngin 处理。
 extension _Input on ScrollState {
@@ -138,6 +138,8 @@ extension _Input on ScrollState {
     if (!e.eagerGesture()) return;
     final down = _down;
     _down = null;
+    final kind = (down ?? e).pointerEvent.kind;
+    final ScrollDeltaSource source = EventConfig.touchDrag.dragDevices!.contains(kind) ? .touchDrag : .pointerDrag;
     final distance = e.globalPosition - (down?.globalPosition ?? e.globalPosition);
     if (widget.keyboardDismissBehavior == .onDrag) FocusManager.instance.primaryFocus?.unfocus();
     _cancelled = false;
@@ -147,15 +149,15 @@ extension _Input on ScrollState {
     _Drag? start(Axis a) {
       if (!acceptsInput(a)) return null;
       final delta = a == .horizontal ? distance.dx : distance.dy;
-      final target = _resolve(a, delta, (down ?? e).pointerEvent.kind);
+      final target = _resolve(a, delta, kind);
       final p = target._data(a);
       p.blocksHits = e.pointerEvent.kind != .trackpad;
       final id = target._begin(p, .drag, onStop: e.lockMouseDrag());
       if (id != p.generation) return null;
       p.chain = target._buildChain(a);
-      p.chain?.start(target, a, .touchDrag);
-      if (_includeStart && down?.pointer == e.pointer && delta != 0) target._dragBy(p, id, delta);
-      return (target, a, id);
+      p.chain?.start(target, a, source);
+      if (_includeStart && down?.pointer == e.pointer && delta != 0) target._dragBy(p, id, delta, source);
+      return (target, a, id, source);
     }
 
     _drag = start(axis);
@@ -184,7 +186,7 @@ extension _Input on ScrollState {
 
   /// 持票层和接力层都可能在手势中途改变设备策略。只收回本票，不能打断其他轴或后来的命令。
   bool _validDrag(_Drag drag, PointerDeviceKind? kind) {
-    final (target, a, id) = drag;
+    final (target, a, id, _) = drag;
     final p = target._enabled(a);
     if (p == null || p.generation != id || !target.mounted) return false;
     if (kind == null || _canDrag(kind) && (target == this || target._canDrag(kind))) return true;
@@ -195,11 +197,11 @@ extension _Input on ScrollState {
   void _updateDrag(DragEventDetails e) {
     void update(_Drag? drag) {
       if (drag == null || !_validDrag(drag, e.pointerEvent.kind)) return;
-      final (target, a, id) = drag;
+      final (target, a, id, source) = drag;
       final delta = e.remainingPrimaryDelta(a);
       if (delta == 0) return;
       _lastMotion = e.timeStamp;
-      target._dragBy(target._data(a), id, delta);
+      target._dragBy(target._data(a), id, delta, source);
     }
 
     update(_drag);
@@ -207,9 +209,9 @@ extension _Input on ScrollState {
   }
 
   /// 协作方和位移监听都可能同步接管，旧动作不得继续写位置或触发越界。
-  void _dragBy(_ScrollData p, int id, double delta) {
+  void _dragBy(_ScrollData p, int id, double delta, ScrollDeltaSource source) {
     if (id != p.generation) return;
-    final rest = _split(p, delta * _sign(p), .touchDrag);
+    final rest = _split(p, delta * _sign(p), source);
     if (id != p.generation || rest == 0) return;
     final excess = _write(p, p.pixels - _physics.applyDrag(_metrics(p), rest), bounce: _physics.allowOverscroll);
     if (id != p.generation || excess == 0) return;
@@ -237,7 +239,7 @@ extension _Input on ScrollState {
     _interrupted = null;
     void release(_Drag? drag, double previous) {
       if (drag == null || !_validDrag(drag, kind)) return;
-      final (target, a, _) = drag;
+      final (target, a, _, _) = drag;
       final speed = a == .horizontal ? velocity.dx : velocity.dy;
       target._releaseDrag(target._data(a), speed, cancelled || _cancelled, continuing && target == this ? previous : 0);
     }

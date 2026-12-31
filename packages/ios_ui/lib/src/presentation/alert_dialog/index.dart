@@ -231,7 +231,6 @@ class _AlertBodyState extends State<_AlertBody> {
           // 不覆盖正文，避免接管滚轮和表单控件的手势。
           TouchActionScope(
             scrollKey: _scroll,
-            allowMouseDrag: true,
             child: Padding(
               padding: appearance.padding,
               child: LayoutBuilder(

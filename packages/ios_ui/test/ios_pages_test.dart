@@ -75,6 +75,18 @@ void main() {
     expect(find.descendant(of: control, matching: find.byType(Div)).evaluate().length, lessThan(16));
     await tester.tapAt(center);
     expect(changes, isEmpty);
+    for (final dx in [14.0, 50.0]) {
+      await tester.dragFrom(center, .new(dx, 0), kind: .mouse);
+      await tester.pumpAndSettle();
+      expect(changes, isEmpty);
+    }
+    // 相邻圆点共用同一个点击区，手指短移仍能选到下一页。
+    final finger = await tester.startGesture(center);
+    await finger.moveBy(const .new(14, 0));
+    await finger.up();
+    await tester.pumpAndSettle();
+    expect(changes, [501]);
+    changes.clear();
     for (final cancel in [true, false]) {
       final drag = await tester.startGesture(center);
       await drag.moveTo(center.translate(114, -85));
@@ -109,7 +121,7 @@ void main() {
     );
     await tester.pumpWidget(app(4));
     await tester.pumpAndSettle();
-    await tester.tapAt(tester.getCenter(strip).translate(-28, 0));
+    await tester.tapAt(tester.getCenter(strip).translate(-28, 0), kind: .mouse);
     await tester.pumpAndSettle();
     focus.requestFocus();
     await tester.pump();
@@ -152,6 +164,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(label('Page2'), findsOneWidget);
     expect(builds.length, lessThan(4));
+    expect(driver.page, closeTo(2, .01));
+    await tester.drag(label('Page2'), const .new(-220, 0), kind: .mouse);
+    await tester.pumpAndSettle();
     expect(driver.page, closeTo(2, .01));
     final drag = await tester.startGesture(tester.getCenter(label('Page2')));
     await drag.moveBy(const .new(-28, 0));

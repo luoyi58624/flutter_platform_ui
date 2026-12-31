@@ -73,6 +73,10 @@ void main() {
     await tester.tapAt(.new(400, medium - 16));
     await tester.pumpAndSettle();
     expect(changes, [CupertinoSheetDetent.large]);
+    await tester.dragFrom(const .new(400, 64), const .new(0, 400), kind: .mouse);
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(front).dy, closeTo(80, .1));
+    expect(changes, [CupertinoSheetDetent.large]);
     final gesture = await tester.startGesture(const .new(400, 64));
     await gesture.moveBy(const .new(0, 24));
     await gesture.moveBy(const .new(0, 100));

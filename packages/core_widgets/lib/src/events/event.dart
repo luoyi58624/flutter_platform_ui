@@ -67,7 +67,10 @@ class const EventConfig({
 
   /// 允许拖拽和缩放的设备，默认 null，表示全部设备。
   final Set<PointerDeviceKind>? dragDevices,
-}) with _$EventConfig;
+}) with _$EventConfig {
+  /// 仅手指和触控笔可起拖的移动端手势，例如侧滑返回、滑动关闭。鼠标点击不受影响。
+  static const EventConfig touchDrag = .new(dragDevices: {.touch, .stylus, .invertedStylus});
+}
 
 /// 视图的事件声明。等值比较只区分回调是否存在，不比较闭包身份。
 @ElModelGenerator.copy(generateEquality: false)

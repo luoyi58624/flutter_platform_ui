@@ -279,7 +279,8 @@ class _SwipeState extends State<CupertinoSwipeActions> with SingleTickerProvider
                 ? null
                 : .new(
                     behavior: .opaque,
-                    onPointerDown: (event) {
+                    config: .touchDrag,
+                    onDragDown: (event) {
                       if (_dragging || event.defaultPrevented) return;
                       final x = logical(event.localX);
                       final exposed = _pixels(width);
@@ -347,7 +348,6 @@ class _SwipeState extends State<CupertinoSwipeActions> with SingleTickerProvider
                             right: left ? null : 0,
                             width: exposed.abs(),
                             child: TouchActionScope(
-                              allowMouseDrag: true,
                               child: Row(
                                 textDirection: left ? .ltr : .rtl,
                                 crossAxisAlignment: .stretch,

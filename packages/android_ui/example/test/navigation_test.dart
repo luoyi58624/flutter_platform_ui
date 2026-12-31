@@ -20,7 +20,7 @@ void main() {
     );
     final bar = find.byType(AndroidBottomTabBar);
     expect(tester.getSize(bar).height, 56);
-    await tester.tapAt(tester.getCenter(bar));
+    await tester.tapAt(tester.getCenter(bar), kind: .mouse);
     await tester.pumpAndSettle();
     expect(tester.widget<AndroidBottomTabBar>(bar).selectedIndex, 1);
     expect(tester.widget<AndroidListTile>(find.byType(AndroidListTile)).title, '暂无收藏');
@@ -33,6 +33,9 @@ void main() {
     expect(tester.widget<AndroidBottomTabBar>(bar).selectedIndex, 1);
     expect(tester.widget<AndroidListTile>(find.byType(AndroidListTile)).title, '漫步湖畔');
     await Evidence.save(tester, key, 'm3-navigation');
+    await tester.drag(find.byType(PageView), const .new(-260, 0), kind: .mouse);
+    await tester.pumpAndSettle();
+    expect(tester.widget<AndroidBottomTabBar>(bar).selectedIndex, 1);
     await tester.drag(find.byType(PageView), const .new(-260, 0));
     await tester.pumpAndSettle();
     expect(tester.widget<AndroidBottomTabBar>(bar).selectedIndex, 2);

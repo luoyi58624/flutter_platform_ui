@@ -44,11 +44,15 @@ class GlassSelection extends StatefulWidget {
     required this.child,
     required this.followFinger,
     this.tabs = false,
+    this.allowMouseDrag = false,
     this.onHoldChanged,
   });
 
   final ControlSkin skin;
   final bool tabs;
+
+  /// 分段控件允许鼠标拖选；页签和导航操作的滑选只响应触摸。
+  final bool allowMouseDrag;
 
   /// 单排跟随独立于底板外观；工具栏的每一组有自己的跟随范围。
   final bool followFinger;
@@ -256,7 +260,7 @@ class _SelectionState extends State<GlassSelection> with GlassSurface {
         ? vars.textColor.withValues(alpha: contrast ? .22 : (vars.isDark ? .14 : .075))
         : Color(vars.isDark ? 0xff636366 : 0xffffffff);
     return TouchActionScope(
-      allowMouseDrag: true,
+      allowMouseDrag: widget.allowMouseDrag,
       followAxis: widget.followFinger ? .horizontal : null,
       onPositionChanged: _track,
       child: Stack(

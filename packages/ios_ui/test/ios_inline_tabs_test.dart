@@ -54,6 +54,10 @@ void main() {
       expect(built, [0]);
       Offset center(int i) => tester.getCenter(label('Tab$i'));
       final first = tester.element(label('Body0'));
+      await tester.dragFrom(center(0), center(2) - center(0), kind: .mouse);
+      await tester.pumpAndSettle();
+      expect(model.value, 0);
+      expect(calls, isEmpty);
       final drag = await tester.startGesture(center(0));
       await tester.pumpAndSettle();
       final start = center(0);

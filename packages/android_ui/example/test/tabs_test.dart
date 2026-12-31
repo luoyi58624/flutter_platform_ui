@@ -1,5 +1,6 @@
 import 'package:android_ui/android_ui.dart';
 import 'package:core_widgets/widgets.dart' show PageView;
+import 'package:flutter/gestures.dart' show PointerScrollEvent;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
@@ -13,7 +14,7 @@ void main() {
   final body = find.byType(PageView);
   Finder tab(String name) => find.byWidgetPredicate((w) => w is Div && w.child == name);
 
-  testWidgets('拖动正文时标题跟手，点击标题能翻页，切换外观保留频道与开关', (tester) async {
+  testWidgets('鼠标点击换台但不拖页，手指滑动时标题跟手，切换外观保留频道与开关', (tester) async {
     final key = await Evidence.mount(
       tester,
       GalleryApp(initialPage: Exhibit.named('tabs'), initialVersion: .m3),
@@ -28,7 +29,15 @@ void main() {
     final forest = tab('自然之声');
     final cafe = tab('午后咖啡馆');
     expect(tester.getCenter(forest).dx, closeTo(center, .1));
-    final drag = await tester.startGesture(tester.getCenter(body), kind: .mouse);
+    final mouse = await tester.startGesture(tester.getCenter(body), kind: .mouse);
+    await mouse.moveBy(const .new(-30, 0));
+    await mouse.moveBy(const .new(-140, 0));
+    await tester.pump();
+    expect(controller.page, 2);
+    await mouse.up();
+    await mouse.removePointer();
+    await tester.pumpAndSettle();
+    final drag = await tester.startGesture(tester.getCenter(body));
     await drag.moveBy(const .new(-30, 0));
     await tester.pump();
     await drag.moveBy(const .new(-140, 0));
@@ -38,11 +47,10 @@ void main() {
     expect(tester.getCenter(cafe).dx, greaterThan(center));
     await drag.moveBy(const .new(-120, 0));
     await drag.up();
-    await drag.removePointer();
     await tester.pumpAndSettle();
     expect(tester.getCenter(cafe).dx, closeTo(center, .1));
     expect(GalleryFind.text('靠窗的位置'), findsOneWidget);
-    await tester.tap(tab('海边'));
+    await tester.tap(tab('海边'), kind: .mouse);
     await tester.pumpAndSettle();
     expect(controller.page, 4);
     expect(GalleryFind.text('潮起灯塔'), findsOneWidget);
@@ -64,7 +72,21 @@ void main() {
     final before = tester.getCenter(tab('海边')).dx;
     await tester.drag(strip, const .new(-126, 0), kind: .mouse);
     await tester.pumpAndSettle();
-    expect(tester.getCenter(tab('海边')).dx, lessThan(before));
+    expect(tester.getCenter(tab('海边')).dx, closeTo(before, .1));
+    expect(controller.page, 4);
+    await tester.sendEventToBinding(
+      PointerScrollEvent(position: tester.getCenter(strip), scrollDelta: const .new(60, 0)),
+    );
+    await tester.pumpAndSettle();
+    final wheeled = tester.getCenter(tab('海边')).dx;
+    expect(wheeled, lessThan(before));
+    await tester.trackpadFling(strip, const .new(90, 0), 800);
+    await tester.pumpAndSettle();
+    final trackpad = tester.getCenter(tab('海边')).dx;
+    expect(trackpad, greaterThan(wheeled));
+    await tester.drag(strip, const .new(-126, 0));
+    await tester.pumpAndSettle();
+    expect(tester.getCenter(tab('海边')).dx, lessThan(trackpad));
     expect(controller.page, 4);
   });
 
@@ -82,7 +104,10 @@ void main() {
     expect(controller.page, 3);
     final cafe = tab('午后咖啡馆');
     expect(tester.getCenter(cafe).dx, closeTo(tester.getCenter(strip).dx, .1));
-    await tester.tap(find.descendant(of: strip, matching: find.byType(AndroidIconButton)).last);
+    await tester.tap(
+      find.descendant(of: strip, matching: find.byType(AndroidIconButton)).last,
+      kind: .mouse,
+    );
     await tester.pumpAndSettle();
     expect(tester.getCenter(cafe).dx, greaterThan(tester.getCenter(strip).dx));
     expect(controller.page, 3);

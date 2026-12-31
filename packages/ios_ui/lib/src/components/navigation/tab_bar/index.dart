@@ -96,7 +96,7 @@ class _TabBarState extends State<CupertinoTabBar> with GlassSurface {
       ),
     );
     if (shell == null) {
-      return TouchActionScope(followAxis: widget.followFinger ? .horizontal : null, allowMouseDrag: true, child: bar);
+      return TouchActionScope(followAxis: widget.followFinger ? .horizontal : null, child: bar);
     }
     return _floating(
       shell,

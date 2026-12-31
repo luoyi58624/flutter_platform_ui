@@ -300,7 +300,6 @@ class _ControlState extends State<CupertinoPageControl> with GlassSurface {
           heightFactor: 1,
           child: TouchActionScope(
             followAxis: .horizontal,
-            allowMouseDrag: true,
             onPositionChanged: _track,
             child: TouchAction(
               enabled: _interactive,
@@ -310,7 +309,15 @@ class _ControlState extends State<CupertinoPageControl> with GlassSurface {
                 disabled: !_interactive,
                 event: .new(
                   behavior: .opaque,
-                  onTap: _interactive ? (e) => _select(_at(e.globalPosition).round()) : null,
+                  onTap: !_interactive
+                      ? null
+                      : (e) {
+                          // 整排圆点共用点击区。鼠标须在同一圆点按下和松开，手指仍可短距离滑选。
+                          final down = e.downEvent;
+                          final page = _at(e.globalPosition).round();
+                          if (down != null && down.kind == .mouse && _at(down.position).round() != page) return;
+                          _select(page);
+                        },
                   onKeyDown: _key,
                   onKeyRepeat: _key,
                 ),

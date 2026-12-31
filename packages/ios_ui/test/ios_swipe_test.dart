@@ -67,6 +67,28 @@ void main() {
     });
   }
 
+  testWidgets('鼠标不能横拖列表露出或执行命令；控制器展开后仍能用鼠标点击', (tester) async {
+    final controller = CupertinoSwipeActionsController();
+    await tester.pumpWidget(host(row(controller: controller, full: true)));
+    await tester.pumpAndSettle();
+    final mail = find.byType(CupertinoListTile);
+    final before = tester.getTopLeft(mail);
+    await tester.drag(mail, const .new(-265, 0), kind: .mouse);
+    await tester.pumpAndSettle();
+    expect(sides, isEmpty);
+    expect(calls, isEmpty);
+    expect(tester.getTopLeft(mail), before);
+    controller.open(.trailing);
+    await tester.pumpAndSettle();
+    final start = tester.getCenter(label('Delete'));
+    await tester.dragFrom(start, tester.getCenter(label('Flag')) - start, kind: .mouse);
+    await tester.pumpAndSettle();
+    expect(calls, isEmpty);
+    await tester.tap(label('Flag'), kind: .mouse);
+    await tester.pumpAndSettle();
+    expect(calls, ['flag']);
+  });
+
   testWidgets('默认全滑也只展开；点正文先收起，点击行外和控制器都能关闭', (tester) async {
     final control = CupertinoSwipeActionsController();
     expect(control.open(.leading), isFalse);
@@ -197,6 +219,9 @@ void main() {
     expect(key.currentState!.offset, greaterThan(0));
     key.currentState!.jumpTo(0);
     await tester.pumpAndSettle();
+    await tester.dragFrom(const .new(6, 112), const .new(515, 0), kind: .mouse);
+    await tester.pumpAndSettle();
+    expect(nav.currentState!.canPop(), isTrue);
     await tester.dragFrom(const .new(6, 20), const .new(515, 0));
     await tester.pumpAndSettle();
     expect(sides, isEmpty);

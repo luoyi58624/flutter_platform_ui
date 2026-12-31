@@ -12,7 +12,7 @@ import 'package:flutter/services.dart' show HapticFeedback, HardwareKeyboard;
 import '../../../flutter_widgets.dart';
 import '../component/index.dart';
 import '../div/index.dart' show Div;
-import '../../events/event.dart' show Event;
+import '../../events/event.dart' show Event, EventConfig;
 import '../div/event/engin.dart' show DragEventDetails, EventEngin, EventInput, PointerEventDetails, KeyEventDetails;
 import 'nested/chain.dart' show NestedScrollParent, NestedScrollChain, NestedScrollNode;
 import 'nested/scroll.dart' show nestedScrollNodeOf;

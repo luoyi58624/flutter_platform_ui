@@ -20,7 +20,7 @@ abstract class NestedScrollParent {
   /// 参与协商的轴；null 表示两轴都参与。
   Axis? get nestedScrollAxis => null;
 
-  /// 接收本次拖动的滚动视图开始触摸滚动会话。
+  /// 接收本次拖动的滚动视图开始滚动会话。
   void onNestedScrollStart(Axis axis, ScrollDeltaSource source) {}
 
   /// 会话开始时给出驱动本次拖动的滚动位置，默认转给 [onNestedScrollStart]。
@@ -33,7 +33,7 @@ abstract class NestedScrollParent {
 
   /// 正文滚动前先分配位移，返回本层消费量，0 表示不消费。
   ///
-  /// touchDrag / fling 以手势方向计（正值为下拉或展开），pointerScroll 以
+  /// touchDrag / pointerDrag / fling 以手势方向计（正值为下拉或展开），pointerScroll 以
   /// 滚动偏移计（正值为内容前进）。
   double onNestedPreScroll(double delta, ScrollDeltaSource source) => 0.0;
 
@@ -52,7 +52,7 @@ abstract class NestedScrollParent {
   /// 手势被取消时提前结清已拉出的状态，不能将取消误判为正常松手。
   void onNestedScrollCancel() {}
 
-  /// 触摸滚动会话结束(dragEnd / dragCancel)。
+  /// 拖动会话结束（dragEnd / dragCancel）。
   void onNestedScrollEnd() {}
 }
 

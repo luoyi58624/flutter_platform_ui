@@ -41,56 +41,51 @@ class _TabsExampleState extends State<TabsExample> {
 
   @override
   Widget build(BuildContext context) {
-    final scroll = ScrollConfiguration.of(context);
     return Column(
       mainAxisSize: .min,
       crossAxisAlignment: .stretch,
       spacing: 24,
       children: [
         MyCard(
-          title: '声音电台 · 点标题或左右滑动换台',
-          child: ScrollConfiguration(
-            // 桌面上也可以用鼠标拖动标题和正文。
-            behavior: scroll.copyWith(dragDevices: {...scroll.dragDevices, .mouse}),
-            child: Column(
-              crossAxisAlignment: .stretch,
-              spacing: 12,
-              children: [
-                AndroidTabs<String>(
-                  controller: _pages,
-                  equalWidth: false,
-                  centerActive: _center,
-                  showArrows: _arrows,
-                  tabs: [for (final station in _stations) .new(value: station.$1, label: station.$1)],
-                ),
-                SizedBox(
-                  height: 100 + MediaQuery.textScalerOf(context).scale(28),
-                  child: PageView.builder(controller: _pages, itemCount: _stations.length, itemBuilder: _station),
-                ),
-                Wrap(
-                  alignment: .spaceBetween,
-                  spacing: 16,
-                  children: [
-                    Row(
-                      mainAxisSize: .min,
-                      spacing: 8,
-                      children: [
-                        const Text('激活项居中'),
-                        AndroidSwitch(value: _center, onChanged: (v) => setState(() => _center = v)),
-                      ],
-                    ),
-                    Row(
-                      mainAxisSize: .min,
-                      spacing: 8,
-                      children: [
-                        const Text('滚动箭头'),
-                        AndroidSwitch(value: _arrows, onChanged: (v) => setState(() => _arrows = v)),
-                      ],
-                    ),
-                  ],
-                ),
-              ],
-            ),
+          title: '声音电台 · 点击标题或用手指左右滑动换台',
+          child: Column(
+            crossAxisAlignment: .stretch,
+            spacing: 12,
+            children: [
+              AndroidTabs<String>(
+                controller: _pages,
+                equalWidth: false,
+                centerActive: _center,
+                showArrows: _arrows,
+                tabs: [for (final station in _stations) .new(value: station.$1, label: station.$1)],
+              ),
+              SizedBox(
+                height: 100 + MediaQuery.textScalerOf(context).scale(28),
+                child: PageView.builder(controller: _pages, itemCount: _stations.length, itemBuilder: _station),
+              ),
+              Wrap(
+                alignment: .spaceBetween,
+                spacing: 16,
+                children: [
+                  Row(
+                    mainAxisSize: .min,
+                    spacing: 8,
+                    children: [
+                      const Text('激活项居中'),
+                      AndroidSwitch(value: _center, onChanged: (v) => setState(() => _center = v)),
+                    ],
+                  ),
+                  Row(
+                    mainAxisSize: .min,
+                    spacing: 8,
+                    children: [
+                      const Text('滚动箭头'),
+                      AndroidSwitch(value: _arrows, onChanged: (v) => setState(() => _arrows = v)),
+                    ],
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
         _draft(),

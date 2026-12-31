@@ -71,6 +71,7 @@ class CupertinoSegmentedControl<T extends Object> extends StatelessWidget {
       child: GlassSelection(
         skin: skin,
         followFinger: followFinger,
+        allowMouseDrag: true,
         child: ButtonGroup<T>.single(
           items: items,
           value: value,

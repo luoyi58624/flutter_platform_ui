@@ -120,6 +120,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(first.isClosed, isTrue);
     final origin = tester.getCenter(label('Second'));
+    await tester.dragFrom(origin, const .new(0, -70), kind: .mouse);
+    await tester.pumpAndSettle();
+    expect(next.isClosed, isFalse);
+    expect(tester.getCenter(label('Second')), origin);
     final finger = await tester.startGesture(origin);
     await finger.moveBy(const .new(0, -32));
     await tester.pump();
