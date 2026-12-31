@@ -5,6 +5,7 @@ import 'package:core_widgets/style.dart';
 import '../components/basic/button/index.dart' show IosButtonState;
 import '../components/basic/icon_button/index.dart' show IosIconButtonState;
 import '../components/form/text_selection/index.dart';
+import 'theme.dart' show IosColors;
 
 export 'app.dart' show IosApp, IosScrollBehavior;
 export 'theme.dart' show IosColors, IosDynamicColor, IosTextThemeData, IosTheme, IosThemeData;
@@ -54,38 +55,51 @@ class IosComponents extends Components {
       .ios18 => _ios18,
       .ios26 => _ios26,
     };
-    return super.style.merge(
-      Style(
-        vars: {
-          IosVersion: version,
-          Tokens.bgColor: const Color(0xffffffff),
-          Tokens.cardColor: const Color(0xfff2f2f7),
-          Tokens.textColor: const Color(0xff000000),
-          Tokens.iconColor: const Color(0xff000000),
-          ThemeType.primary: palette.primary,
+    return .new(
+      vars: {
+        IosVersion: version,
+        ThemeType.primary: palette.primary,
+        ThemeType.secondary: IosColors.systemGrey.color,
+        ThemeType.success: IosColors.systemGreen.color,
+        ThemeType.info: IosColors.systemBlue.color,
+        ThemeType.warning: IosColors.systemOrange.color,
+        ThemeType.error: IosColors.systemRed.color,
+        Tokens.white: const Color(0xffffffff),
+        Tokens.black: const Color(0xff000000),
+        Tokens.bgColor: IosColors.systemBackground.color,
+        Tokens.cardColor: IosColors.secondarySystemBackground.color,
+        Tokens.textColor: IosColors.label.color,
+        Tokens.iconColor: IosColors.label.color,
+        Tokens.dividerColor: IosColors.separator.color,
 
-          Tokens.button: ButtonThemeData(
-            minWidth: 44,
-            minHeight: 44,
-            blockMinHeight: 50,
-            rounded: palette.buttonRadius,
-            fontSize: 17,
-            fontWeight: version == .ios26 ? .w500 : .w400,
-            iconSize: 20,
-            bgColor: const .new(0x00000000),
-            borderWidth: 0,
-          ),
-          Tokens.iconButton: const Style(width: 44, height: 44, iconSize: 22, borderRadius: .all(.circular(22))),
-        },
-        onDark: .new(
-          vars: {
-            Tokens.bgColor: const Color(0xff000000),
-            Tokens.cardColor: const Color(0xff1c1c1e),
-            Tokens.textColor: const Color(0xffffffff),
-            Tokens.iconColor: const Color(0xffffffff),
-            ThemeType.primary: palette.darkPrimary,
-          },
+        // 内边距由内容决定，纯图标不继承基础文字按钮的留白。
+        Tokens.button: ButtonThemeData(
+          minWidth: 44,
+          minHeight: 44,
+          blockMinHeight: 50,
+          rounded: palette.buttonRadius,
+          fontSize: 17,
+          fontWeight: version == .ios26 ? .w500 : .w400,
+          iconSize: 20,
+          bgColor: const .new(0x00000000),
+          borderWidth: 0,
         ),
+        Tokens.iconButton: const Style(width: 44, height: 44, iconSize: 22, borderRadius: .all(.circular(22))),
+      },
+      onDark: .new(
+        vars: {
+          ThemeType.primary: palette.darkPrimary,
+          ThemeType.secondary: IosColors.systemGrey.darkColor,
+          ThemeType.success: IosColors.systemGreen.darkColor,
+          ThemeType.info: IosColors.systemBlue.darkColor,
+          ThemeType.warning: IosColors.systemOrange.darkColor,
+          ThemeType.error: IosColors.systemRed.darkColor,
+          Tokens.bgColor: IosColors.systemBackground.darkColor,
+          Tokens.cardColor: IosColors.secondarySystemBackground.darkColor,
+          Tokens.textColor: IosColors.label.darkColor,
+          Tokens.iconColor: IosColors.label.darkColor,
+          Tokens.dividerColor: IosColors.separator.darkColor,
+        },
       ),
     );
   }

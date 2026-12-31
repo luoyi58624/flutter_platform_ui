@@ -154,29 +154,46 @@ class WinComponents extends Components {
       : const DesktopScrollbar(radius: 0, crossAxisMargin: 1, thickness: 7, activeThickness: 10);
 
   @override
-  Style get style => super.style.merge(win7 ? _win7 : _win10);
+  Style get style => win7 ? _win7 : _win10;
 
-  Style _palette({required double font, required Color primary, Style? selection}) => Style(
+  Style _palette({required double font, required Color primary, Style? selection}) => .new(
     fontSize: font,
     onSelection: selection,
     vars: {
       #win7: win7,
       #accentTitleBar: accentTitleBar,
       CaretStyle: ?caretStyle,
+      ThemeType.primary: accent ?? primary,
+      ThemeType.secondary: const Color(0xff767676),
+      ThemeType.success: const Color(0xff0f7b0f),
+      ThemeType.info: accent ?? primary,
+      ThemeType.warning: const Color(0xff935700),
+      ThemeType.error: const Color(0xffc42b1c),
+      Tokens.white: const Color(0xffffffff),
+      Tokens.black: const Color(0xff000000),
       Tokens.bgColor: const Color(0xfff0f0f0),
       Tokens.cardColor: const Color(0xffffffff),
       Tokens.textColor: const Color(0xff161616),
-      ThemeType.primary: accent ?? primary,
+      Tokens.iconColor: const Color(0xff242424),
+      Tokens.dividerColor: const Color(0x18000000),
 
+      // 最小尺寸跟随局部 WinFluent 密度，不继承基础按钮的尺寸。
       Tokens.button: const ButtonThemeData(iconSize: 14, padding: .symmetric(horizontal: 12, vertical: 3)),
       Tokens.iconButton: const Style(iconSize: 16),
     },
-    onDark: Style(
+    onDark: .new(
       vars: {
+        ThemeType.primary: accent ?? const Color(0xff60cdff),
+        ThemeType.secondary: const Color(0xff999999),
+        ThemeType.success: const Color(0xff6ccb5f),
+        ThemeType.info: accent ?? const Color(0xff60cdff),
+        ThemeType.warning: const Color(0xfffce100),
+        ThemeType.error: const Color(0xffff99a4),
         Tokens.bgColor: const Color(0xff202020),
         Tokens.cardColor: const Color(0xff2b2b2b),
         Tokens.textColor: const Color(0xfff5f5f5),
-        ThemeType.primary: accent ?? const Color(0xff60cdff),
+        Tokens.iconColor: const Color(0xfff1f2f3),
+        Tokens.dividerColor: const Color(0x24ffffff),
       },
     ),
   );

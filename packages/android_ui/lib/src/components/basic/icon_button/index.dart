@@ -49,8 +49,6 @@ class AndroidIconButtonState extends IconButtonState {
       _busy = null;
     }
     return Style(
-      cursor: SystemMouseCursors.click,
-      clipBehavior: .none,
       color: color,
       iconColor: color,
       vars: color == null ? null : {Tokens.currentColor: color},

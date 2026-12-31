@@ -1,145 +1,146 @@
 part of 'index.dart';
 
 // Material 3 基准紫色方案。公共键同时供基础组件和 Android 组件使用。
-final _m3Style = const Components().style.merge(
-  Style(
-    vars: {
-      // 主题变量
-      AndroidVersion: AndroidVersion.m3,
-      ThemeType.primary: Color(0xff6750a4),
-      ThemeType.secondary: Color(0xff625b71),
-      ThemeType.success: Color(0xff226a4b),
-      ThemeType.info: Color(0xff285ea7),
-      ThemeType.warning: Color(0xff895000),
-      ThemeType.error: Color(0xffb3261e),
-      Tokens.bgColor: Color(0xfffef7ff),
-      Tokens.textColor: Color(0xff1d1b20),
-      Tokens.iconColor: Color(0xff49454f),
-      Tokens.cardColor: Color(0xfff7f2fa),
-      Tokens.dividerColor: Color(0xffcac4d0),
+final _m3Style = Style(
+  vars: {
+    // 主题变量
+    AndroidVersion: AndroidVersion.m3,
+    ThemeType.primary: Color(0xff6750a4),
+    ThemeType.secondary: Color(0xff625b71),
+    ThemeType.success: Color(0xff226a4b),
+    ThemeType.info: Color(0xff285ea7),
+    ThemeType.warning: Color(0xff895000),
+    ThemeType.error: Color(0xffb3261e),
+    Tokens.white: Color(0xffffffff),
+    Tokens.black: Color(0xff000000),
+    Tokens.bgColor: Color(0xfffef7ff),
+    Tokens.textColor: Color(0xff1d1b20),
+    Tokens.iconColor: Color(0xff49454f),
+    Tokens.cardColor: Color(0xfff7f2fa),
+    Tokens.dividerColor: Color(0xffcac4d0),
 
-      // 基础组件
-      Tokens.button: const ButtonThemeData(
-        minWidth: 64,
-        minHeight: 40,
-        blockMinHeight: 48,
-        rounded: 20,
+    // 基础组件
+    Tokens.button: const ButtonThemeData(
+      minWidth: 64,
+      minHeight: 40,
+      blockMinHeight: 48,
+      rounded: 20,
+      fontWeight: .w500,
+      fontSize: 14,
+      iconSize: 18,
+      bgColor: .new(0xfff7f2fa),
+      borderWidth: 1,
+      borderColor: .new(0xff79747e),
+    ),
+    Tokens.iconButton: const Style(cursor: SystemMouseCursors.click, clipBehavior: .none),
+
+    // 表单
+    Tokens.input: const InputThemeData(filled: true),
+    Tokens.checkbox: _choice,
+    Tokens.radio: _choice,
+    Tokens.switchControl: const SwitchThemeData(style: _choice),
+    Tokens.slider: SliderThemeData(
+      builder: AndroidSliderStyle.build,
+      thumbSize: .new(4, 44),
+      height: 48,
+      trackHeight: 16,
+      settleDuration: .new(milliseconds: 120),
+      settleCurve: Curves.easeOut,
+    ),
+    Tokens.picker: const PickerThemeData(
+      labelStyle: .new(fontSize: 12, lineHeight: 16 / 12),
+      itemStyle: .new(padding: .symmetric(horizontal: 8), fontSize: 16, lineHeight: 1.5),
+    ),
+
+    // 导航与容器
+    Tokens.appBar: const AppBarThemeData(
+      style: .new(height: 64, fontSize: 22, lineHeight: 28 / 22, fontWeight: .w400),
+      centerTitle: false,
+      statusBarShadow: false,
+      elevation: 0,
+      scrolledUnderElevation: 3,
+    ),
+    Tokens.bottomTabBar: const Style(height: 80, bgColor: .new(0xfff3edf7)),
+    Tokens.groupBox: const GroupBoxThemeData(
+      titleStyle: .new(
+        padding: .fromLTRB(16, 16, 16, 8),
+        fontSize: 14,
+        lineHeight: 20 / 14,
         fontWeight: .w500,
-        fontSize: 14,
-        iconSize: 18,
-        bgColor: .new(0xfff7f2fa),
-        borderWidth: 1,
-        borderColor: .new(0xff79747e),
+        letterSpacing: .1,
       ),
+    ),
 
-      // 表单
-      Tokens.input: const InputThemeData(filled: true),
-      Tokens.checkbox: _choice,
-      Tokens.radio: _choice,
-      Tokens.switchControl: const SwitchThemeData(style: _choice),
-      Tokens.slider: SliderThemeData(
-        builder: AndroidSliderStyle.build,
-        thumbSize: .new(4, 44),
-        height: 48,
-        trackHeight: 16,
-        settleDuration: .new(milliseconds: 120),
-        settleCurve: Curves.easeOut,
-      ),
-      Tokens.picker: const PickerThemeData(
-        labelStyle: .new(fontSize: 12, lineHeight: 16 / 12),
-        itemStyle: .new(padding: .symmetric(horizontal: 8), fontSize: 16, lineHeight: 1.5),
-      ),
-
-      // 导航与容器
-      Tokens.appBar: const AppBarThemeData(
-        style: .new(height: 64, fontSize: 22, lineHeight: 28 / 22, fontWeight: .w400),
-        centerTitle: false,
-        statusBarShadow: false,
-        elevation: 0,
-        scrolledUnderElevation: 3,
-      ),
-      Tokens.bottomTabBar: const Style(height: 80, bgColor: .new(0xfff3edf7)),
-      Tokens.groupBox: const GroupBoxThemeData(
-        titleStyle: .new(
-          padding: .fromLTRB(16, 16, 16, 8),
-          fontSize: 14,
-          lineHeight: 20 / 14,
-          fontWeight: .w500,
-          letterSpacing: .1,
-        ),
-      ),
-
-      // 弹窗与提示
-      Tokens.dialog: const Style(
-        width: '100%',
-        maxWidth: 560,
-        bgColor: .new(0xffece6f0),
-        borderRadius: .all(.circular(28)),
-        clipBehavior: .antiAlias,
-        boxShadow: AndroidShadow.popup,
-      ),
-      Tokens.message: const Style(
-        width: '100%',
-        maxWidth: 560,
-        minHeight: 48,
-        fontSize: 14,
-        lineHeight: 20 / 14,
-        letterSpacing: .25,
+    // 弹窗与提示
+    Tokens.dialog: const Style(
+      width: '100%',
+      maxWidth: 560,
+      bgColor: .new(0xffece6f0),
+      borderRadius: .all(.circular(28)),
+      clipBehavior: .antiAlias,
+      boxShadow: AndroidShadow.popup,
+    ),
+    Tokens.message: const Style(
+      width: '100%',
+      maxWidth: 560,
+      minHeight: 48,
+      fontSize: 14,
+      lineHeight: 20 / 14,
+      letterSpacing: .25,
+      borderRadius: .all(.circular(4)),
+      boxShadow: AndroidShadow.popup,
+    ),
+    Tokens.toast: const Style(
+      margin: .only(bottom: 24),
+      padding: .symmetric(horizontal: 16, vertical: 12),
+      maxWidth: 560,
+      widthFactor: 1,
+      heightFactor: 1,
+      borderRadius: .all(.circular(22)),
+      fontSize: 14,
+      lineHeight: 20 / 14,
+      bgColor: .new(0xff322f35),
+      color: .new(0xfff5eff7),
+      iconColor: .new(0xfff5eff7),
+    ),
+    Tokens.tooltip: const TooltipThemeData(
+      arrow: false,
+      style: .new(
+        minWidth: 40,
+        maxWidth: 200,
+        minHeight: 24,
         borderRadius: .all(.circular(4)),
-        boxShadow: AndroidShadow.popup,
-      ),
-      Tokens.toast: const Style(
-        margin: .only(bottom: 24),
-        padding: .symmetric(horizontal: 16, vertical: 12),
-        maxWidth: 560,
-        widthFactor: 1,
-        heightFactor: 1,
-        borderRadius: .all(.circular(22)),
-        fontSize: 14,
-        lineHeight: 20 / 14,
+        fontSize: 12,
+        lineHeight: 16 / 12,
+        letterSpacing: .4,
+        padding: .symmetric(horizontal: 8, vertical: 4),
         bgColor: .new(0xff322f35),
         color: .new(0xfff5eff7),
-        iconColor: .new(0xfff5eff7),
       ),
+    ),
+  },
+  onDark: .new(
+    vars: {
+      ThemeType.primary: Color(0xffd0bcff),
+      ThemeType.secondary: Color(0xffccc2dc),
+      ThemeType.success: Color(0xff8dd6ac),
+      ThemeType.info: Color(0xffa9c7ff),
+      ThemeType.warning: Color(0xffffb870),
+      ThemeType.error: Color(0xfff2b8b5),
+      Tokens.bgColor: Color(0xff141218),
+      Tokens.textColor: Color(0xffe6e0e9),
+      Tokens.iconColor: Color(0xffcac4d0),
+      Tokens.cardColor: Color(0xff1d1b20),
+      Tokens.dividerColor: Color(0xff49454f),
+
+      Tokens.button: const ButtonThemeData(bgColor: .new(0xff1d1b20), borderColor: .new(0xff938f99)),
+      Tokens.bottomTabBar: const Style(bgColor: .new(0xff211f26)),
+      Tokens.dialog: const Style(bgColor: .new(0xff2b2930)),
+      Tokens.toast: const Style(bgColor: .new(0xffe6e0e9), color: .new(0xff322f35), iconColor: .new(0xff322f35)),
       Tokens.tooltip: const TooltipThemeData(
-        arrow: false,
-        style: .new(
-          minWidth: 40,
-          maxWidth: 200,
-          minHeight: 24,
-          borderRadius: .all(.circular(4)),
-          fontSize: 12,
-          lineHeight: 16 / 12,
-          letterSpacing: .4,
-          padding: .symmetric(horizontal: 8, vertical: 4),
-          bgColor: .new(0xff322f35),
-          color: .new(0xfff5eff7),
-        ),
+        style: .new(bgColor: .new(0xffe6e0e9), color: .new(0xff322f35)),
       ),
     },
-    onDark: Style(
-      vars: {
-        ThemeType.primary: Color(0xffd0bcff),
-        ThemeType.secondary: Color(0xffccc2dc),
-        ThemeType.success: Color(0xff8dd6ac),
-        ThemeType.info: Color(0xffa9c7ff),
-        ThemeType.warning: Color(0xffffb870),
-        ThemeType.error: Color(0xfff2b8b5),
-        Tokens.bgColor: Color(0xff141218),
-        Tokens.textColor: Color(0xffe6e0e9),
-        Tokens.iconColor: Color(0xffcac4d0),
-        Tokens.cardColor: Color(0xff1d1b20),
-        Tokens.dividerColor: Color(0xff49454f),
-
-        Tokens.button: const ButtonThemeData(bgColor: .new(0xff1d1b20), borderColor: .new(0xff938f99)),
-        Tokens.bottomTabBar: const Style(bgColor: .new(0xff211f26)),
-        Tokens.dialog: const Style(bgColor: .new(0xff2b2930)),
-        Tokens.toast: const Style(bgColor: .new(0xffe6e0e9), color: .new(0xff322f35), iconColor: .new(0xff322f35)),
-        Tokens.tooltip: const TooltipThemeData(
-          style: .new(bgColor: .new(0xffe6e0e9), color: .new(0xff322f35)),
-        ),
-      },
-    ),
   ),
 );
 
