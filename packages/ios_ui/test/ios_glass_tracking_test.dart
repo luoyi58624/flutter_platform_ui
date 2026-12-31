@@ -4,8 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ios_ui/ios_ui.dart';
 
 void main() {
-  Widget host(Widget child, {TextDirection direction = .ltr}) => MediaQuery(
-    data: const .new(),
+  Widget host(Widget child, {TextDirection direction = .ltr, bool reduce = false}) => MediaQuery(
+    data: .new(disableAnimations: reduce),
     child: Directionality(
       textDirection: direction,
       child: ComponentProvider(
@@ -17,6 +17,166 @@ void main() {
 
   Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
   final glass = find.byWidgetPredicate((w) => w is Div && w.style?.gradient != null && w.style?.backdropFilter != null);
+
+  testWidgets('底栏直接按下另一项，轻微指尖抖动不中断起跳，落下回弹时仍未提交', (tester) async {
+    final calls = <int>[];
+    await tester.pumpWidget(
+      host(
+        CupertinoTabBar(
+          items: const [
+            .new(icon: null, label: 'Explore'),
+            .new(icon: null, label: 'Map'),
+            .new(icon: null, label: 'Saved'),
+          ],
+          onTap: calls.add,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final start = tester.getCenter(label('Explore'));
+    final end = tester.getCenter(label('Saved'));
+    final press = await tester.startGesture(end);
+    await press.moveBy(const .new(-1, 1));
+    await tester.pump();
+    await tester.pump(const .new(milliseconds: 24));
+    final early = tester.getCenter(glass);
+    expect(early.dx, inExclusiveRange(start.dx, (start.dx + end.dx) / 2));
+    expect(early.dy, lessThan(start.dy - 1));
+    await press.moveBy(const .new(1, -1));
+    await tester.pump(const .new(milliseconds: 40));
+    expect(tester.getCenter(glass).dx, inExclusiveRange(early.dx, end.dx));
+    await tester.pump(const .new(milliseconds: 100));
+    expect(tester.getCenter(glass).dx, inExclusiveRange(end.dx, end.dx + 6));
+    await tester.pumpAndSettle();
+    expect(tester.getCenter(glass).dx, closeTo(end.dx, .1));
+    expect(tester.getCenter(glass).dy, closeTo(end.dy, .1));
+    expect(calls, isEmpty);
+    await press.up();
+    await tester.pumpAndSettle();
+    expect(calls, [2]);
+    expect(glass, findsNothing);
+  });
+
+  testWidgets('一帧内轻点页签，松手切页但玻璃继续从原标签跳向新标签', (tester) async {
+    final calls = <int?>[];
+    await tester.pumpWidget(
+      host(
+        CupertinoTabs<int>(
+          value: 1,
+          onChanged: calls.add,
+          tabs: const [
+            .new(value: 0, label: 'A'),
+            .new(value: 1, label: 'B'),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final a = tester.getCenter(label('A'));
+    final b = tester.getCenter(label('B'));
+    await tester.tapAt(a);
+    await tester.pump();
+    await tester.pump(const .new(milliseconds: 48));
+    expect(calls, [0]);
+    expect(tester.getCenter(glass).dx, inExclusiveRange(a.dx, b.dx));
+    expect(tester.getCenter(glass).dy, lessThan(a.dy - 1));
+    // 落地前反向再按，从上一帧继续，不闪回任一端点。
+    final midway = tester.getCenter(glass);
+    final back = await tester.startGesture(b);
+    await tester.pump();
+    expect((tester.getCenter(glass) - midway).distance, lessThan(3));
+    await tester.pump(const .new(milliseconds: 36));
+    expect(tester.getCenter(glass).dx, inExclusiveRange(midway.dx, b.dx));
+    await back.cancel();
+    await tester.pumpAndSettle();
+    expect(glass, findsNothing);
+    expect(calls, [0]);
+    expect(tester.widget<Div>(label('A')).selected, isTrue);
+  });
+
+  testWidgets('起跳途中改为拖动，逐渐追上触点，接管后反向也不重播动画', (tester) async {
+    await tester.pumpWidget(
+      host(
+        const CupertinoSegmentedControl<int>(
+          value: 0,
+          items: [
+            .new(value: 0, child: 'One'),
+            .new(value: 1, child: 'Two'),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final end = tester.getCenter(label('Two'));
+    final press = await tester.startGesture(end);
+    await tester.pump();
+    await tester.pump(const .new(milliseconds: 16));
+    final early = tester.getCenter(glass);
+    await press.moveBy(const .new(-8, 0));
+    await tester.pump(const .new(milliseconds: 8));
+    expect(tester.getCenter(glass).dx, inExclusiveRange(early.dx, end.dx - 8));
+    for (final dx in [-25.0, -16.0, -3.0]) {
+      await press.moveTo(end.translate(dx, 0));
+      await tester.pump(const .new(milliseconds: 8));
+      expect(tester.getCenter(glass).dx, closeTo(end.dx + dx, .1));
+      expect(tester.getCenter(glass).dy, closeTo(end.dy, .1));
+    }
+    await press.cancel();
+    await tester.pumpAndSettle();
+    expect(tester.widget<Div>(label('One')).selected, isTrue);
+  });
+
+  testWidgets('工具栏从本组唯一激活项起跳，取消不执行，减少动态效果时直接定位', (tester) async {
+    final calls = <String>[];
+    final warm = ValueNotifier(true);
+    addTearDown(warm.dispose);
+    final bar = ValueListenableBuilder(
+      valueListenable: warm,
+      builder: (_, value, _) => CupertinoToolbar(
+        items: [
+          .new(label: 'Warm', selected: value, onPressed: () => calls.add('Warm')),
+          .new(
+            label: 'Cool',
+            selected: !value,
+            onPressed: () {
+              calls.add('Cool');
+              warm.value = false;
+            },
+          ),
+          const .spacer(),
+          .new(label: 'Flip', selected: true, onPressed: () => calls.add('Flip')),
+        ],
+      ),
+    );
+    for (final reduce in [true, false]) {
+      await tester.pumpWidget(host(bar, reduce: reduce));
+      await tester.pumpAndSettle();
+      final start = tester.getCenter(label('Warm'));
+      final end = tester.getCenter(label('Cool'));
+      final press = await tester.startGesture(end);
+      await tester.pump();
+      await tester.pump(const .new(milliseconds: 40));
+      final center = tester.getCenter(glass);
+      if (reduce) {
+        expect(center.dx, closeTo(end.dx, .1));
+        expect(center.dy, closeTo(end.dy, .1));
+      } else {
+        expect(center.dx, inExclusiveRange(start.dx, end.dx));
+        expect(center.dy, lessThan(start.dy - 1));
+      }
+      await press.cancel();
+      await tester.pumpAndSettle();
+      expect(glass, findsNothing);
+      expect(calls, isEmpty);
+    }
+    await tester.tapAt(tester.getCenter(label('Cool')));
+    await tester.pump();
+    await tester.pump(const .new(milliseconds: 48));
+    expect(glass, findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(glass, findsNothing);
+    expect(calls, ['Cool']);
+  });
 
   testWidgets('偏心起手每帧移动 3 像素，跨分段不能停住再跳，反向也应当帧跟手', (tester) async {
     await tester.pumpWidget(

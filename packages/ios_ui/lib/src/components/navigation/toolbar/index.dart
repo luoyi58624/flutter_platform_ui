@@ -233,6 +233,7 @@ class _ToolbarState extends State<CupertinoToolbar> {
         ),
       ),
       requireDirectHit: more || item.isDestructiveAction,
+      pressOrigin: item.selected,
     );
   }
 }

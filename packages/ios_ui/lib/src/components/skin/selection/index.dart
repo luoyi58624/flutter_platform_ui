@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
+import 'package:flutter/gestures.dart' show kTouchSlop;
 
 import '../glass.dart';
 import '../index.dart';
@@ -55,8 +56,10 @@ class GlassSelection extends StatefulWidget {
   /// 触摸预览时允许宿主把强调色交给按住的标签，不改动页面选中状态。
   final ValueChanged<bool>? onHoldChanged;
 
-  /// 保留基础项的语义、焦点、禁用和激活逻辑；不在滑动预览时改写选中值。
-  static Widget item(Div row, {bool requireDirectHit = false}) => _Cell(row, requireDirectHit);
+  /// 保留基础项的语义、焦点、禁用和激活逻辑。工具栏用 [pressOrigin] 标记只在起跳时
+  /// 使用的激活项，不为独立的开关命令额外绘制常驻底板。
+  static Widget item(Div row, {bool requireDirectHit = false, bool pressOrigin = false}) =>
+      _Cell(row, requireDirectHit, pressOrigin);
 
   @override
   State<GlassSelection> createState() => _SelectionState();
@@ -64,10 +67,11 @@ class GlassSelection extends StatefulWidget {
 
 /// 记录实际布局而非按总宽估算，兼容非等宽选项、RTL、文字缩放与重排。
 class _Cell extends StatefulWidget {
-  const _Cell(this.row, this.requireDirectHit);
+  const _Cell(this.row, this.requireDirectHit, this.pressOrigin);
 
   final Div row;
   final bool requireDirectHit;
+  final bool pressOrigin;
 
   @override
   State<_Cell> createState() => _CellState();
@@ -94,7 +98,7 @@ class _CellState extends State<_Cell> {
 }
 
 typedef _Indicator = ({Rect rect, Style style});
-typedef _Plate = ({Rect rect, bool pressed, bool dragging, Alignment light});
+typedef _Plate = ({Rect rect, bool pressed, bool dragging, Alignment light, _Jump? jump});
 
 class _SelectionState extends State<GlassSelection> with GlassSurface {
   final _cells = <_CellState>{};
@@ -107,6 +111,13 @@ class _SelectionState extends State<GlassSelection> with GlassSurface {
   bool _following = false;
   bool _dragging = false;
   bool _queued = false;
+  bool _reduce = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduce = MediaQuery.maybeDisableAnimationsOf(context) == true;
+  }
 
   @override
   bool get needsLens => widget.skin.liquid;
@@ -148,15 +159,22 @@ class _SelectionState extends State<GlassSelection> with GlassSurface {
     final root = context.findRenderObject()! as RenderBox;
     _rail.clear();
     _selected = null;
+    Rect? origin;
+    var origins = 0;
     for (final cell in _cells) {
       final box = cell.context.findRenderObject()! as RenderBox;
       if (!box.hasSize || box.size.isEmpty) continue;
       final bounds = box.localToGlobal(.zero, ancestor: root) & box.size;
       if (cell.widget.row.selected) _selected = bounds;
+      if (cell.widget.pressOrigin) {
+        origin = bounds;
+        origins++;
+      }
       _rail.add((bounds: bounds, enabled: !cell.widget.row.disabled));
     }
     _rail.sort((a, b) => a.bounds.center.dx.compareTo(b.bounds.center.dx));
-    _update();
+    // 多个工具可同时激活，不凭挂载顺序猜测起点。
+    _update(origin: origins == 1 ? origin : null);
   }
 
   /// 只对整条轨道的两端施加阻尼。跨越选项时按中心插值尺寸，保持触点与透镜的初始偏移，
@@ -180,7 +198,7 @@ class _SelectionState extends State<GlassSelection> with GlassSurface {
   }
 
   /// 跟随模式允许指针离开整栏，但是否可以提交仍由 TouchActionScope 校验。
-  void _update() {
+  void _update({Rect? origin}) {
     final root = context.findRenderObject()! as RenderBox;
     final point = _finger == null ? null : root.globalToLocal(_finger!);
     final needsHit = !_following || _anchor == null;
@@ -193,23 +211,47 @@ class _SelectionState extends State<GlassSelection> with GlassSurface {
         }
       }
     }
+    final animated = widget.skin.liquid && !_reduce;
+    var jump = animated ? _plate.value?.jump : null;
     if (point == null || _rail.isEmpty || (needsHit && hit == null)) {
-      final selected = _selected;
+      // 快速轻点可能在起跳的第一帧就松手。只要命中项被选中就让同一段动画落完；
+      // 取消、外部拒绝切换或改选时则从当前画面吸附回真实选项。
+      if (jump?.to != (_selected ?? origin)) jump = null;
+      final selected = _selected ?? jump?.to;
       if (selected == null) _lastDrawn = null;
-      _plate.value = selected == null ? null : (rect: selected, pressed: false, dragging: false, light: .center);
+      _plate.value = selected == null
+          ? null
+          : (rect: selected, pressed: false, dragging: false, light: .center, jump: jump);
       return;
     }
+    if (_anchor == null) {
+      final from = _lastDrawn ?? _selected ?? origin;
+      jump = animated && from != null && from != hit ? (from: from, to: hit!, drag: 0) : null;
+    }
     final anchor = _anchor ??= point - hit!.center;
-    final rect = _follow(point - anchor);
+    final position = point - anchor;
+    final rect = _follow(position);
     _plate.value = (
       rect: rect,
       pressed: true,
       dragging: _dragging,
+      jump: jump?.follow(position),
       light: .new(
         ((point.dx - rect.center.dx) * 2 / rect.width).clamp(-1, 1),
         ((point.dy - rect.center.dy) * 2 / rect.height - .4).clamp(-1, 1),
       ),
     );
+  }
+
+  /// 清掉已经落地的轨迹，后续切换外观不会回放。没有常驻底板的工具组只保留前景强调色。
+  void _land(_Jump jump) {
+    final plate = _plate.value;
+    if (plate == null || plate.jump?.from != jump.from || plate.jump?.to != jump.to) return;
+    final hide = !plate.pressed && _selected == null;
+    _lastDrawn = hide ? null : plate.rect;
+    _plate.value = hide
+        ? null
+        : (rect: plate.rect, pressed: plate.pressed, dragging: plate.dragging, light: plate.light, jump: null);
   }
 
   @override
@@ -220,7 +262,7 @@ class _SelectionState extends State<GlassSelection> with GlassSurface {
 
   @override
   Widget build(BuildContext context) {
-    final reduce = MediaQuery.maybeDisableAnimationsOf(context) == true;
+    final reduce = _reduce;
     final contrast = MediaQuery.highContrastOf(context);
     final vars = Div.of(context);
     final rest = widget.tabs
@@ -246,15 +288,19 @@ class _SelectionState extends State<GlassSelection> with GlassSurface {
                     duration: reduce ? .zero : .new(milliseconds: plate.pressed ? 140 : 220),
                     curve: plate.pressed ? Curves.easeOutBack : Curves.easeOutCubic,
                     builder: (_, lift, _) {
-                      Widget paint(Rect rect) =>
-                          _indicator(plate, rect, rest, lift, dark: vars.isDark, reduce: reduce, contrast: contrast);
+                      Widget paint(Rect rect, double level) =>
+                          _indicator(plate, rect, rest, level, dark: vars.isDark, reduce: reduce, contrast: contrast);
+                      final jump = plate.jump;
+                      if (jump != null && widget.skin.liquid && !reduce) {
+                        return _pressJump(jump, target, lift, paint);
+                      }
                       // 真正拖动时直达最新位置。轻点其他项和松手吸附则从上一帧继续，不从旧选中项跳起。
-                      if (plate.dragging || reduce) return paint(target);
+                      if (plate.dragging || reduce) return paint(target, lift);
                       return TweenAnimationBuilder<Rect?>(
                         tween: RectTween(begin: _lastDrawn ?? target, end: target),
                         duration: .new(milliseconds: plate.pressed ? 140 : 310),
                         curve: plate.pressed ? Curves.easeOutCubic : Curves.easeOutBack,
-                        builder: (_, rect, _) => paint(rect!),
+                        builder: (_, rect, _) => paint(rect!, lift),
                       );
                     },
                   );
