@@ -25,7 +25,7 @@ DocsSelection(
 
 同一弹层里嵌套的 DocsSelection 并入最外层文档，选择统一由外层处理，拖选可以从内层拖出，也可以从外层拖入。内层仍处理快捷键：按下内层即由它持焦，Ctrl+A 只选中内层内容，Esc 和 Ctrl+C 作用于整个选区。内层 controller 只看自己的子树：`text` 是落在内层的部分，`selectAll` 只选内层，`clear` 清除整个选区。外层禁用、内层处在启用的选区岛里时，内层自成文档。
 
-在祖先 `Div.style` 或 `Material2Root.style` 中通过 `onSelection` 声明选区的 `bgColor` 和 `color`，正文和编辑器从祖先 `Div` 逐项继承，局部可只改其中一项。未配置时使用半透明蓝底，保留原文字颜色。普通文档文本使用直角色带；编辑器的圆角由内核可覆写的 `selectionRadius` getter 控制，不属于样式声明。
+在祖先 `Div.style` 或 `ComponentProvider.style` 中通过 `onSelection` 声明选区的 `bgColor` 和 `color`，正文和编辑器从祖先 `Div` 逐项继承，局部可只改其中一项。未配置时使用半透明蓝底，保留原文字颜色。普通文档文本使用直角色带；编辑器的圆角由内核可覆写的 `selectionRadius` getter 控制，不属于样式声明。
 
 文档选中的显式换行或段落边界与编辑器一样，在行末补一个当前字体空格宽的窄色块；空行同样可见。RTL 文本向左延伸，不铺满整行，也不改动文字布局或复制结果。
 
@@ -53,7 +53,7 @@ DocsSelection(
 
 ## 配置交互
 
-文档根直接接收手势参数。长按可以选词或选段，触摸与鼠标可以使用不同的滚动曲线。
+文档根直接接收手势参数。编辑器与文档选区共用鼠标起拖距离和滚动曲线。编辑器的边缘感应带和长按后激活滚动的位移按平台区分：桌面端均为 0（越界才滚动），移动端单行输入框均为 20 个逻辑像素，多行沿用下表的文档默认值。
 
 ```dart
 DocsSelection(
@@ -67,10 +67,10 @@ DocsSelection(
 
 | 参数 | 默认行为 |
 | --- | --- |
-| `dragThreshold`、`longPressDelay` | 鼠标移动 4 个逻辑像素后起拖。iOS 长按 500 ms，其他平台 400 ms |
-| `longPressSelection`、`longPressAutoScrollThreshold` | 按词选择。文档长按后移动 100 个逻辑像素才启用边缘滚动 |
+| `dragThreshold`、`longPressDelay` | 鼠标移动超过 4 个逻辑像素后起拖。iOS 长按 500 ms，其他平台 400 ms |
+| `longPressSelection`、`longPressAutoScrollThreshold` | 按词选择。长按后从按下点移动满 100 个逻辑像素才启用边缘滚动 |
 | `touchAutoScroll`、`mouseAutoScroll` | 纵向感应带为触摸 100、鼠标 20，横向均为 40。可用 `SelectionAutoScrollConfig` 自定义 |
-| `verticalAutoScrollBeltExtent`、`horizontalAutoScrollBeltExtent` | 单独覆盖某一轴的感应距离，设为 0 时指针越界才起滚。编辑器纵向默认 0 |
+| `verticalAutoScrollBeltExtent`、`horizontalAutoScrollBeltExtent` | 单独覆盖某一轴的感应距离，设为 0 时指针越界才起滚 |
 | `clearOnTapOutside`、`clearOnEsc` | 默认允许点按外部或按 Esc 清空 |
 | `showHandles`、`showToolbar`、`showMagnifier`、`contextMenuEnabled` | 允许相应反馈。Web 不挂载触摸浮层 |
 
@@ -115,7 +115,7 @@ final mirror = buildAndroidMagnifier(
 
 没有 Provider 时，`const Components()` 默认提供右键菜单、浮动工具栏、句柄和放大镜。`SelectionMenus.items(context, state)` 按宿主能力提供剪切、复制、粘贴和全选。右键菜单保留快捷键和禁用项，触屏工具栏只显示可执行的操作。
 
-在 `Components` 子类中覆写 `selectionStyle`，返回自定义样式。比如在阅读模式中仅保留标准菜单和工具栏：
+只改一份文档时，直接用 `DocsSelection(showHandles: false, showMagnifier: false, child: document)`。如果整个阅读应用只需要标准菜单和工具栏，可以在入口预设中覆写 `selectionStyle`：
 
 ```dart
 class ReadingStyle extends SelectionStyle {
@@ -134,14 +134,11 @@ class ReadingComponents extends Components {
   @override
   SelectionStyle get selectionStyle => const ReadingStyle();
 }
-
-final reader = ComponentProvider(
-  components: const ReadingComponents(),
-  child: document,
-);
 ```
 
-需要分享、打开链接和系统文本处理时，继承 `package:material2_ui/material2_ui.dart` 的 `M2SelectionStyle`。以下示例通过 `Material2Root(components: const AppComponents(), child: app)` 安装：
+在 `WidgetsApp.builder` 中用 `ComponentProvider(components: const ReadingComponents(), child: navigator!)` 安装一次。用品牌库时应继承该品牌的预设，而不是再包一层核心预设；`components` 不合并祖先配置。
+
+例如，使用 Material 2 的分享、打开链接和系统文本处理时，继承 `M2Components` 和 `M2SelectionStyle`，在应用入口安装 `const AppComponents()`：
 
 ```dart
 class AppComponents extends M2Components {

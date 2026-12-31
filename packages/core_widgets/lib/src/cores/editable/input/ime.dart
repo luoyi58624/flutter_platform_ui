@@ -427,7 +427,7 @@ final class _Ime with TextInputClient, DeltaTextInputClient implements AutofillC
     final start = _windowStart;
     final beyondWindow = _selectionBeyondWindow;
     final textUnchanged = edit == null && old.text == value.text;
-    var change = edit ?? _diff(old.text, value.text);
+    var change = edit ?? editableDiff(old.text, value.text);
     var documentStart = start + change.start;
     var documentEnd = start + change.end;
     var mappingBase = start;
@@ -523,20 +523,6 @@ final class _Ime with TextInputClient, DeltaTextInputClient implements AutofillC
     } else {
       _send(window.start, synced);
     }
-  }
-
-  static ({int start, int end, String text}) _diff(String from, String to) {
-    final limit = math.min(from.length, to.length);
-    var prefix = 0;
-    while (prefix < limit && from.codeUnitAt(prefix) == to.codeUnitAt(prefix)) {
-      prefix++;
-    }
-    var suffix = 0;
-    while (suffix < limit - prefix &&
-        from.codeUnitAt(from.length - 1 - suffix) == to.codeUnitAt(to.length - 1 - suffix)) {
-      suffix++;
-    }
-    return (start: prefix, end: from.length - suffix, text: to.substring(prefix, to.length - suffix));
   }
 
   @override

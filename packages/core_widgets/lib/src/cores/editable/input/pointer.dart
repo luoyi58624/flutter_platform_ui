@@ -32,13 +32,12 @@ extension _Pointer on EditableState {
     final desktop = defaultTargetPlatform.isDesktop;
     SelectionAutoScrollConfig curve(SelectionAutoScrollConfig value) =>
         value.withBeltExtents(vertical: verticalAutoScrollBeltExtent, horizontal: horizontalAutoScrollBeltExtent);
-    return SelectionSessionPolicy(
-      dragThreshold: 10,
+    return .new(
       tapCancelDistance: 10,
       longPressDelay: defaultTargetPlatform == TargetPlatform.iOS
           ? const Duration(milliseconds: 500)
           : touchLongPressDelay,
-      longPressAutoScrollThreshold: 0,
+      longPressAutoScrollThreshold: _autoScrollDistance ?? SelectionSessionPolicy.defaultLongPressAutoScrollThreshold,
       clearOnTapOutside: false,
       clearOnEsc: false,
       longPressHaptics: !desktop,
@@ -52,8 +51,8 @@ extension _Pointer on EditableState {
       placeCaretOutsideRangeOnMouseDown: desktop,
       touchCaretDrag: !kIsWeb && !desktop,
       precisePointerKinds: const {.mouse, .stylus, .invertedStylus},
-      touchAutoScroll: curve(SelectionAutoScrollConfig.touch),
-      mouseAutoScroll: curve(SelectionAutoScrollConfig.documentMouse),
+      touchAutoScroll: curve(.touch),
+      mouseAutoScroll: curve(.documentMouse),
     );
   }
 
@@ -66,6 +65,7 @@ extension _Pointer on EditableState {
       case SelectionActivation.caret:
         _takeSelectionOwnership();
         _requestKeyboard(requireCaret: true);
+        _scheduleReveal();
       case SelectionActivation.caretDrag:
       case SelectionActivation.range:
       case SelectionActivation.contextMenu:

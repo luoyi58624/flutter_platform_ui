@@ -86,6 +86,10 @@ extension ImeWindow on EditBuffer {
     return TextRange(start: start, end: end);
   }
 
+  /// 先跨过一个 UTF-16 单元，若落在字素内部再补到同侧边界。与输入法共用分块查询。
+  int adjacentCharacter(int offset, bool forward) =>
+      forward ? _graphemeAt(offset + 1).end : _graphemeAt(offset - 1).start;
+
   /// 在边界附近分块查询字素，不能为了截取小窗口先读取整条超长逻辑行。
   /// 普通文本只读取几百个字符；跨块的组合字素或 RI 串才继续寻找确定边界。
   ({int start, int end}) _graphemeAt(int offset) {

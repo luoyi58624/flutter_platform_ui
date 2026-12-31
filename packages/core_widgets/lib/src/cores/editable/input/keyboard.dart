@@ -79,11 +79,11 @@ extension _Keyboard on EditableState {
       case LogicalKeyboardKey.arrowLeft || LogicalKeyboardKey.arrowRight:
         final forward = key == LogicalKeyboardKey.arrowRight;
         if (plain) {
-          _move(_character, forward, extend: shift, step: true);
+          _move(_navigation.character, forward, extend: shift, step: true);
         } else if (byWord) {
-          _move(_word, forward, extend: shift);
+          _move(_navigation.word, forward, extend: shift);
         } else if (byLine) {
-          _move(_visualLine, forward, extend: shift);
+          _move(_navigation.visualLine, forward, extend: shift);
         } else {
           return false;
         }
@@ -92,18 +92,18 @@ extension _Keyboard on EditableState {
         if (plain) {
           _moveVertical(forward, extend: shift, rows: 1);
         } else if (byLine) {
-          _move(_document, forward, extend: shift);
+          _move(_navigation.document, forward, extend: shift);
         } else if (apple && byWord) {
-          _move(_paragraph, forward, extend: shift);
+          _move(_navigation.paragraph, forward, extend: shift);
         } else {
           return false;
         }
       case LogicalKeyboardKey.home || LogicalKeyboardKey.end:
         final forward = key == LogicalKeyboardKey.end;
         if (apple ? plain : command) {
-          _move(_document, forward, extend: shift);
+          _move(_navigation.document, forward, extend: shift);
         } else if (plain) {
-          _move(_visualLine, forward, extend: shift);
+          _move(_navigation.visualLine, forward, extend: shift);
         } else {
           return false;
         }
@@ -115,11 +115,11 @@ extension _Keyboard on EditableState {
         if (plain && shift && forward && !apple) {
           _clipboard(.cut);
         } else if (plain) {
-          _delete(forward, _character);
+          _delete(forward, _navigation.character);
         } else if (byWord) {
-          _delete(forward, _word);
+          _delete(forward, _navigation.word);
         } else if (byLine) {
-          _delete(forward, _visualLine);
+          _delete(forward, _navigation.visualLine);
         } else {
           return false;
         }
@@ -164,39 +164,25 @@ extension _Keyboard on EditableState {
   void _runSelector(String name) {
     switch (name) {
       case 'moveForward:' || 'moveRight:':
-        _move(_character, true, extend: false, step: true);
+        _move(_navigation.character, true, extend: false, step: true);
       case 'moveBackward:' || 'moveLeft:':
-        _move(_character, false, extend: false, step: true);
+        _move(_navigation.character, false, extend: false, step: true);
       case 'moveDown:':
         _moveVertical(true, extend: false, rows: 1);
       case 'moveUp:':
         _moveVertical(false, extend: false, rows: 1);
       case 'moveToBeginningOfParagraph:':
-        _move(_paragraph, false, extend: false);
+        _move(_navigation.paragraph, false, extend: false);
       case 'moveToEndOfParagraph:':
-        _move(_paragraph, true, extend: false);
+        _move(_navigation.paragraph, true, extend: false);
       case 'deleteForward:':
-        _delete(true, _character);
+        _delete(true, _navigation.character);
       case 'deleteBackward:':
-        _delete(false, _character);
+        _delete(false, _navigation.character);
       case 'deleteToEndOfParagraph:':
-        _delete(true, _paragraph);
+        _delete(true, _navigation.paragraph);
     }
   }
-
-  // --- 边界 -------------------------------------------------------------
-
-  TextPosition _character(TextPosition position, bool forward) => _navigation.character(position, forward);
-
-  TextPosition _word(TextPosition position, bool forward) => _navigation.word(position, forward);
-
-  TextPosition _visualLine(TextPosition position, bool forward) => _navigation.visualLine(position, forward);
-
-  TextPosition _paragraph(TextPosition position, bool forward) => _navigation.paragraph(position, forward);
-
-  TextPosition _document(TextPosition position, bool forward) => _navigation.document(position, forward);
-
-  TextPosition _verticalStep(TextPosition position, bool down, double x) => _navigation.vertical(position, down, x);
 
   // 翻页按内容区（视口高减上下内边距）放得下的行数，保留一行重叠。
   int get _pageRows {
@@ -240,7 +226,7 @@ extension _Keyboard on EditableState {
         layout.caretRect(position.offset - layout.start, position.affinity, 0).left -
         _scope.config.lineAnchor * layout.painter.width;
     for (var i = 0; i < rows; i++) {
-      final next = _verticalStep(position, forward, x);
+      final next = _navigation.vertical(position, forward, x);
       if (next == position) break;
       position = next;
     }

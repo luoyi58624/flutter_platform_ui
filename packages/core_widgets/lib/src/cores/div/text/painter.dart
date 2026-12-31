@@ -236,9 +236,11 @@ extension ParagraphLayout on TextPainter {
   /// 文本与参数的变化是否仍允许使用上次的几何，由 Flutter 自己的失效通知决定。
   bool get hasLayout => _hasLayout;
 
-  /// 绘制时只在真正丢失排版缓存后沿用原约束重排。换色后由 Flutter 在 paint 时更新字形。
-  void refreshLayout() {
-    if (!_hasLayout) layout(minWidth: _minWidth, maxWidth: _maxWidth);
+  /// 约束变化或排版失效才重排。省略宽度时沿用原约束，换色由 Flutter 在 paint 时更新字形。
+  void refreshLayout({double? minWidth, double? maxWidth}) {
+    minWidth ??= _minWidth;
+    maxWidth ??= _maxWidth;
+    if (!_hasLayout || minWidth != _minWidth || maxWidth != _maxWidth) layout(minWidth: minWidth, maxWidth: maxWidth);
   }
 
   /// 主排版器的 layout 调用次数，不含测量副本及选区覆盖层。

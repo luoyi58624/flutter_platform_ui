@@ -59,9 +59,10 @@ class _Document {
           );
     return tester.pumpWidget(
       ElTestApp(
+        selectionStyle: probe,
         home: Div(
           style: Style(alignment: Alignment.topLeft),
-          child: withSelectionProbe(probe, DocsSelection(controller: selection, child: child)),
+          child: DocsSelection(controller: selection, child: child),
         ),
       ),
     );

@@ -57,6 +57,7 @@ class RenderEditablePlaceholder extends RenderBox {
   bool _empty;
 
   int _layoutRevision;
+  TextStyle? _bodyStyle;
 
   EditableScope _scope;
   set scope(EditableScope value) {
@@ -104,7 +105,7 @@ class RenderEditablePlaceholder extends RenderBox {
 
   // 光标闪烁等通知不影响占位，只有排版配置变化才重排。
   void _handleScopeChanged() {
-    if (_layoutRevision == _scope.layoutRevision) return;
+    if (_layoutRevision == _scope.layoutRevision && _bodyStyle == _scope.config.style) return;
     _layoutRevision = _scope.layoutRevision;
     // 回退字体到达时样式与文字可能不变，必须同时清除段落里的旧字形。
     painter.markNeedsLayout();
@@ -160,6 +161,7 @@ class RenderEditablePlaceholder extends RenderBox {
   @override
   void performLayout() {
     final config = _scope.config;
+    _bodyStyle = config.style;
     final style = config.style.merge(_declared);
     painter
       ..setText(TextSpan(text: _text, style: style))

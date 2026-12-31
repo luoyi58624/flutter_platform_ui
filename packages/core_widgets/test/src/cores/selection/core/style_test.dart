@@ -10,7 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../testing.dart';
 import '../../div/support/el_finders.dart' show ElTextFinders;
-import '../support/selection.dart' show mockClipboard, withSelectionProbe;
+import '../support/components.dart' show TestSelectionComponents;
+import '../support/selection.dart' show mockClipboard;
 
 MagnifierInfo _info({Offset gesture = const Offset(250, 310)}) => MagnifierInfo(
   globalGesturePosition: gesture,
@@ -78,7 +79,8 @@ Widget _document({SelectionStyle? style, Widget child = _content}) => WidgetsApp
     transitionDuration: Duration.zero,
     pageBuilder: (context, _, _) => builder(context),
   ),
-  home: withSelectionProbe(style, child),
+  builder: (_, navigator) => ComponentProvider(components: TestSelectionComponents(style), child: navigator!),
+  home: child,
 );
 
 const _content = Div(
@@ -287,7 +289,56 @@ void main() {
     expect(find.byKey(_presetKey), findsNothing);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
+  testWidgets('减少动态效果时保留选区镜框，不等待入场或跟随补间', (tester) async {
+    await tester.pumpWidget(
+      _document(
+        style: const .new(feedbackPlatform: .iOS),
+        child: const MediaQuery(
+          data: .new(size: .new(800, 600), disableAnimations: true),
+          child: _editor,
+        ),
+      ),
+    );
+    final at = tester.getTopLeft(find.byType(Editable)) + const .new(130, 10);
+    final gesture = await tester.startGesture(at);
+    await tester.pump(const .new(milliseconds: 600));
+    await gesture.moveBy(const .new(24, 0));
+    await tester.pumpAndSettle();
+    final motion = tester.widget<SelectionMagnifierMotion>(find.byType(SelectionMagnifierMotion));
+    expect(motion.duration, Duration.zero);
+    final lens = find.byType(RawMagnifier);
+    final first = tester.getCenter(lens);
+    await gesture.moveBy(const .new(40, 0));
+    await tester.pump();
+    expect(tester.getCenter(lens).dx - first.dx, closeTo(40, .1));
+    await gesture.cancel();
+    await tester.pumpAndSettle();
+    expect(lens, findsNothing);
+  });
+
   for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
+    testWidgets('选区预设覆盖设备时，手柄、镜框、采样与拖动同步切换', (tester) async {
+      final ios = platform != .iOS;
+      final style = SelectionStyle(feedbackPlatform: ios ? .iOS : .android);
+      expect(style.handleBuilder, ios ? buildIosHandle : buildAndroidHandle);
+      await tester.pumpWidget(_document(style: style, child: _editor));
+      final at = tester.getTopLeft(find.byType(Editable)) + const .new(130, 10);
+      final gesture = await tester.startGesture(at);
+      await tester.pump(const .new(milliseconds: 600));
+      await gesture.moveBy(const .new(24, 0));
+      await tester.pumpAndSettle();
+      final lens = tester.widget<RawMagnifier>(find.byType(RawMagnifier));
+      expect(lens.size, style.magnifierSize);
+      expect(lens.focalPointOffset.dy, closeTo(ios ? 49.75 : 42, 1));
+      final motion = tester.widget<SelectionMagnifierMotion>(find.byType(SelectionMagnifierMotion));
+      expect(motion.trackHorizontal, ios);
+      expect(motion.duration.inMilliseconds, ios ? 45 : 100);
+      expect(defaultTargetPlatform, platform);
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(find.byType(RawMagnifier), findsNothing);
+    }, variant: TargetPlatformVariant.only(platform));
+
     testWidgets('编辑器长按拖选时使用默认平台镜框，松手后收起', (tester) async {
       await tester.pumpWidget(_document(style: const SelectionStyle(), child: _editor));
       final point = tester.getTopLeft(find.byType(Editable)) + const Offset(130, 10);

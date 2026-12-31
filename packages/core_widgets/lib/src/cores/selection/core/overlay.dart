@@ -7,6 +7,7 @@ class const _Overlay(final _SelectionHostState host, {required super.key}) exten
 
 class _OverlayState extends State<_Overlay> {
   _SelectionHostState get host => widget.host;
+  bool get _ios => host.style.feedbackPlatform == .iOS;
   SelectionSession get session => host.session;
   ({double start, double end})? _extents;
   // 句柄只随外观改变而重建，移动时只更新投影。
@@ -25,7 +26,7 @@ class _OverlayState extends State<_Overlay> {
     final last = _lensRect;
     _lensRect = rect;
     final drag = session.dragInfoListenable.value;
-    if (drag?.kind != SelectionDragKind.handle || !(host.look?.behind ?? _android)) return;
+    if (drag?.kind != .handle || !(host.look?.behind ?? host._android)) return;
     final points = session.endpointsListenable.value;
     if (points == null) return;
     for (final input in _handles.values) {
@@ -42,6 +43,11 @@ class _OverlayState extends State<_Overlay> {
 
   MagnifierInfo? _lastLens;
   int _motion = 0;
+
+  /// 入场与退场共享时长。关闭动效时不为退场多保留一帧采样。
+  Duration get _lensDuration => MediaQuery.maybeDisableAnimationsOf(context) == true
+      ? .zero
+      : host.transition?.totalDuration ?? (_ios ? const .new(milliseconds: 150) : .zero);
 
   void _publish(double start, double end) {
     final next = (start: start, end: end);
@@ -94,17 +100,18 @@ class _OverlayState extends State<_Overlay> {
     if (drag != null && focus != null && focus.line.lineHeight > 0) {
       final line = focus.line;
       final bounds = Rect.fromLTWH(line.lineLeft, line.lineTop, line.lineRight - line.lineLeft, line.lineHeight);
-      if (!_ios || drag.globalPosition.dy <= bounds.center.dy + 48) {
-        info = MagnifierInfo(
-          globalGesturePosition: drag.globalPosition,
-          currentLineBoundaries: bounds,
-          caretRect: Rect.fromLTWH(focus.caretX - 1, line.lineTop, 2, line.lineHeight),
-          fieldBounds: points?.fieldBounds ?? Offset.zero & MediaQuery.sizeOf(context),
-        );
-      }
+      info = MagnifierInfo(
+        globalGesturePosition: drag.globalPosition,
+        currentLineBoundaries: bounds,
+        caretRect: .fromLTWH(focus.caretX - 1, line.lineTop, 2, line.lineHeight),
+        fieldBounds: points?.fieldBounds ?? Offset.zero & MediaQuery.sizeOf(context),
+      );
     }
     if (info != null && _lastLens == null) _motion++;
-    if (magnifierBuilder == null || !_ios && host.transition == null) _lastLens = null;
+    // 零时长退场直接卸载。保留上一帧会让 Tween 的 onEnd 在父级 build 中同步触发 setState。
+    if (_lastLens != null && info == null && (magnifierBuilder == null || _lensDuration == .zero)) {
+      _lastLens = null;
+    }
     if (info != null) _lastLens = info;
     final last = _lastLens;
     final handleBuilder = host.handleBuilder;
@@ -175,11 +182,15 @@ class _OverlayState extends State<_Overlay> {
 
   /// 按预设尺寸先定位，再根据最终镜框中心计算采样偏移。
   Widget _lens(SelectionMagnifierBuilder builder, MagnifierInfo last, MagnifierInfo? info, SelectionDragInfo? drag) {
-    final size = host.style.magnifierSize;
-    final transition = host.transition;
+    final style = host.style;
+    final size = style.magnifierSize;
+    final platform = style.feedbackPlatform;
+    final ios = platform == .iOS;
+    final reduce = MediaQuery.maybeDisableAnimationsOf(context) == true;
+    final transition = reduce ? null : host.transition;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: info == null ? 0 : 1),
-      duration: transition?.totalDuration ?? (_ios ? const Duration(milliseconds: 150) : Duration.zero),
+      duration: _lensDuration,
       curve: transition?.delayedCurve ?? Curves.linear,
       onEnd: () {
         if (info == null && mounted) setState(() => _lastLens = null);
@@ -187,7 +198,7 @@ class _OverlayState extends State<_Overlay> {
       builder: (context, opacity, _) {
         Widget place(BuildContext context, MagnifierInfo? shown) {
           if (shown == null) return const Div();
-          final (rect, sample) = selectionLensGeometry(context, shown, size, opacity);
+          final (rect, sample) = selectionLensGeometry(context, shown, size, opacity, feedbackPlatform: platform);
           final lens = builder(context, size: size, focalPointOffset: sample - rect.center, opacity: opacity);
           final anchor = host.local(rect.center);
           final mirror = _Position(
@@ -205,9 +216,9 @@ class _OverlayState extends State<_Overlay> {
           key: ValueKey(_motion),
           info: last,
           transition: transition,
-          duration: Duration(milliseconds: _ios ? 45 : 100),
-          curve: _ios ? Curves.linear : Curves.easeOut,
-          trackHorizontal: _ios,
+          duration: reduce ? .zero : .new(milliseconds: ios ? 45 : 100),
+          curve: ios ? Curves.linear : Curves.easeOut,
+          trackHorizontal: ios,
           builder: place,
         );
       },
@@ -229,7 +240,7 @@ class _OverlayState extends State<_Overlay> {
         point.visible &&
         drag?.kind != SelectionDragKind.longPress &&
         !(drag?.side == point.side && look?.dragged != false) &&
-        !(s.scrollActivityListenable.value && (look?.scrolling ?? _android));
+        !(s.scrollActivityListenable.value && (look?.scrolling ?? host._android));
     Offset current() {
       final endpoints = s.endpointsListenable.value;
       final edge = point.side == SelectionHandleSide.start ? endpoints?.start : endpoints?.end;
@@ -256,7 +267,7 @@ class _OverlayState extends State<_Overlay> {
           visible &&
           !(drag != null &&
               lens != null &&
-              (look?.behind ?? _android) &&
+              (look?.behind ?? host._android) &&
               lens.overlaps((point.globalBottom - v.anchor) & v.size)),
       child: input,
     );
@@ -275,14 +286,22 @@ Offset? _place(Matrix4 matrix, Offset anchor, Offset delta, Size size, Rect? cli
 }
 
 @visibleForTesting
-(Rect, Offset) selectionLensGeometry(BuildContext context, MagnifierInfo info, Size size, double opacity) {
+(Rect, Offset) selectionLensGeometry(
+  BuildContext context,
+  MagnifierInfo info,
+  Size size,
+  double opacity, {
+  TargetPlatform? feedbackPlatform,
+}) {
+  final ios = (feedbackPlatform ?? defaultTargetPlatform) == .iOS;
   final line = info.currentLineBoundaries;
   final finger = info.globalGesturePosition;
   final y = line.center.dy;
-  final centerY = _ios ? y + math.max(0.0, finger.dy - y) / 10 - 49.75 + 26 * (1 - opacity) : y - 42;
+  // iOS 越界拖选只限制镜框下移，不结束取景。行的切换与边缘滚动仍由真实触点驱动。
+  final centerY = ios ? y + (finger.dy - y).clamp(0.0, 48.0) / 10 - 49.75 + 26 * (1 - opacity) : y - 42;
   final screen = MediaQuery.sizeOf(context);
   final view = ViewportBounds.overlay(context, screen);
-  final margin = _ios ? 10.0 : 0.0;
+  final margin = ios ? 10.0 : 0.0;
   final left = math.max(view.left, margin);
   final right = math.max(left, math.min(view.right, screen.width - margin) - size.width);
   final rect = Rect.fromLTWH(
@@ -291,7 +310,14 @@ Offset? _place(Matrix4 matrix, Offset anchor, Offset delta, Size size, Rect? cli
     size.width,
     size.height,
   );
-  return (rect, Offset(_ios ? rect.center.dx : finger.dx.clamp(line.left, line.right), y));
+  // 镜框沿水平方向跟手，取景中心则停在当前行的可见边缘，避免放大旁边的控件。
+  if (ios) {
+    final start = math.max(line.left, info.fieldBounds.left);
+    final end = math.min(line.right, info.fieldBounds.right);
+    final x = start <= end ? rect.center.dx.clamp(start, end) : info.caretRect.center.dx;
+    return (rect, .new(x, y));
+  }
+  return (rect, .new(finger.dx.clamp(line.left, line.right), y));
 }
 
 class const _HandleInput(

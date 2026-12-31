@@ -16,7 +16,8 @@ import '../support/selection.dart';
 
 const _style = Style(fontSize: 20, lineHeight: 1);
 
-Widget _app(Widget child) => ElTestApp(
+Widget _app(SelectionProbeControls probe, Widget child) => ElTestApp(
+  selectionStyle: probe,
   home: Directionality(
     textDirection: TextDirection.ltr,
     child: Div(
@@ -56,7 +57,7 @@ Future<void> _moveInSteps(WidgetTester tester, TestGesture gesture, Offset from,
 }
 
 Widget _single(SelectionProbeControls probe, SelectionController controller, String text) =>
-    _app(withSelectionProbe(probe, DocsSelection(controller: controller, child: _text(_p, text))));
+    _app(probe, DocsSelection(controller: controller, child: _text(_p, text)));
 
 Offset _atOffset(WidgetTester tester, int offset) {
   final participant = selectionRoots(tester).single.registry.ordered.single;
@@ -242,16 +243,14 @@ void main() {
     Finder row(int i, {bool skipOffstage = true}) => find.byKey(ValueKey('row-$i'), skipOffstage: skipOffstage);
     await tester.pumpWidget(
       _app(
+        probe,
         Div(
           style: Style(width: 400, height: 200),
-          child: withSelectionProbe(
-            probe,
-            DocsSelection(
-              controller: controller,
-              child: Scroll(
-                key: scroll,
-                children: <Widget>[for (var i = 0; i < 40; i++) _text(ValueKey('row-$i'), 'row-$i')],
-              ),
+          child: DocsSelection(
+            controller: controller,
+            child: Scroll(
+              key: scroll,
+              children: <Widget>[for (var i = 0; i < 40; i++) _text(ValueKey('row-$i'), 'row-$i')],
             ),
           ),
         ),

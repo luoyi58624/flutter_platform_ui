@@ -8,8 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../../testing.dart';
 import '../../selection/support/components.dart' show TestSelectionStyle;
 import '../../selection/support/el_test_app.dart';
-import '../../selection/support/selection.dart'
-    show mockClipboard, mouseClick, mouseDrag, pressCommand, withSelectionProbe;
+import '../../selection/support/selection.dart' show mockClipboard, mouseClick, mouseDrag, pressCommand;
 import '../support/selection_probe.dart';
 
 Future<({EditorProbe editor, SelectionController document})> _pumpEditor(
@@ -42,7 +41,7 @@ Future<({EditorProbe editor, SelectionController document})> _pumpEditor(
       ),
     ),
   );
-  await tester.pumpWidget(ElTestApp(home: controls == null ? home : withSelectionProbe(controls, home)));
+  await tester.pumpWidget(ElTestApp(selectionStyle: controls, home: home));
   return (editor: editor, document: document);
 }
 
