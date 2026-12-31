@@ -267,10 +267,16 @@ class ButtonGroupState<D> extends State<ButtonGroup<D>>
     return widget.itemBuilder?.call(context, index, button) ?? button;
   }
 
+  /// 第 i 条分隔线取第 i 或 i + 1 项的实时描边。返回 null 的位置不画线。
+  @protected
+  List<int?>? buildDividerOwners(List<Widget> buttons) => null;
+
   /// 保留公共排列和焦点顺序。平台可为整排按钮附加滑选反馈。
   @protected
   Widget buildButtons() {
     final buttons = List<Widget>.generate(widget.children.length, buildButton);
+    final owners = widget.inheritTheme && buttons.length > 1 ? buildDividerOwners(buttons) : null;
+    assert(owners == null || owners.length == buttons.length - 1);
     return LayoutBuilder(
       builder: (_, constraints) {
         final fill = widget.block && constraints.hasBoundedWidth;
@@ -281,6 +287,7 @@ class ButtonGroupState<D> extends State<ButtonGroup<D>>
           child: _GroupFlex(
             direction: widget.axis,
             mainAxisSize: expand ? .max : .min,
+            dividerOwners: owners,
             children: [
               for (var i = 0; i < widget.children.length; i++)
                 Flexible(
@@ -307,5 +314,114 @@ class ButtonGroupState<D> extends State<ButtonGroup<D>>
       semantics: widget.semantics ?? const Semantics(container: true, explicitChildNodes: true),
       child: buildButtons(),
     );
+  }
+}
+
+/// 由同一个 Flex 对齐按钮和绘制共用边，分隔线不占布局空间。
+class _GroupFlex extends Flex {
+  const _GroupFlex({
+    required super.direction,
+    required super.mainAxisSize,
+    required super.children,
+    this.dividerOwners,
+  });
+
+  final List<int?>? dividerOwners;
+
+  @override
+  _RenderGroupFlex createRenderObject(BuildContext context) => _RenderGroupFlex(
+    direction: direction,
+    mainAxisSize: mainAxisSize,
+    textDirection: getEffectiveTextDirection(context),
+  )..dividerOwners = dividerOwners;
+
+  @override
+  void updateRenderObject(BuildContext context, covariant _RenderGroupFlex renderObject) {
+    super.updateRenderObject(context, renderObject);
+    renderObject.dividerOwners = dividerOwners;
+  }
+}
+
+class _RenderGroupFlex extends RenderFlex {
+  _RenderGroupFlex({required super.direction, required super.mainAxisSize, required super.textDirection});
+
+  List<int?>? _dividerOwners;
+  set dividerOwners(List<int?>? value) {
+    if (listEquals(_dividerOwners, value)) return;
+    _dividerOwners = value;
+    markNeedsPaint();
+  }
+
+  /// 在子项之后绘制完整的矩形，居中盖住两项交界，避免异色边框的斜切和细缝。
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    super.paint(context, offset);
+    final owners = _dividerOwners;
+    if (owners == null || owners.isEmpty || size.isEmpty) return;
+    final horizontal = direction == .horizontal;
+    final rtl = horizontal && textDirection == .rtl;
+    final paint = Paint()..isAntiAlias = false;
+    var child = firstChild!;
+    for (var i = 0; i < owners.length; i++) {
+      final previous = child;
+      child = childAfter(previous)!;
+      final index = owners[i];
+      if (index == null) continue;
+      assert(index == i || index == i + 1);
+      final source = index == i ? previous : child;
+      if (source is! RenderDiv) continue;
+      // 直接取当前帧，颜色、线宽和外框共用同一次过渡。
+      final border = source.committedResolvedStyle.box.border;
+      final side = horizontal ? border?.borderTop : border?.borderLeft;
+      if (side == null || side.borderStyle == .none || side.borderColor == null) continue;
+      final width = side.resolveWidth();
+      if (width <= 0) continue;
+      final origin = offset + (child.parentData! as FlexParentData).offset;
+      final x = rtl ? origin.dx + child.size.width : origin.dx;
+      final Rect rect = horizontal
+          ? .fromLTWH(x - width / 2, offset.dy, width, size.height)
+          : .fromLTWH(offset.dx, origin.dy - width / 2, size.width, width);
+      paint.color = side.borderColor!;
+      context.canvas.drawRect(rect, paint);
+    }
+  }
+
+  /// 用实际布局尺寸对齐描边和热区，不向 LayoutBuilder 等自定义内容查询固有尺寸。
+  /// 只抬高较小项的交叉轴下限，避免紧约束截断子项后续的尺寸变化通知。
+  @override
+  void performLayout() {
+    super.performLayout();
+    final horizontal = direction == .horizontal;
+    if (horizontal && mainAxisSize == .min && size.width == constraints.maxWidth) {
+      final end = textDirection == .rtl ? firstChild! : lastChild!;
+      final right = (end.parentData! as FlexParentData).offset.dx + end.size.width;
+      if (right > size.width) _shrinkWideItems();
+    }
+    for (var child = firstChild; child != null; child = childAfter(child)) {
+      if (horizontal ? child.size.height == size.height : child.size.width == size.width) continue;
+      final bounds = child.constraints;
+      child.layout(
+        horizontal ? bounds.copyWith(minHeight: size.height) : bounds.copyWith(minWidth: size.width),
+        parentUsesSize: true,
+      );
+      final data = child.parentData! as FlexParentData;
+      data.offset = horizontal ? Offset(data.offset.dx, 0) : Offset(0, data.offset.dy);
+    }
+  }
+
+  /// 非铺满组先按内容收缩；仅在放不下时保留短项原宽，让过宽项分配剩余空间。
+  /// 复用 Flex 的 RTL 排布和边界计算。只改变本轮分配，宽度恢复后仍按自然尺寸布局。
+  void _shrinkWideItems() {
+    final share = size.width / childCount;
+    for (var child = firstChild; child != null; child = childAfter(child)) {
+      if (child.size.width > share) (child.parentData! as FlexParentData).flex = 1;
+    }
+    try {
+      super.performLayout();
+    } finally {
+      for (var child = firstChild; child != null; child = childAfter(child)) {
+        (child.parentData! as FlexParentData).flex = 0;
+      }
+    }
   }
 }

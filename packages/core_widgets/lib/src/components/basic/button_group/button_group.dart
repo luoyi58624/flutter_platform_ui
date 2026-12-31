@@ -3,7 +3,8 @@ import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:core_widgets/widgets.dart' show ModelValue, ModelValueMixin, ModelValueType;
-import 'package:flutter/rendering.dart' show FlexParentData, RenderFlex;
+import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/rendering.dart' show FlexParentData, PaintingContext, RenderFlex;
 import 'package:flutter/semantics.dart' show SemanticsProperties;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 
@@ -12,7 +13,6 @@ import '../../forms/form/index.dart' show FormModelValueMixin;
 import '../../foundation/models/option.dart' show Option;
 import '../button/button.dart' show Button, ButtonThemeData;
 
-part 'body.dart';
 part 'state.dart';
 
 /// 连续排列的按钮。泛型 D 是整组的绑定值类型，不是单个选项的类型。
