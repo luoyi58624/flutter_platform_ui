@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWid
 
 import 'main_event.dart' show RenderBoxEventDemo;
 import 'src/commons/shortcuts/index.dart';
+import 'src/examples/button_spi/index.dart';
 import 'src/examples/ide/index.dart';
 import 'src/pages/button.dart';
 import 'src/pages/checkbox.dart';
@@ -71,6 +72,7 @@ class _MainAppState extends State<MainApp> {
         routes: {
           AppShortcuts.testRoute: (_) => const ShortcutTestPage(),
           '/button': (_) => const ButtonPage(),
+          '/button-spi': (_) => const ButtonSpiPage(),
           '/checkbox': (_) => const CheckboxPage(),
           '/context-menu': (_) => ContextMenuPage(shortcuts: _shortcuts),
           '/dafeiyu-ui': (_) => const DafeiyuUiPage(),
