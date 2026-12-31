@@ -8,13 +8,11 @@ import '../icon/icons.dart' show PlatformIcons;
 import '../scroll/index.dart';
 import 'token.dart' show TokenExt, Tokens;
 
-/// 为子树安装组件预设，并通过 [Div] 提供合并后的根样式。
-///
-/// 最近的预设整份生效。只想覆盖局部变量时，直接使用 [Div]。
+/// 注入 App 全局应用主题，布局嵌套的 [components] 不会进行合并，不要将这个组件当作 ThemeData 使用
 class ComponentProvider extends StatelessWidget {
   const ComponentProvider({super.key, required this.components, this.style, required this.child});
 
-  /// 本层使用的实现，建议复用 const 实例。
+  /// 组件风格实现
   final Components components;
 
   /// 覆盖 [Components.style]，变量按键合并，暗色和选区样式按字段合并。
@@ -72,7 +70,6 @@ final class App extends StatelessWidget {
   }
 }
 
-/// 浮层只捕获组件预设，样式和变量由挂载位置的 Div 祖先提供。
 class _ComponentScope extends InheritedTheme {
   const _ComponentScope({required this.components, required super.child});
 

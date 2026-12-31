@@ -32,10 +32,10 @@ class const NewButton({
   final Object? child,
 }) extends StatefulWidget {
   @override
-  State<NewButton> createState() => _NewButtonState();
+  State<NewButton> createState() => NewButtonState();
 }
 
-class _NewButtonState extends State<NewButton> {
+class NewButtonState extends State<NewButton> {
   /// 指针、键盘和读屏使用同一个点击回调。
   EventHandler<TapEventDetails>? get _onTap => widget.event?.onTap ?? widget.onTap;
 

@@ -199,7 +199,7 @@ packages:
       path: "../el/packages/el_docs"
       relative: true
     source: path
-    version: "0.0.3"
+    version: "0.0.4"
   el_gen:
     dependency: transitive
     description:
