@@ -14,7 +14,7 @@ import '../../basic/button/button.dart' show Button;
 import '../checkbox/index.dart';
 import '../form/index.dart';
 import '../input/index.dart';
-import '../radio/index.dart';
+import '../radio/radio.dart' show RadioGroup, RadioGroupScope;
 
 part 'state.dart';
 part 'panel.dart';

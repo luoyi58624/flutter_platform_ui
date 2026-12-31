@@ -60,18 +60,11 @@ void main() {
                 mainAxisSize: .min,
                 children: [
                   for (final id in layout)
-                    Builder(
+                    Radio<int>(
                       key: ValueKey(id),
-                      builder: (context) {
-                        final group = RadioGroup.maybeOf(context, option: id)!;
-                        return Radio.toggle(
-                          style: size,
-                          grouped: true,
-                          focusNode: nodes[replace && id == 2 ? 5 : id],
-                          value: group.modelValue == id,
-                          onChanged: (_) => group.modelValue = id,
-                        );
-                      },
+                      value: id,
+                      style: size,
+                      focusNode: nodes[replace && id == 2 ? 5 : id],
                     ),
                 ],
               ),
@@ -111,27 +104,21 @@ void main() {
     expect(nodes[2].canRequestFocus, isTrue);
   });
 
-  testWidgets('装饰回调保留点击、焦点和语义入口', (tester) async {
+  testWidgets('外层装饰保留点击、焦点和语义入口', (tester) async {
     final focus = FocusNode();
     addTearDown(focus.dispose);
     final values = <bool>[];
-    Div? decorated;
     await tester.pumpWidget(
       ElTestApp(
         home: Center(
-          child: Radio.toggle(
-            focusNode: focus,
-            style: size,
-            onChanged: values.add,
-            itemBuilder: (item) {
-              decorated = item;
-              return Padding(padding: EdgeInsets.all(4), child: item);
-            },
+          child: Padding(
+            padding: const .all(4),
+            child: Radio.toggle(focusNode: focus, style: size, onChanged: values.add),
           ),
         ),
       ),
     );
-    expect(decorated!.semantics!.properties.toggled, isFalse);
+    expect(tester.renderObject<RenderDiv>(radio).semantics!.properties.toggled, isFalse);
     await tester.tap(radio);
     await tester.pump();
     expect(values, [true]);
@@ -141,7 +128,7 @@ void main() {
     await tester.pump();
     expect(focus.hasPrimaryFocus, isTrue);
     expect(values, [true, false]);
-    expect(decorated!.semantics!.properties.toggled, isFalse);
+    expect(tester.renderObject<RenderDiv>(radio).semantics!.properties.toggled, isFalse);
   });
 
   testWidgets('实例 builder 读取自身选中态，禁用仍显示外部模型', (tester) async {
@@ -209,7 +196,7 @@ void main() {
       ),
     );
     await tester.pumpWidget(host(true));
-    final group = RadioGroup.of(tester.element(radio), listen: false);
+    final group = RadioGroup.of(tester.element(radio));
     await tester.tap(radio);
     await tester.pump();
     expect(tester.renderObject<RenderDiv>(radio).semantics!.properties.toggled, isTrue);
@@ -240,7 +227,7 @@ void main() {
     );
     final label = find.byType(Text);
     expect(tester.widget<Text>(label).data, 1);
-    RadioGroup.of(tester.element(label), listen: false).modelValue = 2;
+    RadioGroup.of(tester.element(label)).modelValue = 2;
     await tester.pump();
     expect(data['size'], 2);
     expect(tester.widget<Text>(label).data, 2);
@@ -293,19 +280,27 @@ void main() {
     expect(built, [63]);
   });
 
-  testWidgets('同一个节点由独立模式转为分组时以组值为准', (tester) async {
+  testWidgets('同一节点切换模式时，布尔业务值、独立选中态和组值互不串用', (tester) async {
     Widget host(bool grouped) => ElTestApp(
-      home: Center(
-        child: Radio.toggle(style: size, grouped: grouped, value: false),
+      home: RadioGroup<bool>(
+        value: false,
+        child: Center(
+          child: grouped ? Radio(value: true, style: size) : Radio<bool>.toggle(style: size),
+        ),
       ),
     );
     await tester.pumpWidget(host(false));
-    final control = find.byType(Radio);
+    final control = find.byType(Radio<bool>);
     await tester.tap(control);
     await tester.pump();
     final render = tester.renderObject<RenderDiv>(control);
     expect(render.semantics!.properties.toggled, isTrue);
     await tester.pumpWidget(host(true));
     expect(render.semantics!.properties.checked, isFalse);
+    await tester.tap(control);
+    await tester.pump();
+    expect(render.semantics!.properties.checked, isTrue);
+    await tester.pumpWidget(host(false));
+    expect(render.semantics!.properties.toggled, isFalse);
   });
 }

@@ -29,8 +29,8 @@ void main() {
               child: RadioGroup<String>(
                 child: Wrap(
                   children: [
-                    Radio<String>(label: '线上'),
-                    Radio<String>(label: '线下'),
+                    Radio<String>(value: '线上', label: '线上'),
+                    Radio<String>(value: '线下', label: '线下'),
                   ],
                 ),
               ),
@@ -85,8 +85,8 @@ void main() {
                   child: RadioGroup<String>(
                     child: Row(
                       children: [
-                        const Radio<String>(disabled: true, label: '线上'),
-                        Radio<String>(focusNode: kind, label: '线下'),
+                        const Radio<String>(value: '线上', disabled: true, label: '线上'),
+                        Radio<String>(value: '线下', focusNode: kind, label: '线下'),
                       ],
                     ),
                   ),

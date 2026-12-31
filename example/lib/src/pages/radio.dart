@@ -28,9 +28,9 @@ class RadioPage extends StatelessWidget {
                 child: Wrap(
                   spacing: 20,
                   children: [
-                    Radio(label: '紧凑'),
-                    Radio(label: '标准'),
-                    Radio(label: '宽松'),
+                    Radio(value: '紧凑', label: '紧凑'),
+                    Radio(value: '标准', label: '标准'),
+                    Radio(value: '宽松', label: '宽松'),
                   ],
                 ),
               ),

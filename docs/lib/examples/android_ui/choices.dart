@@ -34,8 +34,8 @@ class AndroidChoicesExample extends HookWidget {
             },
             child: const Wrap(
               children: [
-                Radio<String>(label: 'Online'),
-                Radio<String>(label: 'Local'),
+                Radio<String>(value: 'Online', label: 'Online'),
+                Radio<String>(value: 'Local', label: 'Local'),
               ],
             ),
           ),

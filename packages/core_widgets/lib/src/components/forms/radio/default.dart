@@ -5,7 +5,7 @@ import 'package:core_widgets/style.dart';
 import '../../foundation/toggle/style.dart' show defaultToggleStyle;
 import 'radio.dart' show RadioState;
 
-/// 默认单选框的外观，不参与其他平台的绘制。
+/// 默认外观。自绘时保留调用方指定的尺寸和交互反馈。
 class DefaultRadioState<T> extends RadioState<T> {
   @override
   Style buildDefaultStyle() {
@@ -17,27 +17,16 @@ class DefaultRadioState<T> extends RadioState<T> {
   Widget buildContent(BuildContext context) {
     final label = widget.label;
     if (widget.style != null && label == null && widget.builder == null) return const SizedBox.shrink();
-    final marker =
-        widget.builder?.call(context) ??
-        Div(
-          style: (checked ? _checked : _unchecked).merge(
-            widget.size == null
-                ? null
-                : .new(width: widget.size, height: widget.size, borderRadius: .circular(widget.size! / 2)),
-          ),
-        );
-    return label == null
-        ? marker
-        : Row(
-            mainAxisSize: .min,
-            spacing: 8,
-            children: [
-              marker,
-              Flexible(
-                child: Div(style: widget.labelStyle, child: label),
-              ),
-            ],
-          );
+    final marker = widget.builder?.call(context) ?? Div(style: checked ? _checked : _unchecked);
+    if (label == null) return marker;
+    return Row(
+      mainAxisSize: .min,
+      spacing: 8,
+      children: [
+        marker,
+        Flexible(child: Div(child: label)),
+      ],
+    );
   }
 }
 

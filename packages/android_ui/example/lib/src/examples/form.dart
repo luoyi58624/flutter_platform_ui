@@ -58,8 +58,8 @@ class _FormExampleState extends State<FormExample> {
                   child: Wrap(
                     spacing: 4,
                     children: [
-                      Radio<String>(label: '线上'),
-                      Radio<String>(label: '线下'),
+                      Radio<String>(value: '线上', label: '线上'),
+                      Radio<String>(value: '线下', label: '线下'),
                     ],
                   ),
                 ),

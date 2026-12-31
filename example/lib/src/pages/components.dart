@@ -245,8 +245,8 @@ class _ComponentsPageState extends State<ComponentsPage> {
             child: Wrap(
               spacing: 16,
               children: [
-                Radio(label: '仅 Wi-Fi'),
-                Radio(label: '所有网络'),
+                Radio(value: '仅 Wi-Fi', label: '仅 Wi-Fi'),
+                Radio(value: '所有网络', label: '所有网络'),
               ],
             ),
           ),

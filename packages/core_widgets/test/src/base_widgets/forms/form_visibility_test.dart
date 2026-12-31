@@ -29,7 +29,9 @@ void main() {
               prop: 'name',
               growForError: true,
               child: radio
-                  ? RadioGroup<String>(child: Radio.toggle(grouped: true, focusNode: focus))
+                  ? RadioGroup<String>(
+                      child: Radio(value: 'user', focusNode: focus),
+                    )
                   : Input(focusNode: focus),
             ),
             const SizedBox(height: 620),

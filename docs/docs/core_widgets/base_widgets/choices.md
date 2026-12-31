@@ -18,7 +18,7 @@
 
 ## 定制分组 · 互斥与多选
 
-交通方式只能选一个，附加服务最多选两项。在 `RadioGroup<T>` 和 `CheckboxGroup<T>` 的子树里直接写 `Radio` 和 `Checkbox`。默认把 `label` 当作选项值；业务值与标签不同时，显式传入 `value`。
+交通方式只能选一个，附加服务最多选两项。在 `RadioGroup<T>` 和 `CheckboxGroup<T>` 的子树里直接写 `Radio` 和 `Checkbox`。单选框用 `value` 指定选项值，`label` 只负责显示。复选框省略 `value` 时使用 `label` 作为值。
 
 <flutter-preview name="baseGroups">
 

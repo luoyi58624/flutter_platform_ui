@@ -12,8 +12,6 @@ part 'm3.dart';
 class AndroidRadioState<T> extends RadioState<T> {
   final _marker = GlobalKey();
 
-  double get _size => widget.size ?? 20;
-
   @override
   Style buildDefaultStyle() {
     final style = super.buildDefaultStyle();
@@ -38,13 +36,13 @@ class AndroidRadioState<T> extends RadioState<T> {
     return ChoiceContent.build(
       context,
       marker: _marker,
-      diameter: 40 + (_size - 20).clamp(0.0, double.infinity),
+      diameter: 40,
       glyph: widget.builder?.call(context) ?? (context.useM3 ? _m3Ring(vars, checked) : _m2Ring(checked)),
-      iconSize: _size * 24 / 20,
+      iconSize: 24,
       checked: checked,
       disabled: disabled,
       label: widget.label,
-      labelStyle: widget.labelStyle,
+      labelStyle: null,
     );
   }
 }

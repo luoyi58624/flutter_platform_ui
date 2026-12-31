@@ -22,7 +22,7 @@
 | --- | --- |
 | `Checkbox.toggle` | 独立布尔值。用 `indeterminate` 表达部分选中，半选时点击请求选中 |
 | `CheckboxGroup<T>` | 列表值，子树内的 `Checkbox` 使用业务值，`min`、`max` 限定数量 |
-| `Radio<T>` | 组内选项。传入 `value` 和 `label`，或直接用标签作值。独立布尔值用 `Radio.toggle` |
+| `Radio<T>` | 组内选项。传入 `value` 和 `label`，标签只用于显示。独立布尔值用 `Radio.toggle` |
 | `RadioGroup<T>` | 单选值。允许再次点击清空时设 `required: false` |
 | `IosStepper` | 数值调节。支持小数步长、`wraps` 首尾循环、`autorepeat` 长按连发和按住滑选 |
 

@@ -38,7 +38,7 @@ class WinRadioState<T> extends RadioState<T> {
 
   @override
   Style buildDefaultStyle() {
-    _face = _Face(context, widget.label, widget.labelStyle);
+    _face = _Face(context, widget.label);
     return super.buildDefaultStyle().merge(_face.root);
   }
 
@@ -46,7 +46,7 @@ class WinRadioState<T> extends RadioState<T> {
   Widget buildContent(BuildContext context) {
     final marker = widget.builder?.call(context);
     if (marker != null) return _face._content(marker);
-    return _face.option(context, checked: checked, radio: true, size: widget.size);
+    return _face.option(context, checked: checked, radio: true);
   }
 }
 

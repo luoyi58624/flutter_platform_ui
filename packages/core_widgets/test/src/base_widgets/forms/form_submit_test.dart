@@ -52,11 +52,13 @@ void main() {
             child: Column(
               mainAxisSize: .min,
               children: [
-                Radio.toggle(disabled: true, grouped: true, focusNode: disabled),
-                Offstage(child: Radio.toggle(grouped: true, focusNode: hidden)),
-                Radio.toggle(grouped: true, focusNode: skip),
-                Radio.toggle(grouped: true, focusNode: first),
-                Radio.toggle(grouped: true, focusNode: second),
+                Radio(value: 'disabled', disabled: true, focusNode: disabled),
+                Offstage(
+                  child: Radio(value: 'hidden', focusNode: hidden),
+                ),
+                Radio(value: 'skip', focusNode: skip),
+                Radio(value: 'first', focusNode: first),
+                Radio(value: 'second', focusNode: second),
               ],
             ),
           ),
@@ -143,7 +145,7 @@ void main() {
                 FormItem(
                   prop: 'answer',
                   growForError: true,
-                  child: RadioGroup<String>(child: Radio.toggle(grouped: true)),
+                  child: RadioGroup<String>(child: Radio(value: 'yes')),
                 ),
                 SizedBox(height: 650),
               ],

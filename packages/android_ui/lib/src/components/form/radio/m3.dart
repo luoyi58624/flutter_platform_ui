@@ -1,7 +1,7 @@
 part of 'index.dart';
 
 extension<T> on AndroidRadioState<T> {
-  /// 不依赖图标字体的留白，20 的外环和 10 的实心圆按 size 同比缩放。
+  /// 外环直径 20，圆点直径 10，不依赖图标字体的留白。
   Widget _m3Ring(StyleContext vars, bool checked) {
     final ink = disabled
         ? vars.textColor.withValues(alpha: .38)
@@ -10,17 +10,17 @@ extension<T> on AndroidRadioState<T> {
         : vars.iconColor;
     return Div(
       style: .new(
-        width: _size,
-        height: _size,
+        width: 20,
+        height: 20,
         alignment: .center,
-        borderRadius: .circular(_size / 2),
-        border: .all(borderColor: ink, borderWidth: _size / 10, align: .inside),
+        borderRadius: .circular(10),
+        border: .all(borderColor: ink, borderWidth: 2, align: .inside),
       ),
       child: Div(
         style: .new(
-          width: _size / 2,
-          height: _size / 2,
-          borderRadius: .circular(_size / 4),
+          width: 10,
+          height: 10,
+          borderRadius: .circular(5),
           bgColor: ink,
           transform: .scale(checked ? 1 : 0),
           transition: const [.all(.new(milliseconds: 150), Curves.easeOut)],

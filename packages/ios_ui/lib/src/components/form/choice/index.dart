@@ -30,8 +30,6 @@ class IosRadioState<T> extends RadioState<T> {
     checked: checked,
     radio: true,
     label: widget.label,
-    labelStyle: widget.labelStyle,
-    size: widget.size,
     marker: widget.builder?.call(context),
   );
 }

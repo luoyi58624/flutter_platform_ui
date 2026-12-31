@@ -47,7 +47,7 @@ void main() {
     before.requestFocus();
     await t.pumpAndSettle();
     await key(t, .tab);
-    expect(mark(t, 3).focusNode!.hasPrimaryFocus, isTrue);
+    expect(FocusManager.instance.primaryFocus?.context?.widget, same(mark(t, 3)));
     expect(mark(t, 3).semantics!.properties.checked, isTrue);
     expect(mark(t, 2).semantics!.properties.onTap, isNull);
     await key(t, .arrowUp);

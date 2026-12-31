@@ -91,8 +91,9 @@ class _DialogExampleState extends State<DialogExample> {
             children: [
               for (final city in cities)
                 Radio<String>(
+                  value: city,
                   label: city,
-                  style: const Style(alignment: AlignmentDirectional.centerStart),
+                  style: const .new(alignment: AlignmentDirectional.centerStart),
                 ),
             ],
           ),

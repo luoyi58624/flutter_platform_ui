@@ -21,7 +21,7 @@ void main() {
       }
       final selected = ValueNotifier<int?>(3);
       addTearDown(selected.dispose);
-      final groupChanges = <int?>[], itemChanges = <int>[];
+      final groupChanges = <int?>[];
       await tester.pumpWidget(
         AndroidTestHost.build(
           Row(
@@ -35,13 +35,7 @@ void main() {
                   mainAxisSize: .min,
                   children: [
                     for (int i = 1; i <= 4; i++)
-                      Radio<int>(
-                        value: i,
-                        disabled: i == 2,
-                        focusNode: nodes[i],
-                        label: '项$i',
-                        onChanged: itemChanges.add,
-                      ),
+                      Radio<int>(value: i, disabled: i == 2, focusNode: nodes[i], label: '项$i'),
                   ],
                 ),
               ),
@@ -68,13 +62,13 @@ void main() {
       await press(LogicalKeyboardKey.tab, 5);
       expect(selected.value, 3);
       expect(groupChanges, [1, 4, 1, 3]);
-      expect(itemChanges, groupChanges);
       selected.value = 2;
       await tester.pumpAndSettle();
       await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
       await press(LogicalKeyboardKey.tab, 1);
       await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
       expect(selected.value, 2, reason: '进入选中项已禁用的组只移动焦点');
+      expect(groupChanges, [1, 4, 1, 3, 2], reason: '外部改值只通知一次，焦点进入不重复提交');
       expect(nodes.map((n) => n.skipTraversal), everyElement(isFalse));
       await tester.pumpWidget(const SizedBox());
     }
@@ -93,8 +87,8 @@ void main() {
           child: Column(
             mainAxisSize: .min,
             children: [
-              const Radio<String>(label: '甲'),
-              const Radio<String>(label: '乙', disabled: true),
+              const Radio<String>(value: '甲', label: '甲'),
+              const Radio<String>(value: '乙', label: '乙', disabled: true),
               Radio<bool>.toggle(label: '独立', focusNode: toggle),
             ],
           ),
@@ -152,8 +146,8 @@ void main() {
         child: Row(
           mainAxisSize: .min,
           children: [
-            Radio<String>(label: '小号'),
-            Radio<String>(label: '中号'),
+            Radio<String>(value: '小号', label: '小号'),
+            Radio<String>(value: '中号', label: '中号'),
             Radio<String>(value: 'large', label: '大号', disabled: true),
           ],
         ),
@@ -207,7 +201,7 @@ void main() {
     for (final direction in TextDirection.values) {
       await tester.pumpWidget(
         AndroidTestHost.build(
-          Radio<bool>.toggle(label: '点击这一段长标签', size: 26),
+          Radio<bool>.toggle(label: '点击这一段长标签'),
           direction: direction,
           brightness: .dark,
         ),
@@ -236,9 +230,9 @@ void main() {
           child: const Row(
             mainAxisSize: .min,
             children: [
-              Radio<String>(label: 'A'),
-              Radio<String>(label: 'B'),
-              Radio<String>(label: 'C'),
+              Radio<String>(value: 'A', label: 'A'),
+              Radio<String>(value: 'B', label: 'B'),
+              Radio<String>(value: 'C', label: 'C'),
             ],
           ),
         ),
