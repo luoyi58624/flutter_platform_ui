@@ -103,6 +103,14 @@ void main() {
       _select(tester, 0, 0, end: _second);
       await tester.pump();
       expect(await _pixel(tester, member, marker), _blue, reason: '只跨过段落边界、尚未选中下一段字符，也要使原范围重绘');
+      final document = tester.allRenderObjects.whereType<RenderSelectionView>().single.document;
+      expect(document.selectedText(), '$text\n');
+      _select(tester, text.length, 0, end: _second);
+      await tester.pump();
+      expect(document.selectedText(), '\n');
+      expect(await _pixel(tester, member, marker), _blue);
+      _select(tester, text.length, 1, end: _second);
+      expect(document.selectedText(), '\nb');
 
       _select(tester, 0, 1, end: _second);
       await tester.pump();
@@ -115,7 +123,6 @@ void main() {
       expect(await _pixel(tester, member, marker), _blue, reason: '自然宽度节点外也能看到新增色块');
       expect(member.currentSelectionRange, TextRange(start: 0, end: text.length));
       expect(member.size, size);
-      final document = tester.allRenderObjects.whereType<RenderSelectionView>().single.document;
       expect(document.selectedText(), '$text\nb', reason: '复制不能增加显示用的空格');
 
       // 本段的真实范围不变，仅段落换行退出选区，也必须使缓存与绘制一起更新。

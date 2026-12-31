@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../testing.dart';
 import '../cores/div/support/el_test_app.dart';
+import '../cores/selection/support/selection.dart' show mouseClick, kSelectionClickGap;
 
 void main() {
   TextEngine engineOf(WidgetTester tester, Text text) =>
@@ -143,7 +144,7 @@ void main() {
     for (final cross in [false, true, false]) {
       await mouse.moveTo((cross ? next : row).centerRight + const Offset(4, 0));
       await tester.pump();
-      expect(controller.text, 'H2O πr2 按 Ctrl + C 复制${cross ? '\nNext' : ''}');
+      expect(controller.text, 'H2O πr2 按 Ctrl + C 复制${cross ? '\n\nNext' : ''}');
       // Chrome 的 sub/sup/kbd 按字符宽度与父行等高。逐像素检查，不只看文字是否变白。
       await tester.runAsync(() async {
         final image = await boundary.toImage();
@@ -177,6 +178,11 @@ void main() {
     expect(partial.height, row.height);
     expect(partial.width, closeTo(widths[2].width / 2, .01));
     await mouse.up();
+    await tester.pump(kSelectionClickGap);
+    await mouseClick(tester, row.topLeft + widths.first.center, count: 2);
+    expect(controller.text, 'H2O');
+    await mouseClick(tester, tester.getCenter(find.byWidget(keys.first)), count: 3);
+    expect(controller.text, 'H2O πr2 按 Ctrl + C 复制\n\n');
   });
 
   testWidgets('窄段落自动折行：每行独立计算带高，复制不插入软换行', (tester) async {

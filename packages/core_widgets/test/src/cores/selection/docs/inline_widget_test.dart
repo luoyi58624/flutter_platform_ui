@@ -82,6 +82,71 @@ void main() {
     await mouse.up();
   });
 
+  testWidgets('双击在整段分词，三击从行内子项扩展到硬换行，不含下段首字', (tester) async {
+    final controller = SelectionController();
+    addTearDown(controller.dispose);
+    const sub = Div(
+      style: .new(fontSize: 12, transform: .translateY(3)),
+      child: '2',
+    );
+    const formula = Div(
+      child: [
+        'first\nH',
+        WidgetSpan(child: sub),
+        'O end',
+      ],
+    );
+    await tester.pumpWidget(host(controller, [formula, next]));
+    final digit = tester.getCenter(find.byWidget(sub));
+    final row = tester.getRect(find.byWidget(formula));
+    for (final x in [row.left + 10, digit.dx, digit.dx + 16]) {
+      await mouseClick(tester, Offset(x, digit.dy), count: 2);
+      expect(controller.text, 'H2O');
+    }
+    await mouseClick(tester, digit, count: 3);
+    expect(controller.text, 'H2O end\n');
+    expect(member(tester, next).currentSelectionRange, isNull);
+  });
+
+  testWidgets('Windows 双击行内单词带上父段的空格，不跨过硬换行', (tester) async {
+    final controller = SelectionController();
+    addTearDown(controller.dispose);
+    const word = Div(child: 'Ctrl');
+    const line = Div(
+      child: [
+        '按 ',
+        WidgetSpan(child: word),
+        '  \nC',
+      ],
+    );
+    await tester.pumpWidget(host(controller, [line]));
+    await mouseClick(tester, tester.getCenter(find.byWidget(word)), count: 2);
+    expect(controller.text, 'Ctrl  ');
+  }, variant: TargetPlatformVariant.only(.windows));
+
+  testWidgets('禁选的占位不复制，也不由父段补色；正文中的零宽字符原样保留', (tester) async {
+    final controller = SelectionController();
+    addTearDown(controller.dispose);
+    const disabled = Div(
+      style: .new(userSelect: .none),
+      child: 'CD',
+    );
+    const paragraph = Div(
+      child: [
+        'a\u200bb',
+        WidgetSpan(child: disabled),
+        'e\u2060f',
+      ],
+    );
+    await tester.pumpWidget(host(controller, [paragraph]));
+    controller.selectAll();
+    await tester.pump();
+    expect(controller.text, 'a\u200bbe\u2060f');
+    final outer = member(tester, paragraph);
+    final child = tester.getRect(find.byWidget(disabled)).shift(-tester.getTopLeft(find.byWidget(paragraph)));
+    expect(outer.adjustedSelectionPaintRectsForRange(outer.currentSelectionRange!).any(child.overlaps), isFalse);
+  });
+
   testWidgets('全选多个和嵌套的 WidgetSpan 时保留父段尾文，真实占位不与图标混淆', (tester) async {
     final controller = SelectionController();
     addTearDown(controller.dispose);

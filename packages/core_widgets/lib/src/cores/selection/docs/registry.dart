@@ -14,6 +14,7 @@ class SelectionMember {
   SelectionTextSnapshot? snapshot;
   SelectionTextSnapshot? _sourceSnapshot;
   _InlineSlot? _inline;
+  bool _paragraph = false;
   int contentRevision = 0;
 
   /// [other] 在本段落中的直属占位；支持 WidgetSpan 内继续嵌套富文本。
@@ -351,6 +352,8 @@ class SelectionRegistry(final RenderObject root) implements VirtualSelectionObse
       order[member] = entries.length;
       entries.add(member);
       if (member.participant case final participant?) {
+        // 回收后仍保留 P 与普通块的分隔语义，不持有 Widget。
+        member._paragraph = DivElement.from(participant.box)?.widget is P;
         bindings[participant] = member;
         index[participant] = ordered.length;
         ordered.add(participant);

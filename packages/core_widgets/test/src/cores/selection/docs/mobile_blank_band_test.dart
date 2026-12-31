@@ -111,7 +111,8 @@ void main() {
         final blankY = tester.getRect(upper).bottom + 30;
         await move(upper, 2, blankY, '${_upperText.substring(2)}\n${_lowerText.substring(0, 5)}');
         await move(upper, 8, blankY, '${_upperText.substring(8)}\n${_lowerText.substring(0, 5)}');
-        await move(upper, 10, blankY, _lowerText.substring(0, 5));
+        await move(upper, 10, blankY, '\n${_lowerText.substring(0, 5)}');
+        expect(participantRange(tester, upper), const TextRange.collapsed(10));
         expect(
           root.session.endpointsListenable.value!.start.globalPosition.dx,
           closeTo(tester.getRect(upper).right, 1),

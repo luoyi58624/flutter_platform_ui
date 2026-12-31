@@ -5,9 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/selection.dart';
 
-/// 文档拖选合同：真实行带按当前几何取点，鼠标进入空白后沿用最近活动行，横坐标继续更新。
+/// 文档拖选合同：鼠标在正文和空白中均按当前几何取点，横坐标继续更新。
 ///
-/// - 空白保留活动行带，不因首尾或段间空白吸到整段边界
+/// - 空白按距离投影到相邻行，不吸到整段边界
 /// - 行内轴最近：同一行带内的横向空隙取横向最近的块；行尾右侧空白归该行行尾
 /// - Stack 取最近分支：指针在全部子盒之外时选几何上最近的分支
 ///
@@ -34,7 +34,7 @@ const _a = Key('a');
 const _b = Key('b');
 
 void main() {
-  testWidgets('两段之间的垂直空隙：保留活动行带并按横坐标更新范围', (tester) async {
+  testWidgets('两段之间的垂直空隙：按距离选行并按横坐标更新范围', (tester) async {
     final controller = SelectionController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(
@@ -52,9 +52,21 @@ void main() {
     for (final y in [a.bottom + 5, a.bottom + 15, b.top - 15, b.top - 5]) {
       final x = caretPoint(tester, _k(_a), 3).dx;
       await mouseDrag(tester, textStart(tester, _k(_a)), Offset(x, y));
-      expect(controller.text, 'alp', reason: '空隙 y=$y 仍按活动行第 3 个插入点更新');
-      expect(participantRange(tester, _k(_a)), const TextRange(start: 0, end: 3));
+      final above = y < a.bottom + 20;
+      expect(controller.text, above ? 'alp' : 'alpha one\nbra', reason: '空隙 y=$y');
+      expect(participantRange(tester, _k(above ? _a : _b)), const TextRange(start: 0, end: 3));
     }
+  });
+
+  testWidgets('块的下外边距与 Flex 间距不同，靠近上段也投影到下一段', (tester) async {
+    final controller = SelectionController();
+    addTearDown(controller.dispose);
+    final first = _text(_a, 'ABC', style: _style.copyWith(margin: const EdgeInsets.only(bottom: 40)));
+    await tester.pumpWidget(_app(SelectionArea(controller: controller, child: _column([first, _text(_b, 'DEF')]))));
+    final top = tester.getTopLeft(_k(_a));
+    final end = caretPoint(tester, _k(_b), 1);
+    await mouseDrag(tester, top + const Offset(1, 10), Offset(end.dx, top.dy + 23));
+    expect(controller.text, 'ABC\nD');
   });
 
   testWidgets('指针越出首末块时沿用原行带，横向移动仍改变范围', (tester) async {
@@ -363,6 +375,17 @@ void main() {
     expect(participantRange(tester, _k(_a)), const TextRange(start: 5, end: 17));
   });
 
+  testWidgets('混排 RTL 片段外缘与相邻正文共用插入点，内部仍按反向文字顺序取点', (tester) async {
+    final controller = SelectionController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(_app(SelectionArea(controller: controller, child: _text(_a, 'ABC אבג DEF'))));
+    final first = textStart(tester, _k(_a));
+    for (final (x, text) in [(82, 'ABC '), (98, 'ABC אב'), (122, 'ABC א'), (138, 'ABC אבג')]) {
+      await mouseDrag(tester, first, first + Offset(x - 1, 0));
+      expect(controller.text, text);
+    }
+  });
+
   testWidgets('RTL 段落：视觉行尾一侧的空白解析到逻辑末尾', (tester) async {
     const text = 'אבג דהו';
     final controller = SelectionController();
@@ -398,7 +421,7 @@ void main() {
     expect(controller.text, text, reason: '反向起手于视觉行尾空白同样解析到逻辑末尾');
   });
 
-  testWidgets('同一空白点沿用各自路径最近经过的活动行带', (tester) async {
+  testWidgets('同一段间空白点与拖动路径无关，中点归下段', (tester) async {
     final controller = SelectionController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(
@@ -418,15 +441,10 @@ void main() {
     final blank = Offset(caretPoint(tester, _k(_a), 3).dx, a.bottom + 20);
     final anchor = caretPoint(tester, _k(_a), 2);
 
-    final paths = <String, (List<Offset>, String, TextRange?)>{
-      '直接': ([anchor, blank], 'p', null),
-      '先经过上方': ([anchor, caretPoint(tester, _k(_a), 7), Offset(blank.dx, a.top - 10), blank], 'p', null),
-      '先经过下段': ([anchor, caretPoint(tester, _k(_b), 6), blank], 'pha one\nbra', const TextRange(start: 0, end: 3)),
-    };
-    for (final MapEntry(key: name, value: path) in paths.entries) {
-      await mouseDragPath(tester, path.$1);
-      expect(controller.text, path.$2, reason: name);
-      expect(participantRange(tester, _k(_b)), path.$3, reason: name);
+    for (final via in <Offset?>[null, Offset(blank.dx, a.top - 10), caretPoint(tester, _k(_b), 6)]) {
+      await mouseDragPath(tester, [anchor, ?via, blank]);
+      expect(controller.text, 'pha one\nbra', reason: '途经 $via');
+      expect(participantRange(tester, _k(_b)), const TextRange(start: 0, end: 3));
     }
   });
 

@@ -113,10 +113,10 @@ void main() {
       doc.words[_c] = '末尾';
       await tester.pump();
       expect(doc.range(_c), isNull);
-      expect(doc.selection.text, 'First\n👋🏼');
+      expect(doc.selection.text, 'First\n👋🏼\n', reason: '尾端回到第三段开头，仍跨过第二段的换行');
       TextResolver.instance = null;
       await tester.pump();
-      expect(doc.selection.text, 'Alpha\nHello world');
+      expect(doc.selection.text, 'Alpha\nHello world\n');
     });
   }
 
@@ -289,10 +289,10 @@ void main() {
       ..['row-4'] = '通り';
     TextResolver.instance = next;
     await tester.pump();
-    expect(doc.selection.text, 'row-2\nrow-3');
+    expect(doc.selection.text, 'row-2\nrow-3\n');
     scroll.currentState!.jumpTo(0);
     await tester.pump();
-    expect(doc.selection.text, '駅\n橋');
+    expect(doc.selection.text, '駅\n橋\n');
     expect(doc.range('row-2'), const TextRange(start: 0, end: 1));
     expect(doc.range('row-4'), isNull);
   });

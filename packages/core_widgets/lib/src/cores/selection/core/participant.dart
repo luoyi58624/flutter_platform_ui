@@ -59,7 +59,7 @@ abstract interface class SelectionParticipantRegistrar {
   /// 撤下成员，常驻成员的端点移到相邻成员。
   void unregisterSelectionParticipant(SelectionParticipant participant);
 
-  /// 成员当前的非空选中范围；未选中时为 null。
+  /// 成员当前选中范围；仅选段间换行时为段尾折叠范围，未选中时为 null。
   TextRange? selectionRangeOf(SelectionParticipant participant);
 
   /// 是否选中了本成员之后的段落换行，仅用于绘制，不扩展真实字符范围。
@@ -142,9 +142,13 @@ abstract class SelectionContent {
   /// 按直属子盒顺序给出各行内占位在原文中的 UTF-16 偏移。普通成员不包含行内子树。
   List<int>? get selectionPlaceholderOffsets => null;
 
-  /// 原文的字素边界；复制文本过滤零宽字符等内容时，适配器必须保留原始偏移。
+  /// 普通排版段落保留占位符的原文；编辑器和原子对象自行管理偏移，不展开。
+  @internal
+  String? get selectionLayoutText => null;
+
+  /// 字素边界使用排版偏移，不能用过滤了图标的复制文本推算。
   CharacterBoundary get selectionCharacterBoundary =>
-      CharacterBoundary(selectionTextForRange(TextRange(start: 0, end: selectionTextLength)));
+      .new(selectionLayoutText ?? selectionTextForRange(.new(start: 0, end: selectionTextLength)));
 
   /// 离屏后仍可按原偏移读取文本；快照只保留文本，不持有内容引擎或渲染对象。
   SelectionTextSnapshot captureSelectionText() {
@@ -397,7 +401,7 @@ abstract class SelectionParticipant {
   /// **UserSelect.all** 作用域根；null = 不在 all 作用域内。
   RenderObject? get userSelectAllScopeRoot => _userSelectAllScopeRoot;
 
-  /// 根持有的当前非空范围；未选中时为 null。
+  /// 根持有的选中范围；仅选段间换行时为段尾折叠范围，未选中时为 null。
   TextRange? get currentSelectionRange => _disposed ? null : _registrar?.selectionRangeOf(this);
 
   /// 当前范围是否跨过本成员末尾的段落换行。

@@ -82,25 +82,34 @@ final class _TextSelectionAdapter extends SelectionContent {
   @override
   List<int>? get selectionPlaceholderOffsets => _engine._hasInline ? _engine.structure._placeholderOffsets : null;
 
-  /// 保留内联占位符与零宽字符偏移的原文字素边界。
   @override
-  CharacterBoundary get selectionCharacterBoundary => .new(_engine._plain);
+  String get selectionLayoutText => _engine._plain;
 
   @override
-  int selectionOffsetForLocalPosition(Offset position, {required double fallbackHalfWidth}) => !_engine._hasLayout
-      ? (position.dx <= fallbackHalfWidth / 2 ? 0 : _engine._plain.length)
-      : _engine._painter
-            .getPositionForOffset(position - _engine.textPaintOrigin)
-            .offset
-            .clamp(0, _engine._plain.length);
-  @override
-  String selectionTextForRange(TextRange range) {
-    return _selectionText(_engine._plain, _range(range));
+  int selectionOffsetForLocalPosition(Offset position, {required double fallbackHalfWidth}) {
+    if (!_engine._hasLayout) return position.dx <= fallbackHalfWidth / 2 ? 0 : _engine._plain.length;
+    final painter = _engine._painter;
+    var local = position - _engine.textPaintOrigin;
+    final glyph = painter.getClosestGlyphForOffset(local);
+    // 双向文字交界处有两个逻辑插入点。视觉边缘与相邻正文一致，反向片段内部仍按字形取点。
+    if (glyph != null && glyph.writingDirection != painter.textDirection) {
+      final box = glyph.graphemeClusterLayoutBounds;
+      // 字形边缘可能落在亚像素上，向外探半个逻辑像素，避免取整后仍命中原字形。
+      final adjacent = Offset(local.dx < box.center.dx ? box.left - .5 : box.right + .5, local.dy);
+      if (painter.getClosestGlyphForOffset(adjacent)?.writingDirection == painter.textDirection) local = adjacent;
+    }
+    return painter.getPositionForOffset(local).offset.clamp(0, _engine._plain.length);
   }
 
   @override
+  String selectionTextForRange(TextRange range) => _selectionText(_engine._plain, _range(range));
+
+  // 只过滤字体图标和组件占位，不删除正文中的零宽空格与连接符。
+  static String _selectionText(String plain, TextRange range) => range.textInside(plain).replaceAll('\ufffc', '');
+
+  @override
   SelectionTextSnapshot captureSelectionText() {
-    // 内联占位符仍占逻辑偏移，切片后再过滤，离屏扩选才能沿用原范围。
+    // 保留原始 UTF-16 偏移，行内占位在文档导出时才移除。
     final plain = _engine._plain;
     return (length: plain.length, textForRange: (range) => _selectionText(plain, range));
   }
@@ -112,21 +121,16 @@ final class _TextSelectionAdapter extends SelectionContent {
     return (length: source.length, textForRange: (range) => _selectionText(source, range));
   }
 
-  static String _selectionText(String plain, TextRange range) =>
-      plain.substring(range.start, range.end).replaceAll(RegExp('[\u200b\u2060\ufffc]'), '');
-
   TextRange _range(TextRange range) =>
       .new(start: range.start.clamp(0, _engine._plain.length), end: range.end.clamp(0, _engine._plain.length));
+
   @override
-  TextRange selectionWordBoundaryAt(int offset) {
-    final probe = offset.clamp(0, math.max(0, _engine._plain.length - 1)).toInt();
-    for (final match in CjkRun._pattern.allMatches(_engine._plain)) {
-      if (match.start <= probe && probe < match.end) return .new(start: match.start, end: match.end);
-    }
-    return !_engine._hasLayout
-        ? .collapsed(probe)
-        : _engine._painter.getWordBoundary(.new(offset: offset.clamp(0, _engine._plain.length)));
-  }
+  TextRange selectionWordBoundaryAt(int offset) => !_engine._hasLayout
+      ? .collapsed(offset)
+      : _engine._painter.getWordBoundary(.new(offset: offset.clamp(0, _engine._plain.length)));
+
+  @override
+  TextRange selectionParagraphBoundaryAt(int offset) => ParagraphBoundary(_engine._plain).getTextBoundaryAt(offset);
 
   @override
   SelectionCaretGeometry? selectionCaretGeometryAt(int offset) {
@@ -242,29 +246,15 @@ final class _TextSelectionAdapter extends SelectionContent {
     if (boxes.isEmpty) return const [];
     final result = <Rect>[];
     final bands = _lineBands();
-    // 仅混排需要匹配占位。沿子链一次建表，避免每个选中文字框重新扫描段落和子链。
-    Map<Rect, RenderBox>? inline;
-    if (_engine._hasInline) {
-      final host = _engine._host!;
-      var child = host.firstChild;
-      inline = {};
-      for (final placeholder in _engine._painter.inlinePlaceholderBoxes ?? const <TextBox>[]) {
-        inline[placeholder.toRect()] = child!;
-        child = host.childAfter(child);
-      }
-    }
+    // 文档只给实际文字着色。可选子项自行绘制，禁选或未登记的占位也不能由父段补色。
+    final inline = _engine._hasInline && _participant?.currentSelectionRange != null
+        ? _engine._painter.inlinePlaceholderBoxes?.map((box) => box.toRect()).toSet()
+        : null;
     final origin = _engine.textPaintOrigin;
-    // 单独查询排版几何时保留所有占位框；文档绘制时同一位置只铺一次底色。
-    final document = inline == null || _participant?.currentSelectionRange == null ? null : _participant?.registrar;
     var index = 0;
     for (final box in boxes) {
       final rect = box.toRect();
-      if (rect.isEmpty) continue;
-      // 同一文档的行内成员始终自行着色，不能根据当帧是否已选中来切换占位的绘制归属。
-      final child = inline?[rect];
-      if (child != null && document != null && selectionParticipantsOf([child]).any((p) => p.registrar == document)) {
-        continue;
-      }
+      if (rect.isEmpty || (inline?.contains(rect) ?? false)) continue;
       if (inlineBounds != null) {
         // HTML 行内文字按字符宽度着色，按键的边框和水平内边距不属于文字。
         result.add(Rect.fromLTRB(box.left + origin.dx, inlineBounds.top, box.right + origin.dx, inlineBounds.bottom));
@@ -294,7 +284,6 @@ final class _TextSelectionAdapter extends SelectionContent {
   List<Rect> _selectionBreakRects(TextRange range) {
     if (!_engine._hasLayout) return const [];
     final safe = _range(range);
-    if (safe.isCollapsed) return const [];
     final plain = _engine._plain;
     final offsets = <int>{};
     for (final match in _hardBreak.allMatches(plain)) {
@@ -389,14 +378,14 @@ final class _TextSelectionAdapter extends SelectionContent {
   }
 }
 
-/// CJK 连跑判定，供双击选词使用。
+/// 触摸在中日韩文字上按字素推进，不改变鼠标使用的词边界。
 abstract final class CjkRun {
   static final _pattern = RegExp(
     r'[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u3040-\u30ff\u31f0-\u31ff\uac00-\ud7af\u{20000}-\u{2fa1f}]+',
     unicode: true,
   );
 
-  /// 供选区根判断双击范围是否为完整 CJK 连跑。
+  /// 判断整个范围是否只含中日韩文字。
   static bool matches(String text, TextRange range) =>
       range.isValid &&
       !range.isCollapsed &&

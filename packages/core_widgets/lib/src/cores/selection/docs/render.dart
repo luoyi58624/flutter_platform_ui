@@ -313,6 +313,7 @@ class RenderSelectionView extends RenderProxyBox
     _host?._nested.remove(this);
     session.removeListener(_scheduleSync);
     session.dispose();
+    _backend._wordProbe?.dispose();
     _controller?._unbindDelegate(this);
     _dispatcher.dispose();
     _endpoints.dispose();
@@ -433,7 +434,7 @@ class RenderSelectionView extends RenderProxyBox
   /// 焦点落在嵌套根内的控件上（例如只读编辑器）时，按键会先冒泡到外层文档，
   /// 同样按焦点所在的最深嵌套根限定全选范围。
   bool _handleKey(KeyEvent event) {
-    if (event is! KeyDownEvent || !attached || !_enabled) return false;
+    if (event is KeyUpEvent || !attached || !_enabled) return false;
     final primary = FocusManager.instance.primaryFocus;
     final focused = primary?.context?.findRenderObject();
     // OverlayPortal 保留逻辑焦点链，浮层内容的渲染树已离开下方文档。
@@ -451,6 +452,8 @@ class RenderSelectionView extends RenderProxyBox
       _selectAll(scope);
     } else if (Shortcut.copy.matches(event) && resolveSelectionInfo() != null) {
       unawaited(copySelection());
+    } else if (FocusManager.instance.primaryFocus is SelectionRootFocusNode && !session.contextMenuOpen) {
+      return _backend._extendByKey(event.logicalKey);
     } else {
       return false;
     }

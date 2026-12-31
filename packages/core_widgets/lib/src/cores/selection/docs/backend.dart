@@ -39,6 +39,7 @@ class _DocumentHandleAnchor(var _DocumentPosition fixed) {
 
 /// 文档端点模型接入公共会话：字符 / 词 / 段、长按、句柄、快照与滚动目标。
 class _DocumentSelectionBackend(final RenderSelectionView root) implements SelectionBackend {
+  TextPainter? _wordProbe;
   SelectionDocument get document => root.document;
   SelectionRegistry get _registry => root.registry;
   SelectionResolver get _resolver => root.resolver;
@@ -165,7 +166,7 @@ class _DocumentSelectionBackend(final RenderSelectionView root) implements Selec
       clearSelection();
       return true;
     }
-    final point = initial || tap ? _resolver.resolve(global) : _resolveDragPoint(global);
+    final point = tap || initial && global == anchor.global ? _resolver.resolve(global) : _resolveDragPoint(global);
     root._dispatchWith(() {
       if (anchor.unit == SelectionUnit.character) {
         _selectCharacters(anchor, point, initial: initial, tap: tap);
@@ -176,10 +177,13 @@ class _DocumentSelectionBackend(final RenderSelectionView root) implements Selec
     return true;
   }
 
-  /// 鼠标、长按和句柄共用拖选取点：留白只沿用活动行，横向仍随指针更新。
+  /// 鼠标按当前几何投影，长按和句柄保留跨行缓冲，避免指尖在行边缘抖动。
   SelectionPointHit? _resolveDragPoint(Offset global) {
     final point = _resolver.resolve(global);
     if (root.session.shouldProjectSelectionOutsideLine(global)) return point;
+    if (root.session.activePointerKind == .mouse && !root.session.isHandleDragInProgress) {
+      return _resolver._projectGap(point, global, nearest: true);
+    }
     // 原子输入框按整个控件边界进出，不套用文字行带滞留。
     if (point != null && (point.participant.selectionIsAtomic || _lineBand(point) != null)) return point;
     final focus = document.focus;
@@ -209,7 +213,7 @@ class _DocumentSelectionBackend(final RenderSelectionView root) implements Selec
           start = press == null ? null : _focusEdge(press);
         }
         if (start == null) return;
-        document.setEdges(start, start);
+        document.setEdges(start, start, atomicScopes: true);
       }
       final start = _capture(document.anchor);
       if (tap && fixed == null) {
@@ -220,7 +224,10 @@ class _DocumentSelectionBackend(final RenderSelectionView root) implements Selec
         anchor.followsCaret = anchor.pressedCaret != null && start != anchor.pressedCaret;
       }
     }
-    if (point == null) return;
+    // 在 all 内起手就已选中整个对象，普通拖动不把它再拆成字符范围。
+    if (point == null || anchor.fixed == null && document.anchor?.member.participant?.userSelectAllScopeRoot != null) {
+      return;
+    }
     final target = _focusEdge(point);
     if (anchor.followsCaret) {
       document.setEdges(target, target);
@@ -236,7 +243,20 @@ class _DocumentSelectionBackend(final RenderSelectionView root) implements Selec
       final range = _unitRange(press, anchor.unit, touch: anchor.touch);
       // `userSelect: all` 作用域内的第三击不改变已有的整体选区。
       if (range == null) return;
-      document.setEdges(range.$1, range.$2, atomicScopes: true);
+      // Windows 双击会带上词尾空格；拖动仍以原词为锚点，反向扩展不多选空格。
+      var end = range.$2;
+      if (!anchor.touch &&
+          anchor.unit == .word &&
+          defaultTargetPlatform == .windows &&
+          press.participant.userSelectAllScopeRoot == null) {
+        final text = end.member.participant?.selectionContent?.selectionLayoutText;
+        var to = end.offset;
+        while (text != null && to < text.length && text.codeUnitAt(to) == 0x20) {
+          to++;
+        }
+        end = (member: end.member, offset: to);
+      }
+      document.setEdges(range.$1, end, atomicScopes: true);
       anchor.unitStart = _capture(range.$1);
       anchor.unitEnd = _capture(range.$2);
       if (anchor.touch) anchor.line = _lineBand(press);
@@ -273,43 +293,20 @@ class _DocumentSelectionBackend(final RenderSelectionView root) implements Selec
     final start = anchor.unitStart;
     final end = anchor.unitEnd;
     if (start == null || end == null) return;
-    final sticky = _stickyLineEdge(anchor.line, point, global);
+    final sticky = _stickyLinePoint(anchor.line, point, global);
     if (sticky == null) anchor.line = _lineBand(point);
-    final raw = sticky ?? _focusEdge(point, anchor: start.edge);
+    final hit = sticky ?? point;
+    final raw = _focusEdge(hit, anchor: start.edge);
     final afterStart = document.compare(raw, start.edge);
     final afterEnd = document.compare(raw, end.edge);
     if (afterStart == null || afterEnd == null) return;
-    final participant = raw.member.participant!;
-    final length = participant.selectionTextLength;
-    if (afterEnd > 0) {
-      final word = _normalized(participant.selectionWordBoundaryAt(raw.offset), length);
-      final character = word != null && _isCjkRun(participant, word);
-      var offset = character
-          ? _adjacentCharacterOffset(participant, raw.offset, forward: true)
-          : (word?.end ?? raw.offset);
-      if (identical(raw.member, start.member) && offset <= start.offset) {
-        offset = _adjacentCharacterOffset(participant, start.offset, forward: true);
-      }
-      document.setEdges(start.edge, (member: raw.member, offset: math.min(offset, length)), atomicScopes: true);
-    } else if (afterStart < 0) {
-      if (point.vertical > 0 &&
-          raw.offset == length &&
-          (document.compare(raw, end.edge) ?? 0) < 0 &&
-          !identical(raw.member, end.member)) {
-        return;
-      }
-      final word = _normalized(participant.selectionWordBoundaryAt(raw.offset), length);
-      final character = word != null && _isCjkRun(participant, word);
-      var offset = character
-          ? (_characterBoundary(participant).getLeadingTextBoundaryAt(raw.offset) ?? 0)
-          : (word?.start ?? raw.offset);
-      if (identical(raw.member, end.member) && offset >= end.offset) {
-        offset = _adjacentCharacterOffset(participant, end.offset, forward: false);
-      }
-      document.setEdges(end.edge, (member: raw.member, offset: math.max(offset, 0)), atomicScopes: true);
-    } else {
-      document.setEdges(start.edge, end.edge, atomicScopes: true);
-    }
+    if (afterEnd <= 0 && afterStart >= 0) return document.setEdges(start.edge, end.edge, atomicScopes: true);
+    if (afterStart < 0 && hit.vertical > 0 && raw.offset == raw.member.length && raw.member != end.member) return;
+    final unit = hit.inside && !hit.participant.selectionIsAtomic ? _unitRange(hit, anchor.unit, touch: true) : null;
+    final forward = afterEnd > 0;
+    final fixed = forward ? start.edge : end.edge;
+    final target = (forward ? unit?.$2 : unit?.$1) ?? raw;
+    document.setEdges(fixed, target, atomicScopes: true);
   }
 
   /// 落点所在行带；不在成员行带内（块间空白、原子内容）时为 null。
@@ -325,7 +322,7 @@ class _DocumentSelectionBackend(final RenderSelectionView root) implements Selec
 
   /// AOSP `getCurrentLineAdjustedForSlop`：落点离开上一行带但未超出缓冲（半行高，限制在
   /// 8–45 逻辑像素）时，仍按上一行的同一横坐标取点。
-  SelectionEndpoint? _stickyLineEdge(
+  SelectionPointHit? _stickyLinePoint(
     ({SelectionParticipant participant, double top, double bottom})? line,
     SelectionPointHit point,
     Offset global,
@@ -337,8 +334,7 @@ class _DocumentSelectionBackend(final RenderSelectionView root) implements Selec
     if (local.dy >= line.top && local.dy <= line.bottom) return null;
     final slop = ((line.bottom - line.top) / 2).clamp(_lineSlopMin, _lineSlopMax);
     if (local.dy < line.top - slop || local.dy > line.bottom + slop) return null;
-    final offset = participant.selectionOffsetForLocalPosition(Offset(local.dx, (line.top + line.bottom) / 2));
-    return document.endpointOf(participant, offset.clamp(0, participant.selectionTextLength));
+    return _resolver._leaf(participant, .new(local.dx, (line.top + line.bottom) / 2));
   }
 
   static const double _lineSlopMin = 8;
@@ -359,35 +355,65 @@ class _DocumentSelectionBackend(final RenderSelectionView root) implements Selec
       final last = ordered[scope.$2];
       return (document.endpointOf(first, 0)!, document.endpointOf(last, last.selectionTextLength)!);
     }
-    final length = participant.selectionTextLength;
-    var range = participant.selectionIsAtomic
-        ? TextRange(start: 0, end: length)
-        : unit == SelectionUnit.paragraph
-        ? participant.selectionParagraphBoundaryAt(point.offset)
-        : _tapWord(participant, point.offset, point.local);
-    // 触摸长按在连续 CJK 上只选按下的字，后续拖动逐字推进。
-    if (touch && unit == SelectionUnit.word && _isCjkRun(participant, range)) {
-      final offset = point.offset.clamp(range.start, range.end - 1);
-      range = _characterBoundary(participant).getTextBoundaryAt(offset);
+    final member = _registry.memberOf(participant)!;
+    if (member.length == 0) return null;
+    if (participant.selectionIsAtomic || participant.selectionContentKind == .image) {
+      return ((member: member, offset: 0), (member: member, offset: member.length));
     }
-    final start = range.start.clamp(0, length);
-    final end = range.end.clamp(start, length);
-    return (document.endpointOf(participant, start)!, document.endpointOf(participant, end)!);
+    // 右半字的插入点已经在字后。选词、长按和三击要以实际按到的字素为准。
+    var probe = point.offset;
+    if (probe > 0) {
+      final previous = _characterBoundary(participant).getTextBoundaryAt(probe - 1);
+      if (participant.selectionPaintRectsForRange(previous).any((r) => r.contains(point.local))) probe = previous.start;
+    }
+    probe = math.min(probe, member.length - 1);
+    final inline = document._inlineText((member: member, offset: probe));
+    final offset = inline?.offset ?? probe;
+    final paragraph = unit == SelectionUnit.paragraph;
+    final text = inline?.text;
+    final range = paragraph
+        ? text == null
+              ? participant.selectionParagraphBoundaryAt(offset)
+              : ParagraphBoundary(text).getTextBoundaryAt(offset)
+        : _wordAt(participant, text, offset, touch: touch);
+    final safe = _normalized(range, text?.length ?? member.length);
+    if (safe == null) return null;
+    SelectionEndpoint at(int i) => inline?.at(i) ?? (member: member, offset: i);
+    var end = at(safe.end);
+    final plain = text ?? participant.selectionContent?.selectionLayoutText;
+    if (paragraph &&
+        !touch &&
+        plain != null &&
+        safe.end == plain.length &&
+        !TextLayoutMetrics.isLineTerminator(plain.codeUnitAt(safe.end - 1))) {
+      // 普通末行三击包含段间分隔符。编辑器只取自己的逻辑行。
+      end = document._adjacentParagraph(member, forward: true) ?? end;
+    }
+    return (at(safe.start), end);
   }
 
-  /// 词选时把 caret 在词边界上的歧义解析为「包含点击字符的那个词」。
-  TextRange _tapWord(SelectionParticipant participant, int offset, Offset local) {
-    final word = participant.selectionWordBoundaryAt(offset);
-    if (word.isCollapsed || word.start != offset || offset <= 0) return word;
-    final previous = participant.selectionWordBoundaryAt(offset - 1);
-    if (previous.isCollapsed || previous.end != offset) return word;
-    final safe = _normalized(previous, participant.selectionTextLength);
-    if (safe == null) return word;
-    final rects = participant.selectionPaintRectsForRange(safe);
-    if (rects.isNotEmpty && !rects.any((rect) => rect.inflate(SelectionResolver._edgeTolerance).contains(local))) {
-      return word;
+  /// 普通文字复用现有排版。混排按展开后的文本取词，不能用占位符切断单词。
+  TextRange _wordAt(SelectionParticipant p, String? text, int offset, {bool touch = false}) {
+    final TextRange range;
+    if (text == null) {
+      range = p.selectionWordBoundaryAt(offset);
+    } else {
+      final painter = _wordProbe ??= .new(textDirection: .ltr);
+      painter.text = TextSpan(text: text);
+      painter.layout();
+      range = painter.getWordBoundary(.new(offset: offset));
     }
-    return previous;
+    if (!range.isValid || range.isCollapsed) return range;
+    final token = text == null ? p.selectionTextForRange(range) : range.textInside(text);
+    if (!CjkRun.matches(token, .new(start: 0, end: token.length))) return range;
+    final source = text ?? p.selectionContent?.selectionLayoutText;
+    if (source == null) return range;
+    if (touch) return CharacterBoundary(source).getTextBoundaryAt(offset);
+    final word = platform.wordAt(source, offset);
+    if (word != null && word.$1 >= 0 && word.$1 <= offset && offset < word.$2 && word.$2 <= source.length) {
+      return .new(start: word.$1, end: word.$2);
+    }
+    return range;
   }
 
   static TextRange? _normalized(TextRange range, int length) {
@@ -395,12 +421,6 @@ class _DocumentSelectionBackend(final RenderSelectionView root) implements Selec
     final start = range.start.clamp(0, length);
     final end = range.end.clamp(0, length);
     return start < end ? TextRange(start: start, end: end) : null;
-  }
-
-  static bool _isCjkRun(SelectionParticipant participant, TextRange range) {
-    if (participant.selectionIsAtomic || !range.isValid || range.isCollapsed) return false;
-    final text = participant.selectionTextForRange(range);
-    return CjkRun.matches(text, TextRange(start: 0, end: text.length));
   }
 
   static CharacterBoundary _characterBoundary(SelectionParticipant participant) {
@@ -416,6 +436,48 @@ class _DocumentSelectionBackend(final RenderSelectionView root) implements Selec
         : boundary.getLeadingTextBoundaryAt(offset - 1) ?? 0;
   }
 
+  /// Shift 移动活动端。左右按字素跨过行内成员，独立段落之间的分隔符占一步。
+  bool _extendByKey(LogicalKeyboardKey key) {
+    final keys = HardwareKeyboard.instance;
+    if (!keys.isShiftPressed || keys.isAltPressed || keys.isMetaPressed) return false;
+    final edge = document.focus;
+    final p = edge?.member.participant;
+    if (edge == null || p == null) return false;
+    final SelectionEndpoint target;
+    if ((key == .home || key == .end) && !keys.isControlPressed) {
+      final first = _registry._paragraphStart(_registry.orderOf(edge.member));
+      final parent = _registry.entries[first];
+      final host = parent.participant!;
+      final line = host.selectionLineGeometryAt(parent._slotOf(edge.member) ?? edge.offset);
+      if (line == null) return false;
+      final left = (key == .home) == (host.selectionTextDirection == .ltr);
+      final offset = host.selectionOffsetForLocalPosition(
+        .new(left ? line.lineLeft : line.lineRight, line.lineTop + line.lineHeight / 2),
+      );
+      target = (member: parent, offset: offset);
+    } else if (key == .arrowLeft || key == .arrowRight) {
+      final forward = (key == .arrowRight) == (p.selectionTextDirection == .ltr);
+      final inline = document._inlineText(edge);
+      final text = inline?.text;
+      final offset = inline?.offset ?? edge.offset;
+      final probe = forward ? offset : offset - 1;
+      if (probe < 0 || probe >= (text?.length ?? p.selectionTextLength)) {
+        target = document._adjacentParagraph(edge.member, forward: forward) ?? edge;
+      } else {
+        final range = keys.isControlPressed
+            ? _wordAt(p, text, probe)
+            : (text == null ? _characterBoundary(p) : CharacterBoundary(text)).getTextBoundaryAt(probe);
+        if (!range.isValid) return false;
+        final to = forward ? range.end : range.start;
+        target = inline?.at(to) ?? (member: edge.member, offset: to);
+      }
+    } else {
+      return false;
+    }
+    root._dispatchWith(() => document.setFocus(target));
+    return true;
+  }
+
   /// 活动端：独立输入框内只能停在进入的一侧，拖过控件才把整个值纳入选区。
   SelectionEndpoint _focusEdge(SelectionPointHit point, {SelectionEndpoint? anchor}) {
     final participant = point.participant;
@@ -423,6 +485,9 @@ class _DocumentSelectionBackend(final RenderSelectionView root) implements Selec
     if (!participant.selectionIsAtomic || !point.inside) return edge;
     final fixed = anchor ?? document.anchor;
     final before = fixed != null && (document.compare(fixed, (member: edge.member, offset: 0)) ?? -1) <= 0;
+    if (fixed != null && fixed.member != edge.member && edge.member._inline == null) {
+      return document._adjacentParagraph(edge.member, forward: !before) ?? fixed;
+    }
     return (member: edge.member, offset: before || fixed == null ? 0 : participant.selectionTextLength);
   }
 
@@ -483,10 +548,13 @@ class _DocumentSelectionBackend(final RenderSelectionView root) implements Selec
     final expanding = actsAsStart ? hitVsReference < 0 : hitVsReference > 0;
     final participant = raw.member.participant!;
     if (identical(raw.member, focus.member) && !expanding) return raw;
-    final word = _normalized(participant.selectionWordBoundaryAt(raw.offset), participant.selectionTextLength);
-    if (word == null || _isCjkRun(participant, word)) return raw;
-    if (raw.offset <= word.start || raw.offset >= word.end) return raw;
-    return (member: raw.member, offset: actsAsStart ? word.start : word.end);
+    final inline = document._inlineText(raw);
+    final offset = inline?.offset ?? raw.offset;
+    if (offset <= 0 || offset >= (inline?.text.length ?? raw.member.length)) return raw;
+    final word = _wordAt(participant, inline?.text, offset, touch: true);
+    if (offset <= word.start || offset >= word.end) return raw;
+    final to = actsAsStart ? word.start : word.end;
+    return inline?.at(to) ?? (member: raw.member, offset: to);
   }
 
   /// 提案恰好落在固定端时，沿被拖端当前方向保留一个完整字素。

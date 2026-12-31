@@ -6,6 +6,9 @@ typedef SelectionEndpoint = ({SelectionMember member, int offset});
 /// 扫描窗口按首尾段落定位，实际端点可以在段落内任意深度的行内子树上。
 typedef _Span = ({int start, int end, SelectionEndpoint head, SelectionEndpoint tail});
 
+/// 同一段文字在成员内的范围和展开行内子项后的起点。只在混排选词、选段时收集。
+typedef _Run = ({SelectionMember member, int start, int end, int base});
+
 /// 文档持有端点与选区。普通拖选是范围，虚拟全选另外记录实际进入过视口的条目。
 class SelectionDocument {
   SelectionDocument(this.registry, {required this.onScheduleRefresh}) {
@@ -360,48 +363,104 @@ class SelectionDocument {
     if (_span case final span? when _allScope == null && !_stale && _spanRevision == registry.revision) {
       window = (math.max(window.$1, span.start), math.min(window.$2, registry._afterParagraph(span.end)));
     }
-    var index = window.$1;
-    final limit = window.$2;
-
-    // 前序登记的父成员只出现一次。复制时在真实占位处穿插子树，不把子文字追加成下一段。
-    String? read() {
-      final member = ordered[index++];
+    final span = _allScope == null ? _span : null;
+    var paragraph = false;
+    List<String>? parts;
+    for (var index = window.$1; index < window.$2;) {
+      final member = ordered[index];
       final range = _selected[member];
-      if (index == limit || ordered[index]._inline?.parent != member) {
-        return range == null ? null : member.textForRange(range);
+      final tail = span?.end == index;
+      final String? text;
+      if (index + 1 < window.$2 && ordered[index + 1]._inline?.parent == member) {
+        (index, text) = _readParagraph(index, window.$2);
+      } else {
+        text = range == null ? null : member.textForRange(range);
+        index++;
       }
-      final text = StringBuffer();
+      // 端点恰好在段首 / 段尾时仍跨过了分隔符。内层作用域不带走外部的换行。
+      if (text == null && !(tail && parts != null && span!.tail.offset == 0)) continue;
+      if (range?.isCollapsed == true && index == window.$2) continue;
+      parts ??= [];
+      if (text == '' && range?.isCollapsed != true) continue;
+      if (paragraph) parts.add('');
+      parts.add(text ?? '');
+      paragraph = member._paragraph;
+    }
+    return parts?.join('\n');
+  }
+
+  /// 复制和取词共用占位顺序。传入 [runs] 时读完整段落并保留到局部偏移的映射。
+  (int, String?) _readParagraph(int index, int limit, {List<_Run>? runs}) {
+    final ordered = registry.entries;
+    final text = StringBuffer();
+    var selected = false;
+    void read() {
+      final member = ordered[index++];
+      final range = runs == null ? _selected[member] : TextRange(start: 0, end: member.length);
+      if (range != null) selected = true;
       var cursor = range?.start ?? 0;
       void appendUntil(int end) {
         if (range == null) return;
         end = math.min(end, range.end);
-        if (cursor < end) text.write(member.textForRange(.new(start: cursor, end: end)));
+        if (cursor > end) return;
+        runs?.add((member: member, start: cursor, end: end, base: text.length));
+        if (cursor == end) return;
+        final slice = TextRange(start: cursor, end: end);
+        final plain = member.participant?.selectionContent?.selectionLayoutText;
+        text.write(
+          runs == null
+              ? member.textForRange(slice)
+              : plain == null
+              ? '\ufffc'
+              : slice.textInside(plain),
+        );
       }
 
       int? previous;
       while (index < limit && ordered[index]._inline?.parent == member) {
         final slot = ordered[index]._inline!.offset;
         appendUntil(slot);
-        final child = read();
-        if (child != null && child.isNotEmpty) {
-          if (slot == previous) text.writeln();
-          text.write(child);
-          previous = slot;
-        }
+        if (previous == slot && (runs != null || _selected.containsKey(ordered[index]))) text.writeln();
+        final before = text.length;
+        read();
+        if (text.length > before) previous = slot;
         cursor = math.max(cursor, slot + 1);
       }
       appendUntil(range?.end ?? 0);
-      return range == null && text.isEmpty ? null : text.toString();
     }
 
-    List<String>? parts;
-    while (index < limit) {
-      final text = read();
-      if (text == null) continue;
-      parts ??= [];
-      if (text.isNotEmpty) parts.add(text);
+    read();
+    return (index, selected ? text.toString() : null);
+  }
+
+  /// 只展开落点所在的混排段。普通拖选仍按原来的局部端点增量更新，不拼接全文。
+  ({String text, int offset, SelectionEndpoint Function(int) at})? _inlineText(SelectionEndpoint edge) {
+    final ordered = registry.entries;
+    final first = registry._paragraphStart(registry.orderOf(edge.member));
+    final limit = registry._afterParagraph(first);
+    if (limit == first + 1) return null;
+    final runs = <_Run>[];
+    final text = _readParagraph(first, limit, runs: runs).$2!;
+    final hit = runs.where((r) => r.member == edge.member && r.start <= edge.offset && edge.offset <= r.end).lastOrNull;
+    if (hit == null) return null;
+    SelectionEndpoint at(int offset) {
+      if (offset == 0) return (member: ordered[first], offset: 0);
+      if (offset == text.length) return (member: ordered[first], offset: ordered[first].length);
+      final run = runs.lastWhere((r) => r.base <= offset);
+      return (member: run.member, offset: math.min(run.end, run.start + offset - run.base));
     }
-    return parts?.join('\n');
+
+    return (text: text, offset: hit.base + edge.offset - hit.start, at: at);
+  }
+
+  /// 越过段间分隔符，跳过整棵行内子树。返回相邻段落朝向当前段的边界。
+  SelectionEndpoint? _adjacentParagraph(SelectionMember member, {required bool forward}) {
+    final first = registry._paragraphStart(registry.orderOf(member));
+    if (!forward && first == 0) return null;
+    final next = forward ? registry._afterParagraph(first) : registry._paragraphStart(first - 1);
+    if (next == registry.entries.length) return null;
+    final target = registry.entries[next];
+    return (member: target, offset: forward ? 0 : target.length);
   }
 
   /// [index] 所在原子作用域在已挂载成员中的闭区间。
@@ -466,8 +525,8 @@ class SelectionDocument {
     if (order == null) return null;
     var (head, tail) = order <= 0 ? (anchor, focus) : (focus, anchor);
     if (_atomicScopes) {
-      head = _atomicEdge(head.member, start: true) ?? head;
-      tail = _atomicEdge(tail.member, start: false) ?? tail;
+      head = _atomicEdge(head, start: true) ?? head;
+      tail = _atomicEdge(tail, start: false) ?? tail;
     }
     return (
       start: registry._paragraphStart(registry.orderOf(head.member)),
@@ -477,11 +536,18 @@ class SelectionDocument {
     );
   }
 
-  SelectionEndpoint? _atomicEdge(SelectionMember member, {required bool start}) {
-    final participant = member.participant;
-    if (participant == null) return null;
-    final window = atomicScopeWindow(registry.indexOf(participant));
+  /// 单击直接整选；跨段范围仅触及作用域外沿（例如上一段的换行）时不扩展。
+  SelectionEndpoint? _atomicEdge(SelectionEndpoint point, {required bool start}) {
+    final participant = point.member.participant;
+    if (participant == null || participant.userSelectAllScopeRoot == null) return null;
+    final index = registry.indexOf(participant);
+    final window = atomicScopeWindow(index);
     if (window == null) return null;
+    if (_anchor != _focus &&
+        index == (start ? window.$2 : window.$1) &&
+        point.offset == (start ? point.member.length : 0)) {
+      return null;
+    }
     final edge = registry.ordered[start ? window.$1 : window.$2];
     return endpointOf(edge, start ? 0 : edge.selectionTextLength);
   }
@@ -497,6 +563,8 @@ class SelectionDocument {
     if (paragraph > span.end) return null;
     final start = paragraph == span.start ? _project(span.head, member, index, start: true) : 0;
     final end = paragraph == span.end ? _project(span.tail, member, index, start: false) : length;
+    // 只选段落分隔符时，前段保留一个零宽范围来承载换行标记。
+    if (index == span.start && index < span.end && length > 0 && start == length) return .collapsed(length);
     return start < end ? TextRange(start: start, end: end) : null;
   }
 
@@ -567,6 +635,7 @@ class SelectionDocument {
                   range.end == member.length,
             );
       if (_ranges[participant] == paintRange) return;
+      if (_ranges[participant]?.trailingBreak != paintRange?.trailingBreak) selectionChanged = true;
       if (paintRange == null) {
         _ranges.remove(participant);
       } else {

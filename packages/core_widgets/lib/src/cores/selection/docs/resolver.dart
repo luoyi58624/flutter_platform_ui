@@ -37,17 +37,24 @@ class SelectionResolver(final RenderSelectionView root, final SelectionRegistry 
 
   /// 右键点在段间留白时，保留横坐标并投影到下一段首行，不沿用拖选的上一段末尾。
   /// 整篇正文上方或下方的空白则投影到首行或末行。
-  SelectionPointHit? resolveForContextMenu(Offset global) {
-    final point = resolve(global);
-    if (point == null || point.vertical == 0) return point;
+  SelectionPointHit? resolveForContextMenu(Offset global) => _projectGap(resolve(global), global, nearest: false);
+
+  /// 横坐标不变。块的下外边距归下一段，Flex 间距按距离分界；右键始终优先下一段。
+  SelectionPointHit? _projectGap(SelectionPointHit? point, Offset global, {required bool nearest}) {
+    if (point == null || point.vertical == 0 || point.participant.selectionIsAtomic) return point;
     var target = point.participant;
     var local = point.local;
     if (point.vertical > 0) {
-      final index = registry.indexOf(target);
-      final next = index < 0 ? null : registry.ordered.elementAtOrNull(index + 1);
+      final index = registry.orderOf(registry.memberOf(target)!);
+      final next = registry.entries.elementAtOrNull(registry._afterParagraph(index))?.participant;
       if (next != null && next.attached && next.hasSize) {
         final position = next.box.globalToLocal(global);
-        if (position.dy < (next.selectionHitTestBounds?.top ?? 0)) {
+        final top = next.selectionLineGeometryAt(0)?.lineTop ?? next.selectionHitTestBounds?.top ?? 0;
+        final last = target.selectionLineGeometryAt(target.selectionTextLength);
+        final bottom = last == null ? target.size.height : last.lineTop + last.lineHeight;
+        final box = target.box;
+        final margin = box is RenderDiv && local.dy >= box.selfHitRect.bottom && local.dy < box.size.height;
+        if (position.dy < top && (!nearest || margin || top - position.dy <= local.dy - bottom + _edgeTolerance)) {
           target = next;
           local = position;
         }

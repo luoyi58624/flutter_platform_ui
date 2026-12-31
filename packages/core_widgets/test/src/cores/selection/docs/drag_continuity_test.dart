@@ -69,23 +69,29 @@ void _expectContinuous(
 }) {
   final selected = <int>[
     for (var i = 0; i < participants.length; i++)
-      if (participants[i].currentSelectionRange?.isCollapsed == false) i,
+      if (participants[i].currentSelectionRange != null) i,
   ];
   expect(selected, isNotEmpty, reason: reason);
   final first = selected.first;
   final last = selected.last;
-  final text = <String>[];
+  final text = StringBuffer();
   for (var i = first; i <= last; i++) {
     final participant = participants[i];
     final range = participant.currentSelectionRange;
     expect(range, isNotNull, reason: '$reason：第 $i 个正文不能在连续选区中留空');
-    expect(range!.isCollapsed, isFalse, reason: '$reason：第 $i 个正文不能在连续选区中折叠');
+    if (range!.isCollapsed) {
+      expect(i, first, reason: '$reason：仅首段可只选段尾换行');
+      expect(range.end, participant.selectionTextLength);
+      expect(participant.selectionIncludesTrailingBreak, isTrue);
+    }
     if (i > first && i < last) {
       expect(range, TextRange(start: 0, end: participant.selectionTextLength), reason: '$reason：中间正文 $i 必须完整选中');
     }
-    text.add(participant.selectionTextForRange(range));
+    text.write(participant.selectionTextForRange(range));
+    if (i < last) expect(participant.selectionIncludesTrailingBreak, isTrue, reason: reason);
+    if (participant.selectionIncludesTrailingBreak) text.writeln();
   }
-  expect(selection.text, text.join('\n'), reason: '$reason：控制器内容必须与实际绘制范围一致');
+  expect(selection.text, text.toString(), reason: '$reason：控制器内容必须与实际绘制范围一致');
 }
 
 void _expectEndpoints(

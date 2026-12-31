@@ -7,7 +7,7 @@ import 'package:flutter/gestures.dart' show HitTestTarget;
 import 'package:flutter/painting.dart' as flutter show TextPainter;
 import 'package:flutter/rendering.dart' hide TextPainter;
 import 'package:flutter/scheduler.dart' show SchedulerBinding;
-import 'package:flutter/services.dart' show CharacterBoundary;
+import 'package:flutter/services.dart' show ParagraphBoundary;
 
 import '../../../../flutter_widgets.dart' show IconData, Widget, WidgetSpan;
 import '../../selection/core/participant.dart';

@@ -121,6 +121,16 @@ void main() {
     );
   });
 
+  testWidgets('长按汉字右半边，选中手指下的字而不是下一个插入点的字', (tester) async {
+    final controller = SelectionController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(_single(SelectionProbeControls(), controller, '白塔码头'));
+    final hold = await _longPress(tester, caretPoint(tester, _k(_p), 3, after: true));
+    expect(controller.text, '码');
+    await hold.up();
+    await _settle(tester);
+  });
+
   testWidgets('触摸长按保留完整的扩展汉字', (tester) async {
     final controller = SelectionController();
     addTearDown(controller.dispose);

@@ -104,7 +104,7 @@ void main() {
     expect(clipboard(), 'pha one\nbravo two\nchar');
   });
 
-  testWidgets('双击选词：英文单词、连续中日韩字符整段、标点单独成词；双击后拖动按词正反向扩展', (tester) async {
+  testWidgets('双击按引擎词边界选取，标点单独成词；双击后拖动按词正反向扩展', (tester) async {
     const latin = Key('latin');
     const han = Key('han');
     const words = Key('words');
@@ -124,7 +124,7 @@ void main() {
     await mouseClick(tester, glyphCenter(tester, _k(latin), 11), count: 2);
     expect(controller.text, ',', reason: '标点单独成词');
     await mouseClick(tester, glyphCenter(tester, _k(han), 2), count: 2);
-    expect(controller.text, '我们喜欢编程', reason: '文本内核把连续的中日韩字符合并为一个词单元');
+    expect(controller.text, anyOf('喜', '喜欢'), reason: '引擎有词典时取词，否则取字，不吞并整串中文');
 
     // 第二次按下后不松开直接拖动：按词扩展，越过起点后反向仍包含原词。
     final origin = glyphCenter(tester, _k(words), 5);
@@ -155,7 +155,7 @@ void main() {
     await tester.pumpWidget(_app(_paragraphs(controller)));
 
     await mouseClick(tester, glyphCenter(tester, _k(_b), 3), count: 3);
-    expect(controller.text, 'bravo two');
+    expect(controller.text, 'bravo two\n');
 
     final origin = glyphCenter(tester, _k(_b), 3);
     final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
@@ -167,18 +167,18 @@ void main() {
     }
     await gesture.down(origin);
     await tester.pump(const Duration(milliseconds: 16));
-    expect(controller.text, 'bravo two');
+    expect(controller.text, 'bravo two\n');
     await gesture.moveTo(glyphCenter(tester, _k(_c), 4));
     await tester.pump(const Duration(milliseconds: 16));
     expect(controller.text, 'bravo two\ncharlie three');
     await gesture.moveTo(glyphCenter(tester, _k(_a), 4));
     await tester.pump(const Duration(milliseconds: 16));
-    expect(controller.text, 'alpha one\nbravo two');
+    expect(controller.text, 'alpha one\nbravo two\n');
     await gesture.up();
     await tester.pump(const Duration(milliseconds: 16));
     await gesture.removePointer();
     await tester.pump(kSelectionClickGap);
-    expect(controller.text, 'alpha one\nbravo two');
+    expect(controller.text, 'alpha one\nbravo two\n');
   });
 
   testWidgets('Shift+点击从上次单击位置延长；已有选区时从 anchor 延长', (tester) async {
@@ -199,6 +199,27 @@ void main() {
     expect(controller.text, 'ravo');
     await mouseClick(tester, caretPoint(tester, _k(_c), 3), shift: true);
     expect(controller.text, 'ravo two\ncha', reason: '从拖选的 anchor 延长');
+  });
+
+  testWidgets('Shift 保持锚点，按字素、行首尾和段间分隔符伸缩；复制与通知一致', (tester) async {
+    final controller = SelectionController();
+    addTearDown(controller.dispose);
+    final clipboard = mockClipboard(tester);
+    final changes = <String?>[];
+    await tester.pumpWidget(_app(_paragraphs(controller, onChanged: changes.add)));
+    await mouseDrag(tester, caretPoint(tester, _k(_a), 6), textEnd(tester, _k(_a)));
+    await tester.sendKeyDownEvent(.shiftLeft);
+    await tester.sendKeyEvent(.arrowLeft);
+    expect(controller.text, 'on');
+    await tester.sendKeyEvent(.home);
+    expect(controller.text, 'alpha ');
+    await tester.sendKeyEvent(.end);
+    expect(controller.text, 'one');
+    await tester.sendKeyEvent(.arrowRight);
+    expect(changes.last, 'one\n');
+    await tester.sendKeyUpEvent(.shiftLeft);
+    await pressCommand(tester, .keyC);
+    expect(clipboard(), changes.last);
   });
 
   testWidgets('Ctrl+C 复制、Esc 清除、单击文档内空白清除', (tester) async {
@@ -293,7 +314,7 @@ void main() {
     expect(scoped.text, 'own text');
   });
 
-  testWidgets('userSelect all：鼠标拖选保持字符级精度，双击 / 长按命中选中整个作用域，单击只清空，第三击无操作', (tester) async {
+  testWidgets('userSelect all：点击、正反向拖入和长按均选择整个作用域', (tester) async {
     // 作用域含两行：整体选中（两行）与按段选中（一行）可以区分。
     const scope = Key('scope');
     const atom = Key('atom');
@@ -318,18 +339,20 @@ void main() {
       ),
     );
 
-    // 1. 普通鼠标拖选部分落入：保持字符级精度，只选到落点，不扩成整个作用域。
+    await mouseClick(tester, glyphCenter(tester, _k(_a), 1), count: 3);
+    expect(controller.text, 'alpha one\n', reason: '只跨过分隔符，尚未选到下一段的整选控件');
+
+    // 1. 从任一方向拖入均不截断作用域。
     await mouseDrag(tester, textStart(tester, _k(_a)), caretPoint(tester, _k(atom), 3));
-    expect(controller.text, 'alpha one\nato');
-    expect(participantRange(tester, _k(atom)), const TextRange(start: 0, end: 3));
-    expect(participantRange(tester, _k(tail)), isNull);
+    expect(controller.text, 'alpha one\n$whole');
+    expect(participantRange(tester, _k(atom)), const TextRange(start: 0, end: 12));
+    expect(participantRange(tester, _k(tail)), const TextRange(start: 0, end: 11));
 
     await mouseDrag(tester, textEnd(tester, _k(_c)), caretPoint(tester, _k(tail), 7));
-    expect(controller.text, 'part\ncharlie three');
-    expect(participantRange(tester, _k(atom)), isNull);
+    expect(controller.text, '$whole\ncharlie three');
 
     await mouseDrag(tester, caretPoint(tester, _k(atom), 2), caretPoint(tester, _k(atom), 6));
-    expect(controller.text, 'omic', reason: '在作用域内部拖选同样按字符');
+    expect(controller.text, whole);
 
     // 2. 桌面双击命中：选中整个作用域，而不是所在的词。
     await mouseClick(tester, glyphCenter(tester, _k(atom), 8), count: 2);
@@ -341,14 +364,14 @@ void main() {
     await mouseClick(tester, glyphCenter(tester, _k(atom), 8), count: 3);
     expect(controller.text, whole);
 
-    // 4. 桌面单击只清空现有选区，不产生新的选区。
+    // 4. 桌面单击整体选中。
     controller.selectAll();
     await tester.pump();
     expect(controller.hasSelection, isTrue);
     await mouseClick(tester, glyphCenter(tester, _k(atom), 3));
-    expect(controller.hasSelection, isFalse);
+    expect(controller.text, whole);
     await mouseClick(tester, glyphCenter(tester, _k(tail), 3));
-    expect(controller.hasSelection, isFalse);
+    expect(controller.text, whole);
 
     // 5. 移动端长按命中：选中整个作用域。
     final hold = await tester.startGesture(glyphCenter(tester, _k(atom), 8));
