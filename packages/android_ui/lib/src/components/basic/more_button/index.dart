@@ -93,7 +93,8 @@ class AndroidMoreButton extends StatelessWidget {
       fontSize: 16,
       fontWeight: .w500,
       letterSpacing: .15,
-      vars: {Tokens.iconButton: const Style(), Tokens.listTile: theme.menuTileStyle},
+      // 用公共主题替换顶栏的 Android 主题，菜单图标重新读取当前版本的预设。
+      vars: {Tokens.iconButton: const IconButtonThemeData(), Tokens.listTile: theme.menuTileStyle},
     );
     return IntrinsicWidth(
       child: AndroidCard(variant: .flat, style: context.useM3 ? _m3Panel(theme, style) : style, child: child),

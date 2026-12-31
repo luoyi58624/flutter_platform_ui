@@ -24,7 +24,6 @@ class IosIconButtonState extends IconButtonState with GlassSurface {
     final surface = Style(
       color: ink,
       iconColor: ink,
-      cursor: SystemMouseCursors.click,
       onDisabled: const .new(opacity: .35, cursor: SystemMouseCursors.basic),
       onFocusVisible: .new(outline: .new(outlineColor: accent, outlineWidth: 2, outlineOffset: -2)),
     );

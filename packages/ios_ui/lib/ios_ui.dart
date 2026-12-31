@@ -16,6 +16,7 @@ export 'package:core_widgets/base_widgets.dart'
         ButtonGroup,
         Option,
         IconButton,
+        IconButtonThemeData,
         Slider,
         SliderThemeData,
         SliderMark,

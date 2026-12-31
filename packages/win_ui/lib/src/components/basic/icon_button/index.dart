@@ -15,12 +15,8 @@ class WinIconButtonState extends IconButtonState {
     final ink = widget.type == null ? skin.ink : Div.of(context).getColor(widget.type!);
     final highlight = Style(bgColor: skin.accent, color: skin.onAccent, iconColor: skin.onAccent);
     return Style(
-      width: skin.controlHeight,
-      height: skin.controlHeight,
-      borderRadius: skin.edges.control,
       color: ink,
       iconColor: ink,
-      cursor: SystemMouseCursors.basic,
       onFocusVisible: skin.innerFocus,
       onHover: skin.contrast ? highlight : .new(bgColor: skin.hotFill),
       onTap: skin.contrast

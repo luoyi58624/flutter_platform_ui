@@ -122,7 +122,7 @@ class Tokens {
   /// 按钮和按钮组共用的尺寸、排版、背景与描边（ButtonThemeData）。
   static const button = #button;
 
-  /// 图标按钮的热区和图标样式（Style）。
+  /// 图标按钮的热区、图标大小与交互样式（IconButtonThemeData）。
   static const iconButton = #iconButton;
 
   /// 卡片样式（Style）。

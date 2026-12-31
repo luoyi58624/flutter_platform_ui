@@ -48,7 +48,14 @@ final _m3Style = Style(
       borderColor: .new(0xff79747e),
       padding: .symmetric(horizontal: 24),
     ),
-    Tokens.iconButton: const Style(cursor: SystemMouseCursors.click, clipBehavior: .none),
+    Tokens.iconButton: const AndroidIconButtonThemeData(
+      size: 48,
+      iconSize: 24,
+      rounded: 20,
+      rippleRadius: 20,
+      hoverRadius: 20,
+      style: .new(cursor: SystemMouseCursors.click, clipBehavior: .none),
+    ),
 
     // 表单
     Tokens.input: const InputThemeData(filled: true),

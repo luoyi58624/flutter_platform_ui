@@ -28,7 +28,12 @@ void main() {
     Components.instance = _Icons();
     const icon = SizedBox.square(dimension: 18);
     const button = IconButton(icon: icon, tooltip: '');
-    await tester.pumpWidget(const Column(children: [button, button]));
+    await tester.pumpWidget(
+      const Div(
+        style: .new(vars: {Tokens.iconButton: IconButtonThemeData(size: 18)}),
+        child: Column(children: [button, button]),
+      ),
+    );
     expect(surface, findsNWidgets(2));
     expect(find.byType(Tooltip), findsNothing);
     final first = tester.state<_IconState>(buttons.first);
@@ -46,7 +51,7 @@ void main() {
         style: .new(
           vars: {
             Tokens.button: const ButtonThemeData(minWidth: 100, padding: .all(20)),
-            Tokens.iconButton: Style(width: extent, height: extent, iconSize: 20),
+            Tokens.iconButton: IconButtonThemeData(size: extent, iconSize: 20),
           },
         ),
         child: const Center(
@@ -91,6 +96,7 @@ void main() {
     await tester.pump();
     final box = tester.renderObject<RenderDiv>(surface);
     final activate = box.semantics!.properties.onTap!;
+    final originalSize = box.size;
     expect(box.semantics!.properties.label, '收藏');
     await tester.tap(surface);
     final target = tester.element(surface);
@@ -102,7 +108,7 @@ void main() {
     for (final loading in [false, true]) {
       await tester.pumpWidget(page(disabled: !loading, loading: loading));
       expect(box.semantics!.properties.onTap, isNull);
-      expect(box.size, const Size.square(24));
+      expect(box.size, originalSize);
       expect(find.byType(Progress), loading ? findsOneWidget : findsNothing);
       activate();
       await tester.tap(surface, warnIfMissed: false);

@@ -11,7 +11,7 @@ extension on AndroidAppBar {
       bgColor: bg,
       vars: {
         Tokens.currentBgColor: bg,
-        Tokens.iconButton: Style(vars: {Tokens.currentBgColor: bg}),
+        Tokens.iconButton: AndroidIconButtonThemeData(style: .new(vars: {Tokens.currentBgColor: bg})),
       },
     );
   }

@@ -2,6 +2,7 @@
 library;
 
 export 'app/index.dart' show AndroidDesign, Material3Colors;
+export 'components/basic/icon_button/index.dart' show AndroidIconButtonThemeData;
 
 export 'package:core_widgets/flutter_widgets.dart';
 export 'package:core_widgets/cores.dart';
@@ -25,6 +26,7 @@ export 'package:core_widgets/base_widgets.dart'
         Button,
         ButtonThemeData,
         IconButton,
+        IconButtonThemeData,
         Card,
         InputThemeData,
         SliderThemeData,

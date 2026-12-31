@@ -1,5 +1,6 @@
 import 'package:android_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show IconButtonState;
+import 'package:el_annotation/el_annotation.dart' show $absent, ElModelGenerator;
 
 import '../../../commons/contrast.dart';
 import '../../../commons/ripple/index.dart';
@@ -7,9 +8,14 @@ import '../../feedback/tooltip/index.dart' show AndroidTooltip;
 
 part 'm2.dart';
 part 'm3.dart';
+part 'theme.dart';
+part 'index.g.dart';
 
 /// Material 图标按钮。M2 和 M3 共用 48×48 的默认热区和居中波纹。
 class AndroidIconButtonState extends IconButtonState {
+  @override
+  AndroidIconButtonThemeData get themeData => context.iconButtonTheme(super.themeData);
+
   // 波纹和加载环都要使用图标所在区域的合成底色。
   Color? _fill;
   ({Color ring, Color wave})? _busy;
@@ -64,7 +70,7 @@ class AndroidIconButtonState extends IconButtonState {
     final ink = local.iconColor ?? local.vars?[Tokens.currentColor] as Color?;
     final fill = _fill;
     final busy = _busy;
-    final size = local.iconSize ?? 24.0;
+    final theme = themeData;
     final icon = buildIcon();
     final event = Button.wrapEvent(event: widget.event, onTap: widget.onTap);
     return Div(
@@ -75,8 +81,8 @@ class AndroidIconButtonState extends IconButtonState {
       child: Builder(builder: (context) => m3 ? _m3Face(context, ink, icon) : _buildFace(context, ink, icon)),
     ).withRipple(
       center: true,
-      radius: m3 ? 20 : 32,
-      hoverRadius: m3 ? 20 : 24,
+      radius: theme.rippleRadius,
+      hoverRadius: theme.hoverRadius,
       color: busy?.wave ?? ink,
       followColor: widget.loading,
       opacity: m3 || fill == null || disabled ? null : _pressOpacity(ink ?? Div.of(context).currentColor, fill),
@@ -85,7 +91,7 @@ class AndroidIconButtonState extends IconButtonState {
           : Progress.circle(
               strokeWidth: 2,
               color: busy.ring,
-              style: .new(width: size, height: size),
+              style: .new(width: local.iconSize, height: local.iconSize),
             ),
     );
   }

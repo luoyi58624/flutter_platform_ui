@@ -6,7 +6,8 @@ import '../basic/button/button.dart' show ButtonState, ButtonThemeData;
 import '../basic/button/default.dart' show DefaultButtonState;
 import '../basic/button_group/button_group.dart' show ButtonGroupState;
 import '../basic/button_group/default.dart' show DefaultButtonGroupState;
-import '../basic/icon_button/icon_button.dart' show IconButtonState;
+import '../basic/icon_button/default.dart' show DefaultIconButtonState;
+import '../basic/icon_button/icon_button.dart' show IconButtonState, IconButtonThemeData;
 import '../forms/checkbox/checkbox.dart' show CheckboxState;
 import '../forms/checkbox/default.dart' show DefaultCheckboxState;
 import '../forms/radio/radio.dart' show RadioState;
@@ -99,6 +100,12 @@ class Components {
         bgColor: Color(0xfff5f5f5),
         padding: .symmetric(vertical: 6, horizontal: 16),
       ),
+      Tokens.iconButton: IconButtonThemeData(
+        size: 36,
+        iconSize: 20,
+        rounded: 6,
+        style: .new(cursor: SystemMouseCursors.click),
+      ),
     },
     onDark: .new(
       vars: {
@@ -120,7 +127,7 @@ class Components {
   ButtonGroupState<D> createButtonGroupState<D>() => DefaultButtonGroupState<D>();
 
   /// 每次挂载创建独立的图标按钮状态。
-  IconButtonState createIconButtonState() => .new();
+  IconButtonState createIconButtonState() => DefaultIconButtonState();
 
   /// 创建开关状态，平台共用表单、拖动和异步确认逻辑。
   SwitchState createSwitchState() => DefaultSwitchState();

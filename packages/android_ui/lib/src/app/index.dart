@@ -6,6 +6,7 @@ import 'package:core_widgets/base_widgets.dart'
         Form,
         FormItem,
         GroupBoxThemeData,
+        IconButtonThemeData,
         InputThemeData,
         PickerThemeData,
         SliderThemeData,
@@ -23,7 +24,7 @@ import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 
 import '../components/basic/button/index.dart' show AndroidButtonState;
 import '../components/basic/button_group/index.dart' show AndroidButtonGroupState;
-import '../components/basic/icon_button/index.dart' show AndroidIconButtonState;
+import '../components/basic/icon_button/index.dart' show AndroidIconButtonState, AndroidIconButtonThemeData;
 import '../components/form/checkbox/index.dart' show AndroidCheckboxState;
 import '../components/form/radio/index.dart' show AndroidRadioState;
 import '../components/form/slider/index.dart' show AndroidSliderState;
@@ -60,6 +61,12 @@ enum AndroidVersion {
 
 /// 仅供品牌内部需要更换布局或绘制方式的控件使用。普通样式直接读取公共 token。
 extension AndroidDesign on BuildContext {
+  /// 异类变量会整项替换。局部只提供公共主题时，从当前版本补回 Material 的反馈尺寸。
+  AndroidIconButtonThemeData iconButtonTheme(IconButtonThemeData theme) {
+    final preset = (useM3 ? _m3Style : _m2Style).vars![Tokens.iconButton] as AndroidIconButtonThemeData;
+    return identical(theme, preset) ? preset : preset.merge(theme);
+  }
+
   bool get useM3 {
     // 版本只影响外观。通过既有样式变量让 const 子节点和正在播放的波纹收到版本变化。
     final version = StyleContext(this).getVar<AndroidVersion>(AndroidVersion);

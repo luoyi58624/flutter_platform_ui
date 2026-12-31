@@ -1,4 +1,5 @@
-import 'package:core_widgets/base_widgets.dart' show ButtonThemeData, Components, ThemeType, Tokens, transparent;
+import 'package:core_widgets/base_widgets.dart'
+    show ButtonThemeData, Components, IconButtonThemeData, ThemeType, Tokens, transparent;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
@@ -195,6 +196,13 @@ class WinComponents extends Components {
   ButtonThemeData get _darkButton =>
       .new(bgColor: win7 ? transparent : const .new(0xff333333), borderColor: const .new(0xff777777));
 
+  IconButtonThemeData get _iconButton => .new(
+    size: 24,
+    iconSize: 16,
+    rounded: win7 ? 3 : 0,
+    style: const .new(cursor: SystemMouseCursors.basic),
+  );
+
   Style _palette({required double font, required Color primary, Style? selection}) => .new(
     onSelection: selection,
     vars: {
@@ -231,7 +239,7 @@ class WinComponents extends Components {
         borderRadius: .all(.circular(2)),
       ),
       Tokens.button: _button,
-      Tokens.iconButton: const Style(iconSize: 16),
+      Tokens.iconButton: _iconButton,
     },
     onDark: .new(
       vars: {

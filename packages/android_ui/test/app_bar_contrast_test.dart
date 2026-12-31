@@ -22,7 +22,7 @@ void main() {
     Color? page,
     Color? brand,
     Style? inherited,
-    Style? buttonTheme,
+    AndroidIconButtonThemeData? buttonTheme,
     Style? bar,
     Style? button,
     ThemeType? type,
@@ -181,7 +181,12 @@ void main() {
     await t.pumpWidget(scene(inherited: theme));
     await t.pumpAndSettle();
     expect((await sample(t, action))(0, 0), theme.iconColor);
-    await t.pumpWidget(scene(inherited: theme, buttonTheme: override));
+    await t.pumpWidget(
+      scene(
+        inherited: theme,
+        buttonTheme: const .new(style: override),
+      ),
+    );
     await t.pumpAndSettle();
     expect((await sample(t, action))(0, 0), override.iconColor);
     expect(t.getSize(action), const Size(48, 56));
@@ -215,14 +220,16 @@ void main() {
       onDark: .new(
         bgColor: .new(0xcc202044),
         vars: {
-          Tokens.iconButton: Style(
-            iconColor: .new(0xff33ddff),
-            onDisabled: .new(iconColor: .new(0xffdddddd), opacity: 1),
+          Tokens.iconButton: AndroidIconButtonThemeData(
+            style: .new(
+              iconColor: .new(0xff33ddff),
+              onDisabled: .new(iconColor: .new(0xffdddddd), opacity: 1),
+            ),
           ),
         },
       ),
     );
-    const inherited = Style(iconColor: .new(0xffddffaa), width: 54);
+    const inherited = AndroidIconButtonThemeData(style: .new(iconColor: .new(0xffddffaa), width: 54));
     const local = Style(
       onDark: .new(iconColor: .new(0xffffbb33)),
       onDisabled: .new(iconColor: .new(0xffeeddcc), opacity: .7),

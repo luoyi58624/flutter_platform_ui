@@ -68,21 +68,26 @@ class const AndroidAppBar({
         ? _m3Under(vars, scrolled, overrides)
         : Style(boxShadow: AndroidShadow.scale(AndroidShadow.appBar, scrolled / 4));
     // 背景仍按原透明度绘制。将最终表面色与各自的前景色传给标题和操作，避免取到页面配色。
+    final icons = context.iconButtonTheme(vars.getVar<IconButtonThemeData>(Tokens.iconButton)!);
     final actionsStyle = Style(
       height: '100%',
       vars: {Tokens.currentColor: overrides?.iconColor ?? ink, Tokens.currentBgColor: surface},
-    ).merge(vars.getStyle(Tokens.iconButton));
-    final style = base
-        .copyWith(
-          vars: {Tokens.iconButton: actionsStyle, Tokens.currentColor: ink, Tokens.currentBgColor: surface},
-          bgColor: fill,
-          color: ink,
-        )
-        .merge(overrides);
+    ).merge(icons.style);
+    final style = base.copyWith(bgColor: fill, color: ink).merge(overrides);
+    final actionsTheme = icons
+        .copyWith(style: actionsStyle)
+        .merge(style.vars?[Tokens.iconButton] as IconButtonThemeData?);
     return AppBar(
       ignoreStatusBar: ignoreStatusBar,
       statusBarScrim: theme.statusBarShadow! && style.gradient == null ? const Color(0x33000000) : null,
-      style: style,
+      style: style.copyWith(
+        vars: {
+          Tokens.currentColor: ink,
+          Tokens.currentBgColor: surface,
+          ...?style.vars,
+          Tokens.iconButton: actionsTheme,
+        },
+      ),
       scrolledUnderStyle: under,
       child: Div(
         style: .new(

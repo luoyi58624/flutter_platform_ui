@@ -19,6 +19,7 @@ export 'package:core_widgets/base_widgets.dart'
         ButtonGroup,
         Option,
         IconButton,
+        IconButtonThemeData,
         Slider,
         Checkbox,
         CheckboxGroup,
@@ -155,6 +156,7 @@ export 'src/selection/menus.dart' show AndroidSelectionMenus;
 export 'src/components/basic/card/index.dart' show AndroidCard;
 export 'src/components/basic/divider/index.dart' show AndroidDivider;
 export 'src/components/basic/icon/index.dart' show AndroidPlatformIcons;
+export 'src/components/basic/icon_button/index.dart' show AndroidIconButtonThemeData;
 export 'src/components/basic/more_button/index.dart' show AndroidMoreButton;
 export 'src/components/data/list_group/index.dart' show AndroidListGroup;
 export 'src/components/data/list_tile/index.dart' show AndroidListTile;

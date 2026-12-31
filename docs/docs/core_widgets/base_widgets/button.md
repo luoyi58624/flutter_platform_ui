@@ -24,7 +24,9 @@ IconButton(
 )
 ```
 
-在祖先的 `style.vars` 中使用 `Tokens.iconButton: Style(width: 40, height: 40, iconSize: 20)` 设置热区和图标大小。普通按钮的 `Tokens.button` 不影响图标按钮。
+在祖先的 `style.vars` 中使用 `Tokens.iconButton: IconButtonThemeData(size: 40, iconSize: 20, rounded: 8)` 设置点击区域的边长、图标大小和圆角。主题的 `style` 可以单独覆盖宽高或交互样式，实例的 `style` 优先。普通按钮的 `Tokens.button` 不影响图标按钮。
+
+Android 的 `AndroidIconButtonThemeData` 继承了这些字段，另有 `rippleRadius` 和 `hoverRadius`，分别指定波纹展开半径和悬停半径。局部使用公共的 `IconButtonThemeData` 时，未指定的字段从当前 M2 或 M3 预设补齐。要保留祖先自定义的波纹半径，请在两层都使用 `AndroidIconButtonThemeData`。
 
 ## 默认外观 · 点击与键盘
 

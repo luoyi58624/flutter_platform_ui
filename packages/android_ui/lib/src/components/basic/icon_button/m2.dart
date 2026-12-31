@@ -4,7 +4,7 @@ extension on AndroidIconButtonState {
   /// 顶栏只拉高外层热区，悬停和键盘焦点仍绘制在图标周围的圆形表面上。
   Widget _buildFace(BuildContext context, Color? ink, Widget icon) {
     final state = Div.of(context);
-    final size = state.removeHitPadding ? null : 48.0;
+    final size = state.removeHitPadding ? null : themeData.size;
     final focused = state.hasFocusVisible;
     final highlight = !disabled && focused;
     return Div(
@@ -14,7 +14,7 @@ extension on AndroidIconButtonState {
         alignment: .center,
         widthFactor: 1,
         heightFactor: 1,
-        borderRadius: .circular(24),
+        borderRadius: style.borderRadius,
         bgColor: highlight ? (ink ?? state.currentColor).withValues(alpha: .12) : null,
       ),
       child: icon,
