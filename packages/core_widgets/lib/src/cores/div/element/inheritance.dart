@@ -76,11 +76,10 @@ extension DivInheritance on DivElement {
     }
     if (!vars) return;
     // 纯变量变化不重算普通声明，不重启动画，更不需要重新布局。
-    final parent = _styleParent;
-    final base = parent == null ? InheritedVars.empty : InheritedVars.of(parent.currentStyle.vars);
-    final nextVars = base.merge(_style?.vars);
     final current = currentStyle;
-    if (identical(nextVars, current.vars) || nextVars == current.vars) return;
+    final base = _styleParent?.currentStyle.themeVars ?? ThemeVars.empty;
+    final nextVars = base.select(_varsDark).merge(_style?.vars).stabilize(current.themeVars);
+    if (identical(nextVars, current.themeVars)) return;
     final next = current.copyWith(vars: nextVars);
     _timeline?.inheritVars(current, next);
     _commit(next, changes: .empty, inherited: true);
@@ -123,11 +122,15 @@ extension DivInheritance on DivElement {
       CascadeTick.firstCoveringTransition(style: _style, state: _stateBits, field: field);
 
   /// 未定义的变量也登记，确保首次赋值后读者会刷新。
-  Object? readVariableForBuild(Element reader, Object key) {
-    final vars = currentStyle.vars;
+  Object? readVariableForBuild(Element reader, Object key, {Brightness? brightness, bool reverse = false}) {
+    final vars = currentStyle.themeVars;
     assert(_varsBuildDeps != null || ++BenchmarkProbe.varSources > 0);
     final dependencies = _varsBuildDeps ??= VarsBuildDependents(vars);
-    dependencies.register(reader, key);
-    return vars[key];
+    // 普通 Widget 可以直接在 Div 下插入局部主题，中间没有新的 Div 来选表。
+    if (brightness == null && ThemeModeProvider.crossesScope(reader, this)) {
+      brightness = ThemeModeProvider.isDark(reader) != reverse ? .dark : .light;
+      reverse = false;
+    }
+    return dependencies.readVariable(reader, key, brightness, reverse);
   }
 }

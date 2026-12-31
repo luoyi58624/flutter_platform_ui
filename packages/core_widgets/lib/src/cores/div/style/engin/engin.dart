@@ -8,6 +8,7 @@ import '../../../../styles/style/dimension.dart';
 import '../../../../styles/style/resolved.dart';
 import '../../../../styles/style/style.dart';
 import '../breakpoint.dart';
+import '../theme_mode.dart';
 import 'bit_mask.dart';
 import 'builder.dart';
 import 'field_spec.dart';
@@ -76,7 +77,7 @@ final class StyleEngin {
   set parent(ResolvedStyle? value) {
     final input = _latest;
     if (identical(input.parent, value)) return;
-    _commit((style: input.style, parent: value, states: input.states));
+    _commit((style: input.style, parent: value, states: input.states, inheritTheme: input.inheritTheme));
   }
 
   /// 仅替换给出的状态，一批至多求值一次。即使当前声明不使用某个状态，
@@ -101,7 +102,9 @@ final class StyleEngin {
       focusWithin: focusWithin,
       focusVisible: focusVisible,
     );
-    if (states != input.states) _commit((style: input.style, parent: input.parent, states: states));
+    if (states != input.states) {
+      _commit((style: input.style, parent: input.parent, states: states, inheritTheme: input.inheritTheme));
+    }
   }
 
   /// 替换声明和父快照，并按新声明重读环境。省略 parent 表示根，省略的状态保留。
@@ -120,7 +123,6 @@ final class StyleEngin {
     bool? focusWithin,
     bool? focusVisible,
   }) {
-    final environment = StyleVariants.readEnvironmentStates(context, style);
     final states = StyleVariants.mergeInteractionStates(
       previous: _latest.states & ~StyleVariants.environmentMask,
       selected: selected,
@@ -131,11 +133,11 @@ final class StyleEngin {
       focusWithin: focusWithin,
       focusVisible: focusVisible,
     );
-    _commit((style: style, parent: parent, states: environment | states));
+    _commit(_inputs(context, style, parent, states));
   }
 
-  /// 在构建期间解析。仅声明了明暗或断点变体（包括嵌套分支）时才向
-  /// [context] 登记相应的环境依赖。引擎不会保存 [context]。
+  /// 在构建期间解析。有父快照时，局部主题可重选继承的变量表。
+  /// 其余依赖按明暗和断点声明登记。引擎不会保存 [context]。
   static ResolvedStyle resolve(
     BuildContext context,
     Style? style, {
@@ -148,7 +150,6 @@ final class StyleEngin {
     bool focusWithin = false,
     bool focusVisible = false,
   }) {
-    final environment = StyleVariants.readEnvironmentStates(context, style);
     final states = StyleVariants.mergeInteractionStates(
       selected: selected,
       disabled: disabled,
@@ -158,7 +159,26 @@ final class StyleEngin {
       focusWithin: focusWithin,
       focusVisible: focusVisible,
     );
-    return evaluate(style: style, parent: parent, state: environment | StyleVariants.activeStates(states));
+    return evaluate(style: style, parent: parent, state: _active(_inputs(context, style, parent, states)));
+  }
+
+  /// 独立引擎没有 Div 父链。未指定局部主题且无需自行解析 onDark 时，
+  /// 后续通过 parent 推送的新快照仍要带动选表，不能把未登记明暗误解成亮色。
+  static _Inputs _inputs(BuildContext context, Style? style, ResolvedStyle? parent, int states) {
+    final environment = StyleVariants.readEnvironmentStates(context, style);
+    final ownTheme = (StyleVariants.variantStatesMaskOf(style) & StyleVariants.darkMask) != 0;
+    final mode = !ownTheme && parent != null ? ThemeModeProvider.maybeOf(context)?.brightness : null;
+    return (
+      style: style,
+      parent: parent,
+      states: states | environment | (mode == .dark ? StyleVariants.darkMask : 0),
+      inheritTheme: !ownTheme && mode == null,
+    );
+  }
+
+  static int _active(_Inputs input) {
+    final states = StyleVariants.activeStates(input.states);
+    return input.inheritTheme && input.parent?.themeVars.isDark == true ? states | StyleVariants.darkMask : states;
   }
 
   /// 完全由调用方给出环境，不依赖 Widget 树。[breakpointWidth] 是断点
@@ -208,7 +228,9 @@ final class StyleEngin {
   }) {
     assert(++BenchmarkProbe.cascadeTickCount > 0);
     final defaults =
-        (previousVars == null || identical(previousVars, InheritedVars.empty)) &&
+        (previousVars == null ||
+            identical(previousVars, ThemeVars.empty) ||
+            identical(previousVars, InheritedVars.empty)) &&
         ResolvedStyleBuilder.inheritsDefaults(parent);
     if (style == null && defaults) return .initial;
 
@@ -225,18 +247,23 @@ final class StyleEngin {
       // 直接读取静态声明，不必为单次求值登记 StyleSpec。
       return StyleSpec._readDefaults(style);
     }
-    final builder = ResolvedStyleBuilder.fromParent(parent, local: local);
-    if (style != null) StyleSpec.of(style)._apply(builder);
+    final isDark = (state & StyleVariants.darkMask) != 0;
+    final builder = ResolvedStyleBuilder.fromParent(parent, local: local, isDark: isDark);
+    if (style != null) {
+      builder.mergeVars(style.vars);
+      StyleSpec.of(style)._apply(builder);
+    }
     if (!plain) {
-      for (final variant in StyleVariants.activeVariantsOf(style, state)) {
-        StyleSpec.of(variant)._apply(builder);
+      for (final (variant, darkOnly) in StyleVariants.cascadeVariantsOf(style, state)) {
+        builder.mergeVars(variant.vars, darkOnly: darkOnly);
+        if (!darkOnly || isDark) StyleSpec.of(variant)._apply(builder);
       }
     }
     if (previousVars != null) builder.stabilizeVars(previousVars);
     return builder.build();
   }
 
-  _Inputs _current = (style: null, parent: null, states: 0);
+  _Inputs _current = (style: null, parent: null, states: 0, inheritTheme: true);
   // 只在通知期间非空。重入的增量操作以最近一次写入为基准，包含显式清空的父值。
   _Inputs? _pending;
   _Inputs get _latest => _pending ?? _current;
@@ -249,15 +276,15 @@ final class StyleEngin {
     }
     while (true) {
       final previous = _value;
-      final active = StyleVariants.activeStates(next.states);
+      final active = _active(next);
       final recalculate =
           previous == null ||
           !identical(next.style, _current.style) ||
           (!identical(next.parent, _current.parent) &&
               (_current.parent ?? ResolvedStyle.initial).inheritedValuesDiffer(next.parent ?? ResolvedStyle.initial)) ||
-          StyleVariants.matchesDiffer(next.style, StyleVariants.activeStates(_current.states), active);
+          StyleVariants.matchesDiffer(next.style, _active(_current), active);
       final result = recalculate
-          ? evaluate(style: next.style, parent: next.parent, state: active, previousVars: previous?.vars)
+          ? evaluate(style: next.style, parent: next.parent, state: active, previousVars: previous?.themeVars)
           : previous;
       final unchanged = previous == result;
       _current = next;
@@ -277,4 +304,4 @@ final class StyleEngin {
 }
 
 /// 仅持续更新的实例持有；环境已转换为状态位，不持有 BuildContext。
-typedef _Inputs = ({Style? style, ResolvedStyle? parent, int states});
+typedef _Inputs = ({Style? style, ResolvedStyle? parent, int states, bool inheritTheme});

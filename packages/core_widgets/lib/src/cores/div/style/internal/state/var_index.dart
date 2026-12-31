@@ -137,7 +137,7 @@ final class _VarIndex {
   /// 只有跨构建域延期时才枚举读者的键、复制旧值（含缺失键）。
   Map<Object, Object?> snapshot(_VarReader reader, Map<Object, Object> previous) {
     final values = <Object, Object?>{};
-    _visit(reader, (bucket) => values[bucket.key] = previous[bucket.key]);
+    _visit(reader, (bucket) => values[bucket.key] = previous.valueFor(bucket.key));
     return values;
   }
 
@@ -148,7 +148,7 @@ final class _VarIndex {
     _VarHits? hits;
     for (final bucket in _byKey.values) {
       final key = bucket.key;
-      if ($ElGenUtil.typedValueEquals(previous[key], next[key])) continue;
+      if ($ElGenUtil.typedValueEquals(previous.valueFor(key), next.valueFor(key))) continue;
       if (bucket.count == _readers.length) {
         first = bucket;
         break;

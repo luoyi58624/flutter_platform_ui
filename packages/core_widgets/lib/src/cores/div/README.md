@@ -345,7 +345,7 @@ ThemeModeProvider(
 );
 ```
 
-明暗与断点由独立作用域注入，Div 不持有对应属性。Div 只在样式（含嵌套变体）声明 onDark 时订阅最近的 `ThemeModeProvider`，没有主题作用域时跟随平台明暗；只在声明 xs 到 xl 时按所声明的档位订阅 `BreakpointProvider`。未声明这些变体的视图不登记依赖，切换主题或改变窗口宽度时不会被触碰。
+明暗与断点由独立作用域注入，Div 不持有对应属性。声明了 `onDark`（含嵌套变体）或跨入局部主题的 Div 订阅最近的 `ThemeModeProvider`，没有主题作用域时跟随平台明暗。同一作用域内，其余节点沿用父级的选表结果。断点只在声明 xs 到 xl 时按所声明的档位订阅 `BreakpointProvider`。
 
 `ThemeModeProvider` 接收 `data: ThemeModeData(...)`。明暗、时长、曲线为 null 时逐项继承祖先，根作用域默认跟随平台明暗，使用 `Duration.zero` 和 `Curves.linear`。`ThemeModeProvider.maybeOf` 读取补齐后的 `ThemeModeData` 并订阅变化，没有作用域时返回 null。等价配置不通知。作用域支持 `InheritedTheme.captureAll`，浮层保留打开位置补齐后的明暗与过渡。
 
@@ -426,6 +426,18 @@ Div(
   }),
 );
 ```
+
+每个节点都继承亮、暗两套变量。普通声明作用于两表，路径含 `onDark` 的声明只作用于暗表。两表都遵循当前交互、断点和嵌套优先级。局部主题切换时不需要重新声明祖先的变量。
+
+```dart
+final div = Div.of(context);
+final current = div.getVar<Color>(Tokens.bgColor);
+final light = div.getVar<Color>(Tokens.bgColor, brightness: .light);
+final dark = div.getVar<Color>(Tokens.bgColor, brightness: .dark);
+final opposite = div.getVar<Color>(Tokens.bgColor, reverse: true);
+```
+
+`div.brightness` 读取当前明暗。指定 `brightness` 固定读一张表；`reverse: true` 跟随当前明暗读另一张表，不对颜色做运算，两者不能同时指定。即使页面是亮色，只改暗表也会通知读到变化值的暗表读者。
 
 `vars` 是 `Map<Object, Object>`，key 可以是字符串、枚举、类型或自定义对象，按 Map 的相等规则识别。`Style.merge`、父子继承与命中的变体遵循相同规则。同一键的值是同类型的 `ElMergeModel` 时逐字段合并，其他值由后声明的一侧覆盖。
 

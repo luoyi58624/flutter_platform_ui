@@ -121,9 +121,13 @@ class ResolvedStyle with _$ResolvedStyle {
 
   final Map<Object, Object> _vars;
 
-  /// 父级、本层及命中变体合并后的只读变量表。按键读取不订阅变化。
-  /// 手动构造时直接传入完整表，传入后请勿修改原表、键或值。
-  Map<Object, Object> get vars => InheritedVars.of(_vars);
+  /// 当前主题合并父级、本层和命中变体后的只读变量表。按键读取不订阅变化。
+  /// 手动构造或 copyWith 替换时，传入的完整表同时用于亮、暗主题。
+  Map<Object, Object> get vars => themeVars.current;
+
+  /// 引擎内部保留两个主题，不能只把当前表传给后代。
+  @internal
+  ThemeVars get themeVars => .of(_vars);
 
   /// 当前节点可供通用绘制与构建使用的颜色。
   Color? get currentColor => textStyle.color;
@@ -150,7 +154,7 @@ class ResolvedStyle with _$ResolvedStyle {
       textStyle != other.textStyle ||
       textAlign != other.textAlign ||
       inheritedBox != other.inheritedBox ||
-      vars != other.vars;
+      themeVars != other.themeVars;
 
   // 变量快照按值的运行时类型判等并缓存宽表差异，不能用生成器的集合深比较。
   @override
@@ -168,7 +172,7 @@ class ResolvedStyle with _$ResolvedStyle {
           textBackgroundColor == other.textBackgroundColor &&
           inheritedBox == other.inheritedBox &&
           box == other.box &&
-          vars == other.vars;
+          themeVars == other.themeVars;
 
   @override
   int get hashCode => Object.hash(
@@ -183,6 +187,6 @@ class ResolvedStyle with _$ResolvedStyle {
     textBackgroundColor,
     inheritedBox,
     box,
-    vars,
+    themeVars,
   );
 }

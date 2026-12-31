@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/scheduler.dart';
 
 import '../../../../flutter_widgets.dart';
@@ -8,7 +9,7 @@ import '../../../../flutter_widgets.dart';
 /// 和 [Curves.linear]。注入内容支持 [InheritedTheme.captureAll]，
 /// 浮层保留打开位置的明暗与过渡。
 ///
-/// `Div` 只在样式声明 onDark 变体时订阅明暗；切换当帧内重建的视图按 [switchingOf] 统一过渡。
+/// 声明 onDark 或跨越局部主题边界的 Div 订阅明暗；其余节点继承父级选表。
 class ThemeModeProvider extends StatelessWidget {
   /// 创建主题作用域。
   const ThemeModeProvider({super.key, required this.data, required this.child});
@@ -21,6 +22,17 @@ class ThemeModeProvider extends StatelessWidget {
 
   /// 优先读取主题作用域，再订阅平台明暗。环境缺失不能默认为亮色。
   static bool isDark(BuildContext context) => (maybeOf(context)?.brightness ?? _platformBrightness(context)) == .dark;
+
+  /// 判断读者与提供变量的节点之间是否插入了局部明暗作用域。本身不订阅。
+  @internal
+  static bool crossesScope(BuildContext reader, BuildContext host) {
+    final scope = reader.getElementForInheritedWidgetOfExactType<_ThemeModeScope>();
+    if (scope != null) return !identical(scope, host.getElementForInheritedWidgetOfExactType<_ThemeModeScope>());
+    return !identical(
+      reader.getElementForInheritedWidgetOfExactType<MediaQuery>(),
+      host.getElementForInheritedWidgetOfExactType<MediaQuery>(),
+    );
+  }
 
   static Brightness _platformBrightness(BuildContext context) =>
       MediaQuery.maybePlatformBrightnessOf(context) ??

@@ -3,11 +3,25 @@ part of 'element.dart';
 /// Div 的组合入口。不对外导出：外部受控配置由 Widget 更新，交互来自真实输入。
 @internal
 extension DivElementBinding on DivElement {
+  /// 同一主题内没有 onDark 的节点直接随父快照选表。跨作用域时由新作用域决定。
+  int _readEnvironment(Style? style) {
+    final parent = _styleParent;
+    _localTheme = parent != null && ThemeModeProvider.crossesScope(this, parent);
+    return StyleVariants.readEnvironmentStates(this, style, readBrightness: _localTheme);
+  }
+
+  bool get _varsDark {
+    if (_localTheme || (StyleVariants.variantStatesMaskOf(_style) & StyleVariants.darkMask) != 0) {
+      return _has(.dark);
+    }
+    return _styleParent?.currentStyle.themeVars.isDark ?? false;
+  }
+
   /// RenderObjectElement 已有祖先和环境、尚未创建盒子。先求目标，再一次性提供首帧。
   RenderDiv createBox() {
     final style = _style = widgetStyle;
     final plain = style == null || StyleVariants.isPlain(style);
-    if (!plain) _stateBits = StyleVariants.readEnvironmentStates(this, style);
+    _stateBits = _readEnvironment(style);
     if (widget.disabled) _set(.disabled, true);
     if (widget.selected) _set(.selected, true);
     final target = _evaluate();
@@ -29,7 +43,7 @@ extension DivElementBinding on DivElement {
   void syncWidget() {
     BuildDependencyPhase.withOrigin(this, () {
       final style = widgetStyle;
-      final environment = StyleVariants.readEnvironmentStates(this, style);
+      final environment = _readEnvironment(style);
       if (style?.options?.physicalPixels == true) {
         renderObject.syncDecorationPixelRatio(MediaQuery.maybeDevicePixelRatioOf(this));
       }
@@ -139,11 +153,12 @@ extension DivElementBinding on DivElement {
   /// 独立引擎与普通 Div 共用同一个声明求值入口。父级只提供当前帧。
   ResolvedStyle _evaluate({ResolvedStyle? previous, FieldMask theme = FieldMask.empty, int? state}) {
     assert(BenchmarkProbe.trace(this, 'resolve', theme));
+    final states = state ?? _stateBits;
     return StyleEngin.evaluate(
       style: _style,
       parent: _styleParent?.currentStyle,
-      state: state ?? _stateBits,
-      previousVars: previous?.vars,
+      state: _varsDark ? states | StyleVariants.darkMask : states,
+      previousVars: previous?.themeVars,
     );
   }
 
@@ -195,11 +210,11 @@ extension DivElementBinding on DivElement {
     }
     // evaluate 已把等值表稳定为上一帧引用；纯变量传播在 _inherit 中做相同判定。
     // 动画采样只写字段，保留变量表。这里不能反向再扫描一次宽表。
-    final vars = !identical(previous.vars, value.vars);
+    final vars = !identical(previous.themeVars, value.themeVars);
     if (vars) {
       assert(++BenchmarkProbe.varHostChanges > 0);
       assert(_varsBuildDeps == null || BenchmarkProbe.trace(this, 'vars', theme));
-      _varsBuildDeps?.notifyCommit(value.vars);
+      _varsBuildDeps?.notifyCommit(value.themeVars);
     }
     if (_styleChildren != null && (fields.isNotEmpty || vars)) {
       final pass = fields.isEmpty ? FieldMask.empty : FieldMask.and(fields, inheritedFieldsMask);

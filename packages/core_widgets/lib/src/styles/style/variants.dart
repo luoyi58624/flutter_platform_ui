@@ -51,15 +51,15 @@ final class StyleVariants {
   StyleVariants._();
 
   /// 主题和断点占用的状态位。断点位与 [DivState.xs] 到 [DivState.xl] 同序。
-  static final int environmentMask = (1 << DivState.dark.index) | (BreakpointProvider.allBits << DivState.xs.index);
+  static final int darkMask = 1 << DivState.dark.index;
+  static final int environmentMask = darkMask | (BreakpointProvider.allBits << DivState.xs.index);
 
-  /// 只订阅样式及其嵌套变体声明的明暗与断点，未声明时不读取作用域。
-  static int readEnvironmentStates(BuildContext context, Style? style) {
+  /// 局部主题边界即使没有自己的 onDark，也要为继承来的变量选择明暗。
+  static int readEnvironmentStates(BuildContext context, Style? style, {bool readBrightness = false}) {
     assert(DivState.xl.index - DivState.xs.index == 4);
-    final mask = variantStatesMaskOf(style);
+    final mask = variantStatesMaskOf(style) | (readBrightness ? darkMask : 0);
     if ((mask & environmentMask) == 0) return 0;
-    final dark = 1 << DivState.dark.index;
-    var states = (mask & dark) != 0 && ThemeModeProvider.isDark(context) ? dark : 0;
+    var states = (mask & darkMask) != 0 && ThemeModeProvider.isDark(context) ? darkMask : 0;
     final levels = (mask >> DivState.xs.index) & BreakpointProvider.allBits;
     if (levels != 0) states |= BreakpointProvider.matchOf(context, levels) << DivState.xs.index;
     return states;
@@ -184,11 +184,18 @@ final class StyleVariants {
   /// 需求位决定是否跟踪输入，完整路径决定是否重新求值。
   /// 例如只声明 onSelected.onHover 时，未选中也要记住 hover，但不用重算。
   static bool matchesDiffer(Style? style, int before, int after) {
-    if (style == null || before == after) return false;
+    if (before == after) return false;
+    if (((before ^ after) & darkMask) != 0) return true;
+    if (style == null) return false;
     final scan = _scan(style);
     if (((before ^ after) & scan._states) == 0) return false;
-    for (final (_, path, _) in scan._variants) {
+    for (final (variant, path, _) in scan._variants) {
       if (((before & path) == path) != ((after & path) == path)) return true;
+      // 亮色下也要响应 onDark.onHover.vars 等路径中非明暗条件的变化。
+      if ((path & darkMask) != 0 && variant.vars != null) {
+        final conditions = path & ~darkMask;
+        if (((before & conditions) == conditions) != ((after & conditions) == conditions)) return true;
+      }
     }
     return false;
   }
@@ -226,6 +233,15 @@ final class StyleVariants {
   static Iterable<Style> activeVariantsOf(Style style, int stateBits) {
     final scan = _scan(style);
     return (stateBits & scan._states) == 0 ? const <Style>[] : scan._matching(stateBits);
+  }
+
+  /// 按同一优先级遍历两套主题。去掉明暗条件后仍须命中全部交互和断点条件。
+  /// 路径包含 onDark 时只向暗表写变量，普通字段则仍取决于真实明暗。
+  static Iterable<(Style, bool darkOnly)> cascadeVariantsOf(Style style, int stateBits) sync* {
+    final both = stateBits | darkMask;
+    for (final (variant, path, _) in _scan(style)._variants) {
+      if ((both & path) == path) yield (variant, (path & darkMask) != 0);
+    }
   }
 
   /// 状态优先级从低到高；所有变体扫描与属性级联共用此表。

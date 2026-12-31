@@ -4,12 +4,10 @@ part of 'engin.dart';
 @internal
 final class StyleSpec {
   /// 只提取当前层的字段，变体树由 [StyleVariants] 在扫描路径时统一校验。
-  StyleSpec(this._style) {
+  StyleSpec(Style style) {
     assert(++BenchmarkProbe.declarationListCount > 0);
-    _read(_style, (field, value) => declarations.add((field, value)));
+    _read(style, (field, value) => declarations.add((field, value)));
   }
-
-  final Style _style;
 
   /// 仅在需要合并或读掩码时创建，变体、继承剪枝、入场和关键帧共用。
   final declarations = <(TransitionField, Object)>[];
@@ -100,7 +98,6 @@ final class StyleSpec {
 
   /// 基础层和变体使用同一份稀疏写入逻辑。
   void _apply(ResolvedStyleBuilder builder) {
-    builder.mergeVars(_style.vars);
     for (final (field, value) in declarations) {
       field.write(builder, value);
     }

@@ -16,8 +16,11 @@ final class StyleContext {
   /// 需要容许没有祖先的情况时使用 Div.maybeOf(context)?.element。
   DivElement get element => _host ?? (throw StateError('当前上下文没有 Div 祖先。'));
 
-  /// 当前主题是否为暗色，读取时订阅最近的主题模式，未指定时跟随平台。
-  bool get isDark => ThemeModeProvider.isDark(_reader);
+  /// 读取并订阅最近的主题明暗，未指定时跟随平台。
+  Brightness get brightness => ThemeModeProvider.isDark(_reader) ? .dark : .light;
+
+  /// 当前主题是否为暗色。
+  bool get isDark => brightness == .dark;
 
   /// 读取级联后的正文样式，并订阅文字样式的变化。
   flutter.TextStyle get textStyle => _host?.readTextStyleForBuild(_reader) ?? const flutter.TextStyle();
@@ -28,9 +31,13 @@ final class StyleContext {
     return flutter.TextStyle(backgroundColor: paint?.bgColor, color: paint?.color);
   }
 
-  /// 读取祖先样式合并变体后的变量并订阅该键，未定义时返回 null。
-  T? getVar<T extends Object>(Object key) {
-    final value = _host?.readVariableForBuild(_reader, key);
+  /// 读取并订阅合并后的变量，未定义时返回 null。
+  ///
+  /// 默认跟随当前主题；[brightness] 固定读取亮表或暗表，切换主题也不改变选表。
+  /// [reverse] 读取当前主题的另一张表，不反转颜色，不能与 [brightness] 同时使用。
+  T? getVar<T extends Object>(Object key, {Brightness? brightness, bool reverse = false}) {
+    assert(brightness == null || !reverse, 'getVar 的 brightness 与 reverse 不能同时使用。');
+    final value = _host?.readVariableForBuild(_reader, key, brightness: brightness, reverse: reverse);
     if (value == null) return null;
     if (value is T) return value;
 

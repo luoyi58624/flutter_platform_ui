@@ -5,7 +5,65 @@ import 'package:flutter/foundation.dart';
 
 import '../../../../foundation/benchmark_probe.dart';
 
-/// 引擎内部的变量快照，自身就是对外提供的只读 Map。继承时不再包装或复制。
+/// 一次级联的两张完整变量表。明暗只决定默认读哪一张，不影响另一张的计算。
+///
+/// 作为只读 Map 存入 ResolvedStyle 的 vars 槽，保留手写 const Map 和 copyWith 的用法。
+/// 对外读取当前表；引擎继承、动画和订阅则始终传递整个快照。
+@immutable
+final class ThemeVars extends UnmodifiableMapBase<Object, Object> {
+  const ThemeVars(this.light, this.dark, this.isDark);
+
+  static const empty = ThemeVars(InheritedVars.empty, InheritedVars.empty, false);
+
+  /// 手写的完整表没有暗色覆盖，两套主题都从它开始。
+  static ThemeVars of(Map<Object, Object> vars) {
+    if (vars is ThemeVars) return vars;
+    final table = InheritedVars.of(vars);
+    return identical(table, InheritedVars.empty) ? empty : .new(table, table, false);
+  }
+
+  final InheritedVars light;
+  final InheritedVars dark;
+  final bool isDark;
+
+  InheritedVars get current => isDark ? dark : light;
+
+  @override
+  Object? operator [](Object? key) => current[key];
+
+  @override
+  Iterable<Object> get keys => current.keys;
+
+  ThemeVars select(bool? value) => value == null || value == isDark ? this : .new(light, dark, value);
+
+  /// 沿用声明顺序。普通变量写两表，路径中含 onDark 的声明只写暗表。
+  ThemeVars merge(Map<Object, Object>? local, {bool darkOnly = false}) {
+    if (local == null || local.isEmpty) return this;
+    return .new(darkOnly ? light : light.merge(local), dark.merge(local), isDark);
+  }
+
+  /// 分开稳定两表。不能因为当前表没变就丢掉未选中主题的更新。
+  ThemeVars stabilize(ThemeVars previous) {
+    if (identical(this, previous)) return previous;
+    final nextLight = light.stabilize(previous.light);
+    final nextDark = dark.stabilize(previous.dark);
+    if (identical(nextLight, previous.light) && identical(nextDark, previous.dark)) {
+      return previous.select(isDark);
+    }
+    return .new(nextLight, nextDark, isDark);
+  }
+
+  // 快照比较看两套数据和当前读值。仅选表位变化、结果相同，不算样式变化。
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ThemeVars && light == other.light && dark == other.dark && current == other.current;
+
+  @override
+  int get hashCode => Object.hash(light, dark, current);
+}
+
+/// 单个主题的只读变量表。继承时不再包装或复制。
 @immutable
 final class InheritedVars extends UnmodifiableMapBase<Object, Object> {
   /// 声明与快照都约定传入后不再修改原表及其值。
@@ -50,7 +108,7 @@ final class InheritedVars extends UnmodifiableMapBase<Object, Object> {
     if (local == null || local.isEmpty) return this;
     if (identical(this, local)) return this;
     final map = _map;
-    if (map.isEmpty) return local is InheritedVars ? local : .new(local);
+    if (map.isEmpty) return .of(local);
     if (_subsumes(map, local)) return this;
     // 卡片等逐行只写一键时共享父表；父表本身不超过覆盖容量时仍直接合并。
     final share = map.length >= _wide || (local.length == 1 && map.length > _limit);

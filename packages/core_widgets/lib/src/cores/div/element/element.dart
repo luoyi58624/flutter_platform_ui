@@ -137,6 +137,7 @@ class DivElement extends RenderObjectElement {
   Style? _style;
   int _stateBits = 0;
   DivElement? _styleParent;
+  bool _localTheme = false;
   Object? _styleChildren; // 单子直接存节点，分支才升级为 Set。
   FieldMask? _explicitMask;
   _Timeline? _timeline;

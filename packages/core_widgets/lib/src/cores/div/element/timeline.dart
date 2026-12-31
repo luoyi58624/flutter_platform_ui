@@ -102,7 +102,7 @@ final class _Timeline {
 
   /// 纯变量变化不重启时钟。不能用动画中间值覆盖终点；待测的 auto 也要跟随新目标。
   void inheritVars(ResolvedStyle previous, ResolvedStyle frame) {
-    target = identical(target, previous) ? frame : target.copyWith(vars: frame.vars);
+    target = identical(target, previous) ? frame : target.copyWith(vars: frame.themeVars);
     _scheduleMeasurement(_node.renderObject);
   }
 

@@ -34,7 +34,7 @@ const bar = Div(style: .new(width: 48, height: 8, bgColor: .new(0xff0066cc)));
 
 - [DivState](../../../styles/style/variants.dart) 的位表示条件，[FieldMask](engin/bit_mask.dart) 的两段 30 位按 `TransitionField` 下标表示属性。不要把两套下标混用。`StyleSpec.of` 通过 `Expando` 按声明身份复用字段表，`declaredMask` 在首次读取时生成；不要原地修改声明和嵌套集合。
 - `StyleVariants._scan` 按层展开变体。先应用基础声明，再应用路径上所有条件都满足的分支，即 `(stateBits & conditions) == conditions`。同一字段后写覆盖先写，深层晚于浅层。同层先看父分支顺序，再看 `_priority`。
-- **同级从低到高**：`xs → sm → md → lg → xl → onHover → onTap → onFocusWithin → onFocus → onFocusVisible → onSelected → onDark → onDisabled`。例如同时命中时，二级的 `onSelected.onDark` 可以盖掉一级的 `onDisabled`。禁用会抑制悬停和按压。只有声明树引用了明暗或[断点](breakpoint.dart)才订阅对应环境，嵌套引用也算；多个断点可以一起命中。
+- **同级从低到高**：`xs → sm → md → lg → xl → onHover → onTap → onFocusWithin → onFocus → onFocusVisible → onSelected → onDark → onDisabled`。例如同时命中时，二级的 `onSelected.onDark` 可以盖掉一级的 `onDisabled`。禁用会抑制悬停和按压。声明树引用明暗或[断点](breakpoint.dart)时订阅对应环境，嵌套引用也算；跨入局部主题时还需为继承的变量选表。多个断点可以一起命中。
 - **不能按普通字段覆盖的声明**：`transition` 和 `animation` 各取最后一个不为 null 的列表，`[]` 表示清除。一个字段被多个过渡覆盖时取最后一个。`vars` 按键合并。`onSelection`、`starting` 各有独立处理。`StyleVariants` 扫描路径时同时校验变体、断点、选区、入场和关键帧中不能配置 `options` 和 `textOptions`，包括未激活的嵌套层。
 
 ## 什么可以继承，什么只在本层生效？
@@ -48,7 +48,7 @@ const bar = Div(style: .new(width: 48, height: 8, bgColor: .new(0xff0066cc)));
 | `textStyle`、`textAlign` | 共享父级的 Flutter `TextStyle`，另行继承段落对齐。 |
 | 局部文本字段 | `softWrap`、`textOverflow`、`maxLines`、`textDecorationLine`、`textBackgroundColor` 从 null 开始，不用先从父级文本样式中剥离。 |
 | `local` | 本层渲染选项、文本选项、`userSelect` 和选区颜色参与完整相等比较，不参与继承值比较。 |
-| [vars](engin/inherited_vars.dart) | 在父表上按键合并基础层和命中的变体，适用时调用 `ElMergeModel.mergeValue`。结果相等则复用上一份。 |
+| [vars](engin/inherited_vars.dart) | `ThemeVars` 继承两份 `InheritedVars`，按优先级逐层合并。含 onDark 的路径只写暗表；其他命中路径写两表。每表独立合并模型并稳定引用，动画只改当前样式字段。 |
 
 [Dimension.parse](../../../styles/style/dimension.dart) 接受数字、数字字符串、百分比和已有尺寸。`'auto'` 及非法值会得到 null。动画内部可以插出像素和比例混合的尺寸，但不支持直接传 `calc(...)` 字符串。百分比和混合尺寸要到布局时才有有限的参照值。构建器会清除负的宽、高、行高和非正的最大行数。
 
@@ -77,7 +77,7 @@ const bar = Div(style: .new(width: 48, height: 8, bgColor: .new(0xff0066cc)));
 | --- | --- |
 | `element` | 返回逻辑节点，不订阅。`node.styleChanges` 监听当前帧，交互监听单独注册。 |
 | 状态属性 | [DivStateSource](internal/state/state.dart) 为每个读者合并同一帧读取的位。后续帧第一次读取时重置，只有变化位与订阅位相交才通知。 |
-| `getVar<T>(key)` | [VarsBuildDependents](internal/state/vars_dependents.dart) 也记录缺失或类型不匹配的键。单个读者直接保存；多个读者通过[共享索引](internal/state/var_index.dart)按提交合并变化的[键桶](internal/state/var_bucket.dart)。延后通知的读者保留原始基准值，只在因来源变化而重建前清除键。 |
+| `getVar<T>(key, brightness: …, reverse: …)` | [VarsBuildDependents](internal/state/vars_dependents.dart) 按键与选表方式登记，缺失或类型不匹配也记录。新旧快照分别选表比值；多个读者通过[共享索引](internal/state/var_index.dart)合并变化的[键桶](internal/state/var_bucket.dart)。延后通知的读者保留原始基准值，只在因来源变化而重建前清除键。 |
 | `textStyle` | `effectiveTextStyle` 把继承文字与本层装饰线、背景色和 `textOptions` 合并。段落对齐独立处理。 |
 | `selectionStyle` | 沿逻辑祖先分别找前景和背景，订阅查找时访问的宿主。 |
 

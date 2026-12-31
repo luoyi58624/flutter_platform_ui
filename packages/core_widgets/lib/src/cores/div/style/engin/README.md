@@ -13,7 +13,7 @@
 | 自己连接三者，不创建 Div | 在父盒子的构造器中连接按压事实和样式输出 | [独立入口与完整释放](../../../../../../../../example/lib/main_engines.dart) |
 | 需要声明、输入、动画和继承一起工作 | 用 `Div`，继续读 [组合层](../README.md) | [同批提交、遮挡、重入和订阅](../../../../../../test/src/cores/div/style/internal/cascade/commit.dart) |
 
-`Style.vars` 声明本层变量，`ResolvedStyle.vars` 读取合并后的只读表。手写结果传入完整表，`copyWith(vars: ...)` 也是整表替换，不执行级联：
+`Style.vars` 声明本层变量，`ResolvedStyle.vars` 读取当前主题的只读表。引擎保留合并后的亮、暗两表，传入父快照时可以重选主题。手写结果传入的完整表同时用于两套主题，`copyWith(vars: ...)` 也是整表替换，不执行级联：
 
 ```dart
 const parent = ResolvedStyle(vars: {#gap: 8, #size: 16});
@@ -51,7 +51,7 @@ void main() {
 }
 ```
 
-有 Widget 时写 `StyleEngin.resolve(context, track, hovered: true)`。这里的 context 是必选的，只有声明树包含对应变体才订阅明暗或断点。无 Widget 时用显式入口，**明暗和断点宽度都要给**，不会静默关闭变体。两者都不自动找父盒；需要继承时显式传 `parent: 上一层的当前帧快照`。
+有 Widget 时写 `StyleEngin.resolve(context, track, hovered: true)`。按声明订阅明暗或断点；有父快照时，局部主题也可以重新选择继承的变量表。无 Widget 时用显式入口，**明暗和断点宽度都要给**，不会静默关闭变体。两者都不自动找父盒；需要继承时显式传 `parent: 上一层的当前帧快照`。
 
 ### 持续更新：只在需要时创建实例
 

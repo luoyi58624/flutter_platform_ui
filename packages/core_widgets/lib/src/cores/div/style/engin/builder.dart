@@ -17,15 +17,15 @@ class ResolvedStyleBuilder {
       (identical(parent.textStyle, ResolvedStyle.initialTextStyle) &&
           parent.textAlign == null &&
           identical(parent.inheritedBox, InheritedBox.initial) &&
-          identical(parent.vars, InheritedVars.empty));
+          identical(parent.themeVars, ThemeVars.empty));
 
   /// 只继承父级的文字、对齐、继承盒和变量，本地盒从初值开始。
-  ResolvedStyleBuilder.fromParent(ResolvedStyle? parent, {this.local})
+  ResolvedStyleBuilder.fromParent(ResolvedStyle? parent, {this.local, bool? isDark})
     : _textStyle = parent?.textStyle ?? ResolvedStyle.initialTextStyle,
       textAlign = parent?.textAlign,
       _inheritedBox = parent?.inheritedBox ?? InheritedBox.initial,
       _baseBox = ResolvedBox.initial,
-      _vars = parent == null ? .empty : .of(parent.vars);
+      _vars = (parent?.themeVars ?? ThemeVars.empty).select(isDark);
 
   /// 创建空白根。
   ResolvedStyleBuilder.empty() : this.fromParent(null);
@@ -42,7 +42,7 @@ class ResolvedStyleBuilder {
       textBackgroundColor = existing.textBackgroundColor,
       _inheritedBox = existing.inheritedBox,
       _baseBox = existing.box,
-      _vars = .of(existing.vars);
+      _vars = existing.themeVars;
 
   final TextStyle _textStyle;
 
@@ -58,11 +58,11 @@ class ResolvedStyleBuilder {
   final InheritedBox _inheritedBox;
   final ResolvedBox _baseBox;
 
-  InheritedVars _vars;
+  ThemeVars _vars;
 
   /// 按级联顺序合并当前层变量，无声明时共享已有表。
-  void mergeVars(Map<Object, Object>? local) {
-    _vars = _vars.merge(local);
+  void mergeVars(Map<Object, Object>? local, {bool darkOnly = false}) {
+    _vars = _vars.merge(local, darkOnly: darkOnly);
   }
 
   /// 同值合并结果复用旧实例，避免无效向后代传播。
