@@ -28,6 +28,7 @@ import 'src/pages/slider.dart';
 import 'src/pages/style_transition/index.dart';
 import 'src/pages/switch.dart';
 import 'src/pages/tag.dart';
+import 'src/pages/text.dart';
 
 void main() {
   Components.instance = const .new();
@@ -95,6 +96,7 @@ class _MainAppState extends State<MainApp> {
           '/starting': (_) => const StyleTransitionPage(),
           '/switch': (_) => const SwitchPage(),
           '/tag': (_) => const TagPage(),
+          '/text': (_) => const TextPage(),
           '/virtual-selection': (_) => const SelectionPage(virtual: true),
         },
         pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(

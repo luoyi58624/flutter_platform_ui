@@ -45,6 +45,7 @@ class HomePage extends StatelessWidget {
                 tile('Div 粒子压测', '/div-particles', '共享运动 · 三种绘制'),
                 tile('滚动性能对比', '/scroll-performance', 'Scroll · ListView'),
                 tile('IDE 面板', '/ide', 'Div · Split Pane'),
+                tile('文本', '/text', 'Text · H1–H6'),
                 tile('按钮', '/button', 'Button'),
                 tile('右键菜单', '/context-menu', 'ContextMenu'),
               ]),
