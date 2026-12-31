@@ -9,7 +9,6 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart' as flutter show DefaultSelectionStyle;
 
 import '../../../../flutter_widgets.dart';
 import '../../../extensions/target_platform.dart' show TargetPlatformExt;
@@ -35,6 +34,8 @@ part 'render.dart';
 part 'resolver.dart';
 
 /// 让子树内的文字和图片可以跨组件选择、复制。
+///
+/// Flutter 原生的 `Text` 不参与此选区。
 class const SelectionArea({
   super.key,
   required final Widget child,
@@ -212,14 +213,7 @@ class _SelectionViewState extends State<SelectionArea> {
           onTapOutside: (_) {
             if (_rootFocusNode.hasPrimaryFocus) _rootFocusNode.unfocus();
           },
-          child: _DocumentView(
-            this,
-            layer,
-            policy,
-            enabled,
-            colors,
-            child: flutter.DefaultSelectionStyle(selectionColor: colors.background, child: widget.child),
-          ),
+          child: _DocumentView(this, layer, policy, enabled, colors, child: widget.child),
         ),
       ),
     );

@@ -7,7 +7,6 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/painting.dart' as flutter show TextStyle;
 import 'package:flutter/semantics.dart' show SemanticsProperties;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
-import 'package:flutter/widgets.dart' as flutter show DefaultSelectionStyle;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/layout.dart';
@@ -250,9 +249,8 @@ void main() {
     expect((styleContext.isDisabled, styleContext.hasHover, styleContext.hasTap), (true, false, false));
   });
 
-  testWidgets('Div.of 订阅正文和分别继承的选区颜色，并注入文档选择根', (tester) async {
+  testWidgets('Div.of 在 SelectionArea 内订阅正文和分别继承的选区颜色', (tester) async {
     late flutter.TextStyle body, selection;
-    Color? flutterSelection;
     final child = Div(
       style: const Style(onSelection: Style(color: Color(0xFFFFFFFF))),
       child: Builder(
@@ -264,14 +262,7 @@ void main() {
         },
       ),
     );
-    final document = SelectionArea(
-      child: Builder(
-        builder: (context) {
-          flutterSelection = flutter.DefaultSelectionStyle.of(context).selectionColor;
-          return child;
-        },
-      ),
-    );
+    final document = SelectionArea(child: child);
     Future<void> pump(Color color, double size) => tester.pumpWidget(
       Directionality(
         textDirection: .ltr,
@@ -288,12 +279,10 @@ void main() {
     await pump(Color(0xFF2196F3), 16);
     expect(body.fontSize, 16);
     expect(selection, const flutter.TextStyle(backgroundColor: Color(0xFF2196F3), color: Color(0xFFFFFFFF)));
-    expect(flutterSelection, Color(0xFF2196F3));
     await pump(Color(0xFFF44336), 20);
     await tester.pump();
     expect(body.fontSize, 20);
     expect(selection, const flutter.TextStyle(backgroundColor: Color(0xFFF44336), color: Color(0xFFFFFFFF)));
-    expect(flutterSelection, Color(0xFFF44336));
   });
 
   test('语义便利声明保持值相等，并兼容复用同一 properties 的完整声明', () {
