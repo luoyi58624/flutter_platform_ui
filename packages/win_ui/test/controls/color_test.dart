@@ -58,6 +58,31 @@ void main() {
     });
   }
 
+  testWidgets('色板漫游只构建新旧落点，重新传入配置时刷新自定义标签', (t) async {
+    var calls = 0;
+    var prefix = '颜色';
+    String label(Color color) {
+      calls++;
+      return '$prefix ${WinColorPalette.hex(color)}';
+    }
+
+    Widget page() => WinStage.build(
+      WinColorPalette(value: WinColorPalette.accents.first, autofocus: true, label: label, onChanged: (_) {}),
+      width: 410,
+    );
+    await t.pumpWidget(page());
+    await t.pumpAndSettle();
+    final last = find.byType(WinTooltip).last;
+    final untouched = t.widget<WinTooltip>(last);
+    calls = 0;
+    await press(t, .arrowRight);
+    expect(calls, inInclusiveRange(1, 2));
+    expect(t.widget<WinTooltip>(last), same(untouched));
+    prefix = '强调色';
+    await t.pumpWidget(page());
+    expect(t.widget<WinTooltip>(last).message, startsWith('强调色 '));
+  });
+
   testWidgets('自定义颜色保留未完成十六进制草稿，RGB、光谱、方向键与外部值同步且不重复通知', (t) async {
     Color selected = red;
     final hits = <int>[], valid = <bool>[];

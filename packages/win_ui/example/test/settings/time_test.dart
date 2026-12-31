@@ -1,14 +1,12 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_example/src/desktop/preferences.dart';
 import 'package:win_example/src/settings/catalog.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
-import '../support/evidence.dart';
+import '../support/labels.dart';
 import 'fixture.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   test('手动校时保留经过时长，切换时区仍基于同一瞬间，自动设置可恢复', () {
     final p = DesktopPreferences();
     addTearDown(p.dispose);
@@ -44,9 +42,9 @@ void main() {
     expect(s.localNow, original);
     await d.click(find.descendant(of: find.byType(WinDialog), matching: d.command('更改')));
     expect(s.localNow, DateTime(2026, 12, 23, 16, 26, 43));
-    expect(find.text('16:26'), findsOne);
+    expect(DeskLabels.text('16:26'), findsOne);
     await d.hit(d.key('clock-seconds'));
-    expect(find.text('16:26:43'), findsOne);
+    expect(DeskLabels.text('16:26:43'), findsOne);
     await d.hit(d.key('clock-auto'));
     expect(s.localNow, original);
     await d.hit(d.key('clock-zone'));
@@ -65,16 +63,16 @@ void main() {
     await d.choose('short-date', '-');
     await d.choose('hour-cycle', false);
     await d.save('settings-region');
-    expect(find.text('2026-12-15'), findsWidgets);
+    expect(DeskLabels.text('2026-12-15'), findsWidgets);
     await d.click(d.key('tray-clock'));
     expect(t.widget<WinCalendar>(find.byType(WinCalendar)).firstWeekday, DateTime.sunday);
-    expect(find.text('下午 3:26:43'), findsWidgets);
+    expect(DeskLabels.text('下午 3:26:43'), findsWidgets);
     await d.press(.escape);
     await d.go(.language);
     await d.click(d.key('input-en'));
     expect(d.session.prefs.englishInput, isTrue);
     await d.hit(d.link('在任务栏切换语言'));
-    await d.click(find.text('微软拼音').last);
+    await d.click(DeskLabels.text('微软拼音').last);
     expect(d.session.prefs.englishInput, isFalse);
   });
 

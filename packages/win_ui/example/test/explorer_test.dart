@@ -2,19 +2,18 @@ import 'dart:io';
 
 import 'package:flutter/gestures.dart' show PointerDeviceKind, kSecondaryMouseButton;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'support/projects.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import 'support/evidence.dart';
+import 'support/labels.dart';
+import 'support/projects.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   final cases = RegExp(Platform.environment['UI_CASES'] ?? '.');
   final windows = TargetPlatformVariant({TargetPlatform.windows});
   Finder at(String label) => find.byKey(Key(label));
-  String text(WidgetTester t, String label) => t.widget<Text>(at(label)).data!;
+  String text(WidgetTester t, String label) => t.widget<Text>(at(label)).data as String;
   const desktop = Size(1190, 710);
   for (final aero in [false, true]) {
     final name = aero ? 'win7' : 'win10';
@@ -138,7 +137,7 @@ void main() {
       expect(t.getSize(target).height, lessThan(height));
       await t.tap(at('win7'));
       await t.pumpAndSettle();
-      expect(WinComponents.of(t.element(target)).win7, isTrue);
+      expect((ComponentProvider.of(t.element(target)) as WinComponents).win7, isTrue);
       expect(text(t, 'status'), '季度汇报.pptx');
       await t.tap(at('search'));
       await t.pump();
@@ -147,7 +146,7 @@ void main() {
       expect(text(t, 'count'), '1 个项目');
       await t.tap(at('win10'));
       await t.pumpAndSettle();
-      expect(WinComponents.of(t.element(target)).win7, isFalse);
+      expect((ComponentProvider.of(t.element(target)) as WinComponents).win7, isFalse);
       expect(t.widget<WinInput>(at('search')).value, '汇报');
       await t.tap(at('dark'));
       await t.pumpAndSettle();
@@ -178,14 +177,14 @@ void main() {
       t.view.physicalSize = const Size(320, 760);
       t.platformDispatcher.textScaleFactorTestValue = 1.5;
       await t.pumpAndSettle();
-      final size = t.getRect(find.text('126 KB'));
+      final size = t.getRect(DeskLabels.text('126 KB'));
       expect(size.width, greaterThan(64));
-      expect(t.getRect(find.text('大小')).right, closeTo(size.right, 1));
-      expect(find.text('文档').hitTestable(), findsOneWidget);
+      expect(t.getRect(DeskLabels.text('大小')).right, closeTo(size.right, 1));
+      expect(DeskLabels.text('文档').hitTestable(), findsOneWidget);
       await t.tap(at('swap'));
       await t.pumpAndSettle();
-      expect(t.getRect(find.text('126 KB')).width, size.width);
-      expect(t.getSize(find.text('文档')).width, greaterThan(0));
+      expect(t.getRect(DeskLabels.text('126 KB')).width, size.width);
+      expect(t.getSize(DeskLabels.text('文档')).width, greaterThan(0));
       await Evidence.save(t, root, 'win7-320-large');
       expect(t.takeException(), isNull);
     }, variant: windows);
@@ -196,7 +195,7 @@ void main() {
       final key = await Evidence.mount(t, const ProjectExample(), const Size(360, 760), scale: 1.15);
       await t.tap(at('swap'));
       await t.pumpAndSettle();
-      expect(WinComponents.of(t.element(at('swap'))).win7, isTrue);
+      expect((ComponentProvider.of(t.element(at('swap'))) as WinComponents).win7, isTrue);
       await t.tap(at('new'));
       await t.pumpAndSettle();
       expect(find.byType(WinMenu), findsOneWidget);

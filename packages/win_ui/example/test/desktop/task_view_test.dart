@@ -6,10 +6,9 @@ import 'package:win_example/src/desktop/session.dart';
 import 'package:win_ui/win_ui.dart';
 
 import '../support/desktop.dart';
-import '../support/evidence.dart';
+import '../support/labels.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   late DeskHarness d;
 
   Future<void> setup(WidgetTester t, {bool small = false}) async {
@@ -49,7 +48,7 @@ void main() {
     await d.click(d.key('new-desktop'));
     expect(s.windows.workspaces, hasLength(2));
     expect(s.windows.active, isNull);
-    expect(find.text('没有打开的窗口'), findsOne);
+    expect(DeskLabels.text('没有打开的窗口'), findsOne);
     await d.press(.f2);
     await d.type('  演示  ', enter: true);
     final second = s.windows.currentWorkspace;

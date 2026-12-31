@@ -12,13 +12,11 @@ class const _ShellPreview({
   Widget _menu(StartLayout start) {
     final apps = start.apps;
     final full = prefs.fullStart;
-    return ColoredBox(
+    return Div(
       key: const ValueKey('preview-menu'),
-      color: _shell.withValues(alpha: prefs.transparency ? (full ? .68 : .94) : 1),
-      child: DefaultTextStyle(
-        style: TextStyle(color: prefs.shellInk, fontSize: 14),
-        maxLines: 1,
-        overflow: .ellipsis,
+      style: .new(bgColor: _shell.withValues(alpha: prefs.transparency ? (full ? .68 : .94) : 1)),
+      child: Div(
+        style: .new(color: prefs.shellInk, fontSize: 14, maxLines: 1, textOverflow: .ellipsis),
         child: Row(
           crossAxisAlignment: .stretch,
           children: [
@@ -43,7 +41,8 @@ class const _ShellPreview({
             if (start.list)
               SizedBox(
                 width: StartLayout.listWidth,
-                child: ClipRect(
+                child: Div(
+                  style: .new(clipBehavior: .hardEdge),
                   child: OverflowBox(
                     alignment: Alignment.topLeft,
                     minHeight: 0,
@@ -56,7 +55,10 @@ class const _ShellPreview({
                           if (index == 0 || app.group != apps[index - 1].group)
                             SizedBox(
                               height: 32,
-                              child: Align(alignment: Alignment.centerLeft, child: Text(app.group)),
+                              child: Div(
+                                style: .new(alignment: .centerLeft, width: '100%'),
+                                child: Text(app.group),
+                              ),
                             ),
                           SizedBox(
                             height: 36,
@@ -76,7 +78,8 @@ class const _ShellPreview({
               ),
             if (!start.single || !start.list)
               Expanded(
-                child: ClipRect(
+                child: Div(
+                  style: .new(clipBehavior: .hardEdge),
                   child: OverflowBox(
                     alignment: Alignment.topCenter,
                     minHeight: 0,
@@ -97,7 +100,10 @@ class const _ShellPreview({
                                 children: [
                                   SizedBox(
                                     height: 38,
-                                    child: Align(alignment: Alignment.centerLeft, child: Text(group.name)),
+                                    child: Div(
+                                      style: .new(alignment: .centerLeft, width: '100%'),
+                                      child: Text(group.name),
+                                    ),
                                   ),
                                   WinTileGrid(
                                     columns: start.tileColumns,
@@ -105,9 +111,9 @@ class const _ShellPreview({
                                       for (final app in group.items)
                                         WinTileItem(
                                           size: prefs.start.sizeOf(app),
-                                          child: ColoredBox(
+                                          child: Div(
                                             key: ValueKey('preview-tile-${app.name}'),
-                                            color: start.tileTint,
+                                            style: .new(bgColor: start.tileTint),
                                             child: Center(
                                               child: FittedBox(fit: BoxFit.scaleDown, child: app.icon(38)),
                                             ),

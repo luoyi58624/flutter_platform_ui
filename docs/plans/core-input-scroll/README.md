@@ -1,5 +1,7 @@
 # core_widgets：手势与滚动协议独立计划
 
+> 后续单轴滚动重构请按 [Scroll 双视口与混排执行计划](../scroll/PLAN.md) 执行。下文保留旧版设计基线，不再作为单轴构造、视口数量和控制方式的实施依据。
+
 **结论：现在的 Event 自己识别手势，仍由 Flutter 参与裁决；现在的 Scroll 自己做了大量布局，仍是 Flutter 的滚动宿主和 Sliver 协议。两条依赖要一起拆。** 不提供兼容开关、官方控制器适配器或 Sliver 过渡入口。
 
 这是实施前的设计与验收合同，不是已发布的 API。调查、对照实验基线为 `ef141ce`。下文用 **现状**、**实测**、**拟议** 区分证据和目标。
@@ -59,7 +61,7 @@ final shown = await rows.jumpToIndex(8500, alignment: .5);
 packages/core_widgets/lib/src/
   events/                 Event、TableEvent、TreeEvent 等事件配置
   foundation/viewport/    只读可见性、坐标变换、显露目标、选择项身份（不 import 业务）
-  cores/event/            输入桥、指针序列、认领与接力、tap/drag/scale、键盘
+  cores/div/event/            输入桥、指针序列、认领与接力、tap/drag/scale、键盘
   cores/scroll/
     index.dart            仅 show 公开 API；内部 helper 不经聚合口反向导入
     host/                 Scroll、ScrollState、能力安装、Scope、快照、生命周期

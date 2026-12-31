@@ -17,16 +17,17 @@ void main() {
         color: const Color(0xffffffff),
         pageRouteBuilder: <T>(settings, builder) =>
             PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-        home: Directionality(
+        builder: (_, navigator) => Directionality(
           textDirection: direction,
           child: ThemeModeProvider(
-            data: ThemeModeData(brightness: brightness),
+            data: .new(brightness: brightness),
             child: ComponentProvider(
               components: WinComponents(win7: aero),
-              child: Center(child: child),
+              child: navigator!,
             ),
           ),
         ),
+        home: Center(child: child),
       );
 
   for (final aero in [true, false]) {
@@ -68,7 +69,7 @@ void main() {
       expect(count, 2);
       await tester.pumpWidget(page(true));
       await tester.pumpAndSettle();
-      expect(tester.widget<base.Button>(button).semantics.properties.onTap, isNull);
+      expect(tester.renderObject<RenderDiv>(button).semantics!.properties.onTap, isNull);
       await tester.tap(button, warnIfMissed: false);
       await tester.pumpAndSettle();
       expect(count, 2);

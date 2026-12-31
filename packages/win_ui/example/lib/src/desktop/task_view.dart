@@ -2,8 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import 'session.dart';
 import 'shell_button.dart';
@@ -19,8 +18,8 @@ class DesktopTaskView extends StatefulWidget {
 
 class _TaskViewState extends State<DesktopTaskView> {
   final _focus = FocusNode(debugLabel: '任务视图');
-  final _scroll = ScrollController();
-  final _strip = ScrollController();
+  final _scroll = GlobalKey<ScrollState>();
+  final _strip = GlobalKey<ScrollState>();
   final _anchors = <WinWorkspace, GlobalKey>{};
   Timer? _hover;
   late DesktopSession session;
@@ -35,8 +34,6 @@ class _TaskViewState extends State<DesktopTaskView> {
   void dispose() {
     _hover?.cancel();
     _focus.dispose();
-    _scroll.dispose();
-    _strip.dispose();
     super.dispose();
   }
 
@@ -48,11 +45,11 @@ class _TaskViewState extends State<DesktopTaskView> {
       _selected = null;
     });
     _focus.requestFocus();
-    if (_scroll.hasClients) _scroll.jumpTo(0);
+    _scroll.currentState?.jumpTo(0);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final anchor = _anchors[desktop]?.currentContext;
-      if (anchor != null) Scrollable.ensureVisible(anchor, alignment: .45);
+      if (anchor != null) Scroll.reveal(anchor, alignment: .45);
     });
   }
 
@@ -128,12 +125,12 @@ class _TaskViewState extends State<DesktopTaskView> {
   void _select(List<WinWindow> windows, int index) {
     final next = index.clamp(0, windows.length - 1);
     setState(() => _selected = windows[next]);
-    if (!_scroll.hasClients) return;
-    final pos = _scroll.position;
+    if (_scroll.currentState == null) return;
+    final pos = _scroll.currentState!;
     final top = next ~/ _columns * _stride;
     final bottom = top + _stride - 18;
-    final offset = top < pos.pixels ? top : math.max(pos.pixels, bottom - pos.viewportDimension);
-    if (offset != pos.pixels) _scroll.jumpTo(offset.clamp(0.0, pos.maxScrollExtent));
+    final offset = top < pos.offset ? top : math.max(pos.offset, bottom - pos.viewportDimension);
+    if (offset != pos.offset) pos.jumpTo(offset.clamp(0.0, pos.maxScrollExtent));
   }
 
   KeyEventResult _keys(FocusNode node, KeyEvent event) {
@@ -188,26 +185,31 @@ class _TaskViewState extends State<DesktopTaskView> {
         MenuItem(title: '重命名', shortcut: const Shortcut(.f2), onPressed: () => _rename(desk)),
         MenuItem(title: '关闭桌面', disabled: manager.workspaces.length <= 1, onPressed: () => _remove(desk)),
       ],
-      child: MouseRegion(
-        // onEnter 在桌面条自身移动、拖曳缩略图经过时也会触发，不能因此卸载拖曳来源。
-        onHover: (_) {
-          if (current || mini || _hover?.isActive == true) return;
-          _hover = Timer(const Duration(milliseconds: 260), () => _inspect(desk));
-        },
-        onExit: (_) => _hover?.cancel(),
+      child: Div(
+        event: .new(
+          // 不能用进入事件：桌面条移动、拖曳缩略图经过时也会触发，不能因此卸载拖曳来源。
+          onPointerHover: (_) {
+            if (current || mini || _hover?.isActive == true) return;
+            _hover = Timer(const Duration(milliseconds: 260), () => _inspect(desk));
+          },
+          onPointerExit: (_) => _hover?.cancel(),
+        ),
         child: DragTarget<WinWindow>(
           onWillAcceptWithDetails: (data) => data.data.workspace != desk || data.data.onEveryWorkspace,
           onAcceptWithDetails: (data) {
             data.data.moveTo(desk);
             _inspect(desk);
           },
-          builder: (context, hovered, _) => Container(
+          builder: (context, hovered, _) => Div(
             key: ValueKey('virtual-desktop-$index'),
-            width: mini ? 140 : 176,
-            decoration: BoxDecoration(
-              color: hovered.isNotEmpty ? const Color(0x45ffffff) : null,
-              border: Border(
-                bottom: BorderSide(width: 3, color: current ? const Color(0xffffffff) : const Color(0x34ffffff)),
+            style: .new(
+              width: mini ? 140 : 176,
+              bgColor: hovered.isNotEmpty ? const Color(0x45ffffff) : null,
+              border: .only(
+                borderBottom: .new(
+                  borderWidth: 3,
+                  borderColor: current ? const Color(0xffffffff) : const Color(0x34ffffff),
+                ),
               ),
             ),
             child: Column(
@@ -220,9 +222,9 @@ class _TaskViewState extends State<DesktopTaskView> {
                         height: 34,
                         tooltip: '$name · 重命名',
                         onPressed: () => _rename(desk),
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(name, maxLines: 1, overflow: .ellipsis),
+                        child: Div(
+                          style: .new(alignment: .centerLeft, width: '100%'),
+                          child: Text(name, style: .new(maxLines: 1, textOverflow: .ellipsis)),
                         ),
                       ),
                     ),
@@ -300,7 +302,7 @@ class _TaskViewState extends State<DesktopTaskView> {
             child: WinScrollStrip(
               label: '桌面',
               foreground: const Color(0xffffffff),
-              controller: _strip,
+              scrollKey: _strip,
               child: Row(
                 spacing: 18,
                 children: [
@@ -337,7 +339,7 @@ class _TaskViewState extends State<DesktopTaskView> {
           child: WinWindowPreview(window: w, showClose: false, selected: true),
         ),
       ),
-      childWhenDragging: const ColoredBox(color: Color(0x2affffff)),
+      childWhenDragging: const Div(style: .new(bgColor: .new(0x2affffff))),
       child: WinWindowPreview(
         key: ValueKey('view-window-${(w.id as AppInstance).pid}'),
         window: w,
@@ -365,17 +367,19 @@ class _TaskViewState extends State<DesktopTaskView> {
           Expanded(
             child: windows.isEmpty
                 ? const Center(child: Text('没有打开的窗口'))
-                : GridView.builder(
-                    controller: _scroll,
-                    itemCount: windows.length,
-                    padding: const EdgeInsets.only(bottom: 18),
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: _columns,
-                      mainAxisExtent: _stride - 18,
-                      crossAxisSpacing: 18,
-                      mainAxisSpacing: 18,
-                    ),
-                    itemBuilder: (context, i) => _card(windows[i], windows[i] == selected),
+                : Scroll(
+                    key: _scroll,
+                    children: [
+                      VirtualGrid.builder(
+                        padding: const .only(bottom: 18),
+                        crossAxisCount: _columns,
+                        mainAxisSpacing: 18,
+                        crossAxisSpacing: 18,
+                        mainAxisExtent: _stride - 18,
+                        itemCount: windows.length,
+                        itemBuilder: (context, i) => _card(windows[i], windows[i] == selected),
+                      ),
+                    ],
                   ),
           ),
         ],
@@ -413,7 +417,8 @@ class _TaskViewState extends State<DesktopTaskView> {
 class const _WorkspacePicture({required final DesktopSession session, required final WinWorkspace desk})
     extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => ClipRect(
+  Widget build(BuildContext context) => Div(
+    style: .new(clipBehavior: .hardEdge),
     child: LayoutBuilder(
       builder: (context, box) {
         final area = session.workArea;

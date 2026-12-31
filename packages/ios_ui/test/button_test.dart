@@ -1,0 +1,217 @@
+import 'package:core_widgets/base_widgets.dart' show Button;
+import 'package:core_widgets/cores.dart' show RenderDiv;
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ios_ui/ios_ui.dart';
+
+void main() {
+  final buttons = find.byType(Button);
+
+  Widget host(
+    Widget child, {
+    CupertinoVersion version = .ios18,
+    Brightness brightness = .light,
+    bool reduceMotion = false,
+    bool highContrast = false,
+    Style? style,
+  }) => MediaQuery(
+    data: .new(platformBrightness: brightness, disableAnimations: reduceMotion, highContrast: highContrast),
+    child: Directionality(
+      textDirection: .ltr,
+      child: ComponentProvider(
+        components: CupertinoComponents(version: version),
+        style: style,
+        child: Center(child: child),
+      ),
+    ),
+  );
+
+  testWidgets('没有安装 iOS 预设时提示应用入口，不隐式选择版本', (tester) async {
+    await tester.pumpWidget(const CupertinoButton(child: '取消'));
+    expect(tester.takeException(), isA<FlutterError>().having((e) => e.message, '预设', contains('CupertinoComponents')));
+  });
+
+  testWidgets('切换设计版本和明暗时复用原按钮，返回经典风格时撤下滤镜', (tester) async {
+    const actions = Column(
+      mainAxisSize: .min,
+      children: [
+        CupertinoButton(child: '取消'),
+        CupertinoButton.filled(child: '确认'),
+      ],
+    );
+    expect(const CupertinoComponents().version, CupertinoVersion.ios18);
+    await tester.pumpWidget(host(actions));
+    final [normal, filled] = tester.renderObjectList<RenderDiv>(buttons).toList();
+    final classic = normal.committedResolvedStyle;
+    expect(classic.textStyle.color, const Color(0xff007aff));
+    expect(classic.box.bgColor?.a ?? 0, 0);
+    expect(classic.box.border, isNull);
+    expect(classic.box.backdropFilter, isNull);
+    expect(filled.committedResolvedStyle.box.bgColor, classic.textStyle.color);
+    expect(filled.committedResolvedStyle.box.border, isNull);
+    expect(filled.committedResolvedStyle.box.borderRadius, BorderRadius.circular(12));
+    expect(filled.size.height, 44);
+
+    await tester.pumpWidget(host(actions, version: .ios26));
+    expect(tester.renderObject(buttons.first), same(normal));
+    expect(tester.renderObject(buttons.last), same(filled));
+    for (final button in [normal, filled]) {
+      final box = button.committedResolvedStyle.box;
+      expect(box.borderRadius, BorderRadius.circular(999));
+      expect(box.border, isNull);
+      expect(box.boxShadow, isNotEmpty);
+      expect(box.backdropFilter?.blur, greaterThan(0));
+      expect(box.bgColor!.a, lessThan(1));
+    }
+    final light = normal.committedResolvedStyle;
+    expect(light.textStyle.color, const Color(0xff000000));
+    expect(light.box.bgColor!.a, lessThan(filled.committedResolvedStyle.box.bgColor!.a));
+    await tester.pumpWidget(host(actions, version: .ios26, brightness: .dark));
+    expect(normal.committedResolvedStyle.textStyle.color, const Color(0xffffffff));
+    expect(normal.committedResolvedStyle.box.bgColor, isNot(light.box.bgColor));
+
+    await tester.pumpWidget(host(actions, brightness: .dark));
+    expect(normal.committedResolvedStyle.box.backdropFilter, isNull);
+    expect(filled.committedResolvedStyle.box.bgColor, const Color(0xff0a84ff));
+  });
+
+  testWidgets('基础按钮合并主题尺寸，局部样式优先于预设', (tester) async {
+    await tester.pumpWidget(
+      host(
+        const SizedBox(
+          width: 220,
+          child: Column(
+            mainAxisSize: .min,
+            children: [
+              CupertinoButton.filled(block: true, child: '继续'),
+              CupertinoButton(
+                style: .new(width: 96, height: 36, color: .new(0xff224466)),
+                child: '取消',
+              ),
+            ],
+          ),
+        ),
+        style: const .new(
+          vars: {ThemeType.primary: Color(0xff123456), Tokens.button: ButtonThemeData(blockHeight: 56, rounded: 8)},
+        ),
+      ),
+    );
+    final [block, local] = tester.renderObjectList<RenderDiv>(buttons).toList();
+    expect(block.size, const Size(220, 56));
+    expect(block.committedResolvedStyle.box.bgColor, const Color(0xff123456));
+    expect(block.committedResolvedStyle.box.borderRadius, BorderRadius.circular(8));
+    expect(local.size, const Size(96, 36));
+    expect(local.committedResolvedStyle.inheritedBox.iconColor, const Color(0xff224466));
+    expect(local.committedResolvedStyle.textStyle.fontSize, 17);
+  });
+
+  testWidgets('按压和取消：经典淡化，玻璃缩放，减少动态效果时仍有颜色反馈', (tester) async {
+    var calls = 0;
+    final action = CupertinoButton(onTap: (_) => calls++, child: '编辑');
+    for (final version in CupertinoVersion.values) {
+      for (final reduced in [false, true]) {
+        await tester.pumpWidget(host(action, version: version, reduceMotion: reduced));
+        final button = tester.renderObject<RenderDiv>(buttons);
+        final before = button.committedResolvedStyle.box;
+        final press = await tester.startGesture(tester.getCenter(buttons));
+        await tester.pumpAndSettle();
+        final pressed = button.committedResolvedStyle.box;
+        if (version == .ios18) {
+          expect(pressed.opacity, closeTo(.4, .001));
+        } else {
+          expect(pressed.bgColor, isNot(before.bgColor));
+          expect(pressed.transform, reduced ? isNull : isNotNull);
+          expect(pressed.gradient, reduced ? isNull : isA<RadialGradient>());
+        }
+        await press.cancel();
+        await tester.pumpAndSettle();
+        final after = button.committedResolvedStyle.box;
+        expect(after.bgColor, before.bgColor);
+        expect(after.gradient, isNull);
+        expect(after.opacity ?? 1, 1);
+        expect(after.transform, isNull);
+      }
+    }
+    expect(calls, 0);
+    await tester.tap(buttons);
+    await tester.pumpAndSettle();
+    expect(calls, 1);
+  });
+
+  testWidgets('玻璃亮斑跟随触点，保留调用方的指针事件，取消后撤去', (tester) async {
+    final calls = <String>[];
+    await tester.pumpWidget(
+      host(
+        CupertinoButton.filled(
+          style: const .new(width: 180),
+          event: .new(
+            onPointerDown: (_) => calls.add('down'),
+            onPointerMove: (_) => calls.add('move'),
+            onTap: (_) => calls.add('tap'),
+          ),
+          child: '完成',
+        ),
+        version: .ios26,
+      ),
+    );
+    final button = tester.renderObject<RenderDiv>(buttons);
+    double lightX() {
+      final gradient = button.committedResolvedStyle.box.gradient! as RadialGradient;
+      return (gradient.center as Alignment).x;
+    }
+
+    final press = await tester.startGesture(tester.getCenter(buttons) - const Offset(42, 0));
+    await tester.pumpAndSettle();
+    final start = lightX();
+    expect(start, lessThan(0));
+    await press.moveBy(const .new(8, 0));
+    await tester.pumpAndSettle();
+    expect(lightX(), greaterThan(start));
+    await press.cancel();
+    await tester.pumpAndSettle();
+    expect(button.committedResolvedStyle.box.gradient, isNull);
+    expect(calls, ['down', 'move']);
+  });
+
+  testWidgets('高对比度使用实色；图标热区、焦点、键盘和读屏共用激活入口', (tester) async {
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    final calls = <String>[];
+    Widget scene({bool disabled = false}) => host(
+      CupertinoButton(
+        semanticLabel: '添加',
+        autofocus: true,
+        focusNode: focus,
+        disabled: disabled,
+        event: .new(onTap: (_) => calls.add('event')),
+        onTap: (_) => calls.add('tap'),
+        child: const IconData(0xe001),
+      ),
+      version: .ios26,
+      highContrast: true,
+    );
+    await tester.pumpWidget(scene());
+    await tester.pump();
+    final button = tester.renderObject<RenderDiv>(buttons);
+    expect(button.committedResolvedStyle.box.backdropFilter, isNull);
+    expect(button.committedResolvedStyle.box.bgColor?.a, 1);
+    expect(button.size, const Size.square(44));
+    expect(focus.hasPrimaryFocus, isTrue);
+    expect(button.semantics!.properties.label, '添加');
+    await tester.tap(buttons);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    button.semantics!.properties.onTap!();
+    expect(calls, List.filled(4, 'event'));
+
+    await tester.pumpWidget(scene(disabled: true));
+    await tester.pumpAndSettle();
+    expect(button.semantics!.properties.enabled, isFalse);
+    expect(button.semantics!.properties.onTap, isNull);
+    expect(focus.hasPrimaryFocus, isFalse);
+    await tester.tap(buttons, warnIfMissed: false);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    expect(calls, hasLength(4));
+  });
+}

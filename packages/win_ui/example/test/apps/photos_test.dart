@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_example/src/apps/photos.dart';
 import 'package:win_example/src/desktop/device.dart';
@@ -7,13 +6,12 @@ import 'package:win_example/src/desktop/session.dart';
 import 'package:win_example/src/desktop/wallpaper.dart';
 import 'package:win_example/src/explorer/app.dart';
 import 'package:win_example/src/files/store.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../support/desktop.dart';
-import '../support/evidence.dart';
+import '../support/labels.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   late DeskHarness d;
   late DesktopSession s;
   late FileStore fs;
@@ -56,17 +54,17 @@ void main() {
     await hit('collection');
     await d.press(.keyF, ctrl: true);
     await d.type('暮色');
-    expect(find.text('1 张'), findsOne);
+    expect(DeskLabels.text('1 张'), findsOne);
     await d.click(d.key('picture-${mountain.id}'));
     expect(photos.file, mountain);
     await hit('like');
     await d.save('photos-mountain');
     await hit('zoom-in');
-    expect(find.text('125%'), findsOne);
+    expect(DeskLabels.text('125%'), findsOne);
     fs.rename(mountain, '远山.jpg');
     await d.settle();
     expect(photos.window.title, '照片 - 远山.jpg');
-    expect(find.text('125%'), findsOne);
+    expect(DeskLabels.text('125%'), findsOne);
     await d.press(.keyR, ctrl: true);
     expect(
       t
@@ -77,11 +75,11 @@ void main() {
     await hit('back');
     await hit('end-search');
     await hit('favorites');
-    expect(find.text('1 张'), findsOne);
+    expect(DeskLabels.text('1 张'), findsOne);
     await d.click(d.key('picture-${mountain.id}'));
     await hit('info');
     await d.save('photos-info');
-    expect(find.text('1600 × 900'), findsOne);
+    expect(DeskLabels.text('1600 × 900'), findsOne);
     await hit('locate');
     final model = t.widget<ExplorerApp>(find.byType(ExplorerApp)).model;
     expect(model.selected, [mountain]);
@@ -176,7 +174,7 @@ void main() {
     await hit('back');
     await hit('search');
     await d.type('Windows');
-    expect(find.text('1 张'), findsOne);
+    expect(DeskLabels.text('1 张'), findsOne);
     await d.save('photos-narrow-search');
     await d.press(.escape);
     expect(d.key('photo-search'), findsOne);

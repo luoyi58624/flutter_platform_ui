@@ -49,52 +49,56 @@ class _ButtonPageState extends State<ButtonPage> {
       style: const Style(bgColor: Color(0xfff5f7fb), alignment: Alignment.center),
       child: SizedBox(
         width: 420,
-        child: Scroll.single(
-          padding: const EdgeInsets.all(24),
-          child: Div(
-            style: const Style(
-              bgColor: Color(0xffffffff),
-              padding: EdgeInsets.all(24),
-              borderRadius: BorderRadius.all(Radius.circular(18)),
-              border: Border.all(borderColor: Color(0xffe2e7ef)),
-            ),
-            child: Column(
-              spacing: 14,
-              children: [
-                const Div(
-                  style: Style(color: Color(0xff65738b), fontSize: 14),
-                  child: '当前计数',
+        child: Scroll(
+          children: [
+            Padding(
+              padding: const .all(24),
+              child: Div(
+                style: const .new(
+                  bgColor: .new(0xffffffff),
+                  padding: .all(24),
+                  borderRadius: .all(Radius.circular(18)),
+                  border: .all(borderColor: .new(0xffe2e7ef)),
                 ),
-                Div(
-                  style: const Style(fontSize: 54, fontWeight: .w700),
-                  child: '$_count',
-                ),
-                Row(
-                  spacing: 12,
+                child: Column(
+                  spacing: 14,
                   children: [
-                    Expanded(
-                      child: Button(
-                        style: _secondary,
-                        disabled: _count == 0,
-                        onTap: (_) => setState(() => _count--),
-                        child: '减一',
-                      ),
+                    const Div(
+                      style: .new(color: .new(0xff65738b), fontSize: 14),
+                      child: '当前计数',
                     ),
-                    Expanded(
-                      child: Button(style: _primary, onTap: (_) => setState(() => _count++), child: '加一'),
+                    Div(
+                      style: const .new(fontSize: 54, fontWeight: .w700),
+                      child: '$_count',
+                    ),
+                    Row(
+                      spacing: 12,
+                      children: [
+                        Expanded(
+                          child: Button(
+                            style: _secondary,
+                            disabled: _count == 0,
+                            onTap: (_) => setState(() => _count--),
+                            child: '减一',
+                          ),
+                        ),
+                        Expanded(
+                          child: Button(style: _primary, onTap: (_) => setState(() => _count++), child: '加一'),
+                        ),
+                      ],
+                    ),
+                    Button(
+                      block: true,
+                      style: _base,
+                      disabled: _count == 0,
+                      onTap: (_) => setState(() => _count = 0),
+                      child: '重置',
                     ),
                   ],
                 ),
-                Button(
-                  block: true,
-                  style: _base,
-                  disabled: _count == 0,
-                  onTap: (_) => setState(() => _count = 0),
-                  child: '重置',
-                ),
-              ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     ),

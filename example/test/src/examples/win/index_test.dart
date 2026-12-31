@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'test_app.dart';
 
+import '../../../../../packages/core_widgets/test/testing.dart' show RenderDivTestAccess;
+
 void main() {
   final windows = TargetPlatformVariant.only(TargetPlatform.windows);
   testWidgets('桌面不创建应用外壳，开始菜单独立于桌面右键菜单', (tester) async {
@@ -22,7 +24,7 @@ void main() {
     expect(tester.getBottomLeft(menu), const Offset(0, 560));
     expect(tester.getSize(menu).width, 752);
     final terminal = find.byKey(const ValueKey('start-tile-terminal'));
-    await tester.ensureVisible(terminal);
+    await Scroll.reveal(tester.element(terminal));
     await tester.pumpAndSettle();
     await tester.tap(terminal);
     await tester.pumpAndSettle();

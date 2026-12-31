@@ -101,7 +101,7 @@ extension _Time on _Page {
         seconds: true,
         builder: (now) => Text(
           '${ShellClock.time(now, seconds: true, hour24: prefs.hour24)}  ${ShellClock.longDate(now)}',
-          style: const TextStyle(fontSize: 18, height: 1.4),
+          style: .new(fontSize: 18, lineHeight: 1.4),
         ),
       ),
     ),
@@ -185,7 +185,7 @@ extension _Time on _Page {
     for (final (en, label, ime) in const [(false, '中文（简体，中国）', '微软拼音'), (true, '英语（美国）', '美式键盘')])
       action(
         label,
-        Text(en ? '英' : '中', style: const TextStyle(fontSize: 22)),
+        Text(en ? '英' : '中', style: .new(fontSize: 22)),
         () => change(() => prefs.englishInput = en),
         subtitle: ime,
         selected: prefs.englishInput == en,

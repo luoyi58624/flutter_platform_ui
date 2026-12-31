@@ -1,12 +1,11 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:core_widgets/base_widgets.dart' show ContextMenu;
+import 'package:core_widgets/base_widgets.dart' show ContextMenu, Input, InputState;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
-import 'package:flutter/painting.dart' as flutter show TextStyle;
 
 import 'layout/index.dart';
 import 'windows/index.dart';
@@ -103,8 +102,6 @@ class _Win10SystemState extends State<Win10System> {
               maxLines: 2,
               textOverflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
-              fontFamily: 'Segoe UI',
-              fontFamilyFallback: ['Microsoft YaHei UI', 'Microsoft YaHei'],
               fontSize: 12,
               lineHeight: 1.3,
               color: Color(0xffffffff),

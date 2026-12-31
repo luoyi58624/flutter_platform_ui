@@ -34,7 +34,7 @@ extension _AudioSettings on _Page {
             ),
             SizedBox(
               width: 56,
-              child: Text('${prefs.volume.round()}', textAlign: TextAlign.center, style: const TextStyle(fontSize: 18)),
+              child: Text('${prefs.volume.round()}', style: .new(fontSize: 18, textAlign: .center)),
             ),
           ],
         ),
@@ -115,7 +115,7 @@ extension _AudioSettings on _Page {
                   ),
                   SizedBox(
                     width: 52,
-                    child: Text('${(device.volumes[app] ?? 100).round()}', textAlign: TextAlign.center),
+                    child: Text('${(device.volumes[app] ?? 100).round()}', style: .new(textAlign: .center)),
                   ),
                 ],
               ),
@@ -170,8 +170,8 @@ extension _AudioSettings on _Page {
               const SizedBox(width: 14),
               Expanded(child: Text(app.title)),
               const SizedBox(width: 8),
-              Semantics(
-                label: app.title,
+              Div(
+                semantics: .new(label: app.title),
                 child: WinSwitch(
                   key: ValueKey('notify-${app.name}'),
                   disabled: !on,

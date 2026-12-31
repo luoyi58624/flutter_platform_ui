@@ -10,10 +10,9 @@ import 'package:win_example/src/desktop/session.dart';
 import 'package:win_ui/win_ui.dart';
 
 import '../support/desktop.dart';
-import '../support/evidence.dart';
+import '../support/labels.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   test('固定项在 700 次跨组移动、增删、重排后没有重复、空组和失效尺寸', () {
     final pins = StartPins();
     final random = Random(1037);
@@ -146,8 +145,8 @@ void main() {
     await d.click(d.key('start-switch'));
     expect(d.key('app-calculator').hitTestable(), findsOne);
     await d.save('start-full-list');
-    await d.click(find.text(DeskApp.calculator.group));
-    await d.click(find.text(DeskApp.calculator.group));
+    await d.click(DeskLabels.text(DeskApp.calculator.group));
+    await d.click(DeskLabels.text(DeskApp.calculator.group));
     await d.click(d.key('start-switch'));
     await d.press(.arrowDown);
     expect(d.key('app-calculator'), findsOne);
@@ -241,14 +240,14 @@ void main() {
     s.calendar.save(date: s.now(), title: '确认设计', time: const Duration(hours: 17, minutes: 30));
     await command('tile-calendar', '调整大小', '宽');
     expect(t.getSize(d.key('tile-calendar')), const Size(216, 106));
-    expect(find.text('确认设计'), findsOne);
+    expect(DeskLabels.text('确认设计'), findsOne);
     await command('tile-photos', '调整大小', '大');
     expect(t.getSize(d.key('tile-photos')), const Size(216, 216));
     await command('tile-calculator', '调整大小', '小');
     expect(t.getSize(d.key('tile-calculator')), const Size(51, 51));
     await d.save('start-live');
     await command('tile-calendar', '更多', '关闭动态磁贴');
-    expect(find.text('确认设计'), findsNothing);
+    expect(DeskLabels.text('确认设计'), findsNothing);
     await command('tile-calendar', '移动到', '探索');
     expect(pins.groups.last.items.last, DeskApp.calendar);
     expect(pins.sizeOf(.calendar), WinTileSize.wide);

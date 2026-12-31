@@ -1,18 +1,15 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_example/src/desktop/catalog.dart';
 import 'package:win_example/src/desktop/device.dart';
 import 'package:win_example/src/desktop/session.dart';
 import 'package:win_example/src/desktop/wallpaper.dart';
 import 'package:win_example/src/settings/catalog.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
-import '../support/evidence.dart';
+import '../support/labels.dart';
 import 'fixture.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
-
   test('索引排除整个子树、跟随移位；最近文件服从相同的隐藏与经典范围规则', () {
     final s = DesktopSession(buildContent: (_, _) => const WindowContent(child: SizedBox()));
     addTearDown(s.dispose);
@@ -89,14 +86,14 @@ void main() {
     await d.save('settings-indexing');
     s.show(.search, query: '待办事项');
     await d.settle();
-    expect(find.text(file.name), findsNothing);
+    expect(DeskLabels.text(file.name), findsNothing);
     await d.press(.escape);
     await d.hit(d.key('excluded-${fs.documents.id}'));
     await d.hit(d.command('删除'));
     expect(s.prefs.ignoredFolders, isEmpty);
     s.show(.search, query: '待办事项');
     await d.settle();
-    expect(find.text(file.name), findsWidgets);
+    expect(DeskLabels.text(file.name), findsWidgets);
   });
 
   testWidgets('可独立删除搜索和文件历史，应用跟踪与搜索记录不会相互覆盖', (t) async {
@@ -141,7 +138,7 @@ void main() {
     expect(device.requestSample(.location, .calendar), false);
     expect(device.lastAccess, isEmpty);
     await d.hit(d.key('locate'));
-    expect(find.text('默认位置：杭州'), findsOne);
+    expect(DeskLabels.text('默认位置：杭州'), findsOne);
     expect(device.lastAccess.containsKey((DeviceAccess.location, DeskApp.settings)), isTrue);
     await d.save('settings-location');
     await d.hit(d.key('clear-access'));

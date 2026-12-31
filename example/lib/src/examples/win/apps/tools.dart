@@ -10,13 +10,16 @@ class _Console extends StatefulWidget {
 }
 
 class _ConsoleState extends State<_Console> {
-  final _input = TextEditingController();
+  final _input = GlobalKey<InputState>();
   final _focus = FocusNode();
   late final _lines = ['${widget.entry.title}  ·  本地命令演示', '输入 help 查看可用命令'];
   void _submit(String line) {
     final cmd = line.trim();
-    _input.clear();
-    _focus.requestFocus();
+    _input.currentState?.clear();
+    // Input 在提交回调结束后才释放焦点，终端需继续接收下一条命令。
+    scheduleMicrotask(() {
+      if (mounted) _focus.requestFocus();
+    });
     setState(() {
       if (cmd == 'clear' || cmd == 'cls') {
         _lines.clear();
@@ -36,24 +39,19 @@ class _ConsoleState extends State<_Console> {
 
   @override
   void dispose() {
-    _input.dispose();
     _focus.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) => Div(
-    style: const Style(
-      bgColor: Color(0xff111111),
-      fontFamily: 'Consolas',
-      padding: EdgeInsets.symmetric(horizontal: 10),
-    ),
+    style: const .new(bgColor: .new(0xff111111), padding: .symmetric(horizontal: 10)),
     child: Column(
       children: [
         Expanded(
           child: Scroll(
             reverse: true,
-            children: [
+            children: <Widget>[
               for (final line in _lines.reversed)
                 Div(
                   style: const Style(color: Color(0xffededed), lineHeight: 1.5),
@@ -69,13 +67,12 @@ class _ConsoleState extends State<_Console> {
             children: [
               _label('>', color: const Color(0xff7de5a2)),
               Expanded(
-                child: EditableText(
-                  controller: _input,
+                child: Input(
+                  key: _input,
                   focusNode: _focus,
                   autofocus: true,
-                  style: const flutter.TextStyle(fontFamily: 'Consolas', fontSize: 14, color: Color(0xffffffff)),
-                  cursorColor: const Color(0xffffffff),
-                  backgroundCursorColor: _muted,
+                  style: const .new(width: '100%', fontSize: 14, color: .new(0xffffffff)),
+                  caretStyle: const .new(color: .new(0xffffffff)),
                   onSubmitted: _submit,
                 ),
               ),

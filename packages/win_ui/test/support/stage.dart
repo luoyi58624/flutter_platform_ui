@@ -10,7 +10,7 @@ abstract final class WinStage {
     bool dark = false,
     bool fluent = false,
     bool rtl = false,
-    bool aero = false,
+    WinComponents components = const .new(),
     bool animations = true,
   }) => WidgetsApp(
     color: const Color(0xffffffff),
@@ -24,7 +24,7 @@ abstract final class WinStage {
         child: ThemeModeProvider(
           data: ThemeModeData(brightness: dark ? .dark : .light),
           child: ComponentProvider(
-            components: WinComponents(win7: aero),
+            components: components,
             child: WinFluent(enabled: fluent, child: navigator!),
           ),
         ),

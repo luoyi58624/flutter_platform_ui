@@ -1,8 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../desktop/session.dart';
 import 'catalog.dart';
@@ -21,15 +20,15 @@ class const SettingsApp({super.key, required final SettingsModel model}) extends
           builder: (context, _) => LayoutBuilder(
             builder: (context, box) {
               final pane = model.page != null && box.maxWidth >= breakpoint;
-              return ColoredBox(
-                color: DesktopSession.of(context).prefs.surface,
+              return Div(
+                style: .new(bgColor: DesktopSession.of(context).prefs.surface),
                 child: pane
-                    ? Align(
-                        alignment: Alignment.centerLeft,
+                    ? Div(
+                        style: .new(alignment: .centerLeft, width: '100%'),
                         child: SizedBox(
                           width: paneWidth,
                           height: double.infinity,
-                          child: ColoredBox(color: WinNavigationView.paneColorOf(context)),
+                          child: Div(style: .new(bgColor: WinNavigationView.paneColorOf(context))),
                         ),
                       )
                     : null,
@@ -150,49 +149,54 @@ class _SettingsAppState extends State<SettingsApp> {
   );
 
   Widget _home() {
-    return SingleChildScrollView(
+    return Scroll(
       key: const PageStorageKey('settings-home'),
-      padding: const EdgeInsets.only(top: 20, bottom: 38, left: 16, right: 16),
-      child: Column(
-        children: [
-          Semantics(
-            header: true,
-            child: const Text('Windows 设置', style: TextStyle(fontWeight: FontWeight.w300, fontSize: 24, height: 1.5)),
-          ),
-          const SizedBox(height: 33),
-          SizedBox(width: 336, child: _find(autofocus: true)),
-          const SizedBox(height: 45),
-          LayoutBuilder(
-            builder: (context, box) {
-              final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
-              final minWidth = 242 * math.max(1.0, scale * .88);
-              final columns = (box.maxWidth / minWidth).floor().clamp(1, 5);
-              final width = math.min(270.0 * math.max(1.0, scale), box.maxWidth / columns);
-              return SizedBox(
-                width: width * columns,
-                child: Wrap(
-                  children: [
-                    for (final group in SettingGroup.values)
-                      SizedBox(
-                        width: width,
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(minHeight: 104 * math.max(1.0, scale)),
-                          child: WinNavigationTile(
-                            key: ValueKey(group),
-                            title: group.title,
-                            description: group.description,
-                            icon: WinIcon(group.icon, size: 32),
-                            onPressed: () => _open(group.first),
+
+      children: [
+        Padding(
+          padding: const .only(top: 20, bottom: 38, left: 16, right: 16),
+          child: Column(
+            children: [
+              Div(
+                semantics: .new(header: true),
+                child: const Text('Windows 设置', style: .new(fontWeight: .w300, fontSize: 24, lineHeight: 1.5)),
+              ),
+              const SizedBox(height: 33),
+              SizedBox(width: 336, child: _find(autofocus: true)),
+              const SizedBox(height: 45),
+              LayoutBuilder(
+                builder: (context, box) {
+                  final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+                  final minWidth = 242 * math.max(1.0, scale * .88);
+                  final columns = (box.maxWidth / minWidth).floor().clamp(1, 5);
+                  final width = math.min(270.0 * math.max(1.0, scale), box.maxWidth / columns);
+                  return SizedBox(
+                    width: width * columns,
+                    child: Wrap(
+                      children: [
+                        for (final group in SettingGroup.values)
+                          SizedBox(
+                            width: width,
+                            child: Div(
+                              style: .new(minHeight: 104 * math.max(1.0, scale)),
+                              child: WinNavigationTile(
+                                key: ValueKey(group),
+                                title: group.title,
+                                description: group.description,
+                                icon: WinIcon(group.icon, size: 32),
+                                onPressed: () => _open(group.first),
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                  ],
-                ),
-              );
-            },
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -200,10 +204,10 @@ class _SettingsAppState extends State<SettingsApp> {
     final query = model.location.query;
     final items = SettingPage.search(query);
     final title = items.isEmpty ? '没有找到与“$query”相关的结果。' : '“$query”的搜索结果';
-    return Align(
-      alignment: Alignment.topCenter,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 880),
+    return Div(
+      style: .new(alignment: .topCenter, width: '100%'),
+      child: Div(
+        style: .new(maxWidth: 880),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -212,16 +216,16 @@ class _SettingsAppState extends State<SettingsApp> {
               child: SizedBox(width: 336, child: _find()),
             ),
             Expanded(
-              child: ListView(
+              child: Scroll(
                 key: PageStorageKey(model.location),
                 primary: false,
-                padding: const EdgeInsets.fromLTRB(12, 12, 12, 36),
+                padding: const .fromLTRB(12, 12, 12, 36),
                 children: [
                   Padding(
                     padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
-                    child: Semantics(
-                      header: true,
-                      child: Text(title, style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w300)),
+                    child: Div(
+                      semantics: .new(header: true),
+                      child: Text(title, style: .new(fontSize: 23, fontWeight: .w300)),
                     ),
                   ),
                   if (items.isEmpty)
@@ -250,11 +254,11 @@ class _SettingsAppState extends State<SettingsApp> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(page.title, style: const TextStyle(fontSize: 15)),
+                                Text(page.title, style: .new(fontSize: 15)),
                                 const SizedBox(height: 3),
                                 Text(
                                   [page.group.title, ?page.parent?.title].join('  >  '),
-                                  style: TextStyle(
+                                  style: .new(
                                     fontSize: 12,
                                     color: DesktopSession.of(context).prefs.foreground.withValues(alpha: .72),
                                   ),
@@ -288,14 +292,14 @@ class _SettingsAppState extends State<SettingsApp> {
             children: [
               WinIcon(.home),
               SizedBox(width: 16),
-              Expanded(child: Text('主页', style: TextStyle(fontSize: 14))),
+              Expanded(child: Text('主页', style: .new(fontSize: 14))),
             ],
           ),
         ),
         Padding(padding: const EdgeInsets.fromLTRB(16, 7, 16, 0), child: _find()),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 20, 16, 23),
-          child: Text(group.title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, height: 1.5)),
+          child: Text(group.title, style: .new(fontSize: 14, fontWeight: .w600, lineHeight: 1.5)),
         ),
       ],
     );
@@ -311,14 +315,18 @@ class _SettingsAppState extends State<SettingsApp> {
     header: LayoutBuilder(
       builder: (context, box) {
         final narrow = box.maxWidth < 390;
-        final title = Semantics(
-          header: true,
+        final title = Div(
+          semantics: .new(header: true),
           child: Text(
             page.title,
             key: const ValueKey('settings-title'),
-            maxLines: narrow ? 2 : 1,
-            overflow: .ellipsis,
-            style: TextStyle(fontSize: narrow ? 19 : 28, height: narrow ? 1.25 : 1.4, fontWeight: FontWeight.w300),
+            style: .new(
+              fontSize: narrow ? 19 : 28,
+              lineHeight: narrow ? 1.25 : 1.4,
+              fontWeight: .w300,
+              maxLines: narrow ? 2 : 1,
+              textOverflow: .ellipsis,
+            ),
           ),
         );
         return Padding(
@@ -339,8 +347,8 @@ class _SettingsAppState extends State<SettingsApp> {
   @override
   Widget build(BuildContext context) {
     final prefs = DesktopSession.of(context).prefs;
-    return ColoredBox(
-      color: prefs.surface,
+    return Div(
+      style: .new(bgColor: prefs.surface),
       child: Focus(
         focusNode: _root,
         skipTraversal: true,
@@ -348,8 +356,8 @@ class _SettingsAppState extends State<SettingsApp> {
         onKeyEvent: _keys,
         child: PageStorage(
           bucket: _bucket,
-          child: DefaultTextStyle.merge(
-            style: TextStyle(fontSize: 14, height: 1.44, fontWeight: FontWeight.normal, color: prefs.foreground),
+          child: Div(
+            style: .new(fontSize: 14, lineHeight: 1.44, fontWeight: .normal, color: prefs.foreground),
             child: switch (model.location) {
               (page: final page?, query: _) => _section(page),
               (page: null, query: '') => _home(),

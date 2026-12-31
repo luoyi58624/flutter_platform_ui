@@ -1,5 +1,4 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_example/main.dart';
 import 'package:win_example/src/apps/registry.dart';
@@ -10,14 +9,12 @@ import 'package:win_example/src/explorer/app.dart';
 import 'package:win_example/src/projects/project_files.dart';
 import 'package:win_example/src/settings/app.dart';
 import 'package:win_example/src/tasks/app.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../support/desktop.dart';
 import '../support/evidence.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
-
   testWidgets('正式入口不使用占位窗口：开始进入设置、任务栏打开资源管理器、快捷键查看任务，整个会话离树', (t) async {
     await Evidence.desktopAssets(t);
     final root = await Evidence.mount(t, const WindowsExample(), const Size(1280, 736));

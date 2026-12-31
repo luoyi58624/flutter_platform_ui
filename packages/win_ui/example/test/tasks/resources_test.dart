@@ -9,11 +9,9 @@ import 'package:win_example/src/tasks/resources.dart';
 import 'package:win_ui/win_ui.dart';
 
 import '../support/desktop.dart';
-import '../support/evidence.dart';
+import '../support/labels.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
-
   testWidgets('进程复选框和表头全选、数值排序、折叠展开、调整分组高度保留选择', (t) async {
     final d = DeskHarness(t, Applications.build);
     await d.mount(size: const Size(1120, 736));
@@ -26,12 +24,12 @@ void main() {
     final row = d.key('res-check-cpu-4');
     await d.click(row);
     expect(t.widget<WinCheckbox>(all).indeterminate, isTrue);
-    expect(find.text('选择进程或搜索句柄以查看结果。'), findsNothing);
+    expect(DeskLabels.text('选择进程或搜索句柄以查看结果。'), findsNothing);
     await d.click(all);
     expect(t.widget<WinCheckbox>(all).value, isTrue);
     await d.click(all);
     expect(t.widget<WinCheckbox>(row).value, isFalse);
-    await d.click(find.descendant(of: cpu, matching: find.text('PID')));
+    await d.click(find.descendant(of: cpu, matching: DeskLabels.text('PID')));
     expect(grid().sortState!.ascending, isTrue);
     expect(grid().sortedRows(grid().data).first['id'], 4);
     await d.click(d.key('res-row-cpu-4'));
@@ -42,9 +40,9 @@ void main() {
     await t.drag(splitter, const Offset(0, 43), kind: PointerDeviceKind.mouse);
     await d.settle();
     expect(t.getSize(first).height, closeTo(before + 43, 1));
-    await d.click(find.descendant(of: cpu, matching: find.text('进程')));
+    await d.click(find.descendant(of: cpu, matching: DeskLabels.text('进程')));
     expect(first, findsNothing);
-    await d.click(find.descendant(of: cpu, matching: find.text('进程')));
+    await d.click(find.descendant(of: cpu, matching: DeskLabels.text('进程')));
     expect(t.getSize(first).height, closeTo(before + 43, 1));
     expect(grid().sortState!.columnKey, 1);
     expect(t.widget<WinCheckbox>(row).value, isTrue);
@@ -100,7 +98,7 @@ void main() {
     await d.mount(size: const Size(1050, 730), scale: 1.6);
     final w = d.session.launch(.resources, page: 'cpu');
     await d.settle();
-    final pid = find.descendant(of: d.key('res-cpu'), matching: find.text('PID'));
+    final pid = find.descendant(of: d.key('res-cpu'), matching: DeskLabels.text('PID'));
     final header = find.ancestor(of: pid, matching: find.byType(WinDetailsHeader));
     expect(t.getSize(header).width, greaterThan(70));
     await d.save('resources-dark');
@@ -116,7 +114,7 @@ void main() {
       d.session.launch(.resources, page: tab);
       await d.settle();
     }
-    expect(find.text('没有活动的网络连接。'), findsWidgets);
+    expect(DeskLabels.text('没有活动的网络连接。'), findsWidgets);
     w.arrange(.maximized);
     await d.settle();
     expect(find.byType(WinHistoryChart), findsWidgets);
@@ -133,7 +131,7 @@ void main() {
     expect(find.byType(WinExpander), findsNWidgets(4));
     await d.save('resources-overview');
     await d.click(d.key('res-tab-cpu'));
-    expect(find.text('选择进程或搜索句柄以查看结果。'), findsOne);
+    expect(DeskLabels.text('选择进程或搜索句柄以查看结果。'), findsOne);
     expect(t.widget<WinHistoryChart>(find.byType(WinHistoryChart).first).darkGrid, isTrue);
     await d.save('resources-cpu');
     await d.click(d.key('res-charts-toggle'));

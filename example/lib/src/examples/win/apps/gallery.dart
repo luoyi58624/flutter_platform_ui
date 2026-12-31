@@ -16,7 +16,7 @@ class _GalleryState extends State<_Gallery> {
   Widget build(BuildContext context) {
     final color = _colors[_choice]!;
     return Scroll(
-      padding: const EdgeInsets.all(16),
+      padding: const .all(16),
       spacing: 12,
       children: [
         Div(
@@ -58,7 +58,7 @@ class _GalleryState extends State<_Gallery> {
         ContextMenu(
           style: PlatformMenuStyle.resolve(),
           itemStyleBuilder: PlatformMenuStyle.itemStyle,
-          backIcon: ComponentProvider.of(context).icons?.back,
+          backIcon: ComponentProvider.of(context).icons.back,
           menus: [
             MenuItem(
               title: '主题色',
@@ -112,7 +112,7 @@ class _LibraryPageState extends State<_LibraryPage> {
             ],
           )
         : Scroll(
-            padding: const EdgeInsets.all(18),
+            padding: const .all(18),
             children: [
               Div(
                 style: const Style(height: 104, alignment: .center),

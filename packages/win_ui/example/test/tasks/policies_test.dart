@@ -5,11 +5,10 @@ import 'package:win_example/src/tasks/catalog.dart';
 import 'package:win_example/src/tasks/system.dart';
 import 'package:win_ui/win_ui.dart';
 
-import '../support/evidence.dart';
+import '../support/labels.dart';
 import 'fixture.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   Finder button(String text) => find.byWidgetPredicate((w) => w is WinButton && w.child == text);
 
   testWidgets('详细信息可隐藏列、选列时取消保留旧值，确认后按线程数排序并还原', (t) async {
@@ -62,7 +61,7 @@ void main() {
     await d.press(LogicalKeyboardKey.tab, ctrl: true);
     await d.press(LogicalKeyboardKey.tab, ctrl: true);
     expect(d.key('process-name').hitTestable(), findsOne);
-    expect(find.text('$pid').hitTestable(), findsOne);
+    expect(DeskLabels.text('$pid').hitTestable(), findsOne);
     await d.save('tasks-properties');
     await d.press(LogicalKeyboardKey.escape);
     expect(find.byType(WinDialog), findsNothing);

@@ -1,8 +1,12 @@
+import 'dart:ui' show SemanticsRole;
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_ui/win_ui.dart';
+
+import '../support/stage.dart';
 
 void main() {
   late List<int> order;
@@ -12,48 +16,32 @@ void main() {
     order = [1, 2, 3, 4];
     current = 2;
   });
-  Widget host({double width = 754, bool rtl = false}) => WidgetsApp(
-    color: const Color(0xff0078d4),
-    debugShowCheckedModeBanner: false,
-    pageRouteBuilder: <T>(settings, builder) =>
-        PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-    home: ThemeModeProvider(
-      data: const ThemeModeData(brightness: .light),
-      child: ComponentProvider(
-        components: const WinComponents(),
-        child: Directionality(
-          textDirection: rtl ? .rtl : .ltr,
-          child: Center(
-            child: SizedBox(
-              width: width,
-              child: StatefulBuilder(
-                builder: (context, refresh) {
-                  update = refresh;
-                  return WinDocumentTabs<int>(
-                    value: current,
-                    autofocus: true,
-                    tabs: [for (final id in order) TabItem(value: id, label: '文档$id', child: Text('正文$id'))],
-                    onChanged: (id) => refresh(() => current = id),
-                    onAdd: () => refresh(() {
-                      current = order.last + 1;
-                      order.add(current);
-                    }),
-                    onClose: (id) => refresh(() {
-                      order.remove(id);
-                      if (current == id) current = order.first;
-                    }),
-                    onReorder: (id, index) => refresh(() {
-                      order.remove(id);
-                      order.insert(index, id);
-                    }),
-                  );
-                },
-              ),
-            ),
-          ),
-        ),
-      ),
+  Widget host({double width = 754, bool rtl = false}) => WinStage.build(
+    StatefulBuilder(
+      builder: (context, refresh) {
+        update = refresh;
+        return WinDocumentTabs<int>(
+          value: current,
+          autofocus: true,
+          tabs: [for (final id in order) TabItem(value: id, label: '文档$id', child: Text('正文$id'))],
+          onChanged: (id) => refresh(() => current = id),
+          onAdd: () => refresh(() {
+            current = order.last + 1;
+            order.add(current);
+          }),
+          onClose: (id) => refresh(() {
+            order.remove(id);
+            if (current == id) current = order.first;
+          }),
+          onReorder: (id, index) => refresh(() {
+            order.remove(id);
+            order.insert(index, id);
+          }),
+        );
+      },
     ),
+    width: width,
+    rtl: rtl,
   );
   Finder close(int id) => find.byWidgetPredicate((w) => w is WinCommandButton && w.semanticLabel == '关闭 文档$id');
   Finder add() => find.byWidgetPredicate((w) => w is WinCommandButton && w.tooltip == '新建标签页');
@@ -91,6 +79,22 @@ void main() {
       expect(find.text('正文4'), findsOne);
     });
   }
+  testWidgets('文档页签在读屏树中每项只出现一次，读屏可切换，关闭操作保留在页签上', (t) async {
+    await t.pumpWidget(host());
+    await t.pumpAndSettle();
+    for (final id in order) {
+      final target = find.semantics.byLabel('文档$id');
+      expect(target, findsOne);
+      final data = target.evaluate().single.getSemanticsData();
+      expect(data.role, SemanticsRole.tab);
+      expect(data.hasAction(.customAction), isTrue);
+    }
+    t.semantics.tap(find.semantics.byLabel('文档3'));
+    await t.pumpAndSettle();
+    expect(current, 3);
+    expect(find.text('正文3'), findsOne);
+  });
+
   testWidgets('不足一页宽时折叠为可切换和关闭的标题菜单，放大后保留同一份正文', (t) async {
     await t.pumpWidget(host());
     await t.pumpAndSettle();

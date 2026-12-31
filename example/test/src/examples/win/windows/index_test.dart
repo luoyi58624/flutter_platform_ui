@@ -6,6 +6,8 @@ import 'package:example/src/examples/win/windows/index.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../../../packages/core_widgets/test/testing.dart' show RenderDivTestAccess;
+
 void main() {
   late WinWindowController controller;
   setUp(() => controller = WinWindowController());

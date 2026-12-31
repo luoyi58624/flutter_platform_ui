@@ -93,10 +93,13 @@ class _FolderTreeState extends State<_FolderTree> {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: 7, bottom: 3),
-    child: Listener(
-      onPointerDown: (e) => _secondary = e.buttons == kSecondaryButton,
-      onPointerUp: (_) => scheduleMicrotask(() => _secondary = false),
-      onPointerCancel: (_) => _secondary = false,
+    child: Div(
+      event: .new(
+        behavior: .deferToChild,
+        onPointerDown: (e) => _secondary = e.buttons == kSecondaryButton,
+        onPointerUp: (_) => scheduleMicrotask(() => _secondary = false),
+        onPointerCancel: (_) => _secondary = false,
+      ),
       child: WinTree(
         controller: _tree,
         rowHeight: 26,
@@ -113,9 +116,7 @@ class _FolderTreeState extends State<_FolderTree> {
           final pin = mount == fs.quick && item != mount;
           final text = Text(
             item.name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 13, color: owner.ink),
+            style: .new(fontSize: 13, color: owner.ink, maxLines: 1, textOverflow: .ellipsis),
           );
           return FileSite(
             directory: item,
@@ -145,17 +146,7 @@ class const _Secondary({required final _ExplorerState owner}) extends StatelessW
     final preview = owner.secondary == .preview;
     Widget row(String label, String data) => Padding(
       padding: const EdgeInsets.only(bottom: 9),
-      child: Text.rich(
-        TextSpan(
-          children: [
-            TextSpan(
-              text: '$label:  ',
-              style: TextStyle(color: owner.muted),
-            ),
-            TextSpan(text: data),
-          ],
-        ),
-      ),
+      child: Text([Text('$label: ', style: .new(color: owner.muted)), data]),
     );
     if (preview && entry != null && entry.kind == .image) {
       return Center(child: WallpaperPicture.entry(entry));
@@ -164,48 +155,57 @@ class const _Secondary({required final _ExplorerState owner}) extends StatelessW
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(15),
-          child: Text(entry == null ? '选择要预览的文件。' : '没有可用的预览。', style: TextStyle(color: owner.muted)),
+          child: Text(entry == null ? '选择要预览的文件。' : '没有可用的预览。', style: .new(color: owner.muted)),
         ),
       );
     }
     if (preview) {
-      return SingleChildScrollView(
-        padding: const EdgeInsets.all(14),
-        child: Text(entry!.text, style: TextStyle(fontSize: 13, height: 1.5, color: owner.ink)),
+      return Scroll(
+        children: [
+          Padding(
+            padding: const .all(14),
+            child: Text(entry!.text, style: .new(fontSize: 13, lineHeight: 1.5, color: owner.ink)),
+          ),
+        ],
       );
     }
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(18, 12, 14, 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Center(child: _FileImage(item: entry ?? model.folder, size: 72)),
-          const SizedBox(height: 8),
-          Text(
-            entry?.name ?? (model.count == 0 ? model.folder.name : '${model.count} 个项目'),
-            style: const TextStyle(fontSize: 16),
+    return Scroll(
+      children: [
+        Padding(
+          padding: const .fromLTRB(18, 12, 14, 12),
+          child: Column(
+            crossAxisAlignment: .start,
+            children: [
+              Center(child: _FileImage(item: entry ?? model.folder, size: 72)),
+              const SizedBox(height: 8),
+              Text(
+                entry?.name ?? (model.count == 0 ? model.folder.name : '${model.count} 个项目'),
+                style: .new(fontSize: 16),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                entry?.type ?? (model.count == 0 ? '${model.rows.length} 个项目' : '已选择多个项目'),
+                style: .new(color: owner.muted),
+              ),
+              const SizedBox(height: 16),
+              if (entry != null) ...[
+                if (entry.parent != null) row('位置', entry.parent!.path),
+                row('修改日期', entry.timeText),
+                if (entry.folder) row('包含', '${entry.count} 个项目'),
+                if (entry.kind == .drive) ...[
+                  row('总大小', FileStore.formatBytes(entry.driveBytes)),
+                  row('可用空间', FileStore.formatBytes(entry.freeBytes)),
+                ] else
+                  row('大小', FileStore.formatBytes(entry.bytes)),
+                if (entry.readOnly || entry.hidden)
+                  row('属性', '${entry.readOnly ? "只读 " : ""}${entry.hidden ? "隐藏" : ""}'),
+              ],
+              if (model.count > 1) row('总大小', FileStore.formatBytes(model.selected.fold(0, (n, e) => n + e.bytes))),
+              if (model.count > 0) WinCommandButton(height: 26, onPressed: owner.commands.properties, child: '属性'),
+            ],
           ),
-          const SizedBox(height: 6),
-          Text(
-            entry?.type ?? (model.count == 0 ? '${model.rows.length} 个项目' : '已选择多个项目'),
-            style: TextStyle(color: owner.muted),
-          ),
-          const SizedBox(height: 16),
-          if (entry != null) ...[
-            if (entry.parent != null) row('位置', entry.parent!.path),
-            row('修改日期', entry.timeText),
-            if (entry.folder) row('包含', '${entry.count} 个项目'),
-            if (entry.kind == .drive) ...[
-              row('总大小', FileStore.formatBytes(entry.driveBytes)),
-              row('可用空间', FileStore.formatBytes(entry.freeBytes)),
-            ] else
-              row('大小', FileStore.formatBytes(entry.bytes)),
-            if (entry.readOnly || entry.hidden) row('属性', '${entry.readOnly ? "只读 " : ""}${entry.hidden ? "隐藏" : ""}'),
-          ],
-          if (model.count > 1) row('总大小', FileStore.formatBytes(model.selected.fold(0, (n, e) => n + e.bytes))),
-          if (model.count > 0) WinCommandButton(height: 26, onPressed: owner.commands.properties, child: '属性'),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -230,22 +230,24 @@ class const _Status({required final _ExplorerState owner}) extends StatelessWidg
     );
     Widget divider() => Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12),
-      child: ColoredBox(color: owner.edge, child: const SizedBox(width: 1, height: 14)),
+      child: Div(
+        style: .new(bgColor: owner.edge),
+        child: const SizedBox(width: 1, height: 14),
+      ),
     );
-    return Container(
-      height: math.max(24, MediaQuery.textScalerOf(context).scale(12) * 1.4 + 5),
-      padding: const EdgeInsets.only(left: 13, right: 2),
-      decoration: BoxDecoration(
-        color: Color(owner.dark ? 0xff252525 : 0xffffffff),
-        border: Border(top: BorderSide(color: owner.edge)),
+    return Div(
+      style: .new(
+        height: math.max(24, MediaQuery.textScalerOf(context).scale(12) * 1.4 + 5),
+        padding: const .only(left: 13, right: 2),
+        bgColor: .new(owner.dark ? 0xff252525 : 0xffffffff),
+        options: WinComponents.nativeLines,
+        border: .only(borderTop: .new(borderColor: owner.edge)),
       ),
       child: Row(
         children: [
           Expanded(
-            child: DefaultTextStyle.merge(
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 12, color: color),
+            child: Div(
+              style: .new(fontSize: 12, color: color, maxLines: 1, textOverflow: .ellipsis),
               child: Row(
                 children: [
                   Flexible(child: Text('${model.rows.length} 个项目')),

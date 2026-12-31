@@ -44,21 +44,19 @@ extension _ResourceCharts on _ResourcesState {
     Widget value(String text, Color color) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: 12,
-          height: 12,
-          decoration: BoxDecoration(
-            color: color,
-            border: Border.all(color: contrast ? ink : const Color(0xff000000), width: 2),
+        Div(
+          style: .new(
+            width: 12,
+            height: 12,
+            bgColor: color,
+            border: .all(borderColor: contrast ? ink : const Color(0xff000000), borderWidth: 2),
           ),
         ),
         const SizedBox(width: 5),
         Flexible(
           child: Text(
             text,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: ink, fontSize: 12),
+            style: .new(color: ink, fontSize: 12, maxLines: 1, textOverflow: .ellipsis),
           ),
         ),
       ],
@@ -140,11 +138,13 @@ extension _ResourceCharts on _ResourcesState {
           LayoutBuilder(
             builder: (_, box) => Row(
               children: [
-                Expanded(child: Text(trace.title, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                Expanded(
+                  child: Text(trace.title, style: .new(maxLines: 1, textOverflow: .ellipsis)),
+                ),
                 const SizedBox(width: 4),
-                ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: box.maxWidth * .55),
-                  child: Text(max, maxLines: 1, overflow: TextOverflow.ellipsis),
+                Div(
+                  style: .new(maxWidth: box.maxWidth * .55),
+                  child: Text(max, style: .new(maxLines: 1, textOverflow: .ellipsis)),
                 ),
               ],
             ),
@@ -167,7 +167,9 @@ extension _ResourceCharts on _ResourcesState {
           ),
           Row(
             children: [
-              const Expanded(child: Text('60 秒', maxLines: 1, overflow: TextOverflow.ellipsis)),
+              const Expanded(
+                child: Text('60 秒', style: .new(maxLines: 1, textOverflow: .ellipsis)),
+              ),
               Text('0$unit'),
             ],
           ),
@@ -183,14 +185,14 @@ extension _ResourceCharts on _ResourcesState {
     tooltip: visible ? '隐藏图表' : '显示图表',
     onPressed: () => _toggleCharts(narrow),
     child: Center(
-      child: Container(
-        width: 18,
-        height: 18,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(color: edge),
-          color: chrome,
+      child: Div(
+        style: .new(
+          width: 18,
+          height: 18,
+          alignment: .center,
+          borderRadius: const BorderRadius.all(.circular(999)),
+          border: .all(borderColor: edge),
+          bgColor: chrome,
         ),
         child: WinIcon(visible ? .right : .left, size: 11, color: ink),
       ),
@@ -199,25 +201,26 @@ extension _ResourceCharts on _ResourcesState {
 
   Widget _graphsPane(bool narrow) {
     final traces = _series();
-    return Container(
-      margin: const EdgeInsetsDirectional.only(start: 4),
-      decoration: BoxDecoration(
-        color: paper,
-        border: Border.all(color: edge),
+    return Div(
+      style: .new(
+        margin: const .directional(start: 4),
+        bgColor: paper,
+        options: WinComponents.nativeLines,
+        border: .all(borderColor: edge),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          DecoratedBox(
-            decoration: BoxDecoration(
+          Div(
+            style: .new(
               gradient: contrast
                   ? null
                   : LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
+                      angle: 180,
                       colors: [Color(dark ? 0xff525252 : 0xffffffff), Color(dark ? 0xff2d2d2d : 0xffb6b6b6)],
                     ),
-              border: Border(bottom: BorderSide(color: edge)),
+              options: WinComponents.nativeLines,
+              border: .only(borderBottom: .new(borderColor: edge)),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -232,7 +235,7 @@ extension _ResourceCharts on _ResourcesState {
                       for (final size in _ChartSize.values)
                         MenuItem(title: size.title, selected: size == _size, onPressed: () => _setChartSize(size)),
                     ],
-                    child: const Text('视图', maxLines: 1, overflow: TextOverflow.ellipsis),
+                    child: const Text('视图', style: .new(maxLines: 1, textOverflow: .ellipsis)),
                   ),
                 ),
               ],
@@ -242,12 +245,13 @@ extension _ResourceCharts on _ResourcesState {
             child: WinScrollFrame(
               fixedTracks: const {.vertical},
               verticalStep: 36,
-              child: ListView.builder(
-                controller: _charts,
-                padding: EdgeInsets.zero,
+              child: KeyedSubtree(
                 key: const ValueKey('res-graphs'),
-                itemCount: traces.length,
-                itemBuilder: (_, i) => _chart(traces[i]),
+                child: Scroll(
+                  key: _charts,
+
+                  children: [VirtualList.builder(itemCount: traces.length, itemBuilder: (_, i) => _chart(traces[i]))],
+                ),
               ),
             ),
           ),
@@ -277,9 +281,12 @@ extension _ResourceCharts on _ResourcesState {
             children: [Text('正在使用 ${m.used} MB'), Text('可用 ${m.free + m.standby} MB')],
           ),
           const SizedBox(height: 6),
-          Container(
-            height: 31,
-            decoration: BoxDecoration(border: Border.all(color: edge)),
+          Div(
+            style: .new(
+              options: WinComponents.nativeLines,
+              height: 31,
+              border: .all(borderColor: edge),
+            ),
             child: Row(
               children: [
                 for (final (name, mb, color) in regions)
@@ -288,7 +295,10 @@ extension _ResourceCharts on _ResourcesState {
                       flex: mb,
                       child: WinTooltip(
                         message: '$name: $mb MB',
-                        child: ColoredBox(color: color, child: const SizedBox.expand()),
+                        child: Div(
+                          style: .new(bgColor: color),
+                          child: const SizedBox.expand(),
+                        ),
                       ),
                     ),
               ],
@@ -307,7 +317,10 @@ extension _ResourceCharts on _ResourcesState {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        ColoredBox(color: color, child: const SizedBox.square(dimension: 11)),
+                        Div(
+                          style: .new(bgColor: color),
+                          child: const SizedBox.square(dimension: 11),
+                        ),
                         const SizedBox(width: 4),
                         Flexible(child: Text(name)),
                       ],
@@ -318,7 +331,10 @@ extension _ResourceCharts on _ResourcesState {
             ],
           ),
           const SizedBox(height: 16),
-          ColoredBox(color: edge, child: const SizedBox(height: 1)),
+          Div(
+            style: .new(bgColor: edge),
+            child: const SizedBox(height: 1),
+          ),
           const SizedBox(height: 8),
           for (final (name, mb) in [
             ('可用', m.free + m.standby),
@@ -330,7 +346,9 @@ extension _ResourceCharts on _ResourcesState {
               padding: const EdgeInsets.symmetric(vertical: 2),
               child: Row(
                 children: [
-                  Expanded(child: Text(name, textAlign: TextAlign.end)),
+                  Expanded(
+                    child: Text(name, style: .new(textAlign: .end)),
+                  ),
                   const SizedBox(width: 14),
                   Expanded(child: Text('$mb MB')),
                 ],

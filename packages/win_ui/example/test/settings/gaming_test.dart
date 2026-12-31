@@ -1,6 +1,5 @@
 import 'dart:typed_data';
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_example/src/desktop/game_bar.dart';
 import 'package:win_example/src/desktop/preferences.dart';
@@ -8,13 +7,11 @@ import 'package:win_example/src/desktop/session.dart';
 import 'package:win_example/src/files/store.dart';
 import 'package:win_example/src/tasks/catalog.dart';
 import 'package:win_example/src/tasks/model.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
-import '../support/evidence.dart';
 import 'fixture.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   (int, int) pngSize(Entry item) {
     final data = ByteData.sublistView(item.png!);
     expect(data.getUint32(0), 0x89504e47);

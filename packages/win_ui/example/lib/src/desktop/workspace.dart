@@ -2,8 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import 'capture.dart';
 import 'clipboard.dart';
@@ -254,9 +253,12 @@ class _WorkspaceState extends State<DesktopWorkspace> {
           duration: duration,
           tween: Tween(begin: 0, end: 1),
           curve: Curves.easeOutCubic,
-          builder: (context, t, child) => Transform.translate(
-            offset: origin * (1 - t),
-            child: Opacity(opacity: t, child: child),
+          builder: (context, t, child) => Div(
+            style: .new(transform: .translate(origin.dx * (1 - t), origin.dy * (1 - t))),
+            child: Div(
+              style: .new(opacity: t),
+              child: child,
+            ),
           ),
           child: FocusScope(
             autofocus: true,
@@ -267,8 +269,8 @@ class _WorkspaceState extends State<DesktopWorkspace> {
                 .search => const DesktopSearch(),
                 .clipboard => const DesktopClipboard(),
                 .taskView => const DesktopTaskView(),
-                .volume => ConstrainedBox(
-                  constraints: BoxConstraints(maxHeight: area.height, minHeight: target.height),
+                .volume => Div(
+                  style: .new(maxHeight: area.height, minHeight: target.height),
                   child: const TrayPanel(type: .volume),
                 ),
                 _ => TrayPanel(type: panel),
@@ -280,24 +282,28 @@ class _WorkspaceState extends State<DesktopWorkspace> {
     );
   }
 
-  Widget _desk() => Stack(
-    clipBehavior: Clip.hardEdge,
-    children: [
-      Positioned.fill(
-        child: ValueListenableBuilder(
-          valueListenable: session.peek,
-          child: const DesktopGrid(),
-          builder: (context, peek, desktop) => WinWindowHost(
-            peek: peek,
-            manager: session.windows,
-            snap: prefs.snapping,
-            onSnap: (w) => _choices.currentState?.assist(w),
-            background: desktop,
-          ),
+  Widget _desk(DockLayout dock, ShellPanel panel) => ValueListenableBuilder(
+    valueListenable: session.peek,
+    child: Stack(
+      fit: .expand,
+      children: [
+        Positioned.fromRect(
+          rect: dock.work,
+          child: DesktopWindowPicker(key: _choices),
         ),
-      ),
-      Positioned.fill(child: DesktopWindowPicker(key: _choices)),
-    ],
+        Positioned.fromRect(rect: dock.panels, child: _panels(panel, dock.panels.size)),
+        TaskbarDock(layout: dock, barKey: _bar),
+      ],
+    ),
+    builder: (context, peek, foreground) => WinWindowHost(
+      peek: peek,
+      manager: session.windows,
+      snap: prefs.snapping,
+      onSnap: (w) => _choices.currentState?.assist(w),
+      workArea: dock.work,
+      background: const DesktopGrid(),
+      foreground: foreground,
+    ),
   );
 
   Widget _panels(ShellPanel panel, Size area) => Stack(
@@ -350,9 +356,12 @@ class _WorkspaceState extends State<DesktopWorkspace> {
   Widget _body() => Stack(
     fit: StackFit.expand,
     children: [
-      Listener(
-        onPointerHover: (event) => _capture.pointer = event.localPosition,
-        onPointerDown: (event) => _capture.pointer = event.localPosition,
+      Div(
+        event: .new(
+          behavior: .deferToChild,
+          onPointerHover: (event) => _capture.pointer = event.localPosition,
+          onPointerDown: (event) => _capture.pointer = event.localPosition,
+        ),
         child: RepaintBoundary(key: _capture.boundary, child: _workspace()),
       ),
       ValueListenableBuilder(
@@ -372,20 +381,18 @@ class _WorkspaceState extends State<DesktopWorkspace> {
           builder: (context, box) {
             final dock = DockLayout(box.biggest, prefs);
             session.workBounds = dock.work;
-            return Listener(
-              onPointerDown: (event) {
-                if (panel != .none && !_contains(_panel, event.position) && !_contains(_bar, event.position)) {
-                  session.dismiss();
-                }
-              },
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Positioned.fromRect(rect: dock.work, child: _desk()),
-                  Positioned.fromRect(rect: dock.panels, child: _panels(panel, dock.panels.size)),
-                  TaskbarDock(layout: dock, barKey: _bar),
-                ],
+            return Div(
+              event: .new(
+                behavior: .deferToChild,
+                onPointerDown: (event) {
+                  if (panel != .none &&
+                      !_contains(_panel, event.globalPosition) &&
+                      !_contains(_bar, event.globalPosition)) {
+                    session.dismiss();
+                  }
+                },
               ),
+              child: _desk(dock, panel),
             );
           },
         ),
@@ -435,9 +442,7 @@ class _NotificationState extends State<_Notification> {
                 Expanded(
                   child: Text(
                     notice.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
+                    style: .new(fontWeight: .w600, maxLines: 1, textOverflow: .ellipsis),
                   ),
                 ),
                 WinCommandButton(
@@ -449,7 +454,7 @@ class _NotificationState extends State<_Notification> {
                 ),
               ],
             ),
-            Text(notice.text, maxLines: 4, overflow: TextOverflow.ellipsis),
+            Text(notice.text, style: .new(maxLines: 4, textOverflow: .ellipsis)),
           ],
         ),
       ),

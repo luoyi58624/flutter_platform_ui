@@ -8,11 +8,13 @@ environment:
   flutter: ">=3.50.0"
 
 workspace:
+  - docs
   - example
   - packages/benchmarks
   - packages/core_widgets
-  - packages/material2_ui
-  - packages/material2_ui/example
+  - packages/ios_ui
+  - packages/android_ui
+  - packages/android_ui/example
   - packages/win_ui
   - packages/win_ui/example
 

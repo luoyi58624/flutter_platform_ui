@@ -1,5 +1,4 @@
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../desktop/session.dart';
 import 'console.dart';
@@ -23,7 +22,7 @@ class _TerminalState extends State<TerminalApp> {
   final _focus = FocusNode(debugLabel: '命令行');
   final _input = GlobalKey<InputState>();
   final _selection = SelectionController();
-  final _scroll = ScrollController();
+  final _scroll = GlobalKey<ScrollState>();
   static const _colors = [
     0xff0c0c0c,
     0xff0037da,
@@ -59,7 +58,6 @@ class _TerminalState extends State<TerminalApp> {
     model.fs.removeListener(_folderChanged);
     _focus.dispose();
     _selection.dispose();
-    _scroll.dispose();
     super.dispose();
   }
 
@@ -67,7 +65,7 @@ class _TerminalState extends State<TerminalApp> {
   void _afterCommand() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || widget.task.window.closed) return;
-      if (_scroll.hasClients) _scroll.jumpTo(_scroll.position.maxScrollExtent);
+      _scroll.currentState?.scrollToEnd();
       if (widget.task.window.active) _focus.requestFocus();
     });
   }
@@ -119,43 +117,52 @@ class _TerminalState extends State<TerminalApp> {
   Widget build(BuildContext context) {
     final ink = Color(_colors[model.color & 15]);
     final output = model.transcript;
-    return ColoredBox(
-      color: Color(_colors[model.color >> 4]),
+    return Div(
+      style: .new(bgColor: .new(_colors[model.color >> 4])),
       child: WinContextMenu(
         getItems: _edit,
-        child: GestureDetector(
-          behavior: HitTestBehavior.translucent,
-          onTap: () {
-            if (!_selection.hasSelection) _focus.requestFocus();
-          },
+        child: Div(
+          event: .new(
+            behavior: .translucent,
+            onTap: (_) {
+              if (!_selection.hasSelection) _focus.requestFocus();
+            },
+          ),
           child: WinScrollFrame(
             fixedTracks: const {Axis.vertical},
             verticalStep: 20,
-            child: SingleChildScrollView(
+            child: KeyedSubtree(
               key: const ValueKey('terminal-viewport'),
-              primary: false,
-              controller: _scroll,
-              padding: const EdgeInsets.fromLTRB(4, 1, 4, 3),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+              child: Scroll(
+                primary: false,
+                key: _scroll,
+
                 children: [
-                  if (output.isNotEmpty)
-                    WinTextBlock(
-                      output,
-                      controller: _selection,
-                      contextMenuEnabled: false,
-                      style: Style(fontFamily: 'Consolas', fontSize: 16, lineHeight: 1.25, color: ink),
+                  Padding(
+                    padding: const .fromLTRB(4, 1, 4, 3),
+                    child: Column(
+                      crossAxisAlignment: .stretch,
+                      children: [
+                        if (output.isNotEmpty)
+                          WinTextBlock(
+                            output,
+                            controller: _selection,
+                            contextMenuEnabled: false,
+                            style: .new(fontSize: 16, lineHeight: 1.25, color: ink),
+                          ),
+                        WinCommandLine(
+                          key: _input,
+                          prompt: model.prompt,
+                          color: ink,
+                          autofocus: true,
+                          focusNode: _focus,
+                          maxLength: 2048,
+                          onCommand: _send,
+                          onInterrupt: (line) => _send(line, interrupt: true),
+                          complete: model.complete,
+                        ),
+                      ],
                     ),
-                  WinCommandLine(
-                    key: _input,
-                    prompt: model.prompt,
-                    color: ink,
-                    autofocus: true,
-                    focusNode: _focus,
-                    maxLength: 2048,
-                    onCommand: _send,
-                    onInterrupt: (line) => _send(line, interrupt: true),
-                    complete: model.complete,
                   ),
                 ],
               ),

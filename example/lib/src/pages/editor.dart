@@ -66,9 +66,11 @@ class _EditorPageState extends State<EditorPage> {
                 height: 40,
                 child: editor == null
                     ? null
-                    : Scroll.single(
-                        scrollDirection: Axis.horizontal,
-                        child: ListenableBuilder(listenable: editor.editingValue, builder: (_, _) => _toolbar(editor)),
+                    : Scroll(
+                        scrollAxis: .horizontal,
+                        children: [
+                          ListenableBuilder(listenable: editor.editingValue, builder: (_, _) => _toolbar(editor)),
+                        ],
                       ),
               ),
               // 不限制行数，正文占满剩余高度；长文在框内滚动，工具栏始终可见。

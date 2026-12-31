@@ -14,7 +14,7 @@ void main() {
 
     await tester.pumpWidget(const MainApp());
     await tester.pumpAndSettle();
-    await tester.ensureVisible(label('复选框'));
+    await Scroll.reveal(tester.element(label('复选框')));
     await tester.tap(label('复选框'));
     await tester.pumpAndSettle();
     expect(List.generate(5, checked), [false, null, true, false, false]);

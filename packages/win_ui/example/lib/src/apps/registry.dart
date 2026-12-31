@@ -1,5 +1,8 @@
+import '../controls/gallery.dart';
 import '../desktop/session.dart';
 import '../explorer/app.dart';
+import '../host/explorer.dart';
+import '../host/tasks.dart';
 import '../projects/project_files.dart';
 import '../settings/app.dart';
 import '../tasks/app.dart';
@@ -15,10 +18,13 @@ import 'terminal.dart';
 /// 桌面的唯一应用装配点。所有入口按枚举穷举，新增应用时编译器会提示补上窗口构造。
 abstract final class Applications {
   static WindowContent build(DesktopSession session, AppInstance instance) => switch (instance.app) {
+    .explorer when instance.machine != null => HostExplorer.open(instance),
+    .tasks when instance.machine != null => HostTasks.open(instance),
     .explorer => ExplorerApp.open(session, instance),
     .settings => SettingsApp.open(session, instance),
     .tasks => TasksApp.open(session, instance),
     .resources => ResourcesApp.open(session, instance),
+    .controls => ControlGallery.open(session, instance),
     .edge => EdgeApp.open(session, instance),
     .notepad => NotepadApp.open(session, instance),
     .calculator => CalculatorApp.open(session, instance),

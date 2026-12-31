@@ -20,17 +20,17 @@ class _RefreshPageState extends State<RefreshPage> {
   // 初次进入就能滚动多屏，方便比较列表中段拖动与顶部下拉。
   static const _notes = [
     ('Scroll', '排列一组常驻子项，适合设置页和短列表。'),
-    ('Scroll.single', '在有限的空间里滚动一整段正文。'),
-    ('Scroll.sliver', '将标题、列表和网格放在同一个滚动区域。'),
-    ('Refresher', '指定 onRefresh 后，列表自动使用平台默认的刷新指示器。'),
+    ('Scroll · 单项', '在有限的空间里滚动一整段正文。'),
+    ('Scroll · 混排', '将标题、列表和网格放在同一个滚动区域。'),
+    ('Refresher', '指定 onRefresh 后自动使用平台默认指示器，也可让多个列表共用同一份外观配置。'),
     ('Scrollbar', '桌面端按下轨道直接定位，按住不放就能继续拖动滑块。'),
-    ('RefreshController', '调用 show() 可主动触发一次刷新。'),
-    ('ScrollController', '读取滚动位置，也可以让列表回到顶部。'),
-    ('SliverList.builder', '按需构建可见区域和缓存区里的列表项。'),
-    ('SliverList.separated', '在相邻条目之间插入分隔线。'),
-    ('SliverList.recycler', '复用结构相同的条目，更新每个位置上的数据。'),
-    ('SliverGrid', '按列排列照片，窗口变宽时可以展示更多列。'),
-    ('SliverMasonry', '让高度不同的卡片优先填入最短的一列。'),
+    ('ScrollState.showRefresh()', '主动刷新当前列表。刷新中重复调用只发一次请求，closeRefresh() 只收起提示。'),
+    ('ScrollState', '读取滚动位置，也可以让列表回到顶部。'),
+    ('VirtualList.builder', '按需构建可见区域和缓存区里的列表项。'),
+    ('VirtualList.separated', '在相邻条目之间插入分隔线。'),
+    ('VirtualList.recycler', '复用结构相同的条目，更新每个位置上的数据。'),
+    ('VirtualGrid', '按列排列照片，窗口变宽时可以展示更多列。'),
+    ('VirtualMasonry', '让高度不同的卡片优先填入最短的一列。'),
     ('NestedScroll', '让折叠页头和正文依次响应同一次拖动。'),
     ('PageView', '左右翻页，切换不同的内容分区。'),
     ('DocsSelection', '跨多个段落拖选并复制文字。'),
@@ -83,11 +83,11 @@ class _RefreshPageState extends State<RefreshPage> {
         ],
       ),
       child: Scroll(
-        physics: _bounce ? const BouncingScrollPhysics() : const ClampingScrollPhysics(),
+        physics: _bounce ? .bounce : .clamp,
         onRefresh: _refresh,
         // 仅为示例开启鼠标拖动，桌面端也能下拉刷新和回拉取消。
         scrollBehavior: behavior.copyWith(dragDevices: {...behavior.dragDevices, .mouse}),
-        padding: const EdgeInsets.all(20),
+        padding: const .all(20),
         spacing: 12,
         children: [
           const Div(

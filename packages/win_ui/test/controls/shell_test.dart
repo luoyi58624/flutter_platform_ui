@@ -12,13 +12,11 @@ void main() {
     debugShowCheckedModeBanner: false,
     pageRouteBuilder: <T>(settings, builder) =>
         PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-    home: ThemeModeProvider(
-      data: const ThemeModeData(brightness: .light),
-      child: ComponentProvider(
-        components: const WinComponents(),
-        child: Center(child: child),
-      ),
+    builder: (_, navigator) => ThemeModeProvider(
+      data: const .new(brightness: .light),
+      child: ComponentProvider(components: const WinComponents(), child: navigator!),
     ),
+    home: Center(child: child),
   );
 
   testWidgets('任务栏固定首尾，图标可键盘激活，应用列表挤压后可横向滚动', (tester) async {
@@ -29,14 +27,13 @@ void main() {
       onPressed: () => events.add(label),
       child: const WinIcon(.taskView),
     );
-    final scroll = ScrollController();
-    addTearDown(scroll.dispose);
+    final scroll = GlobalKey<ScrollState>();
     await tester.pumpWidget(
       host(
         SizedBox(
           width: 320,
           child: WinTaskbar(
-            controller: scroll,
+            scrollKey: scroll,
             leading: task('开始'),
             trailing: task('通知'),
             tasks: [for (var i = 0; i < 20; i++) task('应用$i')],
@@ -57,7 +54,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     expect(events.length, 2);
-    scroll.jumpTo(scroll.position.maxScrollExtent);
+    scroll.currentState!.jumpTo(scroll.currentState!.maxScrollExtent);
     await tester.pumpAndSettle();
     expect(tester.getRect(start), left);
     expect(tester.getRect(end), right);

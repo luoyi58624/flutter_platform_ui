@@ -4,12 +4,9 @@ import 'package:win_example/src/desktop/catalog.dart';
 import 'package:win_example/src/tasks/catalog.dart';
 import 'package:win_ui/win_ui.dart';
 
-import '../support/evidence.dart';
 import 'fixture.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
-
   testWidgets('使用历史只在确认后清除，不结束现有任务；双击历史项还原应用', (t) async {
     final d = TaskFixture(t);
     await d.setup(running: true, page: .history);

@@ -7,6 +7,34 @@ import '../support/stage.dart';
 void main() {
   Finder tracks() => find.byWidgetPredicate((w) => w is MetaData && w.metaData is WinScrollFrame);
 
+  testWidgets('鼠标第二次按下即选词，按住拖动按整词扩选，松手保留范围', (t) async {
+    final key = GlobalKey<InputState>();
+    await t.pumpWidget(
+      WinStage.build(
+        SizedBox(
+          height: 120,
+          child: WinTextEditor(key: key, value: 'alpha beta gamma'),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    final editor = key.currentState!;
+    Offset at(int i) => editor.rectsForRange(.new(start: i, end: i + 1), global: true).single.center;
+    String selected() => editor.selection.textInside(editor.text);
+    final point = at(2);
+    await t.tapAt(point, kind: .mouse);
+    await t.pump(const .new(milliseconds: 70));
+    expect(selected(), isEmpty);
+    final second = await t.startGesture(point, kind: .mouse);
+    expect(selected(), 'alpha');
+    await second.moveTo(at(7));
+    await t.pump();
+    expect(selected(), 'alpha beta');
+    await second.up();
+    await t.pump();
+    expect(selected(), 'alpha beta');
+  });
+
   testWidgets('短文档固定滚动槽，折行和换肤保留焦点、选区与撤销记录', (t) async {
     final key = GlobalKey<InputState>();
     final value = ValueNotifier('第一行\nabc');
@@ -48,14 +76,12 @@ void main() {
 
   testWidgets('双轴正文从禁用轨道变为活动，垂直步进、水平移动和切换折行可往返', (t) async {
     final key = GlobalKey<InputState>();
-    final ctl = ScrollController();
-    addTearDown(ctl.dispose);
     Future<void> build({bool wrap = false}) async {
       await t.pumpWidget(
         WinStage.build(
           SizedBox(
             height: 150,
-            child: WinTextEditor(key: key, scrollController: ctl, wordWrap: wrap),
+            child: WinTextEditor(key: key, wordWrap: wrap),
           ),
         ),
       );
@@ -67,31 +93,29 @@ void main() {
     editor.insertText(List.filled(40, 'abcdefghij' * 7).join('\n'));
     editor.setSelection(const TextSelection.collapsed(offset: 0));
     await t.pumpAndSettle();
-    expect(ctl.position.maxScrollExtent, greaterThan(500));
-    ctl.jumpTo(0);
+    final scroll = editor.scrollState!;
+    expect(scroll.maxScrollExtent, greaterThan(500));
+    scroll.jumpTo(0);
     await t.pumpAndSettle();
     await t.tapAt(t.getBottomRight(tracks().first) - const Offset(8, 8));
     await t.pumpAndSettle();
-    expect(ctl.offset, closeTo(20, 1));
-    final h = t
-        .stateList<ScrollableState>(find.descendant(of: find.byKey(key), matching: find.bySubtype<Scrollable>()))
-        .where((s) => s.position.axis == Axis.horizontal)
-        .first
-        .position;
-    expect(h.maxScrollExtent, greaterThan(100));
+    expect(scroll.offset, closeTo(20, 1));
+    expect(scroll.dimensionsOf(.horizontal)!.max, greaterThan(100));
     await t.tapAt(t.getBottomRight(tracks().at(1)) - const Offset(8, 8));
     await t.pumpAndSettle();
-    expect(h.pixels, greaterThan(0));
-    final height = ctl.position.maxScrollExtent;
+    expect(scroll.offset2D.dx, greaterThan(0));
+    final height = scroll.maxScrollExtent;
     await build(wrap: true);
     expect(tracks(), findsOne);
-    expect(ctl.position.maxScrollExtent, greaterThan(height));
+    expect(scroll.maxScrollExtent, greaterThan(height));
+    expect(scroll.dimensionsOf(.horizontal), isNull);
     await build();
     expect(tracks(), findsNWidgets(3));
-    expect(ctl.position.maxScrollExtent, closeTo(height, 1));
+    expect(scroll.maxScrollExtent, closeTo(height, 1));
     expect(editor.undo(), true);
     await t.pumpAndSettle();
-    expect(ctl.offset, 0);
+    expect(scroll.offset2D, Offset.zero);
+    expect(scroll.dimensionsOf(.horizontal)!.max, 0);
     expect(editor.text, isEmpty);
   });
 }

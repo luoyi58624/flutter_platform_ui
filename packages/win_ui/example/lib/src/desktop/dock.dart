@@ -3,8 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import 'preferences.dart';
 import 'session.dart';
@@ -34,6 +33,24 @@ class DockLayout {
   Rect get work => _area(autoHide ? 2 : extent);
   Rect get panels => _area(extent);
   Rect get bar => bounds(edge, lanes);
+
+  /// 根 Overlay 跨窗口定位，不能从窗口内部的 MediaQuery 得知任务栏占用的区域。
+  /// 与开始菜单共用逻辑桌面的浮层边界；同侧已有的安全边距取较大值，不重复相加。
+  MediaQueryData overlayMedia(MediaQueryData host) {
+    final area = panels;
+    EdgeInsets reserve(EdgeInsets inset) => .fromLTRB(
+      math.max(inset.left, area.left),
+      math.max(inset.top, area.top),
+      math.max(inset.right, size.width - area.right),
+      math.max(inset.bottom, size.height - area.bottom),
+    );
+    final padding = reserve(host.padding);
+    return host.copyWith(
+      size: size,
+      padding: padding,
+      viewPadding: host.viewPadding == host.padding ? padding : reserve(host.viewPadding),
+    );
+  }
 
   Rect _area(double thickness) => switch (edge) {
     .left => Rect.fromLTWH(thickness, 0, size.width - thickness, size.height),
@@ -127,7 +144,11 @@ class _DockState extends State<TaskbarDock> {
     }
   }
 
+  VoidCallback? _unlock;
+
   void _reset() {
+    _unlock?.call();
+    _unlock = null;
     if (_pointer != null) FocusManager.instance.removeEarlyKeyEventHandler(_escape);
     _target = null;
     _pointer = null;
@@ -139,10 +160,12 @@ class _DockState extends State<TaskbarDock> {
     return .handled;
   }
 
-  void _down(PointerDownEvent e, bool resize) {
+  void _down(PointerEventDetails details, bool resize) {
+    final e = details.pointerEvent;
     if (e.buttons != kPrimaryButton) return;
     session.dismiss();
     if (prefs.lockTaskbar || _pointer != null) return;
+    _unlock = details.lockMouseDrag();
     _pointer = e.pointer;
     _origin = e.position;
     _resize = resize;
@@ -168,20 +191,24 @@ class _DockState extends State<TaskbarDock> {
     });
   }
 
-  Widget _handle({bool resize = false}) => MouseRegion(
-    cursor: prefs.lockTaskbar
-        ? MouseCursor.defer
-        : !resize
-        ? SystemMouseCursors.move
-        : layout.edge.vertical
-        ? SystemMouseCursors.resizeLeftRight
-        : SystemMouseCursors.resizeUpDown,
-    child: Listener(
-      key: ValueKey(resize ? 'resize-taskbar' : 'taskbar-space'),
-      behavior: HitTestBehavior.opaque,
+  Widget _handle({bool resize = false}) => Div(
+    key: ValueKey(resize ? 'resize-taskbar' : 'taskbar-space'),
+    style: .new(
+      width: '100%',
+      height: '100%',
+      cursor: prefs.lockTaskbar
+          ? .defer
+          : !resize
+          ? SystemMouseCursors.move
+          : layout.edge.vertical
+          ? SystemMouseCursors.resizeLeftRight
+          : SystemMouseCursors.resizeUpDown,
+    ),
+    event: .new(
+      behavior: .opaque,
       onPointerDown: (e) => _down(e, resize),
-      onPointerMove: _move,
-      onPointerUp: _end,
+      onPointerMove: (e) => _move(e.pointerEvent as PointerMoveEvent),
+      onPointerUp: (e) => _end(e.pointerEvent),
       onPointerCancel: _end,
     ),
   );
@@ -190,19 +217,31 @@ class _DockState extends State<TaskbarDock> {
     final edge = layout.edge;
     return Positioned.fromRect(
       rect: layout.bar,
-      child: AnimatedSlide(
-        offset: visible ? Offset.zero : layout.hidden,
-        duration: prefs.animations && layout.autoHide ? const Duration(milliseconds: 125) : Duration.zero,
-        curve: Curves.easeOutCubic,
-        child: MouseRegion(
+      child: Div(
+        style: .new(
+          transform: .translate(
+            visible ? 0 : layout.hidden.dx * layout.bar.width,
+            visible ? 0 : layout.hidden.dy * layout.bar.height,
+          ),
+          transition: [
+            .field(
+              .transform,
+              prefs.animations && layout.autoHide ? const Duration(milliseconds: 125) : Duration.zero,
+              Curves.easeOutCubic,
+            ),
+          ],
+        ),
+        child: Div(
           key: widget.barKey,
-          onEnter: (_) => _enter(),
-          onExit: (_) => _exit(),
-          child: Listener(
-            onPointerDown: (_) => _enter(),
-            onPointerUp: (e) {
-              if (e.kind != PointerDeviceKind.mouse) _exit();
-            },
+          event: .new(onPointerEnter: (_) => _enter(), onPointerExit: (_) => _exit()),
+          child: Div(
+            event: .new(
+              behavior: .deferToChild,
+              onPointerDown: (_) => _enter(),
+              onPointerUp: (e) {
+                if (e.pointerEvent.kind != PointerDeviceKind.mouse) _exit();
+              },
+            ),
             child: Stack(
               fit: StackFit.expand,
               children: [
@@ -256,11 +295,11 @@ class _DockState extends State<TaskbarDock> {
               Positioned.fromRect(
                 rect: layout.bounds(side, count),
                 child: IgnorePointer(
-                  child: DecoratedBox(
+                  child: Div(
                     key: const ValueKey('taskbar-outline'),
-                    decoration: BoxDecoration(
-                      color: prefs.accent.withValues(alpha: .24),
-                      border: Border.all(color: prefs.accent, width: 2),
+                    style: .new(
+                      bgColor: prefs.accent.withValues(alpha: .24),
+                      border: .all(borderColor: prefs.accent, borderWidth: 2),
                     ),
                   ),
                 ),

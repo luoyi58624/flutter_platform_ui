@@ -22,18 +22,18 @@ enum FileFilter {
 /// 任何路径都只在当前桌面的 [FileStore] 内解析。
 abstract final class VirtualFileDialog {
   static Future<Entry?> open(BuildContext context, {Entry? start, FileFilter filter = .all, String title = '打开'}) =>
-      _show(context, _Pick.open, title, start: start, filter: filter);
+      _show(context, .open, title, start: start, filter: filter);
 
   static Future<Entry?> folder(BuildContext context, {Entry? start, String title = '选择文件夹'}) =>
-      _show(context, _Pick.folder, title, start: start);
+      _show(context, .folder, title, start: start);
 
   /// 保存发生在通过名称及覆盖确认之后，取消只关闭窗口。永不向只读文件或非文本内容写入。
   static Future<Entry?> saveText(BuildContext context, String text, {Entry? start, String name = '无标题.txt'}) =>
-      _show(context, _Pick.save, '另存为', start: start, filter: .text, name: name, text: text);
+      _show(context, .save, '另存为', start: start, filter: .text, name: name, text: text);
 
   static Future<Entry?> _show(
     BuildContext context,
-    _Pick mode,
+    WinFileDialogMode mode,
     String title, {
     Entry? start,
     FileFilter filter = .all,
@@ -41,9 +41,8 @@ abstract final class VirtualFileDialog {
     String text = '',
   }) {
     final session = DesktopSession.of(context);
-    return WinDialog.show<Entry>(
+    return WinFileDialog.show<Entry>(
       context,
-      width: 794,
       builder: (context) => WinFluent(
         enabled: false,
         child: MediaQuery.withClampedTextScaling(
@@ -63,17 +62,8 @@ abstract final class VirtualFileDialog {
   }
 }
 
-enum _Pick {
-  open('打开(O)'),
-  save('保存(S)'),
-  folder('选择文件夹');
-
-  const _Pick(this.action);
-  final String action;
-}
-
 class const _Picker({
-  required final _Pick mode,
+  required final WinFileDialogMode mode,
   required final String title,
   required final DesktopSession session,
   required final Entry? start,
@@ -108,9 +98,6 @@ class _PickerState extends State<_Picker> {
     model.addListener(_sync);
     _name.value = widget.name;
     _sync();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _selectName();
-    });
   }
 
   @override
@@ -269,120 +256,46 @@ class _PickerState extends State<_Picker> {
     Navigator.pop(context, original);
   }
 
-  Widget _footer(BuildContext context, BoxConstraints box) {
-    final compact = box.maxWidth < 530;
-    final dark = widget.session.prefs.dark;
-    final type = WinComboBox<FileFilter>(
-      key: const ValueKey('picker-type'),
-      placement: .bottomStart,
-      value: filter,
-      onChanged: _setFilter,
-      options: [
-        for (final f in {widget.filter, FileFilter.all}) SelectOption(value: f, label: f.title),
-      ],
-      style: const Style(fontSize: 12),
-    );
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: Color(dark ? 0xff282828 : 0xfff0f0f0),
-        border: Border(top: BorderSide(color: Color(dark ? 0xff434343 : 0xffd4d4d4))),
-      ),
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(compact ? 10 : 20, 10, compact ? 10 : 16, 10),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              children: [
-                if (!compact) const SizedBox(width: 50),
-                Text(folder ? '文件夹(F):' : '文件名(N):', style: const TextStyle(fontSize: 12)),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: WinInput(
-                    key: _input,
-                    focusNode: _focus,
-                    modelValue: _name,
-                    onKeyEvent: _nameKey,
-                    autofocus: true,
-                    onChanged: (_) {
-                      if (model.current?.folder == true && !folder) model.select([]);
-                    },
-                    onSubmitted: (_) => _submit(),
-                    style: const Style(fontSize: 12),
-                  ),
-                ),
-                if (!compact && !folder) ...[const SizedBox(width: 8), SizedBox(width: 210, child: type)],
-              ],
-            ),
-            if (compact && !folder && box.maxHeight > 235) ...[const SizedBox(height: 5), type],
-            const SizedBox(height: 9),
-            Row(
-              children: [
-                if (!compact)
-                  WinCommandButton(
-                    height: 26,
-                    width: 98,
-                    onPressed: () => _explorer.currentState?.toggleTree(),
-                    child: const Text('导航窗格', style: TextStyle(fontSize: 12)),
-                  ),
-                Expanded(
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Flexible(
-                        child: WinButton(
-                          key: const ValueKey('picker-submit'),
-                          onTap: (_) => _submit(),
-                          child: widget.mode.action,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Flexible(
-                        child: WinButton(
-                          key: const ValueKey('picker-cancel'),
-                          onTap: (_) => Navigator.pop(context),
-                          child: '取消',
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   @override
-  Widget build(BuildContext context) => WinDialog(
+  Widget build(BuildContext context) => WinFileDialog(
+    mode: widget.mode,
     title: widget.title,
-    scrollable: false,
-    padding: EdgeInsets.zero,
     icon: const ShellIcon('folder', size: 16),
-    child: SizedBox(
-      height: 486,
-      child: LayoutBuilder(
-        builder: (context, box) => Column(
-          children: [
-            Expanded(
-              child: ExplorerApp(key: _explorer, model: model, onFile: _submit),
-            ),
-            _footer(context, box),
-          ],
-        ),
-      ),
-    ),
+    browser: ExplorerApp(key: _explorer, model: model, onFile: _submit),
+    name: _name,
+    inputKey: _input,
+    focusNode: _focus,
+    onNameKey: _nameKey,
+    onNameChanged: (_) {
+      if (model.current?.folder == true && !folder) model.select([]);
+    },
+    onSubmit: (_) => _submit(),
+    onToggleNavigation: () => _explorer.currentState?.toggleTree(),
+    fileType: folder
+        ? null
+        : WinComboBox<FileFilter>(
+            key: const ValueKey('picker-type'),
+            placement: .bottomStart,
+            value: filter,
+            onChanged: _setFilter,
+            options: [
+              for (final f in {widget.filter, FileFilter.all}) .new(value: f, label: f.title),
+            ],
+            style: const .new(fontSize: 12),
+          ),
   );
 }
 
 class const _PickCommands({required final _ExplorerState owner}) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: Color(owner.dark ? 0xff292929 : 0xfff5f6f7),
-      border: Border.symmetric(horizontal: BorderSide(color: owner.edge)),
+  Widget build(BuildContext context) => Div(
+    style: .new(
+      bgColor: .new(owner.dark ? 0xff292929 : 0xfff5f6f7),
+      options: WinComponents.nativeLines,
+      border: .only(
+        borderTop: .new(borderColor: owner.edge),
+        borderBottom: .new(borderColor: owner.edge),
+      ),
     ),
     child: SizedBox(
       height: 32,

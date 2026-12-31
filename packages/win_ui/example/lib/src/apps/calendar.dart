@@ -1,8 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../desktop/agenda.dart';
 import '../desktop/clock.dart';
@@ -86,7 +85,6 @@ class _Schedule extends State<CalendarApp> {
   void dispose() {
     widget.instance.route.removeListener(_route);
     _focus.dispose();
-    _hours.dispose();
     _query.dispose();
     _searchFocus.dispose();
     super.dispose();
@@ -183,67 +181,79 @@ class _Schedule extends State<CalendarApp> {
     child: WinIcon(symbol, size: 17, color: ink),
   );
 
-  Widget _panel() => ColoredBox(
-    color: rail,
-    child: SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          WinButton(
-            key: const ValueKey('agenda-create'),
-            primary: true,
-            onTap: (_) => _edit(),
-            child: const Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                WinIcon(.add, size: 16),
-                SizedBox(width: 9),
-                Flexible(child: Text('新建事件', maxLines: 1, overflow: TextOverflow.ellipsis)),
-              ],
-            ),
-          ),
-          const SizedBox(height: 14),
-          WinCalendar(
-            value: chosen,
-            today: today,
-            firstWeekday: first,
-            rowHeight: 28,
-            hasEvent: (date) => _events(date).isNotEmpty,
-            onChanged: (v) => _select(v),
-          ),
-          const SizedBox(height: 12),
-          ColoredBox(color: line, child: const SizedBox(height: 1)),
-          const SizedBox(height: 16),
-          const Text('我的日历', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-          for (final kind in [false, true])
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: WinCheckbox(
-                key: ValueKey('agenda-filter-$kind'),
-                style: const Style(alignment: AlignmentDirectional.centerStart),
-                value: calendars.contains(kind),
-                label: Row(
-                  mainAxisSize: MainAxisSize.min,
+  Widget _panel() => Div(
+    style: .new(bgColor: rail),
+    child: Scroll(
+      children: [
+        Padding(
+          padding: const .symmetric(horizontal: 12, vertical: 12),
+          child: Column(
+            crossAxisAlignment: .stretch,
+            children: [
+              WinButton(
+                key: const ValueKey('agenda-create'),
+                primary: true,
+                onTap: (_) => _edit(),
+                child: const Row(
+                  mainAxisAlignment: .center,
                   children: [
-                    ColoredBox(color: _color(kind), child: const SizedBox.square(dimension: 12)),
-                    const SizedBox(width: 8),
-                    Text(kind ? '工作' : '个人'),
+                    WinIcon(.add, size: 16),
+                    SizedBox(width: 9),
+                    Flexible(
+                      child: Text('新建事件', style: .new(maxLines: 1, textOverflow: .ellipsis)),
+                    ),
                   ],
                 ),
-                onChanged: (v) => setState(() {
-                  if (v) {
-                    calendars.add(kind);
-                  } else {
-                    calendars.remove(kind);
-                  }
-                }),
               ),
-            ),
-          const SizedBox(height: 22),
-          WinHyperlink('日期和时间设置', onPressed: () => s.launch(.settings, page: 'date')),
-        ],
-      ),
+              const SizedBox(height: 14),
+              WinCalendar(
+                value: chosen,
+                today: today,
+                firstWeekday: first,
+                rowHeight: 28,
+                hasEvent: (date) => _events(date).isNotEmpty,
+                onChanged: (v) => _select(v),
+              ),
+              const SizedBox(height: 12),
+              Div(
+                style: .new(bgColor: line),
+                child: const SizedBox(height: 1),
+              ),
+              const SizedBox(height: 16),
+              const Text('我的日历', style: .new(fontSize: 15, fontWeight: .w600)),
+              for (final kind in [false, true])
+                Padding(
+                  padding: const .only(top: 12),
+                  child: WinCheckbox(
+                    key: ValueKey('agenda-filter-$kind'),
+                    style: const .new(alignment: AlignmentDirectional.centerStart),
+                    value: calendars.contains(kind),
+                    label: Row(
+                      mainAxisSize: .min,
+                      children: [
+                        Div(
+                          style: .new(bgColor: _color(kind)),
+                          child: const SizedBox.square(dimension: 12),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(kind ? '工作' : '个人'),
+                      ],
+                    ),
+                    onChanged: (v) => setState(() {
+                      if (v) {
+                        calendars.add(kind);
+                      } else {
+                        calendars.remove(kind);
+                      }
+                    }),
+                  ),
+                ),
+              const SizedBox(height: 22),
+              WinHyperlink('日期和时间设置', onPressed: () => s.launch(.settings, page: 'date')),
+            ],
+          ),
+        ),
+      ],
     ),
   );
 
@@ -288,13 +298,13 @@ class _Schedule extends State<CalendarApp> {
         _tool('next', '下一个', .right, () => _page(1)),
         const SizedBox(width: 4),
         Expanded(
-          child: Align(
-            alignment: Alignment.centerLeft,
+          child: Div(
+            style: .new(alignment: .centerLeft, width: '100%'),
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
                 short ? '${chosen.month}月' : '${chosen.year}年${chosen.month}月',
-                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+                style: .new(fontSize: 20, fontWeight: .w600),
               ),
             ),
           ),
@@ -323,11 +333,13 @@ class _Schedule extends State<CalendarApp> {
               width: 58,
               height: 40,
               onPressed: () => _select(chosen, mode: item),
-              child: Container(
-                alignment: Alignment.center,
-                height: 40,
-                decoration: BoxDecoration(
-                  border: Border(bottom: BorderSide(width: 2, color: view == item ? tint : const Color(0x00000000))),
+              child: Div(
+                style: .new(
+                  alignment: .center,
+                  height: 40,
+                  border: .only(
+                    borderBottom: .new(borderWidth: 2, borderColor: view == item ? tint : const Color(0x00000000)),
+                  ),
                 ),
                 child: FittedBox(fit: BoxFit.scaleDown, child: Text(item.label)),
               ),
@@ -352,8 +364,8 @@ class _Schedule extends State<CalendarApp> {
     final dayLabel = ShellClock.date(date, separator: '-');
     final limit = math.max(0, ((rowHeight - 34) / 21).floor());
     final count = items.length > limit ? math.max(0, limit - 1) : items.length;
-    return ColoredBox(
-      color: inMonth ? surface : rail,
+    return Div(
+      style: .new(bgColor: inMonth ? surface : rail),
       child: WinSelectionItem(
         key: ValueKey('day-$dayLabel'),
         semanticLabel: '${ShellClock.longDate(date)}，${items.length} 个事件',
@@ -364,20 +376,23 @@ class _Schedule extends State<CalendarApp> {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Align(
-              alignment: small ? Alignment.center : Alignment.topRight,
+            Div(
+              style: .new(alignment: small ? Alignment.center : Alignment.topRight, width: '100%', height: '100%'),
               child: Padding(
                 padding: EdgeInsets.only(top: small ? 0 : 2, right: small ? 0 : 4),
-                child: Container(
-                  height: diameter,
-                  width: diameter,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(shape: BoxShape.circle, color: current ? tint : null),
+                child: Div(
+                  style: .new(
+                    height: diameter,
+                    width: diameter,
+                    alignment: .center,
+                    borderRadius: const BorderRadius.all(.circular(999)),
+                    bgColor: current ? tint : null,
+                  ),
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
                       '${date.day}',
-                      style: TextStyle(
+                      style: .new(
                         fontSize: small ? 14 : 16,
                         fontWeight: current || selected ? FontWeight.w600 : FontWeight.normal,
                         color: color,
@@ -394,10 +409,13 @@ class _Schedule extends State<CalendarApp> {
                   left: 0,
                   right: 0,
                   child: Center(
-                    child: Container(
-                      width: 5,
-                      height: 5,
-                      decoration: BoxDecoration(shape: BoxShape.circle, color: _color(items.first.work)),
+                    child: Div(
+                      style: .new(
+                        width: 5,
+                        height: 5,
+                        borderRadius: const BorderRadius.all(.circular(999)),
+                        bgColor: _color(items.first.work),
+                      ),
                     ),
                   ),
                 )
@@ -431,8 +449,7 @@ class _Schedule extends State<CalendarApp> {
     fit: BoxFit.scaleDown,
     child: Text(
       value,
-      maxLines: 1,
-      style: TextStyle(fontSize: size, color: color ?? ink),
+      style: .new(fontSize: size, color: color ?? ink, maxLines: 1),
     ),
   );
 
@@ -455,9 +472,13 @@ class _Schedule extends State<CalendarApp> {
           padding: const EdgeInsetsDirectional.only(start: 4),
           child: Text(
             e.summary,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 12, height: 1.25, color: e.allDay ? _on(color) : ink),
+            style: .new(
+              fontSize: 12,
+              lineHeight: 1.25,
+              color: e.allDay ? _on(color) : ink,
+              maxLines: 1,
+              textOverflow: .ellipsis,
+            ),
           ),
         ),
       ),
@@ -481,8 +502,8 @@ class _Schedule extends State<CalendarApp> {
               columns: 7,
               children: [
                 for (int i = 0; i < 7; i++)
-                  Align(
-                    alignment: small ? Alignment.center : Alignment.centerRight,
+                  Div(
+                    style: .new(alignment: small ? Alignment.center : Alignment.centerRight, width: '100%'),
                     child: Padding(
                       padding: EdgeInsets.only(right: small ? 0 : 9),
                       child: _text(ShellClock.days[(first + i - 1) % 7].substring(brief ? 2 : 0), 13, color: muted),
@@ -492,8 +513,8 @@ class _Schedule extends State<CalendarApp> {
             ),
           ),
           Expanded(
-            child: ColoredBox(
-              color: line,
+            child: Div(
+              style: .new(bgColor: line),
               child: Padding(
                 padding: const EdgeInsets.only(top: 1),
                 child: WinUniformGrid(
@@ -536,84 +557,89 @@ class _Schedule extends State<CalendarApp> {
         : weekly
         ? '${start.month}月${start.day}日 – ${end.month}月${end.day}日'
         : ShellClock.longDate(chosen);
-    return ListView.builder(
-      primary: false,
+    return Scroll(
       key: ValueKey((view, start, query)),
-      padding: const EdgeInsets.all(12),
-      itemCount: values.length + 1,
-      itemBuilder: (context, i) {
-        if (i == 0) {
-          return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(label, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w600)),
-                if (values.isEmpty) ...[
-                  const SizedBox(height: 26),
-                  Text(search ? '未找到匹配的事件。' : '没有安排的事件。', style: TextStyle(color: muted)),
-                  if (!search)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 12),
-                      child: WinHyperlink('添加事件', onPressed: () => _edit()),
-                    ),
-                ],
-              ],
-            ),
-          );
-        }
-        final event = values[i - 1];
-        final time = event.allDay
-            ? '全天'
-            : '${ShellClock.time(event.start, hour24: s.prefs.hour24)} – ${ShellClock.time(event.end, hour24: s.prefs.hour24)}';
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (start != end && (i == 1 || values[i - 2].day != event.day))
-              Padding(
-                padding: const EdgeInsets.fromLTRB(8, 14, 8, 4),
-                child: Text(
-                  ShellClock.longDate(event.day),
-                  style: TextStyle(color: muted, fontWeight: FontWeight.w600),
-                ),
-              ),
-            WinCommandButton(
-              key: ValueKey('agenda-event-${event.id}'),
-              style: const Style(padding: EdgeInsets.symmetric(horizontal: 8, vertical: 6)),
-              onPressed: () => _edit(event: event),
-              child: Container(
-                padding: const EdgeInsets.only(left: 14, right: 8, top: 5, bottom: 5),
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  border: Border(left: BorderSide(width: 4, color: _color(event.work))),
-                ),
+      primary: false,
+      children: [
+        VirtualList.builder(
+          padding: const .all(12),
+          itemCount: values.length + 1,
+          itemBuilder: (context, i) {
+            if (i == 0) {
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      event.title,
-                      style: TextStyle(color: ink, fontSize: 17, fontWeight: FontWeight.w600),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      [time, if (event.place.isNotEmpty) event.place].join('  ·  '),
-                      style: TextStyle(color: muted, fontSize: 14),
-                    ),
-                    if (event.notes.isNotEmpty)
-                      Text(
-                        event.notes,
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: muted),
-                      ),
+                    Text(label, style: .new(fontSize: 19, fontWeight: .w600)),
+                    if (values.isEmpty) ...[
+                      const SizedBox(height: 26),
+                      Text(search ? '未找到匹配的事件。' : '没有安排的事件。', style: .new(color: muted)),
+                      if (!search)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 12),
+                          child: WinHyperlink('添加事件', onPressed: () => _edit()),
+                        ),
+                    ],
                   ],
                 ),
-              ),
-            ),
-            ColoredBox(color: line, child: const SizedBox(height: 1)),
-          ],
-        );
-      },
+              );
+            }
+            final event = values[i - 1];
+            final time = event.allDay
+                ? '全天'
+                : '${ShellClock.time(event.start, hour24: s.prefs.hour24)} – ${ShellClock.time(event.end, hour24: s.prefs.hour24)}';
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (start != end && (i == 1 || values[i - 2].day != event.day))
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 14, 8, 4),
+                    child: Text(
+                      ShellClock.longDate(event.day),
+                      style: .new(color: muted, fontWeight: .w600),
+                    ),
+                  ),
+                WinCommandButton(
+                  key: ValueKey('agenda-event-${event.id}'),
+                  style: const Style(padding: EdgeInsets.symmetric(horizontal: 8, vertical: 6)),
+                  onPressed: () => _edit(event: event),
+                  child: Div(
+                    style: .new(
+                      padding: const .only(left: 14, right: 8, top: 5, bottom: 5),
+                      width: '100%',
+                      border: .only(borderLeft: .new(borderWidth: 4, borderColor: _color(event.work))),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          event.title,
+                          style: .new(color: ink, fontSize: 17, fontWeight: .w600),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          [time, if (event.place.isNotEmpty) event.place].join('  ·  '),
+                          style: .new(color: muted, fontSize: 14),
+                        ),
+                        if (event.notes.isNotEmpty)
+                          Text(
+                            event.notes,
+                            style: .new(color: muted, maxLines: 3, textOverflow: .ellipsis),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                Div(
+                  style: .new(bgColor: line),
+                  child: const SizedBox(height: 1),
+                ),
+              ],
+            );
+          },
+        ),
+      ],
     );
   }
 
@@ -660,18 +686,22 @@ class _Schedule extends State<CalendarApp> {
             return Stack(
               fit: StackFit.expand,
               children: [
-                GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTapUp: (e) => _edit(date: day, atHour: (e.localPosition.dy / hour).floor().clamp(0, 23)),
-                  child: ColoredBox(
-                    color: day == chosen ? rail : surface,
+                Div(
+                  event: .new(
+                    behavior: .opaque,
+                    onTapUp: (e) => _edit(date: day, atHour: (e.localPosition.dy / hour).floor().clamp(0, 23)),
+                  ),
+                  child: Div(
+                    style: .new(bgColor: day == chosen ? rail : surface),
                     child: Column(
                       children: [
                         for (int i = 0; i < 24; i++)
-                          Container(
-                            height: hour,
-                            decoration: BoxDecoration(
-                              border: Border(top: BorderSide(color: line)),
+                          Div(
+                            style: .new(
+                              height: hour,
+                              options: WinComponents.nativeLines,
+                              border: .only(borderTop: .new(borderColor: line)),
+                              width: '100%',
                             ),
                           ),
                       ],
@@ -697,9 +727,12 @@ class _Schedule extends State<CalendarApp> {
                       tooltip: e.summary,
                       child: Text(
                         e.title,
-                        overflow: TextOverflow.ellipsis,
-                        maxLines: slots[i].height >= 45 ? 2 : 1,
-                        style: TextStyle(fontSize: 13, color: ink),
+                        style: .new(
+                          fontSize: 13,
+                          color: ink,
+                          textOverflow: .ellipsis,
+                          maxLines: slots[i].height >= 45 ? 2 : 1,
+                        ),
                       ),
                     ),
                   ),
@@ -709,7 +742,10 @@ class _Schedule extends State<CalendarApp> {
                     left: 0,
                     right: 0,
                     child: IgnorePointer(
-                      child: ColoredBox(color: tint, child: const SizedBox(height: 2)),
+                      child: Div(
+                        style: .new(bgColor: tint),
+                        child: const SizedBox(height: 2),
+                      ),
                     ),
                   ),
               ],
@@ -744,36 +780,39 @@ class _Schedule extends State<CalendarApp> {
             ),
           ),
           Expanded(
-            child: SingleChildScrollView(
-              controller: _hours,
-              child: SizedBox(
-                height: 24 * hour,
-                child: Row(
-                  children: [
-                    SizedBox(
-                      width: 54,
-                      child: Column(
-                        children: [
-                          for (int i = 0; i < 24; i++)
-                            SizedBox(
-                              height: hour,
-                              child: Align(
-                                alignment: Alignment.topCenter,
-                                child: _text('${ShellClock.two(i)}:00', 12, color: muted),
+            child: Scroll(
+              initialPixels: 48 * 7,
+              key: _hours,
+              children: [
+                SizedBox(
+                  height: 24 * hour,
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: 54,
+                        child: Column(
+                          children: [
+                            for (int i = 0; i < 24; i++)
+                              SizedBox(
+                                height: hour,
+                                child: Div(
+                                  style: .new(alignment: .topCenter, width: '100%'),
+                                  child: _text('${ShellClock.two(i)}:00', 12, color: muted),
+                                ),
                               ),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                    Expanded(
-                      child: ColoredBox(
-                        color: line,
-                        child: WinUniformGrid(columns: 7, spacing: 1, children: [for (final d in days) column(d)]),
+                      Expanded(
+                        child: Div(
+                          style: .new(bgColor: line),
+                          child: WinUniformGrid(columns: 7, spacing: 1, children: [for (final d in days) column(d)]),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
         ],
@@ -781,7 +820,7 @@ class _Schedule extends State<CalendarApp> {
     },
   );
 
-  final _hours = ScrollController(initialScrollOffset: 48 * 7);
+  final _hours = GlobalKey<ScrollState>();
 
   @override
   Widget build(BuildContext context) {
@@ -791,10 +830,10 @@ class _Schedule extends State<CalendarApp> {
         autofocus: true,
         focusNode: _focus,
         onKeyEvent: _keys,
-        child: DefaultTextStyle.merge(
-          style: TextStyle(color: ink, fontSize: 14, height: 1.35),
-          child: ColoredBox(
-            color: surface,
+        child: Div(
+          style: .new(color: ink, fontSize: 14, lineHeight: 1.35),
+          child: Div(
+            style: .new(bgColor: surface),
             child: LayoutBuilder(
               builder: (context, box) {
                 final wide = box.maxWidth >= 812;
@@ -806,8 +845,8 @@ class _Schedule extends State<CalendarApp> {
                     Widget main() => Column(
                       children: [
                         SizedBox(height: 50, child: _toolbar(wide, short)),
-                        ColoredBox(
-                          color: line,
+                        Div(
+                          style: .new(bgColor: line),
                           child: const SizedBox(height: 1, width: double.infinity),
                         ),
                         Expanded(
@@ -833,9 +872,7 @@ class _Schedule extends State<CalendarApp> {
                                 Expanded(
                                   child: Text(
                                     '${chosen.month}月${chosen.day}日  ·  ${_events(chosen).firstOrNull?.title ?? '没有事件'}',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(fontSize: 13, color: ink),
+                                    style: .new(fontSize: 13, color: ink, maxLines: 1, textOverflow: .ellipsis),
                                   ),
                                 ),
                                 const SizedBox(width: 6),
@@ -856,13 +893,12 @@ class _Schedule extends State<CalendarApp> {
                           ],
                         ),
                         if (!wide && flyout) ...[
-                          GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () => setState(() => flyout = false),
-                            child: const ColoredBox(color: Color(0x40000000)),
+                          Div(
+                            event: .new(behavior: .opaque, onTap: (_) => setState(() => flyout = false)),
+                            child: const Div(style: .new(bgColor: .new(0x40000000))),
                           ),
-                          Align(
-                            alignment: Alignment.centerLeft,
+                          Div(
+                            style: .new(alignment: .centerLeft, width: '100%', height: '100%'),
                             child: SizedBox(width: 268, height: double.infinity, child: _panel()),
                           ),
                         ],

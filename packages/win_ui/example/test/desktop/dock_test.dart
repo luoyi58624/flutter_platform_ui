@@ -1,18 +1,16 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart' show RawImage;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_example/src/apps/registry.dart';
 import 'package:win_example/src/desktop/dock.dart';
 import 'package:win_example/src/desktop/preferences.dart';
 import 'package:win_example/src/desktop/session.dart';
+import 'package:win_example/src/ui.dart' show RawImage;
 import 'package:win_ui/win_ui.dart';
 
 import '../support/desktop.dart';
-import '../support/evidence.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   late DeskHarness d;
   late DesktopSession s;
   late DesktopPreferences p;
@@ -42,6 +40,10 @@ void main() {
       final hide = DockLayout(size, prefs);
       expect(hide.panels, wide.panels);
       expect(hide.work.size, edge.vertical ? const Size(1278, 768) : const Size(1280, 766));
+      final overlay = hide.overlayMedia(const .new(padding: .all(8), viewPadding: .all(12)));
+      final screen = Offset.zero & size;
+      expect(overlay.padding.deflateRect(screen), hide.panels.intersect(screen.deflate(8)));
+      expect(overlay.viewPadding.deflateRect(screen), hide.panels.intersect(screen.deflate(12)));
       final small = DockLayout(const Size(382, 275), prefs);
       expect(small.lanes, 1);
       expect(prefs.taskbarLanes, 3);

@@ -4,13 +4,51 @@ import 'package:example/main.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('首页抽屉卡片静止起滑不闪色，拉伸回缩中连续下拉不命中卡片', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const .new(380, 834);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MainApp());
+    await tester.pumpAndSettle();
+    final drawer = find.byWidgetPredicate((w) => w is Div && w.child == '抽屉');
+    final card = find
+        .ancestor(of: drawer, matching: find.byWidgetPredicate((w) => w is Div && w.event?.onTap != null))
+        .first;
+    final box = tester.renderObject<RenderDiv>(card);
+    final initial = box.committedResolvedStyle.box.bgColor;
+    final point = tester.getCenter(drawer);
+    double stretch() => tester.widget<StretchEffect>(find.byType(StretchEffect)).stretchStrength;
+    for (var i = 0; i < 3; i++) {
+      if (i > 0) {
+        expect(stretch(), isPositive);
+        expect(card.hitTestable(), findsNothing);
+      }
+      final drag = await tester.startGesture(point);
+      await tester.pump(const .new(milliseconds: 32));
+      expect(box.committedResolvedStyle.box.bgColor, initial);
+      await drag.moveBy(const .new(0, 36));
+      await drag.moveBy(const .new(0, 90));
+      await tester.pump();
+      expect(stretch(), isPositive);
+      expect(box.committedResolvedStyle.box.bgColor, initial);
+      await drag.up();
+      await tester.pump();
+      await tester.pump(const .new(milliseconds: 120));
+    }
+    await tester.pumpAndSettle();
+    expect(card.hitTestable(), findsOneWidget);
+    await tester.tap(drawer);
+    await tester.pumpAndSettle();
+    expect(find.byWidgetPredicate((w) => w is Div && w.child == '从右侧打开'), findsOneWidget);
+  });
+
   testWidgets('窄屏抽屉选择城市后更新页面，取消保留上次结果', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(320, 640);
     addTearDown(tester.view.reset);
     Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
     Future<void> tap(String text) async {
-      await tester.ensureVisible(label(text));
+      await Scroll.reveal(tester.element(label(text)));
       await tester.tap(label(text));
       await tester.pumpAndSettle();
     }

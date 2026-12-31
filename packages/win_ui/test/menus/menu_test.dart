@@ -1,6 +1,6 @@
 import 'dart:ui' show SemanticsRole, ImageByteFormat;
 
-import 'package:core_widgets/cores.dart' as core show Div, Icon, Menu, RenderDiv, Text;
+import 'package:core_widgets/cores.dart' as core show Div, DivElement, Icon, Menu, Text;
 import 'package:flutter/gestures.dart' show PointerDeviceKind, kSecondaryMouseButton;
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
@@ -14,16 +14,17 @@ Widget _host(Widget child, {bool win7 = false, bool dark = false, TextDirection 
   debugShowCheckedModeBanner: false,
   pageRouteBuilder: <T>(settings, builder) =>
       PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-  home: Directionality(
+  builder: (_, navigator) => Directionality(
     textDirection: direction,
     child: ThemeModeProvider(
-      data: ThemeModeData(brightness: dark ? .dark : .light),
+      data: .new(brightness: dark ? .dark : .light),
       child: ComponentProvider(
         components: WinComponents(win7: win7),
-        child: Center(child: child),
+        child: navigator!,
       ),
     ),
   ),
+  home: Center(child: child),
 );
 
 Finder _title(String title) => find.byWidgetPredicate((w) => w is core.Text && w.data == title);
@@ -117,7 +118,11 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    Color? icon(String value) => IconTheme.of(t.element(find.byKey(ValueKey(value)))).color;
+    Color icon(String value) {
+      final finder = find.byKey(ValueKey(value));
+      return t.widget<WinIcon>(finder).effectiveColor(t.element(finder));
+    }
+
     expect(icon('favorite'), const Color(0xfff0f0f0));
     expect(icon('remove'), const Color(0xffff5555));
   }, variant: windows);
@@ -168,6 +173,8 @@ void main() {
 
     for (final dark in [true, false]) {
       testWidgets('Win${aero ? 7 : 10} ${dark ? '暗' : '亮'}色：菜单宽度、勾选、行高、三列对齐和禁用语义', (tester) async {
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
         await tester.pumpWidget(
           _host(
             const WinMenu(
@@ -191,11 +198,26 @@ void main() {
         final layout = tester.widget<core.Menu>(menu).style;
         final panel = layout.style!;
         expect(panel.gradient != null, aero);
-        expect(panel.boxShadow, hasLength(aero ? 5 : 1));
+        expect(
+          panel.boxShadow,
+          hasLength(
+            aero
+                ? 5
+                : dark
+                ? 1
+                : 3,
+          ),
+        );
         expect(panel.color, Color(dark ? 0xfff0f0f0 : 0xff000000));
-        expect(panel.bgColor, Color(aero ? (dark ? 0xff4b4b4b : 0xfff7f7f7) : (dark ? 0xff2b2b2b : 0xffeeeeee)));
+        expect(panel.bgColor, Color(aero ? (dark ? 0xff4b4b4b : 0xfff7f7f7) : (dark ? 0xff2b2b2b : 0xfff2f2f2)));
         expect(layout.dividerStyle!.height, aero ? 2 : 1);
-        expect(layout.itemStyle!.onDisabled!.opacity, .45);
+        final disabled = layout.itemStyle!.onDisabled!;
+        if (aero) {
+          expect(disabled.opacity, .45);
+        } else {
+          expect(disabled.color, Color(dark ? 0xffa6a6a6 : 0xff6d6d6d));
+          expect(disabled.opacity, isNull);
+        }
         expect(layout.itemStyle!.onFocus!.gradient != null, aero);
         expect(layout.itemStyle!.onTap, isNotNull);
         expect(tester.getSize(menu).width, greaterThanOrEqualTo(160));
@@ -290,6 +312,53 @@ void main() {
     await tester.pumpAndSettle();
     expect(visible, [true, false, true, false]);
     expect(copied, 1);
+  }, variant: windows);
+
+  testWidgets('关闭的右键菜单不订阅面板主题；空列表拒绝打开，下次按最新主题构建', (t) async {
+    final dark = ValueNotifier(false);
+    addTearDown(dark.dispose);
+    final popup = GlobalKey<PopupState>();
+    var items = const <MenuItem>[];
+    var reads = 0;
+    final opened = <bool>[];
+    await t.pumpWidget(
+      _host(
+        ValueListenableBuilder(
+          valueListenable: dark,
+          builder: (_, value, child) => ThemeModeProvider(
+            data: ThemeModeData(brightness: value ? .dark : .light),
+            child: child!,
+          ),
+          child: WinContextMenu(
+            popupKey: popup,
+            getItems: () {
+              reads++;
+              return items;
+            },
+            onOpenChanged: opened.add,
+            child: _target,
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    final trigger = popup.currentState!.widget;
+    dark.value = true;
+    await t.pumpAndSettle();
+    expect(popup.currentState!.widget, same(trigger));
+    expect(reads, 0);
+
+    await t.tap(anchor, kind: .mouse, buttons: kSecondaryMouseButton);
+    await t.pumpAndSettle();
+    expect(menu, findsNothing);
+    expect(opened, isEmpty);
+    items = const [MenuItem(title: '最新')];
+    await t.tap(anchor, kind: .mouse, buttons: kSecondaryMouseButton);
+    await t.pumpAndSettle();
+    expect(_title('最新'), findsOneWidget);
+    expect(t.widget<core.Menu>(menu).style.style!.bgColor, const Color(0xff2b2b2b));
+    await _key(t, .escape);
+    expect(opened, [true, false]);
   }, variant: windows);
 
   testWidgets('WinContextMenu：右键跟随点击位置，Shift+F10 和菜单键只响应焦点后代', (tester) async {
@@ -471,8 +540,6 @@ void main() {
   }, variant: windows);
 
   testWidgets('保持触发器实例，打开时原位更换 WinComponents 和主题，三类浮层均同步换肤且不关闭', (tester) async {
-    final classic = ValueNotifier(false);
-    addTearDown(classic.dispose);
     const commands = [MenuItem(title: '刷新')];
     for (final host in <Widget>[
       const WinPopupMenu(items: commands, child: _target),
@@ -481,22 +548,7 @@ void main() {
         items: [MenuItem(title: '视图(V)', children: commands)],
       ),
     ]) {
-      classic.value = false;
-      await tester.pumpWidget(
-        _host(
-          ValueListenableBuilder(
-            valueListenable: classic,
-            child: host,
-            builder: (context, enabled, child) => ThemeModeProvider(
-              data: ThemeModeData(brightness: enabled ? .dark : .light),
-              child: ComponentProvider(
-                components: WinComponents(win7: enabled),
-                child: child!,
-              ),
-            ),
-          ),
-        ),
-      );
+      await tester.pumpWidget(_host(host));
       if (host is WinContextMenu) {
         await tester.tap(anchor, kind: PointerDeviceKind.mouse, buttons: kSecondaryMouseButton);
       } else {
@@ -505,7 +557,7 @@ void main() {
       await tester.pumpAndSettle();
       final panel = tester.element(menu);
       expect(tester.widget<core.Menu>(menu).style.style!.gradient, isNull);
-      classic.value = true;
+      await tester.pumpWidget(_host(host, win7: true, dark: true));
       await tester.pumpAndSettle();
       expect(tester.element(menu), same(panel));
       final skin = tester.widget<core.Menu>(menu).style.style!;
@@ -529,8 +581,7 @@ void main() {
       MenuItem(title: '详细信息'),
     ],
   );
-  bool focused(WidgetTester t, String title) =>
-      t.renderObject<core.RenderDiv>(_row(title)).eventFocusNode?.hasPrimaryFocus ?? false;
+  bool focused(WidgetTester t, String title) => t.element<core.DivElement>(_row(title)).focused;
 
   testWidgets('Alt 助记键从三级右键面板接管，不遗留旧命令，退出后返回原编辑器', (t) async {
     final editor = FocusNode();

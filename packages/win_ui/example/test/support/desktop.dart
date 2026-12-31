@@ -1,17 +1,28 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_example/src/desktop/app.dart';
 import 'package:win_example/src/desktop/session.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/host/machine.dart';
+import 'package:win_example/src/ui.dart';
 
 import 'evidence.dart';
 
 /// 在真实桌面、窗口管理器和 Navigator 上运行应用。按键、指针事件经由 Flutter 分发。
 class DeskHarness {
-  DeskHarness(this.t, WindowContent Function(DesktopSession, AppInstance) build, {bool dark = false})
-    : session = DesktopSession(buildContent: build, dark: dark, clock: () => DateTime(2026, 12, 15, 15, 26, 43));
+  DeskHarness(
+    this.t,
+    WindowContent Function(DesktopSession, AppInstance) build, {
+    bool dark = false,
+    MachineSource? machine,
+    bool useHost = false,
+  }) : session = DesktopSession(
+         buildContent: build,
+         dark: dark,
+         machine: machine,
+         useHost: useHost,
+         clock: () => DateTime(2026, 12, 15, 15, 26, 43),
+       );
 
   final WidgetTester t;
   final DesktopSession session;

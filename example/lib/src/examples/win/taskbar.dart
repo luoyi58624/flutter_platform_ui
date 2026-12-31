@@ -91,11 +91,7 @@ class _Taskbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Div(
-    style: const Style(
-      bgColor: Color(0xff101010),
-      fontFamily: 'Segoe UI',
-      fontFamilyFallback: ['Microsoft YaHei UI', 'Microsoft YaHei'],
-    ),
+    style: const .new(bgColor: .new(0xff101010)),
     child: LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
@@ -110,7 +106,7 @@ class _Taskbar extends StatelessWidget {
                 builder: (context, constraints) {
                   final slot = (constraints.maxWidth / tasks.length).clamp(32.0, 50.0);
                   return Scroll(
-                    scrollDirection: Axis.horizontal,
+                    scrollAxis: .horizontal,
                     children: [
                       for (final entry in tasks)
                         _button(
@@ -166,22 +162,20 @@ class _AppPicker extends StatefulWidget {
 }
 
 class _AppPickerState extends State<_AppPicker> {
-  final _query = TextEditingController();
-  final _focus = FocusNode();
+  String _query = '';
 
-  @override
-  void dispose() {
-    _query.dispose();
-    _focus.dispose();
-    super.dispose();
+  /// 列表和回车提交共用同一条规则：精确匹配优先于部分匹配。
+  List<_Entry> _matches(String text) {
+    final query = text.trim().toLowerCase();
+    final matches = widget.entries.where((app) => app.title.toLowerCase().contains(query)).toList();
+    final exact = matches.indexWhere((app) => app.title.toLowerCase() == query);
+    if (exact > 0) matches.insert(0, matches.removeAt(exact));
+    return matches;
   }
 
   @override
   Widget build(BuildContext context) {
-    final query = _query.text.trim().toLowerCase();
-    final matches = widget.entries.where((app) => app.title.toLowerCase().contains(query)).toList();
-    final exact = matches.indexWhere((app) => app.title.toLowerCase() == query);
-    if (exact > 0) matches.insert(0, matches.removeAt(exact));
+    final matches = _matches(_query);
     return Div(
       autofocus: !widget.search,
       style: Style(
@@ -196,7 +190,7 @@ class _AppPickerState extends State<_AppPicker> {
         children: [
           Expanded(
             child: Scroll(
-              children: [
+              children: <Widget>[
                 if (matches.isEmpty)
                   Div(
                     style: const Style(padding: EdgeInsets.all(12)),
@@ -237,16 +231,13 @@ class _AppPickerState extends State<_AppPicker> {
                     children: [
                       const Text('搜索'),
                       Expanded(
-                        child: EditableText(
-                          controller: _query,
-                          focusNode: _focus,
+                        child: Input(
                           autofocus: true,
-                          cursorColor: const Color(0xffffffff),
-                          backgroundCursorColor: const Color(0xff888888),
-                          style: const flutter.TextStyle(fontSize: 14, color: Color(0xffffffff)),
-                          onChanged: (_) => setState(() {}),
-                          onSubmitted: (_) {
-                            if (matches.isNotEmpty) widget.onOpen(matches.first);
+                          style: const .new(width: '100%', fontSize: 14, color: .new(0xffffffff)),
+                          caretStyle: const .new(color: .new(0xffffffff)),
+                          onChanged: (value) => setState(() => _query = value),
+                          onSubmitted: (text) {
+                            if (_matches(text).firstOrNull case final entry?) widget.onOpen(entry);
                           },
                         ),
                       ),

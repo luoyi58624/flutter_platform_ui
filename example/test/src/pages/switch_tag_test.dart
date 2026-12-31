@@ -13,7 +13,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(const MainApp());
     await tester.pumpAndSettle();
-    await tester.ensureVisible(label(name));
+    await Scroll.reveal(tester.element(label(name)));
     await tester.tap(label(name));
     await tester.pumpAndSettle();
   }

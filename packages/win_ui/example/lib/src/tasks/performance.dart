@@ -7,8 +7,8 @@ class const _Performance({required final _TaskState owner}) extends StatefulWidg
 }
 
 class _PerformanceState extends State<_Performance> {
-  final _list = ScrollController();
-  final _body = ScrollController();
+  final _list = GlobalKey<ScrollState>();
+  final _body = GlobalKey<ScrollState>();
   final _focus = FocusNode(debugLabel: '性能设备列表');
   _TaskState get owner => widget.owner;
   TaskMonitor get monitor => owner.monitor;
@@ -21,21 +21,19 @@ class _PerformanceState extends State<_Performance> {
   @override
   void dispose() {
     _focus.dispose();
-    _list.dispose();
-    _body.dispose();
     super.dispose();
   }
 
   void _select(Resource next) {
     owner.update(() => owner.resource = next);
     _focus.requestFocus();
-    if (_body.hasClients) _body.jumpTo(0);
-    if (!_list.hasClients) return;
-    final p = _list.position;
+    _body.currentState?.jumpTo(0);
+    if (_list.currentState == null) return;
+    final p = _list.currentState!;
     final start = next.index * _itemHeight;
     final end = start + _itemHeight;
-    if (start < p.pixels || end > p.pixels + p.viewportDimension) {
-      _list.jumpTo((start < p.pixels ? start : end - p.viewportDimension).clamp(0, p.maxScrollExtent));
+    if (start < p.offset || end > p.offset + p.viewportDimension) {
+      p.jumpTo((start < p.offset ? start : end - p.viewportDimension).clamp(0, p.maxScrollExtent));
     }
   }
 
@@ -128,15 +126,15 @@ class _PerformanceState extends State<_Performance> {
   Widget _text(String text, {double size = 13, Color? color, FontWeight? weight, TextAlign? align}) {
     return Text(
       text,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      textAlign: align,
-      style: TextStyle(
+      style: .new(
         color: color ?? ink,
         fontSize: size,
-        height: 1.25,
+        lineHeight: 1.25,
         fontWeight: weight,
-        fontFeatures: const [FontFeature.tabularFigures()],
+        fontFeatureSettings: const [FontFeature.tabularFigures()],
+        maxLines: 1,
+        textOverflow: .ellipsis,
+        textAlign: align,
       ),
     );
   }
@@ -183,12 +181,16 @@ class _PerformanceState extends State<_Performance> {
     width: width,
     child: WinScrollFrame(
       verticalStep: _itemHeight,
-      child: ListView.builder(
-        controller: _list,
-        itemExtent: _itemHeight,
-        itemCount: Resource.values.length,
-        padding: const EdgeInsets.fromLTRB(6, 9, 9, 8),
-        itemBuilder: (_, i) => _item(Resource.values[i]),
+      child: Scroll(
+        key: _list,
+        children: [
+          VirtualList.builder(
+            padding: const .fromLTRB(6, 9, 9, 8),
+            itemExtent: _itemHeight,
+            itemCount: Resource.values.length,
+            itemBuilder: (_, i) => _item(Resource.values[i]),
+          ),
+        ],
       ),
     ),
   );
@@ -216,7 +218,10 @@ class _PerformanceState extends State<_Performance> {
     children: [
       Expanded(
         child: narrow
-            ? Align(alignment: Alignment.centerLeft, child: _picker())
+            ? Div(
+                style: .new(alignment: .centerLeft, width: '100%'),
+                child: _picker(),
+              )
             : _text(resource.label, size: 28, weight: FontWeight.w300),
       ),
       const SizedBox(width: 14),
@@ -307,20 +312,26 @@ class _PerformanceState extends State<_Performance> {
       children: [
         _text('内存组成', color: muted),
         const SizedBox(height: 3),
-        Container(
-          height: 36,
-          decoration: BoxDecoration(border: Border.all(color: shade)),
+        Div(
+          style: .new(
+            options: WinComponents.nativeLines,
+            height: 36,
+            border: .all(borderColor: shade),
+          ),
           child: Row(
             children: [
               Expanded(
                 flex: math.max(1, (1000 * ratio).round()),
                 child: WinTooltip(
                   message: '使用中: ${_gb(data.memory)}',
-                  child: ColoredBox(color: used, child: const SizedBox.expand()),
+                  child: Div(
+                    style: .new(bgColor: used),
+                    child: const SizedBox.expand(),
+                  ),
                 ),
               ),
-              ColoredBox(
-                color: shade,
+              Div(
+                style: .new(bgColor: shade),
                 child: const SizedBox(width: 1, height: double.infinity),
               ),
               SizedBox(
@@ -334,8 +345,8 @@ class _PerformanceState extends State<_Performance> {
                   child: const SizedBox.expand(),
                 ),
               ),
-              ColoredBox(
-                color: shade,
+              Div(
+                style: .new(bgColor: shade),
                 child: const SizedBox(width: 1, height: double.infinity),
               ),
               Expanded(
@@ -523,24 +534,31 @@ class _PerformanceState extends State<_Performance> {
         _ => ('活动时间', '100%'),
       };
       return WinScrollFrame(
-        child: SingleChildScrollView(
+        child: KeyedSubtree(
           key: ValueKey(resource),
-          controller: _body,
-          padding: EdgeInsets.fromLTRB(inset, narrow ? 7 : 17, inset, 14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: Scroll(
+            key: _body,
+
             children: [
-              _heading(narrow),
-              const SizedBox(height: 6),
-              if (resource != .gpu) _axis(axis.$1, axis.$2),
-              const SizedBox(height: 2),
-              SizedBox(height: chartHeight, child: _graphic()),
-              const SizedBox(height: 1),
-              _axis('60 秒', '0'),
-              if (resource == .memory) _memoryDetail(),
-              if (resource.drive) _diskDetail(),
-              const SizedBox(height: 13),
-              _facts(box.maxWidth - 2 * inset),
+              Padding(
+                padding: .fromLTRB(inset, narrow ? 7 : 17, inset, 14),
+                child: Column(
+                  crossAxisAlignment: .stretch,
+                  children: [
+                    _heading(narrow),
+                    const SizedBox(height: 6),
+                    if (resource != .gpu) _axis(axis.$1, axis.$2),
+                    const SizedBox(height: 2),
+                    SizedBox(height: chartHeight, child: _graphic()),
+                    const SizedBox(height: 1),
+                    _axis('60 秒', '0'),
+                    if (resource == .memory) _memoryDetail(),
+                    if (resource.drive) _diskDetail(),
+                    const SizedBox(height: 13),
+                    _facts(box.maxWidth - 2 * inset),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
@@ -588,8 +606,8 @@ class _PerformanceState extends State<_Performance> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _sidebar(left),
-                ColoredBox(
-                  color: owner.edge,
+                Div(
+                  style: .new(bgColor: owner.edge),
                   child: const SizedBox(width: 1, height: double.infinity),
                 ),
                 Expanded(child: _details(false)),

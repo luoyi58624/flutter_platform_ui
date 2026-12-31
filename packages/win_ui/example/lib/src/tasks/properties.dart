@@ -128,7 +128,10 @@ class _ServicePropertiesState extends State<_ServiceProperties> {
                 ),
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 13),
-                  child: ColoredBox(color: Color(0x55888888), child: SizedBox(height: 1)),
+                  child: Div(
+                    style: .new(bgColor: .new(0x55888888)),
+                    child: SizedBox(height: 1),
+                  ),
                 ),
                 WinPropertyRow('服务状态:', Text(running ? '正在运行' : '已停止', key: const ValueKey('service-status'))),
                 const SizedBox(height: 10),
@@ -212,39 +215,47 @@ class _ChooseColumnsState extends State<_ChooseColumns> {
         children: [
           const Text('选择要在“详细信息”选项卡中显示的列。'),
           const SizedBox(height: 11),
-          Container(
-            height: math.max(130, math.min(311, MediaQuery.sizeOf(context).height * .52)),
-            decoration: BoxDecoration(border: Border.all(color: Color(dark ? 0xff8b8b8b : 0xff828790))),
+          Div(
+            style: .new(
+              height: math.max(130, math.min(311, MediaQuery.sizeOf(context).height * .52)),
+              options: WinComponents.nativeLines,
+              border: .all(borderColor: .new(dark ? 0xff8b8b8b : 0xff828790)),
+            ),
             child: WinScrollFrame(
               verticalStep: 24,
-              child: SingleChildScrollView(
+              child: Scroll(
                 primary: false,
-                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (final field in _Pages._detailsFields)
-                      WinCheckbox(
-                        key: ValueKey('column-${field.name}'),
-                        label: field.label,
-                        value: fields.contains(field),
-                        disabled: field == .name,
-                        onChanged: (value) => setState(() {
-                          if (value) {
-                            fields.add(field);
-                          } else if (field != .name) {
-                            fields.remove(field);
-                          }
-                        }),
-                      ),
-                  ],
-                ),
+
+                children: [
+                  Padding(
+                    padding: const .symmetric(horizontal: 5, vertical: 2),
+                    child: Column(
+                      crossAxisAlignment: .start,
+                      children: [
+                        for (final field in _Pages._detailsFields)
+                          WinCheckbox(
+                            key: ValueKey('column-${field.name}'),
+                            label: field.label,
+                            value: fields.contains(field),
+                            disabled: field == .name,
+                            onChanged: (value) => setState(() {
+                              if (value) {
+                                fields.add(field);
+                              } else if (field != .name) {
+                                fields.remove(field);
+                              }
+                            }),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
           const SizedBox(height: 7),
-          Align(
-            alignment: Alignment.centerRight,
+          Div(
+            style: .new(alignment: .centerRight, width: '100%'),
             child: WinButton(
               key: const ValueKey('columns-reset'),
               onTap: (_) => setState(() {

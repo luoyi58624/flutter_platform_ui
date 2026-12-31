@@ -19,6 +19,7 @@ class _SurfaceState extends State<_Surface> {
   bool _ctrl = false, _shift = false;
   Rect? _marquee;
   FileDrag? _drag;
+  VoidCallback? _unlock;
   bool get details => !model.grouped && model.layout == .details;
 
   void reveal(Entry e) {
@@ -28,6 +29,8 @@ class _SurfaceState extends State<_Surface> {
 
   bool cancel() {
     if (_pointer == null) return false;
+    _unlock?.call();
+    _unlock = null;
     _drag?.cancel();
     _drag = null;
     _pointer = null;
@@ -91,9 +94,13 @@ class _SurfaceState extends State<_Surface> {
     return hits;
   }
 
-  void _move(PointerMoveEvent e) {
+  void _move(PointerEventDetails details) {
+    final e = details.pointerEvent as PointerMoveEvent;
     if (e.pointer != _pointer) return;
-    if (_marquee == null && _drag == null && (e.localPosition - _origin).distanceSquared < 25) return;
+    if (_marquee == null && _drag == null) {
+      if ((e.localPosition - _origin).distanceSquared < 25) return;
+      _unlock = details.lockMouseDrag();
+    }
     final source = _source;
     if (source != null) {
       if (_drag == null) {
@@ -118,6 +125,7 @@ class _SurfaceState extends State<_Surface> {
 
   void _up(PointerUpEvent e) {
     if (e.pointer != _pointer) return;
+    _unlock = null;
     _pointer = null;
     _drag?.release(context, e);
     _drag = null;
@@ -136,14 +144,17 @@ class _SurfaceState extends State<_Surface> {
   @override
   Widget build(BuildContext context) {
     final active = widget.active && !owner.treeFocus.hasFocus;
-    return Listener(
-      onPointerDown: _down,
-      onPointerMove: _move,
-      onPointerUp: _up,
-      onPointerCancel: (e) {
-        if (e.pointer == _pointer) cancel();
-      },
-      onPointerSignal: _zoom,
+    return Div(
+      event: .new(
+        behavior: .deferToChild,
+        onPointerDown: (e) => _down(e.pointerEvent as PointerDownEvent),
+        onPointerMove: _move,
+        onPointerUp: (e) => _up(e.pointerEvent as PointerUpEvent),
+        onPointerCancel: (e) {
+          if (e.pointer == _pointer) cancel();
+        },
+        onPointerSignal: (e) => _zoom(e.pointerEvent as PointerSignalEvent),
+      ),
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -159,10 +170,11 @@ class _SurfaceState extends State<_Surface> {
             Positioned.fromRect(
               rect: rect,
               child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: const Color(0x334893df),
-                    border: Border.all(color: const Color(0xff0078d7)),
+                child: Div(
+                  style: .new(
+                    bgColor: const .new(0x334893df),
+                    options: WinComponents.nativeLines,
+                    border: .all(borderColor: const .new(0xff0078d7)),
                   ),
                 ),
               ),

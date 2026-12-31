@@ -30,11 +30,10 @@ void main() {
   );
 
   testWidgets('横向内容条按需显示命令，滚轮向后滚动、键盘和外部定位共用同一视口', (t) async {
-    final ctrl = ScrollController();
-    addTearDown(ctrl.dispose);
+    final ctrl = GlobalKey<ScrollState>();
     Widget view(double width) => stage(
       WinScrollStrip(
-        controller: ctrl,
+        scrollKey: ctrl,
         label: '桌面',
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -47,22 +46,68 @@ void main() {
     await t.pumpWidget(view(295));
     await t.pumpAndSettle();
     expect(next.hitTestable(), findsOne);
-    expect(ctrl.position.viewportDimension, 247);
+    expect(ctrl.currentState!.viewportDimension, 247);
     await t.sendEventToBinding(
       PointerScrollEvent(position: t.getCenter(find.text('桌面 0')), scrollDelta: const Offset(0, 48)),
     );
     await t.pumpAndSettle();
-    expect(ctrl.offset, 48);
+    expect(ctrl.currentState!.offset, 48);
+    final forward = t.widget<WinCommandButton>(next);
+    ctrl.currentState!.jumpTo(66);
+    await t.pump();
+    expect(t.widget<WinCommandButton>(next), same(forward), reason: '中间滚动不重建翻页命令');
     await t.tap(next);
     await t.pumpAndSettle();
-    expect(ctrl.offset, greaterThan(200));
+    expect(ctrl.currentState!.offset, greaterThan(200));
     expect(find.text('桌面 3').hitTestable(), findsOne);
-    ctrl.jumpTo(0);
+    ctrl.currentState!.jumpTo(ctrl.currentState!.maxScrollExtent);
+    await t.pump();
+    expect(t.widget<WinCommandButton>(next).onPressed, isNull);
+    ctrl.currentState!.jumpTo(0);
     await t.pumpWidget(view(492));
     await t.pumpAndSettle();
     expect(next, findsNothing);
     expect(find.text('桌面 0').hitTestable(), findsOne);
     expect(find.text('桌面 3').hitTestable(), findsOne);
+  });
+
+  testWidgets('条带换成等尺寸视口仍控制新内容，内层 SDK 改宽不触发条带尺寸回调', (t) async {
+    final first = GlobalKey<ScrollState>(), second = GlobalKey<ScrollState>();
+    final width = ValueNotifier(800.0);
+    addTearDown(width.dispose);
+    var calls = 0;
+    Widget strip(GlobalKey<ScrollState> key) => stage(
+      WinScrollStrip(
+        scrollKey: key,
+        onDimensions: () => calls++,
+        child: SizedBox(
+          width: 600,
+          height: 60,
+          child: ValueListenableBuilder(
+            valueListenable: width,
+            builder: (_, value, _) => SingleChildScrollView(
+              scrollDirection: .horizontal,
+              child: SizedBox(width: value),
+            ),
+          ),
+        ),
+      ),
+      width: 250,
+    );
+    await t.pumpWidget(strip(first));
+    await t.pumpAndSettle();
+    expect(calls, isPositive);
+    final count = calls;
+    width.value = 1200;
+    await t.pumpAndSettle();
+    expect(calls, count);
+    await t.pumpWidget(strip(second));
+    await t.pumpAndSettle();
+    expect(first.currentState, isNull);
+    final next = find.byWidgetPredicate((w) => w is WinCommandButton && w.semanticLabel == '向后滚动内容');
+    await t.tap(next);
+    await t.pumpAndSettle();
+    expect(second.currentState!.offset, greaterThan(0));
   });
 
   testWidgets('经典页签宽度按标题变化、下沿对齐，窄屏按键揭示末项并提交一次', (t) async {

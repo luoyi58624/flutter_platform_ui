@@ -52,7 +52,7 @@ packages/core_widgets/lib/
         │   ├── {box,nested,internal}/  # 视口、链式滚动、拖动中继
         │   ├── sliver/                 # List、Grid、Masonry、回收与范围索引
         │   ├── two_axis/               # 对外提供稳定双轴布局能力
-        │   └── refresh/                # Refresher、快照、触发与回弹，默认加载复用 Progress.circle
+        │   └── refresh/                # Refresher 抽象基类、平台指示器、快照、触发与回弹
         ├── popup/                      # 元素与指针锚定、翻转、触发、嵌套关闭及过渡协议
         ├── selection/
         │   ├── core/                   # 会话、参与者、边界、自动滚动、浮层宿主
@@ -175,11 +175,11 @@ flowchart BT
 | Table、Tree、Select、Tag、导航栏 | 布局、排序、展开、选择、关闭和导航 | 排序、展开、选中、清除、返回等插槽；无图标时保留可操作目标与语义 |
 | Loading、Skeleton | 动画时钟、布局和中性绘制 | 颜色、形状、尺寸、速度；不读取 `ThemeType.primary` |
 
-## 3. material2_ui：面向用户的成品层
+## 3. android_ui：面向用户的成品层
 
 ```text
-packages/material2_ui/lib/
-├── material2_ui.dart
+packages/android_ui/lib/
+├── android_ui.dart
 └── src/
     ├── app/
     │   ├── setup.dart                  # 显式安装选区协议，不靠 import 副作用

@@ -14,8 +14,11 @@ class _StartFrameState extends State<_StartFrame> {
   late Offset _origin;
   late double _beginHeight;
   late int _beginColumns;
+  VoidCallback? _unlock;
 
   void _reset() {
+    _unlock?.call();
+    _unlock = null;
     if (_pointer != null) FocusManager.instance.removeEarlyKeyEventHandler(_escape);
     _pointer = _columns = null;
     _height = null;
@@ -33,8 +36,10 @@ class _StartFrameState extends State<_StartFrame> {
     return .handled;
   }
 
-  void _start(PointerDownEvent event) {
+  void _start(PointerEventDetails details) {
+    final event = details.pointerEvent;
     if (event.buttons != kPrimaryButton || _pointer != null) return;
+    _unlock = details.lockMouseDrag();
     _pointer = event.pointer;
     _origin = event.position;
     _beginColumns = layout.columns;
@@ -67,14 +72,18 @@ class _StartFrameState extends State<_StartFrame> {
     if (height != null && height != _beginHeight) prefs.update((p) => p.startHeight = height);
   }
 
-  Widget _handle({required bool horizontal}) => MouseRegion(
-    cursor: horizontal ? SystemMouseCursors.resizeLeftRight : SystemMouseCursors.resizeUpDown,
-    child: Listener(
-      key: ValueKey(horizontal ? 'start-width' : 'start-height'),
-      behavior: HitTestBehavior.opaque,
+  Widget _handle({required bool horizontal}) => Div(
+    key: ValueKey(horizontal ? 'start-width' : 'start-height'),
+    style: .new(
+      width: '100%',
+      height: '100%',
+      cursor: horizontal ? SystemMouseCursors.resizeLeftRight : SystemMouseCursors.resizeUpDown,
+    ),
+    event: .new(
+      behavior: .opaque,
       onPointerDown: _start,
-      onPointerMove: (e) => _move(e, horizontal),
-      onPointerUp: _finish,
+      onPointerMove: (e) => _move(e.pointerEvent as PointerMoveEvent, horizontal),
+      onPointerUp: (e) => _finish(e.pointerEvent),
       onPointerCancel: _finish,
     ),
   );

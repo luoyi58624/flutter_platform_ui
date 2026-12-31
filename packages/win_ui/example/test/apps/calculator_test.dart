@@ -1,12 +1,11 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_example/src/apps/calculator.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../support/desktop.dart';
-import '../support/evidence.dart';
+import '../support/labels.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   late DeskHarness d;
   Future<void> setup(WidgetTester t, {bool narrow = false, bool science = false}) async {
     d = DeskHarness(t, CalculatorApp.open, dark: narrow);
@@ -16,7 +15,7 @@ void main() {
   }
 
   Future<void> key(String value) => d.click(d.key('calc-$value'));
-  String text() => d.t.widget<Text>(d.key('calc-output')).data!;
+  String text() => d.t.widget<Text>(d.key('calc-output')).data as String;
   testWidgets('鼠标输入接续键盘，记忆和历史窗格在缩放时共享，恢复计算不会重复执行', (t) async {
     await setup(t);
     await key('1');
@@ -41,18 +40,18 @@ void main() {
     await key('row-0');
     expect(text(), '60');
     await key('clear-records');
-    expect(find.text('尚无历史记录。'), findsOne);
+    expect(DeskLabels.text('尚无历史记录。'), findsOne);
     await key('memory-tab');
     expect(d.key('calc-row-0'), findsOne);
     await key('clear-records');
-    expect(find.text('内存中没有保存任何内容。'), findsOne);
+    expect(DeskLabels.text('内存中没有保存任何内容。'), findsOne);
   });
 
   testWidgets('科学模式对照七行键盘、二阶函数和嵌套括号，错误后重新输入', (t) async {
     await setup(t, science: true);
     d.window.setBounds(const Rect.fromLTWH(62, 30, 832, 668));
     await d.settle();
-    expect(find.text('科学'), findsOne);
+    expect(DeskLabels.text('科学'), findsOne);
     await d.save('calc-scientific');
     await key('2nd');
     await key('2');
@@ -74,7 +73,7 @@ void main() {
     await key('=');
     expect(text(), '除数不能为零');
     await d.press(.digit1, alt: true);
-    expect(find.text('标准'), findsOne);
+    expect(DeskLabels.text('标准'), findsOne);
     expect(text(), '0');
     await d.press(.digit8);
     expect(text(), '8');

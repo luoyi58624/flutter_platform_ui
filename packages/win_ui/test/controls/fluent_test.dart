@@ -1,13 +1,14 @@
-import 'package:core_widgets/cores.dart' show Div;
+import 'package:core_widgets/cores.dart' show Div, Text;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
-import 'package:flutter/widgets.dart';
+import 'package:flutter/widgets.dart' hide Text;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_ui/win_ui.dart';
 
+import '../support/text.dart';
 import '../support/stage.dart';
 
 void main() {
-  testWidgets('组合按钮中的原生文字和图标跟随强调底色及禁用状态', (t) async {
+  testWidgets('组合按钮中的内核文字和图标跟随强调底色及禁用状态', (t) async {
     const content = Row(mainAxisSize: MainAxisSize.min, children: [WinIcon(.add), Text('新建事件')]);
     Future<Color?> color({bool dark = false, bool disabled = false}) async {
       await t.pumpWidget(
@@ -18,9 +19,9 @@ void main() {
         ),
       );
       await t.pumpAndSettle();
-      final text = DefaultTextStyle.of(t.element(find.text('新建事件'))).style;
-      final icon = IconTheme.of(t.element(find.byType(WinIcon)));
-      expect(icon.color, text.color);
+      final text = Div.of(t.element(find.winText('新建事件'))).textStyle;
+      final icons = find.byType(WinIcon);
+      expect(t.widget<WinIcon>(icons).effectiveColor(t.element(icons)), text.color);
       return text.color;
     }
 
@@ -52,7 +53,7 @@ void main() {
           ],
         ),
         fluent: true,
-        aero: true,
+        components: const .new(win7: true),
       ),
     );
     await t.pumpAndSettle();

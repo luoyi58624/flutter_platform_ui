@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_ui/win_ui.dart';
 
+import '../support/text.dart';
 import '../support/stage.dart';
 
 void main() {
@@ -76,7 +77,7 @@ void main() {
     value.value = DateTime(2020, 8, 26);
     await t.pumpAndSettle();
     expect(find.byType(WinDialog), findsNothing);
-    expect(find.text('2020/08/26'), findsOne);
+    expect(find.winText('2020/08/26'), findsOne);
   });
 
   testWidgets('时间草稿的第一列可以直接键盘操作，跨列和时分秒范围只在确认后提交', (t) async {
@@ -130,7 +131,7 @@ void main() {
           },
         ),
         scale: 2,
-        aero: true,
+        components: const .new(win7: true),
       ),
     );
     await t.pumpAndSettle();

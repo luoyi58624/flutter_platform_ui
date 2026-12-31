@@ -31,14 +31,7 @@ class _Programs {
       size: size,
       child: Div(
         key: ValueKey('app-${entry.name}'),
-        style: const Style(
-          width: '100%',
-          height: '100%',
-          fontSize: 13,
-          fontFamily: 'Segoe UI',
-          fontFamilyFallback: ['Microsoft YaHei UI', 'Microsoft YaHei'],
-          clipBehavior: Clip.hardEdge,
-        ),
+        style: const .new(width: '100%', height: '100%', fontSize: 13, clipBehavior: .hardEdge),
         child: _build(entry),
       ),
     );
@@ -114,7 +107,7 @@ Widget _workspace(List<Widget> tools, Widget body) => Column(
   children: [
     Div(
       style: const Style(height: 44, bgColor: _paper),
-      child: Scroll(scrollDirection: Axis.horizontal, padding: const EdgeInsets.all(6), spacing: 4, children: tools),
+      child: Scroll(scrollAxis: .horizontal, padding: const .all(6), spacing: 4, children: tools),
     ),
     Expanded(child: body),
   ],

@@ -26,55 +26,59 @@ class _SliderPageState extends State<SliderPage> {
   @override
   Widget build(BuildContext context) => ExamplePage(
     title: '滑块',
-    child: Scroll.single(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: .stretch,
-        spacing: 16,
-        children: [
-          ValueListenableBuilder(
-            valueListenable: _position,
-            builder: (_, value, _) => Text('播放进度 · ${value.round()}%'),
-          ),
-          Slider<double>(
-            modelValue: _position,
-            buffer: 70,
-            valueLabelFormat: (v, _) => '${v.round()}%',
-            builder: _appearance,
-          ),
-          const Divider(),
-          const Text('播放速度 · 仅选择刻度'),
-          Slider<double>(
-            value: 1,
-            min: .5,
-            max: 2,
-            marks: const [
-              SliderMark(value: .5, label: '0.5×'),
-              SliderMark(value: 1, label: '1×'),
-              SliderMark(value: 1.5, label: '1.5×'),
-              SliderMark(value: 2, label: '2×'),
+    child: Scroll(
+      children: [
+        Padding(
+          padding: const .all(24),
+          child: Column(
+            crossAxisAlignment: .stretch,
+            spacing: 16,
+            children: [
+              ValueListenableBuilder(
+                valueListenable: _position,
+                builder: (_, value, _) => Text('播放进度 · ${value.round()}%'),
+              ),
+              Slider<double>(
+                modelValue: _position,
+                buffer: 70,
+                valueLabelFormat: (v, _) => '${v.round()}%',
+                builder: _appearance,
+              ),
+              const Divider(),
+              const Text('播放速度 · 仅选择刻度'),
+              Slider<double>(
+                value: 1,
+                min: .5,
+                max: 2,
+                marks: const [
+                  SliderMark(value: .5, label: '0.5×'),
+                  SliderMark(value: 1, label: '1×'),
+                  SliderMark(value: 1.5, label: '1.5×'),
+                  SliderMark(value: 2, label: '2×'),
+                ],
+                valueLabelDisplay: .off,
+                builder: _appearance,
+              ),
+              const Divider(),
+              Text('截取片段 · ${_clip.first.round()}–${_clip.last.round()} 秒'),
+              Slider<List<double>>.range(
+                value: _clip,
+                step: 5,
+                marks: true,
+                commitOnEnd: true,
+                onChanged: (next) => setState(() => _clip = next),
+                valueLabelFormat: (v, _) => '${v.round()}s',
+                builder: _appearance,
+              ),
+              const Text('拖动时预览，松开后更新区间。', style: .new(fontSize: 13, color: .new(0xff64748b))),
+              const Divider(),
+              const Text('音量 · 相对拖动'),
+              Slider<double>(value: 60, relativeDrag: true, step: 1, builder: _appearance),
+              Slider<double>(value: 60, disabled: true, builder: _appearance),
             ],
-            valueLabelDisplay: .off,
-            builder: _appearance,
           ),
-          const Divider(),
-          Text('截取片段 · ${_clip.first.round()}–${_clip.last.round()} 秒'),
-          Slider<List<double>>.range(
-            value: _clip,
-            step: 5,
-            marks: true,
-            commitOnEnd: true,
-            onChanged: (next) => setState(() => _clip = next),
-            valueLabelFormat: (v, _) => '${v.round()}s',
-            builder: _appearance,
-          ),
-          const Text('拖动时预览，松开后更新区间。', style: Style(fontSize: 13, color: Color(0xff64748b))),
-          const Divider(),
-          const Text('音量 · 相对拖动'),
-          Slider<double>(value: 60, relativeDrag: true, step: 1, builder: _appearance),
-          Slider<double>(value: 60, disabled: true, builder: _appearance),
-        ],
-      ),
+        ),
+      ],
     ),
   );
 

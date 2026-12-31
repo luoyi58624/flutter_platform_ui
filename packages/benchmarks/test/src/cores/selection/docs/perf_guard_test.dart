@@ -59,7 +59,7 @@ void main() {
           style: Style(width: 400, height: 600),
           child: DocsSelection(
             child: Scroll(
-              children: [Column(crossAxisAlignment: CrossAxisAlignment.start, children: _paragraphs(1000))],
+              children: [Column(crossAxisAlignment: .start, children: _paragraphs(1000))],
             ),
           ),
         ),
@@ -98,8 +98,7 @@ void main() {
   });
 
   testWidgets('纯滚动不重新拼接选中文本', (tester) async {
-    final scroll = ScrollController();
-    addTearDown(scroll.dispose);
+    final scroll = GlobalKey<ScrollState>();
     final changes = <String?>[];
     await tester.pumpWidget(
       _app(
@@ -108,8 +107,8 @@ void main() {
           child: DocsSelection(
             onSelectionChanged: changes.add,
             child: Scroll(
-              controller: scroll,
-              children: [Column(crossAxisAlignment: CrossAxisAlignment.start, children: _paragraphs(100))],
+              key: scroll,
+              children: [Column(crossAxisAlignment: .start, children: _paragraphs(100))],
             ),
           ),
         ),
@@ -126,7 +125,7 @@ void main() {
     final calls = changes.length;
 
     for (var step = 1; step <= 5; step++) {
-      scroll.jumpTo(step * 40.0);
+      scroll.currentState!.jumpTo(step * 40.0);
       await tester.pump();
     }
     await tester.pumpAndSettle();

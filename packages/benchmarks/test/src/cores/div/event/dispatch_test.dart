@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:core_widgets/cores.dart' show EventEngin;
-import 'package:core_widgets/src/cores/event/engin.dart' show EventInputBinding;
+import 'package:core_widgets/src/cores/div/event/engin.dart' show EventInputBinding;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'workload.dart';

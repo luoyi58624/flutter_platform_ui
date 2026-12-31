@@ -13,22 +13,34 @@ extension _Internet on _Page {
             child: Row(
               children: [
                 WinIcon(.laptop, size: 38, color: color),
-                Expanded(child: Container(height: 1, color: color)),
+                Expanded(
+                  child: Div(
+                    style: .new(height: 1, bgColor: color, width: '100%'),
+                  ),
+                ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   child: WinIcon(prefs.airplane ? .airplane : .wifi, size: 34, color: color),
                 ),
-                Expanded(child: Container(height: 1, color: color)),
+                Expanded(
+                  child: Div(
+                    style: .new(height: 1, bgColor: color, width: '100%'),
+                  ),
+                ),
                 if (!connected) ...[
                   WinIcon(.close, size: 17, color: color),
-                  Expanded(child: Container(height: 1, color: color)),
+                  Expanded(
+                    child: Div(
+                      style: .new(height: 1, bgColor: color, width: '100%'),
+                    ),
+                  ),
                 ],
                 WinIcon(.globe, size: 38, color: color),
               ],
             ),
           ),
-          Text(wlan.name ?? '未连接', style: const TextStyle(fontSize: 16)),
-          if (wlan.profile case final profile?) Text(profile.private ? '专用网络' : '公用网络', style: TextStyle(color: muted)),
+          Text(wlan.name ?? '未连接', style: .new(fontSize: 16)),
+          if (wlan.profile case final profile?) Text(profile.private ? '专用网络' : '公用网络', style: .new(color: muted)),
         ],
       ),
     );
@@ -222,7 +234,7 @@ extension _Internet on _Page {
         if (data.bytes > 0)
           row(
             app.icon(28),
-            group([Text(app.title), Text(FileStore.formatBytes(data.bytes), style: TextStyle(color: muted))]),
+            group([Text(app.title), Text(FileStore.formatBytes(data.bytes), style: .new(color: muted))]),
           ),
       if (total == 0) note('没有可用的使用记录。', weak: true),
       button(

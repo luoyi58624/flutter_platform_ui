@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../files/store.dart';
+import '../host/machine.dart';
 import '../settings/catalog.dart';
 import '../tasks/system.dart';
 import 'agenda.dart';
@@ -35,10 +35,13 @@ enum SessionScreen { desktop, locked, blank, asleep, off }
 
 /// 单个窗口的稳定身份。进程号是会话内的模拟编号，绝不传给宿主进程 API。
 class AppInstance {
-  AppInstance(this.app, this.pid, this.started, {this.file, String? page}) : route = ValueNotifier(page);
+  AppInstance(this.app, this.pid, this.started, {this.file, this.machine, String? page}) : route = ValueNotifier(page);
   final DeskApp app;
   final int pid;
   final DateTime started;
+
+  /// 创建时固定数据源，切换模式不能把已打开的模拟文件窗口变成本机窗口。
+  final MachineSource? machine;
 
   /// 当前正在浏览或编辑的文件，导航和另存为时更新，避免按过期路径复用窗口。
   Entry? file;
@@ -69,6 +72,9 @@ class const WindowContent({
   final WinTitleBarStyle titleBar = const WinTitleBarStyle(),
   final String? title,
   final Widget? icon,
+
+  /// 同一应用的不同窗口可以按内容选择初始尺寸；最小尺寸和工作区约束仍由外壳处理。
+  final Size? initialSize,
   final VoidCallback? onClosed,
 });
 
@@ -76,14 +82,61 @@ typedef SessionAlert = ({String title, String text, DeskApp? source, DateTime ti
 
 /// 桌面外壳只依赖启动协议。业务页面由应用注册表提供，文件和设置在各窗口间共享。
 class DesktopSession {
-  DesktopSession({required this.buildContent, bool win7 = false, bool dark = false, DateTime Function()? clock})
-    : prefs = DesktopPreferences(win7: win7, dark: dark),
-      files = FileStore(clock: clock),
-      now = clock ?? DateTime.now,
-      started = (clock ?? DateTime.now)();
+  DesktopSession({
+    required this.buildContent,
+    bool win7 = false,
+    bool dark = false,
+    DateTime Function()? clock,
+    this.machine,
+    bool useHost = false,
+  }) : _useHost = useHost && machine != null,
+       prefs = DesktopPreferences(win7: win7, dark: dark),
+       files = FileStore(clock: clock),
+       now = clock ?? DateTime.now,
+       started = (clock ?? DateTime.now)();
 
   final WindowContent Function(DesktopSession session, AppInstance app) buildContent;
   final DateTime Function() now;
+
+  /// 未注册宿主的桌面（例如 Web）不提供本机入口。
+  final MachineSource? machine;
+  bool _useHost;
+  bool get useHost => _useHost;
+
+  /// 关闭本机模式只销毁本机数据视图，保留模拟桌面的文件、草稿与窗口。
+  void toggleHost() {
+    if (machine == null) return;
+    dismiss();
+    _useHost = !_useHost;
+    if (_useHost) {
+      launch(.explorer, newWindow: true);
+    } else {
+      for (final instance in instances.where((i) => i.machine != null).toList()) {
+        instance.window.close();
+      }
+    }
+  }
+
+  MachineSource? _source(DeskApp app, Entry? file) {
+    if (!_useHost) return null;
+    if (app == .tasks || app == .explorer && (file == null || file == files.computer)) return machine;
+    return null;
+  }
+
+  /// 开始菜单和任务栏的系统位置跟随当前模式。已有虚拟窗口传入的 Entry
+  /// 仍只交给 openEntry，不允许将同名模拟文件解析成真实文件。
+  void openPlace(HostPlace place) {
+    if (_useHost) {
+      launch(.explorer, page: place.name, newWindow: true);
+      return;
+    }
+    openEntry(switch (place) {
+      .desktop => files.desktop,
+      .documents => files.documents,
+      .pictures => files.pictures,
+      .downloads => files.downloads,
+    });
+  }
 
   /// UI 使用虚拟时区。应用运行时长、文件时间不随调整时区而改变。
   DateTime get localNow => prefs.localTime(now());
@@ -222,7 +275,7 @@ class DesktopSession {
     final items = taskGroup(app).toList();
     final canMinimize = panel.value == .none;
     dismiss();
-    if (items.isEmpty || newWindow) {
+    if (items.isEmpty || newWindow || _source(app, null) != null && items.every((i) => i.machine == null)) {
       launch(app, newWindow: true);
       return;
     }
@@ -477,18 +530,22 @@ class DesktopSession {
     }
     dismiss();
     screen.value = .desktop;
+    final source = _source(app, file);
+    if (source != null) file = null;
     final existing = windows.stack.reversed
         .where((w) => !app.multiple || file != null || w.onCurrentWorkspace)
         .map((window) => window.id)
         .whereType<AppInstance>()
+        .where((instance) => identical(instance.machine, source))
         .where((instance) => instance.app == app && (file == null || file == instance.file || !app.multiple))
+        .where((instance) => app != .controls || instance.route.value == page)
         .firstOrNull;
     if (existing != null && (!newWindow || !app.multiple)) {
       if (page != null || app == .run) existing.route.value = page;
       existing.window.activate();
       return existing.window;
     }
-    final instance = AppInstance(app, allocatePid(), now(), file: file, page: page);
+    final instance = AppInstance(app, allocatePid(), now(), file: file, machine: source, page: page);
     final content = buildContent(this, instance);
     instance._release = content.onClosed;
     if (prefs.keepSearchHistory) {
@@ -501,7 +558,7 @@ class DesktopSession {
     final run = app == .run;
     final size = run && prefs.textScale > 1
         ? Size(app.initialSize.width, app.initialSize.height + 125 * (prefs.textScale - 1))
-        : app.initialSize;
+        : content.initialSize ?? app.initialSize;
     final compact = workArea.width > 0 && workArea.width < 600;
     // 构建客户区时不执行应用逻辑，窗口句柄会在 Flutter 挂载内容前赋值。
     final window = windows.open(

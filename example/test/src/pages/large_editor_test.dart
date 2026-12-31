@@ -14,7 +14,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(MainApp());
     await tester.pumpAndSettle();
-    await tester.ensureVisible(label('大文本编辑器'));
+    await Scroll.reveal(tester.element(label('大文本编辑器')));
     await tester.tap(label('大文本编辑器'));
     await tester.pumpAndSettle();
 

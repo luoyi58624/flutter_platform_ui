@@ -1,18 +1,15 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_example/src/desktop/catalog.dart';
 import 'package:win_example/src/desktop/preferences.dart';
 import 'package:win_example/src/desktop/session.dart';
 import 'package:win_example/src/files/store.dart';
 import 'package:win_example/src/settings/catalog.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
-import '../support/evidence.dart';
+import '../support/labels.dart';
 import 'fixture.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
-
   test('卸载前保护活动窗口和文档，重新安装遇重名不覆盖误放的文件', () {
     final s = DesktopSession(buildContent: (_, _) => const WindowContent(child: SizedBox.shrink()));
     addTearDown(s.dispose);
@@ -48,7 +45,7 @@ void main() {
     await d.click(d.key('filter-apps'));
     await d.type('calc');
     expect(find.byType(WinExpander), findsOne);
-    await d.click(find.text('计算器'));
+    await d.click(DeskLabels.text('计算器'));
     await d.save('settings-app-filter');
     final uninstall = d.command('卸载');
     await d.hit(uninstall);
@@ -64,7 +61,7 @@ void main() {
     expect(s.launch(.calculator), d.settings);
     await d.settle();
     expect(d.model.page, SettingPage.features);
-    await d.hit(find.text('计算器'));
+    await d.hit(DeskLabels.text('计算器'));
     await d.hit(d.command('安装'));
     expect(s.prefs.installed(.calculator), isTrue);
     expect(s.files.available(s.applicationFile(.calculator)!), isTrue);
@@ -98,7 +95,7 @@ void main() {
     await d.type('Alice Chang', enter: true);
     await d.click(d.choice(AccountPicture.letters));
     expect(s.prefs.user, 'Alice Chang');
-    expect(find.text('AC'), findsNWidgets(2));
+    expect(DeskLabels.text('AC'), findsNWidgets(2));
     await d.save('settings-account');
     await d.go(.signin);
     await d.choose('signin-after-sleep', false);
@@ -115,7 +112,7 @@ void main() {
     expect(s.instances.map((e) => e.app).toSet(), s.prefs.startup);
     await d.press(.enter);
     await d.click(d.key('start'));
-    expect(find.text('AC'), findsOne);
+    expect(DeskLabels.text('AC'), findsOne);
   });
 
   testWidgets('应用与帐户的窄窗、双倍文本、长用户名仍能使用，默认应用对话框可取消', (t) async {
@@ -126,7 +123,7 @@ void main() {
     for (final page in SettingPage.values.where((p) => p.group == .software || p.group == .user)) {
       await d.go(page);
       if (page == .features) {
-        await d.hit(find.text('照片'));
+        await d.hit(DeskLabels.text('照片'));
         await d.reveal(d.command('卸载'));
       }
       if (page == .defaults) {

@@ -5,6 +5,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_ui/win_ui.dart';
 
+import '../support/text.dart';
+
 void main() {
   late WinWindowManager manager;
 
@@ -14,7 +16,7 @@ void main() {
   WinWindow open(String id, {Widget? child, bool pinned = false, Offset? position}) => manager.open(
     id: id,
     title: id,
-    child: child ?? Text('body $id'),
+    child: child ?? core.Text('body $id'),
     position: position ?? const Offset(80, 60),
     size: const Size(450, 320),
     alwaysOnTop: pinned,
@@ -22,18 +24,19 @@ void main() {
 
   Finder button(String name) => find.byWidgetPredicate((w) => w is WinCommandButton && w.tooltip == name);
 
-  Widget host({bool aero = false, ValueChanged<WinWindow>? onSnap}) => WidgetsApp(
+  Widget host({bool aero = false, bool snap = true, ValueChanged<WinWindow>? onSnap}) => WidgetsApp(
     color: const Color(0xff0078d4),
     debugShowCheckedModeBanner: false,
     pageRouteBuilder: <T>(settings, builder) =>
         PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-    home: ThemeModeProvider(
-      data: const ThemeModeData(brightness: .light),
+    builder: (_, navigator) => ThemeModeProvider(
+      data: const .new(brightness: .light),
       child: ComponentProvider(
         components: WinComponents(win7: aero),
-        child: WinWindowHost(manager: manager, onSnap: onSnap),
+        child: navigator!,
       ),
     ),
+    home: WinWindowHost(manager: manager, snap: snap, onSnap: onSnap),
   );
 
   testWidgets('窗口预览整块切换、标题实时更新，切换选中项不重建缩略图，关闭按钮遵守拦截', (t) async {
@@ -43,7 +46,7 @@ void main() {
       id: 'draft',
       title: '未命名',
       icon: const WinIcon(.document),
-      child: const Text('草稿'),
+      child: const core.Text('草稿'),
       canClose: () => allow.value,
     );
     w.minimize();
@@ -74,7 +77,7 @@ void main() {
     expect(w.minimized, true);
     w.title = '已改名';
     await t.pumpAndSettle();
-    await t.tap(find.text('已改名'));
+    await t.tap(find.winText('已改名'));
     await t.pumpAndSettle();
     expect(w.active, true);
     await t.pumpWidget(card(width: 65));
@@ -202,9 +205,14 @@ void main() {
       await tester.pumpWidget(host(aero: aero));
       await tester.pumpAndSettle();
       expect(tester.getSize(button('关闭')), const Size(46, 30));
-      await tester.tap(find.text('标题'));
-      await tester.pump(const Duration(milliseconds: 80));
-      await tester.tap(find.text('标题'));
+      final title = tester.getCenter(find.winText('标题'));
+      await tester.tapAt(title, kind: .mouse);
+      await tester.pump(const .new(milliseconds: 80));
+      expect(w.maximized, isFalse);
+      final second = await tester.startGesture(title, kind: .mouse);
+      expect(w.maximized, isTrue);
+      await second.moveBy(const .new(28, 16));
+      await second.up();
       await tester.pumpAndSettle();
       expect(w.maximized, isTrue);
       await tester.tap(button('还原'));
@@ -213,15 +221,34 @@ void main() {
       await tester.tap(button('最小化'));
       await tester.pumpAndSettle();
       expect(w.minimized, isTrue);
-      expect(find.text('body 标题'), findsNothing);
+      expect(find.winText('body 标题'), findsNothing);
       w.activate();
       await tester.pumpAndSettle();
-      expect(find.text('body 标题'), findsOne);
+      expect(find.winText('body 标题'), findsOne);
       await tester.tap(button('关闭'));
       await tester.pumpAndSettle();
       expect(manager.windows, isEmpty);
     });
   }
+
+  testWidgets('客户区双击按下新开窗口，原窗口不抢回激活状态', (t) async {
+    open(
+      '目录',
+      child: WinSelectionItem(onSelect: () {}, onOpen: () => open('文档'), child: const core.Text('项目')),
+    );
+    await t.pumpWidget(host());
+    await t.pumpAndSettle();
+    final point = t.getCenter(find.byType(WinSelectionItem));
+    await t.tapAt(point, kind: .mouse);
+    await t.pump(const .new(milliseconds: 70));
+    expect(manager.active?.id, '目录');
+    final second = await t.startGesture(point, kind: .mouse);
+    expect(manager.active?.id, '文档');
+    await t.pump();
+    await second.up();
+    await t.pumpAndSettle();
+    expect(manager.active?.id, '文档');
+  });
 
   test('切换顺序是最近使用的快照，跨置顶分组与虚拟桌面，最小化不丢历史', () {
     final a = open('A', pinned: true);
@@ -247,6 +274,56 @@ void main() {
     expect(first, [c, b, a]);
     expect(WinWindowMode.normal.areaFor(const Size(643, 452)), isNull);
     expect(WinWindowMode.right.areaFor(const Size(643, 452)), const Rect.fromLTRB(321, 0, 643, 452));
+  });
+
+  test('重复定位不广播，解除最大化或移除排列记录仍各通知一次', () {
+    final window = open('A');
+    var changes = 0;
+    manager.addListener(() => changes++);
+    const rect = Rect.fromLTWH(40, 20, 400, 200);
+    for (var i = 0; i < 20; i++) {
+      window.setBounds(rect);
+    }
+    expect(changes, 1);
+    window.maximize();
+    window.setBounds(rect);
+    expect(window.mode, WinWindowMode.normal);
+    expect(changes, 3);
+
+    const area = Size(800, 600);
+    final desk = manager.currentWorkspace;
+    expect(desk.arrange(.cascade, area), isTrue);
+    final arranged = window.boundsFor(area);
+    window.setBounds(arranged);
+    expect(desk.lastLayout, isNull);
+    window.setBounds(arranged);
+    expect(changes, 5);
+  });
+
+  testWidgets('三窗口改名只更新自身标题栏，平移和松手复用所有窗框命令', (t) async {
+    open('A');
+    final middle = open('B');
+    final front = open('C');
+    await t.pumpWidget(host());
+    await t.pumpAndSettle();
+    // 比较命令 Widget 而非 Element，避免把正常的元素复用误计为跳过构建。
+    Set<WinCommandButton> commands() => t.widgetList<WinCommandButton>(button('关闭')).toSet();
+    final before = commands();
+    expect(before, hasLength(3));
+    middle.title = '已改名';
+    await t.pumpAndSettle();
+    expect(find.winText('已改名'), findsOne);
+    final renamed = commands();
+    expect(renamed.intersection(before), hasLength(2));
+
+    final mouse = await t.startGesture(const .new(250, 76), kind: .mouse);
+    await mouse.moveBy(const .new(40, 25));
+    await t.pump();
+    expect(commands(), renamed);
+    await mouse.up();
+    await t.pumpAndSettle();
+    expect(front.boundsFor(const .new(800, 600)).topLeft, const Offset(120, 85));
+    expect(commands(), renamed);
   });
 
   testWidgets('移动只在释放时提交通知；贴靠再拖回；从右下角缩小到最小尺寸', (tester) async {
@@ -277,6 +354,137 @@ void main() {
     expect(w.boundsFor(area).topLeft, original.topLeft);
     w.arrange(.right);
     expect(arranged, [WinWindowMode.left]);
+  });
+
+  testWidgets('拖动标题栏四边越界仍跟随抓点，离开热区松手保留露出的位置', (t) async {
+    t.view.devicePixelRatio = 1;
+    t.view.physicalSize = const .new(800, 600);
+    addTearDown(t.view.reset);
+    final key = GlobalKey();
+    final w = open('文件', child: SizedBox.expand(key: key));
+    final snaps = <WinWindowMode>[];
+    var updates = 0;
+    manager.addListener(() => updates++);
+    await t.pumpWidget(host(onSnap: (w) => snaps.add(w.mode)));
+    await t.pumpAndSettle();
+    final client = find.byKey(key);
+    final initial = t.getRect(client);
+    final element = t.element(client);
+    const start = Offset(250, 76);
+    final mouse = await t.startGesture(start, kind: .mouse);
+    for (final point in <Offset>[.new(1, 220), .new(799, 152), .new(400, 599), .new(432, 1), .new(90, 546)]) {
+      await mouse.moveTo(point);
+      await t.pump();
+      expect(t.getRect(client), initial.shift(point - start), reason: '抓点 $point');
+      expect(updates, 0);
+    }
+    final before = t.getRect(client);
+    await mouse.up();
+    await t.pumpAndSettle();
+    expect(t.getRect(client), before);
+    expect(t.element(client), same(element));
+    expect(snaps, isEmpty);
+    expect(updates, 1);
+    const area = Size(800, 600);
+    final saved = w.boundsFor(area);
+    expect(saved, const Rect.fromLTWH(-80, 530, 450, 320));
+    expect(w.boundsFor(const .new(390, 250)), const Rect.fromLTWH(0, 0, 390, 250));
+    expect(w.boundsFor(area), saved);
+    w.maximize();
+    w.restore();
+    expect(w.boundsFor(area), saved);
+    expect(manager.currentWorkspace.arrange(.cascade, area), isTrue);
+    expect(manager.currentWorkspace.undoArrangement(), isTrue);
+    expect(w.boundsFor(area), saved);
+    await t.pumpAndSettle();
+    await t.dragFrom(const .new(90, 546), const .new(160, -470), kind: .mouse);
+    await t.pumpAndSettle();
+    expect(t.getRect(client), initial);
+  });
+
+  testWidgets('贴靠必须先触边；沿边轻微回移保留目标，远离后松手不贴靠', (t) async {
+    final w = open('资源');
+    final snaps = <WinWindowMode>[];
+    await t.pumpWidget(host(onSnap: (w) => snaps.add(w.mode)));
+    await t.pumpAndSettle();
+    for (final x in [9, 18]) {
+      w.setBounds(const .fromLTWH(80, 60, 450, 320));
+      await t.pumpAndSettle();
+      final mouse = await t.startGesture(const .new(250, 76), kind: .mouse);
+      await mouse.moveTo(const .new(0, 238));
+      await t.pump();
+      await mouse.moveTo(.new(x.toDouble(), 192));
+      await t.pump();
+      await mouse.up();
+      await t.pumpAndSettle();
+      expect(w.mode, x == 9 ? WinWindowMode.left : WinWindowMode.normal);
+    }
+    // 再往回走，但未真正触边，不能误触发。
+    await t.dragFrom(const .new(18, 192), const .new(-13, 50), kind: .mouse);
+    await t.pumpAndSettle();
+    expect(snaps, [WinWindowMode.left]);
+    expect(w.mode, WinWindowMode.normal);
+  });
+
+  testWidgets('拖离最大化时按标题栏比例还原，指针取消和失活不提交临时位置', (t) async {
+    final key = GlobalKey();
+    final w = open('资源', child: SizedBox.expand(key: key));
+    w.maximize();
+    await t.pumpWidget(host());
+    await t.pumpAndSettle();
+    final body = find.byKey(key);
+    final before = t.getRect(body);
+    final element = t.element(body);
+    final mouse = await t.startGesture(const .new(400, 16), kind: .mouse);
+    await mouse.moveTo(const .new(100, 252));
+    await t.pump();
+    expect(t.getRect(body).center.dx, closeTo(100, .0001));
+    expect(button('最大化'), findsOne);
+    await mouse.moveTo(const .new(0, 146));
+    await t.pump();
+    await mouse.cancel();
+    await t.pumpAndSettle();
+    expect(t.getRect(body), before);
+    expect(t.element(body), same(element));
+    expect(button('还原'), findsOne);
+    final next = await t.startGesture(const .new(400, 16), kind: .mouse);
+    await next.moveTo(const .new(799, 246));
+    await t.pump();
+    manager.deactivate();
+    await t.pumpAndSettle();
+    await next.up();
+    expect(w.mode, WinWindowMode.maximized);
+    expect(t.getRect(body), before);
+    expect(manager.active, isNull);
+  });
+
+  testWidgets('关闭贴靠后仍可越界；拉伸贴边的最小窗口和露出的角不会丢掉标题栏', (t) async {
+    const area = Size(800, 600);
+    final w = open('资源');
+    w.setBounds(const .fromLTWH(80, 60, 280, 140));
+    await t.pumpWidget(host(snap: false));
+    await t.pumpAndSettle();
+    await t.dragFrom(const .new(150, 76), const .new(-80.4, 0), kind: .mouse);
+    await t.pumpAndSettle();
+    expect(w.boundsFor(area).left, closeTo(-.4, .0001));
+    await t.dragFrom(const .new(0, 105), const .new(100, 0), kind: .mouse);
+    await t.pumpAndSettle();
+    expect(w.boundsFor(area).size, w.minimumSize);
+    w.setBounds(const .fromLTWH(80, 60, 450, 320));
+    await t.pumpAndSettle();
+    await t.dragFrom(const .new(150, 76), const .new(650, 460), kind: .mouse);
+    await t.pumpAndSettle();
+    final rect = w.boundsFor(area);
+    expect(rect.right, greaterThan(area.width));
+    expect(rect.bottom, greaterThan(area.height));
+    await t.dragFrom(rect.topLeft, const .new(155, 155), kind: .mouse);
+    await t.pumpAndSettle();
+    final resized = w.boundsFor(area);
+    expect(resized.bottomRight, rect.bottomRight);
+    expect(resized.left, lessThan(area.width));
+    expect(resized.top, greaterThan(rect.top), reason: '允许缩小越界后的窗体，不能把最小尺寸套在露出的部分上');
+    expect(resized.top + w.titleBar.height, lessThanOrEqualTo(area.height));
+    expect(w.mode, WinWindowMode.normal);
   });
 
   testWidgets('窗口的图层只按需生成缩略图，最小化时不会重复挂载客户区', (tester) async {
@@ -346,7 +554,7 @@ void main() {
     await t.pumpWidget(host());
     open(
       '后台',
-      child: Focus(focusNode: back, autofocus: true, child: const Text('B')),
+      child: Focus(focusNode: back, autofocus: true, child: const core.Text('B')),
     );
     final w = open(
       '编辑器',
@@ -422,11 +630,11 @@ void main() {
       position: const Offset(54, 62),
       size: const Size(620, 320),
       caption: const WinDocumentTabs<int>(tabs: [TabItem(value: 1, label: '文档')]),
-      child: const Text('正文'),
+      child: const core.Text('正文'),
     );
     await t.pumpWidget(host());
     await t.pumpAndSettle();
-    expect(find.text(title), findsNothing);
+    expect(find.winText(title), findsNothing);
     expect(find.byType(WinDocumentTabs<int>), findsOne);
     final gesture = await t.startGesture(const Offset(400, 77), kind: PointerDeviceKind.mouse);
     await gesture.moveBy(const Offset(20, 35));
@@ -436,7 +644,7 @@ void main() {
     await t.binding.setSurfaceSize(const Size(180, 350));
     addTearDown(() => t.binding.setSurfaceSize(null));
     await t.pumpAndSettle();
-    expect(find.text(title), findsOne);
+    expect(find.winText(title), findsOne);
     expect(find.byType(WinDocumentTabs<int>), findsNothing);
   });
 
@@ -445,11 +653,11 @@ void main() {
     addTearDown(focus.dispose);
     final a = open(
       'A',
-      child: Focus(focusNode: focus, autofocus: true, child: const Text('表单内容')),
+      child: Focus(focusNode: focus, autofocus: true, child: const core.Text('表单内容')),
     );
     await tester.pumpWidget(host());
     await tester.pumpAndSettle();
-    final element = tester.element(find.text('表单内容'));
+    final element = tester.element(find.winText('表单内容'));
     expect(focus.hasFocus, isTrue);
     final b = open('B', position: const Offset(290, 140));
     await tester.pumpAndSettle();
@@ -467,7 +675,7 @@ void main() {
     expect(b.closed, isTrue);
     a.activate();
     await tester.pumpAndSettle();
-    expect(tester.element(find.text('表单内容')), same(element));
+    expect(tester.element(find.winText('表单内容')), same(element));
     expect(focus.hasFocus, isTrue, reason: '恢复后继续接收客户区的按键');
     await tester.tapAt(const Offset(760, 540));
     await tester.pumpAndSettle();

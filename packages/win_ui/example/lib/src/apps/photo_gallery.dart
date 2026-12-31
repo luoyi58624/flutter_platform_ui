@@ -33,7 +33,7 @@ extension _Gallery on _Photos {
       section = next;
       folder = null;
     });
-    if (scroll.hasClients) scroll.jumpTo(0);
+    scroll.currentState?.jumpTo(0);
     focus.requestFocus();
   }
 
@@ -71,8 +71,8 @@ extension _Gallery on _Photos {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AspectRatio(
-                aspectRatio: 16 / 9,
+              Div(
+                style: .new(aspectRatio: 16 / 9, width: '100%'),
                 child: WallpaperPicture(.ocean, fit: BoxFit.cover),
               ),
               SizedBox(height: 8),
@@ -99,8 +99,8 @@ extension _Gallery on _Photos {
 
   Widget _heading(double width, List<Entry> items) {
     final short = width < 565 || MediaQuery.textScalerOf(context).scale(14) > 20;
-    return ColoredBox(
-      color: chrome,
+    return Div(
+      style: .new(bgColor: chrome),
       child: SizedBox(
         height: 48,
         child: Row(
@@ -126,12 +126,7 @@ extension _Gallery on _Photos {
               if (folder != null) ...[
                 _tool('folder-up', '返回文件夹', .back, () => _select(.folders)),
                 Expanded(
-                  child: Text(
-                    folder!.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 18),
-                  ),
+                  child: Text(folder!.name, style: .new(fontSize: 18, maxLines: 1, textOverflow: .ellipsis)),
                 ),
               ] else if (short) ...[
                 WinMenuButton(
@@ -146,12 +141,7 @@ extension _Gallery on _Photos {
                   child: const WinIcon(.menu, size: 18),
                 ),
                 Expanded(
-                  child: Text(
-                    section.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 17),
-                  ),
+                  child: Text(section.label, style: .new(fontSize: 17, maxLines: 1, textOverflow: .ellipsis)),
                 ),
               ] else ...[
                 for (final tab in _Section.values)
@@ -159,20 +149,20 @@ extension _Gallery on _Photos {
                     key: ValueKey('photo-${tab.name}'),
                     height: 48,
                     onPressed: () => _select(tab),
-                    child: Container(
-                      alignment: Alignment.center,
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      decoration: BoxDecoration(
-                        border: Border(
-                          bottom: BorderSide(
-                            width: 2,
-                            color: section == tab ? s.prefs.accent : const Color(0x00000000),
+                    child: Div(
+                      style: .new(
+                        alignment: .center,
+                        padding: const .symmetric(horizontal: 8),
+                        border: .only(
+                          borderBottom: .new(
+                            borderWidth: 2,
+                            borderColor: section == tab ? s.prefs.accent : const Color(0x00000000),
                           ),
                         ),
                       ),
                       child: Text(
                         tab.label,
-                        style: TextStyle(
+                        style: .new(
                           color: ink,
                           fontSize: 16,
                           fontWeight: section == tab ? FontWeight.w600 : FontWeight.w400,
@@ -242,59 +232,59 @@ extension _Gallery on _Photos {
         Expanded(
           child: items.isEmpty
               ? Center(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(20),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        WinIcon(section == .favorites ? .favorite : .picture, size: 44, color: muted),
-                        const SizedBox(height: 14),
-                        Text(
-                          query.value.isNotEmpty
-                              ? '找不到匹配的照片'
-                              : section == .favorites
-                              ? '将喜欢的照片添加到收藏夹'
-                              : '这里还没有照片',
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: 14),
-                        WinHyperlink(
-                          query.value.isNotEmpty ? '清除搜索' : '打开文件',
-                          onPressed: query.value.isNotEmpty ? () => _search(false) : _open,
-                        ),
-                      ],
-                    ),
-                  ),
-                )
-              : CustomScrollView(
-                  key: PageStorageKey((instance.pid, section, folder?.id, searching)),
-                  controller: scroll,
-                  slivers: [
-                    SliverToBoxAdapter(
-                      child: Padding(
-                        padding: EdgeInsets.fromLTRB(inset, 21, inset, 15),
-                        child: Wrap(
-                          spacing: 14,
-                          crossAxisAlignment: WrapCrossAlignment.center,
+                  child: Scroll(
+                    children: [
+                      Padding(
+                        padding: const .all(20),
+                        child: Column(
+                          mainAxisSize: .min,
                           children: [
-                            Text(label, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w400)),
+                            WinIcon(section == .favorites ? .favorite : .picture, size: 44, color: muted),
+                            const SizedBox(height: 14),
                             Text(
-                              grouping ? '${groups.length} 个文件夹' : '${items.length} 张',
-                              style: TextStyle(fontSize: 14, color: muted),
+                              query.value.isNotEmpty
+                                  ? '找不到匹配的照片'
+                                  : section == .favorites
+                                  ? '将喜欢的照片添加到收藏夹'
+                                  : '这里还没有照片',
+                              style: .new(textAlign: .center),
+                            ),
+                            const SizedBox(height: 14),
+                            WinHyperlink(
+                              query.value.isNotEmpty ? '清除搜索' : '打开文件',
+                              onPressed: query.value.isNotEmpty ? () => _search(false) : _open,
                             ),
                           ],
                         ),
                       ),
-                    ),
-                    SliverPadding(
-                      padding: EdgeInsets.fromLTRB(inset, 0, inset, 18),
-                      sliver: SliverGrid.builder(
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: columns,
-                          mainAxisSpacing: 4,
-                          crossAxisSpacing: 4,
-                          mainAxisExtent: tile * .84 + (grouping ? 65 : 0),
+                    ],
+                  ),
+                )
+              : KeyedSubtree(
+                  key: PageStorageKey((instance.pid, section, folder?.id, searching)),
+                  child: Scroll(
+                    key: scroll,
+                    children: [
+                      Padding(
+                        padding: .fromLTRB(inset, 21, inset, 15),
+                        child: Wrap(
+                          spacing: 14,
+                          crossAxisAlignment: .center,
+                          children: [
+                            Text(label, style: .new(fontSize: 26, fontWeight: .w400)),
+                            Text(
+                              grouping ? '${groups.length} 个文件夹' : '${items.length} 张',
+                              style: .new(fontSize: 14, color: muted),
+                            ),
+                          ],
                         ),
+                      ),
+                      VirtualGrid.builder(
+                        padding: .fromLTRB(inset, 0, inset, 18),
+                        crossAxisCount: columns,
+                        mainAxisSpacing: 4,
+                        crossAxisSpacing: 4,
+                        mainAxisExtent: tile * .84 + (grouping ? 65 : 0),
                         itemCount: grouping ? folders.length : items.length,
                         itemBuilder: (context, i) {
                           if (grouping) {
@@ -303,16 +293,14 @@ extension _Gallery on _Photos {
                             return WinCommandButton(
                               key: ValueKey('album-${dir.id}'),
                               tooltip: dir.path,
-                              style: const Style(padding: EdgeInsets.zero),
+                              style: const .new(padding: .zero),
                               onPressed: () => update(() => folder = dir),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  Expanded(
-                                    child: WallpaperPicture.entry(values.first, fit: BoxFit.cover, cacheWidth: 460),
-                                  ),
+                                  Expanded(child: WallpaperPicture.entry(values.first, fit: BoxFit.cover)),
                                   Padding(
-                                    padding: const EdgeInsets.fromLTRB(5, 4, 5, 5),
+                                    padding: const .fromLTRB(5, 4, 5, 5),
                                     child: MediaQuery.withClampedTextScaling(
                                       maxScaleFactor: 1.3,
                                       child: Column(
@@ -320,14 +308,17 @@ extension _Gallery on _Photos {
                                         children: [
                                           Text(
                                             dir.name,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: TextStyle(color: ink, fontSize: 15, fontWeight: FontWeight.w600),
+                                            style: .new(
+                                              color: ink,
+                                              fontSize: 15,
+                                              fontWeight: .w600,
+                                              maxLines: 1,
+                                              textOverflow: .ellipsis,
+                                            ),
                                           ),
                                           Text(
                                             '${values.length} 张',
-                                            maxLines: 1,
-                                            style: TextStyle(color: muted, fontSize: 13),
+                                            style: .new(color: muted, fontSize: 13, maxLines: 1),
                                           ),
                                         ],
                                       ),
@@ -350,19 +341,15 @@ extension _Gallery on _Photos {
                             child: WinCommandButton(
                               key: ValueKey('picture-${item.id}'),
                               tooltip: '${item.name}\n${item.timeText}',
-                              style: const Style(padding: EdgeInsets.zero),
+                              style: const .new(padding: .zero),
                               onPressed: () => _show(item, list: items),
-                              child: _PhotoTile(
-                                entry: item,
-                                favorite: _star(item),
-                                cacheWidth: (tile * MediaQuery.devicePixelRatioOf(context)).ceil(),
-                              ),
+                              child: _PhotoTile(entry: item, favorite: _star(item)),
                             ),
                           );
                         },
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
         ),
       ],
@@ -371,8 +358,7 @@ extension _Gallery on _Photos {
 }
 
 /// 只让光标所在的缩略图重建。悬停时显出文件名，不在整张图片上铺一层选中色。
-class const _PhotoTile({required final Entry entry, required final bool favorite, required final int cacheWidth})
-    extends StatefulWidget {
+class const _PhotoTile({required final Entry entry, required final bool favorite}) extends StatefulWidget {
   @override
   State<_PhotoTile> createState() => _TileState();
 }
@@ -380,19 +366,21 @@ class const _PhotoTile({required final Entry entry, required final bool favorite
 class _TileState extends State<_PhotoTile> {
   bool hover = false;
   @override
-  Widget build(BuildContext context) => MouseRegion(
-    onEnter: (_) => setState(() => hover = true),
-    onExit: (_) => setState(() => hover = false),
+  Widget build(BuildContext context) => Div(
+    event: .new(
+      onPointerEnter: (_) => setState(() => hover = true),
+      onPointerExit: (_) => setState(() => hover = false),
+    ),
     child: Stack(
       fit: StackFit.expand,
       children: [
-        WallpaperPicture.entry(widget.entry, fit: BoxFit.cover, cacheWidth: widget.cacheWidth),
+        WallpaperPicture.entry(widget.entry, fit: BoxFit.cover),
         if (widget.favorite)
           const Positioned(
             top: 8,
             right: 8,
-            child: DecoratedBox(
-              decoration: BoxDecoration(color: Color(0x8f000000), shape: BoxShape.circle),
+            child: Div(
+              style: .new(bgColor: .new(0x8f000000), borderRadius: BorderRadius.all(.circular(999))),
               child: Padding(
                 padding: EdgeInsets.all(6),
                 child: WinIcon(.favorite, size: 18, color: Color(0xffffffff)),
@@ -404,20 +392,14 @@ class _TileState extends State<_PhotoTile> {
             left: 0,
             right: 0,
             bottom: 0,
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(9, 25, 9, 8),
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0x00000000), Color(0xbc000000)],
-                ),
+            child: Div(
+              style: .new(
+                padding: const EdgeInsets.fromLTRB(9, 25, 9, 8),
+                gradient: const LinearGradient(angle: 180, colors: [Color(0x00000000), Color(0xbc000000)]),
               ),
               child: Text(
                 widget.entry.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Color(0xffffffff), fontSize: 13),
+                style: .new(color: const .new(0xffffffff), fontSize: 13, maxLines: 1, textOverflow: .ellipsis),
               ),
             ),
           ),

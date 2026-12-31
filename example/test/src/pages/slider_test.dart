@@ -12,7 +12,7 @@ void main() {
     Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
     await tester.pumpWidget(const MainApp());
     await tester.pumpAndSettle();
-    await tester.ensureVisible(label('滑块'));
+    await Scroll.reveal(tester.element(label('滑块')));
     await tester.tap(label('滑块'));
     await tester.pumpAndSettle();
     await tester.tap(find.byType(Slider<double>).first);

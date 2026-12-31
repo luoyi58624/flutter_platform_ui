@@ -1,8 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import 'session.dart';
 
@@ -19,7 +18,7 @@ class DesktopWindowPicker extends StatefulWidget {
 
 class DesktopWindowPickerState extends State<DesktopWindowPicker> with WidgetsBindingObserver {
   late DesktopSession session;
-  final _scroll = ScrollController();
+  final _scroll = GlobalKey<ScrollState>();
   _Picker? _kind;
   List<WinWindow> _items = const [];
   int _selected = 0, _columns = 1;
@@ -39,7 +38,6 @@ class DesktopWindowPickerState extends State<DesktopWindowPicker> with WidgetsBi
   @override
   void dispose() {
     _clear();
-    _scroll.dispose();
     super.dispose();
   }
 
@@ -240,12 +238,12 @@ class DesktopWindowPickerState extends State<DesktopWindowPicker> with WidgetsBi
 
   void _reveal(int index, int columns, double stride) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _kind == null || _selected != index || !_scroll.hasClients) return;
-      final pos = _scroll.position;
+      if (!mounted || _kind == null || _selected != index || _scroll.currentState == null) return;
+      final pos = _scroll.currentState!;
       final top = index ~/ columns * stride;
-      final offset = top < pos.pixels ? top : math.max(pos.pixels, top + stride - pos.viewportDimension);
+      final offset = top < pos.offset ? top : math.max(pos.offset, top + stride - pos.viewportDimension);
       final target = offset.clamp(0.0, pos.maxScrollExtent);
-      if (target != pos.pixels) _scroll.jumpTo(target);
+      if (target != pos.offset) pos.jumpTo(target);
     });
   }
 
@@ -267,21 +265,24 @@ class DesktopWindowPickerState extends State<DesktopWindowPicker> with WidgetsBi
     final grid = SizedBox(
       width: (width + gap) * columns - gap,
       height: visible,
-      child: ListView.builder(
+      child: Scroll(
+        key: _scroll,
         primary: false,
-        controller: _scroll,
-        itemCount: rows,
-        padding: EdgeInsets.zero,
-        itemBuilder: (context, row) => Padding(
-          padding: EdgeInsets.only(top: row == 0 ? 0 : gap),
-          child: Row(
-            mainAxisAlignment: .center,
-            spacing: gap,
-            children: [
-              for (var i = row * columns; i < math.min((row + 1) * columns, count); i++) _card(i, width, height),
-            ],
+        children: [
+          VirtualList.builder(
+            itemCount: rows,
+            itemBuilder: (context, row) => Padding(
+              padding: EdgeInsets.only(top: row == 0 ? 0 : gap),
+              child: Row(
+                mainAxisAlignment: .center,
+                spacing: gap,
+                children: [
+                  for (var i = row * columns; i < math.min((row + 1) * columns, count); i++) _card(i, width, height),
+                ],
+              ),
+            ),
           ),
-        ),
+        ],
       ),
     );
     return TapRegion(
@@ -308,7 +309,10 @@ class DesktopWindowPickerState extends State<DesktopWindowPicker> with WidgetsBi
       children: [
         if (rect == null) ...[
           Positioned.fill(
-            child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: _dismiss),
+            child: Div(
+              style: .new(width: '100%', height: '100%'),
+              event: .new(behavior: .opaque, onTap: (_) => _dismiss()),
+            ),
           ),
           Center(child: picker),
         ] else

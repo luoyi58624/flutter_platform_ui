@@ -63,18 +63,16 @@ class _SelectionPageState extends State<SelectionPage> {
                 return Scroll(
                   padding: padding,
                   spacing: 20,
-                  children: [for (final (index, text) in paragraphs.indexed) _paragraph(index, text)],
+                  children: <Widget>[for (final (index, text) in paragraphs.indexed) _paragraph(index, text)],
                 );
               }
-              return Scroll.sliver(
-                slivers: [
-                  SliverPadding(
+              return Scroll(
+                children: [
+                  VirtualList.builder(
                     padding: padding,
-                    sliver: SliverList.builder(
-                      itemCount: paragraphs.length,
-                      spacing: 20,
-                      itemBuilder: (_, index) => _paragraph(index, paragraphs[index]),
-                    ),
+                    itemCount: paragraphs.length,
+                    spacing: 20,
+                    itemBuilder: (_, index) => _paragraph(index, paragraphs[index]),
                   ),
                 ],
               );

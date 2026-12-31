@@ -19,7 +19,7 @@ Future<void> main() async {
 
 /// 依次对同一 isolate 取请求 GC 后、挂载后 GC 前、再次请求 GC 后的类直方图。
 class _Observer {
-  _Observer(this.socket, this.id, this.minCount) : events = StreamIterator(socket);
+  _Observer(this.socket, this.id) : events = StreamIterator(socket);
 
   /// 先握手，随后仅响应父进程的 begin / end / stop。
   static Future<void> serve() async {
@@ -30,8 +30,12 @@ class _Observer {
     if (uri.scheme != 'http' || InternetAddress.tryParse(uri.host)?.isLoopback != true) {
       throw StateError('只支持本机 VM Service');
     }
-    final socket = await WebSocket.connect(uri.resolve('ws').replace(scheme: 'ws').toString());
-    final vm = _Observer(socket, args['id'] as String, args['min'] as int);
+    // 大型类直方图在回环地址传输，不让两端为压缩和解压反复占用 CPU。
+    final socket = await WebSocket.connect(
+      uri.resolve('ws').replace(scheme: 'ws').toString(),
+      compression: .compressionOff,
+    );
+    final vm = _Observer(socket, args['id'] as String);
     try {
       await vm.listen();
       stdout.writeln('ready');
@@ -54,7 +58,6 @@ class _Observer {
 
   final WebSocket socket;
   final String id;
-  final int minCount;
   final StreamIterator<dynamic> events;
   int _seq = 0;
   int _collections = 0, _beforeGC = 0;
@@ -112,7 +115,8 @@ class _Observer {
       for (var i = 0; i < 4; i++) {
         total[i] += delta[i];
       }
-      if (delta[0].abs() >= minCount || delta[2].abs() >= minCount) classes[key] = delta;
+      // 小样本也要能从各类原始行精确加总回来，包括数量不变、字节不同的可变长对象。
+      if (delta.any((v) => v != 0)) classes[key] = delta;
     }
     return {
       'beforeGC': _beforeGC,

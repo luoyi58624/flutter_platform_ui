@@ -1,6 +1,5 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/core.dart' show BenchmarkProbe, TestBox, TestFrame;
@@ -83,20 +82,34 @@ void main() {
       expect(s['forgottenChildrenAllocCount'], 0);
     });
 
-    testWidgets('有背景色的行 × N：只额外建 PaintController', (tester) async {
+    testWidgets('矩形纯色行不分配绘制控制器', (tester) async {
       enlargeViewport(tester);
       final s = await mount(
         tester,
-        rows((_) => const Div(style: Style(width: 100, height: 8, bgColor: Color(0xff112233)))),
+        rows((_) => const Div(style: .new(width: 100, height: 8, bgColor: .new(0xff112233)))),
       );
       report('bgColor 行', s);
 
-      expect(s['paintControllerInstantiateCount'], n, reason: '有绘制 op 每节点恰一个');
+      expect(s['paintControllerInstantiateCount'], 0);
       expect(s['textLayerInstantiateCount'], 0);
       expect(s['intrinsicsCacheInstantiateCount'], 0);
       expect(s['animDriverInstantiateCount'], 0);
       expect(s['focusStateInstantiateCount'], 0);
       expect(s['forgottenChildrenAllocCount'], 0);
+    });
+
+    testWidgets('圆角加底色仍按实际需要分配控制器', (tester) async {
+      enlargeViewport(tester);
+      final s = await mount(
+        tester,
+        rows(
+          (_) => const Div(
+            style: .new(width: 100, height: 8, bgColor: .new(0xff112233), borderRadius: .all(.circular(2))),
+          ),
+        ),
+      );
+      expect(s['paintControllerInstantiateCount'], n);
+      expect(s['eventDispatcherInstantiateCount'], 0);
     });
 
     testWidgets('挂载 / 卸载往返 × 3：计数线性，无跨轮残留', (tester) async {

@@ -21,7 +21,7 @@ Scroll.single(
 Scroll(
   children: cards, spacing: 8,
   scrollbar: const Scrollbar(alwaysVisible: true),
-  refresher: const Refresher(), onRefresh: reload,
+  onRefresh: reload,
 );
 
 Scroll.virtual(
@@ -67,7 +67,7 @@ if (await rows.jumpToIndex(line, alignment: .5)) {
 | `VirtualController` | 每段一份，可用于 builder / separated / recycler；`Future<bool> jumpToIndex(int, {double alignment = 0})`、`cancelJump()`、`notifyItemsInserted/Removed(index, count)`、`invalidate(start, count)`。按段内业务序号而非槽位或全局序号。 |
 | `TwoAxisScroll` | 保留唯一视口的 `viewportBuilder(context, VerticalPort, HorizontalPort)` 形状（两者实际类型均为 `ScrollAxisPort`），支持 `viewportPlacesScrollbars`；`.virtual` 纵向分段、横向平移，共用一次几何提交。 |
 | `PageView` | children / builder 改用分页定长段，`PageDriver(initialPage, viewportFraction, keepPage)`、`page`、`jumpToPage`、`animateToPage`、`nextPage/previousPage`，保留 padEnds、pageSnapping、allowImplicitScrolling、onPageChanged。不是官方 PageController 的子类。 |
-| 刷新、条、通知 | 保留 `RefreshController.show/close`、Refresher、RefreshSnapshot、Scrollbar、NoScrollbar 以及 Components 注入；自有 `ScrollDecoration` 替换 ScrollableDetails，`ScrollObserver` 在最近边界接收来源明确的 start / update / metrics / end，不伪装 ScrollNotification。 |
+| 刷新、条、通知 | 由 `Refresher.show/close` 控制刷新，保留 RefreshSnapshot、Scrollbar、NoScrollbar 以及 Components 注入；自有 `ScrollDecoration` 替换 ScrollableDetails，`ScrollObserver` 在最近边界接收来源明确的 start / update / metrics / end，不伪装 ScrollNotification。 |
 
 **控制权与跨帧规则**
 

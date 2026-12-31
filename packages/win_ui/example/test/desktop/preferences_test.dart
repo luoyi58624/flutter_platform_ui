@@ -1,14 +1,11 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_example/src/desktop/catalog.dart';
 import 'package:win_example/src/desktop/session.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../support/desktop.dart';
-import '../support/evidence.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   WindowContent create(DesktopSession s, AppInstance a) => WindowContent(
     child: Center(
       child: a.app == .notepad ? const SizedBox(width: 200, child: WinInput(autofocus: true)) : Text(a.app.title),

@@ -23,7 +23,7 @@ class _HomePageState extends State<HomePage> {
         menus: contextMenus,
         style: PlatformMenuStyle.resolve(),
         itemStyleBuilder: PlatformMenuStyle.itemStyle,
-        backIcon: ComponentProvider.of(context).icons?.back,
+        backIcon: ComponentProvider.of(context).icons.back,
         child: desktop,
       );
     }

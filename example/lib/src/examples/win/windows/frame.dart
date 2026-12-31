@@ -95,13 +95,7 @@ class _WindowFrameState extends State<_WindowFrame> {
   }
 
   Widget _titleBar() => Div(
-    style: Style(
-      height: 32,
-      fontFamily: 'Segoe UI',
-      fontFamilyFallback: const ['Microsoft YaHei UI', 'Microsoft YaHei'],
-      color: widget.active ? const Color(0xff242424) : const Color(0xff777777),
-      fontSize: 12,
-    ),
+    style: .new(height: 32, color: widget.active ? const .new(0xff242424) : const .new(0xff777777), fontSize: 12),
     child: Row(
       children: [
         Expanded(
@@ -152,7 +146,11 @@ class _WindowFrameState extends State<_WindowFrame> {
     bottom: edge.inset(-edge.y),
     width: edge.x == 0 ? null : _grip,
     height: edge.y == 0 ? null : _grip,
-    child: Div(key: ValueKey('resize-${window.id}-${edge.name}'), event: _gesture(edge)),
+    child: Div(
+      key: ValueKey('resize-${window.id}-${edge.name}'),
+      style: .new(cursor: edge.cursor),
+      event: _gesture(edge),
+    ),
   );
 
   // 使用工作区坐标，始终相对按下时的矩形计算，避免窗口自身移动影响增量。
@@ -161,9 +159,8 @@ class _WindowFrameState extends State<_WindowFrame> {
   Rect? _beforeDrag;
   WinPlacement _original = .floating;
 
-  Event _gesture([_Edge? edge]) => Event(
-    cursor: edge?.cursor,
-    config: const EventConfig(dragStartDistance: 2),
+  Event _gesture([_Edge? edge]) => .new(
+    config: const .new(dragStartDistance: 2),
     onDoubleTap: edge == null ? (_) => window.toggleMaximize() : null,
     onDragDown: (event) => _down = layer.globalToLocal(event.globalPosition),
     onDragStart: (event) {

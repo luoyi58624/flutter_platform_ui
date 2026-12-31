@@ -2,14 +2,14 @@ import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../explorer/app.dart' show ArchiveDialog;
 import '../files/commands.dart';
 import '../files/drag.dart';
 import '../files/store.dart';
 import 'catalog.dart';
+import 'menu.dart';
 import 'preferences.dart';
 import 'session.dart';
 
@@ -27,9 +27,8 @@ class _DesktopGridState extends State<DesktopGrid> {
   late DesktopSession session;
   DesktopPreferences get prefs => session.prefs;
   FileStore get files => session.files;
-  Entry? _hover, _previous, _down, _anchor, _edit, _drop;
-  Duration? _upTime;
-  Offset? _upPosition;
+  Entry? _hover, _down, _anchor, _edit, _drop;
+  ({Entry item, PointerEvent up})? _lastTap;
   int? _pointer;
   Rect? _lasso;
   Offset _origin = Offset.zero, _drag = Offset.zero;
@@ -162,17 +161,34 @@ class _DesktopGridState extends State<DesktopGrid> {
     if (_pointer != null || _edit != null) return;
     session.desktopFocus.requestFocus();
     final target = _hit(e.localPosition);
+    final last = _lastTap;
+    _lastTap = null;
     if (e.buttons == kSecondaryButton) {
       if (target == null || !_selection.contains(target)) _select([?target]);
       return;
     }
     if (e.buttons != kPrimaryButton) return;
+    _extend = HardwareKeyboard.instance.isShiftPressed;
+    _toggle = HardwareKeyboard.instance.isControlPressed;
+    // 第二次按下只负责打开同一图标，不再启动框选、拖放或松手单击。
+    if (target != null &&
+        !_extend &&
+        !_toggle &&
+        !prefs.singleClick &&
+        !prefs.tabletMode &&
+        last != null &&
+        last.item == target &&
+        last.up.kind == e.kind &&
+        e.timeStamp - last.up.timeStamp < const .new(milliseconds: 480) &&
+        (e.position - last.up.position).distanceSquared < 36) {
+      _select([target]);
+      session.openEntry(target);
+      return;
+    }
     _pointer = e.pointer;
     _origin = e.localPosition;
     _down = target;
     _originalSelection = {..._selection};
-    _extend = HardwareKeyboard.instance.isShiftPressed;
-    _toggle = HardwareKeyboard.instance.isControlPressed;
     if (_extend && target != null && _rects.containsKey(_anchor)) {
       _range(target);
     } else if (_toggle && target != null) {
@@ -196,10 +212,12 @@ class _DesktopGridState extends State<DesktopGrid> {
     });
   }
 
-  void _move(PointerMoveEvent e) {
+  void _move(PointerEventDetails details) {
+    final e = details.pointerEvent as PointerMoveEvent;
     if (e.pointer != _pointer) return;
     final delta = e.localPosition - _origin;
     if (!_moving && delta.distanceSquared < 16) return;
+    if (!_moving) details.lockMouseDrag();
     setState(() {
       _moving = true;
       if (_down == null) {
@@ -259,21 +277,10 @@ class _DesktopGridState extends State<DesktopGrid> {
         }
         if (prefs.iconOrder != .manual) prefs.update((p) => p.iconOrder = .manual);
       }
-      _previous = null;
     } else if (item != null && !_toggle && !_extend) {
       _select([item]);
-      launch =
-          prefs.singleClick ||
-          prefs.tabletMode ||
-          item == _previous &&
-              _upTime != null &&
-              e.timeStamp - _upTime! < const Duration(milliseconds: 480) &&
-              (e.position - _upPosition!).distanceSquared < 36;
-      _previous = launch ? null : item;
-      _upTime = e.timeStamp;
-      _upPosition = e.position;
-    } else {
-      _previous = null;
+      launch = prefs.singleClick || prefs.tabletMode;
+      if (!launch) _lastTap = (item: item, up: e);
     }
     setState(() {
       _pointer = null;
@@ -334,7 +341,7 @@ class _DesktopGridState extends State<DesktopGrid> {
         title: '查看(V)',
         children: [
           for (final (size, label) in const [(48.0, '大图标(R)'), (32.0, '中等图标(M)'), (24.0, '小图标(N)')])
-            MenuItem(
+            ShellMenu.choice(
               title: label,
               selected: prefs.iconSize == size,
               onPressed: () => prefs.update((p) => p.iconSize = size),
@@ -367,7 +374,7 @@ class _DesktopGridState extends State<DesktopGrid> {
             (DesktopOrder.type, '项目类型'),
             (DesktopOrder.date, '修改日期'),
           ])
-            MenuItem(
+            ShellMenu.choice(
               title: name,
               selected: prefs.iconOrder == type,
               onPressed: () => prefs.update((p) => p.iconOrder = type),
@@ -380,12 +387,12 @@ class _DesktopGridState extends State<DesktopGrid> {
       const MenuItem.divider(),
       MenuItem(
         title: '显示设置(D)',
-        leading: const WinIcon(.monitor),
+        leading: const ShellIcon('display', size: 16),
         onPressed: () => session.launch(.settings, page: 'display'),
       ),
       MenuItem(
         title: '个性化(R)',
-        leading: const WinIcon(.palette),
+        leading: const ShellIcon('personalize', size: 16),
         onPressed: () => session.launch(.settings, page: 'background'),
       ),
     ];
@@ -395,6 +402,10 @@ class _DesktopGridState extends State<DesktopGrid> {
     final hovered = _hover == item || _drop == item;
     final selected = _selection.contains(item);
     final label = item.kind == .shortcut || !prefs.showExtensions ? item.stem : item.name;
+    // 默认快捷方式在中号网格里把两个词分别居中；重命名和读屏仍使用原始文件名。
+    final caption = item.target == DeskApp.controls.name && label == DeskApp.controls.title
+        ? label.replaceFirst(' ', '\n')
+        : label;
     final fill = selected
         ? hovered
               ? 0x66489fe7
@@ -409,10 +420,11 @@ class _DesktopGridState extends State<DesktopGrid> {
         : 0;
     final body = Padding(
       padding: const EdgeInsets.symmetric(horizontal: 1, vertical: 2),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: Color(fill),
-          border: Border.all(color: Color(line)),
+      child: Div(
+        style: .new(
+          bgColor: .new(fill),
+          options: WinComponents.nativeLines,
+          border: .all(borderColor: .new(line)),
         ),
         child: Column(
           children: [
@@ -424,19 +436,19 @@ class _DesktopGridState extends State<DesktopGrid> {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 1),
                   child: Text(
-                    label,
-                    maxLines: 2,
-                    textAlign: TextAlign.center,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
+                    caption,
+                    style: .new(
                       fontSize: 12,
-                      height: 1.22,
-                      color: const Color(0xffffffff),
-                      decoration: prefs.singleClick && hovered ? TextDecoration.underline : null,
-                      shadows: const [
+                      lineHeight: 1.22,
+                      color: const .new(0xffffffff),
+                      textDecorationLine: prefs.singleClick && hovered ? TextDecoration.underline : null,
+                      textShadow: const [
                         Shadow(color: Color(0xe6000000), offset: Offset(0, 1), blurRadius: 1.6),
                         Shadow(color: Color(0x95000000), blurRadius: 3.5),
                       ],
+                      maxLines: 2,
+                      textAlign: .center,
+                      textOverflow: .ellipsis,
                     ),
                   ),
                 ),
@@ -449,19 +461,21 @@ class _DesktopGridState extends State<DesktopGrid> {
       key: ghost ? null : ValueKey('desktop-${item.id}'),
       rect: rect,
       child: ghost
-          ? IgnorePointer(child: Opacity(opacity: .65, child: body))
+          ? IgnorePointer(
+              child: Div(style: .new(opacity: .65), semantics: const .new(exclude: true), child: body),
+            )
           : FileSite(
               item: item,
               directory: files.desktop,
               onReceived: _select,
               desktop: true,
-              child: Semantics(
-                label: label,
-                button: true,
-                selected: selected,
-                onTap: () => session.openEntry(item),
-                excludeSemantics: true,
-                child: Opacity(opacity: files.isCut(item) || item.hidden ? .55 : 1, child: body),
+              child: Div(
+                semantics: .new(label: label, button: true, selected: selected, onTap: () => session.openEntry(item)),
+                child: Div(
+                  semantics: const .new(exclude: true),
+                  style: .new(opacity: files.isCut(item) || item.hidden ? .55 : 1),
+                  child: body,
+                ),
               ),
             ),
     );
@@ -497,31 +511,36 @@ class _DesktopGridState extends State<DesktopGrid> {
             children: [
               WinContextMenu(
                 popupKey: _menu,
+                style: ShellMenu.fileStyle(context),
                 getItems: _itemsForMenu,
                 child: Focus(
                   focusNode: session.desktopFocus,
                   autofocus: true,
                   onKeyEvent: _keys,
-                  child: MouseRegion(
-                    onHover: (e) {
-                      final item = _hit(e.localPosition);
-                      if (item != _hover) setState(() => _hover = item);
-                    },
-                    onExit: (_) {
-                      if (_hover != null) setState(() => _hover = null);
-                    },
+                  child: Div(
+                    event: .new(
+                      onPointerHover: (e) {
+                        final item = _hit(e.localPosition);
+                        if (item != _hover) setState(() => _hover = item);
+                      },
+                      onPointerExit: (_) {
+                        if (_hover != null) setState(() => _hover = null);
+                      },
+                    ),
                     child: FileSite(
                       directory: files.desktop,
                       desktop: true,
                       onReceived: _select,
-                      child: Listener(
+                      child: Div(
                         key: const ValueKey('desktop-grid'),
-                        behavior: HitTestBehavior.opaque,
-                        onPointerDown: _downAt,
-                        onPointerMove: _move,
-                        onPointerUp: _finish,
-                        onPointerCancel: (e) => _finish(e, cancelled: true),
-                        onPointerSignal: _wheel,
+                        event: .new(
+                          behavior: .opaque,
+                          onPointerDown: (e) => _downAt(e.pointerEvent as PointerDownEvent),
+                          onPointerMove: _move,
+                          onPointerUp: (e) => _finish(e.pointerEvent),
+                          onPointerCancel: (e) => _finish(e, cancelled: true),
+                          onPointerSignal: (e) => _wheel(e.pointerEvent as PointerSignalEvent),
+                        ),
                         child: Stack(
                           fit: StackFit.expand,
                           children: [
@@ -529,10 +548,11 @@ class _DesktopGridState extends State<DesktopGrid> {
                             if (_lasso case final rect? when !rect.isEmpty)
                               Positioned.fromRect(
                                 rect: rect,
-                                child: DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    color: const Color(0x332478d6),
-                                    border: Border.all(color: const Color(0xff2074c5)),
+                                child: Div(
+                                  style: .new(
+                                    bgColor: const .new(0x332478d6),
+                                    options: WinComponents.nativeLines,
+                                    border: .all(borderColor: const .new(0xff2074c5)),
                                   ),
                                 ),
                               ),

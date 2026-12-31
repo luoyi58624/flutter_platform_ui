@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_ui/win_ui.dart';
 
+import '../support/text.dart';
 import '../support/stage.dart';
 
 void main() {
@@ -26,11 +27,23 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    expect(find.text('刘'), findsOne);
-    expect(find.text('AR'), findsOne);
-    expect(find.text('👩‍💻设'), findsOne);
-    expect(find.text('T'), findsNothing);
-    expect(find.byType(ClipOval), findsNWidgets(5));
+    expect(find.winText('刘'), findsOne);
+    expect(find.winText('AR'), findsOne);
+    expect(find.winText('👩‍💻设'), findsOne);
+    expect(find.winText('T'), findsNothing);
+    final portraits = find.byWidgetPredicate(
+      (w) => w is Div && w.semantics?.properties.image == true && w.style?.clipBehavior == .antiAlias,
+    );
+    expect(portraits, findsNWidgets(5));
+    for (final face in t.widgetList<Div>(portraits)) {
+      final style = face.style!;
+      expect(style.width, style.height);
+      expect(style.borderRadius, BorderRadius.circular((style.width! as double) / 2));
+    }
+    for (final label in ['刘同学', 'albert de Rosa', '👩‍💻 设', 'test', '成员']) {
+      expect(find.semantics.byLabel(label), findsOne);
+    }
+    expect(find.semantics.byLabel('AR'), findsNothing);
     expect(t.widget<WinIcon>(find.byType(WinIcon)).symbol, WinSymbol.people);
   });
 

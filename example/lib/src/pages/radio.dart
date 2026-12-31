@@ -1,7 +1,6 @@
 import 'package:core_widgets/base_widgets.dart';
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart';
 
 import 'example_page.dart';
 
@@ -12,22 +11,26 @@ class RadioPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const ExamplePage(
     title: '单选框',
-    child: Scroll.single(
-      padding: EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: .start,
-        spacing: 12,
-        children: [
-          Text('独立使用', style: Style(fontWeight: .w600)),
-          _Choice('记住我的选择'),
-          Divider(),
-          Text('分组单选 · 布局密度', style: Style(fontWeight: .w600)),
-          RadioGroup<String>(
-            value: '标准',
-            child: Wrap(spacing: 20, children: [_Choice('紧凑'), _Choice('标准'), _Choice('宽松')]),
+    child: Scroll(
+      children: [
+        Padding(
+          padding: .all(24),
+          child: Column(
+            crossAxisAlignment: .start,
+            spacing: 12,
+            children: [
+              Text('独立使用', style: .new(fontWeight: .w600)),
+              _Choice('记住我的选择'),
+              Divider(),
+              Text('分组单选 · 布局密度', style: .new(fontWeight: .w600)),
+              RadioGroup<String>(
+                value: '标准',
+                child: Wrap(spacing: 20, children: [_Choice('紧凑'), _Choice('标准'), _Choice('宽松')]),
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     ),
   );
 }
@@ -36,36 +39,12 @@ class RadioPage extends StatelessWidget {
 class const _Choice(final String label) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final group = RadioGroup.maybeOf(context);
+    final group = RadioGroup.maybeOf(context, option: label);
     return Radio(
+      grouped: group != null,
       value: group == null ? null : group.modelValue == label,
-      toggleable: group?.widget.required != true,
       onChanged: group == null ? null : (_) => group.modelValue = label,
-      style: const Style(
-        padding: EdgeInsets.symmetric(vertical: 10),
-        cursor: SystemMouseCursors.click,
-        onFocusVisible: Style(outline: Outline(outlineWidth: 2, outlineColor: Color(0xff2861dd))),
-      ),
-      builder: (context) {
-        final checked = Div.of(context).isSelected;
-        return Row(
-          mainAxisSize: .min,
-          spacing: 8,
-          children: [
-            Div(
-              style: Style(
-                width: 18,
-                height: 18,
-                borderRadius: .circular(9),
-                border: checked
-                    ? .all(borderWidth: 5, borderColor: const Color(0xff2861dd))
-                    : .all(borderWidth: 1.5, borderColor: const Color(0xff919eb3)),
-              ),
-            ),
-            Text(label),
-          ],
-        );
-      },
+      label: label,
     );
   }
 }

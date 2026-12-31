@@ -1,17 +1,15 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart' show Text;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_example/src/desktop/catalog.dart';
 import 'package:win_example/src/explorer/app.dart';
 import 'package:win_example/src/tasks/catalog.dart';
+import 'package:win_example/src/ui.dart' show Text;
 import 'package:win_ui/win_ui.dart';
 
-import '../support/evidence.dart';
 import 'fixture.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   testWidgets('进程页分组、展开窗口、只终止子任务，刷新不丢选区且任务栏同步', (t) async {
     final d = TaskFixture(t);
     await d.setup(running: true);

@@ -1,7 +1,9 @@
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/cores.dart' show Text;
+import 'package:flutter/widgets.dart' hide Text;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_ui/win_ui.dart';
 
+import '../support/text.dart';
 import '../support/stage.dart';
 
 void main() {
@@ -34,7 +36,7 @@ void main() {
     await t.pumpAndSettle();
     expect(field.hasPrimaryFocus, true);
     final bar = find.byType(WinInfoBar);
-    final label = find.textContaining('此设备暂时离线。');
+    final label = find.winText('此设备暂时离线。', contains: true);
     final command = find.byType(WinButton);
     expect(t.getTopRight(label).dx, lessThan(t.getTopLeft(command).dx));
     await t.tap(command);
@@ -61,9 +63,12 @@ void main() {
         ),
       );
       await t.pumpAndSettle();
-      expect(find.bySemanticsLabel(status.label), findsOne);
+      expect(find.semantics.byLabel(status.label), findsOne);
       expect(t.widget<WinIcon>(find.byType(WinIcon)).symbol, status.symbol);
-      expect(t.getTopLeft(find.text('前往设置')).dy, greaterThan(t.getBottomLeft(find.textContaining('请连接到')).dy));
+      expect(
+        t.getTopLeft(find.winText('前往设置')).dy,
+        greaterThan(t.getBottomLeft(find.winText('请连接到', contains: true)).dy),
+      );
       expect(find.byType(WinCommandButton), findsNothing);
       expect(t.takeException(), isNull);
     }

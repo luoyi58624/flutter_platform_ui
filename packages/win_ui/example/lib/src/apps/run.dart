@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../desktop/catalog.dart';
 import '../desktop/session.dart';
@@ -132,14 +131,14 @@ class _RunState extends State<RunApp> {
         }
         return .handled;
       },
-      child: DefaultTextStyle.merge(
-        style: TextStyle(fontSize: 13, height: 1.35, color: prefs.foreground),
-        child: ColoredBox(
-          color: Color(dark ? 0xff292929 : 0xffffffff),
+      child: Div(
+        style: .new(fontSize: 13, lineHeight: 1.35, color: prefs.foreground),
+        child: Div(
+          style: .new(bgColor: .new(dark ? 0xff292929 : 0xffffffff)),
           child: LayoutBuilder(
             builder: (context, box) {
-              final actions = ColoredBox(
-                color: Color(dark ? 0xff202020 : 0xfff0f0f0),
+              final actions = Div(
+                style: .new(bgColor: .new(dark ? 0xff202020 : 0xfff0f0f0)),
                 child: Padding(
                   padding: narrow ? const EdgeInsets.all(8) : const EdgeInsets.fromLTRB(14, 13, 14, 14),
                   child: Row(
@@ -196,20 +195,21 @@ class _RunState extends State<RunApp> {
                     ),
                     if (narrow && box.maxHeight > 66 * scale) ...[
                       const SizedBox(height: 9),
-                      Text(
-                        box.maxHeight < 132 * scale ? '仅在示例桌面内打开' : instruction,
-                        style: const TextStyle(fontSize: 12),
-                      ),
+                      Text(box.maxHeight < 132 * scale ? '仅在示例桌面内打开' : instruction, style: .new(fontSize: 12)),
                     ],
                   ],
                 ),
               );
               if (box.maxHeight < 56 * scale + 22) {
-                return SingleChildScrollView(child: Column(children: [body, actions]));
+                return Scroll(
+                  children: [
+                    Column(children: [body, actions]),
+                  ],
+                );
               }
               return Column(
                 children: [
-                  Expanded(child: SingleChildScrollView(child: body)),
+                  Expanded(child: Scroll(children: [body])),
                   actions,
                 ],
               );

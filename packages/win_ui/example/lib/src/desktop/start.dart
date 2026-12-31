@@ -3,8 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import 'app_drag.dart';
 import 'catalog.dart';
@@ -35,7 +34,7 @@ class _StartMenuState extends State<StartMenu> {
   final _groups = <String, GlobalKey>{};
   final _appKeys = <DeskApp, GlobalKey>{};
   final _power = GlobalKey<PopupState>(), _account = GlobalKey<PopupState>();
-  final _scroll = ScrollController();
+  final _scroll = GlobalKey<ScrollState>();
   final _focus = FocusNode(debugLabel: '开始菜单');
   Timer? _hover;
   bool _expanded = false, _letters = false;
@@ -45,7 +44,6 @@ class _StartMenuState extends State<StartMenu> {
   @override
   void dispose() {
     _hover?.cancel();
-    _scroll.dispose();
     _focus.dispose();
     super.dispose();
   }
@@ -53,7 +51,7 @@ class _StartMenuState extends State<StartMenu> {
   void _reveal(GlobalKey? key) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || key?.currentContext == null) return;
-      Scrollable.ensureVisible(
+      Scroll.reveal(
         key!.currentContext!,
         alignment: 0,
         duration: prefs.animations ? const Duration(milliseconds: 110) : Duration.zero,
@@ -195,7 +193,9 @@ class _StartMenuState extends State<StartMenu> {
             const SizedBox(width: 10),
             app.icon(24),
             const SizedBox(width: 10),
-            Expanded(child: Text(app.title, maxLines: 1, overflow: .ellipsis)),
+            Expanded(
+              child: Text(app.title, style: .new(maxLines: 1, textOverflow: .ellipsis)),
+            ),
           ],
         ),
       ),
@@ -204,26 +204,31 @@ class _StartMenuState extends State<StartMenu> {
 
   Widget _indexView() {
     final letters = ['&', '#', ...List.generate(26, (i) => String.fromCharCode(65 + i))];
-    return GridView.count(
-      crossAxisCount: 5,
-      mainAxisSpacing: 2,
-      crossAxisSpacing: 2,
-      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 16),
+    return Scroll(
       children: [
-        for (final letter in letters)
-          if (_groups.containsKey(letter))
-            ShellButton(
-              label: letter,
-              onPressed: () {
-                setState(() => _letters = false);
-                _reveal(_groups[letter]);
-              },
-              child: Center(child: Text(letter, style: const TextStyle(fontSize: 19))),
-            )
-          else
-            Center(
-              child: Text(letter, style: TextStyle(fontSize: 19, color: prefs.shellInk.withValues(alpha: .32))),
-            ),
+        VirtualGrid(
+          padding: const .symmetric(horizontal: 5, vertical: 16),
+          crossAxisCount: 5,
+          mainAxisSpacing: 2,
+          crossAxisSpacing: 2,
+          aspectRatio: 1,
+          children: [
+            for (final letter in letters)
+              if (_groups.containsKey(letter))
+                ShellButton(
+                  label: letter,
+                  onPressed: () {
+                    setState(() => _letters = false);
+                    _reveal(_groups[letter]);
+                  },
+                  child: Center(child: Text(letter, style: .new(fontSize: 19))),
+                )
+              else
+                Center(
+                  child: Text(letter, style: .new(fontSize: 19, color: prefs.shellInk.withValues(alpha: .32))),
+                ),
+          ],
+        ),
       ],
     );
   }
@@ -249,7 +254,10 @@ class _StartMenuState extends State<StartMenu> {
             onPressed: () => setState(() => _letters = true),
             child: Padding(
               padding: const EdgeInsets.only(left: 12),
-              child: Align(alignment: Alignment.centerLeft, child: Text(group.key)),
+              child: Div(
+                style: .new(alignment: .centerLeft, width: '100%'),
+                child: Text(group.key),
+              ),
             ),
           ),
           for (final app in group.value) _app(app),
@@ -277,30 +285,32 @@ class _StartMenuState extends State<StartMenu> {
           children: [
             Offstage(
               offstage: _letters,
-              child: SingleChildScrollView(
-                controller: _scroll,
-                padding: EdgeInsets.fromLTRB(0, full && box.maxHeight > 460 ? 60 : 8, 5, 14),
-                child: Row(
-                  mainAxisAlignment: .center,
-                  crossAxisAlignment: .start,
-                  spacing: 22,
-                  children: [
-                    for (final column in columns)
-                      SizedBox(
-                        width: width,
-                        child: Column(crossAxisAlignment: .stretch, children: column),
-                      ),
-                  ],
-                ),
+              child: Scroll(
+                key: _scroll,
+
+                children: [
+                  Padding(
+                    padding: .fromLTRB(0, full && box.maxHeight > 460 ? 60 : 8, 5, 14),
+                    child: Row(
+                      mainAxisAlignment: .center,
+                      crossAxisAlignment: .start,
+                      spacing: 22,
+                      children: [
+                        for (final column in columns)
+                          SizedBox(
+                            width: width,
+                            child: Column(crossAxisAlignment: .stretch, children: column),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
             if (_letters)
-              Align(
-                alignment: full ? .center : .topCenter,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 356, maxHeight: 465),
-                  child: _indexView(),
-                ),
+              Div(
+                style: .new(alignment: full ? .center : .topCenter, width: '100%', height: '100%'),
+                child: Div(style: .new(maxWidth: 356, maxHeight: 465), child: _indexView()),
               ),
           ],
         );
@@ -319,7 +329,7 @@ class _StartMenuState extends State<StartMenu> {
           SizedBox.square(dimension: 48, child: Center(child: icon ?? WinIcon(symbol, size: 16))),
           if (box.maxWidth >= 110)
             Expanded(
-              child: Text(label, style: TextStyle(fontWeight: symbol == .menu ? FontWeight.w600 : null)),
+              child: Text(label, style: .new(fontWeight: symbol == .menu ? FontWeight.w600 : null)),
             ),
         ],
       ),
@@ -372,25 +382,27 @@ class _StartMenuState extends State<StartMenu> {
       ],
       child: _railButton(.power, '电源', () => _power.currentState?.toggle(), key: 'power'),
     );
-    return MouseRegion(
-      onEnter: (_) {
-        _hover?.cancel();
-        _hover = Timer(const Duration(milliseconds: 650), () {
-          if (mounted) setState(() => _expanded = true);
-        });
-      },
-      onExit: (_) {
-        _hover?.cancel();
-        if (_expanded) setState(() => _expanded = false);
-      },
-      child: AnimatedContainer(
-        duration: prefs.animations ? const Duration(milliseconds: 110) : Duration.zero,
-        width: _expanded ? 252 : 48,
-        decoration: BoxDecoration(
-          color: _expanded ? fill : const Color(0x00000000),
+    return Div(
+      event: .new(
+        onPointerEnter: (_) {
+          _hover?.cancel();
+          _hover = Timer(const Duration(milliseconds: 650), () {
+            if (mounted) setState(() => _expanded = true);
+          });
+        },
+        onPointerExit: (_) {
+          _hover?.cancel();
+          if (_expanded) setState(() => _expanded = false);
+        },
+      ),
+      child: Div(
+        style: .new(
+          width: _expanded ? 252 : 48,
+          bgColor: _expanded ? fill : const Color(0x00000000),
           boxShadow: _expanded
               ? const [BoxShadow(color: Color(0x55000000), blurRadius: 12, offset: Offset(3, 0))]
               : null,
+          transition: [.field(.width, prefs.animations ? const Duration(milliseconds: 110) : Duration.zero)],
         ),
         child: LayoutBuilder(
           builder: (context, box) {
@@ -415,8 +427,8 @@ class _StartMenuState extends State<StartMenu> {
                 const Spacer(),
                 if (box.maxHeight >= 250) user,
                 if (!short) ...[
-                  _railButton(.document, '文档', () => session.openEntry(session.files.documents), key: 'documents'),
-                  _railButton(.picture, '图片', () => session.openEntry(session.files.pictures), key: 'pictures'),
+                  _railButton(.document, '文档', () => session.openPlace(.documents), key: 'documents'),
+                  _railButton(.picture, '图片', () => session.openPlace(.pictures), key: 'pictures'),
                 ],
                 if (box.maxHeight >= 155)
                   _railButton(.settings, '设置', () => session.launch(.settings), key: 'settings'),

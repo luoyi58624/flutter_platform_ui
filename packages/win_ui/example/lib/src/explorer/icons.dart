@@ -8,14 +8,14 @@ class const _FileImage({required final Entry item, required final double size}) 
       return SizedBox.square(
         dimension: size,
         child: Center(
-          child: Container(
-            padding: const EdgeInsets.all(2),
-            decoration: BoxDecoration(
-              color: const Color(0xffffffff),
-              border: Border.all(color: const Color(0xffb3b3b3)),
+          child: Div(
+            style: .new(
+              padding: const .all(2),
+              bgColor: const .new(0xffffffff),
+              border: .all(borderColor: const .new(0xffb3b3b3)),
               boxShadow: const [BoxShadow(color: Color(0x22000000), blurRadius: 3, offset: Offset(1, 1))],
             ),
-            child: WallpaperPicture.entry(item, cacheWidth: (MediaQuery.devicePixelRatioOf(context) * size).ceil()),
+            child: WallpaperPicture.entry(item),
           ),
         ),
       );
@@ -36,7 +36,7 @@ typedef _GridGroup = ({List<Entry> items, int columns, double top, double height
 class _IconsState extends State<_Icons> {
   _ExplorerState get owner => widget.owner;
   ExplorerModel get model => owner.model;
-  final _scroll = ScrollController();
+  final _scroll = GlobalKey<ScrollState>();
   final _groups = <_GridGroup>[];
   late int _location;
 
@@ -52,40 +52,34 @@ class _IconsState extends State<_Icons> {
     if (model.routeRevision != _location) {
       _location = model.routeRevision;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || !_scroll.hasClients) return;
-        _scroll.jumpTo(0);
+        if (!mounted || _scroll.currentState == null) return;
+        _scroll.currentState!.jumpTo(0);
         if (model.current case final e?) reveal(e);
       });
     }
   }
 
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
-  }
-
   void reveal(Entry e) {
-    if (!_scroll.hasClients) return;
+    if (_scroll.currentState == null) return;
     for (final g in _groups) {
       final index = g.items.indexOf(e);
       if (index < 0) continue;
       final y = g.top + index ~/ g.columns * g.height;
-      final pos = _scroll.position;
+      final pos = _scroll.currentState!;
       final bottom = y + g.height - pos.viewportDimension;
-      final desired = y < pos.pixels
+      final desired = y < pos.offset
           ? y
-          : bottom > pos.pixels
+          : bottom > pos.offset
           ? bottom
-          : pos.pixels;
-      if (desired != pos.pixels) _scroll.jumpTo(desired.clamp(0, pos.maxScrollExtent));
+          : pos.offset;
+      if (desired != pos.offset) pos.jumpTo(desired.clamp(0, pos.maxScrollExtent));
       return;
     }
   }
 
   KeyEventResult _key(FocusNode focus, KeyEvent event) {
     if (!mounted ||
-        !_scroll.hasClients ||
+        _scroll.currentState == null ||
         event is KeyUpEvent ||
         !focus.hasPrimaryFocus ||
         HardwareKeyboard.instance.isAltPressed ||
@@ -98,7 +92,7 @@ class _IconsState extends State<_Icons> {
     final current = model.current;
     final pos = current == null ? -1 : items.indexOf(current);
     final group = _groups.where((g) => g.items.contains(current)).firstOrNull ?? _groups.first;
-    final page = math.max(1, (_scroll.position.viewportDimension / group.height).floor() - 1) * group.columns;
+    final page = math.max(1, (_scroll.currentState!.viewportDimension / group.height).floor() - 1) * group.columns;
     final next = switch (event.logicalKey) {
       LogicalKeyboardKey.arrowLeft => pos - 1,
       LogicalKeyboardKey.arrowRight => pos + 1,
@@ -137,19 +131,17 @@ class _IconsState extends State<_Icons> {
               const SizedBox(width: 3),
               WinIcon(collapsed ? .right : .down, size: 12, color: owner.muted),
               const SizedBox(width: 4),
-              ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: math.max(0, constraints.maxWidth - 44)),
+              Div(
+                style: .new(maxWidth: math.max(0, constraints.maxWidth - 44)),
                 child: Text(
                   '$text ($count)',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: color, fontSize: 16, height: 1.25),
+                  style: .new(color: color, fontSize: 16, lineHeight: 1.25, maxLines: 1, textOverflow: .ellipsis),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: ColoredBox(
-                  color: owner.edge,
+                child: Div(
+                  style: .new(bgColor: owner.edge),
                   child: const SizedBox(height: 1, width: double.infinity),
                 ),
               ),
@@ -165,23 +157,21 @@ class _IconsState extends State<_Icons> {
     if (owner.editing == e) return FileNameEditor(key: ObjectKey(e), entry: e, onEnd: owner.endRename);
     return Text(
       model.display(e),
-      maxLines: center ? 2 : 1,
-      overflow: TextOverflow.ellipsis,
-      textAlign: center ? TextAlign.center : TextAlign.left,
-      style: TextStyle(
+      style: .new(
         fontSize: 13,
         color: owner.ink,
-        height: 1.3,
-        decoration: owner.prefs.singleClick ? TextDecoration.underline : null,
+        lineHeight: 1.3,
+        textDecorationLine: owner.prefs.singleClick ? TextDecoration.underline : null,
+        maxLines: center ? 2 : 1,
+        textOverflow: .ellipsis,
+        textAlign: center ? TextAlign.center : TextAlign.left,
       ),
     );
   }
 
   Widget _info(String label) => Text(
     label,
-    maxLines: 1,
-    overflow: TextOverflow.ellipsis,
-    style: TextStyle(color: owner.muted, fontSize: 13, height: 1.3),
+    style: .new(color: owner.muted, fontSize: 13, lineHeight: 1.3, maxLines: 1, textOverflow: .ellipsis),
   );
 
   Widget _drive(Entry e) {
@@ -211,8 +201,8 @@ class _IconsState extends State<_Icons> {
     final layout = model.layout;
     final vertical = !model.grouped && layout.index <= ExplorerLayout.medium.index;
     final size = recent ? 16.0 : layout.iconSize;
-    final icon = Opacity(
-      opacity: model.files.isCut(e) || e.hidden ? .55 : 1,
+    final icon = Div(
+      style: .new(opacity: model.files.isCut(e) || e.hidden ? .55 : 1),
       child: _FileImage(item: e, size: size),
     );
     Widget child;
@@ -280,42 +270,40 @@ class _IconsState extends State<_Icons> {
       );
     }
     final selected = model.contains(e);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 1, horizontal: 2),
-      child: FileSite(
-        item: e,
-        directory: model.folder,
-        onReceived: owner.select,
-        child: WinSelectionItem(
-          key: ValueKey('file-${e.id}'),
-          selected: selected,
-          current: model.current == e,
-          active: widget.active,
-          semanticLabel: owner.editing == e ? null : e.name,
-          onSelect: () => owner.point(e),
-          onOpen: owner.single
-              ? null
-              : () {
-                  if (owner.editing == null) owner.open(e);
-                },
-          onContextMenu: (offset) => owner.contextMenu(e, offset),
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: recent ? 7 : 5),
-            child: owner.checks
-                ? Row(
-                    children: [
-                      SizedBox.square(
-                        dimension: 18,
-                        child: Center(
-                          child: WinCheckbox(value: selected, onChanged: (_) => owner.point(e, toggle: true)),
-                        ),
+    // 命中、拖放与高亮共用完整网格槽，留白只放到整组外侧和内容内侧。
+    return FileSite(
+      item: e,
+      directory: model.folder,
+      onReceived: owner.select,
+      child: WinSelectionItem(
+        key: ValueKey('file-${e.id}'),
+        selected: selected,
+        current: model.current == e,
+        active: widget.active,
+        semanticLabel: owner.editing == e ? null : e.name,
+        onSelect: () => owner.point(e),
+        onOpen: owner.single
+            ? null
+            : () {
+                if (owner.editing == null) owner.open(e);
+              },
+        onContextMenu: (offset) => owner.contextMenu(e, offset),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: recent ? 7 : 5),
+          child: owner.checks
+              ? Row(
+                  children: [
+                    SizedBox.square(
+                      dimension: 18,
+                      child: Center(
+                        child: WinCheckbox(value: selected, onChanged: (_) => owner.point(e, toggle: true)),
                       ),
-                      const SizedBox(width: 3),
-                      Expanded(child: child),
-                    ],
-                  )
-                : child,
-          ),
+                    ),
+                    const SizedBox(width: 3),
+                    Expanded(child: child),
+                  ],
+                )
+              : child,
         ),
       ),
     );
@@ -331,19 +319,17 @@ class _IconsState extends State<_Icons> {
       child: WinScrollFrame(
         child: LayoutBuilder(
           builder: (context, box) {
-            final width = math.max(1.0, box.maxWidth - 30);
+            const insets = EdgeInsets.fromLTRB(19, 0, 15, 6);
+            final width = math.max(1.0, box.maxWidth - insets.horizontal);
             final layout = model.layout;
-            final slivers = <Widget>[];
+            final segments = <Widget>[];
             _groups.clear();
             var top = 0.0;
             void group(String? label, List<Entry> items, {bool recent = false}) {
               if (label != null) {
                 final height = math.max(36.0, scaler.scale(16) * 1.3 + 10);
-                slivers.add(
-                  SliverPadding(
-                    padding: const EdgeInsets.only(left: 8, right: 12),
-                    sliver: SliverToBoxAdapter(child: _header(label, items.length, height)),
-                  ),
+                segments.add(
+                  Padding(padding: const .only(left: 8, right: 12), child: _header(label, items.length, height)),
                 );
                 top += height;
                 if (owner._collapsed.contains(label)) return;
@@ -372,15 +358,14 @@ class _IconsState extends State<_Icons> {
                     };
               _groups.add((items: items, columns: count, top: top, height: h));
               final rows = (items.length / count).ceil();
-              top += rows * h + 6;
-              slivers.add(
-                SliverPadding(
-                  padding: EdgeInsets.fromLTRB(17, 0, 13 + width - available, 6),
-                  sliver: SliverGrid.builder(
-                    itemCount: items.length,
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: count, mainAxisExtent: h),
-                    itemBuilder: (context, i) => _tile(items[i], recent: recent),
-                  ),
+              top += rows * h + insets.vertical;
+              segments.add(
+                VirtualGrid.builder(
+                  padding: insets.copyWith(right: insets.right + width - available),
+                  itemCount: items.length,
+                  crossAxisCount: count,
+                  mainAxisExtent: h,
+                  itemBuilder: (context, i) => _tile(items[i], recent: recent),
                 ),
               );
             }
@@ -395,16 +380,14 @@ class _IconsState extends State<_Icons> {
               group(null, model.rows);
             }
             if (model.rows.isEmpty) {
-              slivers.add(
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.all(18),
-                    child: Center(child: _info(model.searching ? '没有与搜索条件匹配的项。' : '此文件夹为空。')),
-                  ),
+              segments.add(
+                Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: Center(child: _info(model.searching ? '没有与搜索条件匹配的项。' : '此文件夹为空。')),
                 ),
               );
             }
-            return CustomScrollView(controller: _scroll, slivers: slivers);
+            return Scroll(key: _scroll, children: segments);
           },
         ),
       ),

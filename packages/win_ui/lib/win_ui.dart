@@ -1,9 +1,18 @@
-/// Windows controls. Install WinComponents at the root of a window or a subtree.
+/// Windows controls. Install WinComponents with ComponentProvider above the app navigator.
 library;
 
 export 'package:core_widgets/cores.dart'
     show
         ComponentProvider,
+        Scroll,
+        ScrollState,
+        VirtualPaintOrder,
+        ScrollPhysics,
+        ClampScrollPhysics,
+        BounceScrollPhysics,
+        VirtualList,
+        VirtualGrid,
+        VirtualMasonry,
         Components,
         ThemeModeProvider,
         ThemeModeData,
@@ -33,14 +42,15 @@ export 'package:core_widgets/base_widgets.dart'
         TableRowContext,
         TableSort;
 export 'package:core_widgets/event.dart' show TreeEvent, TableEvent;
-export 'package:core_widgets/style.dart' show Style, MenuStyle, TableStyle, CaretStyle, CaretBlink;
+export 'package:core_widgets/style.dart'
+    show Style, BorderSide, BorderStyle, MenuStyle, TableStyle, CaretStyle, CaretBlink;
 export 'package:core_widgets/foundation.dart' show Shortcut;
 
-export 'src/components.dart' show WinComponents, WinFluent;
+export 'src/app/index.dart' show WinComponents, WinFluent, WinLabels;
 export 'src/menus/index.dart';
-export 'src/controls/index.dart';
-export 'src/controls/list_item.dart' show WinListItem;
-export 'src/windows/window.dart'
+export 'src/components/index.dart';
+export 'src/components/data/list_item/index.dart' show WinListItem;
+export 'src/windows/window/index.dart'
     show
         WinWindowHost,
         WinWindowPeek,
@@ -52,6 +62,14 @@ export 'src/windows/window.dart'
         WinTitleBarStyle,
         WinWindowThumbnail,
         WinWindowPreview;
-export 'src/windows/taskbar.dart' show WinTaskbar, WinTaskbarEdge, WinTaskButton, WinFlyoutSurface;
-export 'src/windows/dialog.dart' show WinDialog;
-export 'src/windows/property_sheet.dart' show WinPropertySheet, WinPropertyRow;
+export 'src/windows/taskbar/index.dart' show WinTaskbar, WinTaskbarEdge, WinTaskButton, WinFlyoutSurface;
+export 'src/windows/dialog/index.dart' show WinDialog;
+export 'src/windows/file_dialog/index.dart' show WinFileDialog, WinFileDialogMode;
+export 'src/windows/find_replace/index.dart' show WinFindReplaceDialog;
+export 'src/windows/font_dialog/index.dart' show WinFontDialog;
+export 'src/windows/page_setup/index.dart' show WinPageSetupDialog;
+export 'src/windows/print_dialog/index.dart' show WinPrintDialog, WinPrinter, WinPrintRequest;
+export 'src/windows/message_box/index.dart' show WinMessageBox, WinMessageButtons, WinMessageResult;
+export 'src/windows/task_dialog/index.dart' show WinTaskDialog, WinTaskCommand, WinTaskResult;
+export 'src/windows/property_sheet/index.dart' show WinPropertySheet, WinPropertyRow;
+export 'src/windows/wizard/index.dart' show WinWizard, WinWizardPage;

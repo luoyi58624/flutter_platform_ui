@@ -9,6 +9,8 @@ environment:
 
 dependencies:
   archive: ^4.7.1
+  core_widgets:
+    path: ../../core_widgets
   flutter:
     sdk: flutter
   win_ui:

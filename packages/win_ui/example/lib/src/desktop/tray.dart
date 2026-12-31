@@ -1,5 +1,4 @@
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import 'catalog.dart';
 import 'clock.dart';
@@ -26,17 +25,17 @@ class _TrayState extends State<TrayPanel> {
   String _draft = '';
 
   void _settings(String page) => session.launch(.settings, page: page);
-  Widget _line() => ColoredBox(
-    color: border,
+  Widget _line() => Div(
+    style: .new(bgColor: border),
     child: const SizedBox(height: 1, width: double.infinity),
   );
   Widget _text(String title, VoidCallback action, {bool highlight = false}) => ShellButton(
     onPressed: action,
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 15),
-      child: Align(
-        alignment: Alignment.centerLeft,
-        child: Text(title, style: TextStyle(color: highlight ? link : ink, fontSize: 13)),
+      child: Div(
+        style: .new(alignment: .centerLeft, width: '100%'),
+        child: Text(title, style: .new(color: highlight ? link : ink, fontSize: 13)),
       ),
     ),
   );
@@ -58,8 +57,7 @@ class _TrayState extends State<TrayPanel> {
                 Expanded(
                   child: Text(
                     _selectOutput ? '选择播放设备' : session.device.activeOutput,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    style: .new(maxLines: 1, textOverflow: .ellipsis),
                   ),
                 ),
                 WinIcon(_selectOutput ? .down : .up, size: 13),
@@ -78,9 +76,9 @@ class _TrayState extends State<TrayPanel> {
                 },
                 child: Padding(
                   padding: const EdgeInsetsDirectional.only(start: 8),
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  child: Div(
+                    style: .new(alignment: AlignmentDirectional.centerStart, width: '100%'),
+                    child: Text(name, style: .new(maxLines: 1, textOverflow: .ellipsis)),
                   ),
                 ),
               ),
@@ -120,7 +118,7 @@ class _TrayState extends State<TrayPanel> {
               ),
               SizedBox(
                 width: 46,
-                child: Center(child: Text('${prefs.volume.round()}', style: const TextStyle(fontSize: 20))),
+                child: Center(child: Text('${prefs.volume.round()}', style: .new(fontSize: 20))),
               ),
             ],
           ),
@@ -137,7 +135,7 @@ class _TrayState extends State<TrayPanel> {
         if (!prefs.wifi)
           const Padding(
             padding: EdgeInsets.all(19),
-            child: Text('WLAN 已关闭', style: TextStyle(fontSize: 18)),
+            child: Text('WLAN 已关闭', style: .new(fontSize: 18)),
           )
         else
           for (final name in names)
@@ -145,8 +143,8 @@ class _TrayState extends State<TrayPanel> {
               builder: (context) {
                 final connected = prefs.network == name;
                 final expanded = _network == name;
-                return ColoredBox(
-                  color: expanded ? ink.withValues(alpha: .1) : const Color(0x00000000),
+                return Div(
+                  style: .new(bgColor: expanded ? ink.withValues(alpha: .1) : const Color(0x00000000)),
                   child: Column(
                     children: [
                       ShellButton(
@@ -166,7 +164,7 @@ class _TrayState extends State<TrayPanel> {
                                   const SizedBox(height: 3),
                                   Text(
                                     connected ? '已连接，安全' : '安全',
-                                    style: TextStyle(fontSize: 12, color: ink.withValues(alpha: .72)),
+                                    style: .new(fontSize: 12, color: ink.withValues(alpha: .72)),
                                   ),
                                 ],
                               ),
@@ -181,7 +179,7 @@ class _TrayState extends State<TrayPanel> {
                           padding: const EdgeInsets.fromLTRB(45, 4, 18, 16),
                           child: Row(
                             children: [
-                              const Expanded(child: Text('示例网络', style: TextStyle(fontSize: 12))),
+                              const Expanded(child: Text('示例网络', style: .new(fontSize: 12))),
                               WinButton(
                                 onTap: (_) {
                                   session.device.wlan.connect(connected ? null : name);
@@ -201,7 +199,7 @@ class _TrayState extends State<TrayPanel> {
         _text('网络和 Internet 设置', () => _settings('network'), highlight: true),
         Padding(
           padding: const EdgeInsets.fromLTRB(15, 0, 15, 14),
-          child: Text('更改设置，例如将某连接设置为按流量计费。', style: TextStyle(fontSize: 12, color: ink.withValues(alpha: .65))),
+          child: Text('更改设置，例如将某连接设置为按流量计费。', style: .new(fontSize: 12, color: ink.withValues(alpha: .65))),
         ),
         const Padding(
           padding: EdgeInsets.all(6),
@@ -243,8 +241,7 @@ class _TrayState extends State<TrayPanel> {
               alignment: Alignment.centerLeft,
               child: Text(
                 ShellClock.time(time, hour24: prefs.hour24, seconds: true),
-                maxLines: 1,
-                style: const TextStyle(fontSize: 42, fontWeight: FontWeight.w300, height: 1.25),
+                style: .new(fontSize: 42, fontWeight: .w300, lineHeight: 1.25, maxLines: 1),
               ),
             ),
           ),
@@ -282,7 +279,7 @@ class _TrayState extends State<TrayPanel> {
               Expanded(
                 child: Text(
                   DateUtilsLocal.same(date, now) ? '今天' : '${date.month}月${date.day}日',
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                  style: .new(fontSize: 18, fontWeight: .w600),
                 ),
               ),
               WinCommandButton(
@@ -315,7 +312,7 @@ class _TrayState extends State<TrayPanel> {
         else if (entries.isEmpty)
           Padding(
             padding: const EdgeInsets.fromLTRB(22, 6, 22, 12),
-            child: Text('没有事件', style: TextStyle(color: ink.withValues(alpha: .7), fontSize: 13)),
+            child: Text('没有事件', style: .new(color: ink.withValues(alpha: .7), fontSize: 13)),
           ),
         for (final item in entries) _text(item.summary, () => session.launch(.calendar, page: date.toIso8601String())),
         Padding(
@@ -370,7 +367,7 @@ class _TrayState extends State<TrayPanel> {
               children: [
                 SizedBox(
                   width: 57,
-                  child: Center(child: Text(code, style: const TextStyle(fontSize: 20))),
+                  child: Center(child: Text(code, style: .new(fontSize: 20))),
                 ),
                 Expanded(
                   child: Column(
@@ -378,7 +375,7 @@ class _TrayState extends State<TrayPanel> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(title),
-                      Text(note, style: TextStyle(color: ink.withValues(alpha: .64), fontSize: 12)),
+                      Text(note, style: .new(color: ink.withValues(alpha: .64), fontSize: 12)),
                     ],
                   ),
                 ),
@@ -398,11 +395,14 @@ class _TrayState extends State<TrayPanel> {
           children: [
             WinIcon(.battery, size: 34),
             SizedBox(width: 15),
-            Text('86%', style: TextStyle(fontSize: 32, fontWeight: FontWeight.w300)),
+            Text('86%', style: .new(fontSize: 32, fontWeight: .w300)),
           ],
         ),
         const SizedBox(height: 11),
-        Align(alignment: Alignment.centerLeft, child: Text(prefs.saver ? '电源模式：节电模式' : '电源模式：平衡')),
+        Div(
+          style: .new(alignment: .centerLeft, width: '100%'),
+          child: Text(prefs.saver ? '电源模式：节电模式' : '电源模式：平衡'),
+        ),
         const SizedBox(height: 8),
         Row(
           children: [
@@ -437,17 +437,19 @@ class _TrayState extends State<TrayPanel> {
                 builder: (context, items, _) {
                   if (items.isEmpty) {
                     return Center(
-                      child: Text('没有新通知', style: TextStyle(color: ink.withValues(alpha: .76))),
+                      child: Text('没有新通知', style: .new(color: ink.withValues(alpha: .76))),
                     );
                   }
-                  return ListView(
+                  return Scroll(
                     children: [
                       _text('清除所有通知', () => session.alerts.value = [], highlight: true),
                       for (final item in items)
-                        Container(
-                          color: ink.withValues(alpha: .1),
-                          padding: const EdgeInsets.fromLTRB(13, 10, 6, 14),
-                          margin: const EdgeInsets.only(bottom: 6),
+                        Div(
+                          style: .new(
+                            bgColor: ink.withValues(alpha: .1),
+                            padding: const EdgeInsets.fromLTRB(13, 10, 6, 14),
+                            margin: const .only(bottom: 6),
+                          ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -455,7 +457,7 @@ class _TrayState extends State<TrayPanel> {
                                 children: [
                                   if (item.source != null) ...[item.source!.icon(17), const SizedBox(width: 8)],
                                   Expanded(
-                                    child: Text(item.title, style: const TextStyle(fontWeight: FontWeight.w600)),
+                                    child: Text(item.title, style: .new(fontWeight: .w600)),
                                   ),
                                   WinCommandButton(
                                     width: 32,
@@ -470,7 +472,7 @@ class _TrayState extends State<TrayPanel> {
                               const SizedBox(height: 6),
                               Text(
                                 ShellClock.time(item.time),
-                                style: TextStyle(fontSize: 11, color: ink.withValues(alpha: .65)),
+                                style: .new(fontSize: 11, color: ink.withValues(alpha: .65)),
                               ),
                             ],
                           ),
@@ -514,24 +516,30 @@ class _TrayState extends State<TrayPanel> {
     session = DesktopSession.of(context);
     return ThemeModeProvider(
       data: ThemeModeData(brightness: prefs.useDarkShell ? .dark : .light),
-      child: WinFlyoutSurface(
-        key: ValueKey('panel-${widget.type.name}'),
-        dark: prefs.useDarkShell,
-        color: prefs.shellTint,
-        translucent: prefs.transparency,
-        child: widget.type == .notifications
-            ? _center()
-            : SingleChildScrollView(
-                child: switch (widget.type) {
-                  .volume => ListenableBuilder(listenable: session.device, builder: (_, _) => _volume()),
-                  .clock => ListenableBuilder(listenable: session.calendar, builder: (_, _) => _clock()),
-                  .network => _networks(),
-                  .tray => _tray(),
-                  .language => _language(),
-                  .battery => _battery(),
-                  _ => const SizedBox.shrink(),
-                },
-              ),
+      // 通知区域的音量、电源等是系统现代浮层，不沿用经典对话框的尖角滑块。
+      child: WinFluent(
+        enabled: !(ComponentProvider.of(context) as WinComponents).win7,
+        child: WinFlyoutSurface(
+          key: ValueKey('panel-${widget.type.name}'),
+          dark: prefs.useDarkShell,
+          color: prefs.shellTint,
+          translucent: prefs.transparency,
+          child: widget.type == .notifications
+              ? _center()
+              : Scroll(
+                  children: [
+                    switch (widget.type) {
+                      .volume => ListenableBuilder(listenable: session.device, builder: (_, _) => _volume()),
+                      .clock => ListenableBuilder(listenable: session.calendar, builder: (_, _) => _clock()),
+                      .network => _networks(),
+                      .tray => _tray(),
+                      .language => _language(),
+                      .battery => _battery(),
+                      _ => const SizedBox.shrink(),
+                    },
+                  ],
+                ),
+        ),
       ),
     );
   }

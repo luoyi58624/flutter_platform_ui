@@ -9,7 +9,7 @@ void main() {
   final editor = find.byType(Editable);
 
   Future<void> tap(WidgetTester tester, String text) async {
-    await tester.ensureVisible(label(text));
+    await Scroll.reveal(tester.element(label(text)));
     await tester.tap(label(text));
     await tester.pumpAndSettle();
   }
@@ -69,7 +69,7 @@ void main() {
     final state = tester.state<EditableState>(editor);
     state.insertText('\n长文' * 60);
     await tester.pumpAndSettle();
-    expect(state.scrollController.position.maxScrollExtent, greaterThan(0));
+    expect(state.scrollState!.maxScrollExtent, greaterThan(0));
     expect(tester.getCenter(label('自动换行')).dy, toolbarY);
     expect(tester.getRect(editor).top, before.top);
   });

@@ -1,8 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../tasks/catalog.dart';
 import '../tasks/model.dart';
@@ -23,10 +22,10 @@ class _GameBarState extends State<GameBar> {
   static const _text = Color(0xfff7f7f7);
   static const _dim = Color(0xffbfbfbf);
 
-  Widget _black(Widget child) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: const Color(0xf21c1c1c),
-      border: Border.all(color: const Color(0x44ffffff)),
+  Widget _black(Widget child) => Div(
+    style: .new(
+      bgColor: const .new(0xf21c1c1c),
+      border: .all(borderColor: const .new(0x44ffffff)),
       boxShadow: const [BoxShadow(color: Color(0x52000000), blurRadius: 18, offset: Offset(0, 6))],
     ),
     child: child,
@@ -58,9 +57,7 @@ class _GameBarState extends State<GameBar> {
                 padding: EdgeInsets.only(right: 22),
                 child: Text(
                   'Xbox Game Bar',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontWeight: FontWeight.w600),
+                  style: .new(fontWeight: .w600, maxLines: 1, textOverflow: .ellipsis),
                 ),
               ),
             ),
@@ -72,7 +69,7 @@ class _GameBarState extends State<GameBar> {
           if (width > 470)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 18),
-              child: ShellClock(builder: (now) => Text(ShellClock.time(now), style: const TextStyle(fontSize: 16))),
+              child: ShellClock(builder: (now) => Text(ShellClock.time(now), style: .new(fontSize: 16))),
             ),
           WinCommandButton(
             width: 42,
@@ -105,7 +102,7 @@ class _GameBarState extends State<GameBar> {
               WinIcon(id, size: 16),
               const SizedBox(width: 10),
               Expanded(
-                child: Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                child: Text(title, style: .new(fontSize: 14, fontWeight: .w600)),
               ),
               WinCommandButton(
                 width: 34,
@@ -117,7 +114,10 @@ class _GameBarState extends State<GameBar> {
             ],
           ),
         ),
-        const ColoredBox(color: Color(0x29ffffff), child: SizedBox(height: 1)),
+        const Div(
+          style: .new(bgColor: .new(0x29ffffff)),
+          child: SizedBox(height: 1),
+        ),
         Padding(padding: const EdgeInsets.fromLTRB(16, 14, 16, 16), child: body),
       ],
     ),
@@ -151,13 +151,11 @@ class _GameBarState extends State<GameBar> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(capture.busy ? '正在保存…' : '获取屏幕截图', style: const TextStyle(fontWeight: FontWeight.w600)),
+                    Text(capture.busy ? '正在保存…' : '获取屏幕截图', style: .new(fontWeight: .w600)),
                     const SizedBox(height: 4),
                     Text(
                       window ? current?.title ?? '请先打开一个窗口' : '整个示例桌面',
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: _dim),
+                      style: .new(color: _dim, maxLines: 2, textOverflow: .ellipsis),
                     ),
                   ],
                 ),
@@ -175,7 +173,7 @@ class _GameBarState extends State<GameBar> {
           if (capture.error case final reason?)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: Text(reason, style: const TextStyle(color: Color(0xffffb7b7))),
+              child: Text(reason, style: .new(color: const .new(0xffffb7b7))),
             ),
           if (picture != null && s.files.available(picture)) ...[
             WinHyperlink(
@@ -206,7 +204,7 @@ class _GameBarState extends State<GameBar> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(s.device.activeOutput, maxLines: 2, overflow: TextOverflow.ellipsis),
+        Text(s.device.activeOutput, style: .new(maxLines: 2, textOverflow: .ellipsis)),
         const SizedBox(height: 9),
         Row(
           children: [
@@ -233,7 +231,10 @@ class _GameBarState extends State<GameBar> {
                 }),
               ),
             ),
-            SizedBox(width: 46, child: Text('${p.volume.round()}', textAlign: TextAlign.end)),
+            SizedBox(
+              width: 46,
+              child: Text('${p.volume.round()}', style: .new(textAlign: .end)),
+            ),
           ],
         ),
         const SizedBox(height: 14),
@@ -247,41 +248,46 @@ class _GameBarState extends State<GameBar> {
     final width = box.maxWidth - side * 2;
     final columns = width >= 660;
     final size = columns ? math.min(340.0, (width - 24) / 2) : math.min(380.0, width);
-    return SingleChildScrollView(
+    return Scroll(
       hitTestBehavior: HitTestBehavior.deferToChild,
-      padding: EdgeInsets.fromLTRB(side, 16, side, 28),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _toolbar(width),
-          const SizedBox(height: 24),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: columns ? MainAxisAlignment.spaceBetween : MainAxisAlignment.center,
+
+      children: [
+        Padding(
+          padding: .fromLTRB(side, 16, side, 28),
+          child: Column(
+            mainAxisSize: .min,
             children: [
-              SizedBox(
-                width: size,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (_visible.contains(WinSymbol.camera)) ...[
-                      _card(.camera, '捕获', _capturePanel()),
-                      const SizedBox(height: 18),
-                    ],
-                    if (_visible.contains(WinSymbol.volume)) ...[
-                      _card(.volume, '音频', _audio()),
-                      const SizedBox(height: 18),
-                    ],
-                    if (!columns && _visible.contains(WinSymbol.graph)) _card(.graph, '性能', const _Performance()),
-                  ],
-                ),
+              _toolbar(width),
+              const SizedBox(height: 24),
+              Row(
+                crossAxisAlignment: .start,
+                mainAxisAlignment: columns ? MainAxisAlignment.spaceBetween : MainAxisAlignment.center,
+                children: [
+                  SizedBox(
+                    width: size,
+                    child: Column(
+                      mainAxisSize: .min,
+                      children: [
+                        if (_visible.contains(WinSymbol.camera)) ...[
+                          _card(.camera, '捕获', _capturePanel()),
+                          const SizedBox(height: 18),
+                        ],
+                        if (_visible.contains(WinSymbol.volume)) ...[
+                          _card(.volume, '音频', _audio()),
+                          const SizedBox(height: 18),
+                        ],
+                        if (!columns && _visible.contains(WinSymbol.graph)) _card(.graph, '性能', const _Performance()),
+                      ],
+                    ),
+                  ),
+                  if (columns && _visible.contains(WinSymbol.graph))
+                    SizedBox(width: size, child: _card(.graph, '性能', const _Performance())),
+                ],
               ),
-              if (columns && _visible.contains(WinSymbol.graph))
-                SizedBox(width: size, child: _card(.graph, '性能', const _Performance())),
             ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -295,17 +301,16 @@ class _GameBarState extends State<GameBar> {
           maxScaleFactor: 1.35,
           child: FocusScope(
             autofocus: true,
-            child: DefaultTextStyle.merge(
-              style: const TextStyle(color: _text, fontSize: 14, height: 1.34),
-              child: IconTheme.merge(
-                data: const IconThemeData(color: _text),
+            child: Div(
+              style: .new(color: _text, fontSize: 14, lineHeight: 1.34),
+              child: Div(
+                style: .new(iconColor: _text),
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: s.dismiss,
-                      child: const ColoredBox(color: Color(0x66000000)),
+                    Div(
+                      event: .new(behavior: .opaque, onTap: (_) => s.dismiss()),
+                      child: const Div(style: .new(bgColor: .new(0x66000000))),
                     ),
                     LayoutBuilder(builder: _content),
                   ],
@@ -383,11 +388,11 @@ class _PerformanceState extends State<_Performance> {
                         children: [
                           Text(
                             item == .memory ? 'RAM' : item.label,
-                            style: const TextStyle(color: Color(0xffd6d6d6), fontSize: 12),
+                            style: .new(color: const .new(0xffd6d6d6), fontSize: 12),
                           ),
                           Text(
                             '${(_monitor.latest.read(item) / (item == .memory ? TaskMonitor.usable : 100) * 100).round()}%',
-                            style: TextStyle(color: item.ink(true), fontWeight: FontWeight.w600, fontSize: 17),
+                            style: .new(color: item.ink(true), fontWeight: .w600, fontSize: 17),
                           ),
                         ],
                       ),
@@ -409,7 +414,7 @@ class _PerformanceState extends State<_Performance> {
             ),
           ),
           const SizedBox(height: 8),
-          const Text('最近 60 秒  ·  模拟数据', style: TextStyle(fontSize: 12, color: Color(0xffbfbfbf))),
+          const Text('最近 60 秒  ·  模拟数据', style: .new(fontSize: 12, color: .new(0xffbfbfbf))),
           const SizedBox(height: 14),
           WinHyperlink('打开任务管理器', onPressed: () => _session!.launch(.tasks, page: 'performance')),
         ],

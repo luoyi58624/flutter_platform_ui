@@ -45,7 +45,7 @@ extension _DisplaySettings on _Page {
       select<double>(
         '更改文本、应用等项目的大小',
         mode.scale,
-        {1: '100% (推荐)', 1.25: '125%', 1.5: '150%', 1.75: '175%', 2: '200%'},
+        {1: '100% (推荐)', 1.25: '125%', 1.5: '150%', 1.75: '175%', 2: '200%', 2.25: '225%', 2.5: '250%'},
         (scale) => change(() => prefs.display = (resolution: mode.resolution, portrait: mode.portrait, scale: scale)),
         id: 'display-scale',
         bottom: 6,
@@ -116,11 +116,14 @@ extension _DisplaySettings on _Page {
     toggle('流式传输 HDR 视频', device.hdr, (v) => device.change(() => device.hdr = v)),
     note('预览', emphasis: true),
     block(
-      AspectRatio(
-        aspectRatio: 16 / 9,
-        child: ColorFiltered(
-          colorFilter: ColorFilter.mode(Color(device.hdr ? 0x00000000 : 0x5a595959), BlendMode.srcATop),
-          child: DesktopWallpaper(preferences: prefs, wallpaper: .dusk),
+      Div(
+        style: .new(aspectRatio: 16 / 9, width: '100%'),
+        child: Stack(
+          fit: .expand,
+          children: [
+            DesktopWallpaper(preferences: prefs, wallpaper: .dusk),
+            if (!device.hdr) const Div(style: .new(bgColor: .new(0x5a595959))),
+          ],
         ),
       ),
     ),
@@ -135,10 +138,7 @@ extension _DisplaySettings on _Page {
       heading('显示器信息', first: true),
       row(
         const WinIcon(.monitor, size: 33),
-        group([
-          const Text('显示器 1: 内部显示器', style: TextStyle(fontWeight: FontWeight.w600)),
-          const Text('连接到 ${VirtualDevice.gpu}'),
-        ]),
+        group([const Text('显示器 1: 内部显示器', style: .new(fontWeight: .w600)), const Text('连接到 ${VirtualDevice.gpu}')]),
       ),
       info({
         '桌面模式': '$current，${device.refreshRate.toStringAsFixed(2)} Hz',

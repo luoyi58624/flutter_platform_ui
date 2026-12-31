@@ -142,25 +142,24 @@ class _AddressState extends State<_Address> {
         onBlur: (_) {
           if (mounted && _editing) setState(() => _editing = false);
         },
-        style: Style(
-          height: height,
-          fontSize: 13,
-          lineHeight: 1.35,
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-        ),
+        style: WinBreadcrumb.editorStyle(height: height, fontSize: 13),
       );
     }
     final border = Color(owner.dark ? 0xff676767 : 0xffa0a0a0);
-    return Container(
-      height: height,
-      decoration: BoxDecoration(border: Border.all(color: border)),
+    return Div(
+      style: .new(
+        options: WinComponents.nativeEdges,
+        clipBehavior: .hardEdge,
+        height: height,
+        border: .all(borderColor: border),
+      ),
       child: Row(
         children: [
           Expanded(
             child: WinBreadcrumb(
               key: const ValueKey('explorer-breadcrumb'),
               fontSize: 13,
-              height: height - 2,
+              height: height,
               leading: ShellIcon.entry(model.folder),
               onEdit: edit,
               items: [
@@ -177,7 +176,7 @@ class _AddressState extends State<_Address> {
           ),
           WinMenuButton(
             width: 20,
-            height: height - 2,
+            height: height,
             getItems: () => [
               for (final item in {
                 ...model.history.reversed.map((v) => v.folder),
@@ -190,15 +189,15 @@ class _AddressState extends State<_Address> {
             semanticLabel: '最近使用的位置',
             child: WinIcon(.down, size: 11, color: owner.muted),
           ),
-          ColoredBox(
-            color: border,
-            child: const SizedBox(width: 1, height: double.infinity),
-          ),
           WinCommandButton(
             key: const ValueKey('explorer-refresh'),
+            style: .new(
+              options: WinComponents.nativeLines,
+              border: .only(borderLeft: .new(borderColor: border)),
+            ),
             tooltip: '刷新 (F5)',
             width: 26,
-            height: height - 2,
+            height: height,
             onPressed: model.refresh,
             child: WinIcon(.refresh, size: 14, color: owner.ink),
           ),
@@ -252,7 +251,7 @@ class _AddressState extends State<_Address> {
               ],
               _action(.parent, 'up', model.up == null ? '向上' : '向上一级 (Alt+↑)', model.up == null ? null : model.ascend),
               const SizedBox(width: 3),
-              Expanded(child: _breadcrumb(height)),
+              Expanded(key: const ValueKey('explorer-address-frame'), child: _breadcrumb(height)),
               SizedBox(width: narrow ? 6 : 10),
               SizedBox(
                 width: searchWidth,
@@ -272,9 +271,8 @@ class _AddressState extends State<_Address> {
                   },
                   suffix: model.searching
                       ? null
-                      : GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: search,
+                      : Div(
+                          event: .new(behavior: .opaque, onTap: (_) => search()),
                           child: WinIcon(.search, size: 14, color: owner.muted),
                         ),
                   style: Style(

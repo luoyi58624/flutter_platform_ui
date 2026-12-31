@@ -1,17 +1,15 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/gestures.dart' show kSecondaryMouseButton;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_example/src/apps/document.dart';
 import 'package:win_example/src/apps/notepad.dart';
 import 'package:win_example/src/desktop/session.dart';
 import 'package:win_example/src/files/store.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../support/desktop.dart';
-import '../support/evidence.dart';
+import '../support/labels.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
-
   test('文本的 CRLF、末尾空行、代理对、字面量替换、反向查找和循环', () {
     final source = PlainText('一\r\n😀好\r\n');
     expect(source.text, '一\n😀好\n');
@@ -20,7 +18,7 @@ void main() {
     expect(source.lineStart(source.text, 3), source.text.length);
     expect(source.encode('行一\n二'), '行一\r\n二');
     expect(PlainText('Unix\n').encode('a\n'), 'a\n');
-    final search = PadSearch()
+    final search = WinTextSearch()
       ..term = 'a.'
       ..replacement = r'$1';
     const body = 'a. af A.';
@@ -52,12 +50,40 @@ void main() {
 
   InputState editor() => d.t.state<InputState>(find.byType(WinTextEditor));
 
+  testWidgets('记事本选区右键使用中文编辑命令；Alt+F 接管后不叠两张菜单，退出回到原选区', (t) async {
+    await setup(t);
+    await d.type('hello world');
+    const selection = TextSelection(baseOffset: 0, extentOffset: 5);
+    final point = t.getTopLeft(find.byType(WinTextEditor)) + const Offset(20, 9);
+    final menu = find.byType(WinMenu);
+    editor().setSelection(selection);
+    await d.settle();
+    await t.tapAt(point, kind: .mouse, buttons: kSecondaryMouseButton);
+    await d.settle();
+    expect(t.widget<WinMenu>(menu).items.map((i) => i.title), ['剪切(T)', '复制(C)', '粘贴(P)', null, '全选(A)']);
+    await d.save('notepad-selection');
+    await d.press(.keyF, alt: true);
+    expect(menu, findsOneWidget);
+    expect(t.widget<WinMenu>(menu).items.first.title, '新建(N)');
+    await d.press(.escape);
+    await d.press(.escape);
+    expect(menu, findsNothing);
+    expect(editor().selection, selection);
+    expect(editor().focused, isTrue);
+    await t.tapAt(point, kind: .mouse, buttons: kSecondaryMouseButton);
+    await d.settle();
+    await d.press(.keyA);
+    expect(menu, findsNothing);
+    expect(editor().selection.textInside(editor().text), 'hello world');
+    expect(editor().focused, isTrue);
+  }, variant: TargetPlatformVariant.only(.windows));
+
   testWidgets('从无标题创建 UTF-8 文档；另存为、撤销与标题星号、重命名和窗口关闭同步', (t) async {
     await setup(t);
     expect(editor().focused, true);
     await d.type('下周计划\n一、整理文档。\n二、确认演示时间。');
     expect(window.title, '*无标题 - 记事本');
-    expect(find.text('第 3 行，第 10 列'), findsOne);
+    expect(DeskLabels.text('第 3 行，第 10 列'), findsOne);
     await d.save('notepad');
     await d.press(.keyS, ctrl: true);
     expect(find.byType(WinDialog), findsOne);
@@ -96,19 +122,19 @@ void main() {
     await d.click(d.key('note-all'));
     await d.save('notepad-replace');
     expect(editor().text, '新 two\n新 three\n新.');
-    expect(find.text('已替换 3 处。'), findsOne);
+    expect(DeskLabels.text('已替换 3 处。'), findsOne);
     await d.press(.escape);
     await d.press(.keyZ, ctrl: true);
     expect(editor().text, 'One two\none three\nONE.');
     await d.press(.keyG, ctrl: true);
     await d.type('9', enter: true);
-    expect(find.text('请输入 1 到 3 之间的行号。'), findsOne);
+    expect(DeskLabels.text('请输入 1 到 3 之间的行号。'), findsOne);
     await d.type('3', enter: true);
     expect(editor().selection.start, 18);
     await d.press(.equal, ctrl: true);
-    expect(find.text('110%'), findsOne);
+    expect(DeskLabels.text('110%'), findsOne);
     await d.press(.digit0, ctrl: true);
-    expect(find.text('100%'), findsOne);
+    expect(DeskLabels.text('100%'), findsOne);
     await d.press(.f5);
     expect(editor().text, contains('15:26 2026/12/15'));
   });

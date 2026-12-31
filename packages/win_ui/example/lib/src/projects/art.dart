@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:win_example/src/ui.dart';
 
 /// Small vector glyphs, also usable on systems without a Windows icon font.
 enum Kind {

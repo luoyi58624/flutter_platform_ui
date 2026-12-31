@@ -233,7 +233,7 @@ extension _Pages on _TaskState {
               app.title,
               icon: app.asset,
               values: {
-                .publisher: app == .projects ? '工作区示例' : 'Microsoft Corporation',
+                .publisher: app == .projects || app == .controls ? '工作区示例' : 'Microsoft Corporation',
                 .status: active ? '已启用' : '已禁用',
                 .impact: !active
                     ? '无'
@@ -368,9 +368,9 @@ extension _Pages on _TaskState {
     return [for (int i = 0; i < raw.length; i++) '${i > 0 && (raw.length - i) % 3 == 0 ? "," : ""}${raw[i]}'].join();
   }
 
-  /// 表格按实际读数插值；选中行由表格自身绘制，不被热力色遮住。
+  /// 只按实际读数插值；是否让出底色由单元格依据整行状态决定。
   Color? _heat(_Line line, _Field field) {
-    if (line.heading || view.selected == line.id) return null;
+    if (line.heading) return null;
     if (page != .processes && page != .users && page != .history) return null;
     final history = page == .history;
     final value = line.value(field);

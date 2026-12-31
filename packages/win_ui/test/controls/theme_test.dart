@@ -1,0 +1,151 @@
+import 'package:core_widgets/cores.dart' show Div, RenderDiv;
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:win_ui/win_ui.dart';
+
+import '../support/stage.dart';
+
+void main() {
+  testWidgets('按钮在自定义中灰和浅色强调色上仍看得清，减少动态效果不影响局部样式', (t) async {
+    double contrast(Color a, Color b) {
+      final x = a.computeLuminance() + .05, y = b.computeLuminance() + .05;
+      return x > y ? x / y : y / x;
+    }
+
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    Widget page(Color accent, {bool animated = true, bool fluent = false}) => WinStage.build(
+      Column(
+        mainAxisSize: .min,
+        children: [
+          WinButton(focusNode: focus, primary: true, onTap: (_) {}, child: '保存'),
+          const WinButton(
+            primary: true,
+            style: .new(bgColor: .new(0xff5837b2)),
+            child: '局部',
+          ),
+        ],
+      ),
+      components: .new(accent: accent),
+      animations: animated,
+      fluent: fluent,
+    );
+    final target = find.byType(WinButton).first;
+    const middle = Color(0xff838383);
+    await t.pumpWidget(page(middle));
+    final node = t.renderObject<RenderDiv>(target);
+    final custom = t.renderObject<RenderDiv>(find.byType(WinButton).last);
+    void check() {
+      final style = node.committedResolvedStyle;
+      expect(contrast(style.box.bgColor!, style.textStyle.color!), greaterThanOrEqualTo(4.5));
+      expect(custom.committedResolvedStyle.box.bgColor, const Color(0xff5837b2));
+    }
+
+    check();
+    const pale = Color(0xffffed8c);
+    await t.pumpWidget(page(pale, animated: false));
+    expect(node.committedResolvedStyle.box.bgColor, pale);
+    check();
+    await t.sendKeyEvent(.tab);
+    await t.pumpAndSettle();
+    final stroke = node.committedResolvedStyle.box.outline!.outlineColor!;
+    expect(contrast(stroke, const Color(0xffffffff)), greaterThanOrEqualTo(3));
+    final mouse = await t.createGesture(kind: .mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: t.getCenter(target));
+    await t.pump();
+    final hover = node.committedResolvedStyle.box.bgColor;
+    expect(hover, isNot(pale), reason: '减少动态效果时，第一帧就应到达悬停色');
+    await t.pump(const .new(milliseconds: 100));
+    expect(node.committedResolvedStyle.box.bgColor, hover);
+    check();
+    await t.pumpWidget(page(middle, fluent: true));
+    await t.pumpAndSettle();
+    await mouse.down(t.getCenter(target));
+    await t.pumpAndSettle();
+    check();
+    await mouse.up();
+    await t.pumpAndSettle();
+  });
+
+  testWidgets('等值预设不重建订阅者，强调色、版本、标题栏和光标变更分别生效', (t) async {
+    final reads = <WinComponents>[];
+    final listener = Builder(
+      builder: (context) {
+        reads.add(ComponentProvider.of(context) as WinComponents);
+        return const SizedBox.shrink();
+      },
+    );
+    Widget frame({bool aero = false, Color? accent, bool title = false, double cursor = 1}) => WinStage.build(
+      listener,
+      components: .new(
+        win7: aero,
+        accent: accent,
+        accentTitleBar: title,
+        caretStyle: .new(width: cursor),
+      ),
+    );
+    await t.pumpWidget(frame());
+    await t.pumpWidget(frame());
+    expect(reads, hasLength(1));
+    await t.pumpWidget(frame(aero: true));
+    expect(reads.last.win7, isTrue);
+    await t.pumpWidget(frame(aero: true, title: true));
+    expect(reads.last.accentTitleBar, isTrue);
+    await t.pumpWidget(frame(aero: true, title: true, cursor: 3));
+    expect(reads.last.caretStyle?.width, 3);
+    const purple = Color(0xff7929b1);
+    await t.pumpWidget(frame(aero: true, title: true, cursor: 3, accent: purple));
+    expect(reads.last.accent, purple);
+    expect(reads, hasLength(5));
+    expect(
+      reads.last.hashCode,
+      WinComponents(win7: true, accent: purple, accentTitleBar: true, caretStyle: const .new(width: 3)).hashCode,
+    );
+  });
+
+  testWidgets('同一屏幕的局部强调色、模式与高对比度不串色，切换后保留按钮', (t) async {
+    final accent = ValueNotifier(const Color(0xff782da8));
+    addTearDown(accent.dispose);
+    const sample = WinButton(primary: true, child: '应用');
+    Widget page(bool dark, bool contrast) => WinStage.build(
+      MediaQuery(
+        data: MediaQueryData(highContrast: contrast),
+        child: Column(
+          mainAxisSize: .min,
+          children: [
+            sample,
+            ValueListenableBuilder(
+              valueListenable: accent,
+              child: sample,
+              builder: (_, color, child) => Div(
+                style: .new(vars: {ThemeType.primary: color}),
+                child: child,
+              ),
+            ),
+            const WinFluent(child: sample),
+          ],
+        ),
+      ),
+      dark: dark,
+    );
+    await t.pumpWidget(page(false, false));
+    final nodes = t.renderObjectList<RenderDiv>(find.byType(WinButton)).toList();
+    List<Color?> colors() => [for (final n in nodes) n.committedResolvedStyle.box.bgColor];
+    expect(colors(), [const Color(0xff0078d4), accent.value, const Color(0xff0078d4)]);
+    expect(t.getSize(find.byType(WinButton).last).height, 32);
+    for (var i = 0; i < 8; i++) {
+      accent.value = Color(0xff523849 + 0x1010 * i);
+      await t.pumpAndSettle();
+      expect(colors()[1], accent.value);
+    }
+    await t.pumpWidget(page(true, true));
+    await t.pumpAndSettle();
+    expect(colors(), [const Color(0xff60cdff), accent.value, const Color(0xff60cdff)]);
+    expect(nodes.first.committedResolvedStyle.box.border?.borderTop.borderWidth, 2);
+    await t.pumpWidget(page(false, false));
+    await t.pumpAndSettle();
+    expect(colors().first, const Color(0xff0078d4));
+    expect(nodes.first.committedResolvedStyle.box.border?.borderTop.borderWidth, 1);
+  });
+}

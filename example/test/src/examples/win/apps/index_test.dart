@@ -1,3 +1,4 @@
+import 'package:core_widgets/base_widgets.dart' show Input, InputState;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:example/src/examples/win/windows/index.dart';
@@ -26,9 +27,10 @@ void main() {
 
   Future<void> open(WidgetTester tester, String title) async {
     await click(tester, find.bySemanticsLabel('搜索'));
-    await tester.enterText(find.byType(EditableText).last, title);
-    await tester.pumpAndSettle();
-    await tester.testTextInput.receiveAction(TextInputAction.done);
+    expect(tester.testTextInput.hasAnyClients, isTrue);
+    // IME 可以在搜索列表下一帧重建前就提交，必须以这次提交的文字为准。
+    tester.testTextInput.enterText(title);
+    await tester.testTextInput.receiveAction(.done);
     await tester.pumpAndSettle();
     expect(desktop.active?.title, title);
   }
@@ -92,14 +94,29 @@ void main() {
     await click(tester, key('file-docs'));
     await click(tester, key('file-document'));
     expect(desktop.active!.title, '说明.txt');
-    await tester.enterText(find.byType(EditableText), '一段新内容');
+    expect(tester.testTextInput.hasAnyClients, isTrue);
+    tester.testTextInput.enterText('一段新内容');
     desktop.active!.close();
     await tester.pumpAndSettle();
     await click(tester, key('file-document'));
-    expect(tester.widget<EditableText>(find.byType(EditableText)).controller.text, '一段新内容');
+    expect(tester.state<InputState>(find.byType(Input)).text, '一段新内容');
     await open(tester, '任务管理器');
     await click(tester, key('end-document'));
     expect(desktop.windows.map((w) => w.title), ['此电脑', '任务管理器']);
+  }, variant: windows);
+
+  testWidgets('终端提交后清空输入，连续命令不会沿用上次的文本', (t) async {
+    await mount(t);
+    await open(t, '终端');
+    for (final value in ['第一条', '第二条']) {
+      expect(t.testTextInput.hasAnyClients, isTrue);
+      t.testTextInput.enterText('echo $value');
+      await t.pump();
+      await t.testTextInput.receiveAction(.done);
+      await t.pumpAndSettle();
+      expect(label(value), findsOne);
+      expect(t.state<InputState>(find.byType(Input)).text, isEmpty);
+    }
   }, variant: windows);
 
   testWidgets('商店百万列表按需构建并在最小化还原后保留滚动位置', (tester) async {
@@ -107,13 +124,12 @@ void main() {
     await open(tester, 'Microsoft Store');
     await click(tester, label('百万列表'));
     final catalog = key('catalog-百万列表');
-    final list = find.descendant(of: catalog, matching: find.bySubtype<SliverList>());
-    expect(tester.widget<SliverList>(list).itemCount, 1000000);
+    final list = find.descendant(of: catalog, matching: find.bySubtype<VirtualList>());
+    expect(tester.widget<VirtualList>(list).itemCount, 1000000);
     expect(find.descendant(of: catalog, matching: find.byType(Image)).evaluate().length, lessThan(50));
     await tester.drag(catalog, const Offset(0, -400));
     await tester.pumpAndSettle();
-    final scroll = find.descendant(of: catalog, matching: find.byType(Scrollable));
-    double offset() => tester.state<ScrollableState>(scroll).position.pixels;
+    double offset() => tester.state<ScrollState>(catalog).offset;
     final scrolled = offset();
     expect(scrolled, greaterThan(0));
     final store = desktop.active!;

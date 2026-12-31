@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_example/src/apps/browser.dart';
 import 'package:win_example/src/apps/edge.dart';
@@ -7,13 +6,12 @@ import 'package:win_example/src/desktop/session.dart';
 import 'package:win_example/src/desktop/wallpaper.dart';
 import 'package:win_example/src/settings/app.dart';
 import 'package:win_example/src/settings/catalog.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../support/desktop.dart';
-import '../support/evidence.dart';
+import '../support/labels.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   late DesktopSession s;
   late DeskHarness d;
   late LocalBrowser browser;
@@ -127,7 +125,7 @@ void main() {
     await d.settle();
     fs.recycleItems([doc]);
     await d.settle();
-    expect(find.text('找不到文件'), findsOne);
+    expect(DeskLabels.text('找不到文件'), findsOne);
     fs.restore([doc]);
     await d.settle();
     expect(find.byType(WinTextEditor), findsOne);
@@ -137,7 +135,7 @@ void main() {
     await setup(t);
     s.device.wlan.connect(null);
     await goto('https://example.invalid/');
-    expect(find.text('网络连接已断开'), findsOne);
+    expect(DeskLabels.text('网络连接已断开'), findsOne);
     expect(s.pageHistory, isEmpty);
     await goto('edge://search?q=%ff');
     expect(t.takeException(), isNull);

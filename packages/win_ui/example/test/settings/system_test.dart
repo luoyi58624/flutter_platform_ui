@@ -1,16 +1,16 @@
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/cores.dart' show Popup;
+import 'package:flutter/gestures.dart' show PointerScrollEvent;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_example/src/desktop/catalog.dart';
 import 'package:win_example/src/desktop/preferences.dart';
 import 'package:win_example/src/desktop/session.dart';
 import 'package:win_example/src/settings/catalog.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
-import '../support/evidence.dart';
+import '../support/labels.dart';
 import 'fixture.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   testWidgets('显示器亮度、夜间模式、详情页和有时限的分辨率还原共用桌面状态', (t) async {
     final d = SettingsDesk(t);
     await d.setup(page: .display);
@@ -27,7 +27,26 @@ void main() {
     await d.click(d.command('立即关闭'));
     expect(p.nightLight, isFalse);
     await d.click(d.key('settings-back'));
-    await d.choose('display-resolution', 5);
+    // 当前分辨率是首项，触发框靠近任务栏。滚动候选而不是向上平移整张菜单。
+    Future<void> chooseResolution(int index) async {
+      final field = d.key('display-resolution');
+      await d.hit(field);
+      final selected = d.choice(0);
+      final rect = t.getRect(field);
+      expect(t.getRect(selected), rect);
+      final popup = Popup.of(t.element(selected));
+      final panel = popup.geometry!.panelRect;
+      expect(panel.bottom, d.session.workArea.height);
+      final option = d.choice(index).hitTestable();
+      expect(option, findsNothing);
+      await t.sendEventToBinding(PointerScrollEvent(position: rect.center, scrollDelta: .new(0, rect.height * index)));
+      await d.settle();
+      expect(popup.geometry!.panelRect, panel);
+      expect(option, findsOne);
+      await d.click(option);
+    }
+
+    await chooseResolution(5);
     expect(p.display.resolution, const Size(1366, 768));
     expect(d.key('display-keep'), findsOne);
     await d.save('settings-resolution');
@@ -35,7 +54,7 @@ void main() {
     await d.settle();
     expect(p.display.resolution, isNull);
     expect(d.key('display-revert'), findsNothing);
-    await d.choose('display-resolution', 7);
+    await chooseResolution(7);
     await d.click(d.key('display-keep'));
     expect(p.display.resolution, const Size(1024, 768));
     expect(d.session.workArea, const Size(1024, 728));
@@ -87,7 +106,7 @@ void main() {
     await d.save('settings-about');
     await d.click(d.key('rename-device'));
     await d.type('1-2-3', enter: true);
-    expect(find.text('请输入有效的电脑名称。'), findsOne);
+    expect(DeskLabels.text('请输入有效的电脑名称。'), findsOne);
     expect(s.device.name, 'DESKTOP-WIN10');
     await d.click(find.descendant(of: find.byType(WinDialog), matching: find.byType(WinInput)));
     await d.type('Studio-07', enter: true);
@@ -98,11 +117,60 @@ void main() {
     expect(d.model.page, SettingPage.power);
     expect(s.instances.length, 1);
     await d.go(.about);
-    expect(find.text('STUDIO-07'), findsOne);
+    expect(DeskLabels.text('STUDIO-07'), findsOne);
     d.settings.close();
     await d.settle();
     await d.go(.about);
-    expect(find.text('STUDIO-07'), findsOne);
+    expect(DeskLabels.text('STUDIO-07'), findsOne);
+  });
+
+  testWidgets('显示设置的 175% 选项原位展开，虚拟桌面缩放也计入物理留白', (t) async {
+    final d = SettingsDesk(t);
+    await d.setup(page: .display, size: const .new(2240, 1526), maximized: true);
+    d.session.prefs.update((p) => p.display = (resolution: null, portrait: false, scale: 1.75));
+    await d.settle();
+    final field = d.key('display-scale');
+    final rect = t.getRect(field);
+    expect(rect.size, const Size(490, 56));
+    await d.click(field);
+    final row = d.choice(1.75);
+    expect(t.getRect(row), rect);
+    final ratio = MediaQuery.devicePixelRatioOf(t.element(row));
+    expect(ratio, 1.75);
+    final margin = t.widget<Div>(row).style!.margin!.resolve(.ltr);
+    expect(margin * ratio, const EdgeInsets.symmetric(horizontal: 4, vertical: 2));
+    expect(t.getCenter(d.choice(1.0)).dy, rect.center.dy - 3 * rect.height);
+    expect(t.getCenter(d.choice(2.5)).dy, rect.center.dy + 3 * rect.height);
+    await d.press(.escape);
+  });
+
+  testWidgets('体验共享在 175% 缩放下对齐第 5 项「下载」，任务栏改变或重选目录都不偏移', (t) async {
+    final d = SettingsDesk(t);
+    await d.setup(page: .share, size: const .new(1160, 744));
+    t.view.physicalSize = t.view.physicalSize * 1.75;
+    t.view.devicePixelRatio = 1.75;
+    await d.settle();
+    final files = d.session.files;
+    final field = d.key('receive-folder');
+    final rect = t.getRect(field);
+    final caption = find.byWidgetPredicate((w) => w is Div && w.child == '下载');
+    final label = t.getTopLeft(find.descendant(of: field, matching: caption));
+    await d.click(field);
+    expect(t.getRect(d.choice(files.downloads)), rect);
+    expect(t.getTopLeft(find.descendant(of: d.choice(files.downloads), matching: caption)), label);
+    expect(t.getTopLeft(d.choice(files.objects)).dy, rect.top - 4 * rect.height);
+    expect(t.getBottomRight(d.choice(files.desktop)).dy, rect.bottom + 2 * rect.height);
+    expect(d.choice(files.downloads).hitTestable(), findsOne);
+    await d.save('settings-receive-folder');
+    d.session.prefs.update((p) => p.taskbarLanes = 2);
+    await d.settle();
+    expect(t.getRect(d.choice(files.downloads)), t.getRect(field));
+    await d.click(d.choice(files.pictures));
+    expect(d.session.device.receiveFolder, same(files.pictures));
+    expect(d.choice(files.downloads), findsNothing);
+    await d.click(field);
+    expect(t.getRect(d.choice(files.pictures)), t.getRect(field));
+    await d.press(.escape);
   });
 
   testWidgets('开启文件剪贴板历史、清理和存储感知，回收站数据与新窗口都即时响应', (t) async {
@@ -113,7 +181,7 @@ void main() {
     final a = f.create(f.desktop, kind: .text, name: '剪贴板测试内容.txt');
     f.copy([a]);
     await d.settle();
-    expect(find.text(a.name), findsWidgets);
+    expect(DeskLabels.text(a.name), findsWidgets);
     final id = f.clips.visible.single.id;
     f.clips.togglePin(id);
     await d.hit(d.command('打开剪贴板'));
@@ -132,7 +200,7 @@ void main() {
     expect(d.session.device.savingStorage, isTrue);
     await d.click(d.link('配置存储感知或立即运行'));
     await d.click(d.command('立即清理'));
-    expect(find.text('没有可清理的旧文件。'), findsOne);
+    expect(DeskLabels.text('没有可清理的旧文件。'), findsOne);
   });
 
   for (final compact in [false, true]) {

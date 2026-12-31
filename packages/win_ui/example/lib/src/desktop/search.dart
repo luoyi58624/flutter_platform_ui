@@ -1,8 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:win_ui/win_ui.dart';
+import 'package:win_example/src/ui.dart';
 
 import '../files/store.dart';
 import '../settings/catalog.dart';
@@ -40,7 +39,7 @@ class _SearchState extends State<DesktopSearch> {
   late DesktopSession session;
   final _field = GlobalKey<InputState>();
   final _focus = FocusNode(debugLabel: 'Windows 搜索');
-  final _scroll = ScrollController();
+  final _scroll = GlobalKey<ScrollState>();
   String? _query;
   _Filter _filter = .all;
   int _current = 0;
@@ -63,7 +62,6 @@ class _SearchState extends State<DesktopSearch> {
   @override
   void dispose() {
     _focus.dispose();
-    _scroll.dispose();
     super.dispose();
   }
 
@@ -110,7 +108,7 @@ class _SearchState extends State<DesktopSearch> {
       _query = query ?? _query;
       _filter = filter ?? _filter;
     });
-    if (_scroll.hasClients) _scroll.jumpTo(0);
+    _scroll.currentState?.jumpTo(0);
   }
 
   KeyEventResult _navigate(FocusNode _, KeyEvent e) {
@@ -122,12 +120,12 @@ class _SearchState extends State<DesktopSearch> {
     if (_results.isEmpty) return .ignored;
     if (e.logicalKey == LogicalKeyboardKey.arrowUp || e.logicalKey == LogicalKeyboardKey.arrowDown) {
       setState(() => _current = (_current + (e.logicalKey == LogicalKeyboardKey.arrowDown ? 1 : -1)) % _results.length);
-      if (_scroll.hasClients) {
-        final view = _scroll.position;
+      if (_scroll.currentState != null) {
+        final view = _scroll.currentState!;
         final top = _current * 56.0;
         final bottom = top + 56;
-        if (top < view.pixels || bottom > view.pixels + view.viewportDimension) {
-          _scroll.jumpTo((top < view.pixels ? top : bottom - view.viewportDimension).clamp(0, view.maxScrollExtent));
+        if (top < view.offset || bottom > view.offset + view.viewportDimension) {
+          view.jumpTo((top < view.offset ? top : bottom - view.viewportDimension).clamp(0, view.maxScrollExtent));
         }
       }
       return .handled;
@@ -163,10 +161,7 @@ class _SearchState extends State<DesktopSearch> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(result.title),
-                Text(
-                  result.subtitle,
-                  style: TextStyle(fontSize: 12, color: session.prefs.shellInk.withValues(alpha: .72)),
-                ),
+                Text(result.subtitle, style: .new(fontSize: 12, color: session.prefs.shellInk.withValues(alpha: .72))),
               ],
             ),
           ),
@@ -200,48 +195,55 @@ class _SearchState extends State<DesktopSearch> {
         ],
       ),
     );
-    return ColoredBox(
-      color: p.shellInk.withValues(alpha: .06),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(vertical: 28),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(child: result.icon(54)),
-            const SizedBox(height: 15),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 13),
-              child: Text(result.title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 19)),
+    return Div(
+      style: .new(bgColor: p.shellInk.withValues(alpha: .06)),
+      child: Scroll(
+        children: [
+          Padding(
+            padding: const .symmetric(vertical: 28),
+            child: Column(
+              crossAxisAlignment: .stretch,
+              children: [
+                Center(child: result.icon(54)),
+                const SizedBox(height: 15),
+                Padding(
+                  padding: const .symmetric(horizontal: 13),
+                  child: Text(result.title, style: .new(fontSize: 19, textAlign: .center)),
+                ),
+                const SizedBox(height: 4),
+                Padding(
+                  padding: const .symmetric(horizontal: 13),
+                  child: Text(
+                    result.file?.path ?? result.subtitle,
+                    style: .new(fontSize: 12, color: p.shellInk.withValues(alpha: .7), textAlign: .center),
+                  ),
+                ),
+                Padding(
+                  padding: const .fromLTRB(15, 25, 15, 8),
+                  child: Div(
+                    style: .new(bgColor: p.shellInk.withValues(alpha: .16)),
+                    child: const SizedBox(height: 1),
+                  ),
+                ),
+                action(.share, '打开', result.launch),
+                if (result.app case final app?) ...[
+                  action(
+                    p.pinnedStart.contains(app) ? .unpin : .pin,
+                    p.pinnedStart.contains(app) ? '从“开始”屏幕取消固定' : '固定到“开始”屏幕',
+                    () => p.pinTile(app, !p.pinnedStart.contains(app)),
+                  ),
+                  action(
+                    p.pinnedTasks.contains(app) ? .unpin : .pin,
+                    p.pinnedTasks.contains(app) ? '从任务栏取消固定' : '固定到任务栏',
+                    () => p.pinTask(app, !p.pinnedTasks.contains(app)),
+                  ),
+                ],
+                if (result.file?.parent case final parent?)
+                  action(.folder, '打开文件所在的位置', () => session.openEntry(parent)),
+              ],
             ),
-            const SizedBox(height: 4),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 13),
-              child: Text(
-                result.file?.path ?? result.subtitle,
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12, color: p.shellInk.withValues(alpha: .7)),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(15, 25, 15, 8),
-              child: ColoredBox(color: p.shellInk.withValues(alpha: .16), child: const SizedBox(height: 1)),
-            ),
-            action(.share, '打开', result.launch),
-            if (result.app case final app?) ...[
-              action(
-                p.pinnedStart.contains(app) ? .unpin : .pin,
-                p.pinnedStart.contains(app) ? '从“开始”屏幕取消固定' : '固定到“开始”屏幕',
-                () => p.pinTile(app, !p.pinnedStart.contains(app)),
-              ),
-              action(
-                p.pinnedTasks.contains(app) ? .unpin : .pin,
-                p.pinnedTasks.contains(app) ? '从任务栏取消固定' : '固定到任务栏',
-                () => p.pinTask(app, !p.pinnedTasks.contains(app)),
-              ),
-            ],
-            if (result.file?.parent case final parent?) action(.folder, '打开文件所在的位置', () => session.openEntry(parent)),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -276,12 +278,12 @@ class _SearchState extends State<DesktopSearch> {
                             _change(filter: type);
                             _focus.requestFocus();
                           },
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              border: Border(
-                                bottom: BorderSide(
-                                  width: 3,
-                                  color: type == _filter ? p.accent : const Color(0x00000000),
+                          child: Div(
+                            style: .new(
+                              border: .only(
+                                borderBottom: .new(
+                                  borderWidth: 3,
+                                  borderColor: type == _filter ? p.accent : const Color(0x00000000),
                                 ),
                               ),
                             ),
@@ -310,19 +312,20 @@ class _SearchState extends State<DesktopSearch> {
                           if (box.maxHeight >= 220)
                             Padding(
                               padding: const EdgeInsets.fromLTRB(16, 12, 0, 10),
-                              child: Text(
-                                _query!.isEmpty ? '建议' : '最佳匹配',
-                                style: const TextStyle(fontWeight: FontWeight.w600),
-                              ),
+                              child: Text(_query!.isEmpty ? '建议' : '最佳匹配', style: .new(fontWeight: .w600)),
                             ),
                           Expanded(
                             child: _results.isEmpty
                                 ? const Padding(padding: EdgeInsets.all(16), child: Text('没有找到匹配的结果。'))
-                                : ListView.builder(
-                                    controller: _scroll,
-                                    itemCount: _results.length,
-                                    itemExtent: 56,
-                                    itemBuilder: (_, i) => _row(i, detail),
+                                : Scroll(
+                                    key: _scroll,
+                                    children: [
+                                      VirtualList.builder(
+                                        itemCount: _results.length,
+                                        itemExtent: 56,
+                                        itemBuilder: (_, i) => _row(i, detail),
+                                      ),
+                                    ],
                                   ),
                           ),
                         ],

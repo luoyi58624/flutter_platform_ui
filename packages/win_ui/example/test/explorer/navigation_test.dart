@@ -6,10 +6,9 @@ import 'package:win_example/src/files/store.dart';
 import 'package:win_ui/win_ui.dart';
 
 import '../support/desktop.dart';
-import '../support/evidence.dart';
+import '../support/labels.dart';
 
 void main() {
-  setUpAll(Evidence.loadFonts);
   late DeskHarness d;
   late ExplorerModel model;
   late FileStore fs;
@@ -141,7 +140,7 @@ void main() {
     await d.click(file(first));
     await t.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
     expect(model.selected, [second]);
-    await d.click(find.text('大小'));
+    await d.click(DeskLabels.text('大小'));
     expect(model.sort, FileColumn.size);
     expect(model.selected, [second]);
     await d.click(d.key('view-large'));
@@ -163,8 +162,8 @@ void main() {
     await d.click(find.byType(WinCheckbox).at(2));
     expect(model.prefs.showExtensions, isTrue);
     expect(model.rows.any((e) => e.hidden), isTrue);
-    await d.click(find.text('预览窗格'));
-    expect(find.text(txt.text), findsOne);
+    await d.click(DeskLabels.text('预览窗格'));
+    expect(DeskLabels.text(txt.text), findsOne);
     await d.save('explorer-preview');
   });
 

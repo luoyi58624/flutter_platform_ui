@@ -1,6 +1,8 @@
 import 'dart:convert';
 
+import 'package:flutter/widgets.dart' show CustomScrollView;
 import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/src/cores/scroll/viewports/virtual/internal/layout.dart' show VirtualSegment;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:flutter/rendering.dart';
@@ -19,7 +21,8 @@ class _TimedSliver extends SingleChildRenderObjectWidget {
   _TimedSliver(this.work, {required super.child});
   final _Work work;
   @override
-  RenderObject createRenderObject(BuildContext context) => _RenderTimedSliver(work);
+  RenderObject createRenderObject(BuildContext context) =>
+      child is MountedSliver ? _RenderTimedSliver(work) : _TimedBox(work);
 }
 
 class _RenderTimedSliver extends RenderProxySliver {
@@ -29,6 +32,31 @@ class _RenderTimedSliver extends RenderProxySliver {
   void performLayout() {
     final watch = Stopwatch()..start();
     super.performLayout();
+    work.sliverMicros.add(watch.elapsedMicroseconds);
+  }
+}
+
+class _TimedBox extends RenderProxyBox with VirtualSegment {
+  @override
+  bool get lazy => (child! as VirtualSegment).lazy;
+  @override
+  ScrollCacheExtent? get cacheExtent => (child! as VirtualSegment).cacheExtent;
+  @override
+  bool get participates => (child! as VirtualSegment).participates;
+  @override
+  EdgeInsets get insets => (child! as VirtualSegment).insets;
+  @override
+  int get businessCount => (child! as VirtualSegment).businessCount;
+  @override
+  set semanticBase(int value) => (child! as VirtualSegment).semanticBase = value;
+
+  _TimedBox(this.work);
+  final _Work work;
+  @override
+  void performLayout() {
+    final watch = Stopwatch()..start();
+    super.performLayout();
+    correction = (child! as VirtualSegment).correction;
     work.sliverMicros.add(watch.elapsedMicroseconds);
   }
 }
@@ -62,7 +90,17 @@ void main() {
       final order = ['official-list', 'builder-list', 'official-grid', 'builder-grid'];
       for (final mode in reverseOrder ? order.reversed : order) {
         final work = _Work();
+        final official = mode.startsWith('official');
         final controller = ScrollController();
+        final driver = GlobalKey<ScrollState>();
+        void jump(double value) {
+          if (official) {
+            controller.jumpTo(value);
+          } else {
+            driver.currentState!.jumpTo(value);
+          }
+        }
+
         Widget item(BuildContext context, int index) {
           work.builds++;
           return _Probe(
@@ -82,26 +120,40 @@ void main() {
 
         final sliver = switch (mode) {
           'official-list' => MountedSliver(itemCount: 1000, itemBuilder: item),
-          'builder-list' => SliverList.builder(itemCount: 1000, itemBuilder: item),
+          'builder-list' => VirtualList.builder(
+            scrollCacheExtent: const .pixels(250),
+            itemCount: 1000,
+            itemBuilder: item,
+          ),
           'official-grid' => MountedSliver(
             itemCount: 1000,
             itemBuilder: item,
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisExtent: 72),
           ),
-          _ => SliverGrid.builder(crossAxisCount: 2, itemCount: 1000, itemBuilder: item),
+          _ => VirtualGrid.builder(
+            scrollCacheExtent: const .pixels(250),
+            crossAxisCount: 2,
+            itemCount: 1000,
+            itemBuilder: item,
+          ),
         };
         await tester.pumpWidget(
           Directionality(
             textDirection: TextDirection.ltr,
-            child: Scroll.sliver(
-              controller: controller,
-              scrollCacheExtent: ScrollCacheExtent.pixels(250),
-              slivers: [_TimedSliver(work, child: sliver)],
-            ),
+            child: !official
+                ? Scroll(
+                    key: driver,
+                    children: [_TimedSliver(work, child: sliver)],
+                  )
+                : CustomScrollView(
+                    controller: controller,
+                    scrollCacheExtent: ScrollCacheExtent.pixels(250),
+                    slivers: [_TimedSliver(work, child: sliver)],
+                  ),
           ),
         );
         for (var frame = 1; frame <= 12; frame++) {
-          controller.jumpTo(frame * 48);
+          jump(frame * 48);
           await tester.pump();
         }
         work
@@ -111,7 +163,7 @@ void main() {
         final samples = <int>[];
         for (var frame = 13; frame <= 44; frame++) {
           final timer = Stopwatch()..start();
-          controller.jumpTo(frame * 48);
+          jump(frame * 48);
           await tester.pump();
           timer.stop();
           samples.add(timer.elapsedMicroseconds);

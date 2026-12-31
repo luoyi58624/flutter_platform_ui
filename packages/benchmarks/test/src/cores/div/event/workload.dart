@@ -90,7 +90,7 @@ enum EventScene {
       final target = hit.target;
       final active = level < listeners;
       final correct = div
-          ? target is RenderDiv && (target.event != null) == active
+          ? target is RenderDiv && (EventEngin.of(target)?.event != null) == active
           : (active ? target is RenderPointerListener : target is RenderConstrainedBox);
       if (!correct) throw StateError('$name div=$div level=$level target=$target');
       level++;
