@@ -30,7 +30,6 @@ class const InputNumber({
   super.style,
   super.placeholderStyle,
   super.caretStyle,
-  super.scrollController,
 
   /// 紧随数值的只读单位。编辑、复制与输入法仍使用原始数值草稿。
   final String? unit,

@@ -1,8 +1,8 @@
 # Tree
 
-无主题依赖的双轴虚拟树，从 `package:core_widgets/base_widgets.dart` 导入。`controller`、`style`、`event` 分别处理状态、外观与交互，`builder` 定制节点内容。
+无主题依赖的纵向虚拟树，从 `package:core_widgets/base_widgets.dart` 导入。`controller`、`style`、`event` 分别处理状态、外观与交互，`builder` 定制节点内容。
 
-- `TreeController` 持有节点、选择、展开、滚动位置、焦点。
+- `TreeController` 持有节点、选择、展开和焦点。只读的 `scrollState` 返回最近挂载的真实视口，未挂载时为 `null`。
 - `TreeStyle` 声明尺寸和各结构面的样式，支持 `copyWith`。
 - `TreeEvent` 从 `event.dart` 导入，接收用户交互；直接操作控制器只通知监听者，不触发用户事件。
 
@@ -58,9 +58,9 @@ Tree(
 
 树需要有界宽度。`height` 指定视口高度；省略时与表格一样按内容取高，并受父级最大高度限制。父级高度无界时全部行依次排开，不进行纵向虚拟化。
 
-有限高度下只构建视口和上下各两行缓存，固定行高支持直接跳转远处，不构建中间节点。纵向使用 `SliverFixedExtentList`，双轴滚动复用表格的 `TwoAxisScroll`。
+有限高度下只构建视口和上下各两行缓存，固定行高支持直接跳转远处，不构建中间节点。纵向使用 `VirtualList.builder`，设置 `overflowX: true` 以容纳宽标签。横向滚轮不会改变纵向位置。
 
-横向零点跟随阅读方向，RTL 从右侧起算。方向键、Home、End 移到深层节点时，先把该行滚入视口，再按实际量出的前缀露出标签开头。长文件名只保证可读起点，不强迫滚到末尾；通过滚动控制器单独平移时不主动回正。
+横向零点跟随阅读方向，RTL 从右侧起算。方向键、Home、End 移到深层节点时，先把该行滚入视口，再按实际量出的前缀露出标签开头。长文件名只保证可读起点，不强迫滚到末尾。通过 `controller.scrollState?.scrollTo(x: 80)` 单独平移时不主动回正；使用 `controller.scrollState?.offset2D` 读取横纵偏移。
 
 横向宽度由实际挂载行逐步测量，首次显示更宽节点时横向范围可能增长；未显示的内容不会为测宽提前构建。键盘远跳时在目标行测出真实前缀的同一轮布局内定位，不等到下一帧。行使用实际窗口宽度决定省略位置，邻近深层节点把横轴撑宽后，切回根目录仍可看见文件名末尾的省略号。
 

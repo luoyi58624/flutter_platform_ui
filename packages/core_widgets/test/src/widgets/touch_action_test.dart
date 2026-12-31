@@ -96,9 +96,8 @@ void main() {
     expect(calls, [0, 0]);
   });
 
-  Future<ScrollDriver> mountList(WidgetTester tester, List<int> calls, {bool prevent = false}) async {
-    final controller = ScrollDriver();
-    addTearDown(controller.dispose);
+  Future<GlobalKey<ScrollState>> mountList(WidgetTester tester, List<int> calls, {bool prevent = false}) async {
+    final controller = GlobalKey<ScrollState>();
     await tester.pumpWidget(
       EventEngin.root(
         child: Directionality(
@@ -108,9 +107,9 @@ void main() {
               width: 200,
               height: 180,
               child: TouchActionScope(
-                scrollController: controller,
+                scrollKey: controller,
                 child: Scroll(
-                  controller: controller,
+                  key: controller,
                   physics: .clamp,
                   scrollBehavior: const ScrollBehavior().copyWith(overscroll: false, scrollbars: false),
                   children: [
@@ -142,7 +141,7 @@ void main() {
     final gesture = await tester.startGesture(tester.getCenter(find.byKey(const ValueKey(2))));
     await gesture.moveBy(const Offset(0, -32));
     await gesture.moveBy(const Offset(0, -32));
-    expect(controller.offset, greaterThan(0));
+    expect(controller.currentState!.offset, greaterThan(0));
     await tester.pump(const Duration(milliseconds: 550));
     await gesture.up();
     expect(calls, isEmpty);
@@ -155,16 +154,16 @@ void main() {
     final gesture = await tester.startGesture(tester.getCenter(find.byKey(const ValueKey(0))));
     await tester.pump(const Duration(milliseconds: 501));
     await gesture.moveTo(tester.getCenter(find.byKey(const ValueKey(1))));
-    expect(controller.offset, 0);
+    expect(controller.currentState!.offset, 0);
     final edge = tester.getBottomLeft(find.byType(TouchActionScope)) + const Offset(100, -4);
     await gesture.moveTo(edge);
     await tester.pump();
     for (var frame = 0; frame < 4; frame++) {
       await tester.pump(const Duration(milliseconds: 40));
     }
-    expect(controller.offset, greaterThan(4));
+    expect(controller.currentState!.offset, greaterThan(4));
     expect(calls, isEmpty);
-    final selected = (176 + controller.offset) ~/ 60;
+    final selected = (176 + controller.currentState!.offset) ~/ 60;
     await gesture.up();
     await tester.pump(const Duration(milliseconds: 100));
     expect(calls, [selected]);

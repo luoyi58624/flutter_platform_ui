@@ -10,7 +10,8 @@ import '../../../events/event.dart' show Event;
 import '../../../foundation/haptics.dart' show TouchHaptics;
 import '../../div/index.dart' show Div, ThemeModeProvider;
 import '../../div/event/index.dart' show PointerEventDetails;
-import '../position.dart' show ScrollHostPosition, ScrollDriver;
+import '../position.dart' show ScrollHostPosition;
+import '../scroll.dart' show ScrollState, ScrollInternals;
 
 part 'painter.dart';
 part 'view.dart';
@@ -113,10 +114,12 @@ class Scrollbar {
     return dark ? const .new(0x80ffffff) : const .new(0x66000000);
   }
 
-  /// 按 [direction] 读取 [controller] 的位置来装饰 [child]，不要另建滚动位置。
-  Widget build(BuildContext context, Widget child, ScrollDriver controller, AxisDirection direction) {
+  /// 直接使用 [state] 的 [axis] 轴 装饰 [child]，不另建滚动位置。
+  Widget build(BuildContext context, Widget child, ScrollState state, Axis axis) {
     assert(!fadeDelay.isNegative && !fadeDuration.isNegative);
-    return _ScrollbarView(controller: controller, direction: direction, config: this, child: child);
+    final position = state.positionOf(axis);
+    if (position == null) return child;
+    return _ScrollbarView(position: position, direction: position.axisDirection, config: this, child: child);
   }
 }
 
@@ -125,5 +128,5 @@ class NoScrollbar extends Scrollbar {
   const NoScrollbar();
 
   @override
-  Widget build(BuildContext context, Widget child, ScrollDriver controller, AxisDirection direction) => child;
+  Widget build(BuildContext context, Widget child, ScrollState state, Axis axis) => child;
 }

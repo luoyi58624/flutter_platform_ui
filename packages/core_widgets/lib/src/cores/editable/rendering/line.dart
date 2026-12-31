@@ -59,6 +59,17 @@ class EditableTextConfig {
   /// 水平对齐。
   final TextAlign align;
 
+  /// 不换行时各行共用的水平锚点。换行时每行等宽，不需要额外平移。
+  double get lineAnchor => softWrap
+      ? 0
+      : switch (align) {
+          .left => 0,
+          .right => 1,
+          .center => .5,
+          .end => direction == .rtl ? 0 : 1,
+          .start || .justify => direction == .rtl ? 1 : 0,
+        };
+
   /// 系统文字缩放。
   final TextScaler scaler;
 
@@ -375,9 +386,6 @@ class EditableScope extends ChangeNotifier {
   /// 已挂载的行，键为逻辑行号。
   final Map<int, RenderEditableLine> lines = {};
 
-  /// 已挂载行中最宽的自然宽度，不换行时决定横向内容宽度。
-  final ValueNotifier<double> contentWidth = ValueNotifier(0);
-
   /// 最近一次行排版使用的宽度，供未挂载行的临时测量沿用。
   double wrapWidth = double.infinity;
 
@@ -469,15 +477,6 @@ class EditableScope extends ChangeNotifier {
     return TextPosition(offset: layout.start + hit.offset, affinity: hit.affinity);
   }
 
-  /// 行排版后登记自然宽度。
-  void reportWidth() {
-    var width = 0.0;
-    for (final line in lines.values) {
-      width = math.max(width, line.naturalWidth);
-    }
-    contentWidth.value = width;
-  }
-
   int _lineCount;
 
   // 增删行后，编辑点以下的行号整体平移，各行显示的原文随之错位。
@@ -527,7 +526,6 @@ class EditableScope extends ChangeNotifier {
     buffer.removeListener(_reuseShiftedLayouts);
     _scratch.dispose();
     _probe.dispose();
-    contentWidth.dispose();
     contentPadding.dispose();
     super.dispose();
   }
@@ -1066,22 +1064,24 @@ class RenderEditableLine extends RenderBox {
   void _layoutLine({_InlineContent? inlineContent, List<PlaceholderDimensions>? inlineDimensions}) {
     final config = _scope.config;
     final caret = config.caretWidth;
-    // 末尾留出光标宽度，贴右边缘的光标不会被裁掉。
-    final available = constraints.hasBoundedWidth ? math.max(0.0, constraints.maxWidth - caret) : double.infinity;
+    // 不换行时虚拟列表以视口宽度为下限。短行仍按视口对齐，长行用自然宽度上报行程。
+    final width = constraints.hasBoundedWidth ? constraints.maxWidth : constraints.minWidth;
+    final available = math.max(0.0, width - caret);
     lineLayout._perform(
       _scope,
       _index,
-      minWidth: available.isFinite ? available : 0,
+      minWidth: available,
       maxWidth: config.softWrap ? available : double.infinity,
       inlineContent: inlineContent,
       inlineDimensions: inlineDimensions,
     );
-    if (available.isFinite) _scope.wrapWidth = available;
+    _scope.wrapWidth = available;
     naturalWidth = lineLayout.painter.maxIntrinsicWidth.ceilToDouble() + caret;
-    size = constraints.constrain(Size(lineLayout.painter.width + caret, lineLayout.height));
+    size = constraints.constrain(
+      .new(config.softWrap ? lineLayout.painter.width + caret : naturalWidth, lineLayout.height),
+    );
     _positionInlineChildren();
     _stale = false;
-    if (!config.softWrap) _scope.reportWidth();
     _scope.markLinesChanged();
   }
 
@@ -1119,9 +1119,9 @@ class RenderEditableLine extends RenderBox {
       final tail = layout.caretRect(length, TextAffinity.upstream, 0);
       rects.add(
         _alignSelectionRow(
-          _scope.config.direction == TextDirection.rtl
-              ? Rect.fromLTRB(0, tail.top, tail.left, tail.bottom)
-              : Rect.fromLTRB(tail.left, tail.top, size.width, tail.bottom),
+          _scope.config.direction == .rtl
+              ? .fromLTRB(_lineBox.left, tail.top, tail.left, tail.bottom)
+              : .fromLTRB(tail.left, tail.top, _lineBox.right, tail.bottom),
         ),
       );
     } else if (newline) {
@@ -1137,10 +1137,21 @@ class RenderEditableLine extends RenderBox {
   Rect _newlineBox(int offset) =>
       _alignSelectionRow(lineLayout.caretRect(offset, TextAffinity.downstream, _scope.selectionBreakWidth));
 
-  // 整行色带：单行定高时只覆盖光标带，不铺满撑高的行盒。
+  // 横向溢出时短行的布局宽度不再包含最长行留出的空白，整行色带仍要覆盖这段空白。
   Rect get _lineBox {
     final band = lineLayout.caretBand;
-    return band == null ? Offset.zero & size : Rect.fromLTWH(0, band.inset, size.width, band.extent);
+    if (band != null) return .fromLTWH(0, band.inset, size.width, band.extent);
+    if (!_scope.config.softWrap) {
+      for (var node = parent; node != null; node = node.parent) {
+        if (node is! RenderVirtualItems) continue;
+        final width = node.size.width;
+        if (width > size.width) {
+          return .fromLTWH((size.width - width) * _scope.config.lineAnchor, 0, width, size.height);
+        }
+        break;
+      }
+    }
+    return Offset.zero & size;
   }
 
   @override

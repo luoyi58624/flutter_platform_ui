@@ -32,7 +32,7 @@ Web 保留浏览器原生菜单。当前引擎对密码类型的配置更新不�
 
 `readOnly`、`disabled`、`autofocus`、`focusNode` 和 `scrollbars`
 通过 Widget 参数声明，State 默认读取，宿主按需覆写。内核与外壳使用同一 getter，不另建同义转发；
-外部焦点节点与内部默认节点、外部滚动控制器与实际滚动轴仍按资源职责分别管理。
+外部焦点节点由调用方管理，默认焦点节点由编辑器管理。通过 `EditableState.scrollState` 读取正文挂载期间的 `ScrollState`；横纵偏移用 `offset2D` 读取，回到行首用 `scrollTo(x: 0)`，不改变纵向位置。
 
 Web 默认遵循 `BrowserContextMenu.enabled`，使用浏览器原生菜单，不取消右键事件，也不叠加 Flutter 选区菜单。显式调用 `BrowserContextMenu.disableContextMenu()` 后沿用自定义菜单。只读输入在 Web 同样建立只读的原生输入节点，同步选区以支持复制，但拒绝平台正文修改；其他平台的只读内容继续并入文档选区。
 

@@ -14,7 +14,7 @@ void main() {
   const viewportWidth = 300.0;
 
   Widget shell({
-    required ScrollDriver controller,
+    required GlobalKey<ScrollState> controller,
     required Future<void> Function() onRefresh,
     List<OverscrollNotification>? overscrolls,
   }) {
@@ -30,11 +30,11 @@ void main() {
               overscrolls?.add(n);
               return false;
             },
-            child: Scroll.virtual(
+            child: Scroll(
               refresher: AndroidRefresher(),
-              controller: controller,
+              key: controller,
               onRefresh: onRefresh,
-              segments: [
+              children: [
                 VirtualList(
                   children: [
                     for (var i = 0; i < 40; i++)
@@ -70,8 +70,7 @@ void main() {
   }
 
   testWidgets('位移公式：视口外滑入 → 线性段 → 弹弓张力段 → 停靠 → 原地缩小收起', (tester) async {
-    final controller = ScrollDriver();
-    addTearDown(controller.dispose);
+    final controller = GlobalKey<ScrollState>();
     var refreshCount = 0;
     late void Function() completeRefresh;
     await tester.pumpWidget(
@@ -162,8 +161,7 @@ void main() {
   }, variant: TargetPlatformVariant.only(.android));
 
   testWidgets('阈值阻尼：原始拉距 100（阻尼后 50 < 64）不触发，130（65 > 64）触发', (tester) async {
-    final controller = ScrollDriver();
-    addTearDown(controller.dispose);
+    final controller = GlobalKey<ScrollState>();
     var refreshCount = 0;
     await tester.pumpWidget(shell(controller: controller, onRefresh: () async => refreshCount++));
     await tester.pump();
@@ -191,8 +189,7 @@ void main() {
   }, variant: TargetPlatformVariant.only(.android));
 
   testWidgets('回收语义：上拖先让指示器回位，列表纹丝不动；完全回位后才滚动', (tester) async {
-    final controller = ScrollDriver();
-    addTearDown(controller.dispose);
+    final controller = GlobalKey<ScrollState>();
     await tester.pumpWidget(shell(controller: controller, onRefresh: () async {}));
     await tester.pump();
 
@@ -204,7 +201,7 @@ void main() {
     final pulledTop = tester.getTopLeft(spinnerFinder).dy;
     await gesture.moveBy(const .new(0, -60));
     await tester.pump(const .new(milliseconds: 16));
-    expect(controller.position.pixels, 0.0);
+    expect(controller.currentState!.offset, 0.0);
     expect(spinnerFinder, findsOneWidget);
     // 指示器确实回移了（travel 随拉出减少而上移）。
     expect(tester.getTopLeft(spinnerFinder).dy, lessThan(pulledTop));
@@ -213,12 +210,12 @@ void main() {
     await gesture.moveBy(const .new(0, -80));
     await tester.pump(const .new(milliseconds: 16));
     expect(spinnerFinder, findsNothing);
-    expect(controller.position.pixels, closeTo(40.0, 1.0));
+    expect(controller.currentState!.offset, closeTo(40.0, 1.0));
 
     // 回位后再下拖回到顶：普通滚动恢复正常，滚回 0 后重新进入拉出。
     await gesture.moveBy(const .new(0, 40));
     await tester.pump(const .new(milliseconds: 16));
-    expect(controller.position.pixels, 0.0);
+    expect(controller.currentState!.offset, 0.0);
     await gesture.moveBy(const .new(0, 30));
     await tester.pump(const .new(milliseconds: 16));
     expect(spinnerFinder, findsOneWidget);
@@ -229,8 +226,7 @@ void main() {
   }, variant: TargetPlatformVariant.only(.android));
 
   testWidgets('取消收回：松手瞬间弧与箭头清空，空指示器 30% 透明滑回（官方 finishSpinner 取消分支）', (tester) async {
-    final controller = ScrollDriver();
-    addTearDown(controller.dispose);
+    final controller = GlobalKey<ScrollState>();
     await tester.pumpWidget(shell(controller: controller, onRefresh: () async {}));
     await tester.pump();
 
@@ -255,8 +251,7 @@ void main() {
   }, variant: TargetPlatformVariant.only(.android));
 
   testWidgets('松手后立即收拢箭头，弧线在 12 点处接入不确定进度', (tester) async {
-    final controller = ScrollDriver();
-    addTearDown(controller.dispose);
+    final controller = GlobalKey<ScrollState>();
     late void Function() completeRefresh;
     await tester.pumpWidget(
       shell(
@@ -300,22 +295,21 @@ void main() {
   }, variant: TargetPlatformVariant.only(.android));
 
   testWidgets('stretch 互斥：指尖拉出期零越界通知（不激活过度动画）', (tester) async {
-    final controller = ScrollDriver();
-    addTearDown(controller.dispose);
+    final controller = GlobalKey<ScrollState>();
     final overscrolls = <OverscrollNotification>[];
     await tester.pumpWidget(shell(controller: controller, onRefresh: () async {}, overscrolls: overscrolls));
     await tester.pump();
 
     // 从列表中部一路拖到顶再继续拉出：边缘前正常滚动、越过边缘进指示器，
     // 全程不得派发 OverscrollNotification（stretch 不与刷新指示器同时激活）。
-    controller.jumpTo(60);
+    controller.currentState!.jumpTo(60);
     await tester.pump();
     final gesture = await startPull(tester);
     for (var i = 0; i < 5; i++) {
       await gesture.moveBy(const .new(0, 40));
       await tester.pump(const .new(milliseconds: 16));
     }
-    expect(controller.position.pixels, 0.0);
+    expect(controller.currentState!.offset, 0.0);
     expect(spinnerFinder, findsOneWidget);
     // 拉出 = 200 - 60(滚动消耗) = 140 > 128 → armed
     expect(overscrolls, isEmpty);
@@ -329,21 +323,20 @@ void main() {
   }, variant: TargetPlatformVariant.only(.android));
 
   testWidgets('惯性触顶自行结算，不派发官方越界通知，也不拉出指示器', (tester) async {
-    final controller = ScrollDriver();
-    addTearDown(controller.dispose);
+    final controller = GlobalKey<ScrollState>();
     final overscrolls = <OverscrollNotification>[];
     await tester.pumpWidget(shell(controller: controller, onRefresh: () async {}, overscrolls: overscrolls));
     await tester.pump();
-    controller.jumpTo(400);
+    controller.currentState!.jumpTo(400);
     await tester.pump();
 
     // 快速下滑 fling → 松手 ballistic 冲向顶部。
     await tester.fling(find.byType(Scroll), const .new(0, 300), 3000);
-    expect(controller.position.motion, ScrollMotion.fling);
+    expect(controller.currentState!.isScrolling.value, isTrue);
     await tester.pumpAndSettle();
     expect(overscrolls, isEmpty);
-    expect(controller.position.motion, ScrollMotion.idle);
-    expect(controller.position.pixels, 0.0);
+    expect(controller.currentState!.isScrolling.value, isFalse);
+    expect(controller.currentState!.offset, 0.0);
     expect(spinnerFinder, findsNothing);
     await tester.pumpAndSettle();
     expect(spinnerFinder, findsNothing);

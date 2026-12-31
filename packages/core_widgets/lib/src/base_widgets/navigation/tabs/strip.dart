@@ -14,31 +14,33 @@ extension _TabsStrip<T> on TabsState<T> {
             widget.equalWidth &&
             constraints.hasBoundedWidth &&
             constraints.maxWidth >= widget.tabs.length * widget.minTabWidth;
-        return Scroll.single(
+        return Scroll(
           primary: false,
-          scrollDirection: .horizontal,
-          child: SizedBox(
-            width: wide ? math.min(constraints.maxWidth, widget.tabs.length * widget.maxTabWidth) : null,
-            child: ButtonGroup<T>.single(
-              semantics: Semantics(container: true, explicitChildNodes: true, role: .tabBar),
-              block: wide,
-              modelValue: _stripModel,
-              disabled: widget.disabled,
-              autofocus: widget.autofocus,
-              items: [
-                for (final tab in widget.tabs)
-                  ButtonGroupItem(
-                    value: tab.value,
-                    child: tab.label,
-                    disabled: tab.disabled,
-                    semanticLabel: tab.semanticLabel,
-                    onPressed: () => _choose(tab.value),
-                  ),
-              ],
-              itemStyleBuilder: _tabStyle,
-              itemBuilder: _buildTab,
+          scrollAxis: .horizontal,
+          children: [
+            SizedBox(
+              width: wide ? math.min(constraints.maxWidth, widget.tabs.length * widget.maxTabWidth) : null,
+              child: ButtonGroup<T>.single(
+                semantics: Semantics(container: true, explicitChildNodes: true, role: .tabBar),
+                block: wide,
+                modelValue: _stripModel,
+                disabled: widget.disabled,
+                autofocus: widget.autofocus,
+                items: [
+                  for (final tab in widget.tabs)
+                    ButtonGroupItem(
+                      value: tab.value,
+                      child: tab.label,
+                      disabled: tab.disabled,
+                      semanticLabel: tab.semanticLabel,
+                      onPressed: () => _choose(tab.value),
+                    ),
+                ],
+                itemStyleBuilder: _tabStyle,
+                itemBuilder: _buildTab,
+              ),
             ),
-          ),
+          ],
         );
       },
     ),

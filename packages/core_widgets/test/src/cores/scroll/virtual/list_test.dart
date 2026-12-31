@@ -7,18 +7,17 @@ import '../../../../support/layout.dart';
 import '../../div/support/el_finders.dart' show ElTextFinders;
 import '../../div/support/el_test_app.dart';
 
-ScrollDriver _setup(WidgetTester tester, {Size? size}) {
+GlobalKey<ScrollState> _setup(WidgetTester tester, {Size? size}) {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size ?? .new(320, 240);
   addTearDown(tester.view.resetDevicePixelRatio);
   addTearDown(tester.view.resetPhysicalSize);
-  final controller = ScrollDriver();
-  addTearDown(controller.dispose);
+  final controller = GlobalKey<ScrollState>();
   return controller;
 }
 
 Widget _page(
-  ScrollDriver controller,
+  GlobalKey<ScrollState> controller,
   List<Widget> slivers, {
   Axis axis = .vertical,
   bool reverse = false,
@@ -26,13 +25,13 @@ Widget _page(
 }) => ElTestApp(
   home: Directionality(
     textDirection: direction,
-    child: Scroll.virtual(
-      controller: controller,
-      scrollDirection: axis,
+    child: Scroll(
+      key: controller,
+      scrollAxis: axis,
       reverse: reverse,
       physics: .clamp,
       scrollCacheExtent: .pixels(0),
-      segments: slivers,
+      children: slivers,
     ),
   ),
 );
@@ -192,21 +191,21 @@ void main() {
         ),
       ]),
     );
-    controller.jumpTo(800);
+    controller.currentState!.jumpTo(800);
     await _settle(tester);
     final work = first.work;
     expect(first.state!.mounted, isTrue);
     for (final offset in [840.0, 880.0, 920.0, 880.0, 840.0]) {
-      controller.jumpTo(offset);
+      controller.currentState!.jumpTo(offset);
       await tester.pump();
     }
     expect(first.work, work);
-    controller.jumpTo(0);
+    controller.currentState!.jumpTo(0);
     await _settle(tester);
     expect(first.mounts, 1);
     expect(first.state!.mounted, isTrue);
 
-    controller.jumpTo(800);
+    controller.currentState!.jumpTo(800);
     await _settle(tester);
     keep.value = false;
     await _settle(tester);
@@ -235,7 +234,7 @@ void main() {
     expect(records.first.paints, greaterThan(0), reason: '先让首项可见，确保已经建立真实图层。');
     final before = [for (final record in records) record.work];
 
-    controller.jumpTo(800);
+    controller.currentState!.jumpTo(800);
     await tester.pump();
     expect(find.elText('图层 0').hitTestable(), findsNothing);
     final offscreenPaints = records.first.paints;
@@ -245,7 +244,7 @@ void main() {
     expect(records.first.paints, offscreenPaints, reason: '离屏边界不能因旧图层仍挂接而独立重画。');
     expect([for (final record in records) record.work], before);
 
-    controller.jumpTo(0);
+    controller.currentState!.jumpTo(0);
     await tester.pump();
     expect(find.elText('图层 0').hitTestable(), findsOneWidget);
     expect(records.first.paints, greaterThan(offscreenPaints), reason: '回到视口后必须绘制离屏期间积累的脏内容。');
@@ -298,29 +297,29 @@ void main() {
     final before = [for (final record in records) record.work];
     expect(tester.getRect(find.byKey(ValueKey('混排常驻 0'))), Rect.fromLTWH(0, 30, 120, 60));
     expect(tester.getRect(find.byKey(ValueKey('混排常驻 2'))), Rect.fromLTWH(0, 190, 120, 100));
-    expect(controller.position.maxScrollExtent, closeTo(1300, .01));
+    expect(controller.currentState!.maxScrollExtent, closeTo(1300, .01));
 
-    controller.jumpTo(290);
+    controller.currentState!.jumpTo(290);
     await _settle(tester);
     expect(find.elText('混排回收 0').hitTestable(), findsOneWidget);
     await tester.tapAt(.new(160, 20));
     expect(taps, [0]);
     final firstWindowFactories = factories;
 
-    controller.jumpTo(890);
+    controller.currentState!.jumpTo(890);
     await _settle(tester);
     expect(find.elText('混排回收 15').hitTestable(), findsOneWidget);
     await tester.tapAt(.new(160, 20));
     expect(taps, [0, 15]);
     expect(factories, firstWindowFactories, reason: '混排不能破坏 Recycler 同类槽位的跨窗口复用。');
 
-    controller.jumpTo(controller.position.maxScrollExtent);
+    controller.currentState!.jumpTo(controller.currentState!.maxScrollExtent);
     await _settle(tester);
-    expect(controller.position.maxScrollExtent, closeTo(1300, .01));
+    expect(controller.currentState!.maxScrollExtent, closeTo(1300, .01));
     expect(find.elText('混排回收 29').hitTestable(), findsOneWidget);
     expect(tester.getRect(find.byKey(ValueKey('混排尾部'))), Rect.fromLTWH(0, 190, 320, 50));
 
-    controller.jumpTo(0);
+    controller.currentState!.jumpTo(0);
     await _settle(tester);
     expect(tester.getRect(find.byKey(ValueKey('混排常驻 0'))), Rect.fromLTWH(0, 30, 120, 60));
     expect(tester.getRect(find.byKey(ValueKey('混排常驻 2'))), Rect.fromLTWH(0, 190, 120, 100));
@@ -367,7 +366,7 @@ void main() {
         record.paints = 0;
         record.hitTests = 0;
       }
-      controller.jumpTo(scenario.offset);
+      controller.currentState!.jumpTo(scenario.offset);
       await tester.pump();
       expect(tester.takeException(), isNull);
       expect([for (final record in records) record.work], baseline, reason: '普通滚动不能再次调用任何条目的 layout 或 build。');
@@ -434,13 +433,13 @@ void main() {
     expect(tester.getRect(find.byKey(keys[1])), Rect.fromLTWH(88, 80, 140, 60));
     expect(tester.getRect(find.byKey(keys[2])), Rect.fromLTWH(118, 148, 80, 30));
     expect(tester.getRect(find.byKey(ValueKey('自然后续'))), Rect.fromLTWH(0, 194, 320, 100));
-    expect(controller.position.maxScrollExtent, closeTo(54, .01));
+    expect(controller.currentState!.maxScrollExtent, closeTo(54, .01));
     await tester.tapAt(.new(150, 76));
     expect(taps, isEmpty, reason: '条目间距不能误命中相邻条目。');
     await tester.tapAt(tester.getCenter(find.byKey(keys[1])));
     expect(taps, [1]);
 
-    controller.jumpTo(54);
+    controller.currentState!.jumpTo(54);
     await tester.pump();
     expect(tester.getRect(find.byKey(ValueKey('自然后续'))), Rect.fromLTWH(0, 140, 320, 100));
     expect(tester.getRect(find.byKey(keys[2])), Rect.fromLTWH(118, 94, 80, 30));
@@ -513,12 +512,12 @@ void main() {
     await _settle(tester);
     expect(tester.getRect(find.byKey(ValueKey('反向一'))), Rect.fromLTWH(140, 75, 180, 50));
     expect(tester.getRect(find.byKey(ValueKey('反向二'))), Rect.fromLTWH(-45, 65, 180, 70));
-    expect(controller.position.maxScrollExtent, closeTo(45, .01));
+    expect(controller.currentState!.maxScrollExtent, closeTo(45, .01));
     await tester.tapAt(.new(230, 100));
     await tester.tapAt(.new(45, 100));
     expect(taps, [0, 1]);
 
-    controller.jumpTo(35);
+    controller.currentState!.jumpTo(35);
     await tester.pump();
     expect(tester.getRect(find.byKey(ValueKey('反向一'))), Rect.fromLTWH(175, 75, 180, 50));
     expect(tester.getRect(find.byKey(ValueKey('反向二'))), Rect.fromLTWH(-10, 65, 180, 70));
@@ -579,7 +578,7 @@ void main() {
     expect(textRect.height, greaterThan(beforeTextHeight));
     expect(textRect.top, 156);
     expect(footer.top, closeTo(textRect.bottom, .01));
-    expect(controller.position.maxScrollExtent, closeTo(footer.bottom - 240, .01));
+    expect(controller.currentState!.maxScrollExtent, closeTo(footer.bottom - 240, .01));
 
     height.value = 20;
     await _settle(tester);
@@ -636,7 +635,7 @@ void main() {
     await _settle(tester);
     expect(find.byType(_ProbeItem, skipOffstage: false), findsNothing);
     expect(records.map((record) => record.disposals), everyElement(1));
-    expect(controller.position.maxScrollExtent, 0);
+    expect(controller.currentState!.maxScrollExtent, 0);
   });
 
   testWidgets('ensureVisible 能定位从未显示但已经挂载的远处子项', (tester) async {
@@ -659,10 +658,10 @@ void main() {
     expect(records[75].mounts, 1);
     final before = [for (final record in records) record.work];
 
-    await ScrollScope.reveal(target.currentContext!, alignment: .5, duration: .zero);
+    await Scroll.reveal(target.currentContext!, alignment: .5, duration: .zero);
     await tester.pump();
     expect(tester.takeException(), isNull);
-    expect(controller.offset, closeTo(2900, .01));
+    expect(controller.currentState!.offset, closeTo(2900, .01));
     expect(tester.getRect(find.byKey(target)), Rect.fromLTWH(0, 100, 120, 40));
     expect([for (final record in records) record.work], before);
     expect(records.map((record) => record.mounts), everyElement(1));

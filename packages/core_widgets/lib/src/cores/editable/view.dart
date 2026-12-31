@@ -17,17 +17,9 @@ import '../component/index.dart';
 import '../div/index.dart';
 import '../div/element/element.dart' show DivInheritance;
 import '../div/render/render.dart' show RenderDivBinding;
-import '../scroll/index.dart'
-    show
-        NoScrollbar,
-        Scroll,
-        VirtualPadding,
-        ScrollPhysics,
-        ScrollDriver,
-        ScrollHostPosition,
-        VirtualList,
-        VirtualListController;
-import '../scroll/internal/two_axis_scroll.dart' show TwoAxisScroll;
+import '../scroll/index.dart' show Scroll, NoScrollbar, VirtualPadding, ScrollPhysics, VirtualList, ScrollState;
+import '../scroll/position.dart' show ScrollHostPosition;
+import '../scroll/scroll.dart' show ScrollInternals;
 import '../selection/core/core.dart'
     show
         SelectionActions,
@@ -96,8 +88,6 @@ class Editable extends StatefulWidget {
     this.maxLine,
     this.inputConfiguration,
     this.scrollPhysics,
-    this.verticalScrollController,
-    this.horizontalScrollController,
     this.scrollbars = true,
     this.cacheExtent = 500,
     this.obscuringCharacter,
@@ -185,12 +175,6 @@ class Editable extends StatefulWidget {
 
   /// 正文滚动物理策略。
   final ScrollPhysics? scrollPhysics;
-
-  /// 外部纵向滚动控制器，由调用方释放；省略时由 State 管理。
-  final ScrollDriver? verticalScrollController;
-
-  /// 外部横向滚动控制器，由调用方释放；省略时由 State 管理。
-  final ScrollDriver? horizontalScrollController;
 
   /// 是否装配环境提供的滚动条；单行不装配滚动条。
   final bool scrollbars;

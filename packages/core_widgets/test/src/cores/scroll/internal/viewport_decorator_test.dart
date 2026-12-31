@@ -6,15 +6,14 @@ import '../../div/support/el_test_app.dart';
 
 void main() {
   for (final twoAxis in [false, true]) {
-    final name = twoAxis ? 'TwoAxisScroll' : 'Scroll';
+    final name = twoAxis ? 'Scroll + overflowX' : 'Scroll';
 
-    testWidgets('$name 的 viewportDecorator 可直接组合普通文本并保留语义', (tester) async {
+    testWidgets('$name 的 builder 可直接组合普通文本并保留语义', (tester) async {
       final semantics = tester.ensureSemantics();
       try {
-        final vertical = ScrollDriver();
+        final single = GlobalKey<ScrollState>();
         addTearDown(() async {
           await tester.pumpWidget(const Div(style: .new(width: 0, height: 0)));
-          vertical.dispose();
         });
 
         const footerKey = ValueKey('decorator-footer');
@@ -32,16 +31,7 @@ void main() {
             itemCount: 40,
           ),
         ];
-        final scroll = twoAxis
-            ? TwoAxisScroll.virtual(
-                verticalController: vertical,
-                scrollbars: false,
-                contentWidth: (width) => width + 160,
-                viewportDecorator: decorate,
-                segments: slivers,
-              )
-            : Scroll.virtual(controller: vertical, viewportDecorator: decorate, segments: slivers);
-
+        final scroll = Scroll(key: single, overflowX: twoAxis, builder: decorate, children: slivers);
         await tester.pumpWidget(
           ElTestApp(
             scrollBehavior: const ScrollBehavior().copyWith(scrollbars: false),
@@ -55,17 +45,18 @@ void main() {
 
         // 装饰使用普通 Column/Text，不在测试端补语义标记。
         expect(tester.takeException(), isNull);
-        expect(vertical.position.maxScrollExtent, greaterThan(64));
+        final position = single.currentState!;
+        expect(position.maxScrollExtent, greaterThan(64));
         expect(tester.getSemantics(find.byKey(const ValueKey('body-0'))).getSemanticsData().label, contains('正文 0'));
         expect(tester.getSemantics(find.byKey(footerKey)).getSemanticsData().label, contains('固定装饰'));
         final footerBefore = tester.getRect(find.byKey(footerKey));
 
-        vertical.jumpTo(64);
+        position.jumpTo(64);
         await tester.pump();
         await tester.pump();
 
         expect(tester.takeException(), isNull);
-        expect(vertical.offset, closeTo(64, 0.01));
+        expect(position.offset, closeTo(64, 0.01));
         expect(tester.getRect(find.byKey(footerKey)), footerBefore);
         // 每次重新读取当前语义节点，避免持有上一次构建的旧节点。
         expect(tester.getSemantics(find.byKey(const ValueKey('body-2'))).getSemanticsData().label, contains('正文 2'));

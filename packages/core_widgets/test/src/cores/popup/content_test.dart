@@ -8,9 +8,9 @@ import '../div/support/el_test_app.dart';
 const _panel = ValueKey('panel');
 
 /// 目标位于列表顶部 100 处，滚动列表即可移动目标。
-Widget _scrollHost(ScrollDriver controller, GlobalKey<PopupState> popup, WidgetBuilder builder) => ElTestApp(
+Widget _scrollHost(GlobalKey<ScrollState> controller, GlobalKey<PopupState> popup, WidgetBuilder builder) => ElTestApp(
   home: Scroll(
-    controller: controller,
+    key: controller,
     children: [
       const Div(style: Style(height: 100)),
       Div(
@@ -29,8 +29,7 @@ Widget _scrollHost(ScrollDriver controller, GlobalKey<PopupState> popup, WidgetB
 void main() {
   testWidgets('父级重建时沿用同一个 builder 也刷新内容', (tester) async {
     final popup = GlobalKey<PopupState>();
-    final controller = ScrollDriver();
-    addTearDown(controller.dispose);
+    final controller = GlobalKey<ScrollState>();
     var height = 40.0;
     Widget builder(BuildContext _) => Div(
       key: _panel,
@@ -39,7 +38,7 @@ void main() {
     await tester.pumpWidget(_scrollHost(controller, popup, builder));
     popup.currentState!.open();
     await tester.pump();
-    controller.jumpTo(30);
+    controller.currentState!.jumpTo(30);
     await tester.pump();
     expect(tester.getSize(find.byKey(_panel)), const Size(80, 40));
 

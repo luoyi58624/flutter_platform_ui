@@ -3,6 +3,7 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/src/cores/div/event/engin.dart' show EventInputBinding;
 import 'package:core_widgets/style.dart';
+import 'package:flutter/gestures.dart' show PointerScrollEvent;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/layout.dart';
@@ -12,7 +13,7 @@ class _Binding extends AutomatedTestWidgetsFlutterBinding with EventInputBinding
 void main() {
   _Binding();
 
-  testWidgets('独立根表格可排序和双轴拖动正文，拖行高手柄不带动正文', (tester) async {
+  testWidgets('独立根表格可排序、纵拖和横滚正文，拖行高手柄不带动正文', (tester) async {
     final controller = TableController(
       rowKey: 'id',
       rowResizable: true,
@@ -45,23 +46,29 @@ void main() {
     await tester.pump();
     expect(controller.sortedRows(controller.data).first['id'], 1);
 
-    final viewport = find.byType(TwoAxisScroll);
-    final axes = tester.widget<TwoAxisScroll>(viewport);
-    expect(axes.viewportPlacesScrollbars, isTrue);
-    final x = axes.horizontalController!, y = axes.verticalController!;
+    final viewport = find.byType(Scroll);
+    final state = tester.state<ScrollState>(viewport);
+    expect(state.widget.children, isNotEmpty);
+    expect(state.widget.scrollAxis, Axis.vertical);
+    expect(state.widget.overflowX, isTrue);
+    expect(state.dimensionsOf(.horizontal)!.max, 280);
+    expect(state.viewportDimension, 200);
     final body = tester.getTopLeft(viewport) + const Offset(120, 100);
     await tester.dragFrom(body, const Offset(-80, 0));
     await tester.pumpAndSettle();
-    expect(x.offset, greaterThan(40));
-    expect(y.offset, 0);
-    final horizontal = x.offset;
+    expect(state.offset2D, Offset.zero);
+    await tester.sendEventToBinding(PointerScrollEvent(position: body, scrollDelta: const .new(80, 0)));
+    await tester.pumpAndSettle();
+    expect(state.offset2D.dx, greaterThan(40));
+    expect(state.offset2D.dy, 0);
+    final horizontal = state.offset2D.dx;
     await tester.dragFrom(body, const Offset(0, -80));
     await tester.pumpAndSettle();
-    expect(x.offset, horizontal);
-    expect(y.offset, greaterThan(40));
+    expect(state.offset2D.dx, horizontal);
+    expect(state.offset2D.dy, greaterThan(40));
 
     // 在正文已能向上回滚时向下拖手柄，避免顶端钳制掩盖手势泄漏。
-    final before = (x.offset, y.offset);
+    final before = state.offset2D;
     final handles = find.byWidgetPredicate((w) => w is Div && w.style?.cursor == SystemMouseCursors.resizeRow);
     final resize = await tester.startGesture(tester.getCenter(handles.hitTestable().first));
     await resize.moveBy(const Offset(0, 20));
@@ -70,7 +77,7 @@ void main() {
     await resize.up();
     await tester.pumpAndSettle();
     expect(controller.rowHeights.values.single, greaterThan(40));
-    expect((x.offset, y.offset), before);
+    expect(state.offset2D, before);
     await tester.pumpWidget(const SizedBox.shrink());
   }, timeout: const Timeout(Duration(seconds: 1)));
 }

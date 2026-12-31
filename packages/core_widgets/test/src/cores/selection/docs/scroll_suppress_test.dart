@@ -32,13 +32,13 @@ RenderSelectionView _selectionRender(WidgetTester tester) {
 }
 
 /// 选区套滚动宿主：240 高视口 + 30 行文本（可滚动余量充足）。
-({SelectionController selection, ScrollDriver scroll, Key firstRow}) _buildHost() {
-  return (selection: SelectionController(), scroll: ScrollDriver(), firstRow: const Key('suppress-row-0'));
+({SelectionController selection, GlobalKey<ScrollState> scroll, Key firstRow}) _buildHost() {
+  return (selection: SelectionController(), scroll: GlobalKey<ScrollState>(), firstRow: const Key('suppress-row-0'));
 }
 
 Future<void> _pumpHost(
   WidgetTester tester,
-  ({SelectionController selection, ScrollDriver scroll, Key firstRow}) host,
+  ({SelectionController selection, GlobalKey<ScrollState> scroll, Key firstRow}) host,
 ) async {
   final rows = List<Widget>.generate(30, (index) {
     return Div(
@@ -55,7 +55,7 @@ Future<void> _pumpHost(
         style: Style(width: 240, height: 240),
         child: DocsSelection(
           controller: host.selection,
-          child: Scroll(controller: host.scroll, physics: .clamp, children: rows),
+          child: Scroll(key: host.scroll, physics: .clamp, children: rows),
         ),
       ),
     ),
@@ -65,7 +65,6 @@ Future<void> _pumpHost(
 void main() {
   testWidgets('长按激活拖选后移动不足自动滚动门禁：页面不滚动、选区词级延伸', (tester) async {
     final host = _buildHost();
-    addTearDown(host.scroll.dispose);
     await _pumpHost(tester, host);
 
     final start = tester.getCenter(find.byKey(host.firstRow));
@@ -76,14 +75,14 @@ void main() {
     await tester.pump(const Duration(milliseconds: 450)); // 400ms 长按触发
     expect(host.selection.text, isNotNull, reason: '前置：长按已激活词选');
     final wordOnly = host.selection.text!;
-    expect(host.scroll.offset, 0);
+    expect(host.scroll.currentState!.offset, 0);
 
     // 长按会话内向下拖共 60px（小于默认 100px 门禁）：逐步移动并断言
     // 每一步页面都纹丝不动、选区在延伸。
     for (var step = 1; step <= 4; step++) {
       await gesture.moveBy(const Offset(0, 15));
       await tester.pump();
-      expect(host.scroll.offset, 0, reason: 'step=$step：长按拖选期间页面不得滚动');
+      expect(host.scroll.currentState!.offset, 0, reason: 'step=$step：长按拖选期间页面不得滚动');
     }
     expect(_selectionRender(tester).session.isPointerDragging, isTrue);
     expect(host.selection.text!.length, greaterThan(wordOnly.length), reason: '拖动应在延伸选区而不是滚动');
@@ -94,7 +93,6 @@ void main() {
 
   testWidgets('拖选抬手后，新的触摸拖动恢复滚动（独占随指针释放）', (tester) async {
     final host = _buildHost();
-    addTearDown(host.scroll.dispose);
     await _pumpHost(tester, host);
 
     // 第一轮：长按拖选（期间滚动被压制）。
@@ -105,7 +103,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 450));
     await press.moveBy(const Offset(0, 30));
     await tester.pump();
-    expect(host.scroll.offset, 0);
+    expect(host.scroll.currentState!.offset, 0);
     await press.up();
     // 隔开 400ms + 换位置：避免第二轮 down 被判成连击干扰长按路径。
     await tester.pump(const Duration(milliseconds: 400));
@@ -118,7 +116,7 @@ void main() {
     await tester.pump();
     await swipe.moveBy(const Offset(0, -30));
     await tester.pump();
-    expect(host.scroll.offset, greaterThan(0), reason: '独占必须随指针抬起释放，普通拖动恢复滚动');
+    expect(host.scroll.currentState!.offset, greaterThan(0), reason: '独占必须随指针抬起释放，普通拖动恢复滚动');
     await swipe.up();
     await tester.pump();
   });

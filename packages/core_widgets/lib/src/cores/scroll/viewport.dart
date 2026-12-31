@@ -1,23 +1,30 @@
 import 'dart:math' as math;
-import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show precisionErrorTolerance, ValueListenable;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:flutter/services.dart' show MouseTrackerAnnotation;
 
 import '../../../flutter_widgets.dart';
 import '../selection/core/boundary.dart' show SelectionGeometryObserver, SelectionItemVisibility;
+import 'virtual/internal/segment_index.dart';
+import 'virtual/internal/render.dart' show ItemRenderBoundary, RenderVirtualItems;
 import 'virtual/internal/layout.dart' show VirtualConstraints, VirtualSegment;
-import 'position.dart' show ScrollHitTest, ScrollHostPosition, ScrollViewport, WheelHoverRegion;
+import 'position.dart' show ScrollHitTest, ScrollHostPosition, ScrollViewport;
 
 export 'position.dart' show ScrollViewport;
 
 part 'box/base.dart';
-part 'box/single.dart';
-part 'box/multi.dart';
 part 'virtual/viewport.dart';
+
+/// 仅在断言模式下观察滚动候选与实际绘制，供工作量回归使用。
+class ViewportProbe {
+  static void Function(String phase)? onVisit;
+  static bool visit(String phase) {
+    onVisit?.call(phase);
+    return true;
+  }
+}
 
 /// 刷新间隙变化时只更新视口布局，不重新测量常驻项。
 abstract interface class RefreshViewport {
@@ -51,7 +58,7 @@ final class _WheelCursorHold extends MouseTrackerAnnotation implements HitTestTa
 }
 
 /// 普通视口和虚拟视口共用滚动监听、选区与拖放逻辑。
-mixin _ScrollViewportMixin on RenderBox implements ScrollViewport, SelectionItemVisibility, WheelHoverRegion {
+mixin _ScrollViewportMixin on RenderBox implements ScrollViewport, SelectionItemVisibility {
   final _relay = _ScrollOffsetRelay();
   Set<PointerDeviceKind> _dragDevices = const {};
   SelectionGeometryObserver? _selectionObserver;
@@ -202,9 +209,6 @@ mixin _ScrollViewportMixin on RenderBox implements ScrollViewport, SelectionItem
     return true;
   }
 
-  @override
-  bool movesWithAxis(Axis axis, Offset position) => true;
-
   // 仅不透明宿主认领空白区域，同时让框选、拖放能从命中点沿父链找到视口。
   @override
   bool hitTestSelf(Offset position) => acceptsEmptyHit;
@@ -259,13 +263,6 @@ class _RenderAxisPort extends RenderProxyBox with _ScrollViewportMixin {
 
   @override
   ScrollHostPosition offset;
-
-  /// 两层端口均不移动子节点，直接透传同一个视口坐标。
-  @override
-  bool movesWithAxis(Axis axis, Offset position) {
-    final viewport = child;
-    return viewport is! WheelHoverRegion || viewport.movesWithAxis(axis, position);
-  }
 
   set position(ScrollHostPosition value) {
     if (offset == value) return;

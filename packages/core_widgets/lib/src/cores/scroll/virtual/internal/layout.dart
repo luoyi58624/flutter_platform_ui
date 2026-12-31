@@ -27,7 +27,26 @@ final class IndexSpan(final int start, final int end) extends ListBase<int> {
 /// 区段给出整段尺寸；只有与缓存窗口相交的条目才需要挂载。
 mixin VirtualSegment on RenderBox {
   @override
-  VirtualConstraints get constraints => super.constraints as VirtualConstraints;
+  VirtualConstraints get constraints {
+    final value = super.constraints;
+    if (value is! VirtualConstraints) {
+      throw FlutterError('虚拟段需要虚拟滚动约束，请放入 Scroll 的 children: […]，留白请用 VirtualPadding。');
+    }
+    return value;
+  }
+
+  /// 真实业务数量不包含分隔符，也不把包装层计为新的一行。
+  int get businessCount;
+  bool get lazy;
+  int _base = 0;
+  int get semanticBase => _base;
+  set semanticBase(int value) {
+    if (_base == value) return;
+    _base = value;
+    markNeedsSemanticsUpdate();
+  }
+
+  bool get participates => businessCount != 0;
 
   /// 实测尺寸改变时，视口在本次布局内抵消锚点位移。
   double correction = 0;
@@ -43,6 +62,7 @@ class VirtualConstraints extends BoxConstraints {
     required this.axisDirection,
     required this.crossAxisDirection,
     required this.crossAxisExtent,
+    this.allowCrossOverflow = false,
     required this.localPixels,
     required this.viewportMainAxisExtent,
     required this.cache,
@@ -51,6 +71,9 @@ class VirtualConstraints extends BoxConstraints {
 
   final ScrollHostPosition position;
   final AxisDirection axisDirection, crossAxisDirection;
+
+  /// 只放开列表条目的上限；网格和瀑布流仍用有限轨道。
+  final bool allowCrossOverflow;
   final double crossAxisExtent, localPixels, viewportMainAxisExtent, cache, precedingScrollExtent;
   Axis get axis => axisDirectionToAxis(axisDirection);
   double get scrollOffset => math.max(0, localPixels);
@@ -73,6 +96,7 @@ class VirtualConstraints extends BoxConstraints {
       other.axisDirection == axisDirection &&
       other.crossAxisDirection == crossAxisDirection &&
       other.crossAxisExtent == crossAxisExtent &&
+      other.allowCrossOverflow == allowCrossOverflow &&
       other.cache == cache &&
       other.precedingScrollExtent == precedingScrollExtent;
 
@@ -82,6 +106,7 @@ class VirtualConstraints extends BoxConstraints {
     axisDirection,
     crossAxisDirection,
     crossAxisExtent,
+    allowCrossOverflow,
     localPixels,
     viewportMainAxisExtent,
     cache,
@@ -104,14 +129,20 @@ abstract class VirtualLayout {
   int _count = -1;
   Axis? _axis;
   double? _crossExtent;
+  bool _overflow = false;
 
   int get count => _count;
 
   /// 仅在影响几何的参数改变时丢弃实测值。复用类型只在条目换绑时读取。
   bool sync(int count, VirtualConstraints constraints, {bool force = false}) {
     final changed =
-        force || _count != count || _axis != constraints.axis || _crossExtent != constraints.crossAxisExtent;
+        force ||
+        _overflow != constraints.allowCrossOverflow ||
+        _count != count ||
+        _axis != constraints.axis ||
+        _crossExtent != constraints.crossAxisExtent;
     if (!changed) return false;
+    _overflow = constraints.allowCrossOverflow;
     _count = count;
     _axis = constraints.axis;
     _crossExtent = constraints.crossAxisExtent;

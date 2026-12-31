@@ -4,14 +4,13 @@ part of '../menu.dart';
 class _MobileMenu extends _MenuInteraction {
   _MobileMenu(super.menu);
 
-  final _scroll = ScrollDriver(keepOffset: false);
+  final _scroll = GlobalKey<ScrollState>();
   final _rowKeys = <int, GlobalKey>{};
   _MobileFlight? _flight;
 
   @override
   void dispose() {
     _endFlight();
-    _scroll.dispose();
   }
 
   @override
@@ -24,14 +23,11 @@ class _MobileMenu extends _MenuInteraction {
     final surface = padding == null || padding.vertical == 0
         ? style.style
         : style.style!.copyWith(padding: padding.copyWith(top: 0, bottom: 0));
-    Widget content = CustomPaint(
-      foregroundPainter: _Thumb(_scroll, ThemeModeProvider.isDark(context), Directionality.of(context) == .rtl),
-      child: list(
-        _MenuRows(style, widget.items, mobile: true),
-        controller: _scroll,
-        top: incoming == null ? padding?.top ?? 0 : 0,
-        bottom: padding?.bottom ?? 0,
-      ),
+    Widget content = list(
+      _MenuRows(style, widget.items, mobile: true),
+      scrollKey: _scroll,
+      top: incoming == null ? padding?.top ?? 0 : 0,
+      bottom: padding?.bottom ?? 0,
     );
     if (incoming != null) {
       final divider = widget.items.first.isDivider
@@ -39,7 +35,7 @@ class _MobileMenu extends _MenuInteraction {
           : Div(style: _MenuInteraction._line.merge(style.dividerStyle));
       content = incoming.buildCard(content, divider);
     }
-    content = TouchActionScope(scrollController: _scroll, child: content);
+    content = TouchActionScope(scrollKey: _scroll, child: content);
     if (widget._hasBranches) content = _MobileSubmenu.fadeContents(_flight?.progress, content);
     return panel(content, style: surface, fillWidth: incoming != null);
   }
@@ -186,14 +182,15 @@ class _MobileMenu extends _MenuInteraction {
 
 /// 触屏列表的滚动位置指示条。内容无需滚动时不绘制。
 class _Thumb extends CustomPainter {
-  _Thumb(this.scroll, this.dark, this.rtl) : super(repaint: scroll);
-  final ScrollDriver scroll;
+  _Thumb(this.scroll, this.dark, this.rtl)
+    : super(repaint: Listenable.merge([scroll.offsetListenable, scroll.dimensions]));
+  final ScrollState scroll;
   final bool dark, rtl;
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (scroll.positions.length != 1 || !scroll.position.hasDimensions) return;
-    final max = scroll.position.maxScrollExtent;
+    if (!scroll.hasDimensions) return;
+    final max = scroll.maxScrollExtent;
     if (max <= 0) return;
     final h = size.height * size.height / (size.height + max);
     final y = (size.height - h) * (scroll.offset / max).clamp(0, 1);

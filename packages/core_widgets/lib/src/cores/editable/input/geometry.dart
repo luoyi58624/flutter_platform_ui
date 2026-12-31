@@ -6,11 +6,8 @@ extension _InputGeometry on EditableState {
     var rect = viewport.viewportRect;
     if (_buffer.singleLine || !scrollbars) return rect;
     for (final axis in Axis.values) {
-      if (axis == Axis.horizontal && softWrap) continue;
-      final controller = axis == Axis.vertical ? _vertical : _horizontal;
-      if (!controller.attached || controller.position.maxScrollExtent <= controller.position.minScrollExtent) {
-        continue;
-      }
+      final range = scrollState?.dimensionsOf(axis);
+      if (range == null || range.max <= range.min) continue;
       final paint = _scrollbarPaint(axis);
       if (paint == null) continue;
       final (box, painter) = paint;
@@ -73,12 +70,12 @@ extension _InputGeometry on EditableState {
     return rect;
   }
 
-  /// 只遍历滚动条包装，遇到编辑根或另一轴立即停止，不扫描正文及行内组件。
+  /// 只遍历滚动条包装，遇到正文布局或另一轴立即停止，不扫描正文及行内组件。
   (RenderBox, ScrollbarPainter)? _scrollbarPaint(Axis axis) {
     final key = axis == Axis.vertical ? _verticalScrollbarKey : _horizontalScrollbarKey;
     final otherKey = axis == Axis.vertical ? _horizontalScrollbarKey : _verticalScrollbarKey;
     final root = key.currentContext?.findRenderObject();
-    final editor = _editorKey.currentContext?.findRenderObject();
+    final editor = _layoutKey.currentContext?.findRenderObject();
     final other = otherKey.currentContext?.findRenderObject();
     (RenderBox, ScrollbarPainter)? found;
     void visit(RenderObject node) {

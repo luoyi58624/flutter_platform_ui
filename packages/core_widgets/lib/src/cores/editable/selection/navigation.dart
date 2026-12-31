@@ -182,7 +182,7 @@ final class EditableSelectionNavigation {
     affinity: forward && scope.trailingText.isNotEmpty ? TextAffinity.upstream : TextAffinity.downstream,
   );
 
-  /// 沿给定横坐标移到相邻视觉行，必要时跨越逻辑行。
+  /// 沿相对行对齐锚点的横坐标移到相邻视觉行，必要时跨越逻辑行。
   TextPosition vertical(TextPosition position, bool down, double x) {
     final line = _buffer.lineAtOffset(position.offset);
     final layout = scope.layoutOf(line);
@@ -190,14 +190,14 @@ final class EditableSelectionNavigation {
     final inside = layout.vertical(
       TextPosition(offset: position.offset - start, affinity: position.affinity),
       down: down,
-      x: x,
+      x: x + scope.config.lineAnchor * layout.painter.width,
     );
     if (inside != null) return TextPosition(offset: start + inside.offset, affinity: inside.affinity);
     final target = line + (down ? 1 : -1);
     if (target < 0) return const TextPosition(offset: 0);
     if (target >= _buffer.lineCount) return TextPosition(offset: _buffer.length);
     final adjacent = scope.layoutOf(target);
-    final edge = adjacent.edge(top: down, x: x);
+    final edge = adjacent.edge(top: down, x: x + scope.config.lineAnchor * adjacent.painter.width);
     return TextPosition(offset: adjacent.start + edge.offset, affinity: edge.affinity);
   }
 }

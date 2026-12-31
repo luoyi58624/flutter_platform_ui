@@ -638,10 +638,9 @@ void main() {
     testWidgets('内层设置的自动滚动感应带与外层不同：并入后按外层配置（外层 $outerBelt，内层 $innerBelt）', (tester) async {
       final outer = SelectionController();
       final inner = SelectionController();
-      final scroll = ScrollDriver();
+      final scroll = GlobalKey<ScrollState>();
       addTearDown(outer.dispose);
       addTearDown(inner.dispose);
-      addTearDown(scroll.dispose);
       const style = Style(fontSize: 20, lineHeight: 1);
       await tester.pumpWidget(
         _app(
@@ -652,7 +651,7 @@ void main() {
 
               controller: outer,
               child: Scroll(
-                controller: scroll,
+                key: scroll,
                 children: [
                   const Div(key: _outerTopKey, style: style, child: 'alpha one'),
                   DocsSelection(
@@ -685,7 +684,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 16));
       }
       expect(outer.hasSelection, isTrue);
-      expect(scroll.offset > 0, scrolls, reason: '感应带取外层的 $outerBelt，而不是内层的 $innerBelt');
+      expect(scroll.currentState!.offset > 0, scrolls, reason: '感应带取外层的 $outerBelt，而不是内层的 $innerBelt');
       await gesture.up();
       await tester.pump(const Duration(milliseconds: 16));
       await gesture.removePointer();
@@ -696,10 +695,9 @@ void main() {
   testWidgets('内层含 builder 列表：Ctrl+A 按内层视口收集新可见条目', (tester) async {
     final outer = SelectionController();
     final inner = SelectionController();
-    final scroll = ScrollDriver();
+    final scroll = GlobalKey<ScrollState>();
     addTearDown(outer.dispose);
     addTearDown(inner.dispose);
-    addTearDown(scroll.dispose);
     const style = Style(fontSize: 20, lineHeight: 1);
     await tester.pumpWidget(
       _app(
@@ -714,9 +712,9 @@ void main() {
                 style: Style(width: 300, height: 100),
                 child: DocsSelection(
                   controller: inner,
-                  child: Scroll.virtual(
-                    controller: scroll,
-                    segments: [
+                  child: Scroll(
+                    key: scroll,
+                    children: [
                       VirtualList.builder(
                         itemCount: 50,
                         itemBuilder: (_, i) => Div(key: ValueKey('item-$i'), style: style, child: 'item-$i'),
@@ -744,7 +742,7 @@ void main() {
     expect(participantRange(tester, cached), isNull, reason: '缓存区条目不选');
     expect(_rangeOf(tester, _outerTopKey), isNull);
 
-    scroll.jumpTo(400);
+    scroll.currentState!.jumpTo(400);
     await tester.pumpAndSettle();
     const accumulated = '$visible\nitem-20\nitem-21\nitem-22\nitem-23\nitem-24';
     expect(inner.text, accumulated);
@@ -752,7 +750,7 @@ void main() {
     expect(_rangeOf(tester, _outerBottomKey), isNull);
     expect(find.byKey(const ValueKey('item-0'), skipOffstage: false), findsNothing);
 
-    scroll.jumpTo(0);
+    scroll.currentState!.jumpTo(0);
     await tester.pumpAndSettle();
     expect(_rangeOf(tester, const ValueKey('item-0')), const TextRange(start: 0, end: 6));
     expect(inner.text, accumulated);
@@ -787,8 +785,8 @@ void main() {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: Scroll.virtual(
-                    segments: [
+                  child: Scroll(
+                    children: [
                       VirtualList(
                         stretch: true,
                         children: [

@@ -1,4 +1,4 @@
-import 'package:core_widgets/cores.dart' show Div, Scroll, ScrollDriver, VirtualList, VirtualGrid, VirtualMasonry;
+import 'package:core_widgets/cores.dart' show Div, Scroll, ScrollState, VirtualList, VirtualGrid, VirtualMasonry;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,8 +10,7 @@ void main() {
   ];
   for (final (reverse, kind) in inputs) {
     testWidgets('${kind.name} 快速换向时两端都有内容，行位置和像素偏移一致 reverse=$reverse', (tester) async {
-      final driver = ScrollDriver(initialPixels: 8000);
-      addTearDown(driver.dispose);
+      final driver = GlobalKey<ScrollState>();
       final builds = <int, int>{};
       await tester.pumpWidget(
         Directionality(
@@ -20,12 +19,13 @@ void main() {
             child: SizedBox(
               width: 320,
               height: 200,
-              child: Scroll.virtual(
-                controller: driver,
+              child: Scroll(
+                initialPixels: 8000,
+                key: driver,
                 physics: .clamp,
                 reverse: reverse,
                 scrollCacheExtent: const .pixels(100),
-                segments: [
+                children: [
                   VirtualList.builder(
                     itemCount: 1000000,
                     itemExtent: 40,
@@ -51,10 +51,10 @@ void main() {
         await tester.pump(const .new(milliseconds: 16));
         for (final y in [.5, 79.5, 151.5, 199.5]) {
           final point = box.topLeft + Offset(160, y);
-          final row = ((driver.offset + (reverse ? 200 - y : y)) / 40).floor();
+          final row = ((driver.currentState!.offset + (reverse ? 200 - y : y)) / 40).floor();
           final item = find.byKey(ValueKey(row));
           final rect = tester.getRect(item);
-          expect(rect.contains(point), isTrue, reason: '$row @ $point, offset=${driver.offset}');
+          expect(rect.contains(point), isTrue, reason: '$row @ $point, offset=${driver.currentState!.offset}');
           final path = tester.hitTestOnBinding(point).path;
           final target = tester.renderObject(item);
           expect(path.any((e) => e.target == target), kind == .trackpad, reason: '$row @ $point');
@@ -67,8 +67,7 @@ void main() {
   }
 
   testWidgets('变高项已经填满窗口时，不提前创建下一项再丢弃', (tester) async {
-    final driver = ScrollDriver();
-    addTearDown(driver.dispose);
+    final driver = GlobalKey<ScrollState>();
     final builds = <int>[];
     await tester.pumpWidget(
       Directionality(
@@ -77,10 +76,10 @@ void main() {
           child: SizedBox(
             width: 280,
             height: 100,
-            child: Scroll.virtual(
-              controller: driver,
+            child: Scroll(
+              key: driver,
               scrollCacheExtent: const .pixels(0),
-              segments: [
+              children: [
                 VirtualList.builder(
                   itemCount: 1000,
                   itemBuilder: (_, i) {
@@ -95,10 +94,10 @@ void main() {
       ),
     );
     expect(builds, [0, 1, 2, 3, 4]);
-    driver.jumpTo(40);
+    driver.currentState!.jumpTo(40);
     await tester.pump();
     expect(builds, [0, 1, 2, 3, 4, 5]);
-    driver.jumpTo(70);
+    driver.currentState!.jumpTo(70);
     await tester.pump();
     expect(builds, [0, 1, 2, 3, 4, 5, 6]);
   });
@@ -106,13 +105,12 @@ void main() {
   testWidgets('十亿行的首次挂载、远跳和重新配置只读取缓存窗口里的类型', (tester) async {
     var reads = 0;
     const count = 1000000000;
-    final driver = ScrollDriver();
-    addTearDown(driver.dispose);
+    final driver = GlobalKey<ScrollState>();
     Widget build() => Directionality(
       textDirection: .ltr,
-      child: Scroll.virtual(
-        controller: driver,
-        segments: [
+      child: Scroll(
+        key: driver,
+        children: [
           VirtualList.recycler(
             itemCount: count,
             itemExtent: 40,
@@ -128,7 +126,7 @@ void main() {
     );
     await tester.pumpWidget(build());
     expect(reads, inInclusiveRange(1, 40));
-    driver.jumpTo(driver.position.maxScrollExtent);
+    driver.currentState!.jumpTo(driver.currentState!.maxScrollExtent);
     await tester.pump();
     expect(find.text('行 999999999'), findsOneWidget);
     await tester.pumpWidget(build());
@@ -137,8 +135,7 @@ void main() {
 
   for (final (reverse, kind) in inputs) {
     testWidgets('${kind.name} 混排色块、列表、网格和瀑布流换向，缓存命中和穿透时均无空白 reverse=$reverse', (tester) async {
-      final driver = ScrollDriver();
-      addTearDown(driver.dispose);
+      final driver = GlobalKey<ScrollState>();
       Widget tile(double extent) => SizedBox(
         height: extent,
         child: const ColoredBox(color: .new(0xff26a69a)),
@@ -150,12 +147,12 @@ void main() {
             child: SizedBox(
               width: 300,
               height: 220,
-              child: Scroll.virtual(
-                controller: driver,
+              child: Scroll(
+                key: driver,
                 reverse: reverse,
                 physics: .clamp,
                 scrollCacheExtent: const .pixels(160),
-                segments: [
+                children: [
                   tile(16),
                   VirtualList.builder(itemCount: 15, itemBuilder: (_, i) => tile(i.isEven ? 54 : 32)),
                   tile(28),
@@ -216,7 +213,7 @@ void main() {
           for (final y in [.25, 76.25, 138.25, 219.75]) {
             final point = rect.topLeft + Offset(x, y);
             final visible = boxes.entries.where((e) => e.value.contains(point));
-            expect(visible.length, 1, reason: 'offset=${driver.offset}, point=$point');
+            expect(visible.length, 1, reason: 'offset=${driver.currentState!.offset}, point=$point');
             final hits = tester.hitTestOnBinding(point).path.map((e) => e.target).where(boxes.containsKey);
             expect(hits, kind == .touch ? isEmpty : equals([visible.single.key]));
           }

@@ -118,7 +118,7 @@ class _Fixture {
   final WidgetTester tester;
   final _Layout layout;
   final bool fixedHeight;
-  final controller = ScrollDriver();
+  final controller = GlobalKey<ScrollState>();
   final records = ValueNotifier(List.generate(200, (index) => '记录 $index'));
   final traces = <_Trace>[];
   void Function()? _disposeSemantics;
@@ -134,7 +134,6 @@ class _Fixture {
     tester.view.physicalSize = Size(320, 240);
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(controller.dispose);
     addTearDown(records.dispose);
     final semantics = tester.ensureSemantics();
     _disposeSemantics = semantics.dispose;
@@ -163,12 +162,7 @@ class _Fixture {
     };
     await tester.pumpWidget(
       ElTestApp(
-        home: Scroll.virtual(
-          controller: controller,
-          physics: .clamp,
-          scrollCacheExtent: .pixels(0),
-          segments: [sliver],
-        ),
+        home: Scroll(key: controller, physics: .clamp, scrollCacheExtent: .pixels(0), children: [sliver]),
       ),
     );
     await tester.pumpAndSettle();
@@ -202,7 +196,7 @@ void main() {
       final initialIndices = {for (final trace in fixture.traces) trace: trace.index.value};
 
       for (final offset in [240.0, 480.0, 720.0]) {
-        fixture.controller.jumpTo(offset);
+        fixture.controller.currentState!.jumpTo(offset);
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
         expect(fixture.traces.length, initial.length, reason: '换绑同类条目不应继续创建新的槽位。');
@@ -238,7 +232,7 @@ void main() {
       final growth = tester.getSize(find.byKey(first.key)).height - firstHeight;
       expect(growth, greaterThan(0));
       expect(tester.getTopLeft(find.byKey(next.key)).dy, closeTo(nextTop + growth, .01));
-      expect(fixture.controller.offset, 0);
+      expect(fixture.controller.currentState!.offset, 0);
 
       fixture.replaceText(0, '记录 0');
       await tester.pumpAndSettle();
@@ -246,7 +240,7 @@ void main() {
       _expectUnchanged(tester, first, before);
       expect(tester.getSize(find.byKey(first.key)).height, closeTo(firstHeight, .01));
       expect(tester.getTopLeft(find.byKey(next.key)).dy, closeTo(nextTop, .01));
-      expect(fixture.controller.offset, 0);
+      expect(fixture.controller.currentState!.offset, 0);
       await fixture.unmount();
     });
   }

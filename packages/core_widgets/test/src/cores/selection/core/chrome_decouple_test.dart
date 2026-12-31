@@ -32,8 +32,7 @@ Future<void> _longPress(WidgetTester tester, Finder target) async {
 void main() {
   testWidgets('无旧浮层宿主：滚动视口外的句柄可真实拖动并扩缩选区', (tester) async {
     _setAndroid();
-    final controller = ScrollDriver();
-    addTearDown(controller.dispose);
+    final controller = GlobalKey<ScrollState>();
     final selection = SelectionController();
     addTearDown(selection.dispose);
     final scrollKey = ValueKey('decouple-scroll');
@@ -53,7 +52,7 @@ void main() {
                       key: scrollKey,
                       style: Style(height: 16),
                       child: Scroll(
-                        controller: controller,
+                        key: controller,
                         children: [
                           DocsSelection(
                             longPressDelay: Duration(milliseconds: 10),
@@ -132,7 +131,7 @@ void main() {
     await drag.up();
     await tester.pump();
     expect((render.session.isHandleDragInProgress || render.session.isPointerDragging), isFalse);
-    expect(controller.offset, 0);
+    expect(controller.currentState!.offset, 0);
   });
 
   testWidgets('提升后的句柄响应 controls 动态更新，选区内容保持', (tester) async {

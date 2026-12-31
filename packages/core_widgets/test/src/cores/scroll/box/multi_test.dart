@@ -1,6 +1,7 @@
 import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/src/cores/scroll/virtual/internal/render.dart' show ItemRenderBoundary;
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/src/cores/scroll/viewport.dart' show MultiScrollViewport, ScrollViewport;
+import 'package:core_widgets/src/cores/scroll/viewport.dart' show VirtualViewport, ScrollViewport;
 import 'package:core_widgets/src/cores/selection/core/boundary.dart' show SelectionItemVisibility;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,9 +17,8 @@ Widget _host(Widget child, {TextDirection direction = .ltr}) => Directionality(
   ),
 );
 
-ScrollDriver _controller() {
-  final controller = ScrollDriver();
-  addTearDown(controller.dispose);
+GlobalKey<ScrollState> _controller() {
+  final controller = GlobalKey<ScrollState>();
   return controller;
 }
 
@@ -58,20 +58,22 @@ class _RenderProbe extends RenderBox {
 
 void main() {
   for (final axis in Axis.values) {
-    testWidgets('主轴有界时撑满，无界时按内容、间距和内边距收缩 ${axis.name}', (tester) async {
+    testWidgets('紧约束撑满，松约束与无界按内容、间距和内边距收缩 ${axis.name}', (tester) async {
       final controller = _controller();
       final vertical = axis == .vertical;
       Widget scroll() => Scroll(
-        controller: controller,
-        scrollDirection: axis,
-        padding: .all(5),
+        key: controller,
+        scrollAxis: axis,
+        padding: const .all(5),
         spacing: 6,
         children: [
           Div(style: .new(width: 20, height: 20)),
           Div(style: .new(width: 40, height: 40)),
         ],
       );
-      final viewport = find.byType(MultiScrollViewport);
+      final viewport = find.byType(VirtualViewport);
+      await tester.pumpWidget(_host(SizedBox(width: 180, height: 150, child: scroll())));
+      expect(tester.getSize(viewport), const Size(180, 150));
       await tester.pumpWidget(
         _host(
           Div(
@@ -83,14 +85,16 @@ void main() {
           ),
         ),
       );
-      expect(tester.getSize(viewport), Size(180, 150));
+      expect(tester.getSize(viewport), vertical ? const Size(50, 76) : const Size(76, 50));
+      expect(tester.getSize(find.byType(Scroll)), vertical ? const Size(50, 76) : const Size(76, 50));
       await tester.pumpWidget(_host(Flex(direction: axis, children: [scroll()])));
       final size = tester.getSize(viewport);
       expect(vertical ? size.height : size.width, 76);
-      expect(controller.position.viewportDimension, 76);
-      expect(controller.position.maxScrollExtent, 0);
+      expect(controller.currentState!.viewportDimension, 76);
+      expect(controller.currentState!.maxScrollExtent, 0);
       await tester.pumpWidget(_host(UnconstrainedBox(child: scroll())));
-      expect(tester.getSize(viewport), vertical ? Size(50, 76) : Size(76, 50));
+      expect(tester.getSize(viewport), vertical ? const Size(50, 76) : const Size(76, 50));
+      expect(tester.getSize(find.byType(Scroll)), vertical ? const Size(50, 76) : const Size(76, 50));
       expect(tester.takeException(), isNull);
     });
 
@@ -103,27 +107,33 @@ void main() {
             Div(
               style: .new(width: 100, height: 100),
               child: Scroll(
-                controller: controller,
-                scrollDirection: axis,
+                key: controller,
+                scrollAxis: axis,
                 reverse: reverse,
-                padding: .fromLTRB(7, 7, 11, 11),
+                padding: const .fromLTRB(7, 7, 11, 11),
                 spacing: 5,
-                children: [for (var i = 0; i < 20; i++) Div(key: ValueKey(i), style: .new(width: 35, height: 35))],
+                children: [
+                  for (var i = 0; i < 20; i++)
+                    Div(
+                      key: ValueKey(i),
+                      style: .new(width: vertical ? double.infinity : 35, height: vertical ? 35 : double.infinity),
+                    ),
+                ],
               ),
             ),
           ),
         );
-        final viewport = tester.renderObject<ScrollViewport>(find.byType(MultiScrollViewport));
+        final viewport = tester.renderObject<ScrollViewport>(find.byType(VirtualViewport));
         final visible = viewport as SelectionItemVisibility;
         final target = find.byKey(ValueKey(10));
         final box = tester.renderObject<RenderBox>(target);
-        expect(controller.position.maxScrollExtent, 20 * 40 - 5 + 18 - 100);
+        expect(controller.currentState!.maxScrollExtent, 20 * 40 - 5 + 18 - 100);
         expect(visible.isSelectionItemAvailable(box, visibleOnly: true), isFalse);
         expect(visible.isSelectionItemAvailable(box, visibleOnly: false), isTrue);
         var notifications = 0;
         viewport.scrollOffsetListenable.addListener(() => notifications++);
-        await ScrollScope.reveal(tester.element(target), alignment: .5);
-        expect(controller.offset, (reverse ? 11 : 7) + 400 - 32.5);
+        await Scroll.reveal(tester.element(target), alignment: .5);
+        expect(controller.currentState!.offset, (reverse ? 11 : 7) + 400 - 32.5);
         expect(notifications, greaterThan(0));
         expect(visible.isSelectionItemAvailable(box, visibleOnly: true), isTrue);
         expect(tester.getCenter(target), vertical ? Offset(48, 50) : Offset(50, 48));
@@ -134,7 +144,7 @@ void main() {
         expect(tester.getCenter(target), vertical ? Offset(48, reverse ? 100 : 0) : Offset(reverse ? 100 : 0, 48));
         box.showOnScreen();
         await tester.pumpAndSettle();
-        expect(controller.offset, (reverse ? 11 : 7) + 400);
+        expect(controller.currentState!.offset, (reverse ? 11 : 7) + 400);
       });
     }
   }
@@ -148,13 +158,13 @@ void main() {
           Div(
             style: .new(width: 180, height: 100),
             child: Scroll(
-              controller: controller,
-              children: [for (var i = 0; i < 100; i++) _Probe(i, uniform ? 50 : (i.isEven ? 30 : 70), paints)],
+              key: controller,
+              children: <Widget>[for (var i = 0; i < 100; i++) _Probe(i, uniform ? 50 : (i.isEven ? 30 : 70), paints)],
             ),
           ),
         ),
       );
-      final viewport = tester.renderObject<RenderBox>(find.byType(MultiScrollViewport));
+      final viewport = tester.renderObject<RenderBox>(find.byType(VirtualViewport));
       expect(viewport, isA<RenderAbstractViewport>());
       expect(viewport, isNot(isA<RenderViewportBase>()));
       expect(tester.allRenderObjects.whereType<RenderSliver>(), isEmpty);
@@ -163,13 +173,13 @@ void main() {
       expect(boxes.map((box) => box.layouts), everyElement(1));
       expect(paints, [0, 1]);
       paints.clear();
-      controller.jumpTo(4200);
+      controller.currentState!.jumpTo(4200);
       expect(viewport.debugNeedsLayout, isFalse);
       expect(find.byWidgetPredicate((widget) => widget is _Probe && widget.index == 84).hitTestable(), findsOneWidget);
       await tester.pump();
       expect(paints, [84, 85]);
       paints.clear();
-      controller.jumpTo(4200.25);
+      controller.currentState!.jumpTo(4200.25);
       await tester.pump();
       expect(paints, [86], reason: '只重绘新露出的 0.25 像素所在项，复用其余项的图层');
       expect(boxes.map((box) => box.layouts), everyElement(1));
@@ -189,21 +199,23 @@ void main() {
     Widget page(List<Widget> children, double spacing) => _host(
       Div(
         style: .new(width: 200, height: 100),
-        child: Scroll(controller: controller, spacing: spacing, children: children),
+        child: Scroll(key: controller, spacing: spacing, children: children),
       ),
     );
     await tester.pumpWidget(page([first, second], 10));
     final finder = find.byKey(ValueKey('first'));
     final element = tester.element(finder);
-    expect(controller.position.maxScrollExtent, 90);
+    expect(controller.currentState!.maxScrollExtent, 90);
     height.value = 120;
     await tester.pump();
-    expect(controller.position.maxScrollExtent, 130);
+    expect(controller.currentState!.maxScrollExtent, 130);
     await tester.pumpWidget(page([second, first], 5));
     expect(tester.element(finder), same(element));
     expect(tester.getTopLeft(finder).dy, 105);
-    expect(controller.position.maxScrollExtent, 125);
-    expect(tester.widgetList<IndexedSemantics>(find.byType(IndexedSemantics)).map((item) => item.index), [0, 1]);
+    expect(controller.currentState!.maxScrollExtent, 125);
+    final slots = tester.allRenderObjects.whereType<ItemRenderBoundary>();
+    expect(slots.map((item) => item.index), [0, 1]);
+    expect(slots.every((item) => item.isRepaintBoundary), isTrue);
   });
 
   testWidgets('RTL 横向列表从右侧起点扣除方向性内边距', (tester) async {
@@ -213,9 +225,9 @@ void main() {
         Div(
           style: .new(width: 200, height: 100),
           child: Scroll(
-            controller: controller,
-            scrollDirection: .horizontal,
-            padding: EdgeInsetsDirectional.only(start: 10, end: 7),
+            key: controller,
+            scrollAxis: .horizontal,
+            padding: const .directional(start: 10, end: 7),
             children: [
               Div(key: ValueKey('first'), style: .new(width: 40)),
               Div(style: .new(width: 200)),
@@ -226,8 +238,8 @@ void main() {
       ),
     );
     expect(tester.getTopRight(find.byKey(ValueKey('first'))), Offset(190, 0));
-    expect(controller.position.maxScrollExtent, 57);
-    controller.jumpTo(20);
+    expect(controller.currentState!.maxScrollExtent, 57);
+    controller.currentState!.jumpTo(20);
     await tester.pump();
     expect(tester.getTopRight(find.byKey(ValueKey('first'))), Offset(210, 0));
   });
@@ -238,22 +250,22 @@ void main() {
     Widget page(List<Widget> children) => _host(
       Div(
         style: .new(width: 100, height: 20),
-        child: Scroll(controller: controller, spacing: 20, children: children),
+        child: Scroll(key: controller, spacing: 20, children: children),
       ),
     );
     await tester.pumpWidget(page([]));
-    expect(controller.position.maxScrollExtent, 0);
+    expect(controller.currentState!.maxScrollExtent, 0);
     await tester.pumpWidget(page([_Probe(0, 0, paints), _Probe(1, 20, paints), _Probe(2, 20, paints)]));
     expect(paints, isEmpty);
-    expect(controller.position.maxScrollExtent, 60);
-    controller.jumpTo(40);
+    expect(controller.currentState!.maxScrollExtent, 60);
+    controller.currentState!.jumpTo(40);
     await tester.pump();
     expect(paints, isEmpty);
-    controller.jumpTo(60);
+    controller.currentState!.jumpTo(60);
     await tester.pump();
     expect(paints, [2]);
     await tester.pumpWidget(page([]));
-    expect(controller.offset, 0);
-    expect(controller.position.maxScrollExtent, 0);
+    expect(controller.currentState!.offset, 0);
+    expect(controller.currentState!.maxScrollExtent, 0);
   });
 }

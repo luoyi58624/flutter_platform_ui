@@ -181,16 +181,11 @@ class TabsState<T> extends State<Tabs<T>> with ModelValueMixin<Tabs<T>, T?> {
       if (!mounted) return;
       final target = _anchors[_revealValue]?.currentContext;
       if (target == null) return;
-      final scroll = ScrollScope.maybeOf(target, axis: .horizontal);
-      if (scroll == null || scroll.maxScrollExtent == scroll.minScrollExtent) return;
-      final render = target.findRenderObject();
-      if (render != null) {
-        scroll.ensureVisible(
-          render,
-          alignment: null,
-          duration: MediaQuery.maybeDisableAnimationsOf(context) == true ? .zero : const .new(milliseconds: 160),
-        );
-      }
+      final scroll = Scroll.maybeOf(target, axis: .horizontal);
+      scroll?.ensureVisible(
+        target,
+        duration: MediaQuery.maybeDisableAnimationsOf(context) == true ? .zero : const .new(milliseconds: 160),
+      );
     });
   }
 

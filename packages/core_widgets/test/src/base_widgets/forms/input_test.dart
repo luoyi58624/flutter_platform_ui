@@ -240,13 +240,8 @@ void main() {
   });
 
   testWidgets('多行按行数增高，达到上限后纵向滚动，回车不提交', (tester) async {
-    final controller = ScrollDriver();
-    addTearDown(controller.dispose);
     final submitted = <String>[];
-    await show(
-      tester,
-      Input.textarea(minLine: 1, maxLine: 3, scrollController: controller, onSubmitted: submitted.add),
-    );
+    await show(tester, Input.textarea(minLine: 1, maxLine: 3, onSubmitted: submitted.add));
     final first = tester.getSize(input).height;
     await tester.tap(input);
     await tester.pump();
@@ -261,7 +256,7 @@ void main() {
     state.insertText('三\n四\n五');
     await tester.pumpAndSettle();
     expect(tester.getSize(input).height, third);
-    expect(controller.position.maxScrollExtent, greaterThan(0));
+    expect(state.scrollState!.maxScrollExtent, greaterThan(0));
   });
 
   testWidgets('表单按字段接管不同值类型，写入和重置同步到编辑区', (tester) async {

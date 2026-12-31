@@ -4,13 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../div/support/el_finders.dart' show ElTextFinders;
 
-Widget _host(List<Widget> slivers, {ScrollDriver? controller, double height = 300}) => Directionality(
+Widget _host(List<Widget> slivers, {GlobalKey<ScrollState>? controller, double height = 300}) => Directionality(
   textDirection: .ltr,
   child: Div(
     style: .new(alignment: .topLeft),
     child: Div(
       style: .new(width: 300, height: height),
-      child: Scroll.virtual(controller: controller, scrollCacheExtent: .pixels(0), segments: slivers),
+      child: Scroll(key: controller, scrollCacheExtent: .pixels(0), children: slivers),
     ),
   ),
 );
@@ -43,9 +43,7 @@ class _TrackedState extends State<_Tracked> {
 
 void main() {
   testWidgets('jumpToIndex 在 VirtualPadding 内、列表起点未到视口顶端时仍对齐目标', (tester) async {
-    final list = VirtualListController();
-    final scroll = ScrollDriver();
-    addTearDown(scroll.dispose);
+    final scroll = GlobalKey<ScrollState>();
     await tester.pumpWidget(
       _host(controller: scroll, [
         SizedBox(child: Div(style: .new(height: 100))),
@@ -53,7 +51,6 @@ void main() {
           padding: .only(top: 50),
           child: VirtualList.recycler(
             itemCount: 100,
-            controller: list,
             itemBuilder: (context, index) => Div(
               style: .new(height: 40),
               child: ValueListenableBuilder<int>(
@@ -65,14 +62,14 @@ void main() {
         ),
       ]),
     );
-    expect(scroll.offset, 0);
+    expect(scroll.currentState!.offset, 0);
 
-    final done = list.jumpToIndex(20);
+    final done = scroll.currentState!.jumpToIndex(20);
     await tester.pump();
     await tester.pump();
     expect(await done, isTrue);
     // 列表前有 100 高的头部和 50 的顶部留白，第 20 项在列表内的起点是 800。
-    expect(scroll.offset, 950);
+    expect(scroll.currentState!.offset, 950);
     expect(tester.getTopLeft(find.elText('item 20')).dy, 0);
   });
 

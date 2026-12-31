@@ -49,7 +49,7 @@ Iterable<int> _range(int from, int to) sync* {
 Widget _document({
   required SelectionController controller,
   required List<Widget> segments,
-  ScrollDriver? scroll,
+  GlobalKey<ScrollState>? scroll,
   double cache = 0,
   double? belt,
   ValueChanged<String?>? onChanged,
@@ -60,7 +60,7 @@ Widget _document({
 
     controller: controller,
     onSelectionChanged: onChanged,
-    child: Scroll.virtual(controller: scroll, scrollCacheExtent: .pixels(cache), segments: segments),
+    child: Scroll(key: scroll, scrollCacheExtent: .pixels(cache), children: segments),
   );
   return _app(Div(style: Style(width: 400, height: 200), child: wrap?.call(root) ?? root));
 }
@@ -99,17 +99,20 @@ void main() {
   testWidgets('builder 列表从第 2 项拖到第 40 项（经自动滚动）：复制包含 2..40 全部且顺序正确', (tester) async {
     final clipboard = mockClipboard(tester);
     final controller = SelectionController();
-    final scroll = ScrollDriver();
+    final scroll = GlobalKey<ScrollState>();
     addTearDown(controller.dispose);
-    addTearDown(scroll.dispose);
     await tester.pumpWidget(_document(controller: controller, scroll: scroll, segments: [_builderList()]));
 
-    final gesture = await _autoScrollDown(tester, textStart(tester, _rowF(2)), () => scroll.offset >= 700);
+    final gesture = await _autoScrollDown(
+      tester,
+      textStart(tester, _rowF(2)),
+      () => scroll.currentState!.offset >= 700,
+    );
     expect(_rowF(2, skipOffstage: false), findsNothing, reason: '起点行已经卸载');
     // 指针回到视口中部停止自动滚动，再把第 40 项摆到视口中部，落在它的末尾。
     await gesture.moveTo(const Offset(100, 100));
     await tester.pump(const Duration(milliseconds: 16));
-    scroll.jumpTo(700);
+    scroll.currentState!.jumpTo(700);
     await tester.pump();
     await gesture.moveTo(caretPoint(tester, _rowF(40), 6, after: true));
     await tester.pump(const Duration(milliseconds: 16));
@@ -124,9 +127,8 @@ void main() {
   testWidgets('拖完滚回顶部：第 2 项起点样式恢复，句柄位置正确', (tester) async {
     final probe = SelectionProbeControls();
     final controller = SelectionController();
-    final scroll = ScrollDriver();
+    final scroll = GlobalKey<ScrollState>();
     addTearDown(controller.dispose);
-    addTearDown(scroll.dispose);
     await tester.pumpWidget(
       _document(
         controller: controller,
@@ -154,10 +156,10 @@ void main() {
       await drag.moveTo(Offset.lerp(end, Offset(end.dx, 195), i / 8)!);
       await tester.pump(const Duration(milliseconds: 16));
     }
-    for (var frame = 0; frame < 1500 && scroll.offset < 400; frame++) {
+    for (var frame = 0; frame < 1500 && scroll.currentState!.offset < 400; frame++) {
       await tester.pump(const Duration(milliseconds: 16));
     }
-    expect(scroll.offset, greaterThanOrEqualTo(400));
+    expect(scroll.currentState!.offset, greaterThanOrEqualTo(400));
     await drag.moveTo(Offset(end.dx, 100));
     await tester.pump(const Duration(milliseconds: 16));
     await drag.up();
@@ -166,7 +168,7 @@ void main() {
     final selected = controller.text;
     expect(selected, startsWith('row-2\nrow-3\n'));
 
-    scroll.jumpTo(0);
+    scroll.currentState!.jumpTo(0);
     await _settle(tester);
     expect(participantRange(tester, _rowF(2)), const TextRange(start: 0, end: 5), reason: '重挂后按身份回绑高亮');
     expect(participantRange(tester, _rowF(1)), isNull);
@@ -179,15 +181,14 @@ void main() {
 
   testWidgets('起点行卸载后 Shift+点击扩展：起点不丢', (tester) async {
     final controller = SelectionController();
-    final scroll = ScrollDriver();
+    final scroll = GlobalKey<ScrollState>();
     addTearDown(controller.dispose);
-    addTearDown(scroll.dispose);
     await tester.pumpWidget(_document(controller: controller, scroll: scroll, segments: [_builderList()]));
 
     await mouseDrag(tester, caretPoint(tester, _rowF(1), 1), caretPoint(tester, _rowF(3), 3));
     expect(controller.text, 'ow-1\nrow-2\nrow');
     for (var offset = 20.0; offset <= 60; offset += 20) {
-      scroll.jumpTo(offset);
+      scroll.currentState!.jumpTo(offset);
       await tester.pump();
     }
     expect(_rowF(1, skipOffstage: false), findsNothing, reason: 'anchor 所在行已卸载');
@@ -195,7 +196,7 @@ void main() {
     await mouseClick(tester, caretPoint(tester, _rowF(11), 3), shift: true);
     expect(controller.text, ['ow-1', ..._range(2, 10).map((i) => 'row-$i'), 'row'].join('\n'));
 
-    scroll.jumpTo(0);
+    scroll.currentState!.jumpTo(0);
     await tester.pump();
     expect(participantRange(tester, _rowF(1)), const TextRange(start: 1, end: 5));
     expect(participantRange(tester, _rowF(0)), isNull);
@@ -203,9 +204,8 @@ void main() {
 
   testWidgets('recycler：选中第 5 项后滚动，槽位复用给后面的条目时无高亮；滚回后第 5 项高亮恢复', (tester) async {
     final controller = SelectionController();
-    final scroll = ScrollDriver();
+    final scroll = GlobalKey<ScrollState>();
     addTearDown(controller.dispose);
-    addTearDown(scroll.dispose);
     final labels = [for (var i = 0; i < 100; i++) 'row-$i'];
     await tester.pumpWidget(
       _document(
@@ -230,7 +230,7 @@ void main() {
     );
     expect(controller.text, 'row-5');
 
-    scroll.jumpTo(500);
+    scroll.currentState!.jumpTo(500);
     await tester.pump();
     expect(_label('row-5', skipOffstage: false), findsNothing);
     for (var i = 25; i < 35; i++) {
@@ -238,7 +238,7 @@ void main() {
     }
     expect(controller.text, 'row-5', reason: '滚出后复制仍包含已选内容');
 
-    scroll.jumpTo(0);
+    scroll.currentState!.jumpTo(0);
     await tester.pump();
     expect(participantRange(tester, _label('row-5')), const TextRange(start: 0, end: 5));
     for (var i = 0; i < 10; i++) {
@@ -249,10 +249,8 @@ void main() {
 
   testWidgets('recycler 插入及删除条目时，离屏选区跟随原内容', (tester) async {
     final controller = SelectionController();
-    final scroll = ScrollDriver();
-    final recycler = VirtualListController();
+    final scroll = GlobalKey<ScrollState>();
     addTearDown(controller.dispose);
-    addTearDown(scroll.dispose);
     final labels = [for (var i = 0; i < 50; i++) 'item-$i'];
     late StateSetter rebuild;
     await tester.pumpWidget(
@@ -265,7 +263,6 @@ void main() {
             cache: 200,
             segments: [
               VirtualList.recycler(
-                controller: recycler,
                 itemCount: labels.length,
                 itemBuilder: (context, index) => ValueListenableBuilder<int>(
                   valueListenable: index,
@@ -285,7 +282,7 @@ void main() {
     );
     expect(controller.text, 'item-3');
 
-    recycler.notifyItemsInserted(0, 3);
+    scroll.currentState!.notifyItemsInserted(0, 3);
     rebuild(() => labels.insertAll(0, ['new-0', 'new-1', 'new-2']));
     await tester.pump();
     await tester.pump();
@@ -303,17 +300,17 @@ void main() {
       expect(participantRange(tester, _label(text, skipOffstage: false)), isNull, reason: '$text 不应被高亮');
     }
 
-    scroll.jumpTo(600);
+    scroll.currentState!.jumpTo(600);
     await tester.pumpAndSettle();
-    recycler.notifyItemsRemoved(0, 3);
+    scroll.currentState!.notifyItemsRemoved(0, 3);
     rebuild(() => labels.removeRange(0, 3));
     await tester.pumpAndSettle();
     expect(controller.text, 'item-3', reason: '已离屏的选区也应平移到原记录的新序号');
 
-    scroll.jumpTo(0);
+    scroll.currentState!.jumpTo(0);
     await tester.pumpAndSettle();
     expect(participantRange(tester, _label('item-3')), const TextRange(start: 0, end: 6));
-    recycler.notifyItemsRemoved(3, 1);
+    scroll.currentState!.notifyItemsRemoved(3, 1);
     rebuild(() => labels.removeAt(3));
     await tester.pumpAndSettle();
     expect(controller.text, isNull);
@@ -341,15 +338,14 @@ void main() {
   testWidgets('Ctrl+A 后多次远跳，只累积实际进入视口的条目，离屏后仍可复制并恢复高亮', (tester) async {
     final clipboard = mockClipboard(tester);
     final controller = SelectionController();
-    final scroll = ScrollDriver();
+    final scroll = GlobalKey<ScrollState>();
     addTearDown(controller.dispose);
-    addTearDown(scroll.dispose);
     await tester.pumpWidget(_document(controller: controller, scroll: scroll, cache: 200, segments: [_builderList()]));
     await mouseClick(tester, glyphCenter(tester, _rowF(1), 1));
     await pressCommand(tester, LogicalKeyboardKey.keyA);
     expect(controller.text, _rows(_range(0, 9)));
 
-    scroll.jumpTo(400);
+    scroll.currentState!.jumpTo(400);
     await tester.pump();
     expect(_rowF(0, skipOffstage: false), findsNothing, reason: '已选条目滚出后卸载');
     for (final i in [..._range(10, 19), ..._range(30, 39)]) {
@@ -360,19 +356,19 @@ void main() {
     }
     expect(controller.text, _rows([..._range(0, 9), ..._range(20, 29)]));
 
-    scroll.jumpTo(800);
+    scroll.currentState!.jumpTo(800);
     await tester.pump();
     expect(_rowF(20, skipOffstage: false), findsNothing, reason: '后续加入的条目也已经卸载');
     final expected = _rows([..._range(0, 9), ..._range(20, 29), ..._range(40, 49)]);
     await pressCommand(tester, LogicalKeyboardKey.keyC);
     expect(clipboard(), expected);
 
-    scroll.jumpTo(400);
+    scroll.currentState!.jumpTo(400);
     await tester.pump();
     expect(participantRange(tester, _rowF(20)), const TextRange(start: 0, end: 6));
     expect(participantRange(tester, _rowF(19, skipOffstage: false)), isNull);
 
-    scroll.jumpTo(0);
+    scroll.currentState!.jumpTo(0);
     await tester.pump();
     for (var i = 0; i < 10; i++) {
       expect(participantRange(tester, _rowF(i)), TextRange(start: 0, end: 'row-$i'.length), reason: 'row-$i 样式恢复');
@@ -392,9 +388,8 @@ void main() {
 
   testWidgets('缓存窗口覆盖整个列表时，条目无需重挂便可随视口加入全选', (tester) async {
     final controller = SelectionController();
-    final scroll = ScrollDriver();
+    final scroll = GlobalKey<ScrollState>();
     addTearDown(controller.dispose);
-    addTearDown(scroll.dispose);
     await tester.pumpWidget(
       _document(controller: controller, scroll: scroll, cache: 1000, segments: [_builderList(30)]),
     );
@@ -405,23 +400,22 @@ void main() {
     expect(controller.text, _rows(_range(0, 9)));
     expect(participantRange(tester, cached), isNull);
 
-    scroll.jumpTo(1);
+    scroll.currentState!.jumpTo(1);
     await tester.pumpAndSettle();
     expect(tester.renderObject(cached), same(initiallyMounted));
     expect(controller.text, _rows(_range(0, 10)), reason: '只露出一像素也算实际进入视口');
     expect(participantRange(tester, cached), const TextRange(start: 0, end: 6));
 
     controller.clear();
-    scroll.jumpTo(400);
+    scroll.currentState!.jumpTo(400);
     await tester.pumpAndSettle();
     expect(controller.text, isNull, reason: '清除后停止吸收新可见条目');
   });
 
   testWidgets('内层虚拟视口起初完全离屏，外层滚动露出后也加入全选', (tester) async {
     final controller = SelectionController();
-    final scroll = ScrollDriver();
+    final scroll = GlobalKey<ScrollState>();
     addTearDown(controller.dispose);
-    addTearDown(scroll.dispose);
     await tester.pumpWidget(
       _app(
         Div(
@@ -429,12 +423,12 @@ void main() {
           child: DocsSelection(
             controller: controller,
             child: Scroll(
-              controller: scroll,
+              key: scroll,
               children: [
                 const Div(style: Style(width: 400, height: 500)),
                 Div(
                   style: Style(width: 400, height: 100),
-                  child: Scroll.virtual(segments: [_builderList()]),
+                  child: Scroll(children: [_builderList()]),
                 ),
               ],
             ),
@@ -445,7 +439,7 @@ void main() {
     final initial = tester.renderObject(_rowF(0, skipOffstage: false));
     controller.selectAll();
     expect(controller.text, isNull);
-    scroll.jumpTo(400);
+    scroll.currentState!.jumpTo(400);
     await tester.pumpAndSettle();
     expect(tester.renderObject(_rowF(0)), same(initial));
     expect(controller.text, _rows(_range(0, 4)));
@@ -454,9 +448,8 @@ void main() {
 
   testWidgets('分隔列表按文档序保留实际可见的条目和分隔内容', (tester) async {
     final controller = SelectionController();
-    final scroll = ScrollDriver();
+    final scroll = GlobalKey<ScrollState>();
     addTearDown(controller.dispose);
-    addTearDown(scroll.dispose);
     await tester.pumpWidget(
       _document(
         controller: controller,
@@ -481,7 +474,7 @@ void main() {
 
     controller.selectAll();
     expect(controller.text, text(0, 4).join('\n'));
-    scroll.jumpTo(600);
+    scroll.currentState!.jumpTo(600);
     await tester.pumpAndSettle();
     expect(controller.text, [...text(0, 4), ...text(15, 19)].join('\n'));
     expect(participantRange(tester, _label('separator-14', skipOffstage: false)), isNull);
@@ -492,9 +485,8 @@ void main() {
     for (final masonry in [false, true]) {
       testWidgets('网格/瀑布流全选按条目序收集同一视口 masonry=$masonry recycler=$recycler', (tester) async {
         final controller = SelectionController();
-        final scroll = ScrollDriver();
+        final scroll = GlobalKey<ScrollState>();
         addTearDown(controller.dispose);
-        addTearDown(scroll.dispose);
         final items = <int>{};
         Widget tile(int i) => TestBox(height: 20.0 + i % 3 * 10, child: _row(i));
         Widget reusableTile(BuildContext context, ValueListenable<int> index) =>
@@ -530,14 +522,14 @@ void main() {
         final initial = items.toSet();
         controller.selectAll();
         expect(controller.text, _rows(items.toList()..sort()));
-        scroll.jumpTo(800);
+        scroll.currentState!.jumpTo(800);
         await tester.pumpAndSettle();
         final next = visible();
         expect(next, isNotEmpty);
         expect(next.intersection(initial), isEmpty);
         items.addAll(next);
         expect(controller.text, _rows(items.toList()..sort()));
-        scroll.jumpTo(0);
+        scroll.currentState!.jumpTo(0);
         await tester.pumpAndSettle();
         for (final i in initial) {
           expect(participantRange(tester, _rowF(i)), TextRange(start: 0, end: 'row-$i'.length));
@@ -552,9 +544,8 @@ void main() {
     const b = Key('text-b');
     final clipboard = mockClipboard(tester);
     final controller = SelectionController();
-    final scroll = ScrollDriver();
+    final scroll = GlobalKey<ScrollState>();
     addTearDown(controller.dispose);
-    addTearDown(scroll.dispose);
     await tester.pumpWidget(
       _document(
         controller: controller,
@@ -574,7 +565,7 @@ void main() {
     final gesture = await _autoScrollDown(
       tester,
       textStart(tester, find.byKey(a)),
-      () => scroll.position.pixels >= scroll.position.maxScrollExtent,
+      () => scroll.currentState!.offset >= scroll.currentState!.maxScrollExtent,
     );
     await gesture.moveTo(caretPoint(tester, find.byKey(b), 6, after: true));
     await tester.pump(const Duration(milliseconds: 16));
@@ -590,17 +581,16 @@ void main() {
   testWidgets('远跳（等价于拖动滚动条）后 Shift+点击：未渲染过的中间行不进入复制，两端端点正确', (tester) async {
     final clipboard = mockClipboard(tester);
     final controller = SelectionController();
-    final scroll = ScrollDriver();
+    final scroll = GlobalKey<ScrollState>();
     addTearDown(controller.dispose);
-    addTearDown(scroll.dispose);
     // 感应带设为 0，拖到最后一行时不触发自动滚动。
     await tester.pumpWidget(_document(controller: controller, scroll: scroll, belt: 0, segments: [_builderList()]));
 
     await mouseDrag(tester, caretPoint(tester, _rowF(1), 2), caretPoint(tester, _rowF(9), 5, after: true));
     expect(controller.text, ['w-1', ..._range(2, 9).map((i) => 'row-$i')].join('\n'));
-    expect(scroll.offset, 0);
+    expect(scroll.currentState!.offset, 0);
 
-    scroll.jumpTo(1500);
+    scroll.currentState!.jumpTo(1500);
     await tester.pump();
     await mouseClick(tester, caretPoint(tester, _rowF(77), 3), shift: true);
     final expected = ['w-1', ..._range(2, 9).map((i) => 'row-$i'), 'row-75', 'row-76', 'row'].join('\n');
@@ -609,7 +599,7 @@ void main() {
     expect(clipboard(), expected);
     expect(participantRange(tester, _rowF(77)), const TextRange(start: 0, end: 3));
 
-    scroll.jumpTo(0);
+    scroll.currentState!.jumpTo(0);
     await tester.pump();
     expect(participantRange(tester, _rowF(1)), const TextRange(start: 2, end: 5));
     expect(participantRange(tester, _rowF(0)), isNull);
@@ -617,9 +607,8 @@ void main() {
 
   testWidgets('拖动中参与者集合变化的过渡帧不发出空选区通知', (tester) async {
     final controller = SelectionController();
-    final scroll = ScrollDriver();
+    final scroll = GlobalKey<ScrollState>();
     addTearDown(controller.dispose);
-    addTearDown(scroll.dispose);
     final callbacks = <String?>[];
     final notified = <String?>[];
     controller.addListener(() => notified.add(controller.text));
@@ -627,7 +616,11 @@ void main() {
       _document(controller: controller, scroll: scroll, onChanged: callbacks.add, segments: [_builderList()]),
     );
 
-    final gesture = await _autoScrollDown(tester, textStart(tester, _rowF(2)), () => scroll.offset >= 600);
+    final gesture = await _autoScrollDown(
+      tester,
+      textStart(tester, _rowF(2)),
+      () => scroll.currentState!.offset >= 600,
+    );
     await gesture.moveTo(const Offset(100, 100));
     for (var i = 0; i < 5; i++) {
       await tester.pump(const Duration(milliseconds: 16));

@@ -1,6 +1,6 @@
 import 'dart:collection';
 
-import 'package:core_widgets/cores.dart' show ScrollDriver;
+import 'package:core_widgets/cores.dart' show ScrollState;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/foundation.dart';
 
@@ -30,11 +30,10 @@ class TreeController extends ChangeNotifier {
   _Projection? _rows;
   ({_Projection rows, _TreeEntry branch})? _patch;
 
-  /// 横向滚动控制器，由本控制器创建和释放。
-  final horizontalController = ScrollDriver();
+  final _views = <GlobalKey<ScrollState>>{};
 
-  /// 纵向滚动控制器，由本控制器创建和释放。
-  final verticalController = ScrollDriver();
+  /// 最近挂载的树视口。未挂载时为 null；位置和运动始终由视图自身管理。
+  ScrollState? get scrollState => _views.lastOrNull?.currentState;
 
   /// 整棵树共用的键盘焦点，由调用方释放；省略时由视图管理内部焦点。
   FocusNode? get focusNode => _focusNode;
@@ -224,13 +223,13 @@ class TreeController extends ChangeNotifier {
     _nodes = nodes;
     _rootLeading = rootLeading;
   }
+}
 
-  @override
-  void dispose() {
-    horizontalController.dispose();
-    verticalController.dispose();
-    super.dispose();
-  }
+/// 仅供本包的树视图登记真实视口。复用数据时，各棵树仍独立滚动和处理键盘。
+extension TreeViewAttachment on TreeController {
+  void attachView(GlobalKey<ScrollState> key) => _views.add(key);
+
+  void detachView(GlobalKey<ScrollState> key) => _views.remove(key);
 }
 
 /// 行内容通过常数时间的下标读取。旧快照只投影不变的行，绝不暴露入口的可变下标。

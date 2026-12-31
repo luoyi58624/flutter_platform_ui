@@ -4,7 +4,6 @@ import 'package:flutter/rendering.dart';
 
 import '../../../../flutter_widgets.dart';
 import '../../div/render/render.dart' show RenderDiv, RenderDivBinding;
-import '../../scroll/viewport.dart' show ScrollViewport;
 import '../../selection/core/core.dart' show SelectionParticipant, SelectionParticipantHost;
 import '../../selection/core/selection_path.dart' show roundedSelectionPath;
 import '../document/edit_buffer.dart' show EditBuffer;
@@ -23,7 +22,7 @@ class EditableLayout extends MultiChildRenderObjectWidget {
     required this.singleLine,
     required this.paddingHost,
     required this.paddingResolver,
-    required this.horizontalScroll,
+    required this.scrollOffset,
     required this.onLayout,
     required this.onLinesChanged,
     required this.documentMember,
@@ -63,8 +62,8 @@ class EditableLayout extends MultiChildRenderObjectWidget {
   final RenderDiv? paddingHost;
   final EdgeInsets Function(EdgeInsets) paddingResolver;
 
-  /// 双轴正文的横向滚动通知，横向滚动端口在布局节点外侧。
-  final Listenable? horizontalScroll;
+  /// 正文自身的二维位移。滚动不一定重新布局，选区和文档几何需同步更新。
+  final Listenable scrollOffset;
   final VoidCallback onLayout;
 
   /// 行挂载、卸载、重新排版或随滚动移动后调用，光标叠层据此重绘。
@@ -84,7 +83,7 @@ class EditableLayout extends MultiChildRenderObjectWidget {
     singleLine,
     paddingHost,
     paddingResolver,
-    horizontalScroll,
+    scrollOffset,
     onLayout,
     onLinesChanged,
     documentMember,
@@ -99,7 +98,7 @@ class EditableLayout extends MultiChildRenderObjectWidget {
     singleLine,
     paddingHost,
     paddingResolver,
-    horizontalScroll,
+    scrollOffset,
     onLayout,
     onLinesChanged,
     documentMember,
@@ -141,7 +140,7 @@ class RenderEditableLayout extends RenderBox
     this._singleLine,
     this._paddingHost,
     this._paddingResolver,
-    this._horizontalScroll,
+    this._scrollOffset,
     this._onLayout,
     this._onLinesChanged,
     this._documentMember,
@@ -173,7 +172,6 @@ class RenderEditableLayout extends RenderBox
   bool _documentMember;
   bool _documentAtomic;
   int _docRevision;
-  final Set<ScrollViewport> _viewports = {};
 
   EditableScope _scope;
   int _minLine;
@@ -181,7 +179,7 @@ class RenderEditableLayout extends RenderBox
   bool _singleLine;
   RenderDiv? _paddingHost;
   EdgeInsets Function(EdgeInsets) _paddingResolver;
-  Listenable? _horizontalScroll;
+  Listenable _scrollOffset;
   int _layoutRevision;
   VoidCallback _onLayout;
   VoidCallback _onLinesChanged;
@@ -204,7 +202,7 @@ class RenderEditableLayout extends RenderBox
     bool singleLine,
     RenderDiv? paddingHost,
     EdgeInsets Function(EdgeInsets) paddingResolver,
-    Listenable? horizontalScroll,
+    Listenable scrollOffset,
     VoidCallback onLayout,
     VoidCallback onLinesChanged,
     bool documentMember,
@@ -232,10 +230,10 @@ class RenderEditableLayout extends RenderBox
     _singleLine = singleLine;
     _paddingResolver = paddingResolver;
     _setPaddingHost(paddingHost);
-    if (!identical(horizontalScroll, _horizontalScroll)) {
-      if (attached) _horizontalScroll?.removeListener(_repaintSelection);
-      _horizontalScroll = horizontalScroll;
-      if (attached) _horizontalScroll?.addListener(_repaintSelection);
+    if (!identical(scrollOffset, _scrollOffset)) {
+      if (attached) _scrollOffset.removeListener(_handleLinesChanged);
+      _scrollOffset = scrollOffset;
+      if (attached) _scrollOffset.addListener(_handleLinesChanged);
       _repaintSelection();
     }
     _documentMember = documentMember;
@@ -306,31 +304,6 @@ class RenderEditableLayout extends RenderBox
     _scope.buffer.removeListener(_handleBufferChanged);
   }
 
-  // 行与本节点之间的滚动视口；滚动不会重新布局本节点，需要单独跟随。
-  void _syncViewports() {
-    final next = <ScrollViewport>{};
-    for (final line in _scope.lines.values) {
-      if (!line.attached) continue;
-      for (RenderObject? node = line.parent; node != null && !identical(node, this); node = node.parent) {
-        if (node is ScrollViewport) next.add(node);
-      }
-      break;
-    }
-    if (next.length == _viewports.length && next.every(_viewports.contains)) return;
-    _clearViewports();
-    for (final viewport in next) {
-      viewport.scrollOffsetListenable.addListener(_handleLinesChanged);
-    }
-    _viewports.addAll(next);
-  }
-
-  void _clearViewports() {
-    for (final viewport in _viewports) {
-      viewport.scrollOffsetListenable.removeListener(_handleLinesChanged);
-    }
-    _viewports.clear();
-  }
-
   void _setPaddingHost(RenderDiv? host) {
     if (identical(host, _paddingHost)) return;
     if (attached) _paddingHost?.releasePadding(this);
@@ -345,7 +318,7 @@ class RenderEditableLayout extends RenderBox
   void attach(PipelineOwner owner) {
     super.attach(owner);
     _paddingHost?.delegatePadding(this);
-    _horizontalScroll?.addListener(_repaintSelection);
+    _scrollOffset.addListener(_handleLinesChanged);
     _bindScope();
     // 同帧重挂时色带保留原范围；范围真正变化时由文档下发。
     _document.reattachSelectionRoot();
@@ -356,9 +329,8 @@ class RenderEditableLayout extends RenderBox
     _paddingHost?.releasePadding(this);
     // 预测返回会在同帧移动整个文档，参与者保留原范围直到确认编辑器没有重挂。
     _document.detachFromSelectionRoot();
-    _clearViewports();
     _unbindScope();
-    _horizontalScroll?.removeListener(_repaintSelection);
+    _scrollOffset.removeListener(_handleLinesChanged);
     super.detach();
   }
 
@@ -544,7 +516,6 @@ class RenderEditableLayout extends RenderBox
 
   @override
   void paint(PaintingContext context, Offset offset) {
-    _syncViewports();
     context.pushClipRect(needsCompositing, offset, _paintClipRect, (context, offset) {
       _paintSelection(context.canvas, offset);
       for (var child = firstChild; child != null; child = childAfter(child)) {
@@ -598,7 +569,9 @@ class RenderEditableLayout extends RenderBox
       // Canvas 裁剪只能省去屏外绘制；先剔除缓存窗口里的屏外行，
       // 才能避免为这些行查询文字选框、构造色带与分配矩形。
       final bounds = MatrixUtils.transformRect(transform, Offset.zero & line.size);
-      if (!bounds.isFinite || !bounds.overlaps(viewportRect)) continue;
+      if (!bounds.isFinite || bounds.bottom <= viewportRect.top || bounds.top >= viewportRect.bottom) continue;
+      // 横移后，行盒可以完全在屏外，但延伸到最长行边界的选区仍在屏内。
+      if (!_scope.config.selectionExtendToLineEnd && !bounds.overlaps(viewportRect)) continue;
       final bands = line.selectionBands(
         selection,
         clip: MatrixUtils.transformRect(Matrix4.inverted(transform), viewportRect),

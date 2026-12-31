@@ -10,7 +10,6 @@ class _MasonryFixture {
     tester.view.physicalSize = Size(columns * 120 + (columns - 1) * crossSpacing, 320);
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(controller.dispose);
   }
 
   static const count = 1200;
@@ -21,7 +20,7 @@ class _MasonryFixture {
   final WidgetTester tester;
   final int columns;
   final double cacheExtent;
-  final controller = ScrollDriver();
+  final controller = GlobalKey<ScrollState>();
   final builtIndices = <int>{};
   var buildCalls = 0;
 
@@ -29,30 +28,32 @@ class _MasonryFixture {
     await tester.pumpWidget(
       Directionality(
         textDirection: .ltr,
-        child: Scroll.virtual(
+        child: KeyedSubtree(
           key: ValueKey('masonry-boundaries'),
-          controller: controller,
-          physics: .clamp,
-          scrollCacheExtent: .pixels(cacheExtent),
-          segments: [
-            VirtualMasonry.recycler(
-              itemCount: count,
-              crossAxisCount: columns,
-              mainAxisSpacing: spacing,
-              crossAxisSpacing: crossSpacing,
-              itemBuilder: (_, index) => ValueListenableBuilder<int>(
-                valueListenable: index,
-                builder: (_, value, _) {
-                  buildCalls++;
-                  builtIndices.add(value);
-                  return Div(
-                    key: ValueKey(value),
-                    style: .new(height: heights[value % heights.length]),
-                  );
-                },
+          child: Scroll(
+            key: controller,
+            physics: .clamp,
+            scrollCacheExtent: .pixels(cacheExtent),
+            children: [
+              VirtualMasonry.recycler(
+                itemCount: count,
+                crossAxisCount: columns,
+                mainAxisSpacing: spacing,
+                crossAxisSpacing: crossSpacing,
+                itemBuilder: (_, index) => ValueListenableBuilder<int>(
+                  valueListenable: index,
+                  builder: (_, value, _) {
+                    buildCalls++;
+                    builtIndices.add(value);
+                    return Div(
+                      key: ValueKey(value),
+                      style: .new(height: heights[value % heights.length]),
+                    );
+                  },
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -65,7 +66,7 @@ class _MasonryFixture {
   }
 
   Future<void> jump(double pixels) async {
-    controller.jumpTo(pixels);
+    controller.currentState!.jumpTo(pixels);
     await settle();
   }
 
@@ -113,7 +114,7 @@ class _MasonryFixture {
 
   Future<Set<double>> step(double delta) async {
     final before = visibleRects();
-    await jump(controller.offset + delta);
+    await jump(controller.currentState!.offset + delta);
     final after = visibleRects();
     final common = before.keys.where(after.containsKey).toList();
     expect(common, isNotEmpty);
@@ -140,7 +141,7 @@ class _MasonryFixture {
 
   Future<void> expectTop() async {
     await jump(0);
-    expect(controller.offset, closeTo(0, .01));
+    expect(controller.currentState!.offset, closeTo(0, .01));
     final cards = visibleRects();
     expect(cards.keys, containsAll([for (var index = 0; index < columns; index++) index]));
     for (var index = 0; index < columns; index++) {
@@ -154,18 +155,18 @@ class _MasonryFixture {
 
   Future<void> expectEnd() async {
     for (var attempt = 0; attempt < 4; attempt++) {
-      await jump(controller.position.maxScrollExtent);
+      await jump(controller.currentState!.maxScrollExtent);
       final cards = visibleRects();
       final bottom = cards.values.map((rect) => rect.bottom).reduce(math.max);
       if (cards.containsKey(count - 1) &&
-          (controller.offset - controller.position.maxScrollExtent).abs() < .01 &&
+          (controller.currentState!.offset - controller.currentState!.maxScrollExtent).abs() < .01 &&
           (bottom - viewport.height).abs() < .01) {
         break;
       }
     }
     final cards = visibleRects();
     expect(cards, contains(count - 1), reason: '普通高度分布下，有限次追踪末尾应实际显示最后条目。');
-    expect(controller.offset, closeTo(controller.position.maxScrollExtent, .01));
+    expect(controller.currentState!.offset, closeTo(controller.currentState!.maxScrollExtent, .01));
     expect(cards.values.map((rect) => rect.bottom).reduce(math.max), closeTo(viewport.height, .01));
     expectLaneGeometry(fillViewport: false);
   }

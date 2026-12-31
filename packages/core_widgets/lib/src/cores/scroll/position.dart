@@ -10,21 +10,20 @@ import 'package:flutter/services.dart' show HardwareKeyboard, LogicalKeyboardKey
 
 import '../../../flutter_widgets.dart';
 import '../../events/event.dart' show Event;
-import '../div/index.dart' show Div;
 import '../div/event/engin.dart' show DragEventDetails, EventEngin, EventInput, PointerEventDetails, KeyEventDetails;
 import 'nested/chain.dart' show NestedScrollParent, NestedScrollChain, NestedScrollNode;
 import 'nested/delta_source.dart' show ScrollDeltaSource;
 import 'nested/scroll.dart' show nestedScrollNodeOf;
 import 'physics/physics.dart';
+import 'scroll.dart' show Scroll, ScrollState, ScrollInternals;
 
-part 'internal/host.dart';
 part 'internal/input.dart';
 part 'internal/smooth_pointer_scroll.dart';
 part 'physics/motion.dart';
 part 'internal/overscroll.dart';
 
 /// 当前活动，任意时刻只有一个写入者。
-enum ScrollMotion {
+enum _ScrollMotion {
   /// 没有正在进行的滚动。
   idle,
 
@@ -42,75 +41,6 @@ enum ScrollMotion {
 
   /// 正在拖动滚动条滑块。
   thumb,
-}
-
-/// 由业务持有的单轴控制器。每个轴使用独立实例，宿主释放时自动解绑。
-class ScrollDriver extends ChangeNotifier {
-  ScrollDriver({this.initialPixels = 0, this.keepOffset = true, this.onAttach, this.onDetach})
-    : assert(initialPixels.isFinite);
-
-  /// 第一次布局的偏移，单位为逻辑像素。超出实际内容时会被修正。
-  final double initialPixels;
-
-  /// 是否通过 PageStorage 保存停下时的位置。同一路由内的多个列表请设置不同的 PageStorageKey。
-  final bool keepOffset;
-
-  /// 视口接入时调用。此时不一定有尺寸，等 hasDimensions 为 true 再读范围。
-  final ValueChanged<ScrollHostPosition>? onAttach;
-
-  /// 视口卸载或更换控制器时调用，可在这里移除位置监听。
-  final ValueChanged<ScrollHostPosition>? onDetach;
-  final _positions = <ScrollHostPosition>[];
-
-  /// 已挂载的位置。共用控制器时，各视口的输入与范围仍然独立。
-  Iterable<ScrollHostPosition> get positions => _positions;
-
-  /// 当前是否接入了至少一个视口。
-  bool get attached => _positions.isNotEmpty;
-
-  /// 当前挂载的位置。换绑过渡期间以新视口为准。
-  ScrollHostPosition get position => _positions.last;
-
-  /// 最近接入视口的当前偏移。读取前先检查 attached。
-  double get offset => position.pixels;
-
-  /// 未绑定时不安排延迟跳转，避免下一页错误继承命令。
-  bool jumpTo(double pixels) {
-    if (!attached) return false;
-    if (_positions.length == 1) {
-      position.jumpTo(pixels);
-    } else {
-      for (final p in _positions.toList()) {
-        p.jumpTo(pixels);
-      }
-    }
-    return true;
-  }
-
-  /// 由新的命令、按下或卸载打断时也会完成。
-  Future<void> animateTo(double pixels, {required Duration duration, Curve curve = Curves.easeOut}) =>
-      _positions.length == 1
-      ? position.animateTo(pixels, duration: duration, curve: curve)
-      : Future.wait([for (final p in _positions.toList()) p.animateTo(pixels, duration: duration, curve: curve)]);
-
-  /// 停止所有已接入视口的运动，保持当前位置。
-  void stop() {
-    for (final p in _positions.toList()) {
-      p.stop();
-    }
-  }
-
-  void _attach(ScrollHostPosition value) {
-    _positions.add(value);
-    value.addListener(notifyListeners);
-    onAttach?.call(value);
-  }
-
-  void _detach(ScrollHostPosition value) {
-    if (!_positions.remove(value)) return;
-    value.removeListener(notifyListeners);
-    onDetach?.call(value);
-  }
 }
 
 /// 选区、编辑器与拖放共用的滚动视口能力。
@@ -140,79 +70,28 @@ abstract interface class ScrollViewport implements RenderBox, RenderAbstractView
   Set<PointerDeviceKind> get effectiveContentDragDevices;
 }
 
-/// 提供最近的自有滚动位置；像素变化不重建依赖该作用域的子树。
-class ScrollScope extends InheritedWidget {
-  const ScrollScope({super.key, required this.main, this.cross, required super.child});
-
-  /// 主轴位置。双轴视口的主轴为纵向。
-  final ScrollHostPosition main;
-
-  /// 双轴视口的横向位置，单轴时为 null。
-  final ScrollHostPosition? cross;
-
-  /// 沿祖先查找最近的滚动位置。指定 axis 时跳过不匹配的视口；找不到返回 null，不订阅位置变动。
-  static ScrollHostPosition? maybeOf(BuildContext context, {Axis? axis}) {
-    ScrollHostPosition? result;
-    context.visitAncestorElements((element) {
-      if (element.widget case ScrollScope scope) {
-        if (axis == null || scope.main.axis == axis) {
-          result = scope.main;
-          return false;
-        }
-        if (scope.cross?.axis == axis) {
-          result = scope.cross;
-          return false;
-        }
-      }
-      return true;
-    });
-    return result;
-  }
-
-  /// 按内到外的顺序显露目标，每层重新读取目标坐标。
-  static Future<void> reveal(
-    BuildContext context, {
-    double alignment = 0,
-    Duration duration = .zero,
-    Curve curve = Curves.ease,
-  }) async {
-    final target = context.findRenderObject();
-    if (target == null) return;
-    // 逐层读取真正包住目标的视口。装饰器、交叉轴和外层宿主不能套用内层偏移。
-    var found = false;
-    for (var parent = target.parent; parent != null && target.attached; parent = parent.parent) {
-      if (parent is! ScrollViewport) continue;
-      found = true;
-      final p = parent.position;
-      final pixels = parent.getOffsetToReveal(target, alignment).offset;
-      await p.animateTo(pixels, duration: duration, curve: curve);
-    }
-    if (!found && target.attached) target.showOnScreen(duration: duration, curve: curve);
-  }
-
-  /// 仅在滚动位置实例更换时通知，单次位移不会触发重建。
-  @override
-  bool updateShouldNotify(ScrollScope oldWidget) => main != oldWidget.main || cross != oldWidget.cross;
-}
-
 /// 视口负责提交范围，拖动、惯性、滚轮和显式命令共用同一像素出口。
 final class ScrollHostPosition extends ChangeNotifier {
-  ScrollHostPosition._(this.context, this.vsync, ScrollDriver driver, this.axisDirection, this._physics)
-    : _driver = driver,
-      _pixels = driver.initialPixels {
-    driver._attach(this);
-  }
+  @internal
+  ScrollHostPosition.internal(this.state, this._pixels, this.axisDirection, this._physics);
 
   /// 创建该位置的滚动宿主，不是某个列表项的上下文。
-  final BuildContext context;
+  final ScrollState state;
+  BuildContext get context => state.context;
+
+  /// 物理算法只接收当前轴的只读快照，不获得修改宿主的能力。
+  FixedScrollMetrics get metrics => .new(
+    minScrollExtent: minScrollExtent,
+    maxScrollExtent: maxScrollExtent,
+    pixels: pixels,
+    viewportDimension: viewportDimension,
+    axisDirection: axisDirection,
+    devicePixelRatio: devicePixelRatio,
+  );
 
   /// 供惯性、刷新和滚轮动画使用的宿主时钟。
   @internal
-  final TickerProvider vsync;
-  ScrollDriver _driver;
-
-  /// 当前绑定的外部或内置控制器。
-  ScrollDriver get driver => _driver;
+  TickerProvider get vsync => state;
 
   /// 偏移增大时沿内容前进的方向，已考虑 reverse 和阅读方向。
   AxisDirection axisDirection;
@@ -221,7 +100,8 @@ final class ScrollHostPosition extends ChangeNotifier {
   Axis get axis => axisDirectionToAxis(axisDirection);
 
   /// 所在视图的设备像素比，用于计算物理像素的容差。
-  double get devicePixelRatio => View.of(context).devicePixelRatio;
+  // 拖动中卸载时也需要完成取消与回弹判断，此时不能再通过 context 访问祖先。
+  late double devicePixelRatio;
 
   /// 主轴方向是否朝上或朝左。
   bool get reversed => axisDirectionIsReversed(axisDirection);
@@ -241,7 +121,7 @@ final class ScrollHostPosition extends ChangeNotifier {
   @internal
   bool allowImplicitScrolling = true;
   bool _pinToEnd = false;
-  double Function(ScrollHostPosition position, double pixels)? _adjust;
+  double Function(ScrollState state, double pixels)? _adjust;
 
   /// 松手后用当前偏移和速度计算目标偏移。未指定时自由滑行。
   @internal
@@ -297,11 +177,16 @@ final class ScrollHostPosition extends ChangeNotifier {
           physics.alwaysScrollable ||
           _edgeParticipants.isNotEmpty ||
           _nested != null);
-  ScrollMotion _motion = .idle;
+  _ScrollMotion _motion = .idle;
   bool _dragBlocksHits = false;
 
-  /// 当前控制本轴的动作。
-  ScrollMotion get motion => _motion;
+  /// 虚拟段按当前输入方式保留不同长度的滚动缓存。
+  bool get isFlinging => _motion == .fling;
+  bool get isWheeling => _motion == .wheel;
+  bool get isDriven => _motion == .driven;
+
+  /// 拖动滑块会中断其它写入者，结束时释放指针捕获。
+  void beginThumb(VoidCallback onStop) => _begin(.thumb, onStop: onStop);
 
   /// 当前是否由手指或允许的指针直接拖动，不包括惯性。
   bool get isDirectDrag => _motion == .drag;
@@ -317,22 +202,83 @@ final class ScrollHostPosition extends ChangeNotifier {
   VoidCallback? _onStop;
   int _generation = 0;
 
+  /// 行定位和像素运动互斥，新的输入或另一段的定位会撤销前一个请求。
+  @internal
+  VoidCallback? cancelRowRequest;
+
+  /// 行定位和普通位移共用通知通道。等所有段完成校正、裁到视口行程后再发布一次。
+  @internal
+  void commitRowJump(double before) {
+    if (alive && (pixels - before).abs() > precisionErrorTolerance) notifyListeners();
+  }
+
+  /// 主动定位代次，防止本帧旧锚覆盖用户刚发出的命令。
+  @internal
+  int command = 0;
+
+  @internal
+  bool get preserveAnchor =>
+      hasDimensions &&
+      cancelRowRequest == null &&
+      !outOfRange &&
+      _motion != .thumb &&
+      _motion != .driven &&
+      _adjust == null &&
+      !(_pinToEnd && pixels >= maxScrollExtent - precisionErrorTolerance);
+
   /// 只在宿主构建时订阅接力链，拖动与语义更新不查找 InheritedWidget。
-  void _bind(ScrollDriver next) {
+  @internal
+  void bind({
+    required AxisDirection direction,
+    required ScrollPhysics physics,
+    required Set<LogicalKeyboardKey> modifiers,
+    bool primary = false,
+    int? childCount,
+    bool pinToEnd = false,
+    double Function(ScrollState, double)? adjust,
+  }) {
+    devicePixelRatio = View.of(context).devicePixelRatio;
+    if (axisDirection != direction) _measured = false;
+    axisDirection = direction;
+    _physics = physics;
+    _modifiers = modifiers;
+    _primary = primary;
+    semanticChildCount = childCount;
+    _pinToEnd = pinToEnd;
+    _adjust = adjust;
     _nested = nestedScrollNodeOf(context);
-    if (_driver == next) return;
-    _driver._detach(this);
-    _driver = next;
-    next._attach(this);
   }
 
   /// 仅在布局过程中修正锚点，不发起新的输入或驱动动画。
-  void correctBy(double delta) => _pixels += delta;
+  void correctBy(double delta) {
+    if (delta == 0) return;
+    _pixels += delta;
+    corrected?.call();
+  }
+
+  /// 在帧尾发布布局中的静默修正，不伪造滚动事件。
+  void _reportDimensions() {
+    if (_reportPending) return;
+    _reportPending = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _reportPending = false;
+      if (alive) dimensions.value++;
+    });
+  }
+
+  /// 范围没有改变也可能发生锚点校正，独立于尺寸观察者。
+  @internal
+  VoidCallback? corrected;
 
   /// 一次提交可见长度与偏移范围。返回 false 表示位置被修正，虚拟窗口需要重新定位。
   bool applyDimensions({required double viewport, required double max, double min = 0}) {
     final first = !hasDimensions;
-    if (!first && viewport == viewportDimension && min == minScrollExtent && max == maxScrollExtent) return true;
+    if (!first && viewport == viewportDimension && min == minScrollExtent && max == maxScrollExtent) {
+      if (!outOfRange || isScrollingNotifier.value && physics.allowOverscroll) return true;
+      _pixels = _bound(_pixels);
+      corrected?.call();
+      return false;
+    }
     final follow = _pinToEnd && !first && pixels >= maxScrollExtent - precisionErrorTolerance;
     _viewport = viewport;
     _min = min;
@@ -343,15 +289,8 @@ final class ScrollHostPosition extends ChangeNotifier {
     if (first || _motion == .driven || !physics.allowOverscroll || !isScrollingNotifier.value) {
       _pixels = _bound(_pixels);
     }
-    if (_adjust case final fn?) _pixels = _bound(fn(this, pixels));
-    if (!_reportPending) {
-      _reportPending = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        _reportPending = false;
-        if (!alive) return;
-        dimensions.value++;
-      });
-    }
+    if (_adjust case final fn?) _pixels = _bound(fn(state, pixels));
+    _reportDimensions();
     return pixels == before;
   }
 
@@ -370,8 +309,8 @@ final class ScrollHostPosition extends ChangeNotifier {
   }
 
   /// 所有打断都使先前的 tick 和输入凭证失效；结束回调可能立即发起新命令。
-  @internal
-  int begin(ScrollMotion motion, {VoidCallback? onStop, bool keepChain = false}) {
+  int _begin(_ScrollMotion motion, {VoidCallback? onStop, bool keepChain = false}) {
+    cancelRowRequest?.call();
     final id = ++_generation;
     final previous = _onStop;
     final chain = keepChain ? null : _chain;
@@ -384,7 +323,10 @@ final class ScrollHostPosition extends ChangeNotifier {
     velocity = 0;
     if (isDirectDrag) _stretch?.release();
     // 程序定位结束也可能进入分页吸附，不能沿用上次手势的命中策略。
-    if (motion == .driven) _dragBlocksHits = false;
+    if (motion == .driven) {
+      command++;
+      _dragBlocksHits = false;
+    }
     final endWheel = _motion == .wheel && motion != .wheel;
     _motion = motion;
     if (endWheel) _WheelScrollChain.finish(this);
@@ -397,39 +339,46 @@ final class ScrollHostPosition extends ChangeNotifier {
   /// 中止本轴的运动，完成尚未结束的动画请求。
   void stop() {
     if (_disposed) return;
-    begin(.idle);
+    _begin(.idle);
   }
 
   /// 立即定位，自动停下正在进行的动作。非有限值或已卸载时忽略。
   void jumpTo(double value) {
     if (!alive || !value.isFinite) return;
-    final id = begin(.driven);
+    final id = _begin(.driven);
     if (id != _generation) return;
     setPixels(value);
     if (id == _generation) stop();
   }
 
   /// 先将目标限制在可滚动范围内，再按 duration 和 curve 定位。时长为零时立即移动，被打断也会完成 Future。
-  Future<void> animateTo(double value, {required Duration duration, required Curve curve}) {
+  /// 传入 [trajectory] 时，先写入实际像素端点。布局改变坐标比例后可更新这两个端点，不重启时钟。
+  Future<void> animateTo(double value, {required Duration duration, required Curve curve, Tween<double>? trajectory}) {
     if (!alive || !value.isFinite) return .value();
     // 显露首尾项时，理想对齐点可能在内容之外。不能先滚过边界再靠手势物理回弹。
     if (hasDimensions) value = _bound(value);
     if (value == pixels) {
-      if (_motion != .idle) stop();
+      // 同轴命令即使无需移动，也要撤销尚未进入布局的行定位。
+      if (_motion != .idle || cancelRowRequest != null) stop();
       return .value();
     }
     if (duration <= Duration.zero) {
       jumpTo(value);
       return .value();
     }
-    final id = begin(.driven);
+    final id = _begin(.driven);
     if (id != _generation) return .value();
     final done = _completion = Completer<void>();
     final from = pixels;
+    trajectory
+      ?..begin = from
+      ..end = value;
     _ticker = vsync.createTicker((elapsed) {
       final t = (elapsed.inMicroseconds / duration.inMicroseconds).clamp(0.0, 1.0);
+      final progress = curve.transform(t);
+      final target = trajectory?.transform(progress) ?? from + (value - from) * progress;
       // 接管已越界的手势时允许平滑回程；正常定位不因曲线过冲或视口变宽而产生新越界。
-      setPixels(from + (value - from) * curve.transform(t), bounce: outOfRange && physics.allowOverscroll);
+      setPixels(target, bounce: outOfRange && physics.allowOverscroll);
       if (id == _generation && t == 1) _settle(0);
     })..start();
     return done.future;
@@ -453,7 +402,7 @@ final class ScrollHostPosition extends ChangeNotifier {
             : parent.getOffsetToReveal(target, alignment);
         if (reveal == null) {
           // 快速换目标时取消上一条定位，但不打断用户正在进行的拖动。
-          if (_motion == .driven) stop();
+          if (_motion == .driven || cancelRowRequest != null) stop();
           return .value();
         }
         return animateTo(reveal.offset, duration: duration, curve: curve);
@@ -468,10 +417,13 @@ final class ScrollHostPosition extends ChangeNotifier {
     while (!candidate.outOfRange &&
         delta != 0 &&
         (delta * candidate._sign > 0 ? candidate.extentBefore : candidate.extentAfter) <
-            1 / View.of(candidate.context).devicePixelRatio) {
-      var parent = ScrollScope.maybeOf(candidate.context, axis: axis);
-      while (parent != null && !parent.acceptsInput) {
-        parent = ScrollScope.maybeOf(parent.context, axis: axis);
+            1 / candidate.devicePixelRatio) {
+      var parent = Scroll.maybeOf(candidate.context, axis: axis)?.positionOf(axis);
+      while (parent != null) {
+        // 允许交叉轴溢出不代表允许正文沿该轴拖动；跳过锁轴宿主后继续向外接力。
+        final dragAxis = parent.state.widget.scrollAxis;
+        if ((dragAxis == null || dragAxis == axis) && parent.acceptsInput) break;
+        parent = Scroll.maybeOf(parent.context, axis: axis)?.positionOf(axis);
       }
       if (parent == null) break;
       candidate = parent;
@@ -482,17 +434,17 @@ final class ScrollHostPosition extends ChangeNotifier {
   /// 新序列持有唯一代号；回调里发出的同步跳转可使该代号立即失效。
   int _startDrag(DragEventDetails event) {
     _dragBlocksHits = event.pointerEvent.kind != .trackpad;
-    final id = begin(.drag, onStop: event.lockMouseDrag());
+    final id = _begin(.drag, onStop: event.lockMouseDrag());
     if (id != _generation) return id;
     _chain = _buildChain();
-    _chain?.start(this, .touchDrag);
+    _chain?.start(state, axis, .touchDrag);
     return id;
   }
 
   void _dragBy(double delta) {
     final rest = _split(delta * _sign, .touchDrag);
     if (rest == 0 || !isDirectDrag) return;
-    final excess = setPixels(pixels - physics.applyDrag(this, rest), bounce: physics.allowOverscroll);
+    final excess = setPixels(pixels - physics.applyDrag(metrics, rest), bounce: physics.allowOverscroll);
     if (isDirectDrag) _stretch?.drag(excess, viewportDimension);
   }
 
@@ -507,7 +459,7 @@ final class ScrollHostPosition extends ChangeNotifier {
         ?..cancel()
         ..end();
     } else {
-      if (snap == null) v = -physics.releaseVelocity(this, -v, previous);
+      if (snap == null) v = -physics.releaseVelocity(metrics, -v, previous);
       v = _chain?.preFling(v) ?? v;
     }
     if (id == _generation) _settle(-v);
@@ -602,9 +554,9 @@ final class ScrollHostPosition extends ChangeNotifier {
 
   bool _isAncestorOf(ScrollHostPosition other) {
     for (
-      var p = ScrollScope.maybeOf(other.context, axis: axis);
+      var p = Scroll.maybeOf(other.context, axis: axis)?.positionOf(axis);
       p != null;
-      p = ScrollScope.maybeOf(p.context, axis: axis)
+      p = Scroll.maybeOf(p.context, axis: axis)?.positionOf(axis)
     ) {
       if (p == this) return true;
     }
@@ -615,8 +567,7 @@ final class ScrollHostPosition extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _WheelScrollChain.release(this);
-    _driver._detach(this);
-    begin(.idle);
+    _begin(.idle);
     _stretch?.dispose();
     _smooth?.dispose();
     dimensions.dispose();
@@ -657,7 +608,7 @@ final class _WheelScrollChain {
     // 过期只解除接收权；动画没结束时保留所有者，新输入接管时可以停止前一段。
     state.timer = Timer(const .new(milliseconds: 500), () {
       state.timer = null;
-      if (owner.motion != .wheel) _states.remove(key);
+      if (!owner.isWheeling) _states.remove(key);
     });
   }
 

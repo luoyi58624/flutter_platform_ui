@@ -1,21 +1,20 @@
 import 'package:flutter/gestures.dart' show DragStartBehavior;
 
 import '../../flutter_widgets.dart';
-import '../cores/component/index.dart' show ComponentProvider;
+import '../cores/scroll/scroll.dart' show Scroll, ScrollState, ScrollInternals;
+import '../cores/scroll/scrollbar/scrollbar.dart' show NoScrollbar;
 import '../cores/scroll/physics/physics.dart';
-import '../cores/scroll/position.dart';
 import '../cores/scroll/virtual/list.dart';
 import '../cores/scroll/virtual/internal/render.dart' show RenderVirtualItems;
 import '../cores/scroll/virtual/internal/child_source.dart' show VirtualItemParentData;
 import '../cores/scroll/viewport.dart';
 
-/// 分页控制器。页码从 0 开始，拖动过程中 [page] 包含页内进度。
-class PageDriver extends ScrollDriver {
+/// 分页命令和页码监听。各 [PageView] 的像素、动画与手势始终由本层 [ScrollState] 管理。
+class PageDriver extends ChangeNotifier {
   /// 默认从第 0 页开始。keepPage 为 true 时，通过 PageStorageKey 记住页码。
-  PageDriver({this.initialPage = 0, this.viewportFraction = 1, bool keepPage = true, super.onAttach, super.onDetach})
+  PageDriver({this.initialPage = 0, this.viewportFraction = 1, this.keepPage = true})
     : assert(initialPage >= 0),
-      assert(viewportFraction > 0 && viewportFraction.isFinite),
-      super(keepOffset: keepPage);
+      assert(viewportFraction > 0 && viewportFraction.isFinite);
 
   /// 首次挂载显示的页码。
   final int initialPage;
@@ -23,19 +22,33 @@ class PageDriver extends ScrollDriver {
   /// 每一页沿主轴占视口的比例。
   final double viewportFraction;
 
-  double get _stride => position.viewportDimension * viewportFraction;
+  /// 是否在同一路由内保留页码，不影响系统状态恢复。
+  final bool keepPage;
 
-  /// 当前位置折算成从零开始的页码，包括滑动中的小数部分。未挂载或主轴长度为零时返回 null。
-  double? get page => !attached || _stride == 0 ? null : offset / _stride;
+  final _views = <_PageState>{};
 
-  /// 立即定位到指定页。
+  /// 是否至少有一个正在显示的分页视口。
+  bool get attached => _views.isNotEmpty;
+
+  /// 任一分页正在拖动、吸附或执行翻页动画时为 true。不包含页内列表的运动。
+  bool get isScrolling => _views.any((view) => view._scroll!.isScrolling.value);
+
+  /// 最近挂载的视口当前页码，包括滑动中的小数部分。未挂载或主轴长度为零时返回 null。
+  double? get page => attached ? _views.last._page : null;
+
+  void _changed() => notifyListeners();
+
+  /// 立即定位到指定页。共享控制器时，各视口按自己的实际页宽换算。
   void jumpToPage(int page) {
-    if (attached) jumpTo(page * _stride);
+    for (final view in _views.toList()) {
+      view._scroll?.jumpTo(page * view._extent);
+    }
   }
 
   /// 动画定位到指定页；用户按下或发出新命令时可中断。
-  Future<void> animateToPage(int page, {required Duration duration, Curve curve = Curves.easeOut}) =>
-      attached ? animateTo(page * _stride, duration: duration, curve: curve) : .value();
+  Future<void> animateToPage(int page, {required Duration duration, Curve curve = Curves.easeOut}) async {
+    await Future.wait([for (final view in _views.toList()) view._animateToPage(page, duration, curve)]);
+  }
 
   /// 从最接近的整页向后翻一页。时长由 duration 指定，默认先快后慢。
   Future<void> nextPage({required Duration duration, Curve curve = Curves.easeOut}) =>
@@ -52,9 +65,14 @@ class PageView extends StatefulWidget {
   static bool isCurrent(RenderObject target) {
     var child = target;
     for (var parent = child.parent; parent != null; parent = parent.parent) {
-      if (parent is RenderVirtualItems && parent.hasSize && parent.constraints.position.driver is PageDriver) {
-        final driver = parent.constraints.position.driver as PageDriver;
-        if (driver.page?.round() != (child.parentData! as VirtualItemParentData).slot?.index) return false;
+      if (parent is RenderVirtualItems && parent.hasSize) {
+        // 页内列表也可能是虚拟段。只检查分页自己的位置，不能拿共享控制器最后挂载的兄弟视口判断。
+        final position = parent.constraints.position;
+        final owner = position.context.findAncestorStateOfType<_PageState>();
+        if (owner != null && owner._scroll?.position == position) {
+          final index = (child.parentData! as VirtualItemParentData).slot?.index;
+          if (owner._page?.round() != index) return false;
+        }
       }
       child = parent;
     }
@@ -140,7 +158,8 @@ class PageView extends StatefulWidget {
   final ScrollPhysics? physics;
 
   /// 首尾两页的硬边界效果，默认由 Components.overscrollBuilder 提供。
-  final OverscrollBuilder? overscrollBuilder;
+  final Widget Function({required Axis axis, required double stretchStrength, required Widget child})?
+  overscrollBuilder;
 
   /// 最接近当前位置的页码变化时调用，参数从零开始。
   final ValueChanged<int>? onPageChanged;
@@ -167,16 +186,105 @@ class PageView extends StatefulWidget {
   State<PageView> createState() => _PageState();
 }
 
-class _PageState extends State<PageView> {
-  final _own = PageDriver();
-  PageDriver get _driver => widget.controller ?? _own;
-  ScrollHostPosition? _position;
-  late int _lastPage = _driver.initialPage;
+class _PageState extends State<PageView> with RestorationMixin {
+  final _savedPage = RestorableDouble(0);
+  PageDriver? _attachedDriver;
+  ScrollState? _scroll;
+  int _lastPage = 0;
   double _extent = 0;
+  bool _collapsed = false;
+  ({double from, double to, Tween<double> pixels})? _animation;
+  double? get _page => _scroll?.hasDimensions == true ? _scroll!.offset / _extent : null;
+
+  /// 起点和终点按页保存。每个视口只更新自己这次请求的像素区间，时钟和打断仍由本层滚动管理。
+  Future<void> _animateToPage(int page, Duration duration, Curve curve) async {
+    final scroll = _scroll;
+    if (scroll == null || !scroll.hasDimensions) return;
+    final target = (page * _extent).clamp(scroll.minScrollExtent, scroll.maxScrollExtent);
+    final pixels = Tween<double>();
+    _animation = (from: scroll.offset / _extent, to: target / _extent, pixels: pixels);
+    try {
+      await scroll.position.animateTo(target, duration: duration, curve: curve, trajectory: pixels);
+    } finally {
+      // 新请求可在旧 Future 完成前接管，旧请求不能清掉新请求的端点。
+      if (identical(_animation?.pixels, pixels)) _animation = null;
+    }
+  }
+
+  @override
+  String? get restorationId => widget.restorationId;
+
+  /// 旧版已将分数页码存入 pixels。沿用原键，优先恢复系统状态，其次读取路由内的页码。
+  @override
+  void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
+    final restored = bucket?.contains('pixels') ?? false;
+    registerForRestoration(_savedPage, 'pixels');
+    if (!restored) {
+      final driver = widget.controller;
+      final saved = driver?.keepPage == false ? null : PageStorage.maybeOf(context)?.readState(context);
+      _savedPage.value = saved is double ? saved : driver?.initialPage.toDouble() ?? 0;
+    }
+    final position = _scroll?.position;
+    if (position != null) position.correctBy(_savedPage.value * _extent - position.pixels);
+    _lastPage = _savedPage.value.round();
+  }
+
+  /// 只在本层停稳时记录页码。底层 Scroll 不再用像素覆盖同一个 PageStorageKey。
+  void _activityChanged() {
+    final page = _page;
+    if (page == null) return;
+    if (!_scroll!.isScrolling.value) {
+      if (widget.controller?.keepPage != false) PageStorage.maybeOf(context)?.writeState(context, page);
+      if (!restorePending) _savedPage.value = page;
+    }
+    _attachedDriver?._changed();
+  }
+
+  /// 只接入本层已创建的位置，不替换视口，也不改变内层列表的手势或吸附规则。
+  Widget _bind(BuildContext context, Widget viewport) {
+    final scroll = Scroll.of(context);
+    final driver = _collapsed ? null : widget.controller;
+    if (_scroll != scroll || _attachedDriver != driver) {
+      _detach();
+      _scroll = scroll;
+      _lastPage = (scroll.offset / _extent).round();
+      scroll.offsetListenable.addListener(_report);
+      scroll.isScrolling.addListener(_activityChanged);
+      _attachedDriver = driver;
+      _attachedDriver?._views.add(this);
+    }
+    scroll.position
+      ..snap = widget.pageSnapping ? _snap : null
+      ..allowImplicitScrolling = widget.allowImplicitScrolling;
+    return viewport;
+  }
+
+  void _detach() {
+    _scroll?.offsetListenable.removeListener(_report);
+    _scroll?.isScrolling.removeListener(_activityChanged);
+    _attachedDriver?._views.remove(this);
+    _attachedDriver = null;
+    _scroll = null;
+  }
+
+  @override
+  void deactivate() {
+    // 后代卸载时可能中止手势，此时不能再查找祖先的 PageStorage。
+    _scroll?.isScrolling.removeListener(_activityChanged);
+    super.deactivate();
+  }
+
+  @override
+  void activate() {
+    super.activate();
+    _scroll?.isScrolling.addListener(_activityChanged);
+  }
 
   void _report() {
-    if (_extent <= 0) return;
-    final page = (_position!.pixels / _extent).round().clamp(0, (_count - 1).clamp(0, _count));
+    final current = _page;
+    if (current == null) return;
+    _attachedDriver?._changed();
+    final page = current.round().clamp(0, (_count - 1).clamp(0, _count));
     if (page == _lastPage) return;
     _lastPage = page;
     widget.onPageChanged?.call(page);
@@ -195,70 +303,63 @@ class _PageState extends State<PageView> {
     builder: (context, box) {
       final vertical = widget.scrollDirection == .vertical;
       final viewport = vertical ? box.maxHeight : box.maxWidth;
-      if (viewport <= 0) return const SizedBox.shrink();
-      final extent = _extent = viewport * _driver.viewportFraction;
-      final direction = getAxisDirectionFromAxisReverseAndDirectionality(
-        context,
-        widget.scrollDirection,
-        widget.reverse,
+      if (!viewport.isFinite) throw FlutterError('PageView 的翻页方向需要有限的视口尺寸。');
+      _collapsed = viewport <= 0;
+      if (_collapsed && _animation == null) {
+        _detach();
+        return const SizedBox.shrink();
+      }
+      // 临时收缩到零时，保留原时钟和最近一次有效的页长，避免中途完成请求或用零作除数。
+      final extent = _collapsed ? _extent : viewport * (widget.controller?.viewportFraction ?? 1);
+      final position = _scroll?.position;
+      // 换宽、换轴或换比例时，按变化前的实际页内进度修正，不产生一次虚假的翻页事件。
+      if (position != null && extent != _extent) {
+        if (_animation case final animation?) {
+          animation.pixels
+            ..begin = animation.from * extent
+            ..end = animation.to * extent;
+        }
+        position.correctBy(position.pixels / _extent * extent - position.pixels);
+      }
+      _extent = extent;
+      final pad = widget.padEnds ? (viewport - extent) / 2 : 0.0;
+      final items = VirtualList.builder(
+        itemCount: _count,
+        itemExtent: extent,
+        findChildIndexCallback: widget.findChildIndexCallback,
+        itemBuilder: widget.itemBuilder ?? (_, i) => widget.children[i],
       );
-      final behavior = widget.scrollBehavior ?? ScrollConfiguration.of(context);
-      final components = ComponentProvider.of(context);
-      return ScrollHost(
-        driver: _driver,
-        direction: direction,
-        physics: widget.physics ?? components.scrollPhysics(behavior.getPlatform(context)),
-        behavior: behavior,
-        dragStart: widget.dragStartBehavior,
-        restorationId: widget.restorationId,
-        hitTest: widget.hitTestBehavior,
-        page: (initial: _driver.initialPage, extent: extent),
+      return Scroll(
+        scrollAxis: widget.scrollDirection,
+        reverse: widget.reverse,
+        physics: widget.physics,
+        scrollBehavior: widget.scrollBehavior,
+        dragStartBehavior: widget.dragStartBehavior,
+        initialPixels: _savedPage.value * extent,
+        keepOffset: false,
+        hitTestBehavior: widget.hitTestBehavior,
+        overscrollBuilder: widget.overscrollBuilder,
+        clipBehavior: widget.clipBehavior,
+        scrollbar: const NoScrollbar(),
         semanticChildCount: _count,
-        builder: (context, position, _, devices, key) {
-          if (_position != position) {
-            _position?.removeListener(_report);
-            _position = position..addListener(_report);
-            _lastPage = (position.pixels / extent).round();
-          }
-          position
-            ..snap = widget.pageSnapping ? _snap : null
-            ..allowImplicitScrolling = widget.allowImplicitScrolling;
-          final pad = widget.padEnds ? (viewport - extent) / 2 : 0.0;
-          final items = VirtualList.builder(
-            itemCount: _count,
-            itemExtent: extent,
-            findChildIndexCallback: widget.findChildIndexCallback,
-            itemBuilder: widget.itemBuilder ?? (_, i) => widget.children[i],
-          );
-          return position.decorateOverscroll(
-            widget.overscrollBuilder ?? components.overscrollBuilder,
-            VirtualViewport(
-              key: key,
-              axisDirection: direction,
-              dragDevices: devices,
-              offset: position,
-              clipBehavior: widget.clipBehavior,
-              hitTestBehavior: widget.hitTestBehavior,
-              scrollCacheExtent: widget.scrollCacheExtent,
-              segments: [
-                pad <= 0
-                    ? items
-                    : VirtualPadding(
-                        padding: vertical ? .symmetric(vertical: pad) : .symmetric(horizontal: pad),
-                        child: items,
-                      ),
-              ],
-            ),
-          );
-        },
+        scrollCacheExtent: widget.scrollCacheExtent,
+        builder: _bind,
+        children: [
+          pad <= 0
+              ? items
+              : VirtualPadding(
+                  padding: vertical ? .symmetric(vertical: pad) : .symmetric(horizontal: pad),
+                  child: items,
+                ),
+        ],
       );
     },
   );
 
   @override
   void dispose() {
-    _position?.removeListener(_report);
-    _own.dispose();
+    _detach();
+    _savedPage.dispose();
     super.dispose();
   }
 }

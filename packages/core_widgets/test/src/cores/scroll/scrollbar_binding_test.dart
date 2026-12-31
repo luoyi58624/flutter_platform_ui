@@ -1,4 +1,4 @@
-import 'package:core_widgets/cores.dart' show ScrollDriver, Div, EventEngin, NoScrollbar, Scroll, Scrollbar;
+import 'package:core_widgets/cores.dart' show ScrollState, Div, EventEngin, NoScrollbar, Scroll, Scrollbar;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/src/cores/div/event/engin.dart' show EventInputBinding;
 import 'package:flutter/gestures.dart';
@@ -24,23 +24,24 @@ void main() {
   }
 
   testWidgets('鼠标拖出滑块不激活正文或相邻区域，松手后只恢复落点的悬停和光标', (tester) async {
-    final controller = ScrollDriver();
-    addTearDown(controller.dispose);
+    final controller = GlobalKey<ScrollState>();
     var enters = 0, other = 0;
     await mount(
       tester,
       Row(
         children: [
           Expanded(
-            child: Scroll.single(
-              controller: controller,
+            child: Scroll(
+              key: controller,
               scrollbar: const .new(alwaysVisible: true),
-              child: SizedBox(
-                height: 1000,
-                child: Div(
-                  event: .new(cursor: SystemMouseCursors.click, onPointerEnter: (_) => enters++),
+              children: [
+                SizedBox(
+                  height: 1000,
+                  child: Div(
+                    event: .new(cursor: SystemMouseCursors.click, onPointerEnter: (_) => enters++),
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
           SizedBox(
@@ -63,7 +64,7 @@ void main() {
       expect((enters, other), (0, 0));
       expect(tracker.debugDeviceActiveCursor(1), MouseCursor.uncontrolled);
     }
-    expect(controller.offset, closeTo(450, .01));
+    expect(controller.currentState!.offset, closeTo(450, .01));
     await mouse.up();
     await tester.pump();
     expect((enters, other), (1, 0));
@@ -71,24 +72,22 @@ void main() {
   });
 
   testWidgets('独立根下长按滑块后拖出条带及取消都不带动外层 Scroll', (tester) async {
-    final inner = ScrollDriver(), outer = ScrollDriver();
-    addTearDown(inner.dispose);
-    addTearDown(outer.dispose);
+    final inner = GlobalKey<ScrollState>(), outer = GlobalKey<ScrollState>();
     var downs = 0;
     await mount(
       tester,
       Scroll(
-        controller: outer,
+        key: outer,
         scrollbar: const NoScrollbar(),
         children: [
           SizedBox(
             height: 200,
             child: Div(
               event: .new(onPointerDown: (_) => downs++),
-              child: Scroll.single(
-                controller: inner,
+              child: Scroll(
+                key: inner,
                 scrollbar: const .new(alwaysVisible: true),
-                child: const SizedBox(height: 1000),
+                children: [const SizedBox(height: 1000)],
               ),
             ),
           ),
@@ -96,36 +95,37 @@ void main() {
         ],
       ),
     );
-    inner.jumpTo(400);
+    inner.currentState!.jumpTo(400);
     await tester.pump();
     final drag = await tester.startGesture(tester.getRect(bar).centerRight - const Offset(3, 0));
     expect(downs, 0);
     await tester.pump(kLongPressTimeout);
     await drag.moveBy(const .new(-90, -40));
-    expect(inner.offset, closeTo(200, .01));
-    expect(outer.offset, 0);
+    expect(inner.currentState!.offset, closeTo(200, .01));
+    expect(outer.currentState!.offset, 0);
     await drag.cancel();
     await tester.pumpAndSettle();
-    expect(inner.position.isScrollingNotifier.value, isFalse);
-    expect(outer.offset, 0);
+    expect(inner.currentState!.isScrolling.value, isFalse);
+    expect(outer.currentState!.offset, 0);
     await tester.tapAt(tester.getCenter(bar));
     expect(downs, 1, reason: '正文命中仍可向外传播');
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
   testWidgets('独立根悬停唤出轨道，滚轮仅应答一次，禁用后滑块让出正文点击', (tester) async {
-    final controller = ScrollDriver();
-    addTearDown(controller.dispose);
+    final controller = GlobalKey<ScrollState>();
     var taps = 0;
     Future<void> show(Scrollbar config) => mount(
       tester,
-      Scroll.single(
-        controller: controller,
+      Scroll(
+        key: controller,
         scrollbar: config,
-        child: SizedBox(
-          height: 1000,
-          child: Div(event: .new(onTap: (_) => taps++)),
-        ),
+        children: [
+          SizedBox(
+            height: 1000,
+            child: Div(event: .new(onTap: (_) => taps++)),
+          ),
+        ],
       ),
     );
     await show(const .new(activeThickness: 10));
@@ -149,7 +149,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(replies, [false]);
-    expect(controller.offset, closeTo(40, .01));
+    expect(controller.currentState!.offset, closeTo(40, .01));
     await show(const .new(alwaysVisible: true, interactive: false));
     await mouse.down(thumb);
     await mouse.up();

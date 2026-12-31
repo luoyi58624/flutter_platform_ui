@@ -1,16 +1,11 @@
 part of '../position.dart';
 
-/// 构建硬边界效果，签名与 Flutter 的 StretchEffect.new 对应。
-/// stretchStrength 位于 -1 到 1 之间，正值向下或向右，零表示静止。
-typedef OverscrollBuilder = Widget Function({
-  required Axis axis,
-  required double stretchStrength,
-  required Widget child,
-});
-
 /// 边界效果包在正文外、滚动条内，拖动滑块和程序定位不会触发。
 extension ScrollOverscroll on ScrollHostPosition {
-  Widget decorateOverscroll(OverscrollBuilder? builder, Widget child) {
+  Widget decorateOverscroll(
+    Widget Function({required Axis axis, required double stretchStrength, required Widget child})? builder,
+    Widget child,
+  ) {
     if (builder == null || physics.allowOverscroll || !physics.allowUserScrolling) {
       _stretch?.dispose();
       _stretch = null;

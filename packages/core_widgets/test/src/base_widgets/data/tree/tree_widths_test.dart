@@ -198,7 +198,7 @@ void main() {
     for (final top in [...targets, ...targets.reversed, 0]) {
       built.clear();
       measured.clear();
-      data.verticalController.jumpTo(top * 32);
+      data.scrollState!.jumpTo(top * 32);
       await tester.pump();
       expect(find.byKey(ValueKey<Object>(top)), findsOneWidget);
       expect(built.length, lessThanOrEqualTo(9));
@@ -206,19 +206,19 @@ void main() {
       expect([...built, ...measured], everyElement(inInclusiveRange(top - 2, top + 6)));
     }
     expect(widths.debugStorageBytes, lessThanOrEqualTo(18 * 1024));
-    final scroll = data.horizontalController;
-    expect(scroll.position.maxScrollExtent, 528);
-    scroll.jumpTo(500);
+    final scroll = data.scrollState!;
+    expect(scroll.dimensionsOf(.horizontal)!.max, 528);
+    await scroll.scrollTo(x: 500);
     data.collapse(0);
     // 监听者提前读取了中间投影，视图跳过它时不能只使用第二次折叠的增量。
     expect(data.visibleNodes.length, 9901);
     data.collapse(9900);
     await tester.pumpAndSettle();
-    expect(scroll.position.maxScrollExtent, 428);
-    expect(scroll.offset, 428);
+    expect(scroll.dimensionsOf(.horizontal)!.max, 428);
+    expect(scroll.offset2D.dx, 428);
     data.collapse(5200);
     await tester.pumpAndSettle();
-    expect(scroll.position.maxScrollExtent, 0);
-    expect(scroll.offset, 0);
+    expect(scroll.dimensionsOf(.horizontal)!.max, 0);
+    expect(scroll.offset2D.dx, 0);
   });
 }

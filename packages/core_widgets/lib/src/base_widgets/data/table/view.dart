@@ -63,8 +63,6 @@ typedef _GroupSpan = ({int start, int end, TableColumn? column});
 
 class _TableViewState extends State<Table> {
   final _TableGrid _grid = _TableGrid();
-  final ScrollDriver _vertical = .new();
-  final ScrollDriver _horizontal = .new();
 
   // ── 列：显示顺序为左固定、中间、右固定 ──
   List<_TableColumnPlan>? _plansSource;
@@ -141,8 +139,6 @@ class _TableViewState extends State<Table> {
   void dispose() {
     _detach(_controller);
     _grid.dispose();
-    _vertical.dispose();
-    _horizontal.dispose();
     super.dispose();
   }
 
@@ -191,47 +187,64 @@ class _TableViewState extends State<Table> {
 
     final rows = controller._displayRows;
     final headerLines = controller.showHeader ? _groups.length + 1 : 0;
-    final topCount = headerLines + rows.pinned.length;
-    final bodyEnd = topCount + rows.body.length;
+    final pinned = rows.pinned.length;
     final summary = controller.summaryBuilder != null && hasData;
+    // 列按物理坐标计算，RTL 镜像由 _resolveColumns 处理，不反转滚轮两次。
+    final direction = style.table.direction ?? Directionality.maybeOf(context) ?? .ltr;
+    final focused = _grid.focusedRow;
+    int focusIndex = -1;
+    if (_grid.body?.revision != controller._rowsRevision && focused != null) {
+      // 行内容回写通常没有改变显示序号，避免为一次编辑扫描整张表。
+      final i = focused.index;
+      focusIndex =
+          (i < controller.data.length && controller.rowKeyOf(controller._displayRowAt(i)) == focused.value
+              ? i
+              : controller._displayIndexOf(focused.value)) -
+          pinned;
+    }
     return _root(
       style,
-      TwoAxisScroll(
-        verticalController: _vertical,
-        horizontalController: _horizontal,
-        viewportPlacesScrollbars: true,
-        viewportBuilder: (_, vertical, horizontal) => _TableViewport(
-          grid: _grid,
-          vertical: vertical,
-          horizontal: horizontal,
-          topCount: topCount,
-          bodyCount: rows.body.length,
-          bottomCount: summary ? 1 : 0,
-          placeholder: !hasData,
-          rowExtent: rowHeight,
-          givenExtents: _givenExtents(rows.pinned.length),
-          revision: controller._rowsRevision,
-          bodyIndexOf: (key, oldSlot) {
-            // 单元格提交经常只替换了一行的内容。位置未变时不为一次回写创建整表索引。
-            final index = oldSlot - headerLines;
-            if (index >= 0 &&
-                index < controller.data.length &&
-                controller.rowKeyOf(controller._displayRowAt(index)) == key) {
-              return index - rows.pinned.length;
-            }
-            return controller._displayIndexOf(key) - rows.pinned.length;
+      Directionality(
+        textDirection: .ltr,
+        child: Scroll(
+          overflowX: true,
+          scrollbar: const NoScrollbar(),
+          builder: (context, viewport) {
+            final scroll = Scroll.of(context);
+            final bar = ComponentProvider.of(context).scrollbarBuilder(context);
+            final vertical = bar.build(context, viewport, scroll, .vertical);
+            final body = bar.build(context, vertical, scroll, .horizontal);
+            return Directionality(
+              textDirection: direction,
+              child: _TableFrame(
+                grid: _grid,
+                scroll: scroll,
+                fill: style.height != null,
+                topCount: headerLines + pinned,
+                children: [
+                  if (controller.showHeader) ...[
+                    for (var i = 0; i < _groups.length; i++) _groupLine(style, i, headerHeight),
+                    _headerLine(style, headerHeight),
+                  ],
+                  for (var i = 0; i < pinned; i++) _dataRow(style, rows.pinned[i], i, rowHeight),
+                  KeyedSubtree(key: const ValueKey('body'), child: body),
+                  if (summary) _summaryLine(style, rowHeight),
+                ],
+              ),
+            );
           },
-          fill: style.height != null,
-          builder: (_, slot) {
-            if (slot < headerLines) {
-              return slot < _groups.length ? _groupLine(style, slot, headerHeight) : _headerLine(style, headerHeight);
-            }
-            if (slot < topCount) return _dataRow(style, rows.pinned[slot - headerLines], slot - headerLines, rowHeight);
-            if (slot < bodyEnd) {
-              return _dataRow(style, rows.body[slot - topCount], rows.pinned.length + slot - topCount, rowHeight);
-            }
-            return summary && slot == bodyEnd ? _summaryLine(style, rowHeight) : _empty(style, rowHeight);
-          },
+          children: [
+            _TableRows(
+              grid: _grid,
+              count: rows.body.length,
+              rowExtent: rowHeight,
+              given: _givenExtents(pinned),
+              revision: controller._rowsRevision,
+              focusIndex: focusIndex,
+              placeholder: hasData ? null : _empty(style, rowHeight),
+              builder: (_, i) => _dataRow(style, rows.body[i], pinned + i, rowHeight),
+            ),
+          ],
         ),
       ),
     );
@@ -637,10 +650,12 @@ class _TableViewState extends State<Table> {
         ],
       );
     }
-    final itemKey = ValueKey<Object>(key);
+    final itemKey = _RowKey(_grid, key, rowIndex);
     final detailPlan = _detailPlan;
     final expanded = detailPlan != null && controller.isExpanded(row);
     final rowDiv = Div(
+      // 钉住或解钉时，编辑器的浮层遍历锚点仍归同一行，不能与新旧父节点分别合并。
+      semantics: const Semantics(container: true, explicitChildNodes: true),
       selected: controller._selectedRowKeys.contains(key),
       style: rowStyle,
       event: _rowEvent(rowContext),
@@ -865,7 +880,7 @@ class _TableViewState extends State<Table> {
   ///
   /// 数据刚变、视口还没按新数据布局时等到本帧结束再定位。
   Future<bool> _scrollToRow(Object rowKey, {bool nearest = false}) async {
-    if (_builtRows != _controller._rowsRevision || _grid.viewport == null) {
+    if (_builtRows != _controller._rowsRevision || _grid.body == null) {
       await SchedulerBinding.instance.endOfFrame;
       if (!mounted) return false;
     }
@@ -874,7 +889,7 @@ class _TableViewState extends State<Table> {
     if (index < 0) return false;
     final pinned = controller._displayRows.pinned.length;
     // 固定行始终可见。
-    return index < pinned || (_grid.viewport?.reveal(index - pinned, nearest: nearest) ?? false);
+    return index < pinned || (_grid.body?.reveal(index - pinned, nearest: nearest) ?? false);
   }
 
   /// 数据刷新换了当前行之后，等新数据布局完再把它滚进视口。
@@ -885,7 +900,7 @@ class _TableViewState extends State<Table> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || generation != _revealGeneration || _controller.currentRowKey != rowKey) return;
       // 刷新可能同时移除了旧的当前行。修复高亮不能把仍在编辑的另一行滚出视口。
-      if (_grid.viewport?.focusedRow != null) return;
+      if (_grid.focusedRow != null) return;
       unawaited(_scrollToRow(rowKey, nearest: true));
     });
   }

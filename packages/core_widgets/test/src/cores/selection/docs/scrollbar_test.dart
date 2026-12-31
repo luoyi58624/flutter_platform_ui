@@ -11,9 +11,8 @@ void main() {
   for (final virtual in [false, true]) {
     testWidgets('${virtual ? '虚拟' : '常驻'}文档：按下滑块、来回拖动和点击轨道均保留跨段选区', (tester) async {
       final selection = SelectionController();
-      final scroll = ScrollDriver();
+      final scroll = GlobalKey<ScrollState>();
       addTearDown(selection.dispose);
-      addTearDown(scroll.dispose);
       final clipboard = mockClipboard(tester);
       Widget paragraph(int i) => Text('第$i段正文', key: ValueKey(i), style: Style(fontSize: 20, lineHeight: 1));
       Finder row(int i) => find.byKey(ValueKey(i), skipOffstage: false);
@@ -26,12 +25,12 @@ void main() {
               child: DocsSelection(
                 controller: selection,
                 child: virtual
-                    ? Scroll.virtual(
-                        controller: scroll,
+                    ? Scroll(
+                        key: scroll,
                         scrollCacheExtent: .pixels(0),
-                        segments: [VirtualList.builder(itemCount: 60, itemBuilder: (_, i) => paragraph(i))],
+                        children: [VirtualList.builder(itemCount: 60, itemBuilder: (_, i) => paragraph(i))],
                       )
-                    : Scroll(controller: scroll, children: List.generate(60, paragraph)),
+                    : Scroll(key: scroll, children: .generate(60, paragraph)),
               ),
             ),
           ),
@@ -57,12 +56,12 @@ void main() {
 
       await mouse.down(thumb);
       await tester.pump();
-      expect(scroll.offset, 0);
+      expect(scroll.currentState!.offset, 0);
       expect(selection.text, expected, reason: '仅按下滑块、尚未移动鼠标时不得清空选区');
 
       await mouse.moveBy(Offset(0, 100));
       await tester.pump();
-      expect(scroll.offset, greaterThan(bounds.height));
+      expect(scroll.currentState!.offset, greaterThan(bounds.height));
       if (virtual) expect(row(4), findsNothing, reason: '选区末段已经卸载');
       expect(selection.text, expected, reason: '拖动滑块不应改选其他字符');
       await mouse.up();
@@ -75,7 +74,7 @@ void main() {
       await mouse.moveTo(thumb);
       await mouse.up();
       await tester.pumpAndSettle();
-      expect(scroll.offset, closeTo(0, 0.01));
+      expect(scroll.currentState!.offset, closeTo(0, 0.01));
       expect(selection.text, expected);
       expect(participantRange(tester, row(2)), TextRange(start: 2, end: 5));
       expect(participantRange(tester, row(3)), TextRange(start: 0, end: 5));
@@ -88,7 +87,7 @@ void main() {
       expect(selection.text, expected, reason: '按下轨道也不应清空选区');
       await mouse.up();
       await tester.pumpAndSettle();
-      expect(scroll.offset, greaterThan(0), reason: '点击轨道仍可定位');
+      expect(scroll.currentState!.offset, greaterThan(0), reason: '点击轨道仍可定位');
       expect(selection.text, expected);
 
       await tester.pump(kSelectionClickGap);

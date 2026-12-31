@@ -72,17 +72,15 @@ extension _EditableSemantics on EditableState {
   void _semanticForwardWord(bool extend) => _semanticMove(_word, true, extend);
   void _semanticBackwardWord(bool extend) => _semanticMove(_word, false, extend);
 
-  void _semanticScroll(ScrollDriver controller, AxisDirection direction) {
-    if (!_active || _disposed || disabled || !controller.attached) return;
-    final position = controller.positions.last;
-    if (!position.hasDimensions) return;
+  void _semanticScroll(ScrollHostPosition position, AxisDirection direction) {
+    if (!_active || _disposed || disabled || !position.alive || !position.hasDimensions) return;
     final step = position.viewportDimension * .8;
     // 语义方向描述内容移动方向，与滚动偏移增长方向相反。
     final target = (position.pixels + (position.axisDirection == direction ? -step : step)).clamp(
       position.minScrollExtent,
       position.maxScrollExtent,
     );
-    unawaited(position.animateTo(target, duration: const Duration(milliseconds: 200), curve: Curves.linear));
+    unawaited(position.animateTo(target, duration: const .new(milliseconds: 200), curve: Curves.linear));
   }
 }
 
@@ -96,48 +94,35 @@ class _EditableBodySemantics extends SingleChildRenderObjectWidget {
   _RenderEditableBodySemantics createRenderObject(BuildContext context) => _RenderEditableBodySemantics(state);
 
   @override
-  void updateRenderObject(BuildContext context, _RenderEditableBodySemantics renderObject) => renderObject.sync();
+  void updateRenderObject(BuildContext context, _RenderEditableBodySemantics renderObject) =>
+      renderObject.markNeedsSemanticsUpdate();
 }
 
 class _RenderEditableBodySemantics extends RenderProxyBox {
-  _RenderEditableBodySemantics(this.state) : _vertical = state._vertical {
-    sync();
-  }
+  _RenderEditableBodySemantics(this.state);
 
   final EditableState state;
-  ScrollDriver _vertical;
-  ScrollDriver? _horizontal;
+  Listenable? _offset;
 
-  void sync() {
-    final vertical = state._vertical;
-    if (!identical(vertical, _vertical)) {
-      if (attached) _vertical.removeListener(sync);
-      _vertical = vertical;
-      if (attached) _vertical.addListener(sync);
-    }
-    final horizontal = state.softWrap ? null : state._horizontal;
-    if (!identical(horizontal, _horizontal)) {
-      if (attached) _horizontal?.removeListener(sync);
-      _horizontal = horizontal;
-      if (attached) _horizontal?.addListener(sync);
-    }
-    markNeedsSemanticsUpdate();
+  void _syncScroll() {
+    final offset = state.scrollState?.offset2DListenable;
+    if (identical(offset, _offset)) return;
+    _offset?.removeListener(markNeedsSemanticsUpdate);
+    _offset = offset?..addListener(markNeedsSemanticsUpdate);
   }
 
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
-    state._buffer.addListener(sync);
-    _vertical.addListener(sync);
-    _horizontal?.addListener(sync);
-    sync();
+    state._buffer.addListener(markNeedsSemanticsUpdate);
+    _syncScroll();
   }
 
   @override
   void detach() {
-    state._buffer.removeListener(sync);
-    _vertical.removeListener(sync);
-    _horizontal?.removeListener(sync);
+    state._buffer.removeListener(markNeedsSemanticsUpdate);
+    _offset?.removeListener(markNeedsSemanticsUpdate);
+    _offset = null;
     super.detach();
   }
 
@@ -147,28 +132,26 @@ class _RenderEditableBodySemantics extends RenderProxyBox {
     // 不建立新边界，让选区与外层文本框名称、值和动作合并成同一个节点。
     if (!state.disabled && state._interactive) config.textSelection = state._buffer.selection;
     // 把正文滚动能力并到文本框，保留读屏滚动，同时去掉中间的无名滚动边界。
-    final primary = state._buffer.singleLine ? _horizontal : _vertical;
-    final position = primary == null ? null : _position(primary);
-    if (position != null) {
-      if (position.maxScrollExtent > position.minScrollExtent) {
-        config
-          ..hasImplicitScrolling = true
-          ..scrollPosition = position.pixels
-          ..scrollExtentMin = position.minScrollExtent
-          ..scrollExtentMax = position.maxScrollExtent;
-      }
+    final scroll = state.scrollState;
+    if (scroll == null) return;
+    final position = state._buffer.singleLine ? scroll.secondaryPosition : scroll.position;
+    if (position != null && position.hasDimensions && position.maxScrollExtent > position.minScrollExtent) {
+      config
+        ..hasImplicitScrolling = true
+        ..scrollPosition = position.pixels
+        ..scrollExtentMin = position.minScrollExtent
+        ..scrollExtentMax = position.maxScrollExtent;
     }
     if (!state.disabled) {
-      _scrollActions(config, _vertical);
-      if (_horizontal case final horizontal?) _scrollActions(config, horizontal);
+      _scrollActions(config, scroll.position);
+      if (scroll.secondaryPosition case final horizontal?) _scrollActions(config, horizontal);
     }
   }
 
-  void _scrollActions(SemanticsConfiguration config, ScrollDriver controller) {
-    final position = _position(controller);
-    if (position == null) return;
+  void _scrollActions(SemanticsConfiguration config, ScrollHostPosition position) {
+    if (!position.hasDimensions) return;
     void install(AxisDirection direction) {
-      void scroll() => state._semanticScroll(controller, direction);
+      void scroll() => state._semanticScroll(position, direction);
       switch (direction) {
         case AxisDirection.up:
           config.onScrollUp = scroll;
@@ -185,17 +168,11 @@ class _RenderEditableBodySemantics extends RenderProxyBox {
     if (position.pixels > position.minScrollExtent) install(position.axisDirection);
   }
 
-  ScrollHostPosition? _position(ScrollDriver controller) {
-    if (!controller.attached) return null;
-    // 重挂过渡时旧视口到帧尾才解绑，语义跟随最新挂接的位置。
-    final position = controller.positions.last;
-    return position.hasDimensions ? position : null;
-  }
-
   @override
   void performLayout() {
     super.performLayout();
-    // 滚动范围在子视口布局后才确定，也可能在没有滚动通知时随尺寸变化。
+    // 首次挂载和切换换行模式时，子视口的轴与行程均要在子树构建、布局后读取。
+    _syncScroll();
     markNeedsSemanticsUpdate();
   }
 

@@ -1,0 +1,490 @@
+part of 'scroll.dart';
+
+/// 已测量的视口长度和可滚动范围（逻辑像素）。
+typedef ScrollDimensions = ({double viewport, double min, double max});
+
+/// 用 `GlobalKey<ScrollState>` 从父级控制，或在正文后代通过 Scroll.of 获取。
+/// 未指定坐标的命令沿内容主轴执行。交叉轴没有行程时，对应坐标始终为零。
+class ScrollState extends State<Scroll> with TickerProviderStateMixin, RestorationMixin {
+  Refresher? _refresh;
+  final _offset = ValueNotifier(0.0);
+
+  final _dimensions = ValueNotifier<ScrollDimensions?>(null);
+  bool _pending = false;
+
+  ValueNotifier<Offset>? _plane;
+  ValueNotifier<bool>? _activity;
+
+  ScrollHostPosition? _positionOf(Axis direction) => direction == axis ? _main : _cross;
+
+  /// 读取某一轴的实际方向，未启用该轴时返回 null。
+  AxisDirection? axisDirectionOf(Axis direction) => _positionOf(direction)?.axisDirection;
+
+  /// 仅供包内惰性布局在实测尺寸改变后保持锚点。普通定位应使用 [scrollBy]。
+  @internal
+  void correctBy(double delta, {Axis? axis}) {
+    if (mounted && delta.isFinite && delta != 0) _positionOf(axis ?? this.axis)?.correctBy(delta);
+  }
+
+  /// 把外置轨道收到的信号交给对应轴；未消费时仍可由祖先处理。
+  /// 横向条带可选择把没有横向分量的纵向滚轮作为横移。
+  bool handlePointerSignal(
+    Axis axis,
+    PointerSignalEvent event,
+    PointerEventDetails details, {
+    bool verticalAsHorizontal = false,
+  }) {
+    if (!mounted) return false;
+    final p = _positionOf(axis);
+    if (p == null) return false;
+    if (p.handlePointerSignal(event, details)) return true;
+    if (!verticalAsHorizontal ||
+        axis != .horizontal ||
+        event is! PointerScrollEvent ||
+        event.scrollDelta.dx != 0 ||
+        details.defaultPrevented ||
+        !p.acceptsInput) {
+      return false;
+    }
+    final delta = details.remainingDelta.dy;
+    if (!delta.isFinite || delta == 0) return false;
+    final amount = p.reversed ? -delta : delta;
+    if ((amount < 0 ? p.extentBefore : p.extentAfter) <= .01) return false;
+    details.consumePrimaryDelta(.vertical, delta);
+    p.pointerScroll(amount);
+    return true;
+  }
+
+  /// 当前两个方向的逻辑偏移，包含布局校正。未启用的方向为零。
+  Offset get offset2D {
+    final cross = _cross?.pixels ?? 0;
+    return axis == .vertical ? .new(cross, offset) : .new(offset, cross);
+  }
+
+  /// 二维位移监听。只在调用方订阅二维坐标时分配。
+  ValueListenable<Offset> get offset2DListenable => _plane ??= ValueNotifier(offset2D);
+
+  /// 返回指定方向的实际视口与行程。未启用或尚未布局时返回 null。
+  ScrollDimensions? dimensionsOf(Axis direction) {
+    final p = direction == axis ? _main : _cross;
+    if (p == null || !mounted || !p.hasDimensions) return null;
+    return (viewport: p.viewportDimension, min: p.minScrollExtent, max: p.maxScrollExtent);
+  }
+
+  /// 按坐标定位；未指定的轴保持原来的动作。默认立即执行。
+  Future<void> scrollTo({double? x, double? y, Duration duration = .zero, Curve curve = Curves.easeOut}) async {
+    if (!mounted) return;
+    Future<void>? move(ScrollHostPosition? p) {
+      if (p == null || !p.hasDimensions) return null;
+      final pixels = p.axis == .horizontal ? x : y;
+      if (pixels == null || !pixels.isFinite) return null;
+      return p.animateTo(pixels, duration: duration, curve: curve);
+    }
+
+    final main = move(_main);
+    final cross = move(_cross);
+    if (main != null) await main;
+    if (cross != null) await cross;
+  }
+
+  /// 按两个方向的相对位移移动，不打断未指定方向的动画。
+  Future<void> scrollBy({double? x, double? y, Duration duration = .zero, Curve curve = Curves.easeOut}) => scrollTo(
+    x: x == null ? null : offset2D.dx + x,
+    y: y == null ? null : offset2D.dy + y,
+    duration: duration,
+    curve: curve,
+  );
+
+  /// 当前逻辑偏移，包含本帧布局校正。
+  double get offset => _main.pixels;
+
+  /// 每秒逻辑像素，沿滚动方向递增为正。
+  double get velocity => _main.velocity;
+
+  /// 实际滚动方向，包括 reverse 和文字方向。
+  AxisDirection get axisDirection => _main.axisDirection;
+
+  /// 当前主轴。
+  Axis get axis => _main.axis;
+
+  /// 是否已有可用的滚动范围。
+  bool get hasDimensions => mounted && _main.hasDimensions;
+
+  /// 主轴视口长度。
+  double get viewportDimension => _main.viewportDimension;
+
+  /// 起始偏移，可能为负。
+  double get minScrollExtent => _main.minScrollExtent;
+
+  /// 末端偏移。
+  double get maxScrollExtent => _main.maxScrollExtent;
+
+  /// 当前位置之前的内容长度。
+  double get extentBefore => _main.extentBefore;
+
+  /// 当前位置之后的内容长度。
+  double get extentAfter => _main.extentAfter;
+
+  /// 到达任一端点或越界。
+  bool get atEdge => _main.atEdge;
+
+  /// 当前是否越过合法范围。
+  bool get outOfRange => _main.outOfRange;
+
+  /// 位移监听。普通位移同步更新，布局导致的多次修正在帧尾合并。
+  ValueListenable<double> get offsetListenable => _offset;
+
+  /// 任一启用方向处于活动状态时为 true，拖动接惯性时不中断。
+  ValueListenable<bool> get isScrolling => _activity ??= ValueNotifier(_moving);
+
+  bool get _moving => _main.isScrollingNotifier.value || _cross?.isScrollingNotifier.value == true;
+
+  void _updateActivity() {
+    if (_activity == null) return;
+    // 换轴可能在父组件重建时终止旧动画，不能同步要求正在构建的祖先重建。
+    if (SchedulerBinding.instance.schedulerPhase == .persistentCallbacks) {
+      _schedule();
+    } else {
+      _activity!.value = _moving;
+    }
+  }
+
+  /// 首次布局前为 null。相同的视口和范围不重复通知。
+  ValueListenable<ScrollDimensions?> get dimensions => _dimensions;
+
+  /// 立即定位，尚未测量或数值非有限时忽略。
+  void jumpTo(double pixels) {
+    if (hasDimensions && pixels.isFinite) _main.jumpTo(pixels);
+  }
+
+  /// 按相对位移立即定位。
+  void jumpBy(double delta) => jumpTo(offset + delta);
+
+  /// 停止当前动作，同时完成尚未结束的动画 Future。
+  void stop({Axis? axis}) {
+    if (!mounted) return;
+    if (axis == null || axis == _main.axis) _main.stop();
+    if (axis == null || axis == _cross?.axis) _cross?.stop();
+  }
+
+  /// 在指定时长内定位，零时长等价于 jumpTo。
+  Future<void> animateTo(double pixels, {required Duration duration, Curve curve = Curves.easeOut}) =>
+      hasDimensions && pixels.isFinite ? _main.animateTo(pixels, duration: duration, curve: curve) : .value();
+
+  /// 按相对位移动画定位。
+  Future<void> animateBy(double delta, {required Duration duration, Curve curve = Curves.easeOut}) =>
+      animateTo(offset + delta, duration: duration, curve: curve);
+
+  /// 定位到真实起点，默认立即执行。
+  Future<void> scrollToStart({Duration duration = .zero, Curve curve = Curves.easeOut}) =>
+      animateTo(minScrollExtent, duration: duration, curve: curve);
+
+  /// 定位到真实末端，默认立即执行。
+  Future<void> scrollToEnd({Duration duration = .zero, Curve curve = Curves.easeOut}) =>
+      animateTo(maxScrollExtent, duration: duration, curve: curve);
+
+  /// 沿所有启用的轴显露已挂载后代。alignment 为 null 时取最短位移。
+  Future<void> ensureVisible(
+    BuildContext target, {
+    double? alignment,
+    Duration duration = .zero,
+    Curve curve = Curves.ease,
+  }) {
+    if (!hasDimensions || !target.mounted) return .value();
+    final box = target.findRenderObject();
+    if (box == null || !box.attached) return .value();
+    final main = _main.ensureVisible(box, alignment: alignment, duration: duration, curve: curve);
+    final cross = _cross?.ensureVisible(box, alignment: alignment, duration: duration, curve: curve);
+    return cross == null ? main : Future.wait([main, cross]).then((_) {});
+  }
+
+  RenderVirtualItems? _list(Key? key) => mounted ? VirtualViewport.findList(_viewportRenderObject, key) : null;
+
+  /// 本层是否有唯一匹配的按需列表。多列表时需传入 VirtualList 自身的 key。
+  bool hasList({Key? listKey}) => _list(listKey) != null;
+
+  /// 在下一帧定位到业务行号；alignment 为 0 对齐起点，1 对齐末端。
+  /// 多列表用 [listKey] 消歧，越界行号取当前首行或末行。
+  /// 列表缺失、为空、卸载、目标被删除或被同轴新命令、[stop] 打断时返回 false。
+  Future<bool> jumpToIndex(int index, {Key? listKey, double alignment = 0}) {
+    if (!alignment.isFinite) return .value(false);
+    return _list(listKey)?.revealIndex(index, alignment) ?? .value(false);
+  }
+
+  /// 通知在 index 处插入 count 行。下次布局跟随原可见内容，不自行修改业务数据。
+  void notifyItemsInserted(int index, int count, {Key? listKey}) {
+    if (count > 0) _list(listKey)?.shift(index, count);
+  }
+
+  /// 通知从 index 起移除 count 行。锚点本身被移除时跟随下一项。
+  void notifyItemsRemoved(int index, int count, {Key? listKey}) {
+    if (count > 0) _list(listKey)?.shift(index, -count);
+  }
+
+  /// 触发当前刷新器；同一次请求共享 Future。
+  Future<void> refresh() => _refresh?.show() ?? .value();
+
+  /// 提前收起指示器，不取消业务请求。
+  void closeRefresh() => _refresh?.close();
+
+  final _viewKey = GlobalKey();
+
+  /// 只指向本层视口，不穿过 builder 查找别的滚动区。
+  RenderObject? get _viewportRenderObject => _viewKey.currentContext?.findRenderObject();
+  final _saved = RestorableDouble(0), _savedCross = RestorableDouble(0);
+  // 只为显式参与 Tab 遍历的主滚动区保留焦点节点。
+  FocusNode? _keyboard;
+  Axis get _axis => widget.scrollAxis ?? .vertical;
+  AxisDirection get _direction => getAxisDirectionFromAxisReverseAndDirectionality(context, _axis, widget.reverse);
+  AxisDirection? get _crossDirection {
+    if (widget.scrollAxis != null && !(_axis == .vertical ? widget.overflowX : widget.overflowY)) return null;
+    if (_axis == .horizontal) return .down;
+    return Directionality.maybeOf(context) == .rtl ? .left : .right;
+  }
+
+  ScrollBehavior get _behavior => widget.scrollBehavior ?? ScrollConfiguration.of(context);
+  ScrollPhysics get _physics =>
+      widget.physics ?? ComponentProvider.of(context).scrollPhysics(_behavior.getPlatform(context));
+  late final _main = ScrollHostPosition.internal(this, widget.initialPixels, _direction, _physics);
+  ScrollHostPosition? _cross;
+  late ScrollInput _input = ScrollInput(_main, _cross);
+  bool _loaded = false;
+  ScrollObserver? _observer;
+
+  // 两个方向各注册一次。先更新 State 的公开值，再向最近的外部观察者分发。
+  void _changed() {
+    // 行定位在帧尾直接提交终点，没有额外的动画停稳信号。
+    if (!_main.isScrollingNotifier.value) _save();
+    _move();
+    _observer?.onScroll?.call(this, _main.axis);
+  }
+
+  void _pan() {
+    _move();
+    _observer?.onScroll?.call(this, _cross!.axis);
+  }
+
+  void _range() {
+    _publish();
+    _observer?.onDimensions?.call(this, _main.axis);
+  }
+
+  void _width() {
+    _publish();
+    _observer?.onDimensions?.call(this, _cross!.axis);
+  }
+
+  @override
+  String? get restorationId => widget.restorationId;
+
+  @override
+  void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
+    final stored = bucket?.contains('pixels') ?? false;
+    registerForRestoration(_saved, 'pixels');
+    registerForRestoration(_savedCross, 'crossPixels');
+    if (stored) {
+      _main.correctBy(_saved.value - _main.pixels);
+      final cross = _cross;
+      if (cross != null) cross.correctBy(_savedCross.value - cross.pixels);
+      _loaded = true;
+    }
+  }
+
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    if (!_started) {
+      _started = true;
+      _main.isScrollingNotifier.addListener(_save);
+      _main.isScrollingNotifier.addListener(_updateActivity);
+      _main.dimensions.addListener(_range);
+      _main
+        ..addListener(_changed)
+        ..corrected = _schedule;
+      _offset.value = offset;
+      _syncCross();
+    }
+    super.didChangeDependencies();
+    _observer = context.dependOnInheritedWidgetOfExactType<ScrollObserver>();
+    if (!_loaded) {
+      _loaded = true;
+      final cross = _cross;
+      if (!widget.keepOffset) return;
+      final saved = PageStorage.maybeOf(context)?.readState(context);
+      if (saved is double) _main.correctBy(saved - _main.pixels);
+      if (saved is Offset) {
+        _main.correctBy((_axis == .vertical ? saved.dy : saved.dx) - _main.pixels);
+        if (cross != null) cross.correctBy((_axis == .vertical ? saved.dx : saved.dy) - cross.pixels);
+      }
+    }
+  }
+
+  /// 双轴视口只对应一个 PageStorageKey。等最后一轴停稳后一起保存，防止相互覆盖。
+  void _save() {
+    final cross = _cross;
+    if (!mounted || _main.isScrollingNotifier.value || cross?.isScrollingNotifier.value == true) return;
+    // 卸载正文时会取消尚未抬起的指针。宿主此时仍 mounted，但已不能再查找 PageStorage。
+    if (_viewKey.currentContext == null) return;
+    final value = _main.pixels;
+    if (widget.keepOffset) {
+      PageStorage.maybeOf(context)?.writeState(
+        context,
+        cross == null
+            ? value
+            : _axis == .vertical
+            ? Offset(cross.pixels, value)
+            : Offset(value, cross.pixels),
+      );
+    }
+    if (!restorePending) {
+      _saved.value = value;
+      _savedCross.value = cross?.pixels ?? 0;
+      // 行定位可能在最后一帧的帧尾才完成，此时未必还有下一帧触发系统序列化。
+      if (bucket != null) WidgetsBinding.instance.restorationManager.flushData();
+    }
+  }
+
+  /// 仅更换发生变化的副轴；主轴位置和正在使用的公开监听保持稳定。
+  void _syncCross() {
+    final direction = _crossDirection;
+    final old = _cross;
+    if (direction == old?.axisDirection) return;
+    old
+      ?..removeListener(_pan)
+      ..corrected = null;
+    old?.dimensions.removeListener(_width);
+    old?.isScrollingNotifier.removeListener(_save);
+    old?.isScrollingNotifier.removeListener(_updateActivity);
+    final next = _cross = direction == null ? null : ScrollHostPosition.internal(this, 0, direction, _physics);
+    next
+      ?..addListener(_pan)
+      ..corrected = _schedule;
+    next?.dimensions.addListener(_width);
+    next?.isScrollingNotifier.addListener(_save);
+    next?.isScrollingNotifier.addListener(_updateActivity);
+    if (old != null || _plane != null || _activity != null) _schedule();
+    // GlobalKey 移接视口时会先按旧配置 attach，再收到新位置；等换绑完成再释放。
+    if (old != null) WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+  }
+
+  bool _free = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final direction = _direction;
+    final free = widget.scrollAxis == null;
+    if (_main.axisDirection != direction || _crossDirection != _cross?.axisDirection || _free != free) {
+      _input.dispose();
+      _main.stop();
+      _cross?.stop();
+      _syncCross();
+      _free = free;
+      _input = ScrollInput(_main, _cross);
+    }
+    final behavior = _behavior;
+    final physics = _physics;
+    final devices = behavior.dragDevices;
+    _main.bind(
+      direction: direction,
+      physics: physics,
+      modifiers: behavior.pointerAxisModifiers,
+      primary: widget.primary == true,
+      childCount: widget.semanticChildCount,
+      pinToEnd: widget.pinToEnd,
+      adjust: widget.adjust,
+    );
+    _cross?.bind(direction: _crossDirection!, physics: physics, modifiers: behavior.pointerAxisModifiers);
+    _input.dismissKeyboard = widget.keyboardDismissBehavior == .onDrag;
+    final body = Div(
+      focusNode: widget.primary == true ? (_keyboard ??= FocusNode()) : null,
+      event: _input.event(
+        devices,
+        keyboard: widget.primary == true,
+        axis: widget.scrollAxis,
+        // 默认连固定内边距也能接收滚轮和轨道悬停，不只命中缩小后的正文。
+        behavior: widget.hitTestBehavior,
+        dragStartBehavior: widget.dragStartBehavior,
+        gestureSettings: MediaQuery.maybeGestureSettingsOf(context),
+      ),
+      child: Builder(builder: (context) => _buildViewport(context, devices, _viewKey)),
+    );
+    return _observer?.onDimensions == null && _observer?.onScroll == null ? body : ScrollObserver(child: body);
+  }
+
+  void _move() {
+    _offset.value = offset;
+    _plane?.value = offset2D;
+  }
+
+  /// 业务观察不得在布局中触发重建；回调只读取位置最终值。
+  void _schedule() {
+    if (_pending) return;
+    _pending = true;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      _pending = false;
+      if (mounted) _publish();
+    });
+  }
+
+  void _publish() {
+    _move();
+    _updateActivity();
+    _dimensions.value = hasDimensions
+        ? (viewport: viewportDimension, min: minScrollExtent, max: maxScrollExtent)
+        : null;
+  }
+
+  Widget _buildViewport(BuildContext context, Set<PointerDeviceKind> devices, Key key) {
+    final components = ComponentProvider.of(context);
+    final cross = _cross;
+    final bar = widget.scrollbar ?? components.scrollbarBuilder(context);
+    final effect = widget.overscrollBuilder ?? components.overscrollBuilder;
+    _refresh = widget.onRefresh == null ? null : widget.refresher ?? components.refresherBuilder(context);
+    if (widget.children.length > 1 && (!widget.spacing.isFinite || widget.spacing < 0)) {
+      throw ArgumentError.value(widget.spacing, 'spacing', '列表间距必须非负且有限');
+    }
+    final viewport = VirtualViewport(
+      axisDirection: axisDirection,
+      offset: _main,
+      crossOffset: cross,
+      clipBehavior: widget.clipBehavior,
+      dragDevices: devices,
+      hitTestBehavior: widget.hitTestBehavior,
+      refresh: _refresh == null
+          ? null
+          : _ScrollRefresh(position: _main, refresher: _refresh!, onRefresh: widget.onRefresh!),
+      segments: widget.children,
+      padding: widget.padding.resolve(Directionality.maybeOf(context)),
+      spacing: widget.children.length > 1 ? widget.spacing : 0,
+      paintOrder: widget.paintOrder,
+      scrollCacheExtent: widget.scrollCacheExtent,
+    );
+    // 两轴共用实际裁剪窗口；builder 的固定留白不参与显露距离，仍由外层宿主接收输入。
+    Widget body = KeyedSubtree(key: key, child: viewport);
+    if (cross != null) body = ScrollAxisPort(position: cross, dragDevices: devices, child: body);
+    Widget content = widget.builder?.call(context, body) ?? body;
+    if (cross != null) content = cross.decorateOverscroll(effect, content);
+    content = _main.decorateOverscroll(effect, content);
+    content = bar.build(context, content, this, axis);
+    return cross == null ? content : bar.build(context, content, this, cross.axis);
+  }
+
+  @override
+  void dispose() {
+    _refresh = null;
+    _main.isScrollingNotifier.removeListener(_save);
+    _cross?.isScrollingNotifier.removeListener(_save);
+    _input.dispose();
+    _main.dispose();
+    _cross?.dispose();
+    _keyboard?.dispose();
+    _savedCross.dispose();
+    _saved.dispose();
+    _activity?.dispose();
+    _plane?.dispose();
+    _offset.dispose();
+    _dimensions.dispose();
+    super.dispose();
+  }
+}

@@ -1,6 +1,6 @@
 part of '../viewport.dart';
 
-/// 两类盒视口共用滚动输入和通知边界。启用刷新时，最后一个节点是独立的指示器。
+/// 视口的输入和通知边界。启用刷新时，最后一个节点是独立的指示器。
 abstract class _BoxViewport extends MultiChildRenderObjectWidget {
   const _BoxViewport({
     super.key,
@@ -19,9 +19,7 @@ abstract class _BoxViewport extends MultiChildRenderObjectWidget {
   final HitTestBehavior hitTestBehavior;
 }
 
-class _ItemData extends ContainerBoxParentData<RenderBox> {
-  int index = 0;
-}
+class _ItemData extends ContainerBoxParentData<RenderBox> {}
 
 /// 共用滚动范围、刷新间隙、裁剪和定位。具体视口只负责正文的测量和访问。
 abstract class _RenderBoxViewport<T extends _BoxViewport> extends RenderBox
@@ -35,7 +33,6 @@ abstract class _RenderBoxViewport<T extends _BoxViewport> extends RenderBox
   final _clip = LayerHandle<ClipRectLayer>();
   double _contentExtent = 0;
   double _gap = 0;
-  BoxConstraints? _measuredConstraints;
 
   @override
   ScrollHostPosition get offset => _view.offset;
@@ -75,45 +72,14 @@ abstract class _RenderBoxViewport<T extends _BoxViewport> extends RenderBox
   bool get _vertical => axis == .vertical;
   double _main(Size size) => _vertical ? size.height : size.width;
   double get _extent => _main(size);
-  double get _start => offset.pixels - _gap;
 
   @override
   Size computeDryLayout(BoxConstraints constraints) => _measure(constraints, dry: true);
 
   @override
-  void markNeedsLayout() {
-    _measuredConstraints = null;
-    super.markNeedsLayout();
-  }
+  void markNeedsRefreshLayout() => markNeedsLayout();
 
-  // 指示器不参与正文尺寸计算，拉出和回位只改滚动范围与绘制偏移。
-  @override
-  void markNeedsRefreshLayout() => super.markNeedsLayout();
-
-  /// 实际布局时还需将含内边距的正文长度写入 [_contentExtent]，不计刷新间隙。
   Size _measure(BoxConstraints constraints, {required bool dry});
-
-  @override
-  void performLayout() {
-    do {
-      if (_measuredConstraints != constraints) {
-        size = _measure(constraints, dry: false);
-        _measuredConstraints = constraints;
-      }
-      final refresh = _refresh;
-      refresh?.layout(BoxConstraints.tight(size));
-      final gap = refresh?.gap ?? 0;
-      if (gap != _gap && offset.pixels > precisionErrorTolerance) {
-        // 在正文中途触发或结束刷新，抵消视口外间隙的变化。
-        offset.correctBy(math.max(-offset.pixels, gap - _gap));
-      }
-      _gap = gap;
-      final max = math.max(0.0, _contentExtent + gap - _extent);
-      offset.applyDimensions(viewport: _extent, max: max);
-      if (!_syncSelection()) break;
-      _measuredConstraints = null;
-    } while (true);
-  }
 
   bool get _needsClip => _view.clipBehavior != .none;
 
@@ -146,6 +112,8 @@ abstract class _RenderBoxViewport<T extends _BoxViewport> extends RenderBox
 
   void _paintBody(PaintingContext context, Offset offset);
 
+  int? get _businessCount => position.semanticChildCount;
+
   @override
   void describeSemanticsConfiguration(SemanticsConfiguration config) {
     super.describeSemanticsConfiguration(config);
@@ -157,7 +125,7 @@ abstract class _RenderBoxViewport<T extends _BoxViewport> extends RenderBox
       ..scrollPosition = p.pixels
       ..scrollExtentMin = p.minScrollExtent
       ..scrollExtentMax = p.maxScrollExtent
-      ..scrollChildCount = p.semanticChildCount;
+      ..scrollChildCount = _businessCount;
     if (!p.acceptsInput) return;
     void step(double delta) => p.animateTo(
       p.pixels + delta * p.viewportDimension * .8,

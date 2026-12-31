@@ -21,7 +21,7 @@ void main() {
           home: DocsSelection(
             controller: selection,
             child: Scroll(
-              padding: .all(40),
+              padding: const .all(40),
               spacing: 24,
               children: [
                 for (final (i, text) in paragraphs.indexed)

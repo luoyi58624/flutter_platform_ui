@@ -233,7 +233,7 @@ ElTestPortalState _showRichPopover(WidgetTester tester, SelectionController cont
 ElTestPortalState _showVirtualPopover(
   WidgetTester tester, {
   required SelectionController popoverController,
-  required ScrollDriver scrollController,
+  required GlobalKey<ScrollState> scrollController,
 }) {
   final context = tester.element(find.byKey(_dialogTextKey));
   return ElTestPortal.of(context).show(
@@ -243,11 +243,11 @@ ElTestPortalState _showVirtualPopover(
       style: Style(width: 300, height: 120),
       child: DocsSelection(
         controller: popoverController,
-        child: Scroll.virtual(
-          controller: scrollController,
+        child: Scroll(
+          key: scrollController,
           scrollCacheExtent: .pixels(0),
           physics: .clamp,
-          segments: [
+          children: [
             VirtualList.builder(
               itemCount: 40,
               itemBuilder: (context, index) => Div(
@@ -506,10 +506,9 @@ void main() {
   testWidgets('四层嵌套：popover 当前虚拟行可重新拖选且不下溢', (tester) async {
     final pageController = SelectionController();
     final popoverController = SelectionController();
-    final scrollController = ScrollDriver();
+    final scrollController = GlobalKey<ScrollState>();
     addTearDown(pageController.dispose);
     addTearDown(popoverController.dispose);
-    addTearDown(scrollController.dispose);
     await tester.pumpWidget(_app(pageController));
     _showDialog(tester);
     await tester.pump();
@@ -522,14 +521,14 @@ void main() {
     final first = _participant(tester, _virtualRowKey(1));
     expect(first.registrar!, same(root));
 
-    scrollController.jumpTo(640);
+    scrollController.currentState!.jumpTo(640);
     await tester.pump();
     expect(find.byKey(_virtualRowKey(1)), findsNothing);
     expect(find.byKey(_virtualRowKey(2)), findsNothing);
     expect(_rangeOf(tester, _dialogTextKey), isNull);
     expect(pageController.text, isNull);
 
-    scrollController.jumpTo(0);
+    scrollController.currentState!.jumpTo(0);
     await tester.pump();
     final remounted = _participant(tester, _virtualRowKey(1));
     expect(remounted, isNot(same(first)), reason: '销毁后新节点按普通挂载重新参与');

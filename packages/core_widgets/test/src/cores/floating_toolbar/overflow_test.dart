@@ -84,8 +84,8 @@ void main() {
     expect(panel.top, closeTo(32, 1));
     expect(panel.bottom, closeTo(536, 1));
     expect(_more.hitTestable(), findsNothing);
-    final scrollable = find.descendant(of: _panel, matching: find.byType(ScrollScope));
-    double offset() => tester.widget<ScrollScope>(scrollable).main.pixels;
+    final scrollable = find.descendant(of: _panel, matching: find.byType(Scroll));
+    double offset() => tester.state<ScrollState>(scrollable).offset;
     await tester.dragFrom(panel.center, const Offset(0, -156));
     await tester.pumpAndSettle();
     expect(offset(), greaterThan(0));

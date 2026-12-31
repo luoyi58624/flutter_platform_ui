@@ -214,10 +214,10 @@ class _FloatingToolbarState extends State<FloatingToolbar> {
       return panel(
         Div(
           style: const Style(height: _row),
-          child: Scroll.virtual(
+          child: Scroll(
             primary: false,
-            scrollDirection: .horizontal,
-            segments: [
+            scrollAxis: .horizontal,
+            children: [
               VirtualList(children: [for (final item in items) action(item)]),
             ],
           ),

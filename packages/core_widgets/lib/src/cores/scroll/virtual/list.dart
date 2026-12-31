@@ -4,8 +4,6 @@ import '../../../../flutter_widgets.dart';
 import 'internal/items.dart';
 import 'internal/rows.dart';
 
-export 'internal/render.dart' show VirtualListController;
-
 /// 自然尺寸列表，支持全量常驻、按需构建、复用以及按需分隔符。
 class VirtualList extends VirtualItems {
   /// 一次挂载全部子项，滚动时只绘制可见项。
@@ -27,7 +25,6 @@ class VirtualList extends VirtualItems {
     required super.itemBuilder,
     super.findChildIndexCallback,
     super.addAutomaticKeepAlives,
-    super.controller,
     this.itemExtent,
     this.spacing = 0,
     this.center = false,
@@ -43,7 +40,6 @@ class VirtualList extends VirtualItems {
     required super.itemBuilder,
     super.itemType,
     super.maxRecycledItems,
-    super.controller,
     this.itemExtent,
     this.spacing = 0,
     this.center = false,
@@ -80,8 +76,18 @@ class VirtualList extends VirtualItems {
   /// 是否撑满交叉轴；开启后交叉轴没有余量，[center] 不再产生效果。
   final bool stretch;
 
+  /// 包内自带行宽索引的列表可复用其行尺寸，避免把共享宽度重新记成每行的自然宽度。
+  @internal
+  bool get sharedCrossExtent => false;
+
   /// 传递主轴尺寸、间隔和对齐给虚拟布局器。业务层直接设置构造参数。
   @internal
   @override
-  RowSpec get spec => .new(spacing: spacing, extent: itemExtent, stretch: stretch, center: center);
+  RowSpec get spec => .new(
+    spacing: spacing,
+    extent: itemExtent,
+    stretch: stretch,
+    center: center,
+    sharedCrossExtent: sharedCrossExtent,
+  );
 }

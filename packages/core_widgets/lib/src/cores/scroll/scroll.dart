@@ -1,45 +1,93 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show ValueListenable, precisionErrorTolerance;
+import 'package:flutter/foundation.dart' show ValueListenable, precisionErrorTolerance, internal;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/physics.dart' show SpringDescription, SpringSimulation;
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:flutter/services.dart' show HapticFeedback;
 
 import '../../../flutter_widgets.dart';
 import '../component/index.dart';
+import '../div/index.dart' show Div;
+import '../div/event/index.dart' show PointerEventDetails;
 import 'nested/chain.dart' show NestedScrollParent;
 import 'nested/delta_source.dart' show ScrollDeltaSource;
 import 'physics/physics.dart';
 import 'position.dart';
 import 'scrollbar/scrollbar.dart';
 import 'viewport.dart';
+import 'virtual/internal/render.dart' show RenderVirtualItems;
 
+part 'internal/host.dart';
+part 'state.dart';
 part 'refresh/refresher.dart';
 part 'refresh/internal.dart';
 
 /// 通过 EventEngin 驱动的滚动容器。
 ///
-/// 默认构造对所有 [children] 进行布局，只绘制与可视窗口相交的子项；
-/// [Scroll.single] 按单个子节点的尺寸收缩，适合表单和有最大尺寸限制的弹窗；
-/// [Scroll.virtual] 可以混排普通组件和按需挂载的虚拟列表。
+/// [children] 中的普通项全部布局，短内容服从父约束自然收缩。
+/// 虚拟段必须有有限的主轴视口，列表、网格和瀑布流可以直接与普通项混排。
+/// 用 `GlobalKey<ScrollState>` 从外部交互，或通过 [Scroll.of] 在正文中读取。
 ///
 /// 同轴嵌套时自动接力：一次拖动只属于一层，起手时本层在拖动方向已经贴边，
 /// 就交给第一个仍有行程的同轴祖先；本层一旦开始消费，途中撞到边界也不换层，
 /// 释放后的惯性同样留在本层。整条链都贴边时由最外层按自身物理处理。
 /// 鼠标滚轮连续输入时保留接收者，停顿满 500ms 才重新命中；移出接收区域立即交接。
 /// 需要折叠头这类先于正文消费位移的效果时，用 NestedScroll 包住本组件。
-/// 三种构造都支持 [scrollbar] 和 [refresher]，未指定时读取 [ComponentProvider]。
-class Scroll extends StatelessWidget {
-  /// 对所有子项进行布局，只绘制与可视窗口相交的子项。
-  ///
-  /// 各轴有界时撑满，无界时按内容收缩。每个子项都有独立的重绘边界和语义索引。
-  /// 仅滚动偏移变化时，复用已有布局结果。
+/// 支持 [scrollbar] 和 [refresher]，未指定时读取 [ComponentProvider]。
+class Scroll extends StatefulWidget {
+  /// 非订阅读取最近一层滚动状态，没有祖先时返回 null。
+  static ScrollState? maybeOf(BuildContext context, {Axis? axis}) {
+    var state = context.findAncestorStateOfType<ScrollState>();
+    while (state != null && axis != null && state._positionOf(axis) == null) {
+      state = state.context.findAncestorStateOfType<ScrollState>();
+    }
+    return state;
+  }
+
+  /// 按内到外的顺序显露目标，每层重新读取目标坐标。
+  static Future<void> reveal(
+    BuildContext context, {
+    double alignment = 0,
+    Duration duration = .zero,
+    Curve curve = Curves.ease,
+  }) async {
+    final target = context.findRenderObject();
+    if (target == null) return;
+    // 逐层读取真正包住目标的视口。装饰器、交叉轴和外层宿主不能套用内层偏移。
+    var found = false;
+    for (var parent = target.parent; parent != null && target.attached; parent = parent.parent) {
+      if (parent is! ScrollViewport) continue;
+      found = true;
+      final p = parent.position;
+      final pixels = parent.getOffsetToReveal(target, alignment).offset;
+      await p.animateTo(pixels, duration: duration, curve: curve);
+    }
+    if (!found && target.attached) target.showOnScreen(duration: duration, curve: curve);
+  }
+
+  /// 非订阅读取最近一层滚动状态。需要响应位移时单独监听 offsetListenable。
+  static ScrollState of(BuildContext context) =>
+      maybeOf(context) ?? (throw FlutterError('Scroll.of 找不到Scroll 祖先，请使用正文后代的 BuildContext：$context'));
+
+  @override
+  ScrollState createState() => ScrollState();
+
+  /// 首次挂载且没有已恢复位置时的初始偏移。
+  final double initialPixels;
+
+  /// 停稳时是否用 PageStorage 保存像素位置。
+  final bool keepOffset;
+
+  /// 创建一个由内容尺寸和父约束共同决定行程的滚动容器。
   const Scroll({
     super.key,
-    required List<Widget> this.children,
-    this.controller,
+    required this.children,
+    this.builder,
+    this.initialPixels = 0,
+    this.keepOffset = true,
     this.scrollbar,
     this.onRefresh,
     this.refresher,
@@ -47,84 +95,13 @@ class Scroll extends StatelessWidget {
     this.overscrollBuilder,
     this.adjust,
     this.pinToEnd = false,
-    this.scrollDirection = .vertical,
+    this.scrollAxis = .vertical,
+    this.overflowX = false,
+    this.overflowY = false,
     this.reverse = false,
     this.padding = .zero,
     this.spacing = 0,
-    this.clipBehavior = .hardEdge,
-    this.primary,
-    this.scrollBehavior,
-    this.dragStartBehavior = .start,
-    this.keyboardDismissBehavior,
-    this.restorationId,
-    this.semanticChildCount,
-    this.hitTestBehavior = .opaque,
-    this.viewportDecorator,
-  }) : child = null,
-       segments = null,
-       center = null,
-       anchor = 0,
-       paintOrder = .firstIsTop,
-       shrinkWrap = false,
-       scrollCacheExtent = null,
-       assert(onRefresh == null || !reverse, '反向列表不支持下拉刷新'),
-       assert(semanticChildCount == null || semanticChildCount >= 0),
-       assert(spacing >= 0 && spacing < double.infinity);
-
-  /// 让单个 [child] 沿主轴自由布局，交叉轴保留父级约束。
-  ///
-  /// 视口在父约束内按内容（含 [padding]）收缩，超出可用空间时滚动。
-  /// 正文始终完整挂载，长列表建议使用 [Scroll.virtual]。
-  const Scroll.single({
-    super.key,
-    this.child,
-    this.controller,
-    this.scrollbar,
-    this.onRefresh,
-    this.refresher,
-    this.physics,
-    this.overscrollBuilder,
-    this.adjust,
-    this.pinToEnd = false,
-    this.scrollDirection = .vertical,
-    this.reverse = false,
-    EdgeInsetsGeometry? padding,
-    this.clipBehavior = .hardEdge,
-    this.primary,
-    this.scrollBehavior,
-    this.dragStartBehavior = .start,
-    this.keyboardDismissBehavior,
-    this.restorationId,
-    this.hitTestBehavior = .opaque,
-    this.viewportDecorator,
-  }) : children = null,
-       segments = null,
-       padding = padding ?? .zero,
-       spacing = 0,
-       semanticChildCount = null,
-       center = null,
-       anchor = 0,
-       paintOrder = .firstIsTop,
-       shrinkWrap = false,
-       scrollCacheExtent = null,
-       assert(onRefresh == null || !reverse, '反向列表不支持下拉刷新');
-
-  /// 创建承载 [segments] 的滚动容器，内边距与间距由各区段自己设置。
-  const Scroll.virtual({
-    super.key,
-    required List<Widget> this.segments,
-    this.center,
-    this.controller,
-    this.scrollbar,
-    this.onRefresh,
-    this.refresher,
-    this.physics,
-    this.overscrollBuilder,
-    this.adjust,
-    this.pinToEnd = false,
-    this.scrollDirection = .vertical,
-    this.reverse = false,
-    this.shrinkWrap = false,
+    this.paintOrder = .lastIsTop,
     this.scrollCacheExtent = const .pixels(250),
     this.clipBehavior = .hardEdge,
     this.primary,
@@ -134,31 +111,12 @@ class Scroll extends StatelessWidget {
     this.restorationId,
     this.semanticChildCount,
     this.hitTestBehavior = .opaque,
-    this.anchor = 0,
-    this.paintOrder = .firstIsTop,
-    this.viewportDecorator,
-  }) : child = null,
-       children = null,
-       padding = .zero,
-       spacing = 0,
+  }) : assert(initialPixels > double.negativeInfinity && initialPixels < double.infinity),
        assert(onRefresh == null || !reverse, '反向列表不支持下拉刷新'),
-       assert(!shrinkWrap || center == null),
-       assert(anchor >= 0 && anchor <= 1),
        assert(semanticChildCount == null || semanticChildCount >= 0);
 
-  /// [Scroll.single] 的单个正文节点；为空时视口取父约束允许的最小尺寸。
-  final Widget? child;
-
-  /// 按顺序排列的普通子项，在交叉轴上撑满视口；状态常驻，适合数量有限的内容。
-  final List<Widget>? children;
-
-  /// 按滚动顺序排列的区段。
-  final List<Widget>? segments;
-
-  /// 观察与驱动滚动位置的控制器。
-  ///
-  /// 每个位置由独立控制器驱动；未传入时由宿主自行创建和释放。
-  final ScrollDriver? controller;
+  /// 按主轴排列的普通项和虚拟段。空列表合法。
+  final List<Widget> children;
 
   /// 当前列表的滚动条。默认按平台选择，可通过 [ComponentProvider] 替换或用 [NoScrollbar] 关闭。
   final Scrollbar? scrollbar;
@@ -166,7 +124,7 @@ class Scroll extends StatelessWidget {
   /// 下拉刷新回调。为 null 时不启用刷新，返回的 Future 完成后收起指示器。
   final Future<void> Function()? onRefresh;
 
-  /// 传入 [onRefresh] 后默认使用平台刷新器。要主动刷新，传入独立实例并调用它的 [Refresher.show]。
+  /// 传入 [onRefresh] 后默认使用平台刷新器。可通过 [ScrollState.refresh] 主动刷新。
   /// 不传 [onRefresh] 时不绑定刷新器，也不读取刷新器预设。
   final Refresher? refresher;
 
@@ -174,30 +132,37 @@ class Scroll extends StatelessWidget {
   final ScrollPhysics? physics;
 
   /// 覆盖 Components.overscrollBuilder 的硬边界效果，默认使用 Flutter 的 StretchEffect。
-  final OverscrollBuilder? overscrollBuilder;
+  final Widget Function({required Axis axis, required double stretchStrength, required Widget child})?
+  overscrollBuilder;
 
   /// 尺寸变化时重新计算定位，例如使选项保持居中。返回目标像素值。
-  final double Function(ScrollHostPosition position, double pixels)? adjust;
+  final double Function(ScrollState state, double pixels)? adjust;
 
   /// 当前已在尾部时，追加内容后继续跟随尾部。
   final bool pinToEnd;
 
-  /// 滚动主轴。
-  final Axis scrollDirection;
+  /// 内容主轴和正文拖动方向。null 按纵向排版，允许手指同时平移两个方向。
+  final Axis? scrollAxis;
 
-  /// 是否反转滚动方向。
+  /// 纵向排列时放开普通子项的宽度上限。横向行程由实际宽度决定，不改变拖动方向。
+  final bool overflowX;
+
+  /// 横向排列时放开普通子项的高度上限。放开约束的子项必须自行给出有限尺寸。
+  final bool overflowY;
+
+  /// 是否反转内容主轴的排列与滚动方向。
   final bool reverse;
 
-  /// [child] 或 [children] 四周的内边距，随内容滚动。
+  /// 整组内容的内边距，随内容一起滚动，默认无留白。
+  ///
+  /// 首尾留白计入行程，不缩小视口或裁剪区域。交叉轴两侧留白从子项的
+  /// 可用尺寸中扣除。只需给某一段加留白时，可在该段使用 [VirtualPadding]。
   final EdgeInsetsGeometry padding;
 
-  /// 相邻 [children] 之间的主轴间距。
+  /// 仅分隔相邻的直接成员；单项没有间距。
   final double spacing;
 
-  /// 仅 [Scroll.virtual] 使用，是否按内容尺寸收缩主轴。
-  final bool shrinkWrap;
-
-  /// 仅 [Scroll.virtual] 使用，默认前后各预留 250 逻辑像素。
+  /// 虚拟段默认前后各预留 250 逻辑像素。
   /// 连续滑动中，列表和网格在同一预算内按行移动缓存窗口；设为零则不预取。
   final ScrollCacheExtent? scrollCacheExtent;
 
@@ -226,95 +191,10 @@ class Scroll extends StatelessWidget {
   /// 空白区域的命中行为。
   final HitTestBehavior hitTestBehavior;
 
-  /// 仅 [Scroll.virtual] 使用，零滚动偏移在视口主轴上的相对位置。
-  final double anchor;
-
-  /// 仅 [Scroll.virtual] 使用，控制区段之间的绘制与命中顺序。
+  /// 控制区段之间的绘制与命中顺序。
   final VirtualPaintOrder paintOrder;
 
-  /// 零滚动偏移对应的区段 Key，仅 virtual 构造提供。
-  final Key? center;
-
-  /// 在滚动宿主内包装实际视口，供固定装饰或自定义视口尺寸布局使用。
-  ///
-  /// 接收到的约束已扣除平台滚动条占位；返回组件应给 viewport 有界约束。
-  /// 包装内容与正文共用滚轮路由，滚动条仍围绕整个返回组件布局。
-  final Widget Function(BuildContext context, Widget viewport)? viewportDecorator;
-
-  @override
-  Widget build(BuildContext context) {
-    final direction = getAxisDirectionFromAxisReverseAndDirectionality(context, scrollDirection, reverse);
-    final components = ComponentProvider.of(context);
-    final bar = scrollbar ?? components.scrollbarBuilder(context);
-    final behavior = scrollBehavior ?? ScrollConfiguration.of(context);
-    return ScrollHost(
-      driver: controller,
-      direction: direction,
-      behavior: behavior,
-      keyboard: primary == true,
-      physics: physics ?? components.scrollPhysics(behavior.getPlatform(context)),
-      dragStart: dragStartBehavior,
-      hitTest: hitTestBehavior,
-      dismiss: keyboardDismissBehavior,
-      adjust: adjust,
-      pinToEnd: pinToEnd,
-      restorationId: restorationId,
-      semanticChildCount: semanticChildCount ?? children?.length,
-      builder: (context, position, _, devices, key) {
-        // 此处已在本层 ScrollScope 内，预设能读取当前列表而不是外层列表的位置。
-        final refresh = onRefresh == null
-            ? null
-            : _ScrollRefresh(
-                position: position,
-                refresher: refresher ?? components.refresherBuilder(context),
-                onRefresh: onRefresh!,
-              );
-        final inset = padding.resolve(Directionality.maybeOf(context));
-        final Widget body;
-        if (children case final items?) {
-          body = MultiScrollViewport(
-            axisDirection: direction,
-            offset: position,
-            clipBehavior: clipBehavior,
-            dragDevices: devices,
-            hitTestBehavior: hitTestBehavior,
-            refresh: refresh,
-            padding: inset,
-            spacing: spacing,
-            children: items,
-          );
-        } else if (segments case final items?) {
-          body = VirtualViewport(
-            axisDirection: direction,
-            offset: position,
-            clipBehavior: clipBehavior,
-            dragDevices: devices,
-            hitTestBehavior: hitTestBehavior,
-            refresh: refresh,
-            segments: items,
-            center: center,
-            anchor: anchor,
-            paintOrder: paintOrder,
-            shrinkWrap: shrinkWrap,
-            scrollCacheExtent: scrollCacheExtent,
-          );
-        } else {
-          body = SingleScrollViewport(
-            axisDirection: direction,
-            offset: position,
-            clipBehavior: clipBehavior,
-            dragDevices: devices,
-            hitTestBehavior: hitTestBehavior,
-            refresh: refresh,
-            child: child == null || inset == .zero ? child : Padding(padding: inset, child: child),
-          );
-        }
-        final content = position.decorateOverscroll(
-          overscrollBuilder ?? components.overscrollBuilder,
-          KeyedSubtree(key: key, child: viewportDecorator?.call(context, body) ?? body),
-        );
-        return bar.build(context, content, position.driver, direction);
-      },
-    );
-  }
+  /// 在滚动条内、实际视口外组合固定区域或装饰。此处可以调用 [Scroll.of]。
+  /// 包装会影响视口收到的约束；随内容移动的内边距请直接使用 [padding]。
+  final Widget Function(BuildContext context, Widget viewport)? builder;
 }

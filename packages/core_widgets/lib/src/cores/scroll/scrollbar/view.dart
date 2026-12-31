@@ -2,9 +2,9 @@ part of 'scrollbar.dart';
 
 /// 每个轴独立维护显隐、悬停和拖动，正文不随滑块刷新而重建。
 class _ScrollbarView extends StatefulWidget {
-  const _ScrollbarView({required this.controller, required this.direction, required this.config, required this.child});
+  const _ScrollbarView({required this.position, required this.direction, required this.config, required this.child});
 
-  final ScrollDriver controller;
+  final ScrollHostPosition position;
   final AxisDirection direction;
   final Scrollbar config;
   final Widget child;
@@ -26,10 +26,9 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
   late Color _normalColor, _hoverColor, _dragColor;
 
   Scrollbar get _config => widget.config;
-  Axis get _axis => axisDirectionToAxis(widget.direction);
   ScrollHostPosition? _position;
 
-  double _main(Offset point) => _axis == .vertical ? point.dy : point.dx;
+  double _main(Offset point) => _painter.canScroll ? _painter.mainCoordinate(point) : 0;
 
   @override
   void initState() {
@@ -41,7 +40,7 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
   void _syncAfterLayout() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      _listen(widget.controller.attached ? widget.controller.position : null);
+      _listen(widget.position.alive ? widget.position : null);
       _sync();
     });
   }
@@ -49,7 +48,7 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
   @override
   void didUpdateWidget(_ScrollbarView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final replaced = widget.controller != oldWidget.controller || widget.direction != oldWidget.direction;
+    final replaced = widget.position != oldWidget.position || widget.direction != oldWidget.direction;
     if (replaced || !_config.interactive) {
       _hovered = _thumbHovered = false;
       _endAfterLayout();
@@ -152,7 +151,8 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
 
   // 由前景画笔决定轨道是否挡住正文；普通内容命中时仍能在隐藏的轨道附近唤出滑块。
   late final _input = Event(
-    behavior: .deferToChild,
+    // builder 留白不一定存在可命中的后代。允许鼠标移入唤醒轨道，不阻挡下层的点击。
+    behavior: .translucent,
     onPointerHover: _onHover,
     onPointerExit: (_) => _hover(false),
     onPointerDown: _onDown,
@@ -242,7 +242,7 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
     _drag = drag;
     _style();
     _show();
-    position.begin(.thumb, onStop: drag.dispose);
+    position.beginThumb(drag.dispose);
     if (!onThumb) drag.move(main, _painter);
   }
 

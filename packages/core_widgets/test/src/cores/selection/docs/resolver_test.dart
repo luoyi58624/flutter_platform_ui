@@ -431,14 +431,13 @@ void main() {
   });
 
   testWidgets('同一指针位置在滚动、重新布局和重排后按当前几何解析', (tester) async {
-    final scroll = ScrollDriver();
-    addTearDown(scroll.dispose);
+    final scroll = GlobalKey<ScrollState>();
     Widget build(List<int> order, double spacing) => _app(
       Div(
         style: Style(width: 300, height: 120),
         child: DocsSelection(
           child: Scroll(
-            controller: scroll,
+            key: scroll,
             children: [
               Column(
                 spacing: spacing,
@@ -463,7 +462,7 @@ void main() {
     }
 
     expectHit(1);
-    scroll.jumpTo(40);
+    scroll.currentState!.jumpTo(40);
     await tester.pump();
     expectHit(2);
 

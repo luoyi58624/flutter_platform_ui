@@ -6,11 +6,10 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../div/support/el_finders.dart' show ElTextFinders;
 import '../../../div/support/el_test_app.dart';
 
-ScrollDriver _configure(WidgetTester tester, {Size? size}) {
+GlobalKey<ScrollState> _configure(WidgetTester tester, {Size? size}) {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size ?? .new(320, 240);
-  final controller = ScrollDriver();
-  addTearDown(controller.dispose);
+  final controller = GlobalKey<ScrollState>();
   addTearDown(tester.view.resetDevicePixelRatio);
   addTearDown(tester.view.resetPhysicalSize);
   return controller;
@@ -97,20 +96,20 @@ class _Fixture {
   final Axis axis;
   final bool reverse;
   final int Function(int)? itemType;
-  final ScrollDriver controller;
+  final GlobalKey<ScrollState> controller;
   final ValueNotifier<List<double>> extents;
   final log = _NaturalLog();
 
   int typeFor(int index) => itemType?.call(index) ?? 0;
 
   Widget page({int? count, List<Widget>? before, List<Widget>? after}) => ElTestApp(
-    home: Scroll.virtual(
-      controller: controller,
-      scrollDirection: axis,
+    home: Scroll(
+      key: controller,
+      scrollAxis: axis,
       reverse: reverse,
       physics: .clamp,
       scrollCacheExtent: .pixels(0),
-      segments: [
+      children: [
         ...?before,
         VirtualList.recycler(
           itemCount: count ?? extents.value.length,
@@ -151,7 +150,7 @@ class _Fixture {
   }
 
   Future<void> jump(double offset) async {
-    controller.jumpTo(offset);
+    controller.currentState!.jumpTo(offset);
     await _settle(tester);
     expect(tester.takeException(), isNull);
   }
@@ -232,8 +231,8 @@ void main() {
       await fixture.jump(offset);
       fixture.expectVisibleChain();
     }
-    await fixture.jump(fixture.controller.position.maxScrollExtent);
-    expect(fixture.controller.position.maxScrollExtent, closeTo(60 + 720 + 80 - 240, .01));
+    await fixture.jump(fixture.controller.currentState!.maxScrollExtent);
+    expect(fixture.controller.currentState!.maxScrollExtent, closeTo(60 + 720 + 80 - 240, .01));
     expect(tester.getRect(find.byKey(ValueKey('自然列表后'))), Rect.fromLTWH(0, 160, 320, 80));
     expect(fixture.rectAt(11).bottom, closeTo(160, .01));
     await tester.tap(find.elText('自然 11'));
@@ -257,12 +256,12 @@ void main() {
       );
       await tester.tapAt(fixture.rectOf(state).center);
       expect(fixture.log.taps.last, state.widget.index.value);
-      final position = fixture.controller.position;
-      expect(position.pixels, inInclusiveRange(position.minScrollExtent, position.maxScrollExtent));
+      final position = fixture.controller.currentState!;
+      expect(position.offset, inInclusiveRange(position.minScrollExtent, position.maxScrollExtent));
     }
 
     await fixture.jump(0);
-    expect(fixture.controller.offset, 0);
+    expect(fixture.controller.currentState!.offset, 0);
     expect(fixture.rectAt(0), Rect.fromLTWH(0, 0, 320, 40));
     expect(fixture.rectAt(1).top, closeTo(40, .01));
     expect(fixture.rectAt(2).top, closeTo(100, .01));
@@ -289,16 +288,16 @@ void main() {
     expect(fixture.rectAt(2).top, 140);
 
     fixture.resize(1, 120);
-    fixture.controller.jumpTo(1);
+    fixture.controller.currentState!.jumpTo(1);
     await tester.pump();
-    expect(fixture.controller.offset, 1);
+    expect(fixture.controller.currentState!.offset, 1);
     expect(fixture.rectAt(0).top, -1);
     expect(fixture.rectAt(1), Rect.fromLTWH(0, 99, 320, 120));
     expect(fixture.rectAt(2).top, 219);
 
     fixture.resize(0, 20);
     fixture.resize(1, 40);
-    fixture.controller.jumpTo(0);
+    fixture.controller.currentState!.jumpTo(0);
     await tester.pump();
     expect(fixture.stateAt(0), same(first));
     expect(fixture.stateAt(1), same(second));
@@ -330,12 +329,12 @@ void main() {
     expect(fixture.rectAt(4), Rect.fromLTWH(0, 40, 320, 60));
     expect(fixture.rectAt(6), Rect.fromLTWH(0, 100, 320, 80));
     expect(fixture.rectAt(7).top, 180);
-    expect(fixture.controller.position.maxScrollExtent, closeTo(120, .01));
+    expect(fixture.controller.currentState!.maxScrollExtent, closeTo(120, .01));
     await tester.tap(find.elText('自然 3'));
     await tester.tap(find.elText('自然 6'));
     expect(fixture.log.taps, [3, 6]);
 
-    await fixture.jump(fixture.controller.position.maxScrollExtent);
+    await fixture.jump(fixture.controller.currentState!.maxScrollExtent);
     expect(fixture.rectAt(7).bottom, closeTo(160, .01));
     expect(tester.getRect(find.byKey(ValueKey('零高之后'))), Rect.fromLTWH(0, 160, 320, 80));
     await fixture.jump(0);
@@ -352,7 +351,7 @@ void main() {
       ),
     ];
     await fixture.mount(before: before, after: after);
-    expect(fixture.controller.position.maxScrollExtent, 0);
+    expect(fixture.controller.currentState!.maxScrollExtent, 0);
     expect(tester.getRect(find.byKey(ValueKey('空列表后'))), Rect.fromLTWH(0, 60, 320, 80));
 
     await tester.pumpWidget(fixture.page(count: 0, before: before, after: after));
@@ -360,7 +359,7 @@ void main() {
     expect(find.byType(_NaturalItem), findsNothing);
     expect(fixture.log.live, isEmpty);
     expect(fixture.log.disposals, fixture.log.mounts);
-    expect(fixture.controller.position.maxScrollExtent, 0);
+    expect(fixture.controller.currentState!.maxScrollExtent, 0);
     expect(tester.getRect(find.byKey(ValueKey('空列表后'))).top, 60);
 
     fixture.extents.value = [40, 60, 80];
@@ -369,7 +368,7 @@ void main() {
     expect(fixture.rectAt(0), Rect.fromLTWH(0, 60, 320, 40));
     expect(fixture.rectAt(1).top, 100);
     expect(fixture.rectAt(2).top, 160);
-    expect(fixture.controller.position.maxScrollExtent, closeTo(80, .01));
+    expect(fixture.controller.currentState!.maxScrollExtent, closeTo(80, .01));
     await fixture.unmount();
   });
 
@@ -391,11 +390,11 @@ void main() {
       },
     );
     Widget page() => ElTestApp(
-      home: Scroll.virtual(
-        controller: controller,
+      home: Scroll(
+        key: controller,
         physics: .clamp,
         scrollCacheExtent: .pixels(0),
-        segments: [
+        children: [
           VirtualList.recycler(
             itemCount: data.value.length,
             itemType: typeFor,
@@ -413,7 +412,7 @@ void main() {
     await tester.pumpWidget(page());
     await _settle(tester);
     for (final offset in [12000.0, 24000.0]) {
-      controller.jumpTo(offset);
+      controller.currentState!.jumpTo(offset);
       await _settle(tester);
     }
     final active = indices();
@@ -435,8 +434,8 @@ void main() {
     expect(indices(includePool: true), unorderedEquals([0, 1, 2]));
     expect(find.elText('共享 0').hitTestable(), findsOneWidget);
     expect(find.elText('共享 2').hitTestable(), findsOneWidget);
-    expect(controller.offset, 0);
-    expect(controller.position.maxScrollExtent, 0);
+    expect(controller.currentState!.offset, 0);
+    expect(controller.currentState!.maxScrollExtent, 0);
 
     await tester.pumpWidget(Div(style: .new(width: 0, height: 0)));
     data.value = [];
@@ -462,10 +461,10 @@ void main() {
       }
 
       Widget page() => ElTestApp(
-        home: Scroll.virtual(
-          controller: controller,
+        home: Scroll(
+          key: controller,
           scrollCacheExtent: .pixels(0),
-          segments: [
+          children: [
             switch (layout) {
               'Grid' => VirtualGrid.recycler(
                 itemCount: data.value.length,
@@ -545,8 +544,8 @@ void main() {
       await tester.tapAt(fourth.center);
       expect(fixture.log.taps, [0, 3]);
 
-      await fixture.jump(fixture.controller.position.maxScrollExtent);
-      expect(fixture.controller.position.maxScrollExtent, closeTo(300, .01));
+      await fixture.jump(fixture.controller.currentState!.maxScrollExtent);
+      expect(fixture.controller.currentState!.maxScrollExtent, closeTo(300, .01));
       final footer = tester.getRect(find.byKey(ValueKey('横向列表后')));
       expect(footer, reverse ? Rect.fromLTWH(0, 0, 60, 240) : Rect.fromLTWH(260, 0, 60, 240));
       await fixture.jump(0);
@@ -560,18 +559,18 @@ void main() {
     tester.view.physicalSize = Size(320, 500);
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetPhysicalSize);
-    final controller = ScrollDriver(initialPixels: 1100);
-    addTearDown(controller.dispose);
+    final controller = GlobalKey<ScrollState>();
     final sizes = <double>[100, 500, 100, 100, 100, 100, 500, 500, 500, 500];
     final taps = <int>[];
 
     await tester.pumpWidget(
       ElTestApp(
-        home: Scroll.virtual(
-          controller: controller,
+        home: Scroll(
+          initialPixels: 1100,
+          key: controller,
           physics: .clamp,
           scrollCacheExtent: .pixels(500),
-          segments: [
+          children: [
             VirtualList.recycler(
               itemCount: sizes.length,
               itemType: (index) => index == 0 ? 'A' : 'B',
@@ -600,7 +599,7 @@ void main() {
 
     // 首帧前方补测将第 6 项移到 [1000, 1500)，同一轮还须继续补入第 7 项。
     expect(tester.takeException(), isNull);
-    expect(controller.offset, 1100);
+    expect(controller.currentState!.offset, 1100);
     final sixth = tester.getRect(find.byKey(ValueKey('回填 6')));
     final seventh = tester.getRect(find.byKey(ValueKey('回填 7')));
     expect(sixth, Rect.fromLTWH(0, -100, 320, 500));
@@ -619,10 +618,10 @@ void main() {
     final texts = ['short', List.filled(4, 'natural layout').join(' '), 'tail'];
     await tester.pumpWidget(
       ElTestApp(
-        home: Scroll.virtual(
-          controller: controller,
+        home: Scroll(
+          key: controller,
           scrollCacheExtent: .pixels(0),
-          segments: [
+          children: [
             VirtualList.recycler(
               itemCount: texts.length,
               itemBuilder: (_, index) => ValueListenableBuilder<int>(
@@ -655,7 +654,7 @@ void main() {
     expect(row(1).top, closeTo(row(0).bottom, .01));
     expect(row(2).top, closeTo(row(1).bottom, .01));
     expect(row(2).top, greaterThan(lastTop));
-    expect(controller.position.maxScrollExtent, 0);
+    expect(controller.currentState!.maxScrollExtent, 0);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(Div(style: .new(width: 0, height: 0)));
     expect(tester.takeException(), isNull);

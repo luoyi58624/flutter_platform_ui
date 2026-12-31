@@ -151,14 +151,14 @@ void main() {
     final first = find.byKey(const ValueKey(1)), last = find.byKey(const ValueKey(40));
     final viewport = find.ancestor(of: first, matching: find.byType(Scroll)).first;
     final point = tester.getCenter(viewport);
-    final position = ScrollScope.maybeOf(tester.element(first))!;
+    final position = Scroll.of(tester.element(first));
     await tester.timedDragFrom(point, const Offset(0, -85), const Duration(seconds: 1));
     await tester.pumpAndSettle();
-    final dragged = position.pixels;
+    final dragged = position.offset;
     expect(dragged, greaterThan(40));
     await tester.sendEventToBinding(PointerScrollEvent(position: point, scrollDelta: const Offset(0, 100)));
     await tester.pumpAndSettle();
-    expect(position.pixels, greaterThan(dragged));
+    expect(position.offset, greaterThan(dragged));
     expect(key.currentState!.activeOption?.value, 1);
     await tester.sendKeyEvent(LogicalKeyboardKey.end);
     await tester.pumpAndSettle();
@@ -178,7 +178,7 @@ void main() {
     expect(last.hitTestable(), findsOneWidget);
     await tester.pumpWidget(page(items.sublist(38)));
     await tester.pumpAndSettle();
-    expect(position.pixels, 0);
+    expect(position.offset, 0);
     expect(key.currentState!.activeOption?.value, 40);
     expect(find.byKey(const ValueKey(39)).hitTestable(), findsOneWidget);
     await tester.tap(last);

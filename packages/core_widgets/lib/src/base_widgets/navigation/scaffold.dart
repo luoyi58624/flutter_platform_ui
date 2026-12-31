@@ -86,8 +86,12 @@ class ScaffoldState extends State<Scaffold> {
   /// 正文是否已从视觉顶部滚开，供顶栏切换样式。
   ValueListenable<bool> get scrolledUnder => _under;
 
-  void _observe(ScrollHostPosition p) {
-    if (p.axis == .vertical) _under.value = p.reversed ? p.extentAfter > 0 : p.extentBefore > 0;
+  void _observe(ScrollState state, Axis axis) {
+    if (axis != .vertical) return;
+    final range = state.dimensionsOf(axis);
+    if (range == null) return;
+    final y = state.offset2D.dy;
+    _under.value = state.axisDirectionOf(axis) == .up ? y < range.max : y > range.min;
   }
 
   @override

@@ -163,14 +163,6 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
   @protected
   bool get softWrap => !_buffer.singleLine && widget.softWrap;
 
-  /// 纵向滚动控制器；为 null 时内部创建并释放。
-  @protected
-  ScrollDriver? get verticalScrollController => widget.verticalScrollController;
-
-  /// 不换行时的横向滚动控制器；为 null 时内部创建并释放。
-  @protected
-  ScrollDriver? get horizontalScrollController => widget.horizontalScrollController;
-
   /// 掩码字符，null 表示显示明文。
   @protected
   String? get obscuringCharacter => widget.obscuringCharacter;
@@ -243,8 +235,8 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
   /// 当前编辑焦点：焦点节点持焦且不是只读。内核更新状态并驱动外壳重建。
   bool get focused => _focused;
 
-  /// 正文实际使用的滚动控制器，单行取横向，其余取纵向。
-  ScrollDriver get scrollController => _buffer.singleLine ? _horizontal : _vertical;
+  /// 正文挂载期间的滚动状态。纵向按行滚动，单行和不换行的正文还可按 X 坐标定位。
+  ScrollState? get scrollState => _rows.currentState;
 
   /// 是否启用滚动条，正文与外壳装配时共同读取。
   @protected
@@ -463,7 +455,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
   /// 让回收列表把逻辑行 [line] 定位到视口中部并排版，返回是否完成。
   Future<bool> revealLine(int line) {
     if (!mounted || !_active) return Future.value(false);
-    return _rows.jumpToIndex(line.clamp(0, _buffer.lineCount - 1), alignment: 0.5);
+    return _rows.currentState?.jumpToIndex(line.clamp(0, _buffer.lineCount - 1), alignment: 0.5) ?? .value(false);
   }
 
   // --- 内部状态 ---------------------------------------------------------
@@ -503,7 +495,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
     policy: SelectionSessionPolicy(),
     onActivate: _handleSelectionActivation,
   );
-  final _rows = VirtualListController();
+  final _rows = GlobalKey<ScrollState>();
   final _layoutKey = GlobalKey();
   final _verticalScrollbarKey = GlobalKey();
   final _horizontalScrollbarKey = GlobalKey();
@@ -516,11 +508,6 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
   ModalRoute<dynamic>? _route;
   ValueListenable<bool>? _backGesture;
   bool _routePopped = false;
-  ScrollDriver? _ownVertical, _ownHorizontal;
-
-  ScrollDriver get _vertical => verticalScrollController ?? (_ownVertical ??= ScrollDriver());
-
-  ScrollDriver get _horizontal => horizontalScrollController ?? (_ownHorizontal ??= ScrollDriver());
 
   // 上一次生效的只读与禁用状态，组件更新时据此判断模式切换。
   bool _appliedReadOnly = false;
@@ -727,9 +714,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
     _caretGeometry.dispose();
     _linePitch.dispose();
     _ownFocusNode?.dispose();
-    _watchScroll(null, null);
-    _ownVertical?.dispose();
-    _ownHorizontal?.dispose();
+    _watchScroll(null);
     super.dispose();
   }
 
@@ -1157,16 +1142,16 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
   // --- 构建 -------------------------------------------------------------
 
   Widget? _lines;
-  (EditableScope, int, bool)? _linesKey;
+  (EditableScope, int, bool, bool)? _linesKey;
 
-  // 行列表按共享状态、行数和是否启用行内组件复用，回收列表不必逐个刷新已挂载的行。
+  // 行数、行内组件模式与对齐策略不变时，回收列表不必逐个刷新已挂载的行。
   Widget _lineItems(EditableScope scope) {
-    final key = (scope, _buffer.lineCount, scope.config.inlineRules.isNotEmpty);
+    final key = (scope, _buffer.lineCount, scope.config.inlineRules.isNotEmpty, scope.config.lineAnchor == .5);
     if (_lines case final lines? when _linesKey == key) return lines;
     _linesKey = key;
     return _lines = VirtualList.recycler(
-      controller: _rows,
       itemCount: _buffer.lineCount,
+      center: key.$4,
       itemBuilder: (context, row) => ValueListenableBuilder<int>(
         valueListenable: row,
         builder: (context, index, _) =>
@@ -1200,7 +1185,6 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
   /// 根 Div 之内的正文：文字样式、选区颜色与样式依赖都从编辑器自己的视图读取。
   @protected
   Widget buildEditable(BuildContext context) {
-    // 这里只构建正文滚动；多行滚动条固定装配在编辑根外层。
     _bindInherited(context);
     final text = _bodyTextStyle(context);
     _selectionColors = resolveSelectionColors(context);
@@ -1211,10 +1195,20 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
     if (textStyleChanged) _ime.syncStyle();
     _syncHandleColor(selectionHandleColor ?? config.caretColor);
 
-    _watchScroll(_vertical, softWrap ? null : _horizontal);
+    // 行盒按最长行左对齐、居中或右对齐；排字与行内组件仍用正文的实际文字方向。
+    final rowDirection = config.softWrap
+        ? config.direction
+        : config.lineAnchor == 1
+        ? TextDirection.rtl
+        : TextDirection.ltr;
     final lineItems = _lineItems(scope);
-    final lines = VirtualPadding.listen(listenable: scope.contentPadding, child: lineItems);
-    Widget decorateViewport(BuildContext context, Widget viewport) => EditableLayout(
+    final lines = VirtualPadding.listen(
+      listenable: scope.contentPadding,
+      child: rowDirection == config.direction
+          ? lineItems
+          : Directionality(textDirection: config.direction, child: lineItems),
+    );
+    Widget layout(Widget viewport, ScrollState scroll) => EditableLayout(
       key: _layoutKey,
       scope: scope,
       minLine: widget.minLine,
@@ -1222,7 +1216,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
       singleLine: _buffer.singleLine,
       paddingHost: _styleSource?.renderObject,
       paddingResolver: resolveContentPadding,
-      horizontalScroll: softWrap ? null : _horizontal,
+      scrollOffset: scroll.offset2DListenable,
       onLayout: _scheduleGeometry,
       onLinesChanged: config.inlineRules.isEmpty
           ? _caretRepaint.notify
@@ -1233,20 +1227,15 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
       // 只读正文由下面的文档根决定是否参与；可编辑的密码框与禁用交互的正文不进入外层文档。
       documentMember: readOnly || (_interactive && !_obscured),
       documentAtomic: documentAtomic,
-      viewport: viewport,
+      viewport: rowDirection == config.direction
+          ? viewport
+          : Directionality(textDirection: rowDirection, child: viewport),
       caretMotion: RepaintBoundary(
         child: CustomPaint(
           key: _caretLayerKey,
           painter: _EditableCaretPainter(
             this,
-            Listenable.merge([
-              _caretBlink.opacity,
-              _caretRepaint,
-              _animatedCaret,
-              _vertical,
-              // 换行时没有横向滚动，不为监听而创建控制器。
-              if (!softWrap) _horizontal,
-            ]),
+            Listenable.merge([_caretBlink.opacity, _caretRepaint, _animatedCaret, scroll.offset2DListenable]),
           ),
         ),
       ),
@@ -1261,29 +1250,24 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
       },
     );
     final cache = ScrollCacheExtent.pixels(cacheExtent);
-    final Widget scroll = softWrap
-        ? Scroll.virtual(
-            controller: _vertical,
-            // 外层负责整个编辑区域的滚动条。
-            scrollbar: const NoScrollbar(),
-            physics: scrollPhysics,
-            scrollCacheExtent: cache,
-            shrinkWrap: config.inlineRules.isNotEmpty,
-            viewportDecorator: decorateViewport,
-            segments: [lines],
-          )
-        : TwoAxisScroll.virtual(
-            horizontalController: _horizontal,
-            verticalController: _vertical,
-            // 最长行宽在行排版后写入，横向内容宽度在外层布局时读取最新值。
-            contentWidth: (_) => scope.contentWidth.value + scope.contentPadding.value.horizontal,
-            widthListenable: scope.contentWidth,
-            physics: scrollPhysics,
-            scrollCacheExtent: cache,
-            scrollbars: false,
-            viewportDecorator: decorateViewport,
-            segments: [lines],
-          );
+    // 光标与文字命中使用物理 X 坐标。只有滚动宿主按 LTR 排列，正文与行内组件恢复环境方向。
+    final rtl = Directionality.maybeOf(context) == .rtl;
+    // 编辑器始终是纵向正文；不换行时让最长行决定横向行程。
+    final scroll = Scroll(
+      key: _rows,
+      overflowX: !softWrap,
+      physics: scrollPhysics,
+      scrollCacheExtent: cache,
+      scrollbar: const NoScrollbar(),
+      builder: (context, viewport) {
+        final state = Scroll.of(context);
+        _watchScroll(state.offset2DListenable);
+        Widget body = layout(viewport, state);
+        if (!_buffer.singleLine && scrollbars) body = _withScrollbars(context, body, state);
+        return config.direction == .rtl ? Directionality(textDirection: .rtl, child: body) : body;
+      },
+      children: [lines],
+    );
     // 笔与鼠标一样在正文上拖选文字，不拖动滚动；触摸仍按平台拖动滚动。
     final behavior = ScrollConfiguration.of(context);
     return ScrollConfiguration(
@@ -1294,18 +1278,41 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
           PointerDeviceKind.invertedStylus,
         }),
       ),
-      child: _EditableBodySemantics(state: this, child: scroll),
+      child: _EditableBodySemantics(
+        state: this,
+        child: rtl ? Directionality(textDirection: .ltr, child: scroll) : scroll,
+      ),
     );
   }
 
-  ScrollDriver? _watchY, _watchX;
+  /// 轨道覆盖包含内边距的正文，不抢占前后缀和操作按钮的点击区域。
+  Widget _withScrollbars(BuildContext context, Widget body, ScrollState scroll) {
+    final bar = ComponentProvider.of(context).scrollbarBuilder(context);
+    final content = Div(
+      style: .new(cursor: style?.cursor ?? SystemMouseCursors.text),
+      child: body,
+    );
+    final vertical = bar.build(context, content, scroll, .vertical);
+    Widget bars = identical(vertical, content) ? content : KeyedSubtree(key: _verticalScrollbarKey, child: vertical);
+    if (scroll.secondaryPosition != null) {
+      final horizontal = bar.build(context, bars, scroll, .horizontal);
+      if (!identical(horizontal, bars)) bars = KeyedSubtree(key: _horizontalScrollbarKey, child: horizontal);
+    }
+    if (identical(bars, content)) return body;
+    // 命中前景画笔时使用普通指针；正文和行内控件仍使用各自的指针。
+    return Div(
+      style: const .new(cursor: SystemMouseCursors.basic),
+      child: bars,
+    );
+  }
 
-  void _watchScroll(ScrollDriver? y, ScrollDriver? x) {
-    if (_watchY == y && _watchX == x) return;
-    _watchY?.removeListener(_onScroll);
-    _watchX?.removeListener(_onScroll);
-    _watchY = y?..addListener(_onScroll);
-    _watchX = x?..addListener(_onScroll);
+  // 换行开关只影响横轴；光标和输入法始终监听同一份二维位移。
+  Listenable? _scrollOffset;
+
+  void _watchScroll(Listenable? offset) {
+    if (identical(_scrollOffset, offset)) return;
+    _scrollOffset?.removeListener(_onScroll);
+    _scrollOffset = offset?..addListener(_onScroll);
   }
 
   void _onScroll() {
@@ -1360,24 +1367,6 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
   }
 
   Widget _buildInteractionHost(Widget editorRoot, SelectionSessionPolicy policy, Color handleColor) {
-    // 多行滚动条固定覆盖整个根视图；正文、附属槽位和 padding 都在它里面。
-    // 外层普通指针供默认滚动条继承，正文命中时仍由内部文本光标接管。
-    if (!_buffer.singleLine && scrollbars) {
-      final bar = ComponentProvider.of(context).scrollbarBuilder(context);
-      final vertical = bar.build(context, editorRoot, _vertical, .down);
-      Widget bars = identical(vertical, editorRoot)
-          ? editorRoot
-          : KeyedSubtree(key: _verticalScrollbarKey, child: vertical);
-      if (!softWrap) {
-        final horizontal = bar.build(context, bars, _horizontal, .right);
-        if (!identical(horizontal, bars)) bars = KeyedSubtree(key: _horizontalScrollbarKey, child: horizontal);
-      }
-      // Painter 命中轨道后才由外层提供普通指针；未命中时正文仍采用文本光标。
-      editorRoot = Div(
-        style: const Style(cursor: SystemMouseCursors.basic),
-        child: bars,
-      );
-    }
     // 非 Web 的只读正文并入文档选区；Web 保留原生只读输入节点供浏览器复制。
     final host = _usesDocumentSelection
         ? DocsSelection(

@@ -114,9 +114,8 @@ void main() {
   });
 
   testWidgets('反向列表以视觉顶部为准，取消滚动样式后恢复基础样式', (tester) async {
-    final controller = ScrollDriver();
-    addTearDown(controller.dispose);
-    final body = Scroll(reverse: true, controller: controller, children: const [SizedBox(height: 1800)]);
+    final controller = GlobalKey<ScrollState>();
+    final body = Scroll(reverse: true, key: controller, children: const [SizedBox(height: 1800)]);
     const normal = Style(bgColor: Color(0xffffffff));
     const under = Style(bgColor: Color(0xff181818));
     Color? background() =>
@@ -133,11 +132,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(background(), under.bgColor);
     expect(tester.element(find.byWidget(content)), same(original));
-    controller.jumpTo(controller.position.maxScrollExtent);
+    controller.currentState!.jumpTo(controller.currentState!.maxScrollExtent);
     await tester.pumpAndSettle();
     expect(background(), normal.bgColor);
     expect(tester.element(find.byWidget(content)), same(original));
-    controller.jumpTo(0);
+    controller.currentState!.jumpTo(0);
     await tester.pumpAndSettle();
     expect(background(), under.bgColor);
     await tester.pumpWidget(

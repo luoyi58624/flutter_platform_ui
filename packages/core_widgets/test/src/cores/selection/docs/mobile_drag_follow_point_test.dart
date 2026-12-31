@@ -105,8 +105,7 @@ void main() {
 
     testWidgets('可滚动容器：自动滚动后手指回到视口中间，选区不应异常扩大', (tester) async {
       final controller = SelectionController();
-      final scroll = ScrollDriver();
-      addTearDown(scroll.dispose);
+      final scroll = GlobalKey<ScrollState>();
 
       final rows = List<Widget>.generate(30, (index) {
         return Div(
@@ -124,7 +123,7 @@ void main() {
             style: Style(width: 240, height: 240),
             child: DocsSelection(
               controller: controller,
-              child: Scroll(controller: scroll, physics: .clamp, children: rows),
+              child: Scroll(key: scroll, physics: .clamp, children: rows),
             ),
           ),
         ),
@@ -145,7 +144,7 @@ void main() {
       await tester.pump();
       // 滚动几帧，让内容发生位移。
       await _pumpFrames(tester, 20);
-      final scrollOffsetAfter = scroll.offset;
+      final scrollOffsetAfter = scroll.currentState!.offset;
       expect(scrollOffsetAfter, greaterThan(0), reason: '应触发自动滚动');
 
       final afterScrollSelection = controller.text ?? '';

@@ -175,7 +175,7 @@ void main() {
   group('T2 overlay 通道 - 滚动 frame-aligned', () {
     testWidgets('滚动 1 帧后 endpoints 位置在同 pump 周期内追上', (tester) async {
       final controller = SelectionController();
-      final scrollController = ScrollDriver();
+      final scrollController = GlobalKey<ScrollState>();
       await tester.pumpWidget(
         _app(
           Div(
@@ -183,7 +183,7 @@ void main() {
             child: DocsSelection(
               controller: controller,
               child: Scroll(
-                controller: scrollController,
+                key: scrollController,
                 children: const [
                   Div(child: 'row 0 selectable text content'),
                   Div(child: 'row 1 selectable text content'),
@@ -210,7 +210,7 @@ void main() {
 
       // 程序化滚动 30px。
       const scrollDelta = 30.0;
-      scrollController.jumpTo(scrollController.offset + scrollDelta);
+      scrollController.currentState!.jumpTo(scrollController.currentState!.offset + scrollDelta);
       // 单个 pump：frame-aligned 通道应保证同帧内 endpoints 已推到新位置。
       await tester.pump();
 

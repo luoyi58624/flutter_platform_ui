@@ -1,30 +1,33 @@
 # Scroll
 
-从 `package:core_widgets/cores.dart` 导入。可运行的 [普通滚动](../../../../../../docs/docs/scroll/index.md)、[虚拟列表与网格](../../../../../../docs/docs/scroll/virtual.md)、[双轴滚动](../../../../../../docs/docs/scroll/two-axis.md)、[编辑器](../../../../../../docs/docs/scroll/editor.md) 和 [表格](../../../../../../docs/docs/scroll/table.md) 在 docs；这里说明实现和迁移。
+从 `package:core_widgets/cores.dart` 导入。可运行的 [普通滚动](../../../../../../docs/docs/scroll/index.md)、[虚拟列表与网格](../../../../../../docs/docs/scroll/virtual.md)、[溢出与二维拖动](../../../../../../docs/docs/scroll/two-axis.md)、[编辑器](../../../../../../docs/docs/scroll/editor.md) 和 [表格](../../../../../../docs/docs/scroll/table.md) 在 docs；这里说明实现和迁移。
 
 | 需要 | 入口 | 何时布局 |
 | --- | --- | --- |
-| 表单、弹窗正文 | `Scroll.single` | 一次布局整块内容，视口在约束内收缩 |
-| 常驻的行或列 | `Scroll(children: …)` | 布局全部，按偏移查找可见区，只画相交项 |
-| 长列表、网格或瀑布流 | `Scroll.virtual(segments: …)` | `builder` 按需创建，`recycler` 复用同类子树，`children` 全部常驻 |
-| 纵向按需、横向平移 | `TwoAxisScroll.virtual` | 按内容宽度排版，横向只更新绘制和坐标 |
-| 表格一类自定义双向窗口 | `TwoAxisScroll(viewportBuilder: …)` | 布局器同时读取两个位置，并分别提交范围 |
+| 表单、弹窗正文 | `Scroll(children: [widget])` | 一次布局整块内容，视口在约束内收缩 |
+| 常驻的行或列 | `Scroll(children: rows)` | 布局全部，按偏移查找可见区，只画相交项 |
+| 长列表、网格或瀑布流 | `Scroll(children: […])` | `builder` 按需创建，`recycler` 复用同类子树，`children` 全部常驻 |
+| 宽表格、不换行编辑器 | `Scroll(overflowX: true, children: rows)` | 纵向正文，横向行程按内容宽度计算 |
+| 可斜拖的面板 | `Scroll(scrollAxis: null, children: [panel])` | 纵排，正文同时消费 x、y |
 | 整页吸附 | [PageView](../../widgets/page_view.md) | 每页是一个定长虚拟项 |
 
 ## 迁移
 
-- `Scroll.sliver(slivers: …)` → `Scroll.virtual(segments: …)`。区段是盒子，普通组件直接传入；不再使用 `SliverToBoxAdapter`、`CustomScrollView` 或 SDK Sliver。
-- `SliverList`、`SliverGrid`、`SliverMasonry`、`SliverPadding` → `VirtualList`、`VirtualGrid`、`VirtualMasonry`、`VirtualPadding`。留白里的 `sliver:` 改成 `child:`。
-- `ScrollDriver(initialPixels: …)` 驱动像素，`VirtualListController` 负责列表序号和增删锚点。原来读 `hasClients` 的地方检查 `attached`；需要范围时再看 `position.hasDimensions`。
+- 从 Sliver 迁移时，直接把普通组件和虚拟段放进 `Scroll(children: […])`，不需要适配器。列表、网格、瀑布流分别使用 `VirtualList`、`VirtualGrid`、`VirtualMasonry`。在虚拟段外加留白用 `VirtualPadding(padding: const .all(8), child: segment)`。
+- `children` 统一接收列表。普通内容的主轴长度是各项长度与间距之和，交叉轴取最大值，再按父约束决定视口。松约束下自然收缩；虚拟段必须有有限窗口。没有单独的收缩开关。
+- `scrollAxis` 默认纵向，普通项宽度受限；`overflowX` 显式放开宽度。横排时用 `overflowY` 放开高度。自由平移放开两轴，子项自行提供有限尺寸。网格和瀑布流仍按视口预算排轨道。
+- 每个 `Scroll` 的位置、运动和恢复都由本层 `ScrollState` 管理。父级使用稳定的 `GlobalKey<ScrollState>`，后代用 `Scroll.of(context)` 非订阅读取，不需要创建或释放滚动控制器。主轴用 `jumpTo`、`animateTo`；按坐标移动用 `scrollTo`、`scrollBy`。
+- 有 `restorationId` 对应的恢复数据时优先使用，否则先读 PageStorage，最后用 `initialPixels` 设置主轴初值。`keepOffset: false` 只关闭 PageStorage。双轴视口停稳后一起保存两个偏移。
 - `physics` 接收本库的 [ScrollPhysics](physics/physics.dart)，未指定时调用 `Components.scrollPhysics(platform)`。`ScrollBehavior` 只提供允许拖动的设备、切换轴的按键和目标平台。
-- 读最近的位置用 `ScrollScope.maybeOf(context, axis: .vertical)`；显露后代用 `ScrollScope.reveal(context)`。固定装饰通过 `viewportDecorator` 放在内容平移之外。
-- 不监听 SDK 滚动通知。用 `ScrollObserver` 观察下一层滚动宿主的位移与尺寸，用 `ScrollDriver.addListener` 跟踪自己持有的位置。
+- 整组内容使用 `Scroll(padding: const .all(16), children: rows)`。首尾内边距随内容滚动，交叉轴两侧从子项可用尺寸中扣除；视口、裁剪和滚动条不缩小。单项留白用 `Padding` 或 `VirtualPadding`。仅固定装饰、对齐等布局使用 `builder`。
+- `Scroll.maybeOf(context, axis: .vertical)` 返回最近启用纵轴的 `ScrollState`。用 `Scroll.reveal(context)` 从内到外显露目标，或用 `state.ensureVisible(context)` 只移动本层。
+- `ScrollObserver` 只观察下一层滚动区。`onScroll(state, axis)` 和 `onDimensions(state, axis)` 分别报告偏移与尺寸变化，不派发 SDK 滚动通知。主轴监听 `offsetListenable`、`dimensions`，双轴监听 `offset2DListenable` 并按需查询 `dimensionsOf(axis)`；`isScrolling` 表示任一轴是否正在滚动。
 
 ## 从按下到移动
 
-[宿主](internal/host.dart) 创建位置和时钟。[输入](internal/input.dart) 在一个 `Div` 上注册 `EventEngin` 回调，处理锁轴、换指、取消和键盘。程序定位、拖动、滚轮、惯性与回弹写入同一个 [ScrollHostPosition](position.dart)。新的运动会使旧的输入凭证失效。视口监听位置，尺寸和范围通过一次 `applyDimensions` 提交，不创建 SDK 的 `Scrollable`、`ScrollPosition` 或手势识别器。
+[ScrollState](state.dart) 随组件创建、更新和释放各轴的状态与时钟。[输入](internal/input.dart) 在一个 `Div` 上注册 `EventEngin` 回调，处理锁轴、换指、取消和键盘。同一轴的程序定位、拖动、滚轮、惯性与回弹共用一份[内部状态](position.dart)。新的运动会使旧的输入凭证失效。视口监听位置，尺寸和范围通过一次 `applyDimensions` 提交，不创建 SDK 的 `Scrollable`、`ScrollPosition` 或手势识别器。
 
-普通视口见 [box](box/)，虚拟视口见 [virtual/viewport.dart](virtual/viewport.dart)。滚动时绘制、命中测试、语义和选区使用同一个坐标变换。双轴共享一个内容树，两轴独立持有像素、范围和运动。
+单项没有间距。所有列表（含空列表）走同一个[段目录](virtual/internal/segment_index.dart)，按主轴区间查询；普通项常驻、虚拟项按段开窗。列表视口见 [virtual/viewport.dart](virtual/viewport.dart)。滚动时绘制、命中测试、语义和选区使用同一个坐标变换。双轴共享一个内容树，两轴独立持有像素、范围和运动。
 
 Windows 的[平滑滚轮](internal/smooth_pointer_scroll.dart)只在帧尾把静止指针的命中截到滚动视口：旧行退出，经过的行不逐个进入。此时[视口](viewport.dart)用 `MouseCursor.uncontrolled` 保留当前系统光标，避免文字光标临时变回箭头；不缓存旧行或旧坐标。续滚期结束或运动被打断后，按最新布局重新命中，不要求用户挪动鼠标。实际移动、按下和滚轮信号仍走完整路径；移鼠后到下一格滚轮前正常跟踪悬停。表格按轴区分移动区域，纵滚不清除固定表头的悬停，横滚不清除固定列的悬停。触控板小步和程序定位不使用这个策略。
 
@@ -33,7 +36,7 @@ Windows 的[平滑滚轮](internal/smooth_pointer_scroll.dart)只在帧尾把静
 1. [行布局](virtual/internal/rows.dart) 只决定几何。固定行高、固定网格用算术定位；自然行高用[稀疏前缀和](../../foundation/extent_index.dart)，未出现高度差时不分配逐行记录，树状数组只覆盖出现过偏差的前缀，后面的等高部分仍直接换算。表格也用同一份行高索引。
 2. [渲染](virtual/internal/render.dart) 在布局中确定挂载窗口。单段连续列表的缓存仍覆盖可见区时只平移，越过窗口后只处理进出项。尾部新行比估值矮就补到铺满，比估值高则提前停下。前缀变动、重排或远跳时按锚点校准。瀑布流按列选取条目，前滑复用重叠区的测量结果。
 3. [常驻](virtual/internal/eager.dart)、[按需](virtual/internal/builder.dart)、[复用](virtual/internal/recycler.dart) 分别管理子树。`builder` 保留主动申请保活的子树，离开窗口后独立布局，平移时不扫描保活区。`recycler` 按 `itemType` 从池中取同类条目，换绑前先解除旧选区。业务状态按数据 ID 保存。
-4. `VirtualListController.jumpToIndex` 在布局时测量目标并修正偏移。数据变化时用 `notifyItemsInserted`、`notifyItemsRemoved` 说明变动区间；排序使用业务 Key 和 `findChildIndexCallback`。
+4. `ScrollState.jumpToIndex` 在布局时测量目标并修正偏移；多列表用 `listKey` 指定 VirtualList 自身的 key。数据变化时用 `notifyItemsInserted`、`notifyItemsRemoved` 说明变动区间；排序使用业务 Key 和 `findChildIndexCallback`。
 
 ## 拖动接力
 
@@ -54,7 +57,7 @@ Windows 的[平滑滚轮](internal/smooth_pointer_scroll.dart)只在帧尾把静
 
 `ComponentProvider` 的 `scrollbarBuilder` 与 `refresherBuilder` 提供默认实现，每个视口可以单独覆盖。滚动条构建器可返回 `const NoScrollbar()` 关闭滚动条。直接传入 `onRefresh` 即可启用平台刷新器。
 
-需要主动刷新时，用 `ComponentProvider.of(context).refresherBuilder(context)` 获取预设或自行创建刷新器，传给 `Scroll.refresher`。在同一个实例上调用 `show()` 开始刷新，`close()` 只收起指示器。一个刷新器同时只能绑定一个列表，切勿在多个列表中复用。见[按钮与下拉刷新示例](../../../../../../docs/lib/examples/scroll/refresh.dart)。
+设置 `onRefresh` 后，可用 `state.refresh()` 主动刷新，`state.closeRefresh()` 只收起指示器，不取消请求。也可以从 `ComponentProvider.of(context).refresherBuilder(context)` 获取预设或自行创建刷新器，传给 `Scroll.refresher`，在同一个实例上调用 `show()`、`close()`。一个刷新器同时只能绑定一个列表。见[按钮与下拉刷新示例](../../../../../../docs/lib/examples/scroll/refresh.dart)。
 
 ## 滚动条
 
@@ -70,7 +73,9 @@ Scroll(
 )
 ```
 
-默认滚动或悬停时出现，离开后延迟淡出。`alwaysVisible` 只在有可滚动范围时常驻；`interactive: false` 只显示进度。单轴显式传入 `const NoScrollbar()`、双轴设置 `scrollbars: false` 可关闭装饰。
+默认滚动或悬停时出现，离开后延迟淡出。`alwaysVisible` 只在有可滚动范围时常驻；`interactive: false` 只显示进度。传入 `scrollbar: const NoScrollbar()` 可关闭所有方向的滚动条。
+
+自行放置滚动条时，调用 `bar.build(context, child, state, axis)`。两个方向传入同一个 `ScrollState`，用 `state.axisDirectionOf(axis)` 读取实际方向。外置轨道可把滚轮信号交给 `state.handlePointerSignal(axis, event, details)`，让未消费的位移继续传给外层。
 
 平台决定外观，交互看本次按下的指针类型：
 
@@ -79,6 +84,6 @@ Scroll(
 
 ## 刷新距离
 
-`triggerExtent` 是松手触发距离，不从指示器的实际尺寸推断。选择 `movesContent: true` 后指示器占用顶部间隙，否则悬浮在正文上。`refreshingExtent` 控制任务进行中的停靠距离，`finishDelay` 控制完成提示。iOS 默认触发和停靠距离均为 60 逻辑像素，最大拉距为 250。自定义刷新器继承抽象类 `Refresher`，实现 `triggerExtent` 和 `buildIndicator`，在指示器中读取 `snapshot.progress` 和 `snapshot.status`。
+`triggerExtent` 是松手触发距离，不从指示器的实际尺寸推断。选择 `movesContent: true` 后指示器占用顶部间隙，否则悬浮在正文上。`refreshingExtent` 控制任务进行中的停靠距离，`finishDelay` 控制完成提示。iOS 默认触发和停靠距离均为 60 逻辑像素，最大拉距为 250。自定义刷新器继承抽象类 `Refresher`，实现 `triggerExtent` 和 `buildIndicator`。监听传入的 `ValueListenable<RefreshSnapshot>`，从每次更新的快照读取 `progress` 和 `status`。
 
 [滚动回归](../../../../test/src/cores/scroll/) · [仅测滑动的 Windows Profile 基线](../../../../../benchmarks/test/src/cores/scroll/virtual/README.md)

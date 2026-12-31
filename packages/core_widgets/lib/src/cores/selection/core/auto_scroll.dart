@@ -7,6 +7,7 @@ import 'package:flutter/scheduler.dart';
 import '../../../../flutter_widgets.dart';
 import '../../div/event/engin.dart' show EventEngin, EventInput, PointerEventDetails;
 import '../../scroll/position.dart';
+import '../../scroll/scroll.dart' show ScrollState, ScrollInternals;
 import 'auto_scroll_config.dart' show SelectionAutoScrollConfig;
 
 export 'auto_scroll_config.dart' show SelectionAutoScrollConfig;
@@ -23,12 +24,14 @@ class SelectionScrollTarget {
        _renderBox = (() => viewport),
        _viewportRect = ((_) => viewport.contentViewportRect);
 
-  SelectionScrollTarget.controller({
-    required ScrollDriver controller,
+  /// 选区直接使用编辑区域所属轴，几何仍由编辑区域提供。
+  SelectionScrollTarget.scroll({
+    required ScrollState state,
+    Axis? axis,
     required this._renderBox,
     required this._viewportRect,
     this.allowParentScroll = false,
-  }) : identity = controller,
+  }) : identity = state.positionOf(axis ?? state.axis)!,
        _preserveItemWindow = false;
 
   final Object identity;
@@ -38,11 +41,11 @@ class SelectionScrollTarget {
 
   Listenable get scrollOffsetListenable => switch (identity) {
     ScrollViewport viewport => viewport.scrollOffsetListenable,
-    _ => identity as ScrollDriver,
+    _ => identity as ScrollHostPosition,
   };
   ScrollHostPosition? get position => switch (identity) {
     ScrollViewport viewport when viewport.attached => viewport.position,
-    ScrollDriver controller when controller.positions.length == 1 => controller.position,
+    ScrollHostPosition axis when axis.alive => axis,
     _ => null,
   };
   Axis? get axis => position?.axis;

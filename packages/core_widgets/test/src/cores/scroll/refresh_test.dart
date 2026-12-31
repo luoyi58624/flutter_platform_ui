@@ -33,7 +33,7 @@ class _Refresher extends Refresher {
 
 Widget _page({
   required bool sliver,
-  required ScrollDriver scroll,
+  required GlobalKey<ScrollState> scroll,
   required Refresher refresher,
   required Future<void> Function() onRefresh,
   double height = 900,
@@ -45,23 +45,22 @@ Widget _page({
   return Directionality(
     textDirection: .ltr,
     child: sliver
-        ? Scroll.virtual(
-            controller: scroll,
+        ? Scroll(
+            key: scroll,
             refresher: refresher,
             onRefresh: onRefresh,
-            segments: [SizedBox(child: row)],
+            children: [SizedBox(child: row)],
           )
-        : Scroll(controller: scroll, refresher: refresher, onRefresh: onRefresh, children: [row]),
+        : Scroll(key: scroll, refresher: refresher, onRefresh: onRefresh, children: [row]),
   );
 }
 
 void main() {
-  testWidgets('不启用刷新或显式指定实例时不创建预设，默认构建器读到本层位置', (tester) async {
-    final inner = ScrollDriver();
-    addTearDown(inner.dispose);
-    final positions = <ScrollHostPosition?>[];
+  testWidgets('不启用刷新或显式指定实例时不创建预设，默认构建器读到本层滚动状态', (tester) async {
+    final inner = GlobalKey<ScrollState>();
+    final states = <ScrollState?>[];
     final components = _RefreshComponents((context) {
-      positions.add(ScrollScope.maybeOf(context));
+      states.add(Scroll.maybeOf(context));
       return IosRefresher();
     });
     final refresher = AndroidRefresher();
@@ -74,11 +73,11 @@ void main() {
           children: [
             SizedBox(
               height: 200,
-              child: Scroll.single(
-                controller: inner,
+              child: Scroll(
+                key: inner,
                 refresher: explicit,
                 onRefresh: enabled ? () async => calls++ : null,
-                child: const SizedBox(height: 400),
+                children: [const SizedBox(height: 400)],
               ),
             ),
           ],
@@ -88,7 +87,7 @@ void main() {
 
     await tester.pumpWidget(page(enabled: false));
     await tester.pumpWidget(page(explicit: refresher));
-    expect(positions, isEmpty);
+    expect(states, isEmpty);
     final request = refresher.show();
     await tester.pumpAndSettle();
     await request;
@@ -96,9 +95,9 @@ void main() {
     await tester.pumpWidget(page(enabled: false, explicit: refresher));
     await refresher.show();
     expect(calls, 1);
-    expect(positions, isEmpty);
+    expect(states, isEmpty);
     await tester.pumpWidget(page());
-    expect(positions, [inner.position]);
+    expect(states, [inner.currentState]);
   });
 
   testWidgets('同步重入复用任务，提前关闭不取消请求，迟到的结果不收起新指示器', (tester) async {
@@ -117,7 +116,7 @@ void main() {
             reentered = refresher.show();
             return ++calls == 1 ? first.future : second.future;
           },
-          children: const [],
+          children: const <Widget>[],
         ),
       ),
     );
@@ -152,7 +151,7 @@ void main() {
         children: [
           for (final (index, refresher) in [first, other].indexed)
             Expanded(
-              child: Scroll(refresher: refresher, onRefresh: () async => calls.add(index), children: const []),
+              child: Scroll(refresher: refresher, onRefresh: () async => calls.add(index), children: const <Widget>[]),
             ),
         ],
       ),
@@ -220,8 +219,7 @@ void main() {
   for (final sliver in [false, true]) {
     for (final movesContent in [false, true]) {
       testWidgets('刷新停靠与回位 sliver=$sliver movesContent=$movesContent', (tester) async {
-        final scroll = ScrollDriver();
-        addTearDown(scroll.dispose);
+        final scroll = GlobalKey<ScrollState>();
         final refresh = _Refresher(movesContent: movesContent);
         final task = Completer<void>();
         var calls = 0;
@@ -244,7 +242,7 @@ void main() {
         expect(calls, 1);
         final gap = movesContent ? 40.0 : 0.0;
         expect(tester.getTopLeft(row).dy, closeTo(gap, .01));
-        expect(scroll.position.maxScrollExtent, closeTo(300 + gap, .01));
+        expect(scroll.currentState!.maxScrollExtent, closeTo(300 + gap, .01));
         final indicator = find.byKey(ValueKey('refresh'));
         expect(indicator, findsOneWidget);
         if (!sliver) {
@@ -256,15 +254,15 @@ void main() {
             containsAllInOrder(movesContent ? [indicatorLayer, contentLayer] : [contentLayer, indicatorLayer]),
           );
         }
-        scroll.jumpTo(120 + gap);
+        scroll.currentState!.jumpTo(120 + gap);
         await tester.pump();
         expect(tester.getTopLeft(row).dy, -120);
         task.complete();
         await tester.pumpAndSettle();
         await request;
         expect(tester.getTopLeft(row).dy, closeTo(-120, .01));
-        expect(scroll.position.maxScrollExtent, 300);
-        expect(scroll.offset, closeTo(120, .01));
+        expect(scroll.currentState!.maxScrollExtent, 300);
+        expect(scroll.currentState!.offset, closeTo(120, .01));
         await tester.pumpWidget(Div(style: .new(width: 0, height: 0)));
         await refresh.show();
         expect(calls, 1);
@@ -272,8 +270,7 @@ void main() {
     }
 
     testWidgets('短内容可下拉刷新，松手后触发一次 sliver=$sliver', (tester) async {
-      final scroll = ScrollDriver();
-      addTearDown(scroll.dispose);
+      final scroll = GlobalKey<ScrollState>();
       var calls = 0;
       await tester.pumpWidget(
         _page(
@@ -296,7 +293,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(calls, 1);
       expect(tester.getTopLeft(find.byKey(ValueKey('row'))).dy, closeTo(0, .01));
-      expect(scroll.offset, 0);
+      expect(scroll.currentState!.offset, 0);
     });
   }
 }

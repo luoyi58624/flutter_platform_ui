@@ -22,29 +22,35 @@ Widget _host(Widget child) => Directionality(
   child: ScrollConfiguration(behavior: ScrollBehavior().copyWith(overscroll: false, scrollbars: false), child: child),
 );
 
-Widget _list(_Mode mode, ScrollDriver controller, {Axis axis = .vertical, bool reverse = false, int count = _count}) {
+Widget _list(
+  _Mode mode,
+  GlobalKey<ScrollState> controller, {
+  Axis axis = .vertical,
+  bool reverse = false,
+  int count = _count,
+}) {
   return switch (mode) {
     .eager => Scroll(
-      controller: controller,
-      scrollDirection: axis,
+      key: controller,
+      scrollAxis: axis,
       reverse: reverse,
-      children: [for (var i = 0; i < count; i++) _row(i, axis)],
+      children: <Widget>[for (var i = 0; i < count; i++) _row(i, axis)],
     ),
-    .builder => Scroll.virtual(
-      controller: controller,
-      scrollDirection: axis,
+    .builder => Scroll(
+      key: controller,
+      scrollAxis: axis,
       reverse: reverse,
       semanticChildCount: count,
       scrollCacheExtent: const .pixels(0),
-      segments: [VirtualList.builder(itemCount: count, stretch: true, itemBuilder: (_, i) => _row(i, axis))],
+      children: [VirtualList.builder(itemCount: count, stretch: true, itemBuilder: (_, i) => _row(i, axis))],
     ),
-    .recycler => Scroll.virtual(
-      controller: controller,
-      scrollDirection: axis,
+    .recycler => Scroll(
+      key: controller,
+      scrollAxis: axis,
       reverse: reverse,
       semanticChildCount: count,
       scrollCacheExtent: const .pixels(0),
-      segments: [
+      children: [
         VirtualList.recycler(
           itemCount: count,
           stretch: true,
@@ -57,9 +63,8 @@ Widget _list(_Mode mode, ScrollDriver controller, {Axis axis = .vertical, bool r
   };
 }
 
-ScrollDriver _controller() {
-  final controller = ScrollDriver();
-  addTearDown(controller.dispose);
+GlobalKey<ScrollState> _controller() {
+  final controller = GlobalKey<ScrollState>();
   return controller;
 }
 
@@ -153,9 +158,9 @@ void main() {
             final controller = _controller();
             await tester.pumpWidget(_host(_list(mode, controller, axis: axis, reverse: reverse)));
             final clip = Offset.zero & _viewport;
-            final max = controller.position.maxScrollExtent;
+            final max = controller.currentState!.maxScrollExtent;
             for (final offset in [0.0, 37.0, 60.0, 125.0, 420.0, 900.0, max, 333.0, 0.0]) {
-              controller.jumpTo(offset);
+              controller.currentState!.jumpTo(offset);
               await tester.pump();
               expect(_expectRows(tester, binding, 'row-', _count, clip), greaterThanOrEqualTo(4));
               expect(tester.takeException(), isNull);
@@ -178,7 +183,7 @@ void main() {
       var data = _scrollNode(tester).getSemanticsData();
       expect(data.scrollPosition, 0);
       expect(data.scrollExtentMin, 0);
-      expect(data.scrollExtentMax, controller.position.maxScrollExtent);
+      expect(data.scrollExtentMax, controller.currentState!.maxScrollExtent);
       expect(data.scrollChildCount, _count);
       expect(data.hasAction(forward), isTrue);
       expect(data.hasAction(backward), isFalse);
@@ -186,7 +191,7 @@ void main() {
       final owner = tester.binding.renderViews.single.owner!.semanticsOwner!;
       owner.performAction(_scrollNode(tester).id, forward);
       await tester.pumpAndSettle();
-      final scrolled = controller.offset;
+      final scrolled = controller.currentState!.offset;
       expect(scrolled, greaterThan(0));
       data = _scrollNode(tester).getSemanticsData();
       expect(data.scrollPosition, scrolled);
@@ -194,15 +199,15 @@ void main() {
       expect(data.hasAction(backward), isTrue);
       expect(_expectRows(tester, binding, 'row-', _count, clip), greaterThanOrEqualTo(4));
 
-      controller.jumpTo(controller.position.maxScrollExtent);
+      controller.currentState!.jumpTo(controller.currentState!.maxScrollExtent);
       await tester.pump();
       data = _scrollNode(tester).getSemanticsData();
-      expect(data.scrollPosition, controller.position.maxScrollExtent);
+      expect(data.scrollPosition, controller.currentState!.maxScrollExtent);
       expect(data.hasAction(forward), isFalse);
       owner.performAction(_scrollNode(tester).id, backward);
       await tester.pumpAndSettle();
-      expect(controller.offset, lessThan(controller.position.maxScrollExtent));
-      expect(_scrollNode(tester).getSemanticsData().scrollPosition, controller.offset);
+      expect(controller.currentState!.offset, lessThan(controller.currentState!.maxScrollExtent));
+      expect(_scrollNode(tester).getSemanticsData().scrollPosition, controller.currentState!.offset);
       expect(_expectRows(tester, binding, 'row-', _count, clip), greaterThanOrEqualTo(4));
     });
   }
@@ -212,16 +217,16 @@ void main() {
     final controller = _controller();
     await tester.pumpWidget(
       _host(
-        Scroll.virtual(
-          controller: controller,
+        Scroll(
+          key: controller,
           semanticChildCount: _count,
-          segments: [
+          children: [
             VirtualList.builder(itemCount: _count, itemExtent: _rowExtent, itemBuilder: (_, i) => _row(i, .vertical)),
           ],
         ),
       ),
     );
-    controller.jumpTo(750);
+    controller.currentState!.jumpTo(750);
     await tester.pump();
     final data = _scrollNode(tester).getSemanticsData();
     expect(data.scrollChildCount, _count);
@@ -233,7 +238,7 @@ void main() {
       _setView(tester, 1.75);
       final controller = _controller();
       await tester.pumpWidget(_host(_list(mode, controller)));
-      controller.jumpTo(420);
+      controller.currentState!.jumpTo(420);
       await tester.pump();
       expect(binding.batches, 0);
       final first = tester.ensureSemantics();
@@ -244,7 +249,7 @@ void main() {
         first.dispose();
       }
       await tester.pump();
-      controller.jumpTo(125);
+      controller.currentState!.jumpTo(125);
       await tester.pump();
       final second = tester.ensureSemantics();
       try {
@@ -256,7 +261,7 @@ void main() {
         expect(_expectRows(tester, binding, 'row-', _count, Offset.zero & larger), greaterThanOrEqualTo(5));
         await reassembleSemantics(tester);
         expect(_expectRows(tester, binding, 'row-', _count, Offset.zero & larger), greaterThanOrEqualTo(5));
-        controller.jumpTo(0);
+        controller.currentState!.jumpTo(0);
         await tester.pump();
         expect(_expectRows(tester, binding, 'row-', _count, Offset.zero & larger), greaterThanOrEqualTo(5));
       } finally {
@@ -272,14 +277,14 @@ void main() {
     await tester.pumpWidget(
       _host(
         Scroll(
-          controller: outer,
-          children: [
+          key: outer,
+          children: <Widget>[
             for (var i = 0; i < 3; i++) _row(i, .vertical),
-            Div(
-              style: .new(height: 80),
+            SizedBox(
+              height: 80,
               child: Scroll(
-                controller: inner,
-                scrollDirection: .horizontal,
+                key: inner,
+                scrollAxis: .horizontal,
                 children: [
                   for (var j = 0; j < 12; j++)
                     Div(
@@ -302,8 +307,8 @@ void main() {
     expect(initial.length, greaterThanOrEqualTo(6));
     final clip = Offset.zero & _viewport;
     for (final (o, i) in [(35.0, 0.0), (35.0, 105.0), (150.0, 250.0), (215.0, 40.0), (0.0, 0.0)]) {
-      outer.jumpTo(o);
-      inner.jumpTo(i);
+      outer.currentState!.jumpTo(o);
+      inner.currentState!.jumpTo(i);
       await tester.pump();
       expect(_expectRows(tester, binding, 'row-', 20, clip), greaterThanOrEqualTo(2));
       final innerClip = tester.getRect(find.byType(Scroll).last).intersect(clip);
@@ -322,13 +327,13 @@ void main() {
       final clip = Offset.zero & _viewport;
 
       await tester.pumpWidget(host());
-      controller.jumpTo(300);
+      controller.currentState!.jumpTo(300);
       await tester.pump();
       expect(_expectRows(tester, binding, 'row-', _count, clip), greaterThanOrEqualTo(4));
 
       await tester.pumpWidget(host(count: 3));
       await tester.pump();
-      expect(controller.offset, 0);
+      expect(controller.currentState!.offset, 0);
       expect(rows(), 3);
       expect(_expectRows(tester, binding, 'row-', _count, clip), 3);
 
@@ -338,7 +343,7 @@ void main() {
       await tester.pumpWidget(host());
       await tester.pump();
       expect(_expectRows(tester, binding, 'row-', _count, clip), greaterThanOrEqualTo(4));
-      expect(_scrollNode(tester).getSemanticsData().scrollPosition, controller.offset);
+      expect(_scrollNode(tester).getSemanticsData().scrollPosition, controller.currentState!.offset);
     });
   }
 }

@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:core_widgets/cores.dart' show ScrollHostPosition;
+import 'package:core_widgets/cores.dart' show ScrollState;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/rendering.dart';
 
@@ -10,7 +10,7 @@ class TreeWidths extends ChangeNotifier {
   // 宽度与定位前缀各一个 double。按可见槽位分块，跳到十万行以后也只为到过的窗口分配。
   var _pages = <int, _MeasurePage>{};
   double _peak = 0;
-  ({int index, double start, ScrollHostPosition position})? _pending;
+  ({int index, double start, ScrollState state})? _pending;
 
   /// 仅计实际分配的数值页，不含 Dart 对象头和页索引。
   @visibleForTesting
@@ -23,22 +23,8 @@ class TreeWidths extends ChangeNotifier {
     return end < 0 ? null : end;
   }
 
-  /// 双轴视口在行布局前后各取一次宽度。新挂载的目标此时已有真实前缀，
-  /// 在视口提交横轴范围前同步修正位置，避免第一帧只画出缩进。
-  double contentWidth(double viewportWidth) {
-    final width = math.max(viewportWidth, _peak);
-    final request = _pending;
-    if (request != null) {
-      final end = _end(request.index);
-      if (end != null) {
-        _pending = null;
-        final position = request.position;
-        final offset = _offset(position.pixels, request.start, end, viewportWidth, width - viewportWidth);
-        if (offset != position.pixels) position.correctBy(offset - position.pixels);
-      }
-    }
-    return width;
-  }
+  /// 由行自身保留已测的离屏峰值，不把整树的宽度或测量回调注入滚动视口。
+  double contentWidth(double viewportWidth) => math.max(viewportWidth, _peak);
 
   void cancelReveal() => _pending = null;
 
@@ -46,6 +32,18 @@ class TreeWidths extends ChangeNotifier {
   void report(int index, double width, double revealEnd) {
     final before = _peak;
     _write(index, width, revealEnd);
+    // 目标行刚刚挂载时范围仍是上一帧的，不能用 scrollTo 按旧范围截断本次远跳。
+    final request = _pending;
+    if (request != null && request.index == index) {
+      _pending = null;
+      final state = request.state;
+      final viewport = state.mounted ? state.dimensionsOf(.horizontal)?.viewport : null;
+      if (viewport != null) {
+        final pixels = state.offset2D.dx;
+        final offset = _offset(pixels, request.start, revealEnd, viewport, contentWidth(viewport) - viewport);
+        state.correctBy(offset - pixels, axis: .horizontal);
+      }
+    }
     if (before != _peak) notifyListeners();
   }
 
@@ -73,16 +71,18 @@ class TreeWidths extends ChangeNotifier {
   }
 
   /// 已测行可以在键盘事件中直接定位；未测行交给本次纵向布局，不估算图标或自定义前缀。
-  void reveal(int index, double start, ScrollHostPosition position, {bool defer = false}) {
+  void reveal(int index, double start, ScrollState state, {bool defer = false}) {
     _pending = null;
-    if (!position.hasDimensions) return;
+    final horizontal = state.dimensionsOf(.horizontal);
+    if (horizontal == null) return;
     final end = _end(index);
     if (end == null) {
-      if (defer) _pending = (index: index, start: start, position: position);
+      if (defer) _pending = (index: index, start: start, state: state);
       return;
     }
-    final offset = _offset(position.pixels, start, end, position.viewportDimension, position.maxScrollExtent);
-    if (offset != position.pixels) position.jumpTo(offset);
+    final pixels = state.offset2D.dx;
+    final offset = _offset(pixels, start, end, horizontal.viewport, horizontal.max);
+    if (offset != pixels) state.scrollTo(x: offset);
   }
 
   // 如果连前缀都放不下，优先让用户看见标签开头。
@@ -152,7 +152,7 @@ class _MeasurePage {
 /// 截断策略由当前视口共享，避免把横向滚动后的内容宽度误当成窗口宽度。
 typedef TreeLabelFit = ({double width, double reserve});
 
-/// 行内容：起始侧是缩进后的前缀（展开控件与图标），随后是标签，排版结果回报给双轴视口。
+/// 行内容：起始侧是缩进后的前缀（展开控件与图标），随后是标签，行宽决定横向行程。
 ///
 /// 默认标签按自然宽度排版，横向范围随最宽的行增长。[labelFit] 非空时标签限制在行的剩余宽度内，
 /// 由标签自身的溢出样式截断，只回报前缀加一小段标签，前缀放不下时才产生横向范围。
@@ -216,6 +216,30 @@ class RenderTreeRow extends RenderBox
   EdgeInsets _padding;
   TreeLabelFit? _labelFit;
   TextDirection _textDirection;
+  double _lastPeak = 0;
+  bool _scheduled = false;
+
+  /// 后测到的宽行会改变同一窗口内其他行的背景和命中宽度。布局中不反向标脏祖先。
+  void _syncWidth() {
+    if (_scheduled || _lastPeak == _widths._peak) return;
+    _scheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _scheduled = false;
+      if (attached && _lastPeak != _widths._peak) markNeedsLayout();
+    });
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _widths.addListener(_syncWidth);
+  }
+
+  @override
+  void detach() {
+    _widths.removeListener(_syncWidth);
+    super.detach();
+  }
 
   void configure({
     required TreeWidths widths,
@@ -229,8 +253,13 @@ class RenderTreeRow extends RenderBox
         _padding == padding &&
         _labelFit == labelFit &&
         _textDirection == textDirection &&
-        widths._end(index) != null) {
+        widths._end(index) != null &&
+        _lastPeak == widths._peak) {
       return;
+    }
+    if (attached && _widths != widths) {
+      _widths.removeListener(_syncWidth);
+      widths.addListener(_syncWidth);
     }
     _widths = widths;
     _index = index;
@@ -250,7 +279,8 @@ class RenderTreeRow extends RenderBox
     final inner = BoxConstraints(maxHeight: math.max(0.0, constraints.maxHeight - _padding.vertical));
     final lead = layoutChild(firstChild!, inner);
     final fixed = _padding.horizontal + lead.width;
-    final fit = constraints.hasBoundedWidth ? _labelFit : null;
+    // overflowX 放开行宽上限；截断仍以树的有限窗口为准。
+    final fit = _labelFit;
     final label = layoutChild(
       lastChild!,
       fit != null
@@ -267,13 +297,23 @@ class RenderTreeRow extends RenderBox
     );
   }
 
+  Size _rowSize(BoxConstraints constraints, Size natural) =>
+      constraints.constrain(.new(_widths.contentWidth(natural.width), natural.height));
+
   @override
-  Size computeDryLayout(BoxConstraints constraints) => _compute(constraints, ChildLayoutHelper.dryLayoutChild).size;
+  Size computeDryLayout(BoxConstraints constraints) =>
+      _rowSize(constraints, _compute(constraints, ChildLayoutHelper.dryLayoutChild).size);
 
   @override
   void performLayout() {
     final layout = _compute(constraints, ChildLayoutHelper.layoutChild);
-    size = layout.size;
+    // 先登记自然宽，再套用当前峰值；不能把其他行撑出的宽度重新记到本行。
+    final end = _labelFit != null
+        ? layout.reported
+        : math.min(layout.reported, _padding.horizontal + layout.lead.width + 48.0);
+    _widths.report(_index, layout.reported, end);
+    _lastPeak = _widths._peak;
+    size = _rowSize(constraints, layout.size);
     final inner = size.height - _padding.vertical;
     double top(Size child) => _padding.top + (inner - child.height) / 2;
     final ltr = _textDirection == TextDirection.ltr;
@@ -281,11 +321,6 @@ class RenderTreeRow extends RenderBox
     final labelX = ltr ? leadX + layout.lead.width : leadX - layout.label.width;
     (firstChild!.parentData! as _TreeRowParentData).offset = Offset(leadX, top(layout.lead));
     (lastChild!.parentData! as _TreeRowParentData).offset = Offset(labelX, top(layout.label));
-    // 自然排版保留完整可滚动范围，键盘只需要露出文件名开头。
-    final end = _labelFit != null
-        ? layout.reported
-        : math.min(layout.reported, _padding.horizontal + layout.lead.width + 48.0);
-    _widths.report(_index, layout.reported, end);
   }
 
   // 两个子节点横向并排，宽度相加、高度取大；标签不折行，最小宽度与自然宽度相同。
