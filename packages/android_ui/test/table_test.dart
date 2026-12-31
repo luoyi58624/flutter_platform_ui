@@ -157,6 +157,7 @@ void main() {
     expect(tester.getSize(all), const Size.square(40));
     expect(tester.getSize(first), const Size.square(40));
     expect(tester.getSize(arrow), const Size.square(40));
+    expect(tester.getSemantics(arrow).getSemanticsData().flagsCollection.isExpanded.toBoolOrNull(), isFalse);
     expect(tester.renderObject<RenderDiv>(control('行详情 3')).semantics!.properties.onTap, isNull);
     expect(tester.widget<Div>(control('选择行 3')).semantics!.properties.enabled, isFalse);
     expect(mark(Icons.chevron_right), findsNWidgets(3));
@@ -186,7 +187,8 @@ void main() {
     await tester.tapAt(tester.getCenter(arrow));
     await tester.pumpAndSettle();
     expect(text('详情 1'), findsOneWidget);
-    expect(tester.renderObject<RenderDiv>(arrow).semantics!.properties.expanded, isTrue);
+    expect(tester.getSemantics(arrow).getSemanticsData().flagsCollection.isExpanded.toBoolOrNull(), isTrue);
+    expect(tester.widget<Button>(arrow).selected, isFalse);
     expect(data.selectedRowKeys, {1});
     await tester.tapAt(tester.getCenter(all));
     await tester.pumpAndSettle();

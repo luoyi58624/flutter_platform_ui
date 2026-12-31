@@ -265,17 +265,16 @@ void main() {
     expect(taps, 2);
   });
 
-  testWidgets('已有 Button 附加波纹后保留布局、键盘、展开状态和读屏动作', (tester) async {
+  testWidgets('附加波纹后保留按钮布局和键盘激活，子内容的状态与读屏动作共用同一节点', (tester) async {
     var taps = 0;
     final button = Button(
       key: _buttonKey,
       style: _style,
       block: true,
-      expanded: true,
       autofocus: true,
       semanticLabel: '更多',
       onTap: (_) => taps++,
-      child: '更多',
+      child: const Div(semantics: .new(expanded: true), child: SizedBox.square(dimension: 16)),
     );
     await tester.pumpWidget(_host(button.withRipple()));
     await tester.pump();
@@ -283,12 +282,15 @@ void main() {
     expect(tester.widget(target), same(button));
     expect(tester.getSize(target), const Size(120, 64));
     expect(_button, findsOneWidget);
-    final properties = tester.renderObject<RenderDiv>(target).semantics!.properties;
-    expect(properties.label, '更多');
-    expect(properties.expanded, isTrue);
+    final node = tester.getSemantics(target);
+    final data = node.getSemanticsData();
+    expect(data.label, '更多');
+    expect(data.flagsCollection.isButton, isTrue);
+    expect(data.flagsCollection.isExpanded.toBoolOrNull(), isTrue);
+    expect(button.selected, isFalse);
     await tester.tap(target);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    properties.onTap!();
+    node.owner!.performAction(node.id, .tap);
     expect(taps, 3);
     await tester.pumpAndSettle();
   });

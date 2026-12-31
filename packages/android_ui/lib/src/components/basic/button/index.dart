@@ -63,7 +63,6 @@ class const AndroidButton({
     );
     final face = Div(style: loading ? const .new(opacity: 0) : null, child: content);
     final button = Button(
-      inheritTheme: false,
       event: event,
       onTap: onTap,
       disabled: disabled || loading,

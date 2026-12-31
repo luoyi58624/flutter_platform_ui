@@ -9,6 +9,7 @@
 - AndroidSwitch 恢复 24×14 轨道、20 直径滑块和 250 毫秒切换动画；仅高对比度模式默认加描边。独立开关和整行开关横拖时，轨道、滑块及光晕同步变色，松手才提交。
 - AndroidPopupMenu 退场缩短到 125 毫秒。命令重排列表时，菜单在原位置淡出，不再跟随行尾按钮跳动。
 - 完善菜单、表单、选择器、加载反馈、RTL 和大字布局。
+- **破坏性变更**：移除 `AndroidIconButton.expanded`。若图标控制折叠内容，在 `icon` 中用 `Div(semantics: .new(expanded: open), child: ...)` 声明展开状态。
 
 ## 0.0.1
 

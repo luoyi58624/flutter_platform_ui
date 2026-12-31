@@ -61,23 +61,27 @@ class ButtonThemeData with _$ButtonThemeData {
 /// 普通按钮在宽松约束下按内容布局；父级强制尺寸时，可用 [Center] 放松约束。
 /// [style] 整份替换预设和默认外观，传入空的 [Style] 即可只保留布局与交互。
 /// [style] 和 [event] 保留调用方的声明，布局、键盘激活和读屏语义由 [ButtonElement] 提供。
+/// 子内容声明的读屏状态会合并到按钮节点，具体状态由调用方管理。
 class Button extends Div {
   /// [onTap] 是 [Event.onTap] 的简写，两者同时提供时只调用后者。
   /// 使用常量参数和静态方法回调时，可写成 `const Button(onTap: save, child: '保存')`。
+  ///
+  /// [selected] 由调用方控制，驱动 [Style.onSelected] 并向读屏软件声明选中状态。
+  /// 普通按钮省略此参数；显式传入 false 表示可选但未选中。点击不会自动切换状态。
   const Button({
     super.key,
     super.style,
     super.event,
     this.onTap,
     super.disabled,
+    bool? selected,
     this.block = false,
-    this.inheritTheme = true,
     super.autofocus,
     super.focusNode,
     this.semanticLabel,
-    this.expanded,
     super.child,
-  }) : super(selected: expanded ?? false);
+  }) : _semanticSelected = selected,
+       super(selected: selected ?? false);
 
   /// 点击简写；显式 [Event.onTap] 优先。
   final EventHandler<TapEventDetails>? onTap;
@@ -85,14 +89,11 @@ class Button extends Div {
   /// 默认占满可用宽度。显式设置的 [Style.width] 优先。
   final bool block;
 
-  /// 是否读取 [Tokens.button]。仅复用按钮交互或已自行解析主题时设为 false。
-  final bool inheritTheme;
-
   /// 供读屏软件识别的操作名称，适用于没有文字的按钮。
   final String? semanticLabel;
 
-  /// 控制折叠内容时的展开状态；普通按钮留空，不声明展开语义。
-  final bool? expanded;
+  // Div 的样式状态只有两种，读屏还需要区分普通按钮与未选中的按钮。
+  final bool? _semanticSelected;
 
   static const _buttonConfig = EventConfig(keyboardActivation: .button);
 
@@ -101,14 +102,14 @@ class Button extends Div {
   Style? get defaultStyle => null;
 
   @override
-  ButtonElement createElement() => ButtonElement(this);
+  ButtonElement createElement() => .new(this);
 
   /// 优先使用 [event] 中的点击回调。默认 Enter 首按、空格松开时激活，
   /// 可通过 [EventConfig.keyboardActivation] 覆盖，不影响自定义按键回调。
   static Event? wrapEvent({Event? event, EventHandler<TapEventDetails>? onTap}) {
     final tap = event?.onTap ?? onTap;
     if (tap == null) return event;
-    if (event == null) return Event(config: _buttonConfig, onTap: tap);
+    if (event == null) return .new(config: _buttonConfig, onTap: tap);
     if (event.onTap != null && event.config?.keyboardActivation != null) return event;
     return event.copyWith(config: _buttonConfig.merge(event.config), onTap: tap);
   }
@@ -116,19 +117,19 @@ class Button extends Div {
   /// 将同一个点击回调提供给读屏操作；禁用或未声明点击时不提供语义点击。
   static Semantics wrapSemantics({
     bool disabled = false,
+    bool? selected,
     String? label,
-    bool? expanded,
     EventHandler<TapEventDetails>? onTap,
-  }) => Semantics(
+  }) => .new(
     container: true,
     mergeDescendants: true,
     button: true,
-    expanded: expanded,
+    selected: selected,
     label: label,
     enabled: !disabled,
     onTap: disabled || onTap == null
         ? null
-        : () => onTap(TapEventDetails(globalPosition: Offset.zero, localPosition: Offset.zero, tapCount: 1)),
+        : () => onTap(.new(globalPosition: .zero, localPosition: .zero, tapCount: 1)),
   );
 }
 
@@ -158,14 +159,14 @@ class ButtonElement extends DivElement {
   void _bind(Button button) {
     _event = Button.wrapEvent(event: button.event, onTap: button.onTap);
     final tap = _event?.onTap;
-    if (button.semanticLabel == null && button.expanded == null && (button.disabled || tap == null)) {
+    if (button.semanticLabel == null && button._semanticSelected == null && (button.disabled || tap == null)) {
       _semantics = button.disabled ? _disabledSemantics : _enabledSemantics;
       return;
     }
     _semantics = Button.wrapSemantics(
       disabled: button.disabled,
+      selected: button._semanticSelected,
       label: button.semanticLabel,
-      expanded: button.expanded,
       onTap: tap,
     );
   }

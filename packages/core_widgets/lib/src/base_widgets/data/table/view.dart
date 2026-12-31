@@ -61,7 +61,7 @@ class Table extends StatefulWidget {
   /// 用品牌复选框呈现全选和行选择。沿用传入的受控值、事件、禁用状态与读屏名称。
   final Widget Function(Checkbox checkbox)? checkboxBuilder;
 
-  /// 用品牌按钮呈现展开动作。传入的按钮已带有方向图标、展开状态和点击事件。
+  /// 用品牌按钮呈现展开动作。保留 [Button.child] 中的方向图标和展开语义，以及按钮的名称、禁用状态和事件。
   final Widget Function(Button button)? expandButtonBuilder;
 
   /// 装饰可排序的表头，保留整格的排序、拖拽和键盘交互。

@@ -57,6 +57,46 @@ void main() {
     expect(last.semantics!.properties.onTap, isNull);
   });
 
+  testWidgets('受控选中态同步样式和读屏，点击不自行切换，也不声明展开状态', (tester) async {
+    const base = Color(0xffeeeeee);
+    const active = Color(0xff2861dd);
+    var taps = 0;
+    Widget scene(bool? selected, {bool disabled = false}) => buttons(
+      Center(
+        child: Button(
+          selected: selected,
+          disabled: disabled,
+          style: const .new(
+            bgColor: base,
+            onSelected: .new(bgColor: active),
+          ),
+          onTap: (_) => taps++,
+          child: '加粗',
+        ),
+      ),
+    );
+
+    for (final selected in <bool?>[null, false, true, null]) {
+      await tester.pumpWidget(scene(selected));
+      final button = tester.element<ButtonElement>(buttonSurface);
+      expect(button.selected, selected == true);
+      expect(button.currentStyle.box.bgColor, selected == true ? active : base);
+      final flags = tester.getSemantics(buttonSurface).getSemanticsData().flagsCollection;
+      expect(flags.isSelected.toBoolOrNull(), selected);
+      expect(flags.isExpanded.toBoolOrNull(), isNull);
+      await tester.tap(buttonSurface);
+      await tester.pumpAndSettle();
+      expect(button.selected, selected == true);
+    }
+    expect(taps, 4);
+
+    await tester.pumpWidget(scene(true, disabled: true));
+    final props = tester.renderObject<RenderDiv>(buttonSurface).semantics!.properties;
+    expect(props.selected, isTrue);
+    expect(props.enabled, isFalse);
+    expect(props.onTap, isNull);
+  });
+
   testWidgets('常量按钮原地响应预设的新增、更新和移除，预设不混入内置外观', (tester) async {
     const button = Button(child: SizedBox(width: 24, height: 12));
     Widget scene(ButtonThemeData? data) => buttons(

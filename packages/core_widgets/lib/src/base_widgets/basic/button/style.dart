@@ -23,7 +23,6 @@ const _defaultStyle = Style(
 extension _ButtonStyle on ButtonElement {
   /// 预设只在未指定实例样式时读取，按钮自身的变量仍可传给后代。
   Style? get _preset {
-    if (!widget.inheritTheme) return null;
     final theme = StyleContext(this).getVar<ButtonThemeData>(Tokens.button);
     if (theme == null) return null;
     return .new(

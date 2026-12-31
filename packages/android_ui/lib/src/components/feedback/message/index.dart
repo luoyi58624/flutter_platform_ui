@@ -99,7 +99,6 @@ class const AndroidMessage({
           if (showClose)
             // 消息关闭键的波纹留在面板内，不沿用普通图标按钮向外扩散的 32 半径。
             Button(
-              inheritTheme: false,
               semanticLabel: closeLabel,
               disabled: onClose == null,
               style: .new(

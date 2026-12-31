@@ -60,12 +60,12 @@ extension on _TableViewState {
   }) {
     final button = Button(
       disabled: disabled,
-      expanded: expanded,
       semanticLabel: label,
       style: style,
       event: disabled ? null : _tableCellEvent(onPressed),
       child: Div(
         style: style._expandIconStyle(context, expanded),
+        semantics: .new(expanded: expanded),
         child: widget.icons?.expand ?? PlatformIcons.current.tableExpand,
       ),
     );

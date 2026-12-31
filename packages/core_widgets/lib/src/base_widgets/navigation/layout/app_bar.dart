@@ -108,7 +108,6 @@ class const AppBar({
   /// 未定制返回按钮时只提供图标和点击区域，不依赖上层组件库。
   static Widget _backButton(BuildContext context, {required bool close, required EventHandler<TapEventDetails> onTap}) {
     return Button(
-      inheritTheme: false,
       style: _appBarBackStyle,
       onTap: onTap,
       child: close

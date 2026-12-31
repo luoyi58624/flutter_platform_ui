@@ -20,9 +20,6 @@ class const AndroidIconButton({
   /// 完整交互配置，优先级与基础 [Button] 一致。
   final Event? event,
 
-  /// 用作折叠开关时，将展开状态传给按钮的读屏节点。
-  final bool? expanded,
-
   /// 悬停、长按和读屏共用的操作提示。省略或传入空字符串时不创建 [AndroidTooltip]。
   final String? tooltip,
 
@@ -80,14 +77,12 @@ class const AndroidIconButton({
     final size = local?.iconSize ?? 24.0;
     final button =
         Button(
-          inheritTheme: false,
           // 加载态只降低圆环自身的透明度，避免根节点再叠一次普通禁用态的 .38。
           style: loading
               ? surface.copyWith(onDisabled: surface.onDisabled!.copyWith(opacity: local?.opacity ?? 1))
               : surface,
           disabled: disabled || loading,
           event: event,
-          expanded: expanded,
           onTap: onTap,
           semanticLabel: semanticLabel,
           child: Builder(builder: (context) => m3 ? _m3Face(context, ink) : _buildFace(context, ink)),

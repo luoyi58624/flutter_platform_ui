@@ -45,7 +45,6 @@ class _Calendar extends Calendar {
           children: [
             Expanded(
               child: Button(
-                inheritTheme: false,
                 style: .new(
                   height: 48,
                   alignment: .centerStart,
@@ -54,7 +53,6 @@ class _Calendar extends Calendar {
                   borderRadius: .circular(4),
                   onFocusVisible: .new(bgColor: ink.withValues(alpha: .10)),
                 ),
-                expanded: years,
                 onTap: (_) => toggleYears(),
                 child: Row(
                   mainAxisSize: .min,
@@ -62,7 +60,11 @@ class _Calendar extends Calendar {
                     Flexible(
                       child: FittedBox(
                         fit: .scaleDown,
-                        child: Text(month, style: const .new(fontSize: 14, fontWeight: .w500, maxLines: 1)),
+                        child: Text(
+                          month,
+                          semantics: .new(expanded: years),
+                          style: const .new(fontSize: 14, fontWeight: .w500, maxLines: 1),
+                        ),
                       ),
                     ),
                     Icon(years ? material.Icons.arrow_drop_up : material.Icons.arrow_drop_down, color: secondary),

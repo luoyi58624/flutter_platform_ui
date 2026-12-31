@@ -235,8 +235,12 @@ void main() {
     );
     key.currentState!.open();
     await tester.pumpAndSettle();
+    final header = find.ancestor(of: CalendarProbe.text('2024-02'), matching: find.byType(Button));
+    expect(tester.getSemantics(header).getSemanticsData().flagsCollection.isExpanded.toBoolOrNull(), isFalse);
     await tester.tap(CalendarProbe.text('2024-02'));
     await tester.pumpAndSettle();
+    expect(tester.getSemantics(header).getSemanticsData().flagsCollection.isExpanded.toBoolOrNull(), isTrue);
+    expect(tester.widget<Button>(header).selected, isFalse);
     final focus = Focus.of(tester.element(CalendarProbe.text('2024')));
     focus.requestFocus();
     await tester.pumpAndSettle();

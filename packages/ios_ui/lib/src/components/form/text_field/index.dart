@@ -255,7 +255,6 @@ class _FieldState extends InputState with GlassSurface {
     child: Div(
       event: Event(onTapDown: (event) => event.stopPropagation(), onTap: (event) => event.stopPropagation()),
       child: Button(
-        inheritTheme: false,
         semanticLabel: field.clearButtonLabel,
         style: .new(
           width: width,

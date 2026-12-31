@@ -59,7 +59,6 @@ class const AndroidTable({
       expandButtonBuilder: (button) => AndroidIconButton(
         icon: button.child!,
         disabled: button.disabled,
-        expanded: button.expanded,
         semanticLabel: button.semanticLabel,
         event: button.event,
         style: style.expand,

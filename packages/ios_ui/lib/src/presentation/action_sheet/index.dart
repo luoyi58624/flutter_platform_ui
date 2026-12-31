@@ -215,7 +215,6 @@ class _SheetState<T extends Object> extends State<CupertinoActionSheet<T>> {
             TouchAction(
               enabled: !action.disabled,
               child: Button(
-                inheritTheme: false,
                 block: true,
                 disabled: action.disabled,
                 semanticLabel: action.semanticLabel,
@@ -237,7 +236,6 @@ class _SheetState<T extends Object> extends State<CupertinoActionSheet<T>> {
       style: group,
       child: TouchAction(
         child: Button(
-          inheritTheme: false,
           block: true,
           style: option.copyWith(fontWeight: FontWeight.w600),
           onTap: (_) => onCancel(),

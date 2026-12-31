@@ -78,14 +78,16 @@ class const TicketPopup({
         child: 'Coach 2 - Close',
       ),
       child: Button(
-        expanded: open.value,
         style: const .new(
           padding: .all(10),
           bgColor: .new(0xff087565),
           color: .new(0xffffffff),
         ),
         onTap: (_) => popupKey.currentState!.toggle(),
-        child: open.value ? 'Close' : 'Details',
+        child: Div(
+          semantics: .new(expanded: open.value),
+          child: open.value ? 'Close' : 'Details',
+        ),
       ),
     );
   }

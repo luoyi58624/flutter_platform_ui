@@ -81,12 +81,19 @@ class _Action extends StatelessWidget {
         : open == true
         ? const Color(0xff44484e)
         : null;
+    final glyph = icon.draw(
+      18,
+      open == true
+          ? const .new(0xffffffff)
+          : icon == .play && open == null
+          ? const .new(0xff61b879)
+          : _Ui.icon,
+    );
     return Tooltip(
       message: label,
       placement: placement,
       style: const .new(bgColor: _Ui.hover, color: _Ui.text, fontSize: 12),
       child: Button(
-        expanded: open,
         semanticLabel: label,
         onTap: (_) => onTap(),
         style: .new(
@@ -99,14 +106,12 @@ class _Action extends StatelessWidget {
           onHover: .new(bgColor: active ? _Ui.blue : _Ui.hover),
           onFocusVisible: const .new(border: .all(borderColor: _Ui.link)),
         ),
-        child: icon.draw(
-          18,
-          open == true
-              ? const .new(0xffffffff)
-              : icon == .play && open == null
-              ? const .new(0xff61b879)
-              : _Ui.icon,
-        ),
+        child: open == null
+            ? glyph
+            : Div(
+                semantics: .new(expanded: open),
+                child: glyph,
+              ),
       ),
     );
   }

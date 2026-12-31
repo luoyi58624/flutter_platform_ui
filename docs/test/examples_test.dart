@@ -482,8 +482,12 @@ void main() {
   ) async {
     await show(tester, 'baseTableNotes');
     final table = tester.widget<Table>(find.byType(Table)).controller;
+    final firstArrow = find
+        .descendant(of: find.byType(Table), matching: find.byType(Button))
+        .first;
     await tap(tester, 'ID');
-    await tap(tester, '›');
+    await tester.tap(firstArrow);
+    await tester.pumpAndSettle();
     final editor = tester.state<EditableState>(find.byType(Editable));
     expect(editor.text, 'Side door');
     editor.selectAll();
@@ -495,7 +499,8 @@ void main() {
     expect(table.data.first['note'], 'Ring twice');
     expect(table.data.last['note'], note);
     expect(label(note), findsOneWidget);
-    await tap(tester, '›');
+    await tester.tap(firstArrow);
+    await tester.pumpAndSettle();
     expect(tester.state<EditableState>(find.byType(Editable)).text, note);
   });
 

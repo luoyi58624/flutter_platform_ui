@@ -1,5 +1,7 @@
 ## 未发布
 
+- **破坏性变更**：移除 `Button.inheritTheme`、`Button.expanded` 和 `Button.wrapSemantics` 的 `expanded` 参数。显式 `style` 已跳过按钮预设。展开状态由内容通过 `semantics: .new(expanded: open)` 声明，不再触发选中样式。
+- `Button` 支持受控的 `selected`，同步驱动 `style.onSelected` 和读屏选中状态。普通按钮省略即可。
 - `Button`、卡片、表单、列表、导航和浮层补齐简易默认外观。显式 `style` 整份替换对应位置的预设和默认样式；只需要按钮布局和交互时传 `style: const .new()`。
 - `Radio`、`Checkbox` 支持用 `label` 显示可点击的文字。单选框、复选框、标签、开关和滑块提供简单默认外观，自定义 `builder` 仍完全接管绘制。
 - 表格选择、半选、展开和排序标记以及下拉选择的勾选标记改用内置矢量图标，不再受正文字体、字号和基线影响。

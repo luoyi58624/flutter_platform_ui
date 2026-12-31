@@ -13,7 +13,6 @@ const _DialogSkin _ios18 = (
 extension on CupertinoDialogAction {
   /// 整行按钮以文字颜色和字重区分操作。
   Widget _classicButton(StyleContext vars, Color danger, bool enabled, void Function(TapEventDetails) press) => Button(
-    inheritTheme: false,
     disabled: !enabled,
     autofocus: autofocus,
     semanticLabel: semanticLabel,

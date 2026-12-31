@@ -240,7 +240,6 @@ class TagState extends State<Tag> with ModelValueMixin<Tag, Object>, FormModelVa
   }) {
     final button = Button(
       key: _closeKey,
-      inheritTheme: false,
       disabled: closeDisabled,
       style: style ?? const .new(),
       semanticLabel: semanticLabel,

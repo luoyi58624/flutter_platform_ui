@@ -55,24 +55,21 @@ class const DisclosureButton({
   @override
   Widget build(BuildContext context) => Button(
     block: true,
-    expanded: expanded,
-    semanticLabel: label,
-    event: .new(onTap: (_) => onPressed()),
+    onTap: (_) => onPressed(),
     style: .new(
       padding: const .all(12),
-      bgColor: const .new(0xffedf1ff),
-      color: const .new(0xff30407b),
+      bgColor: expanded ? const .new(0xff3c4794) : const .new(0xffedf1ff),
+      color: expanded ? const .new(0xffffffff) : const .new(0xff30407b),
       borderRadius: .circular(10),
-      onSelected: const .new(
-        bgColor: .new(0xff3c4794),
-        color: .new(0xffffffff),
-      ),
     ),
     child: Row(
       mainAxisAlignment: .spaceBetween,
       children: [
-        Div(child: label),
-        Div(child: expanded ? '-' : '+'),
+        Div(
+          semantics: .new(expanded: expanded),
+          child: label,
+        ),
+        ExcludeSemantics(child: Div(child: expanded ? '-' : '+')),
       ],
     ),
   );
