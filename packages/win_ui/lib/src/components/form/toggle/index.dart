@@ -34,20 +34,11 @@ class WinCheckboxState<T> extends CheckboxState<T> {
 
 /// Windows 单选框使用紧凑或 Fluent 的圆点，分组管理互斥关系。
 class WinRadioState<T> extends RadioState<T> {
-  late _Face _face;
+  @override
+  Style get style => super.style.merge(_Face(context, null).root);
 
   @override
-  Style buildDefaultStyle() {
-    _face = _Face(context, widget.label);
-    return super.buildDefaultStyle().merge(_face.root);
-  }
-
-  @override
-  Widget buildContent(BuildContext context) {
-    final marker = widget.builder?.call(context);
-    if (marker != null) return _face._content(marker);
-    return _face.option(context, checked: checked, radio: true);
-  }
+  Widget buildRadio(BuildContext context) => _Face(context, null).option(context, checked: checked, radio: true);
 }
 
 /// Windows 开关保留轨道动画缓存，不在平台层再建一个布尔模型。

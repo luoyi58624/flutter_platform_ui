@@ -3,7 +3,7 @@ part of 'index.dart';
 extension<T> on AndroidRadioState<T> {
   /// 外环直径 20，圆点直径 10，不依赖图标字体的留白。
   Widget _m3Ring(StyleContext vars, bool checked) {
-    final ink = disabled
+    final ink = widget.disabled
         ? vars.textColor.withValues(alpha: .38)
         : checked
         ? vars.primary

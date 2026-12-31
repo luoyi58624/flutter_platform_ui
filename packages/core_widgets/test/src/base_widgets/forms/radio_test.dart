@@ -23,13 +23,18 @@ void main() {
     final props = tester.renderObject<RenderDiv>(radio);
     expect(tester.getCenter(mark).dx, greaterThan(tester.getCenter(label).dx));
     final initial = tester.widget<Div>(mark).style!.border;
+    final dot = find.descendant(of: mark, matching: find.byType(Div));
+    expect(dot, findsNothing);
     await tester.tap(label);
     await tester.pump();
     expect(props.semantics!.properties.toggled, isTrue);
     expect(tester.widget<Div>(mark).style!.border, isNot(initial));
+    expect(tester.getCenter(dot), tester.getCenter(mark));
+    expect(tester.getSize(dot).width, lessThan(tester.getSize(mark).width));
     await tester.tapAt(tester.getCenter(mark));
     await tester.pump();
     expect(props.semantics!.properties.toggled, isFalse);
+    expect(dot, findsNothing);
     await tester.pumpWidget(
       const Directionality(
         textDirection: .ltr,

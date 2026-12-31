@@ -23,15 +23,10 @@ class IosCheckboxState<T> extends CheckboxState<T> {
 /// iOS 单选标记，与其他平台使用相同的分组焦点和键盘遍历。
 class IosRadioState<T> extends RadioState<T> {
   @override
-  Style buildDefaultStyle() => super.buildDefaultStyle().merge(_ChoiceBody.styleOf(context));
+  Style get style => super.style.merge(_ChoiceBody.styleOf(context));
 
   @override
-  Widget buildContent(BuildContext context) => _ChoiceBody(
-    checked: checked,
-    radio: true,
-    label: widget.label,
-    marker: widget.builder?.call(context),
-  );
+  Widget buildRadio(BuildContext context) => _ChoiceBody(checked: checked, radio: true);
 }
 
 /// 外层 Div 承担焦点、键盘与单次点击，动画只更新标记，不复制语义动作。
