@@ -40,6 +40,7 @@ class HomePage extends StatelessWidget {
                   value: wide ? AppShortcuts.openTestKey.label : null,
                   onTap: onOpenTestPage,
                 ),
+                tile('组件示例', '/components', 'Button · IconButton · ButtonGroup'),
                 tile('大肥鱼 UI', '/dafeiyu-ui', 'Div · 基础组件'),
                 tile('鹈鹕骑车', '/pelican-bike', 'Div · SVG · 动画'),
                 tile('Div 粒子压测', '/div-particles', '共享运动 · 三种绘制'),

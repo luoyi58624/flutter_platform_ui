@@ -12,10 +12,16 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  android_ui:
+    path: ../packages/android_ui
   benchmarks:
     path: ../packages/benchmarks
   core_widgets:
     path: ../packages/core_widgets
+  ios_ui:
+    path: ../packages/ios_ui
+  win_ui:
+    path: ../packages/win_ui
 
 dev_dependencies:
   flutter_test:
@@ -23,6 +29,7 @@ dev_dependencies:
   flutter_lints: ^6.0.0
 
 flutter:
+  uses-material-design: true
   assets:
     - assets/slow_train.txt
     - assets/context_menu/

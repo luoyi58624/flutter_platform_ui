@@ -8,6 +8,7 @@ import 'src/commons/shortcuts/index.dart';
 import 'src/examples/ide/index.dart';
 import 'src/pages/button.dart';
 import 'src/pages/checkbox.dart';
+import 'src/pages/components.dart';
 import 'src/pages/context_menu.dart';
 import 'src/pages/dafeiyu_ui.dart';
 import 'src/pages/div_particles.dart';
@@ -73,6 +74,7 @@ class _MainAppState extends State<MainApp> {
           AppShortcuts.testRoute: (_) => const ShortcutTestPage(),
           '/button': (_) => const ButtonPage(),
           '/checkbox': (_) => const CheckboxPage(),
+          '/components': (_) => const ComponentsPage(),
           '/context-menu': (_) => ContextMenuPage(shortcuts: _shortcuts),
           '/dafeiyu-ui': (_) => const DafeiyuUiPage(),
           '/div-particles': (_) => const DivParticlesPage(),
