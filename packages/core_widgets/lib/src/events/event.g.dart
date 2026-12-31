@@ -22,8 +22,6 @@ mixin _$EventConfig implements ElMergeModel<EventConfig> {
         $ElGenUtil.valueEquals($self.longPressDevices, other.longPressDevices) &&
         $self.longPressCancelDistance == other.longPressCancelDistance &&
         $self.tapCancelDistance == other.tapCancelDistance &&
-        $self.delayTouchDown == other.delayTouchDown &&
-        $self.delayTouchUp == other.delayTouchUp &&
         $self.keyboardActivation == other.keyboardActivation &&
         $self.keyRepeatInterval == other.keyRepeatInterval &&
         $self.dragStartDistance == other.dragStartDistance &&
@@ -41,8 +39,6 @@ mixin _$EventConfig implements ElMergeModel<EventConfig> {
       $ElGenUtil.valueHash($self.longPressDevices),
       $self.longPressCancelDistance.hashCode,
       $self.tapCancelDistance.hashCode,
-      $self.delayTouchDown.hashCode,
-      $self.delayTouchUp.hashCode,
       $self.keyboardActivation.hashCode,
       $self.keyRepeatInterval.hashCode,
       $self.dragStartDistance.hashCode,
@@ -57,8 +53,6 @@ mixin _$EventConfig implements ElMergeModel<EventConfig> {
     Object? longPressDevices = $absent,
     Object? longPressCancelDistance = $absent,
     Object? tapCancelDistance = $absent,
-    Object? delayTouchDown = $absent,
-    Object? delayTouchUp = $absent,
     Object? keyboardActivation = $absent,
     Object? keyRepeatInterval = $absent,
     Object? dragStartDistance = $absent,
@@ -82,8 +76,6 @@ mixin _$EventConfig implements ElMergeModel<EventConfig> {
       tapCancelDistance: identical(tapCancelDistance, $absent)
           ? $self.tapCancelDistance
           : (tapCancelDistance as num?)?.toDouble(),
-      delayTouchDown: identical(delayTouchDown, $absent) ? $self.delayTouchDown : delayTouchDown as Duration?,
-      delayTouchUp: identical(delayTouchUp, $absent) ? $self.delayTouchUp : delayTouchUp as Duration?,
       keyboardActivation: identical(keyboardActivation, $absent)
           ? $self.keyboardActivation
           : keyboardActivation as KeyboardActivation?,
@@ -109,8 +101,6 @@ mixin _$EventConfig implements ElMergeModel<EventConfig> {
       longPressDevices: other.longPressDevices ?? $self.longPressDevices,
       longPressCancelDistance: other.longPressCancelDistance ?? $self.longPressCancelDistance,
       tapCancelDistance: other.tapCancelDistance ?? $self.tapCancelDistance,
-      delayTouchDown: other.delayTouchDown ?? $self.delayTouchDown,
-      delayTouchUp: other.delayTouchUp ?? $self.delayTouchUp,
       keyboardActivation: other.keyboardActivation ?? $self.keyboardActivation,
       keyRepeatInterval: other.keyRepeatInterval ?? $self.keyRepeatInterval,
       dragStartDistance: other.dragStartDistance ?? $self.dragStartDistance,

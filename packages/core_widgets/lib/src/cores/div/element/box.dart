@@ -47,7 +47,7 @@ final class _DivBox extends RenderDiv implements EventHost, EventFocusHost, Even
 
   @override
   bool hitTest(BoxHitTestResult result, {required Offset position}) {
-    if (DragPointerLock.isActive) {
+    if (DragPointerLock.blocks(this)) {
       result.add(HitTestEntry(dragPointerLockBarrier));
       return true;
     }

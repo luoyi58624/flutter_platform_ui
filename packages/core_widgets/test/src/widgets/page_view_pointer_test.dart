@@ -34,7 +34,7 @@ Future<void> _pump(WidgetTester tester, PageDriver? pages, {ScrollDriver? inner,
     );
 
 void main() {
-  testWidgets('拖动和释放惯性期间页面都不忽略指针', (tester) async {
+  testWidgets('拖动后进入分页吸附，即使速度已低也不提前命中下一页', (tester) async {
     final pages = PageDriver();
     addTearDown(pages.dispose);
     await _pump(tester, pages);
@@ -49,8 +49,14 @@ void main() {
     await tester.pump(Duration(milliseconds: 16));
     expect(pages.position.motion, ScrollMotion.fling);
     expect(find.byType(Scrollable), findsNothing);
+    await tester.pump(const .new(milliseconds: 260));
+    final next = find.byWidgetPredicate((w) => w is Text && w.data == '第二页');
+    expect(pages.position.velocity.abs(), inExclusiveRange(0, 240));
+    expect(next, findsOneWidget);
+    expect(next.hitTestable(), findsNothing);
     await tester.pumpAndSettle();
     expect(pages.page, 1);
+    expect(next.hitTestable(), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

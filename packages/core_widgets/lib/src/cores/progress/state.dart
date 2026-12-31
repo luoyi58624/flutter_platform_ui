@@ -146,8 +146,8 @@ class _ProgressState extends State<Progress> with SingleTickerProviderStateMixin
                   children: [
                     Expanded(child: visual),
                     SizedBox(width: gap),
-                    flutter.ConstrainedBox(
-                      constraints: BoxConstraints(maxWidth: box.maxWidth - gap - reserve),
+                    Div(
+                      style: .new(maxWidth: box.maxWidth - gap - reserve),
                       child: content,
                     ),
                   ],
@@ -156,7 +156,14 @@ class _ProgressState extends State<Progress> with SingleTickerProviderStateMixin
             ),
     );
     return circle
-        ? flutter.Align(widthFactor: 1, heightFactor: 1, alignment: AlignmentDirectional.centerStart, child: result)
+        ? Div(
+            style: .new(
+              widthFactor: 1,
+              heightFactor: 1,
+              alignment: AlignmentDirectional.centerStart.resolve(Directionality.maybeOf(context) ?? .ltr),
+            ),
+            child: result,
+          )
         : result;
   }
 }

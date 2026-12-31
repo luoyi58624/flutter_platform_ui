@@ -112,23 +112,23 @@ void main() {
     expect((child.parentData! as StackParentData).offset, const Offset(50, 12));
   });
 
-  testWidgets('relative overflow visible 可命中，hardEdge 精确封口', (tester) async {
-    Future<List<String>> tap(Clip clipBehavior) async {
+  testWidgets('relative 偏移不扩大 Stack 的命中范围，只有相交部分可点', (tester) async {
+    for (final clip in [Clip.none, Clip.hardEdge]) {
       final log = <String>[];
       await tester.pumpWidget(
         _app(
           Stack(
-            clipBehavior: clipBehavior,
-            children: [Positioned.relative(offset: const Offset(30, 0), child: _target('relative', log))],
+            clipBehavior: clip,
+            children: [Positioned.relative(offset: const .new(30, 0), child: _target('relative', log))],
           ),
         ),
       );
-      await tester.tapAt(const Offset(50, 10));
-      return log;
+      // Stack 占 [0, 40)，子项偏移后占 [30, 70)。
+      await tester.tapAt(const .new(50, 10));
+      expect(log, isEmpty, reason: '$clip');
+      await tester.tapAt(const .new(35, 10));
+      expect(log, ['relative'], reason: '$clip');
     }
-
-    expect(await tap(Clip.none), ['relative']);
-    expect(await tap(Clip.hardEdge), isEmpty);
   });
 
   testWidgets('relative 与 absolute 的动态 zIndex 都不触发 child layout', (tester) async {

@@ -4,46 +4,13 @@ part of 'render.dart';
 @internal
 extension DivHitGeometry on RenderDiv {
   bool _hitTestLocal(BoxHitTestResult result, Offset transformed) {
-    final inside = _containsForHitTest(transformed);
-    if (inside) {
-      // 裁剪判断先于子命中；clipper 优先于圆角。
-      final clipper = _committedResolved.box.clipPath;
-      if (clipper != null) {
-        if (!clipper.getClip(_paintBoxSize).contains(transformed - _boxOrigin)) return false;
-      } else if (!_containsClipRRectForHitTest(transformed)) {
-        return false;
-      }
-    } else if (!hitBoundsContains(transformed)) {
-      return false;
-    }
-    final hitTarget = _hitTestChildrenGated(result, transformed) || (inside && hitTestSelf(transformed));
-    if (hitTarget || inside && !_pointerEventsNone && hitBehavior == HitTestBehavior.translucent) {
+    // 子项可以画出盒子，但不能扩大父盒的可交互范围。
+    if (!_containsForHitTest(transformed) || !_containsClip(transformed)) return false;
+    final hitTarget = hitTestChildren(result, position: transformed) || hitTestSelf(transformed);
+    if (hitTarget || hitBehavior == .translucent) {
       recordHit(result, transformed);
     }
     return hitTarget;
-  }
-
-  /// 本节点解析后的 `pointer-events` 是否为 [PointerEvents.none]。
-  ///
-  /// 继承值经 cascade 落进 committed（未声明跟随最近 Div 祖先），hitTest 期
-  /// 实时读取——无需任何 damage 通道，变化帧结束后 MouseTracker 重命中即生效。
-  bool get _pointerEventsNone => _committedResolved.inheritedBox.pointerEvents == PointerEvents.none;
-
-  /// 子树命中入口（`pointer-events` 闸门）。
-  bool _hitTestChildrenGated(BoxHitTestResult result, Offset position) {
-    if (!_pointerEventsNone) return hitTestChildren(result, position: position);
-    final probe = BoxHitTestResult();
-    if (!hitTestChildren(probe, position: position)) return false;
-    var reEnabled = false;
-    for (final entry in probe.path) {
-      final target = entry.target;
-      if (target is RenderDiv && !target._pointerEventsNone) {
-        reEnabled = true;
-        break;
-      }
-    }
-    if (!reEnabled) return false;
-    return hitTestChildren(result, position: position);
   }
 
   // 命中与抬手共用绘制边界。原点未偏移时直接检查尺寸，不为每次查询创建 Rect。
@@ -52,18 +19,18 @@ extension DivHitGeometry on RenderDiv {
 
   bool _containsForHitTest(Offset position) {
     if (_containsBox(position)) return true;
-    // hover 入口区特判**与溢出命中边界协议并存，不可被其替代**：hover 位移
-    // （onHover transform）后指针可能落在腾空的原盒区——那里已无视觉内容，
-    // 协议按"画得出才点得到"不会覆盖；不保留原盒命中会形成
-    // enter → 位移 → exit → 回位 → enter 的抖动环。
+    // 仅在帧后复核悬停时保留位移前的入口，避免 enter → 位移 → exit → 回位的循环。
     final bounds = hoverEntryBounds;
     return bounds != null &&
         SchedulerBinding.instance.schedulerPhase == SchedulerPhase.postFrameCallbacks &&
         bounds.contains(position);
   }
 
-  bool _containsClipRRectForHitTest(Offset position) {
+  // 命中和抬手复核遵循同一裁剪规则，自定义路径优先于圆角。
+  bool _containsClip(Offset position) {
     final box = _committedResolved.box;
+    final clipper = box.clipPath;
+    if (clipper != null) return clipper.getClip(_paintBoxSize).contains(position - _boxOrigin);
     final clip = box.clipBehavior;
     if (clip == null || clip == Clip.none) return true;
     final outer = _boxRect;
@@ -123,10 +90,5 @@ extension DivHitGeometry on RenderDiv {
     return _tapBoundsContainsLocal(MatrixUtils.transformPoint(inverted, local));
   }
 
-  bool _tapBoundsContainsLocal(Offset local) {
-    if (!_containsBox(local)) return false;
-    final clipper = _committedResolved.box.clipPath;
-    if (clipper != null) return clipper.getClip(_paintBoxSize).contains(local - _boxOrigin);
-    return _containsClipRRectForHitTest(local);
-  }
+  bool _tapBoundsContainsLocal(Offset local) => _containsBox(local) && _containsClip(local);
 }

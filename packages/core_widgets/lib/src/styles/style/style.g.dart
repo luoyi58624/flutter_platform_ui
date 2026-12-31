@@ -27,14 +27,12 @@ mixin _$Style implements ElMergeModel<Style> {
         $ElGenUtil.valueEquals($self.fontFamilyFallback, other.fontFamilyFallback) &&
         $self.lineHeight == other.lineHeight &&
         $self.letterSpacing == other.letterSpacing &&
-        $self.wordSpacing == other.wordSpacing &&
         $ElGenUtil.valueEquals($self.fontFeatureSettings, other.fontFeatureSettings) &&
         $self.textAlign == other.textAlign &&
         $ElGenUtil.valueEquals($self.textShadow, other.textShadow) &&
         $self.textDecorationLine == other.textDecorationLine &&
         $self.textDecorationColor == other.textDecorationColor &&
         $self.textDecorationStyle == other.textDecorationStyle &&
-        $self.textDecorationThickness == other.textDecorationThickness &&
         $self.textBackgroundColor == other.textBackgroundColor &&
         $ElGenUtil.valueEquals($self.fontVariationSettings, other.fontVariationSettings) &&
         $self.softWrap == other.softWrap &&
@@ -42,7 +40,6 @@ mixin _$Style implements ElMergeModel<Style> {
         $self.maxLines == other.maxLines &&
         $self.direction == other.direction &&
         $self.cursor == other.cursor &&
-        $self.pointerEvents == other.pointerEvents &&
         $self.iconSize == other.iconSize &&
         $self.iconColor == other.iconColor &&
         $self.userSelect == other.userSelect &&
@@ -107,14 +104,12 @@ mixin _$Style implements ElMergeModel<Style> {
       $ElGenUtil.valueHash($self.fontFamilyFallback),
       $self.lineHeight.hashCode,
       $self.letterSpacing.hashCode,
-      $self.wordSpacing.hashCode,
       $ElGenUtil.valueHash($self.fontFeatureSettings),
       $self.textAlign.hashCode,
       $ElGenUtil.valueHash($self.textShadow),
       $self.textDecorationLine.hashCode,
       $self.textDecorationColor.hashCode,
       $self.textDecorationStyle.hashCode,
-      $self.textDecorationThickness.hashCode,
       $self.textBackgroundColor.hashCode,
       $ElGenUtil.valueHash($self.fontVariationSettings),
       $self.softWrap.hashCode,
@@ -122,7 +117,6 @@ mixin _$Style implements ElMergeModel<Style> {
       $self.maxLines.hashCode,
       $self.direction.hashCode,
       $self.cursor.hashCode,
-      $self.pointerEvents.hashCode,
       $self.iconSize.hashCode,
       $self.iconColor.hashCode,
       $self.userSelect.hashCode,
@@ -184,14 +178,12 @@ mixin _$Style implements ElMergeModel<Style> {
     Object? fontFamilyFallback = $absent,
     Object? lineHeight = $absent,
     Object? letterSpacing = $absent,
-    Object? wordSpacing = $absent,
     Object? fontFeatureSettings = $absent,
     Object? textAlign = $absent,
     Object? textShadow = $absent,
     Object? textDecorationLine = $absent,
     Object? textDecorationColor = $absent,
     Object? textDecorationStyle = $absent,
-    Object? textDecorationThickness = $absent,
     Object? textBackgroundColor = $absent,
     Object? fontVariationSettings = $absent,
     Object? softWrap = $absent,
@@ -199,7 +191,6 @@ mixin _$Style implements ElMergeModel<Style> {
     Object? maxLines = $absent,
     Object? direction = $absent,
     Object? cursor = $absent,
-    Object? pointerEvents = $absent,
     Object? iconSize = $absent,
     Object? iconColor = $absent,
     Object? userSelect = $absent,
@@ -262,7 +253,6 @@ mixin _$Style implements ElMergeModel<Style> {
           : fontFamilyFallback as List<String>?,
       lineHeight: identical(lineHeight, $absent) ? $self.lineHeight : (lineHeight as num?)?.toDouble(),
       letterSpacing: identical(letterSpacing, $absent) ? $self.letterSpacing : (letterSpacing as num?)?.toDouble(),
-      wordSpacing: identical(wordSpacing, $absent) ? $self.wordSpacing : (wordSpacing as num?)?.toDouble(),
       fontFeatureSettings: identical(fontFeatureSettings, $absent)
           ? $self.fontFeatureSettings
           : fontFeatureSettings as List<FontFeature>?,
@@ -277,9 +267,6 @@ mixin _$Style implements ElMergeModel<Style> {
       textDecorationStyle: identical(textDecorationStyle, $absent)
           ? $self.textDecorationStyle
           : textDecorationStyle as TextDecorationStyle?,
-      textDecorationThickness: identical(textDecorationThickness, $absent)
-          ? $self.textDecorationThickness
-          : (textDecorationThickness as num?)?.toDouble(),
       textBackgroundColor: identical(textBackgroundColor, $absent)
           ? $self.textBackgroundColor
           : textBackgroundColor as Color?,
@@ -291,7 +278,6 @@ mixin _$Style implements ElMergeModel<Style> {
       maxLines: identical(maxLines, $absent) ? $self.maxLines : maxLines as int?,
       direction: identical(direction, $absent) ? $self.direction : direction as TextDirection?,
       cursor: identical(cursor, $absent) ? $self.cursor : cursor as MouseCursor?,
-      pointerEvents: identical(pointerEvents, $absent) ? $self.pointerEvents : pointerEvents as PointerEvents?,
       iconSize: identical(iconSize, $absent) ? $self.iconSize : (iconSize as num?)?.toDouble(),
       iconColor: identical(iconColor, $absent) ? $self.iconColor : iconColor as Color?,
       userSelect: identical(userSelect, $absent) ? $self.userSelect : userSelect as UserSelect?,
@@ -384,14 +370,12 @@ mixin _$Style implements ElMergeModel<Style> {
       fontFamilyFallback: other.fontFamilyFallback ?? $self.fontFamilyFallback,
       lineHeight: other.lineHeight ?? $self.lineHeight,
       letterSpacing: other.letterSpacing ?? $self.letterSpacing,
-      wordSpacing: other.wordSpacing ?? $self.wordSpacing,
       fontFeatureSettings: other.fontFeatureSettings ?? $self.fontFeatureSettings,
       textAlign: other.textAlign ?? $self.textAlign,
       textShadow: other.textShadow ?? $self.textShadow,
       textDecorationLine: other.textDecorationLine ?? $self.textDecorationLine,
       textDecorationColor: other.textDecorationColor ?? $self.textDecorationColor,
       textDecorationStyle: other.textDecorationStyle ?? $self.textDecorationStyle,
-      textDecorationThickness: other.textDecorationThickness ?? $self.textDecorationThickness,
       textBackgroundColor: other.textBackgroundColor ?? $self.textBackgroundColor,
       fontVariationSettings: other.fontVariationSettings ?? $self.fontVariationSettings,
       softWrap: other.softWrap ?? $self.softWrap,
@@ -399,7 +383,6 @@ mixin _$Style implements ElMergeModel<Style> {
       maxLines: other.maxLines ?? $self.maxLines,
       direction: other.direction ?? $self.direction,
       cursor: other.cursor ?? $self.cursor,
-      pointerEvents: other.pointerEvents ?? $self.pointerEvents,
       iconSize: other.iconSize ?? $self.iconSize,
       iconColor: other.iconColor ?? $self.iconColor,
       userSelect: other.userSelect ?? $self.userSelect,

@@ -10,6 +10,8 @@ extension _DragEvents on EventEngin {
         ? (moved.dx < 0 ? AxisDirection.left : AxisDirection.right)
         : (moved.dy < 0 ? AxisDirection.up : AxisDirection.down);
     _drag = drag;
+    // 自由拖动、轴向拖动及只监听 Update 的控件均经过这里。候选按下不锁。
+    if (input.kind == .mouse) route.lockMouseDrag(this);
     final handler = switch (drag.axis) {
       null => _event?.onDragStart,
       .horizontal => _event?.onHorizontalDragStart,
@@ -56,7 +58,7 @@ extension _DragEvents on EventEngin {
     if (drag == null) return false;
     _drag = null;
     drag.route._drags!._remove(this);
-    DragPointerLock.release(_render);
+    DragPointerLock.release(_render, route: drag.route);
     if (!notify) return false;
     if (velocity == null) {
       _invoke(switch (drag.axis) {
@@ -340,7 +342,7 @@ final class _RouteDrags {
       // 不能因抬手时总位移转向而补发另一轴；自由拖拽仍使用完整位移。
       final axis = lockedAxis ?? _Drag.intent(offset);
       if (!host._shape.acceptsDrag(axis) || offset.distance <= (host._tapCancelDistance ?? 10) / 2) continue;
-      if (!flung) route._taps?.cancelAll();
+      if (!flung) route._cancelTaps();
       flung = true;
       if (_slots[host] != drag) continue;
       if (!host._shape.pan) drag.axis = lockedAxis ??= axis;

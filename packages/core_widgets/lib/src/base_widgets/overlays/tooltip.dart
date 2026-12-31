@@ -3,7 +3,6 @@ import 'package:core_widgets/extensions.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
-import 'package:flutter/widgets.dart' as flutter show Animation, Semantics;
 
 import 'popup_bubble.dart' show PopupBubble;
 
@@ -41,6 +40,10 @@ class const Tooltip({
   /// 触发提示的目标。
   required final Widget child,
 }) extends StatelessWidget {
+  /// 只展示、不拦截下层点击的淡入淡出提示，适用于树节点的省略文字预览。
+  /// 配合空的 [triggers] 由外部控制；可滚动或交互的气泡应使用默认过渡。
+  static const PopupTransition previewTransition = _TooltipTransition(preview: true);
+
   @override
   Widget build(BuildContext context) => Popup(
     key: popupKey,
@@ -60,7 +63,12 @@ class const Tooltip({
     transition: transition,
     popupBuilder: popupBuilder ?? _buildBubble,
     builder: _message,
-    child: message is String ? flutter.Semantics(tooltip: message as String, child: child) : child,
+    child: message is String
+        ? Div(
+            semantics: .new(properties: .new(tooltip: message as String)),
+            child: child,
+          )
+        : child,
   );
 
   Style _panelStyle(BuildContext context) =>
@@ -136,9 +144,13 @@ class const Tooltip({
 }
 
 class _TooltipTransition extends PopupTransition {
-  const _TooltipTransition();
+  const _TooltipTransition({this.preview = false});
+
+  final bool preview;
 
   @override
-  Widget build(BuildContext context, flutter.Animation<double> animation, Widget child) =>
-      FadeTransition(opacity: animation, child: child);
+  Widget build(BuildContext context, animation, Widget child) {
+    final bubble = FadeTransition(opacity: animation, child: child);
+    return preview ? IgnorePointer(child: bubble) : bubble;
+  }
 }

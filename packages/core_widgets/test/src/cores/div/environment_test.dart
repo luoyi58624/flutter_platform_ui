@@ -9,6 +9,8 @@ import 'package:flutter/foundation.dart' show DiagnosticPropertiesBuilder;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/layout.dart';
+import 'breakpoint.dart' as breakpoint;
+import 'theme_mode.dart' as theme_mode;
 
 const _light = Color(0xFFFFFFFF);
 const _dark = Color(0xFF000000);
@@ -47,6 +49,9 @@ Set<InheritedElement> _dependenciesOf(WidgetTester tester, Key key) {
 }
 
 void main() {
+  group('breakpoint', breakpoint.main);
+  group('theme_mode', theme_mode.main);
+
   testWidgets('只有声明 dark 或响应式变体的视图订阅对应作用域', (tester) async {
     const plainKey = ValueKey('plain');
     const darkKey = ValueKey('dark');

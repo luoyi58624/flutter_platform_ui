@@ -11,7 +11,7 @@ import 'inherited_vars.dart';
 /// 合并样式声明或动画采样值。继承字段默认借用父级，局部字段从空值开始。
 class ResolvedStyleBuilder {
   /// 和 [ResolvedStyleBuilder.fromParent] 的继承入口保持一致。
-  /// 只接受四组默认引用，不把“等值但属于其他树”的对象写进声明缓存。
+  /// 只接受默认引用，避免直接求值时丢掉等值但独立的继承对象。
   static bool inheritsDefaults(ResolvedStyle? parent) =>
       parent == null ||
       (identical(parent.textStyle, ResolvedStyle.initialTextStyle) &&
@@ -19,12 +19,12 @@ class ResolvedStyleBuilder {
           identical(parent.inheritedBox, InheritedBox.initial) &&
           identical(parent.vars, InheritedVars.empty));
 
-  /// [localBox] 只来自当前节点自己的静态声明，不从父快照复制。
-  ResolvedStyleBuilder.fromParent(ResolvedStyle? parent, {this.local, ResolvedBox? localBox})
+  /// 只继承父级的文字、对齐、继承盒和变量，本地盒从初值开始。
+  ResolvedStyleBuilder.fromParent(ResolvedStyle? parent, {this.local})
     : _textStyle = parent?.textStyle ?? ResolvedStyle.initialTextStyle,
       textAlign = parent?.textAlign,
       _inheritedBox = parent?.inheritedBox ?? InheritedBox.initial,
-      _baseBox = localBox ?? ResolvedBox.initial,
+      _baseBox = ResolvedBox.initial,
       _vars = parent == null ? .empty : .of(parent.vars);
 
   /// 创建空白根。
@@ -109,13 +109,11 @@ class TextStyleBuffer {
       fontFamilyFallback = _base.fontFamilyFallback,
       height = _base.height,
       letterSpacing = _base.letterSpacing,
-      wordSpacing = _base.wordSpacing,
       fontFeatures = _base.fontFeatures,
       fontVariations = _base.fontVariations,
       shadows = _base.shadows,
       decorationColor = _base.decorationColor,
-      decorationStyle = _base.decorationStyle,
-      decorationThickness = _base.decorationThickness;
+      decorationStyle = _base.decorationStyle;
 
   final TextStyle _base;
   Color? color;
@@ -126,13 +124,11 @@ class TextStyleBuffer {
   List<String>? fontFamilyFallback;
   double? height;
   double? letterSpacing;
-  double? wordSpacing;
   List<FontFeature>? fontFeatures;
   List<FontVariation>? fontVariations;
   List<Shadow>? shadows;
   Color? decorationColor;
   TextDecorationStyle? decorationStyle;
-  double? decorationThickness;
 
   /// 只在值实际变化时构造快照，撤销覆盖或写入同值都保留原引用。
   TextStyle build() {
@@ -145,13 +141,11 @@ class TextStyleBuffer {
         fontFamilyFallback == _base.fontFamilyFallback &&
         height == _base.height &&
         letterSpacing == _base.letterSpacing &&
-        wordSpacing == _base.wordSpacing &&
         fontFeatures == _base.fontFeatures &&
         fontVariations == _base.fontVariations &&
         shadows == _base.shadows &&
         decorationColor == _base.decorationColor &&
-        decorationStyle == _base.decorationStyle &&
-        decorationThickness == _base.decorationThickness) {
+        decorationStyle == _base.decorationStyle) {
       return _base;
     }
     return TextStyle(
@@ -163,13 +157,11 @@ class TextStyleBuffer {
       fontFamilyFallback: fontFamilyFallback,
       height: height,
       letterSpacing: letterSpacing,
-      wordSpacing: wordSpacing,
       fontFeatures: fontFeatures,
       fontVariations: fontVariations,
       shadows: shadows,
       decorationColor: decorationColor,
       decorationStyle: decorationStyle,
-      decorationThickness: decorationThickness,
       leadingDistribution: _base.leadingDistribution,
     );
   }
@@ -180,14 +172,12 @@ class InheritedBoxStyleBuffer {
   InheritedBoxStyleBuffer([this._base = InheritedBox.initial])
     : direction = _base.direction,
       cursor = _base.cursor,
-      pointerEvents = _base.pointerEvents,
       iconSize = _base.iconSize,
       iconColor = _base.iconColor;
 
   final InheritedBox _base;
   TextDirection? direction;
   MouseCursor? cursor;
-  PointerEvents? pointerEvents;
   double? iconSize;
   Color? iconColor;
 
@@ -195,18 +185,11 @@ class InheritedBoxStyleBuffer {
   InheritedBox build() {
     if (direction == _base.direction &&
         cursor == _base.cursor &&
-        pointerEvents == _base.pointerEvents &&
         iconSize == _base.iconSize &&
         iconColor == _base.iconColor) {
       return _base;
     }
-    return InheritedBox(
-      direction: direction,
-      cursor: cursor,
-      pointerEvents: pointerEvents,
-      iconSize: iconSize,
-      iconColor: iconColor,
-    );
+    return InheritedBox(direction: direction, cursor: cursor, iconSize: iconSize, iconColor: iconColor);
   }
 }
 

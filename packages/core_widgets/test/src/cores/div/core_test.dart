@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../support/layout.dart';
 import 'support/div_test_api.dart';
 import 'support/el_test_app.dart';
+import 'disabled.dart' as disabled;
 
 const _instant = [Transition.all(Duration.zero)];
 
@@ -28,6 +29,8 @@ Widget _box(Key key, Style style) {
 }
 
 void main() {
+  group('disabled', disabled.main);
+
   group('自动聚焦', () {
     Widget host(Widget child) => ElTestApp(
       home: TestFrame(child: FocusScope(child: child)),
@@ -1089,7 +1092,7 @@ void main() {
       expect(taps, 1);
     });
 
-    testWidgets('禁用命中遵守圆角和 pointerEvents，不穿透按钮内部', (tester) async {
+    testWidgets('禁用命中遵守圆角，外层 IgnorePointer 仍能让整个按钮穿透', (tester) async {
       final hostKey = GlobalKey();
       var taps = 0;
       Widget build({bool transparent = false}) => shell(
@@ -1099,17 +1102,14 @@ void main() {
               style: Style(width: 120, height: 120, cursor: SystemMouseCursors.click),
               event: Event(onTap: (_) => taps++),
             ),
-            Div(
-              key: hostKey,
-              disabled: true,
-              style: Style(
-                width: 80,
-                height: 80,
-                borderRadius: BorderRadius.all(Radius.circular(9999)),
-                clipBehavior: .antiAlias,
-                pointerEvents: transparent ? .none : null,
+            IgnorePointer(
+              ignoring: transparent,
+              child: Div(
+                key: hostKey,
+                disabled: true,
+                style: const .new(width: 80, height: 80, borderRadius: .all(.circular(9999)), clipBehavior: .antiAlias),
+                child: Div(style: .new(width: 80, height: 80, cursor: SystemMouseCursors.click)),
               ),
-              child: Div(style: Style(width: 80, height: 80, cursor: SystemMouseCursors.click)),
             ),
           ],
         ),
@@ -1509,207 +1509,85 @@ void main() {
     });
   });
 
-  group('指针事件穿透', () {
+  group('IgnorePointer 与 Div 组合', () {
     const topKey = ValueKey('top');
 
-    const bottomKey = ValueKey('bottom');
-
-    Widget buildStack({
-      required Style topStyle,
-      required VoidCallback onTopTap,
-      required VoidCallback onBottomTap,
-      Object? topChild,
-    }) {
-      return ElTestApp(
-        home: Stack(
-          children: [
-            Div(
-              key: bottomKey,
-              style: const Style(width: 100, height: 100, bgColor: Color(0xFF222222)),
-              event: Event(onTap: (e) => onBottomTap()),
-            ),
-            Div(
+    Widget scene(List<String> taps, {required bool ignoring, Object? child}) => ElTestApp(
+      home: Stack(
+        children: [
+          Div(
+            style: const .new(width: 100, height: 100),
+            event: .new(onTap: (_) => taps.add('bottom')),
+          ),
+          IgnorePointer(
+            ignoring: ignoring,
+            child: Div(
               key: topKey,
-              style: topStyle,
-              event: Event(onTap: (e) => onTopTap()),
-              child: topChild,
-            ),
-          ],
-        ),
-      );
-    }
-
-    group('pointer-events: none 基础穿透', () {
-      testWidgets('none 覆盖层不吃 tap，命中穿透到下层', (tester) async {
-        var topTapped = false, bottomTapped = false;
-        await tester.pumpWidget(
-          buildStack(
-            topStyle: const Style(pointerEvents: .none, width: 100, height: 100, bgColor: Color(0xFFFF0000)),
-            onTopTap: () => topTapped = true,
-            onBottomTap: () => bottomTapped = true,
-          ),
-        );
-        await tester.tapAt(tester.getCenter(find.byKey(topKey)));
-        expect(topTapped, isFalse);
-        expect(bottomTapped, isTrue);
-      });
-
-      testWidgets('对照组：未声明时覆盖层正常吃 tap', (tester) async {
-        var topTapped = false, bottomTapped = false;
-        await tester.pumpWidget(
-          buildStack(
-            topStyle: const Style(width: 100, height: 100, bgColor: Color(0xFFFF0000)),
-            onTopTap: () => topTapped = true,
-            onBottomTap: () => bottomTapped = true,
-          ),
-        );
-        await tester.tapAt(tester.getCenter(find.byKey(topKey)));
-        expect(topTapped, isTrue);
-        expect(bottomTapped, isFalse);
-      });
-
-      testWidgets('none 下 onHover 变体不激活', (tester) async {
-        await tester.pumpWidget(
-          buildStack(
-            topStyle: const Style(
-              pointerEvents: .none,
-              width: 100,
-              height: 100,
-              bgColor: Color(0xFF111111),
-              onHover: Style(bgColor: Color(0xFF22FF22)),
-            ),
-            onTopTap: () {},
-            onBottomTap: () {},
-          ),
-        );
-        final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
-        await gesture.addPointer(location: Offset.zero);
-        addTearDown(gesture.removePointer);
-        await tester.pump();
-        await gesture.moveTo(tester.getCenter(find.byKey(topKey)));
-        await tester.pump();
-        final render = tester.renderObject<RenderDiv>(find.byKey(topKey));
-        expect(render.committedResolvedStyle.box.bgColor, const Color(0xFF111111));
-      });
-    });
-
-    group('继承与重新启用', () {
-      testWidgets('隔着纯布局 widget 的未声明 El 后代一并透明', (tester) async {
-        var childTapped = false, bottomTapped = false;
-        await tester.pumpWidget(
-          ElTestApp(
-            home: Stack(
-              children: [
-                Div(
-                  key: bottomKey,
-                  style: const Style(width: 100, height: 100, bgColor: Color(0xFF222222)),
-                  event: Event(onTap: (e) => bottomTapped = true),
-                ),
-                Div(
-                  key: topKey,
-                  style: const Style(pointerEvents: .none, width: 100, height: 100),
-                  child: Row(
-                    children: [
-                      Div(
-                        style: const Style(width: 50, height: 50, bgColor: Color(0xFF3333FF)),
-                        event: Event(onTap: (e) => childTapped = true),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-        // 落点在蓝色孙节点内（左上 50×50 区域中心）。
-        final origin = tester.getTopLeft(find.byKey(topKey));
-        await tester.tapAt(origin + const Offset(25, 25));
-        expect(childTapped, isFalse);
-        expect(bottomTapped, isTrue);
-      });
-
-      testWidgets('El 后代显式 auto 重新启用，事件冒泡回 none 祖先', (tester) async {
-        var ancestorTapped = false, childTapped = false;
-        await tester.pumpWidget(
-          ElTestApp(
-            home: Div(
-              key: topKey,
-              style: const Style(pointerEvents: .none, width: 100, height: 100),
-              event: Event(onTap: (e) => ancestorTapped = true),
-              child: Div(
-                style: const Style(pointerEvents: .auto, width: 50, height: 50, bgColor: Color(0xFF3333FF)),
-                event: Event(onTap: (e) => childTapped = true),
+              style: const .new(
+                width: 100,
+                height: 100,
+                fontSize: 40,
+                bgColor: .new(0xff111111),
+                onHover: .new(bgColor: .new(0xff22ff22)),
               ),
+              event: .new(onTap: (_) => taps.add('top')),
+              child: child,
             ),
           ),
-        );
-        final origin = tester.getTopLeft(find.byKey(topKey));
-        // 后代内：后代命中 + 冒泡链穿过 none 祖先（DOM 传播口径）。
-        await tester.tapAt(origin + const Offset(25, 25));
-        expect(childTapped, isTrue);
-        expect(ancestorTapped, isTrue);
+        ],
+      ),
+    );
 
-        // 后代外、祖先盒内：祖先自身仍透明。
-        ancestorTapped = false;
-        childTapped = false;
-        await tester.tapAt(origin + const Offset(80, 80));
-        expect(childTapped, isFalse);
-        expect(ancestorTapped, isFalse);
-      });
+    testWidgets('背景和字形都穿透，切换时保留盒子与布局', (tester) async {
+      final taps = <String>[];
+      final top = find.byKey(topKey);
+      await tester.pumpWidget(scene(taps, ignoring: true, child: 'M'));
+      final box = tester.renderObject<RenderDiv>(top);
+      final rect = tester.getRect(top);
+      final glyph = rect.topLeft + const .new(15, 20);
+      final background = rect.bottomRight - const Offset(10, 10);
+      await tester.tapAt(glyph);
+      await tester.tapAt(background);
+      expect(taps, ['bottom', 'bottom']);
 
-      testWidgets('文本字形命中被 none 关闭', (tester) async {
-        var topTapped = false, bottomTapped = false;
-        await tester.pumpWidget(
-          buildStack(
-            topStyle: const Style(pointerEvents: .none, width: 100, height: 100, fontSize: 40),
-            onTopTap: () => topTapped = true,
-            onBottomTap: () => bottomTapped = true,
-            topChild: 'MMMM',
-          ),
-        );
-        // 落点在首字形内。
-        final origin = tester.getTopLeft(find.byKey(topKey));
-        await tester.tapAt(origin + const Offset(15, 20));
-        expect(topTapped, isFalse);
-        expect(bottomTapped, isTrue);
-      });
+      await tester.pumpWidget(scene(taps, ignoring: false, child: 'M'));
+      expect(tester.renderObject<RenderDiv>(top), same(box));
+      expect(tester.getRect(top), rect);
+      await tester.tapAt(glyph);
+      await tester.tapAt(background);
+      expect(taps, ['bottom', 'bottom', 'top', 'top']);
     });
 
-    group('运行时切换与合成', () {
-      testWidgets('none ↔ 未声明 翻转即时生效', (tester) async {
-        var topTapped = false, bottomTapped = false;
-        Widget build(PointerEvents? pe) => buildStack(
-          topStyle: Style(pointerEvents: pe, width: 100, height: 100, bgColor: const Color(0xFFFF0000)),
-          onTopTap: () => topTapped = true,
-          onBottomTap: () => bottomTapped = true,
-        );
+    testWidgets('跨 Row 的后代不能越过穿透边界，恢复后正常命中并冒泡', (tester) async {
+      final taps = <String>[];
+      final child = Row(
+        children: [
+          Div(
+            style: const .new(width: 50, height: 50),
+            event: .new(onTap: (_) => taps.add('child')),
+          ),
+        ],
+      );
+      for (final ignoring in [true, false]) {
+        await tester.pumpWidget(scene(taps, ignoring: ignoring, child: child));
+        await tester.tapAt(tester.getTopLeft(find.byKey(topKey)) + const .new(25, 25));
+      }
+      expect(taps, ['bottom', 'child', 'top']);
+    });
 
-        await tester.pumpWidget(build(.none));
-        await tester.tapAt(tester.getCenter(find.byKey(topKey)));
-        expect(topTapped, isFalse);
-        expect(bottomTapped, isTrue);
-
-        bottomTapped = false;
-        await tester.pumpWidget(build(null));
-        await tester.tapAt(tester.getCenter(find.byKey(topKey)));
-        expect(topTapped, isTrue);
-        expect(bottomTapped, isFalse);
-      });
-
-      test('copyWith / merge 携带 pointerEvents', () {
-        const base = Style(bgColor: Color(0xFF111111));
-        final copied = base.copyWith(pointerEvents: PointerEvents.none);
-        expect(copied.pointerEvents, PointerEvents.none);
-        expect(copied.bgColor, const Color(0xFF111111));
-
-        const overlay = Style(pointerEvents: .none);
-        final merged = base.merge(overlay);
-        expect(merged.pointerEvents, PointerEvents.none);
-
-        // merge 空值不清除已有声明。
-        final kept = overlay.merge(const Style(bgColor: Color(0xFF222222)));
-        expect(kept.pointerEvents, PointerEvents.none);
-      });
+    testWidgets('静止鼠标下切换穿透时悬停样式同步恢复和退出', (tester) async {
+      final taps = <String>[];
+      final top = find.byKey(topKey);
+      await tester.pumpWidget(scene(taps, ignoring: true));
+      final mouse = await tester.createGesture(kind: .mouse);
+      addTearDown(mouse.removePointer);
+      await mouse.addPointer(location: tester.getCenter(top));
+      final box = tester.renderObject<RenderDiv>(top);
+      for (final ignoring in [true, false, true]) {
+        await tester.pumpWidget(scene(taps, ignoring: ignoring));
+        await tester.pump();
+        expect(box.committedResolvedStyle.box.bgColor, Color(ignoring ? 0xff111111 : 0xff22ff22));
+      }
     });
   });
 

@@ -14,8 +14,8 @@ const bar = Div(style: .new(width: 48, height: 8, bgColor: .new(0xff0066cc)));
 ```
 
 1. [`DivElement.createBox`](../element/style.dart)（包内扩展）已经有上下文，还没有 RenderBox。在 `_evaluate` 看输入：本层声明、状态位、父级当前帧。
-2. [`StyleEngin.evaluate`](engin/engin.dart) 判定是否能复用默认结果。这里没有交互、环境或动画，不创建常驻引擎。独立求值也会到这里。
-3. 第一次看 [`StyleSpec._readDefaults`](engin/spec.dart)：在默认继承下只写宽高和底色，直接创建不可变盒，不建稀疏表或可变缓冲。换成 `onSelected: .new(width: 'auto')`，再看 [`field.write`](engin/field_spec.dart) 怎样覆盖基础宽度。
+2. [`StyleEngin.evaluate`](engin/engin.dart) 判定是否能直接读取声明。这里没有交互、环境或动画，不创建常驻引擎。独立求值也会到这里。
+3. 看 [`StyleSpec._readDefaults`](engin/spec.dart)：在默认继承下只写宽高和底色，每次求值直接创建不可变盒，不建稀疏表或可变缓冲。换成 `onSelected: .new(width: 'auto')`，再看 [`field.write`](engin/field_spec.dart) 怎样覆盖基础宽度。
 4. [`RenderDiv.resolved` → `performLayout`](../render/render.dart)：首帧直接传给构造器。`_layoutSimpleLeaf` 在约束允许时得到 48 × 8。若父级只允许 40，真实宽度变为 40，样式目标仍是 48。
 
 再只换背景色，看 [`_commit`](../element/style.dart) → [`FieldSpecs.diff`](engin/field_spec.dart) → [`commitFrame`](../render/frame.dart)。背景色只触发重绘；宽度变化才要求布局。手工 `applyStyle` 直接从快照差异进入同一条渲染路径，不做前 3 步。
@@ -32,10 +32,10 @@ const bar = Div(style: .new(width: 48, height: 8, bgColor: .new(0xff0066cc)));
 
 ## 多条声明同时命中，哪条生效？
 
-- [DivState](../../../styles/style/variants.dart) 的位表示条件，[FieldMask](engin/bit_mask.dart) 的两段 30 位按 `TransitionField` 下标表示属性。不要把两套下标混用。`StyleSpec.of` 通过 `Expando` 按声明身份取缓存，`declarations` 和 `declaredMask` 分别按需生成；不要原地修改声明和嵌套集合。
+- [DivState](../../../styles/style/variants.dart) 的位表示条件，[FieldMask](engin/bit_mask.dart) 的两段 30 位按 `TransitionField` 下标表示属性。不要把两套下标混用。`StyleSpec.of` 通过 `Expando` 按声明身份复用字段表，`declaredMask` 在首次读取时生成；不要原地修改声明和嵌套集合。
 - `StyleVariants._scan` 按层展开变体。先应用基础声明，再应用路径上所有条件都满足的分支，即 `(stateBits & conditions) == conditions`。同一字段后写覆盖先写，深层晚于浅层。同层先看父分支顺序，再看 `_priority`。
 - **同级从低到高**：`xs → sm → md → lg → xl → onHover → onTap → onFocusWithin → onFocus → onFocusVisible → onSelected → onDark → onDisabled`。例如同时命中时，二级的 `onSelected.onDark` 可以盖掉一级的 `onDisabled`。禁用会抑制悬停和按压。只有声明树引用了明暗或[断点](breakpoint.dart)才订阅对应环境，嵌套引用也算；多个断点可以一起命中。
-- **不能按普通字段覆盖的声明**：`transition` 和 `animation` 各取最后一个不为 null 的列表，`[]` 表示清除。一个字段被多个过渡覆盖时取最后一个。`vars` 按键合并。`onSelection`、`starting` 各有独立处理。`validateConfiguration` 禁止在变体、断点、选区、入场或关键帧中配置 `options` 和 `textOptions`，包括未激活的嵌套层。
+- **不能按普通字段覆盖的声明**：`transition` 和 `animation` 各取最后一个不为 null 的列表，`[]` 表示清除。一个字段被多个过渡覆盖时取最后一个。`vars` 按键合并。`onSelection`、`starting` 各有独立处理。`StyleVariants` 扫描路径时同时校验变体、断点、选区、入场和关键帧中不能配置 `options` 和 `textOptions`，包括未激活的嵌套层。
 
 ## 什么可以继承，什么只在本层生效？
 
@@ -86,6 +86,6 @@ const bar = Div(style: .new(width: 48, height: 8, bgColor: .new(0xff0066cc)));
 ## 要加字段或排查问题，先看哪些测试？
 
 - 新增字段：核对公开声明及生成方法、枚举容量（0–59）、[声明提取](engin/spec.dart)、[读写与插值](engin/field_spec.dart)、快照分组、构建器和继承重置规则。接上真正的使用方并验证刷新标记。调试计数见 [BenchmarkProbe](../../../foundation/benchmark_probe.dart)。
-- 字段和单位：[style_test.dart](../../../../../test/src/cores/div/style/style_test.dart)、[长度](../../../../../test/src/styles/style/dimension_test.dart)、[刷新](../../../../../test/src/cores/div/render/frame_test.dart)、[公开入口](../../../../../test/src/cores/div/style/public_api_test.dart)。
-- 状态与传播：[优先级](../../../../../test/src/cores/div/style/internal/cascade/cascade_test.dart)、[同批提交](../../../../../test/src/cores/div/style/internal/cascade/commit_test.dart)、[子树遍历](../../../../../test/src/cores/div/element/inheritance_test.dart)、[变量收集](../../../../../test/src/cores/div/style/internal/cascade/vars_dependency_collection_test.dart)、[清理读者](../../../../../test/src/cores/div/style/internal/cascade/reader_cleanup_test.dart)。
-- 动画：[关键帧填充](../../../../../test/src/cores/div/style/internal/animation/keyframe_fill_test.dart)、[时钟开关](../../../../../test/src/cores/div/style/internal/animation/ticker_mode_test.dart)。
+- 字段和单位：[style_test.dart](../../../../../test/src/cores/div/style/style_test.dart)、[长度](../../../../../test/src/styles/style/dimension_test.dart)、[刷新](../../../../../test/src/cores/div/render/frame.dart)、[公开入口](../../../../../test/src/cores/div/style/public_api.dart)。
+- 状态与传播：[优先级](../../../../../test/src/cores/div/style/internal/cascade/cascade_test.dart)、[同批提交](../../../../../test/src/cores/div/style/internal/cascade/commit.dart)、[子树遍历](../../../../../test/src/cores/div/element/inheritance.dart)、[变量收集](../../../../../test/src/cores/div/style/internal/cascade/vars_dependency_collection.dart)、[清理读者](../../../../../test/src/cores/div/style/internal/cascade/reader_cleanup.dart)。
+- 动画：[关键帧填充](../../../../../test/src/cores/div/style/internal/animation/keyframe_fill.dart)、[时钟开关](../../../../../test/src/cores/div/style/internal/animation/ticker_mode.dart)。

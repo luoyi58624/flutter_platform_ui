@@ -46,23 +46,20 @@ class Style with _$Style {
     this.fontFamilyFallback,
     this.lineHeight,
     this.letterSpacing,
-    this.wordSpacing,
     this.fontFeatureSettings,
     this.textAlign,
     this.textShadow,
     this.textDecorationLine,
     this.textDecorationColor,
     this.textDecorationStyle,
-    this.textDecorationThickness,
     this.textBackgroundColor,
     this.fontVariationSettings,
     this.softWrap,
     this.textOverflow,
     this.maxLines,
-    // InheritedBox (5)
+    // InheritedBox (4)
     this.direction,
     this.cursor,
-    this.pointerEvents,
     this.iconSize,
     this.iconColor,
     this.userSelect,
@@ -170,14 +167,12 @@ class Style with _$Style {
     height: style?.lineHeight,
     leadingDistribution: style?.textOptions?.leadingDistribution,
     letterSpacing: style?.letterSpacing,
-    wordSpacing: style?.wordSpacing,
     fontFeatures: style?.fontFeatureSettings,
     fontVariations: style?.fontVariationSettings,
     textBaseline: style?.textOptions?.textBaseline,
     decoration: style?.textDecorationLine,
     decorationColor: style?.textDecorationColor,
     decorationStyle: style?.textDecorationStyle,
-    decorationThickness: style?.textDecorationThickness,
     backgroundColor: style?.textBackgroundColor,
     shadows: style?.textShadow,
   );
@@ -226,9 +221,6 @@ class Style with _$Style {
   /// 装饰线样式（CSS `text-decoration-style`，实线/虚线/波浪线等）。继承字段。
   final TextDecorationStyle? textDecorationStyle;
 
-  /// 装饰线粗细（CSS `text-decoration-thickness`）。继承字段。
-  final double? textDecorationThickness;
-
   /// 可变字体轴设置（CSS `font-variation-settings`，如 `wght` / `wdth` / `slnt`）。继承字段。
   /// 按 Flutter 规则原样传递，显式 wght 覆盖 fontWeight；空列表清除继承轴。
   final List<FontVariation>? fontVariationSettings;
@@ -238,9 +230,6 @@ class Style with _$Style {
 
   /// 字符间距。继承字段。
   final double? letterSpacing;
-
-  /// 单词间距。继承字段。
-  final double? wordSpacing;
 
   /// 文本对齐。继承字段。
   final TextAlign? textAlign;
@@ -268,11 +257,6 @@ class Style with _$Style {
 
   /// 鼠标光标。继承字段。
   final MouseCursor? cursor;
-
-  /// 指针命中行为（CSS `pointer-events` 子集，见 [PointerEvents]）。继承字段：
-  /// [PointerEvents.none] 使节点自身与非 Div 内容对指针透明（命中穿透到下层），
-  /// Div 后代显式声明 [PointerEvents.auto] 可局部重新启用。
-  final PointerEvents? pointerEvents;
 
   /// 图标字号。继承字段。
   final double? iconSize;

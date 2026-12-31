@@ -7,9 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/reparent.dart';
 import '../support/semantics.dart';
 
-void main() {
-  final binding = ElSemanticsTestBinding();
-  setUp(binding.resetSemanticsRecords);
+/// 每项测试前由入口重置引擎提交记录。
+void register(ElSemanticsTestBinding binding) {
   testWidgets('焦点切换不能在待布局子树上提前提交语义，下一帧仍正确上报焦点', (tester) async {
     final semantics = tester.ensureSemantics();
     final focus = FocusNode();

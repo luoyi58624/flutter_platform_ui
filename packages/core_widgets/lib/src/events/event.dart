@@ -56,12 +56,6 @@ class const EventConfig({
   /// 点击取消距离，默认 null：主键移出节点取消、移回恢复，侧键按 10 个逻辑像素取消。
   final double? tapCancelDistance,
 
-  /// 触摸按压反馈的延迟，默认 Duration.zero；滚动列表中可避免划过时闪烁。
-  final Duration? delayTouchDown,
-
-  /// 按压反馈的最短保持时间，默认 100ms，快速轻点也能看到反馈。
-  final Duration? delayTouchUp,
-
   /// 键盘激活策略，默认 [KeyboardActivation.none]。不影响原始按键回调。
   final KeyboardActivation? keyboardActivation,
 

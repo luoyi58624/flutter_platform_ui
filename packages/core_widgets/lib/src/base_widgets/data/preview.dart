@@ -630,6 +630,7 @@ final class _PreviewEngine {
       }
     }
     if (!event.eagerGesture()) return false;
+    event.lockMouseDrag();
     _sharedPointer = null;
     _mode = vertical ? _Mode.vertical : _Mode.pan;
     if (vertical) {

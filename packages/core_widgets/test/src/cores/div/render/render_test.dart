@@ -84,12 +84,6 @@ class _FakeImageProvider extends ImageProvider<_FakeImageProvider> {
   }
 }
 
-Widget _hitOverflowBoundsApp(Widget child) {
-  return ElTestApp(
-    home: TestFrame(alignment: .topLeft, child: child),
-  );
-}
-
 /// 用户侧宿主范本：render 层手动持有 RenderDiv，收尾自己 dispose
 class _HostWidget extends LeafRenderObjectWidget {
   const _HostWidget({super.key, required this.create});
@@ -1878,294 +1872,136 @@ void main() {
     });
   });
 
-  group('溢出命中边界', () {
-    testWidgets('transform 子溢出父盒：溢出区可点、父自身区域外父不吞命中', (tester) async {
-      var childTaps = 0;
-      var parentTaps = 0;
-      await tester.pumpWidget(
-        _hitOverflowBoundsApp(
-          Div(
-            style: const Style(width: 100, height: 100, bgColor: Color(0xFFEEEEEE)),
-            event: Event(onTap: (_) => parentTaps++),
-            child: Div(
-              style: const Style(width: 60, height: 60, transform: .translate(80, 80), bgColor: Color(0xFF2196F3)),
-              event: Event(onTap: (_) => childTaps++),
-            ),
-          ),
-        ),
-      );
-
-      // 溢出区（父盒外、子盒内）：child 命中。
-      await tester.tapAt(const Offset(120, 120));
-      await tester.pump();
-      expect(childTaps, 1, reason: '溢出区必须命中 transform 子');
-
-      // 父盒内、子盒内重叠区照常命中子。
-      await tester.tapAt(const Offset(90, 90));
-      await tester.pump();
-      expect(childTaps, 2);
-
-      // 溢出边界外（既不在父也不在子）：都不命中。
-      final parentTapsBefore = parentTaps;
-      await tester.tapAt(const Offset(160, 40));
-      await tester.pump();
-      expect(childTaps, 2);
-      expect(parentTaps, parentTapsBefore, reason: '溢出边界外父不得吞命中');
-    });
-
-    testWidgets('transform translate 全移出父盒：视觉位置可点、原布局位置不可点', (tester) async {
-      var taps = 0;
-      await tester.pumpWidget(
-        _hitOverflowBoundsApp(
-          Div(
-            style: const Style(width: 100, height: 100),
-            child: Div(
-              style: const Style(width: 40, height: 40, transform: .translate(120, 120), bgColor: Color(0xFF4CAF50)),
-              event: Event(onTap: (_) => taps++),
-            ),
-          ),
-        ),
-      );
-
-      // 视觉位置（120..160）命中。
-      await tester.tapAt(const Offset(140, 140));
-      await tester.pump();
-      expect(taps, 1, reason: 'transform 位移后的视觉位置必须命中');
-
-      // 原布局位置（0..40）不命中（反变换精确性不变）。
-      await tester.tapAt(const Offset(20, 20));
-      await tester.pump();
-      expect(taps, 1, reason: '移走后的原布局位置不得命中');
-    });
-
-    testWidgets('rotate 45°：视觉菱形内命中、AABB 空角不命中', (tester) async {
-      var taps = 0;
-      await tester.pumpWidget(
-        _hitOverflowBoundsApp(
-          Div(
-            style: const Style(width: 30, height: 30),
-            child: Div(
-              // 子被父 30×30 紧约束钳成 30×30（现行布局语义），绕中心 (15,15)
-              // 旋转 45°：半对角线 15√2≈21.2，菱形 |dx|+|dy|≤21.2，
-              // AABB (-6.2..36.2)²——下顶点 (15,36.2) 溢出父盒。
-              style: Style(width: 30, height: 30, transform: .rotate(math.pi / 4), bgColor: const Color(0xFFFF9800)),
-              event: Event(onTap: (_) => taps++),
-            ),
-          ),
-        ),
-      );
-
-      // 旋转后中心不动：中心恒命中。
-      await tester.tapAt(const Offset(15, 15));
-      await tester.pump();
-      expect(taps, 1);
-
-      // 菱形下顶点附近（|dx|+|dy| = 18 < 21.2，y=33 已出父盒）：命中。
-      await tester.tapAt(const Offset(15, 33));
-      await tester.pump();
-      expect(taps, 2, reason: '旋转后视觉形状内（父盒外）必须命中');
-
-      // AABB 空角（|dx|+|dy| = 38 > 21.2，仍在 AABB 36.2 内）：不命中。
-      await tester.tapAt(const Offset(34, 34));
-      await tester.pump();
-      expect(taps, 2, reason: 'AABB 空角不得命中（反变换精确性）');
-    });
-
-    testWidgets('裁剪封口：clipBehavior 祖先外溢出区不可点', (tester) async {
-      var taps = 0;
-      await tester.pumpWidget(
-        _hitOverflowBoundsApp(
-          Div(
-            style: const Style(width: 100, height: 100, clipBehavior: Clip.hardEdge, bgColor: Color(0xFFEEEEEE)),
-            child: Div(
-              style: const Style(width: 60, height: 60, transform: .translate(80, 80), bgColor: Color(0xFF2196F3)),
-              event: Event(onTap: (_) => taps++),
-            ),
-          ),
-        ),
-      );
-
-      // 裁剪内的重叠区照常命中。
-      await tester.tapAt(const Offset(90, 90));
-      await tester.pump();
-      expect(taps, 1);
-
-      // 裁剪外的溢出区：画不出来也点不到。
-      await tester.tapAt(const Offset(120, 120));
-      await tester.pump();
-      expect(taps, 1, reason: '裁剪节点封口，溢出区不得命中');
-    });
-
-    testWidgets('切换 clipBehavior 后命中边界立即按新裁剪生效', (tester) async {
-      var taps = 0;
-      var clip = Clip.none;
-      late StateSetter setClip;
-      await tester.pumpWidget(
-        _hitOverflowBoundsApp(
-          StatefulBuilder(
-            builder: (context, setState) {
-              setClip = setState;
-              return Div(
-                style: Style(width: 100, height: 100, clipBehavior: clip, bgColor: Color(0xFFEEEEEE)),
-                child: Div(
-                  style: Style(width: 60, height: 60, transform: .translate(80, 80), bgColor: Color(0xFF2196F3)),
-                  event: Event(onTap: (_) => taps++),
-                ),
-              );
-            },
-          ),
-        ),
-      );
-
-      // 未裁剪时溢出区可点，同时写入命中边界缓存。
-      await tester.tapAt(Offset(120, 120));
-      await tester.pump();
-      expect(taps, 1);
-
-      // 只切换裁剪是纯绘制变化，不会重新布局，缓存必须由样式变化本身失效。
-      setClip(() => clip = Clip.hardEdge);
-      await tester.pump();
-      await tester.tapAt(Offset(120, 120));
-      await tester.pump();
-      expect(taps, 1, reason: '开启裁剪后不能沿用旧的溢出边界');
-
-      setClip(() => clip = Clip.none);
-      await tester.pump();
-      await tester.tapAt(Offset(120, 120));
-      await tester.pump();
-      expect(taps, 2, reason: '关闭裁剪后露出的溢出区必须重新可点');
-    });
-
-    testWidgets('多级溢出传播：孙溢出穿两层无溢出父仍可点', (tester) async {
-      var taps = 0;
-      await tester.pumpWidget(
-        _hitOverflowBoundsApp(
-          Div(
-            style: const Style(width: 60, height: 60),
-            child: Div(
-              style: const Style(width: 60, height: 60),
+  group('Div 命中边界', () {
+    testWidgets('切换绘制裁剪不扩大命中范围，父子相交区域仍可点', (tester) async {
+      final hits = <String>[];
+      for (final clip in [Clip.none, Clip.hardEdge, Clip.none]) {
+        await tester.pumpWidget(
+          _app(
+            Div(
+              style: .new(width: 100, height: 100, clipBehavior: clip),
+              event: .new(onTap: (_) => hits.add('parent')),
               child: Div(
-                style: const Style(width: 40, height: 40, transform: .translate(100, 100), bgColor: Color(0xFF9C27B0)),
-                event: Event(onTap: (_) => taps++),
+                style: const .new(width: 60, height: 60, transform: .translate(80, 80)),
+                event: .new(onTap: (_) => hits.add('child')),
+              ),
+            ),
+          ),
+        );
+        hits.clear();
+        await tester.tapAt(const .new(120, 120));
+        expect(hits, isEmpty);
+        await tester.tapAt(const .new(90, 90));
+        expect(hits.first, 'child');
+        hits.clear();
+        await tester.tapAt(const .new(20, 20));
+        expect(hits, ['parent']);
+      }
+    });
+
+    testWidgets('旋转后按真实形状命中，父盒外顶点与盒内空角均不命中', (tester) async {
+      var taps = 0;
+      await tester.pumpWidget(
+        _app(
+          Div(
+            style: const .new(width: 30, height: 30),
+            child: Div(
+              style: .new(width: 30, height: 30, transform: .rotate(math.pi / 4)),
+              event: .new(onTap: (_) => taps++),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tapAt(const .new(15, 15));
+      expect(taps, 1);
+      // 菱形半对角线约 21.2：(15,33) 在菱形内但超出父盒，(1,1) 在父盒内但不在菱形内。
+      await tester.tapAt(const .new(15, 33));
+      await tester.tapAt(const .new(1, 1));
+      expect(taps, 1);
+    });
+
+    testWidgets('后代移出中间盒后，即使仍在外层 Div 内也不接收点击或悬停', (tester) async {
+      var taps = 0;
+      var hovered = false;
+      await tester.pumpWidget(
+        _app(
+          Div(
+            style: const .new(width: 200, height: 200, alignment: .topLeft),
+            child: Div(
+              style: const .new(width: 100, height: 100),
+              child: Div(
+                style: const .new(width: 60, height: 60, transform: .translate(80, 80)),
+                event: .new(onTap: (_) => taps++, onPointerEnter: (_) => hovered = true),
               ),
             ),
           ),
         ),
       );
 
-      await tester.tapAt(const Offset(120, 120));
+      await tester.tapAt(const .new(120, 120));
+      expect(taps, 0);
+      final mouse = await tester.createGesture(kind: .mouse);
+      addTearDown(mouse.removePointer);
+      await mouse.addPointer(location: const .new(120, 120));
       await tester.pump();
-      expect(taps, 1, reason: '孙溢出边界必须逐级聚合到最外层');
+      expect(hovered, isFalse);
+      await mouse.moveTo(const .new(90, 90));
+      await tester.pump();
+      expect(hovered, isTrue);
     });
 
-    testWidgets('鼠标 hover：溢出区 onHover 生效', (tester) async {
-      var hovered = false;
-      await tester.pumpWidget(
-        _hitOverflowBoundsApp(
-          Div(
-            style: const Style(width: 100, height: 100),
-            child: Div(
-              style: const Style(width: 60, height: 60, transform: .translate(80, 80), bgColor: Color(0xFF2196F3)),
-              event: Event(onPointerEnter: (e) => hovered = true),
-            ),
-          ),
-        ),
-      );
-
-      final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
-      addTearDown(gesture.removePointer);
-      await gesture.addPointer(location: const Offset(200, 200));
-      await tester.pump();
-      await gesture.moveTo(const Offset(120, 120));
-      await tester.pump();
-      expect(hovered, isTrue, reason: '溢出区 hover 必须触发');
-    });
-
-    testWidgets('无溢出树零开销探针：hitBounds 缓存为自身盒短路', (tester) async {
-      await tester.pumpWidget(
-        _hitOverflowBoundsApp(
-          Div(
-            style: const Style(width: 100, height: 100),
-            child: Div(style: const Style(width: 50, height: 50, bgColor: Color(0xFF000000))),
-          ),
-        ),
-      );
-      await tester.tapAt(const Offset(10, 10));
-      await tester.pump();
-      for (final render in tester.allRenderObjects.whereType<RenderDiv>()) {
-        expect(render.hasHitBoundsOverflow, isFalse, reason: '无溢出树不得出现聚合扩张');
-      }
-    });
-
-    testWidgets('transform 动画中途：命中边界逐帧跟随插值位置（paint-only dirty 传播）', (tester) async {
+    testWidgets('平移动画跟随盒内的视觉位置，移出父盒后停止命中', (tester) async {
       var taps = 0;
+      const key = ValueKey('animated');
       await tester.pumpWidget(
-        _hitOverflowBoundsApp(
+        _app(
           Div(
-            style: const Style(width: 50, height: 50),
+            style: const .new(width: 200, height: 200, alignment: .topLeft),
             child: Div(
-              key: const ValueKey('animated'),
-              style: const Style(
+              key: key,
+              style: const .new(
                 width: 40,
                 height: 40,
                 transform: .translate(0, 0),
-                transition: [Transition.all(Duration(milliseconds: 300))],
-                bgColor: Color(0xFF4CAF50),
-                onHover: Style(transform: .translate(200, 200)),
+                transition: [.all(.new(milliseconds: 300))],
+                onHover: .new(transform: .translate(200, 200)),
               ),
-              event: Event(onTap: (_) => taps++),
+              event: .new(onTap: (_) => taps++),
             ),
           ),
         ),
       );
-      await tester.pump();
 
-      final render = tester.renderObject<RenderDiv>(find.byKey(const ValueKey('animated')));
-      // 预热 bounds 缓存：动画前全树聚合一遍。没有纯绘制字段触发的
-      // 失效钩子时，动画期不 relayout、缓存恒陈旧 → 后续溢出 tap 必 miss；
-      // 本预热保证测试锁的是 dirty 传播而非首次懒计算。
-      for (final r in tester.allRenderObjects.whereType<RenderDiv>()) {
-        r.hitBoundsPre;
-      }
+      final render = tester.renderObject<RenderDiv>(find.byKey(key));
       DivElement.from(render)!.setHover(true);
       await tester.pump();
-      // 动画中途（150/300ms）：取子当前视觉中心。节点自身 transform 由节点内部
-      // 应用（localToGlobal 不含），先经 hitBoundsTransform 映射再走祖先链；
-      // 命中新鲜性的独立证据是 tapAt 真实派发命中。
-      await tester.pump(const Duration(milliseconds: 150));
-      final selfTransform = render.hitBoundsTransform;
-      final mapped = selfTransform == null
-          ? const Offset(20, 20)
-          : MatrixUtils.transformPoint(selfTransform, const Offset(20, 20));
-      final visualCenter = render.localToGlobal(mapped);
-      // 前置：中途位置必须已溢出父盒（50×50），否则没测到溢出剪枝。
-      expect(visualCenter.dx, greaterThan(50), reason: '前置：动画中途子已移出父盒');
-      await tester.tapAt(visualCenter);
-      await tester.pump();
-      expect(taps, 1, reason: '动画中途视觉位置必须命中（bounds 逐帧新鲜）');
-
-      // 泵到动画结束：终点命中、中途旧位置不命中。
-      await tester.pump(const Duration(milliseconds: 400));
-      await tester.tapAt(const Offset(220, 220));
-      await tester.pump();
-      expect(taps, 2, reason: '动画终点位置必须命中');
-      await tester.tapAt(visualCenter - const Offset(30, 30));
-      await tester.pump();
-      expect(taps, 2, reason: '动画结束后中途位置不得残留命中');
+      await tester.pump(const .new(milliseconds: 150));
+      final matrix = render.committedResolvedStyle.box.transform!.toMatrix4();
+      final center = MatrixUtils.transformPoint(matrix, const .new(20, 20));
+      expect(center.dx, inExclusiveRange(40, 200));
+      await tester.tapAt(center);
+      expect(taps, 1);
+      await tester.pump(const .new(milliseconds: 400));
+      await tester.tapAt(const .new(220, 220));
+      await tester.tapAt(center);
+      expect(taps, 1);
     });
 
-    testWidgets('Div 富文本 inline atomic transform 溢出：视觉位置可点', (tester) async {
+    testWidgets('富文本的行内组件不能在父盒外接收点击', (tester) async {
       var taps = 0;
+      const key = ValueKey('atomic');
       await tester.pumpWidget(
-        _hitOverflowBoundsApp(
+        _app(
           Div(
-            style: const Style(width: 200, height: 60),
+            style: const .new(width: 200, height: 60),
             child: Div(
               child: [
                 'prefix ',
                 Div(
-                  style: const Style(width: 30, height: 16, transform: .translate(0, 80), bgColor: Color(0xFFE91E63)),
-                  event: Event(onTap: (_) => taps++),
+                  key: key,
+                  style: const .new(width: 30, height: 16, transform: .translate(0, 80)),
+                  event: .new(onTap: (_) => taps++),
                 ),
                 ' suffix',
               ],
@@ -2174,14 +2010,9 @@ void main() {
         ),
       );
 
-      // atomic 视觉位置：inline 布局位 x≈prefix 宽度、y + 80 → 出 Div 盒。
-      final atomic = tester.allRenderObjects.whereType<RenderDiv>().firstWhere(
-        (r) => r.size.width == 30 && r.size.height == 16,
-      );
-      final origin = atomic.localToGlobal(Offset.zero);
-      await tester.tapAt(origin + const Offset(15, 80 + 8));
-      await tester.pump();
-      expect(taps, 1, reason: 'Div atomic transform 溢出的视觉位置必须命中');
+      final atomic = tester.renderObject<RenderDiv>(find.byKey(key));
+      await tester.tapAt(atomic.localToGlobal(const .new(15, 88)));
+      expect(taps, 0);
     });
   });
 

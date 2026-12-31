@@ -56,7 +56,7 @@ class Table extends StatefulWidget {
 }
 
 /// 序号列的文字环境：序号列宽按它实测，序号也按它绘制。
-typedef _IndexText = ({TextStyle style, TextScaler scaler, TextDirection direction, Locale? locale});
+typedef _IndexText = ({TextSpan template, TextScaler scaler, TextDirection direction, Locale? locale});
 
 /// 多级表头里的一个分组单元格：覆盖的显示列范围与对应的分组列，没有分组的位置 column 为 null。
 typedef _GroupSpan = ({int start, int end, TableColumn? column});
@@ -413,10 +413,12 @@ class _TableViewState extends State<Table> {
       return;
     }
     final next = (
-      style: (Div.maybeOf(context)?.textStyle ?? const TextStyle())
-          .merge(Style.toTextStyle(style.table))
-          .merge(Style.toTextStyle(style.row))
-          .merge(Style.toTextStyle(style.cell)),
+      template: TextSpan(
+        style: (Div.maybeOf(context)?.textStyle ?? Style.toTextStyle(null))
+            .merge(Style.toTextStyle(style.table))
+            .merge(Style.toTextStyle(style.row))
+            .merge(Style.toTextStyle(style.cell)),
+      ),
       scaler: MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling,
       direction: Directionality.maybeOf(context) ?? TextDirection.ltr,
       locale: Localizations.maybeLocaleOf(context),
@@ -686,7 +688,7 @@ class _TableViewState extends State<Table> {
         firstNumber: plan.firstOrdinal,
         rowIndex: cell.rowIndex,
         textAlign: column.indexTextAlign,
-        style: text.style.merge(Style.toTextStyle(cellStyle)),
+        template: .new(style: text.template.style!.merge(Style.toTextStyle(cellStyle))),
         textDirection: text.direction,
         textScaler: text.scaler,
         locale: text.locale,
@@ -918,6 +920,8 @@ class _TableViewState extends State<Table> {
     style: style.resize,
     semantics: Semantics(),
     event: Event(
+      // 行列边界都很窄，第一次移动就可能离开手柄，不能等到越过拖动阈值。
+      onPointerDown: (e) => e.lockMouseDrag(),
       onTapDown: (event) {
         _resizePointer = event.globalPosition.dx;
         event.stopPropagation();
@@ -965,6 +969,7 @@ class _TableViewState extends State<Table> {
       style: style.rowResize,
       semantics: Semantics(),
       event: Event(
+        onPointerDown: (e) => e.lockMouseDrag(),
         onTapDown: (event) => event.stopPropagation(),
         onTap: (event) => event.stopPropagation(),
         onVerticalDragStart: (event) {

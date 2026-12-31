@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/animation.dart' show Animation;
-import 'package:flutter/widgets.dart' as flutter show Align, ConstrainedBox;
 
 import '../../../flutter_widgets.dart';
 import '../../styles/style/style.dart' show Border, Style;

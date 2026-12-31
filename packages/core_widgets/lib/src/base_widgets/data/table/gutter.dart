@@ -2,9 +2,10 @@
 
 import 'dart:math' as math;
 
+import 'package:core_widgets/cores.dart' show TextPainter;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/foundation.dart' show listEquals;
-import 'package:flutter/rendering.dart';
+import 'package:flutter/rendering.dart' hide TextPainter;
 
 /// 单个可见序号的几何输入。
 typedef OrdinalGutterEntry = ({
@@ -33,7 +34,7 @@ final class RenderOrdinalGutter extends RenderBox {
     required int totalRows,
     required int firstNumber,
     required int minChars,
-    required List<TextStyle> styles,
+    required List<TextSpan> templates,
     required TextDirection textDirection,
     required TextScaler textScaler,
     required EdgeInsets padding,
@@ -47,7 +48,7 @@ final class RenderOrdinalGutter extends RenderBox {
   }) : _totalRows = totalRows,
        _firstNumber = firstNumber,
        _minChars = minChars,
-       _styles = styles,
+       _templates = templates,
        _textDirection = textDirection,
        _textScaler = textScaler,
        _padding = padding,
@@ -64,7 +65,7 @@ final class RenderOrdinalGutter extends RenderBox {
     required int totalRows,
     required int firstNumber,
     required int rowIndex,
-    required TextStyle style,
+    required TextSpan template,
     required TextDirection textDirection,
     required TextScaler textScaler,
     TextAlign textAlign = TextAlign.right,
@@ -74,7 +75,7 @@ final class RenderOrdinalGutter extends RenderBox {
          totalRows: totalRows,
          firstNumber: firstNumber,
          minChars: 1,
-         styles: <TextStyle>[style],
+         templates: [template],
          textDirection: textDirection,
          textScaler: textScaler,
          padding: EdgeInsets.zero,
@@ -100,7 +101,7 @@ final class RenderOrdinalGutter extends RenderBox {
   int _totalRows;
   int _firstNumber;
   int _minChars;
-  List<TextStyle> _styles;
+  List<TextSpan> _templates;
   TextDirection _textDirection;
   TextScaler _textScaler;
   EdgeInsets _padding;
@@ -125,7 +126,7 @@ final class RenderOrdinalGutter extends RenderBox {
     required int totalRows,
     int firstNumber = 1,
     int minChars = 1,
-    required Iterable<TextStyle> styles,
+    required Iterable<TextSpan> templates,
     required TextDirection textDirection,
     required TextScaler textScaler,
     EdgeInsets padding = EdgeInsets.zero,
@@ -133,16 +134,16 @@ final class RenderOrdinalGutter extends RenderBox {
   }) {
     assert(totalRows >= 0);
     assert(minChars > 0);
-    final styleList = styles.toList(growable: false);
-    assert(styleList.isNotEmpty);
+    final templatesList = templates.toList(growable: false);
+    assert(templatesList.isNotEmpty);
     final lastNumber = firstNumber + (totalRows > 0 ? totalRows - 1 : 0);
     var width = 0.0;
     final painter = TextPainter(textDirection: textDirection, textScaler: textScaler, locale: locale, maxLines: 1);
-    for (final style in styleList) {
+    for (final template in templatesList) {
       var widestDigit = '0';
       var digitWidth = 0.0;
       for (var digit = 0; digit <= 9; digit++) {
-        painter.text = TextSpan(text: '$digit', style: style);
+        painter.text = TextSpan(text: '$digit', style: template.style);
         painter.layout();
         if (painter.width > digitWidth) {
           digitWidth = painter.width;
@@ -160,7 +161,7 @@ final class RenderOrdinalGutter extends RenderBox {
         );
       }
       for (final label in candidates) {
-        painter.text = TextSpan(text: label, style: style);
+        painter.text = TextSpan(text: label, style: template.style);
         painter.layout();
         width = math.max(width, painter.width);
       }
@@ -201,7 +202,7 @@ final class RenderOrdinalGutter extends RenderBox {
     totalRows: _totalRows,
     firstNumber: _firstNumber,
     minChars: _minChars,
-    styles: _styles,
+    templates: _templates,
     textDirection: _textDirection,
     textScaler: _textScaler,
     padding: _padding,
@@ -213,7 +214,7 @@ final class RenderOrdinalGutter extends RenderBox {
     required int totalRows,
     required int firstNumber,
     required int minChars,
-    required List<TextStyle> styles,
+    required List<TextSpan> templates,
     required TextDirection textDirection,
     required TextScaler textScaler,
     required EdgeInsets padding,
@@ -229,7 +230,7 @@ final class RenderOrdinalGutter extends RenderBox {
         _totalRows != totalRows ||
         _firstNumber != firstNumber ||
         _minChars != minChars ||
-        !listEquals(_styles, styles) ||
+        !listEquals(_templates, templates) ||
         _textDirection != textDirection ||
         _textScaler != textScaler ||
         _padding != padding ||
@@ -249,7 +250,7 @@ final class RenderOrdinalGutter extends RenderBox {
     _totalRows = totalRows;
     _firstNumber = firstNumber;
     _minChars = minChars;
-    _styles = styles;
+    _templates = templates;
     _textDirection = textDirection;
     _textScaler = textScaler;
     _padding = padding;
@@ -273,7 +274,7 @@ final class RenderOrdinalGutter extends RenderBox {
     required int totalRows,
     required int firstNumber,
     required int rowIndex,
-    required TextStyle style,
+    required TextSpan template,
     required TextDirection textDirection,
     required TextScaler textScaler,
     TextAlign textAlign = TextAlign.right,
@@ -284,7 +285,7 @@ final class RenderOrdinalGutter extends RenderBox {
       totalRows: totalRows,
       firstNumber: firstNumber,
       minChars: 1,
-      styles: <TextStyle>[style],
+      templates: [template],
       textDirection: textDirection,
       textScaler: textScaler,
       padding: EdgeInsets.zero,
@@ -368,7 +369,7 @@ final class RenderOrdinalGutter extends RenderBox {
     final numberWidth = _numberWidth ??= measureWidth(
       totalRows: _totalRows,
       firstNumber: _firstNumber,
-      styles: _styles,
+      templates: _templates,
       textDirection: _textDirection,
       textScaler: _textScaler,
       locale: _locale,
@@ -391,9 +392,9 @@ final class RenderOrdinalGutter extends RenderBox {
         ));
         continue;
       }
-      final styleIndex = entry.active && _styles.length > 1 ? 1 : 0;
+      final templateIndex = entry.active && _templates.length > 1 ? 1 : 0;
       _painter
-        ..text = TextSpan(text: label, style: _styles[styleIndex])
+        ..text = TextSpan(text: label, style: _templates[templateIndex].style)
         ..textAlign = _textAlign
         ..textDirection = _textDirection
         ..textScaler = _textScaler
@@ -446,7 +447,7 @@ class OrdinalGutterHost extends LeafRenderObjectWidget {
     required this.totalRows,
     this.firstNumber = 1,
     this.minChars = 1,
-    required this.styles,
+    required this.templates,
     required this.textDirection,
     required this.textScaler,
     this.padding = EdgeInsets.zero,
@@ -465,7 +466,7 @@ class OrdinalGutterHost extends LeafRenderObjectWidget {
     required int totalRows,
     required int firstNumber,
     required int rowIndex,
-    required TextStyle style,
+    required TextSpan template,
     required TextDirection textDirection,
     required TextScaler textScaler,
     TextAlign textAlign = TextAlign.right,
@@ -475,7 +476,7 @@ class OrdinalGutterHost extends LeafRenderObjectWidget {
          key: key,
          totalRows: totalRows,
          firstNumber: firstNumber,
-         styles: <TextStyle>[style],
+         templates: [template],
          textDirection: textDirection,
          textScaler: textScaler,
          textAlign: textAlign,
@@ -498,7 +499,8 @@ class OrdinalGutterHost extends LeafRenderObjectWidget {
   final int minChars;
 
   /// 普通和活动序号的样式，宽度取所有样式的最大值。
-  final List<TextStyle> styles;
+  /// 只复用原型的样式，数字内容在绘制时按可见序号生成。
+  final List<TextSpan> templates;
 
   /// 文字方向，也用于解析方向性对齐。
   final TextDirection textDirection;
@@ -535,7 +537,7 @@ class OrdinalGutterHost extends LeafRenderObjectWidget {
     totalRows: totalRows,
     firstNumber: firstNumber,
     minChars: minChars,
-    styles: styles,
+    templates: templates,
     textDirection: textDirection,
     textScaler: textScaler,
     padding: padding,
@@ -554,7 +556,7 @@ class OrdinalGutterHost extends LeafRenderObjectWidget {
       totalRows: totalRows,
       firstNumber: firstNumber,
       minChars: minChars,
-      styles: styles,
+      templates: templates,
       textDirection: textDirection,
       textScaler: textScaler,
       padding: padding,

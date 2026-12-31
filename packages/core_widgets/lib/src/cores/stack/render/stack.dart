@@ -4,9 +4,8 @@ part of '../stack.dart';
 final class _RenderStack extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _StackParentData>,
-        RenderBoxContainerDefaultsMixin<RenderBox, _StackParentData>,
-        OverflowHitBounds
-    implements OverflowHitTestHost, SelectionPaintOrderChildren {
+        RenderBoxContainerDefaultsMixin<RenderBox, _StackParentData>
+    implements SelectionPaintOrderChildren {
   _RenderStack({
     required this._alignment,
     required this._textDirection,
@@ -43,14 +42,13 @@ final class _RenderStack extends RenderBox
     markNeedsLayout();
   }
 
-  /// 裁剪行为。裁剪即封口——变化要重算命中边界。
+  /// 只控制绘制裁剪，命中范围始终由 RenderBox 的尺寸限定。
   Clip get clipBehavior => _clipBehavior;
   Clip _clipBehavior;
   set clipBehavior(Clip value) {
     if (_clipBehavior == value) return;
     _clipBehavior = value;
     markNeedsPaint();
-    markHitBoundsDirty();
     markNeedsSemanticsUpdate();
   }
 
@@ -58,7 +56,6 @@ final class _RenderStack extends RenderBox
   Alignment get _alignmentValue => _resolvedAlignment ??= alignment.resolve(textDirection);
 
   final _order = _LayerOrderCache();
-  late final _overflowHitProxies = OverflowHitProxyRegistry(this);
   bool _orderDirty = false;
   int _unorderedEdges = 0;
   int _hiddenCount = 0;
@@ -144,30 +141,8 @@ final class _RenderStack extends RenderBox
       return;
     }
     markNeedsPaint();
-    markHitBoundsDirty();
     markNeedsSemanticsUpdate();
   }
-
-  @override
-  void registerOverflowHitTestProxy(RenderBox candidate) {
-    _overflowHitProxies.register(candidate);
-    markHitBoundsDirty();
-  }
-
-  @override
-  void unregisterOverflowHitTestProxy(RenderBox candidate) {
-    _overflowHitProxies.unregister(candidate);
-    markHitBoundsDirty();
-  }
-
-  @override
-  void markOverflowHitTestProxyDirty(RenderBox candidate) {
-    _overflowHitProxies.markDirty(candidate);
-    markHitBoundsDirty();
-  }
-
-  @override
-  void visitOverflowHitTestProxyBounds(void Function(Rect bounds) visitor) => _overflowHitProxies.visitBounds(visitor);
 
   /// 换层不触发布局。记录可见的越界子项数，避免隐藏子项重新出现时漏裁剪。
   int _visibleOverflowCount = 0;
@@ -178,7 +153,6 @@ final class _RenderStack extends RenderBox
   @override
   void performLayout() {
     _visibleOverflowCount = 0;
-    markHitBoundsDirty();
 
     final constraints = this.constraints;
     if (childCount == 0) {
@@ -264,49 +238,11 @@ final class _RenderStack extends RenderBox
     return constraints.constrain(Size(width, height));
   }
 
-  // --- 溢出命中边界协议（OverflowHitBounds） --------------------------------
-
-  @override
-  Rect get selfHitRect => Offset.zero & size;
-
-  /// 裁剪即封口：与 [paint] 是否真裁剪同源，避免"画不出却点得到"。
-  @override
-  bool get clipsHitBounds => clipBehavior != Clip.none && _hasVisualOverflow;
-
-  @override
-  void visitHitBoundsChildren(void Function(RenderBox child, Offset offset) visitor) {
-    var child = firstChild;
-    while (child != null) {
-      final pd = child.parentData! as _StackParentData;
-      if (pd.zIndex >= 0) visitor(child, pd.offset);
-      child = pd.nextSibling;
-    }
-  }
-
-  @override
-  bool hitTest(BoxHitTestResult result, {required Offset position}) {
-    if (!_containsForHitTest(position)) {
-      // CSS overflow: visible —— 画得出即点得到。不在自身盒内但在子溢出聚合
-      // 边界内时，只可能命中溢出的子（本节点自身不 hitTestSelf）。裁剪节点
-      // 边界已封口，此分支恒 miss。
-      if (!hitBoundsContains(position)) return false;
-      return hitTestChildren(result, position: position);
-    }
-    final hitChild = hitTestChildren(result, position: position);
-    if (hitChild || hitTestSelf(position)) {
-      result.add(BoxHitTestEntry(this, position));
-      return true;
-    }
-    return hitChild;
-  }
-
-  bool _containsForHitTest(Offset position) => (Offset.zero & size).contains(position);
-
   /// 命中顺序 = 绘制逆序（上层优先），与 zIndex 一致。
   @override
   bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
     final ordered = _explicitPaintOrder;
-    if (ordered == null && _hiddenCount == 0 && !_overflowHitProxies.hasCandidates) {
+    if (ordered == null && _hiddenCount == 0) {
       return defaultHitTestChildren(result, position: position);
     }
 
@@ -333,7 +269,6 @@ final class _RenderStack extends RenderBox
         },
       );
       if (hit) return true;
-      if (_overflowHitProxies.hitTestForChild(result, position: position, directChild: currentChild)) return true;
       if (ordered == null) {
         child = pd.previousSibling;
       } else if (orderedIndex == 0) {
@@ -370,7 +305,6 @@ final class _RenderStack extends RenderBox
 
   @override
   void paint(PaintingContext context, Offset offset) {
-    if (_overflowHitProxies.syncForPaint()) markHitBoundsDirty();
     if (clipBehavior != Clip.none && _hasVisualOverflow) {
       _clipRectLayer.layer = context.pushClipRect(
         needsCompositing,
@@ -475,8 +409,6 @@ final class _RenderStack extends RenderBox
     properties.add(IntProperty('zIndexInversions', _unorderedEdges));
     properties.add(IntProperty('layerOrderRebuilds', _order.debugRebuildCount));
     properties.add(IntProperty('layerComparisons', _order.debugComparisons));
-    properties.add(IntProperty('overflowHitProxies', _overflowHitProxies.candidateCount));
-    properties.add(IntProperty('overflowHitGeometryVersion', _overflowHitProxies.geometryVersion));
     properties.add(EnumProperty<Clip>('clipBehavior', clipBehavior, defaultValue: Clip.hardEdge));
   }
 }

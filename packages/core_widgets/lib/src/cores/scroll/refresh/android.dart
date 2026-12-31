@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show ValueListenable;
-import 'package:flutter/painting.dart' as flutter show BoxShadow;
 
 import '../../../../flutter_widgets.dart';
 import '../../../styles/style/style.dart' show Style, Transform;
@@ -98,28 +97,30 @@ class _RefreshIndicator extends StatelessWidget {
     final endTrim = canceling ? 0.0 : _kMaxProgressAngle * adjusted.clamp(0.0, 1.0);
     final ringRotation = canceling ? 0.0 : (-0.25 + 0.4 * adjusted + tensionPercent * 2) * 0.5;
 
-    return Div(
-      style: const Style(alignment: Alignment.topCenter, pointerEvents: .none),
+    return IgnorePointer(
       child: Div(
-        style: Style(
-          width: _kCircleDiameter,
-          height: _kCircleDiameter,
-          bgColor: bgColor,
-          borderRadius: .all(Radius.circular(_kCircleDiameter / 2)),
-          boxShadow: [flutter.BoxShadow(color: const Color(0x2e000000), blurRadius: 5, offset: const Offset(0, 2))],
-          transform: .matrix(scale, 0, 0, scale, 0, travel),
-          alignment: .center,
-        ),
+        style: const .new(alignment: .topCenter),
         child: Div(
-          style: Style(
-            opacity: snapshot.status == RefreshIndicatorStatus.drag || canceling ? 0.3 : 1.0,
-            transition: const [.all(Duration(milliseconds: 300))],
+          style: .new(
+            width: _kCircleDiameter,
+            height: _kCircleDiameter,
+            bgColor: bgColor,
+            borderRadius: .all(.circular(_kCircleDiameter / 2)),
+            boxShadow: const [.new(color: .new(0x2e000000), blurRadius: 5, offset: .new(0, 2))],
+            transform: .matrix(scale, 0, 0, scale, 0, travel),
+            alignment: .center,
           ),
-          child: _AndroidRefreshSpinner(
-            status: snapshot.status,
-            color: color,
-            endTrim: endTrim,
-            rotation: ringRotation,
+          child: Div(
+            style: .new(
+              opacity: snapshot.status == RefreshIndicatorStatus.drag || canceling ? 0.3 : 1.0,
+              transition: const [.all(.new(milliseconds: 300))],
+            ),
+            child: _AndroidRefreshSpinner(
+              status: snapshot.status,
+              color: color,
+              endTrim: endTrim,
+              rotation: ringRotation,
+            ),
           ),
         ),
       ),

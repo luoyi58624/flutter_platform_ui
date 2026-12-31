@@ -48,7 +48,6 @@ export 'package:flutter/widgets.dart'
         Listener,
         KeyboardListener,
         FocusableActionDetector,
-        IgnorePointer,
         MagnifierBuilder,
         // 表单与表格
         Form,

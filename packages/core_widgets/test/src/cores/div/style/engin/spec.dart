@@ -68,7 +68,7 @@ void main() {
     parent: parent,
   );
 
-  test('派生样式的动态变体不能误用基础声明的静态缓存', () {
+  test('派生样式的动态变体不能走静态声明的直接求值路径', () {
     const style = _HoverStyle();
     expect(resolve(style).box.width, isNull);
     expect(resolve(style, active: true).box.width?.pxPart, 40);
@@ -148,7 +148,10 @@ void main() {
       expect(value.box.width?.pxPart, i + 1);
       expect(value.box.height?.resolve(80), 40);
       expect(value.box.bgColor, style.bgColor);
-      expect(resolve(style), same(value));
+      final next = resolve(style);
+      expect(next, value);
+      expect(next, isNot(same(value)));
+      expect(next.box, isNot(same(value.box)));
     }
     final invalid = resolve(const .new(width: -10, height: '-5%', bgColor: ink));
     expect(invalid.box.width, isNull);
@@ -170,7 +173,7 @@ void main() {
     expect(resolve(active, active: true).box, box);
   });
 
-  test('100 份静态声明首次解析不分配稀疏表，成为变体时才按声明身份保留字段', () {
+  test('静态声明直接求值不建表，成为变体时才按声明身份保留字段', () {
     final styles = List<Style>.generate(
       100,
       (i) => .new(width: 48 + i, height: 8, bgColor: i.isOdd ? ink : other, maxLines: 1),
@@ -181,9 +184,9 @@ void main() {
       expect(value.box.height?.pxPart, 8);
       expect(value.box.bgColor, i.isOdd ? ink : other);
       expect(value.maxLines, 1);
-      expect(resolve(style), same(value));
+      expect(resolve(style), value);
     }
-    expect(BenchmarkProbe.builderBuildCount, 100);
+    expect(BenchmarkProbe.builderBuildCount, 200);
     expect(BenchmarkProbe.declarationListCount, 0);
 
     final rule = Style(width: 4, height: 9, opacity: 0.5, onHover: styles.first);
@@ -196,7 +199,7 @@ void main() {
     expect(BenchmarkProbe.declarationListCount, 2);
     final child = resolve(styles.first, parent: const .new(textAlign: .center));
     expect(child.textAlign, TextAlign.center);
-    expect(child.box, same(resolve(styles.first).box));
+    expect(child.box, resolve(styles.first).box);
     expect(resolve(rule, active: true), sample);
     expect(BenchmarkProbe.declarationListCount, 2);
   });
@@ -213,25 +216,22 @@ void main() {
     expect(BenchmarkProbe.builderBuildCount, builds);
   });
 
-  test('同一静态声明挂载 100 次，只构建一次。等值不同身份不全局驻留', () {
-    Style fresh() => .new(width: 48, height: 8, bgColor: ink, options: const .new(pixelSnap: true));
-    final style = fresh();
+  test('带局部选项的同一声明只提取一次字段，每次独立求值都重新构建结果', () {
+    const style = Style(width: 48, height: 8, bgColor: ink, options: .new(pixelSnap: true));
     final first = resolve(style);
     expect(first.box.width, const Dimension.pixels(48));
     expect(first.box.bgColor, ink);
     expect(first.options?.pixelSnap, isTrue);
-    for (var i = 1; i < 100; i++) {
-      expect(resolve(style, active: i.isEven), same(first));
-    }
-    expect(BenchmarkProbe.cascadeTickCount, 100);
-    expect(BenchmarkProbe.builderBuildCount, 1);
-    final second = resolve(fresh());
+    final second = resolve(style, active: true);
     expect(second, first);
     expect(second, isNot(same(first)));
+    expect(second.box, isNot(same(first.box)));
+    expect(BenchmarkProbe.declarationListCount, 1);
     expect(BenchmarkProbe.builderBuildCount, 2);
     expect(resolve(null, parent: first), same(ResolvedStyle.initial));
-    expect(resolve(style, parent: first), same(first));
-    expect(BenchmarkProbe.builderBuildCount, 2);
+    expect(resolve(style, parent: first), first);
+    expect(BenchmarkProbe.declarationListCount, 1);
+    expect(BenchmarkProbe.builderBuildCount, 3);
   });
 
   test('同一个声明穿过不同父文字、对齐、图标和变量，不捕获父快照', () {
@@ -255,7 +255,7 @@ void main() {
     expect(child.vars, same(parent.vars));
     expect(child.box.width, const Dimension.percent(50));
     expect(resolve(style).vars, same(ResolvedStyle.initial.vars));
-    expect(resolve(style), same(root));
+    expect(resolve(style), root);
 
     // 等值旧变量表允许就地稳定化，但不能借此跨树保留旧引用。
     final previous = ResolvedStyle(vars: {}).vars;
@@ -264,10 +264,9 @@ void main() {
     expect(resolve(style).vars, isNot(same(previous)));
   });
 
-  test('同一静态声明跨 100 个非默认父级复用本地盒，不能复用父级文字和变量', () {
+  test('同一声明跨 100 个非默认父级只共享字段表，按各自父值构建结果和本地盒', () {
     final style = Style(width: '50%', height: 8, bgColor: ink, fontSize: 12, maxLines: 1);
     final boxes = Set<ResolvedBox>.identity();
-    final lengths = Set<Dimension>.identity();
     for (var i = 0; i < 100; i++) {
       final parent = ResolvedStyle(
         textStyle: .new(color: i.isEven ? ink : other),
@@ -281,19 +280,20 @@ void main() {
       expect(result.inheritedBox, same(parent.inheritedBox));
       expect(result.vars, same(parent.vars));
       boxes.add(result.box);
-      lengths.add(result.box.width!);
-      lengths.add(result.box.height!);
+      expect(result.box.width?.resolve(80), 40);
+      expect(result.box.height?.pxPart, 8);
     }
-    expect(boxes.length, 1);
-    expect(lengths.length, 2);
+    expect(boxes, hasLength(100));
+    expect(BenchmarkProbe.declarationListCount, 1);
     final root = resolve(style);
-    expect(root.box, same(boxes.single));
+    expect(boxes.contains(root.box), isFalse);
+    expect(root.box, boxes.first);
     expect(root.vars, same(ResolvedStyle.initial.vars));
     expect(root.box.width?.percentPart, 50);
-    expect(resolve(style), same(root));
+    expect(resolve(style), root);
   });
 
-  test('缓存过的基础声明作为变体，只覆盖它声明的字段，auto 仍能撤销宽度', () {
+  test('直接求值过的基础声明作为变体，只覆盖它声明的字段，auto 仍能撤销宽度', () {
     final hover = Style(width: 'auto', bgColor: ink);
     final base = Style(width: 25, height: 16, onHover: hover);
     expect(resolve(hover).box.width, isNull);

@@ -1,11 +1,10 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/src/cores/div/render/hit_bounds.dart' show OverflowHitBounds;
 import 'package:core_widgets/style.dart';
 import 'package:flutter/rendering.dart' show StackParentData;
 import 'package:flutter/semantics.dart' show SemanticsNode;
-import 'package:flutter/widgets.dart' as flutter show Positioned;
+import 'package:flutter/widgets.dart' as flutter show MouseRegion, Positioned;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/layout.dart';
@@ -482,87 +481,87 @@ void main() {
     });
   });
 
-  group('事件裁剪：溢出命中', () {
-    testWidgets('clipBehavior none 时溢出子仍可命中', (tester) async {
-      final log = <String>[];
+  group('Stack 命中边界', () {
+    testWidgets('穿透式鼠标观察层和下层各命中一次', (tester) async {
+      const front = ValueKey('front'), back = ValueKey('back');
       await tester.pumpWidget(
         _app(
-          // 定尺父级必须用 Div：官方 SizedBox 按 size 剪枝且不外传子溢出，
-          // 是溢出命中协议的链断点，会在事件到达 stack 之前就掐掉。
-          Div(
-            style: const Style(width: 100, height: 100),
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                // 子右下角溢出父盒 20px。
-                Positioned(
-                  left: 80,
-                  top: 80,
-                  child: _HitProbe(tag: 'overflow', log: log),
+          const Stack(
+            children: [
+              Div(
+                key: back,
+                style: .new(width: 40, height: 40, bgColor: .new(0xff000000)),
+              ),
+              flutter.MouseRegion(
+                opaque: false,
+                child: Stack(
+                  children: [
+                    Div(
+                      key: front,
+                      style: .new(width: 40, height: 40, bgColor: .new(0xff000000)),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       );
-      // 子占 [80,120)×[80,120)：(110,110) 在父盒 100×100 之外、子可见区之内。
-      // 注意别取 (120,120)——Rect.contains 对 right/bottom 排他，正好差一像素。
-      await tester.tapAt(const Offset(110, 110));
-      expect(log, ['overflow'], reason: 'overflow visible 下画得出即点得到');
+      final path = tester.hitTestOnBinding(const .new(20, 20)).path;
+      for (final key in [front, back]) {
+        final node = tester.renderObject(find.byKey(key));
+        expect(path.where((entry) => identical(entry.target, node)), hasLength(1));
+      }
     });
 
-    testWidgets('默认使用 hardEdge，裁剪溢出绘制和命中，保留盒内部分', (tester) async {
-      final log = <String>[];
-      await tester.pumpWidget(
-        _app(
-          // 父级用 Div：否则官方 SizedBox 自己就把外部命中剪掉了，
-          // 测不出"封口"究竟是 stack 做的还是父级做的。
-          Div(
-            style: const Style(width: 100, height: 100),
-            child: Stack(
+    for (final clip in [Clip.none, Clip.hardEdge]) {
+      testWidgets('$clip 只影响绘制，越界子项仅盒内部分可点', (tester) async {
+        final log = <String>[];
+        final probe = _HitProbe(tag: 'target', log: log);
+        await tester.pumpWidget(
+          _app(
+            Stack(
+              clipBehavior: clip,
               children: [
-                Positioned(
-                  left: 80,
-                  top: 80,
-                  child: _HitProbe(tag: 'clipped', log: log),
-                ),
+                // 由非定位子定尺，避免在 Stack 外包一层定尺盒而提前截断命中。
+                const TestBox(width: 100, height: 100),
+                Positioned(left: 80, top: 80, child: probe),
               ],
             ),
           ),
-        ),
-      );
-      expect(tester.widget<Stack>(find.byType(Stack)).clipBehavior, Clip.hardEdge);
-      final render = tester.renderObject<RenderBox>(find.byType(Stack));
-      final child = tester.renderObject<RenderBox>(find.byType(_HitProbe));
-      expect(render.describeApproximatePaintClip(child), Offset.zero & render.size);
-      await tester.tapAt(const Offset(110, 110));
-      expect(log, isEmpty, reason: '裁剪后画不出来，就不该点得到');
-      // 盒内部分仍可命中。
-      await tester.tapAt(const Offset(90, 90));
-      expect(log, ['clipped']);
-    });
+        );
+        final stack = tester.renderObject<RenderBox>(find.byType(Stack));
+        final child = tester.renderObject<RenderBox>(find.byWidget(probe));
+        expect(stack.describeApproximatePaintClip(child), clip == .none ? null : Offset.zero & stack.size);
+        await tester.tapAt(const .new(110, 110));
+        expect(log, isEmpty);
+        await tester.tapAt(const .new(90, 90));
+        expect(log, ['target']);
+      });
+    }
 
-    testWidgets('越界子项仅切换 zIndex 时同步更新裁剪和命中', (tester) async {
+    testWidgets('越界子项仅切换 zIndex 时同步更新默认裁剪和命中', (tester) async {
       final log = <String>[];
       final target = _HitProbe(tag: 'target', log: log);
       Future<void> check(int zIndex) async {
         await tester.pumpWidget(
           _app(
-            Div(
-              style: Style(width: 100, height: 100),
-              child: Stack(
-                children: [Positioned(left: 80, top: 80, zIndex: zIndex, child: target)],
-              ),
+            Stack(
+              children: [
+                const TestBox(width: 100, height: 100),
+                Positioned(left: 80, top: 80, zIndex: zIndex, child: target),
+              ],
             ),
           ),
         );
+        expect(tester.widget<Stack>(find.byType(Stack)).clipBehavior, Clip.hardEdge);
         final stack = tester.renderObject<RenderBox>(find.byType(Stack));
         final child = tester.renderObject<RenderBox>(find.byWidget(target));
         expect(stack.describeApproximatePaintClip(child), zIndex < 0 ? null : Offset.zero & stack.size);
         log.clear();
-        await tester.tapAt(Offset(110, 110));
+        await tester.tapAt(const .new(110, 110));
         expect(log, isEmpty);
-        await tester.tapAt(Offset(90, 90));
+        await tester.tapAt(const .new(90, 90));
         expect(log, zIndex < 0 ? isEmpty : ['target']);
       }
 
@@ -571,98 +570,41 @@ void main() {
       await check(-1);
     });
 
-    testWidgets('hitTestBounds 外传给祖先，祖先剪枝不误杀', (tester) async {
+    testWidgets('高层不可绕过中间盒，越界处命中下层，重排后按新位置命中', (tester) async {
       final log = <String>[];
-      await tester.pumpWidget(
+      Future<void> place(double left) => tester.pumpWidget(
         _app(
-          // 外层 Div 比内层 stack 小，靠协议聚合拿到溢出边界。
-          Div(
-            style: const Style(width: 60, height: 60),
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Positioned(
-                  left: 50,
-                  top: 50,
-                  child: _HitProbe(tag: 'deep', log: log),
+          Stack(
+            children: [
+              Positioned(
+                left: left,
+                top: 0,
+                zIndex: 9,
+                child: TestBox(
+                  width: 100,
+                  height: 100,
+                  child: Div(
+                    style: const .new(transform: .translateX(80)),
+                    event: .new(onTap: (_) => log.add('top')),
+                  ),
                 ),
-              ],
-            ),
+              ),
+              Positioned(
+                left: 80,
+                top: 20,
+                child: _HitProbe(tag: 'bottom', log: log),
+              ),
+            ],
           ),
         ),
       );
-      final render = tester.renderObject<OverflowHitBounds>(find.byType(Stack));
-      expect(render.hasHitBoundsOverflow, isTrue);
-      expect(render.hitTestBounds.right, greaterThan(60));
-
-      await tester.tapAt(const Offset(80, 80));
-      expect(log, ['deep'], reason: '溢出边界经协议上传，祖先不按 size 误剪');
-    });
-
-    testWidgets('无溢出时零额外开销（hasHitBoundsOverflow == false）', (tester) async {
-      await tester.pumpWidget(
-        _app(
-          const TestBox(
-            width: 200,
-            height: 200,
-            child: Stack(children: [Positioned(left: 10, top: 10, width: 20, height: 20, child: TestBox())]),
-          ),
-        ),
-      );
-      final render = tester.renderObject<OverflowHitBounds>(find.byType(Stack));
-      expect(render.hasHitBoundsOverflow, isFalse);
-    });
-
-    testWidgets('命中顺序按 zIndex 逆序，溢出区同样成立', (tester) async {
-      final log = <String>[];
-      await tester.pumpWidget(
-        _app(
-          Div(
-            style: const Style(width: 100, height: 100),
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Positioned(
-                  left: 80,
-                  top: 80,
-                  zIndex: 9,
-                  child: _HitProbe(tag: 'top', log: log),
-                ),
-                Positioned(
-                  left: 80,
-                  top: 80,
-                  child: _HitProbe(tag: 'bottom', log: log),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-      await tester.tapAt(const Offset(110, 110));
-      expect(log, ['top'], reason: '溢出区的命中同样走 zIndex 逆序');
-    });
-
-    testWidgets('布局变化后命中边界失效重算', (tester) async {
-      Widget build(double left) {
-        return _app(
-          TestBox(
-            width: 100,
-            height: 100,
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [Positioned(left: left, top: 10, child: const TestBox(width: 40, height: 40))],
-            ),
-          ),
-        );
-      }
-
-      await tester.pumpWidget(build(10));
-      final render = tester.renderObject<OverflowHitBounds>(find.byType(Stack));
-      expect(render.hasHitBoundsOverflow, isFalse);
-
-      await tester.pumpWidget(build(90));
-      expect(render.hasHitBoundsOverflow, isTrue, reason: 'performLayout 必须标脏命中边界');
-      expect(render.hitBoundsPre.right, 130.0);
+      await place(0);
+      await tester.tapAt(const .new(90, 30));
+      await tester.tapAt(const .new(110, 30));
+      expect(log, ['top', 'bottom']);
+      await place(20);
+      await tester.tapAt(const .new(110, 30));
+      expect(log, ['top', 'bottom', 'top']);
     });
   });
 }

@@ -1090,8 +1090,12 @@ class _TableViewportElement extends _LazyElement with NotifiableElementMixin, Vi
   _TableViewportElement(_TableViewport super.widget);
 }
 
-class _RenderTableViewport extends _RenderLazyBox {
+class _RenderTableViewport extends _RenderLazyBox implements WheelHoverRegion {
   _RenderTableViewport(this._grid, this._vertical, this._horizontal);
+
+  // 行线的边界只复用单元格；行平移、裁剪和悬停底色也应止于表格，不重画整个客户区。
+  @override
+  bool get isRepaintBoundary => true;
 
   final _TableGrid _grid;
   final _RowExtents _extents = _RowExtents();
@@ -1171,8 +1175,10 @@ class _RenderTableViewport extends _RenderLazyBox {
 
   static bool _isBar(int slot) => slot < 0;
 
-  // 最近一次布局的结果。
+  // 目标挂载窗口。滚动时按已有行高预判，布局后用实测结果修正。
   (int, int) _range = (0, 0);
+
+  // 最近一次布局的结果。
   double _topHeight = 0;
   double _bottomHeight = 0;
   double _bodyViewport = 0;
@@ -1188,6 +1194,11 @@ class _RenderTableViewport extends _RenderLazyBox {
   double get _pixels => _bounded ? _vertical.pixels : 0;
 
   Rect get _bodyRect => Rect.fromLTWH(0, _topHeight, size.width, _bodyViewport);
+
+  @override
+  bool movesWithAxis(Axis axis, Offset position) => axis == .vertical
+      ? _bodyRect.contains(position)
+      : position.dx >= _grid.leftWidth && position.dx < _grid.rightBandX;
 
   @override
   void attach(PipelineOwner owner) {
@@ -1216,7 +1227,11 @@ class _RenderTableViewport extends _RenderLazyBox {
   void _scrolled() {
     if (!hasSize || !_bounded) return;
     final pixels = _vertical.pixels;
-    if (_extents.range(pixels, pixels + _bodyViewport) != _range) {
+    final next = _extents.range(pixels, pixels + _bodyViewport);
+    if (next != _range) {
+      // 首轮就按新窗口挂载，避免每次跨行先同步、测量一遍旧窗口。
+      // 变高行仍由布局根据实测高度校正，锚点也只在布局完成后更新。
+      _range = next;
       markNeedsLayout();
     } else {
       markNeedsPaint();

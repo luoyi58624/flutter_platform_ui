@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart' show Diagnosticable;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'var_bucket.dart' as var_bucket;
+
 /// 帧外同步派发只需要读者身份和标脏入口；直接记录请求，不让框架合并重复通知。
 class _Reader extends Fake with Diagnosticable implements Element {
   _Reader(this.id, this.marks);
@@ -40,6 +42,7 @@ class _Value {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  group('var_bucket', var_bucket.main);
 
   test('固定种子混合订阅、移除、重挂和重新收集，逐次与读者键集合全扫描对照', () {
     final random = Random(0x7121);

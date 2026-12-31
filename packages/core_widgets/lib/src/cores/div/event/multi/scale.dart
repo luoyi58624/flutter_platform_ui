@@ -25,7 +25,7 @@ extension _ScaleEvents on EventEngin {
           (route, listen ? route.hosts.sublist(route.hosts.indexOf(this) + 1) : null),
     ];
     for (final (route, _) in routes) {
-      if (route._inScale(this)) route._taps?.cancelAll();
+      if (route._inScale(this)) route._cancelTaps();
       if (!_canStartScale(declaration, state)) return;
     }
     state.active = true;

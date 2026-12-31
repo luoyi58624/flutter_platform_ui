@@ -3,18 +3,20 @@ part of 'engin.dart';
 /// 单层声明的稀疏字段表与位图，挂载和后续级联共用。
 @internal
 final class StyleSpec {
-  /// 校验整棵声明，未激活的非法分支也必须在第一次解析时报错。
+  /// 只提取当前层的字段，变体树由 [StyleVariants] 在扫描路径时统一校验。
   StyleSpec(this._style) {
-    StyleVariants.validateConfiguration(_style);
+    assert(++BenchmarkProbe.declarationListCount > 0);
+    _read(_style, (field, value) => declarations.add((field, value)));
   }
 
   final Style _style;
 
+  /// 仅在需要合并或读掩码时创建，变体、继承剪枝、入场和关键帧共用。
+  final declarations = <(TransitionField, Object)>[];
+
   /// 默认继承下的静态声明可以边读边写。需要重复覆盖才保留稀疏表。
-  void _read(void Function(TransitionField, Object) put, {bool projectBox = false}) {
-    final style = _style;
+  static void _read(Style style, void Function(TransitionField, Object) put, {bool projectBox = false}) {
     // 一次读完当前层的属性。只收非空值，'auto' 必须保留以覆盖前面层级的宽度。
-    // 按 TransitionField 顺序排，局部盒在末尾；复用整盒时可跳过该组。
     if (style.color case final v?) put(.color, v);
     if (style.fontSize case final v?) put(.fontSize, v);
     if (style.fontWeight case final v?) put(.fontWeight, v);
@@ -22,13 +24,11 @@ final class StyleSpec {
     if (style.fontFamily case final v?) put(.fontFamily, v);
     if (style.lineHeight case final v?) put(.lineHeight, v);
     if (style.letterSpacing case final v?) put(.letterSpacing, v);
-    if (style.wordSpacing case final v?) put(.wordSpacing, v);
     if (style.textAlign case final v?) put(.textAlign, v);
     if (style.textShadow case final v?) put(.textShadow, v);
     if (style.textDecorationLine case final v?) put(.textDecorationLine, v);
     if (style.textDecorationColor case final v?) put(.textDecorationColor, v);
     if (style.textDecorationStyle case final v?) put(.textDecorationStyle, v);
-    if (style.textDecorationThickness case final v?) put(.textDecorationThickness, v);
     if (style.fontFamilyFallback case final v?) put(.fontFamilyFallback, v);
     if (style.fontFeatureSettings case final v?) put(.fontFeatureSettings, v);
     if (style.textBackgroundColor case final v?) put(.textBackgroundColor, v);
@@ -38,7 +38,6 @@ final class StyleSpec {
     if (style.fontVariationSettings case final v?) put(.fontVariationSettings, v);
     if (style.direction case final v?) put(.direction, v);
     if (style.cursor case final v?) put(.cursor, v);
-    if (style.pointerEvents case final v?) put(.pointerEvents, v);
     if (style.iconSize case final v?) put(.iconSize, v);
     if (style.iconColor case final v?) put(.iconColor, v);
     if (!projectBox) {
@@ -73,56 +72,36 @@ final class StyleSpec {
 
   /// 仅限默认继承下的静态声明。其他字段仍由同一遍扫描处理，不能因有宽高而漏掉装饰。
   /// 只给宽高和底色时直接得到不可变盒，避免先复制、再比较整份可变盒。
-  ResolvedStyle _readDefaults() {
+  static ResolvedStyle _readDefaults(Style style) {
     ResolvedStyleBuilder? builder;
-    _read((field, value) => field.write(builder ??= .empty(), value), projectBox: true);
+    _read(style, (field, value) => field.write(builder ??= .empty(), value), projectBox: true);
     final mixed = builder;
     if (mixed != null) {
-      if (_style.width case final v?) TransitionField.width.write(mixed, v);
-      if (_style.height case final v?) TransitionField.height.write(mixed, v);
-      if (_style.bgColor case final v?) TransitionField.bgColor.write(mixed, v);
+      if (style.width case final v?) TransitionField.width.write(mixed, v);
+      if (style.height case final v?) TransitionField.height.write(mixed, v);
+      if (style.bgColor case final v?) TransitionField.bgColor.write(mixed, v);
       return mixed.build();
     }
-    final width = BoxStyleBuffer.validSize(Dimension.parse(_style.width));
-    final height = BoxStyleBuffer.validSize(Dimension.parse(_style.height));
-    if (width == null && height == null && _style.bgColor == null) return .initial;
+    final width = BoxStyleBuffer.validSize(Dimension.parse(style.width));
+    final height = BoxStyleBuffer.validSize(Dimension.parse(style.height));
+    if (width == null && height == null && style.bgColor == null) return .initial;
     return .new(
-      box: .new(width: width, height: height, bgColor: _style.bgColor),
+      box: .new(width: width, height: height, bgColor: style.bgColor),
     );
   }
-
-  /// 变体、继承剪枝、入场和关键帧共用同一份稀疏表。
-  List<(TransitionField, Object)> get declarations {
-    final cached = _declarations;
-    if (cached != null) return cached;
-    assert(++BenchmarkProbe.declarationListCount > 0);
-    final entries = <(TransitionField, Object)>[];
-    _read((field, value) => entries.add((field, value)));
-    return _declarations = entries;
-  }
-
-  List<(TransitionField, Object)>? _declarations;
 
   /// 只有继承剪枝或动画覆盖需要位图。
   late final FieldMask declaredMask = FieldSpecs.maskOf(declarations.map((entry) => entry.$1));
 
   static final _specs = Expando<StyleSpec>();
 
-  /// 同一份声明只保留一份缓存；不同状态不共享求值输入。
+  /// 按声明身份复用字段表和掩码，不保存求值结果。
   static StyleSpec of(Style style) => _specs[style] ??= StyleSpec(style);
 
-  // 只存从默认继承输入算出的纯声明结果。跟随声明身份回收，没有最近父级或宿主槽。
-  ResolvedStyle? _defaults;
-
-  // 本地盒不继承任何父值。同一静态声明在不同父级下也只解析一次尺寸和装饰。
-  ResolvedBox? _staticBox;
-
   /// 基础层和变体使用同一份稀疏写入逻辑。
-  /// 只有基础层可整组复用；变体必须保留更低层未被覆盖的字段。
-  void _apply(ResolvedStyleBuilder builder, {bool skipBox = false}) {
+  void _apply(ResolvedStyleBuilder builder) {
     builder.mergeVars(_style.vars);
     for (final (field, value) in declarations) {
-      if (skipBox && field.isBoxField) break;
       field.write(builder, value);
     }
   }

@@ -16,7 +16,7 @@ extension ScrollOverscroll on ScrollHostPosition {
       _stretch = null;
       return child;
     }
-    final effect = _stretch ??= _Stretch(vsync);
+    final effect = _stretch ??= _Stretch(this);
     return AnimatedBuilder(
       animation: effect,
       child: child,
@@ -48,17 +48,25 @@ class _RenderStretchClip extends RenderClipRect {
   /// 松手和下一帧之间就可能再次落指。直接读拉伸量和弹簧，不依赖滚动位置的活动状态。
   @override
   bool hitTest(BoxHitTestResult result, {required Offset position}) {
-    if (_effect.value != 0 || _effect.isAnimating) return size.contains(position);
+    if (_effect.blocksContentHits) return size.contains(position);
     return super.hitTest(result, position: position);
   }
 }
 
 /// 按视口长度归一化。只接收正文和刷新器都未消费的余量，位置本身不越界。
 final class _Stretch extends AnimationController {
-  _Stretch(TickerProvider vsync) : super.unbounded(vsync: vsync);
+  _Stretch(this._position) : super.unbounded(vsync: _position.vsync);
 
+  final ScrollHostPosition _position;
   static final _spring = SpringDescription.withDampingRatio(mass: 1, stiffness: 24.657 * 24.657 * .8 * .8, ratio: .98);
   double _pull = 0, _held = 0;
+
+  /// 触边后位置可能已停止；把拉伸量和弹簧速度换算为视口上的位移与速度。
+  bool get blocksContentHits {
+    if (!isAnimating) return value != 0;
+    final extent = _position.viewportDimension;
+    return _position.isDirectDrag || !_position._allowsInteraction(velocity * extent, overscroll: value * extent);
+  }
 
   void drag(double excess, double viewport) {
     if (excess == 0 || viewport <= 0) {

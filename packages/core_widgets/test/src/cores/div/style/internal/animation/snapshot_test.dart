@@ -6,7 +6,13 @@ import 'package:core_widgets/style.dart' show Style, Transition;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'keyframe_fill.dart' as keyframe_fill;
+import 'ticker_mode.dart' as ticker_mode;
+
 void main() {
+  group('keyframe_fill', keyframe_fill.main);
+  group('ticker_mode', ticker_mode.main);
+
   const half = Duration(milliseconds: 50);
   const duration = Duration(milliseconds: 100);
   const motion = <Transition>[

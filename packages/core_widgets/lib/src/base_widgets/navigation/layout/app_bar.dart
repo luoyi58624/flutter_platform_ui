@@ -66,15 +66,10 @@ class const AppBar({
       leading: leading,
       middle: title == null
           ? null
-          : flutter.DefaultTextStyle.merge(
-              maxLines: 1,
-              softWrap: false,
-              overflow: .ellipsis,
-              child: Div(
-                semantics: Semantics(header: true),
-                style: const Style(maxLines: 1, softWrap: false, textOverflow: .ellipsis),
-                child: title,
-              ),
+          : Div(
+              semantics: const .new(header: true),
+              style: const .new(maxLines: 1, softWrap: false, textOverflow: .ellipsis),
+              child: title,
             ),
       trailing: actions.isEmpty ? null : Row(mainAxisSize: .min, children: actions),
       centerMiddle: centerTitle,
@@ -141,21 +136,11 @@ class _AppBarState extends State<AppBar> {
     final style = (widget.style ?? const Style())
         .merge(_scrolledUnder ? widget.scrolledUnderStyle : null)
         ._withInset(context, top);
-    // 原生 Text、Icon 与 Div 使用同一份样式，滚动时保持工具栏子树不变。
+    // 文字和图标直接继承顶栏样式，滚动时保持工具栏子树不变。
     final iconColor = style.iconColor ?? style.color;
     final bar = Card(
       style: style.copyWith(iconColor: iconColor),
-      child: SafeArea(
-        top: !widget.ignoreStatusBar,
-        bottom: false,
-        child: flutter.DefaultTextStyle.merge(
-          style: Style.toTextStyle(style),
-          child: flutter.IconTheme.merge(
-            data: flutter.IconThemeData(color: iconColor, size: style.iconSize),
-            child: widget.child,
-          ),
-        ),
-      ),
+      child: SafeArea(top: !widget.ignoreStatusBar, bottom: false, child: widget.child),
     );
     if (widget.ignoreStatusBar) return bar;
 
@@ -186,8 +171,8 @@ class _AppBarState extends State<AppBar> {
               left: 0,
               right: 0,
               height: top,
-              child: Div(
-                style: Style(bgColor: scrim, pointerEvents: .none),
+              child: IgnorePointer(
+                child: Div(style: .new(bgColor: scrim)),
               ),
             ),
         ],

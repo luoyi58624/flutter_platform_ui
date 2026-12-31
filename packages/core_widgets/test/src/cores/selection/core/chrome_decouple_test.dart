@@ -59,7 +59,7 @@ void main() {
                             longPressDelay: Duration(milliseconds: 10),
                             longPressSelection: .paragraph,
                             showToolbar: false,
-                            // 单独验证溢出命中，避免视口外的手指触发边缘自滚。
+                            // 单独验证视口外的浮层手柄，避免手指触发边缘自滚。
                             touchAutoScroll: SelectionAutoScrollConfig(
                               beltExtent: 0,
                               speedRampExtent: 150,

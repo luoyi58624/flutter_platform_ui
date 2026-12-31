@@ -95,6 +95,103 @@ void main() {
     return (x, y);
   }
 
+  testWidgets('允许鼠标拖动正文时，只在滚动胜出后锁光标，按下和取消不锁', (tester) async {
+    final (_, y) = await mount(
+      tester,
+      devices: {.mouse},
+      body: const .new(cursor: SystemMouseCursors.click),
+    );
+    final point = tester.getCenter(view);
+    final mouse = await tester.createGesture(kind: .mouse, pointer: 1);
+    addTearDown(mouse.removePointer);
+    final tracker = tester.binding.mouseTracker;
+    await mouse.addPointer(location: point);
+    await mouse.down(point);
+    await tester.pump();
+    expect(tracker.debugDeviceActiveCursor(1), SystemMouseCursors.click);
+    await mouse.moveBy(const .new(0, -40));
+    await tester.pump();
+    expect(y.offset, greaterThan(0));
+    expect(tracker.debugDeviceActiveCursor(1), MouseCursor.uncontrolled);
+    await mouse.cancel();
+    await tester.pumpAndSettle();
+    expect(tracker.debugDeviceActiveCursor(1), SystemMouseCursors.click);
+  });
+
+  testWidgets('独立根拖选时滚轮只投递一次，滚动后的正文不激活悬停', (tester) async {
+    var signals = 0, enters = 0;
+    final (_, y) = await mount(
+      tester,
+      body: .new(
+        onDragStart: (e) => e.eagerGesture(),
+        onPointerSignal: (_) => signals++,
+        onPointerEnter: (_) => enters++,
+      ),
+    );
+    final point = tester.getCenter(view);
+    final mouse = await tester.createGesture(kind: .mouse, pointer: 1);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: point);
+    await mouse.down(point);
+    await mouse.moveBy(const .new(40, 0));
+    await tester.pump();
+    await tester.sendEventToBinding(PointerScrollEvent(position: point, scrollDelta: const .new(0, 80)));
+    await tester.pumpAndSettle();
+    expect(signals, 1);
+    expect(y.offset, greaterThan(0));
+    expect(enters, 1);
+    expect(tester.binding.mouseTracker.debugDeviceActiveCursor(1), MouseCursor.uncontrolled);
+    await mouse.up();
+    await tester.pump();
+    expect(enters, 2);
+  }, variant: TargetPlatformVariant.only(.windows));
+
+  testWidgets('平滑横滚只合并帧尾悬停，真实移鼠和按下仍然命中正文', (tester) async {
+    var enters = 0, exits = 0, downs = 0;
+    final (x, y) = await mount(
+      tester,
+      body: .new(
+        cursor: SystemMouseCursors.text,
+        onPointerEnter: (_) => enters++,
+        onPointerExit: (_) => exits++,
+        onPointerDown: (_) => downs++,
+      ),
+    );
+    final point = tester.getCenter(view);
+    final mouse = await tester.createGesture(kind: .mouse, pointer: 1);
+    final tracker = tester.binding.mouseTracker;
+    await mouse.addPointer(location: point);
+    await tester.pump();
+    expect(enters, 1);
+    expect(tracker.debugDeviceActiveCursor(1), SystemMouseCursors.text);
+    Future<void> wheel(Offset position) => tester.sendEventToBinding(
+      PointerScrollEvent(kind: .mouse, position: position, scrollDelta: const .new(120, 0)),
+    );
+    await wheel(point);
+    await tester.pump();
+    await tester.pump(const .new(milliseconds: 64));
+    expect((enters, exits), (1, 1));
+    expect(tracker.debugDeviceActiveCursor(1), MouseCursor.uncontrolled);
+    expect(x.offset, inExclusiveRange(0, 120));
+    expect(y.offset, 0);
+
+    final moved = point + const .new(8, 0);
+    await mouse.moveTo(moved);
+    await tester.pump(const .new(milliseconds: 16));
+    expect((enters, exits), (2, 1));
+    expect(tracker.debugDeviceActiveCursor(1), SystemMouseCursors.text);
+    await wheel(moved);
+    await tester.pump(const .new(milliseconds: 16));
+    expect((enters, exits), (2, 2));
+    await mouse.down(moved);
+    expect(downs, 1);
+    await mouse.up();
+    await mouse.removePointer();
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const .new(milliseconds: 500));
+    expect(enters, 2, reason: '卸载后不得补发过期的进入');
+  }, variant: TargetPlatformVariant.only(.windows));
+
   testWidgets('独立根双轴正文与点击竞争，首笔 20 起拖、次笔 60 跟手，转向不串轴，取消后可重新选轴', (tester) async {
     var taps = 0;
     final (x, y) = await mount(tester, body: .new(onTap: (_) => taps++));

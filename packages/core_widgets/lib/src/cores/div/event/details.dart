@@ -142,6 +142,19 @@ sealed class MotionEventDetails({
   @override
   PointerEvent get pointerEvent => originalEvent;
 
+  /// 用原始指针自行实现拖动时，在确认抓住手柄或越过阈值后调用。
+  ///
+  /// 只对当前鼠标按下序列生效，抬起、取消或卸载时自动释放。若业务提前结束
+  /// （例如 Esc），可调用返回的释放函数。标准 Drag 手势已自动处理，无需重复调用。
+  VoidCallback? lockMouseDrag() {
+    final host = _source;
+    if (host == null || pointerEvent.kind != .mouse) return null;
+    final route = _Route.byPointer(pointer);
+    final input = this is PointerEventDetails ? (this as PointerEventDetails)._input : pointerEvent;
+    if (route == null || !identical(route.last, input) || !route._allowsRaw(host)) return null;
+    return route.lockMouseDrag(host)?.unlock;
+  }
+
   /// 尚未消费的全局位移。
   Offset get remainingDelta => _remaining;
   Offset _remaining = remainingDelta ?? delta;

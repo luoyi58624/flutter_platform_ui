@@ -5,6 +5,11 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'frame.dart' as frame;
+import 'intrinsics_cache.dart' as intrinsics_cache;
+import 'layout_reference.dart' as layout_reference;
+import 'resolved_boundary.dart' as resolved_boundary;
+
 /// 宿主只管理物理父子关系。节点可离树、换父，最终由创建者销毁。
 class _Slot extends LeafRenderObjectWidget {
   const _Slot(this.box);
@@ -59,6 +64,11 @@ class _Clip extends CustomClipper<Path> {
 }
 
 void main() {
+  group('frame', frame.main);
+  group('intrinsics_cache', intrinsics_cache.main);
+  group('layout_reference', layout_reference.main);
+  group('resolved_boundary', resolved_boundary.main);
+
   const red = Color(0xffff0000);
   const blue = Color(0xff0000ff);
   const initial = ResolvedStyle(
@@ -119,22 +129,20 @@ void main() {
     expect(box.contentOrigin, Offset.zero);
   });
 
-  test('100 个独立盒子不重复查找命中祖先，换父后仍保留自己的快照', () {
+  test('挂载 100 个独立盒子不增加外层父链访问，换父后保留自己的快照', () {
     final column = RenderFlex(direction: .vertical);
     final proxy = _AncestorProbe(column);
     final owner = PipelineOwner();
     final rows = List.generate(100, (_) => RenderDiv.resolved(initial));
-    // 先插入再统计 attach，排除 adoptChild 的防环检查；以一个孩子为对照，扣除框架本身的访问。
-    column.add(rows.first);
+    // 空列提供框架自身的访问次数，插入后再计数，排除 adoptChild 的防环检查。
     proxy.reads = 0;
     owner.rootNode = proxy;
-    final firstReads = proxy.reads;
-    expect(firstReads, greaterThan(0));
+    final emptyReads = proxy.reads;
     owner.rootNode = null;
-    column.addAll(rows.sublist(1));
+    column.addAll(rows);
     proxy.reads = 0;
     owner.rootNode = proxy;
-    expect(proxy.reads, firstReads, reason: '另外 99 个孩子不再穿过代理查找命中祖先');
+    expect(proxy.reads, emptyReads);
     owner.rootNode = null;
     final outer = RenderDiv.resolved(const .new(textStyle: .new(color: red)))..add(proxy);
     owner.rootNode = outer;
@@ -154,23 +162,30 @@ void main() {
     owner.dispose();
   });
 
-  testWidgets('没有命中祖先的叶子换父后，纯绘制位移仍能刷新父级命中边界', (tester) async {
+  testWidgets('换父后位移只改变盒内子项命中，不触发布局或扩大父级范围', (tester) async {
     final child = RenderDiv.resolved(initial);
     await tester.pumpWidget(Center(child: _Slot(child)));
-    expect(child.hasHitBoundsOverflow, isFalse);
     await tester.pumpWidget(const SizedBox());
     final parent = RenderDiv.resolved(initial)..add(child);
     await tester.pumpWidget(Center(child: _Slot(parent)));
-    expect(parent.hitBoundsPre.right, 48);
+    bool hitsChild(double x) {
+      final result = BoxHitTestResult();
+      parent.hitTest(result, position: .new(x, 4));
+      return result.path.any((entry) => identical(entry.target, child));
+    }
+
+    expect(hitsChild(4), isTrue);
     final layouts = parent.debugLayoutCount;
     child.applyStyle(
       const .new(
-        box: .new(width: .pixels(48), height: .pixels(8), transform: .translateX(12)),
+        box: .new(width: .pixels(48), height: .pixels(8), bgColor: red, transform: .translateX(12)),
       ),
     );
     await tester.pump();
     expect(parent.debugLayoutCount, layouts);
-    expect(parent.hitBoundsPre.right, 60);
+    expect(hitsChild(4), isFalse);
+    expect(hitsChild(16), isTrue);
+    expect(hitsChild(55), isFalse);
     await tester.pumpWidget(const SizedBox());
     parent.remove(child);
     parent.dispose();
@@ -366,7 +381,12 @@ void main() {
     final box = RenderDiv.resolved(clipped);
     bool hits(double x) => box.hitTest(BoxHitTestResult(), position: .new(x, 4));
     expect(clip.listeners, 0);
-    await tester.pumpWidget(Center(child: _Slot(box)));
+    const key = ValueKey('gate');
+    Widget shell({required bool ignoring}) => Center(
+      child: IgnorePointer(key: key, ignoring: ignoring, child: _Slot(box)),
+    );
+    await tester.pumpWidget(shell(ignoring: false));
+    final gate = tester.renderObject<RenderIgnorePointer>(find.byKey(key));
     expect(clip.listeners, 1);
     expect(box.needsCompositing, isTrue);
     expect(hits(24), isFalse);
@@ -389,14 +409,14 @@ void main() {
     expect(box.validForMouseTracker, isTrue);
     expect(hits(8), isFalse);
     expect(hits(52), isTrue);
-    box.applyStyle(
-      .new(
-        box: initial.box,
-        inheritedBox: const .new(pointerEvents: .none),
-      ),
-    );
-    await tester.pump();
-    expect(hits(15), isFalse);
+    // 与上一次提交保持相同的图标尺寸，避免引入无关的布局变化。
+    box.applyStyle(.new(box: initial.box, inheritedBox: const .new()));
+    await tester.pumpWidget(shell(ignoring: true));
+    expect(box.validForMouseTracker, isFalse);
+    expect(hits(15), isTrue, reason: '穿透由外层控制，不修改独立渲染盒的命中规则');
+    expect(gate.hitTest(BoxHitTestResult(), position: const .new(15, 4)), isFalse);
+    await tester.pumpWidget(shell(ignoring: false));
+    expect(gate.hitTest(BoxHitTestResult(), position: const .new(15, 4)), isTrue);
     expect(box.debugLayoutCount, layouts);
     box.applyStyle(
       const .new(

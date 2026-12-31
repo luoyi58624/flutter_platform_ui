@@ -1,7 +1,5 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart';
-import 'package:flutter/widgets.dart' as flutter show Align, Animation, ConstrainedBox, Semantics;
 
 import '../modal_barrier.dart' show ModalFocusScope, ModalScrim;
 
@@ -95,10 +93,10 @@ class _DialogRoute<T> extends PopupRoute<T> {
   }
 
   @override
-  Widget buildModalBarrier() => flutter.Semantics(
-    label: barrierDismissible && !ignoreModalPointer ? barrierLabel : null,
-    button: barrierDismissible && !ignoreModalPointer ? true : null,
-    onTap: barrierDismissible && !ignoreModalPointer ? _dismiss : null,
+  Widget buildModalBarrier() => Div(
+    semantics: barrierDismissible && !ignoreModalPointer
+        ? .new(label: barrierLabel, button: true, onTap: _dismiss)
+        : null,
     child: ModalScrim(
       animation: animation!,
       color: barrierColor,
@@ -109,32 +107,30 @@ class _DialogRoute<T> extends PopupRoute<T> {
   );
 
   @override
-  Widget buildPage(
-    BuildContext context,
-    flutter.Animation<double> animation,
-    flutter.Animation<double> secondaryAnimation,
-  ) => themes.wrap(
+  Widget buildPage(BuildContext context, animation, secondaryAnimation) => themes.wrap(
     Directionality(
       textDirection: textDirection,
       child: PopScope<T>(
         canPop: barrierDismissible,
-        child: flutter.Semantics(
-          scopesRoute: true,
-          explicitChildNodes: true,
+        child: Div(
+          semantics: const .new(explicitChildNodes: true, properties: .new(scopesRoute: true)),
           child: SafeArea(
             child: Padding(
               padding: MediaQuery.viewInsetsOf(context) + insetPadding.resolve(textDirection),
-              child: flutter.Align(
-                alignment: alignment,
-                child: flutter.ConstrainedBox(
-                  constraints: constraints,
-                  // 始终隔开面板命中区域，透明面板的空白处也不能点穿。
-                  child: Div(
-                    style: const Style(bgColor: Color(0x00000000)),
-                    child: ModalFocusScope(
-                      autofocus: requestFocus,
-                      child: KeepFocusScope(child: Builder(builder: builder)),
-                    ),
+              child: Div(
+                style: .new(alignment: alignment, direction: textDirection),
+                // 约束和命中使用同一个面板；透明面板的空白处也不能点穿。
+                child: Div(
+                  style: .new(
+                    bgColor: const .new(0x00000000),
+                    minWidth: constraints.minWidth,
+                    maxWidth: constraints.maxWidth.isFinite ? constraints.maxWidth : null,
+                    minHeight: constraints.minHeight,
+                    maxHeight: constraints.maxHeight.isFinite ? constraints.maxHeight : null,
+                  ),
+                  child: ModalFocusScope(
+                    autofocus: requestFocus,
+                    child: KeepFocusScope(child: Builder(builder: builder)),
                   ),
                 ),
               ),
@@ -146,12 +142,7 @@ class _DialogRoute<T> extends PopupRoute<T> {
   );
 
   @override
-  Widget buildTransitions(
-    BuildContext context,
-    flutter.Animation<double> animation,
-    flutter.Animation<double> secondaryAnimation,
-    Widget child,
-  ) => FadeTransition(
+  Widget buildTransitions(BuildContext context, animation, secondaryAnimation, Widget child) => FadeTransition(
     // 不使用会保留初始方向的 CurvedAnimation，中途关闭也立即切换退出曲线。
     opacity: animation.drive(CurveTween(curve: animation.status == .reverse ? reverseCurve : curve)),
     child: child,

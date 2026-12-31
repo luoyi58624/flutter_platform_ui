@@ -1,15 +1,12 @@
 import 'package:core_widgets/cores.dart' show ScrollDriver;
 import 'package:core_widgets/cores.dart' show Div, EventEngin, Scroll;
 import 'package:core_widgets/event.dart' show Event;
-import 'package:core_widgets/src/cores/div/event/engin.dart' show EventInputBinding;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class _Binding extends AutomatedTestWidgetsFlutterBinding with EventInputBinding {}
-
-void main() {
-  _Binding();
+/// 与其余输入场景共用测试入口安装的 EventInputBinding。
+void register() {
   const point = Offset(80, 250);
 
   Future<ScrollDriver> mount(WidgetTester tester, {Event? childEvent}) async {

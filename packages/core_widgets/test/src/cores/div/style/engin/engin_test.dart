@@ -3,7 +3,19 @@ import 'package:core_widgets/style.dart' show Dimension, ResolvedStyle, Style;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'bit_mask.dart' as bit_mask;
+import 'inherited_vars.dart' as inherited_vars;
+import 'instance.dart' as instance;
+import 'slider.dart' as slider;
+import 'spec.dart' as spec;
+
 void main() {
+  group('bit_mask', bit_mask.main);
+  group('inherited_vars', inherited_vars.main);
+  group('instance', instance.main);
+  group('slider', slider.main);
+  group('spec', spec.main);
+
   const red = Color(0xffff0000), green = Color(0xff00ff00), blue = Color(0xff0000ff);
   const width = 600.0;
 

@@ -17,7 +17,6 @@ import '../style/engin/bit_mask.dart';
 import '../style/engin/field_spec.dart';
 import 'content.dart';
 import 'box_painter.dart';
-import 'hit_bounds.dart';
 import 'scroll_cursor_freeze.dart';
 
 part '_intrinsics.dart';
@@ -38,8 +37,7 @@ class RenderDiv extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, ContainerBoxParentData<RenderBox>>,
         RenderBoxContainerDefaultsMixin<RenderBox, ContainerBoxParentData<RenderBox>>,
-        _LayoutReferenceBox,
-        OverflowHitBounds
+        _LayoutReferenceBox
     implements MouseTrackerAnnotation {
   /// 初值在插入渲染树之前即生效，不需要先提交一份默认样式。
   ///
@@ -104,7 +102,7 @@ class RenderDiv extends RenderBox
 
   /// 自绘正文是否因溢出被裁切，不包括外部盒子的圆角、遮罩和子组件。
   /// 可在布局后判断是否需要显示完整内容提示。
-  bool get isContentClipped => _content?.clipsHitBounds ?? false;
+  bool get isContentClipped => _content?.isClipped ?? false;
 
   /// 更新独立盒子的自绘内容。组件盒子的内容与插槽由 DivElement 统一更新。
   void updateContent(Object? payload) {
@@ -424,7 +422,6 @@ class RenderDiv extends RenderBox
   void performLayout() {
     assert(++_debugLayoutCount > 0);
     assert(++BenchmarkProbe.performLayoutCount > 0);
-    markHitBoundsDirty();
     if (firstChild == null &&
         _paddingConsumer == null &&
         _measurement == null &&
@@ -637,7 +634,6 @@ class RenderDiv extends RenderBox
     _pixelSnap = snap;
     final frame = firstChild;
     if (frame is RenderDivSemanticsFrame) frame.updateGeometry(_paintBoxSize);
-    markHitBoundsDirty();
     markNeedsSemanticsUpdate();
   }
 
@@ -679,21 +675,8 @@ class RenderDiv extends RenderBox
     return translation;
   }
 
-  // --- Hit test ------------------------------------------------------------
-
-  // --- 溢出命中边界协议（OverflowHitBounds，plan: hit-test-overflow-bounds） --
-
-  @override
+  /// 变换前的自身命中矩形，不包含外边距和子项越界绘制的部分。
   Rect get selfHitRect => _boxRect;
-
-  @override
-  bool get clipsHitBounds {
-    if (isContentClipped) return true;
-    final box = _committedResolved.box;
-    if (box.clipPath != null) return true;
-    final clip = box.clipBehavior;
-    return clip != null && clip != Clip.none;
-  }
 
   @override
   Rect? describeApproximatePaintClip(RenderObject child) {
@@ -708,21 +691,6 @@ class RenderDiv extends RenderBox
       textDirection: _committedResolved.inheritedBox.direction ?? TextDirection.ltr,
     );
     return DivBoxPainter.resolveContentRRect(outer, radius).outerRect;
-  }
-
-  @override
-  Matrix4? get hitBoundsTransform => _effectivePaintTransform();
-
-  @override
-  void visitHitBoundsChildren(void Function(RenderBox child, Offset offset) visitor) {
-    final content = _content;
-    if (content != null) {
-      content.visitHitBoundsChildren(visitor);
-      return;
-    }
-    visitChildren((child) {
-      if (child is RenderBox) visitor(child, (child.parentData! as BoxParentData).offset);
-    });
   }
 
   // --- 命中：只处理物理几何和调用方给出的命中策略。------------------------------
@@ -761,8 +729,6 @@ class RenderDiv extends RenderBox
   @override
   bool hitTestSelf(Offset position) {
     if (!_containsForHitTest(position)) return false;
-    // pointer-events: none —— 自身（背景 / 事件 / 焦点点击入口）对指针透明。
-    if (_pointerEventsNone) return false;
     final behavior = hitBehavior;
     if (behavior != null) return behavior == .opaque;
     return _committedResolved.box.bgColor != null;

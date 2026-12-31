@@ -98,10 +98,9 @@ class _OverlayLayout extends AbstractLayoutBuilder<PopupGeometry?> {
   }
 }
 
-/// 面板自行处理视口裁剪和退场期间的指针穿透，外层 Stack 不可直接命中面板内部的遮罩。
+/// 面板自行处理视口裁剪和退场期间的指针穿透。
 class _RenderOverlayLayout extends RenderShiftedBox
-    with RenderObjectWithLayoutCallbackMixin, RenderAbstractLayoutBuilderMixin<PopupGeometry?, RenderBox>
-    implements OverflowHitTestBoundary {
+    with RenderObjectWithLayoutCallbackMixin, RenderAbstractLayoutBuilderMixin<PopupGeometry?, RenderBox> {
   _RenderOverlayLayout(this._configuration) : super(null);
 
   _OverlayLayout _configuration;

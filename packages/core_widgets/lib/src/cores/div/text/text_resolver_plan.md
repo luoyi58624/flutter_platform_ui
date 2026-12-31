@@ -243,7 +243,7 @@ void restoreOriginals() => TextResolver.instance = null;
 
 ## 8. 测试矩阵与可操作示例
 
-建议新增 `test/src/cores/div/text/text_resolver_test.dart` 和独立的可控假解析器。若列表或选区用例需要真实宿主，放入对应现有测试目录。每个用例清理全局策略和延迟回调，测试不访问网络。
+建议新增 `test/src/cores/div/text/text_resolver.dart` 和独立的可控假解析器。若列表或选区用例需要真实宿主，放入对应现有测试目录。每个用例清理全局策略和延迟回调，测试不访问网络。
 
 | 用例 | 验收结果 |
 | --- | --- |
@@ -266,7 +266,7 @@ void restoreOriginals() => TextResolver.instance = null;
 
 ```sh
 flutter test test/src/cores/div/text
-flutter test test/src/widgets/text_test.dart test/src/cores/div/render/opacity_test.dart
+flutter test test/src/widgets/text_test.dart test/src/cores/div/render/paint_test.dart
 flutter test test/src/cores/div/semantics_test.dart test/src/cores/div/semantics
 flutter test test/src/cores/scroll/sliver/internal/recycler_text_test.dart
 flutter test test/src/cores/scroll/sliver/internal/recycler_parked_layout_test.dart

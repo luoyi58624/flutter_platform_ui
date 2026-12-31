@@ -13,7 +13,7 @@ Popup.pointer(child: target, builder: buildContent);
 
 只有面板内容和过渡可以通过 `Popup.of(context)` 获取所属的 PopupState；`maybeOf` 在面板外返回 null。触发器通过 `GlobalKey<PopupState>` 操作自己的弹窗。嵌套时，内层触发器仍属于外层面板。
 
-- `open()`：元素模式打开或在退场中继续当前动画。
+- `open()`：元素模式打开时跟随触发器。退场期间保留最后一次布局的锚点和方位配置，即使列表立即重排也不跟着跳行；重开时继续当前动画并恢复跟随。
 - `open(position: globalPosition)`：指针模式必须提供全局坐标；换坐标时旧内容固定原处退场，新内容从头进入。
 - `close(immediate: false)`：关闭子弹窗，再播放本层退场；immediate 为 true 时直接销毁面板。
 - `toggle(position: ...)`：打开时需要满足所属模式的坐标要求，关闭时无需坐标。

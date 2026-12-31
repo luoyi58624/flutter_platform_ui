@@ -61,7 +61,9 @@ extension _SliderLayout on SliderState {
             alignment: .topLeft,
             clipBehavior: Clip.none,
             children: [
-              _buildRail(start, stop),
+              // 原生凹槽可以画在整个交互面上；没有任何轨道内容时无需空 Stack 和旋转层。
+              if (_skin.rail != null || _skin.fill != null || (_skin.buffer != null && widget.buffer != null))
+                _buildRail(start, stop),
               for (final mark in marks) ...[
                 if (_skin.markBuilder case final build?)
                   _anchor(
@@ -101,11 +103,13 @@ extension _SliderLayout on SliderState {
         ],
       ),
     );
-    final visual = _vertical
-        ? RotatedBox(quarterTurns: -1, child: rail)
-        : flutter.Transform.flip(flipX: _rtl, child: rail);
     return Positioned.fill(
-      child: flutter.IgnorePointer(child: Center(child: visual)),
+      child: IgnorePointer(
+        child: Div(
+          style: .new(alignment: .center, transform: !_vertical && _rtl ? const .scaleX(-1) : null),
+          child: _vertical ? RotatedBox(quarterTurns: -1, child: rail) : rail,
+        ),
+      ),
     );
   }
 
@@ -116,7 +120,7 @@ extension _SliderLayout on SliderState {
       top: _vertical ? _physical(position) : crossPosition,
       child: FractionalTranslation(
         translation: const Offset(-.5, -.5),
-        child: flutter.IgnorePointer(child: child),
+        child: IgnorePointer(child: child),
       ),
     );
   }
@@ -126,9 +130,8 @@ extension _SliderLayout on SliderState {
     final size = _skin.thumbSize;
     Widget child = _skin.thumbBuilder?.call(context, index) ?? const SizedBox.expand();
     if (widget.isRange) {
-      child = flutter.Semantics.fromProperties(
-        container: true,
-        properties: _semantics(index),
+      child = Div(
+        semantics: .new(container: true, properties: _semantics(index)),
         child: Focus(
           focusNode: _focusFor(index),
           canRequestFocus: !disabled,

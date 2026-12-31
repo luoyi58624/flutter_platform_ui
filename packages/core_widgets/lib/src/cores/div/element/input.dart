@@ -15,12 +15,6 @@ extension DivInput on DivElement {
     if (previous != _stateBits) _requestInput(resolve: StyleVariants.matchesDiffer(_style, previous, _stateBits));
   }
 
-  /// 纯悬停走 MouseTracker；没有业务事件或按压、焦点需求就没有派发器。
-  void _connectInput() {
-    final event = widget.event;
-    if (event != null || _needsInput) _ensureInput().event = event;
-  }
-
   bool get _tracksHover =>
       (StyleVariants.variantStatesMaskOf(_style) & (1 << DivState.hovered.index)) != 0 ||
       (_stateSource?.hasListenerFor(.hovered) ?? false);

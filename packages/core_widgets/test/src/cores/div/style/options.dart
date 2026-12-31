@@ -135,4 +135,23 @@ void main() {
       expect(() => StyleEngin.evaluate(style: variant, parent: null, state: 0), throwsArgumentError);
     }
   });
+
+  test('已经作为根扫描的声明作为变体时仍检查本层配置，失败不发布半张路径表', () {
+    const local = Style(
+      textOptions: .new(locale: .new('zh')),
+      onHover: .new(width: 20),
+    );
+    expect(StyleEngin.evaluate(style: local, parent: null, state: 0).textOptions, local.textOptions);
+    for (final style in const <Style>[
+      .new(onDark: local),
+      .new(onSelection: local),
+      .new(
+        onHover: .new(starting: .new(onTap: local)),
+      ),
+    ]) {
+      for (var i = 0; i < 2; i++) {
+        expect(() => StyleEngin.evaluate(style: style, parent: null, state: 0), throwsArgumentError);
+      }
+    }
+  });
 }

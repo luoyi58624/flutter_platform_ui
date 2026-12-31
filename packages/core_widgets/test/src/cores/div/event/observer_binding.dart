@@ -1,14 +1,12 @@
 import 'package:core_widgets/cores.dart' show Div, EventEngin, PointerEventDetails;
 import 'package:core_widgets/event.dart' show Event;
-import 'package:core_widgets/src/cores/div/event/engin.dart' show EventInput, EventInputBinding;
+import 'package:core_widgets/src/cores/div/event/engin.dart' show EventInput;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class _Binding extends AutomatedTestWidgetsFlutterBinding with EventInputBinding {}
-
-void main() {
-  _Binding();
+/// 与其余输入场景共用测试入口安装的 EventInputBinding。
+void register() {
   const point = Offset(40, 40);
 
   testWidgets('观察在命中之后，按指针先于全局，查询和别的视图不通知，空白按下也通知', (tester) async {

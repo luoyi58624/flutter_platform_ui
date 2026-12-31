@@ -6,7 +6,6 @@ import 'package:core_widgets/style.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, precisionErrorTolerance;
 import 'package:flutter/physics.dart' show SpringSimulation, Tolerance;
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
-import 'package:flutter/widgets.dart' as flutter show Align, Animation;
 
 import '../modal_barrier.dart' show ModalFocusScope, ModalScrim;
 

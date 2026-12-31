@@ -33,10 +33,7 @@ extension RenderDivBinding on RenderDiv {
     _committedResolved = value;
     if (!identical(previous.local, value.local)) _commitLocal(previous, value);
     if (previous.box.opacity != null || value.box.opacity != null) _syncCompositedOpacity(previous, value);
-    if (previous.inheritedBox.cursor != value.inheritedBox.cursor ||
-        previous.inheritedBox.pointerEvents != value.inheritedBox.pointerEvents) {
-      owner?.requestVisualUpdate();
-    }
+    if (previous.inheritedBox.cursor != value.inheritedBox.cursor) owner?.requestVisualUpdate();
     _content?.styleCommit(previous, value, changed);
     _listenToClipper(attached ? value.box.clipPath : null);
     if (changed.isEmpty) return;
@@ -47,9 +44,8 @@ extension RenderDivBinding on RenderDiv {
         FieldMask.has(changed, TransitionField.filter.index)) {
       markNeedsCompositingBitsUpdate();
     }
-    if (FieldMask.and(changed, hitBoundsAffectingPaintOnlyMask).isNotEmpty) {
+    if (FieldMask.and(changed, paintGeometryMask).isNotEmpty) {
       markNeedsSemanticsUpdate();
-      markHitBoundsDirty();
       _publishGeometry();
     }
   }

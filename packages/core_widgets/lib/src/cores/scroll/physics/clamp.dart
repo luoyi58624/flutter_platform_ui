@@ -1,10 +1,19 @@
-part of 'physics.dart';
+import 'dart:math' as math;
 
-/// 安卓硬边界滚动。触边时偏移不变，拖动和惯性产生的余量用于拉伸画面。
-class AndroidScrollPhysics extends ScrollPhysics {
+import 'package:flutter/physics.dart' show Simulation;
+
+import '../position.dart' show ScrollHostPosition;
+import 'physics.dart';
+
+/// 硬边界滚动。触边时偏移不变，拖动和惯性产生的余量用于拉伸画面。
+class ClampScrollPhysics extends ScrollPhysics {
   /// stopVelocity 是停止速度，单位为逻辑像素/秒，必须是有限正数。
-  const AndroidScrollPhysics({this.stopVelocity = 1, super.allowUserScrolling, super.alwaysScrollable})
-    : assert(stopVelocity > 0 && stopVelocity < double.infinity);
+  const ClampScrollPhysics({
+    this.stopVelocity = 1,
+    super.interactionVelocity,
+    super.allowUserScrolling,
+    super.alwaysScrollable,
+  }) : assert(stopVelocity > 0 && stopVelocity < double.infinity);
 
   /// 惯性衰减至这个速度即停止，默认 1。
   final double stopVelocity;

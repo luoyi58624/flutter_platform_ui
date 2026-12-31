@@ -2,7 +2,7 @@ import 'package:core_widgets/base_widgets.dart';
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
-import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/gestures.dart' show PointerDeviceKind, PointerScrollEvent;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -37,7 +37,84 @@ List<Offset> _checkboxCenters(WidgetTester tester) {
     ..sort((a, b) => a.dy.compareTo(b.dy));
 }
 
+class _ParentPainter extends CustomPainter {
+  int paints = 0;
+
+  @override
+  void paint(Canvas canvas, Size size) => paints++;
+
+  @override
+  bool shouldRepaint(_ParentPainter oldDelegate) => false;
+}
+
 void main() {
+  testWidgets('鼠标在固定表头上滚动正文，表头悬停不中断', (tester) async {
+    final controller = TableController(
+      rowKey: 'id',
+      columns: const [.new(title: '名称', prop: 'id', width: 200)],
+      data: [
+        for (var i = 0; i < 50; i++) {'id': i},
+      ],
+    );
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      _host(
+        Table(
+          controller: controller,
+          style: const .new(
+            headerCell: .new(onHover: .new(bgColor: .new(0xffd9ebf9))),
+          ),
+        ),
+      ),
+    );
+    final header = tester.element<DivElement>(_text('名称'));
+    final point = tester.getCenter(_text('名称'));
+    final mouse = await tester.createGesture(kind: .mouse);
+    await mouse.addPointer(location: point);
+    await tester.pump();
+    expect(header.hovered, isTrue);
+    await tester.sendEventToBinding(PointerScrollEvent(position: point, scrollDelta: const .new(0, 120)));
+    await tester.pump();
+    await tester.pump(const .new(milliseconds: 64));
+    expect(tester.widget<TwoAxisScroll>(find.byType(TwoAxisScroll)).verticalController!.offset, greaterThan(0));
+    expect(header.hovered, isTrue);
+    await mouse.removePointer();
+    await tester.pumpWidget(const SizedBox.shrink());
+  }, variant: TargetPlatformVariant.only(.windows));
+
+  testWidgets('表格纵向平移和换行不重绘视口外的内容', (tester) async {
+    final controller = TableController(
+      rowKey: 'id',
+      columns: const [.new(title: '名称', prop: 'name', width: 200)],
+      data: [
+        for (var i = 0; i < 100; i++) {'id': i, 'name': '第 $i 行'},
+      ],
+    );
+    addTearDown(controller.dispose);
+    final parent = _ParentPainter();
+    await tester.pumpWidget(
+      _host(
+        CustomPaint(
+          painter: parent,
+          child: Table(controller: controller),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final before = parent.paints;
+    expect(before, greaterThan(0));
+    final vertical = tester.widget<TwoAxisScroll>(find.byType(TwoAxisScroll)).verticalController!;
+    final start = tester.getTopLeft(_text('第 1 行'));
+    vertical.jumpTo(3);
+    await tester.pump();
+    expect(tester.getTopLeft(_text('第 1 行')), start - const .new(0, 3));
+    expect(parent.paints, before);
+    vertical.jumpTo(vertical.position.maxScrollExtent);
+    await tester.pump();
+    expect(_text('第 99 行'), findsOneWidget);
+    expect(parent.paints, before);
+  });
+
   testWidgets('千列分组表头只挂载固定列和当前窗口，跨整组平移后列标题与单元格仍对齐', (tester) async {
     final built = <int>{};
     final controller = TableController(

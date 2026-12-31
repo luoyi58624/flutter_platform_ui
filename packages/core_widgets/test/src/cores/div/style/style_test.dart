@@ -17,6 +17,9 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../../support/layout.dart';
 import '../support/div_test_api.dart';
 import '../support/el_test_app.dart';
+import 'options.dart' as options;
+import 'outline_dotted.dart' as outline_dotted;
+import 'public_api.dart' as public_api;
 
 Widget _semanticsFreeApp(Widget child) => ElTestApp(
   home: ElTestScaffold(
@@ -91,6 +94,10 @@ void _expectDebugAssert(void Function() action) {
 }
 
 void main() {
+  group('options', options.main);
+  group('outline_dotted', outline_dotted.main);
+  group('public_api', public_api.main);
+
   group('盒模型字段', () {
     RenderDiv findRender(WidgetTester tester) => tester.renderObjectList<RenderDiv>(find.byType(Div)).first;
 
@@ -189,15 +196,13 @@ void main() {
     });
 
     group('cascade 端到端写入', () {
+      Future<ResolvedBox> mount(WidgetTester tester, Style style, {Widget? child}) async {
+        await tester.pumpWidget(_semanticsFreeApp(Div(style: style, child: child)));
+        return findRender(tester).committedResolvedStyle.box;
+      }
+
       testWidgets('padding / margin 写入 box', (tester) async {
-        await tester.pumpWidget(
-          _semanticsFreeApp(
-            const Div(
-              style: Style(padding: .all(8), margin: .symmetric(horizontal: 4, vertical: 12)),
-            ),
-          ),
-        );
-        final box = findRender(tester).committedResolvedStyle.box;
+        final box = await mount(tester, const .new(padding: .all(8), margin: .symmetric(horizontal: 4, vertical: 12)));
         expect(box.padding, const EdgeInsets.all(8));
         expect(box.margin, const EdgeInsets.symmetric(horizontal: 4, vertical: 12));
       });
@@ -212,29 +217,16 @@ void main() {
       });
 
       testWidgets('boxShadow 列表保留顺序', (tester) async {
-        await tester.pumpWidget(
-          _semanticsFreeApp(
-            const Div(
-              style: Style(
-                boxShadow: [
-                  flutter.BoxShadow(color: Color(0x14000000), blurRadius: 8, offset: Offset(0, 2)),
-                  flutter.BoxShadow(color: Color(0x0A000000), blurRadius: 20, offset: Offset(0, 8)),
-                ],
-              ),
-            ),
-          ),
-        );
-        final shadows = findRender(tester).committedResolvedStyle.box.boxShadow;
-        expect(shadows, hasLength(2));
-        expect(shadows![0].blurRadius, 8);
-        expect(shadows[1].blurRadius, 20);
+        const shadows = <flutter.BoxShadow>[
+          .new(color: .new(0x14000000), blurRadius: 8, offset: .new(0, 2)),
+          .new(color: .new(0x0A000000), blurRadius: 20, offset: .new(0, 8)),
+        ];
+        final box = await mount(tester, const .new(boxShadow: shadows));
+        expect(box.boxShadow, orderedEquals(shadows));
       });
 
       testWidgets('min/max 几何约束写入', (tester) async {
-        await tester.pumpWidget(
-          _semanticsFreeApp(const Div(style: Style(minWidth: 100, maxWidth: 300, minHeight: 40, maxHeight: 80))),
-        );
-        final box = findRender(tester).committedResolvedStyle.box;
+        final box = await mount(tester, const .new(minWidth: 100, maxWidth: 300, minHeight: 40, maxHeight: 80));
         expect(box.minWidth, const Dimension.pixels(100));
         expect(box.maxWidth, const Dimension.pixels(300));
         expect(box.minHeight, const Dimension.pixels(40));
@@ -242,87 +234,48 @@ void main() {
       });
 
       testWidgets('opacity / transformOrigin / clipBehavior 写入', (tester) async {
-        await tester.pumpWidget(
-          _semanticsFreeApp(
-            const Div(
-              style: Style(opacity: 0.5, transformOrigin: Alignment.center, clipBehavior: Clip.hardEdge),
-            ),
-          ),
-        );
-        final box = findRender(tester).committedResolvedStyle.box;
+        final box = await mount(tester, const .new(opacity: 0.5, transformOrigin: .center, clipBehavior: .hardEdge));
         expect(box.opacity, 0.5);
         expect(box.transformOrigin, Alignment.center);
         expect(box.clipBehavior, Clip.hardEdge);
       });
 
       testWidgets('transform scale 写入', (tester) async {
-        await tester.pumpWidget(
-          _semanticsFreeApp(
-            const Div(
-              style: Style(transform: .scale(1.5)),
-              child: Text('x'),
-            ),
-          ),
-        );
-        final box = findRender(tester).committedResolvedStyle.box;
+        final box = await mount(tester, const .new(transform: .scale(1.5)), child: const Text('x'));
         expect(box.transform, const Transform.scale(1.5));
-        expect(box.transform!.toMatrix4().storage[0], 1.5);
-        expect(box.transform!.toMatrix4().storage[5], 1.5);
+        final m = box.transform!.toMatrix4().storage;
+        expect([m[0], m[5]], [1.5, 1.5]);
       });
 
+      void checkScale(Transform transform, double x, double y, double z) {
+        final m = transform.toMatrix4().storage;
+        expect([m[0], m[5], m[10]], [x, y, z], reason: '$transform');
+      }
+
       test('transform scale 构造支持单轴、双轴和三轴缩放', () {
-        final uniform = const Transform.scale(1.5).toMatrix4();
-        expect(uniform.storage[0], 1.5);
-        expect(uniform.storage[5], 1.5);
-        expect(uniform.storage[10], 1.0);
-
-        final xy = const Transform.scale(1.5, 0.8).toMatrix4();
-        expect(xy.storage[0], 1.5);
-        expect(xy.storage[5], 0.8);
-        expect(xy.storage[10], 1.0);
-
-        final xyz = const Transform.scale(1.5, 0.8, 2.0).toMatrix4();
-        expect(xyz.storage[0], 1.5);
-        expect(xyz.storage[5], 0.8);
-        expect(xyz.storage[10], 2.0);
+        checkScale(const .scale(1.5), 1.5, 1.5, 1);
+        checkScale(const .scale(1.5, 0.8), 1.5, 0.8, 1);
+        checkScale(const .scale(1.5, 0.8, 2), 1.5, 0.8, 2);
       });
 
       test('transform scaleX / scaleY / scaleZ / scale3d 构造写入对应轴', () {
-        final x = const Transform.scaleX(2).toMatrix4();
-        expect(x.storage[0], 2);
-        expect(x.storage[5], 1);
-        expect(x.storage[10], 1);
-
-        final y = const Transform.scaleY(3).toMatrix4();
-        expect(y.storage[0], 1);
-        expect(y.storage[5], 3);
-        expect(y.storage[10], 1);
-
-        final z = const Transform.scaleZ(4).toMatrix4();
-        expect(z.storage[0], 1);
-        expect(z.storage[5], 1);
-        expect(z.storage[10], 4);
-
-        final xyz = const Transform.scale3d(2, 3, 4).toMatrix4();
-        expect(xyz.storage[0], 2);
-        expect(xyz.storage[5], 3);
-        expect(xyz.storage[10], 4);
+        checkScale(const .scaleX(2), 2, 1, 1);
+        checkScale(const .scaleY(3), 1, 3, 1);
+        checkScale(const .scaleZ(4), 1, 1, 4);
+        checkScale(const .scale3d(2, 3, 4), 2, 3, 4);
       });
 
       test('transform translate 便捷构造写入对应轴', () {
-        final xy = const Transform.translate(12, 8).toMatrix4();
-        expect(xy.storage[12], 12);
-        expect(xy.storage[13], 8);
-        expect(xy.storage[14], 0);
+        void check(Transform transform, double x, double y, double z) {
+          final m = transform.toMatrix4().storage;
+          expect([m[12], m[13], m[14]], [x, y, z], reason: '$transform');
+        }
 
-        final xyz = const Transform.translate(12, 8, 4).toMatrix4();
-        expect(xyz.storage[12], 12);
-        expect(xyz.storage[13], 8);
-        expect(xyz.storage[14], 4);
-
-        expect(const Transform.translateX(3).toMatrix4().storage[12], 3);
-        expect(const Transform.translateY(5).toMatrix4().storage[13], 5);
-        expect(const Transform.translateZ(7).toMatrix4().storage[14], 7);
+        check(const .translate(12, 8), 12, 8, 0);
+        check(const .translate(12, 8, 4), 12, 8, 4);
+        check(const .translateX(3), 3, 0, 0);
+        check(const .translateY(5), 0, 5, 0);
+        check(const .translateZ(7), 0, 0, 7);
       });
 
       test('transform rotate / skew / perspective 便捷构造写入矩阵', () {
@@ -910,79 +863,34 @@ void main() {
         expect(tapped, 1);
       });
 
-      testWidgets('diamond：中心命中、4 角不命中', (tester) async {
-        await tester.pumpWidget(
-          shell(
-            Div(
-              event: Event(onTap: (_) {}),
-              style: const Style(width: 100, height: 80, bgColor: Color(0xFFFF0000), clipPath: Clipper.diamond()),
-            ),
-          ),
-        );
-        final render = tester.renderObject<RenderDiv>(find.byType(Div));
-        expect(hitRender(render, const Offset(50, 40)), isTrue);
-        expect(hitRender(render, const Offset(2, 2)), isFalse);
-        expect(hitRender(render, const Offset(98, 78)), isFalse);
-      });
-
-      testWidgets('自定义 CustomClipper<Path>：圆形裁剪', (tester) async {
-        await tester.pumpWidget(
-          shell(
-            Div(
-              event: Event(onTap: (_) {}),
-              style: const Style(width: 100, height: 100, bgColor: Color(0xFFFF0000), clipPath: _OvalClipper()),
-            ),
-          ),
-        );
-        final render = tester.renderObject<RenderDiv>(find.byType(Div));
-        // 中心命中
-        expect(hitRender(render, const Offset(50, 50)), isTrue);
-        // 4 角不命中（圆外）
-        expect(hitRender(render, const Offset(2, 2)), isFalse);
-        expect(hitRender(render, const Offset(98, 98)), isFalse);
-      });
-
-      testWidgets('borderRadius + clipBehavior：圆角外不命中', (tester) async {
-        await tester.pumpWidget(
-          shell(
-            Div(
-              event: Event(onTap: (_) {}),
-              style: const Style(
-                width: 100,
-                height: 100,
-                bgColor: Color(0xFFFF0000),
-                borderRadius: BorderRadius.all(Radius.elliptical(50, 50)),
-                clipBehavior: Clip.antiAlias,
+      for (final (label, height, shape) in const <(String, double, Style)>[
+        ('diamond：中心命中、4 角不命中', 80, .new(clipPath: Clipper.diamond())),
+        ('自定义 CustomClipper<Path>：圆形裁剪', 100, .new(clipPath: _OvalClipper())),
+        (
+          'borderRadius + clipBehavior：圆角外不命中',
+          100,
+          .new(borderRadius: .all(.elliptical(50, 50)), clipBehavior: .antiAlias),
+        ),
+        ('circle + clipBehavior：圆形外不命中', 100, .new(borderRadius: .all(.circular(9999)), clipBehavior: .antiAlias)),
+      ]) {
+        testWidgets(label, (tester) async {
+          await tester.pumpWidget(
+            shell(
+              Div(
+                event: .new(onTap: (_) {}),
+                style: shape.copyWith(width: 100, height: height, bgColor: const Color(0xffff0000)),
               ),
             ),
-          ),
-        );
-        final render = tester.renderObject<RenderDiv>(find.byType(Div));
-        expect(hitRender(render, const Offset(50, 50)), isTrue);
-        expect(hitRender(render, const Offset(2, 2)), isFalse);
-        expect(hitRender(render, const Offset(98, 98)), isFalse);
-      });
-
-      testWidgets('circle + clipBehavior：圆形外不命中', (tester) async {
-        await tester.pumpWidget(
-          shell(
-            Div(
-              event: Event(onTap: (_) {}),
-              style: const Style(
-                width: 100,
-                height: 100,
-                bgColor: Color(0xFFFF0000),
-                borderRadius: BorderRadius.all(Radius.circular(9999)),
-                clipBehavior: Clip.antiAlias,
-              ),
-            ),
-          ),
-        );
-        final render = tester.renderObject<RenderDiv>(find.byType(Div));
-        expect(hitRender(render, const Offset(50, 50)), isTrue);
-        expect(hitRender(render, const Offset(2, 2)), isFalse);
-        expect(hitRender(render, const Offset(98, 98)), isFalse);
-      });
+          );
+          final render = tester.renderObject<RenderDiv>(find.byType(Div));
+          expect(hitRender(render, .new(50, height / 2)), isTrue);
+          for (final x in [2.0, 98.0]) {
+            for (final y in [2.0, height - 2]) {
+              expect(hitRender(render, .new(x, y)), isFalse, reason: '角点 ($x, $y)');
+            }
+          }
+        });
+      }
 
       testWidgets('clipper 优先级高于 hover 合成出的 borderRadius hit-test', (tester) async {
         await tester.pumpWidget(
@@ -1596,7 +1504,7 @@ void main() {
 
   group('字段元数据', () {
     group('字段表完整性', () {
-      test('52 个字段分别落在唯一的快照组中，枚举顺序调整不能改变分组', () {
+      test('所有字段分别落在唯一的快照组中，枚举顺序调整不能改变分组', () {
         const text = <TransitionField>{
           .color,
           .fontSize,
@@ -1605,13 +1513,11 @@ void main() {
           .fontFamily,
           .lineHeight,
           .letterSpacing,
-          .wordSpacing,
           .textAlign,
           .textShadow,
           .textDecorationLine,
           .textDecorationColor,
           .textDecorationStyle,
-          .textDecorationThickness,
           .fontFamilyFallback,
           .fontFeatureSettings,
           .textBackgroundColor,
@@ -1620,7 +1526,7 @@ void main() {
           .maxLines,
           .fontVariationSettings,
         };
-        const inherited = <TransitionField>{.direction, .cursor, .pointerEvents, .iconSize, .iconColor};
+        const inherited = <TransitionField>{.direction, .cursor, .iconSize, .iconColor};
         expect(textGroupMask.fields, unorderedEquals(text));
         expect(inheritedBoxGroupMask.fields, unorderedEquals(inherited));
         expect(
@@ -1644,7 +1550,6 @@ void main() {
           .fontVariationSettings,
           .direction,
           .cursor,
-          .pointerEvents,
           .clipPath,
           .clipBehavior,
           .backgroundImage,
@@ -1662,7 +1567,6 @@ void main() {
           fontFamilyFallback: const ['Roboto'],
           lineHeight: 1.6,
           letterSpacing: 1,
-          wordSpacing: 2,
           fontFeatureSettings: const [.tabularFigures()],
           fontVariationSettings: const [.new('wght', 550)],
           textAlign: .right,
@@ -1670,14 +1574,12 @@ void main() {
           textDecorationLine: .underline,
           textDecorationColor: const .new(0xff223344),
           textDecorationStyle: .dotted,
-          textDecorationThickness: 3,
           textBackgroundColor: const .new(0xff445566),
           softWrap: false,
           textOverflow: .ellipsis,
           maxLines: 4,
           direction: .rtl,
           cursor: SystemMouseCursors.click,
-          pointerEvents: .none,
           iconSize: 24,
           iconColor: const .new(0xff334455),
           width: const Dimension.pixels(120),
@@ -1727,13 +1629,11 @@ void main() {
             .fontFamily => style.fontFamily,
             .lineHeight => style.lineHeight,
             .letterSpacing => style.letterSpacing,
-            .wordSpacing => style.wordSpacing,
             .textAlign => style.textAlign,
             .textShadow => style.textShadow,
             .textDecorationLine => style.textDecorationLine,
             .textDecorationColor => style.textDecorationColor,
             .textDecorationStyle => style.textDecorationStyle,
-            .textDecorationThickness => style.textDecorationThickness,
             .fontFamilyFallback => style.fontFamilyFallback,
             .fontFeatureSettings => style.fontFeatureSettings,
             .textBackgroundColor => style.textBackgroundColor,
@@ -1743,7 +1643,6 @@ void main() {
             .fontVariationSettings => style.fontVariationSettings,
             .direction => style.direction,
             .cursor => style.cursor,
-            .pointerEvents => style.pointerEvents,
             .iconSize => style.iconSize,
             .iconColor => style.iconColor,
             .width => style.width,
@@ -1781,26 +1680,20 @@ void main() {
           // 固定 7b31313 的 (继承、布局、绘制) 合同，不用待测字段表反推预期。
           // 新增字段必须先决定刷新范围，不能默认为“不处理”。
           final expected = switch (field) {
-            .color ||
-            .textShadow ||
-            .textDecorationColor ||
-            .textDecorationStyle ||
-            .textDecorationThickness ||
-            .iconColor => (true, false, true),
+            .color || .textShadow || .textDecorationColor || .textDecorationStyle || .iconColor => (true, false, true),
             .fontSize ||
             .fontWeight ||
             .fontStyle ||
             .fontFamily ||
             .lineHeight ||
             .letterSpacing ||
-            .wordSpacing ||
             .textAlign ||
             .fontFamilyFallback ||
             .fontFeatureSettings ||
             .fontVariationSettings ||
             .direction ||
             .iconSize => (true, true, false),
-            .cursor || .pointerEvents => (true, false, false),
+            .cursor => (true, false, false),
             .textDecorationLine ||
             .textBackgroundColor ||
             .bgColor ||
@@ -1888,7 +1781,6 @@ void main() {
           TransitionField.fontFamily,
           TransitionField.lineHeight,
           TransitionField.letterSpacing,
-          TransitionField.wordSpacing,
           TransitionField.textAlign,
         ];
         for (final f in metricFields) {
@@ -2469,7 +2361,7 @@ void main() {
           color: Color(0xFFFF0000),
           fontSize: 20,
           decorationColor: Color(0xFF0000FF),
-          decorationThickness: 2,
+          decorationStyle: .dashed,
           letterSpacing: 0.5,
         ),
         textAlign: TextAlign.right,
@@ -2482,7 +2374,7 @@ void main() {
       final child = ResolvedStyleBuilder.fromParent(parent).build();
       expect(child.textStyle, same(parent.textStyle));
       expect(child.textStyle.decorationColor, const Color(0xFF0000FF));
-      expect(child.textStyle.decorationThickness, 2);
+      expect(child.textStyle.decorationStyle, TextDecorationStyle.dashed);
       expect(child.textAlign, TextAlign.right);
       expect(child.textDecorationLine, isNull);
       expect(child.textBackgroundColor, isNull);
@@ -2530,7 +2422,6 @@ void main() {
         ..text.fontFamily = 'Roboto'
         ..text.height = 1.5
         ..text.letterSpacing = 0.5
-        ..text.wordSpacing = 1.0
         ..textAlign = TextAlign.center
         ..text.shadows = const [Shadow(blurRadius: 2)]
         ..textDecorationLine = TextDecoration.underline
@@ -2547,7 +2438,6 @@ void main() {
       expect(text.fontFamily, 'Roboto');
       expect(text.height, 1.5);
       expect(text.letterSpacing, 0.5);
-      expect(text.wordSpacing, 1.0);
       expect(text.shadows, hasLength(1));
       expect(result.textAlign, TextAlign.center);
       expect(result.textDecorationLine, TextDecoration.underline);

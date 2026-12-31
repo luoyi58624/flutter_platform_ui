@@ -19,7 +19,7 @@ class const _Position(
 }
 
 /// 合成时才知道反馈层是否可见及实际落点。所有命中必须经过本层的可见性和手柄热区判断。
-class _RenderPosition extends RenderProxyBox implements OverflowHitTestBoundary {
+class _RenderPosition extends RenderProxyBox {
   _RenderPosition(this.spec);
   _Position spec;
   void update(_Position value) {

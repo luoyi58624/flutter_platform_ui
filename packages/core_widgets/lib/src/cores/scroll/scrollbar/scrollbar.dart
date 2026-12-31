@@ -3,10 +3,12 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show precisionErrorTolerance;
 import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
+
+import '../../../../flutter_widgets.dart';
 
 import '../../../events/event.dart' show Event;
-import '../../div/index.dart' show Div;
+import '../../../foundation/haptics.dart' show TouchHaptics;
+import '../../div/index.dart' show Div, ThemeModeProvider;
 import '../../div/event/index.dart' show PointerEventDetails;
 import '../position.dart' show ScrollHostPosition, ScrollDriver;
 
@@ -17,20 +19,9 @@ part 'drag.dart';
 /// 在滚动宿主的环境中选择滚动条实现。
 typedef ScrollbarBuilder = Scrollbar Function(BuildContext context);
 
-/// 点击滑块以外的轨道时如何滚动。
-enum ScrollbarTrackTap {
-  /// 往点击方向翻一页，保留一小段重叠内容。
-  page,
-
-  /// 将滑块中心移到点击处，可继续按住拖动。
-  jump,
-
-  /// 只有滑块可交互，轨道上的点击仍交给正文。
-  none,
-}
-
 /// 滚动容器的悬浮滚动条，不额外占用布局空间。
 ///
+/// 鼠标按下轨道立即定位并可继续拖动。手指或触控笔长按滑块后才开始拖动。
 /// 将同一份配置传给多个 Scroll 也不会共享状态。每个方向使用宿主已有的滚动位置，
 /// 无可滚动范围时不绘制、不拦截输入。默认按平台选择样式，传入 [NoScrollbar] 可关闭。
 @immutable
@@ -38,7 +29,6 @@ class Scrollbar {
   const Scrollbar({
     this.alwaysVisible = false,
     this.interactive = true,
-    this.trackTap = .page,
     this.thumbColor,
     this.hoverColor,
     this.trackHoverThumbColor,
@@ -63,20 +53,16 @@ class Scrollbar {
   /// 有滚动范围时是否常驻；否则仅在滚动、悬停和拖动时出现。
   final bool alwaysVisible;
 
-  /// 关闭时只绘制提示，指针直接交给正文。
+  /// 是否允许鼠标直接操作和触摸长按拖动。关闭时只显示进度，不拦截正文。
   final bool interactive;
 
-  /// 点击轨道的行为，默认翻页。
-  final ScrollbarTrackTap trackTap;
-
-  /// 常态滑块颜色。
+  /// 常态滑块颜色。未指定时按子树的明暗主题选择默认颜色。
   final Color? thumbColor;
 
   /// 悬停颜色，未指定时沿用显式指定的 [thumbColor]。
   final Color? hoverColor;
 
-  /// 鼠标在轨道空白处但未进入滑块时的滑块颜色。未指定时沿用原有轨道激活策略。
-  /// 不改变拖动、翻页或点击定位的命中范围。
+  /// 鼠标位于轨道空白处时的滑块颜色。未指定时沿用常态颜色。
   final Color? trackHoverThumbColor;
 
   /// 拖动颜色，优先于悬停颜色。
@@ -116,11 +102,15 @@ class Scrollbar {
   /// 滑块显隐曲线，平台样式可按需覆写。
   Curve get fadeCurve => Curves.linear;
 
-  /// 根据子树主题及交互状态决定滑块颜色。
+  /// 显式颜色按拖动、悬停、常态依次回退，未指定时使用当前状态的主题色。
   Color resolveThumbColor(BuildContext context, {required bool hovered, required bool dragging}) {
-    if (dragging) return dragColor ?? hoverColor ?? thumbColor ?? const .new(0xaa777777);
-    if (hovered) return hoverColor ?? thumbColor ?? const .new(0x99777777);
-    return thumbColor ?? const .new(0x77777777);
+    if (dragging && dragColor != null) return dragColor!;
+    if ((hovered || dragging) && hoverColor != null) return hoverColor!;
+    if (thumbColor != null) return thumbColor!;
+    final dark = ThemeModeProvider.isDark(context);
+    if (dragging) return dark ? const .new(0xd1ffffff) : const .new(0xb3000000);
+    if (hovered) return dark ? const .new(0xa8ffffff) : const .new(0x8a000000);
+    return dark ? const .new(0x80ffffff) : const .new(0x66000000);
   }
 
   /// 按 [direction] 读取 [controller] 的位置来装饰 [child]，不要另建滚动位置。

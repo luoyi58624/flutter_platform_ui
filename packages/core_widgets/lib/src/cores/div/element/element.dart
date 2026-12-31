@@ -2,12 +2,13 @@ import 'dart:ui' show Tristate;
 
 import 'package:flutter/foundation.dart' show ValueListenable, internal, protected, visibleForTesting;
 import 'package:flutter/gestures.dart' show PointerEnterEvent, PointerExitEvent;
+import 'package:flutter/painting.dart' as flutter show TextStyle;
 import 'package:flutter/rendering.dart'
     show BoxHitTestEntry, BoxHitTestResult, HitTestEntry, RenderErrorBox, PipelineOwner, SemanticsConfiguration;
 import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:flutter/services.dart' show PointerEnterEventListener, PointerExitEventListener;
-import 'package:flutter/widgets.dart' hide Animation, Semantics;
-import 'package:flutter/painting.dart' as flutter show TextStyle;
+
+import '../../../../flutter_widgets.dart';
 
 import '../../../events/event.dart' show Event;
 import '../../../foundation/benchmark_probe.dart' show BenchmarkProbe;
@@ -179,16 +180,17 @@ class DivElement extends RenderObjectElement {
     if (parent != null) _connectParent(parent);
     super.mount(parent, newSlot);
     final config = widget;
+    final event = config.event;
     final declaration = _style;
     // 普通声明没有交互、焦点或时钟需求。派生视图仍可在没有 child 时生成内容。
-    if (config.event != null ||
+    if (event != null ||
         config.autofocus ||
         config.focusNode != null ||
         declaration != null && !StyleVariants.isPlain(declaration)) {
-      _connectInput();
+      if (event != null || _needsInput) _ensureInput().event = event;
       _syncFocus();
     }
-    if (config.child == null && config.semantics == null && config.runtimeType == Div) return;
+    if (config.child == null && renderObject.semantics == null && config.runtimeType == Div) return;
     _updateContent(_syncChildListenable(config.child));
   }
 

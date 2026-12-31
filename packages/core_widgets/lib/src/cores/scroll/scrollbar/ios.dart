@@ -1,12 +1,10 @@
-import 'scrollbar.dart' show ScrollbarTrackTap;
-import 'themed.dart';
+import 'scrollbar.dart';
 
-/// iOS 悬浮条，拖动时加宽，默认只允许拖动滑块，轨道点击交给正文。
-class IosScrollbar extends ThemedScrollbar {
+/// iOS 悬浮条，手指长按滑块后加宽并开始拖动。
+class IosScrollbar extends Scrollbar {
   const IosScrollbar({
     super.alwaysVisible,
     super.interactive,
-    super.trackTap = ScrollbarTrackTap.none,
     super.thickness = 3,
     double? activeThickness,
     super.radius,

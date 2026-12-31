@@ -5,7 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
+
+import '../../../../flutter_widgets.dart';
 
 import '../../../foundation/benchmark_probe.dart';
 import '../../../foundation/focus/reason.dart';
@@ -19,6 +20,7 @@ part 'pointer/input.dart';
 part 'pointer/observer.dart';
 part 'pointer/route.dart';
 part 'relay/ownership.dart';
+part 'tap/feedback.dart';
 part 'tap/tap.dart';
 part 'drag/drag.dart';
 part 'multi/scale.dart';
@@ -112,6 +114,30 @@ final class EventEngin {
 
   /// 显式接管当前 view 的输入，其他 view 仍由其原有入口处理。
   static Widget root({required Widget child}) => _EventRoot(child);
+
+  /// 文件拖放等需要按当前指针查找实际落点。只返回几何，不派发事件或解除悬停锁。
+  static HitTestResult hitTestDragTarget(PointerEvent event) => DragPointerLock.query(() {
+    final result = HitTestResult();
+    RendererBinding.instance.hitTestInView(result, event.position, event.viewId);
+    return result;
+  });
+
+  /// 为 Flutter 拖放识别器已接受的 [Drag] 保持鼠标光标，仍允许其更新 DragTarget。
+  /// 返回值应直接交给识别器，结束或取消时自动释放；非鼠标输入原样返回。
+  static Drag bindMouseDrag(PointerDownEvent down, Drag drag) {
+    if (down.kind != .mouse) return drag;
+    final view = down.viewId, device = down.device;
+    for (final root in RendererBinding.instance.renderViews) {
+      if (root.flutterView.viewId != view) continue;
+      // 源项可能随滚动被回收，实际控制反馈浮层的是 Flutter 的 Drag。
+      final lock = DragPointerLock.claim(root, viewId: view, route: drag);
+      lock.stopObserving = observe((event) {
+        if (event is PointerRemovedEvent && event.device == device) lock.unlock();
+      }, viewId: view);
+      return TargetDrag(drag, lock);
+    }
+    return drag;
+  }
 
   /// 物理取消发生时供滚动活动结算，失权或程序触发的取消不携带速度。
   @internal
@@ -315,9 +341,6 @@ final class EventEngin {
   double get _longPressCancelDistance =>
       _e.config?.longPressCancelDistance ?? Event.defaultConfig.longPressCancelDistance ?? kTouchSlop;
   double? get _tapCancelDistance => _e.config?.tapCancelDistance ?? Event.defaultConfig.tapCancelDistance;
-  Duration get _delayTouchDown => _e.config?.delayTouchDown ?? Event.defaultConfig.delayTouchDown ?? Duration.zero;
-  Duration get _delayTouchUp =>
-      _e.config?.delayTouchUp ?? Event.defaultConfig.delayTouchUp ?? const Duration(milliseconds: 100);
   Duration get _keyRepeatInterval =>
       _e.config?.keyRepeatInterval ?? Event.defaultConfig.keyRepeatInterval ?? const Duration(milliseconds: 100);
   double? get _dragStartDistance => _e.config?.dragStartDistance ?? Event.defaultConfig.dragStartDistance;
@@ -332,7 +355,7 @@ final class EventEngin {
   }
 
   /// 当前指针是否仍然按下，不含释放后的视觉保持时间。
-  bool get pressed => _pressed != null;
+  bool get pressed => _pressed != null && _pressState?.pending?.route._ended != true;
 
   /// 当前是否处于拖动中。
   bool get dragging => _drag != null;
@@ -340,7 +363,7 @@ final class EventEngin {
   /// 当前是否处于缩放中。
   bool get scaling => _scaleState?.active ?? false;
 
-  /// 指针或键盘是否处于按压状态。
+  /// 当前是否显示按压反馈。滚动区内的触摸可先按下再显示，轻点时反馈可延续到松手后。
   bool get pressVisible => !_detached && ((_pressState?.shown ?? false) || (_keyboard?.held?.isNotEmpty ?? false));
 
   /// 当前按在本节点上的指针数量。

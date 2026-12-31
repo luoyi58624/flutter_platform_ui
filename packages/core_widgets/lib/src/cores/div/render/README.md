@@ -48,9 +48,9 @@ void main() {
 
 - [ResolvedBox](../../../styles/style/resolved_box.dart) 在构造时记录两组字段是否存在。固定尺寸、矩形纯色和无装饰的文字共享一份快照时，不用为每个节点逐项排查约束修饰与绘制效果。复杂效果才创建[绘制控制器](paint_controller.dart)，移除效果时仍通过它清理资源。[盒绘制器](box_painter.dart) 计算边框、几何和变换。外层顺序为滤镜、变换、必要的透明度、路径裁剪、盒内容。
 - 背景滤镜、外阴影、底色、图片、渐变、内阴影、内容、边框、轮廓依次绘制。`clipBehavior` 裁内容，圆角本身不裁后代。可直接混入字色的纯文字不额外合成；否则走图层或滤镜内的透明度路径，不能重复乘 alpha。
-- [命中几何](hit_test.dart) 共用绘制变换、像素平移和裁剪。[溢出范围](hit_bounds.dart) 缓存自身和可命中后代范围的并集。透明度为零跳过命中；`pointerEvents.none` 可以由后代覆盖。手工盒子的事件由调用方接入，禁用、拖拽屏障、悬停和指针聚焦在[组件侧](../element/box.dart)。
+- [命中几何](hit_test.dart) 共用绘制变换、像素平移和裁剪。指针落在自身盒外时不再测试子树，子项越界绘制不会扩大父盒的命中范围。透明度为零跳过命中；穿透由外层 `IgnorePointer`（手工组合时用 `RenderIgnorePointer`）截断整棵子树。手工盒子的事件由调用方接入，禁用、拖拽屏障、悬停和指针聚焦在[组件侧](../element/box.dart)。
 - [语义边界](../semantics/frame.dart) 使用不含 margin 的实际盒。显式语义由渲染层映射，隐式焦点由[组件盒](../element/box.dart)补齐。排查时单独确认容器和兄弟阻断；指针命中不是语义树。
 
 ## 验证
 
-[独立布局与绘制](../../../../../test/src/cores/div/render/resolved_test.dart) · [离树和销毁](../../../../../test/src/cores/div/render/resolved_boundary_test.dart) · [本地失效](../../../../../test/src/cores/div/render/frame_test.dart) · [输入、计算、渲染手工组合](../../../../../test/src/cores/div/render/independent_test.dart)
+[独立布局与绘制](../../../../../test/src/cores/div/render/resolved_test.dart) · [离树和销毁](../../../../../test/src/cores/div/render/resolved_boundary.dart) · [本地失效](../../../../../test/src/cores/div/render/frame.dart) · [输入、计算、渲染手工组合](../../../../../test/src/cores/div/render/independent_test.dart)

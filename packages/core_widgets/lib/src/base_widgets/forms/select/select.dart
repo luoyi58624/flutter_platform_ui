@@ -8,7 +8,6 @@ import 'package:core_widgets/foundation.dart';
 import 'package:core_widgets/style.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart' as flutter show ConstrainedBox, TextPainter;
 
 import '../../basic/button.dart' show Button;
 import '../checkbox/index.dart';
@@ -236,6 +235,10 @@ class Select<T extends Object> extends StatefulWidget {
 
   /// 面板外壳不参与命令或焦点管理。
   Widget buildPanel(BuildContext context, Widget child) => Div(style: panelStyle, child: child);
+
+  /// 非编辑单选框可返回 [buildPanel] 中列表外的留白，让当前选项在触发器原位展开。
+  /// 默认返回 null，沿用方向定位。显式 [placement]、没有匹配值、搜索和多选时不启用。
+  EdgeInsetsGeometry? selectedItemInsets(BuildContext context) => null;
 
   /// 计算一个候选实际占用的高度。品牌可调整行密度；虚拟列表和键盘定位共用该结果。
   /// 结果必须是有限正数，并能容纳当前字号的文字、图标及内边距。

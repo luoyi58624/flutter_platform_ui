@@ -296,135 +296,90 @@ void main() {
   });
 
   group('盒模型等价布局', () {
-    const elKey = ValueKey<String>('el');
+    final hosts = <String, Widget Function(Widget)>{
+      'loose': (child) => TestBox(
+        width: 400,
+        height: 300,
+        child: TestFrame(alignment: .topLeft, child: child),
+      ),
+      'tight': (child) => TestBox(width: 240, height: 180, child: child),
+      'unbounded': (child) => UnconstrainedBox(child: child),
+    };
+    const children = <String, Size?>{'none': null, 'small': .new(40, 24), 'large': .new(320, 220)};
+    const alignments = <String, Alignment?>{'noAlign': null, 'center': .center, 'bottomRight': .bottomRight};
+    const paddings = <String, EdgeInsets?>{'noPad': null, 'asym': .fromLTRB(8, 2, 20, 14)};
+    const sizes = <String, (double?, double?)>{'auto': (null, null), 'w': (120, null), 'wh': (120, 80)};
 
-    const flKey = ValueKey<String>('fl');
+    RenderBox box(GlobalKey key) => key.currentContext!.findRenderObject()! as RenderBox;
 
-    RenderBox boxOf(WidgetTester tester, Key key) => tester.renderObject(find.byKey(key));
+    for (final host in hosts.entries) {
+      for (final child in children.entries) {
+        testWidgets('${host.key}/${child.key}', (tester) async {
+          // 每对有独立的宿主与叶子，同一帧挂载，不在不同参数之间复用 Element。
+          final pairs = <Widget>[];
+          final checks = <VoidCallback>[];
+          final size = child.value;
+          Widget? leaf(Key key) => size == null
+              ? null
+              : Div(
+                  key: key,
+                  style: const .new(bgColor: .new(0xff00ff00)),
+                  child: TestBox(width: size.width, height: size.height),
+                );
 
-    Widget coloredBox(Key key, Size size) => Div(
-      key: key,
-      style: Style(bgColor: const Color(0xFF00FF00)),
-      child: TestBox(width: size.width, height: size.height),
-    );
-
-    Future<void> expectParity(
-      WidgetTester tester, {
-      required Widget Function(Widget child) host,
-      Size? childBoxSize,
-      AlignmentGeometry? alignment,
-      EdgeInsets? padding,
-      double? width,
-      double? height,
-    }) async {
-      final elChildKey = GlobalKey(debugLabel: 'el-leaf');
-      final flChildKey = GlobalKey(debugLabel: 'fl-leaf');
-      final Widget? elChild = childBoxSize == null ? null : coloredBox(elChildKey, childBoxSize);
-      final Widget? flChild = childBoxSize == null ? null : coloredBox(flChildKey, childBoxSize);
-
-      Widget buildSide({required Key key, required bool useEl}) {
-        if (useEl) {
-          return host(
-            Div(
-              key: key,
-              style: Style(
-                width: width,
-                height: height,
-                alignment: alignment,
-                padding: padding == null
-                    ? null
-                    : EdgeInsets.fromLTRB(padding.left, padding.top, padding.right, padding.bottom),
-              ),
-              child: elChild,
-            ),
-          );
-        }
-        Widget? body = flChild;
-        if (alignment != null) body = TestFrame(alignment: alignment, child: body);
-        if (padding != null) body = TestInsets(padding: padding, child: body);
-        return host(TestBox(key: key, width: width, height: height, child: body));
-      }
-
-      await tester.pumpWidget(
-        Directionality(
-          textDirection: TextDirection.ltr,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              buildSide(key: elKey, useEl: true),
-              buildSide(key: flKey, useEl: false),
-            ],
-          ),
-        ),
-      );
-
-      final el = boxOf(tester, elKey);
-      final fl = boxOf(tester, flKey);
-      expect(el.size, fl.size, reason: 'host size');
-
-      // 显式宽高 + 无 alignment：Div 宽松子约束，叶子不必与 Container tight 拉伸一致。
-      final compareLeaf = childBoxSize != null && (alignment != null || (width == null && height == null));
-      if (compareLeaf) {
-        final elLeaf = elChildKey.currentContext!.findRenderObject()! as RenderBox;
-        final flLeaf = flChildKey.currentContext!.findRenderObject()! as RenderBox;
-        expect(elLeaf.size, flLeaf.size, reason: 'leaf size');
-        final elOrigin = el.localToGlobal(Offset.zero);
-        final flOrigin = fl.localToGlobal(Offset.zero);
-        final elLeafTopLeft = elLeaf.localToGlobal(Offset.zero) - elOrigin;
-        final flLeafTopLeft = flLeaf.localToGlobal(Offset.zero) - flOrigin;
-        expect(elLeafTopLeft, flLeafTopLeft, reason: 'leaf offset in host');
-      }
-    }
-
-    group('基础布局协议对照', () {
-      final hosts = <String, Widget Function(Widget child)>{
-        'loose': (c) => TestBox(
-          width: 400,
-          height: 300,
-          child: TestFrame(alignment: Alignment.topLeft, child: c),
-        ),
-        'tight': (c) => TestBox(width: 240, height: 180, child: c),
-        'unbounded': (c) => UnconstrainedBox(child: c),
-      };
-
-      final children = <String, Size?>{'none': null, 'small': const Size(40, 24), 'large': const Size(320, 220)};
-
-      final alignments = <String, AlignmentGeometry?>{
-        'noAlign': null,
-        'center': Alignment.center,
-        'bottomRight': Alignment.bottomRight,
-      };
-
-      final paddings = <String, EdgeInsets?>{'noPad': null, 'asym': const EdgeInsets.fromLTRB(8, 2, 20, 14)};
-
-      final sizes = <String, (double?, double?)>{'auto': (null, null), 'w': (120, null), 'wh': (120, 80)};
-
-      for (final host in hosts.entries) {
-        for (final child in children.entries) {
           for (final align in alignments.entries) {
+            if (host.key == 'unbounded' && align.value != null) continue;
             for (final pad in paddings.entries) {
-              for (final size in sizes.entries) {
-                if (host.key == 'unbounded' && align.value != null) continue;
-                if (host.key == 'loose' && child.value == null && (size.value.$1 == null || size.value.$2 == null)) {
-                  continue;
-                }
-                testWidgets('${host.key}/${child.key}/${align.key}/${pad.key}/${size.key}', (tester) async {
-                  await expectParity(
-                    tester,
-                    host: host.value,
-                    childBoxSize: child.value,
-                    alignment: align.value,
-                    padding: pad.value,
-                    width: size.value.$1,
-                    height: size.value.$2,
+              for (final dimensions in sizes.entries) {
+                final (w, h) = dimensions.value;
+                if (host.key == 'loose' && size == null && (w == null || h == null)) continue;
+                final label = '${align.key}/${pad.key}/${dimensions.key}';
+                final div = GlobalKey(), reference = GlobalKey();
+                final divLeaf = GlobalKey(), referenceLeaf = GlobalKey();
+                Widget? body = leaf(referenceLeaf);
+                if (align.value case final value?) body = TestFrame(alignment: value, child: body);
+                if (pad.value case final value?) body = TestInsets(padding: value, child: body);
+                pairs.add(
+                  Column(
+                    crossAxisAlignment: .start,
+                    children: [
+                      host.value(
+                        Div(
+                          key: div,
+                          style: .new(width: w, height: h, alignment: align.value, padding: pad.value),
+                          child: leaf(divLeaf),
+                        ),
+                      ),
+                      host.value(TestBox(key: reference, width: w, height: h, child: body)),
+                    ],
+                  ),
+                );
+                checks.add(() {
+                  expect(box(div).size, box(reference).size, reason: '$label 宿主尺寸');
+                  // 无对齐时 Div 不强制拉伸子项，只有自动宽高才对照叶子。
+                  if (size == null || (align.value == null && (w != null || h != null))) return;
+                  expect(box(divLeaf).size, box(referenceLeaf).size, reason: '$label 子尺寸');
+                  expect(
+                    box(divLeaf).localToGlobal(.zero, ancestor: box(div)),
+                    box(referenceLeaf).localToGlobal(.zero, ancestor: box(reference)),
+                    reason: '$label 子偏移',
                   );
                 });
               }
             }
           }
-        }
+          await tester.pumpWidget(
+            Directionality(
+              textDirection: .ltr,
+              child: Stack(children: pairs),
+            ),
+          );
+          for (final check in checks) {
+            check();
+          }
+        });
       }
-    });
+    }
   });
 
   group('内容对齐', () {

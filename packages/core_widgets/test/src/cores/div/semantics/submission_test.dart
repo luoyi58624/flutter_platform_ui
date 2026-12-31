@@ -9,6 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/layout.dart';
 import '../support/semantics.dart';
+import 'actions.dart' as actions;
+import 'lifecycle.dart' as lifecycle;
 
 const _target = ValueKey('subject');
 const _reference = ValueKey('reference');
@@ -162,6 +164,8 @@ List<_PropertyCase> _propertyCases() => [
 void main() {
   final binding = ElSemanticsTestBinding();
   setUp(binding.resetSemanticsRecords);
+  group('actions', () => actions.register(binding));
+  group('lifecycle', () => lifecycle.register(binding));
 
   for (final spec in _propertyCases()) {
     testWidgets('submitted properties match explicit contract and Flutter: ${spec.name}', (tester) async {

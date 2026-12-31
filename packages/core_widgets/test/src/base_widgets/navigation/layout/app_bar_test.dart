@@ -5,7 +5,6 @@ import 'package:core_widgets/extensions.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
-import 'package:flutter/widgets.dart' as flutter show DefaultTextStyle, IconTheme;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -100,9 +99,9 @@ void main() {
     );
     expect(tester.widget<Card>(find.byType(Card)).style!.bgColor, background);
     expect(Div.of(context).textStyle.color, ink);
-    expect(flutter.DefaultTextStyle.of(context).style.color, ink);
-    expect(flutter.IconTheme.of(context).color, ink);
-    expect(flutter.IconTheme.of(context).size, 22);
+    final inherited = context.findAncestorRenderObjectOfType<RenderDiv>()!.committedResolvedStyle.inheritedBox;
+    expect(inherited.iconColor, ink);
+    expect(inherited.iconSize, 22);
 
     await tester.pumpWidget(page(const AppBar(style: style, child: content)));
     expect(tester.element(find.byWidget(content)), same(context));

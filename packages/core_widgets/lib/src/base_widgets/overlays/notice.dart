@@ -2,7 +2,6 @@ import 'dart:async' show Completer, Timer, scheduleMicrotask;
 
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
-import 'package:flutter/widgets.dart' as flutter show IgnorePointer;
 
 import 'overlay_transition.dart' show OverlayTransitions;
 
@@ -40,20 +39,20 @@ abstract final class Notice {
     final themes = InheritedTheme.capture(from: context, to: overlay.context);
     final direction = Directionality.of(context);
     // 退场时只更新交互边界；不要再次调用可能依赖已卸载页面的业务 builder。
-    final content = RepaintBoundary(
-      child: themes.wrap(
-        Directionality(
-          textDirection: direction,
-          child: _NoticeHost(notice: notice, builder: builder),
-        ),
+    final content = themes.wrap(
+      Directionality(
+        textDirection: direction,
+        child: _NoticeHost(notice: notice, builder: builder),
       ),
     );
     final entry = OverlayEntry(
-      builder: (_) => flutter.IgnorePointer(
+      builder: (_) => IgnorePointer(
         ignoring: ignorePointer || notice.isClosing,
-        child: ExcludeFocus(
-          excluding: notice.isClosing,
-          child: ExcludeSemantics(excluding: notice.isClosing, child: content),
+        child: RepaintBoundary(
+          child: ExcludeFocus(
+            excluding: notice.isClosing,
+            child: ExcludeSemantics(excluding: notice.isClosing, child: content),
+          ),
         ),
       ),
     );

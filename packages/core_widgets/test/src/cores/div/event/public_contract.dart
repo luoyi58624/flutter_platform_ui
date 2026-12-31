@@ -218,7 +218,7 @@ void main() {
       expect(Event(onHorizontalDragStart: (_) {}), isNot(Event(onVerticalDragStart: (_) {})));
     });
 
-    test('共享声明复用位图，修改副本不会影响另一宿主', () {
+    test('共享声明的能力一致，替换一个宿主的声明不影响另一个宿主', () {
       final host = DispatcherTestHost.chain(depth: 2);
       addTearDown(host.dispose);
       final event = Event(onTap: (_) {});
@@ -233,7 +233,7 @@ void main() {
         expect(event.hasDragCallback, isFalse);
         expect(event, Event(onTap: (_) {}));
         expect(event.hashCode, hash);
-        expect(identical(event.shape, shape), isTrue);
+        expect(event.shape, shape);
       }
 
       host.rootDispatcher.event = event.copyWith(onTap: null, onVerticalDragUpdate: (_) {});
@@ -241,7 +241,7 @@ void main() {
       expect(host.rootDispatcher.event!.hasDragCallback, isTrue);
       expect(host.leafDispatcher.event!.hasDragCallback, isFalse);
       expect(host.leafDispatcher.event!.shape.wantsTap(kPrimaryButton), isTrue);
-      expect(identical(host.leafDispatcher.event!.shape, shape), isTrue);
+      expect(host.leafDispatcher.event!.shape, shape);
     });
 
     test('子类覆盖的回调来源变化后，能力查询仍实时生效', () {
@@ -280,12 +280,6 @@ void main() {
         ),
         'tapCancelDistance': event.copyWith(
           config: (event.config ?? const EventConfig()).copyWith(tapCancelDistance: 20),
-        ),
-        'delayTouchDown': event.copyWith(
-          config: (event.config ?? const EventConfig()).copyWith(delayTouchDown: Duration(milliseconds: 50)),
-        ),
-        'delayTouchUp': event.copyWith(
-          config: (event.config ?? const EventConfig()).copyWith(delayTouchUp: Duration(milliseconds: 200)),
         ),
         'keyboardActivation': event.copyWith(
           config: (event.config ?? const EventConfig()).copyWith(keyboardActivation: KeyboardActivation.button),

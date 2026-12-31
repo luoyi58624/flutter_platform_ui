@@ -26,6 +26,8 @@
 
 普通视口见 [box](box/)，虚拟视口见 [virtual/viewport.dart](virtual/viewport.dart)。滚动时绘制、命中测试、语义和选区使用同一个坐标变换。双轴共享一个内容树，两轴独立持有像素、范围和运动。
 
+Windows 的[平滑滚轮](internal/smooth_pointer_scroll.dart)只在帧尾把静止指针的命中截到滚动视口：旧行退出，经过的行不逐个进入。此时[视口](viewport.dart)用 `MouseCursor.uncontrolled` 保留当前系统光标，避免文字光标临时变回箭头；不缓存旧行或旧坐标。续滚期结束或运动被打断后，按最新布局重新命中，不要求用户挪动鼠标。实际移动、按下和滚轮信号仍走完整路径；移鼠后到下一格滚轮前正常跟踪悬停。表格按轴区分移动区域，纵滚不清除固定表头的悬停，横滚不清除固定列的悬停。触控板小步和程序定位不使用这个策略。
+
 ## 窗口与条目
 
 1. [行布局](virtual/internal/rows.dart) 只决定几何。固定行高、固定网格用算术定位；自然行高用[稀疏前缀和](../../foundation/extent_index.dart)，未出现高度差时不分配逐行记录，树状数组只覆盖出现过偏差的前缀，后面的等高部分仍直接换算。表格也用同一份行高索引。
@@ -35,15 +37,19 @@
 
 ## 拖动接力
 
+鼠标按下滑块或轨道时立即申请[拖动指针锁](../div/event/drag_pointer_lock.dart)。允许鼠标拖动的正文由事件引擎在起拖时自动加锁，滚动活动复用同一把锁。已按下的指针沿原路线继续拖动，途经元素不亮起、不改写光标。松手、取消、设备移除或活动被接管时解锁，按当前位置恢复悬停。普通 `eagerGesture()` 只独占当前指针；触摸和触控板不锁鼠标。
+
 同轴列表只在起手已贴边时把拖动交给仍有行程的外层。一旦某层开始滚动，反向移动和松手惯性仍归它。连续滚轮在同一输入区域保持接收权，移出区域或停顿约 500 毫秒后重新选择。
 
 需要多层分摊同一笔位移时，用 `NestedScroll` 注册 `NestedScrollParent`。正文前从外向内调用 `onNestedPreScroll`，正文走不完的余量从内向外交给 `onNestedPostScroll`，两者都返回**消费量**。松手时 `onNestedPreFling` 返回**剩余速度**。反向列表可在 `onNestedScrollStartFrom` 读取实际方向。
 
 ## 平台预设
 
-- [AndroidScrollPhysics](physics/android.dart) 在 Android 和 Fuchsia 上生效。位置停在首尾之间，速度降到 60 px/s 后衔接指数尾段，默认以 1 px/s 收尾。
+- [ScrollPhysics](physics/physics.dart) 的 `interactionVelocity` 默认是 240 逻辑像素/秒。低速惯性时按下可直接命中正文，继续拖动则取消点击。回弹和拉伸还需正在归位且剩余位移不超过 2 逻辑像素。设为 0 恢复全程拦截，不改变运动曲线或分页吸附规则。
+- 命中后，[滚动输入](internal/input.dart)只在实际接受触摸拖动时通知[事件引擎](../div/event/tap/feedback.dart)推迟子项的按压反馈。静止和低速可点时都适用。内外视口共用本次指针的 100ms 等待时间，轻点不用等满，起滑不闪色。锁定和不接受拖动的短列表不推迟反馈。
+- [ClampScrollPhysics](physics/clamp.dart) 在 Android 和 Fuchsia 上生效。位置停在首尾之间，速度降到 60 px/s 后衔接指数尾段，默认以 1 px/s 收尾。
 - [硬边界效果](internal/overscroll.dart) 独立于惯性模型。`Components.overscrollBuilder` 默认提供 `StretchEffect.new`，可换成自己的 Widget 构造函数或返回 null。只接收正文、刷新等协作方都没用掉的越界量，不派发系统滚动通知。
-- [IosScrollPhysics](physics/ios.dart) 在 iOS、Windows、Linux 上使用普通减速率，macOS 使用 `fast: true`。向外拉有阻力，向内甩得足够快时会穿过边界继续滑行。短内容需要回弹时使用 `alwaysScrollable: true`。
+- [BounceScrollPhysics](physics/bounce.dart) 在 iOS、Windows、Linux 上使用普通减速率，macOS 使用 `fast: true`。向外拉有阻力，向内甩得足够快时会穿过边界继续滑行。短内容需要回弹时使用 `alwaysScrollable: true`。
 - [运动调度](physics/motion.dart) 只维护当前轴的时钟与实际位移。双轴可共用同一个不可变物理对象，但不能共用一条正在运行的惯性曲线。
 
 `ComponentProvider` 的 `scrollbarBuilder` 与 `refresherBuilder` 提供默认实现，每个视口可以单独覆盖。滚动条构建器可返回 `const NoScrollbar()` 关闭滚动条。直接传入 `onRefresh` 即可启用平台刷新器。
@@ -58,14 +64,18 @@ Scroll(
     alwaysVisible: true,
     thickness: 6,
     activeThickness: 9,
-    trackTap: .jump,
   ),
   onRefresh: reload,
   children: rows,
 )
 ```
 
-默认滚动或悬停时出现，离开后延迟淡出。`alwaysVisible` 只在有可滚动范围时常驻；`interactive: false` 只显示进度。桌面预设为 `.jump`，按下轨道定位后可以继续拖动。`.page` 每次翻动 80% 视口，`.none` 只允许拖动滑块。单轴显式传入 `const NoScrollbar()`、双轴设置 `scrollbars: false` 可关闭装饰。
+默认滚动或悬停时出现，离开后延迟淡出。`alwaysVisible` 只在有可滚动范围时常驻；`interactive: false` 只显示进度。单轴显式传入 `const NoScrollbar()`、双轴设置 `scrollbars: false` 可关闭装饰。
+
+平台决定外观，交互看本次按下的指针类型：
+
+- 鼠标主键按下空白轨道，滑块中心立即对齐指针，按住可继续拖动。直接按下滑块则保留原抓点。
+- 手指或触控笔长按可见滑块，收到一次系统默认长按反馈后即可拖动。短按、提前滑动或长按空白轨道都不定位。
 
 ## 刷新距离
 

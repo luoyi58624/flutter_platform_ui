@@ -2,7 +2,6 @@ import 'package:flutter/rendering.dart';
 
 import '../../../../flutter_widgets.dart';
 import '../render/render.dart';
-import '../render/hit_bounds.dart';
 
 /// 将容器语义放在可见盒原点，避免 Windows 重复叠加父矩形的外边距。
 class DivSemanticsFrame extends SingleChildRenderObjectWidget {
@@ -22,7 +21,7 @@ class DivSemanticsFrame extends SingleChildRenderObjectWidget {
 }
 
 /// 布局仍按内容测量，语义边界和后代变换共用可见盒坐标系。
-class RenderDivSemanticsFrame extends RenderShiftedBox with OverflowHitBounds {
+class RenderDivSemanticsFrame extends RenderShiftedBox {
   RenderDivSemanticsFrame(this.host) : super(null);
 
   final RenderDiv host;
@@ -44,13 +43,11 @@ class RenderDivSemanticsFrame extends RenderShiftedBox with OverflowHitBounds {
       _contentOffset = contentOffset;
       if (child case final child?) (child.parentData! as BoxParentData).offset = contentOffset;
     }
-    markHitBoundsDirty();
     markNeedsSemanticsUpdate();
   }
 
   @override
   void performLayout() {
-    markHitBoundsDirty();
     size = (child?..layout(constraints, parentUsesSize: true))?.size ?? constraints.smallest;
     if (child case final child?) (child.parentData! as BoxParentData).offset = _contentOffset;
   }
@@ -63,17 +60,6 @@ class RenderDivSemanticsFrame extends RenderShiftedBox with OverflowHitBounds {
 
   @override
   Rect get paintBounds => semanticBounds;
-
-  @override
-  Rect get selfHitRect => semanticBounds;
-
-  @override
-  bool get clipsHitBounds => false;
-
-  @override
-  void visitHitBoundsChildren(void Function(RenderBox child, Offset offset) visitor) {
-    if (child case final child?) visitor(child, _contentOffset);
-  }
 
   @override
   void describeSemanticsConfiguration(SemanticsConfiguration config) {

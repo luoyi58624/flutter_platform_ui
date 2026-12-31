@@ -1,8 +1,37 @@
 part of '../position.dart';
 
-/// 按下时直接读当前活动，不等下一帧。只有直接拖动及其惯性、回弹、吸附屏蔽正文。
+/// 自定义双轴视口的根渲染对象可实现此协议，标出随各轴移动的区域。
+///
+/// 平滑滚轮只在移动区延迟悬停，固定表头、列等仍正常跟踪鼠标。
+/// 未实现此协议的视口默认整个区域都会移动。
+abstract interface class WheelHoverRegion implements RenderBox {
+  /// 本地坐标 [position] 所在的内容是否会随 [axis] 滚动。
+  bool movesWithAxis(Axis axis, Offset position);
+}
+
+/// 命中测试先于按下回调，此时仍能读到惯性被打断前的速度。
 extension ScrollHitTest on ScrollHostPosition {
-  bool get blocksContentHits => _dragBlocksHits && (_motion == .drag || _motion == .fling);
+  /// 拖动与分页吸附始终拦截；自由滑行慢下来后，让正文照常参与同一次手势。
+  bool get blocksContentHits {
+    if (!_dragBlocksHits) return false;
+    if (_motion != .fling) return isDirectDrag;
+    return snap != null || !_allowsInteraction(velocity, overscroll: outOfRange ? pixels - _bound(pixels) : null);
+  }
+
+  /// 越界和拉伸统一按逻辑像素判断。弹簧在最远点也会减速到零，
+  /// 只有正在归位且剩余位移不超过 2 像素时，才允许命中行内控件。
+  bool _allowsInteraction(double speed, {double? overscroll}) =>
+      physics.interactionVelocity > 0 &&
+      speed.abs() <= physics.interactionVelocity &&
+      (overscroll == null || (overscroll.abs() <= 2 && overscroll * speed < 0));
+
+  /// 与拖动屏障分开：滚轮只在帧尾合并悬停，不能阻止按下、移动或下一次滚轮。
+  bool deferWheelHover(WheelHoverRegion viewport, Offset point) =>
+      _motion == .wheel &&
+      SchedulerBinding.instance.schedulerPhase == .postFrameCallbacks &&
+      viewport.size.contains(point) &&
+      viewport.movesWithAxis(axis, point) &&
+      _smooth?._deferHover() == true;
 }
 
 /// 一个视口只维护一份指针序列和拖动活动，锁轴、换指及速度由 EventEngin 处理。
@@ -135,6 +164,8 @@ final class _ScrollInput {
       return;
     }
     if (_down != null || (!_main.acceptsInput && !(_horizontal?.acceptsInput ?? false))) return;
+    // 只有实际接收这次拖动的视口才让内容预按压。停下惯性并不等于确认点击。
+    EventInput.deferChildPress(e);
     final alone = !e.hasGesturePeers;
     if (alone) {
       e.setDragStartDistance(0);
@@ -162,7 +193,7 @@ final class _ScrollInput {
     _drag = target;
     _cancelled = false;
     _lastMotion = e.timeStamp;
-    _id = target._startDrag(e.pointerEvent.kind);
+    _id = target._startDrag(e);
     if (_includeStart && down?.pointer == e.pointer && delta != 0 && _id == target._generation) target._dragBy(delta);
   }
 

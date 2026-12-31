@@ -57,7 +57,7 @@ class RenderCard extends RenderProxyBox {
 [独立输入测试](../../../../../test/src/cores/div/event/engin_binding_test.dart) 覆盖 RenderBox、RenderProxyBox、命中矩阵、同形替换和失效。
 `event` 按对象身份更新，不能依据声明等值跳过新闭包。禁用、取消和销毁同步清理；同帧离树重挂暂存序列。
 
-更新声明可能同步触发取消回调。回调重新指定原声明时，保留它供下一次输入使用，但当前手势仍按原回调结清；指定另一份声明时，不把旧手势的取消转交给新回调。永久 `dispose` 期间不接受重新绑定。见[独立引擎重入测试](../../../../../test/src/cores/div/event/dispatch_reentrancy_test.dart)与[组件测试](../../../../../test/src/cores/div/element/inputs_test.dart)。
+更新声明可能同步触发取消回调。回调重新指定原声明时，保留它供下一次输入使用，但当前手势仍按原回调结清；指定另一份声明时，不把旧手势的取消转交给新回调。永久 `dispose` 期间不接受重新绑定。见[独立引擎重入测试](../../../../../test/src/cores/div/event/dispatch_reentrancy.dart)与[组件测试](../../../../../test/src/cores/div/element/inputs.dart)。
 
 ## 一次拖动，两种接力
 
@@ -74,6 +74,7 @@ Event(
 - **同一笔输入**：消费返回本层实际扣除量，各轴独立、有限、同向、不过量。剩余位移只读；上层没有用掉的另一轴不会因中间层锁轴丢失。回调退出后旧详情不能再扣量。
 - **换指**：驱动指退出时，只在仍合格的同宿主触点间切换。保持轴、DragStart 和累计偏移，重设位置与测速基线，最后一指退出时才结束。
 - **独占**：滑块、选区等需要独占时先检查 `if (!e.eagerGesture(cancelSelfTap: true)) return;`，再执行业务副作用。普通协作不必认领。多指升级先预检所有触点、提交资格，再执行取消；被取消者不会复活。
+- **鼠标拖动**：自由和轴向 Drag 起拖时自动锁住光标并暂停途经元素的悬停，只监听 Update 也生效。独占本身不加锁。自行处理原始指针的手柄在抓住时调用 `e.lockMouseDrag()`，路线结束自动释放，Esc 提前结束则调用返回的释放函数。拖放用 `EventEngin.hitTestDragTarget` 查落点，不用短暂解锁；滚轮仍可滚动拖选中的正文。
 - **传播**：raw Down 截断整轮外层输入。Move 截断只影响当前笔，不会在 Up 补回。TapDown、DragStart、Scale 和 Rotation 按各自阶段传播。TapUp 只代表配对释放，不保证 Tap 成立。
 
 ## 组件观察

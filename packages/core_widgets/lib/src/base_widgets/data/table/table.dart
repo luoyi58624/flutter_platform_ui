@@ -7,10 +7,10 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/foundation.dart' show ExtentIndex;
-import 'package:core_widgets/style.dart' hide BoxShadow;
+import 'package:core_widgets/style.dart';
 import 'package:el_storage/el_storage.dart' show ElStorage, ElStorageGroup;
 import 'package:flutter/foundation.dart';
-import 'package:flutter/rendering.dart';
+import 'package:flutter/rendering.dart' hide BoxShadow;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 

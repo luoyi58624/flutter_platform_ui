@@ -4,11 +4,9 @@ import 'package:flutter/gestures.dart'
 import '../../../../flutter_widgets.dart' show Axis;
 import '../../../events/event.dart' show Event;
 
-/// 普通不可变配置按身份弱缓存；子类可能动态提供回调，需逐次读取。
+/// 查询声明当前的回调能力。派发器在绑定或替换声明时读取一次，手势期间使用自己的位图。
 extension EventCapabilities on Event {
-  static final _cache = Expando<EventShape>('Event shape');
-
-  EventShape get shape => runtimeType == Event ? (_cache[this] ??= EventShape.compile(this)) : EventShape.compile(this);
+  EventShape get shape => EventShape.compile(this);
 }
 
 /// 只描述声明了哪些回调，用于比较新旧监听和筛选手势候选。

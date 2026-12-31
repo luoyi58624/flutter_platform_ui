@@ -4,7 +4,11 @@ import 'package:core_widgets/cores.dart' show Div, Semantics;
 import 'package:flutter/semantics.dart' show SemanticsProperties;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'semantics/annotation.dart' as annotation;
+
 void main() {
+  group('annotation', annotation.main);
+
   test('const Div 可内联语义声明，便利属性与回调按实例复用', () {
     const div = Div(
       semantics: Semantics(label: '提交', button: true, onTap: _noop),

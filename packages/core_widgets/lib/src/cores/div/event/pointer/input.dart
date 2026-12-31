@@ -1,5 +1,18 @@
 part of '../engin.dart';
 
+/// 屏障不下发光标换形命令。滚轮不参与 MouseTracker，拖选文字时仍可滚动正文。
+@internal
+final HitTestTarget dragPointerLockBarrier = const _DragPointerLockBarrier();
+
+final class _DragPointerLockBarrier extends MouseTrackerAnnotation implements HitTestTarget {
+  const _DragPointerLockBarrier() : super(cursor: MouseCursor.uncontrolled);
+
+  @override
+  void handleEvent(PointerEvent event, HitTestEntry entry) {
+    if (event is PointerSignalEvent) EventInput.dispatchPath(event, EventEngin.hitTestDragTarget(event).path);
+  }
+}
+
 /// 生产和测试共用同一个分派入口。几何查询保留原始命中表，不会启动手势。
 @visibleForTesting
 mixin EventInputBinding on RendererBinding {
@@ -8,6 +21,10 @@ mixin EventInputBinding on RendererBinding {
   /// 查询期间只收集实际几何，不再追加组件树的输入目标。
   @override
   void hitTestInView(HitTestResult result, Offset position, int viewId) {
+    if (DragPointerLock.blocksView(viewId) && _views.contains(viewId)) {
+      result.add(HitTestEntry(dragPointerLockBarrier));
+      return;
+    }
     final previous = EventInput.collecting;
     EventInput.collecting = _views.contains(viewId);
     try {
@@ -26,6 +43,10 @@ mixin EventInputBinding on RendererBinding {
     }
     var consumed = false;
     try {
+      // 独立根不执行命中目标的 handleEvent，信号在这里取实际路径，仍只派发一次。
+      if (event is PointerSignalEvent && DragPointerLock.blocksView(event.viewId)) {
+        hitTestResult = EventEngin.hitTestDragTarget(event);
+      }
       consumed = EventInput._dispatch(event, hitTestResult?.path, observers);
     } finally {
       if (event is PointerSignalEvent) event.respond(allowPlatformDefault: !consumed);
@@ -110,8 +131,34 @@ abstract final class EventInput {
   /// 滚动活动只能在当前信号的同步回调内消费余量。
   static PointerEventDetails? activeSignal(PointerSignalEvent event) => EventEngin._current(event);
 
+  /// 在 DragDown 协商中声明滚动边界。命中顺序由内向外，嵌套视口只更新最外层边界。
+  static void deferChildPress(DragEventDetails down) {
+    final source = down._source;
+    if (source == null || down.pointerEvent.kind != .touch) return;
+    final route = _Route.byPointer(down.pointer);
+    if (route == null || !route._feedback || !identical(route.down, down.pointerEvent)) return;
+    (route._prepress ??= _Prepress(route)).boundary = source;
+  }
+
+  /// 滑选组中跟手的操作只在手指按住时显示反馈，不影响同一路线上的其他节点。
+  static void trackTouchPress(PointerEventDetails down, RenderBox item) {
+    if (down._source == null || down._input.kind != .touch) return;
+    final route = _Route.byPointer(down.pointer);
+    if (route != null && identical(route.down, down._input)) route._directPress = item;
+  }
+
   /// 只返回信号是否被消费；停止传播不等于拒绝平台默认动作。
   static bool dispatch(PointerEvent input, Iterable<HitTestEntry>? path) => _dispatch(input, path, const []);
+
+  /// 普通绑定把已消费信号交回 Flutter 统一应答，不重复派发原始指针。
+  static void dispatchPath(PointerEvent event, Iterable<HitTestEntry> path) {
+    if (dispatch(event, path) && event is PointerSignalEvent) {
+      GestureBinding.instance.pointerSignalResolver.register(
+        event,
+        (input) => input.respond(allowPlatformDefault: false),
+      );
+    }
+  }
 
   static bool _dispatch(PointerEvent input, Iterable<HitTestEntry>? path, List<_Observation> observers) {
     final event = input.original ?? input;

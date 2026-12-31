@@ -43,11 +43,10 @@ abstract final class FieldLerp {
   /// 颜色字段插值（color / textDecorationColor / textBackgroundColor / bgColor）。
   static Object? color(Object? from, Object? to, double t) => _typed(PremulColor.lerp, from, to, t);
 
-  /// 通用 double 插值（fontSize / lineHeight / textDecorationThickness / aspectRatio）。
+  /// 通用 double 插值（fontSize / lineHeight / iconSize / aspectRatio）。
   static Object? doubleValue(Object? from, Object? to, double t) => _numeric(from, to, t, null);
 
-  /// double 字段插值（initial value 为 0 的字段）：letterSpacing / wordSpacing /
-  /// outlineOffset。
+  /// 字距未声明时从 0 开始插值。
   static Object? doubleZero(Object? from, Object? to, double t) => _numeric(from, to, t, 0);
 
   /// 不透明度默认 1；自然尺寸轴的 factor 缺省也表示 1 倍。
@@ -131,7 +130,7 @@ abstract final class FieldLerp {
 /// 字段本身就是规则的入口。读写、插值使用穷尽匹配，继承与刷新属性随枚举值声明。
 /// 直接访问声明和结果，不在首挂创建三组映射、索引表和每个字段的读写闭包。
 extension FieldSpecs on TransitionField {
-  /// 局部盒是字段表的最后一组，重用静态盒时可在这一组开头停止写入。
+  /// 局部盒是字段表的最后一组，供差异比较和刷新标记分组。
   bool get isBoxField => index >= TransitionField.width.index;
 
   /// 比较当前帧、动画取端点和继承传播都读取同一处结果。
@@ -143,13 +142,11 @@ extension FieldSpecs on TransitionField {
     .fontFamily => s.textStyle.fontFamily,
     .lineHeight => s.textStyle.height,
     .letterSpacing => s.textStyle.letterSpacing,
-    .wordSpacing => s.textStyle.wordSpacing,
     .textAlign => s.textAlign,
     .textShadow => s.textStyle.shadows,
     .textDecorationLine => s.textDecorationLine,
     .textDecorationColor => s.textStyle.decorationColor,
     .textDecorationStyle => s.textStyle.decorationStyle,
-    .textDecorationThickness => s.textStyle.decorationThickness,
     .fontFamilyFallback => s.textStyle.fontFamilyFallback,
     .fontFeatureSettings => s.textStyle.fontFeatures,
     .textBackgroundColor => s.textBackgroundColor,
@@ -159,7 +156,6 @@ extension FieldSpecs on TransitionField {
     .fontVariationSettings => s.textStyle.fontVariations,
     .direction => s.inheritedBox.direction,
     .cursor => s.inheritedBox.cursor,
-    .pointerEvents => s.inheritedBox.pointerEvents,
     .iconSize => s.inheritedBox.iconSize,
     .iconColor => s.inheritedBox.iconColor,
     .width => s.box.width,
@@ -199,13 +195,11 @@ extension FieldSpecs on TransitionField {
     .fontFamily => b.text.fontFamily = v as String?,
     .lineHeight => b.text.height = _parseDouble(v),
     .letterSpacing => b.text.letterSpacing = _parseDouble(v),
-    .wordSpacing => b.text.wordSpacing = _parseDouble(v),
     .textAlign => b.textAlign = v as TextAlign?,
     .textShadow => b.text.shadows = v as List<Shadow>?,
     .textDecorationLine => b.textDecorationLine = v as TextDecoration?,
     .textDecorationColor => b.text.decorationColor = v as Color?,
     .textDecorationStyle => b.text.decorationStyle = v as TextDecorationStyle?,
-    .textDecorationThickness => b.text.decorationThickness = _parseDouble(v),
     .fontFamilyFallback => b.text.fontFamilyFallback = v as List<String>?,
     .fontFeatureSettings => b.text.fontFeatures = v as List<FontFeature>?,
     .textBackgroundColor => b.textBackgroundColor = v as Color?,
@@ -215,7 +209,6 @@ extension FieldSpecs on TransitionField {
     .fontVariationSettings => b.text.fontVariations = v as List<FontVariation>?,
     .direction => b.inheritedBox.direction = v as TextDirection?,
     .cursor => b.inheritedBox.cursor = v as MouseCursor?,
-    .pointerEvents => b.inheritedBox.pointerEvents = v as PointerEvents?,
     .iconSize => b.inheritedBox.iconSize = _parseDouble(v),
     .iconColor => b.inheritedBox.iconColor = v as Color?,
     .width => b.box.width = Dimension.parse(v),
@@ -263,7 +256,7 @@ extension FieldSpecs on TransitionField {
   /// 只有动画路径需要取得插值函数。离散性直接由 step 决定。
   FieldLerper get lerp => switch (this) {
     .color || .textDecorationColor || .textBackgroundColor || .iconColor || .bgColor => FieldLerp.color,
-    .fontSize || .lineHeight || .textDecorationThickness || .iconSize || .aspectRatio => FieldLerp.doubleValue,
+    .fontSize || .lineHeight || .iconSize || .aspectRatio => FieldLerp.doubleValue,
     .fontWeight => FieldLerp.fontWeight,
     .fontStyle ||
     .fontFamily ||
@@ -278,11 +271,10 @@ extension FieldSpecs on TransitionField {
     .fontVariationSettings ||
     .direction ||
     .cursor ||
-    .pointerEvents ||
     .clipPath ||
     .clipBehavior ||
     .backgroundImage => FieldLerp.step,
-    .letterSpacing || .wordSpacing => FieldLerp.doubleZero,
+    .letterSpacing => FieldLerp.doubleZero,
     .textShadow => FieldLerp.shadows,
     .width || .height || .minWidth || .maxWidth || .minHeight || .maxHeight => FieldLerp.length,
     .widthFactor || .heightFactor || .opacity => FieldLerp.doubleOne,
@@ -360,13 +352,8 @@ final FieldMask layoutAffectingMask = FieldSpecs._maskWhere((s) => s.affectsLayo
 /// 所有影响绘制的字段位图。
 final FieldMask paintAffectingMask = FieldSpecs._maskWhere((s) => s.affectsPaint);
 
-/// 影响溢出命中边界（OverflowHitBounds）的 **paint-only** 字段位图。
-///
-/// transform / transformOrigin 变化不触发 relayout（paintOnlyDamage），但
-/// 会改变节点暴露给父级的命中边界映射；clipBehavior / clipPath 决定子树溢出
-/// 是否外传，切换后缓存的聚合边界同样失效——渲染对象命中此 mask 时
-/// 额外走 `markHitBoundsDirty`（layout 字段无需入位：performLayout 入口已标脏）。
-final FieldMask hitBoundsAffectingPaintOnlyMask = FieldMask.or(
+/// 不触发布局但会改变语义、选区等可见几何的变换和裁剪字段。
+final FieldMask paintGeometryMask = FieldMask.or(
   FieldMask.or(FieldMask.bit(TransitionField.transform.index), FieldMask.bit(TransitionField.transformOrigin.index)),
   FieldMask.or(FieldMask.bit(TransitionField.clipBehavior.index), FieldMask.bit(TransitionField.clipPath.index)),
 );

@@ -9,8 +9,6 @@ extension StackDiagnostics on RenderBox {
   int get debugLayerOrderRebuildCount => _counter('layerOrderRebuilds');
   int get debugLayerComparisons => _counter('layerComparisons');
   bool get debugUsesDefaultLayerOrder => _counter('zIndexInversions') == 0;
-  int get debugOverflowHitProxyCount => _counter('overflowHitProxies');
-  int get debugOverflowHitGeometryVersion => _counter('overflowHitGeometryVersion');
 
   List<RenderBox> get debugChildrenInPaintOrder {
     final result = <RenderBox>[];

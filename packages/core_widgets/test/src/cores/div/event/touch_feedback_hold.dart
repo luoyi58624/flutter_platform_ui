@@ -1,6 +1,7 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/src/cores/div/event/engin.dart' show EventInput;
 import 'package:core_widgets/style.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,20 +10,11 @@ import '../support/dispatcher_test_host.dart';
 import '../support/widget_test_host.dart';
 
 void main() {
-  DispatcherTestHost host({
-    Duration delayTouchDown = Duration.zero,
-    Duration delayTouchUp = const Duration(milliseconds: 100),
-    EventHandler? onTap,
-    EventHandler? onTapUp,
-  }) {
-    final result = DispatcherTestHost.chain();
+  DispatcherTestHost host({bool scroll = false, EventHandler? onTap}) {
+    final result = DispatcherTestHost.chain(depth: scroll ? 2 : 1);
     addTearDown(result.dispose);
-    result.leafDispatcher.event = Event(
-      config: EventConfig(delayTouchDown: delayTouchDown, delayTouchUp: delayTouchUp),
-
-      onTap: onTap ?? (_) {},
-      onTapUp: onTapUp,
-    );
+    if (scroll) result.rootDispatcher.event = const .new(onDragDown: EventInput.deferChildPress);
+    result.leafDispatcher.event = .new(onTap: onTap ?? (_) {});
     return result;
   }
 
@@ -35,19 +27,12 @@ void main() {
     expect(target.leafDispatcher.pressVisible, isFalse);
   });
 
-  testWidgets('按下等待与最短反馈共用最初按下时刻，没有拖拽也遵循配置', (tester) async {
+  testWidgets('非滚动区立即点亮，轻触的最短反馈仍从按下起算', (tester) async {
     var taps = 0;
-    final target = host(
-      delayTouchDown: Duration(milliseconds: 40),
-      delayTouchUp: Duration(milliseconds: 100),
-      onTap: (_) => taps++,
-    );
+    final target = host(onTap: (_) => taps++);
     target.dispatch(PointerDownEvent(pointer: 1));
-    await tester.pump(Duration(milliseconds: 39));
-    expect(target.leafDispatcher.pressVisible, isFalse);
-    await tester.pump(Duration(milliseconds: 1));
     expect(target.leafDispatcher.pressVisible, isTrue);
-    await tester.pump(Duration(milliseconds: 10));
+    await tester.pump(const .new(milliseconds: 50));
     target.dispatch(PointerUpEvent(pointer: 1));
     expect(taps, 1);
     await tester.pump(Duration(milliseconds: 49));
@@ -56,17 +41,25 @@ void main() {
     expect(target.leafDispatcher.pressVisible, isFalse);
   });
 
-  testWidgets('未达到按下延迟的轻触不在抬手后补播', (tester) async {
+  testWidgets('滚动区再次按下会收起上次轻点，不让旧反馈干扰本次预按压', (tester) async {
     var taps = 0;
-    final target = host(delayTouchDown: Duration(milliseconds: 40), onTap: (_) => taps++);
+    final target = host(scroll: true, onTap: (_) => taps++);
     final changes = <bool>[];
     target.leafDispatcher.onTapChanged = changes.add;
     target.dispatch(PointerDownEvent(pointer: 1));
     await tester.pump(Duration(milliseconds: 20));
     target.dispatch(PointerUpEvent(pointer: 1));
     expect(taps, 1);
-    await tester.pump(Duration(milliseconds: 200));
-    expect(changes, isEmpty);
+    expect(changes, [true]);
+    target.dispatch(const PointerDownEvent(pointer: 2));
+    expect(changes, [true, false]);
+    await tester.pump(const .new(milliseconds: 99));
+    expect(changes, [true, false]);
+    await tester.pump(const .new(milliseconds: 1));
+    expect(changes, [true, false, true]);
+    target.dispatch(const PointerCancelEvent(pointer: 2));
+    expect(changes, [true, false, true, false]);
+    expect(taps, 1);
   });
 
   testWidgets('连续轻触会取消旧计时，并从第二次按下重新计算', (tester) async {
@@ -90,7 +83,8 @@ void main() {
 
   for (final kind in [PointerDeviceKind.mouse, PointerDeviceKind.stylus, PointerDeviceKind.invertedStylus]) {
     testWidgets('$kind 不使用触摸的进入延迟或抬手保留', (tester) async {
-      final target = host(delayTouchDown: Duration(milliseconds: 50), delayTouchUp: Duration(milliseconds: 200));
+      final target = host(scroll: true);
+      target.leafDispatcher.onTapChanged = (_) {};
       target.dispatch(PointerDownEvent(pointer: 1, kind: kind));
       expect(target.leafDispatcher.pressVisible, isTrue);
       target.dispatch(PointerUpEvent(pointer: 1, kind: kind));
@@ -148,23 +142,20 @@ void main() {
     }
   }
 
-  testWidgets('配置更新作用于下一次按下，不打断已保留的反馈', (tester) async {
-    final target = host();
+  testWidgets('滚动区轻点后立即禁用，清除保留的反馈与登记', (tester) async {
+    final target = host(scroll: true);
     final dispatcher = target.leafDispatcher;
+    final changes = <bool>[];
+    dispatcher.onTapChanged = changes.add;
     target.dispatch(PointerDownEvent(pointer: 1));
     await tester.pump(Duration(milliseconds: 20));
     target.dispatch(PointerUpEvent(pointer: 1));
-    dispatcher.event = dispatcher.event!.copyWith(
-      config: (dispatcher.event!.config ?? const EventConfig()).copyWith(delayTouchUp: Duration(milliseconds: 200)),
-    );
-    await tester.pump(Duration(milliseconds: 80));
-    expect(dispatcher.pressVisible, isFalse);
-    target.dispatch(PointerDownEvent(pointer: 2));
-    target.dispatch(PointerUpEvent(pointer: 2));
-    await tester.pump(Duration(milliseconds: 199));
-    expect(dispatcher.pressVisible, isTrue);
-    await tester.pump(Duration(milliseconds: 1));
-    expect(dispatcher.pressVisible, isFalse);
+    expect(changes, [true]);
+    target.setDisabled(true);
+    expect(changes, [true, false]);
+    expect(dispatcher.debugRetainedStates, isEmpty);
+    await tester.pump(kPressTimeout);
+    expect(changes, [true, false]);
   });
 
   testWidgets('纯 onTap 样式无需事件声明也能保留轻触，滚动接管立即清理', (tester) async {

@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
-import 'package:flutter/painting.dart' as flutter show TextPainter, TextStyle;
 
 /// 覆盖正文的平铺水印，正文继续响应指针操作。
 class Watermark extends StatelessWidget {
@@ -66,12 +65,7 @@ class Watermark extends StatelessWidget {
             ? null
             : _WatermarkPainter(
                 text: text,
-                textStyle: flutter.TextStyle(
-                  fontSize: fontSize,
-                  fontWeight: fontWeight,
-                  fontFamily: fontFamily,
-                  color: color,
-                ),
+                textStyle: .new(fontSize: fontSize, fontWeight: fontWeight, fontFamily: fontFamily, color: color),
                 textDirection: Directionality.maybeOf(context) ?? .ltr,
                 rotate: rotate,
                 gap: gap,
@@ -94,7 +88,7 @@ class _WatermarkPainter extends CustomPainter {
   });
 
   final String text;
-  final flutter.TextStyle textStyle;
+  final Style textStyle;
   final TextDirection textDirection;
   final double rotate;
   final Offset gap;
@@ -102,8 +96,8 @@ class _WatermarkPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final painter = flutter.TextPainter(
-      text: TextSpan(text: text, style: textStyle),
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: Style.toTextStyle(textStyle)),
       textDirection: textDirection,
       textAlign: .center,
     )..layout();

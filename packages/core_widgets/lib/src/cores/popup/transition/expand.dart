@@ -141,21 +141,23 @@ class _ExpandFrameState extends State<_ExpandFrame> {
     final remaining = reduced ? 0.0 : 1 - progress.value;
     final blocked = transition is PopupLayoutTiming ? !animation.isCompleted : progress.value < .9;
     final shift = delta * remaining;
-    return Div(
-      style: Style(
-        pointerEvents: blocked ? .none : .auto,
-        opacity: progress.value,
-        transform: Transform.matrix(
-          1 - (1 - start.width) * remaining,
-          0,
-          0,
-          1 - (1 - start.height) * remaining,
-          shift.dx,
-          shift.dy,
-          origin: origin,
+    return IgnorePointer(
+      ignoring: blocked,
+      child: Div(
+        style: .new(
+          opacity: progress.value,
+          transform: .matrix(
+            1 - (1 - start.width) * remaining,
+            0,
+            0,
+            1 - (1 - start.height) * remaining,
+            shift.dx,
+            shift.dy,
+            origin: origin,
+          ),
         ),
+        child: widget.child,
       ),
-      child: widget.child,
     );
   }
 }

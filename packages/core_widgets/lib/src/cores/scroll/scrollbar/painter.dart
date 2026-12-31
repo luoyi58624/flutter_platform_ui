@@ -4,7 +4,6 @@ part of 'scrollbar.dart';
 class _TrackPainter extends ScrollbarPainter {
   _TrackPainter({required super.fadeoutOpacityAnimation}) : super(color: const .new(0x00000000));
 
-  bool thumbOnly = false;
   bool _ready = false;
   ScrollMetrics? _metrics;
   double _extent = 0;
@@ -70,35 +69,31 @@ class _TrackPainter extends ScrollbarPainter {
   double get thumbLength => math.max(0, _extent - travel);
 
   /// 负起点、反向列表和 RTL 与屏幕上的滑块统一使用从左/上算起的距离。
-  double thumbStart(ScrollHostPosition position) {
-    final fraction = ((position.pixels - position.minScrollExtent) / _range).clamp(0.0, 1.0);
-    return mainAxisMargin + (axisDirectionIsReversed(position.axisDirection) ? 1 - fraction : fraction) * travel;
+  double get thumbStart {
+    final metrics = _metrics!;
+    final fraction = ((metrics.pixels - metrics.minScrollExtent) / _range).clamp(0.0, 1.0);
+    return mainAxisMargin + (axisDirectionIsReversed(metrics.axisDirection) ? 1 - fraction : fraction) * travel;
+  }
+
+  /// 已命中轨道后只比较滑块的主轴范围；尚未淡入的滑块也能在首次悬停时加宽。
+  bool overThumb(Offset position) {
+    final main = _metrics!.axis == .vertical ? position.dy : position.dx;
+    final start = thumbStart;
+    return main >= start && main < start + thumbLength;
   }
 
   @override
-  bool hitTest(Offset? position) {
-    if (!_ready || position == null) return false;
-    if (thumbOnly) return hitTestOnlyThumbInteractive(position, .mouse);
-    return super.hitTest(position) ?? false;
-  }
+  bool hitTest(Offset? position) => _ready && position != null && super.hitTest(position) == true;
 
   @override
-  bool hitTestInteractive(Offset position, PointerDeviceKind kind, {bool forHover = false}) {
-    if (!_ready) return false;
-    if (thumbOnly && !forHover) return hitTestOnlyThumbInteractive(position, kind);
-    return super.hitTestInteractive(position, kind, forHover: forHover);
-  }
+  bool hitTestInteractive(Offset position, PointerDeviceKind kind, {bool forHover = false}) =>
+      _ready && super.hitTestInteractive(position, kind, forHover: forHover);
 
   @override
   bool hitTestOnlyThumbInteractive(Offset position, PointerDeviceKind kind) {
     if (!_ready) return false;
     if (super.hitTestOnlyThumbInteractive(position, kind)) return true;
     // 轨道内的两侧留白也是滑块抓取区，按住边缘不能被误判为点击轨道并跳转。
-    if (thumbOnly || crossAxisMargin == 0 || super.hitTest(position) != true) return false;
-    final metrics = _metrics!;
-    final main = metrics.axis == .vertical ? position.dy : position.dx;
-    final fraction = ((metrics.pixels - metrics.minScrollExtent) / _range).clamp(0.0, 1.0);
-    final start = mainAxisMargin + (axisDirectionIsReversed(metrics.axisDirection) ? 1 - fraction : fraction) * travel;
-    return main >= start && main < start + thumbLength;
+    return crossAxisMargin > 0 && super.hitTest(position) == true && overThumb(position);
   }
 }

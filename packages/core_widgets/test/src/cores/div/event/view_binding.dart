@@ -2,12 +2,10 @@ import 'dart:ui' show Scene, SemanticsUpdate;
 
 import 'package:core_widgets/cores.dart' show Div, EventEngin;
 import 'package:core_widgets/event.dart' show Event;
-import 'package:core_widgets/src/cores/div/event/engin.dart' show EventInput, EventInputBinding;
+import 'package:core_widgets/src/cores/div/event/engin.dart' show EventInput;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-class _Binding extends AutomatedTestWidgetsFlutterBinding with EventInputBinding {}
 
 /// 两个独立 RenderView 共用测试引擎，第二棵树不重复提交场景或语义。
 class _OtherView extends TestFlutterView {
@@ -25,8 +23,8 @@ class _OtherView extends TestFlutterView {
   void updateSemantics(SemanticsUpdate update) {}
 }
 
-void main() {
-  _Binding();
+/// 与其余输入场景共用测试入口安装的 EventInputBinding。
+void register() {
   const point = Offset(40, 40);
 
   testWidgets('同设备的两个视图并发输入：取消回调重入不重复通知，也不终止另一视图的拖动', (tester) async {

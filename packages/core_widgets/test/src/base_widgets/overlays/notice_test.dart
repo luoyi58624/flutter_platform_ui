@@ -211,6 +211,26 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('穿透通知仍可播报，但不向读屏提供点击动作', (tester) async {
+    final context = await mount(tester);
+    for (final pass in [false, true]) {
+      final notice = Notice.show(
+        context,
+        duration: .zero,
+        ignorePointer: pass,
+        builder: (_, _) => Center(
+          child: Button(semanticLabel: '查看详情', onTap: (_) {}, child: '查看'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final data = tester.getSemantics(find.byType(Button)).getSemanticsData();
+      expect(data.label, '查看详情');
+      expect(data.hasAction(.tap), !pass);
+      notice.close();
+      await tester.pumpAndSettle();
+    }
+  });
+
   testWidgets('销毁整个 Overlay 自动取消长计时和动画，释放关闭等待', (tester) async {
     for (final exiting in [true, false]) {
       final context = await mount(tester);

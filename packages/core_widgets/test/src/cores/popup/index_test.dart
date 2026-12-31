@@ -11,6 +11,56 @@ import '../div/support/el_test_app.dart';
 const panel = ValueKey('popup-panel');
 
 void main() {
+  testWidgets('元素弹窗跟随打开中的锚点，退场保留最后位置，重开再读取新位置和方位', (tester) async {
+    final key = GlobalKey<PopupState>();
+    Widget page(double top, {PopupPlacement placement = .bottomStart}) => ElTestApp(
+      home: Stack(
+        children: [
+          Positioned(
+            left: 200,
+            top: top,
+            child: Popup(
+              key: key,
+              placement: placement,
+              overlapTarget: true,
+              transition: const .slide(distance: 0, duration: .new(milliseconds: 160)),
+              builder: (_) => const Div(
+                key: panel,
+                style: .new(width: 168, height: 112, bgColor: .new(0xffffffff)),
+              ),
+              child: const SizedBox.square(dimension: 48),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    await tester.pumpWidget(page(100));
+    final popup = key.currentState!..open();
+    await tester.pumpAndSettle();
+    expect(popup.geometry!.anchorRect.top, 100);
+    await tester.pumpWidget(page(160));
+    final last = popup.geometry!;
+    expect(last.anchorRect.top, 160);
+    expect(find.byKey(panel).hitTestable(), findsOneWidget);
+    final bounds = tester.getRect(find.byKey(panel));
+
+    popup.close();
+    await tester.pumpWidget(page(232));
+    expect(popup.geometry, last);
+    expect(find.byKey(panel).hitTestable(), findsNothing);
+    await tester.pump(const .new(milliseconds: 60));
+    await tester.pumpWidget(page(280, placement: .topEnd));
+    expect(popup.geometry, last);
+    expect(tester.getRect(find.byKey(panel)), bounds);
+
+    popup.open();
+    await tester.pumpAndSettle();
+    expect(popup.geometry!.anchorRect.top, 280);
+    expect(popup.geometry!.direction, AxisDirection.up);
+    expect(find.byKey(panel).hitTestable(), findsOneWidget);
+  });
+
   testWidgets('元素和指针分开配置退场时长，已打开的面板响应配置更新', (tester) async {
     for (final pointer in [false, true]) {
       final key = GlobalKey<PopupState>();

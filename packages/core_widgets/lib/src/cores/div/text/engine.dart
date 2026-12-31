@@ -472,17 +472,7 @@ class TextEngine implements DivContent, LazySelectionParticipantHost {
   bool get needsCompositing => false;
 
   @override
-  bool get clipsHitBounds => _hasLayout && overflowNeedsClipping;
-
-  @override
-  void visitHitBoundsChildren(void Function(RenderBox child, Offset offset) visitor) {
-    if (!_hasInline) return;
-    final host = _host!;
-    for (var child = host.firstChild; child != null; child = host.childAfter(child)) {
-      final data = child.parentData! as DivTextParentData;
-      if (data.paintable) visitor(child, textPaintOrigin + data.offset);
-    }
-  }
+  bool get isClipped => _hasLayout && overflowNeedsClipping;
 
   @override
   void applyPaintTransform(RenderBox child, Matrix4 transform) {

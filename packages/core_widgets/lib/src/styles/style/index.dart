@@ -18,7 +18,6 @@ export 'style.dart'
         Filter,
         LinearGradient,
         Outline,
-        PointerEvents,
         Style,
         StyleOptions,
         TextOptions,
