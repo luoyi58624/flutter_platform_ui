@@ -117,7 +117,7 @@ void main() {
                 Builder(
                   builder: (context) {
                     contextBuilds++;
-                    expect(context.div.element, same(key.currentContext));
+                    expect(Div.of(context).element, same(key.currentContext));
                     expect(Div.maybeOf(context)?.element, same(key.currentContext));
                     return TestBox();
                   },

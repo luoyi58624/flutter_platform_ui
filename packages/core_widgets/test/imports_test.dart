@@ -225,7 +225,7 @@ void main() {
     final exports = RegExp(r"^export '([^']+)'\s+show\s+([\w\s,]+);", multiLine: true);
     final div = sources[coreLib.resolve('src/cores/div/index.dart')]!;
     final entry = exports.allMatches(div).singleWhere((match) => match[1] == 'div.dart');
-    expect(entry[2]!.split(',').map((name) => name.trim()), unorderedEquals(['Div', 'DivContextExt', 'StyleContext']));
+    expect(entry[2]!.split(',').map((name) => name.trim()), unorderedEquals(['Div', 'StyleContext']));
     final index = sources[coreLib.resolve('src/cores/div/style/index.dart')]!;
     final names = <String>[];
     final entries = exports.allMatches(index);

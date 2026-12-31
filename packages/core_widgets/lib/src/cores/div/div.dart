@@ -107,12 +107,6 @@ class Div extends RenderObjectWidget {
   void updateRenderObject(BuildContext context, RenderDiv renderObject) => (context as DivElement).syncWidget();
 }
 
-/// 从构建上下文读取最近的 [Div]。
-extension DivContextExt on BuildContext {
-  /// 等同于 `Div.of(context)`。读取多项时用 `final div = context.div;` 复用一次查找。
-  StyleContext get div => Div.of(this);
-}
-
 /// 仅供内核在内容解包后调用子类的受保护方法，不随 [Div] 对外导出。
 @internal
 extension DivContentAccess on Div {

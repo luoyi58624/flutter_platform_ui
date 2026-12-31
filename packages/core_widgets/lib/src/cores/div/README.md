@@ -447,7 +447,7 @@ final config = parent.merge(child).vars![EventConfig] as EventConfig;
 
 样式与变量只沿 Element 树上的 Div 继承。独立的 `OverlayEntry` 或对话框按实际挂载位置查找祖先，`InheritedTheme.captureAll` 不会把打开位置的 Div 带过去。
 
-`context.div` 等同于 `Div.of(context)`。一次构建要读取多项时，先写 `final div = context.div;`，再访问 `div.primary`、`div.hasHover` 等。每次调用入口都会定位祖先，同一份 `StyleContext` 复用已找到的节点，读取的仍是最新值。不要跨换父或卸载保存它。祖先可能没有 Div 时用 `Div.maybeOf(context)`。
+一次构建要读取多项时，先写 `final div = Div.of(context);`，再访问 `div.primary`、`div.hasHover` 等。每次调用入口都会定位祖先，同一份 `StyleContext` 复用已找到的节点，读取的仍是最新值。不要跨换父或卸载保存它。祖先可能没有 Div 时用 `Div.maybeOf(context)`。
 
 普通回调读取不会撤销已有构建订阅；变量源通知重建时重新收集依赖，如果组件先因其他原因重建并停止读取某个变量，该变量首次变化可能多触发一次校准构建，随后不再保留已弃用的键。
 

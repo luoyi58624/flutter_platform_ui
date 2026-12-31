@@ -63,7 +63,7 @@ void _floatingPanelTests() {
       await tester.tap(tester.label('打开弹窗'));
       await tester.pump();
       final node = DivElement.from(tester.renderObject(panel))!;
-      final scrim = node.div.element;
+      final scrim = Div.of(node).element;
       final fullAlpha = scrim.targetStyle.box.bgColor!.a;
       double alpha() => scrim.currentStyle.box.bgColor!.a;
 

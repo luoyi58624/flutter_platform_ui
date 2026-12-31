@@ -27,7 +27,7 @@ void _elementDialogTests() {
       await tester.pump();
 
       final node = DivElement.from(tester.renderObject(panel))!;
-      final scrim = node.div.element;
+      final scrim = Div.of(node).element;
       final title = tester.label('提示');
       final start = tester.getTopLeft(title).dy;
       const Color black54 = .new(0x8a000000);

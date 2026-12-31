@@ -29,7 +29,7 @@ class LiveTextExample extends HookWidget {
         event: .new(onTap: (_) => count.value++),
         child: Builder(
           builder: (context) {
-            final accent = context.div.getVar<Color>('accent');
+            final accent = Div.of(context).getVar<Color>('accent');
             return Row(
               mainAxisSize: .min,
               children: [

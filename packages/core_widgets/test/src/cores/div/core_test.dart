@@ -708,12 +708,7 @@ void main() {
       );
       final reader = tester.element<_LookupElement>(find.byType(_LookupBuilder));
       final host = tester.element<DivElement>(find.byType(Div));
-      for (final lookup in <StyleContext? Function(BuildContext)>[
-        Div.of,
-        Div.maybeOf,
-        (context) => context.div,
-        StyleContext.new,
-      ]) {
+      for (final lookup in <StyleContext? Function(BuildContext)>[Div.of, Div.maybeOf, StyleContext.new]) {
         final before = reader.lookups;
         final div = lookup(reader)!;
         expect(reader.lookups, before + 1);
@@ -737,7 +732,6 @@ void main() {
       expect(() => view.element, throwsStateError);
       expect(Div.maybeOf(context), isNull);
       expect(() => Div.of(context), throwsAssertionError);
-      expect(() => context.div, throwsAssertionError);
     });
 
     for (final richInline in [false, true]) {
@@ -753,7 +747,7 @@ void main() {
           key: readerKey,
           builder: (context) {
             builds++;
-            hover = context.div.hasHover;
+            hover = Div.of(context).hasHover;
             return TestBox(width: 10, height: 10);
           },
         );

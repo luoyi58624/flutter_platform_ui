@@ -14,7 +14,7 @@ abstract final class _Styles {
   /// 从 Transition 内部读取当前位移，中途关闭也停在原地淡出。
   static Style fadeOut(BuildContext context) => .new(
     opacity: 0,
-    transform: context.div.element.currentStyle.box.transform,
+    transform: Div.of(context).element.currentStyle.box.transform,
     transition: const [
       .fields({.opacity, .bgColor}, .new(milliseconds: 240), Curves.easeInOut),
     ],
