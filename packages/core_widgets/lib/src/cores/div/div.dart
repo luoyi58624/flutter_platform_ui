@@ -4,6 +4,7 @@ import 'package:flutter/painting.dart' as flutter show TextStyle;
 import '../../../flutter_widgets.dart';
 
 import '../../events/event.dart' show Event;
+import '../../extensions/brightness.dart' show BrightnessExt;
 import '../../styles/style/style.dart' show DivState, Style;
 import 'element/element.dart' show DivElement, DivElementBinding, DivInheritance, DivInput;
 import 'render/render.dart' show RenderDiv;
@@ -81,9 +82,11 @@ class Div extends RenderObjectWidget {
 
   /// 定位 [context] 上方最近的 [Div]，读取具体状态或变量时才登记订阅。
   ///
+  /// 指定 [brightness] 后，返回值上的变量和主题 getter 默认读取对应的亮表或暗表。
+  /// 不传时跟随当前主题，不改变页面或其他读者的明暗。
   /// 同一次构建中可复用返回值，避免反复查找祖先。没有祖先时请用 [maybeOf]。
-  static StyleContext of(BuildContext context) {
-    final view = StyleContext(context);
+  static StyleContext of(BuildContext context, {Brightness? brightness}) {
+    final view = StyleContext._(context as Element, DivInheritance.nearest(context), brightness);
     assert(view._host != null, 'No Div found in context.');
     return view;
   }

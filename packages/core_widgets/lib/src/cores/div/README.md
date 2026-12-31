@@ -437,7 +437,9 @@ final dark = div.getVar<Color>(Tokens.bgColor, brightness: .dark);
 final opposite = div.getVar<Color>(Tokens.bgColor, reverse: true);
 ```
 
-`div.brightness` 读取当前明暗。指定 `brightness` 固定读一张表；`reverse: true` 跟随当前明暗读另一张表，不对颜色做运算，两者不能同时指定。即使页面是亮色，只改暗表也会通知读到变化值的暗表读者。
+`Div.of(context)` 默认跟随当前主题。要让多个 getter 读取同一张表，可写 `final night = Div.of(context, brightness: .dark);`。此时 `night.brightness` 是暗色，`night.primaryTextColor` 从暗表读取前景、背景及其回退值，不改变页面主题。
+
+`getVar` 的 `brightness` 只指定本次读取的表；`reverse: true` 读取默认表的另一张表，不对颜色做运算。两者不能在同一次 `getVar` 调用中同时指定。即使页面是亮色，只改暗表也会通知读到变化值的暗表读者。
 
 `vars` 是 `Map<Object, Object>`，key 可以是字符串、枚举、类型或自定义对象，按 Map 的相等规则识别。`Style.merge`、父子继承与命中的变体遵循相同规则。同一键的值是同类型的 `ElMergeModel` 时逐字段合并，其他值由后声明的一侧覆盖。
 

@@ -77,48 +77,75 @@ void main() {
     }
   });
 
-  testWidgets('背景只选择明暗主题，四级文本色使用对应主题原色而非传入底色或容器覆盖', (tester) async {
-    const dayInk = Color(0xff345678), dayPaper = Color(0xfffff9ed);
-    const nightInk = Color(0xffc9daff), nightPaper = Color(0xff201327);
-    const child = SizedBox.shrink();
-    const tree = Div(
-      style: .new(
-        vars: {
-          Tokens.text: Style(color: dayInk),
-          Tokens.bgColor: dayPaper,
-        },
-        onDark: .new(
+  for (final (fg, bg) in const [(false, false), (true, false), (false, true), (true, true)]) {
+    testWidgets('按底色选表后的五种文本色与 TokenExt 一致（覆盖前景：$fg，覆盖背景：$bg）', (tester) async {
+      const child = SizedBox.shrink();
+      final tree = Div(
+        style: const .new(
           vars: {
-            Tokens.text: Style(color: nightInk),
-            Tokens.bgColor: nightPaper,
+            Tokens.text: Style(color: .new(0xff345678)),
+            Tokens.bgColor: Color(0xfffff9ed),
           },
+          onDark: .new(
+            vars: {
+              Tokens.text: Style(color: .new(0xffc9daff)),
+              Tokens.bgColor: Color(0xff201327),
+            },
+          ),
         ),
-      ),
-      child: Div(
-        style: .new(vars: {Tokens.currentColor: Color(0xffff0000), Tokens.currentBgColor: Color(0xff00ff00)}),
-        child: child,
-      ),
-    );
-    for (final mode in Brightness.values) {
-      await tester.pumpWidget(
-        ThemeModeProvider(
-          data: .new(brightness: mode),
-          child: tree,
+        child: Div(
+          style: .new(
+            vars: {
+              if (fg) Tokens.currentColor: const Color(0xffff0000),
+              if (bg) Tokens.currentBgColor: const Color(0xff00ff00),
+            },
+            onDark: .new(
+              vars: {
+                if (fg) Tokens.currentColor: const Color(0xff88aaff),
+                if (bg) Tokens.currentBgColor: const Color(0xff334455),
+              },
+            ),
+          ),
+          child: child,
         ),
       );
-      final context = tester.element(find.byWidget(child));
-      for (final (bg, ink, paper) in const <(Color, Color, Color)>[
-        (.new(0xff123456), nightInk, nightPaper),
-        (.new(0xffffe9cc), dayInk, dayPaper),
+      Widget page(Brightness mode) => ThemeModeProvider(
+        data: .new(brightness: mode),
+        child: tree,
+      );
+
+      for (final (mode, surface) in const <(Brightness, Color)>[
+        (.light, .new(0xffffe9cc)),
+        (.dark, .new(0xff123456)),
       ]) {
-        expect(bg.resolveTextColor(context), ink);
-        expect(bg.resolvePrimaryTextColor(context), ink.mix(paper, 20));
-        expect(bg.resolveSecondaryTextColor(context), ink.mix(paper, 40));
-        expect(bg.resolveTertiaryTextColor(context), ink.mix(paper, 60));
-        expect(bg.resolveQuaternaryTextColor(context), ink.mix(paper, 80));
+        // 让页面实际切到目标主题，用原有 getter 取期望值，不在测试里重写混色规则。
+        await tester.pumpWidget(page(mode));
+        final div = Div.of(tester.element(find.byWidget(child)));
+        final expected = [
+          div.textColor,
+          div.primaryTextColor,
+          div.secondaryTextColor,
+          div.tertiaryTextColor,
+          div.quaternaryTextColor,
+        ];
+        for (final current in Brightness.values) {
+          await tester.pumpWidget(page(current));
+          final context = tester.element(find.byWidget(child));
+          expect(
+            [
+              surface.resolveTextColor(context),
+              surface.resolvePrimaryTextColor(context),
+              surface.resolveSecondaryTextColor(context),
+              surface.resolveTertiaryTextColor(context),
+              surface.resolveQuaternaryTextColor(context),
+            ],
+            expected,
+            reason: '页面：$current，底色：$mode',
+          );
+        }
       }
-    }
-  });
+    });
+  }
 
   testWidgets('亮色页面的暗底文本只订阅暗表，只有四级色需要订阅主题底色', (tester) async {
     const surface = Color(0xff123456);

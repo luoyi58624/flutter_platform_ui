@@ -3,7 +3,6 @@ import 'dart:ui';
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/extensions.dart' show ColorExt;
 import 'package:core_widgets/flutter_widgets.dart' show BuildContext;
-import 'package:core_widgets/style.dart' show Style;
 import 'package:el_annotation/el_annotation.dart';
 
 /// 组件外观变体，留空时由品牌预设选择。
@@ -299,33 +298,22 @@ extension TokenExt on StyleContext {
   bool get removeHitPadding => getVar<bool>(Tokens.removeHitPadding) ?? false;
 }
 
-/// 背景色只决定使用亮色或暗色主题，不参与混色，也不读取容器的局部前景和背景。
+/// 背景色只决定读取亮表还是暗表，正文和四级文本色均沿用 [TokenExt]。
 extension ColorTokenExt on Color {
-  /// 正文只订阅文字样式；有层级时才读取同一主题的底色。
-  Color _resolveTextColor(BuildContext context, [int? scale]) {
-    final div = Div.of(context);
-    final Brightness brightness = isDark ? .dark : .light;
-    final color = div.getVar<Style>(Tokens.text, brightness: brightness)?.color;
-    assert(color != null, '请在 Tokens.text 的 Style 中设置 color。');
-    if (scale == null) return color!;
+  StyleContext _theme(BuildContext context) => Div.of(context, brightness: isDark ? .dark : .light);
 
-    final bgColor = div.getVar<Color>(Tokens.bgColor, brightness: brightness);
-    assert(bgColor != null, '缺少颜色变量 ${Tokens.bgColor}，请在 App 或祖先 Div 的 style.vars 中配置。');
-    return color!.mix(bgColor!, scale);
-  }
-
-  /// 只读取所选主题的 [Tokens.text]，不依赖主题底色。
-  Color resolveTextColor(BuildContext context) => _resolveTextColor(context);
+  /// 所选主题的正文色。
+  Color resolveTextColor(BuildContext context) => _theme(context).textColor;
 
   /// 一级文本色。
-  Color resolvePrimaryTextColor(BuildContext context) => _resolveTextColor(context, 20);
+  Color resolvePrimaryTextColor(BuildContext context) => _theme(context).primaryTextColor;
 
   /// 二级文本色。
-  Color resolveSecondaryTextColor(BuildContext context) => _resolveTextColor(context, 40);
+  Color resolveSecondaryTextColor(BuildContext context) => _theme(context).secondaryTextColor;
 
   /// 三级文本色。
-  Color resolveTertiaryTextColor(BuildContext context) => _resolveTextColor(context, 60);
+  Color resolveTertiaryTextColor(BuildContext context) => _theme(context).tertiaryTextColor;
 
   /// 四级文本色。
-  Color resolveQuaternaryTextColor(BuildContext context) => _resolveTextColor(context, 80);
+  Color resolveQuaternaryTextColor(BuildContext context) => _theme(context).quaternaryTextColor;
 }

@@ -7,17 +7,18 @@ final class StyleContext {
   /// 允许没有 [Div] 祖先。需要判空时优先使用 [Div.maybeOf]。
   StyleContext(BuildContext context) : this._(context as Element, DivInheritance.nearest(context));
 
-  const StyleContext._(this._reader, this._host);
+  const StyleContext._(this._reader, this._host, [this._brightness]);
 
   final Element _reader;
   final DivElement? _host;
+  final Brightness? _brightness;
 
   /// 最近的逻辑 Div 节点，不订阅变化。不要在异步操作后沿用已卸载的节点。
   /// 需要容许没有祖先的情况时使用 Div.maybeOf(context)?.element。
   DivElement get element => _host ?? (throw StateError('当前上下文没有 Div 祖先。'));
 
-  /// 读取并订阅最近的主题明暗，未指定时跟随平台。
-  Brightness get brightness => ThemeModeProvider.isDark(_reader) ? .dark : .light;
+  /// 优先使用 [Div.of] 指定的明暗，否则订阅最近的主题或平台明暗。
+  Brightness get brightness => _brightness ?? (ThemeModeProvider.isDark(_reader) ? .dark : .light);
 
   /// 当前主题是否为暗色。
   bool get isDark => brightness == .dark;
@@ -33,10 +34,14 @@ final class StyleContext {
 
   /// 读取并订阅合并后的变量，未定义时返回 null。
   ///
-  /// 默认跟随当前主题；[brightness] 固定读取亮表或暗表，切换主题也不改变选表。
-  /// [reverse] 读取当前主题的另一张表，不反转颜色，不能与 [brightness] 同时使用。
+  /// 默认按 [Div.of] 指定的明暗或当前主题读取；[brightness] 可单独指定本次读取的表。
+  /// [reverse] 读取默认表的另一张表，不反转颜色，不能与本次的 [brightness] 同时使用。
   T? getVar<T extends Object>(Object key, {Brightness? brightness, bool reverse = false}) {
     assert(brightness == null || !reverse, 'getVar 的 brightness 与 reverse 不能同时使用。');
+    if (_brightness != null) {
+      brightness ??= reverse ? _brightness.reverse : _brightness;
+      reverse = false;
+    }
     final value = _host?.readVariableForBuild(_reader, key, brightness: brightness, reverse: reverse);
     if (value == null) return null;
     if (value is T) return value;

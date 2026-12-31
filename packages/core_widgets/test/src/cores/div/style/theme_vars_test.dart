@@ -62,6 +62,28 @@ void main() {
     expect(calls, [(Brightness.light, 1, 1, 2, 2), (Brightness.dark, 2, 1, 2, 1)]);
   });
 
+  testWidgets('Div.of 指定明暗后，getter 与反向读取都以选定的表为准，不跟随页面切换', (tester) async {
+    var builds = 0;
+    final tree = Div(
+      style: palette,
+      child: Builder(
+        builder: (context) {
+          builds++;
+          final dark = Div.of(context, brightness: .dark);
+          expect(dark.isDark, isTrue);
+          expect(dark.getStyle(#text)?.color, const Color(0xffddeeff));
+          expect(dark.getVar<int>(#tone, reverse: true), 1);
+          expect(dark.getVar<int>(#tone, brightness: .light), 1);
+          expect(dark.getVar<int>(#tone), 2);
+          return const SizedBox.shrink();
+        },
+      ),
+    );
+    await tester.pumpWidget(page(.light, tree));
+    await tester.pumpWidget(page(.dark, tree));
+    expect(builds, 1);
+  });
+
   testWidgets('未选中的表也向后代传播，只通知选表后值改变的读者', (tester) async {
     final light = <int?>[], dark = <int?>[], current = <int?>[], opposite = <int?>[], stable = <int?>[];
     Widget reader(List<int?> log, {Brightness? brightness, bool reverse = false, Object key = #tone}) => Builder(
