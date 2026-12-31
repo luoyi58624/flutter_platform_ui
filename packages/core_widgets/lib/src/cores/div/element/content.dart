@@ -2,17 +2,33 @@ part of 'element.dart';
 
 /// 子内容与 Flutter 插槽。普通文本和图标不分配独立的绑定对象。
 extension _DivContent on DivElement {
+  /// 只在进入普通 Flutter 子树时提供退订回调。复用上层回调时，仅保留动态增减
+  /// Focus 所需的键；整棵子树换父后也不改变已挂载的键所对应的 Widget 类型。
+  Widget _widgetChild(Widget child) {
+    if (child is Div) return child;
+    final standalone = getElementForInheritedWidgetOfExactType<BuildLifetime>() == null;
+    if (child.key is! GlobalKey) {
+      final previous = _contentKey.currentWidget;
+      if (previous is BuildLifetime || (standalone && previous == null)) {
+        return _wrapFocusChild(BuildLifetime(key: _contentKey, child: child));
+      }
+      child = KeyedSubtree(key: _contentKey, child: child);
+    }
+    return _wrapFocusChild(standalone ? BuildLifetime(child: child) : child);
+  }
+
   /// 焦点节点已挂在 DivElement 上，不能再次 attach。通过不参与遍历和语义的
   /// Flutter Focus 向后代提供挂点，让原生 FocusScope / ExcludeFocus 保持原有顺序。
   Widget _wrapFocusChild(Widget child) {
-    final focus = _focus;
-    if (focus == null) return child;
+    final parent = _focus?.node ?? _parentFocus;
+    if (parent == null) return child;
+    final enabled = _focus == null || !disabled;
     return Focus(
-      parentNode: focus.node,
+      parentNode: parent,
       canRequestFocus: false,
       skipTraversal: true,
-      descendantsAreFocusable: !disabled,
-      descendantsAreTraversable: !disabled,
+      descendantsAreFocusable: enabled,
+      descendantsAreTraversable: enabled,
       includeSemantics: false,
       child: child,
     );
@@ -85,11 +101,7 @@ extension _DivContent on DivElement {
         if (_child != null) _replaceChild(null);
         box.commitContent(null);
       }
-      _replaceChild(
-        child == null
-            ? null
-            : _wrapFocusChild(StyleDependencyScope(key: _contentKey, host: this, child: child as Widget)),
-      );
+      _replaceChild(child == null ? null : _widgetChild(child as Widget));
       return;
     }
 
@@ -106,7 +118,7 @@ extension _DivContent on DivElement {
       content.onFallbackChanged = data.placeholder == null && data.error == null ? null : markContentNeedsBuild;
       final fallback = content.fallback;
       if (fallback != null || _child != null) {
-        _replaceChild(fallback == null ? null : StyleDependencyScope(host: this, child: _wrapFocusChild(fallback)));
+        _replaceChild(fallback == null ? null : _widgetChild(fallback));
       }
     }
   }

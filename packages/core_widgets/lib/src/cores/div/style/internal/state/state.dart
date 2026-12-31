@@ -3,8 +3,8 @@ import 'package:flutter/scheduler.dart';
 
 import '../../../../../../flutter_widgets.dart' show Element;
 import '../../../../../styles/style/style.dart' show DivState;
-import '../dependency_scope.dart';
 import 'build_dependency_phase.dart';
+import 'build_lifetime.dart';
 
 typedef _StateListenerEntry = ({VoidCallback listener, int mask});
 
@@ -86,7 +86,7 @@ final class DivStateSource implements BuildDependencySource {
     }
     final frame = _frame;
     final existing = map[element];
-    if (existing == null) StyleDependencyScope.dependOnBuildSource(element, this, null);
+    if (existing == null) BuildLifetime.track(element, this);
     if (existing == null || existing.$2 != frame) {
       // 跨帧首读：重置 mask（旧订阅位随本帧真实读取面重建）。
       map[element] = (bitMask, frame);

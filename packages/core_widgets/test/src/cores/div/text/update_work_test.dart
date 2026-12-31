@@ -30,6 +30,11 @@ void main() {
     );
     final render = tester.renderObject<RenderDiv>(find.byKey(key));
     expect(BenchmarkProbe.textLayerInstantiateCount, 100);
+    expect(BenchmarkProbe.textPainterConfigureCount, 100);
+    expect(BenchmarkProbe.textPainterInvalidationCount, 0, reason: '首个段落应一次带齐参数，而不是逐项作废空排版器');
+    final rows = tester.renderObjectList<RenderDiv>(find.byType(Div));
+    expect(rows, hasLength(100));
+    expect(rows.map(TextWork.primaryLayouts), everyElement(1));
     expect(BenchmarkProbe.textInputCount, 100, reason: '同一帧的绘制复用布局输入');
     expect(BenchmarkProbe.textSelectionAdapterCount, 0);
     expect(BenchmarkProbe.plainSourceSpanCount, 0, reason: '文字已排版并绘制，无需预建另一份原始片段');
@@ -49,7 +54,8 @@ void main() {
       ),
     );
     expect(tester.renderObject<RenderDiv>(find.byKey(key)), same(render));
-    expect(selectionParticipantOf(render), isNotNull);
+    final participant = selectionParticipantOf(render)!;
+    expect(participant.selectionContent, same(engine.selectionContent), reason: '文档和显式查询必须共用同一份选区适配器');
     expect(BenchmarkProbe.textSelectionAdapterCount, 1);
   });
 
@@ -142,6 +148,7 @@ void main() {
       final previousSpan = painter.text;
       BenchmarkProbe.reset();
       await tester.pumpWidget(TextWork.scene(key, text: value));
+      expect(BenchmarkProbe.textPainterInvalidationCount, 1, reason: '换字由 Flutter 使旧段落失效，不应再手动失效一次');
       expect((render.content as TextEngine?), same(engine));
       expect(engine.painterForTest, same(painter));
       expect(painter.text, isNot(same(previousSpan)));
@@ -205,7 +212,7 @@ void main() {
     final key = GlobalKey();
     await tester.pumpWidget(TextWork.scene(key));
     final host = tester.renderObject<RenderDiv>(find.byKey(key));
-    final engine = TextEngine()..bindHost(host: host);
+    final engine = TextEngine(host);
     addTearDown(engine.dispose);
     engine.setPayload('first');
     engine.layoutContent(BoxConstraints(maxWidth: 240), TextWork.input(host));
@@ -276,7 +283,7 @@ void main() {
     final key = GlobalKey();
     await tester.pumpWidget(TextWork.scene(key));
     final host = tester.renderObject<RenderDiv>(find.byKey(key));
-    final engine = ObservedTextEngine()..bindHost(host: host);
+    final engine = ObservedTextEngine(host);
     addTearDown(engine.dispose);
     // Text 每次构建都会新建一个等值的 TextSpan。
     TextSpan span(String text) => TextSpan(text: text, style: const flutter.TextStyle(fontSize: 19));
@@ -296,7 +303,8 @@ void main() {
 
     engine.setPayload(span('changed'));
     expect(host.debugNeedsLayout, isTrue, reason: '内容不同仍完整更新');
-    expect(engine.selectionTextForRange(TextRange(start: 0, end: engine.selectionTextLength)), 'changed');
+    final selection = engine.selectionContent;
+    expect(selection.selectionTextForRange(.new(start: 0, end: selection.selectionTextLength)), 'changed');
     engine.setPayload(TextSpan(text: 'changed', style: const flutter.TextStyle(fontSize: 20)));
     engine.layoutContent(BoxConstraints(maxWidth: 240), TextWork.input(host));
     expect(engine.painterForTest.text!.style!.fontSize, 20, reason: '样式不同同样视为换内容');
@@ -305,13 +313,31 @@ void main() {
   testWidgets('首次内容、空值与富文本资格变化仍重新确认选区归属', (tester) async {
     final key = GlobalKey();
     await tester.pumpWidget(TextWork.scene(key));
-    final engine = ObservedTextEngine()..bindHost(host: tester.renderObject<RenderDiv>(find.byKey(key)));
+    final engine = ObservedTextEngine(tester.renderObject<RenderDiv>(find.byKey(key)));
     addTearDown(engine.dispose);
     for (final value in <Object?>['first', '', 'again', TextSpan(text: 'rich'), 'plain', null]) {
       engine.syncCalls = 0;
       engine.setPayload(value);
       expect(engine.syncCalls, 1, reason: '类型和空内容转换不能沿用旧的选择资格');
     }
+  });
+
+  testWidgets('文字右侧空白不创建选区缓存或原始片段，真正命中字形才取片段', (tester) async {
+    final key = GlobalKey();
+    BenchmarkProbe.reset();
+    addTearDown(BenchmarkProbe.reset);
+    await tester.pumpWidget(TextWork.scene(key, text: 'Ag'));
+    final host = tester.renderObject<RenderDiv>(find.byKey(key));
+    final engine = host.content as TextEngine;
+    final glyph = engine.boxesForRange(0, 2).last.toRect().shift(engine.textPaintOrigin);
+    final blank = Offset(host.size.width - 1, glyph.center.dy);
+    expect(blank.dx, greaterThan(glyph.right));
+    expect(engine.hitTestContent(.new(), blank), isFalse);
+    expect(BenchmarkProbe.textSelectionAdapterCount, 0);
+    expect(BenchmarkProbe.plainSourceSpanCount, 0);
+    expect(engine.hitTestContent(.new(), glyph.center), isTrue);
+    expect(BenchmarkProbe.plainSourceSpanCount, 1);
+    expect(BenchmarkProbe.textSelectionAdapterCount, 0);
   });
 
   testWidgets('主文字布局后绘制不重复配置 painter，普通重画不重新排版', (tester) async {

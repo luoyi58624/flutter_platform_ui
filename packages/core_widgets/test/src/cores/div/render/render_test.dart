@@ -2198,7 +2198,7 @@ void main() {
 
       final label = _label(tester);
       expect((label.content is TextEngine), isTrue);
-      final glyphs = (label.content as TextEngine?)!.getBoxesForSelectionForTest(0, 'Hello'.length);
+      final glyphs = (label.content as TextEngine?)!.boxesForRange(0, 'Hello'.length);
       expect(glyphs.single.toRect().height, 20);
       expect(label.size.width, greaterThan(0));
     });
@@ -2231,7 +2231,7 @@ void main() {
       await tester.pumpWidget(_tree(() => RenderDiv.resolved(resolve(small), child: 'M')));
       final scaled = _label(tester);
       expect((scaled.content as TextEngine).painterForTest.textScaler.scale(10), 20, reason: '托管文本兜底读取平台缩放');
-      expect((scaled.content as TextEngine?)!.getBoxesForSelectionForTest(0, 1).single.toRect().height, 20);
+      expect((scaled.content as TextEngine?)!.boxesForRange(0, 1).single.toRect().height, 20);
 
       await tester.pumpWidget(
         _tree(
@@ -2241,7 +2241,7 @@ void main() {
           ),
         ),
       );
-      expect((_label(tester).content as TextEngine?)!.getBoxesForSelectionForTest(0, 1).single.toRect().height, 10);
+      expect((_label(tester).content as TextEngine?)!.boxesForRange(0, 1).single.toRect().height, 10);
     });
 
     testWidgets('高级文本配置可覆盖托管文本的系统缩放', (tester) async {
@@ -2253,7 +2253,7 @@ void main() {
       label.applyStyle(resolve(small.copyWith(textOptions: const TextOptions(textScaler: TextScaler.noScaling))));
       await tester.pump();
       expect((label.content as TextEngine).painterForTest.textScaler.scale(10), 10);
-      expect((label.content as TextEngine?)!.getBoxesForSelectionForTest(0, 1).single.toRect().height, 10);
+      expect((label.content as TextEngine?)!.boxesForRange(0, 1).single.toRect().height, 10);
     });
 
     testWidgets('宿主通过 applyStyle 和 updateContent 更新', (tester) async {
@@ -2272,7 +2272,7 @@ void main() {
 
       label.updateContent('xyz');
       await tester.pump();
-      expect((label.content as TextEngine?)!.getBoxesForSelectionForTest(0, 3), hasLength(1));
+      expect((label.content as TextEngine?)!.boxesForRange(0, 3), hasLength(1));
     });
 
     testWidgets('富文本 InlineSpan 直喂', (tester) async {

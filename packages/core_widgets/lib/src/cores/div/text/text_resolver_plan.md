@@ -2,6 +2,8 @@
 
 **状态**　引擎和[独立示例](../../../../../../../../element_plus/examples/translation_example/README.md)已落地。原方案基于 `f87de3d8`；当前契约见 [README](README.md#textresolver)。显示替换按浏览器的端点规则处理，区别于业务内容换绑。第 7.3 节为真机 Profile 验收方案，并非实测数据。
 
+源码阅读提示：下文基线的 `TextEngine.create` 和 `rawChild` 在现行实现中分别对应 [`TextEngine(host, value)`](engine.dart#L38) 和只读 `payload`（内部字段 `_source`）。
+
 ## 1. 决策摘要
 
 给使用 `core_widgets` 的应用提供一个全局文本解析入口。应用在入口处注册外部解析器，现有 `Div(child: 'Submit')` 和 `Text('Submit')` 无需改写。翻译插件可以独立发包，框架不依赖翻译服务、网络库或模型 SDK。这里的“外部”指在应用进程内通过公开 API 安装的插件，无法接管没有接入该版本框架的第三方应用。
@@ -154,7 +156,7 @@ void restoreOriginals() => TextResolver.instance = null;
 
 | 时机 | 必做操作 |
 | --- | --- |
-| `TextEngine.create` / 首次 `setPayload` | 先检查 host 是否已 attached。`render/div.dart:311–332` 允许已挂载空宿主直接新增内容，此时不能等待下一次 attach |
+| `TextEngine.create` / 首次 `setPayload` | 先检查 host 是否已 attached。[`RenderDiv.updateContent`](../render/render.dart#L110) 允许已挂载空宿主直接新增内容，此时不能等待下一次 attach |
 | 主机尚未挂载 | 保存声明并按原文提供必要测量，不建立远程订阅。attach 时读当前值，有缓存则在首次正式布局前应用 |
 | `attach`、GlobalKey 换父 | 幂等绑定，读取最新值和当前策略。不能依赖 detached 期间有通知到达。保留原选区归属与环境更新 |
 | 源文本 A → B → A | 每次真实换源都使旧绑定失效。用当前绑定对象身份、解析器代次和宿主状态验证回调，不能只比较字符串 |

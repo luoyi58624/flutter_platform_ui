@@ -1,32 +1,38 @@
 part of 'element.dart';
 
-/// 继承只认最近的逻辑 Div。真实树中的 Padding、Overlay 和手工盒子无需参与。
+/// 只连接 Element 树中最近的 Div。普通 Widget 不持有或转发样式。
 @internal
 extension DivInheritance on DivElement {
+  /// Div 在挂载期间已记住父级；普通读者按当前树位置查找，兼容 Div 的派生组件。
+  static DivElement? nearest(BuildContext context) =>
+      context is DivElement ? context._styleParent : _findAncestor(context);
+
+  static DivElement? _findAncestor(BuildContext context) {
+    DivElement? result;
+    context.visitAncestorElements((ancestor) {
+      if (ancestor is! DivElement) return true;
+      result = ancestor;
+      return false;
+    });
+    return result;
+  }
+
+  /// 仅当本节点也以读者身份调用 Div.of 时才需要，与级联关系无关。
+  void trackSource(BuildDependencySource source) => (_subscriptions ??= {}).add(source);
+
   /// 叶子不存集合；普通单子链没有 Set 分配，出现分支才升级。
-  bool _linkParent(DivElement? next) {
-    if (identical(next, _styleParent)) return false;
-    if (identical(next, this)) throw StateError('不能把自己作为样式父级。');
-    next?._checkAlive();
-    // 捕获主题可能把已有子树挂回自己的后代；普通首挂没有后代，绝不扫描祖先。
-    if (_styleChildren != null) {
-      for (var ancestor = next?._styleParent; ancestor != null; ancestor = ancestor._styleParent) {
-        if (identical(ancestor, this)) throw StateError('样式父级不能是自身的后代。');
-      }
-    }
-    _unlinkParent();
+  void _linkParent(DivElement? next) {
+    assert(_styleParent == null);
+    if (next == null) return;
     _styleParent = next;
-    if (next != null) {
-      final children = next._styleChildren;
-      if (children == null) {
-        next._styleChildren = this;
-      } else if (children is DivElement) {
-        next._styleChildren = <DivElement>{children, this};
-      } else {
-        (children as Set<DivElement>).add(this);
-      }
+    final children = next._styleChildren;
+    if (children == null) {
+      next._styleChildren = this;
+    } else if (children is DivElement) {
+      next._styleChildren = <DivElement>{children, this};
+    } else {
+      (children as Set<DivElement>).add(this);
     }
-    return true;
   }
 
   void _unlinkParent() {
@@ -40,16 +46,6 @@ extension DivInheritance on DivElement {
       children.remove(this);
       if (children.length == 1) parent._styleChildren = children.single;
     }
-  }
-
-  /// 捕获的子树可能比原宿主活得更久，断开边后用剩余声明重新求值。
-  void _disconnectInheritance() {
-    _unlinkParent();
-    _visitStyleChildren((child) {
-      child._styleParent = null;
-      child._requestInput();
-    });
-    _styleChildren = null;
   }
 
   /// 后代提交可以同步换父，迭代快照不能让已经失效的边继续传播。
@@ -127,11 +123,11 @@ extension DivInheritance on DivElement {
       CascadeTick.firstCoveringTransition(style: _style, state: _stateBits, field: field);
 
   /// 未定义的变量也登记，确保首次赋值后读者会刷新。
-  Object? readVariableForBuild(Element reader, Object key, InheritedElement scope) {
+  Object? readVariableForBuild(Element reader, Object key) {
     final vars = currentStyle.vars;
     assert(_varsBuildDeps != null || ++BenchmarkProbe.varSources > 0);
     final dependencies = _varsBuildDeps ??= VarsBuildDependents(vars);
-    dependencies.register(reader, key, scope);
+    dependencies.register(reader, key);
     return vars[key];
   }
 }

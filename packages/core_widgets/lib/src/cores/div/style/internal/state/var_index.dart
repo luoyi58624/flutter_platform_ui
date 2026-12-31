@@ -44,7 +44,7 @@ final class _VarIndex {
 
   bool get isEmpty => _readers.isEmpty;
 
-  /// 第二位读者出现时迁入原有读者，它已向 scope 登记过退订关系。
+  /// 第二位读者出现时迁入原有读者，保留原来的退订登记。
   void attach(Element element) {
     final id = _free.isEmpty ? _slots.length : _free.removeLast();
     final reader = _readers[element] = _VarReader(element, id);
@@ -55,10 +55,10 @@ final class _VarIndex {
     }
   }
 
-  void register(Element element, Object key, VarsBuildDependents source, [InheritedElement? scope]) {
+  void register(Element element, Object key, VarsBuildDependents source) {
     var reader = _readers[element];
     if (reader == null) {
-      StyleDependencyScope.dependOnBuildSource(element, source, scope);
+      BuildLifetime.track(element, source);
       attach(element);
       reader = _readers[element]!;
     }
@@ -99,7 +99,7 @@ final class _VarIndex {
     }
   }
 
-  /// 只清本源的读取足迹，保留槽和 scope 登记供下一次构建使用。
+  /// 只清本源的读取足迹，保留槽和退订登记供下一次构建使用。
   void clear(_VarReader reader) {
     _visit(reader, (bucket) => _unlink(bucket, reader.id));
     reader.mask = 0;

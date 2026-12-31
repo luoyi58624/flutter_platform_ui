@@ -2,7 +2,7 @@
 
 盒模型、文本、样式、事件和语义的基础宿主。`Div`、`Text`、`Icon` 从 `package:core_widgets/cores.dart` 导入，`Event` 等事件声明从 `package:core_widgets/event.dart` 导入，`Style` 等样式声明从 `package:core_widgets/style.dart` 导入。
 
-**先读 [DivElement：从一个 100 × 100 的盒子开始](element/README.md)。** 第一个断点放在 [createBox](element/style.dart)，这里先解析再创建渲染对象。只需要某个功能，直接看 [StyleEngin](style/engin/engin.dart)、[EventEngin](event/engin.dart) 或 [RenderDiv](render/div.dart)。
+**先读 [DivElement：从一个 100 × 100 的盒子开始](element/README.md)。** 第一个断点放在 [createBox](element/style.dart)，这里先解析再创建渲染对象。只需要某个功能，直接看 [StyleEngin](style/engin/engin.dart)、[EventEngin](event/engin.dart) 或 [RenderDiv](render/render.dart)。
 
 | 想追踪什么 | 源码路径 |
 | --- | --- |
@@ -400,7 +400,7 @@ Material2Root(
     onSelection: .new(bgColor: Color(0xff3367d1), color: Color(0xffffffff)),
   ),
   child: Builder(builder: (context) {
-    final theme = Div.of(context);
+    final theme = context.div;
     return Div(style: .new(color: theme.primary, bgColor: theme.cardColor), child: '标题');
   }),
 );
@@ -444,7 +444,9 @@ final config = parent.merge(child).vars![EventConfig] as EventConfig;
 
 后代通过 `Div.of(context).getVar<EventConfig>(EventConfig)` 读取并订阅该键。有效值变化才通知当前读取者，未定义时返回 null。按 `double` 读取时允许 `int`，其他类型不匹配时抛出 `TypeError`，不会使用默认值。仅调用 `Div.of(context)` 不登记依赖。声明后的 Map 应保持不变，通过新样式更新变量。
 
-`StyleContext` 是 `BuildContext` 的扩展类型，不创建额外包装对象，也不缓存宿主。仅 Debug 下 `Div.of` 检查祖先是否存在；需要处理无宿主的场景请用 `Div.maybeOf`。保留 `StyleContext` 静态类型即可使用原有 getter、方法和扩展。运行时身份和类型是原始 context，不要依赖独立对象身份、`is StyleContext` 来判断有没有宿主或通过 `dynamic` 读样式。
+样式与变量只沿 Element 树上的 Div 继承。独立的 `OverlayEntry` 或对话框按实际挂载位置查找祖先，`InheritedTheme.captureAll` 不会把打开位置的 Div 带过去。
+
+`context.div` 等同于 `Div.of(context)`。一次构建要读取多项时，先写 `final div = context.div;`，再访问 `div.primary`、`div.hasHover` 等。每次调用入口都会定位祖先，同一份 `StyleContext` 复用已找到的节点，读取的仍是最新值。不要跨换父或卸载保存它。祖先可能没有 Div 时用 `Div.maybeOf(context)`。
 
 普通回调读取不会撤销已有构建订阅；变量源通知重建时重新收集依赖，如果组件先因其他原因重建并停止读取某个变量，该变量首次变化可能多触发一次校准构建，随后不再保留已弃用的键。
 
@@ -586,7 +588,7 @@ FocusUtil.unfocus(item, reason: .lifecycle, disposition: .previouslyFocusedChild
 ## 首次挂载和更新的成本
 
 - 空盒只有组件和唯一渲染盒；没有事件、按压或焦点需求就不启动派发器。没有动画、状态读者、变量读者时，不为它们创建常驻对象。
-- 固定像素空盒与简单正文走 [`_layoutSimpleLeaf`](render/div.dart)。纯色矩形直接绘制。装饰控制器、选区参与者、阴影与滤镜资源均按需创建。
-- 文字需要真实排版和可取消的环境订阅。每个自绘文本使用一份 [TextEngine](text/engine.dart)，同一个[环境节点](text/binding.dart)可管理行内占位，并不为每个字形建节点。
+- 固定像素空盒与简单正文走 [`_layoutSimpleLeaf`](render/render.dart)。纯色矩形直接绘制。装饰控制器、选区参与者、阴影与滤镜资源均按需创建。
+- 文字需要真实排版和可取消的环境订阅。每个自绘文本使用一份 [TextEngine](text/engine.dart)，同一个[环境节点](text/binding.dart)可管理行内占位，并不为每个字形建节点。阅读入口：[普通字符串从挂载到绘制](text/README.md)。
 - 更新时才比较字段组。只换背景不重排；变量更新不走绘制路径；动画只改本帧采样的字段。测试分别检查[本地失效](../../../../test/src/cores/div/render/frame_test.dart)、[继承](../../../../test/src/cores/div/element/inheritance_test.dart)和[时钟](../../../../test/src/cores/div/style/internal/animation/snapshot_test.dart)。
 - 对比官方只看同一轮从空占位挂载 100 行的相对耗时：[示例](../../../../../../docs/docs/div/performance.md)。[结构检查](../../../../../benchmarks/test/src/cores/div/first_mount/matrix_test.dart)验证工作量，不是耗时或 AOT 达标证明。

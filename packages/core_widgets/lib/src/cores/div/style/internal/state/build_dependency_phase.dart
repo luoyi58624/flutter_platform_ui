@@ -24,7 +24,7 @@ abstract final class BuildDependencyPhase {
   static bool canMarkDependent(Element reader) {
     if (SchedulerBinding.instance.schedulerPhase != SchedulerPhase.persistentCallbacks) return true;
     final origin = _origin;
-    // 物理后代可交给各自构建域在本帧调度，LayoutBuilder 会在布局阶段重建；跨 Overlay 读者仍需延期。
+    // 后代交给各自构建域在本帧调度，LayoutBuilder 会在布局阶段重建。构建来源不明时延期。
     if (origin == null || reader.depth <= origin.depth) return false;
     var isDescendant = false;
     reader.visitAncestorElements((ancestor) {

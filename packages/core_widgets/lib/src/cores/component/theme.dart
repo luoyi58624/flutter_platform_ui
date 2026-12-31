@@ -2,7 +2,7 @@ import 'package:el_annotation/el_annotation.dart';
 
 /// 组件外观变体，留空时由品牌预设选择。
 enum ComponentVariant {
-  /// 平台基础外观。
+  /// 基础外观。
   base,
 
   /// 实心填充。

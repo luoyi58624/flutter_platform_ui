@@ -16,16 +16,17 @@ final class _TextSelectionAdapter extends SelectionContent {
   List<_TextLine>? _bands;
   ({TextRange range, Offset origin, Size size, bool trailingBreak, List<Rect> rects})? _rects;
   double? _breakWidth;
-
-  BoundSelectionParticipant? get participant => _participant;
+  // 仅在断言中计数；不让所有普通文字节点常驻两份测试状态。
+  int fullPaintCount = 0;
+  int partialPaintCount = 0;
 
   BoundSelectionParticipant _ensureParticipant() {
     final host = _engine._host!;
-    return _participant ??= BoundSelectionParticipant(
+    return _participant ??= .new(
       box: host,
       contentOf: () => this,
       userSelectOf: () => host.committedResolvedStyle.userSelect,
-      participatesOf: () => _engine.rawChild != null && host.committedResolvedStyle.userSelect != UserSelect.none,
+      participatesOf: () => _engine._source != null && host.committedResolvedStyle.userSelect != .none,
       lastHitCursorOf: () => _showsSelectableTextCursor && _engine._lastHitIncludedTextContent,
       textDirectionOf: () => _engine._direction(host.committedResolvedStyle),
       fallbackWidthOf: () => host.boxSize.width,
@@ -41,24 +42,20 @@ final class _TextSelectionAdapter extends SelectionContent {
   }
 
   /// 在宿主的溢出裁剪内绘制文字，选中字形只绘制一次。
-  void paintText(
-    Canvas canvas,
-    Offset offset, {
-    required TextRange? selection,
-    Color? selectionColor,
-    Color? selectionTextColor,
-  }) {
+  void paintText(Canvas canvas, Offset offset, TextRange range) {
+    final participant = _participant!;
+    final selectionColor = participant.effectiveSelectionBgColor;
+    final selectionTextColor = participant.effectiveSelectionTextColor;
+    final rects = _paintRects(range);
     final painter = _engine._painter;
     final origin = offset + _engine.textPaintOrigin;
-    if (selection != null &&
-        selectionColor != null &&
-        selectionTextColor == null &&
+    if (selectionTextColor == null &&
         painter.text!.visitChildren((s) => s.style?.background == null && s.style?.backgroundColor == null)) {
-      _paintBackground(canvas, offset, _paintRects(selection), selectionColor);
-      selection = null;
+      _paintBackground(canvas, offset, rects, selectionColor);
+      painter.paint(canvas, origin);
+      return;
     }
-    final rects = selection == null ? const <Rect>[] : _paintRects(selection);
-    final full = selection?.start == 0 && selection?.end == _engine._plain.length;
+    final full = range.start == 0 && range.end == _engine._plain.length;
     painter.paintWithSelection(
       canvas,
       origin,
@@ -68,7 +65,7 @@ final class _TextSelectionAdapter extends SelectionContent {
       full: full,
     );
     if (rects.isNotEmpty) {
-      full ? _engine.debugSelectionUnclippedOverlayCount++ : _engine.debugSelectionClipRectOverlayCount++;
+      assert((full ? ++fullPaintCount : ++partialPaintCount) > 0);
     }
   }
 
@@ -78,8 +75,7 @@ final class _TextSelectionAdapter extends SelectionContent {
       .fold<Rect?>(null, (a, b) => a?.expandToInclude(b) ?? b)
       ?.shift(_engine.textPaintOrigin);
   @override
-  bool selectionContainsLocalPosition(Offset localPosition) =>
-      _engine.hitTestContent(BoxHitTestResult(), localPosition);
+  bool selectionContainsLocalPosition(Offset localPosition) => _engine.hitTestContent(.new(), localPosition);
   @override
   int get selectionTextLength => _engine._plain.length;
 
@@ -96,11 +92,10 @@ final class _TextSelectionAdapter extends SelectionContent {
 
   /// 保留内联占位符与零宽字符偏移的原文字素边界。
   @override
-  CharacterBoundary get selectionCharacterBoundary => CharacterBoundary(_engine._plain);
+  CharacterBoundary get selectionCharacterBoundary => .new(_engine._plain);
 
   @override
-  int selectionOffsetForLocalPosition(Offset position, {required double fallbackHalfWidth}) =>
-      !_engine._painter.hasLayout
+  int selectionOffsetForLocalPosition(Offset position, {required double fallbackHalfWidth}) => !_engine._hasLayout
       ? (position.dx <= fallbackHalfWidth / 2 ? 0 : _engine._plain.length)
       : _engine._painter
             .getPositionForOffset(position - _engine.textPaintOrigin)
@@ -120,7 +115,7 @@ final class _TextSelectionAdapter extends SelectionContent {
 
   @override
   SelectionTextSnapshot? captureSelectionSource() {
-    final source = _TextResolution.sourceOf(_engine.rawChild);
+    final source = _TextResolution.sourceOf(_engine._source);
     if (source == null || source == _engine._plain) return null;
     return (length: source.length, textForRange: (range) => _selectionText(source, range));
   }
@@ -129,25 +124,25 @@ final class _TextSelectionAdapter extends SelectionContent {
       plain.substring(range.start, range.end).replaceAll(RegExp('[\u200b\u2060\ufffc]'), '');
 
   TextRange _range(TextRange range) =>
-      TextRange(start: range.start.clamp(0, _engine._plain.length), end: range.end.clamp(0, _engine._plain.length));
+      .new(start: range.start.clamp(0, _engine._plain.length), end: range.end.clamp(0, _engine._plain.length));
   @override
   TextRange selectionWordBoundaryAt(int offset) {
     final probe = offset.clamp(0, math.max(0, _engine._plain.length - 1)).toInt();
     for (final match in CjkRun._pattern.allMatches(_engine._plain)) {
-      if (match.start <= probe && probe < match.end) return TextRange(start: match.start, end: match.end);
+      if (match.start <= probe && probe < match.end) return .new(start: match.start, end: match.end);
     }
-    return !_engine._painter.hasLayout
-        ? TextRange.collapsed(probe)
-        : _engine._painter.getWordBoundary(TextPosition(offset: offset.clamp(0, _engine._plain.length)));
+    return !_engine._hasLayout
+        ? .collapsed(probe)
+        : _engine._painter.getWordBoundary(.new(offset: offset.clamp(0, _engine._plain.length)));
   }
 
   @override
   SelectionCaretGeometry? selectionCaretGeometryAt(int offset) {
-    if (!_engine._painter.hasLayout || _engine._plain.isEmpty) return null;
+    if (!_engine._hasLayout || _engine._plain.isEmpty) return null;
     final position = TextPosition(offset: offset.clamp(0, _engine._plain.length));
-    return SelectionCaretGeometry(
-      position: _engine.textPaintOrigin + _engine._painter.getOffsetForCaret(position, Rect.zero),
-      lineHeight: _engine._painter.getFullHeightForCaret(position, Rect.zero),
+    return .new(
+      position: _engine.textPaintOrigin + _engine._painter.getOffsetForCaret(position, .zero),
+      lineHeight: _engine._painter.getFullHeightForCaret(position, .zero),
     );
   }
 
@@ -157,7 +152,7 @@ final class _TextSelectionAdapter extends SelectionContent {
     if (caret == null) return null;
     final line = _nearestLine(caret.position.dy - _engine.textPaintOrigin.dy + caret.lineHeight / 2)?.line;
     if (line == null) return null;
-    return SelectionLineGeometry(
+    return .new(
       lineTop: _engine.textPaintOrigin.dy + line.baseline - line.ascent,
       lineHeight: line.height,
       lineLeft: _engine.textPaintOrigin.dx + line.left,
@@ -173,10 +168,10 @@ final class _TextSelectionAdapter extends SelectionContent {
   }
 
   List<_TextLine> _lineBands() {
-    if (!_engine._painter.hasLayout) return const [];
+    if (!_engine._hasLayout) return const [];
     if (_bands != null) return _bands!;
     final metrics = _engine._painter.computeLineMetrics();
-    final boxes = getBoxesForSelectionForTest(0, _engine._plain.length);
+    final boxes = _engine.boxesForRange(0, _engine._plain.length);
     final bands = <_TextLine>[];
     var boxIndex = 0;
     for (var i = 0; i < metrics.length; i++) {
@@ -210,9 +205,6 @@ final class _TextSelectionAdapter extends SelectionContent {
     return _bands = bands;
   }
 
-  List<TextBox> getBoxesForSelectionForTest(int start, int end) => !_engine._painter.hasLayout
-      ? const []
-      : _engine._painter.getBoxesForSelection(TextSelection(baseOffset: start, extentOffset: end));
   @override
   List<Rect> selectionPaintRectsForRange(TextRange range) => [
     ..._textSelectionRects(range),
@@ -221,33 +213,36 @@ final class _TextSelectionAdapter extends SelectionContent {
 
   List<Rect> _textSelectionRects(TextRange range) {
     final safe = _range(range);
+    final boxes = _engine.boxesForRange(safe.start, safe.end);
+    if (boxes.isEmpty) return const [];
     final result = <Rect>[];
     final bands = _lineBands();
+    // 仅混排需要匹配占位。沿子链一次建表，避免每个选中文字框重新扫描段落和子链。
+    Map<Rect, RenderBox>? inline;
+    if (_engine._hasInline) {
+      final host = _engine._host!;
+      var child = host.firstChild;
+      inline = {};
+      for (final placeholder in _engine._painter.inlinePlaceholderBoxes ?? const <TextBox>[]) {
+        inline[placeholder.toRect()] = child!;
+        child = host.childAfter(child);
+      }
+    }
+    final origin = _engine.textPaintOrigin;
     var index = 0;
-    for (final box in getBoxesForSelectionForTest(safe.start, safe.end)) {
-      if (box.toRect().isEmpty) continue;
-      // 子参与者已有实际选区时由它绘制；独立几何查询仍返回完整占位盒。
-      final placeholderIndex = (_engine._painter.inlinePlaceholderBoxes ?? const <TextBox>[]).indexWhere(
-        (placeholder) => placeholder.toRect() == box.toRect(),
-      );
-      if (placeholderIndex >= 0 &&
-          selectionParticipantsOf([_engine._children()[placeholderIndex]])
-              .any((participant) => participant.currentSelectionRange?.isCollapsed == false)) {
+    for (final box in boxes) {
+      final rect = box.toRect();
+      if (rect.isEmpty) continue;
+      // 子参与者自行绘制选区；独立几何查询仍保留占位盒。
+      final child = inline?[rect];
+      if (child != null && selectionParticipantsOf([child]).any((p) => p.currentSelectionRange?.isCollapsed == false)) {
         continue;
       }
-      while (index < bands.length - 1 &&
-          box.toRect().center.dy > bands[index].line.baseline + bands[index].line.descent + .5) {
+      while (index < bands.length - 1 && rect.center.dy > bands[index].line.baseline + bands[index].line.descent + .5) {
         index++;
       }
       final line = bands.isEmpty ? null : bands[index];
-      result.add(
-        Rect.fromLTRB(
-          box.left,
-          line?.top ?? box.top,
-          box.right,
-          line?.bottom ?? box.bottom,
-        ).shift(_engine.textPaintOrigin),
-      );
+      result.add(Rect.fromLTRB(box.left, line?.top ?? box.top, box.right, line?.bottom ?? box.bottom).shift(origin));
     }
     return result;
   }
@@ -267,7 +262,7 @@ final class _TextSelectionAdapter extends SelectionContent {
   }
 
   List<Rect> _selectionBreakRects(TextRange range) {
-    if (!_engine._painter.hasLayout) return const [];
+    if (!_engine._hasLayout) return const [];
     final safe = _range(range);
     if (safe.isCollapsed) return const [];
     final plain = _engine._plain;
@@ -287,12 +282,12 @@ final class _TextSelectionAdapter extends SelectionContent {
 
   Rect? _breakRect(int offset, double width, flutter.TextPainter painter) {
     final position = TextPosition(offset: offset);
-    final caret = painter.getOffsetForCaret(position, Rect.zero);
-    final height = painter.getFullHeightForCaret(position, Rect.zero);
+    final caret = painter.getOffsetForCaret(position, .zero);
+    final height = painter.getFullHeightForCaret(position, .zero);
     final band = _nearestLine(caret.dy + height / 2);
     if (band == null) return null;
     // RTL 的段尾位于左侧，标记向左延伸，不能压到已有文字字框上。
-    final left = caret.dx - (painter.textDirection == TextDirection.rtl ? width : 0);
+    final left = caret.dx - (painter.textDirection == .rtl ? width : 0);
     return Rect.fromLTRB(left, band.top, left + width, band.bottom).shift(_engine.textPaintOrigin);
   }
 
@@ -346,16 +341,8 @@ final class _TextSelectionAdapter extends SelectionContent {
 
   bool get _showsSelectableTextCursor =>
       (_participant?.hasEnabledSelectionRoot ?? false) &&
-      _engine._host!.committedResolvedStyle.userSelect != UserSelect.none &&
+      _engine._host!.committedResolvedStyle.userSelect != .none &&
       selectionTextLength > 0;
-
-  /// 测试读取选中文字前景色覆盖后的文本树。
-  InlineSpan? selectedTextOverlaySpanForTest() {
-    final span = _engine._painter.text;
-    return span == null
-        ? null
-        : TextStyleAdapter.selectionOverlaySpan(span, textColor: _participant?.effectiveSelectionTextColor);
-  }
 
   /// 随所属文本引擎释放参与者和选中覆盖层。
   void dispose() {

@@ -515,7 +515,7 @@ void main() {
     });
 
     for (final duringLayout in [false, true]) {
-      testWidgets('变量提交同帧通知后代，延期通知 Overlay（layout=$duringLayout）', (tester) async {
+      testWidgets('变量提交同帧通知后代，不向独立 Overlay 注入（layout=$duringLayout）', (tester) async {
         late StateSetter rebuild;
         late BuildContext sourceContext;
         var width = 100.0;
@@ -551,7 +551,7 @@ void main() {
           sourceContext,
           Builder(
             builder: (context) {
-              overlayValue = Div.of(context).getVar<int>('width');
+              overlayValue = Div.maybeOf(context)?.getVar<int>('width');
               return TestBox(width: 0, height: 0);
             },
           ),
@@ -563,64 +563,42 @@ void main() {
           entry.dispose();
         });
         await tester.pumpAndSettle();
-        expect((localValue, overlayValue), (100, 100));
+        expect((localValue, overlayValue), (100, null));
 
         rebuild(() => width = 200);
         await tester.pump();
 
         expect(tester.takeException(), isNull);
-        expect((localValue, overlayValue), (200, 100));
-        expect(tester.binding.hasScheduledFrame, isTrue);
+        expect((localValue, overlayValue), (200, null));
         await tester.pump();
-        expect(overlayValue, 200);
+        expect(overlayValue, isNull);
       });
     }
 
     testWidgets('延期变量以读者在本帧重新读到的值为基准', (tester) async {
       final key = GlobalKey();
-      late BuildContext sourceContext;
-      Style style(int first, int second) => Style(vars: {'first': first, 'second': second});
-      await tester.pumpWidget(
-        shell(
-          Div(
-            key: key,
-            style: style(1, 1),
-            child: Builder(
-              builder: (context) {
-                sourceContext = context;
-                return TestBox(width: 0, height: 0);
-              },
-            ),
-          ),
-        ),
-      );
-      final source = tester.element<DivElement>(find.byKey(key));
+      Style style(int first, int second) => .new(vars: {'first': first, 'second': second});
+      late DivElement source;
       late StateSetter rebuild;
       var updateDuringRead = false;
       int? first;
       int? second;
-      final captured = InheritedTheme.captureAll(
-        sourceContext,
-        StatefulBuilder(
-          builder: (context, setState) {
-            rebuild = setState;
-            if (updateDuringRead) source.replaceStyleForTest(style(2, 2));
-            first = Div.of(context).getVar<int>('first');
-            if (updateDuringRead) {
-              updateDuringRead = false;
-              source.replaceStyleForTest(style(1, 2));
-            }
-            second = Div.of(context).getVar<int>('second');
-            return TestBox(width: 0, height: 0);
-          },
-        ),
+      // 在读者自身 build 期间提交，不能立即再标记本次读者。
+      final reader = StatefulBuilder(
+        builder: (context, setState) {
+          rebuild = setState;
+          if (updateDuringRead) source.replaceStyleForTest(style(2, 2));
+          first = Div.of(context).getVar<int>('first');
+          if (updateDuringRead) {
+            updateDuringRead = false;
+            source.replaceStyleForTest(style(1, 2));
+          }
+          second = Div.of(context).getVar<int>('second');
+          return TestBox(width: 0, height: 0);
+        },
       );
-      final entry = OverlayEntry(builder: (_) => captured);
-      Overlay.of(sourceContext).insert(entry);
-      addTearDown(() {
-        entry.remove();
-        entry.dispose();
-      });
+      await tester.pumpWidget(shell(Div(key: key, style: style(1, 1), child: reader)));
+      source = tester.element<DivElement>(find.byKey(key));
       await tester.pumpAndSettle();
       expect((first, second), (1, 1));
 
@@ -718,12 +696,53 @@ void main() {
       expect(element.pressed, isTrue);
     });
 
+    testWidgets('同一 StyleContext 只定位一次祖先，状态、变量、主题和文本读取共用该节点', (tester) async {
+      const primary = Color(0xff4060ff);
+      await tester.pumpWidget(
+        shell(
+          Div(
+            selected: true,
+            style: const .new(
+              color: primary,
+              vars: {ThemeType.primary: primary, #gap: 8},
+              onSelection: .new(color: primary),
+            ),
+            child: _LookupBuilder(builder: (_) => const TestBox()),
+          ),
+        ),
+      );
+      final reader = tester.element<_LookupElement>(find.byType(_LookupBuilder));
+      final host = tester.element<DivElement>(find.byType(Div));
+      for (final lookup in <StyleContext? Function(BuildContext)>[
+        Div.of,
+        Div.maybeOf,
+        (context) => context.div,
+        StyleContext.new,
+      ]) {
+        final before = reader.lookups;
+        final div = lookup(reader)!;
+        expect(reader.lookups, before + 1);
+        expect(div.element, same(host));
+        expect(div.isSelected, isTrue);
+        expect(div.hasHover, isFalse);
+        expect(div.getVar<int>(#gap), 8);
+        expect(div.primary, primary);
+        expect(div.textStyle.color, primary);
+        expect(div.selectionStyle.color, primary);
+        expect(reader.lookups, before + 1);
+      }
+    });
+
     testWidgets('无 Div 祖先时可直接构造 StyleContext，Div.maybeOf 返回 null，Div.of 触发断言', (tester) async {
       await tester.pumpWidget(shell(const TestBox(width: 0, height: 0)));
       final context = tester.element(find.byType(TestBox));
-      expect(identical(StyleContext(context), context), isTrue);
+      final view = StyleContext(context);
+      expect(view.getVar<int>(#gap), isNull);
+      expect(view.isSelected, isFalse);
+      expect(() => view.element, throwsStateError);
       expect(Div.maybeOf(context), isNull);
       expect(() => Div.of(context), throwsAssertionError);
+      expect(() => context.div, throwsAssertionError);
     });
 
     for (final richInline in [false, true]) {
@@ -739,7 +758,7 @@ void main() {
           key: readerKey,
           builder: (context) {
             builds++;
-            hover = Div.of(context).hasHover;
+            hover = context.div.hasHover;
             return TestBox(width: 10, height: 10);
           },
         );
@@ -1846,4 +1865,24 @@ void main() {
 class _StateListenerProbe {
   int calls = 0;
   void changed() => calls++;
+}
+
+/// 在真实读者上统计向上查找次数，不给生产代码加探针。
+class _LookupBuilder extends Builder {
+  const _LookupBuilder({required super.builder});
+
+  @override
+  StatelessElement createElement() => _LookupElement(this);
+}
+
+class _LookupElement extends StatelessElement {
+  _LookupElement(super.widget);
+
+  int lookups = 0;
+
+  @override
+  void visitAncestorElements(ConditionalElementVisitor visitor) {
+    lookups++;
+    super.visitAncestorElements(visitor);
+  }
 }

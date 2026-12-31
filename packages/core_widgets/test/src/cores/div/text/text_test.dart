@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
@@ -179,6 +178,56 @@ void main() {
       final child = tester.renderObject<RenderBox>(find.byKey(childKey));
       await tester.tapAt(child.localToGlobal(Offset(15, 10)));
       expect(taps, 1);
+    });
+
+    testWidgets('行内子项缩放与重排后，绘制位置、命中顺序和省略状态跟着真实子链', (tester) async {
+      final hostKey = UniqueKey();
+      final first = UniqueKey();
+      final second = UniqueKey();
+      final taps = <Key>[];
+      WidgetSpan slot(Key key) => .new(
+        child: Div(
+          key: key,
+          style: const .new(width: 14, height: 10),
+          event: .new(onTap: (_) => taps.add(key)),
+        ),
+      );
+      Widget scene(double scale, {bool reverse = false, bool clip = false}) => _app(
+        MediaQuery(
+          data: .new(textScaler: .linear(scale)),
+          child: Div(
+            key: hostKey,
+            style: .new(width: clip ? 64 : 220, maxLines: 1, textOverflow: .ellipsis, fontSize: 10),
+            child: [slot(reverse ? second : first), clip ? 'Long text between' : 'A', slot(reverse ? first : second)],
+          ),
+        ),
+      );
+      for (final scale in [1.0, 2.0]) {
+        final order = scale == 1 ? [first, second] : [second, first];
+        await tester.pumpWidget(scene(scale, reverse: scale == 2));
+        final host = tester.renderObject<RenderDiv>(find.byKey(hostKey));
+        final text = host.content as TextEngine;
+        final boxes = text.painterForTest.inlinePlaceholderBoxes!;
+        expect(boxes, hasLength(2));
+        taps.clear();
+        for (final (index, key) in order.indexed) {
+          final child = tester.renderObject<RenderBox>(find.byKey(key));
+          final rect = boxes[index].toRect().shift(text.textPaintOrigin);
+          expect(rect.size, Size(14 * scale, 10 * scale));
+          expect(child.localToGlobal(.zero, ancestor: host), rect.topLeft);
+          await tester.tapAt(host.localToGlobal(rect.center));
+        }
+        expect(taps, order);
+      }
+      await tester.pumpWidget(scene(1, clip: true));
+      final hidden = tester.renderObject<RenderBox>(find.byKey(second));
+      expect((hidden.parentData! as DivTextParentData).visible, isFalse);
+      taps.clear();
+      await tester.tapAt(tester.getCenter(find.byKey(first)));
+      expect(taps, [first], reason: '被省略的后一个子项不能在偏移归零时抢走点击');
+      await tester.pumpWidget(scene(1));
+      expect(tester.renderObject<RenderBox>(find.byKey(second)), same(hidden));
+      expect((hidden.parentData! as DivTextParentData).visible, isTrue);
     });
 
     testWidgets('TextSpan 的原始 recognizer、鼠标回调与自定义事件只派发一次', (tester) async {
@@ -400,7 +449,9 @@ void main() {
         const Color(0xFFFF0000),
       );
 
-      final rects = (child.content as TextEngine).selectionPaintRectsForRange(const ui.TextRange(start: 0, end: 4));
+      final rects = (child.content as TextEngine).selectionContent.selectionPaintRectsForRange(
+        const .new(start: 0, end: 4),
+      );
       expect(rects, isNotEmpty);
       final result = BoxHitTestResult();
       child.hitTest(result, position: child.size.center(Offset.zero));
@@ -894,7 +945,7 @@ void main() {
         index = text.indexOf('￼', index + 1);
         expect(index, greaterThanOrEqualTo(0), reason: 'textContent 应含第 ${ordinal + 1} 个原子占位符');
       }
-      final boxes = (render.content as TextEngine?)!.getBoxesForSelectionForTest(index, index + 1);
+      final boxes = (render.content as TextEngine?)!.boxesForRange(index, index + 1);
       expect(boxes, isNotEmpty, reason: 'painter 应能给出占位符 #$ordinal 的空隙盒');
       return boxes.first.toRect();
     }
@@ -1056,7 +1107,7 @@ void main() {
       );
 
       final render = renderOf(tester);
-      expect((render.content as TextEngine?)?.rawChild, isA<String>());
+      expect((render.content as TextEngine?)?.payload, isA<String>());
       expect(((render.content as TextEngine?)?.painterForTest.width), 80);
       expect(((render.content as TextEngine?)?.painterForTest.didExceedMaxLines), isTrue);
     });
@@ -1078,7 +1129,7 @@ void main() {
       );
 
       final render = renderOf(tester);
-      expect((render.content as TextEngine?)?.rawChild, isA<String>());
+      expect((render.content as TextEngine?)?.payload, isA<String>());
       expect((render.content as TextEngine?)!.painterForTest.width, greaterThan(80));
       expect(renderOf(tester).size.width, 80);
     });
@@ -1343,7 +1394,9 @@ void main() {
     }
 
     Rect textBounds(RenderDiv render, int length) {
-      final rects = (render.content as TextEngine).selectionPaintRectsForRange(TextRange(start: 0, end: length));
+      final rects = (render.content as TextEngine).selectionContent.selectionPaintRectsForRange(
+        .new(start: 0, end: length),
+      );
       return rects.reduce((value, rect) => value.expandToInclude(rect));
     }
 
@@ -1397,17 +1450,17 @@ void main() {
         await tester.pumpWidget(build(0.5));
         final render = renderText(tester);
         expect(render.isRepaintBoundary, isTrue);
-        expect(render.compositedOpacityLayerForTest, isA<OpacityLayer>());
-        final layer = render.compositedOpacityLayerForTest!;
+        expect(render.debugLayer, isA<OpacityLayer>());
+        final layer = render.debugLayer as OpacityLayer;
         expect(layer.alpha, 128);
 
         await tester.pumpWidget(build(0.75));
-        expect(render.compositedOpacityLayerForTest, same(layer));
+        expect(render.debugLayer, same(layer));
         expect(layer.alpha, 191);
 
         await tester.pumpWidget(build(1));
         expect(render.isRepaintBoundary, isFalse);
-        expect(render.compositedOpacityLayerForTest, isNull);
+        expect(render.debugLayer, isNull);
       });
     });
 

@@ -6,7 +6,7 @@ import '../icon/engine.dart';
 import '../semantics/semantics.dart';
 import '../style/engin/bit_mask.dart';
 import '../text/engine.dart';
-import 'div.dart';
+import 'render.dart';
 
 /// 按需创建的自绘内容。仅描述布局、绘制和载荷，不接收声明或管理 Element。
 abstract interface class DivContent {
@@ -25,8 +25,11 @@ abstract interface class DivContent {
   }
 
   /// 创建实际载荷需要的内容模块，普通 Widget 子树由 Element 管理。
-  static DivContent? create(RenderDiv host, Object? payload) =>
-      payload is VectorIconData ? IconEngine(host, payload) : TextEngine.create(host, payload);
+  static DivContent? create(RenderDiv host, Object? payload) => switch (payload) {
+    null => null,
+    VectorIconData icon => IconEngine(host, icon),
+    _ => TextEngine(host, payload),
+  };
 
   /// 字体图标仍为文本字形，只有显式矢量载荷切换内容模块。普通字符串始终是文本。
   static bool canUpdate(DivContent current, Object? payload) => (current is IconEngine) == (payload is VectorIconData);

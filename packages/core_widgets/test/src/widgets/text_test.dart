@@ -1,4 +1,4 @@
-import 'package:core_widgets/src/cores/div/render/div.dart' show RenderDivBinding;
+import 'package:core_widgets/src/cores/div/render/render.dart' show RenderDivBinding;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';

@@ -64,6 +64,8 @@ abstract final class TextWork {
 
 /// 记录文字替换引起的选区注册同步，不改变引擎行为。
 class ObservedTextEngine extends TextEngine {
+  ObservedTextEngine(super.host);
+
   /// 最近一次清零后的同步调用次数。
   int syncCalls = 0;
 

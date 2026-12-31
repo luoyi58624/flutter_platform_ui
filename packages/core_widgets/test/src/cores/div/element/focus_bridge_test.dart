@@ -142,6 +142,35 @@ void main() {
     }
   });
 
+  testWidgets('连续 Div 不加中间层，复用子声明也能增减外层焦点', (t) async {
+    final outer = makeNode('outer'), inner = makeNode('inner');
+    const key = ValueKey('focus');
+    final branch = Div(
+      child: Div(
+        child: Focus(key: key, focusNode: inner, child: const SizedBox.square(dimension: 32)),
+      ),
+    );
+    Widget tree(FocusNode? node, {bool disabled = false}) =>
+        root(Div(focusNode: node, disabled: disabled, child: branch));
+    await t.pumpWidget(tree(null));
+    final state = t.state(find.byKey(key));
+    inner.requestFocus();
+    await t.pump();
+    for (final node in [outer, null, outer]) {
+      await t.pumpWidget(tree(node));
+      await t.pump();
+      expect(t.state(find.byKey(key)), same(state));
+      expect(inner.hasPrimaryFocus, isTrue);
+      expect(inner.ancestors.contains(outer), node != null);
+    }
+    await t.pumpWidget(tree(outer, disabled: true));
+    await t.pump();
+    expect(inner.canRequestFocus, isFalse);
+    await t.pumpWidget(tree(outer));
+    await t.pump();
+    expect(inner.canRequestFocus, isTrue);
+  });
+
   testWidgets('中间原生 FocusScope 是实际遍历边界，父 Div 仍然拥有子树焦点', (t) async {
     final a = makeNode('A'), b = makeNode('B');
     final scope = FocusScopeNode();

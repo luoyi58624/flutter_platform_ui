@@ -3,9 +3,9 @@
 **读引擎，从 [index.dart](index.dart) 的第一条导出进入 [StyleEngin.evaluate](engin/engin.dart)。** 如果只想知道一份 `Style` 最终算出了什么，读到 `ResolvedStyle` 就够了，不必跟进 Div。
 
 - **`engin/`：计算目标样式。** 简单宽高和底色看下方第 3 步。需要合并的声明走 [StyleSpec._read](engin/spec.dart) 读取声明 → [write](engin/field_spec.dart) 写入命中字段 → [ResolvedStyleBuilder.build](engin/builder.dart) 生成结果。[字段掩码](engin/bit_mask.dart)和[继承变量快照](engin/inherited_vars.dart)也在这里。可直接看[独立使用示例](engin/README.md)。
-- **`internal/`：按需使用的动画算法与订阅。** [CascadeTick](internal/cascade/tick.dart) 根据目标与当前帧决定哪些字段过渡，[状态源](internal/state/state.dart)和[依赖作用域](internal/dependency_scope.dart)管理读者。引擎不依赖这一层。
+- **`internal/`：按需使用的动画算法与订阅。** [CascadeTick](internal/cascade/tick.dart) 根据目标与当前帧决定哪些字段过渡，[状态源](internal/state/state.dart)和[离树退订](internal/state/build_lifetime.dart)管理读者。引擎不依赖这一层。
 - **组合路径在 [element/](../element/README.md)**。这里的代码不会自己监听手势、走渲染树或为每个盒子启动计时器。
-- **根目录：公开入口和环境。** [StyleContext](context.dart) 供 `Div.of(context)` 读取视图状态；[明暗主题](theme_mode.dart)和[断点](breakpoint.dart)提供环境输入。哪些名字对外可用，由 [index.dart](index.dart) 的 `show` 列表决定。
+- **根目录：公开入口和环境。** [StyleContext](context.dart) 由 [Div 入口](../index.dart) 导出，供 `context.div` 读取视图状态；[样式入口](index.dart) 导出独立引擎、[明暗主题](theme_mode.dart)和[断点](breakpoint.dart)。
 
 ## 从一行声明开始下断点
 
@@ -16,7 +16,7 @@ const bar = Div(style: .new(width: 48, height: 8, bgColor: .new(0xff0066cc)));
 1. [`DivElement.createBox`](../element/style.dart)（包内扩展）已经有上下文，还没有 RenderBox。在 `_evaluate` 看输入：本层声明、状态位、父级当前帧。
 2. [`StyleEngin.evaluate`](engin/engin.dart) 判定是否能复用默认结果。这里没有交互、环境或动画，不创建常驻引擎。独立求值也会到这里。
 3. 第一次看 [`StyleSpec._readDefaults`](engin/spec.dart)：在默认继承下只写宽高和底色，直接创建不可变盒，不建稀疏表或可变缓冲。换成 `onSelected: .new(width: 'auto')`，再看 [`field.write`](engin/field_spec.dart) 怎样覆盖基础宽度。
-4. [`RenderDiv.resolved` → `performLayout`](../render/div.dart)：首帧直接传给构造器。`_layoutSimpleLeaf` 在约束允许时得到 48 × 8。若父级只允许 40，真实宽度变为 40，样式目标仍是 48。
+4. [`RenderDiv.resolved` → `performLayout`](../render/render.dart)：首帧直接传给构造器。`_layoutSimpleLeaf` 在约束允许时得到 48 × 8。若父级只允许 40，真实宽度变为 40，样式目标仍是 48。
 
 再只换背景色，看 [`_commit`](../element/style.dart) → [`FieldSpecs.diff`](engin/field_spec.dart) → [`commitFrame`](../render/frame.dart)。背景色只触发重绘；宽度变化才要求布局。手工 `applyStyle` 直接从快照差异进入同一条渲染路径，不做前 3 步。
 
@@ -71,7 +71,7 @@ const bar = Div(style: .new(width: 48, height: 8, bgColor: .new(0xff0066cc)));
 
 ## 谁订阅，什么时候重建？
 
-[Div.of(context)](context.dart) 按实际读取的内容订阅。[StyleDependencyScope](internal/dependency_scope.dart) 定位宿主，在读者离树或移动时清除订阅。
+[Div.of(context)](../div.dart) 定位一次最近的 Div，返回的 [StyleContext](context.dart) 按实际读取的内容订阅。[DivElement](../element/inheritance.dart) 直接维护父子关系。普通读者首次订阅时才向共享的 [BuildLifetime](internal/state/build_lifetime.dart) 登记离树回调。这个节点不提供宿主，也不传递样式。
 
 | 读取 | 订阅行为 |
 | --- | --- |
@@ -81,7 +81,7 @@ const bar = Div(style: .new(width: 48, height: 8, bgColor: .new(0xff0066cc)));
 | `textStyle` | `effectiveTextStyle` 把继承文字与本层装饰线、背景色和 `textOptions` 合并。段落对齐独立处理。 |
 | `selectionStyle` | 沿逻辑祖先分别找前景和背景，订阅查找时访问的宿主。 |
 
-[BuildDependencyPhase](internal/state/build_dependency_phase.dart) 记录更新来源。`persistentCallbacks` 期间只允许立即标记该来源在 Element 树中的后代，其他读者（包括跨 Overlay 的读者）延后到帧末通知。
+[BuildDependencyPhase](internal/state/build_dependency_phase.dart) 记录更新来源。`persistentCallbacks` 期间只允许立即标记该来源在 Element 树中的后代，不能立即标记的读者延后到帧末通知。
 
 ## 要加字段或排查问题，先看哪些测试？
 

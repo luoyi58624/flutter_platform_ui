@@ -1,4 +1,4 @@
-part of 'div.dart';
+part of 'render.dart';
 
 /// 命中与抬手复核共用裁剪边界。交互决策由组合方提供，不在这里读事件声明。
 @internal

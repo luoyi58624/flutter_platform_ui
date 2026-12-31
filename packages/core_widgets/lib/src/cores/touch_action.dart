@@ -11,7 +11,7 @@ import 'div/event/index.dart';
 import 'div/index.dart' show Div;
 import 'div/element/element.dart' show DivElement, DivInput;
 import 'scroll/position.dart';
-import 'div/render/div.dart';
+import 'div/render/render.dart';
 
 /// 让同一组操作支持按住滑选，松手时执行当前项。
 /// ```dart

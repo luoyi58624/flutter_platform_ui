@@ -10,8 +10,6 @@ extension DivElementBinding on DivElement {
     if (!plain) _stateBits = StyleVariants.readEnvironmentStates(this, style);
     if (widget.disabled) _set(.disabled, true);
     if (widget.selected) _set(.selected, true);
-    final parent = StyleDependencyScope.maybeHostOf(this, inherit: true);
-    if (parent != null) _linkParent(parent);
     final target = _evaluate();
     final frame = !plain && (style.starting != null || StyleVariants.mayDeclareAnimationsOf(style))
         ? _ensureTimeline(target).initial()
@@ -36,7 +34,6 @@ extension DivElementBinding on DivElement {
         renderObject.syncDecorationPixelRatio(MediaQuery.maybeDevicePixelRatioOf(this));
       }
       updateInputs(
-        styleParent: StyleDependencyScope.maybeHostOf(this, inherit: true),
         style: style,
         event: widget.event,
         semantics: widget.semantics,
@@ -50,7 +47,6 @@ extension DivElementBinding on DivElement {
 
   /// 一批配置只提交一次。先校验声明，再由旧回调结清输入；重入的新配置优先。
   void updateInputs({
-    required DivElement? styleParent,
     required Style? style,
     required Event? event,
     required Semantics? semantics,
@@ -71,7 +67,7 @@ extension DivElementBinding on DivElement {
       _statesChanged(old);
       _changeDisabled(disabled);
       if (_disposed || revision != _revision) return;
-      if (_linkParent(styleParent) || _remount) _requestInput();
+      if (_remount) _requestInput();
       _replaceStyle(style, interest);
       if (_disposed || revision != _revision) return;
       renderObject.commitSemantics(semantics);

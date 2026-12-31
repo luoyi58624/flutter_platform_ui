@@ -25,9 +25,7 @@ class TextPainter extends flutter.TextPainter {
     super.textWidthBasis,
     super.textHeightBehavior,
     super.hyphens,
-  }) {
-    if (text != null) setText(text);
-  }
+  }) : super(text: _withFontWeight(text));
 
   /// 根据段落默认样式返回字重轴，每次设置文本调用一次。
   ///
@@ -52,14 +50,18 @@ class TextPainter extends flutter.TextPainter {
   ///
   /// 策略变化后，可重新提交原始文本。
   /// 已解析的文本可以直接赋给 [flutter.TextPainter.text]。
-  void setText(InlineSpan? span) {
-    final style = span?.style ?? const TextStyle();
-    final weight = span == null ? null : fontWeightResolver?.call(style);
-    text = weight == null
+  void setText(InlineSpan? span) => text = _withFontWeight(span);
+
+  /// 首次构造和后续换字共用同一套字重规则。初始文本直接交给父类，不作废空段落。
+  static InlineSpan? _withFontWeight(InlineSpan? span) {
+    if (span == null) return null;
+    final style = span.style ?? const TextStyle();
+    final weight = fontWeightResolver?.call(style);
+    return weight == null
         ? span
         : TextSpan(
-            style: style.copyWith(fontVariations: [FontVariation.weight(weight)]),
-            children: [span!],
+            style: style.copyWith(fontVariations: [.weight(weight)]),
+            children: [span],
           );
   }
 
@@ -83,6 +85,7 @@ class TextPainter extends flutter.TextPainter {
 
   @override
   void markNeedsLayout() {
+    assert(++BenchmarkProbe.textPainterInvalidationCount > 0);
     _hasLayout = false;
     _discardOverlay();
     // 字体表变化时配置值可能不变，测量副本也必须丢弃旧字形的排版缓存。
@@ -182,7 +185,7 @@ class TextPainter extends flutter.TextPainter {
   /// 常驻的测量副本，供 dry layout、固有尺寸等探测排版复用，不影响本排版器的排版结果。
   ///
   /// 首次读取时创建，随本排版器释放；需要与本排版器不同的配置时可以直接改写。
-  TextPainter get measurer => _measurer ??= TextPainter();
+  TextPainter get measurer => _measurer ??= .new();
 
   /// 把文本与段落参数复制到 [measurer] 并返回它；占位尺寸与排版约束由调用方设置。
   ///

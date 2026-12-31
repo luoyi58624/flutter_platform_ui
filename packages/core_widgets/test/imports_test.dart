@@ -199,20 +199,23 @@ void main() {
     return visited;
   }
 
-  test('样式索引直接列出引擎与公开配置，不转导内部实现', () {
+  test('Div 直接导出读取入口，样式索引只列出引擎与公开配置', () {
+    final exports = RegExp(r"^export '([^']+)'\s+show\s+([\w\s,]+);", multiLine: true);
+    final div = sources[coreLib.resolve('src/cores/div/index.dart')]!;
+    final entry = exports.allMatches(div).singleWhere((match) => match[1] == 'div.dart');
+    expect(entry[2]!.split(',').map((name) => name.trim()), unorderedEquals(['Div', 'DivContextExt', 'StyleContext']));
     final index = sources[coreLib.resolve('src/cores/div/style/index.dart')]!;
-    final exports = RegExp(r"^export '([^']+)'\s+show\s+([\w\s,]+);", multiLine: true).allMatches(index);
     final names = <String>[];
-    for (final entry in exports) {
+    final entries = exports.allMatches(index);
+    for (final entry in entries) {
       expect(entry[1], isNot(startsWith('internal/')));
       names.addAll(entry[2]!.split(',').map((name) => name.trim()));
     }
-    expect(exports.length, RegExp(r'^export\s', multiLine: true).allMatches(index).length);
+    expect(entries.length, RegExp(r'^export\s', multiLine: true).allMatches(index).length);
     expect(
       names,
       unorderedEquals(const [
         'StyleEngin',
-        'StyleContext',
         'ThemeModeProvider',
         'ThemeModeData',
         'BreakpointProvider',
@@ -245,7 +248,7 @@ void main() {
   });
 
   test('RenderDiv 的完整依赖图不经文本、选区或聚合入口绕回声明与交互', () {
-    final paths = reachable('src/cores/div/render/div.dart')
+    final paths = reachable('src/cores/div/render/render.dart')
         .map((uri) => uri.path.substring(coreLib.path.length))
         .toSet();
     expect(paths, containsAll(['src/cores/div/text/engine.dart', 'src/styles/style/resolved.dart']));

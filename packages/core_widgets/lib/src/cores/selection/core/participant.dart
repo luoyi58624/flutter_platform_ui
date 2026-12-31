@@ -6,7 +6,7 @@ import 'package:flutter/services.dart' show CharacterBoundary;
 import 'package:flutter/scheduler.dart' show SchedulerBinding;
 
 import '../../../styles/style/style.dart' show UserSelect;
-import '../../div/render/div.dart';
+import '../../div/render/render.dart';
 import 'boundary.dart';
 
 /// 文档参与者的内容种类，供内部命中与诊断使用。
@@ -122,7 +122,7 @@ bool selectionGestureCanStartFrom(RenderObject source, {required RenderObject bo
 /// 选区内容适配：长度 / offset / 词边界 / 拷贝 / 几何 / 绘制。
 ///
 /// [SelectionParticipant] 只引用本对象，不必在每个 Render 子类上重写一排方法。
-/// 文本走实现本接口的引擎（如 TextEngine）；图片走 [AtomicSelectionContent]。
+/// 文本由按需创建的选区适配器实现，图片走 [AtomicSelectionContent]。
 abstract class SelectionContent {
   /// 内容类型。
   SelectionContentKind get selectionContentKind => SelectionContentKind.text;

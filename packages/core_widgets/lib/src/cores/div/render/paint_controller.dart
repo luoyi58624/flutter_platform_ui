@@ -1,4 +1,4 @@
-part of 'div.dart';
+part of 'render.dart';
 
 /// 按样式编排盒装饰绘制，并管理图片订阅和合成图层的生命周期。
 class _PaintController {

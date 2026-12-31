@@ -117,8 +117,8 @@ void main() {
                 Builder(
                   builder: (context) {
                     contextBuilds++;
-                    expect(identical(Div.of(context), context), isTrue);
-                    expect(identical(Div.maybeOf(context), context), isTrue);
+                    expect(context.div.element, same(key.currentContext));
+                    expect(Div.maybeOf(context)?.element, same(key.currentContext));
                     return TestBox();
                   },
                 ),
@@ -539,7 +539,7 @@ void main() {
       });
     }
 
-    testWidgets('captureAll 保留跨 Overlay 的逻辑变量祖先及其后续变化', (tester) async {
+    testWidgets('captureAll 不把打开位置的 Div 变量带入独立 Overlay', (tester) async {
       final key = GlobalKey();
       late BuildContext sourceContext;
       final content = ValueNotifier<Widget?>(
@@ -575,16 +575,16 @@ void main() {
       final entry = OverlayEntry(builder: (_) => captured);
       Overlay.of(sourceContext).insert(entry);
       await tester.pump();
-      expect(primary, Color(0xFFF44336));
+      expect(primary, isNull);
 
-      // 清掉物理子树后只剩 Overlay 的逻辑后代，仍应收到变量更新。
+      // 打开位置不再是弹层的样式祖先，移除内容后不会留下继承边。
       content.value = null;
       await tester.pump();
       final source = tester.renderObject<RenderDiv>(find.byKey(key));
       expect(source.firstChild, isNull);
       DivElement.from(source)!.replaceStyleForTest(.new(vars: {'primary': Color(0xFF2196F3)}));
       await tester.pump();
-      expect(primary, Color(0xFF2196F3));
+      expect(primary, isNull);
       entry.remove();
       await tester.pump();
       entry.dispose();

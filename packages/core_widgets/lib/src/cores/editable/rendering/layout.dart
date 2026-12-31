@@ -5,7 +5,7 @@ import 'package:flutter/rendering.dart';
 import '../../../../flutter_widgets.dart';
 import '../../../styles/style/style.dart' show Style;
 import '../../div/index.dart' show Div;
-import '../../div/render/div.dart' show RenderDiv, RenderDivBinding;
+import '../../div/render/render.dart' show RenderDiv, RenderDivBinding;
 import '../../scroll/viewport.dart' show ScrollViewport;
 import '../../selection/core/core.dart' show SelectionParticipant, SelectionParticipantHost;
 import '../../selection/core/selection_path.dart' show roundedSelectionPath;

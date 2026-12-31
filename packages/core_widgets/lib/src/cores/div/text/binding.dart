@@ -25,12 +25,12 @@ class _TextEnvironmentElement extends Element {
     final spans = _configuration.engine.widgetSpans;
     if (_children.isEmpty && spans.isEmpty) return;
     _children = updateChildren(_children, [
-      for (final span in spans) _scope(span.child),
+      for (final span in spans) _inlineChild(span.child),
     ], forgottenChildren: _forgottenChildren);
     _forgottenChildren?.clear();
   }
 
-  Widget _scope(Widget child) {
+  Widget _inlineChild(Widget child) {
     assert(() {
       if (child is! ParentDataWidget) return true;
       throw FlutterError(
@@ -38,11 +38,12 @@ class _TextEnvironmentElement extends Element {
         'Positioned 应直接放在配套的 Stack 中，Expanded、Flexible、Spacer 应直接放在 Flex 中。',
       );
     }());
-    return StyleDependencyScope(
-      key: child.key == null ? null : ValueKey(child.key),
-      host: _configuration.host,
-      child: _configuration.host._wrapFocusChild(child),
-    );
+    final wrapped = _configuration.host._wrapFocusChild(child);
+    final key = child.key == null ? null : ValueKey(child.key);
+    if (child is! Div && getElementForInheritedWidgetOfExactType<BuildLifetime>() == null) {
+      return BuildLifetime(key: key, child: wrapped);
+    }
+    return identical(wrapped, child) || key == null ? wrapped : KeyedSubtree(key: key, child: wrapped);
   }
 
   @override

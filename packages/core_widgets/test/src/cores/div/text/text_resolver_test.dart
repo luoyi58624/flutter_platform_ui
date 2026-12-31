@@ -1,4 +1,4 @@
-import 'package:core_widgets/src/cores/div/render/div.dart' show RenderDivBinding, RenderDivTestAccess;
+import 'package:core_widgets/src/cores/div/render/render.dart' show RenderDivBinding, RenderDivTestAccess;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/src/foundation/benchmark_probe.dart';
@@ -116,7 +116,10 @@ void main() {
     final host = tester.renderObject<RenderDiv>(find.byKey(key));
     final result = resolver['A'];
     final before = host.debugLayoutCount;
-    expect(subject.selectionTextLength, 11);
+    final content = subject.selectionContent;
+    expect(subject.selectionParticipant, isNull, reason: '显式查询选区不代表加入文档');
+    expect(content.selectionTextLength, 11);
+    expect(content.captureSelectionSource()!.textForRange(const .new(start: 0, end: 1)), 'A');
     expect(subject.hitTestContent(BoxHitTestResult(), const Offset(4, 4)), isTrue);
     BenchmarkProbe.reset();
     result.value = 'B';
@@ -133,8 +136,9 @@ void main() {
     await tester.pump();
     expect(staleHit, isFalse);
     expect(display(tester), '你好世界');
-    expect(subject.selectionTextLength, 4);
-    expect(subject.selectionTextForRange(const TextRange(start: 0, end: 4)), '你好世界');
+    expect(subject.selectionContent, same(content));
+    expect(content.selectionTextLength, 4);
+    expect(content.selectionTextForRange(const .new(start: 0, end: 4)), '你好世界');
     expect(subject.hitTestContent(BoxHitTestResult(), const Offset(4, 4)), isTrue);
     expect(host.debugLayoutCount, before + 1);
     expect(BenchmarkProbe.textPainterConfigureCount, 0);
@@ -148,7 +152,7 @@ void main() {
     expect(result.count, 1);
     result.value = '';
     await tester.pump();
-    expect(subject.selectionTextLength, 0);
+    expect(content.selectionTextLength, 0);
     expect(subject.hitTestContent(BoxHitTestResult(), const Offset(4, 4)), isFalse);
     result.value = 'a\nb';
     await tester.pump();
