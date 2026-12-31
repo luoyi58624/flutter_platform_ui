@@ -77,7 +77,7 @@ void main() {
     testWidgets('removing focus-only entry releases idle dispatcher', (tester) async {
       final node = FocusNode();
       addTearDown(node.dispose);
-      await pumpEventDiv(tester, Div(style: const Style(width: 100, height: 100), focusNode: node));
+      await pumpEventDiv(tester, Div(style: const .new(width: 100, height: 100), focusNode: node));
       var box = tester.renderObject<RenderBox>(find.byType(Div));
       expect(EventEngin.of(box), isNull);
 
@@ -85,9 +85,15 @@ void main() {
       await tester.pump();
 
       box = tester.renderObject<RenderBox>(find.byType(Div));
-      expect(EventEngin.of(box), isNotNull);
+      final input = EventEngin.of(box);
+      expect(input, isNotNull);
+      expect(input!.event, isNull);
 
-      await pumpEventDiv(tester, const Div(style: Style(width: 100, height: 100)));
+      await pumpEventDiv(tester, Div(style: const .new(width: 120, height: 100), focusNode: node));
+      expect(tester.renderObject<RenderBox>(find.byType(Div)), same(box));
+      expect(EventEngin.of(box), same(input), reason: '没有业务事件的重建不应提前释放焦点输入');
+
+      await pumpEventDiv(tester, const Div(style: .new(width: 100, height: 100)));
 
       box = tester.renderObject<RenderBox>(find.byType(Div));
       expect(EventEngin.of(box), isNull);

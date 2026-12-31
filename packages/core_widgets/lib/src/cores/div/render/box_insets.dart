@@ -118,7 +118,8 @@ class _BoxLayout {
     final explicit = preferred?.clamp(minimum, maximum);
     // 显式尺寸先受自身 min/max 约束，所得内容盒仍只作为子内容的宽松上限。
     final childMax = (explicit ?? max ?? parentMax).clamp(0.0, parentMax);
-    final childMin = min != null ? min.clamp(0.0, childMax) : (max != null || explicit != null ? 0.0 : parentMin);
+    // 仅声明上下限不是指定尺寸。父级给出的更大下限仍要传给内容，否则整行的绘制和命中会比盒子窄。
+    final childMin = explicit == null ? minimum : min?.clamp(0.0, childMax) ?? 0.0;
     final innerMax = (childMax - padding).clamp(0.0, double.infinity);
     final reference = explicit ?? (parentTight && parentMax.isFinite ? parentMax : null);
     return (

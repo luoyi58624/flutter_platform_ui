@@ -1,6 +1,7 @@
 import 'package:core_widgets/cores.dart' show Div, RenderDiv, StyleEngin;
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/src/cores/div/style/cascade/tick.dart';
+import 'package:core_widgets/src/cores/div/render/div.dart' show RenderDivTestAccess;
+import 'package:core_widgets/src/cores/div/style/internal/cascade/tick.dart';
 import 'package:core_widgets/src/styles/style/style.dart' show DivState;
 import 'package:core_widgets/style.dart';
 import 'package:flutter/painting.dart' as flutter show TextPainter;
@@ -8,30 +9,25 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('局部渲染和文本配置独立合并、复制与清空', () {
-    final options = StyleOptions(
-      pixelSnap: true,
-      physicalPixels: true,
-      repaintBoundary: true,
-      isAntiAlias: true,
-      filterQuality: .medium,
-      transformHitTests: true,
-      ignoreSemantics: false,
-    );
-    final text = TextOptions(locale: Locale('zh'));
-    final style = Style(options: options, textOptions: text);
+    const options = StyleOptions(pixelSnap: true, snapDecoration: true, physicalPixels: true, isAntiAlias: true);
+    const text = TextOptions(locale: .new('zh'));
+    const style = Style(options: options, textOptions: text);
     final merged = style.merge(
-      Style(
-        options: StyleOptions(pixelSnap: false),
-        textOptions: TextOptions(textScaler: TextScaler.noScaling),
+      const .new(
+        options: .new(pixelSnap: false, isAntiAlias: false),
+        textOptions: .new(textScaler: .noScaling),
       ),
     );
-    expect(merged.options, options.copyWith(pixelSnap: false));
+    expect(merged.options, options.copyWith(pixelSnap: false, isAntiAlias: false));
     expect(merged.options!.physicalPixels, isTrue);
-    expect(options.merge(StyleOptions(physicalPixels: false)), options.copyWith(physicalPixels: false));
+    expect(merged.options!.snapDecoration, isTrue);
+    expect(merged.options!.isAntiAlias, isFalse);
+    expect(merged.options!.copyWith(isAntiAlias: null).isAntiAlias, isNull);
+    expect(options.merge(const .new(snapDecoration: false)), options.copyWith(snapDecoration: false));
+    expect(options.copyWith(snapDecoration: null), isNot(options));
+    expect(options.merge(const .new(physicalPixels: false)), options.copyWith(physicalPixels: false));
     expect(options.copyWith(physicalPixels: null), isNot(options));
     expect(merged.textOptions, text.copyWith(textScaler: TextScaler.noScaling));
-    expect(merged.options!.filterQuality, FilterQuality.medium);
-    expect(merged.options!.copyWith(filterQuality: null).filterQuality, isNull);
     expect(merged.copyWith(options: null).options, isNull);
     expect(merged.copyWith(options: null).textOptions, merged.textOptions);
   });

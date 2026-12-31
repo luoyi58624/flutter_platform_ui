@@ -49,6 +49,7 @@ class Menu extends StatefulWidget {
     this.desktop,
     this.itemStyleBuilder,
     this.itemBuilder,
+    this.itemTitleBuilder,
     this.backIcon,
     this.touchSelection = true,
     this.accessKey,
@@ -66,6 +67,7 @@ class Menu extends StatefulWidget {
     EdgeInsets viewportPadding = EdgeInsets.zero,
     MenuItemStyleBuilder? itemStyleBuilder,
     MenuItemBuilder? itemBuilder,
+    Object? Function(MenuItem)? itemTitleBuilder,
     Object? backIcon,
     bool? desktop,
     bool touchSelection = true,
@@ -78,6 +80,7 @@ class Menu extends StatefulWidget {
     onClose: Popup.of(context).close,
     itemStyleBuilder: itemStyleBuilder,
     itemBuilder: itemBuilder,
+    itemTitleBuilder: itemTitleBuilder,
     backIcon: backIcon,
     desktop: desktop,
     touchSelection: touchSelection,
@@ -95,6 +98,7 @@ class Menu extends StatefulWidget {
       desktop = parent.widget.desktop,
       itemStyleBuilder = parent.widget.itemStyleBuilder,
       itemBuilder = parent.widget.itemBuilder,
+      itemTitleBuilder = parent.widget.itemTitleBuilder,
       backIcon = parent.widget.backIcon,
       touchSelection = parent.widget.touchSelection,
       accessKey = parent.widget.accessKey,
@@ -138,6 +142,10 @@ class Menu extends StatefulWidget {
 
   /// 在事件和语义完成后装饰普通行。
   final MenuItemBuilder? itemBuilder;
+
+  /// 命令标题的显示内容，返回 null 时沿用 [MenuItem.title]。只在可见面板内解析。
+  /// 可在文字里标注助记字符，不替换菜单数据、测量规则或键盘匹配时的原始标题。
+  final Object? Function(MenuItem)? itemTitleBuilder;
 
   /// 触屏返回首行的前缀。均为空则保留父行原有图标。
   /// 替换可见图标时仍保留原槽位的元素与状态，不复制父行内容。
@@ -255,11 +263,12 @@ class _MenuState extends State<Menu> {
 
   /// 两端都从真实行取得锚点。展开成功后，触屏交互可将原行交给子面板。
   void _show(int index, {FocusReason? enter, void Function(_Branch, Animation<double>)? onOpen}) {
-    final render = _interaction._anchor(index);
-    if (render == null || Popup.maybeOf(context)?.isOpen == false) return;
+    final item = _interaction._anchor(index);
+    if (item == null || Popup.maybeOf(context)?.isOpen == false) return;
     if (_open?.index != index) {
       // 语义点击时该行可能还没有焦点，不能从当前主焦点反推锚点。
-      final anchor = render.eventFocusNode!;
+      final render = item.renderObject;
+      final anchor = item.focusNode!;
       // 使用面板内坐标，保留列表滚动距离，不把外层的进场缩放重复计入锚点。
       final panel = anchor.nearestScope!.context!.findRenderObject()!;
       final rect = render.localToGlobal(Offset.zero, ancestor: panel) & render.size;

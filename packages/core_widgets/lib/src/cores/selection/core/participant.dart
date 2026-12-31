@@ -1,4 +1,16 @@
-part of 'core.dart';
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart' show immutable, internal;
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart' show CharacterBoundary;
+import 'package:flutter/scheduler.dart' show SchedulerBinding;
+
+import '../../../styles/style/style.dart' show UserSelect;
+import '../../div/render/div.dart';
+import 'boundary.dart';
+
+/// 文档参与者的内容种类，供内部命中与诊断使用。
+enum SelectionContentKind { text, image }
 
 /// 为 selection 树下降提供与 paint/hitTest 一致的子节点访问序。
 @internal
@@ -364,7 +376,7 @@ abstract class SelectionParticipant {
   bool _detachPending = false;
   bool _orderStale = true;
   bool _disposed = false;
-  List<({RenderDiv source, CascadeBridgeChanges changes, VoidCallback listener})>? _divStyleSources;
+  Set<RenderDiv>? _geometrySources;
 
   /// 所属文档负责分发样式和交互。
   SelectionParticipantRegistrar? get registrar => _registrar;
@@ -418,56 +430,36 @@ abstract class SelectionParticipant {
   void dispose() {
     if (_disposed) return;
     _disposed = true;
-    _unbindDivStyleSources();
+    _unbindGeometry();
     _drop();
   }
 
-  void _unbindDivStyleSources() {
-    for (final binding in _divStyleSources ?? const []) {
-      binding.changes.removeListener(binding.listener);
+  void _unbindGeometry() {
+    final sources = _geometrySources;
+    if (sources == null) return;
+    for (final box in sources) {
+      box.removeGeometryListener(_geometryChanged);
     }
-    _divStyleSources = null;
+    _geometrySources = null;
   }
 
-  // 由真实参与者订阅祖先，纯容器只发布通用变化，不保存或遍历选区状态。
-  void _syncDivStyleSources(bool bound) {
-    if (!bound) {
-      _unbindDivStyleSources();
-      return;
-    }
+  void _geometryChanged() {
+    if (!_disposed && box.attached) notifySelectionGeometryChanged();
+  }
+
+  /// 变换和裁剪只属于实际渲染祖先。选区颜色由逻辑样式父链处理，不混用两棵树。
+  void _syncGeometry(bool bound) {
+    if (!bound) return _unbindGeometry();
     final sources = <RenderDiv>{};
     for (RenderObject? node = box; node != null; node = node.parent) {
       if (node is RenderDiv) sources.add(node);
     }
-    if (box is RenderDiv) {
-      for (RenderDiv? node = box as RenderDiv; node != null; node = node.internalStyleParent) {
-        sources.add(node);
-      }
-    }
-    final current = _divStyleSources;
-    if (current != null &&
-        current.length == sources.length &&
-        current.every((binding) => sources.contains(binding.source))) {
-      return;
-    }
-    _unbindDivStyleSources();
-    final bindings = _divStyleSources = [];
+    final current = _geometrySources;
+    if (current != null && current.length == sources.length && current.containsAll(sources)) return;
+    _unbindGeometry();
+    _geometrySources = sources;
     for (final source in sources) {
-      final changes = source.ensureCascadeBridgeChanges();
-      var geometryRevision = changes.geometryRevision;
-      void listener() {
-        if (_disposed || !box.attached) return;
-        if (geometryRevision != changes.geometryRevision) {
-          geometryRevision = changes.geometryRevision;
-          notifySelectionGeometryChanged();
-        } else {
-          reattachSelectionRoot();
-          box.markNeedsPaint();
-        }
-      }
-
-      changes.addListener(listener);
-      bindings.add((source: source, changes: changes, listener: listener));
+      source.addGeometryListener(_geometryChanged);
     }
   }
 
@@ -552,7 +544,7 @@ abstract class SelectionParticipant {
     if (_disposed || !box.attached) return;
     _detachPending = false;
     final (:root, :eligible) = _resolveRoot();
-    _syncDivStyleSources(root != null);
+    _syncGeometry(root != null);
     final next = eligible ? root : null;
     final previous = _registrar;
     if (!identical(previous, next)) {
@@ -565,7 +557,7 @@ abstract class SelectionParticipant {
 
   /// 卸载时撤下登记；整个文档同帧重挂（例如预测返回）时保留，帧尾仍未挂回再撤下。
   void detachFromSelectionRoot() {
-    _unbindDivStyleSources();
+    _unbindGeometry();
     final registrar = _registrar;
     if (registrar == null) return;
     _orderStale = true;
@@ -663,7 +655,7 @@ final class BoundSelectionParticipant({
   double get selectionFallbackWidth => fallbackWidthOf?.call() ?? size.width;
 }
 
-/// 从 [Style.onSelection] 提取的选区颜色。
+/// 渲染选区需要的两种颜色。
 ///
 /// 只读取背景色和文字色，忽略布局等其他字段。
 class const OnSelectionPaint({final Color? bgColor, final Color? color}) {
@@ -673,63 +665,3 @@ class const OnSelectionPaint({final Color? bgColor, final Color? color}) {
   /// 两槽均未声明。
   bool get isEmpty => bgColor == null && color == null;
 }
-
-/// 按级联优先级合并已激活变体的 onSelection，范围变化只触发绘制。
-OnSelectionPaint extractOnSelectionPaint(Style? style, {int stateBits = 0}) {
-  final paint = StyleVariants.selectionOf(style, stateBits);
-  return paint == null ? .empty : .new(bgColor: paint.bgColor, color: paint.color);
-}
-
-/// [extractOnSelectionPaint] 的宿主侧 memo：输入 identity / 值不变时零重算。
-///
-/// 样式对象或状态位变化才重新提取；拖选重绘复用缓存。
-final class OnSelectionPaintMemo {
-  Style? _style;
-  int _stateBits = 0;
-  OnSelectionPaint? _result;
-
-  /// 此前读到的颜色，首次读取前为空。
-  OnSelectionPaint? get cached => _result;
-
-  /// 取（必要时重算并缓存）提取结果。
-  OnSelectionPaint resolve(Style? style, {int stateBits = 0}) {
-    final cached = _result;
-    if (cached != null && identical(style, _style) && stateBits == _stateBits) {
-      return cached;
-    }
-    final result = extractOnSelectionPaint(style, stateBits: stateBits);
-    _style = style;
-    _stateBits = stateBits;
-    _result = result;
-    return result;
-  }
-}
-
-enum SelectionHandleSide { start, end }
-
-enum SelectionDragKind { longPress, caret, handle }
-
-/// 交互与几何用值快照。换边只改变会话里的物理句柄映射。
-typedef SelectionDragInfo = ({SelectionDragKind kind, SelectionHandleSide? side, Offset globalPosition});
-typedef SelectionHandleEndpoint = ({
-  SelectionHandleSide side,
-  Offset globalPosition,
-  double lineHeight,
-  bool visible,
-  TextDirection textDirection,
-  Color? handleColor,
-});
-
-extension SelectionHandleGeometry on SelectionHandleEndpoint {
-  Offset get globalBottom => globalPosition.translate(0, lineHeight);
-}
-
-/// 双端离屏时停靠 dockViewport，编辑器可单独指定可见内容的工具条锚点。
-typedef SelectionEndpointsInfo = ({
-  SelectionHandleEndpoint start,
-  SelectionHandleEndpoint end,
-  bool isCollapsed,
-  Rect? dockViewport,
-  Rect? toolbarAnchor,
-  Rect? fieldBounds,
-});

@@ -11,6 +11,48 @@ import '../../../../support/layout.dart';
 void main() {
   const red = Color(0xffff0000);
 
+  test('手写快照用普通 Map，复制保留引用，显式替换不合并，空表清除', () {
+    const parent = ResolvedStyle(vars: {#gap: 8, #size: 16});
+    final copy = parent.copyWith(textAlign: TextAlign.center);
+    expect(copy.vars, same(parent.vars));
+    final changed = copy.copyWith(vars: {#size: 20});
+    expect(changed.vars, {#size: 20});
+    expect(changed.copyWith(vars: const <Object, Object>{}).vars, isEmpty);
+    expect(parent.vars[#size], 16);
+    expect(() => changed.vars[#size] = 12, throwsUnsupportedError);
+    expect(() => parent.copyWith(vars: null), throwsA(isA<TypeError>()));
+  });
+
+  test('变量表按值类型判等，顺序不影响快照哈希，集合值不做递归比较', () {
+    final items = [1];
+    final first = ResolvedStyle(vars: {#gap: 8, #data: items});
+    final reordered = ResolvedStyle(vars: {#data: items, #gap: 8});
+    final changed = ResolvedStyle(vars: {#gap: 8.0, #data: items});
+    expect(first, reordered);
+    expect(first.hashCode, reordered.hashCode);
+    expect(first.inheritedValuesDiffer(reordered), isFalse);
+    expect(first, isNot(changed));
+    expect(first.inheritedValuesDiffer(changed), isTrue);
+    final otherItems = [1];
+    expect(first, isNot(ResolvedStyle(vars: {#gap: 8, #data: otherItems})));
+  });
+
+  test('独立引擎继承手写变量，命中变体按键覆盖，结果只读且可以再次用作声明', () {
+    const parent = ResolvedStyle(vars: {#gap: 8, #size: 16});
+    final result = StyleEngin.resolveWith(
+      const .new(onSelected: .new(vars: {#gap: 12})),
+      brightness: .light,
+      breakpointWidth: 800,
+      parent: parent,
+      selected: true,
+    );
+    expect(result.vars, {#gap: 12, #size: 16});
+    expect(parent.vars[#gap], 8);
+    expect(() => result.vars.clear(), throwsUnsupportedError);
+    final next = StyleEngin.resolveWith(.new(vars: result.vars), brightness: .light, breakpointWidth: 800);
+    expect(next.vars, same(result.vars));
+  });
+
   test('普通列表按内容比较，变量集合沿用自身相等规则', () {
     final items = [1, 2];
     final first = Style(
@@ -146,7 +188,7 @@ void main() {
     final ResolvedBox box = resolved.box;
     final TextStyle text = resolved.textStyle;
     final InheritedBox inheritedBox = resolved.inheritedBox;
-    final InheritedVars vars = resolved.inheritedVars;
+    final Map<Object, Object> vars = resolved.vars;
     final Dimension width = box.width!;
 
     expect(box.bgColor, red);
@@ -154,7 +196,7 @@ void main() {
     expect(width.resolve(200), 100);
     expect(text.color, blue);
     expect(inheritedBox.iconColor, green);
-    expect(vars.map[token], 1);
+    expect(vars[token], 1);
     expect(render.resolvedPadding, const EdgeInsets.all(4));
   });
 }

@@ -43,7 +43,7 @@ extension _EditableSemantics on EditableState {
           previous?.focused != _semanticFocused ||
           previous?.maxValueLength != _buffer.maxLength ||
           previous?.currentValueLength != _buffer.length) {
-        box.semantics = _editorSemantics(value);
+        box.commitSemantics(_editorSemantics(value));
       }
     }
   }

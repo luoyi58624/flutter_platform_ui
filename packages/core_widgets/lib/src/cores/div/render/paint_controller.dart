@@ -4,10 +4,7 @@ part of 'div.dart';
 class _PaintController {
   /// 创建。
   _PaintController(this._host) {
-    assert(() {
-      BenchmarkProbe.paintControllerInstantiateCount++;
-      return true;
-    }());
+    assert(++BenchmarkProbe.paintControllerInstantiateCount > 0);
   }
 
   final RenderDiv _host;
@@ -25,6 +22,10 @@ class _PaintController {
   /// 共享 solid 色画笔：唯一写字段 color 且每次使用前必写；canvas.draw* 调用
   /// 瞬间即完成序列化，不持画笔引用，跨节点共享安全。
   static final Paint _solidColorPaint = Paint();
+  static final Paint _hardColorPaint = Paint()..isAntiAlias = false;
+
+  // 两种画笔分别复用，避免同一帧交错绘制的节点互相污染抗锯齿开关。
+  static Paint _fill(Color color, bool smooth) => (smooth ? _solidColorPaint : _hardColorPaint)..color = color;
 
   /// backdropFilter layer 句柄（filter 非 null 时挂载，filter == null 时清空）。
   ///
@@ -97,16 +98,10 @@ class _PaintController {
 
   ResolvedBox? _paintOpBitsFor;
 
-  /// 测试观察：op 位分类真正重扫字段的次数（identity 缓存命中不计入）。
-  /// 仅 debug（assert 开）模式下有效。
-  int _paintShapeClassifyCount = 0;
-
-  /// 最终解析 box → 绘制 op 位。纯结构函数，宿主的空盒和纯色直通路径也用它
-  /// 判定「该不该为 paint 编排分配控制器」。
+  /// 按实际效果分类，例如空阴影列表和恒等滤镜都不需要图层。
   static int classifyPaintOps(ResolvedBox box) {
+    assert(++BenchmarkProbe.paintClassifyCount > 0);
     var bits = 0;
-    // bg：paint 期已是字面色（var 未定义解析为 null → 无 op，与旧
-    // `bg is Color` 门一致）。
     if (box.bgColor != null) bits |= _opBg;
     if (box.borderRadius != null) bits |= _opRadius;
     if (box.border != null) bits |= _opBorder;
@@ -152,10 +147,6 @@ class _PaintController {
       }
       // 虚线几何缓存随边框形态走：同样只在 box 换代时判定，稳态绘制不付成本。
       _borderDash = _usesDashedUniformBorder(box.border) ? (_borderDash ?? DashPathCache()) : null;
-      assert(() {
-        _paintShapeClassifyCount++;
-        return true;
-      }());
     }
 
     // 有资源的盒子必须先执行上面的清理，再走矩形/无装饰通道。
@@ -165,7 +156,10 @@ class _PaintController {
     }
 
     final boxOffset = offset + _host.boxOrigin;
-    final outerRect = boxOffset & _host._paintBoxSize;
+    // 带裁剪或复合效果时，装饰与内容共用几何，不能单独移动外缘。
+    final outerRect = (bits & ~(_opBg | _opBorder | _opOutline)) == 0
+        ? _host._decorationRect(boxOffset)
+        : boxOffset & _host._paintBoxSize;
     final radius = DivBoxPainter.effectiveBorderRadius(
       box,
       textDirection: _host.committedResolvedStyle.inheritedBox.direction ?? TextDirection.ltr,
@@ -284,6 +278,7 @@ class _PaintController {
   void _emitBoxOps(PaintingContext context, Offset childOffset, int bits, ResolvedBox box, _BoxGeometry geometry) {
     if ((bits & _opBackdrop) != 0) _paintBackdrop(context, box, geometry);
     final scale = (bits & (_opShadow | _opBorder | _opOutline)) == 0 ? 1.0 : _decorationScale;
+    final smooth = _host.committedResolvedStyle.options?.isAntiAlias != false;
     if ((bits & _opShadow) != 0) {
       DivBoxPainter.paintShadows(
         context.canvas,
@@ -295,10 +290,11 @@ class _PaintController {
       );
     }
     if ((bits & _opBg) != 0) {
+      final fill = _fill(box.bgColor!, smooth);
       if ((bits & _opRadius) != 0) {
-        context.canvas.drawRRect(geometry.contentRRect, _solidColorPaint..color = box.bgColor!);
+        context.canvas.drawRRect(geometry.contentRRect, fill);
       } else {
-        context.canvas.drawRect(geometry.outer, _solidColorPaint..color = box.bgColor!);
+        context.canvas.drawRect(geometry.outer, fill);
       }
     }
     if ((bits & _opBgImage) != 0) {
@@ -318,7 +314,9 @@ class _PaintController {
     if ((bits & _opGradient) != 0) {
       context.canvas.drawRRect(
         geometry.contentRRect,
-        Paint()..shader = box.gradient!.createShader(geometry.contentRRect.outerRect),
+        Paint()
+          ..isAntiAlias = smooth
+          ..shader = box.gradient!.createShader(geometry.contentRRect.outerRect),
       );
     }
     // 内阴影在背景之后、子内容之前绘制。
@@ -353,6 +351,7 @@ class _PaintController {
         border: box.border!,
         borderRadius: geometry.radius,
         dashCache: _borderDash,
+        isAntiAlias: smooth,
         scale: scale,
       );
     }
@@ -362,6 +361,7 @@ class _PaintController {
         outerRect: geometry.contentRRect.outerRect,
         outline: box.outline!,
         borderRadius: geometry.radius,
+        isAntiAlias: smooth,
         scale: scale,
       );
     }

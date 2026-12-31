@@ -1,4 +1,5 @@
-import 'package:core_widgets/cores.dart' show RenderDiv;
+import 'package:core_widgets/src/cores/div/render/div.dart' show RenderDivBinding, RenderDivTestAccess;
+import 'package:core_widgets/cores.dart' show DivElement, EventEngin, RenderDiv;
 import 'package:core_widgets/style.dart' show Dimension, ResolvedStyle;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
@@ -19,20 +20,34 @@ class _Slot extends LeafRenderObjectWidget {
   }
 }
 
+/// 把计数放在容器外，能区分当前盒的局部访问和真正向上穿透的查找。
+class _AncestorProbe extends RenderProxyBox {
+  _AncestorProbe(super.child);
+
+  int reads = 0;
+
+  @override
+  RenderObject? get parent {
+    reads++;
+    return super.parent;
+  }
+}
+
 class _Clip extends CustomClipper<Path> {
   final changes = ChangeNotifier();
   double right = 20;
-  int listeners = 0;
+  final _active = <VoidCallback>{};
+  int get listeners => _active.length;
 
   @override
   void addListener(VoidCallback listener) {
-    listeners++;
+    expect(_active.add(listener), isTrue);
     changes.addListener(listener);
   }
 
   @override
   void removeListener(VoidCallback listener) {
-    listeners--;
+    expect(_active.remove(listener), isTrue);
     changes.removeListener(listener);
   }
 
@@ -75,6 +90,91 @@ void main() {
         }
       }
     }
+  });
+
+  testWidgets('无盒距文字叶子的实际尺寸与完整 dry 路径一致，切换内边距后恢复', (tester) async {
+    final box = RenderDiv.resolved(
+      const .new(box: .new(alignment: .bottomRight)),
+      child: 'Ag',
+    );
+    addTearDown(box.dispose);
+    for (final limits in const <BoxConstraints>[
+      .new(),
+      .new(minWidth: 60, minHeight: 34, maxWidth: 90),
+      .tightFor(width: 120),
+      .tightFor(width: 90, height: 48),
+    ]) {
+      final expected = box.getDryLayout(limits);
+      box.layout(limits);
+      expect(box.size, expected);
+      expect(box.boxSize, expected);
+    }
+    const bounds = BoxConstraints(maxWidth: 160);
+    box.applyStyle(const .new(box: .new(padding: .all(8))));
+    box.layout(bounds);
+    expect(box.contentOrigin, const Offset(8, 8));
+    box.applyStyle(.initial);
+    box.layout(bounds);
+    expect(box.size, box.getDryLayout(bounds));
+    expect(box.contentOrigin, Offset.zero);
+  });
+
+  test('100 个独立盒子不重复查找命中祖先，换父后仍保留自己的快照', () {
+    final column = RenderFlex(direction: .vertical);
+    final proxy = _AncestorProbe(column);
+    final owner = PipelineOwner();
+    final rows = List.generate(100, (_) => RenderDiv.resolved(initial));
+    // 先插入再统计 attach，排除 adoptChild 的防环检查；以一个孩子为对照，扣除框架本身的访问。
+    column.add(rows.first);
+    proxy.reads = 0;
+    owner.rootNode = proxy;
+    final firstReads = proxy.reads;
+    expect(firstReads, greaterThan(0));
+    owner.rootNode = null;
+    column.addAll(rows.sublist(1));
+    proxy.reads = 0;
+    owner.rootNode = proxy;
+    expect(proxy.reads, firstReads, reason: '另外 99 个孩子不再穿过代理查找命中祖先');
+    owner.rootNode = null;
+    final outer = RenderDiv.resolved(const .new(textStyle: .new(color: red)))..add(proxy);
+    owner.rootNode = outer;
+    for (final row in rows) {
+      expect(row.committedResolvedStyle, same(initial));
+    }
+    owner.rootNode = null;
+    outer.remove(proxy);
+    proxy.child = null;
+    column.removeAll();
+    for (final row in rows) {
+      row.dispose();
+    }
+    outer.dispose();
+    proxy.dispose();
+    column.dispose();
+    owner.dispose();
+  });
+
+  testWidgets('没有命中祖先的叶子换父后，纯绘制位移仍能刷新父级命中边界', (tester) async {
+    final child = RenderDiv.resolved(initial);
+    await tester.pumpWidget(Center(child: _Slot(child)));
+    expect(child.hasHitBoundsOverflow, isFalse);
+    await tester.pumpWidget(const SizedBox());
+    final parent = RenderDiv.resolved(initial)..add(child);
+    await tester.pumpWidget(Center(child: _Slot(parent)));
+    expect(parent.hitBoundsPre.right, 48);
+    final layouts = parent.debugLayoutCount;
+    child.applyStyle(
+      const .new(
+        box: .new(width: .pixels(48), height: .pixels(8), transform: .translateX(12)),
+      ),
+    );
+    await tester.pump();
+    expect(parent.debugLayoutCount, layouts);
+    expect(parent.hitBoundsPre.right, 60);
+    await tester.pumpWidget(const SizedBox());
+    parent.remove(child);
+    parent.dispose();
+    child.dispose();
   });
 
   testWidgets('复杂盒退回定尺寸后清空旧坐标，重新插入子树使用新的参照', (tester) async {
@@ -351,19 +451,11 @@ void main() {
     clip.changes.dispose();
   });
 
-  test('两种输入模式不能混用；非法载荷不能替换旧内容', () {
-    final composed = RenderDiv();
+  test('手工盒子没有节点或事件；非法载荷不能替换旧内容', () {
     final box = RenderDiv.resolved(initial, child: 'old');
     final child = RenderProxyBox();
-    expect(() => composed.applyStyle(.initial), throwsStateError);
-    expect(() => box.style = null, throwsStateError);
-    expect(() => box.event = null, throwsStateError);
-    expect(() => box.disabled = false, throwsStateError);
-    expect(() => box.setHover(true), throwsStateError);
-    expect(() => box.setTap(true), throwsStateError);
-    expect(() => box.setDark(true), throwsStateError);
-    expect(() => box.setFocus(true), throwsStateError);
-    expect(() => box.setFocusWithin(true), throwsStateError);
+    expect(DivElement.from(box), isNull);
+    expect(EventEngin.of(box), isNull);
     expect(() => box.updateContent(child), throwsFlutterError);
     expect(() => box.updateContent(const SizedBox()), throwsFlutterError);
     expect(() => box.updateContent(const ['a', SizedBox()]), throwsFlutterError);
@@ -379,6 +471,5 @@ void main() {
     box.dispose();
     expect(() => box.add(child), throwsStateError);
     child.dispose();
-    composed.dispose();
   });
 }

@@ -1,33 +1,12 @@
-/// 样式入口。只导出样式、配置及其构建接口，不转导组件或 Flutter 的同名类型。
+/// @docImport 'src/cores/div/style/engin/engin.dart';
 ///
+/// 样式入口。只导出样式、配置及其构建接口，不转导组件或 Flutter 的同名类型。
+/// 引擎 [StyleEngin] 从 `cores.dart` 导入。计算逻辑见 [StyleEngin.evaluate]。
 /// 与 Flutter 的绘制类型一起使用时，可用 `as style` 区分 Border、Transform 等名称。
 library;
 
 // 视图声明与解析结果
-export 'src/styles/style/box_shadow.dart' show BoxShadow;
-export 'src/styles/style/style.dart'
-    show
-        Animation,
-        AnimationDirection,
-        AnimationFillMode,
-        Border,
-        BorderAlign,
-        BorderSide,
-        BorderStyle,
-        Clipper,
-        Filter,
-        LinearGradient,
-        Outline,
-        PointerEvents,
-        Style,
-        StyleOptions,
-        TextOptions,
-        Transform,
-        Transition,
-        TransitionField,
-        UserSelect;
-export 'src/styles/style/dimension.dart' show Dimension, LengthKind;
-export 'src/styles/style/resolved.dart' show ResolvedBox, ResolvedStyle, InheritedBox;
+export 'src/styles/style/index.dart';
 
 // 输入和菜单
 export 'src/styles/caret.dart' show CaretStyle, CaretBlink;

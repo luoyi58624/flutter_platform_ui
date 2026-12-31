@@ -1,3 +1,5 @@
+import 'dart:ui' show Tristate;
+
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/src/cores/div/semantics/render_semantics.dart';
@@ -9,9 +11,6 @@ SemanticsConfiguration _configuration(
   Semantics? semantics, {
   String? label,
   TextDirection direction = TextDirection.ltr,
-  bool includeFocus = false,
-  bool focusable = false,
-  bool focused = false,
 }) {
   final config = SemanticsConfiguration();
   // 模拟宿主先调用内容模块；排除语义时连内容描述也跳过。
@@ -25,14 +24,7 @@ SemanticsConfiguration _configuration(
       ..textDirection = properties?.textDirection ?? direction
       ..isSemanticBoundary = true;
   }
-  DivSemanticsConfiguration.apply(
-    config,
-    semantics: semantics,
-    textDirection: direction,
-    includeFocusSemantics: includeFocus,
-    focusableForSemantics: focusable,
-    focusedForSemantics: focused,
-  );
+  DivSemanticsConfiguration.apply(config, semantics: semantics, textDirection: direction);
   return config;
 }
 
@@ -93,29 +85,54 @@ void main() {
     expect(config.textDirection, TextDirection.rtl);
   });
 
-  test('官方 focusable 声明生效，显式 focused 优先于宿主', () {
-    final properties = SemanticsProperties(
-      // ignore: deprecated_member_use — 验证 SDK 仍公开的兼容输入也被正确转发。
-      focusable: true,
-    );
-    expect(_configuration(Semantics(properties: properties)).isFocused, isFalse);
-    final explicit = _configuration(
-      Semantics(properties: SemanticsProperties(focused: false)),
-      includeFocus: true,
-      focusable: true,
-      focused: true,
-    );
-    expect(explicit.isFocused, isFalse);
-    expect(_configuration(null, includeFocus: true, focusable: true, focused: true).isFocused, isTrue);
-  });
+  for (final container in [false, true]) {
+    testWidgets('组件按实际焦点补齐语义；显式值、排除、禁用与撤销来源优先 (container: $container)', (tester) async {
+      final key = GlobalKey();
+      final node = FocusNode();
+      addTearDown(node.dispose);
+      Widget host({bool? focused, bool exclude = false, bool disabled = false, bool withFocus = true}) =>
+          Directionality(
+            textDirection: .ltr,
+            child: Div(
+              key: key,
+              disabled: disabled,
+              focusNode: withFocus ? node : null,
+              semantics: .new(
+                container: container,
+                exclude: exclude,
+                properties: .new(label: 'field', focused: focused),
+              ),
+              style: const .new(width: 50, height: 20),
+            ),
+          );
+      Tristate state() => tester.getSemantics(find.byKey(key)).getSemanticsData().flagsCollection.isFocused;
+      await tester.pumpWidget(host());
+      expect(state(), Tristate.isFalse);
+      node.requestFocus();
+      await tester.pump();
+      await tester.pump();
+      expect(state(), Tristate.isTrue);
+      await tester.pumpWidget(host(focused: false));
+      expect(node.hasPrimaryFocus, isTrue);
+      expect(state(), Tristate.isFalse);
+      await tester.pumpWidget(host(exclude: true));
+      expect(find.bySemanticsLabel('field'), findsNothing);
+      await tester.pumpWidget(host());
+      expect(state(), Tristate.isTrue);
+      await tester.pumpWidget(host(disabled: true));
+      await tester.pump();
+      expect(state(), Tristate.none);
+      await tester.pumpWidget(host(withFocus: false));
+      expect(state(), Tristate.none);
+      expect((key.currentContext! as DivElement).focusNode, isNull);
+      expect(node.canRequestFocus, isTrue);
+    });
+  }
 
-  test('排除语义时不贡献自身文本、动作和焦点', () {
+  test('排除语义时不贡献自身文本和动作', () {
     final config = _configuration(
       Semantics(exclude: true, label: '隐藏', onTap: () {}),
       label: '隐藏文本',
-      includeFocus: true,
-      focusable: true,
-      focused: true,
     );
     expect(config.hasBeenAnnotated, isFalse);
     expect(config.isSemanticBoundary, isFalse);

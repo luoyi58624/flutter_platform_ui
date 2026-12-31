@@ -4,7 +4,7 @@ import 'package:flutter/painting.dart' hide Border;
 import 'package:flutter/rendering.dart' show CustomClipper;
 import 'package:flutter/services.dart' show MouseCursor;
 
-import '../../cores/style/inherited_vars.dart';
+import '../../cores/div/style/engin/inherited_vars.dart';
 import 'dimension.dart';
 import 'style.dart';
 
@@ -22,7 +22,7 @@ typedef LocalStyleValues = ({
 });
 
 /// 当前节点的级联结果。可继承的 [textStyle] 与段落对齐独立于本地排版和装饰。
-@ElModelGenerator.copy(merge: false)
+@ElModelGenerator.copy(merge: false, generateEquality: false)
 @immutable
 class ResolvedStyle with _$ResolvedStyle {
   const ResolvedStyle({
@@ -36,7 +36,7 @@ class ResolvedStyle with _$ResolvedStyle {
     this.textBackgroundColor,
     this.inheritedBox = InheritedBox.initial,
     this.box = ResolvedBox.initial,
-    this.inheritedVars = InheritedVars.empty,
+    this._vars = const {},
   });
 
   /// 根节点的默认文字外观。
@@ -119,8 +119,11 @@ class ResolvedStyle with _$ResolvedStyle {
   /// 当前节点的盒模型与装饰字段。
   final ResolvedBox box;
 
-  /// 后代共享的有效变量表。
-  final InheritedVars inheritedVars;
+  final Map<Object, Object> _vars;
+
+  /// 父级、本层及命中变体合并后的只读变量表。按键读取不订阅变化。
+  /// 手动构造时直接传入完整表，传入后请勿修改原表、键或值。
+  Map<Object, Object> get vars => InheritedVars.of(_vars);
 
   /// 当前节点可供通用绘制与构建使用的颜色。
   Color? get currentColor => textStyle.color;
@@ -147,5 +150,39 @@ class ResolvedStyle with _$ResolvedStyle {
       textStyle != other.textStyle ||
       textAlign != other.textAlign ||
       inheritedBox != other.inheritedBox ||
-      inheritedVars != other.inheritedVars;
+      vars != other.vars;
+
+  // 变量快照按值的运行时类型判等并缓存宽表差异，不能用生成器的集合深比较。
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ResolvedStyle &&
+          runtimeType == other.runtimeType &&
+          textStyle == other.textStyle &&
+          local == other.local &&
+          textAlign == other.textAlign &&
+          softWrap == other.softWrap &&
+          textOverflow == other.textOverflow &&
+          maxLines == other.maxLines &&
+          textDecorationLine == other.textDecorationLine &&
+          textBackgroundColor == other.textBackgroundColor &&
+          inheritedBox == other.inheritedBox &&
+          box == other.box &&
+          vars == other.vars;
+
+  @override
+  int get hashCode => Object.hash(
+    runtimeType,
+    textStyle,
+    local,
+    textAlign,
+    softWrap,
+    textOverflow,
+    maxLines,
+    textDecorationLine,
+    textBackgroundColor,
+    inheritedBox,
+    box,
+    vars,
+  );
 }

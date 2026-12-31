@@ -4,7 +4,7 @@ import 'package:flutter/rendering.dart' show RenderSemanticsAnnotations, Semanti
 
 import 'semantics.dart';
 
-/// Div 语义配置：复用官方属性与动作映射，叠加焦点和语义树策略。
+/// Div 语义配置：复用官方属性与动作映射，应用语义树策略。
 abstract final class DivSemanticsConfiguration {
   // 只缓存实际使用的显式声明；适配对象不加入渲染树，动作始终绑定原 properties。
   static final _annotations = Expando<RenderSemanticsAnnotations>('Div semantics');
@@ -12,14 +12,11 @@ abstract final class DivSemanticsConfiguration {
   /// 排除语义时，同时停止读取自身文本和遍历后代。
   static bool excludesChildren(Semantics? semantics) => semantics?.exclude ?? false;
 
-  /// 复用官方属性与动作映射，在内容语义上叠加焦点和语义树策略。
+  /// 复用官方属性与动作映射，在内容语义上应用语义树策略。
   static void apply(
     SemanticsConfiguration config, {
     required Semantics? semantics,
     required TextDirection? textDirection,
-    required bool includeFocusSemantics,
-    required bool focusableForSemantics,
-    required bool focusedForSemantics,
   }) {
     if (excludesChildren(semantics)) return;
     final props = semantics?.properties;
@@ -47,15 +44,8 @@ abstract final class DivSemanticsConfiguration {
       annotation.describeSemanticsConfiguration(config);
       if (semantics.indexInParent case final index?) config.indexInParent = index;
     }
-    // 内容已写入自身语义，显式声明由官方适配器覆盖；焦点仅补齐缺省值。
-    if (props?.focused == null && includeFocusSemantics) {
-      config.isFocused = focusableForSemantics ? focusedForSemantics : null;
-    }
     final needsBoundary =
-        (semantics?.container ?? false) ||
-        (semantics?.mergeDescendants ?? false) ||
-        includeFocusSemantics ||
-        config.hasBeenAnnotated;
+        (semantics?.container ?? false) || (semantics?.mergeDescendants ?? false) || config.hasBeenAnnotated;
     if (needsBoundary) config.isSemanticBoundary = true;
     if (semantics?.mergeDescendants ?? false) config.isMergingSemanticsOfDescendants = true;
   }

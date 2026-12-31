@@ -346,7 +346,7 @@ class _ObservedDiv extends Div {
   final _UpdateCounts counts;
 
   @override
-  RenderObjectElement createElement() => _ObservedElement(this, counts);
+  DivElement createElement() => _ObservedElement(this, counts);
 
   @override
   void updateRenderObject(BuildContext context, RenderDiv renderObject) {

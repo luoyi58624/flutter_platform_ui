@@ -1,3 +1,4 @@
+import 'package:core_widgets/src/cores/div/render/div.dart' show RenderDivBinding, RenderDivTestAccess;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/src/foundation/benchmark_probe.dart';
@@ -357,7 +358,7 @@ void main() {
     TextResolver.instance = resolver;
     await tester.pump();
     final owner = PipelineOwner();
-    final host = RenderDiv(child: 'A');
+    final host = RenderDiv.resolved(.initial, child: 'A');
     final result = resolver['A'];
     expect(result.count, 0);
     owner.rootNode = host;

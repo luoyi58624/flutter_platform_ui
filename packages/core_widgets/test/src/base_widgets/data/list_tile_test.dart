@@ -58,6 +58,22 @@ void main() {
     expect(find.byType(Divider), findsNothing);
   });
 
+  testWidgets('组件槽位不再套空盒，重复的局部键仍按槽位隔离', (tester) async {
+    const label = Div(child: '标题');
+    const icon = SizedBox.square(dimension: 24);
+    await tester.pumpWidget(host(const ListTile(leading: icon, title: label, subtitle: label, trailing: icon)));
+    final nodes = find.descendant(of: find.byType(ListTile), matching: find.byType(Div));
+    expect(nodes, findsNWidgets(3), reason: '行本身和两个文字槽位');
+    expect(tester.getSize(find.byType(ListTile)).width, 240);
+
+    const shared = ValueKey('slot');
+    const keyed = SizedBox(key: shared, width: 32, height: 16);
+    await tester.pumpWidget(host(const ListTile(leading: keyed, title: keyed, subtitle: keyed, trailing: keyed)));
+    expect(find.byKey(shared), findsNWidgets(4));
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(find.byType(ListTile)), const Size(240, 32));
+  });
+
   testWidgets('列表组配置前缀对齐与分割线，单行可覆盖样式，分割线不占高度也不拦截点击', (tester) async {
     var taps = 0;
     const title = SizedBox(width: 20, height: 10);

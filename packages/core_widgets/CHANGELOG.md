@@ -1,5 +1,10 @@
 ## 未发布
 
+- **破坏性变更**：移除 `StyleOptions` 的四个未生效选项：`repaintBoundary`、`filterQuality`、`transformHitTests`、`ignoreSemantics`。从构造函数和 `copyWith` 调用中删除这些参数即可，渲染行为不变。
+- **破坏性变更**：仅保留 `RenderDiv.resolved`。`DivElement` 分别提供当前帧、目标、焦点和交互状态，不再从 RenderDiv 写入声明或挂接观察器。`ResolvedBox` 改为 final，直接构造不可变值。见[源码入口](lib/src/cores/div/element/README.md)。
+- 手工盒通过 `applyStyle`、`updateContent`、`semantics` 更新；组件盒只能从声明更新。`isContentClipped` 替代内部正文访问，移除 `hasDefiniteHeight`，盒布局计数只供测试。
+- 取消回调重新指定原 `Event` 时保留下次输入；一次主题切换的临时时间线停表后释放。纯变量传播不重启已开始的过渡。
+- 固定宽高和纯色盒不再逐个扫描绘制效果。静态文字布局、绘制共享输入，单纯换色不重复调主排版器的 `layout`。
 - 新增独立入口 `package:core_widgets/base_widgets.dart`，提供基础组件、表单、菜单和数据控件。`cores.dart` 和 `widgets.dart` 的公开范围不变。
 
 ## 0.0.1

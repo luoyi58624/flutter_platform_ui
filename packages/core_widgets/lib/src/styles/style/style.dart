@@ -10,8 +10,8 @@ import 'package:flutter/painting.dart' as flutter show Border, BorderSide, Borde
 import 'package:flutter/rendering.dart';
 
 import '../../../flutter_widgets.dart' show BuildContext;
-import '../../cores/style/breakpoint.dart' show BreakpointProvider;
-import '../../cores/style/theme_mode.dart' show ThemeModeProvider;
+import '../../cores/div/style/breakpoint.dart' show BreakpointProvider;
+import '../../cores/div/style/theme_mode.dart' show ThemeModeProvider;
 import 'dimension.dart' show Dimension;
 
 part 'animation.dart';
@@ -115,11 +115,33 @@ class Style with _$Style {
     this.animation,
     // Enter starting style
     this.starting,
-  }) : assert(
+  }) : _plain =
+           onHover == null &&
+           onTap == null &&
+           onSelected == null &&
+           onDisabled == null &&
+           onDark == null &&
+           onFocus == null &&
+           onFocusVisible == null &&
+           onFocusWithin == null &&
+           xs == null &&
+           sm == null &&
+           md == null &&
+           lg == null &&
+           xl == null &&
+           onSelection == null &&
+           starting == null &&
+           transition == null &&
+           animation == null,
+       assert(
          clipPath == null || borderRadius == null,
          '裁剪/圆角字段互斥：声明 clipPath 时，borderRadius 会被忽略 '
          '（优先级 clipPath > borderRadius）',
        );
+
+  // 环境、事件、焦点、动画和样式求值共用。const 声明在编译期判定，
+  // 不让每个节点的每个入口重复检查整组字段。
+  final bool _plain;
 
   /// 样式或任一嵌套变体声明了 [onFocus] / [onFocusVisible] 时为 true。
   static bool hasFocusStyle(Style? style) => StyleVariants.hasFocusableVariantOf(style);

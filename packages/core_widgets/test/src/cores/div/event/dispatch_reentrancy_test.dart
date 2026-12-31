@@ -561,6 +561,30 @@ void main() {
     expect(dispatcher.pressVisible, isFalse);
   });
 
+  testWidgets('撤掉声明时 PointerCancel 重新指定原声明：保留声明，仍结清原手势的 TapCancel', (_) async {
+    final box = _attachedBox();
+    final entry = BoxHitTestEntry(box, .zero);
+    final input = EventEngin(box, null);
+    addTearDown(input.dispose);
+    final calls = <String>[];
+    late final Event original;
+    original = Event(
+      onPointerCancel: (_) {
+        calls.add('pointer');
+        input.event = original;
+      },
+      onTapCancel: (_) => calls.add('tap'),
+    );
+    input.event = original;
+    input.dispatchTestPointer(const PointerDownEvent(pointer: 1, position: .new(20, 20)), entry);
+    input.event = null;
+
+    expect(calls, ['pointer', 'tap']);
+    expect(input.event, same(original));
+    expect(input.pressVisible, isFalse);
+    expect(input.debugRetainedStates, isEmpty);
+  });
+
   testWidgets('pointerCancel replacing event does not fire cancel into replacement', (tester) async {
     final box = _attachedBox();
     final entry = BoxHitTestEntry(box, Offset.zero);

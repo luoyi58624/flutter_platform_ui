@@ -201,7 +201,7 @@ void main() {
       await move(Offset(scene.line('打开方式').center.dx, scene.line('打开方式').bottom + 4), 4, '分割线');
       await move(scene.line('打开方式').center, 4, '回到原触发行');
       expect(tester.element(scene.label('Figma')), same(leaf));
-      final command = tester.renderObject<RenderDiv>(scene.row('根命令')).eventFocusNode!;
+      final command = DivElement.from(tester.renderObject(scene.row('根命令')))!.focusNode!;
       command.canRequestFocus = false;
       command.requestFocus();
       await tester.pump(const Duration(milliseconds: 800));

@@ -1,7 +1,6 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/src/cores/div/render/element_host.dart';
 import 'package:core_widgets/src/foundation/benchmark_probe.dart';
 import 'package:core_widgets/style.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
@@ -462,7 +461,7 @@ void main() {
       final key = ValueKey('lazy');
       final node = FocusNode(debugLabel: 'lazy');
       addTearDown(node.dispose);
-      bool acceptsPointerFocus() => (tester.element(find.byKey(key)) as RenderElementHost).acceptsPointerFocus;
+      bool acceptsPointerFocus() => tester.element<DivElement>(find.byKey(key)).focusNode?.canRequestFocus ?? false;
       Style plain() => Style(width: 80, height: 36, bgColor: base);
       Style focusable() => plain().copyWith(onFocus: Style(bgColor: focusBg));
       BenchmarkProbe.reset();

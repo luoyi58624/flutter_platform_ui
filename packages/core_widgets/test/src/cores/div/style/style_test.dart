@@ -5,8 +5,8 @@ import 'dart:ui' show Codec, ImageFilter;
 
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/src/cores/style/bit_mask.dart';
-import 'package:core_widgets/src/cores/style/builder.dart';
+import 'package:core_widgets/src/cores/div/style/engin/bit_mask.dart';
+import 'package:core_widgets/src/cores/div/style/engin/builder.dart';
 import 'package:core_widgets/style.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
@@ -487,7 +487,7 @@ void main() {
         final r = findRender(tester);
         final layoutsBefore = r.debugLayoutCount;
 
-        r.setHover(true);
+        DivElement.from(r)!.setHover(true);
         await tester.pump();
 
         // cascade 后 opacity 切到 0.5
@@ -519,7 +519,7 @@ void main() {
         final r = findRender(tester);
         final layoutsBefore = r.debugLayoutCount;
 
-        r.setHover(true);
+        DivElement.from(r)!.setHover(true);
         await tester.pump();
 
         final box = r.committedResolvedStyle.box;
@@ -677,7 +677,7 @@ void main() {
         final init = r.committedResolvedStyle.box.gradient! as flutter.LinearGradient;
         expect(init.colors.first, const Color(0xFFFF0000));
 
-        r.setHover(true);
+        DivElement.from(r)!.setHover(true);
         await tester.pump();
 
         // hover 后：绿
@@ -1001,7 +1001,7 @@ void main() {
           ),
         );
         final render = tester.renderObject<RenderDiv>(find.byType(Div));
-        render.setHover(true);
+        DivElement.from(render)!.setHover(true);
         await tester.pump();
 
         expect(render.committedResolvedStyle.box.clipPath, isNotNull);
@@ -1398,7 +1398,7 @@ void main() {
         );
         expect(render(tester).committedResolvedStyle.box.filter, isNull);
 
-        render(tester).setHover(true);
+        DivElement.from(render(tester))!.setHover(true);
         await tester.pumpAndSettle();
 
         expect(render(tester).committedResolvedStyle.box.filter, const Filter(blur: 6));
@@ -1834,6 +1834,15 @@ void main() {
             .textOverflow => (false, true, true),
           };
           expect((field.isInherited, field.affectsLayout, field.affectsPaint), expected, reason: field.name);
+          // 每次仅写一个属性，防止其他非空字段遮蔽缺失的结构标志。
+          if (field.isBoxField) {
+            final builder = ResolvedStyleBuilder.empty();
+            field.write(builder, entry.$2);
+            final box = builder.build().box;
+            final sizing = expected.$2 && field != .width && field != .height && field != .alignment;
+            final effects = expected.$3 && field != .bgColor && field != .transformOrigin;
+            expect((box.hasSizingModifiers, box.hasEffects), (sizing, effects), reason: field.name);
+          }
           final variant = Style(onHover: style);
           final active = StyleEngin.resolveWith(variant, brightness: .light, breakpointWidth: 640, hovered: true);
           final idle = StyleEngin.resolveWith(variant, brightness: .light, breakpointWidth: 640);
@@ -1842,14 +1851,14 @@ void main() {
           expect(field.read(active), value, reason: '状态覆盖 ${field.name}');
           expect(field.read(idle), field.read(.initial), reason: '状态退出 ${field.name}');
           expect(field.read(child), expected.$1 ? value : field.read(.initial), reason: '继承 ${field.name}');
-          expect(CascadeTick.diff(resolved, active), FieldMask.empty, reason: '等值 ${field.name}');
+          expect(FieldSpecs.diff(resolved, active), FieldMask.empty, reason: '等值 ${field.name}');
 
           final builder = ResolvedStyleBuilder.fromExisting(resolved);
           field.write(builder, null);
           final cleared = builder.build();
           final bit = FieldMask.bit(field.index);
-          expect(CascadeTick.diff(resolved, cleared), bit, reason: '移除 ${field.name}');
-          expect(CascadeTick.diff(cleared, resolved), bit, reason: '恢复 ${field.name}');
+          expect(FieldSpecs.diff(resolved, cleared), bit, reason: '移除 ${field.name}');
+          expect(FieldSpecs.diff(cleared, resolved), bit, reason: '恢复 ${field.name}');
           for (final other in TransitionField.values) {
             expect(
               other.read(cleared),
@@ -2215,7 +2224,7 @@ void main() {
           ),
         );
         final r = findFirstRender(tester);
-        expect(r.style?.textOptions?.leadingDistribution, TextLeadingDistribution.even);
+        expect(r.committedResolvedStyle.textOptions?.leadingDistribution, TextLeadingDistribution.even);
       });
     });
 
@@ -2230,7 +2239,7 @@ void main() {
           ),
         );
         final r = findFirstRender(tester);
-        expect(r.style?.textOptions?.textBaseline, TextBaseline.ideographic);
+        expect(r.committedResolvedStyle.textOptions?.textBaseline, TextBaseline.ideographic);
       });
     });
   });

@@ -34,6 +34,9 @@ class BenchmarkProbe {
   /// 真正为后续覆盖保留稀疏字段表的次数；直接读取声明不计入。
   static int declarationListCount = 0;
 
+  /// 局部盒需要可变合并缓冲区的次数，不含直接投影的不可变盒。
+  static int boxBufferCount = 0;
+
   /// [RenderDiv.performLayout] 入口计数。
   static int performLayoutCount = 0;
 
@@ -70,14 +73,23 @@ class BenchmarkProbe {
   /// 文本排版协作体的实际分配次数。
   static int textLayerInstantiateCount = 0;
 
+  /// 文字选区适配器的实际创建次数。无选区的普通文字首挂不应触发。
+  static int textSelectionAdapterCount = 0;
+
+  /// 纯字符串为原始片段树分配的包装次数，不计实际排版使用的最终片段。
+  static int plainSourceSpanCount = 0;
+
   /// 手工固有尺寸缓存的分配次数；现由 RenderBox 管理，保留旧基准字段且恒为零。
   static int intrinsicsCacheInstantiateCount = 0;
 
   /// 每节点 `PaintController` 实例化累计。
   ///
-  /// 无装饰与纯色矩形通过 `_directPaintFor` 直接绘制；
+  /// 无装饰与纯色矩形直接绘制；
   /// 无盒装饰的裸行稳态该值应恒为 0。
   static int paintControllerInstantiateCount = 0;
+
+  /// 扫描完整装饰字段组的次数。首挂无装饰与纯色盒无需逐节点分类。
+  static int paintClassifyCount = 0;
 
   /// 视图焦点对象的实际分配次数；没有焦点来源的节点不分配。
   static int focusStateInstantiateCount = 0;
@@ -129,6 +141,9 @@ class BenchmarkProbe {
   /// 主 TextPainter 的实际配置次数，不包含独立 dry 或选区覆盖层 painter。
   static int textPainterConfigureCount = 0;
 
+  /// 组装排版输入的次数。布局后状态不变的首绘应复用刚用过的输入。
+  static int textInputCount = 0;
+
   /// `DivElement._forgottenChildren` 集合分配累计。
   ///
   /// 仅富文本多子路径需要；单 child / 纯文本 / 裸行稳态该值应恒为 0。
@@ -146,6 +161,7 @@ class BenchmarkProbe {
     cascadeTickCount = 0;
     builderBuildCount = 0;
     declarationListCount = 0;
+    boxBufferCount = 0;
     performLayoutCount = 0;
     propagateCount = 0;
     varHostVisits = 0;
@@ -158,8 +174,11 @@ class BenchmarkProbe {
     stateSourceInstantiateCount = 0;
     animDriverInstantiateCount = 0;
     textLayerInstantiateCount = 0;
+    textSelectionAdapterCount = 0;
+    plainSourceSpanCount = 0;
     intrinsicsCacheInstantiateCount = 0;
     paintControllerInstantiateCount = 0;
+    paintClassifyCount = 0;
     focusStateInstantiateCount = 0;
     focusHighlightListenerAddCount = 0;
     focusHighlightListenerRemoveCount = 0;
@@ -177,6 +196,7 @@ class BenchmarkProbe {
     eventDragVisitCount = 0;
     selectionOverlayLayoutCount = 0;
     textPainterConfigureCount = 0;
+    textInputCount = 0;
     forgottenChildrenAllocCount = 0;
     dashGeometryBuildCount = 0;
     dashGeometryCacheHitCount = 0;
@@ -187,6 +207,7 @@ class BenchmarkProbe {
     return <String, int>{
       'cascadeTickCount': cascadeTickCount,
       'builderBuildCount': builderBuildCount,
+      'boxBufferCount': boxBufferCount,
       'performLayoutCount': performLayoutCount,
       'propagateCount': propagateCount,
       'varHostVisits': varHostVisits,
@@ -199,8 +220,11 @@ class BenchmarkProbe {
       'stateSourceInstantiateCount': stateSourceInstantiateCount,
       'animDriverInstantiateCount': animDriverInstantiateCount,
       'textLayerInstantiateCount': textLayerInstantiateCount,
+      'textSelectionAdapterCount': textSelectionAdapterCount,
+      'plainSourceSpanCount': plainSourceSpanCount,
       'intrinsicsCacheInstantiateCount': intrinsicsCacheInstantiateCount,
       'paintControllerInstantiateCount': paintControllerInstantiateCount,
+      'paintClassifyCount': paintClassifyCount,
       'focusStateInstantiateCount': focusStateInstantiateCount,
       'focusHighlightListenerAddCount': focusHighlightListenerAddCount,
       'focusHighlightListenerRemoveCount': focusHighlightListenerRemoveCount,
@@ -218,6 +242,7 @@ class BenchmarkProbe {
       'eventDragVisitCount': eventDragVisitCount,
       'selectionOverlayLayoutCount': selectionOverlayLayoutCount,
       'textPainterConfigureCount': textPainterConfigureCount,
+      'textInputCount': textInputCount,
       'forgottenChildrenAllocCount': forgottenChildrenAllocCount,
       'dashGeometryBuildCount': dashGeometryBuildCount,
       'dashGeometryCacheHitCount': dashGeometryCacheHitCount,

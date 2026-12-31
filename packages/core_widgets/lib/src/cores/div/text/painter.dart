@@ -1,6 +1,7 @@
 import 'dart:ui' show ClipOp;
 
 import 'package:android_system_font_weight/android_system_font_weight.dart';
+import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/painting.dart' as flutter show TextPainter;
 import 'package:flutter/rendering.dart';
 
@@ -44,6 +45,8 @@ class TextPainter extends flutter.TextPainter {
   List<PlaceholderDimensions>? _placeholders;
   double _minWidth = 0;
   double _maxWidth = double.infinity;
+  bool _hasLayout = false;
+  int _layoutCount = 0;
 
   /// 为原始文本 [span] 提供回调返回的默认字重轴。
   ///
@@ -71,12 +74,16 @@ class TextPainter extends flutter.TextPainter {
   @override
   set textWidthBasis(TextWidthBasis value) {
     // 父类在下次排版时才按新基准调整宽度，不经过 markNeedsLayout。
-    if (value != textWidthBasis) _discardOverlay();
+    if (value != textWidthBasis) {
+      _hasLayout = false;
+      _discardOverlay();
+    }
     super.textWidthBasis = value;
   }
 
   @override
   void markNeedsLayout() {
+    _hasLayout = false;
     _discardOverlay();
     // 字体表变化时配置值可能不变，测量副本也必须丢弃旧字形的排版缓存。
     _measurer?.markNeedsLayout();
@@ -98,7 +105,9 @@ class TextPainter extends flutter.TextPainter {
       _maxWidth = maxWidth;
       _discardOverlay();
     }
+    assert(++_layoutCount > 0);
     super.layout(minWidth: minWidth, maxWidth: maxWidth);
+    _hasLayout = true;
   }
 
   /// 选中字色覆盖层：复制当前文本与段落参数，前景色替换为 [textColor]，并清除文字背景。
@@ -216,4 +225,19 @@ class TextPainter extends flutter.TextPainter {
     _measurer = null;
     super.dispose();
   }
+}
+
+/// 文本内核读取主段落的实际排版情况；不导出到组件入口。
+@internal
+extension ParagraphLayout on TextPainter {
+  /// 文本与参数的变化是否仍允许使用上次的几何，由 Flutter 自己的失效通知决定。
+  bool get hasLayout => _hasLayout;
+
+  /// 绘制时只在真正丢失排版缓存后沿用原约束重排。换色后由 Flutter 在 paint 时更新字形。
+  void refreshLayout() {
+    if (!_hasLayout) layout(minWidth: _minWidth, maxWidth: _maxWidth);
+  }
+
+  /// 主排版器的 layout 调用次数，不含测量副本及选区覆盖层。
+  int get debugLayoutCount => _layoutCount;
 }

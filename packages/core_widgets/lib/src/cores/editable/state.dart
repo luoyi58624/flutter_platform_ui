@@ -558,7 +558,8 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
   bool _keepXGoal = false;
 
   final _editorKey = GlobalKey();
-  RenderDiv? _styleSource;
+  DivElement? _styleSource;
+  Listenable? _styleChanges;
 
   late ({Color background, Color? foreground}) _selectionColors;
 
@@ -1036,7 +1037,8 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
   Transition? _editorTransition(TransitionField field) => _styleSource?.transitionFor(field);
 
   void _unbindInherited() {
-    _styleSource?.removeCascadeBridgeListener(_handleInheritedChanged);
+    _styleChanges?.removeListener(_handleInheritedChanged);
+    _styleChanges = null;
     _styleSource = null;
   }
 
@@ -1048,7 +1050,8 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
     if (identical(source, _styleSource)) return;
     _unbindInherited();
     _styleSource = source;
-    source?.ensureCascadeBridgeChanges().addListener(_handleInheritedChanged);
+    _styleChanges = source?.styleChanges;
+    _styleChanges?.addListener(_handleInheritedChanged);
   }
 
   void _handleInheritedChanged() {
@@ -1068,7 +1071,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
   TextStyle _bodyTextStyle(BuildContext context) {
     final text = Div.of(context).textStyle;
     if (style?.textOptions != null) return text;
-    final outer = StyleDependencyScope.maybeHostOf(this.context)?.committedResolvedStyle.textOptions;
+    final outer = StyleDependencyScope.maybeHostOf(this.context)?.currentStyle.textOptions;
     if (outer == null || (outer.leadingDistribution == null && outer.textBaseline == null)) return text;
     return text.copyWith(
       leadingDistribution: outer.leadingDistribution ?? text.leadingDistribution,
@@ -1077,7 +1080,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
   }
 
   EditableTextConfig _resolveConfig(BuildContext context, TextStyle text) {
-    final inherited = _styleSource?.committedResolvedStyle;
+    final inherited = _styleSource?.currentStyle;
     final radius = selectionRadius;
     assert(radius.isFinite && radius >= 0, 'selectionRadius 必须是非负有限值');
     final caret = _resolveCaret(text);
@@ -1179,9 +1182,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
   /// 外层构建时对光标色的最佳估计：已解析过就用上一次的结果，首帧按声明与外层视图的文字色推断。
   Color _estimatedCaretColor(BuildContext context) {
     if (_scopeOrNull case final scope?) return scope.config.caretColor;
-    return style?.color ??
-        StyleDependencyScope.maybeHostOf(context)?.committedResolvedStyle.currentColor ??
-        _defaultCaretColor;
+    return style?.color ?? StyleDependencyScope.maybeHostOf(context)?.currentStyle.currentColor ?? _defaultCaretColor;
   }
 
   void _syncHandleColor(Color resolved) {
@@ -1219,7 +1220,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
       minLine: widget.minLine,
       maxLine: widget.maxLine,
       singleLine: _buffer.singleLine,
-      paddingHost: _styleSource,
+      paddingHost: _styleSource?.renderObject,
       paddingResolver: resolveContentPadding,
       horizontalScroll: softWrap ? null : _horizontal,
       onLayout: _scheduleGeometry,
@@ -1330,7 +1331,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
         bgColor: const Color(0x00000000),
         cursor: SystemMouseCursors.text,
         direction:
-            StyleDependencyScope.maybeHostOf(context)?.committedResolvedStyle.inheritedBox.direction ??
+            StyleDependencyScope.maybeHostOf(context)?.currentStyle.inheritedBox.direction ??
             Directionality.of(context),
       ).merge(style),
       disabled: disabled,

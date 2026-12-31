@@ -148,9 +148,9 @@ void main() {
     );
     await tester.pumpWidget(_host(tree));
     final render = tester.renderObject<RenderDiv>(find.byKey(key));
-    final layouts = (((render.content as TextEngine?)?.stringPainterLayoutCountForTest) ?? 0);
+    final layouts = (render.content as TextEngine).painterForTest.debugLayoutCount;
     await tester.pumpWidget(_host(tree, bold: true));
-    expect((((render.content as TextEngine?)?.stringPainterLayoutCountForTest) ?? 0), layouts);
+    expect((render.content as TextEngine).painterForTest.debugLayoutCount, layouts);
   });
 
   testWidgets('GlobalKey 从继承节点变为根后开始监听系统粗体', (tester) async {

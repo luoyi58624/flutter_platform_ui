@@ -55,6 +55,8 @@ final class EventEngin {
   Matrix4? _matrix;
   bool _disposed = false;
   bool _disposing = false;
+  // 同步回调可重申原声明：它能打断外层写入，但不是一次换绑，不能吞掉后续取消通知。
+  int _eventWrite = 0;
   int _revision = 0;
   Offset _position = Offset.zero;
   Offset? _focusPosition;
@@ -220,9 +222,11 @@ final class EventEngin {
   /// 当前事件声明，闭包变化不影响进行中的手势。
   Event? get event => _event;
   set event(Event? value) {
+    if (_disposed || _disposing) return;
+    final write = ++_eventWrite;
     final old = _event;
-    if (_disposed || _disposing || identical(old, value)) return;
-    final revision = ++_revision;
+    if (identical(old, value)) return;
+    _revision = write;
     final was = _shape;
     final next = value?.shape ?? EventShape.none;
     final reshaped = old != null && value != null && was != next;
@@ -240,13 +244,13 @@ final class EventEngin {
       final accepted = drag.axis == null ? next.pan : next.acceptsDrag(drag.axis!);
       if (!accepted || drag.route._ended) _endDrag(drag.route.last, null);
     }
-    if (revision != _revision || _disposed) return;
+    if (write != _eventWrite || _disposed) return;
     if (_keyboard != null &&
         value != null &&
         (old?.keyboardActivation != value.keyboardActivation || (old?.onTap == null) != (value.onTap == null))) {
       // 策略或点击能力变更后需重新按下；替换闭包和监听原始按键不打断现有按压。
       _releaseKeys();
-      if (revision != _revision || _disposed) return;
+      if (write != _eventWrite || _disposed) return;
     }
     if (_keyboard?.repeats != null && value?.onKeyRepeat == null) {
       _keyboard!.repeats = null;
@@ -258,17 +262,17 @@ final class EventEngin {
           route._taps?.drop(this);
           // 同步更换监听后不再派发旧 TapUp，按压也在退出时释放。
           if (_pressed == route.pointer) _release();
-          if (revision != _revision || _disposed) return;
+          if (write != _eventWrite || _disposed) return;
         }
         if (!was.sameScale(next)) route._releaseScale(this);
-        if (revision != _revision) return;
+        if (write != _eventWrite || _disposed) return;
         if (route.down is PointerPanZoomStartEvent &&
             value.onPointerPanZoomStart == null &&
             value.onPointerPanZoomUpdate == null &&
             value.onPointerPanZoomEnd == null) {
           route.leave(this);
         }
-        if (revision != _revision) return;
+        if (write != _eventWrite || _disposed) return;
       }
     }
     _event = value;

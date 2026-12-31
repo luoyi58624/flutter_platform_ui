@@ -1,15 +1,15 @@
 import 'package:flutter/foundation.dart' show ValueListenable, internal, protected;
 import 'package:flutter/widgets.dart' hide Semantics;
 
-import 'element/element.dart' show DivElement;
 import '../../events/event.dart' show Event;
-import 'render/div.dart' show RenderDiv, RenderDivStateAccess;
+import '../../styles/style/style.dart' show Style;
+import 'element/element.dart' show DivElement, DivElementBinding;
+import 'render/div.dart' show RenderDiv;
 import 'semantics/semantics.dart' show Semantics;
 import 'style/context.dart' show StyleContext;
-import 'style/dependency_scope.dart' show StyleDependencyScope;
-import 'style/state/build_dependency_phase.dart' show BuildDependencyPhase;
-import '../style/theme_mode.dart' show ThemeModeProvider;
-import '../../styles/style/style.dart' show Style, StyleVariants;
+import 'style/internal/dependency_scope.dart' show StyleDependencyScope;
+import 'text/engine.dart' show TextContent;
+import 'text/inline.dart' show SelfScaledWidgetSpan;
 
 /// Div：盒模型 + 样式 + 事件节点。
 ///
@@ -88,54 +88,43 @@ class Div extends RenderObjectWidget {
   static StyleContext? maybeOf(BuildContext context) =>
       StyleDependencyScope.maybeHostOf(context) == null ? null : StyleContext(context);
 
+  /// 创建负责求值、输入和订阅的节点；应用从已挂载的子树用 `Div.of(context).element` 访问。
   @override
-  RenderObjectElement createElement() => DivElement(this);
+  DivElement createElement() => DivElement(this);
 
-  // 只为使用物理单位的盒子订阅缩放变化，跨屏时即使样式是 const 也能重绘。
-  void _syncPhysicalPixels(BuildContext context, RenderDiv render, Style? style) {
-    if (style?.options?.physicalPixels == true) {
-      render.syncDecorationPixelRatio(MediaQuery.maybeDevicePixelRatioOf(context));
-    }
-  }
-
+  /// 在节点中解析首帧，直接构造一个渲染盒，不在 attach 后补交声明。
   @override
-  RenderDiv createRenderObject(BuildContext context) {
-    final element = context as DivElement;
-    final style = element.widgetStyle;
-    final environment = StyleVariants.readEnvironmentStates(element, style);
-    final render = RenderDiv(style: style, event: event, semantics: semantics, disabled: disabled, selected: selected);
-    _syncPhysicalPixels(context, render, style);
-    render.bindElementHost(
-      element,
-      styleParent: StyleDependencyScope.maybeHostOf(context),
-      environmentStates: environment,
-    );
-    return render;
-  }
+  RenderDiv createRenderObject(BuildContext context) => (context as DivElement).createBox();
 
+  /// 在同一节点合并新的声明、环境和受控状态，再按需提交当前帧。
   @override
-  void updateRenderObject(BuildContext context, RenderDiv renderObject) {
-    final element = context as DivElement;
-    BuildDependencyPhase.withOrigin(element, () {
-      final style = element.widgetStyle;
-      final environment = StyleVariants.readEnvironmentStates(element, style);
-      _syncPhysicalPixels(context, renderObject, style);
-      renderObject.updateWidgetConfiguration(
-        styleParent: StyleDependencyScope.maybeHostOf(element),
-        style: style,
-        event: event,
-        semantics: semantics,
-        disabled: disabled,
-        selected: selected,
-        environmentStates: environment,
-        themeSwitch: ThemeModeProvider.switchingOf(element),
-      );
-    });
-  }
+  void updateRenderObject(BuildContext context, RenderDiv renderObject) => (context as DivElement).syncWidget();
 }
 
 /// 仅供内核在内容解包后调用子类的受保护方法，不随 [Div] 对外导出。
 @internal
 extension DivContentAccess on Div {
   Object? resolveChild(Object? value) => resolveContent(value);
+
+  /// 只有组件层能创建行内子树。普通文字和图标直接使用文本引擎的片段。
+  static List<InlineSpan> inlineChildren(Iterable items) => TextContent.inlineChildren(items, widgetSpan: _widgetSpan);
+
+  /// 方向字形需要独立画布做 RTL 镜像；内联 Div 按真实基线对齐，避免重复计算 descent。
+  static WidgetSpan _widgetSpan(Object child) {
+    if (child is IconData) {
+      return SelfScaledWidgetSpan.baseline(Div(style: _directionalGlyphStyle, child: child));
+    }
+    return WidgetSpan(
+      alignment: child is Div ? .baseline : .bottom,
+      baseline: child is Div ? .alphabetic : null,
+      child: child as Widget,
+    );
+  }
+
+  static const _directionalGlyphStyle = Style(
+    alignment: .center,
+    fontWeight: .normal,
+    fontVariationSettings: [],
+    textOptions: .new(textScaler: TextScaler.noScaling),
+  );
 }

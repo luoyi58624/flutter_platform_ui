@@ -166,7 +166,7 @@ class _DesktopMenu extends _MenuInteraction {
   void _waitToOpen(int index) {
     void show() {
       if (!menu.mounted || Popup.maybeOf(menu._root.context)?.isOpen == false) return cancelHover();
-      final node = _anchor(index)?.eventFocusNode;
+      final node = _anchor(index)?.focusNode;
       if (node?.hasPrimaryFocus != true) return cancelHover();
       cancelPending();
       menu._show(index);

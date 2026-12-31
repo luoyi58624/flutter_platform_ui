@@ -4,16 +4,12 @@ import 'dart:ui' show Picture;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 
-import '../../../../flutter_widgets.dart' show Element, ElementVisitor, Widget;
-import '../element/content_binding.dart';
-import '../render/div.dart';
-import '../style/dependency_scope.dart';
-import '../../style/bit_mask.dart';
-import '../style/internal/content.dart';
+import '../../../../flutter_widgets.dart' show Widget;
 import '../../../styles/style/resolved.dart';
+import '../render/content.dart';
+import '../render/div.dart';
+import '../style/engin/bit_mask.dart';
 import 'resource.dart';
-
-part 'binding.dart';
 
 final class _IconParentData extends ContainerBoxParentData<RenderBox> {}
 
@@ -47,7 +43,9 @@ final class IconEngine implements DivContent {
 
   final RenderDiv _host;
   VectorIconData _data;
-  _IconBinding? _binding;
+
+  /// 仅在声明了加载或失败占位时由 Element 接入。引擎不持有 Widget 子树。
+  VoidCallback? onFallbackChanged;
   VectorIconResource? _source;
   IconPicture? _picture;
   IconPicture? _pending;
@@ -62,7 +60,9 @@ final class IconEngine implements DivContent {
 
   ResolvedStyle get _style => _host.committedResolvedStyle;
   Color get _color => _style.inheritedBox.iconColor ?? InheritedBox.initial.iconColor!;
-  Widget? get _fallback => _failed ? _data.error : (_picture == null ? _data.placeholder : null);
+
+  /// 当前应显示的占位。资源切换时通过 [onFallbackChanged] 请求宿主同步。
+  Widget? get fallback => _failed ? _data.error : (_picture == null ? _data.placeholder : null);
   bool get _mirror =>
       _data.matchTextDirection && (_style.inheritedBox.direction ?? _data.fallbackDirection) == TextDirection.rtl;
 
@@ -74,9 +74,6 @@ final class IconEngine implements DivContent {
 
   @visibleForTesting
   bool get mirroredForTest => _mirror;
-
-  @override
-  ContentElementBinding createElementBinding(ContentElementHost host) => _binding = _IconBinding(host, this);
 
   @override
   void setPayload(Object? value) {
@@ -145,18 +142,20 @@ final class IconEngine implements DivContent {
       _fail();
       return;
     }
+    final before = fallback;
     _picture?.release();
     _picture = entry;
     _failed = false;
-    _binding?.syncFallback();
+    if (before != fallback) onFallbackChanged?.call();
     _host.markNeedsPaint();
   }
 
   void _fail() {
+    final before = fallback;
     _failed = true;
     _picture?.release();
     _picture = null;
-    _binding?.syncFallback();
+    if (before != fallback) onFallbackChanged?.call();
     _host.markNeedsPaint();
   }
 
@@ -315,7 +314,7 @@ final class IconEngine implements DivContent {
 
   @override
   void dispose() {
-    _binding = null;
+    onFallbackChanged = null;
     _release();
   }
 }

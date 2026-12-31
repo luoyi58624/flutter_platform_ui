@@ -135,7 +135,7 @@ RenderSelectionView _selectionRenderOf(WidgetTester tester, Key textKey) {
 
 RenderDiv _handleSurface(WidgetTester tester, [Finder? handle]) {
   RenderObject? node = tester.renderObject(handle ?? find.byKey(selectionHandleVisualKey).first);
-  while (node is! RenderDiv || node.event?.onDragStart == null) {
+  while (node is! RenderDiv || EventEngin.of(node)?.event?.onDragStart == null) {
     node = node!.parent;
   }
   return node;

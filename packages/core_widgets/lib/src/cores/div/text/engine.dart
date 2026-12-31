@@ -10,18 +10,15 @@ import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:flutter/services.dart' show CharacterBoundary;
 
 import '../../../../flutter_widgets.dart' show IconData, Widget, WidgetSpan;
-import '../../selection/core/core.dart';
-import '../div.dart' show Div;
-import '../element/content_binding.dart';
+import '../../selection/core/participant.dart';
 import '../render/content_sizes.dart';
-import '../render/div.dart' show RenderDiv, RenderDivStateAccess;
+import '../render/div.dart' show RenderDiv, RenderDivBinding;
 import '../../../foundation/benchmark_probe.dart';
-import '../../style/bit_mask.dart';
-import '../style/internal/content.dart';
-import '../../style/field_spec.dart';
+import '../style/engin/bit_mask.dart';
+import '../render/content.dart';
+import '../style/engin/field_spec.dart';
 import '../../../styles/style/resolved.dart';
 import '../../../styles/style/style.dart';
-import 'binding.dart';
 import 'icon_span.dart' show FontIconSpan;
 import 'inline.dart' show InlineSpanProvider, SelfScaledWidgetSpan;
 import 'painter.dart';
@@ -80,38 +77,30 @@ class TextContent {
   final InlineSpan span;
   final List<WidgetSpan> spans;
 
-  /// 混排内容共用相同的占位、基线和空值规则。
-  static List<InlineSpan> inlineChildren(Iterable items) => items.where((item) => item != null).map(_convert).toList();
+  /// 渲染层不构造组件。混排中的方向图标和组件由 Element 提供相应占位。
+  static List<InlineSpan> inlineChildren(Iterable items, {WidgetSpan Function(Object item)? widgetSpan}) => [
+    for (final item in items)
+      if (item != null) _convert(item, widgetSpan),
+  ];
 
-  /// 方向字形需要独立画布做 RTL 镜像。保留图标尺寸和颜色继承，隔离正文的字重与可变轴。
-  static const _directionalGlyphStyle = Style(
-    alignment: .center,
-    fontWeight: .normal,
-    fontVariationSettings: [],
-    textOptions: TextOptions(textScaler: TextScaler.noScaling),
-  );
-
-  static InlineSpan _convert(Object? item) => switch (item) {
+  static InlineSpan _convert(Object? item, [WidgetSpan Function(Object item)? widgetSpan]) => switch (item) {
     InlineSpan span => span,
     InlineSpanProvider provider => provider.toInlineSpan(),
-    IconData icon when icon.matchTextDirection => SelfScaledWidgetSpan.baseline(
-      Div(style: _directionalGlyphStyle, child: icon),
-    ),
+    IconData icon when icon.matchTextDirection =>
+      widgetSpan?.call(icon) ?? (throw FlutterError('方向图标需要 WidgetSpan，请交由 Div 挂载。')),
     IconData icon => FontIconSpan(icon),
-    // 内联文本按真实基线对齐，bottom 会把子行盒再叠加一次父行 descent。
-    Widget widget => WidgetSpan(
-      alignment: widget is Div ? PlaceholderAlignment.baseline : PlaceholderAlignment.bottom,
-      baseline: widget is Div ? TextBaseline.alphabetic : null,
-      child: widget,
-    ),
-    Iterable items => TextSpan(children: inlineChildren(items)),
+    Widget widget => widgetSpan?.call(widget) ?? WidgetSpan(child: widget),
+    Iterable items => TextSpan(children: inlineChildren(items, widgetSpan: widgetSpan)),
     RenderObject _ => throw FlutterError('不能将 RenderObject 用作文本混排载荷。'),
     _ => TextSpan(text: item?.toString() ?? ''),
   };
 
   /// 挂载与排版共用占位顺序，只在内容变化时转换。
   factory TextContent.parse(Object? value) {
-    if (value is String) return TextContent._(TextSpan(text: value), const []);
+    if (value is String) {
+      assert(++BenchmarkProbe.plainSourceSpanCount > 0);
+      return TextContent._(TextSpan(text: value), const []);
+    }
     final span = value is IconData ? TextSpan(text: String.fromCharCode(value.codePoint)) : _convert(value);
     final spans = <WidgetSpan>[];
     span.visitChildren((child) {
@@ -127,31 +116,24 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
   /// 只为自绘载荷创建文本内核，Widget 子树始终交给 Element。
   static TextEngine? create(RenderDiv host, Object? payload) {
     if (payload == null) return null;
-    if (payload is Widget) {
-      if (host.ownerNode == null) throw FlutterError('RenderDiv 无 Element，不能直接接收 Widget 内容。');
-      return null;
-    }
-    assert(() {
-      BenchmarkProbe.textLayerInstantiateCount++;
-      return true;
-    }());
+    assert(++BenchmarkProbe.textLayerInstantiateCount > 0);
     final engine = TextEngine()..bindHost(host: host);
     try {
-      engine.setPayload(payload);
+      // 首次安装普通字符串没有旧正文、占位或缓存需要作废。布局和语义由
+      // RenderDiv.updateContent 在安装后统一标脏；有解析器时仍走正常的显示值绑定。
+      if (payload is String && _TextResolution.current == null) {
+        engine.rawChild = engine._plain = payload;
+        engine.syncSelectionParticipation();
+        engine._selectionOrNull?.participant?.notifySelectionContentChanged();
+      } else {
+        engine.setPayload(payload);
+      }
       return engine;
     } catch (_) {
       engine.dispose();
       rethrow;
     }
   }
-
-  /// 复合文本的语义边界使用等价子视图，段落参数仍来自本地声明。
-  static Widget? semanticsChild(Object payload, Style? style) => payload is Iterable || payload is InlineSpan
-      ? Div(
-          style: Style(textOptions: style?.textOptions),
-          child: payload,
-        )
-      : null;
 
   /// 富文本按值比较：Text 等每次构建都新建 TextSpan，等值重建不能当成换内容而重新排版、打断拖选。
   /// TextSpan.== 未比较 locale 和 spellOut，后者还影响外部解析资格。
@@ -169,23 +151,27 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
   }
 
   final _painter = TextPainter();
-  late final _TextSelectionAdapter _selection = _TextSelectionAdapter(this);
+  // 只有进入可选文档或显式查询选区几何时才需要适配器。排版、绘制和清理不触发创建。
+  _TextSelectionAdapter? _selectionOrNull;
+  _TextSelectionAdapter get _selection => _selectionOrNull ??= _TextSelectionAdapter(this);
   TextContent? _content;
   _TextBinding? _binding;
   Object? rawChild;
-  bool _elementManaged = false;
   TextEnvironment? _environment;
   bool _lastHitIncludedTextContent = false;
   RenderDiv? _host;
-  List<RenderBox> _children() => _content!.spans.isEmpty ? const [] : _host!.getChildrenAsList();
+
+  /// 绑定子树时只读取占位项，纯字符串无需为此构造原始片段。
+  List<WidgetSpan> get widgetSpans => _content?.spans ?? const [];
+  List<RenderBox> _children() => widgetSpans.isEmpty ? const [] : _host!.getChildrenAsList();
   TextPaintInput? _input;
-  Object? _configuredFor;
+  // 排版输入已保存，只有透明度合成策略和全局字重策略可能独立于它发生变化。
+  int? _configuredAlpha;
+  double? Function(TextStyle)? _configuredWeight;
   String _plain = '';
   Size _size = Size.zero;
   Offset _alignment = Offset.zero;
-  BoxConstraints? _constraints;
   ui.Shader? overflowShader;
-  double _minWidth = 0;
   int debugSelectionUnclippedOverlayCount = 0;
   int debugSelectionClipRectOverlayCount = 0;
   bool get _icon => rawChild is IconData;
@@ -196,7 +182,7 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
   @override
   bool canPaintOpacity(ResolvedStyle style) =>
       _plainText &&
-      _selection.participant == null &&
+      _selectionOrNull?.participant == null &&
       style.textStyle.color != null &&
       style.textBackgroundColor == null &&
       style.textStyle.shadows?.isNotEmpty != true &&
@@ -207,10 +193,11 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
   @override
   Object? get payload => rawChild;
   double _iconExtent(TextPaintInput input) => input.textScaler.scale(input.style.inheritedBox.iconSize ?? 24);
-  TextContent get structure => _content!;
+
+  /// 纯字符串排版直接生成最终 TextSpan，只有查询原始结构或命中片段时才补建原始树。
+  TextContent get structure => _content ??= TextContent.parse(_plain);
   @override
-  SelectionParticipant? get selectionParticipant => _selection.participant;
-  int get stringPainterLayoutCountForTest => _host!.debugLayoutCount;
+  SelectionParticipant? get selectionParticipant => _selectionOrNull?.participant;
   TextPainter get painterForTest => _painter;
   Offset get textPaintOrigin {
     final center = _icon
@@ -219,31 +206,27 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
     return (_input?.contentOrigin ?? Offset.zero) + _alignment + center;
   }
 
-  String? get semanticsTextLabel => _icon ? null : _content!.span.toPlainText().replaceAll('\ufffc', '');
+  String? get semanticsTextLabel => _icon ? null : (_content?.span.toPlainText() ?? _plain).replaceAll('\ufffc', '');
   TextOverflow get _overflow => _icon ? TextOverflow.visible : _input!.style.textOverflow ?? TextOverflow.visible;
   bool get textOverflows =>
-      _constraints != null &&
+      _painter.hasLayout &&
       (_painter.didExceedMaxLines || _painter.width > _size.width || _painter.height > _size.height);
   bool get overflowNeedsClipping => _overflow != TextOverflow.visible && textOverflows;
 
   /// 绑定宿主；选区参与者在挂载到文档根下时才创建。
   void bindHost({required RenderDiv host}) {
     _host = host;
-    _elementManaged = host.ownerNode != null;
     PaintingBinding.instance.systemFonts.addListener(_fontsChanged);
-  }
-
-  @override
-  ContentElementBinding createElementBinding(ContentElementHost host) {
-    _elementManaged = true;
-    return TextElementBinding(host, this);
   }
 
   /// 推送文本专属环境，普通视图不持有这些依赖与状态。
   void updateEnvironment(TextEnvironment environment) {
     if (_environment == environment) return;
-    final directionChanged = _environment?.direction != environment.direction;
+    final previous = _environment;
     _environment = environment;
+    // 第一次挂载时盒子尚未布局，既没有旧段落，也没有旧语义需要作废。
+    if (previous == null && _input == null) return;
+    final directionChanged = previous?.direction != environment.direction;
     invalidateLayout();
     _host!.markNeedsLayout();
     if (directionChanged) _host!.markNeedsSemanticsUpdate();
@@ -260,9 +243,10 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
   }
 
   TextPaintInput _paintInput({ResolvedStyle? style, Offset? origin}) {
+    assert(++BenchmarkProbe.textInputCount > 0);
     final resolved = style ?? _host!.committedResolvedStyle;
     final options = resolved.textOptions;
-    final view = _elementManaged ? null : _attachedView();
+    final view = _environment == null ? _attachedView() : null;
     final factor = view?.platformDispatcher.textScaleFactor ?? 1;
     return (
       style: resolved,
@@ -286,7 +270,7 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
         value is Widget ||
         value is Iterable ||
         value is InlineSpan ||
-        structure.spans.isNotEmpty ||
+        widgetSpans.isNotEmpty ||
         _icon != (value is IconData)) {
       return false;
     }
@@ -299,7 +283,7 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
     if (_host?.attached ?? false) _host!.markNeedsLayout();
   }
 
-  /// 等价内容保留缓存；非空换字沿用已解析样式和旧配置键，下一次布局仍校验新环境。
+  /// 等价内容保留缓存；非空换字沿用已解析样式，下一次布局仍校验新环境。
   @override
   void setPayload(Object? value, {TextContent? content, bool contentEquivalent = false}) {
     if (value is Widget || value is RenderObject) {
@@ -308,7 +292,7 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
     if (value is Iterable) value = value.where((item) => item != null).toList(growable: false);
     if (identical(rawChild, value)) return;
     contentEquivalent = contentEquivalent || _samePayload(rawChild, value);
-    if (!_elementManaged) {
+    if (_host?.managesSlots != true && (value is! String || content != null)) {
       // 只解析一次：校验和显示使用同一批占位，发布模式同样不能静默丢掉 Widget。
       content ??= TextContent.parse(value);
       if (content.spans.isNotEmpty) {
@@ -334,8 +318,8 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
       content = null;
     }
     final sameOwner = previous is String && _plain.isNotEmpty && value is String && value.isNotEmpty;
-    final configured = sameOwner ? _configuredFor : null;
-    _content = content ?? TextContent.parse(value);
+    final configured = sameOwner ? _configuredAlpha : null;
+    _content = content ?? (value is String ? null : TextContent.parse(value));
     _plain = value is String ? value : _content!.span.toPlainText(includeSemanticsLabels: false);
     invalidateLayout();
     if (configured != null) {
@@ -349,26 +333,25 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
               children: [TextSpan(text: _plain, style: original)],
             );
     }
-    _configuredFor = configured;
+    _configuredAlpha = configured;
     if (!sameOwner) syncSelectionParticipation();
     if (translated) {
-      _selection.participant?.notifySelectionTextReplaced();
+      _selectionOrNull?.participant?.notifySelectionTextReplaced();
     } else {
-      _selection.participant?.notifySelectionContentChanged();
+      _selectionOrNull?.participant?.notifySelectionContentChanged();
     }
     _host?.markNeedsLayout();
     _host?.markNeedsSemanticsUpdate();
   }
 
-  /// 作废主 painter 的独立配置键，它不随绘制原点的 input 提前更新。
+  /// 使主排版器的配置失效；仍保留旧输入供读取几何。
   void invalidatePaint() {
-    _configuredFor = null;
-    _selection.clearPaintCache();
+    _configuredAlpha = null;
+    _selectionOrNull?.clearPaintCache();
   }
 
   /// 字体或几何变化使当前排版失效。
   void invalidateLayout() {
-    _constraints = null;
     invalidatePaint();
     _painter.markNeedsLayout();
   }
@@ -376,7 +359,7 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
   TextStyle _baseStyle(TextPaintInput input) {
     if (!_icon) {
       final style = input.style.effectiveTextStyle();
-      final alpha = _host?.contentAlpha(input.style) ?? 255;
+      final alpha = _textAlpha(input.style);
       if (alpha == 255) return style;
       final color = style.color!;
       return style.copyWith(color: color.withValues(alpha: color.a * alpha / 255));
@@ -397,34 +380,44 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
     );
   }
 
-  Object _keyFor(TextPaintInput input) => (
-    input.style.textStyle,
-    input.style.textAlign,
-    input.style.softWrap,
-    input.style.textOverflow,
-    input.style.maxLines,
-    input.style.textDecorationLine,
-    input.style.textBackgroundColor,
-    input.style.inheritedBox,
-    _host?.contentAlpha(input.style) ?? 255,
-    input.style.textOptions,
-    input.textDirection,
-    input.textScaler,
-    input.locale,
-    _icon ? defaultTextAccessibility : input.accessibility,
-    _icon ? null : input.strutStyle,
-    _icon ? TextWidthBasis.parent : input.textWidthBasis,
-    _icon ? null : input.textHeightBehavior,
-    _icon ? null : TextPainter.fontWeightResolver,
-  );
+  int _textAlpha(ResolvedStyle style) => style.box.opacity == null ? 255 : _host?.contentAlpha(style) ?? 255;
 
-  /// 正式布局和重绘共用同一份配置键。测量副本不参与主排版器的缓存更新。
+  /// 对照上次实际使用的输入，不为每次布局和绘制另存一份大记录。
+  /// 盒尺寸、原点和变量不改变段落配置；透明度可能因选区参与而换合成策略。
+  bool _matchesPainter(TextPaintInput next) {
+    final old = _input;
+    if (old == null || _configuredAlpha == null || _configuredAlpha != _textAlpha(next.style)) return false;
+    final a = old.style, b = next.style;
+    if (!identical(a, b) &&
+        (a.textStyle != b.textStyle ||
+            a.textAlign != b.textAlign ||
+            a.softWrap != b.softWrap ||
+            a.textOverflow != b.textOverflow ||
+            a.maxLines != b.maxLines ||
+            a.textDecorationLine != b.textDecorationLine ||
+            a.textBackgroundColor != b.textBackgroundColor ||
+            a.inheritedBox != b.inheritedBox ||
+            a.textOptions != b.textOptions)) {
+      return false;
+    }
+    return old.textDirection == next.textDirection &&
+        old.textScaler == next.textScaler &&
+        old.locale == next.locale &&
+        (_icon ||
+            _configuredWeight == TextPainter.fontWeightResolver &&
+                old.accessibility == next.accessibility &&
+                old.strutStyle == next.strutStyle &&
+                old.textWidthBasis == next.textWidthBasis &&
+                old.textHeightBehavior == next.textHeightBehavior);
+  }
+
+  /// 正式布局和重绘共用配置；测量副本不会污染主排版器的输入。
   bool _updatePainter(TextPaintInput input) {
-    final key = _keyFor(input);
-    if (_configuredFor == key) return false;
+    if (_matchesPainter(input)) return false;
     assert(++BenchmarkProbe.textPainterConfigureCount > 0);
+    _configuredWeight = _icon ? null : TextPainter.fontWeightResolver;
     _configure(_painter, input);
-    _configuredFor = key;
+    _configuredAlpha = _textAlpha(input.style);
     return true;
   }
 
@@ -440,10 +433,12 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
     final strut = _icon ? null : input.strutStyle;
     if (_icon) {
       painter.text = TextSpan(text: String.fromCharCode((rawChild as IconData).codePoint), style: style);
+    } else if (_content == null && !accessibility.bold && spacing == null) {
+      painter.setText(TextSpan(text: _plain, style: style));
     } else {
       painter.setText(
         TextStyleAdapter.resolveSpan(
-          _content!.span,
+          structure.span,
           style,
           bold: accessibility.bold,
           spacing: spacing,
@@ -473,7 +468,8 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
     BoxConstraints available, {
     required bool dry,
   }) {
-    if (_content!.spans.isEmpty) return const [];
+    final spans = widgetSpans;
+    if (spans.isEmpty) return const [];
     final children = _children();
     final fonts = <double>[];
     painter.text!.visitChildren((span) {
@@ -481,8 +477,8 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
       return true;
     });
     final out = <PlaceholderDimensions>[];
-    for (var i = 0; i < _content!.spans.length; i++) {
-      final span = _content!.spans[i];
+    for (var i = 0; i < spans.length; i++) {
+      final span = spans[i];
       final child = children[i];
       final scale = switch (span) {
         SelfScaledWidgetSpan() => 1.0,
@@ -511,21 +507,25 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
   /// 普通文本和富文本使用同一条真实布局路径。
   Size layoutContent(BoxConstraints constraints, TextPaintInput input, {bool fillWidth = false}) {
     _updatePainter(input);
-    _painter.setPlaceholderDimensions(_placeholders(_painter, constraints, dry: false));
-    _minWidth = fillWidth && input.style.box.alignment == null && constraints.hasBoundedWidth
-        ? constraints.maxWidth
-        : 0;
-    _painter.layout(minWidth: _minWidth, maxWidth: _maxWidth(input, constraints.maxWidth));
-    _constraints = constraints;
+    final inline = widgetSpans.isNotEmpty;
+    if (inline) _painter.setPlaceholderDimensions(_placeholders(_painter, constraints, dry: false));
+    final tight = fillWidth && input.style.box.alignment == null && constraints.hasBoundedWidth;
+    _painter.layout(minWidth: tight ? constraints.maxWidth : 0, maxWidth: _maxWidth(input, constraints.maxWidth));
     _input = input;
-    _size = constraints.loosen().constrain(_icon ? Size.square(_iconExtent(input)) : _painter.size);
-    _selection.clearPaintCache();
-    final boxes = _painter.inlinePlaceholderBoxes ?? const <TextBox>[];
-    final children = _children();
-    for (var i = 0; i < children.length; i++) {
-      final data = children[i].parentData! as DivTextParentData;
-      data.visible = i < boxes.length;
-      data.offset = data.visible ? Offset(boxes[i].left, boxes[i].top) : Offset.zero;
+    final measured = _icon ? Size.square(_iconExtent(input)) : _painter.size;
+    _size = measured.width <= constraints.maxWidth && measured.height <= constraints.maxHeight
+        ? measured
+        : constraints.loosen().constrain(measured);
+    _selectionOrNull?.clearPaintCache();
+    // inlinePlaceholderBoxes 会向段落查询几何；没有 WidgetSpan 就不跨这层边界。
+    if (inline) {
+      final boxes = _painter.inlinePlaceholderBoxes ?? const <TextBox>[];
+      final children = _children();
+      for (var i = 0; i < children.length; i++) {
+        final data = children[i].parentData! as DivTextParentData;
+        data.visible = i < boxes.length;
+        data.offset = data.visible ? Offset(boxes[i].left, boxes[i].top) : Offset.zero;
+      }
     }
     _updateFade(input);
     return _size;
@@ -533,7 +533,7 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
 
   /// dry/intrinsic 使用常驻测量副本，不改主排版及子项位置；配置未变时直接复制已解析的文本。
   flutter.TextPainter _probe(TextPaintInput input, BoxConstraints constraints, {bool fillWidth = false}) {
-    final painter = _configuredFor == _keyFor(input) ? _painter.syncMeasurer() : _configure(_painter.measurer, input);
+    final painter = _matchesPainter(input) ? _painter.syncMeasurer() : _configure(_painter.measurer, input);
     painter.setPlaceholderDimensions(_placeholders(painter, constraints, dry: true));
     final tight = fillWidth && input.style.box.alignment == null && constraints.hasBoundedWidth;
     return painter
@@ -563,24 +563,15 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
   double _intrinsicHeight(TextPaintInput input, double width) =>
       computeDryMetrics(BoxConstraints(maxWidth: width), input).size.height;
 
-  /// 最终盒尺寸确定后统一更新文本原点。
-  void repositionAlignedText(TextPaintInput input, {required double contentW, required double contentH}) {
-    _input = input;
-    _alignment =
-        input.style.box.alignment
-            ?.resolve(input.textDirection)
-            .alongOffset(Offset(contentW - _size.width, contentH - _size.height)) ??
-        Offset.zero;
-  }
-
   double? computeDistanceToActualBaseline(TextBaseline baseline) =>
       textPaintOrigin.dy + _painter.computeDistanceToActualBaseline(baseline);
   void _refresh(TextPaintInput input) {
-    if (_constraints == null) return;
+    if (!_painter.hasLayout) return;
+    final changed = _updatePainter(input);
     _input = input;
-    if (!_updatePainter(input)) return;
-    _painter.layout(minWidth: _minWidth, maxWidth: _maxWidth(input, _constraints!.maxWidth));
-    _selection.clearPaintCache();
+    if (!changed) return;
+    _painter.refreshLayout();
+    _selectionOrNull?.clearPaintCache();
   }
 
   void _updateFade(TextPaintInput input) {
@@ -623,14 +614,24 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
       }
       canvas.clipRect(origin & _size);
     }
-    _selection.paintText(
-      canvas,
-      offset,
-      input,
-      selection: selection,
-      selectionColor: selectionColor,
-      selectionTextColor: selectionTextColor,
-    );
+    final mirror = _icon && (rawChild as IconData).matchTextDirection && input.textDirection == .rtl;
+    if (mirror) {
+      canvas.save();
+      canvas.translate(origin.dx * 2 + _painter.width, 0);
+      canvas.scale(-1, 1);
+    }
+    if (selection == null) {
+      _painter.paint(canvas, origin);
+    } else {
+      _selection.paintText(
+        canvas,
+        offset,
+        selection: selection,
+        selectionColor: selectionColor,
+        selectionTextColor: selectionTextColor,
+      );
+    }
+    if (mirror) canvas.restore();
     for (final child in _children()) {
       final data = child.parentData! as DivTextParentData;
       if (!data.visible || data.scale == 0) continue;
@@ -659,7 +660,7 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
 
   /// 按官方 span 字符位置交给框架派发事件，先命中真实占位子项。
   bool hitTestContent(BoxHitTestResult result, Offset position) {
-    if (_constraints == null) return false;
+    if (!_painter.hasLayout) return false;
     final local = position - textPaintOrigin;
     for (final child in _children().reversed) {
       final data = child.parentData! as DivTextParentData;
@@ -685,7 +686,7 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
       ),
     );
     if (!boxes.any((box) => _accepts(box.toRect(), local))) return false;
-    final span = _content!.span.getSpanForPosition(TextPosition(offset: glyph.graphemeClusterCodeUnitRange.start));
+    final span = structure.span.getSpanForPosition(TextPosition(offset: glyph.graphemeClusterCodeUnitRange.start));
     // 占位子项没有命中时，不能把它原来的布局盒当作可点击文字挡住后方内容。
     if (span is WidgetSpan) return false;
     if (span is HitTestTarget) result.add(HitTestEntry(span as HitTestTarget));
@@ -693,18 +694,32 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
   }
 
   bool _accepts(Rect box, Offset point) {
+    if (box.contains(point)) return true;
     final line = _selection._nearestLine(box.center.dy);
-    return box.contains(point) ||
-        (line != null &&
-            point.dx >= box.left &&
-            point.dx <= box.right &&
-            point.dy >= line.top &&
-            point.dy <= line.bottom);
+    return line != null &&
+        point.dx >= box.left &&
+        point.dx <= box.right &&
+        point.dy >= line.top &&
+        point.dy <= line.bottom;
   }
 
   /// 选择协议由独立适配对象实现，保留文本引擎现有的查询入口。
+  /// 先探测可选文档，再分配适配器。保留节点换父、文档在原地启用时也会重新登记。
   @override
-  void syncSelectionParticipation() => _selection.syncSelectionParticipation();
+  void syncSelectionParticipation() {
+    final host = _host;
+    if (host == null) return;
+    final participant = _selectionOrNull?.participant;
+    if (!host.attached) {
+      participant?.detachFromSelectionRoot();
+    } else if (participant != null) {
+      participant.reattachSelectionRoot();
+    } else if (hasSelectionRegistrarAbove(host)) {
+      _selection._ensureParticipant().reattachSelectionRoot();
+      // 从纯文字切换为可选内容后，选区背景与字形需要整体合成。
+      if (host.committedResolvedStyle.box.opacity != null) host.markNeedsCompositingBitsUpdate();
+    }
+  }
 
   @override
   Rect? get selectionHitTestBounds => _selection.selectionHitTestBounds;
@@ -776,8 +791,14 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
 
   @override
   void finishLayout(Size contentSize) {
-    repositionAlignedText(_paintInput(), contentW: contentSize.width, contentH: contentSize.height);
-    _selection.participant?.notifySelectionGeometryChanged();
+    // 同一轮真实排版已经保存了内容原点、环境和最终样式，不再组装一次输入。
+    final input = _input!;
+    _alignment =
+        input.style.box.alignment
+            ?.resolve(input.textDirection)
+            .alongOffset(Offset(contentSize.width - _size.width, contentSize.height - _size.height)) ??
+        .zero;
+    _selectionOrNull?.participant?.notifySelectionGeometryChanged();
   }
 
   @override
@@ -810,12 +831,19 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
 
   @override
   void paint(PaintingContext context, Offset offset) {
-    final participant = _selection.participant;
+    final participant = _selectionOrNull?.participant;
     final range = participant?.currentSelectionRange;
+    // 组件的环境变更会失效布局。独立盒没有这种通知，仍从当前 View 读取。
+    final layout = _input;
+    final reuse =
+        layout != null &&
+        _environment != null &&
+        _painter.hasLayout &&
+        identical(layout.style, _host!.committedResolvedStyle);
     paintContent(
       context,
       offset,
-      _paintInput(),
+      reuse ? layout : _paintInput(),
       selection: range,
       selectionColor: range == null ? null : participant!.effectiveSelectionBgColor,
       selectionTextColor: range == null ? null : participant!.effectiveSelectionTextColor,
@@ -830,7 +858,7 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
       _lastHitIncludedTextContent = hitTestContent(result, position);
 
   @override
-  MouseCursor get cursor => _selection._showsSelectableTextCursor && _lastHitIncludedTextContent
+  MouseCursor get cursor => _lastHitIncludedTextContent && _selectionOrNull?._showsSelectableTextCursor == true
       ? SystemMouseCursors.text
       : MouseCursor.defer;
 
@@ -838,7 +866,7 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
   bool get needsCompositing => false;
 
   @override
-  bool get clipsHitBounds => _constraints != null && overflowNeedsClipping;
+  bool get clipsHitBounds => _painter.hasLayout && overflowNeedsClipping;
 
   @override
   void visitHitBoundsChildren(void Function(RenderBox child, Offset offset) visitor) {
@@ -896,7 +924,7 @@ class TextEngine extends SelectionContent implements DivContent, LazySelectionPa
   @override
   void dispose() {
     _unbindText();
-    _selection.dispose();
+    _selectionOrNull?.dispose();
     PaintingBinding.instance.systemFonts.removeListener(_fontsChanged);
     _painter.dispose();
     _host = null;

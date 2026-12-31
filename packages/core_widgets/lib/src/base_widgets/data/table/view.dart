@@ -47,7 +47,7 @@ class Table extends StatefulWidget {
   /// 用户交互事件；程序直接调用 controller 不触发这些回调。
   final TableEvent event;
 
-  /// 同时提供行单击和双击时，首击立即切换当前行并发出单击，第二击仅发出双击。
+  /// 首击确认即切换当前行并发出单击，第二次按下即发出行双击，不再等待抬起。
   /// 默认保持单击与双击互斥。不影响表头、行内编辑器和复选框。
   final bool immediateTap;
 
@@ -784,25 +784,27 @@ class _TableViewState extends State<Table> {
     final onSecondaryTap = event.onRowSecondaryTap;
     if (!tap && onDoubleTap == null && onSecondaryTap == null) return null;
     final immediate = widget.immediateTap && onDoubleTap != null;
-    return Event(
-      config: immediate ? const EventConfig(ignoreDoubleTapDelay: true) : null,
+    // 桌面打开行后可能替换整个列表，不能让这次按下继续起拖或在新内容上补发单击。
+    final activate = onDoubleTap == null
+        ? null
+        : (TapEventDetails details) {
+            details.stopPropagation();
+            if (immediate && !details.eagerGesture(cancelSelfTap: true)) return;
+            _controller.currentRow = row.row;
+            onDoubleTap(row);
+          };
+    return .new(
+      config: immediate ? const .new(ignoreDoubleTapDelay: true) : null,
       onTap: !tap
           ? null
           : (details) {
-              if (!immediate || details.tapCount <= 1) {
-                _selectCurrent(row.row);
-                event.onRowTap?.call(row);
-              }
+              _selectCurrent(row.row);
+              event.onRowTap?.call(row);
               details.stopPropagation();
             },
       // 双击与右键在派发回调前先把该行设为当前行，但不派发 onCurrentChanged。
-      onDoubleTap: onDoubleTap == null
-          ? null
-          : (details) {
-              _controller.currentRow = row.row;
-              onDoubleTap(row);
-              details.stopPropagation();
-            },
+      onDoubleTapDown: immediate ? activate : null,
+      onDoubleTap: immediate ? null : activate,
       onSecondaryTap: onSecondaryTap == null
           ? null
           : (details) {

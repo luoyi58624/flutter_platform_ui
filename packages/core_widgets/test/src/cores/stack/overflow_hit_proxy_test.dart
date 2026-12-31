@@ -6,7 +6,14 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/src/cores/div/render/hit_bounds.dart' show OverflowHitTestBoundary;
 import 'package:core_widgets/style.dart';
 import 'package:flutter/rendering.dart'
-    show BoxHitTestResult, RenderTransform, RenderClipPath, RenderClipRRect, RenderClipRect, RenderProxyBox;
+    show
+        BoxHitTestResult,
+        RenderTransform,
+        RenderClipPath,
+        RenderClipRRect,
+        RenderClipRect,
+        RenderProxyBox,
+        RenderMouseRegion;
 import 'package:flutter/widgets.dart' as flutter show Stack;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -148,6 +155,26 @@ class _ReorderFixtureState extends State<_ReorderFixture> {
 }
 
 void main() {
+  testWidgets('穿透式鼠标观察层已经记录的子树，溢出代理不再投递第二次', (tester) async {
+    final hits = <String>[];
+    await tester.pumpWidget(
+      _app(
+        Stack(
+          children: [
+            _target('下层', hits),
+            _ForeignClip(() => RenderMouseRegion(opaque: false), child: Stack(children: [_target('按钮', hits)])),
+          ],
+        ),
+      ),
+    );
+    final target = find.byKey(const ValueKey('按钮'));
+    final node = tester.renderObject(target);
+    final hit = tester.hitTestOnBinding(tester.getCenter(target));
+    expect(hit.path.where((entry) => identical(entry.target, node)), hasLength(1));
+    final behind = tester.renderObject(find.byKey(const ValueKey('下层')));
+    expect(hit.path.where((entry) => identical(entry.target, behind)), hasLength(1));
+  });
+
   testWidgets('外部约束、行列与变换夹层不截断溢出命中路径', (tester) async {
     for (final behavior in HitTestBehavior.values) {
       final log = <String>[];

@@ -57,7 +57,7 @@ void main() {
     }
 
     Future<void> hover(WidgetTester tester, Key key) async {
-      renderDivOf(tester, key).setHover(true);
+      tester.element<DivElement>(find.byKey(key)).setHover(true);
       await tester.pump();
     }
 
@@ -98,7 +98,7 @@ void main() {
         expect(render.size, const Size(200, 48));
         expect(render.committedResolvedStyle.box.bgColor, Color(0xFF4CAF50));
 
-        render.setDark(true);
+        DivElement.from(render)!.setDarkForTest(true);
         await tester.pump();
         expect(render.committedResolvedStyle.textStyle.color, _darkText);
       });
@@ -703,7 +703,7 @@ void main() {
         final r = outer(tester);
         final layoutsBefore = r.debugLayoutCount;
 
-        r.setHover(true);
+        DivElement.from(r)!.setHover(true);
         await tester.pump();
 
         expect(r.debugLayoutCount, greaterThan(layoutsBefore), reason: 'aspectRatio layout-affecting，hover 应重 layout');
@@ -917,6 +917,32 @@ void main() {
 
         // SingleChildScrollView 横向无限 → percent 退化为 null → child intrinsic 20
         expect(tester.getSize(find.byKey(const ValueKey('target'))).width, 20);
+      });
+
+      testWidgets('仅声明上下限时传递父级更大的下限，显式尺寸和对齐仍允许内容收缩', (tester) async {
+        const leaf = ValueKey('leaf');
+        Future<Size> content(Style style) async {
+          await tester.pumpWidget(
+            ElTestApp(
+              home: Center(
+                child: SizedBox(
+                  width: 300,
+                  height: 80,
+                  child: Div(
+                    style: style.copyWith(padding: const EdgeInsets.all(8)),
+                    child: const TestBox(key: leaf, width: 20, height: 20),
+                  ),
+                ),
+              ),
+            ),
+          );
+          return tester.getSize(find.byKey(leaf));
+        }
+
+        expect(await content(const .new(minWidth: 224, minHeight: 48)), const Size(284, 64));
+        expect(await content(const .new(maxWidth: 320, maxHeight: 96)), const Size(284, 64));
+        expect(await content(const .new(width: 300, height: 80)), const Size(20, 20));
+        expect(await content(const .new(minWidth: 224, alignment: .center)), const Size(20, 20));
       });
 
       testWidgets('显式 width 父给子宽松约束：子 50% 相对内容盒，且可小于父', (tester) async {

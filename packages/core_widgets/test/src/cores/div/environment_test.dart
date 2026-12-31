@@ -3,6 +3,7 @@
 
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/src/cores/div/element/element.dart' show DivElementTestAccess;
 import 'package:core_widgets/style.dart';
 import 'package:flutter/foundation.dart' show DiagnosticPropertiesBuilder;
 import 'package:flutter_test/flutter_test.dart';
@@ -140,14 +141,22 @@ void main() {
         ),
       ),
     );
+    final element = tester.element<DivElement>(find.byKey(key));
+    expect(element.resourcesForTest.timeline, isFalse);
     expect(_background(tester, key), _light, reason: '首次挂载不过渡。');
 
-    update(() => brightness = .dark);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(_background(tester, key), isNot(anyOf(_light, _dark)));
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(_background(tester, key), _dark);
+    for (final next in [Brightness.dark, Brightness.light]) {
+      update(() => brightness = next);
+      await tester.pump();
+      expect(element.resourcesForTest.ticker, isTrue);
+      await tester.pump(const .new(milliseconds: 100));
+      expect(_background(tester, key), isNot(anyOf(_light, _dark)));
+      await tester.pump(const .new(milliseconds: 100));
+      expect(_background(tester, key), next == .dark ? _dark : _light);
+      expect(element.resourcesForTest.ticker, isFalse);
+      expect(element.resourcesForTest.timeline, isFalse, reason: '没有局部过渡声明时，主题采样结束即释放临时时间线');
+      expect(element.currentStyle, same(element.targetStyle));
+    }
   });
 
   testWidgets('切换当帧按明暗派生样式重建的视图沿用作用域过渡，帧后恢复普通更新', (tester) async {

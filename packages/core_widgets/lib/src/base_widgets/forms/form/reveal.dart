@@ -91,7 +91,7 @@ final class _FormReveal with WidgetsBindingObserver {
     final keyboard =
         primary != null &&
         FocusUtil.canRestoreFocus(primary) &&
-        DivRenderObserver.from(primary.context?.findRenderObject())?.interaction.focusVisible == true;
+        DivElement.from(primary.context?.findRenderObject())?.focusVisible == true;
     FocusUtil.requestFocus(target, reason: keyboard ? .keyboard : null);
   }
 

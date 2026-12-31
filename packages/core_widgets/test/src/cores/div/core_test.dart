@@ -32,7 +32,7 @@ void main() {
     Widget host(Widget child) => ElTestApp(
       home: TestFrame(child: FocusScope(child: child)),
     );
-    DivElement element(WidgetTester tester, Key key) => tester.element(find.byKey(key)) as DivElement;
+    DivElement element(WidgetTester tester, Key key) => tester.element<DivElement>(find.byKey(key));
 
     testWidgets('自动聚焦不添加按钮语义，选择 enter 策略后仅按 Enter 点击', (tester) async {
       const key = ValueKey('autofocus-div');
@@ -52,8 +52,8 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(element(tester, key).hasPrimaryFocus, isTrue);
-      expect((element(tester, key).widget as Div).semantics, isNull);
+      expect(element(tester, key).focusNode?.hasPrimaryFocus, isTrue);
+      expect(element(tester, key).widget.semantics, isNull);
       expect(taps, 0);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       expect(taps, 1);
@@ -74,12 +74,12 @@ void main() {
       );
       await tester.pumpWidget(tree(true));
       await tester.pump();
-      expect(element(tester, first).hasPrimaryFocus, isTrue);
-      expect(element(tester, second).hasPrimaryFocus, isFalse);
+      expect(element(tester, first).focusNode?.hasPrimaryFocus, isTrue);
+      expect(element(tester, second).focusNode?.hasPrimaryFocus, isFalse);
       await tester.pumpWidget(tree(false));
       await tester.pumpWidget(tree(true));
       await tester.pump();
-      expect(element(tester, first).hasPrimaryFocus, isTrue);
+      expect(element(tester, first).focusNode?.hasPrimaryFocus, isTrue);
     });
 
     testWidgets('未开启 autofocus 不创建焦点来源，动态开启后登记一次', (tester) async {
@@ -96,10 +96,10 @@ void main() {
         ),
       );
       await tester.pumpWidget(tree(false));
-      expect(element(tester, key).hasPrimaryFocus, isNull);
+      expect(element(tester, key).focusNode?.hasPrimaryFocus, isNull);
       await tester.pumpWidget(tree(true));
       await tester.pump();
-      expect(element(tester, key).hasPrimaryFocus, isTrue);
+      expect(element(tester, key).focusNode?.hasPrimaryFocus, isTrue);
       other.requestFocus();
       await tester.pump();
       await tester.pumpWidget(tree(false));
@@ -150,14 +150,14 @@ void main() {
       await tester.pumpWidget(tree(false));
       await tester.pump();
       final original = element(tester, key);
-      expect(original.hasPrimaryFocus, isTrue);
+      expect(original.focusNode?.hasPrimaryFocus, isTrue);
       other.requestFocus();
       await tester.pump();
-      expect(original.hasPrimaryFocus, isFalse);
+      expect(original.focusNode?.hasPrimaryFocus, isFalse);
       await tester.pumpWidget(tree(true));
       await tester.pump();
       expect(element(tester, key), same(original));
-      expect(original.hasPrimaryFocus, isTrue);
+      expect(original.focusNode?.hasPrimaryFocus, isTrue);
       await tester.pumpWidget(const TestBox(width: 0, height: 0));
       await tester.pump();
       expect(tester.takeException(), isNull);
@@ -209,7 +209,7 @@ void main() {
         ),
       ),
     );
-    final render = tester.renderObject<RenderDiv>(find.byType(Div));
+    final element = tester.element<DivElement>(find.byType(Div));
     expect(
       (
         styleContext.hasHover,
@@ -222,15 +222,15 @@ void main() {
     );
     expect(styleContext.isSelected, isTrue);
     expect(styleContext.isDisabled, isFalse);
-    render.setHover(true);
+    element.setHover(true);
     expect((styleContext.hasHover, styleContext.hasTap), (true, false));
-    render.setTap(true);
+    element.setPressed(true);
     expect((styleContext.hasHover, styleContext.hasTap), (true, true));
-    render.setFocusWithin(true);
+    element.setFocusWithin(true);
     expect((styleContext.hasFocus, styleContext.hasFocusWithin, styleContext.hasFocusVisible), (false, true, false));
-    render.setFocus(true);
+    element.setFocus(true);
     expect((styleContext.hasFocus, styleContext.hasFocusWithin, styleContext.hasFocusVisible), (true, true, false));
-    render.setFocus(true, focusVisible: true);
+    element.setFocus(true, focusVisible: true);
     expect(
       (
         styleContext.hasHover,
@@ -241,7 +241,7 @@ void main() {
       ),
       (true, true, true, true, true),
     );
-    render.disabled = true;
+    element.setDisabledForTest(true);
     expect((styleContext.isDisabled, styleContext.hasHover, styleContext.hasTap), (true, false, false));
   });
 
@@ -315,10 +315,10 @@ void main() {
         ),
       ),
     );
-    final render = tester.renderObject<RenderDiv>(find.byType(Div));
-    expect(render.internalStateHas(DivState.xl), isTrue);
-    expect(render.internalStateHas(DivState.focusVisible), isFalse);
-    expect(render.committedResolvedStyle.box.bgColor, Color(0xff445566));
+    final element = tester.element<DivElement>(find.byType(Div));
+    expect(element.stateBitsForTest & (1 << DivState.xl.index) != 0, isTrue);
+    expect(element.focusVisible, isFalse);
+    expect(element.currentStyle.box.bgColor, Color(0xff445566));
   });
 
   group('事件光标与视图禁用', () {
@@ -385,7 +385,7 @@ void main() {
       expect(tester.binding.mouseTracker.debugDeviceActiveCursor(1), SystemMouseCursors.click);
       final render = tester.renderObject<RenderDiv>(find.byKey(key));
       final layouts = render.debugLayoutCount;
-      render.event = render.event!.copyWith(cursor: SystemMouseCursors.text);
+      DivElement.from(render)!.setEventForTest(EventEngin.of(render)!.event!.copyWith(cursor: SystemMouseCursors.text));
       expect(tester.binding.hasScheduledFrame, isTrue);
       expect(render.debugNeedsPaint, isFalse);
       await tester.pump();
@@ -415,9 +415,9 @@ void main() {
         ),
       );
       await tester.pumpWidget(tree(true));
-      final render = tester.renderObject<RenderDiv>(find.byKey(key));
-      expect(render.disabled, isTrue);
-      expect(render.committedResolvedStyle.box.bgColor, Color(0xff445566));
+      final element = tester.element<DivElement>(find.byKey(key));
+      expect(element.disabled, isTrue);
+      expect(element.currentStyle.box.bgColor, Color(0xff445566));
       expect(node.canRequestFocus, isFalse);
       final mouse = await tester.createGesture(kind: .mouse, pointer: 1);
       addTearDown(mouse.removePointer);
@@ -427,24 +427,24 @@ void main() {
       await tester.tapAt(Offset(20, 20));
       expect(taps, 0);
       await tester.pumpWidget(tree(true));
-      expect(render.disabled, isTrue);
+      expect(element.disabled, isTrue);
       expect(node.canRequestFocus, isFalse);
       await tester.pumpWidget(tree(false));
-      expect(render.disabled, isFalse);
-      expect(render.committedResolvedStyle.box.bgColor, Color(0xff112233));
+      expect(element.disabled, isFalse);
+      expect(element.currentStyle.box.bgColor, Color(0xff112233));
       expect(node.canRequestFocus, isTrue);
       expect(tester.binding.mouseTracker.debugDeviceActiveCursor(1), SystemMouseCursors.click);
       await tester.tapAt(Offset(20, 20));
       expect(taps, 1);
       await tester.pumpWidget(tree(true));
       await tester.pumpWidget(tree(true, hasEvent: false));
-      expect(render.disabled, isTrue);
+      expect(element.disabled, isTrue);
       expect(node.canRequestFocus, isFalse);
-      expect(render.committedResolvedStyle.box.bgColor, Color(0xff445566));
+      expect(element.currentStyle.box.bgColor, Color(0xff445566));
       await tester.pumpWidget(tree(false, hasEvent: false));
-      expect(render.disabled, isFalse);
+      expect(element.disabled, isFalse);
       expect(node.canRequestFocus, isTrue);
-      expect(render.committedResolvedStyle.box.bgColor, Color(0xff112233));
+      expect(element.currentStyle.box.bgColor, Color(0xff112233));
     });
   });
 
@@ -594,7 +594,7 @@ void main() {
           ),
         ),
       );
-      final source = tester.renderObject<RenderDiv>(find.byKey(key));
+      final source = tester.element<DivElement>(find.byKey(key));
       late StateSetter rebuild;
       var updateDuringRead = false;
       int? first;
@@ -604,11 +604,11 @@ void main() {
         StatefulBuilder(
           builder: (context, setState) {
             rebuild = setState;
-            if (updateDuringRead) source.style = style(2, 2);
+            if (updateDuringRead) source.replaceStyleForTest(style(2, 2));
             first = Div.of(context).getVar<int>('first');
             if (updateDuringRead) {
               updateDuringRead = false;
-              source.style = style(1, 2);
+              source.replaceStyleForTest(style(1, 2));
             }
             second = Div.of(context).getVar<int>('second');
             return TestBox(width: 0, height: 0);
@@ -706,16 +706,16 @@ void main() {
           ),
         ),
       );
-      final render = tester.renderObject<RenderDiv>(find.byKey(key));
-      final source = render.stateSource;
+      final element = tester.element<DivElement>(find.byKey(key));
+      final source = element.stateSource;
       expect(source.hasListenerFor(DivState.hovered), isTrue);
       rebuild(() => showReader = false);
       await tester.pump();
-      expect(render.stateSource, same(source));
+      expect(element.stateSource, same(source));
       expect(source.hasListeners, isFalse);
       expect(source.hasListenerFor(DivState.hovered), isFalse);
-      render.setTap(true);
-      expect(render.internalStateHas(DivState.pressed), isTrue);
+      element.setPressed(true);
+      expect(element.pressed, isTrue);
     });
 
     testWidgets('无 Div 祖先时可直接构造 StyleContext，Div.maybeOf 返回 null，Div.of 触发断言', (tester) async {
@@ -759,8 +759,8 @@ void main() {
             ),
           ),
         );
-        final first = tester.renderObject<RenderDiv>(find.byKey(firstKey));
-        final second = tester.renderObject<RenderDiv>(find.byKey(secondKey));
+        final first = tester.element<DivElement>(find.byKey(firstKey));
+        final second = tester.element<DivElement>(find.byKey(secondKey));
         final readerElement = readerKey.currentContext;
         first.setHover(true);
         await tester.pump();
@@ -801,7 +801,7 @@ void main() {
     }
 
     Future<void> hover(WidgetTester tester, Key key) async {
-      renderDivOf(tester, key).setHover(true);
+      tester.element<DivElement>(find.byKey(key)).setHover(true);
       await tester.pump();
     }
 
@@ -869,11 +869,11 @@ void main() {
         );
 
         await hover(tester, hoverKey);
-        renderDivOf(tester, activeKey).setTap(true);
-        renderDivOf(tester, focusKey).setFocus(true);
-        renderDivOf(tester, focusWithinKey).setFocusWithin(true);
-        renderDivOf(tester, disabledKey).disabled = true;
-        renderDivOf(tester, darkKey).setDark(true);
+        tester.element<DivElement>(find.byKey(activeKey)).setPressed(true);
+        tester.element<DivElement>(find.byKey(focusKey)).setFocus(true);
+        tester.element<DivElement>(find.byKey(focusWithinKey)).setFocusWithin(true);
+        tester.element<DivElement>(find.byKey(disabledKey)).setDisabledForTest(true);
+        tester.element<DivElement>(find.byKey(darkKey)).setDarkForTest(true);
         await tester.pump();
 
         expect(renderDivOf(tester, hoverKey).committedResolvedStyle.box.bgColor, const Color(0xFF3B82F6));
@@ -1012,7 +1012,7 @@ void main() {
           ),
         ),
       );
-      final host = tester.renderObject<RenderDiv>(find.byKey(hostKey));
+      final host = tester.element<DivElement>(find.byKey(hostKey));
       final child = tester.renderObject<RenderDiv>(find.byKey(childKey));
       final center = tester.getCenter(find.byKey(childKey));
       final mouse = await tester.createGesture(kind: .mouse, pointer: 1);
@@ -1022,7 +1022,7 @@ void main() {
       expect(activeCursor(tester), SystemMouseCursors.click);
       expect(enters, 1);
 
-      host.disabled = true;
+      host.setDisabledForTest(true);
       expect(tester.binding.hasScheduledFrame, isTrue, reason: '无视觉变体也要调度光标更新');
       await tester.pump();
       expect(activeCursor(tester), SystemMouseCursors.forbidden);
@@ -1030,7 +1030,7 @@ void main() {
       await tester.tapAt(center);
       expect(taps, 0);
 
-      host.disabled = false;
+      host.setDisabledForTest(false);
       await tester.pump();
       expect(activeCursor(tester), SystemMouseCursors.click);
       expect(enters, 2);
@@ -1063,7 +1063,7 @@ void main() {
       await tester.tapAt(center);
       expect(taps, 0);
 
-      tester.renderObject<RenderDiv>(find.byKey(hostKey)).disabled = false;
+      tester.element<DivElement>(find.byKey(hostKey)).setDisabledForTest(false);
       await tester.pump();
       expect(activeCursor(tester), SystemMouseCursors.click);
       await tester.tapAt(center);
@@ -1209,9 +1209,9 @@ void main() {
         ),
       );
       expect(renderOf(tester), same(render));
-      expect(render.targetStyleForTest.box.bgColor, destination);
+      expect(DivElement.from(render)!.targetStyle.box.bgColor, destination);
       expect(render.committedResolvedStyle.box.bgColor, incoming);
-      expect(render.hasActiveAnimationsForTest, isTrue);
+      expect(DivElement.from(render)!.hasActiveAnimationsForTest, isTrue);
 
       await tester.pump(const Duration(milliseconds: 100));
       final middle = render.committedResolvedStyle.box.bgColor;
@@ -1271,7 +1271,7 @@ void main() {
           ),
         );
         final render = renderOf(tester);
-        render.setDark(true);
+        DivElement.from(render)!.setDarkForTest(true);
         await tester.pump();
         expect(
           render.committedResolvedStyle.box.bgColor,
@@ -1471,15 +1471,15 @@ void main() {
         );
         final render = renderOf(tester);
 
-        render.setHover(true);
+        DivElement.from(render)!.setHover(true);
         await tester.pump();
         expect(render.committedResolvedStyle.box.bgColor, const Color(0xFFFF0000), reason: 'hover 命中');
 
-        render.disabled = true;
+        DivElement.from(render)!.setDisabledForTest(true);
         await tester.pump();
         expect(render.committedResolvedStyle.box.bgColor, const Color(0xFF999999), reason: 'disabled 胜出');
 
-        render.disabled = false;
+        DivElement.from(render)!.setDisabledForTest(false);
         await tester.pump();
         expect(
           render.committedResolvedStyle.box.bgColor,
@@ -1749,18 +1749,11 @@ void main() {
         );
         BenchmarkProbe.reset();
         await tester.pumpWidget(build(Color(0xffff0000)));
-        // T28 语义：mount 期 `_transitionsEnabled=false`（CSS 首次出现不过渡），
-        // `_reresolve` 传 driver=null，不 alloc；只在真正触发动画（style 变化 +
-        // 已启闸门）时才 ensure。
-        expect(BenchmarkProbe.animDriverInstantiateCount, 0, reason: 'mount 期不应 alloc driver');
-        // 触发 style 变化：闸门已开、有 transitions → ensure driver。
+        // 首挂没有入场起点，也就没有过渡。更新时才为实际改变的字段创建驱动。
+        expect(BenchmarkProbe.animDriverInstantiateCount, 0, reason: '首挂不应分配过渡驱动');
         await tester.pumpWidget(build(Color(0xff0000ff)));
         await tester.pump();
-        expect(
-          BenchmarkProbe.animDriverInstantiateCount,
-          greaterThanOrEqualTo(1),
-          reason: 'style 变化触发的 _reresolve 应 ensure driver',
-        );
+        expect(BenchmarkProbe.animDriverInstantiateCount, greaterThanOrEqualTo(1), reason: '样式变化命中过渡时应创建驱动');
       });
 
       testWidgets('变体声明 transitions（base 为 null）：hover 过渡仍动画、driver 按需 alloc', (tester) async {
@@ -1786,7 +1779,7 @@ void main() {
         expect(BenchmarkProbe.animDriverInstantiateCount, 0, reason: 'mount 期闸门未开，不 alloc');
 
         final render = tester.renderObject<RenderDiv>(find.byKey(key));
-        render.setHover(true);
+        DivElement.from(render)!.setHover(true);
         await tester.pump();
         await tester.pump(Duration(milliseconds: 100));
         final mid = render.committedResolvedStyle.box.bgColor;
@@ -1802,7 +1795,7 @@ void main() {
         const key = ValueKey('t28-state-source');
         BenchmarkProbe.reset();
         await tester.pumpWidget(shell(Div(key: key, style: .new(width: 40, height: 40))));
-        tester.renderObject<RenderDiv>(find.byKey(key)).stateSource.addListener(() {});
+        tester.element<DivElement>(find.byKey(key)).stateSource.addListener(() {});
         final snap = BenchmarkProbe.snapshot();
         expect(snap['stateSourceInstantiateCount'], greaterThanOrEqualTo(1));
       });
@@ -1831,20 +1824,20 @@ void main() {
 
         await tester.pumpWidget(shell(first));
         final render = tester.renderObject<RenderDiv>(find.byKey(key));
-        expect(render.ownerNode, same(first));
+        expect(DivElement.from(render)?.widget, same(first));
 
         await tester.pumpWidget(shell(second));
         expect(tester.renderObject<RenderDiv>(find.byKey(key)), same(render));
-        expect(render.ownerNode, same(second));
+        expect(DivElement.from(render)?.widget, same(second));
 
         await tester.pumpWidget(shell(TestBox()));
-        expect(render.ownerNode, isNull, reason: '释放后不再持有所属 Element');
+        expect(DivElement.from(render), isNull, reason: '释放后不再持有所属 Element');
       });
 
       test('独立使用的渲染对象没有来源节点', () {
-        final render = RenderDiv(style: Style(width: 10, height: 10));
+        final render = RenderDiv.resolved(.initial);
         addTearDown(render.dispose);
-        expect(render.ownerNode, isNull);
+        expect(DivElement.from(render), isNull);
       });
     });
   });

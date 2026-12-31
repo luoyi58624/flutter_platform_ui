@@ -288,14 +288,14 @@ void main() {
     );
     final initialBuilds = builds;
     expect(_wght(_plainStyle(tester, key)), 590);
-    _render(tester, key).setHover(true);
+    tester.element<DivElement>(find.byKey(key)).setHover(true);
     await tester.pump();
     expect(_plainStyle(tester, key).fontWeight, FontWeight.w700);
     expect(_wght(_plainStyle(tester, key)), 590);
     value.value = 300;
     await tester.pump();
     expect(_wght(_plainStyle(tester, key)), 300);
-    _render(tester, key).setHover(false);
+    tester.element<DivElement>(find.byKey(key)).setHover(false);
     await tester.pump();
     expect(_plainStyle(tester, key).fontWeight, FontWeight.w500);
     expect(_wght(_plainStyle(tester, key)), 300);

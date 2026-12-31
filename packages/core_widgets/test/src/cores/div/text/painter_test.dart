@@ -46,6 +46,42 @@ class _RecordingCanvas implements Canvas {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test('主排版按 Flutter 的实际失效重排，换色和测量副本均不消耗主布局次数', () {
+    final painter = TextPainter(textDirection: .ltr)
+      ..text = const TextSpan(
+        text: 'Ag',
+        style: .new(color: _black),
+      )
+      ..layout(minWidth: 120, maxWidth: 120);
+    addTearDown(painter.dispose);
+    expect(painter.hasLayout, isTrue);
+    expect(painter.debugLayoutCount, 1);
+    painter.text = const TextSpan(
+      text: 'Ag',
+      style: .new(color: _red),
+    );
+    expect(painter.hasLayout, isTrue);
+    painter.refreshLayout();
+    painter.syncMeasurer().layout(maxWidth: 60);
+    expect(painter.debugLayoutCount, 1);
+
+    painter.textWidthBasis = .longestLine;
+    expect(painter.hasLayout, isFalse);
+    painter.refreshLayout();
+    expect(painter.width, 120);
+    expect(painter.debugLayoutCount, 2);
+    painter.text = const TextSpan(
+      text: 'Ag',
+      style: .new(color: _red, fontSize: 20),
+    );
+    expect(painter.hasLayout, isFalse);
+    painter.refreshLayout();
+    expect(painter.width, 120);
+    expect(painter.debugLayoutCount, 3);
+    painter.markNeedsLayout();
+    expect(painter.hasLayout, isFalse);
+  });
+
   test('覆盖层复制段落参数、占位尺寸与排版约束，只替换字色并清除文字背景', () {
     final painter = TextPainter(
       text: const TextSpan(

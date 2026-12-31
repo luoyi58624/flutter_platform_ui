@@ -1,33 +1,32 @@
-import '../../../../flutter_widgets.dart';
-import '../element/content_binding.dart';
-import '../style/dependency_scope.dart';
-import '../../../foundation/benchmark_probe.dart';
-import 'engine.dart';
+part of '../element/element.dart';
 
-/// 文本启用时持有环境绑定与内联子树，退出时统一释放。
-class TextElementBinding implements ContentElementBinding {
-  /// 为当前文本引擎创建元素绑定。
-  TextElementBinding(this._host, this._engine);
+// 独立 Element 才能在退出文本时撤掉 Flutter 的继承依赖；不增加布局或绘制节点。
+class _TextEnvironment extends Widget {
+  _TextEnvironment(this.engine, this.host) : isIcon = engine.isIcon;
 
-  final ContentElementHost _host;
-  final TextEngine _engine;
-  Element? _environment;
+  final TextEngine engine;
+  final DivElement host;
+  final bool isIcon;
+
+  @override
+  Element createElement() => _TextEnvironmentElement(this);
+}
+
+class _TextEnvironmentElement extends Element {
+  _TextEnvironmentElement(_TextEnvironment super.widget);
+
+  _TextEnvironment get _configuration => widget as _TextEnvironment;
+
+  // 文本本来就需要可撤销的环境依赖。同一节点管理行内插槽，不为每行再分配绑定对象。
   List<Element> _children = const [];
   Set<Element>? _forgottenChildren;
 
-  @override
-  void update() {
-    final previous = _environment?.widget as _TextEnvironment?;
-    // 普通换字不改变继承环境；图标切换才需要重新选择缩放和无障碍参数。
-    if (previous == null || previous.isIcon != _engine.isIcon) {
-      _environment = _host.updateContentChild(_environment, _TextEnvironment(_engine, _host), null);
-    }
-    final spans = _engine.structure.spans;
-    if (_children.isNotEmpty || spans.isNotEmpty) {
-      _children = _host.updateContentChildren(_children, [
-        for (final span in spans) _scope(span.child),
-      ], _forgottenChildren);
-    }
+  void _updateSpans() {
+    final spans = _configuration.engine.widgetSpans;
+    if (_children.isEmpty && spans.isEmpty) return;
+    _children = updateChildren(_children, [
+      for (final span in spans) _scope(span.child),
+    ], forgottenChildren: _forgottenChildren);
     _forgottenChildren?.clear();
   }
 
@@ -41,15 +40,13 @@ class TextElementBinding implements ContentElementBinding {
     }());
     return StyleDependencyScope(
       key: child.key == null ? null : ValueKey(child.key),
-      host: _host.renderDiv,
-      child: _host.wrapFocusChild(child),
+      host: _configuration.host,
+      child: _configuration.host._wrapFocusChild(child),
     );
   }
 
   @override
   void visitChildren(ElementVisitor visitor) {
-    final environment = _environment;
-    if (environment != null) visitor(environment);
     final forgotten = _forgottenChildren;
     for (final child in _children) {
       if (forgotten == null || !forgotten.contains(child)) visitor(child);
@@ -57,47 +54,24 @@ class TextElementBinding implements ContentElementBinding {
   }
 
   @override
-  bool forgetChild(Element child) {
-    if (!_children.contains(child)) return false;
+  void forgetChild(Element child) {
+    assert(_children.contains(child));
     var forgotten = _forgottenChildren;
     if (forgotten == null) {
-      assert(() {
-        BenchmarkProbe.forgottenChildrenAllocCount++;
-        return true;
-      }());
+      assert(++BenchmarkProbe.forgottenChildrenAllocCount > 0);
       forgotten = _forgottenChildren = <Element>{};
     }
     forgotten.add(child);
     _children = List<Element>.of(_children)..remove(child);
-    return true;
+    super.forgetChild(child);
   }
 
   @override
-  void dispose({bool unmounting = false}) {
-    if (!unmounting) {
-      if (_children.isNotEmpty) _host.updateContentChildren(_children, const [], _forgottenChildren);
-      _host.updateContentChild(_environment, null, null);
-    }
-    _environment = null;
+  void unmount() {
+    super.unmount();
     _children = const [];
     _forgottenChildren = null;
   }
-}
-
-// 独立 Element 才能在退出文本时撤掉 Flutter 的继承依赖；不增加布局或绘制节点。
-class _TextEnvironment extends Widget {
-  _TextEnvironment(this.engine, this.host) : isIcon = engine.isIcon, super(key: ObjectKey(engine));
-
-  final TextEngine engine;
-  final ContentElementHost host;
-  final bool isIcon;
-
-  @override
-  Element createElement() => _TextEnvironmentElement(this);
-}
-
-class _TextEnvironmentElement extends Element {
-  _TextEnvironmentElement(_TextEnvironment super.widget);
 
   bool _debugBuilding = false;
 
@@ -106,7 +80,7 @@ class _TextEnvironmentElement extends Element {
 
   // 环境与文本共用宿主，仅为上下文和检查器提供观测入口，不承担渲染对象的挂卸。
   @override
-  RenderObject? get renderObject => mounted ? (widget as _TextEnvironment).host.renderDiv : null;
+  RenderObject? get renderObject => mounted ? _configuration.host.renderObject : null;
 
   @override
   Element? get renderObjectAttachingChild => null;
@@ -147,7 +121,7 @@ class _TextEnvironmentElement extends Element {
   }
 
   void _updateEnvironment() {
-    final engine = (widget as _TextEnvironment).engine;
+    final engine = _configuration.engine;
     engine.updateEnvironment((
       direction: Directionality.maybeOf(this) ?? TextDirection.ltr,
       locale: engine.isIcon ? null : Localizations.maybeLocaleOf(this),

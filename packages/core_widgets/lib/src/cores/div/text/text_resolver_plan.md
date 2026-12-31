@@ -1,6 +1,6 @@
 # Div 外部文本解析与自动翻译实施计划
 
-**状态**　引擎和[独立示例](../../../../../../../../element_plus/examples/translation_example/README.md)已落地。原方案基于 `f87de3d8`；当前契约见 [README](README.md#eltextresolver)。显示替换按浏览器的端点规则处理，区别于业务内容换绑。第 7.3 节为真机 Profile 验收方案，并非实测数据。
+**状态**　引擎和[独立示例](../../../../../../../../element_plus/examples/translation_example/README.md)已落地。原方案基于 `f87de3d8`；当前契约见 [README](README.md#textresolver)。显示替换按浏览器的端点规则处理，区别于业务内容换绑。第 7.3 节为真机 Profile 验收方案，并非实测数据。
 
 ## 1. 决策摘要
 
@@ -29,7 +29,7 @@
 | `src/cores/editable/rendering/{line,placeholder}.dart` | 编辑器行、探测与占位也使用 `TextPainter` | 保持共享 painter 的现有职责，避免干扰编辑器的输入、光标和组合区 |
 | `src/cores/div/element/element.dart` 和 `src/cores/div/text/engine.dart` | 满足条件时通过 `tryUpdatePayload` 原地换字，结构变化交给 Element | 保留源值监听与原有快速路径，译文变化不能触发子树重建 |
 | `src/cores/div/text/engine.dart` | 原始载荷判等，解析 `_content`、`_plain`，非空字符串可直接写 `_painter.text` | 直接赋值会绕过 `setText`。译文回调必须绕开原文的相等性早退 |
-| 同文件 `_keyFor`、`_configure`、`layoutContent`、`_probe` | 按配置键复用样式与测量副本。字重策略已纳入键 | 显示值是内容变化。不能只改缓存键，也不能在测量和绘制时发请求 |
+| 同文件 `_matchesPainter`、`_configure`、`layoutContent`、`_probe` | 对照排版输入、合成透明度和字重策略，复用样式与测量副本 | 显示值是内容变化。不能只改排版输入，也不能在测量和绘制时发请求 |
 | 同文件 `hitTestContent`、`describeSemantics` 及 `src/cores/div/text/selection.dart` | 命中按字形偏移查询 `_content.span`，默认语义取 span，选区和复制读 `_plain` | 所有消费者须看到同一份显示内容。仅替换画布文字会造成偏移和复制错误 |
 
 以 `Hello World` 变成 `你好世界` 为例。完成刷新后，`engine.payload` 仍为原始的 11 个 UTF-16 码元，选择长度应为 4，全选复制应返回“你好世界”。关闭插件后长度恢复为 11。显式设置的辅助功能名称始终优先。
@@ -116,7 +116,7 @@ void restoreOriginals() => TextResolver.instance = null;
 | --- | --- | --- |
 | `rawChild` / `payload` | 保存源声明，沿用现有 Iterable 归一化及等值规则 | 译文、双语串永远不回写到该字段。等值重建也保留最新声明对象 |
 | 私有可空绑定 | 仅接管时保存结果源、绑定身份、所属解析器代次和移除监听所需回调 | 每个引擎同一时刻最多绑定一个结果源。未接管时不创建通知器、闭包或空订阅 |
-| `_content` | 当前用于布局、行内占位、命中和默认语义的结构 | 仅支持不改变占位数量与顺序的替换。原有 `TextElementBinding` 不重挂子项 |
+| `_content` | 当前用于布局、行内占位、命中和默认语义的结构 | 仅支持不改变占位数量与顺序的替换。文本环境节点不重挂子项 |
 | `_plain` | 当前显示文本对应的纯文本与 UTF-16 偏移 | 与显示 span 使用 `includeSemanticsLabels: false` 得到的文本一致 |
 | `_painter.text` 和测量副本 | 使用有效样式排版当前显示结构 | 允许延迟到下一次配置。失效后绝不能用旧字形查询新内容 |
 
@@ -131,9 +131,9 @@ void restoreOriginals() => TextResolver.instance = null;
 建议从 `setPayload` 提取一个私有显示提交方法，保持单一的失效逻辑。以下为执行顺序，非最终 Dart 签名。
 
 1. 用最新声明组合候选显示内容。先检查文本、类型、样式和相关元数据。纯结果通知若最终显示值相同，立即返回。源 A 换成 B 即使译文相同，仍须先更新源身份和监听；涉及真实内容替换时保留原业务通知语义。
-2. 记录旧显示类别，判断能否复用非空字符串的 `_configuredFor` 和原样式。判断依据包含**实际显示值**，不可只看 `rawChild`。例如非空原文被解析为空串时，必须走完整路径。保留原有选择归属与合成位处理。
+2. 记录旧显示类别，判断能否复用非空字符串的主排版配置和原样式。判断依据包含**实际显示值**，不可只看 `rawChild`。例如非空原文被解析为空串时，必须走完整路径。保留原有选择归属与合成位处理。
 3. 同步写入 `_content` 和 `_plain`，调用现有 `invalidateLayout()`。该方法会清空约束、配置和选区绘制缓存，并使 painter 排版失效。不要在旧约束仍有效时发布新文本。
-4. 满足现有快路径条件时用新 `_plain` 和既有样式直接更新 `_painter.text`，仅恢复先前有效的配置键。同帧发生字体、颜色、方向、缩放或 locale 变化时，后续 `_keyFor` 比对仍须能触发完整配置。其他情况由 `_configure` 重建。
+4. 满足现有快路径条件时用新 `_plain` 和既有样式直接更新 `_painter.text`，仅保留先前有效的配置。同帧发生字体、颜色、方向、缩放或 locale 变化时，后续 `_matchesPainter` 比对仍须能触发完整配置。其他情况由 `_configure` 重建。
 5. 按需同步选择参与者，通知内容变化，调用宿主的 `markNeedsLayout()` 和 `markNeedsSemanticsUpdate()`。实际布局交回流水线。结果回传不经 Element 的 `markNeedsBuild()`，不重建文本环境。
 6. `_probe`、dry layout、intrinsic、基线、渐隐探测与选中色覆盖层只消费已提交内容。禁止在这些路径重复解析、订阅、发请求或修改业务数据。
 

@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/div_test_api.dart';
 
 class _IntrinsicDiv extends RenderDiv {
+  _IntrinsicDiv() : super.resolved(.initial);
+
   final calls = List<int>.filled(4, 0);
 
   @override

@@ -1,9 +1,21 @@
 /// Div 的视图、交互与渲染接口。
+///
+/// 读普通节点从 [DivElement 的首挂和更新](element/README.md) 开始。
+/// 单独使用：[样式求值](style/engin/README.md) · [输入](event/README.md) · [快照渲染](render/README.md)。
 library;
 
-// 视图与环境
+// 视图、样式引擎与环境
 export 'div.dart' show Div;
-export 'style/context.dart' show StyleContext;
+export 'element/element.dart' show DivElement;
+export 'style/index.dart'
+    show
+        StyleEngin,
+        StyleContext,
+        ThemeModeProvider,
+        ThemeModeData,
+        BreakpointProvider,
+        BreakpointContextExt,
+        BreakpointData;
 
 // 事件（声明从 event.dart 导入）
 export 'stop_propagation.dart' show StopPropagation;
@@ -31,7 +43,6 @@ export 'semantics/semantics.dart' show Semantics, SemanticsExt;
 export 'text/engine.dart' show TextResolver;
 export 'text/painter.dart' show TextPainter;
 
-// 渲染对象和观察接口
+// 渲染对象与边框绘制
 export 'render/div.dart' show RenderDiv;
-export 'render/observer.dart' show DivRenderObserver, DivStyleBinding;
 export 'render/box_painter.dart' show DivBorderPainter;

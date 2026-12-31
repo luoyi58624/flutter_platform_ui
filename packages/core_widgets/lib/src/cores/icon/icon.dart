@@ -180,7 +180,7 @@ class Icon extends Div implements InlineSpanProvider {
   ];
 
   @override
-  RenderObjectElement createElement() => _IconElement(this);
+  DivElement createElement() => _IconElement(this);
 
   /// 普通字形直接写入段落；矢量与空占位按中线对齐，需保留节点的字形提供真实基线。
   @internal

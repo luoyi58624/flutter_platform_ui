@@ -15,6 +15,34 @@ void main() {
     builder: (_, _) => Stack(alignment: Alignment.center, children: [child]),
   );
 
+  testWidgets('按下聚焦使用同一命中点，百分比宽度不再参与坐标计算', (tester) async {
+    final key = GlobalKey();
+    final local = <Offset>[];
+    await tester.pumpWidget(
+      host(
+        Div(
+          style: const .new(width: 220, height: 100, padding: .all(10), alignment: .topLeft),
+          event: .new(onFocus: (e) => local.add(e.localPosition)),
+          child: Div(
+            key: key,
+            style: const .new(
+              width: '50%',
+              height: 60,
+              padding: .all(5),
+              onFocus: .new(bgColor: .new(0xff112233)),
+            ),
+            event: .new(onFocus: (e) => local.add(e.localPosition)),
+          ),
+        ),
+      ),
+    );
+    final child = find.byKey(key);
+    expect(tester.getSize(child).width, 100);
+    await tester.tapAt(tester.getTopLeft(child) + const Offset(17, 24));
+    await tester.pump();
+    expect(local, [const Offset(12, 19), const Offset(17, 24)]);
+  });
+
   testWidgets('指针进入可请求内部焦点并保留落点，离开时释放焦点', (tester) async {
     late PointerEventDetails enter;
     late FocusEventDetails focus;
