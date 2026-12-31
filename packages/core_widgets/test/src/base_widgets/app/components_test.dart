@@ -1,5 +1,6 @@
 import 'package:core_widgets/base_widgets.dart' show App, Components, ThemeType, TokenExt, Tokens;
 import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/extensions.dart' show ColorExt;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -50,6 +51,29 @@ void main() {
       expect(root.textStyle.color, dark ? const Color(0xfff1f2f3) : ink);
       expect(root.inheritedBox.iconColor, dark ? darkIcon : const Color(0xff242424));
       expect(root.box.bgColor, theme.bgColor);
+    }
+  });
+
+  testWidgets('四级文本色跟随容器前景和背景，撤销覆盖后恢复主题配色', (tester) async {
+    const child = SizedBox.shrink();
+    const ink = Color(0xffb2d8ff);
+    const paper = Color(0xff142638);
+    for (final local in [false, true, false]) {
+      await tester.pumpWidget(
+        App(
+          child: Div(
+            style: .new(vars: {if (local) Tokens.currentColor: ink, if (local) Tokens.currentBgColor: paper}),
+            child: child,
+          ),
+        ),
+      );
+      final vars = Div.of(tester.element(find.byWidget(child)));
+      final color = local ? ink : vars.textColor;
+      final bg = local ? paper : vars.bgColor;
+      expect(vars.primaryTextColor, color);
+      expect(vars.secondaryTextColor, color.mix(bg, 40));
+      expect(vars.tertiaryTextColor, color.mix(bg, 60));
+      expect(vars.quaternaryTextColor, color.mix(bg, 80));
     }
   });
 

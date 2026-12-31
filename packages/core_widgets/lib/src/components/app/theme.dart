@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/extensions.dart' show ColorExt;
 import 'package:el_annotation/el_annotation.dart';
 
 /// 组件外观变体，留空时由品牌预设选择。
@@ -263,6 +264,18 @@ extension TokenExt on StyleContext {
     assert(color != null, '请在 Tokens.text 的 Style 中设置 color。');
     return color!;
   }
+
+  /// 一级文本，跟随当前容器的前景色，未指定时使用 [textColor]。
+  Color get primaryTextColor => currentColor;
+
+  /// 二级文本，用于副标题和辅助说明。
+  Color get secondaryTextColor => currentColor.mix(currentBgColor, 40);
+
+  /// 三级文本，用于时间等次要信息。
+  Color get tertiaryTextColor => currentColor.mix(currentBgColor, 60);
+
+  /// 四级文本，用于弱化程度最高的附加信息。
+  Color get quaternaryTextColor => currentColor.mix(currentBgColor, 80);
 
   /// [Tokens.text] 中配置的默认图标色。
   Color get iconColor {
