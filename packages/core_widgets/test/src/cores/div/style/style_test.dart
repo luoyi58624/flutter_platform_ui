@@ -1472,8 +1472,8 @@ void main() {
 
     group('merge / transitions 整体替换(护栏)', () {
       test('other 声明即整表覆前表,不做拼接', () {
-        const base = Style(transition: [Transition.all(Duration(milliseconds: 100))]);
-        const other = Style(transition: [Transition.field(TransitionField.width, Duration(milliseconds: 200))]);
+        const base = Style(transition: [.all(.new(milliseconds: 100))]);
+        const other = Style(transition: [.field(.width, .new(milliseconds: 200))]);
         final merged = base.merge(other);
         expect(merged.transition!.length, 1, reason: '整体替换而非拼接');
         expect(identical(merged.transition, other.transition), isTrue);
@@ -1925,7 +1925,7 @@ void main() {
                 iconSize: 16,
                 iconColor: Color(0xff000000),
                 onHover: Style(iconColor: Color(0xffffffff)),
-                transition: [Transition.field(.iconColor, Duration(milliseconds: 200), Curves.linear)],
+                transition: [.field(.iconColor, .new(milliseconds: 200), Curves.linear)],
               ),
               child: Div(key: iconKey, child: glyph),
             ),

@@ -1086,7 +1086,7 @@ void main() {
                   key: enterKey,
                   style: Style(
                     starting: Style(opacity: 0),
-                    onDark: Style(opacity: 1, transition: [Transition.all(Duration(seconds: 1), Curves.linear)]),
+                    onDark: .new(opacity: 1, transition: [.all(.new(seconds: 1), Curves.linear)]),
                   ),
                 ),
                 Div(
@@ -1122,12 +1122,7 @@ void main() {
 
     testWidgets('mount 后 setStyle 触发 transition', (tester) async {
       Widget build(Color bg) => Div(
-        style: Style(
-          width: 200,
-          height: 100,
-          bgColor: bg,
-          transition: const [Transition.all(Duration(milliseconds: 200))],
-        ),
+        style: .new(width: 200, height: 100, bgColor: bg, transition: const [.all(.new(milliseconds: 200))]),
       );
 
       await tester.pumpWidget(wrap(build(const Color(0xff000000))));
@@ -3237,9 +3232,9 @@ void main() {
 
     final green = const Color(0xFF00FF00);
 
-    const transitionFast = Transition.all(Duration.zero);
+    const transitionFast = TransitionStyle.all(.zero);
 
-    const transitionSlow = Transition.all();
+    const transitionSlow = TransitionStyle.all();
 
     int stateWith(List<DivState> states) => states.fold(0, (bits, state) => bits | (1 << state.index));
 

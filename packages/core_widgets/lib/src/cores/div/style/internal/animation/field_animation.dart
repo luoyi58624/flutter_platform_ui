@@ -62,6 +62,13 @@ class FieldAnimation {
   /// 累计已过时间。
   Duration _elapsed = Duration.zero;
 
+  /// 端点与缓动同时翻转时，镜像的是线性时间，不是已经缓动过的字段值。
+  void reverseFrom(FieldAnimation previous) {
+    final played = previous._elapsed - previous.delay;
+    _elapsed = delay + duration - (played.isNegative ? Duration.zero : played);
+    _autoLengthSnapshot = previous._autoLengthSnapshot;
+  }
+
   /// 当前进度 [0, 1]。
   double get progress {
     // delay 期内仍要回到 `curve.transform(0)`——某些 curve 在 0 点的 transform

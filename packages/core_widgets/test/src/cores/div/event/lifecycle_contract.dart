@@ -198,7 +198,7 @@ void main() {
                 width: 100,
                 height: 100,
                 bgColor: Color(0xFF808080),
-                transition: <Transition>[Transition.all()],
+                transition: [.all()],
                 onHover: Style(width: 120, height: 80, bgColor: Color(0xFF0000FF)),
               ),
               event: .new(onPointerEnter: (_) => enters++, onPointerExit: (_) => exits++),

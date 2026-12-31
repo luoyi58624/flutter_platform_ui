@@ -537,7 +537,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
   bool _tickerEnabled = true;
   bool _appResumed = true;
   final ValueNotifier<Rect?> _animatedCaret = ValueNotifier(null);
-  final ValueNotifier<Transition?> _chromeTransition = ValueNotifier(null);
+  final ValueNotifier<TransitionStyle?> _chromeTransition = ValueNotifier(null);
   AnimationController? _caretAnimation;
   ({Rect from, Rect to, TextSelection selection, Curve curve})? _caretMotion;
   int _revision = -1;
@@ -1034,7 +1034,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
 
   // --- 样式级联 ---------------------------------------------------------
 
-  Transition? _editorTransition(TransitionField field) => _styleSource?.transitionFor(field);
+  TransitionStyle? _editorTransition(TransitionField field) => _styleSource?.transitionFor(field);
 
   void _unbindInherited() {
     _styleChanges?.removeListener(_handleInheritedChanged);

@@ -1,5 +1,37 @@
 part of 'element.dart';
 
+/// 只供 Transition 操作自己的根节点。普通 Div 无需创建时间线或逐帧订阅。
+@internal
+extension DivMotionBinding on DivElement {
+  /// 倒放时沿用原声明和时钟；显式切换进退场样式时才重启关键帧。
+  void beginMotionPhase(Style? next, {bool? reverse}) {
+    final timeline = _timeline;
+    if (timeline == null) return;
+    timeline._onIdle = null;
+    final runner = timeline._keyframeRunner;
+    timeline._backwards = reverse == true;
+    if (reverse != null) {
+      runner?.backwards = reverse;
+      // 倒放不需要换 Style，主动按新方向求一次目标。
+      timeline._changingDirection = true;
+      _requestInput();
+      return;
+    }
+    if (runner == null || !StyleVariants.mayDeclareAnimationsOf(next)) return;
+    runner.reset();
+    // 相同的声明会跳过常规样式更新，此时也要启动新一轮关键帧。
+    if (_style == next) _requestInput();
+  }
+
+  /// 两路时钟都停止时唤醒一次。返回 false 表示本帧已经没有需要等待的动画。
+  bool waitForMotion(VoidCallback onIdle) {
+    final timeline = _timeline;
+    if (timeline == null || !timeline._running) return false;
+    timeline._onIdle = onIdle;
+    return true;
+  }
+}
+
 /// 每个实际使用动画的节点才有一份时间线。两种动画共用时钟环境，
 /// 采样只写入发生变化的字段，不重新构建 Widget，也不重复解析 Style。
 final class _Timeline {
@@ -9,6 +41,10 @@ final class _Timeline {
   ResolvedStyle target;
   StyleAnimationDriver? _animDriver;
   KeyframeRunner? _keyframeRunner;
+  bool _backwards = false;
+  bool _changingDirection = false;
+  VoidCallback? _onIdle;
+  bool get _running => (_animDriver?.ticking ?? false) || (_keyframeRunner?.ticking ?? false);
   ValueListenable<TickerModeData>? _tickerModeNotifier;
   ThemeModeData? _pendingThemeTransition;
   bool _pendingThemeClearScheduled = false;
@@ -16,11 +52,9 @@ final class _Timeline {
   Style? get _style => _node._style;
   int get _stateBits => _node._stateBits;
 
-  /// 一次性准备首帧：关键帧优先，只有被有效过渡覆盖的 starting 字段才参与。
-  /// 先按字段规则归一化，再让驱动使用真实端点；不会先提交目标又回写起点。
-  ResolvedStyle initial() {
-    var values = _syncKeyframes(target);
-    Map<TransitionField, Transition>? transitions;
+  /// 首帧和倒放终点使用相同的归一化规则，忽略离散、未过渡和被关键帧覆盖的字段。
+  (ResolvedStyle, Map<TransitionField, TransitionStyle>?) _startingFrame(Map<TransitionField, Object?>? values) {
+    Map<TransitionField, TransitionStyle>? transitions;
     final starting = _style?.starting;
     if (starting != null) {
       for (final (field, value) in StyleSpec.of(starting).declarations) {
@@ -28,12 +62,18 @@ final class _Timeline {
         final transition = CascadeTick.firstCoveringTransition(style: _style, state: _stateBits, field: field);
         if (transition == null || (transition.duration == .zero && transition.delay == .zero)) continue;
         (values ??= {})[field] = value;
-        (transitions ??= {})[field] = transition;
+        if (!_backwards) (transitions ??= {})[field] = transition;
       }
     }
     final frame = values == null
         ? target
         : CascadeTick.writeFieldsFromAnimation(oldCommitted: target, fieldValues: values).$1;
+    return (frame, transitions);
+  }
+
+  /// 先按字段规则归一化，再让驱动使用真实端点；不会先提交目标又回写起点。
+  ResolvedStyle initial() {
+    final (frame, transitions) = _startingFrame(_syncKeyframes(target));
     if (transitions != null) {
       for (final MapEntry(key: field, value: transition) in transitions.entries) {
         final from = field.read(frame), to = field.read(target);
@@ -62,6 +102,9 @@ final class _Timeline {
 
   /// 先叠加关键帧，再由未被占用的字段参与过渡。
   void resolve(ResolvedStyle next, {required bool mounting, required FieldMask theme, required bool inherited}) {
+    // 保留倒放目标，但只在换向那次求值镜像时间，不影响后续普通样式更新。
+    final reverse = _changingDirection ? _backwards : null;
+    _changingDirection = false;
     target = next;
     final box = _node.renderObject;
     final previous = _node.currentStyle;
@@ -73,6 +116,7 @@ final class _Timeline {
                 ? StyleVariants.mayDeclareTransitionsOf(_style)
                 : parameters.duration != Duration.zero));
     final keyframes = _syncKeyframes(target);
+    if (_backwards) target = _startingFrame(null).$1;
     final frame = keyframes == null
         ? target
         : CascadeTick.writeFieldsFromAnimation(oldCommitted: target, fieldValues: keyframes).$1;
@@ -83,6 +127,7 @@ final class _Timeline {
             previousBox: box.hasSize ? box.boxSize : null,
             style: _style,
             state: _stateBits,
+            reverse: reverse,
             driver: _animDriver,
             createDriver: _animDriver == null ? _ensureAnimDriver : null,
             forceTransitionDuration: parameters?.duration,
@@ -153,7 +198,7 @@ final class _Timeline {
 
   /// 两条时间线共用一份订阅。时钟开始前取得当前模式，最后一个停表后立即解绑。
   void _syncTickerSource() {
-    final running = (_animDriver?.ticking ?? false) || (_keyframeRunner?.ticking ?? false);
+    final running = _running;
     final source = running && _node._isActiveInTree ? TickerMode.getValuesNotifier(_node) : null;
     if (!identical(source, _tickerModeNotifier)) {
       _tickerModeNotifier?.removeListener(_updateTickerMode);
@@ -161,8 +206,13 @@ final class _Timeline {
       source?.addListener(_updateTickerMode);
     }
     _updateTickerMode();
-    // 主题覆盖在帧末清除时，过渡可能仍在播放。最后一个字段停表后再检查一次。
-    if (!running && _node._isActiveInTree) _releaseIfIdle();
+    if (!running) {
+      final onIdle = _onIdle;
+      _onIdle = null;
+      onIdle?.call();
+      // 主题覆盖在帧末清除时，过渡可能仍在播放。最后一个字段停表后再检查一次。
+      if (_node._isActiveInTree) _releaseIfIdle();
+    }
   }
 
   /// 第一个有效过渡才创建驱动。

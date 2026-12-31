@@ -27,12 +27,14 @@ class CascadeTick {
   const CascadeTick._();
 
   /// 仅对已有时间输入的节点同步动画。声明只用于取得有效时序，不再计算目标。
+  /// [reverse] 仅在换向时指定：true 退回起点，false 恢复前进，null 表示普通改值。
   static CascadeTickResult tick({
     required ResolvedStyle newTarget,
     required ResolvedStyle oldCommitted,
     required Style? style,
     required int state,
     required StyleAnimationDriver? driver,
+    bool? reverse,
     StyleAnimationDriver Function()? createDriver,
     Size? previousBox,
     Duration? forceTransitionDuration,
@@ -52,7 +54,7 @@ class CascadeTick {
     }
 
     final hasForce = forceTransitionDuration != null && forceTransitionCurve != null;
-    final transitions = hasForce ? const <Transition>[] : _effectiveTransitions(style: style, state: state);
+    final transitions = hasForce ? const <TransitionStyle>[] : _effectiveTransitions(style: style, state: state);
 
     for (final field in iterMask.fields) {
       final currentVal = field.read(oldCommitted);
@@ -85,17 +87,27 @@ class CascadeTick {
       // 不能在仅声明时序、没有可播放差异时创建驱动。
       final active = shouldAnimate && !field.isDiscrete ? (driver ??= createDriver?.call()) : null;
       if (active != null) {
+        final duration = hasForce ? forceTransitionDuration : transition!.duration;
+        final curve = hasForce ? forceTransitionCurve : transition!.curve;
+        // 只有 Transition 主动换向才复用原轨道。普通样式改值仍从当前帧插值。
+        final turn =
+            reverse != null &&
+            !hasForce &&
+            runningAnim != null &&
+            runningAnim.duration == duration &&
+            _valuesEqual(runningAnim.from, targetVal);
         // 启动动画 → committed 通常保持旧声明；仅 auto 长度必须钉在快照后的
         // t=0 值，避免 builder 已带入其他新样式时重新按 auto 布局而跳帧。
         final animation = FieldAnimation(
           field: field,
-          from: currentVal,
+          from: turn ? runningAnim.to : currentVal,
           to: targetVal,
-          duration: hasForce ? forceTransitionDuration : transition!.duration,
-          curve: hasForce ? forceTransitionCurve : transition!.curve,
-          delay: hasForce ? Duration.zero : transition!.delay,
+          duration: duration,
+          curve: reverse == true && !hasForce ? curve.flipped : curve,
+          delay: hasForce || reverse == true ? .zero : transition!.delay,
           isThemeMode: hasForce,
         );
+        if (turn) animation.reverseFrom(runningAnim);
         // 离开 auto 时冻结上次真实布局值，不让新内容改变起点。首挂还没有布局时等本帧回报。
         final freeze = currentVal == null && previousBox != null && animation.needsLengthSnapshot;
         if (freeze) {
@@ -139,8 +151,8 @@ class CascadeTick {
   static bool _valuesEqual(Object? a, Object? b) => identical(a, b) || a == b;
 
   /// 按 cascade 优先级算 effective transitions。
-  static List<Transition> _effectiveTransitions({required Style? style, required int state}) =>
-      _effectiveVariantList(style: style, state: state, read: _readTransitions) ?? const <Transition>[];
+  static List<TransitionStyle> _effectiveTransitions({required Style? style, required int state}) =>
+      _effectiveVariantList(style: style, state: state, read: _readTransitions) ?? const <TransitionStyle>[];
 
   /// 按 cascade 优先级算 effective animations（CSS `animation-*` longhand
   /// 覆盖语义，取值链与 [_effectiveTransitions] 完全同构：变体声明的表整表
@@ -148,7 +160,7 @@ class CascadeTick {
   static List<Animation> effectiveAnimations({required Style? style, required int state}) =>
       _effectiveVariantList(style: style, state: state, read: _readAnimations) ?? const <Animation>[];
 
-  static List<Transition>? _readTransitions(Style s) => s.transition;
+  static List<TransitionStyle>? _readTransitions(Style s) => s.transition;
   static List<Animation>? _readAnimations(Style s) => s.animation;
 
   /// longhand 列表字段（transition / animation）的统一变体覆盖链。
@@ -167,14 +179,14 @@ class CascadeTick {
   }
 
   /// 找到覆盖某字段的**effective** transition（含变体 longhand 覆盖语义）。
-  static Transition? firstCoveringTransition({
+  static TransitionStyle? firstCoveringTransition({
     required Style? style,
     required int state,
     required TransitionField field,
   }) => _coveringTransition(_effectiveTransitions(style: style, state: state), field);
 
   /// 后声明的过渡优先，包括显式声明的零时长过渡。
-  static Transition? _coveringTransition(List<Transition> transitions, TransitionField field) {
+  static TransitionStyle? _coveringTransition(List<TransitionStyle> transitions, TransitionField field) {
     for (var i = transitions.length - 1; i >= 0; i--) {
       if (transitions[i].covers(field)) return transitions[i];
     }

@@ -22,7 +22,7 @@ export 'style.dart'
         StyleOptions,
         TextOptions,
         Transform,
-        Transition,
+        TransitionStyle,
         TransitionField,
         UserSelect;
 export 'dimension.dart' show Dimension, LengthKind;

@@ -16,7 +16,7 @@ import '../../../styles/selection/handle/index.dart';
 import '../../../styles/selection/index.dart';
 import '../../../styles/selection/magnifier/index.dart' show SelectionMagnifierBuilder;
 import '../../../styles/selection/menu_state.dart';
-import '../../../styles/style/style.dart' show Style, Transition;
+import '../../../styles/style/style.dart' show Style, TransitionStyle;
 import '../../component/index.dart';
 import '../../div/index.dart';
 import '../../stack/index.dart' show Stack, Positioned;
@@ -64,7 +64,7 @@ class const SelectionHost({
     contextMenu: true,
   ),
   final Listenable? actionsListenable,
-  final ValueListenable<Transition?>? transitionListenable,
+  final ValueListenable<TransitionStyle?>? transitionListenable,
   final Object? tapRegionGroupId,
   final ValueChanged<bool>? onContextMenuChanged,
   final ValueChanged<({double start, double end})>? onHandleExtentsChanged,
@@ -109,7 +109,7 @@ class _SelectionHostState extends State<SelectionHost> {
       session.toolbarVisible &&
       session.dragInfoListenable.value == null &&
       !session.scrollActivityListenable.value;
-  Transition? get transition => widget.transitionListenable?.value;
+  TransitionStyle? get transition => widget.transitionListenable?.value;
   bool _permitted = true, _popped = false, _inTree = true, _pending = false, _usingOverlay = false;
   Listenable? _events;
   Timer? _exit;

@@ -192,7 +192,7 @@ class _Harness extends StatefulWidget {
   const _Harness({super.key, required this.backend, this.transition, this.body});
 
   final _Backend backend;
-  final ValueNotifier<Transition?>? transition;
+  final ValueNotifier<TransitionStyle?>? transition;
   final Widget? body;
 
   @override
@@ -373,7 +373,7 @@ void main() {
     await tester.pumpWidget(const Div(style: Style(width: 0, height: 0)));
   }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
   testWidgets('idle 阶段正文同步构建时更新过渡，不反向重建 SelectionHost', (tester) async {
-    final transition = ValueNotifier<Transition?>(null);
+    final transition = ValueNotifier<TransitionStyle?>(null);
     addTearDown(transition.dispose);
     late StateSetter rebuild;
     final bodyKey = GlobalKey();
@@ -386,7 +386,7 @@ void main() {
           key: bodyKey,
           builder: (_, update) {
             rebuild = update;
-            transition.value = Transition.all(Duration(milliseconds: duration));
+            transition.value = .all(.new(milliseconds: duration));
             return const Div(style: Style(width: 320, height: 200));
           },
         ),

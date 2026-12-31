@@ -70,12 +70,7 @@ void main() {
     final key = GlobalKey();
     Widget buildDiv(double opacity) => Div(
       key: key,
-      style: Style(
-        width: 20,
-        height: 20,
-        opacity: opacity,
-        transition: [Transition.all(Duration(milliseconds: 200), Curves.linear)],
-      ),
+      style: .new(width: 20, height: 20, opacity: opacity, transition: [.all(.new(milliseconds: 200), Curves.linear)]),
     );
     await tester.pumpWidget(_host(buildDiv(1)));
     final changed = buildDiv(0.2);

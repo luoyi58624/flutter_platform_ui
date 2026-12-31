@@ -180,30 +180,30 @@ enum TransitionField {
 
 /// 字段过渡声明。`Style.transition` 的元素类型。
 @immutable
-class Transition {
+class TransitionStyle {
   /// 单字段过渡。
-  const Transition.field(
+  const TransitionStyle.field(
     TransitionField field, [
-    this.duration = const Duration(milliseconds: 250),
+    this.duration = const .new(milliseconds: 250),
     this.curve = Curves.ease,
-    this.delay = Duration.zero,
+    this.delay = .zero,
   ]) : _fieldsSet = const <TransitionField>{},
        _singleField = field;
 
   /// 多字段过渡。入参须为 Set 以保证 O(1) 命中（const Set literal `{...}` 即可）。
-  const Transition.fields(
+  const TransitionStyle.fields(
     Set<TransitionField> fields, [
-    this.duration = const Duration(milliseconds: 250),
+    this.duration = const .new(milliseconds: 250),
     this.curve = Curves.ease,
-    this.delay = Duration.zero,
+    this.delay = .zero,
   ]) : _fieldsSet = fields,
        _singleField = null;
 
   /// 所有字段过渡。
-  const Transition.all([
-    this.duration = const Duration(milliseconds: 250),
+  const TransitionStyle.all([
+    this.duration = const .new(milliseconds: 250),
     this.curve = Curves.ease,
-    this.delay = Duration.zero,
+    this.delay = .zero,
   ]) : _fieldsSet = null,
        _singleField = null;
 
@@ -216,7 +216,7 @@ class Transition {
   /// 延迟。
   final Duration delay;
 
-  /// 适用的字段集（仅 [Transition.fields] 用到，公开为 Iterable 以兼容旧 API）。
+  /// 适用的字段集（仅 [TransitionStyle.fields] 用到，公开为 Iterable 以兼容旧 API）。
   Iterable<TransitionField> get fields => _fieldsSet ?? const <TransitionField>{};
 
   // null 集合表示 all；单字段另存枚举，避免为它创建 Set。
@@ -227,13 +227,13 @@ class Transition {
   bool covers(TransitionField field) =>
       _fieldsSet == null || (_singleField == null ? _fieldsSet.contains(field) : _singleField == field);
 
-  /// 是否通过 [Transition.field] 或 [Transition.fields] 显式指定该字段，不含 [Transition.all]。
+  /// 是否通过 [TransitionStyle.field] 或 [TransitionStyle.fields] 显式指定该字段，不含 [TransitionStyle.all]。
   bool explicitlyCovers(TransitionField field) => _fieldsSet != null && covers(field);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    if (other is! Transition) return false;
+    if (other is! TransitionStyle) return false;
     return duration == other.duration &&
         curve == other.curve &&
         delay == other.delay &&

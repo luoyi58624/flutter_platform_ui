@@ -20,7 +20,7 @@ Widget _alignedScaffoldApp(Widget child) => ElTestApp(
   ),
 );
 
-const _instant = [Transition.all(Duration.zero)];
+const _instant = [TransitionStyle.all(.zero)];
 
 const _darkSurface = Color(0xFF1E293B);
 
@@ -1155,7 +1155,7 @@ void main() {
             key: hostKey,
             style: Style(
               heightFactor: factor,
-              transition: const [Transition.field(.heightFactor, Duration(milliseconds: 100), Curves.linear)],
+              transition: const [.field(.heightFactor, .new(milliseconds: 100), Curves.linear)],
             ),
             child: const TestBox(key: childKey, width: 100, height: 40),
           ),

@@ -1,8 +1,8 @@
 import '../../../../flutter_widgets.dart';
-import '../../../styles/style/style.dart' show Transition;
+import '../../../styles/style/style.dart' show TransitionStyle;
 
 /// 选区控件在自己的显示和退场路径上使用同一份根样式时序。
-extension SelectionTransitionTiming on Transition {
+extension SelectionTransitionTiming on TransitionStyle {
   Duration get totalDuration =>
       (duration > Duration.zero ? duration : Duration.zero) + (delay > Duration.zero ? delay : Duration.zero);
 

@@ -7,6 +7,7 @@ library;
 // 视图、样式引擎与环境
 export 'div.dart' show Div, DivContextExt, StyleContext;
 export 'element/element.dart' show DivElement;
+export 'transition.dart' show Transition;
 export 'style/index.dart'
     show StyleEngin, ThemeModeProvider, ThemeModeData, BreakpointProvider, BreakpointContextExt, BreakpointData;
 

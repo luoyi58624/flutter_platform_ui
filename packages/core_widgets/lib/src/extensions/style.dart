@@ -2,13 +2,13 @@ import 'dart:math' show pi;
 
 import 'package:flutter/animation.dart' show Curve, Curves;
 
-import '../styles/style/style.dart' show Animation, Style, Transition;
+import '../styles/style/style.dart' show Animation, Style, TransitionStyle;
 
 /// 为视图样式添加按压反馈。
 extension StyleTapExt on Style {
   /// 将按压透明度设为 [opacity]，默认立即淡化并用 200ms 恢复。
   ///
-  /// 保留显式字段过渡，仅有 [Transition.all] 时追加淡化过渡。
+  /// 保留显式字段过渡，仅有 [TransitionStyle.all] 时追加淡化过渡。
   /// 滚动区内的触摸由事件引擎自动区分点击与起滑。
   /// [duration] 和 [curve] 仅控制松开后的恢复动画。
   Style withTapFade({
@@ -16,10 +16,10 @@ extension StyleTapExt on Style {
     Duration duration = const Duration(milliseconds: 200),
     Curve curve = Curves.easeInOutQuad,
   }) {
-    const enter = Transition.field(.opacity, Duration.zero);
-    final leave = Transition.field(.opacity, duration, curve);
+    const enter = TransitionStyle.field(.opacity, .zero);
+    final leave = TransitionStyle.field(.opacity, duration, curve);
 
-    List<Transition> withOpacityTransition(List<Transition>? transitions, Transition fallback) {
+    List<TransitionStyle> withOpacityTransition(List<TransitionStyle>? transitions, TransitionStyle fallback) {
       if (transitions != null && transitions.any((item) => item.explicitlyCovers(.opacity))) {
         return transitions;
       }
@@ -42,17 +42,17 @@ extension StyleTapExt on Style {
   /// 将按压态的变换设为 [scale] 倍缩放，保留其他按压属性及已有过渡。
   ///
   /// [duration] 和 [curve] 同时控制按下和恢复动画。
-  /// 保留显式字段过渡，仅有 [Transition.all] 时追加缩放过渡。
+  /// 保留显式字段过渡，仅有 [TransitionStyle.all] 时追加缩放过渡。
   Style withTapScale({
     double scale = 0.95,
     Duration duration = const Duration(milliseconds: 100),
     Curve curve = Curves.easeOut,
   }) {
-    List<Transition> withScaleTransition(List<Transition>? transitions) {
+    List<TransitionStyle> withScaleTransition(List<TransitionStyle>? transitions) {
       if (transitions != null && transitions.any((item) => item.explicitlyCovers(.transform))) {
         return transitions;
       }
-      return [...?transitions, Transition.field(.transform, duration, curve)];
+      return [...?transitions, .field(.transform, duration, curve)];
     }
 
     final tapTransitions = onTap?.transition;

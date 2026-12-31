@@ -441,7 +441,7 @@ void main() {
           tester,
           kind,
           style: const EditingStyle(
-            style: Style(transition: [Transition.all(Duration(milliseconds: 240), Curves.linear)]),
+            style: .new(transition: [.all(.new(milliseconds: 240), Curves.linear)]),
             caretStyle: CaretStyle(blink: CaretBlink.none),
           ),
         );
@@ -480,7 +480,7 @@ void main() {
               other.focus.dispose();
             });
             const style = EditingStyle(
-              style: Style(transition: [Transition.all(Duration(milliseconds: 240), Curves.linear)]),
+              style: .new(transition: [.all(.new(milliseconds: 240), Curves.linear)]),
               caretStyle: CaretStyle(blink: CaretBlink.none),
             );
             await tester.pumpWidget(

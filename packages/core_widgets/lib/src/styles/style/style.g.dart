@@ -325,7 +325,7 @@ mixin _$Style implements ElMergeModel<Style> {
       onDisabled: identical(onDisabled, $absent) ? $self.onDisabled : onDisabled as Style?,
       onSelection: identical(onSelection, $absent) ? $self.onSelection : onSelection as Style?,
       onDark: identical(onDark, $absent) ? $self.onDark : onDark as Style?,
-      transition: identical(transition, $absent) ? $self.transition : transition as List<Transition>?,
+      transition: identical(transition, $absent) ? $self.transition : transition as List<TransitionStyle>?,
       animation: identical(animation, $absent) ? $self.animation : animation as List<Animation>?,
       starting: identical(starting, $absent) ? $self.starting : starting as Style?,
     );

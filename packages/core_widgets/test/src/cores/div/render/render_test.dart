@@ -30,7 +30,7 @@ Widget _app(Widget child) => ElTestApp(
   home: TestFrame(alignment: Alignment.topLeft, child: child),
 );
 
-const _instant = [Transition.all(Duration.zero)];
+const _instant = [TransitionStyle.all(.zero)];
 
 const _darkSurface = Color(0xFF1E293B);
 
@@ -304,7 +304,7 @@ void main() {
               bgColor: Color(0xFFFFFFFF),
               borderRadius: BorderRadius.all(Radius.elliptical(8, 8)),
               border: .only(borderBottom: BorderSide(borderColor: Color(0x00000000), borderWidth: 0)),
-              transition: const [Transition.all(Duration(milliseconds: 250))],
+              transition: const [.all(.new(milliseconds: 250))],
               onHover: const Style(
                 border: .only(borderBottom: BorderSide(borderColor: Color(0xFF3B82F6), borderWidth: 2)),
               ),
@@ -335,7 +335,7 @@ void main() {
               bgColor: Color(0xFFFFFFFF),
               borderRadius: BorderRadius.all(Radius.elliptical(8, 8)),
               border: .only(borderBottom: BorderSide.none),
-              transition: [Transition.all(Duration(milliseconds: 250))],
+              transition: [.all(.new(milliseconds: 250))],
               onHover: Style(
                 border: .only(borderBottom: BorderSide(borderColor: Color(0xFF3B82F6), borderWidth: 2)),
               ),
@@ -382,7 +382,7 @@ void main() {
                         borderRadius: BorderRadius.all(Radius.elliptical(8, 8)),
                         alignment: Alignment.center,
                         padding: const .symmetric(horizontal: 16),
-                        transition: const [Transition.all()],
+                        transition: const [.all()],
                         onDark: _darkBase,
                         onHover: const Style(
                           border: .only(borderBottom: BorderSide(borderColor: Color(0xFF3B82F6), borderWidth: 2)),
@@ -403,7 +403,7 @@ void main() {
         await tester.pump();
         await mouse.moveTo(tester.getCenter(find.byKey(key)));
         await tester.pump();
-        // Transition.all() 默认 300ms。
+        // TransitionStyle.all() 默认 250ms。
         await tester.pump(const Duration(milliseconds: 300));
         await mouse.moveTo(const Offset(-10, -10));
         await tester.pump();
@@ -1236,7 +1236,7 @@ void main() {
                   height: 60,
                   borderRadius: BorderRadius.circular(8),
                   border: dashed(),
-                  transition: const [Transition.all(Duration(milliseconds: 100))],
+                  transition: const [.all(.new(milliseconds: 100))],
                   onHover: Style(border: dashed(color: blue)),
                 ),
               ),

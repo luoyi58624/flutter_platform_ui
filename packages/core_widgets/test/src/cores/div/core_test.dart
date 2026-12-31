@@ -13,7 +13,7 @@ import 'support/div_test_api.dart';
 import 'support/el_test_app.dart';
 import 'disabled.dart' as disabled;
 
-const _instant = [Transition.all(Duration.zero)];
+const _instant = [TransitionStyle.all(.zero)];
 
 const _darkSurface = Color(0xFF1E293B);
 
@@ -1218,10 +1218,7 @@ void main() {
               height: 40,
               bgColor: Color(0xFFFF0000),
               onDisabled: Style(
-                onSelected: Style(
-                  bgColor: destination,
-                  transition: [Transition.all(Duration(milliseconds: 200), Curves.linear)],
-                ),
+                onSelected: .new(bgColor: destination, transition: [.all(.new(milliseconds: 200), Curves.linear)]),
               ),
             ),
           ),
@@ -1636,12 +1633,7 @@ void main() {
       testWidgets('transitions 声明：仅 mount 不 alloc driver；style 变化后 alloc', (tester) async {
         Widget build(Color color) => shell(
           Div(
-            style: .new(
-              width: 40,
-              height: 40,
-              bgColor: color,
-              transition: [Transition.all(Duration(milliseconds: 200))],
-            ),
+            style: .new(width: 40, height: 40, bgColor: color, transition: [.all(.new(milliseconds: 200))]),
           ),
         );
         BenchmarkProbe.reset();
@@ -1668,7 +1660,7 @@ void main() {
                 width: 100,
                 height: 40,
                 bgColor: Color(0xffff0000),
-                onHover: .new(bgColor: Color(0xff0000ff), transition: [Transition.all(Duration(milliseconds: 200))]),
+                onHover: .new(bgColor: .new(0xff0000ff), transition: [.all(.new(milliseconds: 200))]),
               ),
             ),
           ),
