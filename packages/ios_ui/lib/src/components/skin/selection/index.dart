@@ -4,6 +4,7 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:flutter/gestures.dart' show kTouchSlop;
+import 'package:flutter/physics.dart' show SpringDescription, SpringSimulation;
 
 import '../glass.dart';
 import '../index.dart';
@@ -211,21 +212,18 @@ class _SelectionState extends State<GlassSelection> with GlassSurface {
         }
       }
     }
-    final animated = widget.skin.liquid && !_reduce;
-    var jump = animated ? _plate.value?.jump : null;
     if (point == null || _rail.isEmpty || (needsHit && hit == null)) {
-      // 快速轻点可能在起跳的第一帧就松手。只要命中项被选中就让同一段动画落完；
-      // 取消、外部拒绝切换或改选时则从当前画面吸附回真实选项。
-      if (jump?.to != (_selected ?? origin)) jump = null;
-      final selected = _selected ?? jump?.to;
+      final selected = _selected;
       if (selected == null) _lastDrawn = null;
       _plate.value = selected == null
           ? null
-          : (rect: selected, pressed: false, dragging: false, light: .center, jump: jump);
+          : (rect: selected, pressed: false, dragging: false, light: .center, jump: null);
       return;
     }
+    final animated = widget.skin.liquid && !_reduce;
+    var jump = animated ? _plate.value?.jump : null;
     if (_anchor == null) {
-      final from = _lastDrawn ?? _selected ?? origin;
+      final from = _selected ?? origin;
       jump = animated && from != null && from != hit ? (from: from, to: hit!, drag: 0) : null;
     }
     final anchor = _anchor ??= point - hit!.center;
@@ -241,17 +239,6 @@ class _SelectionState extends State<GlassSelection> with GlassSurface {
         ((point.dy - rect.center.dy) * 2 / rect.height - .4).clamp(-1, 1),
       ),
     );
-  }
-
-  /// 清掉已经落地的轨迹，后续切换外观不会回放。没有常驻底板的工具组只保留前景强调色。
-  void _land(_Jump jump) {
-    final plate = _plate.value;
-    if (plate == null || plate.jump?.from != jump.from || plate.jump?.to != jump.to) return;
-    final hide = !plate.pressed && _selected == null;
-    _lastDrawn = hide ? null : plate.rect;
-    _plate.value = hide
-        ? null
-        : (rect: plate.rect, pressed: plate.pressed, dragging: plate.dragging, light: plate.light, jump: null);
   }
 
   @override
@@ -281,29 +268,12 @@ class _SelectionState extends State<GlassSelection> with GlassSurface {
               child: ValueListenableBuilder<_Plate?>(
                 valueListenable: _plate,
                 builder: (_, plate, _) {
+                  Widget paint(_Plate item, Rect rect, double lift) =>
+                      _indicator(item, rect, rest, lift, dark: vars.isDark, reduce: reduce, contrast: contrast);
+                  if (widget.skin.liquid && !reduce) return _GlassMotion(plate: plate, paint: paint);
                   if (plate == null) return const SizedBox.shrink();
-                  final target = plate.rect;
-                  return TweenAnimationBuilder<double>(
-                    tween: .new(begin: 0, end: plate.pressed && widget.skin.liquid ? 1.0 : 0.0),
-                    duration: reduce ? .zero : .new(milliseconds: plate.pressed ? 140 : 220),
-                    curve: plate.pressed ? Curves.easeOutBack : Curves.easeOutCubic,
-                    builder: (_, lift, _) {
-                      Widget paint(Rect rect, double level) =>
-                          _indicator(plate, rect, rest, level, dark: vars.isDark, reduce: reduce, contrast: contrast);
-                      final jump = plate.jump;
-                      if (jump != null && widget.skin.liquid && !reduce) {
-                        return _pressJump(jump, target, lift, paint);
-                      }
-                      // 真正拖动时直达最新位置。轻点其他项和松手吸附则从上一帧继续，不从旧选中项跳起。
-                      if (plate.dragging || reduce) return paint(target, lift);
-                      return TweenAnimationBuilder<Rect?>(
-                        tween: RectTween(begin: _lastDrawn ?? target, end: target),
-                        duration: .new(milliseconds: plate.pressed ? 140 : 310),
-                        curve: plate.pressed ? Curves.easeOutCubic : Curves.easeOutBack,
-                        builder: (_, rect, _) => paint(rect!, lift),
-                      );
-                    },
-                  );
+                  if (reduce) return paint(plate, plate.rect, widget.skin.liquid && plate.pressed ? 1 : 0);
+                  return _classicMotion(plate, paint);
                 },
               ),
             ),

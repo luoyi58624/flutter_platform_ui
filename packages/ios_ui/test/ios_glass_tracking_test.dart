@@ -40,13 +40,16 @@ void main() {
     await tester.pump();
     await tester.pump(const .new(milliseconds: 24));
     final early = tester.getCenter(glass);
-    expect(early.dx, inExclusiveRange(start.dx, (start.dx + end.dx) / 2));
-    expect(early.dy, lessThan(start.dy - 1));
+    final span = end.dx - start.dx;
+    expect(early.dx, inExclusiveRange(start.dx, start.dx + span * .10));
     await press.moveBy(const .new(1, -1));
     await tester.pump(const .new(milliseconds: 40));
-    expect(tester.getCenter(glass).dx, inExclusiveRange(early.dx, end.dx));
+    expect((tester.getCenter(glass).dx - start.dx) / span, inExclusiveRange(.17, .26));
+    expect(tester.getCenter(glass).dy, lessThan(start.dy - 1));
     await tester.pump(const .new(milliseconds: 100));
-    expect(tester.getCenter(glass).dx, inExclusiveRange(end.dx, end.dx + 6));
+    expect((tester.getCenter(glass).dx - start.dx) / span, inExclusiveRange(.62, .73));
+    await tester.pump(const .new(milliseconds: 296));
+    expect(tester.getCenter(glass).dx, inExclusiveRange(end.dx, end.dx + 2));
     await tester.pumpAndSettle();
     expect(tester.getCenter(glass).dx, closeTo(end.dx, .1));
     expect(tester.getCenter(glass).dy, closeTo(end.dy, .1));
@@ -85,7 +88,10 @@ void main() {
     final back = await tester.startGesture(b);
     await tester.pump();
     expect((tester.getCenter(glass) - midway).distance, lessThan(3));
-    await tester.pump(const .new(milliseconds: 36));
+    // 弹簧先消掉向左的速度，再转向右侧，而不是反手一按就掉头。
+    await tester.pump(const .new(milliseconds: 16));
+    expect(tester.getCenter(glass).dx, lessThan(midway.dx));
+    await tester.pump(const .new(milliseconds: 220));
     expect(tester.getCenter(glass).dx, inExclusiveRange(midway.dx, b.dx));
     await back.cancel();
     await tester.pumpAndSettle();
@@ -173,9 +179,55 @@ void main() {
     await tester.pump();
     await tester.pump(const .new(milliseconds: 48));
     expect(glass, findsOneWidget);
+    final a = tester.getCenter(label('Warm')).dx;
+    final b = tester.getCenter(label('Cool')).dx;
+    expect((tester.getCenter(glass).dx - a) / (b - a), closeTo(.13, .03));
+    await tester.pump(const .new(milliseconds: 192));
+    expect((tester.getCenter(glass).dx - a) / (b - a), closeTo(.88, .03));
     await tester.pumpAndSettle();
     expect(glass, findsNothing);
     expect(calls, ['Cool']);
+  });
+
+  testWidgets('没有常驻选项的工具组松手立即执行，但镜面在原处逐渐收回', (tester) async {
+    final calls = <String>[];
+    await tester.pumpWidget(
+      host(
+        CupertinoToolbar(
+          items: [
+            .new(label: 'Flip', onPressed: () => calls.add('Flip')),
+            .new(label: 'Grid', onPressed: () => calls.add('Grid')),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final press = await tester.startGesture(tester.getCenter(label('Flip')));
+    await tester.pumpAndSettle();
+    final held = tester.getRect(glass);
+    await press.up();
+    await tester.pump();
+    await tester.pump();
+    expect(calls, ['Flip']);
+    await tester.pump(const .new(milliseconds: 100));
+    final fading = tester.getRect(glass);
+    expect(fading.center, held.center);
+    expect(fading.height, inExclusiveRange(held.height - 8, held.height));
+    expect(tester.widget<Div>(glass).style!.opacity, inExclusiveRange(0, 1));
+    await tester.pumpAndSettle();
+    expect(glass, findsNothing);
+    expect(calls, ['Flip']);
+
+    // 按下和松手在同一帧，不能跳过整个抬升过程，也不能等动画结束才执行命令。
+    await tester.tapAt(tester.getCenter(label('Grid')));
+    await tester.pump();
+    await tester.pump();
+    expect(calls, ['Flip', 'Grid']);
+    await tester.pump(const .new(milliseconds: 90));
+    expect(glass, findsOneWidget);
+    expect(tester.getCenter(glass).dx, closeTo(tester.getCenter(label('Grid')).dx, .1));
+    await tester.pumpAndSettle();
+    expect(glass, findsNothing);
   });
 
   testWidgets('偏心起手每帧移动 3 像素，跨分段不能停住再跳，反向也应当帧跟手', (tester) async {
