@@ -12,7 +12,7 @@ class WinIconButtonState extends IconButtonState {
   Style buildDefaultStyle() {
     final base = super.buildDefaultStyle();
     final skin = ControlSkin.of(context);
-    final ink = widget.type == null ? skin.ink : Div.of(context).getThemeColor(widget.type!);
+    final ink = widget.type == null ? skin.ink : Div.of(context).getColor(widget.type!);
     final highlight = Style(bgColor: skin.accent, color: skin.onAccent, iconColor: skin.onAccent);
     return Style(
       width: skin.controlHeight,

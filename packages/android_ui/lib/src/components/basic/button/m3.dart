@@ -11,7 +11,7 @@ extension on AndroidButtonState {
     final theme = vars.getVar<ButtonThemeData>(Tokens.button)!;
     final raised = variant == .base && type == null;
     final filled = variant == .base || variant == .flat;
-    final accent = vars.getThemeColor(type ?? .primary);
+    final accent = vars.getColor(type ?? ThemeType.primary);
     const clear = Color(0x00000000);
     final (fill, label) = switch ((variant, type)) {
       (.base, null) => (theme.bgColor!, AndroidContrast.readableInk(accent, theme.bgColor!)),

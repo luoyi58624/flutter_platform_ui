@@ -10,16 +10,6 @@ import 'package:android_ui/android_ui.dart';
 import 'support/host.dart';
 
 void main() {
-  Widget host(Widget child, {TextDirection direction = .ltr}) => WidgetsApp(
-    color: const .new(0xffffffff),
-    pageRouteBuilder: <T>(settings, builder) =>
-        PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-    home: Directionality(
-      textDirection: direction,
-      child: Center(child: child),
-    ),
-  );
-
   const panel = SizedBox(width: 180, height: 100);
   final content = find.byWidget(panel);
   final button = find.byType(IconButton);
@@ -221,7 +211,7 @@ void main() {
 
   testWidgets('自定义内容的 48 热区不撑高单行，标题沿用菜单字重', (t) async {
     await t.pumpWidget(
-      host(
+      AndroidTestHost.build(
         AndroidMoreButton(
           builder: (_) => const SizedBox(
             width: 196,
@@ -243,7 +233,7 @@ void main() {
     for (final direction in TextDirection.values) {
       final elements = <BuildContext>{};
       await tester.pumpWidget(
-        host(
+        AndroidTestHost.build(
           AndroidMoreButton(
             tooltip: '更多',
             builder: (context) {
@@ -273,7 +263,7 @@ void main() {
   });
 
   testWidgets('长按三点按钮只显示提示，点击才打开菜单', (tester) async {
-    await tester.pumpWidget(host(AndroidMoreButton(tooltip: '更多', builder: (_) => panel)));
+    await tester.pumpWidget(AndroidTestHost.build(AndroidMoreButton(tooltip: '更多', builder: (_) => panel)));
     final message = find.byWidgetPredicate((w) => w is Div && w.child == '更多');
     await tester.longPress(button);
     await tester.pumpAndSettle();
@@ -286,7 +276,7 @@ void main() {
   });
 
   testWidgets('默认三点按钮通过键盘打开菜单，Escape 关闭', (tester) async {
-    await tester.pumpWidget(host(AndroidMoreButton(tooltip: '更多', builder: (_) => panel)));
+    await tester.pumpWidget(AndroidTestHost.build(AndroidMoreButton(tooltip: '更多', builder: (_) => panel)));
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pump();
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
@@ -299,7 +289,7 @@ void main() {
 
   testWidgets('自定义触发区域不插入默认按钮，展开中途关闭时保持已展开的范围并淡出', (tester) async {
     const target = Div(style: .new(width: 48, height: 48, bgColor: .new(0xff333333)));
-    await tester.pumpWidget(host(AndroidMoreButton(builder: (_) => panel, child: target)));
+    await tester.pumpWidget(AndroidTestHost.build(AndroidMoreButton(builder: (_) => panel, child: target)));
     expect(button, findsNothing);
     await tester.tap(find.byWidget(target));
     await tester.pump();

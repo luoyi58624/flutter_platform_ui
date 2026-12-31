@@ -16,11 +16,13 @@ void main() {
 
   Future<BuildContext> mount(WidgetTester tester, {VoidCallback? onTap}) async {
     await tester.pumpWidget(
-      ElTestApp(
-        home: Div(
-          style: const Style(vars: {#drawerWidth: 225.0}),
-          event: Event(onTap: (_) => onTap?.call()),
-          child: SizedBox.expand(key: origin),
+      App(
+        child: ElTestApp(
+          home: Div(
+            style: const Style(vars: {#drawerWidth: 225.0}),
+            event: Event(onTap: (_) => onTap?.call()),
+            child: SizedBox.expand(key: origin),
+          ),
         ),
       ),
     );
@@ -123,10 +125,12 @@ void main() {
 
   testWidgets('从局部 RTL 区域打开时，抽屉内容从右排起而物理左侧停靠与关闭方向不变', (tester) async {
     await tester.pumpWidget(
-      ElTestApp(
-        home: Directionality(
-          textDirection: .rtl,
-          child: SizedBox.expand(key: origin),
+      App(
+        child: ElTestApp(
+          home: Directionality(
+            textDirection: .rtl,
+            child: SizedBox.expand(key: origin),
+          ),
         ),
       ),
     );
@@ -149,7 +153,7 @@ void main() {
 
   testWidgets('四边按物理方向停靠，取消拖动回弹，向外拖过半程关闭', (tester) async {
     const home = SizedBox.expand(key: ValueKey('home'));
-    await tester.pumpWidget(const ElTestApp(home: home));
+    await tester.pumpWidget(const App(child: ElTestApp(home: home)));
     final context = tester.element(find.byWidget(home));
     for (final edge in AxisDirection.values) {
       final result = Drawer.show<void>(
@@ -284,7 +288,7 @@ void main() {
   for (final mode in DrawerScrollMode.values) {
     testWidgets('同一根手指在抽屉与列表之间交接位移：${mode.name}', (tester) async {
       const home = SizedBox.expand(key: ValueKey('home'));
-      await tester.pumpWidget(const ElTestApp(home: home));
+      await tester.pumpWidget(const App(child: ElTestApp(home: home)));
       final controller = GlobalKey<ScrollState>();
       Drawer.show<void>(
         tester.element(find.byWidget(home)),
@@ -362,7 +366,7 @@ void main() {
 
   testWidgets('键盘弹出后重新计算抽屉百分比高度', (tester) async {
     const home = SizedBox.expand(key: ValueKey('home'));
-    await tester.pumpWidget(const ElTestApp(home: home));
+    await tester.pumpWidget(const App(child: ElTestApp(home: home)));
     Drawer.show<void>(
       tester.element(find.byWidget(home)),
       placement: .down,

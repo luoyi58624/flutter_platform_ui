@@ -132,7 +132,8 @@ void main() {
     expect((root.textStyle.color, root.inheritedBox.iconColor, root.box.bgColor), (explicit, explicit, explicit));
   });
 
-  testWidgets('未安装组件预设时按明暗回退，语义色和局部覆盖仍可用', (tester) async {
+  testWidgets('基础 App 提供明暗颜色和语义色，局部变量仍可覆盖', (tester) async {
+    Components.instance = const .new();
     late (Color, Color, Color, Color) palette;
     final child = Div(
       style: const Style(vars: {ThemeType.secondary: Color(0xffabcd00)}),
@@ -150,7 +151,7 @@ void main() {
           expect(theme.info, const Color(0xff909399));
           expect(theme.warning, const Color(0xffe6a23c));
           expect(theme.error, const Color(0xfff56c6c));
-          expect(theme.getThemeColor(.secondary), theme.secondary);
+          expect(theme.getColor(ThemeType.secondary), theme.secondary);
           return const SizedBox.shrink();
         },
       ),
@@ -158,20 +159,15 @@ void main() {
     await tester.pumpWidget(
       ThemeModeProvider(
         data: const ThemeModeData(brightness: .light),
-        child: child,
+        child: App(child: child),
       ),
     );
-    const light = TokenExt.lightColors;
-    expect(palette, (
-      light[Tokens.textColor],
-      light[Tokens.bgColor],
-      light[Tokens.dividerColor],
-      light[Tokens.cardColor],
-    ));
+    final page = const Components().style.vars![Tokens.bgColor];
+    expect(palette, (const Color(0xff242424), page, const Color(0x18000000), const Color(0xffffffff)));
     await tester.pumpWidget(
       ThemeModeProvider(
         data: const ThemeModeData(brightness: .dark),
-        child: child,
+        child: App(child: child),
       ),
     );
     expect(palette, const (Color(0xfff1f2f3), Color(0xff303438), Color(0x24ffffff), Color(0xff3a3e42)));

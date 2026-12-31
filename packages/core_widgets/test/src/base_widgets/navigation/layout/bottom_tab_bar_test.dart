@@ -25,6 +25,7 @@ void main() {
       child: MediaQuery(
         data: const MediaQueryData(padding: EdgeInsets.only(bottom: 20)),
         child: Scaffold(
+          style: const .new(),
           footer: BottomTabBar(
             selectedIndex: index,
             onChanged: changes.add,
@@ -65,6 +66,7 @@ void main() {
     await tester.pumpWidget(
       ElTestApp(
         home: Scaffold(
+          style: const .new(),
           footer: BottomTabBar(
             selectedIndex: 0,
             children: items,
@@ -97,6 +99,7 @@ void main() {
     await tester.pumpWidget(
       ElTestApp(
         home: Scaffold(
+          style: const .new(),
           footer: BottomTabBar(
             selectedIndex: 0,
             children: items,
@@ -134,6 +137,7 @@ void main() {
     await tester.pumpWidget(
       ElTestApp(
         home: Scaffold(
+          style: const .new(),
           footer: BottomTabBar(
             selectedIndex: 0,
             children: [
@@ -156,6 +160,7 @@ void main() {
     await tester.pumpWidget(
       ElTestApp(
         home: Scaffold(
+          style: const .new(),
           footer: BottomTabBar(selectedIndex: 0, children: items, onChanged: changes.add),
         ),
       ),

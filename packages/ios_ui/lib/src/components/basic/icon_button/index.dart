@@ -1,4 +1,4 @@
-import 'package:core_widgets/base_widgets.dart' show IconButtonState, TokenExt;
+import 'package:core_widgets/base_widgets.dart' show IconButtonState, ThemeType, TokenExt;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/extensions.dart' show StyleTapExt;
 import 'package:core_widgets/flutter_widgets.dart';
@@ -18,7 +18,7 @@ class IosIconButtonState extends IconButtonState with GlassSurface {
     final base = super.buildDefaultStyle();
     final skin = ControlSkin.of(context);
     final vars = Div.of(context);
-    final accent = vars.getThemeColor(widget.type ?? .primary);
+    final accent = vars.getColor(widget.type ?? ThemeType.primary);
     final ink = skin.liquid && widget.type == null ? vars.textColor : accent;
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) == true;
     final surface = Style(

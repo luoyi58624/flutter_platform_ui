@@ -1,5 +1,4 @@
-import 'package:core_widgets/base_widgets.dart'
-    show App, Button, ButtonState, ButtonThemeData, Components, TokenExt, Tokens;
+import 'package:core_widgets/base_widgets.dart' show App, Button, ButtonState, ButtonThemeData, Components, Tokens;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart' show Event;
 import 'package:core_widgets/flutter_widgets.dart';
@@ -66,8 +65,8 @@ void main() {
       final dark = brightness == Brightness.dark;
       expect(Div.of(context).getVar<int>(#spacing), dark ? 12 : 8);
       final root = tester.renderObject<RenderDiv>(find.byWidget(app)).committedResolvedStyle;
-      expect(root.textStyle.color, dark ? TokenExt.darkColors[Tokens.textColor] : ink);
-      expect(root.inheritedBox.iconColor, dark ? darkIcon : TokenExt.lightColors[Tokens.iconColor]);
+      expect(root.textStyle.color, dark ? const Color(0xfff1f2f3) : ink);
+      expect(root.inheritedBox.iconColor, dark ? darkIcon : const Color(0xff242424));
     }
   });
 

@@ -43,11 +43,34 @@ void main() {
       final root = tester.renderObject<RenderDiv>(find.byWidget(provider)).committedResolvedStyle;
       final dark = brightness == Brightness.dark;
       expect(theme.getVar<int>(#size), dark ? 16 : 12);
-      expect(theme.getVar<Color>(ThemeType.primary), TokenExt.lightColors[ThemeType.primary]);
-      expect(root.textStyle.color, dark ? TokenExt.darkColors[Tokens.textColor] : ink);
-      expect(root.inheritedBox.iconColor, dark ? darkIcon : TokenExt.lightColors[Tokens.iconColor]);
+      expect(theme.getVar<Color>(ThemeType.primary), const Color(0xff409eff));
+      expect(root.textStyle.color, dark ? const Color(0xfff1f2f3) : ink);
+      expect(root.inheritedBox.iconColor, dark ? darkIcon : const Color(0xff242424));
       expect(root.box.bgColor, theme.bgColor);
     }
+  });
+
+  testWidgets('只读取已提供的颜色，缺少变量时断言指出对应的键', (tester) async {
+    await tester.pumpWidget(
+      Div(
+        style: const .new(vars: {ThemeType.primary: Color(0xff123456)}),
+        child: Builder(
+          builder: (context) {
+            final theme = Div.of(context);
+            expect(theme.primary, const Color(0xff123456));
+            expect(
+              () => theme.bgColor,
+              throwsA(isA<AssertionError>().having((e) => e.message, '键', contains('bgColor'))),
+            );
+            expect(
+              () => theme.warning,
+              throwsA(isA<AssertionError>().having((e) => e.message, '键', contains('warning'))),
+            );
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
   });
 
   testWidgets('浮层捕获图标预设但不复制 Div 变量，也不重新安装根样式', (tester) async {

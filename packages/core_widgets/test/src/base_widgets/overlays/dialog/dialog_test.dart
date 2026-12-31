@@ -16,11 +16,13 @@ void main() {
 
   Future<BuildContext> mount(WidgetTester tester, {TransitionBuilder? builder}) async {
     await tester.pumpWidget(
-      ElTestApp(
-        builder: builder,
-        home: Div(
-          style: Style(vars: {#answer: 42}),
-          child: home,
+      App(
+        child: ElTestApp(
+          builder: builder,
+          home: Div(
+            style: Style(vars: {#answer: 42}),
+            child: home,
+          ),
         ),
       ),
     );

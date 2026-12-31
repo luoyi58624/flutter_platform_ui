@@ -408,7 +408,7 @@ runApp(App(
 
 - `App` 将 `Components.instance.style.merge(style)` 应用到根 Div。基础样式和 `onDark` 分别合并；暗色下，预设已有的 `onDark` 仍优先于基础声明。要同时改两种模式，请分别覆盖对应的键。
 - 根节点用 `Tokens.textColor`、`Tokens.iconColor`、`Tokens.bgColor` 补齐对应层的 `color`、`iconColor`、`bgColor`。同层显式颜色优先，不反向改写主题变量。
-- 后代通过 `Div.of(context)` 读取当前作用域的值，而不是直接查预设的变量表。`primary`、`dividerColor`、`getThemeColor(type)` 等只订阅所需的键；有 `Div` 但没有组件预设时，缺省颜色使用中性配色。
+- 后代通过 `Div.of(context)` 读取当前作用域的值。`primary`、`dividerColor` 和 `getColor(key)` 只订阅所需的键。颜色由 `App` 或祖先 `Div` 的 `style.vars` 提供，缺少所读的颜色时会触发断言。
 - 卡片等容器可用 `vars` 向内部提供 `Tokens.currentColor` 和 `Tokens.currentBgColor`。`currentColor`、`currentBgColor` 缺省时分别跟随 `textColor`、`bgColor`，不会把局部表面色当成全局颜色。
 
 ### 自定义变量

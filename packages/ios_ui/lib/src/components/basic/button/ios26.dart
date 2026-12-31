@@ -12,7 +12,7 @@ extension on IosButtonState {
     final surface = _surface(vars, normalInk: vars.textColor, fillDisabled: true);
     final style = widget.style;
     final filled = _filled;
-    final accent = vars.getThemeColor(widget.type ?? .primary);
+    final accent = vars.getColor(widget.type ?? ThemeType.primary);
     final dark = vars.isDark;
     // 普通玻璃透出底层颜色，强调玻璃保留接近实色的色调，保证白色内容清晰。
     final fill = filled ? accent : vars.cardColor;

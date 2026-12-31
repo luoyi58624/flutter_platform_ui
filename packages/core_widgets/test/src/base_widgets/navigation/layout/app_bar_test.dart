@@ -12,11 +12,14 @@ void main() {
   const padding = EdgeInsets.only(top: 24, bottom: 12);
   final region = find.byType(AnnotatedRegion<SystemUiOverlayStyle>);
 
-  Widget page(AppBar bar, {Style? style, Brightness brightness = .light, Widget? body}) => Directionality(
-    textDirection: .ltr,
-    child: MediaQuery(
-      data: MediaQueryData(padding: padding, viewPadding: padding, platformBrightness: brightness),
-      child: Scaffold(style: style, appBar: bar, body: body),
+  Widget page(AppBar bar, {Style? style, Brightness brightness = .light, Widget? body, Style? theme}) => App(
+    style: theme,
+    child: Directionality(
+      textDirection: .ltr,
+      child: MediaQuery(
+        data: MediaQueryData(padding: padding, viewPadding: padding, platformBrightness: brightness),
+        child: Scaffold(style: style, appBar: bar, body: body),
+      ),
     ),
   );
 
@@ -44,14 +47,9 @@ void main() {
   });
 
   testWidgets('透明顶栏跟随页面的主题底色，而非系统明暗模式', (tester) async {
-    final screen = page(const .new(style: .new(), child: content));
+    const bar = AppBar(style: .new(), child: content);
     for (final (color, icons) in const <(Color, Brightness)>[(.new(0xff181818), .light), (.new(0xffffffff), .dark)]) {
-      await tester.pumpWidget(
-        Div(
-          style: .new(vars: {Tokens.bgColor: color}),
-          child: screen,
-        ),
-      );
+      await tester.pumpWidget(page(bar, theme: .new(vars: {Tokens.bgColor: color})));
       final overlay = tester.widget<AnnotatedRegion<SystemUiOverlayStyle>>(region).value;
       expect(overlay.statusBarIconBrightness, icons);
     }
@@ -168,6 +166,7 @@ void main() {
     final nav = GlobalKey<NavigatorState>();
     const leading = SizedBox.square(dimension: 32);
     Widget buildPage(BuildContext context, {Widget? prefix, bool automatic = true}) => Scaffold(
+      style: const .new(),
       appBar: AppBar(
         style: const Style(height: 56),
         child: AppBar.buildToolbar(context, leading: prefix, title: '标题', automaticallyImplyLeading: automatic),
@@ -240,6 +239,7 @@ void main() {
       PageRouteBuilder<void>(
         fullscreenDialog: true,
         pageBuilder: (context, _, _) => Scaffold(
+          style: const .new(),
           appBar: AppBar(
             style: const Style(height: 56, color: ink),
             child: AppBar.buildToolbar(context, backButtonBuilder: backButton),

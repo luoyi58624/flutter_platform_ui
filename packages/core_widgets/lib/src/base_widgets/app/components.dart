@@ -4,7 +4,7 @@ import 'package:core_widgets/style.dart' show SelectionStyle, Style;
 
 import '../basic/button/button.dart' show ButtonState;
 import '../basic/icon_button/icon_button.dart' show IconButtonState;
-import 'theme.dart' show TokenExt;
+import 'theme.dart' show ThemeType, Tokens;
 
 /// 应用的组件实现和默认样式。未指定品牌时使用基础实现。
 ///
@@ -22,8 +22,30 @@ class Components {
 
   /// 根样式。覆写时可用 `super.style.merge(...)` 保留默认变量和暗色覆盖。
   Style get style => const .new(
-    vars: TokenExt.lightColors,
-    onDark: .new(vars: TokenExt.darkColors),
+    vars: {
+      ThemeType.primary: Color(0xff409eff),
+      ThemeType.secondary: Color(0xff409eff),
+      ThemeType.success: Color(0xff67c23a),
+      ThemeType.info: Color(0xff909399),
+      ThemeType.warning: Color(0xffe6a23c),
+      ThemeType.error: Color(0xfff56c6c),
+      Tokens.white: Color(0xffffffff),
+      Tokens.black: Color(0xff000000),
+      Tokens.bgColor: Color(0xffeeeeee),
+      Tokens.cardColor: Color(0xffffffff),
+      Tokens.textColor: Color(0xff242424),
+      Tokens.iconColor: Color(0xff242424),
+      Tokens.dividerColor: Color(0x18000000),
+    },
+    onDark: .new(
+      vars: {
+        Tokens.bgColor: Color(0xff303438),
+        Tokens.cardColor: Color(0xff3a3e42),
+        Tokens.textColor: Color(0xfff1f2f3),
+        Tokens.iconColor: Color(0xfff1f2f3),
+        Tokens.dividerColor: Color(0x24ffffff),
+      },
+    ),
   );
 
   /// 默认跟随目标平台。覆写可为应用指定图标集。

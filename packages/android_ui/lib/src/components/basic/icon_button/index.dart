@@ -32,7 +32,7 @@ class AndroidIconButtonState extends IconButtonState {
     final iconColor = local?.iconColor ?? theme.iconColor;
     final textColor = local?.color ?? theme.color;
     final opacity = local?.opacity ?? theme.opacity;
-    var color = widget.type == null ? null : state.getThemeColor(widget.type!);
+    var color = widget.type == null ? null : state.getColor(widget.type!);
     if (fill != null && iconColor == null) {
       // 仅在按钮自己换底时重新判断继承色；没有局部底色的普通图标继续沿用祖先样式。
       if (hasFill && textColor == null) color ??= foreground ?? state.currentColor;

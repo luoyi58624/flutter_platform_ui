@@ -5,7 +5,7 @@ extension on AndroidMessage {
     final bg =
         local.bgColor ??
         (type != null
-            ? vars.getThemeColor(type!)
+            ? vars.getColor(type!)
             : vars.isDark
             ? Color(0xffe0e0e0)
             : Color(0xff323232));

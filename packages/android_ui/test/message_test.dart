@@ -44,7 +44,7 @@ void main() {
         final surface = tester.widget<Div>(getSurface()).style!;
         final vars = Div.of(tester.element(text('已保存')));
         expect(tester.getSize(message), Size(344, 48));
-        expect(surface.bgColor, type == null ? Color(dark ? 0xffe0e0e0 : 0xff323232) : vars.getThemeColor(type));
+        expect(surface.bgColor, type == null ? Color(dark ? 0xffe0e0e0 : 0xff323232) : vars.getColor(type));
         if (type == null) expect(surface.color, Color(dark ? 0xff000000 : 0xffffffff));
         expect(surface.iconColor, surface.color);
         expect(surface.boxShadow, AndroidShadow.elevation(6));

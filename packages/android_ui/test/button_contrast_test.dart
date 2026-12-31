@@ -51,7 +51,7 @@ void main() {
           final style = control.style!;
           final type = ThemeType.values[i ~/ ComponentVariant.values.length];
           final variant = ComponentVariant.values[i % ComponentVariant.values.length];
-          final brand = theme.getThemeColor(type);
+          final brand = theme.getColor(type);
           final filled = variant == .base || variant == .flat;
           final background = filled ? brand : AndroidColors.transparent;
           final ink = filled ? (brand.isDark ? theme.white : theme.black) : brand;

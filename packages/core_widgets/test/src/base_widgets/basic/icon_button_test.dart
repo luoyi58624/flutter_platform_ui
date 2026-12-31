@@ -74,14 +74,16 @@ void main() {
     final calls = <String>[];
     Widget page({bool disabled = false, bool loading = false, String label = '收藏'}) => Directionality(
       textDirection: .ltr,
-      child: Center(
-        child: IconButton(
-          icon: const SizedBox.square(dimension: 24),
-          semanticLabel: label,
-          disabled: disabled,
-          loading: loading,
-          event: .new(onTap: (_) => calls.add(label)),
-          onTap: (_) => fail('显式 event.onTap 优先'),
+      child: App(
+        child: Center(
+          child: IconButton(
+            icon: const SizedBox.square(dimension: 24),
+            semanticLabel: label,
+            disabled: disabled,
+            loading: loading,
+            event: .new(onTap: (_) => calls.add(label)),
+            onTap: (_) => fail('显式 event.onTap 优先'),
+          ),
         ),
       ),
     );

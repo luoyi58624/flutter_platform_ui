@@ -190,60 +190,33 @@ class Tokens {
 
 /// 通过 `Div.of(context)` 读取最近的主题变量，仅订阅实际用到的键。
 extension TokenExt on StyleContext {
-  /// 根样式和未声明颜色变量时的回退逻辑共用的默认亮色表。
-  static const lightColors = <Object, Color>{
-    Tokens.white: Color(0xffffffff),
-    Tokens.black: Color(0xff000000),
-    Tokens.bgColor: Color(0xffeeeeee),
-    Tokens.cardColor: Color(0xffffffff),
-    Tokens.textColor: Color(0xff242424),
-    Tokens.iconColor: Color(0xff242424),
-    Tokens.dividerColor: Color(0x18000000),
-    ThemeType.primary: Color(0xff409eff),
-    ThemeType.secondary: Color(0xff409eff),
-    ThemeType.success: Color(0xff67c23a),
-    ThemeType.info: Color(0xff909399),
-    ThemeType.warning: Color(0xffe6a23c),
-    ThemeType.error: Color(0xfff56c6c),
-  };
-
-  /// 中性暗色变量，只覆盖需要变化的键。
-  static const darkColors = <Object, Color>{
-    Tokens.bgColor: Color(0xff303438),
-    Tokens.cardColor: Color(0xff3a3e42),
-    Tokens.textColor: Color(0xfff1f2f3),
-    Tokens.iconColor: Color(0xfff1f2f3),
-    Tokens.dividerColor: Color(0x24ffffff),
-  };
-
-  /// 祖先未声明该颜色时才查中性预设，且仅明暗值不同的键需要订阅主题模式。
-  Color _color(Object key) {
+  /// 颜色由 App 或祖先 Div 提供，缺失时指出未配置的变量。
+  Color getColor(Object key) {
     final color = getVar<Color>(key);
-    if (color != null) return color;
-    final dark = darkColors[key];
-    return dark != null && isDark ? dark : lightColors[key]!;
+    assert(color != null, '缺少颜色变量 $key，请在 App 或祖先 Div 的 style.vars 中配置。');
+    return color!;
   }
 
   /// 白色基准。
-  Color get white => _color(Tokens.white);
+  Color get white => getColor(Tokens.white);
 
   /// 黑色基准。
-  Color get black => _color(Tokens.black);
+  Color get black => getColor(Tokens.black);
 
   /// 主题页面底色，不随当前元素的背景变化。
-  Color get bgColor => _color(Tokens.bgColor);
+  Color get bgColor => getColor(Tokens.bgColor);
 
   /// 卡片、对话框等独立容器的底色。
-  Color get cardColor => _color(Tokens.cardColor);
+  Color get cardColor => getColor(Tokens.cardColor);
 
   /// 主题默认文字色。
-  Color get textColor => _color(Tokens.textColor);
+  Color get textColor => getColor(Tokens.textColor);
 
   /// 主题默认图标色。
-  Color get iconColor => _color(Tokens.iconColor);
+  Color get iconColor => getColor(Tokens.iconColor);
 
   /// 菜单、工具条等组件的分割线颜色。
-  Color get dividerColor => _color(Tokens.dividerColor);
+  Color get dividerColor => getColor(Tokens.dividerColor);
 
   /// 最近容器提供的前景色，未指定时跟随 [textColor]。
   Color get currentColor => getVar<Color>(Tokens.currentColor) ?? textColor;
@@ -254,24 +227,21 @@ extension TokenExt on StyleContext {
   /// 当前区域是否移除控件的额外点击留白。
   bool get removeHitPadding => getVar<bool>(Tokens.removeHitPadding) ?? false;
 
-  /// 按语义类型读取颜色，适用于由组件参数决定的动态类型。
-  Color getThemeColor(ThemeType type) => _color(type);
-
   /// 品牌主色。
-  Color get primary => getThemeColor(.primary);
+  Color get primary => getColor(ThemeType.primary);
 
   /// 辅助强调色。
-  Color get secondary => getThemeColor(.secondary);
+  Color get secondary => getColor(ThemeType.secondary);
 
   /// 成功色。
-  Color get success => getThemeColor(.success);
+  Color get success => getColor(ThemeType.success);
 
   /// 信息色。
-  Color get info => getThemeColor(.info);
+  Color get info => getColor(ThemeType.info);
 
   /// 警告色。
-  Color get warning => getThemeColor(.warning);
+  Color get warning => getColor(ThemeType.warning);
 
   /// 错误色。
-  Color get error => getThemeColor(.error);
+  Color get error => getColor(ThemeType.error);
 }

@@ -82,7 +82,7 @@ class const _TagBody({required final TagState state, required final AndroidTag t
       selected: state.selected,
       disabled: state.disabled,
     );
-    final accent = tag.type == .info ? vars.currentColor : vars.getThemeColor(tag.type);
+    final accent = tag.type == .info ? vars.currentColor : vars.getColor(tag.type);
     final backdrop = vars.currentBgColor;
     final m3 = context.useM3;
     final (fill, ink, edge) = m3 ? _m3Chip(vars, accent, local) : _m2Chip(vars, accent, local);

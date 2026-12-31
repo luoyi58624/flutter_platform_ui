@@ -1,4 +1,4 @@
-import 'package:core_widgets/base_widgets.dart' show ButtonState, TokenExt, Tokens;
+import 'package:core_widgets/base_widgets.dart' show ButtonState, ThemeType, TokenExt, Tokens;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/extensions.dart' show StyleTapExt;
@@ -90,7 +90,7 @@ class IosButtonState extends ButtonState with GlassSurface {
     final dark = vars.isDark;
     final style = widget.style;
     final filled = _filled;
-    final accent = vars.getThemeColor(widget.type ?? .primary);
+    final accent = vars.getColor(widget.type ?? ThemeType.primary);
     final ink = style?.color ?? (filled ? vars.white : normalInk);
     final muted = Color(dark ? 0x61ebebf5 : 0x613c3c43);
     return Style(

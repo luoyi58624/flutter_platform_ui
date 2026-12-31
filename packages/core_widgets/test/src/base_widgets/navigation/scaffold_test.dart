@@ -14,17 +14,20 @@ void main() {
   const EdgeInsets padding = .only(top: 24, bottom: 12);
   const EdgeInsets allSides = .fromLTRB(8, 24, 16, 12);
 
-  Widget page(Scaffold scaffold, {double keyboard = 0, EdgeInsets insets = padding}) => Directionality(
-    textDirection: .ltr,
-    child: MediaQuery(
-      data: .new(
-        padding: insets,
-        viewPadding: insets,
-        viewInsets: .only(bottom: keyboard),
-      ),
-      child: TestFrame(
-        alignment: .topLeft,
-        child: SizedBox(width: 320, height: 480, child: scaffold),
+  Widget page(Scaffold scaffold, {double keyboard = 0, EdgeInsets insets = padding, Style? theme}) => App(
+    style: theme,
+    child: Directionality(
+      textDirection: .ltr,
+      child: MediaQuery(
+        data: .new(
+          padding: insets,
+          viewPadding: insets,
+          viewInsets: .only(bottom: keyboard),
+        ),
+        child: TestFrame(
+          alignment: .topLeft,
+          child: SizedBox(width: 320, height: 480, child: scaffold),
+        ),
       ),
     ),
   );
@@ -138,7 +141,7 @@ void main() {
     expect(MediaQuery.paddingOf(tester.element(find.byWidget(footer))), allSides);
   });
 
-  testWidgets('首个 Div 使用默认底色，页面跟随上层 bgColor 变化并允许显式覆盖', (tester) async {
+  testWidgets('页面使用 App 提供的底色，跟随 bgColor 变化并允许显式覆盖', (tester) async {
     Color? background() => tester.renderObject<RenderDiv>(find.byType(Scaffold)).committedResolvedStyle.box.bgColor;
     Color? observed;
     final reader = Builder(
@@ -147,31 +150,24 @@ void main() {
         return body;
       },
     );
-    final screen = page(.new(body: reader));
-    await tester.pumpWidget(screen);
-    expect(background(), TokenExt.lightColors[Tokens.bgColor]);
+    final screen = Scaffold(body: reader);
+    await tester.pumpWidget(page(screen));
+    expect(background(), const Color(0xffeeeeee));
 
     for (final color in const <Color>[.new(0xff314159), .new(0xfffefefe)]) {
-      await tester.pumpWidget(
-        Div(
-          style: .new(vars: {Tokens.bgColor: color}),
-          child: screen,
-        ),
-      );
+      await tester.pumpWidget(page(screen, theme: .new(vars: {Tokens.bgColor: color})));
       expect(background(), color);
       expect(observed, color);
     }
 
     const explicit = Color(0x00000000);
     await tester.pumpWidget(
-      Div(
-        style: .new(vars: {Tokens.bgColor: const Color(0xff314159)}),
-        child: page(
-          .new(
-            style: .new(bgColor: explicit),
-            body: body,
-          ),
+      page(
+        const .new(
+          style: .new(bgColor: explicit),
+          body: body,
         ),
+        theme: const .new(vars: {Tokens.bgColor: Color(0xff314159)}),
       ),
     );
     expect(background(), explicit);
@@ -307,14 +303,20 @@ void main() {
 
   testWidgets('根浮层读取实际底栏高度，移除底栏后归零', (tester) async {
     await tester.pumpWidget(
-      const ElTestApp(
-        home: Scaffold(body: body, footer: footer),
+      const App(
+        child: ElTestApp(
+          home: Scaffold(body: body, footer: footer),
+        ),
       ),
     );
     final overlay = Overlay.of(tester.element(find.byWidget(body)), rootOverlay: true);
     final height = Scaffold.footerHeightOf(overlay);
     expect(height.value, 48);
-    await tester.pumpWidget(const ElTestApp(home: Scaffold(body: body)));
+    await tester.pumpWidget(
+      const App(
+        child: ElTestApp(home: Scaffold(body: body)),
+      ),
+    );
     expect(height.value, 0);
   });
 

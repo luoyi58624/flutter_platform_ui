@@ -13,7 +13,7 @@ extension on AndroidButtonState {
     final text = variant == .text;
     final outlined = variant == .outline;
     final filled = raised || variant == .flat;
-    final brand = type == null ? vars.currentColor : vars.getThemeColor(type);
+    final brand = type == null ? vars.currentColor : vars.getColor(type);
     const transparent = Color(0x00000000);
     final fill = type == null ? theme.bgColor! : brand;
     final bgColor = style?.bgColor ?? (filled ? fill : transparent);

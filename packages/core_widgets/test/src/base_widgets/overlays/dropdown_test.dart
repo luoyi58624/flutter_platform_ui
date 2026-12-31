@@ -19,6 +19,7 @@ void main() {
     await tester.pumpWidget(
       ElTestApp(
         home: Scaffold(
+          style: const .new(),
           body: Center(
             child: Dropdown(
               popupKey: key,

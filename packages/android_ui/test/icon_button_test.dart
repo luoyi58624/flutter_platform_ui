@@ -194,7 +194,7 @@ void main() {
     final original = child.currentContext;
     final button = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.button == true);
     expect(tester.getSize(button), Size(48, 48));
-    final color = Div.of(tester.element(button)).getThemeColor(.warning);
+    final color = Div.of(tester.element(button)).getColor(ThemeType.warning);
     expect(tester.widget<Div>(button).style!.iconColor, color);
     await tester.pumpWidget(scene(true));
     await tester.pump(Duration(milliseconds: 200));
