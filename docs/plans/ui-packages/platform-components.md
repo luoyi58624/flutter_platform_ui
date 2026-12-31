@@ -156,7 +156,7 @@ void main() {
 
 ### 3.4 样式的唯一合成点
 
-[现有变量键](../../../packages/core_widgets/lib/src/base_widgets/app/token.dart) 已能传递预设。保留有消费者的 `Tokens`、`Style.vars`、`Style.onDark` 和组件专属绘制配置。不同时维护一套按组件命名的新 Theme、Resolver 或样式注册中心。
+[现有变量键](../../../packages/core_widgets/lib/src/base_widgets/app/theme.dart) 已能传递预设。保留有消费者的 `Tokens`、`Style.vars`、`Style.onDark` 和组件专属绘制配置。不同时维护一套按组件命名的新 Theme、Resolver 或样式注册中心。
 
 | 旧路径 | 选定语义 | 实现限制 |
 |---|---|---|

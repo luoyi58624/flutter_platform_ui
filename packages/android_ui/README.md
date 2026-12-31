@@ -90,7 +90,7 @@ const Div(
 ```
 
 - 主题按字段合并，未设置的值继续继承。组件读取**祖先**的 token，当前组件自己声明的 `style.vars` 留给后代。按钮组直接使用 `Tokens.button`，数字框、下拉、日期和时间字段共用 `Tokens.input`。
-- 迁移旧主题时，把组件类名键改为 [Tokens 中对应的键](../core_widgets/lib/src/base_widgets/app/token.dart)。输入框、滑块、开关、标签、表单项、滚轮、分组框、顶栏、表格、树和提示的主题类型去掉 `M2` 前缀。例如 `Tokens.switchControl: SwitchThemeData(...)`。
+- 迁移旧主题时，把组件类名键改为 [Tokens 中对应的键](../core_widgets/lib/src/base_widgets/app/theme.dart)。输入框、滑块、开关、标签、表单项、滚轮、分组框、顶栏、表格、树和提示的主题类型去掉 `M2` 前缀。例如 `Tokens.switchControl: SwitchThemeData(...)`。
 - 对话框、抽屉、消息和轻提示分别用 `Tokens.dialog`、`Tokens.drawer`、`Tokens.message`、`Tokens.toast` 对应的 `Style`。轻提示位置用 `Tokens.toastAlignment` 或 `AndroidToast.show(alignment: ...)`。菜单面板与菜单行共用 `Tokens.menu: MenuStyle(style: ..., itemStyle: ...)`，菜单栏根项用 `Tokens.menuBarItem`。
 - `AndroidSlider` 是基础 `Slider` 的别名。原来的 `controlKey` 改传 `key`，读写同一个 `SliderState`。可运行的共享与覆盖示例见[主题测试](test/shared_themes_test.dart)。
 

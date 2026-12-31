@@ -3,7 +3,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart' show SelectionStyle, Style;
 
 import '../basic/button/button.dart' show ButtonState;
-import 'token.dart' show TokenExt;
+import 'theme.dart' show TokenExt;
 
 /// 应用的组件实现和默认样式。未指定品牌时使用基础实现。
 ///

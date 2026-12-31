@@ -5,7 +5,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart' show Style;
 
 import 'components.dart';
-import 'token.dart';
+import 'theme.dart' show Tokens;
 
 /// 在视图根部合并 [Components.instance] 的样式，不向子树注入组件实现。
 ///
