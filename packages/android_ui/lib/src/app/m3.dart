@@ -4,6 +4,7 @@ part of 'index.dart';
 final _m3Style = const Components().style.merge(
   Style(
     vars: {
+      // 主题变量
       AndroidVersion: AndroidVersion.m3,
       ThemeType.primary: Color(0xff6750a4),
       ThemeType.secondary: Color(0xff625b71),
@@ -16,6 +17,8 @@ final _m3Style = const Components().style.merge(
       Tokens.iconColor: Color(0xff49454f),
       Tokens.cardColor: Color(0xfff7f2fa),
       Tokens.dividerColor: Color(0xffcac4d0),
+
+      // 基础组件
       Tokens.button: const ButtonThemeData(
         minWidth: 64,
         minHeight: 40,
@@ -28,10 +31,26 @@ final _m3Style = const Components().style.merge(
         borderWidth: 1,
         borderColor: .new(0xff79747e),
       ),
+
+      // 表单
+      Tokens.input: const InputThemeData(filled: true),
       Tokens.checkbox: _choice,
       Tokens.radio: _choice,
-      Tokens.input: const InputThemeData(filled: true),
       Tokens.switchControl: const SwitchThemeData(style: _choice),
+      Tokens.slider: SliderThemeData(
+        builder: AndroidSliderStyle.build,
+        thumbSize: .new(4, 44),
+        height: 48,
+        trackHeight: 16,
+        settleDuration: .new(milliseconds: 120),
+        settleCurve: Curves.easeOut,
+      ),
+      Tokens.picker: const PickerThemeData(
+        labelStyle: .new(fontSize: 12, lineHeight: 16 / 12),
+        itemStyle: .new(padding: .symmetric(horizontal: 8), fontSize: 16, lineHeight: 1.5),
+      ),
+
+      // 导航与容器
       Tokens.appBar: const AppBarThemeData(
         style: .new(height: 64, fontSize: 22, lineHeight: 28 / 22, fontWeight: .w400),
         centerTitle: false,
@@ -40,6 +59,17 @@ final _m3Style = const Components().style.merge(
         scrolledUnderElevation: 3,
       ),
       Tokens.bottomTabBar: const Style(height: 80, bgColor: .new(0xfff3edf7)),
+      Tokens.groupBox: const GroupBoxThemeData(
+        titleStyle: .new(
+          padding: .fromLTRB(16, 16, 16, 8),
+          fontSize: 14,
+          lineHeight: 20 / 14,
+          fontWeight: .w500,
+          letterSpacing: .1,
+        ),
+      ),
+
+      // 弹窗与提示
       Tokens.dialog: const Style(
         width: '100%',
         maxWidth: 560,
@@ -86,27 +116,6 @@ final _m3Style = const Components().style.merge(
           color: .new(0xfff5eff7),
         ),
       ),
-      Tokens.groupBox: const GroupBoxThemeData(
-        titleStyle: .new(
-          padding: .fromLTRB(16, 16, 16, 8),
-          fontSize: 14,
-          lineHeight: 20 / 14,
-          fontWeight: .w500,
-          letterSpacing: .1,
-        ),
-      ),
-      Tokens.picker: const PickerThemeData(
-        labelStyle: .new(fontSize: 12, lineHeight: 16 / 12),
-        itemStyle: .new(padding: .symmetric(horizontal: 8), fontSize: 16, lineHeight: 1.5),
-      ),
-      Tokens.slider: SliderThemeData(
-        builder: AndroidSliderStyle.build,
-        thumbSize: .new(4, 44),
-        height: 48,
-        trackHeight: 16,
-        settleDuration: .new(milliseconds: 120),
-        settleCurve: Curves.easeOut,
-      ),
     },
     onDark: Style(
       vars: {
@@ -121,6 +130,7 @@ final _m3Style = const Components().style.merge(
         Tokens.iconColor: Color(0xffcac4d0),
         Tokens.cardColor: Color(0xff1d1b20),
         Tokens.dividerColor: Color(0xff49454f),
+
         Tokens.button: const ButtonThemeData(bgColor: .new(0xff1d1b20), borderColor: .new(0xff938f99)),
         Tokens.bottomTabBar: const Style(bgColor: .new(0xff211f26)),
         Tokens.dialog: const Style(bgColor: .new(0xff2b2930)),

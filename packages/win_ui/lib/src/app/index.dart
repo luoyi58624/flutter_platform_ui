@@ -159,11 +159,12 @@ class WinComponents extends Components {
       #win7: win7,
       #accentTitleBar: accentTitleBar,
       CaretStyle: ?caretStyle,
-      Tokens.button: const ButtonThemeData(iconSize: 14, padding: .symmetric(horizontal: 12, vertical: 3)),
       Tokens.bgColor: const Color(0xfff0f0f0),
       Tokens.cardColor: const Color(0xffffffff),
       Tokens.textColor: const Color(0xff161616),
       ThemeType.primary: accent ?? primary,
+
+      Tokens.button: const ButtonThemeData(iconSize: 14, padding: .symmetric(horizontal: 12, vertical: 3)),
     },
     onDark: Style(
       vars: {

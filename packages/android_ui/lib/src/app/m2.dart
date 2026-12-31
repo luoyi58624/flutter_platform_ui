@@ -3,20 +3,61 @@ part of 'index.dart';
 final _m2Style = const Components().style.merge(
   Style(
     vars: {
+      // 主题变量
       AndroidVersion: AndroidVersion.m2,
-      Tokens.textColor: Color(0xff242424),
-      // 无投影的平面卡片也要能与页面底色区分。
-      Tokens.bgColor: Color(0xfff5f5f5),
-      Tokens.cardColor: Color(0xffffffff),
       ThemeType.primary: Color(0xff6200ee),
       ThemeType.secondary: Color(0xff6200ee),
       ThemeType.success: AndroidColors.green,
       ThemeType.info: AndroidColors.grey,
       ThemeType.warning: AndroidColors.orange,
       ThemeType.error: Color(0xffb00020),
+      // 无投影的平面卡片也要能与页面底色区分。
+      Tokens.bgColor: Color(0xfff5f5f5),
+      Tokens.textColor: Color(0xff242424),
+      Tokens.cardColor: Color(0xffffffff),
+
+      // 基础组件
+      Tokens.button: const ButtonThemeData(
+        minWidth: 64,
+        minHeight: 36,
+        blockMinHeight: 44,
+        rounded: 6,
+        fontWeight: .w500,
+        fontSize: 14,
+        bgColor: .new(0xffeeeeee),
+        borderWidth: 1,
+      ),
+
+      // 表单
       Tokens.checkbox: _choice,
       Tokens.radio: _choice,
       Tokens.switchControl: const SwitchThemeData(style: _choice),
+      Tokens.slider: SliderThemeData(
+        builder: AndroidSliderStyle.build,
+        thumbSize: .square(20),
+        height: 48,
+        trackHeight: 4,
+        settleDuration: .new(milliseconds: 120),
+        settleCurve: Curves.easeOut,
+      ),
+      Tokens.picker: const PickerThemeData(
+        labelStyle: .new(fontSize: 12),
+        itemStyle: .new(padding: .symmetric(horizontal: 8), fontSize: 16, lineHeight: 1.5),
+      ),
+
+      // 导航与容器
+      Tokens.appBar: const AppBarThemeData(centerTitle: false, statusBarShadow: true, elevation: 4),
+      Tokens.groupBox: const GroupBoxThemeData(
+        titleStyle: .new(
+          padding: .fromLTRB(16, 16, 16, 8),
+          fontSize: 14,
+          lineHeight: 20 / 14,
+          fontWeight: .w500,
+          letterSpacing: .1,
+        ),
+      ),
+
+      // 弹窗与提示
       Tokens.dialog: const Style(
         width: '100%',
         maxWidth: 560,
@@ -45,52 +86,21 @@ final _m2Style = const Components().style.merge(
         widthFactor: 1,
         heightFactor: 1,
       ),
-      Tokens.appBar: const AppBarThemeData(centerTitle: false, statusBarShadow: true, elevation: 4),
-      Tokens.groupBox: const GroupBoxThemeData(
-        titleStyle: .new(
-          padding: .fromLTRB(16, 16, 16, 8),
-          fontSize: 14,
-          lineHeight: 20 / 14,
-          fontWeight: .w500,
-          letterSpacing: .1,
-        ),
-      ),
-      Tokens.picker: const PickerThemeData(
-        labelStyle: .new(fontSize: 12),
-        itemStyle: .new(padding: .symmetric(horizontal: 8), fontSize: 16, lineHeight: 1.5),
-      ),
-      Tokens.slider: SliderThemeData(
-        builder: AndroidSliderStyle.build,
-        thumbSize: .square(20),
-        height: 48,
-        trackHeight: 4,
-        settleDuration: .new(milliseconds: 120),
-        settleCurve: Curves.easeOut,
-      ),
-      Tokens.button: const ButtonThemeData(
-        minWidth: 64,
-        minHeight: 36,
-        blockMinHeight: 44,
-        rounded: 6,
-        fontWeight: .w500,
-        fontSize: 14,
-        bgColor: .new(0xffeeeeee),
-        borderWidth: 1,
-      ),
     },
     onDark: Style(
       vars: {
-        Tokens.textColor: Color(0xfff5f5f5),
-        Tokens.bgColor: Color(0xff181818),
-        Tokens.cardColor: Color(0xff252525),
         ThemeType.primary: AndroidColors.purple,
         ThemeType.secondary: Color(0xff887eb5),
         ThemeType.success: Color(0xff589477),
         ThemeType.info: Color(0xff6489af),
         ThemeType.warning: Color(0xffb58b51),
         ThemeType.error: Color(0xffb96874),
-        Tokens.toast: const Style(bgColor: .new(0xffeeeeee)),
+        Tokens.bgColor: Color(0xff181818),
+        Tokens.textColor: Color(0xfff5f5f5),
+        Tokens.cardColor: Color(0xff252525),
+
         Tokens.button: const ButtonThemeData(bgColor: .new(0xff414141)),
+        Tokens.toast: const Style(bgColor: .new(0xffeeeeee)),
       },
     ),
   ),

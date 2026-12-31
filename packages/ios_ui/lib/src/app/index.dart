@@ -59,6 +59,7 @@ class IosComponents extends Components {
           Tokens.textColor: const Color(0xff000000),
           Tokens.iconColor: const Color(0xff000000),
           ThemeType.primary: palette.primary,
+
           Tokens.button: ButtonThemeData(
             minWidth: 44,
             minHeight: 44,
