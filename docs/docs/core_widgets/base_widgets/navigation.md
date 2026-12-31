@@ -18,7 +18,7 @@
 
 ## 标题栏与分页视口
 
-标题放不下时可横向滚动。`equalWidth: false` 让每项按内容取宽，`alignment: .center` 将未占满的标题栏居中，`centerActive: true` 在切换时尽量把激活项移到视口中央。
+标题放不下时可横向滚动。`equalWidth: false` 让每项按内容取宽，`alignment: .center` 将未占满的标题栏居中。选中靠近边缘的标题时，默认会自动滚动，让相邻标题露出一部分；开启 `centerActive` 后则尽量把激活项移到视口中央。
 
 单独使用标题栏时，省略 `TabItem.child`，让 `Tabs` 和 `package:core_widgets/widgets.dart` 的 `PageView` 共享一个 `PageDriver`。标题与页面按下标对应，`value` 和 `onChanged` 仍使用业务值。
 

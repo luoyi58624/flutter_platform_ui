@@ -45,10 +45,10 @@ extension _TabMotion<T> on TabsState<T> {
     _reveal(effectiveValue);
   }
 
-  /// 读取实际标题边界，不假设等宽或从左到右。绘制和滚动都使用这一个矩形。
-  Rect? _bounds(double page) {
-    final track = _track.currentContext?.findRenderObject() as RenderBox?;
-    if (track == null || !track.hasSize || widget.tabs.isEmpty) return null;
+  /// 同一组实测边界，画线时相对标题栏，滚动时相对视口。不假设等宽或从左到右。
+  Rect? _bounds(double page, [RenderObject? viewport]) {
+    final track = viewport ?? _track.currentContext?.findRenderObject();
+    if (track == null || widget.tabs.isEmpty) return null;
     Rect? at(int index) {
       final key = widget.tabs[index].value;
       final box = _anchors[key]?.currentContext?.findRenderObject() as RenderBox?;
@@ -61,20 +61,32 @@ extension _TabMotion<T> on TabsState<T> {
     return p == from ? at(from) : Rect.lerp(at(from), at(from + 1), p - from);
   }
 
-  void _followPage(double page) {
-    final context = _track.currentContext;
+  /// 点击、键盘移焦和滑动翻页复用同一可见范围。手势跟手时不叠加滚动动画。
+  void _scrollToTab(double page, {bool active = true, bool follow = false}) {
+    final context = _anchors[widget.tabs[page.floor()].value]?.currentContext;
     if (context == null) return;
     final scroll = Scroll.of(context);
     if (scroll.maxScrollExtent <= 0) return;
-    final rect = _bounds(page);
+    final rect = _bounds(page, RenderAbstractViewport.of(context.findRenderObject()));
     if (rect == null) return;
-    // 动画帧可能早于本轮布局，RTL 也沿用滚动视口上次量好的内容宽度。
-    final width = scroll.viewportDimension + scroll.maxScrollExtent - scroll.minScrollExtent;
-    final left = scroll.axisDirection == .left ? width - rect.right : rect.left;
-    final gap = scroll.viewportDimension - rect.width;
-    final offset = widget.centerActive || gap < 0 ? left - gap / 2 : scroll.offset.clamp(left - gap, left);
+    // 短标题至少露出半个最小项，长标题按自身宽度留 40%。空间不足时优先保住当前项。
+    final center = widget.centerActive && active;
+    final peek = math.max(widget.minTabWidth / 2, rect.width * .4);
+    final halfGap = (scroll.viewportDimension - rect.width) / 2;
+    final room = center ? 0.0 : math.max(0.0, halfGap - peek);
+    final dx = rect.left - rect.left.clamp(halfGap - room, halfGap + room);
+    final offset = scroll.axisDirection == .left ? scroll.offset - dx : scroll.offset + dx;
     final target = offset.clamp(scroll.minScrollExtent, scroll.maxScrollExtent);
-    if ((scroll.offset - target).abs() > .01) scroll.jumpTo(target);
+    if (follow) {
+      if ((scroll.offset - target).abs() > .01) scroll.jumpTo(target);
+      return;
+    }
+    final duration = _duration;
+    scroll.animateTo(
+      target,
+      duration: center || duration == Duration.zero ? duration : const .new(milliseconds: 160),
+      curve: Curves.ease,
+    );
   }
 }
 

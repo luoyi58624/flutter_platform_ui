@@ -61,6 +61,35 @@ void main() {
   );
 
   for (final direction in TextDirection.values) {
+    testWidgets('${direction.name} 不居中时，点选和滑动翻页都自动露出相邻项，按标题的实际宽度计算', (tester) async {
+      final pages = PageDriver();
+      addTearDown(pages.dispose);
+      await tester.pumpWidget(
+        host(
+          pages,
+          width: 282,
+          direction: direction,
+          strip: Tabs<String>(controller: pages, equalWidth: false, tabs: tabs),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final viewport = tester.getRect(find.byType(Tabs<String>));
+      Rect visible(int i) => viewport.intersect(tester.getRect(row(i)));
+      expect(visible(3).isEmpty, isTrue);
+      await tester.tap(row(2), kind: .mouse);
+      await tester.pumpAndSettle();
+      expect(pages.page, 2);
+      expect(visible(3).width, closeTo(40, .1));
+      await tester.tapAt(visible(3).center, kind: .mouse);
+      await tester.pumpAndSettle();
+      expect(pages.page, 3);
+      expect(visible(4).width, closeTo(sizes[3] * .4, .1));
+      await tester.drag(find.byType(PageView), .new(direction == .ltr ? -200 : 200, 0));
+      await tester.pumpAndSettle();
+      expect(pages.page, 4);
+      expect(visible(5).width, closeTo(40, .1));
+    });
+
     testWidgets('${direction.name} 共享 PageDriver：滑动中按相邻两项的实测位置插值，并让标题居中', (tester) async {
       final pages = PageDriver(initialPage: 2);
       addTearDown(pages.dispose);

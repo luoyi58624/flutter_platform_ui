@@ -4,6 +4,7 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:core_widgets/widgets.dart';
+import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 
 import '../../forms/button_group/button_group.dart';
 
@@ -105,7 +106,7 @@ class Tabs<T> extends ModelValue<T?> {
   /// 只提供标题时不用设置 [TabItem.child]。控制器由创建方释放。
   final PageDriver? controller;
 
-  /// 激活时尽量把标题滚到可见区域中心。默认只移动被遮挡的部分。
+  /// 激活时尽量把标题滚到可见区域中心。关闭时仅在靠近边缘时滚动，露出相邻标题。
   final bool centerActive;
 
   /// 标题栏未占满宽度时的对齐方式，方向随文字方向变化。
@@ -260,7 +261,7 @@ class TabsState<T> extends State<Tabs<T>> with SingleTickerProviderStateMixin, M
     // 主动点标题时，从用户当前滚到的位置揭示目标，不能在第一帧跳回旧页。
     final moving = pages.isScrolling;
     if (!moving) _drivingPage = false;
-    if (!_drivingPage) _followPage(p);
+    if (!_drivingPage) _scrollToTab(p, follow: true);
     if (moving) return;
     final next = widget.tabs[p.round()].value;
     if (next == effectiveValue) return;
@@ -275,7 +276,11 @@ class TabsState<T> extends State<Tabs<T>> with SingleTickerProviderStateMixin, M
   void _choose(T next) {
     if (!mounted || widget.disabled || !widget.tabs.any((t) => t.value == next && !t.disabled)) return;
     if (next == value) {
-      if (widget.centerActive || widget.controller?.isScrolling == true) _selectPage();
+      if (widget.controller?.isScrolling == true) {
+        _selectPage();
+      } else {
+        _reveal(next);
+      }
     } else {
       setValue(next);
     }
@@ -289,20 +294,11 @@ class TabsState<T> extends State<Tabs<T>> with SingleTickerProviderStateMixin, M
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _revealScheduled = false;
       if (!mounted) return;
-      final target = _anchors[_revealValue]?.currentContext;
-      if (target == null) return;
-      final scroll = Scroll.maybeOf(target, axis: .horizontal);
-      final center = widget.centerActive && _revealValue == effectiveValue;
-      if (!_drivingPage && widget.controller?.isScrolling == true && _revealValue == effectiveValue) return;
-      scroll?.ensureVisible(
-        target,
-        alignment: center ? .5 : null,
-        duration: _duration == Duration.zero
-            ? .zero
-            : center
-            ? _duration
-            : const .new(milliseconds: 160),
-      );
+      final index = widget.tabs.indexWhere((tab) => tab.value == _revealValue);
+      if (index < 0) return;
+      final active = _revealValue == effectiveValue;
+      if (active && !_drivingPage && widget.controller?.isScrolling == true) return;
+      _scrollToTab(index.toDouble(), active: active);
     });
   }
 

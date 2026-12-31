@@ -192,7 +192,7 @@ void main() {
   });
 
   for (final direction in TextDirection.values) {
-    testWidgets('窄栏不挪动已可见的页签，部分遮挡只补足缺口：${direction.name}', (tester) async {
+    testWidgets('窄栏只在邻项余量不足时滚动，切换目标可打断滚动：${direction.name}', (tester) async {
       final model = ValueNotifier<int?>(0);
       addTearDown(model.dispose);
       await tester.pumpWidget(
@@ -212,13 +212,14 @@ void main() {
       expect(strip.offset, 0);
       model.value = 2;
       await tester.pumpAndSettle();
-      expect(strip.offset, 25);
+      // 补齐被挡住的 25，再给 T3 留出半个最小项。
+      expect(strip.offset, 25 + 40);
       model.value = 5;
       await tester.pump();
       await tester.pump();
-      await tester.pump(const .new(milliseconds: 32));
+      await tester.pump(const .new(milliseconds: 24));
       final interrupted = strip.offset;
-      expect(interrupted, greaterThan(25));
+      expect(interrupted, inExclusiveRange(65, 120));
       // 目标改回仍完整可见的 T2，前一条动画不能继续把它带出视口。
       model.value = 2;
       await tester.pump();

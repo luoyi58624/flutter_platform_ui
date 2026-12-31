@@ -3,6 +3,8 @@ part of 'tabs.dart';
 /// 水平滚动、分组键盘导航与 tab 语义只作用于标签栏，不改变正文生命周期。
 extension _TabsStrip<T> on TabsState<T> {
   Widget _buildStrip(TabItem<T>? active) => Div(
+    // 可跨过相邻项的圆形反馈只能画在标题栏内。内容放得下时 Scroll 本身不会裁剪。
+    style: const .new(clipBehavior: .hardEdge),
     child: LayoutBuilder(
       builder: (context, constraints) {
         if (widget.tabs.isEmpty) return const SizedBox.shrink();
@@ -59,11 +61,11 @@ extension _TabsStrip<T> on TabsState<T> {
                 heightFactor: 1,
                 alignment: widget.alignment.resolve(Directionality.of(context)),
               ),
-              child: !animated
+              child: indicator == null
                   ? group
                   : CustomPaint(
                       key: _track,
-                      foregroundPainter: indicator == null ? null : _TabPainter(_position, _bounds, indicator),
+                      foregroundPainter: _TabPainter(_position, _bounds, indicator),
                       child: group,
                     ),
             ),
