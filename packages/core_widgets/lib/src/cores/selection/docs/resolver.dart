@@ -69,10 +69,25 @@ class SelectionResolver(final RenderSelectionView root, final SelectionRegistry 
   SelectionPointHit? _descend(Offset rootPoint) {
     RenderObject node = root;
     var point = rootPoint;
+    descend:
     for (var depth = 0; depth < 256; depth++) {
       if (!identical(node, root)) {
         final participant = registry.participantAt(node);
-        if (participant != null) return _leaf(participant, point);
+        if (participant != null) {
+          // 父段落不是行内组件的叶子。只有落在真实子盒内才深入，行间和字间仍由父段定位。
+          if (participant.selectionContent?.selectionPlaceholderOffsets != null) {
+            for (final child in registry.markedChildren(node).reversed) {
+              if (child is! RenderBox || !child.hasSize) continue;
+              if (child.parentData case DivTextParentData(paintable: false)) continue;
+              final local = _pointIntoChild(node, child, point);
+              if (local == null || !child.size.contains(local)) continue;
+              node = child;
+              point = local;
+              continue descend;
+            }
+          }
+          return _leaf(participant, point);
+        }
       }
       final children = registry.markedChildren(node);
       if (children.isEmpty) return null;

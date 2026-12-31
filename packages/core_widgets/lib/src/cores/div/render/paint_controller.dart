@@ -273,7 +273,7 @@ class _PaintController {
   /// 5. **shadows (inset)** — 裁剪到 content RRect 内，覆盖背景
   /// 6–8. **clip + children + restore** — clipBehavior 裁 children 到
   ///    content RRect（needsCompositing 时走 Clip*Layer，否则 canvas clip）
-  /// 9. **border** — 沿盒边缘中心线直绘，**不被 #6 clip 裁**
+  /// 9. **border** — 不被 #6 clip 裁；无裁剪的行内选中文字在边框上方绘制
   /// 10. **outline** — 轮廓最后绘制，同不被 #6 裁；customClipper 会裁
   void _emitBoxOps(PaintingContext context, Offset childOffset, int bits, ResolvedBox box, _BoxGeometry geometry) {
     if ((bits & _opBackdrop) != 0) _paintBackdrop(context, box, geometry);
@@ -329,6 +329,8 @@ class _PaintController {
         scale: scale,
       );
     }
+    // 按键等行内文字的色带会越过自身上下边缘，不能再用边框把整行蓝底切开。
+    final inlineSelection = (bits & (_opBorder | _opClip)) == _opBorder && DivContent.hasInlineTextSelection(_host);
     if ((bits & _opClip) != 0) {
       _pushClip(
         context,
@@ -341,7 +343,7 @@ class _PaintController {
         compositing: _host.needsCompositing,
         behavior: box.clipBehavior!,
       );
-    } else {
+    } else if (!inlineSelection) {
       _host._paintContent(context, childOffset);
     }
     if ((bits & _opBorder) != 0) {
@@ -354,6 +356,7 @@ class _PaintController {
         isAntiAlias: smooth,
         scale: scale,
       );
+      if (inlineSelection) _host._paintContent(context, childOffset);
     }
     if ((bits & _opOutline) != 0) {
       DivBoxPainter.paintOutline(

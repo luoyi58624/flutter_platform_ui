@@ -34,6 +34,13 @@ abstract interface class DivContent {
   /// 字体图标仍为文本字形，只有显式矢量载荷切换内容模块。普通字符串始终是文本。
   static bool canUpdate(DivContent current, Object? payload) => (current is IconEngine) == (payload is VectorIconData);
 
+  /// 行内文字的选区沿用父段落行高，需要覆盖自身字框内的边框装饰。
+  static bool hasInlineTextSelection(RenderDiv host) {
+    if (host.parentData is! DivTextParentData) return false;
+    final content = host.content;
+    return content is TextEngine && content.selectionParticipant?.currentSelectionRange != null;
+  }
+
   /// 当前内容载荷。
   Object? get payload;
 

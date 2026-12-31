@@ -139,8 +139,8 @@ abstract class SelectionContent {
   /// 选区纯文本。
   String selectionTextForRange(TextRange range);
 
-  /// 内容末尾是否形成段落边界；由父段落排版的内联文字不额外补换行色块。
-  bool get selectionAddsParagraphBreak => true;
+  /// 按直属子盒顺序给出各行内占位在原文中的 UTF-16 偏移。普通成员不包含行内子树。
+  List<int>? get selectionPlaceholderOffsets => null;
 
   /// 原文的字素边界；复制文本过滤零宽字符等内容时，适配器必须保留原始偏移。
   CharacterBoundary get selectionCharacterBoundary =>

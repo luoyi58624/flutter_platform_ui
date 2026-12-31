@@ -3,8 +3,8 @@ part of 'index.dart';
 /// 文档中的逻辑成员和 UTF-16 偏移，成员离屏时端点仍然有效。
 typedef SelectionEndpoint = ({SelectionMember member, int offset});
 
-/// 文档序上的首尾成员下标及偏移。
-typedef _Span = ({int start, int startOffset, int end, int endOffset});
+/// 扫描窗口按首尾段落定位，实际端点可以在段落内任意深度的行内子树上。
+typedef _Span = ({int start, int end, SelectionEndpoint head, SelectionEndpoint tail});
 
 /// 文档持有端点与选区。普通拖选是范围，虚拟全选另外记录实际进入过视口的条目。
 class SelectionDocument {
@@ -90,11 +90,17 @@ class SelectionDocument {
     _anchor = null;
     _focus = null;
     if (window != null) {
+      int? lastIndex;
       for (var index = window.$1; index < window.$2; index++) {
         final member = ordered[index];
         if (member.segment != null && !_allVirtual.contains(member)) continue;
         _anchor ??= (member: member, offset: 0);
-        _focus = (member: member, offset: member.length);
+        lastIndex = index;
+      }
+      if (lastIndex != null) {
+        // 前序最后一个成员可能是段中的占位子项，不能截掉它后面的正文。
+        final last = ordered[registry._paragraphStart(lastIndex, lowerBound: window.$1)];
+        _focus = (member: last, offset: last.length);
       }
     }
     _broadcast(full: true);
@@ -123,7 +129,11 @@ class SelectionDocument {
     final left = registry.orderOf(a.member);
     final right = registry.orderOf(b.member);
     if (left < 0 || right < 0) return null;
-    return left != right ? left.compareTo(right) : a.offset.compareTo(b.offset);
+    if (left == right) return a.offset.compareTo(b.offset);
+    // 父段落的前半段在行内组件之前，后半段在它之后；兄弟之间仍按树序。
+    if (a.member._slotOf(b.member) case final offset?) return a.offset <= offset ? -1 : 1;
+    if (b.member._slotOf(a.member) case final offset?) return b.offset <= offset ? 1 : -1;
+    return left.compareTo(right);
   }
 
   (SelectionEndpoint, SelectionEndpoint)? orderedEdges() {
@@ -132,15 +142,15 @@ class SelectionDocument {
     final ordered = registry.entries;
     if (_allScope != null) {
       final first = ordered.firstWhere(_selected.containsKey);
-      final last = ordered.lastWhere(_selected.containsKey);
+      final index = ordered.lastIndexWhere(_selected.containsKey);
+      final lowerBound = registry.windowOf(_allScope!)?.$1 ?? 0;
+      final paragraph = ordered[registry._paragraphStart(index, lowerBound: lowerBound)];
+      final last = _selected.containsKey(paragraph) ? paragraph : ordered[index];
       return ((member: first, offset: _selected[first]!.start), (member: last, offset: _selected[last]!.end));
     }
     final span = _span;
     if (span == null) return null;
-    return (
-      (member: _lastOrder[span.start], offset: span.startOffset),
-      (member: _lastOrder[span.end], offset: span.endOffset),
-    );
+    return (span.head, span.tail);
   }
 
   TextRange? rangeOf(SelectionParticipant participant) => _ranges[participant]?.range;
@@ -198,6 +208,8 @@ class SelectionDocument {
     // 换绑已经先取消旧记录，绑定通知里同步变更的内容不属于旧选择。
     final member = registry.lastMemberOf(participant);
     if (member == null) return false;
+    // 子盒可以不变而前导文字变长，原来的行内插入点不再可靠。
+    if (participant.selectionContent?.selectionPlaceholderOffsets != null) registry.invalidate();
     if (replaced || !participant.selectionIsAtomic) member.contentRevision++;
     final holdsEdge = identical(_anchor?.member, member) || identical(_focus?.member, member);
     if (!holdsEdge && !_selected.containsKey(member)) return false;
@@ -232,7 +244,9 @@ class SelectionDocument {
     if (!endpoint && !tracks(member) && !_allVirtual.contains(member)) {
       final span = _span;
       final index = registry._order[member];
-      if (span == null || index == null || index < span.start || index > span.end) return false;
+      if (span == null || index == null || index < span.start || index >= registry._afterParagraph(span.end)) {
+        return false;
+      }
     }
     _revision++;
     _markStale();
@@ -344,15 +358,47 @@ class SelectionDocument {
     if (window == null) return null;
     // 普通拖选只读作用域内的选区。虚拟全选会收集原端点之外的新可见项。
     if (_span case final span? when _allScope == null && !_stale && _spanRevision == registry.revision) {
-      window = (math.max(window.$1, span.start), math.min(window.$2, span.end + 1));
+      window = (math.max(window.$1, span.start), math.min(window.$2, registry._afterParagraph(span.end)));
     }
-    List<String>? parts;
-    for (var index = window.$1; index < window.$2; index++) {
-      final member = ordered[index];
+    var index = window.$1;
+    final limit = window.$2;
+
+    // 前序登记的父成员只出现一次。复制时在真实占位处穿插子树，不把子文字追加成下一段。
+    String? read() {
+      final member = ordered[index++];
       final range = _selected[member];
-      if (range == null) continue;
+      if (index == limit || ordered[index]._inline?.parent != member) {
+        return range == null ? null : member.textForRange(range);
+      }
+      final text = StringBuffer();
+      var cursor = range?.start ?? 0;
+      void appendUntil(int end) {
+        if (range == null) return;
+        end = math.min(end, range.end);
+        if (cursor < end) text.write(member.textForRange(.new(start: cursor, end: end)));
+      }
+
+      int? previous;
+      while (index < limit && ordered[index]._inline?.parent == member) {
+        final slot = ordered[index]._inline!.offset;
+        appendUntil(slot);
+        final child = read();
+        if (child != null && child.isNotEmpty) {
+          if (slot == previous) text.writeln();
+          text.write(child);
+          previous = slot;
+        }
+        cursor = math.max(cursor, slot + 1);
+      }
+      appendUntil(range?.end ?? 0);
+      return range == null && text.isEmpty ? null : text.toString();
+    }
+
+    List<String>? parts;
+    while (index < limit) {
+      final text = read();
+      if (text == null) continue;
       parts ??= [];
-      final text = member.textForRange(range);
       if (text.isNotEmpty) parts.add(text);
     }
     return parts?.join('\n');
@@ -371,6 +417,14 @@ class SelectionDocument {
     var last = index;
     while (last < ordered.length - 1 && identical(ordered[last + 1].userSelectAllScopeRoot, scope)) {
       last++;
+    }
+    // 作用域窗口使用挂载序号而非含离屏快照的文档序号，末端须回到域内最外层段落。
+    for (var slot = registry.lastMemberOf(ordered[last])?._inline; slot != null; slot = slot.parent._inline) {
+      final parent = slot.parent.participant;
+      if (parent == null) break;
+      final parentIndex = registry.indexOf(parent);
+      if (parentIndex < first) break;
+      last = parentIndex;
     }
     return (first, last);
   }
@@ -408,28 +462,19 @@ class SelectionDocument {
     final anchor = _anchor;
     final focus = _focus;
     if (anchor == null || focus == null) return null;
-    var start = registry.orderOf(anchor.member);
-    var end = registry.orderOf(focus.member);
-    if (start < 0 || end < 0) return null;
-    var startOffset = anchor.offset;
-    var endOffset = focus.offset;
-    if (start > end || (start == end && startOffset > endOffset)) {
-      (start, startOffset, end, endOffset) = (end, endOffset, start, startOffset);
-    }
+    final order = compare(anchor, focus);
+    if (order == null) return null;
+    var (head, tail) = order <= 0 ? (anchor, focus) : (focus, anchor);
     if (_atomicScopes) {
-      final entries = registry.entries;
-      final head = _atomicEdge(entries[start], start: true);
-      final tail = _atomicEdge(entries[end], start: false);
-      if (head != null) {
-        start = registry.orderOf(head.member);
-        startOffset = head.offset;
-      }
-      if (tail != null) {
-        end = registry.orderOf(tail.member);
-        endOffset = tail.offset;
-      }
+      head = _atomicEdge(head.member, start: true) ?? head;
+      tail = _atomicEdge(tail.member, start: false) ?? tail;
     }
-    return (start: start, startOffset: startOffset, end: end, endOffset: endOffset);
+    return (
+      start: registry._paragraphStart(registry.orderOf(head.member)),
+      end: registry._paragraphStart(registry.orderOf(tail.member)),
+      head: head,
+      tail: tail,
+    );
   }
 
   SelectionEndpoint? _atomicEdge(SelectionMember member, {required bool start}) {
@@ -447,10 +492,21 @@ class SelectionDocument {
     if (_allScope != null && member.segment != null) {
       return length > 0 && _allVirtual.contains(member) ? TextRange(start: 0, end: length) : null;
     }
-    if (span == null || index < span.start || index > span.end) return null;
-    final start = (index == span.start ? span.startOffset : 0).clamp(0, length);
-    final end = (index == span.end ? span.endOffset : length).clamp(0, length);
+    if (span == null || index < span.start) return null;
+    final paragraph = registry._paragraphStart(index);
+    if (paragraph > span.end) return null;
+    final start = paragraph == span.start ? _project(span.head, member, index, start: true) : 0;
+    final end = paragraph == span.end ? _project(span.tail, member, index, start: false) : length;
     return start < end ? TextRange(start: start, end: end) : null;
+  }
+
+  /// 把同一段中的端点投影到成员的局部偏移。端点落在子文字内部时，父段只选到占位边界，
+  /// 子成员自己处理局部范围；父段越过整个占位时，子成员同步全选。
+  int _project(SelectionEndpoint edge, SelectionMember member, int index, {required bool start}) {
+    if (identical(edge.member, member)) return edge.offset.clamp(0, member.length);
+    if (member._slotOf(edge.member) case final slot?) return start ? slot + 1 : slot;
+    if (edge.member._slotOf(member) case final slot?) return edge.offset <= slot ? 0 : member.length;
+    return registry.orderOf(edge.member) < index ? 0 : member.length;
   }
 
   /// 文档序稳定的连续拖动只检查两端扫过的成员。结构变化时按完整文档序合并挂载与离屏范围。
@@ -506,9 +562,9 @@ class SelectionDocument {
               range: range,
               trailingBreak:
                   next != null &&
+                  member._inline == null &&
                   registry.orderOf(member) < next.end &&
-                  range.end == member.length &&
-                  (participant.selectionContent?.selectionAddsParagraphBreak ?? true),
+                  range.end == member.length,
             );
       if (_ranges[participant] == paintRange) return;
       if (paintRange == null) {
@@ -521,7 +577,8 @@ class SelectionDocument {
 
     if (windowed) {
       void sweep(int a, int b) {
-        for (var index = math.min(a, b); index <= math.max(a, b); index++) {
+        final limit = registry._afterParagraph(math.max(a, b));
+        for (var index = math.min(a, b); index < limit; index++) {
           apply(ordered[index], _rangeAt(next, index, ordered[index]));
         }
       }
@@ -530,7 +587,7 @@ class SelectionDocument {
       sweep(previous.end, next.end);
     } else {
       final candidates = LinkedHashSet<SelectionMember>.identity()..addAll(_selected.keys);
-      if (next != null) candidates.addAll(ordered.getRange(next.start, next.end + 1));
+      if (next != null) candidates.addAll(ordered.getRange(next.start, registry._afterParagraph(next.end)));
       if (_allScope != null) candidates.addAll(_allVirtual);
       for (final member in candidates) {
         apply(member, _rangeAt(next, registry.orderOf(member), member));

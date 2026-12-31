@@ -1,5 +1,8 @@
 part of 'index.dart';
 
+/// 只记录逻辑成员，不持有子盒；虚拟条目离屏后仍按原占位位置复制。
+typedef _InlineSlot = ({SelectionMember parent, int offset});
+
 /// 逻辑成员身份。常驻成员沿用渲染对象的身份，虚拟成员沿用区段、条目序号和条目内前序位置。
 class SelectionMember {
   SelectionMember(this.participant) : segment = null, index = -1;
@@ -10,7 +13,16 @@ class SelectionMember {
   SelectionParticipant? participant;
   SelectionTextSnapshot? snapshot;
   SelectionTextSnapshot? _sourceSnapshot;
+  _InlineSlot? _inline;
   int contentRevision = 0;
+
+  /// [other] 在本段落中的直属占位；支持 WidgetSpan 内继续嵌套富文本。
+  int? _slotOf(SelectionMember other) {
+    for (var slot = other._inline; slot != null; slot = slot.parent._inline) {
+      if (identical(slot.parent, this)) return slot.offset;
+    }
+    return null;
+  }
 
   int get length => participant?.selectionTextLength ?? snapshot?.length ?? 0;
   RenderObject? get scrollSource => participant?.selectionScrollSource ?? segment;
@@ -120,6 +132,26 @@ class SelectionRegistry(final RenderObject root) implements VirtualSelectionObse
   int orderOf(SelectionMember member) {
     _ensure();
     return _order[member] ?? -1;
+  }
+
+  /// 登记顺序仍是渲染树前序。段落和它的所有行内成员共同占用一段连续窗口。
+  int _paragraphStart(int index, {int lowerBound = 0}) {
+    for (var slot = _entries[index]._inline; slot != null; slot = slot.parent._inline) {
+      final parent = _order[slot.parent];
+      if (parent == null || parent < lowerBound) break;
+      index = parent;
+    }
+    return index;
+  }
+
+  int _afterParagraph(int start) {
+    var end = start + 1;
+    while (end < _entries.length) {
+      final slot = _entries[end]._inline;
+      if (slot == null || !_order.containsKey(slot.parent)) break;
+      end++;
+    }
+    return end;
   }
 
   SelectionMember? memberOf(SelectionParticipant participant) {
@@ -314,6 +346,7 @@ class SelectionRegistry(final RenderObject root) implements VirtualSelectionObse
     final order = HashMap<SelectionMember, int>.identity();
     final items = HashMap<RenderBox, List<SelectionMember>>.identity();
     final bindings = HashMap<SelectionParticipant, SelectionMember>.identity();
+    var inlineChanged = false;
     void add(SelectionMember member) {
       order[member] = entries.length;
       entries.add(member);
@@ -324,8 +357,9 @@ class SelectionRegistry(final RenderObject root) implements VirtualSelectionObse
       }
     }
 
-    void visit(RenderObject node, {_VirtualItemVisit? item}) {
+    void visit(RenderObject node, {_VirtualItemVisit? item, _InlineSlot? inline}) {
       final start = entries.length;
+      List<int>? offsets;
       if (_byBox[node] case final participant?) {
         if (item == null) {
           final previous = _bindings[participant];
@@ -339,6 +373,12 @@ class SelectionRegistry(final RenderObject root) implements VirtualSelectionObse
           item.members.add(member);
           add(member);
         }
+        if (entries[start]._inline != inline) {
+          entries[start]._inline = inline;
+          inlineChanged = true;
+        }
+        inline = null;
+        offsets = participant.selectionContent?.selectionPlaceholderOffsets;
       }
       if (node is RenderVirtualItems && _virtual[node] != null) {
         final rows = _virtual[node]!;
@@ -368,8 +408,12 @@ class SelectionRegistry(final RenderObject root) implements VirtualSelectionObse
           }
         }
       } else {
+        var slot = 0;
         node.visitChildren((child) {
-          if (marks.contains(child)) visit(child, item: item);
+          // 无选区的占位也占一个插槽；普通包装层把位置传到最近的可选后代。
+          final offset = offsets?.elementAtOrNull(slot++);
+          if (!marks.contains(child)) return;
+          visit(child, item: item, inline: offset == null ? inline : (parent: entries[start], offset: offset));
         });
       }
       if (node is RenderSelectionView) _windows[node] = (start, entries.length);
@@ -389,7 +433,7 @@ class SelectionRegistry(final RenderObject root) implements VirtualSelectionObse
       ..addAll(bindings);
     _marks = marks;
     _items = items;
-    if (!listEquals(entries, _entries) || !listEquals(ordered, _ordered)) _revision++;
+    if (inlineChanged || !listEquals(entries, _entries) || !listEquals(ordered, _ordered)) _revision++;
     _entries = entries;
     _ordered = ordered;
     _order = order;

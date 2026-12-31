@@ -14,7 +14,7 @@ final class _TextSelectionAdapter extends SelectionContent {
   final TextEngine _engine;
   BoundSelectionParticipant? _participant;
   List<_TextLine>? _bands;
-  ({TextRange range, Offset origin, Size size, bool trailingBreak, List<Rect> rects})? _rects;
+  ({TextRange range, Offset origin, Size size, Rect? inline, bool trailingBreak, List<Rect> rects})? _rects;
   double? _breakWidth;
   // 仅在断言中计数；不让所有普通文字节点常驻两份测试状态。
   int fullPaintCount = 0;
@@ -80,15 +80,7 @@ final class _TextSelectionAdapter extends SelectionContent {
   int get selectionTextLength => _engine._plain.length;
 
   @override
-  bool get selectionAddsParagraphBreak {
-    var parent = _engine._host?.parent;
-    // Padding、约束等单子包装不创建段落，遇到 Column 等块布局则停止。
-    while (parent is RenderProxyBox || parent is RenderShiftedBox) {
-      parent = parent!.parent;
-    }
-    // WidgetSpan 的直属文字属于同一段落，段尾由父段落统一表达。
-    return parent is! RenderDiv || parent.content is! TextEngine;
-  }
+  List<int>? get selectionPlaceholderOffsets => _engine._hasInline ? _engine.structure._placeholderOffsets : null;
 
   /// 保留内联占位符与零宽字符偏移的原文字素边界。
   @override
@@ -205,13 +197,46 @@ final class _TextSelectionAdapter extends SelectionContent {
     return _bands = bands;
   }
 
+  /// 占位与普通字框必须按同一条分界线归行，不能按离哪个行中心更近来猜。
+  static int _lineIndex(List<_TextLine> bands, double y, [int index = 0]) {
+    while (index < bands.length - 1 && y > bands[index].line.baseline + bands[index].line.descent + .5) {
+      index++;
+    }
+    return index;
+  }
+
+  /// 单行子文字自行着色，但底色属于父段落的行。把整行上下沿反算到子盒内，
+  /// 抵消占位缩放和上下标位移；多行组件和非平移变换仍按各自的排版绘制。
+  Rect? _inlineBounds() {
+    final host = _engine._host;
+    final data = host?.parentData;
+    if (host == null || data is! DivTextParentData || !data.paintable) return null;
+    final parent = host.parent;
+    if (parent is! RenderDiv) return null;
+    final outer = parent.content;
+    final document = _participant?.registrar;
+    if (outer is! TextEngine || document == null || outer.selectionParticipant?.registrar != document) return null;
+    if (_lineBands().length != 1) return null;
+    final transform = host.committedResolvedStyle.box.transform;
+    final shift = transform == null ? Offset.zero : MatrixUtils.getAsTranslation(transform.toMatrix4());
+    if (shift == null || shift.dx != 0) return null;
+    final bands = outer._selection._lineBands();
+    if (bands.isEmpty) return null;
+    final band = bands[_lineIndex(bands, data.offset.dy + host.size.height * data.scale / 2)];
+    final inherited = outer._selection._inlineBounds();
+    final top = inherited == null ? band.top : inherited.top - outer.textPaintOrigin.dy;
+    final bottom = inherited == null ? band.bottom : inherited.bottom - outer.textPaintOrigin.dy;
+    double local(double y) => (y - data.offset.dy) / data.scale - shift.dy;
+    return .fromLTRB(0, local(top), host.size.width, local(bottom));
+  }
+
   @override
   List<Rect> selectionPaintRectsForRange(TextRange range) => [
-    ..._textSelectionRects(range),
+    ..._textSelectionRects(range, _inlineBounds()),
     ..._selectionBreakRects(range),
   ];
 
-  List<Rect> _textSelectionRects(TextRange range) {
+  List<Rect> _textSelectionRects(TextRange range, Rect? inlineBounds) {
     final safe = _range(range);
     final boxes = _engine.boxesForRange(safe.start, safe.end);
     if (boxes.isEmpty) return const [];
@@ -229,18 +254,23 @@ final class _TextSelectionAdapter extends SelectionContent {
       }
     }
     final origin = _engine.textPaintOrigin;
+    // 单独查询排版几何时保留所有占位框；文档绘制时同一位置只铺一次底色。
+    final document = inline == null || _participant?.currentSelectionRange == null ? null : _participant?.registrar;
     var index = 0;
     for (final box in boxes) {
       final rect = box.toRect();
       if (rect.isEmpty) continue;
-      // 子参与者自行绘制选区；独立几何查询仍保留占位盒。
+      // 同一文档的行内成员始终自行着色，不能根据当帧是否已选中来切换占位的绘制归属。
       final child = inline?[rect];
-      if (child != null && selectionParticipantsOf([child]).any((p) => p.currentSelectionRange?.isCollapsed == false)) {
+      if (child != null && document != null && selectionParticipantsOf([child]).any((p) => p.registrar == document)) {
         continue;
       }
-      while (index < bands.length - 1 && rect.center.dy > bands[index].line.baseline + bands[index].line.descent + .5) {
-        index++;
+      if (inlineBounds != null) {
+        // HTML 行内文字按字符宽度着色，按键的边框和水平内边距不属于文字。
+        result.add(Rect.fromLTRB(box.left + origin.dx, inlineBounds.top, box.right + origin.dx, inlineBounds.bottom));
+        continue;
       }
+      index = _lineIndex(bands, rect.center.dy, index);
       final line = bands.isEmpty ? null : bands[index];
       result.add(Rect.fromLTRB(box.left, line?.top ?? box.top, box.right, line?.bottom ?? box.bottom).shift(origin));
     }
@@ -292,16 +322,21 @@ final class _TextSelectionAdapter extends SelectionContent {
   }
 
   @override
-  List<Rect> adjustedSelectionPaintRectsForRange(TextRange range, {required Size nodeSize}) {
+  List<Rect> adjustedSelectionPaintRectsForRange(TextRange range, {required Size nodeSize}) =>
+      _adjustedRects(range, nodeSize, _inlineBounds());
+
+  List<Rect> _adjustedRects(TextRange range, Size nodeSize, Rect? inline) {
     final bands = _lineBands();
-    final bounds = Rect.fromLTRB(
-      0,
-      math.min(0, bands.isEmpty ? 0 : bands.first.top + _engine.textPaintOrigin.dy),
-      nodeSize.width,
-      math.max(nodeSize.height, bands.isEmpty ? nodeSize.height : bands.last.bottom + _engine.textPaintOrigin.dy),
-    );
+    final bounds =
+        inline ??
+        Rect.fromLTRB(
+          0,
+          math.min(0, bands.isEmpty ? 0 : bands.first.top + _engine.textPaintOrigin.dy),
+          nodeSize.width,
+          math.max(nodeSize.height, bands.isEmpty ? nodeSize.height : bands.last.bottom + _engine.textPaintOrigin.dy),
+        );
     return [
-      for (final rect in _textSelectionRects(range))
+      for (final rect in _textSelectionRects(range, inline))
         if (!rect.intersect(bounds).isEmpty) rect.intersect(bounds),
       // 自然宽度文本的行尾标记允许超出字框，纵向仍严格限于本节点行带。
       for (final rect in _selectionBreakRects(range))
@@ -313,17 +348,19 @@ final class _TextSelectionAdapter extends SelectionContent {
   List<Rect> _paintRects(TextRange range) {
     final origin = _engine.textPaintOrigin;
     final size = _engine._host!.size;
+    final inline = _inlineBounds();
     final trailingBreak = _participant!.selectionIncludesTrailingBreak;
     final cache = _rects;
     if (cache != null &&
         cache.range == range &&
         cache.origin == origin &&
         cache.size == size &&
+        cache.inline == inline &&
         cache.trailingBreak == trailingBreak) {
       return cache.rects;
     }
-    final rects = _participant!.adjustedSelectionPaintRectsForRange(range);
-    _rects = (range: range, origin: origin, size: size, trailingBreak: trailingBreak, rects: rects);
+    final rects = _adjustedRects(range, size, inline);
+    _rects = (range: range, origin: origin, size: size, inline: inline, trailingBreak: trailingBreak, rects: rects);
     return rects;
   }
 

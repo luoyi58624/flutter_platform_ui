@@ -18,6 +18,24 @@ class TextContent {
   final InlineSpan span;
   final List<WidgetSpan> spans;
 
+  /// 文档选择首次读取时才建立。按真实片段计数，字体图标也可能占用一个或两个 U+FFFC。
+  late final List<int> _placeholderOffsets = _collectPlaceholderOffsets();
+
+  List<int> _collectPlaceholderOffsets() {
+    final offsets = <int>[];
+    var offset = 0;
+    span.visitChildren((run) {
+      if (run is WidgetSpan) offsets.add(offset);
+      offset += switch (run) {
+        TextSpan() => run.text?.length ?? 0,
+        PlaceholderSpan() => 1,
+        _ => run.toPlainText(includeSemanticsLabels: false).length,
+      };
+      return offsets.length < spans.length;
+    });
+    return offsets;
+  }
+
   /// 渲染层不构造组件。混排中的方向图标和组件由 Element 提供相应占位。
   static List<InlineSpan> inlineChildren(Iterable items, {WidgetSpan Function(Object item)? widgetSpan}) => [
     for (final item in items)
