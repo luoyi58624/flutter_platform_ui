@@ -180,7 +180,7 @@ void main() {
 | [iOS](../../../packages/ios_ui/lib/src/components/basic/button/index.dart) | 现有带 `GlassSurface` 的 State 直接继承 `ButtonState`。保留按下/移动光源、系统动作字体和减少动态效果 | `IosButton`、`.filled` 的重复声明、向内部 Base Button 转发配置 |
 | [Windows](../../../packages/win_ui/lib/src/components/basic/button/index.dart) | 在该端 State 读取 `ControlSkin`，保留普通与强调外观缓存、Aero、Fluent、高对比度、焦点框 | `WinButton`、品牌外层 StatelessWidget 和重复构造字段 |
 
-**公共声明。** `Button` 保留 `type`、`variant`、`loading`，不加平台字段。`buildStyle()` 返回本次外观，基础实现优先使用 `widget.style`，未声明时才读取祖先的 `ButtonThemeData`。`buildButton()` 返回 `Widget`，内部构造 `Div`。`build` 在 `block` 时直接返回它，其余情况只包 `Center(widthFactor: 1, heightFactor: 1)`。
+**公共声明。** `Button` 保留 `type`、`variant`、`loading`，不加平台字段。`buildDefaultStyle()` 提供共用布局，平台覆写时先调用 `super.buildDefaultStyle()` 再补充外观。基础按钮仅在未传实例样式时读取祖先的 `ButtonThemeData`。`build` 统一合并一次 `widget.style`，最终结果由 `ButtonState.style` 提供。`buildButton()` 返回 `Widget`，内部构造 `Div`。`build` 在 `block` 时直接返回它，其余情况只包 `Center(widthFactor: 1, heightFactor: 1)`。
 
 | 场景 | 当前写法与验收 |
 |---|---|

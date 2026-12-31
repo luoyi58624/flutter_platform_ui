@@ -58,7 +58,8 @@ class IosButtonState extends ButtonState with GlassSurface {
   }
 
   @override
-  Style buildStyle() {
+  Style buildDefaultStyle() {
+    final base = super.buildDefaultStyle();
     final skin = ControlSkin.of(context);
     final glass = !widget.disabled && !widget.loading && skin.canUseGlass(context);
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) == true;
@@ -67,10 +68,10 @@ class IosButtonState extends ButtonState with GlassSurface {
     final surface = skin.liquid
         ? _ios26(vars, theme, glass: glass, reduceMotion: reduceMotion, track: _track)
         : _ios18(vars, theme, reduceMotion: reduceMotion);
-    return surface.merge(IosTheme.of(context).textTheme.actionTextStyle).merge(widget.style);
+    return base.merge(surface).merge(IosTheme.of(context).textTheme.actionTextStyle);
   }
 
-  /// 在品牌层解析尺寸和圆角，基础按钮直接使用这里交付的整份样式。
+  /// 两个版本共用的 iOS 触控尺寸、颜色和禁用样式。
   Style _surface(
     StyleContext vars,
     ButtonThemeData? theme, {
@@ -85,10 +86,6 @@ class IosButtonState extends ButtonState with GlassSurface {
     final ink = style?.color ?? (filled ? vars.white : normalInk);
     final muted = Color(dark ? 0x61ebebf5 : 0x613c3c43);
     return Style(
-      alignment: .center,
-      width: widget.block ? '100%' : null,
-      widthFactor: widget.block ? null : 1,
-      heightFactor: 1,
       minWidth: style?.width == null ? 44 : null,
       minHeight: style?.height == null ? theme?.heightFor(block: widget.block) : null,
       borderRadius: theme?.rounded == null ? null : .circular(theme!.rounded!),
@@ -99,7 +96,6 @@ class IosButtonState extends ButtonState with GlassSurface {
       fontWeight: filled ? .w600 : normalWeight,
       lineHeight: 22 / 17,
       textAlign: .center,
-      userSelect: .none,
       cursor: SystemMouseCursors.click,
       color: ink,
       iconColor: ink,

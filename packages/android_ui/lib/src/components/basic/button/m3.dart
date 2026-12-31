@@ -30,10 +30,6 @@ extension on AndroidButtonState {
     Border? edge(Color? color) => variant == .outline ? .all(borderWidth: theme.borderWidth, borderColor: color) : null;
 
     return Style(
-      width: block ? '100%' : null,
-      alignment: .center,
-      widthFactor: block ? null : 1,
-      heightFactor: 1,
       minWidth: style?.width == null ? 64 : null,
       minHeight: style?.height == null ? theme.heightFor(block: block) : null,
       padding: .symmetric(horizontal: variant == .text ? 12 : 24),
@@ -49,7 +45,6 @@ extension on AndroidButtonState {
       iconColor: ink,
       vars: {Tokens.currentColor: ink},
       border: edge(theme.borderColor),
-      userSelect: .none,
       cursor: SystemMouseCursors.click,
       boxShadow: raised ? AndroidShadow.card : null,
       onHover: filled ? .new(boxShadow: raised ? AndroidShadow.button : AndroidShadow.card) : null,

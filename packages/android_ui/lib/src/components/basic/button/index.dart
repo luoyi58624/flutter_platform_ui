@@ -11,7 +11,12 @@ part 'm3.dart';
 /// Material 按钮。版本、配色和控件声明均在当前挂载点读取。
 class AndroidButtonState extends ButtonState {
   @override
-  Style buildStyle() => (context.useM3 ? _m3Surface(context) : _m2Surface(context)).merge(widget.style);
+  Style buildDefaultStyle() {
+    final base = super.buildDefaultStyle();
+    final surface = context.useM3 ? _m3Surface(context) : _m2Surface(context);
+    // Material 只有描边按钮绘制边框，普通按钮不继承主题中的描边宽度。
+    return base.copyWith(border: null).merge(surface);
+  }
 
   @override
   Object? buildChild() {
@@ -23,7 +28,7 @@ class AndroidButtonState extends ButtonState {
   Widget buildButton() {
     final button = super.buildButton() as Div;
     if (!widget.loading) return button.withRipple();
-    final busy = _loadingColors(context, button.style!);
+    final busy = _loadingColors(context, style);
     return button.withRipple(
       color: busy.wave,
       followColor: true,

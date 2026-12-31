@@ -21,9 +21,12 @@ class _TestComponents extends Components {
   _FeedbackState createButtonState() => .new();
 }
 
-/// 只在最终节点添加按下观察，激活逻辑仍由公共状态处理。
+/// 补充平台默认颜色和按下观察，其余布局和激活逻辑由公共状态处理。
 class _FeedbackState extends ButtonState {
   bool sawPress = false;
+
+  @override
+  Style buildDefaultStyle() => super.buildDefaultStyle().merge(const .new(color: .new(0xff224466), fontSize: 16));
 
   @override
   Event? buildEvent() => super.buildEvent()?.copyWith(
@@ -66,6 +69,37 @@ void main() {
       expect(root.textStyle.color, dark ? TokenExt.darkColors[Tokens.textColor] : ink);
       expect(root.inheritedBox.iconColor, dark ? darkIcon : TokenExt.lightColors[Tokens.iconColor]);
     }
+  });
+
+  testWidgets('平台继承公共布局，更新实例样式后 State 和 Div 使用同一份最终样式', (tester) async {
+    Widget page({bool block = false, Style? style}) => Center(
+      child: SizedBox(
+        width: 160,
+        child: Button(block: block, style: style, child: const SizedBox(width: 32, height: 14)),
+      ),
+    );
+
+    await tester.pumpWidget(page());
+    final button = find.byType(Button);
+    final state = tester.state<_FeedbackState>(button);
+    final face = find.descendant(of: button, matching: find.byType(Div));
+    expect(tester.widget<Div>(face).style, same(state.style));
+    expect(tester.getSize(face), const Size(32, 14));
+    expect(state.style.alignment, Alignment.center);
+    expect(state.style.color, const Color(0xff224466));
+
+    await tester.pumpWidget(
+      page(
+        block: true,
+        style: const .new(color: .new(0xff772233), alignment: .centerLeft),
+      ),
+    );
+    expect(tester.state(button), same(state));
+    expect(tester.widget<Div>(face).style, same(state.style));
+    expect(tester.getSize(face), const Size(160, 14));
+    expect(state.style.alignment, Alignment.centerLeft);
+    expect(state.style.color, const Color(0xff772233));
+    expect(state.style.fontSize, 16);
   });
 
   testWidgets('同一实现的每个挂载位置获得独立状态，最终节点为 Div', (tester) async {

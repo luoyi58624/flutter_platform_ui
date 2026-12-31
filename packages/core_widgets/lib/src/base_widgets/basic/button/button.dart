@@ -105,26 +105,34 @@ class Button extends StatefulWidget {
 
 /// 负责绑定一次交互和语义。平台实现只需计算自己的外观与内容。
 class ButtonState extends State<Button> {
+  /// 本次构建合并实例样式后的结果，供 [buildButton] 和 [buildChild] 使用。
+  Style get style => _style;
+  late Style _style;
+  ButtonThemeData? _theme;
+
   /// 语义系统可能保留旧闭包。实际激活时只读取当前声明。
   void _activate(TapEventDetails details) {
     if (!mounted || widget.disabled || widget.loading) return;
     (widget.event?.onTap ?? widget.onTap)?.call(details);
   }
 
-  /// 只在没有实例样式时订阅上层主题；按钮自身的变量仍留给后代。
+  /// 平台在 `super.buildDefaultStyle()` 上补充自己的外观，实例样式由 [build] 最后合并。
   @protected
-  Style buildStyle() {
-    final style = widget.style;
-    if (style != null) return style;
-    final theme = StyleContext(context).getVar<ButtonThemeData>(Tokens.button);
-    if (theme == null) return const .new();
+  @mustCallSuper
+  Style buildDefaultStyle() {
+    final theme = _theme;
     return .new(
-      minHeight: theme.heightFor(block: widget.block),
-      borderRadius: theme.rounded == null ? null : .circular(theme.rounded!),
-      fontSize: theme.fontSize,
-      iconSize: theme.iconSize,
-      bgColor: theme.bgColor,
-      border: theme.border,
+      alignment: .center,
+      width: widget.block ? '100%' : null,
+      widthFactor: widget.block ? null : 1,
+      heightFactor: 1,
+      userSelect: .none,
+      minHeight: theme?.heightFor(block: widget.block),
+      borderRadius: theme?.rounded == null ? null : .circular(theme!.rounded!),
+      fontSize: theme?.fontSize,
+      iconSize: theme?.iconSize,
+      bgColor: theme?.bgColor,
+      border: theme?.border,
     );
   }
 
@@ -142,7 +150,7 @@ class ButtonState extends State<Button> {
         Positioned.fill(
           child: Center(
             child: Progress.circle(
-              color: widget.style?.color ?? StyleContext(context).textStyle.color ?? const .new(0xff808080),
+              color: style.color ?? StyleContext(context).textStyle.color ?? const .new(0xff808080),
               style: const .new(width: 18, height: 18),
             ),
           ),
@@ -164,7 +172,7 @@ class ButtonState extends State<Button> {
       onTap: binding?.onTap == null ? null : _activate,
     );
     return Div(
-      style: buildStyle(),
+      style: style,
       event: binding,
       semantics: semantics,
       disabled: disabled,
@@ -177,6 +185,10 @@ class ButtonState extends State<Button> {
 
   @override
   Widget build(BuildContext context) {
+    final local = widget.style;
+    // 基础按钮显式传入样式时跳过主题，但仍保留所有按钮共用的布局。
+    _theme = local == null ? StyleContext(context).getVar<ButtonThemeData>(Tokens.button) : null;
+    _style = buildDefaultStyle().merge(local);
     final button = buildButton();
     return widget.block ? button : Center(widthFactor: 1, heightFactor: 1, child: button);
   }

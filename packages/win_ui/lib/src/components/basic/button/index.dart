@@ -17,7 +17,8 @@ class WinButtonState extends ButtonState {
   static final _regularStyles = Expando<Style>();
 
   @override
-  Style buildStyle() {
+  Style buildDefaultStyle() {
+    final base = super.buildDefaultStyle();
     final skin = ControlSkin.of(context);
     final styles = _primary ? _primaryStyles : _regularStyles;
     final defaults = styles[skin] ??= _defaults(skin);
@@ -49,15 +50,12 @@ class WinButtonState extends ButtonState {
             : surface.onTap?.copyWith(color: surface.color, iconColor: surface.iconColor),
       );
     }
-    return (widget.block ? surface.copyWith(width: '100%', widthFactor: null) : surface).merge(widget.style);
+    return base.merge(surface);
   }
 
   /// 尺寸及变体只由外观与主次类型决定，显式覆盖在缓存之外合并。
   Style _defaults(ControlSkin skin) {
     final base = Style(
-      alignment: .center,
-      widthFactor: 1,
-      heightFactor: 1,
       minWidth: skin.fluent ? 64 : 92,
       minHeight: skin.controlHeight,
       padding: const .symmetric(horizontal: 12, vertical: 3),
@@ -65,7 +63,6 @@ class WinButtonState extends ButtonState {
       lineHeight: 1.25,
       iconSize: 14,
       cursor: SystemMouseCursors.basic,
-      userSelect: .none,
       onFocusVisible: skin.focus,
       onDisabled: .new(color: skin.muted, iconColor: skin.muted, cursor: SystemMouseCursors.basic, boxShadow: const []),
     );

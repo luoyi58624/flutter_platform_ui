@@ -36,10 +36,6 @@ extension on AndroidButtonState {
       border: outlined ? .all(borderWidth: theme.borderWidth, borderColor: disabledBackground) : null,
     );
     return Style(
-      width: block ? '100%' : null,
-      alignment: .center,
-      widthFactor: block ? null : 1,
-      heightFactor: 1,
       clipBehavior: .antiAlias,
       minHeight: style?.height == null ? theme.heightFor(block: block) : null,
       minWidth: style?.width == null ? 64 : null,
@@ -48,7 +44,6 @@ extension on AndroidButtonState {
       fontSize: theme.fontSize,
       fontWeight: .w500,
       iconSize: theme.iconSize ?? 16,
-      userSelect: .none,
       boxShadow: raised ? AndroidShadow.button : const [],
       color: foreground,
       iconColor: foreground,

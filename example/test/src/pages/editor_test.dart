@@ -1,4 +1,3 @@
-import 'package:core_widgets/base_widgets.dart' show Button;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:example/main.dart';
@@ -24,7 +23,7 @@ void main() {
     await open(tester);
     final state = tester.state<EditableState>(editor);
     final original = state.text;
-    expect(tester.widget<Button>(label('撤销')).disabled, isTrue);
+    expect(tester.widget<Div>(label('撤销')).disabled, isTrue);
     await tap(tester, '全选');
     expect(label('已选 ${original.characters.length} 个字符'), findsOneWidget);
     await tap(tester, '插入日期');
@@ -39,7 +38,7 @@ void main() {
     expect(tester.widget<Editable>(editor).softWrap, isFalse);
     await tap(tester, '清空');
     expect(state.text, isEmpty);
-    expect(tester.widget<Button>(label('清空')).disabled, isTrue);
+    expect(tester.widget<Div>(label('清空')).disabled, isTrue);
     await tap(tester, '撤销');
     expect(state.text, date);
     await tap(tester, '撤销');

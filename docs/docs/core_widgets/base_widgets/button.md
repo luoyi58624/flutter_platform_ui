@@ -6,7 +6,7 @@
 
 在祖先 `Div.style.vars` 中设置 `Tokens.button: ButtonThemeData(height: 40, blockHeight: 48, rounded: 8)`，按钮与按钮组即可共享主题。局部主题按字段覆盖祖先值。`block: true` 时优先使用 `blockHeight`，省略时使用 `height`。
 
-基础按钮只有在未传 `style` 时才读取主题，显式传入 `style: const .new()` 可以跳过预设。Android、iOS 和 Windows 按钮先按主题计算平台外观，再合并实例样式。
+基础按钮只有在未传 `style` 时才读取主题，显式传入 `style: const .new()` 可以跳过预设。Android、iOS 和 Windows 的状态都调用 `super.buildDefaultStyle()`，继承内容居中、普通按钮按内容收缩和块级按钮铺满的布局，再补充平台外观。`ButtonState.build` 最后合并实例样式，`buildButton()` 和 `buildChild()` 可直接读取最终的 `style`。
 
 `event.onTap` 优先于 `onTap`，指针、键盘和读屏使用同一个点击回调。`disabled` 或 `loading` 时禁止激活。`block: true` 不加居中包装；普通按钮按内容居中。
 

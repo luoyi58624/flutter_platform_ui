@@ -1,4 +1,3 @@
-import 'package:core_widgets/base_widgets.dart' show Button;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/foundation.dart';
@@ -23,7 +22,7 @@ void main() {
 
   testWidgets('首页进入按钮示例，操作计数器后可返回首页', (tester) async {
     await open(tester, '按钮');
-    expect(tester.widget<Button>(label('减一')).disabled, isTrue);
+    expect(tester.widget<Div>(label('减一')).disabled, isTrue);
     await tester.tap(label('加一'));
     await tester.pump();
     expect(label('1'), findsOneWidget);
