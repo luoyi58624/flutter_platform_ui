@@ -109,9 +109,12 @@ class ButtonState extends State<Button> {
   Style get style => _style;
   late Style _style;
 
+  /// 交互节点和读屏操作使用相同的禁用条件。
+  bool get disabled => widget.disabled || widget.loading;
+
   /// 语义系统可能保留旧闭包。实际激活时只读取当前声明。
   void _activate(TapEventDetails details) {
-    if (!mounted || widget.disabled || widget.loading) return;
+    if (!mounted || disabled) return;
     (widget.event?.onTap ?? widget.onTap)?.call(details);
   }
 
@@ -141,6 +144,15 @@ class ButtonState extends State<Button> {
   @protected
   Event? buildEvent() => Button.wrapEvent(event: widget.event, onTap: widget.onTap);
 
+  /// 根据 [buildEvent] 返回的事件构建按钮语义，只有绑定了点击事件才提供读屏激活。
+  @protected
+  Semantics buildSemantics(Event? event) => Button.wrapSemantics(
+    disabled: disabled,
+    selected: widget.selected,
+    label: widget.semanticLabel,
+    onTap: event?.onTap == null ? null : _activate,
+  );
+
   /// 加载期间仍用原内容测量，避免按钮跳宽。
   @protected
   Object? buildChild() {
@@ -163,21 +175,13 @@ class ButtonState extends State<Button> {
   /// 构造最终交互节点；品牌可在返回的 Div 上挂载反馈，不再构造第二颗按钮。
   @protected
   Widget buildButton() {
-    final binding = buildEvent();
-    final disabled = widget.disabled || widget.loading;
-    final selected = widget.selected;
-    final semantics = Button.wrapSemantics(
-      disabled: disabled,
-      selected: selected,
-      label: widget.semanticLabel,
-      onTap: binding?.onTap == null ? null : _activate,
-    );
+    final event = buildEvent();
     return Div(
       style: style,
-      event: binding,
-      semantics: semantics,
+      event: event,
+      semantics: buildSemantics(event),
       disabled: disabled,
-      selected: selected ?? false,
+      selected: widget.selected ?? false,
       autofocus: widget.autofocus,
       focusNode: widget.focusNode,
       child: buildChild(),
