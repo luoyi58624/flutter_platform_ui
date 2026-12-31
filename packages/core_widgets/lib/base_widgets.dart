@@ -29,7 +29,8 @@ export 'src/components/overlays/popup_menu.dart' show PopupMenu, PopupMenuItemsB
 export 'src/components/forms/radio/radio.dart' show Radio, RadioState, RadioThemeData, RadioGroup, RadioGroupScope;
 export 'src/components/forms/select/select.dart'
     show Select, SelectState, SelectOption, SelectOptionState, SelectTriggerBuilder;
-export 'src/components/forms/slider/index.dart';
+export 'src/components/forms/slider/slider.dart'
+    show Slider, SliderThemeData, SliderState, SliderMark, SliderValueLabelDisplay;
 export 'src/components/forms/switch/switch.dart' show Switch, SwitchState, SwitchThemeData, SwitchBuilder;
 export 'src/components/data/table/index.dart';
 export 'src/components/navigation/tabs/tabs.dart'

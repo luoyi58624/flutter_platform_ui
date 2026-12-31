@@ -43,6 +43,15 @@ void main() {
     final thumb = find.byWidgetPredicate((w) => w is Div && w.style?.border?.borderTop.borderColor == accent);
     expect(tester.getSize(fill).width, 50);
     expect(tester.getRect(fill).centerRight, tester.getCenter(thumb));
+    await show(
+      tester,
+      const Div(
+        style: .new(vars: {ThemeType.primary: accent}),
+        child: Slider<double>(value: 50),
+      ),
+    );
+    expect(tester.getSize(fill).width, 100);
+    expect(tester.getRect(fill).centerRight, tester.getCenter(thumb));
     await show(tester, Slider<double>(value: 25, builder: (_, _) => const .new()));
     expect(fill, findsNothing);
     expect(thumb, findsNothing);
@@ -66,6 +75,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(state.isThumbFocused(0), isFalse);
     expect(state.isThumbFocused(1), isTrue);
+    await show(tester, slider(next));
+    expect(state.isThumbFocused(1), isTrue, reason: '换绑起点不应收起终点的焦点环');
+    await show(tester, slider(start));
     FocusUtil.requestFocus(start, reason: .keyboard);
     await tester.pumpAndSettle();
     expect(state.isThumbFocused(0), isTrue);
@@ -324,6 +336,45 @@ void main() {
     expect(changes, [
       [35, 90],
     ]);
+  });
+
+  testWidgets('外部模型写入同一档不重复通知，真正改值后松手不能覆盖新值', (tester) async {
+    final model = ValueNotifier(20.0);
+    addTearDown(model.dispose);
+    final changes = <double>[];
+    final key = GlobalKey<SliderState<double>>();
+    await show(
+      tester,
+      Slider<double>(key: key, modelValue: model, step: 10, commitOnEnd: true, onChanged: changes.add),
+    );
+    final state = key.currentState!;
+    final drag = await tester.startGesture(tester.getCenter(first));
+    await drag.moveBy(const .new(80, 0));
+    await tester.pump();
+    expect(state.previewValue, 60);
+    model.value = 21;
+    expect(changes, isEmpty);
+    expect(state.previewValue, 60);
+    model.value = 82;
+    expect(state.changing, isFalse);
+    await drag.up();
+    await tester.pumpAndSettle();
+    expect(state.value, 80);
+    expect(model.value, 82);
+    expect(changes, [80]);
+  });
+
+  testWidgets('更换步长不写回模型，小数刻度不重复追加终点', (tester) async {
+    final model = ValueNotifier(0.26);
+    addTearDown(model.dispose);
+    final key = GlobalKey<SliderState<double>>();
+    Widget slider(double step) => Slider<double>(key: key, modelValue: model, max: .6, step: step, marks: true);
+    await show(tester, slider(.1));
+    expect(key.currentState!.value, .3);
+    expect(key.currentState!.marks.map((mark) => mark.value), [0, .1, .2, .3, .4, .5, .6]);
+    await show(tester, slider(.2));
+    expect(key.currentState!.value, .2);
+    expect(model.value, .26);
   });
 
   testWidgets('禁用、空刻度与零长度区间都不能交互', (tester) async {

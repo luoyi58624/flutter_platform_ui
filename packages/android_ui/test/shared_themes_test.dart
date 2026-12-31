@@ -106,8 +106,21 @@ void main() {
     expect(tester.getSize(find.byKey(key)).height, 58);
     expect(state.theme.thumbSize, const Size.square(20));
     expect(state.theme.trackHeight, 6);
-    expect(state.theme.builder, isNotNull);
     expect(state.value, [20, 75]);
+    // M2 由平台状态绘制，尺寸覆盖不能让端点或轨道消失。
+    final slider = find.byKey(key);
+    final track = find.descendant(of: slider, matching: find.byWidgetPredicate((w) => w is SizedBox && w.height == 6));
+    expect(tester.getSize(track).width, tester.getSize(slider).width - 20);
+    for (final index in [0, 1]) {
+      final thumb = find.byKey(ValueKey('slider-thumb-$index'));
+      expect(tester.getSize(thumb), const Size.square(20));
+      expect(find.descendant(of: thumb, matching: find.byType(AndroidTooltip)), findsOneWidget);
+    }
+    final drag = await tester.startGesture(tester.getCenter(find.byKey(const ValueKey('slider-thumb-0'))));
+    await drag.moveTo(tester.getCenter(slider));
+    await drag.up();
+    await tester.pumpAndSettle();
+    expect(state.value, [50, 75]);
   });
 
   testWidgets('分隔线的公共色只绘制在线上，行内样式不反向读取自己的变量', (tester) async {
