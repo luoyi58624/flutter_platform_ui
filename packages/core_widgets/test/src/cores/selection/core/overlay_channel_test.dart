@@ -175,7 +175,7 @@ void main() {
   group('T2 overlay 通道 - 滚动 frame-aligned', () {
     testWidgets('滚动 1 帧后 endpoints 位置在同 pump 周期内追上', (tester) async {
       final controller = SelectionController();
-      final scrollController = ScrollController();
+      final scrollController = ScrollDriver();
       await tester.pumpWidget(
         _app(
           Div(

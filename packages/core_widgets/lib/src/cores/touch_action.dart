@@ -9,6 +9,7 @@ import '../foundation/haptics.dart';
 import '../events/event.dart';
 import 'div/event/index.dart';
 import 'div/index.dart' show Div;
+import 'scroll/position.dart';
 import 'div/render/div.dart';
 
 /// 让同一组操作支持按住滑选，松手时执行当前项。
@@ -30,7 +31,7 @@ class TouchActionScope extends StatefulWidget {
   final Widget child;
 
   /// 纵向滚动视口的控制器。内容可滚动时先长按，滑选中可触发边缘滚动。
-  final ScrollController? scrollController;
+  final ScrollDriver? scrollController;
 
   /// 当前节点是否处于触摸操作组内。
   static bool contains(BuildContext context) => _TouchActionRegion.of(context) != null;
@@ -120,11 +121,11 @@ class _TouchActionState extends State<TouchActionScope> with SingleTickerProvide
   bool _waitForHold = false;
   Duration _elapsed = Duration.zero;
 
-  ScrollPosition? get _scrollPosition {
+  ScrollHostPosition? get _scrollPosition {
     final controller = widget.scrollController;
     if (controller == null || controller.positions.length != 1) return null;
     final position = controller.position;
-    return position.hasContentDimensions && position.maxScrollExtent > position.minScrollExtent ? position : null;
+    return position.hasDimensions && position.maxScrollExtent > position.minScrollExtent ? position : null;
   }
 
   _RenderTouchAction? _hit(PointerEvent event) {
@@ -217,7 +218,7 @@ class _TouchActionState extends State<TouchActionScope> with SingleTickerProvide
     return bottom < edge ? 360 * (1 - bottom / edge) : 0;
   }
 
-  static bool _canScroll(ScrollPosition position, double speed) =>
+  static bool _canScroll(ScrollHostPosition position, double speed) =>
       speed < 0 && position.pixels > position.minScrollExtent ||
       speed > 0 && position.pixels < position.maxScrollExtent;
 

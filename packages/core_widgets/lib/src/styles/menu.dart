@@ -9,6 +9,9 @@ part 'menu.g.dart';
 /// 在面板内解析菜单样式，供弹出菜单、右键菜单和选区命令菜单复用。
 typedef MenuStyleBuilder = MenuStyle Function(BuildContext context);
 
+/// 行尾勾选标记。宽度参与菜单测量；构建器只绘制状态，交互、焦点和读屏仍由整行负责。
+typedef MenuCheckIndicator = ({double width, Widget Function(BuildContext context, bool checked, bool disabled) build});
+
 /// 同一层菜单中，前缀、后缀和快捷键列的显示与占位策略。
 enum MenuSlotPolicy {
   /// 始终保留该列。
@@ -46,6 +49,7 @@ class MenuStyle with _$MenuStyle {
     this.submenuOffset,
     this.submenuIcon,
     this.selectedIcon,
+    this.checkIndicator,
   }) : assert(leadingGap == null || leadingGap >= 0),
        assert(shortcutGap == null || shortcutGap >= 0),
        assert(trailingGap == null || trailingGap >= 0),
@@ -77,7 +81,7 @@ class MenuStyle with _$MenuStyle {
   final Style? trailingStyle;
 
   /// 快捷键文字样式。留空时直接继承行文字色。设置样式但未指定颜色和透明度时，
-  /// 仅将深色文字的 alpha 调整为原值的 54%，浅色文字保持原色。
+  /// 先取行内的 `Tokens.menuShortcutColor`；未设置则仅将深色文字的 alpha 调整为原值的 54%。
   @ElFieldGenerator(useMerge: true)
   final Style? shortcutStyle;
 
@@ -115,4 +119,8 @@ class MenuStyle with _$MenuStyle {
 
   /// 业务选中项未显式指定前缀时显示的标记；留空不自动添加标记。
   final Object? selectedIcon;
+
+  /// 为显式传入 selected 的叶子行显示勾选框。省略时保留普通菜单的选中行为。
+  /// [selectedIcon]、业务后缀、子菜单箭头以及隐藏后缀列的配置优先，不重复绘制标记。
+  final MenuCheckIndicator? checkIndicator;
 }

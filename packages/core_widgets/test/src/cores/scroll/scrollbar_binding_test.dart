@@ -1,5 +1,4 @@
-import 'package:core_widgets/cores.dart' show Div, EventEngin, NoScrollbar, Scroll, Scrollbar;
-import 'package:core_widgets/event.dart' show Event;
+import 'package:core_widgets/cores.dart' show ScrollDriver, Div, EventEngin, NoScrollbar, Scroll, Scrollbar;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/src/cores/div/event/engin.dart' show EventInputBinding;
 import 'package:flutter/gestures.dart';
@@ -24,7 +23,7 @@ void main() {
   }
 
   testWidgets('独立根下的条带按下即独占，拖出条带及取消都不带动外层 Scroll', (tester) async {
-    final inner = ScrollController(), outer = ScrollController();
+    final inner = ScrollDriver(), outer = ScrollDriver();
     addTearDown(inner.dispose);
     addTearDown(outer.dispose);
     var downs = 0;
@@ -37,10 +36,10 @@ void main() {
           SizedBox(
             height: 200,
             child: Div(
-              event: Event(onPointerDown: (_) => downs++),
+              event: .new(onPointerDown: (_) => downs++),
               child: Scroll.single(
                 controller: inner,
-                scrollbar: const Scrollbar(alwaysVisible: true),
+                scrollbar: const .new(alwaysVisible: true),
                 child: const SizedBox(height: 1000),
               ),
             ),
@@ -53,7 +52,7 @@ void main() {
     await tester.pump();
     final drag = await tester.startGesture(tester.getRect(bar).centerRight - const Offset(3, 0));
     expect(downs, 0);
-    await drag.moveBy(const Offset(-90, -40));
+    await drag.moveBy(const .new(-90, -40));
     expect(inner.offset, closeTo(200, .01));
     expect(outer.offset, 0);
     await drag.cancel();
@@ -66,7 +65,7 @@ void main() {
   });
 
   testWidgets('独立根悬停唤出轨道，滚轮仅应答一次，禁用后滑块让出正文点击', (tester) async {
-    final controller = ScrollController();
+    final controller = ScrollDriver();
     addTearDown(controller.dispose);
     var taps = 0;
     Future<void> show(Scrollbar config) => mount(
@@ -76,16 +75,16 @@ void main() {
         scrollbar: config,
         child: SizedBox(
           height: 1000,
-          child: Div(event: Event(onTap: (_) => taps++)),
+          child: Div(event: .new(onTap: (_) => taps++)),
         ),
       ),
     );
-    await show(const Scrollbar(activeThickness: 10));
+    await show(const .new(activeThickness: 10));
     final painter = tester.widget<CustomPaint>(bar).foregroundPainter! as ScrollbarPainter;
     final thumb = tester.getTopRight(bar) + const Offset(-3, 16);
     final mouse = await tester.createGesture(kind: .mouse);
     addTearDown(mouse.removePointer);
-    await mouse.addPointer(location: Offset.zero);
+    await mouse.addPointer(location: .zero);
     await mouse.moveTo(thumb);
     await tester.pumpAndSettle();
     expect(painter.fadeoutOpacityAnimation.value, 1);
@@ -95,14 +94,14 @@ void main() {
       PointerScrollEvent(
         position: thumb,
         kind: .mouse,
-        scrollDelta: const Offset(0, 40),
+        scrollDelta: const .new(0, 40),
         onRespond: ({required bool allowPlatformDefault}) => replies.add(allowPlatformDefault),
       ),
     );
     await tester.pumpAndSettle();
     expect(replies, [false]);
     expect(controller.offset, closeTo(40, .01));
-    await show(const Scrollbar(alwaysVisible: true, interactive: false));
+    await show(const .new(alwaysVisible: true, interactive: false));
     await mouse.down(thumb);
     await mouse.up();
     await tester.pump();

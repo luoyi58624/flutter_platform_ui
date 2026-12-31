@@ -351,7 +351,7 @@ void main() {
   testWidgets('连续亚像素滚动每帧精确跟随，报告坐标与实际渲染一致且内容不重建', (tester) async {
     _screen(tester);
     final popup = GlobalKey<PopupState>();
-    final scroll = ScrollController();
+    final scroll = ScrollDriver();
     addTearDown(scroll.dispose);
     var builds = 0;
     await tester.pumpWidget(

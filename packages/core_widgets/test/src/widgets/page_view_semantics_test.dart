@@ -24,7 +24,7 @@ Widget _page(int index, List<int> taps) => Div(
   ),
 );
 
-Widget _host(PageController controller, List<int> taps, {Axis axis = .horizontal, ValueChanged<int>? onChanged}) =>
+Widget _host(PageDriver controller, List<int> taps, {Axis axis = .horizontal, ValueChanged<int>? onChanged}) =>
     Directionality(
       textDirection: .ltr,
       child: ScrollConfiguration(
@@ -85,7 +85,7 @@ void main() {
         tester.view.devicePixelRatio = ratio;
         tester.view.physicalSize = _size * ratio;
         addTearDown(tester.view.reset);
-        final controller = PageController();
+        final controller = PageDriver();
         addTearDown(controller.dispose);
         final taps = <int>[];
         final changes = <int>[];
@@ -120,7 +120,7 @@ void main() {
         tester.view.devicePixelRatio = ratio;
         tester.view.physicalSize = _size * ratio;
         addTearDown(tester.view.reset);
-        final controller = PageController();
+        final controller = PageDriver();
         addTearDown(controller.dispose);
         await tester.pumpWidget(_host(controller, [], axis: axis));
         // 官方分页只挂载当前页及缓存邻页，目标页在动画进入缓存范围后才出现。
@@ -154,7 +154,7 @@ void main() {
     tester.view.devicePixelRatio = 1.75;
     tester.view.physicalSize = _size * 1.75;
     addTearDown(tester.view.reset);
-    final controller = PageController();
+    final controller = PageDriver();
     addTearDown(controller.dispose);
     await tester.pumpWidget(_host(controller, []));
     controller.jumpToPage(1);
@@ -169,7 +169,7 @@ void main() {
       _expectCurrent(tester, binding, 1);
       await tester.pumpWidget(Directionality(textDirection: .ltr, child: TestBox(width: 0, height: 0)));
       expect(binding.reachableNodes.where((node) => node.label.startsWith('page-')), isEmpty);
-      final restored = PageController(initialPage: 2);
+      final restored = PageDriver(initialPage: 2);
       addTearDown(restored.dispose);
       await tester.pumpWidget(_host(restored, []));
       _expectCurrent(tester, binding, 2);

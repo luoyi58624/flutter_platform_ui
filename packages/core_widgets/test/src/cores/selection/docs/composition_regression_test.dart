@@ -46,7 +46,7 @@ Future<void> _pressCtrl(WidgetTester tester, LogicalKeyboardKey key) async {
 void main() {
   testWidgets('滚出起点后依次展开两份源码，标题和源码仍按文档顺序选中', (tester) async {
     final page = SelectionController();
-    final scroll = ScrollController();
+    final scroll = ScrollDriver();
     final first = ValueNotifier(false);
     final second = ValueNotifier(false);
     final firstCode = 'first code';
@@ -144,7 +144,7 @@ void main() {
     const toggle = ValueKey('toggle code');
     const code = 'readonly source\nline 2\nline 3';
     final page = SelectionController();
-    final scroll = ScrollController();
+    final scroll = ScrollDriver();
     final expanded = ValueNotifier(false);
     final changes = <String?>[];
     var notifications = 0;

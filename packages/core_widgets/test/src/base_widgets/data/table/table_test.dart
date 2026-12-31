@@ -38,6 +38,61 @@ List<Offset> _checkboxCenters(WidgetTester tester) {
 }
 
 void main() {
+  testWidgets('千列分组表头只挂载固定列和当前窗口，跨整组平移后列标题与单元格仍对齐', (tester) async {
+    final built = <int>{};
+    final controller = TableController(
+      rowKey: 'id',
+      data: [
+        for (var i = 0; i < 2000; i++) {'id': i},
+      ],
+      columns: [
+        const .new(key: 'start', title: '左', prop: 'id', fixed: .left, width: 60),
+        for (var group = 0; group < 100; group++)
+          .new(
+            key: 'G$group',
+            title: '组 $group',
+            children: [
+              for (var m = 0; m < 10; m++)
+                .new(
+                  key: group * 10 + m,
+                  title: '列 ${group * 10 + m}',
+                  width: 100,
+                  slotBuilder: (context, cell) {
+                    final column = group * 10 + m;
+                    built.add(column);
+                    return '值 $column';
+                  },
+                ),
+            ],
+          ),
+        const .new(key: 'end', title: '右', prop: 'id', fixed: .right, width: 60),
+      ],
+    );
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(_host(Table(controller: controller, style: const .new(height: 240, rowHeight: 40))));
+    await tester.pumpAndSettle();
+    final axes = tester.widget<TwoAxisScroll>(find.byType(TwoAxisScroll));
+    expect(built, {0, 1});
+    final left = tester.getTopLeft(_text('左'));
+    final right = tester.getTopLeft(_text('右'));
+    built.clear();
+    axes.horizontalController!.jumpTo(49950);
+    await tester.pumpAndSettle();
+    expect(built, {499, 500, 501});
+    expect(_text('组 49'), findsOneWidget);
+    expect(_text('组 50'), findsOneWidget);
+    expect(_text('组 51'), findsNothing);
+    expect(_text('列 500').hitTestable(), findsOneWidget);
+    expect(tester.getTopLeft(_text('左')), left);
+    expect(tester.getTopLeft(_text('右')), right);
+    built.clear();
+    axes.verticalController!.jumpTo(40000);
+    await tester.pumpAndSettle();
+    expect(built, {499, 500, 501});
+    expect(tester.getTopLeft(_text('左')), left);
+    expect(tester.getTopLeft(_text('右')), right);
+  });
+
   testWidgets('滚动至末端后筛选及收窄列，双轴在同一帧完成偏移修正并派发新范围', (tester) async {
     final controller = TableController(
       rowKey: 'id',
@@ -50,11 +105,8 @@ void main() {
     final ranges = <Axis, double>{};
     await tester.pumpWidget(
       _host(
-        NotificationListener<ScrollMetricsNotification>(
-          onNotification: (n) {
-            ranges[n.metrics.axis] = n.metrics.maxScrollExtent;
-            return false;
-          },
+        ScrollObserver(
+          onDimensions: (p) => ranges[p.axis] = p.maxScrollExtent,
           child: Table(controller: controller),
         ),
       ),

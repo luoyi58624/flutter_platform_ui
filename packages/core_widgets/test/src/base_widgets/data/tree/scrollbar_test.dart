@@ -13,20 +13,12 @@ class _DesktopScrollBehavior extends ScrollBehavior {
   TargetPlatform getPlatform(BuildContext context) => TargetPlatform.windows;
 }
 
-class _DesktopScrollbar extends Scrollbar {
-  const _DesktopScrollbar();
-
-  @override
-  Widget build(BuildContext context, Widget child, ScrollableDetails details) =>
-      ScrollConfiguration.of(context).buildScrollbar(context, child, details);
-}
-
 class _DesktopComponents extends Components {
   const _DesktopComponents();
 
   @override
   ScrollbarBuilder get scrollbarBuilder =>
-      (_) => const _DesktopScrollbar();
+      (_) => const .new();
 }
 
 Widget _host(Widget child) => Directionality(
@@ -91,24 +83,14 @@ void main() {
   }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 }
 
-/// 通过官方 Painter 的命中区域取得滑块矩形，按控制器关联所属滚动位置。
-Rect? _thumbRect(WidgetTester tester, ScrollPosition position) {
+/// 通过官方 Painter 的命中区域取得滑块矩形，按物理轴检查滑块方向。
+Rect? _thumbRect(WidgetTester tester, ScrollHostPosition position) {
   for (final element in find.byType(CustomPaint).evaluate()) {
     final paint = element.widget as CustomPaint;
     final painter = paint.foregroundPainter;
     if (painter is! ScrollbarPainter) continue;
-    var owned = false;
-    element.visitAncestorElements((ancestor) {
-      final widget = ancestor.widget;
-      if (widget is RawScrollbar) {
-        final controller = widget.controller ?? PrimaryScrollController.maybeOf(ancestor);
-        owned = controller?.positions.any((candidate) => identical(candidate, position)) ?? false;
-        return false;
-      }
-      return true;
-    });
     final render = element.renderObject;
-    if (!owned || render is! RenderBox || !render.hasSize) continue;
+    if (render is! RenderBox || !render.hasSize) continue;
     final vertical = position.axis == Axis.vertical;
     final cross = (vertical ? render.size.width : render.size.height) - painter.crossAxisMargin - painter.thickness / 2;
     double? first;

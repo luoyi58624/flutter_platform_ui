@@ -10,9 +10,9 @@ import '../../support/layout.dart';
 // 原始动作与断言来自旧仓库 nested_test.dart:3418 和 official_nested_scroll_test.dart。
 // 只把外层宿主换成 PageView，保留途中锁定、新起手让位、反拖及惯性契约。
 
-Future<(PageController, ScrollController)> _pump(WidgetTester tester, Axis axis, {bool disabled = false}) async {
-  final pages = PageController(initialPage: 1);
-  final inner = ScrollController();
+Future<(PageDriver, ScrollDriver)> _pump(WidgetTester tester, Axis axis, {bool disabled = false}) async {
+  final pages = PageDriver(initialPage: 1);
+  final inner = ScrollDriver();
   addTearDown(pages.dispose);
   addTearDown(inner.dispose);
   await tester.pumpWidget(
@@ -31,14 +31,14 @@ Future<(PageController, ScrollController)> _pump(WidgetTester tester, Axis axis,
             child: PageView(
               controller: pages,
               scrollDirection: axis,
-              physics: disabled ? NeverScrollableScrollPhysics() : ClampingScrollPhysics(),
+              physics: disabled ? .locked : .clamp,
               children: [
                 Div(style: Style(bgColor: Color(0xFF2196F3))),
                 Scroll(
                   key: ValueKey('inner'),
                   controller: inner,
                   scrollDirection: axis,
-                  physics: ClampingScrollPhysics(),
+                  physics: .clamp,
                   children: [TestBox(width: 900, height: 900)],
                 ),
                 Div(style: Style(bgColor: Color(0xFF4CAF50))),
@@ -52,15 +52,15 @@ Future<(PageController, ScrollController)> _pump(WidgetTester tester, Axis axis,
   return (pages, inner);
 }
 
-Future<(PageController, PageController)> _pumpPages(
+Future<(PageDriver, PageDriver)> _pumpPages(
   WidgetTester tester,
   Axis axis, {
   bool disabled = false,
   bool reverse = false,
-  PageController? shared,
+  PageDriver? shared,
 }) async {
-  final pages = PageController(initialPage: 1);
-  final inner = shared ?? PageController();
+  final pages = PageDriver(initialPage: 1);
+  final inner = shared ?? .new();
   addTearDown(pages.dispose);
   addTearDown(inner.dispose);
   Widget child = TestBox(
@@ -71,7 +71,7 @@ Future<(PageController, PageController)> _pumpPages(
       scrollDirection: axis,
       reverse: reverse,
       allowImplicitScrolling: true,
-      physics: disabled ? NeverScrollableScrollPhysics() : ClampingScrollPhysics(),
+      physics: disabled ? .locked : .clamp,
       children: [
         Div(style: Style(bgColor: Color(0xFF2196F3))),
         PageView(
@@ -79,7 +79,7 @@ Future<(PageController, PageController)> _pumpPages(
           controller: inner,
           scrollDirection: axis,
           reverse: reverse,
-          physics: ClampingScrollPhysics(),
+          physics: .clamp,
           children: [
             for (final color in [Color(0xFFF44336), Color(0xFFFF9800), Color(0xFFFFEB3B)])
               Div(style: Style(bgColor: color)),
@@ -123,16 +123,6 @@ Future<(PageController, PageController)> _pumpPages(
     ),
   );
   return (pages, inner);
-}
-
-class _SharedPageController extends PageController {
-  int creations = 0;
-
-  @override
-  ScrollPosition createScrollPosition(ScrollPhysics physics, ScrollContext context, ScrollPosition? oldPosition) {
-    creations++;
-    return super.createScrollPosition(physics, context, oldPosition);
-  }
 }
 
 // 贴在分页起点外侧的协作方：接住起点方向的贴边余量，反向时先收回。
@@ -232,7 +222,7 @@ class _Input {
 
 void main() {
   testWidgets('builder 按初始页挂载，跳到远页只创建目标附近的内容并报告新页', (tester) async {
-    final controller = PageController(initialPage: 420);
+    final controller = PageDriver(initialPage: 420);
     addTearDown(controller.dispose);
     final mounted = <int>{};
     final changes = <int>[];
@@ -386,10 +376,11 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('共享自定义 PageController 时只按当前分页的位置决定交接', (tester) async {
-    final shared = _SharedPageController();
+  testWidgets('共享自定义 PageDriver 时只按当前分页的位置决定交接', (tester) async {
+    var creations = 0;
+    final shared = PageDriver(onAttach: (_) => creations++);
     final (pages, _) = await _pumpPages(tester, .horizontal, shared: shared);
-    expect(shared.creations, 2);
+    expect(creations, 2);
     expect(shared.positions, hasLength(2));
     final positions = shared.positions.toList();
     final gesture = await _Input.start(tester, .touch);
@@ -404,9 +395,9 @@ void main() {
 
   for (final leading in [true, false]) {
     testWidgets('三层嵌套 leading=$leading：内层和中间分页都贴边时交给最外层，中间仍有行程时由中间接收', (tester) async {
-      final outer = PageController(initialPage: 1);
-      final middle = PageController(initialPage: leading ? 0 : 2);
-      final inner = ScrollController();
+      final outer = PageDriver(initialPage: 1);
+      final middle = PageDriver(initialPage: leading ? 0 : 2);
+      final inner = ScrollDriver();
       addTearDown(outer.dispose);
       addTearDown(middle.dispose);
       addTearDown(inner.dispose);
@@ -414,7 +405,7 @@ void main() {
         key: ValueKey('inner'),
         controller: inner,
         scrollDirection: .horizontal,
-        physics: ClampingScrollPhysics(),
+        physics: .clamp,
         children: [TestBox(width: 900, height: 300)],
       );
       await tester.pumpWidget(
@@ -428,12 +419,12 @@ void main() {
                 height: 300,
                 child: PageView(
                   controller: outer,
-                  physics: ClampingScrollPhysics(),
+                  physics: .clamp,
                   children: [
                     Div(style: Style(bgColor: Color(0xFF2196F3))),
                     PageView(
                       controller: middle,
-                      physics: ClampingScrollPhysics(),
+                      physics: .clamp,
                       children: [
                         if (leading) list,
                         Div(style: Style(bgColor: Color(0xFFF44336))),
@@ -479,7 +470,7 @@ void main() {
   }
 
   testWidgets('分页的拖动经过上方协作方：贴边余量交给 post，反向由 pre 先收回，松手与取消分别结清', (tester) async {
-    final pages = PageController();
+    final pages = PageDriver();
     addTearDown(pages.dispose);
     final panel = _Panel();
     await tester.pumpWidget(
@@ -497,7 +488,7 @@ void main() {
                   key: ValueKey('inner'),
                   controller: pages,
                   scrollDirection: .vertical,
-                  physics: ClampingScrollPhysics(),
+                  physics: .clamp,
                   children: [
                     for (final color in [Color(0xFFF44336), Color(0xFFFF9800), Color(0xFFFFEB3B)])
                       Div(style: Style(bgColor: color)),

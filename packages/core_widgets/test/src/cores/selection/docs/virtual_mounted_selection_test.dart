@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart' show CustomScrollView;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
@@ -57,7 +58,7 @@ void main() {
         _host(
           DocsSelection(
             controller: selection,
-            child: Scroll.sliver(
+            child: CustomScrollView(
               controller: scroll,
               scrollCacheExtent: .pixels(cache),
               slivers: [
@@ -115,7 +116,7 @@ void main() {
       _host(
         DocsSelection(
           controller: selection,
-          child: Scroll.sliver(
+          child: CustomScrollView(
             controller: scroll,
             scrollCacheExtent: .pixels(0),
             slivers: [
@@ -146,72 +147,108 @@ void main() {
     expect(copied!.split('\n').toSet().intersection(destroyed), isEmpty);
   });
 
-  testWidgets('Flutter SliverList 自动滚动回收后，拖选只引用当前有效宿主', (tester) async {
-    final selection = SelectionController();
-    final scroll = ScrollController();
-    addTearDown(selection.dispose);
-    addTearDown(scroll.dispose);
-    await tester.pumpWidget(
-      _host(
-        DocsSelection(
-          controller: selection,
-          child: Scroll.sliver(
-            controller: scroll,
-            scrollCacheExtent: .pixels(0),
-            slivers: [
-              MountedSliver(
-                itemCount: 120,
-                itemBuilder: (_, index) => Div(key: ValueKey(index), style: Style(height: 40), child: 'row-$index'),
-              ),
-            ],
+  for (final indexed in [false, true]) {
+    testWidgets('自动滚动回收后，拖选只引用当前宿主，按序号保存经过的内容 indexed=$indexed', (tester) async {
+      final selection = SelectionController();
+      final scroll = ScrollDriver();
+      addTearDown(selection.dispose);
+      addTearDown(scroll.dispose);
+      await tester.pumpWidget(
+        _host(
+          DocsSelection(
+            controller: selection,
+            child: !indexed
+                ? Scroll.single(
+                    controller: scroll,
+                    child: AnimatedBuilder(
+                      animation: scroll,
+                      builder: (context, _) {
+                        // 没有序号协议的普通内容：只挂载与窗口相交的行，离屏后不可复制。
+                        final first = scroll.attached ? (scroll.offset / 40).floor().clamp(0, 115) : 0;
+                        final end = (first + 6).clamp(0, 120);
+                        return Column(
+                          mainAxisSize: .min,
+                          crossAxisAlignment: .stretch,
+                          children: [
+                            SizedBox(height: 40.0 * first),
+                            for (var index = first; index < end; index++)
+                              Div(key: ValueKey(index), style: .new(height: 40), child: 'row-$index'),
+                            SizedBox(height: 40.0 * (120 - end)),
+                          ],
+                        );
+                      },
+                    ),
+                  )
+                : Scroll.virtual(
+                    controller: scroll,
+                    scrollCacheExtent: .pixels(0),
+                    segments: [
+                      VirtualList.builder(
+                        itemCount: 120,
+                        itemBuilder: (_, index) =>
+                            Div(key: ValueKey(index), style: Style(height: 40), child: 'row-$index'),
+                      ),
+                    ],
+                  ),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    final initial = _mountedLabels(tester);
-    final first = tester.getRect(find.byKey(ValueKey(0)));
-    final pointer = await tester.createGesture(kind: PointerDeviceKind.mouse);
-    await pointer.down(first.centerLeft + Offset(5, 0));
-    await pointer.moveTo(Offset(80, 190));
-    await tester.pump(Duration(milliseconds: 16));
-    await pointer.moveTo(Offset(80, 240));
-    for (var frame = 0; frame < 18; frame++) {
+      );
+      await tester.pumpAndSettle();
+      final initial = _mountedLabels(tester);
+      final first = selectionRoots(tester).single.registry.ordered.first;
+      final caret = first.selectionCaretGeometryAt(0)!;
+      final pointer = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await pointer.down(first.box.localToGlobal(caret.position + Offset(1, caret.lineHeight / 2)));
+      await pointer.moveTo(Offset(80, 190));
       await tester.pump(Duration(milliseconds: 16));
-    }
-    expect(scroll.offset, greaterThan(200));
-    expect(initial.difference(_mountedLabels(tester)), isNotEmpty);
-    await pointer.moveTo(Offset(90, 150));
-    await tester.pump();
-    await pointer.up();
-    await pointer.removePointer();
-    await tester.pumpAndSettle();
-    final live = _mountedLabels(tester);
-    expect(_selectedLabels(selection), isNotEmpty, reason: '旧节点回收后仍能选择当前有效范围');
-    // 首尾行可以只选一部分文字，不能把片段（例如 row-9 中的 "9"）当成整行标签。
-    final selected = selectionRoots(tester).single.registry.ordered
-        .where((participant) => participant.currentSelectionRange != null);
-    expect(
-      selected
-          .map(
-            (participant) =>
-                participant.selectionTextForRange(TextRange(start: 0, end: participant.selectionTextLength)),
-          )
-          .toSet()
-          .difference(live),
-      isEmpty,
-    );
-    expect(
-      selection.text,
-      selected.map((participant) => participant.selectionTextForRange(participant.currentSelectionRange!)).join('\n'),
-      reason: '复制文本必须完全来自当前挂载参与者的实际范围，不能保留已销毁条目',
-    );
-    for (final render in tester.allRenderObjects.whereType<RenderDiv>()) {
-      final range = selectionParticipantOf(render)?.currentSelectionRange;
-      if (range != null) {
-        expect(range.end, lessThanOrEqualTo((selectionParticipantOf(render)?.selectionTextLength ?? 0)));
+      await pointer.moveTo(Offset(80, 240));
+      for (var frame = 0; frame < 18; frame++) {
+        await tester.pump(Duration(milliseconds: 16));
       }
-    }
-    expect(tester.takeException(), isNull);
-  });
+      expect(scroll.offset, greaterThan(200));
+      expect(initial.difference(_mountedLabels(tester)), isNotEmpty);
+      await pointer.moveTo(Offset(90, 150));
+      await tester.pump();
+      await pointer.up();
+      await pointer.removePointer();
+      await tester.pumpAndSettle();
+      final live = _mountedLabels(tester);
+      expect(_selectedLabels(selection), isNotEmpty, reason: '旧节点回收后仍能选择当前有效范围');
+      // 首尾行可以只选一部分文字，不能把片段（例如 row-9 中的 "9"）当成整行标签。
+      final selected = selectionRoots(tester).single.registry.ordered
+          .where((participant) => participant.currentSelectionRange != null);
+      expect(
+        selected
+            .map(
+              (participant) =>
+                  participant.selectionTextForRange(TextRange(start: 0, end: participant.selectionTextLength)),
+            )
+            .toSet()
+            .difference(live),
+        isEmpty,
+      );
+      final visibleText = selected
+          .map((participant) => participant.selectionTextForRange(participant.currentSelectionRange!))
+          .join('\n');
+      if (indexed) {
+        // 按序号保存经过的内容，不持有已回收节点，也不能丢失起点或中间行。
+        final lines = selection.text!.split('\n');
+        expect(lines.length, greaterThan(live.length));
+        expect(lines.first, endsWith('0'));
+        for (var i = 1; i < lines.length - 1; i++) {
+          expect(lines[i], 'row-$i');
+        }
+        expect(selection.text, endsWith(visibleText));
+      } else {
+        expect(selection.text, visibleText, reason: '没有序号映射时不保留已销毁条目');
+      }
+      for (final render in tester.allRenderObjects.whereType<RenderDiv>()) {
+        final range = selectionParticipantOf(render)?.currentSelectionRange;
+        if (range != null) {
+          expect(range.end, lessThanOrEqualTo((selectionParticipantOf(render)?.selectionTextLength ?? 0)));
+        }
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

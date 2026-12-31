@@ -1,10 +1,8 @@
 import 'dart:async';
 
 import 'package:core_widgets/cores.dart';
-import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/src/cores/scroll/viewport.dart' show SingleScrollViewport;
-import 'package:core_widgets/style.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -17,14 +15,14 @@ void main() {
     child: ScrollConfiguration(
       behavior: const ScrollBehavior().copyWith(scrollbars: false, overscroll: false),
       child: Div(
-        style: const Style(alignment: .topLeft),
+        style: const .new(alignment: .topLeft),
         child: child,
       ),
     ),
   );
 
-  late ScrollController controller;
-  setUp(() => controller = ScrollController());
+  late ScrollDriver controller;
+  setUp(() => controller = ScrollDriver());
   tearDown(() => controller.dispose());
 
   for (final axis in Axis.values) {
@@ -34,7 +32,7 @@ void main() {
           Scroll.single(
             controller: controller,
             scrollDirection: axis,
-            padding: const EdgeInsets.fromLTRB(3, 5, 7, 9),
+            padding: const .fromLTRB(3, 5, 7, 9),
             child: const SizedBox(key: key, width: 80, height: 40),
           ),
         ),
@@ -42,19 +40,19 @@ void main() {
       final box = tester.renderObject<RenderBox>(viewport);
       expect(box.size, const Size(90, 54));
       expect(tester.getTopLeft(body), const Offset(3, 5));
-      expect(box.getDryLayout(const BoxConstraints(maxWidth: 200, maxHeight: 100)), box.size);
+      expect(box.getDryLayout(const .new(maxWidth: 200, maxHeight: 100)), box.size);
       expect(box.getMinIntrinsicWidth(100), 90);
       expect(box.getMaxIntrinsicWidth(100), 90);
       expect(box.getMinIntrinsicHeight(200), 54);
       expect(box.getMaxIntrinsicHeight(200), 54);
       expect(controller.position.maxScrollExtent, 0);
-      expect(tester.widget<Scrollable>(find.byType(Scrollable)).semanticChildCount, isNull);
+      expect(controller.position.semanticChildCount, isNull);
       expect(find.byType(IndexedSemantics), findsNothing);
     });
 
     for (final reverse in [false, true]) {
       testWidgets('紧约束保留交叉轴，滚动位移与反向起点一致：${axis.name} reverse=$reverse', (tester) async {
-        final vertical = axis == Axis.vertical;
+        final vertical = axis == .vertical;
         await tester.pumpWidget(
           host(
             SizedBox(
@@ -73,7 +71,7 @@ void main() {
         expect(controller.position.maxScrollExtent, 300);
         Offset origin(double pixels) {
           final delta = reverse ? pixels - 300 : -pixels;
-          return vertical ? Offset(0, delta) : Offset(delta, 0);
+          return vertical ? .new(0, delta) : .new(delta, 0);
         }
 
         expect(tester.getTopLeft(body), origin(0));
@@ -88,10 +86,10 @@ void main() {
     await tester.pumpWidget(
       host(
         Div(
-          style: const Style(maxWidth: 240, maxHeight: 180),
+          style: const .new(maxWidth: 240, maxHeight: 180),
           child: Scroll.single(
             controller: controller,
-            padding: const EdgeInsets.all(10),
+            padding: const .all(10),
             child: const SizedBox(key: key, width: 120, height: 500),
           ),
         ),
@@ -99,7 +97,7 @@ void main() {
     );
     expect(tester.getSize(viewport), const Size(140, 180));
     expect(controller.position.maxScrollExtent, 340);
-    await tester.drag(viewport, const Offset(0, -90));
+    await tester.drag(viewport, const .new(0, -90));
     await tester.pumpAndSettle();
     expect(controller.offset, greaterThan(0));
     expect(tester.getTopLeft(body).dy, closeTo(10 - controller.offset, .01));
@@ -157,15 +155,15 @@ void main() {
             const SizedBox(height: 250),
             Div(
               key: key,
-              style: const Style(width: 100, height: 40, bgColor: Color(0xff000000)),
-              event: Event(onTap: (_) => taps++),
+              style: const .new(width: 100, height: 40, bgColor: .new(0xff000000)),
+              event: .new(onTap: (_) => taps++),
             ),
             const SizedBox(height: 100),
           ],
         ),
       ),
     );
-    await Scrollable.ensureVisible(tester.element(body));
+    await ScrollScope.reveal(tester.element(body));
     await tester.pumpAndSettle();
     expect(controller.offset, 250);
     await tester.tap(body);
@@ -184,7 +182,7 @@ void main() {
     await tester.pumpWidget(
       host(
         Scroll.single(
-          refresher: const Refresher(),
+          refresher: const .new(),
           onRefresh: () {
             calls++;
             return task.future;
@@ -197,24 +195,24 @@ void main() {
     // 同一个向下箭头由外层变换翻转，直接检查绘制坐标而不是读取内部状态。
     Offset direction() {
       final box = tester.renderObject<RenderBox>(icon);
-      final center = box.size.center(Offset.zero);
+      final center = box.size.center(.zero);
       return box.localToGlobal(center + const Offset(0, 1)) - box.localToGlobal(center);
     }
 
     expect(icon, findsNothing);
     final gesture = await tester.startGesture(tester.getCenter(body));
-    await gesture.moveBy(const Offset(0, 60));
+    await gesture.moveBy(const .new(0, 60));
     await tester.pumpAndSettle();
     expect(direction().dy, closeTo(1, .01));
-    await gesture.moveBy(const Offset(0, 12));
+    await gesture.moveBy(const .new(0, 12));
     await tester.pumpAndSettle();
     expect(direction().dy, closeTo(-1, .01));
     expect(tester.getSize(icon), const Size.square(32));
     expect(tester.getCenter(icon), const Offset(80, 36));
-    await gesture.moveBy(const Offset(0, -12));
+    await gesture.moveBy(const .new(0, -12));
     await tester.pumpAndSettle();
     expect(direction().dy, closeTo(1, .01));
-    await gesture.moveBy(const Offset(0, 12));
+    await gesture.moveBy(const .new(0, 12));
     await tester.pumpAndSettle();
     expect(direction().dy, closeTo(-1, .01));
     expect(calls, 0);
@@ -222,7 +220,7 @@ void main() {
     expect(tester.getTopLeft(body).dy, 0);
     await gesture.up();
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 250));
+    await tester.pump(const .new(milliseconds: 250));
     expect(calls, 1);
     expect(tester.getTopLeft(body).dy, 0);
     final ring = tester.widget<Progress>(find.byType(Progress));
@@ -249,7 +247,7 @@ void main() {
             controller: controller,
             onRefresh: () => task.future,
             refreshController: refresh,
-            refresher: const Refresher(movesContent: true),
+            refresher: const .new(movesContent: true),
             child: const SizedBox(key: key, height: 300),
           ),
         ),
@@ -257,7 +255,7 @@ void main() {
     );
     final result = refresh.show();
     await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const .new(seconds: 1));
     expect(tester.getTopLeft(body).dy, closeTo(72, .01));
     expect(controller.position.maxScrollExtent, closeTo(272, .01));
     task.complete();

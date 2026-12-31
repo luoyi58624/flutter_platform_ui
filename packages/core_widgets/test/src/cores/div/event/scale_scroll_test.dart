@@ -35,7 +35,7 @@ void main() {
         }
         expect(host.scalePhases, isEmpty, reason: '半跨度变化未超过 18px，不提前公开 ScaleStart');
         expect(host.tapCancels, 0, reason: '等待缩放阈值期间不提前取消自身点击');
-        expect(host.controller.offset, closeTo(host.initialScrollOffset, 0.01), reason: '两指慢缩放不能被外层单指滚动抢走');
+        expect(host.controller.offset, closeTo(host.initialPixels, 0.01), reason: '两指慢缩放不能被外层单指滚动抢走');
 
         await _move(tester, moving, movingOrigin + Offset(0, direction * 40));
         expect(host.scalePhases, ['scaleStart']);
@@ -44,7 +44,7 @@ void main() {
         await _move(tester, moving, movingOrigin + Offset(0, direction * 48));
         await _move(tester, moving, movingOrigin + Offset(0, direction * 56));
         expect(host.scales.last, greaterThan(1));
-        expect(host.controller.offset, closeTo(host.initialScrollOffset, 0.01));
+        expect(host.controller.offset, closeTo(host.initialPixels, 0.01));
 
         await first.up();
         expect(host.scalePhases, isNot(contains('scaleEnd')));
@@ -67,14 +67,14 @@ void main() {
     await second.up();
     await tester.pump(Duration(milliseconds: 120));
     expect(host.scalePhases, isEmpty, reason: '没有 ScaleStart，就不能补发 ScaleEnd 或 ScaleCancel');
-    expect(host.controller.offset, closeTo(host.initialScrollOffset, 0.01));
+    expect(host.controller.offset, closeTo(host.initialPixels, 0.01));
 
     final nextPosition = tester.getTopLeft(find.byKey(host.stageKey)) + Offset(40, 220);
     final next = await tester.startGesture(nextPosition, pointer: 3);
     for (final distance in [10.0, 20.0, 30.0, 40.0]) {
       await _move(tester, next, nextPosition - Offset(0, distance));
     }
-    expect(host.controller.offset, greaterThan(host.initialScrollOffset));
+    expect(host.controller.offset, greaterThan(host.initialPixels));
     expect(host.scalePhases, isEmpty, reason: '新一轮单指滚动不会复活上一轮未开始的缩放');
     await next.up();
     await tester.pump(Duration(milliseconds: 120));
@@ -88,7 +88,7 @@ void main() {
     for (final distance in [10.0, 20.0, 30.0, 40.0]) {
       await _move(tester, first, firstPosition - Offset(0, distance));
     }
-    expect(host.controller.offset, greaterThan(host.initialScrollOffset), reason: '第二指落下前，单指滚动已经实际发生');
+    expect(host.controller.offset, greaterThan(host.initialPixels), reason: '第二指落下前，单指滚动已经实际发生');
     expect(host.scalePhases, isEmpty);
 
     final offsetBeforeSecond = host.controller.offset;
@@ -126,11 +126,11 @@ Future<_ScrollScaleHost> _pumpHost(WidgetTester tester) async {
           height: 400,
           child: Scroll(
             controller: host.controller,
-            physics: ClampingScrollPhysics(),
+            physics: .clamp,
             children: [
               Column(
                 children: [
-                  TestBox(height: host.initialScrollOffset),
+                  TestBox(height: host.initialPixels),
                   Div(
                     key: host.stageKey,
                     style: .new(width: 320, height: 320, alignment: .center),
@@ -165,13 +165,13 @@ Future<_ScrollScaleHost> _pumpHost(WidgetTester tester) async {
     ),
   );
   expect(tester.getSize(find.byKey(host.stageKey)), Size(320, 320));
-  expect(host.controller.offset, host.initialScrollOffset);
+  expect(host.controller.offset, host.initialPixels);
   return host;
 }
 
 class _ScrollScaleHost {
-  final initialScrollOffset = 160.0;
-  late final controller = ScrollController(initialScrollOffset: initialScrollOffset);
+  final initialPixels = 160.0;
+  late final controller = ScrollDriver(initialPixels: initialPixels);
   final stageKey = ValueKey('scale-scroll-stage');
   final scalePhases = <String>[];
   final startPointerCounts = <int>[];

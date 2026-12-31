@@ -5,7 +5,7 @@ part of '../scroll.dart';
 /// 位移使用协作链的手指方向：正值朝滚动起点外侧拉出，负值收回。
 final class _RefreshMotion extends NestedScrollParent {
   _RefreshMotion(this.position, this.refresher, this.onRefresh)
-    : _settle = AnimationController.unbounded(vsync: position.context.vsync) {
+    : _settle = AnimationController.unbounded(vsync: position.vsync) {
     _settle.addListener(() {
       _pulled = math.max(0.0, _settle.value);
       _publish();
@@ -48,8 +48,8 @@ final class _RefreshMotion extends NestedScrollParent {
 
   /// 更换滚动物理时沿用当前任务和回位动画，只换绑位置与时钟。
   void replacePosition(ScrollHostPosition next) {
-    if (position.context.vsync != next.context.vsync) {
-      _settle.resync(next.context.vsync);
+    if (position.vsync != next.vsync) {
+      _settle.resync(next.vsync);
     }
     position = next;
   }
@@ -98,7 +98,7 @@ final class _RefreshMotion extends NestedScrollParent {
     // 让位式沿用官方 Bouncing 的越界阻尼：拉得越深越重，并受刷新器的上限约束。
     final depth = (_pulled / position.viewportDimension).clamp(0.0, 1.0);
     final next = _pulled + delta * 0.52 * (1 - depth) * (1 - depth);
-    return math.min(next, refresher.maxPullExtent ?? double.infinity);
+    return math.min(next, refresher.maxPullExtent ?? .infinity);
   }
 
   // ───────────────────────── 状态 ─────────────────────────
@@ -168,8 +168,7 @@ final class _RefreshMotion extends NestedScrollParent {
     return run;
   }
 
-  RefreshSnapshot _compose() =>
-      RefreshSnapshot(status: _status, pulledExtent: _pulled, triggerExtent: refresher.triggerExtent);
+  RefreshSnapshot _compose() => .new(status: _status, pulledExtent: _pulled, triggerExtent: refresher.triggerExtent);
 
   void _publish() => _snapshot.value = _compose();
 
@@ -209,7 +208,7 @@ final class _ScrollRefresh extends RenderObjectWidget {
   /// 松手达到阈值或主动刷新时执行的任务。
   final Future<void> Function() onRefresh;
 
-  /// 在视口内解析刷新策略，嵌套时 Scrollable.of(context) 指向当前列表。
+  /// 在视口内解析刷新策略，嵌套时 ScrollScope.maybeOf(context) 指向当前列表。
   final RefresherBuilder refresherBuilder;
 
   /// 仅在当前刷新器挂载期间绑定。
@@ -220,26 +219,18 @@ final class _ScrollRefresh extends RenderObjectWidget {
 
   @override
   _RenderBoxRefresh createRenderObject(BuildContext context) {
-    final position = Scrollable.of(context).position as ScrollHostPosition;
-    return _RenderBoxRefresh(_RefreshMotion(position, refresherBuilder(context), onRefresh), controller);
+    final position = ScrollScope.maybeOf(context)!;
+    return .new(.new(position, refresherBuilder(context), onRefresh), controller);
   }
 
   @override
   void updateRenderObject(BuildContext context, _RenderBoxRefresh renderObject) {
     renderObject
-      ..position = Scrollable.of(context).position as ScrollHostPosition
+      ..position = ScrollScope.maybeOf(context)!
       ..controller = controller
       ..refresher = refresherBuilder(context)
       .._motion.onRefresh = onRefresh;
   }
-}
-
-/// 仅在 Sliver 视口中把刷新间隙转换成滚动几何。
-final class _SliverRefresh extends SingleChildRenderObjectWidget {
-  const _SliverRefresh({required _ScrollRefresh super.child});
-
-  @override
-  RenderSliver createRenderObject(BuildContext context) => _RenderSliverRefresh();
 }
 
 /// 指示器依赖刷新状态，在渲染对象创建后直接挂载为唯一子节点。
@@ -298,7 +289,7 @@ final class _RefreshElement extends RenderObjectElement {
   }
 }
 
-/// 负责刷新状态和指示器绘制，间隙由父视口或 Sliver 计入滚动范围。
+/// 负责刷新状态和指示器绘制，间隙由父视口 计入滚动范围。
 final class _RenderBoxRefresh extends RenderProxyBox implements RenderBoxRefresh {
   _RenderBoxRefresh(this._motion, this._controller);
 
@@ -320,7 +311,7 @@ final class _RenderBoxRefresh extends RenderProxyBox implements RenderBoxRefresh
     _motion.refresher = value;
   }
 
-  // 更换物理时 Scrollable 会重建位置，刷新请求和动画仍归同一个指示器。
+  // 更换宿主后，刷新请求和动画仍归同一个指示器。
   set position(ScrollHostPosition value) {
     final old = _motion.position;
     if (identical(old, value)) return;
@@ -381,8 +372,7 @@ final class _RenderBoxRefresh extends RenderProxyBox implements RenderBoxRefresh
 
   @override
   void paint(PaintingContext context, Offset offset) {
-    final sliver = parent;
-    final visible = sliver is _RenderSliverRefresh ? sliver._visibleGap : gap - _motion.position.pixels;
+    final visible = gap - _motion.position.pixels;
     if (!active || (movesContent && visible <= 0)) {
       _clip.layer = null;
       return;
@@ -392,63 +382,13 @@ final class _RenderBoxRefresh extends RenderProxyBox implements RenderBoxRefresh
       super.paint(context, offset);
       return;
     }
-    final direction = sliver is _RenderSliverRefresh ? sliver._direction : _motion.position.axisDirection;
+    final direction = _motion.position.axisDirection;
     final strip = switch (direction) {
-      AxisDirection.down => Rect.fromLTWH(0, 0, size.width, visible),
-      AxisDirection.up => Rect.fromLTWH(0, size.height - visible, size.width, visible),
-      AxisDirection.right => Rect.fromLTWH(0, 0, visible, size.height),
-      AxisDirection.left => Rect.fromLTWH(size.width - visible, 0, visible, size.height),
+      .down => Rect.fromLTWH(0, 0, size.width, visible),
+      .up => Rect.fromLTWH(0, size.height - visible, size.width, visible),
+      .right => Rect.fromLTWH(0, 0, visible, size.height),
+      .left => Rect.fromLTWH(size.width - visible, 0, visible, size.height),
     };
     _clip.layer = context.pushClipRect(needsCompositing, offset, strip, super.paint, oldLayer: _clip.layer);
-  }
-}
-
-class _RenderSliverRefresh extends RenderSliverSingleBoxAdapter {
-  double _gap = 0;
-  double _visibleGap = 0;
-  AxisDirection _direction = .down;
-
-  // 指示器不随滚动偏移移动，始终贴着本 Sliver 的可见起点。
-  @override
-  double childMainAxisPosition(RenderBox child) => 0;
-
-  @override
-  void performLayout() {
-    final constraints = this.constraints;
-    final child = this.child! as RenderBoxRefresh;
-    final gap = child.gap;
-    final change = gap - _gap;
-    _gap = gap;
-    if (change != 0 && constraints.scrollOffset > precisionErrorTolerance) {
-      // 间隙在已经滚过的位置变化（刷新完成时正文已上滚、滚动途中程序触发刷新）：
-      // 同步修正滚动偏移，屏幕上的正文不跟着跳。
-      geometry = SliverGeometry(scrollOffsetCorrection: math.max(change, -constraints.scrollOffset));
-      return;
-    }
-
-    final viewport = constraints.viewportMainAxisExtent;
-    child.layout(constraints.asBoxConstraints(minExtent: viewport, maxExtent: viewport));
-    final visible = math.max(0.0, math.min(gap - constraints.scrollOffset, constraints.remainingPaintExtent));
-    // overlap 为负表示正文按物理越界，这段距离同样是露出的间隙。
-    _visibleGap = visible - math.min(0.0, constraints.overlap);
-    geometry = SliverGeometry(
-      scrollExtent: gap,
-      // 越界时本 Sliver 被整体推离视口起点，前面有固定头时又会被盖住，按 overlap 钉回可见起点。
-      paintOrigin: constraints.overlap,
-      paintExtent: visible,
-      layoutExtent: visible,
-      maxPaintExtent: gap,
-      // 悬浮式不占位，仍然需要绘制，并交给视口裁剪。
-      visible: child.active,
-      hasVisualOverflow: child.active,
-    );
-
-    _direction = applyGrowthDirectionToAxisDirection(constraints.axisDirection, constraints.growthDirection);
-    // 反向时绘制区域的起点在远端，把铺满视口的指示器对齐到滚动起点一侧。
-    (child.parentData! as SliverPhysicalParentData).paintOffset = switch (_direction) {
-      AxisDirection.up => Offset(0, visible - viewport),
-      AxisDirection.left => Offset(visible - viewport, 0),
-      AxisDirection.down || AxisDirection.right => Offset.zero,
-    };
   }
 }

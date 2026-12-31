@@ -1,23 +1,66 @@
-import 'package:flutter/gestures.dart';
-import 'package:flutter/rendering.dart' show ScrollCacheExtent, SemanticsAction;
+import 'package:flutter/gestures.dart' show DragStartBehavior;
 
 import '../../flutter_widgets.dart';
-import '../cores/div/index.dart' show Div;
-import '../cores/scroll/internal/drag_relay.dart' show ChainedDrag, RelayDrag, openDrag, registerDragOpener;
-import '../cores/scroll/viewport.dart' show ElViewport;
-import '../events/event.dart' show Event, EventConfig;
-import '../cores/div/event/index.dart' show DragEventDetails;
+import '../cores/scroll/position.dart';
+import '../cores/scroll/virtual/list.dart';
+import '../cores/scroll/virtual/internal/render.dart' show RenderVirtualItems;
+import '../cores/scroll/virtual/internal/child_source.dart' show VirtualItemParentData;
+import '../cores/scroll/viewport.dart';
 
-/// 由 [Event] 识别拖动、沿用分页控制器与吸附物理的分页视图。
-///
-/// 同轴分页或 Scroll 仅在起手已贴边时让祖先接管，途中撞边界不换层；
-/// 选层规则与 Scroll 共用，中间层也贴边时继续交给更外层。
-/// 拖动位移经过上方 NestedScroll 的协作方，可与折叠头、滑动关闭的面板衔接。
-/// 页面状态保留沿用官方 AutomaticKeepAliveClientMixin 与 PageStorage。
-/// 翻页过程中不屏蔽页面内容的指针输入，允许直接操作页内滚动。
+/// 分页控制器。页码从 0 开始，拖动过程中 [page] 包含页内进度。
+class PageDriver extends ScrollDriver {
+  /// 默认从第 0 页开始。keepPage 为 true 时，通过 PageStorageKey 记住页码。
+  PageDriver({this.initialPage = 0, this.viewportFraction = 1, bool keepPage = true, super.onAttach, super.onDetach})
+    : assert(initialPage >= 0),
+      assert(viewportFraction > 0 && viewportFraction.isFinite),
+      super(keepOffset: keepPage);
 
+  /// 首次挂载显示的页码。
+  final int initialPage;
+
+  /// 每一页沿主轴占视口的比例。
+  final double viewportFraction;
+
+  double get _stride => position.viewportDimension * viewportFraction;
+
+  /// 当前位置折算成从零开始的页码，包括滑动中的小数部分。未挂载或主轴长度为零时返回 null。
+  double? get page => !attached || _stride == 0 ? null : offset / _stride;
+
+  /// 立即定位到指定页。
+  void jumpToPage(int page) {
+    if (attached) jumpTo(page * _stride);
+  }
+
+  /// 动画定位到指定页；用户按下或发出新命令时可中断。
+  Future<void> animateToPage(int page, {required Duration duration, Curve curve = Curves.easeOut}) =>
+      attached ? animateTo(page * _stride, duration: duration, curve: curve) : .value();
+
+  /// 从最接近的整页向后翻一页。时长由 duration 指定，默认先快后慢。
+  Future<void> nextPage({required Duration duration, Curve curve = Curves.easeOut}) =>
+      animateToPage((page ?? 0).round() + 1, duration: duration, curve: curve);
+
+  /// 从最接近的整页向前翻一页，到达首页后不会继续向前。
+  Future<void> previousPage({required Duration duration, Curve curve = Curves.easeOut}) =>
+      animateToPage((page ?? 0).round() - 1, duration: duration, curve: curve);
+}
+
+/// 分页视口。每页是一个定长虚拟条目，和普通列表共用按下、拖动、接力、取消及吸附。
 class PageView extends StatefulWidget {
-  PageView({
+  /// 判断目标是否处在当前页，防止后台表单的定位请求把视口切回旧页。
+  static bool isCurrent(RenderObject target) {
+    var child = target;
+    for (var parent = child.parent; parent != null; parent = parent.parent) {
+      if (parent is RenderVirtualItems && parent.hasSize && parent.constraints.position.driver is PageDriver) {
+        final driver = parent.constraints.position.driver as PageDriver;
+        if (driver.page?.round() != (child.parentData! as VirtualItemParentData).slot?.index) return false;
+      }
+      child = parent;
+    }
+    return true;
+  }
+
+  /// 使用现有组件作为页面。页面较多时建议使用 [PageView.builder]。
+  const PageView({
     super.key,
     this.scrollDirection = .horizontal,
     this.reverse = false,
@@ -25,7 +68,7 @@ class PageView extends StatefulWidget {
     this.physics,
     this.pageSnapping = true,
     this.onPageChanged,
-    List<Widget> children = const [],
+    this.children = const [],
     this.dragStartBehavior = .start,
     this.allowImplicitScrolling = false,
     this.restorationId,
@@ -33,10 +76,12 @@ class PageView extends StatefulWidget {
     this.scrollBehavior,
     this.padEnds = true,
     this.hitTestBehavior = .opaque,
-  }) : childrenDelegate = SliverChildListDelegate(children);
+  }) : itemBuilder = null,
+       itemCount = null,
+       findChildIndexCallback = null;
 
   /// 通过索引按需创建页面。
-  PageView.builder({
+  const PageView.builder({
     super.key,
     this.scrollDirection = .horizontal,
     this.reverse = false,
@@ -44,9 +89,9 @@ class PageView extends StatefulWidget {
     this.physics,
     this.pageSnapping = true,
     this.onPageChanged,
-    required NullableIndexedWidgetBuilder itemBuilder,
-    ChildIndexGetter? findChildIndexCallback,
-    int? itemCount,
+    required IndexedWidgetBuilder this.itemBuilder,
+    this.findChildIndexCallback,
+    required int this.itemCount,
     this.dragStartBehavior = .start,
     this.allowImplicitScrolling = false,
     this.restorationId,
@@ -54,313 +99,154 @@ class PageView extends StatefulWidget {
     this.scrollBehavior,
     this.padEnds = true,
     this.hitTestBehavior = .opaque,
-  }) : childrenDelegate = SliverChildBuilderDelegate(
-         itemBuilder,
-         childCount: itemCount,
-         findChildIndexCallback: findChildIndexCallback,
-       );
+  }) : children = const [],
+       assert(itemCount >= 0);
 
+  /// 按顺序展示的页面；builder 构造时为空。
+  final List<Widget> children;
+
+  /// 按需构建索引对应的页面，索引从零开始。
+  final IndexedWidgetBuilder? itemBuilder;
+
+  /// 页面重排后通过 Key 返回新索引；删除的页面返回 null。
+  final ChildIndexGetter? findChildIndexCallback;
+
+  /// builder 的页面总数。直接传入 children 时由其长度决定。
+  final int? itemCount;
+
+  /// 翻页主轴，默认水平。
   final Axis scrollDirection;
-  final bool reverse, pageSnapping, allowImplicitScrolling, padEnds;
-  final PageController? controller;
-  final ScrollPhysics? physics;
+
+  /// 反转当前阅读方向下的翻页顺序。
+  final bool reverse;
+
+  /// 松手后吸附到整页；关闭则可停在两页之间。
+  final bool pageSnapping;
+
+  /// 允许后代请求将自己移入视口，并在首尾各预留一屏缓存。
+  final bool allowImplicitScrolling;
+
+  /// 单页窄于视口时，给首尾留出使页面可居中的空白。
+  final bool padEnds;
+
+  /// 用于定位页码和读取进度。未传入时由视口自行维护。
+  final PageDriver? controller;
+
+  /// 拖动边界策略，默认按目标平台选择。
+  final ScrollMode? physics;
+
+  /// 最接近当前位置的页码变化时调用，参数从零开始。
   final ValueChanged<int>? onPageChanged;
-  final SliverChildDelegate childrenDelegate;
+
+  /// 从按下处还是从识别成功处计算初始位移，默认后者。
   final DragStartBehavior dragStartBehavior;
+
+  /// 在当前恢复作用域内标识这组页面。为空时不登记恢复数据。
   final String? restorationId;
+
+  /// 超出视口部分的裁剪方式。
   final Clip clipBehavior;
+
+  /// 提供允许拖动的设备、切换滚轮方向的修饰键和目标平台。
   final ScrollBehavior? scrollBehavior;
+
+  /// 空白区域的命中行为。默认不透明。
   final HitTestBehavior hitTestBehavior;
 
-  ScrollCacheExtent get scrollCacheExtent => ScrollCacheExtent.viewport(allowImplicitScrolling ? 1 : 0);
+  /// 允许隐式滚动时，前后各缓存一屏；否则只构建可见页。
+  ScrollCacheExtent get scrollCacheExtent => .viewport(allowImplicitScrolling ? 1 : 0);
 
   @override
   State<PageView> createState() => _PageState();
 }
 
 class _PageState extends State<PageView> {
-  late int _lastPage;
-  late final _controller = _PageController(() => mounted ? context : null)..bind(widget.controller);
-  DragEventDetails? _down;
-  ScrollHoldController? _hold;
-  Drag? _drag;
-  double _startDelta = 0;
+  final _own = PageDriver();
+  PageDriver get _driver => widget.controller ?? _own;
+  ScrollHostPosition? _position;
+  late int _lastPage = _driver.initialPage;
+  double _extent = 0;
 
-  // 只读取当前分页自己的代理控制器，外部控制器可以同时挂在其他分页上。
-  ScrollPosition? get _draggable {
-    final position = _controller.positions.singleOrNull;
-    if (position == null || !position.hasContentDimensions) return null;
-    return position.physics.shouldAcceptUserOffset(position) ? position : null;
+  void _report() {
+    if (_extent <= 0) return;
+    final page = (_position!.pixels / _extent).round().clamp(0, (_count - 1).clamp(0, _count));
+    if (page == _lastPage) return;
+    _lastPage = page;
+    widget.onPageChanged?.call(page);
+  }
+
+  int get _count => widget.itemCount ?? widget.children.length;
+
+  double _snap(double pixels, double speed) {
+    if (_extent == 0) return 0;
+    final page = pixels / _extent;
+    return (page + (speed.abs() < 50 ? 0 : speed.sign * .5)).round() * _extent;
   }
 
   @override
-  void initState() {
-    super.initState();
-    _lastPage = _controller.initialPage;
-  }
-
-  /// 按下先暂停惯性。接力期间的次指不能让祖先重新 hold 已接收拖动的位置。
-  void _holdDrag(DragEventDetails event) {
-    if (_drag != null) {
-      event.eagerGesture();
-      return;
-    }
-    final position = _draggable;
-    if (position == null || _hold != null) return;
-    final settings = MediaQuery.maybeGestureSettingsOf(context);
-    if (settings?.touchSlop != null) event.setDragStartDistance(computeHitSlop(event.pointerEvent.kind, settings));
-    _down = event;
-    _hold = position.hold(() {
-      _hold = null;
-      _down = null;
-    });
-  }
-
-  /// 未越过阈值或已让出认领时没有 DragEnd，也要恢复吸附。
-  void _releaseHold(int pointer) {
-    if (_down?.pointer == pointer) _hold?.cancel();
-  }
-
-  double _primary(Offset value) => widget.scrollDirection == .horizontal ? value.dx : value.dy;
-  Offset _onAxis(double value) => widget.scrollDirection == .horizontal ? Offset(value, 0) : Offset(0, value);
-
-  /// 起拖当帧按物理手指方向锁定目标，不能等下一次可能已经反向的 Update。
-  void _startDrag(DragEventDetails event) {
-    final position = _draggable;
-    final down = _down;
-    if (position == null || (down != null && down.pointer != event.pointer) || !event.eagerGesture()) return;
-    _startDelta = down == null ? 0 : _primary(event.globalPosition - down.globalPosition);
-    final start = widget.dragStartBehavior == .down && down != null ? down : event;
-    _drag = RelayDrag(
-      origin: position,
-      host: () => mounted ? context : null,
-      alive: () => mounted,
-      start: DragStartDetails(
-        sourceTimeStamp: start.timeStamp,
-        globalPosition: start.globalPosition,
-        localPosition: start.localPosition,
-        kind: start.pointerEvent.kind,
-      ),
-      onCancelled: () => _drag = null,
-      openOwn: (details, cancel) => openDrag(position, details, cancel),
-      onPassed: () => _hold?.cancel(),
-      moved: _startDelta,
-    );
-    // .start 只建立基线；.down 还需补交按下到越阈之间的位移。
-    if (start == down) _move(event, _startDelta);
-  }
-
-  void _updateDrag(DragEventDetails event) => _move(event, event.remainingPrimaryDelta(widget.scrollDirection));
-
-  void _move(DragEventDetails event, double delta) {
-    if (delta == 0) return;
-    _drag?.update(
-      DragUpdateDetails(
-        sourceTimeStamp: event.timeStamp,
-        delta: _onAxis(delta),
-        primaryDelta: delta,
-        globalPosition: event.globalPosition,
-        localPosition: event.localPosition,
-        kind: event.pointerEvent.kind,
-      ),
-    );
-  }
-
-  /// 速度由事件引擎采样，分页物理仍决定是否允许惯性以及速度上限。
-  void _endDrag(DragEventDetails event) {
-    final drag = _drag;
-    if (drag == null) return;
-    final physics = _controller.positions.singleOrNull?.physics;
-    final speed = event.primaryVelocity ?? 0;
-    final distance = (_startDelta + _primary(event.dragOffset)).abs();
-    final velocity = physics != null && distance > physics.minFlingDistance && speed.abs() > physics.minFlingVelocity
-        ? speed.clamp(-physics.maxFlingVelocity, physics.maxFlingVelocity).toDouble()
-        : 0.0;
-    drag.end(
-      DragEndDetails(
-        velocity: velocity == 0 ? Velocity.zero : Velocity(pixelsPerSecond: _onAxis(velocity)),
-        primaryVelocity: velocity,
-        globalPosition: event.globalPosition,
-        localPosition: event.localPosition,
-      ),
-    );
-  }
-
-  void _cancelDrag([PointerEvent? _]) {
-    _hold?.cancel();
-    _drag?.cancel();
-  }
-
-  @override
-  void didUpdateWidget(PageView oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.scrollDirection != widget.scrollDirection || oldWidget.reverse != widget.reverse) _cancelDrag();
-    _controller.bind(widget.controller);
-  }
-
-  @override
-  void dispose() {
-    _cancelDrag();
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final behavior = widget.scrollBehavior ?? ScrollConfiguration.of(context);
-    final horizontal = widget.scrollDirection == Axis.horizontal;
-    final direction = getAxisDirectionFromAxisReverseAndDirectionality(context, widget.scrollDirection, widget.reverse);
-    final physics = widget.physics ?? behavior.getScrollPhysics(context);
-    return Div(
-      event: Event(
-        behavior: .deferToChild,
-        config: EventConfig(dragDevices: behavior.dragDevices),
-        onPointerUp: (event) => _releaseHold(event.pointer),
-        onPointerCancel: (event) => _releaseHold(event.pointer),
-        onPointerPanZoomEnd: (event) => _releaseHold(event.pointer),
-        onDragDown: _holdDrag,
-        onHorizontalDragStart: horizontal ? _startDrag : null,
-        onHorizontalDragUpdate: horizontal ? _updateDrag : null,
-        onHorizontalDragEnd: horizontal ? _endDrag : null,
-        onHorizontalDragCancel: horizontal ? _cancelDrag : null,
-        onVerticalDragStart: horizontal ? null : _startDrag,
-        onVerticalDragUpdate: horizontal ? null : _updateDrag,
-        onVerticalDragEnd: horizontal ? null : _endDrag,
-        onVerticalDragCancel: horizontal ? null : _cancelDrag,
-      ),
-      child: NotificationListener<ScrollUpdateNotification>(
-        onNotification: (event) {
-          if (event.metrics case PageMetrics(:final page?) when event.depth == 0) {
-            final index = page.round();
-            if (_lastPage != index) {
-              _lastPage = index;
-              widget.onPageChanged?.call(index);
-            }
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final vertical = widget.scrollDirection == .vertical;
+      final viewport = vertical ? box.maxHeight : box.maxWidth;
+      if (viewport <= 0) return const SizedBox.shrink();
+      final extent = _extent = viewport * _driver.viewportFraction;
+      final direction = getAxisDirectionFromAxisReverseAndDirectionality(
+        context,
+        widget.scrollDirection,
+        widget.reverse,
+      );
+      return ScrollHost(
+        driver: _driver,
+        direction: direction,
+        physics: widget.physics,
+        behavior: widget.scrollBehavior,
+        dragStart: widget.dragStartBehavior,
+        restorationId: widget.restorationId,
+        hitTest: widget.hitTestBehavior,
+        page: (initial: _driver.initialPage, extent: extent),
+        semanticChildCount: _count,
+        builder: (context, position, _, devices, key) {
+          if (_position != position) {
+            _position?.removeListener(_report);
+            _position = position..addListener(_report);
+            _lastPage = (position.pixels / extent).round();
           }
-          return false;
-        },
-        child: Scrollable(
-          controller: _controller,
-          axisDirection: direction,
-          dragStartBehavior: widget.dragStartBehavior,
-          restorationId: widget.restorationId,
-          hitTestBehavior: widget.hitTestBehavior,
-          // 保留辅助功能的翻页动作，物理输入只经 Event。
-          scrollBehavior: behavior.copyWith(dragDevices: const <PointerDeviceKind>{}),
-          physics: _PagePhysics(
-            widget.allowImplicitScrolling,
-            parent: widget.pageSnapping ? const PageScrollPhysics().applyTo(physics) : physics,
-          ),
-          viewportBuilder: (context, offset) => ElViewport(
+          position
+            ..snap = widget.pageSnapping ? _snap : null
+            ..allowImplicitScrolling = widget.allowImplicitScrolling;
+          final pad = widget.padEnds ? (viewport - extent) / 2 : 0.0;
+          final items = VirtualList.builder(
+            itemCount: _count,
+            itemExtent: extent,
+            findChildIndexCallback: widget.findChildIndexCallback,
+            itemBuilder: widget.itemBuilder ?? (_, i) => widget.children[i],
+          );
+          return VirtualViewport(
+            key: key,
             axisDirection: direction,
-            dragDevices: behavior.dragDevices,
-            offset: offset,
+            dragDevices: devices,
+            offset: position,
             clipBehavior: widget.clipBehavior,
             hitTestBehavior: widget.hitTestBehavior,
             scrollCacheExtent: widget.scrollCacheExtent,
-            slivers: [
-              SliverFillViewport(
-                viewportFraction: _controller.viewportFraction,
-                delegate: widget.childrenDelegate,
-                padEnds: widget.padEnds,
-                allowImplicitScrolling: widget.allowImplicitScrolling,
-              ),
+            segments: [
+              pad <= 0
+                  ? items
+                  : VirtualPadding(
+                      padding: vertical ? .symmetric(vertical: pad) : .symmetric(horizontal: pad),
+                      child: items,
+                    ),
             ],
-          ),
-        ),
-      ),
-    );
+          );
+        },
+      );
+    },
+  );
+
+  @override
+  void dispose() {
+    _position?.removeListener(_report);
+    _own.dispose();
+    super.dispose();
   }
-}
-
-class _PagePhysics extends ScrollPhysics {
-  const _PagePhysics(this.allowImplicitScrolling, {super.parent});
-
-  @override
-  final bool allowImplicitScrolling;
-
-  @override
-  _PagePhysics applyTo(ScrollPhysics? ancestor) => _PagePhysics(allowImplicitScrolling, parent: buildParent(ancestor));
-}
-
-// 与调用方共享官方分页位置，只代理位置创建时的上下文。
-class _PageController extends PageController {
-  _PageController(this._host);
-
-  /// 分页视图的上下文，卸载后为 null；协作链从这里向上查找。
-  final BuildContext? Function() _host;
-  PageController? _user;
-  final _contexts = Expando<_PointerContext>();
-
-  @override
-  int get initialPage => _user?.initialPage ?? super.initialPage;
-  @override
-  bool get keepPage => _user?.keepPage ?? super.keepPage;
-  @override
-  double get viewportFraction => _user?.viewportFraction ?? super.viewportFraction;
-
-  void bind(PageController? next) {
-    if (identical(_user, next)) return;
-    final previous = _user;
-    _user = next;
-    for (final position in positions.toList()) {
-      previous?.detach(position);
-      // 重新应用官方 viewportFraction，移除外部控制器时也恢复默认整页宽度。
-      super.detach(position);
-      super.attach(position);
-      next?.attach(position);
-    }
-  }
-
-  @override
-  ScrollPosition createScrollPosition(ScrollPhysics physics, ScrollContext context, ScrollPosition? oldPosition) {
-    // 重挂会以旧位置重建，官方 absorb 要求前后上下文是同一实例。
-    final input = _contexts[context] ??= _PointerContext(context);
-    return _user?.createScrollPosition(physics, input, oldPosition) ??
-        super.createScrollPosition(physics, input, oldPosition);
-  }
-
-  @override
-  void attach(ScrollPosition position) {
-    super.attach(position);
-    _user?.attach(position);
-    // 自己起手和内层接力过来的拖动都从这里开始，位移先过上方的协作方再交给官方分页位置。
-    registerDragOpener(position, (start, onCancelled) {
-      final host = _host();
-      return host == null ? position.drag(start, onCancelled) : ChainedDrag.open(position, host, start, onCancelled);
-    });
-  }
-
-  @override
-  void detach(ScrollPosition position) {
-    registerDragOpener(position, null);
-    _user?.detach(position);
-    super.detach(position);
-  }
-}
-
-// 官方活动仍管理拖动与惯性，仅阻止它们把页面内容从命中测试中移除。
-class _PointerContext implements ScrollContext {
-  _PointerContext(this.delegate);
-  final ScrollContext delegate;
-
-  @override
-  void setIgnorePointer(bool value) => delegate.setIgnorePointer(false);
-  @override
-  BuildContext? get notificationContext => delegate.notificationContext;
-  @override
-  BuildContext get storageContext => delegate.storageContext;
-  @override
-  TickerProvider get vsync => delegate.vsync;
-  @override
-  AxisDirection get axisDirection => delegate.axisDirection;
-  @override
-  double get devicePixelRatio => delegate.devicePixelRatio;
-  @override
-  void setCanDrag(bool value) => delegate.setCanDrag(value);
-
-  @override
-  void setSemanticsActions(Set<SemanticsAction> actions) => delegate.setSemanticsActions(actions);
-  @override
-  void saveOffset(double offset) => delegate.saveOffset(offset);
 }

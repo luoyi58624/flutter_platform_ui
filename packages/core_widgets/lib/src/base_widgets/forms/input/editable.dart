@@ -42,7 +42,7 @@ abstract class _InputBase<D> extends Editable implements ModelValue<D> {
   final ValueChanged<D>? onChanged;
 
   /// 指定滚动控制器：单行时控制横向，多行时控制纵向。
-  final ScrollController? scrollController;
+  final ScrollDriver? scrollController;
 }
 
 /// 连接编辑草稿与模型值，输入法确认组字后才提交文本。
@@ -62,11 +62,11 @@ abstract class _InputBaseState<W extends _InputBase<D>, D> extends EditableState
 
   @protected
   @override
-  ScrollController? get verticalScrollController => widget.singleLine ? null : widget.scrollController;
+  ScrollDriver? get verticalScrollController => widget.singleLine ? null : widget.scrollController;
 
   @protected
   @override
-  ScrollController? get horizontalScrollController => widget.singleLine ? widget.scrollController : null;
+  ScrollDriver? get horizontalScrollController => widget.singleLine ? widget.scrollController : null;
 
   /// 模型值转为编辑文本。
   String _toContent(D value);

@@ -1,8 +1,6 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Fixture {
@@ -10,16 +8,15 @@ class _Fixture {
 
   final Axis axis;
   final bool reverse;
-  final outer = ScrollController();
-  final inner = ScrollController();
+  final outer = ScrollDriver();
+  final inner = ScrollDriver();
 
-  Widget _extent(double value) =>
-      axis == .vertical ? Div(style: Style(height: value)) : Div(style: Style(width: value));
+  Widget _extent(double value) => axis == .vertical ? Div(style: .new(height: value)) : Div(style: .new(width: value));
 
   Future<void> mount(WidgetTester tester, {ScrollBehavior? innerBehavior}) async {
     addTearDown(() async {
       await tester.pumpAndSettle();
-      await tester.pumpWidget(Div(style: Style(width: 0, height: 0)));
+      await tester.pumpWidget(Div(style: .new(width: 0, height: 0)));
       outer.dispose();
       inner.dispose();
     });
@@ -29,32 +26,32 @@ class _Fixture {
         child: ScrollConfiguration(
           behavior: ScrollBehavior().copyWith(scrollbars: false, overscroll: false),
           child: Div(
-            style: Style(alignment: Alignment.center),
+            style: .new(alignment: .center),
             child: Div(
-              style: Style(width: 320, height: 400),
-              child: Scroll.sliver(
+              style: .new(width: 320, height: 400),
+              child: Scroll.virtual(
                 key: ValueKey('outer'),
                 controller: outer,
                 scrollDirection: axis,
                 reverse: reverse,
-                physics: ClampingScrollPhysics(),
-                slivers: [
-                  SliverToBoxAdapter(child: _extent(60)),
-                  SliverToBoxAdapter(
+                physics: .clamp,
+                segments: [
+                  SizedBox(child: _extent(60)),
+                  SizedBox(
                     child: Div(
-                      style: Style(width: axis == .horizontal ? 200 : null, height: axis == .vertical ? 200 : null),
-                      child: Scroll.sliver(
+                      style: .new(width: axis == .horizontal ? 200 : null, height: axis == .vertical ? 200 : null),
+                      child: Scroll.virtual(
                         key: ValueKey('inner'),
                         controller: inner,
                         scrollBehavior: innerBehavior,
                         scrollDirection: axis,
                         reverse: reverse,
-                        physics: ClampingScrollPhysics(),
-                        slivers: [SliverToBoxAdapter(child: _extent(1000))],
+                        physics: .clamp,
+                        segments: [SizedBox(child: _extent(1000))],
                       ),
                     ),
                   ),
-                  SliverToBoxAdapter(child: _extent(1000)),
+                  SizedBox(child: _extent(1000)),
                 ],
               ),
             ),
@@ -69,8 +66,8 @@ class _Fixture {
 
   Offset outerPoint(WidgetTester tester) {
     final rect = tester.getRect(find.byKey(ValueKey('outer')));
-    if (axis == .vertical) return Offset(rect.center.dx, reverse ? rect.bottom - 10 : rect.top + 10);
-    return Offset(reverse ? rect.right - 10 : rect.left + 10, rect.center.dy);
+    if (axis == .vertical) return .new(rect.center.dx, reverse ? rect.bottom - 10 : rect.top + 10);
+    return .new(reverse ? rect.right - 10 : rect.left + 10, rect.center.dy);
   }
 
   Future<void> wheel(WidgetTester tester, Offset point, {int firstFrameMs = 0, int settleMs = 240}) async {
@@ -79,12 +76,12 @@ class _Fixture {
       PointerScrollEvent(
         position: point,
         kind: .mouse,
-        scrollDelta: axis == .vertical ? Offset(0, delta) : Offset(delta, 0),
-        timeStamp: Duration(microseconds: tester.binding.clock.now().microsecondsSinceEpoch),
+        scrollDelta: axis == .vertical ? .new(0, delta) : .new(delta, 0),
+        timeStamp: .new(microseconds: tester.binding.clock.now().microsecondsSinceEpoch),
       ),
     );
-    await tester.pump(Duration(milliseconds: firstFrameMs));
-    if (settleMs > 0) await tester.pump(Duration(milliseconds: settleMs));
+    await tester.pump(.new(milliseconds: firstFrameMs));
+    if (settleMs > 0) await tester.pump(.new(milliseconds: settleMs));
   }
 }
 
@@ -94,7 +91,7 @@ void main() {
       for (final platform in [TargetPlatform.android, TargetPlatform.windows]) {
         final label = '${axis.name} reverse=$reverse ${platform.name}';
         final variant = TargetPlatformVariant.only(platform);
-        _Fixture fixture() => _Fixture(axis: axis, reverse: reverse);
+        _Fixture fixture() => .new(axis: axis, reverse: reverse);
 
         testWidgets('$label 内层到边界仍接住连续滚轮，停满 500ms 才交给外层', (tester) async {
           final page = fixture();
@@ -108,12 +105,12 @@ void main() {
           expect(page.inner.offset, closeTo(end, .01));
           expect(page.outer.offset, 0, reason: '同一格滚轮的剩余量不能溢出到外层');
           for (var i = 0; i < 3; i++) {
-            await tester.pump(Duration(milliseconds: 259));
+            await tester.pump(.new(milliseconds: 259));
             await page.wheel(tester, point);
             expect(page.outer.offset, 0, reason: '499ms 时边界空消费仍续期');
           }
 
-          await tester.pump(Duration(milliseconds: 260));
+          await tester.pump(.new(milliseconds: 260));
           await page.wheel(tester, point);
           expect(page.inner.offset, closeTo(end, .01));
           expect(page.outer.offset, closeTo(80, .01));
@@ -139,12 +136,12 @@ void main() {
           final page = fixture();
           await page.mount(tester);
           await page.wheel(tester, page.outerPoint(tester));
-          await tester.pump(Duration(milliseconds: 259));
+          await tester.pump(.new(milliseconds: 259));
           await page.wheel(tester, page.innerPoint(tester));
           expect(page.outer.offset, closeTo(160, .01));
           expect(page.inner.offset, 0);
 
-          await tester.pump(Duration(milliseconds: 260));
+          await tester.pump(.new(milliseconds: 260));
           await page.wheel(tester, page.innerPoint(tester));
           expect(page.outer.offset, closeTo(160, .01));
           expect(page.inner.offset, closeTo(80, .01));
@@ -166,7 +163,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(page.outer.offset, closeTo(outerOffset, .01));
     expect(page.inner.offset, closeTo(80, .01));
-  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+  }, variant: TargetPlatformVariant.only(.windows));
 
   testWidgets('内层起始已贴边且没有接收者锁时，首格直接由外层接收', (tester) async {
     final page = _Fixture();
@@ -179,13 +176,10 @@ void main() {
 
   testWidgets('内层列表自定义滚轮换轴键，外层仍沿用环境配置', (tester) async {
     final page = _Fixture();
-    await page.mount(
-      tester,
-      innerBehavior: const ScrollBehavior().copyWith(pointerAxisModifiers: {LogicalKeyboardKey.controlLeft}),
-    );
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await page.mount(tester, innerBehavior: const ScrollBehavior().copyWith(pointerAxisModifiers: {.controlLeft}));
+    await tester.sendKeyDownEvent(.controlLeft);
     await page.wheel(tester, page.innerPoint(tester));
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyUpEvent(.controlLeft);
     expect(page.inner.offset, 0);
     expect(page.outer.offset, closeTo(80, .01));
   });
@@ -193,10 +187,10 @@ void main() {
   testWidgets('Shift 加纵向滚轮保留官方横向滚动规则', (tester) async {
     final page = _Fixture(axis: .horizontal);
     await page.mount(tester);
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
-    await tester.sendEventToBinding(PointerScrollEvent(position: page.innerPoint(tester), scrollDelta: Offset(0, 80)));
+    await tester.sendKeyDownEvent(.shiftLeft);
+    await tester.sendEventToBinding(PointerScrollEvent(position: page.innerPoint(tester), scrollDelta: .new(0, 80)));
     await tester.pump();
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyUpEvent(.shiftLeft);
     await tester.pumpAndSettle();
     expect(page.inner.offset, 80);
     expect(page.outer.offset, 0);

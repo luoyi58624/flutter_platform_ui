@@ -638,7 +638,7 @@ void main() {
     testWidgets('内层设置的自动滚动感应带与外层不同：并入后按外层配置（外层 $outerBelt，内层 $innerBelt）', (tester) async {
       final outer = SelectionController();
       final inner = SelectionController();
-      final scroll = ScrollController();
+      final scroll = ScrollDriver();
       addTearDown(outer.dispose);
       addTearDown(inner.dispose);
       addTearDown(scroll.dispose);
@@ -696,7 +696,7 @@ void main() {
   testWidgets('内层含 builder 列表：Ctrl+A 按内层视口收集新可见条目', (tester) async {
     final outer = SelectionController();
     final inner = SelectionController();
-    final scroll = ScrollController();
+    final scroll = ScrollDriver();
     addTearDown(outer.dispose);
     addTearDown(inner.dispose);
     addTearDown(scroll.dispose);
@@ -714,10 +714,10 @@ void main() {
                 style: Style(width: 300, height: 100),
                 child: DocsSelection(
                   controller: inner,
-                  child: Scroll.sliver(
+                  child: Scroll.virtual(
                     controller: scroll,
-                    slivers: [
-                      SliverList.builder(
+                    segments: [
+                      VirtualList.builder(
                         itemCount: 50,
                         itemBuilder: (_, i) => Div(key: ValueKey('item-$i'), style: style, child: 'item-$i'),
                       ),
@@ -787,9 +787,9 @@ void main() {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: Scroll.sliver(
-                    slivers: [
-                      SliverList(
+                  child: Scroll.virtual(
+                    segments: [
+                      VirtualList(
                         stretch: true,
                         children: [
                           const Div(key: intro, style: body, child: 'intro text'),

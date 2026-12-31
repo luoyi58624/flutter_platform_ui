@@ -20,7 +20,7 @@ final class _FormReveal with WidgetsBindingObserver {
       route = navigator == null ? null : ModalRoute.of(navigator.context);
     }
     var child = field.context.findRenderObject();
-    if (child == null || !child.attached) return false;
+    if (child == null || !child.attached || !PageView.isCurrent(child)) return false;
     for (var parent = child.parent; parent != null; parent = parent.parent) {
       if (parent is RenderOffstage && parent.offstage) return false;
       if (parent is RenderIndexedStack) {
@@ -125,12 +125,16 @@ final class _FormReveal with WidgetsBindingObserver {
       final target = field.context;
       final anchor = item?.mounted == true ? item!.context : null;
       final box = anchor?.findRenderObject();
-      if (box is! RenderBox || !box.hasSize || !_fits(target, box.size.height)) {
+      final viewport = ScrollScope.maybeOf(target, axis: .vertical);
+      if (viewport == null) {
+        // 横向分页不是表单的纵向视口，不能只对齐页面而遗漏字段本身。
+        target.findRenderObject()?.showOnScreen();
+      } else if (box is! RenderBox || !box.hasSize || !_fits(viewport, box.size.height)) {
         // 整项放不下时首先保住控件，余量留给下方的错误而不是上方的标签。
-        Scrollable.ensureVisible(target);
+        ScrollScope.reveal(target);
       } else if (first) {
         // 输入框可能马上弹出键盘，先留出下方空间。
-        Scrollable.ensureVisible(anchor!, alignment: field is FormEditor ? 0 : .5);
+        ScrollScope.reveal(anchor!, alignment: field is FormEditor ? 0 : .5);
       } else {
         box.showOnScreen();
       }
@@ -139,13 +143,10 @@ final class _FormReveal with WidgetsBindingObserver {
   }
 
   /// 外层页面可能因软键盘收缩，而内部表单的定高滚动区尺寸不变。
-  bool _fits(BuildContext context, double height) {
-    var view = Scrollable.maybeOf(context, axis: Axis.vertical);
-    if (view == null) return false;
+  bool _fits(ScrollHostPosition? view, double height) {
     while (view != null) {
-      final position = view.position;
-      if (!position.hasViewportDimension || height > position.viewportDimension) return false;
-      view = Scrollable.maybeOf(view.context, axis: Axis.vertical);
+      if (!view.hasDimensions || height > view.viewportDimension) return false;
+      view = ScrollScope.maybeOf(view.context, axis: .vertical);
     }
     return true;
   }

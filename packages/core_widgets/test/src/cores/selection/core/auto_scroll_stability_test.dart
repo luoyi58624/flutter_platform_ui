@@ -18,7 +18,7 @@ class _FastScrollFixture extends StatefulWidget {
 class _FastScrollFixtureState extends State<_FastScrollFixture>
     with TickerProviderStateMixin
     implements SelectionAutoScrollHost {
-  final scroll = ScrollController();
+  final scroll = ScrollDriver();
   final viewportKey = GlobalKey();
   late final driver = SelectionAutoScrollController(this);
   bool active = true;

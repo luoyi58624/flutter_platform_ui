@@ -1,3 +1,4 @@
+import 'package:core_widgets/cores.dart' show ScrollDriver;
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/gestures.dart';
@@ -242,7 +243,7 @@ void main() {
 
   testWidgets('Scroll 内纯样式节点延迟变色，实际滚动会取消反馈', (tester) async {
     final key = UniqueKey();
-    final controller = ScrollController();
+    final controller = ScrollDriver();
     addTearDown(controller.dispose);
     await pumpEventDiv(
       tester,

@@ -69,7 +69,7 @@ abstract class _MenuInteraction {
   );
 
   /// 两端使用同一列和滚动布局。触屏可把面板上、下留白并入首尾命中区。
-  Widget list(_MenuRows rows, {ScrollController? controller, double top = 0, double bottom = 0}) {
+  Widget list(_MenuRows rows, {ScrollDriver? controller, double top = 0, double bottom = 0}) {
     final items = widget.items;
     Widget buildRow(BuildContext context, int index) {
       final item = items[index];
@@ -101,19 +101,14 @@ abstract class _MenuInteraction {
 
     // 等面板 Div 提供配色和局部变量后再解析行，不能读取面板外的页面样式。
     return Builder(
-      builder: (context) => Scroll.sliver(
+      builder: (context) => Scroll.single(
         controller: controller,
-        shrinkWrap: true,
         primary: false,
-        slivers: [
-          SliverToBoxAdapter(
-            child: Column(
-              mainAxisSize: .min,
-              crossAxisAlignment: .stretch,
-              children: [for (var i = 0; i < items.length; i++) buildRow(context, i)],
-            ),
-          ),
-        ],
+        child: Column(
+          mainAxisSize: .min,
+          crossAxisAlignment: .stretch,
+          children: [for (var i = 0; i < items.length; i++) buildRow(context, i)],
+        ),
       ),
     );
   }
@@ -140,6 +135,7 @@ abstract class _MenuInteraction {
   }) {
     final item = widget.items[index];
     final branch = item.children.isNotEmpty;
+    final check = item.showsCheck(widget.style);
     final expanded = open?.index == index;
     void activate({FocusReason? enter = FocusReason.programmatic}) {
       if (item.disabled || !menu.mounted || Popup.maybeOf(context)?.isOpen == false) return;
@@ -164,10 +160,11 @@ abstract class _MenuInteraction {
         semantics: Semantics(
           container: true,
           mergeDescendants: true,
-          role: SemanticsRole.menuItem,
+          role: check ? .menuItemCheckbox : .menuItem,
           enabled: !item.disabled,
           expanded: branch ? expanded : null,
-          selected: item.selected ? true : null,
+          checked: check ? item.selected : null,
+          selected: !check && item.selected ? true : null,
           onTap: item.disabled ? null : activate,
         ),
         event: item.disabled ? null : rowEvent(index, branch, activate),

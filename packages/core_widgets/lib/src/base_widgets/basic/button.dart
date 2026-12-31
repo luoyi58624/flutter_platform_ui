@@ -19,8 +19,9 @@ class Button extends Div {
     super.autofocus,
     super.focusNode,
     this.semanticLabel,
+    this.expanded,
     super.child,
-  });
+  }) : super(selected: expanded ?? false);
 
   final EventHandler<TapEventDetails>? _onTap;
 
@@ -29,6 +30,9 @@ class Button extends Div {
 
   /// 供读屏软件识别的操作名称，适用于没有文字的按钮。
   final String? semanticLabel;
+
+  /// 控制折叠内容时的展开状态；普通按钮留空，不声明展开语义。
+  final bool? expanded;
 
   static const _inlineLayout = Style(alignment: .center, widthFactor: 1, heightFactor: 1);
   static const _blockLayout = Style(width: '100%', alignment: .center, heightFactor: 1);
@@ -64,10 +68,10 @@ class Button extends Div {
   @override
   Semantics get semantics {
     final tap = super.event?.onTap ?? _onTap;
-    if (semanticLabel == null && (disabled || tap == null)) {
+    if (semanticLabel == null && expanded == null && (disabled || tap == null)) {
       return disabled ? _disabledSemantics : _enabledSemantics;
     }
-    return _cache.semantics ??= wrapSemantics(disabled: disabled, label: semanticLabel, onTap: tap);
+    return _cache.semantics ??= wrapSemantics(disabled: disabled, label: semanticLabel, expanded: expanded, onTap: tap);
   }
 
   /// 优先使用 [event] 中的点击回调。默认 Enter 首按、空格松开时激活，
@@ -80,17 +84,22 @@ class Button extends Div {
   }
 
   /// 将同一个点击回调提供给读屏操作；禁用或未声明点击时不提供语义点击。
-  static Semantics wrapSemantics({bool disabled = false, String? label, EventHandler<TapEventDetails>? onTap}) =>
-      Semantics(
-        container: true,
-        mergeDescendants: true,
-        button: true,
-        label: label,
-        enabled: !disabled,
-        onTap: disabled || onTap == null
-            ? null
-            : () => onTap(TapEventDetails(globalPosition: Offset.zero, localPosition: Offset.zero, tapCount: 1)),
-      );
+  static Semantics wrapSemantics({
+    bool disabled = false,
+    String? label,
+    bool? expanded,
+    EventHandler<TapEventDetails>? onTap,
+  }) => Semantics(
+    container: true,
+    mergeDescendants: true,
+    button: true,
+    expanded: expanded,
+    label: label,
+    enabled: !disabled,
+    onTap: disabled || onTap == null
+        ? null
+        : () => onTap(TapEventDetails(globalPosition: Offset.zero, localPosition: Offset.zero, tapCount: 1)),
+  );
 }
 
 /// 只缓存不可变声明的派生值，不保存挂载状态或构建上下文。

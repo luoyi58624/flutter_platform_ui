@@ -32,13 +32,13 @@ RenderSelectionView _selectionRender(WidgetTester tester) {
 }
 
 /// 选区套滚动宿主：240 高视口 + 30 行文本（可滚动余量充足）。
-({SelectionController selection, ScrollController scroll, Key firstRow}) _buildHost() {
-  return (selection: SelectionController(), scroll: ScrollController(), firstRow: const Key('suppress-row-0'));
+({SelectionController selection, ScrollDriver scroll, Key firstRow}) _buildHost() {
+  return (selection: SelectionController(), scroll: ScrollDriver(), firstRow: const Key('suppress-row-0'));
 }
 
 Future<void> _pumpHost(
   WidgetTester tester,
-  ({SelectionController selection, ScrollController scroll, Key firstRow}) host,
+  ({SelectionController selection, ScrollDriver scroll, Key firstRow}) host,
 ) async {
   final rows = List<Widget>.generate(30, (index) {
     return Div(
@@ -55,7 +55,7 @@ Future<void> _pumpHost(
         style: Style(width: 240, height: 240),
         child: DocsSelection(
           controller: host.selection,
-          child: Scroll(controller: host.scroll, physics: ClampingScrollPhysics(), children: rows),
+          child: Scroll(controller: host.scroll, physics: .clamp, children: rows),
         ),
       ),
     ),

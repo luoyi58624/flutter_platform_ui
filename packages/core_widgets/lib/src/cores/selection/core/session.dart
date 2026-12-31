@@ -447,9 +447,9 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
       final position = target.position;
       if (position != null &&
           position.axis == Axis.horizontal &&
-          position.hasContentDimensions &&
+          position.hasDimensions &&
           position.maxScrollExtent > position.minScrollExtent &&
-          position.physics.shouldAcceptUserOffset(position)) {
+          position.acceptsInput) {
         return;
       }
     }

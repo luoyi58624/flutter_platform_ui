@@ -65,10 +65,24 @@ class _LazyElement extends RenderObjectElement {
 
   /// 把挂载集对齐到 [wanted]。同一业务 Key 在新挂载集里移位时复用原元素，
   /// 排序、固定行和列重排不会把仍可见的编辑器当成另一个下标重新挂载。
-  void sync(Iterable<int> wanted) {
+  void sync(Set<int> wanted) {
     owner!.buildScope(this, () {
-      final keep = wanted.toSet();
       final host = widget as _LazyHost;
+      // 单纯滚动不需要按 Key 重排或逐项调用 updateChild，只处理进出窗口的单元格。
+      if (!_stale || _children.isEmpty) {
+        _stale = false;
+        _children.removeWhere((i, child) {
+          if (wanted.contains(i)) return false;
+          updateChild(child, null, i);
+          return true;
+        });
+        for (final i in wanted) {
+          if (_children.containsKey(i)) continue;
+          final child = host.buildSlot(this, i);
+          if (child != null) _children[i] = updateChild(null, child, i)!;
+        }
+        return;
+      }
       final previous = Map<int, Element>.of(_children);
       final keyed = <Key, Element>{
         for (final child in previous.values)
@@ -76,8 +90,8 @@ class _LazyElement extends RenderObjectElement {
       };
       final claimed = <Element>{};
       final pending = <int, (Element?, Widget)>{};
-      for (final index in keep) {
-        final child = !_stale && previous[index] != null ? previous[index]!.widget : host.buildSlot(this, index);
+      for (final index in wanted) {
+        final child = host.buildSlot(this, index);
         if (child == null) continue;
         final candidate = child.key == null ? previous[index] : keyed[child.key];
         final current = candidate != null && Widget.canUpdate(candidate.widget, child) && claimed.add(candidate)
@@ -133,7 +147,7 @@ abstract class _RenderLazyBox extends RenderBox {
   final SplayTreeMap<int, RenderBox> _slots = SplayTreeMap<int, RenderBox>();
 
   /// 在布局回调里对齐挂载集；[before] 在同一个回调里先执行，可以标脏后代。
-  void syncSlots(Iterable<int> wanted, [VoidCallback? before]) {
+  void syncSlots(Set<int> wanted, [VoidCallback? before]) {
     invokeLayoutCallback<BoxConstraints>((_) {
       before?.call();
       _host?.sync(wanted);
@@ -236,6 +250,17 @@ class _TableColumnSpec {
 class _TableGrid {
   List<_TableColumnSpec> _columns = const [];
   Float64List _prefixes = Float64List(1);
+  bool _widthsDirty = true;
+  double _lastPan = .nan;
+  (int, int) _middle = (0, 0);
+  Set<int>? _visibleColumns;
+
+  /// 普通数据行共享同一组可见列。列边界没跨过时，不为每行重复建集合。
+  Set<int> visibleColumns((int, int) middle) => _visibleColumns ??= {
+    for (var i = 0; i < leftCount; i++) i,
+    for (var i = middle.$1; i < middle.$2; i++) i,
+    for (var i = middleEnd; i < columnCount; i++) i,
+  };
 
   /// 左固定列数。
   int leftCount = 0;
@@ -250,7 +275,7 @@ class _TableGrid {
   int generation = 0;
 
   /// 横向滚动偏移。
-  ViewportOffset? horizontal;
+  ScrollHostPosition? horizontal;
 
   /// 当前挂载的视口。
   _RenderTableViewport? viewport;
@@ -286,7 +311,7 @@ class _TableGrid {
 
   double get maxPan => math.max(0, totalWidth - viewportWidth);
 
-  double get pan => horizontal?.hasPixels ?? false ? horizontal!.pixels : 0;
+  double get pan => horizontal?.pixels ?? 0;
 
   bool get banded => leftCount > 0 || rightCount > 0;
 
@@ -321,6 +346,9 @@ class _TableGrid {
     clearReorder();
     // 前缀和先按新列数占位，新一轮布局解析之前读取列几何不会越界。
     _prefixes = Float64List(columns.length + 1);
+    _widthsDirty = true;
+    _visibleColumns = null;
+    _lastPan = .nan;
     generation++;
     viewport?.markNeedsLayout();
   }
@@ -341,6 +369,10 @@ class _TableGrid {
   /// 总宽不小于视口时每列取定宽或最小宽度，由横向滚动承接溢出；
   /// 小于视口时未定宽的列按权重分配剩余宽度，分到的宽度低于最小宽度的列钉在最小宽度上。
   void resolve(double width) {
+    // 纵向滑动不改变列宽。不要在每次换行时扫描全部列、重建前缀和。
+    if (!_widthsDirty && width == viewportWidth) return;
+    _widthsDirty = false;
+    _lastPan = .nan;
     final count = _columns.length;
     final widths = Float64List(count);
     if (!width.isFinite || naturalWidth >= width) {
@@ -406,6 +438,7 @@ class _TableGrid {
   void resize(int column, double width) {
     if (liveWidths[column] == width) return;
     liveWidths[column] = width;
+    _widthsDirty = true;
     viewport?.markNeedsLayout();
   }
 
@@ -413,13 +446,18 @@ class _TableGrid {
   void endResize() {
     if (liveWidths.isEmpty) return;
     liveWidths.clear();
+    _widthsDirty = true;
     viewport?.markNeedsLayout();
   }
 
   /// 当前横向偏移下与中间可见区域相交的中间列范围，半开区间。
   (int, int) get visibleMiddle {
-    final x0 = pan + leftWidth;
-    final x1 = pan + rightBandX;
+    // 表头、固定行与所有数据行共用这一次二分结果。
+    final x = pan;
+    if (_lastPan == x) return _middle;
+    _lastPan = x;
+    final x0 = x + leftWidth;
+    final x1 = x + rightBandX;
     var low = leftCount;
     var high = middleEnd;
     while (low < high) {
@@ -440,7 +478,9 @@ class _TableGrid {
         low = middle + 1;
       }
     }
-    return (start, math.max(start, low));
+    final next = (start, low);
+    if (_middle != next) _visibleColumns = null;
+    return _middle = next;
   }
 
   /// 横向偏移变化：可见列变了的行线重新布局，其余只重绘。
@@ -745,10 +785,19 @@ class _RenderTableLine extends _RenderLazyBox {
     final middle = grid.visibleMiddle;
     final measured = _height == null;
     final cells = math.min(_count, _spans?.length ?? grid.columnCount);
-    syncSlots([
-      for (var cell = 0; cell < cells; cell++)
-        if (measured || _visible(cell, middle)) cell,
-    ]);
+    if (measured) {
+      // 自适应行高必须看到每个单元格。
+      syncSlots({for (var i = 0; i < cells; i++) i});
+    } else if (_spans == null && cells == grid.columnCount) {
+      syncSlots(grid.visibleColumns(middle));
+    } else {
+      // 固定列和当前可见列组成至多三个连续区间；不遍历中间被裁掉的列。
+      syncSlots({
+        for (var cell = 0, end = _until(grid.leftCount, cells); cell < end; cell++) cell,
+        for (var cell = _from(middle.$1, cells), end = _until(middle.$2, cells); cell < end; cell++) cell,
+        for (var cell = _from(grid.middleEnd, cells); cell < cells; cell++) cell,
+      });
+    }
     _laidGeneration = grid.generation;
     _laidMiddle = middle;
     var height = _height ?? _minHeight;
@@ -770,9 +819,22 @@ class _RenderTableLine extends _RenderLazyBox {
     size = constraints.constrain(Size(grid.viewportWidth, height));
   }
 
-  bool _visible(int cell, (int, int) middle) {
-    final (start, end) = _span(cell);
-    return !_inMiddle(start, end) || (start < middle.$2 && end > middle.$1);
+  // 普通单元格与列一一对应；只有多级表头需要在有序、互不相交的跨列范围里找边界。
+  int _from(int column, int count) => _bound(column, count, true);
+  int _until(int column, int count) => _bound(column, count, false);
+  int _bound(int column, int count, bool first) {
+    final spans = _spans;
+    if (spans == null) return math.min(column, count);
+    var low = 0, high = count;
+    while (low < high) {
+      final mid = (low + high) >> 1;
+      if (first ? spans[mid].$2 <= column : spans[mid].$1 < column) {
+        low = mid + 1;
+      } else {
+        high = mid;
+      }
+    }
+    return low;
   }
 
   @override
@@ -893,119 +955,53 @@ class _RenderTableLine extends _RenderLazyBox {
 ///
 /// 高度不同的行有两个来源：调用方给定的行高，以及布局后实测出的行高（自动行高、展开详情）。
 class _RowExtents {
-  int _count = 0;
   double _base = 1;
-  Map<int, double> _given = const <int, double>{};
-  final Map<int, double> _measured = <int, double>{};
+  Map<int, double> _given = const {};
+  final _measured = <int, double>{};
+  ExtentIndex? _cache;
 
-  // 高度不同的行按下标升序排列；_shift[n] 是前 n 个这样的行相对默认行高多出的总高度。
-  List<int>? _indices;
-  late Float64List _shift;
-
-  int get count => _count;
-
+  /// 实测变化只更新一条树状数组路径，不再排序、重算所有变高行的前缀和。
   void configure({required int count, required double base, required Map<int, double> given}) {
-    if (_count == count && _base == base && identical(_given, given)) return;
-    _count = count;
-    _base = base;
+    if (_cache?.length == count && _base == base && mapEquals(_given, given)) return;
     _given = given;
-    _indices = null;
+    _base = base;
+    final index = _cache = ExtentIndex(count, estimate: base);
+    for (final source in [given, _measured]) {
+      source.forEach((i, extent) {
+        if (i < count) index.measure(i, extent);
+      });
+    }
   }
 
-  /// 丢弃全部实测行高；行的下标与数据的对应关系变化后调用。
   void forget() {
     if (_measured.isEmpty) return;
     _measured.clear();
-    _indices = null;
+    _cache = null;
   }
 
-  double extentOf(int index) => _measured[index] ?? _given[index] ?? _base;
+  double extentOf(int i) => _cache!.extentAt(i);
+  double offsetOf(int i) => _cache!.prefix(i);
+  double get total => _cache!.total;
 
-  /// 记录实测行高，返回相对原先记录的变化量。
-  double measure(int index, double extent) {
-    final delta = extent - extentOf(index);
-    if (delta.abs() < 0.01) return 0;
-    if ((extent - (_given[index] ?? _base)).abs() < 0.01) {
-      _measured.remove(index);
+  double measure(int i, double height) {
+    final delta = height - extentOf(i);
+    if (delta.abs() < .01) return 0;
+    if ((height - (_given[i] ?? _base)).abs() < .01) {
+      _measured.remove(i);
     } else {
-      _measured[index] = extent;
+      _measured[i] = height;
     }
-    _indices = null;
+    _cache!.measure(i, height);
     return delta;
   }
 
-  List<int> get _sorted {
-    final cached = _indices;
-    if (cached != null) return cached;
-    final indices = <int>{
-      for (final index in _given.keys)
-        if (index < _count) index,
-      for (final index in _measured.keys)
-        if (index < _count) index,
-    }.toList()..sort();
-    final shift = Float64List(indices.length + 1);
-    for (var cursor = 0; cursor < indices.length; cursor++) {
-      shift[cursor + 1] = shift[cursor] + extentOf(indices[cursor]) - _base;
-    }
-    _shift = shift;
-    return _indices = indices;
-  }
-
-  /// 第 [index] 行顶边到首行顶边的距离；传行数即全部行的总高。
-  double offsetOf(int index) {
-    final indices = _sorted;
-    var low = 0;
-    var high = indices.length;
-    while (low < high) {
-      final middle = (low + high) >> 1;
-      if (indices[middle] < index) {
-        low = middle + 1;
-      } else {
-        high = middle;
-      }
-    }
-    return index * _base + _shift[low];
-  }
-
-  double get total => offsetOf(_count);
-
-  /// 覆盖 [offset] 的行。
-  int indexAt(double offset) {
-    if (_count == 0) return 0;
-    final indices = _sorted;
-    double topOf(int cursor) => indices[cursor] * _base + _shift[cursor];
-    var low = 0;
-    var high = indices.length;
-    while (low < high) {
-      final middle = (low + high) >> 1;
-      if (topOf(middle) <= offset) {
-        low = middle + 1;
-      } else {
-        high = middle;
-      }
-    }
-    final int index;
-    if (low == 0) {
-      index = (offset / _base).floor();
-    } else {
-      final before = indices[low - 1];
-      final bottom = topOf(low - 1) + extentOf(before);
-      index = offset < bottom ? before : before + 1 + ((offset - bottom) / _base).floor();
-    }
-    return index.clamp(0, _count - 1);
-  }
-
-  /// 与 [start, end) 相交的行范围，半开区间。
+  /// 半开区间：恰好落在下一行起点的下边缘不额外挂载一行。
   (int, int) range(double start, double end) {
-    if (_count == 0 || end <= start) return (0, 0);
-    final first = indexAt(math.max(start, 0));
-    var last = first;
-    var bottom = offsetOf(first);
-    while (last < _count && bottom < end) {
-      bottom += extentOf(last);
-      last++;
-    }
-    return (first, last);
+    final index = _cache!;
+    if (index.length == 0 || end <= start || end <= 0) return (0, 0);
+    final first = index.indexAt(start);
+    final last = index.indexAt(end);
+    return (first, offsetOf(last) < end ? last + 1 : last);
   }
 }
 
@@ -1033,8 +1029,8 @@ class _TableViewport extends _LazyHost {
   });
 
   final _TableGrid grid;
-  final ViewportOffset vertical;
-  final ViewportOffset horizontal;
+  final ScrollHostPosition vertical;
+  final ScrollHostPosition horizontal;
 
   /// 顶部固定行数。
   final int topCount;
@@ -1100,9 +1096,9 @@ class _RenderTableViewport extends _RenderLazyBox {
   final _TableGrid _grid;
   final _RowExtents _extents = _RowExtents();
 
-  ViewportOffset _vertical;
+  ScrollHostPosition _vertical;
 
-  set vertical(ViewportOffset value) {
+  set vertical(ScrollHostPosition value) {
     if (identical(_vertical, value)) return;
     if (attached) _vertical.removeListener(_scrolled);
     _vertical = value;
@@ -1110,9 +1106,9 @@ class _RenderTableViewport extends _RenderLazyBox {
     markNeedsLayout();
   }
 
-  ViewportOffset _horizontal;
+  ScrollHostPosition _horizontal;
 
-  set horizontal(ViewportOffset value) {
+  set horizontal(ScrollHostPosition value) {
     if (identical(_horizontal, value)) return;
     if (attached) _horizontal.removeListener(_grid.panned);
     _horizontal = value;
@@ -1189,7 +1185,7 @@ class _RenderTableViewport extends _RenderLazyBox {
 
   int get _bottomStart => _topCount + _bodyCount;
 
-  double get _pixels => _bounded && _vertical.hasPixels ? _vertical.pixels : 0;
+  double get _pixels => _bounded ? _vertical.pixels : 0;
 
   Rect get _bodyRect => Rect.fromLTWH(0, _topHeight, size.width, _bodyViewport);
 
@@ -1233,8 +1229,8 @@ class _RenderTableViewport extends _RenderLazyBox {
   /// [nearest] 为 false 时把该行对齐到可见区域顶部；为 true 时只移动最短距离，已经完整可见就不动。
   bool reveal(int index, {required bool nearest}) {
     if (index < 0 || index >= _bodyCount || !hasSize) return false;
-    if (!_bounded || !_vertical.hasPixels) return true;
-    final position = _vertical as ScrollPosition;
+    if (!_bounded) return true;
+    final position = _vertical;
     final target = _targetOffset(index, nearest).clamp(position.minScrollExtent, position.maxScrollExtent);
     if (target != position.pixels) position.jumpTo(target);
     return true;
@@ -1289,19 +1285,12 @@ class _RenderTableViewport extends _RenderLazyBox {
     (bar.parentData! as _SlotData).offset = Offset(0, _topHeight);
   }
 
-  /// 筛选末页或收窄列时，第一次上报可能只把越界的偏移修正到新末端。
-  /// 范围本身不依赖偏移，补交一次即可完成活动更新并发出指标通知，不必重新测量行列。
-  static void _commitRange(ViewportOffset offset, double extent) {
-    if (!offset.applyContentDimensions(0, extent)) offset.applyContentDimensions(0, extent);
-  }
-
   /// 排好所有行线并向两个滚动位置上报范围，返回视口高度。
   double _layoutLines() {
     final grid = _grid;
     final width = _lineWidth;
     grid.resolve(width);
-    _horizontal.applyViewportDimension(width);
-    _commitRange(_horizontal, grid.maxPan);
+    _horizontal.applyDimensions(viewport: width, max: grid.maxPan);
 
     final extents = _extents;
     final bounded = _bounded = constraints.hasBoundedHeight;
@@ -1322,12 +1311,12 @@ class _RenderTableViewport extends _RenderLazyBox {
     var placeholderHeight = 0.0;
     for (var pass = 0; pass < 8; pass++) {
       syncSlots(
-        [
+        {
           ...pinned,
           for (var index = range.$1; index < range.$2; index++) _topCount + index,
           // 排序可把正在组字的行移到几千行外。只临时保住这一行，待实测固定区后再定位。
           if (focused >= 0 && (focused < range.$1 || focused >= range.$2)) _topCount + focused,
-        ],
+        },
         // 列几何或可见列变了的行线，在允许标脏后代的布局回调里统一标脏。
         pass == 0 ? grid.invalidateStaleLines : null,
       );
@@ -1359,9 +1348,8 @@ class _RenderTableViewport extends _RenderLazyBox {
       final content = _topHeight + extents.total + placeholderHeight + _bottomHeight;
       height = bounded ? (_fill ? constraints.maxHeight : constraints.constrainHeight(content)) : content;
       _bodyViewport = math.max(0, height - _topHeight - _bottomHeight);
-      _vertical.applyViewportDimension(_bodyViewport);
       if (!bounded) {
-        _commitRange(_vertical, 0);
+        _vertical.applyDimensions(viewport: _bodyViewport, max: 0);
         break;
       }
       if (correction != 0) _vertical.correctBy(correction);
@@ -1369,7 +1357,7 @@ class _RenderTableViewport extends _RenderLazyBox {
         final delta = _targetOffset(focused, true).clamp(0.0, math.max(0.0, extents.total - _bodyViewport)) - _pixels;
         if (delta != 0) _vertical.correctBy(delta);
       }
-      _commitRange(_vertical, math.max(0, extents.total - _bodyViewport));
+      _vertical.applyDimensions(viewport: _bodyViewport, max: math.max(0, extents.total - _bodyViewport));
       final pixels = _vertical.pixels;
       final next = extents.range(pixels, pixels + _bodyViewport);
       if (next == range && !changed) break;

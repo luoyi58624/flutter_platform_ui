@@ -152,8 +152,8 @@ void main() {
     final point = tester.getTopLeft(view) + const Offset(77, 10);
     await click(point);
     await _control(tester, LogicalKeyboardKey.keyA);
-    final scrollable = find.descendant(of: view, matching: find.byType(Scrollable));
-    final position = tester.state<ScrollableState>(scrollable.first).position;
+    final scrollable = find.descendant(of: view, matching: find.byType(ScrollScope));
+    final position = tester.widget<ScrollScope>(scrollable.first).main;
     position.jumpTo(480);
     await tester.pumpAndSettle();
     expect(outer.text, text);

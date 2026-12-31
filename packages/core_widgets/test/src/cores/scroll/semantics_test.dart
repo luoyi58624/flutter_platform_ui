@@ -1,6 +1,5 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,9 +12,9 @@ const _rowExtent = 60.0;
 const _count = 40;
 const _viewport = Size(300, 240);
 
-Div _row(int index, Axis axis) => Div(
-  style: axis == Axis.vertical ? Style(height: _rowExtent) : Style(width: _rowExtent),
-  semantics: Semantics(container: true, label: 'row-$index'),
+Div _row(int index, Axis axis) => .new(
+  style: axis == .vertical ? .new(height: _rowExtent) : .new(width: _rowExtent),
+  semantics: .new(container: true, label: 'row-$index'),
 );
 
 Widget _host(Widget child) => Directionality(
@@ -23,34 +22,30 @@ Widget _host(Widget child) => Directionality(
   child: ScrollConfiguration(behavior: ScrollBehavior().copyWith(overscroll: false, scrollbars: false), child: child),
 );
 
-Widget _list(
-  _Mode mode,
-  ScrollController controller, {
-  Axis axis = .vertical,
-  bool reverse = false,
-  int count = _count,
-}) {
+Widget _list(_Mode mode, ScrollDriver controller, {Axis axis = .vertical, bool reverse = false, int count = _count}) {
   return switch (mode) {
-    _Mode.eager => Scroll(
+    .eager => Scroll(
       controller: controller,
       scrollDirection: axis,
       reverse: reverse,
       children: [for (var i = 0; i < count; i++) _row(i, axis)],
     ),
-    _Mode.builder => Scroll.sliver(
+    .builder => Scroll.virtual(
       controller: controller,
       scrollDirection: axis,
       reverse: reverse,
-      scrollCacheExtent: ScrollCacheExtent.pixels(0),
-      slivers: [SliverList.builder(itemCount: count, stretch: true, itemBuilder: (_, i) => _row(i, axis))],
+      semanticChildCount: count,
+      scrollCacheExtent: const .pixels(0),
+      segments: [VirtualList.builder(itemCount: count, stretch: true, itemBuilder: (_, i) => _row(i, axis))],
     ),
-    _Mode.recycler => Scroll.sliver(
+    .recycler => Scroll.virtual(
       controller: controller,
       scrollDirection: axis,
       reverse: reverse,
-      scrollCacheExtent: ScrollCacheExtent.pixels(0),
-      slivers: [
-        SliverList.recycler(
+      semanticChildCount: count,
+      scrollCacheExtent: const .pixels(0),
+      segments: [
+        VirtualList.recycler(
           itemCount: count,
           stretch: true,
           maxRecycledItems: 2,
@@ -62,8 +57,8 @@ Widget _list(
   };
 }
 
-ScrollController _controller() {
-  final controller = ScrollController();
+ScrollDriver _controller() {
+  final controller = ScrollDriver();
   addTearDown(controller.dispose);
   return controller;
 }
@@ -176,8 +171,8 @@ void main() {
       _setView(tester, 1);
       final controller = _controller();
       await tester.pumpWidget(_host(_list(.eager, controller, axis: axis)));
-      final forward = axis == Axis.vertical ? SemanticsAction.scrollUp : SemanticsAction.scrollLeft;
-      final backward = axis == Axis.vertical ? SemanticsAction.scrollDown : SemanticsAction.scrollRight;
+      final forward = axis == .vertical ? SemanticsAction.scrollUp : SemanticsAction.scrollLeft;
+      final backward = axis == .vertical ? SemanticsAction.scrollDown : SemanticsAction.scrollRight;
       final clip = Offset.zero & _viewport;
 
       var data = _scrollNode(tester).getSemanticsData();
@@ -195,6 +190,7 @@ void main() {
       expect(scrolled, greaterThan(0));
       data = _scrollNode(tester).getSemanticsData();
       expect(data.scrollPosition, scrolled);
+      expect(data.scrollIndex, (scrolled / _rowExtent).floor());
       expect(data.hasAction(backward), isTrue);
       expect(_expectRows(tester, binding, 'row-', _count, clip), greaterThanOrEqualTo(4));
 
@@ -210,6 +206,27 @@ void main() {
       expect(_expectRows(tester, binding, 'row-', _count, clip), greaterThanOrEqualTo(4));
     });
   }
+
+  testWidgets('预取行不占读屏的首个可见序号，跳转后报告实际行号', (tester) async {
+    _setView(tester, 1);
+    final controller = _controller();
+    await tester.pumpWidget(
+      _host(
+        Scroll.virtual(
+          controller: controller,
+          semanticChildCount: _count,
+          segments: [
+            VirtualList.builder(itemCount: _count, itemExtent: _rowExtent, itemBuilder: (_, i) => _row(i, .vertical)),
+          ],
+        ),
+      ),
+    );
+    controller.jumpTo(750);
+    await tester.pump();
+    final data = _scrollNode(tester).getSemanticsData();
+    expect(data.scrollChildCount, _count);
+    expect(data.scrollIndex, 12);
+  });
 
   for (final mode in [_Mode.eager, _Mode.recycler]) {
     testWidgets('滚动后才开启语义、重启语义、改变视口及热重载 mode=${mode.name}', semanticsEnabled: false, (tester) async {
@@ -259,15 +276,15 @@ void main() {
           children: [
             for (var i = 0; i < 3; i++) _row(i, .vertical),
             Div(
-              style: Style(height: 80),
+              style: .new(height: 80),
               child: Scroll(
                 controller: inner,
                 scrollDirection: .horizontal,
                 children: [
                   for (var j = 0; j < 12; j++)
                     Div(
-                      style: Style(width: 70),
-                      semantics: Semantics(container: true, label: 'cell-$j'),
+                      style: .new(width: 70),
+                      semantics: .new(container: true, label: 'cell-$j'),
                     ),
                 ],
               ),
@@ -300,7 +317,7 @@ void main() {
       _setView(tester, 1);
       final controller = _controller();
       Widget host({int count = _count, bool visible = true}) =>
-          _host(visible ? _list(mode, controller, count: count) : Div(style: Style(width: 0, height: 0)));
+          _host(visible ? _list(mode, controller, count: count) : Div(style: .new(width: 0, height: 0)));
       int rows() => binding.reachableNodes.where((node) => node.label.startsWith('row-')).length;
       final clip = Offset.zero & _viewport;
 

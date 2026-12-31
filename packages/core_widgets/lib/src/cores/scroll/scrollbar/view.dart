@@ -4,7 +4,7 @@ part of 'scrollbar.dart';
 class _ScrollbarView extends StatefulWidget {
   const _ScrollbarView({required this.controller, required this.direction, required this.config, required this.child});
 
-  final ScrollController controller;
+  final ScrollDriver controller;
   final AxisDirection direction;
   final Scrollbar config;
   final Widget child;
@@ -26,9 +26,9 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
 
   Scrollbar get _config => widget.config;
   Axis get _axis => axisDirectionToAxis(widget.direction);
-  ScrollPosition? get _position => widget.controller.positions.singleOrNull;
+  ScrollHostPosition? _position;
 
-  double _main(Offset point) => _axis == Axis.vertical ? point.dy : point.dx;
+  double _main(Offset point) => _axis == .vertical ? point.dy : point.dx;
 
   @override
   void initState() {
@@ -39,7 +39,9 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
   /// 动态插入滚动条时正文可能沿用原位置，不一定再次发送尺寸通知。
   void _syncAfterLayout() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _sync();
+      if (!mounted) return;
+      _listen(widget.controller.attached ? widget.controller.position : null);
+      _sync();
     });
   }
 
@@ -73,13 +75,35 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
   void dispose() {
     _endAfterLayout();
     _timer?.cancel();
+    _listen(null);
     _painter.dispose();
     _opacity.dispose();
     super.dispose();
   }
 
-  void _sync([ScrollMetrics? metrics]) {
-    _painter.sync(metrics ?? _position, _config);
+  void _listen(ScrollHostPosition? next) {
+    final old = _position;
+    if (old == next) return;
+    old?.removeListener(_sync);
+    old?.dimensions.removeListener(_sync);
+    old?.isScrollingNotifier.removeListener(_activity);
+    _position = next;
+    next?.addListener(_sync);
+    next?.dimensions.addListener(_sync);
+    next?.isScrollingNotifier.addListener(_activity);
+  }
+
+  void _activity() {
+    _scrolling = _position?.isScrollingNotifier.value ?? false;
+    if (_scrolling) {
+      _show();
+    } else {
+      _hideLater();
+    }
+  }
+
+  void _sync() {
+    _painter.sync(_position, _config);
     if (!_painter.canScroll) {
       _hovered = _thumbHovered = false;
       _scrolling = false;
@@ -90,23 +114,6 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
   }
 
   /// 两个方向可共用一个通知深度，嵌套列表也可以与外层同轴，必须同时过滤。
-  bool _notify(Notification notification) {
-    if (notification is ScrollMetricsNotification && notification.depth == 0 && notification.metrics.axis == _axis) {
-      _sync(notification.metrics);
-    } else if (notification is ScrollNotification && notification.depth == 0 && notification.metrics.axis == _axis) {
-      _sync(notification.metrics);
-      if (!_painter.canScroll) return false;
-      if (notification is ScrollEndNotification) {
-        _scrolling = false;
-        _hideLater();
-      } else if (notification is ScrollUpdateNotification || notification is OverscrollNotification) {
-        _scrolling = true;
-        _show();
-      }
-    }
-    return false;
-  }
-
   void _show() {
     _timer?.cancel();
     if (_opacity.status == .dismissed || _opacity.status == .reverse) _opacity.forward();
@@ -162,7 +169,7 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
   void _onDown(PointerEventDetails event) {
     if (event.buttons != kPrimaryButton || _drag != null || !_painter.hitTest(event.localPosition)) return;
     final position = _position;
-    if (position is! ScrollPositionWithSingleContext || !position.physics.shouldAcceptUserOffset(position)) return;
+    if (position == null || !position.acceptsInput) return;
     if (_painter.travel <= 0 || _painter.thumbLength <= 0) return;
     final main = _main(event.localPosition);
     final start = _painter.thumbStart(position);
@@ -173,7 +180,7 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
       final forward = (main > start) != axisDirectionIsReversed(position.axisDirection);
       final distance = position.viewportDimension * (forward ? .8 : -.8);
       final target = (position.pixels + distance).clamp(position.minScrollExtent, position.maxScrollExtent);
-      position.animateTo(target, duration: const Duration(milliseconds: 120), curve: Curves.easeOut);
+      position.animateTo(target, duration: const .new(milliseconds: 120), curve: Curves.easeOut);
       return;
     }
     final grab = onThumb ? ((main - start) / _painter.thumbLength).clamp(0.0, 1.0) : .5;
@@ -187,7 +194,7 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
     _drag = drag;
     _style();
     _show();
-    position.beginActivity(drag);
+    position.begin(.thumb, onStop: drag.dispose);
     if (!onThumb) drag.move(main, _painter);
   }
 
@@ -203,7 +210,7 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
   void _onSignal(PointerEventDetails event) {
     if (!_painter.hitTest(event.localPosition)) return;
     final position = _position;
-    if (position is ScrollHostPosition) position.handlePointerSignal(event.pointerEvent as PointerSignalEvent);
+    position?.handlePointerSignal(event.pointerEvent as PointerSignalEvent, event);
   }
 
   @override
@@ -214,23 +221,20 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
     _opacity.duration = _config.fadeDuration;
     _fade.curve = _config.fadeCurve;
     _painter
-      ..textDirection = Directionality.maybeOf(context) ?? TextDirection.ltr
+      ..textDirection = Directionality.maybeOf(context) ?? .ltr
       ..ignorePointer = !_config.interactive
       ..thumbOnly = _config.trackTap == .none
-      ..trackColor = _config.trackColor ?? const Color(0x00000000)
+      ..trackColor = _config.trackColor ?? const .new(0x00000000)
       ..radius = Radius.circular(_config.radius)
       ..mainAxisMargin = _config.mainAxisMargin
       ..crossAxisMargin = _config.crossAxisMargin;
     _style();
-    return NotificationListener<Notification>(
-      onNotification: _notify,
-      child: RepaintBoundary(
-        child: Div(
-          event: _config.interactive ? _input : null,
-          child: CustomPaint(
-            foregroundPainter: _painter,
-            child: RepaintBoundary(child: widget.child),
-          ),
+    return RepaintBoundary(
+      child: Div(
+        event: _config.interactive ? _input : null,
+        child: CustomPaint(
+          foregroundPainter: _painter,
+          child: RepaintBoundary(child: widget.child),
         ),
       ),
     );

@@ -431,7 +431,7 @@ void main() {
   });
 
   testWidgets('同一指针位置在滚动、重新布局和重排后按当前几何解析', (tester) async {
-    final scroll = ScrollController();
+    final scroll = ScrollDriver();
     addTearDown(scroll.dispose);
     Widget build(List<int> order, double spacing) => _app(
       Div(

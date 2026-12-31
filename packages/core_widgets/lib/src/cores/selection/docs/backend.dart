@@ -542,7 +542,7 @@ class _DocumentSelectionBackend(final RenderSelectionView root) implements Selec
   }
 
   SelectionScrollTarget _scrollTarget(ScrollViewport viewport) =>
-      SelectionScrollTarget.viewport(viewport, preserveItemWindow: _registry.sliversInScope(viewport).isNotEmpty);
+      .viewport(viewport, preserveItemWindow: _registry.segmentsInScope(viewport).isNotEmpty);
 
   @override
   void refreshGeometry() {

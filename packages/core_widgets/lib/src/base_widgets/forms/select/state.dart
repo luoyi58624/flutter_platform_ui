@@ -6,8 +6,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
   final _popup = GlobalKey<PopupState>();
   final _ownFocus = FocusNode(debugLabel: 'Select');
   final _revision = ValueNotifier(0);
-  final _scroll = ScrollController();
-  late final _panelPhysics = _SelectPanelPhysics(this);
+  final _scroll = ScrollDriver();
 
   /// 当前搜索编辑器，用于识别输入法组字；由自定义搜索触发器原样使用。
   final searchInputKey = GlobalKey<InputState>();
@@ -365,13 +364,13 @@ class SelectState<T extends Object> extends State<Select<T>> {
 
   /// 键盘弹起和字号变化都可能在定位后再次改变视口。只在高亮移出可视范围时滚动。
   void _revealActive() {
-    if (!mounted || !_open || !_scroll.hasClients || _active < 0) return;
+    if (!mounted || !_open || !_scroll.attached || _active < 0) return;
     final position = _scroll.position;
     final offset = _offsetFor(position, position.pixels);
     if (offset != position.pixels) _scroll.jumpTo(offset);
   }
 
-  double _offsetFor(ScrollMetrics position, double pixels) {
+  double _offsetFor(ScrollHostPosition position, double pixels) {
     if (position.viewportDimension <= 0) return pixels;
     final extent = _extent(context);
     final top = _active * extent;

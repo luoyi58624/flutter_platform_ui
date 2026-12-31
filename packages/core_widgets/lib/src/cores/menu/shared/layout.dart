@@ -41,19 +41,25 @@ class _RenderMenuLayout extends RenderProxyBox {
   void performLayout() {
     // Div 将显式宽度扣除 padding 后作为宽松上限；无界时仍需按内容定宽。
     final fill = constraints.hasBoundedWidth && (_fillWidth || constraints.hasTightWidth);
+    // 独立标题和分组不占快捷键列。分别取最大值，避免把两行的最长内容拼成一行。
     var title = 0.0;
+    var pairedTitle = 0.0;
     var shortcut = 0.0;
     var fixed = 0.0;
     for (final cell in cells) {
-      if (!cell.enabled) continue;
-      if (cell.shortcut) {
+      if (cell.column == .hiddenShortcut) continue;
+      if (cell.column == .shortcut) {
         final width = cell.child?.getMaxIntrinsicWidth(double.infinity) ?? 0;
         shortcut = max(shortcut, max(_minShortcutWidth, width.ceilToDouble()));
       } else {
-        fixed = max(fixed, cell.fixed);
+        if (cell.column == .pairedTitle) fixed = max(fixed, cell.fixed);
         if (!fill) {
-          final width = cell.child?.getMaxIntrinsicWidth(double.infinity) ?? 0;
-          title = max(title, width + cell.fixed);
+          final width = (cell.child?.getMaxIntrinsicWidth(double.infinity) ?? 0) + cell.fixed;
+          if (cell.column == .pairedTitle) {
+            pairedTitle = max(pairedTitle, width);
+          } else {
+            title = max(title, width);
+          }
         }
       }
     }
@@ -62,46 +68,45 @@ class _RenderMenuLayout extends RenderProxyBox {
     final column = BoxConstraints.tightFor(width: shortcut);
     invokeLayoutCallback<BoxConstraints>((_) {
       for (final cell in cells) {
-        if (cell.shortcut) cell.additionalConstraints = column;
+        if (cell.column == .shortcut) cell.additionalConstraints = column;
       }
     });
-    final width = fill ? constraints.maxWidth : title + shortcut;
+    final width = fill ? constraints.maxWidth : max(title, pairedTitle + shortcut);
     child!.layout(constraints.tighten(width: width), parentUsesSize: true);
     size = child!.size;
   }
 }
 
-class _MenuCell extends SingleChildRenderObjectWidget {
-  const _MenuCell({this.shortcut = false, this.fixed = 0, this.enabled = true, required super.child});
+/// 返回首行隐藏快捷键时保留原子树，但不参与当前面板测宽。
+enum _MenuColumn { title, pairedTitle, shortcut, hiddenShortcut }
 
-  final bool shortcut;
+class _MenuCell extends SingleChildRenderObjectWidget {
+  const _MenuCell({this.column = .title, this.fixed = 0, required super.child});
+
+  final _MenuColumn column;
   final double fixed;
 
-  /// 返回首行隐藏的快捷键保留 State，但不再参与本层菜单的列宽测量。
-  final bool enabled;
-
   @override
-  _RenderMenuCell createRenderObject(BuildContext context) => _RenderMenuCell(shortcut, fixed, enabled);
+  _RenderMenuCell createRenderObject(BuildContext context) => _RenderMenuCell(column, fixed);
 
   @override
   void updateRenderObject(BuildContext context, _RenderMenuCell renderObject) {
     renderObject
       ..fixed = fixed
-      ..enabled = enabled;
+      ..column = column;
   }
 }
 
 class _RenderMenuCell extends RenderConstrainedBox {
-  _RenderMenuCell(this.shortcut, this._fixed, this._enabled) : super(additionalConstraints: const BoxConstraints());
+  _RenderMenuCell(this._column, this._fixed) : super(additionalConstraints: const BoxConstraints());
 
-  final bool shortcut;
   late _RenderMenuLayout _layout;
 
-  bool _enabled;
-  bool get enabled => _enabled;
-  set enabled(bool value) {
-    if (_enabled == value) return;
-    _enabled = value;
+  _MenuColumn _column;
+  _MenuColumn get column => _column;
+  set column(_MenuColumn value) {
+    if (_column == value) return;
+    _column = value;
     if (attached) _layout.markNeedsLayout();
   }
 

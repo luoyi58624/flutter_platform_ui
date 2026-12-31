@@ -24,12 +24,14 @@ extension _SelectPanel<T extends Object> on SelectState<T> {
                 )
               : TouchActionScope(
                   scrollController: _scroll,
-                  child: Scroll.sliver(
+                  child: Scroll.virtual(
                     primary: false,
                     controller: _scroll,
-                    physics: _panelPhysics,
-                    slivers: [
-                      SliverFixedExtentList.builder(
+                    adjust: (p, offset) => p.isScrollingNotifier.value || !mounted || !isOpen || _active < 0
+                        ? offset
+                        : _offsetFor(p, offset),
+                    segments: [
+                      VirtualList.builder(
                         itemExtent: extent,
                         itemCount: options.length,
                         itemBuilder: (context, index) =>
@@ -117,36 +119,5 @@ extension _SelectPanel<T extends Object> on SelectState<T> {
       ),
     );
     return TouchAction(enabled: !state.disabled, child: widget.decorateOption(context, state, row));
-  }
-}
-
-/// 键盘或字号改变面板几何时，随视口布局一起定位高亮。不能等绘制后再 jumpTo：
-/// 旧行此时仍在屏幕上，但命中已按新偏移计算。普通拖动、滚轮和惯性沿用原物理。
-final class _SelectPanelPhysics extends ScrollPhysics {
-  const _SelectPanelPhysics(this.owner, {super.parent});
-  final SelectState<Object> owner;
-
-  @override
-  _SelectPanelPhysics applyTo(ScrollPhysics? ancestor) => _SelectPanelPhysics(owner, parent: buildParent(ancestor));
-
-  @override
-  double adjustPositionForNewDimensions({
-    required ScrollMetrics oldPosition,
-    required ScrollMetrics newPosition,
-    required bool isScrolling,
-    required double velocity,
-  }) {
-    final offset = super.adjustPositionForNewDimensions(
-      oldPosition: oldPosition,
-      newPosition: newPosition,
-      isScrolling: isScrolling,
-      velocity: velocity,
-    );
-    if (isScrolling || !owner.mounted || !owner.isOpen || owner._active < 0) return offset;
-    if (oldPosition.viewportDimension == newPosition.viewportDimension &&
-        oldPosition.maxScrollExtent == newPosition.maxScrollExtent) {
-      return offset;
-    }
-    return owner._offsetFor(newPosition, offset);
   }
 }

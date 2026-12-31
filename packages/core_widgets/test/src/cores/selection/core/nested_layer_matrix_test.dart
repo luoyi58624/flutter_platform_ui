@@ -5,7 +5,6 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/painting.dart' as flutter show TextStyle;
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../../support/layout.dart';
 import '../../../../testing.dart';
 import '../support/el_test_app.dart';
 import '../support/overlay.dart';
@@ -234,7 +233,7 @@ ElTestPortalState _showRichPopover(WidgetTester tester, SelectionController cont
 ElTestPortalState _showVirtualPopover(
   WidgetTester tester, {
   required SelectionController popoverController,
-  required ScrollController scrollController,
+  required ScrollDriver scrollController,
 }) {
   final context = tester.element(find.byKey(_dialogTextKey));
   return ElTestPortal.of(context).show(
@@ -244,12 +243,12 @@ ElTestPortalState _showVirtualPopover(
       style: Style(width: 300, height: 120),
       child: DocsSelection(
         controller: popoverController,
-        child: Scroll.sliver(
+        child: Scroll.virtual(
           controller: scrollController,
           scrollCacheExtent: .pixels(0),
-          physics: ClampingScrollPhysics(),
-          slivers: [
-            MountedSliver(
+          physics: .clamp,
+          segments: [
+            VirtualList.builder(
               itemCount: 40,
               itemBuilder: (context, index) => Div(
                 key: _virtualRowKey(index),
@@ -507,7 +506,7 @@ void main() {
   testWidgets('四层嵌套：popover 当前虚拟行可重新拖选且不下溢', (tester) async {
     final pageController = SelectionController();
     final popoverController = SelectionController();
-    final scrollController = ScrollController();
+    final scrollController = ScrollDriver();
     addTearDown(pageController.dispose);
     addTearDown(popoverController.dispose);
     addTearDown(scrollController.dispose);

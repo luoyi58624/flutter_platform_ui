@@ -27,6 +27,9 @@ class Tokens {
   /// 分割线颜色。
   static const dividerColor = #dividerColor;
 
+  /// 菜单行的快捷键提示色。可随行状态变化，优先级低于显式的快捷键颜色和透明度。
+  static const menuShortcutColor = #menuShortcutColor;
+
   /// 当前容器的背景色，未指定时跟随 [bgColor]。
   static const currentBgColor = #currentBgColor;
 

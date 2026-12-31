@@ -48,8 +48,8 @@ Iterable<int> _range(int from, int to) sync* {
 
 Widget _document({
   required SelectionController controller,
-  required List<Widget> slivers,
-  ScrollController? scroll,
+  required List<Widget> segments,
+  ScrollDriver? scroll,
   double cache = 0,
   double? belt,
   ValueChanged<String?>? onChanged,
@@ -60,12 +60,12 @@ Widget _document({
 
     controller: controller,
     onSelectionChanged: onChanged,
-    child: Scroll.sliver(controller: scroll, scrollCacheExtent: ScrollCacheExtent.pixels(cache), slivers: slivers),
+    child: Scroll.virtual(controller: scroll, scrollCacheExtent: .pixels(cache), segments: segments),
   );
   return _app(Div(style: Style(width: 400, height: 200), child: wrap?.call(root) ?? root));
 }
 
-Widget _builderList([int count = 100]) => SliverList.builder(itemCount: count, itemBuilder: (_, i) => _row(i));
+Widget _builderList([int count = 100]) => VirtualList.builder(itemCount: count, itemBuilder: (_, i) => _row(i));
 
 /// 鼠标在 [from] 按下后移到视口下方，逐帧推进自动滚动直到 [until] 成立；返回仍按住的手势。
 Future<TestGesture> _autoScrollDown(WidgetTester tester, Offset from, bool Function() until) async {
@@ -99,10 +99,10 @@ void main() {
   testWidgets('builder 列表从第 2 项拖到第 40 项（经自动滚动）：复制包含 2..40 全部且顺序正确', (tester) async {
     final clipboard = mockClipboard(tester);
     final controller = SelectionController();
-    final scroll = ScrollController();
+    final scroll = ScrollDriver();
     addTearDown(controller.dispose);
     addTearDown(scroll.dispose);
-    await tester.pumpWidget(_document(controller: controller, scroll: scroll, slivers: [_builderList()]));
+    await tester.pumpWidget(_document(controller: controller, scroll: scroll, segments: [_builderList()]));
 
     final gesture = await _autoScrollDown(tester, textStart(tester, _rowF(2)), () => scroll.offset >= 700);
     expect(_rowF(2, skipOffstage: false), findsNothing, reason: '起点行已经卸载');
@@ -124,14 +124,14 @@ void main() {
   testWidgets('拖完滚回顶部：第 2 项起点样式恢复，句柄位置正确', (tester) async {
     final probe = SelectionProbeControls();
     final controller = SelectionController();
-    final scroll = ScrollController();
+    final scroll = ScrollDriver();
     addTearDown(controller.dispose);
     addTearDown(scroll.dispose);
     await tester.pumpWidget(
       _document(
         controller: controller,
         scroll: scroll,
-        slivers: [_builderList()],
+        segments: [_builderList()],
         wrap: (root) => withSelectionProbe(probe, root),
       ),
     );
@@ -179,10 +179,10 @@ void main() {
 
   testWidgets('起点行卸载后 Shift+点击扩展：起点不丢', (tester) async {
     final controller = SelectionController();
-    final scroll = ScrollController();
+    final scroll = ScrollDriver();
     addTearDown(controller.dispose);
     addTearDown(scroll.dispose);
-    await tester.pumpWidget(_document(controller: controller, scroll: scroll, slivers: [_builderList()]));
+    await tester.pumpWidget(_document(controller: controller, scroll: scroll, segments: [_builderList()]));
 
     await mouseDrag(tester, caretPoint(tester, _rowF(1), 1), caretPoint(tester, _rowF(3), 3));
     expect(controller.text, 'ow-1\nrow-2\nrow');
@@ -203,7 +203,7 @@ void main() {
 
   testWidgets('recycler：选中第 5 项后滚动，槽位复用给后面的条目时无高亮；滚回后第 5 项高亮恢复', (tester) async {
     final controller = SelectionController();
-    final scroll = ScrollController();
+    final scroll = ScrollDriver();
     addTearDown(controller.dispose);
     addTearDown(scroll.dispose);
     final labels = [for (var i = 0; i < 100; i++) 'row-$i'];
@@ -211,8 +211,8 @@ void main() {
       _document(
         controller: controller,
         scroll: scroll,
-        slivers: [
-          SliverList.recycler(
+        segments: [
+          VirtualList.recycler(
             itemCount: labels.length,
             itemBuilder: (context, index) => ValueListenableBuilder<int>(
               valueListenable: index,
@@ -249,8 +249,8 @@ void main() {
 
   testWidgets('recycler 插入及删除条目时，离屏选区跟随原内容', (tester) async {
     final controller = SelectionController();
-    final scroll = ScrollController();
-    final recycler = SliverRecyclerController();
+    final scroll = ScrollDriver();
+    final recycler = VirtualListController();
     addTearDown(controller.dispose);
     addTearDown(scroll.dispose);
     final labels = [for (var i = 0; i < 50; i++) 'item-$i'];
@@ -263,8 +263,8 @@ void main() {
             controller: controller,
             scroll: scroll,
             cache: 200,
-            slivers: [
-              SliverList.recycler(
+            segments: [
+              VirtualList.recycler(
                 controller: recycler,
                 itemCount: labels.length,
                 itemBuilder: (context, index) => ValueListenableBuilder<int>(
@@ -324,7 +324,7 @@ void main() {
     final clipboard = mockClipboard(tester);
     final controller = SelectionController();
     addTearDown(controller.dispose);
-    await tester.pumpWidget(_document(controller: controller, cache: 200, slivers: [_builderList()]));
+    await tester.pumpWidget(_document(controller: controller, cache: 200, segments: [_builderList()]));
     expect(_rowF(12, skipOffstage: false), findsOneWidget, reason: '缓存区条目已挂载');
 
     await mouseClick(tester, glyphCenter(tester, _rowF(1), 1));
@@ -341,10 +341,10 @@ void main() {
   testWidgets('Ctrl+A 后多次远跳，只累积实际进入视口的条目，离屏后仍可复制并恢复高亮', (tester) async {
     final clipboard = mockClipboard(tester);
     final controller = SelectionController();
-    final scroll = ScrollController();
+    final scroll = ScrollDriver();
     addTearDown(controller.dispose);
     addTearDown(scroll.dispose);
-    await tester.pumpWidget(_document(controller: controller, scroll: scroll, cache: 200, slivers: [_builderList()]));
+    await tester.pumpWidget(_document(controller: controller, scroll: scroll, cache: 200, segments: [_builderList()]));
     await mouseClick(tester, glyphCenter(tester, _rowF(1), 1));
     await pressCommand(tester, LogicalKeyboardKey.keyA);
     expect(controller.text, _rows(_range(0, 9)));
@@ -392,11 +392,11 @@ void main() {
 
   testWidgets('缓存窗口覆盖整个列表时，条目无需重挂便可随视口加入全选', (tester) async {
     final controller = SelectionController();
-    final scroll = ScrollController();
+    final scroll = ScrollDriver();
     addTearDown(controller.dispose);
     addTearDown(scroll.dispose);
     await tester.pumpWidget(
-      _document(controller: controller, scroll: scroll, cache: 1000, slivers: [_builderList(30)]),
+      _document(controller: controller, scroll: scroll, cache: 1000, segments: [_builderList(30)]),
     );
     final cached = _rowF(10);
     final initiallyMounted = tester.renderObject(cached);
@@ -419,7 +419,7 @@ void main() {
 
   testWidgets('内层虚拟视口起初完全离屏，外层滚动露出后也加入全选', (tester) async {
     final controller = SelectionController();
-    final scroll = ScrollController();
+    final scroll = ScrollDriver();
     addTearDown(controller.dispose);
     addTearDown(scroll.dispose);
     await tester.pumpWidget(
@@ -434,7 +434,7 @@ void main() {
                 const Div(style: Style(width: 400, height: 500)),
                 Div(
                   style: Style(width: 400, height: 100),
-                  child: Scroll.sliver(slivers: [_builderList()]),
+                  child: Scroll.virtual(segments: [_builderList()]),
                 ),
               ],
             ),
@@ -454,7 +454,7 @@ void main() {
 
   testWidgets('分隔列表按文档序保留实际可见的条目和分隔内容', (tester) async {
     final controller = SelectionController();
-    final scroll = ScrollController();
+    final scroll = ScrollDriver();
     addTearDown(controller.dispose);
     addTearDown(scroll.dispose);
     await tester.pumpWidget(
@@ -462,8 +462,8 @@ void main() {
         controller: controller,
         scroll: scroll,
         cache: 200,
-        slivers: [
-          SliverList.separated(
+        segments: [
+          VirtualList.separated(
             itemCount: 100,
             itemBuilder: (_, i) => _row(i),
             separatorBuilder: (_, i) => Div(style: _style, child: 'separator-$i'),
@@ -492,7 +492,7 @@ void main() {
     for (final masonry in [false, true]) {
       testWidgets('网格/瀑布流全选按条目序收集同一视口 masonry=$masonry recycler=$recycler', (tester) async {
         final controller = SelectionController();
-        final scroll = ScrollController();
+        final scroll = ScrollDriver();
         addTearDown(controller.dispose);
         addTearDown(scroll.dispose);
         final items = <int>{};
@@ -500,22 +500,22 @@ void main() {
         Widget reusableTile(BuildContext context, ValueListenable<int> index) =>
             ValueListenableBuilder<int>(valueListenable: index, builder: (_, i, _) => tile(i));
         final sliver = switch ((masonry, recycler)) {
-          (false, false) => SliverGrid.builder(
+          (false, false) => VirtualGrid.builder(
             itemCount: 100,
             crossAxisCount: 2,
             mainAxisExtent: 40,
             itemBuilder: (_, i) => tile(i),
           ),
-          (false, true) => SliverGrid.recycler(
+          (false, true) => VirtualGrid.recycler(
             itemCount: 100,
             crossAxisCount: 2,
             mainAxisExtent: 40,
             itemBuilder: reusableTile,
           ),
-          (true, false) => SliverMasonry.builder(itemCount: 100, crossAxisCount: 2, itemBuilder: (_, i) => tile(i)),
-          (true, true) => SliverMasonry.recycler(itemCount: 100, crossAxisCount: 2, itemBuilder: reusableTile),
+          (true, false) => VirtualMasonry.builder(itemCount: 100, crossAxisCount: 2, itemBuilder: (_, i) => tile(i)),
+          (true, true) => VirtualMasonry.recycler(itemCount: 100, crossAxisCount: 2, itemBuilder: reusableTile),
         };
-        await tester.pumpWidget(_document(controller: controller, scroll: scroll, cache: 100, slivers: [sliver]));
+        await tester.pumpWidget(_document(controller: controller, scroll: scroll, cache: 100, segments: [sliver]));
 
         Set<int> visible() {
           const viewport = Rect.fromLTWH(0, 0, 400, 200);
@@ -552,19 +552,19 @@ void main() {
     const b = Key('text-b');
     final clipboard = mockClipboard(tester);
     final controller = SelectionController();
-    final scroll = ScrollController();
+    final scroll = ScrollDriver();
     addTearDown(controller.dispose);
     addTearDown(scroll.dispose);
     await tester.pumpWidget(
       _document(
         controller: controller,
         scroll: scroll,
-        slivers: [
-          const SliverToBoxAdapter(
+        segments: [
+          const SizedBox(
             child: Div(key: a, style: _style, child: 'text A'),
           ),
           _builderList(20),
-          const SliverToBoxAdapter(
+          const SizedBox(
             child: Div(key: b, style: _style, child: 'text B'),
           ),
         ],
@@ -590,11 +590,11 @@ void main() {
   testWidgets('远跳（等价于拖动滚动条）后 Shift+点击：未渲染过的中间行不进入复制，两端端点正确', (tester) async {
     final clipboard = mockClipboard(tester);
     final controller = SelectionController();
-    final scroll = ScrollController();
+    final scroll = ScrollDriver();
     addTearDown(controller.dispose);
     addTearDown(scroll.dispose);
     // 感应带设为 0，拖到最后一行时不触发自动滚动。
-    await tester.pumpWidget(_document(controller: controller, scroll: scroll, belt: 0, slivers: [_builderList()]));
+    await tester.pumpWidget(_document(controller: controller, scroll: scroll, belt: 0, segments: [_builderList()]));
 
     await mouseDrag(tester, caretPoint(tester, _rowF(1), 2), caretPoint(tester, _rowF(9), 5, after: true));
     expect(controller.text, ['w-1', ..._range(2, 9).map((i) => 'row-$i')].join('\n'));
@@ -617,14 +617,14 @@ void main() {
 
   testWidgets('拖动中参与者集合变化的过渡帧不发出空选区通知', (tester) async {
     final controller = SelectionController();
-    final scroll = ScrollController();
+    final scroll = ScrollDriver();
     addTearDown(controller.dispose);
     addTearDown(scroll.dispose);
     final callbacks = <String?>[];
     final notified = <String?>[];
     controller.addListener(() => notified.add(controller.text));
     await tester.pumpWidget(
-      _document(controller: controller, scroll: scroll, onChanged: callbacks.add, slivers: [_builderList()]),
+      _document(controller: controller, scroll: scroll, onChanged: callbacks.add, segments: [_builderList()]),
     );
 
     final gesture = await _autoScrollDown(tester, textStart(tester, _rowF(2)), () => scroll.offset >= 600);

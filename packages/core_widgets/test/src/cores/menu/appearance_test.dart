@@ -1,3 +1,5 @@
+import 'dart:ui' show SemanticsRole;
+
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/foundation.dart';
@@ -125,12 +127,120 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('品牌可区分普通命令和显式未选；行尾标记只绘制，整行处理语义和激活', (t) async {
+    var calls = 0;
+    final items = [
+      const MenuItem(title: '普通'),
+      MenuItem(title: '候选', selected: false, onPressed: () => calls++),
+      const MenuItem(title: '选中', selected: true, disabled: true),
+      const MenuItem(title: '业务', selected: true, trailing: 'T'),
+      const MenuItem(
+        title: '分支',
+        selected: true,
+        children: [.new(title: '叶子')],
+      ),
+    ];
+    Widget mark(BuildContext context, bool checked, bool disabled) =>
+        SizedBox.square(key: ValueKey((checked, disabled)), dimension: 18);
+    final skin = MenuStyle(
+      style: const .new(width: 200),
+      trailingPolicy: .none,
+      trailingStyle: const .new(width: 20),
+      checkIndicator: (width: 48, build: mark),
+    );
+    final empty = find.byKey(const ValueKey((false, false)));
+    final checked = find.byKey(const ValueKey((true, true)));
+    for (final desktop in [true, false]) {
+      await t.pumpWidget(host(items, style: skin, desktop: desktop));
+      await t.pumpAndSettle();
+      expect(items.first.selected, isFalse);
+      expect(empty, findsOneWidget);
+      expect(checked, findsOneWidget);
+      expect(t.getRect(row('候选')).right - t.getCenter(empty).dx, 32);
+      expect(t.getCenter(empty).dx, t.getCenter(checked).dx);
+      final ordinary = t.widget<Div>(row('普通')).semantics!.properties;
+      final option = t.widget<Div>(row('候选')).semantics!.properties;
+      final locked = t.widget<Div>(row('选中')).semantics!.properties;
+      expect(ordinary.role, SemanticsRole.menuItem);
+      expect(ordinary.checked, isNull);
+      expect(option.role, SemanticsRole.menuItemCheckbox);
+      expect(option.checked, isFalse);
+      expect(locked.checked, isTrue);
+      expect(locked.onTap, isNull);
+      expect(t.widget<Div>(row('业务')).semantics!.properties.selected, isTrue);
+      expect(t.widget<Div>(row('分支')).semantics!.properties.expanded, isFalse);
+      await t.tapAt(t.getCenter(empty));
+      await t.pumpAndSettle();
+      await t.tapAt(t.getCenter(checked));
+      await t.pumpAndSettle();
+      expect(calls, desktop ? 1 : 2);
+    }
+    for (final style in [
+      skin.copyWith(checkIndicator: null),
+      skin.copyWith(selectedIcon: '✓'),
+      skin.merge(const .new(trailingPolicy: .hidden)),
+    ]) {
+      await t.pumpWidget(host(items, style: style));
+      await t.pumpAndSettle();
+      expect(empty, findsNothing);
+      expect(checked, findsNothing);
+      expect(t.widget<Div>(row('选中')).semantics!.properties.selected, isTrue);
+    }
+  });
+
+  testWidgets('勾选列参与内容测宽，逐行和统一占位不会挤占无关标题', (t) async {
+    final skin = MenuStyle(
+      trailingGap: 12,
+      trailingStyle: const .new(width: 20),
+      checkIndicator: (width: 48, build: (_, _, _) => const SizedBox.square(dimension: 18)),
+    );
+    for (final policy in const <MenuSlotPolicy>[.none, .auto]) {
+      await t.pumpWidget(
+        host(const [
+          .new(title: 'A', selected: false),
+          .new(title: 'B'),
+        ], style: skin.merge(.new(trailingPolicy: policy))),
+      );
+      await t.pumpAndSettle();
+      double width(String value) =>
+          t.getSize(find.descendant(of: row(value), matching: find.byKey(const ValueKey('menu-title')))).width;
+      expect(width('A'), greaterThan(0));
+      expect(t.getSize(find.byType(Menu)).width, width('A') + 16 + 12 + 48);
+      expect(width('B') - width('A'), policy == .auto ? 0 : 60);
+      expect(t.takeException(), isNull);
+    }
+  });
+
   testWidgets('只有分组标题的自适应菜单仍按正文和内边距测宽且没有操作焦点', (tester) async {
     await tester.pumpWidget(host([MenuItem.group(title: '分组标题')], style: MenuStyle(itemStyle: Style())));
     await tester.pumpAndSettle();
     expect(tester.getSize(find.byType(Menu)).width, greaterThan(20));
     expect(find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.header == true), findsOneWidget);
     expect(find.byWidgetPredicate((w) => w is Div && w.event?.onTap != null), findsNothing);
+  });
+
+  testWidgets('快捷键可随命令状态换色，显式槽位配色始终优先', (tester) async {
+    const hint = Color(0xff63636a);
+    const muted = Color(0xff999999);
+    const override = Color(0xff0054ac);
+    final key = find.byWidgetPredicate((w) => w is Div && w.child == Shortcut.copy.label);
+    for (final disabled in [false, true]) {
+      for (final custom in [false, true]) {
+        await tester.pumpWidget(
+          host(
+            [MenuItem(title: '复制', shortcut: Shortcut.copy, disabled: disabled)],
+            style: MenuStyle(
+              itemStyle: const .new(
+                vars: {Tokens.menuShortcutColor: hint},
+                onDisabled: .new(vars: {Tokens.menuShortcutColor: muted}),
+              ),
+              shortcutStyle: .new(fontSize: 12, color: custom ? override : null),
+            ),
+          ),
+        );
+        expect(tester.widget<Div>(key).style!.color, custom ? override : (disabled ? muted : hint));
+      }
+    }
   });
 
   testWidgets('行外观构建器读取面板内部的配色，而不是页面外部的变量', (tester) async {

@@ -226,6 +226,40 @@ void main() {
     await check(const Style(maxWidth: 50), 50);
   });
 
+  testWidgets('最小宽度不截断被父级拉伸的菜单行、分隔线和边缘点击区', (tester) async {
+    for (final desktop in [true, false]) {
+      var taps = 0;
+      await tester.pumpWidget(
+        host(
+          SizedBox(
+            width: 328,
+            child: Menu(
+              desktop: desktop,
+              style: const .new(
+                style: .new(minWidth: 224, padding: .symmetric(horizontal: 8)),
+                itemStyle: .new(minHeight: 48),
+              ),
+              items: [
+                MenuItem(title: '打开', onPressed: () => taps++),
+                const MenuItem.divider(),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final panel = tester.getRect(find.byType(Menu));
+      final line = find.byWidgetPredicate((w) => w is Div && w.style?.height == 1 && w.style?.width == '100%');
+      expect(tester.getSize(find.byType(Scroll)).width, 312);
+      expect(tester.getSize(line).width, 312);
+      for (final x in [panel.left + 9, panel.right - 9]) {
+        await tester.tapAt(Offset(x, panel.top + 24));
+        await tester.pumpAndSettle();
+      }
+      expect(taps, 2);
+    }
+  });
+
   testWidgets('hidden 不构建有内容的列，也不为间距和最小快捷键宽度留白', (tester) async {
     final title = SizedBox(width: 60, height: 16);
     final leading = SizedBox.square(dimension: 16);
@@ -247,6 +281,31 @@ void main() {
     expect(find.byWidget(leading), findsNothing);
     expect(find.byWidget(trailing), findsNothing);
     expect(tester.getSize(find.byType(Menu)).width, 60);
+  });
+
+  testWidgets('按行显示快捷键时，独立标题和分组不叠加别行的快捷键宽度', (tester) async {
+    const wide = SizedBox(width: 180, height: 20);
+    const compact = SizedBox(width: 40, height: 20);
+    for (final desktop in [true, false]) {
+      for (final policy in const <MenuSlotPolicy>[.none, .auto, .none]) {
+        await tester.pumpWidget(
+          host(
+            Menu(
+              desktop: desktop,
+              style: MenuStyle(shortcutPolicy: policy, minShortcutWidth: 100),
+              items: const [
+                MenuItem.group(title: SizedBox(width: 190, height: 20)),
+                MenuItem(title: wide),
+                MenuItem(title: compact, shortcut: Shortcut.copy),
+              ],
+            ),
+          ),
+        );
+        final width = policy == .none ? 190.0 : 280.0;
+        expect(tester.getSize(find.byType(Menu)).width, width);
+        expect(tester.getSize(find.byWidget(compact)).width, width - 100);
+      }
+    }
   });
 
   testWidgets('定宽菜单跳过标题固有宽度测量，窄面板仍为标题保留 24', (tester) async {

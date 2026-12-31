@@ -2,7 +2,7 @@ part of 'scrollbar.dart';
 
 /// 保留官方画笔的几何与命中协议，供选区、输入法和表格的独立条带共用。
 class _TrackPainter extends ScrollbarPainter {
-  _TrackPainter({required super.fadeoutOpacityAnimation}) : super(color: const Color(0x00000000));
+  _TrackPainter({required super.fadeoutOpacityAnimation}) : super(color: const .new(0x00000000));
 
   bool thumbOnly = false;
   bool _ready = false;
@@ -13,8 +13,8 @@ class _TrackPainter extends ScrollbarPainter {
   double get _range => _metrics!.maxScrollExtent - _metrics!.minScrollExtent;
 
   /// 只接受当前宿主的完整指标；短视口也要给滑块留下移动空间。
-  void sync(ScrollMetrics? metrics, Scrollbar config) {
-    if (metrics == null || !metrics.hasContentDimensions || !metrics.hasPixels || !metrics.hasViewportDimension) {
+  void sync(ScrollHostPosition? metrics, Scrollbar config) {
+    if (metrics == null || !metrics.hasDimensions) {
       _clear();
       return;
     }
@@ -29,7 +29,14 @@ class _TrackPainter extends ScrollbarPainter {
     minLength = math.min(config.minThumbLength, extent * .75);
     minOverscrollLength = math.min(minLength, 8);
     // 通知自带快照。只有首次挂载或热切换拿到的是可变的滚动位置。
-    _metrics = metrics is ScrollPosition ? metrics.copyWith() : metrics;
+    _metrics = FixedScrollMetrics(
+      minScrollExtent: metrics.minScrollExtent,
+      maxScrollExtent: metrics.maxScrollExtent,
+      pixels: metrics.pixels,
+      viewportDimension: metrics.viewportDimension,
+      axisDirection: metrics.axisDirection,
+      devicePixelRatio: View.of(metrics.context).devicePixelRatio,
+    );
     update(_metrics!, metrics.axisDirection);
     // 溢出消失后又恢复到相同指标时，官方画笔会跳过相同快照。
     if (wasEmpty) notifyListeners();
@@ -63,7 +70,7 @@ class _TrackPainter extends ScrollbarPainter {
   double get thumbLength => math.max(0, _extent - travel);
 
   /// 负起点、反向列表和 RTL 与屏幕上的滑块统一使用从左/上算起的距离。
-  double thumbStart(ScrollMetrics position) {
+  double thumbStart(ScrollHostPosition position) {
     final fraction = ((position.pixels - position.minScrollExtent) / _range).clamp(0.0, 1.0);
     return mainAxisMargin + (axisDirectionIsReversed(position.axisDirection) ? 1 - fraction : fraction) * travel;
   }
@@ -89,8 +96,9 @@ class _TrackPainter extends ScrollbarPainter {
     // 轨道内的两侧留白也是滑块抓取区，按住边缘不能被误判为点击轨道并跳转。
     if (thumbOnly || crossAxisMargin == 0 || super.hitTest(position) != true) return false;
     final metrics = _metrics!;
-    final main = metrics.axis == Axis.vertical ? position.dy : position.dx;
-    final start = thumbStart(metrics);
+    final main = metrics.axis == .vertical ? position.dy : position.dx;
+    final fraction = ((metrics.pixels - metrics.minScrollExtent) / _range).clamp(0.0, 1.0);
+    final start = mainAxisMargin + (axisDirectionIsReversed(metrics.axisDirection) ? 1 - fraction : fraction) * travel;
     return main >= start && main < start + thumbLength;
   }
 }
