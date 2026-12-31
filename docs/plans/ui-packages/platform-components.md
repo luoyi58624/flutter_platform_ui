@@ -165,7 +165,7 @@ void main() {
 | 颜色、交互与禁用 | 高对比度、禁用、选中、focus-visible、hover、tap 通过原环境解析。行为禁用由事件和语义控制 | 不用透明度模拟禁用。不可因覆盖颜色丢掉键盘聚焦和读屏能力 |
 | 缓存 | 可复用 const、已经按 skin 缓存的无实例样式、预先计算好的固定变体 | 不缓存捕获 widget 的闭包。缓存键必须反映所有被读取的可变输入。不要为避免一次 getter 给每个 State 多挂整份配置 |
 
-`ButtonThemeData`、旧的 `button.g.dart` 和 `button/style.dart` 已删除。Android 按钮、输入、确认框、按钮组与 iOS 按钮直接读取 `Tokens.button` 中的 `Style`；原先单独的块级高度使用 `Tokens.buttonBlockHeight`。基础 `ButtonState` 不强制品牌默认样式。不为迁移其他组件预先定义或删除类型。
+`Tokens.button` 只保存 `ButtonThemeData`。基础按钮和 Android、iOS、Windows 的普通按钮都读取这份主题。按钮组、Android 输入框和确认框也从中取尺寸。`heightFor(block: ...)` 决定最小高度，`blockHeight` 省略时回退到 `height`；`button.g.dart` 提供按字段合并。基础按钮没有内置品牌外观。
 
 <a id="button"></a>
 
@@ -180,7 +180,7 @@ void main() {
 | [iOS](../../../packages/ios_ui/lib/src/components/basic/button/index.dart) | 现有带 `GlassSurface` 的 State 直接继承 `ButtonState`。保留按下/移动光源、系统动作字体和减少动态效果 | `IosButton`、`.filled` 的重复声明、向内部 Base Button 转发配置 |
 | [Windows](../../../packages/win_ui/lib/src/components/basic/button/index.dart) | 在该端 State 读取 `ControlSkin`，保留普通与强调外观缓存、Aero、Fluent、高对比度、焦点框 | `WinButton`、品牌外层 StatelessWidget 和重复构造字段 |
 
-**公共声明。** `Button` 保留 `type`、`variant`、`loading`，不加平台字段。`buildStyle()` 返回本次外观，基础实现合并空样式和 `widget.style`。`buildButton()` 返回 `Widget`，内部构造 `Div`。`build` 在 `block` 时直接返回它，其余情况只包 `Center(widthFactor: 1, heightFactor: 1)`。
+**公共声明。** `Button` 保留 `type`、`variant`、`loading`，不加平台字段。`buildStyle()` 返回本次外观，基础实现优先使用 `widget.style`，未声明时才读取祖先的 `ButtonThemeData`。`buildButton()` 返回 `Widget`，内部构造 `Div`。`build` 在 `block` 时直接返回它，其余情况只包 `Center(widthFactor: 1, heightFactor: 1)`。
 
 | 场景 | 当前写法与验收 |
 |---|---|

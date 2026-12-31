@@ -1,4 +1,4 @@
-import 'package:core_widgets/base_widgets.dart' show Components, ThemeType, Tokens;
+import 'package:core_widgets/base_widgets.dart' show ButtonThemeData, Components, ThemeType, Tokens;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
@@ -59,13 +59,14 @@ class IosComponents extends Components {
           Tokens.textColor: const Color(0xff000000),
           Tokens.iconColor: const Color(0xff000000),
           ThemeType.primary: palette.primary,
-          Tokens.buttonBlockHeight: 50,
-          Tokens.button: Style(
-            minHeight: 44,
-            borderRadius: .all(.circular(palette.buttonRadius)),
+          Tokens.button: ButtonThemeData(
+            height: 44,
+            blockHeight: 50,
+            rounded: palette.buttonRadius,
             fontSize: 17,
             iconSize: 20,
             bgColor: const .new(0x00000000),
+            borderWidth: 0,
           ),
         },
         onDark: .new(

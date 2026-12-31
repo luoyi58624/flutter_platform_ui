@@ -15,23 +15,26 @@ class const AndroidThemeExample({super.key}) extends HookWidget {
   Widget build(BuildContext context) {
     // #region usage
     const themes = {
-      'Lake': Style(
-        minHeight: 36,
-        borderRadius: .all(.circular(4)),
+      'Lake': ButtonThemeData(
+        height: 36,
+        rounded: 4,
         bgColor: .new(0xffd6f2f3),
-        border: .all(borderWidth: 1, borderColor: .new(0xff006b79)),
+        borderWidth: 1,
+        borderColor: .new(0xff006b79),
       ),
-      'Clay': Style(
-        minHeight: 44,
-        borderRadius: .all(.circular(12)),
+      'Clay': ButtonThemeData(
+        height: 44,
+        rounded: 12,
         bgColor: .new(0xffffe4d6),
-        border: .all(borderWidth: 2, borderColor: .new(0xffa74322)),
+        borderWidth: 2,
+        borderColor: .new(0xffa74322),
       ),
-      'Plum': Style(
-        minHeight: 52,
-        borderRadius: .all(.circular(26)),
+      'Plum': ButtonThemeData(
+        height: 52,
+        rounded: 26,
         bgColor: .new(0xfff3e0fa),
-        border: .all(borderWidth: 3, borderColor: .new(0xff723780)),
+        borderWidth: 3,
+        borderColor: .new(0xff723780),
       ),
     };
     final accent = useState('Lake');

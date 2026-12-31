@@ -132,7 +132,7 @@ void main() {
       buttons(
         const Center(
           child: Div(
-            style: .new(vars: {Tokens.button: Style(bgColor: .new(0xff2288cc))}),
+            style: .new(vars: {Tokens.button: ButtonThemeData(bgColor: .new(0xff2288cc))}),
             child: Button(
               style: .new(vars: {#size: 12}),
               child: label,
@@ -152,7 +152,7 @@ void main() {
       final button = _MeasuredButton(reads);
       Widget scene(double height) => buttons(
         Div(
-          style: .new(vars: {Tokens.button: Style(minHeight: height)}),
+          style: .new(vars: {Tokens.button: ButtonThemeData(height: height)}),
           child: Center(child: button),
         ),
       );

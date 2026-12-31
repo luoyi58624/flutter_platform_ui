@@ -1,4 +1,5 @@
-import 'package:core_widgets/base_widgets.dart' show ButtonState;
+import 'package:core_widgets/base_widgets.dart' show ButtonState, ButtonThemeData, Tokens;
+import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
@@ -21,7 +22,33 @@ class WinButtonState extends ButtonState {
     final styles = _primary ? _primaryStyles : _regularStyles;
     final defaults = styles[skin] ??= _defaults(skin);
     final noMotion = defaults.transition != null && MediaQuery.maybeDisableAnimationsOf(context) == true;
-    final surface = noMotion ? defaults.copyWith(transition: null) : defaults;
+    var surface = noMotion ? defaults.copyWith(transition: null) : defaults;
+
+    // 缓存只存系统外观。局部主题可以随时覆盖或撤销，不能影响同一外观下的其他按钮。
+    final theme = Div.of(context).getVar<ButtonThemeData>(Tokens.button);
+    if (theme != null) {
+      final fill = skin.contrast || _primary ? null : theme.bgColor;
+      final ink = fill == null ? null : skin.foregroundFor(widget.style?.bgColor ?? fill);
+      final useBorder = !skin.contrast && (theme.borderWidth != null || theme.borderColor != null);
+      surface = surface.copyWith(
+        minHeight: widget.style?.height == null ? theme.heightFor(block: widget.block) ?? surface.minHeight : null,
+        borderRadius: theme.rounded == null ? surface.borderRadius : BorderRadius.circular(theme.rounded!),
+        fontSize: theme.fontSize ?? surface.fontSize,
+        iconSize: theme.iconSize ?? surface.iconSize,
+        border: useBorder ? theme.border : surface.border,
+        bgColor: fill ?? surface.bgColor,
+        // Aero 的不透明渐变会盖住主题底色；悬停和按下时仍使用系统表面及对应的前景。
+        gradient: fill == null ? surface.gradient : null,
+        color: ink ?? surface.color,
+        iconColor: ink ?? surface.iconColor,
+        onHover: ink == null || skin.fluent
+            ? surface.onHover
+            : surface.onHover?.copyWith(color: surface.color, iconColor: surface.iconColor),
+        onTap: ink == null
+            ? surface.onTap
+            : surface.onTap?.copyWith(color: surface.color, iconColor: surface.iconColor),
+      );
+    }
     return (widget.block ? surface.copyWith(width: '100%', widthFactor: null) : surface).merge(widget.style);
   }
 

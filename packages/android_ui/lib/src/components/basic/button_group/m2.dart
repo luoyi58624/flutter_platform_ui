@@ -8,9 +8,9 @@ extension<T> on AndroidButtonGroup<T> {
     border: _m2Edge(vars, state.buttonTheme!, state.disabled, state.selected),
   );
 
-  Color _m2Edge(StyleContext vars, Style theme, bool disabled, bool active) => active
+  Color _m2Edge(StyleContext vars, ButtonThemeData theme, bool disabled, bool active) => active
       ? vars.primary
       : disabled
       ? theme.disabledBgColor
-      : theme.border?.borderTop.borderColor ?? vars.currentColor;
+      : theme.borderColor ?? vars.currentColor;
 }

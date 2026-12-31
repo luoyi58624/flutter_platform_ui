@@ -50,7 +50,7 @@ void main() {
       final elevated = find.byWidgetPredicate((w) => w is Button && w.child == 'Elevated');
       final original = t.element(elevated);
       Color primary() => Div.of(t.element(elevated)).primary;
-      double rounded() => Div.of(t.element(elevated)).getStyle(Tokens.button)!.borderRadius!.resolve(.ltr).topLeft.x;
+      double rounded() => Div.of(t.element(elevated)).getVar<ButtonThemeData>(Tokens.button)!.rounded!;
       final initial = primary();
       expect(rounded(), 6);
       final rect = t.getRect(preview);

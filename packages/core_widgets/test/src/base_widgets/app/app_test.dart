@@ -1,4 +1,5 @@
-import 'package:core_widgets/base_widgets.dart' show App, Button, ButtonState, Components, TokenExt, Tokens;
+import 'package:core_widgets/base_widgets.dart'
+    show App, Button, ButtonState, ButtonThemeData, Components, TokenExt, Tokens;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart' show Event;
 import 'package:core_widgets/flutter_widgets.dart';
@@ -11,7 +12,7 @@ class _TestComponents extends Components {
   @override
   Style get style => super.style.merge(
     const .new(
-      vars: {Tokens.button: Style(minHeight: 42), #spacing: 8},
+      vars: {Tokens.button: ButtonThemeData(height: 42), #spacing: 8},
       onDark: .new(vars: {#spacing: 12}),
     ),
   );
@@ -23,9 +24,6 @@ class _TestComponents extends Components {
 /// 只在最终节点添加按下观察，激活逻辑仍由公共状态处理。
 class _FeedbackState extends ButtonState {
   bool sawPress = false;
-
-  @override
-  Style buildStyle() => StyleContext(context).getStyle(Tokens.button, widget.style) ?? super.buildStyle();
 
   @override
   Event? buildEvent() => super.buildEvent()?.copyWith(

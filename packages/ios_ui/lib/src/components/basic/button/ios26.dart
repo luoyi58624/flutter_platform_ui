@@ -4,7 +4,7 @@ extension on IosButtonState {
   /// 玻璃按钮按下时向触点聚光；减少动态效果时保留静态材质。
   Style _ios26(
     StyleContext vars,
-    Style? theme, {
+    ButtonThemeData? theme, {
     required bool glass,
     required bool reduceMotion,
     required bool track,
@@ -19,7 +19,7 @@ extension on IosButtonState {
     final tint = filled ? .94 : (dark ? .56 : .46);
     final background = glass ? fill.withValues(alpha: fill.a * tint) : fill;
     final pressed = Color.alphaBlend(.new(dark ? 0x26ffffff : 0x18000000), style?.bgColor ?? background);
-    final capsule = style?.borderRadius == null && theme?.borderRadius == BorderRadius.circular(999);
+    final capsule = style?.borderRadius == null && theme?.rounded == 999;
     final filter = capsule ? glassFilter : GlassSurface.fallback;
     final feedback = surface.copyWith(
       bgColor: background,

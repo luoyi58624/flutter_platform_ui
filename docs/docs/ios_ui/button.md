@@ -35,4 +35,4 @@
 - `onTap` 同时响应指针、键盘和读屏激活。若也设置了 `event.onTap`，只调用后者。纯图标按钮用 `semanticLabel` 提供读屏名称。
 - 用 `disabled: true` 禁用按钮。示例中的 `Reset` 仅在数量大于 0 时可用。
 - `block: true` 占满可用宽度。普通和整行按钮的默认最小高度分别为 44 和 50，文字较大时可继续增高。
-- 单个按钮用 `style` 覆盖外观。多个按钮共享的尺寸、字号和圆角可通过 `Tokens.button` 配置 `Style`，详见[基础按钮](../core_widgets/base_widgets/button)。
+- 单个按钮用 `style` 覆盖外观。多个按钮共享的尺寸、字号和圆角可通过 `Tokens.button` 配置 `ButtonThemeData`，详见[基础按钮](../core_widgets/base_widgets/button)。

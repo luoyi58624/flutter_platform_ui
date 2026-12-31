@@ -9,8 +9,7 @@ extension on AndroidButtonState {
     final style = widget.style;
     final block = widget.block;
     final vars = Div.of(context);
-    final theme = vars.getStyle(Tokens.button)!;
-    final height = block ? vars.getVar<double>(Tokens.buttonBlockHeight) ?? theme.minHeight : theme.minHeight;
+    final theme = vars.getVar<ButtonThemeData>(Tokens.button)!;
     final raised = variant == .base && type == null;
     final filled = variant == .base || variant == .flat;
     final accent = vars.getThemeColor(type ?? .primary);
@@ -28,8 +27,7 @@ extension on AndroidButtonState {
         local?.color ?? (bg == fill || bg.a == 0 ? label : vars.onFill(Color.alphaBlend(bg, vars.currentBgColor)));
     final muted = vars.textColor.withValues(alpha: .38);
     final faint = vars.textColor.withValues(alpha: .12);
-    Border? edge(Color? color) =>
-        variant == .outline ? .all(borderWidth: theme.border?.borderTop.borderWidth ?? 1, borderColor: color) : null;
+    Border? edge(Color? color) => variant == .outline ? .all(borderWidth: theme.borderWidth, borderColor: color) : null;
 
     return Style(
       width: block ? '100%' : null,
@@ -37,10 +35,10 @@ extension on AndroidButtonState {
       widthFactor: block ? null : 1,
       heightFactor: 1,
       minWidth: style?.width == null ? 64 : null,
-      minHeight: style?.height == null ? height : null,
+      minHeight: style?.height == null ? theme.heightFor(block: block) : null,
       padding: .symmetric(horizontal: variant == .text ? 12 : 24),
       clipBehavior: .antiAlias,
-      borderRadius: theme.borderRadius,
+      borderRadius: .circular(theme.rounded!),
       fontSize: theme.fontSize,
       fontWeight: .w500,
       lineHeight: 20 / 14,
@@ -50,7 +48,7 @@ extension on AndroidButtonState {
       color: ink,
       iconColor: ink,
       vars: {Tokens.currentColor: ink},
-      border: edge(theme.border?.borderTop.borderColor),
+      border: edge(theme.borderColor),
       userSelect: .none,
       cursor: SystemMouseCursors.click,
       boxShadow: raised ? AndroidShadow.card : null,

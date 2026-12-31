@@ -21,14 +21,14 @@ void main() {
     ButtonGroupItem(value: 'c', child: 'C'),
   ];
 
-  testWidgets('按钮组采用局部样式，基础按钮不继承外观，焦点仍按项保留', (tester) async {
+  testWidgets('基础按钮与按钮组共享主题，局部更新时焦点仍按项保留', (tester) async {
     const group = ButtonGroup<int>(
       items: [
         .new(value: 1, child: 'A'),
         .new(value: 2, child: 'B', style: .new(fontSize: 13)),
       ],
     );
-    Widget scene(Style? theme) => host(
+    Widget scene(ButtonThemeData? theme) => host(
       Div(
         style: .new(vars: {Tokens.button: ?theme}),
         child: const Column(
@@ -49,19 +49,10 @@ void main() {
     final focus = tester.widget<Div>(row('A')).focusNode;
     for (final height in [48.0, 56.0]) {
       await tester.pumpWidget(
-        scene(
-          .new(
-            minHeight: height,
-            borderRadius: .all(.circular(12)),
-            fontSize: 17,
-            iconSize: 22,
-            bgColor: .new(0xffeeeeee),
-            border: .all(borderWidth: 2),
-          ),
-        ),
+        scene(.new(height: height, rounded: 12, fontSize: 17, iconSize: 22, bgColor: .new(0xffeeeeee), borderWidth: 2)),
       );
       expect(tester.getSize(row('A')).height, height);
-      expect(tester.getSize(find.byType(Button)).height, lessThan(height));
+      expect(tester.getSize(find.byType(Button)).height, height);
       final outer = tester.renderObject<RenderDiv>(find.byWidget(group)).committedResolvedStyle.box;
       expect(outer.borderRadius, BorderRadius.circular(12));
       final first = tester.renderObject<RenderDiv>(row('A')).committedResolvedStyle;
@@ -81,7 +72,7 @@ void main() {
     await tester.pumpWidget(
       host(
         const Div(
-          style: .new(vars: {Tokens.buttonBlockHeight: 56, Tokens.button: Style(minHeight: 40, fontSize: 16)}),
+          style: .new(vars: {Tokens.button: ButtonThemeData(height: 40, blockHeight: 56, fontSize: 16)}),
           child: ButtonGroup<int>.single(
             axis: .vertical,
             block: true,

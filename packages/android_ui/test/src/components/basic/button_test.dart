@@ -10,12 +10,13 @@ import '../../../support/host.dart';
 void main() {
   final surfaces = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.button == true);
   testWidgets('公共按钮使用 M2 默认外观，文字按钮透明，显式高度不丢失底色', (tester) async {
-    const theme = Style(
-      minHeight: 48,
-      borderRadius: .all(.circular(12)),
+    const theme = ButtonThemeData(
+      height: 48,
+      rounded: 12,
       iconSize: 22,
       bgColor: .new(0xff243654),
-      border: .all(borderWidth: 3, borderColor: .new(0xff713580)),
+      borderWidth: 3,
+      borderColor: .new(0xff713580),
     );
     await tester.pumpWidget(
       AndroidTestHost.build(
@@ -37,9 +38,9 @@ void main() {
     final buttons = surfaces;
     expect(buttons, findsNWidgets(5));
     final context = tester.element(buttons.first);
-    final defaults = Components.instance.style.vars![Tokens.button] as Style;
+    final defaults = Components.instance.style.vars![Tokens.button] as ButtonThemeData;
     expect(defaults.bgColor, const Color(0xffeeeeee));
-    expect(Div.of(context).getStyle(Tokens.button), defaults.merge(theme));
+    expect(Div.of(context).getVar<ButtonThemeData>(Tokens.button), defaults.merge(theme));
     for (final button in [buttons.first, buttons.at(1)]) {
       expect(tester.getSize(button).height, 48);
       expect(tester.renderObject<RenderDiv>(button).committedResolvedStyle.inheritedBox.iconSize, 22);
@@ -50,7 +51,7 @@ void main() {
     expect(basic.borderRadius, BorderRadius.circular(12));
     expect(basic.bgColor, theme.bgColor);
     expect(basic.border, isNull);
-    expect(brand.border!.borderTop.borderColor, theme.border!.borderTop.borderColor);
+    expect(brand.border!.borderTop.borderColor, theme.borderColor);
     expect(brand.border!.borderTop.borderWidth, 3);
     expect(brand.borderRadius, basic.borderRadius);
     expect(brand.bgColor?.a, 0);
@@ -76,7 +77,7 @@ void main() {
             style: .new(
               vars: {
                 Tokens.currentBgColor: const Color(0xff303030),
-                if (bg != null) Tokens.button: Style(bgColor: bg),
+                if (bg != null) Tokens.button: ButtonThemeData(bgColor: bg),
               },
             ),
             child: const Column(

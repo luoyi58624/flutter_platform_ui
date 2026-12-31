@@ -27,12 +27,13 @@ void main() {
 
   testWidgets('同一份按钮主题决定组内排版、首尾圆角、外框和共用边', (tester) async {
     const ink = Color(0xff914025);
-    const theme = Style(
-      minHeight: 46,
-      borderRadius: .all(.circular(12)),
+    const theme = ButtonThemeData(
+      height: 46,
+      rounded: 12,
       fontSize: 17,
       iconSize: 20,
-      border: .all(borderWidth: 3, borderColor: ink),
+      borderWidth: 3,
+      borderColor: ink,
     );
     await tester.pumpWidget(
       AndroidTestHost.build(
@@ -105,9 +106,7 @@ void main() {
     const marker = ValueKey('content');
     Widget scene(List<int> order, {double width = 1}) => AndroidTestHost.build(
       Div(
-        style: .new(
-          vars: {Tokens.button: Style(border: .all(borderWidth: width, borderColor: null))},
-        ),
+        style: .new(vars: {Tokens.button: ButtonThemeData(borderWidth: width)}),
         child: AndroidButtonGroup<int>(
           autofocus: true,
           items: [
@@ -282,15 +281,7 @@ void main() {
     await tester.pumpWidget(
       AndroidTestHost.build(
         Div(
-          style: .new(
-            vars: {
-              Tokens.button: Style(
-                minHeight: 40,
-                borderRadius: .all(.circular(10)),
-                border: .all(borderWidth: 0, borderColor: null),
-              ),
-            },
-          ),
+          style: .new(vars: {Tokens.button: ButtonThemeData(height: 40, borderWidth: 0, rounded: 10)}),
           child: AndroidButtonGroup<int>(
             axis: .vertical,
             items: [

@@ -67,13 +67,13 @@ final _m2Style = const Components().style.merge(
         settleDuration: .new(milliseconds: 120),
         settleCurve: Curves.easeOut,
       ),
-      Tokens.buttonBlockHeight: 44,
-      Tokens.button: const Style(
-        minHeight: 36,
-        borderRadius: .all(.circular(6)),
+      Tokens.button: const ButtonThemeData(
+        height: 36,
+        blockHeight: 44,
+        rounded: 6,
         fontSize: 14,
         bgColor: .new(0xffeeeeee),
-        border: .all(borderWidth: 1, borderColor: null),
+        borderWidth: 1,
       ),
     },
     onDark: Style(
@@ -88,7 +88,7 @@ final _m2Style = const Components().style.merge(
         ThemeType.warning: Color(0xffb58b51),
         ThemeType.error: Color(0xffb96874),
         Tokens.toast: const Style(bgColor: .new(0xffeeeeee)),
-        Tokens.button: const Style(bgColor: .new(0xff414141)),
+        Tokens.button: const ButtonThemeData(bgColor: .new(0xff414141)),
       },
     ),
   ),

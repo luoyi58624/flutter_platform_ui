@@ -30,6 +30,7 @@ export 'package:core_widgets/base_widgets.dart'
         ThemeType,
         ComponentVariant,
         Button,
+        ButtonThemeData,
         MenuBarState,
         InputState,
         SelectOption,

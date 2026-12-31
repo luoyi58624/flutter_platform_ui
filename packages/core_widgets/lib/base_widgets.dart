@@ -2,7 +2,7 @@
 library;
 
 export 'src/base_widgets/app/index.dart';
-export 'src/base_widgets/basic/button/button.dart' show Button, ButtonState;
+export 'src/base_widgets/basic/button/button.dart' show Button, ButtonState, ButtonThemeData;
 export 'src/base_widgets/basic/card/card.dart' show Card;
 export 'src/base_widgets/forms/button_group/button_group.dart'
     show

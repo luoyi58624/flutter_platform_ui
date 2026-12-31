@@ -105,11 +105,7 @@ void main() {
           ),
         ),
         style: const .new(
-          vars: {
-            ThemeType.primary: Color(0xff123456),
-            Tokens.buttonBlockHeight: 56,
-            Tokens.button: Style(borderRadius: .all(.circular(8))),
-          },
+          vars: {ThemeType.primary: Color(0xff123456), Tokens.button: ButtonThemeData(blockHeight: 56, rounded: 8)},
         ),
       ),
     );

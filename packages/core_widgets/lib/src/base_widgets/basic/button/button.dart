@@ -2,8 +2,60 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
+import 'package:el_annotation/el_annotation.dart' show $absent, ElMergeModel, ElModelGenerator;
 
-import '../../app/index.dart' show ComponentVariant, Components, ThemeType;
+import '../../app/index.dart' show ComponentVariant, Components, ThemeType, Tokens;
+
+part 'button.g.dart';
+
+/// [Button] 和按钮组可通过上层的 [Tokens.button] 指定预设。
+@ElModelGenerator.copy()
+@immutable
+class ButtonThemeData with _$ButtonThemeData {
+  const ButtonThemeData({
+    this.height,
+    this.blockHeight,
+    this.rounded,
+    this.fontSize,
+    this.iconSize,
+    this.bgColor,
+    this.borderWidth,
+    this.borderColor,
+  });
+
+  /// 块级按钮和铺满的按钮组优先使用 [blockHeight]。
+  double? heightFor({required bool block}) => block ? blockHeight ?? height : height;
+
+  /// 普通按钮的最小高度。基础按钮显式指定实例样式时不读取此预设。
+  final double? height;
+
+  /// 块级按钮的最小高度，省略时使用 [height]。
+  final double? blockHeight;
+
+  /// 按钮圆角半径，0 表示直角。
+  final double? rounded;
+
+  /// 按钮文字大小。
+  final double? fontSize;
+
+  /// 按钮内容继承的图标尺寸。
+  final double? iconSize;
+
+  /// 预设背景色。预设中未指定时不填充背景。
+  final Color? bgColor;
+
+  /// 描边宽度。只指定颜色时默认为 1，设为 0 关闭描边。
+  final double? borderWidth;
+
+  /// 描边颜色。品牌的描边按钮可在未指定时跟随前景色。
+  final Color? borderColor;
+
+  /// 基础按钮的统一描边。没有配置边框时不创建装饰。
+  Border? get border {
+    final width = borderWidth ?? (borderColor == null ? 0.0 : 1.0);
+    return width > 0 ? .all(borderWidth: width, borderColor: borderColor) : null;
+  }
+}
 
 /// 普通按钮的声明。应用选择实现，每个挂载位置有独立的 [ButtonState]。
 class Button extends StatefulWidget {
@@ -24,7 +76,7 @@ class Button extends StatefulWidget {
     this.child,
   });
 
-  /// 自定义布局与外观，最后合并到当前实现的样式上。
+  /// 基础按钮传入样式时整份替代预设；平台按钮将其合并到平台外观之上。
   final Style? style;
 
   /// 可覆盖键盘激活策略。显式的 [Event.onTap] 优先于 [onTap]。
@@ -107,9 +159,22 @@ class ButtonState extends State<Button> {
     (widget.event?.onTap ?? widget.onTap)?.call(details);
   }
 
-  /// 基础按钮不指定品牌外观。平台实现合并自己的默认样式和实例样式。
+  /// 只在没有实例样式时订阅上层主题；按钮自身的变量仍留给后代。
   @protected
-  Style buildStyle() => const Style().merge(widget.style);
+  Style buildStyle() {
+    final style = widget.style;
+    if (style != null) return style;
+    final theme = StyleContext(context).getVar<ButtonThemeData>(Tokens.button);
+    if (theme == null) return const .new();
+    return .new(
+      minHeight: theme.heightFor(block: widget.block),
+      borderRadius: theme.rounded == null ? null : .circular(theme.rounded!),
+      fontSize: theme.fontSize,
+      iconSize: theme.iconSize,
+      bgColor: theme.bgColor,
+      border: theme.border,
+    );
+  }
 
   /// 平台跟踪指针时，保留声明中的点击、键盘和自定义事件。
   @protected

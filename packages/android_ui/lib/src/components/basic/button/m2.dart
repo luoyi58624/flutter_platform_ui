@@ -9,8 +9,7 @@ extension on AndroidButtonState {
     final style = widget.style;
     final block = widget.block;
     final vars = Div.of(context);
-    final theme = vars.getStyle(Tokens.button)!;
-    final height = block ? vars.getVar<double>(Tokens.buttonBlockHeight) ?? theme.minHeight : theme.minHeight;
+    final theme = vars.getVar<ButtonThemeData>(Tokens.button)!;
     final raised = variant == .base;
     final text = variant == .text;
     final outlined = variant == .outline;
@@ -34,9 +33,7 @@ extension on AndroidButtonState {
       bgColor: text ? transparent : disabledBackground,
       // 空列表清除基础阴影，null 会保留基础样式。
       boxShadow: const [],
-      border: outlined
-          ? Border.all(borderWidth: theme.border?.borderTop.borderWidth ?? 1, borderColor: disabledBackground)
-          : null,
+      border: outlined ? .all(borderWidth: theme.borderWidth, borderColor: disabledBackground) : null,
     );
     return Style(
       width: block ? '100%' : null,
@@ -44,10 +41,10 @@ extension on AndroidButtonState {
       widthFactor: block ? null : 1,
       heightFactor: 1,
       clipBehavior: .antiAlias,
-      minHeight: style?.height == null ? height : null,
+      minHeight: style?.height == null ? theme.heightFor(block: block) : null,
       minWidth: style?.width == null ? 64 : null,
       padding: const .symmetric(horizontal: 16),
-      borderRadius: theme.borderRadius,
+      borderRadius: .circular(theme.rounded!),
       fontSize: theme.fontSize,
       fontWeight: .w500,
       iconSize: theme.iconSize ?? 16,
@@ -57,12 +54,7 @@ extension on AndroidButtonState {
       iconColor: foreground,
       vars: {Tokens.currentColor: foreground},
       bgColor: bgColor,
-      border: outlined
-          ? Border.all(
-              borderWidth: theme.border?.borderTop.borderWidth ?? 1,
-              borderColor: theme.border?.borderTop.borderColor ?? foreground,
-            )
-          : null,
+      border: outlined ? .all(borderWidth: theme.borderWidth, borderColor: theme.borderColor ?? foreground) : null,
       cursor: SystemMouseCursors.click,
       onHover: raised ? const .new(boxShadow: AndroidShadow.buttonHover) : null,
       onTap: raised ? const .new(boxShadow: AndroidShadow.buttonPressed) : null,
@@ -78,7 +70,7 @@ extension on AndroidButtonState {
 }
 
 /// 仅供 M2 内部使用。禁用色跟随按钮主题底色，不受所在卡片或单个按钮语义色影响。
-extension AndroidButtonColors on Style {
+extension AndroidButtonColors on ButtonThemeData {
   // 浅色 #eee 对应 #e0e0e0 / #a6a6a6，暗色 #414141 对应 #3b3b3b / #8a8a8a。
   Color get disabledBgColor => bgColor!.darken(bgColor!.isDark ? 10 : 6);
   Color get disabledColor => bgColor!.deepen(30.25, darkScale: 38.4);

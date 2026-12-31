@@ -12,6 +12,7 @@ export 'package:core_widgets/base_widgets.dart'
         Tokens,
         TokenExt,
         Button,
+        ButtonThemeData,
         BottomTabBarItem,
         ButtonGroupItem,
         ButtonGroupSelection,

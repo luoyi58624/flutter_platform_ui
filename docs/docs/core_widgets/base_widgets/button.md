@@ -1,8 +1,12 @@
 # Button 按钮
 
-`Button` 是一个有状态组件。`createState()` 调用 `Components.instance.createButtonState()`，每次挂载创建独立的状态。基础实现只把 `style`、事件、语义和内容交给内部的 `Div`，没有默认蓝底、圆角或内边距。
+`Button` 是一个有状态组件。`createState()` 调用 `Components.instance.createButtonState()`，每次挂载创建独立的状态。基础实现把样式、事件、语义和内容交给内部的 `Div`，没有默认蓝底、圆角或内边距。
 
-在 `main()` 中选择 Android、iOS 或 Windows 实现，页面始终写 `Button(onTap: (_) {}, child: '保存')`。平台状态从 `widget` 读取 `type`、`variant` 和 `loading`，实例 `style` 最后合并。Android 和 iOS 的共享尺寸、圆角等可以在祖先 `Div.style.vars` 中设置 `Tokens.button: Style(minHeight: 40, borderRadius: .all(.circular(8)))`。
+在 `main()` 中选择 Android、iOS 或 Windows 实现，页面始终写 `Button(onTap: (_) {}, child: '保存')`。平台状态从 `widget` 读取 `type`、`variant` 和 `loading`，实例 `style` 最后合并。
+
+在祖先 `Div.style.vars` 中设置 `Tokens.button: ButtonThemeData(height: 40, blockHeight: 48, rounded: 8)`，按钮与按钮组即可共享主题。局部主题按字段覆盖祖先值。`block: true` 时优先使用 `blockHeight`，省略时使用 `height`。
+
+基础按钮只有在未传 `style` 时才读取主题，显式传入 `style: const .new()` 可以跳过预设。Android、iOS 和 Windows 按钮先按主题计算平台外观，再合并实例样式。
 
 `event.onTap` 优先于 `onTap`，指针、键盘和读屏使用同一个点击回调。`disabled` 或 `loading` 时禁止激活。`block: true` 不加居中包装；普通按钮按内容居中。
 

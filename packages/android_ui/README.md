@@ -76,7 +76,7 @@ final patterned = button.withRipple(version: .m3); // 只用 M3 波纹
 ```dart
 const Div(
   style: .new(vars: {
-    Tokens.button: Style(bgColor: .new(0xffeeeeee), borderRadius: .all(.circular(8))),
+    Tokens.button: ButtonThemeData(bgColor: .new(0xffeeeeee), rounded: 8),
     Tokens.input: InputThemeData(filled: true),
     Tokens.slider: SliderThemeData(height: 56),
   }),

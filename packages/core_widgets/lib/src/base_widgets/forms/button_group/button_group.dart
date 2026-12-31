@@ -7,7 +7,7 @@ import 'package:flutter/semantics.dart' show SemanticsProperties;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 
 import '../../app/index.dart' show Tokens;
-import '../../basic/button/button.dart' show Button;
+import '../../basic/button/button.dart' show Button, ButtonThemeData;
 import '../checkbox/index.dart';
 import '../radio/index.dart';
 
@@ -252,7 +252,7 @@ class ButtonGroupItemState<T> {
   final Style? groupStyle;
 
   /// 本次构建中各项和装饰共享的按钮主题。
-  final Style? buttonTheme;
+  final ButtonThemeData? buttonTheme;
 
   /// 本项在当前顺序中的位置。
   final int index;

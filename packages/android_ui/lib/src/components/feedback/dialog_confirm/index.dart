@@ -91,10 +91,12 @@ class const AndroidDialogConfirm({
         // 月历、时钟等自管滚动的选择面板有自己的网格遍历顺序，不把其操作提前排到正文之前。
         final panel = title == null && child is Scroll;
         final compact = !panel && box.maxHeight < 176;
-        final theme = Div.of(context).getStyle(Tokens.button, style?.vars?[Tokens.button] as Style?)!;
+        final theme = Div.of(context)
+            .getVar<ButtonThemeData>(Tokens.button)!
+            .merge(style?.vars?[Tokens.button] as ButtonThemeData?);
         final m3 = context.useM3;
         final inset = m3 && !compact ? _m3ActionInset(box, panel) : 8.0;
-        var rowHeight = Style.resolveLength(theme.minHeight, box.maxHeight) ?? (m3 ? 40.0 : 36.0);
+        var rowHeight = theme.height!;
         if (compact) {
           final size = MediaQuery.textScalerOf(context).scale(theme.fontSize!);
           final room = box.maxWidth - 24;

@@ -10,6 +10,98 @@ void main() {
     of: find.byType(Button),
     matching: find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.button == true),
   );
+  testWidgets('Windows 按钮读取局部主题，撤销后恢复当前外观，不影响同级按钮', (t) async {
+    const theme = ButtonThemeData(
+      height: 38,
+      blockHeight: 46,
+      rounded: 7,
+      fontSize: 16,
+      iconSize: 19,
+      bgColor: .new(0xff18456a),
+      borderWidth: 3,
+      borderColor: .new(0xff3278b9),
+    );
+    const sample = Button(child: SizedBox.square(dimension: 12));
+    Widget page(ButtonThemeData? local, {bool aero = false, bool fluent = false}) => WinStage.build(
+      Column(
+        mainAxisSize: .min,
+        children: [
+          sample,
+          Div(
+            style: .new(vars: {Tokens.button: ?local}),
+            child: const Column(
+              mainAxisSize: .min,
+              children: [
+                sample,
+                Button(block: true, child: '整行'),
+                Button(style: .new(height: 28, fontSize: 12), child: '指定尺寸'),
+              ],
+            ),
+          ),
+        ],
+      ),
+      components: .new(win7: aero),
+      fluent: fluent,
+      animations: false,
+    );
+
+    for (final (aero, fluent) in [(false, false), (true, false), (false, true)]) {
+      await t.pumpWidget(page(theme, aero: aero, fluent: fluent));
+      final plain = t.renderObject<RenderDiv>(buttons.first);
+      final local = t.renderObject<RenderDiv>(buttons.at(1));
+      final style = local.committedResolvedStyle;
+      expect(plain.size.height, fluent ? 32 : 24);
+      expect(plain.committedResolvedStyle.box.gradient != null, aero);
+      expect(local.size.height, theme.height);
+      expect(style.box.bgColor, theme.bgColor);
+      expect(style.box.gradient, isNull);
+      expect(style.box.borderRadius, BorderRadius.circular(7));
+      expect(style.box.border!.borderTop.borderColor, theme.borderColor);
+      expect(style.box.border!.borderTop.borderWidth, theme.borderWidth);
+      expect(style.textStyle.fontSize, theme.fontSize);
+      expect(style.inheritedBox.iconSize, theme.iconSize);
+      expect(style.textStyle.color, const Color(0xffffffff));
+      expect(t.getSize(buttons.at(2)).height, theme.blockHeight);
+      expect(t.getSize(buttons.last).height, 28);
+      expect(t.renderObject<RenderDiv>(buttons.last).committedResolvedStyle.textStyle.fontSize, 12);
+
+      await t.pumpWidget(page(const .new(borderWidth: 0), aero: aero, fluent: fluent));
+      expect(local.committedResolvedStyle.box.border, isNull);
+      await t.pumpWidget(page(null, aero: aero, fluent: fluent));
+      expect(t.renderObject<RenderDiv>(buttons.at(1)), same(local));
+      expect(local.size.height, plain.size.height);
+      expect(local.committedResolvedStyle.box, plain.committedResolvedStyle.box);
+    }
+  });
+
+  testWidgets('按钮主题不覆盖主按钮强调色和高对比度配色', (t) async {
+    Widget page(bool contrast) => WinStage.build(
+      MediaQuery(
+        data: MediaQueryData(highContrast: contrast),
+        child: const Div(
+          style: .new(vars: {Tokens.button: ButtonThemeData(height: 40, bgColor: .new(0xff223344), borderWidth: 0)}),
+          child: Column(
+            mainAxisSize: .min,
+            children: [
+              Button(child: '普通'),
+              Button(type: .primary, child: '主按钮'),
+            ],
+          ),
+        ),
+      ),
+    );
+    await t.pumpWidget(page(false));
+    final primary = t.renderObject<RenderDiv>(buttons.last);
+    expect(primary.committedResolvedStyle.box.bgColor, const Color(0xff0078d4));
+    expect(primary.size.height, 40);
+    await t.pumpWidget(page(true));
+    await t.pumpAndSettle();
+    final regular = t.renderObject<RenderDiv>(buttons.first);
+    expect(regular.committedResolvedStyle.box.bgColor, const Color(0xffffffff));
+    expect(regular.committedResolvedStyle.box.border!.borderTop.borderWidth, 2);
+    expect(regular.size.height, 40);
+  });
+
   testWidgets('按钮在自定义中灰和浅色强调色上仍看得清，减少动态效果不影响局部样式', (t) async {
     double contrast(Color a, Color b) {
       final x = a.computeLuminance() + .05, y = b.computeLuminance() + .05;

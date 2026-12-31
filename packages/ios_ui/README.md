@@ -92,7 +92,7 @@ void main() {
 已有导航器时，在应用外放置一次 `App` 即可。若同时使用 Flutter 自带的同名控件，请给导入添加前缀，如 `import 'package:ios_ui/ios_ui.dart' as ios;`。
 
 - 与 `core_widgets` 的基础按钮共用指针、键盘和读屏行为。`event.onTap` 优先于 `onTap`；用 `disabled: true` 显式禁用，纯图标按钮用 `semanticLabel` 命名。
-- `block: true` 占满可用宽度。普通和块级按钮的默认最小高度分别为 44 和 50。通过 `Tokens.button` 设置共享的 `Style`，通过 `ThemeType.primary` 设置强调色，单个按钮的 `style` 最后合并。
+- `block: true` 占满可用宽度。普通和块级按钮的默认最小高度分别为 44 和 50。通过 `Tokens.button` 设置共享的 `ButtonThemeData`，通过 `ThemeType.primary` 设置强调色，单个按钮的 `style` 最后合并。
 - 明暗跟随 `ThemeModeProvider` 或平台。iOS 26 的普通玻璃透出背景色，强调色玻璃保留更浓的着色。在支持 `ImageFilter.shader` 的设备上，默认胶囊使用包内着色器折射背景边缘；其他平台保留模糊、透色和方向性高光。效果由 Flutter 绘制，不调用 UIKit。
 - 高对比度模式改用实色，减少动态效果时关闭缩放和跟手光斑，保留按压明暗反馈。
 

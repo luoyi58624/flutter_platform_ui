@@ -18,7 +18,9 @@ void main() {
     await tester.pumpWidget(
       host(
         Div(
-          style: .new(vars: {Tokens.input: InputThemeData(filled: true), Tokens.buttonBlockHeight: 52}),
+          style: .new(
+            vars: {Tokens.input: InputThemeData(filled: true), Tokens.button: ButtonThemeData(blockHeight: 52)},
+          ),
           child: AndroidInput(focusNode: focus, themeData: .new(filled: false)),
         ),
       ),

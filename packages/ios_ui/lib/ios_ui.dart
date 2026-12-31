@@ -9,6 +9,7 @@ export 'package:core_widgets/base_widgets.dart'
         ComponentVariant,
         Tokens,
         Button,
+        ButtonThemeData,
         BottomTabBarItem,
         ButtonGroupItem,
         FormRule,

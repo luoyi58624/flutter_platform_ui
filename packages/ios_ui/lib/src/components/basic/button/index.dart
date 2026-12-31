@@ -1,4 +1,4 @@
-import 'package:core_widgets/base_widgets.dart' show ButtonState, TokenExt, Tokens;
+import 'package:core_widgets/base_widgets.dart' show ButtonState, ButtonThemeData, TokenExt, Tokens;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/extensions.dart' show StyleTapExt;
@@ -63,7 +63,7 @@ class IosButtonState extends ButtonState with GlassSurface {
     final glass = !widget.disabled && !widget.loading && skin.canUseGlass(context);
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) == true;
     final vars = Div.of(context);
-    final theme = vars.getStyle(Tokens.button);
+    final theme = vars.getVar<ButtonThemeData>(Tokens.button);
     final surface = skin.liquid
         ? _ios26(vars, theme, glass: glass, reduceMotion: reduceMotion, track: _track)
         : _ios18(vars, theme, reduceMotion: reduceMotion);
@@ -73,7 +73,7 @@ class IosButtonState extends ButtonState with GlassSurface {
   /// 在品牌层解析尺寸和圆角，基础按钮直接使用这里交付的整份样式。
   Style _surface(
     StyleContext vars,
-    Style? theme, {
+    ButtonThemeData? theme, {
     required Color normalInk,
     required FontWeight normalWeight,
     required bool fillDisabled,
@@ -90,10 +90,8 @@ class IosButtonState extends ButtonState with GlassSurface {
       widthFactor: widget.block ? null : 1,
       heightFactor: 1,
       minWidth: style?.width == null ? 44 : null,
-      minHeight: style?.height == null
-          ? (widget.block ? vars.getVar<double>(Tokens.buttonBlockHeight) : null) ?? theme?.minHeight
-          : null,
-      borderRadius: theme?.borderRadius,
+      minHeight: style?.height == null ? theme?.heightFor(block: widget.block) : null,
+      borderRadius: theme?.rounded == null ? null : .circular(theme!.rounded!),
       border: theme?.border,
       fontSize: theme?.fontSize,
       iconSize: theme?.iconSize,

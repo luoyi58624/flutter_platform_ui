@@ -82,7 +82,7 @@ void main() {
     final context = await mount(tester);
     final result = AndroidDialogConfirm.show(
       context,
-      style: const .new(vars: {Tokens.button: Style(minHeight: 60)}),
+      style: const .new(vars: {Tokens.button: ButtonThemeData(height: 60)}),
       child: '是否继续？',
     );
     await tester.pumpAndSettle();

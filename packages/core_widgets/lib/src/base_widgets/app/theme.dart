@@ -89,11 +89,8 @@ class Tokens {
   /// 当前容器的文本色，未指定时跟随 [textColor]。
   static const currentColor = #currentColor;
 
-  /// 平台按钮和按钮组共用的尺寸、排版、背景与描边（Style）。
+  /// 按钮和按钮组共用的尺寸、排版、背景与描边（ButtonThemeData）。
   static const button = #button;
-
-  /// 块级按钮和按钮组的最小高度，未指定时沿用普通按钮。
-  static const buttonBlockHeight = #buttonBlockHeight;
 
   /// 图标按钮的热区和图标样式（Style）。
   static const iconButton = #iconButton;

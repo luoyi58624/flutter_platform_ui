@@ -48,10 +48,7 @@ void main() {
       scene(
         buttons,
         style: const .new(
-          vars: {
-            Tokens.button: Style(minHeight: 46, borderRadius: .all(.circular(14))),
-            ThemeType.primary: Color(0xffffeb3b),
-          },
+          vars: {Tokens.button: ButtonThemeData(height: 46, rounded: 14), ThemeType.primary: Color(0xffffeb3b)},
         ),
       ),
     );

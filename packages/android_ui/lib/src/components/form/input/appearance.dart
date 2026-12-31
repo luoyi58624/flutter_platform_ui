@@ -118,13 +118,13 @@ extension InputAppearance on InputThemeData {
       border: line(ink.withValues(alpha: .12)),
       cursor: SystemMouseCursors.forbidden,
     );
-    final buttons = vars.getStyle(Tokens.button)!;
+    final buttons = vars.getVar<ButtonThemeData>(Tokens.button)!;
     final compact = theme?.compact ?? compactByDefault;
     final height = compact
-        ? Style.resolveLength(buttons.minHeight, double.infinity) ?? (m3 ? 40.0 : 36.0)
+        ? buttons.height!
         : m3
         ? 56.0
-        : vars.getVar<double>(Tokens.buttonBlockHeight)!;
+        : buttons.blockHeight!;
     final fontSize = compact ? buttons.fontSize! : 16.0;
     final leading = compact ? 20 / 14 : 1.5;
     final padding =
