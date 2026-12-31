@@ -1,16 +1,51 @@
-import 'package:core_widgets/base_widgets.dart';
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:example/main.dart';
+import 'package:example/src/pages/platform_button/index.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   final surface = find.byType(Div);
-  Widget host(NewButton button) => Directionality(
+  Widget host(Button button) => Directionality(
     textDirection: .ltr,
     child: Center(child: button),
   );
+
+  testWidgets('首页按钮多态切换真实的 State，离开示例恢复原来的平台实例', (tester) async {
+    final previous = PlatformComponents.instance;
+    addTearDown(() => PlatformComponents.instance = previous);
+    await tester.pumpWidget(const MainApp());
+    await tester.pumpAndSettle();
+    final entry = find.byWidgetPredicate((widget) => widget is Div && widget.child == '按钮多态');
+    await Scroll.reveal(tester.element(entry));
+    await tester.tap(entry);
+    await tester.pumpAndSettle();
+
+    final button = find.byType(Button);
+    final desktop = tester.state<ButtonState>(button);
+    final desktopHeight = tester.getSize(button).height;
+    expect(PlatformComponents.instance, isA<DesktopComponents>());
+    expect(desktop, isA<DesktopButtonState>());
+
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    final mobile = tester.state<ButtonState>(button);
+    expect(desktop.mounted, isFalse);
+    expect(PlatformComponents.instance, isA<MobileComponents>());
+    expect(mobile, isA<MobileButtonState>());
+    expect(tester.getSize(button).height, greaterThan(desktopHeight));
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(mobile.mounted, isFalse);
+    expect(tester.state<ButtonState>(button), isA<DesktopButtonState>());
+
+    await tester.tap(find.byKey(const ValueKey('back')));
+    await tester.pumpAndSettle();
+    expect(PlatformComponents.instance, same(previous));
+  });
 
   testWidgets('无预设外观，指针、回车、空格和读屏共用点击回调', (tester) async {
     var taps = 0;

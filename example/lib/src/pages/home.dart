@@ -46,7 +46,7 @@ class HomePage extends StatelessWidget {
                 tile('滚动性能对比', '/scroll-performance', 'Scroll · ListView'),
                 tile('IDE 面板', '/ide', 'Div · Split Pane'),
                 tile('按钮', '/button', 'Button'),
-                tile('按钮多态', '/button-spi', 'Button · 模拟 SPI'),
+                tile('按钮多态', '/button-spi', 'Button · 平台 State'),
                 tile('右键菜单', '/context-menu', 'ContextMenu'),
               ]),
               MobileSettingGroup([

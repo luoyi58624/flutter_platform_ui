@@ -2,7 +2,6 @@
 library;
 
 export 'src/base_widgets/basic/button/button.dart' show Button, ButtonElement, ButtonFactory, ButtonThemeData;
-export 'src/base_widgets/basic/button/new_button.dart' show NewButton;
 export 'src/base_widgets/basic/card/card.dart' show Card;
 export 'src/base_widgets/forms/button_group/button_group.dart'
     show

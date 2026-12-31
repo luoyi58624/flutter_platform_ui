@@ -3,8 +3,17 @@ import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
-/// 无预设外观的按钮。内部使用 [Div]，为 [Event.onTap] 补充键盘和读屏激活。
-class const NewButton({
+/// 平台组件入口。默认实现只提供按钮行为，不指定外观。
+class PlatformComponents {
+  /// 新挂载的按钮从当前实例获取实现。
+  static PlatformComponents instance = .new();
+
+  /// 每次挂载都创建独立的状态，不能在多个按钮之间共享。
+  ButtonState createButtonState() => .new();
+}
+
+/// 各平台共用的按钮声明，实际的 [ButtonState] 由 [PlatformComponents.instance] 创建。
+class const Button({
   super.key,
 
   /// 直接交给 [Div] 的布局、外观和状态样式。
@@ -32,10 +41,17 @@ class const NewButton({
   final Object? child,
 }) extends StatefulWidget {
   @override
-  State<NewButton> createState() => NewButtonState();
+  // 此处刻意委托给当前平台，每次挂载都返回新的 ButtonState。
+  // ignore: no_logic_in_create_state
+  ButtonState createState() => PlatformComponents.instance.createButtonState();
 }
 
-class NewButtonState extends State<NewButton> {
+/// 共用 [Div] 的交互和语义。平台可以提供默认外观，也可以覆写 [build]。
+class ButtonState extends State<Button> {
+  /// 调用方未声明样式时使用的平台外观。
+  @protected
+  Style? get defaultStyle => null;
+
   /// 指针、键盘和读屏使用同一个点击回调。
   EventHandler<TapEventDetails>? get _onTap => widget.event?.onTap ?? widget.onTap;
 
@@ -62,7 +78,7 @@ class NewButtonState extends State<NewButton> {
   Widget build(BuildContext context) {
     final event = _event;
     return Div(
-      style: widget.style,
+      style: widget.style ?? defaultStyle,
       event: event,
       semantics: .new(
         container: true,
