@@ -175,7 +175,7 @@ export const material: Section[] = [
       {
         text: '按钮、卡片与列表', link: '/android_ui/basics',
         description: '选择份数，加入清单；用整行开关和独立操作做通知设置。',
-        keywords: 'AndroidButton AndroidButtonGroup AndroidTheme ThemeType 局部主题色 AndroidIconButton 波纹 withRipple hoverOpacity rippleOpacity AndroidCard AndroidSwitch AndroidListGroup AndroidListTile AndroidDivider',
+        keywords: 'AndroidButton ButtonGroup AndroidTheme ThemeType 局部主题色 AndroidIconButton 波纹 withRipple hoverOpacity rippleOpacity AndroidCard AndroidSwitch AndroidListGroup AndroidListTile AndroidDivider',
       },
       {
         text: '表单与选项', link: '/android_ui/forms',
@@ -276,7 +276,7 @@ export const ios: Section[] = [
       {
         text: '开关、滑块与分段选择', link: '/ios_ui/controls',
         description: '用分段选择器切换外观，开关控制音量滑块，保留当前设置。',
-        keywords: 'IosSwitch IosSlider IosSegmentedControl ButtonGroupItem modelValue step',
+        keywords: 'IosSwitch IosSlider ButtonGroup.single Option modelValue step',
       },
       {
         text: 'IosActivityIndicator 加载指示器', link: '/ios_ui/activity_indicator',

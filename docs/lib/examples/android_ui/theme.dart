@@ -88,11 +88,11 @@ class const AndroidThemeExample({super.key}) extends HookWidget {
                 onTap: toggle,
                 child: 'Flat',
               ),
-              const AndroidButtonGroup<int>.single(
+              const ButtonGroup<int>.single(
                 value: 1,
-                items: [
-                  .new(value: 1, child: 'One'),
-                  .new(value: 2, child: 'Two'),
+                children: [
+                  .new(value: 1, label: 'One'),
+                  .new(value: 2, label: 'Two'),
                 ],
               ),
             ],

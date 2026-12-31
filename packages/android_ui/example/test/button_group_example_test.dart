@@ -5,7 +5,7 @@ import 'package:core_widgets/cores.dart' show Text;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
-import 'package:android_ui/android_ui.dart' show Scroll, AndroidButtonGroup;
+import 'package:android_ui/android_ui.dart' show Scroll, ButtonGroup;
 
 import 'support/gallery_find.dart';
 import 'support/evidence.dart';
@@ -57,7 +57,7 @@ void main() {
 
   testWidgets('320 宽大字 RTL：竖向命令遵守上下限，禁用不响应，不重建无关的对齐组', (tester) async {
     await mount(tester, narrow: true);
-    final group = find.byType(AndroidButtonGroup<TextAlign>);
+    final group = find.byType(ButtonGroup<TextAlign?>);
     final initial = tester.widget(group);
     final grow = action('放大标题');
     final shrink = action('缩小标题');

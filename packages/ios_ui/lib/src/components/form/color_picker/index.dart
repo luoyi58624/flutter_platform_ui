@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui show Gradient;
 
-import 'package:core_widgets/base_widgets.dart' show TokenExt;
+import 'package:core_widgets/base_widgets.dart' show ButtonGroup, TokenExt;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/widgets.dart' show ModelValue, ModelValueMixin;
@@ -10,7 +10,6 @@ import 'package:flutter/services.dart'
     show FilteringTextInputFormatter, LengthLimitingTextInputFormatter, LogicalKeyboardKey;
 
 import '../../skin/index.dart';
-import '../segmented_control/index.dart';
 import '../slider/index.dart';
 import '../text_field/index.dart';
 
@@ -207,16 +206,17 @@ class _ColorPickerState extends State<IosColorPicker> with ModelValueMixin<IosCo
     return Column(
       mainAxisSize: .min,
       children: [
-        IosSegmentedControl<IosColorPickerMode>(
+        ButtonGroup<IosColorPickerMode>.single(
+          block: true,
           value: _mode,
           disabled: widget.disabled,
-          items: [
-            .new(value: .grid, child: title(labels.grid), semanticLabel: labels.grid),
-            .new(value: .spectrum, child: title(labels.spectrum), semanticLabel: labels.spectrum),
-            .new(value: .sliders, child: title(labels.sliders), semanticLabel: labels.sliders),
+          children: [
+            .new(value: IosColorPickerMode.grid, label: title(labels.grid)),
+            .new(value: IosColorPickerMode.spectrum, label: title(labels.spectrum)),
+            .new(value: IosColorPickerMode.sliders, label: title(labels.sliders)),
           ],
           onChanged: (mode) {
-            if (mode != null) setState(() => _mode = mode);
+            setState(() => _mode = mode);
           },
         ),
         const SizedBox(height: 14),

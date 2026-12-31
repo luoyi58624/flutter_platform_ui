@@ -26,20 +26,21 @@ void main() {
   Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
   final glass = find.byWidgetPredicate((w) => w is Div && w.style?.gradient != null && w.style?.backdropFilter != null);
 
-  testWidgets('关闭越界跟随后，跨分段仍只有一块透镜，取消或移出后回到原值', (tester) async {
+  testWidgets('滑选始终跟随手指，取消时还原，越界松手时提交对应分段', (tester) async {
     final calls = <int?>[];
     final model = ValueNotifier<int?>(1);
     addTearDown(model.dispose);
     await tester.pumpWidget(
       host(
-        IosSegmentedControl<int>(
-          followFinger: false,
+        ButtonGroup<int?>.single(
+          block: true,
+          mandatory: true,
           modelValue: model,
           onChanged: calls.add,
-          items: const [
-            .new(value: 1, child: '日'),
-            .new(value: 2, child: '周'),
-            .new(value: 3, child: '月'),
+          children: const [
+            .new(value: 1, label: '日'),
+            .new(value: 2, label: '周'),
+            .new(value: 3, label: '月'),
           ],
         ),
       ),
@@ -76,20 +77,20 @@ void main() {
         await drag.up();
       }
       await tester.pumpAndSettle();
-      expect(calls, [3]);
+      expect(calls, cancel ? [3] : [3, 1]);
       expect(glass, findsNothing);
     }
   });
 
   testWidgets('非等宽反向分段支持鼠标拖选；高对比度不启动折射', (tester) async {
     final calls = <int?>[];
-    final picker = IosSegmentedControl<int>(
+    final picker = ButtonGroup<int>.single(
       value: 1,
       block: false,
       onChanged: calls.add,
-      items: const [
-        .new(value: 1, child: 'A'),
-        .new(value: 2, child: 'Longer'),
+      children: const [
+        .new(value: 1, label: 'A'),
+        .new(value: 2, label: 'Longer'),
       ],
     );
     await tester.pumpWidget(host(picker, direction: .rtl, contrast: true, reduce: true));

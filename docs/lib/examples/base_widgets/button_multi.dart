@@ -50,18 +50,19 @@ class const FilterButtons({
   required final ValueChanged<List<String>> onChanged,
 }) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => ButtonGroup<String>.multi(
-    values: values,
+  Widget build(BuildContext context) => ButtonGroup<List<String>>.multi(
+    value: values,
     min: min,
     max: max,
-    onValuesChanged: onChanged,
-    items: [for (final tag in options) .new(value: tag, child: tag)],
-    itemStyleBuilder: (_, item) => .new(
+    onChanged: onChanged,
+    children: [for (final tag in options) .new(value: tag, label: tag)],
+    itemStyle: .new(
       width: 62,
       height: 38,
-      bgColor: .new(item.selected ? 0xff5541ac : 0xffefebff),
-      color: .new(item.selected ? 0xffffffff : 0xff5541ac),
-      opacity: item.disabled ? .55 : 1,
+      bgColor: .new(0xffefebff),
+      color: .new(0xff5541ac),
+      onSelected: .new(bgColor: .new(0xff5541ac), color: .new(0xffffffff)),
+      onDisabled: .new(opacity: .55),
       borderRadius: .circular(9),
     ),
   );

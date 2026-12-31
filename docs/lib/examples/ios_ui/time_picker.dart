@@ -73,12 +73,14 @@ class _Clocks extends HookWidget {
         mainAxisSize: .min,
         spacing: 14,
         children: [
-          IosSegmentedControl<int>(
+          ButtonGroup<int?>.single(
+            block: true,
+            mandatory: true,
             modelValue: mode,
-            items: const [
-              .new(value: 0, child: 'Date'),
-              .new(value: 1, child: 'Clock'),
-              .new(value: 2, child: 'Timer'),
+            children: const [
+              .new(value: 0, label: 'Date'),
+              .new(value: 1, label: 'Clock'),
+              .new(value: 2, label: 'Timer'),
             ],
           ),
           editor,

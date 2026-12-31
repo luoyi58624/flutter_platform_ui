@@ -13,10 +13,10 @@ export 'package:core_widgets/base_widgets.dart'
         TokenExt,
         Button,
         ButtonThemeData,
+        ButtonGroup,
+        Option,
         IconButton,
         BottomTabBarItem,
-        ButtonGroupItem,
-        ButtonGroupSelection,
         InputThemeData,
         SliderThemeData,
         SwitchThemeData,
@@ -144,7 +144,6 @@ export 'src/commons/ripple/index.dart' show AndroidRippleExt, AndroidRippleContr
 export 'src/commons/shadow.dart' show AndroidShadow;
 export 'src/app/index.dart' show AndroidVersion, AndroidComponents, AndroidSelectionStyle;
 export 'src/selection/menus.dart' show AndroidSelectionMenus;
-export 'src/components/basic/button_group/index.dart' show AndroidButtonGroup;
 export 'src/components/basic/card/index.dart' show AndroidCard;
 export 'src/components/basic/divider/index.dart' show AndroidDivider;
 export 'src/components/basic/icon/index.dart' show AndroidPlatformIcons;

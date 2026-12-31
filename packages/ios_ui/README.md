@@ -41,7 +41,7 @@
 | [`IosTabScaffold`、`IosTabView`、`IosTabController`](../../docs/docs/ios_ui/app.md) | 按需创建并保留独立的标签页导航栈 |
 | `IosSwitch` | 点击或横拖切换，异步确认期间显示加载状态 |
 | `IosSlider` | 单值调节，支持连续或按步长调节、键盘和读屏操作 |
-| `IosSegmentedControl<T>` | 在一组 `ButtonGroupItem<T>` 之间单选，支持逐项禁用 |
+| `ButtonGroup<T>.single` | 在一组 `Option` 之间滑动单选，支持逐项禁用 |
 | `IosActivityIndicator` | 八段加载指示器，支持暂停、自定义颜色、半径和读屏描述 |
 | `IosTextField` | 单行、密码与多行编辑，支持前后缀、长度限制和清除按钮 |
 | `IosSearchTextField` | 带放大镜和清除按钮的搜索框，支持键盘确认 |
@@ -61,7 +61,7 @@
 
 选择与设置：[日期](../../docs/docs/ios_ui/date_picker.md) · [滚轮](../../docs/docs/ios_ui/picker.md) · [确认框](../../docs/docs/ios_ui/alert_dialog.md) · [长按菜单](../../docs/docs/ios_ui/context_menu.md) · [提醒设置](../../docs/docs/ios_ui/list_section.md)。
 
-[分段选择器](../../docs/docs/ios_ui/controls.md)、[固定页签](../../docs/docs/ios_ui/tabs.md)、[底栏](../../docs/docs/ios_ui/navigation.md)和[分组工具栏](../../docs/docs/ios_ui/toolbar.md)默认开启 `followFinger`。按住移出仍跟随横坐标，松手才提交起手组内的最后一项。可设为 `false` 恢复移出取消。菜单、对话框、步进器、破坏性操作和“更多”仍需实际命中。
+[分段选择器](../../docs/docs/ios_ui/controls.md)始终跟随手指。按住移出仍跟随横坐标，松手才提交起手组内的最后一项。[固定页签](../../docs/docs/ios_ui/tabs.md)、[底栏](../../docs/docs/ios_ui/navigation.md)和[分组工具栏](../../docs/docs/ios_ui/toolbar.md)也默认跟随，可设置 `followFinger: false` 恢复移出取消。菜单、对话框、步进器、破坏性操作和“更多”仍需实际命中。
 
 日期和普通滚轮在减速时可以立即再次拖动。支持背景着色器的平台使用边缘折射，其余平台使用模糊、局部高光和阴影。高对比度模式保留实色，减少动态效果时避免弹性缩放。
 

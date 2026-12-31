@@ -3,16 +3,9 @@ library;
 
 export 'src/components/app/index.dart';
 export 'src/components/basic/button/button.dart' show Button, ButtonState, ButtonThemeData;
+export 'src/components/basic/button_group/button_group.dart' show ButtonGroup, ButtonGroupState;
 export 'src/components/basic/icon_button/icon_button.dart' show IconButton, IconButtonState;
 export 'src/components/basic/card/card.dart' show Card;
-export 'src/components/basic/button_group/button_group.dart'
-    show
-        ButtonGroup,
-        ButtonGroupSelection,
-        ButtonGroupItem,
-        ButtonGroupItemState,
-        ButtonGroupItemBuilder,
-        ButtonGroupItemStyleBuilder;
 export 'src/components/forms/checkbox/index.dart';
 export 'src/components/overlays/dialog/actions.dart'
     show DialogActions, DialogActionsState, DialogActionsBuilder, DialogActionCallback;

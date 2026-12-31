@@ -105,11 +105,12 @@ void main() {
   testWidgets('起跳途中改为拖动，逐渐追上触点，接管后反向也不重播动画', (tester) async {
     await tester.pumpWidget(
       host(
-        const IosSegmentedControl<int>(
+        const ButtonGroup<int>.single(
+          block: true,
           value: 0,
-          items: [
-            .new(value: 0, child: 'One'),
-            .new(value: 1, child: 'Two'),
+          children: [
+            .new(value: 0, label: 'One'),
+            .new(value: 1, label: 'Two'),
           ],
         ),
       ),
@@ -235,11 +236,12 @@ void main() {
   testWidgets('偏心起手每帧移动 3 像素，跨分段不能停住再跳，反向也应当帧跟手', (tester) async {
     await tester.pumpWidget(
       host(
-        const IosSegmentedControl<int>(
+        const ButtonGroup<int>.single(
+          block: true,
           value: 26,
-          items: [
-            .new(value: 18, child: 'iOS 18'),
-            .new(value: 26, child: 'iOS 26'),
+          children: [
+            .new(value: 18, label: 'iOS 18'),
+            .new(value: 26, label: 'iOS 26'),
           ],
         ),
       ),
@@ -268,11 +270,12 @@ void main() {
   testWidgets('轻按其他分段保留过渡，拖动接管后同一帧跟手，松手从末次显示位置吸附', (tester) async {
     await tester.pumpWidget(
       host(
-        const IosSegmentedControl<int>(
+        const ButtonGroup<int>.single(
+          block: true,
           value: 0,
-          items: [
-            .new(value: 0, child: 'Left'),
-            .new(value: 1, child: 'Right'),
+          children: [
+            .new(value: 0, label: 'Left'),
+            .new(value: 1, label: 'Right'),
           ],
         ),
       ),
@@ -339,14 +342,14 @@ void main() {
     final calls = <int?>[];
     await tester.pumpWidget(
       host(
-        IosSegmentedControl<int>(
+        ButtonGroup<int?>.single(
+          mandatory: true,
           block: false,
-          followFinger: true,
           modelValue: model,
           onChanged: calls.add,
-          items: const [
-            .new(value: 0, child: 'A'),
-            .new(value: 1, child: 'Longer'),
+          children: const [
+            .new(value: 0, label: 'A'),
+            .new(value: 1, label: 'Longer'),
           ],
         ),
         direction: .rtl,

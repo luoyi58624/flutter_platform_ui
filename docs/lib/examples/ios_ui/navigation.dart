@@ -70,16 +70,18 @@ class _Trips extends HookWidget {
                   style: const .new(fontSize: 28, fontWeight: .w600),
                   child: place,
                 ),
-                IosSegmentedControl<IosVersion>(
+                ButtonGroup<IosVersion?>.single(
+                  block: true,
+                  mandatory: true,
                   modelValue: version,
                   onChanged: (next) {
                     if (next != null) {
                       Components.instance = IosComponents(version: next);
                     }
                   },
-                  items: const [
-                    .new(value: .ios18, child: 'iOS 18'),
-                    .new(value: .ios26, child: 'iOS 26'),
+                  children: const [
+                    .new(value: IosVersion.ios18, label: 'iOS 18'),
+                    .new(value: IosVersion.ios26, label: 'iOS 26'),
                   ],
                 ),
               ],

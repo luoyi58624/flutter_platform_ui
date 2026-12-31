@@ -25,13 +25,13 @@ class const AndroidFiltersExample({super.key}) extends HookWidget {
       mainAxisSize: .min,
       spacing: 20,
       children: [
-        AndroidButtonGroup<String>.multi(
-          values: flags.value,
-          onValuesChanged: (v) => flags.value = v,
-          items: const [
-            .new(value: 'Bold', child: 'B'),
-            .new(value: 'Blue', child: 'A'),
-            .new(value: 'Large', child: 'A+'),
+        ButtonGroup<List<String>>.multi(
+          value: flags.value,
+          onChanged: (v) => flags.value = v,
+          children: const [
+            .new(value: 'Bold', label: 'B'),
+            .new(value: 'Blue', label: 'A'),
+            .new(value: 'Large', label: 'A+'),
           ],
         ),
         Text(

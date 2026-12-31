@@ -1,7 +1,6 @@
 import 'package:core_widgets/base_widgets.dart';
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart' show Style;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -16,22 +15,23 @@ void main() {
     ),
   );
   final items = [
-    ButtonGroupItem(value: 'a', child: 'A'),
-    ButtonGroupItem(value: 'b', child: 'B', disabled: true),
-    ButtonGroupItem(value: 'c', child: 'C'),
+    Option(value: 'a', label: 'A'),
+    Option(value: 'b', label: 'B', disabled: true),
+    Option(value: 'c', label: 'C'),
   ];
 
   testWidgets('基础按钮与按钮组共享主题，局部更新时焦点仍按项保留', (tester) async {
-    const group = ButtonGroup<int>(
-      items: [
-        .new(value: 1, child: 'A'),
-        .new(value: 2, child: 'B', style: .new(fontSize: 13)),
+    final group = ButtonGroup<int>(
+      itemStyleBuilder: (_, index) => index == 1 ? const .new(fontSize: 13) : null,
+      children: [
+        .new(value: 1, label: 'A'),
+        .new(value: 2, label: 'B'),
       ],
     );
     Widget scene(ButtonThemeData? theme) => host(
       Div(
         style: .new(vars: {Tokens.button: ?theme}),
-        child: const Column(
+        child: Column(
           mainAxisSize: .min,
           children: [
             Button(child: 'Save'),
@@ -73,15 +73,17 @@ void main() {
   testWidgets('纵向铺满组中，单项样式替换共享样式，共享样式替换主题', (tester) async {
     await tester.pumpWidget(
       host(
-        const Div(
-          style: .new(vars: {Tokens.button: ButtonThemeData(minHeight: 40, blockMinHeight: 56, fontSize: 16)}),
-          child: ButtonGroup<int>.single(
+        Div(
+          style: const .new(vars: {Tokens.button: ButtonThemeData(minHeight: 40, blockMinHeight: 56, fontSize: 16)}),
+          child: ButtonGroup<int?>.single(
+            mandatory: true,
+            itemStyleBuilder: (_, index) => index == 1 ? const .new(height: 30) : null,
             axis: .vertical,
             block: true,
-            itemStyle: .new(height: 38, fontSize: 15),
-            items: [
-              .new(value: 1, child: 'A'),
-              .new(value: 2, child: 'B', style: .new(height: 30)),
+            itemStyle: const .new(height: 38, fontSize: 15),
+            children: [
+              .new(value: 1, label: 'A'),
+              .new(value: 2, label: 'B'),
             ],
           ),
         ),
@@ -101,14 +103,12 @@ void main() {
         await tester.pumpWidget(
           host(
             ButtonGroup<int>(
+              onChanged: (_) => calls++,
               axis: axis,
               block: block,
-              items: [
-                ButtonGroupItem(value: 1, child: 'A', onPressed: () => calls++),
-                ButtonGroupItem(
-                  value: 2,
-                  child: LayoutBuilder(builder: (_, _) => const SizedBox(width: 96, height: 60)),
-                ),
+              children: [
+                .new(value: 1, label: 'A'),
+                .new(value: 2, label: LayoutBuilder(builder: (_, _) => const SizedBox(width: 96, height: 60))),
               ],
             ),
             direction: .rtl,
@@ -145,11 +145,11 @@ void main() {
           ButtonGroup<int>(
             axis: axis,
             block: block,
-            items: [
-              ButtonGroupItem(value: 0, child: const SizedBox.square(dimension: 56)),
-              ButtonGroupItem(
+            children: [
+              .new(value: 0, label: const SizedBox.square(dimension: 56)),
+              .new(
                 value: 1,
-                child: ValueListenableBuilder<double>(
+                label: ValueListenableBuilder<double>(
                   valueListenable: extent,
                   builder: (_, value, _) => SizedBox.square(dimension: value),
                 ),
@@ -178,7 +178,15 @@ void main() {
     addTearDown(model.dispose);
     final changes = <String?>[];
     await tester.pumpWidget(
-      host(ButtonGroup.single(items: items, modelValue: model, onChanged: changes.add, autofocus: true)),
+      host(
+        ButtonGroup.single(
+          mandatory: true,
+          children: items,
+          modelValue: model,
+          onChanged: changes.add,
+          autofocus: true,
+        ),
+      ),
     );
     await tester.pumpAndSettle();
     expect(tester.widget<Div>(row('A')).focusNode!.hasPrimaryFocus, true);
@@ -216,11 +224,12 @@ void main() {
           model: data,
           child: FormItem(
             prop: 'choices',
-            child: ButtonGroup<String>.multi(
+            child: ButtonGroup<List<String>>.multi(
+              onChanged: (_) => calls++,
               min: 1,
               max: 2,
-              items: [
-                for (final v in ['a', 'b', 'c']) ButtonGroupItem(value: v, child: v, onPressed: () => calls++),
+              children: [
+                for (final v in ['a', 'b', 'c']) .new(value: v, label: v),
               ],
             ),
           ),
@@ -247,10 +256,11 @@ void main() {
     var calls = 0;
     Widget scene(List<int> order, Axis axis, {bool block = false}) => host(
       ButtonGroup<int>(
+        onChanged: (_) => calls++,
         axis: axis,
         block: block,
         autofocus: true,
-        items: [for (final i in order) ButtonGroupItem(value: i, child: '$i', onPressed: () => calls++)],
+        children: [for (final i in order) .new(value: i, label: '$i')],
       ),
       direction: .rtl,
     );
@@ -285,16 +295,9 @@ void main() {
     var calls = 0;
     Widget scene(List<int> values, {bool disableFirst = false}) => host(
       ButtonGroup<int>(
+        onChanged: (_) => calls++,
         autofocus: true,
-        items: [
-          for (final v in values)
-            ButtonGroupItem(
-              value: v,
-              child: '$v',
-              disabled: disableFirst && v == values.first,
-              onPressed: () => calls++,
-            ),
-        ],
+        children: [for (final v in values) .new(value: v, label: '$v', disabled: disableFirst && v == values.first)],
       ),
     );
     await tester.pumpWidget(scene([1, 2]));
@@ -318,7 +321,7 @@ void main() {
     Widget scene(bool empty) => host(
       Column(
         children: [
-          ButtonGroup<String>(items: empty ? [] : items),
+          ButtonGroup<String>(children: empty ? [] : items),
           Focus(focusNode: other, child: const SizedBox.square(dimension: 32)),
         ],
       ),
@@ -342,13 +345,13 @@ void main() {
     addTearDown(model.dispose);
     await tester.pumpWidget(
       host(
-        ButtonGroup<List<int>>.multi(
+        ButtonGroup<List<List<int>>>.multi(
           min: 1,
           max: 2,
-          modelValues: model,
-          items: const [
-            ButtonGroupItem(value: a, child: 'A'),
-            ButtonGroupItem(value: b, child: 'B'),
+          modelValue: model,
+          children: const [
+            .new(value: a, label: 'A'),
+            .new(value: b, label: 'B'),
           ],
         ),
       ),
@@ -367,10 +370,11 @@ void main() {
       SizedBox(
         width: width,
         child: ButtonGroup<int>(
+          itemStyleBuilder: (_, index) => index == 0 ? const .new(width: 40) : null,
           autofocus: true,
-          items: [
-            ButtonGroupItem(value: 0, child: 'A', style: const Style(width: 40)),
-            ButtonGroupItem(value: 1, child: LayoutBuilder(builder: (_, _) => const SizedBox(width: 180, height: 56))),
+          children: [
+            .new(value: 0, label: 'A'),
+            .new(value: 1, label: LayoutBuilder(builder: (_, _) => const SizedBox(width: 180, height: 56))),
           ],
         ),
       ),

@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/base_widgets.dart' as base show ButtonGroup, ButtonGroupItem, ButtonGroupItemState;
-import 'package:core_widgets/cores.dart' show Div, Scroll, ScrollState, Stack, Text;
+import 'package:core_widgets/base_widgets.dart' as base show ButtonGroup;
+import 'package:core_widgets/cores.dart' show Div, Scroll, ScrollState, Semantics, Stack, Text;
 import 'package:core_widgets/style.dart' show Style;
 import 'package:flutter/services.dart';
 import 'package:core_widgets/flutter_widgets.dart';
@@ -114,14 +114,18 @@ class WinNavigationViewState<T extends Object> extends State<WinNavigationView<T
     super.dispose();
   }
 
-  Widget _row(BuildContext context, base.ButtonGroupItemState<T> state, Div row) {
-    final key = state.item.value;
+  Widget _row(BuildContext context, int index, Div row) {
+    final item = widget.items[index];
+    final key = item.value;
+    // 重复点击当前项也要收起窄屏导航。
+    void activate() => _select(key);
     // 不另建焦点或命中层，键盘索引和移动方向仍由基础按钮组管理。
     return Div(
       key: _anchors.putIfAbsent(key, GlobalKey.new),
       autofocus: row.autofocus,
       focusNode: row.focusNode,
       event: row.event?.copyWith(
+        onTap: (_) => activate(),
         onFocus: (event) {
           row.event?.onFocus?.call(event);
           _reveal(key);
@@ -130,7 +134,14 @@ class WinNavigationViewState<T extends Object> extends State<WinNavigationView<T
       disabled: row.disabled,
       selected: row.selected,
       style: row.style,
-      semantics: row.semantics,
+      semantics: Semantics(
+        container: true,
+        button: true,
+        selected: row.selected,
+        enabled: !row.disabled,
+        label: item.title,
+        onTap: row.disabled ? null : activate,
+      ),
       child: row.child,
     );
   }
@@ -138,7 +149,7 @@ class WinNavigationViewState<T extends Object> extends State<WinNavigationView<T
   Widget _items(ControlSkin skin, double rowHeight) => base.ButtonGroup<T>.single(
     inheritTheme: false,
     value: widget.value,
-    axis: Axis.vertical,
+    axis: .vertical,
     block: true,
     autofocus: widget.autofocus && _wide,
     itemBuilder: _row,
@@ -152,14 +163,12 @@ class WinNavigationViewState<T extends Object> extends State<WinNavigationView<T
       onDisabled: const Style(opacity: .48),
       onFocusVisible: Style(outline: skin.focus.outline?.copyWith(outlineOffset: -2)),
     ),
-    items: [
+    children: [
       for (final item in widget.items)
-        base.ButtonGroupItem(
+        .new(
           value: item.value,
           disabled: item.disabled,
-          semanticLabel: item.title,
-          onPressed: () => _select(item.value),
-          child: ExcludeSemantics(
+          label: ExcludeSemantics(
             child: Row(
               children: [
                 SizedBox(

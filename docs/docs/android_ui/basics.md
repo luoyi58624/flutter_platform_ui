@@ -24,7 +24,7 @@ M3 的 `Button` 默认高 40、圆角 20。省略 `type` 时默认按钮带投�
 
 切换 **Lake → Clay → Plum**，观察两颗按钮和一组单选按钮。外层只注入一份 `Tokens.button: ButtonThemeData(...)`：
 
-- `Button`、`Flat` 和 `AndroidButtonGroup` 一起从 36 增高到 52，圆角从 4 变到 26。
+- `Button`、`Flat` 和 `ButtonGroup` 一起从 36 增高到 52，圆角从 4 变到 26。
 - 左边使用默认外观，右边用 `variant: .flat`。在 M2 下两者共用底色，只有左边有投影。实例 `style` 最后合并。
 - **One / Two** 是描边按钮组，外框和中间分隔线的宽度一起从 1 变到 3，只有整组的外角变圆。
 

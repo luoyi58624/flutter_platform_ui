@@ -3,6 +3,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
 import '../components/basic/button/index.dart' show IosButtonState;
+import '../components/basic/button_group/index.dart' show IosButtonGroupState;
 import '../components/basic/icon_button/index.dart' show IosIconButtonState;
 import '../components/form/text_selection/index.dart';
 import 'theme.dart' show IosColors;
@@ -28,6 +29,9 @@ enum IosVersion {
 class IosComponents extends Components {
   @override
   IosButtonState createButtonState() => .new();
+
+  @override
+  IosButtonGroupState<D> createButtonGroupState<D>() => .new();
 
   @override
   IosIconButtonState createIconButtonState() => .new();

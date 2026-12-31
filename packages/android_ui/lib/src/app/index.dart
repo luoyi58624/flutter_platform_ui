@@ -21,6 +21,7 @@ import 'package:core_widgets/style.dart';
 import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 
 import '../components/basic/button/index.dart' show AndroidButtonState;
+import '../components/basic/button_group/index.dart' show AndroidButtonGroupState;
 import '../components/basic/icon_button/index.dart' show AndroidIconButtonState;
 import '../commons/color.dart';
 import '../commons/shadow.dart';
@@ -68,6 +69,9 @@ extension AndroidDesign on BuildContext {
 class AndroidComponents extends Components {
   @override
   AndroidButtonState createButtonState() => .new();
+
+  @override
+  AndroidButtonGroupState<D> createButtonGroupState<D>() => .new();
 
   @override
   AndroidIconButtonState createIconButtonState() => .new();

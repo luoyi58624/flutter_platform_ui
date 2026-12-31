@@ -31,17 +31,17 @@ class AndroidVersionsExample extends HookWidget {
           mainAxisSize: .min,
           spacing: 20,
           children: [
-            AndroidButtonGroup<AndroidVersion>.single(
+            ButtonGroup<AndroidVersion?>.single(
               modelValue: version,
               onChanged: (next) {
                 if (next != null) {
                   Components.instance = AndroidComponents(version: next);
                 }
               },
-              required: true,
-              items: const [
-                .new(value: .m2, child: 'M2'),
-                .new(value: .m3, child: 'M3'),
+              mandatory: true,
+              children: const [
+                .new(value: AndroidVersion.m2, label: 'M2'),
+                .new(value: AndroidVersion.m3, label: 'M3'),
               ],
             ),
             const _Session(),

@@ -31,7 +31,7 @@ import 'package:ios_ui/ios_ui.dart'
         IosTextField,
         IosVersion;
 import 'package:android_ui/android_ui.dart'
-    show Button, AndroidButtonGroup, AndroidCheckbox;
+    show Button, ButtonGroup, AndroidCheckbox;
 import 'package:win_ui/win_ui.dart' show WinToggleButton;
 
 void main() {
@@ -275,7 +275,7 @@ void main() {
           .committedResolvedStyle
           .box
           .bgColor;
-      final group = find.byType(AndroidButtonGroup<int>);
+      final group = find.byType(ButtonGroup<int>);
       await tap(tester, 'Two');
       for (final (name, height) in [('Lake', 36), ('Clay', 44), ('Plum', 52)]) {
         await tap(tester, name);

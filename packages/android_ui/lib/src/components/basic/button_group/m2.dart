@@ -1,11 +1,11 @@
 part of 'index.dart';
 
-extension<T> on AndroidButtonGroup<T> {
-  _Segment _m2Segment(StyleContext vars, ButtonGroupItemState<T> state) => (
-    ink: state.selected ? vars.primary : vars.currentColor,
-    fill: state.selected ? vars.primary.withValues(alpha: .08) : const .new(0x00000000),
-    disabled: state.buttonTheme!.disabledColor,
-    border: _m2Edge(vars, state.buttonTheme!, state.disabled, state.selected),
+extension<D> on AndroidButtonGroupState<D> {
+  _Segment _m2Segment(StyleContext vars, ButtonThemeData theme, int index) => (
+    ink: isSelected(index) ? vars.primary : vars.currentColor,
+    fill: isSelected(index) ? vars.primary.withValues(alpha: .08) : const .new(0x00000000),
+    disabled: theme.disabledColor,
+    border: _m2Edge(vars, theme, isDisabled(index), isSelected(index)),
   );
 
   Color _m2Edge(StyleContext vars, ButtonThemeData theme, bool disabled, bool active) => active

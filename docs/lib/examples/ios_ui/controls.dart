@@ -32,16 +32,18 @@ class IosControlsExample extends HookWidget {
           mainAxisSize: .min,
           spacing: 16,
           children: [
-            IosSegmentedControl<IosVersion>(
+            ButtonGroup<IosVersion?>.single(
+              block: true,
+              mandatory: true,
               modelValue: version,
               onChanged: (next) {
                 if (next != null) {
                   Components.instance = IosComponents(version: next);
                 }
               },
-              items: const [
-                .new(value: .ios18, child: 'iOS 18'),
-                .new(value: .ios26, child: 'iOS 26'),
+              children: const [
+                .new(value: IosVersion.ios18, label: 'iOS 18'),
+                .new(value: IosVersion.ios26, label: 'iOS 26'),
               ],
             ),
             _SoundSettings(),
@@ -96,13 +98,15 @@ class _SoundSettings extends HookWidget {
             valueLabelFormat: (value) => '${value.round()}%',
           ),
           const SizedBox(height: 8),
-          IosSegmentedControl<String>(
+          ButtonGroup<String?>.single(
+            block: true,
+            mandatory: true,
             modelValue: tone,
             disabled: !enabled.value,
-            items: const [
-              .new(value: 'Chime', child: 'Chime'),
-              .new(value: 'Bell', child: 'Bell'),
-              .new(value: 'Echo', child: 'Echo'),
+            children: const [
+              .new(value: 'Chime', label: 'Chime'),
+              .new(value: 'Bell', label: 'Bell'),
+              .new(value: 'Echo', label: 'Echo'),
             ],
           ),
         ],

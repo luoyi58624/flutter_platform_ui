@@ -33,15 +33,15 @@ class _FormItemExampleState extends State<FormItemExample> {
       child: Column(
         crossAxisAlignment: .stretch,
         children: [
-          AndroidButtonGroup<FormLabelPosition>.single(
+          ButtonGroup<FormLabelPosition>.single(
             block: true,
-            required: true,
+            mandatory: true,
             value: _position,
-            onChanged: (position) => setState(() => _position = position!),
-            items: [
-              ButtonGroupItem(value: FormLabelPosition.top, child: '顶部'),
-              ButtonGroupItem(value: FormLabelPosition.left, child: '居左'),
-              ButtonGroupItem(value: FormLabelPosition.right, child: '居右'),
+            onChanged: (position) => setState(() => _position = position),
+            children: [
+              .new(value: FormLabelPosition.top, label: '顶部'),
+              .new(value: FormLabelPosition.left, label: '居左'),
+              .new(value: FormLabelPosition.right, label: '居右'),
             ],
           ),
           SizedBox(height: 8),

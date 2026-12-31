@@ -66,12 +66,10 @@ class const CopyCount({
   required final ValueChanged<int> onChanged,
 }) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => AndroidButtonGroup<int>.single(
+  Widget build(BuildContext context) => ButtonGroup<int>.single(
     value: value,
-    onChanged: (v) {
-      if (v != null) onChanged(v);
-    },
-    items: [for (var n = 1; n <= 3; n++) .new(value: n, child: '$n')],
+    onChanged: onChanged,
+    children: [for (var n = 1; n <= 3; n++) .new(value: n, label: '$n')],
   );
 }
 // #endregion implementation

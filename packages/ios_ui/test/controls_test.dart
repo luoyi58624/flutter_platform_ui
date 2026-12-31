@@ -145,14 +145,15 @@ void main() {
     final calls = <int?>[];
     final control = SizedBox(
       width: 240,
-      child: IosSegmentedControl<int>(
+      child: ButtonGroup<int>.single(
+        block: true,
         value: 1,
         onChanged: calls.add,
         autofocus: true,
-        items: const [
-          .new(value: 1, child: '日'),
-          .new(value: 2, child: '周', disabled: true),
-          .new(value: 3, child: '月'),
+        children: const [
+          .new(value: 1, label: '日'),
+          .new(value: 2, label: '周', disabled: true),
+          .new(value: 3, label: '月'),
         ],
       ),
     );

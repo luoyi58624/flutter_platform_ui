@@ -4,6 +4,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
 import '../components/basic/button/index.dart' show WinButtonState;
+import '../components/basic/button_group/index.dart' show WinButtonGroupState;
 import '../components/basic/icon_button/index.dart' show WinIconButtonState;
 import '../menus/menu/index.dart' show WinSelectionStyle;
 
@@ -88,6 +89,9 @@ enum WinLabels {
 class WinComponents extends Components {
   @override
   WinButtonState createButtonState() => .new();
+
+  @override
+  WinButtonGroupState<D> createButtonGroupState<D>() => .new();
 
   @override
   WinIconButtonState createIconButtonState() => .new();

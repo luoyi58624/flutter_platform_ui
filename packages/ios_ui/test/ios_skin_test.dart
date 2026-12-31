@@ -13,12 +13,13 @@ void main() {
         children: [
           Button(variant: .flat, child: id),
           const SizedBox(height: 14),
-          IosSegmentedControl<int>(
+          ButtonGroup<int>.single(
+            block: true,
             value: 0,
             onChanged: (value) => events.add('$id:$value'),
-            items: [
-              .new(value: 0, child: '$id-0'),
-              .new(value: 1, child: '$id-1'),
+            children: [
+              .new(value: 0, label: '$id-0'),
+              .new(value: 1, label: '$id-1'),
             ],
           ),
         ],

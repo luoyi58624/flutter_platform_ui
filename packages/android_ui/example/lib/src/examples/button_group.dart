@@ -70,25 +70,44 @@ class _ButtonGroupExampleState extends State<ButtonGroupExample> {
               children: [
                 field(
                   '标题对齐',
-                  AndroidButtonGroup<TextAlign>.single(
+                  ButtonGroup<TextAlign?>.single(
+                    mandatory: true,
                     block: true,
                     modelValue: _alignment,
-                    items: const [
-                      ButtonGroupItem(value: TextAlign.left, child: '居左'),
-                      ButtonGroupItem(value: TextAlign.center, child: '居中'),
-                      ButtonGroupItem(value: TextAlign.right, child: '居右'),
+                    children: const [
+                      .new(value: TextAlign.left, label: '居左'),
+                      .new(value: TextAlign.center, label: '居中'),
+                      .new(value: TextAlign.right, label: '居右'),
                     ],
                   ),
                 ),
                 field(
                   '文字样式',
-                  AndroidButtonGroup<_Format>.multi(
+                  ButtonGroup<List<_Format>>.multi(
                     block: true,
-                    modelValues: _formats,
-                    items: const [
-                      ButtonGroupItem(value: _Format.bold, child: Icons.format_bold, semanticLabel: '粗体'),
-                      ButtonGroupItem(value: _Format.italic, child: Icons.format_italic, semanticLabel: '斜体'),
-                      ButtonGroupItem(value: _Format.underline, child: Icons.format_underlined, semanticLabel: '下划线'),
+                    modelValue: _formats,
+                    children: const [
+                      .new(
+                        value: _Format.bold,
+                        label: Div(
+                          semantics: .new(label: '粗体'),
+                          child: Icons.format_bold,
+                        ),
+                      ),
+                      .new(
+                        value: _Format.italic,
+                        label: Div(
+                          semantics: .new(label: '斜体'),
+                          child: Icons.format_italic,
+                        ),
+                      ),
+                      .new(
+                        value: _Format.underline,
+                        label: Div(
+                          semantics: .new(label: '下划线'),
+                          child: Icons.format_underlined,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -116,17 +135,19 @@ class _ButtonGroupExampleState extends State<ButtonGroupExample> {
   );
 
   /// 按钮只在边界禁用；即使一帧内连续触发，字号也不能越界。
-  Widget _sizeButtons(BuildContext context, int size, Widget? child) => AndroidButtonGroup<int>(
+  Widget _sizeButtons(BuildContext context, int size, Widget? child) => ButtonGroup<int>(
+    onChanged: (delta) => _size.value = (_size.value + delta).clamp(_minSize, _maxSize),
     axis: .vertical,
     itemStyle: const Style(minHeight: 44),
-    items: [
+    children: [
       for (final delta in [2, -2])
-        ButtonGroupItem(
+        .new(
           value: delta,
-          child: delta > 0 ? Icons.add : Icons.remove,
-          semanticLabel: delta > 0 ? '放大标题' : '缩小标题',
+          label: Div(
+            semantics: .new(label: delta > 0 ? '放大标题' : '缩小标题'),
+            child: delta > 0 ? Icons.add : Icons.remove,
+          ),
           disabled: delta > 0 ? size == _maxSize : size == _minSize,
-          onPressed: () => _size.value = (_size.value + delta).clamp(_minSize, _maxSize),
         ),
     ],
   );

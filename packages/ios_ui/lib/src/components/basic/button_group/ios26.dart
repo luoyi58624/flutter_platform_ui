@@ -1,6 +1,6 @@
 part of 'index.dart';
 
-/// iOS 26 分段控件的轨道、选项和按压反馈。
+/// iOS 26 按钮组的轨道、选项和按压反馈。
 const StripSkin _ios26 = (
   inset: 3,
   radius: 999,

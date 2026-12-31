@@ -25,7 +25,6 @@ export 'form/picker/index.dart'
         IosTimerPicker,
         IosTimerPickerMode;
 export 'form/picker_field/index.dart' show IosColorWell, IosDatePickerField, IosPickerField, IosTimePickerField;
-export 'form/segmented_control/index.dart' show IosSegmentedControl;
 export 'form/slider/index.dart' show IosRangeSlider, IosSlider;
 export 'form/stepper/index.dart' show IosStepper;
 export 'form/switch/index.dart' show IosSwitch;

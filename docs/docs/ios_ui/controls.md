@@ -34,10 +34,9 @@
 - 用 `track` 替换整条轨道，用 `trackHeight` 指定厚度。例如[取色器](./color_picker)在滑钮下方显示渐变色带，不叠加单色填充。
 - `onChangeStart`、`onChanged` 和 `onChangeEnd` 分别用于开始调节、数值更新和调节结束。通过 `valueLabelFormat` 让读屏软件读出带单位的值。
 
-## IosSegmentedControl 分段选择器
+## ButtonGroup.single 分段选择器
 
-- 为每个 `ButtonGroupItem` 提供唯一的 `value` 和显示内容 `child`。默认等分可用宽度，使用 `block: false` 按内容排版。
-- 两排分段默认都开启 `followFinger`，支持手指、笔和鼠标主键。按住 **Bell**，先向上移到版本栏，再横向拖到 **Echo** 上方松手。只有提示音会改成 **Echo**，版本、音量和开关都不变。
-- 设置 `followFinger: false` 后必须回到有效分段内松手才会提交。两种模式停在禁用项上或手势被系统取消都会保留原值。
+- iOS 下的横向 `ButtonGroup.single` 使用分段外观。用 `Option` 的 `label` 和 `value` 声明选项，`block: true` 等分可用宽度。
+- 按住后分段始终跟随手指，也支持笔和鼠标主键。按住 **Bell**，先向上移到版本栏，再横向拖到 **Echo** 上方松手。只有提示音会改成 **Echo**，版本、音量和开关都不变。停在禁用项上或手势被系统取消都会保留原值。
 - 在 **iOS 26** 文字右侧按下，匀速向左拖动，玻璃会保持起手时的偏移连续通过中线。只有轨道两端有阻尼，松手才吸附到选中项。指示器不会改变文字布局或点击区域。
-- 方向键移动焦点并跳过禁用项，空格或回车确认。重复激活当前项不会清空选择。需要从外部清空时，向 `ValueNotifier<T?>` 写入 null。
+- 方向键移动焦点并跳过禁用项，空格或回车确认。示例设置了 `mandatory: true`，重复激活当前项不会清空选择。需要从外部清空时，向 `ValueNotifier<T?>` 写入 null。

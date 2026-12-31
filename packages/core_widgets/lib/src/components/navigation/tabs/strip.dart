@@ -16,24 +16,16 @@ extension _TabsStrip<T> on TabsState<T> {
         final animated = indicator != null || widget.controller != null;
         final group = SizedBox(
           width: wide ? math.min(constraints.maxWidth, widget.tabs.length * widget.maxTabWidth) : null,
-          child: ButtonGroup<T>.single(
+          child: ButtonGroup<T?>.single(
+            mandatory: true,
             inheritTheme: false,
             semantics: Semantics(container: true, explicitChildNodes: true, role: .tabBar),
             block: wide,
             modelValue: _stripModel,
             disabled: widget.disabled,
             autofocus: widget.autofocus,
-            items: [
-              for (final tab in widget.tabs)
-                ButtonGroupItem(
-                  value: tab.value,
-                  child: tab.label,
-                  disabled: tab.disabled,
-                  semanticLabel: tab.semanticLabel,
-                  onPressed: () => _choose(tab.value),
-                ),
-            ],
-            itemBuilder: (context, state, row) => _buildTab(context, state, row, animated),
+            children: [for (final tab in widget.tabs) .new(value: tab.value, label: tab.label, disabled: tab.disabled)],
+            itemBuilder: (context, index, row) => _buildTab(context, index, row, animated),
           ),
         );
         return Scroll(
@@ -87,10 +79,11 @@ extension _TabsStrip<T> on TabsState<T> {
   }
 
   /// 沿用按钮组的焦点与激活回调。标题变色不改变选中语义，也不触发翻页。
-  Widget _buildTab(BuildContext context, ButtonGroupItemState<T> state, Div row, bool animated) {
-    final index = state.index;
+  Widget _buildTab(BuildContext context, int index, Div row, bool animated) {
     final item = widget.tabs[index];
     final key = _anchors.putIfAbsent(item.value, GlobalKey.new);
+    // 回退到首项时，点击已显示的页签也要提交，而不只是监听选值变化。
+    void activate() => _choose(item.value);
     final semantics = Semantics(
       container: true,
       mergeDescendants: true,
@@ -98,9 +91,10 @@ extension _TabsStrip<T> on TabsState<T> {
       selected: row.selected,
       enabled: !row.disabled,
       label: item.semanticLabel,
-      onTap: row.semantics!.properties.onTap,
+      onTap: row.disabled ? null : activate,
     );
     final event = row.event!.copyWith(
+      onTap: (_) => activate(),
       onFocus: (event) {
         row.event!.onFocus?.call(event);
         _reveal(item.value);

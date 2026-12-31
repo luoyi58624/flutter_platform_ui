@@ -74,11 +74,13 @@ class _Inbox extends HookWidget {
       children: [
         Padding(
           padding: const .all(12),
-          child: IosSegmentedControl<int>(
+          child: ButtonGroup<int?>.single(
+            block: true,
+            mandatory: true,
             modelValue: layout,
-            items: const [
-              .new(value: 0, child: 'Scroll'),
-              .new(value: 1, child: 'Sliver'),
+            children: const [
+              .new(value: 0, label: 'Scroll'),
+              .new(value: 1, label: 'Sliver'),
             ],
           ),
         ),

@@ -12,7 +12,7 @@ import 'support/host.dart';
 void main() {
   Finder row(Object child) => find.byWidgetPredicate((w) => w is Div && w.focusNode != null && w.child == child);
   final lines = find.descendant(
-    of: find.byWidgetPredicate((w) => w is AndroidButtonGroup),
+    of: find.byWidgetPredicate((w) => w is ButtonGroup),
     matching: find.byWidgetPredicate((widget) {
       // 波纹也会穿透，但分隔线直接包住一块纯色叶子。
       if (widget case IgnorePointer(ignoring: true, child: Div(child: null, :final style))) {
@@ -43,11 +43,12 @@ void main() {
             mainAxisSize: .min,
             children: [
               Button(variant: .outline, child: 'Save'),
-              AndroidButtonGroup<int>.multi(
-                items: [
-                  .new(value: 1, child: 'A'),
-                  .new(value: 2, child: 'B'),
-                  .new(value: 3, child: Icons.add),
+              ButtonGroup<List<int>>.multi(
+                value: [],
+                children: [
+                  .new(value: 1, label: 'A'),
+                  .new(value: 2, label: 'B'),
+                  .new(value: 3, label: Icons.add),
                 ],
               ),
             ],
@@ -71,35 +72,50 @@ void main() {
   testWidgets('普通 36 高/64 最小宽，图标 48 宽/24 大小，整组 6 圆角裁剪', (tester) async {
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidButtonGroup<int>(
-          items: [
-            ButtonGroupItem(value: 0, child: 'A'),
-            ButtonGroupItem(value: 1, child: 'B'),
+        ButtonGroup<int>(
+          children: [
+            .new(value: 0, label: 'A'),
+            .new(value: 1, label: 'B'),
           ],
         ),
       ),
     );
-    expect(tester.getSize(find.byType(AndroidButtonGroup<int>)), Size(128, 36));
+    expect(tester.getSize(find.byType(ButtonGroup<int>)), Size(128, 36));
     final style = tester.widget<Div>(row('A')).style!;
     expect((style.fontSize, style.fontWeight), (14, FontWeight.w500));
     final outer = tester
-        .widgetList<Div>(find.descendant(of: find.byType(AndroidButtonGroup<int>), matching: find.byType(Div)))
+        .widgetList<Div>(find.descendant(of: find.byType(ButtonGroup<int>), matching: find.byType(Div)))
         .firstWhere((w) => w.style?.borderRadius == BorderRadius.circular(6));
     expect(outer.style!.clipBehavior, Clip.antiAlias);
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidButtonGroup<int>(
+        ButtonGroup<int>(
           axis: .vertical,
-          items: [
-            ButtonGroupItem(value: 0, child: Icons.content_copy, semanticLabel: 'Copy'),
-            ButtonGroupItem(value: 1, child: Icons.content_paste, semanticLabel: 'Paste'),
+          children: [
+            .new(
+              value: 0,
+              label: Div(
+                semantics: .new(label: 'Copy'),
+                child: Icons.content_copy,
+              ),
+            ),
+            .new(
+              value: 1,
+              label: Div(
+                semantics: .new(label: 'Paste'),
+                child: Icons.content_paste,
+              ),
+            ),
           ],
         ),
       ),
     );
-    expect(tester.getSize(find.byType(AndroidButtonGroup<int>)), Size(48, 72));
-    expect(tester.widget<Div>(row(Icons.content_copy)).style!.iconSize, 24);
-    expect(tester.widget<Div>(row(Icons.content_copy)).semantics!.properties.label, 'Copy');
+    expect(tester.getSize(find.byType(ButtonGroup<int>)), Size(48, 72));
+    final copy = find.byWidgetPredicate(
+      (w) => w is Div && w.focusNode != null && w.child is Div && (w.child as Div).child == Icons.content_copy,
+    );
+    expect(tester.widget<Div>(copy).style!.iconSize, 24);
+    expect(tester.getSemantics(copy).label, 'Copy');
   });
 
   testWidgets('混排内容对齐外框，首项重排或隐藏边线保留正文、焦点与波纹', (tester) async {
@@ -107,13 +123,13 @@ void main() {
     Widget scene(List<int> order, {double width = 1}) => AndroidTestHost.build(
       Div(
         style: .new(vars: {Tokens.button: ButtonThemeData(borderWidth: width)}),
-        child: AndroidButtonGroup<int>(
+        child: ButtonGroup<int>(
           autofocus: true,
-          items: [
+          children: [
             for (final value in order)
-              ButtonGroupItem(
+              .new(
                 value: value,
-                child: value == 0
+                label: value == 0
                     ? StatefulBuilder(key: marker, builder: (_, _) => const SizedBox(width: 16, height: 56))
                     : 'Item $value',
               ),
@@ -158,11 +174,7 @@ void main() {
   });
 
   testWidgets('首尾描边沿四个外角弯曲，横排、竖排、RTL 和单项都没有断口', (tester) async {
-    const items = [
-      ButtonGroupItem(value: 0, child: 'A'),
-      ButtonGroupItem(value: 1, child: 'B'),
-      ButtonGroupItem(value: 2, child: 'C'),
-    ];
+    const items = [Option(value: 0, label: 'A'), Option(value: 1, label: 'B'), Option(value: 2, label: 'C')];
     final key = GlobalKey();
     for (final (axis, direction, count) in [
       (Axis.horizontal, TextDirection.ltr, 3),
@@ -176,7 +188,7 @@ void main() {
             key: key,
             child: Div(
               style: const .new(bgColor: .new(0xffffffff)),
-              child: AndroidButtonGroup<int>(axis: axis, items: items.take(count).toList()),
+              child: ButtonGroup<int>(axis: axis, children: items.take(count).toList()),
             ),
           ),
           direction: direction,
@@ -210,12 +222,12 @@ void main() {
     );
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidButtonGroup<int>(
+        ButtonGroup<int>(
           style: const Style(borderRadius: radius),
-          items: const [
-            ButtonGroupItem(value: 0, child: 'A'),
-            ButtonGroupItem(value: 1, child: 'B'),
-            ButtonGroupItem(value: 2, child: 'C'),
+          children: const [
+            .new(value: 0, label: 'A'),
+            .new(value: 1, label: 'B'),
+            .new(value: 2, label: 'C'),
           ],
         ),
         direction: .rtl,
@@ -230,13 +242,13 @@ void main() {
   testWidgets('选中主色与 8% 背景，共用边优先选中/可用项，两侧禁用才淡化', (tester) async {
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidButtonGroup<int>.single(
+        ButtonGroup<int>.single(
           value: 0,
           block: true,
-          items: [
-            ButtonGroupItem(value: 0, child: 'A'),
-            ButtonGroupItem(value: 1, child: 'B', disabled: true),
-            ButtonGroupItem(value: 2, child: 'C', disabled: true),
+          children: [
+            .new(value: 0, label: 'A'),
+            .new(value: 1, label: 'B', disabled: true),
+            .new(value: 2, label: 'C', disabled: true),
           ],
         ),
       ),
@@ -256,10 +268,11 @@ void main() {
     var calls = 0;
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidButtonGroup<int>(
-          items: [
-            ButtonGroupItem(value: 0, child: 'A', disabled: true, onPressed: () => calls++),
-            ButtonGroupItem(value: 1, child: 'B', onPressed: () => calls++),
+        ButtonGroup<int>(
+          onChanged: (_) => calls++,
+          children: [
+            .new(value: 0, label: 'A', disabled: true),
+            .new(value: 1, label: 'B'),
           ],
         ),
         direction: .rtl,
@@ -282,11 +295,11 @@ void main() {
       AndroidTestHost.build(
         Div(
           style: .new(vars: {Tokens.button: ButtonThemeData(minHeight: 40, borderWidth: 0, rounded: 10)}),
-          child: AndroidButtonGroup<int>(
+          child: ButtonGroup<int>(
             axis: .vertical,
-            items: [
-              ButtonGroupItem(value: 0, child: 'A'),
-              ButtonGroupItem(value: 1, child: 'B'),
+            children: [
+              .new(value: 0, label: 'A'),
+              .new(value: 1, label: 'B'),
             ],
           ),
         ),
@@ -305,11 +318,11 @@ void main() {
           data: MediaQueryData(textScaler: TextScaler.linear(2)),
           child: SizedBox(
             width: 240,
-            child: AndroidButtonGroup<String>.multi(
+            child: ButtonGroup<List<String>>.multi(
               block: true,
-              modelValues: selected,
-              items: [
-                for (final value in ['mail', 'chat', 'push']) ButtonGroupItem(value: value, child: value),
+              modelValue: selected,
+              children: [
+                for (final value in ['mail', 'chat', 'push']) .new(value: value, label: value),
               ],
             ),
           ),
@@ -334,10 +347,10 @@ void main() {
             data: const MediaQueryData(textScaler: TextScaler.linear(2)),
             child: SizedBox(
               width: 216,
-              child: AndroidButtonGroup<String>(
-                items: [
-                  for (final label in ['左移', '居中', '右移'])
-                    ButtonGroupItem(value: label, child: label, onPressed: () => calls.add(label)),
+              child: ButtonGroup<String>(
+                onChanged: calls.add,
+                children: [
+                  for (final label in ['左移', '居中', '右移']) .new(value: label, label: label),
                 ],
               ),
             ),
@@ -346,7 +359,7 @@ void main() {
         ),
       );
       expect(tester.takeException(), isNull);
-      final bounds = tester.getRect(find.byType(AndroidButtonGroup<String>));
+      final bounds = tester.getRect(find.byType(ButtonGroup<String>));
       for (final label in ['左移', '居中', '右移']) {
         final rect = tester.getRect(row(label));
         expect(bounds.intersect(rect), rect);
@@ -360,10 +373,10 @@ void main() {
   testWidgets('桌面鼠标可识别操作按钮；禁用项不进入悬停态', (tester) async {
     await tester.pumpWidget(
       AndroidTestHost.build(
-        const AndroidButtonGroup<int>(
-          items: [
-            ButtonGroupItem(value: 1, child: 'Ready'),
-            ButtonGroupItem(value: 2, child: 'Locked', disabled: true),
+        const ButtonGroup<int>(
+          children: [
+            .new(value: 1, label: 'Ready'),
+            .new(value: 2, label: 'Locked', disabled: true),
           ],
         ),
       ),
@@ -396,14 +409,14 @@ void main() {
     final changes = <int?>[];
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidButtonGroup<int>.single(
+        ButtonGroup<int>.single(
           autofocus: true,
           value: 0,
           onChanged: changes.add,
-          items: const [
-            ButtonGroupItem(value: 0, child: 'A'),
-            ButtonGroupItem(value: 1, child: 'B', disabled: true),
-            ButtonGroupItem(value: 2, child: 'C'),
+          children: const [
+            .new(value: 0, label: 'A'),
+            .new(value: 1, label: 'B', disabled: true),
+            .new(value: 2, label: 'C'),
           ],
         ),
         direction: .rtl,
