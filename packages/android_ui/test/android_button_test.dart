@@ -372,7 +372,7 @@ void main() {
           data: .new(brightness: dark ? .dark : .light),
           child: _host(
             const Div(
-              style: .new(vars: {Tokens.button: ButtonThemeData(height: 48, rounded: 10)}),
+              style: .new(vars: {Tokens.button: ButtonThemeData(minHeight: 48, rounded: 10)}),
               child: Button(
                 type: .primary,
                 style: .new(borderRadius: .all(.circular(4))),

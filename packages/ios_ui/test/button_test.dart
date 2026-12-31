@@ -105,7 +105,16 @@ void main() {
           ),
         ),
         style: const .new(
-          vars: {ThemeType.primary: Color(0xff123456), Tokens.button: ButtonThemeData(blockHeight: 56, rounded: 8)},
+          vars: {
+            ThemeType.primary: Color(0xff123456),
+            Tokens.button: ButtonThemeData(
+              blockMinHeight: 56,
+              rounded: 8,
+              borderWidth: 2,
+              padding: .all(6),
+              fontWeight: .w700,
+            ),
+          },
         ),
       ),
     );
@@ -113,6 +122,9 @@ void main() {
     expect(block.size, const Size(220, 56));
     expect(block.committedResolvedStyle.box.bgColor, const Color(0xff123456));
     expect(block.committedResolvedStyle.box.borderRadius, BorderRadius.circular(8));
+    expect(block.committedResolvedStyle.box.border, isNull);
+    expect(block.committedResolvedStyle.textStyle.fontWeight, FontWeight.w700);
+    expect(tester.widget<Div>(buttons.first).style!.padding, const EdgeInsets.all(6));
     expect(local.size, const Size(96, 36));
     expect(local.committedResolvedStyle.inheritedBox.iconColor, const Color(0xff224466));
     expect(local.committedResolvedStyle.textStyle.fontSize, 17);

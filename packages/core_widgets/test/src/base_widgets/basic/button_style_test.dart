@@ -26,13 +26,16 @@ void main() {
   testWidgets('按钮主题按字段继承，局部覆盖和撤销不替换按钮状态', (tester) async {
     const content = SizedBox(width: 24, height: 12);
     const defaults = ButtonThemeData(
-      height: 36,
-      blockHeight: 48,
+      minWidth: 44,
+      minHeight: 36,
+      blockMinHeight: 48,
       rounded: 8,
       fontSize: 15,
+      fontWeight: .w600,
       iconSize: 20,
       bgColor: .new(0xffe8f0ff),
       borderColor: .new(0xff2861dd),
+      padding: .symmetric(horizontal: 8),
     );
     Widget scene(ButtonThemeData? local) => buttons(
       Div(
@@ -44,7 +47,14 @@ void main() {
             children: [
               Button(child: content),
               Button(block: true, child: content),
-              Button(style: .new(), child: content),
+              Button(
+                style: .new(color: .new(0xff18456a)),
+                child: content,
+              ),
+              Button(
+                style: .new(width: 32, height: 20, fontWeight: .w400),
+                child: content,
+              ),
             ],
           ),
         ),
@@ -55,11 +65,19 @@ void main() {
     final state = tester.state<ButtonState>(find.byType(Button).first);
     expect(tester.getSize(buttonSurface.first).height, 36);
     expect(tester.getSize(buttonSurface.at(1)).height, 48);
-    expect(tester.getSize(buttonSurface.last).height, 12);
+    expect(tester.getSize(buttonSurface.at(2)), const Size(44, 36));
+    expect(tester.getSize(buttonSurface.last), const Size(32, 20));
+    expect(tester.widget<Div>(buttonSurface.at(2)).style!.fontWeight, defaults.fontWeight);
+    expect(tester.widget<Div>(buttonSurface.last).style!.fontWeight, FontWeight.w400);
     final box = tester.renderObject<RenderDiv>(buttonSurface.first);
-    expect(box.committedResolvedStyle.box.border!.borderTop.borderWidth, 1);
+    expect(box.committedResolvedStyle.box.border, isNull);
+    expect(box.size.width, 44);
 
-    await tester.pumpWidget(scene(const .new(height: 42, rounded: 0, borderWidth: 0)));
+    await tester.pumpWidget(scene(defaults.copyWith(padding: const EdgeInsets.symmetric(horizontal: 12))));
+    expect(box.size.width, 48);
+    expect(tester.getSize(buttonSurface.at(2)).width, 48);
+
+    await tester.pumpWidget(scene(const .new(minHeight: 42, rounded: 0, borderWidth: 3)));
     expect(tester.state<ButtonState>(find.byType(Button).first), same(state));
     expect(box.size.height, 42);
     expect(tester.getSize(buttonSurface.at(1)).height, 48);
@@ -74,7 +92,8 @@ void main() {
     expect(tester.state<ButtonState>(find.byType(Button).first), same(state));
     expect(box.size.height, 36);
     expect(box.committedResolvedStyle.box.borderRadius, BorderRadius.circular(8));
-    expect(box.committedResolvedStyle.box.border!.borderTop.borderColor, defaults.borderColor);
+    expect(box.committedResolvedStyle.box.border, isNull);
+    expect(box.size.width, 44);
   });
 
   testWidgets('空样式或仅指定文字颜色都不会带入默认外观和按下反馈', (tester) async {

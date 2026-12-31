@@ -1,13 +1,12 @@
 part of 'index.dart';
 
 extension on AndroidButtonState {
-  /// 组合 Material 2 的尺寸、变体与状态样式，布局模式由 Button 决定。
+  /// 组合 Material 2 的变体配色、阴影和交互反馈。
   Style _m2Surface(BuildContext context) {
     final type = widget.type;
     final variant = widget.variant;
     final loading = widget.loading;
     final style = widget.style;
-    final block = widget.block;
     final vars = Div.of(context);
     final theme = vars.getVar<ButtonThemeData>(Tokens.button)!;
     final raised = variant == .base;
@@ -36,14 +35,6 @@ extension on AndroidButtonState {
       border: outlined ? .all(borderWidth: theme.borderWidth, borderColor: disabledBackground) : null,
     );
     return Style(
-      clipBehavior: .antiAlias,
-      minHeight: style?.height == null ? theme.heightFor(block: block) : null,
-      minWidth: style?.width == null ? 64 : null,
-      padding: const .symmetric(horizontal: 16),
-      borderRadius: .circular(theme.rounded!),
-      fontSize: theme.fontSize,
-      fontWeight: .w500,
-      iconSize: theme.iconSize ?? 16,
       boxShadow: raised ? AndroidShadow.button : const [],
       color: foreground,
       iconColor: foreground,

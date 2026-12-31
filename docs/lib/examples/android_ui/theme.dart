@@ -16,21 +16,21 @@ class const AndroidThemeExample({super.key}) extends HookWidget {
     // #region usage
     const themes = {
       'Lake': ButtonThemeData(
-        height: 36,
+        minHeight: 36,
         rounded: 4,
         bgColor: .new(0xffd6f2f3),
         borderWidth: 1,
         borderColor: .new(0xff006b79),
       ),
       'Clay': ButtonThemeData(
-        height: 44,
+        minHeight: 44,
         rounded: 12,
         bgColor: .new(0xffffe4d6),
         borderWidth: 2,
         borderColor: .new(0xffa74322),
       ),
       'Plum': ButtonThemeData(
-        height: 52,
+        minHeight: 52,
         rounded: 26,
         bgColor: .new(0xfff3e0fa),
         borderWidth: 3,
@@ -68,7 +68,7 @@ class const AndroidThemeExample({super.key}) extends HookWidget {
             minHeight: 52,
             alignment: .center,
             vars: {
-              ThemeType.primary: buttons.border!.borderTop.borderColor!,
+              ThemeType.primary: buttons.borderColor!,
               if (enabled.value) Tokens.button: buttons,
             },
           ),

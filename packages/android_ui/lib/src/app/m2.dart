@@ -68,9 +68,11 @@ final _m2Style = const Components().style.merge(
         settleCurve: Curves.easeOut,
       ),
       Tokens.button: const ButtonThemeData(
-        height: 36,
-        blockHeight: 44,
+        minWidth: 64,
+        minHeight: 36,
+        blockMinHeight: 44,
         rounded: 6,
+        fontWeight: .w500,
         fontSize: 14,
         bgColor: .new(0xffeeeeee),
         borderWidth: 1,

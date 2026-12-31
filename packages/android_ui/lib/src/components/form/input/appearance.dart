@@ -121,10 +121,10 @@ extension InputAppearance on InputThemeData {
     final buttons = vars.getVar<ButtonThemeData>(Tokens.button)!;
     final compact = theme?.compact ?? compactByDefault;
     final height = compact
-        ? buttons.height!
+        ? buttons.minHeight!
         : m3
         ? 56.0
-        : buttons.blockHeight!;
+        : buttons.minHeightFor(block: true)!;
     final fontSize = compact ? buttons.fontSize! : 16.0;
     final leading = compact ? 20 / 14 : 1.5;
     final padding =

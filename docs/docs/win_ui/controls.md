@@ -24,7 +24,7 @@
 
 按住加号，再点 Print 查看结果。
 
-普通 `Button` 读取祖先 `Div.style.vars` 中的 `Tokens.button`。例如 `Tokens.button: ButtonThemeData(height: 36, blockHeight: 44, rounded: 6)` 只修改尺寸和圆角。未指定高度时，经典与 Aero 按钮的最小高度为 24，Fluent 为 32。主按钮保留强调色，高对比度模式保留系统配色和描边。
+普通 `Button` 读取祖先 `Div.style.vars` 中的 `Tokens.button`。例如 `Tokens.button: ButtonThemeData(minHeight: 36, blockMinHeight: 44, rounded: 6)` 只修改尺寸和圆角。未指定高度时，经典与 Aero 按钮的最小高度为 24，Fluent 为 32。主按钮保留强调色，高对比度模式保留系统配色和描边。
 
 <flutter-preview name="winButtons">
 

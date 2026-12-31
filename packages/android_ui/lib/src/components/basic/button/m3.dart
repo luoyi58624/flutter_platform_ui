@@ -7,7 +7,6 @@ extension on AndroidButtonState {
     final variant = widget.variant;
     final loading = widget.loading;
     final style = widget.style;
-    final block = widget.block;
     final vars = Div.of(context);
     final theme = vars.getVar<ButtonThemeData>(Tokens.button)!;
     final raised = variant == .base && type == null;
@@ -30,16 +29,8 @@ extension on AndroidButtonState {
     Border? edge(Color? color) => variant == .outline ? .all(borderWidth: theme.borderWidth, borderColor: color) : null;
 
     return Style(
-      minWidth: style?.width == null ? 64 : null,
-      minHeight: style?.height == null ? theme.heightFor(block: block) : null,
-      padding: .symmetric(horizontal: variant == .text ? 12 : 24),
-      clipBehavior: .antiAlias,
-      borderRadius: .circular(theme.rounded!),
-      fontSize: theme.fontSize,
-      fontWeight: .w500,
       lineHeight: 20 / 14,
       letterSpacing: .1,
-      iconSize: theme.iconSize,
       bgColor: bg,
       color: ink,
       iconColor: ink,

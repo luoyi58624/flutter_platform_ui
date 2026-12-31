@@ -12,14 +12,17 @@ void main() {
   );
   testWidgets('Windows 按钮读取局部主题，撤销后恢复当前外观，不影响同级按钮', (t) async {
     const theme = ButtonThemeData(
-      height: 38,
-      blockHeight: 46,
+      minWidth: 110,
+      minHeight: 38,
+      blockMinHeight: 46,
       rounded: 7,
       fontSize: 16,
+      fontWeight: .w600,
       iconSize: 19,
       bgColor: .new(0xff18456a),
       borderWidth: 3,
       borderColor: .new(0xff3278b9),
+      padding: .symmetric(horizontal: 18, vertical: 4),
     );
     const sample = Button(child: SizedBox.square(dimension: 12));
     Widget page(ButtonThemeData? local, {bool aero = false, bool fluent = false}) => WinStage.build(
@@ -52,16 +55,19 @@ void main() {
       final style = local.committedResolvedStyle;
       expect(plain.size.height, fluent ? 32 : 24);
       expect(plain.committedResolvedStyle.box.gradient != null, aero);
-      expect(local.size.height, theme.height);
+      expect(local.size.width, theme.minWidth);
+      expect(local.size.height, theme.minHeight);
       expect(style.box.bgColor, theme.bgColor);
+      expect(t.widget<Div>(buttons.at(1)).style!.padding, theme.padding);
       expect(style.box.gradient, isNull);
       expect(style.box.borderRadius, BorderRadius.circular(7));
       expect(style.box.border!.borderTop.borderColor, theme.borderColor);
       expect(style.box.border!.borderTop.borderWidth, theme.borderWidth);
       expect(style.textStyle.fontSize, theme.fontSize);
+      expect(style.textStyle.fontWeight, theme.fontWeight);
       expect(style.inheritedBox.iconSize, theme.iconSize);
       expect(style.textStyle.color, const Color(0xffffffff));
-      expect(t.getSize(buttons.at(2)).height, theme.blockHeight);
+      expect(t.getSize(buttons.at(2)).height, theme.blockMinHeight);
       expect(t.getSize(buttons.last).height, 28);
       expect(t.renderObject<RenderDiv>(buttons.last).committedResolvedStyle.textStyle.fontSize, 12);
 
@@ -79,7 +85,7 @@ void main() {
       MediaQuery(
         data: MediaQueryData(highContrast: contrast),
         child: const Div(
-          style: .new(vars: {Tokens.button: ButtonThemeData(height: 40, bgColor: .new(0xff223344), borderWidth: 0)}),
+          style: .new(vars: {Tokens.button: ButtonThemeData(minHeight: 40, bgColor: .new(0xff223344), borderWidth: 0)}),
           child: Column(
             mainAxisSize: .min,
             children: [

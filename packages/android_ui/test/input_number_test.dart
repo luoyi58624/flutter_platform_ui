@@ -161,7 +161,7 @@ void main() {
     await tester.pumpWidget(
       AndroidTestHost.build(
         const Div(
-          style: .new(width: 360, vars: {Tokens.button: ButtonThemeData(height: 42, blockHeight: 54)}),
+          style: .new(width: 360, vars: {Tokens.button: ButtonThemeData(minHeight: 42, blockMinHeight: 54)}),
           child: Column(
             mainAxisSize: .min,
             crossAxisAlignment: .start,

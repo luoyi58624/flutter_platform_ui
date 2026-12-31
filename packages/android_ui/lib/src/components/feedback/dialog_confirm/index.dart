@@ -96,7 +96,7 @@ class const AndroidDialogConfirm({
             .merge(style?.vars?[Tokens.button] as ButtonThemeData?);
         final m3 = context.useM3;
         final inset = m3 && !compact ? _m3ActionInset(box, panel) : 8.0;
-        var rowHeight = theme.height!;
+        var rowHeight = theme.minHeight!;
         if (compact) {
           final size = MediaQuery.textScalerOf(context).scale(theme.fontSize!);
           final room = box.maxWidth - 24;

@@ -19,7 +19,7 @@ void main() {
       host(
         Div(
           style: .new(
-            vars: {Tokens.input: InputThemeData(filled: true), Tokens.button: ButtonThemeData(blockHeight: 52)},
+            vars: {Tokens.input: InputThemeData(filled: true), Tokens.button: ButtonThemeData(blockMinHeight: 52)},
           ),
           child: AndroidInput(focusNode: focus, themeData: .new(filled: false)),
         ),

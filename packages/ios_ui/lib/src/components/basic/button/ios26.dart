@@ -3,13 +3,13 @@ part of 'index.dart';
 extension on IosButtonState {
   /// 玻璃按钮按下时向触点聚光；减少动态效果时保留静态材质。
   Style _ios26(
-    StyleContext vars,
-    ButtonThemeData? theme, {
+    StyleContext vars, {
+    required bool capsule,
     required bool glass,
     required bool reduceMotion,
     required bool track,
   }) {
-    final surface = _surface(vars, theme, normalInk: vars.textColor, normalWeight: .w500, fillDisabled: true);
+    final surface = _surface(vars, normalInk: vars.textColor, fillDisabled: true);
     final style = widget.style;
     final filled = _filled;
     final accent = vars.getThemeColor(widget.type ?? .primary);
@@ -19,8 +19,7 @@ extension on IosButtonState {
     final tint = filled ? .94 : (dark ? .56 : .46);
     final background = glass ? fill.withValues(alpha: fill.a * tint) : fill;
     final pressed = Color.alphaBlend(.new(dark ? 0x26ffffff : 0x18000000), style?.bgColor ?? background);
-    final capsule = style?.borderRadius == null && theme?.rounded == 999;
-    final filter = capsule ? glassFilter : GlassSurface.fallback;
+    final filter = capsule && style?.borderRadius == null ? glassFilter : GlassSurface.fallback;
     final feedback = surface.copyWith(
       bgColor: background,
       backdropFilter: glass ? filter : null,

@@ -27,16 +27,20 @@ class WinButtonState extends ButtonState {
 
     // 缓存只存系统外观。局部主题可以随时覆盖或撤销，不能影响同一外观下的其他按钮。
     final theme = Div.of(context).getVar<ButtonThemeData>(Tokens.button);
-    if (theme != null) {
-      final fill = skin.contrast || _primary ? null : theme.bgColor;
+    if (!skin.contrast &&
+        theme != null &&
+        (theme.bgColor != null || theme.borderWidth != null || theme.borderColor != null)) {
+      final fill = _primary ? null : theme.bgColor;
       final ink = fill == null ? null : skin.foregroundFor(widget.style?.bgColor ?? fill);
-      final useBorder = !skin.contrast && (theme.borderWidth != null || theme.borderColor != null);
+      var border = surface.border;
+      if (theme.borderWidth != null || theme.borderColor != null) {
+        final width = theme.borderWidth ?? 1.0;
+        border = width > 0
+            ? .all(borderWidth: width, borderColor: theme.borderColor ?? border?.borderTop.borderColor)
+            : null;
+      }
       surface = surface.copyWith(
-        minHeight: widget.style?.height == null ? theme.heightFor(block: widget.block) ?? surface.minHeight : null,
-        borderRadius: theme.rounded == null ? surface.borderRadius : BorderRadius.circular(theme.rounded!),
-        fontSize: theme.fontSize ?? surface.fontSize,
-        iconSize: theme.iconSize ?? surface.iconSize,
-        border: useBorder ? theme.border : surface.border,
+        border: border,
         bgColor: fill ?? surface.bgColor,
         // Aero 的不透明渐变会盖住主题底色；悬停和按下时仍使用系统表面及对应的前景。
         gradient: fill == null ? surface.gradient : null,
@@ -50,18 +54,16 @@ class WinButtonState extends ButtonState {
             : surface.onTap?.copyWith(color: surface.color, iconColor: surface.iconColor),
       );
     }
-    return base.merge(surface);
+    return surface.merge((_primary || skin.contrast) && base.bgColor != null ? base.copyWith(bgColor: null) : base);
   }
 
-  /// 尺寸及变体只由外观与主次类型决定，显式覆盖在缓存之外合并。
+  /// WinFluent 可在局部切换控件密度，公共主题覆盖这些系统默认值。
   Style _defaults(ControlSkin skin) {
     final base = Style(
       minWidth: skin.fluent ? 64 : 92,
       minHeight: skin.controlHeight,
-      padding: const .symmetric(horizontal: 12, vertical: 3),
       fontSize: skin.controlFontSize,
       lineHeight: 1.25,
-      iconSize: 14,
       cursor: SystemMouseCursors.basic,
       onFocusVisible: skin.focus,
       onDisabled: .new(color: skin.muted, iconColor: skin.muted, cursor: SystemMouseCursors.basic, boxShadow: const []),

@@ -11,12 +11,15 @@ void main() {
   final surfaces = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.button == true);
   testWidgets('公共按钮使用 M2 默认外观，文字按钮透明，显式高度不丢失底色', (tester) async {
     const theme = ButtonThemeData(
-      height: 48,
+      minWidth: 96,
+      minHeight: 48,
       rounded: 12,
+      fontWeight: .w700,
       iconSize: 22,
       bgColor: .new(0xff243654),
       borderWidth: 3,
       borderColor: .new(0xff713580),
+      padding: .symmetric(horizontal: 20),
     );
     await tester.pumpWidget(
       AndroidTestHost.build(
@@ -51,6 +54,11 @@ void main() {
     expect(basic.borderRadius, BorderRadius.circular(12));
     expect(basic.bgColor, theme.bgColor);
     expect(basic.border, isNull);
+    final style = tester.widget<Div>(buttons.first).style!;
+    expect(style.padding, theme.padding);
+    expect(style.fontWeight, theme.fontWeight);
+    expect(style.minWidth, theme.minWidth);
+    expect(style.clipBehavior, Clip.antiAlias);
     expect(brand.border!.borderTop.borderColor, theme.borderColor);
     expect(brand.border!.borderTop.borderWidth, 3);
     expect(brand.borderRadius, basic.borderRadius);

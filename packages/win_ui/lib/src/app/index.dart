@@ -1,4 +1,4 @@
-import 'package:core_widgets/base_widgets.dart' show Components, ThemeType, Tokens;
+import 'package:core_widgets/base_widgets.dart' show ButtonThemeData, Components, ThemeType, Tokens;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
@@ -159,6 +159,7 @@ class WinComponents extends Components {
       #win7: win7,
       #accentTitleBar: accentTitleBar,
       CaretStyle: ?caretStyle,
+      Tokens.button: const ButtonThemeData(iconSize: 14, padding: .symmetric(horizontal: 12, vertical: 3)),
       Tokens.bgColor: const Color(0xfff0f0f0),
       Tokens.cardColor: const Color(0xffffffff),
       Tokens.textColor: const Color(0xff161616),

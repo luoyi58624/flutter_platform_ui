@@ -17,9 +17,11 @@ final _m3Style = const Components().style.merge(
       Tokens.cardColor: Color(0xfff7f2fa),
       Tokens.dividerColor: Color(0xffcac4d0),
       Tokens.button: const ButtonThemeData(
-        height: 40,
-        blockHeight: 48,
+        minWidth: 64,
+        minHeight: 40,
+        blockMinHeight: 48,
         rounded: 20,
+        fontWeight: .w500,
         fontSize: 14,
         iconSize: 18,
         bgColor: .new(0xfff7f2fa),

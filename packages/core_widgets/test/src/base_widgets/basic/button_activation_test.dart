@@ -16,25 +16,6 @@ class _Actions {
   static void explicit(TapEventDetails _) => calls.add('event');
 }
 
-/// 统计框架读取声明的次数，不依赖 getter 是否返回同一对象。
-class _MeasuredButton extends Button {
-  const _MeasuredButton(this.reads) : super(onTap: _Actions.tap, style: const .new(width: 96), child: '保存');
-
-  final List<String> reads;
-
-  @override
-  Style? get style {
-    reads.add('style');
-    return super.style;
-  }
-
-  @override
-  Event? get event {
-    reads.add('event');
-    return super.event;
-  }
-}
-
 void main() {
   final buttonSurface = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.button == true);
   Widget buttons(Widget child) => Directionality(textDirection: .ltr, child: child);
@@ -126,7 +107,7 @@ void main() {
     expect(calls, 1);
   });
 
-  testWidgets('基础按钮把自己的变量传给后代，不捎带平台预设', (tester) async {
+  testWidgets('基础按钮传递实例变量，同时继承上层主题的背景', (tester) async {
     const label = SizedBox(width: 32, height: 20);
     await tester.pumpWidget(
       buttons(
@@ -142,32 +123,29 @@ void main() {
       ),
     );
     expect(tester.getSize(buttonSurface), const Size(32, 20));
-    expect(tester.renderObject<RenderDiv>(buttonSurface).committedResolvedStyle.box.bgColor, isNull);
+    expect(tester.renderObject<RenderDiv>(buttonSurface).committedResolvedStyle.box.bgColor, const Color(0xff2288cc));
     expect(Div.of(tester.element(find.byWidget(label))).getVar<int>(#size), 12);
   });
 
-  testWidgets('显式样式的按钮不订阅外层预设，换主题时复用事件与读屏回调', (tester) async {
-    final reads = <String>[];
-    for (var i = 0; i < 2; i++) {
-      final button = _MeasuredButton(reads);
-      Widget scene(double height) => buttons(
-        Div(
-          style: .new(vars: {Tokens.button: ButtonThemeData(height: height)}),
-          child: Center(child: button),
+  testWidgets('指定宽度的常量按钮仍响应主题高度变化，激活只触发一次', (tester) async {
+    _Actions.calls.clear();
+    Widget scene(double height) => buttons(
+      Div(
+        style: .new(vars: {Tokens.button: ButtonThemeData(minWidth: 120, minHeight: height)}),
+        child: const Center(
+          child: Button(onTap: _Actions.tap, style: .new(width: 96), child: '保存'),
         ),
-      );
-      reads.clear();
-      await tester.pumpWidget(scene(36));
-      expect(reads, unorderedEquals(['style', 'event']));
-      final box = tester.renderObject<RenderDiv>(buttonSurface);
-      final semantics = box.semantics;
-      final size = box.size;
-      reads.clear();
-      await tester.pumpWidget(scene(48));
-      expect(box.size, size);
-      expect(reads, isEmpty);
-      expect(box.semantics, same(semantics));
-    }
+      ),
+    );
+    await tester.pumpWidget(scene(36));
+    final box = tester.renderObject<RenderDiv>(buttonSurface);
+    expect(box.size, const Size(96, 36));
+    await tester.pumpWidget(scene(48));
+    expect(tester.renderObject(buttonSurface), same(box));
+    expect(box.size, const Size(96, 48));
+    await tester.tap(buttonSurface);
+    expect(_Actions.calls, ['tap']);
+    _Actions.calls.clear();
   });
 
   testWidgets('常量按钮的静态回调和显式事件分别响应点击、键盘和读屏', (tester) async {

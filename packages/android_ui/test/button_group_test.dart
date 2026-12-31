@@ -28,7 +28,7 @@ void main() {
   testWidgets('同一份按钮主题决定组内排版、首尾圆角、外框和共用边', (tester) async {
     const ink = Color(0xff914025);
     const theme = ButtonThemeData(
-      height: 46,
+      minHeight: 46,
       rounded: 12,
       fontSize: 17,
       iconSize: 20,
@@ -281,7 +281,7 @@ void main() {
     await tester.pumpWidget(
       AndroidTestHost.build(
         Div(
-          style: .new(vars: {Tokens.button: ButtonThemeData(height: 40, borderWidth: 0, rounded: 10)}),
+          style: .new(vars: {Tokens.button: ButtonThemeData(minHeight: 40, borderWidth: 0, rounded: 10)}),
           child: AndroidButtonGroup<int>(
             axis: .vertical,
             items: [

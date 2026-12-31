@@ -26,14 +26,20 @@ extension _ButtonGroupStyle<T> on ButtonGroup<T> {
     return rounded == null ? null : .new(borderRadius: .circular(rounded), clipBehavior: .antiAlias);
   }
 
-  Style _presetItemStyle(ButtonThemeData? theme) => .new(
-    alignment: .center,
-    widthFactor: 1,
-    heightFactor: 1,
-    minHeight: theme?.heightFor(block: block),
-    fontSize: theme?.fontSize,
-    iconSize: theme?.iconSize,
-    bgColor: theme?.bgColor,
-    border: theme?.border,
-  );
+  Style _presetItemStyle(ButtonThemeData? theme) {
+    final width = theme?.borderWidth ?? (theme?.borderColor == null ? 0.0 : 1.0);
+    return .new(
+      alignment: .center,
+      widthFactor: 1,
+      heightFactor: 1,
+      minWidth: theme?.minWidth,
+      minHeight: theme?.minHeightFor(block: block),
+      fontSize: theme?.fontSize,
+      fontWeight: theme?.fontWeight,
+      iconSize: theme?.iconSize,
+      bgColor: theme?.bgColor,
+      padding: theme?.padding,
+      border: width > 0 ? .all(borderWidth: width, borderColor: theme?.borderColor) : null,
+    );
+  }
 }

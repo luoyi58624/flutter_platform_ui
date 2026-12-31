@@ -86,14 +86,14 @@ extension<T> on AndroidButtonGroup<T> {
     // 组裁剪只能限制波纹，不能把直线变成弧线。每个外角由同时拥有两条外边的项绘制。
     final radius = state.groupStyle?.borderRadius?.resolve(direction) ?? BorderRadius.zero;
     return Style(
-      minWidth: block ? 0 : (compact ? 48 : 64),
-      minHeight: theme.heightFor(block: block),
+      minWidth: block ? 0 : (compact ? 48 : theme.minWidth),
+      minHeight: theme.minHeightFor(block: block),
       alignment: .center,
       widthFactor: 1,
       heightFactor: 1,
-      padding: .symmetric(horizontal: compact ? 0 : (block ? 4 : 16)),
+      padding: theme.padding ?? .symmetric(horizontal: compact ? 0 : (block ? 4 : 16)),
       fontSize: theme.fontSize,
-      fontWeight: .w500,
+      fontWeight: theme.fontWeight,
       iconSize:
           theme.iconSize ??
           (compact ? vars.getStyle(Tokens.iconButton)?.resolveEnvironment(context).iconSize ?? 24 : 16),

@@ -12,7 +12,7 @@ class _TestComponents extends Components {
   @override
   Style get style => super.style.merge(
     const .new(
-      vars: {Tokens.button: ButtonThemeData(height: 42), #spacing: 8},
+      vars: {Tokens.button: ButtonThemeData(minHeight: 42), #spacing: 8},
       onDark: .new(vars: {#spacing: 12}),
     ),
   );

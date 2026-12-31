@@ -5,24 +5,30 @@ part of 'button.dart';
 @immutable
 class ButtonThemeData with _$ButtonThemeData {
   const ButtonThemeData({
-    this.height,
-    this.blockHeight,
+    this.minWidth,
+    this.minHeight,
+    this.blockMinHeight,
     this.rounded,
     this.fontSize,
+    this.fontWeight,
     this.iconSize,
     this.bgColor,
     this.borderWidth,
     this.borderColor,
+    this.padding,
   });
 
-  /// 块级按钮和铺满的按钮组优先使用 [blockHeight]。
-  double? heightFor({required bool block}) => block ? blockHeight ?? height : height;
+  /// 块级按钮和铺满的按钮组优先使用 [blockMinHeight]。
+  double? minHeightFor({required bool block}) => block ? blockMinHeight ?? minHeight : minHeight;
 
-  /// 普通按钮的最小高度。基础按钮显式指定实例样式时不读取此预设。
-  final double? height;
+  /// 按钮的最小宽度。
+  final double? minWidth;
 
-  /// 块级按钮的最小高度，省略时使用 [height]。
-  final double? blockHeight;
+  /// 普通按钮的最小高度。
+  final double? minHeight;
+
+  /// 块级按钮的最小高度，省略时使用 [minHeight]。
+  final double? blockMinHeight;
 
   /// 按钮圆角半径，0 表示直角。
   final double? rounded;
@@ -30,21 +36,21 @@ class ButtonThemeData with _$ButtonThemeData {
   /// 按钮文字大小。
   final double? fontSize;
 
+  /// 按钮文字字重。
+  final FontWeight? fontWeight;
+
   /// 按钮内容继承的图标尺寸。
   final double? iconSize;
 
   /// 预设背景色。预设中未指定时不填充背景。
   final Color? bgColor;
 
-  /// 描边宽度。只指定颜色时默认为 1，设为 0 关闭描边。
+  /// 按钮边框宽度
   final double? borderWidth;
 
   /// 描边颜色。品牌的描边按钮可在未指定时跟随前景色。
   final Color? borderColor;
 
-  /// 基础按钮的统一描边。没有配置边框时不创建装饰。
-  Border? get border {
-    final width = borderWidth ?? (borderColor == null ? 0.0 : 1.0);
-    return width > 0 ? .all(borderWidth: width, borderColor: borderColor) : null;
-  }
+  /// 按钮内容的内边距。未指定时沿用平台默认值。
+  final EdgeInsets? padding;
 }

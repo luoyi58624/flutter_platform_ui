@@ -4,9 +4,9 @@
 
 在 `main()` 中选择 Android、iOS 或 Windows 实现，页面始终写 `Button(onTap: (_) {}, child: '保存')`。平台状态从 `widget` 读取 `type`、`variant` 和 `loading`，实例 `style` 最后合并。
 
-在祖先 `Div.style.vars` 中设置 `Tokens.button: ButtonThemeData(height: 40, blockHeight: 48, rounded: 8)`，按钮与按钮组即可共享主题。局部主题按字段覆盖祖先值。`block: true` 时优先使用 `blockHeight`，省略时使用 `height`。
+在祖先 `Div.style.vars` 中设置 `Tokens.button: ButtonThemeData(minHeight: 40, blockMinHeight: 48, rounded: 8)`，按钮与按钮组即可共享主题。局部主题按字段覆盖祖先值。`block: true` 时优先使用 `blockMinHeight`，省略时使用 `minHeight`。
 
-基础按钮只有在未传 `style` 时才读取主题，显式传入 `style: const .new()` 可以跳过预设。Android、iOS 和 Windows 的状态都调用 `super.buildDefaultStyle()`，继承内容居中、普通按钮按内容收缩和块级按钮铺满的布局，再补充平台外观。`ButtonState.build` 最后合并实例样式，`buildButton()` 和 `buildChild()` 可直接读取最终的 `style`。
+`style` 只覆盖明确指定的字段。只改文字颜色时仍沿用主题的尺寸、内边距和字重。指定 `width` 或 `height` 时，对应方向不再套用主题最小尺寸。基础按钮不会根据主题自动画边框。Android、iOS 和 Windows 的状态都调用 `super.buildDefaultStyle()`，继承内容居中、普通按钮按内容收缩和块级按钮铺满的布局，再补充平台外观。`ButtonState.build` 最后合并实例样式，`buildButton()` 和 `buildChild()` 可直接读取最终的 `style`。
 
 `event.onTap` 优先于 `onTap`，指针、键盘和读屏使用同一个点击回调。`disabled` 或 `loading` 时禁止激活。`block: true` 不加居中包装；普通按钮按内容居中。
 

@@ -49,7 +49,9 @@ void main() {
     final focus = tester.widget<Div>(row('A')).focusNode;
     for (final height in [48.0, 56.0]) {
       await tester.pumpWidget(
-        scene(.new(height: height, rounded: 12, fontSize: 17, iconSize: 22, bgColor: .new(0xffeeeeee), borderWidth: 2)),
+        scene(
+          .new(minHeight: height, rounded: 12, fontSize: 17, iconSize: 22, bgColor: .new(0xffeeeeee), borderWidth: 2),
+        ),
       );
       expect(tester.getSize(row('A')).height, height);
       expect(tester.getSize(find.byType(Button)).height, height);
@@ -72,7 +74,7 @@ void main() {
     await tester.pumpWidget(
       host(
         const Div(
-          style: .new(vars: {Tokens.button: ButtonThemeData(height: 40, blockHeight: 56, fontSize: 16)}),
+          style: .new(vars: {Tokens.button: ButtonThemeData(minHeight: 40, blockMinHeight: 56, fontSize: 16)}),
           child: ButtonGroup<int>.single(
             axis: .vertical,
             block: true,

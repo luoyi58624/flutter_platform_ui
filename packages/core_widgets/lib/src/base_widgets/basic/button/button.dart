@@ -28,7 +28,7 @@ class Button extends StatefulWidget {
     this.child,
   });
 
-  /// 基础按钮传入样式时整份替代预设；平台按钮将其合并到平台外观之上。
+  /// 按字段覆盖按钮默认样式。指定宽度或高度时不再受主题中同方向的最小尺寸限制。
   final Style? style;
 
   /// 可覆盖键盘激活策略。显式的 [Event.onTap] 优先于 [onTap]。
@@ -108,7 +108,6 @@ class ButtonState extends State<Button> {
   /// 本次构建合并实例样式后的结果，供 [buildButton] 和 [buildChild] 使用。
   Style get style => _style;
   late Style _style;
-  ButtonThemeData? _theme;
 
   /// 语义系统可能保留旧闭包。实际激活时只读取当前声明。
   void _activate(TapEventDetails details) {
@@ -120,19 +119,21 @@ class ButtonState extends State<Button> {
   @protected
   @mustCallSuper
   Style buildDefaultStyle() {
-    final theme = _theme;
+    final theme = StyleContext(context).getVar<ButtonThemeData>(Tokens.button);
     return .new(
       alignment: .center,
       width: widget.block ? '100%' : null,
       widthFactor: widget.block ? null : 1,
       heightFactor: 1,
       userSelect: .none,
-      minHeight: theme?.heightFor(block: widget.block),
+      minWidth: theme?.minWidth,
+      minHeight: theme?.minHeightFor(block: widget.block),
       borderRadius: theme?.rounded == null ? null : .circular(theme!.rounded!),
       fontSize: theme?.fontSize,
+      fontWeight: theme?.fontWeight,
       iconSize: theme?.iconSize,
       bgColor: theme?.bgColor,
-      border: theme?.border,
+      padding: theme?.padding,
     );
   }
 
@@ -186,9 +187,11 @@ class ButtonState extends State<Button> {
   @override
   Widget build(BuildContext context) {
     final local = widget.style;
-    // 基础按钮显式传入样式时跳过主题，但仍保留所有按钮共用的布局。
-    _theme = local == null ? StyleContext(context).getVar<ButtonThemeData>(Tokens.button) : null;
-    _style = buildDefaultStyle().merge(local);
+    var defaults = buildDefaultStyle();
+    // 只解除显式尺寸所在方向的默认下限，实例指定的最小尺寸仍然有效。
+    if (local?.width != null) defaults = defaults.copyWith(minWidth: null);
+    if (local?.height != null) defaults = defaults.copyWith(minHeight: null);
+    _style = defaults.merge(local);
     final button = buildButton();
     return widget.block ? button : Center(widthFactor: 1, heightFactor: 1, child: button);
   }

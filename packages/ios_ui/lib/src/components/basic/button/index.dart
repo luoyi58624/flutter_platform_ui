@@ -1,4 +1,4 @@
-import 'package:core_widgets/base_widgets.dart' show ButtonState, ButtonThemeData, TokenExt, Tokens;
+import 'package:core_widgets/base_widgets.dart' show ButtonState, TokenExt, Tokens;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/extensions.dart' show StyleTapExt;
@@ -64,21 +64,29 @@ class IosButtonState extends ButtonState with GlassSurface {
     final glass = !widget.disabled && !widget.loading && skin.canUseGlass(context);
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) == true;
     final vars = Div.of(context);
-    final theme = vars.getVar<ButtonThemeData>(Tokens.button);
     final surface = skin.liquid
-        ? _ios26(vars, theme, glass: glass, reduceMotion: reduceMotion, track: _track)
-        : _ios18(vars, theme, reduceMotion: reduceMotion);
-    return base.merge(surface).merge(IosTheme.of(context).textTheme.actionTextStyle);
+        ? _ios26(
+            vars,
+            capsule: base.borderRadius == BorderRadius.circular(999),
+            glass: glass,
+            reduceMotion: reduceMotion,
+            track: _track,
+          )
+        : _ios18(vars, reduceMotion: reduceMotion);
+    return base
+        .copyWith(
+          padding:
+              base.padding ??
+              (widget.child is IconData
+                  ? const EdgeInsets.all(8)
+                  : const EdgeInsets.symmetric(horizontal: 16, vertical: 8)),
+        )
+        .merge(surface)
+        .merge(IosTheme.of(context).textTheme.actionTextStyle);
   }
 
-  /// 两个版本共用的 iOS 触控尺寸、颜色和禁用样式。
-  Style _surface(
-    StyleContext vars,
-    ButtonThemeData? theme, {
-    required Color normalInk,
-    required FontWeight normalWeight,
-    required bool fillDisabled,
-  }) {
+  /// 两个版本共用的 iOS 配色与禁用样式。
+  Style _surface(StyleContext vars, {required Color normalInk, required bool fillDisabled}) {
     final dark = vars.isDark;
     final style = widget.style;
     final filled = _filled;
@@ -86,21 +94,13 @@ class IosButtonState extends ButtonState with GlassSurface {
     final ink = style?.color ?? (filled ? vars.white : normalInk);
     final muted = Color(dark ? 0x61ebebf5 : 0x613c3c43);
     return Style(
-      minWidth: style?.width == null ? 44 : null,
-      minHeight: style?.height == null ? theme?.heightFor(block: widget.block) : null,
-      borderRadius: theme?.rounded == null ? null : .circular(theme!.rounded!),
-      border: theme?.border,
-      fontSize: theme?.fontSize,
-      iconSize: theme?.iconSize,
-      padding: widget.child is IconData ? const .all(8) : const .symmetric(horizontal: 16, vertical: 8),
-      fontWeight: filled ? .w600 : normalWeight,
       lineHeight: 22 / 17,
       textAlign: .center,
       cursor: SystemMouseCursors.click,
       color: ink,
       iconColor: ink,
       vars: {Tokens.currentColor: ink},
-      bgColor: filled ? accent : theme?.bgColor,
+      bgColor: filled ? accent : null,
       onFocusVisible: .new(outline: .new(outlineColor: accent, outlineWidth: 2, outlineOffset: 2)),
       onDisabled: .new(
         cursor: SystemMouseCursors.basic,
