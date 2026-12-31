@@ -177,6 +177,12 @@ class WinComponents extends Components {
       Tokens.iconColor: const Color(0xff242424),
       Tokens.dividerColor: const Color(0x18000000),
 
+      Tokens.h1: const Style(fontSize: 46, fontWeight: .w300),
+      Tokens.h2: const Style(fontSize: 34, fontWeight: .w300),
+      Tokens.h3: const Style(fontSize: 24, fontWeight: .w600),
+      Tokens.h4: const Style(fontSize: 20, fontWeight: .w600),
+      Tokens.h5: const Style(fontSize: 18, fontWeight: .w600),
+      Tokens.h6: const Style(fontSize: 16, fontWeight: .w600),
       // 最小尺寸跟随局部 WinFluent 密度，不继承基础按钮的尺寸。
       Tokens.button: const ButtonThemeData(iconSize: 14, padding: .symmetric(horizontal: 12, vertical: 3)),
       Tokens.iconButton: const Style(iconSize: 16),

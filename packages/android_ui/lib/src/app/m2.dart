@@ -20,6 +20,12 @@ final _m2Style = Style(
     Tokens.dividerColor: Color(0x18000000),
 
     // 基础组件
+    Tokens.h1: const Style(fontSize: 96, fontWeight: .w300),
+    Tokens.h2: const Style(fontSize: 60, fontWeight: .w300),
+    Tokens.h3: const Style(fontSize: 48, fontWeight: .w400),
+    Tokens.h4: const Style(fontSize: 34, fontWeight: .w400),
+    Tokens.h5: const Style(fontSize: 24, fontWeight: .w400),
+    Tokens.h6: const Style(fontSize: 20, fontWeight: .w500),
     Tokens.button: const ButtonThemeData(
       minWidth: 64,
       minHeight: 36,

@@ -5,7 +5,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 
 import '../../../cores/div/div.dart' show DivContentAccess;
 import '../../../cores/div/element/element.dart' show DivElement;
-import '../../../cores/div/index.dart' show Div, Semantics;
+import '../../../cores/div/index.dart' show Div, Semantics, StyleContext;
 import '../../../cores/div/text/inline.dart' show InlineSpanProvider;
 import '../../../events/event.dart' show Event;
 import '../../../styles/style/style.dart' show Style, StyleVariants, TextOptions;
@@ -49,6 +49,10 @@ class Text extends Div {
   /// 文字或行内片段的语义标识。显式传入的 [semantics] 优先。
   final String? semanticsIdentifier;
 
+  /// 标题子类指定要合并的样式变量，普通文字不读取预设。
+  @protected
+  Symbol? get styleToken => null;
+
   @override
   Semantics? get semantics =>
       super.semantics ??
@@ -58,6 +62,7 @@ class Text extends Div {
 
   /// 有独立交互、语义或订阅的文字需要真实节点，不能压成静态片段。
   bool get _canInline =>
+      styleToken == null &&
       identical(event, _defaultEvent) &&
       super.semantics == null &&
       key is! GlobalKey &&
@@ -71,6 +76,13 @@ class Text extends Div {
 /// 复用 Div 的挂载、监听和原地更新，只在内容结构变化时展开嵌套文字。
 class _TextElement extends DivElement {
   _TextElement(Text super.widget);
+
+  @override
+  Style? get widgetStyle {
+    final text = widget as Text;
+    final token = text.styleToken;
+    return token == null ? text.style : StyleContext(this).getStyle(token, text.style);
+  }
 
   @override
   Object? resolveContent(Object? child) {

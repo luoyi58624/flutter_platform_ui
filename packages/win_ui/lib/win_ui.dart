@@ -3,6 +3,12 @@ library;
 
 export 'package:core_widgets/cores.dart'
     show
+        H1,
+        H2,
+        H3,
+        H4,
+        H5,
+        H6,
         Scroll,
         ScrollState,
         VirtualPaintOrder,

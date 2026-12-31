@@ -72,6 +72,12 @@ class IosComponents extends Components {
         Tokens.iconColor: IosColors.label.color,
         Tokens.dividerColor: IosColors.separator.color,
 
+        Tokens.h1: const Style(fontSize: 34, fontWeight: .w700),
+        Tokens.h2: const Style(fontSize: 28, fontWeight: .w700),
+        Tokens.h3: const Style(fontSize: 22, fontWeight: .w600),
+        Tokens.h4: const Style(fontSize: 20, fontWeight: .w600),
+        Tokens.h5: const Style(fontSize: 17, fontWeight: .w600),
+        Tokens.h6: const Style(fontSize: 15, fontWeight: .w600),
         // 内边距由内容决定，纯图标不继承基础文字按钮的留白。
         Tokens.button: ButtonThemeData(
           minWidth: 44,

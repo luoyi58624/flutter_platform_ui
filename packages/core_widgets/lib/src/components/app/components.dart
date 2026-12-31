@@ -56,6 +56,12 @@ class Components {
       Tokens.textColor: Color(0xff242424),
       Tokens.iconColor: Color(0xff242424),
       Tokens.dividerColor: Color(0x18000000),
+      Tokens.h1: Style(fontSize: 28, fontWeight: .bold),
+      Tokens.h2: Style(fontSize: 24, fontWeight: .bold),
+      Tokens.h3: Style(fontSize: 20, fontWeight: .bold),
+      Tokens.h4: Style(fontSize: 18, fontWeight: .bold),
+      Tokens.h5: Style(fontSize: 16, fontWeight: .bold),
+      Tokens.h6: Style(fontSize: 14, fontWeight: .bold),
       Tokens.button: ButtonThemeData(
         minWidth: 64,
         minHeight: 40,

@@ -89,6 +89,24 @@ class Tokens {
   /// 当前容器的文本色，未指定时跟随 [textColor]。
   static const currentColor = #currentColor;
 
+  /// 一级标题样式（Style）。
+  static const h1 = #h1;
+
+  /// 二级标题样式（Style）。
+  static const h2 = #h2;
+
+  /// 三级标题样式（Style）。
+  static const h3 = #h3;
+
+  /// 四级标题样式（Style）。
+  static const h4 = #h4;
+
+  /// 五级标题样式（Style）。
+  static const h5 = #h5;
+
+  /// 六级标题样式（Style）。
+  static const h6 = #h6;
+
   /// 按钮和按钮组共用的尺寸、排版、背景与描边（ButtonThemeData）。
   static const button = #button;
 

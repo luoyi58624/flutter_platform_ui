@@ -21,7 +21,19 @@ export 'package:core_widgets/base_widgets.dart'
         RequiredFormRule,
         TabItem;
 export 'package:core_widgets/cores.dart'
-    show PopupPlacement, PopupState, PopupTrigger, TapEventDetails, ThemeModeData, ThemeModeProvider;
+    show
+        H1,
+        H2,
+        H3,
+        H4,
+        H5,
+        H6,
+        PopupPlacement,
+        PopupState,
+        PopupTrigger,
+        TapEventDetails,
+        ThemeModeData,
+        ThemeModeProvider;
 export 'package:core_widgets/event.dart' show Event, EventHandler;
 export 'package:core_widgets/style.dart' show SelectionMenuState, SelectionMenuType, SelectionStyle, Style;
 export 'package:core_widgets/widgets.dart' show PageDriver;
