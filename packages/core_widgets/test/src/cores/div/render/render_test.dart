@@ -2287,6 +2287,46 @@ void main() {
   });
 
   group('装饰更新', () {
+    testWidgets('全透明矩形和圆角背景不绘制，盒子仍能命中', (tester) async {
+      for (final style in const <Style>[
+        .new(width: 100, height: 60, bgColor: .new(0x00000000)),
+        .new(width: 100, height: 60, bgColor: .new(0x00ffffff), borderRadius: .all(.circular(8))),
+      ]) {
+        await tester.pumpWidget(_viewport(Div(style: style)));
+        final box = tester.renderObject<RenderDiv>(find.byType(Div));
+        expect(box, paintsNothing);
+        expect(box.hitTest(BoxHitTestResult(), position: const .new(50, 30)), isTrue);
+      }
+    });
+
+    testWidgets('全透明底色只跳过填充，保留圆角边框和非零透明度的子内容', (tester) async {
+      const key = ValueKey('surface');
+      const ink = Color(0x010000ff);
+      const edge = Color(0xffff0000);
+      await tester.pumpWidget(
+        _viewport(
+          Div(
+            key: key,
+            style: .new(
+              width: 100,
+              height: 60,
+              bgColor: const .new(0x00123456),
+              borderRadius: const .all(.circular(8)),
+              border: .all(borderColor: edge, borderWidth: 2),
+            ),
+            child: const Div(style: .new(width: 20, height: 20, bgColor: ink)),
+          ),
+        ),
+      );
+      expect(find.byKey(key), paintsExactlyCountTimes(#drawRRect, 1));
+      expect(
+        find.byKey(key),
+        paints
+          ..rect(color: ink)
+          ..rrect(color: edge, style: .stroke),
+      );
+    });
+
     Style decorated({Color bg = const Color(0xFF2196F3), double width = 100}) => Style(
       width: width,
       height: 60,

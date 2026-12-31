@@ -565,7 +565,8 @@ class RenderDiv extends RenderBox
 
   /// 首次绘制和复杂形态退回简单形态都从这里画底色，再画内容。
   void _paintDirect(PaintingContext context, Offset offset, Color? background) {
-    if (background != null) {
+    // 全透明背景仍参与命中，只跳过底色绘制。
+    if (background != null && background.a > 0) {
       final origin = _boxOrigin == Offset.zero ? offset : offset + _boxOrigin;
       context.canvas.drawRect(
         _decorationRect(origin),

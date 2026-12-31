@@ -102,7 +102,7 @@ class _PaintController {
   static int classifyPaintOps(ResolvedBox box) {
     assert(++BenchmarkProbe.paintClassifyCount > 0);
     var bits = 0;
-    if (box.bgColor != null) bits |= _opBg;
+    if ((box.bgColor?.a ?? 0) > 0) bits |= _opBg;
     if (box.borderRadius != null) bits |= _opRadius;
     if (box.border != null) bits |= _opBorder;
     final shadows = box.boxShadow;
