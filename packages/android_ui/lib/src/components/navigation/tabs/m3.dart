@@ -3,7 +3,7 @@ part of 'index.dart';
 extension<T> on AndroidTabs<T> {
   Style _m3Style(BuildContext context, TabItemState<T> tab) {
     final vars = Div.of(context);
-    final ink = tab.selected ? vars.primary : vars.iconColor;
+    final ink = Color.lerp(vars.iconColor, vars.primary, tab.progress)!;
     return Style(
       padding: .symmetric(horizontal: 16),
       fontSize: 14,

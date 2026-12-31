@@ -36,6 +36,85 @@ void main() {
   });
 
   for (final version in AndroidVersion.values) {
+    testWidgets('${version.name} 拖动时文字与图标按小数页码同步换色，回拖不提交选择', (tester) async {
+      final pages = PageDriver();
+      addTearDown(pages.dispose);
+      final changes = <int?>[];
+      const glyph = Icons.headphones;
+      await tester.pumpWidget(
+        AndroidTestHost.build(
+          SizedBox(
+            width: 360,
+            child: Column(
+              mainAxisSize: .min,
+              children: [
+                AndroidTabs<int>(
+                  controller: pages,
+                  onChanged: changes.add,
+                  tabs: const [
+                    .new(value: 0, label: 'A'),
+                    .new(value: 1, label: glyph, semanticLabel: 'B'),
+                    .new(value: 2, label: 'C'),
+                  ],
+                ),
+                SizedBox(
+                  height: 160,
+                  child: PageView(controller: pages, children: const [Div(), Div(), Div()]),
+                ),
+              ],
+            ),
+          ),
+          components: AndroidComponents(version: version),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final icon = find.byWidgetPredicate(
+        (w) => w is Div && w.child == glyph && w.semantics?.properties.role == SemanticsRole.tab,
+      );
+      ResolvedStyle paint(Finder f) => tester.renderObject<RenderDiv>(f).committedResolvedStyle;
+      final primary = paint(row('A')).textStyle.color!;
+      final idle = paint(row('C')).textStyle.color!;
+      final untouched = tester.widget(row('C'));
+      void checkInk() {
+        final t = pages.page!;
+        expect(paint(row('A')).textStyle.color, isSameColorAs(Color.lerp(idle, primary, 1 - t)!));
+        expect(paint(icon).inheritedBox.iconColor, isSameColorAs(Color.lerp(idle, primary, t)!));
+        expect(paint(row('C')).textStyle.color, idle);
+      }
+
+      final finger = await tester.startGesture(tester.getCenter(find.byType(PageView)));
+      await finger.moveBy(const .new(-26, 0));
+      await tester.pump();
+      await finger.moveBy(const .new(-203, 0));
+      await tester.pump();
+      expect(pages.page, inExclusiveRange(.5, .75));
+      checkInk();
+      await finger.moveBy(const .new(148, 0));
+      await tester.pump();
+      expect(pages.page, inExclusiveRange(.05, .3));
+      checkInk();
+      expect(tester.widget(row('C')), same(untouched));
+      expect(tester.widget<Div>(row('A')).selected, isTrue);
+      expect(changes, isEmpty);
+      await finger.up();
+      await tester.pumpAndSettle();
+      expect(pages.page, 0);
+      expect(paint(row('A')).textStyle.color, primary);
+      expect(paint(icon).inheritedBox.iconColor, idle);
+      expect(changes, isEmpty);
+
+      await tester.tap(icon);
+      await tester.pump();
+      await tester.pump(const .new(milliseconds: 100));
+      expect(pages.page, inExclusiveRange(0, 1));
+      expect(tester.widget<Div>(icon).selected, isTrue);
+      checkInk();
+      await tester.pumpAndSettle();
+      expect(paint(icon).inheritedBox.iconColor, primary);
+      expect(paint(row('A')).textStyle.color, idle);
+      expect(changes, [1]);
+    });
+
     testWidgets('${version.name} 一条指示线连续滑动，实测宽高、颜色和中间帧', (tester) async {
       final active = ValueNotifier<int?>(1);
       addTearDown(active.dispose);
@@ -59,7 +138,10 @@ void main() {
           components: AndroidComponents(version: version),
         ),
       );
-      final primary = Div.of(tester.element(row('A'))).primary.toARGB32();
+      final selected = Div.of(tester.element(row('A'))).primary;
+      final primary = selected.toARGB32();
+      Color ink(String label) => tester.renderObject<RenderDiv>(row(label)).committedResolvedStyle.textStyle.color!;
+      final idle = ink('C');
       final layer = tester.renderObject<RenderRepaintBoundary>(find.byKey(frame));
       Future<Rect> line() async => (await tester.runAsync(() async {
         final image = await layer.toImage();
@@ -86,10 +168,18 @@ void main() {
       expect(first.width, version == .m2 ? equals(120) : inInclusiveRange(58, 60));
       active.value = 3;
       await tester.pump();
+      expect(ink('A'), selected);
+      expect(ink('C'), idle);
       await tester.pump(const .new(milliseconds: 100));
-      expect((await line()).center.dx, inExclusiveRange(60, 300));
+      final middle = (await line()).center.dx;
+      expect(middle, inExclusiveRange(60, 300));
+      expect(ink('B'), isNot(idle));
+      expect(ink('C'), isNot(selected));
       await tester.pumpAndSettle();
       expect(await line(), first.shift(const .new(240, 0)));
+      expect(ink('A'), idle);
+      expect(ink('B'), idle);
+      expect(ink('C'), selected);
     });
   }
 

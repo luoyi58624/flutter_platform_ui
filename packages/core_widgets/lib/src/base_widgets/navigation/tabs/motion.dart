@@ -68,7 +68,9 @@ extension _TabMotion<T> on TabsState<T> {
     if (scroll.maxScrollExtent <= 0) return;
     final rect = _bounds(page);
     if (rect == null) return;
-    final left = scroll.axisDirection == .left ? context.size!.width - rect.right : rect.left;
+    // 动画帧可能早于本轮布局，RTL 也沿用滚动视口上次量好的内容宽度。
+    final width = scroll.viewportDimension + scroll.maxScrollExtent - scroll.minScrollExtent;
+    final left = scroll.axisDirection == .left ? width - rect.right : rect.left;
     final gap = scroll.viewportDimension - rect.width;
     final offset = widget.centerActive || gap < 0 ? left - gap / 2 : scroll.offset.clamp(left - gap, left);
     final target = offset.clamp(scroll.minScrollExtent, scroll.maxScrollExtent);
@@ -76,7 +78,7 @@ extension _TabMotion<T> on TabsState<T> {
   }
 }
 
-/// 一条线跨越所有标题。每帧只重绘，不重新构建标题或正文。
+/// 指示条直接监听标题共用的位置，不依赖正文重建。
 class _TabPainter extends CustomPainter {
   _TabPainter(this.position, this.bounds, this.indicator) : super(repaint: position);
 

@@ -65,6 +65,7 @@ void main() {
       final pages = PageDriver(initialPage: 2);
       addTearDown(pages.dispose);
       final changes = <String?>[];
+      final progress = <int, double>{};
       late Rect line;
       await tester.pumpWidget(
         host(
@@ -76,6 +77,10 @@ void main() {
             centerActive: true,
             controller: pages,
             onChanged: changes.add,
+            tabBuilder: (_, tab, row) {
+              progress[tab.index] = tab.progress;
+              return row;
+            },
             indicator: (_, rect) => line = rect,
           ),
         ),
@@ -93,6 +98,8 @@ void main() {
       await tester.pump();
       final fraction = pages.page! - 2;
       expect(fraction, inExclusiveRange(.25, .6));
+      expect(progress[2], closeTo(1 - fraction, .001));
+      expect(progress[3], closeTo(fraction, .001));
       final actual = Rect.lerp(tester.getRect(row(2)), tester.getRect(row(3)), fraction)!;
       final origin = tester.getTopLeft(row(direction == .ltr ? 0 : tabs.length - 1));
       expect(actual.center.dx, closeTo(viewport.center.dx, .05));
@@ -103,6 +110,8 @@ void main() {
       await press.up();
       await tester.pumpAndSettle();
       expect(pages.page, closeTo(3, .01));
+      expect(progress[2], 0);
+      expect(progress[3], 1);
       expect(tester.widget<Div>(row(3)).selected, isTrue);
       expect(changes, ['id3']);
       pages.jumpToPage(6);

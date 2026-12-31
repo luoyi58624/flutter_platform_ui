@@ -47,7 +47,14 @@ class const TabItemState<T>({
 
   /// 是否因页签或整个栏禁用而不可激活。
   required final bool disabled,
-});
+
+  double? progress,
+}) {
+  this : progress = progress ?? (selected ? 1.0 : 0.0);
+
+  /// 随指示条移动的选中程度，0 为普通，1 为完全选中。业务选择和读屏仍使用 [selected]。
+  final double progress;
+}
 
 /// 仅在未提供单项 style 和共享 tabStyle 时构建页签外观。
 typedef TabStyleBuilder<T> = Style? Function(BuildContext context, TabItemState<T> tab);
@@ -231,7 +238,7 @@ class TabsState<T> extends State<Tabs<T>> with SingleTickerProviderStateMixin, M
     }
   }
 
-  /// 滑动只更新指示器与标题栏位置。停稳后才提交一次，跨多页时不逐个激活途经项。
+  /// 拖动时标题和指示条共享进度。停稳后才提交一次，跨多页时不逐个激活途经项。
   void _readPage() {
     final pages = widget.controller;
     if (pages == null) return;

@@ -20,7 +20,9 @@
 
 标题放不下时可横向滚动。`equalWidth: false` 让每项按内容取宽，`alignment: .center` 将未占满的标题栏居中，`centerActive: true` 在切换时尽量把激活项移到视口中央。
 
-单独使用标题栏时，省略 `TabItem.child`，让 `Tabs` 和 `package:core_widgets/widgets.dart` 的 `PageView` 共享一个 `PageDriver`。标题与页面按下标对应，`value` 和 `onChanged` 仍使用业务值。拖动中的小数页码驱动标题滚动和 `indicator` 的绘制位置，停稳后才报告新值。参见[可拖动的 Android 示例](../../android_ui/navigation#tab-pages)。
+单独使用标题栏时，省略 `TabItem.child`，让 `Tabs` 和 `package:core_widgets/widgets.dart` 的 `PageView` 共享一个 `PageDriver`。标题与页面按下标对应，`value` 和 `onChanged` 仍使用业务值。
+
+拖动时，标题滚动和 `indicator` 的位置跟随小数页码。在 `tabStyleBuilder` 中用 `tab.progress` 在普通色和选中色之间插值。拖到两页正中间时，两项的进度都是 0.5；`tab.selected` 仍表示实际选择，停稳后才报告新值。参见[可拖动的 Android 示例](../../android_ui/navigation#tab-pages)。
 
 ## 自定义页面 · 顶栏与底部导航 {#scaffold}
 
