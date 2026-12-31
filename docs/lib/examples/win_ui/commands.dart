@@ -26,7 +26,7 @@ class const WinCommandsExample({super.key}) extends HookWidget {
       spacing: 14,
       children: [
         // #region toggle
-        WinSwitch(
+        Switch(
           label: 'Compact',
           value: narrow.value,
           onChanged: (v) => narrow.value = v,

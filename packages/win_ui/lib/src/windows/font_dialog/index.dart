@@ -1,4 +1,4 @@
-import 'package:core_widgets/base_widgets.dart' show Button, SelectOption;
+import 'package:core_widgets/base_widgets.dart' show Checkbox, Button, SelectOption;
 import 'package:core_widgets/cores.dart' show Div, Stack, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 
@@ -8,7 +8,6 @@ import '../../components/basic/group_box/index.dart';
 import '../../components/data/list_box/index.dart';
 import '../../components/skin/index.dart';
 import '../../components/form/text_format/index.dart';
-import '../../components/form/toggle/index.dart';
 import '../dialog/index.dart';
 import '../dialog_units/index.dart';
 
@@ -330,13 +329,13 @@ class _FontState extends State<_FontDialog> {
           mainAxisSize: .min,
           spacing: d == null ? 7 : d.y(13) - d.y(10),
           children: [
-            WinCheckbox(
+            Checkbox.toggle(
               label: '删除线(K)',
               style: d == null ? null : .new(minHeight: d.y(10)),
               value: _strike,
               onChanged: (v) => setState(() => _strike = v),
             ),
-            WinCheckbox(
+            Checkbox.toggle(
               label: '下划线(U)',
               style: d == null ? null : .new(minHeight: d.y(10)),
               value: _underline,

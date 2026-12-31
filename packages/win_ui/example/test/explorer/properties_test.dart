@@ -55,7 +55,7 @@ void main() {
     await d.click(DeskLabels.text('详细信息'));
     await d.save('explorer-file-details');
     await d.click(DeskLabels.text('常规'));
-    expect(t.widget<WinCheckbox>(d.key('properties-readonly')).value, isTrue);
+    expect(t.widget<Checkbox>(d.key('properties-readonly')).value, isTrue);
     await d.click(button('应用(A)'));
     expect(item.name, '今日待办.txt');
     expect(item.readOnly, isTrue);
@@ -77,7 +77,7 @@ void main() {
     model.select(items);
     await d.settle();
     await d.press(LogicalKeyboardKey.enter, alt: true);
-    expect(t.widget<WinCheckbox>(d.key('properties-readonly')).indeterminate, isTrue);
+    expect(t.widget<Checkbox>(d.key('properties-readonly')).indeterminate, isTrue);
     await d.click(d.key('properties-hidden'));
     await d.click(button('确定'));
     expect(items.every((e) => e.hidden), isTrue);

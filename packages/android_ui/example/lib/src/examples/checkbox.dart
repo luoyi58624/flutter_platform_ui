@@ -37,7 +37,7 @@ class _CheckboxExampleState extends State<CheckboxExample> {
                   Expanded(
                     child: Div(
                       style: .new(alignment: .centerStart),
-                      child: AndroidCheckbox<bool>.toggle(
+                      child: Checkbox<bool>.toggle(
                         key: const Key('all-media'),
                         label: '全选',
                         value: all,
@@ -56,13 +56,13 @@ class _CheckboxExampleState extends State<CheckboxExample> {
             },
           ),
           const AndroidDivider(),
-          AndroidCheckboxGroup<String>(
+          CheckboxGroup<String>(
             modelValue: _selected,
             child: Column(
               crossAxisAlignment: .stretch,
               children: [
                 for (final file in _files.entries)
-                  AndroidCheckbox<String>(
+                  Checkbox<String>(
                     key: ValueKey(file.key),
                     value: file.key,
                     label: Row(
@@ -78,7 +78,7 @@ class _CheckboxExampleState extends State<CheckboxExample> {
                   ),
                 const Div(
                   style: .new(alignment: .centerStart),
-                  child: AndroidCheckbox<String>(disabled: true, label: '共享相册（只读）'),
+                  child: Checkbox<String>(disabled: true, label: '共享相册（只读）'),
                 ),
               ],
             ),

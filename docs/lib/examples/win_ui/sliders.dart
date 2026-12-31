@@ -26,13 +26,14 @@ class const WinSlidersExample({super.key}) extends HookWidget {
       mainAxisSize: .min,
       spacing: 14,
       children: [
-        WinRangeSlider(
-          values: range.value,
+        Slider<List<double>>.range(
+          disableSwap: true,
+          value: range.value,
           step: 5,
           commitOnEnd: true,
           onChanged: (v) => range.value = v,
         ),
-        WinSlider(
+        Slider<double>(
           value: point.value,
           step: 1,
           onChanged: (v) => point.value = v,

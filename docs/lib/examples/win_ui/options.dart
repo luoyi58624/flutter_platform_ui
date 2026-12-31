@@ -33,7 +33,8 @@ class WinOptionsExample extends HookWidget {
             child: Wrap(
               children: [
                 for (final name in ['Local', 'Cloud'])
-                  WinRadio(
+                  Radio.toggle(
+                    toggleable: false,
                     label: name,
                     value: mode.value == name,
                     onChanged: (_) => mode.value = name,
@@ -43,7 +44,7 @@ class WinOptionsExample extends HookWidget {
           ),
           // #endregion usage
           // #region checks
-          WinCheckbox(
+          Checkbox.toggle(
             label: 'Keep last version',
             value: copies.value,
             onChanged: (v) => copies.value = v,

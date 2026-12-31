@@ -1,7 +1,8 @@
-part of 'toggle.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 
 /// 只用于内置标记；自绘控件保留自己的尺寸和反馈。
-const _defaultStyle = Style(
+const defaultToggleStyle = Style(
   minWidth: 32,
   minHeight: 32,
   widthFactor: 1,

@@ -25,13 +25,13 @@ void main() {
     );
   }
 
-  final toggle = find.byType(IosSwitch);
+  final toggle = find.byType(Switch);
   final thumb = find.byType(ControlThumb);
   final spinner = find.byType(IosActivityIndicator);
 
   testWidgets('开关在两个预设之间保留值，横拖取消不提交，反向布局时反转行程', (tester) async {
     final calls = <bool>[];
-    final control = IosSwitch(onChanged: calls.add, semanticLabel: '通知');
+    final control = Switch(onChanged: calls.add, semanticLabel: '通知');
     await tester.pumpWidget(host(control, version: .ios18));
     expect(tester.getSize(toggle), const Size(51, 44));
     expect(tester.getSize(thumb), const Size.square(27));
@@ -68,7 +68,7 @@ void main() {
     var calls = 0;
     await tester.pumpWidget(
       host(
-        IosSwitch(
+        Switch(
           modelValue: model,
           onChanged: (_) {
             calls++;
@@ -87,7 +87,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(model.value, isTrue);
     expect(spinner, findsNothing);
-    await tester.pumpWidget(host(IosSwitch(modelValue: model, disabled: true)));
+    await tester.pumpWidget(host(Switch(modelValue: model, disabled: true)));
     await tester.tap(toggle, warnIfMissed: false);
     await tester.pumpAndSettle();
     expect(model.value, isTrue);
@@ -101,14 +101,14 @@ void main() {
     final changes = <double>[];
     Widget slider({bool disabled = false}) => SizedBox(
       width: 240,
-      child: IosSlider(
+      child: Slider<double>(
         modelValue: model,
         focusNode: focus,
         disabled: disabled,
         max: 100,
         step: 10,
         onChanged: changes.add,
-        valueLabelFormat: (value) => '${value.round()}%',
+        valueLabelFormat: (value, _) => '${value.round()}%',
       ),
     );
     await tester.pumpWidget(host(slider(), version: .ios18));
@@ -121,7 +121,7 @@ void main() {
     await tester.pumpWidget(host(slider()));
     expect(tester.getSize(thumb), const Size(38, 24));
     expect(focus.hasPrimaryFocus, isTrue);
-    final sliderFinder = find.byType(IosSlider);
+    final sliderFinder = find.byType(Slider<double>);
     expect(tester.renderObject<RenderDiv>(sliderFinder).semantics!.properties.value, '50%');
     final drag = await tester.startGesture(tester.getCenter(thumb));
     await drag.moveBy(const .new(70, 0));
@@ -179,7 +179,7 @@ void main() {
   });
 
   testWidgets('高对比度不折射；减少动画时不缩放，进度指示器停表但保留语义和尺寸', (tester) async {
-    await tester.pumpWidget(host(const IosSwitch(), contrast: true, reduce: true));
+    await tester.pumpWidget(host(const Switch(), contrast: true, reduce: true));
     final press = await tester.startGesture(tester.getCenter(toggle));
     await tester.pumpAndSettle();
     final box = tester.renderObject<RenderDiv>(thumb).committedResolvedStyle.box;

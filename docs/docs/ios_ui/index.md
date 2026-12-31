@@ -61,7 +61,7 @@ dependencies:
 
 在 `main()` 中设置 `Components.instance = const IosComponents();`，再用 `App` 包住应用。默认版本是 `.ios18`，在入口指定 `version: .ios26` 即可切换，按钮本身不需要传版本号。
 
-已有应用如果还导入了 Flutter 自带的同名控件，可用 `import 'package:ios_ui/ios_ui.dart' as ios;`，然后写 `ios.Button`、`ios.IosSwitch` 等。
+已有应用如果还导入了 Flutter 自带的同名控件，可用 `import 'package:ios_ui/ios_ui.dart' as ios;`，然后写 `ios.Button`、`ios.Switch` 等。
 
 ## 查找组件源码
 

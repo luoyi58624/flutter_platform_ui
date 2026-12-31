@@ -16,6 +16,12 @@ export 'package:core_widgets/base_widgets.dart'
         ButtonGroup,
         Option,
         IconButton,
+        Slider,
+        Checkbox,
+        CheckboxGroup,
+        Radio,
+        RadioGroup,
+        Switch,
         BottomTabBarItem,
         InputThemeData,
         SliderThemeData,
@@ -167,18 +173,12 @@ export 'src/components/feedback/message/index.dart' show AndroidMessage;
 export 'src/components/feedback/popup_menu/index.dart' show AndroidPopupMenu;
 export 'src/components/feedback/toast/index.dart' show AndroidToast;
 export 'src/components/feedback/tooltip/index.dart' show AndroidTooltip;
-export 'src/components/form/checkbox/index.dart' show AndroidCheckbox;
-export 'src/components/form/checkbox_group/index.dart' show AndroidCheckboxGroup;
 export 'src/components/form/date_picker/index.dart' show AndroidDatePicker;
 export 'src/components/form/form/index.dart' show AndroidForm, AndroidFormState;
 export 'src/components/form/form_item/index.dart' show AndroidFormItem;
 export 'src/components/form/input/index.dart' show AndroidInput;
 export 'src/components/form/input_number/index.dart' show AndroidInputNumber;
-export 'src/components/form/radio/index.dart' show AndroidRadio;
-export 'src/components/form/radio_group/index.dart' show AndroidRadioGroup;
 export 'src/components/form/select/index.dart' show AndroidSelect;
-export 'src/components/form/slider/index.dart' show AndroidSlider;
-export 'src/components/form/switch/index.dart' show AndroidSwitch;
 export 'src/components/form/time_picker/index.dart' show AndroidTimePicker;
 export 'src/components/layout/app_bar/index.dart' show AndroidAppBar;
 export 'src/components/layout/bottom_tab_bar/index.dart' show AndroidBottomTabBar;

@@ -157,9 +157,9 @@ void main() {
     await d.click(file(txt));
     await d.click(d.key('ribbon-tab-view'));
     await d.save('explorer-view');
-    expect(find.byType(WinCheckbox), findsNWidgets(3));
-    await d.click(find.byType(WinCheckbox).at(1));
-    await d.click(find.byType(WinCheckbox).at(2));
+    expect(find.byType(Checkbox), findsNWidgets(3));
+    await d.click(find.byType(Checkbox).at(1));
+    await d.click(find.byType(Checkbox).at(2));
     expect(model.prefs.showExtensions, isTrue);
     expect(model.rows.any((e) => e.hidden), isTrue);
     await d.click(DeskLabels.text('预览窗格'));

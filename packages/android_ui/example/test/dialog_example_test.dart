@@ -3,7 +3,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
-import 'package:android_ui/android_ui.dart' show Scroll, Div, AndroidCheckbox, AndroidRadio;
+import 'package:android_ui/android_ui.dart' show Scroll, Div, Checkbox, Radio;
 
 import 'support/evidence.dart';
 
@@ -32,7 +32,7 @@ void main() {
 
   testWidgets('城市单选只设一个焦点入口，方向键预览，Esc 不交付，确认才写回', (tester) async {
     final root = await mount(tester, narrow: true);
-    final choices = find.byType(AndroidRadio<String>);
+    final choices = find.byType(Radio<String>);
     await press(tester, '单选');
     expect(choices, findsNWidgets(8));
     await send(tester, LogicalKeyboardKey.tab);
@@ -66,7 +66,7 @@ void main() {
     await mount(tester);
     for (final multiple in [false, true]) {
       await press(tester, multiple ? '多选' : '单选');
-      final options = multiple ? find.byType(AndroidCheckbox<String>) : find.byType(AndroidRadio<String>);
+      final options = multiple ? find.byType(Checkbox<String>) : find.byType(Radio<String>);
       final item = tester.getRect(options.at(1));
       expect(item.width, greaterThan(200));
       await tester.tapAt(item.centerRight - const Offset(4, 0));

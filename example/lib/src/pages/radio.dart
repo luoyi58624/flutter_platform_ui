@@ -20,12 +20,19 @@ class RadioPage extends StatelessWidget {
             spacing: 12,
             children: [
               Text('独立使用', style: .new(fontWeight: .w600)),
-              _Choice('记住我的选择'),
+              Radio.toggle(label: '记住我的选择'),
               Divider(),
               Text('分组单选 · 布局密度', style: .new(fontWeight: .w600)),
               RadioGroup<String>(
                 value: '标准',
-                child: Wrap(spacing: 20, children: [_Choice('紧凑'), _Choice('标准'), _Choice('宽松')]),
+                child: Wrap(
+                  spacing: 20,
+                  children: [
+                    Radio(label: '紧凑'),
+                    Radio(label: '标准'),
+                    Radio(label: '宽松'),
+                  ],
+                ),
               ),
             ],
           ),
@@ -33,18 +40,4 @@ class RadioPage extends StatelessWidget {
       ],
     ),
   );
-}
-
-/// 由示例决定如何绑定分组。圆点和文字共用 Radio 的点击区域。
-class const _Choice(final String label) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final group = RadioGroup.maybeOf(context, option: label);
-    return Radio(
-      grouped: group != null,
-      value: group == null ? null : group.modelValue == label,
-      onChanged: group == null ? null : (_) => group.modelValue = label,
-      label: label,
-    );
-  }
 }

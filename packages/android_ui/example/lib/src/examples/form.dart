@@ -54,12 +54,12 @@ class _FormExampleState extends State<FormExample> {
               AndroidFormItem(
                 prop: 'attendance',
                 label: '参与方式',
-                child: AndroidRadioGroup<String>(
+                child: RadioGroup<String>(
                   child: Wrap(
                     spacing: 4,
                     children: [
-                      AndroidRadio<String>(label: '线上'),
-                      AndroidRadio<String>(label: '线下'),
+                      Radio<String>(label: '线上'),
+                      Radio<String>(label: '线下'),
                     ],
                   ),
                 ),
@@ -67,13 +67,13 @@ class _FormExampleState extends State<FormExample> {
               AndroidFormItem(
                 prop: 'topics',
                 label: '活动主题',
-                child: AndroidCheckboxGroup<String>(
+                child: CheckboxGroup<String>(
                   child: Wrap(
                     spacing: 4,
                     children: [
-                      AndroidCheckbox<String>(label: '设计'),
-                      AndroidCheckbox<String>(label: '开发'),
-                      AndroidCheckbox<String>(label: '测试'),
+                      Checkbox<String>(label: '设计'),
+                      Checkbox<String>(label: '开发'),
+                      Checkbox<String>(label: '测试'),
                     ],
                   ),
                 ),
@@ -83,7 +83,7 @@ class _FormExampleState extends State<FormExample> {
                 label: '活动提醒',
                 child: const Div(
                   style: .new(alignment: .centerStart),
-                  child: AndroidSwitch(),
+                  child: Switch(),
                 ),
               ),
               AndroidFormItem(

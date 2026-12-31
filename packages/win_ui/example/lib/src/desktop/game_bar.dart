@@ -163,7 +163,7 @@ class _GameBarState extends State<GameBar> {
             ],
           ),
           const SizedBox(height: 16),
-          WinCheckbox(
+          Checkbox.toggle(
             key: const ValueKey('capture-active'),
             value: window,
             label: '只捕获活动窗口',
@@ -221,7 +221,7 @@ class _GameBarState extends State<GameBar> {
             ),
             const SizedBox(width: 9),
             Expanded(
-              child: WinSlider(
+              child: Slider<double>(
                 key: const ValueKey('game-volume'),
                 value: p.volume,
                 step: 1,

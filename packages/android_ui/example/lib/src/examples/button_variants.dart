@@ -41,16 +41,16 @@ class _VariantsState extends State<_Variants> {
       crossAxisAlignment: .stretch,
       spacing: 16,
       children: [
-        AndroidRadioGroup<ComponentVariant>(
+        RadioGroup<ComponentVariant>(
           required: true,
           modelValue: _variant,
           child: Wrap(
             spacing: MediaQuery.sizeOf(context).width < 420 ? 4 : 16,
             children: [
-              AndroidRadio<ComponentVariant>(value: .base, label: m3 ? '填充' : '投影'),
-              AndroidRadio<ComponentVariant>(value: .flat, label: m3 ? '色调' : '平面'),
-              const AndroidRadio<ComponentVariant>(value: .outline, label: '描边'),
-              const AndroidRadio<ComponentVariant>(key: Key('text-option'), value: .text, label: '文字'),
+              Radio<ComponentVariant>(value: .base, label: m3 ? '填充' : '投影'),
+              Radio<ComponentVariant>(value: .flat, label: m3 ? '色调' : '平面'),
+              const Radio<ComponentVariant>(value: .outline, label: '描边'),
+              const Radio<ComponentVariant>(key: Key('text-option'), value: .text, label: '文字'),
             ],
           ),
         ),

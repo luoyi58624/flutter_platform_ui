@@ -42,7 +42,6 @@ export 'basic/repeat_button/index.dart' show WinRepeatButton;
 export 'layout/scroll_frame/index.dart' show WinScrollFrame;
 export 'form/search_box/index.dart' show WinSearchBox, WinSearchBoxState;
 export 'data/selection_item/index.dart' show WinSelectionItem;
-export 'form/slider/index.dart' show WinSlider, WinRangeSlider;
 export 'layout/splitter/index.dart' show WinSplitView, WinSplitter;
 export 'basic/stock/index.dart' show WinStockIcon, WinStockSymbol;
 export 'navigation/status_bar/index.dart' show WinStatusBar, WinStatusPart;
@@ -54,6 +53,6 @@ export 'form/text_editor/index.dart' show WinTextEditor, WinRichEditBox, WinRich
 export 'form/text_format/index.dart' show WinTextFormat, WinTextRun, WinTextEffect;
 export 'form/text_search/index.dart' show WinTextSearch;
 export 'data/tile_grid/index.dart' show WinTileButton, WinTileGrid, WinTileItem, WinTileSize;
-export 'form/toggle/index.dart' show WinCheckbox, WinRadio, WinRadioButtons, WinSelectorBar, WinSwitch;
+export 'form/toggle/index.dart' show WinRadioButtons, WinSelectorBar;
 export 'layout/uniform_grid/index.dart' show WinUniformGrid;
 export 'layout/zoom_view/index.dart' show WinZoomView, WinZoomViewState;

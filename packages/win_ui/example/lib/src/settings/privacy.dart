@@ -170,7 +170,7 @@ extension _Privacy on _Page {
         block(
           LayoutBuilder(
             builder: (context, box) {
-              final control = WinSwitch(
+              final control = Switch(
                 key: ValueKey('${permission.name}-${app.name}'),
                 value: !blocked.contains(app),
                 disabled: !allowed || !available,

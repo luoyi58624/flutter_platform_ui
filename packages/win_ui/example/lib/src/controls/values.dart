@@ -29,7 +29,13 @@ class _Levels extends State<LevelSample> {
             SizedBox(
               width: 40,
               height: 132,
-              child: WinSlider(orientation: .vertical, value: _value, step: 1, onChanged: _locked ? null : _update),
+              child: Slider<double>(
+                orientation: .vertical,
+                value: _value,
+                step: 1,
+                disabled: _locked,
+                onChanged: _update,
+              ),
             ),
             Expanded(
               child: Column(
@@ -50,13 +56,14 @@ class _Levels extends State<LevelSample> {
                       disabled: _locked,
                     ),
                   ),
-                  WinSlider(
+                  Slider<double>(
                     key: const ValueKey('level-slider'),
                     value: _value,
                     step: 1,
-                    onChanged: _locked ? null : _update,
+                    disabled: _locked,
+                    onChanged: _update,
                   ),
-                  WinCheckbox(label: '锁定数值', value: _locked, onChanged: (v) => setState(() => _locked = v)),
+                  Checkbox.toggle(label: '锁定数值', value: _locked, onChanged: (v) => setState(() => _locked = v)),
                 ],
               ),
             ),
@@ -72,7 +79,7 @@ class _Levels extends State<LevelSample> {
             Text(_busy ? '等待…' : '${_value.round()}%'),
           ],
         ),
-        WinSwitch(label: '不确定进度', value: _busy, onChanged: (v) => setState(() => _busy = v)),
+        Switch(label: '不确定进度', value: _busy, onChanged: (v) => setState(() => _busy = v)),
       ]),
     ],
   );
@@ -102,7 +109,7 @@ class _Dates extends State<DateSample> {
         hasEvent: (v) => v.weekday == DateTime.friday,
         onChanged: (v) => setState(() => _date = v),
       ),
-      WinCheckbox(label: '一周从星期日开始', value: _sunday, onChanged: (v) => setState(() => _sunday = v)),
+      Checkbox.toggle(label: '一周从星期日开始', value: _sunday, onChanged: (v) => setState(() => _sunday = v)),
     ]),
     DemoGroup('日期与时间', [
       const Text('会议日期'),
@@ -149,7 +156,7 @@ class _Palette extends State<PaletteSample> {
         ),
         DemoCommands([
           Button(key: const ValueKey('custom-color'), onTap: (_) => _custom(), child: '自定义颜色…'),
-          WinCheckbox(
+          Checkbox.toggle(
             label: '允许透明度',
             value: _alpha,
             onChanged: (v) => setState(() {

@@ -1,17 +1,12 @@
 part of 'index.dart';
 
-extension on AndroidSwitch {
+extension on AndroidSwitchState {
   // 轨道两端的圆心相距 20。受窄父级约束时，行程与轨道等比例缩小。
   double _m3Travel(Size size) => size.width.clamp(0.0, 52.0) * 20 / 52;
 
   /// 位置、轨道描边和滑块尺寸共用拖动进度，不提前改变值或重新创建基础开关。
-  Widget _m3Indicator(
-    BuildContext context,
-    bool loading,
-    LayerLink link,
-    ValueNotifier<double?> drag,
-    SwitchThemeData? theme,
-  ) {
+  Widget _m3Indicator(BuildContext context, SwitchThemeData? theme, ValueNotifier<double?> drag) {
+    final disabled = widget.disabled;
     final vars = Div.of(context);
     final selected = vars.isSelected;
     final pressed = !disabled && !loading && vars.hasTap;
@@ -74,7 +69,7 @@ extension on AndroidSwitch {
                   ),
                   // 锚定固定的 32×32 圆心，按压时变径也不会推动波纹。
                   CompositedTransformTarget(
-                    link: link,
+                    link: _link,
                     child: SizedBox.square(
                       dimension: 32,
                       child: Center(

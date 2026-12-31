@@ -134,7 +134,7 @@ class _TableExampleState extends State<TableExample> {
           children: [
             Div(
               style: .new(alignment: .centerStart),
-              child: AndroidCheckbox<bool>.toggle(
+              child: Checkbox<bool>.toggle(
                 key: const Key('developers-only'),
                 label: '只看开发成员',
                 value: _developersOnly,

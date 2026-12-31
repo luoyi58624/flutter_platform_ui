@@ -194,7 +194,7 @@ extension _Software on _Page {
               const SizedBox(width: 12),
               Div(
                 semantics: .new(label: app.title),
-                child: WinSwitch(
+                child: Switch(
                   key: ValueKey('startup-${app.name}'),
                   value: prefs.startup.contains(app),
                   onChanged: (on) => change(() {

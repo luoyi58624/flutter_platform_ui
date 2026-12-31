@@ -22,7 +22,7 @@ void main() {
     expect(const AndroidTabs<int>(tabs: [tab]).tabs.single.value, 1);
     expect(const ButtonGroup<int>(children: [item]).children.single.value, 1);
     expect(const AndroidSelect<int>(options: [option]).options.single.value, 1);
-    expect([AndroidRadioGroup, AndroidCheckboxGroup, AndroidTagGroup, AndroidListGroup], hasLength(4));
+    expect([RadioGroup, CheckboxGroup, AndroidTagGroup, AndroidListGroup], hasLength(4));
   });
 
   test('所有基础组件转导都显式限定名称，不暴露 M2 已包装的实现', () {

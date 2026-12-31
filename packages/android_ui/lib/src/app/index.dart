@@ -23,10 +23,13 @@ import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import '../components/basic/button/index.dart' show AndroidButtonState;
 import '../components/basic/button_group/index.dart' show AndroidButtonGroupState;
 import '../components/basic/icon_button/index.dart' show AndroidIconButtonState;
+import '../components/form/checkbox/index.dart' show AndroidCheckboxState;
+import '../components/form/radio/index.dart' show AndroidRadioState;
+import '../components/form/slider/index.dart' show AndroidSliderState;
+import '../components/form/switch/index.dart' show AndroidSwitchState;
 import '../commons/color.dart';
 import '../commons/shadow.dart';
 import '../components/basic/icon/index.dart';
-import '../components/form/slider/index.dart' show AndroidSliderStyle;
 import '../selection/menus.dart';
 
 part 'm2.dart';
@@ -75,6 +78,18 @@ class AndroidComponents extends Components {
 
   @override
   AndroidIconButtonState createIconButtonState() => .new();
+
+  @override
+  AndroidSwitchState createSwitchState() => .new();
+
+  @override
+  AndroidCheckboxState<T> createCheckboxState<T>() => .new();
+
+  @override
+  AndroidRadioState<T> createRadioState<T>() => .new();
+
+  @override
+  AndroidSliderState<D> createSliderState<D>() => .new();
 
   const AndroidComponents({this.version = .m2});
 

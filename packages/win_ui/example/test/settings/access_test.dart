@@ -108,7 +108,7 @@ void main() {
     await d.press(.enter);
     await d.hit(d.key('focus-label'));
     expect(hint, findsNothing);
-    expect(t.widget<WinCheckbox>(d.key('focus-live')).disabled, isTrue);
+    expect(t.widget<Checkbox>(d.key('focus-live')).disabled, isTrue);
   });
 
   testWidgets('所有轻松使用页面在两倍字号、最小宽度和高对比度下可操作', (t) async {

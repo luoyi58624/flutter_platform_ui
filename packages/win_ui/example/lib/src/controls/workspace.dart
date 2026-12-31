@@ -104,7 +104,7 @@ class _Workspace extends State<WorkspaceSample> {
             onTap: (_) => _snap(),
             child: '并排显示',
           ),
-          WinCheckbox(label: '速览', value: _peek, onChanged: (v) => setState(() => _peek = v)),
+          Checkbox.toggle(label: '速览', value: _peek, onChanged: (v) => setState(() => _peek = v)),
         ]),
       ),
       SizedBox(

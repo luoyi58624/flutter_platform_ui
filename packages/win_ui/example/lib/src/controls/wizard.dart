@@ -44,7 +44,7 @@ class _Backups extends State<WizardSample> {
               spacing: 14,
               children: [
                 DemoField('计划名称', WinInput(key: const ValueKey('plan-name'), value: name, onChanged: (v) => name = v)),
-                WinCheckbox(
+                Checkbox.toggle(
                   key: const ValueKey('include-images'),
                   label: '同时备份图片',
                   value: pictures,

@@ -100,7 +100,7 @@ void main() {
     final field = find.byType(AndroidInput).at(1);
     final old = tester.state(field);
     await press(tester, label('居右'));
-    await press(tester, find.byType(AndroidSwitch));
+    await press(tester, find.byType(Switch));
     expect(tester.state(field), same(old));
     expect(label('仅使用小写字母、数字或短横线'), findsOneWidget);
     await press(tester, field);

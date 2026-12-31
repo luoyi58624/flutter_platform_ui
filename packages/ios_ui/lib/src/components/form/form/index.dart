@@ -99,7 +99,7 @@ class IosFormRow extends StatelessWidget {
   /// 整行样式。
   final Style? style;
 
-  /// 一个表单字段，例如 IosStepper 或 IosCheckboxGroup。
+  /// 一个表单字段，例如 IosStepper 或 CheckboxGroup。
   final Widget child;
 
   @override

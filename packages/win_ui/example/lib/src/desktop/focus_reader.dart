@@ -46,14 +46,14 @@ class _ReaderState extends State<FocusReader> {
               if (label != null) summary = '$label 按钮';
             case WinHyperlink():
               summary = '${w.label} 链接';
-            case WinRadio():
+            case Radio():
               summary = '${name(w.label) ?? ''} 单选按钮';
-            case WinCheckbox():
+            case Checkbox():
               summary = '${name(w.label) ?? ''} 复选框';
-            case WinSwitch():
+            case Switch():
               role = '开关 ${name(w.label) ?? ''}';
-            case WinSlider():
-              summary = '滑块 ${w.value.round()}';
+            case Slider<double>():
+              summary = '滑块 ${(w.modelValue?.value ?? w.value ?? w.min).round()}';
             case WinComboBox():
               summary = '${w.semanticLabel ?? ''} 组合框';
             case WinNavigationTile():

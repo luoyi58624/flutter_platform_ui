@@ -60,7 +60,7 @@ class _DragComparisonPageState extends State<DragComparisonPage> with SingleTick
             padding: const EdgeInsetsDirectional.only(end: 12),
             child: Div(
               semantics: .new(label: '拖拽重采样'),
-              child: AndroidSwitch(
+              child: Switch(
                 value: _enabled && !system,
                 disabled: system,
                 onChanged: (value) => setState(() => _enabled = value),

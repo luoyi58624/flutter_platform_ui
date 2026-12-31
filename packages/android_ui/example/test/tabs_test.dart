@@ -56,7 +56,7 @@ void main() {
     expect(GalleryFind.text('潮起灯塔'), findsOneWidget);
     await Evidence.save(tester, key, 'm3-tabs');
 
-    final switches = find.byType(AndroidSwitch);
+    final switches = find.byType(Switch);
     await tester.tap(switches.first);
     await tester.pumpAndSettle();
     await tester.tap(switches.last);

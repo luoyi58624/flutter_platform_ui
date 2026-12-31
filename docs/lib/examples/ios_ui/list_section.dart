@@ -85,7 +85,7 @@ class _Reminders extends HookWidget {
       children: [
         IosListTile(
           title: 'Alerts',
-          trailing: IosSwitch(modelValue: enabled, semanticLabel: 'Alerts'),
+          trailing: Switch(modelValue: enabled, semanticLabel: 'Alerts'),
         ),
         IosListTile(
           title: 'Time',

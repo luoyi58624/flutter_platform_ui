@@ -13,14 +13,14 @@ class SwitchPreview extends StatelessWidget {
       Row(
         children: [
           Expanded(child: Text('开启消息通知')),
-          AndroidSwitch(key: Key('notify'), value: true),
+          Switch(key: Key('notify'), value: true),
         ],
       ),
       AndroidDivider(),
       Row(
         children: [
           Expanded(child: Text('同步到云端')),
-          AndroidCheckbox<bool>.toggle(key: Key('sync'), value: true),
+          Checkbox<bool>.toggle(key: Key('sync'), value: true),
         ],
       ),
     ],

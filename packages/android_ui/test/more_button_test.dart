@@ -58,7 +58,7 @@ void main() {
       expect(rect.top, anchor.top);
       expect(rtl ? rect.left : rect.right, rtl ? anchor.left : anchor.right);
       expect(find.byType(AndroidCard), findsNothing);
-      expect(find.byType(AndroidCheckbox), findsNothing);
+      expect(find.byType(Checkbox), findsNothing);
       for (final (title, checked, y) in [('M2', true, 32), ('UI', false, 80)]) {
         final row = command(title);
         final line = t.getRect(row);
@@ -215,7 +215,7 @@ void main() {
         AndroidMoreButton(
           builder: (_) => const SizedBox(
             width: 196,
-            child: AndroidListTile(title: '选项', trailing: AndroidCheckbox.toggle(value: true)),
+            child: AndroidListTile(title: '选项', trailing: Checkbox.toggle(value: true)),
           ),
         ),
       ),

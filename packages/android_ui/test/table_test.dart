@@ -152,7 +152,7 @@ void main() {
     final all = control('选择所有可选行');
     final first = control('选择行 1');
     final arrow = control('行详情 1');
-    expect(find.byType(AndroidCheckbox<bool>), findsNWidgets(4));
+    expect(find.byType(Checkbox<bool>), findsNWidgets(4));
     for (final id in [1, 2, 3]) {
       expect(control('行详情 $id'), findsOneWidget);
     }
@@ -227,7 +227,7 @@ void main() {
     );
     final row = control('选择行 1');
     final all = control('选择所有可选行');
-    expect(find.byType(AndroidCheckbox<bool>), findsNWidgets(2));
+    expect(find.byType(Checkbox<bool>), findsNWidgets(2));
     await tester.tapAt(tester.getCenter(row), kind: .mouse);
     await tester.pumpAndSettle();
     expect(data.selectedRowKeys, isEmpty);

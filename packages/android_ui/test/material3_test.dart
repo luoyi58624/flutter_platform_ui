@@ -107,9 +107,9 @@ void main() {
     addTearDown(model.dispose);
     for (final rtl in [false, true]) {
       model.value = false;
-      await tester.pumpWidget(scene(AndroidSwitch(modelValue: model), direction: rtl ? .rtl : .ltr));
+      await tester.pumpWidget(scene(Switch(modelValue: model), direction: rtl ? .rtl : .ltr));
       await tester.pumpAndSettle();
-      final target = find.byType(AndroidSwitch);
+      final target = find.byType(Switch);
       final thumb = find.byType(CompositedTransformTarget);
       final track = find.byWidgetPredicate((w) => w is Div && w.style?.bgColor == const Color(0xffe6e0e9));
       expect(tester.getSize(target), const Size(52, 48));
@@ -151,9 +151,9 @@ void main() {
               const AndroidInput(themeData: .new(filled: false), placeholder: '描边'),
               const AndroidInputNumber(value: 1),
               const AndroidSelect<int>(value: 1, options: [.new(value: 1, label: '选项')]),
-              AndroidCheckbox<bool>.toggle(label: '开启', modelValue: checked),
-              const AndroidRadio<bool>.toggle(label: '单选'),
-              AndroidSlider<double>(modelValue: amount),
+              Checkbox<bool>.toggle(label: '开启', modelValue: checked),
+              const Radio<bool>.toggle(label: '单选'),
+              Slider<double>(modelValue: amount),
             ],
           ),
         ),
@@ -168,10 +168,10 @@ void main() {
     );
     expect(fields.first.style!.bgColor, const Color(0xffe6e0e9));
     expect(fields.elementAt(1).style!.bgColor!.a, 0);
-    await tester.tap(find.byType(AndroidCheckbox<bool>));
+    await tester.tap(find.byType(Checkbox<bool>));
     await tester.pumpAndSettle();
     expect(checked.value, isTrue);
-    final slider = find.byType(AndroidSlider<double>);
+    final slider = find.byType(Slider<double>);
     expect(tester.state<SliderState<double>>(slider).theme.trackHeight, 16);
     await tester.tap(slider);
     await tester.pumpAndSettle();
@@ -185,7 +185,7 @@ void main() {
     addTearDown(model.dispose);
     await tester.pumpWidget(
       scene(
-        AndroidSwitch(
+        Switch(
           modelValue: model,
           themeData: const .new(
             thumbStyle: .new(

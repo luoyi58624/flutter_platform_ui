@@ -80,7 +80,7 @@ class _Actions extends State<ActionSample> {
           ),
           const Text('按住可连续调整'),
         ]),
-        WinCheckbox(label: '禁用导出命令', value: _locked, onChanged: (v) => setState(() => _locked = v)),
+        Checkbox.toggle(label: '禁用导出命令', value: _locked, onChanged: (v) => setState(() => _locked = v)),
       ]),
       DemoGroup('命令链接', [
         WinCommandLink(
@@ -119,10 +119,10 @@ class _Toggles extends State<ToggleSample> {
     crossAxisAlignment: .start,
     spacing: 12,
     children: [
-      WinSwitch(label: '允许通知', value: _on, onChanged: (v) => setState(() => _on = v)),
+      Switch(label: '允许通知', value: _on, onChanged: (v) => setState(() => _on = v)),
       DemoPair(
         DemoGroup('通知来源', [
-          WinCheckbox(
+          Checkbox.toggle(
             label: '全部选择',
             disabled: !_on,
             value: _selected.length == _channels.length,
@@ -132,7 +132,7 @@ class _Toggles extends State<ToggleSample> {
           for (final item in _channels)
             Padding(
               padding: const .only(left: 18),
-              child: WinCheckbox(
+              child: Checkbox.toggle(
                 label: item,
                 disabled: !_on,
                 value: _selected.contains(item),
@@ -142,13 +142,14 @@ class _Toggles extends State<ToggleSample> {
         ]),
         DemoGroup('通知方式', [
           for (final item in _quiet)
-            WinRadio(
+            Radio.toggle(
+              toggleable: false,
               label: item,
               disabled: !_on,
               value: _policy == item,
               onChanged: (_) => setState(() => _policy = item),
             ),
-          WinSwitch(label: '播放声音', disabled: !_on, value: _sound, onChanged: (v) => setState(() => _sound = v)),
+          Switch(label: '播放声音', disabled: !_on, value: _sound, onChanged: (v) => setState(() => _sound = v)),
         ]),
       ),
       WinInfoBar(!_on || _selected.isEmpty ? '通知已关闭' : '${_selected.join('、')}：$_policy，${_sound ? '有声音' : '静音'}'),

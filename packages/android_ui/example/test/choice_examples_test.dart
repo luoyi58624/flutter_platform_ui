@@ -4,7 +4,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
-import 'package:android_ui/android_ui.dart' show Div, AndroidCheckbox;
+import 'package:android_ui/android_ui.dart' show Div, Checkbox;
 
 import 'support/gallery_find.dart';
 import 'support/evidence.dart';
@@ -13,7 +13,7 @@ void main() {
   testWidgets('整行标签可点；全选统计、半选和清空不包含只读相册', (tester) async {
     await Evidence.mount(tester, GalleryApp(initialPage: Exhibit.named('checkbox')), const Size(360, 844), scale: 1.15);
     final all = find.byKey(const Key('all-media'));
-    expect(tester.widget<AndroidCheckbox<bool>>(all).indeterminate, isTrue);
+    expect(tester.widget<Checkbox<bool>>(all).indeterminate, isTrue);
     expect(GalleryFind.text('2 项 · 144 MB'), findsOneWidget);
     await tester.tap(GalleryFind.text('784 MB'));
     await tester.pumpAndSettle();

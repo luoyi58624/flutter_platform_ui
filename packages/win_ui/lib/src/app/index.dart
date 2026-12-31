@@ -6,6 +6,8 @@ import 'package:core_widgets/style.dart';
 import '../components/basic/button/index.dart' show WinButtonState;
 import '../components/basic/button_group/index.dart' show WinButtonGroupState;
 import '../components/basic/icon_button/index.dart' show WinIconButtonState;
+import '../components/form/slider/index.dart' show WinSliderState;
+import '../components/form/toggle/index.dart' show WinSwitchState, WinCheckboxState, WinRadioState;
 import '../menus/menu/index.dart' show WinSelectionStyle;
 
 part 'win7.dart';
@@ -95,6 +97,18 @@ class WinComponents extends Components {
 
   @override
   WinIconButtonState createIconButtonState() => .new();
+
+  @override
+  WinSwitchState createSwitchState() => .new();
+
+  @override
+  WinCheckboxState<T> createCheckboxState<T>() => .new();
+
+  @override
+  WinRadioState<T> createRadioState<T>() => .new();
+
+  @override
+  WinSliderState<D> createSliderState<D>() => .new();
 
   const WinComponents({
     this.win7 = false,

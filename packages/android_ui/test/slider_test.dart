@@ -22,7 +22,7 @@ void main() {
     final model = ValueNotifier(42.0);
     addTearDown(model.dispose);
     await tester.pumpWidget(
-      host(AndroidSlider<double>(modelValue: model, valueLabelFormat: (value, _) => '${value.toInt()}%')),
+      host(Slider<double>(modelValue: model, valueLabelFormat: (value, _) => '${value.toInt()}%')),
     );
     final card = tester.getRect(find.byType(AndroidCard));
     final drag = await tester.startGesture(tester.getCenter(first), kind: .mouse);
@@ -61,7 +61,7 @@ void main() {
   });
 
   testWidgets('触屏拖动松手后不留下悬停气泡', (tester) async {
-    await tester.pumpWidget(host(const AndroidSlider<double>(value: 42)));
+    await tester.pumpWidget(host(const Slider<double>(value: 42)));
     final touch = await tester.startGesture(tester.getCenter(first));
     await touch.moveBy(const .new(32, 0));
     await tester.pumpAndSettle();
@@ -76,7 +76,7 @@ void main() {
     Widget page(bool disabled) => host(
       Div(
         style: .new(vars: {Tokens.tooltip: TooltipThemeData(arrow: false)}),
-        child: AndroidSlider<List<double>>.range(
+        child: Slider<List<double>>.range(
           key: key,
           value: [20, 75],
           disabled: disabled,
@@ -105,7 +105,7 @@ void main() {
     addTearDown(focus.dispose);
     await tester.pumpWidget(
       host(
-        AndroidSlider<double>(key: key, focusNode: focus, value: 3, max: 8, step: 1, marks: true),
+        Slider<double>(key: key, focusNode: focus, value: 3, max: 8, step: 1, marks: true),
         direction: .rtl,
       ),
     );
@@ -115,7 +115,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
     await tester.pumpAndSettle();
     expect(key.currentState!.value, 4);
-    await tester.pumpWidget(host(AndroidSlider<double>(key: key, value: 0, orientation: .vertical), vertical: true));
+    await tester.pumpWidget(host(Slider<double>(key: key, value: 0, orientation: .vertical), vertical: true));
     final start = tester.getCenter(first);
     await tester.tapAt(start - Offset(0, 110));
     await tester.pumpAndSettle();
@@ -129,7 +129,7 @@ void main() {
     final key = GlobalKey<SliderState<double>>();
     await tester.pumpWidget(
       host(
-        AndroidSlider<double>(
+        Slider<double>(
           key: key,
           modelValue: model,
           relativeDrag: true,
@@ -139,7 +139,7 @@ void main() {
       ),
     );
     expect(tester.getSize(first), Size(26, 26));
-    expect(tester.getSize(find.byType(AndroidSlider<double>)).height, 56);
+    expect(tester.getSize(find.byType(Slider<double>)).height, 56);
     final drag = await tester.startGesture(tester.getCenter(first));
     await drag.moveBy(Offset(25, 0));
     await drag.moveBy(Offset(50, 0));

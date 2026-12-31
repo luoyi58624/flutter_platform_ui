@@ -973,7 +973,7 @@ class _FormsPanel extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 8,
           children: [
-            Checkbox(
+            Checkbox.toggle(
               value: remember,
               onChanged: onRemember,
               builder: _checkboxMark,

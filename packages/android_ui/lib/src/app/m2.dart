@@ -54,7 +54,6 @@ final _m2Style = Style(
     Tokens.radio: _choice,
     Tokens.switchControl: const SwitchThemeData(style: _choice),
     Tokens.slider: SliderThemeData(
-      builder: AndroidSliderStyle.build,
       thumbSize: .square(20),
       height: 48,
       trackHeight: 4,

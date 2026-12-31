@@ -113,7 +113,7 @@ class _Rebar extends State<RebarSample> {
           ),
         ),
         DemoCommands([
-          WinCheckbox(
+          Checkbox.toggle(
             key: const ValueKey('lock-tools'),
             label: '锁定工具栏',
             value: _locked,

@@ -108,7 +108,7 @@ class _DetailsState extends State<_Details> {
                   SizedBox.square(
                     dimension: 16,
                     child: Center(
-                      child: WinCheckbox(
+                      child: Checkbox.toggle(
                         value: model.contains(entry),
                         onChanged: (_) => owner.point(entry, toggle: true),
                       ),

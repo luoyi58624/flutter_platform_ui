@@ -60,9 +60,9 @@ class _Charts extends State<ChartSample> {
       ),
       DemoCommands([
         WinRepeatButton(key: const ValueKey('advance'), onPressed: () => _phase.value++, child: '推进一秒'),
-        WinCheckbox(label: '辅助曲线', value: _secondary, onChanged: (v) => setState(() => _secondary = v)),
-        WinCheckbox(label: '网格线', value: _grid, onChanged: (v) => setState(() => _grid = v)),
-        WinCheckbox(label: '资源监视器', value: _classic, onChanged: (v) => setState(() => _classic = v)),
+        Checkbox.toggle(label: '辅助曲线', value: _secondary, onChanged: (v) => setState(() => _secondary = v)),
+        Checkbox.toggle(label: '网格线', value: _grid, onChanged: (v) => setState(() => _grid = v)),
+        Checkbox.toggle(label: '资源监视器', value: _classic, onChanged: (v) => setState(() => _classic = v)),
       ]),
       const Text('长按“推进一秒”可连续采样。松开即停止，不读取真实设备状态。'),
     ],

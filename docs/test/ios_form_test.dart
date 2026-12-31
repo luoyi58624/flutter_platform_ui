@@ -8,7 +8,7 @@ import 'ios_preview.dart';
 void main() {
   testWidgets('iOS 半选与全选联动，增加人数不改变票种', (tester) async {
     await tester.preview(iosChoice(), height: 520);
-    IosCheckbox all() => tester.widget(find.byType(IosCheckbox));
+    Checkbox all() => tester.widget(find.byType(Checkbox));
     expect(all().indeterminate, isTrue);
     await tester.tapLabel('Select all');
     expect(all().value, isTrue);
@@ -21,7 +21,7 @@ void main() {
     expect(tester.label('3'), findsWidgets);
     expect(
       tester
-          .widget<IosRadioGroup<String>>(find.byType(IosRadioGroup<String>))
+          .widget<RadioGroup<String>>(find.byType(RadioGroup<String>))
           .modelValue!
           .value,
       'basic',

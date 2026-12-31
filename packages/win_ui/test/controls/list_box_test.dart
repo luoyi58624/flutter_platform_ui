@@ -98,7 +98,7 @@ void main() {
     await key(t, .enter);
     expect(calls, [1]);
     expect(row(1).hitTestable(), findsOne);
-    final check = find.descendant(of: row(1), matching: find.byType(WinCheckbox));
+    final check = find.descendant(of: row(1), matching: find.byType(Checkbox));
     await t.tapAt(t.getCenter(check));
     await t.pumpAndSettle();
     expect(values, {0, 2});

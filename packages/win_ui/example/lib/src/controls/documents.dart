@@ -84,8 +84,8 @@ class _Documents extends State<DocumentSample> {
             value: 1,
             label: '格式',
             child: DemoCommands([
-              WinCheckbox(value: _wrap, label: '自动换行', onChanged: (v) => setState(() => _wrap = v)),
-              WinCheckbox(value: _readOnly, label: '只读', onChanged: (v) => setState(() => _readOnly = v)),
+              Checkbox.toggle(value: _wrap, label: '自动换行', onChanged: (v) => setState(() => _wrap = v)),
+              Checkbox.toggle(value: _readOnly, label: '只读', onChanged: (v) => setState(() => _readOnly = v)),
             ]),
           ),
         ],

@@ -18,8 +18,8 @@ void main() {
   Finder getThumb() => find.byWidgetPredicate((w) => w is CompositedTransformTarget);
 
   testWidgets('释放后的波纹跟随动画滑块，不停在按下位置', (tester) async {
-    await tester.pumpWidget(AndroidTestHost.build(AndroidSwitch()));
-    final gesture = await tester.startGesture(tester.getCenter(find.byType(AndroidSwitch)));
+    await tester.pumpWidget(AndroidTestHost.build(Switch()));
+    final gesture = await tester.startGesture(tester.getCenter(find.byType(Switch)));
     await tester.pump(Duration(milliseconds: 40));
     await gesture.up();
     await tester.pump();
@@ -38,13 +38,13 @@ void main() {
       final model = ValueNotifier(false);
       await tester.pumpWidget(
         AndroidTestHost.build(
-          AndroidSwitch(modelValue: model),
+          Switch(modelValue: model),
           direction: direction,
           brightness: .dark,
         ),
       );
-      expect(tester.getSize(find.byType(AndroidSwitch)), Size(48, 48));
-      final center = tester.getCenter(find.byType(AndroidSwitch));
+      expect(tester.getSize(find.byType(Switch)), Size(48, 48));
+      final center = tester.getCenter(find.byType(Switch));
       final start = tester.getCenter(getThumb());
       final sign = direction == .ltr ? 1.0 : -1.0;
       final track = find.byWidgetPredicate((w) => w is Div && w.style?.borderRadius != null && w.style?.width == null);
@@ -75,7 +75,7 @@ void main() {
     var calls = 0;
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidSwitch(
+        Switch(
           modelValue: model,
           focusNode: focus,
           onChanged: (_) {
@@ -94,7 +94,7 @@ void main() {
     expect(model.value, isFalse);
     expect(focus.hasPrimaryFocus, isTrue);
     expect(tester.getCenter(getThumb()), start);
-    await tester.tap(find.byType(AndroidSwitch));
+    await tester.tap(find.byType(Switch));
     await tester.pump();
     expect(calls, 1);
     completion.complete();
@@ -112,7 +112,7 @@ void main() {
           model: data,
           child: AndroidFormItem(
             prop: 'enabled',
-            child: AndroidSwitch(
+            child: Switch(
               themeData: .new(trackStyle: .new(bgColor: .new(0xff123456))),
             ),
           ),
@@ -120,7 +120,7 @@ void main() {
       ),
     );
     expect(tester.renderObject<RenderDiv>(control).semantics!.properties.toggled, isTrue);
-    await tester.tap(find.byType(AndroidSwitch));
+    await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
     expect(data['enabled'], isFalse);
     tester.state<AndroidFormState>(find.byType(AndroidForm)).reset();
@@ -131,7 +131,7 @@ void main() {
   testWidgets('禁用开关无波纹和语义动作；主题可独立定制轨道和滑块', (tester) async {
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidSwitch(
+        Switch(
           disabled: true,
           value: true,
           themeData: .new(
@@ -141,7 +141,7 @@ void main() {
       ),
     );
     expect(tester.renderObject<RenderDiv>(control).semantics!.properties.onTap, isNull);
-    await tester.tap(find.byType(AndroidSwitch), warnIfMissed: false);
+    await tester.tap(find.byType(Switch), warnIfMissed: false);
     await tester.pump();
     expect(find.byType(LoadingWidget), findsNothing);
     final thumb = tester.renderObject<RenderDiv>(find.descendant(of: getThumb(), matching: find.byType(Div)).first);
@@ -158,7 +158,7 @@ void main() {
               textDirection: direction,
               child: SizedBox(
                 width: width,
-                child: AndroidSwitch(
+                child: Switch(
                   themeData: .new(thumbStyle: .new(width: 34, onSelected: .new(width: 43))),
                   onChanged: changes.add,
                 ),
@@ -206,13 +206,13 @@ void main() {
               data: const MediaQueryData(textScaler: TextScaler.linear(2)),
               child: SizedBox(
                 width: width,
-                child: AndroidSwitch(onChanged: changes.add),
+                child: Switch(onChanged: changes.add),
               ),
             ),
             direction: direction,
           ),
         );
-        final box = tester.getRect(find.byType(AndroidSwitch));
+        final box = tester.getRect(find.byType(Switch));
         final thumb = tester.getRect(getThumb());
         expect(box.size, Size(width, 48));
         expect(thumb.size, Size.square(side));
@@ -238,7 +238,7 @@ void main() {
       final changes = <bool>[];
       await tester.pumpWidget(
         AndroidTestHost.build(
-          AndroidSwitch(modelValue: model, onChanged: changes.add),
+          Switch(modelValue: model, onChanged: changes.add),
           direction: direction,
         ),
       );
@@ -272,7 +272,7 @@ void main() {
 
   testWidgets('双指交接后不会把开关锁在拖动预览', (tester) async {
     final changes = <bool>[];
-    await tester.pumpWidget(AndroidTestHost.build(AndroidSwitch(onChanged: changes.add)));
+    await tester.pumpWidget(AndroidTestHost.build(Switch(onChanged: changes.add)));
     final origin = tester.getCenter(getThumb());
     final first = await tester.startGesture(origin);
     await first.moveBy(const Offset(20, 0));
@@ -283,7 +283,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(changes, isEmpty);
     expect(tester.getCenter(getThumb()), origin);
-    await tester.tap(find.byType(AndroidSwitch));
+    await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
     expect(changes, [true]);
   });
@@ -296,7 +296,7 @@ void main() {
       AndroidTestHost.build(
         MediaQuery(
           data: const MediaQueryData(disableAnimations: true),
-          child: AndroidSwitch(modelValue: model, onChanged: (_) => completion.future),
+          child: Switch(modelValue: model, onChanged: (_) => completion.future),
         ),
       ),
     );

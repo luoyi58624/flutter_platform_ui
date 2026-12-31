@@ -26,11 +26,11 @@ void main() {
             child: AndroidFormItem(
               prop: 'attendance',
               label: '参与方式',
-              child: AndroidRadioGroup<String>(
+              child: RadioGroup<String>(
                 child: Wrap(
                   children: [
-                    AndroidRadio<String>(label: '线上'),
-                    AndroidRadio<String>(label: '线下'),
+                    Radio<String>(label: '线上'),
+                    Radio<String>(label: '线下'),
                   ],
                 ),
               ),
@@ -82,11 +82,11 @@ void main() {
                 ),
                 AndroidFormItem(
                   prop: 'kind',
-                  child: AndroidRadioGroup<String>(
+                  child: RadioGroup<String>(
                     child: Row(
                       children: [
-                        const AndroidRadio<String>(disabled: true, label: '线上'),
-                        AndroidRadio<String>(focusNode: kind, label: '线下'),
+                        const Radio<String>(disabled: true, label: '线上'),
+                        Radio<String>(focusNode: kind, label: '线下'),
                       ],
                     ),
                   ),
@@ -145,7 +145,7 @@ void main() {
     final field = AndroidFormItem(
       prop: 'reminder',
       label: '提醒',
-      child: AndroidSwitch(focusNode: focus),
+      child: Switch(focusNode: focus),
     );
     Widget page(FormLabelPosition position) => AndroidTestHost.build(
       SizedBox(

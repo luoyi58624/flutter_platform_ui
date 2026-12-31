@@ -175,21 +175,41 @@ class _RibbonState extends State<_Ribbon> {
             children: [
               const Text('打开文件资源管理器时打开:'),
               const SizedBox(height: 8),
-              WinRadio(value: !computer, label: '快速访问', onChanged: (_) => change(() => computer = false)),
+              Radio.toggle(
+                toggleable: false,
+                value: !computer,
+                label: '快速访问',
+                onChanged: (_) => change(() => computer = false),
+              ),
               const SizedBox(height: 6),
-              WinRadio(value: computer, label: '此电脑', onChanged: (_) => change(() => computer = true)),
+              Radio.toggle(
+                toggleable: false,
+                value: computer,
+                label: '此电脑',
+                onChanged: (_) => change(() => computer = true),
+              ),
               const SizedBox(height: 18),
               const Text('打开项目的方式'),
               const SizedBox(height: 8),
-              WinRadio(value: single, label: '通过单击打开项目', onChanged: (_) => change(() => single = true)),
+              Radio.toggle(
+                toggleable: false,
+                value: single,
+                label: '通过单击打开项目',
+                onChanged: (_) => change(() => single = true),
+              ),
               const SizedBox(height: 6),
-              WinRadio(value: !single, label: '通过双击打开项目', onChanged: (_) => change(() => single = false)),
+              Radio.toggle(
+                toggleable: false,
+                value: !single,
+                label: '通过双击打开项目',
+                onChanged: (_) => change(() => single = false),
+              ),
               const SizedBox(height: 18),
-              WinCheckbox(value: recent, label: '在“快速访问”中显示最近使用的文件', onChanged: (v) => change(() => recent = v)),
+              Checkbox.toggle(value: recent, label: '在“快速访问”中显示最近使用的文件', onChanged: (v) => change(() => recent = v)),
               const SizedBox(height: 7),
-              WinCheckbox(value: extensions, label: '显示文件扩展名', onChanged: (v) => change(() => extensions = v)),
+              Checkbox.toggle(value: extensions, label: '显示文件扩展名', onChanged: (v) => change(() => extensions = v)),
               const SizedBox(height: 7),
-              WinCheckbox(value: hidden, label: '显示隐藏的文件和文件夹', onChanged: (v) => change(() => hidden = v)),
+              Checkbox.toggle(value: hidden, label: '显示隐藏的文件和文件夹', onChanged: (v) => change(() => hidden = v)),
             ],
           ),
         ),
@@ -467,7 +487,7 @@ class _RibbonState extends State<_Ribbon> {
     Widget check(String label, bool value, ValueChanged<bool> onChanged) => SizedBox(
       height: 22,
       width: 138,
-      child: WinCheckbox(value: value, label: label, onChanged: onChanged),
+      child: Checkbox.toggle(value: value, label: label, onChanged: onChanged),
     );
     return [
       _group('窗格', [

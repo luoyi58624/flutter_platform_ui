@@ -30,7 +30,7 @@ void main() {
                     IosTextFormFieldRow(prop: 'guest', prefix: 'Guest', focusNode: focus),
                     const IosFormRow(
                       prop: 'optIn',
-                      child: IosCheckbox(label: 'Alerts'),
+                      child: Checkbox.toggle(label: 'Alerts'),
                     ),
                     const IosFormRow(prop: 'adults', prefix: 'Adults', child: IosStepper(min: 1, max: 4)),
                   ],
@@ -70,7 +70,7 @@ void main() {
 
   testWidgets('窄屏自动换行，选项组支持表单单选和多选', (tester) async {
     final data = <String, dynamic>{'plan': 'a', 'extras': <String>[]};
-    const items = <IosChoice<String>>[.new(value: 'a', label: 'A'), .new(value: 'b', label: 'B')];
+    const items = <Option>[.new(value: 'a', label: 'A'), .new(value: 'b', label: 'B')];
     Components.instance = const IosComponents(version: .ios18);
     await tester.pumpWidget(
       App(
@@ -80,17 +80,33 @@ void main() {
               width: 195,
               child: IosForm(
                 model: data,
-                child: const IosFormSection(
+                child: IosFormSection(
                   children: [
                     IosFormRow(
                       prop: 'plan',
                       prefix: 'Plan',
-                      child: IosRadioGroup<String>(items: items),
+                      child: RadioGroup<String>(
+                        child: Column(
+                          crossAxisAlignment: .stretch,
+                          children: [
+                            for (final item in items)
+                              Radio(value: item.value, label: item.label, disabled: item.disabled ?? false),
+                          ],
+                        ),
+                      ),
                     ),
                     IosFormRow(
                       prop: 'extras',
                       prefix: 'Extras',
-                      child: IosCheckboxGroup<String>(items: items),
+                      child: CheckboxGroup<String>(
+                        child: Column(
+                          crossAxisAlignment: .stretch,
+                          children: [
+                            for (final item in items)
+                              Checkbox(value: item.value, label: item.label, disabled: item.disabled ?? false),
+                          ],
+                        ),
+                      ),
                     ),
                     IosTextFormFieldRow(prefix: 'Remarks', helper: 'Optional', value: 'No'),
                   ],

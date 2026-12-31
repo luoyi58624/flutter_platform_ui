@@ -19,16 +19,16 @@ void main() {
       textDirection: .ltr,
       child: Center(child: box),
     );
-    await tester.pumpWidget(host(const .new(label: '选择')));
+    await tester.pumpWidget(host(const .toggle(label: '选择')));
     expect(tester.getSize(checkbox).height, greaterThanOrEqualTo(32));
     expect(check, findsNothing);
     await tester.tap(find.byWidgetPredicate((w) => w is Div && w.child == '选择'));
     await tester.pump();
     expect(check, findsOneWidget);
-    await tester.pumpWidget(host(const .new(indeterminate: true)));
+    await tester.pumpWidget(host(const .toggle(indeterminate: true)));
     expect(check, findsNothing);
     expect(tester.getCenter(mixed), tester.getCenter(checkbox));
-    await tester.pumpWidget(host(.new(value: true, builder: (_, _) => const SizedBox.square(dimension: 24))));
+    await tester.pumpWidget(host(.toggle(value: true, builder: (_, _) => const SizedBox.square(dimension: 24))));
     expect(find.byType(Icon), findsNothing);
     expect(tester.getSize(checkbox), const Size.square(24));
   });
@@ -40,7 +40,7 @@ void main() {
     await tester.pumpWidget(
       ElTestApp(
         home: Center(
-          child: Checkbox(
+          child: Checkbox.toggle(
             focusNode: focus,
             style: size,
             indeterminate: true,
@@ -66,7 +66,7 @@ void main() {
     final changes = <bool>[];
     Widget host({bool mixed = true, bool disabled = false}) => ElTestApp(
       home: Center(
-        child: Checkbox(
+        child: Checkbox.toggle(
           style: size,
           modelValue: model,
           disabled: disabled,
@@ -107,7 +107,7 @@ void main() {
           max: 2,
           modelValue: model,
           onChanged: changes.add,
-          child: const Center(child: Checkbox(style: size)),
+          child: const Center(child: Checkbox.toggle(style: size)),
         ),
       ),
     );
@@ -222,7 +222,7 @@ void main() {
   testWidgets('同一个节点由独立模式转为分组时以组值为准', (tester) async {
     Widget host(bool grouped) => ElTestApp(
       home: Center(
-        child: Checkbox(style: size, grouped: grouped, value: false),
+        child: Checkbox.toggle(style: size, grouped: grouped, value: false),
       ),
     );
     await tester.pumpWidget(host(false));
@@ -245,7 +245,7 @@ void main() {
           modelValue: model,
           min: 1,
           max: 2,
-          child: const Checkbox(style: size),
+          child: const Checkbox.toggle(style: size),
         ),
       ),
     );

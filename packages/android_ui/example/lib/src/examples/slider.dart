@@ -73,7 +73,7 @@ class _SliderExampleState extends State<SliderExample> {
             '截取区间',
             _clip,
             (v) => '${_time(v.first)} – ${_time(v.last)}',
-            AndroidSlider<List<double>>.range(
+            Slider<List<double>>.range(
               key: const Key('clip'),
               modelValue: _clip,
               max: _length,
@@ -86,7 +86,7 @@ class _SliderExampleState extends State<SliderExample> {
             '播放速度',
             _rate,
             (v) => '${_speed(v)}×',
-            AndroidSlider<double>(
+            Slider<double>(
               key: const Key('rate'),
               modelValue: _rate,
               min: .5,
@@ -100,7 +100,7 @@ class _SliderExampleState extends State<SliderExample> {
             '音量',
             _volume,
             (v) => '${v.round()}%',
-            AndroidSlider<double>(
+            Slider<double>(
               key: const Key('volume'),
               modelValue: _volume,
               valueLabelFormat: (v, _) => '音量 ${v.round()}%',
@@ -132,7 +132,7 @@ class _SliderExampleState extends State<SliderExample> {
 
   /// 只有读数订阅模型；滑块直接双向绑定，拖动不替换其它滑块与同级操作。
   /// 读屏通过 valueLabelFormat 获取带名称的数值，不重复朗读视觉标题。
-  Widget _setting<T>(String name, ValueNotifier<T> model, String Function(T) format, AndroidSlider<T> slider) => Column(
+  Widget _setting<T>(String name, ValueNotifier<T> model, String Function(T) format, Slider<T> slider) => Column(
     crossAxisAlignment: .stretch,
     children: [
       ExcludeSemantics(

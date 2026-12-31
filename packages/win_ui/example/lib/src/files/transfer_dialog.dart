@@ -98,7 +98,7 @@ class _ConflictsState extends State<_Conflicts> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          WinCheckbox(
+          Checkbox.toggle(
             key: ValueKey('conflict-${source ? "src" : "dst"}-${pair.source.id}'),
             label: source ? '源文件' : '目标文件',
             value: selected,

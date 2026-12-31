@@ -26,8 +26,8 @@ class const AndroidTabStateExample({super.key}) extends HookWidget {
       spacing: 8,
       children: [
         // #region toggle
-        AndroidSwitch.tile(
-          title: 'Keep draft',
+        Switch(
+          label: 'Keep draft',
           value: keep.value,
           onChanged: (v) => keep.value = v,
         ),

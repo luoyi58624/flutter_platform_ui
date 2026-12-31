@@ -1,291 +1,48 @@
-import 'package:core_widgets/base_widgets.dart'
-    show Checkbox, CheckboxGroup, FormModelValueMixin, Radio, RadioGroup, TokenExt;
+import 'package:core_widgets/base_widgets.dart' show CheckboxState, RadioState, TokenExt;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
-import 'package:core_widgets/widgets.dart' show ModelValue, ModelValueMixin;
 
 import '../../skin/index.dart';
 
-/// 单选和多选共用的选项。业务值不依赖显示文案。
-@immutable
-class IosChoice<T extends Object> {
-  /// 创建一个带可选说明和禁用状态的选项。
-  const IosChoice({required this.value, required this.label, this.subtitle, this.disabled = false});
-
-  /// 选项值。
-  final T value;
-
-  /// 主标题和说明。
-  final Object label;
-  final Object? subtitle;
-
-  /// 禁用这一个选项。
-  final bool disabled;
-}
-
-/// 独立布尔复选项。半选态表示一部分子项已选，点击时总是先请求全选。
-class IosCheckbox extends ModelValue<bool> {
-  /// 传 value 设置初始值，用 modelValue 双向绑定；也可交给 IosFormRow 的 prop 管理。
-  const IosCheckbox({
-    super.key,
-    super.value,
-    super.modelValue,
-    super.onChanged,
-    this.label,
-    this.subtitle,
-    this.semanticLabel,
-    this.focusNode,
-    this.style,
-    this.disabled = false,
-    this.indeterminate = false,
-    this.activeColor,
-  });
-
-  /// 可点击的标题和副标题。
-  final Object? label, subtitle;
-
-  /// 不显示标题时给读屏服务的说明。
-  final String? semanticLabel;
-
-  /// 由调用方管理的焦点节点。
-  final FocusNode? focusNode;
-
-  /// 覆盖整项样式或选中标记的颜色。
-  final Style? style;
-  final Color? activeColor;
-
-  /// 是否禁用。半选状态由调用方根据子项选择情况决定。
-  final bool disabled, indeterminate;
+/// iOS 复选标记，半选、表单和组选项直接由公共状态管理。
+class IosCheckboxState<T> extends CheckboxState<T> {
+  @override
+  Style buildDefaultStyle() => super.buildDefaultStyle().merge(_ChoiceBody.styleOf(context));
 
   @override
-  State<IosCheckbox> createState() => _CheckboxState();
-}
-
-class _CheckboxState extends State<IosCheckbox>
-    with ModelValueMixin<IosCheckbox, bool>, FormModelValueMixin<IosCheckbox, bool> {
-  @override
-  bool get defaultValue => false;
-
-  @override
-  Widget build(BuildContext context) => Checkbox(
-    grouped: true,
-    value: value,
-    onChanged: (next) {
-      if (widget.indeterminate && next == value) {
-        notifyChanged(next);
-      } else {
-        setValue(next);
-      }
-    },
-    focusNode: widget.focusNode,
-    indeterminate: widget.indeterminate,
-    semanticLabel: widget.semanticLabel,
-    disabled: widget.disabled,
-    style: _ChoiceBody.styleOf(context).merge(widget.style),
-    builder: (_, checked) =>
-        _ChoiceBody(checked: checked, label: widget.label, subtitle: widget.subtitle, activeColor: widget.activeColor),
+  Widget buildContent(BuildContext context) => _ChoiceBody(
+    checked: checkState,
+    label: widget.label,
+    labelStyle: widget.labelStyle,
+    size: widget.size,
+    marker: widget.builder?.call(context, checkState) ?? (widget.indeterminate ? widget.indeterminateIcon : null),
   );
 }
 
-/// 有数量限制的多选组。在上下限处只禁用会违反限制的操作。
-class IosCheckboxGroup<T extends Object> extends StatelessWidget {
-  /// 选项的业务值应互不重复。组内的值由同一个 CheckboxGroup 维护。
-  const IosCheckboxGroup({
-    super.key,
-    required this.items,
-    this.value,
-    this.modelValue,
-    this.onChanged,
-    this.min,
-    this.max,
-    this.disabled = false,
-    this.activeColor,
-  }) : assert(value == null || modelValue == null);
-
-  /// 候选项，按顺序纵向排列。
-  final List<IosChoice<T>> items;
-
-  /// 初始值或外部模型。
-  final List<T>? value;
-  final ValueNotifier<List<T>>? modelValue;
-
-  /// 接收新列表，不会原地修改传入的集合。
-  final ValueChanged<List<T>>? onChanged;
-
-  /// 最少与最多选择数。
-  final int? min, max;
-
-  /// 统一禁用和选中色。
-  final bool disabled;
-  final Color? activeColor;
+/// iOS 单选标记，与其他平台使用相同的分组焦点和键盘遍历。
+class IosRadioState<T> extends RadioState<T> {
+  @override
+  Style buildDefaultStyle() => super.buildDefaultStyle().merge(_ChoiceBody.styleOf(context));
 
   @override
-  Widget build(BuildContext context) {
-    assert(items.map((e) => e.value).toSet().length == items.length, '选项的值不能重复');
-    return CheckboxGroup<T>(
-      value: value,
-      modelValue: modelValue,
-      min: min,
-      max: max,
-      onChanged: onChanged,
-      child: Column(
-        mainAxisSize: .min,
-        crossAxisAlignment: .stretch,
-        children: [
-          for (final item in items)
-            Builder(
-              key: ValueKey(item.value),
-              builder: (context) {
-                final group = CheckboxGroup.of(context, option: item.value);
-                return Checkbox(
-                  grouped: true,
-                  value: group.hasElement(item.value),
-                  disabled: disabled || item.disabled || group.isLimited(item.value),
-                  onChanged: (_) => group.toggleElement(item.value),
-                  style: _ChoiceBody.styleOf(context),
-                  builder: (_, checked) => _ChoiceBody(
-                    checked: checked,
-                    label: item.label,
-                    subtitle: item.subtitle,
-                    activeColor: activeColor,
-                  ),
-                );
-              },
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-/// 单个单选项。可放在 RadioGroup 里，或通过 groupValue 和 onChanged 受控使用。
-class IosRadio<T extends Object> extends StatelessWidget {
-  /// 值与当前选中项相等时显示圆点。独立使用且没有回调时只读。
-  const IosRadio({
-    super.key,
-    required this.value,
-    this.groupValue,
-    this.onChanged,
-    this.label,
-    this.subtitle,
-    this.disabled = false,
-    this.toggleable = false,
-    this.focusNode,
-    this.style,
-    this.activeColor,
-  });
-
-  /// 该选项代表的值和独立使用时的组值。
-  final T value;
-  final T? groupValue;
-
-  /// 用户选择时触发。允许取消选择时可收到 null。
-  final ValueChanged<T?>? onChanged;
-
-  /// 标题和副标题。
-  final Object? label, subtitle;
-
-  /// 禁用或允许再次点击清空。组内的清空策略由组决定。
-  final bool disabled, toggleable;
-
-  /// 外部焦点和样式。
-  final FocusNode? focusNode;
-  final Style? style;
-  final Color? activeColor;
-
-  @override
-  Widget build(BuildContext context) {
-    final group = RadioGroup.maybeOf(context, option: value);
-    final current = group == null ? groupValue : group.modelValue;
-    final clear = group == null ? toggleable : !group.widget.required;
-    return Radio(
-      grouped: true,
-      value: current == value,
-      disabled: disabled || group == null && onChanged == null,
-      focusNode: focusNode,
-      toggleable: clear,
-      style: _ChoiceBody.styleOf(context).merge(style),
-      onChanged: (_) {
-        final selected = (group == null ? groupValue : group.modelValue) == value;
-        if (selected && !clear) return;
-        if (group != null) group.modelValue = value;
-        onChanged?.call(selected ? null : value);
-      },
-      builder: (context) => _ChoiceBody(
-        checked: Div.of(context).isSelected,
-        radio: true,
-        label: label,
-        subtitle: subtitle,
-        activeColor: activeColor,
-      ),
-    );
-  }
-}
-
-/// 共用业务值和方向键焦点策略的单选组。可选中一个值，也可显式允许清空。
-class IosRadioGroup<T extends Object> extends StatelessWidget {
-  /// 默认不允许再次点击选中项来取消选择。
-  const IosRadioGroup({
-    super.key,
-    required this.items,
-    this.value,
-    this.modelValue,
-    this.onChanged,
-    this.disabled = false,
-    this.allowEmpty = false,
-    this.activeColor,
-  }) : assert(value == null || modelValue == null);
-
-  /// 不重复的选项。
-  final List<IosChoice<T>> items;
-
-  /// 初始值或可空的外部模型。
-  final T? value;
-  final ValueNotifier<T?>? modelValue;
-
-  /// 选择或清空时通知。
-  final ValueChanged<T?>? onChanged;
-
-  /// 是否禁用整组，以及是否允许清空。
-  final bool disabled, allowEmpty;
-
-  /// 选中标记颜色。
-  final Color? activeColor;
-
-  @override
-  Widget build(BuildContext context) {
-    assert(items.map((e) => e.value).toSet().length == items.length, '选项的值不能重复');
-    return RadioGroup<T>(
-      value: value,
-      modelValue: modelValue,
-      onChanged: onChanged,
-      required: !allowEmpty,
-      child: Column(
-        mainAxisSize: .min,
-        crossAxisAlignment: .stretch,
-        children: [
-          for (final item in items)
-            IosRadio<T>(
-              key: ValueKey(item.value),
-              value: item.value,
-              label: item.label,
-              subtitle: item.subtitle,
-              activeColor: activeColor,
-              disabled: disabled || item.disabled,
-            ),
-        ],
-      ),
-    );
-  }
+  Widget buildContent(BuildContext context) => _ChoiceBody(
+    checked: checked,
+    radio: true,
+    label: widget.label,
+    labelStyle: widget.labelStyle,
+    size: widget.size,
+    marker: widget.builder?.call(context),
+  );
 }
 
 /// 外层 Div 承担焦点、键盘与单次点击，动画只更新标记，不复制语义动作。
 class _ChoiceBody extends StatelessWidget {
-  const _ChoiceBody({required this.checked, this.label, this.subtitle, this.activeColor, this.radio = false});
+  const _ChoiceBody({required this.checked, this.label, this.labelStyle, this.size, this.marker, this.radio = false});
   final bool? checked;
-  final Object? label, subtitle;
-  final Color? activeColor;
+  final Object? label, marker;
+  final Style? labelStyle;
+  final double? size;
   final bool radio;
 
   static Style styleOf(BuildContext context) => .new(
@@ -308,41 +65,38 @@ class _ChoiceBody extends StatelessWidget {
     final skin = ControlSkin.of(context);
     final ink = vars.textColor;
     final contrast = MediaQuery.highContrastOf(context);
-    final marker = TweenAnimationBuilder<double>(
-      duration: MediaQuery.disableAnimationsOf(context) ? .zero : const .new(milliseconds: 150),
-      curve: Curves.easeOutCubic,
-      tween: Tween(end: checked == false ? 0 : 1),
-      builder: (context, t, _) => CustomPaint(
-        size: const .square(23),
-        painter: _Mark(
-          t,
-          radio,
-          checked == null,
-          skin.checkboxRadius,
-          activeColor ?? vars.primary,
-          ink.withValues(alpha: contrast ? .85 : .31),
-        ),
-      ),
-    );
-    if (label == null && subtitle == null) return marker;
+    final indicator = marker == null
+        ? TweenAnimationBuilder<double>(
+            duration: MediaQuery.disableAnimationsOf(context) ? .zero : const .new(milliseconds: 150),
+            curve: Curves.easeOutCubic,
+            tween: Tween(end: checked == false ? 0 : 1),
+            builder: (context, t, _) => CustomPaint(
+              size: const .square(23),
+              painter: _Mark(
+                t,
+                radio,
+                checked == null,
+                skin.checkboxRadius,
+                vars.primary,
+                ink.withValues(alpha: contrast ? .85 : .31),
+              ),
+            ),
+          )
+        : Div(child: marker);
+    final mark = size == null
+        ? indicator
+        : SizedBox.square(
+            dimension: size,
+            child: FittedBox(child: indicator),
+          );
+    if (label == null) return mark;
     return Row(
       mainAxisSize: .min,
       spacing: 12,
       children: [
-        marker,
+        mark,
         Flexible(
-          child: Column(
-            mainAxisSize: .min,
-            crossAxisAlignment: .start,
-            children: [
-              if (label != null) Div(child: label),
-              if (subtitle != null)
-                Div(
-                  style: .new(fontSize: 13, color: ink.withValues(alpha: .6)),
-                  child: subtitle,
-                ),
-            ],
-          ),
+          child: Div(style: labelStyle, child: label),
         ),
       ],
     );

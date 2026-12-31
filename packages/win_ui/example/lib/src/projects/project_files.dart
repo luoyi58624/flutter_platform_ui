@@ -409,13 +409,15 @@ class _ProjectFilesState extends State<ProjectFiles> {
           ),
         ),
         if (!tiny) ...[
-          WinRadio(
+          Radio.toggle(
+            toggleable: false,
             key: const Key('win7'),
             label: 'Windows 7',
             value: _aero,
             onChanged: (_) => widget.changeVersion(true),
           ),
-          WinRadio(
+          Radio.toggle(
+            toggleable: false,
             key: const Key('win10'),
             label: 'Windows 10',
             value: !_aero,
@@ -432,7 +434,7 @@ class _ProjectFilesState extends State<ProjectFiles> {
             semanticLabel: _aero ? '切到 Windows 10' : '切到 Windows 7',
             child: tight ? (_aero ? 'Win10' : 'Win7') : (_aero ? '切到 Win10' : '切到 Win7'),
           ),
-        WinSwitch(key: const Key('dark'), label: '深色', value: _dark, onChanged: widget.changeMode),
+        Switch(key: const Key('dark'), label: '深色', value: _dark, onChanged: widget.changeMode),
       ],
     ),
   );
@@ -471,7 +473,7 @@ class _ProjectFilesState extends State<ProjectFiles> {
         if (!narrow) ...[
           Button(key: const Key('undo'), disabled: _removed.isEmpty, onTap: (_) => _undo(), child: '撤销删除'),
           const Spacer(),
-          WinCheckbox(
+          Checkbox.toggle(
             key: const Key('compact'),
             label: '紧凑列表',
             value: _compact,

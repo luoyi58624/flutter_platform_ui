@@ -91,7 +91,7 @@ extension _DisplaySettings on _Page {
             const WinIcon(.sun, size: 21),
             const SizedBox(width: 14),
             Expanded(
-              child: WinSlider(
+              child: Slider<double>(
                 key: const ValueKey('night-strength'),
                 value: prefs.nightStrength.toDouble(),
                 step: 1,

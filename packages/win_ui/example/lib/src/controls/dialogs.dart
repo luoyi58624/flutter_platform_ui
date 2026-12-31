@@ -119,7 +119,7 @@ class _Dialogs extends State<DialogSample> {
                   const WinPropertyRow('位置', '桌面'),
                   WinPropertyRow(
                     '属性',
-                    WinCheckbox(
+                    Checkbox.toggle(
                       key: const ValueKey('draft-readonly'),
                       value: draft,
                       label: '只读',

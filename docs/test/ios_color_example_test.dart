@@ -18,7 +18,7 @@ void main() {
     final switcher = tester.getCenter(tester.label('Grid'));
     await tester.tapLabel('Sliders');
     expect(tester.getCenter(tester.label('Grid')), switcher);
-    expect(find.byType(IosSlider), findsNWidgets(4));
+    expect(find.byType(Slider<double>), findsNWidgets(4));
     await tester.tapLabel('Grid');
     final grid = tester.getRect(plane('Grid'));
     final stroke = await tester.startGesture(grid.center);

@@ -81,7 +81,7 @@ void main() {
     expect(p.volume, closeTo(50, 1));
     s.dismiss();
     await d.settle();
-    expect(t.widget<WinSlider>(d.key('master-volume')).value, p.volume);
+    expect(t.widget<Slider<double>>(d.key('master-volume')).value, p.volume);
     await d.go(.focus);
     await d.click(d.key('仅优先通知'));
     expect(p.focusPolicy, FocusPolicy.priority);

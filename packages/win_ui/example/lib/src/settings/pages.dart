@@ -125,7 +125,7 @@ class _Page extends State<SettingsBody> {
         if (title.isNotEmpty) note(title, bottom: 8),
         Div(
           semantics: .new(label: title),
-          child: WinSwitch(
+          child: Switch(
             key: ValueKey(id ?? title),
             value: value,
             disabled: onChanged == null,
@@ -139,7 +139,7 @@ class _Page extends State<SettingsBody> {
   }
 
   Widget check(String title, bool value, ValueChanged<bool>? onChanged, {String? id, double bottom = 13}) => block(
-    WinCheckbox(
+    Checkbox.toggle(
       key: ValueKey(id ?? title),
       value: value,
       disabled: onChanged == null,
@@ -152,7 +152,8 @@ class _Page extends State<SettingsBody> {
   Widget option(String title, bool value, VoidCallback? onSelect, {String? subtitle, double bottom = 16}) {
     return block(
       group([
-        WinRadio(
+        Radio.toggle(
+          toggleable: false,
           key: ValueKey(title),
           value: value,
           label: title,
@@ -217,13 +218,13 @@ class _Page extends State<SettingsBody> {
       if (label.isNotEmpty) note(label, bottom: 4),
       SizedBox(
         width: width,
-        child: WinSlider(
+        child: Slider<double>(
           key: ValueKey(id ?? label),
           value: value.toDouble(),
           min: min,
           max: max,
           step: step,
-          showValue: showValue,
+          valueLabelDisplay: showValue ? .auto : .off,
           onChanged: changed,
         ),
       ),

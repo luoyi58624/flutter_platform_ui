@@ -15,7 +15,7 @@ void main() {
     await tester.pumpWidget(
       const Directionality(
         textDirection: .rtl,
-        child: Center(child: Radio(label: '选项')),
+        child: Center(child: Radio.toggle(label: '选项')),
       ),
     );
     final label = find.byWidgetPredicate((w) => w is Div && w.child == '选项');
@@ -33,7 +33,7 @@ void main() {
     await tester.pumpWidget(
       const Directionality(
         textDirection: .ltr,
-        child: Center(child: Radio()),
+        child: Center(child: Radio.toggle()),
       ),
     );
     expect(tester.getSize(radio), const Size.square(32));
@@ -64,7 +64,7 @@ void main() {
                       key: ValueKey(id),
                       builder: (context) {
                         final group = RadioGroup.maybeOf(context, option: id)!;
-                        return Radio(
+                        return Radio.toggle(
                           style: size,
                           grouped: true,
                           focusNode: nodes[replace && id == 2 ? 5 : id],
@@ -119,7 +119,7 @@ void main() {
     await tester.pumpWidget(
       ElTestApp(
         home: Center(
-          child: Radio(
+          child: Radio.toggle(
             focusNode: focus,
             style: size,
             onChanged: values.add,
@@ -150,7 +150,7 @@ void main() {
     final changes = <bool>[];
     Widget host({bool disabled = false}) => ElTestApp(
       home: Center(
-        child: Radio(
+        child: Radio.toggle(
           modelValue: model,
           onChanged: changes.add,
           style: size,
@@ -182,7 +182,7 @@ void main() {
     await tester.pumpWidget(
       ElTestApp(
         home: Center(
-          child: Radio(style: size, onChanged: changes.add),
+          child: Radio.toggle(style: size, onChanged: changes.add),
         ),
       ),
     );
@@ -205,7 +205,7 @@ void main() {
       home: RadioGroup<String>(
         modelValue: model,
         required: required,
-        child: const Center(child: Radio(style: size)),
+        child: const Center(child: Radio.toggle(style: size)),
       ),
     );
     await tester.pumpWidget(host(true));
@@ -296,7 +296,7 @@ void main() {
   testWidgets('同一个节点由独立模式转为分组时以组值为准', (tester) async {
     Widget host(bool grouped) => ElTestApp(
       home: Center(
-        child: Radio(style: size, grouped: grouped, value: false),
+        child: Radio.toggle(style: size, grouped: grouped, value: false),
       ),
     );
     await tester.pumpWidget(host(false));

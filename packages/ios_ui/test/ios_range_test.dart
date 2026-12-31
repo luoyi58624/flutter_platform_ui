@@ -28,7 +28,8 @@ void main() {
     final ends = <List<double>>[];
     await tester.pumpWidget(
       host(
-        IosRangeSlider(
+        Slider<List<double>>.range(
+          disableSwap: true,
           modelValue: model,
           max: 100,
           step: 5,
@@ -78,7 +79,7 @@ void main() {
       final results = <List<double>>[];
       await tester.pumpWidget(
         host(
-          IosRangeSlider(
+          Slider<List<double>>.range(
             key: ValueKey(locked),
             value: const [20, 60],
             max: 100,
@@ -103,7 +104,8 @@ void main() {
     addTearDown(focus.dispose);
     addTearDown(model.dispose);
     Widget app({bool disabled = false}) => host(
-      IosRangeSlider(
+      Slider<List<double>>.range(
+        disableSwap: true,
         modelValue: model,
         max: 100,
         step: 5,
@@ -127,7 +129,7 @@ void main() {
     expect(spoken('To 70'), findsOneWidget);
     await tester.pumpWidget(app(disabled: true));
     await tester.pumpAndSettle();
-    await tester.tapAt(tester.getCenter(find.byType(IosRangeSlider)));
+    await tester.tapAt(tester.getCenter(find.byType(Slider<List<double>>)));
     await tester.pumpAndSettle();
     expect(model.value, [25, 70]);
     expect(focus.hasFocus, isFalse);

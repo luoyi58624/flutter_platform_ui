@@ -29,7 +29,7 @@ class WinAppearanceExample extends HookWidget {
         mainAxisSize: .min,
         spacing: 12,
         children: [
-          WinSwitch(
+          Switch(
             label: 'Aero',
             value: aero.value,
             onChanged: (v) => aero.value = v,

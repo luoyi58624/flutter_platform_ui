@@ -100,7 +100,7 @@ class _Cities extends StatelessWidget {
             children: [
               IosListTile(
                 title: 'Dark',
-                trailing: IosSwitch(
+                trailing: Switch(
                   modelValue: dark,
                   semanticLabel: 'Dark appearance',
                 ),

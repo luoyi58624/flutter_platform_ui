@@ -12,11 +12,11 @@ void main() {
     final ends = <double>[];
     await t.pumpWidget(
       WinStage.build(
-        WinSlider(value: 50, step: 5, commitOnEnd: true, onChanged: events.add, onChangeEnd: ends.add),
+        Slider<double>(value: 50, step: 5, commitOnEnd: true, onChanged: events.add, onChangeEnd: ends.add),
         fluent: true,
       ),
     );
-    final center = t.getCenter(find.byType(WinSlider));
+    final center = t.getCenter(find.byType(Slider<double>));
     final cancelled = await t.startGesture(center, kind: .mouse);
     await cancelled.moveBy(const .new(-42, 0));
     await t.pump();
@@ -48,11 +48,12 @@ void main() {
     var values = <double>[20, 60];
     Widget frame({bool rtl = false}) => WinStage.build(
       StatefulBuilder(
-        builder: (_, set) => WinRangeSlider(
+        builder: (_, set) => Slider<List<double>>.range(
+          disableSwap: true,
           focusNode: focus,
-          values: values,
+          value: values,
           step: 10,
-          showValue: false,
+          valueLabelDisplay: .off,
           onChanged: (v) => set(() => values = v),
         ),
       ),
@@ -83,18 +84,20 @@ void main() {
     final events = <List<double>>[];
     final ends = <List<double>>[];
     Widget frame({bool disabled = false}) => WinStage.build(
-      WinRangeSlider(
-        values: const [25, 75],
+      Slider<List<double>>.range(
+        disableSwap: true,
+        value: const [25, 75],
         commitOnEnd: true,
         step: 5,
-        showValue: false,
-        onChanged: disabled ? null : events.add,
+        valueLabelDisplay: .off,
+        disabled: disabled,
+        onChanged: events.add,
         onChangeEnd: ends.add,
       ),
       fluent: true,
     );
     await t.pumpWidget(frame());
-    final box = t.getRect(find.byType(WinRangeSlider));
+    final box = t.getRect(find.byType(Slider<List<double>>));
     final drag = await t.startGesture(box.centerLeft + Offset(box.width * .25 + 6, 0), kind: .mouse);
     await drag.moveBy(const .new(38, 0));
     await t.pump();

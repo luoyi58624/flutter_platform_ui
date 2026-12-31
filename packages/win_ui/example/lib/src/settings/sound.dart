@@ -21,11 +21,11 @@ extension _AudioSettings on _Page {
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: WinSlider(
+              child: Slider<double>(
                 key: const ValueKey('master-volume'),
                 value: prefs.volume,
                 step: 1,
-                showValue: false,
+                valueLabelDisplay: .off,
                 onChanged: (v) => change(() {
                   prefs.volume = v;
                   prefs.muted = v == 0;
@@ -106,10 +106,10 @@ extension _AudioSettings on _Page {
               Row(
                 children: [
                   Expanded(
-                    child: WinSlider(
+                    child: Slider<double>(
                       value: device.volumes[app] ?? 100,
                       step: 1,
-                      showValue: false,
+                      valueLabelDisplay: .off,
                       onChanged: (v) => device.change(() => device.volumes[app] = v),
                     ),
                   ),
@@ -172,7 +172,7 @@ extension _AudioSettings on _Page {
               const SizedBox(width: 8),
               Div(
                 semantics: .new(label: app.title),
-                child: WinSwitch(
+                child: Switch(
                   key: ValueKey('notify-${app.name}'),
                   disabled: !on,
                   value: !prefs.disabledNotifications.contains(app),

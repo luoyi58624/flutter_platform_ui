@@ -311,7 +311,7 @@ void main() {
                   label: '账户资料',
                   child: AndroidInput(key: input, value: 'draft'),
                 ),
-                TabItem(value: 2, label: '通知设置', child: AndroidSwitch()),
+                TabItem(value: 2, label: '通知设置', child: Switch()),
               ],
             ),
           ),

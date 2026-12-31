@@ -45,7 +45,7 @@ void main() {
       expect(tester.getCenter(lens).dx, closeTo(origin.dx - i * 5, .2));
     }
     IosVersion version() =>
-        IosComponents.of(tester.element(find.byType(IosSwitch))).version;
+        IosComponents.of(tester.element(find.byType(Switch))).version;
     expect(version(), IosVersion.ios26);
     await drag.up();
     await tester.pumpAndSettle();

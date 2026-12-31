@@ -13,15 +13,15 @@ class SwitchStatesExample extends StatelessWidget {
       children: [
         Div(
           semantics: .new(label: '默认开启'),
-          child: const AndroidSwitch(value: true),
+          child: const Switch(value: true),
         ),
         Div(
           semantics: .new(label: '默认关闭'),
-          child: const AndroidSwitch(),
+          child: const Switch(),
         ),
         Div(
           semantics: .new(label: '禁用'),
-          child: const AndroidSwitch(disabled: true),
+          child: const Switch(disabled: true),
         ),
       ],
     ),

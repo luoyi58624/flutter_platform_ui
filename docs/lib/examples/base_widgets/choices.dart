@@ -23,8 +23,8 @@ class const BaseChoicesExample({super.key}) extends StatelessWidget {
       spacing: 24,
       runSpacing: 12,
       children: [
-        Radio(label: 'Express', value: true),
-        Checkbox(label: 'Gift', value: true),
+        Radio.toggle(label: 'Express', value: true),
+        Checkbox.toggle(label: 'Gift', value: true),
         Tag.toggle(label: 'Priority'),
       ],
     );

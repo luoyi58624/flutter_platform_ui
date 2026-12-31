@@ -27,7 +27,7 @@ class const WinZoomExample({super.key}) extends HookWidget {
       mainAxisSize: .min,
       spacing: 14,
       children: [
-        WinSwitch(
+        Switch(
           label: 'Landscape',
           value: wide.value,
           onChanged: (v) => wide.value = v,

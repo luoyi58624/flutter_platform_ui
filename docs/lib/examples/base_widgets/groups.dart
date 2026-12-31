@@ -45,23 +45,16 @@ class const RadioChips({
   @override
   Widget build(BuildContext context) => RadioGroup<String>(
     value: value,
-    child: Builder(
-      builder: (context) {
-        final group = RadioGroup.of(context);
-        return Wrap(
-          spacing: 8,
-          children: [
-            for (final name in options)
-              Radio(
-                grouped: true,
-                value: group.modelValue == name,
-                onChanged: (_) => group.modelValue = name,
-                builder: (c) =>
-                    ChoiceChip(label: name, selected: Div.of(c).isSelected),
-              ),
-          ],
-        );
-      },
+    child: Wrap(
+      spacing: 8,
+      children: [
+        for (final name in options)
+          Radio(
+            value: name,
+            builder: (c) =>
+                ChoiceChip(label: name, selected: Div.of(c).isSelected),
+          ),
+      ],
     ),
   );
 }
@@ -77,23 +70,16 @@ class const CheckboxChips({
   Widget build(BuildContext context) => CheckboxGroup<String>(
     value: values,
     max: max,
-    child: Builder(
-      builder: (context) {
-        final group = CheckboxGroup.of(context);
-        return Wrap(
-          spacing: 8,
-          children: [
-            for (final name in options)
-              Checkbox(
-                grouped: true,
-                value: group.hasElement(name),
-                onChanged: (_) => group.toggleElement(name),
-                builder: (_, checked) =>
-                    ChoiceChip(label: name, selected: checked == true),
-              ),
-          ],
-        );
-      },
+    child: Wrap(
+      spacing: 8,
+      children: [
+        for (final name in options)
+          Checkbox(
+            value: name,
+            builder: (_, checked) =>
+                ChoiceChip(label: name, selected: checked == true),
+          ),
+      ],
     ),
   );
 }

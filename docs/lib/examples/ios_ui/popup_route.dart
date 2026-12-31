@@ -106,7 +106,7 @@ class _Quality extends HookWidget {
             ),
             child: '${value.value.round()}%',
           ),
-          IosSlider(modelValue: value, min: 10, max: 100, step: 5),
+          Slider<double>(modelValue: value, min: 10, max: 100, step: 5),
           Button(
             variant: .flat,
             onTap: (_) => Navigator.pop(context, value.value.round()),

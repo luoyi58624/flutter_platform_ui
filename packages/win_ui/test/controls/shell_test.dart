@@ -124,12 +124,18 @@ void main() {
     Widget slider(bool enabled) => host(
       SizedBox(
         width: 224,
-        child: WinSlider(value: volume, focusNode: node, step: 5, onChanged: enabled ? (v) => volume = v : null),
+        child: Slider<double>(
+          value: volume,
+          focusNode: node,
+          step: 5,
+          disabled: !enabled,
+          onChanged: (v) => volume = v,
+        ),
       ),
     );
     await tester.pumpWidget(slider(true));
     await tester.pumpAndSettle();
-    final track = tester.getRect(find.byType(WinSlider));
+    final track = tester.getRect(find.byType(Slider<double>));
     await tester.tapAt(track.center);
     await tester.pumpAndSettle();
     expect(volume, 50);

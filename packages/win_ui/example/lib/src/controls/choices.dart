@@ -70,7 +70,7 @@ class _Choices extends State<ChoiceSample> {
             onValuesChanged: (values) => setState(() => _stops = values),
           ),
         ),
-        WinCheckbox(label: '禁用组合框', value: _locked, onChanged: (v) => setState(() => _locked = v)),
+        Checkbox.toggle(label: '禁用组合框', value: _locked, onChanged: (v) => setState(() => _locked = v)),
         Text([_from ?? '起点', ..._stops, _to ?? '终点'].join('  →  ')),
       ]),
       DemoGroup('搜索建议', [
@@ -214,8 +214,8 @@ class _Inputs extends State<InputSample> {
           ),
         ),
         DemoCommands([
-          WinCheckbox(label: '只读', value: _readOnly, onChanged: (v) => setState(() => _readOnly = v)),
-          WinCheckbox(label: '禁用', value: _disabled, onChanged: (v) => setState(() => _disabled = v)),
+          Checkbox.toggle(label: '只读', value: _readOnly, onChanged: (v) => setState(() => _readOnly = v)),
+          Checkbox.toggle(label: '禁用', value: _disabled, onChanged: (v) => setState(() => _disabled = v)),
         ]),
       ]),
       DemoGroup('可选择的文字', [

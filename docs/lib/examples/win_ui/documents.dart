@@ -36,7 +36,7 @@ class WinDocumentsExample extends HookWidget {
 
     return Column(
       children: [
-        WinSwitch(
+        Switch(
           label: 'Wrap',
           value: wrap.value,
           onChanged: (v) => wrap.value = v,

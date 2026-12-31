@@ -438,8 +438,8 @@ void main() {
           child: Column(
             mainAxisSize: .min,
             children: [
-              WinCheckbox(label: '接收更新和可选的每周摘要', indeterminate: true, onChanged: checks.add),
-              WinRadio(label: '选中项', modelValue: radio),
+              Checkbox.toggle(label: '接收更新和可选的每周摘要', indeterminate: true, onChanged: checks.add),
+              Radio.toggle(toggleable: false, label: '选中项', modelValue: radio),
             ],
           ),
         ),
@@ -454,9 +454,9 @@ void main() {
     await tester.tapAt(tester.getCenter(label));
     await tester.pumpAndSettle();
     expect(checks, [true]);
-    await tester.tap(find.byType(WinRadio));
+    await tester.tap(find.byType(Radio));
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(WinRadio));
+    await tester.tap(find.byType(Radio));
     await tester.pumpAndSettle();
     expect(radio.value, isTrue);
     expect(tester.takeException(), isNull);
@@ -469,7 +469,7 @@ void main() {
     var calls = 0;
     await tester.pumpWidget(
       host(
-        WinSwitch(
+        Switch(
           modelValue: model,
           onChanged: (_) {
             calls++;

@@ -99,7 +99,7 @@ class _Print extends State<PrintSample> {
       spacing: 10,
       children: [
         WinCommandLink(key: const ValueKey('print-open'), title: '打印…', note: '选择打印机、页码范围和份数', onPressed: _show),
-        WinCheckbox(
+        Checkbox.toggle(
           key: const ValueKey('print-selection'),
           label: '文档中已选中第 3 至 5 页',
           value: _selection,

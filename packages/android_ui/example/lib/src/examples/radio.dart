@@ -24,14 +24,14 @@ class _RadioExampleState extends State<RadioExample> {
     child: Column(
       crossAxisAlignment: .stretch,
       children: [
-        AndroidRadioGroup<double>(
+        RadioGroup<double>(
           modelValue: _height,
           child: const Wrap(
             spacing: 16,
             children: [
-              AndroidRadio<double>(value: 44, label: '紧凑', key: Key('compact')),
-              AndroidRadio<double>(value: 56, label: '标准'),
-              AndroidRadio<double>(value: 72, label: '宽松', key: Key('roomy')),
+              Radio<double>(value: 44, label: '紧凑', key: Key('compact')),
+              Radio<double>(value: 56, label: '标准'),
+              Radio<double>(value: 72, label: '宽松', key: Key('roomy')),
             ],
           ),
         ),

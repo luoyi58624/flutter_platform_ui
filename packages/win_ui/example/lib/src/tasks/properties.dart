@@ -233,7 +233,7 @@ class _ChooseColumnsState extends State<_ChooseColumns> {
                       crossAxisAlignment: .start,
                       children: [
                         for (final field in _Pages._detailsFields)
-                          WinCheckbox(
+                          Checkbox.toggle(
                             key: ValueKey('column-${field.name}'),
                             label: field.label,
                             value: fields.contains(field),
@@ -306,7 +306,7 @@ class _AffinityState extends State<_Affinity> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              WinCheckbox(
+              Checkbox.toggle(
                 key: const ValueKey('affinity-all'),
                 label: '<所有处理器>',
                 value: mask == ProcessPolicy.all,
@@ -314,7 +314,7 @@ class _AffinityState extends State<_Affinity> {
                 onChanged: (checked) => setState(() => mask = checked ? ProcessPolicy.all : 0),
               ),
               for (var i = 0; i < TaskMonitor.cores; i++)
-                WinCheckbox(
+                Checkbox.toggle(
                   key: ValueKey('affinity-$i'),
                   label: 'CPU $i',
                   value: mask & (1 << i) != 0,

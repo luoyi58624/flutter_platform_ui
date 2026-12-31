@@ -69,14 +69,15 @@ class _AppearanceState extends State<AppearanceSample> {
               : 'Windows 10 · 经典',
           [
             DemoLine('扬声器　${_mute ? 0 : _level.round()}%'),
-            WinSlider(
+            Slider<double>(
               key: ValueKey('$id-volume'),
               value: _level,
               step: 1,
-              onChanged: _mute ? null : (v) => setState(() => _level = v),
+              disabled: _mute,
+              onChanged: (v) => setState(() => _level = v),
             ),
             WinProgressBar(value: _mute ? 0 : _level / 100, height: 14),
-            WinCheckbox(
+            Checkbox.toggle(
               key: ValueKey('$id-mute'),
               label: '静音',
               value: _mute,
@@ -108,7 +109,7 @@ class _AppearanceState extends State<AppearanceSample> {
           data: MediaQuery.of(context).copyWith(highContrast: high || _contrast),
           child: DemoPair(_panel(true), _panel(false)),
         ),
-        WinCheckbox(
+        Checkbox.toggle(
           key: const ValueKey('appearance-high'),
           label: '预览高对比度',
           value: high || _contrast,

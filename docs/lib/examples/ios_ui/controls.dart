@@ -79,7 +79,7 @@ class _SoundSettings extends HookWidget {
             crossAxisAlignment: .center,
             children: [
               const Text('Sound', style: .new(fontWeight: .w600)),
-              IosSwitch(modelValue: enabled, semanticLabel: 'Sound'),
+              Switch(modelValue: enabled, semanticLabel: 'Sound'),
             ],
           ),
           Wrap(
@@ -90,12 +90,12 @@ class _SoundSettings extends HookWidget {
               Text('${volume.value.round()}%'),
             ],
           ),
-          IosSlider(
+          Slider<double>(
             modelValue: volume,
             max: 100,
             step: 5,
             disabled: !enabled.value,
-            valueLabelFormat: (value) => '${value.round()}%',
+            valueLabelFormat: (value, _) => '${value.round()}%',
           ),
           const SizedBox(height: 8),
           ButtonGroup<String?>.single(

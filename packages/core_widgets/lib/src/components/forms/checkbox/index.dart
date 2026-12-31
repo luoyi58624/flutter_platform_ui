@@ -1,4 +1,4 @@
 library;
 
-export 'checkbox.dart' show Checkbox, CheckboxBuilder;
+export 'checkbox.dart' show Checkbox, CheckboxState, CheckboxBuilder;
 export 'checkbox_group.dart' show CheckboxGroup, CheckboxGroupScope, CheckboxGroupState;

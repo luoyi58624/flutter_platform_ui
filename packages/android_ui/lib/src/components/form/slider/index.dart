@@ -1,5 +1,5 @@
 import 'package:android_ui/src/core.dart';
-import 'package:core_widgets/base_widgets.dart' show Slider, SliderState;
+import 'package:core_widgets/base_widgets.dart' show SliderState;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useEffect, useMemoized;
 
 import '../../../commons/shadow.dart';
@@ -8,43 +8,35 @@ import '../../feedback/tooltip/index.dart';
 part 'm2.dart';
 part 'm3.dart';
 
-/// 单值和区间都直接使用基础滑块。通过 [Tokens.slider] 获取当前版本的外观。
-typedef AndroidSlider<D> = Slider<D>;
-
-/// 只组装轨道与端点的样式，基础滑块持有数值、布局、手势及语义。
-abstract final class AndroidSliderStyle {
-  static SliderStyle build(BuildContext context, SliderState state) {
-    final theme = state.theme;
+/// Material 单值与区间滑块，端点和气泡沿用同一份预览与焦点。
+class AndroidSliderState<D> extends SliderState<D> {
+  @override
+  SliderStyle buildDefaultStyle() {
+    final base = super.buildDefaultStyle();
     final vars = Div.of(context);
-    assert(
-      theme.thumbSize!.width > 0 &&
-          theme.thumbSize!.width.isFinite &&
-          theme.thumbSize!.height > 0 &&
-          theme.thumbSize!.height.isFinite,
-    );
     final m3 = context.useM3;
-    final active = state.disabled
+    final active = disabled
         ? vars.currentColor.withValues(alpha: .38)
         : theme.color ?? (m3 ? vars.primary : vars.secondary);
-    final inactive = state.disabled
+    final inactive = disabled
         ? vars.currentColor.withValues(alpha: .12)
         : m3
         ? vars.secondaryContainer
         : active.withValues(alpha: .24);
-    final radius = BorderRadius.circular(theme.trackHeight! / 2);
+    final radius = BorderRadius.circular(base.trackHeight / 2);
     Div track(Color color) => Div(
       style: .new(borderRadius: radius, bgColor: color),
     );
-    return SliderStyle(
+    return .new(
       style: Style(
-        cursor: state.disabled ? SystemMouseCursors.forbidden : SystemMouseCursors.click,
+        cursor: disabled ? SystemMouseCursors.forbidden : SystemMouseCursors.click,
         onDisabled: m3 ? null : const .new(opacity: .5),
-      ).merge(theme.style),
-      thumbSize: m3 ? theme.thumbSize!.longestSide : theme.thumbSize!.shortestSide,
-      minHeight: theme.height!,
-      trackHeight: theme.trackHeight!,
-      settleDuration: theme.settleDuration!,
-      settleCurve: theme.settleCurve!,
+      ).merge(base.style),
+      thumbSize: m3 ? theme.thumbSize?.longestSide ?? base.thumbSize : base.thumbSize,
+      minHeight: base.minHeight,
+      trackHeight: base.trackHeight,
+      settleDuration: base.settleDuration,
+      settleCurve: base.settleCurve,
       rail: track(inactive),
       fill: track(active),
       buffer: track(active.withValues(alpha: m3 ? .54 : .25)),
@@ -56,7 +48,7 @@ abstract final class AndroidSliderStyle {
           bgColor: selected ? vars.currentBgColor : active,
         ),
       ),
-      thumbBuilder: (_, index) => _SliderThumb(state: state, index: index, active: active),
+      thumbBuilder: (_, index) => _SliderThumb(state: this, index: index, active: active),
     );
   }
 }

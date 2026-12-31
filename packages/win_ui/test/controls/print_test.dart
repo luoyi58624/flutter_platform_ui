@@ -65,10 +65,10 @@ void main() {
       expect((field.left - box.left - 1) * dpr, closeTo(x, .01));
       expect((field.top - box.top - 31) * dpr, closeTo(y, .01));
       expect(more.hitTestable(), findsOne);
-      expect(t.widget<WinCheckbox>(find.byType(WinCheckbox)).disabled, isTrue);
+      expect(t.widget<Checkbox>(find.byType(Checkbox)).disabled, isTrue);
       await t.tap(more);
       await t.pumpAndSettle();
-      expect(t.widget<WinCheckbox>(find.byType(WinCheckbox)).disabled, isFalse);
+      expect(t.widget<Checkbox>(find.byType(Checkbox)).disabled, isFalse);
       await t.tap(button('确定'));
       await t.pumpAndSettle();
       final job = result.single!;

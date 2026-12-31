@@ -11,7 +11,7 @@ import 'package:android_ui/android_ui.dart'
         AndroidMenu,
         AndroidPopupMenu,
         AndroidSelect,
-        AndroidSwitch,
+        Switch,
         Popup,
         PopupPlacement,
         Scroll;
@@ -84,7 +84,7 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.byKey(const ValueKey(PopupPlacement.bottomStart)));
     await t.pumpAndSettle();
-    await t.tapAt(t.getCenter(find.byType(AndroidSwitch)));
+    await t.tapAt(t.getCenter(find.byType(Switch)));
     await t.pumpAndSettle();
     final button = find.descendant(of: tile('会议纪要'), matching: find.byType(AndroidPopupMenu));
     final menu = find.byType(AndroidMenu);

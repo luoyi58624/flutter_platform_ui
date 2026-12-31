@@ -53,13 +53,13 @@ void main() {
     await t.tap(find.byType(WinCommandLink).first);
     await t.pumpAndSettle();
     expect(responses, isEmpty);
-    await t.tap(find.byType(WinCheckbox));
+    await t.tap(find.byType(Checkbox));
     await t.pumpAndSettle();
     final expand = find.byWidgetPredicate((w) => w is WinCommandButton && w.semanticLabel == '显示详细信息');
     await t.tap(expand);
     await t.pumpAndSettle();
     expect(builds, 1);
-    expect(t.widget<WinCheckbox>(find.byType(WinCheckbox)).value, isTrue);
+    expect(t.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
     final link = t.widget<WinCommandLink>(find.byType(WinCommandLink).last);
     link.onPressed!();
     link.onPressed!();

@@ -25,9 +25,9 @@ class const AndroidChecksExample({super.key}) extends HookWidget {
       mainAxisSize: .min,
       crossAxisAlignment: .start,
       children: [
-        AndroidCheckbox<bool>.toggle(
+        Checkbox<bool>.toggle(
           label: 'Select all',
-          controlled: true,
+          grouped: true,
           value: selected.value.length == sources.length,
           indeterminate:
               selected.value.isNotEmpty &&
@@ -37,9 +37,9 @@ class const AndroidChecksExample({super.key}) extends HookWidget {
           },
         ),
         for (final source in sources)
-          AndroidCheckbox<bool>.toggle(
+          Checkbox<bool>.toggle(
             label: source,
-            controlled: true,
+            grouped: true,
             value: selected.value.contains(source),
             onChanged: (v) {
               selected.value = v

@@ -43,9 +43,9 @@ void main() {
           children: [
             WinInput(placeholder: '查找设置'),
             Button(child: '确定'),
-            WinCheckbox(label: '通知', value: true),
-            WinRadio(label: '默认', value: true),
-            WinSwitch(label: '开', value: true),
+            Checkbox.toggle(label: '通知', value: true),
+            Radio.toggle(toggleable: false, label: '默认', value: true),
+            Switch(label: '开', value: true),
             WinFluent(
               enabled: false,
               child: Button(key: compact, child: '取消'),
@@ -80,7 +80,7 @@ void main() {
         WinStage.build(
           Align(
             alignment: Alignment.centerLeft,
-            child: WinSwitch(label: '夜间模式', modelValue: value, onChanged: updates.add),
+            child: Switch(label: '夜间模式', modelValue: value, onChanged: updates.add),
           ),
           rtl: rtl,
           dark: rtl,
@@ -134,7 +134,7 @@ void main() {
           children: [
             WinInput(placeholder: '查找设置'),
             Button(child: '确认'),
-            WinSwitch(),
+            Switch(),
           ],
         ),
         scale: 2,
@@ -145,7 +145,7 @@ void main() {
     await t.pumpAndSettle();
     expect(t.getSize(find.byType(WinInput)).height, greaterThan(42));
     expect(t.getSize(find.byType(Button)).height, greaterThan(34));
-    await t.tap(find.byType(WinSwitch));
+    await t.tap(find.byType(Switch));
     await t.pump();
     expect(t.getCenter(indicator(10, 10)).dx, greaterThan(t.getCenter(indicator(44, 20)).dx));
   });

@@ -28,9 +28,12 @@ class AndroidSettingsExample extends HookWidget {
         mainAxisSize: .min,
         children: [
           // #region usage
-          AndroidSwitch.tile(
-            title: 'Alerts',
-            subtitle: enabled.value ? 'On' : 'Paused',
+          Switch(
+            labelBuilder: (indicator) => AndroidListTile(
+              title: 'Alerts',
+              subtitle: enabled.value ? 'On' : 'Paused',
+              trailing: indicator,
+            ),
             value: enabled.value,
             onChanged: (v) => enabled.value = v,
           ),
@@ -43,7 +46,7 @@ class AndroidSettingsExample extends HookWidget {
                 leading: Icons.volume_up,
                 title: 'Sound',
                 disabled: !enabled.value,
-                trailing: AndroidSwitch(
+                trailing: Switch(
                   disabled: !enabled.value,
                   value: sound.value,
                   onChanged: (v) => sound.value = v,

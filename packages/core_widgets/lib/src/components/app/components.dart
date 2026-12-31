@@ -6,6 +6,14 @@ import '../basic/button/button.dart' show ButtonState, ButtonThemeData;
 import '../basic/button/default.dart' show DefaultButtonState;
 import '../basic/button_group/button_group.dart' show ButtonGroupState;
 import '../basic/icon_button/icon_button.dart' show IconButtonState;
+import '../forms/checkbox/checkbox.dart' show CheckboxState;
+import '../forms/checkbox/default.dart' show DefaultCheckboxState;
+import '../forms/radio/radio.dart' show RadioState;
+import '../forms/radio/default.dart' show DefaultRadioState;
+import '../forms/switch/switch.dart' show SwitchState;
+import '../forms/switch/default.dart' show DefaultSwitchState;
+import '../forms/slider/slider.dart' show SliderState;
+import '../forms/slider/default.dart' show DefaultSliderState;
 import 'theme.dart' show ThemeType, Tokens;
 
 /// App 应用的全局组件实现，由 [instance] 持有全局唯一当前 UI 设计，若要替换自己的设计，可以执行：
@@ -114,6 +122,18 @@ class Components {
 
   /// 每次挂载创建独立的图标按钮状态。
   IconButtonState createIconButtonState() => .new();
+
+  /// 创建开关状态，平台共用表单、拖动和异步确认逻辑。
+  SwitchState createSwitchState() => DefaultSwitchState();
+
+  /// 创建复选框状态，分组绑定与独立切换共用同一个交互节点。
+  CheckboxState<T> createCheckboxState<T>() => DefaultCheckboxState<T>();
+
+  /// 创建单选框状态，分组绑定与独立切换共用同一个交互节点。
+  RadioState<T> createRadioState<T>() => DefaultRadioState<T>();
+
+  /// 单值和区间滑块共用同一套手势、键盘和表单绑定。
+  SliderState<D> createSliderState<D>() => DefaultSliderState<D>();
 
   /// 应用默认的选区样式。
   SelectionStyle get selectionStyle => const .new();

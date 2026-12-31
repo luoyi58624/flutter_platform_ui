@@ -79,7 +79,7 @@ class _Navigation extends State<NavigationSample> {
                       title: '通知设置',
                       expanded: _expanded,
                       onChanged: (v) => setState(() => _expanded = v),
-                      child: WinSwitch(label: '静音', value: _mute, onChanged: (v) => setState(() => _mute = v)),
+                      child: Switch(label: '静音', value: _mute, onChanged: (v) => setState(() => _mute = v)),
                     ),
                   ] else ...[
                     const WinPersonPicture(name: '张晓明', size: 72),

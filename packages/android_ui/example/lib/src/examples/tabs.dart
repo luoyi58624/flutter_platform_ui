@@ -72,7 +72,7 @@ class _TabsExampleState extends State<TabsExample> {
                     spacing: 8,
                     children: [
                       const Text('激活项居中'),
-                      AndroidSwitch(value: _center, onChanged: (v) => setState(() => _center = v)),
+                      Switch(value: _center, onChanged: (v) => setState(() => _center = v)),
                     ],
                   ),
                   Row(
@@ -80,7 +80,7 @@ class _TabsExampleState extends State<TabsExample> {
                     spacing: 8,
                     children: [
                       const Text('滚动箭头'),
-                      AndroidSwitch(value: _arrows, onChanged: (v) => setState(() => _arrows = v)),
+                      Switch(value: _arrows, onChanged: (v) => setState(() => _arrows = v)),
                     ],
                   ),
                 ],

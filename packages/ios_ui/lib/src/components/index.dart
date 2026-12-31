@@ -10,7 +10,6 @@ export 'feedback/activity_indicator/index.dart' show IosActivityIndicator;
 export 'feedback/notice/index.dart' show IosBanner, IosToast;
 export 'feedback/progress/index.dart' show IosProgressView;
 export 'form/calendar/index.dart' show IosCalendar;
-export 'form/choice/index.dart' show IosCheckbox, IosCheckboxGroup, IosChoice, IosRadio, IosRadioGroup;
 export 'form/color_picker/index.dart' show IosColorPicker, IosColorPickerMode, IosColorPickerLabels;
 export 'form/form/index.dart' show IosForm, IosFormRow, IosFormSection, IosFormState, IosTextFormFieldRow;
 export 'form/picker/index.dart'
@@ -25,9 +24,7 @@ export 'form/picker/index.dart'
         IosTimerPicker,
         IosTimerPickerMode;
 export 'form/picker_field/index.dart' show IosColorWell, IosDatePickerField, IosPickerField, IosTimePickerField;
-export 'form/slider/index.dart' show IosRangeSlider, IosSlider;
 export 'form/stepper/index.dart' show IosStepper;
-export 'form/switch/index.dart' show IosSwitch;
 export 'form/text_field/index.dart' show IosSearchTextField, IosTextField;
 export 'form/text_selection/index.dart'
     show IosSelectionStyle, IosSelectionActionsBuilder, IosTextSelectionToolbar, IosMagnifier;

@@ -33,31 +33,37 @@ class _Ticket extends HookWidget {
         IosFormSection.insetGrouped(
           header: 'Fare',
           children: [
-            IosRadioGroup<String>(
+            RadioGroup<String>(
               modelValue: fare,
-              items: const [
-                .new(value: 'basic', label: 'Basic'),
-                .new(value: 'flex', label: 'Flex', subtitle: 'Free changes'),
-              ],
+              child: const Column(
+                crossAxisAlignment: .stretch,
+                children: [
+                  Radio(value: 'basic', label: 'Basic'),
+                  Radio(value: 'flex', label: 'Flex\nFree changes'),
+                ],
+              ),
             ),
           ],
         ),
         IosFormSection.insetGrouped(
           header: 'Extras',
           children: [
-            IosCheckbox(
+            Checkbox.toggle(
               label: 'Select all',
               value: extras.value.length == 2,
               indeterminate: extras.value.length == 1,
               onChanged: (checked) =>
                   extras.value = checked ? ['bag', 'meal'] : [],
             ),
-            IosCheckboxGroup<String>(
+            CheckboxGroup<String>(
               modelValue: extras,
-              items: const [
-                .new(value: 'bag', label: 'Bag'),
-                .new(value: 'meal', label: 'Meal'),
-              ],
+              child: const Column(
+                crossAxisAlignment: .stretch,
+                children: [
+                  Checkbox(value: 'bag', label: 'Bag'),
+                  Checkbox(value: 'meal', label: 'Meal'),
+                ],
+              ),
             ),
           ],
         ),

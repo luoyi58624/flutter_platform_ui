@@ -184,7 +184,7 @@ void main() {
     await d.press(LogicalKeyboardKey.keyR);
     expect(dst.parent, fs.objects);
     await d.press(LogicalKeyboardKey.keyL);
-    expect(t.widget<WinCheckbox>(d.key('conflict-dst-${src.id}')).disabled, isTrue);
+    expect(t.widget<Checkbox>(d.key('conflict-dst-${src.id}')).disabled, isTrue);
     await d.save('explorer-compare-narrow');
     await d.press(LogicalKeyboardKey.escape);
     expect(find.byType(WinDialog), findsNothing);
@@ -360,7 +360,7 @@ void main() {
   testWidgets('八种视图、深浅色、项目复选框与功能区各页在窗口缩放下均不溢出', (t) async {
     await setup(t);
     await d.click(d.key('ribbon-tab-view'));
-    await d.click(find.byType(WinCheckbox).first);
+    await d.click(find.byType(Checkbox).first);
     await d.click(d.key('ribbon-pin'));
     await d.click(d.key('ribbon-tab-home'));
     await d.save('explorer-home');

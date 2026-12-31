@@ -15,7 +15,7 @@ void main() {
     );
   }
 
-  const options = <IosChoice<String>>[
+  const options = <Option>[
     .new(value: 'a', label: 'A'),
     .new(value: 'b', label: 'B', disabled: true),
     .new(value: 'c', label: 'C'),
@@ -28,7 +28,7 @@ void main() {
     addTearDown(focus.dispose);
     addTearDown(model.dispose);
     Widget field({bool mixed = false, bool disabled = false}) =>
-        IosCheckbox(focusNode: focus, label: 'Alerts', modelValue: model, indeterminate: mixed, disabled: disabled);
+        Checkbox.toggle(focusNode: focus, label: 'Alerts', modelValue: model, indeterminate: mixed, disabled: disabled);
     await tester.pumpWidget(app(field(mixed: true)));
     await tester.tap(label('Alerts'));
     await tester.pumpAndSettle();
@@ -49,7 +49,22 @@ void main() {
     final initial = ['a'];
     final values = ValueNotifier(initial);
     addTearDown(values.dispose);
-    await tester.pumpWidget(app(IosCheckboxGroup<String>(items: options, modelValue: values, min: 1, max: 2)));
+    await tester.pumpWidget(
+      app(
+        CheckboxGroup<String>(
+          modelValue: values,
+          min: 1,
+          max: 2,
+          child: Column(
+            crossAxisAlignment: .stretch,
+            children: [
+              for (final item in options)
+                Checkbox(value: item.value, label: item.label, disabled: item.disabled ?? false),
+            ],
+          ),
+        ),
+      ),
+    );
     for (final item in ['A', 'B', 'C', 'D']) {
       await tester.tapAt(tester.getCenter(label(item)));
       await tester.pumpAndSettle();
@@ -64,7 +79,20 @@ void main() {
   testWidgets('单选组支持取消选择和程序同步，不会激活禁用项', (tester) async {
     final selected = ValueNotifier<String?>('a');
     addTearDown(selected.dispose);
-    await tester.pumpWidget(app(IosRadioGroup<String>(items: options, modelValue: selected, allowEmpty: true)));
+    await tester.pumpWidget(
+      app(
+        RadioGroup<String>(
+          modelValue: selected,
+          required: false,
+          child: Column(
+            crossAxisAlignment: .stretch,
+            children: [
+              for (final item in options) Radio(value: item.value, label: item.label, disabled: item.disabled ?? false),
+            ],
+          ),
+        ),
+      ),
+    );
     await tester.tapAt(tester.getCenter(label('B')));
     await tester.pump();
     expect(selected.value, 'a');

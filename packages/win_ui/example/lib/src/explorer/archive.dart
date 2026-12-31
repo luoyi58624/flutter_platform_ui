@@ -125,7 +125,7 @@ class _ExtractState extends State<_Extract> {
         const SizedBox(height: 18),
         Div(
           style: .new(alignment: AlignmentDirectional.centerStart, width: '100%'),
-          child: WinCheckbox(
+          child: Checkbox.toggle(
             key: const ValueKey('extract-reveal'),
             label: '完成时显示提取的文件(F)',
             value: reveal,

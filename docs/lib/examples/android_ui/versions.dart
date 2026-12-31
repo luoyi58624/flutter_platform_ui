@@ -78,16 +78,11 @@ class _Session extends HookWidget {
             Row(
               children: [
                 const Expanded(child: Text('Play sound')),
-                AndroidSwitch(modelValue: sound),
+                Switch(modelValue: sound),
               ],
             ),
             Text('Duration: ${minutes.value.round()} min'),
-            AndroidSlider<double>(
-              modelValue: minutes,
-              min: 5,
-              max: 60,
-              step: 5,
-            ),
+            Slider<double>(modelValue: minutes, min: 5, max: 60, step: 5),
             Button(
               type: .primary,
               block: true,

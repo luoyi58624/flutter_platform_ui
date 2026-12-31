@@ -136,7 +136,7 @@ class _AppointmentState extends State<_Appointment> {
                 },
               ),
             ),
-            WinCheckbox(
+            Checkbox.toggle(
               key: const ValueKey('event-day'),
               value: allDay,
               label: '全天',
@@ -175,7 +175,7 @@ class _AppointmentState extends State<_Appointment> {
             ],
           ),
           const SizedBox(height: 14),
-          WinCheckbox(
+          Checkbox.toggle(
             key: const ValueKey('event-alert'),
             style: const Style(alignment: AlignmentDirectional.centerStart),
             value: remind,
@@ -189,7 +189,8 @@ class _AppointmentState extends State<_Appointment> {
           runSpacing: 10,
           children: [
             for (final value in [false, true])
-              WinRadio(
+              Radio.toggle(
+                toggleable: false,
                 key: ValueKey('event-kind-$value'),
                 value: work == value,
                 label: value ? '工作' : '个人',

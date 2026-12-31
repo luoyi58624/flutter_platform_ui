@@ -23,7 +23,7 @@ void main() {
     await d.press(LogicalKeyboardKey.keyH);
     expect(d.key('task-field-status'), findsNothing);
     await choose();
-    expect(t.widget<WinCheckbox>(d.key('column-name')).disabled, isTrue);
+    expect(t.widget<Checkbox>(d.key('column-name')).disabled, isTrue);
     await d.click(d.key('column-pid'));
     await d.press(LogicalKeyboardKey.escape);
     expect(d.key('task-field-pid'), findsOne);

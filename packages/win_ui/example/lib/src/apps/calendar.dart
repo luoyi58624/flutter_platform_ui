@@ -224,7 +224,7 @@ class _Schedule extends State<CalendarApp> {
               for (final kind in [false, true])
                 Padding(
                   padding: const .only(top: 12),
-                  child: WinCheckbox(
+                  child: Checkbox.toggle(
                     key: ValueKey('agenda-filter-$kind'),
                     style: const .new(alignment: AlignmentDirectional.centerStart),
                     value: calendars.contains(kind),

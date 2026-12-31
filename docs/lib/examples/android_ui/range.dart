@@ -30,7 +30,7 @@ class const AndroidRangeExample({super.key}) extends HookWidget {
             'Clip: ${slice.value.first.round()}s - ${slice.value.last.round()}s',
           ),
           // #region usage
-          AndroidSlider<List<double>>.range(
+          Slider<List<double>>.range(
             value: slice.value,
             step: 5,
             marks: true,

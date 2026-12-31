@@ -37,7 +37,7 @@ class _Fields extends State<FieldSample> {
           ),
         ),
         DemoCommands([
-          WinCheckbox(label: '允许按住查看', value: _reveal, onChanged: (v) => setState(() => _reveal = v)),
+          Checkbox.toggle(label: '允许按住查看', value: _reveal, onChanged: (v) => setState(() => _reveal = v)),
           ValueListenableBuilder(valueListenable: _length, builder: (_, n, _) => Text('已输入 $n 个字符')),
         ]),
       ]),
@@ -64,7 +64,7 @@ class _Fields extends State<FieldSample> {
         Text(WinIpAddressBox.isComplete(_address) ? '地址：$_address' : '每段请输入 0 到 255 之间的数字。'),
       ]),
       DemoCommands([
-        WinCheckbox(label: '禁用输入', value: _disabled, onChanged: (v) => setState(() => _disabled = v)),
+        Checkbox.toggle(label: '禁用输入', value: _disabled, onChanged: (v) => setState(() => _disabled = v)),
         WinHyperlink('清空地址', onPressed: _disabled ? null : () => setState(() => _address = '')),
       ]),
     ],
@@ -91,16 +91,17 @@ class _Ratings extends State<RatingSample> {
       children: [
         DemoGroup('拍摄年份', [
           Text('${_years.first.toInt()} – ${_years.last.toInt()} 年'),
-          WinRangeSlider(
+          Slider<List<double>>.range(
+            disableSwap: true,
             key: const ValueKey('year-range'),
             min: 2016,
             max: 2026,
             step: 1,
-            values: _years,
+            value: _years,
             commitOnEnd: _defer,
             onChanged: (v) => setState(() => _years = v),
           ),
-          WinCheckbox(label: '松开后筛选', value: _defer, onChanged: (v) => setState(() => _defer = v)),
+          Checkbox.toggle(label: '松开后筛选', value: _defer, onChanged: (v) => setState(() => _defer = v)),
         ]),
         DemoGroup('照片评分', [
           if (albums.isEmpty) const Text('这一时间范围没有照片。'),

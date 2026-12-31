@@ -78,11 +78,11 @@ void main() {
     expect(model.value.toARGB32(), 0xffc01e74);
     await tap(tester, label('滑块'));
     expect(tester.state<InputState>(field).text, 'C01E74');
-    expect(find.byType(IosSlider), findsNWidgets(4));
+    expect(find.byType(Slider<double>), findsNWidgets(4));
     model.value = const .new(0xff1199bb);
     await tester.pumpAndSettle();
     expect(tester.state<InputState>(field).text, '1199BB');
-    final red = tester.getRect(find.byType(IosSlider).first);
+    final red = tester.getRect(find.byType(Slider<double>).first);
     await tester.tapAt(red.centerRight.translate(-2, 0));
     await tester.pumpAndSettle();
     expect(IosColorPicker.hex(model.value), 'FF99BB');
@@ -113,7 +113,7 @@ void main() {
     tester.widget<Div>(grid).semantics!.properties.onDecrease!();
     await tester.pumpAndSettle();
     expect(model.value, swatch);
-    final opacity = tester.getRect(find.byType(IosSlider));
+    final opacity = tester.getRect(find.byType(Slider<double>));
     await tester.tapAt(opacity.centerLeft.translate(2, 0));
     await tester.pumpAndSettle();
     expect(model.value.a, 0);
@@ -146,7 +146,7 @@ void main() {
       expect(tester.getSize(well).width, greaterThanOrEqualTo(44));
       for (final accept in [false, true]) {
         await tap(tester, well);
-        expect(find.byType(IosSlider), findsNothing);
+        expect(find.byType(Slider<double>), findsNothing);
         final area = tester.getRect(plane('网格'));
         await tester.tapAt(area.topLeft.translate(area.width * .05, area.height * .06));
         await tester.pumpAndSettle();

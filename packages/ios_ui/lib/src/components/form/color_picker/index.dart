@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui show Gradient;
 
-import 'package:core_widgets/base_widgets.dart' show ButtonGroup, TokenExt;
+import 'package:core_widgets/base_widgets.dart' show ButtonGroup, Slider, TokenExt;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/widgets.dart' show ModelValue, ModelValueMixin;
@@ -10,7 +10,6 @@ import 'package:flutter/services.dart'
     show FilteringTextInputFormatter, LengthLimitingTextInputFormatter, LogicalKeyboardKey;
 
 import '../../skin/index.dart';
-import '../slider/index.dart';
 import '../text_field/index.dart';
 
 part 'color_plane.dart';
@@ -172,14 +171,27 @@ class _ColorPickerState extends State<IosColorPicker> with ModelValueMixin<IosCo
         ),
       ),
       Expanded(
-        child: IosSlider(
+        child: Slider<double>(
           value: amount,
           max: max,
           step: 1,
           disabled: widget.disabled,
-          trackHeight: 14,
-          track: CustomPaint(painter: _ChannelRamp(ramp, Directionality.of(context) == .rtl)),
-          valueLabelFormat: (v) => '$label ${v.round()}',
+          themeData: const .new(trackHeight: 14),
+          // 只替换渐变色带，沿用当前平台的端点和拖动反馈。
+          builder: (context, state) {
+            final base = state.buildDefaultStyle();
+            return .new(
+              style: base.style,
+              minHeight: base.minHeight,
+              thumbSize: base.thumbSize,
+              trackHeight: base.trackHeight,
+              settleDuration: base.settleDuration,
+              settleCurve: base.settleCurve,
+              thumbBuilder: base.thumbBuilder,
+              rail: CustomPaint(painter: _ChannelRamp(ramp, Directionality.of(context) == .rtl)),
+            );
+          },
+          valueLabelFormat: (v, _) => '$label ${v.round()}',
           onChanged: change,
         ),
       ),

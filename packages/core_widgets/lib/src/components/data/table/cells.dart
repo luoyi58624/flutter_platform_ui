@@ -27,7 +27,7 @@ extension on _TableViewState {
     required VoidCallback onPressed,
   }) {
     final icons = widget.icons;
-    final checkbox = Checkbox(
+    final checkbox = Checkbox.toggle(
       grouped: true,
       value: checked,
       indeterminate: indeterminate,

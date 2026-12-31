@@ -314,10 +314,7 @@ void main() {
     await tester.pumpWidget(page(const AndroidInput.textarea(rows: 3, value: '第一行\n第二行\n第三行')));
     expect(tester.getSize(editor()).height, 176);
     const label = '发送本次日程调整的通知';
-    for (final option in [
-      const AndroidCheckbox<bool>.toggle(label: label),
-      const AndroidRadio<bool>.toggle(label: label),
-    ]) {
+    for (final option in [const Checkbox<bool>.toggle(label: label), const Radio<bool>.toggle(label: label)]) {
       await tester.pumpWidget(page(option));
       final text = find.byWidgetPredicate((w) => w is Div && w.child == label);
       expect(tester.takeException(), isNull);

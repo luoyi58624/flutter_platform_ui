@@ -125,8 +125,8 @@ class _PopupMenuExampleState extends State<PopupMenuExample> {
             },
           ),
         ),
-        AndroidSwitch.tile(
-          title: _placement == .center ? '居中时始终覆盖' : '覆盖目标',
+        Switch(
+          label: _placement == .center ? '居中时始终覆盖' : '覆盖目标',
           value: _placement == .center || _overlapTarget,
           disabled: _placement == .center,
           onChanged: (value) => setState(() => _overlapTarget = value),

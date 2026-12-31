@@ -44,7 +44,7 @@ void main() {
             Tokens.switchControl: ?theme,
           },
         ),
-        child: AndroidSwitch(
+        child: Switch(
           value: value,
           disabled: disabled,
           onChanged: submit,
@@ -326,7 +326,7 @@ void main() {
       // 距圆心 20 的轨道位置仍在波纹内。
       final idle = await sample(t, reverse: true);
       expect(idle(20, 0), track);
-      await t.tap(find.byType(AndroidSwitch));
+      await t.tap(find.byType(Switch));
       await t.pump();
       await t.pump(const Duration(milliseconds: 250));
       final pressed = await sample(t, reverse: true);

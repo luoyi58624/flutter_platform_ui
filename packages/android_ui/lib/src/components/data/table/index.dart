@@ -1,10 +1,9 @@
 import 'package:android_ui/src/core.dart';
-import 'package:core_widgets/base_widgets.dart' show Table, TableController;
+import 'package:core_widgets/base_widgets.dart' show Checkbox, Table, TableController;
 import 'package:material_ui/material_ui.dart' show Icons;
 
 import '../../../commons/ripple/index.dart';
 import '../../basic/icon/index.dart';
-import '../../form/checkbox/index.dart';
 
 part 'm2.dart';
 part 'm3.dart';
@@ -44,16 +43,16 @@ class const AndroidTable({
       controller: controller,
       event: event,
       style: style,
-      checkboxBuilder: (box) => AndroidCheckbox<bool>.toggle(
-        controlled: true,
-        value: box.value,
+      checkboxBuilder: (box) => Checkbox<bool>.toggle(
+        grouped: true,
+        value: box.value as bool?,
         indeterminate: box.indeterminate,
         disabled: box.disabled,
         semanticLabel: box.semanticLabel,
         event: box.event,
         onChanged: box.onChanged,
         style: checkboxStyle,
-        markerBuilder: customMarker ? box.builder : null,
+        builder: customMarker ? box.builder : null,
       ),
       expandButtonBuilder: (button) =>
           button.withRipple(center: true, radius: context.useM3 ? 20 : 32, hoverRadius: context.useM3 ? 20 : 24),

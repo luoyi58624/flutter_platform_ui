@@ -5,6 +5,9 @@ import 'package:core_widgets/style.dart';
 import '../components/basic/button/index.dart' show IosButtonState;
 import '../components/basic/button_group/index.dart' show IosButtonGroupState;
 import '../components/basic/icon_button/index.dart' show IosIconButtonState;
+import '../components/form/choice/index.dart' show IosCheckboxState, IosRadioState;
+import '../components/form/slider/index.dart' show IosSliderState;
+import '../components/form/switch/index.dart' show IosSwitchState;
 import '../components/form/text_selection/index.dart';
 import 'theme.dart' show IosColors;
 
@@ -35,6 +38,18 @@ class IosComponents extends Components {
 
   @override
   IosIconButtonState createIconButtonState() => .new();
+
+  @override
+  IosSwitchState createSwitchState() => .new();
+
+  @override
+  IosCheckboxState<T> createCheckboxState<T>() => .new();
+
+  @override
+  IosRadioState<T> createRadioState<T>() => .new();
+
+  @override
+  IosSliderState<D> createSliderState<D>() => .new();
 
   /// 默认采用 iOS 18 外观。
   const IosComponents({this.version = .ios18, this.selectionStyle = const IosSelectionStyle()});

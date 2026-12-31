@@ -41,7 +41,8 @@ class _Hours extends HookWidget {
             style: const .new(fontSize: 16, fontWeight: .w600),
             child: '${_time(hours.value.first)} – ${_time(hours.value.last)}',
           ),
-          IosRangeSlider(
+          Slider<List<double>>.range(
+            disableSwap: true,
             min: 6,
             max: 22,
             step: 1,
@@ -55,7 +56,7 @@ class _Hours extends HookWidget {
               const Flexible(
                 child: Div(style: .new(fontSize: 13), child: 'On release'),
               ),
-              IosSwitch(modelValue: delayed, semanticLabel: 'On release'),
+              Switch(modelValue: delayed, semanticLabel: 'On release'),
             ],
           ),
           Button(onTap: (_) => hours.value = [9, 16], child: 'Reset'),

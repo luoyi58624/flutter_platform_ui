@@ -20,7 +20,7 @@ class _Colors extends State<SpectrumSample> {
     crossAxisAlignment: .stretch,
     children: [
       DemoLine('$label  ${value.round()}$unit'),
-      WinSlider(value: value, max: max, step: 1, showValue: false, onChanged: onChanged),
+      Slider<double>(value: value, max: max, step: 1, valueLabelDisplay: .off, onChanged: onChanged),
     ],
   );
 

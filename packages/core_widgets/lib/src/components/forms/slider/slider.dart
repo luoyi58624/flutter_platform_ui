@@ -14,13 +14,12 @@ import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
 import 'package:flutter/semantics.dart' show SemanticsProperties;
 import 'package:flutter/services.dart' show KeyDownEvent, KeyRepeatEvent, LogicalKeyboardKey;
 
-import '../../app/index.dart' show Tokens;
+import '../../app/index.dart' show Components, Tokens;
 import '../form/index.dart' show FormModelValueMixin;
 
 part 'interaction.dart';
 part 'layout.dart';
 part 'scale.dart';
-part 'style.dart';
 
 /// [Tokens.slider]：单值、区间滑块共用的尺寸与吸附动效。
 @immutable
@@ -202,7 +201,8 @@ class Slider<D> extends ModelValue<D> {
   final bool commitOnEnd;
 
   @override
-  SliderState<D> createState() => SliderState<D>();
+  // ignore: no_logic_in_create_state
+  SliderState<D> createState() => Components.instance.createSliderState<D>();
 }
 
 /// 单值和区间共用的数值逻辑。通过 GlobalKey 读写已提交值，也可以分阶段预览、提交或取消。
@@ -547,13 +547,27 @@ class SliderState<D> extends State<Slider<D>>
     }
   }
 
+  /// 单值和区间共用平台轨道。自定义 builder 可调用此方法复用平台的端点和尺寸。
+  @mustCallSuper
+  SliderStyle buildDefaultStyle() {
+    const base = SliderStyle();
+    return .new(
+      style: theme.style,
+      minHeight: theme.height ?? base.minHeight,
+      trackHeight: theme.trackHeight ?? base.trackHeight,
+      thumbSize: theme.thumbSize?.shortestSide ?? base.thumbSize,
+      settleDuration: theme.settleDuration ?? base.settleDuration,
+      settleCurve: theme.settleCurve ?? base.settleCurve,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final shared = StyleContext(context).getVar<SliderThemeData>(Tokens.slider);
     _theme = shared?.merge(widget.themeData) ?? widget.themeData ?? const .new();
-    _skin = (widget.builder ?? theme.builder)?.call(context, this) ?? _defaultStyle();
+    _skin = (widget.builder ?? theme.builder)?.call(context, this) ?? buildDefaultStyle();
     final single = !widget.isRange;
-    final style = widget.style ?? _skin.style ?? const Style();
+    final style = _skin.style?.merge(widget.style) ?? widget.style ?? const Style();
     Widget host = Div(
       disabled: disabled,
       focusNode: single ? _focusNode : null,

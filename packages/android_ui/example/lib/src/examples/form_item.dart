@@ -49,7 +49,7 @@ class _FormItemExampleState extends State<FormItemExample> {
             mainAxisAlignment: .spaceBetween,
             children: [
               Div(child: '紧凑间距'),
-              AndroidSwitch(value: _compact, onChanged: (value) => setState(() => _compact = value)),
+              Switch(value: _compact, onChanged: (value) => setState(() => _compact = value)),
             ],
           ),
           SizedBox(height: 16),

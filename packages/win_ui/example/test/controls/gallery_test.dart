@@ -133,7 +133,7 @@ void main() {
     await d.settle();
     await d.click(d.key('task'));
     await d.save('sample-task-dialog');
-    await d.click(find.byType(WinCheckbox));
+    await d.click(find.byType(Checkbox));
     await d.click(find.byType(WinCommandLink).last);
     expect(t.widget<WinInfoBar>(find.byType(WinInfoBar)).message, '保留两个文件 · 应用到所有冲突');
     await d.click(d.key('message'));
@@ -369,7 +369,7 @@ void main() {
     await d.click(d.key('include-images'));
     await d.press(.keyN, alt: true);
     await d.press(.keyB, alt: true);
-    expect(t.widget<WinCheckbox>(d.key('include-images')).value, isTrue);
+    expect(t.widget<Checkbox>(d.key('include-images')).value, isTrue);
     await d.press(.escape);
     expect(DeskLabels.text('文档、图片'), findsNothing);
     await d.click(d.key('backup'));
@@ -586,10 +586,10 @@ void main() {
     expect(Div.of(t.element(left)).getVar<bool>(#win7), isTrue);
     expect(Div.of(t.element(right)).getVar<bool>(#win7), isFalse);
     await d.click(left);
-    expect(t.widget<WinCheckbox>(right).value, isTrue);
-    expect(t.widget<WinSlider>(d.key('ten-volume')).onChanged, isNull);
+    expect(t.widget<Checkbox>(right).value, isTrue);
+    expect(t.widget<Slider<double>>(d.key('ten-volume')).onChanged, isNull);
     await d.click(d.key('ten-default'));
-    expect(t.widget<WinCheckbox>(left).value, isFalse);
+    expect(t.widget<Checkbox>(left).value, isFalse);
     await d.click(d.key('sample-style'));
     expect(WinFluent.of(t.element(right)), isTrue);
     expect(WinFluent.of(t.element(left)), isFalse);

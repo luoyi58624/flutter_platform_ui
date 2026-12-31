@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
 import 'package:m2_example/src/examples/switch_states.dart';
-import 'package:android_ui/android_ui.dart' show AndroidSwitch;
+import 'package:android_ui/android_ui.dart' show Switch;
 
 import 'support/evidence.dart';
 
@@ -17,7 +17,7 @@ void main() {
   testWidgets('旧版三态开关：按住跟随圆心，250ms 到达另一端，禁用项不响应', (tester) async {
     final key = await Evidence.mount(tester, GalleryApp(initialPage: Exhibit.named('switch')), const .new(1240, 920));
     final row = find.byType(SwitchStatesExample);
-    final items = find.descendant(of: row, matching: find.byType(AndroidSwitch));
+    final items = find.descendant(of: row, matching: find.byType(Switch));
     final knobs = find.descendant(of: row, matching: find.byType(CompositedTransformTarget));
     expect(items, findsNWidgets(3));
     final origin = tester.getCenter(items.first);
@@ -57,7 +57,7 @@ void main() {
         GalleryApp(initialPage: overview ? null : Exhibit.all.firstWhere((e) => e.id == 'switch')),
         const Size(1280, 880),
       );
-      final control = find.byType(AndroidSwitch).first;
+      final control = find.byType(Switch).first;
       final thumb = find.descendant(of: control, matching: find.byType(CompositedTransformTarget)).first;
       // 用滑块的实测起止位置确定中点，不依赖内部使用哪一种动画组件。
       final start = tester.getCenter(thumb);
@@ -132,7 +132,7 @@ void main() {
 
   testWidgets('关闭通知保留子项，再次开启时恢复；异步保存不阻塞其他设置', (tester) async {
     final key = await Evidence.mount(tester, GalleryApp(initialPage: Exhibit.named('switch')), const Size(1240, 920));
-    final choices = find.byType(AndroidSwitch);
+    final choices = find.byType(Switch);
     Finder thumb(int index) =>
         find.descendant(of: choices.at(index), matching: find.byType(CompositedTransformTarget)).first;
     final first = tester.getCenter(thumb(2));
@@ -153,10 +153,10 @@ void main() {
     );
     await gesture.cancel();
     await tester.pumpAndSettle();
-    expect(tester.widget<AndroidSwitch>(choices.at(1)).disabled, isFalse);
+    expect(tester.widget<Switch>(choices.at(1)).disabled, isFalse);
     await tester.tap(choices.first);
     await tester.pumpAndSettle();
-    expect(tester.widget<AndroidSwitch>(choices.at(2)).disabled, isTrue);
+    expect(tester.widget<Switch>(choices.at(2)).disabled, isTrue);
     await tester.tap(choices.at(2), warnIfMissed: false);
     await tester.pumpAndSettle();
     await Evidence.save(
@@ -172,7 +172,7 @@ void main() {
     expect(tester.getCenter(thumb(3)), second);
     await tester.tap(choices.first);
     await tester.pump();
-    expect(tester.widget<AndroidSwitch>(choices.at(2)).disabled, isFalse);
+    expect(tester.widget<Switch>(choices.at(2)).disabled, isFalse);
     expect(tester.getCenter(thumb(2)).dx, first.dx + 24);
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();

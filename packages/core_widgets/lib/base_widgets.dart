@@ -30,7 +30,7 @@ export 'src/components/forms/radio/index.dart';
 export 'src/components/forms/select/select.dart'
     show Select, SelectState, SelectOption, SelectOptionState, SelectTriggerBuilder;
 export 'src/components/forms/slider/index.dart';
-export 'src/components/forms/switch/switch.dart' show Switch, SwitchThemeData, SwitchBuilder;
+export 'src/components/forms/switch/switch.dart' show Switch, SwitchState, SwitchThemeData, SwitchBuilder;
 export 'src/components/data/table/index.dart';
 export 'src/components/navigation/tabs/tabs.dart'
     show Tabs, TabsState, TabItem, TabItemState, TabStyleBuilder, TabBuilder, TabIndicator;

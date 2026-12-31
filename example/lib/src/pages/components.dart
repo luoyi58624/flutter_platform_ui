@@ -1,6 +1,21 @@
 import 'package:android_ui/android_ui.dart' show AndroidComponents, Icons;
 import 'package:core_widgets/base_widgets.dart'
-    show Button, ButtonGroup, Components, ComponentVariant, Dropdown, IconButton;
+    show
+        Button,
+        ButtonGroup,
+        Checkbox,
+        CheckboxGroup,
+        Components,
+        ComponentVariant,
+        Dropdown,
+        Form,
+        FormItem,
+        IconButton,
+        Radio,
+        RadioGroup,
+        RequiredFormRule,
+        Slider,
+        Switch;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart' show PlatformMenuStyle;
@@ -36,6 +51,16 @@ class _ComponentsPageState extends State<ComponentsPage> {
   double _fontSize = 20;
   Alignment _alignment = .center;
   Set<String> _formats = {'粗体'};
+
+  final _settings = <String, dynamic>{
+    'network': null,
+    'files': <String>[],
+    'automatic': true,
+    'notify': false,
+    'volume': 40.0,
+    'hours': <double>[9, 18],
+  };
+  String _saved = '';
 
   @override
   void dispose() {
@@ -208,25 +233,129 @@ class _ComponentsPageState extends State<ComponentsPage> {
     ),
   ]);
 
+  /// 字段只声明 prop，不再各自维护一份 value 或 onChanged。
+  Widget _formControls() => _section('表单控件', '同步偏好', [
+    Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        const FormItem(
+          label: 'RadioGroup · 网络环境',
+          prop: 'network',
+          child: RadioGroup<String>(
+            child: Wrap(
+              spacing: 16,
+              children: [
+                Radio(label: '仅 Wi-Fi'),
+                Radio(label: '所有网络'),
+              ],
+            ),
+          ),
+        ),
+        const FormItem(
+          label: 'CheckboxGroup · 同步内容（最多两项）',
+          prop: 'files',
+          child: CheckboxGroup<String>(
+            max: 2,
+            child: Wrap(
+              spacing: 16,
+              children: [
+                Checkbox(label: '文档'),
+                Checkbox(label: '照片'),
+                Checkbox(label: '视频'),
+              ],
+            ),
+          ),
+        ),
+        const FormItem(
+          prop: 'automatic',
+          child: Switch(label: '自动同步'),
+        ),
+        const FormItem(
+          prop: 'notify',
+          child: Checkbox.toggle(label: '同步完成后通知我'),
+        ),
+        Builder(
+          builder: (context) {
+            final volume = Form.maybeOf(context, listen: true, prop: 'volume')!.formData['volume'] as double;
+            return FormItem(
+              prop: 'volume',
+              label: 'Slider · 提示音量 ${volume.round()}%',
+              child: const Slider<double>(step: 5),
+            );
+          },
+        ),
+        Builder(
+          builder: (context) {
+            final hours = Form.maybeOf(context, listen: true, prop: 'hours')!.formData['hours'] as List<double>;
+            return FormItem(
+              prop: 'hours',
+              label: 'Slider.range · 同步时段 ${hours.first.round()}:00 – ${hours.last.round()}:00',
+              child: const Slider<List<double>>.range(max: 24, step: 1, disableSwap: true),
+            );
+          },
+        ),
+        Builder(
+          builder: (context) {
+            final form = Form.of(context);
+            return Wrap(
+              spacing: 10,
+              runSpacing: 8,
+              children: [
+                Button(
+                  type: .primary,
+                  child: '提交',
+                  onTap: (_) {
+                    final valid = form.submit();
+                    final files = (_settings['files'] as List<String>).join('、');
+                    setState(() {
+                      _saved = valid ? '已提交：${_settings['network']} · $files' : '';
+                    });
+                  },
+                ),
+                Button(
+                  child: '重置',
+                  onTap: (_) {
+                    form.reset();
+                    setState(() => _saved = '');
+                  },
+                ),
+              ],
+            );
+          },
+        ),
+        if (_saved.isNotEmpty) Padding(padding: const .only(top: 12), child: Text(_saved)),
+      ],
+    ),
+  ]);
+
   @override
   Widget build(BuildContext context) {
     final components = _platforms[_platform]!;
     // createState 只在挂载时分派。局部重挂组件，保留本页数据、路由和应用状态。
-    return Div(
-      key: ObjectKey(components),
-      style: components.style,
-      child: ExamplePage(
-        title: '组件示例',
-        trailing: _platformMenu(),
-        child: Div(
-          style: const .new(bgColor: .new(0xfff5f7fb), alignment: .topCenter),
-          child: SizedBox(
-            width: 720,
-            child: Scroll(
-              key: const PageStorageKey('components'),
-              padding: const .all(16),
-              spacing: 16,
-              children: [_buttons(), _iconButtons(), _buttonGroups()],
+    // 表单留在重挂范围外，切换平台不会把编辑中的值当成新的重置基准。
+    return Form(
+      model: _settings,
+      labelPosition: .top,
+      rules: const {
+        'network': [RequiredFormRule(message: '请选择网络环境')],
+        'files': [RequiredFormRule(message: '请至少选择一种内容')],
+      },
+      child: Div(
+        key: ObjectKey(components),
+        style: components.style,
+        child: ExamplePage(
+          title: '组件示例',
+          trailing: _platformMenu(),
+          child: Div(
+            style: const .new(bgColor: .new(0xfff5f7fb), alignment: .topCenter),
+            child: SizedBox(
+              width: 720,
+              child: Scroll(
+                key: const PageStorageKey('components'),
+                padding: const .all(16),
+                spacing: 16,
+                children: [_buttons(), _iconButtons(), _buttonGroups(), _formControls()],
+              ),
             ),
           ),
         ),

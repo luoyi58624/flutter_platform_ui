@@ -1,3 +1,4 @@
+import 'package:core_widgets/base_widgets.dart' show Radio;
 import 'package:core_widgets/cores.dart' show Div, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 
@@ -5,7 +6,6 @@ import '../../components/form/combo_box/index.dart';
 import '../../components/form/input/index.dart';
 import '../../components/data/page_preview/index.dart';
 import '../../components/skin/index.dart';
-import '../../components/form/toggle/index.dart';
 import '../dialog/index.dart';
 import '../dialog_units/index.dart';
 
@@ -121,7 +121,8 @@ class _PageSetupState extends State<_PageSetup> {
       if (v != null) _change(() => _tray = v);
     },
   );
-  Widget _radio(bool horizontal) => WinRadio(
+  Widget _radio(bool horizontal) => Radio.toggle(
+    toggleable: false,
     style: const .new(alignment: AlignmentDirectional.centerStart),
     label: horizontal ? '横向(A)' : '纵向(O)',
     value: _wide == horizontal,

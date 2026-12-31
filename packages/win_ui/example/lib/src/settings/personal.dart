@@ -385,7 +385,7 @@ extension _PersonalSettings on _Page {
             Expanded(child: Text(title)),
             Div(
               semantics: .new(label: title),
-              child: WinSwitch(
+              child: Switch(
                 key: ValueKey('tray-$title'),
                 label: value ? '开' : '关',
                 value: value,

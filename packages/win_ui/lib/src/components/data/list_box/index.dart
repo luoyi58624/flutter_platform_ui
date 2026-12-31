@@ -1,7 +1,7 @@
 import 'dart:collection';
 import 'dart:math' as math;
 
-import 'package:core_widgets/base_widgets.dart' show InputState, SelectOption;
+import 'package:core_widgets/base_widgets.dart' show Checkbox, InputState, SelectOption;
 import 'package:core_widgets/cores.dart'
     show Div, PointerEventDetails, Scroll, ScrollState, VirtualGrid, VirtualList, Text;
 import 'package:core_widgets/flutter_widgets.dart';
@@ -13,7 +13,6 @@ import 'package:flutter/services.dart';
 import '../../form/input/index.dart';
 import '../../layout/scroll_frame/index.dart';
 import '../../skin/index.dart';
-import '../../form/toggle/index.dart';
 
 part 'drag_list_box.dart';
 part 'simple_combo.dart';
@@ -451,7 +450,7 @@ class _ListBoxState<T extends Object> extends State<WinListBox<T>> {
                 : Row(
                     spacing: 6,
                     children: [
-                      if (_checked) WinCheckbox(value: selected, disabled: !enabled),
+                      if (_checked) Checkbox.toggle(value: selected, disabled: !enabled),
                       if (grid == null && item.leading != null) Div(child: item.leading),
                       Expanded(
                         child: grid != null

@@ -48,7 +48,7 @@ class WinProgressExample extends HookWidget {
             Expanded(child: WinProgressBar(value: percent / 100)),
           ],
         ),
-        WinSlider(value: percent, step: 1, onChanged: update),
+        Slider<double>(value: percent, step: 1, onChanged: update),
         Text('Usage ${percent.round()}%'),
       ],
     );

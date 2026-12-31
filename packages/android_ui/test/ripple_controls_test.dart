@@ -23,8 +23,8 @@ void main() {
 
   const label = '点击标签';
   for (final control in [
-    const AndroidCheckbox<bool>.toggle(label: label, style: hostStyle),
-    const AndroidRadio<bool>.toggle(label: label, style: hostStyle),
+    const Checkbox<bool>.toggle(label: label, style: hostStyle),
+    const Radio<bool>.toggle(label: label, style: hostStyle),
   ]) {
     testWidgets('${control.runtimeType} 长按标签只在标记中心绘制圆波纹，松开后淡出', (tester) async {
       await tester.pumpWidget(scene(control));
@@ -44,10 +44,10 @@ void main() {
     });
   }
 
-  testWidgets('AndroidSwitch 波纹越过两端热区，释放后跟随滑块，取消时原位淡出', (tester) async {
+  testWidgets('Switch 波纹越过两端热区，释放后跟随滑块，取消时原位淡出', (tester) async {
     await tester.pumpWidget(
       scene(
-        const AndroidSwitch(
+        const Switch(
           style: hostStyle,
           themeData: .new(thumbStyle: .new(boxShadow: [])),
         ),
@@ -62,7 +62,7 @@ void main() {
     final held = await snapshot(tester);
     checkCircle(before, held, start);
     final outside = start - const Offset(20, 0);
-    expect(outside.dx, lessThan(tester.getTopLeft(find.byType(AndroidSwitch)).dx));
+    expect(outside.dx, lessThan(tester.getTopLeft(find.byType(Switch)).dx));
     expect(before.difference(held, outside), greaterThan(20), reason: '滑块外侧仍在圆内，不能被宿主裁掉');
     expect(before.difference(held, start - const Offset(23, 0)), isZero);
 
@@ -85,7 +85,7 @@ void main() {
     final right = await snapshot(tester);
     checkCircle(settled, right, end);
     final beyond = end + const Offset(20, 0);
-    expect(beyond.dx, greaterThan(tester.getTopRight(find.byType(AndroidSwitch)).dx));
+    expect(beyond.dx, greaterThan(tester.getTopRight(find.byType(Switch)).dx));
     expect(settled.difference(right, beyond), greaterThan(20), reason: '右侧不能被热区裁掉');
     expect(settled.difference(right, end + const Offset(23, 0)), isZero);
     await second.cancel();

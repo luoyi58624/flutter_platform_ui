@@ -7,125 +7,117 @@ import 'package:flutter/semantics.dart' show SemanticsProperties;
 
 import '../../app/index.dart' show Components, Tokens;
 import '../../foundation/toggle/toggle.dart';
+import '../form/index.dart' show FormModelValueMixin;
+import 'checkbox_group.dart' show CheckboxGroup, CheckboxGroupScope;
 
-part 'style.dart';
+part 'state.dart';
 
-/// 构建复选标记。checked 为 null 表示半选，可通过 [Div.of] 读取交互状态。
+/// 构建复选标记。checked 为 null 表示半选。
 typedef CheckboxBuilder = Widget Function(BuildContext context, bool? checked);
 
-/// 独立的布尔复选框，不自动绑定分组或表单。
-class const Checkbox({
-  super.key,
-  super.value,
-  super.modelValue,
-  super.onChanged,
+/// 复选框。默认作为 [CheckboxGroup] 的一个选项，独立布尔值使用 [Checkbox.toggle]。
+class Checkbox<T> extends ModelValue<Object?> {
+  /// [value] 是选项的业务值；省略时用 [label]。选中时通知本项，整组变化由分组报告。
+  const Checkbox({
+    super.key,
+    T? value,
+    this.label,
+    ValueChanged<T>? onChanged,
+    this.disabled = false,
+    this.indeterminate = false,
+    this.indeterminateIcon,
+    this.event,
+    this.semanticLabel,
+    this.size,
+    this.style,
+    this.labelStyle,
+    this.focusNode,
+    this.itemBuilder,
+    this.builder,
+  }) : assert(value != null || (label != null && label is T), '组内选项必须提供 value 或 label'),
+       assert(size == null || (size > 0 && size < double.infinity)),
+       isToggle = false,
+       grouped = true,
+       _onSelected = onChanged,
+       _onChanged = null,
+       super(value: value ?? label);
 
-  /// 受控模式只向 onChanged 发出请求，勾选结果由分组或其他宿主通过 value 回传。
-  /// 不提前改本地值，避免同一帧内拒绝请求或连续改选时留下错误的标记。
-  final bool grouped = false,
+  /// 独立布尔值，不读取祖先分组。未指定值时可由 FormItem 接管。
+  const Checkbox.toggle({
+    super.key,
+    bool? value,
+    ValueNotifier<bool>? modelValue,
+    this._onChanged,
+    this.label,
+    this.disabled = false,
+    this.grouped = false,
+    this.indeterminate = false,
+    this.indeterminateIcon,
+    this.event,
+    this.semanticLabel,
+    this.size,
+    this.style,
+    this.labelStyle,
+    this.focusNode,
+    this.itemBuilder,
+    this.builder,
+  }) : assert(size == null || (size > 0 && size < double.infinity)),
+       isToggle = true,
+       _onSelected = null,
+       super(value: value, modelValue: modelValue);
 
-  /// 禁止交互和聚焦，不改变选中状态。
-  final bool disabled = false,
+  /// 是否使用独立布尔值。
+  final bool isToggle;
 
-  /// 由调用方控制半选外观，不改变布尔值。激活半选项表示确认选中。
-  final bool indeterminate = false,
+  /// 选中结果由外部回传，例如表格的全选按钮。此时只请求切换，不提前写入本地值。
+  final bool grouped;
 
-  /// 标记旁的文字或内容，和方框共用点击、焦点与读屏区域。
-  final Object? label,
+  /// 禁止交互和聚焦。
+  final bool disabled;
 
-  /// 无文字复选框的读屏名称，不影响选中、半选和禁用语义。
-  final String? semanticLabel,
+  /// 半选只控制显示，点击半选项总是请求确认选中。
+  final bool indeterminate;
 
-  /// 附加交互配置。onTap 在切换前执行，可阻止冒泡或用 preventDefault 取消切换。
-  final Event? event,
+  /// 可选的半选图标。
+  final Object? indeterminateIcon;
 
-  /// 交互区域的样式，支持 [Style.onSelected] 等状态变体。
-  final Style? style,
+  /// 额外事件。onTap 可通过 preventDefault 取消切换。
+  final Event? event;
+
+  /// 和标记共用点击、焦点和读屏区域的标签。
+  final Object? label;
+
+  /// 没有可见文字时的读屏名称。
+  final String? semanticLabel;
+
+  /// 标记尺寸，未指定时由平台决定。
+  final double? size;
+
+  /// 交互区域样式。
+  final Style? style;
+
+  /// 标签样式。
+  final Style? labelStyle;
 
   /// 由调用方管理的焦点节点。
-  final FocusNode? focusNode,
+  final FocusNode? focusNode;
 
-  /// 装饰已配置交互和语义的视图，必须保留传入视图的点击与键盘逻辑。
-  final Widget Function(Div item)? itemBuilder,
+  /// 装饰已有交互节点，不要再创建一套点击或键盘操作。
+  final Widget Function(Div item)? itemBuilder;
 
-  /// 替换默认复选标记。只传 [style] 时保留纯样式绘制。
-  final CheckboxBuilder? builder,
-}) extends ModelValue<bool> {
+  /// 替换默认复选标记。
+  final CheckboxBuilder? builder;
+
+  final ValueChanged<T>? _onSelected;
+  final ValueChanged<bool>? _onChanged;
+
   @override
-  State<Checkbox> createState() => _CheckboxState();
-}
-
-class _CheckboxState extends ToggleState<Checkbox> {
-  @override
-  Event get toggleEvent {
-    final base = super.toggleEvent;
-    final extra = widget.event;
-    if (extra == null) return base;
-    final merged = base.merge(extra);
-    if (extra.onTap == null) return merged;
-    return merged.copyWith(
-      onTap: (event) {
-        extra.onTap!(event);
-        base.onTap!(event);
-      },
-    );
+  ValueChanged<Object?>? get onChanged {
+    final callback = _onChanged;
+    return callback == null ? null : (next) => callback(next as bool);
   }
 
   @override
-  void didUpdateWidget(covariant Checkbox oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    // 独立模式内的点击可能已改变本地值，此时两个 widget.value 仍然相同。
-    if (widget.grouped && !oldWidget.grouped) receiveValue(widget.value ?? false);
-  }
-
-  @override
-  void toggle() {
-    if (widget.disabled) return;
-    if (widget.grouped) {
-      notifyChanged(widget.indeterminate || !value);
-      return;
-    }
-    // 底层值已是 true 时仍需通知调用方解除半选。
-    if (widget.indeterminate && value) {
-      notifyChanged(true);
-    } else {
-      setValue(!value);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final checked = widget.indeterminate ? null : value;
-    final builder = widget.builder;
-    final showMark = builder == null && (widget.style == null || widget.label != null);
-    final item = buildToggle(
-      focusNode: widget.focusNode,
-      style: widget.style ?? StyleContext(context).getStyle(Tokens.checkbox),
-      disabled: widget.disabled,
-      semantics: Semantics(
-        container: widget.semanticLabel != null,
-        mergeDescendants: true,
-        properties: SemanticsProperties(
-          label: widget.semanticLabel,
-          enabled: !widget.disabled,
-          checked: checked ?? false,
-          mixed: widget.indeterminate,
-          onTap: widget.disabled ? null : toggle,
-        ),
-      ),
-      builder: builder == null ? null : (context) => builder(context, checked),
-      label: widget.label,
-      indicator: !showMark
-          ? null
-          : Div(
-              style: checked == false ? _unchecked : _checked,
-              child: switch (checked) {
-                false => null,
-                true => Components.instance.icons.check,
-                null => Components.instance.icons.remove,
-              },
-            ),
-    );
-    return widget.itemBuilder?.call(item) ?? item;
-  }
+  // ignore: no_logic_in_create_state
+  CheckboxState<T> createState() => Components.instance.createCheckboxState<T>();
 }

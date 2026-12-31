@@ -22,14 +22,17 @@ class CheckboxPage extends StatelessWidget {
             spacing: 12,
             children: [
               const Text('独立使用', style: .new(fontWeight: .w600)),
-              _choice('自动保存'),
+              const Checkbox.toggle(label: '自动保存'),
               const Divider(),
               const Text('分组多选 · 同步内容', style: .new(fontWeight: .w600)),
               CheckboxGroup<String>(
                 value: const ['文档'],
                 child: Wrap(
                   spacing: 20,
-                  children: [_choice('全选', all: true), for (final item in _items) _choice(item)],
+                  children: [
+                    Builder(builder: _selectAll),
+                    for (final item in _items) Checkbox(label: item),
+                  ],
                 ),
               ),
             ],
@@ -39,22 +42,16 @@ class CheckboxPage extends StatelessWidget {
     ),
   );
 
-  /// 只有全选项依赖整个分组。普通项只订阅自己的选中状态，组外则独立切换。
-  Widget _choice(String label, {bool all = false}) => Builder(
-    builder: (context) {
-      final group = CheckboxGroup.maybeOf(context, option: all ? null : label);
-      final count = group?.modelValue.length ?? 0;
-      return Checkbox(
-        grouped: group != null,
-        value: all ? count == _items.length : group?.hasElement(label),
-        indeterminate: all && count > 0 && count < _items.length,
-        onChanged: group == null
-            ? null
-            : all
-            ? (checked) => group.modelValue = checked ? _items : <String>[]
-            : (_) => group.toggleElement(label),
-        label: label,
-      );
-    },
-  );
+  /// 全选项依赖整组；普通项只订阅各自的选中和可用状态。
+  Widget _selectAll(BuildContext context) {
+    final group = CheckboxGroup.of(context);
+    final count = group.modelValue.length;
+    return Checkbox.toggle(
+      label: '全选',
+      grouped: true,
+      value: count == _items.length,
+      indeterminate: count > 0 && count < _items.length,
+      onChanged: (checked) => group.modelValue = checked ? _items : <String>[],
+    );
+  }
 }

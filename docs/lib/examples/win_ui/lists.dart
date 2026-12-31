@@ -38,7 +38,7 @@ class const WinListsExample({super.key}) extends HookWidget {
       mainAxisSize: .min,
       spacing: 12,
       children: [
-        WinSwitch(
+        Switch(
           label: 'Grid',
           value: grid.value,
           onChanged: (v) => grid.value = v,

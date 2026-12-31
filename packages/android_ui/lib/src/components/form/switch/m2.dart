@@ -1,18 +1,12 @@
 part of 'index.dart';
 
-extension on AndroidSwitch {
+extension on AndroidSwitchState {
   /// 普通模式还原原版明暗配色，只有系统要求高对比度时才给滑块加分界线。
-  Widget _indicator(
-    BuildContext context,
-    bool loading,
-    LayerLink link,
-    ValueNotifier<double?> drag,
-    SwitchThemeData? custom,
-    Style? local,
-  ) {
+  Widget _m2Indicator(BuildContext context, SwitchThemeData? custom, ValueNotifier<double?> drag) {
+    final disabled = widget.disabled;
     final theme = Div.of(context);
     final selected = theme.isSelected;
-    final bg = local?.resolveEnvironment(context, selected: selected, disabled: disabled).bgColor;
+    final bg = style.resolveEnvironment(context, selected: selected, disabled: disabled).bgColor;
     final surface = bg == null ? theme.currentBgColor : Color.alphaBlend(bg, theme.currentBgColor);
     final luminance = surface.computeLuminance();
     final light = AndroidContrast.prefersBlack(luminance);
@@ -44,10 +38,10 @@ extension on AndroidSwitch {
     final thumbFill = _fill(
       context,
       Style(
-        width: AndroidSwitch._thumbSize,
-        height: AndroidSwitch._thumbSize,
+        width: AndroidSwitchState._thumbSize,
+        height: AndroidSwitchState._thumbSize,
         alignment: .center,
-        borderRadius: .circular(AndroidSwitch._thumbSize / 2),
+        borderRadius: .circular(AndroidSwitchState._thumbSize / 2),
         onDisabled: .new(bgColor: light ? const .new(0xffbdbdbd) : const .new(0xff616161)),
         outline: !highContrast || disabled
             ? null
@@ -82,8 +76,8 @@ extension on AndroidSwitch {
     final elevated = !highContrast && thumbFill.style.boxShadow == null;
     final direction = Directionality.of(context);
     return SizedBox(
-      width: AndroidSwitch._indicatorWidth,
-      height: AndroidSwitch._thumbSize,
+      width: AndroidSwitchState._indicatorWidth,
+      height: AndroidSwitchState._thumbSize,
       // 位置和颜色共用一个进度。拖动当帧直达，松手或取消从最后的预览值续播。
       child: ValueListenableBuilder<double?>(
         valueListenable: drag,
@@ -100,7 +94,7 @@ extension on AndroidSwitch {
               clipBehavior: .none,
               children: [
                 SizedBox(
-                  width: AndroidSwitch._trackWidth,
+                  width: AndroidSwitchState._trackWidth,
                   height: 14,
                   child: trackFill.paint(progress, direction, rail),
                 ),
@@ -110,9 +104,9 @@ extension on AndroidSwitch {
                     clipBehavior: .none,
                   ),
                   child: ConstraintsTransformBox(
-                    constraintsTransform: AndroidSwitch._thumbBounds,
+                    constraintsTransform: AndroidSwitchState._thumbBounds,
                     child: CompositedTransformTarget(
-                      link: link,
+                      link: _link,
                       child: thumbFill.paint(progress, direction, face, elevated: elevated, halo: feedback),
                     ),
                   ),

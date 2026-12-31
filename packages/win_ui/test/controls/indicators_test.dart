@@ -11,7 +11,7 @@ void main() {
     final model = ValueNotifier(false);
     addTearDown(model.dispose);
     Widget scene(String title, {bool disabled = false, bool dark = false, bool animations = true}) => WinStage.build(
-      WinSwitch(label: title, modelValue: model, disabled: disabled),
+      Switch(label: title, modelValue: model, disabled: disabled),
       dark: dark,
       animations: animations,
     );
@@ -69,10 +69,10 @@ void main() {
                 mainAxisSize: .min,
                 crossAxisAlignment: .start,
                 children: [
-                  WinCheckbox(value: true, label: '选中'),
-                  WinCheckbox(indeterminate: true, label: '半选'),
-                  WinRadio(value: true, label: '单选'),
-                  WinCheckbox(value: false, disabled: true, label: '禁用'),
+                  Checkbox.toggle(value: true, label: '选中'),
+                  Checkbox.toggle(indeterminate: true, label: '半选'),
+                  Radio.toggle(toggleable: false, value: true, label: '单选'),
+                  Checkbox.toggle(value: false, disabled: true, label: '禁用'),
                 ],
               ),
             ),
@@ -82,10 +82,10 @@ void main() {
       );
       await t.pumpAndSettle();
       final image = await Pixels.read(t, key);
-      final check = find.byType(WinCheckbox);
+      final check = find.byType(Checkbox);
       final origin = t.getTopLeft(find.byKey(key));
       int y(Finder f) => ((t.getCenter(f).dy - origin.dy) * dpr).floor();
-      final selected = y(check.first), mixed = y(check.at(1)), dot = y(find.byType(WinRadio));
+      final selected = y(check.first), mixed = y(check.at(1)), dot = y(find.byType(Radio));
       image.check(0, selected, 0x333333);
       image.check(side - 1, selected, 0x333333);
       image.check(side - 2, selected, 0xffffff);
@@ -121,7 +121,7 @@ void main() {
           alignment: .topLeft,
           child: RepaintBoundary(
             key: key,
-            child: WinCheckbox(
+            child: Checkbox.toggle(
               modelValue: value,
               label: SizedBox(key: label, width: 100, height: 20),
             ),

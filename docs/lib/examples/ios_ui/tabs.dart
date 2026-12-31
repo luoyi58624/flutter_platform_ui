@@ -47,7 +47,7 @@ class _Trips extends HookWidget {
             mainAxisAlignment: .spaceBetween,
             children: [
               const Flexible(child: Div(child: 'Follow')),
-              IosSwitch(modelValue: follow, semanticLabel: 'Follow outside'),
+              Switch(modelValue: follow, semanticLabel: 'Follow outside'),
             ],
           ),
         ],

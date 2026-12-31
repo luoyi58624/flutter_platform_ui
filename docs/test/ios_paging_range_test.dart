@@ -29,14 +29,14 @@ void main() {
 
   testWidgets('时间段示例：切换为即时更新后松手前就能看到新读数，重置恢复原值', (tester) async {
     await tester.preview(iosRangeSlider(), height: 308);
-    final control = find.byType(IosRangeSlider);
+    final control = find.byType(Slider<List<double>>);
     final saved = tester.label('09:00 – 16:00');
     for (final delayed in [true, false]) {
       if (!delayed) {
-        await tester.tapAt(tester.getCenter(find.byType(IosSwitch)));
+        await tester.tapAt(tester.getCenter(find.byType(Switch)));
         await tester.pumpAndSettle();
       }
-      final range = tester.widget<IosRangeSlider>(control);
+      final range = tester.widget<Slider<List<double>>>(control);
       expect(range.commitOnEnd, delayed);
       expect(saved, findsOneWidget);
       final thumb = find.byKey(const ValueKey('slider-thumb-0'));

@@ -26,7 +26,7 @@ class const WinSpectrumExample({super.key}) extends HookWidget {
         mainAxisSize: .min,
         spacing: 14,
         children: [
-          WinSwitch(
+          Switch(
             label: 'Ring',
             value: ring.value,
             onChanged: (v) => ring.value = v,

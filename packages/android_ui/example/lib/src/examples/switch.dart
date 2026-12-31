@@ -23,10 +23,9 @@ class _SwitchExampleState extends State<SwitchExample> {
     title: '通知偏好',
     child: AndroidListGroup(
       children: [
-        AndroidSwitch.tile(
+        Switch(
           key: const Key('notifications'),
-          title: '接收通知',
-          subtitle: '关闭后保留偏好',
+          labelBuilder: (indicator) => AndroidListTile(title: '接收通知', subtitle: '关闭后保留偏好', trailing: indicator),
           modelValue: _notifications,
         ),
         const AndroidDivider(),
@@ -35,7 +34,7 @@ class _SwitchExampleState extends State<SwitchExample> {
           builder: (_, enabled, _) => Column(
             children: [
               for (final (label, initial) in const [('日程提醒', true), ('邮件摘要', false)])
-                AndroidSwitch.tile(title: label, value: initial, disabled: !enabled),
+                Switch(label: label, value: initial, disabled: !enabled),
             ],
           ),
         ),
@@ -64,6 +63,9 @@ class _SyncSettingState extends State<_SyncSetting> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      AndroidSwitch.tile(key: const Key('sync'), title: '跨设备同步', subtitle: _status, onChanged: _save);
+  Widget build(BuildContext context) => Switch(
+    key: const Key('sync'),
+    labelBuilder: (indicator) => AndroidListTile(title: '跨设备同步', subtitle: _status, trailing: indicator),
+    onChanged: _save,
+  );
 }

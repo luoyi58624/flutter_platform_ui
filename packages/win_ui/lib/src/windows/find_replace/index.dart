@@ -1,4 +1,4 @@
-import 'package:core_widgets/base_widgets.dart' show Button, InputState;
+import 'package:core_widgets/base_widgets.dart' show Checkbox, Radio, Button, InputState;
 import 'package:core_widgets/cores.dart' show Div, Stack, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/services.dart' show KeyDownEvent;
@@ -7,7 +7,6 @@ import '../../components/form/input/index.dart';
 import '../../components/skin/index.dart';
 import '../../components/form/text_editor/index.dart';
 import '../../components/form/text_search/index.dart';
-import '../../components/form/toggle/index.dart';
 import '../dialog/index.dart';
 import '../dialog_units/index.dart';
 
@@ -168,25 +167,26 @@ class _FindState extends State<_FindPanel> {
     final scaler = MediaQuery.textScalerOf(context).scale(12);
     final width = replacing ? 230 : 244;
     final blocked = search.term.isEmpty;
-    final whole = WinCheckbox(
+    final whole = Checkbox.toggle(
       label: '全字匹配(W)',
       value: search.wholeWord,
       onChanged: (v) => _edit(() => search.wholeWord = v),
       style: const .new(alignment: AlignmentDirectional.centerStart),
     );
-    final exact = WinCheckbox(
+    final exact = Checkbox.toggle(
       label: '区分大小写(C)',
       value: search.matchCase,
       onChanged: (v) => _edit(() => search.matchCase = v),
       style: const .new(alignment: AlignmentDirectional.centerStart),
     );
-    final wrap = WinCheckbox(
+    final wrap = Checkbox.toggle(
       label: '循环搜索(L)',
       value: search.wrap,
       onChanged: (v) => _edit(() => search.wrap = v),
       style: const .new(alignment: AlignmentDirectional.centerStart),
     );
-    Widget direction(bool up) => WinRadio(
+    Widget direction(bool up) => Radio.toggle(
+      toggleable: false,
       label: up ? '向上(U)' : '向下(D)',
       value: search.reverse == up,
       style: const .new(alignment: AlignmentDirectional.centerStart),

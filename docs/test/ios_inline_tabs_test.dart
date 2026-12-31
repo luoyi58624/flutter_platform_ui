@@ -11,7 +11,7 @@ void main() {
     expect(tester.label('Saved'), findsOneWidget);
     for (final follow in [true, false]) {
       if (!follow) {
-        await tester.tapAt(tester.getCenter(find.byType(IosSwitch)));
+        await tester.tapAt(tester.getCenter(find.byType(Switch)));
         await tester.pumpAndSettle();
       }
       final drag = await tester.startGesture(

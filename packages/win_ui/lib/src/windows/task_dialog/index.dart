@@ -1,4 +1,4 @@
-import 'package:core_widgets/base_widgets.dart' show Button;
+import 'package:core_widgets/base_widgets.dart' show Checkbox, Button;
 import 'package:core_widgets/cores.dart' show Div, Scroll, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/services.dart';
@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import '../../components/basic/command/index.dart';
 import '../../components/skin/index.dart';
 import '../../components/basic/symbol/index.dart';
-import '../../components/form/toggle/index.dart';
 import '../dialog/index.dart';
 
 /// 任务对话框的命令。用稳定的业务值返回结果，文字可本地化。
@@ -228,7 +227,7 @@ class _Task<T extends Object> extends State<WinTaskDialog<T>> {
                   ),
                 ),
               if (widget.verification case final label?)
-                WinCheckbox(
+                Checkbox.toggle(
                   label: skin.classic
                       ? Padding(
                           padding: const EdgeInsetsDirectional.only(start: 8),

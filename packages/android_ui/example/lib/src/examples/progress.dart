@@ -100,7 +100,7 @@ class _ProgressExampleState extends State<ProgressExample> {
               style: const Style(padding: .zero),
               title: '检查文件',
               subtitle: _scanning ? '正在读取目录' : '总量未知时显示加载动画',
-              trailing: AndroidSwitch(key: const Key('scan'), onChanged: (value) => setState(() => _scanning = value)),
+              trailing: Switch(key: const Key('scan'), onChanged: (value) => setState(() => _scanning = value)),
             ),
           ),
           if (_scanning)

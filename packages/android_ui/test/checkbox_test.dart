@@ -1,5 +1,4 @@
 import 'package:android_ui/src/core.dart';
-import 'package:core_widgets/base_widgets.dart' show Checkbox;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:android_ui/android_ui.dart';
@@ -8,7 +7,7 @@ import 'support/host.dart';
 
 void main() {
   final controls = find.descendant(
-    of: find.byType(Checkbox),
+    of: find.byWidgetPredicate((w) => w is Checkbox),
     matching: find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.enabled != null),
   );
   Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
@@ -18,8 +17,8 @@ void main() {
       for (final radio in [false, true]) {
         final changes = <bool>[];
         final option = radio
-            ? AndroidRadio<bool>.toggle(label: '更新', onChanged: changes.add)
-            : AndroidCheckbox<bool>.toggle(label: '更新', onChanged: changes.add);
+            ? Radio<bool>.toggle(label: '更新', onChanged: changes.add)
+            : Checkbox<bool>.toggle(label: '更新', onChanged: changes.add);
         await tester.pumpWidget(
           AndroidTestHost.build(
             MediaQuery(
@@ -57,10 +56,7 @@ void main() {
       for (final override in [false, true]) {
         final forced = direction == .rtl ? TextDirection.ltr : TextDirection.rtl;
         final style = Style(alignment: AlignmentDirectional.centerStart, direction: override ? forced : null);
-        final items = [
-          AndroidCheckbox<bool>.toggle(label: '收藏', style: style),
-          AndroidRadio<bool>.toggle(label: '旅行', style: style),
-        ];
+        final items = [Checkbox<bool>.toggle(label: '收藏', style: style), Radio<bool>.toggle(label: '旅行', style: style)];
         await tester.pumpWidget(
           AndroidTestHost.build(
             SizedBox(
@@ -89,15 +85,15 @@ void main() {
     addTearDown(model.dispose);
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidCheckboxGroup<String>(
+        CheckboxGroup<String>(
           min: 1,
           max: 2,
           modelValue: model,
           child: Wrap(
             children: [
-              AndroidCheckbox<String>(label: '照片'),
-              AndroidCheckbox<String>(value: 'video', label: '视频'),
-              AndroidCheckbox<String>(label: '音频'),
+              Checkbox<String>(label: '照片'),
+              Checkbox<String>(value: 'video', label: '视频'),
+              Checkbox<String>(label: '音频'),
             ],
           ),
         ),
@@ -125,9 +121,9 @@ void main() {
     addTearDown(focus.dispose);
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidCheckboxGroup<String>(
+        CheckboxGroup<String>(
           modelValue: group,
-          child: AndroidCheckbox<bool>.toggle(
+          child: Checkbox<bool>.toggle(
             label: '全部',
             modelValue: model,
             indeterminate: true,
@@ -155,12 +151,7 @@ void main() {
     for (final disabled in [false, true]) {
       await tester.pumpWidget(
         AndroidTestHost.build(
-          AndroidCheckbox<bool>.toggle(
-            label: '长标签',
-            indeterminate: true,
-            indeterminateIcon: Icons.remove,
-            disabled: disabled,
-          ),
+          Checkbox<bool>.toggle(label: '长标签', indeterminate: true, indeterminateIcon: Icons.remove, disabled: disabled),
           direction: .rtl,
           brightness: .dark,
         ),
@@ -185,14 +176,14 @@ void main() {
     addTearDown(model.dispose);
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidCheckboxGroup<String>(
+        CheckboxGroup<String>(
           modelValue: model,
           max: 1,
           child: Row(
             mainAxisSize: .min,
             children: [
-              AndroidCheckbox<String>(label: 'A', onChanged: changes.add),
-              AndroidCheckbox<String>(label: 'B', onChanged: changes.add),
+              Checkbox<String>(label: 'A', onChanged: changes.add),
+              Checkbox<String>(label: 'B', onChanged: changes.add),
             ],
           ),
         ),

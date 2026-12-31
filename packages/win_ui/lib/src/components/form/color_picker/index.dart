@@ -1,4 +1,4 @@
-import 'package:core_widgets/base_widgets.dart' show Button, Components;
+import 'package:core_widgets/base_widgets.dart' show Button, Components, Slider;
 import 'package:core_widgets/cores.dart' show Div, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 
@@ -9,7 +9,6 @@ import '../color_spectrum/index.dart';
 import '../input/index.dart';
 import '../number_box/index.dart';
 import '../../skin/index.dart';
-import '../slider/index.dart';
 
 /// Windows 自定义颜色。光谱、明度条、十六进制和 RGB 编辑的是同一份草稿。
 /// 默认输出不透明的 sRGB。开启 [alpha] 后，十六进制使用 #AARRGGBB。
@@ -171,17 +170,17 @@ class _ColorState extends State<WinColorPicker> {
         const SizedBox(height: 8),
         Div(
           semantics: const .new(label: '亮度'),
-          child: WinSlider(
+          child: Slider<double>(
             value: _hsv.value * 100,
             step: 1,
-            color: _hsv.withAlpha(1).withValue(1).toColor(),
+            themeData: .new(color: _hsv.withAlpha(1).withValue(1).toColor()),
             onChanged: (v) => _select(_hsv.withValue(v / 100)),
           ),
         ),
         if (widget.alpha)
           Div(
             semantics: const .new(label: '不透明度'),
-            child: WinSlider(value: _hsv.alpha * 100, step: 1, onChanged: (v) => _select(_hsv.withAlpha(v / 100))),
+            child: Slider<double>(value: _hsv.alpha * 100, step: 1, onChanged: (v) => _select(_hsv.withAlpha(v / 100))),
           ),
         const SizedBox(height: 10),
         Row(

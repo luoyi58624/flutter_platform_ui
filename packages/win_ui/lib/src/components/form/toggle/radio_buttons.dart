@@ -190,20 +190,19 @@ class const _Choice<T extends Object>({
   @override
   Widget build(BuildContext context) {
     final value = option.value;
-    final group = RadioGroup.of(context, option: value);
-    final selected = group.modelValue == value;
     final caption = _caption();
-    final face = _Face(context, caption);
-    final s = face.skin;
+    final s = ControlSkin.of(context);
     final bar = onSelection != null;
-    onSelection?.call(context, selected);
-    return Radio(
-      grouped: true,
-      value: selected,
+    if (bar) {
+      final selected = RadioGroup.of(context, option: value).modelValue == value;
+      onSelection!(context, selected);
+    }
+    return Radio<T>(
+      value: value,
+      label: bar ? null : caption,
       disabled: disabled,
-      onChanged: (_) => group.modelValue = value,
       style: !bar
-          ? face.root.merge(.new(alignment: Directionality.of(context) == .rtl ? .centerRight : .centerLeft))
+          ? .new(alignment: Directionality.of(context) == .rtl ? .centerRight : .centerLeft)
           : _bars[s] ??= .new(
               minHeight: s.fluent ? 40 : 32,
               padding: const .symmetric(horizontal: 12, vertical: 6),
@@ -227,9 +226,7 @@ class const _Choice<T extends Object>({
               onDisabled: .new(color: s.disabledInk, iconColor: s.disabledInk),
               onFocusVisible: s.innerFocus,
             ),
-      builder: bar
-          ? (_) => Div(child: caption)
-          : (context) => face.option(context, checked: Div.of(context).isSelected, radio: true),
+      builder: bar ? (_) => Div(child: caption) : null,
     );
   }
 }

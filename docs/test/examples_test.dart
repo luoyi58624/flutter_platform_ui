@@ -26,12 +26,11 @@ import 'package:ios_ui/ios_ui.dart'
         IosActivityIndicator,
         IosComponents,
         IosSearchTextField,
-        IosSlider,
-        IosSwitch,
+        Slider,
+        Switch,
         IosTextField,
         IosVersion;
-import 'package:android_ui/android_ui.dart'
-    show Button, ButtonGroup, AndroidCheckbox;
+import 'package:android_ui/android_ui.dart' show Button, ButtonGroup, Checkbox;
 import 'package:win_ui/win_ui.dart' show WinToggleButton;
 
 void main() {
@@ -121,7 +120,7 @@ void main() {
     await tap(tester, 'Save');
     expect(label('10 AM'), findsOneWidget);
     await tap(tester, 'iOS 18');
-    await tester.tap(find.byType(IosSwitch));
+    await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
     await tap(tester, 'Time');
     expect(label('Alert time'), findsNothing);
@@ -192,8 +191,8 @@ void main() {
     tester,
   ) async {
     await show(tester, 'iosControls');
-    final slider = find.byType(IosSlider);
-    final toggle = find.byType(IosSwitch);
+    final slider = find.byType(Slider<double>);
+    final toggle = find.byType(Switch);
     final slide = await tester.startGesture(tester.getCenter(label('Bell')));
     await slide.moveTo(tester.getCenter(label('Echo')));
     await tester.pumpAndSettle();
@@ -210,11 +209,11 @@ void main() {
     await tester.pumpAndSettle();
     await tap(tester, 'iOS 18');
     expect(tester.getSize(toggle), const Size(51, 44));
-    expect(tester.widget<IosSlider>(slider).disabled, isTrue);
+    expect(tester.widget<Slider<double>>(slider).disabled, isTrue);
     await tap(tester, 'iOS 26');
     await tester.tap(toggle);
     await tester.pumpAndSettle();
-    expect(tester.widget<IosSlider>(slider).disabled, isFalse);
+    expect(tester.widget<Slider<double>>(slider).disabled, isFalse);
     expect(tester.widget<Div>(label('Echo')).selected, isTrue);
     expect(label('100%'), findsOneWidget);
   });
@@ -668,8 +667,8 @@ void main() {
     tester,
   ) async {
     await show(tester, 'm2Checks');
-    final checks = find.byType(AndroidCheckbox<bool>);
-    AndroidCheckbox<bool> item(int index) => tester.widget(checks.at(index));
+    final checks = find.byType(Checkbox<bool>);
+    Checkbox<bool> item(int index) => tester.widget(checks.at(index));
     expect(item(0).indeterminate, isTrue);
     await tester.tap(checks.at(2));
     await tester.pumpAndSettle();

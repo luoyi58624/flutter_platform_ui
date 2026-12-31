@@ -67,7 +67,12 @@ class _Tiles extends State<TileSample> {
           (.wide, '宽'),
           (.large, '大'),
         ])
-          WinRadio(value: _size == size, label: text, onChanged: (_) => setState(() => _size = size)),
+          Radio.toggle(
+            toggleable: false,
+            value: _size == size,
+            label: text,
+            onChanged: (_) => setState(() => _size = size),
+          ),
       ]),
       LayoutBuilder(
         builder: (context, box) => WinTileGrid(

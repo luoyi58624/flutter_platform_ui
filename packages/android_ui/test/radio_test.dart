@@ -1,5 +1,5 @@
 import 'package:android_ui/src/core.dart';
-import 'package:core_widgets/base_widgets.dart' show Radio;
+import 'package:core_widgets/base_widgets.dart' show RadioState;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:android_ui/android_ui.dart';
@@ -8,7 +8,7 @@ import 'support/host.dart';
 
 void main() {
   final controls = find.descendant(
-    of: find.byType(Radio),
+    of: find.byWidgetPredicate((w) => w is Radio),
     matching: find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.enabled != null),
   );
   Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
@@ -28,14 +28,14 @@ void main() {
             mainAxisSize: .min,
             children: [
               Button(focusNode: nodes.first, child: '前', onTap: (_) {}),
-              AndroidRadioGroup<int>(
+              RadioGroup<int>(
                 modelValue: selected,
                 onChanged: groupChanges.add,
                 child: Row(
                   mainAxisSize: .min,
                   children: [
                     for (int i = 1; i <= 4; i++)
-                      AndroidRadio<int>(
+                      Radio<int>(
                         value: i,
                         disabled: i == 2,
                         focusNode: nodes[i],
@@ -87,15 +87,15 @@ void main() {
     addTearDown(toggle.dispose);
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidRadioGroup<String>(
+        RadioGroup<String>(
           required: false,
           modelValue: choice,
           child: Column(
             mainAxisSize: .min,
             children: [
-              const AndroidRadio<String>(label: '甲'),
-              const AndroidRadio<String>(label: '乙', disabled: true),
-              AndroidRadio<bool>.toggle(label: '独立', focusNode: toggle),
+              const Radio<String>(label: '甲'),
+              const Radio<String>(label: '乙', disabled: true),
+              Radio<bool>.toggle(label: '独立', focusNode: toggle),
             ],
           ),
         ),
@@ -125,12 +125,12 @@ void main() {
         AndroidTestHost.build(
           SizedBox.square(
             dimension: side,
-            child: AndroidRadio<bool>.toggle(onChanged: changes.add),
+            child: Radio<bool>.toggle(onChanged: changes.add),
           ),
           direction: .rtl,
         ),
       );
-      final target = tester.getRect(find.byType(Radio));
+      final target = tester.getRect(find.byWidgetPredicate((w) => w is Radio));
       final glyph = tester.getRect(find.byWidgetPredicate((w) => w is Div && w.child is IconData));
       expect(target.size, Size.square(side ?? 48));
       expect(glyph.size, Size.square(side ?? 40));
@@ -146,25 +146,29 @@ void main() {
     final value = ValueNotifier<String?>('中号');
     addTearDown(value.dispose);
     Widget host(bool required) => AndroidTestHost.build(
-      AndroidRadioGroup<String>(
+      RadioGroup<String>(
         modelValue: value,
         required: required,
         child: Row(
           mainAxisSize: .min,
           children: [
-            AndroidRadio<String>(label: '小号'),
-            AndroidRadio<String>(label: '中号'),
-            AndroidRadio<String>(value: 'large', label: '大号', disabled: true),
+            Radio<String>(label: '小号'),
+            Radio<String>(label: '中号'),
+            Radio<String>(value: 'large', label: '大号', disabled: true),
           ],
         ),
       ),
     );
     await tester.pumpWidget(host(true));
-    expect(tester.getSize(find.byType(AndroidRadio<String>).first).height, 48);
+    expect(tester.getSize(find.byType(Radio<String>).first).height, 48);
     await tester.tap(label('小号'));
     await tester.pumpAndSettle();
     expect(value.value, '小号');
-    expect(tester.widgetList<Radio>(find.byType(Radio)).map((r) => r.value), [true, false, false]);
+    expect(tester.stateList<RadioState>(find.byWidgetPredicate((w) => w is Radio)).map((r) => r.checked), [
+      true,
+      false,
+      false,
+    ]);
     await tester.tap(label('大号'), warnIfMissed: false);
     expect(value.value, '小号');
     await tester.pumpWidget(host(false));
@@ -179,7 +183,7 @@ void main() {
     addTearDown(model.dispose);
     addTearDown(focus.dispose);
     Widget host(bool disabled) => AndroidTestHost.build(
-      AndroidRadio<bool>.toggle(label: '独立选择', modelValue: model, disabled: disabled, focusNode: focus),
+      Radio<bool>.toggle(label: '独立选择', modelValue: model, disabled: disabled, focusNode: focus),
     );
     await tester.pumpWidget(host(false));
     focus.requestFocus();
@@ -203,7 +207,7 @@ void main() {
     for (final direction in TextDirection.values) {
       await tester.pumpWidget(
         AndroidTestHost.build(
-          AndroidRadio<bool>.toggle(label: '点击这一段长标签', size: 26),
+          Radio<bool>.toggle(label: '点击这一段长标签', size: 26),
           direction: direction,
           brightness: .dark,
         ),
@@ -227,14 +231,14 @@ void main() {
     addTearDown(model.dispose);
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidRadioGroup<String>(
+        RadioGroup<String>(
           modelValue: model,
           child: const Row(
             mainAxisSize: .min,
             children: [
-              AndroidRadio<String>(label: 'A'),
-              AndroidRadio<String>(label: 'B'),
-              AndroidRadio<String>(label: 'C'),
+              Radio<String>(label: 'A'),
+              Radio<String>(label: 'B'),
+              Radio<String>(label: 'C'),
             ],
           ),
         ),

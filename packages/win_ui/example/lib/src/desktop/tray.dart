@@ -104,12 +104,12 @@ class _TrayState extends State<TrayPanel> {
                 child: WinIcon(off ? .mute : .volume, size: 23),
               ),
               Expanded(
-                child: WinSlider(
+                child: Slider<double>(
                   key: const ValueKey('volume'),
                   value: prefs.volume,
                   step: 1,
-                  color: link,
-                  showValue: false,
+                  themeData: .new(color: link),
+                  valueLabelDisplay: .off,
                   onChanged: (value) => prefs.update((p) {
                     p.volume = value;
                     p.muted = false;
@@ -408,12 +408,12 @@ class _TrayState extends State<TrayPanel> {
           children: [
             const WinIcon(.sun),
             Expanded(
-              child: WinSlider(
+              child: Slider<double>(
                 value: prefs.brightness,
                 min: 20,
                 step: 1,
-                showValue: false,
-                color: link,
+                valueLabelDisplay: .off,
+                themeData: .new(color: link),
                 onChanged: (v) => prefs.update((p) => p.brightness = v),
               ),
             ),
@@ -493,12 +493,12 @@ class _TrayState extends State<TrayPanel> {
                   const SizedBox(width: 10),
                   const WinIcon(.sun, size: 19),
                   Expanded(
-                    child: WinSlider(
+                    child: Slider<double>(
                       value: prefs.brightness,
                       min: 20,
                       step: 1,
-                      showValue: false,
-                      color: link,
+                      valueLabelDisplay: .off,
+                      themeData: .new(color: link),
                       onChanged: (v) => prefs.update((p) => p.brightness = v),
                     ),
                   ),

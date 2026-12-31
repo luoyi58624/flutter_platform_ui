@@ -1,22 +1,28 @@
-part of 'slider.dart';
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 
-extension _SliderStyle<D> on SliderState<D> {
+import 'slider.dart' show SliderState;
+
+/// 默认滑块的外观，不参与其他平台的绘制。
+class DefaultSliderState<D> extends SliderState<D> {
   /// 仅在没有自定义构建器时绘制默认轨道和端点。
-  SliderStyle _defaultStyle() {
-    const base = SliderStyle();
+  @override
+  SliderStyle buildDefaultStyle() {
+    final base = super.buildDefaultStyle();
     final accent = theme.color ?? const Color(0xff2861dd);
     return .new(
       style:
-          theme.style ??
+          base.style ??
           const .new(
             cursor: SystemMouseCursors.click,
             onDisabled: .new(opacity: .45, cursor: SystemMouseCursors.forbidden),
           ),
-      minHeight: theme.height ?? base.minHeight,
-      trackHeight: theme.trackHeight ?? base.trackHeight,
-      thumbSize: theme.thumbSize?.shortestSide ?? base.thumbSize,
-      settleDuration: theme.settleDuration ?? base.settleDuration,
-      settleCurve: theme.settleCurve ?? base.settleCurve,
+      minHeight: base.minHeight,
+      trackHeight: base.trackHeight,
+      thumbSize: base.thumbSize,
+      settleDuration: base.settleDuration,
+      settleCurve: base.settleCurve,
       rail: const Div(
         style: .new(bgColor: .new(0xffc6d0df), borderRadius: .all(.circular(4))),
       ),

@@ -56,7 +56,7 @@ class _Booking extends HookWidget {
               IosFormRow(
                 prop: 'notify',
                 helper: 'One day before the trip.',
-                child: IosCheckbox(label: 'Remind me'),
+                child: Checkbox.toggle(label: 'Remind me'),
               ),
             ],
           ),

@@ -82,7 +82,7 @@ class _DialogExampleState extends State<DialogExample> {
       builder: (context) => AndroidDialog(
         title: '选择城市',
         footer: _actions(context, () => draft),
-        child: AndroidRadioGroup<String>(
+        child: RadioGroup<String>(
           value: draft,
           onChanged: (city) => draft = city!,
           child: Column(
@@ -90,7 +90,7 @@ class _DialogExampleState extends State<DialogExample> {
             crossAxisAlignment: .stretch,
             children: [
               for (final city in cities)
-                AndroidRadio<String>(
+                Radio<String>(
                   label: city,
                   style: const Style(alignment: AlignmentDirectional.centerStart),
                 ),
@@ -112,7 +112,7 @@ class _DialogExampleState extends State<DialogExample> {
       builder: (context) => AndroidDialog(
         title: '选择相册',
         footer: _actions(context, () => draft),
-        child: AndroidCheckboxGroup<String>(
+        child: CheckboxGroup<String>(
           value: draft,
           onChanged: (value) => draft = value,
           child: Column(
@@ -120,7 +120,7 @@ class _DialogExampleState extends State<DialogExample> {
             crossAxisAlignment: .stretch,
             children: [
               for (final album in ['旅行计划', '周末街拍', '收藏'])
-                AndroidCheckbox<String>(
+                Checkbox<String>(
                   label: album,
                   style: const Style(alignment: AlignmentDirectional.centerStart),
                 ),

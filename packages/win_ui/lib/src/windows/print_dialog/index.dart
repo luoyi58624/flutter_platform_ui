@@ -1,4 +1,4 @@
-import 'package:core_widgets/base_widgets.dart' show Button;
+import 'package:core_widgets/base_widgets.dart' show Checkbox, Radio, Button;
 import 'package:core_widgets/style.dart' show Style;
 import 'package:core_widgets/cores.dart' show Text, TextPainter;
 import 'package:core_widgets/flutter_widgets.dart';
@@ -8,7 +8,6 @@ import '../../components/form/input/index.dart';
 import '../../components/form/number_box/index.dart';
 import '../../components/data/page_preview/index.dart';
 import '../../components/skin/index.dart';
-import '../../components/form/toggle/index.dart';
 import '../dialog/index.dart';
 import '../dialog_units/index.dart';
 import '../page_setup/index.dart';
@@ -160,7 +159,8 @@ class _PrintState extends State<_PrintSheet> {
     if (mode == .span) _focus[1].requestFocus();
   }
 
-  Widget _radio(_Pages mode) => WinRadio(
+  Widget _radio(_Pages mode) => Radio.toggle(
+    toggleable: false,
     value: _mode == mode,
     label: _labels[mode.index],
     disabled: mode == .selected && widget.selection == null,
@@ -219,7 +219,7 @@ class _PrintState extends State<_PrintSheet> {
     onChanged: (value) => setState(() => _copies = value),
   );
 
-  Widget get _collate => WinCheckbox(
+  Widget get _collate => Checkbox.toggle(
     label: '自动分页(O)',
     value: _group && _collatable,
     disabled: !_collatable,

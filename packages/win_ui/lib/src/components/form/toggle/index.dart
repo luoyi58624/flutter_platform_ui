@@ -1,6 +1,5 @@
-import 'dart:async';
-
-import 'package:core_widgets/base_widgets.dart' show Checkbox, Radio, RadioGroup, SelectOption, Switch;
+import 'package:core_widgets/base_widgets.dart'
+    show CheckboxState, Radio, RadioState, RadioGroup, SelectOption, SwitchState;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
@@ -13,126 +12,84 @@ part 'radio_buttons.dart';
 part 'win7.dart';
 part 'win10.dart';
 
-/// Windows 复选项，标签与标记共用一个键盘、指针和辅助功能入口。
-class const WinCheckbox({
-  super.key,
-  final Object? label,
-  final bool? value,
-  final ValueNotifier<bool>? modelValue,
-  final ValueChanged<bool>? onChanged,
+/// Windows 复选框使用本机标记和标签间距，选择结果由 CheckboxState 维护。
+class WinCheckboxState<T> extends CheckboxState<T> {
+  late _Face _face;
 
-  /// 只控制半选外观，用户激活时统一请求确认选中。
-  final bool indeterminate = false,
-  final bool disabled = false,
-  final FocusNode? focusNode,
-  final Style? style,
-}) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) {
-    final face = _Face(context, label);
-    return Checkbox(
-      value: value,
-      modelValue: modelValue,
-      onChanged: onChanged,
-      indeterminate: indeterminate,
-      disabled: disabled,
-      focusNode: focusNode,
-      style: face.root.merge(style),
-      builder: (context, checked) => face.option(context, checked: checked),
-    );
+  Style buildDefaultStyle() {
+    _face = _Face(context, widget.label, widget.labelStyle);
+    return super.buildDefaultStyle().merge(_face.root);
+  }
+
+  @override
+  Widget buildContent(BuildContext context) {
+    if (widget.builder != null || widget.indeterminateIcon != null && widget.indeterminate) {
+      final marker = widget.builder?.call(context, checkState) ?? Div(child: widget.indeterminateIcon);
+      return _face._content(marker);
+    }
+    return _face.option(context, checked: checkState, size: widget.size);
   }
 }
 
-/// 单选标记。默认不允许再次选中时取消，互斥值由调用方统一管理。
-class const WinRadio({
-  super.key,
-  final Object? label,
-  final bool? value,
-  final ValueNotifier<bool>? modelValue,
-  final ValueChanged<bool>? onChanged,
-  final bool toggleable = false,
-  final bool disabled = false,
-  final FocusNode? focusNode,
-  final Style? style,
-}) extends StatelessWidget {
+/// Windows 单选框使用紧凑或 Fluent 的圆点，分组管理互斥关系。
+class WinRadioState<T> extends RadioState<T> {
+  late _Face _face;
+
   @override
-  Widget build(BuildContext context) {
-    final face = _Face(context, label);
-    return Radio(
-      value: value,
-      modelValue: modelValue,
-      onChanged: onChanged,
-      disabled: disabled,
-      focusNode: focusNode,
-      toggleable: toggleable,
-      style: face.root.merge(style),
-      builder: (context) => face.option(context, checked: Div.of(context).isSelected, radio: true),
-    );
+  Style buildDefaultStyle() {
+    _face = _Face(context, widget.label, widget.labelStyle);
+    return super.buildDefaultStyle().merge(_face.root);
+  }
+
+  @override
+  Widget buildContent(BuildContext context) {
+    final marker = widget.builder?.call(context);
+    if (marker != null) return _face._content(marker);
+    return _face.option(context, checked: checked, radio: true, size: widget.size);
   }
 }
 
-/// 双态开关，异步确认期间保留原位和焦点，不重复提交。
-class const WinSwitch({
-  super.key,
-  final Object? label,
-  final bool? value,
-  final ValueNotifier<bool>? modelValue,
-
-  /// 返回 Future 时，等待成功后再提交值；等待期间不可再次激活。
-  final FutureOr<void> Function(bool)? onChanged,
-  final bool disabled = false,
-  final FocusNode? focusNode,
-  final Style? style,
-}) extends StatefulWidget {
-  @override
-  State<WinSwitch> createState() => _WinSwitchState();
-}
-
-/// 预览只影响滑块；提交、取消、异步等待、触摸纵向滚动仲裁由基础开关处理。
-class _WinSwitchState extends State<WinSwitch> {
-  final _drag = ValueNotifier<double?>(null);
+/// Windows 开关保留轨道动画缓存，不在平台层再建一个布尔模型。
+class WinSwitchState extends SwitchState {
   _TrackState? _last;
   late Widget _track;
+  late _Face _face;
 
   @override
-  void dispose() {
-    _drag.dispose();
-    super.dispose();
+  Style buildDefaultStyle() {
+    _face = _Face(context, widget.label);
+    return super.buildDefaultStyle().merge(_face.root);
   }
 
   @override
-  Widget build(BuildContext context) {
-    final face = _Face(context, widget.label);
-    return Switch(
-      value: widget.value,
-      modelValue: widget.modelValue,
-      onChanged: widget.onChanged,
-      disabled: widget.disabled,
-      focusNode: widget.focusNode,
-      style: face.root.merge(widget.style),
-      drag: (extent: (size) => face.travel(size.width), preview: (v) => _drag.value = v),
-      labelBuilder: widget.label == null ? null : (track) => face._content(track, gap: face.skin.fluent ? 12 : 6),
-      builder: (context, loading) {
-        final host = Div.of(context);
-        final disabled = host.isDisabled;
-        final enabled = !loading && !disabled;
-        final state = (
-          skin: face.skin,
-          on: host.isSelected,
-          loading: loading,
-          disabled: disabled,
-          down: enabled && host.hasTap,
-          hover: enabled && host.hasHover,
-          motion: !face.skin.contrast && MediaQuery.maybeDisableAnimationsOf(context) != true,
-        );
-        // 父级刷新、文案和外层样式变更不重建滑块动画。拖动预览由自己的监听器逐帧更新。
-        if (_last != state) {
-          _last = state;
-          _track = face.track(state, _drag);
-        }
-        return _track;
-      },
+  double Function(Size) get dragExtent => super.dragExtent ?? _travel;
+
+  double _travel(Size size) => _face.travel(size.width);
+
+  @override
+  Widget buildLabel(Widget indicator) => _face._content(indicator, gap: _face.skin.fluent ? 12 : 6);
+
+  @override
+  Widget buildIndicator(BuildContext context) {
+    final host = Div.of(context);
+    final disabled = host.isDisabled;
+    final enabled = !loading && !disabled;
+    final state = (
+      skin: _face.skin,
+      on: host.isSelected,
+      loading: loading,
+      disabled: disabled,
+      down: enabled && host.hasTap,
+      hover: enabled && host.hasHover,
+      motion: !_face.skin.contrast && MediaQuery.maybeDisableAnimationsOf(context) != true,
     );
+    // 父级刷新、文案和外层样式变更不重建滑块动画。拖动预览由自己的监听器逐帧更新。
+    if (_last != state) {
+      _last = state;
+      _track = _face.track(state, dragPosition);
+    }
+    return _track;
   }
 }
 
@@ -140,11 +97,12 @@ typedef _TrackState = ({ControlSkin skin, bool on, bool loading, bool disabled, 
 
 /// 三类布尔控件只共用几何和调色；状态由基础控件在自己的 Div 内分发。
 class _Face {
-  _Face(BuildContext context, this.label)
+  _Face(BuildContext context, this.label, [this.labelStyle])
     : skin = ControlSkin.of(context),
       dpi = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
   final ControlSkin skin;
   final Object? label;
+  final Style? labelStyle;
   final double dpi;
 
   static final _roots = Expando<Style>();
@@ -170,11 +128,13 @@ class _Face {
   late final _caption = Flexible(
     child: Div(
       // 中文小字号的字面比按钮字心低一物理像素。只校正默认字符串，不挪动自定义组件。
-      style: skin.classic && label is String
-          ? dpi < 1.5
-                ? const .new(padding: .only(bottom: 2))
-                : const .new(padding: .only(bottom: 1))
-          : null,
+      style:
+          labelStyle ??
+          (skin.classic && label is String
+              ? dpi < 1.5
+                    ? const .new(padding: .only(bottom: 2))
+                    : const .new(padding: .only(bottom: 1))
+              : null),
       child: label,
     ),
   );
@@ -183,16 +143,23 @@ class _Face {
       ? control
       : Row(mainAxisSize: .min, spacing: gap ?? (skin.fluent ? 8 : 6), children: [control, _caption]);
 
-  Widget option(BuildContext context, {required bool? checked, bool radio = false}) {
+  Widget option(BuildContext context, {required bool? checked, bool radio = false, double? size}) {
     final host = Div.of(context);
     final disabled = host.isDisabled;
     final down = !disabled && host.hasTap;
     final hot = !disabled && !down && host.hasHover;
-    if (skin.classic) return _nativeOption(checked, radio, disabled, down, hot);
-    final mark = skin.aero && !skin.contrast
+    final mark = skin.classic
+        ? _nativeOption(checked, radio, disabled, down, hot)
+        : skin.aero && !skin.contrast
         ? _win7Option(checked, radio, down, hot)
         : _win10Option(checked, radio, disabled, down, hot);
-    return _content(mark);
+    final indicator = size == null
+        ? mark
+        : SizedBox.square(
+            dimension: size,
+            child: FittedBox(child: mark),
+          );
+    return _content(indicator, gap: skin.classic ? (3.5 * dpi).floor() / dpi : null);
   }
 
   // 同一标记槽复用单选圆点、半选和勾选的布局。

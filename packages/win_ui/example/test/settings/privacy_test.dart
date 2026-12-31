@@ -130,7 +130,7 @@ void main() {
     final d = SettingsDesk(t);
     await d.setup(page: .location);
     final device = d.session.device;
-    expect(t.widget<WinSwitch>(d.key('allow-location')).disabled, true);
+    expect(t.widget<Switch>(d.key('allow-location')).disabled, true);
     await d.click(d.key('device-location'));
     await d.click(d.key('allow-location'));
     await d.choose('default-location', '杭州');

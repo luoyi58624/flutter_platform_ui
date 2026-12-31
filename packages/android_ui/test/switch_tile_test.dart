@@ -21,7 +21,11 @@ void main() {
         AndroidTestHost.build(
           SizedBox(
             width: 268,
-            child: AndroidSwitch.tile(title: '消息', subtitle: '保持同步', focusNode: focus, onChanged: calls.add),
+            child: Switch(
+              labelBuilder: (indicator) => AndroidListTile(title: '消息', subtitle: '保持同步', trailing: indicator),
+              focusNode: focus,
+              onChanged: calls.add,
+            ),
           ),
           direction: rtl ? .rtl : .ltr,
         ),
@@ -79,9 +83,9 @@ void main() {
         data: const MediaQueryData(textScaler: TextScaler.linear(1.8)),
         child: SizedBox(
           width: 200,
-          child: AndroidSwitch.tile(
-            title: '定时同步',
-            subtitle: '仅在连接无线网络时',
+          child: Switch(
+            labelBuilder: (indicator) =>
+                AndroidListTile(title: '定时同步', subtitle: '仅在连接无线网络时', disabled: disabled, trailing: indicator),
             modelValue: model,
             disabled: disabled,
             onChanged: (next) {

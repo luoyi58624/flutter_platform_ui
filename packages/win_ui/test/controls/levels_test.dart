@@ -46,7 +46,11 @@ void main() {
 
   for (final (dpr, left, width, bottom, railY, railH) in const [(1.0, 8, 11, 20, 8, 4), (1.75, 12, 15, 29, 12, 7)]) {
     testWidgets('经典滑块 ${dpr}x 使用尖角端点、凹槽和对称热区，不以强调色填满已走过的轨道', (t) async {
-      await mount(t, WinSlider(value: 0, onChanged: (_) {}, showValue: false), dpr: dpr);
+      await mount(
+        t,
+        Slider<double>(value: 0, onChanged: (_) {}, valueLabelDisplay: .off),
+        dpr: dpr,
+      );
       final pixels = await Pixels.read(t, key);
       const blue = 0x0078d7;
       pixels.check(left - 1, 4, 0xf0f0f0);
@@ -61,7 +65,7 @@ void main() {
       pixels.check(64, railY + 1, 0xe7eaea);
       pixels.check(64, railY + railH - 1, 0xd6d6d6);
       pixels.check(64, railY + railH, 0xf0f0f0);
-      await mount(t, WinSlider(value: 100, onChanged: (_) {}), dpr: dpr);
+      await mount(t, Slider<double>(value: 100, onChanged: (_) {}), dpr: dpr);
       await t.pumpAndSettle();
       final full = await Pixels.read(t, key);
       full.check(64, railY + 1, 0xe7eaea);
@@ -86,7 +90,7 @@ void main() {
       (await Pixels.read(t, key)).check(12, 6, 0x0078d4);
     }, variant: windows);
     testWidgets('滑块移动到 ${dpr}x 正中时，两侧不混入半列背景色', (t) async {
-      await mount(t, WinSlider(value: 50, onChanged: (_) {}), dpr: dpr);
+      await mount(t, Slider<double>(value: 50, onChanged: (_) {}), dpr: dpr);
       await t.pumpAndSettle();
       final pixels = await Pixels.read(t, key);
       final x = ((pixels.width - width) / 2).round();
@@ -97,8 +101,8 @@ void main() {
     }, variant: windows);
   }
   testWidgets('按下、悬停、禁用使用不同的端点颜色；垂直方向从底部开始且尖端指向右边', (t) async {
-    await mount(t, WinSlider(value: 0, onChanged: (_) {}, showValue: false));
-    final point = t.getTopLeft(find.byType(WinSlider)) + const Offset(14, 10);
+    await mount(t, Slider<double>(value: 0, onChanged: (_) {}, valueLabelDisplay: .off));
+    final point = t.getTopLeft(find.byType(Slider<double>)) + const Offset(14, 10);
     final mouse = await t.createGesture(kind: .mouse);
     await mouse.addPointer(location: point);
     addTearDown(mouse.removePointer);
@@ -110,7 +114,7 @@ void main() {
     (await Pixels.read(t, key)).check(14, 8, 0xcccccc);
     await mouse.up();
     await t.pumpAndSettle();
-    await mount(t, const WinSlider(value: 0, onChanged: null, orientation: .vertical), size: const .new(24, 160));
+    await mount(t, const Slider<double>(value: 0, disabled: true, orientation: .vertical), size: const .new(24, 160));
     final disabled = await Pixels.read(t, key);
     disabled.check(8, 146, 0xcccccc);
     disabled.check(20, 146, 0xcccccc);
@@ -158,7 +162,7 @@ void main() {
     var value = 0.0;
     await mount(
       t,
-      WinSlider(value: value, focusNode: node, step: 10, showValue: false, onChanged: (v) => value = v),
+      Slider<double>(value: value, focusNode: node, step: 10, valueLabelDisplay: .off, onChanged: (v) => value = v),
       motion: false,
       fluent: true,
       rtl: true,

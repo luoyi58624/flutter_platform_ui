@@ -27,28 +27,28 @@ class AndroidChoicesExample extends HookWidget {
         // #region usage
         AndroidGroupBox(
           title: 'Join',
-          child: AndroidRadioGroup<String>(
+          child: RadioGroup<String>(
             value: mode.value,
             onChanged: (v) {
               if (v != null) mode.value = v;
             },
             child: const Wrap(
               children: [
-                AndroidRadio<String>(label: 'Online'),
-                AndroidRadio<String>(label: 'Local'),
+                Radio<String>(label: 'Online'),
+                Radio<String>(label: 'Local'),
               ],
             ),
           ),
         ),
         // #endregion usage
         // #region checks
-        AndroidCheckboxGroup<String>(
+        CheckboxGroup<String>(
           value: topics.value,
           onChanged: (v) => topics.value = v,
           child: const Wrap(
             children: [
-              AndroidCheckbox<String>(label: 'Design'),
-              AndroidCheckbox<String>(label: 'Code'),
+              Checkbox<String>(label: 'Design'),
+              Checkbox<String>(label: 'Code'),
             ],
           ),
         ),

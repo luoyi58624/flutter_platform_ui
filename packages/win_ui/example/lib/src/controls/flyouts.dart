@@ -48,9 +48,14 @@ class _Flyouts extends State<FlyoutSample> {
       DemoGroup('锚点和方向', [
         DemoCommands([
           for (final side in _sides.entries)
-            WinRadio(label: side.value, value: _side == side.key, onChanged: (_) => setState(() => _side = side.key)),
+            Radio.toggle(
+              toggleable: false,
+              label: side.value,
+              value: _side == side.key,
+              onChanged: (_) => setState(() => _side = side.key),
+            ),
         ]),
-        WinCheckbox(value: _dismiss, label: '单击面板外关闭编辑', onChanged: (v) => setState(() => _dismiss = v)),
+        Checkbox.toggle(value: _dismiss, label: '单击面板外关闭编辑', onChanged: (v) => setState(() => _dismiss = v)),
       ]),
       WinFlyoutSurface(
         dark: ThemeModeProvider.isDark(context),
@@ -89,7 +94,7 @@ class _Flyouts extends State<FlyoutSample> {
                       Button(key: const ValueKey('flyout-tip'), onTap: (_) => flyout.toggle(), child: '查看提示'),
                 ),
               ]),
-              WinSwitch(value: _tint, label: '半透明背景', onChanged: (v) => setState(() => _tint = v)),
+              Switch(value: _tint, label: '半透明背景', onChanged: (v) => setState(() => _tint = v)),
             ],
           ),
         ),

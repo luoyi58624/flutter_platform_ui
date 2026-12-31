@@ -24,7 +24,7 @@ class const WinMagnifierExample({super.key}) extends HookWidget {
       mainAxisSize: .min,
       spacing: 16,
       children: [
-        WinSwitch(
+        Switch(
           label: 'Magnifier',
           value: active.value,
           onChanged: (v) => active.value = v,

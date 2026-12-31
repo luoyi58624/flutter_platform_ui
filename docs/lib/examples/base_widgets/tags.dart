@@ -26,7 +26,7 @@ class const BaseTagsExample({super.key}) extends HookWidget {
       mainAxisSize: .min,
       spacing: 16,
       children: [
-        Checkbox(
+        Checkbox.toggle(
           label: 'Select all ($count / ${names.length})',
           grouped: true,
           value: count == names.length,

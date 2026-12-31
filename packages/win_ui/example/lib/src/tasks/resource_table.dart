@@ -98,7 +98,7 @@ class _ResourceTableState extends State<_ResourceTable> {
         const SizedBox(width: 5),
         Div(
           semantics: .new(label: '筛选所有列出的进程'),
-          child: WinCheckbox(
+          child: Checkbox.toggle(
             key: ValueKey('res-all-${section.name}'),
             value: count > 0 && count == ids.length,
             indeterminate: count > 0 && count < ids.length,
@@ -148,7 +148,7 @@ class _ResourceTableState extends State<_ResourceTable> {
                 children: [
                   Div(
                     semantics: .new(label: '筛选 ${process.executable}，PID ${process.pid}'),
-                    child: WinCheckbox(
+                    child: Checkbox.toggle(
                       key: ValueKey('res-check-${section.name}-${process.pid}'),
                       value: checked,
                       onChanged: (value) => owner._filter([process.pid], value),

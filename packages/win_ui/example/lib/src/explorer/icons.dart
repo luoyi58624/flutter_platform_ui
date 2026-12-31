@@ -296,7 +296,7 @@ class _IconsState extends State<_Icons> {
                     SizedBox.square(
                       dimension: 18,
                       child: Center(
-                        child: WinCheckbox(value: selected, onChanged: (_) => owner.point(e, toggle: true)),
+                        child: Checkbox.toggle(value: selected, onChanged: (_) => owner.point(e, toggle: true)),
                       ),
                     ),
                     const SizedBox(width: 3),

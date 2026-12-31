@@ -14,20 +14,17 @@ extension on _Face {
         : hot
         ? skin.hotEdge
         : Color(skin.dark ? 0xffdddddd : 0xff333333);
-    return _content(
-      CustomPaint(
-        // 偶数高的命中行居中奇数图案时，余下的一像素留在下方，圆边不落在半像素上。
-        size: .new(side, large ? side : 14 / scale),
-        painter: _ClassicMark(
-          checked,
-          radio,
-          large,
-          edge,
-          down ? skin.downFill : skin.paper,
-          disabled && !skin.dark && checked == true && !radio ? const .new(0xffbcbcbc) : edge,
-        ),
+    return CustomPaint(
+      // 偶数高的命中行居中奇数图案时，余下的一像素留在下方，圆边不落在半像素上。
+      size: .new(side, large ? side : 14 / scale),
+      painter: _ClassicMark(
+        checked,
+        radio,
+        large,
+        edge,
+        down ? skin.downFill : skin.paper,
+        disabled && !skin.dark && checked == true && !radio ? const .new(0xffbcbcbc) : edge,
       ),
-      gap: (3.5 * dpi).floor() / dpi,
     );
   }
 

@@ -146,14 +146,14 @@ void main() {
               IosListTile(
                 title: '声音',
                 additionalInfo: info,
-                trailing: IosSwitch(modelValue: sound),
+                trailing: Switch(modelValue: sound),
               ),
             ],
           ),
         ),
       ),
     );
-    final toggle = find.byType(IosSwitch);
+    final toggle = find.byType(Switch);
     expect(tester.takeException(), isNull);
     expect(tester.getSize(toggle).width, 64);
     expect(tester.getRect(label(info)).right, lessThanOrEqualTo(tester.getRect(toggle).left));
@@ -177,21 +177,21 @@ void main() {
             subtitle: '提示音',
             onTap: (_) => taps++,
             disabled: disabled,
-            trailing: IosSwitch(modelValue: sound),
+            trailing: Switch(modelValue: sound),
           ),
           const IosListTile(title: '时区', additionalInfo: '上海'),
         ],
       ),
     );
     await tester.pumpWidget(host(list()));
-    await tester.tap(find.byType(IosSwitch));
+    await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
     expect(sound.value, isTrue);
     expect(taps, 0);
     await tester.tap(label('声音'));
     expect(taps, 1);
     await tester.pumpWidget(host(list(disabled: true), version: .ios18));
-    await tester.tap(find.byType(IosSwitch), warnIfMissed: false);
+    await tester.tap(find.byType(Switch), warnIfMissed: false);
     await tester.tap(label('声音'), warnIfMissed: false);
     await tester.pumpAndSettle();
     expect(sound.value, isTrue);

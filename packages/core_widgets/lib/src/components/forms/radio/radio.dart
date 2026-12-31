@@ -5,180 +5,106 @@ import 'package:core_widgets/style.dart';
 import 'package:core_widgets/widgets.dart';
 import 'package:flutter/semantics.dart' show SemanticsProperties;
 
-import '../../app/index.dart' show Tokens;
+import '../../app/index.dart' show Components, Tokens;
 import '../../foundation/toggle/toggle.dart';
+import '../form/index.dart' show FormModelValueMixin;
+import 'radio_group.dart' show RadioGroup, RadioGroupScope;
 
-part 'style.dart';
+part 'state.dart';
 
-/// 独立的布尔控件，默认未选中。点击或松开空格切换，不自动接入分组或表单。
-class const Radio({
-  super.key,
-  super.value,
-  super.modelValue,
-  super.onChanged,
+/// 单选框。默认作为 [RadioGroup] 的一个选项，独立布尔值使用 [Radio.toggle]。
+class Radio<T> extends ModelValue<Object?> {
+  /// [value] 是选项的业务值；省略时用 [label]。选中时通知本项，整组变化由分组报告。
+  const Radio({
+    super.key,
+    T? value,
+    this.label,
+    ValueChanged<T>? onChanged,
+    this.disabled = false,
+    this.semanticLabel,
+    this.size,
+    this.style,
+    this.labelStyle,
+    this.focusNode,
+    this.itemBuilder,
+    this.builder,
+  }) : assert(value != null || (label != null && label is T), '组内选项必须提供 value 或 label'),
+       assert(size == null || (size > 0 && size < double.infinity)),
+       isToggle = false,
+       grouped = true,
+       toggleable = false,
+       _onSelected = onChanged,
+       _onChanged = null,
+       super(value: value ?? label);
 
-  /// 分组模式只向 onChanged 发出请求，勾选结果由分组通过 value 回传。
-  /// 不提前改本地值，避免同一帧内拒绝请求或连续改选时留下错误的标记。
-  final bool grouped = false,
+  /// 独立布尔值，不读取祖先分组。未指定值时可由 FormItem 接管。
+  const Radio.toggle({
+    super.key,
+    bool? value,
+    ValueNotifier<bool>? modelValue,
+    this._onChanged,
+    this.label,
+    this.disabled = false,
+    this.grouped = false,
+    this.toggleable = true,
+    this.semanticLabel,
+    this.size,
+    this.style,
+    this.labelStyle,
+    this.focusNode,
+    this.itemBuilder,
+    this.builder,
+  }) : assert(size == null || (size > 0 && size < double.infinity)),
+       isToggle = true,
+       _onSelected = null,
+       super(value: value, modelValue: modelValue);
 
-  /// 禁止交互和聚焦，不改变选中状态。
-  final bool disabled = false,
+  /// 是否使用独立布尔值。
+  final bool isToggle;
 
-  /// 是否允许再次点击取消选中。
-  final bool toggleable = true,
+  /// 选中结果由外部回传，例如表格的全选按钮。此时只请求切换，不提前写入本地值。
+  final bool grouped;
 
-  /// 标记旁的文字或内容，和圆点共用点击、焦点与读屏区域。
-  final Object? label,
+  /// 禁止交互和聚焦。
+  final bool disabled;
 
-  /// 作用于交互区域，可通过 [Style.onSelected] 等变体定制外观。
-  final Style? style,
+  /// 独立使用时是否允许再次点击取消选中；分组内由 RadioGroup.required 决定。
+  final bool toggleable;
 
-  /// 由调用方持有的焦点节点。
-  final FocusNode? focusNode,
+  /// 和标记共用点击、焦点和读屏区域的标签。
+  final Object? label;
 
-  /// 装饰已配置交互和语义的视图，例如让波纹只在标记处扩散。
-  /// 必须保留传入视图，不要另建点击或键盘状态机。
-  final Widget Function(Div item)? itemBuilder,
+  /// 没有可见文字时的读屏名称。
+  final String? semanticLabel;
 
-  /// 替换默认圆点，可通过 [Div.of] 读取选中态。只传 [style] 时保留纯样式绘制。
-  final WidgetBuilder? builder,
-}) extends ModelValue<bool> {
-  @override
-  State<Radio> createState() => _RadioState();
-}
+  /// 标记尺寸，未指定时由平台决定。
+  final double? size;
 
-class _RadioState extends ToggleState<Radio> {
-  FocusNode? _internal;
-  FocusNode? _registered;
-  RadioTraversalPolicy? _policy;
+  /// 交互区域样式。
+  final Style? style;
 
-  /// 使用交互 Div 本身的焦点节点，不在标记或标签上增加第二个落点。
-  FocusNode? _focusNode() {
-    final policy = widget.grouped && !widget.disabled ? FocusTraversalGroup.maybeOf(context) : null;
-    if (policy is! RadioTraversalPolicy) {
-      if (_policy != null) _unlink();
-      return widget.focusNode;
-    }
-    final node = widget.focusNode ?? (_internal ??= FocusNode(debugLabel: 'Radio'));
-    if (_policy != policy || _registered != node) {
-      _unlink();
-      _policy = policy;
-      _registered = node;
-      policy._members[node] = this;
-    }
-    return node;
-  }
+  /// 标签样式。
+  final Style? labelStyle;
 
-  void _unlink() {
-    if (_policy?._members[_registered] == this) _policy!._members.remove(_registered);
-    _registered = null;
-    _policy = null;
-  }
+  /// 由调用方管理的焦点节点。
+  final FocusNode? focusNode;
 
-  @override
-  void deactivate() {
-    _unlink();
-    super.deactivate();
-  }
+  /// 装饰已有交互节点，不要再创建一套点击或键盘操作。
+  final Widget Function(Div item)? itemBuilder;
 
-  @override
-  void dispose() {
-    _internal?.dispose();
-    super.dispose();
-  }
+  /// 替换默认单选标记。
+  final WidgetBuilder? builder;
 
-  @override
-  void didUpdateWidget(covariant Radio oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    // 独立模式内的点击可能已改变本地值，此时两个 widget.value 仍然相同。
-    if (widget.grouped && !oldWidget.grouped) receiveValue(widget.value ?? false);
-  }
-
-  @override
-  void toggle() {
-    if (widget.disabled) return;
-    if (widget.grouped) {
-      notifyChanged(!value);
-    } else if (!value || widget.toggleable) {
-      setValue(!value);
-    }
-  }
+  final ValueChanged<T>? _onSelected;
+  final ValueChanged<bool>? _onChanged;
 
   @override
-  Widget build(BuildContext context) {
-    final showMark = widget.builder == null && (widget.style == null || widget.label != null);
-    final item = buildToggle(
-      focusNode: _focusNode(),
-      style: widget.style ?? StyleContext(context).getStyle(Tokens.radio),
-      disabled: widget.disabled,
-      semantics: Semantics(
-        mergeDescendants: true,
-        properties: SemanticsProperties(
-          enabled: !widget.disabled,
-          toggled: widget.grouped ? null : value,
-          checked: widget.grouped ? value : null,
-          inMutuallyExclusiveGroup: widget.grouped,
-          onTap: widget.disabled ? null : toggle,
-        ),
-      ),
-      builder: widget.builder,
-      label: widget.label,
-      indicator: showMark ? Div(style: value ? _checked : _unchecked) : null,
-    );
-    return widget.itemBuilder?.call(item) ?? item;
-  }
-}
-
-/// 分组内部使用。只在遍历时读取当前布局顺序，避免注册顺序、重排、RTL 和换行互相干扰。
-/// 不改写外部节点的 skipTraversal，也不影响组里的其他输入和独立布尔控件。
-class RadioTraversalPolicy extends ReadingOrderTraversalPolicy {
-  final _members = <FocusNode, _RadioState>{};
-
-  @override
-  Iterable<FocusNode> sortDescendants(Iterable<FocusNode> descendants, FocusNode currentNode) {
-    if (_members.length < 2) return super.sortDescendants(descendants, currentNode);
-
-    // 从已有焦点离组时直接跳出。进入有选中项的组时先过滤再排序，
-    // 让大组的非目标项不参与逐行几何排序，也不修改外部焦点节点。
-    final entry = _members.containsKey(currentNode)
-        ? currentNode
-        : descendants.where((node) => _members[node]?.value == true).firstOrNull;
-    if (entry != null) {
-      return super.sortDescendants(
-        descendants.where((node) => node == entry || !_members.containsKey(node)),
-        currentNode,
-      );
-    }
-
-    // 无选项或已选项不可遍历时，保留阅读顺序中的第一个可用按钮。
-    final sorted = super.sortDescendants(descendants, currentNode);
-    final first = sorted.where(_members.containsKey).firstOrNull;
-    return sorted.where((node) => node == first || !_members.containsKey(node));
+  ValueChanged<Object?>? get onChanged {
+    final callback = _onChanged;
+    return callback == null ? null : (next) => callback(next as bool);
   }
 
   @override
-  bool inDirection(FocusNode currentNode, TraversalDirection direction) {
-    if (!_members.containsKey(currentNode)) return super.inDirection(currentNode, direction);
-    if (_members.length < 2) return true;
-    final rtl = currentNode.context?.getInheritedWidgetOfExactType<Directionality>()?.textDirection == .rtl;
-    final forward = switch (direction) {
-      .left => rtl,
-      .right => !rtl,
-      .up => false,
-      .down => true,
-    };
-    final scope = currentNode.nearestScope;
-    final active = _members.keys.where(
-      (node) => node.canRequestFocus && !node.skipTraversal && node.nearestScope == scope,
-    );
-    final ordered = ReadingOrderTraversalPolicy.sort(active).toList();
-    final index = ordered.indexOf(currentNode);
-    if (index < 0 || ordered.length < 2) return true;
-    final next = ordered[(index + (forward ? 1 : -1)) % ordered.length];
-    final item = _members[next]!;
-    FocusUtil.requestFocus(next, reason: .keyboard, ensureVisible: true);
-    // 方向键只选中；回到已选项不等同于再次点击，不触发可选组的反选。
-    if (!item.value) item.toggle();
-    return true;
-  }
+  // ignore: no_logic_in_create_state
+  RadioState<T> createState() => Components.instance.createRadioState<T>();
 }

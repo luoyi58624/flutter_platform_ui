@@ -63,12 +63,12 @@ class _DrawerExampleState extends State<DrawerExample> {
                 child: '筛选文件类型',
               ),
               Expanded(
-                child: AndroidCheckboxGroup<String>(
+                child: CheckboxGroup<String>(
                   value: _types,
                   onChanged: (value) => draft = value,
                   child: Builder(
                     builder: (context) {
-                      final group = AndroidCheckboxGroup.of(context);
+                      final group = CheckboxGroup.of(context);
                       return Scroll(
                         primary: false,
                         children: [
@@ -76,7 +76,7 @@ class _DrawerExampleState extends State<DrawerExample> {
                             AndroidListTile(
                               title: type,
                               selected: group.hasElement(type),
-                              trailing: AndroidCheckbox<String>(value: type),
+                              trailing: Checkbox<String>(value: type),
                               onTap: (_) => group.modelValue = type,
                             ),
                         ],

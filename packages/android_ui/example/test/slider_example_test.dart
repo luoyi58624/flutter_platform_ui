@@ -6,7 +6,7 @@ import 'package:core_widgets/cores.dart' show Text;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
-import 'package:android_ui/android_ui.dart' show Scroll, AndroidSlider;
+import 'package:android_ui/android_ui.dart' show Scroll, Slider;
 
 import 'support/gallery_find.dart';
 import 'support/evidence.dart';
@@ -33,7 +33,7 @@ void main() {
 
   testWidgets('连续拖动音量只刷新读数，三个滑块、重置按钮和播放时长配置保持不变', (tester) async {
     await mount(tester);
-    final model = tester.widget<AndroidSlider<double>>(volume).modelValue!;
+    final model = tester.widget<Slider<double>>(volume).modelValue!;
     final stable = [clip, rate, volume, reset, GalleryFind.text('播放时长 1:36'), GalleryFind.text('1.25×')];
     final before = [for (final f in stable) tester.widget(f)];
     final start = tester.getCenter(thumb(volume));
@@ -61,8 +61,8 @@ void main() {
   for (final rtl in [false, true]) {
     testWidgets('区间与倍速分别改变播放时长，重置恢复两端 · ${rtl ? "320 宽大字 RTL" : "桌面"}', (tester) async {
       await mount(tester, narrow: rtl);
-      final range = tester.widget<AndroidSlider<List<double>>>(clip).modelValue!;
-      final speed = tester.widget<AndroidSlider<double>>(rate).modelValue!;
+      final range = tester.widget<Slider<List<double>>>(clip).modelValue!;
+      final speed = tester.widget<Slider<double>>(rate).modelValue!;
       final start = tester.getCenter(thumb(clip));
       final end = tester.getCenter(thumb(clip, 1));
       final direction = rtl ? -1.0 : 1.0;

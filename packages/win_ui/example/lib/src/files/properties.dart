@@ -278,7 +278,7 @@ class _FilePropertiesState extends State<_FileProperties> {
             spacing: 14,
             runSpacing: 7,
             children: [
-              WinCheckbox(
+              Checkbox.toggle(
                 key: const ValueKey('properties-readonly'),
                 value: readOnly ?? false,
                 indeterminate: readOnly == null,
@@ -286,7 +286,7 @@ class _FilePropertiesState extends State<_FileProperties> {
                 disabled: !editable,
                 onChanged: (v) => setState(() => readOnly = v),
               ),
-              WinCheckbox(
+              Checkbox.toggle(
                 key: const ValueKey('properties-hidden'),
                 value: hidden ?? false,
                 indeterminate: hidden == null,

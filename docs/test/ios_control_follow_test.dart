@@ -49,13 +49,13 @@ void main() {
 
   testWidgets('声音设置：音量滑块和开关横拖后可在控件外往返，经过其他控件不串值', (tester) async {
     await tester.preview(iosControls(), width: 359, height: 480);
-    final slider = find.byType(IosSlider);
+    final slider = find.byType(Slider<double>);
     final thumb = find.byKey(const ValueKey('slider-thumb-0'));
-    final toggle = find.byType(IosSwitch);
+    final toggle = find.byType(Switch);
     final version = tester.label('iOS 26');
     final tone = tester.label('Bell');
-    double volume() => tester.widget<IosSlider>(slider).modelValue!.value;
-    bool sound() => tester.widget<IosSwitch>(toggle).modelValue!.value;
+    double volume() => tester.widget<Slider<double>>(slider).modelValue!.value;
+    bool sound() => tester.widget<Switch>(toggle).modelValue!.value;
     final track = tester.getRect(slider);
     final y = tester.getCenter(version).dy;
     final adjust = await tester.startGesture(tester.getCenter(thumb));
@@ -97,7 +97,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(glass, findsNothing);
       expect(sound(), cancel);
-      expect(tester.widget<IosSlider>(slider).disabled, !cancel);
+      expect(tester.widget<Slider<double>>(slider).disabled, !cancel);
       expect(volume(), 50);
       expect(tester.widget<Div>(tone).selected, isTrue);
       expect(tester.widget<Div>(version).selected, isTrue);

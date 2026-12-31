@@ -31,7 +31,7 @@ import 'package:android_ui/android_ui.dart'
         AndroidForm,
         IconButton,
         AndroidInput,
-        AndroidSwitch,
+        Switch,
         AndroidVersion,
         InputState;
 import 'package:win_ui/win_ui.dart'
@@ -222,7 +222,7 @@ void main() {
     editor.selectAll();
     editor.insertText('Piano');
     await tester.pump();
-    await tester.tap(find.byType(AndroidSwitch));
+    await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
     for (final version in [AndroidVersion.m2, AndroidVersion.m3]) {
       await tester.tap(label(version.name.toUpperCase()));

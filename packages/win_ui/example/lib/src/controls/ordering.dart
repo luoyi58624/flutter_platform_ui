@@ -66,7 +66,7 @@ class _Ordering extends State<OrderingSample> {
             disabled: _locked || index == _order.length - 1,
             onTap: (_) => _move(_current, index + 1),
           ),
-          WinCheckbox(
+          Checkbox.toggle(
             key: const ValueKey('folder-lock'),
             value: _locked,
             label: '锁定顺序',

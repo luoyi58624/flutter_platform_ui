@@ -133,7 +133,7 @@ class IosListTile extends StatelessWidget {
   /// 结束侧的辅助信息，例如当前选择的名称。
   final Object? additionalInfo;
 
-  /// 末尾操作，可直接放入 IosSwitch。
+  /// 末尾操作，可直接放入 Switch。
   final Object? trailing;
 
   /// 点击、键盘或读屏激活整行时回调。

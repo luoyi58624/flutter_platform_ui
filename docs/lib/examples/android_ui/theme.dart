@@ -57,10 +57,7 @@ class const AndroidThemeExample({super.key}) extends HookWidget {
           spacing: 8,
           children: [
             const Div(style: .new(fontSize: 12), child: 'Tokens.button'),
-            AndroidSwitch(
-              value: enabled.value,
-              onChanged: (v) => enabled.value = v,
-            ),
+            Switch(value: enabled.value, onChanged: (v) => enabled.value = v),
           ],
         ),
         Div(

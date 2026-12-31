@@ -2,7 +2,7 @@
 
 ## 默认外观 · 独立切换
 
-点圆点、方框或旁边的文字都可以切换，点 Priority 试试标签的选中态。只需传入 `label`，不必自己维护显示状态。要替换标记，使用 `builder`；只传 `style` 不传文字和构建器时，单选框与复选框仍只绘制指定样式。
+点圆点、方框或旁边的文字都可以切换，点 Priority 试试标签的选中态。独立使用时写 `Radio.toggle(label: '快递')` 和 `Checkbox.toggle(label: '礼品包装')`，不必自己维护显示状态。要替换标记，使用 `builder`；只传 `style` 不传文字和构建器时，单选框与复选框仍只绘制指定样式。
 
 <flutter-preview name="baseChoices" expanded>
 
@@ -18,7 +18,7 @@
 
 ## 定制分组 · 互斥与多选
 
-交通方式只能选一个，附加服务最多选两项。
+交通方式只能选一个，附加服务最多选两项。在 `RadioGroup<T>` 和 `CheckboxGroup<T>` 的子树里直接写 `Radio` 和 `Checkbox`。默认把 `label` 当作选项值；业务值与标签不同时，显式传入 `value`。
 
 <flutter-preview name="baseGroups">
 

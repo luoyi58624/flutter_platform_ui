@@ -17,7 +17,7 @@
 | [`IosSelectionStyle`、`IosMagnifier`、`IosTextSelectionToolbar`](../../docs/docs/ios_ui/text_selection.md) | 文本选区、放大镜与可扩展的编辑命令 |
 | [`IosColorWell`、`IosColorPicker`](../../docs/docs/ios_ui/color_picker.md) | 确认式色井、内嵌色板、光谱和通道编辑 |
 | [`IosPageView`、`IosPageControl`、`PageDriver`](../../docs/docs/ios_ui/pages.md) | 按需构建、页码进度和拖动圆点翻页 |
-| [`IosRangeSlider`](../../docs/docs/ios_ui/range_slider.md) | 双端点、交换与延迟提交 |
+| [`Slider.range`](../../docs/docs/ios_ui/range_slider.md) | 双端点、交换与延迟提交 |
 | [`IosTabs`、`TabItem`](../../docs/docs/ios_ui/tabs.md) | 页内滑选、标题滚动与正文保活 |
 | [`IosProgressView`](../../docs/docs/ios_ui/progress.md) | 已知与未知进度、缓冲、环形读数 |
 | [`IosLabel`、`IosContentUnavailableView`](../../docs/docs/ios_ui/feedback.md) | 图文标签、可恢复的空状态和无搜索结果 |
@@ -31,7 +31,7 @@
 | [`IosCalendar`](../../docs/docs/ios_ui/calendar.md) | 翻月、年份定位和不可选日期过滤 |
 | [`IosTimePicker`、`IosTimerPicker`](../../docs/docs/ios_ui/time_picker.md) | 12/24 小时制、秒列、范围与时长步长 |
 | [`IosMultiPicker`、`IosPickerField`、`IosDatePickerField`、`IosTimePickerField`](../../docs/docs/ios_ui/picker_field.md) | 独立或级联多列、Sheet 草稿和确认提交 |
-| [`IosCheckbox`、`IosCheckboxGroup`、`IosRadio`、`IosRadioGroup`](../../docs/docs/ios_ui/choice.md) | 半选、多选数量限制与键盘单选 |
+| [`Checkbox`、`CheckboxGroup`、`Radio`、`RadioGroup`](../../docs/docs/ios_ui/choice.md) | 半选、多选数量限制与键盘单选 |
 | [`IosStepper`](../../docs/docs/ios_ui/choice.md) | 步长、边界循环、长按连发和跨按钮滑选 |
 | [`IosForm`、`IosFormSection`、`IosFormRow`、`IosTextFormFieldRow`](../../docs/docs/ios_ui/form.md) | 可校验的内缩或平面表单，支持模型提交、纠错与重置 |
 | [`IosScrollView`、`IosSliverScrollView`、`IosSliverNavigationBar`](../../docs/docs/ios_ui/scroll_view.md) | 可折叠的大标题和吸顶栏，兼容两种滚动视口 |
@@ -39,8 +39,8 @@
 | [`IosApp`、`IosTheme`、`IosColors`](../../docs/docs/ios_ui/app.md) | 切换 iOS 版本、明暗模式、主题与导航器 |
 | [`IosPageScaffold`、`IosPageRoute`、`IosPage`](../../docs/docs/ios_ui/app.md) | 安全区、侧滑返回、全屏表单和声明式页面 |
 | [`IosTabScaffold`、`IosTabView`、`IosTabController`](../../docs/docs/ios_ui/app.md) | 按需创建并保留独立的标签页导航栈 |
-| `IosSwitch` | 点击或横拖切换，异步确认期间显示加载状态 |
-| `IosSlider` | 单值调节，支持连续或按步长调节、键盘和读屏操作 |
+| `Switch` | 点击或横拖切换，异步确认期间显示加载状态 |
+| `Slider` | 单值调节，支持连续或按步长调节、键盘和读屏操作 |
 | `ButtonGroup<T>.single` | 在一组 `Option` 之间滑动单选，支持逐项禁用 |
 | `IosActivityIndicator` | 八段加载指示器，支持暂停、自定义颜色、半径和读屏描述 |
 | `IosTextField` | 单行、密码与多行编辑，支持前后缀、长度限制和清除按钮 |
