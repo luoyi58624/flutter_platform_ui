@@ -4,7 +4,7 @@ import 'package:core_widgets/style.dart';
 
 import 'example_page.dart';
 
-/// 对照正文与六级标题的默认样式，再把它们放进同一段文字里。
+/// 对照正文与六级标题的默认样式，展示段落、行内修饰和富文本混排。
 class TextPage extends StatelessWidget {
   const TextPage({super.key});
 
@@ -63,17 +63,19 @@ class TextPage extends StatelessWidget {
                     '周六早上 ',
                     H4('06:30', style: _blue),
                     ' 在',
-                    Text(
-                      '白塔码头',
-                      style: .new(fontWeight: .bold, textBackgroundColor: .new(0xffffe7a3)),
-                    ),
+                    Mark(B('白塔码头')),
                     '集合。沿木栈道向东走 ',
                     H5('800 米'),
                     '，就能看见海边的第一座灯塔。',
                   ], style: .new(lineHeight: 1.7)),
+                  Small(['出发时间已从 ', Del('07:00'), ' 调整为 ', Ins('06:30'), '。']),
                 ],
               ),
             ),
+            const Text('段落与行内修饰', style: _label),
+            const P([B('粗体'), ' · ', I('Italic'), ' · ', U('下划线'), ' · ', Mark('高亮'), ' · ', Small('小号文字')]),
+            const P(['水的化学式是 H', Sub('2'), 'O，圆的面积是 πr', Sup('2'), '。']),
+            const P(['按 ', Kbd('Ctrl'), ' + ', Kbd('C'), ' 复制代码 ', Code("print('Hello')"), '。']),
           ],
         ),
       ),

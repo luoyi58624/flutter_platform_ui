@@ -49,7 +49,7 @@ class Text extends Div {
   /// 文字或行内片段的语义标识。显式传入的 [semantics] 优先。
   final String? semanticsIdentifier;
 
-  /// 标题子类指定要合并的样式变量，普通文字不读取预设。
+  /// 子类指定要合并的样式变量，普通文字不读取预设。
   @protected
   Symbol? get styleToken => null;
 
@@ -60,9 +60,10 @@ class Text extends Div {
           ? null
           : Semantics(properties: SemanticsProperties(identifier: semanticsIdentifier)));
 
-  /// 有独立交互、语义或订阅的文字需要真实节点，不能压成静态片段。
+  /// 有独立交互、语义、订阅或上下标位移的文字不能压成静态片段。
   bool get _canInline =>
       styleToken == null &&
+      style?.transform == null &&
       identical(event, _defaultEvent) &&
       super.semantics == null &&
       key is! GlobalKey &&

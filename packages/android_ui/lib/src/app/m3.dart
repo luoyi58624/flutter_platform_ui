@@ -25,6 +25,18 @@ final _m3Style = Style(
     Tokens.h4: const Style(fontSize: 32, fontWeight: .w400),
     Tokens.h5: const Style(fontSize: 28, fontWeight: .w400),
     Tokens.h6: const Style(fontSize: 24, fontWeight: .w400),
+    Tokens.p: const Style(lineHeight: 1.5),
+    Tokens.mark: const Style(textBackgroundColor: .new(0x66ffd54f)),
+    Tokens.small: const Style(fontSize: 12),
+    Tokens.code: const Style(fontFamily: 'monospace', textBackgroundColor: .new(0x206750a4)),
+    Tokens.kbd: const Style(
+      fontFamily: 'monospace',
+      fontSize: 13,
+      padding: .symmetric(horizontal: 5, vertical: 1),
+      bgColor: .new(0x206750a4),
+      border: .all(borderColor: .new(0x66938f99)),
+      borderRadius: .all(.circular(6)),
+    ),
     Tokens.button: const ButtonThemeData(
       minWidth: 64,
       minHeight: 40,

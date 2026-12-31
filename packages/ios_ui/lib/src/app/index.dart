@@ -77,6 +77,18 @@ class IosComponents extends Components {
         Tokens.h4: const Style(fontSize: 20, fontWeight: .w600),
         Tokens.h5: const Style(fontSize: 17, fontWeight: .w600),
         Tokens.h6: const Style(fontSize: 15, fontWeight: .w600),
+        Tokens.p: const Style(lineHeight: 1.4),
+        Tokens.mark: const Style(textBackgroundColor: .new(0x66ffcc00)),
+        Tokens.small: const Style(fontSize: 13),
+        Tokens.code: const Style(fontFamily: 'Menlo', textBackgroundColor: .new(0x208e8e93)),
+        Tokens.kbd: const Style(
+          fontFamily: 'Menlo',
+          fontSize: 13,
+          padding: .symmetric(horizontal: 5, vertical: 1),
+          bgColor: .new(0x208e8e93),
+          border: .all(borderColor: .new(0x668e8e93)),
+          borderRadius: .all(.circular(5)),
+        ),
         // 内边距由内容决定，纯图标不继承基础文字按钮的留白。
         Tokens.button: ButtonThemeData(
           minWidth: 44,

@@ -181,6 +181,18 @@ class WinComponents extends Components {
       Tokens.h4: const Style(fontSize: 20, fontWeight: .w600),
       Tokens.h5: const Style(fontSize: 18, fontWeight: .w600),
       Tokens.h6: const Style(fontSize: 16, fontWeight: .w600),
+      Tokens.p: const Style(lineHeight: 1.5),
+      Tokens.mark: const Style(textBackgroundColor: .new(0x66ffd54a)),
+      Tokens.small: Style(fontSize: font - 2),
+      Tokens.code: const Style(fontFamily: 'Consolas', textBackgroundColor: .new(0x1a808080)),
+      Tokens.kbd: const Style(
+        fontFamily: 'Consolas',
+        fontSize: 13,
+        padding: .symmetric(horizontal: 5, vertical: 1),
+        bgColor: .new(0x1a808080),
+        border: .all(borderColor: .new(0x77808080)),
+        borderRadius: .all(.circular(2)),
+      ),
       // 最小尺寸跟随局部 WinFluent 密度，不继承基础按钮的尺寸。
       Tokens.button: const ButtonThemeData(iconSize: 14, padding: .symmetric(horizontal: 12, vertical: 3)),
       Tokens.iconButton: const Style(iconSize: 16),

@@ -104,6 +104,21 @@ class Tokens {
   /// 六级标题样式（Style）。
   static const h6 = #h6;
 
+  /// 段落样式（Style）。
+  static const p = #p;
+
+  /// 高亮文字样式（Style）。
+  static const mark = #mark;
+
+  /// 小号文字样式（Style）。
+  static const small = #small;
+
+  /// 行内代码样式（Style）。
+  static const code = #code;
+
+  /// 键盘按键样式（Style）。
+  static const kbd = #kbd;
+
   /// 按钮和按钮组共用的尺寸、排版、背景与描边（ButtonThemeData）。
   static const button = #button;
 

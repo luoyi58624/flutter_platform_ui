@@ -67,6 +67,18 @@ class Components {
       Tokens.h4: Style(fontSize: 18, fontWeight: .bold),
       Tokens.h5: Style(fontSize: 16, fontWeight: .bold),
       Tokens.h6: Style(fontSize: 14, fontWeight: .bold),
+      Tokens.p: Style(lineHeight: 1.6),
+      Tokens.mark: Style(textBackgroundColor: .new(0x66ffce45)),
+      Tokens.small: Style(fontSize: 13),
+      Tokens.code: Style(fontFamily: 'monospace', textBackgroundColor: .new(0x1a64748b)),
+      Tokens.kbd: Style(
+        fontFamily: 'monospace',
+        fontSize: 13,
+        padding: .symmetric(horizontal: 5, vertical: 1),
+        bgColor: .new(0x1a64748b),
+        border: .all(borderColor: .new(0x6664748b)),
+        borderRadius: .all(.circular(4)),
+      ),
       Tokens.button: ButtonThemeData(
         minWidth: 64,
         minHeight: 40,
