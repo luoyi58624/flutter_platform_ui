@@ -50,6 +50,31 @@ class _ParentPainter extends CustomPainter {
 }
 
 void main() {
+  testWidgets('共享表头整份替换默认外观，显式 TableStyle 不再读取共享表头', (tester) async {
+    final controller = TableController(
+      rowKey: 'id',
+      columns: const [.new(title: '名称', prop: 'id')],
+      data: const [
+        {'id': 1},
+      ],
+    );
+    addTearDown(controller.dispose);
+    const header = Style(color: .new(0xff336699));
+    final shared = find.byWidgetPredicate((w) => w is Div && identical(w.style, header));
+    Widget scene(TableStyle? style) => _host(
+      Div(
+        style: const .new(vars: {Tokens.table: TableThemeData(headerStyle: header)}),
+        child: Table(controller: controller, style: style),
+      ),
+    );
+    await tester.pumpWidget(scene(null));
+    expect(shared, findsOneWidget);
+    expect(tester.renderObject<RenderDiv>(shared).committedResolvedStyle.box.bgColor, isNull);
+    await tester.pumpWidget(scene(const .new()));
+    expect(shared, findsNothing);
+    expect(_text('名称'), findsOneWidget);
+  });
+
   testWidgets('鼠标在固定表头上滚动正文，表头悬停不中断', (tester) async {
     final controller = TableController(
       rowKey: 'id',
@@ -172,6 +197,41 @@ void main() {
     expect(tester.getTopLeft(_text('值 500').hitTestable().first).dx, tester.getTopLeft(_text('列 500')).dx);
     expect(tester.getTopLeft(_text('左')), left);
     expect(tester.getTopLeft(_text('右')), right);
+  });
+
+  testWidgets('拖动表头优先匹配顶层键，换序后按新下标移动整个分组', (tester) async {
+    final controller = TableController(
+      columnReorderable: true,
+      columns: const [
+        .new(
+          key: 'group',
+          title: '分组',
+          children: [
+            .new(key: 'b', visible: false),
+            .new(key: 'a', title: '甲', width: 80),
+          ],
+        ),
+        .new(key: 'b', title: '乙', width: 80),
+        .new(key: 'c', title: '丙', width: 80),
+      ],
+    );
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(_host(Table(controller: controller)));
+
+    Future<void> dragToEnd(String title) async {
+      final gesture = await tester.startGesture(tester.getCenter(_text(title)), kind: .mouse);
+      await gesture.moveBy(const .new(20, 0));
+      await tester.pump();
+      await gesture.moveBy(const .new(160, 0));
+      await gesture.up();
+      await tester.pumpAndSettle();
+    }
+
+    await dragToEnd('乙');
+    expect(controller.columnOrderKeys, ['group', 'c', 'b']);
+    await dragToEnd('甲');
+    expect(controller.columnOrderKeys, ['c', 'b', 'group']);
+    await tester.pumpWidget(const TestBox(width: 0, height: 0));
   });
 
   testWidgets('滚动至末端后筛选及收窄列，双轴在同一帧完成偏移修正并派发新范围', (tester) async {
@@ -724,9 +784,11 @@ void main() {
   });
 
   final icons = PlatformIcons.current;
+  const customCheck = SizedBox.square(key: ValueKey('check'), dimension: 10);
+  const customMixed = SizedBox.square(key: ValueKey('mixed'), dimension: 10);
   final tableIcons = (
-    check: icons.check,
-    remove: icons.remove,
+    check: customCheck,
+    remove: customMixed,
     expand: icons.tableExpand,
     ascending: icons.sortAscending,
     descending: icons.sortDescending,
@@ -752,11 +814,14 @@ void main() {
     controller.select({'id': 3});
     controller.select({'id': 1});
     expect(read(), TableSelectionState.none);
+    expect(controller.selectedRowCount, 1, reason: '计入本页已选的锁定行，不计入跨页键');
     controller.select({'id': 2, 'locked': true});
     expect(read(), TableSelectionState.all);
+    expect(controller.selectedRowCount, 2);
     expect(visits, 4);
     controller.toggleAllSelection(where: selectable);
     expect(controller.selectedRowKeys, {1, 3});
+    expect(controller.selectedRowCount, 1);
     expect(read(), TableSelectionState.none);
     controller.data = const [
       {'id': 3},
@@ -798,6 +863,7 @@ void main() {
     final seen = <TableSelectionState>[];
     controller.addListener(() => seen.add(read()));
     controller.selectedRowKeys = [3, 3, 10001];
+    expect(controller.selectedRowCount, 1);
     expect(controller.selectionState(), TableSelectionState.partial);
     controller.selectedRows = const [
       {'id': 2, 'locked': true},
@@ -820,9 +886,11 @@ void main() {
 
     // 大范围替换不需要为每个键单独查索引。
     controller.selectedRowKeys = List.generate(10000, (i) => i);
+    expect(controller.selectedRowCount, 10000);
     expect(controller.selectionState(), TableSelectionState.all);
     expect(read(), TableSelectionState.all);
     controller.selectedRowKeys = [12000];
+    expect(controller.selectedRowCount, 0);
     expect(controller.selectionState(), TableSelectionState.none);
     expect(read(), TableSelectionState.none);
   });
@@ -855,8 +923,13 @@ void main() {
       ),
     );
     final checks = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.checked != null);
-    final arrows = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.expanded != null);
+    final arrows = find.byType(Button);
+    bool? expanded(Finder arrow) =>
+        tester.getSemantics(arrow).getSemanticsData().flagsCollection.isExpanded.toBoolOrNull();
     expect(checks, findsNWidgets(4));
+    expect(arrows, findsNWidgets(3));
+    expect(expanded(arrows.first), isFalse);
+    expect(tester.widget<Button>(arrows.first).style?.onDisabled, isNull);
     for (final target in [checks.first, checks.last, arrows.first]) {
       expect(tester.getSize(target), const Size.square(40));
     }
@@ -873,15 +946,20 @@ void main() {
     expect(controller.selectedRowKeys, {1});
     final mixed = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.mixed == true);
     expect(tester.getCenter(mixed), centers.first);
+    expect(find.byWidget(customMixed), findsOneWidget);
+    expect(find.byWidget(customCheck), findsOneWidget);
     tester.widget<Div>(mixed).semantics!.properties.onTap!();
     await tester.pump();
     expect(controller.selectedRowKeys, {1, 2});
     expect(mixed, findsNothing);
-    expect(find.byWidget(icons.check as Icon), findsNWidgets(3));
+    expect(find.byWidget(customCheck), findsNWidgets(3));
+    expect(find.byWidget(customMixed), findsNothing);
     await tester.tapAt(tester.getCenter(arrows.first));
     await tester.pumpAndSettle();
     expect(_text('详情'), findsOneWidget);
-    expect(find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.expanded == true), findsOneWidget);
+    expect(expanded(arrows.first), isTrue);
+    expect(expanded(arrows.last), isFalse);
+    expect(tester.widget<Button>(arrows.first).selected, isFalse);
     await tester.pumpWidget(const TestBox(width: 0, height: 0));
   });
   testWidgets('展开列和升降序标记使用当前平台的图标', (tester) async {
@@ -896,7 +974,7 @@ void main() {
       ],
     );
     addTearDown(controller.dispose);
-    await tester.pumpWidget(_host(Table(controller: controller, icons: tableIcons)));
+    await tester.pumpWidget(_host(Table(controller: controller)));
     expect(find.byWidget(icons.tableExpand as Icon), findsOneWidget);
     for (final indicator in [icons.sortAscending, icons.sortDescending]) {
       await tester.tapAt(tester.getCenter(_text('Name')));
@@ -964,7 +1042,7 @@ void main() {
     await tester.pumpWidget(const TestBox(width: 0, height: 0));
   }, timeout: Timeout(Duration(seconds: 1)));
 
-  testWidgets('选择列的全选和单选可在无国际化作用域下使用', (tester) async {
+  testWidgets('无国际化和外部图标时，全选和半选标记保持白色居中，不随正文字号缩放', (tester) async {
     final controller = TableController(
       rowKey: 'id',
       data: const [
@@ -974,17 +1052,31 @@ void main() {
       columns: const [TableColumn(type: TableColumnType.checkbox)],
     );
     addTearDown(controller.dispose);
-    await tester.pumpWidget(_host(Table(controller: controller, icons: tableIcons)));
+    await tester.pumpWidget(
+      _host(
+        MediaQuery(
+          data: const .new(textScaler: .linear(2)),
+          child: Table(controller: controller),
+        ),
+      ),
+    );
     final checkboxes = _checkboxCenters(tester);
     expect(checkboxes, hasLength(3));
+    expect(find.byType(Icon), findsNothing);
     await tester.tapAt(checkboxes[0]);
     await tester.pump();
     expect(controller.selectedRowKeys, {1, 2});
+    expect(find.byWidget(icons.check as Icon), findsNWidgets(3));
     await tester.tapAt(checkboxes[1]);
     await tester.pump();
     expect(controller.selectedRowKeys, {2});
-    expect(find.byWidget(icons.check as Icon), findsOneWidget);
-    expect(find.byWidget(icons.remove as Icon), findsOneWidget);
+    for (final (mark, center) in [(icons.check, checkboxes.last), (icons.remove, checkboxes.first)]) {
+      final icon = find.byWidget(mark as Icon);
+      expect(icon, findsOneWidget);
+      expect(tester.getCenter(icon), center);
+      expect(tester.getSize(icon), const Size.square(12));
+      expect(tester.element<DivElement>(icon).currentStyle.inheritedBox.iconColor, const Color(0xffffffff));
+    }
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const TestBox(width: 0, height: 0));
   }, timeout: Timeout(Duration(seconds: 1)));

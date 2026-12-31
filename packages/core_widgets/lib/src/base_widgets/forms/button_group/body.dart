@@ -119,12 +119,14 @@ class _GroupBodyState<T> extends State<_GroupBody<T>> {
     }
     // 只转交给本次更新仍可用的项。清空后异步补回不能从用户已进入的其它控件抢焦点。
     _restoreFocus = false;
-    final style = group.defaultStyle(context)?.merge(group.style) ?? group.style;
+    final theme = group.inheritTheme ? Div.maybeOf(context)?.getVar<ButtonThemeData>(Tokens.button) : null;
+    final style = group.style ?? group.defaultStyle(context) ?? group._containerStyle(theme);
     final groupStyle = style?.resolveEnvironment(context);
+    late final preset = group._presetItemStyle(theme);
 
     Widget item(int index) {
       final data = group.items[index];
-      final state = ButtonGroupItemState<T>._(group, groupStyle, index, _selected, _disabled);
+      final state = ButtonGroupItemState<T>._(group, groupStyle, theme, index, _selected, _disabled);
       final node = _nodes.putIfAbsent(data.value, () => FocusNode(debugLabel: 'ButtonGroup ${data.value}'));
       node.skipTraversal = data != entry;
       void invoke() => _invoke(data.value);
@@ -134,11 +136,15 @@ class _GroupBodyState<T> extends State<_GroupBody<T>> {
         autofocus: group.autofocus && data == entry,
         selected: state.selected,
         disabled: state.disabled,
-        style: Style(
-          alignment: .center,
-          widthFactor: 1,
-          heightFactor: 1,
-        ).merge(group.itemStyleBuilder?.call(context, state)).merge(group.itemStyle).merge(data.style),
+        style:
+            data.style ??
+            group.itemStyle ??
+            group.itemStyleBuilder?.call(context, state) ??
+            (theme != null || !group.inheritTheme
+                ? preset
+                : data.child is Widget
+                ? _defaultItem
+                : _textItem),
         event: Button.wrapEvent(
           event: Event(onKeyDown: (e) => _key(e, data.value), onFocus: (_) => _focused(data.value)),
           onTap: (_) => invoke(),

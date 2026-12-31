@@ -46,8 +46,10 @@ class const BottomTabBar({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final base = const Style(height: 56).merge(style);
+    final surface = style ?? StyleContext(context).getStyle(Tokens.bottomTabBar) ?? _defaultBottomTabBarStyle;
+    final base = surface.height == null ? surface.copyWith(height: _defaultBottomTabBarStyle.height) : surface;
     return Card(
+      inheritTheme: false,
       style: base._withInset(context, MediaQuery.paddingOf(context).bottom),
       child: SafeArea(top: false, child: Builder(builder: _buildRow)),
     );
@@ -55,18 +57,8 @@ class const BottomTabBar({
 
   /// 选中外观由 itemStyle.onSelected 提供。
   Widget _buildRow(BuildContext context) {
-    final effectiveItemStyle = Style(
-      alignment: .center,
-      userSelect: .none,
-      clipBehavior: .none,
-      onDisabled: const Style(opacity: .36),
-    ).merge(itemStyle);
-    final effectiveLabelStyle = const Style(
-      fontSize: 12,
-      maxLines: 1,
-      softWrap: false,
-      textOverflow: .ellipsis,
-    ).merge(labelStyle);
+    final effectiveItemStyle = itemStyle ?? _defaultBottomTabItemStyle;
+    final effectiveLabelStyle = labelStyle ?? _defaultBottomTabLabelStyle;
     return Div(
       style: const Style(clipBehavior: .hardEdge),
       child: Row(
@@ -86,7 +78,13 @@ class const BottomTabBar({
     void activate() => onChanged(index);
 
     final button = Div(
-      style: style.iconColor == null && style.color != null ? style.copyWith(iconColor: style.color) : style,
+      // 居中和跨项绘制由栏负责，图标默认跟随当前项的文字色。
+      style: style.copyWith(
+        alignment: style.alignment ?? Alignment.center,
+        userSelect: style.userSelect ?? UserSelect.none,
+        clipBehavior: style.clipBehavior ?? Clip.none,
+        iconColor: style.iconColor ?? style.color,
+      ),
       selected: selected,
       disabled: !item.enabled,
       event: item.enabled

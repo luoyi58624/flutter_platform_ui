@@ -39,6 +39,9 @@ final class StyleContext {
     throw _VarTypeError(key, T, value.runtimeType);
   }
 
+  /// 读取祖先提供的组件样式，再合并实例显式指定的属性。只订阅 [key]。
+  Style? getStyle(Object key, [Style? style]) => getVar<Style>(key)?.merge(style) ?? style;
+
   /// 鼠标是否悬停，读取时订阅 [Style.onHover] 对应的状态。
   bool get hasHover => _has(DivState.hovered);
 

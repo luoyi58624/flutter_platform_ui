@@ -2,7 +2,6 @@
 
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
@@ -17,9 +16,6 @@ import '../../selection/core/core.dart';
 import '../sized_image.dart';
 
 const double _imageSelectionOverlayMaxAlpha = 0.28;
-
-/// 图片内存缓存的上限：约 12 屏像素，封顶 256MB；只调大，不覆盖应用已有更大的设置。
-const int _maxCacheBytes = 256 << 20;
 
 /// 图片加载相位（render → 外壳的状态通道）。
 enum ImageLoadPhase { loading, ready, error }
@@ -71,18 +67,6 @@ class ElRenderImage extends RenderImage implements SelectionParticipantHost, Eve
        _disabled = disabled,
        _node = node,
        super(debugImageLabel: src);
-
-  static bool _cacheTuned = false;
-
-  static void _tuneImageCache() {
-    if (_cacheTuned) return;
-    _cacheTuned = true;
-    final view = ui.PlatformDispatcher.instance.views.firstOrNull;
-    if (view == null) return;
-    final cache = PaintingBinding.instance.imageCache;
-    final wanted = math.min((view.physicalSize.width * view.physicalSize.height * 4 * 12).toInt(), _maxCacheBytes);
-    if (wanted > cache.maximumSizeBytes) cache.maximumSizeBytes = wanted;
-  }
 
   ImageProvider _imageProvider;
 
@@ -361,7 +345,6 @@ class ElRenderImage extends RenderImage implements SelectionParticipantHost, Eve
       dispatcher.attach();
     }
     _selectionParticipant.reattachSelectionRoot();
-    _tuneImageCache();
     // 重挂时沿用上次解码框，命中内存缓存会同步出图；首次挂载等待布局。
     if (_box != null) {
       _resolve();

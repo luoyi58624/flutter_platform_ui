@@ -4,6 +4,8 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
+part 'style.dart';
+
 /// 覆盖正文的平铺水印，正文继续响应指针操作。
 class Watermark extends StatelessWidget {
   /// 在 [child] 上方重复绘制 [content]，不改变正文布局。
@@ -11,10 +13,10 @@ class Watermark extends StatelessWidget {
     super.key,
     required this.child,
     this.content,
-    this.fontSize = 16,
-    this.fontWeight = FontWeight.normal,
+    this.fontSize = _defaultFontSize,
+    this.fontWeight = _defaultFontWeight,
     this.fontFamily,
-    this.color = const Color(0x26000000),
+    this.color = _defaultColor,
     this.rotate = -22,
     this.gap = const Offset(100, 100),
     this.offset,
@@ -65,7 +67,7 @@ class Watermark extends StatelessWidget {
             ? null
             : _WatermarkPainter(
                 text: text,
-                textStyle: .new(fontSize: fontSize, fontWeight: fontWeight, fontFamily: fontFamily, color: color),
+                textStyle: _textStyle,
                 textDirection: Directionality.maybeOf(context) ?? .ltr,
                 rotate: rotate,
                 gap: gap,

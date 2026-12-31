@@ -10,7 +10,11 @@ import 'source_utils.dart';
 ImageProvider imageProviderForSource(String source, {double scale = 1.0, Map<String, String>? headers}) {
   final assetPath = assetPathForSource(source);
   if (assetPath != null) return AssetImage(assetPath);
-  return NetworkImage(source, scale: scale, headers: headers);
+  return NetworkImage(
+    source,
+    scale: scale,
+    headers: headers == null || headers.isEmpty ? null : .unmodifiable(headers),
+  );
 }
 
 /// web 没有应用层磁盘缓存。

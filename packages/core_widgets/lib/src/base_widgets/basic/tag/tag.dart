@@ -5,12 +5,33 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/foundation.dart' show FocusUtil;
 import 'package:core_widgets/style.dart';
 import 'package:core_widgets/widgets.dart';
+import 'package:el_annotation/el_annotation.dart' show ElMergeModel;
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 
 import '../../forms/checkbox/index.dart' show CheckboxGroup, CheckboxGroupScope;
 import '../../forms/form/index.dart' show FormModelValueMixin;
-import '../button.dart' show Button;
+import '../button/button.dart' show Button;
 import 'tag_group.dart' show TagGroup;
+
+part 'style.dart';
+
+/// [Tokens.tag]：标签的主体和删除按钮分别继承样式。
+@immutable
+class const TagThemeData({
+  /// 标签表面。
+  final Style? style,
+
+  /// 删除按钮。
+  final Style? closeStyle,
+}) implements ElMergeModel<TagThemeData> {
+  @override
+  TagThemeData merge(TagThemeData? other) => other == null
+      ? this
+      : .new(
+          style: style?.merge(other.style) ?? other.style,
+          closeStyle: closeStyle?.merge(other.closeStyle) ?? other.closeStyle,
+        );
+}
 
 /// 组合标签外观。用 [TagState.buildItem] 与 [TagState.buildCloseButton] 保留基础交互入口。
 typedef TagBuilder = Widget Function(BuildContext context, TagState state);
@@ -61,7 +82,7 @@ class Tag extends ModelValue<Object> {
   /// 可替换的关闭标记。
   final Object? closeIcon;
 
-  /// 标签外观，支持 [Style.onSelected] 和 [Style.onDisabled]。
+  /// 替换基础标签外观，支持 [Style.onSelected] 和 [Style.onDisabled]。
   final Style? style;
 
   /// 局部外观构建器；分组和表单模型仍由 [TagState] 管理。
@@ -135,7 +156,7 @@ class TagState extends State<Tag> with ModelValueMixin<Tag, Object>, FormModelVa
     final scope = _group;
     if (widget.disabled || scope == null) return widget.disabled;
     if (closable) return !interactive && scope.disabledRemove;
-    return selected ? scope.disabledRemove : scope.disabledAdd;
+    return scope.isLimited(value);
   }
 
   /// 可关闭组的数量下限只限制删除，主体仍可执行独立操作。
@@ -220,7 +241,7 @@ class TagState extends State<Tag> with ModelValueMixin<Tag, Object>, FormModelVa
     final button = Button(
       key: _closeKey,
       disabled: closeDisabled,
-      style: style,
+      style: style ?? const .new(),
       semanticLabel: semanticLabel,
       onTap: _activateClose,
       child: child,
@@ -241,17 +262,18 @@ class TagState extends State<Tag> with ModelValueMixin<Tag, Object>, FormModelVa
     _group = scope?.widget is TagGroup ? scope : null;
     final builder = widget.builder;
     if (builder != null) return builder(context, this);
+    final theme = widget.style == null || closable ? StyleContext(context).getVar<TagThemeData>(Tokens.tag) : null;
     final label = Div(child: widget.label ?? (widget.isToggle ? null : widget.value));
     return buildItem(
       context,
-      style: widget.style,
+      style: widget.style ?? theme?.style ?? (interactive ? _action : _plain),
       child: closable
           ? Row(
               mainAxisSize: .min,
               spacing: 6,
               children: [
                 Flexible(child: label),
-                buildCloseButton(child: widget.closeIcon ?? '×'),
+                buildCloseButton(style: theme?.closeStyle, child: widget.closeIcon ?? '×'),
               ],
             )
           : label,

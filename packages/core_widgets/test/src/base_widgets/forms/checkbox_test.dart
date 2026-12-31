@@ -11,6 +11,28 @@ void main() {
   final checkbox = find.byType(Checkbox);
   const size = Style(width: 28, height: 28);
 
+  testWidgets('默认方框可点文字切换，半选显示矢量横线，自绘不叠加默认标记', (tester) async {
+    final icons = PlatformIcons.current;
+    final check = find.byWidget(icons.check as Icon);
+    final mixed = find.byWidget(icons.remove as Icon);
+    Widget host(Checkbox box) => Directionality(
+      textDirection: .ltr,
+      child: Center(child: box),
+    );
+    await tester.pumpWidget(host(const .new(label: '选择')));
+    expect(tester.getSize(checkbox).height, greaterThanOrEqualTo(32));
+    expect(check, findsNothing);
+    await tester.tap(find.byWidgetPredicate((w) => w is Div && w.child == '选择'));
+    await tester.pump();
+    expect(check, findsOneWidget);
+    await tester.pumpWidget(host(const .new(indeterminate: true)));
+    expect(check, findsNothing);
+    expect(tester.getCenter(mixed), tester.getCenter(checkbox));
+    await tester.pumpWidget(host(.new(value: true, builder: (_, _) => const SizedBox.square(dimension: 24))));
+    expect(find.byType(Icon), findsNothing);
+    expect(tester.getSize(checkbox), const Size.square(24));
+  });
+
   testWidgets('装饰与外部焦点不会替换半选和键盘入口', (tester) async {
     final focus = FocusNode();
     addTearDown(focus.dispose);
@@ -93,10 +115,15 @@ void main() {
     await tester.tap(checkbox);
     await tester.pump();
     expect(group.disabledRemove, isTrue);
+    expect(group.isLimited('A'), isTrue);
+    expect(group.isLimited('A', indeterminate: true), isFalse);
+    expect(group.isLimited('B'), isFalse);
     group.modelValue = 'A';
     expect(changes, isEmpty);
     group.modelValue = 'B';
     expect(group.disabledAdd, isTrue);
+    expect(group.isLimited('A'), isFalse);
+    expect(group.isLimited('C', indeterminate: true), isTrue);
     group.addElement('C');
     group.addElement('B');
     expect(model.value, ['A', 'B']);
@@ -158,7 +185,7 @@ void main() {
               for (var i = 0; i < 5; i++)
                 Builder(
                   builder: (context) {
-                    CheckboxGroup.maybeOf(context, option: i);
+                    CheckboxGroup.of(context, option: i);
                     built.add(i);
                     return const SizedBox.shrink();
                   },

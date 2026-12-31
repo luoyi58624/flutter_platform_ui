@@ -4,6 +4,7 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/foundation.dart' show FocusUtil;
 import 'package:core_widgets/style.dart';
+import 'package:el_annotation/el_annotation.dart' show ElMergeModel;
 import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/rendering.dart'
     show RenderAbstractViewport, RenderIndexedStack, RenderOffstage, RenderSliverFillViewport, RenderViewportBase;
@@ -15,6 +16,7 @@ import 'rule.dart' show FormRule, RequiredFormRule;
 
 part 'item.dart';
 part 'reveal.dart';
+part 'style.dart';
 
 /// label 布局位置（对齐 element-plus label-position）。
 enum FormLabelPosition { left, right, top }

@@ -2,7 +2,7 @@ part of 'input.dart';
 
 const _modelValueTypeMessage = '数字输入框的 modelValue 必须使用 ValueNotifier<num?>';
 
-/// 无预设外观的单行数字输入框，使用 `num?` 交换数值，清空时为 null。
+/// 单行数字输入框，使用 `num?` 交换数值，清空时为 null。
 /// 可通过 [InputNumberState.stepBy] 在外部组合步进按钮。
 ///
 /// 编辑时保留「-」「1.」等草稿，失焦或步进时才按 [stepStrictly]、[precision]、[min]、[max] 规整。
@@ -29,6 +29,7 @@ class const InputNumber({
   super.inputConfiguration,
   super.style,
   super.placeholderStyle,
+  super.themeData,
   super.caretStyle,
 
   /// 紧随数值的只读单位。编辑、复制与输入法仍使用原始数值草稿。
@@ -67,6 +68,9 @@ class const InputNumber({
 
 /// [InputNumber] 的编辑状态，负责文本与 `num?` 之间的转换和失焦规整。
 class InputNumberState extends _InputBaseState<InputNumber, num?> {
+  @override
+  Style? get fieldStyle => widget.style ?? StyleContext(context).getStyle(Tokens.inputNumber);
+
   @override
   String? get trailingText {
     final unit = widget.unit?.trim();

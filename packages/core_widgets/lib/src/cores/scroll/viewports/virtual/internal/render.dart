@@ -210,6 +210,8 @@ class RenderVirtualItems extends RenderBox
   // 在既定预算内留住刚离开的行。拖动时至少预留 1/8 屏前向空间，
   // 惯性与滚轮至少预留半份缓存；程序定位和小缓存仍按原始边界处理。
   double get _slack {
+    // 文档全选按实际可见范围收集条目。只复用已覆盖的窗口，不挪用前后预取量。
+    if (_selectionObservers?.isNotEmpty == true) return 0;
     final c = constraints;
     if (c.state.isDirectDrag) return math.max(0, c.cache - c.viewportMainAxisExtent / 8);
     return c.state.isFlinging || c.state.isWheeling ? c.cache / 2 : 0;
@@ -223,7 +225,7 @@ class RenderVirtualItems extends RenderBox
   bool canPan(double delta) {
     if (!hasSize) return false;
     _paintStart = constraints.localPixels + delta;
-    if (_contentDirty || _selectionObservers?.isNotEmpty == true || correction != 0) return false;
+    if (_contentDirty || correction != 0) return false;
     if (_window.isEmpty) {
       // 这个区段还在预取区外，无需因为前一个区段滚动而反复布局。
       final c = constraints;
@@ -441,6 +443,7 @@ class RenderVirtualItems extends RenderBox
 
   @override
   void layoutCallback() {
+    if (source.mountsAll) return _layoutMounted();
     // 槽位重排会先改序号，再更新几何。只能在 beginLayout 前用旧序号和旧位置选取阅读锚。
     final preparing = _shifts.isNotEmpty || _semanticsGeneration != source.generation;
     final before = preparing ? _visibleAnchor(_layout.count) : null;
@@ -451,18 +454,16 @@ class RenderVirtualItems extends RenderBox
     final reordered = source.beginLayout();
     final count = source.childCount;
     final layout = _layout;
+    final migrate = _shifts.isNotEmpty || reordered;
     final sliding =
-        _shifts.isEmpty &&
+        !migrate &&
         _reveal == null &&
         // 远跳的校准帧要先确定目标锚点，不能让滑窗快路先改动它之前的估值。
         !constraints.state.hasRowRequest &&
-        !source.mountsAll &&
-        !reordered &&
         _semanticsGeneration == source.generation &&
         _mountedCrossAxisDirection == constraints.crossAxisDirection;
     final steady = sliding && !_contentDirty;
     final forward = constraints.localPixels >= _previousPixels;
-    final migrate = _shifts.isNotEmpty || reordered;
     final shifted = migrate && before != null && count > 0;
     var anchor = before;
     if (shifted) {
@@ -476,9 +477,7 @@ class RenderVirtualItems extends RenderBox
           layout.startOf(index) < constraints.scrollOffset + constraints.remainingPaintExtent;
       anchor = (visible ? index : shiftedIndex(before.$1, followNext: true)!.clamp(0, count - 1), before.$2);
     } else if (anchor == null || anchor.$1 >= count) {
-      anchor = source.mountsAll || (steady && layout.orderedPositions && (!layout.usesEstimates || forward))
-          ? null
-          : _visibleAnchor(count);
+      anchor = steady && layout.orderedPositions && (!layout.usesEstimates || forward) ? null : _visibleAnchor(count);
     }
     // 选锚必须读取旧前缀。即使总数没变，等量替换也须剔除已删除行的实测。
     final migrated = migrate && _shiftMeasurements(count, reordered: reordered);
@@ -490,9 +489,8 @@ class RenderVirtualItems extends RenderBox
       if (!migrate) _lazyCross = null;
       _unmeasured = true;
     }
-    _bias = sliding && !reset && _window.isNotEmpty && _selectionObservers?.isNotEmpty != true
-        ? (_bias + _previousPixels - constraints.localPixels).clamp(-_slack, _slack)
-        : 0;
+    final slack = sliding && !reset && _window.isNotEmpty ? _slack : 0.0;
+    _bias = slack == 0 ? 0 : (_bias + _previousPixels - constraints.localPixels).clamp(-slack, slack);
     // 紧邻窗口的自然段只首测一个单元以校准总行程；最终挂载仍由本段的预取范围决定。
     final probe =
         constraints.viewportMainAxisExtent > 0 &&
@@ -501,8 +499,7 @@ class RenderVirtualItems extends RenderBox
         constraints.localPixels + 2 * constraints.viewportMainAxisExtent > 0 &&
         constraints.localPixels < layout.total + constraints.viewportMainAxisExtent;
     if (count == 0 ||
-        lazy &&
-            !probe &&
+        !probe &&
             _reveal == null &&
             !shifted &&
             (constraints.viewportMainAxisExtent == 0 ||
@@ -515,28 +512,23 @@ class RenderVirtualItems extends RenderBox
       _notifySelectionLayout();
       return;
     }
-    if (source.mountsAll) {
-      _layoutMounted(reset);
-    } else {
-      _mountedCrossAxisDirection = constraints.crossAxisDirection;
-      if (reset || !steady || !layout.orderedPositions || !_advance()) {
-        _layoutWindow(anchor, anchorShifted: shifted, reuse: steady && !reset && forward);
-      }
-      _notifySelectionLayout();
+    _mountedCrossAxisDirection = constraints.crossAxisDirection;
+    if (reset || !steady || !layout.orderedPositions || !_advance()) {
+      _layoutWindow(anchor, anchorShifted: shifted, reuse: steady && !reset && forward);
     }
+    _notifySelectionLayout();
   }
 
-  void _layoutMounted(bool reset) {
+  void _layoutMounted() {
     final layout = _layout;
-    final measure = _contentDirty || reset;
     final count = source.childCount;
+    final measure = layout.sync(count, constraints) || _contentDirty;
     if (measure) {
       _mountedCross = 0;
       final childConstraints = layout.childConstraints(constraints);
       for (var index = 0; index < count; index++) {
         layout.measure(index, _mainOf(source.layoutChild(index, childConstraints)));
       }
-      _unmeasured = false;
     }
     // 方向不改变尺寸；常驻离屏项也要更新物理坐标，供 ensureVisible 与语义变换使用。
     if (measure || _mountedCrossAxisDirection != constraints.crossAxisDirection) {
@@ -593,7 +585,7 @@ class RenderVirtualItems extends RenderBox
         if (i < first || next.first > last) return false;
         resized = true;
       }
-      _place(i);
+      _place(i, child);
       // 尾部变化不影响已有条目的位置。按实测边界停下或再补一整行，不回扫窗口。
       final after = i + 1;
       if (resized && after < layout.count) {
@@ -618,7 +610,7 @@ class RenderVirtualItems extends RenderBox
     var pixels = constraints.scrollOffset;
     // 起点没有待保留的离屏内容；零高首项展开应自然露出，而非被锚点修正滚走。
     if (pixels <= precisionErrorTolerance) anchor = (0, 0);
-    final visited = <int>{};
+    late final visited = <int>{};
     double? rowCorrection;
 
     void keepAnchor() {
@@ -720,6 +712,14 @@ class RenderVirtualItems extends RenderBox
       final candidates = layout.indicesIn(start, _end(pixels));
       source.prepareWindow(candidates);
       if (candidates.isEmpty) break;
+      // 定高行的位置不受子项测量影响。显式行定位仍需处理已先行测量的目标。
+      if (!layout.usesEstimates && _reveal == null) {
+        for (final index in candidates) {
+          source.layoutChild(index, childConstraints);
+        }
+        window = candidates;
+        break;
+      }
       if (!layout.orderedPositions) {
         for (final index in candidates) {
           // 向前平移只测新卡片；向上补列头时仍需校准各列的起点。
@@ -764,8 +764,8 @@ class RenderVirtualItems extends RenderBox
     _semanticsGeneration = source.generation;
   }
 
-  void _place(int index) {
-    final child = source.childAt(index)!;
+  void _place(int index, [RenderBox? child]) {
+    child ??= source.childAt(index)!;
     if (constraints.allowCrossOverflow) {
       final cross = constraints.axis == .vertical ? child.size.width : child.size.height;
       if (_measureWindowOnly) {

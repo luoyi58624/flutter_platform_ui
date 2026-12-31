@@ -4,6 +4,8 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:core_widgets/widgets.dart';
 
+part 'style.dart';
+
 /// 布尔控件共用的绑定和交互；具体控件决定如何切换及提供读屏语义。
 abstract class ToggleState<T extends ModelValue<bool>> extends State<T> with ModelValueMixin<T, bool> {
   @override
@@ -30,13 +32,27 @@ abstract class ToggleState<T extends ModelValue<bool>> extends State<T> with Mod
     required bool disabled,
     required Semantics semantics,
     required WidgetBuilder? builder,
-  }) => Div(
-    focusNode: focusNode,
-    style: style,
-    selected: value,
-    disabled: disabled,
-    event: disabled ? null : toggleEvent,
-    semantics: semantics,
-    child: builder == null ? null : Builder(builder: builder),
-  );
+    Widget? indicator,
+    Object? label,
+  }) {
+    final mark = builder == null ? indicator : Builder(builder: builder);
+    return Div(
+      focusNode: focusNode,
+      style: style ?? (indicator == null ? null : _defaultStyle),
+      selected: value,
+      disabled: disabled,
+      event: disabled ? null : toggleEvent,
+      semantics: semantics,
+      child: label == null
+          ? mark
+          : Row(
+              mainAxisSize: .min,
+              spacing: 8,
+              children: [
+                ?mark,
+                Flexible(child: Div(child: label)),
+              ],
+            ),
+    );
+  }
 }

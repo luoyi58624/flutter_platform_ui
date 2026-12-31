@@ -5,15 +5,40 @@ import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:core_widgets/widgets.dart';
+import 'package:el_annotation/el_annotation.dart' show ElMergeModel;
 import 'package:flutter/gestures.dart' show kTouchSlop;
 
-import '../foundation/toggle.dart';
-import 'form/index.dart' show FormModelValueMixin;
+import '../../foundation/toggle/toggle.dart';
+import '../form/index.dart' show FormModelValueMixin;
+
+part 'style.dart';
+
+/// [Tokens.switchControl]：开关各部位可独立配置选中和禁用样式。
+@immutable
+class const SwitchThemeData({
+  /// 交互区。
+  final Style? style,
+
+  /// 轨道。
+  final Style? trackStyle,
+
+  /// 滑块。
+  final Style? thumbStyle,
+}) implements ElMergeModel<SwitchThemeData> {
+  @override
+  SwitchThemeData merge(SwitchThemeData? other) => other == null
+      ? this
+      : .new(
+          style: style?.merge(other.style) ?? other.style,
+          trackStyle: trackStyle?.merge(other.trackStyle) ?? other.trackStyle,
+          thumbStyle: thumbStyle?.merge(other.thumbStyle) ?? other.thumbStyle,
+        );
+}
 
 /// 在开关内部绘制外观，选中状态通过 Div.of(context).isSelected 读取。
 typedef SwitchBuilder = Widget Function(BuildContext context, bool loading);
 
-/// 无预设外观的开关，支持表单绑定和异步确认。
+/// 带简易轨道和滑块的开关，支持表单绑定和异步确认。
 class const Switch({
   super.key,
   super.value,
@@ -28,7 +53,7 @@ class const Switch({
   /// 交互区域的样式，支持 [Style.onSelected] 等状态变体。
   final Style? style,
 
-  /// 构建轨道和滑块，未提供时只绘制 [style]。
+  /// 替换默认轨道和滑块。只传 [style] 时保留纯样式绘制。
   final SwitchBuilder? builder,
 
   /// 在指示器外围排版标题、说明等非交互内容，整块共用开关的焦点、点击和读屏动作。
@@ -233,7 +258,12 @@ class _SwitchState extends ToggleState<Switch> with FormModelValueMixin<Switch, 
   /// 点击留在整行。指示器单独参加横拖，文字上的横滑仍可交给外层分页。
   /// 异步等待只暂停内部事件，不卸载滑块的动画和波纹锚点。
   Widget _buildIndicator(BuildContext context) {
-    final indicator = widget.builder!(context, loading);
+    final indicator =
+        widget.builder?.call(context, loading) ??
+        Div(
+          style: _trackStyle(context),
+          child: const Div(style: _thumbStyle),
+        );
     final label = widget.labelBuilder;
     if (label == null) return indicator;
     if (widget.drag == null) return label(indicator);
@@ -248,9 +278,11 @@ class _SwitchState extends ToggleState<Switch> with FormModelValueMixin<Switch, 
   @override
   Widget build(BuildContext context) {
     final active = !widget.disabled && !loading;
+    final style = widget.style ?? StyleContext(context).getVar<SwitchThemeData>(Tokens.switchControl)?.style;
+    final styleOnly = widget.builder == null && widget.style != null && widget.labelBuilder == null;
     final item = buildToggle(
       focusNode: widget.focusNode,
-      style: widget.style,
+      style: style,
       disabled: widget.disabled,
       semantics: Semantics(
         container: true,
@@ -260,6 +292,7 @@ class _SwitchState extends ToggleState<Switch> with FormModelValueMixin<Switch, 
         onTap: active ? toggle : null,
       ),
       builder: widget.builder == null ? null : _buildIndicator,
+      indicator: widget.builder == null && !styleOnly ? Builder(builder: _buildIndicator) : null,
     );
     return widget.itemBuilder?.call(item) ?? item;
   }

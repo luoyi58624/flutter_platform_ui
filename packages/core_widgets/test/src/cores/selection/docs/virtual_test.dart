@@ -1,5 +1,6 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/src/cores/scroll/viewport.dart' show ViewportProbe;
 import 'package:core_widgets/style.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/gestures.dart';
@@ -393,6 +394,17 @@ void main() {
     await tester.pumpWidget(_document(controller: controller, scroll: scroll, segments: [_builderList(30, 1000)]));
     final cached = _rowF(10);
     final initiallyMounted = tester.renderObject(cached);
+
+    var layouts = 0;
+    ViewportProbe.onVisit = (phase) {
+      if (phase == 'layout') layouts++;
+    };
+    addTearDown(() => ViewportProbe.onVisit = null);
+    scroll.currentState!.jumpTo(2);
+    await tester.pump();
+    scroll.currentState!.jumpTo(0);
+    await tester.pump();
+    expect(layouts, 0, reason: '尚未选中文字时，缓存内平移不应触发段布局');
 
     controller.selectAll();
     expect(controller.text, _rows(_range(0, 9)));

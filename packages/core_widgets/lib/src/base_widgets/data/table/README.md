@@ -85,6 +85,7 @@ Div(event: Event(onTap: (_) => controller.selectAll()), child: '全选');
 | 控制器 API | 用途 |
 | --- | --- |
 | selectedRowKeys / selectedRows | 读取或替换选中集合 |
+| selectedRowCount | 当前数据中的选中行数，不构建选中行列表；含跨页选择的总数用 selectedRowKeys.length |
 | select / unselect / toggleSelection | 操作单行，入参为业务行 Map |
 | selectAll / unselectAll / toggleAllSelection / clearSelection | 批量选择；前三者支持 where 过滤 |
 | selectionState / isSelected | 表头三态与单行状态 |

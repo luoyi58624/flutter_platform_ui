@@ -117,13 +117,15 @@ void main() {
   });
 
   testWidgets('叶子消费且全部祖先待命时，稳定 Move 的资格检查和扣账随深度线性增长', (tester) async {
-    int visits(int depth) {
+    int visits(int depth, {bool tap = false}) {
       final tree = DispatcherTestHost.chain(depth: depth);
       addTearDown(tree.dispose);
       final used = <Offset>[];
       for (final host in tree.dispatchers) {
-        host.event = Event(
-          config: EventConfig(dragStartDistance: host == tree.leafDispatcher ? 1 : 1000),
+        final leaf = host == tree.leafDispatcher;
+        host.event = .new(
+          config: .new(dragStartDistance: leaf ? 1 : 1000),
+          onTap: tap && leaf ? (_) {} : null,
           onDragUpdate: (e) => used.add(e.consumeAllDelta()),
         );
       }
@@ -142,6 +144,7 @@ void main() {
     expect(short, greaterThan(0));
     expect(deep, lessThanOrEqualTo(300), reason: '资格检查、向外查找、扣账各一趟');
     expect(deep, lessThanOrEqualTo(short * 12), reason: '10 层 $short 次，100 层 $deep 次');
+    expect(visits(100, tap: true), deep, reason: '叶子的点击候选不能让每个待命祖先都重新查找');
   });
 
   for (final depth in [10, 100]) {

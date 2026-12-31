@@ -9,7 +9,7 @@ import 'package:core_widgets/style.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart';
 
-import '../../basic/button.dart' show Button;
+import '../../basic/button/button.dart' show Button;
 import '../checkbox/index.dart';
 import '../form/index.dart';
 import '../input/index.dart';
@@ -18,6 +18,7 @@ import '../radio/index.dart';
 part 'state.dart';
 part 'panel.dart';
 part 'caption.dart';
+part 'style.dart';
 
 /// 选择器的扁平候选项。业务值必须唯一且非空，空值留给单选清除操作。
 @immutable
@@ -202,10 +203,10 @@ class Select<T extends Object> extends StatefulWidget {
   /// 自定义触发器，使用 [SelectState] 的同一套值、搜索和焦点管理。
   final SelectTriggerBuilder<T>? triggerBuilder;
 
-  /// 触发器、面板和选项的局部外观。
+  /// 各自替换触发器、面板和选项的默认外观；不影响弹层和虚拟列表的尺寸约束。
   final Style? style, panelStyle, optionStyle;
 
-  /// 选中、清除和展开标记，未指定时使用简洁的文本符号。
+  /// 未指定时选中和展开标记使用平台图标，清除使用 [clearLabel]。
   final ({Object check, Object close, Object expand, Object collapse})? icons;
 
   /// 固定选项行高的下限；默认在文字缩放时至少为 scale(24)+24。
@@ -234,7 +235,7 @@ class Select<T extends Object> extends StatefulWidget {
       triggerBuilder?.call(context, state) ?? state.buildDefaultTrigger(context);
 
   /// 面板外壳不参与命令或焦点管理。
-  Widget buildPanel(BuildContext context, Widget child) => Div(style: panelStyle, child: child);
+  Widget buildPanel(BuildContext context, Widget child) => Div(style: panelStyle ?? _defaultPanelStyle, child: child);
 
   /// 非编辑单选框可返回 [buildPanel] 中列表外的留白，让当前选项在触发器原位展开。
   /// 默认返回 null，沿用方向定位。显式 [placement]、没有匹配值、搜索和多选时不启用。
@@ -246,14 +247,13 @@ class Select<T extends Object> extends StatefulWidget {
       math.max(optionExtent, (MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling).scale(24) + 24);
 
   /// 行外观与行装饰独立于基础激活入口。
-  Style buildOptionStyle(BuildContext context, SelectOptionState<T> option) =>
-      const Style(alignment: AlignmentDirectional.centerStart, userSelect: .none).merge(optionStyle);
+  Style buildOptionStyle(BuildContext context, SelectOptionState<T> option) => optionStyle ?? option._defaultStyle;
 
   /// 装饰已经包含选择、键盘和语义的行，不要再创建激活入口。
   Widget decorateOption(BuildContext context, SelectOptionState<T> option, Div row) => row;
 
   /// 业务选中标记。只用背景色表示选中的品牌可返回 null；没有前缀时不再预留空列。
-  Object? selectedMark(BuildContext context) => icons?.check ?? '✓';
+  Object? selectedMark(BuildContext context) => icons?.check ?? PlatformIcons.current.check;
 
   @override
   SelectState<T> createState() => SelectState<T>();

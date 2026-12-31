@@ -140,7 +140,14 @@ void main() {
 
   testWidgets('首个 Div 使用默认底色，页面跟随上层 bgColor 变化并允许显式覆盖', (tester) async {
     Color? background() => tester.renderObject<RenderDiv>(find.byType(Scaffold)).committedResolvedStyle.box.bgColor;
-    final screen = page(.new(body: body));
+    Color? observed;
+    final reader = Builder(
+      builder: (context) {
+        observed = Scaffold.of(context).style.bgColor;
+        return body;
+      },
+    );
+    final screen = page(.new(body: reader));
     await tester.pumpWidget(screen);
     expect(background(), TokenExt.lightColors[Tokens.bgColor]);
 
@@ -152,7 +159,7 @@ void main() {
         ),
       );
       expect(background(), color);
-      expect(Scaffold.of(tester.element(find.byWidget(body))).style.bgColor, color);
+      expect(observed, color);
     }
 
     const explicit = Color(0x00000000);
@@ -168,6 +175,10 @@ void main() {
       ),
     );
     expect(background(), explicit);
+
+    await tester.pumpWidget(page(.new(style: const .new(), body: reader)));
+    expect(background(), isNull);
+    expect(observed, isNull);
   });
 
   testWidgets('无需组件预设，顶栏和底栏按自身高度布局，各区域共享页面背景', (tester) async {
@@ -217,6 +228,43 @@ void main() {
     expect(nearest.state.widget, same(inner));
     expect(nearest.state.hasFooter, isFalse);
     expect(nearest.state.footerSize, isNull);
+  });
+
+  testWidgets('等价配置和键盘尺寸变化不刷新作用域，槽位替换和页面配置变化仍通知订阅者', (tester) async {
+    final seen = <Scaffold>[];
+    final child = Builder(
+      builder: (context) {
+        seen.add(Scaffold.of(context).state.widget);
+        return body;
+      },
+    );
+    var reads = 0;
+    final bar = Builder(
+      builder: (context) {
+        expect(Scaffold.of(context, listen: false).inAppBar, isTrue);
+        reads++;
+        return header;
+      },
+    );
+    Widget screen({Widget bottom = footer, bool extend = false, double keyboard = 0}) => page(
+      .new(appBar: bar, body: child, footer: bottom, extendBody: extend),
+      keyboard: keyboard,
+    );
+
+    await tester.pumpWidget(screen());
+    await tester.pumpWidget(screen());
+    await tester.pumpWidget(screen(keyboard: 180));
+    expect(seen, hasLength(1));
+
+    const replacement = SizedBox(height: 60);
+    await tester.pumpWidget(screen(bottom: replacement));
+    await tester.pumpWidget(screen(bottom: replacement, extend: true));
+    expect(seen.map((config) => (config.footer, config.extendBody)), [
+      (footer, false),
+      (replacement, false),
+      (replacement, true),
+    ]);
+    expect(reads, 1);
   });
 
   testWidgets('首次布局后可读实测尺寸，底栏变化及移除不会留下旧尺寸', (tester) async {

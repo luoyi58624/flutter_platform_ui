@@ -50,9 +50,7 @@ extension _SelectPanel<T extends Object> on SelectState<T> {
     builder: (context, _, _) {
       final extent = _anchor?.extent ?? _extent(context);
       final options = _visible;
-      final selected = values.toSet();
-      final showLeading =
-          _hasLeading || (widget.multiple || selected.isNotEmpty) && widget.selectedMark(context) != null;
+      final showLeading = _hasLeading || (widget.multiple || value != null) && widget.selectedMark(context) != null;
       final height = math.max(1, options.length) * extent;
       return LayoutBuilder(
         builder: (context, constraints) {
@@ -80,8 +78,7 @@ extension _SelectPanel<T extends Object> on SelectState<T> {
                           VirtualList.builder(
                             itemExtent: extent,
                             itemCount: options.length,
-                            itemBuilder: (context, index) =>
-                                _buildOption(context, options, index, selected, showLeading, width),
+                            itemBuilder: (context, index) => _buildOption(context, options, index, showLeading, width),
                           ),
                         ],
                       ),
@@ -108,19 +105,12 @@ extension _SelectPanel<T extends Object> on SelectState<T> {
   );
 
   /// 选项本身统一处理点击、悬停和语义。前缀占位按整列决定，不随滚动变化。
-  Widget _buildOption(
-    BuildContext context,
-    List<SelectOption<T>> options,
-    int index,
-    Set<T> selected,
-    bool showLeading,
-    double width,
-  ) {
+  Widget _buildOption(BuildContext context, List<SelectOption<T>> options, int index, bool showLeading, double width) {
     final option = options[index];
     final state = SelectOptionState<T>(
       option: option,
       index: index,
-      selected: selected.contains(option.value),
+      selected: _isSelected(option.value),
       active: index == _active,
       disabled: isOptionDisabled(option),
     );

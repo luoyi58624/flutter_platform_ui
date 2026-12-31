@@ -5,7 +5,9 @@ import 'package:core_widgets/style.dart';
 import 'package:core_widgets/widgets.dart';
 import 'package:flutter/semantics.dart' show SemanticsProperties;
 
-import '../../foundation/toggle.dart';
+import '../../foundation/toggle/toggle.dart';
+
+part 'style.dart';
 
 /// 构建复选标记。checked 为 null 表示半选，可通过 [Div.of] 读取交互状态。
 typedef CheckboxBuilder = Widget Function(BuildContext context, bool? checked);
@@ -27,6 +29,9 @@ class const Checkbox({
   /// 由调用方控制半选外观，不改变布尔值。激活半选项表示确认选中。
   final bool indeterminate = false,
 
+  /// 标记旁的文字或内容，和方框共用点击、焦点与读屏区域。
+  final Object? label,
+
   /// 无文字复选框的读屏名称，不影响选中、半选和禁用语义。
   final String? semanticLabel,
 
@@ -42,7 +47,7 @@ class const Checkbox({
   /// 装饰已配置交互和语义的视图，必须保留传入视图的点击与键盘逻辑。
   final Widget Function(Div item)? itemBuilder,
 
-  /// 构建选中或半选标记。未提供时只绘制 [style]。
+  /// 替换默认复选标记。只传 [style] 时保留纯样式绘制。
   final CheckboxBuilder? builder,
 }) extends ModelValue<bool> {
   @override
@@ -91,9 +96,10 @@ class _CheckboxState extends ToggleState<Checkbox> {
   Widget build(BuildContext context) {
     final checked = widget.indeterminate ? null : value;
     final builder = widget.builder;
+    final showMark = builder == null && (widget.style == null || widget.label != null);
     final item = buildToggle(
       focusNode: widget.focusNode,
-      style: widget.style,
+      style: widget.style ?? StyleContext(context).getStyle(Tokens.checkbox),
       disabled: widget.disabled,
       semantics: Semantics(
         container: widget.semanticLabel != null,
@@ -107,6 +113,17 @@ class _CheckboxState extends ToggleState<Checkbox> {
         ),
       ),
       builder: builder == null ? null : (context) => builder(context, checked),
+      label: widget.label,
+      indicator: !showMark
+          ? null
+          : Div(
+              style: checked == false ? _unchecked : _checked,
+              child: switch (checked) {
+                false => null,
+                true => PlatformIcons.current.check,
+                null => PlatformIcons.current.remove,
+              },
+            ),
     );
     return widget.itemBuilder?.call(item) ?? item;
   }

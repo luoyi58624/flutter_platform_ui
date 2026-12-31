@@ -37,7 +37,7 @@ const document = DocsSelection(child: Div(child: '选中这里'));
 
 未安装 [ComponentProvider](lib/src/cores/component/components.dart) 时，`ComponentProvider.of(context)` 返回 [`const Components()`](lib/src/cores/component/components.dart)。它默认提供[平台滚动条和刷新器](lib/src/cores/scroll/README.md#平台预设)，列表传入 `onRefresh` 即可下拉刷新。文档和编辑器按输入方式显示右键菜单或触摸反馈。桌面触屏也支持句柄、放大镜和浮动工具栏，关闭这些反馈不影响选中和复制。
 
-`ComponentProvider` 通过 `Div` 注入根样式。`Components.style` 默认提供明暗颜色变量，`ComponentProvider.style` 按键覆盖变量；只更改局部变量时直接使用 `Div`。通过 `ComponentProvider.of(context).icons` 读取子树图标集，默认跟随平台，也可以覆写 `Components.icons`。
+使用品牌组件时，在应用入口通过 `ComponentProvider` 安装一次对应的预设，让页面和浮层共用它。只有同屏展示不同完整风格等特殊场景才需要再次安装。`components` 不合并祖先配置；`ComponentProvider.style` 仅覆盖当前预设的 `Components.style`。只更改局部变量时用 `Div.style.vars`。通过 `ComponentProvider.of(context).icons` 读取图标集，默认跟随平台，也可以覆写 `Components.icons`。
 
 继承 `Components` 并覆写 `selectionStyle` 返回自定义的 [SelectionStyle](lib/src/styles/selection/index.dart)。同样可以覆写 `scrollbarBuilder` 和 `refresherBuilder` 定制滚动条和刷新指示器。通过 `ComponentProvider` 注入子树后，最近的预设整份生效，实例配置优先。返回 `const NoScrollbar()` 可关闭滚动条，不传 `onRefresh` 则不读取刷新预设。多个列表可共用同一份 `Refresher` 配置，分别通过各自的 `ScrollState.showRefresh()` 和 `closeRefresh()` 触发刷新或提前收起指示器。
 

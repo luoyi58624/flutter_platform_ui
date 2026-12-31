@@ -641,7 +641,7 @@ void main() {
     expect(tester.takeException(), isNull);
   }, timeout: const Timeout(Duration(seconds: 1)));
 
-  testWidgets('无需主题宿主，默认没有装饰，选中和悬停外观由调用方注入', (tester) async {
+  testWidgets('无需主题宿主即可显示焦点、选中和悬停反馈，显式样式整份替换', (tester) async {
     Color? contentColor;
     final controller = TreeController(
       items: [
@@ -662,10 +662,10 @@ void main() {
     final row = tester.widget<Div>(_row('root'));
     expect(root.style?.bgColor, isNull);
     expect(root.style?.border, isNull);
-    expect(root.style?.onFocusVisible, isNull);
+    expect(root.style?.onFocusVisible?.outline?.outlineColor, const Color(0xff2861dd));
     expect(row.style?.bgColor, isNull);
-    expect(row.style?.onHover, isNull);
-    expect(row.style?.onSelected, isNull);
+    expect(row.style?.onHover?.bgColor, const Color(0xfff4f7fc));
+    expect(row.style?.onSelected?.bgColor, const Color(0xffe8efff));
 
     const selected = Color(0xff123456);
     const hovered = Color(0xff654321);
@@ -677,6 +677,10 @@ void main() {
       expand: Style(color: Color(0xff345678)),
     );
     await tester.pumpWidget(_host(Tree(builder: _content, controller: controller, style: style)));
+    final custom = tester.widget<Div>(_row('root')).style;
+    expect(custom?.onSelected?.bgColor, isNull);
+    expect(custom?.onHover?.bgColor, isNull);
+    expect(custom?.borderRadius, isNull);
     controller.selectedKey = 'root';
     await tester.pump();
     expect(contentColor, selected);

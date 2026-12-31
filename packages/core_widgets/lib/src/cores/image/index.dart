@@ -41,6 +41,7 @@ class ImageLoadInfo {
 /// 图片流，行为与配置前完全一致）。
 class Image extends StatefulWidget {
   /// 创建图片组件；[src] 按上述规则自动识别来源。
+  /// 网络图的 [headers] 参与缓存判等。非 Web 平台传入非空请求头时不使用公共磁盘缓存。
   Image(
     String this.src, {
     super.key,

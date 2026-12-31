@@ -36,6 +36,99 @@ class Tokens {
   /// 当前容器的文本色，未指定时跟随 [textColor]。
   static const currentColor = #currentColor;
 
+  /// 按钮和按钮组的公共尺寸、排版、背景与描边，值为 `ButtonThemeData`。
+  static const button = #button;
+
+  /// 图标按钮的热区和图标样式（Style）。
+  static const iconButton = #iconButton;
+
+  /// 卡片样式（Style）。
+  static const card = #card;
+
+  /// 分隔线的样式（Style），用 bgColor 指定线色。
+  static const divider = #divider;
+
+  /// 分组标题和内容（GroupBoxThemeData）。
+  static const groupBox = #groupBox;
+
+  /// 标签和关闭按钮（TagThemeData）。
+  static const tag = #tag;
+
+  /// 列表行样式（Style），组和单行的属性优先。
+  static const listTile = #listTile;
+
+  /// 条形和环形进度的样式（Style）。
+  static const progress = #progress;
+
+  /// 页签容器样式（Style）。
+  static const tabs = #tabs;
+
+  /// 顶栏样式和标题布局（AppBarThemeData）。
+  static const appBar = #appBar;
+
+  /// 底栏样式（Style）。
+  static const bottomTabBar = #bottomTabBar;
+
+  /// 浮动工具栏样式（Style）。
+  static const floatingToolbar = #floatingToolbar;
+
+  /// 复选框的交互区样式（Style）。
+  static const checkbox = #checkbox;
+
+  /// 单选框的交互区样式（Style）。
+  static const radio = #radio;
+
+  /// 开关的交互区、轨道和滑块（SwitchThemeData）。
+  static const switchControl = #switchControl;
+
+  /// 单值与区间滑块共用的尺寸、颜色和动效（SliderThemeData）。
+  static const slider = #slider;
+
+  /// 输入框、数字框、选择器共用的外观（InputThemeData）。
+  static const input = #input;
+
+  /// 数字输入框专属样式（Style）。
+  static const inputNumber = #inputNumber;
+
+  /// 选择器触发区样式（Style）。
+  static const select = #select;
+
+  /// 滚轮的标题和选项（PickerThemeData）。
+  static const picker = #picker;
+
+  /// 表单项外观（FormItemThemeData）。
+  static const formItem = #formItem;
+
+  /// 表头和数据行（TableThemeData）。
+  static const table = #table;
+
+  /// 树的缩进和行样式（TreeThemeData）。
+  static const tree = #tree;
+
+  /// 菜单面板及各类行样式（MenuStyle）。
+  static const menu = #menu;
+
+  /// 菜单栏根项样式（Style）。
+  static const menuBarItem = #menuBarItem;
+
+  /// 对话框面板样式（Style）。
+  static const dialog = #dialog;
+
+  /// 抽屉面板样式（Style）。
+  static const drawer = #drawer;
+
+  /// 消息面板样式（Style）。
+  static const message = #message;
+
+  /// 轻提示面板样式（Style）。
+  static const toast = #toast;
+
+  /// 轻提示在浮层中的位置（AlignmentGeometry），不改变正文对齐。
+  static const toastAlignment = #toastAlignment;
+
+  /// 气泡提示的样式和箭头（TooltipThemeData）。
+  static const tooltip = #tooltip;
+
   /// 是否移除单选框、复选框和开关的额外点击留白（[bool]，默认 false）。
   /// 列表项可在行内设为 true，后代可局部设为 false 恢复。
   /// 不建议全局开启，以免缩小独立控件的点击范围。

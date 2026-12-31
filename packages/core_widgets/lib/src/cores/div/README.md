@@ -392,11 +392,11 @@ expect(node.renderObject.committedResolvedStyle, same(node.currentStyle));
 
 ### 组件主题
 
-Core 通过 `Div.style.vars` 提供局部变量，不依赖主题库。以下示例用 `ComponentProvider` 安装 `package:material2_ui/material2_ui.dart` 的 `M2Components`，再用 `style` 覆盖应用的主色、文字色和选区样式。
+Core 通过 `Div.style.vars` 提供局部变量，不依赖主题库。以下示例用 `ComponentProvider` 安装 `package:android_ui/android_ui.dart` 的 `AndroidComponents`，再用 `style` 覆盖应用的主色、文字色和选区样式。
 
 ```dart
 ComponentProvider(
-  components: const M2Components(),
+  components: const AndroidComponents(),
   style: const .new(
     vars: {ThemeType.primary: Color(0xff1677ff), Tokens.textColor: Color(0xff242424)},
     onDark: .new(vars: {Tokens.textColor: Color(0xffeeeeee)}),

@@ -4,10 +4,12 @@ import 'package:core_widgets/style.dart';
 import 'package:core_widgets/widgets.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 
-import '../../basic/button.dart' show Button;
+import '../../basic/button/button.dart' show Button;
 import '../../overlays/dialog/actions.dart';
 import '../../overlays/dialog/dialog.dart';
 import '../form/index.dart' show FormModelValueMixin;
+
+part 'picker_field_style.dart';
 
 /// 对话框内独立于业务值的选择草稿。只有基础字段收到确认结果后才提交。
 class PickerSession<T extends Object> extends ChangeNotifier implements ValueListenable<T> {
@@ -103,7 +105,8 @@ abstract class PickerField<T extends Object> extends ModelValue<T?> {
   Widget buildPanel(BuildContext context, PickerSession<T> session);
 
   /// 品牌可替换触发器的内容与外观，交互仍使用 state.buildTrigger。
-  Widget buildTrigger(BuildContext context, PickerFieldState<T> state) => state.buildTrigger(context);
+  Widget buildTrigger(BuildContext context, PickerFieldState<T> state) =>
+      state.buildTrigger(context, style: style ?? _defaultTriggerStyle);
 
   /// 默认使用基础对话框。品牌只组合面板和确认操作，不复制路由/草稿生命周期。
   Future<bool> showPicker(BuildContext context, PickerSession<T> session) async =>
@@ -115,10 +118,12 @@ abstract class PickerField<T extends Object> extends ModelValue<T?> {
             style: const Style(padding: .all(16)),
             child: Column(
               mainAxisSize: .min,
+              spacing: 12,
               children: [
                 session.build((context, _) => buildPanel(context, session)),
                 Row(
                   mainAxisAlignment: .end,
+                  spacing: 8,
                   children: [
                     Button(onTap: (_) => actions.cancel(), child: cancelText),
                     Button(onTap: (_) => actions.confirm(), child: confirmText),

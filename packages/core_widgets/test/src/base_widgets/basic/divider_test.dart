@@ -16,6 +16,17 @@ void main() {
     expect(tester.getSize(find.byType(Divider)), Size(2, 80));
   });
 
+  testWidgets('直接指定线条样式时保留粗细，不再叠加默认底色', (tester) async {
+    await tester.pumpWidget(
+      const Center(
+        child: SizedBox(width: 120, child: Divider(thickness: 2, style: .new(opacity: .5))),
+      ),
+    );
+    final line = find.byType(Divider);
+    expect(tester.getSize(line), const Size(120, 2));
+    expect(tester.renderObject<RenderDiv>(line).committedResolvedStyle.box.bgColor, isNull);
+  });
+
   testWidgets('只在显式设置 size 时预留空间，缩进不改变线条粗细', (tester) async {
     for (final size in <double?>[null, 24]) {
       await tester.pumpWidget(

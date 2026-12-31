@@ -21,7 +21,7 @@ void main() {
     final calls = <int>[];
     final roots = <MenuItem>[
       const .group(title: '标题'),
-      const .new(title: '已禁用', disabled: true),
+      const .new(title: '已禁用', disabled: true, style: .new()),
       const .divider(),
       const .new(
         title: '文件',
@@ -40,12 +40,14 @@ void main() {
       ),
     );
     await t.pumpWidget(scene());
+    expect(t.widget<Div>(root('已禁用')).style?.padding, isNull);
     final state = bar.currentState!;
     state.focusItem('文件');
     await t.pumpAndSettle();
     state.open('文件');
     await t.pumpAndSettle();
     expect(state.openedKey, '文件');
+    expect(t.widget<Div>(root('文件')).style?.color, const Color(0xff2861dd));
     state.close();
     await t.pumpAndSettle();
     expect(reads, ['已禁用', '文件', '命令']);

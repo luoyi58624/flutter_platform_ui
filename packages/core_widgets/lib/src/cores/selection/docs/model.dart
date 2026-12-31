@@ -340,19 +340,22 @@ class SelectionDocument {
     refresh();
     if (_selected.isEmpty) return null;
     final ordered = registry.entries;
-    final window = registry.windowOf(scope ?? registry.root);
+    var window = registry.windowOf(scope ?? registry.root);
     if (window == null) return null;
-    final parts = <String>[];
-    var selected = false;
+    // 普通拖选只读作用域内的选区。虚拟全选会收集原端点之外的新可见项。
+    if (_span case final span? when _allScope == null && !_stale && _spanRevision == registry.revision) {
+      window = (math.max(window.$1, span.start), math.min(window.$2, span.end + 1));
+    }
+    List<String>? parts;
     for (var index = window.$1; index < window.$2; index++) {
       final member = ordered[index];
       final range = _selected[member];
       if (range == null) continue;
-      selected = true;
+      parts ??= [];
       final text = member.textForRange(range);
       if (text.isNotEmpty) parts.add(text);
     }
-    return selected ? parts.join('\n') : null;
+    return parts?.join('\n');
   }
 
   /// [index] 所在原子作用域在已挂载成员中的闭区间。
@@ -431,14 +434,11 @@ class SelectionDocument {
 
   SelectionEndpoint? _atomicEdge(SelectionMember member, {required bool start}) {
     final participant = member.participant;
-    if (participant != null) {
-      final window = atomicScopeWindow(registry.indexOf(participant));
-      if (window != null) {
-        final edge = registry.ordered[start ? window.$1 : window.$2];
-        return endpointOf(edge, start ? 0 : edge.selectionTextLength);
-      }
-    }
-    return null;
+    if (participant == null) return null;
+    final window = atomicScopeWindow(registry.indexOf(participant));
+    if (window == null) return null;
+    final edge = registry.ordered[start ? window.$1 : window.$2];
+    return endpointOf(edge, start ? 0 : edge.selectionTextLength);
   }
 
   TextRange? _rangeAt(_Span? span, int index, SelectionMember member) {

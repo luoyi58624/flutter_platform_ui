@@ -27,6 +27,20 @@ void main() {
     return origin.currentContext!;
   }
 
+  testWidgets('抽屉默认白底，只有宽度的样式保留透明命中和整高布局', (tester) async {
+    final context = await mount(tester);
+    for (final style in const <Style?>[null, .new(width: 225)]) {
+      final result = Drawer.show<void>(context, style: style, child: panel);
+      await tester.pumpAndSettle();
+      final surface = find.ancestor(of: sheet, matching: find.byType(Div)).first;
+      expect(tester.widget<Div>(surface).style?.bgColor, Color(style == null ? 0xffffffff : 0x00000000));
+      expect(tester.getSize(sheet).height, 600);
+      Navigator.of(context).pop();
+      await tester.pumpAndSettle();
+      await result;
+    }
+  });
+
   testWidgets('局部变量不跨路由，实例样式决定尺寸和底色，pop 返回值', (tester) async {
     final context = await mount(tester);
     expect(Div.of(context).getVar<double>(#drawerWidth), 225);
@@ -171,6 +185,64 @@ void main() {
       }
       await result;
     }
+  });
+
+  testWidgets('鼠标从面板或遮罩拖起都不移动抽屉，手指回弹后鼠标仍能点遮罩关闭', (tester) async {
+    Drawer.show<void>(await mount(tester), style: const .new(width: 240), child: panel);
+    await tester.pumpAndSettle();
+    final rect = tester.getRect(sheet);
+    const mask = Offset(150, 300);
+    for (final start in [rect.center, mask]) {
+      final mouse = await tester.startGesture(start, kind: .mouse);
+      await mouse.moveBy(const .new(24, 0));
+      await mouse.moveBy(const .new(70, 0));
+      await tester.pump();
+      expect(tester.getRect(sheet), rect);
+      await mouse.up();
+      await mouse.removePointer();
+      await tester.pumpAndSettle();
+      expect(tester.getRect(sheet), rect);
+    }
+    final finger = await tester.startGesture(mask);
+    await finger.moveBy(const .new(24, 0));
+    await finger.moveBy(const .new(70, 0));
+    await tester.pump();
+    expect(tester.getRect(sheet).left, greaterThan(rect.left));
+    await finger.cancel();
+    await tester.pumpAndSettle();
+    await tester.tapAt(mask, kind: .mouse);
+    await tester.pumpAndSettle();
+    expect(sheet, findsNothing);
+  });
+
+  testWidgets('列表单独启用鼠标拖动，滚到边界也不能带动抽屉；触控板同理', (tester) async {
+    Drawer.show<void>(
+      await mount(tester),
+      placement: .down,
+      nestedScrollMode: .continuous,
+      style: const .new(height: 300),
+      child: Scroll(
+        scrollBehavior: const ScrollBehavior().copyWith(dragDevices: {.touch, .mouse, .trackpad}),
+        physics: .clamp,
+        initialPixels: 20,
+        children: const [SizedBox(width: double.infinity, height: 1200)],
+      ),
+    );
+    await tester.pumpAndSettle();
+    final list = find.byType(Scroll);
+    final state = tester.state<ScrollState>(list);
+    final mouse = await tester.startGesture(tester.getCenter(list), kind: .mouse);
+    await mouse.moveBy(const .new(0, 30));
+    await mouse.moveBy(const .new(0, 100));
+    await tester.pump();
+    expect(state.offset, 0);
+    expect(tester.getTopLeft(list).dy, 300);
+    await mouse.up();
+    await mouse.removePointer();
+    await tester.pumpAndSettle();
+    await tester.trackpadFling(list, const .new(0, 220), 1000);
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(list).dy, 300);
   });
 
   testWidgets('不可关闭时阻止遮罩、系统返回和拖动，显式 pop 仍然有效', (tester) async {

@@ -1,5 +1,39 @@
 part of 'index.dart';
 
+/// [Tokens.appBar]：顶栏通用外观，阴影层级由具体品牌绘制。
+@immutable
+class const AppBarThemeData({
+  /// 外观及不含安全区的高度。
+  final Style? style,
+
+  /// 标题居中。
+  final bool? centerTitle,
+
+  /// 是否在状态栏叠加遮罩。
+  final bool? statusBarShadow,
+
+  /// 默认阴影层级。
+  final double? elevation,
+
+  /// 正文滚入顶栏下方时的阴影层级。
+  final double? scrolledUnderElevation,
+}) implements ElMergeModel<AppBarThemeData> {
+  this
+    : assert(elevation == null || elevation >= 0 && elevation < double.infinity),
+      assert(scrolledUnderElevation == null || scrolledUnderElevation >= 0 && scrolledUnderElevation < double.infinity);
+
+  @override
+  AppBarThemeData merge(AppBarThemeData? other) => other == null
+      ? this
+      : .new(
+          style: style?.merge(other.style) ?? other.style,
+          centerTitle: other.centerTitle ?? centerTitle,
+          statusBarShadow: other.statusBarShadow ?? statusBarShadow,
+          elevation: other.elevation ?? elevation,
+          scrolledUnderElevation: other.scrolledUnderElevation ?? scrolledUnderElevation,
+        );
+}
+
 /// 构建顶栏返回按钮。全屏对话框的 [close] 为 true，应显示关闭图标。
 /// 直接把 [onTap] 传给按钮即可，路由退出由 [AppBar] 处理。
 typedef BackButtonBuilder = Widget Function(
@@ -20,7 +54,7 @@ typedef BackButtonBuilder = Widget Function(
 class const AppBar({
   super.key,
 
-  /// 背景延伸到状态栏。数值高度不含顶部安全区，未指定高度时由内容决定。
+  /// 背景延伸到状态栏。默认白底，传空样式可透明。数值高度不含顶部安全区，未指定高度时由内容决定。
   final Style? style,
 
   /// 本页纵向正文滚离顶部时叠加的样式。未设置时不监听滚动。
@@ -64,13 +98,7 @@ class const AppBar({
     }
     return NavigationToolbar(
       leading: leading,
-      middle: title == null
-          ? null
-          : Div(
-              semantics: const .new(header: true),
-              style: const .new(maxLines: 1, softWrap: false, textOverflow: .ellipsis),
-              child: title,
-            ),
+      middle: title == null ? null : Div(semantics: const .new(header: true), style: _appBarTitleStyle, child: title),
       trailing: actions.isEmpty ? null : Row(mainAxisSize: .min, children: actions),
       centerMiddle: centerTitle,
       middleSpacing: middleSpacing,
@@ -80,7 +108,7 @@ class const AppBar({
   /// 未定制返回按钮时只提供图标和点击区域，不依赖上层组件库。
   static Widget _backButton(BuildContext context, {required bool close, required EventHandler<TapEventDetails> onTap}) {
     return Button(
-      style: const Style(width: 48, height: '100%', cursor: SystemMouseCursors.click),
+      style: _appBarBackStyle,
       onTap: onTap,
       child: close
           ? '×'
@@ -133,33 +161,26 @@ class _AppBarState extends State<AppBar> {
   @override
   Widget build(BuildContext context) {
     final top = widget.ignoreStatusBar ? 0.0 : MediaQuery.paddingOf(context).top;
-    final style = (widget.style ?? const Style())
-        .merge(_scrolledUnder ? widget.scrolledUnderStyle : null)
-        ._withInset(context, top);
+    final under = _scrolledUnder ? widget.scrolledUnderStyle : null;
+    // 滚动变体只叠在调用方配置的顶栏上，不把默认外观混入自定义样式。
+    final surface =
+        widget.style?.merge(under) ??
+        under ??
+        StyleContext(context).getVar<AppBarThemeData>(Tokens.appBar)?.style ??
+        _defaultAppBarStyle;
+    final style = surface._withInset(context, top);
     // 文字和图标直接继承顶栏样式，滚动时保持工具栏子树不变。
     final iconColor = style.iconColor ?? style.color;
     final bar = Card(
+      inheritTheme: false,
       style: style.copyWith(iconColor: iconColor),
       child: SafeArea(top: !widget.ignoreStatusBar, bottom: false, child: widget.child),
     );
     if (widget.ignoreStatusBar) return bar;
 
-    // 只在管理系统栏时订阅页面底色。状态栏按页面、工具栏、渐变首色和遮罩的绘制顺序合成。
-    var background = ThemeModeProvider.isDark(context) ? const Color(0xff000000) : const Color(0xffffffff);
-    final page = Scaffold.maybeOf(context)?.state.widget.style?.resolveEnvironment(context);
-    if (page?.bgColor case final color?) background = Color.alphaBlend(color, background);
-    if (style.bgColor case final color?) background = Color.alphaBlend(color, background);
-    if (style.gradient case final gradient?) background = Color.alphaBlend(gradient.colors.first, background);
     final scrim = top > 0 ? widget.statusBarScrim : null;
-    // 比较白色与黑色图标的对比度 1.05 / (L + .05) 和 (L + .05) / .05。
-    final adjusted = (scrim == null ? background : Color.alphaBlend(scrim, background)).computeLuminance() + .05;
-    final dark = adjusted * adjusted < 1.05 * .05;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle(
-        statusBarColor: const Color(0x00000000),
-        statusBarIconBrightness: dark ? .light : .dark,
-        statusBarBrightness: dark ? .dark : .light,
-      ),
+      value: style._statusBarStyle(context, scrim),
       child: Stack(
         fit: StackFit.passthrough,
         clipBehavior: .none,

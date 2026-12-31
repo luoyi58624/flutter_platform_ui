@@ -2,9 +2,26 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/extensions.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
+import 'package:el_annotation/el_annotation.dart' show ElMergeModel;
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 
-import 'popup_bubble.dart' show PopupBubble;
+import '../popup_bubble.dart' show PopupBubble;
+
+part 'style.dart';
+
+/// [Tokens.tooltip]：常规气泡与滑块值提示共用的外观。
+@immutable
+class const TooltipThemeData({
+  /// 气泡样式。
+  final Style? style,
+
+  /// 显示指向目标的箭头。
+  final bool? arrow,
+}) implements ElMergeModel<TooltipThemeData> {
+  @override
+  TooltipThemeData merge(TooltipThemeData? other) =>
+      other == null ? this : .new(style: style?.merge(other.style) ?? other.style, arrow: other.arrow ?? arrow);
+}
 
 /// 悬停或长按 [child] 显示提示，默认在目标上方，空间不足时自动翻转。
 class const Tooltip({
@@ -13,7 +30,7 @@ class const Tooltip({
   /// 提示文字或自定义内容。字符串也会作为目标的无障碍提示；超高时可在气泡内滚动。
   required final Object message,
 
-  /// 覆盖气泡样式，例如内边距、最大宽度、圆角和背景色。
+  /// 整体替换气泡样式。未指定背景色时不绘制箭头。
   final Style? style,
 
   /// 是否绘制指向目标的箭头。默认桌面端隐藏，移动端显示。
@@ -35,11 +52,14 @@ class const Tooltip({
   final Widget Function(BuildContext context, Widget child)? popupBuilder,
 
   /// 提示的进退场过渡，默认淡入淡出。传 null 关闭动画。
-  final PopupTransition? transition = const _TooltipTransition(),
+  final PopupTransition? transition = fadeTransition,
 
   /// 触发提示的目标。
   required final Widget child,
 }) extends StatelessWidget {
+  /// 可交互气泡默认的淡入淡出过渡。
+  static const PopupTransition fadeTransition = _TooltipTransition();
+
   /// 只展示、不拦截下层点击的淡入淡出提示，适用于树节点的省略文字预览。
   /// 配合空的 [triggers] 由外部控制；可滚动或交互的气泡应使用默认过渡。
   static const PopupTransition previewTransition = _TooltipTransition(preview: true);
@@ -72,7 +92,9 @@ class const Tooltip({
   );
 
   Style _panelStyle(BuildContext context) =>
-      (defaultTargetPlatform.isDesktop ? _desktop : _mobile(context)).merge(style);
+      style ??
+      StyleContext(context).getVar<TooltipThemeData>(Tokens.tooltip)?.style ??
+      (defaultTargetPlatform.isDesktop ? _desktopStyle : _mobileStyle(context));
 
   /// 侧边至少留三个全角字，纵向至少能读一行。自定义内容和显式尺寸仍由调用方决定。
   ({bool hideWhenClipped, double? sideWidthFloor, double? minPanelHeight}) _anchorPolicy(BuildContext context) {
@@ -101,44 +123,23 @@ class const Tooltip({
   /// 有箭头时由 PopupBubble 一次绘制整个轮廓，避免半透明底色叠加。
   Widget _buildBubble(BuildContext context, Widget child) {
     final panel = _panelStyle(context);
-    final showArrow = arrow ?? !defaultTargetPlatform.isDesktop;
+    final showArrow =
+        arrow ??
+        StyleContext(context).getVar<TooltipThemeData>(Tokens.tooltip)?.arrow ??
+        !defaultTargetPlatform.isDesktop;
     if (!showArrow) return Div(style: panel, child: child);
 
     final resolved = panel.resolveEnvironment(context);
+    final color = resolved.bgColor;
+    if (color == null) return Div(style: panel, child: child);
     return PopupBubble(
-      color: resolved.bgColor!,
-      radius: resolved.borderRadius!.resolve(Directionality.of(context)),
+      color: color,
+      radius: resolved.borderRadius?.resolve(Directionality.of(context)) ?? .zero,
       child: Div(
         // 已解析的主题和断点不要再把背景色写回内容层。
         style: resolved.copyWith(bgColor: null, onDark: null, xs: null, sm: null, md: null, lg: null, xl: null),
         child: child,
       ),
-    );
-  }
-
-  static const _desktop = Style(
-    padding: EdgeInsets.all(5),
-    borderRadius: BorderRadius.all(Radius.circular(4)),
-    bgColor: Color(0xe6222222),
-    color: Color(0xffffffff),
-  );
-
-  static Style _mobile(BuildContext context) {
-    final dark = ThemeModeProvider.isDark(context);
-    final ink = dark ? const Color(0xff000000) : const Color(0xffffffff);
-    return Style(
-      maxWidth: 280,
-      minHeight: 34,
-      widthFactor: 1,
-      heightFactor: 1,
-      alignment: .center,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-      borderRadius: BorderRadius.circular(8),
-      bgColor: dark ? const Color(0xe6ffffff) : const Color(0xe6616161),
-      color: ink,
-      iconColor: ink,
-      fontSize: 14,
-      lineHeight: 20 / 14,
     );
   }
 }

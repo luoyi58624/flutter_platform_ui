@@ -6,11 +6,12 @@ import 'package:flutter/rendering.dart' show FlexParentData, RenderFlex;
 import 'package:flutter/semantics.dart' show SemanticsProperties;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 
-import '../../basic/button.dart' show Button;
+import '../../basic/button/button.dart' show Button, ButtonThemeData;
 import '../checkbox/index.dart';
 import '../radio/index.dart';
 
 part 'body.dart';
+part 'style.dart';
 
 /// 按钮组的激活方式；单/多选模型分别复用 RadioGroup、CheckboxGroup。
 enum ButtonGroupSelection { none, single, multiple }
@@ -33,7 +34,7 @@ class const ButtonGroupItem<T>({
   /// 激活命令，先更新选择模型，再调用此回调。
   final VoidCallback? onPressed,
 
-  /// 本项样式，优先于共享及品牌行样式。
+  /// 本项样式，整份替换共享及品牌行样式。
   final Style? style,
 });
 
@@ -45,6 +46,7 @@ typedef ButtonGroupItemBuilder<T> = Widget Function(BuildContext context, Button
 
 /// 无品牌外观的连续按钮组。方向键循环移焦、Home/End 到首尾，跳过禁用项。
 /// 单选使用手动激活：移焦不改值，Enter/空格/读屏/点击使用同一个激活入口。
+/// 与 [Button] 共用 [Tokens.button]。圆角作用于整组，尺寸和排版作用于每一项。
 class ButtonGroup<T> extends StatelessWidget {
   /// 普通命令组，不建立选择模型。
   const ButtonGroup({
@@ -56,6 +58,7 @@ class ButtonGroup<T> extends StatelessWidget {
     this.autofocus = false,
     this.style,
     this.semantics,
+    this.inheritTheme = true,
     this.itemStyle,
     this.itemStyleBuilder,
     this.itemBuilder,
@@ -84,6 +87,7 @@ class ButtonGroup<T> extends StatelessWidget {
     this.autofocus = false,
     this.style,
     this.semantics,
+    this.inheritTheme = true,
     this.itemStyle,
     this.itemStyleBuilder,
     this.itemBuilder,
@@ -110,6 +114,7 @@ class ButtonGroup<T> extends StatelessWidget {
     this.autofocus = false,
     this.style,
     this.semantics,
+    this.inheritTheme = true,
     this.itemStyle,
     this.itemStyleBuilder,
     this.itemBuilder,
@@ -171,6 +176,9 @@ class ButtonGroup<T> extends StatelessWidget {
   /// 分组容器语义；默认保留各项独立节点，页签等组合组件可指定容器角色。
   final Semantics? semantics;
 
+  /// 是否读取 [Tokens.button]。页签等只复用交互的控件可保留自己的外观。
+  final bool inheritTheme;
+
   /// 每项共享样式，优先于 itemStyleBuilder，低于各项 style。
   final Style? itemStyle;
 
@@ -214,7 +222,7 @@ class ButtonGroup<T> extends StatelessWidget {
           return _GroupBody<T>(
             group: this,
             selected: scope.hasElement,
-            restricted: (v) => scope.hasElement(v) ? scope.disabledRemove : scope.disabledAdd,
+            restricted: scope.isLimited,
             // 即使 T 本身是集合，按下一个按钮也只切换该项，不能走整组赋值。
             activate: scope.toggleElement,
           );
@@ -227,13 +235,23 @@ class ButtonGroup<T> extends StatelessWidget {
 /// 单次构建的行状态，供外观层查询相邻项的共用边。越界相邻项视为未选中/禁用。
 @immutable
 class ButtonGroupItemState<T> {
-  const ButtonGroupItemState._(this.group, this.groupStyle, this.index, this._selected, this._disabled);
+  const ButtonGroupItemState._(
+    this.group,
+    this.groupStyle,
+    this.buttonTheme,
+    this.index,
+    this._selected,
+    this._disabled,
+  );
 
   /// 组布局与模式。
   final ButtonGroup<T> group;
 
-  /// 整组合并默认值和实例覆盖后的样式，已解析主题和断点，供首尾项对齐外框。
+  /// 组容器实际采用的样式，已解析主题和断点，供首尾项对齐外框。
   final Style? groupStyle;
+
+  /// 本次构建中各项和装饰共享的按钮主题。
+  final ButtonThemeData? buttonTheme;
 
   /// 本项在当前顺序中的位置。
   final int index;

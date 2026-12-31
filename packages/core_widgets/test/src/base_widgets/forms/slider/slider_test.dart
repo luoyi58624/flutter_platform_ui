@@ -10,6 +10,16 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/el_test_app.dart';
 
+class const _CountedMark({required super.value}) extends SliderMark {
+  static int reads = 0;
+
+  @override
+  double get value {
+    reads++;
+    return super.value;
+  }
+}
+
 void main() {
   final first = find.byKey(const ValueKey('slider-thumb-0'));
   final last = find.byKey(const ValueKey('slider-thumb-1'));
@@ -25,6 +35,19 @@ void main() {
           ),
         ),
       );
+
+  testWidgets('默认轨道和端点跟随进度与指定颜色，空外观仍可交给外层绘制', (tester) async {
+    const accent = Color(0xff087565);
+    await show(tester, const Slider<double>(value: 25, themeData: .new(color: accent)));
+    final fill = find.byWidgetPredicate((w) => w is Div && w.style?.bgColor == accent);
+    final thumb = find.byWidgetPredicate((w) => w is Div && w.style?.border?.borderTop.borderColor == accent);
+    expect(tester.getSize(fill).width, 50);
+    expect(tester.getRect(fill).centerRight, tester.getCenter(thumb));
+    await show(tester, Slider<double>(value: 25, builder: (_, _) => const .new()));
+    expect(fill, findsNothing);
+    expect(thumb, findsNothing);
+    expect(first, findsOneWidget);
+  });
 
   testWidgets('区间滑块只为键盘落点亮环，鼠标收环不失焦，换绑后不再监听旧节点', (tester) async {
     final key = GlobalKey<SliderState<List<double>>>();
@@ -224,6 +247,38 @@ void main() {
     await tester.pumpAndSettle();
     expect(key.currentState!.value, 50);
     expect(tester.getCenter(first), rect.center);
+  });
+
+  testWidgets('密集刻度只查找相邻值，等距向上吸附，更新刻度时重新检查标签', (tester) async {
+    final key = GlobalKey<SliderState<double>>();
+    await show(
+      tester,
+      Slider<double>(
+        key: key,
+        max: 2048,
+        commitOnEnd: true,
+        marks: [for (var i = 1; i <= 1024; i++) _CountedMark(value: i * 2.0)],
+      ),
+    );
+    final state = key.currentState!;
+    expect(state.value, 2);
+    state.beginChange(0);
+    _CountedMark.reads = 0;
+    state.updateChange(1025);
+    expect(state.previewValue, 1026);
+    expect(_CountedMark.reads, lessThan(20));
+    state.updateChange(1024.9);
+    expect(state.previewValue, 1024);
+    state.endChange();
+    await show(
+      tester,
+      Slider<double>(
+        key: key,
+        marks: const [SliderMark(value: 20, label: '刻度')],
+      ),
+    );
+    expect(find.byWidgetPredicate((widget) => widget is Div && widget.child == '刻度'), findsOneWidget);
+    expect(state.values, [20]);
   });
 
   testWidgets('相对拖动不跳到落点，第二个触点取消预览', (tester) async {

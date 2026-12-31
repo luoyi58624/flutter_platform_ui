@@ -27,9 +27,9 @@ class const RadioGroup<T>({
     return inherited?.scope;
   }
 
-  /// 读取最近的分组，调用处必须位于分组子树内。
-  static RadioGroupScope of(BuildContext context, {bool listen = true}) {
-    final scope = maybeOf(context, listen: listen);
+  /// 读取最近的分组。单个选项传 [option]，依赖整组值时省略。
+  static RadioGroupScope of(BuildContext context, {bool listen = true, Object? option}) {
+    final scope = maybeOf(context, listen: listen, option: option);
     assert(scope != null, '当前 context 没有找到 RadioGroup');
     return scope!;
   }

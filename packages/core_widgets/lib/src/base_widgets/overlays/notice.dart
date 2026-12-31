@@ -1,6 +1,8 @@
 import 'dart:async' show Completer, Timer, scheduleMicrotask;
+import 'dart:math' as math;
 
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
 
 import 'overlay_transition.dart' show OverlayTransitions;
@@ -11,6 +13,12 @@ typedef NoticeBuilder = Widget Function(BuildContext context, NoticeController n
 /// 不抢占导航栈的临时浮层，供消息、轻提示等品牌组件共用生命周期。
 abstract final class Notice {
   static final _pools = Expando<Set<NoticeController>>();
+
+  static final _heights = Expando<ValueNotifier<double>>();
+  static final _heightScheduled = Expando<bool>();
+
+  /// 由 [NoticeController.bottom] 停靠的通知所占高度，供同一浮层里的其他内容避让。
+  static ValueListenable<double> bottomHeightOf(OverlayState overlay) => _heights[overlay] ??= ValueNotifier(0);
 
   /// 在根浮层展示内容，捕获调用处主题和排版方向，不请求或移动焦点。
   ///
@@ -94,6 +102,26 @@ final class NoticeController {
   Timer? _timer;
   bool _closing = false;
 
+  double _height = 0;
+
+  /// 将面板靠底居中并登记占用高度。[inset] 是不需要其他通知避让的空白。
+  Widget bottom({required Widget child, double inset = 0}) =>
+      CustomSingleChildLayout(delegate: _BottomNotice(this, inset), child: child);
+
+  // 同一浮层的多条通知可能一起换行或退场，每帧只汇总一次最终高度。
+  void _report(double height) {
+    if (_height == height || isClosed) return;
+    _height = height;
+    if (Notice._heightScheduled[overlay] == true) return;
+    Notice._heightScheduled[overlay] = true;
+    Notice.bottomHeightOf(overlay);
+    final pool = _pool!;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Notice._heightScheduled[overlay] = null;
+      Notice._heights[overlay]?.value = pool.fold<double>(0, (h, n) => math.max(h, n._height));
+    });
+  }
+
   /// 已经开始退场，不再接受重复关闭。
   bool get isClosing => _closing;
 
@@ -143,6 +171,7 @@ final class NoticeController {
   void _finish() {
     _timer?.cancel();
     _timer = null;
+    _report(0);
     _pool?.remove(this);
     _pool = null;
     if (!isClosed) _closed.complete();
@@ -177,4 +206,24 @@ class _NoticeHostState extends State<_NoticeHost> {
     widget.notice._hostDisposed();
     super.dispose();
   }
+}
+
+/// 直接复用居中布局得到的子节点尺寸，不重测文案，不监听每一帧滑入动画。
+class _BottomNotice extends SingleChildLayoutDelegate {
+  const _BottomNotice(this.notice, this.inset);
+
+  final NoticeController notice;
+  final double inset;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) => constraints.loosen();
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    notice._report(math.max(0, childSize.height - inset));
+    return Offset((size.width - childSize.width) / 2, size.height - childSize.height);
+  }
+
+  @override
+  bool shouldRelayout(_BottomNotice oldDelegate) => notice != oldDelegate.notice || inset != oldDelegate.inset;
 }

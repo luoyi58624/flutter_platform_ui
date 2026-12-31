@@ -63,7 +63,7 @@ abstract class _MenuInteraction {
     event: event,
     child: _MenuLayout(
       fillWidth: fillWidth || Dimension.parse(style?.width) != null,
-      minShortcutWidth: widget.style.minShortcutWidth ?? 0,
+      minShortcutWidth: menu._style.minShortcutWidth ?? 0,
       pixelRatio: style?.options?.pixelSnap == true ? MediaQuery.maybeDevicePixelRatioOf(context) ?? 1 : 1,
       child: child,
     ),
@@ -78,7 +78,7 @@ abstract class _MenuInteraction {
       final after = index == items.length - 1 ? bottom : 0.0;
       if (item.isDivider) {
         // 分割线不需要扩大命中区，面板留白不能加在线条的背景上。
-        final line = Div(style: _line.merge(_itemStyle(item, widget.style.dividerStyle, context)));
+        final line = Div(style: _line.merge(_itemStyle(item, menu._style.dividerStyle, context)));
         if (before == 0 && after == 0) return line;
         return Padding(
           padding: EdgeInsets.only(top: before, bottom: after),
@@ -86,7 +86,7 @@ abstract class _MenuInteraction {
         );
       }
       if (item.isGroup) {
-        final style = _extendEdge(_itemStyle(item, widget.style.groupStyle, context) ?? const Style(), before, after);
+        final style = _extendEdge(_itemStyle(item, menu._style.groupStyle, context) ?? const Style(), before, after);
         return Div(
           semantics: Semantics(header: true),
           style: style,
@@ -96,7 +96,7 @@ abstract class _MenuInteraction {
           ),
         );
       }
-      final style = _itemStyle(item, widget.style.itemStyle, context, fallback: rows.fallbackItemStyle)!;
+      final style = _itemStyle(item, menu._style.itemStyle, context, fallback: rows.fallbackItemStyle)!;
       final title = widget.itemTitleBuilder?.call(item) ?? item.title;
       return buildItem(index, _extendEdge(style, before, after), rows.build(context, item, style, title));
     }
@@ -150,7 +150,7 @@ abstract class _MenuInteraction {
   }) {
     final item = widget.items[index];
     final branch = item.children.isNotEmpty;
-    final check = item.showsCheck(widget.style);
+    final check = item.showsCheck(menu._style);
     final expanded = open?.index == index;
     void activate({FocusReason? enter = FocusReason.programmatic}) {
       if (item.disabled || !menu.mounted || Popup.maybeOf(context)?.isOpen == false) return;

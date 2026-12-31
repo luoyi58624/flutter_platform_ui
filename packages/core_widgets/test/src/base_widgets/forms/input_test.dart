@@ -151,13 +151,31 @@ void main() {
     expect(focus.hasPrimaryFocus, isFalse);
   });
 
-  testWidgets('两种输入框与裸 Editable 外观一致，只使用外部传入的样式', (tester) async {
+  testWidgets('两种输入框默认有边框，传入样式后只保留 Editable 的命中与方向规则', (tester) async {
     final root = find.byWidgetPredicate((widget) => widget is Div && widget.focusNode != null);
-    for (final style in [null, Style(padding: EdgeInsets.all(12), color: Color(0xff336699))]) {
+    for (final field in const [Input(), InputNumber()]) {
+      await show(tester, field);
+      final style = tester.widget<Div>(root).style!;
+      expect(style.border, isNotNull);
+      expect(style.onFocus?.border, isNotNull);
+      expect(style.onDisabled, isNotNull);
+    }
+    for (final style in const [Style(), Style(color: .new(0xff336699))]) {
       await show(tester, Editable(maxLine: 1, style: style));
       final expected = tester.widget<Div>(root).style;
       for (final field in [Input(style: style), InputNumber(style: style)]) {
-        await show(tester, field);
+        await show(
+          tester,
+          Div(
+            style: const .new(
+              vars: {
+                Tokens.input: InputThemeData(style: .new(padding: .all(24))),
+                Tokens.inputNumber: Style(fontSize: 18),
+              },
+            ),
+            child: field,
+          ),
+        );
         expect(tester.widget<Div>(root).style, expected);
         expect(find.byType(Button), findsNothing);
       }

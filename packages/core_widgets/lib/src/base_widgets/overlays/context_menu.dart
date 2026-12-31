@@ -73,21 +73,23 @@ class const ContextMenu({
       onOpenChanged: onOpenChanged,
       transition: transition,
       popupBuilder: popupBuilder,
-      builder:
-          builder ??
-          (context) => Menu.popup(
-            context,
-            items: _items,
-            backIcon: backIcon,
-            desktop: desktop,
-            itemBuilder: itemBuilder,
-            itemStyleBuilder: itemStyleBuilder,
-            accessKey: accessKey,
-            style: style,
-            hoverIntent: hoverIntent,
-            viewportPadding: viewportPadding,
-          ),
+      builder: builder ?? (context) => buildMenu(context, _items),
       child: child,
     );
   }
+
+  /// 菜单数据已经过空列表检查，品牌只需提供面板样式和行装饰。
+  @protected
+  Widget buildMenu(BuildContext context, List<MenuItem> items) => Menu.popup(
+    context,
+    items: items,
+    backIcon: backIcon,
+    desktop: desktop,
+    itemBuilder: itemBuilder,
+    itemStyleBuilder: itemStyleBuilder,
+    accessKey: accessKey,
+    style: style,
+    hoverIntent: hoverIntent,
+    viewportPadding: viewportPadding,
+  );
 }

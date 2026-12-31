@@ -92,6 +92,26 @@ void _size(WidgetTester tester) {
 }
 
 void main() {
+  testWidgets('定高网格直接使用首次查询的窗口，不校准已知行高', (tester) async {
+    _size(tester);
+    final work = _LayoutWork();
+    final grid = VirtualGrid.builder(
+      crossAxisCount: 2,
+      mainAxisExtent: 40,
+      scrollCacheExtent: const .pixels(0),
+      itemCount: 100,
+      itemBuilder: (_, i) => SizedBox(key: ValueKey(i)),
+    );
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: .ltr,
+        child: Scroll(children: [_CountedItems(grid, work)]),
+      ),
+    );
+    expect(tester.getBottomRight(find.byKey(const ValueKey(11))), const Offset(320, 240));
+    expect((work.queries, work.measurements), (1, 0));
+  });
+
   for (final kind in ['list', 'grid', 'masonry']) {
     testWidgets('$kind children 只切换 RTL 也更新可见与离屏条目的交叉轴坐标', (tester) async {
       _size(tester);

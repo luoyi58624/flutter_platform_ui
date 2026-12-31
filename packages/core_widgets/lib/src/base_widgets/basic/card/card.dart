@@ -2,9 +2,11 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
-/// 无预设外观的卡片，正文和内部控件保留各自的语义节点。
+part 'style.dart';
+
+/// 带圆角和细边框的卡片，正文和内部控件保留各自的语义节点。
 class Card extends Div {
-  /// 通过 [style] 指定背景、边框和内边距，默认不添加装饰。
+  /// [style] 整份替换预设外观，传入空样式即可去掉装饰和内边距。
   /// [event] 只处理交互，[autofocus] 和 [focusNode] 只控制焦点，不添加按钮语义。
   /// [focusNode] 由调用方持有并释放。[disabled] 禁用交互时仍保留可读内容。
   /// 动态切换禁用状态时始终传入布尔值，以保持子树的焦点边界稳定。
@@ -12,6 +14,7 @@ class Card extends Div {
   const Card({
     super.key,
     super.style,
+    this.inheritTheme = true,
     super.event,
     bool? disabled,
     bool? selected,
@@ -22,6 +25,12 @@ class Card extends Div {
   }) : _semanticEnabled = disabled == null ? null : !disabled,
        _semanticSelected = selected,
        super(disabled: disabled ?? false, selected: selected ?? false);
+
+  /// 未指定样式时读取 [Tokens.card] 或使用默认外观。只复用语义边界时可关闭。
+  final bool inheritTheme;
+
+  @override
+  DivElement createElement() => _CardElement(this);
 
   /// 供读屏识别的区域名称，正文和内部控件仍可独立访问。
   final String? semanticLabel;
@@ -60,5 +69,14 @@ class Card extends Div {
     }
     if (_semanticEnabled == null || child is! Widget) return child;
     return ExcludeFocus(excluding: disabled, child: child);
+  }
+}
+
+class _CardElement(super.widget) extends DivElement {
+  @override
+  Style? get widgetStyle {
+    final card = widget as Card;
+    if (card.style != null || !card.inheritTheme) return card.style;
+    return StyleContext(this).getStyle(Tokens.card) ?? _defaultStyle;
   }
 }

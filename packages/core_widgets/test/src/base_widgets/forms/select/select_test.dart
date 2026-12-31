@@ -360,6 +360,72 @@ void main() {
     expect(key.currentState!.activeOption, same(items[90]));
   });
 
+  testWidgets('非空查询复用默认过滤，分组上限和捕获外部变量的过滤器仍取最新配置', (t) async {
+    final key = GlobalKey<SelectState<String>>();
+    var match = 'c';
+    bool filter(SelectOption<String> option, String query) => option.value == match;
+    Widget page({bool custom = false, int max = 2}) => host(
+      Select<String>.multi(
+        key: key,
+        options: options,
+        values: const ['a'],
+        searchable: true,
+        max: max,
+        filter: custom ? filter : null,
+      ),
+    );
+    await t.pumpWidget(page());
+    final state = key.currentState!;
+    state.setQuery('a');
+    await t.pumpAndSettle();
+    await t.sendKeyEvent(.arrowDown);
+    await t.pumpAndSettle();
+    final filtered = state.visibleOptions;
+    expect(state.activeOption, same(options.last));
+    await t.pumpWidget(page());
+    expect(state.visibleOptions, same(filtered));
+    expect(state.activeOption, same(options.last));
+    await t.pumpWidget(page(max: 1));
+    expect(state.visibleOptions, same(filtered));
+    expect(state.activeOption, same(options.first));
+
+    await t.pumpWidget(page(custom: true));
+    expect(state.visibleOptions.single, same(options.last));
+    match = 'a';
+    await t.pumpWidget(page(custom: true));
+    expect(state.visibleOptions.single, same(options.first));
+    await t.pumpWidget(page());
+    expect(state.visibleOptions, options);
+    expect(state.values, ['a']);
+  });
+
+  testWidgets('多选保留不可变快照，原列表重新传入和同帧连续改选都立即更新摘要', (t) async {
+    final key = GlobalKey<SelectState<String>>();
+    final initial = ['a'];
+    Widget page() => host(Select.multi(key: key, options: options, values: initial));
+    await t.pumpWidget(page());
+    final state = key.currentState!;
+    final first = state.values;
+    expect(() => first.clear(), throwsUnsupportedError);
+    initial[0] = 'c';
+    await t.pumpWidget(page());
+    expect(first, ['a']);
+    expect(state.displayText, 'Gamma');
+    expect(state.activeOption, same(options.last));
+    state.open();
+    await t.pumpAndSettle();
+    state.choose('a');
+    expect(state.displayText, 'Gamma, Alpha');
+    expect(state.selectedOptions, [options.first, options.last]);
+    state.choose('c');
+    expect(state.values, ['a']);
+    expect(state.displayText, 'Alpha');
+    expect(initial, ['c']);
+    await t.pumpAndSettle();
+    expect(t.widget<Div>(option('a')).selected, isTrue);
+    expect(t.widget<Div>(option('c')).selected, isFalse);
+  });
+
   testWidgets('单选提交一次，触发器再次点击只关闭；清除不重开，外部模型仍按基础契约通知', (tester) async {
     final model = ValueNotifier<String?>('a');
     final key = GlobalKey<SelectState<String>>();
@@ -391,7 +457,36 @@ void main() {
     expect(key.currentState!.displayText, 'Alpha');
   });
 
-  testWidgets('基础选择器使用实例图标与局部读屏名，不自行叠加品牌行底色', (tester) async {
+  testWidgets('默认下拉标记跟随开合，显式空样式不附带默认标记', (tester) async {
+    final key = GlobalKey<SelectState<String>>();
+    Finder mark(Object icon) => find.byWidgetPredicate((w) => w is Div && w.child == icon);
+    await tester.pumpWidget(host(Select(key: key, options: options)));
+    expect(mark(PlatformIcons.current.sortDescending), findsOneWidget);
+    key.currentState!.open();
+    await tester.pumpAndSettle();
+    expect(mark(PlatformIcons.current.sortAscending), findsOneWidget);
+    key.currentState!.close();
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(host(Select(key: key, options: options, style: const .new())));
+    expect(mark(PlatformIcons.current.sortDescending), findsNothing);
+  });
+
+  testWidgets('搜索只绘制外框，默认候选区分键盘高亮、选中和禁用', (tester) async {
+    final key = GlobalKey<SelectState<String>>();
+    await tester.pumpWidget(host(Select(key: key, options: options, searchable: true, value: 'a')));
+    final boxes = find.descendant(of: find.byKey(key), matching: find.byType(Div));
+    expect(tester.widgetList<Div>(boxes).where((w) => w.style?.border != null), hasLength(1));
+    key.currentState!.open();
+    await tester.pumpAndSettle();
+    expect(tester.widget<Div>(option('a')).style?.onSelected?.color, isNotNull);
+    expect(tester.widget<Div>(option('b')).style?.onDisabled, isNotNull);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    expect(tester.widget<Div>(option('a')).style?.bgColor, isNull);
+    expect(tester.widget<Div>(option('c')).style?.bgColor, isNotNull);
+  });
+
+  testWidgets('基础选择器使用实例图标与局部读屏名，显式样式不叠加默认外观', (tester) async {
     final key = GlobalKey<SelectState<String>>();
     const icons = PlatformIcons.mobile();
     Finder icon(Object data) => find.byWidgetPredicate((w) => w is Div && w.child == data);
@@ -404,6 +499,9 @@ void main() {
           options: options,
           clearable: true,
           clearLabel: '清空目的地',
+          style: const .new(minHeight: 42),
+          panelStyle: const .new(padding: .all(4)),
+          optionStyle: const .new(fontSize: 15),
         ),
       ),
     );
@@ -414,7 +512,9 @@ void main() {
     expect(icon(icons.collapse), findsOneWidget);
     expect(icon(icons.check), findsOneWidget);
     final style = tester.widget<Div>(option('a')).style!;
+    expect(style.fontSize, 15);
     expect(style.bgColor, isNull);
+    expect(style.onSelected, isNull);
     expect(style.onTap, isNull);
     expect(style.onHover, isNull);
   });

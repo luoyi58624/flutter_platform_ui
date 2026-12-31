@@ -7,9 +7,10 @@ import 'package:core_widgets/foundation.dart';
 import 'package:core_widgets/style.dart';
 import 'package:flutter/services.dart' show HardwareKeyboard, KeyDownEvent, KeyEvent, KeyUpEvent, LogicalKeyboardKey;
 
-import '../../basic/button.dart' show Button;
+import '../../basic/button/button.dart' show Button;
 
 part 'keyboard.dart';
+part 'style.dart';
 
 /// 顶层菜单项的只读外观状态，展开状态与业务 selected 状态互不混淆。
 @immutable
@@ -71,9 +72,8 @@ class MenuBar extends StatefulWidget {
   /// 顶级分支面板的进退场动画，默认无过渡。
   final PopupTransition? transition;
 
-  /// 品牌行样式，实例 itemStyle 和 MenuItem.style 最后合并。
-  Style buildItemStyle(BuildContext context, MenuBarItemState item) =>
-      Style(minHeight: 40, padding: .symmetric(horizontal: 12), alignment: .center, userSelect: .none);
+  /// 仅在没有单项、共享或祖先样式时构建顶层行的默认外观。
+  Style buildItemStyle(BuildContext context, MenuBarItemState item) => item._defaultStyle;
 
   /// 装饰已建立焦点/交互/语义的顶层行，不添加重复激活入口。
   Widget decorateItem(BuildContext context, MenuBarItemState item, Div row) => row;
@@ -268,16 +268,19 @@ class MenuBarState extends State<MenuBar> {
       node.skipTraversal = key != _entry;
       final popup = _popups.putIfAbsent(key, () => GlobalKey<PopupState>());
       final scope = _scopes.putIfAbsent(key, () => FocusScopeNode(debugLabel: 'MenuBar panel $key'));
-      final preset = widget.buildItemStyle(context, data);
-      final base = preset.widthFactor != null && preset.heightFactor != null
-          ? preset
-          : const Style(widthFactor: 1, heightFactor: 1).merge(preset);
+      final preset =
+          item.style ??
+          widget.itemStyle ??
+          StyleContext(context).getStyle(Tokens.menuBarItem) ??
+          widget.buildItemStyle(context, data);
       final row = Div(
         key: ValueKey(key),
         focusNode: node,
         disabled: data.disabled,
         autofocus: widget.autofocus && key == _entry,
-        style: base.merge(widget.itemStyle).merge(item.style),
+        style: preset.widthFactor != null && preset.heightFactor != null
+            ? preset
+            : preset.copyWith(widthFactor: preset.widthFactor ?? 1, heightFactor: preset.heightFactor ?? 1),
         event: Button.wrapEvent(
           onTap: (event) => _activate(key, reason: event.keyEvent != null ? .keyboard : .pointer),
           event: Event(

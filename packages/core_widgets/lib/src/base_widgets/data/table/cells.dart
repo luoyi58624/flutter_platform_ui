@@ -1,6 +1,6 @@
 part of 'table.dart';
 
-/// 图形取自实例，尺寸、颜色和交互状态由 TableStyle 控制。
+/// 实例图标优先；内置矢量标记跟随 TableStyle 的图标尺寸和颜色，不参与正文排版。
 extension on _TableViewState {
   /// 保留表格的 Enter / 空格策略并截断行点击，切换和半选语义交给 Checkbox。
   static final _selectionEvent = Event(
@@ -26,8 +26,7 @@ extension on _TableViewState {
     required bool disabled,
     required VoidCallback onPressed,
   }) {
-    final active = checked || indeterminate;
-    final icons = active ? widget.icons : null;
+    final icons = widget.icons;
     final checkbox = Checkbox(
       grouped: true,
       value: checked,
@@ -36,10 +35,14 @@ extension on _TableViewState {
       semanticLabel: label,
       event: _selectionEvent,
       onChanged: disabled ? null : (_) => onPressed(),
-      style: _checkboxHitStyle,
-      builder: (_, _) => Div(
-        style: active ? style.selection.merge(style.selectionActive) : style.selection,
-        child: active ? (indeterminate ? icons?.remove ?? '−' : icons?.check ?? '✓') : null,
+      style: _checkboxStyle ??= widget.style._checkboxHitStyle,
+      builder: (_, state) => Div(
+        style: style._selectionStyle(state),
+        child: switch (state) {
+          false => null,
+          null => icons?.remove ?? PlatformIcons.current.remove,
+          true => icons?.check ?? PlatformIcons.current.check,
+        },
       ),
     );
     // 在控件及其装饰之外截断按压，防止行也响应。
@@ -57,20 +60,13 @@ extension on _TableViewState {
   }) {
     final button = Button(
       disabled: disabled,
-      expanded: expanded,
       semanticLabel: label,
       style: style,
       event: disabled ? null : _tableCellEvent(onPressed),
       child: Div(
-        style: Style(
-          iconSize: style.iconSize ?? 10,
-          iconColor: style.iconColor ?? style.color ?? const Color(0xff727984),
-          transform: expanded
-              ? Transform.rotate(Directionality.maybeOf(context) == .rtl ? -math.pi / 2 : math.pi / 2)
-              : null,
-          transition: const [.field(.transform, .new(milliseconds: 160))],
-        ),
-        child: widget.icons?.expand ?? '›',
+        style: style._expandIconStyle(context, expanded),
+        semantics: .new(expanded: expanded),
+        child: widget.icons?.expand ?? PlatformIcons.current.tableExpand,
       ),
     );
     return StopPropagation(child: widget.expandButtonBuilder?.call(button) ?? button);
@@ -79,19 +75,16 @@ extension on _TableViewState {
   /// 标题和箭头组成一个整体。数值列从尾部对齐时将箭头移到标题前面，避免遮住数字。
   Object _sortableContent(TableStyle style, Object content, TextAlign? align, bool? ascending) {
     final mark = switch (ascending) {
-      true => widget.icons?.ascending ?? '▲',
-      false => widget.icons?.descending ?? '▼',
+      true => widget.icons?.ascending ?? PlatformIcons.current.sortAscending,
+      false => widget.icons?.descending ?? PlatformIcons.current.sortDescending,
       null => widget.unsortedIcon,
     };
     if (mark == null) return content;
     final title = content is Widget ? content : Div(child: content);
-    final icon = ascending == null ? style.sort : style.sort.merge(style.sortActive);
+    final icon = style._sortIconStyle(sorted: ascending != null);
     final width = icon.width is num ? (icon.width as num).toDouble() : 20.0;
     final indicator = ExcludeSemantics(
-      child: Div(
-        style: icon.copyWith(iconSize: icon.iconSize ?? 8, iconColor: icon.iconColor ?? icon.color),
-        child: mark,
-      ),
+      child: Div(style: icon, child: mark),
     );
     return LayoutBuilder(
       builder: (context, constraints) {

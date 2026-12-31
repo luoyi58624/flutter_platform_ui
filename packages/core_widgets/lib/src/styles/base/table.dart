@@ -88,7 +88,7 @@ class TableStyle with _$TableStyle {
       border: Border.only(borderTop: BorderSide(borderColor: Color(0xffd8dce1))),
     ),
     // 非数据态
-    this.empty = const Style(alignment: .center, color: Color(0xff727984)),
+    this.empty = const .new(alignment: .center, textAlign: .center, color: .new(0xff727984)),
     this.emptyHeight,
     this.loading = const Style(alignment: .center, color: Color(0xff727984)),
     this.loadError = const Style(alignment: .center, color: Color(0xffd03050)),
@@ -113,12 +113,14 @@ class TableStyle with _$TableStyle {
     ),
     this.sort = const Style(width: 20, height: 10, alignment: .center, color: Color(0xffaeb4bd)),
     this.sortActive = const Style(color: Color(0xff374151)),
-    this.expand = const Style(
+    this.expand = const .new(
       width: 28,
       height: 28,
       alignment: .center,
-      color: Color(0xff727984),
+      color: .new(0xff727984),
+      userSelect: .none,
       cursor: SystemMouseCursors.click,
+      onDisabled: .new(opacity: .36, cursor: SystemMouseCursors.forbidden),
     ),
     this.resize = const Style(cursor: SystemMouseCursors.resizeColumn),
     this.rowResize = const Style(cursor: SystemMouseCursors.resizeRow),

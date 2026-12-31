@@ -20,6 +20,25 @@ void main() {
     ),
   );
 
+  testWidgets('页签默认高亮选中项，单项样式替换共享外观且保留尺寸约束', (tester) async {
+    const items = <TabItem<int>>[.new(value: 1, label: 'A'), .new(value: 2, label: 'B', style: .new())];
+    await tester.pumpWidget(host(const Tabs<int>(tabs: items)));
+    expect(tester.renderObject<RenderDiv>(row('A')).committedResolvedStyle.box.bgColor, const Color(0xfff4f7fc));
+    expect(tester.widget<Div>(row('B')).style?.borderRadius, isNull);
+
+    await tester.pumpWidget(
+      host(
+        const Tabs<int>(
+          tabs: items,
+          tabStyle: .new(bgColor: .new(0xff123456)),
+        ),
+      ),
+    );
+    expect(tester.widget<Div>(row('A')).style?.borderRadius, isNull);
+    expect(tester.widget<Div>(row('B')).style?.bgColor, isNull);
+    expect(tester.getSize(row('B')).height, 40);
+  });
+
   testWidgets('首次可用页签默认选中，正文惰性保留且隐藏页不持焦或运行动画', (tester) async {
     final first = GlobalKey<InputState>();
     final second = GlobalKey<InputState>();
@@ -173,7 +192,7 @@ void main() {
   });
 
   for (final direction in TextDirection.values) {
-    testWidgets('窄栏不挪动已可见的页签，部分遮挡只补足缺口：${direction.name}', (tester) async {
+    testWidgets('窄栏只在邻项余量不足时滚动，切换目标可打断滚动：${direction.name}', (tester) async {
       final model = ValueNotifier<int?>(0);
       addTearDown(model.dispose);
       await tester.pumpWidget(
@@ -193,13 +212,14 @@ void main() {
       expect(strip.offset, 0);
       model.value = 2;
       await tester.pumpAndSettle();
-      expect(strip.offset, 25);
+      // 补齐被挡住的 25，再给 T3 留出半个最小项。
+      expect(strip.offset, 25 + 40);
       model.value = 5;
       await tester.pump();
       await tester.pump();
-      await tester.pump(const .new(milliseconds: 32));
+      await tester.pump(const .new(milliseconds: 24));
       final interrupted = strip.offset;
-      expect(interrupted, greaterThan(25));
+      expect(interrupted, inExclusiveRange(65, 120));
       // 目标改回仍完整可见的 T2，前一条动画不能继续把它带出视口。
       model.value = 2;
       await tester.pump();

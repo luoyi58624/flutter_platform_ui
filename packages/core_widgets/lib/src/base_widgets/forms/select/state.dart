@@ -16,11 +16,8 @@ class SelectState<T extends Object> extends State<Select<T>> {
   /// 搜索文字模型，外部同步不会被当作用户查询再次打开面板。
   final queryModel = ValueNotifier('');
   late FocusNode _attachedFocus;
-  List<T> Function()? _read;
-  void Function(T?)? _write;
-  void Function(T)? _toggle;
-  VoidCallback? _clearMulti;
-  bool Function(T)? _limited;
+  RadioGroupScope<T>? _single;
+  CheckboxGroupScope<T>? _multi;
   List<T>? _lastValues;
   late List<SelectOption<T>> _options;
   late Map<T, int> _indices;
@@ -42,13 +39,17 @@ class SelectState<T extends Object> extends State<Select<T>> {
   bool get enabled => !widget.disabled && !widget.readOnly;
 
   /// 是否应显示清除入口。
-  bool get canClear => enabled && widget.clearable && values.isNotEmpty;
+  bool get canClear => enabled && widget.clearable && value != null;
+
+  // 内部只读当前分组，不能把上一帧的快照用于同帧连续选择。仅对外或跨帧保存时复制。
+  List<T> get _selection => _multi?.modelValue ?? [?_single?.modelValue];
+  bool _isSelected(T item) => _multi?.hasElement(item) ?? _single?.modelValue == item;
 
   /// 按模型顺序返回当前选择的不可变快照。
-  List<T> get values => List<T>.unmodifiable(_read?.call() ?? const []);
+  List<T> get values => List<T>.unmodifiable(_selection);
 
   /// 单选值，多选时为第一个值。
-  T? get value => values.firstOrNull;
+  T? get value => _multi?.modelValue.firstOrNull ?? _single?.modelValue;
 
   /// 当前单选项。外部值可能先于异步候选到达，此时返回 null。
   SelectOption<T>? get selectedOption => _optionFor(value);
@@ -59,13 +60,16 @@ class SelectState<T extends Object> extends State<Select<T>> {
   }
 
   /// 按候选顺序返回已选且仍在当前列表中的选项。
-  List<SelectOption<T>> get selectedOptions {
-    final selected = values.toSet();
-    return widget.options.where((o) => selected.contains(o.value)).toList(growable: false);
-  }
+  List<SelectOption<T>> get selectedOptions => _options.where((o) => _isSelected(o.value)).toList(growable: false);
 
   /// 按业务值顺序显示选中项；尚未加载的候选临时使用业务值。
-  String get displayText => values.map((v) => _optionFor(v)?.text ?? '$v').join(', ');
+  String get displayText {
+    String label(T v) => _optionFor(v)?.text ?? '$v';
+    final multi = _multi;
+    if (multi != null) return multi.modelValue.map(label).join(', ');
+    final item = _single?.modelValue;
+    return item == null ? '' : label(item);
+  }
 
   /// 品牌触发器的静态摘要。不替代编辑器原文或读屏值。占位符在编辑器外测量时传入其实际文字样式。
   @protected
@@ -153,8 +157,10 @@ class SelectState<T extends Object> extends State<Select<T>> {
       _attachedFocus = triggerFocusNode..addListener(_focusChanged);
     }
     final previous = _active;
-    if (!identical(oldWidget.options, widget.options)) _indexOptions();
-    _filter();
+    final changed = !identical(oldWidget.options, widget.options);
+    if (changed) _indexOptions();
+    // 查询变化时已同步过滤。自定义条件可能捕获可变状态，不能仅凭回调身份复用。
+    if (changed || oldWidget.filter != null || widget.filter != null) _filter();
     if (!enabled) close();
     _queuePanel();
     // 等长异步换序可能没有尺寸变化。仅跟随确实换了下标的高亮，普通重建保留滚动位置。
@@ -163,7 +169,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
 
   /// 面板内行的禁用规则也供键盘与读屏使用，不只改变颜色。
   bool isOptionDisabled(SelectOption<T> option) =>
-      !enabled || option.disabled || (_limited?.call(option.value) ?? false);
+      !enabled || option.disabled || (_multi?.isLimited(option.value) ?? false);
 
   /// 只在候选快照更换时建索引，避免每个选中值和每个可见行重复扫描所有候选。
   void _indexOptions() {
@@ -197,11 +203,11 @@ class SelectState<T extends Object> extends State<Select<T>> {
   }
 
   void _resetActive({bool last = false}) {
-    final selected = values;
     _active = -1;
+    if (!enabled) return;
+    final selected = _selection;
     if (selected.length > 1 && !identical(_visible, _options)) {
-      final included = selected.toSet();
-      _active = _visible.indexWhere((o) => included.contains(o.value) && !isOptionDisabled(o));
+      _active = _visible.indexWhere((o) => _isSelected(o.value) && !isOptionDisabled(o));
     } else {
       // 多选保留原来的候选顺序，不以模型中最近一次勾选的顺序为准。
       for (final value in selected) {
@@ -305,7 +311,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
 
   /// 单选显式写值，允许自定义输入场景写入尚不在候选中的业务值。
   void setValue(T? next) {
-    if (mounted && enabled && !widget.multiple) _write?.call(next);
+    if (mounted && enabled && !widget.multiple) _single?.modelValue = next;
   }
 
   /// 只有用户确认选项或主动清空才放弃组字。回到最后一次确认的查询，
@@ -322,7 +328,8 @@ class SelectState<T extends Object> extends State<Select<T>> {
     if (current == null || isOptionDisabled(current)) return;
     _cancelPreedit();
     if (widget.multiple) {
-      _toggle?.call(next);
+      // T 本身也可能是 Iterable，不能把单个业务值当作整组赋值。
+      _multi?.toggleElement(next);
       // 连续多选完成一次检索后恢复完整候选，保留编辑根、输入法和刚选中的定位。
       if (widget.searchable && _query.isNotEmpty && searchInputKey.currentState?.isComposing != true) {
         _query = '';
@@ -331,7 +338,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
         _reveal();
       }
     } else {
-      _write?.call(next);
+      _single?.modelValue = next;
     }
     triggerFocusNode.requestFocus();
     if (!widget.multiple) close();
@@ -349,9 +356,9 @@ class SelectState<T extends Object> extends State<Select<T>> {
     if (!mounted || !enabled) return;
     _cancelPreedit();
     if (widget.multiple) {
-      _clearMulti?.call();
+      _multi?.clear();
     } else {
-      _write?.call(null);
+      _single?.modelValue = null;
     }
     _query = '';
     _setText('');
@@ -513,33 +520,58 @@ class SelectState<T extends Object> extends State<Select<T>> {
     return .ignored;
   }
 
+  /// 非搜索触发器只换外观，焦点、键盘和点击共用基础选择器的事件入口。
+  /// 需要长按方向键连续导航时开启 [repeatKeys]，默认只处理按下与松开。
+  Widget buildTriggerBox({required Style style, required Widget child, bool repeatKeys = false}) => Div(
+    focusNode: widget.searchable ? null : triggerFocusNode,
+    autofocus: !widget.searchable && widget.autofocus,
+    disabled: widget.disabled,
+    style: style,
+    event: widget.searchable
+        ? null
+        : .new(
+            onTap: (e) {
+              if (!e.defaultPrevented) toggle();
+            },
+            onKeyDown: _key,
+            onKeyRepeat: repeatKeys ? _key : null,
+            onKeyUp: _key,
+          ),
+    child: child,
+  );
+
   /// 无品牌默认触发器；品牌构建器可替换卡面，但应使用同一状态入口。
   Widget buildDefaultTrigger(BuildContext context) {
     final icons = widget.icons;
-    return Div(
-      focusNode: widget.searchable ? null : triggerFocusNode,
-      autofocus: !widget.searchable && widget.autofocus,
-      disabled: widget.disabled,
-      style: Style(width: '100%', minWidth: 120, minHeight: 40, padding: .symmetric(horizontal: 8)).merge(widget.style),
-      event: widget.searchable ? null : Event(onTap: (_) => toggle(), onKeyDown: _key, onKeyUp: _key),
+    final style = widget.style ?? StyleContext(context).getStyle(Tokens.select);
+    late final text = displayText;
+    return buildTriggerBox(
+      style: style ?? _defaultTriggerStyle,
       child: Row(
         children: [
           Expanded(
             child: widget.searchable
                 ? Input(
                     key: searchInputKey,
+                    // 外层已绘制字段，搜索只复用编辑行为。
+                    style: style == null ? const .new(minHeight: 40) : const .new(),
                     modelValue: queryModel,
                     focusNode: triggerFocusNode,
                     autofocus: widget.autofocus,
                     readOnly: widget.readOnly,
                     disabled: widget.disabled,
-                    placeholder: _open && values.isNotEmpty ? displayText : widget.placeholder,
+                    placeholder: _open && value != null ? text : widget.placeholder,
                     onPressed: (_) => open(),
                     onChanged: setQuery,
                     onKeyEvent: handleKey,
                     onSubmitted: (_) => chooseActive(),
                   )
-                : ExcludeSemantics(child: Div(child: displayText.isEmpty ? widget.placeholder : displayText)),
+                : ExcludeSemantics(
+                    child: Div(
+                      style: style == null && text.isEmpty ? _defaultPlaceholderStyle : null,
+                      child: text.isEmpty ? widget.placeholder : text,
+                    ),
+                  ),
           ),
           if (canClear)
             Div(
@@ -555,7 +587,16 @@ class SelectState<T extends Object> extends State<Select<T>> {
               ),
               child: icons?.close ?? widget.clearLabel,
             ),
-          if (icons != null) ExcludeSemantics(child: Div(child: _open ? icons.collapse : icons.expand)),
+          if (icons != null || style == null && !widget.searchable)
+            ExcludeSemantics(
+              child: Div(
+                // 复用内联三角标记，不依赖图标字体或网络加载。
+                style: icons == null ? _defaultArrowStyle : null,
+                child: _open
+                    ? icons?.collapse ?? PlatformIcons.current.sortAscending
+                    : icons?.expand ?? PlatformIcons.current.sortDescending,
+              ),
+            ),
         ],
       ),
     );
@@ -573,7 +614,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
     _error =
         item?.error ??
         (item?.prop == null ? null : Form.maybeOf(context, listen: true, prop: item!.prop)?.errorMessages[item.prop]);
-    final next = values;
+    final next = _selection;
     // 候选可以晚于业务值加载。关闭时用最新标签回填；打开时保留用户的查询和输入法组字。
     if (!_open && widget.searchable && searchInputKey.currentState?.isComposing != true) {
       final text = displayText;
@@ -582,14 +623,17 @@ class SelectState<T extends Object> extends State<Select<T>> {
         _selectLabel();
       }
     }
-    if (!listEquals(next, _lastValues)) {
-      _lastValues = next;
-      if (!_open || activeOption == null || isOptionDisabled(activeOption!)) {
-        final previous = _active;
-        _resetActive();
-        if (_open && _active != previous) _reveal();
-      }
+    final changed = !listEquals(next, _lastValues);
+    if (changed) {
+      _lastValues = List<T>.unmodifiable(next);
       _queuePanel();
+    }
+    // 分组在 didUpdateWidget 之后才收到新的 min/max。复用候选时也要按最新限制复核高亮。
+    final active = activeOption;
+    if ((changed && !_open) || active == null || isOptionDisabled(active)) {
+      final previous = _active;
+      _resetActive();
+      if (_open && _active != previous) _reveal();
     }
     final anchor = _anchor = _selectionAnchor(context, next.firstOrNull);
     return KeepFocusScope(
@@ -647,12 +691,8 @@ class SelectState<T extends Object> extends State<Select<T>> {
           max: widget.max,
           child: Builder(
             builder: (context) {
-              final scope = CheckboxGroup.of(context) as CheckboxGroupScope<T>;
-              _read = () => scope.modelValue;
-              // T 本身也可能是 Iterable；单个选项不能被 modelValue 的批量写入分支拆开。
-              _toggle = scope.toggleElement;
-              _clearMulti = scope.clear;
-              _limited = (v) => scope.hasElement(v) ? scope.disabledRemove : scope.disabledAdd;
+              _single = null;
+              _multi = CheckboxGroup.of(context) as CheckboxGroupScope<T>;
               return _body(context);
             },
           ),
@@ -663,10 +703,8 @@ class SelectState<T extends Object> extends State<Select<T>> {
           onChanged: widget.onChanged,
           child: Builder(
             builder: (context) {
-              final scope = RadioGroup.of(context) as RadioGroupScope<T>;
-              _read = () => scope.modelValue == null ? <T>[] : [scope.modelValue!];
-              _write = (v) => scope.modelValue = v;
-              _limited = null;
+              _multi = null;
+              _single = RadioGroup.of(context) as RadioGroupScope<T>;
               return _body(context);
             },
           ),

@@ -10,7 +10,7 @@ import 'package:flutter/foundation.dart' show ValueListenable;
 class const Scaffold({
   super.key,
 
-  /// 整页样式。背景色默认取 [Tokens.bgColor]，变量由顶栏、正文和底栏共同继承。
+  /// 整页样式。仅省略样式时使用 [Tokens.bgColor]，变量由顶栏、正文和底栏共同继承。
   final Style? style,
 
   /// 顶栏，自行处理顶部安全区。
@@ -231,9 +231,7 @@ class ScaffoldState extends State<Scaffold> {
         : null;
     _attachFooter(overlay == null ? null : Scaffold._footersOf(overlay));
     final media = MediaQuery.maybeOf(context);
-    // 页面可以是首个 Div；只在缺少显式底色时订阅主题变量。
-    final Style style = widget.style ?? const .new();
-    final pageStyle = style.bgColor == null ? style.copyWith(bgColor: StyleContext(context).bgColor) : style;
+    final Style pageStyle = widget.style ?? .new(bgColor: StyleContext(context).bgColor);
     return ScaffoldScope._(
       state: this,
       style: pageStyle,
@@ -287,19 +285,38 @@ class _OverlayFooters extends ValueNotifier<double> {
 
 /// 页面和顶栏共用的作用域，位置属于当前子树而非整页状态。
 class ScaffoldScope extends InheritedWidget {
-  const ScaffoldScope._({required this.state, required this.style, this.inAppBar = false, required super.child});
+  ScaffoldScope._({required this.state, required this.style, this.inAppBar = false, required super.child})
+    : _config = state.widget;
+
+  // 新旧作用域共用 State，比较时 state.widget 已指向新配置。
+  final Scaffold _config;
 
   /// 当前区域所属的页面状态。
   final ScaffoldState state;
 
-  /// 页面实际使用的样式，包含主题补齐的底色，供半透明顶栏计算前景色。
+  /// 页面实际使用的样式，供半透明顶栏计算前景色。
   final Style style;
 
   /// 当前节点是否位于最近一层脚手架的 appBar 槽位中。
   final bool inAppBar;
 
   @override
-  bool updateShouldNotify(ScaffoldScope oldWidget) => true;
+  bool updateShouldNotify(ScaffoldScope oldWidget) {
+    if (state != oldWidget.state || inAppBar != oldWidget.inAppBar || style != oldWidget.style) return true;
+    final old = oldWidget._config;
+    if (identical(_config, old)) return false;
+    // 后代可以读取 state.widget，槽位内容被替换时也要通知；子类还可能声明额外字段。
+    return _config.runtimeType != Scaffold ||
+        _config.appBar != old.appBar ||
+        _config.body != old.body ||
+        _config.footer != old.footer ||
+        _config.sidebar != old.sidebar ||
+        _config.safeArea != old.safeArea ||
+        _config.resizeToAvoidBottomInset != old.resizeToAvoidBottomInset ||
+        _config.extendBody != old.extendBody ||
+        _config.extendBodyBehindAppBar != old.extendBodyBehindAppBar ||
+        _config.style != old.style;
+  }
 }
 
 enum _Slot { body, appBar, footer }

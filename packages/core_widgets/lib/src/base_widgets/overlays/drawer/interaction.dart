@@ -47,7 +47,7 @@ mixin _DrawerInteraction<T> on PopupRoute<T> implements NestedScrollParent {
     }
   }
 
-  // 鼠标可能在遮罩的点击容差内完成一次短拖，同一次松手不能再关闭抽屉。
+  // 轻点和拖动可能有重叠的容差。同一次松手不能既让面板回弹，又点击遮罩。
   bool _dragged = false;
   void _tapBarrier() {
     if (!_dragged && isCurrent) navigator!.maybePop();
@@ -75,7 +75,8 @@ mixin _DrawerInteraction<T> on PopupRoute<T> implements NestedScrollParent {
     return Div(
       event: Event(
         behavior: .translucent,
-        onDragDown: (_) => _dragged = false,
+        config: .touchDrag,
+        onPointerDown: (_) => _dragged = false,
         onHorizontalDragUpdate: side ? update : null,
         onHorizontalDragEnd: side ? end : null,
         onHorizontalDragCancel: side ? cancel : null,

@@ -2,6 +2,8 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
+part 'style.dart';
+
 /// 默认是一条水平细线。传入 [child] 时，内容居中，两侧线段等长。
 class Divider extends Div {
   /// [style] 设置外框；没有留白和内容时，分割线自身就是外框。
@@ -33,45 +35,41 @@ class Divider extends Div {
   /// 线条粗细，默认为 1 个逻辑像素。
   final double thickness;
 
-  /// 线条颜色，默认使用半透明黑色。
+  /// 线条颜色。未指定线条样式和颜色时使用半透明黑色。
   final Color? color;
 
   /// 是否竖向排列线条和内容。
   final bool vertical;
 
-  static const _defaultLine = Style(width: '100%', height: 1, bgColor: Color(0x33000000));
-
   bool get _plain => size == null && child == null && (indent ?? 0) == 0;
 
-  Style get _line {
-    if (!vertical && thickness == 1 && color == null) return _defaultLine;
-    return Style(
-      width: vertical ? thickness : '100%',
-      height: vertical ? '100%' : thickness,
-      bgColor: color ?? _defaultLine.bgColor,
-    );
-  }
+  Style _line([BuildContext? context]) => _lineStyle(_plain ? super.style : null, context);
 
   EdgeInsets _insets(double value) =>
       vertical ? EdgeInsets.symmetric(vertical: value) : EdgeInsets.symmetric(horizontal: value);
 
+  @override
+  DivElement createElement() => _DividerElement(this);
+
   /// 普通线直接绘制背景，不创建子节点。只有需要留白或内容时才使用外框。
   @override
   Style get style {
-    if (_plain) return _line.merge(super.style);
-    return Style(
-      width: vertical ? size : '100%',
-      height: vertical ? size ?? '100%' : size,
-      padding: _insets(indent ?? 0),
-      alignment: size == null ? null : .center,
-    ).merge(super.style);
+    if (_plain) return _line();
+    final frame = super.style ?? const Style();
+    return frame.copyWith(
+      width: frame.width ?? (vertical ? size : '100%'),
+      height: frame.height ?? (vertical ? size ?? '100%' : size),
+      padding: frame.padding ?? _insets(indent ?? 0),
+      alignment: frame.alignment ?? (size == null ? null : Alignment.center),
+    );
   }
 
   /// 只在有内容时拆成两段；两端等分扣除内容和间距后的剩余空间。
   @override
-  Widget? resolveContent(Object? child) {
-    if (_plain) return null;
-    final line = Div(style: _line);
+  Widget? resolveContent(Object? child) => _plain ? null : _content(child, _line());
+
+  Widget _content(Object? child, Style lineStyle) {
+    final line = Div(style: lineStyle);
     if (child == null) return line;
     final segment = Flexible(child: line);
     return Flex(
@@ -87,4 +85,18 @@ class Divider extends Div {
       ],
     );
   }
+}
+
+/// 主题只作用于线条，不给带文字、缩进或留白的外框上色。
+class _DividerElement(super.widget) extends DivElement {
+  @override
+  Divider get widget => super.widget as Divider;
+
+  Style get _line => widget._line(this);
+
+  @override
+  Style get widgetStyle => widget._plain ? _line : widget.style;
+
+  @override
+  Object? resolveContent(Object? child) => widget._plain ? null : widget._content(child, _line);
 }

@@ -21,6 +21,76 @@ void main() {
     ButtonGroupItem(value: 'c', child: 'C'),
   ];
 
+  testWidgets('按钮组和按钮共享主题，主题变化不替换按项持有的焦点', (tester) async {
+    const group = ButtonGroup<int>(
+      items: [
+        .new(value: 1, child: 'A'),
+        .new(value: 2, child: 'B', style: .new(fontSize: 13)),
+      ],
+    );
+    Widget scene(ButtonThemeData? theme) => host(
+      Div(
+        style: .new(vars: {Tokens.button: ?theme}),
+        child: const Column(
+          mainAxisSize: .min,
+          children: [
+            Button(child: 'Save'),
+            group,
+          ],
+        ),
+      ),
+    );
+    await tester.pumpWidget(scene(null));
+    final natural = tester.getSize(row('A')).height;
+    expect(tester.widget<Div>(row('A')).style?.padding?.horizontal, greaterThan(0));
+    expect(tester.widget<Div>(row('B')).style?.padding, isNull);
+    expect(tester.widget<Div>(row('A')).style?.onSelected?.bgColor, isNotNull);
+    expect(tester.widget<Div>(row('A')).style?.onDisabled, isNotNull);
+    final focus = tester.widget<Div>(row('A')).focusNode;
+    for (final height in [48.0, 56.0]) {
+      await tester.pumpWidget(
+        scene(.new(height: height, rounded: 12, fontSize: 17, iconSize: 22, bgColor: .new(0xffeeeeee), borderWidth: 2)),
+      );
+      expect(tester.getSize(row('A')).height, height);
+      expect(tester.getSize(find.byType(Button)).height, height);
+      final outer = tester.renderObject<RenderDiv>(find.byWidget(group)).committedResolvedStyle.box;
+      expect(outer.borderRadius, BorderRadius.circular(12));
+      final first = tester.renderObject<RenderDiv>(row('A')).committedResolvedStyle;
+      expect(first.box.bgColor, const Color(0xffeeeeee));
+      expect(first.box.border!.borderTop.borderWidth, 2);
+      expect(first.textStyle.fontSize, 17);
+      expect(first.inheritedBox.iconSize, 22);
+      expect(tester.renderObject<RenderDiv>(row('B')).committedResolvedStyle.textStyle.fontSize, 13);
+      expect(tester.widget<Div>(row('B')).style?.bgColor, isNull);
+    }
+    await tester.pumpWidget(scene(null));
+    expect(tester.getSize(row('A')).height, natural);
+    expect(tester.widget<Div>(row('A')).focusNode, same(focus));
+  });
+
+  testWidgets('纵向铺满组中，单项样式替换共享样式，共享样式替换主题', (tester) async {
+    await tester.pumpWidget(
+      host(
+        const Div(
+          style: .new(vars: {Tokens.button: ButtonThemeData(height: 40, blockHeight: 56, fontSize: 16)}),
+          child: ButtonGroup<int>.single(
+            axis: .vertical,
+            block: true,
+            itemStyle: .new(height: 38, fontSize: 15),
+            items: [
+              .new(value: 1, child: 'A'),
+              .new(value: 2, child: 'B', style: .new(height: 30)),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(tester.getSize(row('A')).height, 38);
+    expect(tester.getSize(row('B')).height, 30);
+    expect(tester.widget<Div>(row('A')).style?.minHeight, isNull);
+    expect(tester.widget<Div>(row('B')).style?.fontSize, isNull);
+  });
+
   testWidgets('按实际内容对齐交叉轴，无需向自定义子项查询固有尺寸', (tester) async {
     var calls = 0;
     final group = find.byType(ButtonGroup<int>);

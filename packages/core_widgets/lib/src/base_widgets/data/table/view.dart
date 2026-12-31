@@ -1,9 +1,31 @@
 part of 'table.dart';
 
+/// [Tokens.table]：共享表格中最常用的行样式；尺寸、列和网格仍用 TableStyle 设置。
+@immutable
+class const TableThemeData({
+  /// 普通数据行。
+  final Style? rowStyle,
+
+  /// 当前行。
+  final Style? currentRowStyle,
+
+  /// 表头。
+  final Style? headerStyle,
+}) implements ElMergeModel<TableThemeData> {
+  @override
+  TableThemeData merge(TableThemeData? other) => other == null
+      ? this
+      : .new(
+          rowStyle: rowStyle?.merge(other.rowStyle) ?? other.rowStyle,
+          currentRowStyle: currentRowStyle?.merge(other.currentRowStyle) ?? other.currentRowStyle,
+          headerStyle: headerStyle?.merge(other.headerStyle) ?? other.headerStyle,
+        );
+}
+
 /// 底层表格：把 [controller] 的状态画成可双轴滚动的网格。
 ///
 /// [controller] 持有数据、列与全部运行状态，[style] 决定外观与尺寸，
-/// [event] 接收用户交互。内置标记和读屏文案由上层注入。
+/// [event] 接收用户交互。上层可替换默认矢量标记并提供读屏文案。
 class Table extends StatefulWidget {
   /// 创建表格。
   const Table({
@@ -15,7 +37,7 @@ class Table extends StatefulWidget {
     this.checkboxBuilder,
     this.expandButtonBuilder,
     this.sortHeaderBuilder,
-    this.style = const TableStyle(),
+    this._style,
     this.event = const TableEvent(),
     this.immediateTap = false,
   });
@@ -24,7 +46,8 @@ class Table extends StatefulWidget {
   final TableController controller;
 
   /// 表格外观与尺寸。
-  final TableStyle style;
+  TableStyle get style => _style ?? _defaultStyle;
+  final TableStyle? _style;
 
   /// 表格内置动作的显示标记，不改变排序和选择行为。
   final ({Object check, Object remove, Object expand, Object ascending, Object descending})? icons;
@@ -38,7 +61,7 @@ class Table extends StatefulWidget {
   /// 用品牌复选框呈现全选和行选择。沿用传入的受控值、事件、禁用状态与读屏名称。
   final Widget Function(Checkbox checkbox)? checkboxBuilder;
 
-  /// 用品牌按钮呈现展开动作。传入的按钮已带有方向图标、展开状态和点击事件。
+  /// 用品牌按钮呈现展开动作。保留 [Button.child] 中的方向图标和展开语义，以及按钮的名称、禁用状态和事件。
   final Widget Function(Button button)? expandButtonBuilder;
 
   /// 装饰可排序的表头，保留整格的排序、拖拽和键盘交互。
@@ -76,31 +99,32 @@ class _TableViewState extends State<Table> {
 
   // ── 样式：按皮肤与列解析一次，逐列按需缓存 ──
   TableStyle? _styleSource;
+  TableThemeData? _theme;
+
+  /// 显式 TableStyle 是完整皮肤；未指定时按位置选用共享样式或内置外观。
+  TableStyle _themedStyle() {
+    if (widget._style != null) {
+      _theme = null;
+      return widget.style;
+    }
+    final theme = StyleContext(context).getVar<TableThemeData>(Tokens.table);
+    if (theme == null) {
+      _theme = null;
+      return widget.style;
+    }
+    if (identical(_theme, theme)) return _styleSource!;
+    _theme = theme;
+    return _defaultStyle.copyWith(
+      row: theme.rowStyle ?? _defaultStyle.row,
+      currentRow: theme.currentRowStyle ?? _defaultStyle.currentRow,
+      header: theme.headerStyle ?? _defaultStyle.header,
+    );
+  }
+
   Style _rowStyle = const Style();
   Style _expandedStyle = const Style();
   Style? _columnDivider;
-  Style? _expandStyle;
   Style? _checkboxStyle;
-
-  static const _disabledControl = Style(opacity: .36, cursor: SystemMouseCursors.forbidden);
-
-  /// 操作层单独响应焦点和悬停，不改变勾选框边长或命中范围。
-  Style get _checkboxHitStyle => _checkboxStyle ??= () {
-    final size = widget.style.controlHitSize;
-    final accent = widget.style.selectionActive.bgColor;
-    return Style(
-      width: size,
-      height: size,
-      alignment: .center,
-      userSelect: .none,
-      cursor: SystemMouseCursors.click,
-      borderRadius: .circular(size / 2),
-      onHover: Style(bgColor: accent?.withValues(alpha: .08)),
-      onTap: Style(bgColor: accent?.withValues(alpha: .16)),
-      onFocusVisible: Style(bgColor: accent?.withValues(alpha: .16)),
-      onDisabled: _disabledControl,
-    );
-  }();
 
   final Map<_TableColumnPlan, Style> _cellStyles = HashMap<_TableColumnPlan, Style>.identity();
   final Map<_TableColumnPlan, Style> _headerCellStyles = HashMap<_TableColumnPlan, Style>.identity();
@@ -166,7 +190,7 @@ class _TableViewState extends State<Table> {
   @override
   Widget build(BuildContext context) {
     final controller = _controller;
-    final style = widget.style;
+    final style = _themedStyle();
     _resolveColumns();
     _resolveStyles(style);
     final rowHeight = _positive(style.rowHeight, 40, 'TableStyle.rowHeight');
@@ -372,7 +396,7 @@ class _TableViewState extends State<Table> {
   void _resolveStyles(TableStyle style) {
     if (identical(_styleSource, style)) return;
     _styleSource = style;
-    _checkboxStyle = _expandStyle = null;
+    _checkboxStyle = null;
     _cellStyles.clear();
     _headerCellStyles.clear();
     // 横线开关关闭时摘掉数据行与展开详情自带的下边框，声明 rowDivider 时由它接管；
@@ -394,7 +418,7 @@ class _TableViewState extends State<Table> {
   /// 单元格基础样式：几何与溢出 → 表头或数据单元格 → 竖线 → 列级表头样式。
   Style _cellStyle(_TableColumnPlan plan, {required bool header}) =>
       (header ? _headerCellStyles : _cellStyles)[plan] ??= () {
-        final style = widget.style;
+        final style = _styleSource!;
         final align = header ? plan.headerAlign : plan.align;
         final singleLine = header || plan.column.showOverflow == true;
         // 48px 固定控件列本身已经包含留白，不能再用文本列的 padding 挤窄热区。
@@ -481,7 +505,8 @@ class _TableViewState extends State<Table> {
     ).merge(style.cell).merge(_columnDivider).merge(column?.headerStyle);
     final key = ValueKey<int>(span.start);
     if (column == null) return Div(key: key, style: cellStyle);
-    if (_reorder?.sourceTopLevel == controller._topLevelIndexOfColumn(column)) {
+    final reorder = _reorder;
+    if (reorder != null && reorder.sourceTopLevel == controller._topLevelIndices.byGroup[column]) {
       cellStyle = style.draggingHeaderCell.merge(cellStyle);
     }
     final header = TableHeaderCell(
@@ -546,23 +571,21 @@ class _TableViewState extends State<Table> {
     final sort = controller.sortState;
     final sorted = sort?.columnKey == plan.key;
     final ascending = sorted ? sort!.ascending : null;
-    final topLevel = controller.columnReorderable ? controller._topLevelIndexOfColumnKey(plan.key) : -1;
-    final reorderEvent = topLevel >= 0 ? _reorderEvent(plan) : null;
+    final reorderEvent = controller.columnReorderable ? _reorderEvent(plan) : null;
     final child = content ?? const Div(style: Style(width: 0, height: 0));
     var cellStyle = _cellStyle(plan, header: true);
-    if (column.sort) {
-      final tint = style.sortActive.iconColor ?? style.sortActive.color;
-      cellStyle = cellStyle.copyWith(
-        onHover: cellStyle.onHover ?? Style(bgColor: tint?.withValues(alpha: .06)),
-        onFocusVisible: cellStyle.onFocusVisible ?? Style(bgColor: tint?.withValues(alpha: .12)),
-      );
+    if (column.sort) cellStyle = style._sortableHeaderStyle(cellStyle, draggable: reorderEvent != null);
+    final reorder = _reorder;
+    if (reorderEvent != null &&
+        reorder != null &&
+        reorder.sourceTopLevel == controller._topLevelIndices.byKey[plan.key]) {
+      cellStyle = style.draggingHeaderCell.merge(cellStyle);
     }
-    if (topLevel >= 0 && _reorder?.sourceTopLevel == topLevel) cellStyle = style.draggingHeaderCell.merge(cellStyle);
 
     void toggleSort() => _toggleSort(plan);
     final cellView = column.sort
         ? Div(
-            style: reorderEvent == null ? cellStyle.copyWith(cursor: SystemMouseCursors.click) : cellStyle,
+            style: cellStyle,
             event: _tableCellEvent(toggleSort, stopRowTap: false).merge(reorderEvent),
             semantics: Semantics(
               container: true,
@@ -739,7 +762,7 @@ class _TableViewState extends State<Table> {
         final expanded = controller.isExpanded(cell.row);
         return _tableExpandArrow(
           context,
-          _expandStyle ??= const Style(userSelect: .none, onDisabled: _disabledControl).merge(style.expand),
+          style.expand,
           label: widget.labels == null ? null : '${widget.labels!.details} ${cell.rowIndex + 1}',
           expanded: expanded,
           disabled: !(column.expandable?.call(cell.row) ?? true),
@@ -786,12 +809,10 @@ class _TableViewState extends State<Table> {
 
   /// 空态：内容只有 controller.emptyBuilder 一个入口，外观由 style.empty / emptyHeight 决定。
   Widget _empty(TableStyle style, double rowHeight) => Div(
-    style: Style(
-      width: '100%',
-      height: style.emptyHeight ?? rowHeight * 2,
-      alignment: .center,
-      textAlign: .center,
-    ).merge(style.empty),
+    style: style.empty.copyWith(
+      width: style.empty.width ?? '100%',
+      height: style.empty.height ?? style.emptyHeight ?? rowHeight * 2,
+    ),
     child: _controller.emptyBuilder?.call(context, _controller),
   );
 
@@ -1045,15 +1066,16 @@ class _TableViewState extends State<Table> {
   /// 建立换序会话：拖动的是源列所属的顶层列或分组，落点只能是同一固定带里的其他顶层列或分组。
   _ColumnReorder? _beginReorder(_TableColumnPlan source, double pointer) {
     final controller = _controller;
-    final sourceTopLevel = controller._topLevelIndexOfColumnKey(source.key);
-    if (sourceTopLevel < 0) return null;
+    final byKey = controller._topLevelIndices.byKey;
+    final sourceTopLevel = byKey[source.key];
+    if (sourceTopLevel == null) return null;
     final sourceBand = _bandOf(_plans.indexOf(source));
     // 每个顶层列或分组覆盖的显示列范围；叶子列分散在多个固定带里的分组不参与换序。
     final ranges = <int, (int, int)>{};
     final split = <int>{};
     for (var column = 0; column < _plans.length; column++) {
-      final topLevel = controller._topLevelIndexOfColumnKey(_plans[column].key);
-      if (topLevel < 0) continue;
+      final topLevel = byKey[_plans[column].key];
+      if (topLevel == null) continue;
       final range = ranges[topLevel];
       if (range == null) {
         ranges[topLevel] = (column, column + 1);
@@ -1071,7 +1093,7 @@ class _TableViewState extends State<Table> {
     final origin = targets.where((target) => target.topLevel == sourceTopLevel).firstOrNull;
     if (origin == null || targets.length < 2) return null;
     return _ColumnReorder(
-      sourceKey: controller.columnOrderKeys[sourceTopLevel],
+      sourceKey: controller._topLevelColumnKeyOf(controller._columns[sourceTopLevel], sourceTopLevel),
       sourceTopLevel: sourceTopLevel,
       start: origin.start,
       end: origin.end,

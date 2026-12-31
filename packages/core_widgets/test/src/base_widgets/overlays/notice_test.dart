@@ -211,6 +211,36 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('同帧多条底部通知只发布最终占用高度，最高项移除后回落并归零', (tester) async {
+    final context = await mount(tester);
+    final delta = ValueNotifier(0.0);
+    addTearDown(delta.dispose);
+    NoticeController show(bool first) => Notice.show(
+      context,
+      duration: .zero,
+      replacePrevious: false,
+      builder: (_, notice) => ValueListenableBuilder(
+        valueListenable: delta,
+        builder: (_, value, _) => notice.bottom(child: SizedBox(height: first ? 40.0 + value : 80.0 - value)),
+      ),
+    );
+    final first = show(true);
+    final second = show(false);
+    final height = Notice.bottomHeightOf(first.overlay);
+    final changes = <double>[];
+    height.addListener(() => changes.add(height.value));
+    await tester.pump();
+    expect(changes, [80]);
+    delta.value = 30;
+    await tester.pump();
+    expect(changes, [80, 70]);
+    first.close();
+    await tester.pumpAndSettle();
+    second.close();
+    await tester.pumpAndSettle();
+    expect(changes, [80, 70, 50, 0]);
+  });
+
   testWidgets('穿透通知仍可播报，但不向读屏提供点击动作', (tester) async {
     final context = await mount(tester);
     for (final pass in [false, true]) {

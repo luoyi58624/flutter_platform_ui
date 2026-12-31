@@ -15,7 +15,7 @@ extension DivElementBinding on DivElement {
         ? _ensureTimeline(target).initial()
         : target;
     assert(BenchmarkProbe.trace(this, 'commit', FieldMask.empty));
-    final box = _DivBox(this, frame, widget.semantics);
+    final box = _DivBox(this, frame, widgetSemantics);
     _timeline?._scheduleMeasurement(box);
     if (style?.options?.physicalPixels == true) {
       box.syncDecorationPixelRatio(MediaQuery.maybeDevicePixelRatioOf(this));
@@ -35,8 +35,8 @@ extension DivElementBinding on DivElement {
       }
       updateInputs(
         style: style,
-        event: widget.event,
-        semantics: widget.semantics,
+        event: widgetEvent,
+        semantics: widgetSemantics,
         disabled: widget.disabled,
         selected: widget.selected,
         environmentStates: environment,

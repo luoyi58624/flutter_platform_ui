@@ -2,7 +2,9 @@ import 'dart:math' as math;
 
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart';
 import 'package:core_widgets/widgets.dart';
+import 'package:el_annotation/el_annotation.dart' show ElMergeModel;
 import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
 import 'package:flutter/services.dart';
@@ -12,10 +14,42 @@ import '../form/index.dart' show FormModelValueMixin, RequiredFormRule;
 
 part 'editable.dart';
 part 'input_number.dart';
+part 'style.dart';
 
-/// 无预设外观的文本输入框。使用 [value] 提供初值，或用 [modelValue] 双向绑定字符串。
+/// [Tokens.input]：文本、数字及选择字段共用同一份主题。显式样式和开关优先。
+@immutable
+class const InputThemeData({
+  /// 输入区域的基础样式。
+  final Style? style,
+
+  /// 占位样式。
+  final Style? placeholderStyle,
+
+  /// 光标样式。
+  final CaretStyle? caretStyle,
+
+  /// 使用填充外观而非描边。
+  final bool? filled,
+
+  /// 使用紧凑尺寸，未指定时由字段选择。
+  final bool? compact,
+}) implements ElMergeModel<InputThemeData> {
+  @override
+  InputThemeData merge(InputThemeData? other) => other == null
+      ? this
+      : .new(
+          style: style?.merge(other.style) ?? other.style,
+          placeholderStyle: placeholderStyle?.merge(other.placeholderStyle) ?? other.placeholderStyle,
+          caretStyle: caretStyle?.merge(other.caretStyle) ?? other.caretStyle,
+          filled: other.filled ?? filled,
+          compact: other.compact ?? compact,
+        );
+}
+
+/// 文本输入框。使用 [value] 提供初值，或用 [modelValue] 双向绑定字符串。
 ///
 /// 两者都不传时，可由上层 FormItem 接管。多行输入使用 [Input.textarea]。
+/// [style] 替换整个输入区域外观；嵌入已有边框的组合控件时可传空样式。
 class Input extends _InputBase<String> {
   /// 单行输入，用户键入或粘贴的换行符会被移除。
   const Input({
@@ -25,6 +59,7 @@ class Input extends _InputBase<String> {
     super.onChanged,
     super.placeholder,
     super.placeholderStyle,
+    super.themeData,
     super.style,
     super.caretStyle,
     super.focusNode,
@@ -62,6 +97,7 @@ class Input extends _InputBase<String> {
     super.onChanged,
     super.placeholder,
     super.placeholderStyle,
+    super.themeData,
     super.style,
     super.caretStyle,
     super.focusNode,

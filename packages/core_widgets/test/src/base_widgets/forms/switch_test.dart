@@ -14,6 +14,23 @@ void main() {
   final control = find.byType(Switch);
   const style = Style(width: 42, height: 24);
 
+  testWidgets('默认开关在 RTL 下从右向左打开，单独指定样式时不叠加轨道', (tester) async {
+    Widget page(Switch item) => Directionality(
+      textDirection: .rtl,
+      child: Center(child: item),
+    );
+    await tester.pumpWidget(page(const .new()));
+    final thumb = find.byWidgetPredicate((w) => w is Div && w.style?.bgColor == const Color(0xffffffff));
+    final center = tester.getCenter(control).dx;
+    expect(tester.getCenter(thumb).dx, greaterThan(center));
+    await tester.tap(control);
+    await tester.pumpAndSettle();
+    expect(tester.getCenter(thumb).dx, lessThan(center));
+    await tester.pumpWidget(page(const .new(style: style)));
+    expect(thumb, findsNothing);
+    expect(tester.getSize(control), const Size(42, 24));
+  });
+
   testWidgets('标签行统一切换，仅指示器承担横拖并按自身宽度测量；标题横滑留给父级', (tester) async {
     const marker = Key('handle');
     final calls = <bool>[];
