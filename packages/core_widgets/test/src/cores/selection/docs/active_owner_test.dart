@@ -44,13 +44,13 @@ void main() {
                 children: [
                   Visibility(visible: !sourceVisible, maintainState: true, child: child!),
                   if (sourceVisible)
-                    DocsSelection(
+                    SelectionArea(
                       controller: source,
                       child: Div(key: sourceTextKey, style: _textStyle, child: 'return 42;'),
                     ),
                 ],
               ),
-              child: DocsSelection(
+              child: SelectionArea(
                 key: exampleKey,
                 controller: example,
                 onSelectionChanged: changes.add,

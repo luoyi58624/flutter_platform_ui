@@ -17,7 +17,7 @@ void main() {
             style: Style(alignment: Alignment.center),
             child: Div(
               style: Style(width: 230),
-              child: DocsSelection(
+              child: SelectionArea(
                 controller: controller,
                 child: const Div(
                   key: key,
@@ -71,7 +71,7 @@ void main() {
             style: Style(alignment: Alignment.center),
             child: Div(
               style: Style(width: 420),
-              child: DocsSelection(
+              child: SelectionArea(
                 controller: controller,
                 child: const Div(
                   key: key,

@@ -14,7 +14,7 @@ void main() {
 
     // 模拟示例页热重载：标题和控制器保留，正文从直接挂载改为包在提示栏下。
     Widget page({required bool banner}) {
-      final article = DocsSelection(controller: controller, child: Text(banner ? '新正文' : '原正文'));
+      final article = SelectionArea(controller: controller, child: Text(banner ? '新正文' : '原正文'));
       return ElTestApp(
         home: Column(
           children: [
@@ -63,10 +63,10 @@ void main() {
         home: Column(
           children: [
             Expanded(
-              child: DocsSelection(controller: controller, child: Text('甲')),
+              child: SelectionArea(controller: controller, child: Text('甲')),
             ),
             Expanded(
-              child: DocsSelection(controller: controller, child: Text('乙')),
+              child: SelectionArea(controller: controller, child: Text('乙')),
             ),
           ],
         ),
@@ -84,7 +84,7 @@ void main() {
       ElTestApp(
         home: Column(
           children: [
-            DocsSelection(
+            SelectionArea(
               controller: controller,
               child: Div(child: 'alpha beta'),
             ),
@@ -114,7 +114,7 @@ void main() {
     addTearDown(controller.dispose);
     await tester.pumpWidget(
       ElTestApp(
-        home: DocsSelection(
+        home: SelectionArea(
           controller: controller,
           child: const Div(child: 'alpha beta'),
         ),
@@ -138,7 +138,7 @@ void main() {
     final controller = SelectionController();
     await tester.pumpWidget(
       ElTestApp(
-        home: DocsSelection(
+        home: SelectionArea(
           controller: controller,
           child: Div(child: 'alpha'),
         ),

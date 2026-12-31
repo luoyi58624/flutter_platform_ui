@@ -36,7 +36,7 @@ void main() {
 
       await tester.pumpWidget(
         _app(
-          DocsSelection(
+          SelectionArea(
             controller: controller,
             child: const Column(
               mainAxisSize: MainAxisSize.min,
@@ -86,7 +86,7 @@ void main() {
 
       await tester.pumpWidget(
         _app(
-          DocsSelection(
+          SelectionArea(
             controller: controller,
             child: const Column(
               mainAxisSize: MainAxisSize.min,
@@ -129,7 +129,7 @@ void main() {
 
       await tester.pumpWidget(
         _app(
-          DocsSelection(
+          SelectionArea(
             controller: controller,
             child: const Column(
               mainAxisSize: MainAxisSize.min,

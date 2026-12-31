@@ -30,12 +30,12 @@ void main() {
     addTearDown(outer.dispose);
     addTearDown(inner.dispose);
     Widget build(bool enabled) => _host(
-      DocsSelection(
+      SelectionArea(
         controller: outer,
         child: Column(
           children: [
             _line('outer'),
-            DocsSelection(controller: inner, enabled: enabled, child: _line('inner')),
+            SelectionArea(controller: inner, enabled: enabled, child: _line('inner')),
           ],
         ),
       ),
@@ -62,7 +62,7 @@ void main() {
     final key = GlobalKey();
     await tester.pumpWidget(
       _host(
-        DocsSelection(
+        SelectionArea(
           controller: controller,
           child: Div(
             style: Style(alignment: .topLeft),
@@ -92,7 +92,7 @@ void main() {
     final key = GlobalKey();
     await tester.pumpWidget(
       _host(
-        DocsSelection(
+        SelectionArea(
           longPressDelay: Duration.zero,
           longPressHaptics: false,
           handleHaptics: false,
@@ -133,7 +133,7 @@ void main() {
     final key = GlobalKey();
     await tester.pumpWidget(
       _host(
-        DocsSelection(
+        SelectionArea(
           longPressDelay: Duration.zero,
           longPressHaptics: false,
           showToolbar: false,
@@ -173,7 +173,7 @@ void main() {
       return null;
     });
     addTearDown(() => messenger.setMockMethodCallHandler(SystemChannels.platform, null));
-    await tester.pumpWidget(_host(DocsSelection(controller: controller, child: _line('document'))));
+    await tester.pumpWidget(_host(SelectionArea(controller: controller, child: _line('document'))));
     final root = tester.allRenderObjects.whereType<RenderSelectionView>().toSet().single;
     root.rootFocusNode!.requestFocus();
     await tester.pump();
@@ -192,7 +192,7 @@ void main() {
   testWidgets('根卸载会解绑控制器和在途句柄路由', (tester) async {
     final controller = SelectionController();
     addTearDown(controller.dispose);
-    await tester.pumpWidget(_host(DocsSelection(controller: controller, child: _line('document'))));
+    await tester.pumpWidget(_host(SelectionArea(controller: controller, child: _line('document'))));
     controller.selectAll();
     await tester.pump();
     final root = tester.allRenderObjects.whereType<RenderSelectionView>().toSet().single;
@@ -212,7 +212,7 @@ void main() {
     addTearDown(controller.dispose);
     await tester.pumpWidget(
       _host(
-        DocsSelection(
+        SelectionArea(
           controller: controller,
           child: Image.memory(
             base64Decode(
@@ -237,7 +237,7 @@ void main() {
     final key = GlobalKey();
     await tester.pumpWidget(
       _host(
-        DocsSelection(
+        SelectionArea(
           controller: controller,
           child: Div(
             style: Style(alignment: .topLeft),
@@ -269,7 +269,7 @@ void main() {
     final first = GlobalKey();
     await tester.pumpWidget(
       _host(
-        DocsSelection(
+        SelectionArea(
           controller: controller,
           child: Scroll(
             key: scroll,

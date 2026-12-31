@@ -126,7 +126,7 @@ void main() {
     final body = Text(['甲', Icon(IconData(0x10001)), '乙', glyph, '丙']);
     await tester.pumpWidget(
       ElTestApp(
-        home: DocsSelection(controller: selection, child: body),
+        home: SelectionArea(controller: selection, child: body),
       ),
     );
     final text = engine(tester);

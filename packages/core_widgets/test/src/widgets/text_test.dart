@@ -202,7 +202,7 @@ void main() {
     ]);
     await tester.pumpWidget(
       ElTestApp(
-        home: DocsSelection(controller: controller, child: body),
+        home: SelectionArea(controller: controller, child: body),
       ),
     );
     final renderDiv = tester.renderObject<RenderDiv>(find.byWidget(body));

@@ -130,7 +130,7 @@ void main() {
       app(
         Div(
           style: Style(width: 420),
-          child: DocsSelection(
+          child: SelectionArea(
             controller: controller,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -171,7 +171,7 @@ void main() {
       app(
         Div(
           style: Style(width: 420),
-          child: DocsSelection(
+          child: SelectionArea(
             controller: controller,
             child: Div(
               style: const Style(

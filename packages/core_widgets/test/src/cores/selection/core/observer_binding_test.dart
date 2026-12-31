@@ -48,7 +48,7 @@ void main() {
     await tester.pumpWidget(
       EventEngin.root(
         child: ElTestApp(
-          home: DocsSelection(
+          home: SelectionArea(
             controller: selection,
             child: const Div(
               style: Style(alignment: Alignment.center),

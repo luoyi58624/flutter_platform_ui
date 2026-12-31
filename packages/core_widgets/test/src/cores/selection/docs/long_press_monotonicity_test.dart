@@ -22,7 +22,7 @@ void main() {
               style: Style(padding: const EdgeInsets.only(top: 200)),
               child: Div(
                 style: Style(width: 360),
-                child: DocsSelection(
+                child: SelectionArea(
                   controller: controller,
                   child: const Div(
                     style: Style(fontSize: 16, lineHeight: 1.82),
@@ -36,7 +36,7 @@ void main() {
       ),
     );
     final render = tester.allRenderObjects.whereType<RenderSelectionView>().first;
-    final origin = tester.getTopLeft(find.byType(DocsSelection));
+    final origin = tester.getTopLeft(find.byType(SelectionArea));
     final endpointsLog = <String>[];
     final dragLog = <String>[];
     render.session.endpointsListenable.addListener(() {

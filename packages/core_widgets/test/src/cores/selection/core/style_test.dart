@@ -89,7 +89,7 @@ Widget _document({SelectionStyle? style, Widget? child}) {
             style: const .new(alignment: .topLeft),
             child: Div(
               style: const .new(padding: .all(80)),
-              child: DocsSelection(
+              child: SelectionArea(
                 child: const Div(
                   style: Style(fontFamily: 'Ahem', fontSize: 20, lineHeight: 1),
                   child: 'hello world again',
@@ -146,7 +146,7 @@ void main() {
     testWidgets('${editable ? "编辑器" : "文档"}长按后默认句柄对齐选区，拖动末端扩选后可复制', (tester) async {
       final clipboard = mockClipboard(tester);
       await tester.pumpWidget(_document(style: const SelectionStyle(), child: editable ? _editor : null));
-      final root = find.byType(editable ? Editable : DocsSelection);
+      final root = find.byType(editable ? Editable : SelectionArea);
       await tester.longPressAt(tester.getTopLeft(root) + const Offset(130, 10));
       await tester.pumpAndSettle();
       final handles = find.byKey(selectionHandleVisualKey);
@@ -176,7 +176,7 @@ void main() {
 
   testWidgets('连续拖动只更新投影，稳定的句柄和正文宿主不逐帧构建', (tester) async {
     await tester.pumpWidget(_document());
-    final origin = tester.getTopLeft(find.byType(DocsSelection));
+    final origin = tester.getTopLeft(find.byType(SelectionArea));
     final gesture = await tester.startGesture(origin + const Offset(130, 10));
     await tester.pump(const Duration(milliseconds: 500));
     await gesture.moveBy(const Offset(24, 0));
@@ -188,7 +188,7 @@ void main() {
       final widget = element.widget;
       if (widget.key == const ValueKey('selection-handle-visual') ||
           widget is ContextMenu ||
-          widget is DocsSelection ||
+          widget is SelectionArea ||
           widget is SelectionHost) {
         rebuilds.add(widget);
       }
@@ -271,7 +271,7 @@ void main() {
 
   testWidgets('文档拖选时弹层沿用正文所在的组件预设', (tester) async {
     await tester.pumpWidget(_document(style: _PresetStyle()));
-    final point = tester.getTopLeft(find.byType(DocsSelection)) + Offset(130, 10);
+    final point = tester.getTopLeft(find.byType(SelectionArea)) + Offset(130, 10);
     final gesture = await tester.startGesture(point);
     await tester.pump(Duration(milliseconds: 500));
     await gesture.moveBy(Offset(24, 0));
@@ -360,7 +360,7 @@ void main() {
 
     testWidgets('平台采样点和进场位置由宿主计算', (tester) async {
       await tester.pumpWidget(_document());
-      final context = tester.element(find.byType(DocsSelection));
+      final context = tester.element(find.byType(SelectionArea));
       final ios = platform == TargetPlatform.iOS;
       final size = ios ? const Size(80, 47.5) : const Size(100, 48);
       final (rect, sample) = selectionLensGeometry(context, _info(), size, 1);

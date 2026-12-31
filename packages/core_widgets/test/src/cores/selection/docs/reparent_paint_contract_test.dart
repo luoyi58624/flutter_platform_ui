@@ -42,7 +42,7 @@ void main() {
                     key: ValueKey(generation),
                     child: RepaintBoundary(
                       key: stage,
-                      child: DocsSelection(
+                      child: SelectionArea(
                         controller: selection,
                         child: const Div(key: textKey, child: stageText),
                       ),

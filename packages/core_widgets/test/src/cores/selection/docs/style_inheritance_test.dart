@@ -112,7 +112,7 @@ void main() {
       _host(
         Div(
           style: _palette,
-          child: DocsSelection(
+          child: SelectionArea(
             controller: document,
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -164,7 +164,7 @@ void main() {
       ValueListenableBuilder<Style>(
         valueListenable: palette,
         builder: (context, selection, child) => _host(child!, selection: selection),
-        child: DocsSelection(
+        child: SelectionArea(
           controller: document,
           child: Builder(
             builder: (context) {

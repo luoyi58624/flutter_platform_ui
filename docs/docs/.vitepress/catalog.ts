@@ -48,7 +48,7 @@ export const core: Section[] = [
         keywords: 'PopupPlacement PopupTrigger PopupTransition PopupState 悬停 长按 右键 弹窗',
       },
       {
-        text: 'DocsSelection 文本选中', link: '/core_widgets/selection',
+        text: 'SelectionArea 文本选中', link: '/core_widgets/selection',
         description: '跨段选择、排除装饰文字、全选与复制，对比鼠标框选对象。',
         keywords: 'SelectionController BoxSelection BoxSelectable userSelect 选区',
       },
@@ -386,7 +386,7 @@ export const ios: Section[] = [
       {
         text: 'IosTextSelectionToolbar 文本选择', link: '/ios_ui/text_selection',
         description: '长按拖选、镜框跟手和选区工具栏，支持追加文字替换命令。',
-        keywords: 'IosSelectionStyle IosMagnifier IosTextSelectionToolbar DocsSelection 放大镜 复制 剪切 粘贴 编辑',
+        keywords: 'IosSelectionStyle IosMagnifier IosTextSelectionToolbar SelectionArea 放大镜 复制 剪切 粘贴 编辑',
       },
       {
         text: 'IosNavigationSplitView 分栏导航', link: '/ios_ui/split_view',

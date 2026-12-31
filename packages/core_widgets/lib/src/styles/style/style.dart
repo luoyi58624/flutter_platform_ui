@@ -267,7 +267,7 @@ class Style with _$Style {
   final Color? iconColor;
 
   /// 选中文本行为（CSS `user-select` 子集，见 [UserSelect]）。只由
-  /// [DocsSelection] / 参与者的选区注册逻辑读取，不进入 cascade；
+  /// [SelectionArea] / 参与者的选区注册逻辑读取，不进入 cascade；
   /// 自下而上**最近显式声明**生效（auto / 未声明继续向上，text / all
   /// 抵消祖先 none，all 原子整选）。
   final UserSelect? userSelect;

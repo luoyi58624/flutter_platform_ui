@@ -56,7 +56,7 @@ void main() {
     final controller = SelectionController();
     await tester.pumpWidget(
       _app(
-        DocsSelection(
+        SelectionArea(
           controller: controller,
           child: const Column(
             mainAxisSize: MainAxisSize.min,
@@ -99,7 +99,7 @@ void main() {
       addTearDown(controller.dispose);
       await tester.pumpWidget(
         _app(
-          DocsSelection(
+          SelectionArea(
             controller: controller,
             child: const Div(
               key: _styledKey,
@@ -126,7 +126,7 @@ void main() {
     final controller = SelectionController();
     await tester.pumpWidget(
       _app(
-        DocsSelection(
+        SelectionArea(
           controller: controller,
           child: const Div(
             key: _styledKey,
@@ -176,7 +176,7 @@ void main() {
     const imageKey = Key('sel-image');
     await tester.pumpWidget(
       _app(
-        DocsSelection(
+        SelectionArea(
           controller: controller,
           child: Column(
             mainAxisSize: MainAxisSize.min,

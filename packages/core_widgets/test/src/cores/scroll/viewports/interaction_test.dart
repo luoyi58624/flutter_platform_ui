@@ -5,7 +5,7 @@ import 'package:core_widgets/cores.dart'
         IosRefresher,
         Refresher,
         Div,
-        DocsSelection,
+        SelectionArea,
         EventEngin,
         NoScrollbar,
         Scroll,
@@ -681,7 +681,7 @@ void main() {
         EventEngin.root(
           child: ElTestApp(
             home: frame(
-              DocsSelection(
+              SelectionArea(
                 controller: selection,
                 child: page(both: false, child: content),
               ),

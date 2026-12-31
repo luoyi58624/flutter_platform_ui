@@ -19,7 +19,7 @@ void main() {
     await tester.pumpWidget(
       Directionality(
         textDirection: .ltr,
-        child: DocsSelection(
+        child: SelectionArea(
           controller: controller,
           child: ValueListenableBuilder<int>(
             valueListenable: layer,
@@ -138,7 +138,7 @@ class _BoundaryHarness extends StatelessWidget {
         flutter.Positioned.fill(
           child: Div(
             style: Style(padding: const EdgeInsets.only(top: 80)),
-            child: DocsSelection(
+            child: SelectionArea(
               child: Scroll(
                 children: [
                   for (var index = 0; index < 12; index++)

@@ -34,7 +34,7 @@ void main() {
     addTearDown(selection.dispose);
     await tester.pumpWidget(
       _host(
-        DocsSelection(
+        SelectionArea(
           controller: selection,
           child: Scroll(
             children: .generate(20, (index) => Div(style: .new(height: 40), child: 'row-$index')),
@@ -56,7 +56,7 @@ void main() {
       var builds = 0;
       await tester.pumpWidget(
         _host(
-          DocsSelection(
+          SelectionArea(
             controller: selection,
             child: CustomScrollView(
               controller: scroll,
@@ -114,7 +114,7 @@ void main() {
     addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
     await tester.pumpWidget(
       _host(
-        DocsSelection(
+        SelectionArea(
           controller: selection,
           child: CustomScrollView(
             controller: scroll,
@@ -154,7 +154,7 @@ void main() {
       addTearDown(selection.dispose);
       await tester.pumpWidget(
         _host(
-          DocsSelection(
+          SelectionArea(
             controller: selection,
             child: !indexed
                 ? Scroll(

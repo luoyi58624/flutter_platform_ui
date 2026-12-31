@@ -22,7 +22,7 @@ void main() {
             child: SizedBox(
               width: 400,
               height: 200,
-              child: DocsSelection(
+              child: SelectionArea(
                 controller: selection,
                 child: virtual
                     ? Scroll(

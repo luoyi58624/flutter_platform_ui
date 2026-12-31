@@ -1,4 +1,4 @@
-// DocsSelection.enabled 开关 + eager 淘汰后的选区会话清理集成验证。
+// SelectionArea.enabled 开关 + eager 淘汰后的选区会话清理集成验证。
 
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
@@ -27,7 +27,7 @@ RenderSelectionView _selectionRender(WidgetTester tester) {
 }
 
 void main() {
-  group('DocsSelection.enabled', () {
+  group('SelectionArea.enabled', () {
     testWidgets('enabled=false: touch long press does NOT enter selection', (tester) async {
       final hapticCalls = <Object?>[];
       final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -42,7 +42,7 @@ void main() {
 
       await tester.pumpWidget(
         _app(
-          DocsSelection(
+          SelectionArea(
             enabled: false,
             controller: controller,
             child: const Div(child: 'alpha beta gamma', key: textKey),
@@ -99,7 +99,7 @@ void main() {
         _app(
           Div(
             style: Style(width: 240, height: 120),
-            child: DocsSelection(
+            child: SelectionArea(
               longPressHaptics: true,
               showHandles: false,
               showToolbar: false,

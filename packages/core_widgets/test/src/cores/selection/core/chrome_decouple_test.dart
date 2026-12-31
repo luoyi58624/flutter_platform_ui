@@ -54,7 +54,7 @@ void main() {
                       child: Scroll(
                         key: controller,
                         children: [
-                          DocsSelection(
+                          SelectionArea(
                             longPressDelay: Duration(milliseconds: 10),
                             longPressSelection: .paragraph,
                             showToolbar: false,
@@ -148,7 +148,7 @@ void main() {
               update = setState;
               return Div(
                 style: Style(alignment: .topLeft),
-                child: DocsSelection(
+                child: SelectionArea(
                   longPressDelay: Duration(milliseconds: 10),
                   longPressSelection: .paragraph,
                   showHandles: showHandles,

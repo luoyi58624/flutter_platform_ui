@@ -1,5 +1,5 @@
 import 'package:core_widgets/base_widgets.dart' show TokenExt;
-import 'package:core_widgets/cores.dart' show Div, DocsSelection, Scroll;
+import 'package:core_widgets/cores.dart' show Div, SelectionArea, Scroll;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:ios_ui/ios_ui.dart';
@@ -59,7 +59,7 @@ class _Note extends StatelessWidget {
             value: 'Meet at the marina at sunset.\nBring the camera and a warm coat.',
             rows: 4,
           ),
-          DocsSelection(
+          SelectionArea(
             child: Div(
               style: .new(
                 fontSize: 14,

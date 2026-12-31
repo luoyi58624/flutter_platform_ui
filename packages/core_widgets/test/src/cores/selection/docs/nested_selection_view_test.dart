@@ -61,13 +61,13 @@ Widget _nested({
   ValueChanged<String?>? onInnerSelectionChanged,
   Widget Function(Widget inner)? wrapInner,
 }) {
-  final innerRoot = DocsSelection(
+  final innerRoot = SelectionArea(
     controller: inner,
     enabled: innerEnabled,
     onSelectionChanged: onInnerSelectionChanged,
     child: const Div(child: 'bravo two', key: _innerKey),
   );
-  return DocsSelection(
+  return SelectionArea(
     enabled: outerEnabled,
     controller: outer,
     child: Column(
@@ -399,20 +399,20 @@ void main() {
     addTearDown(deep.dispose);
     await tester.pumpWidget(
       _app(
-        DocsSelection(
+        SelectionArea(
           controller: outer,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Div(child: 'alpha one', key: _outerTopKey),
-              DocsSelection(
+              SelectionArea(
                 controller: inner,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Div(child: 'bravo two', key: _innerKey),
-                    DocsSelection(
+                    SelectionArea(
                       controller: deep,
                       child: const Div(child: 'delta four', key: _deepKey),
                     ),
@@ -523,7 +523,7 @@ void main() {
     final innerChanges = <String?>[];
     await tester.pumpWidget(
       _app(
-        DocsSelection(
+        SelectionArea(
           controller: outer,
           onSelectionChanged: outerChanges.add,
           child: Column(
@@ -531,7 +531,7 @@ void main() {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Div(child: 'alpha one', key: _outerTopKey),
-              DocsSelection(
+              SelectionArea(
                 controller: inner,
                 onSelectionChanged: innerChanges.add,
                 child: const Div(child: 'bravo two', key: _innerKey),
@@ -650,7 +650,7 @@ void main() {
         _app(
           Div(
             style: Style(width: 400, height: 200),
-            child: DocsSelection(
+            child: SelectionArea(
               verticalAutoScrollBeltExtent: outerBelt,
 
               controller: outer,
@@ -658,7 +658,7 @@ void main() {
                 key: scroll,
                 children: [
                   const Div(key: _outerTopKey, style: style, child: 'alpha one'),
-                  DocsSelection(
+                  SelectionArea(
                     verticalAutoScrollBeltExtent: innerBelt,
 
                     controller: inner,
@@ -705,7 +705,7 @@ void main() {
     const style = Style(fontSize: 20, lineHeight: 1);
     await tester.pumpWidget(
       _app(
-        DocsSelection(
+        SelectionArea(
           controller: outer,
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -714,7 +714,7 @@ void main() {
               const Div(key: _outerTopKey, style: style, child: 'alpha one'),
               Div(
                 style: Style(width: 300, height: 100),
-                child: DocsSelection(
+                child: SelectionArea(
                   controller: inner,
                   child: Scroll(
                     key: scroll,
@@ -783,7 +783,7 @@ void main() {
       _app(
         Div(
           style: Style(width: 640, height: 400),
-          child: DocsSelection(
+          child: SelectionArea(
             controller: page,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -796,7 +796,7 @@ void main() {
                         children: [
                           const Div(key: intro, style: body, child: 'intro text'),
                           // 代码预览：自带文档根，只读代码视图 + 不可选的复制按钮。
-                          DocsSelection(
+                          SelectionArea(
                             controller: preview,
                             child: Stack(
                               children: [

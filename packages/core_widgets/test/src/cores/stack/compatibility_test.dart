@@ -21,7 +21,7 @@ void main() {
     await tester.pumpWidget(
       Directionality(
         textDirection: .ltr,
-        child: DocsSelection(child: Center(child: image)),
+        child: SelectionArea(child: Center(child: image)),
       ),
     );
     final host = tester.element(find.byWidget(image)).findAncestorWidgetOfExactType<Stack>();

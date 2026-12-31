@@ -28,7 +28,7 @@ Widget _app(SelectionController pageController) {
   return ElTestApp(
     home: ElTestOverlay(
       child: ElTestPortal(
-        child: DocsSelection(
+        child: SelectionArea(
           controller: pageController,
           child: const Div(
             style: Style(width: 520, height: 420, alignment: .topLeft),
@@ -52,7 +52,7 @@ ElTestPortalState _showDialog(WidgetTester tester) {
   return ElTestPortal.of(context).show(
     align: Alignment.topLeft,
     offset: const Offset(24, 24),
-    builder: (_) => DocsSelection(
+    builder: (_) => SelectionArea(
       child: const Div(
         style: Style(width: 360, height: 260, alignment: .topLeft),
         child: Column(
@@ -72,7 +72,7 @@ ElTestPortalState _showPopover(WidgetTester tester) {
   return ElTestPortal.of(context).show(
     align: Alignment.topLeft,
     offset: const Offset(56, 72),
-    builder: (_) => DocsSelection(
+    builder: (_) => SelectionArea(
       child: Div(
         style: const Style(width: 280, height: 150, alignment: .topLeft),
         child: Column(
@@ -131,7 +131,7 @@ class _DynamicPopoverContentState extends State<_DynamicPopoverContent> {
 
   @override
   Widget build(BuildContext context) {
-    return DocsSelection(
+    return SelectionArea(
       controller: widget.popoverController,
       child: Div(
         style: const Style(width: 280, height: 150, alignment: .topLeft),
@@ -180,7 +180,7 @@ class _MutablePopoverContentState extends State<_MutablePopoverContent> {
 
   @override
   Widget build(BuildContext context) {
-    return DocsSelection(
+    return SelectionArea(
       controller: widget.controller,
       child: Div(
         style: const Style(width: 280, height: 150, alignment: .topLeft),
@@ -202,7 +202,7 @@ ElTestPortalState _showRichPopover(WidgetTester tester, SelectionController cont
   return ElTestPortal.of(context).show(
     align: Alignment.topLeft,
     offset: const Offset(56, 72),
-    builder: (_) => DocsSelection(
+    builder: (_) => SelectionArea(
       controller: controller,
       child: const Div(
         key: _richPopoverKey,
@@ -241,7 +241,7 @@ ElTestPortalState _showVirtualPopover(
     offset: const Offset(56, 72),
     builder: (_) => Div(
       style: Style(width: 300, height: 120),
-      child: DocsSelection(
+      child: SelectionArea(
         controller: popoverController,
         child: Scroll(
           key: scrollController,

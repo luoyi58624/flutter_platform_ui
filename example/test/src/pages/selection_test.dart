@@ -15,7 +15,7 @@ void main() {
     await Scroll.reveal(tester.element(entry));
     await tester.tap(entry);
     await tester.pumpAndSettle();
-    final body = find.descendant(of: find.byType(DocsSelection), matching: find.byType(Text)).first;
+    final body = find.descendant(of: find.byType(SelectionArea), matching: find.byType(Text)).first;
     expect(Localizations.localeOf(tester.element(body)).languageCode, 'zh');
     await tester.longPressAt(tester.getTopLeft(body) + const Offset(28, 9));
     await tester.pumpAndSettle();
@@ -23,7 +23,7 @@ void main() {
     expect(toolbar.items.map((item) => item.title), ['复制', '全选']);
     await tester.tap(find.byWidgetPredicate((w) => w is Text && w.data == '全选').hitTestable());
     await tester.pumpAndSettle();
-    final selection = tester.widget<DocsSelection>(find.byType(DocsSelection)).controller!;
+    final selection = tester.widget<SelectionArea>(find.byType(SelectionArea)).controller!;
     expect(selection.text, article!.join('\n'));
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 }

@@ -1,4 +1,4 @@
-import 'package:core_widgets/cores.dart' show Div, DocsSelection, FloatingToolbar, Menu, Text;
+import 'package:core_widgets/cores.dart' show Div, SelectionArea, FloatingToolbar, Menu, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/gestures.dart' show kSecondaryMouseButton;
 import 'package:flutter/services.dart' show SystemChannels;
@@ -11,7 +11,7 @@ void main() {
   final lens = find.byType(IosMagnifier);
   final menu = find.byType(Menu);
   const text = 'hello world again';
-  const document = DocsSelection(
+  const document = SelectionArea(
     child: Div(
       style: .new(fontSize: 18, fontFamily: 'Ahem', lineHeight: 1),
       child: text,
@@ -135,7 +135,7 @@ void main() {
     clipboard(tester);
     await tester.pumpWidget(host(version: .ios18, body: document));
     await tester.pumpAndSettle();
-    final start = tester.getTopLeft(find.byType(DocsSelection));
+    final start = tester.getTopLeft(find.byType(SelectionArea));
     await tester.longPressAt(start.translate(130, 9));
     await tester.pumpAndSettle();
     final handle = find.byKey(const ValueKey('selection-handle-visual')).last;
@@ -227,7 +227,7 @@ void main() {
     final read = clipboard(tester);
     await tester.pumpWidget(host(body: document));
     await tester.pumpAndSettle();
-    await tester.longPressAt(tester.getTopLeft(find.byType(DocsSelection)) + const .new(120, 10));
+    await tester.longPressAt(tester.getTopLeft(find.byType(SelectionArea)) + const .new(120, 10));
     await tester.pumpAndSettle();
     expect(bar, findsOneWidget);
     final copy = caption('Copy').hitTestable();

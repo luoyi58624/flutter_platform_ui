@@ -2,6 +2,7 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/rendering.dart' show TextSelectionHandleType;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../testing.dart';
@@ -62,7 +63,7 @@ class _Document {
         selectionStyle: probe,
         home: Div(
           style: Style(alignment: Alignment.topLeft),
-          child: DocsSelection(controller: selection, child: child),
+          child: SelectionArea(controller: selection, child: child),
         ),
       ),
     );
@@ -142,7 +143,7 @@ void main() {
     addTearDown(source.dispose);
     await tester.pumpWidget(
       ElTestApp(
-        home: DocsSelection(
+        home: SelectionArea(
           controller: doc.selection,
           child: Column(
             children: [
@@ -169,7 +170,7 @@ void main() {
   testDocument('翻译与选区在同一帧提交：全选变长不沿用旧裁剪，局部选区折叠不闪现旧高亮', (tester, doc) async {
     await tester.pumpWidget(
       ElTestApp(
-        home: DocsSelection(
+        home: SelectionArea(
           controller: doc.selection,
           child: const Div(
             key: ValueKey(_a),

@@ -29,7 +29,7 @@ void main() {
       addTearDown(document.dispose);
       await tester.pumpWidget(
         _host(
-          DocsSelection(
+          SelectionArea(
             controller: document,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -100,7 +100,7 @@ void main() {
     );
     await tester.pumpWidget(
       _host(
-        DocsSelection(
+        SelectionArea(
           controller: document,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -161,7 +161,7 @@ void main() {
     addTearDown(document.dispose);
     await tester.pumpWidget(
       _host(
-        DocsSelection(
+        SelectionArea(
           controller: document,
           child: const Column(
             crossAxisAlignment: CrossAxisAlignment.start,

@@ -51,7 +51,7 @@ class HomePage extends StatelessWidget {
               ]),
               MobileSettingGroup([
                 tile('抽屉', '/drawer', 'Drawer.show'),
-                tile('长文本选中', '/selection', 'DocsSelection'),
+                tile('长文本选中', '/selection', 'SelectionArea'),
                 tile('虚拟滚动 - 文本选中', '/virtual-selection', 'VirtualList.builder'),
                 tile('RenderBox 事件', '/event', 'Event · EventEngin'),
               ]),

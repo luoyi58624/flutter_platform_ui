@@ -53,7 +53,7 @@ void main() {
           builder: (_, _) => Overlay.wrap(
             child: Div(
               style: Style(alignment: Alignment.centerLeft),
-              child: DocsSelection(
+              child: SelectionArea(
                 child: Div(
                   style: Style(fontFamily: 'Ahem', fontSize: 20, lineHeight: 1),
                   child: 'hello world again',
@@ -64,7 +64,7 @@ void main() {
         ),
       ),
     );
-    final start = tester.getTopLeft(find.byType(DocsSelection)) + const Offset(10, 10);
+    final start = tester.getTopLeft(find.byType(SelectionArea)) + const Offset(10, 10);
     final gesture = await tester.startGesture(start);
     await tester.pump(const Duration(milliseconds: 600));
     final finger = start + const Offset(24, 0);

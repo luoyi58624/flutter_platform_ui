@@ -1014,7 +1014,7 @@ void main() {
                 textDirection: .ltr,
                 child: Div(
                   style: Style(alignment: .topLeft),
-                  child: DocsSelection(
+                  child: SelectionArea(
                     controller: controller,
                     child: Div(
                       key: key,

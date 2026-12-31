@@ -1346,7 +1346,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
   Widget _buildInteractionHost(Widget editorRoot, SelectionSessionPolicy policy, Color handleColor) {
     // 非 Web 的只读正文并入文档选区；Web 保留原生只读输入节点供浏览器复制。
     final host = _usesDocumentSelection
-        ? DocsSelection(
+        ? SelectionArea(
             enabled: _interactive,
             showHandles: enabledSelectionHandles,
             showMagnifier: enabledMagnifier,

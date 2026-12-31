@@ -155,13 +155,13 @@ AndroidMoreButton(
 给控件传参数即可，不必更换应用预设。例如，下面只关闭这份文档的放大镜和所在列表的滚动条：
 
 ```dart
-import 'package:core_widgets/cores.dart' show DocsSelection, NoScrollbar;
+import 'package:core_widgets/cores.dart' show SelectionArea, NoScrollbar;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:android_ui/android_ui.dart';
 
 Widget reader(Widget child) => Scroll(
   scrollbar: const NoScrollbar(),
-  children: [DocsSelection(showMagnifier: false, child: child)],
+  children: [SelectionArea(showMagnifier: false, child: child)],
 );
 ```
 

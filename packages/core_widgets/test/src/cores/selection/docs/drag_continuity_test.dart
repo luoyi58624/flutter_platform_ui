@@ -22,7 +22,7 @@ Widget _host(SelectionController selection, List<String> paragraphs, {GlobalKey<
     style: Style(alignment: Alignment.topLeft),
     child: Div(
       style: Style(width: 420, height: 560),
-      child: DocsSelection(
+      child: SelectionArea(
         controller: selection,
         child: Scroll(
           key: scroll,
@@ -257,7 +257,7 @@ void main() {
             style: Style(alignment: Alignment.topLeft),
             child: Div(
               style: Style(width: 420),
-              child: DocsSelection(
+              child: SelectionArea(
                 controller: selection,
                 // 选区一变就重建，等值的 Text 声明不应打断拖选。
                 child: ListenableBuilder(

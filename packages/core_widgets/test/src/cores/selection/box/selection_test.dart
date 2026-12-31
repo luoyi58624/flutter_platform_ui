@@ -386,7 +386,7 @@ void main() {
     for (final enabled in [true, false]) {
       await tester.pumpWidget(
         _host(
-          DocsSelection(
+          SelectionArea(
             controller: outer,
             child: Column(
               children: [
@@ -394,7 +394,7 @@ void main() {
                 BoxSelection(
                   controller: box,
                   enabled: enabled,
-                  child: DocsSelection(
+                  child: SelectionArea(
                     controller: inner,
                     child: Div(
                       style: Style(userSelect: .text),

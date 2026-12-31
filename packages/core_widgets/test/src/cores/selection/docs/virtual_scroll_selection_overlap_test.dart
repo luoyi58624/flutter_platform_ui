@@ -70,7 +70,7 @@ void main() {
         child: TestBox(
           width: 375,
           height: 400,
-          child: DocsSelection(
+          child: SelectionArea(
             controller: selectionController,
             child: CustomScrollView(
               controller: scrollController,

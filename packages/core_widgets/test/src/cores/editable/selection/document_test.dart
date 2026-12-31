@@ -62,7 +62,7 @@ Widget _editor(
   ),
 );
 
-Widget _document(SelectionController outer, Widget editor) => DocsSelection(
+Widget _document(SelectionController outer, Widget editor) => SelectionArea(
   controller: outer,
   child: Column(
     mainAxisSize: MainAxisSize.min,
@@ -249,7 +249,7 @@ void main() {
             return Div(
               key: ValueKey(generation),
               style: Style(transform: Transform.translate(48.0 * generation, 0)),
-              child: DocsSelection(
+              child: SelectionArea(
                 key: stage,
                 controller: outer,
                 child: Column(
@@ -844,7 +844,7 @@ void main() {
       addTearDown(editable.dispose);
       await tester.pumpWidget(
         _host(
-          DocsSelection(
+          SelectionArea(
             controller: outer,
             child: OverlayPortal(
               controller: overlay,
@@ -1080,7 +1080,7 @@ void main() {
       addTearDown(secret.dispose);
       await tester.pumpWidget(
         _host(
-          DocsSelection(
+          SelectionArea(
             controller: outer,
             child: Column(
               mainAxisSize: MainAxisSize.min,

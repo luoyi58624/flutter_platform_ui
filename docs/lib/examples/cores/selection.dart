@@ -1,4 +1,4 @@
-import 'package:core_widgets/cores.dart' show Div, DocsSelection;
+import 'package:core_widgets/cores.dart' show Div, SelectionArea;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
@@ -20,7 +20,7 @@ class const SelectTextExample({super.key}) extends HookWidget {
       spacing: 16,
       children: [
         // #region usage
-        DocsSelection(
+        SelectionArea(
           onSelectionChanged: (value) => selected.value = value,
           longPressSelection: .paragraph,
           child: const Column(

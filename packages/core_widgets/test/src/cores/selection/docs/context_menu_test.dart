@@ -18,7 +18,7 @@ void main() {
       Finder paragraph(int i) => find.byKey(ValueKey(i));
       await tester.pumpWidget(
         ElTestApp(
-          home: DocsSelection(
+          home: SelectionArea(
             controller: selection,
             child: Scroll(
               padding: const .all(40),

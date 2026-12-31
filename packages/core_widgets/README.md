@@ -32,7 +32,7 @@
 ```dart
 import 'package:core_widgets/cores.dart';
 
-const document = DocsSelection(child: Div(child: '选中这里'));
+const document = SelectionArea(child: Div(child: '选中这里'));
 ```
 
 `Components.instance` 默认为 [`const Components()`](lib/src/base_widgets/app/components.dart)。它默认提供[平台滚动条和刷新器](lib/src/cores/scroll/README.md#平台预设)，列表传入 `onRefresh` 即可下拉刷新。文档和编辑器按输入方式显示右键菜单或触摸反馈。桌面触屏也支持句柄、放大镜和浮动工具栏，关闭这些反馈不影响选中和复制。

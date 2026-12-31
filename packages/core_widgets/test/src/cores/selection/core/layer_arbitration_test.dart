@@ -34,7 +34,7 @@ void main() {
       ElTestApp(
         home: ElTestOverlay(
           child: ElTestPortal(
-            child: DocsSelection(
+            child: SelectionArea(
               controller: selection,
               child: Div(key: sourceKey, child: 'page document'),
             ),
@@ -67,7 +67,7 @@ void main() {
       ElTestApp(
         home: ElTestOverlay(
           child: ElTestPortal(
-            child: DocsSelection(
+            child: SelectionArea(
               controller: page,
               child: Div(key: sourceKey, child: 'page document'),
             ),
@@ -77,7 +77,7 @@ void main() {
     );
     final source = sourceKey.currentContext!;
     final entry = ElTestPortal.of(source).show(
-      builder: (_) => DocsSelection(
+      builder: (_) => SelectionArea(
         controller: overlay,
         child: Div(child: 'overlay document'),
       ),

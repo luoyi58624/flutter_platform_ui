@@ -27,7 +27,7 @@ void main() {
     final controller = SelectionController();
     await tester.pumpWidget(
       _app(
-        DocsSelection(
+        SelectionArea(
           controller: controller,
           child: const Div(child: 'hello world'),
         ),

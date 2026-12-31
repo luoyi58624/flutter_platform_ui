@@ -1,6 +1,7 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
+import 'package:flutter/rendering.dart' show TextSelectionHandleType;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../testing.dart';
@@ -20,7 +21,7 @@ Widget _host(SelectionController controller) => ElTestApp(
     style: Style(alignment: Alignment.topLeft),
     child: Div(
       style: Style(padding: const EdgeInsets.all(80)),
-      child: DocsSelection(
+      child: SelectionArea(
         controller: controller,
         child: const Div(
           style: .new(width: 360, height: 320),

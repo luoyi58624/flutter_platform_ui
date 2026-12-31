@@ -19,7 +19,7 @@ Widget _app(SelectionController controller) {
         style: Style(padding: EdgeInsets.all(80)),
         child: Div(
           style: Style(width: 480, height: 180),
-          child: DocsSelection(
+          child: SelectionArea(
             showHandles: true,
             showToolbar: true,
 

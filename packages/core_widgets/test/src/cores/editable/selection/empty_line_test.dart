@@ -2,6 +2,7 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart' show TextSelectionHandleType;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -29,7 +30,7 @@ Future<({EditorProbe editor, SelectionController document})> _pumpEditor(
     style: Style(alignment: Alignment.center),
     child: Div(
       style: const Style(width: 360, height: 220, fontSize: 16),
-      child: DocsSelection(
+      child: SelectionArea(
         controller: document,
         child: editor.editor(
           readOnly: readOnly,

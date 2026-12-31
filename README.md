@@ -47,12 +47,12 @@ class OverlayHost extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Overlay.wrap(
-    child: const Center(child: DocsSelection(child: Text('选择这段文字'))),
+    child: const Center(child: SelectionArea(child: Text('选择这段文字'))),
   );
 }
 ```
 
-已有 Navigator/Overlay 的应用直接在页面使用 `DocsSelection`，无需再加浮层。`Components.instance` 提供组件实现、图标等预设，`App` 应用根样式。
+已有 Navigator/Overlay 的应用直接在页面使用 `SelectionArea`，无需再加浮层。`Components.instance` 提供组件实现、图标等预设，`App` 应用根样式。
 [自定义右键菜单与工具条](packages/core_widgets/lib/src/cores/selection/README.md#定制文档与编辑器的选区浮层)只需要 `context` 和 `state`。
 
 ## 旧代码如何迁移

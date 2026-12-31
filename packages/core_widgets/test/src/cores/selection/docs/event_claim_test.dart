@@ -37,7 +37,7 @@ void main() {
 
     await tester.pumpWidget(
       _app(
-        DocsSelection(
+        SelectionArea(
           controller: controller,
           child: Column(
             crossAxisAlignment: .start,
@@ -89,7 +89,7 @@ void main() {
 
     await tester.pumpWidget(
       _app(
-        DocsSelection(
+        SelectionArea(
           controller: controller,
           child: Div(
             key: targetKey,
@@ -142,7 +142,7 @@ void main() {
         Div(
           style: const Style(width: 320, height: 80),
           event: Event(onPointerMove: (_) => ancestorMoves++, onPointerUp: (_) => ancestorUps++),
-          child: DocsSelection(
+          child: SelectionArea(
             controller: controller,
             child: const Div(key: textKey, style: Style(width: 280, fontSize: 18), child: 'alpha beta gamma delta'),
           ),
@@ -229,7 +229,7 @@ void main() {
           behavior: const ScrollBehavior().copyWith(dragDevices: const {PointerDeviceKind.mouse}),
           child: Div(
             style: Style(width: 280, height: 80),
-            child: DocsSelection(
+            child: SelectionArea(
               longPressDelay: delay,
               longPressHaptics: false,
               showHandles: false,
@@ -284,7 +284,7 @@ void main() {
         TestBox(
           width: 240,
           height: 60,
-          child: DocsSelection(
+          child: SelectionArea(
             longPressDelay: Duration.zero,
             longPressHaptics: false,
             showHandles: false,
@@ -320,7 +320,7 @@ void main() {
         Div(
           style: const Style(width: 280, height: 80),
           event: Event(onTap: (_) => ancestorTaps++),
-          child: DocsSelection(
+          child: SelectionArea(
             longPressDelay: delay,
             longPressHaptics: false,
             showHandles: false,

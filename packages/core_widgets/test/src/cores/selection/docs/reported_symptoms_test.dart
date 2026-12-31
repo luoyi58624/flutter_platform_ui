@@ -58,7 +58,7 @@ void main() {
         app(
           const Div(
             style: Style(width: 120),
-            child: DocsSelection(
+            child: SelectionArea(
               // 窄容器强制折行；lineHeight 2.0 在行间撑出大片 leading。
               child: Div(
                 key: key,
@@ -102,7 +102,7 @@ void main() {
       const key = Key('lead1');
       await tester.pumpWidget(
         app(
-          const DocsSelection(
+          const SelectionArea(
             child: Div(key: key, style: Style(fontSize: 10, lineHeight: 2.0), child: 'alpha'),
           ),
         ),
@@ -129,7 +129,7 @@ void main() {
         app(
           const TestBox(
             width: 300,
-            child: DocsSelection(
+            child: SelectionArea(
               child: Div(key: key, style: Style(fontSize: 10, lineHeight: 2.0), child: 'ab'),
             ),
           ),
@@ -159,7 +159,7 @@ void main() {
         app(
           const Div(
             style: Style(width: 160),
-            child: DocsSelection(
+            child: SelectionArea(
               child: Div(
                 key: key,
                 style: Style(fontSize: 12, lineHeight: 1.55),
@@ -215,7 +215,7 @@ void main() {
         app(
           const Div(
             style: Style(width: 400),
-            child: DocsSelection(
+            child: SelectionArea(
               child: Div(
                 key: key,
                 style: Style(fontSize: 18, lineHeight: 1.5),
@@ -260,7 +260,7 @@ void main() {
         app(
           Div(
             style: Style(width: 420),
-            child: DocsSelection(
+            child: SelectionArea(
               controller: controller,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -329,7 +329,7 @@ void main() {
       const key = Key('squeeze');
       await tester.pumpWidget(
         app(
-          const DocsSelection(
+          const SelectionArea(
             child: Div(
               key: key,
               // 内容区（ascent+descent = 1em）大于压缩行盒（0.8em）。

@@ -31,7 +31,7 @@ Widget _document(SelectionController controller, ValueNotifier<double> width, La
         style: Style(width: value),
         child: child,
       ),
-      child: DocsSelection(
+      child: SelectionArea(
         controller: controller,
         child: Column(
           mainAxisSize: MainAxisSize.min,

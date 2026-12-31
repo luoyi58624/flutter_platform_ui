@@ -19,7 +19,7 @@ Widget _app(SelectionController pageController, {bool instant = false}) {
   return ElTestApp(
     home: ElTestOverlay(
       child: ElTestPortal(
-        child: DocsSelection(
+        child: SelectionArea(
           longPressDelay: instant ? Duration.zero : null,
           showHandles: instant ? false : null,
           showToolbar: instant ? false : null,
@@ -62,7 +62,7 @@ ElTestPortalState _insert(
     align: align,
     offset: offset,
     exitDuration: exitDuration,
-    builder: (context) => DocsSelection(
+    builder: (context) => SelectionArea(
       longPressDelay: Duration.zero,
       showHandles: false,
       showToolbar: false,
@@ -115,7 +115,7 @@ void main() {
       ElTestApp(
         home: ElTestOverlay(
           child: ElTestPortal(
-            child: DocsSelection(
+            child: SelectionArea(
               controller: pageController,
               child: Div(key: _pageKey, focusNode: pageFocus, child: 'page keyboard content'),
             ),
@@ -131,7 +131,7 @@ void main() {
     final entry = ElTestPortal.of(tester.element(find.byKey(_pageKey))).show(
       // 非模态展示层：按 ElOverlayFocus 的约定显式关掉捕获，entry 出现不得抢走页面焦点。
       captureFocus: false,
-      builder: (_) => DocsSelection(
+      builder: (_) => SelectionArea(
         longPressDelay: Duration.zero,
         showHandles: false,
         showToolbar: false,
@@ -234,7 +234,7 @@ void main() {
     final source = tester.element(find.byKey(_pageKey));
     final entry = ElTestPortal.of(source).show(
       align: .topLeft,
-      builder: (_) => DocsSelection(
+      builder: (_) => SelectionArea(
         longPressDelay: Duration.zero,
         showHandles: false,
         showToolbar: false,

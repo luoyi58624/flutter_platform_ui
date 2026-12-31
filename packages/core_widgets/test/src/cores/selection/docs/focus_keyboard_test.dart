@@ -64,7 +64,7 @@ void main() {
             const Shortcut(.keyA, primary: true, shift: true): () => outer.add('shift'),
             Shortcut.selectAll: () => outer.add('all'),
           },
-          child: DocsSelection(
+          child: SelectionArea(
             controller: controller,
             child: const Div(key: textKey, child: 'select me'),
           ),
@@ -96,7 +96,7 @@ void main() {
 
     await tester.pumpWidget(
       app(
-        DocsSelection(
+        SelectionArea(
           controller: controller,
           child: const Div(child: 'hello world'),
         ),
@@ -114,7 +114,7 @@ void main() {
 
     await tester.pumpWidget(
       app(
-        DocsSelection(
+        SelectionArea(
           controller: controller,
           child: const Div(key: textKey, child: 'hello world'),
         ),
@@ -144,7 +144,7 @@ void main() {
 
     await tester.pumpWidget(
       app(
-        DocsSelection(
+        SelectionArea(
           controller: controller,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -178,14 +178,14 @@ void main() {
 
     await tester.pumpWidget(
       app(
-        DocsSelection(
+        SelectionArea(
           controller: outer,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Div(child: 'outer text'),
               SelectionIsland(
-                child: DocsSelection(
+                child: SelectionArea(
                   controller: inner,
                   child: const Div(key: innerKey, child: 'inner text'),
                 ),
@@ -226,13 +226,13 @@ void main() {
 
     await tester.pumpWidget(
       app(
-        DocsSelection(
+        SelectionArea(
           controller: outer,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Div(key: outerTextKey, child: 'outer text'),
-              DocsSelection(
+              SelectionArea(
                 controller: inner,
                 child: const Div(key: innerTextKey, child: 'inner text'),
               ),
@@ -262,7 +262,7 @@ void main() {
 
     await tester.pumpWidget(
       app(
-        DocsSelection(
+        SelectionArea(
           controller: controller,
           child: const Div(key: textKey, child: 'hello world'),
         ),
@@ -292,7 +292,7 @@ void main() {
 
     await tester.pumpWidget(
       app(
-        DocsSelection(
+        SelectionArea(
           controller: controller,
           child: const Div(key: textKey, child: 'hello world'),
         ),

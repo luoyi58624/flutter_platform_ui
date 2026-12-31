@@ -52,7 +52,7 @@ void main() {
       final controller = SelectionController();
       addTearDown(controller.dispose);
       final body = Center(
-        child: DocsSelection(
+        child: SelectionArea(
           controller: controller,
           child: const Div(
             style: Style(fontFamily: 'Ahem', fontSize: 20, lineHeight: 1),
@@ -67,7 +67,7 @@ void main() {
           builder: (_, _) => Overlay.wrap(child: body),
         ),
       );
-      final origin = tester.getTopLeft(find.byType(DocsSelection));
+      final origin = tester.getTopLeft(find.byType(SelectionArea));
       final gesture = await tester.startGesture(origin + const Offset(130, 10), kind: PointerDeviceKind.touch);
       await tester.pump(const Duration(milliseconds: 600));
       await tester.pumpAndSettle();
@@ -104,7 +104,7 @@ void main() {
     await tester.pumpWidget(
       Directionality(
         textDirection: TextDirection.ltr,
-        child: DocsSelection(
+        child: SelectionArea(
           controller: controller,
           child: Div(child: 'core'),
         ),

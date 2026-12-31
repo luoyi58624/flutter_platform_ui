@@ -39,7 +39,7 @@ import '../selection/core/core.dart'
 import '../selection/core/geometry.dart';
 import '../selection/core/host.dart';
 import '../selection/core/session.dart';
-import '../selection/docs/index.dart' show DocsSelection, RenderSelectionView;
+import '../selection/docs/index.dart' show SelectionArea, RenderSelectionView;
 import 'caret/blink.dart';
 import 'document/document.dart';
 import 'document/edit_buffer.dart';

@@ -33,7 +33,7 @@ class _RefreshPageState extends State<RefreshPage> {
     ('VirtualMasonry', '让高度不同的卡片优先填入最短的一列。'),
     ('NestedScroll', '让折叠页头和正文依次响应同一次拖动。'),
     ('PageView', '左右翻页，切换不同的内容分区。'),
-    ('DocsSelection', '跨多个段落拖选并复制文字。'),
+    ('SelectionArea', '跨多个段落拖选并复制文字。'),
     ('Text', '在一段文字中混排不同样式和行内图标。'),
     ('Editable', '在长文中移动光标、选择和替换内容。'),
     ('Input', '输入搜索词，筛选列表里的记录。'),

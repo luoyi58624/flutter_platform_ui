@@ -17,7 +17,7 @@ void main() {
       await tester.pumpWidget(
         Directionality(
           textDirection: .ltr,
-          child: DocsSelection(
+          child: SelectionArea(
             controller: selection,
             child: Column(
               children: [

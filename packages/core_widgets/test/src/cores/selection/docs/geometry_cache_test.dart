@@ -36,7 +36,7 @@ void main() {
     testWidgets('文本内容变化后 selectionTextLength 反映新值', (tester) async {
       const hostKey = ValueKey('selection-text-replacement');
       Widget build(String text) => _app(
-        DocsSelection(
+        SelectionArea(
           child: Div(key: hostKey, child: text),
         ),
       );
@@ -65,7 +65,7 @@ void main() {
       addTearDown(controller.dispose);
       await tester.pumpWidget(
         _app(
-          DocsSelection(
+          SelectionArea(
             controller: controller,
             child: const Column(
               crossAxisAlignment: .start,
@@ -109,7 +109,7 @@ void main() {
         _app(
           Div(
             style: Style(width: 400, height: 200),
-            child: DocsSelection(
+            child: SelectionArea(
               controller: controller,
               child: Scroll(
                 key: scrollController,
@@ -162,7 +162,7 @@ void main() {
         _app(
           Div(
             style: Style(width: 400, height: 240),
-            child: DocsSelection(
+            child: SelectionArea(
               child: Scroll(
                 key: controller,
                 children: [
@@ -204,7 +204,7 @@ void main() {
         _app(
           Div(
             style: Style(width: 800, height: 600),
-            child: DocsSelection(
+            child: SelectionArea(
               child: Scroll(
                 key: controller,
                 children: const [

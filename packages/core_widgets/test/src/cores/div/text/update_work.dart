@@ -50,7 +50,7 @@ void main() {
     await tester.pumpWidget(
       Directionality(
         textDirection: .ltr,
-        child: DocsSelection(child: first),
+        child: SelectionArea(child: first),
       ),
     );
     expect(tester.renderObject<RenderDiv>(find.byKey(key)), same(render));
@@ -440,7 +440,7 @@ void main() {
       textDirection: .ltr,
       child: TestFrame(
         alignment: .topLeft,
-        child: DocsSelection(
+        child: SelectionArea(
           controller: controller,
           onSelectionChanged: changes.add,
           child: Div(

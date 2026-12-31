@@ -41,7 +41,7 @@ const _b = Key('b');
 const _c = Key('c');
 
 /// 三段正文：alpha one / bravo two / charlie three。
-Widget _paragraphs(SelectionController controller, {ValueChanged<String?>? onChanged}) => DocsSelection(
+Widget _paragraphs(SelectionController controller, {ValueChanged<String?>? onChanged}) => SelectionArea(
   controller: controller,
   onSelectionChanged: onChanged,
   child: _column([_text(_a, 'alpha one'), _text(_b, 'bravo two'), _text(_c, 'charlie three')]),
@@ -112,7 +112,7 @@ void main() {
     addTearDown(controller.dispose);
     await tester.pumpWidget(
       _app(
-        DocsSelection(
+        SelectionArea(
           controller: controller,
           child: _column([_text(latin, 'hello world, foo'), _text(han, '我们喜欢编程'), _text(words, 'one two three four')]),
         ),
@@ -207,7 +207,7 @@ void main() {
     addTearDown(controller.dispose);
     await tester.pumpWidget(
       _app(
-        DocsSelection(
+        SelectionArea(
           controller: controller,
           child: Div(
             style: Style(width: 400, height: 300),
@@ -244,7 +244,7 @@ void main() {
     var taps = 0;
     await tester.pumpWidget(
       _app(
-        DocsSelection(
+        SelectionArea(
           controller: controller,
           child: _column([
             _text(_a, 'alpha one'),
@@ -284,7 +284,7 @@ void main() {
       _app(
         Div(
           style: const Style(userSelect: UserSelect.none),
-          child: DocsSelection(controller: scoped, child: _text(own, 'own text')),
+          child: SelectionArea(controller: scoped, child: _text(own, 'own text')),
         ),
       ),
     );
@@ -303,7 +303,7 @@ void main() {
     addTearDown(controller.dispose);
     await tester.pumpWidget(
       _app(
-        DocsSelection(
+        SelectionArea(
           controller: controller,
           child: _column([
             _text(_a, 'alpha one'),
@@ -385,7 +385,7 @@ void main() {
               width: 24,
               height: 24,
             );
-            return DocsSelection(
+            return SelectionArea(
               controller: controller,
               onSelectionChanged: changes.add,
               child: withText ? _column([_text(_a, 'alpha one'), picture, _text(_c, 'charlie three')]) : picture,
@@ -452,7 +452,7 @@ void main() {
       _app(
         Div(
           style: Style(width: 400, height: 200),
-          child: DocsSelection(
+          child: SelectionArea(
             controller: controller,
             child: Scroll(
               key: scroll,
@@ -505,7 +505,7 @@ void main() {
       _app(
         Div(
           style: Style(width: 400, height: 200),
-          child: DocsSelection(
+          child: SelectionArea(
             controller: controller,
             child: Scroll(
               key: scroll,
@@ -536,13 +536,13 @@ void main() {
     expect(controller.text, 'row-5');
   });
 
-  testWidgets('独立渲染的富文本段落 在 DocsSelection 内不可选，全选与拖选都不包含它', (tester) async {
+  testWidgets('独立渲染的富文本段落 在 SelectionArea 内不可选，全选与拖选都不包含它', (tester) async {
     final clipboard = mockClipboard(tester);
     final controller = SelectionController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(
       _app(
-        DocsSelection(
+        SelectionArea(
           controller: controller,
           child: _column([
             _text(_a, 'alpha one'),
@@ -568,7 +568,7 @@ void main() {
       final controller = SelectionController();
       addTearDown(controller.dispose);
       Widget same(String text) =>
-          _app(DocsSelection(controller: controller, child: _text(const ValueKey('same-node'), text)));
+          _app(SelectionArea(controller: controller, child: _text(const ValueKey('same-node'), text)));
       await tester.pumpWidget(same('alpha'));
       controller.selectAll();
       await tester.pump();
@@ -582,7 +582,7 @@ void main() {
       expect(controller.hasSelection, isTrue);
 
       Widget members(bool replace) => _app(
-        DocsSelection(
+        SelectionArea(
           controller: controller,
           child: _column([
             _text(ValueKey(replace ? 'new' : 'old'), replace ? 'new' : 'old'),
@@ -615,7 +615,7 @@ void main() {
         _app(
           Div(
             style: Style(width: 400, height: 200),
-            child: DocsSelection(
+            child: SelectionArea(
               controller: controller,
               child: Scroll(
                 key: scroll,
@@ -667,11 +667,11 @@ void main() {
               return _column([
                 Div(
                   style: Style(width: 320, height: 80),
-                  child: DocsSelection(controller: left, child: moveRight ? const Div() : text()),
+                  child: SelectionArea(controller: left, child: moveRight ? const Div() : text()),
                 ),
                 Div(
                   style: Style(width: 320, height: 80),
-                  child: DocsSelection(controller: right, child: moveRight ? text() : const Div()),
+                  child: SelectionArea(controller: right, child: moveRight ? text() : const Div()),
                 ),
               ]);
             },

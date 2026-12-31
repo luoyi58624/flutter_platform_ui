@@ -18,7 +18,7 @@ Future<RenderDiv> _pumpRich(WidgetTester tester, SelectionController controller,
     ElTestApp(
       home: Div(
         style: Style(alignment: Alignment.topLeft),
-        child: DocsSelection(
+        child: SelectionArea(
           controller: controller,
           child: Div(
             key: _key,
@@ -84,7 +84,7 @@ void main() {
     const text = RepaintBoundary(child: Div(child: 'selectable text'));
     Future<void> pump(Color foreground) => tester.pumpWidget(
       ElTestApp(
-        home: DocsSelection(
+        home: SelectionArea(
           controller: controller,
           child: Div(
             style: Style(onSelection: Style(color: foreground)),

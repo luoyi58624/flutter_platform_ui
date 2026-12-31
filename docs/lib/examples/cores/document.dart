@@ -1,6 +1,6 @@
 import 'package:core_widgets/base_widgets.dart' show Button;
 import 'package:core_widgets/cores.dart'
-    show Div, DocsSelection, Scroll, SelectionController, VirtualList;
+    show Div, SelectionArea, Scroll, SelectionController, VirtualList;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart'
@@ -36,7 +36,7 @@ class const DocumentExample({super.key}) extends HookWidget {
         SizedBox(
           height: 162,
           // #region usage
-          child: DocsSelection(
+          child: SelectionArea(
             controller: selection,
             clearOnTapOutside: false,
             child: Scroll(

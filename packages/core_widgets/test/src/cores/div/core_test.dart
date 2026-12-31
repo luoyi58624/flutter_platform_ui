@@ -7,6 +7,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/painting.dart' as flutter show TextStyle;
 import 'package:flutter/semantics.dart' show SemanticsProperties;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
+import 'package:flutter/widgets.dart' as flutter show DefaultSelectionStyle;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/layout.dart';
@@ -263,10 +264,10 @@ void main() {
         },
       ),
     );
-    final document = DocsSelection(
+    final document = SelectionArea(
       child: Builder(
         builder: (context) {
-          flutterSelection = DefaultSelectionStyle.of(context).selectionColor;
+          flutterSelection = flutter.DefaultSelectionStyle.of(context).selectionColor;
           return child;
         },
       ),

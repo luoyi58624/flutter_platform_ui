@@ -18,7 +18,7 @@ void main() {
           style: Style(alignment: .topLeft),
           child: Div(
             style: Style(width: 1200),
-            child: DocsSelection(
+            child: SelectionArea(
               controller: controller,
               child: const Div(
                 // 对齐文档页根排版：子标题只改字号，行高仍继承 1.5。
@@ -112,7 +112,7 @@ void main() {
       ElTestApp(
         home: Div(
           style: Style(alignment: .topLeft),
-          child: DocsSelection(
+          child: SelectionArea(
             controller: controller,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

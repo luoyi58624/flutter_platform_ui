@@ -9,6 +9,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' as flutter show DefaultSelectionStyle;
 
 import '../../../../flutter_widgets.dart';
 import '../../../extensions/target_platform.dart' show TargetPlatformExt;
@@ -33,8 +34,8 @@ part 'registry.dart';
 part 'render.dart';
 part 'resolver.dart';
 
-/// 文档选中组件
-class const DocsSelection({
+/// 让子树内的文字和图片可以跨组件选择、复制。
+class const SelectionArea({
   super.key,
   required final Widget child,
   final bool enabled = true,
@@ -72,7 +73,7 @@ class const DocsSelection({
       );
 
   @override
-  State<DocsSelection> createState() => _SelectionViewState();
+  State<SelectionArea> createState() => _SelectionViewState();
 }
 
 /// 文档根自己的焦点节点；落点切换时据此区分文档根与后代控件的焦点。
@@ -81,8 +82,8 @@ class SelectionRootFocusNode extends FocusNode {
   SelectionRootFocusNode({super.debugLabel}) : super(skipTraversal: true);
 }
 
-class _SelectionViewState extends State<DocsSelection> {
-  final FocusNode _rootFocusNode = SelectionRootFocusNode(debugLabel: 'DocsSelection');
+class _SelectionViewState extends State<SelectionArea> {
+  final FocusNode _rootFocusNode = SelectionRootFocusNode(debugLabel: 'SelectionArea');
   RenderSelectionView? _render;
   bool _bindingScheduled = false;
   bool _disposing = false;
@@ -217,7 +218,7 @@ class _SelectionViewState extends State<DocsSelection> {
             policy,
             enabled,
             colors,
-            child: DefaultSelectionStyle(selectionColor: colors.background, child: widget.child),
+            child: flutter.DefaultSelectionStyle(selectionColor: colors.background, child: widget.child),
           ),
         ),
       ),

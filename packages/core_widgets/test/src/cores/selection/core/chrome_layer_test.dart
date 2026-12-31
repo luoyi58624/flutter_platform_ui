@@ -78,7 +78,7 @@ class _MagnifierStyle extends _TestControls {
       (context, {required size, required focalPointOffset, required opacity}) => const Div(key: _magnifierKey);
 }
 
-Widget _selection({required Widget child, bool showToolbar = true}) => DocsSelection(
+Widget _selection({required Widget child, bool showToolbar = true}) => SelectionArea(
   longPressDelay: const .new(milliseconds: 10),
   longPressSelection: .paragraph,
   showHandles: true,
@@ -185,7 +185,7 @@ void main() {
     final controller = SelectionController();
     await tester.pumpWidget(
       _app(
-        child: DocsSelection(
+        child: SelectionArea(
           longPressDelay: const Duration(milliseconds: 10),
           longPressSelection: .paragraph,
           showHandles: true,
@@ -247,7 +247,7 @@ void main() {
         child: SelectionChromeSlotHost(
           child: Div(
             style: const Style(width: 260, height: 120, padding: .all(8)),
-            child: DocsSelection(
+            child: SelectionArea(
               longPressDelay: const Duration(milliseconds: 10),
               longPressSelection: .paragraph,
               showHandles: true,
@@ -354,7 +354,7 @@ void main() {
             enabled: visible && ElTestPortal.isOpenOf(context),
             child: Offstage(
               offstage: !visible,
-              child: DocsSelection(
+              child: SelectionArea(
                 longPressDelay: const Duration(milliseconds: 10),
                 longPressSelection: .paragraph,
                 showHandles: true,
@@ -400,7 +400,7 @@ void main() {
         child: Div(
           style: const Style(width: 420, height: 260, alignment: .topLeft),
           event: Event(onTap: (_) => taps.add('page')),
-          child: DocsSelection(
+          child: SelectionArea(
             longPressDelay: const Duration(milliseconds: 10),
             longPressSelection: .paragraph,
             showHandles: true,
@@ -445,7 +445,7 @@ void main() {
           onDragEnd: (_) => dragEnd++,
           onTap: (_) => taps++,
         ),
-        child: DocsSelection(
+        child: SelectionArea(
           longPressDelay: const Duration(milliseconds: 10),
           longPressSelection: .paragraph,
           showHandles: true,
@@ -491,7 +491,7 @@ void main() {
           builder: (context, setState) {
             update = setState;
             return visible
-                ? DocsSelection(
+                ? SelectionArea(
                     longPressDelay: const Duration(milliseconds: 10),
                     longPressSelection: .paragraph,
                     showHandles: true,
@@ -551,7 +551,7 @@ void main() {
       _app(
         child: Div(
           style: Style(width: 420, height: 120),
-          child: DocsSelection(
+          child: SelectionArea(
             longPressDelay: const Duration(milliseconds: 10),
             longPressSelection: .paragraph,
             showHandles: true,
@@ -613,7 +613,7 @@ void main() {
             update = setState;
             return Div(
               style: Style(transform: .translate(dx, 0)),
-              child: DocsSelection(
+              child: SelectionArea(
                 longPressDelay: const Duration(milliseconds: 10),
                 longPressSelection: .paragraph,
                 showHandles: true,
@@ -655,7 +655,7 @@ void main() {
     late StateSetter update;
     await tester.pumpWidget(
       _app(
-        child: DocsSelection(
+        child: SelectionArea(
           longPressDelay: const Duration(milliseconds: 10),
           longPressSelection: .paragraph,
           showHandles: true,
@@ -697,7 +697,7 @@ void main() {
     var dy = 0.0;
     late StateSetter update;
     final document = RepaintBoundary(
-      child: DocsSelection(
+      child: SelectionArea(
         longPressDelay: const Duration(milliseconds: 10),
         longPressSelection: .paragraph,
         showHandles: true,

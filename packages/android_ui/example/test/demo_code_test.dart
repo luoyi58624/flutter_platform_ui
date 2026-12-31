@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/services.dart';
-import 'package:core_widgets/cores.dart' show DocsSelection;
+import 'package:core_widgets/cores.dart' show SelectionArea;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
@@ -28,7 +28,7 @@ class _Files extends CachingAssetBundle {
 void main() {
   Evidence.enableShadows();
   Finder toggle(String path) => find.byKey(ValueKey('code-toggle:$path'));
-  final panel = find.byType(DocsSelection);
+  final panel = find.byType(SelectionArea);
   final copy = find.byKey(const ValueKey('code-copy'));
 
   test('每个详情和概览都来自实际演示文件，复制结果不依赖画廊的私有路径', () async {

@@ -44,7 +44,7 @@ void main() {
 
   Widget host(SelectionController controller) {
     return _app(
-      DocsSelection(
+      SelectionArea(
         controller: controller,
         child: const Column(
           mainAxisSize: MainAxisSize.min,

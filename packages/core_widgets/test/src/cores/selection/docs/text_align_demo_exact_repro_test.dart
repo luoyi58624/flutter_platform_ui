@@ -30,7 +30,7 @@ void main() {
               style: Style(alignment: Alignment.center),
               child: Div(
                 style: Style(width: 250),
-                child: DocsSelection(
+                child: SelectionArea(
                   controller: controller,
                   child: Div(
                     key: key,

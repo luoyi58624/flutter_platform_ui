@@ -4,6 +4,7 @@ import 'package:core_widgets/src/cores/scroll/viewport.dart' show ViewportProbe;
 import 'package:core_widgets/style.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart' show TextSelectionHandleType;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -56,7 +57,7 @@ Widget _document({
   ValueChanged<String?>? onChanged,
   SelectionStyle? selectionStyle,
 }) {
-  final root = DocsSelection(
+  final root = SelectionArea(
     verticalAutoScrollBeltExtent: belt,
 
     controller: controller,
@@ -430,7 +431,7 @@ void main() {
       _app(
         Div(
           style: Style(width: 400, height: 200),
-          child: DocsSelection(
+          child: SelectionArea(
             controller: controller,
             child: Scroll(
               key: scroll,

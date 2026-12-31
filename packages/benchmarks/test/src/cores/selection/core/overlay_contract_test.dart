@@ -38,7 +38,7 @@ void main() {
             style: Style(alignment: .topLeft),
             child: Div(
               style: Style(width: 800, height: 600),
-              child: DocsSelection(
+              child: SelectionArea(
                 child: Scroll(
                   key: controller,
                   children: [

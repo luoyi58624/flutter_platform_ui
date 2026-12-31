@@ -40,7 +40,7 @@ void main() {
       app(
         Div(
           style: Style(width: 250),
-          child: DocsSelection(
+          child: SelectionArea(
             controller: controller,
             child: const Div(
               key: key,
@@ -78,7 +78,7 @@ void main() {
       app(
         Div(
           style: Style(width: 420),
-          child: DocsSelection(
+          child: SelectionArea(
             controller: controller,
             child: const Div(
               key: key,
@@ -127,7 +127,7 @@ void main() {
       app(
         Div(
           style: Style(width: 250),
-          child: DocsSelection(
+          child: SelectionArea(
             controller: controller,
             child: const Div(
               key: key,

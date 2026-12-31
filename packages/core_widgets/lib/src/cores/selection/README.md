@@ -4,9 +4,11 @@
 
 ## 文档选择、复制与监听
 
+如果同一文件还需要 Flutter 的 Material 组件，用 `import 'package:flutter/material.dart' hide SelectionArea;` 避免同名冲突。
+
 ```dart
 final controller = SelectionController();
-DocsSelection(
+SelectionArea(
   controller: controller,
   onSelectionChanged: (text) => print(text ?? '选区清空'),
   child: Column(children: [Div(child: '第一段'), Div(child: '第二段')]),
@@ -15,15 +17,15 @@ DocsSelection(
 
 | API | 说明 |
 | --- | --- |
-| DocsSelection.enabled | 整个子树开关，默认 true |
+| SelectionArea.enabled | 整个子树开关，默认 true |
 | onSelectionChanged | 选中文本，null 表示清空 |
 | controller.text / hasSelection | 当前文本与是否有选区；图片文本优先替代文本，再用源地址 |
 | controller.selectAll / clear / copy | 全选当前作用域、清除、复制纯文本 |
 | controller.addListener | 选区文本变化通知，解绑时移除 |
 
-`Div` 文本、`Text`、图片和编辑器可参与文档选择。外部创建的控制器只能绑定一个根，视图释放时调用 `dispose()`。弹层中的内容可放置自己的 `DocsSelection`。
+`Div` 文本、`Text`、图片和编辑器可参与文档选择。外部创建的控制器只能绑定一个根，视图释放时调用 `dispose()`。弹层中的内容可放置自己的 `SelectionArea`。
 
-同一弹层里嵌套的 DocsSelection 并入最外层文档，选择统一由外层处理，拖选可以从内层拖出，也可以从外层拖入。内层仍处理快捷键：按下内层即由它持焦，Ctrl+A 只选中内层内容，Esc 和 Ctrl+C 作用于整个选区。内层 controller 只看自己的子树：`text` 是落在内层的部分，`selectAll` 只选内层，`clear` 清除整个选区。外层禁用、内层处在启用的选区岛里时，内层自成文档。
+同一弹层里嵌套的 SelectionArea 并入最外层文档，选择统一由外层处理，拖选可以从内层拖出，也可以从外层拖入。内层仍处理快捷键：按下内层即由它持焦，Ctrl+A 只选中内层内容，Esc 和 Ctrl+C 作用于整个选区。内层 controller 只看自己的子树：`text` 是落在内层的部分，`selectAll` 只选内层，`clear` 清除整个选区。外层禁用、内层处在启用的选区岛里时，内层自成文档。
 
 在祖先 `Div.style` 或 `App.style` 中通过 `onSelection` 声明选区的 `bgColor` 和 `color`，正文和编辑器从祖先 `Div` 逐项继承，局部可只改其中一项。未配置时使用半透明蓝底，保留原文字颜色。普通文档文本使用直角色带；编辑器的圆角由内核可覆写的 `selectionRadius` getter 控制，不属于样式声明。
 
@@ -56,7 +58,7 @@ DocsSelection(
 文档根直接接收手势参数。编辑器与文档选区共用鼠标起拖距离和滚动曲线。编辑器的边缘感应带和长按后激活滚动的位移按平台区分：桌面端均为 0（越界才滚动），移动端单行输入框均为 20 个逻辑像素，多行沿用下表的文档默认值。
 
 ```dart
-DocsSelection(
+SelectionArea(
   longPressSelection: .paragraph,
   verticalAutoScrollBeltExtent: 35,
   horizontalAutoScrollBeltExtent: 50,
@@ -115,7 +117,7 @@ final mirror = buildAndroidMagnifier(
 
 没有 Provider 时，`const Components()` 默认提供右键菜单、浮动工具栏、句柄和放大镜。`SelectionMenus.items(context, state)` 按宿主能力提供剪切、复制、粘贴和全选。右键菜单保留快捷键和禁用项，触屏工具栏只显示可执行的操作。
 
-只改一份文档时，直接用 `DocsSelection(showHandles: false, showMagnifier: false, child: document)`。如果整个阅读应用只需要标准菜单和工具栏，可以在入口预设中覆写 `selectionStyle`：
+只改一份文档时，直接用 `SelectionArea(showHandles: false, showMagnifier: false, child: document)`。如果整个阅读应用只需要标准菜单和工具栏，可以在入口预设中覆写 `selectionStyle`：
 
 ```dart
 class ReadingStyle extends SelectionStyle {

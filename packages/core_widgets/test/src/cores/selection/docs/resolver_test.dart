@@ -39,7 +39,7 @@ void main() {
     addTearDown(controller.dispose);
     await tester.pumpWidget(
       _app(
-        DocsSelection(
+        SelectionArea(
           controller: controller,
           child: _column([_text(_a, 'alpha one'), const Div(style: Style(height: 40)), _text(_b, 'bravo two')]),
         ),
@@ -64,7 +64,7 @@ void main() {
       _app(
         Div(
           style: Style(width: 400, height: 200),
-          child: DocsSelection(
+          child: SelectionArea(
             controller: controller,
             child: Div(
               style: Style(padding: const EdgeInsets.symmetric(vertical: 60)),
@@ -101,7 +101,7 @@ void main() {
     const r4 = Key('r4');
 
     Widget twoColumns(SelectionController controller) => _app(
-      DocsSelection(
+      SelectionArea(
         controller: controller,
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -168,7 +168,7 @@ void main() {
     addTearDown(controller.dispose);
     await tester.pumpWidget(
       _app(
-        DocsSelection(
+        SelectionArea(
           controller: controller,
           child: _column([
             _text(title, 'page title', style: const Style(fontSize: 20, lineHeight: 1, width: 460)),
@@ -209,7 +209,7 @@ void main() {
     addTearDown(controller.dispose);
     await tester.pumpWidget(
       _app(
-        DocsSelection(
+        SelectionArea(
           controller: controller,
           child: _column([
             _text(head, 'head'),
@@ -244,7 +244,7 @@ void main() {
   testWidgets('不同高度的行内块共边时，按行带与包含关系取点', (tester) async {
     await tester.pumpWidget(
       _app(
-        DocsSelection(
+        SelectionArea(
           child: Row(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.end,
@@ -280,7 +280,7 @@ void main() {
     addTearDown(controller.dispose);
     await tester.pumpWidget(
       _app(
-        DocsSelection(
+        SelectionArea(
           controller: controller,
           child: Div(
             style: Style(width: 400, height: 200),
@@ -317,7 +317,7 @@ void main() {
   testWidgets('Stack 重叠处始终解析到绘制最上层的分支', (tester) async {
     await tester.pumpWidget(
       _app(
-        DocsSelection(
+        SelectionArea(
           child: Div(
             style: Style(width: 300, height: 100),
             child: Stack(
@@ -346,7 +346,7 @@ void main() {
     addTearDown(controller.dispose);
     await tester.pumpWidget(
       _app(
-        DocsSelection(
+        SelectionArea(
           controller: controller,
           child: _text(_a, 'short\nsecond line', style: const Style(fontSize: 20, lineHeight: 1, width: 300)),
         ),
@@ -369,7 +369,7 @@ void main() {
     addTearDown(controller.dispose);
     await tester.pumpWidget(
       _app(
-        DocsSelection(
+        SelectionArea(
           controller: controller,
           child: _text(
             _a,
@@ -403,7 +403,7 @@ void main() {
     addTearDown(controller.dispose);
     await tester.pumpWidget(
       _app(
-        DocsSelection(
+        SelectionArea(
           controller: controller,
           child: _column([
             _text(_a, 'alpha one'),
@@ -435,7 +435,7 @@ void main() {
     Widget build(List<int> order, double spacing) => _app(
       Div(
         style: Style(width: 300, height: 120),
-        child: DocsSelection(
+        child: SelectionArea(
           child: Scroll(
             key: scroll,
             children: [
@@ -484,7 +484,7 @@ void main() {
       _app(
         Div(
           style: Style(transform: Transform.scale(2), transformOrigin: Alignment.topLeft),
-          child: DocsSelection(
+          child: SelectionArea(
             controller: controller,
             child: _column([_text(_a, 'alpha one', style: style), _text(_b, 'bravo two', style: style)]),
           ),

@@ -56,7 +56,7 @@ class _RichTextPageState extends State<RichTextPage> {
       ],
     ),
     // 刻意不用懒加载：首帧挂载并排版全部文章，便于观察大量富文本的开销。
-    child: DocsSelection(
+    child: SelectionArea(
       controller: _selection,
       child: Scroll(
         children: [

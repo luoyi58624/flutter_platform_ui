@@ -33,7 +33,7 @@ void main() {
       await tester.pumpWidget(
         Directionality(
           textDirection: .ltr,
-          child: DocsSelection(
+          child: SelectionArea(
             controller: controller,
             child: nativeStack ? flutter.Stack(children: children) : Stack(children: children),
           ),

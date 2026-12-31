@@ -27,7 +27,7 @@ void main() {
     ),
   );
 
-  Widget selectable({required Key key, SelectionController? controller, required String body}) => DocsSelection(
+  Widget selectable({required Key key, SelectionController? controller, required String body}) => SelectionArea(
     key: key,
     controller: controller,
     child: Div(style: const Style(width: 420, height: 60), child: body),

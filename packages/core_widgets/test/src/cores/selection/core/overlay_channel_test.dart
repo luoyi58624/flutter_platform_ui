@@ -36,7 +36,7 @@ RenderSelectionView _selectionRender(WidgetTester tester) {
 
 /// State 类是 private，通过 dynamic 拿 `@visibleForTesting` 计数。
 int _chromeSetStateCount(WidgetTester tester) {
-  final state = tester.state<State<DocsSelection>>(find.byType(DocsSelection));
+  final state = tester.state<State<SelectionArea>>(find.byType(SelectionArea));
   return (state as dynamic).debugChromeSetStateCount as int;
 }
 
@@ -46,7 +46,7 @@ void main() {
       final controller = SelectionController();
       await tester.pumpWidget(
         _app(
-          DocsSelection(
+          SelectionArea(
             controller: controller,
             child: const Div(child: 'hello world foo bar baz'),
           ),
@@ -81,7 +81,7 @@ void main() {
       final controller = SelectionController();
       await tester.pumpWidget(
         _app(
-          DocsSelection(
+          SelectionArea(
             controller: controller,
             child: const Div(child: 'hello world'),
           ),
@@ -121,7 +121,7 @@ void main() {
       final controller = SelectionController();
       await tester.pumpWidget(
         _app(
-          DocsSelection(
+          SelectionArea(
             controller: controller,
             child: const Div(child: 'hello world'),
           ),
@@ -180,7 +180,7 @@ void main() {
         _app(
           Div(
             style: Style(width: 400, height: 200),
-            child: DocsSelection(
+            child: SelectionArea(
               controller: controller,
               child: Scroll(
                 key: scrollController,

@@ -148,7 +148,7 @@
 | [BoxSelectable](../../../../packages/core_widgets/lib/src/cores/selection/box/selectable.dart#L15) | `StatelessWidget` | `new`：value / 5 | — |
 | [SelectionBarrier](../../../../packages/core_widgets/lib/src/cores/selection/core/boundary.dart#L49) | `SingleChildRenderObjectWidget` | `new`：child / 2 | — |
 | [SelectionMenuPositioned](../../../../packages/core_widgets/lib/src/cores/selection/core/toolbar.dart#L113) | `StatelessWidget` | `new`：state、builder / 3 | — |
-| [DocsSelection](../../../../packages/core_widgets/lib/src/cores/selection/docs/index.dart#L37) | `StatefulWidget` | `new`：child / 25 | — |
+| [SelectionArea](../../../../packages/core_widgets/lib/src/cores/selection/docs/index.dart#L37) | `StatefulWidget` | `new`：child / 25 | — |
 | [Positioned](../../../../packages/core_widgets/lib/src/cores/stack/positioned.dart#L7) | `ParentDataWidget` | `new`：child / 9<br>`fromRect`：rect、child / 4<br>`fill`：child / 7<br>`relative`：child / 4 | — |
 | [Stack](../../../../packages/core_widgets/lib/src/cores/stack/stack.dart#L30) | `MultiChildRenderObjectWidget` | `new`：— / 6 | — |
 | [Text](../../../../packages/core_widgets/lib/src/cores/text.dart#L14) | [Div](../../../../packages/core_widgets/lib/src/cores/div/div.dart#L22) | `new`：data / 6<br>`rich`：span / 6 | — |
@@ -406,7 +406,7 @@
 | [WinRepeatButton](../../../../packages/win_ui/lib/src/components/basic/repeat_button/index.dart#L11) | `StatefulWidget` | `new`：child、onPressed / 8 | — |
 | [WinStockIcon](../../../../packages/win_ui/lib/src/components/basic/stock/index.dart#L44) | `StatelessWidget` | `new`：symbol / 4 | — |
 | [WinIcon](../../../../packages/win_ui/lib/src/components/basic/symbol/index.dart#L129) | `StatelessWidget` | `new`：symbol / 5 | — |
-| [WinTextBlock](../../../../packages/win_ui/lib/src/components/basic/text_block/index.dart#L10) | `StatelessWidget` | `new`：text / 6 | [DocsSelection](../../../../packages/core_widgets/lib/src/cores/selection/docs/index.dart#L37) |
+| [WinTextBlock](../../../../packages/win_ui/lib/src/components/basic/text_block/index.dart#L10) | `StatelessWidget` | `new`：text / 6 | [SelectionArea](../../../../packages/core_widgets/lib/src/cores/selection/docs/index.dart#L37) |
 | [WinDetailsView](../../../../packages/win_ui/lib/src/components/data/details/index.dart#L18) | `StatelessWidget` | `new`：controller / 11 | [WinScrollFrame](../../../../packages/win_ui/lib/src/components/layout/scroll_frame/index.dart#L17)、[Table](../../../../packages/core_widgets/lib/src/base_widgets/data/table/view.dart#L29)、[WinIcon](../../../../packages/win_ui/lib/src/components/basic/symbol/index.dart#L129) |
 | [WinDetailsHeader](../../../../packages/win_ui/lib/src/components/data/details/index.dart#L114) | `StatelessWidget` | `new`：scope / 6 | [WinIcon](../../../../packages/win_ui/lib/src/components/basic/symbol/index.dart#L129)、[WinCommandButton](../../../../packages/win_ui/lib/src/components/basic/command/index.dart#L37) |
 | [WinHistoryChart](../../../../packages/win_ui/lib/src/components/data/history_chart/index.dart#L12) | `StatelessWidget` | `new`：samples / 12 | — |

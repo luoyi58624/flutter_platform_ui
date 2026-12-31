@@ -3,7 +3,7 @@ library;
 
 export 'box/index.dart' show BoxSelectable, BoxSelectionController, BoxSelection;
 export 'core/core.dart' show LongPressSelection, SelectionAutoScrollConfig;
-export 'docs/index.dart' show SelectionController, DocsSelection;
+export 'docs/index.dart' show SelectionController, SelectionArea;
 
 export 'core/boundary.dart' show SelectionBarrier;
 export 'core/host.dart' show SelectionMenuPositioned;

@@ -6,11 +6,11 @@
 
 ## 1. 只共享能力，不共享菜单组件
 
-`DocsSelection` 与 `Editable` 都会走 `SelectionHost`，编辑器还存在直接建立宿主的路径。因此全局入口属于选区公共层，不挂在某一个 Widget 上。`BoxSelection` 继续只做对象框选，不自动获得文本菜单。
+`SelectionArea` 与 `Editable` 都会走 `SelectionHost`，编辑器还存在直接建立宿主的路径。因此全局入口属于选区公共层，不挂在某一个 Widget 上。`BoxSelection` 继续只做对象框选，不自动获得文本菜单。
 
 ```mermaid
 flowchart TD
-  Docs["DocsSelection"] --> Host["SelectionHost（内部）"]
+  Docs["SelectionArea"] --> Host["SelectionHost（内部）"]
   Edit["Editable"] --> Host
   Host --> Session["SelectionSession / 后端与权限"]
   Host --> Portal["同一浮层作用域：主题、点击组、定位、可见性"]

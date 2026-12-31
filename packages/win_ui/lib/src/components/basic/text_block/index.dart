@@ -1,4 +1,4 @@
-import 'package:core_widgets/cores.dart' show Div, DocsSelection, SelectionController;
+import 'package:core_widgets/cores.dart' show Div, SelectionArea, SelectionController;
 import 'package:core_widgets/style.dart' show Style;
 import 'package:core_widgets/flutter_widgets.dart';
 
@@ -34,6 +34,6 @@ class const WinTextBlock(
       child: text,
     );
     if (!enabled) return body;
-    return DocsSelection(controller: controller, contextMenuEnabled: contextMenuEnabled, child: body);
+    return SelectionArea(controller: controller, contextMenuEnabled: contextMenuEnabled, child: body);
   }
 }

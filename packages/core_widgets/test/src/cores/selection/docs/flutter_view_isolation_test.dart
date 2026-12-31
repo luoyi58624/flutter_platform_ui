@@ -34,7 +34,7 @@ Widget _viewBody({required Key pageKey, required String text, required Selection
       data: const MediaQueryData(size: Size(800, 600)),
       child: ElTestOverlay(
         child: ElTestPortal(
-          child: DocsSelection(
+          child: SelectionArea(
             controller: controller,
             child: Div(
               key: pageKey,
@@ -80,7 +80,7 @@ RenderSelectionView _rootOf(WidgetTester tester, Key key) {
 ElTestPortalState _insert(WidgetTester tester, Key sourceKey, Key overlayKey, String text) {
   final source = tester.element(find.byKey(sourceKey));
   return ElTestPortal.of(source).show(
-    builder: (_) => DocsSelection(
+    builder: (_) => SelectionArea(
       child: Div(key: overlayKey, style: const Style(width: 180, height: 80), child: text),
     ),
   );

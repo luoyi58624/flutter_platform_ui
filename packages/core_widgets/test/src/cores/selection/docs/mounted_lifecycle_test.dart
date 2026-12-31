@@ -9,7 +9,7 @@ import '../support/el_test_app.dart';
 Widget _host(SelectionController selection, ValueNotifier<List<Widget>> children) => ElTestApp(
   home: Div(
     style: Style(alignment: Alignment.topLeft),
-    child: DocsSelection(
+    child: SelectionArea(
       controller: selection,
       child: ValueListenableBuilder<List<Widget>>(
         valueListenable: children,
@@ -57,7 +57,7 @@ void main() {
     final outer = SelectionController();
     final inner = SelectionController();
     final expanded = ValueNotifier(false);
-    final nested = DocsSelection(
+    final nested = SelectionArea(
       controller: inner,
       child: ValueListenableBuilder<bool>(
         valueListenable: expanded,

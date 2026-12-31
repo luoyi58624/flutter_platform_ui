@@ -50,7 +50,7 @@ void main() {
         Div(
           style: Style(width: 140),
           child: // 强制 3+ 行
-          DocsSelection(
+          SelectionArea(
             controller: controller,
             child: const Div(
               key: key,
@@ -97,7 +97,7 @@ void main() {
       app(
         Div(
           style: Style(width: 260),
-          child: DocsSelection(
+          child: SelectionArea(
             controller: controller,
             child: const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -145,7 +145,7 @@ void main() {
         Div(
           style: Style(width: 140),
           child: // 强制多行
-          DocsSelection(
+          SelectionArea(
             controller: controller,
             child: const Div(
               key: key,

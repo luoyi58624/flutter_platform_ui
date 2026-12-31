@@ -46,7 +46,7 @@ void main() {
 
       await tester.pumpWidget(
         _app(
-          DocsSelection(
+          SelectionArea(
             controller: controller,
             child: const Div(key: textKey, child: text),
           ),
@@ -121,7 +121,7 @@ void main() {
         _app(
           Div(
             style: Style(width: 240, height: 240),
-            child: DocsSelection(
+            child: SelectionArea(
               controller: controller,
               child: Scroll(key: scroll, physics: .clamp, children: rows),
             ),

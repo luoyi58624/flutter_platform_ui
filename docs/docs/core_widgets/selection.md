@@ -1,4 +1,4 @@
-# DocsSelection 文本选中
+# SelectionArea 文本选中
 
 ## 跨段选择 · 跳过分隔文字
 

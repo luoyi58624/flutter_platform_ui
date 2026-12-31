@@ -25,7 +25,7 @@ void main() {
   Widget app({required SelectionController pageController, ValueChanged<Offset>? onPageTap}) {
     return ElTestApp(
       home: ElTestPortal(
-        child: DocsSelection(
+        child: SelectionArea(
           controller: pageController,
           child: Div(
             style: const Style(width: 400, height: 300),
@@ -120,7 +120,7 @@ void main() {
       tester,
       // 此用例单独验证两个选区根，允许在它们之间主动换焦。
       captureFocus: false,
-      content: DocsSelection(
+      content: SelectionArea(
         controller: overlayController,
         child: const Div(key: overlayTextKey, child: 'overlay content'),
       ),
@@ -183,7 +183,7 @@ void main() {
           barrierColor: const Color(0xFFEEEEEE),
           transitionDuration: Duration.zero,
           requestFocus: false,
-          pageBuilder: (_, _, _) => DocsSelection(
+          pageBuilder: (_, _, _) => SelectionArea(
             controller: modalController,
             child: Div(
               style: const Style(width: '100%', height: '100%', bgColor: Color(0xFFEEEEEE)),

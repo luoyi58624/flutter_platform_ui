@@ -57,7 +57,7 @@ packages/core_widgets/lib/
         ├── selection/
         │   ├── core/                   # 会话、参与者、边界、自动滚动、浮层宿主
         │   ├── feedback/               # 全局配置、菜单状态、句柄/镜框协议与定位
-        │   ├── docs/                   # DocsSelection、SelectionController
+        │   ├── docs/                   # SelectionArea、SelectionController
         │   └── box/                    # BoxSelection、BoxSelectable、控制器
         └── editable/
             ├── {view,state}.dart
@@ -76,7 +76,7 @@ flowchart TB
   Progress --> Div
   Progress --> Stack
   Scroll <-->|视口、回收、自动滚动| Sel
-  Doc["DocsSelection / BoxSelection"] --> Sel
+  Doc["SelectionArea / BoxSelection"] --> Sel
   Edit["Editable"] --> Sel
   Edit --> Scroll
   Edit --> Div

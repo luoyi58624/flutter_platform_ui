@@ -53,7 +53,7 @@ Future<void> _pumpHost(
     _app(
       Div(
         style: Style(width: 240, height: 240),
-        child: DocsSelection(
+        child: SelectionArea(
           controller: host.selection,
           child: Scroll(key: host.scroll, physics: .clamp, children: rows),
         ),

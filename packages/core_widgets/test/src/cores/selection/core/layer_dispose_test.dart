@@ -30,7 +30,7 @@ class _DisposeFixtureState extends State<_DisposeFixture> {
   @override
   Widget build(BuildContext context) {
     return ElTestApp(
-      home: DocsSelection(
+      home: SelectionArea(
         longPressDelay: Duration.zero,
         showHandles: false,
         showToolbar: false,
@@ -67,7 +67,7 @@ RenderSelectionView _selectionRootOf(WidgetTester tester, Key key) {
 ElTestPortalState _insertOverlay(WidgetTester tester) {
   final source = tester.element(find.byKey(_sourceKey));
   return ElTestPortal.of(source).show(
-    builder: (_) => DocsSelection(
+    builder: (_) => SelectionArea(
       child: const Div(
         style: Style(width: 220, height: 100),
         child: Div(key: _overlayTextKey, child: 'overlay alpha bravo'),

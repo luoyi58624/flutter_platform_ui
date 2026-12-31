@@ -28,7 +28,7 @@ void main() {
       ElTestApp(
         home: Div(
           style: Style(alignment: .topLeft),
-          child: DocsSelection(
+          child: SelectionArea(
             child: Div(
               style: Style(fontSize: fontSize, lineHeight: lineHeight),
               child: child ?? 'My py Components',

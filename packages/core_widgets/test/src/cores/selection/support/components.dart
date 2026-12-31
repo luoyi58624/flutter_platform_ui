@@ -3,6 +3,7 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
+import 'package:flutter/rendering.dart' show TextSelectionHandleType;
 
 /// 文档和编辑器共用的测试预设。动态切换时保留用例传入的样式实例。
 class const TestSelectionComponents([final SelectionStyle? _style]) extends Components {

@@ -26,9 +26,9 @@ RenderSelectionView _selectionRender(WidgetTester tester) {
 }
 
 void main() {
-  group('DocsSelection endpoint geometry', () {
+  group('SelectionArea endpoint geometry', () {
     testWidgets('endpoints null when no selection', (tester) async {
-      await tester.pumpWidget(_app(const DocsSelection(child: Div(child: 'hello world'))));
+      await tester.pumpWidget(_app(const SelectionArea(child: Div(child: 'hello world'))));
       expect(_selectionRender(tester).session.endpointsListenable.value, isNull);
     });
 
@@ -36,7 +36,7 @@ void main() {
       final controller = SelectionController();
       await tester.pumpWidget(
         _app(
-          DocsSelection(
+          SelectionArea(
             controller: controller,
             child: const Div(child: 'hello world'),
           ),
@@ -63,7 +63,7 @@ void main() {
       const text = 'الثعلب البني السريع يقفز فوق الكلب الكسول.';
       await tester.pumpWidget(
         _app(
-          DocsSelection(
+          SelectionArea(
             controller: controller,
             child: const Div(
               child: text,
@@ -90,7 +90,7 @@ void main() {
       final controller = SelectionController();
       await tester.pumpWidget(
         _app(
-          DocsSelection(
+          SelectionArea(
             controller: controller,
             child: const Div(child: 'hello world'),
           ),
@@ -107,12 +107,12 @@ void main() {
     });
   });
 
-  group('DocsSelection handle drag', () {
+  group('SelectionArea handle drag', () {
     testWidgets('beginHandleDrag exposes drag info with handle kind', (tester) async {
       final controller = SelectionController();
       await tester.pumpWidget(
         _app(
-          DocsSelection(
+          SelectionArea(
             controller: controller,
             child: const Div(child: 'hello world'),
           ),
@@ -137,7 +137,7 @@ void main() {
       final controller = SelectionController();
       await tester.pumpWidget(
         _app(
-          DocsSelection(
+          SelectionArea(
             controller: controller,
             child: const Div(child: 'hello world'),
           ),
@@ -169,7 +169,7 @@ void main() {
       const text = 'الثعلب البني السريع يقفز فوق الكلب الكسول.';
       await tester.pumpWidget(
         _app(
-          DocsSelection(
+          SelectionArea(
             controller: controller,
             child: const Div(
               child: text,
@@ -201,7 +201,7 @@ void main() {
       final controller = SelectionController();
       await tester.pumpWidget(
         _app(
-          DocsSelection(
+          SelectionArea(
             controller: controller,
             child: const Div(child: 'hello world'),
           ),
@@ -225,7 +225,7 @@ void main() {
       final controller = SelectionController();
       await tester.pumpWidget(
         _app(
-          DocsSelection(
+          SelectionArea(
             controller: controller,
             child: const Div(child: 'hello world'),
           ),
@@ -256,13 +256,13 @@ void main() {
     });
   });
 
-  group('DocsSelection long-press drag info', () {
+  group('SelectionArea long-press drag info', () {
     testWidgets('touch long-press drag exposes drag info with longPress kind', (tester) async {
       final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
       messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async => null);
       addTearDown(() => messenger.setMockMethodCallHandler(SystemChannels.platform, null));
 
-      await tester.pumpWidget(_app(const DocsSelection(child: Div(child: 'hello world'))));
+      await tester.pumpWidget(_app(const SelectionArea(child: Div(child: 'hello world'))));
 
       final render = tester.renderObject<RenderDiv>(find.byType(Div).last);
       final center = render.localToGlobal(render.size.center(Offset.zero));
@@ -295,7 +295,7 @@ void main() {
       messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async => null);
       addTearDown(() => messenger.setMockMethodCallHandler(SystemChannels.platform, null));
 
-      await tester.pumpWidget(_app(const DocsSelection(child: Div(child: 'hello world'))));
+      await tester.pumpWidget(_app(const SelectionArea(child: Div(child: 'hello world'))));
 
       final render = tester.renderObject<RenderDiv>(find.byType(Div).last);
       final center = render.localToGlobal(render.size.center(Offset.zero));
@@ -314,7 +314,7 @@ void main() {
     });
 
     testWidgets('mouse drag does not set drag info', (tester) async {
-      await tester.pumpWidget(_app(const DocsSelection(child: Div(child: 'hello world'))));
+      await tester.pumpWidget(_app(const SelectionArea(child: Div(child: 'hello world'))));
 
       final render = tester.renderObject<RenderDiv>(find.byType(Div).last);
       final center = render.localToGlobal(render.size.center(Offset.zero));

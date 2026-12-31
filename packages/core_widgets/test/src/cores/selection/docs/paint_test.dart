@@ -38,7 +38,7 @@ void main() {
   testWidgets('拖选从第 3 段延伸到第 4 段只通知这两段', (tester) async {
     await tester.pumpWidget(
       _app(
-        DocsSelection(
+        SelectionArea(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -85,7 +85,7 @@ void main() {
     final controller = SelectionController();
     await tester.pumpWidget(
       _app(
-        DocsSelection(
+        SelectionArea(
           controller: controller,
           child: const Div(key: key, child: 'first\nsecond\nthird', style: Style(lineHeight: 2)),
         ),
@@ -117,7 +117,7 @@ void main() {
     final controller = SelectionController();
     await tester.pumpWidget(
       _app(
-        DocsSelection(
+        SelectionArea(
           controller: controller,
           child: const Div(
             style: Style(

@@ -3,7 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/cores.dart' show Text, DocsSelection;
+import 'package:core_widgets/cores.dart' show Text, SelectionArea;
 import 'package:android_ui/android_ui.dart';
 
 import 'dart_highlight.dart';
@@ -246,7 +246,7 @@ class _DartBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = DocsSelection(
+    final text = SelectionArea(
       child: Text.rich(
         TextSpan(children: DartHighlight.spans(source, dark: dark)),
         style: .new(

@@ -38,7 +38,7 @@ void main() {
             color: const Color(0xff000000),
             builder: (_, _) => Overlay.wrap(
               child: Center(
-                child: DocsSelection(controller: controller, contextMenuEnabled: enabled, child: body),
+                child: SelectionArea(controller: controller, contextMenuEnabled: enabled, child: body),
               ),
             ),
           ),

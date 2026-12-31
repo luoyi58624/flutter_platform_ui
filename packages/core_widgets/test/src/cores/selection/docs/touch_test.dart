@@ -1,6 +1,7 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
+import 'package:flutter/rendering.dart' show TextSelectionHandleType;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../testing.dart';
@@ -57,7 +58,7 @@ Future<void> _moveInSteps(WidgetTester tester, TestGesture gesture, Offset from,
 }
 
 Widget _single(SelectionProbeControls probe, SelectionController controller, String text) =>
-    _app(probe, DocsSelection(controller: controller, child: _text(_p, text)));
+    _app(probe, SelectionArea(controller: controller, child: _text(_p, text)));
 
 Offset _atOffset(WidgetTester tester, int offset) {
   final participant = selectionRoots(tester).single.registry.ordered.single;
@@ -246,7 +247,7 @@ void main() {
         probe,
         Div(
           style: Style(width: 400, height: 200),
-          child: DocsSelection(
+          child: SelectionArea(
             controller: controller,
             child: Scroll(
               key: scroll,

@@ -84,7 +84,7 @@ void main() {
               style: Style(padding: const EdgeInsets.only(left: 45)),
               child: Div(
                 style: Style(height: 128),
-                child: DocsSelection(
+                child: SelectionArea(
                   child: Div(key: ValueKey(code), child: code),
                 ),
               ),
@@ -98,7 +98,7 @@ void main() {
       _app(
         Div(
           style: Style(width: 400, height: 200),
-          child: DocsSelection(
+          child: SelectionArea(
             controller: page,
             child: Scroll(
               key: scroll,
@@ -155,7 +155,7 @@ void main() {
       _app(
         Div(
           style: Style(width: 400, height: 200),
-          child: DocsSelection(
+          child: SelectionArea(
             controller: page,
             onSelectionChanged: changes.add,
             child: Scroll(
@@ -174,7 +174,7 @@ void main() {
                   builder: (context, value, child) => value ? child! : const Div(style: Style(width: 0, height: 0)),
                   child: Div(
                     style: Style(height: 128),
-                    child: DocsSelection(
+                    child: SelectionArea(
                       child: Div(key: ValueKey(code), child: code),
                     ),
                   ),
@@ -240,7 +240,7 @@ void main() {
 
     await tester.pumpWidget(
       _app(
-        DocsSelection(
+        SelectionArea(
           controller: outer,
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -249,7 +249,7 @@ void main() {
               const Div(key: pageKey, child: 'page text'),
               ValueListenableBuilder(
                 valueListenable: enabled,
-                builder: (context, value, child) => DocsSelection(controller: inner, enabled: value, child: child!),
+                builder: (context, value, child) => SelectionArea(controller: inner, enabled: value, child: child!),
                 child: const Div(child: 'nested text'),
               ),
             ],
@@ -293,14 +293,14 @@ void main() {
 
     await tester.pumpWidget(
       _app(
-        DocsSelection(
+        SelectionArea(
           controller: page,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Div(key: ValueKey('page text'), child: 'page text'),
-              DocsSelection(
+              SelectionArea(
                 controller: section,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -308,7 +308,7 @@ void main() {
                     const Div(key: ValueKey('section head'), child: 'section head'),
                     ValueListenableBuilder(
                       valueListenable: enabled,
-                      builder: (context, value, child) => DocsSelection(
+                      builder: (context, value, child) => SelectionArea(
                         controller: nested,
                         enabled: value,
                         onSelectionChanged: changes.add,
@@ -395,14 +395,14 @@ void main() {
     addTearDown(inner.dispose);
     addTearDown(moved.dispose);
     final changes = <String?>[];
-    final nested = DocsSelection(
+    final nested = SelectionArea(
       key: GlobalKey(),
       controller: inner,
       onSelectionChanged: changes.add,
       child: const Div(child: 'moving text'),
     );
 
-    Widget document(SelectionController controller, String label, {required bool containsInner}) => DocsSelection(
+    Widget document(SelectionController controller, String label, {required bool containsInner}) => SelectionArea(
       controller: controller,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -451,7 +451,7 @@ void main() {
 
     await tester.pumpWidget(
       _app(
-        DocsSelection(
+        SelectionArea(
           controller: page,
           child: Popup(
             key: popup,

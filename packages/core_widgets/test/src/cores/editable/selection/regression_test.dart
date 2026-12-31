@@ -118,7 +118,7 @@ void main() {
           style: Style(alignment: Alignment.topLeft),
           child: Div(
             style: const Style(fontSize: 20),
-            child: DocsSelection(
+            child: SelectionArea(
               controller: outer,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -217,7 +217,7 @@ void main() {
     const pageText = ValueKey('document text');
     await tester.pumpWidget(
       _host(
-        DocsSelection(
+        SelectionArea(
           controller: document,
           child: Column(
             children: [
@@ -359,7 +359,7 @@ void main() {
                       color: Color(0x00000000),
                       onSelection: Style(bgColor: Color(0x804060A0)),
                     ),
-                    child: DocsSelection(
+                    child: SelectionArea(
                       controller: document,
                       child: controller.editor(readOnly: true, selectionExtendToLineEnd: true, selectionRadius: radius),
                     ),

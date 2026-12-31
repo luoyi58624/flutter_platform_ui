@@ -48,7 +48,7 @@ void main() {
       final controller = SelectionController();
       await tester.pumpWidget(
         _app(
-          DocsSelection(
+          SelectionArea(
             controller: controller,
             child: const Div(
               child: [
@@ -78,7 +78,7 @@ void main() {
       final controller = SelectionController();
       await tester.pumpWidget(
         _app(
-          DocsSelection(
+          SelectionArea(
             controller: controller,
             child: const Div(
               style: Style(textBackgroundColor: Color(0xFFFEF08A)),
@@ -100,7 +100,7 @@ void main() {
       final controller = SelectionController();
       await tester.pumpWidget(
         _app(
-          DocsSelection(
+          SelectionArea(
             controller: controller,
             // 测试平台（android）默认半透明 bg，selectionTextColor 恒 null。
             child: const Div(
@@ -128,7 +128,7 @@ void main() {
       final controller = SelectionController();
       await tester.pumpWidget(
         _app(
-          DocsSelection(
+          SelectionArea(
             controller: controller,
             child: const Div(
               child: '不带背景的整段文本',

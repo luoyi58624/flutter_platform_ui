@@ -29,7 +29,7 @@ void main() {
           style: Style(alignment: Alignment.topLeft),
           child: Div(
             style: Style(width: 320, height: 180),
-            child: DocsSelection(
+            child: SelectionArea(
               controller: controller,
               onSelectionChanged: changes.add,
               child: Scroll(

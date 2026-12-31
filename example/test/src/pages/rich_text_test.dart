@@ -87,7 +87,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.descendant(of: action('取消勾选头盔'), matching: find.byType(Icon)), findsOneWidget);
     expect(tester.widgetList<Progress>(bars).map((bar) => bar.value), [1, ...List.filled(9, 0)]);
-    final selection = tester.widget<DocsSelection>(find.byType(DocsSelection)).controller!;
+    final selection = tester.widget<SelectionArea>(find.byType(SelectionArea)).controller!;
     selection.selectAll();
     expect('随身装备  1/3'.allMatches(selection.text!), hasLength(1));
     expect('随身装备  0/3'.allMatches(selection.text!), hasLength(9));
@@ -105,7 +105,7 @@ void main() {
     tester.view.physicalSize = const Size(320, 640);
     addTearDown(tester.view.reset);
     await openLongDocument(tester);
-    final selection = tester.widget<DocsSelection>(find.byType(DocsSelection)).controller!;
+    final selection = tester.widget<SelectionArea>(find.byType(SelectionArea)).controller!;
     Future<String> selectAll() async {
       await tester.tap(label('全选'));
       await tester.pumpAndSettle();
@@ -163,11 +163,11 @@ void main() {
     }
 
     expect(await dragCopy(notice.first, notice.first), message);
-    final paragraphs = find.descendant(of: find.byType(DocsSelection), matching: find.byType(Text));
+    final paragraphs = find.descendant(of: find.byType(SelectionArea), matching: find.byType(Text));
     final article = await dragCopy(paragraphs.first, label('周六见，别忘了带上相机。').first);
     await tester.tap(label('全选'));
     await tester.pumpAndSettle();
-    final selection = tester.widget<DocsSelection>(find.byType(DocsSelection)).controller!;
+    final selection = tester.widget<SelectionArea>(find.byType(SelectionArea)).controller!;
     expect(article, contains(message));
     expect(selection.text, startsWith('$article\n周末骑行  /  东湖环线  2/10'));
     await selection.copy();
