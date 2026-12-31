@@ -1,7 +1,7 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
-import 'package:core_widgets/src/cores/event/engin.dart' show EventInput;
+import 'package:core_widgets/src/cores/div/event/engin.dart' show EventInput;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

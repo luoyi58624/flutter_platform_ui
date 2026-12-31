@@ -6,7 +6,7 @@ import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
 import 'package:flutter/services.dart' show HardwareKeyboard, LogicalKeyboardKey;
 
 import '../../../flutter_widgets.dart';
-import '../../cores/event/engin.dart' show EventEngin;
+import '../../cores/div/event/engin.dart' show EventEngin;
 import 'reason.dart';
 
 export 'reason.dart' show FocusReason;

@@ -1,7 +1,7 @@
 import 'package:core_widgets/cores.dart' show Div, EventEngin, NoScrollbar, Scroll, TwoAxisScroll;
 import 'package:core_widgets/event.dart' show Event;
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/src/cores/event/engin.dart' show EventInputBinding;
+import 'package:core_widgets/src/cores/div/event/engin.dart' show EventInputBinding;
 import 'package:core_widgets/src/cores/scroll/viewport.dart' show ElViewport, ScrollViewport;
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -13,7 +13,7 @@ import 'package:flutter/gestures.dart'
 import 'package:flutter/services.dart' show HardwareKeyboard;
 
 import '../../../flutter_widgets.dart';
-import '../event/engin.dart' show EventEngin, EventInput;
+import '../div/event/engin.dart' show EventEngin, EventInput;
 import 'internal/drag_relay.dart' show RelayDrag;
 import 'internal/smooth_pointer_scroll.dart' show SmoothPointerScrollController;
 import 'nested/chain.dart' show NestedScrollParent, NestedScrollChain, NestedScrollNode;

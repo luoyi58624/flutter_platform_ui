@@ -4,8 +4,8 @@ import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 
 import '../../flutter_widgets.dart';
-import '../cores/event/index.dart';
-import '../cores/event/shape.dart';
+import '../cores/div/event/index.dart';
+import '../cores/div/event/shape.dart';
 
 part 'event.g.dart';
 
