@@ -3,7 +3,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, precisionErrorTolerance, internal;
 import 'package:flutter/gestures.dart';
-import 'package:flutter/rendering.dart' show RenderAbstractViewport;
+import 'package:flutter/physics.dart' show FrictionSimulation, ScrollSpringSimulation, Simulation, SpringDescription;
+import 'package:flutter/rendering.dart' show BoxHitTestResult, RenderAbstractViewport, RenderClipRect, RevealedOffset;
 import 'package:flutter/scheduler.dart' show Ticker, SchedulerBinding;
 import 'package:flutter/services.dart' show HardwareKeyboard, LogicalKeyboardKey;
 
@@ -14,25 +15,13 @@ import '../div/event/engin.dart' show DragEventDetails, EventEngin, EventInput, 
 import 'nested/chain.dart' show NestedScrollParent, NestedScrollChain, NestedScrollNode;
 import 'nested/delta_source.dart' show ScrollDeltaSource;
 import 'nested/scroll.dart' show nestedScrollNodeOf;
+import 'physics/physics.dart';
 
 part 'internal/host.dart';
 part 'internal/input.dart';
 part 'internal/smooth_pointer_scroll.dart';
-
-/// 边界策略。locked 只关闭用户输入，代码定位仍然可用。
-enum ScrollMode {
-  /// 位移限制在首尾之间；内容不足一屏时默认不接收滑动。
-  clamp,
-
-  /// 拖过边界后随松手回弹，适合触屏。
-  bounce,
-
-  /// 禁止用户滑动，仍可通过控制器定位。
-  locked,
-
-  /// 与 clamp 相同，但短内容也可以开始拖动。
-  always,
-}
+part 'physics/motion.dart';
+part 'internal/overscroll.dart';
 
 /// 当前活动，任意时刻只有一个写入者。
 enum ScrollMotion {
@@ -208,7 +197,7 @@ class ScrollScope extends InheritedWidget {
 
 /// 视口负责提交范围，拖动、惯性、滚轮和显式命令共用同一像素出口。
 final class ScrollHostPosition extends ChangeNotifier {
-  ScrollHostPosition._(this.context, this.vsync, ScrollDriver driver, this.axisDirection)
+  ScrollHostPosition._(this.context, this.vsync, ScrollDriver driver, this.axisDirection, this._physics)
     : _driver = driver,
       _pixels = driver.initialPixels {
     driver._attach(this);
@@ -237,8 +226,11 @@ final class ScrollHostPosition extends ChangeNotifier {
   /// 主轴方向是否朝上或朝左。
   bool get reversed => axisDirectionIsReversed(axisDirection);
 
-  /// 当前的边界和输入策略。通常通过 Scroll.physics 指定。
-  ScrollMode mode = .clamp;
+  /// 当前轴实际采用的物理实现。先取组件的 physics，再取 Components.scrollPhysics。
+  ScrollPhysics get physics => _physics;
+  ScrollPhysics _physics;
+  bool _primary = false;
+  _Stretch? _stretch;
   Set<LogicalKeyboardKey> _modifiers = {.shiftLeft, .shiftRight};
 
   /// 读屏使用的业务项总数，不包含纯装饰节点。未知时为 null。
@@ -298,10 +290,15 @@ final class ScrollHostPosition extends ChangeNotifier {
   /// 是否能接收用户输入。除内容尺寸外，还考虑锁定、刷新和嵌套协作。
   bool get acceptsInput =>
       alive &&
-      mode != .locked &&
+      physics.allowUserScrolling &&
       hasDimensions &&
-      (maxScrollExtent > minScrollExtent || mode == .always || _edgeParticipants.isNotEmpty || _nested != null);
+      (maxScrollExtent > minScrollExtent ||
+          _primary ||
+          physics.alwaysScrollable ||
+          _edgeParticipants.isNotEmpty ||
+          _nested != null);
   ScrollMotion _motion = .idle;
+  bool _dragBlocksHits = false;
 
   /// 当前控制本轴的动作。
   ScrollMotion get motion => _motion;
@@ -343,7 +340,9 @@ final class ScrollHostPosition extends ChangeNotifier {
     _measured = true;
     final before = pixels;
     if (follow) _pixels = maxScrollExtent;
-    if (first || mode != .bounce || !isScrollingNotifier.value) _pixels = _bound(_pixels);
+    if (first || _motion == .driven || !physics.allowOverscroll || !isScrollingNotifier.value) {
+      _pixels = _bound(_pixels);
+    }
     if (_adjust case final fn?) _pixels = _bound(fn(this, pixels));
     if (!_reportPending) {
       _reportPending = true;
@@ -383,6 +382,9 @@ final class ScrollHostPosition extends ChangeNotifier {
     _completion?.complete();
     _completion = null;
     velocity = 0;
+    if (isDirectDrag) _stretch?.release();
+    // 程序定位结束也可能进入分页吸附，不能沿用上次手势的命中策略。
+    if (motion == .driven) _dragBlocksHits = false;
     final endWheel = _motion == .wheel && motion != .wheel;
     _motion = motion;
     if (endWheel) _WheelScrollChain.finish(this);
@@ -407,9 +409,15 @@ final class ScrollHostPosition extends ChangeNotifier {
     if (id == _generation) stop();
   }
 
-  /// 用 duration 和 curve 定位，时长为零时立即移动；被打断也会完成 Future。
+  /// 先将目标限制在可滚动范围内，再按 duration 和 curve 定位。时长为零时立即移动，被打断也会完成 Future。
   Future<void> animateTo(double value, {required Duration duration, required Curve curve}) {
     if (!alive || !value.isFinite) return .value();
+    // 显露首尾项时，理想对齐点可能在内容之外。不能先滚过边界再靠手势物理回弹。
+    if (hasDimensions) value = _bound(value);
+    if (value == pixels) {
+      if (_motion != .idle) stop();
+      return .value();
+    }
     if (duration <= Duration.zero) {
       jumpTo(value);
       return .value();
@@ -420,22 +428,35 @@ final class ScrollHostPosition extends ChangeNotifier {
     final from = pixels;
     _ticker = vsync.createTicker((elapsed) {
       final t = (elapsed.inMicroseconds / duration.inMicroseconds).clamp(0.0, 1.0);
-      setPixels(from + (value - from) * curve.transform(t), bounce: mode == .bounce);
+      // 接管已越界的手势时允许平滑回程；正常定位不因曲线过冲或视口变宽而产生新越界。
+      setPixels(from + (value - from) * curve.transform(t), bounce: outOfRange && physics.allowOverscroll);
       if (id == _generation && t == 1) _settle(0);
     })..start();
     return done.future;
   }
 
-  /// 沿本轴显露后代 target。alignment 为 0 时对齐起点，1 对齐末端；默认立即定位。
+  /// 沿本轴显露后代 target。alignment 为 0 时对齐起点，1 对齐末端，传 null 只移动使目标可见的最短距离。
   Future<void> ensureVisible(
     RenderObject target, {
-    double alignment = 0,
+    double? alignment = 0,
     Duration duration = .zero,
     Curve curve = Curves.ease,
   }) {
     for (var parent = target.parent; parent != null; parent = parent.parent) {
       if (parent is ScrollViewport && parent.position == this) {
-        return animateTo(parent.getOffsetToReveal(target, alignment).offset, duration: duration, curve: curve);
+        final reveal = alignment == null
+            ? RevealedOffset.clampOffset(
+                leadingEdgeOffset: parent.getOffsetToReveal(target, 0),
+                trailingEdgeOffset: parent.getOffsetToReveal(target, 1),
+                currentOffset: pixels,
+              )
+            : parent.getOffsetToReveal(target, alignment);
+        if (reveal == null) {
+          // 快速换目标时取消上一条定位，但不打断用户正在进行的拖动。
+          if (_motion == .driven) stop();
+          return .value();
+        }
+        return animateTo(reveal.offset, duration: duration, curve: curve);
       }
     }
     return .value();
@@ -459,7 +480,8 @@ final class ScrollHostPosition extends ChangeNotifier {
   }
 
   /// 新序列持有唯一代号；回调里发出的同步跳转可使该代号立即失效。
-  int _startDrag() {
+  int _startDrag(PointerDeviceKind kind) {
+    _dragBlocksHits = kind != .trackpad;
     final id = begin(.drag);
     if (id != _generation) return id;
     _chain = _buildChain();
@@ -470,14 +492,11 @@ final class ScrollHostPosition extends ChangeNotifier {
   void _dragBy(double delta) {
     final rest = _split(delta * _sign, .touchDrag);
     if (rest == 0 || !isDirectDrag) return;
-    final bounce = mode == .bounce;
-    final damp = bounce && outOfRange
-        ? .5 / (1 + (pixels - _bound(pixels)).abs() / math.max(1, viewportDimension))
-        : 1.0;
-    setPixels(pixels - rest * damp, bounce: bounce);
+    final excess = setPixels(pixels - physics.applyDrag(this, rest), bounce: physics.allowOverscroll);
+    if (isDirectDrag) _stretch?.drag(excess, viewportDimension);
   }
 
-  void _release(double speed, {required bool cancel}) {
+  void _release(double speed, {required bool cancel, required double previous}) {
     if (!isDirectDrag) return;
     final id = _generation;
     var v = speed * _sign;
@@ -488,57 +507,10 @@ final class ScrollHostPosition extends ChangeNotifier {
         ?..cancel()
         ..end();
     } else {
+      if (snap == null) v = -physics.releaseVelocity(this, -v, previous);
       v = _chain?.preFling(v) ?? v;
     }
     if (id == _generation) _settle(-v);
-  }
-
-  /// 自有衰减运动。按时间积分，不依赖刷新率；越界与分页由同一临界阻尼曲线收敛。
-  void _settle(double speed) {
-    if (!alive) return;
-    final target = snap?.call(pixels, speed);
-    if (target == null && !outOfRange && speed.abs() < 20) {
-      stop();
-      return;
-    }
-    final id = begin(.fling, keepChain: true);
-    if (id != _generation) return;
-    velocity = speed.clamp(-8000.0, 8000.0);
-    double? goal = target == null ? (outOfRange ? _bound(pixels) : null) : _bound(target);
-    var last = 0;
-    _ticker = vsync.createTicker((elapsed) {
-      if (id != _generation) return;
-      final dt = (elapsed.inMicroseconds - last) / Duration.microsecondsPerSecond;
-      last = elapsed.inMicroseconds;
-      if (dt <= 0) return;
-      if (goal != null) {
-        final end = _bound(goal!);
-        final x = pixels - end;
-        const k = 18.0;
-        final blend = velocity + k * x;
-        final decay = math.exp(-k * dt);
-        velocity = (velocity - k * blend * dt) * decay;
-        final value = end + (x + blend * dt) * decay;
-        final finished = (value - end).abs() < .05 && velocity.abs() < 2;
-        setPixels(finished ? end : value, bounce: mode == .bounce);
-        if (id == _generation && finished) stop();
-        return;
-      }
-      const friction = 4.6;
-      final next = velocity * math.exp(-friction * dt);
-      final delta = (velocity - next) / friction;
-      velocity = next;
-      final applied = _split(-delta, .fling);
-      if (id != _generation) return;
-      final excess = setPixels(pixels - applied, bounce: mode == .bounce);
-      if (id != _generation) return;
-      if (outOfRange) {
-        goal = _bound(pixels);
-        velocity *= .35;
-      } else if (excess != 0 || velocity.abs() < 12) {
-        stop();
-      }
-    })..start();
   }
 
   /// 视口内部登记的边界协作方，例如下拉刷新器。
@@ -645,6 +617,7 @@ final class ScrollHostPosition extends ChangeNotifier {
     _WheelScrollChain.release(this);
     _driver._detach(this);
     begin(.idle);
+    _stretch?.dispose();
     _smooth?.dispose();
     dimensions.dispose();
     isScrollingNotifier.dispose();

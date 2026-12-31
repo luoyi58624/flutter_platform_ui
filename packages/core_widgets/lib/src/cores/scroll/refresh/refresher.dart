@@ -1,14 +1,6 @@
-import '../position.dart' show ScrollScope;
+part of '../scroll.dart';
 
-import 'dart:math' show max, pi;
-
-import 'package:flutter/foundation.dart' show ValueListenable;
-
-import '../../../../flutter_widgets.dart';
-import '../../div/index.dart' show Div;
-import '../../progress/index.dart' show Progress;
-
-/// 在当前列表的视口内选择刷新器，可通过 ScrollScope.of(context) 读取本层滚动位置。
+/// 为每个列表创建独立刷新器。由 [Scroll] 调用时，可通过 [ScrollScope.maybeOf] 读取本层滚动位置。
 typedef RefresherBuilder = Refresher Function(BuildContext context);
 
 /// 下拉刷新状态；未激活时使用 null。
@@ -60,21 +52,45 @@ class RefreshSnapshot {
   int get hashCode => Object.hash(status, pulledExtent, triggerExtent);
 }
 
-/// 一份不可变的下拉刷新配置：声明距离策略并构建指示器。
+/// 下拉刷新器的抽象基类。子类定义触发距离并实现 [buildIndicator]。
 ///
-/// 默认悬浮显示箭头，达到阈值后翻转，松手刷新时显示旋转圆弧。
-/// 配置可以复用，每个启用刷新的 Scroll 持有自己的状态与指示器子树。
-class Refresher {
-  /// 创建刷新配置。需要为指示器让出空间时，设置 [movesContent] 为 true。
-  const Refresher({this.movesContent = false});
+/// 默认由 [Components.refresherBuilder] 根据平台创建具体实现。
+/// 一个实例同时只能绑定一个启用了 [Scroll.onRefresh] 的列表。
+/// 请求和动画由视口管理，更换实例不会重启请求，卸载后自动解绑，无需手动释放。
+abstract class Refresher {
+  /// 供子类初始化。需要为指示器让出空间时，设置 [movesContent] 为 true。
+  Refresher({this.movesContent = false});
+
+  _RefreshMotion? _motion;
+
+  /// 触发 [Scroll.onRefresh]，等待本次刷新结束，不等待完成提示和收起动画。
+  ///
+  /// 刷新中重复调用返回同一 Future，回调异常原样传递给调用方。
+  /// 未绑定或当前无法触发时立即完成。
+  Future<void> show() => _motion?.show() ?? .value();
+
+  /// 提前收起指示器，不取消已发出的请求。未绑定时无操作。
+  void close() => _motion?.close();
+
+  /// 操作只能指向一个视口，避免实例被第二个列表静默接管。
+  void _attach(_RefreshMotion motion) {
+    if (_motion != null && !identical(_motion, motion)) {
+      throw StateError('一个 Refresher 不能同时绑定多个列表，请为每个列表创建独立实例');
+    }
+    _motion = motion;
+  }
+
+  void _detach(_RefreshMotion motion) {
+    if (identical(_motion, motion)) _motion = null;
+  }
 
   /// 下拉时内容是否让出刷新间隙。
   ///
   /// true 时指示器画在间隙里、位于内容之下，回位由弹簧驱动；false 时指示器悬浮在内容之上，内容不动。
   final bool movesContent;
 
-  /// 松手触发刷新的拉出阈值，默认 72 逻辑像素，不大于 0 时不响应下拉。
-  double get triggerExtent => 72;
+  /// 松手触发刷新的拉出阈值，单位为逻辑像素。不大于 0 时不响应下拉或主动刷新。
+  double get triggerExtent;
 
   /// 刷新进行期间保留的拉出距离。
   double get refreshingExtent => triggerExtent;
@@ -90,81 +106,7 @@ class Refresher {
   /// 刷新完成后在停靠位停留多久再收起，用来展示完成态的文案或图标。
   Duration get finishDelay => .zero;
 
-  static const _diameter = 32.0;
-
-  /// 构建指示器。箭头方向跟随当前状态，回拉到阈值以内时恢复原方向。
-  ///
-  /// 返回的节点铺满视口且不参与命中，需要自行对齐到滚动起点一侧。
-  Widget buildIndicator(BuildContext context, ValueListenable<RefreshSnapshot> snapshot) {
-    // 统一按顶部下拉绘制，横向滚动时连同停靠位置一起转到起点一侧。
-    final turns = switch (ScrollScope.maybeOf(context)?.axisDirection) {
-      .right => -1,
-      .left => 1,
-      .up => 2,
-      _ => 0,
-    };
-    final inset = max(0.0, (refreshingExtent - _diameter) / 2);
-    return RotatedBox(
-      quarterTurns: turns,
-      child: ValueListenableBuilder<RefreshSnapshot>(
-        valueListenable: snapshot,
-        builder: (_, value, _) {
-          final status = value.status;
-          if (status == null) return const SizedBox.shrink();
-          final spinning = status == .refresh || status == .done;
-          return Div(
-            style: .new(
-              alignment: .topCenter,
-              padding: .only(top: inset * value.progress),
-            ),
-            child: Div(
-              style: .new(
-                width: _diameter,
-                height: _diameter,
-                alignment: .center,
-                borderRadius: .circular(_diameter / 2),
-                bgColor: const .new(0xe6222933),
-                opacity: value.progress,
-              ),
-              child: spinning
-                  ? const Progress.circle(color: .new(0xffffffff), strokeWidth: 2, style: .new(width: 18, height: 18))
-                  : Div(
-                      style: .new(
-                        transform: .rotate(status == .armed ? pi : 0),
-                        transition: const [.field(.transform, .new(milliseconds: 150), Curves.easeOut)],
-                      ),
-                      child: const CustomPaint(size: .square(_diameter), painter: _RefreshArrowPainter()),
-                    ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
-/// 只绘制静态箭头，翻转交给外层 Div，加载动画由 Progress.circle 提供。
-final class _RefreshArrowPainter extends CustomPainter {
-  const _RefreshArrowPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = size.center(.zero);
-    final paint = Paint()
-      ..color = const Color(0xffffffff)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    final arrow = Path()
-      ..moveTo(center.dx, center.dy - 7)
-      ..lineTo(center.dx, center.dy + 7)
-      ..moveTo(center.dx - 6, center.dy + 1)
-      ..lineTo(center.dx, center.dy + 7)
-      ..lineTo(center.dx + 6, center.dy + 1);
-    canvas.drawPath(arrow, paint);
-  }
-
-  @override
-  bool shouldRepaint(_RefreshArrowPainter oldDelegate) => false;
+  /// 根据 [snapshot] 构建刷新指示器。返回的节点铺满视口且不参与命中，
+  /// 由子类自行对齐到滚动起点一侧。
+  Widget buildIndicator(BuildContext context, ValueListenable<RefreshSnapshot> snapshot);
 }

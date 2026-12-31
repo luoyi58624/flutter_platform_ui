@@ -137,6 +137,80 @@ void main() {
     expect(changed, [1, 2]);
   });
 
+  testWidgets('整栏放得下时，首次布局、按下与往返切换均不启动横向滚动', (tester) async {
+    await tester.pumpWidget(
+      host(
+        ScrollConfiguration(
+          behavior: const ScrollBehavior().copyWith(platform: .windows),
+          child: const Tabs<int>(
+            maxTabWidth: 264,
+            tabs: [
+              .new(value: 1, label: '草稿'),
+              .new(value: 2, label: '预览'),
+            ],
+          ),
+        ),
+        width: 640,
+      ),
+    );
+    final strip = ScrollScope.maybeOf(tester.element(row('草稿')), axis: .horizontal)!;
+    final origin = tester.getTopLeft(row('草稿'));
+    expect(strip.maxScrollExtent, 0);
+    expect(strip.motion, ScrollMotion.idle);
+    for (final name in ['预览', '草稿']) {
+      final press = await tester.startGesture(tester.getCenter(row(name)), kind: .mouse);
+      await tester.pump();
+      await tester.pump(const .new(milliseconds: 80));
+      expect(tester.getTopLeft(row('草稿')), origin);
+      await press.up();
+      await tester.pump();
+      // 不能只看动画结束：回弹平台即使曾越界，最终也会停在 0。
+      expect(strip.motion, ScrollMotion.idle);
+      await tester.pumpAndSettle();
+      expect(tester.widget<Div>(row(name)).selected, isTrue);
+      expect(strip.pixels, 0);
+    }
+  });
+
+  for (final direction in TextDirection.values) {
+    testWidgets('窄栏不挪动已可见的页签，部分遮挡只补足缺口：${direction.name}', (tester) async {
+      final model = ValueNotifier<int?>(0);
+      addTearDown(model.dispose);
+      await tester.pumpWidget(
+        host(
+          Tabs<int>(
+            modelValue: model,
+            tabs: [for (var i = 0; i < 6; i++) .new(value: i, label: 'T$i')],
+          ),
+          width: 215,
+          direction: direction,
+        ),
+      );
+      await tester.pumpAndSettle();
+      final strip = ScrollScope.maybeOf(tester.element(row('T0')), axis: .horizontal)!;
+      await tester.tap(row('T1'));
+      await tester.pumpAndSettle();
+      expect(strip.pixels, 0);
+      model.value = 2;
+      await tester.pumpAndSettle();
+      expect(strip.pixels, 25);
+      model.value = 5;
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(const .new(milliseconds: 32));
+      final interrupted = strip.pixels;
+      expect(interrupted, greaterThan(25));
+      // 目标改回仍完整可见的 T2，前一条动画不能继续把它带出视口。
+      model.value = 2;
+      await tester.pump();
+      await tester.pumpAndSettle();
+      expect(strip.pixels, interrupted);
+      model.value = 0;
+      await tester.pumpAndSettle();
+      expect(strip.pixels, 0);
+    });
+  }
+
   testWidgets('窄屏键盘揭示末项，RTL/宽度切换保留焦点且移焦不改变选择', (tester) async {
     Widget scene(double width) => host(
       Tabs<int>(

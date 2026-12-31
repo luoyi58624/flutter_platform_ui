@@ -19,14 +19,24 @@ class Components {
     onDark: Style(vars: TokenExt.darkColors),
   );
 
-  /// 默认跟随目标平台。覆写可固定图标集，返回 null 则不提供预设图标。
-  PlatformIcons? get icons => PlatformIcons.current;
+  /// 默认跟随目标平台。覆写可为子树指定图标集。
+  PlatformIcons get icons => .current;
 
   /// 当前子树的选区样式。各项均以这份样式为准，不回退到外层。
   SelectionStyle get selectionStyle => const SelectionStyle();
 
-  /// 列表未指定滚动条时，按当前滚动行为的平台选择默认滚动条。
-  ScrollbarBuilder? get scrollbarBuilder => (context) {
+  /// 当前子树的默认滚动物理。局部指定 physics 优先，平台取自当前滚动区的 ScrollBehavior。
+  ScrollPhysics scrollPhysics(TargetPlatform platform) => switch (platform) {
+    .android || .fuchsia => const AndroidScrollPhysics(),
+    .macOS => const IosScrollPhysics(fast: true),
+    _ => const IosScrollPhysics(),
+  };
+
+  /// 硬边界的画面效果。默认直接使用 Flutter 的拉伸组件，返回 null 不安装效果。
+  OverscrollBuilder? get overscrollBuilder => StretchEffect.new;
+
+  /// 列表未指定滚动条时，按当前滚动行为的平台选择默认滚动条。返回 [NoScrollbar] 可关闭。
+  ScrollbarBuilder get scrollbarBuilder => (context) {
     // 此时本层滚动视口尚未构建，向上查找会拿到外层列表的行为。
     final host = context.widget;
     final behavior = (host is Scroll ? host.scrollBehavior : null) ?? ScrollConfiguration.of(context);
@@ -37,12 +47,12 @@ class Components {
     };
   };
 
-  /// 列表未指定刷新器时，按当前滚动行为的平台选择默认指示器。
-  RefresherBuilder? get refresherBuilder => (context) {
+  /// 按平台为每个列表创建独立刷新器。主动刷新时，将返回的实例传给 [Scroll.refresher]。
+  RefresherBuilder get refresherBuilder => (context) {
     final behavior = ScrollConfiguration.of(context);
     return switch (behavior.getPlatform(context)) {
-      .android || .fuchsia => const AndroidRefresher(),
-      _ => const IosRefresher(),
+      .android || .fuchsia => AndroidRefresher(),
+      _ => IosRefresher(),
     };
   };
 }

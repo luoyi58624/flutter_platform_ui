@@ -43,8 +43,10 @@ class EditableTextConfig {
     this.selectionRadius = 0,
     required this.composingUnderline,
     required this.obscuringCharacter,
+    this.revealObscuredText = false,
     this.trailing,
     required this.spanBuilder,
+    this.growLineForSpans = false,
     this.inlineRules = const {},
   });
 
@@ -90,11 +92,17 @@ class EditableTextConfig {
   /// 掩码字符，null 表示显示明文。
   final String? obscuringCharacter;
 
+  /// 短暂显示正文时保持其他操作使用 [obscuringCharacter]，不把明文交给自定义行装配器。
+  final bool revealObscuredText;
+
   /// 段落末尾的不可编辑文字；输入法、选区和剪贴板仍使用正文坐标。
   final ({String text, bool showWhenEmpty})? trailing;
 
   /// 上层的行装配器。
   final EditableSpanBuilder? spanBuilder;
+
+  /// 仅需要不同字号的多行编辑器选择启用，普通输入和语法高亮不扫描行内样式。
+  final bool growLineForSpans;
 
   /// 当前输入启用的行内组件规则。
   final EditableInlineRules inlineRules;
@@ -107,9 +115,11 @@ class EditableTextConfig {
       scaler == other.scaler &&
       softWrap == other.softWrap &&
       lineHeight == other.lineHeight &&
+      growLineForSpans == other.growLineForSpans &&
       caretWidth == other.caretWidth &&
       composingUnderline == other.composingUnderline &&
       obscuringCharacter == other.obscuringCharacter &&
+      revealObscuredText == other.revealObscuredText &&
       trailing == other.trailing;
 
   @override
@@ -225,9 +235,9 @@ class EditableScope extends ChangeNotifier {
 
   /// 以正文字体与指定行距合成 strut：字号先解析（缺省 14），排版器只缩放字号不缩放倍数，
   /// 所以倍数取 `pitch / scale(fs)` 后缩放结果恰好是 [pitch]。
-  StrutStyle strutFor(double pitch, {bool force = true}) {
+  StrutStyle strutFor(double pitch, {bool force = true, double? overrideFontSize}) {
     final style = _config.style;
-    final fontSize = style.fontSize ?? 14;
+    final fontSize = overrideFontSize ?? style.fontSize ?? 14;
     return StrutStyle(
       fontFamily: style.fontFamily,
       fontFamilyFallback: style.fontFamilyFallback,
@@ -238,6 +248,23 @@ class EditableScope extends ChangeNotifier {
       fontStyle: style.fontStyle,
       forceStrutHeight: force,
     );
+  }
+
+  /// 只扩大当前逻辑行。使用与正文相同的非线性字号缩放和行高倍数，不能单独放大字形
+  /// 却保留原行的基线。普通正文可直接复用共享的 strut。
+  StrutStyle _spanStrut(InlineSpan span, StrutStyle fallback) {
+    final normal = _config.style.fontSize ?? 14;
+    var largest = normal;
+    span.visitChildren((child) {
+      final size = child.style?.fontSize;
+      if (size != null && size.isFinite && size > largest) largest = size;
+      return true;
+    });
+    if (largest == normal) return fallback;
+    final scaler = _config.scaler;
+    final base = scaler.scale(normal);
+    if (base <= 0) return fallback;
+    return strutFor(baseLineHeight * scaler.scale(largest) / base, overrideFontSize: largest);
   }
 
   void _ensureBase() {
@@ -646,19 +673,20 @@ class EditableLineLayout {
     _inlineProjection = content?.projection;
     _inlineBoxes = const [];
     _spanRevision = scope.spanRevision;
+    final standard = strut ?? scope.strut;
     painter
       ..setText(span)
       ..textDirection = config.direction
       ..textAlign = config.align
       ..textScaler = config.scaler
-      ..strutStyle = strut ?? scope.strut
+      ..strutStyle = config.growLineForSpans ? scope._spanStrut(span, standard) : standard
       ..setPlaceholderDimensions(content == null ? null : inlineDimensions)
       ..layout(minWidth: math.min(minWidth, maxWidth), maxWidth: maxWidth);
     _band = strut == null ? scope.caretBand : null;
     _boxCache = null;
     // 强制行高下各视觉行等高：总高与排版配置都没变时视觉行数也没变，不必重新读取行度量。
     final rows = (painter.height, scope.layoutRevision);
-    if (rows != _rows) {
+    if (rows != _rows || config.growLineForSpans) {
       _rows = rows;
       rowHeight = painter.height / math.max(1, painter.computeLineMetrics().length);
     }
@@ -678,8 +706,8 @@ class EditableLineLayout {
 
   InlineSpan _buildSpan(EditableTextConfig config, int line) {
     final mask = config.obscuringCharacter;
-    final display = mask == null ? text : mask * text.length;
     final builder = config.spanBuilder;
+    final display = mask == null || (config.revealObscuredText && builder == null) ? text : mask * text.length;
     if (builder != null) {
       return builder(line: line, text: display, style: config.style, start: start, composing: _composing);
     }

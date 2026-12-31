@@ -41,11 +41,13 @@ class Scrollbar {
     this.trackTap = .page,
     this.thumbColor,
     this.hoverColor,
+    this.trackHoverThumbColor,
     this.dragColor,
     this.trackColor,
     this.thickness = 6,
     this.activeThickness,
     this.radius = 4,
+    this.thumbShape,
     this.minThumbLength = 18,
     this.mainAxisMargin = 0,
     this.crossAxisMargin = 0,
@@ -73,6 +75,10 @@ class Scrollbar {
   /// 悬停颜色，未指定时沿用显式指定的 [thumbColor]。
   final Color? hoverColor;
 
+  /// 鼠标在轨道空白处但未进入滑块时的滑块颜色。未指定时沿用原有轨道激活策略。
+  /// 不改变拖动、翻页或点击定位的命中范围。
+  final Color? trackHoverThumbColor;
+
   /// 拖动颜色，优先于悬停颜色。
   final Color? dragColor;
 
@@ -87,6 +93,10 @@ class Scrollbar {
 
   /// 滑块圆角半径。
   final double radius;
+
+  /// 指定时替代 [radius] 绘制滑块，沿用同一轨道、拖动和矩形命中范围。
+  /// 只绘制滑块本身；例如紧凑的桌面轨道可向内留出物理像素，而不丢失边缘拖动。
+  final OutlinedBorder? thumbShape;
 
   /// 滑块最短长度，短视口下自动收缩，保留拖动行程。
   final double minThumbLength;

@@ -9,7 +9,7 @@ import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import '../../../flutter_widgets.dart';
 import '../selection/core/boundary.dart' show SelectionGeometryObserver, SelectionItemVisibility;
 import 'virtual/internal/layout.dart' show VirtualConstraints, VirtualSegment;
-import 'position.dart' show ScrollHostPosition, ScrollViewport;
+import 'position.dart' show ScrollHitTest, ScrollHostPosition, ScrollViewport;
 
 export 'position.dart' show ScrollViewport;
 
@@ -177,6 +177,15 @@ mixin _ScrollViewportMixin on RenderBox implements ScrollViewport, SelectionItem
         : MatrixUtils.transformRect(descendant.getTransformTo(this), rect ?? descendant.paintBounds);
     if (target != offset.pixels) offset.animateTo(target.toDouble(), duration: duration, curve: curve);
     super.showOnScreen(rect: visible, duration: duration, curve: curve);
+  }
+
+  /// 滚动时新指针只命中视口，供宿主按停或换指。已按下的指针仍走原来的事件路径。
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    if (!offset.blocksContentHits) return super.hitTest(result, position: position);
+    if (!size.contains(position)) return false;
+    result.add(BoxHitTestEntry(this, position));
+    return true;
   }
 
   // 仅不透明宿主认领空白区域，同时让框选、拖放能从命中点沿父链找到视口。

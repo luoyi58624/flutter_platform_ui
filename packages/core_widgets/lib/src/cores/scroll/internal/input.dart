@@ -1,5 +1,10 @@
 part of '../position.dart';
 
+/// 按下时直接读当前活动，不等下一帧。只有直接拖动及其惯性、回弹、吸附屏蔽正文。
+extension ScrollHitTest on ScrollHostPosition {
+  bool get blocksContentHits => _dragBlocksHits && (_motion == .drag || _motion == .fling);
+}
+
 /// 一个视口只维护一份指针序列和拖动活动，锁轴、换指及速度由 EventEngin 处理。
 final class _ScrollInput {
   /// 单轴用主控制器；双轴主控制器固定为纵向，另传入横向控制器。
@@ -11,6 +16,8 @@ final class _ScrollInput {
   DragEventDetails? _down;
   bool _includeStart = false;
   bool _cancelled = false;
+  double _previousMain = 0, _previousCross = 0;
+  Duration _lastMotion = .zero;
   ScrollHostPosition? _drag;
   int _id = 0;
   bool dismissKeyboard = false;
@@ -119,8 +126,11 @@ final class _ScrollInput {
     }
   }
 
+  /// 内层贴边起拖时，指针仍由内层持有，但实际移动的是外层。第二指不能重启这次拖动。
+  bool get _dragging => _drag != null || _main.isDirectDrag || _horizontal?.isDirectDrag == true;
+
   void _holdDrag(DragEventDetails e, DragStartBehavior behavior, DeviceGestureSettings? settings) {
-    if (_drag != null) {
+    if (_dragging) {
       e.eagerGesture();
       return;
     }
@@ -133,13 +143,15 @@ final class _ScrollInput {
     }
     _down = e;
     _includeStart = alone || behavior == .down;
+    _previousMain = _main.motion == .fling ? _main.velocity : 0;
+    _previousCross = _horizontal?.motion == .fling ? _horizontal!.velocity : 0;
     _main.stop();
     _horizontal?.stop();
   }
 
   void _startDrag(DragEventDetails e) {
     final p = _horizontal != null && e.dragAxis == .horizontal ? _horizontal : _main;
-    if (!p.acceptsInput || !e.eagerGesture()) return;
+    if (_dragging || !p.acceptsInput || !e.eagerGesture()) return;
     final down = _down;
     _down = null;
     _axis = e.dragAxis!;
@@ -149,17 +161,25 @@ final class _ScrollInput {
     if (dismissKeyboard) FocusManager.instance.primaryFocus?.unfocus();
     _drag = target;
     _cancelled = false;
-    _id = target._startDrag();
+    _lastMotion = e.timeStamp;
+    _id = target._startDrag(e.pointerEvent.kind);
     if (_includeStart && down?.pointer == e.pointer && delta != 0 && _id == target._generation) target._dragBy(delta);
   }
 
   void _updateDrag(DragEventDetails e) {
     final target = _drag;
     if (target == null || _id != target._generation) return;
-    target._dragBy(e.remainingPrimaryDelta(_axis));
+    final delta = e.remainingPrimaryDelta(_axis);
+    if (delta != 0) _lastMotion = e.timeStamp;
+    target._dragBy(delta);
   }
 
-  void _endDrag(DragEventDetails e) => _finish(e.primaryVelocity ?? 0, false);
+  void _endDrag(DragEventDetails e) {
+    // 只续接本轴刚才被按停的惯性；停顿、换层或取消后不带入旧速度。
+    final continuing = e.timeStamp - _lastMotion <= const Duration(milliseconds: 20);
+    final previous = _drag == _main ? _previousMain : (_drag == _horizontal ? _previousCross : 0.0);
+    _finish(e.primaryVelocity ?? 0, false, continuing ? previous : 0);
+  }
 
   void _cancelDrag(PointerEvent event) {
     final interrupted = _interrupted;
@@ -167,13 +187,13 @@ final class _ScrollInput {
     _finish(_drag != null && _axis == .horizontal ? v.dx : v.dy, true);
   }
 
-  void _finish(double speed, bool cancelled) {
+  void _finish(double speed, bool cancelled, [double previous = 0]) {
     final target = _drag;
     _drag = null;
     _down = null;
     _interrupted = null;
     if (target != null && target.alive && _id == target._generation) {
-      target._release(speed, cancel: cancelled || _cancelled);
+      target._release(speed, cancel: cancelled || _cancelled, previous: previous);
     }
   }
 

@@ -11,11 +11,12 @@ import '../../../flutter_widgets.dart';
 import '../component/index.dart';
 import 'nested/chain.dart' show NestedScrollParent;
 import 'nested/delta_source.dart' show ScrollDeltaSource;
+import 'physics/physics.dart';
 import 'position.dart';
-import 'refresh/refresher.dart';
 import 'scrollbar/scrollbar.dart';
 import 'viewport.dart';
 
+part 'refresh/refresher.dart';
 part 'refresh/internal.dart';
 
 /// 通过 EventEngin 驱动的滚动容器。
@@ -42,8 +43,8 @@ class Scroll extends StatelessWidget {
     this.scrollbar,
     this.onRefresh,
     this.refresher,
-    this.refreshController,
     this.physics,
+    this.overscrollBuilder,
     this.adjust,
     this.pinToEnd = false,
     this.scrollDirection = .vertical,
@@ -81,8 +82,8 @@ class Scroll extends StatelessWidget {
     this.scrollbar,
     this.onRefresh,
     this.refresher,
-    this.refreshController,
     this.physics,
+    this.overscrollBuilder,
     this.adjust,
     this.pinToEnd = false,
     this.scrollDirection = .vertical,
@@ -117,8 +118,8 @@ class Scroll extends StatelessWidget {
     this.scrollbar,
     this.onRefresh,
     this.refresher,
-    this.refreshController,
     this.physics,
+    this.overscrollBuilder,
     this.adjust,
     this.pinToEnd = false,
     this.scrollDirection = .vertical,
@@ -165,14 +166,15 @@ class Scroll extends StatelessWidget {
   /// 下拉刷新回调。为 null 时不启用刷新，返回的 Future 完成后收起指示器。
   final Future<void> Function()? onRefresh;
 
-  /// 传入 [onRefresh] 后默认使用平台刷新器。显式指定的刷新器优先于组件预设。
+  /// 传入 [onRefresh] 后默认使用平台刷新器。要主动刷新，传入独立实例并调用它的 [Refresher.show]。
+  /// 不传 [onRefresh] 时不绑定刷新器，也不读取刷新器预设。
   final Refresher? refresher;
 
-  /// 用于程序化触发刷新或收起刷新指示器。
-  final RefreshController? refreshController;
+  /// 覆盖 Components.scrollPhysics。默认 Android、Fuchsia 触边拉伸，其他平台回弹，macOS 减速更快。
+  final ScrollPhysics? physics;
 
-  /// 滚动边界策略。默认 iOS、macOS 回弹，其余平台限制在首尾之间。
-  final ScrollMode? physics;
+  /// 覆盖 Components.overscrollBuilder 的硬边界效果，默认使用 Flutter 的 StretchEffect。
+  final OverscrollBuilder? overscrollBuilder;
 
   /// 尺寸变化时重新计算定位，例如使选项保持居中。返回目标像素值。
   final double Function(ScrollHostPosition position, double pixels)? adjust;
@@ -203,7 +205,7 @@ class Scroll extends StatelessWidget {
   final Clip clipBehavior;
 
   /// 设为 true 时允许用方向键、Page Up/Down、Home/End 滚动。
-  /// 未指定 physics 时，主滚动区即使不足一屏也接受拖动。
+  /// 主滚动区即使不足一屏也接受拖动，仍保留平台的边界行为。禁用用户滚动时除外。
   final bool? primary;
 
   /// 读取拖动设备、滚轮换轴键和目标平台；不安装平台手势识别器。
@@ -242,13 +244,15 @@ class Scroll extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final direction = getAxisDirectionFromAxisReverseAndDirectionality(context, scrollDirection, reverse);
-    final bar = scrollbar ?? ComponentProvider.of(context).scrollbarBuilder?.call(context);
+    final components = ComponentProvider.of(context);
+    final bar = scrollbar ?? components.scrollbarBuilder(context);
+    final behavior = scrollBehavior ?? ScrollConfiguration.of(context);
     return ScrollHost(
       driver: controller,
       direction: direction,
-      behavior: scrollBehavior,
+      behavior: behavior,
       keyboard: primary == true,
-      physics: physics ?? (primary == true ? .always : null),
+      physics: physics ?? components.scrollPhysics(behavior.getPlatform(context)),
       dragStart: dragStartBehavior,
       hitTest: hitTestBehavior,
       dismiss: keyboardDismissBehavior,
@@ -257,14 +261,13 @@ class Scroll extends StatelessWidget {
       restorationId: restorationId,
       semanticChildCount: semanticChildCount ?? children?.length,
       builder: (context, position, _, devices, key) {
-        final explicit = refresher;
-        final builder = onRefresh == null || explicit != null ? null : ComponentProvider.of(context).refresherBuilder;
-        final refresh = onRefresh == null || (explicit == null && builder == null)
+        // 此处已在本层 ScrollScope 内，预设能读取当前列表而不是外层列表的位置。
+        final refresh = onRefresh == null
             ? null
             : _ScrollRefresh(
+                position: position,
+                refresher: refresher ?? components.refresherBuilder(context),
                 onRefresh: onRefresh!,
-                controller: refreshController,
-                refresherBuilder: explicit == null ? builder! : (_) => explicit,
               );
         final inset = padding.resolve(Directionality.maybeOf(context));
         final Widget body;
@@ -306,35 +309,12 @@ class Scroll extends StatelessWidget {
             child: child == null || inset == .zero ? child : Padding(padding: inset, child: child),
           );
         }
-        final content = KeyedSubtree(key: key, child: viewportDecorator?.call(context, body) ?? body);
-        return bar?.build(context, content, position.driver, direction) ?? content;
+        final content = position.decorateOverscroll(
+          overscrollBuilder ?? components.overscrollBuilder,
+          KeyedSubtree(key: key, child: viewportDecorator?.call(context, body) ?? body),
+        );
+        return bar.build(context, content, position.driver, direction);
       },
     );
-  }
-}
-
-/// 程序化控制一个已挂载的刷新器。
-class RefreshController {
-  /// 创建可绑定到一个刷新器的控制器。
-  RefreshController();
-
-  _RefreshMotion? _motion;
-
-  /// 触发刷新并等待本次任务结束，不等待完成提示和收起动画。
-  ///
-  /// 刷新中重复调用返回同一 Future，回调异常原样传递给调用方。
-  /// 未挂载或当前无法触发时立即完成。[close] 不会取消已发出的请求。
-  Future<void> show() => _motion?.show() ?? Future<void>.value();
-
-  /// 提前收起指示器，已开始的请求继续由调用方管理。
-  void close() => _motion?.close();
-
-  void _attach(_RefreshMotion motion) {
-    assert(_motion == null || identical(_motion, motion), '一个 RefreshController 只能绑定一个刷新器');
-    _motion = motion;
-  }
-
-  void _detach(_RefreshMotion motion) {
-    if (identical(_motion, motion)) _motion = null;
   }
 }

@@ -13,7 +13,8 @@
 
 ## 模块
 
-- [样式声明](lib/src/styles/)：[Div](lib/src/styles/style/)、[选区和句柄](lib/src/styles/selection/)、菜单、光标和[基础组件样式](lib/src/styles/base/)统一从 `style.dart` 导入。布局、级联、动画与交互仍由对应模块负责。
+- **[样式计算入口](lib/src/cores/div/style/index.dart)**：先看 [StyleEngin.evaluate](lib/src/cores/div/style/engin/engin.dart) 怎样把 `Style` 算成 `ResolvedStyle`，再看 [Div 如何提交这一帧](lib/src/cores/div/style/README.md)。引擎从 `cores.dart` 导入。
+- [样式声明](lib/src/styles/)：[Style 与 ResolvedStyle](lib/src/styles/style/index.dart)、[选区和句柄](lib/src/styles/selection/)、菜单、光标和[基础组件样式](lib/src/styles/base/)统一从 `style.dart` 导入。
 - [Div](lib/src/cores/div/README.md)：布局、样式级联、绘制、事件、焦点和语义；包含文本、图标和图片能力。
   - [getVar 订阅基准与优化报告](../benchmarks/test/src/cores/div/get_var/INDEX.md)：重建范围、变量表规模、GC 后堆增量与 Flutter 官方注入对照。
 - [焦点](lib/src/foundation/focus/focus.dart)：`FocusUtil` 负责带来源的聚焦、失焦、恢复检查和按需滚动。`FocusVisibility` 让原生 Focus 控件使用与 Div 相同的键盘焦点指示。
@@ -38,7 +39,7 @@ const document = DocsSelection(child: Div(child: '选中这里'));
 
 `ComponentProvider` 通过 `Div` 注入根样式。`Components.style` 默认提供明暗颜色变量，`ComponentProvider.style` 按键覆盖变量；只更改局部变量时直接使用 `Div`。通过 `ComponentProvider.of(context).icons` 读取子树图标集，默认跟随平台，也可以覆写 `Components.icons`。
 
-继承 `Components` 并覆写 `selectionStyle` 返回自定义的 [SelectionStyle](lib/src/styles/selection/index.dart)。同样可以覆写 `scrollbarBuilder` 和 `refresherBuilder` 定制滚动条和刷新器。通过 `ComponentProvider` 注入子树后，最近的预设整份生效，构建器为 null 时关闭该项，不回退到外层。实例配置优先。
+继承 `Components` 并覆写 `selectionStyle` 返回自定义的 [SelectionStyle](lib/src/styles/selection/index.dart)。同样可以覆写 `scrollbarBuilder` 和 `refresherBuilder` 定制滚动条和刷新器。通过 `ComponentProvider` 注入子树后，最近的预设整份生效，实例配置优先。两个滚动构建器都必须提供实现：返回 `const NoScrollbar()` 可关闭滚动条，不传 `onRefresh` 则不创建刷新器。
 
 [test/testing.dart](test/testing.dart) 仅供工作区回归使用，不从组件入口转导。
 

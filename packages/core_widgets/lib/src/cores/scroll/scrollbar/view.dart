@@ -133,10 +133,14 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
           ? _dragColor
           : _thumbHovered
           ? _hoverColor
+          : _hovered
+          ? _config.trackHoverThumbColor ?? _normalColor
           : _normalColor;
   }
 
-  /// 悬停轨道可唤出滑块；直接定位模式只在指针进入滑块后高亮。
+  /// 悬停轨道可唤出滑块；直接定位模式或独立轨道配色仅在进入滑块后高亮。
+  bool get _hoverTogether => _config.trackTap != .jump && _config.trackHoverThumbColor == null;
+
   void _hover(bool value, {bool thumb = false}) {
     if (value == _hovered && thumb == _thumbHovered) return;
     _hovered = value;
@@ -163,7 +167,7 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
     final point = event.localPosition;
     final kind = event.pointerEvent.kind;
     final over = _painter.hitTestInteractive(point, kind, forHover: true);
-    _hover(over, thumb: over && (_config.trackTap != .jump || _painter.hitTestOnlyThumbInteractive(point, kind)));
+    _hover(over, thumb: over && (_hoverTogether || _painter.hitTestOnlyThumbInteractive(point, kind)));
   }
 
   void _onDown(PointerEventDetails event) {
@@ -202,7 +206,10 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
     if (event.pointer != _drag?.pointer) return;
     // 按住期间没有 Hover 事件，拖出轨道但仍停在视口内时也要恢复常态。
     final over = event is PointerUpEvent && event.kind == .mouse && _painter.hitTest(event.localPosition);
-    _hover(over, thumb: over && (_config.trackTap != .jump || _thumbHovered));
+    _hover(
+      over,
+      thumb: over && (_hoverTogether || _painter.hitTestOnlyThumbInteractive(event.localPosition, event.kind)),
+    );
     _drag?.finish();
   }
 
@@ -220,12 +227,21 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
     _dragColor = _config.resolveThumbColor(context, hovered: true, dragging: true);
     _opacity.duration = _config.fadeDuration;
     _fade.curve = _config.fadeCurve;
+    // 画笔要求圆角和自定义形状互斥。热切换时先清除上一种，不更换画笔或拖动会话。
+    if (_config.thumbShape case final shape?) {
+      _painter
+        ..radius = null
+        ..shape = shape;
+    } else {
+      _painter
+        ..shape = null
+        ..radius = .circular(_config.radius);
+    }
     _painter
       ..textDirection = Directionality.maybeOf(context) ?? .ltr
       ..ignorePointer = !_config.interactive
       ..thumbOnly = _config.trackTap == .none
       ..trackColor = _config.trackColor ?? const .new(0x00000000)
-      ..radius = Radius.circular(_config.radius)
       ..mainAxisMargin = _config.mainAxisMargin
       ..crossAxisMargin = _config.crossAxisMargin;
     _style();

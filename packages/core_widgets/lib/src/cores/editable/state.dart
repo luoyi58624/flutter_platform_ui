@@ -55,7 +55,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
 
   /// 正文滚动物理策略。
   @protected
-  ScrollMode? get scrollPhysics => widget.scrollPhysics;
+  ScrollPhysics? get scrollPhysics => widget.scrollPhysics;
 
   /// 宿主的输入法配置；null 时沿用组件与内核缺省值。
   @protected
@@ -175,6 +175,11 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
   @protected
   String? get obscuringCharacter => widget.obscuringCharacter;
 
+  /// 按住密码查看键时只改变单行绘制，不取消输入法、剪贴板和读屏的遮蔽标记。
+  /// 默认不揭示；子类必须在释放按键、失焦或窗口失活时立即恢复。
+  @protected
+  bool get revealObscuredText => false;
+
   /// 单行末尾的只读文字。两侧共用同一正文偏移，下游亲和性在文字前，上游在文字后。
   @protected
   String? get trailingText => widget.trailingText;
@@ -182,6 +187,11 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
   /// 按行装配文字呈现，null 时按正文样式原样显示。
   @protected
   EditableSpanBuilder? get spanBuilder => widget.spanBuilder;
+
+  /// 多行富文本可按行内最大字号扩展这一逻辑行的行距。默认关闭，代码高亮不会改变行高。
+  /// 同一逻辑行折行后仍使用相同行距，保留光标、选区和垂直导航的等行距约定。
+  @protected
+  bool get growLineForSpans => false;
 
   /// 由子类按需提供的行内组件构建规则。
   @protected
@@ -1089,6 +1099,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
       selectionRadius: radius,
       composingUnderline: composingUnderline,
       obscuringCharacter: obscuringCharacter,
+      revealObscuredText: _obscured && _buffer.singleLine && !disabled && revealObscuredText,
       trailing: switch (trailingText) {
         final suffix? when suffix.isNotEmpty && _buffer.singleLine => (
           text: suffix,
@@ -1097,6 +1108,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
         _ => null,
       },
       spanBuilder: spanBuilder,
+      growLineForSpans: !_buffer.singleLine && growLineForSpans,
       inlineRules: _obscured ? const {} : inlineRules,
     );
   }
@@ -1351,10 +1363,8 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
   Widget _buildInteractionHost(Widget editorRoot, SelectionSessionPolicy policy, Color handleColor) {
     // 多行滚动条固定覆盖整个根视图；正文、附属槽位和 padding 都在它里面。
     // 外层普通指针供默认滚动条继承，正文命中时仍由内部文本光标接管。
-    final bar = !_buffer.singleLine && scrollbars
-        ? ComponentProvider.of(context).scrollbarBuilder?.call(context)
-        : null;
-    if (bar != null) {
+    if (!_buffer.singleLine && scrollbars) {
+      final bar = ComponentProvider.of(context).scrollbarBuilder(context);
       final vertical = bar.build(context, editorRoot, _vertical, .down);
       Widget bars = identical(vertical, editorRoot)
           ? editorRoot
