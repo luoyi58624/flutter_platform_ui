@@ -7,6 +7,6 @@ enum ScrollDeltaSource {
   /// 滚轮 / 触控板：按偏移增大的方向计，在平滑动画开始前分配位移。
   pointerScroll,
 
-  /// 手势结束的惯性 ballistic，每帧到达 position 前先过链。
+  /// 手势结束的惯性 ballistic，每帧写入 State 前先过链。
   fling,
 }

@@ -1,23 +1,24 @@
-part of '../position.dart';
+part of '../scroll.dart';
 
 /// 边界效果包在正文外、滚动条内，拖动滑块和程序定位不会触发。
-extension ScrollOverscroll on ScrollHostPosition {
-  Widget decorateOverscroll(
+extension _BoundaryEffect on ScrollState {
+  Widget _decorateOverscroll(
+    _ScrollData p,
     Widget Function({required Axis axis, required double stretchStrength, required Widget child})? builder,
     Widget child,
   ) {
-    if (builder == null || physics.allowOverscroll || !physics.allowUserScrolling) {
-      _stretch?.dispose();
-      _stretch = null;
+    if (builder == null || _physics.allowOverscroll || !_physics.allowUserScrolling) {
+      p.stretch?.dispose();
+      p.stretch = null;
       return child;
     }
-    final effect = _stretch ??= _Stretch(this);
+    final effect = p.stretch ??= _Stretch(this, p.axis);
     return AnimatedBuilder(
       animation: effect,
       child: child,
       builder: (context, body) => _StretchClip(
         effect: effect,
-        child: builder(axis: axis, stretchStrength: -_sign * effect.value, child: body!),
+        child: builder(axis: p.axis, stretchStrength: -_sign(p) * effect.value, child: body!),
       ),
     );
   }
@@ -42,32 +43,27 @@ class _RenderStretchClip extends RenderClipRect {
 
   /// 松手和下一帧之间就可能再次落指。直接读拉伸量和弹簧，不依赖滚动位置的活动状态。
   @override
-  bool hitTest(BoxHitTestResult result, {required Offset position}) {
-    if (_effect.blocksContentHits) return size.contains(position);
-    return super.hitTest(result, position: position);
-  }
+  bool hitTest(BoxHitTestResult result, {required Offset position}) =>
+      _effect.blocksContentHits ? size.contains(position) : super.hitTest(result, position: position);
 }
 
 /// 按视口长度归一化。只接收正文和刷新器都未消费的余量，位置本身不越界。
-final class _Stretch extends AnimationController {
-  _Stretch(this._position) : super.unbounded(vsync: _position.vsync);
+final class _Stretch(final ScrollState state, final Axis axis) extends AnimationController {
+  this : super.unbounded(vsync: state);
 
-  final ScrollHostPosition _position;
   static final _spring = SpringDescription.withDampingRatio(mass: 1, stiffness: 24.657 * 24.657 * .8 * .8, ratio: .98);
   double _pull = 0, _held = 0;
 
   /// 触边后位置可能已停止；把拉伸量和弹簧速度换算为视口上的位移与速度。
   bool get blocksContentHits {
     if (!isAnimating) return value != 0;
-    final extent = _position.viewportDimension;
-    return _position.isDirectDrag || !_position._allowsInteraction(velocity * extent, overscroll: value * extent);
+    final extent = state.dimensionsOf(axis)?.viewport ?? 0;
+    return state._data(axis).motion == .drag ||
+        !state._allowsInteraction(velocity * extent, overscroll: value * extent);
   }
 
   void drag(double excess, double viewport) {
-    if (excess == 0 || viewport <= 0) {
-      release();
-      return;
-    }
+    if (excess == 0 || viewport <= 0) return release();
     if (_pull == 0) _held = value;
     _pull = (_pull + excess / viewport).clamp(-1.0, 1.0);
     final depth = _pull.abs();

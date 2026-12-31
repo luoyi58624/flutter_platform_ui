@@ -1,6 +1,6 @@
 part of 'table.dart';
 
-// Scroll 负责视口，表格只负责固定区和行列布局。
+// Scroll 负责输入和滚动位置，表格在自己的正文视口内按行列布局、投影。
 //
 // 纵向：视口按纵向偏移只挂载可见的行。每一行都是一个视口宽的子项（行 Div 承载
 // 行样式、悬停与事件，里面是一条行线 _TableLine）。
@@ -276,7 +276,6 @@ class _TableGrid {
 
   _RenderTableFrame? frame;
   _RenderTableRows? body;
-  double limit = 0;
 
   /// 只在数据重排时沿焦点祖先查找，不为单元格分别创建焦点监听器。
   _RowKey? get focusedRow {
@@ -345,6 +344,29 @@ class _TableGrid {
     if (column < leftCount) return _prefixes[column];
     if (column >= middleEnd) return rightBandX + _prefixes[column] - _prefixes[middleEnd];
     return _prefixes[column] - pan;
+  }
+
+  /// 正文与上下固定带共用横向窗口；只有中列随偏移移动，行详情、空态和固定列留在原位。
+  RevealedOffset revealColumn(RenderObject target, Rect bounds, double alignment) {
+    final width = rightBandX - leftWidth;
+    final delta = width > 0 && _movesHorizontally(target)
+        ? bounds.left - leftWidth - (width - bounds.width) * alignment
+        : 0.0;
+    return .new(offset: pan + delta, rect: bounds.shift(.new(-delta, 0)));
+  }
+
+  bool _movesHorizontally(RenderObject target) {
+    var child = target;
+    while (child != frame) {
+      final parent = child.parent;
+      if (parent == null) break;
+      if (parent is _RenderTableLine && identical(parent._grid, this)) {
+        final (start, end) = parent._span((child.parentData! as _SlotData).slot);
+        return parent._inMiddle(start, end);
+      }
+      child = parent;
+    }
+    return false;
   }
 
   /// 更新列配置；内容没变时不触发布局。
@@ -967,15 +989,29 @@ class _RenderTableLine extends _RenderLazyBox {
 /// 高度不同的行有两个来源：调用方给定的行高，以及布局后实测出的行高（自动行高、展开详情）。
 class _RowExtents {
   double _base = 1;
+  bool _autoRowHeight = false;
   Map<int, double> _given = const {};
   final _measured = <int, double>{};
   ExtentIndex? _cache;
 
   /// 实测变化只更新一条树状数组路径，不再排序、重算所有变高行的前缀和。
-  void configure({required int count, required double base, required Map<int, double> given}) {
-    if (_cache?.length == count && _base == base && mapEquals(_given, given)) return;
+  void configure({
+    required int count,
+    required double base,
+    required bool autoRowHeight,
+    required Map<int, double> given,
+  }) {
+    final changed = _autoRowHeight != autoRowHeight || _base != base;
+    if (!changed && _cache?.length == count && mapEquals(_given, given)) return;
+    // 切换行高规则时，离窗行也不能沿用旧实测；单行调高只使对应的实测失效。
+    if (changed) {
+      _measured.clear();
+    } else {
+      _measured.removeWhere((i, _) => i >= count || _given[i] != given[i]);
+    }
     _given = given;
     _base = base;
+    _autoRowHeight = autoRowHeight;
     final index = _cache = ExtentIndex(count, estimate: base);
     for (final source in [given, _measured]) {
       source.forEach((i, extent) {
@@ -1057,16 +1093,23 @@ class _TableFrame extends MultiChildRenderObjectWidget {
 class _FrameData extends ContainerBoxParentData<RenderBox> {}
 
 class _RenderTableFrame extends RenderBox
-    with ContainerRenderObjectMixin<RenderBox, _FrameData>, RenderBoxContainerDefaultsMixin<RenderBox, _FrameData> {
+    with ContainerRenderObjectMixin<RenderBox, _FrameData>, RenderBoxContainerDefaultsMixin<RenderBox, _FrameData>
+    implements RenderAbstractViewport {
   _RenderTableFrame(this.grid, this.scroll);
 
   final _TableGrid grid;
-  final ScrollState scroll;
+  ScrollState scroll;
   bool _fill = false;
   int _topCount = 0;
   double _lastX = 0;
 
   void update(_TableFrame widget) {
+    if (!identical(scroll, widget.scroll)) {
+      if (attached) scroll.offset2DListenable.removeListener(_pan);
+      scroll = widget.scroll;
+      if (attached) scroll.offset2DListenable.addListener(_pan);
+      _pan();
+    }
     _fill = widget.fill;
     _topCount = widget.topCount;
     markNeedsLayout();
@@ -1097,9 +1140,32 @@ class _RenderTableFrame extends RenderBox
     if (_lastX == x) return;
     _lastX = x;
     grid.panned();
-    grid.body
-      ?..markNeedsPaint()
-      ..markNeedsSemanticsUpdate();
+  }
+
+  /// 表头、固定行和合计位于正文视口之外，显露这些区域时不能改变正文的纵向位置。
+  @override
+  RevealedOffset getOffsetToReveal(RenderObject target, double alignment, {Rect? rect, Axis? axis}) {
+    final bounds = MatrixUtils.transformRect(target.getTransformTo(this), rect ?? target.paintBounds);
+    if (axis == .horizontal) return grid.revealColumn(target, bounds, alignment);
+    return .new(offset: scroll.offset, rect: bounds);
+  }
+
+  /// 固定带内的焦点请求只移动横轴，再把显露后的矩形交给外层。
+  @override
+  void showOnScreen({RenderObject? descendant, Rect? rect, Duration duration = .zero, Curve curve = Curves.ease}) {
+    if (descendant != null && scroll.hasDimensions) {
+      final reveal = RevealedOffset.clampOffset(
+        leadingEdgeOffset: getOffsetToReveal(descendant, 0, rect: rect, axis: .horizontal),
+        trailingEdgeOffset: getOffsetToReveal(descendant, 1, rect: rect, axis: .horizontal),
+        currentOffset: grid.pan,
+      );
+      if (reveal != null) {
+        unawaited(scroll.scrollTo(x: reveal.offset, duration: duration, curve: curve));
+        super.showOnScreen(rect: reveal.rect, duration: duration, curve: curve);
+        return;
+      }
+    }
+    super.showOnScreen(descendant: descendant, rect: rect, duration: duration, curve: curve);
   }
 
   @override
@@ -1135,11 +1201,6 @@ class _RenderTableFrame extends RenderBox
     footer?.layout(line, parentUsesSize: true);
     final bottom = footer?.size.height ?? 0;
     final limit = math.max(0.0, constraints.maxHeight - top - bottom);
-    if (grid.limit != limit) {
-      grid.limit = limit;
-      // 正文自身接受无界约束。固定行高度改变也要让它重算挂载窗口。
-      invokeLayoutCallback<BoxConstraints>((_) => grid.body?.markNeedsLayout());
-    }
     body.layout(
       BoxConstraints(
         minWidth: width,
@@ -1162,12 +1223,14 @@ class _RenderTableFrame extends RenderBox
       defaultHitTestChildren(result, position: position);
 }
 
-/// 作为 Scroll 的普通子项报告全表宽度与正文总高度，只挂载窗口内的行。
+/// 正文视口自身只占固定带之间的空间，另向 Scroll 提交全表宽度与正文总高度。
 class _TableRows extends _LazyHost {
   const _TableRows({
     required this.grid,
+    required this.scroll,
     required this.count,
     required this.rowExtent,
+    required this.autoRowHeight,
     required this.given,
     required this.revision,
     required this.focusIndex,
@@ -1176,8 +1239,10 @@ class _TableRows extends _LazyHost {
   });
 
   final _TableGrid grid;
+  final ScrollState scroll;
   final int count, revision, focusIndex;
   final double rowExtent;
+  final bool autoRowHeight;
   final Map<int, double> given;
   final Widget? placeholder;
   final IndexedWidgetBuilder builder;
@@ -1186,16 +1251,16 @@ class _TableRows extends _LazyHost {
   Widget buildSlot(BuildContext context, int index) => placeholder ?? builder(context, index);
 
   @override
-  _RenderTableRows createRenderObject(BuildContext context) => _RenderTableRows(grid, Scroll.of(context))..update(this);
+  _RenderTableRows createRenderObject(BuildContext context) => .new(grid, scroll)..update(this);
 
   @override
   void updateRenderObject(BuildContext context, _RenderTableRows renderObject) => renderObject.update(this);
 }
 
-class _RenderTableRows extends _RenderLazyBox {
+class _RenderTableRows extends _RenderLazyBox implements RenderAbstractViewport {
   _RenderTableRows(this.grid, this.scroll);
   final _TableGrid grid;
-  final ScrollState scroll;
+  ScrollState scroll;
   final _extents = _RowExtents();
   int revision = -1;
   int _focusIndex = -1, _count = 0, _anchor = 0;
@@ -1203,6 +1268,11 @@ class _RenderTableRows extends _RenderLazyBox {
   (int, int) _range = (0, 0);
 
   void update(_TableRows widget) {
+    if (!identical(scroll, widget.scroll)) {
+      if (attached) scroll.offsetListenable.removeListener(_scrolled);
+      scroll = widget.scroll;
+      if (attached) scroll.offsetListenable.addListener(_scrolled);
+    }
     _count = widget.count;
     _placeholder = widget.placeholder != null;
     if (revision != widget.revision) {
@@ -1211,7 +1281,7 @@ class _RenderTableRows extends _RenderLazyBox {
       _extents.forget();
       _anchor = 0;
     }
-    _extents.configure(count: _count, base: widget.rowExtent, given: widget.given);
+    _extents.configure(count: _count, base: widget.rowExtent, autoRowHeight: widget.autoRowHeight, given: widget.given);
     markNeedsLayout();
   }
 
@@ -1229,74 +1299,110 @@ class _RenderTableRows extends _RenderLazyBox {
     super.detach();
   }
 
-  /// 在父视口提交新边界之前，先用本次测量值选择窗口，避免删行或扩高后短暂空白。
-  (int, int) get _window {
-    if (!grid.limit.isFinite) return (0, _count);
-    final start = scroll.offset.clamp(0.0, math.max(0.0, _extents.total - grid.limit)).toDouble();
-    return _extents.range(start, start + grid.limit);
+  @override
+  bool get isRepaintBoundary => true;
+
+  /// 提交新边界前也按本次窗口选行，避免删行或扩高后先挂载旧窗口。
+  (int, int) _window(double height) {
+    if (height >= _extents.total) return (0, _count);
+    final start = scroll.offset.clamp(0.0, _extents.total - height);
+    return _extents.range(start, start + height);
   }
 
   void _scrolled() {
-    if (hasSize && _window != _range) markNeedsLayout();
+    if (!hasSize || _window(size.height) != _range) {
+      markNeedsLayout();
+      return;
+    }
+    // 仍是同一批行时，只更新行图层和语义的实际位置。
+    markNeedsPaint();
+    markNeedsSemanticsUpdate();
   }
 
   bool reveal(int index, {required bool nearest}) {
     if (index < 0 || index >= _count || !hasSize) return false;
-    if (!grid.limit.isFinite) return true;
-    final target = _targetOffset(index, nearest).clamp(scroll.minScrollExtent, scroll.maxScrollExtent);
+    if (!nearest) _anchor = index;
+    final target = _targetOffset(
+      index,
+      scroll.offset,
+      nearest: nearest,
+    ).clamp(scroll.minScrollExtent, scroll.maxScrollExtent);
     if (target != scroll.offset) scroll.jumpTo(target);
     return true;
   }
 
-  double _targetOffset(int index, bool nearest) {
+  double _targetOffset(int index, double origin, {required bool nearest}) {
     final top = _extents.offsetOf(index);
-    if (!nearest || top < scroll.offset) return top;
+    if (!nearest || top < origin) return top;
     final height = _extents.extentOf(index);
-    return height > grid.limit ? top : math.max(scroll.offset, top + height - grid.limit);
+    return height > size.height ? top : math.max(origin, top + height - size.height);
+  }
+
+  /// 以冻结带之间的可见窗口而非整张表的宽度计算横向显露距离。
+  @override
+  RevealedOffset getOffsetToReveal(RenderObject target, double alignment, {Rect? rect, Axis? axis}) {
+    final bounds = MatrixUtils.transformRect(target.getTransformTo(this), rect ?? target.paintBounds);
+    if (axis == .horizontal) return grid.revealColumn(target, bounds, alignment);
+    final delta = bounds.top - (size.height - bounds.height) * alignment;
+    return .new(offset: scroll.offset + delta, rect: bounds.shift(.new(0, -delta)));
   }
 
   @override
   void performLayout() {
-    final width = math.max(grid.totalWidth, grid.viewportWidth);
-    final line = BoxConstraints.tightFor(width: grid.viewportWidth);
-    if (_count == 0) {
-      syncSlots({if (_placeholder) 0});
-      final empty = _slots[0];
-      empty?.layout(line, parentUsesSize: true);
-      _range = (0, 0);
-      size = constraints.constrain(.new(width, empty?.size.height ?? 0));
-      return;
-    }
+    final width = constraints.constrainWidth(grid.viewportWidth);
+    final line = BoxConstraints.tightFor(width: width);
     final focused = _focusIndex;
     _focusIndex = -1;
-    final preserve = focused >= 0 && focused < _count && grid.limit.isFinite && grid.limit > 0;
-    var range = _window;
-    // 测量变高行后，锚点之前的增量与锚点一起平移，再按实测范围补齐窗口。
-    for (var pass = 0; pass < 8; pass++) {
-      syncSlots({for (var i = range.$1; i < range.$2; i++) i, if (preserve) focused});
-      var correction = 0.0;
+    final preserve = focused >= 0 && focused < _count && constraints.hasBoundedHeight && constraints.maxHeight > 0;
+    var range = _window(constraints.constrainHeight(_extents.total));
+    // 回跳到不相交的窗口时，目标行自身和后继行的增高都不是前缀变化。
+    final anchor = _anchor >= range.$1 && _anchor < range.$2 ? _anchor : range.$1;
+    const maxRetries = 8;
+    var retries = 0, first = range.$1, end = range.$2;
+    while (true) {
+      syncSlots({if (_placeholder) 0, for (var i = range.$1; i < range.$2; i++) i, if (preserve) focused});
+      final before = scroll.offset;
+      var origin = before;
       for (final entry in _slots.entries) {
         entry.value.layout(line, parentUsesSize: true);
+        if (_placeholder) continue;
         final delta = _extents.measure(entry.key, entry.value.size.height);
-        if (entry.key < _anchor) correction += delta;
+        if (entry.key < anchor) origin += delta;
       }
-      if (grid.limit.isFinite && correction != 0) scroll.correctBy(correction);
-      if (preserve) {
-        final target = _targetOffset(focused, true).clamp(0.0, math.max(0.0, _extents.total - grid.limit));
-        scroll.correctBy(target - scroll.offset);
+      final height = _placeholder ? _slots[0]!.size.height : _extents.total;
+      size = .new(width, constraints.constrainHeight(height));
+      // 锚点之前的实测增量先移入候选位置，再求焦点行的最短显露，合并提交一次。
+      if (preserve) origin = _targetOffset(focused, origin, nearest: true);
+      final stable = scroll.applyDimensions(
+        viewportSize: size,
+        contentSize: .new(math.max(grid.totalWidth, width), height),
+        correction: .new(0, origin - before),
+      );
+      final next = _window(size.height);
+      _range = range;
+      if (stable && next == range) {
+        _anchor = range.$1;
+        return;
       }
-      final next = _window;
-      if (next == range) break;
+      // 自动行内容缩短后，可能每次才露出一个待测行。只限制反复测量同一段的次数。
+      if (next.$1 < first || next.$2 > end) {
+        first = math.min(first, next.$1);
+        end = math.max(end, next.$2);
+        retries = 0;
+      } else if (++retries == maxRetries) {
+        throw FlutterError(
+          '表格正文连续 $maxRetries 次重排未测到新行且仍未收敛：窗口 $size，内容 ${grid.totalWidth}×$height，'
+          '偏移 ${scroll.offset2D}，已挂载行窗 $range，目标行窗 $next，位置稳定：$stable。',
+        );
+      }
       range = next;
     }
-    _range = range;
-    _anchor = range.$1;
-    size = constraints.constrain(.new(width, _extents.total));
   }
 
-  /// 视口统一平移正文。横向抵消行壳的位移，再由行线只移动非固定列。
+  /// 正文只平移行的纵坐标；横移由行线分别投影中间列和固定列。
   @override
-  Offset slotOffset(int slot, RenderBox child) => .new(grid.pan, _placeholder ? 0 : _extents.offsetOf(slot));
+  Offset slotOffset(int slot, RenderBox child) =>
+      .new(0, (_placeholder ? 0.0 : _extents.offsetOf(slot)) - scroll.offset);
 
   @override
   void paint(PaintingContext context, Offset offset) {

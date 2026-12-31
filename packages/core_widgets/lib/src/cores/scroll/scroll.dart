@@ -1,32 +1,41 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show ValueListenable, precisionErrorTolerance, internal;
+import 'package:flutter/foundation.dart' show ValueListenable, precisionErrorTolerance, internal, defaultTargetPlatform;
 import 'package:flutter/gestures.dart';
-import 'package:flutter/physics.dart' show SpringDescription, SpringSimulation;
+import 'package:flutter/physics.dart'
+    show SpringDescription, SpringSimulation, ScrollSpringSimulation, Simulation, FrictionSimulation;
 import 'package:flutter/rendering.dart';
-import 'package:flutter/scheduler.dart' show SchedulerBinding;
-import 'package:flutter/services.dart' show HapticFeedback;
+import 'package:flutter/scheduler.dart' show SchedulerBinding, Ticker;
+import 'package:flutter/services.dart' show HapticFeedback, HardwareKeyboard;
 
 import '../../../flutter_widgets.dart';
 import '../component/index.dart';
 import '../div/index.dart' show Div;
-import '../div/event/index.dart' show PointerEventDetails;
-import 'nested/chain.dart' show NestedScrollParent;
+import '../../events/event.dart' show Event;
+import '../div/event/engin.dart' show DragEventDetails, EventEngin, EventInput, PointerEventDetails, KeyEventDetails;
+import 'nested/chain.dart' show NestedScrollParent, NestedScrollChain, NestedScrollNode;
+import 'nested/scroll.dart' show nestedScrollNodeOf;
 import 'nested/delta_source.dart' show ScrollDeltaSource;
 import 'physics/physics.dart';
-import 'position.dart';
 import 'scrollbar/scrollbar.dart';
 import 'viewport.dart';
-import 'virtual/internal/render.dart' show RenderVirtualItems;
+import 'viewports/virtual/internal/render.dart' show RenderVirtualItems;
 
-part 'internal/host.dart';
+part 'internal/layout.dart';
+part 'internal/movement.dart';
+part 'internal/input.dart';
+part 'internal/smooth_pointer_scroll.dart';
+part 'internal/overscroll.dart';
+part 'physics/motion.dart';
+part 'internal/notifications.dart';
 part 'state.dart';
 part 'refresh/refresher.dart';
 part 'refresh/internal.dart';
 
 /// 通过 EventEngin 驱动的滚动容器。
 ///
+/// 默认构造支持混排，[Scroll.single] 使用普通单盒，[Scroll.viewport] 使用自定义布局。
 /// [children] 中的普通项全部布局，短内容服从父约束自然收缩。
 /// 虚拟段必须有有限的主轴视口，列表、网格和瀑布流可以直接与普通项混排。
 /// 用 `GlobalKey<ScrollState>` 从外部交互，或通过 [Scroll.of] 在正文中读取。
@@ -41,7 +50,7 @@ class Scroll extends StatefulWidget {
   /// 非订阅读取最近一层滚动状态，没有祖先时返回 null。
   static ScrollState? maybeOf(BuildContext context, {Axis? axis}) {
     var state = context.findAncestorStateOfType<ScrollState>();
-    while (state != null && axis != null && state._positionOf(axis) == null) {
+    while (state != null && axis != null && state._enabled(axis) == null) {
       state = state.context.findAncestorStateOfType<ScrollState>();
     }
     return state;
@@ -56,16 +65,16 @@ class Scroll extends StatefulWidget {
   }) async {
     final target = context.findRenderObject();
     if (target == null) return;
-    // 逐层读取真正包住目标的视口。装饰器、交叉轴和外层宿主不能套用内层偏移。
-    var found = false;
-    for (var parent = target.parent; parent != null && target.attached; parent = parent.parent) {
-      if (parent is! ScrollViewport) continue;
-      found = true;
-      final p = parent.position;
-      final pixels = parent.getOffsetToReveal(target, alignment).offset;
-      await p.animateTo(pixels, duration: duration, curve: curve);
+    // 每层自己判断目标属于正文还是固定装饰。未提交行程的内层不能写入候选位置。
+    var state = maybeOf(context);
+    if (state == null && target.attached) target.showOnScreen(duration: duration, curve: curve);
+    while (state != null && context.mounted && target.attached) {
+      if (state.hasDimensions) {
+        await state.ensureVisible(context, alignment: alignment, duration: duration, curve: curve);
+      }
+      if (!state.mounted) return;
+      state = maybeOf(state.context);
     }
-    if (!found && target.attached) target.showOnScreen(duration: duration, curve: curve);
   }
 
   /// 非订阅读取最近一层滚动状态。需要响应位移时单独监听 offsetListenable。
@@ -93,7 +102,6 @@ class Scroll extends StatefulWidget {
     this.refresher,
     this.physics,
     this.overscrollBuilder,
-    this.adjust,
     this.pinToEnd = false,
     this.scrollAxis = .vertical,
     this.overflowX = false,
@@ -111,11 +119,92 @@ class Scroll extends StatefulWidget {
     this.restorationId,
     this.semanticChildCount,
     this.hitTestBehavior = .opaque,
-  }) : assert(initialPixels > double.negativeInfinity && initialPixels < double.infinity),
+  }) : child = null,
+       viewportBuilder = null,
+       assert(initialPixels > double.negativeInfinity && initialPixels < double.infinity),
        assert(onRefresh == null || !reverse, '反向列表不支持下拉刷新'),
        assert(semanticChildCount == null || semanticChildCount >= 0);
 
-  /// 按主轴排列的普通项和虚拟段。空列表合法。
+  /// 单盒布局。只测量一个普通子项，不建立混排段目录。按需列表请使用默认构造。
+  const Scroll.single({
+    super.key,
+    required Widget this.child,
+    this.builder,
+    this.initialPixels = 0,
+    this.keepOffset = true,
+    this.scrollbar,
+    this.onRefresh,
+    this.refresher,
+    this.physics,
+    this.overscrollBuilder,
+    this.pinToEnd = false,
+    this.scrollAxis = .vertical,
+    this.overflowX = false,
+    this.overflowY = false,
+    this.reverse = false,
+    this.padding = .zero,
+    this.clipBehavior = .hardEdge,
+    this.primary,
+    this.scrollBehavior,
+    this.dragStartBehavior = .start,
+    this.keyboardDismissBehavior,
+    this.restorationId,
+    this.semanticChildCount,
+    this.hitTestBehavior = .opaque,
+  }) : viewportBuilder = null,
+       children = const [],
+       spacing = 0,
+       paintOrder = .lastIsTop,
+       scrollCacheExtent = null,
+       assert(initialPixels > double.negativeInfinity && initialPixels < double.infinity),
+       assert(onRefresh == null || !reverse, '反向列表不支持下拉刷新'),
+       assert(semanticChildCount == null || semanticChildCount >= 0);
+
+  /// 使用自己的渲染布局。视口通过 [ScrollState.applyDimensions] 提交范围，
+  /// 自行根据实时偏移排列和绘制正文；滚动宿主不再替它平移内容。
+  const Scroll.viewport({
+    super.key,
+    required Widget Function(BuildContext context, ScrollState state) this.viewportBuilder,
+    this.builder,
+    this.initialPixels = 0,
+    this.keepOffset = true,
+    this.scrollbar,
+    this.onRefresh,
+    this.refresher,
+    this.physics,
+    this.overscrollBuilder,
+    this.pinToEnd = false,
+    this.scrollAxis = .vertical,
+    this.overflowX = false,
+    this.overflowY = false,
+    this.reverse = false,
+    this.clipBehavior = .hardEdge,
+    this.primary,
+    this.scrollBehavior,
+    this.dragStartBehavior = .start,
+    this.keyboardDismissBehavior,
+    this.restorationId,
+    this.semanticChildCount,
+    this.hitTestBehavior = .opaque,
+  }) : child = null,
+       padding = .zero,
+       children = const [],
+       spacing = 0,
+       paintOrder = .lastIsTop,
+       scrollCacheExtent = null,
+       assert(initialPixels > double.negativeInfinity && initialPixels < double.infinity),
+       assert(onRefresh == null || !reverse, '反向列表不支持下拉刷新'),
+       assert(semanticChildCount == null || semanticChildCount >= 0);
+
+  /// 仅 [Scroll.single] 的普通正文。
+  final Widget? child;
+
+  /// 仅 [Scroll.viewport] 的正文构建器。在本层状态下构建，不按滚动帧重新执行。
+  final Widget Function(BuildContext context, ScrollState state)? viewportBuilder;
+
+  bool get _mixed => child == null && viewportBuilder == null;
+
+  /// 默认构造按主轴排列的普通项和虚拟段。其他构造为空列表。
   final List<Widget> children;
 
   /// 当前列表的滚动条。默认按平台选择，可通过 [ComponentProvider] 替换或用 [NoScrollbar] 关闭。
@@ -124,7 +213,7 @@ class Scroll extends StatefulWidget {
   /// 下拉刷新回调。为 null 时不启用刷新，返回的 Future 完成后收起指示器。
   final Future<void> Function()? onRefresh;
 
-  /// 传入 [onRefresh] 后默认使用平台刷新器。可通过 [ScrollState.refresh] 主动刷新。
+  /// 可共享的刷新外观配置，默认使用平台预设。操作本视口请用 [ScrollState.showRefresh] 或 [ScrollState.closeRefresh]。
   /// 不传 [onRefresh] 时不绑定刷新器，也不读取刷新器预设。
   final Refresher? refresher;
 
@@ -134,9 +223,6 @@ class Scroll extends StatefulWidget {
   /// 覆盖 Components.overscrollBuilder 的硬边界效果，默认使用 Flutter 的 StretchEffect。
   final Widget Function({required Axis axis, required double stretchStrength, required Widget child})?
   overscrollBuilder;
-
-  /// 尺寸变化时重新计算定位，例如使选项保持居中。返回目标像素值。
-  final double Function(ScrollState state, double pixels)? adjust;
 
   /// 当前已在尾部时，追加内容后继续跟随尾部。
   final bool pinToEnd;

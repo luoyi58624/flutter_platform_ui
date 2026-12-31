@@ -1,15 +1,6 @@
 library;
 
-export 'scroll.dart'
-    show
-        Scroll,
-        ScrollState,
-        ScrollObserver,
-        ScrollDimensions,
-        Refresher,
-        RefresherBuilder,
-        RefreshSnapshot,
-        RefreshIndicatorStatus;
+export 'scroll.dart' show Scroll, ScrollState, Refresher, RefresherBuilder, RefreshSnapshot, RefreshIndicatorStatus;
 
 export 'scrollbar/scrollbar.dart' show Scrollbar, ScrollbarBuilder, NoScrollbar;
 export 'scrollbar/android.dart' show AndroidScrollbar;
@@ -28,6 +19,6 @@ export 'nested/scroll.dart' show NestedScroll;
 export 'refresh/android.dart' show AndroidRefresher;
 export 'refresh/ios.dart' show IosRefresher;
 
-export 'virtual/grid.dart' show VirtualGrid;
-export 'virtual/list.dart' show VirtualList;
-export 'virtual/masonry.dart' show VirtualMasonry;
+export 'viewports/virtual/grid.dart' show VirtualGrid;
+export 'viewports/virtual/list.dart' show VirtualList;
+export 'viewports/virtual/masonry.dart' show VirtualMasonry;

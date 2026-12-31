@@ -7,17 +7,14 @@ import '../../../../flutter_widgets.dart' show ScrollMetrics;
 import 'physics.dart';
 
 /// 硬边界滚动。触边时偏移不变，拖动和惯性产生的余量用于拉伸画面。
-class ClampScrollPhysics extends ScrollPhysics {
-  /// stopVelocity 是停止速度，单位为逻辑像素/秒，必须是有限正数。
-  const ClampScrollPhysics({
-    this.stopVelocity = 1,
-    super.interactionVelocity,
-    super.allowUserScrolling,
-    super.alwaysScrollable,
-  }) : assert(stopVelocity > 0 && stopVelocity < double.infinity);
-
-  /// 惯性衰减至这个速度即停止，默认 1。
-  final double stopVelocity;
+class const ClampScrollPhysics({
+  /// 惯性衰减至这个速度即停止，单位为逻辑像素/秒，必须是有限正数。
+  final double stopVelocity = 1,
+  super.interactionVelocity,
+  super.allowUserScrolling,
+  super.alwaysScrollable,
+}) extends ScrollPhysics {
+  this : assert(stopVelocity > 0 && stopVelocity < double.infinity);
 
   /// 从松手速度开始，先按安卓曲线滑动，再按 stopVelocity 收尾。
   @override
@@ -29,12 +26,12 @@ class ClampScrollPhysics extends ScrollPhysics {
 ///
 /// 主段按 Android 的总行程标定。到 60 px/s 时换成与主段等减速度的指数尾段，
 /// 以停止速度反求结束时间，避免 60 Hz 和 120 Hz 停在不同的位置。
-final class _ClampingFling extends Simulation {
-  _ClampingFling(this.velocity, double stopVelocity) {
+final class _ClampingFling(final double velocity, double stopVelocity) extends Simulation {
+  this {
     final speed = velocity.abs();
     _duration = _reference * math.pow(math.max(speed, _tail) / _tail, _power);
     _join = _duration - _reference;
-    _tailVelocity = velocity.sign * math.min(speed, _tail);
+    _tailVelocity = velocity.clamp(-_tail, _tail);
     _distance = (velocity * _duration - _tailVelocity * _reference) / _rate;
     _end = stopVelocity >= _tail
         ? _duration * (1 - math.pow(stopVelocity / speed, _power))
@@ -48,7 +45,6 @@ final class _ClampingFling extends Simulation {
   static final _reference = _rate * .35 * math.pow(.35 * _tail / (.015 * _physical), _power);
   static final _tau = _reference / (_rate - 1);
 
-  final double velocity;
   late final double _duration, _join, _tailVelocity, _distance, _end;
 
   @override

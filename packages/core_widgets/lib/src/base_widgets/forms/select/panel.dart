@@ -63,27 +63,30 @@ extension _SelectPanel<T extends Object> on SelectState<T> {
                   style: const Style(alignment: .center),
                   child: widget.emptyText,
                 )
-              : TouchActionScope(
-                  scrollKey: _scroll,
-                  child: Scroll(
-                    primary: false,
-                    key: _scroll,
-                    adjust: (p, offset) {
-                      if (p.isScrolling.value || !mounted || !isOpen) return offset;
-                      if (_anchor case final anchor? when _alignSelection || _active == anchor.index) {
-                        return anchor.scrollOffset;
-                      }
-                      return _active < 0 ? offset : _offsetFor(p, offset);
-                    },
-                    children: [
-                      VirtualList.builder(
-                        itemExtent: extent,
-                        itemCount: options.length,
-                        itemBuilder: (context, index) =>
-                            _buildOption(context, options, index, selected, showLeading, width),
+              : LayoutBuilder(
+                  builder: (context, constraints) {
+                    // Popup 已测量原位锚点；此处品牌留白也已扣除，拿到的才是候选窗口。
+                    final viewport = math.min(height, constraints.maxHeight);
+                    final initial = _prepareWindow(extent, viewport, height - viewport);
+                    _watchDimensions();
+                    return TouchActionScope(
+                      scrollKey: _scroll,
+                      child: Scroll(
+                        primary: false,
+                        key: _scroll,
+                        initialPixels: initial,
+                        keepOffset: false,
+                        children: [
+                          VirtualList.builder(
+                            itemExtent: extent,
+                            itemCount: options.length,
+                            itemBuilder: (context, index) =>
+                                _buildOption(context, options, index, selected, showLeading, width),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    );
+                  },
                 );
           return Div(
             // 先约束整张面板，再让品牌外壳扣除内边距；内部滚动视口获得真实的剩余高度。

@@ -6,7 +6,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
   final _popup = GlobalKey<PopupState>();
   final _ownFocus = FocusNode(debugLabel: 'Select');
   final _revision = ValueNotifier(0);
-  final _scroll = GlobalKey<ScrollState>();
+  var _scroll = GlobalKey<ScrollState>();
   _SelectAnchor? _anchor;
   bool _alignSelection = false;
 
@@ -269,7 +269,12 @@ class SelectState<T extends Object> extends State<Select<T>> {
     _space = false;
     _typing?.cancel();
     _typeahead = '';
-    if (!open) {
+    if (open) {
+      // Popup 退场中重开会复用面板。只更新本次列表身份，触发器和输入焦点保持不变。
+      _scroll = .new();
+      _alignSelection = true;
+    } else {
+      _scroll.currentState?.dimensions.removeListener(_dimensionsChanged);
       if (_query.isNotEmpty) {
         _query = '';
         _filter(reset: true);
@@ -278,7 +283,6 @@ class SelectState<T extends Object> extends State<Select<T>> {
       _selectLabel();
     }
     _refresh();
-    if (open) _reveal(opening: true);
     widget.onOpenChanged?.call(open);
   }
 
@@ -362,31 +366,75 @@ class SelectState<T extends Object> extends State<Select<T>> {
     return extent;
   }
 
-  /// 首次布局对齐业务值（包括禁用值）；用户开始键盘导航后，限高变化应跟随高亮行。
-  void _reveal({bool opening = false}) {
-    _alignSelection = opening;
+  /// 首次挂载传入初值；字号或可用高度改变时，旧行程可能容不下新目标。
+  /// 在子列表布局前登记行命令，让它用本轮行高、视口定位，首帧的绘制和命中保持一致。
+  double _prepareWindow(double extent, double viewport, double max) {
+    final position = _scroll.currentState;
+    if (position == null || !position.hasDimensions) return _offsetFor(0, extent, viewport, 0, max);
+    final pixels = position.offset;
+    if (!_open ||
+        viewport <= 0 ||
+        position.isScrolling.value ||
+        position.viewportDimension == viewport && position.maxScrollExtent == max) {
+      return pixels;
+    }
+    final target = _offsetFor(pixels, extent, viewport, 0, max);
+    if (target != pixels) {
+      final index = _alignSelection ? _anchor?.index ?? _active : _active;
+      final room = viewport - extent;
+      final alignment = room == 0 ? 0.0 : (index * extent - target) / room;
+      position.jumpToIndex(index, alignment: alignment);
+    }
+    return target;
+  }
+
+  /// 列表首次挂载或从空结果恢复时，订阅本层实际尺寸。只观察尺寸，普通滚动不追高亮。
+  void _watchDimensions() {
+    final key = _scroll;
+    if (!_open || key.currentState != null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!opening || _anchor == null) _revealActive();
+      if (!mounted || !_open || key != _scroll) return;
+      key.currentState?.dimensions.addListener(_dimensionsChanged);
     });
   }
 
-  /// 键盘弹起和字号变化都可能在定位后再次改变视口。只在高亮移出可视范围时滚动。
-  void _revealActive() {
-    if (!mounted || !_open || _scroll.currentState == null || _active < 0) return;
-    final position = _scroll.currentState!;
-    final offset = _offsetFor(position, position.offset);
-    if (offset != position.offset) _scroll.currentState!.jumpTo(offset);
+  void _dimensionsChanged() {
+    if (_scroll.currentState?.isScrolling.value == false) _revealActive();
   }
 
-  double _offsetFor(ScrollState position, double pixels) {
-    if (position.viewportDimension <= 0) return pixels;
-    final extent = _extent(context);
+  /// 键盘和查询切换到高亮行定位；旧面板的帧尾任务不能移动重开后的列表。
+  void _reveal() {
+    _alignSelection = false;
+    final key = _scroll;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (key == _scroll) _revealActive();
+    });
+  }
+
+  void _revealActive() {
+    final position = _scroll.currentState;
+    if (!mounted || !_open || position == null || !position.hasDimensions) return;
+    final offset = _offsetFor(
+      position.offset,
+      _anchor?.extent ?? _extent(context),
+      position.viewportDimension,
+      position.minScrollExtent,
+      position.maxScrollExtent,
+    );
+    if (offset != position.offset) position.jumpTo(offset);
+  }
+
+  /// 原位打开对齐业务选中值（包括禁用项）；其他情况只移动显露高亮所需的最短距离。
+  double _offsetFor(double pixels, double extent, double viewport, double min, double max) {
+    if (viewport <= 0 || _visible.isEmpty) return pixels;
+    if (_anchor case final anchor? when _alignSelection) return anchor.scrollOffset.clamp(min, max);
+    if (_active < 0) return pixels;
     final top = _active * extent;
-    final room = position.viewportDimension - extent;
+    final room = viewport - extent;
     // 视口比一项还矮时，上下边不可能同时可见。始终居中，避免后续尺寸通知
     // 把同一项反复吸到两端；空间恢复后仍只滚动刚好显露整行的距离。
     final target = room < 0 ? top - room / 2 : pixels.clamp(top - room, top);
-    return target.clamp(position.minScrollExtent, position.maxScrollExtent);
+    return target.clamp(min, max);
   }
 
   /// 供默认与定制 Input 使用的前置按键入口；组字和修饰键不抢占候选导航。
@@ -536,7 +584,11 @@ class SelectState<T extends Object> extends State<Select<T>> {
     }
     if (!listEquals(next, _lastValues)) {
       _lastValues = next;
-      if (!_open || activeOption == null || isOptionDisabled(activeOption!)) _resetActive();
+      if (!_open || activeOption == null || isOptionDisabled(activeOption!)) {
+        final previous = _active;
+        _resetActive();
+        if (_open && _active != previous) _reveal();
+      }
       _queuePanel();
     }
     final anchor = _anchor = _selectionAnchor(context, next.firstOrNull);
@@ -623,6 +675,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
   @override
   void dispose() {
     _typing?.cancel();
+    _scroll.currentState?.dimensions.removeListener(_dimensionsChanged);
     _attachedFocus.removeListener(_focusChanged);
     _ownFocus.dispose();
     _revision.dispose();

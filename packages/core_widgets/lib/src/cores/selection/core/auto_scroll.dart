@@ -6,8 +6,8 @@ import 'package:flutter/scheduler.dart';
 
 import '../../../../flutter_widgets.dart';
 import '../../div/event/engin.dart' show EventEngin, EventInput, PointerEventDetails;
-import '../../scroll/position.dart';
-import '../../scroll/scroll.dart' show ScrollState, ScrollInternals;
+import '../../scroll/scroll.dart' show ScrollState, ScrollLayout;
+import '../../scroll/viewport.dart' show ScrollViewport;
 import 'auto_scroll_config.dart' show SelectionAutoScrollConfig;
 
 export 'auto_scroll_config.dart' show SelectionAutoScrollConfig;
@@ -20,7 +20,8 @@ class SelectionScrollTarget {
     ScrollViewport viewport, {
     this.allowParentScroll = true,
     this._preserveItemWindow = false,
-  }) : identity = viewport,
+  }) : source = viewport,
+       _binding = null,
        _renderBox = (() => viewport),
        _viewportRect = ((_) => viewport.contentViewportRect);
 
@@ -31,26 +32,29 @@ class SelectionScrollTarget {
     required this._renderBox,
     required this._viewportRect,
     this.allowParentScroll = false,
-  }) : identity = state.positionOf(axis ?? state.axis)!,
+  }) : source = null,
+       _binding = (state, axis ?? state.axis),
        _preserveItemWindow = false;
 
-  final Object identity;
+  /// 文档沿真实视口读取当前绑定；编辑器固定到指定物理轴，主副轴互换时也不串线。
+  final ScrollViewport? source;
+  final (ScrollState, Axis)? _binding;
   final bool allowParentScroll, _preserveItemWindow;
   final RenderBox? Function() _renderBox;
   final Rect Function(RenderBox) _viewportRect;
 
-  Listenable get scrollOffsetListenable => switch (identity) {
-    ScrollViewport viewport => viewport.scrollOffsetListenable,
-    _ => identity as ScrollHostPosition,
-  };
-  ScrollHostPosition? get position => switch (identity) {
-    ScrollViewport viewport when viewport.attached => viewport.position,
-    ScrollHostPosition axis when axis.alive => axis,
-    _ => null,
-  };
-  Axis? get axis => position?.axis;
-  AxisDirection? get axisDirection => position?.axisDirection;
-  bool get isScrolling => position?.isScrollingNotifier.value ?? false;
+  ScrollState get _state => source?.state ?? _binding!.$1;
+  Axis get axis => source?.axis ?? _binding!.$2;
+  bool get _attached => _state.mounted && (source?.attached ?? true);
+  Listenable get scrollOffsetListenable => source?.scrollOffsetListenable ?? _state.changesOf(axis);
+  bool get isScrolling => _attached && _state.movingOn(axis);
+  FixedScrollMetrics? get _metrics => _attached ? _state.metricsOf(axis) : null;
+
+  /// 仅有输入资格但没有行程的短内容仍允许触摸移动光标。
+  bool get canDrag {
+    final metrics = _metrics;
+    return metrics != null && metrics.maxScrollExtent > metrics.minScrollExtent && _state.acceptsInput(axis);
+  }
 
   ({Offset localPosition, Rect viewport})? _geometryFor(Offset globalPosition) {
     final box = _renderBox();
@@ -68,35 +72,23 @@ class SelectionScrollTarget {
   }
 
   double _apply(double delta) {
-    final scrollPosition = position;
-    if (scrollPosition == null || !scrollPosition.hasDimensions) return 0;
-    if (_preserveItemWindow && scrollPosition.hasDimensions) {
+    final metrics = _metrics;
+    if (metrics == null) return 0;
+    if (_preserveItemWindow) {
       // 文档连续拖选每帧必须经过中间条目，避免小视口的虚拟列表尚未挂载就被跳过。
-      final extent = scrollPosition.viewportDimension;
+      final extent = metrics.viewportDimension;
       delta = delta.clamp(-extent, extent);
     }
-    if (identity case ScrollViewport viewport) return viewport.applySelectionAutoScrollDelta(delta);
-    final previous = scrollPosition.pixels;
-    final next = (previous + delta).clamp(scrollPosition.minScrollExtent, scrollPosition.maxScrollExtent);
-    if ((next - previous).abs() <= _autoScrollEpsilon) return 0;
-    scrollPosition.jumpTo(next);
-    return next - previous;
+    if (source case final viewport?) return viewport.applySelectionAutoScrollDelta(delta);
+    final next = (metrics.pixels + delta).clamp(metrics.minScrollExtent, metrics.maxScrollExtent);
+    return (next - metrics.pixels).abs() <= _autoScrollEpsilon ? 0 : _state.autoScroll(axis, delta);
   }
 
   bool _dispatchSignal(PointerSignalEvent event, PointerEventDetails? details) {
-    if (identity case ScrollViewport viewport) {
-      final handled = viewport.dispatchSelectionPointerSignal(event);
-      if (handled && event is PointerScrollInertiaCancelEvent) details?.preventDefault();
-      return handled;
-    }
-    return position?.handlePointerSignal(event, details) ?? false;
-  }
-
-  static bool _canScroll(ScrollHostPosition position, double delta) {
-    if (!position.hasDimensions) return false;
-    if (delta > _autoScrollEpsilon) return position.pixels < position.maxScrollExtent - _autoScrollEpsilon;
-    if (delta < -_autoScrollEpsilon) return position.pixels > position.minScrollExtent + _autoScrollEpsilon;
-    return false;
+    if (!_attached) return false;
+    final handled = source?.dispatchSelectionPointerSignal(event) ?? _state.routeSignal(axis, event);
+    if (handled && event is PointerScrollInertiaCancelEvent) details?.preventDefault();
+    return handled;
   }
 }
 
@@ -162,12 +154,12 @@ class SelectionAutoScrollController(final SelectionAutoScrollHost _host) {
     }
   }
 
-  /// 更新稳定监听通道，内容重建或 ScrollHostPosition 换绑无需重建滚动驱动。
+  /// 按宿主和物理轴去重，内容重建或视口换绑不重建滚动驱动。
   void syncDragScrollViewports() {
     if (_disposed || _suspended || !_host.isSelectionDragActive) return;
-    final next = Map<Object, SelectionScrollTarget>.identity();
+    final next = <(ScrollState, Axis), SelectionScrollTarget>{};
     for (final target in _host.autoScrollTargets) {
-      next.putIfAbsent(target.identity, () => target);
+      next.putIfAbsent((target._state, target.axis), () => target);
     }
     _targets = next.values.toList(growable: false);
     final listeners = HashSet<Listenable>.identity()..addAll(_targets.map((t) => t.scrollOffsetListenable));
@@ -317,23 +309,20 @@ class SelectionAutoScrollController(final SelectionAutoScrollHost _host) {
     final result = <_SelectionScrollStep>[];
     final config = _host.autoScrollConfig;
     for (final target in _targets) {
-      final position = target.position;
-      if (position == null || !position.hasDimensions) continue;
-      final direction = position.axisDirection;
-      final axis = axisDirectionToAxis(direction);
+      final axis = target.axis;
       if (resolved.contains(axis)) continue;
+      final metrics = target._metrics;
+      if (metrics == null) continue;
       final geometry = target._geometryFor(globalPosition);
       if (geometry == null) continue;
       final bounds = geometry.viewport;
-      final main = axis == Axis.vertical
-          ? geometry.localPosition.dy - bounds.top
-          : geometry.localPosition.dx - bounds.left;
-      final extent = axis == Axis.vertical ? bounds.height : bounds.width;
+      final main = axis == .vertical ? geometry.localPosition.dy - bounds.top : geometry.localPosition.dx - bounds.left;
+      final extent = axis == .vertical ? bounds.height : bounds.width;
       final depth = SelectionAutoScrollMath.edgeDepth(main, 0, extent, config.beltExtentFor(axis));
       final visualDelta = SelectionAutoScrollMath.frameDelta(depth, config, epsilon: _autoScrollEpsilon);
-      final delta = axisDirectionIsReversed(direction) ? -visualDelta : visualDelta;
+      final delta = axisDirectionIsReversed(metrics.axisDirection) ? -visualDelta : visualDelta;
       if (delta.abs() <= _autoScrollEpsilon) continue;
-      if (SelectionScrollTarget._canScroll(position, delta)) {
+      if ((delta > 0 ? metrics.extentAfter : metrics.extentBefore) > _autoScrollEpsilon) {
         resolved.add(axis);
         result.add((target: target, frameDelta: delta));
       } else if (!target.allowParentScroll) {

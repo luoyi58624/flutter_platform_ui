@@ -9,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// Material 2 风格下拉刷新专项测试（对齐官方 androidx SwipeRefreshLayout）：
 /// - moveSpinner 位移公式（视口外滑入 / 线性段 / 弹弓张力段 / 停靠位）
 /// - DRAG_RATE=0.5 阻尼下的触发阈值
-/// - 指尖下拉和惯性触顶均不派发系统滚动通知，惯性不能拉出指示器。
+/// - 指尖下拉和惯性触顶均不重复派发越界通知，惯性不能拉出指示器。
 void main() {
   const viewportWidth = 300.0;
 
@@ -31,7 +31,7 @@ void main() {
               return false;
             },
             child: Scroll(
-              refresher: AndroidRefresher(),
+              refresher: const AndroidRefresher(),
               key: controller,
               onRefresh: onRefresh,
               children: [

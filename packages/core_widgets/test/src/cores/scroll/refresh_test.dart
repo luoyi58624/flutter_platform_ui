@@ -14,10 +14,13 @@ class _RefreshComponents extends Components {
 }
 
 class _Refresher extends Refresher {
-  _Refresher({required super.movesContent});
+  const _Refresher({required super.movesContent, this.triggerExtent = 40, this.finishDelay = .zero});
 
   @override
-  double get triggerExtent => 40;
+  final double triggerExtent;
+
+  @override
+  final Duration finishDelay;
 
   @override
   Widget buildIndicator(BuildContext context, ValueListenable<RefreshSnapshot> snapshot) {
@@ -61,9 +64,9 @@ void main() {
     final states = <ScrollState?>[];
     final components = _RefreshComponents((context) {
       states.add(Scroll.maybeOf(context));
-      return IosRefresher();
+      return const IosRefresher();
     });
-    final refresher = AndroidRefresher();
+    const refresher = AndroidRefresher();
     var calls = 0;
     Widget page({bool enabled = true, Refresher? explicit}) => Directionality(
       textDirection: .ltr,
@@ -86,14 +89,17 @@ void main() {
     );
 
     await tester.pumpWidget(page(enabled: false));
+    final state = inner.currentState!;
+    await state.showRefresh();
+    state.closeRefresh();
     await tester.pumpWidget(page(explicit: refresher));
     expect(states, isEmpty);
-    final request = refresher.show();
+    final request = state.showRefresh();
     await tester.pumpAndSettle();
     await request;
     expect(calls, 1);
     await tester.pumpWidget(page(enabled: false, explicit: refresher));
-    await refresher.show();
+    await state.showRefresh();
     expect(calls, 1);
     expect(states, isEmpty);
     await tester.pumpWidget(page());
@@ -101,33 +107,35 @@ void main() {
   });
 
   testWidgets('同步重入复用任务，提前关闭不取消请求，迟到的结果不收起新指示器', (tester) async {
-    final refresher = _Refresher(movesContent: false);
+    final key = GlobalKey<ScrollState>();
     final first = Completer<void>(), second = Completer<void>();
     var calls = 0;
     late Future<void> reentered;
-    await refresher.show();
-    refresher.close();
     await tester.pumpWidget(
       Directionality(
         textDirection: .ltr,
         child: Scroll(
-          refresher: refresher,
+          key: key,
+          refresher: const _Refresher(movesContent: false),
           onRefresh: () {
-            reentered = refresher.show();
+            reentered = key.currentState!.showRefresh();
             return ++calls == 1 ? first.future : second.future;
           },
           children: const <Widget>[],
         ),
       ),
     );
-    final request = refresher.show();
+    final state = key.currentState!;
+    final request = state.showRefresh();
     expect(reentered, same(request));
     await tester.pumpAndSettle();
-    refresher.close();
+    state.closeRefresh();
+    state.closeRefresh();
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('idle')), findsOneWidget);
-    final next = refresher.show();
+    final next = state.showRefresh();
     expect(next, isNot(same(request)));
+    expect(reentered, same(next));
     expect(calls, 2);
     final error = StateError('第一次请求失败');
     final failed = expectLater(request, throwsA(same(error)));
@@ -135,39 +143,227 @@ void main() {
     await failed;
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('refresh')), findsOneWidget);
-    expect(refresher.show(), same(next));
+    expect(state.showRefresh(), same(next));
     second.complete();
     await tester.pumpAndSettle();
     await next;
     expect(find.byKey(const ValueKey('idle')), findsOneWidget);
   });
 
-  testWidgets('同一实例不能接管第二个列表，第一份绑定仍可用', (tester) async {
-    final first = AndroidRefresher(), second = IosRefresher();
+  testWidgets('两列表共享同一配置，手势、主动请求、间隙与关闭互不影响', (tester) async {
+    const config = _Refresher(movesContent: true);
+    final keys = [GlobalKey<ScrollState>(), GlobalKey<ScrollState>()];
+    final tasks = [Completer<void>(), Completer<void>()];
     final calls = <int>[];
-    Widget page(Refresher other) => Directionality(
-      textDirection: .ltr,
-      child: Column(
-        children: [
-          for (final (index, refresher) in [first, other].indexed)
-            Expanded(
-              child: Scroll(refresher: refresher, onRefresh: () async => calls.add(index), children: const <Widget>[]),
-            ),
-        ],
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: .ltr,
+        child: Column(
+          crossAxisAlignment: .stretch,
+          children: [
+            for (final (index, key) in keys.indexed)
+              Expanded(
+                child: Scroll(
+                  key: key,
+                  refresher: config,
+                  onRefresh: () {
+                    calls.add(index);
+                    return tasks[index].future;
+                  },
+                  children: [SizedBox(key: ValueKey('row-$index'), height: 600)],
+                ),
+              ),
+          ],
+        ),
       ),
     );
-    await tester.pumpWidget(page(second));
-    await tester.pumpWidget(page(first));
-    expect(tester.takeException(), isA<StateError>());
-    await tester.pumpWidget(page(second));
-    final request = first.show();
+    final first = keys.first.currentState!, second = keys.last.currentState!;
+    double top(int index) => tester.getTopLeft(find.byKey(ValueKey('row-$index'))).dy;
+    final finger = await tester.startGesture(const .new(150, 60));
+    await finger.moveBy(const .new(0, 30));
+    await finger.moveBy(const .new(0, 140));
+    await tester.pump();
+    expect(top(0), greaterThan(config.triggerExtent));
+    expect(top(1), 300);
+    expect(calls, isEmpty);
+    await finger.up();
+    final a = first.showRefresh();
+    final b = second.showRefresh();
+    expect(b, isNot(same(a)));
+    expect(first.showRefresh(), same(a));
+    expect(second.showRefresh(), same(b));
+    await tester.pumpAndSettle();
+    expect(calls, [0, 1]);
+    expect(top(0), 40);
+    expect(top(1), 340);
+    first.closeRefresh();
+    await tester.pumpAndSettle();
+    expect(top(0), 0);
+    expect(top(1), 340);
+    tasks.first.complete();
+    await a;
+    expect(second.showRefresh(), same(b));
+    tasks.last.complete();
+    await tester.pumpAndSettle();
+    await b;
+    expect(top(1), 300);
+    expect(calls, [0, 1]);
+  });
+
+  testWidgets('撤下视口或阈值无效时主动刷新安全返回，挂回后按新回调发起', (tester) async {
+    final key = GlobalKey<ScrollState>();
+    var calls = 0;
+    Widget page({double threshold = 40, bool visible = true}) => Directionality(
+      textDirection: .ltr,
+      child: Scroll(
+        key: key,
+        refresher: _Refresher(movesContent: false, triggerExtent: threshold),
+        onRefresh: () async => calls++,
+        builder: (_, viewport) => visible ? viewport : const SizedBox.shrink(),
+        children: const [SizedBox(height: 800)],
+      ),
+    );
+    await tester.pumpWidget(page(visible: false));
+    final state = key.currentState!;
+    await state.showRefresh();
+    for (final value in [0.0, -1.0, double.nan, double.infinity]) {
+      await tester.pumpWidget(page(threshold: value));
+      await state.showRefresh();
+    }
+    expect(calls, 0);
+    await tester.pumpWidget(page());
+    final request = state.showRefresh();
     await tester.pumpAndSettle();
     await request;
-    expect(calls, [0]);
+    expect(calls, 1);
+  });
+
+  testWidgets('禁用再启用和卸载时旧任务仍独立结算，不改写新窗口', (tester) async {
+    final key = GlobalKey<ScrollState>();
+    final first = Completer<void>(), second = Completer<void>();
+    final calls = <int>[];
+    Widget page(int? version) => Directionality(
+      textDirection: .ltr,
+      child: Scroll(
+        key: key,
+        refresher: const _Refresher(movesContent: true),
+        onRefresh: version == null
+            ? null
+            : () {
+                calls.add(version);
+                return version == 1 ? first.future : second.future;
+              },
+        children: const [SizedBox(height: 900)],
+      ),
+    );
+    await tester.pumpWidget(page(1));
+    final state = key.currentState!;
+    final old = state.showRefresh();
+    await tester.pump();
+    await tester.pumpWidget(page(2));
+    expect(state.showRefresh(), same(old));
+    await tester.pumpAndSettle();
+    expect(state.maxScrollExtent, 340);
+    await tester.pumpWidget(page(null));
+    await state.showRefresh();
+    expect(state.maxScrollExtent, 300);
+    expect(calls, [1]);
+    await tester.pumpWidget(page(3));
+    final current = state.showRefresh();
+    expect(calls, [1, 3]);
+    first.complete();
+    await old;
+    await tester.pumpAndSettle();
+    expect(state.showRefresh(), same(current));
+    expect(state.maxScrollExtent, 340);
+    await tester.pumpWidget(const SizedBox.shrink());
+    final error = StateError('已卸载的请求');
+    final failed = expectLater(current, throwsA(same(error)));
+    second.completeError(error);
+    await failed;
+    await state.showRefresh();
+    state.closeRefresh();
+    await tester.pump();
+    expect(calls, [1, 3]);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('GlobalKey 移接不释放在途请求，挂回后仍能通过手势刷新', (tester) async {
+    final key = GlobalKey<ScrollState>();
+    final task = Completer<void>();
+    var calls = 0;
+    Widget page(bool wrap) {
+      final scroll = Scroll(
+        key: key,
+        refresher: const _Refresher(movesContent: true),
+        onRefresh: () {
+          calls++;
+          return task.future;
+        },
+        children: const [SizedBox(height: 900)],
+      );
+      return Directionality(
+        textDirection: .ltr,
+        child: wrap ? RepaintBoundary(child: scroll) : scroll,
+      );
+    }
+
+    await tester.pumpWidget(page(false));
+    final state = key.currentState!;
+    final request = state.showRefresh();
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(page(true));
+    expect(key.currentState, same(state));
+    expect(state.showRefresh(), same(request));
+    expect(state.maxScrollExtent, 340);
+    expect(calls, 1);
+    task.complete();
+    await tester.pumpAndSettle();
+    await request;
+    expect(state.maxScrollExtent, 300);
+    await tester.pumpWidget(page(false));
+    await tester.drag(find.byType(Scroll), const .new(0, 160));
+    await tester.pumpAndSettle();
+    expect(calls, 2);
+    expect(state.maxScrollExtent, 300);
+  });
+
+  testWidgets('完成停留与收起不延长业务 Future，换回调只影响下一次请求', (tester) async {
+    final key = GlobalKey<ScrollState>();
+    final calls = <int>[];
+    Widget page(int version) => Directionality(
+      textDirection: .ltr,
+      child: Scroll(
+        key: key,
+        refresher: const _Refresher(movesContent: false, finishDelay: .new(seconds: 2)),
+        onRefresh: () async => calls.add(version),
+        children: const [SizedBox(height: 900)],
+      ),
+    );
+    await tester.pumpWidget(page(1));
+    final state = key.currentState!;
+    final request = state.showRefresh();
+    await tester.pumpWidget(page(2));
+    expect(state.showRefresh(), same(request));
+    await tester.pump(const .new(milliseconds: 300));
+    await tester.pump();
+    await request;
+    expect(calls, [1]);
+    expect(find.byKey(const ValueKey('done')), findsOneWidget);
+    state.closeRefresh();
+    await tester.pumpAndSettle();
+    final next = state.showRefresh();
+    await tester.pump();
+    await tester.pump(const .new(seconds: 1));
+    await next;
+    expect(calls, [1, 2]);
+    await tester.pump(const .new(seconds: 3));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('idle')), findsOneWidget);
   });
 
   for (final platform in TargetPlatform.values) {
-    testWidgets('仅传 onRefresh 时按平台刷新，换绑预设刷新器不重启任务', (tester) async {
+    testWidgets('仅传 onRefresh 时按平台刷新，切换预设和外观不重启任务', (tester) async {
       final task = Completer<void>();
       var calls = 0;
       const row = ValueKey('content');
@@ -193,21 +389,22 @@ void main() {
       await tester.pump(const .new(seconds: 1));
       final gap = switch (platform) {
         .android || .fuchsia => 0.0,
-        .iOS || .macOS || .linux || .windows => IosRefresher().refreshingExtent,
+        .iOS || .macOS || .linux || .windows => const IosRefresher().refreshingExtent,
       };
       expect(tester.getTopLeft(find.byKey(row)).dy, closeTo(gap, .01));
 
-      final context = tester.element(find.byType(Scroll));
-      final builder = ComponentProvider.of(context).refresherBuilder;
-      final first = builder(context);
-      final next = builder(context);
-      expect(next, isNot(same(first)));
-      await tester.pumpWidget(page(first));
-      final request = first.show();
-      await tester.pumpWidget(page(next));
-      first.close();
-      await first.show();
-      expect(next.show(), same(request));
+      final state = tester.state<ScrollState>(find.byType(Scroll));
+      final builder = ComponentProvider.of(state.context).refresherBuilder;
+      final preset = builder(state.context);
+      expect(builder(state.context), same(preset));
+      final request = state.showRefresh();
+      await tester.pumpWidget(page(const _Refresher(movesContent: false)));
+      expect(find.byKey(const ValueKey('refresh')), findsOneWidget);
+      expect(tester.getTopLeft(find.byKey(row)).dy, 0);
+      expect(state.showRefresh(), same(request));
+      await tester.pumpWidget(page(preset));
+      expect(tester.getTopLeft(find.byKey(row)).dy, closeTo(gap, .01));
+      expect(state.showRefresh(), same(request));
       expect(calls, 1);
       task.complete();
       await tester.pumpAndSettle();
@@ -236,8 +433,9 @@ void main() {
         );
         if (!sliver) expect(tester.allRenderObjects.whereType<RenderSliver>(), isEmpty);
         final row = find.byKey(ValueKey('row'));
-        final request = refresh.show();
-        expect(refresh.show(), same(request));
+        final state = scroll.currentState!;
+        final request = state.showRefresh();
+        expect(state.showRefresh(), same(request));
         await tester.pumpAndSettle();
         expect(calls, 1);
         final gap = movesContent ? 40.0 : 0.0;
@@ -264,7 +462,8 @@ void main() {
         expect(scroll.currentState!.maxScrollExtent, 300);
         expect(scroll.currentState!.offset, closeTo(120, .01));
         await tester.pumpWidget(Div(style: .new(width: 0, height: 0)));
-        await refresh.show();
+        await state.showRefresh();
+        state.closeRefresh();
         expect(calls, 1);
       });
     }
@@ -276,7 +475,7 @@ void main() {
         _page(
           sliver: sliver,
           scroll: scroll,
-          refresher: _Refresher(movesContent: true),
+          refresher: const _Refresher(movesContent: true),
           onRefresh: () async {
             calls++;
           },

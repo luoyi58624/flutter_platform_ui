@@ -1294,7 +1294,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
     );
     final vertical = bar.build(context, content, scroll, .vertical);
     Widget bars = identical(vertical, content) ? content : KeyedSubtree(key: _verticalScrollbarKey, child: vertical);
-    if (scroll.secondaryPosition != null) {
+    if (scroll.axisDirectionOf(.horizontal) != null) {
       final horizontal = bar.build(context, bars, scroll, .horizontal);
       if (!identical(horizontal, bars)) bars = KeyedSubtree(key: _horizontalScrollbarKey, child: horizontal);
     }

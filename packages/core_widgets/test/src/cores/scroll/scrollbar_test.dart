@@ -280,9 +280,10 @@ void main() {
         .any(
           (w) => (w.foregroundPainter! as ScrollbarPainter).hitTestOnlyThumbInteractive(const .new(226, 197), .mouse),
         );
-    final view = ScrollObserver(
-      onDimensions: (state, axis) {
-        if (axis == .horizontal) widths.add(state.dimensionsOf(axis)!.max);
+    final view = NotificationListener<ScrollMetricsNotification>(
+      onNotification: (n) {
+        if (n.depth == 0 && n.metrics.axis == .horizontal) widths.add(n.metrics.maxScrollExtent);
+        return false;
       },
       child: Scroll(
         key: key,
@@ -584,19 +585,34 @@ void main() {
 
   testWidgets('悬停唤出并加宽，按住时离开不隐藏，松开后淡出，滚轮仍走宿主位置', (tester) async {
     final controller = GlobalKey<ScrollState>();
+    final events = <ScrollNotification>[];
+    void checkActivity() {
+      expect(events.whereType<ScrollStartNotification>(), hasLength(1));
+      expect(events.whereType<ScrollUpdateNotification>(), isNotEmpty);
+      expect(events.whereType<ScrollEndNotification>(), hasLength(1));
+      expect(events.every((n) => n.depth == 0 && n.metrics.axis == .vertical), isTrue);
+      events.clear();
+    }
+
     await mount(
       tester,
-      Scroll(
-        key: controller,
-        scrollbar: const .new(
-          thickness: 4,
-          activeThickness: 8,
-          thumbColor: .new(0xff111111),
-          hoverColor: .new(0xff222222),
-          dragColor: .new(0xff333333),
-          fadeDelay: .new(milliseconds: 300),
+      NotificationListener<ScrollNotification>(
+        onNotification: (n) {
+          events.add(n);
+          return false;
+        },
+        child: Scroll(
+          key: controller,
+          scrollbar: const .new(
+            thickness: 4,
+            activeThickness: 8,
+            thumbColor: .new(0xff111111),
+            hoverColor: .new(0xff222222),
+            dragColor: .new(0xff333333),
+            fadeDelay: .new(milliseconds: 300),
+          ),
+          children: const [SizedBox(height: 1000)],
         ),
-        children: const [SizedBox(height: 1000)],
       ),
     );
     final bar = painter(tester);
@@ -622,10 +638,17 @@ void main() {
     expect(bar.thickness, 4);
     await mouse.moveTo(thumb);
     await tester.pumpAndSettle();
+    checkActivity();
     final before = controller.currentState!.offset;
     await tester.sendEventToBinding(PointerScrollEvent(position: thumb, scrollDelta: const .new(0, 40)));
     await tester.pumpAndSettle();
     expect(controller.currentState!.offset, greaterThan(before));
+    // 滚轮停止绘制后有 150 ms 续滚期，期间仍属于同一次活动。
+    expect(events.whereType<ScrollEndNotification>(), isEmpty);
+    expect(controller.currentState!.isScrolling.value, isTrue);
+    await tester.pump(const .new(milliseconds: 150));
+    expect(controller.currentState!.isScrolling.value, isFalse);
+    checkActivity();
   }, variant: TargetPlatformVariant.only(.windows));
 
   testWidgets('拖动中移除条带，保留视口，旧指针不能继续改动滚动位置', (tester) async {

@@ -10,7 +10,7 @@ import 'package:flutter/foundation.dart' show ValueListenable;
 class const Scaffold({
   super.key,
 
-  /// 整页样式，变量由顶栏、正文和底栏共同继承。
+  /// 整页样式。背景色默认取 [Tokens.bgColor]，变量由顶栏、正文和底栏共同继承。
   final Style? style,
 
   /// 顶栏，自行处理顶部安全区。
@@ -24,6 +24,13 @@ class const Scaffold({
 
   /// 底栏，自行处理底部安全区。
   final Widget? footer,
+
+  /// 正文默认避让左右安全区，以及没有顶栏或底栏接管的上下安全区。
+  ///
+  /// [extendBodyBehindAppBar] 和 [extendBody] 分别让正文铺到顶边和底边。
+  /// 延伸的边或关闭本选项时，未消费的安全区仍可通过 [MediaQuery.paddingOf] 读取。
+  /// 不影响各栏自身的安全区或 [resizeToAvoidBottomInset]。
+  final bool safeArea = true,
 
   /// 键盘弹出时缩小正文，底栏仍固定在页面底部。
   final bool resizeToAvoidBottomInset = true,
@@ -74,7 +81,7 @@ class ScaffoldState extends State<Scaffold> {
   /// 顶栏实际占用的尺寸，包含顶栏自身处理的安全区。
   Size? get appBarSize => _appBarSize;
 
-  /// 正文在处理顶栏、底栏和键盘避让后的尺寸。
+  /// 正文槽位扣除顶栏、底栏和键盘后的尺寸，包含 [Scaffold.safeArea] 留白。
   Size? get bodySize => _bodySize;
 
   /// 底栏实际占用的尺寸，包含底栏自身处理的安全区。
@@ -86,16 +93,84 @@ class ScaffoldState extends State<Scaffold> {
   /// 正文是否已从视觉顶部滚开，供顶栏切换样式。
   ValueListenable<bool> get scrolledUnder => _under;
 
-  void _observe(ScrollState state, Axis axis) {
-    if (axis != .vertical) return;
-    final range = state.dimensionsOf(axis);
+  BuildContext? _source;
+  ScrollState? _scroll;
+
+  /// 相同尺寸也可能发生移接；不仅要认出页面，还要排除移入顶栏、底栏或嵌套列表的旧正文。
+  bool _ownsBody(ScrollState state) {
+    if (state.context.getInheritedWidgetOfExactType<ScaffoldScope>()?.state != this) return false;
+    var body = false;
+    state.context.visitAncestorElements((element) {
+      final widget = element.widget;
+      if (widget is Scroll || widget is Scrollable) return false;
+      if (widget is! LayoutId || widget.id is! _Slot) return true;
+      body = widget.id == _Slot.body;
+      return false;
+    });
+    return body;
+  }
+
+  /// 只在发现新来源时核对所属页面和首层视口。固定装饰中的独立列表也可能是 depth 0。
+  void _observe(BuildContext? source, ScrollMetrics metrics) {
+    if (metrics.axis != .vertical || source == null || !source.mounted) return;
+    if (!identical(source, _source)) {
+      final state = Scroll.maybeOf(source);
+      if (state == null || !state.mounted || !_ownsBody(state)) return;
+      if (source.findAncestorStateOfType<ScrollableState>() !=
+          state.context.findAncestorStateOfType<ScrollableState>()) {
+        return;
+      }
+      _unbind();
+      _source = source;
+      _scroll = state;
+      state.offset2DListenable.addListener(_corrected);
+      state.dimensionsListenableOf(.vertical).addListener(_checkSource);
+    }
+    _under.value = metrics.axisDirection == .up
+        ? metrics.pixels < metrics.maxScrollExtent
+        : metrics.pixels > metrics.minScrollExtent;
+  }
+
+  /// 纯锚点校正可能跨过顶部，但不改变尺寸，也不产生用户滚动通知。
+  void _corrected() {
+    final state = _scroll;
+    if (state == null || !state.mounted) return;
+    final range = state.dimensionsOf(.vertical);
     if (range == null) return;
     final y = state.offset2D.dy;
-    _under.value = state.axisDirectionOf(axis) == .up ? y < range.max : y > range.min;
+    _under.value = state.axisDirectionOf(.vertical) == .up ? y < range.max : y > range.min;
+  }
+
+  /// 正文被换为空态、移接到别处或撤掉纵轴时，没有可冒泡的末次尺寸。
+  void _checkSource() {
+    final state = _scroll;
+    if (state == null || !mounted) return;
+    if (state.mounted && state.dimensionsListenableOf(.vertical).value != null && _ownsBody(state)) return;
+    _unbind();
+    void clear() {
+      if (mounted && _scroll == null) _under.value = false;
+    }
+
+    final binding = WidgetsBinding.instance;
+    if (binding.schedulerPhase == .persistentCallbacks) {
+      binding.addPostFrameCallback((_) => clear());
+    } else {
+      clear();
+    }
+  }
+
+  void _unbind() {
+    final state = _scroll;
+    _source = null;
+    _scroll = null;
+    if (state == null || !state.mounted) return;
+    state.offset2DListenable.removeListener(_corrected);
+    state.dimensionsListenableOf(.vertical).removeListener(_checkSource);
   }
 
   @override
   void dispose() {
+    _unbind();
     _under.dispose();
     super.dispose();
   }
@@ -113,6 +188,42 @@ class ScaffoldState extends State<Scaffold> {
     super.deactivate();
   }
 
+  /// 先扣除布局已避让的栏和键盘，再让正文消费剩余安全区。
+  Widget _buildBody(Widget child, MediaQueryData? media) {
+    // 只包正文，顶栏和底栏自身的滚动不影响顶部阴影。
+    final content = NotificationListener<ScrollMetricsNotification>(
+      onNotification: (n) {
+        if (n.depth == 0) _observe(n.context, n.metrics);
+        return false;
+      },
+      child: NotificationListener<ScrollUpdateNotification>(
+        onNotification: (n) {
+          if (n.depth == 0) _observe(n.context, n.metrics);
+          return false;
+        },
+        child: child,
+      ),
+    );
+    if (media == null) return content;
+    final safe = widget.safeArea;
+    return MediaQuery(
+      data: media
+          .removePadding(
+            removeTop: hasAppBar && !widget.extendBodyBehindAppBar,
+            removeBottom: hasFooter && !widget.extendBody,
+          )
+          .removeViewInsets(removeBottom: widget.resizeToAvoidBottomInset),
+      // 只切换各边的避让，不在开关变化时重新挂载正文。
+      child: SafeArea(
+        left: safe,
+        top: safe && !widget.extendBodyBehindAppBar,
+        right: safe,
+        bottom: safe && !widget.extendBody,
+        child: content,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final overlay = hasFooter && ModalRoute.isCurrentOf(context) != false && TickerMode.valuesOf(context).enabled
@@ -120,43 +231,31 @@ class ScaffoldState extends State<Scaffold> {
         : null;
     _attachFooter(overlay == null ? null : Scaffold._footersOf(overlay));
     final media = MediaQuery.maybeOf(context);
-    final bodyMedia = media
-        ?.removePadding(
-          removeTop: hasAppBar && !widget.extendBodyBehindAppBar,
-          removeBottom: hasFooter && !widget.extendBody,
-        )
-        .removeViewInsets(removeBottom: widget.resizeToAvoidBottomInset);
-    // 页面可以是首个 Div；没有组件预设时仍使用当前明暗模式的默认配色。
+    // 页面可以是首个 Div；只在缺少显式底色时订阅主题变量。
+    final Style style = widget.style ?? const .new();
+    final pageStyle = style.bgColor == null ? style.copyWith(bgColor: StyleContext(context).bgColor) : style;
     return ScaffoldScope._(
       state: this,
+      style: pageStyle,
       child: Div(
-        style: widget.style,
-        // 顶栏与正文是兄弟节点，通过共同的观察器传递滚动通知。
-        child: ScrollObserver(
-          onScroll: _observe,
-          onDimensions: _observe,
-          child: CustomMultiChildLayout(
-            delegate: _PageLayout(
-              this,
-              extendTop: widget.extendBodyBehindAppBar,
-              extendBottom: widget.extendBody,
-              keyboard: widget.resizeToAvoidBottomInset ? media?.viewInsets.bottom ?? 0 : 0,
-            ),
-            // 先绘制正文，让顶栏和底栏的投影落在正文上。
-            children: [
-              if (widget.body case final child?)
-                LayoutId(
-                  id: _Slot.body,
-                  child: bodyMedia == null ? child : MediaQuery(data: bodyMedia, child: child),
-                ),
-              if (widget.appBar case final bar?)
-                LayoutId(
-                  id: _Slot.appBar,
-                  child: ScaffoldScope._(state: this, inAppBar: true, child: bar),
-                ),
-              if (widget.footer case final bar?) LayoutId(id: _Slot.footer, child: bar),
-            ],
+        style: pageStyle,
+        child: CustomMultiChildLayout(
+          delegate: _PageLayout(
+            this,
+            extendTop: widget.extendBodyBehindAppBar,
+            extendBottom: widget.extendBody,
+            keyboard: widget.resizeToAvoidBottomInset ? media?.viewInsets.bottom ?? 0 : 0,
           ),
+          // 先绘制正文，让顶栏和底栏的投影落在正文上。
+          children: [
+            if (widget.body case final child?) LayoutId(id: _Slot.body, child: _buildBody(child, media)),
+            if (widget.appBar case final bar?)
+              LayoutId(
+                id: _Slot.appBar,
+                child: ScaffoldScope._(state: this, style: pageStyle, inAppBar: true, child: bar),
+              ),
+            if (widget.footer case final bar?) LayoutId(id: _Slot.footer, child: bar),
+          ],
         ),
       ),
     );
@@ -188,10 +287,13 @@ class _OverlayFooters extends ValueNotifier<double> {
 
 /// 页面和顶栏共用的作用域，位置属于当前子树而非整页状态。
 class ScaffoldScope extends InheritedWidget {
-  const ScaffoldScope._({required this.state, this.inAppBar = false, required super.child});
+  const ScaffoldScope._({required this.state, required this.style, this.inAppBar = false, required super.child});
 
   /// 当前区域所属的页面状态。
   final ScaffoldState state;
+
+  /// 页面实际使用的样式，包含主题补齐的底色，供半透明顶栏计算前景色。
+  final Style style;
 
   /// 当前节点是否位于最近一层脚手架的 appBar 槽位中。
   final bool inAppBar;

@@ -3,10 +3,12 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind, PointerScrollEvent;
+import 'package:flutter/rendering.dart' show Layer, OffsetLayer;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/layout.dart';
+import '../../../cores/div/support/semantics.dart' show expectSemanticsRect, globalSemanticsRect, physicalSemanticsRect;
 
 // 不安装 Localizations，验证基础表格能直接作为视图使用。
 
@@ -184,8 +186,11 @@ void main() {
     final ranges = <Axis, double>{};
     await tester.pumpWidget(
       _host(
-        ScrollObserver(
-          onDimensions: (state, axis) => ranges[axis] = state.dimensionsOf(axis)!.max,
+        NotificationListener<ScrollMetricsNotification>(
+          onNotification: (n) {
+            if (n.depth == 0) ranges[n.metrics.axis] = n.metrics.maxScrollExtent;
+            return false;
+          },
           child: Table(controller: controller),
         ),
       ),
@@ -209,6 +214,178 @@ void main() {
     await tester.pumpAndSettle();
     expect(scroll.offset2D, Offset.zero);
     expect(ranges, {Axis.horizontal: 0.0, Axis.vertical: 0.0});
+  });
+
+  testWidgets('双轴收缩首帧、同窗微移的冻结带和正文绘制、命中、语义一致', (tester) async {
+    final controller = TableController(
+      rowKey: 'id',
+      data: [
+        for (var i = 0; i < 30; i++) {'id': i},
+      ],
+      columns: [
+        for (final key in ['L', 'A', 'B', 'C', 'D', 'E', 'R'])
+          .new(
+            key: key,
+            title: key,
+            align: .center,
+            fixed: switch (key) {
+              'L' => .left,
+              'R' => .right,
+              _ => null,
+            },
+            width: key == 'L' || key == 'R' ? 60 : 100,
+            slotBuilder: (_, cell) {
+              final label = '$key${cell.rowKey}';
+              return RepaintBoundary(
+                child: Div(
+                  key: ValueKey(label),
+                  semantics: .new(container: true, label: label),
+                  style: const .new(width: 16, height: 16, bgColor: .new(0xff112233)),
+                ),
+              );
+            },
+          ),
+      ],
+      pinnedRowKeys: const [0],
+      summaryBuilder: (_, cell) => '合计${cell.columnKey}',
+    );
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      _host(
+        Table(
+          controller: controller,
+          style: const .new(height: 240, gridLines: false, cellPadding: .zero),
+        ),
+      ),
+    );
+    final state = tester.state<ScrollState>(find.byType(Scroll));
+    final origin = tester.getTopLeft(find.byType(Table));
+    await state.scrollTo(x: 300, y: state.maxScrollExtent);
+    await tester.pump();
+    expect(find.byKey(const ValueKey('E29')).hitTestable(), findsOneWidget);
+
+    // 单看 getTopLeft 可能只验证了 applyPaintTransform，额外核对实际合成树上的平移。
+    void check(String label, double x, double y) {
+      final marker = find.byKey(ValueKey(label));
+      final rect = Rect.fromCenter(center: origin + Offset(x, y), width: 16, height: 16);
+      expect(tester.getRect(marker), rect);
+      expect(marker.hitTestable(), findsOneWidget);
+      var painted = Offset.zero;
+      for (Layer? layer = tester.layerListOf(marker).first; layer != null; layer = layer.parent) {
+        if (layer is OffsetLayer) painted += layer.offset;
+      }
+      expect(painted, rect.topLeft);
+      final node = tester.getSemantics(marker);
+      expect(node.label, label);
+      expectSemanticsRect(globalSemanticsRect(node), physicalSemanticsRect(tester, rect));
+    }
+
+    controller.data = controller.data.take(9).toList();
+    controller.columns = controller.columns.where((column) => column.key != 'D' && column.key != 'E');
+    await tester.pump();
+    expect(state.offset2D, const Offset(100, 200));
+    expect(tester.getCenter(_text('B')), origin + const .new(110, 20));
+    expect(tester.getCenter(_text('合计B')), origin + const .new(110, 220));
+    check('B0', 110, 60);
+    check('L6', 30, 100);
+    check('B7', 110, 140);
+    check('C8', 210, 180);
+    check('R8', 290, 180);
+    expect(find.byKey(const ValueKey('E29')), findsNothing);
+
+    // 先露出上一行一部分，再移动 3px；第二步没有任何行进出挂载窗口。
+    state.jumpTo(197);
+    await tester.pump();
+    check('B7', 110, 143);
+    state.jumpTo(194);
+    await tester.pump();
+    check('B7', 110, 146);
+    check('B0', 110, 60);
+  });
+
+  testWidgets('显露固定列只动纵轴，中列按左右冻结带之间的实际窗口显露', (tester) async {
+    final controller = TableController(
+      rowKey: 'id',
+      data: [
+        for (var i = 0; i < 20; i++) {'id': i, 'l': 'L$i', 'a': 'A$i', 'b': 'B$i', 'c': 'C$i', 'r': 'R$i'},
+      ],
+      columns: const [
+        .new(prop: 'l', fixed: .left, width: 60),
+        .new(prop: 'a', width: 100),
+        .new(prop: 'b', width: 100),
+        .new(prop: 'c', width: 100),
+        .new(prop: 'r', fixed: .right, width: 60),
+      ],
+    );
+    addTearDown(controller.dispose);
+    final taps = <Object?>[];
+    await tester.pumpWidget(
+      _host(
+        Table(
+          controller: controller,
+          event: .new(onCellTap: (cell) => taps.add(cell.value)),
+        ),
+      ),
+    );
+    Future<void> tapCenter(String target, String expected) async {
+      await tester.tapAt(tester.getCenter(_text(target)));
+      await tester.pump();
+      expect(taps, [expected]);
+      taps.clear();
+    }
+
+    final state = tester.state<ScrollState>(find.byType(Scroll));
+    await state.scrollTo(x: 70);
+    await tester.pump();
+    await state.ensureVisible(tester.element(_text('R2')), alignment: 0);
+    await tester.pump();
+    expect(state.offset2D, const Offset(70, 80));
+    await Scroll.reveal(tester.element(_text('L2')), alignment: 1);
+    await tester.pump();
+    expect(state.offset2D, const Offset(70, 0));
+    await tapCenter('A2', 'L2');
+    await state.ensureVisible(tester.element(_text('A2')));
+    await tester.pump();
+    expect(state.offset2D, Offset.zero);
+    await tapCenter('A2', 'A2');
+    await state.scrollTo(x: 30);
+    await tester.pump();
+    await tapCenter('C2', 'R2');
+    await state.ensureVisible(tester.element(_text('C2')));
+    await tester.pump();
+    expect(state.offset2D, const Offset(100, 0));
+    await tapCenter('C2', 'C2');
+    // 焦点的 showOnScreen 要把原单元格传给副轴，不能只传主轴显露后的矩形。
+    await state.scrollTo(x: 70, y: 10);
+    await tester.pump();
+    tester.renderObject(_text('A0')).showOnScreen();
+    await tester.pump();
+    expect(state.offset2D, Offset.zero);
+    await tapCenter('A0', 'A0');
+
+    // 固定第 0 行在正文之外，但中列仍使用正文的 X；显露它不能扰动正文的 Y。
+    controller.pinnedRowKeys = const [0];
+    await tester.pump();
+    await state.scrollTo(x: 70, y: 80);
+    await tester.pump();
+    await tapCenter('A0', 'L0');
+    await state.ensureVisible(tester.element(_text('A0')));
+    await tester.pump();
+    expect(state.offset2D, const Offset(0, 80));
+    await tapCenter('A0', 'A0');
+    await state.scrollTo(x: 30);
+    await tester.pump();
+    await tapCenter('C0', 'R0');
+    tester.renderObject(_text('C0')).showOnScreen();
+    await tester.pump();
+    expect(state.offset2D, const Offset(100, 80));
+    await tapCenter('C0', 'C0');
+    await state.scrollTo(x: 70);
+    await tester.pump();
+    await Scroll.reveal(tester.element(_text('A0')));
+    await tester.pump();
+    expect(state.offset2D, const Offset(0, 80));
+    await tapCenter('A0', 'A0');
   });
 
   testWidgets('表头、固定行和合计不随正文纵移，固定列不横移，两条轨道只占数据区', (tester) async {
@@ -327,6 +504,184 @@ void main() {
     expect(state.offset2D, Offset.zero);
     expect(state.dimensionsOf(.horizontal)!.max, 0);
     expect(tester.getTopLeft(_text('宽列')), header);
+  });
+
+  testWidgets('高于正文窗口的空态可滚至操作区，填入数据后清除空态行程', (tester) async {
+    var taps = 0;
+    final controller = TableController(
+      rowKey: 'id',
+      columns: const [.new(prop: 'id', width: 260)],
+      emptyBuilder: (_, _) => Div(
+        key: const ValueKey('空态操作'),
+        style: const .new(width: 30, height: 20, bgColor: .new(0xff112233)),
+        event: .new(onTap: (_) => taps++),
+      ),
+    );
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      _host(
+        Center(
+          child: Table(controller: controller, style: const .new(height: 160, headerHeight: 40, emptyHeight: 400)),
+        ),
+      ),
+    );
+    final state = tester.state<ScrollState>(find.byType(Scroll));
+    final control = find.byKey(const ValueKey('空态操作'));
+    final origin = tester.getTopLeft(find.byType(Table));
+    expect(state.viewportDimension, 120);
+    expect(state.maxScrollExtent, 280);
+    expect(control.hitTestable(), findsNothing);
+    await state.scrollTo(y: 140);
+    await tester.pump();
+    expect(tester.getCenter(control), origin + const .new(160, 100));
+    await tester.tapAt(tester.getCenter(control));
+    await tester.pump();
+    expect(taps, 1);
+    controller.data = const [
+      {'id': '正文'},
+    ];
+    await tester.pump();
+    expect(state.offset, 0);
+    expect(state.maxScrollExtent, 0);
+    expect(_text('正文'), findsOneWidget);
+  });
+
+  testWidgets('自动行高切换定高或内容缩短，首帧丢弃高行实测并铺满新窗口', (tester) async {
+    var contentHeight = 300.0;
+    final controller = TableController(
+      rowKey: 'id',
+      showHeader: false,
+      data: [
+        for (var i = 0; i < 12; i++) {'id': i},
+      ],
+      columns: [
+        .new(
+          prop: 'id',
+          slotBuilder: (_, cell) => SizedBox(key: ValueKey('内容${cell.rowKey}'), width: 16, height: contentHeight),
+        ),
+      ],
+    );
+    addTearDown(controller.dispose);
+    Widget mount(bool auto) => _host(
+      Table(
+        controller: controller,
+        style: .new(height: 240, rowHeight: 20, autoRowHeight: auto, cellPadding: .zero, gridLines: false),
+      ),
+    );
+    await tester.pumpWidget(mount(true));
+    final state = tester.state<ScrollState>(find.byType(Scroll));
+    expect(state.maxScrollExtent, 12 * 300 - 240);
+    void checkShortRows() {
+      expect(tester.takeException(), isNull);
+      expect(tester.state<ScrollState>(find.byType(Scroll)), same(state));
+      expect(state.maxScrollExtent, 0);
+      expect(state.offset, 0);
+      final first = tester.getTopLeft(find.byKey(const ValueKey('内容0')));
+      expect(tester.getTopLeft(find.byKey(const ValueKey('内容11'))), first + const .new(0, 220));
+    }
+
+    await tester.pumpWidget(mount(false));
+    checkShortRows();
+    await tester.pumpWidget(mount(true));
+    state.jumpTo(1500);
+    await tester.pump();
+    expect(state.offset, 1500);
+    await tester.pumpWidget(mount(false));
+    checkShortRows();
+    // 不换模式，只缩短内容。旧估值使每轮最多多看到一行，超过八轮也属于有效测量。
+    await tester.pumpWidget(mount(true));
+    expect(state.maxScrollExtent, 12 * 300 - 240);
+    contentHeight = 20;
+    await tester.pumpWidget(mount(true));
+    checkShortRows();
+  });
+
+  testWidgets('无界高度按正文自然收缩，自动行高包含横向离窗列的实测高度', (tester) async {
+    final controller = TableController(
+      rowKey: 'id',
+      data: const [
+        {'id': '甲'},
+        {'id': '乙'},
+      ],
+      columns: [
+        const .new(prop: 'id', width: 400),
+        .new(
+          key: 'tall',
+          width: 100,
+          slotBuilder: (_, cell) => Div(
+            key: ValueKey('高列${cell.rowKey}'),
+            style: const .new(width: 16, height: 64, bgColor: .new(0xff112233)),
+          ),
+        ),
+      ],
+    );
+    addTearDown(controller.dispose);
+    // 非 flex 子项拿到无界纵向约束。第二列初始完全在右侧窗口外。
+    await tester.pumpWidget(
+      _host(
+        Column(
+          crossAxisAlignment: .stretch,
+          children: [Table(controller: controller, style: const .new(autoRowHeight: true, gridLines: false))],
+        ),
+      ),
+    );
+    final state = tester.state<ScrollState>(find.byType(Scroll));
+    expect(state.viewportDimension, 128);
+    expect(state.maxScrollExtent, 0);
+    expect(state.dimensionsOf(.horizontal)!.max, 180);
+    expect(tester.getTopLeft(_text('乙')) - tester.getTopLeft(_text('甲')), const Offset(0, 64));
+    await state.scrollTo(x: 180);
+    await tester.pump();
+    expect(find.byKey(const ValueKey('高列乙')).hitTestable(), findsOneWidget);
+    expect(state.viewportDimension, 128);
+  });
+
+  testWidgets('按行键向前远跳，首次实测变高的目标行仍在首帧贴住窗口顶部', (tester) async {
+    final controller = TableController(
+      rowKey: 'id',
+      showHeader: false,
+      data: [
+        for (var i = 0; i < 1000; i++) {'id': i},
+      ],
+      columns: [
+        .new(
+          prop: 'id',
+          slotBuilder: (_, cell) => Div(
+            key: ValueKey('行${cell.rowKey}'),
+            style: .new(
+              width: 320,
+              height: const {100, 101, 102}.contains(cell.rowKey) ? 120 : 40,
+              bgColor: const .new(0xff112233),
+            ),
+          ),
+        ),
+      ],
+    );
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      _host(
+        Center(
+          child: Table(
+            controller: controller,
+            style: const .new(height: 120, rowHeight: 40, autoRowHeight: true, gridLines: false, cellPadding: .zero),
+          ),
+        ),
+      ),
+    );
+    final state = tester.state<ScrollState>(find.byType(Scroll));
+    final window = tester.getRect(find.byType(Table));
+    expect(state.viewportDimension, 120);
+    expect(await controller.scrollTo(900), isTrue);
+    await tester.pump();
+    expect(tester.getTopLeft(find.byKey(const ValueKey('行900'))), window.topLeft);
+
+    // 估算窗口为 100..102，实测后仅第 100 行就占满窗口；三行都不在新锚点之前。
+    expect(await controller.scrollTo(100), isTrue);
+    await tester.pump();
+    expect(state.offset, 4000);
+    final target = find.byKey(const ValueKey('行100'));
+    expect(tester.getRect(target), window);
+    expect(target.hitTestable(), findsOneWidget);
   });
 
   testWidgets('按键远跳计入未挂载行的预置高度，可见行变高后更新行程而不遍历千行', (tester) async {

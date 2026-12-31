@@ -1,8 +1,8 @@
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:core_widgets/cores.dart';
-import 'package:core_widgets/src/cores/scroll/virtual/internal/render.dart' show ItemRenderBoundary;
+import 'package:core_widgets/src/cores/scroll/viewports/virtual/internal/render.dart' show ItemRenderBoundary;
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/src/cores/scroll/scroll.dart' show ScrollInternals;
+import 'package:core_widgets/src/cores/scroll/scroll.dart' show ScrollLayout;
 import 'package:core_widgets/src/cores/scroll/viewport.dart' show ScrollViewport, VirtualViewport;
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,7 +15,8 @@ void main() {
   testWidgets('默认按需滚动，显式 primary 时短列表也接受拖动', (tester) async {
     Future<bool> accepts(Scroll view) async {
       await tester.pumpWidget(_host(view));
-      return tester.state<ScrollState>(find.byType(Scroll)).position.acceptsInput;
+      final state = tester.state<ScrollState>(find.byType(Scroll));
+      return state.acceptsInput(state.axis);
     }
 
     const short = [Div(style: .new(height: 40))];

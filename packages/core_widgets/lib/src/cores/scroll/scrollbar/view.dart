@@ -1,13 +1,17 @@
 part of 'scrollbar.dart';
 
 /// 每个轴独立维护显隐、悬停和拖动，正文不随滑块刷新而重建。
-class _ScrollbarView extends StatefulWidget {
-  const _ScrollbarView({required this.position, required this.direction, required this.config, required this.child});
-
-  final ScrollHostPosition position;
-  final AxisDirection direction;
-  final Scrollbar config;
-  final Widget child;
+class const _ScrollbarView(
+  final ScrollState host,
+  final Axis axis,
+  final AxisDirection direction,
+  final Scrollbar config,
+  final Widget child,
+  final Listenable offset,
+  final ValueListenable<bool>? activity,
+) extends StatefulWidget {
+  // 位移和活动取绑定当时的监听；尺寸通道在 State 内按物理轴永久稳定。
+  Listenable get dimensions => host.dimensionsListenableOf(axis);
 
   @override
   State<_ScrollbarView> createState() => _ScrollbarViewState();
@@ -19,47 +23,61 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
   late final _painter = _TrackPainter(fadeoutOpacityAnimation: _opacity.drive(_fade));
   Timer? _timer;
   ({PointerEvent down, Timer timer})? _hold;
-  _ThumbDrag? _drag;
+  ({int pointer, double grab, VoidCallback finish})? _drag;
   bool _hovered = false;
   bool _thumbHovered = false;
-  bool _scrolling = false;
   late Color _normalColor, _hoverColor, _dragColor;
 
   Scrollbar get _config => widget.config;
-  ScrollHostPosition? _position;
-
-  double _main(Offset point) => _painter.canScroll ? _painter.mainCoordinate(point) : 0;
+  bool get _scrolling => widget.activity?.value == true;
+  bool get _acceptsInput => widget.host.mounted && widget.host.acceptsInput(widget.axis);
 
   @override
   void initState() {
     super.initState();
+    _bind();
     _syncAfterLayout();
   }
 
-  /// 动态插入滚动条时正文可能沿用原位置，不一定再次发送尺寸通知。
-  void _syncAfterLayout() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      _listen(widget.position.alive ? widget.position : null);
-      _sync();
-    });
+  void _bind() {
+    widget.offset.addListener(_moved);
+    widget.dimensions.addListener(_sync);
+    widget.activity?.addListener(_activity);
   }
+
+  void _unbind(_ScrollbarView old) {
+    old.offset.removeListener(_moved);
+    old.dimensions.removeListener(_sync);
+    old.activity?.removeListener(_activity);
+  }
+
+  /// 动态插入或换肤时，正文尺寸不变也要用当帧的最终指标更新画笔。
+  void _syncAfterLayout() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (mounted) _sync();
+  });
 
   @override
   void didUpdateWidget(_ScrollbarView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final replaced = widget.position != oldWidget.position || widget.direction != oldWidget.direction;
+    final replaced =
+        widget.host != oldWidget.host ||
+        widget.direction != oldWidget.direction ||
+        widget.activity != oldWidget.activity ||
+        widget.offset != oldWidget.offset;
+    if (replaced) {
+      _unbind(oldWidget);
+      _bind();
+    }
     if (replaced || !_config.interactive) {
       _hovered = _thumbHovered = false;
       _endAfterLayout();
     }
-    if (replaced) _scrolling = false;
     if (replaced || oldWidget.config != _config) _syncAfterLayout();
     if (replaced ||
         oldWidget.config.alwaysVisible != _config.alwaysVisible ||
         oldWidget.config.interactive != _config.interactive) {
       _timer?.cancel();
-      _opacity.value = _config.alwaysVisible || _hovered || _scrolling ? 1 : 0;
+      _opacity.value = _config.alwaysVisible || _hovered || !replaced && _scrolling ? 1 : 0;
     }
   }
 
@@ -76,45 +94,30 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
   void dispose() {
     _endAfterLayout();
     _timer?.cancel();
-    _listen(null);
+    _unbind(widget);
     _painter.dispose();
     _opacity.dispose();
     super.dispose();
   }
 
-  void _listen(ScrollHostPosition? next) {
-    final old = _position;
-    if (old == next) return;
-    old?.removeListener(_sync);
-    old?.dimensions.removeListener(_sync);
-    old?.isScrollingNotifier.removeListener(_activity);
-    _position = next;
-    next?.addListener(_sync);
-    next?.dimensions.addListener(_sync);
-    next?.isScrollingNotifier.addListener(_activity);
+  /// State 的位移包含尺寸不变的布局校正；副轴订阅二维值时跳过只改变主轴的回调。
+  void _moved() {
+    if (_painter.canScroll && _painter._metrics?.pixels != widget.host.pixelsOf(widget.axis)) _sync();
   }
 
-  void _activity() {
-    _scrolling = _position?.isScrollingNotifier.value ?? false;
-    if (_scrolling) {
-      _show();
-    } else {
-      _hideLater();
-    }
-  }
+  void _activity() => _scrolling ? _show() : _hideLater();
 
   void _sync() {
-    _painter.sync(_position, _config);
+    _painter.sync(widget.host.mounted ? widget.host.metricsOf(widget.axis) : null, _config);
     if (!_painter.canScroll) {
       _hovered = _thumbHovered = false;
-      _scrolling = false;
       _endAfterLayout();
       _style();
       _hideLater();
     }
   }
 
-  /// 两个方向可共用一个通知深度，嵌套列表也可以与外层同轴，必须同时过滤。
+  /// 滚动、悬停和按住滑块共享同一淡入动画，拖动结束后再按配置延迟淡出。
   void _show() {
     _timer?.cancel();
     if (_opacity.status == .dismissed || _opacity.status == .reverse) _opacity.forward();
@@ -163,7 +166,7 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
         if ((event.globalPosition - down.position).distance > slop) _cancelHold();
         return;
       }
-      if (event.pointer == _drag?.pointer) _drag?.move(_main(event.localPosition), _painter);
+      if (event.pointer == _drag?.pointer) _moveThumb(_painter.mainCoordinate(event.localPosition));
     },
     onPointerUp: (event) => _onUp(event.pointerEvent),
     onPointerCancel: _onUp,
@@ -180,9 +183,7 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
   void _onDown(PointerEventDetails event) {
     if (event.buttons != kPrimaryButton || _drag != null || _hold != null) return;
     final point = event.localPosition;
-    if (!_painter.hitTest(point)) return;
-    final position = _position;
-    if (position == null || !position.acceptsInput) return;
+    if (!_painter.hitTest(point) || !_acceptsInput) return;
     if (_painter.travel <= 0 || _painter.thumbLength <= 0) return;
     final down = event.pointerEvent;
     final onThumb = _painter.hitTestOnlyThumbInteractive(point, down.kind);
@@ -190,8 +191,7 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
     if (down.kind != .mouse && (!onThumb || !TouchHaptics.accepts(down))) return;
     if (!event.eagerGesture()) return;
     if (down.kind == .mouse) {
-      _beginDrag(position, down.pointer, _main(point), onThumb: onThumb, unlock: event.lockMouseDrag());
-      return;
+      return _beginDrag(down.pointer, point, onThumb: onThumb, unlock: event.lockMouseDrag());
     }
     // 本节点还包着整个正文，仅命中滑块才等待长按，不能给每个正文触点注册长按。
     _show();
@@ -199,13 +199,8 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
       down: down,
       timer: Timer(Event.defaultConfig.longPressDelay ?? kLongPressTimeout, () {
         _hold = null;
-        if (position != _position ||
-            !position.acceptsInput ||
-            !_painter.hitTestOnlyThumbInteractive(point, down.kind)) {
-          _hideLater();
-          return;
-        }
-        _beginDrag(position, down.pointer, _main(point), onThumb: true);
+        if (!_acceptsInput || !_painter.hitTestOnlyThumbInteractive(point, down.kind)) return _hideLater();
+        _beginDrag(down.pointer, point, onThumb: true);
         if (mounted && _drag?.pointer == down.pointer && TouchHaptics.enabled) {
           unawaited(Feedback.forLongPress(context));
         }
@@ -221,17 +216,22 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
     _hideLater();
   }
 
-  void _beginDrag(
-    ScrollHostPosition position,
-    int pointer,
-    double main, {
-    required bool onThumb,
-    VoidCallback? unlock,
-  }) {
+  /// 一次按住只创建一次活动。新命令接管后，旧手势延迟到帧尾的收尾不得停止新活动。
+  void _beginDrag(int pointer, Offset point, {required bool onThumb, VoidCallback? unlock}) {
+    final host = widget.host, axis = widget.axis, activity = widget.activity;
+    var active = true;
+    void finish() {
+      if (active && host.mounted && host.activityOf(axis) == activity) host.stop(axis: axis);
+    }
+
     // 抓住滑块保留原抓点；按下空轨立即把中心移到指针下，后续沿用同一次拖动。
+    final main = _painter.mainCoordinate(point);
     final grab = onThumb ? ((main - _painter.thumbStart) / _painter.thumbLength).clamp(0.0, 1.0) : .5;
-    late final _ThumbDrag drag;
-    drag = _ThumbDrag(position, pointer, grab, () {
+    final drag = _drag = (pointer: pointer, grab: grab, finish: finish);
+    _style();
+    _show();
+    host.beginThumb(axis, () {
+      active = false;
       // 卸载或禁用时 _drag 会先被清空，活动收尾仍须解锁。
       unlock?.call();
       if (_drag != drag) return;
@@ -239,11 +239,12 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
       _style();
       _hideLater();
     });
-    _drag = drag;
-    _style();
-    _show();
-    position.beginThumb(drag.dispose);
-    if (!onThumb) drag.move(main, _painter);
+    if (!onThumb && _drag == drag) _moveThumb(main);
+  }
+
+  void _moveThumb(double main) {
+    final target = _painter.target(main, _drag!.grab);
+    if (target != null) widget.host.moveThumb(widget.axis, target);
   }
 
   void _onUp(PointerEvent event) {
@@ -255,11 +256,11 @@ class _ScrollbarViewState extends State<_ScrollbarView> with SingleTickerProvide
     _drag?.finish();
   }
 
-  /// 前景轨道命中后视口不在事件路径中，将滚轮信号交还同一位置的平滑滚动管线。
+  /// 前景轨道命中后视口不在事件路径中，将滚轮交还同一宿主、同一物理轴。
   void _onSignal(PointerEventDetails event) {
-    if (!_painter.hitTest(event.localPosition)) return;
-    final position = _position;
-    position?.handlePointerSignal(event.pointerEvent as PointerSignalEvent, event);
+    if (_painter.hitTest(event.localPosition) && widget.host.mounted) {
+      widget.host.routeSignal(widget.axis, event.pointerEvent as PointerSignalEvent, event);
+    }
   }
 
   @override

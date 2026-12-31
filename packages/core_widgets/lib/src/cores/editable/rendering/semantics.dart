@@ -72,15 +72,21 @@ extension _EditableSemantics on EditableState {
   void _semanticForwardWord(bool extend) => _semanticMove(_word, true, extend);
   void _semanticBackwardWord(bool extend) => _semanticMove(_word, false, extend);
 
-  void _semanticScroll(ScrollHostPosition position, AxisDirection direction) {
-    if (!_active || _disposed || disabled || !position.alive || !position.hasDimensions) return;
-    final step = position.viewportDimension * .8;
+  void _semanticScroll(ScrollState scroll, AxisDirection direction) {
+    if (!_active || _disposed || disabled || !scroll.mounted || scroll != scrollState) return;
+    final axis = axisDirectionToAxis(direction);
+    final metrics = scroll.metricsOf(axis);
+    if (metrics == null) return;
     // 语义方向描述内容移动方向，与滚动偏移增长方向相反。
-    final target = (position.pixels + (position.axisDirection == direction ? -step : step)).clamp(
-      position.minScrollExtent,
-      position.maxScrollExtent,
+    final delta = metrics.viewportDimension * (metrics.axisDirection == direction ? -.8 : .8);
+    unawaited(
+      scroll.scrollBy(
+        x: axis == .horizontal ? delta : null,
+        y: axis == .vertical ? delta : null,
+        duration: const .new(milliseconds: 200),
+        curve: Curves.linear,
+      ),
     );
-    unawaited(position.animateTo(target, duration: const .new(milliseconds: 200), curve: Curves.linear));
   }
 }
 
@@ -134,38 +140,35 @@ class _RenderEditableBodySemantics extends RenderProxyBox {
     // 把正文滚动能力并到文本框，保留读屏滚动，同时去掉中间的无名滚动边界。
     final scroll = state.scrollState;
     if (scroll == null) return;
-    final position = state._buffer.singleLine ? scroll.secondaryPosition : scroll.position;
-    if (position != null && position.hasDimensions && position.maxScrollExtent > position.minScrollExtent) {
-      config
-        ..hasImplicitScrolling = true
-        ..scrollPosition = position.pixels
-        ..scrollExtentMin = position.minScrollExtent
-        ..scrollExtentMax = position.maxScrollExtent;
-    }
-    if (!state.disabled) {
-      _scrollActions(config, scroll.position);
-      if (scroll.secondaryPosition case final horizontal?) _scrollActions(config, horizontal);
-    }
-  }
-
-  void _scrollActions(SemanticsConfiguration config, ScrollHostPosition position) {
-    if (!position.hasDimensions) return;
     void install(AxisDirection direction) {
-      void scroll() => state._semanticScroll(position, direction);
+      void step() => state._semanticScroll(scroll, direction);
       switch (direction) {
-        case AxisDirection.up:
-          config.onScrollUp = scroll;
-        case AxisDirection.down:
-          config.onScrollDown = scroll;
-        case AxisDirection.left:
-          config.onScrollLeft = scroll;
-        case AxisDirection.right:
-          config.onScrollRight = scroll;
+        case .up:
+          config.onScrollUp = step;
+        case .down:
+          config.onScrollDown = step;
+        case .left:
+          config.onScrollLeft = step;
+        case .right:
+          config.onScrollRight = step;
       }
     }
 
-    if (position.pixels < position.maxScrollExtent) install(flipAxisDirection(position.axisDirection));
-    if (position.pixels > position.minScrollExtent) install(position.axisDirection);
+    final Axis primary = state._buffer.singleLine ? .horizontal : .vertical;
+    for (final axis in Axis.values) {
+      final metrics = scroll.metricsOf(axis);
+      if (metrics == null) continue;
+      if (axis == primary && metrics.maxScrollExtent > metrics.minScrollExtent) {
+        config
+          ..hasImplicitScrolling = true
+          ..scrollPosition = metrics.pixels
+          ..scrollExtentMin = metrics.minScrollExtent
+          ..scrollExtentMax = metrics.maxScrollExtent;
+      }
+      if (state.disabled) continue;
+      if (metrics.pixels < metrics.maxScrollExtent) install(flipAxisDirection(metrics.axisDirection));
+      if (metrics.pixels > metrics.minScrollExtent) install(metrics.axisDirection);
+    }
   }
 
   @override

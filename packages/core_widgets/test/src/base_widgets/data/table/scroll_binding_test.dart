@@ -2,8 +2,10 @@ import 'package:core_widgets/base_widgets.dart';
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/src/cores/div/event/engin.dart' show EventInputBinding;
+import 'package:core_widgets/src/cores/scroll/viewport.dart' show VirtualViewport;
 import 'package:core_widgets/style.dart';
 import 'package:flutter/gestures.dart' show PointerScrollEvent;
+import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/layout.dart';
@@ -48,7 +50,12 @@ void main() {
 
     final viewport = find.byType(Scroll);
     final state = tester.state<ScrollState>(viewport);
-    expect(state.widget.children, isNotEmpty);
+    expect(state.widget.viewportBuilder, isNotNull);
+    final first = find.byWidgetPredicate((w) => w is Div && w.child == 'Row 1');
+    expect(Scroll.of(tester.element(first)), same(state));
+    final rows = RenderAbstractViewport.of(tester.renderObject(first)) as RenderBox;
+    expect(rows.size, const Size(320, 200));
+    expect(find.ancestor(of: first, matching: find.byType(VirtualViewport)), findsNothing);
     expect(state.widget.scrollAxis, Axis.vertical);
     expect(state.widget.overflowX, isTrue);
     expect(state.dimensionsOf(.horizontal)!.max, 280);

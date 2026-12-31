@@ -11,6 +11,8 @@ class TreeWidths extends ChangeNotifier {
   var _pages = <int, _MeasurePage>{};
   double _peak = 0;
   ({int index, double start, ScrollState state})? _pending;
+  // 行在布局中只提交一次，帧尾还要按选中后的实际标签复核。两次都不能覆盖后发的横向命令。
+  ({int index, double x, ScrollState state})? _recheck;
 
   /// 仅计实际分配的数值页，不含 Dart 对象头和页索引。
   @visibleForTesting
@@ -28,20 +30,28 @@ class TreeWidths extends ChangeNotifier {
 
   void cancelReveal() => _pending = null;
 
+  bool _replaced(int index, ScrollState state) {
+    final check = _recheck;
+    return check != null &&
+        check.index == index &&
+        (check.state != state || state.offset2D.dx != check.x || state.isScrolling.value);
+  }
+
   /// [revealEnd] 是从阅读起点到首段标签的距离，不包括自然排版的长文件名后半段。
   void report(int index, double width, double revealEnd) {
     final before = _peak;
     _write(index, width, revealEnd);
-    // 目标行刚刚挂载时范围仍是上一帧的，不能用 scrollTo 按旧范围截断本次远跳。
+    // 首次挂载的行到这里才知道实际前缀。混排视口按本次测量结果裁剪横向命令。
     final request = _pending;
     if (request != null && request.index == index) {
       _pending = null;
       final state = request.state;
-      final viewport = state.mounted ? state.dimensionsOf(.horizontal)?.viewport : null;
+      final viewport = state.mounted && !_replaced(index, state) ? state.dimensionsOf(.horizontal)?.viewport : null;
       if (viewport != null) {
         final pixels = state.offset2D.dx;
         final offset = _offset(pixels, request.start, revealEnd, viewport, contentWidth(viewport) - viewport);
-        state.correctBy(offset - pixels, axis: .horizontal);
+        if (offset != pixels) state.scrollTo(x: offset);
+        _recheck = (index: index, x: state.offset2D.dx, state: state);
       }
     }
     if (before != _peak) notifyListeners();
@@ -73,11 +83,20 @@ class TreeWidths extends ChangeNotifier {
   /// 已测行可以在键盘事件中直接定位；未测行交给本次纵向布局，不估算图标或自定义前缀。
   void reveal(int index, double start, ScrollState state, {bool defer = false}) {
     _pending = null;
+    final replaced = !defer && _replaced(index, state);
+    _recheck = null;
+    if (replaced) return;
     final horizontal = state.dimensionsOf(.horizontal);
     if (horizontal == null) return;
     final end = _end(index);
     if (end == null) {
-      if (defer) _pending = (index: index, start: start, state: state);
+      if (defer) {
+        // 远跳尚不知道最终 X。按键时就中止旧横移动画，不在行布局里打断活动、回调监听者。
+        state.stop(axis: .horizontal);
+        if (!state.mounted) return;
+        _recheck = (index: index, x: state.offset2D.dx, state: state);
+        _pending = (index: index, start: start, state: state);
+      }
       return;
     }
     final pixels = state.offset2D.dx;

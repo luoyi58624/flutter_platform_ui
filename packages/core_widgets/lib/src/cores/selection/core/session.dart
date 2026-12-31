@@ -9,7 +9,6 @@ import 'package:flutter/services.dart';
 
 import '../../../events/event.dart';
 import '../../div/event/index.dart';
-import '../../scroll/viewport.dart' show ScrollViewport;
 import 'backend.dart';
 import 'core.dart';
 import 'mouse_capture.dart' if (dart.library.js_interop) 'mouse_capture_web.dart';
@@ -201,8 +200,7 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
     final explicit = _policy.precisePointerKinds;
     if (explicit != null) return explicit.contains(kind);
     for (final target in backend.scrollTargets(hit)) {
-      final viewport = target.identity;
-      if (viewport is ScrollViewport) return !viewport.effectiveContentDragDevices.contains(kind);
+      if (target.source case final viewport?) return !viewport.effectiveContentDragDevices.contains(kind);
     }
     return !isTouchSelectionPointerKind(kind);
   }
@@ -444,14 +442,7 @@ class SelectionSession extends ChangeNotifier implements SelectionAutoScrollHost
     if (offset.dx.abs() <= offset.dy.abs() || offset.distance <= slop) return;
     // 正文已有横向滚动空间时，原有触摸滚动负责这一方向。
     for (final target in backend.scrollTargets(press.hit)) {
-      final position = target.position;
-      if (position != null &&
-          position.axis == Axis.horizontal &&
-          position.hasDimensions &&
-          position.maxScrollExtent > position.minScrollExtent &&
-          position.acceptsInput) {
-        return;
-      }
+      if (target.axis == .horizontal && target.canDrag) return;
     }
     press.caretDrag = true;
     _startBodyDrag(details, press);
