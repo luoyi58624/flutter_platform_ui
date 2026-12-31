@@ -192,25 +192,24 @@ class _DockState extends State<TaskbarDock> {
   }
 
   Widget _handle({bool resize = false}) => Div(
-    event: .new(
+    key: ValueKey(resize ? 'resize-taskbar' : 'taskbar-space'),
+    style: .new(
+      width: '100%',
+      height: '100%',
       cursor: prefs.lockTaskbar
-          ? MouseCursor.defer
+          ? .defer
           : !resize
           ? SystemMouseCursors.move
           : layout.edge.vertical
           ? SystemMouseCursors.resizeLeftRight
           : SystemMouseCursors.resizeUpDown,
     ),
-    child: Div(
-      key: ValueKey(resize ? 'resize-taskbar' : 'taskbar-space'),
-      style: .new(width: '100%', height: '100%'),
-      event: .new(
-        behavior: .opaque,
-        onPointerDown: (e) => _down(e, resize),
-        onPointerMove: (e) => _move(e.pointerEvent as PointerMoveEvent),
-        onPointerUp: (e) => _end(e.pointerEvent),
-        onPointerCancel: _end,
-      ),
+    event: .new(
+      behavior: .opaque,
+      onPointerDown: (e) => _down(e, resize),
+      onPointerMove: (e) => _move(e.pointerEvent as PointerMoveEvent),
+      onPointerUp: (e) => _end(e.pointerEvent),
+      onPointerCancel: _end,
     ),
   );
 

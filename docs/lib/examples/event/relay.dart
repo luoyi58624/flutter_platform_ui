@@ -33,7 +33,6 @@ class RelayExample extends HookWidget {
         ),
         child: Div(
           event: .new(
-            cursor: SystemMouseCursors.resizeLeftRight,
             onHorizontalDragUpdate: (e) =>
                 inner.value = advance(e, inner.value),
           ),
@@ -41,6 +40,7 @@ class RelayExample extends HookWidget {
             padding: const .all(18),
             bgColor: const .new(0xfff0f2f7),
             color: const .new(0xff303c58),
+            cursor: SystemMouseCursors.resizeLeftRight,
             borderRadius: .circular(16),
           ),
           child: Column(

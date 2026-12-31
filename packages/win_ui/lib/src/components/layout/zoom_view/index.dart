@@ -108,7 +108,6 @@ class WinZoomViewState extends State<WinZoomView> {
           ),
         ),
         event: .new(
-          cursor: _zoom <= 1 ? SystemMouseCursors.basic : SystemMouseCursors.grab,
           onPointerDown: (e) {
             // 按住画布就锁定光标，缩放和平移仍由同一条 Scale 序列接管。
             if (_zoom > 1 && e.buttons == kPrimaryButton) e.lockMouseDrag();
@@ -133,7 +132,7 @@ class WinZoomViewState extends State<WinZoomView> {
             _gestureScale = e.scale;
           },
         ),
-        style: const .new(clipBehavior: .hardEdge),
+        style: .new(cursor: _zoom <= 1 ? SystemMouseCursors.basic : SystemMouseCursors.grab, clipBehavior: .hardEdge),
         child: Center(
           child: Div(
             style: .new(transform: .translate(_offset.dx, _offset.dy)),

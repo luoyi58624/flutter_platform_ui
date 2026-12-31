@@ -14,11 +14,11 @@ class const Jump({
       borderRadius: .circular(8),
       color: const .new(0xffffffff),
       bgColor: const .new(0xff087565),
+      cursor: SystemMouseCursors.click,
       onTap: const .new(opacity: .75),
     ),
     event: .new(
       config: const .new(keyboardActivation: .button),
-      cursor: SystemMouseCursors.click,
       onTap: (_) => run(),
     ),
     semantics: .new(button: true, label: label, onTap: run),

@@ -69,8 +69,10 @@ void main() {
 
     for (final dock in ['left', 'right', 'bottom']) {
       final rect = box('grip-$dock');
-      expect(tester.widget<Div>(part('grip-$dock')).style, isNull);
+      final grip = tester.renderObject<RenderDiv>(part('grip-$dock'));
       final horizontal = dock == 'bottom';
+      expect(grip.committedResolvedStyle.box.bgColor, isNull);
+      expect(grip.cursor, horizontal ? SystemMouseCursors.resizeUpDown : SystemMouseCursors.resizeLeftRight);
       expect(horizontal ? rect.height : rect.width, 4);
       final edge = switch (dock) {
         'left' => left.centerRight,

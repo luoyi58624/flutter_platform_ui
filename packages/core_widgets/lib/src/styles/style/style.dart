@@ -255,7 +255,9 @@ class Style with _$Style {
   /// 文本方向（CSS `direction`，LTR / RTL）。继承字段。
   final TextDirection? direction;
 
-  /// 鼠标光标。继承字段。
+  /// 鼠标光标，默认继承。可通过悬停、按压等样式变体覆盖。
+  ///
+  /// 无需声明事件。仅设置光标时，无底色的留白也能显示光标，但不拦截后方点击。
   final MouseCursor? cursor;
 
   /// 图标字号。继承字段。

@@ -139,9 +139,9 @@ class _SplitState extends State<WinSplitter> {
             return .handled;
           },
           child: Div(
+            style: .new(cursor: horizontal ? SystemMouseCursors.resizeLeftRight : SystemMouseCursors.resizeUpDown),
             event: .new(
               behavior: .opaque,
-              cursor: horizontal ? SystemMouseCursors.resizeLeftRight : SystemMouseCursors.resizeUpDown,
               onPointerEnter: (_) => setState(() => _hover = true),
               onPointerExit: (_) => setState(() => _hover = false),
               onPointerDown: (details) {

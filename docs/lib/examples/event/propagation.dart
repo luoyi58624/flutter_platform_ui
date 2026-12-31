@@ -66,9 +66,10 @@ class const TapTarget({
       color: const .new(0xffffffff),
       padding: const .symmetric(horizontal: 14, vertical: 10),
       borderRadius: .circular(10),
+      cursor: SystemMouseCursors.click,
       onTap: const .new(opacity: 0.7),
     ),
-    event: .new(cursor: SystemMouseCursors.click, onTap: (_) => onPressed()),
+    event: .new(onTap: (_) => onPressed()),
     child: label,
   );
 }

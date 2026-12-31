@@ -186,7 +186,10 @@ class _GripState extends State<_Grip> {
     return Div(
       key: ValueKey('ide-grip-${widget.dock.name}'),
       // 锁定鼠标后不再收到普通悬停事件，激活色跟随拖动生命周期，而不是 hover 或 tap。
-      style: _dragging ? const .new(bgColor: _Ui.blue) : null,
+      style: .new(
+        cursor: horizontal ? SystemMouseCursors.resizeUpDown : SystemMouseCursors.resizeLeftRight,
+        bgColor: _dragging ? _Ui.blue : null,
+      ),
       semantics: .new(
         properties: .new(
           label: '调整$name',
@@ -199,7 +202,6 @@ class _GripState extends State<_Grip> {
       ),
       event: .new(
         behavior: .opaque,
-        cursor: horizontal ? SystemMouseCursors.resizeUpDown : SystemMouseCursors.resizeLeftRight,
         config: const .new(dragStartDistance: 1),
         // 第一次移动就可能越出 4px 热区。按下即锁，指针路线结束或卸载时由事件内核释放。
         onPointerDown: (e) => e.lockMouseDrag(),

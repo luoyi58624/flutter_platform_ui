@@ -64,6 +64,7 @@ class ButtonExample extends HookWidget {
 
   // #region solid
   static final _solid = Style(
+    cursor: SystemMouseCursors.click,
     width: 112,
     height: 44,
     alignment: .center,
@@ -78,6 +79,7 @@ class ButtonExample extends HookWidget {
 
   // #region outlined
   static final _outlined = Style(
+    cursor: SystemMouseCursors.click,
     width: 112,
     height: 44,
     alignment: .center,
@@ -96,6 +98,7 @@ class ButtonExample extends HookWidget {
 
   // #region text
   static final _text = Style(
+    cursor: SystemMouseCursors.click,
     width: 112,
     height: 44,
     alignment: .center,
@@ -124,7 +127,6 @@ class const DivButton({
   Widget build(BuildContext context) => Div(
     style: style,
     event: .new(
-      cursor: SystemMouseCursors.click,
       config: const .new(keyboardActivation: .button),
       onTap: (_) => onPressed(),
     ),

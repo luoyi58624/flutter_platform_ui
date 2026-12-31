@@ -32,6 +32,7 @@ class Picker extends HookWidget {
                     bgColor: const .new(0xffeaf1ef),
                     padding: const .symmetric(horizontal: 12, vertical: 8),
                     borderRadius: .circular(8),
+                    cursor: SystemMouseCursors.click,
                     onSelected: const .new(
                       color: .new(0xffffffff),
                       bgColor: .new(0xff087565),
@@ -45,7 +46,6 @@ class Picker extends HookWidget {
                     onTap: () => index.value = i,
                   ),
                   event: .new(
-                    cursor: SystemMouseCursors.click,
                     config: const .new(keyboardActivation: .button),
                     onTap: (_) => index.value = i,
                   ),

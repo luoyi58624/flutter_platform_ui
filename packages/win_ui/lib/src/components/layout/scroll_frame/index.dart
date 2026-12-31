@@ -352,8 +352,8 @@ class _StepState extends State<_StepButton> {
     final ratio = MediaQuery.devicePixelRatioOf(context);
     return core.Div(
       semantics: .new(label: label, button: true, onTap: _step),
+      style: const .new(cursor: SystemMouseCursors.basic),
       event: .new(
-        cursor: SystemMouseCursors.basic,
         onPointerEnter: (_) => _hover(true),
         onPointerExit: (_) => _hover(false),
         onPointerDown: (e) => _press(e.pointerEvent as PointerDownEvent),

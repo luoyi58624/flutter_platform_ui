@@ -24,11 +24,9 @@ class LiveTextExample extends HookWidget {
           borderRadius: .circular(16),
           bgColor: const .new(0xfff1eeff),
           color: const .new(0xff44367b),
-        ),
-        event: .new(
           cursor: SystemMouseCursors.click,
-          onTap: (_) => count.value++,
         ),
+        event: .new(onTap: (_) => count.value++),
         child: Builder(
           builder: (context) {
             final accent = context.div.getVar<Color>('accent');

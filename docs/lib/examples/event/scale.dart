@@ -97,7 +97,6 @@ class const ScaleAction({
   @override
   Widget build(BuildContext context) => Div(
     event: .new(
-      cursor: SystemMouseCursors.click,
       config: const .new(keyboardActivation: .button),
       onTap: (_) => onPressed(),
     ),
@@ -106,6 +105,7 @@ class const ScaleAction({
       borderRadius: .circular(8),
       bgColor: const .new(0xffe9e6fa),
       color: const .new(0xff483b87),
+      cursor: SystemMouseCursors.click,
     ),
     child: label,
   );

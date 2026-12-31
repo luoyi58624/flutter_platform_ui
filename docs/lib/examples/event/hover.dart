@@ -19,7 +19,6 @@ class HoverExample extends HookWidget {
     return Center(
       child: Div(
         event: .new(
-          cursor: SystemMouseCursors.precise,
           onPointerEnter: (e) => point.value = e.localPosition,
           onPointerHover: (e) => point.value = e.localPosition,
           onPointerExit: (_) => point.value = null,
@@ -28,6 +27,7 @@ class HoverExample extends HookWidget {
         style: .new(
           width: 272,
           height: 118,
+          cursor: SystemMouseCursors.precise,
           bgColor: const .new(0xffe5edff),
           color: const .new(0xff2b4779),
           borderRadius: .circular(14),

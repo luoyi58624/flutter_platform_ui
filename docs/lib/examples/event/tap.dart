@@ -31,10 +31,10 @@ class TapExample extends HookWidget {
           bgColor: const .new(0xffede9ff),
           color: const .new(0xff463688),
           borderRadius: .circular(14),
+          cursor: SystemMouseCursors.click,
           onTap: const .new(bgColor: .new(0xffdcd5ff)),
         ),
         event: .new(
-          cursor: SystemMouseCursors.click,
           onTapDown: (_) => action.value = 'Down',
           onTapUp: (_) => action.value = 'Up',
           onTapCancel: (_) => action.value = 'Cancelled',

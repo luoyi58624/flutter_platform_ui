@@ -26,15 +26,13 @@ class DisabledExample extends HookWidget {
           borderRadius: .circular(12),
           bgColor: const .new(0xff087565),
           color: const .new(0xffffffff),
+          cursor: SystemMouseCursors.click,
           onDisabled: const .new(
             bgColor: .new(0xffe1e5ea),
             color: .new(0xff637083),
           ),
         ),
-        event: .new(
-          onTap: (_) => count.value++,
-          cursor: SystemMouseCursors.click,
-        ),
+        event: .new(onTap: (_) => count.value++),
         child: 'Add to bag  ·  ${count.value}',
       ),
     );

@@ -73,17 +73,18 @@ class _StartFrameState extends State<_StartFrame> {
   }
 
   Widget _handle({required bool horizontal}) => Div(
-    event: .new(cursor: horizontal ? SystemMouseCursors.resizeLeftRight : SystemMouseCursors.resizeUpDown),
-    child: Div(
-      key: ValueKey(horizontal ? 'start-width' : 'start-height'),
-      style: .new(width: '100%', height: '100%'),
-      event: .new(
-        behavior: .opaque,
-        onPointerDown: _start,
-        onPointerMove: (e) => _move(e.pointerEvent as PointerMoveEvent, horizontal),
-        onPointerUp: (e) => _finish(e.pointerEvent),
-        onPointerCancel: _finish,
-      ),
+    key: ValueKey(horizontal ? 'start-width' : 'start-height'),
+    style: .new(
+      width: '100%',
+      height: '100%',
+      cursor: horizontal ? SystemMouseCursors.resizeLeftRight : SystemMouseCursors.resizeUpDown,
+    ),
+    event: .new(
+      behavior: .opaque,
+      onPointerDown: _start,
+      onPointerMove: (e) => _move(e.pointerEvent as PointerMoveEvent, horizontal),
+      onPointerUp: (e) => _finish(e.pointerEvent),
+      onPointerCancel: _finish,
     ),
   );
 

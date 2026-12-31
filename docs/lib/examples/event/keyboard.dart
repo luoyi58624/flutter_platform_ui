@@ -30,13 +30,13 @@ class KeyboardExample extends HookWidget {
           color: const .new(0xffffffff),
           bgColor: const .new(0xff116d61),
           borderRadius: .circular(12),
+          cursor: SystemMouseCursors.click,
           onFocus: const .new(
             outline: .new(outlineColor: .new(0xffcf8522), outlineWidth: 3),
           ),
           onTap: const .new(opacity: .75),
         ),
         event: .new(
-          cursor: SystemMouseCursors.click,
           config: const .new(keyboardActivation: .button),
           onTapDown: (e) => e.requestFocus(),
           onTap: (e) => add(e.keyEvent == null ? 'Click' : 'Key'),

@@ -41,9 +41,9 @@ class DragExample extends HookWidget {
                   borderRadius: .circular(10),
                   bgColor: const .new(0xffb55d21),
                   color: const .new(0xffffffff),
+                  cursor: SystemMouseCursors.move,
                 ),
                 event: .new(
-                  cursor: SystemMouseCursors.move,
                   onDragUpdate: (e) {
                     final next = position.value + e.delta;
                     position.value = .new(

@@ -34,16 +34,14 @@ class const ScrollPhysicsExample({super.key}) extends HookWidget {
                   style: .new(
                     height: 42,
                     alignment: .center,
+                    cursor: SystemMouseCursors.click,
                     onTap: const .new(opacity: .75),
                     color: const .new(0xff205694),
                     bgColor: i.isOdd
                         ? const .new(0xffdceeff)
                         : const .new(0xffecf6ff),
                   ),
-                  event: .new(
-                    cursor: SystemMouseCursors.click,
-                    onTap: (_) => selected.value = (title, i),
-                  ),
+                  event: .new(onTap: (_) => selected.value = (title, i)),
                   child: selected.value == (title, i)
                       ? 'Picked Row $i'
                       : 'Row $i',

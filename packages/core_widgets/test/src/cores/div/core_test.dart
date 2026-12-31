@@ -324,26 +324,27 @@ void main() {
     expect(element.currentStyle.box.bgColor, Color(0xff445566));
   });
 
-  group('事件光标与视图禁用', () {
+  group('样式光标与视图禁用', () {
     Widget shell(Widget child) => Directionality(
       textDirection: .ltr,
       child: TestFrame(alignment: .topLeft, child: child),
     );
 
-    testWidgets('样式 hover/tap cursor 覆盖事件基础光标，移除后恢复', (tester) async {
+    testWidgets('悬停和按压样式覆盖基础光标，移除后恢复最新值', (tester) async {
       final key = GlobalKey();
       var taps = 0;
       var cancels = 0;
       Widget tree(MouseCursor cursor, bool variants) => shell(
         Div(
           key: key,
-          style: Style(
+          style: .new(
             width: 100,
             height: 80,
-            onHover: variants ? Style(cursor: SystemMouseCursors.text) : null,
-            onTap: variants ? Style(cursor: SystemMouseCursors.grabbing) : null,
+            cursor: cursor,
+            onHover: variants ? .new(cursor: SystemMouseCursors.text) : null,
+            onTap: variants ? .new(cursor: SystemMouseCursors.grabbing) : null,
           ),
-          event: Event(cursor: cursor, onTap: (_) => taps++, onTapCancel: (_) => cancels++),
+          event: .new(onTap: (_) => taps++, onTapCancel: (_) => cancels++),
         ),
       );
       await tester.pumpWidget(tree(SystemMouseCursors.click, true));
@@ -370,29 +371,29 @@ void main() {
       expect(tester.renderObject(find.byKey(key)), same(render));
     });
 
-    testWidgets('程序更新事件 cursor 只刷新光标，不重排', (tester) async {
+    testWidgets('仅设置样式光标无需事件引擎，静止时更新或清除光标不重排', (tester) async {
       final key = GlobalKey();
-      await tester.pumpWidget(
-        shell(
-          Div(
-            key: key,
-            style: Style(width: 100, height: 80),
-            event: Event(cursor: SystemMouseCursors.click),
-          ),
-        ),
-      );
+      final style = Style(width: 100, height: 80, cursor: SystemMouseCursors.click);
+      await tester.pumpWidget(shell(Div(key: key, style: style)));
       final mouse = await tester.createGesture(kind: .mouse, pointer: 1);
       addTearDown(mouse.removePointer);
-      await mouse.addPointer(location: Offset(20, 20));
+      await mouse.addPointer(location: .new(20, 20));
       await tester.pump();
       expect(tester.binding.mouseTracker.debugDeviceActiveCursor(1), SystemMouseCursors.click);
       final render = tester.renderObject<RenderDiv>(find.byKey(key));
+      final element = DivElement.from(render)!;
+      expect(element.resourcesForTest.input, isFalse);
       final layouts = render.debugLayoutCount;
-      DivElement.from(render)!.setEventForTest(EventEngin.of(render)!.event!.copyWith(cursor: SystemMouseCursors.text));
+      element.replaceStyleForTest(style.copyWith(cursor: SystemMouseCursors.text));
       expect(tester.binding.hasScheduledFrame, isTrue);
       expect(render.debugNeedsPaint, isFalse);
+      expect(render.debugNeedsLayout, isFalse);
       await tester.pump();
       expect(tester.binding.mouseTracker.debugDeviceActiveCursor(1), SystemMouseCursors.text);
+      element.replaceStyleForTest(style.copyWith(cursor: null));
+      await tester.pump();
+      expect(tester.binding.mouseTracker.debugDeviceActiveCursor(1), SystemMouseCursors.basic);
+      expect(element.resourcesForTest.input, isFalse);
       expect(render.debugLayoutCount, layouts);
     });
 
@@ -414,7 +415,7 @@ void main() {
             onDisabled: Style(bgColor: Color(0xff445566), cursor: SystemMouseCursors.text),
           ),
           disabled: disabled,
-          event: hasEvent ? Event(cursor: SystemMouseCursors.help, onTap: (_) => taps++) : null,
+          event: hasEvent ? .new(onTap: (_) => taps++) : null,
         ),
       );
       await tester.pumpWidget(tree(true));

@@ -27,6 +27,7 @@ class ChoiceExample extends HookWidget {
           bgColor: const .new(0xffd9f5ee),
           fontSize: 16,
           fontWeight: .w600,
+          cursor: SystemMouseCursors.click,
           onHover: const .new(bgColor: .new(0xffb8eadd)),
           onSelected: const .new(
             bgColor: .new(0xff087568),
@@ -36,7 +37,6 @@ class ChoiceExample extends HookWidget {
           transition: const [.field(.bgColor)],
         ),
         event: .new(
-          cursor: SystemMouseCursors.click,
           config: const .new(keyboardActivation: .button),
           onTap: (_) => toggle(),
         ),

@@ -312,8 +312,7 @@ final class EventEngin {
       }
     }
     if (_render.attached &&
-        (old?.cursor != value?.cursor ||
-            old?.behavior != value?.behavior ||
+        (old?.behavior != value?.behavior ||
             (old?.onPointerEnter == null) != (value?.onPointerEnter == null) ||
             (old?.onPointerExit == null) != (value?.onPointerExit == null))) {
       RendererBinding.instance.ensureVisualUpdate();
@@ -411,8 +410,7 @@ final class EventEngin {
   }
 
   /// 仅回答自身是否挡住后方；纯键盘和焦点声明不会占用空白命中。
-  bool hitTestSelf(Offset position) =>
-      _event?.behavior == HitTestBehavior.opaque && (_shape.pointer || _event?.cursor != null);
+  bool hitTestSelf(Offset position) => _event?.behavior == .opaque && _shape.pointer;
 
   /// 高频移动在路线入口判别一次，不对每层重复检查滚轮、悬停和触控板。
   PointerEventDetails? _dispatchMove(PointerMoveEvent input, PointerEventDetails? previous) {

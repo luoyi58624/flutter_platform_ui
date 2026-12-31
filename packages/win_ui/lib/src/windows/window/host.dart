@@ -491,8 +491,8 @@ class _SlotState extends State<_Slot> {
   }
 
   Widget _handle(_Grip grip, {Widget? child}) => Div(
+    style: .new(cursor: grip.cursor),
     event: .new(
-      cursor: grip.cursor,
       onPointerDown: (e) {
         _begin(e.pointerEvent as PointerDownEvent, grip);
         if (_drag?.pointer == e.pointer) _unlockDrag = e.lockMouseDrag();
