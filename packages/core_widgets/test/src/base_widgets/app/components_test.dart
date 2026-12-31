@@ -77,24 +77,94 @@ void main() {
     }
   });
 
-  testWidgets('同一上下文按传入背景的明暗选取主题黑白色，再与该背景混色', (tester) async {
-    const white = Color(0xfff3f6fa);
-    const black = Color(0xff162436);
+  testWidgets('背景只选择明暗主题，四级文本色使用对应主题原色而非传入底色或容器覆盖', (tester) async {
+    const dayInk = Color(0xff345678), dayPaper = Color(0xfffff9ed);
+    const nightInk = Color(0xffc9daff), nightPaper = Color(0xff201327);
     const child = SizedBox.shrink();
-    await tester.pumpWidget(
-      const Div(
-        style: .new(vars: {Tokens.white: white, Tokens.black: black}),
+    const tree = Div(
+      style: .new(
+        vars: {
+          Tokens.text: Style(color: dayInk),
+          Tokens.bgColor: dayPaper,
+        },
+        onDark: .new(
+          vars: {
+            Tokens.text: Style(color: nightInk),
+            Tokens.bgColor: nightPaper,
+          },
+        ),
+      ),
+      child: Div(
+        style: .new(vars: {Tokens.currentColor: Color(0xffff0000), Tokens.currentBgColor: Color(0xff00ff00)}),
         child: child,
       ),
     );
-    final context = tester.element(find.byWidget(child));
-    for (final (bg, ink) in const <(Color, Color)>[(.new(0xff123456), white), (.new(0xffffe9cc), black)]) {
-      expect(bg.resolveTextColor(context), ink);
-      expect(bg.resolvePrimaryTextColor(context), ink.mix(bg, 20));
-      expect(bg.resolveSecondaryTextColor(context), ink.mix(bg, 40));
-      expect(bg.resolveTertiaryTextColor(context), ink.mix(bg, 60));
-      expect(bg.resolveQuaternaryTextColor(context), ink.mix(bg, 80));
+    for (final mode in Brightness.values) {
+      await tester.pumpWidget(
+        ThemeModeProvider(
+          data: .new(brightness: mode),
+          child: tree,
+        ),
+      );
+      final context = tester.element(find.byWidget(child));
+      for (final (bg, ink, paper) in const <(Color, Color, Color)>[
+        (.new(0xff123456), nightInk, nightPaper),
+        (.new(0xffffe9cc), dayInk, dayPaper),
+      ]) {
+        expect(bg.resolveTextColor(context), ink);
+        expect(bg.resolvePrimaryTextColor(context), ink.mix(paper, 20));
+        expect(bg.resolveSecondaryTextColor(context), ink.mix(paper, 40));
+        expect(bg.resolveTertiaryTextColor(context), ink.mix(paper, 60));
+        expect(bg.resolveQuaternaryTextColor(context), ink.mix(paper, 80));
+      }
     }
+  });
+
+  testWidgets('亮色页面的暗底文本只订阅暗表，只有四级色需要订阅主题底色', (tester) async {
+    const surface = Color(0xff123456);
+    const first = Color(0xffdceaff), second = Color(0xffccddff);
+    const paper = Color(0xff132030), nextPaper = Color(0xff251025);
+    final plain = <Color>[], graded = <Color>[];
+    final readers = Column(
+      children: [
+        Builder(
+          builder: (context) {
+            plain.add(surface.resolveTextColor(context));
+            return const SizedBox.shrink();
+          },
+        ),
+        Builder(
+          builder: (context) {
+            graded.add(surface.resolveSecondaryTextColor(context));
+            return const SizedBox.shrink();
+          },
+        ),
+      ],
+    );
+    Widget page(Color day, Color ink, Color bg) => Directionality(
+      textDirection: .ltr,
+      child: ThemeModeProvider(
+        data: const .new(brightness: .light),
+        child: Div(
+          style: .new(
+            vars: {Tokens.text: Style(color: day)},
+            onDark: .new(
+              vars: {
+                Tokens.text: Style(color: ink),
+                Tokens.bgColor: bg,
+              },
+            ),
+          ),
+          child: readers,
+        ),
+      ),
+    );
+    await tester.pumpWidget(page(const .new(0xff121212), first, paper));
+    await tester.pumpWidget(page(const .new(0xff242424), first, paper));
+    await tester.pumpWidget(page(const .new(0xff242424), second, paper));
+    await tester.pumpWidget(page(const .new(0xff242424), second, nextPaper));
+    expect(plain, [first, second]);
+    expect(graded, [first.mix(paper, 40), second.mix(paper, 40), second.mix(nextPaper, 40)]);
   });
 
   testWidgets('只读取已提供的颜色，缺少变量时断言指出对应的键', (tester) async {
