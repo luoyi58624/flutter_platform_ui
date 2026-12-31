@@ -224,10 +224,8 @@ class Tokens {
 /// 通过 `Div.of(context)` 读取最近的主题变量，仅订阅实际用到的键。
 extension TokenExt on StyleContext {
   /// 颜色由 App 或祖先 Div 提供，缺失时指出未配置的变量。
-  Color getColor(Object key) => _readColor(key);
-
-  Color _readColor(Object key, {Brightness? brightness}) {
-    final color = getVar<Color>(key, brightness: brightness);
+  Color getColor(Object key) {
+    final color = getVar<Color>(key);
     assert(color != null, '缺少颜色变量 $key，请在 App 或祖先 Div 的 style.vars 中配置。');
     return color!;
   }
@@ -263,27 +261,23 @@ extension TokenExt on StyleContext {
   Color get cardColor => getColor(Tokens.cardColor);
 
   /// [Tokens.text] 中配置的默认文字色。
-  Color get textColor => _readTextColor();
-
-  Color _readTextColor({Brightness? brightness}) {
-    final color = getVar<Style>(Tokens.text, brightness: brightness)?.color;
+  Color get textColor {
+    final color = getStyle(Tokens.text)?.color;
     assert(color != null, '请在 Tokens.text 的 Style 中设置 color。');
     return color!;
   }
 
-  _TextPalette get _containerPalette => .new(currentColor, currentBgColor);
-
-  /// 一级文本，跟随当前容器的前景和背景色。
-  Color get primaryTextColor => _containerPalette.primary;
+  /// 一级文本，跟随当前容器的前景色
+  Color get primaryTextColor => currentColor.mix(currentBgColor, 20);
 
   /// 二级文本，用于副标题和辅助说明。
-  Color get secondaryTextColor => _containerPalette.secondary;
+  Color get secondaryTextColor => currentColor.mix(currentBgColor, 40);
 
   /// 三级文本，用于时间等次要信息。
-  Color get tertiaryTextColor => _containerPalette.tertiary;
+  Color get tertiaryTextColor => currentColor.mix(currentBgColor, 60);
 
   /// 四级文本，用于弱化程度最高的附加信息。
-  Color get quaternaryTextColor => _containerPalette.quaternary;
+  Color get quaternaryTextColor => currentColor.mix(currentBgColor, 80);
 
   /// [Tokens.text] 中配置的默认图标色。
   Color get iconColor {
@@ -305,42 +299,33 @@ extension TokenExt on StyleContext {
   bool get removeHitPadding => getVar<bool>(Tokens.removeHitPadding) ?? false;
 }
 
-/// 容器配色与指定主题配色共用同一套文本层级。
-final class _TextPalette {
-  const _TextPalette(this.text, this.background);
-
-  final Color text;
-  final Color background;
-
-  Color get primary => text.mix(background, 20);
-  Color get secondary => text.mix(background, 40);
-  Color get tertiary => text.mix(background, 60);
-  Color get quaternary => text.mix(background, 80);
-}
-
 /// 背景色只决定使用亮色或暗色主题，不参与混色，也不读取容器的局部前景和背景。
 extension ColorTokenExt on Color {
-  Brightness get _brightness => isDark ? .dark : .light;
-
-  /// 只读取所选主题的 [Tokens.text]，不依赖主题底色。
-  Color resolveTextColor(BuildContext context) => Div.of(context)._readTextColor(brightness: _brightness);
-
-  /// 两个变量固定从同一张表读取，页面切换明暗不会改变选表。
-  _TextPalette _palette(BuildContext context) {
+  /// 正文只订阅文字样式；有层级时才读取同一主题的底色。
+  Color _resolveTextColor(BuildContext context, [int? scale]) {
     final div = Div.of(context);
-    final mode = _brightness;
-    return .new(div._readTextColor(brightness: mode), div._readColor(Tokens.bgColor, brightness: mode));
+    final Brightness brightness = isDark ? .dark : .light;
+    final color = div.getVar<Style>(Tokens.text, brightness: brightness)?.color;
+    assert(color != null, '请在 Tokens.text 的 Style 中设置 color。');
+    if (scale == null) return color!;
+
+    final bgColor = div.getVar<Color>(Tokens.bgColor, brightness: brightness);
+    assert(bgColor != null, '缺少颜色变量 ${Tokens.bgColor}，请在 App 或祖先 Div 的 style.vars 中配置。');
+    return color!.mix(bgColor!, scale);
   }
 
+  /// 只读取所选主题的 [Tokens.text]，不依赖主题底色。
+  Color resolveTextColor(BuildContext context) => _resolveTextColor(context);
+
   /// 一级文本色。
-  Color resolvePrimaryTextColor(BuildContext context) => _palette(context).primary;
+  Color resolvePrimaryTextColor(BuildContext context) => _resolveTextColor(context, 20);
 
   /// 二级文本色。
-  Color resolveSecondaryTextColor(BuildContext context) => _palette(context).secondary;
+  Color resolveSecondaryTextColor(BuildContext context) => _resolveTextColor(context, 40);
 
   /// 三级文本色。
-  Color resolveTertiaryTextColor(BuildContext context) => _palette(context).tertiary;
+  Color resolveTertiaryTextColor(BuildContext context) => _resolveTextColor(context, 60);
 
   /// 四级文本色。
-  Color resolveQuaternaryTextColor(BuildContext context) => _palette(context).quaternary;
+  Color resolveQuaternaryTextColor(BuildContext context) => _resolveTextColor(context, 80);
 }
