@@ -16,16 +16,12 @@ class MobileComponents extends PlatformComponents {
   MobileButtonState createButtonState() => .new();
 }
 
+MobileComponents get components => PlatformComponents.instance as MobileComponents;
+
 /// 移动按钮增大触控区域，按需在原按钮上挂载波纹。
 class MobileButtonState extends ButtonState {
-  /// 直接读取当前移动端的配置，不在按钮里保存副本。
-  bool get ripple {
-    final components = PlatformComponents.instance;
-    return components is MobileComponents && components.ripple;
-  }
-
   @override
-  Widget decorate(Div button) => ripple ? button.withRipple() : button;
+  Widget decorate(Div button) => components.ripple ? button.withRipple() : button;
 
   static const _plainStyle = Style(
     alignment: .center,
@@ -47,5 +43,5 @@ class MobileButtonState extends ButtonState {
   static final _rippleStyle = _plainStyle.copyWith(onTap: null);
 
   @override
-  Style get defaultStyle => ripple ? _rippleStyle : _plainStyle;
+  Style get defaultStyle => components.ripple ? _rippleStyle : _plainStyle;
 }

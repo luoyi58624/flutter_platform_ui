@@ -80,10 +80,9 @@ class ButtonState extends State<Button> {
     _onTap?.call(.new(globalPosition: .zero, localPosition: .zero, tapCount: 1));
   }
 
-  @override
-  Widget build(BuildContext context) {
+  Widget buildButton(BuildContext context) {
     final event = _event;
-    final button = Div(
+    return Div(
       style: widget.style ?? defaultStyle,
       event: event,
       semantics: .new(
@@ -100,6 +99,10 @@ class ButtonState extends State<Button> {
       focusNode: widget.focusNode,
       child: widget.child,
     );
-    return decorate(button);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return buildButton(context);
   }
 }
