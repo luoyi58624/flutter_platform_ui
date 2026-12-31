@@ -7,9 +7,9 @@ import 'package:flutter/semantics.dart' show SemanticsProperties;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 
 import '../../app/index.dart' show Tokens;
-import '../../basic/button/button.dart' show Button, ButtonThemeData;
-import '../checkbox/index.dart';
-import '../radio/index.dart';
+import '../../forms/checkbox/index.dart';
+import '../../forms/radio/index.dart';
+import '../button/button.dart' show Button, ButtonThemeData;
 
 part 'body.dart';
 part 'style.dart';

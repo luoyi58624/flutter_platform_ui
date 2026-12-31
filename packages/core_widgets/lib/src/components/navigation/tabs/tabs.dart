@@ -7,7 +7,7 @@ import 'package:core_widgets/widgets.dart';
 import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 
 import '../../app/index.dart' show Tokens;
-import '../../forms/button_group/button_group.dart';
+import '../../basic/button_group/button_group.dart';
 
 part 'strip.dart';
 part 'motion.dart';
