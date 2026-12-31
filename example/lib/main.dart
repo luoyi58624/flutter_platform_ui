@@ -1,6 +1,5 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart';
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 
 import 'main_event.dart' show RenderBoxEventDemo;
@@ -31,6 +30,7 @@ import 'src/pages/switch.dart';
 import 'src/pages/tag.dart';
 
 void main() {
+  Components.instance = const .new();
   runApp(const MainApp());
 }
 
@@ -52,10 +52,9 @@ class _MainAppState extends State<MainApp> {
 
   @override
   Widget build(BuildContext context) {
-    return ComponentProvider(
-      components: const Components(),
-      style: const Style(
-        onSelection: Style(bgColor: Color(0xff3367d1), color: Color(0xffffffff)),
+    return App(
+      style: const .new(
+        onSelection: .new(bgColor: .new(0xff3367d1), color: .new(0xffffffff)),
       ),
       child: WidgetsApp(
         color: const Color(0xffffffff),

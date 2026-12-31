@@ -1,3 +1,5 @@
+import 'package:flutter/rendering.dart' show RenderObject, RenderView;
+
 import '../../../flutter_widgets.dart';
 import '../../styles/selection/index.dart';
 import '../../styles/style/style.dart' show Style;
@@ -25,8 +27,36 @@ class ComponentProvider extends StatelessWidget {
   static Components? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_ComponentScope>()?.components;
 
-  /// 订阅最近的预设；未安装时使用 [Components] 的默认实现。
-  static Components of(BuildContext context) => maybeOf(context) ?? const .new();
+  /// 旧组件优先读取局部预设；新入口不安装作用域，直接使用应用实现。
+  static Components of(BuildContext context) => maybeOf(context) ?? Components.instance;
+
+  @override
+  Widget build(BuildContext context) => Div(
+    style: App._rootStyle(components.style.merge(style)),
+    child: _ComponentScope(components: components, child: child),
+  );
+}
+
+/// 在视图根部合并 [Components.instance] 的样式，不向子树注入组件实现。
+///
+/// 放在 WidgetsApp 和路由之外。局部调整样式请使用 [Div]。
+final class App extends StatelessWidget {
+  const App({super.key, this.style, required this.child});
+
+  /// 覆盖全局预设。变量按键合并，暗色和选区样式按字段合并。
+  final Style? style;
+
+  /// 应用根组件，通常是 WidgetsApp 或包含它的组件。
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    // 允许无布局的启动包装，但不能在已有布局、页面或另一个 App 中重新安装根样式。
+    if (context.findAncestorRenderObjectOfType<RenderObject>() is! RenderView) {
+      throw FlutterError('App 只能放在视图根部，不能局部插入。局部样式请使用 Div。');
+    }
+    return Div(style: _rootStyle(Components.instance.style.merge(style)), child: child);
+  }
 
   /// 在明暗两层分别用变量补齐绘制颜色，显式颜色不反写变量。
   static Style _rootStyle(Style source) {
@@ -40,12 +70,6 @@ class ComponentProvider extends StatelessWidget {
       onDark: dark == null ? null : _rootStyle(dark),
     );
   }
-
-  @override
-  Widget build(BuildContext context) => Div(
-    style: _rootStyle(components.style.merge(style)),
-    child: _ComponentScope(components: components, child: child),
-  );
 }
 
 /// 浮层只捕获组件预设，样式和变量由挂载位置的 Div 祖先提供。
@@ -68,6 +92,17 @@ class _ComponentScope extends InheritedTheme {
 @immutable
 class Components {
   const Components();
+
+  static Components? _instance;
+
+  /// 当前 isolate 唯一的组件实现。未显式指定时，首次读取使用内核默认实现。
+  static Components get instance => _instance ??= const .new();
+
+  /// 在 main 中、runApp 之前指定一次。已创建的 Element 不会随全局赋值替换。
+  static set instance(Components value) {
+    if (_instance != null) throw StateError('请在首次使用组件前设置 Components.instance，运行中不能更换实现。');
+    _instance = value;
+  }
 
   /// 根样式。覆写时可用 `super.style.merge(...)` 保留默认变量和暗色覆盖。
   Style get style => const .new(

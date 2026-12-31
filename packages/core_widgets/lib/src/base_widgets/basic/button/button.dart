@@ -56,6 +56,14 @@ class ButtonThemeData with _$ButtonThemeData {
   }
 }
 
+/// 组件库可在 [Components] 子类上实现此接口，替换按钮的交互或内容。
+///
+/// 接口跟随按钮放在基础组件层，内核无需依赖具体控件。
+abstract interface class ButtonFactory {
+  /// 接收完整声明，只在挂载新节点时调用。后续声明由 [ButtonElement.update] 同步。
+  ButtonElement createButtonElement(Button button);
+}
+
 /// 自带简易外观的按钮。直接使用 [Div] 的布局、内容和焦点机制。
 ///
 /// 普通按钮在宽松约束下按内容布局；父级强制尺寸时，可用 [Center] 放松约束。
@@ -101,8 +109,12 @@ class Button extends Div {
   @protected
   Style? get defaultStyle => null;
 
+  /// 保留原始声明，由应用实现选择节点类型。更新时复用同一个节点。
   @override
-  ButtonElement createElement() => .new(this);
+  ButtonElement createElement() => switch (Components.instance) {
+    ButtonFactory factory => factory.createButtonElement(this),
+    _ => .new(this),
+  };
 
   /// 优先使用 [event] 中的点击回调。默认 Enter 首按、空格松开时激活，
   /// 可通过 [EventConfig.keyboardActivation] 覆盖，不影响自定义按键回调。
