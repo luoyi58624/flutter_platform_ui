@@ -7,6 +7,10 @@ class ButtonGroupState<D> extends State<ButtonGroup<D>>
   Style get style => _style;
   late Style _style;
 
+  /// 外框和各项共用本次构建读取的 [Tokens.button]。
+  ButtonThemeData get themeData => _themeData;
+  late ButtonThemeData _themeData;
+
   /// 普通命令组不读写表单，也不保留上次点击的值。
   @override
   bool get formBound => widget.mode != null && super.formBound;
@@ -183,38 +187,31 @@ class ButtonGroupState<D> extends State<ButtonGroup<D>>
     _nodes[idAt(enabled[target])]?.requestFocus();
   }
 
-  /// 外框和各项使用同一份 [Tokens.button]，组内只保留外侧圆角。
+  /// 整组只裁剪外侧圆角，描边和分隔线由各平台绘制。
   @protected
   @mustCallSuper
   Style buildDefaultStyle() {
-    final theme = StyleContext(context).getVar<ButtonThemeData>(Tokens.button);
-    return .new(borderRadius: theme?.rounded == null ? null : .circular(theme!.rounded!), clipBehavior: .antiAlias);
+    final rounded = themeData.rounded;
+    return .new(borderRadius: rounded == null ? null : .circular(rounded), clipBehavior: .antiAlias);
   }
 
   /// 与普通按钮共用排版和尺寸。铺满时宽度由布局等分。
   @protected
   @mustCallSuper
   Style buildButtonStyle(int index) {
-    final theme = StyleContext(context).getVar<ButtonThemeData>(Tokens.button);
-    if (theme == null) return widget.children[index].label is Widget ? _defaultItem : _textItem;
-    final width = theme.borderWidth ?? (theme.borderColor == null ? 0.0 : 1.0);
     return .new(
       alignment: .center,
       widthFactor: 1,
       heightFactor: 1,
       userSelect: .none,
       cursor: SystemMouseCursors.click,
-      minWidth: widget.block ? 0 : theme.minWidth,
-      minHeight: theme.minHeightFor(block: widget.block),
-      fontSize: theme.fontSize,
-      fontWeight: theme.fontWeight,
-      iconSize: theme.iconSize,
-      bgColor: theme.bgColor,
-      padding: theme.padding,
-      border: width > 0 ? .all(borderWidth: width, borderColor: theme.borderColor) : null,
-      onSelected: _defaultItem.onSelected,
-      onDisabled: _defaultItem.onDisabled,
-      onFocusVisible: _defaultItem.onFocusVisible,
+      minWidth: widget.block ? 0 : themeData.minWidth,
+      minHeight: themeData.minHeightFor(block: widget.block),
+      fontSize: themeData.fontSize,
+      fontWeight: themeData.fontWeight,
+      iconSize: themeData.iconSize,
+      bgColor: themeData.bgColor,
+      padding: themeData.padding,
     );
   }
 
@@ -302,6 +299,7 @@ class ButtonGroupState<D> extends State<ButtonGroup<D>>
   @override
   Widget build(BuildContext context) {
     _entry = _focusEntry();
+    if (widget.inheritTheme) _themeData = StyleContext(context).getVar<ButtonThemeData>(Tokens.button)!;
     final defaults = widget.inheritTheme ? buildDefaultStyle() : const Style();
     _style = defaults.merge(widget.style).resolveEnvironment(context);
     return Div(

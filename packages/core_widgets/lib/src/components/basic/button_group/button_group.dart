@@ -14,7 +14,6 @@ import '../button/button.dart' show Button, ButtonThemeData;
 
 part 'body.dart';
 part 'state.dart';
-part 'style.dart';
 
 /// 连续排列的按钮。泛型 D 是整组的绑定值类型，不是单个选项的类型。
 ///

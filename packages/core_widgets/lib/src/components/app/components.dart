@@ -5,6 +5,7 @@ import 'package:core_widgets/style.dart' show SelectionStyle, Style;
 import '../basic/button/button.dart' show ButtonState, ButtonThemeData;
 import '../basic/button/default.dart' show DefaultButtonState;
 import '../basic/button_group/button_group.dart' show ButtonGroupState;
+import '../basic/button_group/default.dart' show DefaultButtonGroupState;
 import '../basic/icon_button/icon_button.dart' show IconButtonState;
 import '../forms/checkbox/checkbox.dart' show CheckboxState;
 import '../forms/checkbox/default.dart' show DefaultCheckboxState;
@@ -118,7 +119,7 @@ class Components {
   ButtonState createButtonState() => DefaultButtonState();
 
   /// 每个按钮组独立维护绑定值和焦点，平台只创建对应类型的状态。
-  ButtonGroupState<D> createButtonGroupState<D>() => .new();
+  ButtonGroupState<D> createButtonGroupState<D>() => DefaultButtonGroupState<D>();
 
   /// 每次挂载创建独立的图标按钮状态。
   IconButtonState createIconButtonState() => .new();
