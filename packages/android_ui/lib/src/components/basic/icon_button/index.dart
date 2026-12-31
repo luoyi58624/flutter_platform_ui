@@ -1,7 +1,7 @@
 import 'package:android_ui/src/core.dart';
 
 import '../../../commons/contrast.dart';
-import '../../../commons/ripple.dart';
+import '../../../commons/ripple/index.dart';
 import '../../feedback/tooltip/index.dart' show AndroidTooltip;
 
 part 'm2.dart';

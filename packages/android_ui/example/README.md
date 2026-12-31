@@ -23,6 +23,14 @@
 
 [窄屏总览](screenshots/m2-phone.png) · [深色模式](screenshots/m2-dark.png) · [弹出菜单](screenshots/m2-popup.png) · [RTL 菜单](screenshots/m2-menu-rtl.png) · [语义色按钮](screenshots/m2-button-wide.png)
 
+<a id="ripple"></a>
+
+## 波纹对照
+
+打开 **操作 → 按钮 → 外观与语义色**，在[波纹对照](lib/src/examples/button_variants.dart)中按住左边缘再松开。三颗基础按钮使用相同的颜色、尺寸和圆角。第一颗固定 M2，第二颗固定 M3，第三颗跟随顶栏。点击任一颗，下方会显示对应的扩展写法。
+
+![同一落点，左侧 M2 纯色扩散，右侧 M3 颗粒扩散](../../../docs/docs/android_ui/ripple.gif)
+
 ## 顶栏更多菜单
 
 在「操作 → [更多菜单](lib/src/examples/more_button.dart)」里打开顶栏三点。两行仅切换当前版本的默认样式和 Material UI 自定义样式。两套配色和圆角都使用同一组 AndroidButton，保留点击次数，不加载官方按钮。

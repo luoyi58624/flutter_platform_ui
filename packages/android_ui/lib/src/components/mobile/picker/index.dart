@@ -1,7 +1,7 @@
 import 'package:android_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show Picker, PickerOptionState;
 
-import '../../../commons/ripple.dart';
+import '../../../commons/ripple/index.dart';
 
 part 'm2.dart';
 part 'm3.dart';

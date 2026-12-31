@@ -6,7 +6,7 @@ import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useMemoized, 
 import 'package:material_ui/material_ui.dart' show Icons;
 
 import '../../../commons/contrast.dart';
-import '../../../commons/ripple.dart';
+import '../../../commons/ripple/index.dart';
 import '../../../commons/shadow.dart';
 import '../../data/list_tile/index.dart';
 

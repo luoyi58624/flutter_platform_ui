@@ -1,6 +1,6 @@
 import 'package:android_ui/src/core.dart';
 
-import '../../../commons/ripple.dart';
+import '../../../commons/ripple/index.dart';
 import '../../../commons/shadow.dart';
 
 part 'm2.dart';

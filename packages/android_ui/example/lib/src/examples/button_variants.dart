@@ -1,3 +1,5 @@
+import 'package:core_widgets/base_widgets.dart' show Button;
+
 import '../widgets/demo_imports.dart';
 import '../widgets/my_card.dart';
 
@@ -18,6 +20,7 @@ class _Variants extends StatefulWidget {
 
 class _VariantsState extends State<_Variants> {
   final _variant = ValueNotifier<ComponentVariant?>(.outline);
+  String _usage = '.withRipple()';
   static const _colors = {
     ThemeType.primary: '主色',
     ThemeType.secondary: '次要',
@@ -75,6 +78,34 @@ class _VariantsState extends State<_Variants> {
             ],
           ),
         ),
+        const AndroidDivider(),
+        const DemoTitle('波纹对照'),
+        const Text('按住按钮边缘再松开。切换顶栏版本后，只有「跟随」的波纹会变。点击查看写法。'),
+        Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: [
+            for (final version in const <AndroidVersion?>[.m2, .m3, null])
+              Button(
+                style: const .new(
+                  width: 208,
+                  minHeight: 68,
+                  borderRadius: .all(.circular(16)),
+                  bgColor: .new(0xff252038),
+                  color: .new(0xffeadfff),
+                ),
+                onTap: (_) => setState(() {
+                  _usage = version == null ? '.withRipple()' : '.withRipple(version: .${version.name})';
+                }),
+                child: switch (version) {
+                  .m2 => 'M2 · 纯色',
+                  .m3 => 'M3 · 颗粒',
+                  null => m3 ? '跟随 · M3' : '跟随 · M2',
+                },
+              ).withRipple(version: version),
+          ],
+        ),
+        Text(_usage),
       ],
     );
   }

@@ -45,6 +45,25 @@ void main() {
     expect(GalleryFind.text('可报名 · 余 4 席'), findsOneWidget);
   });
 
+  testWidgets('波纹对照：两颗固定版本，第三颗跟随顶栏，点击展示对应的扩展写法', (tester) async {
+    await Evidence.mount(tester, GalleryApp(initialPage: Exhibit.named('button')), const .new(1280, 960));
+    Finder button(String label) => find.byWidgetPredicate((w) => w is Div && w.child == label);
+    expect(button('跟随 · M2'), findsOneWidget);
+    await tester.tap(find.byKey(const .new('version')));
+    await tester.pumpAndSettle();
+    for (final (label, usage) in [
+      ('M2 · 纯色', '.withRipple(version: .m2)'),
+      ('M3 · 颗粒', '.withRipple(version: .m3)'),
+      ('跟随 · M3', '.withRipple()'),
+    ]) {
+      final option = button(label);
+      await tester.ensureVisible(option);
+      await tester.tap(option);
+      await tester.pumpAndSettle();
+      expect(GalleryFind.text(usage), findsOneWidget);
+    }
+  });
+
   testWidgets('RTL 大字窄屏：确认途中离开不残留计时器', (tester) async {
     final key = await Evidence.mount(
       tester,

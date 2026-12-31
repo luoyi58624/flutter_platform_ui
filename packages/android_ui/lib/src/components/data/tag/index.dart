@@ -4,7 +4,7 @@ import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useEffect, us
 import 'package:material_ui/material_ui.dart' show Icons, MaterialLocalizations;
 
 import '../../../commons/contrast.dart';
-import '../../../commons/ripple.dart';
+import '../../../commons/ripple/index.dart';
 
 part 'm2.dart';
 part 'm3.dart';

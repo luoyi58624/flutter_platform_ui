@@ -118,7 +118,7 @@ export 'package:core_widgets/foundation.dart' show Shortcut;
 export 'package:material_ui/material_ui.dart' show Icons;
 
 export 'src/commons/color.dart' show AndroidColor, AndroidColors;
-export 'src/commons/ripple.dart' show AndroidRippleExt, AndroidRippleController;
+export 'src/commons/ripple/index.dart' show AndroidRippleExt, AndroidRippleController;
 export 'src/commons/shadow.dart' show AndroidShadow;
 export 'src/app/index.dart' show AndroidVersion, AndroidComponents, AndroidSelectionStyle;
 export 'src/selection/menus.dart' show AndroidSelectionMenus;

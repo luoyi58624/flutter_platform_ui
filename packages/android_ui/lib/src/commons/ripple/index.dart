@@ -1,10 +1,17 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart' show ContainerRenderObjectMixin;
+import 'package:flutter/scheduler.dart' show SchedulerBinding, Ticker;
 import 'package:flutter/services.dart' show PhysicalKeyboardKey;
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:android_ui/src/core.dart';
+
+import '../../app/index.dart' show AndroidVersion;
+
+part 'm2.dart';
+part 'm3.dart';
 
 /// 在原视图上方绘制波纹。不复制视图，不接管点击、焦点或语义。
 extension AndroidRippleExt on Div {
@@ -23,6 +30,9 @@ extension AndroidRippleExt on Div {
 
   /// 指针默认从落点扩散，键盘和 [center] 从中心扩散。[radius] 可指定固定半径。
   /// 默认沿视图圆角或路径裁剪，视图声明的裁剪方式优先于 [clipBehavior]。
+  ///
+  /// [version] 默认跟随应用注入的 AndroidComponents。传 `.m2` 或 `.m3` 只改变本次扩展，
+  /// 不切换视图本身的主题。M2 是纯色扩散，M3 是 Android 的颗粒波纹。
   /// 默认沿用实际文字色。M2 悬停 / 按压为 4% / 25%，M3 为 8% / 10%。
   /// [color]、[hoverColor] 可分别换色，
   /// [opacity]、[hoverOpacity] 调整强度。[hoverRadius] 仅限制圆形悬停区。
@@ -33,6 +43,7 @@ extension AndroidRippleExt on Div {
   /// [indicator] 将波纹对准选择标记；[follow] 让它跟随移动的滑块，
   /// [followSpread] 是滑块半径以外的留白。使用 [controller] 时由独立热区转发事件。
   Widget withRipple({
+    AndroidVersion? version,
     Color? color,
     Color? hoverColor,
     double? hoverOpacity,
@@ -112,7 +123,12 @@ extension AndroidRippleExt on Div {
                           h,
                           const ValueKey(#hover),
                         ),
-                      for (final wave in waves) place(wave.paint(r, tint ?? wave.color), r, ObjectKey(wave)),
+                      for (final wave in waves)
+                        place(
+                          wave.paint(r, tint ?? wave.color, indicator != null || follow != null ? null : size),
+                          r,
+                          ObjectKey(wave),
+                        ),
                     ],
                   );
                 },
@@ -123,7 +139,7 @@ extension AndroidRippleExt on Div {
     return HookBuilder(
       key: key == null ? null : ValueKey(key),
       builder: (context) {
-        final m3 = context.useM3;
+        final m3 = version == null ? context.useM3 : version == .m3;
         final hoverAlpha = hoverOpacity ?? (m3 ? .08 : .04);
         final pressAlpha = opacity ?? (m3 ? .10 : .25);
         final stack = useMemoized(GlobalKey.new);
@@ -152,7 +168,9 @@ extension AndroidRippleExt on Div {
               ? Offset.zero
               : box.globalToContent(event.globalPosition) + box.contentOrigin - rect.center;
           final source = event.keyEvent?.physicalKey ?? event.pointer;
-          final wave = _Wave(source, delta, strength, ink(host), waves);
+          final wave = m3
+              ? _M3Wave(source, delta, strength, ink(host), waves, View.of(context).devicePixelRatio)
+              : _M2Wave(source, delta, strength, ink(host), waves);
           waves.value = [...waves.value, wave];
         }
 
@@ -264,68 +282,20 @@ class AndroidRippleController {
   }
 }
 
-/// 每个指针或物理按键独立计时。短按也完成扩散，长按保持到释放。
-class _Wave {
-  _Wave(this.source, Offset delta, double opacity, this.color, this.waves)
-    : fadeIn = Animation(
-        keyframes: {
-          0: const .new(opacity: 0),
-          100: .new(opacity: opacity),
-        },
-        animationDuration: const .new(milliseconds: 100),
-        animationFillMode: .forwards,
-        animationTimingFunction: _curve,
-      ),
-      expansion = Animation(
-        keyframes: {
-          0: .new(transform: .matrix(.3, 0, 0, .3, delta.dx, delta.dy)),
-          100: const .new(transform: .scale(1)),
-        },
-        animationDuration: _duration,
-        animationFillMode: .forwards,
-        animationTimingFunction: _curve,
-      ) {
-    _timer = Timer(_duration, () {
-      if (_released) _fade(false);
-    });
-  }
+/// 版本在按下时确定，换肤或多指交叠时每一圈按自己的时序退出。
+sealed class _Wave {
+  _Wave(this.source, this.color, this.waves);
 
-  static const _curve = Cubic(0, 0, .2, 1);
-  static const _duration = Duration(milliseconds: 250);
   final Object source;
   final Color color;
   final ValueNotifier<List<_Wave>> waves;
-  final Animation fadeIn, expansion;
-  late Timer _timer;
-  bool _released = false;
-  Duration? _exit;
 
-  void release({bool cancel = false}) {
-    if (_released) return;
-    _released = true;
-    if (cancel || !_timer.isActive) _fade(cancel);
+  Widget paint(double radius, Color tint, Size? bounds);
+  void release({bool cancel = false});
+  void dispose();
+
+  void finish() {
+    waves.value = [...waves.value]..remove(this);
+    dispose();
   }
-
-  void _fade(bool cancel) {
-    _timer.cancel();
-    _exit = Duration(milliseconds: cancel ? 75 : 300);
-    waves.value = [...waves.value];
-    _timer = Timer(_exit!, () => waves.value = [...waves.value]..remove(this));
-  }
-
-  void dispose() => _timer.cancel();
-
-  /// 动画由 Div 执行。扩散、淡入和退出各自保留进度。
-  Widget paint(double r, Color tint) => Div(
-    style: .new(
-      width: r * 2,
-      height: r * 2,
-      opacity: _exit == null ? 1 : 0,
-      transition: [.field(.opacity, _exit ?? const .new(milliseconds: 300), _curve)],
-      animation: [expansion],
-    ),
-    child: Div(
-      style: .new(width: r * 2, height: r * 2, borderRadius: .circular(r), bgColor: tint, animation: [fadeIn]),
-    ),
-  );
 }

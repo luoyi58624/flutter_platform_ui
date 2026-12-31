@@ -24,3 +24,9 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+
+flutter:
+  shaders:
+    - packages/android_ui/src/commons/ripple/m3.frag
+  licenses:
+    - lib/src/commons/ripple/LICENSE

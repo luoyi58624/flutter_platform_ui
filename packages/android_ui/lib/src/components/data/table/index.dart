@@ -2,7 +2,7 @@ import 'package:android_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show Table, TableController;
 import 'package:material_ui/material_ui.dart' show Icons;
 
-import '../../../commons/ripple.dart';
+import '../../../commons/ripple/index.dart';
 import '../../basic/icon/index.dart';
 import '../../basic/icon_button/index.dart';
 import '../../form/checkbox/index.dart';

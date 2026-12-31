@@ -2,7 +2,7 @@ import 'package:android_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show Tooltip, Tree, TreeController, TreeItem;
 
 import '../../../commons/contrast.dart';
-import '../../../commons/ripple.dart';
+import '../../../commons/ripple/index.dart';
 import '../../feedback/tooltip/index.dart';
 
 part 'm2.dart';

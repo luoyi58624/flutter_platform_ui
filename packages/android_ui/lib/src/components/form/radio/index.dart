@@ -3,7 +3,7 @@ import 'package:core_widgets/base_widgets.dart' show Radio, RadioGroup;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useMemoized;
 import 'package:material_ui/material_ui.dart' show Icons;
 
-import '../../../commons/ripple.dart';
+import '../../../commons/ripple/index.dart';
 import '../choice_content.dart';
 
 part 'm2.dart';

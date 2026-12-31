@@ -7,7 +7,7 @@ import 'package:flutter/services.dart' show KeyDownEvent;
 import 'package:material_ui/material_ui.dart' show Icons, MaterialLocalizations;
 
 import '../../../commons/contrast.dart';
-import '../../../commons/ripple.dart';
+import '../../../commons/ripple/index.dart';
 import '../picker_appearance.dart';
 
 part 'clock.dart';

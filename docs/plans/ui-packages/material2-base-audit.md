@@ -67,9 +67,9 @@ class BrandButton extends StatelessWidget {
 
 ## 按钮波纹：哪些是使用场景，哪些是实现选择
 
-**普通按钮只调用一次 [`.withRipple()`](../../../packages/android_ui/lib/src/commons/ripple.dart)。** 外层 `Div` 监听冒泡事件，`Stack` 第一层直接挂载原视图，第二层只绘制反馈，不接收点击。扩展读取已生效的字色、圆角和路径，不复制按钮，也不改写它的裁剪、事件、焦点或语义。[回归测试](../../../packages/android_ui/test/android_button_test.dart)检查的是同一个实例。
+**普通按钮只调用一次 [`.withRipple()`](../../../packages/android_ui/lib/src/commons/ripple/index.dart)。** 外层 `Div` 监听冒泡事件，`Stack` 第一层直接挂载原视图，第二层只绘制反馈，不接收点击。扩展读取已生效的字色、圆角和路径，不复制按钮，也不改写它的裁剪、事件、焦点或语义。[回归测试](../../../packages/android_ui/test/android_button_test.dart)检查的是同一个实例。
 
-按钮默认按文字色叠加 4% 悬停和 25% 波纹。调用方可以[分别覆盖](../../docs/android_ui/basics.md#ripple)。只开放 `Style` 的表格行、树行和输入框用同一扩展的 `feedback` 生成状态色，不为编辑或拖动新增点击手势。
+M2 按钮默认按文字色叠加 4% 悬停和 25% 波纹。扩展默认跟随 `AndroidComponents.version`，调用方也可以[只切换波纹或覆盖反馈色](../../docs/android_ui/basics.md#ripple)。只开放 `Style` 的表格行、树行和输入框用同一扩展的 `feedback` 生成状态色，不为编辑或拖动新增点击手势。
 
 | 操作 | 实际要解决的问题 | 由谁处理 |
 | --- | --- | --- |

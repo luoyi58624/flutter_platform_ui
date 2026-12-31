@@ -1,6 +1,6 @@
 import '../core.dart';
 import 'contrast.dart';
-import 'ripple.dart';
+import 'ripple/index.dart';
 
 /// 行的反馈色，以及扣除已有底色后的各状态波纹强度。
 typedef _RowWave = ({Color color, double idle, double hover, double focus});

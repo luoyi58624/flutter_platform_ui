@@ -5,7 +5,7 @@ import 'package:core_widgets/base_widgets.dart' show Notice, NoticeController, O
 import 'package:material_ui/material_ui.dart' show Icons;
 
 import '../../../commons/contrast.dart';
-import '../../../commons/ripple.dart';
+import '../../../commons/ripple/index.dart';
 
 part 'm2.dart';
 part 'm3.dart';

@@ -49,9 +49,25 @@ void main() {
 | 顶栏 / 底部导航 | 56 / 56 | 64 / 80，底部选中图标使用 64 × 32 指示器 |
 | 卡片 / 弹窗 | 卡面加投影 | 低层和高层表面，圆角分别为 12 / 28 |
 | 工具提示 | 最小高度 32，宽度不超过 280 | [纯文本提示](https://github.com/androidx/androidx/blob/androidx-main/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Tooltip.kt)最小 40 × 24、最大宽度 200，滑块数值提示共用反色底 |
-| `withRipple()` | 悬停 4%，按下 25% | 悬停 8%，按下 10%；显式传入的透明度优先 |
+| `withRipple()` | 纯色扩散，悬停 4%，波纹 25% | 颗粒扩散，悬停 8%，波纹底色 10% |
 
 [M2](lib/src/app/m2.dart) 和 [M3](lib/src/app/m3.dart) 各自提供浅色和深色预设，不读取系统壁纸。M3 参考 [Android 官方说明中的颜色角色、形状与层级](https://developer.android.com/develop/ui/compose/designsystems/material3)。`success`、`info`、`warning` 等扩展语义色，以及表格、树等控件沿用本项目 API，不是 Android 原生控件的封装。
+
+## 单独切换波纹
+
+`AndroidButton` 等控件已自带波纹。给基础 `Button` 或 `Div` 添加反馈时，只调用一次 [`.withRipple()`](lib/src/commons/ripple/index.dart)：
+
+```dart
+final themed = button.withRipple();                // 跟随 AndroidComponents.version
+final solid = button.withRipple(version: .m2);     // 只用 M2 波纹，保留按钮外观
+final patterned = button.withRipple(version: .m3); // 只用 M3 波纹
+```
+
+任选一种，把返回的视图放进布局。版本在按下时确定，切换版本不影响正在播放的波纹。两版都默认取当前文字色，显式传入的 `color`、`opacity`、`hoverColor`、`hoverOpacity` 优先。不需要再套一层 `ComponentProvider`。
+
+[M2](lib/src/commons/ripple/m2.dart) 保留原来的纯色圆扩散。[M3](lib/src/commons/ripple/m3.dart) 移植 Android SDK 36.1 的 [RippleAnimationSession](https://github.com/aosp-mirror/platform_frameworks_base/blob/main/graphics/java/android/graphics/drawable/RippleAnimationSession.java) 和 [RippleShader](https://github.com/aosp-mirror/platform_frameworks_base/blob/main/graphics/java/android/graphics/drawable/RippleShader.java)，不是 Flutter Material 的 `InkSparkle`。入场 450 ms，按住停在半程，释放后 375 ms 淡出。短按也会先完成入场。
+
+[按住对比两版效果](example/README.md#ripple) · [Android 原生参考帧及采集方法](test/fixtures/README.md) · [逐帧回归测试](test/ripple_test.dart)
 
 ## 共用基础组件主题
 

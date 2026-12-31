@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:android_ui/src/core.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
@@ -162,6 +164,28 @@ void main() {
         await tester.pump();
         if (pulse == null) {
           expect(_waves, findsNothing);
+          expect(find.byType(CustomPaint), findsNothing);
+        } else if (version == .m3) {
+          expect(_waves, findsNothing, reason: 'M3 不应再叠画 M2 的纯色圆');
+          await tester.pump(const .new(milliseconds: 450));
+          final layer = tester.widget<CustomPaint>(find.byType(CustomPaint));
+          // 单独采样波纹中心，不让下方的按钮文字或悬停层干扰前景色。
+          final recorder = ui.PictureRecorder();
+          final canvas = Canvas(recorder)..translate(-layer.size.width / 2, -layer.size.height / 2);
+          layer.painter!.paint(canvas, layer.size);
+          final picture = recorder.endRecording();
+          addTearDown(picture.dispose);
+          final rgba = await tester.runAsync(() async {
+            final image = await picture.toImage(1, 1);
+            try {
+              return (await image.toByteData())!.buffer.asUint8List();
+            } finally {
+              image.dispose();
+            }
+          });
+          // Android 在进度 0.4 开始淡出底色，停在 0.5 时还剩 5/6。
+          final alpha = (255 * pulse.a * opacity).round() * 5 / 6;
+          expect(rgba, orderedEquals([for (final v in [pulse.r, pulse.g, pulse.b, 1]) closeTo(v * alpha, 1)]));
         } else {
           final paint = tester.widget<Div>(_waves).style!;
           expect(paint.bgColor, pulse);
