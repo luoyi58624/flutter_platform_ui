@@ -1,5 +1,5 @@
 import 'package:core_widgets/base_widgets.dart'
-    show ButtonThemeData, Components, IconButtonThemeData, ThemeType, Tokens, transparent;
+    show ButtonThemeData, Components, IconButtonThemeData, RadioThemeData, ThemeType, Tokens, transparent;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
@@ -198,6 +198,8 @@ class WinComponents extends Components {
 
   IconButtonThemeData get _iconButton => .new(size: 24, iconSize: 16, rounded: win7 ? 3 : 0);
 
+  static const _radio = RadioThemeData(size: 13, style: .new(minWidth: 0, minHeight: 24), spacing: 8);
+
   Style _palette({required double font, required Color primary, Style? selection}) => .new(
     onSelection: selection,
     vars: {
@@ -235,6 +237,7 @@ class WinComponents extends Components {
       ),
       Tokens.button: _button,
       Tokens.iconButton: _iconButton,
+      Tokens.radio: _radio,
     },
     onDark: .new(
       vars: {

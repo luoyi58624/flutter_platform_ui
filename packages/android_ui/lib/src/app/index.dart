@@ -9,6 +9,7 @@ import 'package:core_widgets/base_widgets.dart'
         IconButtonThemeData,
         InputThemeData,
         PickerThemeData,
+        RadioThemeData,
         SliderThemeData,
         SwitchThemeData,
         ThemeType,

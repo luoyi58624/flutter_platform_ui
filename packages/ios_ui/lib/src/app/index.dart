@@ -1,5 +1,5 @@
 import 'package:core_widgets/base_widgets.dart'
-    show ButtonThemeData, Components, IconButtonThemeData, ThemeType, Tokens, transparent;
+    show ButtonThemeData, Components, IconButtonThemeData, RadioThemeData, ThemeType, Tokens, transparent;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
@@ -121,6 +121,11 @@ class IosComponents extends Components {
           padding: const .symmetric(horizontal: 16, vertical: 8),
         ),
         Tokens.iconButton: const IconButtonThemeData(size: 44, iconSize: 22, rounded: 22),
+        Tokens.radio: const RadioThemeData(
+          size: 23,
+          style: .new(minWidth: 44, minHeight: 44, alignment: .center, widthFactor: 1, heightFactor: 1),
+          spacing: 8,
+        ),
       },
       onDark: .new(
         vars: {

@@ -23,10 +23,10 @@ class IosCheckboxState<T> extends CheckboxState<T> {
 /// iOS 单选标记，与其他平台使用相同的分组焦点和键盘遍历。
 class IosRadioState<T> extends RadioState<T> {
   @override
-  Style get style => super.style.merge(_ChoiceBody.styleOf(context));
+  Style buildDefaultStyle() => _ChoiceBody.styleOf(context).merge(super.buildDefaultStyle());
 
   @override
-  Widget buildRadio(BuildContext context) => _ChoiceBody(checked: checked, radio: true);
+  Widget buildRadio(BuildContext context) => _ChoiceBody(checked: checked, radio: true, size: themeData.size);
 }
 
 /// 外层 Div 承担焦点、键盘与单次点击，动画只更新标记，不复制语义动作。
@@ -64,7 +64,7 @@ class _ChoiceBody extends StatelessWidget {
             curve: Curves.easeOutCubic,
             tween: Tween(end: checked == false ? 0 : 1),
             builder: (context, t, _) => CustomPaint(
-              size: const .square(23),
+              size: .square(radio ? size! : 23),
               painter: _Mark(
                 t,
                 radio,
@@ -76,7 +76,7 @@ class _ChoiceBody extends StatelessWidget {
             ),
           )
         : Div(child: marker);
-    final mark = size == null
+    final mark = radio || size == null
         ? indicator
         : SizedBox.square(
             dimension: size,

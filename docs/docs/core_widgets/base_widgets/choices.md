@@ -2,7 +2,9 @@
 
 ## 默认外观 · 独立切换
 
-点圆点、方框或旁边的文字都可以切换，点 Priority 试试标签的选中态。独立使用时写 `Radio.toggle(label: '快递')` 和 `Checkbox.toggle(label: '礼品包装')`，不必自己维护显示状态。要替换标记，使用 `builder`；只传 `style` 不传文字和构建器时，单选框与复选框仍只绘制指定样式。
+点圆点、方框或旁边的文字都可以切换，点 Priority 试试标签的选中态。独立使用时写 `Radio.toggle(label: '快递')` 和 `Checkbox.toggle(label: '礼品包装')`，不必自己维护显示状态。要替换标记，使用 `builder`。
+
+在祖先的 `style.vars` 中设置 `Tokens.radio: RadioThemeData(size: 18, style: .new(minHeight: 36, fontSize: 14), spacing: 6)`。其中 `size` 是圆点外径，`style` 控制整项热区和文字，`spacing` 是圆点与标签的间距。单个 `Radio.style` 只覆盖指定的样式字段。
 
 <flutter-preview name="baseChoices" expanded>
 

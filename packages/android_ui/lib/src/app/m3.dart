@@ -59,7 +59,11 @@ final _m3Style = Style(
     // 表单
     Tokens.input: const InputThemeData(filled: true),
     Tokens.checkbox: _choice,
-    Tokens.radio: _choice,
+    Tokens.radio: RadioThemeData(
+      size: 20,
+      style: _choice.copyWith(fontSize: 14, lineHeight: 20 / 14, letterSpacing: .25),
+      spacing: 18,
+    ),
     Tokens.switchControl: const SwitchThemeData(style: _choice),
     Tokens.slider: SliderThemeData(
       thumbSize: .new(4, 44),

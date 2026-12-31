@@ -58,7 +58,7 @@ final _m2Style = Style(
 
     // 表单
     Tokens.checkbox: _choice,
-    Tokens.radio: _choice,
+    Tokens.radio: RadioThemeData(size: 20, style: _choice.copyWith(fontSize: 14), spacing: 18),
     Tokens.switchControl: const SwitchThemeData(style: _choice),
     Tokens.slider: SliderThemeData(
       thumbSize: .square(20),

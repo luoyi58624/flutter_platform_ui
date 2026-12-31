@@ -34,11 +34,16 @@ class WinCheckboxState<T> extends CheckboxState<T> {
 
 /// Windows 单选框使用紧凑或 Fluent 的圆点，分组管理互斥关系。
 class WinRadioState<T> extends RadioState<T> {
-  @override
-  Style get style => super.style.merge(_Face(context, null).root);
+  late _Face _face;
 
   @override
-  Widget buildRadio(BuildContext context) => _Face(context, null).option(context, checked: checked, radio: true);
+  Style buildDefaultStyle() {
+    _face = _Face(context, null);
+    return _face.root.merge(super.buildDefaultStyle());
+  }
+
+  @override
+  Widget buildRadio(BuildContext context) => _face.option(context, checked: checked, radio: true, size: themeData.size);
 }
 
 /// Windows 开关保留轨道动画缓存，不在平台层再建一个布尔模型。
@@ -146,8 +151,10 @@ class _Face {
         : _win10Option(checked, radio, disabled, down, hot);
     final indicator = size == null
         ? mark
-        : SizedBox.square(
-            dimension: size,
+        : SizedBox(
+            width: size,
+            // 经典模式的圆点下方留有一行对齐像素，按宽度缩放才是实际外径。
+            height: radio ? null : size,
             child: FittedBox(child: mark),
           );
     return _content(indicator, gap: skin.classic ? (3.5 * dpi).floor() / dpi : null);

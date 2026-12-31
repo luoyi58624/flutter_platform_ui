@@ -29,6 +29,7 @@ class _WinFluentElement extends InheritedElement {
         padding: .symmetric(horizontal: 12, vertical: 3),
       ),
       Tokens.iconButton: IconButtonThemeData(size: 32, iconSize: 16, rounded: 0),
+      Tokens.radio: RadioThemeData(size: 20, style: .new(minWidth: 0, minHeight: 32), spacing: 8),
     },
     onDark: .new(
       vars: {Tokens.button: ButtonThemeData(bgColor: .new(0xff555555), borderColor: .new(0xff555555))},
@@ -45,7 +46,11 @@ class _WinFluentElement extends InheritedElement {
       // 在 Fluent 页面内显式关掉现代外观时，恢复当前桌面版本。
       final desktop = WinComponents(win7: Div.of(this).getVar<bool>(#win7) == true);
       style = .new(
-        vars: {Tokens.button: desktop._button, Tokens.iconButton: desktop._iconButton},
+        vars: {
+          Tokens.button: desktop._button,
+          Tokens.iconButton: desktop._iconButton,
+          Tokens.radio: WinComponents._radio,
+        },
         onDark: .new(vars: {Tokens.button: desktop._darkButton}),
       );
     }

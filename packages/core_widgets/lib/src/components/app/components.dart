@@ -10,7 +10,7 @@ import '../basic/icon_button/default.dart' show DefaultIconButtonState;
 import '../basic/icon_button/icon_button.dart' show IconButtonState, IconButtonThemeData;
 import '../forms/checkbox/checkbox.dart' show CheckboxState;
 import '../forms/checkbox/default.dart' show DefaultCheckboxState;
-import '../forms/radio/radio.dart' show RadioState;
+import '../forms/radio/radio.dart' show RadioState, RadioThemeData;
 import '../forms/radio/default.dart' show DefaultRadioState;
 import '../forms/switch/switch.dart' show SwitchState;
 import '../forms/switch/default.dart' show DefaultSwitchState;
@@ -101,6 +101,7 @@ class Components {
         padding: .symmetric(vertical: 6, horizontal: 16),
       ),
       Tokens.iconButton: IconButtonThemeData(size: 36, iconSize: 20, rounded: 6),
+      Tokens.radio: RadioThemeData(size: 16, style: .new(minWidth: 32, minHeight: 32), spacing: 8),
     },
     onDark: .new(
       vars: {

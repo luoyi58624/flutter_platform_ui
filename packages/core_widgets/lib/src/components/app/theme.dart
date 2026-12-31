@@ -158,7 +158,7 @@ class Tokens {
   /// 复选框的交互区样式（Style）。
   static const checkbox = #checkbox;
 
-  /// 单选框的交互区样式（Style）。
+  /// 单选框的圆点直径、整项样式与标签间距（RadioThemeData）。
   static const radio = #radio;
 
   /// 开关的交互区、轨道和滑块（SwitchThemeData）。

@@ -25,6 +25,7 @@ export 'package:core_widgets/base_widgets.dart'
         CheckboxGroup,
         Radio,
         RadioGroup,
+        RadioThemeData,
         Switch,
         SwitchThemeData,
         BottomTabBarItem,

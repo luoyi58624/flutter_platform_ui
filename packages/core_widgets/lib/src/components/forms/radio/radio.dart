@@ -1,15 +1,18 @@
 import 'package:core_widgets/cores.dart';
-import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/foundation.dart' show FocusUtil;
 import 'package:core_widgets/style.dart';
 import 'package:core_widgets/widgets.dart';
+import 'package:el_annotation/el_annotation.dart' show $absent, ElFieldGenerator, ElMergeModel, ElModelGenerator;
 
 import '../../app/index.dart' show Components, Tokens;
+import '../../foundation/toggle/toggle.dart';
 import '../form/index.dart' show FormModelValueMixin;
 
 part 'state.dart';
 part 'group.dart';
+part 'theme.dart';
+part 'radio.g.dart';
 
 /// 单选框。组内由 [RadioGroup] 管理选中值，独立布尔值使用 [Radio.toggle]。
 class Radio<T> extends ModelValue<bool> {
@@ -56,7 +59,7 @@ class Radio<T> extends ModelValue<bool> {
   /// 不传时使用交互节点自己的焦点，传入时由调用方释放。
   final FocusNode? focusNode;
 
-  /// 交互区样式。
+  /// 按字段覆盖 [RadioThemeData.style]，作用于整项的热区和文字。
   final Style? style;
 
   /// 只替换圆点，不接管交互。用 [Div.of] 读取当前选中态。

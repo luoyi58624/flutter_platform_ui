@@ -72,7 +72,7 @@ class RadioTraversalPolicy extends ReadingOrderTraversalPolicy {
     final node = order[(i + (next ? 1 : -1)) % order.length];
     FocusUtil.requestFocus(node, reason: .keyboard, ensureVisible: true);
     final item = _item(node)!;
-    if (!item.checked) item._select(); // 移动焦点不是再次点击，不取消已选项。
+    if (!item.checked) item.toggle(); // 移动焦点不是再次点击，不取消已选项。
     return true;
   }
 }
