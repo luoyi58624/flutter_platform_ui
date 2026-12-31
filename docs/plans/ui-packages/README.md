@@ -8,6 +8,7 @@
 | [模块目录与逐项归属](modules.md) | 现有每组源码移到哪里？哪些文件不能整目录搬走？ |
 | [选区全局协议与交互边界](selection.md) | 如何只用 `(context, state)` 构建菜单，保留文档和编辑器行为？ |
 | [Button 跨平台重构方案与交接](platform-button.md) | 示例验证了什么？如何让应用选择按钮 State，三端迁移还需要确认哪些兼容问题？ |
+| [现有组件逐组对照](button/02-families.md) · [Button 改动边界](button/00-scope.md) | 286 个公开 Widget 类之间有哪些差异？哪些只共用部分行为，哪些调用真的依赖 Button 是 Div？ |
 | [迁移顺序与验收清单](migration.md) | 先做什么、如何切换同名包、每一步如何验证和停止？ |
 
 ## 1. 要得到的结果
