@@ -59,13 +59,13 @@ extension _Gallery on _Photos {
           title: '示例相机',
           padding: const EdgeInsets.all(12),
           actions: [
-            WinButton(
+            Button(
               key: const ValueKey('photo-shutter'),
-              primary: true,
+              type: .primary,
               onTap: (_) => Navigator.pop(ctx, true),
               child: '拍照',
             ),
-            WinButton(onTap: (_) => Navigator.pop(ctx, false), child: '取消'),
+            Button(onTap: (_) => Navigator.pop(ctx, false), child: '取消'),
           ],
           child: const Column(
             mainAxisSize: MainAxisSize.min,

@@ -152,7 +152,7 @@ extension _TaskActions on _TasksState {
               ),
             ),
             const SizedBox(width: 12),
-            WinButton(
+            Button(
               key: const ValueKey('host-end-task'),
               disabled: !enabled,
               onTap: (_) {
@@ -208,9 +208,9 @@ class _NewTaskState extends State<_NewTask> {
   Widget build(BuildContext context) => WinDialog(
     title: '创建新任务',
     actions: [
-      WinButton(key: const ValueKey('host-start-task'), disabled: _browsing, onTap: (_) => _submit(), child: '确定'),
-      WinButton(onTap: (_) => Navigator.pop(context), child: '取消'),
-      WinButton(key: const ValueKey('host-browse-task'), disabled: _browsing, onTap: (_) => _browse(), child: '浏览(B)…'),
+      Button(key: const ValueKey('host-start-task'), disabled: _browsing, onTap: (_) => _submit(), child: '确定'),
+      Button(onTap: (_) => Navigator.pop(context), child: '取消'),
+      Button(key: const ValueKey('host-browse-task'), disabled: _browsing, onTap: (_) => _browse(), child: '浏览(B)…'),
     ],
     child: Column(
       mainAxisSize: .min,

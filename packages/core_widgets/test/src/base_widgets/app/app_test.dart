@@ -1,52 +1,45 @@
-import 'package:core_widgets/base_widgets.dart' show Button, ButtonElement, ButtonFactory, ButtonThemeData;
+import 'package:core_widgets/base_widgets.dart' show App, Button, ButtonState, Components, TokenExt, Tokens;
 import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/event.dart' show Event;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class _TestComponents extends Components implements ButtonFactory {
+class _TestComponents extends Components {
   const _TestComponents();
 
   @override
   Style get style => super.style.merge(
     const .new(
-      vars: {Tokens.button: ButtonThemeData(height: 42), #spacing: 8},
+      vars: {Tokens.button: Style(minHeight: 42), #spacing: 8},
       onDark: .new(vars: {#spacing: 12}),
     ),
   );
 
   @override
-  ButtonElement createButtonElement(Button button) => _FeedbackElement(button);
+  _FeedbackState createButtonState() => .new();
 }
 
-/// 用按下反馈模拟平台行为，不替换按钮事件、样式或子树。
-class _FeedbackElement extends ButtonElement {
-  _FeedbackElement(super.button);
-
+/// 只在最终节点添加按下观察，激活逻辑仍由公共状态处理。
+class _FeedbackState extends ButtonState {
   bool sawPress = false;
 
-  void _trackPress() {
-    if (pressed) sawPress = true;
-  }
+  @override
+  Style buildStyle() => StyleContext(context).getStyle(Tokens.button, widget.style) ?? super.buildStyle();
 
   @override
-  void mount(Element? parent, Object? newSlot) {
-    super.mount(parent, newSlot);
-    addInteractionListener(_trackPress);
-  }
-
-  @override
-  void unmount() {
-    removeInteractionListener(_trackPress);
-    super.unmount();
-  }
+  Event? buildEvent() => super.buildEvent()?.copyWith(
+    onTapDown: (details) {
+      sawPress = true;
+      widget.event?.onTapDown?.call(details);
+    },
+  );
 }
 
 void main() {
   Components.instance = const _TestComponents();
 
-  test('运行中不能更换已选定的实现', () {
-    expect(() => Components.instance = const .new(), throwsStateError);
+  test('组件实现由应用入口直接指定', () {
     expect(Components.instance, same(const _TestComponents()));
   });
 
@@ -68,7 +61,6 @@ void main() {
         ),
       );
       final context = tester.element(find.byType(Button));
-      expect(ComponentProvider.maybeOf(context), isNull);
       expect(tester.getSize(find.byType(Button)).height, 42);
       final dark = brightness == Brightness.dark;
       expect(Div.of(context).getVar<int>(#spacing), dark ? 12 : 8);
@@ -76,6 +68,15 @@ void main() {
       expect(root.textStyle.color, dark ? TokenExt.darkColors[Tokens.textColor] : ink);
       expect(root.inheritedBox.iconColor, dark ? darkIcon : TokenExt.lightColors[Tokens.iconColor]);
     }
+  });
+
+  testWidgets('同一实现的每个挂载位置获得独立状态，最终节点为 Div', (tester) async {
+    expect(Components.instance.createButtonState(), isA<_FeedbackState>());
+    await tester.pumpWidget(const Column(children: [Button(), Button()]));
+    final buttons = find.byType(Button);
+    final first = tester.state<_FeedbackState>(buttons.first);
+    expect(first, isNot(same(tester.state<_FeedbackState>(buttons.last))));
+    expect(tester.renderObject(find.descendant(of: buttons.first, matching: find.byType(Div))), isA<RenderDiv>());
   });
 
   testWidgets('App 即使没有外层 App，也不能插入局部布局', (tester) async {
@@ -91,7 +92,7 @@ void main() {
     final button = Button(onTap: (_) => taps++, child: const SizedBox.square(dimension: 20));
     await tester.pumpWidget(Center(child: button));
     final target = find.byType(Button);
-    final element = tester.element<_FeedbackElement>(target);
+    final element = tester.state<_FeedbackState>(target);
     expect(element.widget, same(button));
     final press = await tester.startGesture(tester.getCenter(target));
     await tester.pump();
@@ -105,8 +106,10 @@ void main() {
         child: Button(onTap: (_) => taps += 2, child: button.child),
       ),
     );
-    expect(tester.element(target), same(element));
+    expect(tester.state(target), same(element));
     await tester.tap(target);
     expect(taps, 3);
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(element.mounted, isFalse);
   });
 }

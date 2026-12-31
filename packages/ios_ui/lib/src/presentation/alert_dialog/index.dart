@@ -1,10 +1,9 @@
-import 'package:core_widgets/base_widgets.dart' show Button, Dialog, DialogActionCallback, DialogActions;
+import 'package:core_widgets/base_widgets.dart' show Button, Dialog, DialogActionCallback, DialogActions, TokenExt;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 
 import '../../app/index.dart';
 import '../../components/basic/accessories/index.dart';
-import '../../components/basic/button/index.dart';
 import '../../components/feedback/activity_indicator/index.dart';
 import '../../components/skin/index.dart';
 import '../../menus/popover/index.dart';

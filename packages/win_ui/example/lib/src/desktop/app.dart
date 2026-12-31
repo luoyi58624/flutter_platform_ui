@@ -36,8 +36,8 @@ class const DesktopApp({super.key, required final DesktopSession session}) exten
             ),
             child: ThemeModeProvider(
               data: ThemeModeData(brightness: prefs.dark ? .dark : .light),
-              child: ComponentProvider(
-                components: WinComponents(
+              child: Div(
+                style: WinComponents(
                   win7: prefs.win7 && !prefs.highContrast,
                   accent: prefs.accent,
                   accentTitleBar: prefs.accentOnWindows && !prefs.highContrast,
@@ -46,7 +46,7 @@ class const DesktopApp({super.key, required final DesktopSession session}) exten
                     width: prefs.caretWidth.toDouble(),
                     motionDuration: prefs.animations ? null : Duration.zero,
                   ),
-                ),
+                ).style,
                 child: Div(
                   style: _typography.merge(.new(color: prefs.foreground, iconColor: prefs.foreground, iconSize: 16)),
                   child: DesktopDisplay(child: child!),

@@ -1,11 +1,11 @@
 # ios_ui
 
-新应用可直接用 [`CupertinoApp`](../../docs/docs/ios_ui/app.md)，已有应用可通过 `ComponentProvider` 安装 `CupertinoComponents`。默认版本是 `.ios18`，不依赖设备系统版本。更新 `version` 即可切换整棵子树的外观，无需替换控件。
+在 `main()` 中设置 `Components.instance = const CupertinoComponents();`，再用 `App` 包住 [`CupertinoApp`](../../docs/docs/ios_ui/app.md) 或已有应用。默认版本是 `.ios18`，不依赖设备系统版本。
 
 | 按钮 | `.ios18` | `.ios26` |
 | --- | --- | --- |
-| `CupertinoButton` | 无底色的强调色文字 | 中性玻璃胶囊 |
-| `CupertinoButton.filled` | 强调色填充、圆角矩形 | 强调色玻璃胶囊 |
+| `Button` | 无底色的强调色文字 | 中性玻璃胶囊 |
+| `Button(variant: .flat)` | 强调色填充、圆角矩形 | 强调色玻璃胶囊 |
 | 按下时 | 淡化，松开后恢复 | 亮斑跟随触点，轻微放大并回弹 |
 
 ## 常用控件
@@ -67,35 +67,32 @@
 ## 运行示例
 
 ```dart
-import 'package:flutter/widgets.dart';
+import 'package:core_widgets/flutter_widgets.dart';
 import 'package:ios_ui/ios_ui.dart';
 
 void main() {
-  runApp(
-    WidgetsApp(
-      color: const .new(0xffffffff),
-      builder: (_, _) => ComponentProvider(
-        components: const CupertinoComponents(version: .ios26),
-        child: Center(
-          child: Row(
-            mainAxisSize: .min,
-            children: [
-              CupertinoButton(onTap: (_) => debugPrint('取消'), child: '取消'),
-              const SizedBox(width: 12),
-              CupertinoButton.filled(onTap: (_) => debugPrint('保存'), child: '保存'),
-            ],
-          ),
+  Components.instance = const CupertinoComponents(version: .ios26);
+  runApp(App(
+    child: CupertinoApp(
+      home: Center(
+        child: Row(
+          mainAxisSize: .min,
+          children: [
+            Button(onTap: (_) => debugPrint('取消'), child: '取消'),
+            const SizedBox(width: 12),
+            Button(variant: .flat, onTap: (_) => debugPrint('保存'), child: '保存'),
+          ],
         ),
       ),
     ),
-  );
+  ));
 }
 ```
 
-已有导航器时，把 `ComponentProvider` 包在 `WidgetsApp.builder` 收到的导航子树外即可。若同时使用 Flutter 自带的同名控件，请给导入添加前缀，如 `import 'package:ios_ui/ios_ui.dart' as ios;`。
+已有导航器时，在应用外放置一次 `App` 即可。若同时使用 Flutter 自带的同名控件，请给导入添加前缀，如 `import 'package:ios_ui/ios_ui.dart' as ios;`。
 
 - 与 `core_widgets` 的基础按钮共用指针、键盘和读屏行为。`event.onTap` 优先于 `onTap`；用 `disabled: true` 显式禁用，纯图标按钮用 `semanticLabel` 命名。
-- `block: true` 占满可用宽度。普通和块级按钮的默认最小高度分别为 44 和 50。通过 `Tokens.button` 设置共享的 `ButtonThemeData`，通过 `ThemeType.primary` 设置强调色，单个按钮的 `style` 最后合并。
+- `block: true` 占满可用宽度。普通和块级按钮的默认最小高度分别为 44 和 50。通过 `Tokens.button` 设置共享的 `Style`，通过 `ThemeType.primary` 设置强调色，单个按钮的 `style` 最后合并。
 - 明暗跟随 `ThemeModeProvider` 或平台。iOS 26 的普通玻璃透出背景色，强调色玻璃保留更浓的着色。在支持 `ImageFilter.shader` 的设备上，默认胶囊使用包内着色器折射背景边缘；其他平台保留模糊、透色和方向性高光。效果由 Flutter 绘制，不调用 UIKit。
 - 高对比度模式改用实色，减少动态效果时关闭缩放和跟手光斑，保留按压明暗反馈。
 

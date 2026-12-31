@@ -5,17 +5,21 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:android_ui/android_ui.dart';
 
+import 'support/host.dart';
+
 void main() {
-  Widget host(Widget child, {Brightness mode = .light}) => Directionality(
-    textDirection: .ltr,
-    child: ThemeModeProvider(
-      data: ThemeModeData(brightness: mode),
-      child: ComponentProvider(
-        components: const AndroidComponents(),
-        child: Center(child: SizedBox(width: 320, child: child)),
+  Widget host(Widget child, {Brightness mode = .light}) {
+    Components.instance = const AndroidComponents();
+    return Directionality(
+      textDirection: .ltr,
+      child: ThemeModeProvider(
+        data: ThemeModeData(brightness: mode),
+        child: App(
+          child: Center(child: SizedBox(width: 320, child: child)),
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   final card = find.byType(AndroidCard);
   final waves = find.byWidgetPredicate(
@@ -88,12 +92,10 @@ void main() {
   testWidgets('整卡支持波纹、键盘和读屏，event.onTap 优先且一次只激活一次', (tester) async {
     var taps = 0;
     await tester.pumpWidget(
-      WidgetsApp(
-        color: const .new(0xffffffff),
-        pageRouteBuilder: <T>(settings, builder) =>
-            PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-        home: host(
-          AndroidCard(
+      AndroidTestHost.build(
+        SizedBox(
+          width: 320,
+          child: AndroidCard(
             event: .new(onTap: (_) => taps++),
             onTap: (_) => fail('不能重复执行 onTap'),
             child: const SizedBox(height: 72),

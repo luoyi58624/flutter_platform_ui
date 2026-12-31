@@ -25,25 +25,32 @@ void main() {
     bool readOnly = false,
     bool secure = false,
     Widget? body,
-  }) => CupertinoApp(
-    version: version,
-    theme: .new(selectionStyle: CupertinoSelectionStyle(additionalActions: actions)),
-    home: CupertinoPageScaffold(
-      child: Center(
-        child: SizedBox(
-          width: 480,
-          child:
-              body ??
-              CupertinoTextField(
-                value: text,
-                obscureText: secure,
-                readOnly: readOnly,
-                style: const .new(fontFamily: 'Ahem', fontSize: 16),
-              ),
+  }) {
+    Components.instance = CupertinoComponents(
+      version: version,
+      selectionStyle: CupertinoSelectionStyle(additionalActions: actions),
+    );
+    return App(
+      child: CupertinoApp(
+        home: CupertinoPageScaffold(
+          child: Center(
+            child: SizedBox(
+              width: 480,
+              child:
+                  body ??
+                  CupertinoTextField(
+                    value: text,
+                    obscureText: secure,
+                    readOnly: readOnly,
+                    style: const .new(fontFamily: 'Ahem', fontSize: 16),
+                  ),
+            ),
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
+
   Offset at(WidgetTester tester, int index) =>
       tester.state<InputState>(field).rectAtOffset(index, global: true)!.center;
 

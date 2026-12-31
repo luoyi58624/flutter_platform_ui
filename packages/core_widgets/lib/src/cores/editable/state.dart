@@ -1264,7 +1264,7 @@ class EditableState<W extends Editable> extends State<W> with WidgetsBindingObse
 
   /// 轨道覆盖包含内边距的正文，不抢占前后缀和操作按钮的点击区域。
   Widget _withScrollbars(BuildContext context, Widget body, ScrollState scroll) {
-    final bar = ComponentProvider.of(context).scrollbarBuilder(context);
+    final bar = Components.instance.scrollbarBuilder(context);
     final content = Div(
       style: .new(cursor: style?.cursor ?? SystemMouseCursors.text),
       child: body,

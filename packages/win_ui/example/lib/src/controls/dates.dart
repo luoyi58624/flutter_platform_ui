@@ -41,7 +41,7 @@ class _Interval extends State<IntervalSample> {
             ]),
             DemoCommands([
               for (final n in [1, 7, 14, 31])
-                WinButton(key: ValueKey('period-$n'), onTap: (_) => _preset(n), child: n == 1 ? '今天' : '未来 $n 天'),
+                Button(key: ValueKey('period-$n'), onTap: (_) => _preset(n), child: n == 1 ? '今天' : '未来 $n 天'),
             ]),
           ],
         ),

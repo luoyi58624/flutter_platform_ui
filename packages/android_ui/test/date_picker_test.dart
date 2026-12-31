@@ -7,7 +7,7 @@ import 'support/calendar.dart';
 import 'support/host.dart';
 
 void main() {
-  Finder button(String label) => find.byWidgetPredicate((w) => w is AndroidButton && w.child == label);
+  Finder button(String label) => find.byWidgetPredicate((w) => w is Button && w.child == label);
   Finder frame(DatePickerState state) =>
       find.byWidgetPredicate((w) => w is Div && w.focusNode == state.triggerFocusNode);
 
@@ -42,21 +42,21 @@ void main() {
   testWidgets('离线月历：切换月份和星期标题使用宿主提供的中文回退字体', (tester) async {
     final key = GlobalKey<DatePickerState>();
     const fonts = ['Host SC', 'Host JP'];
+    Components.instance = const AndroidComponents();
     await tester.pumpWidget(
-      WidgetsApp(
-        color: const .new(0xffffffff),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN')],
-        localizationsDelegates: AndroidComponents.localizationsDelegates,
-        pageRouteBuilder: <T>(settings, builder) =>
-            PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-        builder: (context, child) => ComponentProvider(
-          components: const AndroidComponents(),
-          style: const .new(fontFamily: 'Host', fontFamilyFallback: fonts),
-          child: child!,
-        ),
-        home: Center(
-          child: AndroidDatePicker(key: key, value: DateTime(2026, 2, 6)),
+      App(
+        style: const .new(fontFamily: 'Host', fontFamilyFallback: fonts),
+        child: WidgetsApp(
+          color: const .new(0xffffffff),
+          locale: const Locale('zh', 'CN'),
+          supportedLocales: const [Locale('zh', 'CN')],
+          localizationsDelegates: AndroidComponents.localizationsDelegates,
+          pageRouteBuilder: <T>(settings, builder) =>
+              PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
+          builder: (context, child) => child!,
+          home: Center(
+            child: AndroidDatePicker(key: key, value: DateTime(2026, 2, 6)),
+          ),
         ),
       ),
     );

@@ -153,7 +153,9 @@ void main() {
     final first = control('选择行 1');
     final arrow = control('行详情 1');
     expect(find.byType(AndroidCheckbox<bool>), findsNWidgets(4));
-    expect(find.byType(AndroidIconButton), findsNWidgets(3));
+    for (final id in [1, 2, 3]) {
+      expect(control('行详情 $id'), findsOneWidget);
+    }
     expect(tester.getSize(all), const Size.square(40));
     expect(tester.getSize(first), const Size.square(40));
     expect(tester.getSize(arrow), const Size.square(40));
@@ -188,7 +190,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(text('详情 1'), findsOneWidget);
     expect(tester.getSemantics(arrow).getSemanticsData().flagsCollection.isExpanded.toBoolOrNull(), isTrue);
-    expect(tester.widget<Button>(arrow).selected, isFalse);
+    expect(tester.widget<Div>(arrow).selected, isFalse);
     expect(data.selectedRowKeys, {1});
     await tester.tapAt(tester.getCenter(all));
     await tester.pumpAndSettle();

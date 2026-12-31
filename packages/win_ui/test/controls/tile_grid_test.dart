@@ -9,24 +9,26 @@ import 'package:win_ui/win_ui.dart';
 import '../support/text.dart';
 
 void main() {
-  Widget stage(Widget child, {double width = 326, bool rtl = false, bool dark = false}) => WidgetsApp(
-    color: const Color(0xff0078d4),
-    builder: (context, _) => Directionality(
-      textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
-      child: ThemeModeProvider(
-        data: ThemeModeData(brightness: dark ? .dark : .light),
-        child: ComponentProvider(
-          components: const WinComponents(),
-          child: SingleChildScrollView(
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: SizedBox(width: width, child: child),
+  Widget stage(Widget child, {double width = 326, bool rtl = false, bool dark = false}) {
+    Components.instance = const WinComponents();
+    return App(
+      child: WidgetsApp(
+        color: const Color(0xff0078d4),
+        builder: (context, _) => Directionality(
+          textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+          child: ThemeModeProvider(
+            data: ThemeModeData(brightness: dark ? .dark : .light),
+            child: SingleChildScrollView(
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: SizedBox(width: width, child: child),
+              ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   testWidgets('小磁贴填补宽磁贴旁空位，镜像只改变列方向；重排及调整大小保留元素', (t) async {
     final key = GlobalKey();

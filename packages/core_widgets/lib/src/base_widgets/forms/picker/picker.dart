@@ -10,6 +10,7 @@ import 'package:el_annotation/el_annotation.dart' show ElMergeModel;
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 
+import '../../app/index.dart' show Tokens;
 import '../form/index.dart' show FormModelValueMixin;
 
 part 'column.dart';

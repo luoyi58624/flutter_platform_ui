@@ -182,15 +182,15 @@ void main() {
         home: Builder(builder: buildPage),
       ),
     );
-    expect(find.byType(Button), findsNothing);
+    final button = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.button == true);
+    expect(button, findsNothing);
     for (final close in [false, true]) {
       nav.currentState!.push(
         PageRouteBuilder<void>(fullscreenDialog: close, pageBuilder: (context, _, _) => buildPage(context)),
       );
       await tester.pumpAndSettle();
-      final button = find.byType(Button);
-      expect(tester.widget<Button>(button).child, close ? '×' : '←');
-      expect(tester.widget<Button>(button).semanticLabel, isNull);
+      expect(tester.widget<Div>(button).child, close ? '×' : '←');
+      expect(tester.widget<Div>(button).semantics!.properties.label, isNull);
       await tester.tap(button);
       await tester.pumpAndSettle();
       expect(nav.currentState!.canPop(), isFalse);
@@ -198,18 +198,18 @@ void main() {
     nav.currentState!.push(PageRouteBuilder<void>(pageBuilder: (context, _, _) => buildPage(context, prefix: leading)));
     await tester.pumpAndSettle();
     expect(find.byWidget(leading), findsOneWidget);
-    expect(find.byType(Button), findsNothing);
+    expect(button, findsNothing);
     nav.currentState!.push(
       PageRouteBuilder<void>(pageBuilder: (context, _, _) => buildPage(context, automatic: false)),
     );
     await tester.pumpAndSettle();
     expect(find.byWidget(leading), findsNothing);
-    expect(find.byType(Button), findsNothing);
+    expect(button, findsNothing);
     nav.currentState!.push(
       PageRouteBuilder<void>(pageBuilder: (context, _, _) => buildPage(context, automatic: false)),
     );
     await tester.pumpAndSettle();
-    expect(find.byType(Button), findsNothing);
+    expect(button, findsNothing);
   });
 
   testWidgets('局部返回按钮使用顶栏内的配色，阻止默认动作时不退出页面', (tester) async {

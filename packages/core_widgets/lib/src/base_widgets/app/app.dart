@@ -1,7 +1,8 @@
-import 'package:core_widgets/cores.dart';
+import 'package:flutter/rendering.dart' show RenderObject, RenderView;
+
+import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart';
-import 'package:flutter/rendering.dart';
+import 'package:core_widgets/style.dart' show Style;
 
 import 'components.dart';
 import 'token.dart';

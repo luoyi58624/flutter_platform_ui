@@ -51,14 +51,14 @@ void main() {
           builder: (context) => Column(
             mainAxisSize: .min,
             children: [
-              AndroidButton(
+              Button(
                 onTap: (_) {
                   selected = editor.currentState!.text;
                   count++;
                 },
                 child: '选择候选',
               ),
-              AndroidButton(onTap: (_) => Popup.of(context).close(), child: '完成'),
+              Button(onTap: (_) => Popup.of(context).close(), child: '完成'),
             ],
           ),
           popupBuilder: (_, child) => AndroidCard(
@@ -77,7 +77,7 @@ void main() {
     await tester.pumpAndSettle();
     editor.currentState!.insertText('Dart');
     await tester.pump();
-    final candidate = find.byWidgetPredicate((w) => w is AndroidButton && w.child == '选择候选');
+    final candidate = find.byWidgetPredicate((w) => w is Button && w.child == '选择候选');
     await tester.tap(candidate);
     await tester.pumpAndSettle();
     expect((selected, count), ('Dart', 1));

@@ -53,16 +53,16 @@ void main() {
           popupKey: key,
           builder: (_) => AndroidDropdown(
             popupKey: dropdown,
-            builder: (_) => AndroidButton(child: '名称'),
-            child: AndroidButton(focusNode: focus, onTap: (_) {}, child: '排序方式'),
+            builder: (_) => Button(child: '名称'),
+            child: Button(focusNode: focus, onTap: (_) {}, child: '排序方式'),
           ),
-          child: AndroidButton(child: '更多'),
+          child: Button(child: '更多'),
         ),
       ),
     );
-    await tester.tap(find.byType(AndroidButton), kind: .mouse);
+    await tester.tap(find.byType(Button), kind: .mouse);
     await tester.pumpAndSettle();
-    await tester.tap(find.byWidgetPredicate((w) => w is AndroidButton && w.focusNode == focus), kind: .mouse);
+    await tester.tap(find.byWidgetPredicate((w) => w is Button && w.focusNode == focus), kind: .mouse);
     await tester.pumpAndSettle();
     expect(focus.hasPrimaryFocus, isTrue);
     expect(dropdown.currentState!.isOpen, isTrue);

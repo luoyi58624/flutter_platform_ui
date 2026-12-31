@@ -5,6 +5,8 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 
+import '../app/index.dart' show TokenExt;
+
 /// 占满可用空间的页面。顶栏和底栏按实际高度布局，绘制在正文上方。
 /// 布局不依赖组件预设，各栏自行决定外观与安全区。
 class const Scaffold({

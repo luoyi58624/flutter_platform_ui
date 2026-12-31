@@ -1,3 +1,4 @@
+import 'package:core_widgets/base_widgets.dart' show App, Components;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/foundation.dart';
@@ -30,12 +31,12 @@ void main() {
     });
 
     Future<void> mount({required bool enabled, SelectionStyle? preset}) async {
+      Components.instance = _MenuComponents(preset ?? style);
       await tester.pumpWidget(
-        WidgetsApp(
-          color: const Color(0xff000000),
-          builder: (_, _) => Overlay.wrap(
-            child: ComponentProvider(
-              components: _MenuComponents(preset ?? style),
+        App(
+          child: WidgetsApp(
+            color: const Color(0xff000000),
+            builder: (_, _) => Overlay.wrap(
               child: Center(
                 child: DocsSelection(controller: controller, contextMenuEnabled: enabled, child: body),
               ),

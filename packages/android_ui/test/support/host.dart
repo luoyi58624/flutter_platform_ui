@@ -17,19 +17,24 @@ abstract final class AndroidTestHost {
     Brightness brightness = .light,
     TextDirection direction = .ltr,
     Style? style,
-  }) => WidgetsApp(
-    debugShowCheckedModeBanner: false,
-    color: const .new(0xffffffff),
-    pageRouteBuilder: <T>(settings, builder) =>
-        PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-    // 和应用入口一致，页面和 Overlay 从 Navigator 的公共祖先读取主题。
-    builder: (_, navigator) => Directionality(
-      textDirection: direction,
-      child: ThemeModeProvider(
-        data: .new(brightness: brightness),
-        child: ComponentProvider(components: components, style: style, child: navigator!),
+    GlobalKey? frame,
+  }) {
+    Components.instance = components;
+    final app = WidgetsApp(
+      debugShowCheckedModeBanner: false,
+      color: const .new(0xffffffff),
+      pageRouteBuilder: <T>(settings, builder) =>
+          PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
+      // 和应用入口一致，页面和 Overlay 从 Navigator 的公共祖先读取主题。
+      builder: (_, navigator) => Directionality(textDirection: direction, child: navigator!),
+      home: Center(child: child),
+    );
+    return ThemeModeProvider(
+      data: .new(brightness: brightness),
+      child: App(
+        style: style,
+        child: frame == null ? app : RepaintBoundary(key: frame, child: app),
       ),
-    ),
-    home: Center(child: child),
-  );
+    );
+  }
 }

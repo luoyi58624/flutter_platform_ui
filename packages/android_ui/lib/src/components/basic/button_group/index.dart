@@ -10,7 +10,7 @@ part 'm3.dart';
 
 /// Android 连续按钮组。模型、数量限制、键盘和焦点完全复用基础组。
 ///
-/// 与 [AndroidButton] 共享 [Tokens.button]，通过 [style] 和 [itemStyle] 局部覆盖。
+/// 与 [Button] 共享 [Tokens.button]，通过 [style] 和 [itemStyle] 局部覆盖。
 class AndroidButtonGroup<T> extends ButtonGroup<T> {
   /// 普通命令组，onPressed 定义各项动作。
   const AndroidButtonGroup({
@@ -75,7 +75,7 @@ extension<T> on AndroidButtonGroup<T> {
     final colors = context.useM3 ? _m3Segment(vars, state) : _m2Segment(vars, state);
     final ink = colors.ink;
     final disabledColor = colors.disabled;
-    final side = BorderSide(borderWidth: theme.borderWidth, borderColor: colors.border);
+    final side = BorderSide(borderWidth: theme.border?.borderTop.borderWidth ?? 1, borderColor: colors.border);
     final horizontal = axis == .horizontal;
     final direction = Directionality.of(context);
     final first = state.index == 0, last = state.index == items.length - 1;
@@ -87,7 +87,7 @@ extension<T> on AndroidButtonGroup<T> {
     final radius = state.groupStyle?.borderRadius?.resolve(direction) ?? BorderRadius.zero;
     return Style(
       minWidth: block ? 0 : (compact ? 48 : 64),
-      minHeight: theme.heightFor(block: block),
+      minHeight: theme.minHeight,
       alignment: .center,
       widthFactor: 1,
       heightFactor: 1,
@@ -134,13 +134,16 @@ extension<T> on AndroidButtonGroup<T> {
     final theme = state.buttonTheme!;
     return Stack(
       fit: .passthrough,
-      children: [row.withRipple(), if (state.index > 0 && theme.borderWidth! > 0) _seam(context, state, theme)],
+      children: [
+        row.withRipple(),
+        if (state.index > 0 && (theme.border?.borderTop.borderWidth ?? 1.0) > 0) _seam(context, state, theme),
+      ],
     );
   }
 
   /// 共用边优先选中色，其次可用色，两侧都禁用时才用禁用色，矩形避免接缝斜角混色。
-  Widget _seam(BuildContext context, ButtonGroupItemState<T> state, ButtonThemeData theme) {
-    final width = theme.borderWidth!;
+  Widget _seam(BuildContext context, ButtonGroupItemState<T> state, Style theme) {
+    final width = (theme.border?.borderTop.borderWidth ?? 1.0);
     final active = !context.useM3 && (state.selected || state.isSelected(state.index - 1));
     final disabled = state.disabled && state.isDisabled(state.index - 1);
     final inset = active || state.disabled ? 0.0 : width;

@@ -69,8 +69,8 @@ class _DialogExampleState extends State<DialogExample> {
     alignment: .end,
     spacing: 8,
     children: [
-      AndroidButton(variant: .text, onTap: (_) => Navigator.pop(context), child: '取消'),
-      AndroidButton(variant: .text, type: .primary, onTap: (_) => Navigator.pop(context, read()), child: '完成'),
+      Button(variant: .text, onTap: (_) => Navigator.pop(context), child: '取消'),
+      Button(variant: .text, type: .primary, onTap: (_) => Navigator.pop(context, read()), child: '完成'),
     ],
   );
 
@@ -144,7 +144,7 @@ class _DialogExampleState extends State<DialogExample> {
           title: '谁可以查看？',
           footer: Wrap(
             alignment: .end,
-            children: [AndroidButton(variant: .text, onTap: (_) => Navigator.pop(context), child: '取消')],
+            children: [Button(variant: .text, onTap: (_) => Navigator.pop(context), child: '取消')],
           ),
           child: Column(
             mainAxisSize: .min,
@@ -152,7 +152,7 @@ class _DialogExampleState extends State<DialogExample> {
             spacing: 8,
             children: [
               for (final option in ['仅自己可见', '团队成员', '获得链接的人'])
-                AndroidButton(
+                Button(
                   type: option == _access ? .primary : null,
                   variant: option == _access ? .flat : .outline,
                   onTap: (_) => Navigator.pop(context, option),
@@ -179,9 +179,9 @@ class _DialogExampleState extends State<DialogExample> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            AndroidButton(variant: .outline, onTap: (_) => _confirm(), child: '确认'),
-            AndroidButton(variant: .outline, onTap: (_) => _chooseCity(), child: '单选'),
-            AndroidButton(variant: .outline, onTap: (_) => _chooseAlbums(), child: '多选'),
+            Button(variant: .outline, onTap: (_) => _confirm(), child: '确认'),
+            Button(variant: .outline, onTap: (_) => _chooseCity(), child: '单选'),
+            Button(variant: .outline, onTap: (_) => _chooseAlbums(), child: '多选'),
           ],
         ),
         AndroidDivider(),
@@ -191,8 +191,8 @@ class _DialogExampleState extends State<DialogExample> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            AndroidButton(variant: .outline, onTap: (_) => _createAlbum(), child: '新建相册'),
-            AndroidButton(variant: .text, onTap: (_) => _chooseAccess(), child: '自定义权限'),
+            Button(variant: .outline, onTap: (_) => _createAlbum(), child: '新建相册'),
+            Button(variant: .text, onTap: (_) => _chooseAccess(), child: '自定义权限'),
           ],
         ),
       ],

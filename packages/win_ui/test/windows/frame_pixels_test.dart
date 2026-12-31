@@ -206,23 +206,21 @@ void main() {
     addTearDown(t.view.reset);
     final key = GlobalKey();
     await t.pumpWidget(
-      RepaintBoundary(
-        key: key,
-        child: WinStage.build(
-          Builder(
-            builder: (context) => WinButton(
-              onTap: (_) => WinDialog.show<void>(
-                context,
-                width: 301,
-                builder: (_) => const WinDialog(title: '移动', child: SizedBox(height: 43)),
-              ),
-              child: '打开',
+      WinStage.build(
+        Builder(
+          builder: (context) => Button(
+            onTap: (_) => WinDialog.show<void>(
+              context,
+              width: 301,
+              builder: (_) => const WinDialog(title: '移动', child: SizedBox(height: 43)),
             ),
+            child: '打开',
           ),
         ),
+        frame: key,
       ),
     );
-    await t.tap(find.byType(WinButton));
+    await t.tap(find.byType(Button));
     await t.pumpAndSettle();
     for (final delta in [Offset.zero, const Offset(31.25, 17.75)]) {
       if (delta != .zero) {

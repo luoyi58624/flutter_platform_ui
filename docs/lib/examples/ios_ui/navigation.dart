@@ -11,7 +11,10 @@ import 'start.dart' show IosStartExample;
 @Preview(name: 'Navigation and tabs', group: 'iOS', size: .new(640, 374))
 Widget iosNavigation() => const _NavigationExample();
 
-void main() => runApp(iosNavigation());
+void main() {
+  Components.instance = const CupertinoComponents(version: .ios26);
+  runApp(App(child: iosNavigation()));
+}
 
 class _NavigationExample extends HookWidget {
   const _NavigationExample();
@@ -40,7 +43,7 @@ class _Trips extends HookWidget {
     return Scaffold(
       appBar: CupertinoNavigationBar(
         middle: index.value == 0 ? 'Trips' : 'Saved',
-        trailing: CupertinoButton(
+        trailing: Button(
           onTap: (_) => Navigator.of(context).push<void>(
             PageRouteBuilder(
               pageBuilder: (_, _, _) => Scaffold(
@@ -69,6 +72,11 @@ class _Trips extends HookWidget {
                 ),
                 CupertinoSegmentedControl<CupertinoVersion>(
                   modelValue: version,
+                  onChanged: (next) {
+                    if (next != null) {
+                      Components.instance = CupertinoComponents(version: next);
+                    }
+                  },
                   items: const [
                     .new(value: .ios18, child: 'iOS 18'),
                     .new(value: .ios26, child: 'iOS 26'),

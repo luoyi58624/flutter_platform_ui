@@ -10,16 +10,18 @@ void main() {
     bool contrast = false,
     bool reduce = false,
     TextDirection direction = .ltr,
-  }) => MediaQuery(
-    data: .new(highContrast: contrast, disableAnimations: reduce),
-    child: Directionality(
-      textDirection: direction,
-      child: ComponentProvider(
-        components: CupertinoComponents(version: version),
-        child: Center(child: SizedBox(width: 326, child: child)),
+  }) {
+    Components.instance = CupertinoComponents(version: version);
+    return MediaQuery(
+      data: .new(highContrast: contrast, disableAnimations: reduce),
+      child: Directionality(
+        textDirection: direction,
+        child: App(
+          child: Center(child: SizedBox(width: 326, child: child)),
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
   final glass = find.byWidgetPredicate((w) => w is Div && w.style?.gradient != null && w.style?.backdropFilter != null);

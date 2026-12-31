@@ -78,7 +78,7 @@ void main() {
               mainAxisSize: .min,
               children: [
                 Builder(
-                  builder: (context) => AndroidButton(child: '提交', onTap: (_) => AndroidForm.of(context).submit()),
+                  builder: (context) => Button(child: '提交', onTap: (_) => AndroidForm.of(context).submit()),
                 ),
                 AndroidFormItem(
                   prop: 'kind',
@@ -112,7 +112,7 @@ void main() {
     );
     final form = tester.state<AndroidFormState>(find.byType(AndroidForm));
     bool visible() => DivElement.from(kind.context?.findRenderObject())!.focusVisible;
-    await tester.tap(find.byType(AndroidButton));
+    await tester.tap(find.byType(Button));
     await tester.pumpAndSettle();
     expect(kind.hasPrimaryFocus, isTrue);
     expect(visible(), isFalse);

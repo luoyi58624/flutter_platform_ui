@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:ui' as ui;
 
-import 'package:core_widgets/base_widgets.dart' as base show Button, Checkbox, Radio, Switch;
+import 'package:core_widgets/base_widgets.dart' as base show Checkbox, Radio, Switch;
 import 'package:core_widgets/cores.dart' show Div, RenderDiv;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
@@ -9,26 +9,26 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_ui/win_ui.dart';
+import 'package:win_ui/src/components/basic/button/index.dart' show WinButtonState;
 
 void main() {
-  Widget host(Widget child, {bool aero = false, Brightness brightness = .light, TextDirection direction = .ltr}) =>
-      WidgetsApp(
-        debugShowCheckedModeBanner: false,
-        color: const Color(0xffffffff),
-        pageRouteBuilder: <T>(settings, builder) =>
-            PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-        builder: (_, navigator) => Directionality(
-          textDirection: direction,
-          child: ThemeModeProvider(
-            data: .new(brightness: brightness),
-            child: ComponentProvider(
-              components: WinComponents(win7: aero),
-              child: navigator!,
-            ),
-          ),
+  final clearButton = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.label == '清除');
+  Widget host(Widget child, {bool aero = false, Brightness brightness = .light, TextDirection direction = .ltr}) {
+    Components.instance = WinComponents(win7: aero);
+    return ThemeModeProvider(
+      data: .new(brightness: brightness),
+      child: App(
+        child: WidgetsApp(
+          debugShowCheckedModeBanner: false,
+          color: const Color(0xffffffff),
+          pageRouteBuilder: <T>(settings, builder) =>
+              PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
+          builder: (_, navigator) => Directionality(textDirection: direction, child: navigator!),
+          home: Center(child: child),
         ),
-        home: Center(child: child),
-      );
+      ),
+    );
+  }
 
   for (final aero in [true, false]) {
     testWidgets('Windows ${aero ? 7 : 10} 按钮保持对话框几何、鼠标态与键盘激活', (tester) async {
@@ -36,12 +36,16 @@ void main() {
       final focus = FocusNode();
       addTearDown(focus.dispose);
       Widget page(bool disabled) => host(
-        WinButton(focusNode: focus, disabled: disabled, onTap: (_) => count++, child: '确定'),
+        Button(focusNode: focus, disabled: disabled, onTap: (_) => count++, child: '确定'),
         aero: aero,
       );
       await tester.pumpWidget(page(false));
       await tester.pumpAndSettle();
-      final button = find.byType(base.Button);
+      final button = find.descendant(
+        of: find.byType(Button),
+        matching: find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.button == true),
+      );
+      expect(tester.state(find.byType(Button)), isA<WinButtonState>());
       final rect = tester.getRect(button);
       expect(rect.size, const Size(92, 24));
       final render = tester.renderObject<RenderDiv>(button);
@@ -82,11 +86,14 @@ void main() {
       host(
         SizedBox(
           width: 176,
-          child: WinButton(primary: true, block: true, onTap: (_) => count++, child: '应用'),
+          child: Button(type: .primary, block: true, onTap: (_) => count++, child: '应用'),
         ),
       ),
     );
-    final button = find.byType(base.Button);
+    final button = find.descendant(
+      of: find.byType(Button),
+      matching: find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.button == true),
+    );
     expect(tester.getSize(button), const Size(176, 24));
     final render = tester.renderObject<RenderDiv>(button);
     expect(render.committedResolvedStyle.box.bgColor, const Color(0xff0078d4));
@@ -115,7 +122,7 @@ void main() {
     final frame = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.textField == true);
     expect(tester.getSize(frame), const Size(240, 88));
     expect(tester.widget<Div>(frame).style!.border!.borderTop.borderColor, const Color(0xffff9999));
-    expect(find.byType(base.Button), findsNothing);
+    expect(clearButton, findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -153,7 +160,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(key.currentState, same(editor));
     expect(editor.selection, const TextSelection(baseOffset: 0, extentOffset: 2));
-    final clear = find.byType(base.Button);
+    final clear = clearButton;
     await tester.tap(clear);
     await tester.pumpAndSettle();
     expect((clears, presses), (1, 0));
@@ -232,7 +239,7 @@ void main() {
       await t.pumpAndSettle();
       await t.tapAt(t.getTopRight(find.byType(WinInput)) + const Offset(-11, 12));
       await t.pumpAndSettle();
-      expect(find.byType(base.Button), findsNothing);
+      expect(clearButton, findsNothing);
       expect(focus.hasFocus, isFalse);
       expect(t.testTextInput.hasAnyClients, isFalse);
       expect(model.value, value);
@@ -246,7 +253,7 @@ void main() {
       addTearDown(model.dispose);
       const prefix = Key('prefix'), suffix = Key('suffix');
       final start = find.byKey(prefix), end = find.byKey(suffix);
-      final clear = find.byType(base.Button);
+      final clear = clearButton;
       var clears = 0;
       Widget page(double width) => host(
         MediaQuery(
@@ -310,7 +317,7 @@ void main() {
     );
     await t.pumpAndSettle();
     final y = t.getCenter(find.byType(WinInput)).dy;
-    final clear = find.byType(base.Button);
+    final clear = clearButton;
     for (final part in [find.byKey(prefix), find.byKey(suffix), clear]) {
       expect(t.getCenter(part).dy, closeTo(y, 1));
     }
@@ -335,7 +342,7 @@ void main() {
     );
     final field = t.getRect(find.byType(WinInput));
     expect(field.height, 68);
-    expect(t.getCenter(find.byType(base.Button)).dy - field.top, 19);
+    expect(t.getCenter(clearButton).dy - field.top, 19);
     final frame = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.textField == true);
     expect(t.widget<Div>(frame).style!.onDark!.color, ink);
   });
@@ -374,7 +381,7 @@ void main() {
       await t.pumpAndSettle();
       final boundary = t.renderObject<RenderRepaintBoundary>(find.byKey(key));
       final origin = boundary.globalToLocal(t.getTopLeft(find.byType(WinInput).first));
-      final clear = boundary.globalToLocal(t.getCenter(find.byType(base.Button)));
+      final clear = boundary.globalToLocal(t.getCenter(clearButton));
       final scores = await t.runAsync(() async {
         final image = await boundary.toImage();
         try {

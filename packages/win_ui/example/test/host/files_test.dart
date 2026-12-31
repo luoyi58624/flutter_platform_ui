@@ -15,7 +15,7 @@ import 'source.dart';
 void main() {
   late ControlSource source;
   late DeskHarness d;
-  Finder action(String caption) => find.byWidgetPredicate((w) => w is WinButton && w.child == caption);
+  Finder action(String caption) => find.byWidgetPredicate((w) => w is Button && w.child == caption);
   const folder = TestMachine.downloads;
   const HostItem text = (path: ControlSource.text, created: 101);
 

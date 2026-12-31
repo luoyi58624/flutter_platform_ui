@@ -6,10 +6,15 @@ import 'package:ios_ui/ios_ui.dart';
 
 void main() {
   Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
-  Widget app(Widget child, {CupertinoVersion version = .ios26}) => CupertinoApp(
-    version: version,
-    home: Center(child: SizedBox(width: 256, child: child)),
-  );
+  Widget app(Widget child, {CupertinoVersion version = .ios26}) {
+    Components.instance = CupertinoComponents(version: version);
+    return App(
+      child: CupertinoApp(
+        home: Center(child: SizedBox(width: 256, child: child)),
+      ),
+    );
+  }
+
   const options = <CupertinoChoice<String>>[
     .new(value: 'a', label: 'A'),
     .new(value: 'b', label: 'B', disabled: true),

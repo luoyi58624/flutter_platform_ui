@@ -52,7 +52,7 @@ class const AndroidMenu({
       style: _Panel.resolve(context, style, availableWidth: box.maxWidth, items: items),
       itemStyleBuilder: AndroidMenuItem.styleFor,
       itemBuilder: AndroidMenuItem.decorate,
-      backIcon: ComponentProvider.of(context).icons.back,
+      backIcon: Components.instance.icons.back,
       hoverIntent: hoverIntent,
       onClose: onClose,
       viewportPadding: viewportPadding,
@@ -66,7 +66,7 @@ abstract final class _Panel {
   /// 独立菜单按实际约束收紧，右键菜单等只借用主题的入口按可用视口收紧。
   static MenuStyle resolve(BuildContext context, MenuStyle? style, {double? availableWidth, List<MenuItem>? items}) {
     final vars = Div.of(context);
-    final icons = ComponentProvider.of(context).icons;
+    final icons = Components.instance.icons;
     final check = icons.check;
     final config = (vars.getVar<MenuStyle>(Tokens.menu) ?? const MenuStyle()).merge(style);
     final local = config.style?.resolveEnvironment(context);

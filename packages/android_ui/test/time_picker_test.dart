@@ -8,7 +8,7 @@ import 'package:android_ui/android_ui.dart';
 import 'support/host.dart';
 
 void main() {
-  Finder button(String label) => find.byWidgetPredicate((w) => w is AndroidButton && w.child == label);
+  Finder button(String label) => find.byWidgetPredicate((w) => w is Button && w.child == label);
 
   testWidgets('200/44 输入卡面与 96 高标题，秒步长/边界和读屏调节只改草稿，确认提交一次', (tester) async {
     final key = GlobalKey<TimePickerState>();

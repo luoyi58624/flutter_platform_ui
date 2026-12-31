@@ -1,7 +1,9 @@
+import 'package:core_widgets/base_widgets.dart' show Components, ThemeType, Tokens;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
+import '../components/basic/button/index.dart' show WinButtonState;
 import '../menus/menu/index.dart' show WinSelectionStyle;
 
 part 'win7.dart';
@@ -80,9 +82,12 @@ enum WinLabels {
       : '${value.year}年${value.month}月${value.day}日';
 }
 
-/// 在应用入口通过 [ComponentProvider] 安装的 Windows 预设，默认使用 Windows 10 桌面样式。
+/// 在 main 中通过 [Components.instance] 设置的 Windows 预设，默认使用 Windows 10 桌面样式。
 @immutable
 class WinComponents extends Components {
+  @override
+  WinButtonState createButtonState() => .new();
+
   const WinComponents({
     this.win7 = false,
     this.accent,
@@ -151,6 +156,9 @@ class WinComponents extends Components {
     fontSize: font,
     onSelection: selection,
     vars: {
+      #win7: win7,
+      #accentTitleBar: accentTitleBar,
+      CaretStyle: ?caretStyle,
       Tokens.bgColor: const Color(0xfff0f0f0),
       Tokens.cardColor: const Color(0xffffffff),
       Tokens.textColor: const Color(0xff161616),

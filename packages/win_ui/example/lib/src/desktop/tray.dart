@@ -180,7 +180,7 @@ class _TrayState extends State<TrayPanel> {
                           child: Row(
                             children: [
                               const Expanded(child: Text('示例网络', style: .new(fontSize: 12))),
-                              WinButton(
+                              Button(
                                 onTap: (_) {
                                   session.device.wlan.connect(connected ? null : name);
                                   setState(() => _network = null);
@@ -518,7 +518,7 @@ class _TrayState extends State<TrayPanel> {
       data: ThemeModeData(brightness: prefs.useDarkShell ? .dark : .light),
       // 通知区域的音量、电源等是系统现代浮层，不沿用经典对话框的尖角滑块。
       child: WinFluent(
-        enabled: !(ComponentProvider.of(context) as WinComponents).win7,
+        enabled: !(Div.of(context).getVar<bool>(#win7) ?? (Components.instance as WinComponents).win7),
         child: WinFlyoutSurface(
           key: ValueKey('panel-${widget.type.name}'),
           dark: prefs.useDarkShell,

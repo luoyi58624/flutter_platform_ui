@@ -1,4 +1,4 @@
-import 'package:core_widgets/base_widgets.dart' show AppBar;
+import 'package:core_widgets/base_widgets.dart' show AppBar, Button, TokenExt;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart' show EventHandler;
 import 'package:core_widgets/flutter_widgets.dart';
@@ -6,7 +6,6 @@ import 'package:core_widgets/style.dart';
 
 import '../../../app/index.dart';
 import '../../../presentation/page_route/index.dart';
-import '../../basic/button/index.dart';
 import '../../skin/glass.dart';
 import '../../skin/index.dart';
 
@@ -17,7 +16,7 @@ typedef _BarSkin = ({double inset, Border? edge, Style? resting, Style? scrolled
 
 /// 单行 iOS 导航栏。放在基础 Scaffold.appBar 时，由 [AppBar] 处理状态栏和路由返回。
 class CupertinoNavigationBar extends StatelessWidget {
-  /// middle 使用标题语义。左右操作建议使用 CupertinoButton。
+  /// middle 使用标题语义。左右操作建议使用 Button。
   const CupertinoNavigationBar({
     super.key,
     this.leading,
@@ -121,7 +120,7 @@ class CupertinoNavigationBarBackButton extends StatelessWidget {
   final Style? style;
 
   @override
-  Widget build(BuildContext context) => CupertinoButton(
+  Widget build(BuildContext context) => Button(
     onTap: onTap ?? (_) => Navigator.of(context).maybePop(),
     semanticLabel: semanticLabel ?? (close ? '关闭' : '返回'),
     style: const Style(width: 44, height: 44, padding: .zero, iconSize: 23).merge(style),

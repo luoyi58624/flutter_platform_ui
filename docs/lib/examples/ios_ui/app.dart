@@ -9,7 +9,10 @@ import 'package:ios_ui/ios_ui.dart';
 @Preview(name: 'Independent tabs', group: 'iOS', size: .new(396, 506))
 Widget iosApp() => const _TravelApp();
 
-void main() => runApp(iosApp());
+void main() {
+  Components.instance = const CupertinoComponents(version: .ios26);
+  runApp(App(child: iosApp()));
+}
 
 class _TravelApp extends HookWidget {
   const _TravelApp();
@@ -22,7 +25,6 @@ class _TravelApp extends HookWidget {
       () => [for (var i = 0; i < 2; i++) GlobalKey<NavigatorState>()],
     );
     return CupertinoApp(
-      version: .ios26,
       initialRoute: '/',
       theme: CupertinoThemeData(
         brightness: dark.value ? .dark : .light,

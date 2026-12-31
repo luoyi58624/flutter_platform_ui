@@ -47,7 +47,7 @@ class _TableExampleState extends State<TableExample> {
         children: [
           Div(child: '${cell.row['role']} · ${cell.row['task']}'),
           if (!inlineEdit)
-            AndroidButton(
+            Button(
               key: ValueKey('edit-${cell.rowKey}'),
               variant: .text,
               type: .primary,
@@ -164,7 +164,7 @@ class _TableExampleState extends State<TableExample> {
                           ? '已选 $selected 人，共 ${_data.data.length} 人'
                           : '已选 $selected/${_data.data.length}',
                     ),
-                    AndroidButton(
+                    Button(
                       variant: .text,
                       type: .primary,
                       disabled: selected == 0,

@@ -8,35 +8,38 @@ void main() {
   final windows = TargetPlatformVariant.only(TargetPlatform.windows);
   const file = '文件(F)';
   const edit = '编辑(E)';
-  Widget window(GlobalKey<MenuBarState> bar, Widget child, {bool aero = false}) => WidgetsApp(
-    color: const Color(0xffffffff),
-    debugShowCheckedModeBanner: false,
-    pageRouteBuilder: <T>(settings, builder) =>
-        PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-    builder: (_, navigator) => ComponentProvider(
-      components: WinComponents(win7: aero),
-      child: navigator!,
-    ),
-    home: Column(
-      children: [
-        WinMenuBar(
-          key: bar,
-          items: const [
-            MenuItem(
-              title: file,
-              children: [MenuItem(title: '新建')],
+  Widget window(GlobalKey<MenuBarState> bar, Widget child, {bool aero = false}) {
+    Components.instance = WinComponents(win7: aero);
+    return App(
+      child: WidgetsApp(
+        color: const Color(0xffffffff),
+        debugShowCheckedModeBanner: false,
+        pageRouteBuilder: <T>(settings, builder) =>
+            PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
+        builder: (_, navigator) => navigator!,
+        home: Column(
+          children: [
+            WinMenuBar(
+              key: bar,
+              items: const [
+                MenuItem(
+                  title: file,
+                  children: [MenuItem(title: '新建')],
+                ),
+                MenuItem(
+                  title: edit,
+                  children: [MenuItem(title: '复制')],
+                ),
+              ],
             ),
-            MenuItem(
-              title: edit,
-              children: [MenuItem(title: '复制')],
-            ),
+            const Spacer(),
+            child,
           ],
         ),
-        const Spacer(),
-        child,
-      ],
-    ),
-  );
+      ),
+    );
+  }
+
   Future<void> send(WidgetTester t, LogicalKeyboardKey key, {LogicalKeyboardKey? modifier}) async {
     if (modifier != null) await t.sendKeyDownEvent(modifier);
     await t.sendKeyEvent(key);

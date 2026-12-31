@@ -2,6 +2,7 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/foundation.dart';
 
+import '../../base_widgets/app/index.dart' show Components;
 import '../menu/platform.dart';
 import 'menu_state.dart';
 
@@ -14,7 +15,7 @@ abstract final class SelectionMenus {
       items: items(context, state),
       style: PlatformMenuStyle.resolve(),
       itemStyleBuilder: PlatformMenuStyle.itemStyle,
-      backIcon: ComponentProvider.of(context).icons.back,
+      backIcon: Components.instance.icons.back,
       onClose: state.close,
     ),
   );

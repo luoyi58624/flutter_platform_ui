@@ -253,7 +253,11 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final data = tester.getSemantics(find.byType(Button)).getSemanticsData();
+      final surface = find.descendant(
+        of: find.byType(Button),
+        matching: find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.button == true),
+      );
+      final data = tester.getSemantics(surface).getSemanticsData();
       expect(data.label, '查看详情');
       expect(data.hasAction(.tap), !pass);
       notice.close();

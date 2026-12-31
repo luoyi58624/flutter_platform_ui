@@ -1,11 +1,11 @@
 part of 'index.dart';
 
-extension on WinButton {
+extension on WinButtonState {
   /// 应用样式只在悬停时强调轮廓，按下时改变明度，不改变外框尺寸。
   Style _modern(ControlSkin s) {
-    final fill = primary ? s.accent : Color(s.dark ? 0xff555555 : 0xffcccccc);
-    final ink = primary ? s.onAccent : s.ink;
-    final pressed = Color.lerp(fill, primary ? _awayFrom(ink) : s.ink, .16)!;
+    final fill = _primary ? s.accent : Color(s.dark ? 0xff555555 : 0xffcccccc);
+    final ink = _primary ? s.onAccent : s.ink;
+    final pressed = Color.lerp(fill, _primary ? _awayFrom(ink) : s.ink, .16)!;
     return .new(
       bgColor: fill,
       color: ink,
@@ -30,7 +30,7 @@ extension on WinButton {
   Style _flat(ControlSkin s) {
     final ink = s.dark ? s.muted : const Color(0xff838383);
     final disabled = s.pushSurface.onDisabled!.copyWith(color: ink, iconColor: ink);
-    if (!primary) {
+    if (!_primary) {
       // 普通按钮收到焦点时是双像素默认框；鼠标落在按钮上时仍以悬停和按下外观为准。
       return s.pushSurface.copyWith(
         transition: ControlSkin.transition,
@@ -45,7 +45,7 @@ extension on WinButton {
         onDisabled: disabled,
       );
     }
-    // 显式 primary 是应用强调色，不与窗口默认按钮混为一谈。
+    // 显式 _primary 是应用强调色，不与窗口默认按钮混为一谈。
     final target = _awayFrom(s.onAccent);
     return .new(
       options: ControlSkin.nativeEdges,

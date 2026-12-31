@@ -7,16 +7,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ios_ui/ios_ui.dart';
 
 void main() {
-  Widget host(Widget child, {CupertinoVersion version = .ios26}) => WidgetsApp(
-    color: const .new(0xffffffff),
-    pageRouteBuilder: <T>(settings, builder) =>
-        PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-    builder: (context, navigator) => ComponentProvider(
-      components: CupertinoComponents(version: version),
-      child: navigator!,
-    ),
-    home: Center(child: child),
-  );
+  Widget host(Widget child, {CupertinoVersion version = .ios26}) {
+    Components.instance = CupertinoComponents(version: version);
+    return App(
+      child: WidgetsApp(
+        color: const .new(0xffffffff),
+        pageRouteBuilder: <T>(settings, builder) =>
+            PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
+        builder: (context, navigator) => navigator!,
+        home: Center(child: child),
+      ),
+    );
+  }
 
   Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
 
@@ -106,7 +108,7 @@ void main() {
             const .divider(),
             .new(child: '移除', isDestructiveAction: true, disabled: true, onPressed: () => events.add('移除')),
           ],
-          child: CupertinoButton(onTap: (_) => events.add('点击'), child: '清单'),
+          child: Button(onTap: (_) => events.add('点击'), child: '清单'),
         ),
       ),
     );

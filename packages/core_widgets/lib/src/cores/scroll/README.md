@@ -82,7 +82,7 @@ Windows 的[平滑滚轮](internal/smooth_pointer_scroll.dart)只在帧尾把静
 - [BounceScrollPhysics](physics/bounce.dart) 在 iOS、Windows、Linux 上使用普通减速率，macOS 使用 `fast: true`。向外拉有阻力，向内甩得足够快时会穿过边界继续滑行。短内容需要回弹时使用 `alwaysScrollable: true`。
 - [运动调度](physics/motion.dart) 只维护当前轴的时钟与实际位移。双轴可共用同一个不可变物理对象，但不能共用一条正在运行的惯性曲线。
 
-`ComponentProvider` 的 `scrollbarBuilder` 与 `refresherBuilder` 提供默认实现，每个视口可以单独覆盖。滚动条构建器可返回 `const NoScrollbar()` 关闭滚动条。直接传入 `onRefresh` 即可启用平台刷新器。
+`Components.instance` 的 `scrollbarBuilder` 与 `refresherBuilder` 提供默认实现，每个视口可以单独覆盖。滚动条构建器可返回 `const NoScrollbar()` 关闭滚动条。直接传入 `onRefresh` 即可启用平台刷新器。
 
 设置 `onRefresh` 后，`state.showRefresh()` 主动刷新，同一次请求共享一个 Future。`state.closeRefresh()` 只提前收起指示器，不取消请求。不同滚动区可以同时共用一个 `Refresher` 外观配置；手势、请求、动画和关闭均由各自的 State 管理。见[按钮与下拉刷新示例](../../../../../../docs/lib/examples/scroll/refresh.dart)。
 

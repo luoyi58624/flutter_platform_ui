@@ -11,7 +11,10 @@ import 'start.dart' show IosStartExample;
 @Preview(name: 'iOS 18 and 26 buttons', group: 'iOS', size: .new(640, 280))
 Widget iosButtons() => const IosButtonsExample();
 
-void main() => runApp(const IosButtonsExample());
+void main() {
+  Components.instance = const CupertinoComponents();
+  runApp(const App(child: IosButtonsExample()));
+}
 
 /// Change the app preset while keeping the cart mounted.
 class IosButtonsExample extends HookWidget {
@@ -75,13 +78,18 @@ class IosButtonsExample extends HookWidget {
                   classic ? 'iOS 18' : 'iOS 26',
                   style: const .new(fontWeight: .w600),
                 ),
-                CupertinoButton(
-                  onTap: (_) => version.value = classic ? .ios26 : .ios18,
+                Button(
+                  onTap: (_) {
+                    version.value = classic ? .ios26 : .ios18;
+                    Components.instance = CupertinoComponents(
+                      version: version.value,
+                    );
+                  },
                   child: 'Switch',
                 ),
               ],
             ),
-            const _Cart(),
+            _Cart(),
           ],
         ),
       ),
@@ -109,14 +117,15 @@ class _Cart extends HookWidget {
           runSpacing: 6,
           children: [
             Text('Items: ${items.value}'),
-            CupertinoButton(
+            Button(
               disabled: items.value == 0,
               onTap: (_) => items.value = 0,
               child: 'Reset',
             ),
           ],
         ),
-        CupertinoButton.filled(
+        Button(
+          variant: .flat,
           block: true,
           onTap: (_) => items.value++,
           child: 'Add item',

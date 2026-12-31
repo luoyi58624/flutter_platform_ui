@@ -65,7 +65,7 @@ void main() {
   for (final dark in [false, true]) {
     test('${dark ? "暗" : "亮"}色：类名、关键字与数字可辨，只改前景色且对比度达标', () {
       const values = ['true', 'false', 'null', '.66', '1.25e-3', '2E+6', '1_000', '0xff12_ab34'];
-      final spans = highlight("const AndroidButton(text: '确认', values: [${values.join(', ')}]); // 说明", dark: dark);
+      final spans = highlight("const Button(text: '确认', values: [${values.join(', ')}]); // 说明", dark: dark);
       final literal = color(spans, values.first);
       for (final number in values) {
         expect(color(spans, number), literal);

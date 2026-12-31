@@ -3,6 +3,7 @@ part of 'index.dart';
 final _m2Style = const Components().style.merge(
   Style(
     vars: {
+      AndroidVersion: AndroidVersion.m2,
       Tokens.textColor: Color(0xff242424),
       // 无投影的平面卡片也要能与页面底色区分。
       Tokens.bgColor: Color(0xfff5f5f5),
@@ -66,13 +67,13 @@ final _m2Style = const Components().style.merge(
         settleDuration: .new(milliseconds: 120),
         settleCurve: Curves.easeOut,
       ),
-      Tokens.button: const ButtonThemeData(
-        height: 36,
-        blockHeight: 44,
-        rounded: 6,
+      Tokens.buttonBlockHeight: 44,
+      Tokens.button: const Style(
+        minHeight: 36,
+        borderRadius: .all(.circular(6)),
         fontSize: 14,
-        bgColor: Color(0xffeeeeee),
-        borderWidth: 1,
+        bgColor: .new(0xffeeeeee),
+        border: .all(borderWidth: 1, borderColor: null),
       ),
     },
     onDark: Style(
@@ -87,7 +88,7 @@ final _m2Style = const Components().style.merge(
         ThemeType.warning: Color(0xffb58b51),
         ThemeType.error: Color(0xffb96874),
         Tokens.toast: const Style(bgColor: .new(0xffeeeeee)),
-        Tokens.button: const ButtonThemeData(bgColor: Color(0xff414141)),
+        Tokens.button: const Style(bgColor: .new(0xff414141)),
       },
     ),
   ),

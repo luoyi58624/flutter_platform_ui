@@ -1,4 +1,5 @@
-import 'package:core_widgets/cores.dart' show Div, Text, TokenExt;
+import 'package:core_widgets/base_widgets.dart' show TokenExt;
+import 'package:core_widgets/cores.dart' show Div, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
@@ -10,7 +11,10 @@ import 'start.dart' show IosStartExample;
 @Preview(name: 'Sound settings', group: 'iOS', size: .new(640, 304))
 Widget iosControls() => const IosControlsExample();
 
-void main() => runApp(const IosControlsExample());
+void main() {
+  Components.instance = const CupertinoComponents(version: .ios26);
+  runApp(const App(child: IosControlsExample()));
+}
 
 /// Change the preset above the navigator and keep the same controls mounted.
 class IosControlsExample extends HookWidget {
@@ -30,12 +34,17 @@ class IosControlsExample extends HookWidget {
           children: [
             CupertinoSegmentedControl<CupertinoVersion>(
               modelValue: version,
+              onChanged: (next) {
+                if (next != null) {
+                  Components.instance = CupertinoComponents(version: next);
+                }
+              },
               items: const [
                 .new(value: .ios18, child: 'iOS 18'),
                 .new(value: .ios26, child: 'iOS 26'),
               ],
             ),
-            const _SoundSettings(),
+            _SoundSettings(),
           ],
         ),
       ),

@@ -100,7 +100,7 @@ class _InputNumberExampleState extends State<InputNumberExample> {
                   style: Style(fontSize: 18, fontWeight: .w600, color: Div.of(context).primary),
                   child: '合计 $total',
                 ),
-                AndroidButton(variant: .text, type: .primary, onTap: (_) => _reset(), child: '重置'),
+                Button(variant: .text, type: .primary, onTap: (_) => _reset(), child: '重置'),
               ],
             );
           },

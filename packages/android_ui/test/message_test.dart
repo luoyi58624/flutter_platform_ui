@@ -249,18 +249,21 @@ void main() {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = Size(360, 720);
     addTearDown(tester.view.reset);
+    Components.instance = const AndroidComponents();
     await tester.pumpWidget(
-      WidgetsApp(
-        color: .new(0xffffffff),
-        pageRouteBuilder: <T>(settings, builder) =>
-            PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).applyDisplayCornerRadii(
-            BorderRadius.only(bottomLeft: Radius.circular(80), bottomRight: Radius.circular(60)),
+      App(
+        child: WidgetsApp(
+          color: .new(0xffffffff),
+          pageRouteBuilder: <T>(settings, builder) =>
+              PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).applyDisplayCornerRadii(
+              BorderRadius.only(bottomLeft: Radius.circular(80), bottomRight: Radius.circular(60)),
+            ),
+            child: child!,
           ),
-          child: ComponentProvider(components: const AndroidComponents(), child: child!),
+          home: SizedBox.expand(key: origin),
         ),
-        home: SizedBox.expand(key: origin),
       ),
     );
     final notice = AndroidMessage.show(origin.currentContext!, '底角', duration: Duration.zero);

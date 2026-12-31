@@ -23,14 +23,20 @@ class const WinNavigationTile({
     final skin = ControlSkin.of(context);
     final summary = description;
     final edge = Color(skin.dark ? 0xff858585 : 0xffababab);
-    return Button(
-      block: true,
-      disabled: onPressed == null,
-      focusNode: focusNode,
+    final activation = Button.wrapEvent(onTap: onPressed == null ? null : (_) => onPressed!());
+    return Div(
       autofocus: autofocus,
-      onTap: onPressed == null ? null : (_) => onPressed!(),
-      semanticLabel: summary == null ? title : '$title，$summary',
+      focusNode: focusNode,
+      disabled: onPressed == null,
+      event: activation,
+      semantics: Button.wrapSemantics(
+        disabled: onPressed == null,
+        label: summary == null ? title : '$title，$summary',
+        onTap: activation?.onTap,
+      ),
       style: core.Style(
+        width: '100%',
+        heightFactor: 1,
         alignment: AlignmentDirectional.topStart.resolve(Directionality.of(context)),
         cursor: SystemMouseCursors.basic,
         userSelect: .none,

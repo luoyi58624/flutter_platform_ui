@@ -20,7 +20,7 @@ class SettingsDesk extends DeskHarness {
   Finder get nav => find.byType(WinNavigationView<SettingPage>);
   Finder item(SettingPage page) => find.byKey(ValueKey(page));
   Finder link(String label) => find.byWidgetPredicate((w) => w is WinHyperlink && w.label == label);
-  Finder command(String label) => find.byWidgetPredicate((w) => w is WinButton && w.child == label);
+  Finder command(String label) => find.byWidgetPredicate((w) => w is Button && w.child == label);
   Finder navItem(SettingPage page) => find.descendant(of: nav, matching: DeskLabels.text(page.title)).last;
   Finder choice(Object value) =>
       find.byWidgetPredicate((w) => w.key is ValueKey && (w.key! as ValueKey).value == value);

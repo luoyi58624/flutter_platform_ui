@@ -1,4 +1,4 @@
-import 'package:core_widgets/cores.dart' show Scroll;
+import 'package:core_widgets/cores.dart' show Div, Scroll;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
@@ -9,7 +9,10 @@ import 'package:ios_ui/ios_ui.dart';
 Widget iosStart() => const IosStartExample();
 
 // #region setup
-void main() => runApp(const IosStartExample());
+void main() {
+  Components.instance = const CupertinoComponents();
+  runApp(const App(child: IosStartExample()));
+}
 
 /// Install the iOS preset once, above routes and overlays.
 class IosStartExample extends StatelessWidget {
@@ -38,8 +41,8 @@ class IosStartExample extends StatelessWidget {
       settings: settings,
       pageBuilder: (context, _, _) => builder(context),
     ),
-    builder: (_, navigator) => ComponentProvider(
-      components: CupertinoComponents(version: version),
+    builder: (_, navigator) => Div(
+      style: CupertinoComponents(version: version).style,
       child: navigator!,
     ),
     home: fill ? child : Center(child: Scroll.single(child: child)),
@@ -55,7 +58,8 @@ class _Counter extends HookWidget {
     // #region usage
     final count = useState(0);
 
-    return CupertinoButton.filled(
+    return Button(
+      variant: .flat,
       onTap: (_) => count.value++,
       child: 'Clicks: ${count.value}',
     );

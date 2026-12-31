@@ -1,11 +1,16 @@
-/// 在应用入口用 [ComponentProvider] 安装 [CupertinoComponents] 的 iOS 风格组件。
+/// 在 main 中通过 [Components.instance] 设置 [CupertinoComponents] 的 iOS 风格组件。
 library;
 
 export 'package:core_widgets/base_widgets.dart'
     show
+        App,
+        Components,
+        ThemeType,
+        ComponentVariant,
+        Tokens,
+        Button,
         BottomTabBarItem,
         ButtonGroupItem,
-        ButtonThemeData,
         FormRule,
         InputState,
         NoticeController,
@@ -14,16 +19,7 @@ export 'package:core_widgets/base_widgets.dart'
         RequiredFormRule,
         TabItem;
 export 'package:core_widgets/cores.dart'
-    show
-        ComponentProvider,
-        PopupPlacement,
-        PopupState,
-        PopupTrigger,
-        TapEventDetails,
-        ThemeModeData,
-        ThemeModeProvider,
-        ThemeType,
-        Tokens;
+    show PopupPlacement, PopupState, PopupTrigger, TapEventDetails, ThemeModeData, ThemeModeProvider;
 export 'package:core_widgets/event.dart' show Event, EventHandler;
 export 'package:core_widgets/style.dart' show SelectionMenuState, SelectionMenuType, SelectionStyle, Style;
 export 'package:core_widgets/widgets.dart' show PageDriver;

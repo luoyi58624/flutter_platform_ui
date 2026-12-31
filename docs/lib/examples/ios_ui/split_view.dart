@@ -10,9 +10,12 @@ import 'package:ios_ui/ios_ui.dart';
 /// Pick a specimen. Edit the note and resize while it is open.
 @Preview(name: 'Field journal', group: 'iOS', size: .new(764, 484))
 Widget iosSplitView() =>
-    const CupertinoApp(version: .ios26, initialRoute: '/', home: _Journal());
+    const CupertinoApp(initialRoute: '/', home: _Journal());
 
-void main() => runApp(iosSplitView());
+void main() {
+  Components.instance = const CupertinoComponents(version: .ios26);
+  runApp(App(child: iosSplitView()));
+}
 
 class _Journal extends HookWidget {
   const _Journal();

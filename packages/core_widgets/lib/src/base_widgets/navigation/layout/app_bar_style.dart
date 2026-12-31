@@ -2,7 +2,7 @@ part of 'index.dart';
 
 const Style _defaultAppBarStyle = .new(bgColor: .new(0xffffffff), color: .new(0xff1b2738), fontWeight: .w600);
 const Style _appBarTitleStyle = .new(maxLines: 1, softWrap: false, textOverflow: .ellipsis);
-const Style _appBarBackStyle = .new(width: 48, height: '100%', cursor: SystemMouseCursors.click);
+const Style _appBarBackStyle = .new(alignment: .center, width: 48, height: '100%', cursor: SystemMouseCursors.click);
 
 extension _AppBarColors on Style {
   /// 只在管理系统栏时订阅页面底色，按页面、顶栏、渐变首色和遮罩的绘制顺序计算图标对比度。

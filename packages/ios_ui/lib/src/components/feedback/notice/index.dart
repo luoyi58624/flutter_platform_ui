@@ -1,12 +1,12 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/base_widgets.dart' show Notice, NoticeController, OverlayTransition, Scaffold;
+import 'package:core_widgets/base_widgets.dart'
+    show Button, Notice, NoticeController, OverlayTransition, Scaffold, TokenExt;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
 import '../../../app/index.dart';
-import '../../basic/button/index.dart';
 import '../../skin/glass.dart';
 import '../../skin/index.dart';
 
@@ -165,7 +165,7 @@ class CupertinoBanner extends StatelessWidget {
                     child: message,
                   ),
                 if (onAction != null)
-                  CupertinoButton(
+                  Button(
                     onTap: (_) => onAction!(),
                     style: .new(color: vars.primary, padding: const .symmetric(horizontal: 12), fontSize: 15),
                     child: actionLabel!,

@@ -9,7 +9,10 @@ import 'start.dart' show WinStartExample;
 @Preview(name: 'Flat and Aero', group: 'Windows', size: .new(640, 258))
 Widget winAppearance() => const WinAppearanceExample();
 
-void main() => runApp(const WinAppearanceExample());
+void main() {
+  Components.instance = const WinComponents(labels: .english);
+  runApp(const App(child: WinAppearanceExample()));
+}
 
 /// Switch between flat and Aero presets.
 class WinAppearanceExample extends HookWidget {
@@ -32,8 +35,8 @@ class WinAppearanceExample extends HookWidget {
             onChanged: (v) => aero.value = v,
           ),
           const WinInput(placeholder: 'Type here first'),
-          WinButton(
-            primary: true,
+          Button(
+            type: .primary,
             child: 'Switch look',
             onTap: (_) => aero.value = !aero.value,
           ),

@@ -24,25 +24,23 @@ void main() {
         debugDisableShadows = false;
         for (final shell in [true, false]) {
           await t.pumpWidget(
-            RepaintBoundary(
-              key: key,
-              child: WinStage.build(
-                ColoredBox(
-                  color: const .new(0xffffffff),
-                  child: Stack(
-                    children: [
-                      Positioned(
-                        left: 40,
-                        top: 24,
-                        child: shell
-                            ? const WinContextMenu(items: items, child: target)
-                            : const WinPopupMenu(items: items, child: target),
-                      ),
-                    ],
-                  ),
+            WinStage.build(
+              ColoredBox(
+                color: const .new(0xffffffff),
+                child: Stack(
+                  children: [
+                    Positioned(
+                      left: 40,
+                      top: 24,
+                      child: shell
+                          ? const WinContextMenu(items: items, child: target)
+                          : const WinPopupMenu(items: items, child: target),
+                    ),
+                  ],
                 ),
-                width: 480,
               ),
+              width: 480,
+              frame: key,
             ),
           );
           await t.pumpAndSettle();

@@ -8,6 +8,7 @@ import 'package:core_widgets/widgets.dart';
 import 'package:el_annotation/el_annotation.dart' show ElMergeModel;
 import 'package:flutter/gestures.dart' show kTouchSlop;
 
+import '../../app/index.dart' show Tokens;
 import '../../foundation/toggle/toggle.dart';
 import '../form/index.dart' show FormModelValueMixin;
 

@@ -10,7 +10,7 @@ import 'support/host.dart';
 
 void main() {
   final origin = GlobalKey();
-  Finder button(String label) => find.byWidgetPredicate((w) => w is AndroidButton && w.child == label);
+  Finder button(String label) => find.byWidgetPredicate((w) => w is Button && w.child == label);
 
   Future<BuildContext> mount(WidgetTester tester, {TextDirection direction = .ltr}) async {
     tester.view.devicePixelRatio = 1;
@@ -40,27 +40,32 @@ void main() {
       child: '照片将在回收站中保留 30 天。',
     );
     await tester.pumpAndSettle();
-    expect(tester.widget<AndroidButton>(button('删除')).variant, ComponentVariant.text);
-    expect(tester.widget<AndroidButton>(button('删除')).type, ThemeType.error);
-    expect(tester.widget<AndroidButton>(button('取消')).type, ThemeType.primary);
+    expect(tester.widget<Button>(button('删除')).variant, ComponentVariant.text);
+    expect(tester.widget<Button>(button('删除')).type, ThemeType.error);
+    expect(tester.widget<Button>(button('取消')).type, ThemeType.primary);
     expect(tester.getTopLeft(button('删除')).dx - tester.getTopRight(button('取消')).dx, 8);
     for (final label in ['删除', '取消']) {
       final target = button(label);
       final face = find
           .descendant(of: target, matching: find.byWidgetPredicate((w) => w is Div && w.style?.borderRadius != null))
           .first;
-      expect(tester.getSize(target), const Size(64, 48));
+      expect(tester.getSize(target), const Size(64, 36));
       expect(tester.getSize(face), const Size(64, 36));
       expect(tester.getCenter(target), tester.getCenter(face));
       expect(tester.getBottomLeft(find.byType(AndroidDialog)).dy - tester.getBottomLeft(face).dy, 8);
-      final semantics = tester.getSemantics(find.descendant(of: target, matching: find.byType(Button)));
-      expect(semantics.rect.size, const Size(64, 48));
+      final semantics = tester.getSemantics(
+        find.descendant(
+          of: target,
+          matching: find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.button == true),
+        ),
+      );
+      expect(semantics.rect.size, const Size(64, 36));
       expect(semantics, isSemantics(isButton: true, hasTapAction: true));
     }
-    await tester.tapAt(tester.getCenter(button('删除')) - const .new(0, 23));
+    await tester.tapAt(tester.getCenter(button('删除')) - const .new(0, 17));
     await tester.pump();
-    expect(tester.widget<AndroidButton>(button('删除')).loading, isTrue);
-    expect(tester.widget<AndroidButton>(button('取消')).disabled, isTrue);
+    expect(tester.widget<Button>(button('删除')).loading, isTrue);
+    expect(tester.widget<Button>(button('取消')).disabled, isTrue);
     await tester.tap(button('删除'));
     await tester.tap(button('取消'));
     await tester.tapAt(Offset(5, 5));
@@ -73,11 +78,11 @@ void main() {
     expect(await result, isTrue);
   });
 
-  testWidgets('最小热区不压低更大的按钮主题，边缘可取消并返回 false', (tester) async {
+  testWidgets('确认框按实际按钮样式布局，边缘可取消并返回 false', (tester) async {
     final context = await mount(tester);
     final result = AndroidDialogConfirm.show(
       context,
-      style: const .new(vars: {Tokens.button: ButtonThemeData(height: 60)}),
+      style: const .new(vars: {Tokens.button: Style(minHeight: 60)}),
       child: '是否继续？',
     );
     await tester.pumpAndSettle();
@@ -101,12 +106,12 @@ void main() {
     final rect = tester.getRect(button('取消'));
     await tester.tap(button('取消'));
     await tester.pump();
-    expect(tester.widget<AndroidButton>(button('取消')).loading, isTrue);
-    expect(tester.widget<AndroidButton>(button('确定')).disabled, isTrue);
+    expect(tester.widget<Button>(button('取消')).loading, isTrue);
+    expect(tester.widget<Button>(button('确定')).disabled, isTrue);
     expect(tester.getRect(button('取消')), rect);
     pending.complete(false);
     await tester.pumpAndSettle();
-    expect(tester.widget<AndroidButton>(button('取消')).loading, isFalse);
+    expect(tester.widget<Button>(button('取消')).loading, isFalse);
     await tester.tap(button('取消'));
     await tester.pumpAndSettle();
     expect(await result, isFalse);
@@ -122,7 +127,7 @@ void main() {
     expect(await result, isFalse);
     final hidden = AndroidDialogConfirm.show(context, confirmText: null, cancelText: null, child: '只有正文');
     await tester.pumpAndSettle();
-    expect(find.byType(AndroidButton), findsNothing);
+    expect(find.byType(Button), findsNothing);
     Navigator.of(context).pop();
     await tester.pumpAndSettle();
     expect(await hidden, isFalse);
@@ -172,7 +177,7 @@ void main() {
           children: [
             const AndroidInput(placeholder: '活动名称'),
             const SizedBox(height: 16),
-            AndroidButton(
+            Button(
               focusNode: focus,
               onTap: (_) => AndroidDialogConfirm.show(context, title: '选择活动日期', child: '明天'),
               child: '选择日期',

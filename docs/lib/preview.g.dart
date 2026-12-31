@@ -267,7 +267,7 @@ const exampleIndex = [
   (id: 'm2Progress', page: 'android_ui/data', preview: Preview(name: 'Progress and slider', group: 'Material 2', size: .new(640, 256)), build: m2Progress),
   (id: 'm2Quantity', page: 'android_ui/forms', preview: Preview(name: 'Numeric precision and live totals', group: 'Material 2', size: .new(640, 220)), build: m2Quantity),
   (id: 'm2Range', page: 'android_ui/data', preview: Preview(name: 'Range selection and buffered playback', group: 'Material 2', size: .new(640, 262)), build: m2Range),
-  (id: 'm2Ripple', page: 'android_ui/basics', preview: Preview(name: 'Tap the grey edges', group: 'Material 2', size: .new(640, 200)), build: m2Ripple),
+  (id: 'm2Ripple', page: 'android_ui/basics', preview: Preview(name: 'Tap the buttons', group: 'Material 2', size: .new(640, 200)), build: m2Ripple),
   (id: 'm2Save', page: 'android_ui/basics', preview: Preview(name: 'Loading, disabled and full-width buttons', group: 'Material 2', size: .new(640, 236)), build: m2Save),
   (id: 'm2Schedule', page: 'android_ui/pickers', preview: Preview(name: 'Schedule a visit', group: 'Material 2', size: .new(640, 570)), build: m2Schedule),
   (id: 'm2Segments', page: 'android_ui/pickers', preview: Preview(name: 'Independent picker columns with a disabled option', group: 'Material 2', size: .new(640, 310)), build: m2Segments),

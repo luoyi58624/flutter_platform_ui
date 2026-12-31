@@ -4,11 +4,37 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 import 'package:android_ui/android_ui.dart';
 
+import 'package:ios_ui/ios_ui.dart' show CupertinoComponents;
+import 'package:win_ui/win_ui.dart' show WinComponents;
+
+import 'examples/ios_ui/text_selection.dart' show noteComponents;
 import 'preview.g.dart';
 
 /// Build only the selected example when opening a gallery route.
 class ExampleGallery extends StatelessWidget {
   const ExampleGallery({super.key});
+
+  // Keep the catalog preset off the preview body. Style variables merge by
+  // field, so an Android ancestor would supply borders to iOS buttons.
+  static final _catalogStyle = const AndroidComponents().style.merge(
+    const .new(vars: {ThemeType.primary: Color(0xff087565)}),
+  );
+
+  /// Each standalone example chooses its own implementation in main. The
+  /// catalog opens one example at a time and mirrors that choice for previews.
+  static Components componentsFor(String id) {
+    final entry = exampleIndex.singleWhere((entry) => entry.id == id);
+    return switch (entry.preview.group) {
+      'Material 2' => const AndroidComponents(),
+      'Material 3' => const AndroidComponents(version: .m3),
+      'iOS' when id == 'iosTextSelection' => noteComponents,
+      'iOS' when id == 'iosStart' || id == 'iosButtons' =>
+        const CupertinoComponents(),
+      'iOS' => const CupertinoComponents(version: .ios26),
+      'Windows' => const WinComponents(labels: .english),
+      _ => const Components(),
+    };
+  }
 
   @override
   Widget build(BuildContext context) => WidgetsApp(
@@ -17,21 +43,34 @@ class ExampleGallery extends StatelessWidget {
     color: const .new(0xff087565),
     supportedLocales: const [.new('en', 'US')],
     localizationsDelegates: AndroidComponents.localizationsDelegates,
-    pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
-      settings: settings,
-      pageBuilder: (context, _, _) => builder(context),
-    ),
-    builder: (_, navigator) => ComponentProvider(
-      components: const AndroidComponents(),
-      style: const .new(vars: {ThemeType.primary: Color(0xff087565)}),
-      child: navigator!,
-    ),
+    pageRouteBuilder: <T>(settings, builder) {
+      final route = PageRouteBuilder<T>(
+        settings: settings,
+        pageBuilder: (context, _, _) => builder(context),
+      );
+      final name = settings.name;
+      if (name == '/') {
+        Components.instance = const AndroidComponents();
+      } else if (name != null) {
+        Components.instance = componentsFor(name.substring(1));
+        // A replacement page has already installed its own preset.
+        route.popped.then((_) {
+          if (route.navigator?.canPop() == false) {
+            Components.instance = const AndroidComponents();
+          }
+        });
+      }
+      return route;
+    },
     routes: {
-      '/': (_) => const _GalleryHome(),
+      '/': (_) => Div(style: _catalogStyle, child: const _GalleryHome()),
       for (final entry in exampleIndex)
         '/${entry.id}': (_) => Scaffold(
-          appBar: AndroidAppBar(title: entry.preview.name ?? entry.id),
-          body: entry.build(),
+          appBar: Div(
+            style: _catalogStyle,
+            child: AndroidAppBar(title: entry.preview.name ?? entry.id),
+          ),
+          body: Div(style: componentsFor(entry.id).style, child: entry.build()),
         ),
     },
   );

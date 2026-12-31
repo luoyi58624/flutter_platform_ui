@@ -94,12 +94,12 @@ void main() {
     await d.click(d.key('picker-submit'));
     fs.save(original, '更高版本');
     await d.settle();
-    await d.click(find.byWidgetPredicate((w) => w is WinButton && w.child == '是(Y)'));
+    await d.click(find.byWidgetPredicate((w) => w is Button && w.child == '是(Y)'));
     expect(DeskLabels.containing('目标已发生更改'), findsOne);
     await d.press(.escape);
     expect(original.text, '更高版本');
     await d.click(d.key('picker-submit'));
-    await d.click(find.byWidgetPredicate((w) => w is WinButton && w.child == '是(Y)'));
+    await d.click(find.byWidgetPredicate((w) => w is Button && w.child == '是(Y)'));
     expect(await future, original);
     expect(original.text, '新正文');
     fs.undo();

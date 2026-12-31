@@ -10,22 +10,24 @@ void main() {
   final back = find.byKey(page);
   final front = find.byKey(panel);
 
-  Widget host({CupertinoVersion version = .ios26, bool reduce = false}) => WidgetsApp(
-    color: const .new(0xffffffff),
-    pageRouteBuilder: <T>(settings, builder) =>
-        PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-    builder: (context, navigator) => ComponentProvider(
-      components: CupertinoComponents(version: version),
-      child: MediaQuery(
-        data: MediaQuery.of(context).copyWith(disableAnimations: reduce),
-        child: navigator!,
+  Widget host({CupertinoVersion version = .ios26, bool reduce = false}) {
+    Components.instance = CupertinoComponents(version: version);
+    return App(
+      child: WidgetsApp(
+        color: const .new(0xffffffff),
+        pageRouteBuilder: <T>(settings, builder) =>
+            PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
+        builder: (context, navigator) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: reduce),
+          child: navigator!,
+        ),
+        home: const SizedBox.expand(
+          key: page,
+          child: Div(child: 'Home'),
+        ),
       ),
-    ),
-    home: const SizedBox.expand(
-      key: page,
-      child: Div(child: 'Home'),
-    ),
-  );
+    );
+  }
 
   test('停靠配置非法时立即报错', () {
     expect(() => CupertinoSheetRoute<void>(builder: (_) => body, detents: const {}), throwsArgumentError);

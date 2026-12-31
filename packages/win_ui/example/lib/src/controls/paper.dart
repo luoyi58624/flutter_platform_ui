@@ -47,8 +47,8 @@ class _Paper extends State<PaperSample> {
           '页边距（毫米）    左 ${_mm(margins.left)}    右 ${_mm(margins.right)}    上 ${_mm(margins.top)}    下 ${_mm(margins.bottom)}',
         ),
         DemoCommands([
-          WinButton(key: const ValueKey('page-open'), onTap: (_) => _show(), child: '页面设置…'),
-          WinButton(
+          Button(key: const ValueKey('page-open'), onTap: (_) => _show(), child: '页面设置…'),
+          Button(
             key: const ValueKey('page-default'),
             onTap: (_) => setState(() => _paper = const .new()),
             child: '还原默认值',

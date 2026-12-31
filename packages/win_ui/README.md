@@ -6,28 +6,29 @@
 
 想直接上手：运行[桌面示例](example/README.md)，双击 **Windows 控件**，按 Ctrl+F 搜索中文标题或 `Win*` 类型名。目录中的示例各自开窗，能并排对照经典、设置和 Aero 样式。
 
-在应用入口安装一次 `WinComponents`。把 `ComponentProvider` 放在 `WidgetsApp.builder` 里、Navigator 上方，页面、菜单和弹窗就能读取同一套预设。
+在 `main()` 中设置一次 `Components.instance`。用 `App` 包住应用，页面、菜单和弹窗就能读取同一套预设。
 
 ```dart
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:win_ui/win_ui.dart';
 
-Widget app(bool useAero, Widget home) => WidgetsApp(
-  color: const .new(0xff0078d4),
-  pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
-    settings: settings,
-    pageBuilder: (context, _, _) => builder(context),
-  ),
-  builder: (_, navigator) => ComponentProvider(
-    components: WinComponents(win7: useAero),
-    child: navigator!,
-  ),
-  home: home,
-);
+void main() {
+  Components.instance = const WinComponents();
+  runApp(App(
+    child: WidgetsApp(
+      color: const .new(0xff0078d4),
+      pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
+        settings: settings,
+        pageBuilder: (context, _, _) => builder(context),
+      ),
+      home: const Center(child: Button(type: .primary, child: '保存')),
+    ),
+  ));
+}
 ```
 
-通过 `ComponentProvider.of(context) as WinComponents` 读取应用预设。明暗模式由外层 `ThemeModeProvider` 提供。切换 Aero 时更新入口的预设，不需要给输入框换 key。
-
+通过 `Components.instance as WinComponents` 读取应用预设。明暗模式由 `ThemeModeProvider` 提供。需要 Aero 外观时，在入口使用 `const WinComponents(win7: true)`。
+单个控件用 `style`，局部强调色用 `Div.style.vars`。[同屏对照两套 Windows 外观](example/lib/src/controls/editing.dart) 只改变局部样式，不重装应用。
 单个控件用 `style`，局部强调色用 `Div.style.vars`。只有像[同屏对照两套 Windows 风格](example/lib/src/controls/editing.dart)这样需要独立预设的场景才重新挂载；新的 `components` 不会和祖先合并。
 
 | 入口 | 用途 |
@@ -36,7 +37,7 @@ Widget app(bool useAero, Widget home) => WidgetsApp(
 | `WinMenu` | 内嵌命令面板。支持选中、禁用、分组、分隔线、图标列、快捷键与多级子菜单。 |
 | `WinPopupMenu` | 从按钮旁展开。用 `items` 声明静态菜单，或用 `getItems` 在打开时读取最新选择，空列表不弹出。 |
 | `WinContextMenu` | 右键、长按、后代持焦时的菜单键或 Shift+F10。靠近视口边缘时翻转。 |
-| 按钮与选择 | `WinButton`、`WinSplitButton`、`WinToggleSplitButton`、`WinRepeatButton`、`WinCheckbox`、`WinRadioButtons`、`WinSwitch`、`WinSelectorBar`。 |
+| 按钮与选择 | `Button`、`WinSplitButton`、`WinToggleSplitButton`、`WinRepeatButton`、`WinCheckbox`、`WinRadioButtons`、`WinSwitch`、`WinSelectorBar`。 |
 | 输入与编辑 | `WinInput`、`WinPasswordBox`、`WinIpAddressBox`、`WinHotKeyBox`、`WinSimpleComboBox`、`WinTextEditor`、`WinRichEditBox`。 |
 | `WinComboBox` | 在 `WinFluent` 中，非编辑单选框展开时，当前选项原位覆盖触发框。经典窗口、搜索和多选默认沿边展开。显式 `placement` 优先；`.center` 居中的是整个面板，不是选中行。 |
 | 列表与导航 | `WinListBox`、`WinGridView` 和 `WinDragListBox` 支持按需读取；`WinNavigationView`、`WinFlipView`、`WinPagerControl` 管理导航和翻页。 |

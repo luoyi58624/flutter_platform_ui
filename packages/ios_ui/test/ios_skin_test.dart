@@ -4,14 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ios_ui/ios_ui.dart';
 
 void main() {
-  testWidgets('同屏预设互不污染，按住跨区滑选时交换外观只更新材质，松手仍由起手组件提交', (tester) async {
+  testWidgets('同屏局部对比度互不污染，按住跨区滑选时交换对比度只更新材质，松手仍由起手组件提交', (tester) async {
     final events = <String>[];
     Widget controls(String id) => SizedBox(
       width: 268,
       child: Column(
         mainAxisSize: .min,
         children: [
-          CupertinoButton.filled(child: id),
+          Button(variant: .flat, child: id),
           const SizedBox(height: 14),
           CupertinoSegmentedControl<int>(
             value: 0,
@@ -27,30 +27,35 @@ void main() {
 
     final left = controls('L');
     final right = controls('R');
-    Widget host(CupertinoVersion outer, CupertinoVersion inner) => MediaQuery(
-      data: const .new(),
+    Components.instance = const CupertinoComponents(version: .ios26);
+    Widget host({required bool leftContrast}) => App(
       child: Directionality(
         textDirection: .ltr,
-        child: CupertinoTheme(
-          data: const .new(),
-          version: outer,
-          child: Row(
-            mainAxisAlignment: .spaceEvenly,
-            children: [
-              left,
-              CupertinoTheme(data: const .new(), version: inner, child: right),
-            ],
-          ),
+        child: Row(
+          mainAxisAlignment: .spaceEvenly,
+          children: [
+            MediaQuery(
+              data: .new(highContrast: leftContrast),
+              child: left,
+            ),
+            MediaQuery(
+              data: .new(highContrast: !leftContrast),
+              child: right,
+            ),
+          ],
         ),
       ),
     );
 
     Finder label(String name) => find.byWidgetPredicate((w) => w is Div && w.child == name);
-    final buttons = find.byType(CupertinoButton);
+    final buttons = find.descendant(
+      of: find.byType(Button),
+      matching: find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.button == true),
+    );
     final lens = find.byWidgetPredicate(
       (w) => w is Div && w.style?.gradient != null && w.style?.backdropFilter != null,
     );
-    await tester.pumpWidget(host(.ios18, .ios26));
+    await tester.pumpWidget(host(leftContrast: true));
     await tester.pumpAndSettle();
     final a = tester.renderObject<RenderDiv>(buttons.first);
     final b = tester.renderObject<RenderDiv>(buttons.last);
@@ -61,7 +66,7 @@ void main() {
     await drag.moveTo(tester.getCenter(label('R-1')).translate(0, -110));
     await tester.pumpAndSettle();
     expect(lens, findsOneWidget);
-    await tester.pumpWidget(host(.ios26, .ios18));
+    await tester.pumpWidget(host(leftContrast: false));
     await tester.pumpAndSettle();
     expect(tester.renderObject(buttons.first), same(a));
     expect(tester.renderObject(buttons.last), same(b));
@@ -76,12 +81,12 @@ void main() {
     expect(tester.widget<Div>(label('L-0')).selected, isTrue);
     expect(tester.widget<Div>(label('R-1')).selected, isTrue);
 
-    // 反向切换时，已在跟随的经典底板应当原地抬起，取消手势不能提交预览值。
+    // 反向切换时，已在跟随的高对比度底板应当原地抬起，取消手势不能提交预览值。
     final back = await tester.startGesture(tester.getCenter(label('R-1')));
     await back.moveTo(tester.getCenter(label('R-0')).translate(0, 110));
     await tester.pumpAndSettle();
     expect(lens, findsNothing);
-    await tester.pumpWidget(host(.ios18, .ios26));
+    await tester.pumpWidget(host(leftContrast: true));
     await tester.pumpAndSettle();
     expect(lens, findsOneWidget);
     expect(tester.getCenter(lens).dx, closeTo(tester.getCenter(label('R-0')).dx, 2));

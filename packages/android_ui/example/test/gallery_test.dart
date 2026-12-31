@@ -28,8 +28,8 @@ void main() {
         await tester.tap(version);
         await tester.pumpAndSettle();
         final context = tester.element(name);
-        expect((ComponentProvider.of(context) as AndroidComponents).version, next);
-        expect(find.byType(ComponentProvider), findsOneWidget);
+        expect((Components.instance as AndroidComponents).version, next);
+        expect(find.byType(App), findsOneWidget);
         expect(tester.state(name), same(editor));
         expect(editor.text, '相册');
         expect(tester.element(toggle), same(node));
@@ -47,7 +47,7 @@ void main() {
 
     testWidgets('桌面：注入、保存、弹出菜单、切换主题和组件页', (tester) async {
       final key = await Evidence.mount(tester, const GalleryApp(), const Size(1280, 880));
-      expect(ComponentProvider.of(tester.element(find.byKey(const Key('save')))), isA<AndroidComponents>());
+      expect(Components.instance, isA<AndroidComponents>());
       await Evidence.save(tester, key, 'm2-desktop');
       await tester.tap(find.byKey(const Key('save')));
       await tester.pump();

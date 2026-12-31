@@ -119,7 +119,12 @@ class _GroupBodyState<T> extends State<_GroupBody<T>> {
     }
     // 只转交给本次更新仍可用的项。清空后异步补回不能从用户已进入的其它控件抢焦点。
     _restoreFocus = false;
-    final theme = group.inheritTheme ? Div.maybeOf(context)?.getVar<ButtonThemeData>(Tokens.button) : null;
+    final vars = StyleContext(context);
+    var theme = group.inheritTheme ? vars.getStyle(Tokens.button) : null;
+    if (group.block && theme != null) {
+      final height = vars.getVar<double>(Tokens.buttonBlockHeight);
+      if (height != null) theme = theme.copyWith(minHeight: height);
+    }
     final style = group.style ?? group.defaultStyle(context) ?? group._containerStyle(theme);
     final groupStyle = style?.resolveEnvironment(context);
     late final preset = group._presetItemStyle(theme);

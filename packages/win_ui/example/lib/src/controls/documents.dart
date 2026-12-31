@@ -75,9 +75,9 @@ class _Documents extends State<DocumentSample> {
             value: 0,
             label: '编辑',
             child: DemoCommands([
-              WinButton(onTap: (_) => _active.field.currentState?.selectAll(), child: '全选'),
-              WinButton(disabled: _readOnly, onTap: (_) => _active.field.currentState?.undo(), child: '撤销'),
-              WinButton(disabled: _readOnly, onTap: (_) => _active.field.currentState?.redo(), child: '重做'),
+              Button(onTap: (_) => _active.field.currentState?.selectAll(), child: '全选'),
+              Button(disabled: _readOnly, onTap: (_) => _active.field.currentState?.undo(), child: '撤销'),
+              Button(disabled: _readOnly, onTap: (_) => _active.field.currentState?.redo(), child: '重做'),
             ]),
           ),
           .new(
@@ -165,7 +165,7 @@ class _Console extends State<ConsoleSample> {
         ),
       ),
       DemoCommands([
-        for (final word in ['help', 'ver', 'echo 你好', 'cls']) WinButton(child: word, onTap: (_) => _run(word)),
+        for (final word in ['help', 'ver', 'echo 你好', 'cls']) Button(child: word, onTap: (_) => _run(word)),
       ]),
       const Text('试试 Tab 补全、上下键浏览历史。命令仅在此窗口演示，不会启动系统程序。'),
     ],

@@ -192,7 +192,7 @@ class AndroidSelect<T extends Object> extends Select<T> {
 
   /// 搜索框已为编辑器留出空间；普通触发器则在扣除留白后按整行宽度分配操作区。
   Widget _actions(BuildContext context, SelectState<T> state, double available, bool compact) {
-    final icons = ComponentProvider.of(context).icons;
+    final icons = Components.instance.icons;
     final clear = state.canClear;
     final arrow = identical(icons, const AndroidPlatformIcons())
         ? (state.isOpen ? Icons.arrow_drop_up : Icons.arrow_drop_down)
@@ -280,7 +280,7 @@ class AndroidSelect<T extends Object> extends Select<T> {
   Widget decorateOption(BuildContext context, SelectOptionState<T> option, Div row) => AndroidRowInk.ripple(row);
 
   @override
-  Object? selectedMark(BuildContext context) => ComponentProvider.of(context).icons.check;
+  Object? selectedMark(BuildContext context) => Components.instance.icons.check;
 }
 
 /// 默认配色安装在整个选择器外，触发器和根 Overlay 的候选使用同一份环境。

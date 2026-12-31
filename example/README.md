@@ -1,6 +1,6 @@
 # flutter_platform_ui 示例
 
-示例直接使用 `core_widgets` 的基础组件和内核，不依赖品牌组件库。[应用入口](lib/main.dart) 使用 `ComponentProvider` 安装默认 `Components`。
+[应用入口](lib/main.dart) 用 `App` 应用根样式。[按钮多态](lib/src/pages/platform_button/index.dart) 演示同一个 `Button` 如何切换桌面、移动和带波纹的移动实现。波纹直接使用 Android 包的 `Div.withRipple()`。
 
 ```sh
 flutter pub get

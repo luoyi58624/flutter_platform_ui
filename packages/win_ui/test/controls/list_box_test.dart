@@ -258,24 +258,22 @@ void main() {
       t.view.physicalSize = const Size(600, 450) * ratio;
       await t.pumpWidget(
         // 用根视图的物理网格取样。把居中的子树单独导出，会在分数原点上再取整一次。
-        RepaintBoundary(
-          key: boundary,
-          child: WinStage.build(
-            Padding(
-              padding: const .only(top: 1.17),
-              child: Column(
-                mainAxisSize: .min,
-                crossAxisAlignment: .stretch,
-                children: [
-                  for (var i = 0; i < 2; i++)
-                    SizedBox(
-                      height: 38,
-                      child: WinListItem(key: ValueKey(i), title: '项目$i', selected: true, onTap: (_) {}),
-                    ),
-                ],
-              ),
+        WinStage.build(
+          Padding(
+            padding: const .only(top: 1.17),
+            child: Column(
+              mainAxisSize: .min,
+              crossAxisAlignment: .stretch,
+              children: [
+                for (var i = 0; i < 2; i++)
+                  SizedBox(
+                    height: 38,
+                    child: WinListItem(key: ValueKey(i), title: '项目$i', selected: true, onTap: (_) {}),
+                  ),
+              ],
             ),
           ),
+          frame: boundary,
         ),
       );
       await t.pumpAndSettle();

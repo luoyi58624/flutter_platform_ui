@@ -12,7 +12,7 @@ void main() {
   late DesktopAgenda book;
   late DateTime today;
   late DesktopSession s;
-  Finder button(String caption) => find.byWidgetPredicate((w) => w is WinButton && w.child == caption);
+  Finder button(String caption) => find.byWidgetPredicate((w) => w is Button && w.child == caption);
   Future<void> setup(WidgetTester t, {bool narrow = false}) async {
     d = DeskHarness(t, CalendarApp.open, dark: narrow);
     await d.mount(size: narrow ? const Size(320, 359) : const Size(1100, 768), scale: narrow ? 2 : 1);

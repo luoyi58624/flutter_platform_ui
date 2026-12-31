@@ -1,4 +1,4 @@
-import 'package:core_widgets/base_widgets.dart' show ContextMenu;
+import 'package:core_widgets/base_widgets.dart' show Components, ContextMenu;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
@@ -23,7 +23,7 @@ class _HomePageState extends State<HomePage> {
         menus: contextMenus,
         style: PlatformMenuStyle.resolve(),
         itemStyleBuilder: PlatformMenuStyle.itemStyle,
-        backIcon: ComponentProvider.of(context).icons.back,
+        backIcon: Components.instance.icons.back,
         child: desktop,
       );
     }

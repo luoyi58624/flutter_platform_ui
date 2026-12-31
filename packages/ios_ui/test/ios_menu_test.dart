@@ -6,12 +6,16 @@ import 'package:ios_ui/ios_ui.dart';
 
 void main() {
   Finder label(String value) => find.byWidgetPredicate((w) => w is Div && w.child == value);
-  Widget host(Widget child, {CupertinoVersion version = .ios26, double width = 326}) => CupertinoApp(
-    version: version,
-    home: Center(
-      child: SizedBox(width: width, child: child),
-    ),
-  );
+  Widget host(Widget child, {CupertinoVersion version = .ios26, double width = 326}) {
+    Components.instance = CupertinoComponents(version: version);
+    return App(
+      child: CupertinoApp(
+        home: Center(
+          child: SizedBox(width: width, child: child),
+        ),
+      ),
+    );
+  }
 
   testWidgets('菜单按钮展示分组和勾选值，滑过禁用项松手时只选择当前可用项', (tester) async {
     final calls = <String>[];
@@ -92,21 +96,24 @@ void main() {
 
   testWidgets('气泡在页面底部翻转方向，关闭按钮只关闭自身，点外部也能收起', (tester) async {
     final states = <bool>[];
+    Components.instance = const CupertinoComponents(version: .ios18);
     await tester.pumpWidget(
-      CupertinoApp(
-        home: Column(
-          mainAxisAlignment: .end,
-          children: [
-            CupertinoPopover(
-              width: 210,
-              onOpenChanged: states.add,
-              builder: (_, close) => CupertinoButton(onTap: (_) => close(), child: 'Done'),
-              child: const Div(
-                style: .new(padding: .all(14)),
-                child: 'Open',
+      App(
+        child: CupertinoApp(
+          home: Column(
+            mainAxisAlignment: .end,
+            children: [
+              CupertinoPopover(
+                width: 210,
+                onOpenChanged: states.add,
+                builder: (_, close) => Button(onTap: (_) => close(), child: 'Done'),
+                child: const Div(
+                  style: .new(padding: .all(14)),
+                  child: 'Open',
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

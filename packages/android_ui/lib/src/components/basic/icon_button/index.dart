@@ -67,6 +67,9 @@ class const AndroidIconButton({
     final busy = loading ? _loadingColors(local, ink ?? state.currentColor, fill ?? state.currentBgColor) : null;
     final surface =
         const Style(
+              alignment: .center,
+              widthFactor: 1,
+              heightFactor: 1,
               cursor: SystemMouseCursors.click,
               clipBehavior: .none,
               userSelect: .none,
@@ -75,16 +78,20 @@ class const AndroidIconButton({
             .merge(color == null ? null : Style(color: color, iconColor: color, vars: {Tokens.currentColor: color}))
             .merge(custom);
     final size = local?.iconSize ?? 24.0;
+    final activation = Button.wrapEvent(event: event, onTap: onTap);
     final button =
-        Button(
-          // 加载态只降低圆环自身的透明度，避免根节点再叠一次普通禁用态的 .38。
+        Div(
+          disabled: disabled || loading,
+          event: activation,
+          semantics: Button.wrapSemantics(
+            disabled: disabled || loading,
+            label: semanticLabel,
+            onTap: activation?.onTap,
+          ),
+          // 加载时只调整进度环，不重复叠加禁用透明度。
           style: loading
               ? surface.copyWith(onDisabled: surface.onDisabled!.copyWith(opacity: local?.opacity ?? 1))
               : surface,
-          disabled: disabled || loading,
-          event: event,
-          onTap: onTap,
-          semanticLabel: semanticLabel,
           child: Builder(builder: (context) => m3 ? _m3Face(context, ink) : _buildFace(context, ink)),
         ).withRipple(
           center: true,

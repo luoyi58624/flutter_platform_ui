@@ -166,8 +166,8 @@ class _RibbonState extends State<_Ribbon> {
           title: '文件夹选项',
           icon: const ShellIcon('folder', size: 16),
           actions: [
-            WinButton(autofocus: true, onTap: (_) => Navigator.pop(context, true), child: '确定'),
-            WinButton(onTap: (_) => Navigator.pop(context, false), child: '取消'),
+            Button(autofocus: true, onTap: (_) => Navigator.pop(context, true), child: '确定'),
+            Button(onTap: (_) => Navigator.pop(context, false), child: '取消'),
           ],
           child: Column(
             mainAxisSize: MainAxisSize.min,

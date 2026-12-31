@@ -9,23 +9,25 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:win_ui/win_ui.dart';
 
 /// 命令的实际窗口环境，不装 MaterialApp、不注册全局命令。
-Widget _host(Widget child, {bool win7 = false, bool dark = false, TextDirection direction = .ltr}) => WidgetsApp(
-  color: const Color(0xffffffff),
-  debugShowCheckedModeBanner: false,
-  pageRouteBuilder: <T>(settings, builder) =>
-      PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-  builder: (_, navigator) => Directionality(
-    textDirection: direction,
-    child: ThemeModeProvider(
-      data: .new(brightness: dark ? .dark : .light),
-      child: ComponentProvider(
-        components: WinComponents(win7: win7),
-        child: navigator!,
+Widget _host(Widget child, {bool win7 = false, bool dark = false, TextDirection direction = .ltr}) {
+  Components.instance = WinComponents(win7: win7);
+  return App(
+    child: WidgetsApp(
+      color: const Color(0xffffffff),
+      debugShowCheckedModeBanner: false,
+      pageRouteBuilder: <T>(settings, builder) =>
+          PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
+      builder: (_, navigator) => Directionality(
+        textDirection: direction,
+        child: ThemeModeProvider(
+          data: .new(brightness: dark ? .dark : .light),
+          child: navigator!,
+        ),
       ),
+      home: Center(child: child),
     ),
-  ),
-  home: Center(child: child),
-);
+  );
+}
 
 Finder _title(String title) => find.byWidgetPredicate((w) => w is core.Text && w.data == title);
 Finder _root(String title) => find.byWidgetPredicate((w) => w is core.Div && w.key == ValueKey<Object>(title));

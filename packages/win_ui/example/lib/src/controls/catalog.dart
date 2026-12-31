@@ -53,7 +53,7 @@ class const ControlSample(
       .pointer,
       '分割、下拉和命令链接',
       [
-        'WinButton',
+        'Button',
         'WinSplitButton',
         'WinDropDownButton',
         'WinRepeatButton',

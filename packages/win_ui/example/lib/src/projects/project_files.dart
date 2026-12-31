@@ -68,7 +68,7 @@ class _ProjectFilesState extends State<ProjectFiles> {
   bool _details = true;
   _Sort? _sort;
   int _serial = 0;
-  bool get _aero => (ComponentProvider.of(context) as WinComponents).win7;
+  bool get _aero => (Div.of(context).getVar<bool>(#win7) ?? (Components.instance as WinComponents).win7);
   bool get _dark => ThemeModeProvider.isDark(context);
   Color get _line => Color(
     _dark
@@ -423,7 +423,7 @@ class _ProjectFilesState extends State<ProjectFiles> {
           ),
           Div(style: .new(width: 1, height: 16, bgColor: _line)),
         ] else
-          WinButton(
+          Button(
             key: const Key('swap'),
             onTap: (_) => widget.changeVersion(!_aero),
             style: tight
@@ -460,16 +460,16 @@ class _ProjectFilesState extends State<ProjectFiles> {
         WinPopupMenu(
           key: const Key('new'),
           items: _new,
-          child: const WinButton(primary: true, style: Style(minWidth: 60), child: _MenuLabel('新建')),
+          child: const Button(type: .primary, style: Style(minWidth: 60), child: _MenuLabel('新建')),
         ),
         if (!tiny)
           WinPopupMenu(
             key: const Key('sort'),
             items: _sorting,
-            child: WinButton(child: _MenuLabel(_sort?.label ?? '排序方式')),
+            child: Button(child: _MenuLabel(_sort?.label ?? '排序方式')),
           ),
         if (!narrow) ...[
-          WinButton(key: const Key('undo'), disabled: _removed.isEmpty, onTap: (_) => _undo(), child: '撤销删除'),
+          Button(key: const Key('undo'), disabled: _removed.isEmpty, onTap: (_) => _undo(), child: '撤销删除'),
           const Spacer(),
           WinCheckbox(
             key: const Key('compact'),
@@ -624,7 +624,7 @@ class _ProjectFilesState extends State<ProjectFiles> {
                     spacing: 12,
                     children: [
                       Text(showHeader ? '此视图没有匹配的文件' : '无匹配项', style: .new(color: _muted)),
-                      WinButton(focusNode: _showAll, onTap: (_) => _filter(), child: '查看全部'),
+                      Button(focusNode: _showAll, onTap: (_) => _filter(), child: '查看全部'),
                     ],
                   ),
                 ],
@@ -725,7 +725,7 @@ class _ProjectFilesState extends State<ProjectFiles> {
                   ),
                 ),
               const SizedBox(height: 12),
-              WinButton(
+              Button(
                 key: const Key('star'),
                 onTap: (_) => _star(entry),
                 block: true,
@@ -734,7 +734,7 @@ class _ProjectFilesState extends State<ProjectFiles> {
               const SizedBox(height: 14),
               WinPopupMenu(
                 items: _context(entry),
-                child: const WinButton(block: true, child: _MenuLabel('更多操作')),
+                child: const Button(block: true, child: _MenuLabel('更多操作')),
               ),
             ],
           ),

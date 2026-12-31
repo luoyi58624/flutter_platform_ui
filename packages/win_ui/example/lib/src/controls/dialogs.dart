@@ -173,7 +173,7 @@ class _Dialogs extends State<DialogSample> {
             onChanged: (v) => setState(() => _icon = v ?? .information),
           ),
         ),
-        WinButton(key: const ValueKey('message'), onTap: (_) => _message(), child: '显示消息框'),
+        Button(key: const ValueKey('message'), onTap: (_) => _message(), child: '显示消息框'),
       ]),
       DemoGroup('文件对话框', [
         Row(
@@ -185,9 +185,9 @@ class _Dialogs extends State<DialogSample> {
           ],
         ),
         DemoCommands([
-          WinButton(key: const ValueKey('task'), onTap: (_) => _task(), child: '复制文件…'),
-          WinButton(onTap: (_) => _rename(), child: '重命名…'),
-          WinButton(key: const ValueKey('properties'), onTap: (_) => _properties(), child: '属性…'),
+          Button(key: const ValueKey('task'), onTap: (_) => _task(), child: '复制文件…'),
+          Button(onTap: (_) => _rename(), child: '重命名…'),
+          Button(key: const ValueKey('properties'), onTap: (_) => _properties(), child: '属性…'),
         ]),
       ]),
       WinInfoBar(_result),

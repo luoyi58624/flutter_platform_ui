@@ -5,6 +5,7 @@ import 'package:core_widgets/style.dart';
 import 'package:core_widgets/widgets.dart';
 import 'package:flutter/semantics.dart' show SemanticsProperties;
 
+import '../../app/index.dart' show Tokens;
 import '../../foundation/toggle/toggle.dart';
 
 part 'style.dart';

@@ -18,13 +18,13 @@ flutter:
 
 ## 运行第一个按钮
 
-在 `WidgetsApp.builder` 中挂载一次 `ComponentProvider`，包住整个导航器。页面、路由和弹层共用这套预设，不要在单个按钮或页面里重复挂载。默认是 M2，使用 M3 只需改入口：
+在 `main()` 中选择 Android 实现，再用 `App` 包住应用。页面、路由和弹层共用这套预设。默认是 M2，使用 M3 只需改入口：
 
 ```dart
-builder: (_, navigator) => ComponentProvider(
-  components: const AndroidComponents(version: .m3),
-  child: navigator!,
-),
+void main() {
+  Components.instance = const AndroidComponents(version: .m3);
+  runApp(const App(child: AndroidStartExample(version: .m3)));
+}
 ```
 
 将 **Full example** 中的完整源码复制到 `lib/main.dart`，执行 `flutter run`。点两次按钮，计数从 0 变成 2。
@@ -47,7 +47,7 @@ builder: (_, navigator) => ComponentProvider(
 
 把 **Reading** 改成自己的任务名，关闭 **Play sound**，拖动时长，再点 **M2 / M3**。同一份草稿不会重置。点 **Review** 看弹窗，关闭后再换版本对照。
 
-要独立运行，把上面计数按钮的 **Full example** 保存为 `lib/start.dart`，再把下面的 **Full example** 保存为 `lib/main.dart`。示例已经在入口安装预设，不需要在表单里再包一层 `ComponentProvider`。
+要独立运行，把上面计数按钮的 **Full example** 保存为 `lib/start.dart`，再把下面的 **Full example** 保存为 `lib/main.dart`。示例已经在入口安装预设，表单直接使用这套预设。
 
 | 看哪里 | M2 | M3 |
 | --- | --- | --- |
@@ -70,7 +70,7 @@ builder: (_, navigator) => ComponentProvider(
 
 </flutter-preview>
 
-M3 使用内置的浅色和深色方案，不读取设备壁纸。使用 `ThemeModeProvider` 切换明暗。在某一处只想改变主色、圆角或尺寸时，用 `Div(style: .new(vars: ...))` 覆盖相应 token，不需要第二个 `ComponentProvider`。
+M3 使用内置的浅色和深色方案，不读取设备壁纸。使用 `ThemeModeProvider` 切换明暗。在某一处只想改变主色、圆角或尺寸时，用 `Div(style: .new(vars: ...))` 覆盖相应 token。
 
 ## 换成其他示例
 

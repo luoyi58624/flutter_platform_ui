@@ -11,17 +11,22 @@ import '../support/text.dart';
 import '../support/pixels.dart';
 
 void main() {
-  Widget host(Widget child) => WidgetsApp(
-    color: const Color(0xff0078d4),
-    debugShowCheckedModeBanner: false,
-    pageRouteBuilder: <T>(settings, builder) =>
-        PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-    builder: (context, child) => ThemeModeProvider(
-      data: const ThemeModeData(brightness: .light),
-      child: ComponentProvider(components: const WinComponents(), child: child!),
-    ),
-    home: Center(child: child),
-  );
+  Widget host(Widget child) {
+    Components.instance = const WinComponents();
+    return App(
+      child: WidgetsApp(
+        color: const Color(0xff0078d4),
+        debugShowCheckedModeBanner: false,
+        pageRouteBuilder: <T>(settings, builder) =>
+            PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
+        builder: (context, child) => ThemeModeProvider(
+          data: const ThemeModeData(brightness: .light),
+          child: child!,
+        ),
+        home: Center(child: child),
+      ),
+    );
+  }
 
   Finder title(String value) => find.byWidgetPredicate((w) => w is core.Div && w.child == value);
 
@@ -68,7 +73,7 @@ void main() {
     await t.pumpWidget(
       host(
         Builder(
-          builder: (context) => WinButton(
+          builder: (context) => Button(
             onTap: (_) async => results.add(
               await WinDialog.prompt(
                 context,
@@ -83,7 +88,7 @@ void main() {
         ),
       ),
     );
-    await t.tap(find.byType(WinButton));
+    await t.tap(find.byType(Button));
     await t.pumpAndSettle();
     final input = t.state<InputState>(find.byType(WinInput));
     expect(input.selection.textInside(input.text), '桌面 2');
@@ -99,7 +104,7 @@ void main() {
     await t.sendKeyEvent(.enter);
     await t.pumpAndSettle();
     expect(results, ['工作']);
-    await t.tap(find.byType(WinButton));
+    await t.tap(find.byType(Button));
     await t.pumpAndSettle();
     await t.sendKeyEvent(.escape);
     await t.pumpAndSettle();
@@ -423,7 +428,7 @@ void main() {
     await t.pumpWidget(
       host(
         Builder(
-          builder: (context) => WinButton(
+          builder: (context) => Button(
             child: '打开属性',
             onTap: (_) async => results.add(
               await WinDialog.show<bool>(
@@ -452,7 +457,7 @@ void main() {
         ),
       ),
     );
-    Finder button(String label) => find.byWidgetPredicate((w) => w is WinButton && w.child == label);
+    Finder button(String label) => find.byWidgetPredicate((w) => w is Button && w.child == label);
     await t.tap(button('打开属性'));
     await t.pumpAndSettle();
     final before = t.getRect(button('确定'));
@@ -669,7 +674,7 @@ void main() {
     await t.pumpWidget(
       host(
         Builder(
-          builder: (context) => WinButton(
+          builder: (context) => Button(
             onTap: (_) async {
               result = await WinDialog.confirm(context, title: '覆盖', message: '是否保存文件？');
             },
@@ -701,13 +706,13 @@ void main() {
     await t.pumpWidget(
       host(
         Builder(
-          builder: (context) => WinButton(
+          builder: (context) => Button(
             onTap: (_) => WinDialog.show<void>(
               context,
               builder: (context) => WinDialog(
                 title: '浏览文件夹',
                 scrollable: false,
-                actions: [WinButton(onTap: (_) => Navigator.pop(context), child: '选择')],
+                actions: [Button(onTap: (_) => Navigator.pop(context), child: '选择')],
                 child: ListView.builder(
                   controller: scroll,
                   itemCount: 90,
@@ -746,7 +751,7 @@ void main() {
     await t.pumpWidget(
       host(
         Builder(
-          builder: (context) => WinButton(
+          builder: (context) => Button(
             onTap: (_) {
               WinDialog.show<void>(
                 context,

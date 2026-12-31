@@ -190,9 +190,9 @@ class _Schedule extends State<CalendarApp> {
           child: Column(
             crossAxisAlignment: .stretch,
             children: [
-              WinButton(
+              Button(
                 key: const ValueKey('agenda-create'),
-                primary: true,
+                type: .primary,
                 onTap: (_) => _edit(),
                 child: const Row(
                   mainAxisAlignment: .center,

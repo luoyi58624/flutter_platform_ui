@@ -7,12 +7,12 @@ void main() {
     var city = '';
     var saving = false;
     final submissions = <String>[];
+    Components.instance = const AndroidComponents();
     await tester.pumpWidget(
-      WidgetsApp(
-        color: const Color(0xff6200ee),
-        builder: (_, _) => ComponentProvider(
-          components: const AndroidComponents(),
-          child: Center(
+      App(
+        child: WidgetsApp(
+          color: const Color(0xff6200ee),
+          builder: (_, _) => Center(
             child: SizedBox(
               width: 280,
               child: StatefulBuilder(
@@ -20,7 +20,7 @@ void main() {
                   mainAxisSize: .min,
                   children: [
                     AndroidInput(placeholder: '城市', onChanged: (value) => update(() => city = value)),
-                    AndroidButton(
+                    Button(
                       type: .primary,
                       disabled: city.isEmpty,
                       loading: saving,
@@ -40,8 +40,8 @@ void main() {
     );
 
     final input = find.byType(AndroidInput);
-    final submit = find.byType(AndroidButton);
-    expect(ComponentProvider.of(tester.element(input)), same(const AndroidComponents()));
+    final submit = find.byType(Button);
+    expect(Components.instance, same(const AndroidComponents()));
     await tester.tapAt(tester.getCenter(submit));
     await tester.pump();
     expect(submissions, isEmpty);
@@ -55,7 +55,7 @@ void main() {
     await tester.tap(submit);
     await tester.pump();
     expect(submissions, ['杭州']);
-    expect(tester.widget<AndroidButton>(submit).loading, isTrue);
+    expect(tester.widget<Button>(submit).loading, isTrue);
 
     // 圆环会一直转，只推进一小段时间后再次点击实际按钮位置。
     await tester.pump(const Duration(milliseconds: 300));

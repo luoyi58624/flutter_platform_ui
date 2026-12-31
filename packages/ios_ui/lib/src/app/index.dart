@@ -1,8 +1,8 @@
-import 'package:core_widgets/base_widgets.dart' show ButtonThemeData;
-import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/base_widgets.dart' show Components, ThemeType, Tokens;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
+import '../components/basic/button/index.dart' show CupertinoButtonState;
 import '../components/form/text_selection/index.dart';
 
 export 'app.dart' show CupertinoApp, CupertinoScrollBehavior;
@@ -23,23 +23,26 @@ enum CupertinoVersion {
   ios26,
 }
 
-/// 通过 [ComponentProvider] 安装的 iOS 预设。切换 [version] 时保留组件状态。
+/// 在 main 中通过 [Components.instance] 安装的 iOS 预设。
 class CupertinoComponents extends Components {
+  @override
+  CupertinoButtonState createButtonState() => .new();
+
   /// 默认采用 iOS 18 外观。
   const CupertinoComponents({this.version = .ios18, this.selectionStyle = const CupertinoSelectionStyle()});
 
-  /// 当前子树统一使用的设计版本。
+  /// 应用统一使用的设计版本。
   final CupertinoVersion version;
 
   /// 文本输入与可选正文共用的选区反馈，默认在所有设备上采用 iOS 手柄与工具栏。
   @override
   final SelectionStyle selectionStyle;
 
-  /// 订阅最近的预设，避免在未安装或混用其他品牌时默默套用另一套外观。
+  /// 检查 main 中选择的设计语言，不默默切换版本。
   static CupertinoComponents of(BuildContext context) {
-    final components = ComponentProvider.maybeOf(context);
+    final components = Components.instance;
     if (components is CupertinoComponents) return components;
-    throw FlutterError('请在应用入口通过 ComponentProvider 安装 CupertinoComponents。');
+    throw FlutterError('请在 main 中将 Components.instance 设为 CupertinoComponents。');
   }
 
   @override
@@ -51,20 +54,19 @@ class CupertinoComponents extends Components {
     return super.style.merge(
       Style(
         vars: {
+          CupertinoVersion: version,
           Tokens.bgColor: const Color(0xffffffff),
           Tokens.cardColor: const Color(0xfff2f2f7),
           Tokens.textColor: const Color(0xff000000),
           Tokens.iconColor: const Color(0xff000000),
           ThemeType.primary: palette.primary,
-          Tokens.button: ButtonThemeData(
-            height: 44,
-            blockHeight: 50,
-            rounded: palette.buttonRadius,
+          Tokens.buttonBlockHeight: 50,
+          Tokens.button: Style(
+            minHeight: 44,
+            borderRadius: .all(.circular(palette.buttonRadius)),
             fontSize: 17,
             iconSize: 20,
-            // 按钮主题逐字段合并，不能沿用外层品牌的底色和描边。
             bgColor: const .new(0x00000000),
-            borderWidth: 0,
           ),
         },
         onDark: .new(

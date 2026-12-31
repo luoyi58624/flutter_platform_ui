@@ -12,11 +12,15 @@ const _DialogSkin _ios18 = (
 
 extension on CupertinoDialogAction {
   /// 整行按钮以文字颜色和字重区分操作。
-  Widget _classicButton(StyleContext vars, Color danger, bool enabled, void Function(TapEventDetails) press) => Button(
-    disabled: !enabled,
+  Widget _classicButton(StyleContext vars, Color danger, bool enabled, void Function(TapEventDetails) press) => Div(
     autofocus: autofocus,
-    semanticLabel: semanticLabel,
+    disabled: !enabled,
+    event: Button.wrapEvent(onTap: press),
+    semantics: Button.wrapSemantics(disabled: !enabled, label: semanticLabel, onTap: press),
     style: .new(
+      alignment: .center,
+      widthFactor: 1,
+      heightFactor: 1,
       minHeight: 44,
       padding: const .all(8),
       textAlign: .center,
@@ -28,7 +32,6 @@ extension on CupertinoDialogAction {
       onDisabled: const .new(opacity: .45),
       onFocusVisible: .new(outline: .new(outlineColor: vars.primary, outlineWidth: 2, outlineOffset: -2)),
     ),
-    onTap: press,
     child: child,
   );
 }

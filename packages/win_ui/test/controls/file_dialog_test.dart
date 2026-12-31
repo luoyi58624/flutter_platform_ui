@@ -21,7 +21,7 @@ void main() {
     await t.pumpWidget(
       WinStage.build(
         Builder(
-          builder: (context) => WinButton(
+          builder: (context) => Button(
             child: '打开',
             onTap: (_) async {
               results.add(
@@ -30,11 +30,7 @@ void main() {
                   builder: (ctx) => WinFileDialog(
                     mode: .save,
                     name: draft,
-                    browser: WinButton(
-                      key: const ValueKey('choose'),
-                      child: '文档',
-                      onTap: (_) => draft.value = '清单.txt',
-                    ),
+                    browser: Button(key: const ValueKey('choose'), child: '文档', onTap: (_) => draft.value = '清单.txt'),
                     onToggleNavigation: () => toggles++,
                     onSubmit: (name) async {
                       names.add(name);
@@ -53,7 +49,7 @@ void main() {
         animations: false,
       ),
     );
-    await t.tap(find.byType(WinButton));
+    await t.tap(find.byType(Button));
     await t.pumpAndSettle();
     final input = t.state<InputState>(find.byType(WinInput));
     expect(input.focused, isTrue);

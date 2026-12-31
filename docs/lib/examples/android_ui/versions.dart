@@ -6,7 +6,10 @@ import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 
 import 'start.dart' show AndroidStartExample;
 
-void main() => runApp(const AndroidVersionsExample());
+void main() {
+  Components.instance = const AndroidComponents(version: .m3);
+  runApp(const App(child: AndroidVersionsExample()));
+}
 
 /// Edit the same focus session with either Android preset.
 @Preview(name: 'Material 2 and 3', group: 'Material 3', size: .new(520, 488))
@@ -30,6 +33,11 @@ class AndroidVersionsExample extends HookWidget {
           children: [
             AndroidButtonGroup<AndroidVersion>.single(
               modelValue: version,
+              onChanged: (next) {
+                if (next != null) {
+                  Components.instance = AndroidComponents(version: next);
+                }
+              },
               required: true,
               items: const [
                 .new(value: .m2, child: 'M2'),
@@ -80,7 +88,7 @@ class _Session extends HookWidget {
               max: 60,
               step: 5,
             ),
-            AndroidButton(
+            Button(
               type: .primary,
               block: true,
               disabled: task.value.trim().isEmpty,

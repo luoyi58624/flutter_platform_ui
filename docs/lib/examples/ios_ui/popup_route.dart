@@ -7,12 +7,14 @@ import 'package:ios_ui/ios_ui.dart';
 /// Return a number from a modal panel and a decision from a dialog.
 @Preview(name: 'Custom modal routes', group: 'iOS', size: .new(402, 490))
 Widget iosPopupRoute() => const CupertinoApp(
-  version: .ios26,
   initialRoute: '/',
   home: CupertinoPageScaffold(child: Center(child: _Editor())),
 );
 
-void main() => runApp(iosPopupRoute());
+void main() {
+  Components.instance = const CupertinoComponents(version: .ios26);
+  runApp(App(child: iosPopupRoute()));
+}
 
 enum _Decision { save, reset }
 
@@ -75,8 +77,8 @@ class _Editor extends HookWidget {
           child: '${quality.value}%',
         ),
         Div(child: 'Saved: ${saved.value}%'),
-        CupertinoButton(onTap: (_) => edit(), child: 'Quality'),
-        CupertinoButton.filled(onTap: (_) => finish(), child: 'Finish'),
+        Button(onTap: (_) => edit(), child: 'Quality'),
+        Button(variant: .flat, onTap: (_) => finish(), child: 'Finish'),
       ],
     );
   }
@@ -105,7 +107,8 @@ class _Quality extends HookWidget {
             child: '${value.value.round()}%',
           ),
           CupertinoSlider(modelValue: value, min: 10, max: 100, step: 5),
-          CupertinoButton.filled(
+          Button(
+            variant: .flat,
             onTap: (_) => Navigator.pop(context, value.value.round()),
             child: 'Apply',
           ),

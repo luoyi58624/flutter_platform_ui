@@ -6,11 +6,11 @@ import '../../../commons/contrast.dart';
 part 'm2.dart';
 part 'm3.dart';
 
-/// 内置确认栏把上下各一部分留白用作点击区。自定义 footer 不受该布局约定影响。
+/// 内置确认栏按当前版本设置布局留白，不影响自定义 footer。
 class DialogActionBar extends PreferredSize {
   const DialogActionBar({super.key, required super.preferredSize, required super.child, required this.inset});
 
-  /// 热区之外还需保留的单侧留白。
+  /// 按钮上下各自保留的间距。
   final double inset;
 }
 

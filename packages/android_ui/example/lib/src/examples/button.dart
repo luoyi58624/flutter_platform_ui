@@ -87,7 +87,7 @@ class _BookingState extends State<_Booking> {
         runSpacing: 12,
         crossAxisAlignment: .center,
         children: [
-          AndroidButton(
+          Button(
             key: const Key('book'),
             type: _joined ? .error : .primary,
             variant: _joined ? .outline : .base,
@@ -96,7 +96,7 @@ class _BookingState extends State<_Booking> {
             child: _joined ? '取消报名' : '立即报名',
           ),
           if (_pending != null)
-            AndroidButton(
+            Button(
               key: const Key('stop-booking'),
               variant: .text,
               onTap: (_) {
@@ -106,7 +106,7 @@ class _BookingState extends State<_Booking> {
               child: '停止等待',
             )
           else
-            AndroidButton(
+            Button(
               key: const Key('favorite'),
               variant: .text,
               type: .primary,

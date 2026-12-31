@@ -1,10 +1,9 @@
-import 'package:core_widgets/base_widgets.dart' show PopupBubble;
+import 'package:core_widgets/base_widgets.dart' show Button, PopupBubble;
 import 'package:core_widgets/cores.dart' show Div, Popup, PopupPlacement, PopupState, Scroll, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart' show BoxShadow, Style;
 import 'package:flutter/services.dart';
 
-import '../../basic/button/index.dart';
 import '../../basic/command/index.dart';
 import '../../skin/index.dart';
 import '../../basic/symbol/index.dart';
@@ -190,8 +189,8 @@ class const WinTeachingTip({
                 child: Text(message, style: const .new(lineHeight: 1.45)),
               ),
               if (action case final run?)
-                WinButton(
-                  primary: true,
+                Button(
+                  type: .primary,
                   onTap: (_) {
                     flyout.close();
                     run();

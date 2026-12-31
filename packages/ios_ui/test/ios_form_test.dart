@@ -11,27 +11,30 @@ void main() {
     final key = GlobalKey<CupertinoFormState>();
     final focus = FocusNode();
     addTearDown(focus.dispose);
+    Components.instance = const CupertinoComponents(version: .ios18);
     await tester.pumpWidget(
-      CupertinoApp(
-        home: Center(
-          child: SizedBox(
-            width: 350,
-            child: CupertinoForm(
-              key: key,
-              model: fields,
-              rules: const {
-                'guest': [RequiredFormRule(message: 'Name required')],
-              },
-              child: CupertinoFormSection.insetGrouped(
-                header: 'Booking',
-                children: [
-                  CupertinoTextFormFieldRow(prop: 'guest', prefix: 'Guest', focusNode: focus),
-                  const CupertinoFormRow(
-                    prop: 'optIn',
-                    child: CupertinoCheckbox(label: 'Alerts'),
-                  ),
-                  const CupertinoFormRow(prop: 'adults', prefix: 'Adults', child: CupertinoStepper(min: 1, max: 4)),
-                ],
+      App(
+        child: CupertinoApp(
+          home: Center(
+            child: SizedBox(
+              width: 350,
+              child: CupertinoForm(
+                key: key,
+                model: fields,
+                rules: const {
+                  'guest': [RequiredFormRule(message: 'Name required')],
+                },
+                child: CupertinoFormSection.insetGrouped(
+                  header: 'Booking',
+                  children: [
+                    CupertinoTextFormFieldRow(prop: 'guest', prefix: 'Guest', focusNode: focus),
+                    const CupertinoFormRow(
+                      prop: 'optIn',
+                      child: CupertinoCheckbox(label: 'Alerts'),
+                    ),
+                    const CupertinoFormRow(prop: 'adults', prefix: 'Adults', child: CupertinoStepper(min: 1, max: 4)),
+                  ],
+                ),
               ),
             ),
           ),
@@ -68,27 +71,30 @@ void main() {
   testWidgets('窄屏自动换行，选项组支持表单单选和多选', (tester) async {
     final data = <String, dynamic>{'plan': 'a', 'extras': <String>[]};
     const items = <CupertinoChoice<String>>[.new(value: 'a', label: 'A'), .new(value: 'b', label: 'B')];
+    Components.instance = const CupertinoComponents(version: .ios18);
     await tester.pumpWidget(
-      CupertinoApp(
-        home: Center(
-          child: SizedBox(
-            width: 195,
-            child: CupertinoForm(
-              model: data,
-              child: const CupertinoFormSection(
-                children: [
-                  CupertinoFormRow(
-                    prop: 'plan',
-                    prefix: 'Plan',
-                    child: CupertinoRadioGroup<String>(items: items),
-                  ),
-                  CupertinoFormRow(
-                    prop: 'extras',
-                    prefix: 'Extras',
-                    child: CupertinoCheckboxGroup<String>(items: items),
-                  ),
-                  CupertinoTextFormFieldRow(prefix: 'Remarks', helper: 'Optional', value: 'No'),
-                ],
+      App(
+        child: CupertinoApp(
+          home: Center(
+            child: SizedBox(
+              width: 195,
+              child: CupertinoForm(
+                model: data,
+                child: const CupertinoFormSection(
+                  children: [
+                    CupertinoFormRow(
+                      prop: 'plan',
+                      prefix: 'Plan',
+                      child: CupertinoRadioGroup<String>(items: items),
+                    ),
+                    CupertinoFormRow(
+                      prop: 'extras',
+                      prefix: 'Extras',
+                      child: CupertinoCheckboxGroup<String>(items: items),
+                    ),
+                    CupertinoTextFormFieldRow(prefix: 'Remarks', helper: 'Optional', value: 'No'),
+                  ],
+                ),
               ),
             ),
           ),

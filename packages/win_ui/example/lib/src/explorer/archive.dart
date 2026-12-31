@@ -83,8 +83,8 @@ class _ExtractState extends State<_Extract> {
     title: '提取压缩(zipped)文件夹',
     icon: const ShellIcon('archive', size: 16),
     actions: [
-      WinButton(key: const ValueKey('extract-ok'), disabled: busy, onTap: (_) => _extract(), child: '提取(E)'),
-      WinButton(onTap: (_) => Navigator.pop(context), child: '取消'),
+      Button(key: const ValueKey('extract-ok'), disabled: busy, onTap: (_) => _extract(), child: '提取(E)'),
+      Button(onTap: (_) => Navigator.pop(context), child: '取消'),
     ],
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -115,7 +115,7 @@ class _ExtractState extends State<_Extract> {
               ),
             ),
             const SizedBox(width: 8),
-            WinButton(key: const ValueKey('extract-browse'), onTap: (_) => _browse(), child: '浏览(B)...'),
+            Button(key: const ValueKey('extract-browse'), onTap: (_) => _browse(), child: '浏览(B)...'),
           ],
         ),
         if (error != null) ...[

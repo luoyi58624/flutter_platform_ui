@@ -1,9 +1,9 @@
-import 'package:core_widgets/cores.dart' show ComponentProvider, Div, Text;
+import 'package:core_widgets/base_widgets.dart' show Button, Components;
+import 'package:core_widgets/cores.dart' show Div, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 
 import '../../../app/index.dart';
 import '../../../windows/dialog/index.dart';
-import '../../basic/button/index.dart';
 import '../color_palette/index.dart';
 import '../color_spectrum/index.dart';
 import '../input/index.dart';
@@ -39,13 +39,13 @@ class const WinColorPicker({
           child: WinDialog(
             title: title,
             actions: [
-              WinButton(
-                primary: true,
+              Button(
+                type: .primary,
                 disabled: !valid,
                 onTap: valid ? (_) => Navigator.pop(context, draft) : null,
                 child: accept,
               ),
-              WinButton(onTap: (_) => Navigator.pop(context), child: cancel),
+              Button(onTap: (_) => Navigator.pop(context), child: cancel),
             ],
             child: WinColorPicker(
               value: draft,
@@ -162,7 +162,7 @@ class _ColorState extends State<WinColorPicker> {
   @override
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
-    final english = (ComponentProvider.of(context) as WinComponents).labels == .english;
+    final english = (Components.instance as WinComponents).labels == .english;
     return Column(
       crossAxisAlignment: .start,
       mainAxisSize: .min,

@@ -122,13 +122,7 @@ class _SliderExampleState extends State<SliderExample> {
                   );
                 },
               ),
-              AndroidButton(
-                key: const Key('reset-clip'),
-                type: .primary,
-                variant: .text,
-                onTap: (_) => _reset(),
-                child: '重置',
-              ),
+              Button(key: const Key('reset-clip'), type: .primary, variant: .text, onTap: (_) => _reset(), child: '重置'),
             ],
           ),
         ],

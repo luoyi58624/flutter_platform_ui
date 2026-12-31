@@ -10,20 +10,26 @@ import 'support/evidence.dart';
 
 void main() {
   testWidgets('项目成员：选择、切换宽度、角色和姓名修改、取消及排序保留', (tester) async {
-    Widget page(double width) => WidgetsApp(
-      color: const Color(0xffffffff),
-      pageRouteBuilder: <T>(settings, builder) =>
-          PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-      builder: (_, navigator) => ComponentProvider(components: const AndroidComponents(), child: navigator!),
-      home: Center(
-        child: SizedBox(width: width, child: const TableExample()),
-      ),
-    );
+    Widget page(double width) {
+      Components.instance = const AndroidComponents();
+      return App(
+        child: WidgetsApp(
+          color: const Color(0xffffffff),
+          pageRouteBuilder: <T>(settings, builder) =>
+              PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
+          builder: (_, navigator) => navigator!,
+          home: Center(
+            child: SizedBox(width: width, child: const TableExample()),
+          ),
+        ),
+      );
+    }
+
     Finder label(String label) => find.byWidgetPredicate((w) => w is Div && w.child == label);
     Finder control(String label) =>
         find.byElementPredicate((e) => e is DivElement && e.renderObject.semantics?.properties.label == label);
     Finder edit(String name) => find.byWidgetPredicate((w) => w is AndroidIconButton && w.tooltip == '编辑$name');
-    Finder action(String label) => find.byWidgetPredicate((w) => w is AndroidButton && w.child == label);
+    Finder action(String label) => find.byWidgetPredicate((w) => w is Button && w.child == label);
     Future<void> click(Finder f) async {
       await tester.tapAt(tester.getCenter(f));
       await tester.pumpAndSettle();
@@ -87,7 +93,7 @@ void main() {
     final key = await Evidence.mount(tester, GalleryApp(initialPage: Exhibit.named('table')), const Size(1240, 920));
     final data = tester.widget<AndroidTable>(find.byType(AndroidTable)).controller;
     final filter = find.byKey(const Key('developers-only'));
-    final save = find.byWidgetPredicate((w) => w is AndroidButton && w.child == '保存');
+    final save = find.byWidgetPredicate((w) => w is Button && w.child == '保存');
     Finder edit(String name) => find.byWidgetPredicate((w) => w is AndroidIconButton && w.tooltip == '编辑$name');
     Future<void> click(Finder f) async {
       await tester.tapAt(tester.getCenter(f));

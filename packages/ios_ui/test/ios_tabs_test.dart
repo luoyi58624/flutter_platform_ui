@@ -12,9 +12,10 @@ void main() {
   final keys = [for (var i = 0; i < 3; i++) GlobalKey<NavigatorState>()];
   Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
 
-  Widget app({CupertinoTabController? controller, ValueChanged<int>? onReselect, CupertinoVersion version = .ios26}) =>
-      CupertinoApp(
-        version: version,
+  Widget app({CupertinoTabController? controller, ValueChanged<int>? onReselect, CupertinoVersion version = .ios26}) {
+    Components.instance = CupertinoComponents(version: version);
+    return App(
+      child: CupertinoApp(
         home: CupertinoTabScaffold(
           controller: controller,
           items: items,
@@ -29,7 +30,9 @@ void main() {
             routes: {'/details': (_) => CupertinoPageScaffold(child: Div(child: 'Page $i'))},
           ),
         ),
-      );
+      ),
+    );
+  }
 
   testWidgets('标签按需创建，各自保留返回历史，只有当前栈接收系统返回', (tester) async {
     final controller = CupertinoTabController();

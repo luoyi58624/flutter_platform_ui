@@ -14,7 +14,7 @@ void main() {
   late DeskHarness d;
   late FileStore fs;
   late ExplorerModel model;
-  Finder button(String title) => find.byWidgetPredicate((w) => w is WinButton && w.child == title);
+  Finder button(String title) => find.byWidgetPredicate((w) => w is Button && w.child == title);
   Finder row(Entry e) => d.key('file-${e.id}');
   Future<void> mount(WidgetTester t, {bool compact = false, bool drive = false, bool desktop = false}) async {
     d = DeskHarness(t, Applications.build, dark: compact);
@@ -42,7 +42,7 @@ void main() {
     await mount(t);
     final item = model.rows.firstWhere((e) => e.name == '待办事项.txt');
     await show(item);
-    expect(t.widget<WinButton>(button('应用(A)')).disabled, isTrue);
+    expect(t.widget<Button>(button('应用(A)')).disabled, isTrue);
     await d.save('explorer-file-properties');
     await d.click(d.key('properties-name'));
     await d.type('CON');
@@ -59,7 +59,7 @@ void main() {
     await d.click(button('应用(A)'));
     expect(item.name, '今日待办.txt');
     expect(item.readOnly, isTrue);
-    expect(t.widget<WinButton>(button('应用(A)')).disabled, isTrue);
+    expect(t.widget<Button>(button('应用(A)')).disabled, isTrue);
     await d.click(d.key('properties-hidden'));
     await d.click(button('取消'));
     expect(item.hidden, isFalse);

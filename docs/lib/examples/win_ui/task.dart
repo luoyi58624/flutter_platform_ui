@@ -49,7 +49,7 @@ class const WinTaskExample({super.key}) extends HookWidget {
       mainAxisSize: .min,
       spacing: 12,
       children: [
-        WinButton(primary: true, onTap: (_) => resolve(), child: 'Copy file'),
+        Button(type: .primary, onTap: (_) => resolve(), child: 'Copy file'),
         Text(remember.value ? '${result.value} (saved)' : result.value),
       ],
     );

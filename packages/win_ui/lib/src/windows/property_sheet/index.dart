@@ -1,13 +1,12 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/cores.dart' show ComponentProvider, Div, Scroll, Text;
-import 'package:core_widgets/base_widgets.dart' show TabItem;
+import 'package:core_widgets/base_widgets.dart' show Button, Components, TabItem;
+import 'package:core_widgets/cores.dart' show Div, Scroll, Text;
 import 'package:core_widgets/style.dart' show Style;
 import 'package:flutter/services.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 
 import '../../app/index.dart';
-import '../../components/basic/button/index.dart';
 import '../../components/layout/scroll_frame/index.dart';
 import '../../components/skin/index.dart';
 import '../../components/navigation/tabs/index.dart';
@@ -117,7 +116,7 @@ class _SheetState<T extends Object> extends State<WinPropertySheet<T>> {
   @override
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
-    final english = (ComponentProvider.of(context) as WinComponents).labels == .english;
+    final english = (Components.instance as WinComponents).labels == .english;
     return CallbackShortcuts(
       bindings: {
         if (widget.onApply != null) const SingleActivator(LogicalKeyboardKey.keyA, alt: true): () => widget.onApply!(),
@@ -132,9 +131,9 @@ class _SheetState<T extends Object> extends State<WinPropertySheet<T>> {
         scrollable: false,
         padding: EdgeInsets.zero,
         actions: [
-          WinButton(autofocus: true, onTap: (_) => _ok(), child: english ? 'OK' : '确定'),
-          WinButton(onTap: (_) => Navigator.pop(context, false), child: english ? 'Cancel' : '取消'),
-          WinButton(
+          Button(autofocus: true, onTap: (_) => _ok(), child: english ? 'OK' : '确定'),
+          Button(onTap: (_) => Navigator.pop(context, false), child: english ? 'Cancel' : '取消'),
+          Button(
             disabled: widget.onApply == null,
             onTap: (_) => widget.onApply?.call(),
             child: english ? 'Apply' : '应用(A)',

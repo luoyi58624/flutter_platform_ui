@@ -10,7 +10,7 @@ import 'icon.dart' show Icon;
 abstract class PlatformIcons {
   const PlatformIcons();
 
-  /// 目标平台的默认图标集。需要跟随子树预设时使用 `ComponentProvider.of(context).icons`。
+  /// 目标平台的默认图标集。需要跟随应用预设时使用 `Components.instance.icons`。
   static PlatformIcons get current =>
       defaultTargetPlatform.isDesktop ? const PlatformIcons.desktop() : const PlatformIcons.mobile();
 

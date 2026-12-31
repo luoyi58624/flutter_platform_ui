@@ -129,14 +129,20 @@ class const WinCommandLink({
     // 原生命令链接的边框按物理像素绘制；高分屏使用小号箭头，正文跟随系统字号。
     final dense = classic && MediaQuery.devicePixelRatioOf(context) >= 1.5;
     final arrowSize = dense ? 15.0 : 20.0;
-    return base.Button(
-      block: true,
+    final activation = base.Button.wrapEvent(onTap: onPressed == null ? null : (_) => onPressed!());
+    return Div(
       autofocus: autofocus,
       focusNode: focusNode,
       disabled: onPressed == null,
-      onTap: onPressed == null ? null : (_) => onPressed!(),
-      semanticLabel: note == null ? title : '$title，$note',
+      event: activation,
+      semantics: base.Button.wrapSemantics(
+        disabled: onPressed == null,
+        label: note == null ? title : '$title，$note',
+        onTap: activation?.onTap,
+      ),
       style: core.Style(
+        width: '100%',
+        heightFactor: 1,
         alignment: .centerLeft,
         minHeight: 44,
         options: classic ? ControlSkin.nativeEdges : null,

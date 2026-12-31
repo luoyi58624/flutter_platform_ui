@@ -47,10 +47,10 @@ void main() {
         GalleryApp(initialPage: Exhibit.named('more_button'), initialDark: dark),
         const .new(1100, 840),
       );
-      final elevated = find.byWidgetPredicate((w) => w is AndroidButton && w.child == 'Elevated');
+      final elevated = find.byWidgetPredicate((w) => w is Button && w.child == 'Elevated');
       final original = t.element(elevated);
       Color primary() => Div.of(t.element(elevated)).primary;
-      double rounded() => Div.of(t.element(elevated)).getVar<ButtonThemeData>(Tokens.button)!.rounded!;
+      double rounded() => Div.of(t.element(elevated)).getStyle(Tokens.button)!.borderRadius!.resolve(.ltr).topLeft.x;
       final initial = primary();
       expect(rounded(), 6);
       final rect = t.getRect(preview);
@@ -87,7 +87,7 @@ void main() {
       expect(primary(), initial);
       expect(rounded(), 6);
       expect(count(1), findsOneWidget);
-      await t.tap(find.byWidgetPredicate((w) => w is AndroidButton && w.child == 'Elevated'));
+      await t.tap(find.byWidgetPredicate((w) => w is Button && w.child == 'Elevated'));
       await t.pumpAndSettle();
       expect(count(2), findsOneWidget);
       expect(t.takeException(), isNull);

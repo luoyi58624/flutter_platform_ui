@@ -148,7 +148,7 @@ class _Palette extends State<PaletteSample> {
           child: WinColorPalette(value: _value, size: 38, onChanged: (v) => setState(() => _value = v)),
         ),
         DemoCommands([
-          WinButton(key: const ValueKey('custom-color'), onTap: (_) => _custom(), child: '自定义颜色…'),
+          Button(key: const ValueKey('custom-color'), onTap: (_) => _custom(), child: '自定义颜色…'),
           WinCheckbox(
             label: '允许透明度',
             value: _alpha,

@@ -7,7 +7,6 @@ import 'package:ios_ui/ios_ui.dart';
 /// Preview a time interval, then apply it on release.
 @Preview(name: 'Time window', group: 'iOS', size: .new(394, 356))
 Widget iosRangeSlider() => const CupertinoApp(
-  version: .ios26,
   initialRoute: '/',
   home: CupertinoPageScaffold(
     navigationBar: CupertinoNavigationBar(middle: 'Hours'),
@@ -17,7 +16,10 @@ Widget iosRangeSlider() => const CupertinoApp(
   ),
 );
 
-void main() => runApp(iosRangeSlider());
+void main() {
+  Components.instance = const CupertinoComponents(version: .ios26);
+  runApp(App(child: iosRangeSlider()));
+}
 
 class _Hours extends HookWidget {
   const _Hours();
@@ -56,7 +58,7 @@ class _Hours extends HookWidget {
               CupertinoSwitch(modelValue: delayed, semanticLabel: 'On release'),
             ],
           ),
-          CupertinoButton(onTap: (_) => hours.value = [9, 16], child: 'Reset'),
+          Button(onTap: (_) => hours.value = [9, 16], child: 'Reset'),
         ],
       ),
     );

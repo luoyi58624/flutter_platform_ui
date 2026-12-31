@@ -7,9 +7,10 @@ import 'package:ios_ui/ios_ui.dart';
 void main() {
   Finder label(String value) => find.byWidgetPredicate((w) => w is Div && w.child == value);
 
-  Widget host(Widget child, {CupertinoVersion version = .ios26, TextDirection direction = .ltr, bool reduce = false}) =>
-      CupertinoApp(
-        version: version,
+  Widget host(Widget child, {CupertinoVersion version = .ios26, TextDirection direction = .ltr, bool reduce = false}) {
+    Components.instance = CupertinoComponents(version: version);
+    return App(
+      child: CupertinoApp(
         home: Directionality(
           textDirection: direction,
           child: MediaQuery(
@@ -17,7 +18,9 @@ void main() {
             child: Center(child: SizedBox(width: 320, child: child)),
           ),
         ),
-      );
+      ),
+    );
+  }
 
   final calls = <String>[];
   final sides = <CupertinoSwipeSide?>[];
@@ -178,7 +181,7 @@ void main() {
             const .new(label: 'Disabled', onPressed: null),
             .new(label: 'Pin', onPressed: () => calls.add('pin')),
           ],
-          child: CupertinoButton(focusNode: focus, onTap: (_) => calls.add('mail'), child: 'Mail'),
+          child: Button(focusNode: focus, onTap: (_) => calls.add('mail'), child: 'Mail'),
         ),
       ),
     );
@@ -201,10 +204,13 @@ void main() {
   testWidgets('纵向拖动滚动列表，返回边缘从行内起手仍能弹出路由', (tester) async {
     final key = GlobalKey<ScrollState>();
     final nav = GlobalKey<NavigatorState>();
+    Components.instance = const CupertinoComponents(version: .ios18);
     await tester.pumpWidget(
-      CupertinoApp(
-        navigatorKey: nav,
-        home: const Div(child: 'Home'),
+      App(
+        child: CupertinoApp(
+          navigatorKey: nav,
+          home: const Div(child: 'Home'),
+        ),
       ),
     );
     await tester.pumpAndSettle();

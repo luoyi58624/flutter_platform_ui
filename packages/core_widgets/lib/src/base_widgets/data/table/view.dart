@@ -62,7 +62,7 @@ class Table extends StatefulWidget {
   final Widget Function(Checkbox checkbox)? checkboxBuilder;
 
   /// 用品牌按钮呈现展开动作。保留 [Button.child] 中的方向图标和展开语义，以及按钮的名称、禁用状态和事件。
-  final Widget Function(Button button)? expandButtonBuilder;
+  final Widget Function(Div button)? expandButtonBuilder;
 
   /// 装饰可排序的表头，保留整格的排序、拖拽和键盘交互。
   final Widget Function(Div header)? sortHeaderBuilder;
@@ -251,7 +251,7 @@ class _TableViewState extends State<Table> {
           ),
           builder: (context, viewport) {
             final scroll = Scroll.of(context);
-            final bar = ComponentProvider.of(context).scrollbarBuilder(context);
+            final bar = Components.instance.scrollbarBuilder(context);
             final vertical = bar.build(context, viewport, scroll, .vertical);
             final body = bar.build(context, vertical, scroll, .horizontal);
             return Directionality(

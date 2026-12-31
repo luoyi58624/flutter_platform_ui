@@ -7,14 +7,16 @@ import 'package:ios_ui/ios_ui.dart';
 /// Compare a calendar time, a wall clock and a duration.
 @Preview(name: 'Clocks and timers', group: 'iOS', size: .new(402, 394))
 Widget iosTimePicker() => const CupertinoApp(
-  version: .ios26,
   initialRoute: '/',
   home: CupertinoPageScaffold(
     child: Center(child: Scroll.single(child: _Clocks())),
   ),
 );
 
-void main() => runApp(iosTimePicker());
+void main() {
+  Components.instance = const CupertinoComponents(version: .ios26);
+  runApp(App(child: iosTimePicker()));
+}
 
 class _Clocks extends HookWidget {
   const _Clocks();

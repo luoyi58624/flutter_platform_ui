@@ -8,12 +8,14 @@ import 'package:ios_ui/ios_ui.dart';
 /// Validate and reset a small booking form.
 @Preview(name: 'Booking form', group: 'iOS', size: .new(396, 458))
 Widget iosForm() => const CupertinoApp(
-  version: .ios26,
   initialRoute: '/',
   home: CupertinoPageScaffold(child: _Booking()),
 );
 
-void main() => runApp(iosForm());
+void main() {
+  Components.instance = const CupertinoComponents(version: .ios26);
+  runApp(App(child: iosForm()));
+}
 
 class _Booking extends HookWidget {
   const _Booking();
@@ -63,12 +65,13 @@ class _Booking extends HookWidget {
             child: Column(
               spacing: 8,
               children: [
-                CupertinoButton.filled(
+                Button(
+                  variant: .flat,
                   block: true,
                   onTap: (_) => save(),
                   child: 'Save',
                 ),
-                CupertinoButton(
+                Button(
                   onTap: (_) {
                     key.currentState!.reset();
                     saved.value = '';

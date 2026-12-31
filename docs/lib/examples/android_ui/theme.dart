@@ -1,4 +1,3 @@
-import 'package:core_widgets/base_widgets.dart' show Button;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
@@ -16,26 +15,23 @@ class const AndroidThemeExample({super.key}) extends HookWidget {
   Widget build(BuildContext context) {
     // #region usage
     const themes = {
-      'Lake': ButtonThemeData(
-        height: 36,
-        rounded: 4,
+      'Lake': Style(
+        minHeight: 36,
+        borderRadius: .all(.circular(4)),
         bgColor: .new(0xffd6f2f3),
-        borderWidth: 1,
-        borderColor: .new(0xff006b79),
+        border: .all(borderWidth: 1, borderColor: .new(0xff006b79)),
       ),
-      'Clay': ButtonThemeData(
-        height: 44,
-        rounded: 12,
+      'Clay': Style(
+        minHeight: 44,
+        borderRadius: .all(.circular(12)),
         bgColor: .new(0xffffe4d6),
-        borderWidth: 2,
-        borderColor: .new(0xffa74322),
+        border: .all(borderWidth: 2, borderColor: .new(0xffa74322)),
       ),
-      'Plum': ButtonThemeData(
-        height: 52,
-        rounded: 26,
+      'Plum': Style(
+        minHeight: 52,
+        borderRadius: .all(.circular(26)),
         bgColor: .new(0xfff3e0fa),
-        borderWidth: 3,
-        borderColor: .new(0xff723780),
+        border: .all(borderWidth: 3, borderColor: .new(0xff723780)),
       ),
     };
     final accent = useState('Lake');
@@ -69,7 +65,7 @@ class const AndroidThemeExample({super.key}) extends HookWidget {
             minHeight: 52,
             alignment: .center,
             vars: {
-              ThemeType.primary: buttons.borderColor!,
+              ThemeType.primary: buttons.border!.borderTop.borderColor!,
               if (enabled.value) Tokens.button: buttons,
             },
           ),
@@ -81,13 +77,13 @@ class const AndroidThemeExample({super.key}) extends HookWidget {
             children: [
               SizedBox(
                 width: 104,
-                child: Button(onTap: toggle, child: 'Button').withRipple(),
+                child: Button(onTap: toggle, child: 'Button'),
               ),
-              AndroidButton(
+              Button(
                 variant: .flat,
                 style: const .new(width: 104, padding: .zero),
                 onTap: toggle,
-                child: 'AndroidButton',
+                child: 'Flat',
               ),
               const AndroidButtonGroup<int>.single(
                 value: 1,

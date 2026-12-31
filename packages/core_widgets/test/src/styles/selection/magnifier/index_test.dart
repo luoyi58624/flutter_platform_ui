@@ -1,3 +1,4 @@
+import 'package:core_widgets/base_widgets.dart' show App, Components;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
@@ -44,12 +45,12 @@ void main() {
   }
 
   testWidgets('只覆写尺寸时，贴左边缘拖选仍采样手指所在的文字', (tester) async {
+    Components.instance = const _LargeLensComponents();
     await tester.pumpWidget(
-      WidgetsApp(
-        color: const Color(0xffffffff),
-        builder: (_, _) => Overlay.wrap(
-          child: const ComponentProvider(
-            components: _LargeLensComponents(),
+      App(
+        child: WidgetsApp(
+          color: const Color(0xffffffff),
+          builder: (_, _) => Overlay.wrap(
             child: Div(
               style: Style(alignment: Alignment.centerLeft),
               child: DocsSelection(

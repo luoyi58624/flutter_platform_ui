@@ -57,7 +57,7 @@ class _SelectExampleState extends State<SelectExample> {
               const Expanded(child: Text('负责团队')),
               ValueListenableBuilder(
                 valueListenable: _partners,
-                builder: (_, teams, _) => AndroidButton(
+                builder: (_, teams, _) => Button(
                   key: const Key('teams-reset'),
                   variant: .text,
                   type: .primary,

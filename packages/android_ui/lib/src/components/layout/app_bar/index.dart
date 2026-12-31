@@ -36,7 +36,7 @@ class const AndroidAppBar({
 
   /// 顶栏使用品牌按钮，路由判断和退出仍由基础顶栏负责。
   static Widget _backButton(BuildContext context, {required bool close, required EventHandler<TapEventDetails> onTap}) {
-    final icons = ComponentProvider.of(context).icons;
+    final icons = Components.instance.icons;
     final labels = Localizations.of<MaterialLocalizations>(context, MaterialLocalizations);
     return AndroidIconButton(
       icon: close ? icons.close : icons.back,

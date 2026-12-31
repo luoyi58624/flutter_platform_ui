@@ -170,7 +170,7 @@ void main() {
     expect(device.accepts(.microphone, .settings), false);
     expect(device.accepts(.microphone, .edge), true);
     await d.go(.sound);
-    expect(t.widget<WinButton>(d.command('测试示例信号')).disabled, true);
+    expect(t.widget<Button>(d.command('测试示例信号')).disabled, true);
     await d.go(.microphone);
     await d.click(d.key('allow-microphone'));
     expect(device.accepts(.microphone, .edge), false);

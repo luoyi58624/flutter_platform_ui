@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart' show Icons;
 
 import '../../../commons/ripple/index.dart';
 import '../../basic/icon/index.dart';
-import '../../basic/icon_button/index.dart';
 import '../../form/checkbox/index.dart';
 
 part 'm2.dart';
@@ -33,7 +32,7 @@ class const AndroidTable({
   Widget build(BuildContext context) {
     final defaults = styleFor(context, height: height, themeData: themeData);
     final style = styleBuilder?.call(defaults) ?? defaults;
-    final icons = ComponentProvider.of(context).icons;
+    final icons = Components.instance.icons;
     final hit = style.controlHitSize;
     final checkboxStyle = Style(width: hit, height: hit, minWidth: hit, minHeight: hit);
     // 默认和表外复选框使用同一套三态字形。仅显式换肤或使用其他图标集时替换标记。
@@ -56,13 +55,8 @@ class const AndroidTable({
         style: checkboxStyle,
         markerBuilder: customMarker ? box.builder : null,
       ),
-      expandButtonBuilder: (button) => AndroidIconButton(
-        icon: button.child!,
-        disabled: button.disabled,
-        semanticLabel: button.semanticLabel,
-        event: button.event,
-        style: style.expand,
-      ),
+      expandButtonBuilder: (button) =>
+          button.withRipple(center: true, radius: context.useM3 ? 20 : 32, hoverRadius: context.useM3 ? 20 : 24),
       sortHeaderBuilder: (header) => header.withRipple(
         color: style.sortActive.iconColor ?? style.sortActive.color,
         opacity: context.useM3 ? null : .12,
@@ -161,8 +155,10 @@ abstract final class _SkinTable {
       ),
       sort: .new(width: 18, height: 18, iconSize: 18, alignment: .center, color: hint),
       sortActive: .new(color: vars.primary),
-      // 只收紧点击热区；让 AndroidIconButton 的波纹像行内编辑按钮一样继续向外扩散。
+      // 只收紧点击热区；让箭头的波纹像行内编辑按钮一样继续向外扩散。
       expand: .new(
+        cursor: SystemMouseCursors.click,
+        clipBehavior: .none,
         width: 40,
         height: 40,
         iconSize: 22,

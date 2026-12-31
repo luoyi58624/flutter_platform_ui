@@ -1,4 +1,4 @@
-import 'package:core_widgets/base_widgets.dart' show Divider;
+import 'package:core_widgets/base_widgets.dart' show Divider, TokenExt;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,16 +7,18 @@ import 'package:ios_ui/ios_ui.dart';
 void main() {
   Finder label(String value) => find.byWidgetPredicate((w) => w is Div && w.child == value);
 
-  Widget host(Widget child, {TextDirection direction = .ltr, bool reduce = false}) => MediaQuery(
-    data: .new(disableAnimations: reduce),
-    child: Directionality(
-      textDirection: direction,
-      child: ComponentProvider(
-        components: const CupertinoComponents(version: .ios26),
-        child: Center(child: SizedBox(width: 320, child: child)),
+  Widget host(Widget child, {TextDirection direction = .ltr, bool reduce = false}) {
+    Components.instance = const CupertinoComponents(version: .ios26);
+    return MediaQuery(
+      data: .new(disableAnimations: reduce),
+      child: Directionality(
+        textDirection: direction,
+        child: App(
+          child: Center(child: SizedBox(width: 320, child: child)),
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   testWidgets('标题和控制器可中断折叠，保活的内容不接受焦点；更换控制器时解绑', (tester) async {
     final control = CupertinoExpansionTileController();
@@ -90,19 +92,22 @@ void main() {
   testWidgets('分组卡面读取页面背景色而非全局颜色，向内层提供实际表面色', (tester) async {
     const grouped = Color(0xfff2f2f7);
     Color? surface;
+    Components.instance = const CupertinoComponents(version: .ios18);
     await tester.pumpWidget(
-      CupertinoApp(
-        home: CupertinoPageScaffold(
-          backgroundColor: grouped,
-          child: CupertinoListSection.insetGrouped(
-            children: [
-              Builder(
-                builder: (context) {
-                  surface = Div.of(context).currentBgColor;
-                  return const CupertinoListTile(title: 'Preview');
-                },
-              ),
-            ],
+      App(
+        child: CupertinoApp(
+          home: CupertinoPageScaffold(
+            backgroundColor: grouped,
+            child: CupertinoListSection.insetGrouped(
+              children: [
+                Builder(
+                  builder: (context) {
+                    surface = Div.of(context).currentBgColor;
+                    return const CupertinoListTile(title: 'Preview');
+                  },
+                ),
+              ],
+            ),
           ),
         ),
       ),

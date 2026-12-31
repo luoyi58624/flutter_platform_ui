@@ -1,24 +1,23 @@
-import 'package:flutter/rendering.dart' show RenderObject, RenderView;
+import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart' show SelectionStyle, Style;
 
-import '../../../flutter_widgets.dart';
-import '../../styles/selection/index.dart';
-import '../../styles/style/style.dart' show Style;
-import '../div/index.dart' show Div;
-import '../icon/icons.dart' show PlatformIcons;
-import '../scroll/index.dart';
-import 'token.dart' show TokenExt, Tokens;
+import '../basic/button/button.dart' show ButtonState;
+import 'token.dart' show TokenExt;
 
-
-
-/// 内核提供的根样式、平台图标、选区和滚动预设。无需安装上层组件库即可使用。
+/// 应用的组件实现和默认样式。未指定品牌时使用基础实现。
 ///
-/// 继承后覆写 [selectionStyle]、[scrollbarBuilder] 或 [refresherBuilder]，分别定制选区、滚动条和刷新器。
-/// 实例不持有会话、滚动位置或动画状态，可在整个子树复用。
+/// 在 main 中设置 [instance]，覆写 [createButtonState] 选择按钮实现。
+/// 各挂载点独立管理状态，不在这里保存焦点、动画或滚动位置。
 @immutable
 class Components {
   const Components();
 
-  static Components instance = Components();
+  /// 在 main 中选择应用实现。赋值不会重建已挂载的组件。
+  static Components instance = const .new();
+
+  /// 每次挂载创建一个新按钮状态。品牌子类覆盖此方法，不转发配置。
+  ButtonState createButtonState() => .new();
 
   /// 根样式。覆写时可用 `super.style.merge(...)` 保留默认变量和暗色覆盖。
   Style get style => const .new(
@@ -26,13 +25,13 @@ class Components {
     onDark: .new(vars: TokenExt.darkColors),
   );
 
-  /// 默认跟随目标平台。覆写可为子树指定图标集。
+  /// 默认跟随目标平台。覆写可为应用指定图标集。
   PlatformIcons get icons => .current;
 
-  /// 当前子树的选区样式。各项均以这份样式为准，不回退到外层。
+  /// 应用默认的选区样式。
   SelectionStyle get selectionStyle => const .new();
 
-  /// 当前子树的默认滚动物理。局部指定 physics 优先，平台取自当前滚动区的 ScrollBehavior。
+  /// 应用默认的滚动物理。局部指定 physics 优先，平台取自当前滚动区的 ScrollBehavior。
   ScrollPhysics scrollPhysics(TargetPlatform platform) => switch (platform) {
     .android || .fuchsia => .clamp,
     .macOS => const BounceScrollPhysics(fast: true),

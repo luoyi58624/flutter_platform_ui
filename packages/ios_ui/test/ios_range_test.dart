@@ -7,16 +7,18 @@ import 'package:ios_ui/ios_ui.dart';
 void main() {
   final glass = find.byWidgetPredicate((w) => w is Div && w.style?.gradient != null && w.style?.backdropFilter != null);
   Finder thumb(int i) => find.byKey(ValueKey('slider-thumb-$i'));
-  Widget host(Widget child, {CupertinoVersion version = .ios26, bool rtl = false}) => MediaQuery(
-    data: const .new(),
-    child: Directionality(
-      textDirection: rtl ? .rtl : .ltr,
-      child: ComponentProvider(
-        components: CupertinoComponents(version: version),
-        child: Center(child: SizedBox(width: 338, child: child)),
+  Widget host(Widget child, {CupertinoVersion version = .ios26, bool rtl = false}) {
+    Components.instance = CupertinoComponents(version: version);
+    return MediaQuery(
+      data: const .new(),
+      child: Directionality(
+        textDirection: rtl ? .rtl : .ltr,
+        child: App(
+          child: Center(child: SizedBox(width: 338, child: child)),
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   testWidgets('双端点：拖动只抬起操作中的滑钮，越界仍跟手，取消不提交，松手只提交一次', (tester) async {
     final model = ValueNotifier<List<double>>([20, 70]);

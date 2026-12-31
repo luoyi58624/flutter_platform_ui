@@ -13,6 +13,7 @@ import 'package:flutter/scheduler.dart' show SchedulerPhase;
 import 'package:flutter/semantics.dart' show SemanticsProperties;
 
 import 'rule.dart' show FormRule, RequiredFormRule;
+import '../../app/index.dart' show Tokens;
 
 part 'item.dart';
 part 'reveal.dart';

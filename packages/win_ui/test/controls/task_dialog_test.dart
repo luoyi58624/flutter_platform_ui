@@ -10,14 +10,14 @@ void main() {
     await t.pumpWidget(
       WinStage.build(
         Builder(
-          builder: (context) => WinButton(onTap: (_) => show(context), child: '打开'),
+          builder: (context) => Button(onTap: (_) => show(context), child: '打开'),
         ),
         scale: scale,
         dark: rtl,
         rtl: rtl,
       ),
     );
-    await t.tap(find.byType(WinButton));
+    await t.tap(find.byType(Button));
     await t.pumpAndSettle();
   }
 
@@ -48,7 +48,7 @@ void main() {
     });
     expect(builds, 0);
     final right = t.getRect(find.byType(WinDialog)).right;
-    final skip = find.byWidgetPredicate((w) => w is WinButton && w.child == '跳过');
+    final skip = find.byWidgetPredicate((w) => w is Button && w.child == '跳过');
     expect(right - t.getRect(skip).right, closeTo(11, 1), reason: '有复选项时底栏命令仍然靠右');
     await t.tap(find.byType(WinCommandLink).first);
     await t.pumpAndSettle();
@@ -66,7 +66,7 @@ void main() {
     await t.pumpAndSettle();
     expect(responses, [(value: 'keep', checked: true)]);
     expect(find.byType(WinDialog), findsNothing);
-    expect(find.byType(WinButton), findsOne);
+    expect(find.byType(Button), findsOne);
   });
 
   testWidgets('消息框 Enter 响应初始按钮，无法取消的两项选择禁止 Esc，Alt+N 只返回“否”', (t) async {
@@ -90,7 +90,7 @@ void main() {
     await t.sendKeyEvent(.enter);
     await t.pumpAndSettle();
     expect(results, [WinMessageResult.no]);
-    await t.tap(find.byType(WinButton));
+    await t.tap(find.byType(Button));
     await t.pumpAndSettle();
     await t.sendKeyDownEvent(.altLeft);
     await t.sendKeyEvent(.keyN);
@@ -144,7 +144,7 @@ void main() {
       scale: 2,
       rtl: true,
     );
-    final button = find.byWidgetPredicate((w) => w is WinButton && w.child == '下一步');
+    final button = find.byWidgetPredicate((w) => w is Button && w.child == '下一步');
     await Scroll.reveal(t.element(button));
     await t.pumpAndSettle();
     expect(button.hitTestable(), findsOne);

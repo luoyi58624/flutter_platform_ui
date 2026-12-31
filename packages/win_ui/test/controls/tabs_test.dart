@@ -8,22 +8,24 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:win_ui/win_ui.dart';
 
 void main() {
-  Widget stage(Widget child, {double width = 630, double scale = 1}) => WidgetsApp(
-    color: const Color(0xff0078d4),
-    debugShowCheckedModeBanner: false,
-    builder: (context, _) => MediaQuery(
-      data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
-      child: ThemeModeProvider(
-        data: const ThemeModeData(brightness: .light),
-        child: ComponentProvider(
-          components: const WinComponents(),
-          child: Center(
-            child: SizedBox(width: width, child: child),
+  Widget stage(Widget child, {double width = 630, double scale = 1}) {
+    Components.instance = const WinComponents();
+    return App(
+      child: WidgetsApp(
+        color: const Color(0xff0078d4),
+        debugShowCheckedModeBanner: false,
+        builder: (context, _) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
+          child: ThemeModeProvider(
+            data: const ThemeModeData(brightness: .light),
+            child: Center(
+              child: SizedBox(width: width, child: child),
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   Finder tab(String label) => find.byWidgetPredicate(
     (w) => w is core.Div && w.semantics?.properties.role == SemanticsRole.tab && w.child == label,

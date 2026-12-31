@@ -178,12 +178,12 @@ void main() {
     m.createWorkspace();
     final other = open(const Text('第二桌面'));
     first.activate();
+    Components.instance = const WinComponents();
     await t.pumpWidget(
-      WidgetsApp(
-        color: const Color(0xff0078d4),
-        builder: (context, _) => ComponentProvider(
-          components: const WinComponents(),
-          child: ValueListenableBuilder(
+      App(
+        child: WidgetsApp(
+          color: const Color(0xff0078d4),
+          builder: (context, _) => ValueListenableBuilder(
             valueListenable: peek,
             builder: (context, value, _) => WinWindowHost(manager: m, peek: value),
           ),
@@ -229,12 +229,12 @@ void main() {
         child: WinInput(key: key, focusNode: focus, autofocus: true),
       ),
     );
+    Components.instance = const WinComponents();
     await t.pumpWidget(
-      WidgetsApp(
-        color: const Color(0xff0078d4),
-        builder: (context, _) => ComponentProvider(
-          components: const WinComponents(),
-          child: WinWindowHost(manager: m),
+      App(
+        child: WidgetsApp(
+          color: const Color(0xff0078d4),
+          builder: (context, _) => WinWindowHost(manager: m),
         ),
       ),
     );

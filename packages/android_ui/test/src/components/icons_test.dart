@@ -80,12 +80,12 @@ void main() {
     const custom = SizedBox.square(key: ValueKey('custom'), dimension: 12);
     const trailing = SizedBox.square(key: ValueKey('trailing'), dimension: 15);
     const children = [MenuItem(title: '预览')];
+    Components.instance = const AndroidComponents();
     await tester.pumpWidget(
-      WidgetsApp(
-        color: const Color(0xffffffff),
-        builder: (_, _) => ComponentProvider(
-          components: const AndroidComponents(),
-          child: Overlay.wrap(
+      App(
+        child: WidgetsApp(
+          color: const Color(0xffffffff),
+          builder: (_, _) => Overlay.wrap(
             child: const Center(
               child: Menu(
                 style: MenuStyle(submenuIcon: custom),

@@ -25,12 +25,8 @@ void main() {
           children: [
             WinFlyout(
               onOpenChanged: steps.add,
-              trigger: (context, flyout) => WinButton(
-                key: const ValueKey('anchor'),
-                focusNode: before,
-                child: '打开',
-                onTap: (_) => flyout.toggle(),
-              ),
+              trigger: (context, flyout) =>
+                  Button(key: const ValueKey('anchor'), focusNode: before, child: '打开', onTap: (_) => flyout.toggle()),
               builder: (context, flyout) => WinInput(
                 key: const ValueKey('inside'),
                 focusNode: edit,
@@ -38,7 +34,7 @@ void main() {
                 onSubmitted: (_) => flyout.close(),
               ),
             ),
-            WinButton(key: const ValueKey('away'), focusNode: after, child: '其他', onTap: (_) => count++),
+            Button(key: const ValueKey('away'), focusNode: after, child: '其他', onTap: (_) => count++),
           ],
         ),
         width: 540,
@@ -84,8 +80,7 @@ void main() {
               title: '批注',
               message: '在此添加批注。',
               actionLabel: '添加',
-              trigger: (_, flyout) =>
-                  WinButton(key: const ValueKey('anchor'), child: '提示', onTap: (_) => flyout.open()),
+              trigger: (_, flyout) => Button(key: const ValueKey('anchor'), child: '提示', onTap: (_) => flyout.open()),
               action: () {
                 expect(handle.currentState!.isOpen, isFalse);
                 done = true;
@@ -103,7 +98,7 @@ void main() {
     handle.currentState!.open();
     await t.pumpAndSettle();
     expect(t.getTopLeft(bubble).dy, greaterThan(t.getBottomLeft(anchor).dy));
-    await t.tap(find.byWidgetPredicate((w) => w is WinButton && w.child == '添加'));
+    await t.tap(find.byWidgetPredicate((w) => w is Button && w.child == '添加'));
     await t.pumpAndSettle();
     expect(done, isTrue);
     expect(bubble, findsNothing);
@@ -126,12 +121,12 @@ void main() {
           key: handle,
           lightDismiss: false,
           width: 450,
-          trigger: (_, flyout) => WinButton(child: '打开', onTap: (_) => flyout.open()),
+          trigger: (_, flyout) => Button(child: '打开', onTap: (_) => flyout.open()),
           builder: (_, flyout) => Column(
             mainAxisSize: .min,
             children: [
               Text('这是一段较长的正文。' * 45),
-              WinButton(key: const ValueKey('inside'), child: '应用', onTap: (_) => flyout.close()),
+              Button(key: const ValueKey('inside'), child: '应用', onTap: (_) => flyout.close()),
             ],
           ),
         ),

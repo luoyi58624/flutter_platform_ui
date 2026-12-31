@@ -194,13 +194,13 @@ class _PromptState extends State<_DisplayPrompt> {
     child: WinDialog(
       title: '是否要保留这些显示设置？',
       actions: [
-        WinButton(
+        Button(
           key: const ValueKey('display-keep'),
-          primary: true,
+          type: .primary,
           onTap: (_) => Navigator.pop(context, true),
           child: '保留更改',
         ),
-        WinButton(
+        Button(
           key: const ValueKey('display-revert'),
           autofocus: true,
           onTap: (_) => Navigator.pop(context, false),

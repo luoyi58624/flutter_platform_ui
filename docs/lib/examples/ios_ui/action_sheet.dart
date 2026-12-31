@@ -11,7 +11,10 @@ import 'start.dart' show IosStartExample;
 Widget iosActionSheet() =>
     const IosStartExample(version: .ios26, child: _ListActions());
 
-void main() => runApp(iosActionSheet());
+void main() {
+  Components.instance = const CupertinoComponents(version: .ios26);
+  runApp(App(child: iosActionSheet()));
+}
 
 enum _Action { pin, remove }
 
@@ -69,12 +72,13 @@ class _ListActions extends HookWidget {
               : 'Saved',
         ),
         if (removed.value)
-          CupertinoButton.filled(
+          Button(
+            variant: .flat,
             onTap: (_) => removed.value = false,
             child: 'Restore',
           )
         else
-          CupertinoButton(onTap: (_) => showActions(), child: 'List actions'),
+          Button(onTap: (_) => showActions(), child: 'List actions'),
       ],
     );
   }

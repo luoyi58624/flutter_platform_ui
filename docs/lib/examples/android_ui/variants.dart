@@ -37,7 +37,7 @@ class const AndroidVariantsExample({super.key}) extends HookWidget {
           runSpacing: 6,
           children: [
             for (final variant in ComponentVariant.values)
-              AndroidButton(
+              Button(
                 variant: variant,
                 type: type.value,
                 onTap: (_) =>

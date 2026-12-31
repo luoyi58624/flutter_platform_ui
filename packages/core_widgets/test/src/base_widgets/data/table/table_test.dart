@@ -923,13 +923,13 @@ void main() {
       ),
     );
     final checks = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.checked != null);
-    final arrows = find.byType(Button);
+    final arrows = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.button == true);
     bool? expanded(Finder arrow) =>
         tester.getSemantics(arrow).getSemanticsData().flagsCollection.isExpanded.toBoolOrNull();
     expect(checks, findsNWidgets(4));
     expect(arrows, findsNWidgets(3));
     expect(expanded(arrows.first), isFalse);
-    expect(tester.widget<Button>(arrows.first).style?.onDisabled, isNull);
+    expect(tester.widget<Div>(arrows.first).style?.onDisabled, isNull);
     for (final target in [checks.first, checks.last, arrows.first]) {
       expect(tester.getSize(target), const Size.square(40));
     }
@@ -959,7 +959,7 @@ void main() {
     expect(_text('详情'), findsOneWidget);
     expect(expanded(arrows.first), isTrue);
     expect(expanded(arrows.last), isFalse);
-    expect(tester.widget<Button>(arrows.first).selected, isFalse);
+    expect(tester.widget<Div>(arrows.first).selected, isFalse);
     await tester.pumpWidget(const TestBox(width: 0, height: 0));
   });
   testWidgets('展开列和升降序标记使用当前平台的图标', (tester) async {

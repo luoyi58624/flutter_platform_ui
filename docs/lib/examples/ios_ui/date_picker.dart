@@ -1,4 +1,5 @@
-import 'package:core_widgets/cores.dart' show Div, TokenExt;
+import 'package:core_widgets/base_widgets.dart' show TokenExt;
+import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
@@ -11,7 +12,10 @@ import 'start.dart' show IosStartExample;
 Widget iosDatePicker() =>
     const IosStartExample(version: .ios26, child: _TripDate());
 
-void main() => runApp(iosDatePicker());
+void main() {
+  Components.instance = const CupertinoComponents(version: .ios26);
+  runApp(App(child: iosDatePicker()));
+}
 
 class _TripDate extends HookWidget {
   const _TripDate();

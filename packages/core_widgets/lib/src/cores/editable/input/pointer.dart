@@ -45,7 +45,7 @@ extension _Pointer on EditableState {
           _interactive &&
           enabledContextMenu &&
           !_useNativeContextMenu &&
-          ComponentProvider.of(context).selectionStyle.contextMenuBuilder != null,
+          Components.instance.selectionStyle.contextMenuBuilder != null,
       useNativeContextMenu: _useNativeContextMenu,
       enableInteractiveSelection: _interactive,
       placeCaretOutsideRangeOnMouseDown: desktop,

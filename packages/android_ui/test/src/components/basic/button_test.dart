@@ -1,4 +1,3 @@
-import 'package:core_widgets/base_widgets.dart' show Button;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
@@ -9,14 +8,14 @@ import 'package:android_ui/android_ui.dart';
 import '../../../support/host.dart';
 
 void main() {
-  testWidgets('基础按钮与 M2 共用背景和描边，文字按钮和额外热区不重复着色', (tester) async {
-    const theme = ButtonThemeData(
-      height: 48,
-      rounded: 12,
+  final surfaces = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.button == true);
+  testWidgets('公共按钮使用 M2 默认外观，文字按钮透明，显式高度不丢失底色', (tester) async {
+    const theme = Style(
+      minHeight: 48,
+      borderRadius: .all(.circular(12)),
       iconSize: 22,
       bgColor: .new(0xff243654),
-      borderWidth: 3,
-      borderColor: .new(0xff713580),
+      border: .all(borderWidth: 3, borderColor: .new(0xff713580)),
     );
     await tester.pumpWidget(
       AndroidTestHost.build(
@@ -25,22 +24,22 @@ void main() {
           child: Column(
             mainAxisSize: .min,
             children: [
-              const Button(child: '基础').withRipple(),
-              const AndroidButton(variant: .outline, child: '描边'),
-              const AndroidButton(variant: .flat, child: '平面'),
-              const AndroidButton(variant: .text, child: '文字'),
-              const AndroidButton(minTapHeight: 64, child: '加高'),
+              const Button(child: '基础'),
+              const Button(variant: .outline, child: '描边'),
+              const Button(variant: .flat, child: '平面'),
+              const Button(variant: .text, child: '文字'),
+              const Button(style: .new(minHeight: 64), child: '加高'),
             ],
           ),
         ),
       ),
     );
-    final buttons = find.byType(Button);
+    final buttons = surfaces;
     expect(buttons, findsNWidgets(5));
     final context = tester.element(buttons.first);
-    final defaults = ComponentProvider.of(context).style.vars![Tokens.button] as ButtonThemeData;
+    final defaults = Components.instance.style.vars![Tokens.button] as Style;
     expect(defaults.bgColor, const Color(0xffeeeeee));
-    expect(Div.of(context).getVar<ButtonThemeData>(Tokens.button), defaults.merge(theme));
+    expect(Div.of(context).getStyle(Tokens.button), defaults.merge(theme));
     for (final button in [buttons.first, buttons.at(1)]) {
       expect(tester.getSize(button).height, 48);
       expect(tester.renderObject<RenderDiv>(button).committedResolvedStyle.inheritedBox.iconSize, 22);
@@ -50,18 +49,18 @@ void main() {
     final brand = box(1);
     expect(basic.borderRadius, BorderRadius.circular(12));
     expect(basic.bgColor, theme.bgColor);
-    expect(basic.border!.borderTop.borderColor, theme.borderColor);
-    expect(basic.border!.borderTop.borderWidth, 3);
+    expect(basic.border, isNull);
+    expect(brand.border!.borderTop.borderColor, theme.border!.borderTop.borderColor);
+    expect(brand.border!.borderTop.borderWidth, 3);
     expect(brand.borderRadius, basic.borderRadius);
-    expect(brand.border, basic.border);
     expect(brand.bgColor?.a, 0);
     expect(box(2).bgColor, theme.bgColor);
     expect(box(2).border, isNull);
-    expect(tester.widget<Button>(buttons.at(2)).style!.color, AndroidColors.white);
+    expect(tester.widget<Div>(buttons.at(2)).style!.color, AndroidColors.white);
     expect(box(3).bgColor?.a, 0);
     expect(box(3).border, isNull);
     expect(tester.getSize(buttons.last).height, 64);
-    expect(box(4).bgColor, isNull);
+    expect(box(4).bgColor, theme.bgColor);
     expect(box(4).border, isNull);
   });
 
@@ -77,16 +76,16 @@ void main() {
             style: .new(
               vars: {
                 Tokens.currentBgColor: const Color(0xff303030),
-                if (bg != null) Tokens.button: ButtonThemeData(bgColor: bg),
+                if (bg != null) Tokens.button: Style(bgColor: bg),
               },
             ),
             child: const Column(
               mainAxisSize: .min,
               children: [
-                AndroidButton(child: '默认'),
-                AndroidButton(variant: .flat, child: '平面'),
-                AndroidButton(type: .success, child: '成功'),
-                AndroidButton(
+                Button(child: '默认'),
+                Button(variant: .flat, child: '平面'),
+                Button(type: .success, child: '成功'),
+                Button(
                   type: .primary,
                   disabled: true,
                   style: .new(bgColor: .new(0xff0000ff)),
@@ -99,11 +98,11 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final buttons = find.byType(Button);
+      final buttons = surfaces;
       for (final button in [buttons.first, buttons.at(1)]) {
-        expect(tester.widget<Button>(button).style!.bgColor, Color(fill));
+        expect(tester.widget<Div>(button).style!.bgColor, Color(fill));
       }
-      expect(tester.widget<Button>(buttons.at(2)).style!.bgColor, Div.of(tester.element(buttons.at(2))).success);
+      expect(tester.widget<Div>(buttons.at(2)).style!.bgColor, Div.of(tester.element(buttons.at(2))).success);
       final disabled = tester.renderObject<RenderDiv>(buttons.last).committedResolvedStyle;
       expect(disabled.box.bgColor, Color(inactive));
       expect(disabled.textStyle.color, Color(ink));
@@ -119,7 +118,7 @@ void main() {
       for (final variant in const <ComponentVariant>[.base, .flat]) {
         await tester.pumpWidget(
           AndroidTestHost.build(
-            AndroidButton(type: .success, variant: variant, onTap: (_) {}, child: '成功'),
+            Button(type: .success, variant: variant, onTap: (_) {}, child: '成功'),
             brightness: brightness,
           ),
         );
@@ -131,7 +130,7 @@ void main() {
           expect(style.vars[Tokens.currentColor], AndroidColors.white);
         }
 
-        final button = find.byType(Button);
+        final button = surfaces;
         final bg = tester.renderObject<RenderDiv>(button).committedResolvedStyle.box.bgColor;
         expect(bg?.toARGB32(), brightness == .light ? 0xff4caf50 : 0xff589477);
         check('常态');
@@ -151,25 +150,25 @@ void main() {
   });
 
   testWidgets('常量按钮保留 Material 外观和基础布局，局部样式优先并决定实际尺寸', (tester) async {
-    const inlineButton = AndroidButton(child: '默认');
-    const blockButton = AndroidButton(block: true, child: '整行');
-    const customButton = AndroidButton(
+    const inlineButton = Button(child: '默认');
+    const blockButton = Button(block: true, child: '整行');
+    const customButton = Button(
       block: true,
       style: Style(width: 120, minHeight: 44, onHover: Style(color: Color(0xff123456))),
       child: '自定义',
     );
 
+    Components.instance = const AndroidComponents();
     await tester.pumpWidget(
-      const ComponentProvider(
-        components: AndroidComponents(),
+      const App(
         child: Directionality(
           textDirection: .ltr,
           child: Column(children: [inlineButton, blockButton, customButton]),
         ),
       ),
     );
-    final hosts = find.byType(Button);
-    final [plain, block, custom] = tester.widgetList<Button>(hosts).map((button) => button.style!).toList();
+    final hosts = surfaces;
+    final [plain, block, custom] = tester.widgetList<Div>(hosts).map((button) => button.style!).toList();
     expect(tester.renderObject<RenderDiv>(hosts.first).committedResolvedStyle.box.widthFactor, 1);
     expect(plain.minHeight, 36);
     expect(plain.padding, const EdgeInsets.symmetric(horizontal: 16));
@@ -190,7 +189,7 @@ void main() {
     const background = Color(0xff2861dd);
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidButton(
+        Button(
           focusNode: focus,
           style: const .new(bgColor: background),
           onTap: (_) {},
@@ -198,7 +197,7 @@ void main() {
         ),
       ),
     );
-    final button = find.byType(Button);
+    final button = surfaces;
     ResolvedBox box() => tester.renderObject<RenderDiv>(button).committedResolvedStyle.box;
     expect(box().outline, isNull);
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);

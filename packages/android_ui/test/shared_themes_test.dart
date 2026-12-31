@@ -15,7 +15,7 @@ void main() {
         mainAxisSize: .min,
         children: [
           AndroidInput(key: field, value: '草稿'),
-          AndroidButton(type: .primary, onTap: (_) => taps++, child: '确定'),
+          Button(type: .primary, onTap: (_) => taps++, child: '确定'),
         ],
       ),
     );
@@ -24,19 +24,22 @@ void main() {
     await tester.pumpWidget(AndroidTestHost.build(page, components: initial));
     await tester.pumpAndSettle();
     final editor = field.currentState!;
-    final target = find.byType(AndroidButton);
-    final button = find.descendant(of: target, matching: find.byType(base.Button));
+    final target = find.byType(Button);
+    final button = find.descendant(
+      of: target,
+      matching: find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.button == true),
+    );
     final element = tester.element(button);
-    expect(tester.widget<base.Button>(button).style!.bgColor, const Color(0xff6200ee));
+    expect(tester.widget<Div>(button).style!.bgColor, const Color(0xff6200ee));
     editor.selectAll();
     editor.insertText('修改后的草稿');
     await tester.pump();
     for (final version in [AndroidVersion.m3, AndroidVersion.m2]) {
       await tester.pumpWidget(AndroidTestHost.build(page, components: AndroidComponents(version: version)));
       await tester.pumpAndSettle();
-      expect((ComponentProvider.of(element) as AndroidComponents).version, version);
+      expect((Components.instance as AndroidComponents).version, version);
       expect(tester.element(button), same(element));
-      final surface = tester.widget<base.Button>(button).style!;
+      final surface = tester.widget<Div>(button).style!;
       expect(surface.bgColor, Color(version == .m3 ? 0xff6750a4 : 0xff6200ee));
       expect(surface.borderRadius, BorderRadius.circular(version == .m3 ? 20 : 6));
       expect(tester.getSize(target).height, version == .m3 ? 40 : 36);

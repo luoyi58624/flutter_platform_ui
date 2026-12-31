@@ -56,12 +56,12 @@ extension _Time on _Page {
         child: WinDialog(
           title: '更改日期和时间',
           actions: [
-            WinButton(
-              primary: true,
+            Button(
+              type: .primary,
               onTap: (_) => Navigator.pop(dialog, DateTime(day.year, day.month, day.day).add(time)),
               child: '更改',
             ),
-            WinButton(onTap: (_) => Navigator.pop(dialog), child: '取消'),
+            Button(onTap: (_) => Navigator.pop(dialog), child: '取消'),
           ],
           child: group([
             note('日期', bottom: 6),

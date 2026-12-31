@@ -8,7 +8,7 @@ import '../support/stage.dart';
 
 void main() {
   Finder day(String label) => find.byKey(ValueKey(label));
-  Finder button(String label) => find.byWidgetPredicate((w) => w is WinButton && w.child == label);
+  Finder button(String label) => find.byWidgetPredicate((w) => w is Button && w.child == label);
   Future<void> click(WidgetTester t, Finder target) async {
     await t.tap(target);
     await t.pumpAndSettle();

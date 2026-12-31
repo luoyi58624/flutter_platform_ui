@@ -1,14 +1,7 @@
 import 'package:core_widgets/base_widgets.dart'
-    show Divider, ListGroup, ListTile;
+    show App, Button, Components, Divider, ListGroup, ListTile;
 import 'package:core_widgets/cores.dart'
-    show
-        ComponentProvider,
-        Div,
-        DivElement,
-        EventEngin,
-        RenderDiv,
-        Scroll,
-        ScrollState;
+    show Div, DivElement, EventEngin, RenderDiv, Scroll, ScrollState;
 import 'package:docs/examples/div/basic.dart' show divBasic, rectangles;
 import 'package:docs/examples/div/breakpoint.dart' show divBreakpoint;
 import 'package:docs/examples/div/choice.dart' show divChoice;
@@ -30,12 +23,10 @@ import 'package:docs/preview.g.dart';
 import 'package:flutter/gestures.dart' show PointerScrollEvent;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ios_ui/ios_ui.dart' show CupertinoButton;
 import 'package:android_ui/android_ui.dart'
     show
         AndroidAppBar,
         AndroidBottomTabBar,
-        AndroidButton,
         AndroidComponents,
         AndroidForm,
         AndroidIconButton,
@@ -44,7 +35,7 @@ import 'package:android_ui/android_ui.dart'
         AndroidVersion,
         InputState;
 import 'package:win_ui/win_ui.dart'
-    show WinButton, WinComponents, WinInput, WinTaskButton, WinTextEditor;
+    show WinComponents, WinInput, WinTaskButton, WinTextEditor;
 
 void main() {
   Finder label(Object value) => find.byWidgetPredicate(
@@ -57,20 +48,26 @@ void main() {
   // 按 el_docs 的实际内边距限制预览，避免浏览器里出现底部溢出。
   Future<void> webPreview(WidgetTester tester, String id) {
     final entry = exampleIndex.singleWhere((e) => e.id == id);
+    Components.instance = ExampleGallery.componentsFor(id);
+    final previewBox = Center(
+      child: SizedBox(
+        width: 280,
+        height: entry.preview.size!.height,
+        child: Padding(padding: const .all(24), child: entry.build()),
+      ),
+    );
+    // Div 等独立样例无需应用根样式；三端样例按各自 main 安装一次 App。
     return preview(
       tester,
-      Center(
-        child: SizedBox(
-          width: 280,
-          height: entry.preview.size!.height,
-          child: Padding(padding: const .all(24), child: entry.build()),
-        ),
-      ),
+      Components.instance.runtimeType == Components
+          ? previewBox
+          : App(child: previewBox),
     );
   }
 
   testWidgets('独立目录按需进入示例，返回后释放上一个节点', (tester) async {
-    await tester.pumpWidget(const ExampleGallery());
+    Components.instance = const .new();
+    await tester.pumpWidget(const App(child: ExampleGallery()));
     expect(find.byWidget(rectangles), findsNothing);
     expect(find.byType(InputBox), findsNothing);
     await tester.tap(label('Shapes and motion'));
@@ -87,7 +84,8 @@ void main() {
   });
 
   testWidgets('示例目录按平台分组平铺，点击任意行直接进入示例', (tester) async {
-    await tester.pumpWidget(const ExampleGallery());
+    Components.instance = const .new();
+    await tester.pumpWidget(const App(child: ExampleGallery()));
     Future<void> tap(String name) async {
       await tester.tap(label(name));
       await tester.pumpAndSettle();
@@ -133,7 +131,8 @@ void main() {
   testWidgets('示例目录窄屏隐藏 ID，切换平台或清空搜索后恢复滚动位置', (tester) async {
     await tester.binding.setSurfaceSize(const .new(360, 740));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(const ExampleGallery());
+    Components.instance = const .new();
+    await tester.pumpWidget(const App(child: ExampleGallery()));
     ScrollState catalog() => tester.state(
       find.ancestor(
         of: find.byType(ListGroup).first,
@@ -167,7 +166,8 @@ void main() {
   });
 
   testWidgets('从 Material 目录打开 iOS 示例时，按钮不继承目录的描边和底色', (tester) async {
-    await tester.pumpWidget(const ExampleGallery());
+    Components.instance = const .new();
+    await tester.pumpWidget(const App(child: ExampleGallery()));
     final gallery = tester.state<NavigatorState>(find.byType(Navigator));
     gallery.pushNamed('/iosStart');
     await tester.pumpAndSettle();
@@ -188,20 +188,20 @@ void main() {
     final field = find.byType(WinInput);
     final editor = tester.state(field);
     final navigator = tester.state(find.byType(Navigator));
-    expect(find.byType(ComponentProvider), findsOneWidget);
-    await tester.tap(find.byType(WinButton));
+    expect(find.byType(App), findsOneWidget);
+    await tester.tap(find.byType(Button));
     await tester.pumpAndSettle();
-    final preset = ComponentProvider.of(navigator.context) as WinComponents;
-    expect(preset.win7, isTrue);
+    expect(Components.instance, isA<WinComponents>());
+    expect(Div.of(tester.element(field)).getVar<bool>(#win7), isTrue);
     expect(tester.state(field), same(editor));
     expect(tester.state(find.byType(Navigator)), same(navigator));
   });
 
   testWidgets('品牌入门：三个按钮都能从零开始计数', (tester) async {
     for (final (id, type) in [
-      ('m2Start', AndroidButton),
-      ('winStart', WinButton),
-      ('iosStart', CupertinoButton),
+      ('m2Start', Button),
+      ('winStart', Button),
+      ('iosStart', Button),
     ]) {
       await webPreview(tester, id);
       await tester.pumpAndSettle();
@@ -227,8 +227,7 @@ void main() {
     for (final version in [AndroidVersion.m2, AndroidVersion.m3]) {
       await tester.tap(label(version.name.toUpperCase()));
       await tester.pumpAndSettle();
-      final preset =
-          ComponentProvider.of(navigator.context) as AndroidComponents;
+      final preset = Components.instance as AndroidComponents;
       expect(preset.version, version);
       expect(tester.state(field), same(editor));
       expect(editor.text, 'Piano');
@@ -262,7 +261,7 @@ void main() {
     await tester.pumpAndSettle();
     final buttons = find.descendant(
       of: find.byType(AndroidForm),
-      matching: find.byType(AndroidButton),
+      matching: find.byType(Button),
     );
     await tester.tap(buttons.first);
     await tester.pumpAndSettle();
@@ -282,7 +281,7 @@ void main() {
   testWidgets('品牌弹层：从抽屉返回目标，确认后才更新页面', (tester) async {
     await webPreview(tester, 'm2Overlays');
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(AndroidButton));
+    await tester.tap(find.byType(Button));
     await tester.pumpAndSettle();
     await tester.tap(label('Work').first);
     await tester.pumpAndSettle();

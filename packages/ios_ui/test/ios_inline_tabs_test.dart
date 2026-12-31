@@ -8,19 +8,20 @@ void main() {
   Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
   final glass = find.byWidgetPredicate((w) => w is Div && w.style?.gradient != null && w.style?.backdropFilter != null);
 
-  Widget host(Widget child, {double width = 360, CupertinoVersion version = .ios26, TextDirection direction = .ltr}) =>
-      MediaQuery(
-        data: const .new(),
-        child: Directionality(
-          textDirection: direction,
-          child: ComponentProvider(
-            components: CupertinoComponents(version: version),
-            child: Center(
-              child: SizedBox(width: width, child: child),
-            ),
+  Widget host(Widget child, {double width = 360, CupertinoVersion version = .ios26, TextDirection direction = .ltr}) {
+    Components.instance = CupertinoComponents(version: version);
+    return MediaQuery(
+      data: const .new(),
+      child: Directionality(
+        textDirection: direction,
+        child: App(
+          child: Center(
+            child: SizedBox(width: width, child: child),
           ),
         ),
-      );
+      ),
+    );
+  }
 
   for (final version in CupertinoVersion.values) {
     testWidgets('$version 固定页签越界横移只绘制指示器，松手后按需创建正文并保留旧页状态', (tester) async {

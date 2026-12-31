@@ -17,7 +17,7 @@ dependencies:
 
 将 **Full example** 中的完整源码复制到 `lib/main.dart`，执行 `flutter run`。点两次按钮，计数从 0 变成 2。
 
-在 `WidgetsApp.builder` 中用 `ComponentProvider` 安装一次 `WinComponents`，让页面和浮层共用预设。局部改色用 `Div.style.vars` 或控件的 `style`；再挂一个 Provider 会替换整套预设，不会合并祖先的配置。
+在 `main()` 中设置 `Components.instance = const WinComponents();`，再用 `App` 包住应用。页面和浮层共用预设。局部改色用 `Div.style.vars` 或控件的 `style`。
 
 <flutter-preview name="winStart" expanded>
 

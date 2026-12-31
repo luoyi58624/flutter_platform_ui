@@ -43,7 +43,7 @@ void main() {
               children: [
                 const WinPropertyRow('服务名称', 'Spooler'),
                 const WinPropertyRow('PID', 2272),
-                WinPropertyRow('服务状态', WinButton(child: '停止', onTap: (_) => taps++)),
+                WinPropertyRow('服务状态', Button(child: '停止', onTap: (_) => taps++)),
               ],
             ),
           ),
@@ -61,7 +61,7 @@ void main() {
       expect(find.semantics.byLabel('服务'), findsOne);
       expect(t.getTopLeft(find.winText('Spooler')).dx, t.getTopLeft(find.winText('2272')).dx);
       expect(t.getTopLeft(find.winText('Spooler')).dy, t.getTopLeft(find.winText('服务名称')).dy);
-      await t.tap(find.byType(WinButton));
+      await t.tap(find.byType(Button));
       await t.pumpAndSettle();
     }
     expect(taps, 4);

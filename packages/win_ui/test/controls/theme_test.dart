@@ -6,6 +6,10 @@ import 'package:win_ui/win_ui.dart';
 import '../support/stage.dart';
 
 void main() {
+  final buttons = find.descendant(
+    of: find.byType(Button),
+    matching: find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.button == true),
+  );
   testWidgets('按钮在自定义中灰和浅色强调色上仍看得清，减少动态效果不影响局部样式', (t) async {
     double contrast(Color a, Color b) {
       final x = a.computeLuminance() + .05, y = b.computeLuminance() + .05;
@@ -18,9 +22,9 @@ void main() {
       Column(
         mainAxisSize: .min,
         children: [
-          WinButton(focusNode: focus, primary: true, onTap: (_) {}, child: '保存'),
-          const WinButton(
-            primary: true,
+          Button(focusNode: focus, type: .primary, onTap: (_) {}, child: '保存'),
+          const Button(
+            type: .primary,
             style: .new(bgColor: .new(0xff5837b2)),
             child: '局部',
           ),
@@ -30,11 +34,11 @@ void main() {
       animations: animated,
       fluent: fluent,
     );
-    final target = find.byType(WinButton).first;
+    final target = buttons.first;
     const middle = Color(0xff838383);
     await t.pumpWidget(page(middle));
     final node = t.renderObject<RenderDiv>(target);
-    final custom = t.renderObject<RenderDiv>(find.byType(WinButton).last);
+    final custom = t.renderObject<RenderDiv>(buttons.last);
     void check() {
       final style = node.committedResolvedStyle;
       expect(contrast(style.box.bgColor!, style.textStyle.color!), greaterThanOrEqualTo(4.5));
@@ -72,7 +76,15 @@ void main() {
     final reads = <WinComponents>[];
     final listener = Builder(
       builder: (context) {
-        reads.add(ComponentProvider.of(context) as WinComponents);
+        final style = Div.of(context);
+        reads.add(
+          WinComponents(
+            win7: style.getVar<bool>(#win7)!,
+            accentTitleBar: style.getVar<bool>(#accentTitleBar)!,
+            accent: style.getVar<Color>(ThemeType.primary),
+            caretStyle: style.getVar<CaretStyle>(CaretStyle),
+          ),
+        );
         return const SizedBox.shrink();
       },
     );
@@ -107,7 +119,7 @@ void main() {
   testWidgets('同一屏幕的局部强调色、模式与高对比度不串色，切换后保留按钮', (t) async {
     final accent = ValueNotifier(const Color(0xff782da8));
     addTearDown(accent.dispose);
-    const sample = WinButton(primary: true, child: '应用');
+    const sample = Button(type: .primary, child: '应用');
     Widget page(bool dark, bool contrast) => WinStage.build(
       MediaQuery(
         data: MediaQueryData(highContrast: contrast),
@@ -130,10 +142,10 @@ void main() {
       dark: dark,
     );
     await t.pumpWidget(page(false, false));
-    final nodes = t.renderObjectList<RenderDiv>(find.byType(WinButton)).toList();
+    final nodes = t.renderObjectList<RenderDiv>(buttons).toList();
     List<Color?> colors() => [for (final n in nodes) n.committedResolvedStyle.box.bgColor];
     expect(colors(), [const Color(0xff0078d4), accent.value, const Color(0xff0078d4)]);
-    expect(t.getSize(find.byType(WinButton).last).height, 32);
+    expect(t.getSize(buttons.last).height, 32);
     for (var i = 0; i < 8; i++) {
       accent.value = Color(0xff523849 + 0x1010 * i);
       await t.pumpAndSettle();

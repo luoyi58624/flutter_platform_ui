@@ -21,16 +21,16 @@ final _textItem = _defaultItem.copyWith(padding: const EdgeInsets.symmetric(hori
 
 extension _ButtonGroupStyle<T> on ButtonGroup<T> {
   /// 自绘行自行处理组边缘，不追加默认圆角。
-  Style? _containerStyle(ButtonThemeData? theme) {
-    final rounded = theme?.rounded ?? (inheritTheme && itemStyleBuilder == null ? 6.0 : null);
-    return rounded == null ? null : .new(borderRadius: .circular(rounded), clipBehavior: .antiAlias);
+  Style? _containerStyle(Style? theme) {
+    final radius = theme?.borderRadius ?? (inheritTheme && itemStyleBuilder == null ? BorderRadius.circular(6) : null);
+    return radius == null ? null : .new(borderRadius: radius, clipBehavior: .antiAlias);
   }
 
-  Style _presetItemStyle(ButtonThemeData? theme) => .new(
+  Style _presetItemStyle(Style? theme) => .new(
     alignment: .center,
     widthFactor: 1,
     heightFactor: 1,
-    minHeight: theme?.heightFor(block: block),
+    minHeight: theme?.minHeight,
     fontSize: theme?.fontSize,
     iconSize: theme?.iconSize,
     bgColor: theme?.bgColor,

@@ -122,7 +122,7 @@ extension _Software on _Page {
       builder: (dialog) => WinFluent(
         child: WinDialog(
           title: '选择应用',
-          actions: [WinButton(onTap: (_) => Navigator.pop(dialog), child: '取消')],
+          actions: [Button(onTap: (_) => Navigator.pop(dialog), child: '取消')],
           child: group([
             for (final app in options)
               action(app.title, app.icon(30), () => Navigator.pop(dialog, app), id: 'default-${app.name}'),

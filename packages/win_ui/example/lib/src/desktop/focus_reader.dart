@@ -39,7 +39,7 @@ class _ReaderState extends State<FocusReader> {
           switch (w) {
             case WinInput():
               summary = w.obscureText ? '密码输入框' : '${name(w.placeholder) ?? ''} 输入框';
-            case WinButton():
+            case Button():
               summary = '${w.semanticLabel ?? name(w.child) ?? ''} 按钮';
             case WinCommandButton():
               final label = w.semanticLabel ?? w.tooltip ?? name(w.child);

@@ -2,7 +2,6 @@
 library;
 
 export 'basic/accessories/index.dart' show CupertinoBadge, CupertinoDivider;
-export 'basic/button/index.dart' show CupertinoButton;
 export 'basic/content/index.dart' show CupertinoLabel, CupertinoLabelStyle, CupertinoContentUnavailableView;
 export 'data/expansion_tile/index.dart' show CupertinoExpansionTile, CupertinoExpansionTileController;
 export 'data/list_section/index.dart' show CupertinoListSection, CupertinoListTile, CupertinoListTileChevron;

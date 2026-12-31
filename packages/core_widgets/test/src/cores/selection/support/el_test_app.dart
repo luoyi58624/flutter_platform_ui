@@ -1,4 +1,4 @@
-import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/base_widgets.dart' show App, Components;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart' show SelectionStyle;
 
@@ -21,6 +21,8 @@ class ElTestApp extends host.ElTestApp {
   final SelectionStyle? selectionStyle;
 
   @override
-  Widget build(BuildContext context) =>
-      ComponentProvider(components: TestSelectionComponents(selectionStyle), child: super.build(context));
+  Widget build(BuildContext context) {
+    Components.instance = TestSelectionComponents(selectionStyle);
+    return App(child: super.build(context));
+  }
 }

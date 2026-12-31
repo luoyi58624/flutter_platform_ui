@@ -1,8 +1,8 @@
+import 'package:core_widgets/base_widgets.dart' show Button;
 import 'package:core_widgets/cores.dart' show Div, Positioned, Stack, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart' show Style;
 
-import '../../components/basic/button/index.dart';
 import '../../components/basic/group_box/index.dart';
 import '../../components/skin/index.dart';
 import '../dialog/index.dart';
@@ -82,13 +82,13 @@ class const PaperDialog({
         child: LayoutBuilder(
           builder: (context, box) {
             final compact = skin.classic && size <= 12.1 && box.maxWidth + .1 >= d.x(columns);
-            final ok = WinButton(
+            final ok = Button(
               disabled: onAccept == null,
               onTap: (_) => onAccept?.call(),
               child: '确定',
               style: compact ? d.buttonStyle(skin, primary: onAccept != null) : null,
             );
-            final cancel = WinButton(
+            final cancel = Button(
               child: '取消',
               onTap: (_) => Navigator.pop(context),
               style: compact ? d.buttonStyle(skin) : null,

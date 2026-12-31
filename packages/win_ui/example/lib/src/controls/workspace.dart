@@ -97,8 +97,8 @@ class _Workspace extends State<WorkspaceSample> {
               child: '桌面 ${i + 1}',
               onChanged: (_) => space.activate(),
             ),
-          WinButton(key: const ValueKey('work-new'), onTap: (_) => _open(), child: '新建窗口'),
-          WinButton(
+          Button(key: const ValueKey('work-new'), onTap: (_) => _open(), child: '新建窗口'),
+          Button(
             key: const ValueKey('work-pair'),
             disabled: _manager.active == null,
             onTap: (_) => _snap(),

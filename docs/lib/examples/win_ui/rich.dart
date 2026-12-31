@@ -49,16 +49,13 @@ class const FormatBar({
     spacing: 6,
     runSpacing: 6,
     children: [
-      WinButton(onTap: (_) => editor.currentState!.selectAll(), child: 'All'),
+      Button(onTap: (_) => editor.currentState!.selectAll(), child: 'All'),
       for (final (label, effect) in <(String, WinTextEffect)>[
         ('B', .bold),
         ('I', .italic),
         ('U', .underline),
       ])
-        WinButton(
-          onTap: (_) => editor.currentState!.toggle(effect),
-          child: label,
-        ),
+        Button(onTap: (_) => editor.currentState!.toggle(effect), child: label),
     ],
   );
 }

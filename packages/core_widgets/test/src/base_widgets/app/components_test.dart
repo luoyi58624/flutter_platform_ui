@@ -1,3 +1,4 @@
+import 'package:core_widgets/base_widgets.dart' show App, Components, ThemeType, TokenExt, Tokens;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
@@ -23,8 +24,8 @@ void main() {
     const ink = Color(0xff345678);
     const darkIcon = Color(0xff456789);
     const child = SizedBox.shrink();
-    const provider = ComponentProvider(
-      components: _DesktopComponents(),
+    Components.instance = const _DesktopComponents();
+    const provider = App(
       style: Style(
         vars: {Tokens.textColor: ink},
         onDark: Style(vars: {Tokens.iconColor: darkIcon}),
@@ -52,16 +53,14 @@ void main() {
   testWidgets('浮层捕获图标预设但不复制 Div 变量，也不重新安装根样式', (tester) async {
     const anchor = SizedBox.shrink();
     const popup = SizedBox(width: 10);
+    Components.instance = const _DesktopComponents();
     await tester.pumpWidget(
       WidgetsApp(
         color: const Color(0xffffffff),
         builder: (_, _) => Overlay.wrap(
-          child: const ComponentProvider(
-            components: _DesktopComponents(),
-            child: Div(
-              style: Style(vars: {#size: 24}),
-              child: anchor,
-            ),
+          child: const Div(
+            style: Style(vars: {#size: 24}),
+            child: anchor,
           ),
         ),
       ),
@@ -72,7 +71,7 @@ void main() {
     Overlay.of(source).insert(entry);
     await tester.pump();
     final context = tester.element(find.byWidget(popup));
-    expect(ComponentProvider.of(context).icons, same(const PlatformIcons.desktop()));
+    expect(Components.instance.icons, same(const PlatformIcons.desktop()));
     expect(Div.of(source).getVar<int>(#size), 24);
     expect(Div.maybeOf(context), isNull);
     entry.remove();
@@ -84,12 +83,12 @@ void main() {
     const mobile = PlatformIcons.mobile();
     expect(const Components().icons, same(mobile));
     Future<void> mount(Components components, {Object? moreIcon}) async {
+      Components.instance = components;
       await tester.pumpWidget(
-        WidgetsApp(
-          color: const Color(0xffffffff),
-          builder: (_, _) => Overlay.wrap(
-            child: ComponentProvider(
-              components: components,
+        App(
+          child: WidgetsApp(
+            color: const Color(0xffffffff),
+            builder: (_, _) => Overlay.wrap(
               child: Center(
                 child: SizedBox(
                   width: 72,

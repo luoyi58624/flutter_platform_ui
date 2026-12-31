@@ -12,8 +12,14 @@ export 'package:core_widgets/foundation.dart';
 export 'package:core_widgets/widgets.dart';
 export 'package:core_widgets/base_widgets.dart'
     show
+        App,
+        Components,
+        ComponentVariant,
+        ThemeType,
+        LevelType,
+        Tokens,
+        TokenExt,
         Button,
-        ButtonThemeData,
         Card,
         InputThemeData,
         SliderThemeData,

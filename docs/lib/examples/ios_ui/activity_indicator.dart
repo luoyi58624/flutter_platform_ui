@@ -10,7 +10,10 @@ import 'start.dart' show IosStartExample;
 Widget iosActivity() =>
     const IosStartExample(version: .ios26, child: _ActivityExample());
 
-void main() => runApp(iosActivity());
+void main() {
+  Components.instance = const CupertinoComponents(version: .ios26);
+  runApp(App(child: iosActivity()));
+}
 
 class _ActivityExample extends HookWidget {
   const _ActivityExample();
@@ -30,7 +33,8 @@ class _ActivityExample extends HookWidget {
           radius: 12,
           semanticLabel: running.value ? 'Loading' : 'Paused',
         ),
-        CupertinoButton.filled(
+        Button(
+          variant: .flat,
           onTap: (_) => running.value = !running.value,
           child: running.value ? 'Pause' : 'Start',
         ),

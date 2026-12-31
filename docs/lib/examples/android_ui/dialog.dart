@@ -28,7 +28,7 @@ class const AndroidDialogExample({super.key}) extends HookWidget {
       if (context.mounted && next != null) size.value = next;
     }
 
-    return AndroidButton(
+    return Button(
       variant: .outline,
       type: .primary,
       onTap: (_) => choose(),
@@ -46,7 +46,7 @@ class const SizeDialog({super.key, required final String selected})
   Widget build(BuildContext context) => AndroidDialog(
     title: 'Text size',
     style: .new(borderRadius: .circular(16)),
-    footer: AndroidButton(
+    footer: Button(
       variant: .text,
       onTap: (_) => Navigator.pop(context),
       child: 'Cancel',

@@ -16,19 +16,22 @@ void main() {
 
   Future<PopupState> open(WidgetTester tester, List<MenuItem> items, {Offset at = const Offset(100, 80)}) async {
     final popup = GlobalKey<PopupState>();
+    Components.instance = const AndroidComponents();
     await tester.pumpWidget(
-      WidgetsApp(
-        color: const Color(0xffffffff),
-        builder: (_, child) => ComponentProvider(components: const AndroidComponents(), child: child!),
-        pageRouteBuilder: <T>(settings, builder) =>
-            PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-        home: AndroidContextMenu(
-          // 这组几何断言针对紧凑的 156 宽移动平台样式。
-          usePlatformStyle: true,
-          popupKey: popup,
-          menus: items,
-          viewportPadding: const EdgeInsets.all(12),
-          child: const SizedBox.expand(),
+      App(
+        child: WidgetsApp(
+          color: const Color(0xffffffff),
+          builder: (_, child) => child!,
+          pageRouteBuilder: <T>(settings, builder) =>
+              PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
+          home: AndroidContextMenu(
+            // 这组几何断言针对紧凑的 156 宽移动平台样式。
+            usePlatformStyle: true,
+            popupKey: popup,
+            menus: items,
+            viewportPadding: const EdgeInsets.all(12),
+            child: const SizedBox.expand(),
+          ),
         ),
       ),
     );

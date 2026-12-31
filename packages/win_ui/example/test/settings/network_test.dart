@@ -110,7 +110,7 @@ void main() {
     await d.settle();
     expect(wlan.tunnel, isNull);
     expect(wlan.switchTunnel('Studio'), isFalse);
-    expect(t.widget<WinButton>(d.command('连接')).disabled, isTrue);
+    expect(t.widget<Button>(d.command('连接')).disabled, isTrue);
     await d.hit(d.command('删除'));
     await d.press(.escape);
     expect(wlan.connections, ['Studio']);

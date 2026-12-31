@@ -74,7 +74,7 @@ void main() {
               focusNode: focus,
               expanded: expanded,
               onChanged: (on) => open.value = on,
-              child: WinButton(onTap: (_) => commands++, child: '断开连接'),
+              child: Button(onTap: (_) => commands++, child: '断开连接'),
             ),
           ),
           width: 410,
@@ -83,7 +83,7 @@ void main() {
         ),
       );
       await t.pumpAndSettle();
-      expect(find.byType(WinButton), findsNothing);
+      expect(find.byType(Button), findsNothing);
       focus.requestFocus();
       await t.pump();
       await t.sendKeyEvent(next);
@@ -94,14 +94,14 @@ void main() {
       expect(open.value, isFalse);
       await t.sendKeyEvent(LogicalKeyboardKey.enter);
       await t.pumpAndSettle();
-      await t.tap(find.byType(WinButton));
+      await t.tap(find.byType(Button));
       await t.pumpAndSettle();
       expect(commands, 1);
       expect(open.value, isTrue);
       await t.tap(find.winText('蓝牙耳机'));
       await t.pumpAndSettle();
       expect(open.value, isFalse);
-      expect(find.byType(WinButton), findsNothing);
+      expect(find.byType(Button), findsNothing);
     });
   }
 

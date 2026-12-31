@@ -1,6 +1,5 @@
 import 'dart:ui' as ui;
 
-import 'package:core_widgets/base_widgets.dart' show Button;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_test/flutter_test.dart';
@@ -9,7 +8,7 @@ import 'package:android_ui/android_ui.dart';
 import 'support/host.dart';
 
 void main() {
-  testWidgets('扩展热区不改变按钮宽度与视觉高度，边缘激活一次，禁用时不激活', (tester) async {
+  testWidgets('按钮宽度与实际高度决定点击和读屏区域，边缘激活一次，禁用时不激活', (tester) async {
     var count = 0;
     for (final (width, expected) in [(null, 200.0), (96.0, 96.0), ('70%', 140.0)]) {
       for (final disabled in [false, true]) {
@@ -18,9 +17,8 @@ void main() {
             SizedBox(
               width: 200,
               child: Center(
-                child: AndroidButton(
+                child: Button(
                   block: true,
-                  minTapHeight: 52,
                   style: .new(width: width, height: 36),
                   onTap: (_) => count++,
                   disabled: disabled,
@@ -31,23 +29,29 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        final target = find.byType(AndroidButton);
+        final target = find.byType(Button);
         final face = find
             .descendant(of: target, matching: find.byWidgetPredicate((w) => w is Div && w.style?.borderRadius != null))
             .first;
-        expect(tester.getSize(target), Size(expected, 52), reason: '$width');
+        expect(tester.getSize(target), Size(expected, 36), reason: '$width');
         expect(tester.getSize(face), Size(expected, 36));
         expect(tester.getCenter(face), tester.getCenter(target));
-        expect(tester.getSemantics(find.byType(Button)).rect.size, Size(expected, 52));
+        expect(
+          tester
+              .getSemantics(find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.button == true))
+              .rect
+              .size,
+          Size(expected, 36),
+        );
         final before = count;
-        await tester.tapAt(tester.getCenter(target) + const .new(0, 25));
+        await tester.tapAt(tester.getCenter(target) + const .new(0, 17));
         await tester.pumpAndSettle();
         expect(count, before + (disabled ? 0 : 1));
       }
     }
   });
 
-  testWidgets('175% 下从热区下沿按住，波纹只画在 36 高的圆角内，边缘保留过渡像素', (tester) async {
+  testWidgets('175% 下从按钮下沿按住，波纹只画在 36 高的圆角内，边缘保留过渡像素', (tester) async {
     final frame = GlobalKey();
     await tester.pumpWidget(
       AndroidTestHost.build(
@@ -55,12 +59,12 @@ void main() {
           key: frame,
           child: Div(
             style: const .new(width: 80, height: 60, bgColor: .new(0xffffffff), alignment: .center),
-            child: AndroidButton(type: .primary, variant: .text, minTapHeight: 48, onTap: (_) {}, child: 'OK'),
+            child: Button(type: .primary, variant: .text, onTap: (_) {}, child: 'OK'),
           ),
         ),
       ),
     );
-    final press = await tester.startGesture(tester.getCenter(find.byType(AndroidButton)) + const .new(0, 23));
+    final press = await tester.startGesture(tester.getCenter(find.byType(Button)) + const .new(0, 17));
     await tester.pump();
     await tester.pump(const .new(milliseconds: 350));
     final node = frame.currentContext!.findRenderObject()! as RenderRepaintBoundary;
@@ -91,7 +95,7 @@ void main() {
     const ink = Color(0xff3179eb);
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidButton(
+        Button(
           variant: .text,
           onTap: (_) {},
           style: const Style(
@@ -101,7 +105,7 @@ void main() {
         ),
       ),
     );
-    final press = await tester.startGesture(tester.getCenter(find.byType(AndroidButton)));
+    final press = await tester.startGesture(tester.getCenter(find.byType(Button)));
     await tester.pump();
     final wave = find.byWidgetPredicate(
       (w) => w is Div && w.style?.bgColor != null && (w.style?.animation?.isNotEmpty ?? false),
@@ -138,7 +142,7 @@ void main() {
               child: Row(
                 children: [
                   for (final variant in const <ComponentVariant>[.text, .outline])
-                    AndroidButton(
+                    Button(
                       type: .primary,
                       variant: variant,
                       style: const Style(width: 100, height: 48),
@@ -153,7 +157,7 @@ void main() {
         ),
       );
       final node = frame.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-      final ink = Div.of(tester.element(find.byType(AndroidButton).first)).primary;
+      final ink = Div.of(tester.element(find.byType(Button).first)).primary;
 
       // 分别取测试字体第一个字的实心像素和相邻底色，排除描边。
       Future<Color> sample(int index, String phase) async {
@@ -182,7 +186,7 @@ void main() {
       final mouse = await tester.createGesture(kind: ui.PointerDeviceKind.mouse);
       await mouse.addPointer(location: Offset.zero);
       for (final i in [0, 1]) {
-        final center = tester.getCenter(find.byType(AndroidButton).at(i));
+        final center = tester.getCenter(find.byType(Button).at(i));
         expect(await sample(i, '初始'), bg);
         await mouse.moveTo(center);
         await tester.pumpAndSettle();

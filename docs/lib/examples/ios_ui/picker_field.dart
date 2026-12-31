@@ -7,12 +7,14 @@ import 'package:ios_ui/ios_ui.dart';
 /// Edit a travel class in a sheet and choose a connected route.
 @Preview(name: 'Picker fields and routes', group: 'iOS', size: .new(396, 538))
 Widget iosPickerField() => const CupertinoApp(
-  version: .ios26,
   initialRoute: '/',
   home: CupertinoPageScaffold(child: _Route()),
 );
 
-void main() => runApp(iosPickerField());
+void main() {
+  Components.instance = const CupertinoComponents(version: .ios26);
+  runApp(App(child: iosPickerField()));
+}
 
 class _Route extends HookWidget {
   const _Route();

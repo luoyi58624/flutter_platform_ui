@@ -102,7 +102,7 @@ class _ButtonGroupExampleState extends State<ButtonGroupExample> {
           spacing: 12,
           children: [
             ValueListenableBuilder<int>(valueListenable: _size, builder: (_, size, _) => Text('字号 $size')),
-            AndroidButton(
+            Button(
               key: const Key('reset-invitation'),
               type: .primary,
               variant: .text,

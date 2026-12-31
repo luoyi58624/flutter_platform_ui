@@ -68,7 +68,8 @@ void main() {
   });
 
   test('基础组件直接从 base_widgets 获取', () {
-    expect(base.Button(), isA<core.Div>());
+    expect(const base.Button(), isA<flutter.StatefulWidget>());
+    expect(const base.Button(), isNot(isA<core.Div>()));
     expect(const base.Card(), isA<core.Div>());
     expect(const base.Input(), isA<widgets.ModelValue<String>>());
     expect(const base.ContextMenu(child: core.Div()).style, isNull);
@@ -79,7 +80,7 @@ void main() {
     const style.SelectionHandleBuilder iosHandle = style.buildIosHandle;
     const style.SelectionMagnifierBuilder android = style.buildAndroidMagnifier;
     const style.SelectionMagnifierBuilder ios = style.buildIosMagnifier;
-    final selection = const core.Components().selectionStyle;
+    final selection = const base.Components().selectionStyle;
     expect(selection, isA<style.SelectionStyle>());
     expect((selection.handleBuilder, selection.magnifierBuilder), anyOf((androidHandle, android), (iosHandle, ios)));
   });
@@ -179,13 +180,13 @@ void main() {
   });
 
   /// 检查所有本包可达源文件，包含条件导入的每条分支、导出和 part。
-  Set<Uri> reachable(String entry) {
+  Set<Uri> reachable(String entry, {Uri? boundary}) {
     const prefix = 'package:core_widgets/';
     final visited = <Uri>{};
 
     // 按引用文件解析相对路径，允许内核自己的 div/icon/，同时防止通过聚合入口绕回组件。
     void visit(Uri file) {
-      if (!visited.add(file)) return;
+      if (!visited.add(file) || file == boundary) return;
       final lines = directive.allMatches(sources[file]!);
       for (final match in lines.expand((line) => quoted.allMatches(line[0]!))) {
         final path = match[1]!;
@@ -277,7 +278,11 @@ void main() {
 
   test('内核不依赖独立组件，Text 不依赖 Icon 和加载器', () {
     final iconWidget = coreLib.resolve('src/cores/icon/icon.dart');
-    final visited = reachable('cores.dart');
+    // Components 直接构造平台 State，允许依赖应用配置；其他路径不能绕到组件或其聚合入口。
+    final app = coreLib.resolve('src/base_widgets/app/index.dart');
+    final visited = reachable('cores.dart', boundary: app);
+    final base = coreLib.resolve('src/base_widgets/').path;
+    expect(visited.where((file) => file.path.startsWith(base)), [app]);
     final widgetDir = coreLib.resolve('src/widgets/').path;
     expect(visited.where((file) => file.path.startsWith(widgetDir)), isEmpty);
     expect(visited, isNot(contains(coreLib.resolve('widgets.dart'))));
@@ -290,6 +295,7 @@ void main() {
   test('各层只允许依赖公开入口，条件导入、转导和 part 都不能绕过边界', () {
     final errors = <String>[];
     final baseEntry = coreLib.resolve('base_widgets.dart');
+    final appEntry = coreLib.resolve('src/base_widgets/app/index.dart');
     final styleEntry = coreLib.resolve('style.dart');
     final eventEntry = coreLib.resolve('event.dart');
     final events = coreLib.resolve('src/events/').path;
@@ -329,10 +335,12 @@ void main() {
             }
             continue;
           }
-          // Base 通过公开入口使用内核；内核和 widgets 不反向依赖 Base。
+          // Base 通过公开入口使用内核。
           final local = target.scheme == 'package'
               ? coreLib.resolve(target.path.substring('core_widgets/'.length))
               : file.resolveUri(target);
+          // 应用配置已移到 Base。内核仅从这一入口读取应用默认值，不导入具体控件。
+          if (!inBase && local == appEntry) continue;
           final allowed = file == eventEntry
               ? local.path.startsWith(events)
               : file == styleEntry

@@ -5,14 +5,18 @@ import 'package:ios_ui/ios_ui.dart';
 
 void main() {
   Finder label(String s) => find.byWidgetPredicate((w) => w is Div && w.child == s);
-  Widget host(Widget child, {bool accessible = false, bool reduced = false}) => CupertinoApp(
-    version: .ios26,
-    builder: (context, nav) => MediaQuery(
-      data: MediaQuery.of(context).copyWith(accessibleNavigation: accessible, disableAnimations: reduced),
-      child: nav!,
-    ),
-    home: Center(child: child),
-  );
+  Widget host(Widget child, {bool accessible = false, bool reduced = false}) {
+    Components.instance = const CupertinoComponents(version: .ios26);
+    return App(
+      child: CupertinoApp(
+        builder: (context, nav) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(accessibleNavigation: accessible, disableAnimations: reduced),
+          child: nav!,
+        ),
+        home: Center(child: child),
+      ),
+    );
+  }
 
   testWidgets('条形读数、缓冲和 RTL 与实际进度一致，环形中央保留可点击的操作', (tester) async {
     var tapped = false;
@@ -27,7 +31,7 @@ void main() {
               CupertinoProgressView.circular(
                 value: .5,
                 diameter: 82,
-                child: CupertinoButton(onTap: (_) => tapped = true, child: 'II'),
+                child: Button(onTap: (_) => tapped = true, child: 'II'),
               ),
             ],
           ),
@@ -64,7 +68,7 @@ void main() {
           child: CupertinoContentUnavailableView.search(
             query: 'Lisbon',
             actions: [
-              CupertinoButton(
+              Button(
                 onTap: (_) => calls++,
                 child: const CupertinoLabel(
                   title: 'Retry',
@@ -88,7 +92,7 @@ void main() {
 
   testWidgets('顶部通知不阻断页面，辅助导航下保留操作，连点撤销只触发一次', (tester) async {
     var count = 0;
-    await tester.pumpWidget(host(CupertinoButton(onTap: (_) => count++, child: 'Page'), accessible: true));
+    await tester.pumpWidget(host(Button(onTap: (_) => count++, child: 'Page'), accessible: true));
     await tester.pumpAndSettle();
     final notice = CupertinoBanner.show(
       tester.element(label('Page')),

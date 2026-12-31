@@ -392,24 +392,21 @@ expect(node.renderObject.committedResolvedStyle, same(node.currentStyle));
 
 ### 组件主题
 
-Core 通过 `Div.style.vars` 提供局部变量，不依赖主题库。以下示例用 `ComponentProvider` 安装 `package:android_ui/android_ui.dart` 的 `AndroidComponents`，再用 `style` 覆盖应用的主色、文字色和选区样式。
+Core 通过 `Div.style.vars` 提供局部变量。以下示例在 `main()` 选择 Android 实现，再通过 `App.style` 覆盖应用的主色、文字色和选区样式。
 
 ```dart
-ComponentProvider(
-  components: const AndroidComponents(),
+Components.instance = const AndroidComponents();
+runApp(App(
   style: const .new(
     vars: {ThemeType.primary: Color(0xff1677ff), Tokens.textColor: Color(0xff242424)},
     onDark: .new(vars: {Tokens.textColor: Color(0xffeeeeee)}),
-    onSelection: .new(bgColor: Color(0xff3367d1), color: Color(0xffffffff)),
+    onSelection: .new(bgColor: .new(0xff3367d1), color: .new(0xffffffff)),
   ),
-  child: Builder(builder: (context) {
-    final theme = context.div;
-    return Div(style: .new(color: theme.primary, bgColor: theme.cardColor), child: '标题');
-  }),
-);
+  child: const MyApp(),
+));
 ```
 
-- `ComponentProvider` 将 `components.style.merge(style)` 应用到根 Div。基础样式和 `onDark` 分别合并；暗色下，预设已有的 `onDark` 仍优先于基础声明。要同时改两种模式，请分别覆盖对应的键。
+- `App` 将 `Components.instance.style.merge(style)` 应用到根 Div。基础样式和 `onDark` 分别合并；暗色下，预设已有的 `onDark` 仍优先于基础声明。要同时改两种模式，请分别覆盖对应的键。
 - 根节点用 `Tokens.textColor`、`Tokens.iconColor`、`Tokens.bgColor` 补齐对应层的 `color`、`iconColor`、`bgColor`。同层显式颜色优先，不反向改写主题变量。
 - 后代通过 `Div.of(context)` 读取当前作用域的值，而不是直接查预设的变量表。`primary`、`dividerColor`、`getThemeColor(type)` 等只订阅所需的键；有 `Div` 但没有组件预设时，缺省颜色使用中性配色。
 - 卡片等容器可用 `vars` 向内部提供 `Tokens.currentColor` 和 `Tokens.currentBgColor`。`currentColor`、`currentBgColor` 缺省时分别跟随 `textColor`、`bgColor`，不会把局部表面色当成全局颜色。

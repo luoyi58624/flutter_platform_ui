@@ -27,7 +27,7 @@ void main() {
     final s = d.session;
     await d.save('settings-time');
     final original = s.localNow;
-    expect(t.widget<WinButton>(d.key('clock-change')).disabled, isTrue);
+    expect(t.widget<Button>(d.key('clock-change')).disabled, isTrue);
     await d.click(d.key('clock-auto'));
     await d.click(d.key('clock-change'));
     await d.save('settings-clock-change');

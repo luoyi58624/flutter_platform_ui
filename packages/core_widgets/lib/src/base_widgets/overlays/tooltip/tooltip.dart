@@ -5,6 +5,7 @@ import 'package:core_widgets/style.dart';
 import 'package:el_annotation/el_annotation.dart' show ElMergeModel;
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 
+import '../../app/index.dart' show Tokens;
 import '../popup_bubble.dart' show PopupBubble;
 
 part 'style.dart';

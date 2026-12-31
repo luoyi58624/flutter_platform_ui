@@ -8,7 +8,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../testing.dart';
-import '../support/components.dart' show TestSelectionComponents;
 import '../support/el_test_app.dart';
 import '../support/overlay.dart';
 import '../support/selection.dart';
@@ -20,8 +19,9 @@ import '../support/selection.dart';
 /// - 内层控制器只看自己的子树：text 是落在子树内的部分，selectAll 只选子树，clear 清除整个选区
 /// - 外层禁用、启用的选区岛、不同浮层都会让内层回到独立文档
 
-Widget _app(Widget child) {
+Widget _app(Widget child, {SelectionStyle? selectionStyle}) {
   return ElTestApp(
+    selectionStyle: selectionStyle,
     home: Directionality(
       textDirection: TextDirection.ltr,
       child: Div(
@@ -478,7 +478,7 @@ void main() {
 
   // ---- 第十一节 E 组：嵌套作用域补充合同 ----
 
-  testWidgets('右键菜单的样式和全选命令跟随按下位置所属的作用域', (tester) async {
+  testWidgets('右键菜单使用应用预设，全选范围仍由按下位置决定', (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.windows;
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
     final outer = SelectionController();
@@ -487,12 +487,8 @@ void main() {
     addTearDown(inner.dispose);
     await tester.pumpWidget(
       _app(
-        _nested(
-          outer: outer,
-          inner: inner,
-          wrapInner: (child) =>
-              ComponentProvider(components: const TestSelectionComponents(_InnerStyle()), child: child),
-        ),
+        _nested(outer: outer, inner: inner),
+        selectionStyle: const _InnerStyle(),
       ),
     );
 
@@ -511,7 +507,7 @@ void main() {
     outer.selectAll();
     await tester.pump();
     await mouseSecondaryClick(tester, tester.getCenter(find.byKey(_outerTopKey)));
-    expect(tester.widget<Menu>(find.byType(Menu)).style, PlatformMenuStyle.desktop);
+    expect(tester.widget<Menu>(find.byType(Menu)).style.shortcutGap, 31);
     await _pressCommand(tester, LogicalKeyboardKey.keyA);
     expect(find.byType(Menu), findsNothing);
     expect(outer.text, 'alpha one\nbravo two\ncharlie three');

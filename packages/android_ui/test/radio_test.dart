@@ -27,7 +27,7 @@ void main() {
           Row(
             mainAxisSize: .min,
             children: [
-              AndroidButton(focusNode: nodes.first, child: '前', onTap: (_) {}),
+              Button(focusNode: nodes.first, child: '前', onTap: (_) {}),
               AndroidRadioGroup<int>(
                 modelValue: selected,
                 onChanged: groupChanges.add,
@@ -45,7 +45,7 @@ void main() {
                   ],
                 ),
               ),
-              AndroidButton(focusNode: nodes.last, child: '后', onTap: (_) {}),
+              Button(focusNode: nodes.last, child: '后', onTap: (_) {}),
             ],
           ),
           direction: rtl ? .rtl : .ltr,

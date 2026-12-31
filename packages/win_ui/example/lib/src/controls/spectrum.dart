@@ -41,7 +41,7 @@ class _Colors extends State<SpectrumSample> {
               child: s == .ring ? '色轮' : '矩形',
               onChanged: (_) => setState(() => _shape = s),
             ),
-          WinButton(key: const ValueKey('restore-color'), child: '还原颜色', onTap: (_) => _change(_original)),
+          Button(key: const ValueKey('restore-color'), child: '还原颜色', onTap: (_) => _change(_original)),
         ]),
         DemoPair(
           Center(

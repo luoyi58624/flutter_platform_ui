@@ -4,7 +4,7 @@
 
 包含 Android、iOS、Windows、macOS、Linux 和 Web 工程。在本目录执行 `flutter pub get`，用 `flutter devices` 查看设备，再运行 `flutter run -d <设备 ID>`。例如连接 Android 手机后指定其设备 ID，或使用 `flutter run -d windows`、`flutter run -d chrome`。仅构建 Android 调试安装包可执行 `flutter build apk --debug`。
 
-- [应用入口](lib/main.dart)：ComponentProvider、AndroidComponents、局部配色、暗色和 RTL。
+- [应用入口](lib/main.dart)：App、AndroidComponents、局部配色、暗色和 RTL。
 - [组件索引](lib/src/catalog.dart)：34 个示例。宽屏显示侧栏，窄屏从顶栏的菜单按钮打开目录。按中文名、类型或目录 ID 搜索；按回车或软键盘搜索键只打开唯一命中或精确同名的示例，多个模糊结果不自动跳页。
 - 总览中的输入框、保存、重置、通知开关、排序菜单都可以直接操作。点击卡片标题旁的箭头查看详细用法。
 
@@ -34,7 +34,7 @@
 
 ## 顶栏更多菜单
 
-在「操作 → [更多菜单](lib/src/examples/more_button.dart)」里打开顶栏三点。两行仅切换当前版本的默认样式和 Material UI 自定义样式。两套配色和圆角都使用同一组 AndroidButton，保留点击次数，不加载官方按钮。
+在「操作 → [更多菜单](lib/src/examples/more_button.dart)」里打开顶栏三点。两行仅切换当前版本的默认样式和 Material UI 自定义样式。两套配色和圆角都使用同一组 Button，保留点击次数，不加载官方按钮。
 
 ![浅色更多菜单](screenshots/m2-more.png)
 
@@ -46,7 +46,7 @@
 
 在每个演示下方点「查看代码」，或按 Tab 聚焦后用回车、空格展开。源码在按钮下方展开，加载完成不会自动滚动页面。总览的四张卡片和 34 个详情页都能操作；[按钮](screenshots/m2-code-two-demos.png)、列表行和开关各有两段演示，分别展开。可以[同时对照](screenshots/m2-code-overview.png)，收起不重置演示状态。源码默认折行；[窄屏](screenshots/m2-code-narrow.png)下可关闭换行横向阅读。[复制](screenshots/m2-code-copy.png)取整段代码，不只取当前可见的行。
 
-每段都是一个 Dart 库，不是带 `main()` 的完整应用。放到已按[应用入口](lib/main.dart)注册 `ComponentProvider(components: const AndroidComponents(), …)` 和本地化的工程中，使用对应的示例组件即可。复制时会把示例私有导入换成公开导入，并在末尾补齐用到的卡片或加载辅助组件。不同示例请分文件保存。
+每段都是一个 Dart 库，不是带 `main()` 的完整应用。放到已按[应用入口](lib/main.dart)设置 `Components.instance = const AndroidComponents();` 并配置 `App` 和本地化的工程中，使用对应的示例组件即可。复制时会把示例私有导入换成公开导入，并在末尾补齐用到的卡片或加载辅助组件。不同示例请分文件保存。
 
 [源码面板](lib/src/widgets/demo_code.dart)按需读取应用内打包的真实示例文件，不请求仓库。更新了资源声明的旧进程需先停止，在本目录执行 `flutter pub get` 并重新 `flutter run`；仅热重载不能保证资源同步。
 

@@ -7,12 +7,14 @@ import 'package:ios_ui/ios_ui.dart';
 /// Archive a conversation and restore it from the banner or the empty state.
 @Preview(name: 'Banners and empty states', group: 'iOS', size: .new(402, 476))
 Widget iosFeedback() => const CupertinoApp(
-  version: .ios26,
   initialRoute: '/',
   home: CupertinoPageScaffold(child: _Messages()),
 );
 
-void main() => runApp(iosFeedback());
+void main() {
+  Components.instance = const CupertinoComponents(version: .ios26);
+  runApp(App(child: iosFeedback()));
+}
 
 class _Messages extends HookWidget {
   const _Messages();
@@ -53,7 +55,7 @@ class _Messages extends HookWidget {
         title: 'No messages',
         description: 'Your inbox is clear.',
         image: envelope,
-        actions: [CupertinoButton(onTap: (_) => restore(), child: 'Restore')],
+        actions: [Button(onTap: (_) => restore(), child: 'Restore')],
       );
     }
     // #endregion usage
@@ -72,7 +74,7 @@ class _Messages extends HookWidget {
               CupertinoListTile(title: 'Nora', subtitle: 'New sketches'),
             ],
           ),
-          CupertinoButton.filled(onTap: (_) => archive(), child: 'Archive'),
+          Button(variant: .flat, onTap: (_) => archive(), child: 'Archive'),
         ],
       ),
     );

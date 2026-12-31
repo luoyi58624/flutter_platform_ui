@@ -4,14 +4,14 @@ Flutter 组件工作仓库。组件和示例在各自目录内测试，性能基
 
 | 用途 | 导入 | 主要内容 |
 | --- | --- | --- |
-| Android 组件（Material 2 / 3） | [`package:android_ui/android_ui.dart`](packages/android_ui/README.md) | AndroidComponents、AndroidButton、AndroidInput、表单、菜单、表格与树 |
+| Android 组件（Material 2 / 3） | [`package:android_ui/android_ui.dart`](packages/android_ui/README.md) | AndroidComponents、Button、AndroidInput、表单、菜单、表格与树 |
 | Windows 成品 | [`package:win_ui/win_ui.dart`](packages/win_ui/README.md) | WinComponents(win7: …)、桌面控件、菜单栏、下拉和右键级联 |
 | iOS 成品 | [`package:ios_ui/ios_ui.dart`](packages/ios_ui/README.md) | CupertinoComponents、表单、日期滚轮、导航、设置列表、对话框和菜单，支持 iOS 18 和 26 |
 | 基础组件 | [`package:core_widgets/base_widgets.dart`](packages/core_widgets/lib/src/base_widgets/README.md) | Button、Card、Form、Input、ContextMenu、PopupBubble、导航和数据控件 |
 | 事件声明 | [`package:core_widgets/event.dart`](packages/core_widgets/lib/event.dart) | Event、EventConfig、KeyboardActivation 和回调类型 |
 | 仅使用样式 | [`package:core_widgets/style.dart`](packages/core_widgets/lib/style.dart) | Div、选区、菜单、光标和基础组件的样式及构建接口 |
 | 仅使用扩展 | [`package:core_widgets/extensions.dart`](packages/core_widgets/lib/extensions.dart) | 平台、轴向、明暗、颜色、坐标、尺寸和样式扩展 |
-| 自定义绘制和交互 | [`package:core_widgets/cores.dart`](packages/core_widgets/README.md) | Div、EventEngin、事件详情、StopPropagation、ComponentProvider、Icon、Text、TouchAction、Stack、Positioned、Scroll、Popup、Image、Editable、Menu 和选区反馈 |
+| 自定义绘制和交互 | [`package:core_widgets/cores.dart`](packages/core_widgets/README.md) | Div、EventEngin、事件详情、StopPropagation、Icon、Text、TouchAction、Stack、Positioned、Scroll、Popup、Image、Editable、Menu 和选区反馈 |
 | 使用独立组件 | [`package:core_widgets/widgets.dart`](packages/core_widgets/README.md) | ModelValue、ModelValueMixin、ModelValueType、PageView |
 | 焦点和快捷键 | [`package:core_widgets/foundation.dart`](packages/core_widgets/lib/foundation.dart) | FocusUtil、FocusReason、Shortcut、触觉反馈和视口边界 |
 | Flutter 基础类型 | [`package:core_widgets/flutter_widgets.dart`](packages/core_widgets/lib/flutter_widgets.dart) | Widget、BuildContext、Color 等，过滤同名组件和绘制类型 |
@@ -20,24 +20,24 @@ Flutter 组件工作仓库。组件和示例在各自目录内测试，性能基
 
 ## 应用入口
 
-使用成品控件时，在 `WidgetsApp.builder` 的导航子树外放置 `ComponentProvider`，传入 `const AndroidComponents(version: .m3)`（默认 `.m2`）、`WinComponents(win7: useAero)` 或 `const CupertinoComponents(version: .ios26)`。页面布局直接使用 `package:core_widgets/base_widgets.dart` 中的 `Scaffold`，背景色跟随预设的 `Tokens.bgColor`。
+在 `main()` 中把 `Components.instance` 设为 `const AndroidComponents(version: .m3)`、`const WinComponents(win7: true)` 或 `const CupertinoComponents(version: .ios26)`，再用 `App` 包住应用。普通按钮始终写 `Button`。页面使用 `package:core_widgets/base_widgets.dart` 的 `Scaffold`，背景色跟随 `Tokens.bgColor`。
 
 - [Android 画廊](packages/android_ui/example/README.md)：34 个示例，支持原地切换 M2 / M3、深色、窄屏和 RTL。
 - [Windows 桌面](packages/win_ui/example/README.md)：在同一个工作区试用开始菜单、设置、文件资源管理器和任务管理器。
 - [基础组件封装边界](docs/plans/ui-packages/material2-base-audit.md)：各模块职责和迁移注意事项。
 
-[示例](example/lib/main.dart) 直接演示 `base_widgets.dart` 中的基础组件，工作区依赖只有 [core_widgets](example/pubspec.yaml)。品牌组件使用独立名称，如 `AndroidButton`，不替代示例中的 `Button`。
+[示例](example/lib/main.dart) 演示基础组件。[按钮多态](example/lib/src/pages/platform_button/index.dart) 单独演示切换实现，只重挂预览区域。普通应用无须切换或给 `WidgetsApp` 设置 key。
 
 ```dart
+import 'package:core_widgets/base_widgets.dart' show App;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 
 void main() {
-  runApp(WidgetsApp(
-    color: const Color(0xffffffff),
-    builder: (_, _) => const ComponentProvider(
-      components: Components(),
-      child: OverlayHost(),
+  runApp(App(
+    child: WidgetsApp(
+      color: const .new(0xffffffff),
+      builder: (_, _) => const OverlayHost(),
     ),
   ));
 }
@@ -52,14 +52,14 @@ class OverlayHost extends StatelessWidget {
 }
 ```
 
-已有 Navigator/Overlay 的应用直接在页面使用 `DocsSelection`，无需再加浮层。`ComponentProvider` 提供组件预设、平台图标和根样式。
+已有 Navigator/Overlay 的应用直接在页面使用 `DocsSelection`，无需再加浮层。`Components.instance` 提供组件实现、图标等预设，`App` 应用根样式。
 [自定义右键菜单与工具条](packages/core_widgets/lib/src/cores/selection/README.md#定制文档与编辑器的选区浮层)只需要 `context` 和 `state`。
 
 ## 旧代码如何迁移
 
 - 移除 `pubspec.yaml` 中的 `base_widgets` 依赖，改为依赖 `core_widgets`（路径 `packages/core_widgets`）。基础组件统一从 `package:core_widgets/base_widgets.dart` 导入。
 - 使用 `Div`、`Text`、`Scroll` 时直接导入 `cores.dart`，使用 `Style` 时导入 `style.dart`，使用 `Event` 时导入 `event.dart`。
-- 继承 `SelectionStyle` 定制选区，在 `Components` 子类中覆写 `selectionStyle`，再通过 `ComponentProvider` 注入。最近的预设整份生效，构建器为 null 时只关闭对应功能。见[选区样式示例](packages/core_widgets/lib/src/cores/selection/README.md#定制文档与编辑器的选区浮层)。
+- 继承 `SelectionStyle` 定制选区，在 `Components` 子类中覆写 `selectionStyle`，在 `main()` 中设置 `Components.instance`。构建器为 null 时只关闭对应功能。见[选区样式示例](packages/core_widgets/lib/src/cores/selection/README.md#定制文档与编辑器的选区浮层)。
 - 内核的 `Components` 默认提供[平台滚动条和刷新器](packages/core_widgets/lib/src/cores/scroll/README.md#平台预设)，无需额外注入。传入 `onRefresh` 即可下拉刷新。单个列表的 `scrollbar`、`refresher` 优先于预设。
 - 性能基准通过 [benchmarks/test/support/core.dart](packages/benchmarks/test/support/core.dart) 使用 [Core 测试探针](packages/core_widgets/test/testing.dart)，不直接导入其他包的 `lib/src`。
 

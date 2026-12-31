@@ -93,7 +93,7 @@ void main() {
     final style = Style(width: 48, height: 48, borderRadius: BorderRadius.circular(24), clipBehavior: .antiAlias);
     for (final action in [
       AndroidIconButton(icon: const SizedBox.square(dimension: 20), style: style, onTap: (_) {}),
-      AndroidButton(style: style, variant: .flat, onTap: (_) {}, child: ''),
+      Button(style: style, variant: .flat, onTap: (_) {}, child: ''),
       AndroidCard(style: style, variant: .flat, onTap: (_) {}, child: const SizedBox.shrink()),
     ]) {
       await tester.pumpWidget(host(action));

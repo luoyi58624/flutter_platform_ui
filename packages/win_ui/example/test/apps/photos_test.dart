@@ -17,7 +17,7 @@ void main() {
   late FileStore fs;
   late AppInstance photos;
   late Entry mountain;
-  Finder action(String label) => find.byWidgetPredicate((w) => w is WinButton && w.child == label);
+  Finder action(String label) => find.byWidgetPredicate((w) => w is Button && w.child == label);
   Future<void> setup(WidgetTester t, {bool narrow = false, bool fromFile = false}) async {
     d = DeskHarness(t, (s, i) => i.app == .explorer ? ExplorerApp.open(s, i) : PhotosApp.open(s, i), dark: narrow);
     await d.mount(size: narrow ? const Size(320, 348) : const Size(1140, 752), scale: narrow ? 2 : 1);

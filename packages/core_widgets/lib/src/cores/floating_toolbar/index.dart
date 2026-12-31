@@ -1,9 +1,11 @@
 import 'dart:math' as math;
 
 import 'package:core_widgets/cores.dart';
+
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/rendering.dart' show RenderFlex;
 
+import '../../base_widgets/app/index.dart' show Components, TokenExt;
 import '../../foundation/viewport_bounds.dart';
 import '../../styles/menu.dart';
 import '../../styles/menu/platform.dart';
@@ -126,7 +128,7 @@ class _FloatingToolbarState extends State<FloatingToolbar> {
           ? Div(
               key: const ValueKey('floating-toolbar-more'),
               style: Style(width: 18, height: 18, iconSize: 18, iconColor: ink, alignment: .center),
-              child: widget.moreIcon ?? ComponentProvider.of(context).icons.more,
+              child: widget.moreIcon ?? Components.instance.icons.more,
             )
           : Row(
               mainAxisSize: .min,

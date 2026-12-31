@@ -32,15 +32,19 @@ void main() {
     testWidgets('滚动条按平台选择尺寸和交互，切换明暗不丢失偏移', (tester) async {
       final scroll = GlobalKey<ScrollState>();
       final list = Scroll(key: scroll, children: const [SizedBox(height: 3000)]);
-      Future<void> mount(Brightness brightness) => tester.pumpWidget(
-        Directionality(
-          textDirection: .ltr,
-          child: ThemeModeProvider(
-            data: ThemeModeData(brightness: brightness),
-            child: ComponentProvider(components: const AndroidComponents(), child: list),
+      Future<void> mount(Brightness brightness) {
+        Components.instance = const AndroidComponents();
+        return tester.pumpWidget(
+          Directionality(
+            textDirection: .ltr,
+            child: ThemeModeProvider(
+              data: ThemeModeData(brightness: brightness),
+              child: App(child: list),
+            ),
           ),
-        ),
-      );
+        );
+      }
+
       await mount(.light);
       final bar = tester.widget<CustomPaint>(bars).foregroundPainter! as ScrollbarPainter;
       expect(bar.thickness, width);
@@ -59,11 +63,11 @@ void main() {
   }
 
   testWidgets('平台策略优先采用本层列表的 scrollBehavior，不影响相邻列表', (tester) async {
+    Components.instance = const AndroidComponents();
     await tester.pumpWidget(
       Directionality(
         textDirection: .ltr,
-        child: ComponentProvider(
-          components: const AndroidComponents(),
+        child: App(
           child: Column(
             children: [
               Expanded(
@@ -86,19 +90,22 @@ void main() {
     final scroll = GlobalKey<ScrollState>();
     var count = 0;
     const row = ValueKey('content');
-    final list = Scroll(
+    Scroll list() => Scroll(
       key: scroll,
       onRefresh: () async {
         count++;
       },
       children: const [SizedBox(key: row, height: 1800)],
     );
-    Future<void> mount(Components components) => tester.pumpWidget(
-      Directionality(
-        textDirection: .ltr,
-        child: ComponentProvider(components: components, child: list),
-      ),
-    );
+    Future<void> mount(Components components) {
+      Components.instance = components;
+      return tester.pumpWidget(
+        Directionality(
+          textDirection: .ltr,
+          child: App(child: list()),
+        ),
+      );
+    }
 
     Future<void> pull({required bool movesContent}) async {
       final gesture = await tester.startGesture(const .new(200, 100));
@@ -135,12 +142,15 @@ void main() {
   }, variant: TargetPlatformVariant.only(.windows));
 
   testWidgets('单个容器可覆盖滚动条；编辑器只在外层安装一次，关闭时双轴均不安装', (tester) async {
-    Future<void> mount(Widget child, {Components components = const AndroidComponents()}) => tester.pumpWidget(
-      WidgetsApp(
-        color: const .new(0xffffffff),
-        builder: (_, _) => ComponentProvider(components: components, child: child),
-      ),
-    );
+    Future<void> mount(Widget child, {Components components = const AndroidComponents()}) {
+      Components.instance = components;
+      return tester.pumpWidget(
+        App(
+          child: WidgetsApp(color: const .new(0xffffffff), builder: (_, _) => child),
+        ),
+      );
+    }
+
     await mount(const Scroll(scrollbar: NoScrollbar(), children: [SizedBox(height: 1000)]));
     expect(bars, findsNothing);
     await mount(

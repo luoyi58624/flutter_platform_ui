@@ -1,9 +1,9 @@
 import 'dart:async';
 
+import 'package:core_widgets/base_widgets.dart' show Button;
 import 'package:core_widgets/cores.dart' show Div, Scroll, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 
-import '../../components/basic/button/index.dart';
 import '../../components/feedback/info_bar/index.dart';
 import '../../components/skin/index.dart';
 import '../dialog/index.dart';
@@ -221,11 +221,10 @@ class _WizardState extends State<_Wizard> {
       spacing: 7,
       runSpacing: 6,
       children: [
-        if (widget.pages.length > 1)
-          WinButton(disabled: _step == 0 || _waiting, onTap: (_) => _back(), child: '上一步(B)'),
-        WinButton(
+        if (widget.pages.length > 1) Button(disabled: _step == 0 || _waiting, onTap: (_) => _back(), child: '上一步(B)'),
+        Button(
           autofocus: true,
-          primary: skin.fluent,
+          type: skin.fluent ? .primary : null,
           disabled: _waiting,
           onTap: (_) => _next(),
           child: _waiting
@@ -234,7 +233,7 @@ class _WizardState extends State<_Wizard> {
               ? '完成(F)'
               : '下一步(N)',
         ),
-        WinButton(
+        Button(
           onTap: (_) {
             if (_current) Navigator.pop(context, false);
           },

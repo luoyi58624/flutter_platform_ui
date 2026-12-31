@@ -9,9 +9,13 @@ import 'package:core_widgets/base_widgets.dart'
         Preview,
         Input,
         InputState,
-        Table;
+        Table,
+        App,
+        Components,
+        TokenExt;
+import 'package:docs/gallery.dart' show ExampleGallery;
 import 'package:core_widgets/cores.dart'
-    show Div, Editable, EditableState, RenderDiv, Scroll, TokenExt;
+    show Div, Editable, EditableState, RenderDiv, Scroll;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/widgets.dart' show PageView;
 import 'package:docs/examples/base_widgets/canvas.dart';
@@ -27,7 +31,7 @@ import 'package:ios_ui/ios_ui.dart'
         CupertinoTextField,
         CupertinoVersion;
 import 'package:android_ui/android_ui.dart'
-    show AndroidButton, AndroidButtonGroup, AndroidCheckbox;
+    show Button, AndroidButtonGroup, AndroidCheckbox;
 import 'package:win_ui/win_ui.dart' show WinToggleButton;
 
 void main() {
@@ -36,14 +40,17 @@ void main() {
 
   Future<void> show(WidgetTester tester, String id) async {
     final entry = exampleIndex.singleWhere((e) => e.id == id);
+    Components.instance = ExampleGallery.componentsFor(id);
     await tester.pumpWidget(
-      Directionality(
-        textDirection: .ltr,
-        child: Center(
-          child: SizedBox(
-            width: 232,
-            height: entry.preview.size!.height - 48,
-            child: KeyedSubtree(key: ValueKey(id), child: entry.build()),
+      App(
+        child: Directionality(
+          textDirection: .ltr,
+          child: Center(
+            child: SizedBox(
+              width: 232,
+              height: entry.preview.size!.height - 48,
+              child: KeyedSubtree(key: ValueKey(id), child: entry.build()),
+            ),
           ),
         ),
       ),
@@ -138,7 +145,7 @@ void main() {
     expect(label('River walk'), findsNothing);
     await tester.tap(
       find.byWidgetPredicate(
-        (w) => w is Button && w.semanticLabel == 'Clear search',
+        (w) => w is Div && w.semantics?.properties.label == 'Clear search',
       ),
     );
     await tester.pumpAndSettle();
@@ -238,10 +245,10 @@ void main() {
     final navigator = tester.state(find.byType(Navigator));
     final reset = label('Reset');
     expect(label('iOS 18'), findsOneWidget);
-    expect(tester.widget<Button>(reset).disabled, isTrue);
+    expect(tester.widget<Div>(reset).disabled, isTrue);
     await tap(tester, 'Add item');
     await tap(tester, 'Add item');
-    expect(tester.widget<Button>(reset).disabled, isFalse);
+    expect(tester.widget<Div>(reset).disabled, isFalse);
 
     for (final version in const <CupertinoVersion>[.ios26, .ios18]) {
       await tap(tester, 'Switch');
@@ -253,16 +260,22 @@ void main() {
 
     await tap(tester, 'Reset');
     expect(label('Items: 0'), findsOneWidget);
-    expect(tester.widget<Button>(reset).disabled, isTrue);
+    expect(tester.widget<Div>(reset).disabled, isTrue);
   });
 
   testWidgets(
     'Share a button token and remove it without changing the accent',
     (tester) async {
       await show(tester, 'm2Theme');
-      final basic = label('Button');
-      final brand = find.byType(AndroidButton);
-      final flat = find.descendant(of: brand, matching: find.byType(Button));
+      final buttons = find.byWidgetPredicate(
+        (w) => w is Div && w.semantics?.properties.button == true,
+      );
+      final basic = find.descendant(
+        of: find.byType(Button).first,
+        matching: buttons,
+      );
+      final brand = find.byType(Button).last;
+      final flat = find.descendant(of: brand, matching: buttons);
       Color? background(Finder button) => tester
           .renderObject<RenderDiv>(button)
           .committedResolvedStyle
@@ -286,7 +299,7 @@ void main() {
       expect(background(basic), const Color(0xffeeeeee));
       expect(background(flat), const Color(0xffeeeeee));
       expect(Div.of(tester.element(brand)).primary, accent);
-      await tap(tester, 'AndroidButton');
+      await tap(tester, 'Flat');
       expect(tester.getSize(basic).height, 52);
       expect(tester.getSize(brand).height, 52);
       expect(tester.getSize(group).height, 52);
@@ -422,7 +435,7 @@ void main() {
       await show(tester, 'editFind');
       final editor = tester.state<EditableState>(find.byType(Editable));
       final original = editor.text;
-      expect(tester.widget<Button>(label('Replace')).disabled, isTrue);
+      expect(tester.widget<Div>(label('Replace')).disabled, isTrue);
       await tap(tester, 'Next');
       expect(editor.selection.start, 0);
       expect(editor.selection.textInside(editor.text), 'TODO');
@@ -436,7 +449,7 @@ void main() {
       await tap(tester, 'Next');
       await tap(tester, 'Replace');
       expect(label('0 left'), findsOneWidget);
-      expect(tester.widget<Button>(label('Next')).disabled, isTrue);
+      expect(tester.widget<Div>(label('Next')).disabled, isTrue);
       await tap(tester, 'Undo');
       expect(editor.text, original.replaceFirst('TODO', 'DONE'));
     },
@@ -484,7 +497,12 @@ void main() {
     await show(tester, 'baseTableNotes');
     final table = tester.widget<Table>(find.byType(Table)).controller;
     final firstArrow = find
-        .descendant(of: find.byType(Table), matching: find.byType(Button))
+        .descendant(
+          of: find.byType(Table),
+          matching: find.byWidgetPredicate(
+            (w) => w is Div && w.semantics?.properties.expanded != null,
+          ),
+        )
         .first;
     await tap(tester, 'ID');
     await tester.tap(firstArrow);
@@ -523,7 +541,7 @@ void main() {
       expect(tag.selected, isTrue);
 
       await show(tester, 'baseTags');
-      await tester.tap(find.byType(Button).first);
+      await tester.tap(find.byKey(const ValueKey(#tagClose)).first);
       await tester.pumpAndSettle();
       final all = tester.renderObject<RenderDiv>(find.byType(Checkbox));
       expect(all.semantics!.properties.mixed, isTrue);
@@ -693,35 +711,35 @@ void main() {
     expect(label('9 / After dark'), findsOneWidget);
   });
 
-  testWidgets('Ripple preview separates the hit area from the painted face', (
+  testWidgets('Ripple preview follows the visible button bounds', (
     tester,
   ) async {
     await show(tester, 'm2Ripple');
     final waves = find.byWidgetPredicate(
       (w) => w is Div && w.style?.animation?.isNotEmpty == true,
     );
-    final edges = label('Tap here');
-    expect(edges, findsNWidgets(4));
-    for (var i = 0; i < 4; i++) {
-      final press = await tester.startGesture(tester.getCenter(edges.at(i)));
+    for (final (label, height) in [('Normal', 36.0), ('Tall', 72.0)]) {
+      final target = find.byWidgetPredicate(
+        (w) => w is Button && w.child == label,
+      );
+      expect(tester.getSize(target).height, height);
+      final bounds = tester.getRect(target);
+      final press = await tester.startGesture(
+        bounds.bottomCenter - const Offset(0, 2),
+      );
       await tester.pump();
-      expect(waves, i < 2 ? findsNothing : findsWidgets);
+      expect(waves, findsWidgets);
       await press.up();
       await tester.pumpAndSettle();
     }
-    expect(label('Taps: 0'), findsOneWidget);
-    expect(label('Taps: 2'), findsOneWidget);
-    await tap(tester, 'Normal');
-    await tap(tester, 'Extended');
-    expect(label('Taps: 1'), findsOneWidget);
-    expect(label('Taps: 3'), findsOneWidget);
+    expect(label('Taps: 1'), findsNWidgets(2));
   });
 
   testWidgets('Leaving a pending save does not update an unmounted preview', (
     tester,
   ) async {
     await show(tester, 'm2Save');
-    await tester.tap(find.byType(AndroidButton).first);
+    await tester.tap(find.byType(Button).first);
     await tester.pump();
     await show(tester, 'baseButton');
     await tester.pump(const .new(seconds: 1));
@@ -732,12 +750,9 @@ void main() {
 
   testWidgets('Brand examples update their own state', (tester) async {
     await show(tester, 'm2Save');
-    await tester.tap(find.byType(AndroidButton).first);
+    await tester.tap(find.byType(Button).first);
     await tester.pump();
-    expect(
-      tester.widget<AndroidButton>(find.byType(AndroidButton).first).loading,
-      isTrue,
-    );
+    expect(tester.widget<Button>(find.byType(Button).first).loading, isTrue);
     await tester.pump(const .new(seconds: 1));
     await tester.pumpAndSettle();
     expect(label('Version 1'), findsWidgets);

@@ -74,7 +74,7 @@ class Overview extends StatelessWidget {
     return Column(
       crossAxisAlignment: .stretch,
       children: [
-        _HeroPanel(dark: vars.isDark, m3: (ComponentProvider.of(context) as AndroidComponents).version == .m3),
+        _HeroPanel(dark: vars.isDark, m3: (Components.instance as AndroidComponents).version == .m3),
         const SizedBox(height: 26),
         Row(
           children: [
@@ -108,7 +108,7 @@ class Overview extends StatelessWidget {
           },
         ),
         const SizedBox(height: 24),
-        AndroidButton(
+        Button(
           type: .primary,
           variant: .text,
           style: Style(color: accent),

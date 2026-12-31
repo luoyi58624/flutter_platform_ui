@@ -37,6 +37,7 @@ class _Calendar extends Calendar {
         ? '${cursor.year}-${cursor.month.toString().padLeft(2, '0')}'
         : labels!.formatMonthYear(cursor);
     final secondary = ink.withValues(alpha: .65);
+    final toggleEvent = Button.wrapEvent(onTap: (_) => toggleYears());
     final toolbar = SizedBox(
       height: 56,
       child: Padding(
@@ -44,8 +45,11 @@ class _Calendar extends Calendar {
         child: Row(
           children: [
             Expanded(
-              child: Button(
+              child: Div(
+                event: toggleEvent,
+                semantics: Button.wrapSemantics(onTap: toggleEvent?.onTap),
                 style: .new(
+                  widthFactor: 1,
                   height: 48,
                   alignment: .centerStart,
                   padding: const .symmetric(horizontal: 16),
@@ -53,7 +57,6 @@ class _Calendar extends Calendar {
                   borderRadius: .circular(4),
                   onFocusVisible: .new(bgColor: ink.withValues(alpha: .10)),
                 ),
-                onTap: (_) => toggleYears(),
                 child: Row(
                   mainAxisSize: .min,
                   children: [

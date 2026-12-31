@@ -210,7 +210,7 @@ void main() {
     await d.click(d.key('mark-read'));
     w.setBounds(const .fromLTWH(50, 20, 390, 446));
     await d.settle();
-    expect(t.widget<WinButton>(d.key('mark-read')).disabled, isTrue);
+    expect(t.widget<Button>(d.key('mark-read')).disabled, isTrue);
     final pane = t.state<WinNavigationViewState<int>>(find.byType(WinNavigationView<int>));
     expect(pane.isPaneOpen, isFalse);
     await d.click(d.button('打开导航'));
@@ -229,9 +229,9 @@ void main() {
     expect(DeskLabels.text('准备附件'), findsOne);
     await d.click(d.key('flyout-tip'));
     await d.save('sample-tip');
-    await d.click(find.byWidgetPredicate((w) => w is WinButton && w.child == '标记完成'));
+    await d.click(find.byWidgetPredicate((w) => w is Button && w.child == '标记完成'));
     await d.click(d.key('flyout-tip'));
-    expect(find.byWidgetPredicate((w) => w is WinButton && w.child == '恢复提醒'), findsOne);
+    expect(find.byWidgetPredicate((w) => w is Button && w.child == '恢复提醒'), findsOne);
     await d.press(.escape);
   });
 
@@ -485,7 +485,7 @@ void main() {
     await d.click(d.key('folder-lock'));
     await d.click(item('图片'));
     expect(DeskLabels.text('图片   ·   第 4 项，共 11 项'), findsOne);
-    expect(t.widget<WinButton>(d.key('folder-down')).disabled, isTrue);
+    expect(t.widget<Button>(d.key('folder-down')).disabled, isTrue);
     expect(t.widget<WinDragListBox<String>>(box).onReorder, isNull);
   });
 
@@ -516,7 +516,7 @@ void main() {
     await d.press(.keyC, alt: true);
     await d.type('2');
     await d.press(.keyO, alt: true);
-    await d.click(find.byWidgetPredicate((w) => w is WinButton && w.child == '确定'));
+    await d.click(find.byWidgetPredicate((w) => w is Button && w.child == '确定'));
     expect(DeskLabels.text('3, 4, 5, 3, 4, 5'), findsOne);
     await d.click(d.key('print-open'));
     await d.press(.escape);
@@ -583,8 +583,8 @@ void main() {
     await d.settle();
     final left = d.key('aero-mute');
     final right = d.key('ten-mute');
-    expect((ComponentProvider.of(t.element(left)) as WinComponents).win7, isTrue);
-    expect((ComponentProvider.of(t.element(right)) as WinComponents).win7, isFalse);
+    expect(Div.of(t.element(left)).getVar<bool>(#win7), isTrue);
+    expect(Div.of(t.element(right)).getVar<bool>(#win7), isFalse);
     await d.click(left);
     expect(t.widget<WinCheckbox>(right).value, isTrue);
     expect(t.widget<WinSlider>(d.key('ten-volume')).onChanged, isNull);

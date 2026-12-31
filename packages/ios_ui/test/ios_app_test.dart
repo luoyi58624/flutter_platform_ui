@@ -1,4 +1,5 @@
-import 'package:core_widgets/cores.dart' show Div, TokenExt;
+import 'package:core_widgets/base_widgets.dart' show TokenExt;
+import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ios_ui/ios_ui.dart';
@@ -9,10 +10,10 @@ void main() {
   testWidgets('声明式应用入口把路由放在预设里面', (tester) async {
     final delegate = _Delegate();
     addTearDown(delegate.dispose);
+    Components.instance = const CupertinoComponents(version: .ios26);
     await tester.pumpWidget(
-      CupertinoApp.router(
-        routerConfig: .new(routerDelegate: delegate),
-        version: .ios26,
+      App(
+        child: CupertinoApp.router(routerConfig: .new(routerDelegate: delegate)),
       ),
     );
     await tester.pumpAndSettle();
@@ -29,13 +30,18 @@ void main() {
 
   testWidgets('版本与颜色切换时保留导航栈，预设进入命名路由和 Sheet', (tester) async {
     final nav = GlobalKey<NavigatorState>();
-    Widget app(CupertinoVersion version, Brightness brightness) => CupertinoApp(
-      navigatorKey: nav,
-      version: version,
-      theme: .new(brightness: brightness, primaryColor: const .new(0xffe45e17)),
-      routes: {'/details': (_) => second},
-      home: first,
-    );
+    Widget app(CupertinoVersion version, Brightness brightness) {
+      Components.instance = CupertinoComponents(version: version);
+      return App(
+        child: CupertinoApp(
+          navigatorKey: nav,
+          theme: .new(brightness: brightness, primaryColor: const .new(0xffe45e17)),
+          routes: {'/details': (_) => second},
+          home: first,
+        ),
+      );
+    }
+
     await tester.pumpWidget(app(.ios18, .light));
     final current = nav.currentState!;
     current.pushNamed<void>('/details');
@@ -69,11 +75,14 @@ void main() {
   for (final direction in TextDirection.values) {
     testWidgets('$direction 侧滑只从起始边缘触发，取消复位，完成后返回上一页', (tester) async {
       final nav = GlobalKey<NavigatorState>();
+      Components.instance = const CupertinoComponents(version: .ios18);
       await tester.pumpWidget(
-        CupertinoApp(
-          home: first,
-          navigatorKey: nav,
-          builder: (context, child) => Directionality(textDirection: direction, child: child!),
+        App(
+          child: CupertinoApp(
+            home: first,
+            navigatorKey: nav,
+            builder: (context, child) => Directionality(textDirection: direction, child: child!),
+          ),
         ),
       );
       final state = nav.currentState!;
@@ -106,7 +115,8 @@ void main() {
   }
 
   testWidgets('返回拦截与全屏表单禁用侧滑，后者由下而上且显示关闭图标', (tester) async {
-    await tester.pumpWidget(const CupertinoApp(home: first));
+    Components.instance = const CupertinoComponents(version: .ios18);
+    await tester.pumpWidget(App(child: const CupertinoApp(home: first)));
     final nav = Navigator.of(tester.element(home));
     for (final dialog in [true, false]) {
       nav.push(
@@ -133,17 +143,23 @@ void main() {
   });
 
   testWidgets('声明式页面替换同键正文，不丢失路由', (tester) async {
-    Widget app(String label) => CupertinoApp(
-      home: Navigator(
-        pages: [
-          CupertinoPage<void>(
-            key: const ValueKey('ticket'),
-            child: Div(key: ValueKey(label), child: label),
+    Widget app(String label) {
+      Components.instance = const CupertinoComponents(version: .ios18);
+      return App(
+        child: CupertinoApp(
+          home: Navigator(
+            pages: [
+              CupertinoPage<void>(
+                key: const ValueKey('ticket'),
+                child: Div(key: ValueKey(label), child: label),
+              ),
+            ],
+            onDidRemovePage: (_) {},
           ),
-        ],
-        onDidRemovePage: (_) {},
-      ),
-    );
+        ),
+      );
+    }
+
     await tester.pumpWidget(app('A'));
     final route = ModalRoute.of(tester.element(find.byKey(const ValueKey('A'))));
     await tester.pumpWidget(app('B'));

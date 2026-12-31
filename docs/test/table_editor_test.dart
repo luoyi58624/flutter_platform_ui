@@ -4,6 +4,8 @@ import 'package:core_widgets/base_widgets.dart'
     show Button, Table, TableController;
 import 'package:core_widgets/cores.dart' show Div, Editable, EditableState;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/base_widgets.dart' show App, Components;
+import 'package:docs/gallery.dart' show ExampleGallery;
 import 'package:docs/preview.g.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_ui/win_ui.dart' show WinRichEditBox, WinRichEditBoxState;
@@ -19,14 +21,17 @@ void main() {
     double width = 232,
   }) async {
     final entry = exampleIndex.singleWhere((e) => e.id == id);
+    Components.instance = ExampleGallery.componentsFor(id);
     await tester.pumpWidget(
-      Directionality(
-        textDirection: .ltr,
-        child: Center(
-          child: SizedBox(
-            width: width,
-            height: entry.preview.size!.height - 48,
-            child: KeyedSubtree(key: ValueKey(id), child: entry.build()),
+      App(
+        child: Directionality(
+          textDirection: .ltr,
+          child: Center(
+            child: SizedBox(
+              width: width,
+              height: entry.preview.size!.height - 48,
+              child: KeyedSubtree(key: ValueKey(id), child: entry.build()),
+            ),
           ),
         ),
       ),

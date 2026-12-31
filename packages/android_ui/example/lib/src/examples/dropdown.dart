@@ -105,7 +105,7 @@ class _DropdownExampleState extends State<DropdownExample> {
                   ),
               ],
             ),
-            child: AndroidButton(
+            child: Button(
               type: .primary,
               child: Row(
                 mainAxisSize: .min,

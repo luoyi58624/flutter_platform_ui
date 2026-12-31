@@ -20,7 +20,7 @@ void main() {
     await d.press(LogicalKeyboardKey.escape);
     expect(d.session.launches[DeskApp.explorer], 2);
     await d.click(clear);
-    await d.click(find.byWidgetPredicate((w) => w is WinButton && w.child == '删除'));
+    await d.click(find.byWidgetPredicate((w) => w is Button && w.child == '删除'));
     expect(d.session.launches, isEmpty);
     expect(d.session.running(.explorer), hasLength(2));
     await d.click(d.row(DeskApp.edge), twice: true);
@@ -30,25 +30,25 @@ void main() {
   testWidgets('启动项和会话共享状态、发布者开关及各页的选择单独保留', (t) async {
     final d = TaskFixture(t);
     await d.setup(page: .startup);
-    expect(t.widget<WinButton>(d.primary).disabled, isTrue);
+    expect(t.widget<Button>(d.primary).disabled, isTrue);
     await d.click(d.row(DeskApp.calendar));
     await d.click(d.primary);
     expect(d.session.prefs.startup, contains(DeskApp.calendar));
-    expect(t.widget<WinButton>(d.primary).child, '禁用(D)');
+    expect(t.widget<Button>(d.primary).child, '禁用(D)');
     await d.save('tasks-startup');
     d.menu('查看(V)').children.singleWhere((item) => item.title == '显示发布者').onPressed!();
     await d.settle();
     expect(d.key('task-field-publisher'), findsNothing);
     await d.tab(.users);
     await d.click(d.row('current'));
-    expect(t.widget<WinButton>(d.primary).child, '锁定(L)');
+    expect(t.widget<Button>(d.primary).child, '锁定(L)');
     await d.tab(.startup);
     expect(d.controller.currentRowKey, DeskApp.calendar);
     await d.click(d.row(DeskApp.calendar), twice: true);
     expect(d.session.prefs.startup, isEmpty);
     d.session.prefs.update((p) => p.startup.add(.calendar));
     await d.settle();
-    expect(t.widget<WinButton>(d.primary).child, '禁用(D)');
+    expect(t.widget<Button>(d.primary).child, '禁用(D)');
   });
 
   testWidgets('用户明细只列本地用户，方向键折叠回父项，子进程可结束', (t) async {
@@ -79,12 +79,12 @@ void main() {
     const service = TaskService.audio;
     final old = d.model.pidFor(service);
     await d.click(d.row(service));
-    expect(t.widget<WinButton>(d.primary).child, '停止(T)');
+    expect(t.widget<Button>(d.primary).child, '停止(T)');
     await d.save('tasks-services');
     await d.click(d.primary);
     expect(d.model.pidFor(service), isNull);
     expect(d.model.processes.any((p) => p.pid == old), isFalse);
-    expect(t.widget<WinButton>(d.primary).child, '开始(S)');
+    expect(t.widget<Button>(d.primary).child, '开始(S)');
     await d.click(d.primary);
     final next = d.model.pidFor(service);
     expect(next, isNotNull);
@@ -99,7 +99,7 @@ void main() {
     await d.command(restart, '转到服务(S)');
     expect(d.controller.currentRowKey, service);
     await d.click(d.row(TaskService.network));
-    expect(t.widget<WinButton>(d.primary).disabled, isTrue);
+    expect(t.widget<Button>(d.primary).disabled, isTrue);
     await d.click(d.row(TaskService.network), right: true);
     expect(d.commands.singleWhere((item) => item.title == '停止(T)').disabled, isTrue);
     await d.press(LogicalKeyboardKey.escape);

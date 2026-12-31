@@ -14,7 +14,8 @@ extension on CupertinoDialogAction {
   /// 默认及破坏性操作采用着色玻璃，普通操作保持中性。
   Widget _glassButton(Color danger, bool enabled, void Function(TapEventDetails) press) =>
       isDefaultAction || isDestructiveAction
-      ? CupertinoButton.filled(
+      ? Button(
+          variant: .flat,
           disabled: !enabled,
           autofocus: autofocus,
           semanticLabel: semanticLabel,
@@ -22,7 +23,7 @@ extension on CupertinoDialogAction {
           onTap: press,
           child: child,
         )
-      : CupertinoButton(
+      : Button(
           disabled: !enabled,
           autofocus: autofocus,
           semanticLabel: semanticLabel,

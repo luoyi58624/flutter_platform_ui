@@ -7,9 +7,12 @@ import 'package:ios_ui/ios_ui.dart';
 /// Swipe a message, slide across the actions and expand a folder.
 @Preview(name: 'Inbox actions', group: 'iOS', size: .new(402, 530))
 Widget iosSwipeActions() =>
-    const CupertinoApp(version: .ios26, initialRoute: '/', home: _Inbox());
+    const CupertinoApp(initialRoute: '/', home: _Inbox());
 
-void main() => runApp(iosSwipeActions());
+void main() {
+  Components.instance = const CupertinoComponents(version: .ios26);
+  runApp(App(child: iosSwipeActions()));
+}
 
 class _Inbox extends HookWidget {
   const _Inbox();
@@ -122,7 +125,7 @@ class _Inbox extends HookWidget {
                 additionalInfo: '${archive.value.length}',
                 trailing: archive.value.isEmpty
                     ? null
-                    : CupertinoButton(
+                    : Button(
                         onTap: (_) => archive.value = archive.value.sublist(
                           0,
                           archive.value.length - 1,

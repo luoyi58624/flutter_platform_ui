@@ -190,11 +190,19 @@ class _WinInputState extends InputState {
     final appearance = (skin, color, width, tapRegionGroup);
     if (_clearAppearance == appearance) return _clearAction!;
     _clearAppearance = appearance;
+    final activation = Button.wrapEvent(
+      onTap: (e) {
+        e.stopPropagation();
+        clear();
+        requestEditorFocus();
+      },
+    );
     return _clearAction = TapRegion(
       groupId: tapRegionGroup,
       child: StopPropagation(
-        child: Button(
-          semanticLabel: '清除',
+        child: Div(
+          event: activation,
+          semantics: Button.wrapSemantics(label: '清除', onTap: activation?.onTap),
           style: .new(
             width: width,
             height: 22,
@@ -205,11 +213,6 @@ class _WinInputState extends InputState {
             onTap: .new(bgColor: skin.accent.withValues(alpha: .25)),
             onFocusVisible: skin.focus,
           ),
-          onTap: (e) {
-            e.stopPropagation();
-            clear();
-            requestEditorFocus();
-          },
           child: WinIcon(.close, size: 13, color: color),
         ),
       ),

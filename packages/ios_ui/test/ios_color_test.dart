@@ -5,12 +5,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ios_ui/ios_ui.dart';
 
 void main() {
-  Widget host(Widget child, {CupertinoVersion version = .ios26}) => CupertinoApp(
-    version: version,
-    home: CupertinoPageScaffold(
-      child: Center(child: SizedBox(width: 320, child: child)),
-    ),
-  );
+  Widget host(Widget child, {CupertinoVersion version = .ios26}) {
+    Components.instance = CupertinoComponents(version: version);
+    return App(
+      child: CupertinoApp(
+        home: CupertinoPageScaffold(
+          child: Center(child: SizedBox(width: 320, child: child)),
+        ),
+      ),
+    );
+  }
+
   Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
   Finder plane(String title) => find.byWidgetPredicate(
     (w) => w is Div && w.semantics?.properties.label == title && w.semantics?.properties.slider == true,

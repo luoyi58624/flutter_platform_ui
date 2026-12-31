@@ -1,4 +1,4 @@
-import 'package:core_widgets/base_widgets.dart' show ContextMenu;
+import 'package:core_widgets/base_widgets.dart' show Components, ContextMenu;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/extensions.dart';
 import 'package:core_widgets/flutter_widgets.dart';
@@ -123,7 +123,7 @@ class ContextMenuPage extends StatelessWidget {
           ],
           style: PlatformMenuStyle.resolve(desktop ? const .new(style: .new(width: 248)) : null),
           itemStyleBuilder: PlatformMenuStyle.itemStyle,
-          backIcon: ComponentProvider.of(context).icons.back,
+          backIcon: Components.instance.icons.back,
           viewportPadding: const EdgeInsets.all(12),
           child: child!,
         ),

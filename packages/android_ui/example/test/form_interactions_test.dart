@@ -8,21 +8,24 @@ import 'package:android_ui/android_ui.dart';
 
 void main() {
   // 保留同一个 State，在已输入、报错和提交之后重新分配宽度。
-  Widget page(Widget child, {double width = 300}) => WidgetsApp(
-    color: const Color(0xffffffff),
-    pageRouteBuilder: <T>(settings, builder) =>
-        PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-    builder: (_, navigator) => Directionality(
-      textDirection: .rtl,
-      child: ComponentProvider(components: const AndroidComponents(), child: navigator!),
-    ),
-    home: Center(
-      child: SizedBox(
-        width: width,
-        child: Scroll(children: [child]),
+  Widget page(Widget child, {double width = 300}) {
+    Components.instance = const AndroidComponents();
+    return App(
+      child: WidgetsApp(
+        color: const Color(0xffffffff),
+        pageRouteBuilder: <T>(settings, builder) =>
+            PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
+        builder: (_, navigator) => Directionality(textDirection: .rtl, child: navigator!),
+        home: Center(
+          child: SizedBox(
+            width: width,
+            child: Scroll(children: [child]),
+          ),
+        ),
       ),
-    ),
-  );
+    );
+  }
+
   Finder label(String label) => find.byWidgetPredicate((w) => w is Div && w.child == label);
   Future<void> press(WidgetTester tester, Finder f) async {
     await Scroll.reveal(tester.element(f));

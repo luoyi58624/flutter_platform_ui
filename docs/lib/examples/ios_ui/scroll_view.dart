@@ -8,11 +8,13 @@ import 'package:ios_ui/ios_ui.dart';
 @Preview(name: 'Large titles and refresh', group: 'iOS', size: .new(396, 514))
 Widget iosScrollView() => const CupertinoApp(
   initialRoute: '/',
-  version: .ios26,
   home: CupertinoPageScaffold(child: _Inbox()),
 );
 
-void main() => runApp(iosScrollView());
+void main() {
+  Components.instance = const CupertinoComponents(version: .ios26);
+  runApp(App(child: iosScrollView()));
+}
 
 class _Inbox extends HookWidget {
   const _Inbox();
@@ -21,7 +23,7 @@ class _Inbox extends HookWidget {
   Widget build(BuildContext context) {
     final layout = useState<int?>(0);
     final count = useState(0);
-    final add = CupertinoButton(
+    final add = Button(
       semanticLabel: 'New ticket',
       style: const .new(width: 44, height: 44, padding: .zero, iconSize: 22),
       onTap: (_) => count.value++,

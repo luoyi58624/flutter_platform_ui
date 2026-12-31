@@ -1,3 +1,4 @@
+import 'package:core_widgets/cores.dart' show StyleContext;
 import 'package:core_widgets/flutter_widgets.dart';
 
 import '../../app/index.dart' show CupertinoComponents, CupertinoVersion;
@@ -28,8 +29,11 @@ final class ControlSkin {
     required this.selectionRadius,
   });
 
-  /// 订阅最近一层预设。切换外观时复用控件的 State、焦点和滚动位置。
-  static ControlSkin of(BuildContext context) => forVersion(CupertinoComponents.of(context).version);
+  /// 读取应用选定的设计版本。对比度、亮度等继续随组件树更新。
+  static ControlSkin of(BuildContext context) {
+    final preset = CupertinoComponents.of(context);
+    return forVersion(StyleContext(context).getVar<CupertinoVersion>(CupertinoVersion) ?? preset.version);
+  }
 
   /// 不依赖组件树的版本选择，供可选的着色器预加载等场景使用。
   static ControlSkin forVersion(CupertinoVersion version) => switch (version) {

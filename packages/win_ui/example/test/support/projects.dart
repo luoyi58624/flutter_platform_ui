@@ -18,12 +18,9 @@ class _ProjectExampleState extends State<ProjectExample> {
         PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
     builder: (context, child) => ThemeModeProvider(
       data: ThemeModeData(brightness: dark ? .dark : .light),
-      child: ComponentProvider(
-        components: WinComponents(win7: aero),
-        child: Div(
-          style: .new(fontSize: 13, color: .new(dark ? 0xffeeeeee : 0xff151515)),
-          child: child!,
-        ),
+      child: Div(
+        style: WinComponents(win7: aero).style.merge(.new(fontSize: 13, color: .new(dark ? 0xffeeeeee : 0xff151515))),
+        child: child!,
       ),
     ),
     home: ProjectFiles(

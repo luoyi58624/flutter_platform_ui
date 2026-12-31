@@ -2,7 +2,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
-import 'package:android_ui/android_ui.dart' show ComponentVariant, Div, AndroidButton;
+import 'package:android_ui/android_ui.dart' show ComponentVariant, Div, Button;
 
 import 'support/gallery_find.dart';
 import 'support/evidence.dart';
@@ -20,7 +20,7 @@ void main() {
     await tester.tap(primary);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    expect(tester.widget<AndroidButton>(primary).loading, isTrue);
+    expect(tester.widget<Button>(primary).loading, isTrue);
     expect(tester.getSize(primary), initial);
     await Evidence.save(tester, key, 'm2-button-wait');
     await tester.tap(primary);
@@ -37,9 +37,9 @@ void main() {
     expect(GalleryFind.text('已报名 · 余 3 席'), findsOneWidget);
     await tester.tap(find.byKey(const Key('text-option')));
     await tester.pumpAndSettle();
-    final colors = tester.widgetList<AndroidButton>(find.byType(AndroidButton)).where((v) => v.child == '错误');
+    final colors = tester.widgetList<Button>(find.byType(Button)).where((v) => v.child == '错误');
     expect(colors.single.variant, ComponentVariant.text);
-    expect(tester.widget<AndroidButton>(primary).variant, ComponentVariant.outline);
+    expect(tester.widget<Button>(primary).variant, ComponentVariant.outline);
     await tester.tap(primary);
     await tester.pumpAndSettle();
     expect(GalleryFind.text('可报名 · 余 4 席'), findsOneWidget);

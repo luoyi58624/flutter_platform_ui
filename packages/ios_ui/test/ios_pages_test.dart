@@ -5,16 +5,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ios_ui/ios_ui.dart';
 
 void main() {
-  Widget host(Widget child, {bool rtl = false, bool reduce = false, CupertinoVersion version = .ios26}) => MediaQuery(
-    data: .new(disableAnimations: reduce),
-    child: Directionality(
-      textDirection: rtl ? .rtl : .ltr,
-      child: ComponentProvider(
-        components: CupertinoComponents(version: version),
-        child: Center(child: SizedBox(width: 300, height: 240, child: child)),
+  Widget host(Widget child, {bool rtl = false, bool reduce = false, CupertinoVersion version = .ios26}) {
+    Components.instance = CupertinoComponents(version: version);
+    return MediaQuery(
+      data: .new(disableAnimations: reduce),
+      child: Directionality(
+        textDirection: rtl ? .rtl : .ltr,
+        child: App(
+          child: Center(child: SizedBox(width: 300, height: 240, child: child)),
+        ),
       ),
-    ),
-  );
+    );
+  }
+
   final strip = find.byType(TouchActionScope);
   final lens = find.byWidgetPredicate((w) => w is Div && w.style?.gradient != null && w.style?.backdropFilter != null);
   final control = find.byType(CupertinoPageControl);

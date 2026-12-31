@@ -5,6 +5,7 @@ import 'package:core_widgets/style.dart';
 import 'package:core_widgets/widgets.dart';
 import 'package:flutter/semantics.dart' show SemanticsProperties;
 
+import '../../app/index.dart' show Components, Tokens;
 import '../../foundation/toggle/toggle.dart';
 
 part 'style.dart';
@@ -120,8 +121,8 @@ class _CheckboxState extends ToggleState<Checkbox> {
               style: checked == false ? _unchecked : _checked,
               child: switch (checked) {
                 false => null,
-                true => PlatformIcons.current.check,
-                null => PlatformIcons.current.remove,
+                true => Components.instance.icons.check,
+                null => Components.instance.icons.remove,
               },
             ),
     );

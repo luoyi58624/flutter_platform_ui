@@ -69,7 +69,7 @@ class _FileSample extends State<FileSample> {
     children: [
       DemoCommands([
         for (final item in WinFileDialogMode.values)
-          WinButton(key: ValueKey('file-${item.name}-demo'), onTap: (_) => _choose(item), child: '${item.title}…'),
+          Button(key: ValueKey('file-${item.name}-demo'), onTap: (_) => _choose(item), child: '${item.title}…'),
       ]),
       DemoGroup('当前文档', [
         WinPropertyRow('起始目录', _start.path, labelWidth: 76, leading: const WinStockIcon(.folder)),

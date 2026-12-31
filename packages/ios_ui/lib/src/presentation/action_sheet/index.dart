@@ -1,4 +1,4 @@
-import 'package:core_widgets/base_widgets.dart' show Button, Dialog;
+import 'package:core_widgets/base_widgets.dart' show Button, Dialog, TokenExt;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
@@ -167,6 +167,9 @@ class _SheetState<T extends Object> extends State<CupertinoActionSheet<T>> {
       ),
     );
     final option = Style(
+      width: '100%',
+      heightFactor: 1,
+      alignment: .center,
       minHeight: 54,
       padding: const .symmetric(horizontal: 14, vertical: 12),
       color: appearance.accentActions ? accent : ink,
@@ -178,6 +181,24 @@ class _SheetState<T extends Object> extends State<CupertinoActionSheet<T>> {
       onDisabled: const .new(opacity: .38, cursor: SystemMouseCursors.basic),
       onFocusVisible: .new(outline: .new(outlineColor: accent, outlineWidth: 2, outlineOffset: -2)),
     );
+    Widget optionButton(CupertinoActionSheetAction<T> action) {
+      final activation = Button.wrapEvent(onTap: (_) => widget.onSelected(action.value));
+      return Div(
+        disabled: action.disabled,
+        event: activation,
+        semantics: Button.wrapSemantics(
+          disabled: action.disabled,
+          label: action.semanticLabel,
+          onTap: activation?.onTap,
+        ),
+        style: option.copyWith(
+          color: action.isDestructiveAction ? danger : option.color,
+          fontWeight: action.isDefaultAction ? FontWeight.w600 : FontWeight.w400,
+        ),
+        child: action.child,
+      );
+    }
+
     final content = Div(
       style: group,
       child: Scroll(
@@ -212,33 +233,21 @@ class _SheetState<T extends Object> extends State<CupertinoActionSheet<T>> {
           ],
           for (final (index, action) in actions.indexed) ...[
             if (index != 0) separator,
-            TouchAction(
-              enabled: !action.disabled,
-              child: Button(
-                block: true,
-                disabled: action.disabled,
-                semanticLabel: action.semanticLabel,
-                style: option.copyWith(
-                  color: action.isDestructiveAction ? danger : option.color,
-                  fontWeight: action.isDefaultAction ? FontWeight.w600 : FontWeight.w400,
-                ),
-                onTap: (_) => widget.onSelected(action.value),
-                child: action.child,
-              ),
-            ),
+            TouchAction(enabled: !action.disabled, child: optionButton(action)),
           ],
         ],
       ),
     );
     final onCancel = widget.onCancel;
     if (onCancel == null) return TouchActionScope(scrollKey: _scroll, child: content);
+    final cancelEvent = Button.wrapEvent(onTap: (_) => onCancel());
     final cancel = Div(
       style: group,
       child: TouchAction(
-        child: Button(
-          block: true,
+        child: Div(
+          event: cancelEvent,
+          semantics: Button.wrapSemantics(onTap: cancelEvent?.onTap),
           style: option.copyWith(fontWeight: FontWeight.w600),
-          onTap: (_) => onCancel(),
           child: widget.cancelLabel,
         ),
       ),

@@ -125,7 +125,7 @@ void main() {
     final swap = find.byKey(const Key('swap'));
     for (final aero in [false, true]) {
       DeskLabels.expectFits(t, DeskLabels.text('文档'));
-      expect(t.widget<WinButton>(swap).semanticLabel, aero ? '切到 Windows 10' : '切到 Windows 7');
+      expect(t.widget<Button>(swap).semanticLabel, aero ? '切到 Windows 10' : '切到 Windows 7');
       await t.tap(swap);
       await t.pumpAndSettle();
       expect(t.takeException(), isNull);

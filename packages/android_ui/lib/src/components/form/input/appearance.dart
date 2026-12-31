@@ -53,7 +53,7 @@ extension InputAppearance on InputThemeData {
   static Color errorInk(BuildContext context, {Color? background}) {
     final vars = Div.of(context);
     final error = vars.error;
-    if (!vars.isDark || error != ComponentProvider.of(context).style.onDark?.vars?[ThemeType.error]) return error;
+    if (!vars.isDark || error != Components.instance.style.onDark?.vars?[ThemeType.error]) return error;
     final bg = background == null ? vars.currentBgColor : Color.alphaBlend(background, vars.currentBgColor);
     return AndroidContrast.readableInk(error, bg);
   }
@@ -99,7 +99,7 @@ extension InputAppearance on InputThemeData {
       // 用实际合成底校正默认色；显式的边框与提示样式仍在最后合并。
       final surface = Color.alphaBlend(local?.bgColor ?? feedback?.onHover?.bgColor ?? fill, vars.currentBgColor);
       final luminance = surface.computeLuminance();
-      final style = ComponentProvider.of(context).style;
+      final style = Components.instance.style;
       final defaults = (vars.isDark ? style.onDark! : style).vars!;
       if (!error || normal == defaults[ThemeType.error]) {
         normal = AndroidContrast.readableInk(normal, surface, luminance: luminance, minimum: 3);
@@ -118,13 +118,13 @@ extension InputAppearance on InputThemeData {
       border: line(ink.withValues(alpha: .12)),
       cursor: SystemMouseCursors.forbidden,
     );
-    final buttons = vars.getVar<ButtonThemeData>(Tokens.button)!;
+    final buttons = vars.getStyle(Tokens.button)!;
     final compact = theme?.compact ?? compactByDefault;
     final height = compact
-        ? buttons.height!
+        ? Style.resolveLength(buttons.minHeight, double.infinity) ?? (m3 ? 40.0 : 36.0)
         : m3
         ? 56.0
-        : buttons.blockHeight!;
+        : vars.getVar<double>(Tokens.buttonBlockHeight)!;
     final fontSize = compact ? buttons.fontSize! : 16.0;
     final leading = compact ? 20 / 14 : 1.5;
     final padding =

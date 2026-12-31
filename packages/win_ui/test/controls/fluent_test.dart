@@ -13,7 +13,7 @@ void main() {
     Future<Color?> color({bool dark = false, bool disabled = false}) async {
       await t.pumpWidget(
         WinStage.build(
-          WinButton(primary: true, disabled: disabled, child: content),
+          Button(type: .primary, disabled: disabled, child: content),
           fluent: true,
           dark: dark,
         ),
@@ -42,13 +42,13 @@ void main() {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             WinInput(placeholder: '查找设置'),
-            WinButton(child: '确定'),
+            Button(child: '确定'),
             WinCheckbox(label: '通知', value: true),
             WinRadio(label: '默认', value: true),
             WinSwitch(label: '开', value: true),
             WinFluent(
               enabled: false,
-              child: WinButton(key: compact, child: '取消'),
+              child: Button(key: compact, child: '取消'),
             ),
           ],
         ),
@@ -58,7 +58,7 @@ void main() {
     );
     await t.pumpAndSettle();
     expect(t.getSize(find.byType(WinInput)).height, 32);
-    expect(t.getSize(find.byType(WinButton).first).height, 32);
+    expect(t.getSize(find.byType(Button).first).height, 32);
     expect(t.getSize(find.byKey(compact)).height, 24);
     expect(indicator(20, 20), findsNWidgets(2));
     expect(indicator(44, 20), findsOne);
@@ -133,7 +133,7 @@ void main() {
           mainAxisSize: .min,
           children: [
             WinInput(placeholder: '查找设置'),
-            WinButton(child: '确认'),
+            Button(child: '确认'),
             WinSwitch(),
           ],
         ),
@@ -144,7 +144,7 @@ void main() {
     );
     await t.pumpAndSettle();
     expect(t.getSize(find.byType(WinInput)).height, greaterThan(42));
-    expect(t.getSize(find.byType(WinButton)).height, greaterThan(34));
+    expect(t.getSize(find.byType(Button)).height, greaterThan(34));
     await t.tap(find.byType(WinSwitch));
     await t.pump();
     expect(t.getCenter(indicator(10, 10)).dx, greaterThan(t.getCenter(indicator(44, 20)).dx));

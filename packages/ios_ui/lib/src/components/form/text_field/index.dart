@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/base_widgets.dart' show Button, Input, InputState, InputThemeData;
+import 'package:core_widgets/base_widgets.dart' show Button, Input, InputState, InputThemeData, TokenExt;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
@@ -250,30 +250,36 @@ class _FieldState extends InputState with GlassSurface {
   }
 
   /// 与正文共用点击区域，拦截冒泡，避免清除后正文再次按点击位置定位。
-  Widget _clearButton(double width) => TapRegion(
-    groupId: tapRegionGroup,
-    child: Div(
-      event: Event(onTapDown: (event) => event.stopPropagation(), onTap: (event) => event.stopPropagation()),
-      child: Button(
-        semanticLabel: field.clearButtonLabel,
-        style: .new(
-          width: width,
-          height: 36,
-          iconSize: 18,
-          iconColor: style?.iconColor,
-          cursor: SystemMouseCursors.click,
-          onTap: const .new(opacity: .55),
-        ),
-        onTap: (_) {
-          clear();
-          requestEditorFocus();
-        },
-        child: const Icon.svg(
-          '<svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" '
-          'd="M10 1a9 9 0 1 0 0 18 9 9 0 1 0 0-18ZM6 7.2 7.2 6 10 8.8 12.8 6 14 7.2 11.2 10 '
-          '14 12.8 12.8 14 10 11.2 7.2 14 6 12.8 8.8 10Z"/></svg>',
+  Widget _clearButton(double width) {
+    final activation = Button.wrapEvent(
+      onTap: (_) {
+        clear();
+        requestEditorFocus();
+      },
+    );
+    return TapRegion(
+      groupId: tapRegionGroup,
+      child: Div(
+        event: Event(onTapDown: (event) => event.stopPropagation(), onTap: (event) => event.stopPropagation()),
+        child: Div(
+          event: activation,
+          semantics: Button.wrapSemantics(label: field.clearButtonLabel, onTap: activation?.onTap),
+          style: .new(
+            alignment: .center,
+            width: width,
+            height: 36,
+            iconSize: 18,
+            iconColor: style?.iconColor,
+            cursor: SystemMouseCursors.click,
+            onTap: const .new(opacity: .55),
+          ),
+          child: const Icon.svg(
+            '<svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" '
+            'd="M10 1a9 9 0 1 0 0 18 9 9 0 1 0 0-18ZM6 7.2 7.2 6 10 8.8 12.8 6 14 7.2 11.2 10 '
+            '14 12.8 12.8 14 10 11.2 7.2 14 6 12.8 8.8 10Z"/></svg>',
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

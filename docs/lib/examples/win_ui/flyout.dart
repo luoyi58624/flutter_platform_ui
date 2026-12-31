@@ -29,14 +29,14 @@ class const WinFlyoutExample({super.key}) extends HookWidget {
           width: 196,
           showTail: true,
           trigger: (_, f) =>
-              WinButton(onTap: (_) => f.toggle(), child: 'Sync options'),
+              Button(onTap: (_) => f.toggle(), child: 'Sync options'),
           builder: (_, f) => Column(
             mainAxisSize: .min,
             spacing: 10,
             children: [
               Text(sync.value ? 'Sync is on' : 'Sync is off'),
-              WinButton(
-                primary: true,
+              Button(
+                type: .primary,
                 onTap: (_) {
                   sync.value = !sync.value;
                   f.close();

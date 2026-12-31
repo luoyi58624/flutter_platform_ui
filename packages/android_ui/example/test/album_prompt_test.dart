@@ -8,7 +8,7 @@ import 'package:android_ui/android_ui.dart';
 import 'support/evidence.dart';
 
 void main() {
-  Finder button(String text) => find.byWidgetPredicate((w) => w is AndroidButton && w.child == text);
+  Finder button(String text) => find.byWidgetPredicate((w) => w is Button && w.child == text);
   Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
 
   Future<GlobalKey> open(WidgetTester tester) async {

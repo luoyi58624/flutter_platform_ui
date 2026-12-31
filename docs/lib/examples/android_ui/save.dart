@@ -41,14 +41,14 @@ class const AndroidSaveExample({super.key}) extends HookWidget {
         spacing: 12,
         children: [
           Text('Version ${version.value}'),
-          AndroidButton(
+          Button(
             block: true,
             type: .primary,
             loading: busy.value,
             onTap: (_) => save(),
             child: 'Save draft',
           ),
-          AndroidButton(
+          Button(
             block: true,
             variant: .outline,
             disabled: busy.value || version.value == 0,

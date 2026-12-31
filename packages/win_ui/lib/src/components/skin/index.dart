@@ -1,3 +1,4 @@
+import 'package:core_widgets/base_widgets.dart' show Components, TokenExt;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
@@ -18,7 +19,7 @@ class ControlSkin {
   /// 每个读者仍须登记局部依赖。只复用读完之后的值，不能缓存某个祖先的 BuildContext。
   factory ControlSkin.of(BuildContext context) {
     final fluent = WinFluent.of(context);
-    final aero = !fluent && (ComponentProvider.of(context) as WinComponents).win7;
+    final aero = !fluent && (Div.of(context).getVar<bool>(#win7) ?? (Components.instance as WinComponents).win7);
     final dark = ThemeModeProvider.isDark(context);
     final contrast = MediaQuery.maybeHighContrastOf(context) ?? false;
     final accent = Div.of(context).primary;

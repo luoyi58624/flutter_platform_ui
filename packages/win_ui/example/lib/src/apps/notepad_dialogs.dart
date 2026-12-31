@@ -52,8 +52,8 @@ extension _PadDialogs on _PadState {
           return WinDialog(
             title: '转到指定行',
             actions: [
-              WinButton(primary: true, onTap: (_) => submit(), child: '转到(G)'),
-              WinButton(onTap: (_) => Navigator.pop(ctx), child: '取消'),
+              Button(type: .primary, onTap: (_) => submit(), child: '转到(G)'),
+              Button(onTap: (_) => Navigator.pop(ctx), child: '取消'),
             ],
             child: Column(
               mainAxisSize: MainAxisSize.min,

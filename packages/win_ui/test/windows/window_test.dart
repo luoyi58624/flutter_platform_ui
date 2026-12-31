@@ -24,20 +24,22 @@ void main() {
 
   Finder button(String name) => find.byWidgetPredicate((w) => w is WinCommandButton && w.tooltip == name);
 
-  Widget host({bool aero = false, bool snap = true, ValueChanged<WinWindow>? onSnap}) => WidgetsApp(
-    color: const Color(0xff0078d4),
-    debugShowCheckedModeBanner: false,
-    pageRouteBuilder: <T>(settings, builder) =>
-        PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-    builder: (_, navigator) => ThemeModeProvider(
-      data: const .new(brightness: .light),
-      child: ComponentProvider(
-        components: WinComponents(win7: aero),
-        child: navigator!,
+  Widget host({bool aero = false, bool snap = true, ValueChanged<WinWindow>? onSnap, Widget? thumbnail}) {
+    Components.instance = WinComponents(win7: aero);
+    return App(
+      child: WidgetsApp(
+        color: const Color(0xff0078d4),
+        debugShowCheckedModeBanner: false,
+        pageRouteBuilder: <T>(settings, builder) =>
+            PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
+        builder: (_, navigator) => ThemeModeProvider(
+          data: const .new(brightness: .light),
+          child: thumbnail == null ? navigator! : Stack(children: [navigator!, thumbnail]),
+        ),
+        home: WinWindowHost(manager: manager, snap: snap, onSnap: onSnap),
       ),
-    ),
-    home: WinWindowHost(manager: manager, snap: snap, onSnap: onSnap),
-  );
+    );
+  }
 
   testWidgets('窗口预览整块切换、标题实时更新，切换选中项不重建缩略图，关闭按钮遵守拦截', (t) async {
     final allow = ValueNotifier(false);
@@ -50,21 +52,24 @@ void main() {
       canClose: () => allow.value,
     );
     w.minimize();
-    Widget card({bool selected = false, double width = 236}) => WidgetsApp(
-      color: const Color(0xff0078d4),
-      builder: (context, _) => ComponentProvider(
-        components: const WinComponents(),
-        child: Center(
-          child: SizedBox(
-            width: width,
-            height: 156,
-            child: WinFlyoutSurface(
-              child: WinWindowPreview(window: w, selected: selected),
+    Widget card({bool selected = false, double width = 236}) {
+      Components.instance = const WinComponents();
+      return App(
+        child: WidgetsApp(
+          color: const Color(0xff0078d4),
+          builder: (context, _) => Center(
+            child: SizedBox(
+              width: width,
+              height: 156,
+              child: WinFlyoutSurface(
+                child: WinWindowPreview(window: w, selected: selected),
+              ),
             ),
           ),
         ),
-      ),
-    );
+      );
+    }
+
     await t.pumpWidget(card());
     await t.pumpAndSettle();
     final element = t.element(find.byType(WinWindowThumbnail));
@@ -493,19 +498,15 @@ void main() {
     final preview = ValueNotifier(false);
     addTearDown(preview.dispose);
     await tester.pumpWidget(
-      Stack(
-        textDirection: TextDirection.ltr,
-        children: [
-          host(),
-          Positioned(
-            width: 220,
-            height: 140,
-            child: ValueListenableBuilder(
-              valueListenable: preview,
-              builder: (context, value, _) => value ? WinWindowThumbnail(window: w) : const SizedBox.shrink(),
-            ),
+      host(
+        thumbnail: Positioned(
+          width: 220,
+          height: 140,
+          child: ValueListenableBuilder(
+            valueListenable: preview,
+            builder: (context, value, _) => value ? WinWindowThumbnail(window: w) : const SizedBox.shrink(),
           ),
-        ],
+        ),
       ),
     );
     await tester.pumpAndSettle();

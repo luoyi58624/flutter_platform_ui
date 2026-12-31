@@ -9,6 +9,7 @@ import 'package:core_widgets/style.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart';
 
+import '../../app/index.dart' show Components, Tokens;
 import '../../basic/button/button.dart' show Button;
 import '../checkbox/index.dart';
 import '../form/index.dart';
@@ -253,7 +254,7 @@ class Select<T extends Object> extends StatefulWidget {
   Widget decorateOption(BuildContext context, SelectOptionState<T> option, Div row) => row;
 
   /// 业务选中标记。只用背景色表示选中的品牌可返回 null；没有前缀时不再预留空列。
-  Object? selectedMark(BuildContext context) => icons?.check ?? PlatformIcons.current.check;
+  Object? selectedMark(BuildContext context) => icons?.check ?? Components.instance.icons.check;
 
   @override
   SelectState<T> createState() => SelectState<T>();

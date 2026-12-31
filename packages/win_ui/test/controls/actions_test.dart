@@ -166,7 +166,7 @@ void main() {
         WinStage.build(
           Row(
             children: [
-              WinButton(onTap: (_) {}, child: '存'),
+              Button(onTap: (_) {}, child: '存'),
               const WinDropDownButton(
                 items: [.new(title: '格式')],
                 child: '另存',
@@ -181,7 +181,7 @@ void main() {
           width: 340,
         ),
       );
-      final height = t.getSize(find.byType(WinButton)).height;
+      final height = t.getSize(find.byType(Button)).height;
       expect(t.getSize(find.byType(WinDropDownButton)).height, closeTo(height, .01));
       expect(t.getSize(find.byType(WinSplitButton)).height, closeTo(height, .01));
     }

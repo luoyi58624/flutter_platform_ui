@@ -151,7 +151,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(caption('2024-03-01').hitTestable(), findsOneWidget);
     expect(changes, isEmpty);
-    await tester.tap(find.byWidgetPredicate((w) => w is AndroidButton && w.child == 'OK'));
+    await tester.tap(find.byWidgetPredicate((w) => w is Button && w.child == 'OK'));
     await tester.pumpAndSettle();
     expect(changes, [DateTime(2024, 3, 1)]);
   }, variant: TargetPlatformVariant.only(.android));
@@ -220,7 +220,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(caption('2025-02-20'), findsOneWidget);
       expect(changes, isEmpty);
-      await tester.tap(find.byWidgetPredicate((w) => w is AndroidButton && w.child == 'OK'));
+      await tester.tap(find.byWidgetPredicate((w) => w is Button && w.child == 'OK'));
       await tester.pumpAndSettle();
       expect(changes, [DateTime(2025, 2, 20)]);
     }, variant: TargetPlatformVariant.only(.android));
@@ -235,12 +235,15 @@ void main() {
     );
     key.currentState!.open();
     await tester.pumpAndSettle();
-    final header = find.ancestor(of: CalendarProbe.text('2024-02'), matching: find.byType(Button));
+    final header = find.ancestor(
+      of: CalendarProbe.text('2024-02'),
+      matching: find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.button == true),
+    );
     expect(tester.getSemantics(header).getSemanticsData().flagsCollection.isExpanded.toBoolOrNull(), isFalse);
     await tester.tap(CalendarProbe.text('2024-02'));
     await tester.pumpAndSettle();
     expect(tester.getSemantics(header).getSemanticsData().flagsCollection.isExpanded.toBoolOrNull(), isTrue);
-    expect(tester.widget<Button>(header).selected, isFalse);
+    expect(tester.widget<Div>(header).selected, isFalse);
     final focus = Focus.of(tester.element(CalendarProbe.text('2024')));
     focus.requestFocus();
     await tester.pumpAndSettle();

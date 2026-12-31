@@ -1,10 +1,8 @@
 import 'package:android_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show DialogActionCallback, DialogActions, DialogActionsState;
 
-import '../../basic/button/index.dart';
 import '../dialog/index.dart';
 
-part 'm2.dart';
 part 'm3.dart';
 
 /// 带确认/取消操作的 Material 对话框。
@@ -89,20 +87,14 @@ class const AndroidDialogConfirm({
     onCancel: onCancel,
     builder: (context, actions) => LayoutBuilder(
       builder: (context, box) {
-        // 横屏键盘上方高度紧张时，让文字优先使用横向空间；按钮热区仍至少 64×48。
+        // 横屏键盘上方高度紧张时，让文字优先使用横向空间。
         // 月历、时钟等自管滚动的选择面板有自己的网格遍历顺序，不把其操作提前排到正文之前。
         final panel = title == null && child is Scroll;
         final compact = !panel && box.maxHeight < 176;
-        final theme = Div.of(context)
-            .getVar<ButtonThemeData>(Tokens.button)!
-            .merge(style?.vars?[Tokens.button] as ButtonThemeData?);
+        final theme = Div.of(context).getStyle(Tokens.button, style?.vars?[Tokens.button] as Style?)!;
         final m3 = context.useM3;
-        final inset = compact
-            ? 4.0
-            : m3
-            ? _m3ActionInset(box, panel)
-            : _m2ActionInset(theme.height!);
-        var rowHeight = theme.height!.clamp(48.0, double.infinity);
+        final inset = m3 && !compact ? _m3ActionInset(box, panel) : 8.0;
+        var rowHeight = Style.resolveLength(theme.minHeight, box.maxHeight) ?? (m3 ? 40.0 : 36.0);
         if (compact) {
           final size = MediaQuery.textScalerOf(context).scale(theme.fontSize!);
           final room = box.maxWidth - 24;
@@ -160,7 +152,7 @@ class const AndroidDialogConfirm({
 }
 
 extension on AndroidDialogConfirm {
-  /// 让操作区的 48 像素都可点击，但不拉伸文字按钮的悬停背景和波纹。
+  /// 保证键盘聚焦时，当前操作和焦点框滚动到可视区域。
   Widget _action({
     required bool compact,
     required Object child,
@@ -180,9 +172,8 @@ extension on AndroidDialogConfirm {
         if (render != null && render.attached) render.showOnScreen(rect: render.paintBounds.inflate(3));
       });
     },
-    child: AndroidButton(
+    child: Button(
       variant: .text,
-      minTapHeight: 48,
       style: compact ? const .new(padding: .symmetric(horizontal: 4)) : null,
       type: type,
       loading: loading,

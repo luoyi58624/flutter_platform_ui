@@ -13,7 +13,7 @@ extension _Guides on _Edge {
     final (intro, tips, pages) = switch (app) {
       .controls => (
         '在相互独立的窗口中试用 Windows 控件。',
-        [('查找控件', '按 Ctrl+F，输入“按钮”或 WinButton 等类名，按回车打开匹配的示例。'), ('比较效果', '分别打开不同类别后，可以把窗口拖到屏幕两侧对照。每个窗口单独保留选择和输入。')],
+        [('查找控件', '按 Ctrl+F，输入“按钮”或 Button 等类名，按回车打开匹配的示例。'), ('比较效果', '分别打开不同类别后，可以把窗口拖到屏幕两侧对照。每个窗口单独保留选择和输入。')],
         [SettingPage.display, SettingPage.themes],
       ),
       .explorer => (
@@ -98,9 +98,9 @@ extension _Guides on _Edge {
       const SizedBox(height: 18),
       Div(
         style: .new(alignment: .centerLeft, width: '100%'),
-        child: WinButton(
+        child: Button(
           key: ValueKey('guide-launch-${app.name}'),
-          primary: true,
+          type: .primary,
           child: app == .edge
               ? '返回新标签页'
               : s.prefs.installed(app)

@@ -46,7 +46,7 @@ void main() {
       final content = AndroidTooltip(
         message: '显示详情',
         popupKey: tip,
-        child: AndroidButton(focusNode: button, onTap: (_) {}, child: '详情'),
+        child: Button(focusNode: button, onTap: (_) {}, child: '详情'),
       );
       final context = origin.currentContext!;
       final result = drawer
@@ -59,7 +59,7 @@ void main() {
       final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
       await mouse.addPointer(location: Offset.zero);
       addTearDown(mouse.removePointer);
-      await mouse.moveTo(tester.getCenter(find.byType(AndroidButton)));
+      await mouse.moveTo(tester.getCenter(find.byType(Button)));
       await tester.pump(Duration(milliseconds: 500));
       await tester.pumpAndSettle();
       expect(tip.currentState!.isOpen, isTrue);
@@ -89,7 +89,7 @@ void main() {
         child: AndroidPopupMenu(
           popupKey: menu,
           builder: (_) => AndroidTooltip(popupKey: tip, message: '保留原件', child: anchor),
-          child: AndroidButton(child: '导出'),
+          child: Button(child: '导出'),
         ),
       ),
     );
@@ -138,7 +138,7 @@ void main() {
             AndroidPopupMenu(
               popupKey: menu,
               builder: (_) => const SizedBox.square(dimension: 100),
-              child: AndroidButton(child: '更多'),
+              child: Button(child: '更多'),
             ),
           ],
         ),
@@ -155,7 +155,7 @@ void main() {
     expect(tip.currentState!.isOpen, isTrue);
     final result = AndroidDialog.show<void>(
       tip.currentContext!,
-      builder: (_) => AndroidDialog(child: AndroidButton(child: '确认')),
+      builder: (_) => AndroidDialog(child: Button(child: '确认')),
     );
     await tester.pumpAndSettle();
     expect(find.byType(AndroidDialog), findsOneWidget);
@@ -177,11 +177,11 @@ void main() {
         AndroidTooltip(
           popupKey: key,
           message: '复制链接',
-          child: AndroidButton(child: '复制', onTap: (_) => taps++),
+          child: Button(child: '复制', onTap: (_) => taps++),
         ),
       ),
     );
-    await tester.longPress(find.byType(AndroidButton));
+    await tester.longPress(find.byType(Button));
     await tester.pumpAndSettle();
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     await mouse.addPointer(location: Offset.zero);
@@ -324,7 +324,7 @@ void main() {
       popupKey: key,
       message: '分享链接',
       arrow: true,
-      child: AndroidButton(child: '分享', onTap: (_) => fail('长按不能触发按钮')),
+      child: Button(child: '分享', onTap: (_) => fail('长按不能触发按钮')),
     );
     final row = flutter.SingleChildScrollView(
       controller: x,
@@ -361,7 +361,7 @@ void main() {
       ),
     );
     final bubble = find.byType(PopupBubble);
-    await tester.longPress(find.byType(AndroidButton));
+    await tester.longPress(find.byType(Button));
     await tester.pumpAndSettle();
     expect(bubble, findsOneWidget);
     final first = key.currentState!.geometry!;

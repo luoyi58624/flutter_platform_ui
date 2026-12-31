@@ -147,16 +147,16 @@ class _RunState extends State<RunApp> {
                       for (final (i, button) in <Widget>[
                         ValueListenableBuilder(
                           valueListenable: command,
-                          builder: (context, text, _) => WinButton(
+                          builder: (context, text, _) => Button(
                             key: const ValueKey('run-ok'),
-                            primary: true,
+                            type: .primary,
                             disabled: text.trim().isEmpty,
                             onTap: (_) => _run(),
                             child: '确定',
                           ),
                         ),
-                        WinButton(key: const ValueKey('run-cancel'), onTap: (_) => task.window.close(), child: '取消'),
-                        WinButton(
+                        Button(key: const ValueKey('run-cancel'), onTap: (_) => task.window.close(), child: '取消'),
+                        Button(
                           key: const ValueKey('run-browse'),
                           onTap: (_) => _browse(),
                           child: narrow ? '浏览' : '浏览(B)…',

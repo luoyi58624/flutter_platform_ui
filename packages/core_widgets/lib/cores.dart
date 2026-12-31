@@ -1,7 +1,6 @@
 /// 渲染、布局、交互、浮层、文本编辑与选区协议。不安装任何品牌组件。
 library;
 
-export 'src/cores/component/index.dart';
 export 'src/cores/div/index.dart';
 export 'src/cores/editable/index.dart';
 export 'src/cores/floating_toolbar/index.dart' show FloatingToolbar, FloatingToolbarBuilder, FloatingToolbarInteraction;

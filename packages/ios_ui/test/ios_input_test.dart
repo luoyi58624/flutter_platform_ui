@@ -1,25 +1,25 @@
-import 'package:core_widgets/base_widgets.dart' show Button;
 import 'package:core_widgets/cores.dart' show Div, RenderDiv;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ios_ui/ios_ui.dart';
 
 void main() {
-  Widget host(Widget child, {CupertinoVersion version = .ios26, double width = 260, bool contrast = false}) =>
-      WidgetsApp(
+  Widget host(Widget child, {CupertinoVersion version = .ios26, double width = 260, bool contrast = false}) {
+    Components.instance = CupertinoComponents(version: version);
+    return App(
+      child: WidgetsApp(
         color: const .new(0xffffffff),
         builder: (context, _) => MediaQuery(
           data: MediaQuery.of(context).copyWith(highContrast: contrast),
-          child: ComponentProvider(
-            components: CupertinoComponents(version: version),
-            child: Center(
-              child: SizedBox(width: width, child: child),
-            ),
+          child: Center(
+            child: SizedBox(width: width, child: child),
           ),
         ),
-      );
+      ),
+    );
+  }
 
-  final clear = find.byWidgetPredicate((w) => w is Button && w.semanticLabel == '清除');
+  final clear = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.label == '清除');
 
   testWidgets('搜索键提交，清除同步模型并保留编辑焦点；切换版本不重置查询', (tester) async {
     final model = ValueNotifier('');

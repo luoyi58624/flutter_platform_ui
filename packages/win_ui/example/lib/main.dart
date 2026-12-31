@@ -13,11 +13,16 @@ Future<void> main(List<String> arguments) async {
     WidgetsFlutterBinding.ensureInitialized();
     await BrowserContextMenu.disableContextMenu();
   }
+  final win7 = arguments.contains('--win7');
+  Components.instance = WinComponents(win7: win7);
   runApp(
-    WindowsExample(
-      useHost: !arguments.contains('--demo'),
-      launchExplorer: arguments.contains('--explorer'),
-      launchTasks: arguments.contains('--tasks'),
+    App(
+      child: WindowsExample(
+        win7: win7,
+        useHost: !arguments.contains('--demo'),
+        launchExplorer: arguments.contains('--explorer'),
+        launchTasks: arguments.contains('--tasks'),
+      ),
     ),
   );
 }

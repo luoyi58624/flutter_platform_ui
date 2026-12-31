@@ -5,7 +5,7 @@ import 'package:win_ui/win_ui.dart';
 import '../support/stage.dart';
 
 void main() {
-  Finder command(String name) => find.byWidgetPredicate((w) => w is WinButton && w.child == name);
+  Finder command(String name) => find.byWidgetPredicate((w) => w is Button && w.child == name);
   Finder edit(int i) => find.descendant(of: find.byType(WinSimpleComboBox).at(i), matching: find.byType(WinInput));
 
   Future<List<WinTextFormat?>> open(WidgetTester t, {double scale = 1, bool dark = false}) async {
@@ -13,7 +13,7 @@ void main() {
     await t.pumpWidget(
       WinStage.build(
         Builder(
-          builder: (context) => WinButton(
+          builder: (context) => Button(
             child: '字体',
             onTap: (_) async {
               results.add(await WinFontDialog.show(context, initial: const .new(size: 16, color: .new(0xff000000))));
@@ -93,7 +93,7 @@ void main() {
     expect(t.state<InputState>(edit(2)).focused, isTrue);
     t.testTextInput.enterText('0');
     await t.pumpAndSettle();
-    expect(t.widget<WinButton>(command('确定')).disabled, isTrue);
+    expect(t.widget<Button>(command('确定')).disabled, isTrue);
     await t.sendKeyEvent(.enter);
     await t.pumpAndSettle();
     expect(results, isEmpty);

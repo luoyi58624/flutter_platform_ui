@@ -1,9 +1,8 @@
-import 'package:core_widgets/base_widgets.dart' show InputState;
+import 'package:core_widgets/base_widgets.dart' show Button, InputState;
 import 'package:core_widgets/cores.dart' show Div, Stack, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/services.dart' show KeyDownEvent;
 
-import '../../components/basic/button/index.dart';
 import '../../components/form/input/index.dart';
 import '../../components/skin/index.dart';
 import '../../components/form/text_editor/index.dart';
@@ -226,7 +225,7 @@ class _FindState extends State<_FindPanel> {
               final replacement = KeyedSubtree(key: const ValueKey('note-replacement'), child: _input(true, metrics));
               final style = metrics?.buttonStyle(skin, columns: 50);
               final commands = [
-                WinButton(
+                Button(
                   key: const ValueKey('note-next'),
                   disabled: blocked,
                   child: '查找下一个(F)',
@@ -234,14 +233,14 @@ class _FindState extends State<_FindPanel> {
                   style: metrics?.buttonStyle(skin, columns: 50, primary: !blocked),
                 ),
                 if (replacing) ...[
-                  WinButton(
+                  Button(
                     key: const ValueKey('note-one'),
                     disabled: blocked,
                     child: '替换(R)',
                     onTap: (_) => _replace(),
                     style: style,
                   ),
-                  WinButton(
+                  Button(
                     key: const ValueKey('note-all'),
                     disabled: blocked,
                     child: '全部替换(A)',
@@ -249,7 +248,7 @@ class _FindState extends State<_FindPanel> {
                     style: style,
                   ),
                 ],
-                WinButton(onTap: (_) => Navigator.pop(context), child: '取消', style: style),
+                Button(onTap: (_) => Navigator.pop(context), child: '取消', style: style),
               ];
               final status = _message.isEmpty
                   ? null

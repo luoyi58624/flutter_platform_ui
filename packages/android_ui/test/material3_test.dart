@@ -10,18 +10,18 @@ void main() {
   const m3 = AndroidComponents(version: .m3);
   Widget scene(Widget child, {Brightness brightness = .light, TextDirection direction = .ltr, Style? style}) =>
       AndroidTestHost.build(child, components: m3, brightness: brightness, direction: direction, style: style);
-  Finder button(String text) => find.byWidgetPredicate((w) => w is AndroidButton && w.child == text);
+  Finder button(String text) => find.byWidgetPredicate((w) => w is Button && w.child == text);
 
   testWidgets('M3 的主题色、色调按钮、描边和禁用态分别跟随亮暗方案和局部覆盖', (tester) async {
     const buttons = Column(
       mainAxisSize: .min,
       children: [
-        AndroidButton(child: '浮起'),
-        AndroidButton(type: .primary, child: '提交'),
-        AndroidButton(variant: .flat, child: '次要'),
-        AndroidButton(variant: .outline, child: '稍后'),
-        AndroidButton(variant: .text, disabled: true, child: '不可用'),
-        AndroidButton(
+        Button(child: '浮起'),
+        Button(type: .primary, child: '提交'),
+        Button(variant: .flat, child: '次要'),
+        Button(variant: .outline, child: '稍后'),
+        Button(variant: .text, disabled: true, child: '不可用'),
+        Button(
           style: .new(bgColor: .new(0xff17364a), borderRadius: .all(.circular(5))),
           child: '定制',
         ),
@@ -30,9 +30,9 @@ void main() {
     for (final dark in [false, true]) {
       await tester.pumpWidget(scene(buttons, brightness: dark ? .dark : .light));
       await tester.pumpAndSettle();
-      final hosts = find.byType(base.Button);
+      final hosts = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.button == true);
       expect(hosts, findsNWidgets(6));
-      final styles = tester.widgetList<base.Button>(hosts).map((button) => button.style!).toList();
+      final styles = tester.widgetList<Div>(hosts).map((button) => button.style!).toList();
       expect(styles[0].boxShadow, isNotEmpty);
       expect(styles[0].bgColor, Color(dark ? 0xff1d1b20 : 0xfff7f2fa));
       expect(styles[1].bgColor, Color(dark ? 0xffd0bcff : 0xff6750a4));
@@ -48,15 +48,20 @@ void main() {
       scene(
         buttons,
         style: const .new(
-          vars: {Tokens.button: ButtonThemeData(height: 46, rounded: 14), ThemeType.primary: Color(0xffffeb3b)},
+          vars: {
+            Tokens.button: Style(minHeight: 46, borderRadius: .all(.circular(14))),
+            ThemeType.primary: Color(0xffffeb3b),
+          },
         ),
       ),
     );
     await tester.pumpAndSettle();
-    final primary = tester.widget<base.Button>(find.byType(base.Button).at(1));
+    final primary = tester.widget<Div>(
+      find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.button == true).at(1),
+    );
     expect(primary.style!.color, const Color(0xff000000));
     expect(primary.style!.borderRadius, BorderRadius.circular(14));
-    expect(tester.getSize(find.byType(AndroidButton).at(1)).height, 46);
+    expect(tester.getSize(find.byType(Button).at(1)).height, 46);
   });
 
   testWidgets('M3 顶栏和导航栏采用 64 / 80，胶囊跟随选中项，禁用不响应', (tester) async {
@@ -239,7 +244,7 @@ void main() {
   });
 
   testWidgets('M3 暗色下菜单、侧抽屉、底部面板和对话框使用各自的色阶，显式底色仍优先', (tester) async {
-    await tester.pumpWidget(scene(const AndroidButton(child: '打开'), brightness: .dark));
+    await tester.pumpWidget(scene(const Button(child: '打开'), brightness: .dark));
     final trigger = tester.element(button('打开'));
     final menu = AndroidMenu.styleFor(trigger).style!;
     expect(menu.bgColor, const Color(0xff211f26));

@@ -13,7 +13,7 @@ void main() {
 
   final name = find.byType(AndroidInput);
   final count = find.byType(AndroidInputNumber);
-  final save = find.byWidgetPredicate((w) => w is AndroidButton && w.child == '保存');
+  final save = find.byWidgetPredicate((w) => w is Button && w.child == '保存');
   Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
 
   testWidgets('编辑成员操作栏：按钮 36 高居中，表单末项不再额外空一整行，热区下缘可取消', (tester) async {
@@ -22,7 +22,7 @@ void main() {
     await tester.tap(edit.first);
     await tester.pumpAndSettle();
     final panel = tester.getRect(find.byType(AndroidDialog));
-    final cancel = find.byWidgetPredicate((w) => w is AndroidButton && w.child == '取消');
+    final cancel = find.byWidgetPredicate((w) => w is Button && w.child == '取消');
     // 只量绘制底色的表面，外层事件区域包含上下点击留白。
     final face = find.descendant(
       of: cancel,

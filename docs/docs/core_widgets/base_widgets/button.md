@@ -1,8 +1,10 @@
 # Button 按钮
 
-直接写 `Button(child: '保存')` 就有蓝底白字、圆角和内边距。传入 `style` 时整份替换：只指定文字颜色不会保留蓝底，传 `style: const .new()` 则只保留按钮布局和交互。
+`Button` 是一个有状态组件。`createState()` 调用 `Components.instance.createButtonState()`，每次挂载创建独立的状态。基础实现只把 `style`、事件、语义和内容交给内部的 `Div`，没有默认蓝底、圆角或内边距。
 
-一组按钮共用外观时，在上层 `Div` 的 `style.vars` 中设置 `Tokens.button: ButtonThemeData(height: 40, rounded: 8, bgColor: .new(0xffeeeeee))`。只有未传 `style` 的按钮才读取这份预设，预设同样不会叠加内置外观。`block: true` 仍让按钮占满可用宽度。
+在 `main()` 中选择 Android、iOS 或 Windows 实现，页面始终写 `Button(onTap: (_) {}, child: '保存')`。平台状态从 `widget` 读取 `type`、`variant` 和 `loading`，实例 `style` 最后合并。Android 和 iOS 的共享尺寸、圆角等可以在祖先 `Div.style.vars` 中设置 `Tokens.button: Style(minHeight: 40, borderRadius: .all(.circular(8)))`。
+
+`event.onTap` 优先于 `onTap`，指针、键盘和读屏使用同一个点击回调。`disabled` 或 `loading` 时禁止激活。`block: true` 不加居中包装；普通按钮按内容居中。
 
 工具栏里的“加粗”按钮可以用 `selected` 表示当前是否启用加粗，用 `style.onSelected` 定义选中外观。点击只触发回调，由调用方更新 `selected`。省略该参数时是普通按钮，显式传入 `false` 才会向读屏软件声明“未选中”。
 

@@ -108,13 +108,13 @@ class _Run {
       stderr.writeln('缺帧或超时：step=$step，收集 ${timings.length}/${samples.length}');
       exit(2);
     });
+    Components.instance = const AndroidComponents();
     runApp(
-      WidgetsApp(
-        color: const Color(0xff5933c5),
-        localizationsDelegates: AndroidComponents.localizationsDelegates,
-        builder: (context, _) => ComponentProvider(
-          components: const AndroidComponents(),
-          child: Center(
+      App(
+        child: WidgetsApp(
+          color: const Color(0xff5933c5),
+          localizationsDelegates: AndroidComponents.localizationsDelegates,
+          builder: (context, _) => Center(
             child: RepaintBoundary(
               key: boundary,
               child: ColoredBox(
@@ -122,7 +122,9 @@ class _Run {
                 child: SizedBox(
                   width: 900,
                   height: 600,
-                  child: isTree ? AndroidTree(controller: tree, height: 600) : AndroidTable(controller: table, height: 600),
+                  child: isTree
+                      ? AndroidTree(controller: tree, height: 600)
+                      : AndroidTable(controller: table, height: 600),
                 ),
               ),
             ),

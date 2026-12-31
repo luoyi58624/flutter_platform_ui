@@ -5,28 +5,22 @@ import 'package:core_widgets/style.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  final buttonSurface = find.byType(Button);
+  final buttonSurface = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.button == true);
   Widget buttons(Widget child) => Directionality(textDirection: .ltr, child: child);
 
-  testWidgets('缺省按钮自带内边距、圆角、对比色和禁用反馈', (tester) async {
+  testWidgets('无品牌时不指定按钮的尺寸、颜色、圆角或禁用外观', (tester) async {
     await tester.pumpWidget(
-      buttons(
-        ComponentProvider(
-          components: const Components(),
-          child: Center(child: Button(disabled: true, child: SizedBox(width: 23, height: 12))),
-        ),
-      ),
+      buttons(const Center(child: Button(disabled: true, child: SizedBox(width: 23, height: 12)))),
     );
-    expect(tester.getSize(buttonSurface), const Size(51, 36));
-    final button = tester.element<ButtonElement>(buttonSurface);
-    expect(button.widget.style, isNull);
-    final style = button.currentStyle.box;
-    expect(style.padding, const EdgeInsets.symmetric(horizontal: 14, vertical: 8));
-    expect(style.bgColor, const Color(0xff2861dd));
-    expect(button.currentStyle.textStyle.color, const Color(0xffffffff));
+    expect(tester.getSize(buttonSurface), const Size(23, 12));
+    final button = tester.renderObject<RenderDiv>(buttonSurface);
+    expect(tester.widget<Button>(find.byType(Button)).style, isNull);
+    final style = button.committedResolvedStyle.box;
+    expect(style.padding, isNull);
+    expect(style.bgColor, isNull);
     expect(style.border, isNull);
-    expect(style.borderRadius, BorderRadius.circular(7));
-    expect(style.opacity, .45);
+    expect(style.borderRadius, isNull);
+    expect(button.semantics!.properties.enabled, isFalse);
   });
 
   testWidgets('空样式或仅指定文字颜色都不会带入默认外观和按下反馈', (tester) async {
@@ -38,15 +32,15 @@ void main() {
           ),
         ),
       );
-      final button = tester.element<ButtonElement>(buttonSurface);
+      final button = tester.renderObject<RenderDiv>(buttonSurface);
       expect(tester.getSize(buttonSurface), const Size(23, 12));
-      expect(button.currentStyle.box.padding, isNull);
-      expect(button.currentStyle.box.borderRadius, isNull);
-      expect(button.currentStyle.box.bgColor, isNull);
-      if (style.color != null) expect(button.currentStyle.textStyle.color, style.color);
+      expect(button.committedResolvedStyle.box.padding, isNull);
+      expect(button.committedResolvedStyle.box.borderRadius, isNull);
+      expect(button.committedResolvedStyle.box.bgColor, isNull);
+      if (style.color != null) expect(button.committedResolvedStyle.textStyle.color, style.color);
       final press = await tester.startGesture(tester.getCenter(buttonSurface));
       await tester.pump();
-      expect(button.currentStyle.box.bgColor, isNull);
+      expect(button.committedResolvedStyle.box.bgColor, isNull);
       await press.up();
     }
   });
@@ -64,7 +58,11 @@ void main() {
             child: Padding(
               padding: EdgeInsets.all(8),
               child: Center(
-                child: Button(onTap: (_) => presses++, child: SizedBox(width: 32, height: 16)),
+                child: Button(
+                  style: const .new(padding: .symmetric(horizontal: 14, vertical: 10)),
+                  onTap: (_) => presses++,
+                  child: const SizedBox(width: 32, height: 16),
+                ),
               ),
             ),
           ),
@@ -82,7 +80,7 @@ void main() {
     expect(presses, 2);
   });
 
-  testWidgets('普通按钮直接遵守父级紧约束，整个按钮都响应点击', (tester) async {
+  testWidgets('块级按钮直接遵守父级紧约束，整个按钮都响应点击', (tester) async {
     var presses = 0;
     await tester.pumpWidget(
       buttons(
@@ -90,7 +88,7 @@ void main() {
           child: SizedBox(
             width: 120,
             height: 60,
-            child: Button(onTap: (_) => presses++, child: '执行'),
+            child: Button(block: true, onTap: (_) => presses++, child: '执行'),
           ),
         ),
       ),
@@ -139,8 +137,16 @@ void main() {
               style: Style(width: 40, height: 24, borderRadius: radius),
               child: '小',
             ),
-            Button(block: true, style: Style(minHeight: 48), child: '提交'),
-            Button(block: true, child: SizedBox(width: 24, height: 20)),
+            Button(
+              block: true,
+              style: Style(width: '100%', minHeight: 48),
+              child: '提交',
+            ),
+            Button(
+              block: true,
+              style: Style(width: '100%'),
+              child: SizedBox(width: 24, height: 20),
+            ),
             Button(block: true, style: Style(width: 80), child: '指定宽度'),
           ],
         ),
@@ -152,7 +158,7 @@ void main() {
     expect(tester.getSize(buttonSurface.first), Size(40, 24));
     final width = tester.getSize(find.byType(Column)).width;
     expect(tester.getSize(buttonSurface.at(1)), Size(width, 48));
-    expect(tester.getSize(buttonSurface.at(2)), Size(width, 36));
+    expect(tester.getSize(buttonSurface.at(2)), Size(width, 20));
     expect(tester.getSize(buttonSurface.last).width, 80);
   });
 }

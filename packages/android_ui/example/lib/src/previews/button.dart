@@ -29,7 +29,7 @@ class _ButtonPreviewState extends State<ButtonPreview> {
           runSpacing: 12,
           crossAxisAlignment: .center,
           children: [
-            AndroidButton(
+            Button(
               key: const Key('save'),
               type: .primary,
               onTap: (_) {
@@ -38,8 +38,8 @@ class _ButtonPreviewState extends State<ButtonPreview> {
               },
               child: '保存更改',
             ),
-            AndroidButton(type: .primary, variant: .outline, onTap: (_) => setState(() => _saves = 0), child: '重置'),
-            AndroidButton(type: .primary, variant: .text, onTap: (_) => widget.onMore(), child: '更多'),
+            Button(type: .primary, variant: .outline, onTap: (_) => setState(() => _saves = 0), child: '重置'),
+            Button(type: .primary, variant: .text, onTap: (_) => widget.onMore(), child: '更多'),
           ],
         ),
         Text(

@@ -1,16 +1,14 @@
 import 'package:core_widgets/flutter_widgets.dart';
 
 import '../presentation/page_route/index.dart';
-import 'index.dart' show CupertinoVersion;
 import 'theme.dart';
 
-/// 安装 iOS 预设、路由、明暗模式与滚动行为的应用入口。也可在现有 WidgetsApp 中单独使用 CupertinoTheme。
+/// 提供 iOS 路由、明暗模式与滚动行为的应用入口。也可在现有 WidgetsApp 中单独使用 CupertinoTheme。
 class CupertinoApp extends StatelessWidget {
   /// 首页、命名路由和路由工厂沿用 WidgetsApp 的查找顺序。
   const CupertinoApp({
     super.key,
     this.home,
-    this.version = .ios18,
     this.theme = const .new(),
     this.navigatorKey,
     this.routes = const {},
@@ -32,7 +30,6 @@ class CupertinoApp extends StatelessWidget {
   const CupertinoApp.router({
     super.key,
     required RouterConfig<Object> this.routerConfig,
-    this.version = .ios18,
     this.theme = const .new(),
     this.builder,
     this.title = '',
@@ -56,8 +53,7 @@ class CupertinoApp extends StatelessWidget {
   /// 根页面。
   final Widget? home;
 
-  /// 全局组件版本和外观。
-  final CupertinoVersion version;
+  /// 全局外观。版本在 main 中通过 CupertinoComponents 选择。
   final CupertinoThemeData theme;
 
   /// 根导航器与命名路由表。
@@ -133,7 +129,6 @@ class CupertinoApp extends StatelessWidget {
 
   Widget _wrap(BuildContext context, Widget? child) => CupertinoTheme(
     data: theme,
-    version: version,
     child: ScrollConfiguration(
       behavior: scrollBehavior,
       child: Builder(builder: (context) => builder == null ? child! : builder!(context, child)),

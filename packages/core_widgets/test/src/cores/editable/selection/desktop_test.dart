@@ -1,3 +1,4 @@
+import 'package:core_widgets/base_widgets.dart' show App, Components;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
@@ -20,9 +21,9 @@ Future<RenderEditableLine> _mount(
   FocusNode? focusNode,
   bool retainSelectionOnBlur = false,
 }) async {
+  Components.instance = const TestSelectionComponents();
   await tester.pumpWidget(
-    ComponentProvider(
-      components: const TestSelectionComponents(),
+    App(
       child: WidgetsApp(
         locale: const Locale('zh'),
         color: const Color(0xff000000),

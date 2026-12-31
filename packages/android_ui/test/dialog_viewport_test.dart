@@ -10,7 +10,7 @@ void main() {
   const target = ValueKey('editor');
   final editor = find.byKey(target);
   const cancel = '放弃本次修改', confirm = '保存修改并通知成员';
-  Finder button(String label) => find.byWidgetPredicate((w) => w is AndroidButton && w.child == label);
+  Finder button(String label) => find.byWidgetPredicate((w) => w is Button && w.child == label);
 
   void resize(WidgetTester tester, Size size, double keyboard) {
     tester.view.physicalSize = size;

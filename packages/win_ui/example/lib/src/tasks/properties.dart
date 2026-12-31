@@ -78,7 +78,7 @@ class _ServicePropertiesState extends State<_ServiceProperties> {
     return system.setStartType(service, _draft);
   }
 
-  Widget _button(String id, String label, bool enabled, VoidCallback action) => WinButton(
+  Widget _button(String id, String label, bool enabled, VoidCallback action) => Button(
     key: ValueKey('service-$id'),
     disabled: !enabled,
     onTap: (_) => action(),
@@ -201,13 +201,13 @@ class _ChooseColumnsState extends State<_ChooseColumns> {
       icon: const ShellIcon('taskmanager', size: 16),
       padding: const EdgeInsets.fromLTRB(15, 11, 15, 14),
       actions: [
-        WinButton(
+        Button(
           key: const ValueKey('columns-apply'),
           autofocus: true,
           onTap: (_) => Navigator.pop(context, fields),
           child: '确定',
         ),
-        WinButton(onTap: (_) => Navigator.pop(context), child: '取消'),
+        Button(onTap: (_) => Navigator.pop(context), child: '取消'),
       ],
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -256,7 +256,7 @@ class _ChooseColumnsState extends State<_ChooseColumns> {
           const SizedBox(height: 7),
           Div(
             style: .new(alignment: .centerRight, width: '100%'),
-            child: WinButton(
+            child: Button(
               key: const ValueKey('columns-reset'),
               onTap: (_) => setState(() {
                 fields
@@ -285,14 +285,14 @@ class _AffinityState extends State<_Affinity> {
     title: '处理器相关性',
     icon: const ShellIcon('taskmanager', size: 16),
     actions: [
-      WinButton(
+      Button(
         key: const ValueKey('affinity-apply'),
         autofocus: true,
         disabled: mask == 0,
         onTap: (_) => Navigator.pop(context, mask),
         child: '确定',
       ),
-      WinButton(onTap: (_) => Navigator.pop(context), child: '取消'),
+      Button(onTap: (_) => Navigator.pop(context), child: '取消'),
     ],
     child: Column(
       mainAxisSize: MainAxisSize.min,

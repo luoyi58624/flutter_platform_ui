@@ -221,8 +221,8 @@ class _FontSample extends State<FontSample> {
         ),
       ),
       DemoCommands([
-        WinButton(key: const ValueKey('font-open'), onTap: (_) => _choose(), child: '选择字体…'),
-        WinButton(key: const ValueKey('font-default'), onTap: (_) => _apply(_default), child: '恢复默认值'),
+        Button(key: const ValueKey('font-open'), onTap: (_) => _choose(), child: '选择字体…'),
+        Button(key: const ValueKey('font-default'), onTap: (_) => _apply(_default), child: '恢复默认值'),
       ]),
     ],
   );

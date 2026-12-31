@@ -123,11 +123,16 @@ class _ClockState extends State<_Clock> {
 
     Widget step(int direction) {
       final enabled = direction < 0 ? index > 0 : index + 1 < values.length;
-      return Button(
-        semanticLabel: '${direction < 0 ? '减少' : '增加'}${_units[_part]}',
-        onTap: (_) => adjust(direction),
+      final activation = Button.wrapEvent(onTap: (_) => adjust(direction));
+      return Div(
         key: ValueKey(direction < 0 ? 'time-decrease' : 'time-increase'),
         disabled: !enabled,
+        event: activation,
+        semantics: Button.wrapSemantics(
+          disabled: !enabled,
+          label: '${direction < 0 ? '减少' : '增加'}${_units[_part]}',
+          onTap: activation?.onTap,
+        ),
         style: .new(
           userSelect: .none,
           width: 48,

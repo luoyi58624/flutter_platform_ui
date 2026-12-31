@@ -1,4 +1,5 @@
-import 'package:core_widgets/base_widgets.dart' show Input;
+import 'package:android_ui/android_ui.dart' show AndroidComponents;
+import 'package:core_widgets/base_widgets.dart' show App, Components, Input;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:docs/gallery.dart';
@@ -13,7 +14,8 @@ void main() {
       ..devicePixelRatio = 1
       ..physicalSize = const .new(359, 789);
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const ExampleGallery());
+    Components.instance = const AndroidComponents();
+    await tester.pumpWidget(const App(child: ExampleGallery()));
     await tester.tapLabel('iOS');
     await tester.tap(find.bySubtype<Input>());
     await tester.pump();

@@ -251,7 +251,7 @@ class _MicTestState extends State<_MicTest> {
           child: WinProgressBar(value: widget.level == 0 ? 0 : amplitude, height: 8, outlined: false),
         ),
         const SizedBox(height: 12),
-        WinButton(disabled: widget.level == 0, onTap: (_) => _start(), child: '测试示例信号'),
+        Button(disabled: widget.level == 0, onTap: (_) => _start(), child: '测试示例信号'),
       ],
     ),
   );

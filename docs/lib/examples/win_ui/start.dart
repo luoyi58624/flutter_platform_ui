@@ -9,7 +9,10 @@ import 'package:win_ui/win_ui.dart';
 Widget winStart() => const WinStartExample();
 
 // #region setup
-void main() => runApp(const WinStartExample());
+void main() {
+  Components.instance = const WinComponents(labels: .english);
+  runApp(const App(child: WinStartExample()));
+}
 
 /// Install the preset above routes and overlays.
 class WinStartExample extends StatelessWidget {
@@ -19,7 +22,7 @@ class WinStartExample extends StatelessWidget {
     this.child = const _Counter(),
   });
 
-  /// The whole app, including its overlays, uses this preset.
+  /// Preview the palette above the navigator without replacing the application.
   final WinComponents components;
 
   /// Replace this child to run a different example.
@@ -36,8 +39,8 @@ class WinStartExample extends StatelessWidget {
     ),
     builder: (context, navigator) {
       final dark = ThemeModeProvider.isDark(context);
-      return ComponentProvider(
-        components: components,
+      return Div(
+        style: components.style,
         child: Div(
           style: .new(
             bgColor: .new(dark ? 0xff202124 : 0xffffffff),
@@ -61,8 +64,8 @@ class _Counter extends HookWidget {
     // #region usage
     final count = useState(0);
 
-    return WinButton(
-      primary: true,
+    return Button(
+      type: .primary,
       onTap: (_) => count.value++,
       child: 'Clicks: ${count.value}',
     );

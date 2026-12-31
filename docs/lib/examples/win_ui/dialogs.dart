@@ -54,7 +54,7 @@ class WinDialogsExample extends HookWidget {
           note: 'Name required',
           onPressed: rename,
         ),
-        WinButton(child: 'Info', onTap: (_) => properties()),
+        Button(child: 'Info', onTap: (_) => properties()),
       ],
     );
     // #endregion usage

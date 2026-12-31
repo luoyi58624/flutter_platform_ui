@@ -188,7 +188,7 @@ void main() {
     await tester.pump();
     expect(model.value, isEmpty);
     expect(presses, 1);
-    final close = find.byType(Button);
+    final close = find.byKey(const ValueKey(#tagClose));
     final pointer = await tester.startGesture(tester.getCenter(close));
     await tester.pump();
     await pointer.up();
@@ -279,7 +279,7 @@ void main() {
         ),
       ),
     );
-    final close = find.descendant(of: tags, matching: find.byType(Button));
+    final close = find.descendant(of: tags, matching: find.byKey(const ValueKey(#tagClose)));
     await tester.tap(close.first);
     await tester.pumpAndSettle();
     expect(actions, ['关闭甲']);

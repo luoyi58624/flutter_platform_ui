@@ -62,17 +62,17 @@ void main() {
         focus.dispose();
       });
       var builds = 0;
+      Components.instance = const AndroidComponents();
       final root = await Evidence.mount(
         tester,
-        WidgetsApp(
-          color: const Color(0xff5933c5),
-          debugShowCheckedModeBanner: false,
-          builder: (_, _) => Directionality(
-            textDirection: rtl ? .rtl : .ltr,
-            child: ThemeModeProvider(
-              data: ThemeModeData(brightness: rtl ? .dark : .light),
-              child: ComponentProvider(
-                components: const AndroidComponents(),
+        App(
+          child: WidgetsApp(
+            color: const Color(0xff5933c5),
+            debugShowCheckedModeBanner: false,
+            builder: (_, _) => Directionality(
+              textDirection: rtl ? .rtl : .ltr,
+              child: ThemeModeProvider(
+                data: ThemeModeData(brightness: rtl ? .dark : .light),
                 child: Div(
                   style: .new(bgColor: .new(rtl ? 0xff252525 : 0xffffffff)),
                   child: AndroidTree(
@@ -157,17 +157,17 @@ void main() {
         data.dispose();
         focus.dispose();
       });
+      Components.instance = const AndroidComponents();
       final key = await Evidence.mount(
         tester,
-        WidgetsApp(
-          color: const Color(0xff5933c5),
-          debugShowCheckedModeBanner: false,
-          builder: (_, _) => Directionality(
-            textDirection: rtl ? .rtl : .ltr,
-            child: ThemeModeProvider(
-              data: ThemeModeData(brightness: rtl ? .dark : .light),
-              child: ComponentProvider(
-                components: const AndroidComponents(),
+        App(
+          child: WidgetsApp(
+            color: const Color(0xff5933c5),
+            debugShowCheckedModeBanner: false,
+            builder: (_, _) => Directionality(
+              textDirection: rtl ? .rtl : .ltr,
+              child: ThemeModeProvider(
+                data: ThemeModeData(brightness: rtl ? .dark : .light),
                 child: Div(
                   style: .new(bgColor: .new(rtl ? 0xff252525 : 0xffffffff)),
                   child: AndroidTree(controller: data, height: 336),

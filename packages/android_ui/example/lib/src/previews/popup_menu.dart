@@ -43,7 +43,7 @@ class _PopupMenuPreviewState extends State<PopupMenuPreview> {
                   ],
                 ),
               ],
-              child: const AndroidButton(
+              child: const Button(
                 key: Key('popup'),
                 type: .primary,
                 variant: .outline,

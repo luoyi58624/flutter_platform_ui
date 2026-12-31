@@ -1,10 +1,9 @@
 import 'dart:async';
 
-import 'package:core_widgets/base_widgets.dart' show InputState;
+import 'package:core_widgets/base_widgets.dart' show Button, InputState;
 import 'package:core_widgets/cores.dart' show Div, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 
-import '../../components/basic/button/index.dart';
 import '../../components/basic/command/index.dart';
 import '../../components/form/input/index.dart';
 import '../../components/skin/index.dart';
@@ -158,7 +157,7 @@ class _FileDialogState extends State<WinFileDialog> {
                     mainAxisAlignment: .end,
                     children: [
                       Flexible(
-                        child: WinButton(
+                        child: Button(
                           key: const ValueKey('picker-submit'),
                           onTap: (_) => _submit(),
                           child: widget.mode.action,
@@ -166,7 +165,7 @@ class _FileDialogState extends State<WinFileDialog> {
                       ),
                       const SizedBox(width: 8),
                       Flexible(
-                        child: WinButton(key: const ValueKey('picker-cancel'), onTap: (_) => _cancel(), child: '取消'),
+                        child: Button(key: const ValueKey('picker-cancel'), onTap: (_) => _cancel(), child: '取消'),
                       ),
                     ],
                   ),

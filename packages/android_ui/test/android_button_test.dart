@@ -6,18 +6,18 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:android_ui/android_ui.dart';
 
-Widget _host(Widget child, {bool reduced = false, AndroidVersion version = .m2}) => MediaQuery(
-  data: MediaQueryData(disableAnimations: reduced),
-  child: Directionality(
-    textDirection: .ltr,
-    child: ComponentProvider(
-      components: AndroidComponents(version: version),
-      child: Center(child: child),
+Widget _host(Widget child, {bool reduced = false, AndroidVersion version = .m2}) {
+  Components.instance = AndroidComponents(version: version);
+  return MediaQuery(
+    data: MediaQueryData(disableAnimations: reduced),
+    child: Directionality(
+      textDirection: .ltr,
+      child: App(child: Center(child: child)),
     ),
-  ),
-);
+  );
+}
 
-Finder get _button => find.byType(Button);
+Finder get _button => find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.button == true);
 Finder get _waves => find.byWidgetPredicate(
   (widget) => widget is Div && widget.style?.bgColor != null && (widget.style?.animation?.isNotEmpty ?? false),
 );
@@ -129,7 +129,7 @@ void main() {
       const wave = Color(0xff008855);
       const surface = Color(0xffffeeee);
       const style = Style(color: ink, bgColor: surface, vars: {Tokens.currentColor: Color(0xffcc9900)});
-      const base = Button(style: style, child: '保存');
+      final base = Div(style: style, semantics: Button.wrapSemantics(), child: '保存');
       const icon = AndroidIconButton(
         icon: SizedBox.square(dimension: 20),
         style: .new(iconColor: ink, bgColor: surface),
@@ -141,7 +141,7 @@ void main() {
       final press = version == .m3 ? .10 : .25;
       for (final (button, over, pulse, opacity) in [
         (base.withRipple(), tint, ink, press),
-        (const AndroidButton(style: style, child: '保存'), tint, ink, press),
+        (const Button(style: style, child: '保存'), tint, ink, press),
         (icon, tint, ink, press),
         (
           base.withRipple(hoverColor: hover, hoverOpacity: .1, color: wave, opacity: .2),
@@ -185,7 +185,12 @@ void main() {
           });
           // Android 在进度 0.4 开始淡出底色，停在 0.5 时还剩 5/6。
           final alpha = (255 * pulse.a * opacity).round() * 5 / 6;
-          expect(rgba, orderedEquals([for (final v in [pulse.r, pulse.g, pulse.b, 1]) closeTo(v * alpha, 1)]));
+          expect(
+            rgba,
+            orderedEquals([
+              for (final v in [pulse.r, pulse.g, pulse.b, 1]) closeTo(v * alpha, 1),
+            ]),
+          );
         } else {
           final paint = tester.widget<Div>(_waves).style!;
           expect(paint.bgColor, pulse);
@@ -199,16 +204,18 @@ void main() {
     });
   }
 
-  testWidgets('自定义悬停底色不与默认悬停叠加，加高热区也一样', (tester) async {
+  testWidgets('自定义悬停底色不与默认悬停叠加，加高按钮也一样', (tester) async {
     const fill = Color(0xff315489);
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     addTearDown(mouse.removePointer);
     for (final height in [null, 52.0]) {
       await tester.pumpWidget(
         _host(
-          AndroidButton(
-            minTapHeight: height,
-            style: const .new(onHover: .new(bgColor: fill)),
+          Button(
+            style: .new(
+              minHeight: height,
+              onHover: const .new(bgColor: fill),
+            ),
             child: '保存',
           ),
         ),
@@ -230,7 +237,7 @@ void main() {
         event: Event(onTapDown: (e) => stop ? e.stopPropagation() : e.preventDefault()),
         child: '操作',
       );
-      await tester.pumpWidget(_host(button.withRipple()));
+      await tester.pumpWidget(_host(button));
       final press = await tester.startGesture(tester.getCenter(_button));
       await tester.pump();
       expect(_waves, findsNothing);
@@ -248,7 +255,7 @@ void main() {
       onTap: (_) => taps++,
       child: '操作',
     );
-    await tester.pumpWidget(_host(button.withRipple()));
+    await tester.pumpWidget(_host(button));
     await tester.pump();
     final touch = await tester.startGesture(tester.getCenter(_button));
     await tester.pump();
@@ -276,18 +283,18 @@ void main() {
       onTap: (_) => taps++,
       child: const Div(semantics: .new(expanded: true), child: SizedBox.square(dimension: 16)),
     );
-    await tester.pumpWidget(_host(button.withRipple()));
+    await tester.pumpWidget(_host(button));
     await tester.pump();
     final target = find.byKey(_buttonKey);
     expect(tester.widget(target), same(button));
     expect(tester.getSize(target), const Size(120, 64));
     expect(_button, findsOneWidget);
-    final node = tester.getSemantics(target);
+    final node = tester.getSemantics(_button);
     final data = node.getSemanticsData();
     expect(data.label, '更多');
     expect(data.flagsCollection.isButton, isTrue);
     expect(data.flagsCollection.isExpanded.toBoolOrNull(), isTrue);
-    expect(button.selected, isFalse);
+    expect(tester.widget<Div>(_button).selected, isFalse);
     await tester.tap(target);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     node.owner!.performAction(node.id, .tap);
@@ -297,23 +304,23 @@ void main() {
 
   testWidgets('波纹出现、淡出和移除时保留原实例，不重新构造基础按钮', (tester) async {
     for (final button in <Widget>[
-      AndroidButton(onTap: (_) {}, child: '保存'),
-      AndroidButton(minTapHeight: 48, onTap: (_) {}, child: '确认'),
+      Button(onTap: (_) {}, child: '保存'),
+      Button(style: const .new(minHeight: 48), onTap: (_) {}, child: '确认'),
       AndroidIconButton(onTap: (_) {}, icon: const SizedBox.square(dimension: 20)),
     ]) {
       await tester.pumpWidget(_host(button));
-      final host = find.byType(Button);
-      final original = tester.widget<Button>(host);
+      final host = _button;
+      final original = tester.widget<Div>(host);
       final press = await tester.startGesture(tester.getCenter(host));
       await tester.pump();
       expect(_waves, findsOneWidget);
-      expect(tester.widget<Button>(host), same(original));
+      expect(tester.widget<Div>(host), same(original));
       await press.up();
       await tester.pump(const .new(milliseconds: 280));
-      expect(tester.widget<Button>(host), same(original));
+      expect(tester.widget<Div>(host), same(original));
       await tester.pumpAndSettle();
       expect(_waves, findsNothing);
-      expect(tester.widget<Button>(host), same(original));
+      expect(tester.widget<Div>(host), same(original));
     }
   });
 
@@ -321,7 +328,7 @@ void main() {
     final calls = <String>[];
     await tester.pumpWidget(
       _host(
-        AndroidButton(
+        Button(
           autofocus: true,
           event: Event(onTap: (_) => calls.add('event')),
           onTap: (_) => calls.add('tap'),
@@ -345,16 +352,14 @@ void main() {
   });
 
   testWidgets('默认尺寸、块级布局和局部样式不依赖旧预设', (tester) async {
-    await tester.pumpWidget(_host(const AndroidButton(type: .primary, child: 'A')));
+    await tester.pumpWidget(_host(const Button(type: .primary, child: 'A')));
     final button = tester.widget<Div>(_button);
     expect(button.style!.bgColor, const Color(0xff6200ee));
     expect(button.style!.boxShadow, AndroidShadow.button);
     expect(tester.getSize(_button), const Size(64, 36));
-    await tester.pumpWidget(_host(const SizedBox(width: 300, child: AndroidButton(block: true, child: 'B'))));
+    await tester.pumpWidget(_host(const SizedBox(width: 300, child: Button(block: true, child: 'B'))));
     expect(tester.getSize(_button), const Size(300, 44));
-    await tester.pumpWidget(
-      _host(const AndroidButton(variant: .outline, style: Style(width: 52, height: 32), child: 'C')),
-    );
+    await tester.pumpWidget(_host(const Button(variant: .outline, style: Style(width: 52, height: 32), child: 'C')));
     expect(tester.getSize(_button), const Size(52, 32));
     expect(tester.widget<Div>(_button).style!.border, isNotNull);
     expect(tester.widget<Div>(_button).style!.boxShadow, isEmpty);
@@ -367,8 +372,8 @@ void main() {
           data: .new(brightness: dark ? .dark : .light),
           child: _host(
             const Div(
-              style: .new(vars: {Tokens.button: ButtonThemeData(height: 48, rounded: 10)}),
-              child: AndroidButton(
+              style: .new(vars: {Tokens.button: Style(minHeight: 48, borderRadius: .all(.circular(10)))}),
+              child: Button(
                 type: .primary,
                 style: .new(borderRadius: .all(.circular(4))),
                 child: '保存',
@@ -387,7 +392,7 @@ void main() {
   testWidgets('加载不改变原尺寸，加载和禁用时不允许再次激活', (tester) async {
     var taps = 0;
     Widget tree({bool loading = false, bool disabled = false}) =>
-        _host(AndroidButton(loading: loading, disabled: disabled, onTap: (_) => taps++, child: '正在提交内容'));
+        _host(Button(loading: loading, disabled: disabled, onTap: (_) => taps++, child: '正在提交内容'));
     await tester.pumpWidget(tree());
     final size = tester.getSize(_button);
     await tester.tap(_button);
@@ -407,8 +412,8 @@ void main() {
 
   testWidgets('Material 2 按钮的点击和语义范围限于可见表面', (tester) async {
     var calls = 0;
-    await tester.pumpWidget(_host(AndroidButton(child: 'OK', onTap: (_) => calls++)));
-    final target = tester.getRect(find.byType(AndroidButton));
+    await tester.pumpWidget(_host(Button(child: 'OK', onTap: (_) => calls++)));
+    final target = tester.getRect(find.byType(Button));
     expect(tester.getRect(_button), target);
     final face = tester.getRect(_button);
     expect(tester.getSemantics(_button).rect.size, face.size);
@@ -432,7 +437,7 @@ void main() {
       for (final reduced in [false, true]) {
         await tester.pumpWidget(
           _host(
-            AndroidButton(variant: variant, child: 'OK'),
+            Button(variant: variant, child: 'OK'),
             reduced: reduced,
           ),
         );
@@ -449,10 +454,7 @@ void main() {
   testWidgets('长标签在父级限定的宽度内保持有界', (tester) async {
     await tester.pumpWidget(
       _host(
-        const SizedBox(
-          width: 320,
-          child: AndroidButton(block: true, child: 'Save changes and continue to the next step'),
-        ),
+        const SizedBox(width: 320, child: Button(block: true, child: 'Save changes and continue to the next step')),
       ),
     );
     expect(tester.getSize(_button).width, 320);
@@ -466,7 +468,7 @@ void main() {
           data: .new(brightness: mode),
           child: _host(
             AndroidCard(
-              child: AndroidButton(type: .primary, variant: variant, loading: true, style: style, child: 'Loading'),
+              child: Button(type: .primary, variant: variant, loading: true, style: style, child: 'Loading'),
             ),
           ),
         ),
@@ -477,7 +479,7 @@ void main() {
       expect(tester.getSize(canvas), const Size.square(23));
       final ring = tester.widget<Progress>(progress).color;
       if (style == null) {
-        final disabled = tester.widget<Button>(find.byType(Button)).style!.onDisabled!;
+        final disabled = tester.widget<Div>(_button).style!.onDisabled!;
         final original = mode == .light ? const Color(0xffa6a6a6) : const Color(0xff8a8a8a);
         final expected = variant == .text ? original.withValues(alpha: .5) : original;
         expect(disabled.color, expected);
@@ -516,9 +518,9 @@ void main() {
 
   testWidgets('纯图标、整行和空内容按钮加载时圆环都位于按钮中心', (tester) async {
     for (final button in const [
-      AndroidButton(loading: true, child: IconData(0xe001)),
-      AndroidButton(block: true, loading: true, child: 'Send'),
-      AndroidButton(loading: true),
+      Button(loading: true, child: IconData(0xe001)),
+      Button(block: true, loading: true, child: 'Send'),
+      Button(loading: true),
     ]) {
       await tester.pumpWidget(_host(button));
       await tester.pump(const Duration(milliseconds: 300));
@@ -530,7 +532,7 @@ void main() {
   });
 
   testWidgets('同一按钮双指交叠按压，各自释放或取消后不残留波纹', (tester) async {
-    await tester.pumpWidget(_host(AndroidButton(onTap: (_) {}, child: '点击')));
+    await tester.pumpWidget(_host(Button(onTap: (_) {}, child: '点击')));
     final center = tester.getCenter(_button);
     final first = await tester.startGesture(center, pointer: 1);
     final second = await tester.startGesture(center + const Offset(10, 0), pointer: 2);

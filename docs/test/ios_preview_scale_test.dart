@@ -1,5 +1,7 @@
 import 'package:core_widgets/cores.dart' show Div, Scroll, ScrollState;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/base_widgets.dart' show App, Components;
+import 'package:docs/gallery.dart' show ExampleGallery;
 import 'package:docs/preview.g.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -9,19 +11,22 @@ void main() {
   // el_docs 在 280 点宽的预览里四边各留 24 点。不要用缩小文字来消除溢出。
   Future<void> preview(WidgetTester tester, String id) async {
     final entry = exampleIndex.singleWhere((e) => e.id == id);
+    Components.instance = ExampleGallery.componentsFor(id);
     await tester.pumpWidget(
-      Directionality(
-        textDirection: .ltr,
-        child: Center(
-          child: SizedBox(
-            width: 232,
-            height: entry.preview.size!.height - 48,
-            child: MediaQuery(
-              data: const .new(
-                textScaler: .linear(2),
-                platformBrightness: .dark,
+      App(
+        child: Directionality(
+          textDirection: .ltr,
+          child: Center(
+            child: SizedBox(
+              width: 232,
+              height: entry.preview.size!.height - 48,
+              child: MediaQuery(
+                data: const .new(
+                  textScaler: .linear(2),
+                  platformBrightness: .dark,
+                ),
+                child: entry.build(),
               ),
-              child: entry.build(),
             ),
           ),
         ),

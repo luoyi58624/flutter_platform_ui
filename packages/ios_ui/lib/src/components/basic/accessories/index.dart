@@ -1,4 +1,4 @@
-import 'package:core_widgets/base_widgets.dart' show Badge, Divider;
+import 'package:core_widgets/base_widgets.dart' show Badge, Divider, TokenExt;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 

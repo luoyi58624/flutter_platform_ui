@@ -11,7 +11,10 @@ import 'start.dart' show IosStartExample;
 Widget iosAlertDialog() =>
     const IosStartExample(version: .ios26, child: _ConfirmRemoval());
 
-void main() => runApp(iosAlertDialog());
+void main() {
+  Components.instance = const CupertinoComponents(version: .ios26);
+  runApp(App(child: iosAlertDialog()));
+}
 
 class _ConfirmRemoval extends HookWidget {
   const _ConfirmRemoval();
@@ -41,12 +44,13 @@ class _ConfirmRemoval extends HookWidget {
           child: removed.value ? 'Ticket removed' : 'Kyoto to Osaka',
         ),
         if (removed.value)
-          CupertinoButton.filled(
+          Button(
+            variant: .flat,
             onTap: (_) => removed.value = false,
             child: 'Restore',
           )
         else
-          CupertinoButton(onTap: (_) => remove(), child: 'Remove ticket'),
+          Button(onTap: (_) => remove(), child: 'Remove ticket'),
       ],
     );
     // #endregion usage

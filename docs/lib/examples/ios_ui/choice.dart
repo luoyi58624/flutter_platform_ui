@@ -7,12 +7,14 @@ import 'package:ios_ui/ios_ui.dart';
 /// Choose a fare, extras and a passenger count.
 @Preview(name: 'Ticket options', group: 'iOS', size: .new(396, 568))
 Widget iosChoice() => const CupertinoApp(
-  version: .ios26,
   initialRoute: '/',
   home: CupertinoPageScaffold(child: _Ticket()),
 );
 
-void main() => runApp(iosChoice());
+void main() {
+  Components.instance = const CupertinoComponents(version: .ios26);
+  runApp(App(child: iosChoice()));
+}
 
 class _Ticket extends HookWidget {
   const _Ticket();

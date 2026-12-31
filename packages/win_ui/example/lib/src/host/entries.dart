@@ -106,7 +106,7 @@ class _EntriesState extends State<_Entries> {
       context,
       builder: (context) => WinDialog(
         title: '${entry.name} 属性',
-        actions: [WinButton(autofocus: true, onTap: (_) => Navigator.pop(context), child: '确定')],
+        actions: [Button(autofocus: true, onTap: (_) => Navigator.pop(context), child: '确定')],
         child: Column(
           crossAxisAlignment: .start,
           mainAxisSize: .min,

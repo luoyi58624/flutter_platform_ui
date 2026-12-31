@@ -404,7 +404,7 @@ extension _Pages on _Edge {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             if (s.device.accepts(permission, .edge))
-              WinButton(
+              Button(
                 key: ValueKey('sample-${permission.name}'),
                 onTap: (_) => _access(permission),
                 child: _site[permission] == true ? '停止访问' : '测试访问',

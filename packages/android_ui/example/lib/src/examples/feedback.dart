@@ -35,7 +35,7 @@ class _FeedbackExampleState extends State<FeedbackExample> {
       Row(
         children: [
           Expanded(child: Div(child: '旅行计划.pdf 已归档')),
-          AndroidButton(variant: .text, onTap: (_) => _undoArchive(), child: '撤销'),
+          Button(variant: .text, onTap: (_) => _undoArchive(), child: '撤销'),
         ],
       ),
       duration: Duration.zero,
@@ -63,8 +63,8 @@ class _FeedbackExampleState extends State<FeedbackExample> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            AndroidButton(type: .primary, onTap: (_) => AndroidToast.show(context, '操作成功'), child: '短提示'),
-            AndroidButton(variant: .outline, onTap: (_) => AndroidToast.show(context, '有一条待办提醒'), child: '待办提醒'),
+            Button(type: .primary, onTap: (_) => AndroidToast.show(context, '操作成功'), child: '短提示'),
+            Button(variant: .outline, onTap: (_) => AndroidToast.show(context, '有一条待办提醒'), child: '待办提醒'),
           ],
         ),
         AndroidDivider(),
@@ -76,7 +76,7 @@ class _FeedbackExampleState extends State<FeedbackExample> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            AndroidButton(variant: .outline, onTap: (_) => AndroidMessage.show(context, '草稿已保存'), child: '默认'),
+            Button(variant: .outline, onTap: (_) => AndroidMessage.show(context, '草稿已保存'), child: '默认'),
             for (final (type, label, message) in [
               (ThemeType.primary, '主色', '正在同步文件'),
               (ThemeType.info, '信息', '有两条新消息'),
@@ -84,13 +84,13 @@ class _FeedbackExampleState extends State<FeedbackExample> {
               (ThemeType.warning, '警告', '存储空间不足'),
               (ThemeType.error, '错误', '连接超时，请稍后重试'),
             ])
-              AndroidButton(
+              Button(
                 variant: .outline,
                 type: type,
                 onTap: (_) => AndroidMessage.show(context, message, type: type),
                 child: label,
               ),
-            AndroidButton(
+            Button(
               variant: .text,
               onTap: (_) => _archived ? _undoArchive() : _archive(),
               child: _archived ? '移出归档' : '归档文件',
@@ -116,12 +116,12 @@ class _FeedbackExampleState extends State<FeedbackExample> {
                 spacing: 8,
                 children: [
                   Div(child: '旅行计划.pdf · 2.4 MB'),
-                  AndroidButton(variant: .text, onTap: (_) => Popup.of(context).close(), child: '收起预览'),
+                  Button(variant: .text, onTap: (_) => Popup.of(context).close(), child: '收起预览'),
                 ],
               ),
             ),
           ),
-          child: AndroidButton(variant: .outline, child: '文件预览'),
+          child: Button(variant: .outline, child: '文件预览'),
         ),
         AndroidDivider(),
         Div(

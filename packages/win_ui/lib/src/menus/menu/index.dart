@@ -1,3 +1,4 @@
+import 'package:core_widgets/base_widgets.dart' show Components;
 import 'package:core_widgets/base_widgets.dart' as base show MenuBar, MenuBarItemState, MenuBarState, PopupMenu;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart' show Event;

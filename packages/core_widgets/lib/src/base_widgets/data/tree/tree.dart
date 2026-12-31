@@ -12,6 +12,7 @@ import 'package:flutter/services.dart' show KeyDownEvent, LogicalKeyboardKey;
 import 'controller.dart';
 import 'item.dart';
 import 'width.dart';
+import '../../app/index.dart' show Components, Tokens;
 
 part 'style.dart';
 
@@ -640,7 +641,7 @@ class _TreeViewState extends State<Tree> {
                         child: Builder(
                           builder: (context) => Div(
                             style: _expandIconStyle(context, expandStyle),
-                            child: widget.expandIcon ?? PlatformIcons.current.treeExpand,
+                            child: widget.expandIcon ?? Components.instance.icons.treeExpand,
                           ),
                         ),
                       ),

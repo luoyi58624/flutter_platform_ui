@@ -8,7 +8,7 @@ import 'support/evidence.dart';
 
 void main() {
   final freight = find.byType(AndroidInputNumber).last;
-  final reset = find.byWidgetPredicate((w) => w is AndroidButton && w.child == '重置');
+  final reset = find.byWidgetPredicate((w) => w is Button && w.child == '重置');
   final total = find.byWidgetPredicate((w) => w is Div && w.child == '合计 ¥105.00');
 
   Future<void> tap(WidgetTester tester, Finder target) async {

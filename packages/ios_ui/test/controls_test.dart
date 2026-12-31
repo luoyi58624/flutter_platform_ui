@@ -14,16 +14,16 @@ void main() {
     bool reduce = false,
     bool contrast = false,
     TextDirection direction = .ltr,
-  }) => MediaQuery(
-    data: .new(disableAnimations: reduce, highContrast: contrast),
-    child: Directionality(
-      textDirection: direction,
-      child: ComponentProvider(
-        components: CupertinoComponents(version: version),
-        child: Center(child: child),
+  }) {
+    Components.instance = CupertinoComponents(version: version);
+    return MediaQuery(
+      data: .new(disableAnimations: reduce, highContrast: contrast),
+      child: Directionality(
+        textDirection: direction,
+        child: App(child: Center(child: child)),
       ),
-    ),
-  );
+    );
+  }
 
   final toggle = find.byType(CupertinoSwitch);
   final thumb = find.byType(ControlThumb);

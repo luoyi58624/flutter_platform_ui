@@ -1,5 +1,4 @@
-import 'package:core_widgets/cores.dart' show Text;
-import 'package:core_widgets/base_widgets.dart' as base show Button;
+import 'package:core_widgets/cores.dart' show Div, Text;
 import 'package:flutter/widgets.dart' hide Text;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_ui/win_ui.dart';
@@ -69,7 +68,7 @@ void main() {
 
   testWidgets('拖选和继续输入复用清除按钮；改变局部配色、只读状态或分组后使用新配置', (t) async {
     final input = GlobalKey<InputState>();
-    final clear = find.byType(base.Button);
+    final clear = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.label == '清除');
     final model = ValueNotifier('abcdef');
     addTearDown(model.dispose);
     Future<void> build({bool readOnly = false, Color? ink, Object? group}) async {

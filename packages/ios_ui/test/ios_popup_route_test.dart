@@ -6,10 +6,14 @@ import 'package:ios_ui/ios_ui.dart';
 
 void main() {
   Finder label(String value) => find.byWidgetPredicate((w) => w is Div && w.child == value);
-  Widget host({CupertinoVersion version = .ios26}) => CupertinoApp(
-    version: version,
-    home: const Center(child: Div(child: 'Home')),
-  );
+  Widget host({CupertinoVersion version = .ios26}) {
+    Components.instance = CupertinoComponents(version: version);
+    return App(
+      child: CupertinoApp(
+        home: const Center(child: Div(child: 'Home')),
+      ),
+    );
+  }
 
   for (final version in CupertinoVersion.values) {
     testWidgets('$version 自定义弹窗不接受隐式退出，禁用与滑选共用门禁，带业务结果返回', (tester) async {
@@ -57,7 +61,7 @@ void main() {
           child: SizedBox(
             height: 140,
             width: 450,
-            child: CupertinoButton(onTap: (_) => Navigator.pop(context, 'ok'), child: 'OK'),
+            child: Button(onTap: (_) => Navigator.pop(context, 'ok'), child: 'OK'),
           ),
         ),
       ),
@@ -81,14 +85,16 @@ void main() {
   });
 
   testWidgets('从局部主题打开模态面板，保留方向、主题和退出拦截；解除后点击背景返回 null', (tester) async {
+    Components.instance = const CupertinoComponents(version: .ios26);
     await tester.pumpWidget(
-      const CupertinoApp(
-        home: CupertinoTheme(
-          version: .ios26,
-          data: .new(primaryColor: .new(0xff009900)),
-          child: Directionality(
-            textDirection: .rtl,
-            child: Div(child: 'Source'),
+      App(
+        child: const CupertinoApp(
+          home: CupertinoTheme(
+            data: .new(primaryColor: .new(0xff009900)),
+            child: Directionality(
+              textDirection: .rtl,
+              child: Div(child: 'Source'),
+            ),
           ),
         ),
       ),

@@ -1,9 +1,7 @@
+import 'package:core_widgets/base_widgets.dart' show ThemeType, Tokens;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
-
-import '../components/form/text_selection/index.dart';
-import 'index.dart' show CupertinoComponents, CupertinoVersion;
 
 /// 随明暗模式和高对比度变化的语义颜色。调用 [resolveFrom] 时才订阅当前环境。
 @immutable
@@ -115,7 +113,6 @@ class CupertinoThemeData {
     this.scaffoldBackgroundColor,
     this.barBackgroundColor,
     this.textTheme = const .new(),
-    this.selectionStyle,
     this.style,
   });
 
@@ -128,9 +125,6 @@ class CupertinoThemeData {
   /// 组件字体与排版。
   final CupertinoTextThemeData textTheme;
 
-  /// 自定义选区菜单或放大镜。未指定时沿用外层 iOS 选区预设。
-  final SelectionStyle? selectionStyle;
-
   /// 额外的 core_widgets 样式与变量。
   final Style? style;
 
@@ -141,33 +135,25 @@ class CupertinoThemeData {
   }
 }
 
-/// 在任意子树安装一套 iOS 组件预设，切换版本不替换导航器和表单状态。
+/// 覆盖局部配色、亮度与排版，组件实现仍由 main 选择。
 class CupertinoTheme extends StatelessWidget {
-  /// 省略 [version] 时沿用上层 iOS 版本，没有上层时默认为 iOS 18。
-  const CupertinoTheme({super.key, required this.data, required this.child, this.version});
+  const CupertinoTheme({super.key, required this.data, required this.child});
 
-  /// 局部主题和组件版本。
+  /// 局部主题。
   final CupertinoThemeData data;
-  final CupertinoVersion? version;
 
   /// 使用该主题的子树。
   final Widget child;
 
-  /// 读取局部主题。只安装了 [CupertinoComponents] 时仍能使用默认配置。
+  /// 读取局部主题。没有局部主题时仍能使用默认配置。
   static CupertinoThemeData of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_ThemeScope>()?.data ?? const .new();
 
   @override
   Widget build(BuildContext context) {
-    final inherited = ComponentProvider.maybeOf(context);
-    final parent = inherited is CupertinoComponents ? inherited : null;
     return ThemeModeProvider(
       data: .new(brightness: data.brightness),
-      child: ComponentProvider(
-        components: CupertinoComponents(
-          version: version ?? parent?.version ?? .ios18,
-          selectionStyle: data.selectionStyle ?? parent?.selectionStyle ?? const CupertinoSelectionStyle(),
-        ),
+      child: Div(
         style: data._root,
         child: _ThemeScope(data: data, child: child),
       ),

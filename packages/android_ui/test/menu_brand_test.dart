@@ -162,18 +162,16 @@ void main() {
     final preset = TestIconPreset(PlatformIcons.current);
     await tester.pumpWidget(
       AndroidTestHost.build(
-        ComponentProvider(
-          components: preset,
-          child: AndroidContextMenu(
-            popupKey: popup,
-            menus: commands,
-            style: const .new(
-              style: .new(borderRadius: .all(.circular(13))),
-              selectedIcon: Icons.star,
-            ),
-            child: target,
+        AndroidContextMenu(
+          popupKey: popup,
+          menus: commands,
+          style: const .new(
+            style: .new(borderRadius: .all(.circular(13))),
+            selectedIcon: Icons.star,
           ),
+          child: target,
         ),
+        components: preset,
       ),
     );
     popup.currentState!.open(position: const Offset(20, 40));

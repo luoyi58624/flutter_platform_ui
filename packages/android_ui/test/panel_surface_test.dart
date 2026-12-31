@@ -42,16 +42,14 @@ void main() {
         final origin = GlobalKey();
         final marker = GlobalKey();
         await tester.pumpWidget(
-          RepaintBoundary(
-            key: frame,
-            child: AndroidTestHost.build(
-              Div(
-                style: Style(bgColor: page, vars: {Tokens.currentBgColor: page}),
-                child: SizedBox.expand(key: origin),
-              ),
-              brightness: mode,
-              direction: .rtl,
+          AndroidTestHost.build(
+            Div(
+              style: Style(bgColor: page, vars: {Tokens.currentBgColor: page}),
+              child: SizedBox.expand(key: origin),
             ),
+            brightness: mode,
+            direction: .rtl,
+            frame: frame,
           ),
         );
         final context = origin.currentContext!;
@@ -119,7 +117,7 @@ void main() {
     final state = tester.state<InputState>(input);
     state.insertText('保留');
     await tester.pump();
-    final confirm = find.byWidgetPredicate((w) => w is AndroidButton && w.child == action);
+    final confirm = find.byWidgetPredicate((w) => w is Button && w.child == action);
     final body = find.ancestor(of: input, matching: find.byType(Scroll)).first;
     final scroll = Scroll.maybeOf(tester.element(input), axis: .vertical)!;
     for (final inset in [500.0, 0.0, 500.0]) {

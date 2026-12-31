@@ -2,14 +2,14 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
-import 'package:android_ui/android_ui.dart' show AndroidButton, AndroidIconButton, AndroidDatePicker, AndroidTimePicker;
+import 'package:android_ui/android_ui.dart' show Button, AndroidIconButton, AndroidDatePicker, AndroidTimePicker;
 
 import 'support/gallery_find.dart';
 import 'support/evidence.dart';
 
 void main() {
   Evidence.enableShadows();
-  Finder action(String name) => find.byWidgetPredicate((w) => w is AndroidButton && w.child == name);
+  Finder action(String name) => find.byWidgetPredicate((w) => w is Button && w.child == name);
 
   Future<GlobalKey> open(WidgetTester tester, String id, Type type) async {
     final key = await Evidence.mount(

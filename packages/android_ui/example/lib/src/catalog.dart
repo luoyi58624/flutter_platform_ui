@@ -72,7 +72,7 @@ class Exhibit {
       '操作',
       'button',
       '按钮',
-      'AndroidButton',
+      'Button',
       Icons.smart_button,
       ButtonExample(),
       extra: (id: 'button_variants', title: '外观与语义色', page: ButtonVariantsExample()),

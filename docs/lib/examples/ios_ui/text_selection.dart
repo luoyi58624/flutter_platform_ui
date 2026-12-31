@@ -1,8 +1,25 @@
-import 'package:core_widgets/cores.dart'
-    show Div, DocsSelection, Scroll, TokenExt;
+import 'package:core_widgets/base_widgets.dart' show TokenExt;
+import 'package:core_widgets/cores.dart' show Div, DocsSelection, Scroll;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:ios_ui/ios_ui.dart';
+
+/// The note preview adds a Caps action to its selection menu.
+final noteComponents = CupertinoComponents(
+  version: .ios26,
+  selectionStyle: CupertinoSelectionStyle(
+    additionalActions: (_, selection) {
+      final word = selection.selectedText;
+      return [
+        if (word != null && selection.canReplace)
+          .new(
+            child: 'Caps',
+            onPressed: () => selection.replace(word.toUpperCase()),
+          ),
+      ];
+    },
+  ),
+);
 
 /// Long press a word, then choose Caps. The footer is read-only.
 @Preview(name: 'Edit a note', group: 'iOS', size: .new(418, 406))
@@ -10,21 +27,6 @@ Widget iosTextSelection() {
   // #region usage
   return CupertinoApp(
     initialRoute: '/',
-    version: .ios26,
-    theme: .new(
-      selectionStyle: CupertinoSelectionStyle(
-        additionalActions: (_, selection) {
-          final word = selection.selectedText;
-          return [
-            if (word != null && selection.canReplace)
-              .new(
-                child: 'Caps',
-                onPressed: () => selection.replace(word.toUpperCase()),
-              ),
-          ];
-        },
-      ),
-    ),
     home: const CupertinoPageScaffold(
       navigationBar: CupertinoNavigationBar(middle: 'Note'),
       child: _Note(),
@@ -33,7 +35,10 @@ Widget iosTextSelection() {
   // #endregion usage
 }
 
-void main() => runApp(iosTextSelection());
+void main() {
+  Components.instance = noteComponents;
+  runApp(App(child: iosTextSelection()));
+}
 
 class _Note extends StatelessWidget {
   const _Note();

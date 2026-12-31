@@ -46,12 +46,12 @@ class AndroidTreeExample extends HookWidget {
       children: [
         Wrap(
           children: [
-            AndroidButton(
+            Button(
               variant: .text,
               child: 'Expand',
               onTap: (_) => project.expandAll(),
             ),
-            AndroidButton(
+            Button(
               variant: .text,
               child: 'Collapse',
               onTap: (_) => project.collapseAll(),

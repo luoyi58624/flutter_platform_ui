@@ -63,8 +63,8 @@ class const ZoomActions({
   Widget build(BuildContext context) => Wrap(
     spacing: 8,
     children: [
-      WinButton(onTap: (_) => zoom.currentState!.zoomTo(2), child: '200%'),
-      WinButton(
+      Button(onTap: (_) => zoom.currentState!.zoomTo(2), child: '200%'),
+      Button(
         onTap: (_) => zoom.currentState!.reset(),
         child: const Text('Fit'),
       ),

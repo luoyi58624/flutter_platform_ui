@@ -9,7 +9,10 @@ import 'start.dart' show IosStartExample;
 @Preview(name: 'Reminder settings', group: 'iOS', size: .new(640, 448))
 Widget iosListSection() => const _Settings();
 
-void main() => runApp(iosListSection());
+void main() {
+  Components.instance = const CupertinoComponents(version: .ios26);
+  runApp(App(child: iosListSection()));
+}
 
 class _Settings extends HookWidget {
   const _Settings();
@@ -29,13 +32,18 @@ class _Settings extends HookWidget {
               padding: const .symmetric(horizontal: 16),
               child: CupertinoSegmentedControl<CupertinoVersion>(
                 modelValue: version,
+                onChanged: (next) {
+                  if (next != null) {
+                    Components.instance = CupertinoComponents(version: next);
+                  }
+                },
                 items: const [
                   .new(value: .ios18, child: 'iOS 18'),
                   .new(value: .ios26, child: 'iOS 26'),
                 ],
               ),
             ),
-            const _Reminders(),
+            _Reminders(),
           ],
         ),
       ),

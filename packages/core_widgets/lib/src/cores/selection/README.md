@@ -25,7 +25,7 @@ DocsSelection(
 
 同一弹层里嵌套的 DocsSelection 并入最外层文档，选择统一由外层处理，拖选可以从内层拖出，也可以从外层拖入。内层仍处理快捷键：按下内层即由它持焦，Ctrl+A 只选中内层内容，Esc 和 Ctrl+C 作用于整个选区。内层 controller 只看自己的子树：`text` 是落在内层的部分，`selectAll` 只选内层，`clear` 清除整个选区。外层禁用、内层处在启用的选区岛里时，内层自成文档。
 
-在祖先 `Div.style` 或 `ComponentProvider.style` 中通过 `onSelection` 声明选区的 `bgColor` 和 `color`，正文和编辑器从祖先 `Div` 逐项继承，局部可只改其中一项。未配置时使用半透明蓝底，保留原文字颜色。普通文档文本使用直角色带；编辑器的圆角由内核可覆写的 `selectionRadius` getter 控制，不属于样式声明。
+在祖先 `Div.style` 或 `App.style` 中通过 `onSelection` 声明选区的 `bgColor` 和 `color`，正文和编辑器从祖先 `Div` 逐项继承，局部可只改其中一项。未配置时使用半透明蓝底，保留原文字颜色。普通文档文本使用直角色带；编辑器的圆角由内核可覆写的 `selectionRadius` getter 控制，不属于样式声明。
 
 文档选中的显式换行或段落边界与编辑器一样，在行末补一个当前字体空格宽的窄色块；空行同样可见。RTL 文本向左延伸，不铺满整行，也不改动文字布局或复制结果。
 
@@ -111,7 +111,7 @@ final mirror = buildAndroidMagnifier(
 
 ## 定制文档与编辑器的选区浮层
 
-文档和编辑器通过 `ComponentProvider.of(context).selectionStyle` 读取[选区样式](../../styles/selection/index.dart)。跨文档选区使用起手位置的整份样式。两个菜单回调的签名都是 `Widget Function(BuildContext context, SelectionMenuState state)`，不需要自己创建第二个 Overlay。
+文档和编辑器通过 `Components.instance.selectionStyle` 读取[选区样式](../../styles/selection/index.dart)。跨文档选区使用起手位置的整份样式。两个菜单回调的签名都是 `Widget Function(BuildContext context, SelectionMenuState state)`，不需要自己创建第二个 Overlay。
 
 没有 Provider 时，`const Components()` 默认提供右键菜单、浮动工具栏、句柄和放大镜。`SelectionMenus.items(context, state)` 按宿主能力提供剪切、复制、粘贴和全选。右键菜单保留快捷键和禁用项，触屏工具栏只显示可执行的操作。
 
@@ -136,7 +136,7 @@ class ReadingComponents extends Components {
 }
 ```
 
-在 `WidgetsApp.builder` 中用 `ComponentProvider(components: const ReadingComponents(), child: navigator!)` 安装一次。用品牌库时应继承该品牌的预设，而不是再包一层核心预设；`components` 不合并祖先配置。
+在 `main()` 中设置 `Components.instance = const ReadingComponents();`。用品牌库时继承该品牌的预设，不要另外安装基础预设。
 
 例如，使用 Material 2 的分享、打开链接和系统文本处理时，继承 `AndroidComponents` 和 `AndroidSelectionStyle`，在应用入口安装 `const AppComponents()`：
 

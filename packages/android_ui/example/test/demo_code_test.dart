@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
 import 'package:m2_example/src/widgets/demo_code.dart';
-import 'package:android_ui/android_ui.dart' show Scroll, AndroidIconButton, AndroidButton;
+import 'package:android_ui/android_ui.dart' show Scroll, AndroidIconButton, Button;
 
 import 'support/gallery_find.dart';
 import 'support/evidence.dart';
@@ -254,7 +254,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(handle);
     await tester.pumpAndSettle();
-    final retry = find.byWidgetPredicate((w) => w is AndroidButton && w.child == '加载失败，重新加载');
+    final retry = find.byWidgetPredicate((w) => w is Button && w.child == '加载失败，重新加载');
     expect(files.reads, isNotEmpty);
     files.fail = false;
     await Scroll.reveal(tester.element(retry));

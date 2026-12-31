@@ -9,7 +9,7 @@ import '../support/labels.dart';
 import 'fixture.dart';
 
 void main() {
-  Finder button(String text) => find.byWidgetPredicate((w) => w is WinButton && w.child == text);
+  Finder button(String text) => find.byWidgetPredicate((w) => w is Button && w.child == text);
 
   testWidgets('详细信息可隐藏列、选列时取消保留旧值，确认后按线程数排序并还原', (t) async {
     final d = TaskFixture(t);
@@ -83,13 +83,13 @@ void main() {
     await d.press(LogicalKeyboardKey.end);
     await d.press(LogicalKeyboardKey.enter);
     expect(system.startType(service), ServiceStart.auto);
-    expect(t.widget<WinButton>(button('应用(A)')).disabled, isFalse);
+    expect(t.widget<Button>(button('应用(A)')).disabled, isFalse);
     await d.click(button('应用(A)'));
     expect(system.startType(service), ServiceStart.disabled);
     expect(d.model.pidFor(service), isNotNull);
-    expect(t.widget<WinButton>(d.key('service-restart')).disabled, isTrue);
+    expect(t.widget<Button>(d.key('service-restart')).disabled, isTrue);
     await d.click(d.key('service-stop'));
-    expect(t.widget<WinButton>(d.key('service-start')).disabled, isTrue);
+    expect(t.widget<Button>(d.key('service-start')).disabled, isTrue);
     expect(d.model.pidFor(service), isNull);
     await d.save('tasks-disabled-service');
     await d.click(d.key('service-start-type'));
@@ -97,10 +97,10 @@ void main() {
     await d.press(LogicalKeyboardKey.enter);
     await d.click(button('取消'));
     expect(system.startType(service), ServiceStart.disabled);
-    expect(t.widget<WinButton>(d.primary).disabled, isTrue);
+    expect(t.widget<Button>(d.primary).disabled, isTrue);
     await d.command(TaskService.network, '属性(R)');
     expect(t.widget<WinComboBox<ServiceStart>>(d.key('service-start-type')).disabled, isTrue);
-    expect(t.widget<WinButton>(d.key('service-stop')).disabled, isTrue);
+    expect(t.widget<Button>(d.key('service-stop')).disabled, isTrue);
   });
 
   testWidgets('设置相关性不能提交空掩码，取消优先级不生效，不同窗口的策略不互相污染', (t) async {
@@ -113,7 +113,7 @@ void main() {
     expect(d.controller.currentRowKey, p);
     await d.command(p, '设置相关性(F)');
     await d.click(d.key('affinity-all'));
-    expect(t.widget<WinButton>(d.key('affinity-apply')).disabled, isTrue);
+    expect(t.widget<Button>(d.key('affinity-apply')).disabled, isTrue);
     await d.click(d.key('affinity-3'));
     await d.click(d.key('affinity-6'));
     await d.save('tasks-affinity');

@@ -159,7 +159,7 @@ class _Zoom extends State<ZoomSample> {
           child: const WinIcon(.zoomIn),
         ),
         ValueListenableBuilder(valueListenable: _zoom, builder: (_, z, _) => Text('${(z * 100).round()}%')),
-        WinButton(onTap: (_) => _view.currentState?.reset(), child: '适应窗口'),
+        Button(onTap: (_) => _view.currentState?.reset(), child: '适应窗口'),
         WinCheckbox(label: '放大镜', value: _lens, onChanged: (v) => setState(() => _lens = v)),
         WinCheckbox(label: '指针高亮', value: _cursor, onChanged: (v) => setState(() => _cursor = v)),
       ]),

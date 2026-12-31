@@ -9,34 +9,37 @@ void main() {
   final focus = FocusNode();
   tearDownAll(focus.dispose);
   setUp(output.clear);
-  Widget root({int limit = 3, double width = 460}) => WidgetsApp(
-    color: const Color(0xff0078d4),
-    debugShowCheckedModeBanner: false,
-    pageRouteBuilder: <T>(settings, builder) =>
-        PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-    builder: (context, _) => ThemeModeProvider(
-      data: const ThemeModeData(brightness: .light),
-      child: ComponentProvider(
-        components: const WinComponents(),
-        child: Center(
-          child: SizedBox(
-            width: width,
-            child: WinCommandLine(
-              key: key,
-              prompt: r'C:\Users\Windows>',
-              autofocus: true,
-              focusNode: focus,
-              historyLimit: limit,
-              onCommand: output.add,
-              onInterrupt: (s) => output.add('$s^C'),
-              complete: (s) => ['alpha', 'alphabet', 'another', 'beta'].where((v) => v.startsWith(s)),
+  Widget root({int limit = 3, double width = 460}) {
+    Components.instance = const WinComponents();
+    return App(
+      child: WidgetsApp(
+        color: const Color(0xff0078d4),
+        debugShowCheckedModeBanner: false,
+        pageRouteBuilder: <T>(settings, builder) =>
+            PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
+        builder: (context, _) => ThemeModeProvider(
+          data: const ThemeModeData(brightness: .light),
+          child: Center(
+            child: SizedBox(
+              width: width,
+              child: WinCommandLine(
+                key: key,
+                prompt: r'C:\Users\Windows>',
+                autofocus: true,
+                focusNode: focus,
+                historyLimit: limit,
+                onCommand: output.add,
+                onInterrupt: (s) => output.add('$s^C'),
+                complete: (s) => ['alpha', 'alphabet', 'another', 'beta'].where((v) => v.startsWith(s)),
+              ),
             ),
           ),
         ),
+        home: const SizedBox.shrink(),
       ),
-    ),
-    home: const SizedBox.shrink(),
-  );
+    );
+  }
+
   String text() => key.currentState!.text;
   testWidgets('提交后不掉焦，历史可以往返草稿；重复项、上限和外部禁用立即生效', (t) async {
     await t.pumpWidget(root(limit: 2));

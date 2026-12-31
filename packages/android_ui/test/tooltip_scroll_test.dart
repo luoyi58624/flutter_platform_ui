@@ -38,9 +38,9 @@ void main() {
               popupKey: tip,
               triggers: const {},
               arrow: true,
-              child: AndroidButton(child: '说明', focusNode: before, onTap: (_) {}),
+              child: Button(child: '说明', focusNode: before, onTap: (_) {}),
             ),
-            AndroidButton(child: '继续', focusNode: after, onTap: (_) {}),
+            Button(child: '继续', focusNode: after, onTap: (_) {}),
           ],
         ),
         direction: .rtl,
@@ -91,7 +91,7 @@ void main() {
                   popupKey: tip,
                   arrow: true,
                   triggers: const {.longPress},
-                  child: AndroidButton(child: '说明', onTap: (_) => fail('长按不能激活按钮')),
+                  child: Button(child: '说明', onTap: (_) => fail('长按不能激活按钮')),
                 ),
                 const SizedBox(height: 780),
               ],
@@ -100,7 +100,7 @@ void main() {
         ),
       ),
     );
-    await t.longPress(find.byType(AndroidButton));
+    await t.longPress(find.byType(Button));
     await t.pumpAndSettle();
     final panel = tip.currentState!.geometry!.panelRect;
     await t.pump(const Duration(seconds: 2));

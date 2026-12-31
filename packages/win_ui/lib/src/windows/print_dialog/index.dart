@@ -1,8 +1,8 @@
+import 'package:core_widgets/base_widgets.dart' show Button;
 import 'package:core_widgets/style.dart' show Style;
 import 'package:core_widgets/cores.dart' show Text, TextPainter;
 import 'package:core_widgets/flutter_widgets.dart';
 
-import '../../components/basic/button/index.dart';
 import '../../components/form/combo_box/index.dart';
 import '../../components/form/input/index.dart';
 import '../../components/form/number_box/index.dart';
@@ -181,7 +181,7 @@ class _PrintState extends State<_PrintSheet> {
     },
   );
 
-  Widget _propertiesButton(DialogUnits? d) => WinButton(
+  Widget _propertiesButton(DialogUnits? d) => Button(
     child: '属性(P)...',
     onTap: (_) => _properties(),
     style: d?.buttonStyle(ControlSkin.of(context), columns: 60),

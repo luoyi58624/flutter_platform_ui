@@ -34,7 +34,7 @@ void main() {
                   }),
                 ),
               ),
-              WinButton(onTap: (_) {}, child: '下一项'),
+              Button(onTap: (_) {}, child: '下一项'),
             ],
           ),
         ),

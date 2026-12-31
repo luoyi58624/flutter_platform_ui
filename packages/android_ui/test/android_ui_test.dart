@@ -19,37 +19,27 @@ class _NoToolbar extends AndroidSelectionStyle {
 }
 
 void main() {
-  testWidgets('根预设、子树覆写与核心预设互不影响，显式 null 不回退', (tester) async {
+  testWidgets('应用预设统一作用于各子树，自定义反馈可显式关闭工具栏', (tester) async {
     final seen = <Components>[];
-    Widget read() => Builder(
-      builder: (context) {
-        seen.add(ComponentProvider.of(context));
-        return const SizedBox.shrink();
-      },
-    );
-    await tester.pumpWidget(
-      Column(
-        children: [
-          read(),
-          ComponentProvider(
-            components: const AndroidComponents(),
-            child: Column(
-              children: [
-                read(),
-                ComponentProvider(components: const _NoToolbarComponents(), child: read()),
-                ComponentProvider(components: const Components(), child: read()),
-              ],
-            ),
+    for (final preset in const [Components(), AndroidComponents(), _NoToolbarComponents(), Components()]) {
+      Components.instance = preset;
+      await tester.pumpWidget(
+        App(
+          child: Builder(
+            builder: (context) {
+              seen.add(Components.instance);
+              return const SizedBox.shrink();
+            },
           ),
-        ],
-      ),
-    );
+        ),
+      );
+    }
     expect(seen, const [Components(), AndroidComponents(), _NoToolbarComponents(), Components()]);
     final m2 = seen[1].selectionStyle;
     expect(m2, same(const AndroidSelectionStyle()));
     expect(m2.contextMenuBuilder, AndroidSelectionMenus.contextMenu);
     expect(m2.floatingToolbarBuilder, AndroidSelectionMenus.toolbar);
-    final context = tester.element(find.byType(Column).first);
+    final context = tester.element(find.byType(App));
     for (final components in seen) {
       expect(components.scrollbarBuilder(context), isA<AndroidScrollbar>());
       expect(components.refresherBuilder(context), isA<AndroidRefresher>());
@@ -81,12 +71,12 @@ void main() {
     expect(field.style, same(local));
     expect(field.maxLine, 4);
     expect(field.minLine, 4);
+    Components.instance = const AndroidComponents();
     await tester.pumpWidget(
-      WidgetsApp(
-        color: const Color(0xff000000),
-        builder: (_, _) => const ComponentProvider(
-          components: AndroidComponents(),
-          child: Center(child: SizedBox(width: 180, child: field)),
+      App(
+        child: WidgetsApp(
+          color: const .new(0xff000000),
+          builder: (_, _) => const Center(child: SizedBox(width: 180, child: field)),
         ),
       ),
     );

@@ -13,7 +13,7 @@ import 'package:flutter/services.dart';
 import '../../../../flutter_widgets.dart';
 import '../../../extensions/target_platform.dart' show TargetPlatformExt;
 import '../../../foundation/shortcut/shortcut.dart' show Shortcut;
-import '../../component/index.dart';
+import '../../../base_widgets/app/index.dart';
 import '../../div/event/pointer/path.dart';
 import '../../../events/event.dart';
 import '../../div/event/engin.dart';
@@ -158,7 +158,7 @@ class _SelectionViewState extends State<DocsSelection> {
     final enabled = widget.enabled && !SelectionTextBoundary.blocks(context);
     final layer = Overlay.maybeOf(context);
     final colors = resolveSelectionColors(context);
-    final style = ComponentProvider.of(context).selectionStyle;
+    final style = Components.instance.selectionStyle;
     final look = (
       context: context,
       style: style,

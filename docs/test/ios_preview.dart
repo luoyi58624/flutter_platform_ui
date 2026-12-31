@@ -1,6 +1,7 @@
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ios_ui/ios_ui.dart' show App, Components, CupertinoComponents;
 
 /// 在文档最窄的可用区域中运行完整应用，保留 Navigator 和弹层。
 extension IosPreview on WidgetTester {
@@ -8,12 +9,16 @@ extension IosPreview on WidgetTester {
     Widget app, {
     double width = 232,
     double height = 516,
+    CupertinoComponents components = const .new(version: .ios26),
   }) async {
+    Components.instance = components;
     await pumpWidget(
-      Directionality(
-        textDirection: .ltr,
-        child: Center(
-          child: SizedBox(width: width, height: height, child: app),
+      App(
+        child: Directionality(
+          textDirection: .ltr,
+          child: Center(
+            child: SizedBox(width: width, height: height, child: app),
+          ),
         ),
       ),
     );

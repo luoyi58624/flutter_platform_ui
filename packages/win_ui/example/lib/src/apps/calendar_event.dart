@@ -87,9 +87,9 @@ class _AppointmentState extends State<_Appointment> {
   Widget build(BuildContext context) => WinDialog(
     title: old == null ? '新建事件' : '编辑事件',
     actions: [
-      WinButton(key: const ValueKey('event-save'), primary: true, onTap: (_) => _save(), child: '保存'),
-      if (old != null) WinButton(key: const ValueKey('event-delete'), onTap: (_) => _delete(), child: '删除'),
-      WinButton(onTap: (_) => Navigator.pop(context), child: '取消'),
+      Button(key: const ValueKey('event-save'), type: .primary, onTap: (_) => _save(), child: '保存'),
+      if (old != null) Button(key: const ValueKey('event-delete'), onTap: (_) => _delete(), child: '删除'),
+      Button(onTap: (_) => Navigator.pop(context), child: '取消'),
     ],
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -177,7 +177,7 @@ class _AppointmentState extends State<_Appointment> {
           const SizedBox(height: 14),
           WinCheckbox(
             key: const ValueKey('event-alert'),
-            style:const Style(alignment:AlignmentDirectional.centerStart),
+            style: const Style(alignment: AlignmentDirectional.centerStart),
             value: remind,
             label: '开始时在示例桌面中提醒',
             onChanged: (v) => setState(() => remind = v),

@@ -27,8 +27,8 @@ void main() {
                 crossAxisAlignment: .stretch,
                 mainAxisSize: .min,
                 children: [
-                  WinButton(focusNode: focus, onTap: (_) {}, child: '应用'),
-                  const WinButton(child: '已禁用', disabled: true),
+                  Button(block: true, focusNode: focus, onTap: (_) {}, child: '应用'),
+                  const Button(block: true, child: '已禁用', disabled: true),
                   const WinComboBox<int>(options: choices, value: 1),
                   const WinComboBox<int>(options: choices, value: 1, disabled: true),
                   const WinComboBox<int>(options: choices, value: 1, searchable: true),
@@ -77,7 +77,7 @@ void main() {
       active.check(0, 8, 0x0078d7);
       active.check(1, 8, 0x0078d7);
       active.check(2, 8, 0xe1e1e1);
-      expect(t.getSize(find.byType(WinButton).first), const Size(400, 24));
+      expect(t.getSize(find.byType(Button).first), const Size(400, 24));
     });
   }
 
@@ -104,7 +104,7 @@ void main() {
       WinStage.build(
         const Column(
           children: [
-            WinButton(
+            Button(
               style: .new(bgColor: fill),
               child: '新建',
             ),
@@ -121,7 +121,7 @@ void main() {
     await t.pumpAndSettle();
     final nodes = find.byWidgetPredicate((w) => w is Div && w.style?.bgColor == fill);
     expect(nodes, findsNWidgets(2));
-    final render = t.renderObject<RenderDiv>(find.byType(WinButton));
+    final render = t.renderObject<RenderDiv>(find.descendant(of: find.byType(Button), matching: nodes));
     expect(render.committedResolvedStyle.box.bgColor, fill);
     final modern = find.descendant(of: find.byType(WinFluent).last, matching: find.byWidgetPredicate((w) => w is Div));
     expect(t.widgetList<Div>(modern).any((w) => w.style?.bgColor == const Color(0xffe1e1e1)), isFalse);

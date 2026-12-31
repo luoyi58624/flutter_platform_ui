@@ -40,8 +40,8 @@ extension on _TableViewState {
         style: style._selectionStyle(state),
         child: switch (state) {
           false => null,
-          null => icons?.remove ?? PlatformIcons.current.remove,
-          true => icons?.check ?? PlatformIcons.current.check,
+          null => icons?.remove ?? Components.instance.icons.remove,
+          true => icons?.check ?? Components.instance.icons.check,
         },
       ),
     );
@@ -58,15 +58,16 @@ extension on _TableViewState {
     required bool disabled,
     required VoidCallback onPressed,
   }) {
-    final button = Button(
+    final activation = Button.wrapEvent(event: disabled ? null : _tableCellEvent(onPressed));
+    final button = Div(
       disabled: disabled,
-      semanticLabel: label,
-      style: style,
-      event: disabled ? null : _tableCellEvent(onPressed),
+      event: activation,
+      semantics: Button.wrapSemantics(disabled: disabled, label: label, onTap: activation?.onTap),
+      style: const Style(alignment: .center, widthFactor: 1, heightFactor: 1).merge(style),
       child: Div(
         style: style._expandIconStyle(context, expanded),
         semantics: .new(expanded: expanded),
-        child: widget.icons?.expand ?? PlatformIcons.current.tableExpand,
+        child: widget.icons?.expand ?? Components.instance.icons.tableExpand,
       ),
     );
     return StopPropagation(child: widget.expandButtonBuilder?.call(button) ?? button);
@@ -75,8 +76,8 @@ extension on _TableViewState {
   /// 标题和箭头组成一个整体。数值列从尾部对齐时将箭头移到标题前面，避免遮住数字。
   Object _sortableContent(TableStyle style, Object content, TextAlign? align, bool? ascending) {
     final mark = switch (ascending) {
-      true => widget.icons?.ascending ?? PlatformIcons.current.sortAscending,
-      false => widget.icons?.descending ?? PlatformIcons.current.sortDescending,
+      true => widget.icons?.ascending ?? Components.instance.icons.sortAscending,
+      false => widget.icons?.descending ?? Components.instance.icons.sortDescending,
       null => widget.unsortedIcon,
     };
     if (mark == null) return content;

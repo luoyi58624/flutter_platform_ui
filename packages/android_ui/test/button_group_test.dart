@@ -27,13 +27,12 @@ void main() {
 
   testWidgets('同一份按钮主题决定组内排版、首尾圆角、外框和共用边', (tester) async {
     const ink = Color(0xff914025);
-    const theme = ButtonThemeData(
-      height: 46,
-      rounded: 12,
+    const theme = Style(
+      minHeight: 46,
+      borderRadius: .all(.circular(12)),
       fontSize: 17,
       iconSize: 20,
-      borderWidth: 3,
-      borderColor: ink,
+      border: .all(borderWidth: 3, borderColor: ink),
     );
     await tester.pumpWidget(
       AndroidTestHost.build(
@@ -42,7 +41,7 @@ void main() {
           child: Column(
             mainAxisSize: .min,
             children: [
-              AndroidButton(variant: .outline, child: 'Save'),
+              Button(variant: .outline, child: 'Save'),
               AndroidButtonGroup<int>.multi(
                 items: [
                   .new(value: 1, child: 'A'),
@@ -55,7 +54,7 @@ void main() {
         ),
       ),
     );
-    expect(tester.getSize(find.byType(AndroidButton)).height, 46);
+    expect(tester.getSize(find.byType(Button)).height, 46);
     expect(tester.getSize(row('A')).height, 46);
     final first = tester.widget<Div>(row('A')).style!;
     expect(first.fontSize, 17);
@@ -106,7 +105,9 @@ void main() {
     const marker = ValueKey('content');
     Widget scene(List<int> order, {double width = 1}) => AndroidTestHost.build(
       Div(
-        style: .new(vars: {Tokens.button: ButtonThemeData(borderWidth: width)}),
+        style: .new(
+          vars: {Tokens.button: Style(border: .all(borderWidth: width, borderColor: null))},
+        ),
         child: AndroidButtonGroup<int>(
           autofocus: true,
           items: [
@@ -281,7 +282,15 @@ void main() {
     await tester.pumpWidget(
       AndroidTestHost.build(
         Div(
-          style: .new(vars: {Tokens.button: ButtonThemeData(height: 40, borderWidth: 0, rounded: 10)}),
+          style: .new(
+            vars: {
+              Tokens.button: Style(
+                minHeight: 40,
+                borderRadius: .all(.circular(10)),
+                border: .all(borderWidth: 0, borderColor: null),
+              ),
+            },
+          ),
           child: AndroidButtonGroup<int>(
             axis: .vertical,
             items: [

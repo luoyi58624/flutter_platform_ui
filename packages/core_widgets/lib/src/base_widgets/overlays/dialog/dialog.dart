@@ -4,6 +4,7 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
+import '../../app/index.dart' show Tokens;
 import '../modal_barrier.dart' show ModalFocusScope, ModalScrim;
 
 part 'style.dart';

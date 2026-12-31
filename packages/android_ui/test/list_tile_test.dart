@@ -4,19 +4,21 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:android_ui/android_ui.dart';
 
 void main() {
-  Widget host(Widget child, {Brightness brightness = .light}) => MediaQuery(
-    data: const MediaQueryData(),
-    child: Directionality(
-      textDirection: .ltr,
-      child: ThemeModeProvider(
-        data: ThemeModeData(brightness: brightness),
-        child: ComponentProvider(
-          components: const AndroidComponents(),
-          child: Center(child: SizedBox(width: 320, child: child)),
+  Widget host(Widget child, {Brightness brightness = .light}) {
+    Components.instance = const AndroidComponents();
+    return MediaQuery(
+      data: const MediaQueryData(),
+      child: Directionality(
+        textDirection: .ltr,
+        child: ThemeModeProvider(
+          data: ThemeModeData(brightness: brightness),
+          child: App(
+            child: Center(child: SizedBox(width: 320, child: child)),
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   final rows = find.byType(ListTile);
   final waves = find.byWidgetPredicate(

@@ -1,3 +1,4 @@
+import 'package:core_widgets/base_widgets.dart' show Components;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
@@ -26,6 +27,7 @@ class _NoControls extends SelectionStyle {
 }
 
 void main() {
+  setUp(() => Components.instance = const .new());
   testWidgets('Components 默认提供平台滚动和选区反馈', (tester) async {
     const components = Components();
     const child = SizedBox.shrink();
@@ -58,12 +60,11 @@ void main() {
           ),
         ),
       );
+      Components.instance = enabled ? const .new() : const _NoControlsComponents();
       await tester.pumpWidget(
         WidgetsApp(
           color: const Color(0xffffffff),
-          builder: (_, _) => Overlay.wrap(
-            child: enabled ? body : ComponentProvider(components: const _NoControlsComponents(), child: body),
-          ),
+          builder: (_, _) => Overlay.wrap(child: body),
         ),
       );
       final origin = tester.getTopLeft(find.byType(DocsSelection));
@@ -110,9 +111,7 @@ void main() {
       ),
     );
     await tester.pump();
-    final context = tester.element(find.byType(DocsSelection));
-    expect(ComponentProvider.maybeOf(context), isNull);
-    expect(ComponentProvider.of(context), same(const Components()));
+    expect(Components.instance, same(const Components()));
     controller.selectAll();
     await tester.pump();
     expect(controller.text, 'core');

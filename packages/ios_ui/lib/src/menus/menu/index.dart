@@ -1,9 +1,8 @@
-import 'package:core_widgets/base_widgets.dart' show PopupMenu;
+import 'package:core_widgets/base_widgets.dart' show Button, PopupMenu, TokenExt;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
-import '../../components/basic/button/index.dart';
 import '../../components/skin/glass.dart';
 import '../../components/skin/index.dart';
 
@@ -150,7 +149,7 @@ class _MenuButtonState extends State<CupertinoMenuButton> {
     placement: widget.placement,
     triggers: const {},
     onOpenChanged: widget.onOpenChanged,
-    child: CupertinoButton(
+    child: Button(
       semanticLabel: widget.semanticLabel,
       style: widget.style,
       disabled: _disabled,

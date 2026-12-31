@@ -21,7 +21,7 @@ void main() {
               '此设备暂时离线。',
               title: '同步已暂停',
               severity: .warning,
-              action: WinButton(onTap: (_) => action++, child: '重试'),
+              action: Button(onTap: (_) => action++, child: '重试'),
               onClose: () => closed++,
             ),
         ],
@@ -37,7 +37,7 @@ void main() {
     expect(field.hasPrimaryFocus, true);
     final bar = find.byType(WinInfoBar);
     final label = find.winText('此设备暂时离线。', contains: true);
-    final command = find.byType(WinButton);
+    final command = find.byType(Button);
     expect(t.getTopRight(label).dx, lessThan(t.getTopLeft(command).dx));
     await t.tap(command);
     await t.pumpAndSettle();

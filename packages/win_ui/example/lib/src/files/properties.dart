@@ -175,7 +175,7 @@ class _FilePropertiesState extends State<_FileProperties> {
                 children: [
                   Text('驱动器 ${drive.address}'),
                   const SizedBox(height: 10),
-                  WinButton(
+                  Button(
                     key: const ValueKey('properties-storage'),
                     onTap: (_) {
                       Navigator.pop(context, false);
@@ -197,7 +197,7 @@ class _FilePropertiesState extends State<_FileProperties> {
       context,
       builder: (dialog) => WinDialog(
         title: '选择默认应用',
-        actions: [WinButton(onTap: (_) => Navigator.pop(dialog), child: '取消')],
+        actions: [Button(onTap: (_) => Navigator.pop(dialog), child: '取消')],
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -246,7 +246,7 @@ class _FilePropertiesState extends State<_FileProperties> {
                 const SizedBox(width: 6),
                 Expanded(child: Text(application.title)),
                 if (!item.inTrash && widget.session.prefs.handlers(item.kind).length > 1)
-                  WinButton(
+                  Button(
                     key: const ValueKey('properties-association'),
                     onTap: (_) => _chooseApp(item),
                     child: '更改(C)...',
@@ -319,7 +319,7 @@ class _FilePropertiesState extends State<_FileProperties> {
         _rule,
         Div(
           style: .new(alignment: AlignmentDirectional.centerStart, width: '100%'),
-          child: WinButton(
+          child: Button(
             disabled: file == null,
             onTap: (_) {
               if (dirty && !_apply()) return;

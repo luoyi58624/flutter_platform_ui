@@ -3,6 +3,8 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:el_annotation/el_annotation.dart' show ElMergeModel;
 
+import '../../app/index.dart' show Tokens;
+
 part 'style.dart';
 
 /// [Tokens.groupBox]：标题分组的样式，不改变正文的焦点与布局。

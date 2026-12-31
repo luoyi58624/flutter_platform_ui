@@ -1,7 +1,7 @@
 import 'package:core_widgets/base_widgets.dart'
     show
         AppBarThemeData,
-        ButtonThemeData,
+        Components,
         Form,
         FormItem,
         GroupBoxThemeData,
@@ -9,6 +9,9 @@ import 'package:core_widgets/base_widgets.dart'
         PickerThemeData,
         SliderThemeData,
         SwitchThemeData,
+        ThemeType,
+        TokenExt,
+        Tokens,
         TooltipThemeData;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/extensions.dart' show ColorExt;
@@ -16,6 +19,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 
+import '../components/basic/button/index.dart' show AndroidButtonState;
 import '../commons/color.dart';
 import '../commons/shadow.dart';
 import '../components/basic/icon/index.dart';
@@ -50,16 +54,22 @@ enum AndroidVersion {
 /// 仅供品牌内部需要更换布局或绘制方式的控件使用。普通样式直接读取公共 token。
 extension AndroidDesign on BuildContext {
   bool get useM3 {
-    final components = ComponentProvider.of(this);
+    // 版本只影响外观。通过既有样式变量让 const 子节点和正在播放的波纹收到版本变化。
+    final version = StyleContext(this).getVar<AndroidVersion>(AndroidVersion);
+    if (version != null) return version == .m3;
+    final components = Components.instance;
     return components is AndroidComponents && components.version == .m3;
   }
 }
 
 /// 安装品牌配色、图标和选区工具栏。滚动条与刷新器继续按当前平台选择。
 class AndroidComponents extends Components {
+  @override
+  AndroidButtonState createButtonState() => .new();
+
   const AndroidComponents({this.version = .m2});
 
-  /// 整个应用共用的设计版本，切换时无需替换组件。
+  /// 启动时选择的 Material 设计版本。
   final AndroidVersion version;
 
   /// WidgetsApp 需要本地化日期、时间等控件时传给 localizationsDelegates。

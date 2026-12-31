@@ -1,6 +1,6 @@
 import 'dart:ui' as ui;
 
-import 'package:core_widgets/cores.dart';
+import 'package:core_widgets/base_widgets.dart' show Components;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
@@ -54,7 +54,7 @@ mixin GlassSurface<T extends StatefulWidget> on State<T> {
   /// 只为支持背景着色器的胶囊加载程序。加载期间沿用普通背景滤镜。
   Future<void> _prepareLens() async {
     if (_requestedLens || !ui.ImageFilter.isShaderFilterSupported || !needsLens) return;
-    final preset = ComponentProvider.maybeOf(context);
+    final preset = Components.instance;
     if (preset is! CupertinoComponents || !ControlSkin.forVersion(preset.version).canUseGlass(context)) return;
     _requestedLens = true;
     final program = await _GlassLens.program;

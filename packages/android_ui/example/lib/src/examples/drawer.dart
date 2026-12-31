@@ -91,8 +91,8 @@ class _DrawerExampleState extends State<DrawerExample> {
                   alignment: .end,
                   spacing: 8,
                   children: [
-                    AndroidButton(variant: .text, onTap: (_) => Navigator.of(context).pop(), child: '取消'),
-                    AndroidButton(type: .primary, onTap: (_) => Navigator.of(context).pop(draft), child: '应用'),
+                    Button(variant: .text, onTap: (_) => Navigator.of(context).pop(), child: '取消'),
+                    Button(type: .primary, onTap: (_) => Navigator.of(context).pop(draft), child: '应用'),
                   ],
                 ),
               ),
@@ -122,7 +122,7 @@ class _DrawerExampleState extends State<DrawerExample> {
               (AxisDirection.up, '顶部'),
               (AxisDirection.down, '底部'),
             ])
-              AndroidButton(variant: .outline, onTap: (_) => _filter(placement), child: label),
+              Button(variant: .outline, onTap: (_) => _filter(placement), child: label),
           ],
         ),
         AndroidDivider(),
@@ -137,7 +137,7 @@ class _DrawerExampleState extends State<DrawerExample> {
               (DrawerScrollMode.continuous, '双向连续'),
               (DrawerScrollMode.expandThenScroll, '仅展开连续'),
             ])
-              AndroidButton(variant: .outline, onTap: (_) => _filter(.down, mode), child: label),
+              Button(variant: .outline, onTap: (_) => _filter(.down, mode), child: label),
           ],
         ),
       ],

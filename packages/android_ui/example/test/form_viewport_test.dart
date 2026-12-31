@@ -138,17 +138,17 @@ void main() {
         ),
       ],
     );
+    Components.instance = const AndroidComponents();
     await Evidence.mount(
       t,
-      WidgetsApp(
-        color: const Color(0xfffefefe),
-        pageRouteBuilder: <T>(settings, builder) =>
-            PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-        builder: (_, navigator) => Directionality(
-          textDirection: .rtl,
-          child: ComponentProvider(components: const AndroidComponents(), child: navigator!),
+      App(
+        child: WidgetsApp(
+          color: const Color(0xfffefefe),
+          pageRouteBuilder: <T>(settings, builder) =>
+              PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
+          builder: (_, navigator) => Directionality(textDirection: .rtl, child: navigator!),
+          home: Scaffold(body: body),
         ),
-        home: Scaffold(body: body),
       ),
       const Size(360, 620),
       scale: 1.5,

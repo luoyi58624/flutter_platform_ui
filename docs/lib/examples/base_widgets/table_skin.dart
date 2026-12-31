@@ -1,6 +1,6 @@
 import 'package:core_widgets/base_widgets.dart'
-    show Table, TableController, TableThemeData;
-import 'package:core_widgets/cores.dart' show Div, Tokens;
+    show Table, TableController, TableThemeData, Tokens;
+import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart'

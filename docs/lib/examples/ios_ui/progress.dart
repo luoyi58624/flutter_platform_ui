@@ -7,12 +7,14 @@ import 'package:ios_ui/ios_ui.dart';
 /// Drive two progress indicators from the same completion count.
 @Preview(name: 'Transfer progress', group: 'iOS', size: .new(402, 384))
 Widget iosProgress() => const CupertinoApp(
-  version: .ios26,
   initialRoute: '/',
   home: CupertinoPageScaffold(child: Center(child: _Transfer())),
 );
 
-void main() => runApp(iosProgress());
+void main() {
+  Components.instance = const CupertinoComponents(version: .ios26);
+  runApp(App(child: iosProgress()));
+}
 
 class _Transfer extends HookWidget {
   const _Transfer();
@@ -56,7 +58,7 @@ class _Transfer extends HookWidget {
             decreaseLabel: 'Remove',
             increaseLabel: 'Add',
           ),
-          CupertinoButton(
+          Button(
             onTap: (_) => unknown.value = !unknown.value,
             child: unknown.value ? 'Show count' : 'Estimate',
           ),

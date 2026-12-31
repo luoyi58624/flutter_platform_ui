@@ -23,28 +23,33 @@ void main() {
     List<CupertinoSidebarItem<String>> targets = items,
     ValueNotifier<String?>? model,
     ValueChanged<String?>? onChanged,
-  }) => CupertinoApp(
-    version: version,
-    home: Directionality(
-      textDirection: rtl ? .rtl : .ltr,
-      child: Center(
-        child: SizedBox(
-          width: width,
-          height: 482,
-          child: CupertinoNavigationSplitView<String>(
-            value: value,
-            modelValue: model,
-            onChanged: onChanged,
-            sidebarTitle: 'Folders',
-            items: targets,
-            sidebarWidth: 230,
-            placeholder: const SizedBox.expand(key: ValueKey('empty')),
-            detailBuilder: (_, id) => Center(child: CupertinoTextField(value: 'draft $id')),
+  }) {
+    Components.instance = CupertinoComponents(version: version);
+    return App(
+      child: CupertinoApp(
+        home: Directionality(
+          textDirection: rtl ? .rtl : .ltr,
+          child: Center(
+            child: SizedBox(
+              width: width,
+              height: 482,
+              child: CupertinoNavigationSplitView<String>(
+                value: value,
+                modelValue: model,
+                onChanged: onChanged,
+                sidebarTitle: 'Folders',
+                items: targets,
+                sidebarWidth: 230,
+                placeholder: const SizedBox.expand(key: ValueKey('empty')),
+                detailBuilder: (_, id) => Center(child: CupertinoTextField(value: 'draft $id')),
+              ),
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
+
   Future<void> tap(WidgetTester tester, Finder target) async {
     await tester.tapAt(tester.getCenter(target));
     await tester.pumpAndSettle();

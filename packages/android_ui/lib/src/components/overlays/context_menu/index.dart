@@ -47,7 +47,7 @@ class AndroidContextMenu extends ContextMenu {
     items: items,
     itemBuilder: itemBuilder ?? (usePlatformStyle ? null : AndroidMenuItem.decorate),
     itemStyleBuilder: itemStyleBuilder ?? (usePlatformStyle ? AndroidMenuStyle.itemStyle : AndroidMenuItem.styleFor),
-    backIcon: backIcon ?? ComponentProvider.of(context).icons.back,
+    backIcon: backIcon ?? Components.instance.icons.back,
     style: usePlatformStyle ? AndroidMenuStyle.resolve(style) : AndroidMenu.styleFor(context, style: style),
     hoverIntent: hoverIntent,
     viewportPadding: viewportPadding,

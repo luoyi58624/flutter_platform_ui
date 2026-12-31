@@ -7,17 +7,22 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:win_ui/win_ui.dart';
 
 void main() {
-  Widget host(Widget child) => WidgetsApp(
-    color: const Color(0xff0078d4),
-    debugShowCheckedModeBanner: false,
-    pageRouteBuilder: <T>(settings, builder) =>
-        PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-    builder: (_, navigator) => ThemeModeProvider(
-      data: const .new(brightness: .light),
-      child: ComponentProvider(components: const WinComponents(), child: navigator!),
-    ),
-    home: Center(child: child),
-  );
+  Widget host(Widget child) {
+    Components.instance = const WinComponents();
+    return App(
+      child: WidgetsApp(
+        color: const Color(0xff0078d4),
+        debugShowCheckedModeBanner: false,
+        pageRouteBuilder: <T>(settings, builder) =>
+            PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
+        builder: (_, navigator) => ThemeModeProvider(
+          data: const .new(brightness: .light),
+          child: navigator!,
+        ),
+        home: Center(child: child),
+      ),
+    );
+  }
 
   testWidgets('任务栏固定首尾，图标可键盘激活，应用列表挤压后可横向滚动', (tester) async {
     final events = <String>[];

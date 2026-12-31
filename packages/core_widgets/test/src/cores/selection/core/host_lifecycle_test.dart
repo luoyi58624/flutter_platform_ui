@@ -1,3 +1,4 @@
+import 'package:core_widgets/base_widgets.dart' show App, Components;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
@@ -258,36 +259,39 @@ class _HarnessState extends State<_Harness> {
 
   @override
   Widget build(BuildContext context) {
-    return WidgetsApp(
-      color: const Color(0xFFFFFFFF),
-      textStyle: const flutter.TextStyle(color: Color(0xFF000000), fontSize: 14),
-      pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
-        settings: settings,
-        pageBuilder: (context, animation, secondaryAnimation) => builder(context),
-      ),
-      builder: (_, navigator) => ComponentProvider(components: TestSelectionComponents(appearance), child: navigator!),
-      home: Div(
-        style: const .new(alignment: .topLeft),
-        child: SelectionHost(
-          session: session,
-          enabled: enabled,
-          visibility: (handles: true, magnifier: true, toolbar: true, contextMenu: contextMenuEnabled),
-          handleColor: const .new(0xFF0000FF),
-          actions: _actions,
-          actionsListenable: actionsChanged,
-          transitionListenable: widget.transition,
-          onContextMenuChanged: menuChanges.add,
-          onHandleExtentsChanged: extents.add,
-          child:
-              widget.body ??
-              Div(
-                key: _bodyKey,
-                style: const .new(width: 320, height: 200, bgColor: .new(0xFFFFFFFF)),
-                event: session.events,
-                child: const Div(
-                  style: .new(width: '100%', height: '100%'),
+    Components.instance = TestSelectionComponents(appearance);
+    return App(
+      child: WidgetsApp(
+        color: const Color(0xFFFFFFFF),
+        textStyle: const flutter.TextStyle(color: Color(0xFF000000), fontSize: 14),
+        pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
+          settings: settings,
+          pageBuilder: (context, animation, secondaryAnimation) => builder(context),
+        ),
+        builder: (_, navigator) => navigator!,
+        home: Div(
+          style: const .new(alignment: .topLeft),
+          child: SelectionHost(
+            session: session,
+            enabled: enabled,
+            visibility: (handles: true, magnifier: true, toolbar: true, contextMenu: contextMenuEnabled),
+            handleColor: const .new(0xFF0000FF),
+            actions: _actions,
+            actionsListenable: actionsChanged,
+            transitionListenable: widget.transition,
+            onContextMenuChanged: menuChanges.add,
+            onHandleExtentsChanged: extents.add,
+            child:
+                widget.body ??
+                Div(
+                  key: _bodyKey,
+                  style: const .new(width: 320, height: 200, bgColor: .new(0xFFFFFFFF)),
+                  event: session.events,
+                  child: const Div(
+                    style: .new(width: '100%', height: '100%'),
+                  ),
                 ),
-              ),
+          ),
         ),
       ),
     );

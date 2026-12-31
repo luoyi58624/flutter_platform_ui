@@ -39,7 +39,7 @@ void main() {
   late DeskHarness d;
   late FileStore files;
   late WinWindow window;
-  Finder button(String caption) => find.byWidgetPredicate((w) => w is WinButton && w.child == caption);
+  Finder button(String caption) => find.byWidgetPredicate((w) => w is Button && w.child == caption);
   Future<void> setup(WidgetTester t, {bool narrow = false, String? path}) async {
     d = DeskHarness(t, NotepadApp.open, dark: narrow);
     await d.mount(size: narrow ? const Size(320, 332) : const Size(1070, 680), scale: narrow ? 2 : 1);

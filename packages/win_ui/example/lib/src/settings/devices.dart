@@ -22,7 +22,7 @@ extension _Devices on _Page {
       builder: (dialog) => WinFluent(
         child: WinDialog(
           title: printersOnly ? '添加打印机' : '添加设备',
-          actions: [WinButton(onTap: (_) => Navigator.pop(dialog), child: '取消')],
+          actions: [Button(onTap: (_) => Navigator.pop(dialog), child: '取消')],
           child: group([
             if (choices.isEmpty)
               note('未找到其他设备。请检查无线连接，或移除已配对的设备后重试。')

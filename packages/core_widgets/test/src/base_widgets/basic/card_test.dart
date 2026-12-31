@@ -10,6 +10,10 @@ import '../../../support/semantics.dart';
 
 void main() {
   final binding = ElSemanticsTestBinding();
+  final buttonSurface = find.descendant(
+    of: find.byType(Button),
+    matching: find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.button == true),
+  );
   setUp(binding.resetSemanticsRecords);
 
   Widget host(Widget child) => Directionality(
@@ -53,7 +57,7 @@ void main() {
 
     content.value = Button(onTap: (_) {}, child: '查看物流');
     await tester.pump();
-    expect(tester.getSemantics(find.byType(Button)).label, '查看物流');
+    expect(tester.getSemantics(buttonSurface).label, '查看物流');
 
     content.value = '已签收';
     await tester.pump();
@@ -163,7 +167,7 @@ void main() {
       tester.getSemantics(find.byType(Card)),
       isSemantics(label: '订单操作', hasEnabledState: true, isEnabled: false, isSelected: true, isButton: false),
     );
-    expect(tester.getSemantics(button), isSemantics(label: '复制单号', hasTapAction: false));
+    expect(tester.getSemantics(buttonSurface), isSemantics(label: '复制单号', hasTapAction: false));
     buttonNode.requestFocus();
     await tester.pump();
     expect(buttonNode.hasPrimaryFocus, isFalse);
@@ -174,7 +178,7 @@ void main() {
     expect(tester.element(button), same(element));
     expect(tester.getSemantics(find.byType(Card)), isSemantics(hasEnabledState: true, isEnabled: true));
     expect(buttonNode.canRequestFocus, isTrue);
-    expect(tester.getSemantics(button), isSemantics(label: '复制单号', hasTapAction: true));
+    expect(tester.getSemantics(buttonSurface), isSemantics(label: '复制单号', hasTapAction: true));
     await tester.tap(button);
     expect(taps, 1);
   });
@@ -200,7 +204,7 @@ void main() {
       final child = binding.reachableNodes.singleWhere((node) => node.label == label);
       expect(binding.nodes[card.id]!.children, contains(child.id));
     }
-    final button = tester.getSemantics(find.byType(Button));
+    final button = tester.getSemantics(buttonSurface);
     button.owner!.performAction(button.id, SemanticsAction.tap);
     expect(copies, 1);
   });

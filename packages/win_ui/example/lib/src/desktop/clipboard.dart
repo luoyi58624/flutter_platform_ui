@@ -185,9 +185,9 @@ class _DesktopClipboardState extends State<DesktopClipboard> {
                 ),
                 if (!enabled) ...[
                   const SizedBox(height: 18),
-                  WinButton(
+                  Button(
                     key: const ValueKey('enable-clips'),
-                    primary: true,
+                    type: .primary,
                     onTap: (_) => files.historyEnabled = true,
                     child: '开启',
                   ),

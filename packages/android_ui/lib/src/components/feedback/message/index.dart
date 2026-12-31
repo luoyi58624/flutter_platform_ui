@@ -67,6 +67,7 @@ class const AndroidMessage({
     final local = vars.getStyle(Tokens.message, style)!.resolveEnvironment(context);
     final (bg, ink) = context.useM3 ? _m3Colors(vars, local) : _m2Colors(vars, local);
     final background = Color.alphaBlend(bg, vars.currentBgColor);
+    final closeEvent = !showClose ? null : Button.wrapEvent(onTap: (_) => onClose?.call());
     return Div(
       semantics: .new(container: true, properties: .new(liveRegion: true)),
       style: Style(
@@ -98,10 +99,12 @@ class const AndroidMessage({
           ),
           if (showClose)
             // 消息关闭键的波纹留在面板内，不沿用普通图标按钮向外扩散的 32 半径。
-            Button(
-              semanticLabel: closeLabel,
+            Div(
               disabled: onClose == null,
+              event: closeEvent,
+              semantics: Button.wrapSemantics(disabled: onClose == null, label: closeLabel, onTap: closeEvent?.onTap),
               style: .new(
+                alignment: .center,
                 width: 48,
                 height: 48,
                 borderRadius: .circular(24),
@@ -110,7 +113,6 @@ class const AndroidMessage({
                 cursor: onClose == null ? SystemMouseCursors.forbidden : SystemMouseCursors.click,
                 onFocusVisible: .new(bgColor: ink.withValues(alpha: .12)),
               ),
-              onTap: (_) => onClose?.call(),
               child: Icons.close,
             ).withRipple(center: true, radius: 20, hoverRadius: 24),
         ],

@@ -12,7 +12,11 @@ void main() {
     tester.view
       ..devicePixelRatio = 1
       ..physicalSize = const .new(232, 490);
-    await tester.preview(iosTextSelection(), height: 358);
+    await tester.preview(
+      iosTextSelection(),
+      height: 358,
+      components: noteComponents,
+    );
     final state = tester.state<InputState>(find.byType(CupertinoTextField));
     final start = state.text;
     final at = state

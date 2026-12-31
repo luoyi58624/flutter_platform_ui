@@ -16,7 +16,9 @@ Future<void> main() async {
     WidgetsFlutterBinding.ensureInitialized();
     await BrowserContextMenu.disableContextMenu();
   }
-  runApp(const GalleryApp());
+  const version = bool.fromEnvironment('M3') ? AndroidVersion.m3 : AndroidVersion.m2;
+  Components.instance = const AndroidComponents(version: version);
+  runApp(const App(child: GalleryApp(initialVersion: version)));
 }
 
 /// 在顶栏切换整个画廊的 Material 版本。导航器、当前页面和表单草稿不会重建。
@@ -81,14 +83,15 @@ class _GalleryAppState extends State<GalleryApp> {
         textDirection: _rtl ? .rtl : .ltr,
         child: ThemeModeProvider(
           data: .new(brightness: _dark ? .dark : .light),
-          child: ComponentProvider(
-            components: AndroidComponents(version: _version),
-            style: .new(
-              vars: m3 ? null : colors,
-              onDark: m3 ? null : .new(vars: colors),
-              direction: _rtl ? .rtl : .ltr,
-              fontSize: 14,
-              textDecorationLine: .none,
+          child: Div(
+            style: AndroidComponents(version: _version).style.merge(
+              .new(
+                vars: m3 ? null : colors,
+                onDark: m3 ? null : .new(vars: colors),
+                direction: _rtl ? .rtl : .ltr,
+                fontSize: 14,
+                textDecorationLine: .none,
+              ),
             ),
             child: child!,
           ),
@@ -155,13 +158,17 @@ class _GalleryAppState extends State<GalleryApp> {
                 },
               ),
               actions: [
-                AndroidButton(
+                Button(
                   key: const .new('version'),
                   variant: .outline,
                   type: .primary,
                   semanticLabel: '切换到 $target',
                   style: .new(minWidth: 48, padding: .symmetric(horizontal: wide ? 16 : 8)),
-                  onTap: (_) => setState(() => _version = m3 ? .m2 : .m3),
+                  onTap: (_) {
+                    // 只在画廊切换同一套 Android 实现的外观；页面和导航器保持挂载。
+                    setState(() => _version = m3 ? .m2 : .m3);
+                    Components.instance = AndroidComponents(version: _version);
+                  },
                   child: wide ? '切换到 $target' : target,
                 ),
                 AndroidIconButton(
@@ -209,7 +216,7 @@ class _GalleryAppState extends State<GalleryApp> {
                                       children: [
                                         Div(
                                           style: .new(alignment: .centerStart),
-                                          child: AndroidButton(
+                                          child: Button(
                                             key: const .new('back'),
                                             // 打开详情后直接进入示例区，不必先遍历整列目录。
                                             autofocus: wide,
@@ -330,7 +337,7 @@ class _NavigationState extends State<_Navigation> {
   @override
   Widget build(BuildContext context) {
     final vars = Div.of(context);
-    final m3 = (ComponentProvider.of(context) as AndroidComponents).version == .m3;
+    final m3 = (Components.instance as AndroidComponents).version == .m3;
     final active = vars.primary;
     final entries = _matches(_query);
     final extent = (MediaQuery.textScalerOf(context).scale(14) * 1.5 + 24).clamp(m3 ? 56.0 : 46.0, double.infinity);
@@ -341,7 +348,7 @@ class _NavigationState extends State<_Navigation> {
       final color = selected ? active : vars.textColor.withValues(alpha: .84);
       return Padding(
         padding: const .symmetric(vertical: 2),
-        child: AndroidButton(
+        child: Button(
           key: ValueKey('nav-${entry?.id ?? 'home'}'),
           block: true,
           variant: .text,

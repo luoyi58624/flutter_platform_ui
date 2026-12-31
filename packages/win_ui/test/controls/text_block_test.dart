@@ -7,19 +7,22 @@ void main() {
   testWidgets('只读文本拖选并跨行全选，不创建键盘编辑会话，复用控制器后不复制旧文字', (t) async {
     final selection = SelectionController();
     addTearDown(selection.dispose);
-    Widget body(String text, {bool selectable = true}) => WidgetsApp(
-      color: const Color(0xff0078d4),
-      builder: (context, _) => ComponentProvider(
-        components: const WinComponents(),
-        child: Center(
-          child: WinTextBlock(
-            text,
-            controller: selectable ? selection : null,
-            style: const .new(fontSize: 20, lineHeight: 1),
+    Widget body(String text, {bool selectable = true}) {
+      Components.instance = const WinComponents();
+      return App(
+        child: WidgetsApp(
+          color: const Color(0xff0078d4),
+          builder: (context, _) => Center(
+            child: WinTextBlock(
+              text,
+              controller: selectable ? selection : null,
+              style: const .new(fontSize: 20, lineHeight: 1),
+            ),
           ),
         ),
-      ),
-    );
+      );
+    }
+
     await t.pumpWidget(body('abcdef\n123456'));
     await t.pumpAndSettle();
     final bounds = t.getRect(find.byType(WinTextBlock));

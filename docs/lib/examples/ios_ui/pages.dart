@@ -7,14 +7,16 @@ import 'package:ios_ui/ios_ui.dart';
 @Preview(name: 'Poster gallery', group: 'iOS', size: .new(382, 452))
 Widget iosPages() => const CupertinoApp(
   initialRoute: '/',
-  version: .ios26,
   home: CupertinoPageScaffold(
     navigationBar: CupertinoNavigationBar(middle: 'Prints'),
     child: _Gallery(),
   ),
 );
 
-void main() => runApp(iosPages());
+void main() {
+  Components.instance = const CupertinoComponents(version: .ios26);
+  runApp(App(child: iosPages()));
+}
 
 class _Gallery extends StatelessWidget {
   const _Gallery();

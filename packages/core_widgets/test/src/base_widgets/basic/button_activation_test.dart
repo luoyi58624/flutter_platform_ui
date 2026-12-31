@@ -36,23 +36,22 @@ class _MeasuredButton extends Button {
 }
 
 void main() {
-  final buttonSurface = find.byType(Button);
+  final buttonSurface = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.button == true);
   Widget buttons(Widget child) => Directionality(textDirection: .ltr, child: child);
 
-  testWidgets('Widget 保留原始声明，Element 补齐布局并复用无点击的语义', (tester) async {
+  testWidgets('Widget 保留原始声明，只有非块级按钮增加收缩布局', (tester) async {
     const plain = Button(child: '查看');
     const event = Event(config: EventConfig(keyboardActivation: .none));
     const other = Button(event: event, child: '详情');
     const block = Button(block: true, disabled: true, onTap: _Actions.tap);
     expect(plain.style, isNull);
-    expect(plain.semantics, isNull);
     expect(plain.event, isNull);
     expect(other.event, same(event));
     await tester.pumpWidget(buttons(const Column(children: [plain, other, block])));
     final [first, second, last] = tester.renderObjectList<RenderDiv>(buttonSurface).toList();
-    expect(first.committedResolvedStyle.box.widthFactor, 1);
-    expect(first.semantics, same(second.semantics));
-    expect(last.size.width, tester.getSize(find.byType(Column)).width);
+    expect(find.byType(Center), findsNWidgets(2));
+    expect(first.semantics!.properties.button, isTrue);
+    expect(second.semantics!.properties.onTap, isNull);
     expect(last.semantics!.properties.enabled, isFalse);
     expect(last.semantics!.properties.onTap, isNull);
   });
@@ -78,7 +77,7 @@ void main() {
 
     for (final selected in <bool?>[null, false, true, null]) {
       await tester.pumpWidget(scene(selected));
-      final button = tester.element<ButtonElement>(buttonSurface);
+      final button = tester.element<DivElement>(buttonSurface);
       expect(button.selected, selected == true);
       expect(button.currentStyle.box.bgColor, selected == true ? active : base);
       final flags = tester.getSemantics(buttonSurface).getSemanticsData().flagsCollection;
@@ -97,92 +96,54 @@ void main() {
     expect(props.onTap, isNull);
   });
 
-  testWidgets('常量按钮原地响应预设的新增、更新和移除，预设不混入内置外观', (tester) async {
-    const button = Button(child: SizedBox(width: 24, height: 12));
-    Widget scene(ButtonThemeData? data) => buttons(
-      Div(
-        style: .new(vars: {Tokens.button: ?data}),
-        child: const Center(child: button),
+  testWidgets('加载期间保留按钮测量，阻断指针、键盘和旧的读屏操作', (tester) async {
+    var calls = 0;
+    Widget scene(bool loading) => buttons(
+      Center(
+        child: Button(
+          autofocus: true,
+          loading: loading,
+          onTap: (_) => calls++,
+          child: const SizedBox(width: 84, height: 34),
+        ),
       ),
     );
-    await tester.pumpWidget(scene(null));
-    final element = tester.element<ButtonElement>(buttonSurface);
-    expect(tester.getSize(buttonSurface), const Size(52, 36));
-    for (final height in [36.0, 48.0]) {
-      await tester.pumpWidget(scene(.new(height: height, rounded: 8, iconSize: 18, fontSize: 17)));
-      expect(tester.element(buttonSurface), same(element));
-      expect(tester.getSize(buttonSurface).height, height);
-      final style = element.currentStyle;
-      expect(style.box.borderRadius, BorderRadius.circular(8));
-      expect(style.box.padding, isNull);
-      expect(style.box.bgColor, isNull);
-      expect(style.inheritedBox.iconSize, 18);
-      expect(style.textStyle.fontSize, 17);
-    }
-    await tester.pumpWidget(scene(null));
-    expect(tester.element(buttonSurface), same(element));
-    expect(tester.getSize(buttonSurface), const Size(52, 36));
-    expect(element.currentStyle.box.borderRadius, BorderRadius.circular(7));
+    await tester.pumpWidget(scene(false));
+    await tester.pump();
+    final size = tester.getSize(buttonSurface);
+    final activate = tester.widget<Div>(buttonSurface).semantics!.properties.onTap!;
+    await tester.pumpWidget(scene(true));
+    expect(tester.getSize(buttonSurface), size);
+    expect(tester.widget<Div>(buttonSurface).disabled, isTrue);
+    expect(tester.widget<Div>(buttonSurface).semantics!.properties.onTap, isNull);
+    expect(find.byType(Progress), findsOneWidget);
+    await tester.tap(buttonSurface, warnIfMissed: false);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    activate();
+    expect(calls, 0);
+    await tester.pumpWidget(scene(false));
+    await tester.tap(buttonSurface);
+    expect(calls, 1);
   });
 
-  testWidgets('按钮只消费上层主题，自身变量传给后代，显式样式优先', (tester) async {
-    const label = Div(child: '正文');
-    const theme = ButtonThemeData(
-      height: 50,
-      blockHeight: 60,
-      rounded: 12,
-      iconSize: 22,
-      bgColor: .new(0xffeeeeee),
-      borderWidth: 3,
-      borderColor: .new(0xff006b79),
-    );
+  testWidgets('基础按钮把自己的变量传给后代，不捎带平台预设', (tester) async {
+    const label = SizedBox(width: 32, height: 20);
     await tester.pumpWidget(
       buttons(
-        const Div(
-          style: .new(vars: {Tokens.button: theme}),
-          child: Column(
-            mainAxisSize: .min,
-            children: [
-              Button(block: true, child: '预设'),
-              Button(
-                block: true,
-                style: .new(vars: {Tokens.button: ButtonThemeData(rounded: 0)}),
-                child: label,
-              ),
-              Button(
-                style: .new(height: 24, borderRadius: .all(.circular(3)), bgColor: .new(0xff112233), border: .all()),
-              ),
-            ],
+        const Center(
+          child: Div(
+            style: .new(vars: {Tokens.button: Style(bgColor: .new(0xff2288cc))}),
+            child: Button(
+              style: .new(vars: {#size: 12}),
+              child: label,
+            ),
           ),
         ),
       ),
     );
-    final first = tester.element<ButtonElement>(buttonSurface.first).currentStyle;
-    final local = tester.element<ButtonElement>(buttonSurface.at(1)).currentStyle;
-    final last = tester.element<ButtonElement>(buttonSurface.last).currentStyle;
-    expect(tester.getSize(buttonSurface.first).height, 60);
-    expect(first.box.borderRadius, BorderRadius.circular(12));
-    expect(first.box.bgColor, theme.bgColor);
-    expect(first.box.border!.borderTop.borderWidth, 3);
-    expect(first.box.border!.borderTop.borderColor, theme.borderColor);
-    expect(local.box.borderRadius, isNull);
-    expect(local.box.bgColor, isNull);
-    expect(local.box.border, isNull);
-    expect(local.inheritedBox.iconSize, isNot(22));
-    expect(tester.getSize(buttonSurface.at(1)).height, lessThan(60));
-    expect(Div.of(tester.element(find.byWidget(label))).getVar<ButtonThemeData>(Tokens.button)?.rounded, 0);
-    expect(first.inheritedBox.iconSize, 22);
-    expect(tester.getSize(buttonSurface.last).height, 24);
-    expect(last.box.borderRadius, BorderRadius.circular(3));
-    expect(last.box.bgColor, const Color(0xff112233));
-    expect(last.box.border, const Border.all());
-  });
-
-  test('主题只传边色时默认 1 像素，显式零宽可清除描边', () {
-    const theme = ButtonThemeData(borderColor: .new(0xff123456));
-    expect(theme.border!.borderTop.borderWidth, 1);
-    expect(theme.merge(const .new(borderWidth: 0)).border, isNull);
-    expect(theme.copyWith(borderColor: null).border, isNull);
+    expect(tester.getSize(buttonSurface), const Size(32, 20));
+    expect(tester.renderObject<RenderDiv>(buttonSurface).committedResolvedStyle.box.bgColor, isNull);
+    expect(Div.of(tester.element(find.byWidget(label))).getVar<int>(#size), 12);
   });
 
   testWidgets('显式样式的按钮不订阅外层预设，换主题时复用事件与读屏回调', (tester) async {
@@ -191,14 +152,14 @@ void main() {
       final button = _MeasuredButton(reads);
       Widget scene(double height) => buttons(
         Div(
-          style: .new(vars: {Tokens.button: ButtonThemeData(height: height)}),
+          style: .new(vars: {Tokens.button: Style(minHeight: height)}),
           child: Center(child: button),
         ),
       );
       reads.clear();
       await tester.pumpWidget(scene(36));
       expect(reads, unorderedEquals(['style', 'event']));
-      final box = tester.renderObject<RenderDiv>(find.byWidget(button));
+      final box = tester.renderObject<RenderDiv>(buttonSurface);
       final semantics = box.semantics;
       final size = box.size;
       reads.clear();
@@ -245,7 +206,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     expect(_Actions.calls, ['tap', 'tap', 'tap', 'event']);
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
-    box.semantics!.properties.onTap!();
+    tester.renderObject<RenderDiv>(buttonSurface).semantics!.properties.onTap!();
     expect(_Actions.calls, ['tap', 'tap', 'tap', 'event', 'event', 'event']);
   });
 
@@ -337,12 +298,12 @@ void main() {
     );
     await show(1);
     await tester.pump();
-    expect(tester.widget<Button>(buttonSurface).child, icon);
+    expect(tester.widget<Div>(buttonSurface).child, icon);
     expect(tester.getSize(buttonSurface).height, 24);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await show(2);
     expect(node.hasPrimaryFocus, isTrue);
-    expect(tester.widget<Button>(buttonSurface).child, icon);
+    expect(tester.widget<Div>(buttonSurface).child, icon);
     expect(tester.getSize(buttonSurface).height, 44);
     final semantics = tester.renderObject<RenderDiv>(buttonSurface).semantics!.properties;
     expect(semantics.label, '展开');

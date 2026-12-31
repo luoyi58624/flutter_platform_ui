@@ -149,15 +149,15 @@ class _PadState extends State<NotepadApp> {
       builder: (ctx) => WinDialog(
         title: '记事本',
         actions: [
-          WinButton(
+          Button(
             key: const ValueKey('note-keep'),
             autofocus: true,
-            primary: true,
+            type: .primary,
             onTap: (_) => Navigator.pop(ctx, true),
             child: '保存(S)',
           ),
-          WinButton(key: const ValueKey('note-discard'), onTap: (_) => Navigator.pop(ctx, false), child: '不保存(N)'),
-          WinButton(key: const ValueKey('note-cancel'), onTap: (_) => Navigator.pop(ctx), child: '取消'),
+          Button(key: const ValueKey('note-discard'), onTap: (_) => Navigator.pop(ctx, false), child: '不保存(N)'),
+          Button(key: const ValueKey('note-cancel'), onTap: (_) => Navigator.pop(ctx), child: '取消'),
         ],
         child: Text(
           '你想将更改保存到 ${file?.name ?? '无标题'} 吗？',

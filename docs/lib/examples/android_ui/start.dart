@@ -12,7 +12,10 @@ import 'package:android_ui/android_ui.dart';
 Widget m2Start() => const AndroidStartExample();
 
 // #region setup
-void main() => runApp(const AndroidStartExample());
+void main() {
+  Components.instance = const AndroidComponents();
+  runApp(const App(child: AndroidStartExample()));
+}
 
 /// Install the preset above routes and overlays.
 class AndroidStartExample extends StatelessWidget {
@@ -39,9 +42,9 @@ class AndroidStartExample extends StatelessWidget {
       settings: settings,
       pageBuilder: (context, _, _) => builder(context),
     ),
-    builder: (_, navigator) => ComponentProvider(
-      components: AndroidComponents(version: version),
-      style: const .new(fontSize: 14),
+    builder: (_, navigator) => Div(
+      style: AndroidComponents(version: version).style
+          .merge(const .new(fontSize: 14)),
       child: navigator!,
     ),
     home: Center(child: child),
@@ -57,7 +60,7 @@ class _Counter extends HookWidget {
     // #region usage
     final count = useState(0);
 
-    return AndroidButton(
+    return Button(
       type: .primary,
       onTap: (_) => count.value++,
       child: 'Clicks: ${count.value}',

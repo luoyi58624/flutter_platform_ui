@@ -1,11 +1,11 @@
 import 'package:core_widgets/base_widgets.dart' as base;
-import 'package:core_widgets/cores.dart' show ComponentProvider, Div, Text;
+import 'package:core_widgets/base_widgets.dart' show Button, Components;
+import 'package:core_widgets/cores.dart' show Div, Text;
 import 'package:core_widgets/style.dart' as core show Style;
 import 'package:core_widgets/flutter_widgets.dart';
 
 import '../../../app/index.dart';
 import '../../../windows/dialog/index.dart';
-import '../../basic/button/index.dart';
 import '../calendar/index.dart';
 import '../input_frame/index.dart';
 import '../../skin/index.dart';
@@ -100,7 +100,7 @@ class WinTimePicker extends base.TimePicker with _WindowsPicker<Duration> {
     final short = MediaQuery.sizeOf(context).height < 510 || MediaQuery.textScalerOf(context).scale(14) > 21;
     return base.Picker<int>(
       value: data.selected,
-      columnLabels: (ComponentProvider.of(context) as WinComponents).labels == .english
+      columnLabels: (Components.instance as WinComponents).labels == .english
           ? ['Hour', 'Min', if (showSeconds) 'Sec']
           : ['时', '分', if (showSeconds) '秒'],
       columns: [
@@ -170,8 +170,8 @@ mixin _WindowsPicker<T extends Object> on base.PickerField<T> {
               title: semanticLabel ?? _title,
               padding: const EdgeInsets.fromLTRB(18, 6, 18, 14),
               actions: [
-                WinButton(primary: true, onTap: (_) => Navigator.pop(dialog, true), child: confirmText),
-                WinButton(onTap: (_) => Navigator.pop(dialog, false), child: cancelText),
+                Button(type: .primary, onTap: (_) => Navigator.pop(dialog, true), child: confirmText),
+                Button(onTap: (_) => Navigator.pop(dialog, false), child: cancelText),
               ],
               child: session.build((context, _) => buildPanel(context, session)),
             ),

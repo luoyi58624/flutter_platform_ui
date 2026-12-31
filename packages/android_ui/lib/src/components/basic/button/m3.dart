@@ -1,10 +1,16 @@
 part of 'index.dart';
 
-extension on AndroidButton {
+extension on AndroidButtonState {
   /// 普通按钮浮在低层表面；有语义色时为填充按钮，未指定颜色的 flat 使用次级容器色。
   Style _m3Surface(BuildContext context) {
+    final type = widget.type;
+    final variant = widget.variant;
+    final loading = widget.loading;
+    final style = widget.style;
+    final block = widget.block;
     final vars = Div.of(context);
-    final theme = vars.getVar<ButtonThemeData>(Tokens.button)!;
+    final theme = vars.getStyle(Tokens.button)!;
+    final height = block ? vars.getVar<double>(Tokens.buttonBlockHeight) ?? theme.minHeight : theme.minHeight;
     final raised = variant == .base && type == null;
     final filled = variant == .base || variant == .flat;
     final accent = vars.getThemeColor(type ?? .primary);
@@ -22,18 +28,19 @@ extension on AndroidButton {
         local?.color ?? (bg == fill || bg.a == 0 ? label : vars.onFill(Color.alphaBlend(bg, vars.currentBgColor)));
     final muted = vars.textColor.withValues(alpha: .38);
     final faint = vars.textColor.withValues(alpha: .12);
-    Border? edge(Color? color) => variant == .outline ? .all(borderWidth: theme.borderWidth, borderColor: color) : null;
+    Border? edge(Color? color) =>
+        variant == .outline ? .all(borderWidth: theme.border?.borderTop.borderWidth ?? 1, borderColor: color) : null;
 
     return Style(
-      width: minTapHeight != null && block ? '100%' : null,
-      alignment: minTapHeight == null ? null : .center,
-      widthFactor: minTapHeight != null && !block ? 1 : null,
-      heightFactor: minTapHeight == null ? null : 1,
+      width: block ? '100%' : null,
+      alignment: .center,
+      widthFactor: block ? null : 1,
+      heightFactor: 1,
       minWidth: style?.width == null ? 64 : null,
-      minHeight: style?.height == null ? theme.heightFor(block: block) : null,
+      minHeight: style?.height == null ? height : null,
       padding: .symmetric(horizontal: variant == .text ? 12 : 24),
       clipBehavior: .antiAlias,
-      borderRadius: .circular(theme.rounded!),
+      borderRadius: theme.borderRadius,
       fontSize: theme.fontSize,
       fontWeight: .w500,
       lineHeight: 20 / 14,
@@ -43,7 +50,7 @@ extension on AndroidButton {
       color: ink,
       iconColor: ink,
       vars: {Tokens.currentColor: ink},
-      border: edge(theme.borderColor),
+      border: edge(theme.border?.borderTop.borderColor),
       userSelect: .none,
       cursor: SystemMouseCursors.click,
       boxShadow: raised ? AndroidShadow.card : null,

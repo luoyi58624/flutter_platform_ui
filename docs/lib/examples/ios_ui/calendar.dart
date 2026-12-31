@@ -7,14 +7,16 @@ import 'package:ios_ui/ios_ui.dart';
 /// Browse months without changing a weekday booking.
 @Preview(name: 'Weekday calendar', group: 'iOS', size: .new(386, 466))
 Widget iosCalendar() => const CupertinoApp(
-  version: .ios26,
   initialRoute: '/',
   home: CupertinoPageScaffold(
     child: Center(child: Scroll.single(child: _Dates())),
   ),
 );
 
-void main() => runApp(iosCalendar());
+void main() {
+  Components.instance = const CupertinoComponents(version: .ios26);
+  runApp(App(child: iosCalendar()));
+}
 
 class _Dates extends HookWidget {
   const _Dates();

@@ -1,3 +1,4 @@
+import 'package:core_widgets/base_widgets.dart' show Components;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/src/cores/div/event/engin.dart' show EventInputBinding;
@@ -424,17 +425,15 @@ void main() {
   testWidgets('硬边界只报告未被效果消耗的手势余量，定位夹断不算越界', (tester) async {
     final key = GlobalKey<ScrollState>();
     final excess = <double>[];
+    Components.instance = const _NoEdge();
     await tester.pumpWidget(
       host(
-        ComponentProvider(
-          components: const _NoEdge(),
-          child: NotificationListener<OverscrollNotification>(
-            onNotification: (n) {
-              excess.add(n.overscroll);
-              return false;
-            },
-            child: Scroll.single(key: key, physics: .clamp, child: const SizedBox(height: 900)),
-          ),
+        NotificationListener<OverscrollNotification>(
+          onNotification: (n) {
+            excess.add(n.overscroll);
+            return false;
+          },
+          child: Scroll.single(key: key, physics: .clamp, child: const SizedBox(height: 900)),
         ),
       ),
     );

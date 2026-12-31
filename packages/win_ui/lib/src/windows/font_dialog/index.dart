@@ -1,8 +1,7 @@
-import 'package:core_widgets/base_widgets.dart' show SelectOption;
+import 'package:core_widgets/base_widgets.dart' show Button, SelectOption;
 import 'package:core_widgets/cores.dart' show Div, Stack, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 
-import '../../components/basic/button/index.dart';
 import '../../components/form/color_palette/index.dart';
 import '../../components/form/combo_box/index.dart';
 import '../../components/basic/group_box/index.dart';
@@ -169,13 +168,13 @@ class _FontState extends State<_FontDialog> {
     final paper = skin.contrast ? skin.paper : Color(skin.dark ? 0xff202020 : 0xfff0f0f0);
     final format = _format;
     final regular = skin.classic && scale <= 1.01;
-    final ok = WinButton(
+    final ok = Button(
       disabled: format == null,
       onTap: (_) => _accept(),
       child: '确定',
       style: regular ? d.buttonStyle(skin, columns: 45, primary: format != null) : null,
     );
-    final cancel = WinButton(
+    final cancel = Button(
       onTap: (_) => Navigator.pop(context),
       child: '取消',
       style: regular ? d.buttonStyle(skin, columns: 45) : null,

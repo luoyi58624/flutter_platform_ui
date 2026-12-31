@@ -4,10 +4,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ios_ui/ios_ui.dart';
 
 void main() {
-  Widget host(Widget child) => CupertinoApp(
-    version: .ios26,
-    home: Center(child: SizedBox(width: 300, child: child)),
-  );
+  Widget host(Widget child) {
+    Components.instance = const CupertinoComponents(version: .ios26);
+    return App(
+      child: CupertinoApp(
+        home: Center(child: SizedBox(width: 300, child: child)),
+      ),
+    );
+  }
+
   final wheels = find.byType(ListWheelScrollView);
   Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
   Finder row(int i, String text) => find.descendant(of: wheels.at(i), matching: label(text));

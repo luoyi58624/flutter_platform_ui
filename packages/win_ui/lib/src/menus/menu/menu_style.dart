@@ -14,7 +14,7 @@ class _MenuSkin {
     final _MenuSurface surface;
     if (MediaQuery.maybeHighContrastOf(context) ?? false) {
       surface = .contrast;
-    } else if ((ComponentProvider.of(context) as WinComponents).win7) {
+    } else if ((Div.of(context).getVar<bool>(#win7) ?? (Components.instance as WinComponents).win7)) {
       surface = .aero;
     } else {
       surface = shell ? .shell : .desktop;

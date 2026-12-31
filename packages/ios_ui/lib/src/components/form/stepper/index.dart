@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:core_widgets/base_widgets.dart' show FormModelValueMixin;
+import 'package:core_widgets/base_widgets.dart' show FormModelValueMixin, TokenExt;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart' show Style;

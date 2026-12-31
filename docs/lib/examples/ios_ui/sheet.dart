@@ -11,7 +11,10 @@ import 'start.dart' show IosStartExample;
 Widget iosSheet() =>
     const IosStartExample(version: .ios26, fill: true, child: _Trip());
 
-void main() => runApp(iosSheet());
+void main() {
+  Components.instance = const CupertinoComponents(version: .ios26);
+  runApp(App(child: iosSheet()));
+}
 
 class _Trip extends HookWidget {
   const _Trip();
@@ -97,7 +100,8 @@ class _Trip extends HookWidget {
               ),
               child: 'Sep 12 – 18  ·  6 nights',
             ),
-            CupertinoButton.filled(
+            Button(
+              variant: .flat,
               block: true,
               onTap: (_) => edit(),
               child: 'Edit trip',
@@ -126,14 +130,15 @@ class _Editor extends HookWidget {
             children: [
               Flexible(
                 flex: 3,
-                child: CupertinoButton(
+                child: Button(
                   onTap: (_) => CupertinoSheet.pop(context),
                   child: 'Cancel',
                 ),
               ),
               Flexible(
                 flex: 2,
-                child: CupertinoButton.filled(
+                child: Button(
+                  variant: .flat,
                   onTap: (_) => CupertinoSheet.pop(context, draft.value),
                   child: 'Save',
                 ),

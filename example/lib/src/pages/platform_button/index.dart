@@ -1,13 +1,13 @@
-import 'package:core_widgets/base_widgets.dart' show ButtonGroup, ButtonGroupItem;
+import 'package:core_widgets/base_widgets.dart' show Button, ButtonGroup, ButtonGroupItem, Components;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
 
 import '../example_page.dart';
-import 'button.dart';
 import 'desktop.dart';
 import 'mobile.dart';
 
-export 'button.dart' show Button, ButtonState, PlatformComponents;
+export 'package:core_widgets/base_widgets.dart' show Button, ButtonState;
+
 export 'desktop.dart' show DesktopButtonState, DesktopComponents;
 export 'mobile.dart' show MobileButtonState, MobileComponents;
 
@@ -20,29 +20,43 @@ class PlatfromCompoentExample extends StatefulWidget {
 }
 
 class _PlatformExampleState extends State<PlatfromCompoentExample> {
-  static const _implementations = <ButtonGroupItem<PlatformComponents>>[
+  static const _implementations = <ButtonGroupItem<Components>>[
     .new(value: DesktopComponents(), child: '桌面端'),
     .new(value: MobileComponents(), child: '移动端'),
     .new(value: MobileComponents(ripple: true), child: '移动端 + 波纹'),
   ];
 
+  late final Components _original;
   int _count = 0;
 
   @override
+  void initState() {
+    super.initState();
+    _original = Components.instance;
+  }
+
+  @override
+  void dispose() {
+    // 只有这个预览页允许临时切换，不把演示选择留给后来打开的页面。
+    Components.instance = _original;
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final components = PlatformComponents.instance;
+    final components = Components.instance;
     return ExamplePage(
       title: '按钮多态',
       child: Column(
         children: [
           Padding(
             padding: const .fromLTRB(16, 24, 16, 10),
-            child: ButtonGroup<PlatformComponents>.single(
+            child: ButtonGroup<Components>.single(
               autofocus: true,
               items: _implementations,
               value: components,
               onChanged: (next) {
-                if (next != null) setState(() => PlatformComponents.instance = next);
+                if (next != null) setState(() => Components.instance = next);
               },
             ),
           ),

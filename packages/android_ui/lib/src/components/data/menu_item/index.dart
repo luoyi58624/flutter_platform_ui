@@ -90,7 +90,7 @@ abstract final class AndroidMenuInk {
   static Color foreground(BuildContext context) {
     final theme = Div.of(context);
     if (context.useM3) return theme.textColor;
-    final defaults = ComponentProvider.of(context).style.vars;
+    final defaults = Components.instance.style.vars;
     return !theme.isDark && theme.textColor == defaults?[Tokens.textColor] ? const .new(0xde000000) : theme.textColor;
   }
 

@@ -97,9 +97,9 @@ class _Page extends State<SettingsBody> {
   Widget to(SettingPage target, {String? label, double bottom = 12}) =>
       link(label ?? target.title, () => open(target), bottom: bottom);
   Widget button(String label, VoidCallback? press, {bool primary = false, double bottom = 18, String? id}) => block(
-    WinButton(
+    Button(
       key: id == null ? null : ValueKey(id),
-      primary: primary,
+      type: primary ? .primary : null,
       disabled: press == null,
       onTap: press == null ? null : (_) => press(),
       child: label,

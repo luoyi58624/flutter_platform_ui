@@ -1,4 +1,5 @@
-import 'package:core_widgets/cores.dart' show ComponentProvider, Div, PointerEventDetails, Positioned, Stack, Text;
+import 'package:core_widgets/base_widgets.dart' show Components;
+import 'package:core_widgets/cores.dart' show Div, PointerEventDetails, Positioned, Stack, Text;
 import 'package:core_widgets/style.dart' show Style;
 import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:flutter/services.dart';
@@ -200,7 +201,7 @@ class _CalendarState extends State<WinCalendar> {
     final start = (month.weekday - widget.firstWeekday) % 7;
     final height = widget.rowHeight;
     final fill = ink.withValues(alpha: .13);
-    final labels = (ComponentProvider.of(context) as WinComponents).labels;
+    final labels = (Components.instance as WinComponents).labels;
     final english = labels == .english;
     final page = (month, start, height, ink, tint, labels);
     if (page != _pageKey && _level == .day) {

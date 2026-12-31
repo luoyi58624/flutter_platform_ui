@@ -84,7 +84,7 @@ class _DemoCodeState extends State<DemoCode> {
         child: MergeSemantics(
           child: Div(
             semantics: .new(expanded: _open),
-            child: AndroidButton(
+            child: Button(
               key: ValueKey('code-toggle:${widget.path}'),
               type: .primary,
               variant: .text,
@@ -118,7 +118,7 @@ class _DemoCodeState extends State<DemoCode> {
           future: _source ??= DemoSource.load(DefaultAssetBundle.of(context), widget.path),
           builder: (context, state) {
             if (state.connectionState == ConnectionState.done && state.hasError) {
-              return AndroidButton(
+              return Button(
                 type: .primary,
                 variant: .text,
                 onTap: (_) => setState(() => _source = null),

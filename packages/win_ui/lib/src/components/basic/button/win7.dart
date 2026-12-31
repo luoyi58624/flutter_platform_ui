@@ -1,6 +1,6 @@
 part of 'index.dart';
 
-extension on WinButton {
+extension on WinButtonState {
   /// 上半段反光、下半段微暗，按压后翻转内缘高光。边框变化不影响内容布局。
   Style _aero(ControlSkin s) {
     LinearGradient gloss(int top, int upper, int lower, int bottom) => .new(
@@ -10,12 +10,12 @@ extension on WinButton {
     );
     final raised = s.dark
         ? gloss(0xff626262, 0xff525252, 0xff474747, 0xff3a3a3a)
-        : primary
+        : _primary
         ? gloss(0xfffbfdff, 0xfff0f8fd, 0xffdcecf6, 0xffd2eafa)
         : gloss(0xfff8f8f8, 0xffededed, 0xffdddddd, 0xffcfcfcf);
     return .new(
       borderRadius: .circular(3),
-      border: .all(borderColor: primary ? s.stroke : s.edge),
+      border: .all(borderColor: _primary ? s.stroke : s.edge),
       color: s.ink,
       iconColor: s.ink,
       gradient: raised,

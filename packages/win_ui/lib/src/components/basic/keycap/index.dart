@@ -1,7 +1,7 @@
+import 'package:core_widgets/base_widgets.dart' show Button;
 import 'package:core_widgets/style.dart' as core;
 import 'package:core_widgets/flutter_widgets.dart';
 
-import '../button/index.dart';
 import '../repeat_button/index.dart';
 import '../../skin/index.dart';
 
@@ -74,7 +74,7 @@ class const WinKeycap({
             style: base,
             child: child,
           )
-        : WinButton(
+        : Button(
             onTap: onPressed == null ? null : (_) => onPressed!(),
             disabled: onPressed == null,
             semanticLabel: semanticLabel,

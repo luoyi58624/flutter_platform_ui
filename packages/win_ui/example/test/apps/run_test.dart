@@ -28,13 +28,13 @@ void main() {
     await d.settle();
   }
 
-  Finder button(String caption) => find.byWidgetPredicate((w) => w is WinButton && w.child == caption);
+  Finder button(String caption) => find.byWidgetPredicate((w) => w is Button && w.child == caption);
 
   testWidgets('新建任务和运行可来回切换，找不到命令保留输入和焦点，不污染历史', (t) async {
     await setup(t, task: true);
     expect(run.title, '新建任务');
     expect(d.button('最大化'), findsNothing);
-    expect(t.widget<WinButton>(d.key('run-ok')).disabled, true);
+    expect(t.widget<Button>(d.key('run-ok')).disabled, true);
     await d.type('未知文件.exe');
     await d.save('run-new-task');
     expect(s.launch(.run), run);

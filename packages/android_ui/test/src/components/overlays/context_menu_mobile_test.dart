@@ -22,14 +22,14 @@ void main() {
     Style? rootStyle,
     MenuStyle? style,
   }) async {
+    Components.instance = const AndroidComponents();
     await tester.pumpWidget(
-      WidgetsApp(
-        key: UniqueKey(),
-        color: Color(0xffffffff),
-        builder: (_, _) => ComponentProvider(
-          components: const AndroidComponents(),
-          style: rootStyle,
-          child: Overlay.wrap(
+      App(
+        style: rootStyle,
+        child: WidgetsApp(
+          key: UniqueKey(),
+          color: Color(0xffffffff),
+          builder: (_, _) => Overlay.wrap(
             child: AndroidContextMenu(
               usePlatformStyle: true,
               style: style,
@@ -48,12 +48,12 @@ void main() {
   testWidgets('按需读取菜单项：空列表不打开，命令变化不需要重建触发区域', (tester) async {
     final key = GlobalKey<PopupState>();
     var items = const <MenuItem>[];
+    Components.instance = const AndroidComponents();
     await tester.pumpWidget(
-      WidgetsApp(
-        color: const Color(0xffffffff),
-        builder: (_, _) => ComponentProvider(
-          components: const AndroidComponents(),
-          child: Overlay.wrap(
+      App(
+        child: WidgetsApp(
+          color: const Color(0xffffffff),
+          builder: (_, _) => Overlay.wrap(
             child: AndroidContextMenu(popupKey: key, getMenus: () => items, child: const Div()),
           ),
         ),
@@ -280,12 +280,12 @@ void main() {
   testWidgets('触发区按实例选择过渡和面板样式，保留默认触发方式', (tester) async {
     final slide = PopupTransition.slide();
     Future<Popup> popup([PopupTransition? transition]) async {
+      Components.instance = const AndroidComponents();
       await tester.pumpWidget(
-        WidgetsApp(
-          color: Color(0xffffffff),
-          builder: (_, _) => ComponentProvider(
-            components: const AndroidComponents(),
-            child: Overlay.wrap(
+        App(
+          child: WidgetsApp(
+            color: Color(0xffffffff),
+            builder: (_, _) => Overlay.wrap(
               child: AndroidContextMenu(
                 transition: transition ?? slide,
                 style: const .new(itemStyle: .new(minHeight: 52)),

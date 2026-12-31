@@ -7,7 +7,7 @@ import '../support/stage.dart';
 
 void main() {
   const red = Color(0xffff0000), blue = Color(0xff0000ff);
-  Finder button(String label) => find.byWidgetPredicate((w) => w is WinButton && w.child == label);
+  Finder button(String label) => find.byWidgetPredicate((w) => w is Button && w.child == label);
   Future<void> press(WidgetTester t, LogicalKeyboardKey key) async {
     await t.sendKeyEvent(key);
     await t.pumpAndSettle();
@@ -149,7 +149,7 @@ void main() {
     await t.pumpWidget(
       WinStage.build(
         Builder(
-          builder: (context) => WinButton(
+          builder: (context) => Button(
             onTap: (_) async => values.add(await WinColorPicker.show(context, initial: blue, alpha: true)),
             child: '选择',
           ),
@@ -167,7 +167,7 @@ void main() {
     await t.pumpAndSettle();
     t.testTextInput.enterText('F103');
     await t.pumpAndSettle();
-    expect(t.widget<WinButton>(button('完成')).disabled, isTrue);
+    expect(t.widget<Button>(button('完成')).disabled, isTrue);
     t.testTextInput.enterText('#803CAAEF');
     await t.pumpAndSettle();
     await t.tap(button('完成'));

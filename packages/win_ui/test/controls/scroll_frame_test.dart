@@ -7,19 +7,21 @@ import 'package:win_ui/win_ui.dart';
 import '../support/pixels.dart';
 
 void main() {
-  Widget stage(Widget child, {double width = 310, double height = 240}) => WidgetsApp(
-    color: const Color(0xff0078d4),
-    debugShowCheckedModeBanner: false,
-    builder: (context, _) => ThemeModeProvider(
-      data: const ThemeModeData(brightness: .light),
-      child: ComponentProvider(
-        components: const WinComponents(),
-        child: Center(
-          child: SizedBox(width: width, height: height, child: child),
+  Widget stage(Widget child, {double width = 310, double height = 240}) {
+    Components.instance = const WinComponents();
+    return App(
+      child: WidgetsApp(
+        color: const Color(0xff0078d4),
+        debugShowCheckedModeBanner: false,
+        builder: (context, _) => ThemeModeProvider(
+          data: const ThemeModeData(brightness: .light),
+          child: Center(
+            child: SizedBox(width: width, height: height, child: child),
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   testWidgets('固定轨道只关闭本层浮动条，嵌套列表保留独立滚动条', (tester) async {
     final inner = GlobalKey<core.ScrollState>();

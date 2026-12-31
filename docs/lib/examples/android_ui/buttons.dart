@@ -32,7 +32,7 @@ class AndroidButtonsExample extends HookWidget {
           crossAxisAlignment: .center,
           spacing: 8,
           children: [
-            AndroidButton(
+            Button(
               type: .primary,
               child: 'Add',
               onTap: (_) => total.value += copies.value,
@@ -43,7 +43,7 @@ class AndroidButtonsExample extends HookWidget {
               disabled: total.value == 0,
               onTap: (_) => total.value--,
             ),
-            AndroidButton(
+            Button(
               variant: .text,
               disabled: total.value == 0,
               child: 'Clear',

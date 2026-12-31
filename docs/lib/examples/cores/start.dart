@@ -1,4 +1,5 @@
-import 'package:core_widgets/cores.dart' show ComponentProvider, Div;
+import 'package:core_widgets/base_widgets.dart' show App, Components;
+import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
@@ -8,7 +9,10 @@ import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
 Widget coreStart() => const CoreExample();
 
 // #region setup
-void main() => runApp(const CoreExample());
+void main() {
+  Components.instance = const Components();
+  runApp(const App(child: CoreExample()));
+}
 
 /// Put the shared defaults above the navigator and its overlays.
 class CoreExample extends StatelessWidget {
@@ -26,11 +30,8 @@ class CoreExample extends StatelessWidget {
       settings: settings,
       pageBuilder: (context, _, _) => builder(context),
     ),
-    builder: (_, navigator) => ComponentProvider(
-      components: const .new(),
-      style: const .new(fontSize: 15),
-      child: navigator!,
-    ),
+    builder: (_, navigator) =>
+        Div(style: const .new(fontSize: 15), child: navigator!),
     home: Center(child: child),
   );
 }

@@ -96,27 +96,25 @@ void main() {
     addTearDown(t.view.reset);
     var invoked = 0;
     await t.pumpWidget(
-      RepaintBoundary(
-        key: key,
-        child: WinStage.build(
-          Column(
-            children: [
-              WinMenuBar(
-                items: [
-                  MenuItem(
-                    title: 'File',
-                    children: [
-                      const MenuItem(title: 'Disabled', disabled: true),
-                      MenuItem(title: 'New', onPressed: () => invoked++),
-                      const MenuItem(title: 'Open'),
-                    ],
-                  ),
-                ],
-              ),
-            ],
-          ),
-          width: 420,
+      WinStage.build(
+        Column(
+          children: [
+            WinMenuBar(
+              items: [
+                MenuItem(
+                  title: 'File',
+                  children: [
+                    const MenuItem(title: 'Disabled', disabled: true),
+                    MenuItem(title: 'New', onPressed: () => invoked++),
+                    const MenuItem(title: 'Open'),
+                  ],
+                ),
+              ],
+            ),
+          ],
         ),
+        width: 420,
+        frame: key,
       ),
     );
     await t.pumpAndSettle();
@@ -348,25 +346,23 @@ void main() {
       t.view.physicalSize = const Size(500, 320) * dpr;
       addTearDown(t.view.reset);
       await t.pumpWidget(
-        RepaintBoundary(
-          key: key,
-          child: WinStage.build(
-            const WinContextMenu(
-              style: .new(style: .new(width: 224)),
-              items: [
-                MenuItem(title: '显示图标', selected: true),
-                MenuItem.divider(),
-                MenuItem(title: '粘贴', shortcut: .paste, disabled: true),
-                MenuItem(
-                  title: '刷新',
-                  leading: SizedBox.square(dimension: 16, child: ColoredBox(color: .new(0xff174da8))),
-                ),
-              ],
-              child: SizedBox.expand(),
-            ),
-            dark: dark,
-            width: 500,
+        WinStage.build(
+          const WinContextMenu(
+            style: .new(style: .new(width: 224)),
+            items: [
+              MenuItem(title: '显示图标', selected: true),
+              MenuItem.divider(),
+              MenuItem(title: '粘贴', shortcut: .paste, disabled: true),
+              MenuItem(
+                title: '刷新',
+                leading: SizedBox.square(dimension: 16, child: ColoredBox(color: .new(0xff174da8))),
+              ),
+            ],
+            child: SizedBox.expand(),
           ),
+          dark: dark,
+          width: 500,
+          frame: key,
         ),
       );
       final mouse = await t.createGesture(kind: .mouse, buttons: kSecondaryMouseButton);
@@ -434,19 +430,17 @@ void main() {
     addTearDown(t.view.reset);
     final key = GlobalKey();
     await t.pumpWidget(
-      RepaintBoundary(
-        key: key,
-        child: WinStage.build(
-          const WinContextMenu(
-            items: [
-              MenuItem(title: '打开(O)'),
-              MenuItem(title: '属性(R)'),
-            ],
-            style: .new(style: .new(width: 187.4)),
-            child: SizedBox.expand(),
-          ),
-          width: 500,
+      WinStage.build(
+        const WinContextMenu(
+          items: [
+            MenuItem(title: '打开(O)'),
+            MenuItem(title: '属性(R)'),
+          ],
+          style: .new(style: .new(width: 187.4)),
+          child: SizedBox.expand(),
         ),
+        width: 500,
+        frame: key,
       ),
     );
     final mouse = await t.createGesture(kind: .mouse, buttons: kSecondaryMouseButton);

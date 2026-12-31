@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:core_widgets/base_widgets.dart' show App, Components;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
@@ -60,6 +61,8 @@ Widget _page({
 
 void main() {
   testWidgets('不启用刷新或显式指定实例时不创建预设，默认构建器读到本层滚动状态', (tester) async {
+    final initial = Components.instance;
+    addTearDown(() => Components.instance = initial);
     final inner = GlobalKey<ScrollState>();
     final states = <ScrollState?>[];
     final components = _RefreshComponents((context) {
@@ -68,25 +71,27 @@ void main() {
     });
     const refresher = AndroidRefresher();
     var calls = 0;
-    Widget page({bool enabled = true, Refresher? explicit}) => Directionality(
-      textDirection: .ltr,
-      child: ComponentProvider(
-        components: components,
-        child: Scroll(
-          children: [
-            SizedBox(
-              height: 200,
-              child: Scroll(
-                key: inner,
-                refresher: explicit,
-                onRefresh: enabled ? () async => calls++ : null,
-                children: [const SizedBox(height: 400)],
+    Widget page({bool enabled = true, Refresher? explicit}) {
+      Components.instance = components;
+      return Directionality(
+        textDirection: .ltr,
+        child: App(
+          child: Scroll(
+            children: [
+              SizedBox(
+                height: 200,
+                child: Scroll(
+                  key: inner,
+                  refresher: explicit,
+                  onRefresh: enabled ? () async => calls++ : null,
+                  children: [const SizedBox(height: 400)],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
-    );
+      );
+    }
 
     await tester.pumpWidget(page(enabled: false));
     final state = inner.currentState!;
@@ -464,7 +469,7 @@ void main() {
       expect(tester.getTopLeft(find.byKey(row)).dy, closeTo(gap, .01));
 
       final state = tester.state<ScrollState>(find.byType(Scroll));
-      final builder = ComponentProvider.of(state.context).refresherBuilder;
+      final builder = Components.instance.refresherBuilder;
       final preset = builder(state.context);
       expect(builder(state.context), same(preset));
       final request = state.showRefresh();

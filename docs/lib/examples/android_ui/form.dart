@@ -88,7 +88,7 @@ class const RegistrationActions({
     return Wrap(
       spacing: 8,
       children: [
-        AndroidButton(
+        Button(
           type: .primary,
           child: 'Join',
           onTap: (_) {
@@ -96,7 +96,7 @@ class const RegistrationActions({
             onSubmit();
           },
         ),
-        AndroidButton(
+        Button(
           variant: .outline,
           child: 'Reset',
           onTap: (_) {

@@ -18,21 +18,22 @@ class _NavigationIcons extends AndroidPlatformIcons {
 }
 
 void main() {
-  Widget page({Widget? bar, Widget? footer, Widget? body, Brightness mode = .light, AppBarThemeData? theme}) =>
-      MediaQuery(
-        data: const MediaQueryData(padding: .only(top: 24, bottom: 20)),
-        child: Directionality(
-          textDirection: .ltr,
-          child: ThemeModeProvider(
-            data: ThemeModeData(brightness: mode),
-            child: ComponentProvider(
-              components: const AndroidComponents(),
-              style: theme == null ? null : Style(vars: {Tokens.appBar: theme}),
-              child: Scaffold(appBar: bar, footer: footer, body: body),
-            ),
+  Widget page({Widget? bar, Widget? footer, Widget? body, Brightness mode = .light, AppBarThemeData? theme}) {
+    Components.instance = const AndroidComponents();
+    return MediaQuery(
+      data: const MediaQueryData(padding: .only(top: 24, bottom: 20)),
+      child: Directionality(
+        textDirection: .ltr,
+        child: ThemeModeProvider(
+          data: ThemeModeData(brightness: mode),
+          child: App(
+            style: theme == null ? null : Style(vars: {Tokens.appBar: theme}),
+            child: Scaffold(appBar: bar, footer: footer, body: body),
           ),
         ),
-      );
+      ),
+    );
+  }
 
   final bar = find.byType(AppBar);
   final waves = find.byWidgetPredicate(
@@ -48,14 +49,17 @@ void main() {
       (false, const TestIconPreset(_NavigationIcons()), Icons.arrow_forward),
       (true, const TestIconPreset(_NavigationIcons()), Icons.clear),
     ]) {
+      Components.instance = preset;
       await tester.pumpWidget(
-        WidgetsApp(
-          color: const .new(0xffffffff),
-          navigatorKey: nav,
-          builder: (_, navigator) => ComponentProvider(components: preset, child: navigator!),
-          pageRouteBuilder: <T>(settings, builder) =>
-              PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-          home: const SizedBox.shrink(),
+        App(
+          child: WidgetsApp(
+            color: const .new(0xffffffff),
+            navigatorKey: nav,
+            builder: (_, navigator) => navigator!,
+            pageRouteBuilder: <T>(settings, builder) =>
+                PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
+            home: const SizedBox.shrink(),
+          ),
         ),
       );
       nav.currentState!.push(
@@ -210,14 +214,17 @@ void main() {
       ),
     );
     expect(find.byType(Tooltip), findsNothing);
+    Components.instance = const AndroidComponents();
     await tester.pumpWidget(
-      WidgetsApp(
-        color: const .new(0xffffffff),
-        builder: (_, child) => ComponentProvider(components: const AndroidComponents(), child: child!),
-        pageRouteBuilder: <T>(settings, builder) =>
-            PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-        home: Center(
-          child: AndroidIconButton(icon: Icons.search, tooltip: '搜索', onTap: (_) => taps++),
+      App(
+        child: WidgetsApp(
+          color: const .new(0xffffffff),
+          builder: (_, child) => child!,
+          pageRouteBuilder: <T>(settings, builder) =>
+              PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
+          home: Center(
+            child: AndroidIconButton(icon: Icons.search, tooltip: '搜索', onTap: (_) => taps++),
+          ),
         ),
       ),
     );
@@ -382,11 +389,8 @@ void main() {
   testWidgets('键盘空格按下显示波纹，释放只触发一次', (tester) async {
     final changes = <int>[];
     await tester.pumpWidget(
-      WidgetsApp(
-        color: const .new(0xffffffff),
-        pageRouteBuilder: <T>(settings, builder) =>
-            PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-        home: page(
+      AndroidTestHost.build(
+        Scaffold(
           footer: AndroidBottomTabBar(
             selectedIndex: 0,
             onChanged: changes.add,

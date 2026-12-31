@@ -1,4 +1,5 @@
-import 'package:core_widgets/cores.dart' show Div, Scroll, TokenExt;
+import 'package:core_widgets/base_widgets.dart' show TokenExt;
+import 'package:core_widgets/cores.dart' show Div, Scroll;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
@@ -6,10 +7,12 @@ import 'package:ios_ui/ios_ui.dart';
 
 /// Try a color here, or use the color well to edit a draft.
 @Preview(name: 'Ink colors', group: 'iOS', size: .new(396, 572))
-Widget iosColorPicker() =>
-    const CupertinoApp(version: .ios26, initialRoute: '/', home: _Ink());
+Widget iosColorPicker() => const CupertinoApp(initialRoute: '/', home: _Ink());
 
-void main() => runApp(iosColorPicker());
+void main() {
+  Components.instance = const CupertinoComponents(version: .ios26);
+  runApp(App(child: iosColorPicker()));
+}
 
 class _Ink extends HookWidget {
   const _Ink();

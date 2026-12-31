@@ -97,7 +97,7 @@ void main() {
       await send(t, LogicalKeyboardKey.delete);
       expect(label(t, 'count'), '0 个项目');
       expect(editor.text, '项目');
-      final all = find.byWidgetPredicate((w) => w is WinButton && w.child == '查看全部');
+      final all = find.byWidgetPredicate((w) => w is Button && w.child == '查看全部');
       expect(all.hitTestable(), findsOneWidget);
       expect(t.getBottomLeft(all).dy, lessThan(t.getTopLeft(at('count')).dy));
       if (aero) await Evidence.save(t, screen, 'win7-empty');

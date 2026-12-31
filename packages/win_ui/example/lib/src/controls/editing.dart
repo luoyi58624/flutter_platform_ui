@@ -24,10 +24,10 @@ class _FindSampleState extends State<FindSample> {
     spacing: 12,
     children: [
       DemoCommands([
-        WinButton(key: const ValueKey('find-open'), onTap: (_) => _open(false), child: '查找…'),
-        WinButton(key: const ValueKey('replace-open'), onTap: (_) => _open(true), child: '替换…'),
-        WinButton(key: const ValueKey('replace-undo'), onTap: (_) => _editor.currentState?.undo(), child: '撤销'),
-        WinButton(onTap: (_) => _editor.currentState?.redo(), child: '重做'),
+        Button(key: const ValueKey('find-open'), onTap: (_) => _open(false), child: '查找…'),
+        Button(key: const ValueKey('replace-open'), onTap: (_) => _open(true), child: '替换…'),
+        Button(key: const ValueKey('replace-undo'), onTap: (_) => _editor.currentState?.undo(), child: '撤销'),
+        Button(onTap: (_) => _editor.currentState?.redo(), child: '重做'),
       ]),
       SizedBox(
         height: 182,
@@ -55,13 +55,12 @@ class _AppearanceState extends State<AppearanceSample> {
 
   Widget _panel(bool aero) {
     final modern = !aero && WinFluent.of(context);
-    // 同屏对照两套完整预设；两边只共用桌面指定的强调色。
-    final preset = ComponentProvider.of(context) as WinComponents;
+    // 只覆盖局部表面，不替换应用的组件实现、选区或滚动策略。
     final id = aero ? 'aero' : 'ten';
     return WinFluent(
       enabled: modern,
-      child: ComponentProvider(
-        components: WinComponents(win7: aero, accent: preset.accent),
+      child: Div(
+        style: .new(vars: {#win7: aero}),
         child: DemoGroup(
           aero
               ? 'Windows 7 · Aero'
@@ -83,7 +82,7 @@ class _AppearanceState extends State<AppearanceSample> {
               value: _mute,
               onChanged: (v) => setState(() => _mute = v),
             ),
-            WinButton(
+            Button(
               key: ValueKey('$id-default'),
               onTap: (_) => setState(() {
                 _level = 60;

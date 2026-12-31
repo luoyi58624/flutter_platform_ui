@@ -54,13 +54,13 @@ class _Ordering extends State<OrderingSample> {
           ),
         ),
         DemoCommands([
-          WinButton(
+          Button(
             key: const ValueKey('folder-up'),
             child: '上移',
             disabled: _locked || index == 0,
             onTap: (_) => _move(_current, index - 1),
           ),
-          WinButton(
+          Button(
             key: const ValueKey('folder-down'),
             child: '下移',
             disabled: _locked || index == _order.length - 1,

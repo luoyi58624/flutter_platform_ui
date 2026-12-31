@@ -10,16 +10,18 @@ void main() {
   const red = Color(0xffaa2233);
   const white = Color(0xffffffff);
 
-  Widget host(Widget child) => Directionality(
-    textDirection: .ltr,
-    child: ComponentProvider(
-      components: const AndroidComponents(),
-      child: Div(
-        style: const .new(alignment: .topLeft, padding: .all(24)),
-        child: child,
+  Widget host(Widget child) {
+    Components.instance = const AndroidComponents();
+    return Directionality(
+      textDirection: .ltr,
+      child: App(
+        child: Div(
+          style: const .new(alignment: .topLeft, padding: .all(24)),
+          child: child,
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   testWidgets('文字变体卡片不预设底色，未声明背景时继承祖先，移除后恢复继承', (tester) async {
     late Color background;

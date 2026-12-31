@@ -18,17 +18,15 @@ void main() {
 
   Widget host(GlobalKey frame, Widget child, Brightness brightness, Color primary) {
     final vars = <Object, Object>{ThemeType.primary: primary};
-    return RepaintBoundary(
-      key: frame,
-      child: AndroidTestHost.build(
-        child,
-        style: .new(
-          vars: vars,
-          onDark: .new(vars: vars),
-        ),
-        brightness: brightness,
-        direction: .rtl,
+    return AndroidTestHost.build(
+      child,
+      style: .new(
+        vars: vars,
+        onDark: .new(vars: vars),
       ),
+      brightness: brightness,
+      direction: .rtl,
+      frame: frame,
     );
   }
 

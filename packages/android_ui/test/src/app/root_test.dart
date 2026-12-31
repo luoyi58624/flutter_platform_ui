@@ -7,15 +7,15 @@ import 'package:android_ui/android_ui.dart';
 
 void main() {
   testWidgets('局部 Div 只覆盖主色，沿用入口的 M2 预设', (tester) async {
+    Components.instance = const AndroidComponents();
     await tester.pumpWidget(
-      ComponentProvider(
-        components: const AndroidComponents(),
+      App(
         style: const .new(vars: {ThemeType.primary: Color(0xff123456)}),
         child: Div(
           style: const .new(vars: {ThemeType.primary: Color(0xff654321)}),
           child: Builder(
             builder: (context) {
-              expect(ComponentProvider.of(context), same(const AndroidComponents()));
+              expect(Components.instance, same(const AndroidComponents()));
               expect(Div.of(context).primary, const Color(0xff654321));
               return const SizedBox.shrink();
             },
@@ -34,8 +34,8 @@ void main() {
     const darkHighlight = Color(0xff223388);
     late (Color, Color, Color, Color, Color, bool) palette;
     late flutter.TextStyle selection;
-    final provider = ComponentProvider(
-      components: const AndroidComponents(),
+    Components.instance = const AndroidComponents();
+    final provider = App(
       style: const .new(
         vars: {
           ThemeType.primary: Color(0xff123456),
@@ -108,9 +108,9 @@ void main() {
   testWidgets('显式颜色只控制根节点绘制，局部容器颜色不污染全局变量', (tester) async {
     const explicit = Color(0xffbb3300);
     const local = Color(0xff336677);
+    Components.instance = const AndroidComponents();
     await tester.pumpWidget(
-      ComponentProvider(
-        components: const AndroidComponents(),
+      App(
         style: const .new(color: explicit, bgColor: explicit, iconColor: explicit),
         child: Div(
           style: const .new(vars: {Tokens.currentColor: local, Tokens.currentBgColor: local}),
@@ -128,7 +128,7 @@ void main() {
         ),
       ),
     );
-    final root = tester.renderObject<RenderDiv>(find.byType(ComponentProvider)).committedResolvedStyle;
+    final root = tester.renderObject<RenderDiv>(find.byType(App)).committedResolvedStyle;
     expect((root.textStyle.color, root.inheritedBox.iconColor, root.box.bgColor), (explicit, explicit, explicit));
   });
 
@@ -185,17 +185,20 @@ void main() {
         return const SizedBox.shrink();
       },
     );
-    Widget scope(Brightness brightness, Color primary) => ThemeModeProvider(
-      data: ThemeModeData(brightness: brightness),
-      child: ComponentProvider(
-        components: const AndroidComponents(),
-        style: .new(
-          vars: {ThemeType.primary: primary},
-          onDark: .new(vars: {ThemeType.primary: primary}),
+    Widget scope(Brightness brightness, Color primary) {
+      Components.instance = const AndroidComponents();
+      return ThemeModeProvider(
+        data: ThemeModeData(brightness: brightness),
+        child: App(
+          style: .new(
+            vars: {ThemeType.primary: primary},
+            onDark: .new(vars: {ThemeType.primary: primary}),
+          ),
+          child: reader,
         ),
-        child: reader,
-      ),
-    );
+      );
+    }
+
     const first = Color(0xff123456);
     const second = Color(0xffabcdef);
     await tester.pumpWidget(scope(.light, first));

@@ -6,7 +6,7 @@ import 'package:win_ui/win_ui.dart';
 import '../support/stage.dart';
 
 void main() {
-  Finder button(String label) => find.byWidgetPredicate((w) => w is WinButton && w.child == label);
+  Finder button(String label) => find.byWidgetPredicate((w) => w is Button && w.child == label);
   final more = find.byWidgetPredicate((w) => w is WinRepeatButton && w.semanticLabel == '增加份数');
   Future<List<WinPrintRequest?>> open(
     WidgetTester t, {
@@ -18,7 +18,7 @@ void main() {
     await t.pumpWidget(
       WinStage.build(
         Builder(
-          builder: (context) => WinButton(
+          builder: (context) => Button(
             child: '打印',
             onTap: (_) async {
               result.add(
@@ -84,7 +84,7 @@ void main() {
     await alt(t, .keyF);
     t.testTextInput.enterText('9');
     await t.pumpAndSettle();
-    expect(t.widget<WinButton>(button('确定')).disabled, isTrue);
+    expect(t.widget<Button>(button('确定')).disabled, isTrue);
     t.testTextInput.enterText('3');
     await t.pumpAndSettle();
     await alt(t, .keyT);
@@ -134,7 +134,7 @@ void main() {
     for (final text in ['', '0', '2.75', '1000']) {
       t.testTextInput.enterText(text);
       await t.pumpAndSettle();
-      expect(t.widget<WinButton>(button('确定')).disabled, isTrue, reason: text);
+      expect(t.widget<Button>(button('确定')).disabled, isTrue, reason: text);
     }
     t.testTextInput.enterText('13');
     await t.pumpAndSettle();
@@ -157,7 +157,7 @@ void main() {
     t.view.physicalSize = const .new(308, 404);
     addTearDown(t.view.reset);
     final result = await open(t, offline: true, scale: 2);
-    expect(t.widget<WinButton>(button('确定')).disabled, isTrue);
+    expect(t.widget<Button>(button('确定')).disabled, isTrue);
     final cancel = button('取消');
     await Scroll.reveal(t.element(cancel));
     await t.pumpAndSettle();

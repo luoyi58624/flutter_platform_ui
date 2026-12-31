@@ -37,7 +37,12 @@ abstract final class Evidence {
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     final key = GlobalKey();
-    await tester.pumpWidget(RepaintBoundary(key: key, child: child));
+    Components.instance = const WinComponents();
+    await tester.pumpWidget(
+      App(
+        child: RepaintBoundary(key: key, child: child),
+      ),
+    );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
     expect(tester.takeException(), isNull);

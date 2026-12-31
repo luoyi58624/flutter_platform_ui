@@ -29,9 +29,9 @@ class _Actions extends State<ActionSample> {
     children: [
       DemoGroup('按钮', [
         DemoCommands([
-          WinButton(
+          Button(
             key: const ValueKey('export'),
-            primary: true,
+            type: .primary,
             disabled: _locked,
             onTap: (_) => _export(_type),
             child: '导出',

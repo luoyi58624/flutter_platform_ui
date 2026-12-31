@@ -1,10 +1,9 @@
 import 'dart:async';
 
+import 'package:core_widgets/base_widgets.dart' show Button;
 import 'package:core_widgets/event.dart' show Event;
 import 'package:core_widgets/style.dart' show Style;
 import 'package:core_widgets/flutter_widgets.dart';
-
-import '../button/index.dart';
 
 /// 按住可重复触发的 Windows 按钮。短按仍在确认点击时触发一次。
 /// 按压取消、移出目标、禁用或销毁时停止连发，长按结束不会追加一次普通点击。
@@ -59,7 +58,7 @@ class _RepeatState extends State<WinRepeatButton> {
   }
 
   @override
-  Widget build(BuildContext context) => WinButton(
+  Widget build(BuildContext context) => Button(
     focusNode: widget.focusNode,
     disabled: widget.onPressed == null,
     semanticLabel: widget.semanticLabel,

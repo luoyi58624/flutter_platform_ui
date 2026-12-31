@@ -27,7 +27,7 @@ class _PresetStyle extends SelectionStyle {
   @override
   SelectionMagnifierBuilder get magnifierBuilder =>
       (context, {required size, required focalPointOffset, required opacity}) {
-        expect(ComponentProvider.of(context).selectionStyle, same(this));
+        expect(Components.instance.selectionStyle, same(this));
         expect(size, magnifierSize);
         return const Div(key: _presetKey);
       };
@@ -71,30 +71,35 @@ class const _DelayedToolbar(final Future<void> ready) extends SelectionStyle {
 
 const _presetKey = ValueKey('preset-magnifier');
 
-Widget _document({SelectionStyle? style, Widget child = _content}) => WidgetsApp(
-  color: const Color(0xFFFFFFFF),
-  debugShowCheckedModeBanner: false,
-  pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
-    settings: settings,
-    transitionDuration: Duration.zero,
-    pageBuilder: (context, _, _) => builder(context),
-  ),
-  builder: (_, navigator) => ComponentProvider(components: TestSelectionComponents(style), child: navigator!),
-  home: child,
-);
-
-const _content = Div(
-  style: Style(alignment: Alignment.topLeft),
-  child: Div(
-    style: Style(padding: EdgeInsets.all(80)),
-    child: DocsSelection(
-      child: Div(
-        style: Style(fontFamily: 'Ahem', fontSize: 20, lineHeight: 1),
-        child: 'hello world again',
+Widget _document({SelectionStyle? style, Widget? child}) {
+  Components.instance = TestSelectionComponents(style);
+  return App(
+    child: WidgetsApp(
+      color: const Color(0xFFFFFFFF),
+      debugShowCheckedModeBanner: false,
+      pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
+        settings: settings,
+        transitionDuration: Duration.zero,
+        pageBuilder: (context, _, _) => builder(context),
       ),
+      builder: (_, navigator) => navigator!,
+      home:
+          child ??
+          Div(
+            style: const .new(alignment: .topLeft),
+            child: Div(
+              style: const .new(padding: .all(80)),
+              child: DocsSelection(
+                child: const Div(
+                  style: Style(fontFamily: 'Ahem', fontSize: 20, lineHeight: 1),
+                  child: 'hello world again',
+                ),
+              ),
+            ),
+          ),
     ),
-  ),
-);
+  );
+}
 
 const _editor = Div(
   style: Style(padding: EdgeInsets.all(80), fontFamily: 'Ahem', fontSize: 20, lineHeight: 1),
@@ -140,7 +145,7 @@ void main() {
   for (final editable in [false, true]) {
     testWidgets('${editable ? "编辑器" : "文档"}长按后默认句柄对齐选区，拖动末端扩选后可复制', (tester) async {
       final clipboard = mockClipboard(tester);
-      await tester.pumpWidget(_document(style: const SelectionStyle(), child: editable ? _editor : _content));
+      await tester.pumpWidget(_document(style: const SelectionStyle(), child: editable ? _editor : null));
       final root = find.byType(editable ? Editable : DocsSelection);
       await tester.longPressAt(tester.getTopLeft(root) + const Offset(130, 10));
       await tester.pumpAndSettle();

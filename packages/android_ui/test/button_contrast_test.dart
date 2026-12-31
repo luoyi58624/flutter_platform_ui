@@ -1,6 +1,5 @@
 import 'dart:ui' as ui;
 
-import 'package:core_widgets/base_widgets.dart' show Button;
 import 'package:core_widgets/cores.dart' show Progress;
 import 'package:core_widgets/extensions.dart' show ColorExt;
 import 'package:core_widgets/flutter_widgets.dart';
@@ -23,11 +22,11 @@ void main() {
           in mode == Brightness.light
               ? const [Color(0xfff5f5f5), Color(0xffffffff)]
               : const [Color(0xff181818), Color(0xff252431)]) {
+        Components.instance = const AndroidComponents();
         await tester.pumpWidget(
           ThemeModeProvider(
             data: ThemeModeData(brightness: mode),
-            child: ComponentProvider(
-              components: const AndroidComponents(),
+            child: App(
               child: Directionality(
                 textDirection: .ltr,
                 child: Div(
@@ -36,7 +35,7 @@ void main() {
                     children: [
                       for (final type in ThemeType.values)
                         for (final variant in ComponentVariant.values)
-                          AndroidButton(type: type, variant: variant, child: '${type.name} ${variant.name}'),
+                          Button(type: type, variant: variant, child: '${type.name} ${variant.name}'),
                     ],
                   ),
                 ),
@@ -44,9 +43,9 @@ void main() {
             ),
           ),
         );
-        final buttons = find.byType(Button);
+        final buttons = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.button == true);
         final theme = Div.of(tester.element(buttons.first));
-        final controls = tester.widgetList<Button>(buttons);
+        final controls = tester.widgetList<Div>(buttons);
         expect(controls, hasLength(ThemeType.values.length * ComponentVariant.values.length));
         for (final (i, control) in controls.indexed) {
           final style = control.style!;
@@ -132,7 +131,7 @@ void main() {
                                   icon: const SizedBox.square(key: label, dimension: 24),
                                   onTap: (_) => loading.value = true,
                                 )
-                              : AndroidButton(
+                              : Button(
                                   type: .primary,
                                   variant: variant,
                                   loading: busy,
@@ -200,7 +199,7 @@ void main() {
                   mainAxisAlignment: .spaceEvenly,
                   children: [
                     for (final variant in ComponentVariant.values)
-                      AndroidButton(loading: true, type: .primary, variant: variant, child: '提交', onTap: (_) => taps++),
+                      Button(loading: true, type: .primary, variant: variant, child: '提交', onTap: (_) => taps++),
                     AndroidIconButton(loading: true, icon: const SizedBox.square(dimension: 24), onTap: (_) => taps++),
                   ],
                 ),
@@ -229,29 +228,29 @@ void main() {
     const paper = Color(0xffffffff);
     const ink = Color(0xff080610);
     const custom = Color(0xff8654ac);
+    Components.instance = const AndroidComponents();
     await tester.pumpWidget(
-      const ComponentProvider(
-        components: AndroidComponents(),
+      const App(
         child: Directionality(
           textDirection: .ltr,
           child: Column(
             children: [
-              AndroidButton(
+              Button(
                 style: Style(bgColor: ink),
                 child: '新建',
               ),
-              AndroidButton(
+              Button(
                 type: .success,
                 style: Style(bgColor: paper),
                 child: '修改',
               ),
-              AndroidButton(
+              Button(
                 type: .warning,
                 variant: .outline,
                 style: Style(color: custom),
                 child: '删除',
               ),
-              AndroidButton(
+              Button(
                 type: .success,
                 variant: .flat,
                 style: .new(color: custom, iconColor: ink),
@@ -262,13 +261,16 @@ void main() {
         ),
       ),
     );
-    final [add, edit, remove, save] = tester.widgetList<Button>(find.byType(Button)).map((it) => it.style!).toList();
+    final [add, edit, remove, save] = tester
+        .widgetList<Div>(find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.button == true))
+        .map((it) => it.style!)
+        .toList();
     expect(add.color, AndroidColors.white);
     expect(edit.color, AndroidColors.black);
     final mouse = await tester.createGesture(kind: ui.PointerDeviceKind.mouse);
     addTearDown(mouse.removePointer);
     for (final (index, style) in [add, edit].indexed) {
-      final host = find.byType(AndroidButton).at(index);
+      final host = find.byType(Button).at(index);
       await mouse.moveTo(tester.getCenter(host));
       await tester.pumpAndSettle();
       final overlay = find.descendant(

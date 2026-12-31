@@ -175,10 +175,10 @@ class _ConflictsState extends State<_Conflicts> {
         title: compare ? '文件冲突' : '替换或跳过文件',
         actions: [
           if (compare) ...[
-            WinButton(onTap: (_) => setState(() => compare = false), child: '返回'),
-            WinButton(key: const ValueKey('conflict-accept'), disabled: !valid, onTap: (_) => _commit(), child: '继续'),
+            Button(onTap: (_) => setState(() => compare = false), child: '返回'),
+            Button(key: const ValueKey('conflict-accept'), disabled: !valid, onTap: (_) => _commit(), child: '继续'),
           ],
-          WinButton(autofocus: true, onTap: (_) => Navigator.pop(context), child: '取消'),
+          Button(autofocus: true, onTap: (_) => Navigator.pop(context), child: '取消'),
         ],
         child: compare ? _details() : _summary(),
       ),

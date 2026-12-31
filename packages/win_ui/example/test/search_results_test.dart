@@ -128,7 +128,7 @@ void main() {
       );
       t.testTextInput.updateEditingValue(draft);
       await t.pumpAndSettle();
-      final all = find.byWidgetPredicate((w) => w is WinButton && w.child == '查看全部');
+      final all = find.byWidgetPredicate((w) => w is Button && w.child == '查看全部');
       for (final (size, bottom, scale) in const [
         (Size(320, 760), 420.0, 1.65),
         (Size(760, 320), 154.0, 1.65),

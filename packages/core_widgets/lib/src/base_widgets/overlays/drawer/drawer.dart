@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart' show defaultTargetPlatform, precisionEr
 import 'package:flutter/physics.dart' show SpringSimulation, Tolerance;
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 
+import '../../app/index.dart' show TokenExt, Tokens;
 import '../modal_barrier.dart' show ModalFocusScope, ModalScrim;
 
 part 'interaction.dart';

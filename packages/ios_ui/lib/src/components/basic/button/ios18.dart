@@ -1,12 +1,12 @@
 part of 'index.dart';
 
-extension on _CupertinoButtonState {
+extension on CupertinoButtonState {
   /// 文字按钮使用强调色，填充按钮保留底色。按压只做淡化。
-  Style _ios18(StyleContext vars, ButtonThemeData? theme, {required bool reduceMotion}) => _surface(
+  Style _ios18(StyleContext vars, Style? theme, {required bool reduceMotion}) => _surface(
     vars,
     theme,
-    normalInk: vars.primary,
+    normalInk: vars.getThemeColor(widget.type ?? .primary),
     normalWeight: .w400,
-    fillDisabled: widget._filled,
+    fillDisabled: _filled,
   ).withTapFade(opacity: .4, duration: reduceMotion ? .zero : const .new(milliseconds: 180));
 }

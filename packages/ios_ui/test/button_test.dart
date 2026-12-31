@@ -1,12 +1,16 @@
-import 'package:core_widgets/base_widgets.dart' show Button;
-import 'package:core_widgets/cores.dart' show RenderDiv;
+import 'package:core_widgets/base_widgets.dart' show ButtonState;
+import 'package:ios_ui/src/components/basic/button/index.dart' show CupertinoButtonState;
+import 'package:core_widgets/cores.dart' show Div, RenderDiv;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ios_ui/ios_ui.dart';
 
 void main() {
-  final buttons = find.byType(Button);
+  final buttons = find.descendant(
+    of: find.byType(Button),
+    matching: find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.button == true),
+  );
 
   Widget host(
     Widget child, {
@@ -15,29 +19,37 @@ void main() {
     bool reduceMotion = false,
     bool highContrast = false,
     Style? style,
-  }) => MediaQuery(
-    data: .new(platformBrightness: brightness, disableAnimations: reduceMotion, highContrast: highContrast),
-    child: Directionality(
-      textDirection: .ltr,
-      child: ComponentProvider(
-        components: CupertinoComponents(version: version),
-        style: style,
-        child: Center(child: child),
+  }) {
+    Components.instance = CupertinoComponents(version: version);
+    return MediaQuery(
+      data: .new(platformBrightness: brightness, disableAnimations: reduceMotion, highContrast: highContrast),
+      child: Directionality(
+        textDirection: .ltr,
+        child: App(
+          style: style,
+          child: Center(child: child),
+        ),
       ),
-    ),
-  );
+    );
+  }
 
-  testWidgets('没有安装 iOS 预设时提示应用入口，不隐式选择版本', (tester) async {
-    await tester.pumpWidget(const CupertinoButton(child: '取消'));
-    expect(tester.takeException(), isA<FlutterError>().having((e) => e.message, '预设', contains('CupertinoComponents')));
+  testWidgets('同一份按钮声明在挂载时选择实现，导入 iOS 库不改变默认实现', (tester) async {
+    const button = Button(child: '取消');
+    final previous = Components.instance;
+    addTearDown(() => Components.instance = previous);
+    Components.instance = const Components();
+    await tester.pumpWidget(const Directionality(textDirection: .ltr, child: button));
+    expect(tester.state(find.byWidget(button)).runtimeType, ButtonState);
+    await tester.pumpWidget(host(button));
+    expect(tester.state(find.byWidget(button)), isA<CupertinoButtonState>());
   });
 
   testWidgets('切换设计版本和明暗时复用原按钮，返回经典风格时撤下滤镜', (tester) async {
     const actions = Column(
       mainAxisSize: .min,
       children: [
-        CupertinoButton(child: '取消'),
-        CupertinoButton.filled(child: '确认'),
+        Button(child: '取消'),
+        Button(variant: .flat, child: '确认'),
       ],
     );
     expect(const CupertinoComponents().version, CupertinoVersion.ios18);
@@ -84,8 +96,8 @@ void main() {
           child: Column(
             mainAxisSize: .min,
             children: [
-              CupertinoButton.filled(block: true, child: '继续'),
-              CupertinoButton(
+              Button(variant: .flat, block: true, child: '继续'),
+              Button(
                 style: .new(width: 96, height: 36, color: .new(0xff224466)),
                 child: '取消',
               ),
@@ -93,7 +105,11 @@ void main() {
           ),
         ),
         style: const .new(
-          vars: {ThemeType.primary: Color(0xff123456), Tokens.button: ButtonThemeData(blockHeight: 56, rounded: 8)},
+          vars: {
+            ThemeType.primary: Color(0xff123456),
+            Tokens.buttonBlockHeight: 56,
+            Tokens.button: Style(borderRadius: .all(.circular(8))),
+          },
         ),
       ),
     );
@@ -108,7 +124,7 @@ void main() {
 
   testWidgets('按压和取消：经典淡化，玻璃缩放，减少动态效果时仍有颜色反馈', (tester) async {
     var calls = 0;
-    final action = CupertinoButton(onTap: (_) => calls++, child: '编辑');
+    final action = Button(onTap: (_) => calls++, child: '编辑');
     for (final version in CupertinoVersion.values) {
       for (final reduced in [false, true]) {
         await tester.pumpWidget(host(action, version: version, reduceMotion: reduced));
@@ -143,7 +159,8 @@ void main() {
     final calls = <String>[];
     await tester.pumpWidget(
       host(
-        CupertinoButton.filled(
+        Button(
+          variant: .flat,
           style: const .new(width: 180),
           event: .new(
             onPointerDown: (_) => calls.add('down'),
@@ -179,7 +196,7 @@ void main() {
     addTearDown(focus.dispose);
     final calls = <String>[];
     Widget scene({bool disabled = false}) => host(
-      CupertinoButton(
+      Button(
         semanticLabel: '添加',
         autofocus: true,
         focusNode: focus,

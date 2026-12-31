@@ -14,7 +14,7 @@ import 'control_source.dart';
 void main() {
   late ControlSource source;
   late DeskHarness d;
-  Finder action(String caption) => find.byWidgetPredicate((w) => w is WinButton && w.child == caption);
+  Finder action(String caption) => find.byWidgetPredicate((w) => w is Button && w.child == caption);
 
   Future<void> setup(WidgetTester t, {bool narrow = false}) async {
     source = ControlSource();
@@ -39,7 +39,7 @@ void main() {
     await d.click(DeskLabels.text('关闭窗口(C)'));
     expect(source.calls.last, (TaskAction.close, key));
     await d.click(d.key('host-pid-2716'));
-    expect(t.widget<WinButton>(d.key('host-end-task')).disabled, isTrue);
+    expect(t.widget<Button>(d.key('host-end-task')).disabled, isTrue);
     await d.press(.delete);
     expect(DeskLabels.text('结束任务'), findsNothing);
     await d.click(d.key('host-pid-2582'));
@@ -67,7 +67,7 @@ void main() {
     expect(source.calls, isEmpty);
     expect(DeskLabels.containing('原进程已退出'), findsOne);
     await d.press(.escape);
-    expect(t.widget<WinButton>(d.key('host-end-task')).disabled, isTrue);
+    expect(t.widget<Button>(d.key('host-end-task')).disabled, isTrue);
     d.window.close();
     await d.settle();
   });
@@ -81,7 +81,7 @@ void main() {
     await d.click(d.key('host-pid-2582'), right: true);
     await d.click(DeskLabels.text('转到详细信息(D)'));
     expect(d.key('host-field-parent'), findsOne);
-    expect(t.widget<WinButton>(d.key('host-end-task')).disabled, isFalse);
+    expect(t.widget<Button>(d.key('host-end-task')).disabled, isFalse);
     await d.save('live-details');
     await d.click(d.key('host-pid-2582'), right: true);
     await d.click(DeskLabels.text('设置优先级(P)'));

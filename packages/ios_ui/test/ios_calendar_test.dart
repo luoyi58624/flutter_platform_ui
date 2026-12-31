@@ -4,10 +4,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ios_ui/ios_ui.dart';
 
 void main() {
-  Widget host(Widget child) => CupertinoApp(
-    version: .ios26,
-    home: Center(child: SizedBox(width: 300, child: child)),
-  );
+  Widget host(Widget child) {
+    Components.instance = const CupertinoComponents(version: .ios26);
+    return App(
+      child: CupertinoApp(
+        home: Center(child: SizedBox(width: 300, child: child)),
+      ),
+    );
+  }
+
   final wheels = find.byType(ListWheelScrollView);
   Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
   Finder row(int i, String text) => find.descendant(of: wheels.at(i), matching: label(text));
@@ -40,7 +45,7 @@ void main() {
     expect(date.value, DateTime(2024, 2, 28));
     await tap(tester, '29');
     expect(date.value, DateTime(2024, 2, 29));
-    await tester.tapAt(tester.getCenter(find.byType(CupertinoButton).last));
+    await tester.tapAt(tester.getCenter(find.byType(Button).last));
     await tester.pumpAndSettle();
     expect(label('2024年3月'), findsOneWidget);
     expect(date.value, DateTime(2024, 2, 29));

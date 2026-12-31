@@ -1,10 +1,9 @@
+import 'package:core_widgets/base_widgets.dart' show ButtonState, Components;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
-import 'button.dart';
-
 /// 桌面端为每个按钮创建独立的桌面状态。
-class DesktopComponents extends PlatformComponents {
+class DesktopComponents extends Components {
   const DesktopComponents();
 
   @override
@@ -13,8 +12,7 @@ class DesktopComponents extends PlatformComponents {
 
 /// 桌面按钮使用紧凑布局和鼠标悬停反馈。
 class DesktopButtonState extends ButtonState {
-  @override
-  Style get defaultStyle => const .new(
+  static const _style = Style(
     alignment: .center,
     widthFactor: 1,
     padding: .symmetric(horizontal: 20, vertical: 9),
@@ -27,4 +25,7 @@ class DesktopButtonState extends ButtonState {
     onFocusVisible: .new(outline: .new(outlineWidth: 2, outlineOffset: 3, outlineColor: .new(0xff2861dd))),
     onDisabled: .new(opacity: .4),
   );
+
+  @override
+  Style buildStyle() => widget.style ?? _style;
 }

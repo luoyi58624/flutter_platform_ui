@@ -1,4 +1,4 @@
-# CupertinoButton 按钮
+# Button 按钮
 
 ## 切换 iOS 18 和 26
 
@@ -22,8 +22,8 @@
 
 | 用法 | iOS 18 | iOS 26 |
 | --- | --- | --- |
-| `CupertinoButton` | 强调色文字，无底色 | 中性玻璃胶囊 |
-| `CupertinoButton.filled` | 强调色填充，圆角矩形 | 着色玻璃胶囊 |
+| `Button` | 强调色文字，无底色 | 中性玻璃胶囊 |
+| `Button(variant: .flat)` | 强调色填充，圆角矩形 | 着色玻璃胶囊 |
 | 按住按钮 | 淡化 | 轻微放大，亮斑跟随触点，松开后回弹 |
 
 普通玻璃透出背后的颜色，强调色玻璃保留较浓的填充色，适合主要操作。在白底上，两者的差别主要是颜色和边缘反光。可对照 [Apple 的玻璃配色示例](https://developer.apple.com/design/human-interface-guidelines/color#Liquid-Glass-color)。
@@ -35,4 +35,4 @@
 - `onTap` 同时响应指针、键盘和读屏激活。若也设置了 `event.onTap`，只调用后者。纯图标按钮用 `semanticLabel` 提供读屏名称。
 - 用 `disabled: true` 禁用按钮。示例中的 `Reset` 仅在数量大于 0 时可用。
 - `block: true` 占满可用宽度。普通和整行按钮的默认最小高度分别为 44 和 50，文字较大时可继续增高。
-- 单个按钮用 `style` 覆盖外观。多个按钮共享的尺寸、字号和圆角可通过 `Tokens.button` 配置 `ButtonThemeData`，详见[基础按钮](../core_widgets/base_widgets/button)。
+- 单个按钮用 `style` 覆盖外观。多个按钮共享的尺寸、字号和圆角可通过 `Tokens.button` 配置 `Style`，详见[基础按钮](../core_widgets/base_widgets/button)。

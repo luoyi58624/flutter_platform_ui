@@ -42,7 +42,7 @@ void main() {
               child: WinTextEditor(key: key, value: 'one One other', readOnly: readOnly),
             ),
             Builder(
-              builder: (context) => WinButton(
+              builder: (context) => Button(
                 child: '查找',
                 onTap: (_) =>
                     WinFindReplaceDialog.show(context, editor: key.currentState!, search: query, replace: replace),
@@ -56,7 +56,7 @@ void main() {
     );
     await t.pumpAndSettle();
     key.currentState!.setSelection(const .collapsed(offset: 0));
-    await t.tap(find.byType(WinButton));
+    await t.tap(find.byType(Button));
     await t.pumpAndSettle();
     return key.currentState!;
   }
@@ -76,30 +76,28 @@ void main() {
     final boundary = GlobalKey();
     final editor = GlobalKey<InputState>();
     await t.pumpWidget(
-      RepaintBoundary(
-        key: boundary,
-        child: WinStage.build(
-          Column(
-            mainAxisSize: .min,
-            children: [
-              WinInput(key: editor),
-              Builder(
-                builder: (context) => WinButton(
-                  child: '查找',
-                  onTap: (_) => WinFindReplaceDialog.show(
-                    context,
-                    editor: editor.currentState!,
-                    search: WinTextSearch(term: '   '),
-                  ),
+      WinStage.build(
+        Column(
+          mainAxisSize: .min,
+          children: [
+            WinInput(key: editor),
+            Builder(
+              builder: (context) => Button(
+                child: '查找',
+                onTap: (_) => WinFindReplaceDialog.show(
+                  context,
+                  editor: editor.currentState!,
+                  search: WinTextSearch(term: '   '),
                 ),
               ),
-            ],
-          ),
-          animations: false,
+            ),
+          ],
         ),
+        animations: false,
+        frame: boundary,
       ),
     );
-    await t.tap(find.byType(WinButton));
+    await t.tap(find.byType(Button));
     await t.pumpAndSettle();
     final bounds = t.getRect(find.byType(WinDialog)).deflate(1);
     final left = (bounds.left * dpi).round();

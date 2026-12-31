@@ -1,9 +1,8 @@
-/// Windows controls. Install WinComponents with ComponentProvider above the app navigator.
+/// Windows controls. Set Components.instance to WinComponents before runApp.
 library;
 
 export 'package:core_widgets/cores.dart'
     show
-        ComponentProvider,
         Scroll,
         ScrollState,
         VirtualPaintOrder,
@@ -13,7 +12,6 @@ export 'package:core_widgets/cores.dart'
         VirtualList,
         VirtualGrid,
         VirtualMasonry,
-        Components,
         ThemeModeProvider,
         ThemeModeData,
         SelectionController,
@@ -23,11 +21,15 @@ export 'package:core_widgets/cores.dart'
         PopupPlacement,
         PopupTrigger,
         PopupTransition,
-        Tokens,
-        ThemeType,
         TapEventDetails;
 export 'package:core_widgets/base_widgets.dart'
     show
+        App,
+        Components,
+        Tokens,
+        ThemeType,
+        ComponentVariant,
+        Button,
         MenuBarState,
         InputState,
         SelectOption,

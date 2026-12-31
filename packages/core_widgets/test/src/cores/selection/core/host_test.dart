@@ -1,3 +1,4 @@
+import 'package:core_widgets/base_widgets.dart' show App, Components;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/foundation.dart';
@@ -42,9 +43,9 @@ void main() {
     final session = _Session();
     addTearDown(session.dispose);
     final events = <String>[];
+    Components.instance = const .new();
     await tester.pumpWidget(
-      ComponentProvider(
-        components: const .new(),
+      App(
         child: WidgetsApp(
           color: Color(0xffffffff),
           builder: (_, _) => Overlay.wrap(

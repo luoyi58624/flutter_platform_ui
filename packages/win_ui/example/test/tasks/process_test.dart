@@ -16,7 +16,7 @@ void main() {
     final files = d.session.running(.explorer).toList();
     expect(d.model.apps, hasLength(4));
     expect(d.row(DeskApp.explorer), findsOne);
-    expect(t.widget<WinButton>(d.primary).disabled, isTrue);
+    expect(t.widget<Button>(d.primary).disabled, isTrue);
     expect(find.byType(WinHistoryChart), findsNothing);
     // 889×617 默认窗口的最后一列要完整收在垂直滚动条左边，不能留下半个字。
     final right = t.getRect(d.table).right - WinScrollFrame.thickness;

@@ -13,6 +13,6 @@ extension<T> on AndroidButtonGroup<T> {
     border: _m3Edge(vars, state.buttonTheme!, state.disabled),
   );
 
-  Color _m3Edge(StyleContext vars, ButtonThemeData theme, bool disabled) =>
-      disabled ? vars.textColor.withValues(alpha: .12) : theme.borderColor ?? vars.outline;
+  Color _m3Edge(StyleContext vars, Style theme, bool disabled) =>
+      disabled ? vars.textColor.withValues(alpha: .12) : theme.border?.borderTop.borderColor ?? vars.outline;
 }

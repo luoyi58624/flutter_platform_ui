@@ -1,11 +1,9 @@
-import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../div/support/el_test_app.dart';
-import '../../selection/support/components.dart';
+import '../../selection/support/el_test_app.dart';
 import '../support/selection_probe.dart';
 
 void main() {
@@ -17,19 +15,17 @@ void main() {
     addTearDown(editor.dispose);
     await tester.pumpWidget(
       ElTestApp(
-        home: ComponentProvider(
-          components: const TestSelectionComponents(SelectionStyle()),
-          child: Center(
-            child: SizedBox(
-              width: 320,
-              height: 120,
-              child: editor.editor(
-                enabledSelectionToolbar: false,
-                style: EditingStyle(style: Style(direction: direction, fontSize: 16)),
-              ),
+        home: Center(
+          child: SizedBox(
+            width: 320,
+            height: 120,
+            child: editor.editor(
+              enabledSelectionToolbar: false,
+              style: EditingStyle(style: Style(direction: direction, fontSize: 16)),
             ),
           ),
         ),
+        selectionStyle: const SelectionStyle(),
       ),
     );
     await tester.longPressAt(editor.state.rectAtOffset(2, global: true)!.center);

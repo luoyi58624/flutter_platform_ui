@@ -6,14 +6,14 @@ import 'package:win_ui/win_ui.dart';
 import '../support/stage.dart';
 
 void main() {
-  Finder button(String name) => find.byWidgetPredicate((w) => w is WinButton && w.child == name);
+  Finder button(String name) => find.byWidgetPredicate((w) => w is Button && w.child == name);
   WinPageSettings preview(WidgetTester t) => t.widget<WinPagePreview>(find.byType(WinPagePreview)).settings;
   Future<List<WinPageSettings?>> open(WidgetTester t, {double scale = 1, bool dark = false}) async {
     final result = <WinPageSettings?>[];
     await t.pumpWidget(
       WinStage.build(
         Builder(
-          builder: (context) => WinButton(
+          builder: (context) => Button(
             child: '页面设置',
             onTap: (_) async {
               result.add(await WinPageSetupDialog.show(context));
@@ -65,7 +65,7 @@ void main() {
     for (final raw in ['', '-1', 'NaN', '1e3', '19.125', '191']) {
       t.testTextInput.enterText(raw);
       await t.pumpAndSettle();
-      expect(t.widget<WinButton>(button('确定')).disabled, isTrue, reason: raw);
+      expect(t.widget<Button>(button('确定')).disabled, isTrue, reason: raw);
       expect(preview(t), const WinPageSettings());
     }
     expect(t.widgetList<WinInput>(find.byType(WinInput)).where((w) => w.error), hasLength(2));

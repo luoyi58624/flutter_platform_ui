@@ -1,6 +1,6 @@
 import '../widgets/demo_imports.dart';
 
-/// 用同一组 AndroidButton 对比两种配色与圆角，切换时保留计数、焦点和按钮状态。
+/// 用同一组 Button 对比两种配色与圆角，切换时保留计数、焦点和按钮状态。
 class MoreButtonExample extends StatefulWidget {
   const MoreButtonExample({super.key});
 
@@ -28,12 +28,15 @@ class _MoreButtonExampleState extends State<MoreButtonExample> {
 
   Widget _preview(BuildContext context, BoxConstraints box) {
     final theme = Div.of(context);
-    final version = (ComponentProvider.of(context) as AndroidComponents).version;
+    final version = (Components.instance as AndroidComponents).version;
     final names = [version == .m3 ? 'M3 UI' : 'M2 UI', 'Material UI'];
     // 只在卡片内切换样式，顶栏和更多菜单保留原来的主题和位置。
     final tone = theme.isDark ? const Color(0xff90caf9) : const Color(0xff1565c0);
     final alternate = Style(
-      vars: {ThemeType.primary: tone, Tokens.button: const ButtonThemeData(rounded: 4, iconSize: 18)},
+      vars: {
+        ThemeType.primary: tone,
+        Tokens.button: const Style(borderRadius: .all(.circular(4)), iconSize: 18),
+      },
     );
     // 窄屏与大字时保留两列可操作的对照，避免禁用按钮单独换行。
     final showDisabled = box.maxWidth >= 360 && MediaQuery.textScalerOf(context).scale(14) <= 16;
@@ -65,8 +68,8 @@ class _MoreButtonExampleState extends State<MoreButtonExample> {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  AndroidButton(type: .primary, variant: variant, onTap: (_) => _increment(), child: label),
-                  AndroidButton(
+                  Button(type: .primary, variant: variant, onTap: (_) => _increment(), child: label),
+                  Button(
                     type: .primary,
                     variant: variant,
                     onTap: (_) => _increment(),
@@ -79,7 +82,7 @@ class _MoreButtonExampleState extends State<MoreButtonExample> {
                       ],
                     ),
                   ),
-                  if (showDisabled) AndroidButton(type: .primary, variant: variant, disabled: true, child: 'Disabled'),
+                  if (showDisabled) Button(type: .primary, variant: variant, disabled: true, child: 'Disabled'),
                 ],
               ),
           ],

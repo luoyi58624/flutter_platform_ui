@@ -1,4 +1,8 @@
 import 'dart:io';
+
+import 'package:android_ui/android_ui.dart' show App, AndroidComponents, Components;
+import 'package:m2_example/main.dart' show GalleryApp;
+
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart' show OffsetLayer, RenderRepaintBoundary;
@@ -28,7 +32,21 @@ abstract final class Evidence {
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     final key = GlobalKey();
-    await tester.pumpWidget(RepaintBoundary(key: key, child: child));
+    if (child is GalleryApp) Components.instance = AndroidComponents(version: child.initialVersion);
+    if (child is App) {
+      await tester.pumpWidget(
+        App(
+          style: child.style,
+          child: RepaintBoundary(key: key, child: child.child),
+        ),
+      );
+    } else {
+      await tester.pumpWidget(
+        App(
+          child: RepaintBoundary(key: key, child: child),
+        ),
+      );
+    }
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
     expect(tester.takeException(), isNull);

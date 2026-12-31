@@ -161,21 +161,21 @@ void main() {
     await tester.pumpWidget(
       AndroidTestHost.build(
         const Div(
-          style: .new(width: 360, vars: {Tokens.button: ButtonThemeData(height: 42, blockHeight: 54)}),
+          style: .new(width: 360, vars: {Tokens.buttonBlockHeight: 54, Tokens.button: Style(minHeight: 42)}),
           child: Column(
             mainAxisSize: .min,
             crossAxisAlignment: .start,
             children: [
               AndroidInputNumber(style: .new(width: '75%')),
-              AndroidButton(child: '确认'),
+              Button(child: '确认'),
               AndroidInputNumber(block: true),
-              AndroidButton(block: true, child: '确认'),
+              Button(block: true, child: '确认'),
             ],
           ),
         ),
       ),
     );
-    final buttons = find.byType(AndroidButton);
+    final buttons = find.byType(Button);
     expect(tester.getSize(buttons.first).height, 42);
     expect(tester.getSize(buttons.last), const Size(360, 54));
     expect(tester.getSize(frame().first), Size(270, tester.getSize(buttons.first).height));

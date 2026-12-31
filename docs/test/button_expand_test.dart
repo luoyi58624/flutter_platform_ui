@@ -19,7 +19,7 @@ void main() {
       expect(data.label, 'Trip details');
       expect(data.flagsCollection.isExpanded.toBoolOrNull(), open);
       expect(data.flagsCollection.isSelected.toBoolOrNull(), isNull);
-      expect(tester.widget<Button>(button).selected, isFalse);
+      expect(tester.widget<Button>(button).selected, isNull);
       expect(tester.widget<Button>(button).style!.bgColor != initial, open);
       expect(label(open ? '-' : '+'), findsOneWidget);
       expect(
@@ -40,7 +40,9 @@ void main() {
       await tester.pumpAndSettle();
       final trigger = find.ancestor(
         of: label(ready ? 'Close' : 'Details'),
-        matching: find.byType(Button),
+        matching: find.byWidgetPredicate(
+          (w) => w is Div && w.semantics?.properties.button == true,
+        ),
       );
       final data = tester.getSemantics(trigger).getSemanticsData();
       expect(data.flagsCollection.isExpanded.toBoolOrNull(), ready);

@@ -1,8 +1,7 @@
-import 'package:core_widgets/base_widgets.dart' show ButtonGroup;
+import 'package:core_widgets/base_widgets.dart' show App, ButtonGroup, Components;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:example/main.dart';
 import 'package:example/src/pages/platform_button/index.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
@@ -16,28 +15,39 @@ void main() {
 
   testWidgets('平台切换只重挂按钮预览，保留路由、按钮组焦点与计数，按需播放波纹', (tester) async {
     Finder label(String text) => find.byWidgetPredicate((widget) => widget is Div && widget.child == text);
-    final previous = PlatformComponents.instance;
-    addTearDown(() => PlatformComponents.instance = previous);
-    PlatformComponents.instance = const DesktopComponents();
+    final previous = Components.instance;
+    addTearDown(() => Components.instance = previous);
+    Components.instance = const DesktopComponents();
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const .new(320, 640);
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const MainApp());
+    // 只挂被测路由和返回页，不编译整个示例目录。
+    await tester.pumpWidget(
+      App(
+        child: WidgetsApp(
+          color: const .new(0xffeeeeee),
+          pageRouteBuilder: <T>(settings, builder) =>
+              PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
+          routes: {
+            '/': (context) => const Div(child: 'Base UI'),
+            '/button': (context) => const PlatfromCompoentExample(),
+          },
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
 
-    final group = find.byType(ButtonGroup<PlatformComponents>);
-    final button = find.byType(Button);
+    final group = find.byType(ButtonGroup<Components>);
+    final button = find.byWidgetPredicate((w) => w is Button && w.child == '点击体验');
     final views = find.descendant(of: button, matching: surface);
     final waves = find.descendant(
       of: button,
       matching: find.byWidgetPredicate((w) => w is Div && w.style?.bgColor != null && w.style?.animation != null),
     );
 
-    final entry = label('按钮多态');
-    await Scroll.reveal(tester.element(entry));
-    await tester.tap(entry);
-    await tester.pumpAndSettle();
     final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+    navigator.pushNamed('/button');
+    await tester.pumpAndSettle();
     final page = tester.state(find.byType(PlatfromCompoentExample));
     var count = 0;
 
@@ -78,14 +88,14 @@ void main() {
     expect(tester.getBottomLeft(group).dy, lessThan(tester.getTopLeft(button).dy));
     final desktop = tester.state<ButtonState>(button);
     final desktopHeight = tester.getSize(button).height;
-    expect(PlatformComponents.instance, isA<DesktopComponents>());
+    expect(Components.instance, isA<DesktopComponents>());
     expect(desktop, isA<DesktopButtonState>());
     expect(views, findsOneWidget);
 
     await switchTo('移动端');
     final mobile = tester.state<MobileButtonState>(button);
     expect(desktop.mounted, isFalse);
-    expect(PlatformComponents.instance, const MobileComponents());
+    expect(Components.instance, const MobileComponents());
     expect(views, findsOneWidget);
     expect(tester.getSize(button).height, greaterThan(desktopHeight));
     await tapMobile(ripple: false);
@@ -95,7 +105,7 @@ void main() {
     await switchTo('移动端 + 波纹', keyboard: true);
     expect(mobile.mounted, isFalse);
     final ripple = tester.state<MobileButtonState>(button);
-    expect(PlatformComponents.instance, const MobileComponents(ripple: true));
+    expect(Components.instance, const MobileComponents(ripple: true));
     await tapMobile(ripple: true);
     expect(tester.state<ButtonState>(button), same(ripple));
     expect(waves, findsOneWidget);
@@ -110,15 +120,16 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('back')));
     await tester.pumpAndSettle();
     expect(label('Base UI'), findsOneWidget);
-    expect(PlatformComponents.instance, isA<DesktopComponents>());
+    expect(Components.instance, isA<DesktopComponents>());
   });
 
-  testWidgets('无预设外观，指针、回车、空格和读屏共用点击回调', (tester) async {
+  testWidgets('显式空样式不引入预设外观，指针、回车、空格和读屏共用点击回调', (tester) async {
     var taps = 0;
     await tester.pumpWidget(
       host(
         .new(
           autofocus: true,
+          style: const .new(),
           event: .new(config: .new(ignoreDoubleTapDelay: true), onTap: (_) => taps++),
           child: '保存',
         ),
@@ -127,7 +138,8 @@ void main() {
     await tester.pump();
 
     final div = tester.widget<Div>(surface);
-    expect(div.style, isNull);
+    expect(div.style?.bgColor, isNull);
+    expect(div.style?.padding, isNull);
     expect(div.event!.config!.ignoreDoubleTapDelay, isTrue);
     expect(div.semantics!.properties.button, isTrue);
     expect(div.semantics!.properties.selected, isNull);

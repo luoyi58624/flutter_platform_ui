@@ -9,13 +9,15 @@ void main() {
   const mobile = TargetPlatformVariant({TargetPlatform.android, TargetPlatform.iOS});
   const desktop = TargetPlatformVariant({TargetPlatform.windows, TargetPlatform.macOS, TargetPlatform.linux});
 
-  Widget app({required Widget home}) => WidgetsApp(
-    color: const Color(0xff000000),
-    builder: (_, _) => ComponentProvider(
-      components: const AndroidComponents(),
-      child: Overlay.wrap(child: home),
-    ),
-  );
+  Widget app({required Widget home}) {
+    Components.instance = const AndroidComponents();
+    return App(
+      child: WidgetsApp(
+        color: const Color(0xff000000),
+        builder: (_, _) => Overlay.wrap(child: home),
+      ),
+    );
+  }
 
   testWidgets('移动端默认缩放淡入、淡出，允许逐实例替换', (tester) async {
     Future<PopupTransition?> transition([PopupTransition? override]) async {

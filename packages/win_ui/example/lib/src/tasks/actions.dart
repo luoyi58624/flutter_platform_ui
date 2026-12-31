@@ -655,7 +655,7 @@ extension _TaskCommands on _TaskState {
               child: Text('已暂停', style: .new(color: muted)),
             ),
           if (command != null)
-            WinButton(
+            Button(
               key: const ValueKey('tasks-primary'),
               disabled: !enabled,
               onTap: (_) => _primary(),

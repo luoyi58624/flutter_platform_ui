@@ -4,7 +4,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
-import 'package:android_ui/android_ui.dart' show Scroll, AndroidButton, SelectState;
+import 'package:android_ui/android_ui.dart' show Scroll, Button, SelectState;
 
 import 'support/gallery_find.dart';
 import 'support/evidence.dart';
@@ -31,7 +31,7 @@ void main() {
       expect(lead.value, '研发');
       expect(teams.values, ['产品设计', '质量保证']);
       expect(GalleryFind.text('2 / 3'), findsOneWidget);
-      expect(t.widget<AndroidButton>(reset).disabled, isTrue);
+      expect(t.widget<Button>(reset).disabled, isTrue);
       await Evidence.save(t, root, 'm2-teams-$mode');
       await t.tap(owner);
       await t.pumpAndSettle();
@@ -40,7 +40,7 @@ void main() {
       await t.testTextInput.receiveAction(TextInputAction.search);
       await t.pumpAndSettle();
       expect(lead.value, '产品设计');
-      expect(t.widget<AndroidButton>(reset).disabled, isFalse);
+      expect(t.widget<Button>(reset).disabled, isFalse);
       expect(teams.values, ['质量保证']);
       expect(remove('产品设计'), findsNothing);
       expect(GalleryFind.text('1 / 3'), findsOneWidget);
@@ -91,7 +91,7 @@ void main() {
       expect(lead.value, '研发');
       expect(teams.values, ['产品设计', '质量保证']);
       expect(remove('产品设计'), findsOneWidget);
-      expect(t.widget<AndroidButton>(reset).disabled, isTrue);
+      expect(t.widget<Button>(reset).disabled, isTrue);
       expect(t.takeException(), isNull);
     });
   }

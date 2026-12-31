@@ -6,13 +6,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ios_ui/ios_ui.dart';
 
 void main() {
-  Widget host(Widget child, {CupertinoVersion version = .ios26}) => WidgetsApp(
-    color: const .new(0xffffffff),
-    builder: (context, _) => ComponentProvider(
-      components: CupertinoComponents(version: version),
-      child: Center(child: SizedBox(width: 260, child: child)),
-    ),
-  );
+  Widget host(Widget child, {CupertinoVersion version = .ios26}) {
+    Components.instance = CupertinoComponents(version: version);
+    return App(
+      child: WidgetsApp(
+        color: const .new(0xffffffff),
+        builder: (context, _) => Center(child: SizedBox(width: 260, child: child)),
+      ),
+    );
+  }
 
   final wheels = find.byType(ListWheelScrollView);
   FixedExtentScrollController controller(WidgetTester tester, int column) =>

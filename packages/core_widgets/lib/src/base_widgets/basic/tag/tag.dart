@@ -8,6 +8,7 @@ import 'package:core_widgets/widgets.dart';
 import 'package:el_annotation/el_annotation.dart' show ElMergeModel;
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 
+import '../../app/index.dart' show Tokens;
 import '../../forms/checkbox/index.dart' show CheckboxGroup, CheckboxGroupScope;
 import '../../forms/form/index.dart' show FormModelValueMixin;
 import '../button/button.dart' show Button;
@@ -236,14 +237,14 @@ class TagState extends State<Tag> with ModelValueMixin<Tag, Object>, FormModelVa
     Object? child,
     Style? style,
     String? semanticLabel,
-    Widget Function(Button item)? itemBuilder,
+    Widget Function(Div item)? itemBuilder,
   }) {
-    final button = Button(
+    final button = Div(
       key: _closeKey,
       disabled: closeDisabled,
-      style: style ?? const .new(),
-      semanticLabel: semanticLabel,
-      onTap: _activateClose,
+      event: Button.wrapEvent(onTap: _activateClose),
+      semantics: Button.wrapSemantics(disabled: closeDisabled, label: semanticLabel, onTap: _activateClose),
+      style: const Style(alignment: .center, widthFactor: 1, heightFactor: 1).merge(style),
       child: child,
     );
     final result = itemBuilder?.call(button) ?? button;

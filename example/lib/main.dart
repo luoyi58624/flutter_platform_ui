@@ -1,3 +1,4 @@
+import 'package:core_widgets/base_widgets.dart' show App, Components;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
@@ -17,7 +18,7 @@ import 'src/pages/home.dart';
 import 'src/pages/input.dart';
 import 'src/pages/large_editor.dart';
 import 'src/pages/pelican_bike/index.dart';
-import 'src/pages/platform_button/index.dart' show DesktopComponents, PlatformComponents, PlatfromCompoentExample;
+import 'src/pages/platform_button/index.dart' show DesktopComponents, PlatfromCompoentExample;
 import 'src/pages/radio.dart';
 import 'src/pages/refresh.dart';
 import 'src/pages/rich_text.dart';
@@ -30,8 +31,7 @@ import 'src/pages/switch.dart';
 import 'src/pages/tag.dart';
 
 void main() {
-  Components.instance = const .new();
-  PlatformComponents.instance = const DesktopComponents();
+  Components.instance = const DesktopComponents();
   runApp(const MainApp());
 }
 

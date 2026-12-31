@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:core_widgets/base_widgets.dart' show App, Components;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/src/cores/scroll/scroll.dart' show ScrollLayout;
@@ -33,11 +34,11 @@ void main() {
   }) async {
     final driver = GlobalKey<ScrollState>();
     final behavior = const ScrollBehavior().copyWith(platform: platform);
+    Components.instance = components;
     await tester.pumpWidget(
       Directionality(
         textDirection: .ltr,
-        child: ComponentProvider(
-          components: components,
+        child: App(
           child: virtual
               ? Scroll(
                   key: driver,

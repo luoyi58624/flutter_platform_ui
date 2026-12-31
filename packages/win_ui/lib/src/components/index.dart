@@ -3,7 +3,6 @@ library;
 
 export 'basic/action_button/index.dart' show WinToggleButton, WinDropDownButton, WinSplitButton, WinToggleSplitButton;
 export 'navigation/breadcrumb/index.dart' show WinBreadcrumb, WinBreadcrumbItem;
-export 'basic/button/index.dart' show WinButton;
 export 'form/calendar/index.dart' show WinCalendar, WinRangeCalendar, WinDateRange;
 export 'form/color_palette/index.dart' show WinColorPalette;
 export 'form/color_picker/index.dart' show WinColorPicker;

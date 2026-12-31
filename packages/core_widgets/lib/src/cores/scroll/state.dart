@@ -578,7 +578,7 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
   Widget build(BuildContext context) {
     _updateAxes();
     _behavior = widget.scrollBehavior ?? ScrollConfiguration.of(context);
-    _physics = widget.physics ?? ComponentProvider.of(context).scrollPhysics(_behavior.getPlatform(context));
+    _physics = widget.physics ?? Components.instance.scrollPhysics(_behavior.getPlatform(context));
     _ratio = View.of(context).devicePixelRatio;
     _nested = nestedScrollNodeOf(context);
     final devices = _behavior.dragDevices;
@@ -606,7 +606,7 @@ class ScrollState extends State<Scroll> with TickerProviderStateMixin, Restorati
   Widget? get _indicator => _refresh == null ? null : _ScrollRefresh(motion: _refresh!);
 
   Widget _buildViewport(BuildContext context) {
-    final components = ComponentProvider.of(context);
+    final components = Components.instance;
     final cross = _cross;
     final bar = widget.scrollbar ?? components.scrollbarBuilder(context);
     final effect = widget.overscrollBuilder ?? components.overscrollBuilder;

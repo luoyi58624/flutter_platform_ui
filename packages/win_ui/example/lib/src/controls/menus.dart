@@ -129,7 +129,7 @@ class _Menus extends State<MenuSample> {
             WinPopupMenu(
               key: const ValueKey('menu-order'),
               getItems: _sortItems,
-              child: WinButton(child: _orderNames[_order]),
+              child: Button(child: _orderNames[_order]),
             ),
           ]),
           WinContextMenu(

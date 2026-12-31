@@ -50,13 +50,13 @@ class AndroidFeedbackExample extends HookWidget {
       children: [
         AndroidTooltip(
           message: 'Save changes',
-          child: AndroidButton(
+          child: Button(
             variant: .outline,
             child: 'Save',
             onTap: (_) => AndroidToast.show(context, 'Saved'),
           ),
         ),
-        AndroidButton(
+        Button(
           type: .primary,
           disabled: archived.value,
           child: archived.value ? 'Archived' : 'Archive',
@@ -77,7 +77,7 @@ class const UndoMessage({super.key, required final VoidCallback onUndo})
     mainAxisSize: .min,
     children: [
       const Text('Archived'),
-      AndroidButton(variant: .text, child: 'Undo', onTap: (_) => onUndo()),
+      Button(variant: .text, child: 'Undo', onTap: (_) => onUndo()),
     ],
   );
 }

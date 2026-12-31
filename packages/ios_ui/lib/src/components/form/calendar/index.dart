@@ -1,12 +1,11 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/base_widgets.dart' show Calendar, DatePicker, FormModelValueMixin;
+import 'package:core_widgets/base_widgets.dart' show Button, Calendar, DatePicker, FormModelValueMixin, TokenExt;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart' show Style;
 import 'package:core_widgets/widgets.dart' show ModelValue, ModelValueMixin;
 
-import '../../basic/button/index.dart';
 import '../../skin/index.dart';
 
 /// 可横滑翻月、切换年份网格和用键盘选日的内嵌月历。浏览月份不会修改已选日期。
@@ -145,7 +144,7 @@ class _MonthGrid extends Calendar {
   }) {
     final title = options.monthLabelBuilder?.call(cursor) ?? '${cursor.year}年${cursor.month}月';
     final vars = Div.of(context);
-    Widget arrow(bool forward, VoidCallback? action) => CupertinoButton(
+    Widget arrow(bool forward, VoidCallback? action) => Button(
       semanticLabel: forward ? options.nextLabel : options.previousLabel,
       disabled: action == null,
       onTap: (_) => action?.call(),

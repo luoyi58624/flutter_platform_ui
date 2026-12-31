@@ -4,16 +4,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ios_ui/ios_ui.dart';
 
 void main() {
-  Widget host(Widget child, {TextDirection direction = .ltr, bool reduce = false}) => MediaQuery(
-    data: .new(disableAnimations: reduce),
-    child: Directionality(
-      textDirection: direction,
-      child: ComponentProvider(
-        components: const CupertinoComponents(version: .ios26),
-        child: Center(child: SizedBox(width: 326, child: child)),
+  Widget host(Widget child, {TextDirection direction = .ltr, bool reduce = false}) {
+    Components.instance = const CupertinoComponents(version: .ios26);
+    return MediaQuery(
+      data: .new(disableAnimations: reduce),
+      child: Directionality(
+        textDirection: direction,
+        child: App(
+          child: Center(child: SizedBox(width: 326, child: child)),
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
   final glass = find.byWidgetPredicate((w) => w is Div && w.style?.gradient != null && w.style?.backdropFilter != null);

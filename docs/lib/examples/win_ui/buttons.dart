@@ -30,8 +30,8 @@ class WinButtonsExample extends HookWidget {
         ),
         WinTooltip(
           message: 'Demo only',
-          child: WinButton(
-            primary: true,
+          child: Button(
+            type: .primary,
             child: 'Print',
             onTap: (_) => sent.value = copies.value,
           ),

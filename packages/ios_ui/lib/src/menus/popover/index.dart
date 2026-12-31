@@ -1,4 +1,4 @@
-import 'package:core_widgets/base_widgets.dart' show PopupBubble, PopupMenu, Tooltip;
+import 'package:core_widgets/base_widgets.dart' show PopupBubble, PopupMenu, TokenExt, Tooltip;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';

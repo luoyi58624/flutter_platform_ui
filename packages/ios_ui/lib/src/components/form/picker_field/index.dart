@@ -1,11 +1,10 @@
 import 'package:core_widgets/base_widgets.dart'
-    show DatePicker, PickerField, PickerFieldState, PickerOption, PickerSession, TimePicker;
+    show Button, DatePicker, PickerField, PickerFieldState, PickerOption, PickerSession, TimePicker, TokenExt;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart' show Style;
 
 import '../../../presentation/sheet/index.dart';
-import '../../basic/button/index.dart';
 import '../../skin/index.dart';
 import '../calendar/index.dart';
 import '../color_picker/index.dart';
@@ -306,10 +305,10 @@ mixin _SheetField<T extends Object> on PickerField<T> {
               mainAxisAlignment: .spaceBetween,
               children: [
                 Flexible(
-                  child: CupertinoButton(onTap: (_) => CupertinoSheet.pop(context, false), child: cancelText),
+                  child: Button(onTap: (_) => CupertinoSheet.pop(context, false), child: cancelText),
                 ),
                 Flexible(
-                  child: CupertinoButton.filled(onTap: (_) => CupertinoSheet.pop(context, true), child: confirmText),
+                  child: Button(variant: .flat, onTap: (_) => CupertinoSheet.pop(context, true), child: confirmText),
                 ),
               ],
             ),

@@ -35,14 +35,12 @@ void main() {
       items: List.generate(100, (i) => TreeItem(value: i, label: 'node $i')),
     );
     addTearDown(controller.dispose);
+    Components.instance = const _DesktopComponents();
     await tester.pumpWidget(
       _host(
         ScrollConfiguration(
           behavior: const _DesktopScrollBehavior(),
-          child: ComponentProvider(
-            components: const _DesktopComponents(),
-            child: Tree(controller: controller, builder: (_, _) => const TestBox(width: 700)),
-          ),
+          child: Tree(controller: controller, builder: (_, _) => const TestBox(width: 700)),
         ),
       ),
     );

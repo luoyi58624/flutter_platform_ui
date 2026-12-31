@@ -33,7 +33,7 @@ class const AndroidCardsExample({super.key}) extends HookWidget {
               selected: plan.value == name,
               onPressed: () => plan.value = name,
             ),
-          AndroidButton(
+          Button(
             type: .primary,
             child: 'Use ${plan.value}',
             onTap: (_) => AndroidToast.show(context, '${plan.value} selected'),

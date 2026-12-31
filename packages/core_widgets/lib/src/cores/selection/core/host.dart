@@ -17,7 +17,7 @@ import '../../../styles/selection/index.dart';
 import '../../../styles/selection/magnifier/index.dart' show SelectionMagnifierBuilder;
 import '../../../styles/selection/menu_state.dart';
 import '../../../styles/style/style.dart' show Style, TransitionStyle;
-import '../../component/index.dart';
+import '../../../base_widgets/app/index.dart';
 import '../../div/index.dart';
 import '../../stack/index.dart' show Stack, Positioned;
 import 'core.dart';
@@ -147,7 +147,7 @@ class _SelectionHostState extends State<SelectionHost> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _style = ComponentProvider.of(context).selectionStyle;
+    _style = Components.instance.selectionStyle;
     _permitted = SelectionChromeSlotHost.allows(context);
     _usingOverlay = Overlay.maybeOf(context) != null;
     _invalidate();
@@ -156,6 +156,12 @@ class _SelectionHostState extends State<SelectionHost> {
   @override
   void didUpdateWidget(SelectionHost oldWidget) {
     super.didUpdateWidget(oldWidget);
+    // 应用预设不是 InheritedWidget。显式重建宿主时同步选区外观并废弃旧操作。
+    final current = Components.instance.selectionStyle;
+    if (!identical(current, _style)) {
+      _style = current;
+      _invalidate();
+    }
     if (oldWidget.session != widget.session || !widget.enabled) {
       _lastMenu = 0;
       _invalidate();

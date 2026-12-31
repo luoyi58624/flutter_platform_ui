@@ -46,7 +46,7 @@ void main() {
     expect(node.hasPrimaryFocus, isTrue);
   }
 
-  final surface = find.byKey(key);
+  final surface = find.descendant(of: find.byKey(key), matching: find.byType(Div)).first;
   Color? colorOf(WidgetTester tester) => tester.renderObject<RenderDiv>(surface).committedResolvedStyle.box.bgColor;
 
   testWidgets('Enter 首按立即点击，长按期间持续消费重复键但不连点，松开恢复样式', (tester) async {

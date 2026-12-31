@@ -26,7 +26,7 @@ class _TooltipExampleState extends State<TooltipExample> {
       context,
       builder: (context) => AndroidDialog(
         title: '链接权限',
-        footer: AndroidButton(variant: .text, type: .primary, onTap: (_) => Navigator.pop(context), child: '知道了'),
+        footer: Button(variant: .text, type: .primary, onTap: (_) => Navigator.pop(context), child: '知道了'),
         child: const Div(
           style: Style(direction: TextDirection.ltr),
           child: _permissions,
@@ -108,7 +108,7 @@ class _TooltipExampleState extends State<TooltipExample> {
               arrow: true,
               style: const Style(direction: TextDirection.ltr, bgColor: Color(0xff616161)),
               message: _permissions,
-              child: AndroidButton(
+              child: Button(
                 key: const Key('link-permissions'),
                 variant: .text,
                 type: .primary,

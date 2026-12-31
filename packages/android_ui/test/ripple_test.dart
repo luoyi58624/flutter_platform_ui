@@ -7,13 +7,13 @@ import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  Widget scene(AndroidVersion version, Widget child) => Directionality(
-    textDirection: .ltr,
-    child: ComponentProvider(
-      components: AndroidComponents(version: version),
-      child: Center(child: child),
-    ),
-  );
+  Widget scene(AndroidVersion version, Widget child) {
+    Components.instance = AndroidComponents(version: version);
+    return Directionality(
+      textDirection: .ltr,
+      child: App(child: Center(child: child)),
+    );
+  }
 
   final patterned = find.byType(CustomPaint);
   final solid = find.byWidgetPredicate((w) => w is Div && w.style?.bgColor != null && w.style?.animation != null);

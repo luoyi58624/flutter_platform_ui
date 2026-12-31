@@ -593,8 +593,8 @@ class SelectState<T extends Object> extends State<Select<T>> {
                 // 复用内联三角标记，不依赖图标字体或网络加载。
                 style: icons == null ? _defaultArrowStyle : null,
                 child: _open
-                    ? icons?.collapse ?? PlatformIcons.current.sortAscending
-                    : icons?.expand ?? PlatformIcons.current.sortDescending,
+                    ? icons?.collapse ?? Components.instance.icons.sortAscending
+                    : icons?.expand ?? Components.instance.icons.sortDescending,
               ),
             ),
         ],

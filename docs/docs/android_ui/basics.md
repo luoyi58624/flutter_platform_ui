@@ -4,7 +4,7 @@
 
 本页预览默认使用 M2。选一个颜色标签，对比默认、填充、描边和文字按钮。想在同一页面切换两套外观，试试[版本对照](./#versions)。
 
-M3 的 `AndroidButton` 默认高 40、圆角 20。省略 `type` 时默认按钮带投影，指定 `type` 时用实心填充。`variant: .flat` 使用浅色调填充，`.outline` 和 `.text` 保持透明背景。
+M3 的 `Button` 默认高 40、圆角 20。省略 `type` 时默认按钮带投影，指定 `type` 时用实心填充。`variant: .flat` 使用浅色调填充，`.outline` 和 `.text` 保持透明背景。
 
 <flutter-preview name="m2Variants">
 
@@ -22,13 +22,13 @@ M3 的 `AndroidButton` 默认高 40、圆角 20。省略 `type` 时默认按钮�
 
 ## 局部主题色
 
-切换 **Lake → Clay → Plum**，观察两颗按钮和一组单选按钮。外层只注入一份 `Tokens.button: ButtonThemeData(...)`：
+切换 **Lake → Clay → Plum**，观察两颗按钮和一组单选按钮。外层只注入一份 `Tokens.button: Style(...)`：
 
-- `Button`、`AndroidButton` 和 `AndroidButtonGroup` 一起从 36 增高到 52，圆角从 4 变到 26。
-- 左边的基础按钮同时使用 `bgColor`、`borderWidth` 和 `borderColor`。用外层 `SizedBox` 限宽，因为直接传 `Button.style` 会整份替换主题。右边的 M2 平面按钮用同样的底色，但不画边框。
+- `Button`、`Flat` 和 `AndroidButtonGroup` 一起从 36 增高到 52，圆角从 4 变到 26。
+- 左边使用默认外观，右边用 `variant: .flat`。在 M2 下两者共用底色，只有左边有投影。实例 `style` 最后合并。
 - **One / Two** 是描边按钮组，外框和中间分隔线的宽度一起从 1 变到 3，只有整组的外角变圆。
 
-默认值就在 `AndroidComponents.style` 的 `vars` 中。用 `ComponentProvider.of(context).style` 查看组件预设；用 `Div.of(context).getVar<ButtonThemeData>(Tokens.button)` 查看应用明暗模式和局部覆盖后的值。
+默认值在 `AndroidComponents.style` 的 `vars` 中。用 `Components.instance.style` 查看预设；用 `Div.of(context).getStyle(Tokens.button)` 查看应用明暗模式和局部覆盖后的值。
 
 先选 **Two**，再切换开关或点任一独立按钮移除局部主题。主色和选中项不变，两个按钮都恢复浅灰底，按钮和按钮组都回到 M2 默认的 36 高、6 圆角。
 
@@ -70,11 +70,12 @@ M2 浅色模式下，默认投影和平面按钮的背景是 `#EEEEEE`。填充�
 
 ## 按钮波纹 {#ripple}
 
-给基础 `Button` 或 `Div` 配好样式和事件，末尾加一次 `.withRipple()`。**不需要再写悬停底色、按压底色，也不用把字色复制到变量里。** `AndroidButton` 已经调用了这个扩展。
+给自定义 `Div` 配好样式和事件，末尾加一次 `.withRipple()`。**不需要再写悬停底色、按压底色，也不用把字色复制到变量里。** Android 的 `Button` 已经调用了这个扩展。
 
 默认读取入口注入的 `AndroidComponents.version`。如果只想改变这一颗按钮的反馈，直接传同一个 `AndroidVersion` 枚举，不用换主题。下面三种写法任选一种：
 
 ```dart
+final button = Div(event: .new(onTap: (_) {}), child: 'Save');
 final themed = button.withRipple();
 final solid = button.withRipple(version: .m2);
 final patterned = button.withRipple(version: .m3);
@@ -86,9 +87,9 @@ final patterned = button.withRipple(version: .m3);
 
 默认用实际文字色画反馈：M2 悬停层的不透明度是 4%，波纹最高 25%；M3 悬停层为 8%，波纹底色最高 10%，白色颗粒单独着色。圆角和裁剪路径跟随原视图，背景、边框、阴影、点击和焦点仍由原视图处理。
 
-波纹参数只在调用 `.withRipple(...)` 时指定，不在组件构造函数里重复声明。`AndroidButton` 的反馈跟随文字色，`AndroidIconButton` 的反馈跟随图标色。指定 `style.onHover.bgColor` 后，扩展不会再叠加悬停色。
+波纹参数只在调用 `.withRipple(...)` 时指定，不在组件构造函数里重复声明。`Button` 的反馈跟随文字色，`AndroidIconButton` 的反馈跟随图标色。指定 `style.onHover.bgColor` 后，扩展不会再叠加悬停色。
 
-如果需要让反馈色和文字色不同，在基础 `Button` 或 `Div` 的 `.withRipple()` 上用 `color`、`opacity` 调波纹，用 `hoverColor`、`hoverOpacity` 调悬停。例如 `.withRipple(hoverOpacity: 0, opacity: .12)` 只在按下时画较浅的波纹。
+如果需要让反馈色和文字色不同，在自定义 `Div` 的 `.withRipple()` 上用 `color`、`opacity` 调波纹，用 `hoverColor`、`hoverOpacity` 调悬停。例如 `.withRipple(hoverOpacity: 0, opacity: .12)` 只在按下时画较浅的波纹。
 
 扩展监听的是冒泡事件。如果想避免点中行内按钮时也触发整行，把拦截放在外面：`StopPropagation(child: button.withRipple())`。如果在按钮自己的 `onTapDown` 里停止冒泡，外层就收不到按下事件，也不会出现波纹。
 
@@ -101,11 +102,11 @@ final patterned = button.withRipple(version: .m3);
 | ![波纹压暗了进度环](./ripple-over.png) | ![进度环不受波纹染色](./ripple-under.png) |
 | 环与背景的对比度 2.49:1 | 环与背景的对比度 4.04:1 |
 
-这是绘制顺序的对照，底色、环色和动画相同。右图只把进度环移到波纹上方。现在 `AndroidButton` 用同样的顺序绘制，原来的文字留在下面占位，按钮不会变宽或变窄。直接以 `loading: true` 启动时没有上一圈波纹，也就看不到这个差别。
+这是绘制顺序的对照，底色、环色和动画相同。右图只把进度环移到波纹上方。现在 `Button` 用同样的顺序绘制，原来的文字留在下面占位，按钮不会变宽或变窄。直接以 `loading: true` 启动时没有上一圈波纹，也就看不到这个差别。
 
-### 点在按钮外面，也算点中吗？ {#tap-area}
+### 波纹范围如何跟随按钮尺寸？ {#tap-area}
 
-**按住两边灰色的 Tap here，再松手。** 左边没有反应。右边的紫色按钮会亮起波纹，下面的 **Taps** 加一，灰色区域本身不会亮。再点中间的紫色区域，两边都能点中。
+分别按住 **Normal** 和 **Tall** 的边缘，再松手。左边按钮高 36，右边按钮高 72，波纹在各自的圆角内扩散。每次点击只更新对应的 **Taps**。
 
 <flutter-preview name="m2Ripple">
 
@@ -121,7 +122,7 @@ final patterned = button.withRipple(version: .m3);
 
 </flutter-preview>
 
-右边模拟[移动邮件确认框](./feedback#抽屉与确认框)的 **Cancel**：手指点偏一点也能取消，不必把按钮画大。确认框用 `minTapHeight: 48`。M2 按钮高 36，上下各多 6 可点；M3 按钮高 40，上下各多 4 可点。示例特意把灰条放大到各 28，方便试点。这里分开的是点击范围和裁剪范围，与进度环的图层无关。
+点击范围和波纹裁剪都跟随按钮自身的尺寸。[移动邮件确认框](./feedback#抽屉与确认框) 的操作间距由确认框布局负责，点击留白不会激活按钮。
 
 ### 哪些定位已经由扩展处理？
 

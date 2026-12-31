@@ -219,7 +219,7 @@ class _Inputs extends State<InputSample> {
         ]),
       ]),
       DemoGroup('可选择的文字', [
-        WinButton(
+        Button(
           key: const ValueKey('preview-text'),
           disabled: _disabled,
           onTap: (_) => setState(() => _result = '${_title.value}\n${_body.value}'),

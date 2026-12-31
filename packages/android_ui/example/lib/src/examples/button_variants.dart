@@ -1,5 +1,3 @@
-import 'package:core_widgets/base_widgets.dart' show Button;
-
 import '../widgets/demo_imports.dart';
 import '../widgets/my_card.dart';
 
@@ -38,7 +36,7 @@ class _VariantsState extends State<_Variants> {
 
   @override
   Widget build(BuildContext context) {
-    final m3 = (ComponentProvider.of(context) as AndroidComponents).version == .m3;
+    final m3 = (Components.instance as AndroidComponents).version == .m3;
     return Column(
       crossAxisAlignment: .stretch,
       spacing: 16,
@@ -62,19 +60,19 @@ class _VariantsState extends State<_Variants> {
             spacing: 12,
             runSpacing: 12,
             children: [
-              AndroidButton(
+              Button(
                 variant: variant!,
                 onTap: (_) => AndroidToast.show(context, '默认'),
                 child: m3 && variant == .base ? '浮起' : '默认',
               ),
               for (final entry in _colors.entries)
-                AndroidButton(
+                Button(
                   type: entry.key,
                   variant: variant,
                   onTap: (_) => AndroidToast.show(context, entry.value),
                   child: entry.value,
                 ),
-              AndroidButton(disabled: true, variant: variant, child: '禁用'),
+              Button(disabled: true, variant: variant, child: '禁用'),
             ],
           ),
         ),
@@ -85,28 +83,36 @@ class _VariantsState extends State<_Variants> {
           spacing: 12,
           runSpacing: 12,
           children: [
-            for (final version in const <AndroidVersion?>[.m2, .m3, null])
-              Button(
-                style: const .new(
-                  width: 208,
-                  minHeight: 68,
-                  borderRadius: .all(.circular(16)),
-                  bgColor: .new(0xff252038),
-                  color: .new(0xffeadfff),
-                ),
-                onTap: (_) => setState(() {
-                  _usage = version == null ? '.withRipple()' : '.withRipple(version: .${version.name})';
-                }),
-                child: switch (version) {
-                  .m2 => 'M2 · 纯色',
-                  .m3 => 'M3 · 颗粒',
-                  null => m3 ? '跟随 · M3' : '跟随 · M2',
-                },
-              ).withRipple(version: version),
+            for (final version in const <AndroidVersion?>[.m2, .m3, null]) _rippleSample(version, m3),
           ],
         ),
         Text(_usage),
       ],
     );
+  }
+
+  /// 固定版本只作用于这块 Div 上的波纹，不切换应用实现。
+  Widget _rippleSample(AndroidVersion? version, bool m3) {
+    void choose(TapEventDetails _) => setState(() {
+      _usage = version == null ? '.withRipple()' : '.withRipple(version: .${version.name})';
+    });
+    return Div(
+      style: const .new(
+        width: 208,
+        alignment: .center,
+        heightFactor: 1,
+        minHeight: 68,
+        borderRadius: .all(.circular(16)),
+        bgColor: .new(0xff252038),
+        color: .new(0xffeadfff),
+      ),
+      event: Button.wrapEvent(onTap: choose),
+      semantics: Button.wrapSemantics(onTap: choose),
+      child: switch (version) {
+        .m2 => 'M2 · 纯色',
+        .m3 => 'M3 · 颗粒',
+        null => m3 ? '跟随 · M3' : '跟随 · M2',
+      },
+    ).withRipple(version: version);
   }
 }

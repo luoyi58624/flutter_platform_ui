@@ -45,11 +45,7 @@ class AndroidOverlaysExample extends HookWidget {
       spacing: 12,
       children: [
         Text('Folder: ${folder.value}'),
-        AndroidButton(
-          type: .primary,
-          child: 'Move to...',
-          onTap: (_) => move(),
-        ),
+        Button(type: .primary, child: 'Move to...', onTap: (_) => move()),
       ],
     );
     // #endregion usage

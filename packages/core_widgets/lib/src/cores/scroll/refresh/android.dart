@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show ValueListenable;
 
 import '../../../../flutter_widgets.dart';
-import '../../component/theme.dart' show ThemeType;
+import '../../../base_widgets/app/index.dart' show ThemeType;
 import '../../div/index.dart' show Div;
 import '../../progress/index.dart' show Progress;
 import 'refresher.dart' show Refresher, RefreshSnapshot;

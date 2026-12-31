@@ -33,8 +33,8 @@ class _Flyouts extends State<FlyoutSample> {
         const Text('提醒名称'),
         WinInput(key: _name, autofocus: true, value: _item, maxLength: 32, onSubmitted: (_) => save()),
         DemoCommands([
-          WinButton(primary: true, onTap: (_) => save(), child: '保存'),
-          WinButton(onTap: (_) => flyout.close(), child: '取消'),
+          Button(type: .primary, onTap: (_) => save(), child: '保存'),
+          Button(onTap: (_) => flyout.close(), child: '取消'),
         ]),
       ],
     );
@@ -76,7 +76,7 @@ class _Flyouts extends State<FlyoutSample> {
                   semanticLabel: '编辑提醒',
                   builder: _form,
                   trigger: (_, flyout) =>
-                      WinButton(key: const ValueKey('flyout-edit'), onTap: (_) => flyout.toggle(), child: '编辑…'),
+                      Button(key: const ValueKey('flyout-edit'), onTap: (_) => flyout.toggle(), child: '编辑…'),
                 ),
                 WinTeachingTip(
                   placement: _side,
@@ -86,7 +86,7 @@ class _Flyouts extends State<FlyoutSample> {
                   actionLabel: _done ? '恢复提醒' : '标记完成',
                   action: () => setState(() => _done = !_done),
                   trigger: (_, flyout) =>
-                      WinButton(key: const ValueKey('flyout-tip'), onTap: (_) => flyout.toggle(), child: '查看提示'),
+                      Button(key: const ValueKey('flyout-tip'), onTap: (_) => flyout.toggle(), child: '查看提示'),
                 ),
               ]),
               WinSwitch(value: _tint, label: '半透明背景', onChanged: (v) => setState(() => _tint = v)),

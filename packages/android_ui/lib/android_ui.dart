@@ -4,10 +4,17 @@ library;
 // 仅公开 Android 组件签名需要的模型和状态，基础控件由本库内部组合。
 export 'package:core_widgets/base_widgets.dart'
     show
+        App,
+        Components,
+        ComponentVariant,
+        ThemeType,
+        LevelType,
+        Tokens,
+        TokenExt,
+        Button,
         BottomTabBarItem,
         ButtonGroupItem,
         ButtonGroupSelection,
-        ButtonThemeData,
         InputThemeData,
         SliderThemeData,
         SwitchThemeData,
@@ -76,14 +83,7 @@ export 'package:core_widgets/base_widgets.dart'
         PopupMenuItemsBuilder;
 export 'package:core_widgets/cores.dart'
     show
-        ComponentProvider,
         AndroidScrollbar,
-        Components,
-        ComponentVariant,
-        ThemeType,
-        LevelType,
-        Tokens,
-        TokenExt,
         ThemeModeProvider,
         ThemeModeData,
         Div,
@@ -124,7 +124,6 @@ export 'src/commons/ripple/index.dart' show AndroidRippleExt, AndroidRippleContr
 export 'src/commons/shadow.dart' show AndroidShadow;
 export 'src/app/index.dart' show AndroidVersion, AndroidComponents, AndroidSelectionStyle;
 export 'src/selection/menus.dart' show AndroidSelectionMenus;
-export 'src/components/basic/button/index.dart' show AndroidButton;
 export 'src/components/basic/button_group/index.dart' show AndroidButtonGroup;
 export 'src/components/basic/card/index.dart' show AndroidCard;
 export 'src/components/basic/divider/index.dart' show AndroidDivider;

@@ -1,14 +1,14 @@
 import 'dart:math' as math;
 
 import 'package:core_widgets/base_widgets.dart' as base show Dialog, InputState;
-import 'package:core_widgets/cores.dart' show ComponentProvider, Div, Scroll, Stack, Text;
+import 'package:core_widgets/base_widgets.dart' show Button, Components;
+import 'package:core_widgets/cores.dart' show Div, Scroll, Stack, Text;
 import 'package:core_widgets/style.dart' show BoxShadow, Style;
 import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:flutter/services.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 
 import '../../app/index.dart';
-import '../../components/basic/button/index.dart';
 import '../../components/basic/command/index.dart';
 import '../../components/form/input/index.dart';
 import '../../components/skin/index.dart';
@@ -71,8 +71,8 @@ class const WinDialog({
         builder: (context) => WinDialog(
           title: title,
           actions: [
-            WinButton(autofocus: !destructive, onTap: (_) => Navigator.pop(context, true), child: accept),
-            WinButton(autofocus: destructive, onTap: (_) => Navigator.pop(context, false), child: cancel),
+            Button(autofocus: !destructive, onTap: (_) => Navigator.pop(context, true), child: accept),
+            Button(autofocus: destructive, onTap: (_) => Navigator.pop(context, false), child: cancel),
           ],
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -121,7 +121,7 @@ class const WinDialog({
     context,
     builder: (context) => WinDialog(
       title: title,
-      actions: [WinButton(autofocus: true, onTap: (_) => Navigator.pop(context), child: '确定')],
+      actions: [Button(autofocus: true, onTap: (_) => Navigator.pop(context), child: '确定')],
       child: Text(message, style: const .new(lineHeight: 1.55)),
     ),
   );
@@ -167,7 +167,7 @@ class _PromptState extends State<_Prompt> {
     if (input == null || input.isComposing || ModalRoute.isCurrentOf(context) == false) return;
     final text = input.text.trim();
     final error = text.isEmpty
-        ? ((ComponentProvider.of(context) as WinComponents).labels == .english ? 'Enter a value.' : '请输入有效内容。')
+        ? ((Components.instance as WinComponents).labels == .english ? 'Enter a value.' : '请输入有效内容。')
         : widget.validate?.call(text);
     if (error == null) {
       Navigator.pop(context, text);
@@ -185,8 +185,8 @@ class _PromptState extends State<_Prompt> {
     return WinDialog(
       title: widget.title,
       actions: [
-        WinButton(primary: true, onTap: (_) => _submit(), child: widget.accept),
-        WinButton(onTap: (_) => Navigator.pop(context), child: widget.cancel),
+        Button(type: .primary, onTap: (_) => _submit(), child: widget.accept),
+        Button(onTap: (_) => Navigator.pop(context), child: widget.cancel),
       ],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -361,7 +361,7 @@ class _WinDialogState extends State<WinDialog> {
                       width: 46,
                       height: 30,
                       onPressed: widget.closeEnabled ? _close : null,
-                      tooltip: (ComponentProvider.of(context) as WinComponents).labels == .english ? 'Close' : '关闭',
+                      tooltip: (Components.instance as WinComponents).labels == .english ? 'Close' : '关闭',
                       style: const .new(
                         onHover: .new(bgColor: .new(0xffe81123), color: .new(0xffffffff)),
                         onTap: .new(bgColor: .new(0xffc50f1f), color: .new(0xffffffff)),

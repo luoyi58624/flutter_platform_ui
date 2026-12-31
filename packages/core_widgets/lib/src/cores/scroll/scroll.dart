@@ -10,7 +10,7 @@ import 'package:flutter/scheduler.dart' show SchedulerBinding, Ticker;
 import 'package:flutter/services.dart' show HapticFeedback, HardwareKeyboard;
 
 import '../../../flutter_widgets.dart';
-import '../component/index.dart';
+import '../../base_widgets/app/index.dart';
 import '../div/index.dart' show Div;
 import '../../events/event.dart' show Event, EventConfig;
 import '../div/event/engin.dart' show DragEventDetails, EventEngin, EventInput, PointerEventDetails, KeyEventDetails;
@@ -47,7 +47,7 @@ part 'refresh/internal.dart';
 /// 释放后的惯性同样留在本层。整条链都贴边时由最外层按自身物理处理。
 /// 鼠标滚轮连续输入时保留接收者，停顿满 500ms 才重新命中；移出接收区域立即交接。
 /// 需要折叠头这类先于正文消费位移的效果时，用 NestedScroll 包住本组件。
-/// 支持 [scrollbar] 和 [refresher]，未指定时读取 [ComponentProvider]。
+/// 支持 [scrollbar] 和 [refresher]，未指定时读取 [Components.instance]。
 class Scroll extends StatefulWidget {
   /// 把多个控件放进同一个滚动区域。普通控件和按需创建的列表、网格可以一起滚动。
   const Scroll({

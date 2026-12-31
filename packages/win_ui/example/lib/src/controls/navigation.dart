@@ -67,13 +67,13 @@ class _Navigation extends State<NavigationSample> {
                   ] else if (_page == 1) ...[
                     WinInfoBar(_count == 0 ? '没有未读通知。' : '你有 $_count 条未读通知。', severity: _count == 0 ? .success : .info),
                     DemoCommands([
-                      WinButton(
+                      Button(
                         key: const ValueKey('mark-read'),
                         disabled: _count == 0,
                         child: '全部已读',
                         onTap: (_) => setState(() => _count = 0),
                       ),
-                      WinButton(child: '添加通知', onTap: (_) => setState(() => _count++)),
+                      Button(child: '添加通知', onTap: (_) => setState(() => _count++)),
                     ]),
                     WinExpander(
                       title: '通知设置',
@@ -139,7 +139,7 @@ class _People extends State<PeopleSample> {
         ),
       const SizedBox(height: 12),
       DemoCommands([
-        WinButton(
+        Button(
           child: '新邮件',
           onTap: (_) => setState(() {
             _counts[_current]++;

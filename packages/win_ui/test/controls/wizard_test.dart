@@ -9,14 +9,14 @@ import 'package:win_ui/win_ui.dart';
 import '../support/stage.dart';
 
 void main() {
-  Finder button(String name) => find.byWidgetPredicate((w) => w is WinButton && w.child == name);
+  Finder button(String name) => find.byWidgetPredicate((w) => w is Button && w.child == name);
 
   Future<List<bool>> start(WidgetTester t, List<WinWizardPage> pages, {double scale = 1}) async {
     final results = <bool>[];
     await t.pumpWidget(
       WinStage.build(
         Builder(
-          builder: (context) => WinButton(
+          builder: (context) => Button(
             child: '打开',
             onTap: (_) async {
               final result = await WinWizard.show(context, title: '设置向导', pages: pages);
@@ -96,7 +96,7 @@ void main() {
       ),
     ]);
     await alt(t, .keyF);
-    expect(t.widget<WinButton>(button('正在验证…')).disabled, isTrue);
+    expect(t.widget<Button>(button('正在验证…')).disabled, isTrue);
     await alt(t, .keyF);
     expect(calls, 1);
     await t.sendKeyEvent(.escape);

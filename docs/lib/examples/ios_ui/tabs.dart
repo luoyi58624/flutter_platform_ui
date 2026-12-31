@@ -7,7 +7,6 @@ import 'package:ios_ui/ios_ui.dart';
 /// Drag above the tabs and release to change the itinerary.
 @Preview(name: 'Slide between tabs', group: 'iOS', size: .new(398, 408))
 Widget iosTabs() => const CupertinoApp(
-  version: .ios26,
   initialRoute: '/',
   home: CupertinoPageScaffold(
     navigationBar: CupertinoNavigationBar(middle: 'Day trips'),
@@ -17,7 +16,10 @@ Widget iosTabs() => const CupertinoApp(
   ),
 );
 
-void main() => runApp(iosTabs());
+void main() {
+  Components.instance = const CupertinoComponents(version: .ios26);
+  runApp(App(child: iosTabs()));
+}
 
 class _Trips extends HookWidget {
   const _Trips();
@@ -74,7 +76,8 @@ class _Trip extends HookWidget {
           style: const .new(fontWeight: .w600, fontSize: 28),
           child: name,
         ),
-        CupertinoButton.filled(
+        Button(
+          variant: .flat,
           onTap: (_) => saved.value = !saved.value,
           child: saved.value ? 'Saved' : 'Save',
         ),

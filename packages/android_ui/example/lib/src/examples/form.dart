@@ -100,8 +100,8 @@ class _FormExampleState extends State<FormExample> {
                       spacing: 8,
                       runSpacing: 8,
                       children: [
-                        AndroidButton(type: .primary, child: '提交', onTap: (_) => _submit(form)),
-                        AndroidButton(
+                        Button(type: .primary, child: '提交', onTap: (_) => _submit(form)),
+                        Button(
                           variant: .outline,
                           child: '重置',
                           onTap: (_) {
@@ -109,7 +109,7 @@ class _FormExampleState extends State<FormExample> {
                             if (_receipt != null) setState(() => _receipt = null);
                           },
                         ),
-                        AndroidButton(variant: .text, child: '清除错误', onTap: (_) => form.clearValidate()),
+                        Button(variant: .text, child: '清除错误', onTap: (_) => form.clearValidate()),
                       ],
                     ),
                   );

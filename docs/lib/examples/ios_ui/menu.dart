@@ -7,10 +7,12 @@ import 'package:ios_ui/ios_ui.dart';
 
 /// Pin a menu to a button and present filters in a separate popover.
 @Preview(name: 'Library menus', group: 'iOS', size: .new(402, 472))
-Widget iosMenu() =>
-    const CupertinoApp(version: .ios26, initialRoute: '/', home: _Library());
+Widget iosMenu() => const CupertinoApp(initialRoute: '/', home: _Library());
 
-void main() => runApp(iosMenu());
+void main() {
+  Components.instance = const CupertinoComponents(version: .ios26);
+  runApp(App(child: iosMenu()));
+}
 
 class _Library extends HookWidget {
   const _Library();
@@ -61,7 +63,7 @@ class _Library extends HookWidget {
             child: 'Show',
           ),
           for (final favorite in [false, true])
-            CupertinoButton(
+            Button(
               style: const .new(padding: .symmetric(horizontal: 6)),
               onTap: (_) {
                 onlyFavorites.value = favorite;
@@ -73,7 +75,7 @@ class _Library extends HookWidget {
       ),
       child: CupertinoTooltip(
         message: 'Choose visible albums',
-        child: CupertinoButton(
+        child: Button(
           onTap: (_) => popup.currentState?.toggle(),
           child: 'Filter',
         ),

@@ -1,8 +1,8 @@
+import 'package:core_widgets/base_widgets.dart' show Button;
 import 'package:core_widgets/cores.dart' show Div, Scroll, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/services.dart';
 
-import '../../components/basic/button/index.dart';
 import '../../components/basic/command/index.dart';
 import '../../components/skin/index.dart';
 import '../../components/basic/symbol/index.dart';
@@ -176,9 +176,9 @@ class _Task<T extends Object> extends State<WinTaskDialog<T>> {
       runSpacing: 6,
       children: [
         for (final command in widget.buttons)
-          WinButton(
+          Button(
             autofocus: identical(initial, command),
-            primary: identical(initial, command) && skin.fluent,
+            type: identical(initial, command) && skin.fluent ? .primary : null,
             disabled: command.disabled,
             onTap: (_) => _choose(command),
             style: skin.classic

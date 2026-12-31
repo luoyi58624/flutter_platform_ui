@@ -5,19 +5,21 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ios_ui/ios_ui.dart';
 
 void main() {
-  Widget host(Widget child, {CupertinoVersion version = .ios26, EdgeInsets padding = .zero}) => WidgetsApp(
-    color: const .new(0xffffffff),
-    pageRouteBuilder: <T>(settings, builder) =>
-        PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-    builder: (context, navigator) => MediaQuery(
-      data: MediaQuery.of(context).copyWith(padding: padding),
-      child: ComponentProvider(
-        components: CupertinoComponents(version: version),
-        child: navigator!,
+  Widget host(Widget child, {CupertinoVersion version = .ios26, EdgeInsets padding = .zero}) {
+    Components.instance = CupertinoComponents(version: version);
+    return App(
+      child: WidgetsApp(
+        color: const .new(0xffffffff),
+        pageRouteBuilder: <T>(settings, builder) =>
+            PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
+        builder: (context, navigator) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(padding: padding),
+          child: navigator!,
+        ),
+        home: child,
       ),
-    ),
-    home: child,
-  );
+    );
+  }
 
   Finder label(String s) => find.byWidgetPredicate((w) => w is Div && w.child == s);
   Finder button(String name) => find.byWidgetPredicate((w) => w is Button && w.semanticLabel == name);
@@ -130,7 +132,7 @@ void main() {
     final results = <int?>[];
     final page = Builder(
       builder: (context) => Center(
-        child: CupertinoButton(
+        child: Button(
           onTap: (_) async {
             final result = await CupertinoActionSheet.show<int>(
               context,

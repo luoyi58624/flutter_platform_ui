@@ -1,4 +1,5 @@
-import 'package:core_widgets/cores.dart' show Div, Icon, TokenExt;
+import 'package:core_widgets/base_widgets.dart' show TokenExt;
+import 'package:core_widgets/cores.dart' show Div, Icon;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart' show HookWidget, useState;
@@ -11,7 +12,10 @@ import 'start.dart' show IosStartExample;
 Widget iosContextMenu() =>
     const IosStartExample(version: .ios26, child: _Note());
 
-void main() => runApp(iosContextMenu());
+void main() {
+  Components.instance = const CupertinoComponents(version: .ios26);
+  runApp(App(child: iosContextMenu()));
+}
 
 class _Note extends HookWidget {
   const _Note();
@@ -22,7 +26,7 @@ class _Note extends HookWidget {
     final pinned = useState(false);
     final archived = useState(false);
     if (archived.value) {
-      return CupertinoButton(
+      return Button(
         onTap: (_) => archived.value = false,
         child: 'Restore note',
       );

@@ -39,7 +39,7 @@ class const AndroidTree({
     final defaults = styleFor(context, height: height, themeData: themeData);
     return Tree(
       controller: controller,
-      expandIcon: ComponentProvider.of(context).icons.treeExpand,
+      expandIcon: Components.instance.icons.treeExpand,
       event: event,
       builder: builder,
       labelTooltip: _labelTooltip,
