@@ -100,14 +100,12 @@ class _OverlayState extends State<_Overlay> {
     if (drag != null && focus != null && focus.line.lineHeight > 0) {
       final line = focus.line;
       final bounds = Rect.fromLTWH(line.lineLeft, line.lineTop, line.lineRight - line.lineLeft, line.lineHeight);
-      if (!_ios || drag.globalPosition.dy <= bounds.center.dy + 48) {
-        info = MagnifierInfo(
-          globalGesturePosition: drag.globalPosition,
-          currentLineBoundaries: bounds,
-          caretRect: Rect.fromLTWH(focus.caretX - 1, line.lineTop, 2, line.lineHeight),
-          fieldBounds: points?.fieldBounds ?? Offset.zero & MediaQuery.sizeOf(context),
-        );
-      }
+      info = MagnifierInfo(
+        globalGesturePosition: drag.globalPosition,
+        currentLineBoundaries: bounds,
+        caretRect: .fromLTWH(focus.caretX - 1, line.lineTop, 2, line.lineHeight),
+        fieldBounds: points?.fieldBounds ?? Offset.zero & MediaQuery.sizeOf(context),
+      );
     }
     if (info != null && _lastLens == null) _motion++;
     // 零时长退场直接卸载。保留上一帧会让 Tween 的 onEnd 在父级 build 中同步触发 setState。
@@ -299,7 +297,8 @@ Offset? _place(Matrix4 matrix, Offset anchor, Offset delta, Size size, Rect? cli
   final line = info.currentLineBoundaries;
   final finger = info.globalGesturePosition;
   final y = line.center.dy;
-  final centerY = ios ? y + math.max(0.0, finger.dy - y) / 10 - 49.75 + 26 * (1 - opacity) : y - 42;
+  // iOS 越界拖选只限制镜框下移，不结束取景。行的切换与边缘滚动仍由真实触点驱动。
+  final centerY = ios ? y + (finger.dy - y).clamp(0.0, 48.0) / 10 - 49.75 + 26 * (1 - opacity) : y - 42;
   final screen = MediaQuery.sizeOf(context);
   final view = ViewportBounds.overlay(context, screen);
   final margin = ios ? 10.0 : 0.0;
@@ -311,7 +310,14 @@ Offset? _place(Matrix4 matrix, Offset anchor, Offset delta, Size size, Rect? cli
     size.width,
     size.height,
   );
-  return (rect, .new(ios ? rect.center.dx : finger.dx.clamp(line.left, line.right), y));
+  // 镜框沿水平方向跟手，取景中心则停在当前行的可见边缘，避免放大旁边的控件。
+  if (ios) {
+    final start = math.max(line.left, info.fieldBounds.left);
+    final end = math.min(line.right, info.fieldBounds.right);
+    final x = start <= end ? rect.center.dx.clamp(start, end) : info.caretRect.center.dx;
+    return (rect, .new(x, y));
+  }
+  return (rect, .new(finger.dx.clamp(line.left, line.right), y));
 }
 
 class const _HandleInput(

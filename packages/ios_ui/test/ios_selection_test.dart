@@ -10,6 +10,13 @@ void main() {
   final bar = find.byType(CupertinoTextSelectionToolbar);
   final lens = find.byType(CupertinoMagnifier);
   final menu = find.byType(Menu);
+  const text = 'hello world again';
+  const document = DocsSelection(
+    child: Div(
+      style: .new(fontSize: 18, fontFamily: 'Ahem', lineHeight: 1),
+      child: text,
+    ),
+  );
   Finder caption(String text) =>
       find.byWidgetPredicate((w) => w is Text && (w.data ?? w.textSpan?.toPlainText()) == text);
   Widget host({
@@ -28,7 +35,7 @@ void main() {
           child:
               body ??
               CupertinoTextField(
-                value: 'hello world again',
+                value: text,
                 obscureText: secure,
                 readOnly: readOnly,
                 style: const .new(fontFamily: 'Ahem', fontSize: 16),
@@ -87,6 +94,60 @@ void main() {
       expect(bar, findsNothing);
     }, variant: TargetPlatformVariant.only(.android));
   }
+
+  testWidgets('长按拖出输入框下方，镜框持续取样当前行，横移和回到文字时不重新入场', (tester) async {
+    clipboard(tester);
+    await tester.pumpWidget(host());
+    await tester.pumpAndSettle();
+    final start = at(tester, 7);
+    final drag = await tester.startGesture(start);
+    await tester.pump(const .new(milliseconds: 600));
+    await drag.moveBy(const .new(24, 0));
+    await tester.pumpAndSettle();
+    final mirror = tester.element(lens);
+    final first = tester.getCenter(lens);
+    for (final dy in [96.0, 220.0, 0.0]) {
+      await drag.moveTo(start.translate(48, dy));
+      await tester.pumpAndSettle();
+      expect(lens, findsOneWidget);
+      expect(tester.element(lens), same(mirror));
+      final center = tester.getCenter(lens);
+      expect(center.dx - first.dx, closeTo(24, .1));
+      expect(center.dy - first.dy, inInclusiveRange(-.1, 5));
+      final glass = tester.widget<CupertinoMagnifier>(lens);
+      expect(glass.opacity, 1);
+      expect((center + glass.focalPointOffset).dy, closeTo(start.dy, 1));
+      expect(bar, findsNothing);
+    }
+    await drag.cancel();
+    await tester.pumpAndSettle();
+    expect(lens, findsNothing);
+  }, variant: TargetPlatformVariant.only(.android));
+
+  testWidgets('正文手柄拖到文字外侧仍显示行尾内容，松手才收起镜框', (tester) async {
+    clipboard(tester);
+    await tester.pumpWidget(host(version: .ios18, body: document));
+    await tester.pumpAndSettle();
+    final start = tester.getTopLeft(find.byType(DocsSelection));
+    await tester.longPressAt(start.translate(130, 9));
+    await tester.pumpAndSettle();
+    final handle = find.byKey(const ValueKey('selection-handle-visual')).last;
+    final drag = await tester.startGesture(tester.getCenter(handle));
+    await drag.moveBy(const .new(24, 0));
+    await tester.pumpAndSettle();
+    expect(lens, findsOneWidget);
+    await drag.moveTo(start.translate(560, 160));
+    await tester.pumpAndSettle();
+    expect(lens, findsOneWidget);
+    expect(bar, findsNothing);
+    final sample = tester.getCenter(lens) + tester.widget<CupertinoMagnifier>(lens).focalPointOffset;
+    expect(sample.dx, closeTo(start.dx + text.length * 18, 1));
+    expect(sample.dy, closeTo(start.dy + 9, 1));
+    await drag.up();
+    await tester.pumpAndSettle();
+    expect(lens, findsNothing);
+    expect(bar, findsOneWidget);
+  }, variant: TargetPlatformVariant.only(.iOS));
 
   testWidgets('子主题沿用操作，追加命令替换当前范围；已关闭的菜单不能覆盖下一轮选区', (tester) async {
     clipboard(tester);
@@ -157,16 +218,7 @@ void main() {
 
   testWidgets('正文不需要编辑器也能选词，工具栏外松手不执行复制', (tester) async {
     final read = clipboard(tester);
-    await tester.pumpWidget(
-      host(
-        body: const DocsSelection(
-          child: Div(
-            style: .new(fontSize: 18, fontFamily: 'Ahem', lineHeight: 1),
-            child: 'hello world again',
-          ),
-        ),
-      ),
-    );
+    await tester.pumpWidget(host(body: document));
     await tester.pumpAndSettle();
     await tester.longPressAt(tester.getTopLeft(find.byType(DocsSelection)) + const .new(120, 10));
     await tester.pumpAndSettle();
