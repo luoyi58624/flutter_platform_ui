@@ -90,8 +90,8 @@ abstract final class _Panel {
         (custom == null
             ? AndroidContrast.readableInk(AndroidMenuInk.foreground(context), background)
             : AndroidContrast.prefersBlack(background.computeLuminance())
-            ? vars.black
-            : vars.white);
+            ? black
+            : white);
     final skin = MenuStyle(
       style: defaultPanel.merge(
         Style(

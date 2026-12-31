@@ -186,8 +186,6 @@ class WinComponents extends Components {
       ThemeType.info: accent ?? primary,
       ThemeType.warning: const Color(0xff935700),
       ThemeType.error: const Color(0xffc42b1c),
-      Tokens.white: const Color(0xffffffff),
-      Tokens.black: const Color(0xff000000),
       Tokens.bgColor: const Color(0xfff0f0f0),
       Tokens.cardColor: const Color(0xffffffff),
       Tokens.dividerColor: const Color(0x18000000),

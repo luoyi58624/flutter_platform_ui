@@ -3,8 +3,8 @@ part of 'index.dart';
 extension on _SliderThumb {
   /// M2 数值气泡单独配色，M3 直接使用普通工具提示的反色表面。
   Style _m2Tooltip(StyleContext theme) {
-    final ink = theme.isDark ? theme.white : theme.black;
-    final base = theme.isDark ? theme.bgColor : theme.white;
+    final ink = theme.isDark ? white : black;
+    final base = theme.isDark ? theme.bgColor : white;
     return Style(
       minWidth: 32,
       padding: .symmetric(horizontal: 12),

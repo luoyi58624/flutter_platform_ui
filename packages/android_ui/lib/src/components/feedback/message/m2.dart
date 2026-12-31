@@ -10,7 +10,7 @@ extension on AndroidMessage {
             ? Color(0xffe0e0e0)
             : Color(0xff323232));
     final background = Color.alphaBlend(bg, vars.currentBgColor);
-    final ink = local.color ?? (AndroidContrast.prefersBlack(background.computeLuminance()) ? vars.black : vars.white);
+    final ink = local.color ?? (AndroidContrast.prefersBlack(background.computeLuminance()) ? black : white);
     return (bg, ink);
   }
 }

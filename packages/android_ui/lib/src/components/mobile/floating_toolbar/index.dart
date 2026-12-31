@@ -42,8 +42,8 @@ class const AndroidFloatingToolbar({
                 m3
                     ? ink
                     : dark
-                    ? vars.white
-                    : vars.black,
+                    ? white
+                    : black,
                 hoverOpacity: m3
                     ? .08
                     : dark

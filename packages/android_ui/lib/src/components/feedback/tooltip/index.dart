@@ -33,8 +33,8 @@ class const AndroidTooltip({
         foreground ??
         (local?.bgColor != null &&
                 AndroidContrast.prefersBlack(Color.alphaBlend(bg, theme.currentBgColor).computeLuminance())
-            ? theme.black
-            : theme.white);
+            ? black
+            : white);
     return Tooltip(
       message: message,
       arrow: showArrow,

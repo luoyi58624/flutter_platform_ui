@@ -8,7 +8,7 @@ extension on AndroidDialog {
     final background = Color.alphaBlend(bg, vars.currentBgColor);
     final explicit = local.color;
     final luminance = background.computeLuminance();
-    final ink = explicit ?? (AndroidContrast.prefersBlack(luminance) ? vars.black : vars.white);
+    final ink = explicit ?? (AndroidContrast.prefersBlack(luminance) ? black : white);
     final bodyInk =
         explicit ??
         AndroidContrast.readableInk(ink.withValues(alpha: .60), background, luminance: luminance, contrast: ink);

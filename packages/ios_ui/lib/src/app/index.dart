@@ -83,8 +83,6 @@ class IosComponents extends Components {
         ThemeType.info: IosColors.systemBlue.color,
         ThemeType.warning: IosColors.systemOrange.color,
         ThemeType.error: IosColors.systemRed.color,
-        Tokens.white: const Color(0xffffffff),
-        Tokens.black: const Color(0xff000000),
         Tokens.bgColor: IosColors.systemBackground.color,
         Tokens.cardColor: IosColors.secondarySystemBackground.color,
         Tokens.dividerColor: IosColors.separator.color,

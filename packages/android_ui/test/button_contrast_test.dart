@@ -54,7 +54,7 @@ void main() {
           final brand = theme.getColor(type);
           final filled = variant == .base || variant == .flat;
           final background = filled ? brand : AndroidColors.transparent;
-          final ink = filled ? (brand.isDark ? theme.white : theme.black) : brand;
+          final ink = filled ? (brand.isDark ? white : black) : brand;
           expect(style.bgColor, background);
           expect(style.color, ink, reason: '$mode $type $variant');
           expect(style.iconColor, ink);

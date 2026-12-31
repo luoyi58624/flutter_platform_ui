@@ -15,7 +15,7 @@ extension on _TagBody {
     final ink =
         local?.color ??
         (tag.variant == .flat
-            ? (AndroidContrast.prefersBlack(background.computeLuminance()) ? vars.black : vars.white)
+            ? (AndroidContrast.prefersBlack(background.computeLuminance()) ? black : white)
             : AndroidContrast.readableInk(tint, background));
     final edge = tag.variant == .outline ? AndroidContrast.readableInk(tint, backdrop, minimum: 3) : null;
     return (fill, ink, edge);

@@ -91,8 +91,8 @@ abstract final class _SkinTable {
     final checkInk = m3
         ? vars.onFill(vars.primary)
         : vars.primary.isDark
-        ? vars.white
-        : vars.black;
+        ? white
+        : black;
     const cell = Style(maxLines: 1, textOverflow: .ellipsis, softWrap: false);
     return TableStyle(
       height: height,

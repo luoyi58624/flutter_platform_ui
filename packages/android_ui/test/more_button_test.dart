@@ -203,7 +203,7 @@ void main() {
       await t.pumpAndSettle();
       final scope = Div.of(t.element(label('设置')));
       expect(scope.currentBgColor, white);
-      expect(scope.currentColor, scope.black);
+      expect(scope.currentColor, black);
       await t.tapAt(Offset.zero);
       await t.pumpAndSettle();
     }

@@ -14,10 +14,9 @@ extension on AndroidButtonState {
     final outlined = variant == .outline;
     final filled = raised || variant == .flat;
     final brand = type == null ? vars.currentColor : vars.getColor(type);
-    const transparent = Color(0x00000000);
     final fill = type == null ? theme.bgColor! : brand;
     final bgColor = style?.bgColor ?? (filled ? fill : transparent);
-    final foreground = style?.color ?? (filled ? (bgColor.isDark ? vars.white : vars.black) : brand);
+    final foreground = style?.color ?? (filled ? (bgColor.isDark ? white : black) : brand);
 
     final disabledBackground = theme.disabledBgColor;
     final disabledColor = theme.disabledColor;

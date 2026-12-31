@@ -11,7 +11,7 @@ abstract final class _DrawerSkin {
     final local = vars.getStyle(Tokens.drawer, style)?.resolveEnvironment(context);
     final bg = local?.bgColor ?? vars.cardColor;
     final background = Color.alphaBlend(bg, Color.alphaBlend(modalColor, vars.currentBgColor));
-    final ink = local?.color ?? (AndroidContrast.prefersBlack(background.computeLuminance()) ? vars.black : vars.white);
+    final ink = local?.color ?? (AndroidContrast.prefersBlack(background.computeLuminance()) ? black : white);
     final side = placement == .left || placement == .right;
     final media = MediaQuery.of(context);
     final width = (media.size.width - media.viewInsets.horizontal - 56).clamp(0.0, 340.0);

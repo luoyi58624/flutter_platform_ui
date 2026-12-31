@@ -99,7 +99,7 @@ class _ClockState extends State<_Clock> {
         ? vars.surfaceContainerHighest
         : Color.alphaBlend(vars.currentColor.withValues(alpha: .12), vars.currentBgColor);
     final accent = AndroidContrast.readableInk(Color.alphaBlend(vars.primary, face), face, minimum: 3);
-    final onAccent = m3 ? vars.onFill(accent) : PickerAppearance.onColor(vars, accent);
+    final onAccent = m3 ? vars.onFill(accent) : PickerAppearance.onColor(accent);
 
     // 两次按键或读屏调节可能落在同一帧，第二次必须从最新草稿出发，不能复用构建时的索引。
     void choose(int value, {bool advance = false, bool relative = false}) {

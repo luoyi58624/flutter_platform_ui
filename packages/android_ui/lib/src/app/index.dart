@@ -11,9 +11,10 @@ import 'package:core_widgets/base_widgets.dart'
         SliderThemeData,
         SwitchThemeData,
         ThemeType,
-        TokenExt,
         Tokens,
-        TooltipThemeData;
+        TooltipThemeData,
+        white,
+        black;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/extensions.dart' show ColorExt;
 import 'package:core_widgets/flutter_widgets.dart';

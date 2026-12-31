@@ -10,8 +10,6 @@ final _m2Style = Style(
     ThemeType.info: AndroidColors.grey,
     ThemeType.warning: AndroidColors.orange,
     ThemeType.error: Color(0xffb00020),
-    Tokens.white: Color(0xffffffff),
-    Tokens.black: Color(0xff000000),
     // 无投影的平面卡片也要能与页面底色区分。
     Tokens.bgColor: Color(0xfff5f5f5),
     Tokens.cardColor: Color(0xffffffff),

@@ -54,7 +54,7 @@ class const AndroidCard({
     final fill = bg == null ? theme.currentBgColor : Color.alphaBlend(bg, theme.currentBgColor);
     var ink = local?.color ?? (bg == null ? theme.currentColor : theme.textColor);
     if (local?.color == null && bg != null && ink.isDark == fill.isDark) {
-      ink = fill.isDark ? theme.white : theme.black;
+      ink = fill.isDark ? white : black;
     }
     final surface = Style(
       width: '100%',

@@ -68,7 +68,7 @@ class AndroidDatePicker extends DatePicker {
     final accent = m3
         ? primary
         : AndroidContrast.readableInk(primary, Color.alphaBlend(ink.withValues(alpha: .12), surface));
-    final onAccent = m3 ? vars.onFill(accent) : PickerAppearance.onColor(vars, accent);
+    final onAccent = m3 ? vars.onFill(accent) : PickerAppearance.onColor(accent);
     final (:first, :last) = bounds(session.initial);
     return Column(
       mainAxisSize: .min,
@@ -95,9 +95,9 @@ class AndroidDatePicker extends DatePicker {
                 onAccent: onAccent,
                 shade: m3
                     ? onAccent
-                    : onAccent == vars.black
-                    ? vars.white
-                    : vars.black,
+                    : onAccent == black
+                    ? white
+                    : black,
               ),
             ),
           ),

@@ -6,6 +6,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:android_ui/android_ui.dart';
 
 void main() {
+  test('白色、黑色和透明色是不依赖主题的常量', () {
+    expect(const [white, black, transparent], const [Color(0xffffffff), Color(0xff000000), Color(0x00000000)]);
+  });
+
   testWidgets('局部 Div 只覆盖主色，沿用入口的 M2 预设', (tester) async {
     Components.instance = const AndroidComponents();
     await tester.pumpWidget(
@@ -140,8 +144,6 @@ void main() {
         builder: (context) {
           final theme = Div.of(context);
           palette = (theme.currentColor, theme.currentBgColor, theme.dividerColor, theme.cardColor);
-          expect(theme.white, const Color(0xffffffff));
-          expect(theme.black, const Color(0xff000000));
           expect(theme.iconColor, theme.textColor);
           expect(theme.removeHitPadding, isFalse);
           expect(theme.primary, const Color(0xff409eff));

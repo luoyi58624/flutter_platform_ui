@@ -82,7 +82,7 @@ void main() {
     await tester.pumpAndSettle();
     final vars = Div.of(tester.element(row('b')));
     expect(vars.currentBgColor, background);
-    expect(tester.widget<Div>(row('b')).style!.color, vars.white);
+    expect(tester.widget<Div>(row('b')).style!.color, white);
     await tester.sendKeyEvent(.arrowDown);
     await tester.pumpAndSettle();
     expect(key.currentState!.activeOption!.value, 'b');

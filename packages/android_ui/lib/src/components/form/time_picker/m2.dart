@@ -7,7 +7,7 @@ extension on _ClockState {
     final muted = AndroidContrast.readableInk(ink.withValues(alpha: .64), surface, contrast: ink);
     // 临界色的标题若直接叠加文字色会冲淡数字，改向另一侧着色。
     final pressed = Color.alphaBlend(ink.withValues(alpha: .16), surface);
-    final inverse = ink == vars.black ? vars.white : vars.black;
+    final inverse = ink == black ? white : black;
     final tint = AndroidContrast.isReadable(ink.computeLuminance(), pressed.computeLuminance()) ? ink : inverse;
     return (background: background, ink: ink, muted: muted, tint: tint);
   }

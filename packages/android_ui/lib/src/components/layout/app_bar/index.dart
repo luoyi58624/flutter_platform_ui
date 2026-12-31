@@ -59,8 +59,8 @@ class const AndroidAppBar({
         (m3
             ? AndroidContrast.readableInk(vars.textColor, surface)
             : AndroidContrast.prefersBlack(surface.computeLuminance())
-            ? vars.black
-            : vars.white);
+            ? black
+            : white);
     final base = m3 ? _m3Bar(elevation) : _m2Bar(elevation);
     final under = scrolled == null || overrides?.boxShadow != null
         ? null

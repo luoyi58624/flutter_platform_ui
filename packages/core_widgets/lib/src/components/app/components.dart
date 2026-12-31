@@ -60,8 +60,6 @@ class Components {
       ThemeType.info: Color(0xff909399),
       ThemeType.warning: Color(0xffe6a23c),
       ThemeType.error: Color(0xfff56c6c),
-      Tokens.white: Color(0xffffffff),
-      Tokens.black: Color(0xff000000),
       Tokens.bgColor: Color(0xfffafafa),
       Tokens.cardColor: Color(0xffffffff),
       Tokens.dividerColor: Color(0x18000000),

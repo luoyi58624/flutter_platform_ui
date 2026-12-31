@@ -18,8 +18,8 @@ extension on AndroidSwitchState {
     final ink = bg == null || AndroidContrast.isReadable(theme.currentColor.computeLuminance(), luminance, minimum: 3)
         ? theme.currentColor
         : light
-        ? theme.black
-        : theme.white;
+        ? black
+        : white;
     final accent = surface == theme.secondary ? ink : theme.secondary;
     final active = Color.alphaBlend(readable(accent, highContrast ? 4.5 : 3), surface);
     Color track(Color color) => highContrast ? readable(color, 3.1) : color;

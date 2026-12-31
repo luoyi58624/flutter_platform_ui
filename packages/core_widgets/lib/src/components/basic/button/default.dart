@@ -1,4 +1,4 @@
-import 'package:core_widgets/base_widgets.dart' show ButtonState, ThemeType, TokenExt;
+import 'package:core_widgets/base_widgets.dart' show ButtonState, ThemeType, TokenExt, white, black;
 import 'package:core_widgets/cores.dart' show StyleContext;
 import 'package:core_widgets/extensions.dart' show ColorExt;
 import 'package:core_widgets/flutter_widgets.dart';
@@ -15,7 +15,7 @@ class DefaultButtonState extends ButtonState {
     final bg = widget.style?.bgColor ?? (filled ? accent : (widget.variant == .base ? base.bgColor : null));
     return base.copyWith(
       bgColor: bg,
-      color: bg == null ? accent : (bg.isDark ? vars.white : vars.black),
+      color: bg == null ? accent : (bg.isDark ? white : black),
       border: widget.variant == .outline ? Border.all(borderColor: accent) : null,
       cursor: SystemMouseCursors.click,
       onHover: Style(bgColor: (bg ?? vars.currentBgColor).deepen(5)),

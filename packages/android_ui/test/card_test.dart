@@ -85,8 +85,8 @@ void main() {
     expect(style.borderRadius, BorderRadius.circular(13));
     expect(style.boxShadow, isEmpty);
     expect(scope().currentBgColor, Color.alphaBlend(tint, scope().bgColor));
-    expect(scope().currentColor, scope().white);
-    expect(style.iconColor, scope().white);
+    expect(scope().currentColor, white);
+    expect(style.iconColor, white);
   });
 
   testWidgets('整卡支持波纹、键盘和读屏，event.onTap 优先且一次只激活一次', (tester) async {

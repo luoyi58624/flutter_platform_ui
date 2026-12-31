@@ -5,6 +5,10 @@ import 'package:core_widgets/extensions.dart' show ColorExt;
 import 'package:core_widgets/flutter_widgets.dart' show BuildContext;
 import 'package:el_annotation/el_annotation.dart';
 
+const Color white = .new(0xffffffff);
+const Color black = .new(0xff000000);
+const Color transparent = .new(0x00000000);
+
 /// 组件外观变体，留空时由品牌预设选择。
 enum ComponentVariant {
   /// 基础外观。
@@ -60,12 +64,6 @@ enum LevelType implements ElSerialize<LevelType> {
 /// 组件预设和局部 Style.vars 共用的变量键。语义色直接以 [ThemeType] 为键。
 class Tokens {
   Tokens._();
-
-  /// 白色基准，默认纯白。
-  static const white = #white;
-
-  /// 黑色基准，默认纯黑。
-  static const black = #black;
 
   /// 页面背景色。
   static const bgColor = #bgColor;
@@ -246,12 +244,6 @@ extension TokenExt on StyleContext {
 
   /// 错误色。
   Color get error => getColor(ThemeType.error);
-
-  /// 白色基准。
-  Color get white => getColor(Tokens.white);
-
-  /// 黑色基准。
-  Color get black => getColor(Tokens.black);
 
   /// 主题页面底色，不随当前元素的背景变化。
   Color get bgColor => getColor(Tokens.bgColor);

@@ -11,8 +11,6 @@ final _m3Style = Style(
     ThemeType.info: Color(0xff285ea7),
     ThemeType.warning: Color(0xff895000),
     ThemeType.error: Color(0xffb3261e),
-    Tokens.white: Color(0xffffffff),
-    Tokens.black: Color(0xff000000),
     Tokens.bgColor: Color(0xfffef7ff),
     Tokens.cardColor: Color(0xfff7f2fa),
     Tokens.dividerColor: Color(0xffcac4d0),

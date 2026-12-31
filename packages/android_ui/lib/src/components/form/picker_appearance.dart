@@ -15,12 +15,11 @@ abstract final class PickerAppearance {
   static ({Color background, Color surface, Color ink}) header(StyleContext vars) {
     final background = vars.isDark ? vars.cardColor : vars.primary;
     final surface = Color.alphaBlend(background, vars.currentBgColor);
-    return (background: background, surface: surface, ink: onColor(vars, surface));
+    return (background: background, surface: surface, ink: onColor(surface));
   }
 
   /// 选择圆点与标题共用黑白前景判定，不能根据未合成的半透明主色直接判断。
-  static Color onColor(StyleContext vars, Color surface) =>
-      AndroidContrast.prefersBlack(surface.computeLuminance()) ? vars.black : vars.white;
+  static Color onColor(Color surface) => AndroidContrast.prefersBlack(surface.computeLuminance()) ? black : white;
 
   /// 日期与时间共用确认栏、路由与滚动区；横屏放得下时才把日期标题移到侧边。
   static Future<bool> show<T extends Object>(
