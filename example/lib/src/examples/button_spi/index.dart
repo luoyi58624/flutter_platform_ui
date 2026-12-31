@@ -1,4 +1,4 @@
-import 'package:core_widgets/cores.dart' show Text;
+import 'package:core_widgets/cores.dart' show ComponentProvider, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 
 import '../../pages/example_page.dart';
@@ -18,11 +18,13 @@ class _ButtonSpiPageState extends State<ButtonSpiPage> {
   bool _ios = false;
 
   @override
-  Widget build(BuildContext context) {
-    // 仅这一行模拟不同实现包的启动注册。
-    Button.create = _ios ? IosButton.new : AndroidButton.new;
+  Widget build(BuildContext context) => ComponentProvider(
+    components: MyComponents(createButton: _ios ? IosButton.new : AndroidButton.new),
+    child: Builder(builder: _demo),
+  );
 
-    final button = Button(child: const Text('切换实现'), onPressed: () => setState(() => _ios = !_ios));
+  Widget _demo(BuildContext context) {
+    final button = Button(context, child: const Text('切换实现'), onPressed: () => setState(() => _ios = !_ios));
     return ExamplePage(
       title: '按钮多态',
       child: Center(
