@@ -9,15 +9,21 @@ import 'button.dart';
 class MobileComponents extends PlatformComponents {
   const MobileComponents({this.ripple = false});
 
-  /// 是否为新挂载的移动按钮添加波纹。
+  /// 是否为移动按钮添加波纹。
   final bool ripple;
 
   @override
-  MobileButtonState createButtonState() => .new(ripple: ripple);
+  MobileButtonState createButtonState() => .new();
 }
 
 /// 移动按钮增大触控区域，按需在原按钮上挂载波纹。
-class MobileButtonState({final bool ripple = false}) extends ButtonState {
+class MobileButtonState extends ButtonState {
+  /// 直接读取当前移动端的配置，不在按钮里保存副本。
+  bool get ripple {
+    final components = PlatformComponents.instance;
+    return components is MobileComponents && components.ripple;
+  }
+
   @override
   Widget decorate(Div button) => ripple ? button.withRipple() : button;
 
