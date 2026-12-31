@@ -52,6 +52,19 @@ void main() {
       expect(tester.widget<Div>(label(option)).selected, isTrue);
     }
 
+    Future<void> tapMobile({required bool ripple}) async {
+      final face = tester.element<DivElement>(label('点击体验'));
+      final mouse = await tester.startGesture(tester.getRect(button).centerRight.translate(-18, 0), kind: .mouse);
+      await tester.pump();
+      // 从右侧按下，波纹尚未扩散时不能让整个按钮先闪一下。
+      expect(face.currentStyle.box.opacity ?? 1, ripple ? 1 : .7);
+      expect(waves, ripple ? findsOneWidget : findsNothing);
+      await mouse.up();
+      await tester.pump();
+      expect(face.currentStyle.box.opacity ?? 1, 1);
+      expect(label('已点击 1 次'), findsOneWidget);
+    }
+
     await open();
     expect(tester.getBottomLeft(group).dy, lessThan(tester.getTopLeft(button).dy));
     final desktop = tester.state<ButtonState>(button);
@@ -67,9 +80,7 @@ void main() {
     expect(mobile.ripple, isFalse);
     expect(views, findsOneWidget);
     expect(tester.getSize(button).height, greaterThan(desktopHeight));
-    await tester.tap(button);
-    await tester.pump();
-    expect(label('已点击 1 次'), findsOneWidget);
+    await tapMobile(ripple: false);
     expect(tester.state<ButtonState>(button), same(mobile));
     expect(waves, findsNothing);
 
@@ -77,9 +88,7 @@ void main() {
     expect(mobile.mounted, isFalse);
     final ripple = tester.state<MobileButtonState>(button);
     expect(ripple.ripple, isTrue);
-    await tester.tap(button);
-    await tester.pump();
-    expect(label('已点击 1 次'), findsOneWidget);
+    await tapMobile(ripple: true);
     expect(tester.state<ButtonState>(button), same(ripple));
     expect(waves, findsOneWidget);
     await tester.pumpAndSettle();

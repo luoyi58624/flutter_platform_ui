@@ -21,8 +21,7 @@ class MobileButtonState({final bool ripple = false}) extends ButtonState {
   @override
   Widget decorate(Div button) => ripple ? button.withRipple() : button;
 
-  @override
-  Style get defaultStyle => const .new(
+  static const _plainStyle = Style(
     alignment: .center,
     widthFactor: 1,
     minHeight: 48,
@@ -37,4 +36,10 @@ class MobileButtonState({final bool ripple = false}) extends ButtonState {
     onFocusVisible: .new(outline: .new(outlineWidth: 2, outlineOffset: 3, outlineColor: .new(0xff087766))),
     onDisabled: .new(opacity: .4),
   );
+
+  /// 波纹已提供按压反馈，不再让整颗按钮同时变淡。
+  static final _rippleStyle = _plainStyle.copyWith(onTap: null);
+
+  @override
+  Style get defaultStyle => ripple ? _rippleStyle : _plainStyle;
 }
