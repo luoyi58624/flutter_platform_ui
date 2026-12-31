@@ -42,17 +42,15 @@ class _PlatformExampleState extends State<PlatfromCompoentExample> {
               items: _implementations,
               value: components,
               onChanged: (next) {
-                if (next != null) PlatformComponents.instance = next;
+                if (next != null) setState(() => PlatformComponents.instance = next);
               },
             ),
-          ),
-          const Div(
-            style: .new(fontSize: 13, color: .new(0xff65738b), textAlign: .center),
-            child: '切换后会返回首页，请重新进入「按钮多态」体验。',
           ),
           Expanded(
             child: Center(
               child: Column(
+                // 仅重挂预览区，保留页面计数、切换组焦点和导航栈。
+                key: ObjectKey(components),
                 mainAxisSize: .min,
                 spacing: 16,
                 children: [

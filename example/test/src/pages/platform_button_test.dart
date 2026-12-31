@@ -14,10 +14,11 @@ void main() {
     child: Center(child: button),
   );
 
-  testWidgets('按钮组切换实现后重挂整个应用，只有开启波纹的移动按钮在点击时扩散', (tester) async {
+  testWidgets('平台切换只重挂按钮预览，保留路由、按钮组焦点与计数，按需播放波纹', (tester) async {
     Finder label(String text) => find.byWidgetPredicate((widget) => widget is Div && widget.child == text);
     final previous = PlatformComponents.instance;
     addTearDown(() => PlatformComponents.instance = previous);
+    PlatformComponents.instance = const DesktopComponents();
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const .new(320, 640);
     addTearDown(tester.view.reset);
@@ -32,24 +33,31 @@ void main() {
       matching: find.byWidgetPredicate((w) => w is Div && w.style?.bgColor != null && w.style?.animation != null),
     );
 
-    Future<void> open() async {
-      final entry = label('按钮多态');
-      await Scroll.reveal(tester.element(entry));
-      await tester.tap(entry);
-      await tester.pumpAndSettle();
-      expect(tester.widget<Button>(button).key, isNull);
-      expect(label('已点击 0 次'), findsOneWidget);
-    }
+    final entry = label('按钮多态');
+    await Scroll.reveal(tester.element(entry));
+    await tester.tap(entry);
+    await tester.pumpAndSettle();
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+    final page = tester.state(find.byType(PlatfromCompoentExample));
+    var count = 0;
 
-    Future<void> switchTo(String option) async {
-      final navigator = tester.state<NavigatorState>(find.byType(Navigator));
-      await tester.tap(label(option));
+    Future<void> switchTo(String option, {bool keyboard = false}) async {
+      final node = tester.widget<Div>(label(option)).focusNode!;
+      if (keyboard) {
+        node.requestFocus();
+        await tester.pump();
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      } else {
+        await tester.tap(label(option));
+      }
       await tester.pumpAndSettle();
-      expect(navigator.mounted, isFalse);
-      expect(label('Base UI'), findsOneWidget);
-      expect(button, findsNothing);
-      await open();
+      expect(tester.state(find.byType(Navigator)), same(navigator));
+      expect(tester.state(find.byType(PlatfromCompoentExample)), same(page));
+      expect(tester.widget<Div>(label(option)).focusNode, same(node));
+      if (keyboard) expect(node.hasFocus, isTrue);
       expect(tester.widget<Div>(label(option)).selected, isTrue);
+      expect(tester.widget<Button>(button).key, isNull);
+      expect(label('已点击 $count 次'), findsOneWidget);
     }
 
     Future<void> tapMobile({required bool ripple}) async {
@@ -62,10 +70,11 @@ void main() {
       await mouse.up();
       await tester.pump();
       expect(face.currentStyle.box.opacity ?? 1, 1);
-      expect(label('已点击 1 次'), findsOneWidget);
+      count++;
+      expect(label('已点击 $count 次'), findsOneWidget);
     }
 
-    await open();
+    expect(label('已点击 0 次'), findsOneWidget);
     expect(tester.getBottomLeft(group).dy, lessThan(tester.getTopLeft(button).dy));
     final desktop = tester.state<ButtonState>(button);
     final desktopHeight = tester.getSize(button).height;
@@ -76,18 +85,17 @@ void main() {
     await switchTo('移动端');
     final mobile = tester.state<MobileButtonState>(button);
     expect(desktop.mounted, isFalse);
-    expect(PlatformComponents.instance, isA<MobileComponents>());
-    expect(mobile.ripple, isFalse);
+    expect(PlatformComponents.instance, const MobileComponents());
     expect(views, findsOneWidget);
     expect(tester.getSize(button).height, greaterThan(desktopHeight));
     await tapMobile(ripple: false);
     expect(tester.state<ButtonState>(button), same(mobile));
     expect(waves, findsNothing);
 
-    await switchTo('移动端 + 波纹');
+    await switchTo('移动端 + 波纹', keyboard: true);
     expect(mobile.mounted, isFalse);
     final ripple = tester.state<MobileButtonState>(button);
-    expect(ripple.ripple, isTrue);
+    expect(PlatformComponents.instance, const MobileComponents(ripple: true));
     await tapMobile(ripple: true);
     expect(tester.state<ButtonState>(button), same(ripple));
     expect(waves, findsOneWidget);
@@ -101,6 +109,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('back')));
     await tester.pumpAndSettle();
+    expect(label('Base UI'), findsOneWidget);
     expect(PlatformComponents.instance, isA<DesktopComponents>());
   });
 

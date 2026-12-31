@@ -31,6 +31,7 @@ import 'src/pages/tag.dart';
 
 void main() {
   Components.instance = const .new();
+  PlatformComponents.instance = const DesktopComponents();
   runApp(const MainApp());
 }
 
@@ -42,31 +43,6 @@ class MainApp extends StatefulWidget {
 }
 
 class _MainAppState extends State<MainApp> {
-  @override
-  void initState() {
-    super.initState();
-    // 仅在尚未选择平台时安装默认实现，重挂应用时保留新选择。
-    if (PlatformComponents.instance.runtimeType == PlatformComponents) {
-      PlatformComponents.instance = const DesktopComponents();
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => ValueListenableBuilder(
-    valueListenable: PlatformComponents.changes,
-    builder: (_, platform, _) => _AppSession(key: ObjectKey(platform)),
-  );
-}
-
-/// 平台切换时整棵应用树重新挂载，导航栈和快捷键历史一并重置。
-class _AppSession extends StatefulWidget {
-  const _AppSession({super.key});
-
-  @override
-  State<_AppSession> createState() => _AppSessionState();
-}
-
-class _AppSessionState extends State<_AppSession> {
   final _shortcuts = AppShortcuts();
 
   @override

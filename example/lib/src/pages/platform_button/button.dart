@@ -2,20 +2,13 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
-import 'package:flutter/foundation.dart' show ValueListenable;
 
 /// 平台组件入口。默认实现只提供按钮行为，不指定外观。
 class PlatformComponents {
   const PlatformComponents();
 
-  static final _current = ValueNotifier<PlatformComponents>(const .new());
-
-  /// 新挂载的按钮从当前实例获取实现。切换实例时通知应用根节点。
-  static PlatformComponents get instance => _current.value;
-  static set instance(PlatformComponents value) => _current.value = value;
-
-  /// 只在应用根部监听，按钮本身不需要订阅或提供平台 Key。
-  static ValueListenable<PlatformComponents> get changes => _current;
+  /// 在 main 中选择实现。只有演示页会在运行时切换并重挂本地预览。
+  static PlatformComponents instance = const .new();
 
   /// 每次挂载都创建独立的状态，不能在多个按钮之间共享。
   ButtonState createButtonState() => .new();
