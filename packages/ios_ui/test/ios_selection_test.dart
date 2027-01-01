@@ -32,8 +32,8 @@ void main() {
     );
     return App(
       child: IosApp(
-        home: IosPageScaffold(
-          child: Center(
+        home: Scaffold(
+          body: Center(
             child: SizedBox(
               width: 480,
               child:

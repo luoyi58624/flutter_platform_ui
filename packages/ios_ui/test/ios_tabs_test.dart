@@ -23,11 +23,11 @@ void main() {
           tabBuilder: (_, i) => IosTabView(
             navigatorKey: keys[i],
             defaultTitle: 'Tab $i',
-            builder: (_) => IosPageScaffold(
-              navigationBar: const AppBar.buildToolbar(),
-              child: Div(child: 'Root $i'),
+            builder: (_) => Scaffold(
+              appBar: const AppBar.buildToolbar(),
+              body: Div(child: 'Root $i'),
             ),
-            routes: {'/details': (_) => IosPageScaffold(child: Div(child: 'Page $i'))},
+            routes: {'/details': (_) => Scaffold(body: Div(child: 'Page $i'))},
           ),
         ),
       ),

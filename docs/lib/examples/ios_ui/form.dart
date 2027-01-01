@@ -9,7 +9,7 @@ import 'package:ios_ui/ios_ui.dart';
 @Preview(name: 'Booking form', group: 'iOS', size: .new(396, 458))
 Widget iosForm() => const IosApp(
   initialRoute: '/',
-  home: IosPageScaffold(child: _Booking()),
+  home: Scaffold(body: _Booking()),
 );
 
 void main() {

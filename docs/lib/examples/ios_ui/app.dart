@@ -66,9 +66,9 @@ class _Cities extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cities = saved ? ['Oslo', 'Paris'] : ['Kyoto', 'Lisbon', 'Taipei'];
-    return IosPageScaffold(
-      navigationBar: const AppBar.buildToolbar(),
-      child: Scroll(
+    return Scaffold(
+      appBar: const AppBar.buildToolbar(),
+      body: Scroll(
         spacing: 16,
         children: [
           IosListSection.insetGrouped(
@@ -80,8 +80,8 @@ class _Cities extends StatelessWidget {
                   onTap: (_) => Navigator.of(context).push<void>(
                     IosPageRoute(
                       title: city,
-                      builder: (_) => IosPageScaffold(
-                        navigationBar: const AppBar.buildToolbar(
+                      builder: (_) => Scaffold(
+                        appBar: const AppBar.buildToolbar(
                           style: .new(
                             vars: {
                               Tokens.appBar: IosAppBarThemeData(
@@ -90,7 +90,7 @@ class _Cities extends StatelessWidget {
                             },
                           ),
                         ),
-                        child: Center(
+                        body: Center(
                           child: Div(
                             style: const .new(fontWeight: .w600, fontSize: 20),
                             child: 'A day in $city',

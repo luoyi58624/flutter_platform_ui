@@ -8,8 +8,8 @@ import 'package:ios_ui/ios_ui.dart';
 @Preview(name: 'Weekday calendar', group: 'iOS', size: .new(386, 466))
 Widget iosCalendar() => const IosApp(
   initialRoute: '/',
-  home: IosPageScaffold(
-    child: Center(child: Scroll.single(child: _Dates())),
+  home: Scaffold(
+    body: Center(child: Scroll.single(child: _Dates())),
   ),
 );
 

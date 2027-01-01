@@ -8,9 +8,9 @@ import 'package:ios_ui/ios_ui.dart';
 @Preview(name: 'Slide between tabs', group: 'iOS', size: .new(398, 408))
 Widget iosTabs() => const IosApp(
   initialRoute: '/',
-  home: IosPageScaffold(
-    navigationBar: AppBar.buildToolbar(title: 'Day trips'),
-    child: Center(
+  home: Scaffold(
+    appBar: AppBar.buildToolbar(title: 'Day trips'),
+    body: Center(
       child: SizedBox(width: 360, child: Scroll.single(child: _Trips())),
     ),
   ),

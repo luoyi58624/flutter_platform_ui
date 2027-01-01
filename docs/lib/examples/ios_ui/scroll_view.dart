@@ -8,7 +8,7 @@ import 'package:ios_ui/ios_ui.dart';
 @Preview(name: 'Large titles and refresh', group: 'iOS', size: .new(396, 514))
 Widget iosScrollView() => const IosApp(
   initialRoute: '/',
-  home: IosPageScaffold(child: _Inbox()),
+  home: Scaffold(body: _Inbox()),
 );
 
 void main() {

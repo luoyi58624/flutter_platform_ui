@@ -1,9 +1,8 @@
-import 'package:core_widgets/base_widgets.dart' show BottomTabBar, BottomTabBarItem;
+import 'package:core_widgets/base_widgets.dart' show Scaffold, BottomTabBar, BottomTabBarItem;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart' show Style;
 
 import '../../../presentation/page_route/index.dart';
-import '../../layout/page_scaffold/index.dart';
 
 /// 外部控制标签栏。控制器由创建方释放，可在不进入标签页的情况下切换标签。
 class IosTabController extends ValueNotifier<int> {
@@ -121,18 +120,18 @@ class _TabScaffoldState extends State<IosTabScaffold> {
   Widget build(BuildContext context) {
     assert(widget.items.length >= 2, 'IosTabScaffold 至少需要两个标签。');
     _visited.add(_index);
-    return IosPageScaffold(
+    return Scaffold(
       safeArea: false,
-      backgroundColor: widget.backgroundColor,
+      style: widget.backgroundColor == null ? null : .new(bgColor: widget.backgroundColor),
       resizeToAvoidBottomInset: widget.resizeToAvoidBottomInset,
       extendBody: widget.extendBody,
-      bottomBar: BottomTabBar(
+      footer: BottomTabBar(
         selectedIndex: _index,
         children: widget.items,
         style: widget.tabBarStyle,
         onChanged: _select,
       ),
-      child: IndexedStack(
+      body: IndexedStack(
         index: _index,
         sizing: .expand,
         children: [

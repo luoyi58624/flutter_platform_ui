@@ -8,7 +8,7 @@ import 'package:ios_ui/ios_ui.dart';
 @Preview(name: 'Banners and empty states', group: 'iOS', size: .new(402, 476))
 Widget iosFeedback() => const IosApp(
   initialRoute: '/',
-  home: IosPageScaffold(child: _Messages()),
+  home: Scaffold(body: _Messages()),
 );
 
 void main() {

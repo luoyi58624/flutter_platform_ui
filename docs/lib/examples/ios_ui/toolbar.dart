@@ -10,7 +10,7 @@ import 'package:ios_ui/ios_ui.dart';
 @Preview(name: 'Postcard tools', group: 'iOS', size: .new(402, 420))
 Widget iosToolbar() => const IosApp(
   initialRoute: '/',
-  home: IosPageScaffold(child: _Postcard()),
+  home: Scaffold(body: _Postcard()),
 );
 
 void main() {

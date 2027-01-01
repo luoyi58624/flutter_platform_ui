@@ -19,13 +19,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(IosComponents.of(tester.element(home)).version, IosVersion.ios26);
   });
-  const first = IosPageScaffold(
-    navigationBar: AppBar.buildToolbar(title: 'Home'),
-    child: SizedBox.expand(key: ValueKey('home')),
+  const first = Scaffold(
+    appBar: AppBar.buildToolbar(title: 'Home'),
+    body: SizedBox.expand(key: ValueKey('home')),
   );
-  const second = IosPageScaffold(
-    navigationBar: AppBar.buildToolbar(),
-    child: SizedBox.expand(key: ValueKey('detail')),
+  const second = Scaffold(
+    appBar: AppBar.buildToolbar(),
+    body: SizedBox.expand(key: ValueKey('detail')),
   );
 
   testWidgets('版本与颜色切换时保留导航栈，预设进入命名路由和 Sheet', (tester) async {

@@ -27,9 +27,9 @@ Widget iosTextSelection() {
   // #region usage
   return IosApp(
     initialRoute: '/',
-    home: const IosPageScaffold(
-      navigationBar: AppBar.buildToolbar(title: 'Note'),
-      child: _Note(),
+    home: const Scaffold(
+      appBar: AppBar.buildToolbar(title: 'Note'),
+      body: _Note(),
     ),
   );
   // #endregion usage

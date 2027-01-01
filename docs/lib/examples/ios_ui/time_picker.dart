@@ -8,8 +8,8 @@ import 'package:ios_ui/ios_ui.dart';
 @Preview(name: 'Clocks and timers', group: 'iOS', size: .new(402, 394))
 Widget iosTimePicker() => const IosApp(
   initialRoute: '/',
-  home: IosPageScaffold(
-    child: Center(child: Scroll.single(child: _Clocks())),
+  home: Scaffold(
+    body: Center(child: Scroll.single(child: _Clocks())),
   ),
 );
 

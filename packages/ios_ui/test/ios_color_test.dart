@@ -9,8 +9,8 @@ void main() {
     Components.instance = IosComponents(version: version);
     return App(
       child: IosApp(
-        home: IosPageScaffold(
-          child: Center(child: SizedBox(width: 320, child: child)),
+        home: Scaffold(
+          body: Center(child: SizedBox(width: 320, child: child)),
         ),
       ),
     );

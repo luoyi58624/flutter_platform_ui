@@ -44,3 +44,4 @@
 - 普通页签统一为 Tabs；tabBuilder、stripBuilder、tabStyleBuilder 改由平台在 TabsState 中实现。minTabWidth、maxTabWidth、minTabHeight 由 tabStyle 的同名尺寸（去掉 Tab）表达。Tokens.tabs 对应单项外观，容器样式用 style。AndroidTabsThemeData 控制溢出箭头和指示条，IosTabsThemeData 控制越界滑选。WinDocumentTabs 继续负责加页、关闭和拖放，直接使用同一套 TabsState。
 - BottomTabBar 统一使用 selectedIndex、children、onChanged。导航项目的装饰交给 BottomTabBarState，公共 Widget 不再传 itemBuilder。iOS 底栏与固定页签共用 IosTabsThemeData 的越界跟随能力，分别读取各自的 token，颜色由 itemStyle 控制，不再从 IosTabScaffold 重复转发。
 - 顶栏：AndroidAppBar 和 IosNavigationBar 合并到 AppBar.buildToolbar，原有自定义内容仍用 AppBar(child: ...)。不必传 context 或再包一层 AppBar。iOS 的 middle、trailing 分别对应 title、actions；本地化读屏名和 Material 投影、遮罩由已有 Tokens.appBar 下的对应平台主题处理。
+- 删除纯转发的 IosPageScaffold。用公共 Scaffold 的 appBar、body、footer 和 style.bgColor，不再重复一套 navigationBar、child、bottomBar、backgroundColor。移除既不布局也不绘制的 sidebar 和 hasSidebar，实际分栏仍由 IosNavigationSplitView 提供。

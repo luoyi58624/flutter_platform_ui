@@ -5,7 +5,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 
-import '../app/index.dart' show TokenExt;
+import '../app/index.dart' show TokenExt, Tokens;
 
 /// 占满可用空间的页面。顶栏和底栏按实际高度布局，绘制在正文上方。
 /// 布局不依赖组件预设，各栏自行决定外观与安全区。
@@ -20,9 +20,6 @@ class const Scaffold({
 
   /// 正文，默认占据顶栏和底栏之间的可用空间。
   final Widget? body,
-
-  /// 预留的侧边栏，目前不参与布局。
-  final Widget? sidebar,
 
   /// 底栏，自行处理底部安全区。
   final Widget? footer,
@@ -60,7 +57,7 @@ class const Scaffold({
   static ValueListenable<double> footerHeightOf(OverlayState overlay) => _footersOf(overlay);
 
   @override
-  ScaffoldState createState() => ScaffoldState();
+  ScaffoldState createState() => .new();
 }
 
 /// 页面配置可在构建时读取。尺寸是最近一次布局的快照，首次布局前或对应区域缺失时为 null。
@@ -71,9 +68,6 @@ class ScaffoldState extends State<Scaffold> {
 
   /// 是否提供了底栏。
   bool get hasFooter => widget.footer != null;
-
-  /// 是否传入了预留的侧边栏参数。
-  bool get hasSidebar => widget.sidebar != null;
 
   Size? _size, _appBarSize, _bodySize, _footerSize;
 
@@ -234,11 +228,16 @@ class ScaffoldState extends State<Scaffold> {
     _attachFooter(overlay == null ? null : Scaffold._footersOf(overlay));
     final media = MediaQuery.maybeOf(context);
     final Style pageStyle = widget.style ?? .new(bgColor: StyleContext(context).bgColor);
+    // 只有纯色不透明页面能直接确定实际底色。渐变和透明页面继续继承或使用显式配置。
+    final surface = pageStyle.resolveEnvironment(context);
+    final color = surface.bgColor;
+    final setColor =
+        color != null && color.a == 1 && surface.gradient == null && surface.vars?[Tokens.currentBgColor] == null;
     return ScaffoldScope._(
       state: this,
       style: pageStyle,
       child: Div(
-        style: pageStyle,
+        style: setColor ? pageStyle.copyWith(vars: {...?pageStyle.vars, Tokens.currentBgColor: color}) : pageStyle,
         child: CustomMultiChildLayout(
           delegate: _PageLayout(
             this,
@@ -312,7 +311,6 @@ class ScaffoldScope extends InheritedWidget {
         _config.appBar != old.appBar ||
         _config.body != old.body ||
         _config.footer != old.footer ||
-        _config.sidebar != old.sidebar ||
         _config.safeArea != old.safeArea ||
         _config.resizeToAvoidBottomInset != old.resizeToAvoidBottomInset ||
         _config.extendBody != old.extendBody ||
@@ -323,14 +321,12 @@ class ScaffoldScope extends InheritedWidget {
 
 enum _Slot { body, appBar, footer }
 
-class _PageLayout extends MultiChildLayoutDelegate {
-  _PageLayout(this.state, {required this.extendTop, required this.extendBottom, required this.keyboard});
-
-  final ScaffoldState state;
-  final bool extendTop;
-  final bool extendBottom;
-  final double keyboard;
-
+class _PageLayout(
+  final ScaffoldState state, {
+  required final bool extendTop,
+  required final bool extendBottom,
+  required final double keyboard,
+}) extends MultiChildLayoutDelegate {
   @override
   void performLayout(Size size) {
     final bar = BoxConstraints(minWidth: size.width, maxWidth: size.width, maxHeight: size.height);

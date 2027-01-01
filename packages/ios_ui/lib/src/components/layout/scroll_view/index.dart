@@ -11,7 +11,7 @@ import '../scrollbar/index.dart' as ios;
 import '../sliver_refresh/index.dart';
 
 /// 为 core_widgets 的 Scroll 组合可折叠大标题、边缘回弹、iOS 滚动条和下拉刷新。
-/// 建议作为 IosPageScaffold 的正文使用，不必再指定外部导航栏。
+/// 建议作为 Scaffold 的正文使用，不必再指定外部导航栏。
 class IosScrollView extends StatelessWidget {
   /// [children] 可以混用普通组件和 VirtualList。只在提供 largeTitle 时安装顶栏。
   const IosScrollView({

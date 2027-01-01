@@ -96,9 +96,9 @@ void main() {
     await tester.pumpWidget(
       App(
         child: IosApp(
-          home: IosPageScaffold(
-            backgroundColor: grouped,
-            child: IosListSection.insetGrouped(
+          home: Scaffold(
+            style: const .new(bgColor: grouped),
+            body: IosListSection.insetGrouped(
               children: [
                 Builder(
                   builder: (context) {

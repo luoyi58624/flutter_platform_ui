@@ -37,7 +37,7 @@
 | [`IosScrollView`、`IosSliverScrollView`、`IosSliverNavigationBar`](../../docs/docs/ios_ui/scroll_view.md) | 可折叠的大标题和吸顶栏，兼容两种滚动视口 |
 | [`IosScrollbar`、`IosSliverRefreshControl`](../../docs/docs/ios_ui/scroll_view.md) | 长按加宽拖动、下拉逐段点亮与异步刷新 |
 | [`IosApp`、`IosTheme`、`IosColors`](../../docs/docs/ios_ui/app.md) | 切换 iOS 版本、明暗模式、主题与导航器 |
-| [`IosPageScaffold`、`IosPageRoute`、`IosPage`](../../docs/docs/ios_ui/app.md) | 安全区、侧滑返回、全屏表单和声明式页面 |
+| [`Scaffold`、`IosPageRoute`、`IosPage`](../../docs/docs/ios_ui/app.md) | 安全区、侧滑返回、全屏表单和声明式页面 |
 | [`IosTabScaffold`、`IosTabView`、`IosTabController`](../../docs/docs/ios_ui/app.md) | 按需创建并保留独立的标签页导航栈 |
 | `Switch` | 点击或横拖切换，异步确认期间显示加载状态 |
 | `Slider` | 单值调节，支持连续或按步长调节、键盘和读屏操作 |

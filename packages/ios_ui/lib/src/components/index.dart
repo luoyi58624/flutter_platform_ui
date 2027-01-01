@@ -27,7 +27,6 @@ export 'form/stepper/index.dart' show IosStepper;
 export 'form/text_field/index.dart' show IosSearchTextField, IosInputThemeData;
 export 'form/text_selection/index.dart'
     show IosSelectionStyle, IosSelectionActionsBuilder, IosTextSelectionToolbar, IosMagnifier;
-export 'layout/page_scaffold/index.dart' show IosPageScaffold;
 export 'layout/scroll_view/index.dart' show IosScrollView, IosSliverNavigationBar, IosSliverScrollView;
 export 'layout/scrollbar/index.dart' show IosScrollbar;
 export 'layout/sliver_refresh/index.dart' show IosSliverRefreshControl;

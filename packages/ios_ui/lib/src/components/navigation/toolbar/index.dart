@@ -53,7 +53,7 @@ class IosToolbarItem {
 
 /// 底部或行内工具栏。滑选只改变预览，松手触发命令；操作过多时自动收纳到末尾菜单。
 class IosToolbar extends StatefulWidget {
-  /// 通常放在 IosPageScaffold.bottomBar。建议单个图标占 48 至 56 点。
+  /// 通常放在 Scaffold.footer。建议单个图标占 48 至 56 点。
   const IosToolbar({
     super.key,
     required this.items,

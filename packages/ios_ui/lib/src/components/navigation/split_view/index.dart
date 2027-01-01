@@ -1,13 +1,12 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/base_widgets.dart' show AppBar, Tokens, TokenExt, Divider, ListTile;
+import 'package:core_widgets/base_widgets.dart' show AppBar, Scaffold, Tokens, TokenExt, Divider, ListTile;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/widgets.dart' show ModelValue, ModelValueMixin;
 
 import '../../../presentation/page_route/index.dart';
 
-import '../../layout/page_scaffold/index.dart';
 import '../../layout/scroll_view/index.dart';
 import '../../skin/index.dart';
 import '../navigation_bar/index.dart';
@@ -264,10 +263,10 @@ class _SplitState<T extends Object> extends State<IosNavigationSplitView<T>>
       builder: (context, constraints) {
         final width = constraints.maxWidth;
         final compact = width < widget.breakpoint;
-        final sidebar = IosPageScaffold(
-          backgroundColor: compact ? null : vars.cardColor,
-          navigationBar: AppBar.buildToolbar(title: widget.sidebarTitle, automaticallyImplyLeading: false),
-          child: IosSidebar<T>(
+        final sidebar = Scaffold(
+          style: compact ? null : .new(bgColor: vars.cardColor),
+          appBar: AppBar.buildToolbar(title: widget.sidebarTitle, automaticallyImplyLeading: false),
+          body: IosSidebar<T>(
             key: _sidebar,
             items: widget.items,
             selectedValue: current?.value,
@@ -279,13 +278,13 @@ class _SplitState<T extends Object> extends State<IosNavigationSplitView<T>>
         );
         final detail = current == null
             ? null
-            : IosPageScaffold(
-                navigationBar: AppBar.buildToolbar(
+            : Scaffold(
+                appBar: AppBar.buildToolbar(
                   title: current.title,
                   automaticallyImplyLeading: compact,
                   style: .new(vars: {Tokens.appBar: IosAppBarThemeData(backButtonLabel: widget.backButtonLabel)}),
                 ),
-                child: Builder(key: _detail, builder: (context) => widget.detailBuilder(context, current.value)),
+                body: Builder(key: _detail, builder: (context) => widget.detailBuilder(context, current.value)),
               );
         if (compact) {
           return NavigatorPopHandler<Object?>(
@@ -320,7 +319,7 @@ class _SplitState<T extends Object> extends State<IosNavigationSplitView<T>>
                 context: context,
                 removeLeft: !rtl,
                 removeRight: rtl,
-                child: detail ?? IosPageScaffold(child: widget.placeholder),
+                child: detail ?? Scaffold(body: widget.placeholder),
               ),
             ),
           ],

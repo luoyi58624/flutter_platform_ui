@@ -23,8 +23,8 @@ class _Ink extends HookWidget {
     final color = useState<Color?>(const .new(0xff7841d9));
     final ink = color.value!;
     final sample = Color.alphaBlend(ink, Div.of(context).bgColor);
-    return IosPageScaffold(
-      navigationBar: AppBar.buildToolbar(
+    return Scaffold(
+      appBar: AppBar.buildToolbar(
         title: 'Ink',
         actions: [
           IosColorWell(
@@ -37,7 +37,7 @@ class _Ink extends HookWidget {
           ),
         ],
       ),
-      child: Center(
+      body: Center(
         child: SizedBox(
           width: 428,
           height: double.infinity,

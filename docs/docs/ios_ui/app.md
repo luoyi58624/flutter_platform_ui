@@ -25,7 +25,7 @@
 | `IosThemeData` | 指定明暗模式、主色、页面与栏背景，未设置明暗模式时跟随环境 |
 | `IosTextThemeData` | 覆盖正文、按钮、普通导航标题及大标题排版 |
 | `IosColors`、`IosDynamicColor` | 用 `resolveFrom(context)` 解析语义颜色，跟随明暗与高对比度变化 |
-| `IosPageScaffold` | 顶部导航栏与底部工具栏分开处理安全区，键盘出现时缩短正文；可选择延伸到栏背后 |
+| `Scaffold` | 顶部导航栏与底部工具栏分开处理安全区，键盘出现时缩短正文；可选择延伸到栏背后 |
 
 ## 页面与返回
 

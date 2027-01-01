@@ -8,7 +8,7 @@ import 'package:ios_ui/ios_ui.dart';
 @Preview(name: 'Ticket options', group: 'iOS', size: .new(396, 568))
 Widget iosChoice() => const IosApp(
   initialRoute: '/',
-  home: IosPageScaffold(child: _Ticket()),
+  home: Scaffold(body: _Ticket()),
 );
 
 void main() {

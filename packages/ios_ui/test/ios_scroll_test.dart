@@ -11,7 +11,7 @@ void main() {
   Widget app(Widget child, {IosVersion version = .ios26}) {
     Components.instance = IosComponents(version: version);
     return App(
-      child: IosApp(home: IosPageScaffold(child: child)),
+      child: IosApp(home: Scaffold(body: child)),
     );
   }
 

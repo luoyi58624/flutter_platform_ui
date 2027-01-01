@@ -14,7 +14,7 @@ void main() {
       await tester.pumpAndSettle();
       if (choice == 'Cancel') {
         await tester.tapAt(
-          tester.getTopLeft(find.byType(IosPageScaffold)).translate(22, 16),
+          tester.getTopLeft(find.byType(Scaffold)).translate(22, 16),
         );
         await tester.pumpAndSettle();
         expect(tester.label('80%'), findsOneWidget);

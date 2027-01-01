@@ -8,7 +8,7 @@ import 'package:ios_ui/ios_ui.dart';
 @Preview(name: 'Custom modal routes', group: 'iOS', size: .new(402, 490))
 Widget iosPopupRoute() => const IosApp(
   initialRoute: '/',
-  home: IosPageScaffold(child: Center(child: _Editor())),
+  home: Scaffold(body: Center(child: _Editor())),
 );
 
 void main() {

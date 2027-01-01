@@ -83,9 +83,11 @@ class _Library extends HookWidget {
     );
     // #endregion usage
 
-    return IosPageScaffold(
-      backgroundColor: IosColors.secondarySystemBackground.resolveFrom(context),
-      child: Scroll(
+    return Scaffold(
+      style: .new(
+        bgColor: IosColors.secondarySystemBackground.resolveFrom(context),
+      ),
+      body: Scroll(
         padding: const .symmetric(vertical: 20),
         spacing: 16,
         children: [

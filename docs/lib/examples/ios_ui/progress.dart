@@ -8,7 +8,7 @@ import 'package:ios_ui/ios_ui.dart';
 @Preview(name: 'Transfer progress', group: 'iOS', size: .new(402, 384))
 Widget iosProgress() => const IosApp(
   initialRoute: '/',
-  home: IosPageScaffold(child: Center(child: _Transfer())),
+  home: Scaffold(body: Center(child: _Transfer())),
 );
 
 void main() {

@@ -8,9 +8,9 @@ import 'package:ios_ui/ios_ui.dart';
 @Preview(name: 'Time window', group: 'iOS', size: .new(394, 356))
 Widget iosRangeSlider() => const IosApp(
   initialRoute: '/',
-  home: IosPageScaffold(
-    navigationBar: AppBar.buildToolbar(title: 'Hours'),
-    child: Center(
+  home: Scaffold(
+    appBar: AppBar.buildToolbar(title: 'Hours'),
+    body: Center(
       child: SizedBox(width: 360, child: Scroll.single(child: _Hours())),
     ),
   ),

@@ -7,9 +7,9 @@ import 'package:ios_ui/ios_ui.dart';
 @Preview(name: 'Poster gallery', group: 'iOS', size: .new(382, 452))
 Widget iosPages() => const IosApp(
   initialRoute: '/',
-  home: IosPageScaffold(
-    navigationBar: AppBar.buildToolbar(title: 'Prints'),
-    child: _Gallery(),
+  home: Scaffold(
+    appBar: AppBar.buildToolbar(title: 'Prints'),
+    body: _Gallery(),
   ),
 );
 

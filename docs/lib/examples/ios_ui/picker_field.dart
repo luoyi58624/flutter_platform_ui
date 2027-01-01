@@ -8,7 +8,7 @@ import 'package:ios_ui/ios_ui.dart';
 @Preview(name: 'Picker fields and routes', group: 'iOS', size: .new(396, 538))
 Widget iosPickerField() => const IosApp(
   initialRoute: '/',
-  home: IosPageScaffold(child: _Route()),
+  home: Scaffold(body: _Route()),
 );
 
 void main() {
