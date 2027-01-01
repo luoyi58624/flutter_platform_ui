@@ -1,5 +1,13 @@
 import 'package:core_widgets/base_widgets.dart'
-    show Button, Form, FormItem, Input, InputNumber, RequiredFormRule;
+    show
+        Button,
+        Form,
+        FormItem,
+        FormItemThemeData,
+        Tokens,
+        Input,
+        InputNumber,
+        RequiredFormRule;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/widget_previews.dart' show Preview;
@@ -61,17 +69,25 @@ class const ReservationFields({super.key}) extends StatelessWidget {
     crossAxisAlignment: .stretch,
     spacing: 12,
     children: [
-      FormItem(
-        prop: 'name',
-        label: 'Guest',
-        growForError: true,
-        errorStyle: .new(color: .new(0xffca3246)),
-        child: Input(
-          placeholder: 'Name',
-          maxLength: 16,
-          style: .new(
-            padding: .all(9),
-            border: .all(borderColor: .new(0xff9eafbf)),
+      Div(
+        style: .new(
+          vars: {
+            Tokens.formItem: FormItemThemeData(
+              errorStyle: .new(color: .new(0xffca3246)),
+            ),
+          },
+        ),
+        child: FormItem(
+          prop: 'name',
+          label: 'Guest',
+          growForError: true,
+          child: Input(
+            placeholder: 'Name',
+            maxLength: 16,
+            style: .new(
+              padding: .all(9),
+              border: .all(borderColor: .new(0xff9eafbf)),
+            ),
           ),
         ),
       ),

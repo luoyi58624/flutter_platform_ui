@@ -177,7 +177,11 @@ void main() {
           child: Form(
             model: {},
             labelPosition: .top,
-            child: FormItem(label: '邮箱', labelStyle: labelStyle, child: SizedBox(height: 44)),
+            child: FormItem(
+              label: '邮箱',
+              style: .new(vars: {Tokens.formItem: FormItemThemeData(labelStyle: labelStyle)}),
+              child: SizedBox(height: 44),
+            ),
           ),
         ),
       ),
@@ -249,8 +253,14 @@ void main() {
             label: '邮箱',
             required: true,
             error: error,
-            labelStyle: .new(fontSize: 18),
-            errorStyle: .new(color: .new(0xff123456)),
+            style: .new(
+              vars: {
+                Tokens.formItem: FormItemThemeData(
+                  labelStyle: .new(fontSize: 18),
+                  errorStyle: .new(color: .new(0xff123456)),
+                ),
+              },
+            ),
             child: SizedBox(height: 44),
           ),
         ),
@@ -259,8 +269,9 @@ void main() {
     await tester.pumpWidget(page('服务器错误'));
     await tester.pumpAndSettle();
     final item = tester.widget<FormItem>(find.byType(FormItem));
+    final local = item.style!.vars![Tokens.formItem] as FormItemThemeData;
     expect(tester.getSize(find.byType(FormItem)).height, 44 + 20);
-    expect(item.labelStyle!.fontSize, 18);
+    expect(local.labelStyle!.fontSize, 18);
     expect(tester.widget<Div>(text('服务器错误')).style!.color, Color(0xff123456));
     final height = tester.getSize(find.byType(FormItem)).height;
     await tester.pumpWidget(page(''));

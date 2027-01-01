@@ -40,7 +40,7 @@ void main() {
                       labelPosition: .top,
                       required: true,
                       error: error,
-                      errorStyle: errorStyle,
+                      style: .new(vars: {Tokens.formItem: FormItemThemeData(errorStyle: errorStyle)}),
                       child: Input(
                         style: style,
                         placeholder: '选填',

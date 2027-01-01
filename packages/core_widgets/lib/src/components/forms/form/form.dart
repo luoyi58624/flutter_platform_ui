@@ -8,12 +8,13 @@ import 'package:el_annotation/el_annotation.dart' show ElMergeModel;
 import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/rendering.dart'
     show RenderAbstractViewport, RenderIndexedStack, RenderOffstage, RenderSliverFillViewport, RenderViewportBase;
-import 'package:core_widgets/widgets.dart' show PageView;
+import 'package:core_widgets/widgets.dart' show PageView, ModelValue, ModelValueMixin;
 
 import 'rule.dart' show FormRule, RequiredFormRule;
 import '../../app/index.dart' show Components, Tokens;
 
 part 'item.dart';
+part 'model_value.dart';
 part 'reveal.dart';
 part 'default.dart';
 
@@ -120,18 +121,16 @@ class FormState extends State<Form> {
   }
 
   /// 同一个 prop 可以有多个绑定控件。
-  @internal
-  void registerField(String prop, State field) {
+  void _register(String prop, State field) {
     _controls[field] = prop;
     _fieldCounts.update(prop, (count) => count + 1, ifAbsent: () => 1);
     _fields.add(prop);
   }
 
   /// 最后一个绑定控件退出时，移除该字段及其校验错误。
-  @internal
-  void unregisterField(String prop, State field) {
+  void _unregister(State field) {
     if (_reveal?.control == field) _reveal?.stop();
-    _controls.remove(field);
+    final prop = _controls.remove(field)!;
     final count = _fieldCounts[prop]!;
     if (count > 1) {
       _fieldCounts[prop] = count - 1;

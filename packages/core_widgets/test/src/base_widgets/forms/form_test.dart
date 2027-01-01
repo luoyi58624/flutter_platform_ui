@@ -64,9 +64,9 @@ void main() {
             label: '姓名',
             labelWidth: 64,
             error: '不能为空',
-            style: .new(),
-            labelStyle: .new(),
-            errorStyle: .new(),
+            style: .new(
+              vars: {Tokens.formItem: FormItemThemeData(labelStyle: .new(), errorStyle: .new())},
+            ),
             child: TestBox(height: 32),
           ),
         ),
@@ -86,9 +86,16 @@ void main() {
         labelWidth: 80,
         required: true,
         error: error,
-        style: const Style(width: 260, margin: EdgeInsets.only(bottom: 19)),
-        labelStyle: const Style(width: 72, fontSize: 16),
-        errorStyle: const Style(color: Color(0xff123456), fontSize: 12, padding: EdgeInsets.only(top: 3)),
+        style: .new(
+          width: 260,
+          margin: EdgeInsets.only(bottom: 19),
+          vars: {
+            Tokens.formItem: FormItemThemeData(
+              labelStyle: const Style(width: 72, fontSize: 16),
+              errorStyle: const Style(color: Color(0xff123456), fontSize: 12, padding: EdgeInsets.only(top: 3)),
+            ),
+          },
+        ),
         child: const TestBox(height: 32),
       ),
     );

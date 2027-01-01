@@ -45,7 +45,13 @@ class _InputExampleState extends State<InputExample> {
           Div(child: '联系邮箱'),
           FormItem(
             error: _emailError ? '请输入有效邮箱' : null,
-            errorStyle: .new(padding: EdgeInsetsDirectional.only(start: 12, top: 4)),
+            style: .new(
+              vars: {
+                Tokens.formItem: FormItemThemeData(
+                  errorStyle: .new(padding: EdgeInsetsDirectional.only(start: 12, top: 4)),
+                ),
+              },
+            ),
             child: Input(
               placeholder: '邮箱',
               value: 'xiaolin@',

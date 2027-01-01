@@ -16,8 +16,8 @@ class DefaultFormItemState extends FormItemState {
     final base = super.buildDefaultStyle(position);
     return .new(
       style: widget.style ?? base.style ?? _defaultItemStyle,
-      labelStyle: widget.labelStyle ?? base.labelStyle ?? (position == .top ? _topLabelStyle : _sideLabelStyle),
-      errorStyle: widget.errorStyle ?? base.errorStyle ?? _defaultErrorStyle,
+      labelStyle: widget._local?.labelStyle ?? base.labelStyle ?? (position == .top ? _topLabelStyle : _sideLabelStyle),
+      errorStyle: widget._local?.errorStyle ?? base.errorStyle ?? _defaultErrorStyle,
     );
   }
 }

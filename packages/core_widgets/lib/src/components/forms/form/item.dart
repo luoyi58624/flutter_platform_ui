@@ -45,16 +45,14 @@ class const FormItem({
   /// 为长错误自动增高。开启后底部间距作为错误槽的最小高度，默认实现用浮层，移动端会为长错误增高。
   final bool? growForError,
 
-  /// 表单项整体样式，可通过下边距为错误提示留出空间。
+  /// 表单项整体样式。标签与错误文字分别设置 [Tokens.formItem] 的
+  /// [FormItemThemeData.labelStyle] 和 [FormItemThemeData.errorStyle]。
   final Style? style,
 
-  /// 标签样式，显式设置的宽度和对齐方式优先于标签布局配置。
-  final Style? labelStyle,
-
-  /// 错误提示样式。必填标记只复用其颜色。
-  final Style? errorStyle,
   required final Widget child,
 }) extends StatefulWidget {
+  FormItemThemeData? get _local => style?.vars?[Tokens.formItem] as FormItemThemeData?;
+
   /// 查找最近的表单项。控件在 initState 中首次绑定时传 listen: false。
   static FormItem? maybeOf(BuildContext context, {bool listen = true}) {
     final scope = listen
@@ -81,8 +79,7 @@ class FormItemState extends State<FormItem> {
   /// 平台在实例和主题未指定的字段上补默认值。
   @protected
   @mustCallSuper
-  FormItemThemeData buildDefaultStyle(FormLabelPosition position) =>
-      themeData.merge(.new(style: widget.style, labelStyle: widget.labelStyle, errorStyle: widget.errorStyle));
+  FormItemThemeData buildDefaultStyle(FormLabelPosition position) => themeData.merge(.new(style: widget.style));
 
   @override
   Widget build(BuildContext context) => buildFormItem(context);
@@ -98,7 +95,9 @@ class FormItemState extends State<FormItem> {
     final form = Form.configurationOf(context)?.widget;
     position ??= widget.labelPosition ?? form?.labelPosition ?? .right;
     final grow = widget.growForError ?? growForError;
-    _themeData = StyleContext(context).getVar<FormItemThemeData>(Tokens.formItem) ?? const .new();
+    _themeData = (StyleContext(context).getVar<FormItemThemeData>(Tokens.formItem) ?? const FormItemThemeData()).merge(
+      widget._local,
+    );
     final appearance = buildDefaultStyle(position);
     final style = appearance.style;
     final errorStyle = appearance.errorStyle!;
