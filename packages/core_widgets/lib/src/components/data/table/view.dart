@@ -53,9 +53,6 @@ class const Table({
   TableState createState() => Components.instance.createTableState();
 }
 
-/// 序号列的文字环境：序号列宽按它实测，序号也按它绘制。
-typedef _IndexText = ({TextSpan template, TextScaler scaler, TextDirection direction, Locale? locale});
-
 /// 多级表头里的一个分组单元格：覆盖的显示列范围与对应的分组列，没有分组的位置 column 为 null。
 typedef _GroupSpan = ({int start, int end, TableColumn? column});
 
@@ -149,8 +146,6 @@ class TableState extends State<Table> {
   final Map<_TableColumnPlan, Style> _cellStyles = HashMap<_TableColumnPlan, Style>.identity();
   final Map<_TableColumnPlan, Style> _headerCellStyles = HashMap<_TableColumnPlan, Style>.identity();
 
-  _IndexText? _indexText;
-
   // ── 进行中的拖拽 ──
   _ColumnReorder? _reorder;
   double? _resizePointer;
@@ -170,6 +165,15 @@ class TableState extends State<Table> {
   void initState() {
     super.initState();
     _controller._attach(this);
+    PaintingBinding.instance.systemFonts.addListener(_fontsChanged);
+  }
+
+  /// 系统字体改变时不仅要重排可见行，列宽也要跟着重新计算。
+  void _fontsChanged() {
+    if (_controller._indexWidths.isEmpty) return;
+    SchedulerBinding.instance.scheduleFrameCallback((_) {
+      if (mounted) setState(_controller._indexWidths.clear);
+    });
   }
 
   @override
@@ -185,6 +189,7 @@ class TableState extends State<Table> {
 
   @override
   void dispose() {
+    PaintingBinding.instance.systemFonts.removeListener(_fontsChanged);
     _controller._detach(this);
     _grid.dispose();
     super.dispose();
@@ -460,24 +465,21 @@ class TableState extends State<Table> {
   /// 量出来的字宽才和实际绘制一致，末位序号不会折行。祖先部分取已提交的级联结果，
   /// 没有 Div 祖先时回落到文本初值。
   void _resolveIndexText(TableStyle style) {
-    if (!_plans.any((plan) => plan.type == TableColumnType.index)) {
-      _indexText = null;
-      return;
-    }
+    if (!_plans.any((plan) => plan.type == TableColumnType.index)) return;
     final next = (
-      template: TextSpan(
-        style: (Div.maybeOf(context)?.textStyle ?? Style.toTextStyle(null))
-            .merge(Style.toTextStyle(style.table))
-            .merge(Style.toTextStyle(style.row))
-            .merge(Style.toTextStyle(style.cell)),
-      ),
+      style: (Div.maybeOf(context)?.textStyle ?? Style.toTextStyle(null))
+          .merge(Style.toTextStyle(style.table))
+          .merge(Style.toTextStyle(style.row))
+          .merge(Style.toTextStyle(style.cell)),
       scaler: MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling,
       direction: Directionality.maybeOf(context) ?? TextDirection.ltr,
       locale: Localizations.maybeLocaleOf(context),
     );
-    _indexText = next;
-    // 序号列宽由 controller 按同一份文字环境实测，量出来的宽度和绘制一致。
-    _controller._syncIndexText(next, style.cellHorizontalPadding);
+    final controller = _controller;
+    controller._indexPadding = style.cellHorizontalPadding;
+    if (next == controller._indexText) return;
+    controller._indexText = next;
+    controller._indexWidths.clear();
   }
 
   // ───────────────────────────────── 表头 ─────────────────────────────────
@@ -737,17 +739,16 @@ class TableState extends State<Table> {
     if (slot != null && plan.type != TableColumnType.expanded) return slot(context, cell);
     switch (plan.type) {
       case TableColumnType.index:
-        final text = _indexText!;
-        return OrdinalGutterHost.single(
-          totalRows: controller._data.length,
-          firstNumber: column.index,
-          rowIndex: cell.rowIndex,
-          textAlign: column.indexTextAlign,
-          template: .new(style: text.template.style!.merge(Style.toTextStyle(cellStyle))),
-          textDirection: text.direction,
-          textScaler: text.scaler,
-          locale: text.locale,
-        );
+        var text = controller._indexText;
+        var width = controller._indexWidthOf(column.index);
+        // 常规行直接用整列的结果。仅有独立字号等排版差异的单元格才需重测。
+        if (column.cellStyleBuilder != null) {
+          final custom = text.style.merge(Style.toTextStyle(cellStyle));
+          final relayout = text.style.compareTo(custom) == .layout;
+          text = (style: custom, scaler: text.scaler, direction: text.direction, locale: text.locale);
+          if (relayout) width = _OrdinalGutter.measureWidth(text, column.index, controller._data.length);
+        }
+        return _OrdinalGutter(column.index + cell.rowIndex, width, text, column.indexTextAlign);
       case TableColumnType.checkbox:
         return _tableCheckbox(
           label: labels == null ? null : '${labels!.select} ${cell.rowIndex + 1}',

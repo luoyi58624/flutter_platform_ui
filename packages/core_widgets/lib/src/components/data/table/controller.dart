@@ -678,41 +678,29 @@ class TableController extends ChangeNotifier {
   /// 解析列宽：普通列读取声明的 width；内置列由表格统一定宽，其中序号列按最大序号的实测宽度加单元格内边距。
   double? columnWidthOf(TableColumn column) => switch (column.type) {
     null => column.width,
-    TableColumnType.index => _indexWidthOf(column.index),
+    TableColumnType.index => _indexWidthOf(column.index) + _indexPadding,
     _ => _TableColumnPlan.controlWidth,
   };
 
   // 序号列测宽用的文字环境与单元格左右内边距，由表格视图按生效样式同步；
   // 未挂载视图时按文本初值、零内边距估算。
-  _IndexText? _indexText;
+  _IndexText _indexText = (
+    style: Style.toTextStyle(_indexTextStyle),
+    direction: .ltr,
+    scaler: .noScaling,
+    locale: null,
+  );
   double _indexPadding = 0;
   int _indexRows = -1;
   final Map<int, double> _indexWidths = <int, double>{};
 
-  void _syncIndexText(_IndexText text, double padding) {
-    if (_indexText == text && _indexPadding == padding) return;
-    _indexText = text;
-    _indexPadding = padding;
-    _indexWidths.clear();
-  }
-
-  /// 序号列宽只取决于数据总行数与起始序号，不随滚动变化。
-  double _indexWidthOf(int firstOrdinal) {
+  /// 缓存的是数字区宽度，单元格内边距不参与字形测量。
+  double _indexWidthOf(int first) {
     if (_indexRows != _data.length) {
       _indexRows = _data.length;
       _indexWidths.clear();
     }
-    final text = _indexText;
-    return _indexWidths[firstOrdinal] ??= RenderOrdinalGutter.measureWidth(
-      totalRows: _data.length,
-      firstNumber: firstOrdinal,
-      minChars: 1,
-      templates: [text?.template ?? .new(style: Style.toTextStyle(_indexTextStyle))],
-      textDirection: text?.direction ?? TextDirection.ltr,
-      textScaler: text?.scaler ?? TextScaler.noScaling,
-      padding: EdgeInsets.only(right: _indexPadding),
-      locale: text?.locale,
-    );
+    return _indexWidths[first] ??= _OrdinalGutter.measureWidth(_indexText, first, _indexRows);
   }
 
   /// 按当前 [sortState] 对任意数据快照执行与 [Table] 相同的稳定排序。
