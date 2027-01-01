@@ -25,7 +25,7 @@ class AndroidOverlaysExample extends HookWidget {
     final folder = useState('Inbox');
 
     Future<void> move() async {
-      final target = await AndroidDrawer.show<String>(
+      final target = await Drawer.show<String>(
         context,
         child: FolderList(selected: folder.value),
       );

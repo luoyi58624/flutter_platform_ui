@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart' show defaultTargetPlatform, precisionEr
 import 'package:flutter/physics.dart' show SpringSimulation, Tolerance;
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 
-import '../../app/index.dart' show TokenExt, Tokens;
+import '../../app/index.dart' show Components, TokenExt, Tokens;
 import '../modal_barrier.dart' show ModalFocusScope, ModalScrim;
 
 part 'interaction.dart';
@@ -44,17 +44,24 @@ abstract final class Drawer {
     Style? style,
     bool dismissible = true,
     DrawerScrollMode nestedScrollMode = .locked,
-    Color modalColor = _defaultModalColor,
+    Color? modalColor,
     bool ignoreModalPointer = false,
   }) {
     final navigator = Navigator.of(context);
+    final components = Components.instance;
+    final scrim = modalColor ?? components.modalDefaults(context).modalColor;
     return navigator.push(
       _DrawerRoute<T>(
         themes: InheritedTheme.capture(from: context, to: navigator.context),
         textDirection: Directionality.of(context),
-        panel: _DrawerPanel(placement: placement, style: style, modalColor: modalColor, child: child),
+        panel: .new(
+          placement: placement,
+          style: components.drawerStyle(context, placement, style, scrim),
+          modalColor: scrim,
+          child: child,
+        ),
         barrierDismissible: dismissible,
-        barrierColor: modalColor,
+        barrierColor: scrim,
         ignoreModalPointer: ignoreModalPointer,
         nestedScrollMode: nestedScrollMode,
       ),

@@ -109,7 +109,7 @@ const Div(
 - 命令：AndroidMenu 和 AndroidMenuBar 用 `items`；AndroidPopupMenu 和 AndroidContextMenu 用 `menus` 或 `getMenus`。都接受 MenuItem，使用 `children` 声明级联；快捷键只在菜单焦点范围执行。
 - 亮色下，已有投影的卡片和浮层不再叠加装饰性外框。暗色下可用细边区分相近的底色。参见[搜索下拉面板](example/lib/src/examples/dropdown.dart)，输入框的焦点线与候选面板的外框分别处理。
 - [命令菜单](example/lib/src/examples/menu.dart)默认最小宽度 196，长标题、快捷键和大字可撑宽，最终受视口限制。可像[文件操作](example/lib/src/examples/popup_menu.dart)一样用 `MenuStyle(style: .new(minWidth: 168))` 调整。窄屏先隐藏快捷键提示，再收紧图标槽；组合键仍可用。默认暗色面板随海拔提亮，显式指定底色不再叠加。自定义菜单中的 `ListTile` 最小高度为 48，副标题和大字仍可撑高。
-- 浮层与反馈：AndroidDropdown、AndroidFloatingToolbar、Dialog、AndroidDrawer、Tooltip、AndroidToast、AndroidMessage。完整名称以[公开入口](lib/android_ui.dart)为准。
+- 浮层与反馈：AndroidDropdown、AndroidFloatingToolbar、Dialog、Drawer、Tooltip、AndroidToast、AndroidMessage。完整名称以[公开入口](lib/android_ui.dart)为准。
 - `AndroidDialogConfirm` 在[横屏键盘上方](example/screenshots/m2-dialog-compact-landscape.png)优先保留输入与按钮热区。两行操作放不下时，可以在操作区滚动，也可用 Tab 或 Shift+Tab [显露当前操作](example/screenshots/m2-dialog-scroll-confirm.png)。
 
 ## 顶栏更多菜单

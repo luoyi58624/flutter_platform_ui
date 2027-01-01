@@ -1,5 +1,4 @@
 import 'package:android_ui/src/core.dart';
-import 'package:core_widgets/base_widgets.dart' show Drawer;
 import 'package:flutter/physics.dart' show SpringSimulation;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:android_ui/android_ui.dart';
@@ -37,7 +36,7 @@ void main() {
       final origin = reverse ? 0.0 : (side ? 360 : 720) - length;
       var builds = 0, paints = 0;
       final marker = ValueKey(edge);
-      final result = AndroidDrawer.show<void>(
+      final result = Drawer.show<void>(
         context,
         placement: edge,
         style: side ? null : Style(height: length),
@@ -70,10 +69,10 @@ void main() {
     }
   });
 
-  testWidgets('四边尺寸、海拔和停靠只应用于 AndroidDrawer，不影响基础 Drawer', (tester) async {
+  testWidgets('四边尺寸和投影来自当前设计，切回基础 Drawer 不携带 Android 默认值', (tester) async {
     final context = await mount(tester);
     for (final edge in AxisDirection.values) {
-      final result = AndroidDrawer.show<int>(context, placement: edge, child: panel);
+      final result = Drawer.show<int>(context, placement: edge, child: panel);
       await tester.pumpAndSettle();
       final bounds = tester.getRect(sheet);
       expect(bounds, switch (edge) {
@@ -88,6 +87,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(await result, 42);
     }
+    final previous = Components.instance;
+    addTearDown(() => Components.instance = previous);
+    Components.instance = const .new();
     final result = Drawer.show<void>(context, placement: .left, child: panel);
     await tester.pumpAndSettle();
     final surface = find.ancestor(of: sheet, matching: find.byType(Div)).first;
@@ -103,7 +105,7 @@ void main() {
       tester,
       style: .new(vars: {Tokens.drawer: Style(bgColor: .new(0xff123456))}),
     );
-    final result = AndroidDrawer.show<void>(
+    final result = Drawer.show<void>(
       context,
       placement: .left,
       child: panel,
@@ -123,7 +125,7 @@ void main() {
 
   testWidgets('关闭门禁、遮罩与系统返回均由基础路由处理；显式 pop 仍能返回结果', (tester) async {
     final context = await mount(tester);
-    final result = AndroidDrawer.show<String>(context, placement: .right, dismissible: false, child: panel);
+    final result = Drawer.show<String>(context, placement: .right, dismissible: false, child: panel);
     await tester.pumpAndSettle();
     await tester.tapAt(Offset(10, 10));
     await tester.binding.handlePopRoute();
@@ -133,7 +135,7 @@ void main() {
     Navigator.of(context).pop('ok');
     await tester.pumpAndSettle();
     expect(await result, 'ok');
-    final cancel = AndroidDrawer.show<String>(context, placement: .left, child: panel);
+    final cancel = Drawer.show<String>(context, placement: .left, child: panel);
     await tester.pumpAndSettle();
     await tester.tapAt(Offset(350, 10));
     await tester.pumpAndSettle();
@@ -144,7 +146,7 @@ void main() {
   testWidgets('双向连续模式把列表边界的剩余拖动交给面板，反向展开后还能继续滚动', (tester) async {
     final context = await mount(tester);
     final scroll = GlobalKey<ScrollState>();
-    final result = AndroidDrawer.show<void>(
+    final result = Drawer.show<void>(
       context,
       placement: .down,
       nestedScrollMode: .continuous,

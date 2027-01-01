@@ -167,8 +167,12 @@ class Components {
 
   /// push 之前仅确定路由默认值，不提前创建或挂载面板。宽度在布局时按最新视口计算。
   @internal
-  ({Color modalColor, EdgeInsets insetPadding, double Function(Size)? maxWidth}) dialogDefaults(BuildContext context) =>
+  ({Color modalColor, EdgeInsets insetPadding, double Function(Size)? maxWidth}) modalDefaults(BuildContext context) =>
       (modalColor: const .new(0x99000000), insetPadding: const .all(10), maxWidth: null);
+
+  /// 抽屉在打开处解析平台预设；通用面板仍在路由内读取继承样式。
+  @internal
+  Style? drawerStyle(BuildContext context, AxisDirection placement, Style? style, Color scrim) => style;
 
   /// 提示的触发和布局共用，面板外观由平台决定。
   TooltipState createTooltipState() => .new();

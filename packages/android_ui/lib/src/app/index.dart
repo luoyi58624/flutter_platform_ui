@@ -12,19 +12,21 @@ import 'package:core_widgets/base_widgets.dart'
         RadioThemeData,
         SliderThemeData,
         SwitchThemeData,
+        TokenExt,
         ThemeType,
         Tokens,
         TooltipThemeData,
         white,
         black;
 import 'package:core_widgets/cores.dart';
-import 'package:core_widgets/extensions.dart' show ColorExt;
+import 'package:core_widgets/extensions.dart' show AxisDirectionExt, ColorExt;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:flutter/foundation.dart' show internal;
 import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 
 import '../commons/color.dart';
+import '../commons/contrast.dart';
 import '../commons/shadow.dart';
 import '../components/basic/button/index.dart' show AndroidButtonState;
 import '../components/basic/button_group/index.dart' show AndroidButtonGroupState;
@@ -134,7 +136,7 @@ class AndroidComponents extends Components {
 
   @internal
   @override
-  ({Color modalColor, EdgeInsets insetPadding, double Function(Size)? maxWidth}) dialogDefaults(BuildContext context) =>
+  ({Color modalColor, EdgeInsets insetPadding, double Function(Size)? maxWidth}) modalDefaults(BuildContext context) =>
       context.useM3
       ? (modalColor: const .new(0x52000000), insetPadding: const .all(24), maxWidth: null)
       : (
@@ -142,6 +144,47 @@ class AndroidComponents extends Components {
           insetPadding: const .all(10),
           maxWidth: (size) => (size.width * (size.width > size.height ? .65 : .95) - 20).clamp(0.0, 560.0),
         );
+
+  /// 左右面板给页面保留 56 像素；M3 只在远离停靠边的位置绘制圆角。
+  @internal
+  @override
+  Style drawerStyle(BuildContext context, AxisDirection placement, Style? style, Color scrim) {
+    final m3 = context.useM3;
+    final vars = Div.of(context);
+    final local = vars.getStyle(Tokens.drawer, style)?.resolveEnvironment(context);
+    final side = placement.isHorizontal;
+    final bg = local?.bgColor ?? (m3 && !side ? vars.surfaceContainer : vars.cardColor);
+    final surface = Color.alphaBlend(bg, Color.alphaBlend(scrim, vars.currentBgColor));
+    final ink =
+        local?.color ??
+        (m3
+            ? AndroidContrast.readableInk(vars.textColor, surface)
+            : AndroidContrast.prefersBlack(surface.computeLuminance())
+            ? black
+            : white);
+    final screen = MediaQuery.of(context);
+    const corner = Radius.circular(16);
+    const sheet = Radius.circular(28);
+    return Style(
+      width: side ? (screen.size.width - screen.viewInsets.horizontal - 56).clamp(0.0, m3 ? 360.0 : 340.0) : '100%',
+      height: side ? '100%' : '90%',
+      maxWidth: side ? null : 640,
+      borderRadius: !m3
+          ? null
+          : switch (placement) {
+              .left => const BorderRadius.horizontal(right: corner),
+              .right => const BorderRadius.horizontal(left: corner),
+              .up => const .vertical(bottom: sheet),
+              .down => const .vertical(top: sheet),
+            },
+      clipBehavior: .antiAlias,
+      bgColor: bg,
+      color: ink,
+      iconColor: m3 ? local?.color ?? vars.iconColor : ink,
+      boxShadow: m3 ? null : AndroidShadow.drawer,
+      vars: {Tokens.currentColor: ink, Tokens.currentBgColor: surface},
+    ).merge(local);
+  }
 
   @override
   AndroidTooltipState createTooltipState() => .new();

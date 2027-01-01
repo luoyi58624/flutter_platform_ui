@@ -46,7 +46,7 @@ class _DrawerExampleState extends State<DrawerExample> {
 
   Future<void> _filter(AxisDirection placement, [DrawerScrollMode mode = .locked]) async {
     var draft = _types;
-    final result = await AndroidDrawer.show<List<String>>(
+    final result = await Drawer.show<List<String>>(
       context,
       placement: placement,
       nestedScrollMode: mode,

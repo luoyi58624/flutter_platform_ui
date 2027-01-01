@@ -1,6 +1,5 @@
 part of 'drawer.dart';
 
-const Color _defaultModalColor = .new(0x99000000);
 const Color _transparent = .new(0x00000000);
 const Style _defaultDrawerStyle = .new(bgColor: .new(0xffffffff), color: .new(0xff1b2738));
 

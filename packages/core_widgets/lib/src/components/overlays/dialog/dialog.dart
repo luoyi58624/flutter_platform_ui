@@ -49,7 +49,7 @@ class const Dialog({
     RouteSettings? settings,
   }) {
     final navigator = Navigator.of(context, rootNavigator: useRootNavigator);
-    final defaults = Components.instance.dialogDefaults(context);
+    final defaults = Components.instance.modalDefaults(context);
     return navigator.push(
       _DialogRoute<T>(
         themes: InheritedTheme.capture(from: context, to: navigator.context),

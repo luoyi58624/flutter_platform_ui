@@ -63,7 +63,7 @@ void main() {
                 style: Style(bgColor: fill),
                 child: child,
               )
-            : AndroidDrawer.show<bool>(
+            : Drawer.show<bool>(
                 context,
                 modalColor: scrim,
                 ignoreModalPointer: true,

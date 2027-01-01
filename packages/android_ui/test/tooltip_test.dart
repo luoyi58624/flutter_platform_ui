@@ -50,7 +50,7 @@ void main() {
       );
       final context = origin.currentContext!;
       final result = drawer
-          ? AndroidDrawer.show<void>(context, child: Center(child: content))
+          ? Drawer.show<void>(context, child: Center(child: content))
           : Dialog.show<void>(context, builder: (_) => Dialog(child: content));
       await tester.pumpAndSettle();
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);

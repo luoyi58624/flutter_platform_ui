@@ -125,7 +125,7 @@ class _GalleryAppState extends State<GalleryApp> {
                       icon: Icons.menu,
                       tooltip: '组件目录',
                       onTap: (_) {
-                        AndroidDrawer.show<void>(
+                        Drawer.show<void>(
                           context,
                           placement: _rtl ? .right : .left,
                           child: Builder(

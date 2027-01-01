@@ -247,10 +247,12 @@ void main() {
     expect(menu.bgColor, const Color(0xff211f26));
     final selected = AndroidMenuItem.styleFor(trigger, AndroidMenuItem(title: '相册', selected: true));
     expect(selected.bgColor, const Color(0xff4a4458));
-    final drawer = AndroidDrawer.styleFor(trigger, .left);
+    final components = Components.instance as AndroidComponents;
+    final scrim = components.modalDefaults(trigger).modalColor;
+    final drawer = components.drawerStyle(trigger, .left, null, scrim);
     expect(drawer.bgColor, const Color(0xff1d1b20));
     expect(drawer.borderRadius, const BorderRadius.horizontal(right: .circular(16)));
-    final sheet = AndroidDrawer.styleFor(trigger, .down);
+    final sheet = components.drawerStyle(trigger, .down, null, scrim);
     expect(sheet.bgColor, const Color(0xff211f26));
     expect(sheet.borderRadius, const BorderRadius.vertical(top: .circular(28)));
     for (final custom in [false, true]) {
@@ -261,11 +263,14 @@ void main() {
         style: custom ? const .new(bgColor: .new(0xffffffff)) : null,
       );
       await tester.pumpAndSettle();
-      final dialog = tester.widget<base.Dialog>(find.byType(base.Dialog));
+      final dialog = tester.widget<Div>(
+        find.descendant(of: find.byType(base.Dialog), matching: find.byType(Div)).first,
+      );
       expect(dialog.style!.bgColor, Color(custom ? 0xffffffff : 0xff2b2930));
       expect(dialog.style!.borderRadius, BorderRadius.circular(28));
-      expect(dialog.titleStyle.fontSize, 24);
-      expect(dialog.titleStyle.color, Color(custom ? 0xff000000 : 0xffe6e0e9));
+      final title = tester.widget<Div>(find.byWidgetPredicate((w) => w is Div && w.child == '确认'));
+      expect(title.style!.fontSize, 24);
+      expect(title.style!.color, Color(custom ? 0xff000000 : 0xffe6e0e9));
       await tester.tap(button('确定'));
       await tester.pumpAndSettle();
       expect(await result, isTrue);
@@ -280,7 +285,7 @@ void main() {
     await tester.pumpWidget(scene(DatePicker(value: DateTime(2026, 3, 12), onChanged: changes.add)));
     await tester.tap(find.byType(DatePicker));
     await tester.pumpAndSettle();
-    final dialog = tester.widget<base.Dialog>(find.byType(base.Dialog));
+    final dialog = tester.widget<Div>(find.descendant(of: find.byType(base.Dialog), matching: find.byType(Div)).first);
     expect(dialog.style!.bgColor, const Color(0xffece6f0));
     final day = CalendarProbe.cell('12');
     expect(tester.getSize(day), const Size.square(40));

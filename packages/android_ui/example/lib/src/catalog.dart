@@ -132,7 +132,7 @@ class Exhibit {
     Exhibit('布局与反馈', 'navigation', '导航栏', 'BottomTabBar', Icons.view_carousel, NavigationExample(), maxWidth: 440),
     Exhibit('布局与反馈', 'scroll', '滚动', 'Scroll', Icons.swap_vert, ScrollExample(), maxWidth: 600),
     Exhibit('布局与反馈', 'group_box', '分组框', 'GroupBox', Icons.select_all, GroupBoxExample()),
-    Exhibit('布局与反馈', 'drawer', '抽屉', 'AndroidDrawer', Icons.view_sidebar, DrawerExample()),
+    Exhibit('布局与反馈', 'drawer', '抽屉', 'Drawer', Icons.view_sidebar, DrawerExample()),
     Exhibit('布局与反馈', 'dialog', '对话框', 'Dialog', Icons.web_asset, DialogExample()),
     Exhibit('布局与反馈', 'tooltip', '工具提示', 'Tooltip', Icons.info_outline, TooltipExample()),
     Exhibit('布局与反馈', 'feedback', '消息反馈', 'AndroidMessage', Icons.chat_bubble_outline, FeedbackExample()),
