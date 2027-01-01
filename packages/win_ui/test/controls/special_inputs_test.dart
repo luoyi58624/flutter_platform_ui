@@ -76,6 +76,26 @@ void main() {
     expect(events, hasLength(4));
   });
 
+  testWidgets('快捷键框自行持焦时也识别右侧修饰键，重复录入同一组合只上报一次', (t) async {
+    final hits = <Shortcut?>[];
+    Widget host(Shortcut? value) => WinStage.build(WinHotKeyBox(value: value, onChanged: hits.add));
+    await t.pumpWidget(host(null));
+    await t.tap(find.byType(WinHotKeyBox));
+    await t.pumpAndSettle();
+    Future<void> trigger() async {
+      await t.sendKeyDownEvent(.controlRight);
+      await t.sendKeyEvent(.keyL);
+      await t.sendKeyUpEvent(.controlRight);
+      await t.pumpAndSettle();
+    }
+
+    await trigger();
+    expect(hits.single!.label, 'Ctrl+L');
+    await t.pumpWidget(host(hits.single));
+    await trigger();
+    expect(hits, hasLength(1));
+  });
+
   testWidgets('IP 地址分段输入，省略空段不移位，三位跳转，点号和退格跨段，255 上限', (t) async {
     var value = '';
     await t.pumpWidget(

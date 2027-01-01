@@ -30,20 +30,8 @@ class _HotKeyState extends State<WinHotKeyBox> {
   FocusNode get _focus => widget.focusNode ?? (_owned ??= .new());
   String _pending = '';
   bool _captured = false;
-  static final _modifiers = <LogicalKeyboardKey>{
-    .shift,
-    .shiftLeft,
-    .shiftRight,
-    .control,
-    .controlLeft,
-    .controlRight,
-    .alt,
-    .altLeft,
-    .altRight,
-    .meta,
-    .metaLeft,
-    .metaRight,
-  };
+  static final _modifiers = <LogicalKeyboardKey>{.shift, .control, .alt, .meta};
+  static final _modifierKeys = _modifiers.union(LogicalKeyboardKey.expandSynonyms(_modifiers));
 
   @override
   void dispose() {
@@ -60,35 +48,33 @@ class _HotKeyState extends State<WinHotKeyBox> {
     }
   }
 
+  void _requestFocus() {
+    if (mounted && widget.onChanged != null) _focus.requestFocus();
+  }
+
   void _preview(String label) {
     if (_pending != label) setState(() => _pending = label);
   }
 
   void _key(KeyEventDetails details) {
     final event = details.originalEvent;
-    if (widget.onChanged == null || !_focus.hasPrimaryFocus) return;
+    if (widget.onChanged == null || !details.hasPrimaryFocus) return;
     final keys = HardwareKeyboard.instance;
     final key = event.logicalKey;
     final ctrl = keys.isControlPressed, alt = keys.isAltPressed;
     final shift = keys.isShiftPressed, meta = keys.isMetaPressed;
     if (key == .tab || (alt && key == .f4)) return;
-    if (_modifiers.contains(key)) {
+    if (_modifierKeys.contains(key)) {
       if (!ctrl && !shift && !alt && !meta) _captured = false;
       final parts = [if (ctrl) 'Ctrl', if (alt) 'Alt', if (shift) 'Shift', if (meta) 'Win'];
       _preview(_captured || parts.isEmpty ? '' : '${parts.join('+')}+');
     } else if (event is KeyDownEvent && !event.synthesized) {
       _captured = ctrl || alt || shift || meta;
       _preview('');
-      if (key == .escape || key == .backspace && !_captured || key == .delete && !_captured) {
+      if (key == .escape || !_captured && (key == .backspace || key == .delete)) {
         if (key != .escape && widget.value != null) widget.onChanged!(null);
       } else if (key.keyLabel.isNotEmpty) {
-        final auto =
-            widget.completeModifiers &&
-            !ctrl &&
-            !alt &&
-            !meta &&
-            key.keyLabel.length == 1 &&
-            _letters.hasMatch(key.keyLabel);
+        final auto = widget.completeModifiers && !ctrl && !alt && !meta && _letters.hasMatch(key.keyLabel);
         final next = Shortcut(key, control: ctrl || auto, alt: alt || auto, shift: shift, meta: meta);
         if (next.label != widget.value?.label) widget.onChanged!(next);
       }
@@ -98,7 +84,7 @@ class _HotKeyState extends State<WinHotKeyBox> {
     details.stopPropagation();
   }
 
-  static final _letters = RegExp('[a-zA-Z0-9]');
+  static final _letters = RegExp(r'^[a-zA-Z0-9]$');
 
   @override
   Widget build(BuildContext context) {
@@ -115,10 +101,10 @@ class _HotKeyState extends State<WinHotKeyBox> {
         value: value,
         enabled: enabled,
         container: true,
-        onTap: enabled ? _focus.requestFocus : null,
+        onTap: enabled ? _requestFocus : null,
       ),
       event: .new(
-        onTap: (_) => _focus.requestFocus(),
+        onTap: (event) => event.requestFocus(),
         onBlur: (_) {
           _captured = false;
           _preview('');

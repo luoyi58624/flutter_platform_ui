@@ -36,9 +36,8 @@ class const WinIpAddressBox({
 }
 
 class _AddressState extends State<WinIpAddressBox> {
-  final _fields = List.generate(4, (_) => GlobalKey<InputState>());
-  final _focus = List.generate(4, (_) => FocusNode());
-  final _model = List.generate(4, (_) => ValueNotifier(''));
+  final _fields = List.generate(4, (_) => GlobalKey<_OctetState>());
+  final _parts = List.filled(4, '');
   final _group = Object();
   late final _rules = List.generate(
     4,
@@ -46,7 +45,6 @@ class _AddressState extends State<WinIpAddressBox> {
   );
 
   bool get _enabled => widget.onChanged != null;
-  bool _syncing = false;
 
   @override
   void initState() {
@@ -65,43 +63,17 @@ class _AddressState extends State<WinIpAddressBox> {
     if (parts.length > 4 || parts.any((v) => v.isNotEmpty && !WinIpAddressBox._valid(v))) {
       throw ArgumentError.value(value, 'value', '每段必须为空或 0 到 255 的十进制数');
     }
-    // 模型赋值也会触发子框的 onChanged。外部同步和整串粘贴不能逐段发出中间值。
-    _syncing = true;
-    try {
-      for (var i = 0; i < 4; i++) {
-        _model[i].value = i < parts.length ? parts[i] : '';
-      }
-    } finally {
-      _syncing = false;
+    // 按外部值同步整份地址，不能按四次用户修改回写。
+    for (var i = 0; i < 4; i++) {
+      _parts[i] = i < parts.length ? parts[i] : '';
+      _fields[i].currentState?.sync(_parts[i]);
     }
   }
 
-  String get _address {
-    final result = _model.map((field) => field.value).join('.');
-    return result == '...' ? '' : result;
-  }
-
-  @override
-  void dispose() {
-    for (final n in _focus) {
-      n.dispose();
-    }
-    for (final value in _model) {
-      value.dispose();
-    }
-    super.dispose();
-  }
+  String get _address => _parts.every((part) => part.isEmpty) ? '' : _parts.join('.');
 
   void _move(int index, {bool select = true}) {
-    if (index < 0 || index >= 4 || !_enabled) return;
-    _focus[index].requestFocus();
-    final state = _fields[index].currentState;
-    if (state == null) return;
-    if (select) {
-      state.selectAll();
-    } else {
-      state.setSelection(.collapsed(offset: state.text.length));
-    }
+    if (_enabled && index >= 0 && index < 4) _fields[index].currentState?.move(select);
   }
 
   /// 先验证整段粘贴，再在本次输入事务结束后统一提交；失败不修改任何一个段。
@@ -137,9 +109,9 @@ class _AddressState extends State<WinIpAddressBox> {
   }
 
   void _edit(int index, String text) {
-    if (_syncing) return;
+    _parts[index] = text;
     widget.onChanged?.call(_address);
-    if (text.length == 3 && _focus[index].hasFocus) _move(index + 1);
+    if (text.length == 3 && _fields[index].currentState?.focused == true) _move(index + 1);
   }
 
   KeyEventResult _key(int i, KeyEvent event) {
@@ -184,8 +156,7 @@ class _AddressState extends State<WinIpAddressBox> {
                   semantics: .new(label: '第 ${i + 1} 段', container: true, mergeDescendants: true),
                   child: _Octet(
                     key: _fields[i],
-                    focusNode: _focus[i],
-                    modelValue: _model[i],
+                    value: _parts[i],
                     autofocus: widget.autofocus && i == 0,
                     tapRegionGroupId: _group,
                     disabled: !_enabled,
@@ -208,8 +179,7 @@ class _AddressState extends State<WinIpAddressBox> {
 /// 地址的四段共用父级输入框。每段只需要编辑行为，不能叠加四份外框和清除按钮。
 class const _Octet({
   super.key,
-  super.focusNode,
-  super.modelValue,
+  super.value,
   super.autofocus,
   super.tapRegionGroupId,
   super.disabled,
@@ -226,5 +196,19 @@ class const _Octet({
       );
 
   @override
-  InputState createState() => .new();
+  _OctetState createState() => .new();
+}
+
+/// 四段使用编辑器自己的焦点和外部值通道，不再另外维护四套焦点与通知器。
+class _OctetState extends InputState {
+  void sync(String part) => receiveValue(part);
+
+  void move(bool select) {
+    requestEditorFocus();
+    if (select) {
+      selectAll();
+    } else {
+      setSelection(.collapsed(offset: text.length));
+    }
+  }
 }
