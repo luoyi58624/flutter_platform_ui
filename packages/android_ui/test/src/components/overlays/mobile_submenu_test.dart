@@ -1,3 +1,4 @@
+import 'package:core_widgets/style.dart' show PlatformMenuStyle;
 import 'package:core_widgets/cores.dart' as core show Scroll;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
@@ -24,9 +25,9 @@ void main() {
           builder: (_, child) => child!,
           pageRouteBuilder: <T>(settings, builder) =>
               PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-          home: AndroidContextMenu(
+          home: ContextMenu(
             // 这组几何断言针对紧凑的 156 宽移动平台样式。
-            usePlatformStyle: true,
+            style: PlatformMenuStyle.resolve(),
             popupKey: popup,
             menus: items,
             viewportPadding: const EdgeInsets.all(12),

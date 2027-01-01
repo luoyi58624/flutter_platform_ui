@@ -56,9 +56,9 @@ class const _Frame({
               children: [
                 Div(
                   style: aero ? _win7Title(skin, window, accent, paper) : _win10Title(skin, accent, paper),
-                  child: WinContextMenu(
+                  child: ContextMenu(
                     popupKey: menu,
-                    getItems: () => _commands(window),
+                    getMenus: () => _commands(window),
                     child: SizedBox(
                       height: barHeight,
                       child: LayoutBuilder(

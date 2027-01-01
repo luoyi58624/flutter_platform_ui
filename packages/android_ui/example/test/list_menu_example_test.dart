@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
 import 'package:android_ui/android_ui.dart'
-    show Div, Icons, ListTile, AndroidMenu, AndroidPopupMenu, Select, Switch, Popup, PopupPlacement, Scroll;
+    show Div, Icons, ListTile, Menu, PopupMenu, Select, Switch, Popup, PopupPlacement, Scroll;
 
 import 'support/evidence.dart';
 
@@ -57,7 +57,7 @@ void main() {
     expect(t.widget<ListTile>(tile('项目排期')).leading, Icons.star);
     expect(label('取消收藏'), findsOneWidget);
     await choose(t, '排序方式');
-    expect(t.getRect(label('大小')).left, greaterThan(t.getRect(find.byType(AndroidMenu)).right));
+    expect(t.getRect(label('大小')).left, greaterThan(t.getRect(find.byType(Menu)).right));
     await Evidence.save(t, key, 'm2-menu-sort');
     await choose(t, '大小');
     expect(label('按大小排序'), findsOneWidget);
@@ -76,10 +76,10 @@ void main() {
     await t.pumpAndSettle();
     await t.tapAt(t.getCenter(find.byType(Switch)));
     await t.pumpAndSettle();
-    final button = find.descendant(of: tile('会议纪要'), matching: find.byType(AndroidPopupMenu));
-    final menu = find.byType(AndroidMenu);
+    final button = find.descendant(of: tile('会议纪要'), matching: find.byType(PopupMenu));
+    final menu = find.byType(Menu);
     final first = t.getRect(button);
-    final other = find.descendant(of: tile('项目排期'), matching: find.byType(AndroidPopupMenu));
+    final other = find.descendant(of: tile('项目排期'), matching: find.byType(PopupMenu));
     final second = t.getRect(other);
     for (final action in ['下移', '上移']) {
       await t.tap(button);
@@ -123,19 +123,19 @@ void main() {
       const Size(360, 844),
       scale: 1.15,
     );
-    final button = find.descendant(of: tile('会议纪要'), matching: find.byType(AndroidPopupMenu));
+    final button = find.descendant(of: tile('会议纪要'), matching: find.byType(PopupMenu));
     expect(t.getSize(button), const Size.square(48));
     Future<void> open() async {
       await t.tap(button);
       await t.pumpAndSettle();
-      final panel = t.getRect(find.byType(AndroidMenu));
+      final panel = t.getRect(find.byType(Menu));
       expect(panel.left, greaterThanOrEqualTo(8));
       expect(panel.right, lessThanOrEqualTo(352));
     }
 
     await open();
     await choose(t, '收藏');
-    expect(find.byType(AndroidMenu), findsNothing);
+    expect(find.byType(Menu), findsNothing);
     await open();
     await choose(t, '下移');
     expect(t.getCenter(tile('会议纪要')).dy, greaterThan(t.getCenter(tile('项目排期')).dy));
@@ -144,7 +144,7 @@ void main() {
     expect(label('上移'), findsOneWidget);
     await Evidence.save(t, key, 'm2-popup_menu-open-rtl');
     await choose(t, '取消收藏');
-    expect(find.byType(AndroidMenu), findsNothing);
+    expect(find.byType(Menu), findsNothing);
   });
 
   testWidgets('菜单栏：触屏进入导出子菜单并执行，返回时面板关闭', (t) async {
@@ -153,6 +153,6 @@ void main() {
     await choose(t, '导出');
     await choose(t, 'PDF');
     expect(t.widget<ListTile>(tile('行程安排')).subtitle, '导出 PDF');
-    expect(find.byType(AndroidMenu), findsNothing);
+    expect(find.byType(Menu), findsNothing);
   }, variant: TargetPlatformVariant.only(.android));
 }

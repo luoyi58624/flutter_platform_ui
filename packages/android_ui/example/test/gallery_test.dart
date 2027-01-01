@@ -57,11 +57,11 @@ void main() {
       await tester.tap(find.byKey(const Key('popup')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 350));
-      expect(find.byType(AndroidMenu), findsOneWidget);
+      expect(find.byType(Menu), findsOneWidget);
       await Evidence.save(tester, key, 'm2-popup');
       await tester.tapAt(const Offset(480, 135));
       await tester.pumpAndSettle();
-      expect(find.byType(AndroidMenu), findsNothing);
+      expect(find.byType(Menu), findsNothing);
       await tester.tap(find.byKey(const Key('theme')));
       await tester.pumpAndSettle();
       await Evidence.save(tester, key, 'm2-dark');

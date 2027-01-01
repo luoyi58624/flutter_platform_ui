@@ -13,7 +13,7 @@ final noteComponents = IosComponents(
       return [
         if (word != null && selection.canReplace)
           .new(
-            child: 'Caps',
+            title: 'Caps',
             onPressed: () => selection.replace(word.toUpperCase()),
           ),
       ];

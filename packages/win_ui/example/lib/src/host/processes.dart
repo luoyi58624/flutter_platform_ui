@@ -357,10 +357,10 @@ class _ProcessesState extends State<_Processes> {
   }
 
   @override
-  Widget build(BuildContext context) => WinContextMenu(
+  Widget build(BuildContext context) => ContextMenu(
     triggers: const {.longPress},
     popupKey: _popup,
-    getItems: () => [
+    getMenus: () => [
       if (_current case final item?) ...[
         if (owner.control != null) ...owner._taskMenu(item),
         .new(title: '属性(R)', onPressed: () => _properties(item)),

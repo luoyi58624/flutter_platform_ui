@@ -89,9 +89,9 @@ class _DesktopClipboardState extends State<DesktopClipboard> {
     final dark = session.prefs.useDarkShell;
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 3, 12, 5),
-      child: WinContextMenu(
+      child: ContextMenu(
         key: ValueKey('clip-${clip.id}'),
-        getItems: () => _commands(clip),
+        getMenus: () => _commands(clip),
         child: Div(
           style: .new(
             bgColor: dark ? ink.withValues(alpha: .095) : const Color(0xd9ffffff),

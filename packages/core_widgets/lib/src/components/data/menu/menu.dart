@@ -13,7 +13,8 @@ import 'package:flutter/gestures.dart' show PointerEvent, PointerHoverEvent;
 import 'package:flutter/rendering.dart' show PipelineOwner, RenderConstrainedBox, RenderProxyBox;
 import 'package:flutter/services.dart' show KeyDownEvent, KeyEvent, KeyUpEvent, LogicalKeyboardKey;
 
-import '../../app/index.dart' show Tokens;
+import '../../app/index.dart' show Components, Tokens;
+import '../../../styles/menu/platform.dart';
 import '../../../events/event.dart';
 import '../../../styles/menu.dart';
 import '../../../styles/style/dimension.dart';
@@ -26,13 +27,6 @@ part 'mobile/submenu.dart';
 part 'shared/keyboard.dart';
 part 'shared/layout.dart';
 part 'shared/panel.dart';
-
-/// 为每项提供品牌默认样式，菜单共享样式和 MenuItem.style 仍可逐字段覆盖。
-typedef MenuItemStyleBuilder = Style? Function(BuildContext context, MenuItem item);
-
-/// 装饰基础行（例如添加波纹），不得改变行根的盒模型、事件或焦点边界。
-/// 分组标题和分隔线不经过装饰器，触屏子菜单的返回首行也使用同一装饰器。
-typedef MenuItemBuilder = Widget Function(BuildContext context, MenuItem item, Div row);
 
 /// 可直接嵌入页面或作为弹窗内容的命令菜单。根面板由调用方定位，子菜单由面板管理。
 ///
@@ -49,9 +43,6 @@ class Menu extends StatefulWidget {
     this.viewportPadding = EdgeInsets.zero,
     this.autofocus = true,
     this.desktop,
-    this.itemStyleBuilder,
-    this.itemBuilder,
-    this.itemTitleBuilder,
     this.backIcon,
     this.touchSelection = true,
     this.accessKey,
@@ -67,29 +58,15 @@ class Menu extends StatefulWidget {
     MenuStyle? style,
     HoverIntent hoverIntent = defaultHoverIntent,
     EdgeInsets viewportPadding = EdgeInsets.zero,
-    MenuItemStyleBuilder? itemStyleBuilder,
-    MenuItemBuilder? itemBuilder,
-    Object? Function(MenuItem)? itemTitleBuilder,
-    Object? backIcon,
-    bool? desktop,
-    bool touchSelection = true,
-    String? Function(MenuItem)? accessKey,
   }) => Menu(
     items: items,
     hoverIntent: hoverIntent,
     viewportPadding: viewportPadding,
     style: style ?? const MenuStyle(),
     onClose: Popup.of(context).close,
-    itemStyleBuilder: itemStyleBuilder,
-    itemBuilder: itemBuilder,
-    itemTitleBuilder: itemTitleBuilder,
-    backIcon: backIcon,
-    desktop: desktop,
-    touchSelection: touchSelection,
-    accessKey: accessKey,
   );
 
-  Menu._submenu(MenuItem item, _MenuState parent, this._incoming)
+  Menu._submenu(MenuItem item, MenuState parent, this._incoming)
     : _parent = parent,
       items = item.children,
       style = parent._style.merge(item.submenuStyle),
@@ -98,9 +75,6 @@ class Menu extends StatefulWidget {
       viewportPadding = parent.widget.viewportPadding,
       autofocus = false,
       desktop = parent.widget.desktop,
-      itemStyleBuilder = parent.widget.itemStyleBuilder,
-      itemBuilder = parent.widget.itemBuilder,
-      itemTitleBuilder = parent.widget.itemTitleBuilder,
       backIcon = parent.widget.backIcon,
       touchSelection = parent.widget.touchSelection,
       accessKey = parent.widget.accessKey,
@@ -139,17 +113,7 @@ class Menu extends StatefulWidget {
   /// 是否在首次展示时让菜单接收键盘导航。
   final bool autofocus;
 
-  /// 每行的品牌默认外观，不会替换基础交互。
-  final MenuItemStyleBuilder? itemStyleBuilder;
-
-  /// 在事件和语义完成后装饰普通行。
-  final MenuItemBuilder? itemBuilder;
-
-  /// 命令标题的显示内容，返回 null 时沿用 [MenuItem.title]。只在可见面板内解析。
-  /// 可在文字里标注助记字符，不替换菜单数据、测量规则或键盘匹配时的原始标题。
-  final Object? Function(MenuItem)? itemTitleBuilder;
-
-  /// 触屏返回首行的前缀。均为空则保留父行原有图标。
+  /// 触屏返回首行的前缀。省略时使用当前平台的返回图标。
   /// 替换可见图标时仍保留原槽位的元素与状态，不复制父行内容。
   final Object? backIcon;
 
@@ -157,7 +121,7 @@ class Menu extends StatefulWidget {
   final bool touchSelection;
 
   /// 为本层每个命令或分支提供一个无修饰的单字符助记键，返回 null 跳过。
-  /// 不传时不启用。各层独立匹配，显式 [MenuItem.shortcut] 优先；同键取首项，禁用项只拦截。
+  /// 省略时沿用平台默认策略。各层独立匹配，显式 [MenuItem.shortcut] 优先；同键取首项，禁用项只拦截。
   final String? Function(MenuItem item)? accessKey;
 
   /// 本逻辑菜单及其级联层均未处理的按键。宿主可补充菜单栏切换/Tab 退出等行为，
@@ -166,33 +130,59 @@ class Menu extends StatefulWidget {
 
   bool get _hasBranches => items.any((item) => !item.disabled && item.children.isNotEmpty);
 
-  final _MenuState? _parent;
+  final MenuState? _parent;
   final _MobileFlight? _incoming;
 
   @override
-  State<Menu> createState() => _MenuState();
+  // ignore: no_logic_in_create_state
+  MenuState createState() => Components.instance.createMenuState();
 }
 
 typedef _Branch = ({int index, FocusNode anchor, Rect row});
 
 /// 每层共享一个子菜单入口，末级只构建列表。
-class _MenuState extends State<Menu> {
+class MenuState extends State<Menu> {
   late MenuStyle _style;
   var _popup = GlobalKey<PopupState>();
   FocusScopeNode? _nextScope;
   _Branch? _open;
   _MenuInteraction? _platform;
   _MenuInteraction get _interaction => _platform!;
-  _MenuState get _root => widget._parent?._root ?? this;
+  MenuState get _root => widget._parent?._root ?? this;
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _syncPlatform();
-  }
+  /// 系统命令和收纳栏给出完整的面板时，子菜单沿用相同的行策略。
+  bool get _system => widget.style is SystemMenuStyle;
 
-  void _syncPlatform() {
-    final desktop = widget.desktop ?? defaultTargetPlatform.isDesktop;
+  /// 根菜单合并一次祖先配置和业务样式，子菜单只合并自身覆盖。
+  @protected
+  MenuStyle buildDefaultStyle() =>
+      StyleContext(context).getVar<MenuStyle>(Tokens.menu)?.merge(widget.style) ?? widget.style;
+
+  /// 在面板内计算默认行样式，公共实现再覆盖组样式和单项样式。
+  @protected
+  Style? buildItemStyle(BuildContext context, MenuItem item, MenuStyle style) => null;
+
+  /// 仅装饰命令行，不替换它的语义和激活动作。
+  @protected
+  Widget decorateItem(MenuItem item, Div row) => row;
+
+  /// 助记线不改变快捷键使用的原始标题。
+  @protected
+  Object? buildItemTitle(MenuItem item) => item.title;
+
+  /// 默认按输入平台选择级联或触屏返回式菜单。
+  @protected
+  bool get desktop => widget.desktop ?? defaultTargetPlatform.isDesktop;
+
+  /// 触屏返回首行优先使用指定的图标。
+  @protected
+  Object? get backIcon => widget.backIcon ?? Components.instance.icons.back;
+
+  /// 显式的助记规则优先于平台习惯。
+  @protected
+  String? Function(MenuItem)? get accessKey => widget.accessKey;
+
+  void _syncPlatform(bool desktop) {
     if (_platform != null) {
       if (desktop == (_platform is _DesktopMenu)) return;
       // 交互模式切换时连同旧平台的浮层一起卸载，不能沿用计时器或正在飞行的行。
@@ -206,10 +196,9 @@ class _MenuState extends State<Menu> {
   @override
   void didUpdateWidget(Menu oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.desktop != oldWidget.desktop) _syncPlatform();
-    if (widget.hoverIntent != oldWidget.hoverIntent) _interaction.cancelPending();
+    if (widget.hoverIntent != oldWidget.hoverIntent) _platform?.cancelPending();
     if (widget.items != oldWidget.items) {
-      _interaction._anchors.removeWhere(
+      _platform?._anchors.removeWhere(
         (index, _) =>
             index >= widget.items.length || widget.items[index].disabled || widget.items[index].children.isEmpty,
       );
@@ -219,7 +208,7 @@ class _MenuState extends State<Menu> {
 
   @override
   void dispose() {
-    _interaction.dispose();
+    _platform?.dispose();
     _nextScope?.dispose();
     super.dispose();
   }
@@ -247,7 +236,7 @@ class _MenuState extends State<Menu> {
   }
 
   void _close({bool restoreFocus = false}) {
-    _interaction.cancelPending();
+    _platform?.cancelPending();
     final anchor = _open?.anchor;
     if (restoreFocus && anchor != null && FocusUtil.canRestoreFocus(anchor)) FocusUtil.requestFocus(anchor);
     if (_open != null) _popup.currentState?.close();
@@ -294,10 +283,8 @@ class _MenuState extends State<Menu> {
 
   @override
   Widget build(BuildContext context) {
-    // 面板与各类行只合并一次；子菜单在父级结果上叠加自身的 submenuStyle。
-    _style = widget._parent == null
-        ? StyleContext(context).getVar<MenuStyle>(Tokens.menu)?.merge(widget.style) ?? widget.style
-        : widget.style;
+    _syncPlatform(desktop);
+    _style = widget._parent == null && !_system ? buildDefaultStyle() : widget.style;
     if (widget.items.isEmpty) return const Div(style: Style(width: 0, height: 0));
     // 焦点域只包住本层列表，上下键不会走进其他面板。
     Widget panel = FocusScope(

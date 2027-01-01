@@ -566,8 +566,8 @@ class _PerformanceState extends State<_Performance> {
       focusNode: _focus,
       onKeyEvent: _keys,
       autofocus: true,
-      child: WinContextMenu(
-        getItems: owner._performanceMenu,
+      child: ContextMenu(
+        getMenus: owner._performanceMenu,
         child: LayoutBuilder(
           builder: (context, box) {
             if (owner.summary) {

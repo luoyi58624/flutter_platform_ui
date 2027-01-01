@@ -93,12 +93,12 @@ class _DropdownExampleState extends State<DropdownExample> {
       children: [
         Div(
           style: .new(alignment: .centerStart),
-          child: AndroidDropdown(
-            builder: (context) => AndroidMenu(
+          child: Dropdown(
+            builder: (context) => Menu(
               onClose: Popup.of(context).close,
               items: [
                 for (final format in ['PDF', 'PNG', 'SVG'])
-                  AndroidMenuItem(
+                  MenuItem(
                     title: format,
                     selected: _format == format,
                     onPressed: () => setState(() => _format = format),
@@ -119,7 +119,7 @@ class _DropdownExampleState extends State<DropdownExample> {
           ),
         ),
         LayoutBuilder(
-          builder: (context, constraints) => AndroidDropdown(
+          builder: (context, constraints) => Dropdown(
             popupKey: _popup,
             triggers: {},
             // 候选跟随输入框宽度和菜单外观。亮色靠投影分层，暗色在同色卡片上保留细边。
@@ -131,7 +131,7 @@ class _DropdownExampleState extends State<DropdownExample> {
               return Card(
                 style: Style(
                   vars: {Tokens.card: AndroidCardThemeData(variant: Div.of(context).isDark ? .outline : .flat)},
-                ).merge(AndroidMenu.styleFor(context, style: .new(style: panel)).style),
+                ).merge(panel),
                 child: child,
               );
             },

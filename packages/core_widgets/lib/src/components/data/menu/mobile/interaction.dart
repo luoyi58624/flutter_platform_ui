@@ -129,7 +129,7 @@ class _MobileMenu extends _MenuInteraction {
     final header = _decorate(
       item,
       Div(
-        style: style.copyWith(vars: {...?style.vars, _MenuRows.backIconKey: ?widget.backIcon}),
+        style: style.copyWith(vars: {...?style.vars, _MenuRows.backIconKey: ?menu.backIcon}),
         selected: item.selected,
         semantics: Semantics(
           container: true,

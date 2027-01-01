@@ -62,9 +62,9 @@ void main() {
       final items = [...commands, MenuItem(title: '复制', shortcut: Shortcut.copy, onPressed: () => copies++)];
       await tester.pumpWidget(
         themed(switch (source) {
-          '常驻菜单' => AndroidMenu(items: items),
-          '右键菜单' => AndroidContextMenu(popupKey: popup, menus: items, child: target),
-          '弹出菜单' => AndroidPopupMenu(popupKey: popup, menus: items, child: target),
+          '常驻菜单' => Menu(items: items),
+          '右键菜单' => ContextMenu(popupKey: popup, menus: items, child: target),
+          '弹出菜单' => PopupMenu(popupKey: popup, menus: items, child: target),
           '更多菜单' => AndroidMoreButton(menus: items, child: target),
           _ => AndroidMenuBar(
             key: bar,
@@ -84,14 +84,13 @@ void main() {
         bar.currentState!.open('文件');
       }
       await tester.pumpAndSettle();
-      final menu = tester.widget<Menu>(menus);
-      final surface = menu.style.style!;
+      final surface = tester.widget<Div>(find.descendant(of: menus, matching: find.byType(Div)).first).style!;
       expect(surface.bgColor, skin.bgColor);
       expect(surface.color, const Color(0xffffffff));
       expect(surface.borderRadius, BorderRadius.circular(11));
       expect(surface.boxShadow, isEmpty);
       expect(surface.direction, TextDirection.rtl);
-      expect(menu.backIcon, Icons.arrow_back_ios);
+      expect(Components.instance.icons.back, Icons.arrow_back_ios);
       expect(tester.widget<Div>(row('禁用')).semantics!.properties.onTap, isNull);
       expect(tester.widget<Div>(row('已选')).semantics!.properties.selected, isTrue);
       expect(tester.widget<Div>(row('已选')).style!.fontSize, 17);
@@ -119,7 +118,7 @@ void main() {
     var hits = 0;
     await tester.pumpWidget(
       themed(
-        AndroidContextMenu(
+        ContextMenu(
           menus: [
             const MenuItem(title: '保留'),
             MenuItem(
@@ -162,7 +161,7 @@ void main() {
     final preset = TestIconPreset(PlatformIcons.current);
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidContextMenu(
+        ContextMenu(
           popupKey: popup,
           menus: commands,
           style: const .new(
@@ -176,32 +175,24 @@ void main() {
     );
     popup.currentState!.open(position: const Offset(20, 40));
     await tester.pumpAndSettle();
-    final panel = tester.widget<Menu>(menus);
-    expect(panel.style.style!.borderRadius, BorderRadius.circular(13));
-    expect(panel.backIcon, preset.icons.back);
+    final panel = tester.widget<Div>(find.descendant(of: menus, matching: find.byType(Div)).first);
+    expect(panel.style!.borderRadius, BorderRadius.circular(13));
+    expect(Components.instance.icons.back, preset.icons.back);
     expect(icon(Icons.star), findsOneWidget);
     expect(icon(preset.icons.submenu), findsOneWidget);
     expect(icon('›'), findsNothing);
     expect(icon(Icons.chevron_right), findsNothing);
   }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 
-  testWidgets('显式平台外观保留原紧凑桌面菜单和自定义行装饰', (tester) async {
+  testWidgets('显式平台外观保留原紧凑桌面菜单，不附加额外的激活边界', (tester) async {
     final popup = GlobalKey<PopupState>();
     await tester.pumpWidget(
-      themed(
-        AndroidContextMenu(
-          popupKey: popup,
-          usePlatformStyle: true,
-          menus: commands,
-          itemBuilder: (_, item, row) => KeyedSubtree(key: ValueKey(item.title), child: row),
-          child: target,
-        ),
-      ),
+      themed(ContextMenu(popupKey: popup, style: PlatformMenuStyle.resolve(), menus: commands, child: target)),
     );
     popup.currentState!.open(position: const Offset(20, 40));
     await tester.pumpAndSettle();
-    expect(tester.widget<Menu>(menus).style, AndroidMenuStyle.desktop);
-    expect(find.byKey(const ValueKey<Object?>('已选')), findsOneWidget);
+    expect(tester.widget<Menu>(menus).style, PlatformMenuStyle.desktop);
+    expect(row('已选'), findsOneWidget);
     expect(tester.getSize(row('已选')).height, 26);
   }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 }

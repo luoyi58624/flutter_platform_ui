@@ -1,4 +1,9 @@
 import 'package:core_widgets/cores.dart';
+
+import 'popup_menu.dart' show MenuTransition;
+
+import '../app/index.dart' show Components;
+
 import 'package:core_widgets/flutter_widgets.dart';
 
 /// 附着在输入框、选择器或按钮上的下拉面板，不管理选项和选中值。
@@ -24,7 +29,7 @@ class const Dropdown({
   final bool matchMinWidth = true,
 
   /// 当前实例的过渡。
-  final PopupTransition? transition,
+  final PopupTransition? transition = const MenuTransition(),
 
   /// 面板实际打开或关闭时通知。
   final ValueChanged<bool>? onOpenChanged,
@@ -54,7 +59,7 @@ class const Dropdown({
         anchorPolicy: position == PopupPlacement.center || axisDirectionToAxis(position.side) == Axis.horizontal
             ? null
             : const (hideWhenClipped: true, sideWidthFloor: null, minPanelHeight: 0.0),
-        transition: transition,
+        transition: transition is MenuTransition ? Components.instance.dropdownTransition : transition,
         onOpenChanged: onOpenChanged,
         // 浮层不在触发器的命中路径上，需将整个外壳加入同一输入焦点区域。
         popupBuilder: (context, child) => TapRegion(

@@ -17,9 +17,9 @@ void main() {
     final key = GlobalKey<MenuBarState>();
     final items = [
       for (final title in ['文件', '编辑', '视图', '帮助'])
-        AndroidMenuItem(
+        MenuItem(
           title: title,
-          children: [AndroidMenuItem(title: '执行命令')],
+          children: [MenuItem(title: '执行命令')],
         ),
     ];
     Widget scene({bool disableHelp = false}) => AndroidTestHost.build(
@@ -29,7 +29,7 @@ void main() {
           key: key,
           itemStyle: .new(lineHeight: 1.5),
           items: disableHelp
-              ? [...items.take(3), AndroidMenuItem(title: '帮助', disabled: true, children: items.last.children)]
+              ? [...items.take(3), MenuItem(title: '帮助', disabled: true, children: items.last.children)]
               : items,
         ),
       ),

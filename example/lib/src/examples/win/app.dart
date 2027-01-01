@@ -1,4 +1,4 @@
-import 'package:core_widgets/base_widgets.dart' show Components, ContextMenu;
+import 'package:core_widgets/base_widgets.dart' show ContextMenu;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
@@ -19,13 +19,7 @@ class _HomePageState extends State<HomePage> {
 
   Widget _wrapDesktop(Widget desktop) {
     if (!_compact) {
-      return ContextMenu(
-        menus: contextMenus,
-        style: PlatformMenuStyle.resolve(),
-        itemStyleBuilder: PlatformMenuStyle.itemStyle,
-        backIcon: Components.instance.icons.back,
-        child: desktop,
-      );
+      return ContextMenu(menus: contextMenus, style: PlatformMenuStyle.resolve(), child: desktop);
     }
     return Popup.pointer(
       triggers: const {.rightClick},

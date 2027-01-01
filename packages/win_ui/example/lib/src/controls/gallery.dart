@@ -51,7 +51,7 @@ class _GalleryState extends State<ControlGallery> {
     return .ignored;
   }
 
-  /// 先按类名完整匹配，避免“WinMenu”误开“WinMenuButton”。
+  /// 先按类名完整匹配，避免“Menu”误开“WinMenuButton”。
   List<ControlSample> _results(String query) {
     if (query.isEmpty) return ControlSample.all;
     final found = <ControlSample>[];

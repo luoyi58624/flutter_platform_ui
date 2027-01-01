@@ -247,11 +247,11 @@ class _EntriesState extends State<_Entries> {
       }
       return .handled;
     },
-    child: WinContextMenu(
+    child: ContextMenu(
       triggers: const {.longPress},
       popupKey: _popup,
       style: ShellMenu.fileStyle(context),
-      getItems: _menu,
+      getMenus: _menu,
       child: Div(
         event: .new(
           behavior: .opaque,

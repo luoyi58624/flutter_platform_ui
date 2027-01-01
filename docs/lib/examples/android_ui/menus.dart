@@ -19,13 +19,13 @@ class AndroidMenusExample extends HookWidget {
     final starred = useState(false);
 
     final actions = <MenuItem>[
-      AndroidMenuItem(
+      MenuItem(
         title: starred.value ? 'Unstar' : 'Star',
         leading: Icons.star,
         onPressed: () => starred.value = !starred.value,
       ),
-      const AndroidMenuItem.divider(),
-      const AndroidMenuItem(title: 'Print', disabled: true),
+      const MenuItem.divider(),
+      const MenuItem(title: 'Print', disabled: true),
     ];
     // #endregion commands
 
@@ -34,14 +34,14 @@ class AndroidMenusExample extends HookWidget {
       mainAxisSize: .min,
       children: [
         AndroidMenuBar(
-          items: [AndroidMenuItem(title: 'File', children: actions)],
+          items: [MenuItem(title: 'File', children: actions)],
         ),
-        AndroidContextMenu(
+        ContextMenu(
           getMenus: () => actions,
           child: ListTile(
             leading: starred.value ? Icons.star : Icons.star_border,
             title: 'Trip.pdf',
-            trailing: AndroidPopupMenu(
+            trailing: PopupMenu(
               getMenus: () => actions,
               child: const IconButton(
                 icon: Icons.more_vert,
@@ -51,7 +51,7 @@ class AndroidMenusExample extends HookWidget {
           ),
         ),
         const Divider(),
-        AndroidMenu(items: actions, autofocus: false),
+        Menu(items: actions, autofocus: false),
       ],
     );
     // #endregion usage

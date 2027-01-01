@@ -34,9 +34,9 @@ void main() {
 | 入口 | 用途 |
 | --- | --- |
 | `WinMenuBar` | 窗口菜单栏。Alt 或 F10 进入，Alt+F 定位“文件(F)”，方向键在层级间移动，Esc 逐级返回。一个窗口一般只保留一条启用 `globalShortcuts` 的主菜单栏。 |
-| `WinMenu` | 内嵌命令面板。支持选中、禁用、分组、分隔线、图标列、快捷键与多级子菜单。 |
-| `WinPopupMenu` | 从按钮旁展开。用 `items` 声明静态菜单，或用 `getItems` 在打开时读取最新选择，空列表不弹出。 |
-| `WinContextMenu` | 右键、长按、后代持焦时的菜单键或 Shift+F10。靠近视口边缘时翻转。 |
+| `Menu` | 内嵌命令面板。支持选中、禁用、分组、分隔线、图标列、快捷键与多级子菜单。 |
+| `PopupMenu` | 从按钮旁展开。用 `menus` 声明静态菜单，或用 `getMenus` 在打开时读取最新选择，空列表不弹出。 |
+| `ContextMenu` | 右键、长按、后代持焦时的菜单键或 Shift+F10。靠近视口边缘时翻转。 |
 | 按钮与选择 | `Button`、`IconButton`、`WinSplitButton`、`WinToggleSplitButton`、`WinRepeatButton`、`Checkbox`、`WinRadioButtons`、`Switch`、`WinSelectorBar`。 |
 | 输入与编辑 | `Input`（密码模式可用 `WinInputThemeData(allowReveal: true)` 允许按住查看）、`WinIpAddressBox`、`WinHotKeyBox`、`WinSimpleComboBox`、`WinTextEditor`、`WinRichEditBox`。 |
 | `Select` | 在 `WinFluent` 中，非编辑单选框展开时，当前选项原位覆盖触发框。经典窗口、搜索和多选默认沿边展开。显式 `placement` 优先；`.center` 居中的是整个面板，不是选中行。 |
@@ -90,8 +90,8 @@ WinWindow openNotes(WinWindowManager manager) => manager.open(
 桌面有任务栏时，让 `WinWindowHost` 占满桌面，用 `workArea` 指定去掉任务栏后的工作区，把任务栏放进 `foreground`。拖动标题栏时只有抓点受工作区限制，窗体可以移出屏幕或暂时盖住任务栏。触边后贴靠框在窗口后方展开，松手才提交位置或贴靠，按 Esc 则恢复拖动前的状态。`snap: false` 只关闭贴靠，不限制越界移动。
 
 ```dart
-Widget fileRow(String name, VoidCallback remove) => WinContextMenu(
-  items: [
+Widget fileRow(String name, VoidCallback remove) => ContextMenu(
+  menus: [
     .new(title: '删除', onPressed: remove),
     const .divider(),
     const .new(title: '共享', disabled: true),

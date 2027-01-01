@@ -10,7 +10,7 @@ class _MenuAnchor {
 }
 
 /// 每个面板只持有一种交互实现。命令、焦点和分支归 Menu 管理，平台只决定输入和呈现方式。
-abstract class _MenuInteraction(final _MenuState menu) {
+abstract class _MenuInteraction(final MenuState menu) {
   static const _line = Style(width: '100%', height: 1, bgColor: Color(0x33000000));
 
   Menu get widget => menu.widget;
@@ -42,13 +42,14 @@ abstract class _MenuInteraction(final _MenuState menu) {
 
   /// 品牌默认、面板共享和实例三层依次合并；不让装饰器重新定义盒模型。
   Style? _itemStyle(MenuItem item, Style? shared, BuildContext source, {Style? fallback}) {
-    final builder = widget.itemStyleBuilder;
-    final preset = builder?.call(source, item);
+    final preset = menu._system
+        ? PlatformMenuStyle.itemStyle(source, item)
+        : menu.buildItemStyle(source, item, menu._style);
     final base = preset?.merge(shared) ?? shared ?? fallback;
     return base?.merge(item.style) ?? item.style;
   }
 
-  Widget _decorate(MenuItem item, Div row) => widget.itemBuilder?.call(context, item, row) ?? row;
+  Widget _decorate(MenuItem item, Div row) => menu._system ? row : menu.decorateItem(item, row);
 
   bool _acceptsHover(PointerEventDetails event) =>
       !event.defaultPrevented && (widget.hoverIntent.devices?.contains(event.pointerEvent.kind) ?? true);
@@ -94,7 +95,7 @@ abstract class _MenuInteraction(final _MenuState menu) {
         );
       }
       final style = _itemStyle(item, menu._style.itemStyle, context, fallback: rows.fallbackItemStyle)!;
-      final title = widget.itemTitleBuilder?.call(item) ?? item.title;
+      final title = menu.buildItemTitle(item);
       return buildItem(index, _extendEdge(style, before, after), rows.build(context, item, style, title));
     }
 

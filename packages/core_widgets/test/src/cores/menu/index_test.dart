@@ -1,3 +1,4 @@
+import 'package:core_widgets/base_widgets.dart' show Components;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/foundation.dart';
@@ -5,6 +6,16 @@ import 'package:core_widgets/style.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart' show KeyDownEvent, LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
+
+class _Decorated extends Components {
+  @override
+  MenuState createMenuState() => _DecoratedState();
+}
+
+class _DecoratedState extends MenuState {
+  @override
+  Widget decorateItem(MenuItem item, Div row) => RepaintBoundary(child: row);
+}
 
 void main() {
   Widget host(Widget child) => WidgetsApp(
@@ -20,6 +31,9 @@ void main() {
   Finder label(String value) => find.byWidgetPredicate((w) => w is Text && w.data == value);
 
   testWidgets('行外装饰可以添加渲染节点，语义激活仍使用行内真实焦点与锚点', (tester) async {
+    final original = Components.instance;
+    addTearDown(() => Components.instance = original);
+    Components.instance = _Decorated();
     for (final desktop in [true, false]) {
       await tester.pumpWidget(
         host(
@@ -31,7 +45,6 @@ void main() {
                 children: [MenuItem(title: '保存')],
               ),
             ],
-            itemBuilder: (_, _, row) => RepaintBoundary(child: row),
           ),
         ),
       );

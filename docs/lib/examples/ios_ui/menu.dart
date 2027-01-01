@@ -30,16 +30,16 @@ class _Library extends HookWidget {
     if (sort.value == 'Name') visible.sort();
     final menu = IosMenuButton(
       items: [
-        const .group('Sort by'),
+        const .group(title: 'Sort by'),
         for (final order in ['Recent', 'Name'])
           .new(
-            child: order,
+            title: order,
             selected: order == sort.value,
             onPressed: () => sort.value = order,
           ),
         const .divider(),
         .new(
-          child: 'Reset',
+          title: 'Reset',
           disabled: sort.value == 'Recent' && !onlyFavorites.value,
           onPressed: () {
             sort.value = 'Recent';

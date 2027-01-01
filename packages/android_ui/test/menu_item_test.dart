@@ -19,8 +19,6 @@ void main() {
     Div(
       style: style,
       child: Menu(
-        itemBuilder: AndroidMenuItem.decorate,
-        itemStyleBuilder: AndroidMenuItem.styleFor,
         style: MenuStyle(
           style: .new(width: 224, padding: .symmetric(vertical: 8)),
           itemStyle: .new(),
@@ -37,10 +35,10 @@ void main() {
   testWidgets('普通行 48 高、16 字号；分组 40 高，分隔线 1 高/上下 8，选中和禁用正确', (tester) async {
     await tester.pumpWidget(
       host([
-        AndroidMenuItem.group(title: '文件'),
-        AndroidMenuItem(title: '选中', selected: true),
-        AndroidMenuItem.divider(),
-        AndroidMenuItem(title: '禁用', disabled: true),
+        MenuItem.group(title: '文件'),
+        MenuItem(title: '选中', selected: true),
+        MenuItem.divider(),
+        MenuItem(title: '禁用', disabled: true),
       ]),
     );
     await tester.pumpAndSettle();
@@ -62,8 +60,8 @@ void main() {
     var calls = 0;
     await tester.pumpWidget(
       host([
-        AndroidMenuItem(title: '命令', autofocus: true, onPressed: () => calls++),
-        AndroidMenuItem(title: '禁用', disabled: true, onPressed: () => calls += 10),
+        MenuItem(title: '命令', autofocus: true, onPressed: () => calls++),
+        MenuItem(title: '禁用', disabled: true, onPressed: () => calls += 10),
       ]),
     );
     await tester.pumpAndSettle();
@@ -87,7 +85,7 @@ void main() {
   testWidgets('主题逐槽合并、单项覆盖优先，RTL 勾选前缀仍与标题共用行', (tester) async {
     await tester.pumpWidget(
       host(
-        [AndroidMenuItem(title: '自定义', selected: true, style: .new(minHeight: 60, fontSize: 18))],
+        [MenuItem(title: '自定义', selected: true, style: .new(minHeight: 60, fontSize: 18))],
         direction: .rtl,
         style: .new(
           vars: {Tokens.menu: MenuStyle(itemStyle: .new(padding: .symmetric(horizontal: 20)))},

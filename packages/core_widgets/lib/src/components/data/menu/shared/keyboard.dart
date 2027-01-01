@@ -1,7 +1,7 @@
 part of '../menu.dart';
 
 /// 键盘操作两端共用。外接键盘也能进入触屏子菜单，但焦点不会改变按压反馈。
-extension _MenuKeyboard on _MenuState {
+extension _MenuKeyboard on MenuState {
   /// 键盘与行尾图标遵循阅读方向，不随视口边缘的物理翻转而改变。
   LogicalKeyboardKey get _expandKey =>
       Directionality.of(context) == .rtl ? LogicalKeyboardKey.arrowLeft : LogicalKeyboardKey.arrowRight;
@@ -11,7 +11,7 @@ extension _MenuKeyboard on _MenuState {
   /// 子菜单在独立浮层中，不能依赖焦点树把未命中的按键转发给父菜单。
   bool _handleShortcut(KeyEvent event) {
     if (event is! KeyDownEvent || event.synthesized) return false;
-    for (_MenuState? menu = this; menu != null; menu = menu.widget._parent) {
+    for (MenuState? menu = this; menu != null; menu = menu.widget._parent) {
       for (final item in menu.widget.items) {
         if (item.children.isNotEmpty || item.shortcut?.matches(event) != true) continue;
         // 禁用命令仍占用组合键，避免穿透到父菜单或底层编辑器。
@@ -26,7 +26,7 @@ extension _MenuKeyboard on _MenuState {
 
   /// 助记键只查当前层，不会从子菜单跳回父菜单执行同名操作。
   bool _handleAccessKey(KeyEvent event) {
-    final resolve = widget.accessKey;
+    final resolve = accessKey;
     if (resolve == null || event is! KeyDownEvent || event.synthesized) return false;
     final label = event.logicalKey.keyLabel;
     if (label.length != 1 || !Shortcut(event.logicalKey).matches(event)) return false;

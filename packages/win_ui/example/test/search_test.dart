@@ -54,13 +54,13 @@ void main() {
       await t.sendKeyEvent(LogicalKeyboardKey.keyF);
       await t.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
       await t.pumpAndSettle();
-      expect(find.byType(WinMenu), findsOneWidget);
+      expect(find.byType(Menu), findsOneWidget);
       t.view.physicalSize = const Size(810, 610);
       await t.pumpAndSettle();
-      expect(find.byType(WinMenu), findsOneWidget);
+      expect(find.byType(Menu), findsOneWidget);
       await t.sendKeyEvent(LogicalKeyboardKey.escape);
       await t.pumpAndSettle();
-      expect(find.byType(WinMenu), findsNothing);
+      expect(find.byType(Menu), findsNothing);
       await t.sendKeyEvent(LogicalKeyboardKey.escape);
       await t.pumpAndSettle();
       expect(t.state<InputState>(search), same(editor));

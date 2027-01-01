@@ -7,39 +7,14 @@ import '../../../commons/row_ink.dart';
 part 'm2.dart';
 part 'm3.dart';
 
-/// Material 菜单项数据，与基础 MenuItem 完全互通；选择与激活逻辑仍由 Menu 负责。
-class AndroidMenuItem extends MenuItem {
-  const AndroidMenuItem({
-    super.title,
-    super.leading,
-    super.trailing,
-    super.shortcut,
-    super.disabled,
+typedef _MenuPalette = ({Color backdrop, Color surface, Style row});
 
-    /// 省略为普通命令。显式传 true / false 在叶子行尾显示已选 / 未选框，
-    /// 整行共用一个操作。显式后缀和子菜单箭头优先。
-    super.selected,
-    super.autofocus,
-    super.style,
-    super.onPressed,
-    super.children,
-    super.submenuStyle,
-  });
-
-  /// 分组标题不是命令，不参与焦点、滑选和波纹。
-  const AndroidMenuItem.group({required super.title, super.style}) : super.group();
-
-  /// 分隔线不参与交互，其样式仍可逐项覆盖。
-  const AndroidMenuItem.divider({super.style}) : super.divider();
-
-  /// 供 AndroidMenu 及其他需要相同外观的菜单显式注入。
-  /// 菜单共享样式及 MenuItem.style 由基础菜单最后合并。
-  static Style styleFor(BuildContext context, MenuItem item) {
+/// 将一层菜单中共用的完整普通行样式放在面板作用域内，局部换底或选中的行才重新计算。
+abstract final class AndroidMenuInk {
+  /// 选择框和菜单项复用同一套色阶。子层独立换底时，按当前面板重新计算对比度。
+  static Style itemStyle(BuildContext context, MenuItem item, [MenuStyle? menu]) {
     final vars = Div.of(context);
     final local = item.style?.resolveEnvironment(context);
-    // 子菜单直接继承父 MenuStyle，再合并 submenuStyle，不会重新进入 AndroidMenu.build。
-    // 从当前面板取最终样式，否则独立换底色的子层会沿用父级文字色。
-    final menu = context.findAncestorWidgetOfExactType<Menu>()?.style;
     final panel = menu?.style?.resolveEnvironment(context);
     final palette = vars.getVar<_MenuPalette>(AndroidMenuInk);
     final surface = palette != null && panel?.bgColor != null
@@ -78,14 +53,6 @@ class AndroidMenuItem extends MenuItem {
     return checked ? colors.copyWith(onSelected: null) : colors;
   }
 
-  /// 在原行上附加波纹，不创建第二个激活动作或读屏边界。
-  static Widget decorate(BuildContext context, MenuItem item, Div row) => AndroidRowInk.ripple(row);
-}
-
-typedef _MenuPalette = ({Color backdrop, Color surface, Style row});
-
-/// 将一层菜单中共用的完整普通行样式放在面板作用域内，局部换底或选中的行才重新计算。
-abstract final class AndroidMenuInk {
   /// 旧版顶栏菜单的浅色正文为黑色 87%，白底上合成为 #212121。保留宿主指定的正文色。
   static Color foreground(BuildContext context) {
     final theme = Div.of(context);

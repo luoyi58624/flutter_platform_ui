@@ -20,7 +20,7 @@ import '../components/form/number_box/index.dart' show WinInputNumberState;
 import '../components/form/slider/index.dart' show WinSliderState;
 import '../components/form/toggle/index.dart' show WinSwitchState, WinCheckboxState, WinRadioState;
 import '../components/navigation/tabs/index.dart' show WinTabsState;
-import '../menus/menu/index.dart' show WinSelectionStyle;
+import '../menus/menu/index.dart' show WinSelectionStyle, WinMenuState, WinPopupMenuState, WinContextMenuState;
 
 part 'win7.dart';
 part 'win10.dart';
@@ -124,6 +124,15 @@ class WinComponents extends Components {
 
   @override
   WinInputState createInputState() => .new();
+
+  @override
+  WinContextMenuState createContextMenuState() => .new();
+
+  @override
+  WinPopupMenuState createPopupMenuState() => .new();
+
+  @override
+  WinMenuState createMenuState() => .new();
 
   @override
   WinTooltipState createTooltipState() => .new();

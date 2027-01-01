@@ -2,7 +2,6 @@ import 'package:android_ui/src/core.dart';
 import 'package:core_widgets/base_widgets.dart' show MenuBar, MenuBarItemState;
 
 import '../../../commons/row_ink.dart';
-import '../../data/menu/index.dart';
 
 part 'm2.dart';
 part 'm3.dart';
@@ -34,7 +33,7 @@ class AndroidMenuBar extends MenuBar {
     MenuItem item,
     VoidCallback close,
     KeyEventResult Function(KeyEvent) onUnhandledKey,
-  ) => AndroidMenu(
+  ) => Menu(
     items: item.children,
     style: (menuStyle ?? const MenuStyle()).merge(item.submenuStyle),
     onClose: close,

@@ -1,5 +1,4 @@
 import 'package:android_ui/src/core.dart';
-import 'package:core_widgets/base_widgets.dart' show Dropdown;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:android_ui/android_ui.dart';
@@ -9,13 +8,18 @@ import 'support/host.dart';
 void main() {
   final key = GlobalKey<PopupState>();
 
-  testWidgets('两端默认连接展开但不更改基础 Dropdown 的无动效默认值，实例过渡优先', (tester) async {
+  testWidgets('默认连接展开，显式 null 关闭动画，实例过渡优先', (tester) async {
     for (final raw in [true, false]) {
       await tester.pumpWidget(
         AndroidTestHost.build(
           raw
-              ? Dropdown(popupKey: key, builder: (_) => SizedBox(), child: SizedBox(width: 100, height: 40))
-              : AndroidDropdown(popupKey: key, builder: (_) => SizedBox(), child: SizedBox(width: 100, height: 40)),
+              ? Dropdown(
+                  popupKey: key,
+                  transition: null,
+                  builder: (_) => SizedBox(),
+                  child: SizedBox(width: 100, height: 40),
+                )
+              : Dropdown(popupKey: key, builder: (_) => SizedBox(), child: SizedBox(width: 100, height: 40)),
         ),
       );
       expect(find.byWidgetPredicate((w) => w is Dropdown), findsOneWidget);
@@ -26,7 +30,7 @@ void main() {
     }
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidDropdown(
+        Dropdown(
           popupKey: key,
           transition: const PopupTransition.slide(),
           builder: (_) => SizedBox(),
@@ -45,7 +49,7 @@ void main() {
     final editor = GlobalKey<InputState>();
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidDropdown(
+        Dropdown(
           popupKey: key,
           triggers: {},
           builder: (context) => Column(
@@ -95,7 +99,7 @@ void main() {
     const target = SizedBox(key: ValueKey('target'), width: 180, height: 40);
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidDropdown(
+        Dropdown(
           popupKey: key,
           triggers: {},
           matchMinWidth: false,

@@ -150,8 +150,8 @@ void main() {
     final target = GlobalKey();
     await t.pumpWidget(
       WinStage.build(
-        WinContextMenu(
-          items: const [MenuItem(title: label)],
+        ContextMenu(
+          menus: const [MenuItem(title: label)],
           child: Focus(
             focusNode: editor,
             autofocus: true,
@@ -228,7 +228,7 @@ void main() {
           Builder(
             builder: (context) => MediaQuery(
               data: MediaQuery.of(context).copyWith(highContrast: true),
-              child: WinMenu(
+              child: Menu(
                 items: [
                   MenuItem(
                     title: '命令',
@@ -265,7 +265,7 @@ void main() {
         t.view.devicePixelRatio = dpr;
         t.view.physicalSize = const Size(500, 320) * dpr;
         addTearDown(t.view.reset);
-        const menu = WinMenu(
+        const menu = Menu(
           autofocus: false,
           style: .new(style: .new(width: 280)),
           items: [
@@ -347,9 +347,9 @@ void main() {
       addTearDown(t.view.reset);
       await t.pumpWidget(
         WinStage.build(
-          const WinContextMenu(
+          const ContextMenu(
             style: .new(style: .new(width: 224)),
-            items: [
+            menus: [
               MenuItem(title: '显示图标', selected: true),
               MenuItem.divider(),
               MenuItem(title: '粘贴', shortcut: .paste, disabled: true),
@@ -431,8 +431,8 @@ void main() {
     final key = GlobalKey();
     await t.pumpWidget(
       WinStage.build(
-        const WinContextMenu(
-          items: [
+        const ContextMenu(
+          menus: [
             MenuItem(title: '打开(O)'),
             MenuItem(title: '属性(R)'),
           ],

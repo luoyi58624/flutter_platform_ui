@@ -35,11 +35,13 @@ import '../components/basic/divider/index.dart' show AndroidDividerState;
 import '../components/basic/icon/index.dart';
 import '../components/basic/icon_button/index.dart' show AndroidIconButtonState, AndroidIconButtonThemeData;
 import '../components/data/list_tile/index.dart' show AndroidListTileState;
+import '../components/data/menu/index.dart' show AndroidMenuState;
 import '../components/data/table/index.dart' show AndroidTableState;
 import '../components/data/tag/index.dart' show AndroidTagState;
 import '../components/data/tree/index.dart' show AndroidTreeState;
 import '../components/desktop/group_box/index.dart' show AndroidGroupBoxState;
 import '../components/feedback/dialog/index.dart' show AndroidDialogState;
+import '../components/feedback/popup_menu/index.dart' show AndroidPopupMenuState, AndroidContextMenuState;
 import '../components/feedback/tooltip/index.dart' show AndroidTooltipState;
 import '../components/form/checkbox/index.dart' show AndroidCheckboxState;
 import '../components/form/date_picker/index.dart' show AndroidDatePickerState;
@@ -130,6 +132,19 @@ class AndroidComponents extends Components {
 
   @override
   AndroidInputState createInputState() => .new();
+
+  @override
+  AndroidContextMenuState createContextMenuState() => .new();
+
+  @override
+  AndroidPopupMenuState createPopupMenuState() => .new();
+
+  @internal
+  @override
+  PopupTransition get dropdownTransition => const .connected();
+
+  @override
+  AndroidMenuState createMenuState() => .new();
 
   @override
   AndroidDialogState createDialogState() => .new();

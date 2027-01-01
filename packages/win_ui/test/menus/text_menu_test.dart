@@ -9,7 +9,7 @@ import '../support/stage.dart';
 
 void main() {
   final windows = TargetPlatformVariant.only(.windows);
-  final menu = find.byType(WinMenu);
+  final menu = find.byType(Menu);
   const text = 'hello world';
   const selection = TextSelection(baseOffset: 0, extentOffset: 5);
 
@@ -67,7 +67,7 @@ void main() {
       await rightClick(t, find.byKey(key));
       expect(find.byType(core.Menu), findsOneWidget);
       expect(menu, findsOneWidget);
-      final entries = t.widget<WinMenu>(menu).items;
+      final entries = t.widget<Menu>(menu).items;
       expect(entries.map((i) => i.title), ['Cut', 'Copy', 'Paste', null, 'Select all']);
       expect(entries[3].isDivider, isTrue);
       expect(entries.first.disabled, isFalse);
@@ -113,7 +113,7 @@ void main() {
     }
 
     await build(true);
-    final items = t.widget<WinMenu>(menu).items;
+    final items = t.widget<Menu>(menu).items;
     expect(items.map((i) => i.title), ['Copy', null, 'Select all']);
     expect(items.first.disabled, isFalse);
     await t.sendKeyEvent(.escape);

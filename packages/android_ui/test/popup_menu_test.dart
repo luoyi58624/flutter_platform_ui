@@ -14,7 +14,7 @@ void main() {
     var builds = 0;
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidPopupMenu(
+        PopupMenu(
           popupKey: key,
           transition: null,
           getMenus: () => entries,
@@ -32,7 +32,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(key.currentState!.isOpen, isFalse);
     expect(builds, 0);
-    entries = [const AndroidMenuItem(title: '导出')];
+    entries = [const MenuItem(title: '导出')];
     key.currentState!.open();
     await tester.pumpAndSettle();
     expect(builds, greaterThan(0));
@@ -49,9 +49,9 @@ void main() {
     addTearDown(focus.dispose);
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidPopupMenu(
+        PopupMenu(
           popupKey: key,
-          builder: (_) => AndroidDropdown(
+          builder: (_) => Dropdown(
             popupKey: dropdown,
             builder: (_) => Button(child: '名称'),
             child: Button(focusNode: focus, onTap: (_) {}, child: '排序方式'),
@@ -76,14 +76,14 @@ void main() {
     expect(key.currentState!.isOpen, isFalse);
   }, variant: TargetPlatformVariant.only(.windows));
 
-  testWidgets('动态数据门禁、先命令再关闭、默认 AndroidMenu 仅一层阴影且焦点恢复', (tester) async {
+  testWidgets('动态数据门禁、先命令再关闭、默认 Menu 仅一层阴影且焦点恢复', (tester) async {
     var items = <MenuItem>[];
     final log = <String>[];
     final focus = FocusNode();
     addTearDown(focus.dispose);
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidPopupMenu(
+        PopupMenu(
           popupKey: key,
           getMenus: () => items,
           onOpenChanged: (open) => log.add('$open'),
@@ -96,10 +96,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(key.currentState!.isOpen, isFalse);
     final previous = FocusManager.instance.primaryFocus;
-    items = [AndroidMenuItem(title: '复制', shortcut: Shortcut.copy, onPressed: () => log.add('copy'))];
+    items = [MenuItem(title: '复制', shortcut: Shortcut.copy, onPressed: () => log.add('copy'))];
     await tester.tapAt(tester.getCenter(find.byWidget(target)));
     await tester.pumpAndSettle();
-    expect(find.byType(AndroidMenu), findsOneWidget);
+    expect(find.byType(Menu), findsOneWidget);
     expect(find.byType(Card), findsNothing);
     expect(tester.getSize(find.byType(Menu)).width, 196);
     await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
@@ -114,7 +114,7 @@ void main() {
     final contexts = <BuildContext>{};
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidPopupMenu(
+        PopupMenu(
           popupKey: key,
           builder: (context) {
             contexts.add(context);
@@ -157,7 +157,7 @@ void main() {
       for (final overlap in [false, true]) {
         await tester.pumpWidget(
           AndroidTestHost.build(
-            AndroidPopupMenu(
+            PopupMenu(
               popupKey: key,
               placement: placement,
               overlapTarget: overlap,
@@ -185,7 +185,7 @@ void main() {
         SizedBox.expand(
           child: Div(
             style: Style(alignment: Alignment.bottomRight),
-            child: AndroidPopupMenu(
+            child: PopupMenu(
               popupKey: key,
               placement: .bottomEnd,
               builder: (_) => SizedBox(width: 120, height: 96),
@@ -207,7 +207,7 @@ void main() {
   testWidgets('根弹层 Escape 和外部点击关闭，M2 主题捕获且自定义外壳可替换默认卡片', (tester) async {
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidPopupMenu(
+        PopupMenu(
           popupKey: key,
           builder: (_) => Div(key: ValueKey('body'), child: '正文'),
           popupBuilder: (_, child) => SizedBox(width: 140, child: child),

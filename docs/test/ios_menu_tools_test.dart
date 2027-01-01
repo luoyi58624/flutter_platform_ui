@@ -25,7 +25,7 @@ void main() {
     await tester.tapLabel('Cool');
     expect(tester.label('Dawn'), findsOneWidget);
     expect(tester.label('Grid'), findsNothing);
-    await tester.tap(find.byType(IosMenuAnchor));
+    await tester.tap(find.byType(PopupMenu));
     await tester.pumpAndSettle();
     await tester.tapLabel('Grid');
     final bar = tester.widget<IosToolbar>(find.byType(IosToolbar));

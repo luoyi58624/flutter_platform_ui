@@ -8,7 +8,6 @@ import 'package:material_ui/material_ui.dart' show Icons, MaterialLocalizations;
 import '../../../commons/shadow.dart';
 import '../card/index.dart';
 import '../../data/list_tile/index.dart';
-import '../../data/menu/index.dart';
 import '../../data/menu_item/index.dart' show AndroidMenuInk;
 import '../../overlays/transitions.dart';
 
@@ -68,7 +67,7 @@ class AndroidMoreButton extends StatelessWidget {
     final card = !context.useM3 && vars.isDark && panel?.bgColor == null;
     // 长标题或放大文字也不要把顶栏菜单铺成整屏。宿主显式设置的宽度与自定义内容不受影响。
     final autoWidth = panel?.width == null && panel?.minWidth == null && panel?.maxWidth == null;
-    return AndroidMenu.popup(
+    return Menu.popup(
       context,
       items: items,
       viewportPadding: _edges,

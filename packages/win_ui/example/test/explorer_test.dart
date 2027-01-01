@@ -40,7 +40,7 @@ void main() {
       await t.sendKeyEvent(LogicalKeyboardKey.keyF);
       await t.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
       await t.pumpAndSettle();
-      expect(find.byType(WinMenu), findsOneWidget);
+      expect(find.byType(Menu), findsOneWidget);
       await Evidence.save(t, root, '$name-handoff');
       await key(LogicalKeyboardKey.escape);
       await key(LogicalKeyboardKey.escape);
@@ -99,7 +99,7 @@ void main() {
       );
       await t.pumpAndSettle();
       expect(text(t, 'status'), '需求清单.xlsx');
-      expect(t.widget<WinContextMenu>(target).getItems!().where((item) => item.title == '删除'), hasLength(1));
+      expect(t.widget<ContextMenu>(target).getMenus!().where((item) => item.title == '删除'), hasLength(1));
       await Evidence.save(t, root, '$name-context');
       await t.sendKeyEvent(LogicalKeyboardKey.arrowDown);
       await t.pumpAndSettle();
@@ -155,11 +155,11 @@ void main() {
       await t.sendKeyEvent(LogicalKeyboardKey.keyF);
       await t.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
       await t.pumpAndSettle();
-      expect(find.byType(WinMenu), findsOneWidget);
+      expect(find.byType(Menu), findsOneWidget);
       await Evidence.save(t, root, 'win10-dark');
       await t.sendKeyEvent(LogicalKeyboardKey.escape);
       await t.pumpAndSettle();
-      expect(find.byType(WinMenu), findsNothing);
+      expect(find.byType(Menu), findsNothing);
     }, variant: windows);
   }
 
@@ -198,7 +198,7 @@ void main() {
       expect(Div.of(t.element(at('swap'))).getVar<bool>(#win7), isTrue);
       await t.tap(at('new'));
       await t.pumpAndSettle();
-      expect(find.byType(WinMenu), findsOneWidget);
+      expect(find.byType(Menu), findsOneWidget);
       await Evidence.save(t, key, 'win7-phone');
       await t.sendKeyEvent(LogicalKeyboardKey.arrowDown);
       await t.sendKeyEvent(LogicalKeyboardKey.enter);

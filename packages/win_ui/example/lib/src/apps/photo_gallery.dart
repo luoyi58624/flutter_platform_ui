@@ -329,8 +329,8 @@ extension _Gallery on _Photos {
                             );
                           }
                           final item = items[i];
-                          return WinContextMenu(
-                            getItems: () => [
+                          return ContextMenu(
+                            getMenus: () => [
                               MenuItem(
                                 title: '查看',
                                 onPressed: () => _show(item, list: items),

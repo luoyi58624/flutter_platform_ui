@@ -37,8 +37,8 @@ class WinMenusExample extends HookWidget {
         WinMenuBar(
           items: [.new(title: 'File', children: actions)],
         ),
-        WinContextMenu(
-          getItems: () => actions,
+        ContextMenu(
+          getMenus: () => actions,
           child: ListTile(
             title: 'Plan.txt',
             leading: const WinStockIcon(.text),
@@ -50,11 +50,8 @@ class WinMenusExample extends HookWidget {
             subtitle: pinned.value ? 'Pinned' : 'Not pinned',
           ),
         ),
-        WinPopupMenu(
-          getItems: () => actions,
-          child: const Text('File actions ▾'),
-        ),
-        WinMenu(items: actions, autofocus: false),
+        PopupMenu(getMenus: () => actions, child: const Text('File actions ▾')),
+        Menu(items: actions, autofocus: false),
       ],
     );
     // #endregion usage

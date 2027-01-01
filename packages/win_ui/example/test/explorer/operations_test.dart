@@ -17,8 +17,8 @@ void main() {
   late WinWindow left;
   Finder file(Entry item) => d.key('file-${item.id}');
   Finder editor() => find.byType(FileNameEditor);
-  WinContextMenu openMenu() => d.t
-      .widgetList<WinContextMenu>(find.byType(WinContextMenu))
+  ContextMenu openMenu() => d.t
+      .widgetList<ContextMenu>(find.byType(ContextMenu))
       .singleWhere((w) => w.popupKey?.currentState?.isOpen == true);
   Future<void> setup(WidgetTester t, {bool pair = false}) async {
     d = DeskHarness(t, ExplorerApp.open);
@@ -260,7 +260,7 @@ void main() {
     model.navigate(fs.recycle);
     await d.settle();
     await d.click(file(txt), right: true);
-    expect(openMenu().getItems!().first.title, '还原(E)');
+    expect(openMenu().getMenus!().first.title, '还原(E)');
     await d.save('explorer-recycle');
     await d.press(LogicalKeyboardKey.home);
     await d.press(LogicalKeyboardKey.enter);
@@ -282,7 +282,7 @@ void main() {
     final selected = model.selected;
     await d.click(file(selected.first), right: true);
     expect(model.selected, selected);
-    expect(openMenu().getItems!().any((m) => m.title == '删除(D)'), isTrue);
+    expect(openMenu().getMenus!().any((m) => m.title == '删除(D)'), isTrue);
     await d.save('explorer-context');
     await d.press(LogicalKeyboardKey.escape);
     await d.press(LogicalKeyboardKey.enter, alt: true);
@@ -303,7 +303,7 @@ void main() {
     expect(model.folder, fs.downloads);
     await d.click(node(fs.pictures), right: true);
     expect(model.folder, fs.downloads);
-    expect(openMenu().getItems!().first.title, '打开(O)');
+    expect(openMenu().getMenus!().first.title, '打开(O)');
     await d.press(LogicalKeyboardKey.escape);
     final pane = t.getRect(find.byType(Tree));
     await t.dragFrom(pane.centerRight, const Offset(62, 0), kind: PointerDeviceKind.mouse);
@@ -320,7 +320,7 @@ void main() {
     final doc = model.rows.firstWhere((e) => e.name == '待办事项.txt');
     await d.click(file(doc));
     await d.press(LogicalKeyboardKey.f10, shift: true);
-    expect(openMenu().getItems!().first.title, '打开(O)');
+    expect(openMenu().getMenus!().first.title, '打开(O)');
     await d.press(LogicalKeyboardKey.escape);
     expect(model.selected, [doc]);
     await d.press(LogicalKeyboardKey.keyN, ctrl: true);
@@ -343,7 +343,7 @@ void main() {
     await d.click(file(doc), right: true);
     final menu = openMenu();
     expect(menu.style?.shortcutPolicy?.name, 'hidden');
-    expect(menu.getItems!().singleWhere((i) => i.title == '复制(C)').shortcut, Shortcut.copy);
+    expect(menu.getMenus!().singleWhere((i) => i.title == '复制(C)').shortcut, Shortcut.copy);
     expect(fs.clipboard, isEmpty);
     var writes = 0;
     fs.addListener(() {

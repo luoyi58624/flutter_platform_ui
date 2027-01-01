@@ -48,12 +48,12 @@ class _PopupMenuExampleState extends State<PopupMenuExample> {
       leading: favorite ? Icon(Icons.star, color: Div.of(context).primary) : file.icon,
       title: file.title,
       subtitle: file.info,
-      trailing: AndroidPopupMenu(
+      trailing: PopupMenu(
         placement: _placement,
         overlapTarget: _overlapTarget,
         style: const .new(style: .new(minWidth: 168)),
         menus: [
-          AndroidMenuItem(
+          MenuItem(
             title: favorite ? '取消收藏' : '收藏',
             leading: favorite ? Icons.star_border : Icons.star,
             onPressed: () => setState(() {
@@ -64,7 +64,7 @@ class _PopupMenuExampleState extends State<PopupMenuExample> {
               }
             }),
           ),
-          AndroidMenuItem(
+          MenuItem(
             title: index == 0 ? '下移' : '上移',
             leading: index == 0 ? Icons.arrow_downward : Icons.arrow_upward,
             onPressed: () => setState(() {

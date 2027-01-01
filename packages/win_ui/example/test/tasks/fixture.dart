@@ -39,9 +39,9 @@ class TaskFixture extends DeskHarness {
       .items
       .singleWhere((m) => m.title == name);
   List<MenuItem> get commands => t
-      .widgetList<WinContextMenu>(find.byType(WinContextMenu))
+      .widgetList<ContextMenu>(find.byType(ContextMenu))
       .singleWhere((w) => w.popupKey?.currentState?.isOpen == true)
-      .getItems!();
+      .getMenus!();
   Future<void> setup({
     TaskPage page = TaskPage.processes,
     bool running = false,

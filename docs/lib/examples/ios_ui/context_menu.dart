@@ -31,18 +31,21 @@ class _Note extends HookWidget {
         child: 'Restore note',
       );
     }
-    return IosContextMenu(
-      actions: [
+    return ContextMenu(
+      menus: [
         .new(
-          child: pinned.value ? 'Unpin' : 'Pin note',
+          title: pinned.value ? 'Unpin' : 'Pin note',
           trailing: _pin,
           onPressed: () => pinned.value = !pinned.value,
         ),
-        const .new(child: 'Share', disabled: true),
+        const .new(title: 'Share', disabled: true),
         const .divider(),
         .new(
-          child: 'Archive',
-          isDestructiveAction: true,
+          title: 'Archive',
+          style: .new(
+            color: IosColors.systemRed.resolveFrom(context),
+            iconColor: IosColors.systemRed.resolveFrom(context),
+          ),
           onPressed: () => archived.value = true,
         ),
       ],

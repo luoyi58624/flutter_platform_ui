@@ -264,8 +264,8 @@ class _CalcState extends State<CalculatorApp> {
     ),
   );
 
-  Widget _screen(double height) => WinContextMenu(
-    getItems: () => [
+  Widget _screen(double height) => ContextMenu(
+    getMenus: () => [
       MenuItem(title: '复制', shortcut: Shortcut.copy, onPressed: _copy),
       MenuItem(title: '粘贴', shortcut: Shortcut.paste, onPressed: _paste),
     ],

@@ -268,10 +268,10 @@ class _TaskState extends State<TasksApp> {
     } else if (performance) {
       body = _Performance(owner: this);
     } else {
-      body = WinContextMenu(
+      body = ContextMenu(
         popupKey: _popup,
         triggers: const {.longPress},
-        getItems: () => _actions(selected),
+        getMenus: () => _actions(selected),
         child: LayoutBuilder(
           builder: (_, bounds) {
             final short = bounds.maxHeight < 92 + scaler.scale(54);

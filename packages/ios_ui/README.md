@@ -23,7 +23,7 @@
 | [`IosLabel`、`IosContentUnavailableView`](../../docs/docs/ios_ui/feedback.md) | 图文标签、可恢复的空状态和无搜索结果 |
 | [`IosBanner`、`IosToast`](../../docs/docs/ios_ui/feedback.md) | 带命令的应用内通知和轻提示 |
 | [`IosDialogRoute`、`IosModalPopupRoute`、`IosDialogAction`](../../docs/docs/ios_ui/popup_route.md) | 类型化模态结果、自定义操作、键盘与安全区避让 |
-| [`IosMenuButton`、`IosMenuAnchor`、`IosMenuItem`](../../docs/docs/ios_ui/menu.md) | 锚定命令、分组、快捷键和多级菜单 |
+| [`IosMenuButton`、`PopupMenu`、`MenuItem`](../../docs/docs/ios_ui/menu.md) | 锚定命令、分组、快捷键和多级菜单 |
 | [`IosPopover`、`IosPopupSurface`、`Tooltip`](../../docs/docs/ios_ui/menu.md) | 气泡面板、弹出材质与长按提示 |
 | [`IosToolbar`、`IosToolbarItem`](../../docs/docs/ios_ui/toolbar.md) | 分组滑选、窄屏自动收纳 |
 | [`IosSwipeActions`、`IosExpansionTile`](../../docs/docs/ios_ui/swipe_actions.md) | 双向滑动、滑选、全滑执行和折叠列表 |
@@ -52,7 +52,7 @@
 | `IosDatePicker` | 年月日联动，按月末和指定日期范围调整选择 |
 | `IosPicker<T>` | 单列定高滚轮，停稳后提交业务值，跳过禁用项 |
 | `IosAlertDialog` | 确认或取消，可在关闭前异步检查 |
-| `IosContextMenu` | 触屏长按或鼠标右击打开上下文菜单 |
+| `ContextMenu` | 触屏长按或鼠标右击打开上下文菜单 |
 | `IosListSection`、`ListTile` | 平面或内缩分组，组合标题、说明和独立的行尾操作 |
 
 开关、滑块、分段选择器、输入框和滚轮用 `value` 设置初值，或传 `modelValue` 双向绑定；用 `disabled` 禁止交互。iOS 18 的开关与滑块采用圆形滑钮，iOS 26 改为胶囊形，按住时呈现玻璃效果。切换预设保留当前值。

@@ -35,6 +35,9 @@ export 'package:core_widgets/base_widgets.dart'
         Tooltip,
         Dialog,
         Drawer,
+        PopupMenu,
+        ContextMenu,
+        Dropdown,
         Button,
         ButtonThemeData,
         ButtonGroup,
@@ -156,6 +159,7 @@ export 'package:core_widgets/cores.dart'
         ProgressValue,
         ProgressShape,
         PlatformIcons,
+        Menu,
         MenuItem,
         Popup,
         PopupState,
@@ -182,21 +186,15 @@ export 'src/components/basic/card/index.dart' show AndroidCardThemeData;
 export 'src/components/basic/icon/index.dart' show AndroidPlatformIcons;
 export 'src/components/basic/icon_button/index.dart' show AndroidIconButtonThemeData;
 export 'src/components/basic/more_button/index.dart' show AndroidMoreButton;
-export 'src/components/data/menu/index.dart' show AndroidMenu;
-export 'src/components/data/menu_item/index.dart' show AndroidMenuItem;
 export 'src/components/data/progress/index.dart' show AndroidProgress;
 export 'src/components/data/table/index.dart' show AndroidTableThemeData;
 export 'src/components/data/tag/index.dart' show AndroidTagThemeData;
 export 'src/components/desktop/menu_bar/index.dart' show AndroidMenuBar;
 export 'src/components/feedback/dialog_confirm/index.dart' show AndroidDialogConfirm;
-export 'src/components/feedback/dropdown/index.dart' show AndroidDropdown;
 export 'src/components/feedback/message/index.dart' show AndroidMessage;
-export 'src/components/feedback/popup_menu/index.dart' show AndroidPopupMenu;
 export 'src/components/feedback/toast/index.dart' show AndroidToast;
 export 'src/components/form/input/index.dart' show AndroidInputThemeData;
 export 'src/components/layout/app_bar/index.dart' show AndroidAppBarThemeData;
 export 'src/components/mobile/floating_toolbar/index.dart' show AndroidFloatingToolbar;
 export 'src/components/navigation/tabs/index.dart' show AndroidTabsThemeData;
-export 'src/components/overlays/context_menu/index.dart' show AndroidContextMenu;
-export 'src/components/overlays/menu_style.dart' show AndroidMenuStyle;
 export 'src/components/overlays/transitions.dart' show AndroidMenuTransitions;

@@ -179,9 +179,9 @@ class _TaskViewState extends State<DesktopTaskView> {
   Widget _desktop(WinWorkspace desk, int index, bool mini) {
     final name = session.desktopName(desk);
     final current = space == desk;
-    return WinContextMenu(
+    return ContextMenu(
       key: _anchors.putIfAbsent(desk, GlobalKey.new),
-      getItems: () => [
+      getMenus: () => [
         MenuItem(title: '重命名', shortcut: const Shortcut(.f2), onPressed: () => _rename(desk)),
         MenuItem(title: '关闭桌面', disabled: manager.workspaces.length <= 1, onPressed: () => _remove(desk)),
       ],
@@ -325,9 +325,9 @@ class _TaskViewState extends State<DesktopTaskView> {
     );
   }
 
-  Widget _card(WinWindow w, bool selected) => WinContextMenu(
+  Widget _card(WinWindow w, bool selected) => ContextMenu(
     key: ObjectKey(w),
-    getItems: () => _actions(w),
+    getMenus: () => _actions(w),
     child: WinDraggable<WinWindow>(
       data: w,
       dragAnchorStrategy: (draggable, context, position) => const Offset(95, 54),

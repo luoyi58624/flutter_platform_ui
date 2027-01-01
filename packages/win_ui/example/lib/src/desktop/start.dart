@@ -178,9 +178,9 @@ class _StartMenuState extends State<StartMenu> {
     ];
   }
 
-  Widget _app(DeskApp app, {bool duplicate = false}) => WinContextMenu(
+  Widget _app(DeskApp app, {bool duplicate = false}) => ContextMenu(
     key: duplicate ? ValueKey('recent-${app.name}') : _appKeys.putIfAbsent(app, GlobalKey.new),
-    getItems: () => _actions(app),
+    getMenus: () => _actions(app),
     child: AppDrag(
       app: app,
       child: ShellButton(
@@ -343,11 +343,11 @@ class _StartMenuState extends State<StartMenu> {
 
   Widget _rail(bool single, bool list) {
     final fill = prefs.shellTint ?? Color(prefs.useDarkShell ? 0xff242424 : 0xfff3f3f3);
-    final user = WinPopupMenu(
+    final user = PopupMenu(
       popupKey: _account,
       triggers: const {},
       placement: .topStart,
-      items: [
+      menus: [
         MenuItem(
           title: '更改帐户设置',
           leading: const WinIcon(.person),
@@ -363,11 +363,11 @@ class _StartMenuState extends State<StartMenu> {
         icon: AccountPortrait(picture: prefs.accountPicture, size: 24, shell: true),
       ),
     );
-    final power = WinPopupMenu(
+    final power = PopupMenu(
       popupKey: _power,
       triggers: const {},
       placement: .topStart,
-      items: [
+      menus: [
         MenuItem(title: '睡眠', leading: const WinIcon(.moon), onPressed: () => _screen(.asleep)),
         MenuItem(
           title: session.device.phase == .ready ? '更新并关机' : '关机',

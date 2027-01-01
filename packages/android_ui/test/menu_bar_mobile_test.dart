@@ -13,12 +13,12 @@ void main() {
         AndroidMenuBar(
           key: key,
           items: [
-            AndroidMenuItem(
+            MenuItem(
               title: '文件',
               children: [
-                AndroidMenuItem(
+                MenuItem(
                   title: '更多',
-                  children: [AndroidMenuItem(title: '详情', onPressed: () => calls++)],
+                  children: [MenuItem(title: '详情', onPressed: () => calls++)],
                 ),
               ],
             ),

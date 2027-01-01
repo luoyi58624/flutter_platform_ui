@@ -16,7 +16,7 @@ typedef WinFlyoutBuilder = Widget Function(BuildContext context, WinFlyoutState 
 /// 关闭恢复焦点，点击另一个控件不会吞掉该次点击。
 ///
 /// [trigger] 只需调用 [WinFlyoutState.toggle]。面板可以放输入框、确认操作或次级菜单；
-/// 需要命令路由和逐级菜单时应改用 WinPopupMenu。
+/// 需要命令路由和逐级菜单时应改用 PopupMenu。
 class const WinFlyout({
   super.key,
   required final WinFlyoutBuilder trigger,

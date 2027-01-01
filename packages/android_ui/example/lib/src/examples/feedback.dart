@@ -128,12 +128,12 @@ class _FeedbackExampleState extends State<FeedbackExample> {
           style: Style(fontSize: 14, fontWeight: .w600),
           child: '排序',
         ),
-        AndroidDropdown(
-          builder: (context) => AndroidMenu.popup(
+        Dropdown(
+          builder: (context) => Menu.popup(
             context,
             items: [
               for (final sort in ['名称', '修改时间', '大小'])
-                AndroidMenuItem(title: sort, selected: _sort == sort, onPressed: () => setState(() => _sort = sort)),
+                MenuItem(title: sort, selected: _sort == sort, onPressed: () => setState(() => _sort = sort)),
             ],
           ),
           child: Div(
@@ -153,15 +153,15 @@ class _FeedbackExampleState extends State<FeedbackExample> {
           style: Style(fontSize: 14, fontWeight: .w600),
           child: '长按或右键',
         ),
-        AndroidContextMenu(
+        ContextMenu(
           triggers: {.longPress, .rightClick},
           menus: [
-            AndroidMenuItem(
+            MenuItem(
               title: _favorite ? '取消收藏' : '添加到收藏',
               leading: _favorite ? Icons.star : Icons.star_border,
               onPressed: _toggleFavorite,
             ),
-            AndroidMenuItem(
+            MenuItem(
               title: '查看详情',
               leading: Icons.description,
               onPressed: () => AndroidMessage.show(context, '旅行计划.pdf · 2.4 MB'),

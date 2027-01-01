@@ -153,7 +153,7 @@ class const ControlSample(
       '菜单和右键菜单',
       .menu,
       '菜单栏、弹出和子菜单',
-      ['WinMenu', 'WinMenuBar', 'WinContextMenu', 'WinPopupMenu', 'WinMenuButton'],
+      ['Menu', 'WinMenuBar', 'ContextMenu', 'PopupMenu', 'WinMenuButton'],
       MenuSample(),
       size: .new(578, 440),
     ),

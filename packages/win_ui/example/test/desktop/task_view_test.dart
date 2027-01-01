@@ -105,10 +105,8 @@ void main() {
     expect(files.onCurrentWorkspace, isTrue);
     expect(files.mode, WinWindowMode.left);
     void share() {
-      final menu = t.widget<WinContextMenu>(
-        find.ancestor(of: preview(calc), matching: find.byType(WinContextMenu)).first,
-      );
-      menu.getItems!().firstWhere((item) => item.title == '在所有桌面上显示此窗口').onPressed!();
+      final menu = t.widget<ContextMenu>(find.ancestor(of: preview(calc), matching: find.byType(ContextMenu)).first);
+      menu.getMenus!().firstWhere((item) => item.title == '在所有桌面上显示此窗口').onPressed!();
     }
 
     share();

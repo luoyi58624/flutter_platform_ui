@@ -559,8 +559,8 @@ class _BarState extends State<DesktopTaskbar> {
               : prefs.compactTaskbar
               ? 40.0
               : 48.0;
-          return WinContextMenu(
-            getItems: _menu,
+          return ContextMenu(
+            getMenus: _menu,
             onOpenChanged: (open) {
               if (open) session.dismiss();
               widget.onMenuChanged(open);

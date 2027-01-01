@@ -82,8 +82,8 @@ void main() {
   }
 
   Future<void> command(String key, String name, [String? child]) async {
-    final menu = d.t.widget<WinContextMenu>(find.ancestor(of: d.key(key), matching: find.byType(WinContextMenu)).first);
-    final item = menu.getItems!().firstWhere((m) => m.title == name);
+    final menu = d.t.widget<ContextMenu>(find.ancestor(of: d.key(key), matching: find.byType(ContextMenu)).first);
+    final item = menu.getMenus!().firstWhere((m) => m.title == name);
     final entry = child == null ? item : item.children.firstWhere((m) => m.title == child);
     entry.onPressed!();
     await d.settle();

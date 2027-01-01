@@ -224,13 +224,13 @@ void main() {
     expect(view.offset, greaterThan(0));
     expect(view.extentAfter, 0);
     await d.save('terminal-help-compact');
-    final menu = t.widget<WinContextMenu>(
-      find.ancestor(of: find.byType(WinCommandLine), matching: find.byType(WinContextMenu)).first,
+    final menu = t.widget<ContextMenu>(
+      find.ancestor(of: find.byType(WinCommandLine), matching: find.byType(ContextMenu)).first,
     );
-    menu.getItems!().firstWhere((m) => m.title == '全选输出').onPressed!();
+    menu.getMenus!().firstWhere((m) => m.title == '全选输出').onPressed!();
     await d.settle();
     expect(t.widget<WinTextBlock>(find.byType(WinTextBlock)).controller!.text, startsWith('Microsoft Windows'));
-    menu.getItems!().firstWhere((m) => m.title == '清屏').onPressed!();
+    menu.getMenus!().firstWhere((m) => m.title == '清屏').onPressed!();
     await d.settle();
     expect(cmd.transcript, isEmpty);
     await send('echo 下一条');

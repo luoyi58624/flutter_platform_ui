@@ -15,7 +15,7 @@ abstract final class ShellMenu {
   /// 双击执行的默认命令在文件菜单中用粗体标出。
   static const defaultAction = Style(fontWeight: .w700);
 
-  /// 单选组用圆点；独立开关仍使用 WinContextMenu 的勾号。
+  /// 单选组用圆点；独立开关仍使用 ContextMenu 的勾号。
   static MenuItem choice({required String title, required bool selected, required VoidCallback onPressed}) =>
       .new(title: title, selected: selected, leading: selected ? const _ChoiceMark() : null, onPressed: onPressed);
 }

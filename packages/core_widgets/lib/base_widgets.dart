@@ -25,7 +25,7 @@ export 'src/components/forms/picker/picker.dart'
     show Picker, PickerThemeData, PickerState, PickerOption, PickerOptionState, PickerResolution;
 export 'src/components/forms/picker/picker_field.dart' show PickerField, PickerFieldState, PickerSession;
 export 'src/components/forms/picker/time_picker.dart' show TimePicker, TimePickerState, TimePickerResolution;
-export 'src/components/overlays/popup_menu.dart' show PopupMenu, PopupMenuItemsBuilder;
+export 'src/components/overlays/popup_menu.dart' show PopupMenu, PopupMenuState, PopupMenuItemsBuilder;
 export 'src/components/forms/radio/radio.dart' show Radio, RadioState, RadioThemeData, RadioGroup, RadioGroupScope;
 export 'src/components/forms/select/select.dart'
     show Select, SelectState, SelectOption, SelectOptionState, SelectTriggerBuilder;
@@ -43,7 +43,7 @@ export 'src/components/foundation/models/option.dart' show Option;
 export 'src/components/forms/form/index.dart';
 export 'src/components/data/preview.dart' show Preview, PreviewController;
 export 'src/components/navigation/scaffold.dart' show Scaffold, ScaffoldScope, ScaffoldState;
-export 'src/components/overlays/context_menu.dart' show ContextMenu;
+export 'src/components/overlays/context_menu.dart' show ContextMenu, ContextMenuState;
 export 'src/components/overlays/overlay_transition.dart' show OverlayTransition;
 export 'src/components/overlays/popup_bubble.dart' show PopupBubble;
 export 'src/components/basic/divider/divider.dart' show Divider, DividerState;

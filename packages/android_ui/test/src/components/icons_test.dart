@@ -1,3 +1,4 @@
+import 'package:core_widgets/style.dart' show PlatformMenuStyle;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -42,7 +43,7 @@ void main() {
       mainAxisSize: .min,
       children: [
         Menu(
-          style: AndroidMenuStyle.mobile.copyWith(submenuIcon: icons.submenu),
+          style: PlatformMenuStyle.mobile.copyWith(submenuIcon: icons.submenu),
           items: [
             MenuItem(
               title: '打开方式',

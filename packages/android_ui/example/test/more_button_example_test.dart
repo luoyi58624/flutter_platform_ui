@@ -12,7 +12,7 @@ import 'support/evidence.dart';
 void main() {
   Evidence.enableShadows();
   final preview = find.byType(MoreButtonExample);
-  final menu = find.byType(AndroidMenu);
+  final menu = find.byType(Menu);
   Finder check(bool checked) => find.descendant(
     of: menu,
     matching: find.byWidgetPredicate(

@@ -158,8 +158,8 @@ class _GridState extends State<_TaskGrid> {
       ),
     );
     return switch (page) {
-      .processes => WinContextMenu(getItems: owner._columnMenu, child: content),
-      .details => WinContextMenu(getItems: () => owner._detailsMenu(field), child: content),
+      .processes => ContextMenu(getMenus: owner._columnMenu, child: content),
+      .details => ContextMenu(getMenus: () => owner._detailsMenu(field), child: content),
       _ => content,
     };
   }

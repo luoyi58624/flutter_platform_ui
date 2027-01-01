@@ -1,48 +1,46 @@
 import 'package:android_ui/src/core.dart';
-import 'package:core_widgets/base_widgets.dart' show PopupMenu, PopupMenuItemsBuilder;
+import 'package:core_widgets/base_widgets.dart' show PopupMenuState, ContextMenuState;
 
 import '../../../commons/shadow.dart';
 import '../../data/list_tile/index.dart';
-import '../../data/menu/index.dart';
 import '../../data/menu_item/index.dart' show AndroidMenuElevation;
 import '../../overlays/transitions.dart';
 
-part 'm2.dart';
-part 'm3.dart';
+/// 指针菜单的过渡由当前输入设备决定。
+class AndroidContextMenuState extends ContextMenuState {
+  @override
+  PopupTransition get defaultTransition => AndroidMenuTransitions.contextMenu;
+}
 
-/// Material 弹出菜单，复用基础 PopupMenu 的定位、过渡、关闭及焦点恢复。
-class AndroidPopupMenu extends PopupMenu {
-  const AndroidPopupMenu({
-    super.key,
-    super.popupKey,
-    super.placement,
-    super.overlapTarget,
-    super.viewportPadding,
-    super.spacing,
-    super.triggers,
-    super.onOpenChanged,
-    super.transition = AndroidMenuTransitions.popupMenu,
-    super.popupBuilder,
-    super.builder,
-    super.menuBuilder,
-    super.menus,
-    super.getMenus,
-    super.style,
-    super.hoverIntent,
-    required super.child,
-  });
+/// 命令菜单自行绘制面板。仅给自定义内容提供卡片外壳和列表行默认值。
+class AndroidPopupMenuState extends PopupMenuState {
+  @override
+  PopupTransition get defaultTransition => AndroidMenuTransitions.popupMenu;
 
-  /// 数据菜单已经有面板，仅为自定义内容补充卡片和列表行样式。
   @override
   Widget Function(BuildContext, Widget)? get popupBuilder =>
-      super.popupBuilder ??
-      (super.builder == null
-          ? null
-          : (context, child) => context.useM3 ? _m3Card(context, child) : _card(context, child));
+      widget.popupBuilder ?? (widget.builder == null ? null : _card);
+
+  /// 外壳跟随整体缩放，内容的淡入仍由 Popup 负责。
+  static Widget _card(BuildContext context, Widget child) {
+    final vars = Div.of(context);
+    final m3 = context.useM3;
+    return IntrinsicWidth(
+      child: Card(
+        style: .new(
+          bgColor: m3 ? vars.surfaceContainer : vars.elevatedMenuSurface,
+          boxShadow: m3 ? AndroidShadow.button : AndroidShadow.menu,
+          borderRadius: .circular(4),
+          padding: const .symmetric(vertical: 8),
+        ),
+        child: child,
+      ),
+    );
+  }
 
   @override
   WidgetBuilder? get builder {
-    final content = super.builder;
+    final content = widget.builder;
     return content == null
         ? null
         : (context) => Div(
@@ -50,15 +48,4 @@ class AndroidPopupMenu extends PopupMenu {
             child: Builder(builder: content),
           );
   }
-
-  @override
-  PopupMenuItemsBuilder get menuBuilder =>
-      super.menuBuilder ??
-      (context, items) => AndroidMenu.popup(
-        context,
-        items: items,
-        style: style,
-        hoverIntent: hoverIntent,
-        viewportPadding: viewportPadding,
-      );
 }

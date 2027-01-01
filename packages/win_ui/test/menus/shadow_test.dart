@@ -33,8 +33,8 @@ void main() {
                       left: 40,
                       top: 24,
                       child: shell
-                          ? const WinContextMenu(items: items, child: target)
-                          : const WinPopupMenu(items: items, child: target),
+                          ? const ContextMenu(menus: items, child: target)
+                          : const PopupMenu(menus: items, child: target),
                     ),
                   ],
                 ),

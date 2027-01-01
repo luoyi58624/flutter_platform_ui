@@ -5,70 +5,40 @@ import 'package:material_ui/material_ui.dart' show Icons;
 
 import '../../../commons/contrast.dart';
 import '../../../commons/shadow.dart';
+import '../../../commons/row_ink.dart';
 import '../menu_item/index.dart';
 
 part 'm2.dart';
 part 'm3.dart';
 
-/// Material 命令菜单。键盘、快捷键、触屏滑选和层级状态复用基础 Menu。
-class const AndroidMenu({
-  super.key,
-  required final List<MenuItem> items,
-
-  /// 整个菜单的槽位和面板样式，优先于祖先以 [Tokens.menu] 为键提供的 MenuStyle。
-  final MenuStyle? style,
-  final HoverIntent hoverIntent = Menu.defaultHoverIntent,
-
-  /// 命令执行后请求关闭；为空时可常驻页面。
-  final VoidCallback? onClose,
-  final EdgeInsets viewportPadding = EdgeInsets.zero,
-  final bool autofocus = true,
-
-  /// 菜单栏等宿主处理逻辑菜单未消费的按键，不覆盖已有命令或子菜单导航。
-  final KeyEventResult Function(KeyEvent event)? onUnhandledKey,
-}) extends StatelessWidget {
-  /// 在 Popup.builder 内构造，叶子命令执行后关闭所在弹层。
-  static Widget popup(
-    BuildContext context, {
-    required List<MenuItem> items,
-    MenuStyle? style,
-    HoverIntent hoverIntent = Menu.defaultHoverIntent,
-    EdgeInsets viewportPadding = EdgeInsets.zero,
-  }) => AndroidMenu(
-    items: items,
-    style: style,
-    hoverIntent: hoverIntent,
-    viewportPadding: viewportPadding,
-    onClose: Popup.of(context).close,
-  );
-
-  /// 供选择器、菜单栏和弹出菜单按实例复用，不影响未包装的核心菜单。
-  static MenuStyle styleFor(BuildContext context, {MenuStyle? style}) => _Panel.resolve(context, style);
+/// M2 和 M3 共用命令与面板，根据实际约束给图标、勾选框和快捷键分配空间。
+class AndroidMenuState extends MenuState {
+  late double _width;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) => Menu(
-      items: items,
-      style: _Panel.resolve(context, style, availableWidth: box.maxWidth, items: items),
-      itemStyleBuilder: AndroidMenuItem.styleFor,
-      itemBuilder: AndroidMenuItem.decorate,
-      backIcon: Components.instance.icons.back,
-      hoverIntent: hoverIntent,
-      onClose: onClose,
-      viewportPadding: viewportPadding,
-      autofocus: autofocus,
-      onUnhandledKey: onUnhandledKey,
-    ),
+    builder: (context, box) {
+      _width = box.maxWidth;
+      return super.build(context);
+    },
   );
-}
 
-abstract final class _Panel {
+  @override
+  MenuStyle buildDefaultStyle() =>
+      styleFor(context, super.buildDefaultStyle(), availableWidth: _width, items: widget.items);
+
+  @override
+  Style buildItemStyle(BuildContext context, MenuItem item, MenuStyle style) =>
+      AndroidMenuInk.itemStyle(context, item, style);
+
+  @override
+  Widget decorateItem(MenuItem item, Div row) => AndroidRowInk.ripple(row);
+
   /// 独立菜单按实际约束收紧，右键菜单等只借用主题的入口按可用视口收紧。
-  static MenuStyle resolve(BuildContext context, MenuStyle? style, {double? availableWidth, List<MenuItem>? items}) {
+  static MenuStyle styleFor(BuildContext context, MenuStyle config, {double? availableWidth, List<MenuItem>? items}) {
     final vars = Div.of(context);
     final icons = Components.instance.icons;
     final check = icons.check;
-    final config = (vars.getVar<MenuStyle>(Tokens.menu) ?? const MenuStyle()).merge(style);
     final local = config.style?.resolveEnvironment(context);
     final limit = availableWidth ?? MediaQuery.maybeSizeOf(context)?.width ?? double.infinity;
     final width = min(
@@ -108,7 +78,7 @@ abstract final class _Panel {
           userSelect: .none,
         ),
       ),
-      // 空样式表示使用 AndroidMenuItem 的默认行外观，而不是基础平台的默认行。
+      // 空样式表示使用 Material 的默认行外观，而不是基础平台的默认行。
       itemStyle: narrow ? const .new(padding: .all(8)) : const .new(),
       // 固定槽宽而非缩小点击区。20 的字形在 24 槽内居中，标题从起边 56 开始。
       leadingStyle: const .new(width: 24, iconSize: 20, alignment: .center, heightFactor: 1),

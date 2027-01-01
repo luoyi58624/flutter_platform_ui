@@ -1,13 +1,12 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/base_widgets.dart' show Button;
+import 'package:core_widgets/base_widgets.dart' show Button, PopupMenu;
 import 'package:core_widgets/cores.dart' show Div, MenuItem, PopupState, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/foundation.dart' show Shortcut;
 import 'package:core_widgets/style.dart' show Style;
 import 'package:flutter/services.dart';
 
-import '../../../menus/index.dart';
 import '../command/index.dart';
 import '../../skin/index.dart';
 import '../symbol/index.dart';
@@ -237,14 +236,14 @@ class _DropDownState extends State<WinDropDownButton> {
     return Focus(
       canRequestFocus: false,
       onKeyEvent: _key,
-      child: WinPopupMenu(
+      child: PopupMenu(
         popupKey: _popup,
         triggers: const {},
         onOpenChanged: (v) {
           if (mounted && _open != v) setState(() => _open = v);
         },
-        items: _enabled ? widget.items : const [],
-        getItems: _enabled ? widget.getItems : null,
+        menus: _enabled ? widget.items : const [],
+        getMenus: _enabled ? widget.getItems : null,
         child: Div(
           semantics: .new(expanded: _open),
           style: .new(

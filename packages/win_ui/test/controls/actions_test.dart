@@ -58,10 +58,10 @@ void main() {
     await t.tap(main);
     await t.pumpAndSettle();
     expect(calls, [1]);
-    expect(find.byType(WinMenu), findsNothing);
+    expect(find.byType(Menu), findsNothing);
     await t.tap(arrow);
     await t.pumpAndSettle();
-    expect(find.byType(WinMenu), findsOne);
+    expect(find.byType(Menu), findsOne);
     await t.sendKeyEvent(.arrowDown);
     await t.sendKeyEvent(.enter);
     await t.pumpAndSettle();
@@ -74,11 +74,11 @@ void main() {
       await t.sendKeyUpEvent(.altLeft);
       await t.pumpAndSettle();
       if (key == .f4) {
-        expect(find.byType(WinMenu), findsNothing);
+        expect(find.byType(Menu), findsNothing);
         await t.sendKeyEvent(key);
         await t.pumpAndSettle();
       }
-      expect(find.byType(WinMenu), findsOne);
+      expect(find.byType(Menu), findsOne);
       await t.sendKeyEvent(.escape);
       await t.pumpAndSettle();
     }
@@ -86,13 +86,13 @@ void main() {
     await t.tap(main);
     await t.tap(arrow);
     await t.pumpAndSettle();
-    expect(find.byType(WinMenu), findsOne);
+    expect(find.byType(Menu), findsOne);
     await t.sendKeyEvent(.escape);
     await t.pumpAndSettle();
     await t.pumpWidget(build(disabled: true));
     await t.tap(arrow);
     await t.pumpAndSettle();
-    expect(find.byType(WinMenu), findsNothing);
+    expect(find.byType(Menu), findsNothing);
     expect(calls, [1, 2]);
   });
 
@@ -137,7 +137,7 @@ void main() {
     await t.pumpAndSettle();
     await t.sendKeyEvent(.f4);
     await t.pumpAndSettle();
-    expect(find.byType(WinMenu), findsOne);
+    expect(find.byType(Menu), findsOne);
     expect(t.widget<Div>(main).semantics!.properties.toggled, isTrue);
     await t.sendKeyEvent(.arrowDown);
     await t.sendKeyEvent(.enter);
@@ -148,13 +148,13 @@ void main() {
     await t.tap(main);
     await t.tap(arrow);
     await t.pumpAndSettle();
-    expect(find.byType(WinMenu), findsOne);
+    expect(find.byType(Menu), findsOne);
     await t.sendKeyEvent(.escape);
     await t.pumpAndSettle();
     await t.pumpWidget(scene(locked: true));
     await t.tap(arrow);
     await t.pumpAndSettle();
-    expect(find.byType(WinMenu), findsNothing);
+    expect(find.byType(Menu), findsNothing);
     expect(changes, [true]);
   });
 
@@ -192,11 +192,11 @@ void main() {
     await t.pumpWidget(WinStage.build(WinDropDownButton(getItems: () => items, child: '按修改时间排序'), width: 74, scale: 2));
     await t.tap(find.byType(WinCommandButton));
     await t.pumpAndSettle();
-    expect(find.byType(WinMenu), findsNothing);
+    expect(find.byType(Menu), findsNothing);
     items.add(const .new(title: '名称'));
     await t.tap(find.byType(WinCommandButton));
     await t.pumpAndSettle();
-    expect(find.byType(WinMenu), findsOne);
+    expect(find.byType(Menu), findsOne);
     await t.sendKeyEvent(.escape);
     await t.pumpAndSettle();
     expect(t.takeException(), isNull);
@@ -231,7 +231,7 @@ void main() {
     expect(menu(), hasLength(6));
     await t.tap(more);
     await t.pumpAndSettle();
-    expect(find.byType(WinMenu), findsOne);
+    expect(find.byType(Menu), findsOne);
     await t.sendKeyEvent(.escape);
     await t.pumpAndSettle();
     await t.pumpWidget(frame(160));

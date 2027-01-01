@@ -59,7 +59,7 @@ cmake --build build/windows/x64 --config Release --target win_host_tests
 
 ## Windows 控件
 
-桌面快捷方式、开始菜单的“控件”和 `WinControls.exe` 都能打开[演示目录](lib/src/controls/catalog.dart)。40 个示例分别开窗，目录按中文标题、用途或类名筛选。输入完整的 `WinMenu` 再按 Enter，会优先打开菜单示例，而不是名称相近的菜单按钮。Esc 清空筛选。
+桌面快捷方式、开始菜单的“控件”和 `WinControls.exe` 都能打开[演示目录](lib/src/controls/catalog.dart)。40 个示例分别开窗，目录按中文标题、用途或类名筛选。输入完整的 `Menu` 再按 Enter，会优先打开菜单示例，而不是名称相近的菜单按钮。Esc 清空筛选。
 
 每个窗口右上方的三个工具按钮依次用于**切换样式、在新窗口打开、重置此示例**。换肤保留状态；再次从目录打开会激活原窗口。想同时比较不同状态，请打开副本。
 

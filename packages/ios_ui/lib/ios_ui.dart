@@ -53,6 +53,8 @@ export 'package:core_widgets/base_widgets.dart'
         AppBarThemeData,
         Tooltip,
         TooltipThemeData,
+        PopupMenu,
+        ContextMenu,
         Button,
         ButtonThemeData,
         ButtonGroup,
@@ -105,6 +107,8 @@ export 'package:core_widgets/cores.dart'
         Sup,
         Code,
         Kbd,
+        Menu,
+        MenuItem,
         PopupPlacement,
         PopupState,
         PopupTrigger,
@@ -113,7 +117,7 @@ export 'package:core_widgets/cores.dart'
         ThemeModeProvider;
 export 'package:core_widgets/event.dart' show Event, EventHandler, TreeEvent, TableEvent;
 export 'package:core_widgets/style.dart'
-    show SelectionMenuState, SelectionMenuType, SelectionStyle, Style, TreeStyle, TableStyle;
+    show MenuStyle, SelectionMenuState, SelectionMenuType, SelectionStyle, Style, TreeStyle, TableStyle;
 export 'package:core_widgets/widgets.dart' show PageDriver;
 
 export 'src/app/index.dart';

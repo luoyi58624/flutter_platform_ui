@@ -498,12 +498,12 @@ class _ExplorerState extends State<ExplorerApp> {
         _Address(key: _address, owner: this),
         if (picking && size.height > 172) _PickCommands(owner: this),
         Expanded(
-          child: WinContextMenu(
+          child: ContextMenu(
             // 右键由命中的行决定选区，长按、菜单键和 Shift+F10 交给命令面板。
             triggers: const {.longPress},
             popupKey: _contextMenu,
             style: ShellMenu.fileStyle(context),
-            getItems: _menuItems,
+            getMenus: _menuItems,
             onOpenChanged: (open) {
               if (!open) _contextTree = null;
             },

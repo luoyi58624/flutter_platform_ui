@@ -86,7 +86,7 @@ void main() {
     final result = Dialog.show<void>(
       origin.currentContext!,
       builder: (_) => Dialog(
-        child: AndroidPopupMenu(
+        child: PopupMenu(
           popupKey: menu,
           builder: (_) => Tooltip(popupKey: tip, message: '保留原件', child: anchor),
           child: Button(child: '导出'),
@@ -135,7 +135,7 @@ void main() {
           mainAxisSize: .min,
           children: [
             Tooltip(popupKey: tip, message: '恢复副本', triggers: const {.longPress}, child: anchor),
-            AndroidPopupMenu(
+            PopupMenu(
               popupKey: menu,
               builder: (_) => const SizedBox.square(dimension: 100),
               child: Button(child: '更多'),

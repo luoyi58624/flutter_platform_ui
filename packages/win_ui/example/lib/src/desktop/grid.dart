@@ -509,10 +509,10 @@ class _DesktopGridState extends State<DesktopGrid> {
           return Stack(
             fit: StackFit.expand,
             children: [
-              WinContextMenu(
+              ContextMenu(
                 popupKey: _menu,
                 style: ShellMenu.fileStyle(context),
-                getItems: _itemsForMenu,
+                getMenus: _itemsForMenu,
                 child: Focus(
                   focusNode: session.desktopFocus,
                   autofocus: true,

@@ -17,11 +17,11 @@ void main() {
         AndroidMenuBar(
           key: key,
           items: [
-            AndroidMenuItem(
+            MenuItem(
               title: '文件',
-              children: [AndroidMenuItem(title: '新建')],
+              children: [MenuItem(title: '新建')],
             ),
-            AndroidMenuItem(title: '不可用', disabled: true),
+            MenuItem(title: '不可用', disabled: true),
           ],
         ),
       ),
@@ -60,13 +60,13 @@ void main() {
         AndroidMenuBar(
           key: key,
           items: [
-            AndroidMenuItem(
+            MenuItem(
               title: '文件',
               children: [
-                AndroidMenuItem(title: '新建'),
-                AndroidMenuItem(
+                MenuItem(title: '新建'),
+                MenuItem(
                   title: '导出',
-                  children: [AndroidMenuItem(title: 'PDF', onPressed: () => exports++)],
+                  children: [MenuItem(title: 'PDF', onPressed: () => exports++)],
                 ),
               ],
             ),

@@ -169,10 +169,10 @@ void main() {
       final glyph = find.byWidgetPredicate((w) => w is ShellIcon && w.asset == icon);
       expect(t.getSize(glyph), const Size.square(16));
     }
-    final menu = t.widget<WinContextMenu>(
-      find.ancestor(of: key('desktop-grid'), matching: find.byType(WinContextMenu)).first,
+    final menu = t.widget<ContextMenu>(
+      find.ancestor(of: key('desktop-grid'), matching: find.byType(ContextMenu)).first,
     );
-    final view = menu.getItems!().firstWhere((item) => item.title == '查看(V)').children;
+    final view = menu.getMenus!().firstWhere((item) => item.title == '查看(V)').children;
     await mouse.moveTo(t.getCenter(find.bySemanticsLabel('查看(V)').first));
     await t.pump();
     await t.pump(const Duration(milliseconds: 410));

@@ -1,5 +1,5 @@
+import 'package:android_ui/src/components/data/menu/index.dart' show AndroidMenuState;
 import 'package:android_ui/src/core.dart';
-import 'package:core_widgets/base_widgets.dart' show PopupMenu;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:android_ui/android_ui.dart';
@@ -24,12 +24,12 @@ void main() {
   testWidgets('面板最小 196 宽/4 圆角/8 海拔，普通命令不预留勾选框', (tester) async {
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidMenu(
+        Menu(
           items: [
-            AndroidMenuItem(title: '复制', leading: Icons.content_copy, shortcut: Shortcut.copy),
-            AndroidMenuItem(
+            MenuItem(title: '复制', leading: Icons.content_copy, shortcut: Shortcut.copy),
+            MenuItem(
               title: '更多',
-              children: [AndroidMenuItem(title: '详情')],
+              children: [MenuItem(title: '详情')],
             ),
           ],
         ),
@@ -41,7 +41,7 @@ void main() {
     expect(style.borderRadius, BorderRadius.circular(4));
     expect(style.boxShadow, AndroidShadow.elevation(8));
     expect(style.bgColor, Color(0xffffffff));
-    final base = tester.widget<Menu>(find.byType(Menu)).style;
+    final base = AndroidMenuState.styleFor(tester.element(find.byType(Menu)), const .new());
     expect((base.leadingGap, base.trailingGap, base.shortcutGap), (16, 12, 16));
     expect(base.submenuIcon, Icons.chevron_right);
     expect(base.selectedIcon, isNull);
@@ -61,13 +61,13 @@ void main() {
           AndroidTestHost.build(
             SizedBox(
               width: width,
-              child: const AndroidMenu(
+              child: const Menu(
                 items: [
-                  AndroidMenuItem(title: '复制', leading: Icons.content_copy, shortcut: .copy),
-                  AndroidMenuItem(title: '粘贴'),
-                  AndroidMenuItem(
+                  MenuItem(title: '复制', leading: Icons.content_copy, shortcut: .copy),
+                  MenuItem(title: '粘贴'),
+                  MenuItem(
                     title: '排序',
-                    children: [AndroidMenuItem(title: '名称')],
+                    children: [MenuItem(title: '名称')],
                   ),
                 ],
               ),
@@ -104,8 +104,8 @@ void main() {
               ),
             },
           ),
-          child: AndroidMenu(
-            items: [AndroidMenuItem(title: '主题')],
+          child: Menu(
+            items: [MenuItem(title: '主题')],
             style: .new(style: .new(borderRadius: .circular(12))),
           ),
         ),
@@ -119,7 +119,7 @@ void main() {
     expect(style.borderRadius, BorderRadius.circular(12));
     expect(style.color, Color(0xffffffff));
     expect(vars.currentBgColor, Color.alphaBlend(Color(0x80000000), Color(0xff181818)));
-    expect(tester.widget<Menu>(find.byType(Menu)).style.submenuIcon, Icons.chevron_right);
+    expect(AndroidMenuState.styleFor(tester.element(find.byType(Menu)), const .new()).submenuIcon, Icons.chevron_right);
   });
 
   testWidgets('双向排版仅镜像一次箭头，长标题撑开面板，快捷键间距始终位于标题一侧', (tester) async {
@@ -128,12 +128,12 @@ void main() {
         AndroidTestHost.build(
           Directionality(
             textDirection: direction,
-            child: const AndroidMenu(
+            child: const Menu(
               items: [
-                AndroidMenuItem(title: 'Copy permanent link', leading: Icons.content_copy, shortcut: Shortcut.copy),
-                AndroidMenuItem(
+                MenuItem(title: 'Copy permanent link', leading: Icons.content_copy, shortcut: Shortcut.copy),
+                MenuItem(
                   title: '排序方式',
-                  children: [AndroidMenuItem(title: '名称')],
+                  children: [MenuItem(title: '名称')],
                 ),
               ],
             ),
@@ -159,7 +159,7 @@ void main() {
   testWidgets('前缀、快捷键与方框同列：缩窄后仍能读到标题、操作快捷键，放宽后恢复', (t) async {
     var copies = 0;
     final entries = [
-      AndroidMenuItem(
+      MenuItem(
         title: '复制名称',
         leading: Icons.folder,
         selected: true,
@@ -167,7 +167,7 @@ void main() {
         autofocus: true,
         onPressed: () => copies++,
       ),
-      const AndroidMenuItem(title: '文件', selected: false),
+      const MenuItem(title: '文件', selected: false),
     ];
     final shortcut = find.byKey(const ValueKey('menu-shortcut'));
     final check = find.byWidgetPredicate((w) => w is Icon && w.child == Icons.check_box);
@@ -178,7 +178,7 @@ void main() {
             data: const .new(textScaler: .linear(1.5)),
             child: SizedBox(
               width: width,
-              child: AndroidMenu(items: entries),
+              child: Menu(items: entries),
             ),
           ),
         ),
@@ -203,13 +203,13 @@ void main() {
     final log = <String>[];
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidMenu(
+        Menu(
           onClose: () => log.add('close'),
           items: [
-            AndroidMenuItem(
+            MenuItem(
               title: '文件',
               autofocus: true,
-              children: [AndroidMenuItem(title: '详情', onPressed: () => log.add('command'))],
+              children: [MenuItem(title: '详情', onPressed: () => log.add('command'))],
             ),
           ],
         ),
@@ -231,13 +231,13 @@ void main() {
   testWidgets('触屏原位展开与返回首行保留波纹和唯一标题，选择勾选不改变层级', (tester) async {
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidMenu(
+        Menu(
           items: [
-            AndroidMenuItem(
+            MenuItem(
               title: '排序',
               children: [
-                AndroidMenuItem(title: '名称', selected: true),
-                AndroidMenuItem(title: '大小'),
+                MenuItem(title: '名称', selected: true),
+                MenuItem(title: '大小'),
               ],
             ),
           ],
@@ -259,23 +259,23 @@ void main() {
     expect(tester.takeException(), isNull);
   }, variant: TargetPlatformVariant({TargetPlatform.android, TargetPlatform.iOS}));
 
-  testWidgets('AndroidComponents 不会向同一子树的原生 Menu 注入品牌装饰器', (tester) async {
+  testWidgets('系统面板与应用菜单可以同屏，不互相叠加行样式', (tester) async {
     await tester.pumpWidget(
       AndroidTestHost.build(
-        const Row(
+        Row(
           mainAxisSize: .min,
           children: [
-            Menu(items: [MenuItem(title: '基础')]),
-            AndroidMenu(items: [AndroidMenuItem(title: '品牌')]),
+            Menu(
+              style: PlatformMenuStyle.desktop,
+              items: const [.new(title: '基础')],
+            ),
+            const Menu(items: [.new(title: '品牌')]),
           ],
         ),
       ),
     );
-    final menus = tester.widgetList<Menu>(find.byType(Menu));
-    expect(menus.first.itemBuilder, isNull);
-    expect(menus.first.itemStyleBuilder, isNull);
-    expect(menus.last.itemBuilder, AndroidMenuItem.decorate);
-    expect(menus.last.itemStyleBuilder, AndroidMenuItem.styleFor);
+    expect(tester.getSize(row('基础')).height, 26);
+    expect(tester.getSize(row('品牌')).height, 48);
     expect(tester.widget<Div>(row('品牌')).style?.fontSize, 16);
   });
 
@@ -283,7 +283,7 @@ void main() {
     const custom = Color(0xff246810);
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidMenu(
+        Menu(
           items: [
             MenuItem(title: '仅波纹'),
             MenuItem(
@@ -309,7 +309,7 @@ void main() {
   }, variant: TargetPlatformVariant({TargetPlatform.android, TargetPlatform.iOS}));
 
   testWidgets('M2 菜单与基础弹出菜单共用入口预设的菜单尺寸', (tester) async {
-    await tester.pumpWidget(AndroidTestHost.build(AndroidMenu(items: [MenuItem(title: '独立')])));
+    await tester.pumpWidget(AndroidTestHost.build(Menu(items: [MenuItem(title: '独立')])));
     expect(tester.getSize(find.byType(Menu)).width, 196);
     expect(tester.widget<Div>(row('独立')).style!.fontSize, 16);
     final popup = GlobalKey<PopupState>();
@@ -318,7 +318,7 @@ void main() {
         PopupMenu(
           popupKey: popup,
           menus: [MenuItem(title: '基础')],
-          menuBuilder: (context, items) => AndroidMenu.popup(context, items: items),
+          menuBuilder: (context, items) => Menu.popup(context, items: items),
           child: SizedBox(width: 40, height: 40),
         ),
       ),
@@ -332,12 +332,12 @@ void main() {
   testWidgets('RTL 返回箭头位于首行起始侧，返回后原前缀恢复且没有重复标题', (tester) async {
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidMenu(
+        Menu(
           items: [
-            AndroidMenuItem(
+            MenuItem(
               title: '更多',
               leading: Icons.edit,
-              children: [AndroidMenuItem(title: '子项')],
+              children: [MenuItem(title: '子项')],
             ),
           ],
         ),
@@ -363,15 +363,15 @@ void main() {
         data: const MediaQueryData(textScaler: TextScaler.linear(1.5)),
         child: SizedBox(
           width: 264,
-          child: AndroidMenu(
-            style: style,
+          child: Menu(
+            style: style ?? const .new(),
             items: const [
-              AndroidMenuItem(title: '复制链接', leading: Icons.content_copy, shortcut: Shortcut.copy),
-              AndroidMenuItem(title: '重命名', leading: Icons.edit, disabled: true),
-              AndroidMenuItem(
+              MenuItem(title: '复制链接', leading: Icons.content_copy, shortcut: Shortcut.copy),
+              MenuItem(title: '重命名', leading: Icons.edit, disabled: true),
+              MenuItem(
                 title: '排序方式',
                 leading: Icons.sort,
-                children: [AndroidMenuItem(title: '名称')],
+                children: [MenuItem(title: '名称')],
               ),
             ],
           ),

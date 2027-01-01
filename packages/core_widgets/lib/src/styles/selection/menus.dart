@@ -2,7 +2,6 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/foundation.dart';
 
-import '../../components/app/index.dart' show Components;
 import '../menu/platform.dart';
 import 'menu_state.dart';
 
@@ -11,13 +10,8 @@ abstract final class SelectionMenus {
   /// 右键菜单保留禁用项和快捷键。关闭只影响当前展示。
   static Widget contextMenu(BuildContext context, SelectionMenuState state) => SelectionMenuPositioned(
     state: state,
-    builder: (context, placement) => Menu(
-      items: items(context, state),
-      style: PlatformMenuStyle.resolve(),
-      itemStyleBuilder: PlatformMenuStyle.itemStyle,
-      backIcon: Components.instance.icons.back,
-      onClose: state.close,
-    ),
+    builder: (context, placement) =>
+        Menu(items: items(context, state), style: PlatformMenuStyle.resolve(), onClose: state.close),
   );
 
   /// 触屏工具栏只展示可执行的命令。

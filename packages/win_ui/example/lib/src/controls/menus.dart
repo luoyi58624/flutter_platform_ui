@@ -126,15 +126,15 @@ class _Menus extends State<MenuSample> {
               getItems: _newItems,
               child: const Row(mainAxisSize: .min, spacing: 6, children: [WinIcon(.add), Text('新建')]),
             ),
-            WinPopupMenu(
+            PopupMenu(
               key: const ValueKey('menu-order'),
-              getItems: _sortItems,
+              getMenus: _sortItems,
               child: Button(child: _orderNames[_order]),
             ),
           ]),
-          WinContextMenu(
+          ContextMenu(
             key: const ValueKey('sample-context'),
-            getItems: _contextMenu,
+            getMenus: _contextMenu,
             child: SizedBox(
               height: 174,
               child: WinListBox<int>(

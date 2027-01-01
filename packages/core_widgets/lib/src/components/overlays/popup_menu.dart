@@ -1,4 +1,9 @@
+import 'package:flutter/animation.dart' show Animation;
 import 'package:core_widgets/cores.dart';
+import 'package:flutter/foundation.dart' show internal;
+
+import '../app/index.dart' show Components;
+
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/foundation.dart';
 import 'package:core_widgets/style.dart' hide Animation;
@@ -16,16 +21,16 @@ class const PopupMenu({
   final GlobalKey<PopupState>? popupKey,
 
   /// 首选展开方向。空间不足时自动翻转，居中时覆盖目标。
-  final PopupPlacement placement = .bottom,
+  final PopupPlacement? placement,
 
   /// 从目标内部开始展开，保留翻转和边界避让。
   final bool overlapTarget = false,
 
   /// 面板和子菜单与可用视口边缘的最小距离。
-  final EdgeInsets viewportPadding = const EdgeInsets.all(8),
+  final EdgeInsets? viewportPadding,
 
   /// 沿展开方向与目标的间距，居中时忽略。
-  final double spacing = 4,
+  final double? spacing,
 
   /// 传空集合时仅手动打开，仍可通过外部点击和返回操作关闭。
   final Set<PopupTrigger> triggers = const {.click},
@@ -33,8 +38,8 @@ class const PopupMenu({
   /// 面板实际打开或关闭时通知。
   final ValueChanged<bool>? onOpenChanged,
 
-  /// 当前实例的过渡。
-  final PopupTransition? transition,
+  /// 省略时跟随当前设计，显式传 null 关闭过渡。
+  final PopupTransition? transition = const MenuTransition(),
 
   /// 在菜单外包裹卡片等外壳。外壳只参与整体过渡，不参与内容的延迟淡入。
   final Widget Function(BuildContext context, Widget child)? popupBuilder,
@@ -51,12 +56,6 @@ class const PopupMenu({
   /// 动态读取菜单项，优先于 [menus]。打开前和构建面板时都会调用，应无副作用。
   final ValueGetter<List<MenuItem>>? getMenus,
 
-  /// 在每个面板内部计算行级样式，显式样式优先。
-  final MenuItemStyleBuilder? itemStyleBuilder,
-
-  /// 触屏子菜单的返回图标。
-  final Object? backIcon,
-
   /// 当前菜单样式。
   final MenuStyle? style,
 
@@ -65,44 +64,71 @@ class const PopupMenu({
 
   /// 触发区域，同时也是面板的定位目标。
   required final Widget child,
-}) extends StatelessWidget {
-  List<MenuItem> get _items => getMenus?.call() ?? menus ?? const [];
+}) extends StatefulWidget {
+  @override
+  // ignore: no_logic_in_create_state
+  PopupMenuState createState() => Components.instance.createPopupMenuState();
+}
+
+/// 弹层只在打开时创建焦点域。入口共享定位和空菜单判断，平台只提供默认布局和外壳。
+class PopupMenuState extends State<PopupMenu> {
+  @protected
+  PopupPlacement get placement => widget.placement ?? .bottom;
+
+  @protected
+  EdgeInsets get viewportPadding => widget.viewportPadding ?? const .all(8);
+
+  @protected
+  double get spacing => widget.spacing ?? 4;
+
+  @protected
+  PopupTransition? get defaultTransition => null;
+
+  @protected
+  Widget Function(BuildContext, Widget)? get popupBuilder => widget.popupBuilder;
+
+  @protected
+  WidgetBuilder? get builder => widget.builder;
 
   @override
-  Widget build(BuildContext context) => Popup(
-    key: popupKey,
-    preventBack: true,
-    placement: placement,
-    overlapTarget: overlapTarget,
-    viewportPadding: viewportPadding,
-    offset: placement.spacingOffset(spacing),
-    triggers: triggers,
-    // 指针展开分支时焦点仍可能停在父行。数据菜单由 Menu 按层处理 Escape，
-    // 外壳不能在事件冒泡时先关闭整组；自定义内容则保留目标与浮层两侧的退出入口。
-    dismissOn: builder == null ? const {.outsidePress} : const {.outsidePress, .escape},
-    onOpening: (_) => builder != null || _items.isNotEmpty,
-    onOpenChanged: onOpenChanged,
-    transition: transition,
-    popupBuilder: popupBuilder,
-    builder: (context) => _PopupMenuFocus(
-      child: Builder(
-        builder:
-            builder ??
-            (context) =>
-                menuBuilder?.call(context, _items) ??
-                Menu.popup(
-                  context,
-                  items: _items,
-                  itemStyleBuilder: itemStyleBuilder,
-                  backIcon: backIcon,
-                  style: style,
-                  hoverIntent: hoverIntent,
-                  viewportPadding: viewportPadding,
-                ),
+  Widget build(BuildContext context) {
+    final source = widget;
+    final position = placement;
+    final padding = viewportPadding;
+    final content = builder;
+    List<MenuItem> items() => source.getMenus?.call() ?? source.menus ?? const [];
+    return Popup(
+      key: source.popupKey,
+      preventBack: true,
+      placement: position,
+      overlapTarget: source.overlapTarget,
+      viewportPadding: padding,
+      offset: position.spacingOffset(spacing),
+      triggers: source.triggers,
+      // 命令菜单按层处理 Escape；自定义内容允许从触发器或面板直接退出。
+      dismissOn: content == null ? const {.outsidePress} : const {.outsidePress, .escape},
+      onOpening: (_) => content != null || items().isNotEmpty,
+      onOpenChanged: source.onOpenChanged,
+      transition: source.transition is MenuTransition ? defaultTransition : source.transition,
+      popupBuilder: popupBuilder,
+      builder: (context) => _PopupMenuFocus(
+        child: Builder(
+          builder:
+              content ??
+              (context) =>
+                  source.menuBuilder?.call(context, items()) ??
+                  Menu.popup(
+                    context,
+                    items: items(),
+                    style: source.style,
+                    hoverIntent: source.hoverIntent,
+                    viewportPadding: padding,
+                  ),
+        ),
       ),
-    ),
-    child: child,
-  );
+      child: source.child,
+    );
+  }
 }
 
 /// 命令菜单需要接管键盘；不同于保留编辑焦点的 Dropdown，显式进入新作用域。
@@ -141,4 +167,11 @@ class _PopupMenuFocusState extends State<_PopupMenuFocus> {
     _scope.dispose();
     super.dispose();
   }
+}
+
+/// 仅用于区分「未指定」与显式 null。构建 Popup 前替换为当前设计的默认过渡。
+@internal
+class const MenuTransition() extends PopupTransition {
+  @override
+  Widget build(BuildContext context, Animation<double> animation, Widget child) => child;
 }

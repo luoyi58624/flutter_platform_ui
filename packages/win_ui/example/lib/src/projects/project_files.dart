@@ -187,7 +187,7 @@ class _ProjectFilesState extends State<ProjectFiles> {
     final key = ValueKey(item.name);
     for (final node in _table.traversalDescendants) {
       final context = node.context;
-      if (context?.findAncestorWidgetOfExactType<WinContextMenu>()?.key == key &&
+      if (context?.findAncestorWidgetOfExactType<ContextMenu>()?.key == key &&
           context?.findAncestorWidgetOfExactType<ListTile>() != null) {
         return node;
       }
@@ -459,15 +459,15 @@ class _ProjectFilesState extends State<ProjectFiles> {
     child: Row(
       spacing: 8,
       children: [
-        WinPopupMenu(
+        PopupMenu(
           key: const Key('new'),
-          items: _new,
+          menus: _new,
           child: const Button(type: .primary, style: Style(minWidth: 60), child: _MenuLabel('新建')),
         ),
         if (!tiny)
-          WinPopupMenu(
+          PopupMenu(
             key: const Key('sort'),
-            items: _sorting,
+            menus: _sorting,
             child: Button(child: _MenuLabel(_sort?.label ?? '排序方式')),
           ),
         if (!narrow) ...[
@@ -648,9 +648,9 @@ class _ProjectFilesState extends State<ProjectFiles> {
                         (indices ??= {for (var i = 0; i < data.length; i++) ValueKey(data[i].name): i})[key],
                     itemBuilder: (context, index) {
                       final item = data[index];
-                      return WinContextMenu(
+                      return ContextMenu(
                         key: ValueKey(item.name),
-                        getItems: () => _context(item),
+                        getMenus: () => _context(item),
                         onOpenChanged: (open) {
                           if (open && mounted && item != _current) _choose(item);
                         },
@@ -735,8 +735,8 @@ class _ProjectFilesState extends State<ProjectFiles> {
                 child: _stars.contains(entry) ? '取消收藏' : '添加到收藏夹',
               ),
               const SizedBox(height: 14),
-              WinPopupMenu(
-                items: _context(entry),
+              PopupMenu(
+                menus: _context(entry),
                 child: const Button(block: true, child: _MenuLabel('更多操作')),
               ),
             ],

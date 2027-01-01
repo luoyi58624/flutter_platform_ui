@@ -159,8 +159,8 @@ class _TilesState extends State<_Tiles> {
         key: ValueKey(app),
         child: _destination(
           group,
-          WinContextMenu(
-            getItems: () => widget.actions(app),
+          ContextMenu(
+            getMenus: () => widget.actions(app),
             child: AppDrag(app: app, child: _button(app, size)),
           ),
           target: app,
@@ -330,8 +330,8 @@ class _GroupHeadingState extends State<_GroupHeading> {
                 onPointerEnter: (_) => setState(() => _hover = true),
                 onPointerExit: (_) => setState(() => _hover = false),
               ),
-              child: WinContextMenu(
-                getItems: _actions,
+              child: ContextMenu(
+                getMenus: _actions,
                 child: ShellButton(
                   key: ValueKey('tile-group-${widget.index}'),
                   onPressed: _edit,

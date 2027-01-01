@@ -100,13 +100,18 @@ void main() {
     final key = GlobalKey<PopupState>();
     await tester.pumpWidget(
       host(
-        IosContextMenu(
+        ContextMenu(
           popupKey: key,
           onOpenChanged: (open) => events.add(open ? '打开' : '关闭'),
-          actions: [
-            .new(child: '复制', onPressed: () => events.add('复制')),
+          menus: [
+            .new(title: '复制', onPressed: () => events.add('复制')),
             const .divider(),
-            .new(child: '移除', isDestructiveAction: true, disabled: true, onPressed: () => events.add('移除')),
+            .new(
+              title: '移除',
+              style: const .new(color: .new(0xffff3b30), iconColor: .new(0xffff3b30)),
+              disabled: true,
+              onPressed: () => events.add('移除'),
+            ),
           ],
           child: Button(onTap: (_) => events.add('点击'), child: '清单'),
         ),

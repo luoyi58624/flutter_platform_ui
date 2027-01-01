@@ -138,7 +138,7 @@ extension _Picture on _Photos {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          if (presentation) picture else WinContextMenu(getItems: () => _more(item), child: picture),
+          if (presentation) picture else ContextMenu(getMenus: () => _more(item), child: picture),
           if (zoom == 1 && values.length > 1) ...[
             Div(
               style: .new(alignment: .centerLeft, width: '100%', height: '100%'),

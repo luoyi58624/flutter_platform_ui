@@ -1,3 +1,5 @@
+import 'package:android_ui/src/components/data/menu_item/index.dart' show AndroidMenuInk;
+import 'package:android_ui/src/components/data/menu/index.dart' show AndroidMenuState;
 import 'package:android_ui/android_ui.dart';
 import 'package:core_widgets/base_widgets.dart' as base;
 import 'package:core_widgets/flutter_widgets.dart';
@@ -243,9 +245,9 @@ void main() {
   testWidgets('M3 暗色下菜单、侧抽屉、底部面板和对话框使用各自的色阶，显式底色仍优先', (tester) async {
     await tester.pumpWidget(scene(const Button(child: '打开'), brightness: .dark));
     final trigger = tester.element(button('打开'));
-    final menu = AndroidMenu.styleFor(trigger).style!;
+    final menu = AndroidMenuState.styleFor(trigger, const .new()).style!;
     expect(menu.bgColor, const Color(0xff211f26));
-    final selected = AndroidMenuItem.styleFor(trigger, AndroidMenuItem(title: '相册', selected: true));
+    final selected = AndroidMenuInk.itemStyle(trigger, MenuItem(title: '相册', selected: true));
     expect(selected.bgColor, const Color(0xff4a4458));
     final components = Components.instance as AndroidComponents;
     final scrim = components.modalDefaults(trigger).modalColor;

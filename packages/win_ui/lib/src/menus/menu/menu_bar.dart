@@ -47,7 +47,7 @@ class WinMenuBar extends base.MenuBar {
     MenuItem item,
     VoidCallback close,
     KeyEventResult Function(KeyEvent) onUnhandledKey,
-  ) => WinMenu(
+  ) => Menu(
     items: item.children,
     style: (menuStyle ?? const MenuStyle()).merge(item.submenuStyle),
     onClose: close,
@@ -61,12 +61,10 @@ class WinMenuBar extends base.MenuBar {
 }
 
 /// 同一窗口中只有由键盘进入的菜单栏及其浮层显示助记线，其他窗口不订阅键盘状态。
-class const _MenuCues({required final bool enabled, required super.child}) extends InheritedWidget {
-  static bool visible(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_MenuCues>()?.enabled ?? false;
-
+class const _MenuCues({required final bool enabled, final bool shell = false, required super.child})
+    extends InheritedWidget {
   @override
-  bool updateShouldNotify(_MenuCues oldWidget) => enabled != oldWidget.enabled;
+  bool updateShouldNotify(_MenuCues oldWidget) => enabled != oldWidget.enabled || shell != oldWidget.shell;
 }
 
 class _WinMenuBarState extends base.MenuBarState {
@@ -81,7 +79,7 @@ class _WinMenuBarState extends base.MenuBarState {
 
   @override
   Object? buildItemTitle(base.MenuBarItemState item) =>
-      _cues ? WinMenu._cue(item.item, heading: true, custom: _bar.accessKey) : item.item.title;
+      _cues ? WinMenuState._cue(item.item, heading: true, custom: _bar.accessKey) : item.item.title;
 
   // Win32 只在键盘展开时定位到命令，点击或划过标题不能预先画出首行的蓝色选区。
   @override
@@ -224,7 +222,7 @@ class _WinMenuBarState extends base.MenuBarState {
     final title = item.title;
     if (title is! String || title.trim().isEmpty) return null;
     final text = title.trim();
-    return WinMenu._accessKey(item) ?? text[0];
+    return WinMenuState._accessKey(item) ?? text[0];
   }
 
   /// 与核心行走同一业务键，保留自定义 itemKey、禁用、按列表顺序取首项的约定。

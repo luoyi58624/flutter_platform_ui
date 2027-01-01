@@ -165,11 +165,15 @@ class AndroidSelectState<T extends Object> extends SelectState<T> {
   @override
   Widget buildPanel(BuildContext context, Widget child) {
     // 在选色前就带入局部面板底色。选择器按触发器定宽，不继承命令菜单的宽度下限。
-    final style = AndroidMenu.styleFor(context, style: .new(style: widget.panelStyle)).style!.copyWith(
-      width: widget.panelStyle?.width,
-      minWidth: widget.panelStyle?.minWidth,
-      maxWidth: widget.panelStyle?.maxWidth,
-    );
+    final style =
+        AndroidMenuState.styleFor(
+          context,
+          (Div.of(context).getVar<MenuStyle>(Tokens.menu) ?? const .new()).merge(.new(style: widget.panelStyle)),
+        ).style!.copyWith(
+          width: widget.panelStyle?.width,
+          minWidth: widget.panelStyle?.minWidth,
+          maxWidth: widget.panelStyle?.maxWidth,
+        );
     // 不改业务指定的内边距。横屏软键盘上方只够展示一项时，优先留给选项本身。
     if (widget.panelStyle?.padding != null || style.padding != const EdgeInsets.symmetric(vertical: 8)) {
       return Div(style: style, child: child);
@@ -194,7 +198,7 @@ class AndroidSelectState<T extends Object> extends SelectState<T> {
       disabled: option.disabled,
       style: widget.optionStyle,
     );
-    final base = AndroidMenuItem.styleFor(context, item);
+    final base = AndroidMenuInk.itemStyle(context, item);
     // 选项本身不接收键盘焦点，使用菜单已校正过的同一层焦点色。
     final active = option.active ? base.onFocusVisible?.bgColor : null;
     return base.copyWith(onSelected: null, bgColor: active ?? base.bgColor).merge(widget.optionStyle);

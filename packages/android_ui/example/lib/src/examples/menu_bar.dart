@@ -21,37 +21,32 @@ class _MenuBarExampleState extends State<MenuBarExample> {
       children: [
         AndroidMenuBar(
           items: [
-            AndroidMenuItem(
+            MenuItem(
               title: '文件',
               children: [
-                AndroidMenuItem(title: '新建行程', leading: Icons.add, onPressed: () => _record('新建行程')),
-                AndroidMenuItem(title: '保存', leading: Icons.save, shortcut: .save, onPressed: () => _record('保存')),
-                AndroidMenuItem.divider(),
-                AndroidMenuItem(
+                MenuItem(title: '新建行程', leading: Icons.add, onPressed: () => _record('新建行程')),
+                MenuItem(title: '保存', leading: Icons.save, shortcut: .save, onPressed: () => _record('保存')),
+                MenuItem.divider(),
+                MenuItem(
                   title: '导出',
                   leading: Icons.file_upload_outlined,
                   children: [
-                    AndroidMenuItem(title: 'PDF', onPressed: () => _record('导出 PDF')),
-                    AndroidMenuItem(title: '图片', onPressed: () => _record('导出图片')),
+                    MenuItem(title: 'PDF', onPressed: () => _record('导出 PDF')),
+                    MenuItem(title: '图片', onPressed: () => _record('导出图片')),
                   ],
                 ),
               ],
             ),
-            AndroidMenuItem(
+            MenuItem(
               title: '编辑',
               children: [
-                AndroidMenuItem(
-                  title: '复制',
-                  leading: Icons.content_copy,
-                  shortcut: .copy,
-                  onPressed: () => _record('复制'),
-                ),
-                AndroidMenuItem(title: '粘贴', leading: Icons.content_paste, disabled: true, shortcut: .paste),
+                MenuItem(title: '复制', leading: Icons.content_copy, shortcut: .copy, onPressed: () => _record('复制')),
+                MenuItem(title: '粘贴', leading: Icons.content_paste, disabled: true, shortcut: .paste),
               ],
             ),
-            AndroidMenuItem(
+            MenuItem(
               title: '帮助',
-              children: [AndroidMenuItem(title: '关于', onPressed: () => _record('关于 Material Design'))],
+              children: [MenuItem(title: '关于', onPressed: () => _record('关于 Material Design'))],
             ),
           ],
         ),

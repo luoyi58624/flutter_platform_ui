@@ -241,7 +241,7 @@ class _FloatingToolbarState extends State<FloatingToolbar> {
           ),
     ];
     final zh = Localizations.maybeLocaleOf(context)?.languageCode == 'zh';
-    final menuStyle = widget.overflowStyle ?? PlatformMenuStyle.mobile;
+    final menuStyle = widget.overflowStyle == null ? PlatformMenuStyle.mobile : SystemMenuStyle(widget.overflowStyle!);
     return _Overflow(
       key: _more,
       interaction: widget.interaction,
@@ -471,9 +471,6 @@ class _OverflowState extends State<_Overflow> with SingleTickerProviderStateMixi
           items: widget.items,
           style: widget.menuStyle,
           touchSelection: _touch,
-          // 普通命令菜单的品牌行样式不能覆盖选区工具条的独立字号和行高。
-          itemStyleBuilder: (_, _) => null,
-          itemBuilder: (_, _, row) => row,
           onClose: hide,
         );
         return IgnorePointer(

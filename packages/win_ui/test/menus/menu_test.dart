@@ -1,6 +1,6 @@
 import 'dart:ui' show SemanticsRole, ImageByteFormat;
 
-import 'package:core_widgets/cores.dart' as core show Div, DivElement, Icon, Menu, Text;
+import 'package:core_widgets/cores.dart' as core show Div, DivElement, Icon, Menu, Text, TouchActionScope;
 import 'package:flutter/gestures.dart' show PointerDeviceKind, kSecondaryMouseButton;
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
@@ -51,13 +51,25 @@ void main() {
   final windows = TargetPlatformVariant({TargetPlatform.windows});
   final anchor = find.byKey(const ValueKey('anchor'));
   final menu = find.byType(core.Menu);
+  Style panelStyle(WidgetTester t) => t
+      .widget<core.Div>(
+        find
+            .descendant(
+              of: menu,
+              matching: find.byWidgetPredicate(
+                (w) => w is core.Div && w.semantics?.properties.role == SemanticsRole.menu,
+              ),
+            )
+            .first,
+      )
+      .style!;
 
   testWidgets('命令面板从显式中英文括号解析助记键；不会用普通标题的首字母执行命令', (t) async {
     final events = <String>[];
     await t.pumpWidget(
       _host(
-        WinPopupMenu(
-          items: [
+        PopupMenu(
+          menus: [
             MenuItem(
               title: '文件（f）',
               children: [MenuItem(title: '保存(1)', onPressed: () => events.add('保存'))],
@@ -102,7 +114,7 @@ void main() {
       _host(
         const IconTheme(
           data: IconThemeData(color: Color(0xff000000)),
-          child: WinMenu(
+          child: Menu(
             items: [
               MenuItem(
                 title: '收藏',
@@ -179,7 +191,7 @@ void main() {
         addTearDown(tester.view.reset);
         await tester.pumpWidget(
           _host(
-            const WinMenu(
+            const Menu(
               items: [
                 MenuItem.group(title: '分组'),
                 MenuItem(title: '选中', selected: true),
@@ -197,8 +209,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        final layout = tester.widget<core.Menu>(menu).style;
-        final panel = layout.style!;
+        final panel = panelStyle(tester);
         expect(panel.gradient != null, aero);
         expect(
           panel.boxShadow,
@@ -212,16 +223,23 @@ void main() {
         );
         expect(panel.color, Color(dark ? 0xfff0f0f0 : 0xff000000));
         expect(panel.bgColor, Color(aero ? (dark ? 0xff4b4b4b : 0xfff7f7f7) : (dark ? 0xff2b2b2b : 0xfff2f2f2)));
-        expect(layout.dividerStyle!.height, aero ? 2 : 1);
-        final disabled = layout.itemStyle!.onDisabled!;
+        final divider = find.descendant(
+          of: menu,
+          matching: find.byWidgetPredicate(
+            (w) => w is core.Div && w.style?.width == '100%' && w.style?.height == (aero ? 2 : 1),
+          ),
+        );
+        expect(divider, findsOneWidget);
+        final style = tester.widget<core.Div>(_row('不可用')).style!;
+        final disabled = style.onDisabled!;
         if (aero) {
           expect(disabled.opacity, .45);
         } else {
           expect(disabled.color, Color(dark ? 0xffa6a6a6 : 0xff6d6d6d));
           expect(disabled.opacity, isNull);
         }
-        expect(layout.itemStyle!.onFocus!.gradient != null, aero);
-        expect(layout.itemStyle!.onTap, isNotNull);
+        expect(style.onFocus!.gradient != null, aero);
+        expect(style.onTap, isNotNull);
         expect(tester.getSize(menu).width, greaterThanOrEqualTo(160));
         expect(tester.getSize(_row('选中')).height, 22);
         expect(tester.widget<core.Div>(_row('选中')).semantics!.properties.selected, true);
@@ -235,12 +253,12 @@ void main() {
     }
   }
 
-  testWidgets('WinMenu：鼠标悬停展开级联，禁用项不执行；进入子项后关闭整组一次', (tester) async {
+  testWidgets('Menu：鼠标悬停展开级联，禁用项不执行；进入子项后关闭整组一次', (tester) async {
     var picked = 0;
     var closed = 0;
     await tester.pumpWidget(
       _host(
-        WinMenu(
+        Menu(
           onClose: () => closed++,
           items: [
             MenuItem(title: '不可用', disabled: true, onPressed: () => picked += 100),
@@ -274,7 +292,7 @@ void main() {
     expect(menu, findsOneWidget);
   }, variant: windows);
 
-  testWidgets('右下角的 WinPopupMenu：空列表不开、翻转避让、键盘执行和外部关闭', (tester) async {
+  testWidgets('右下角的 PopupMenu：空列表不开、翻转避让、键盘执行和外部关闭', (tester) async {
     final popup = GlobalKey<PopupState>();
     final visible = <bool>[];
     var ready = false;
@@ -283,9 +301,9 @@ void main() {
       _host(
         Align(
           alignment: Alignment.bottomRight,
-          child: WinPopupMenu(
+          child: PopupMenu(
             popupKey: popup,
-            getItems: () => ready ? [MenuItem(title: '复制', shortcut: Shortcut.copy, onPressed: () => copied++)] : [],
+            getMenus: () => ready ? [MenuItem(title: '复制', shortcut: Shortcut.copy, onPressed: () => copied++)] : [],
             onOpenChanged: visible.add,
             viewportPadding: const EdgeInsets.all(9),
             child: _target,
@@ -304,7 +322,7 @@ void main() {
     final panel = tester.getRect(menu);
     expect(panel.bottom, lessThanOrEqualTo(tester.getTopLeft(anchor).dy));
     expect(panel.right, lessThanOrEqualTo(tester.getSize(find.byType(WidgetsApp)).width - 9));
-    expect(tester.widget<core.Menu>(menu).style.style!.bgColor, const Color(0xff4b4b4b));
+    expect(panelStyle(tester).bgColor, const Color(0xff4b4b4b));
     await _key(tester, LogicalKeyboardKey.keyC, modifier: LogicalKeyboardKey.controlLeft);
     expect(copied, 1);
     expect(menu, findsNothing);
@@ -331,9 +349,9 @@ void main() {
             data: ThemeModeData(brightness: value ? .dark : .light),
             child: child!,
           ),
-          child: WinContextMenu(
+          child: ContextMenu(
             popupKey: popup,
-            getItems: () {
+            getMenus: () {
               reads++;
               return items;
             },
@@ -358,12 +376,12 @@ void main() {
     await t.tap(anchor, kind: .mouse, buttons: kSecondaryMouseButton);
     await t.pumpAndSettle();
     expect(_title('最新'), findsOneWidget);
-    expect(t.widget<core.Menu>(menu).style.style!.bgColor, const Color(0xff2b2b2b));
+    expect(panelStyle(t).bgColor, const Color(0xff2b2b2b));
     await _key(t, .escape);
     expect(opened, [true, false]);
   }, variant: windows);
 
-  testWidgets('WinContextMenu：右键跟随点击位置，Shift+F10 和菜单键只响应焦点后代', (tester) async {
+  testWidgets('ContextMenu：右键跟随点击位置，Shift+F10 和菜单键只响应焦点后代', (tester) async {
     final popup = GlobalKey<PopupState>();
     final editor = FocusNode();
     addTearDown(editor.dispose);
@@ -374,9 +392,9 @@ void main() {
           mainAxisSize: MainAxisSize.min,
           children: [
             const WinMenuBar(items: [MenuItem(title: '编辑(E)')]),
-            WinContextMenu(
+            ContextMenu(
               popupKey: popup,
-              items: [MenuItem(title: '命令', onPressed: () => activated++)],
+              menus: [MenuItem(title: '命令', onPressed: () => activated++)],
               child: Focus(focusNode: editor, autofocus: true, child: _target),
             ),
           ],
@@ -507,7 +525,7 @@ void main() {
         _host(
           RepaintBoundary(
             key: boundary,
-            child: const WinMenu(
+            child: const Menu(
               autofocus: false,
               items: [
                 MenuItem.group(title: '视图'),
@@ -544,25 +562,25 @@ void main() {
   testWidgets('保持触发器实例，打开时原位更换 WinComponents 和主题，三类浮层均同步换肤且不关闭', (tester) async {
     const commands = [MenuItem(title: '刷新')];
     for (final host in <Widget>[
-      const WinPopupMenu(items: commands, child: _target),
-      const WinContextMenu(items: commands, child: _target),
+      const PopupMenu(menus: commands, child: _target),
+      const ContextMenu(menus: commands, child: _target),
       const WinMenuBar(
         items: [MenuItem(title: '视图(V)', children: commands)],
       ),
     ]) {
       await tester.pumpWidget(_host(host));
-      if (host is WinContextMenu) {
+      if (host is ContextMenu) {
         await tester.tap(anchor, kind: PointerDeviceKind.mouse, buttons: kSecondaryMouseButton);
       } else {
         await tester.tap(host is WinMenuBar ? _root('视图(V)') : anchor);
       }
       await tester.pumpAndSettle();
       final panel = tester.element(menu);
-      expect(tester.widget<core.Menu>(menu).style.style!.gradient, isNull);
+      expect(panelStyle(tester).gradient, isNull);
       await tester.pumpWidget(_host(host, win7: true, dark: true));
       await tester.pumpAndSettle();
       expect(tester.element(menu), same(panel));
-      final skin = tester.widget<core.Menu>(menu).style.style!;
+      final skin = panelStyle(tester);
       expect(skin.gradient, isNotNull);
       expect(skin.bgColor, const Color(0xff4b4b4b));
       await _key(tester, LogicalKeyboardKey.escape);
@@ -607,9 +625,9 @@ void main() {
                 ),
               ],
             ),
-            WinContextMenu(
+            ContextMenu(
               onOpenChanged: visible.add,
-              items: const [branch],
+              menus: const [branch],
               child: Focus(focusNode: editor, autofocus: true, child: _target),
             ),
           ],
@@ -656,9 +674,9 @@ void main() {
           mainAxisSize: .min,
           children: [
             const WinMenuBar(items: [MenuItem(title: '文件(F)')]),
-            WinPopupMenu(
+            PopupMenu(
               popupKey: popup,
-              items: const [branch],
+              menus: const [branch],
               child: Focus(focusNode: editor, autofocus: true, child: _target),
             ),
           ],
@@ -714,8 +732,8 @@ void main() {
       var ready = false;
       await t.pumpWidget(
         _host(
-          WinContextMenu(
-            getItems: () =>
+          ContextMenu(
+            getMenus: () =>
                 ready ? [branch, MenuItem(title: '删除', shortcut: Shortcut.copy, onPressed: () => invoked++)] : [],
             child: Focus(focusNode: focus, autofocus: true, child: _target),
           ),
@@ -728,7 +746,7 @@ void main() {
       ready = true;
       await t.tap(anchor, buttons: kSecondaryMouseButton, kind: PointerDeviceKind.mouse);
       await t.pumpAndSettle();
-      expect(t.widget<core.Menu>(menu).desktop, isFalse);
+      expect(find.descendant(of: menu, matching: find.byType(core.TouchActionScope)), findsOneWidget);
       expect(t.getSize(_row('查看')).height, greaterThanOrEqualTo(32));
       await t.tap(_row('查看'));
       await t.pumpAndSettle();
@@ -769,7 +787,7 @@ void main() {
     t.view.devicePixelRatio = 1;
     t.view.physicalSize = const Size(860, 640);
     addTearDown(t.view.reset);
-    await t.pumpWidget(_host(const WinPopupMenu(items: [branch], child: _target)));
+    await t.pumpWidget(_host(const PopupMenu(menus: [branch], child: _target)));
     await t.tap(anchor);
     await t.pumpAndSettle();
     final root = t.element(menu);
@@ -777,7 +795,10 @@ void main() {
       t.view.physicalSize = Size(width, 640);
       await t.pumpAndSettle();
       expect(t.element(menu), same(root));
-      expect(t.widget<core.Menu>(menu).desktop, width > 320);
+      expect(
+        find.descendant(of: menu, matching: find.byType(core.TouchActionScope)),
+        width > 320 ? findsNothing : findsOneWidget,
+      );
       await t.tap(_row('查看'));
       await t.pumpAndSettle();
       expect(menu, findsNWidgets(2));
@@ -821,7 +842,7 @@ void main() {
     await t.pumpAndSettle();
     await _key(t, LogicalKeyboardKey.keyV, modifier: LogicalKeyboardKey.altLeft);
     expect(key.currentState!.openedKey, '视图(V)');
-    expect(t.widget<core.Menu>(menu).desktop, isFalse);
+    expect(find.descendant(of: menu, matching: find.byType(core.TouchActionScope)), findsOneWidget);
     await _key(t, LogicalKeyboardKey.arrowRight);
     expect(focused(t, '排序方式'), isTrue);
     await _key(t, LogicalKeyboardKey.arrowLeft);

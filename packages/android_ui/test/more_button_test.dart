@@ -12,7 +12,7 @@ void main() {
   const panel = SizedBox(width: 180, height: 100);
   final content = find.byWidget(panel);
   final button = find.byType(IconButton);
-  final menu = find.byType(AndroidMenu);
+  final menu = find.byType(Menu);
   Finder mark(bool checked) => find.byWidgetPredicate(
     (w) => w is Icon && w.child == (checked ? Icons.check_box : Icons.check_box_outline_blank),
   );
@@ -34,7 +34,7 @@ void main() {
             builder: (context, update) => AndroidMoreButton(
               menus: [
                 for (final name in ['M2', 'UI'])
-                  AndroidMenuItem(
+                  MenuItem(
                     title: name,
                     selected: choice == name,
                     onPressed: () {
@@ -106,8 +106,8 @@ void main() {
       AndroidTestHost.build(
         AndroidMoreButton(
           menus: [
-            AndroidMenuItem(title: '禁用', selected: false, disabled: true, onPressed: () => calls++),
-            AndroidMenuItem(title: '打开', onPressed: () => calls++),
+            MenuItem(title: '禁用', selected: false, disabled: true, onPressed: () => calls++),
+            MenuItem(title: '打开', onPressed: () => calls++),
           ],
         ),
         brightness: .dark,
@@ -136,8 +136,8 @@ void main() {
       AndroidTestHost.build(
         AndroidMoreButton(
           menus: [
-            const AndroidMenuItem(title: '首项', selected: true, autofocus: true),
-            AndroidMenuItem(title: '末项', selected: false, onPressed: () => calls++),
+            const MenuItem(title: '首项', selected: true, autofocus: true),
+            MenuItem(title: '末项', selected: false, onPressed: () => calls++),
           ],
         ),
       ),
@@ -168,7 +168,7 @@ void main() {
             style: .new(
               vars: {if (width != null) Tokens.menu: MenuStyle(style: .new(width: width))},
             ),
-            child: const AndroidMoreButton(menus: [AndroidMenuItem(title: title, selected: true)]),
+            child: const AndroidMoreButton(menus: [MenuItem(title: title, selected: true)]),
           ),
         ),
       );
@@ -193,7 +193,7 @@ void main() {
         AndroidTestHost.build(
           Div(
             style: .new(vars: {Tokens.menu: skin}),
-            child: const AndroidMoreButton(menus: [AndroidMenuItem(title: '设置', selected: false)]),
+            child: const AndroidMoreButton(menus: [MenuItem(title: '设置', selected: false)]),
           ),
           brightness: .dark,
         ),

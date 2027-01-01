@@ -1,5 +1,7 @@
 import 'package:core_widgets/base_widgets.dart' show Components;
-import 'package:core_widgets/base_widgets.dart' as base show MenuBar, MenuBarItemState, MenuBarState, PopupMenu;
+import 'package:core_widgets/base_widgets.dart'
+    as base
+    show MenuBar, MenuBarItemState, MenuBarState, PopupMenuState, ContextMenuState;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart' show Event;
 import 'package:core_widgets/flutter_widgets.dart';
@@ -18,28 +20,11 @@ part 'triggers.dart';
 part 'win7.dart';
 part 'win10.dart';
 
-/// Windows 命令面板。只提供外观，级联、悬停、快捷键、语义及关闭顺序由核心菜单负责。
-///
-/// 支持独立展示；用于弹窗时选用 [WinPopupMenu] 或 [WinContextMenu]。
-/// 字符串标题以 (A) 或（A）等单个字母或数字收尾时，在当前面板按对应按键打开分支或执行命令。
-class const WinMenu({
-  super.key,
-  required final List<MenuItem> items,
+/// 命令标题末尾的 (A) 或（A）为助记键。窗口过窄时改为带返回行的子菜单。
+class WinMenuState extends MenuState {
+  late _MenuSkin _skin;
+  _MenuCues? _cues;
 
-  /// 优先于 Windows 默认样式；各行、各分支仍能局部覆盖。
-  final MenuStyle? style,
-
-  /// 首次展示时让面板接管键盘；常驻工具区可关闭此项。
-  final bool autofocus = true,
-  final HoverIntent hoverIntent = Menu.defaultHoverIntent,
-  final EdgeInsets viewportPadding = const EdgeInsets.all(4),
-
-  /// 完成命令或在根面板按 Escape 时请求关闭。
-  final VoidCallback? onClose,
-
-  /// 仅转发各级菜单都未处理的按键，例如菜单栏的横向切换。
-  final KeyEventResult Function(KeyEvent)? onUnhandledKey,
-}) extends StatelessWidget {
   // 需要用户继续输入的 Windows 命令会在助记键之后显示省略号，如“全部提取(A)…”。
   static final _suffix = RegExp(r'[（(]([a-z0-9])[）)](?: *(?:…{1,2}|\.{3}))?$', caseSensitive: false);
 
@@ -83,21 +68,29 @@ class const WinMenu({
 
   @override
   Widget build(BuildContext context) {
-    final skin = _MenuSkin(context, viewportPadding: viewportPadding);
-    return Menu(
-      items: items,
-      style: skin.panel.merge(style),
-      itemBuilder: skin.decorateRow,
-      itemStyleBuilder: skin.branchStyle,
-      itemTitleBuilder: _MenuCues.visible(context) ? _cue : null,
-      desktop: !skin.inline,
-      backIcon: _MenuSkin.backIcon,
-      autofocus: autofocus,
-      hoverIntent: hoverIntent,
-      viewportPadding: viewportPadding,
-      onClose: onClose,
-      accessKey: _accessKey,
-      onUnhandledKey: onUnhandledKey,
-    );
+    _cues = context.dependOnInheritedWidgetOfExactType<_MenuCues>();
+    _skin = _MenuSkin(context, viewportPadding: widget.viewportPadding, shell: _cues?.shell ?? false);
+    return super.build(context);
   }
+
+  @override
+  MenuStyle buildDefaultStyle() => _skin.panel.merge(super.buildDefaultStyle());
+
+  @override
+  Style? buildItemStyle(BuildContext context, MenuItem item, MenuStyle style) => _skin.branchStyle(context, item);
+
+  @override
+  Widget decorateItem(MenuItem item, Div row) => _skin.decorateRow(context, item, row);
+
+  @override
+  Object? buildItemTitle(MenuItem item) => _cues?.enabled == true ? _cue(item) : item.title;
+
+  @override
+  Object get backIcon => widget.backIcon ?? _MenuSkin.backIcon;
+
+  @override
+  bool get desktop => widget.desktop ?? (!_skin.inline && (_cues?.shell != true || super.desktop));
+
+  @override
+  String? Function(MenuItem) get accessKey => widget.accessKey ?? _accessKey;
 }

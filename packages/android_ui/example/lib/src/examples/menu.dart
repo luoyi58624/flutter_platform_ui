@@ -34,25 +34,25 @@ class _MenuExampleState extends State<MenuExample> {
   @override
   Widget build(BuildContext context) {
     final starred = _stars.contains(_current);
-    final commands = AndroidMenu(
+    final commands = Menu(
       autofocus: false,
       viewportPadding: const .all(8),
       items: [
-        const AndroidMenuItem.group(title: '文件操作'),
-        AndroidMenuItem(title: '复制名称', leading: Icons.content_copy, shortcut: .copy, onPressed: _copyName),
-        AndroidMenuItem(
+        const MenuItem.group(title: '文件操作'),
+        MenuItem(title: '复制名称', leading: Icons.content_copy, shortcut: .copy, onPressed: _copyName),
+        MenuItem(
           title: starred ? '取消收藏' : '收藏',
           leading: starred ? Icons.star : Icons.star_border,
           onPressed: () => setState(() => starred ? _stars.remove(_current) : _stars.add(_current)),
         ),
-        const AndroidMenuItem(title: '重命名', leading: Icons.edit_outlined, disabled: true),
-        const AndroidMenuItem.divider(),
-        AndroidMenuItem(
+        const MenuItem(title: '重命名', leading: Icons.edit_outlined, disabled: true),
+        const MenuItem.divider(),
+        MenuItem(
           title: '排序方式',
           leading: Icons.sort,
           children: [
             for (final sort in ['名称', '修改时间', '大小'])
-              AndroidMenuItem(title: sort, selected: _sort == sort, onPressed: () => setState(() => _sort = sort)),
+              MenuItem(title: sort, selected: _sort == sort, onPressed: () => setState(() => _sort = sort)),
           ],
         ),
       ],

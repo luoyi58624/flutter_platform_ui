@@ -505,8 +505,8 @@ extension _TaskCommands on _TaskState {
               itemCount: apps.length,
               itemBuilder: (context, i) {
                 final task = apps[i];
-                return WinContextMenu(
-                  getItems: () => [
+                return ContextMenu(
+                  getMenus: () => [
                     .new(title: '切换到(S)', onPressed: () => _switchTo(task)),
                     .new(title: '结束任务(E)', onPressed: () => _end(task)),
                     .new(title: '运行新任务(N)', onPressed: _newTask),

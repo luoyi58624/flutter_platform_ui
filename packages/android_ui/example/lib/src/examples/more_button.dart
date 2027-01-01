@@ -19,7 +19,7 @@ class _MoreButtonExampleState extends State<MoreButtonExample> {
     tooltip: '切换按钮样式',
     menus: [
       for (final (index, name) in names.indexed)
-        AndroidMenuItem(title: name, selected: _current == index, onPressed: () => setState(() => _current = index)),
+        MenuItem(title: name, selected: _current == index, onPressed: () => setState(() => _current = index)),
     ],
   );
 

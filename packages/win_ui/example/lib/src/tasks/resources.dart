@@ -307,10 +307,10 @@ class _ResourcesState extends State<ResourcesApp> {
           builder: (_, box) {
             final narrow = box.maxWidth < 545;
             final charts = narrow ? _narrowGraphs : _graphs;
-            final content = WinContextMenu(
+            final content = ContextMenu(
               popupKey: _popup,
               triggers: const {.longPress},
-              getItems: _rowCommands,
+              getMenus: _rowCommands,
               child: WinScrollFrame(
                 fixedTracks: const {.vertical},
                 child: Scroll(

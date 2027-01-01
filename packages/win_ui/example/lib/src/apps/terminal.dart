@@ -119,8 +119,8 @@ class _TerminalState extends State<TerminalApp> {
     final output = model.transcript;
     return Div(
       style: .new(bgColor: .new(_colors[model.color >> 4])),
-      child: WinContextMenu(
-        getItems: _edit,
+      child: ContextMenu(
+        getMenus: _edit,
         child: Div(
           event: .new(
             behavior: .translucent,

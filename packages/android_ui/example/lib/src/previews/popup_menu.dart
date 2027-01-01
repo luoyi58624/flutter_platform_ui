@@ -30,16 +30,16 @@ class _PopupMenuPreviewState extends State<PopupMenuPreview> {
           runSpacing: 8,
           crossAxisAlignment: .center,
           children: [
-            AndroidPopupMenu(
+            PopupMenu(
               menus: [
                 for (final sort in ['名称', '修改时间', '大小'])
-                  AndroidMenuItem(title: sort, selected: _sort == sort, onPressed: () => setState(() => _sort = sort)),
-                const AndroidMenuItem.divider(),
-                AndroidMenuItem(
+                  MenuItem(title: sort, selected: _sort == sort, onPressed: () => setState(() => _sort = sort)),
+                const MenuItem.divider(),
+                MenuItem(
                   title: '更多操作',
                   children: [
-                    AndroidMenuItem(title: action, onPressed: _toggleStar),
-                    const AndroidMenuItem(title: '删除', disabled: true),
+                    MenuItem(title: action, onPressed: _toggleStar),
+                    const MenuItem(title: '删除', disabled: true),
                   ],
                 ),
               ],

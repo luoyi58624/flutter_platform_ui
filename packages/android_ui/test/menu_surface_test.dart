@@ -45,7 +45,7 @@ void main() {
                 style: .new(bgColor: panel),
                 items: [MenuItem(title: '文件', children: commands)],
               ),
-              AndroidMenu(
+              Menu(
                 style: .new(
                   style: .new(bgColor: panel, boxShadow: []),
                 ),
@@ -93,9 +93,9 @@ void main() {
     Future<Color> background(Style theme) async {
       await t.pumpWidget(
         AndroidTestHost.build(
-          AndroidMenu(
+          Menu(
             style: .new(style: theme),
-            items: const [AndroidMenuItem(title: '保存')],
+            items: const [MenuItem(title: '保存')],
           ),
           brightness: .dark,
         ),
@@ -117,10 +117,10 @@ void main() {
     for (final mode in Brightness.values) {
       await t.pumpWidget(
         AndroidTestHost.build(
-          const AndroidMenu(
+          const Menu(
             items: [
-              AndroidMenuItem(title: '复制', autofocus: true, shortcut: .copy, leading: Icons.content_copy),
-              AndroidMenuItem(title: '收藏', selected: true),
+              MenuItem(title: '复制', autofocus: true, shortcut: .copy, leading: Icons.content_copy),
+              MenuItem(title: '收藏', selected: true),
             ],
           ),
           brightness: mode,
@@ -192,10 +192,10 @@ void main() {
                   children: [
                     ListTile(title: '列表', onTap: (_) => calls++),
                     ListTile(title: '选中', selected: true, onTap: (_) => calls++),
-                    AndroidMenu(
+                    Menu(
                       autofocus: false,
                       style: const .new(style: .new(boxShadow: [])),
-                      items: [AndroidMenuItem(title: '命令', onPressed: () => calls++)],
+                      items: [MenuItem(title: '命令', onPressed: () => calls++)],
                     ),
                   ],
                 ),
@@ -244,7 +244,7 @@ void main() {
           key: boundary,
           child: Div(
             style: const .new(bgColor: .new(0xffffffff), vars: {Tokens.currentBgColor: Color(0xffffffff)}),
-            child: AndroidMenu(
+            child: Menu(
               style: const .new(
                 style: .new(bgColor: .new(0x88000000), boxShadow: []),
               ),
@@ -328,7 +328,7 @@ void main() {
           style: .new(
             vars: {Tokens.menu: MenuStyle(itemStyle: .new(bgColor: dark))},
           ),
-          child: AndroidMenu(items: commands),
+          child: Menu(items: commands),
         ),
       ),
     );
@@ -358,7 +358,7 @@ void main() {
     final log = <int>[];
     await t.pumpWidget(
       AndroidTestHost.build(
-        AndroidPopupMenu(
+        PopupMenu(
           menus: [for (var i = 0; i < 40; i++) MenuItem(title: '命令 $i', disabled: i == 8, onPressed: () => log.add(i))],
           child: const Div(
             key: target,

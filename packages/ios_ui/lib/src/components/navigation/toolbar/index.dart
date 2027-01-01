@@ -1,12 +1,12 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/base_widgets.dart' show TokenExt;
+import 'package:core_widgets/base_widgets.dart' show TokenExt, PopupMenu;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
 import '../../../app/index.dart';
-import '../../../menus/menu/index.dart';
+
 import '../../skin/glass.dart';
 import '../../skin/index.dart';
 import '../../skin/selection/index.dart';
@@ -132,19 +132,20 @@ class _ToolbarState extends State<IosToolbar> {
             }
             final overflow = visible < commands.length;
             if (overflow) {
+              final danger = IosColors.systemRed.resolveFrom(context);
               if (groups.isEmpty) groups.add([]);
               groups.last.add(
-                IosMenuAnchor(
+                PopupMenu(
                   popupKey: _more,
                   placement: .top,
                   triggers: const {},
-                  items: [
+                  menus: [
                     for (final item in commands.skip(visible))
                       .new(
-                        child: item.label,
+                        title: item.label,
                         leading: item.icon,
                         selected: item.selected ? true : null,
-                        isDestructiveAction: item.isDestructiveAction,
+                        style: item.isDestructiveAction ? .new(color: danger, iconColor: danger) : null,
                         disabled: item.onPressed == null,
                         onPressed: item.onPressed,
                       ),

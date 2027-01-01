@@ -28,26 +28,23 @@ class const AndroidMenuListExample({super.key}) extends HookWidget {
         spacing: 14,
         children: [
           // #region usage
-          AndroidMenu(
+          Menu(
             autofocus: false,
             items: [
-              const AndroidMenuItem.group(title: 'Document'),
-              AndroidMenuItem(
-                title: 'Save',
-                onPressed: () => action.value = 'Saved',
-              ),
-              AndroidMenuItem(
+              const MenuItem.group(title: 'Document'),
+              MenuItem(title: 'Save', onPressed: () => action.value = 'Saved'),
+              MenuItem(
                 title: 'Export',
                 children: [
                   for (final ext in ['PDF', 'PNG'])
-                    AndroidMenuItem(
+                    MenuItem(
                       title: ext,
                       onPressed: () => action.value = 'Export: $ext',
                     ),
                 ],
               ),
-              const AndroidMenuItem.divider(),
-              const AndroidMenuItem(title: 'Delete', disabled: true),
+              const MenuItem.divider(),
+              const MenuItem(title: 'Delete', disabled: true),
             ],
           ),
           // #endregion usage

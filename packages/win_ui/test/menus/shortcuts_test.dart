@@ -54,9 +54,9 @@ void main() {
     await t.pumpWidget(
       window(
         bar,
-        WinContextMenu(
+        ContextMenu(
           popupKey: popup,
-          items: [
+          menus: [
             const MenuItem.group(title: '分组'),
             const MenuItem(title: '不可用', disabled: true),
             MenuItem(title: '还原', onPressed: () => selected.add(1)),
@@ -91,9 +91,9 @@ void main() {
       await t.pumpWidget(
         window(
           bar,
-          WinContextMenu(
+          ContextMenu(
             popupKey: popup,
-            items: const [MenuItem(title: '粘贴')],
+            menus: const [MenuItem(title: '粘贴')],
             child: native
                 ? EditableText(
                     controller: controller,
@@ -165,9 +165,9 @@ void main() {
             mainAxisSize: MainAxisSize.min,
             children: [
               Input(focusNode: search, autofocus: true),
-              WinContextMenu(
+              ContextMenu(
                 popupKey: popup,
-                items: const [MenuItem(title: '属性')],
+                menus: const [MenuItem(title: '属性')],
                 child: ListTile(key: row, title: '会议记录.docx', onTap: (_) {}),
               ),
             ],

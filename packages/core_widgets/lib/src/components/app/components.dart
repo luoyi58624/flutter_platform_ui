@@ -32,7 +32,9 @@ import '../forms/slider/slider.dart' show SliderState;
 import '../forms/switch/default.dart' show DefaultSwitchState;
 import '../forms/switch/switch.dart' show SwitchState;
 import '../navigation/layout/index.dart' show BottomTabBarState, AppBarState;
+import '../overlays/context_menu.dart' show ContextMenuState;
 import '../overlays/dialog/dialog.dart' show DialogState;
+import '../overlays/popup_menu.dart' show PopupMenuState;
 import '../overlays/tooltip/tooltip.dart' show TooltipState;
 import '../navigation/tabs/tabs.dart' show TabsState;
 import 'theme.dart' show ThemeType, Tokens;
@@ -161,6 +163,19 @@ class Components {
 
   /// 使用当前设计的输入框，文档、焦点和选区始终由这一份状态管理。
   InputState createInputState() => InputState();
+
+  /// 共用菜单数据和开启条件，平台保留自己的焦点与过渡。
+  ContextMenuState createContextMenuState() => .new();
+
+  /// 共用菜单数据和开启条件，平台保留自己的焦点与过渡。
+  PopupMenuState createPopupMenuState() => .new();
+
+  /// 下拉列表保留编辑焦点，只按设计预设选取进退过渡。
+  @internal
+  PopupTransition? get dropdownTransition => null;
+
+  /// 菜单共用层级、焦点与命令分发，各端只提供呈现和输入习惯。
+  MenuState createMenuState() => .new();
 
   /// 所有面板共用滚动、焦点、键盘及标题语义。
   DialogState createDialogState() => .new();

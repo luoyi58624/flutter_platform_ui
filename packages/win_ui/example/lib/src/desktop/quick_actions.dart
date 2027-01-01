@@ -104,8 +104,8 @@ class const DesktopQuickAction(
       onPressed: onSelect ?? () => _invoke(s),
     );
     if (onSelect != null) return tile;
-    return WinContextMenu(
-      items: [
+    return ContextMenu(
+      menus: [
         if (action.settingsPage != null)
           MenuItem(
             title: '转到“设置”',
@@ -260,8 +260,8 @@ class _ActionsState extends State<DesktopQuickActions> {
     final index = items.indexOf(item);
     final selected = _selected == item;
     final tile = DesktopQuickAction(item, onSelect: () => setState(() => _select(item)));
-    return WinContextMenu(
-      items: [
+    return ContextMenu(
+      menus: [
         MenuItem(
           title: '向前移动',
           disabled: index == 0,

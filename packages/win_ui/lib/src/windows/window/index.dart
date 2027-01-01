@@ -7,7 +7,7 @@ import 'package:flutter/rendering.dart' show OffsetLayer, RenderRepaintBoundary;
 import 'package:flutter/services.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 
-import 'package:core_widgets/base_widgets.dart' show Components;
+import 'package:core_widgets/base_widgets.dart' show Components, ContextMenu;
 import 'package:core_widgets/cores.dart' show Div, MenuItem, PointerEventDetails, PopupState, Text;
 import 'package:core_widgets/cores.dart' as core show Positioned, Stack;
 import 'package:core_widgets/foundation.dart' show Shortcut;
@@ -17,7 +17,6 @@ import '../../app/index.dart';
 import '../../components/basic/command/index.dart';
 import '../../components/skin/index.dart';
 import '../../components/basic/symbol/index.dart';
-import '../../menus/index.dart';
 
 part 'host.dart';
 part 'snap.dart';

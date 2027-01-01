@@ -37,18 +37,15 @@ void main() {
       expect(clause, matches(RegExp(r'^show\s+')));
       final names = clause.substring(4).split(',').map((name) => name.trim());
       const implementations = {
-        'ContextMenu',
         'Scaffold',
         'Skeleton',
         'Preview',
         'LoadingWidget',
         'Watermark',
         'DialogActions',
-        'Dropdown',
         'MenuBar',
         'Notice',
         'PickerField',
-        'PopupMenu',
       };
       expect(names.where(implementations.contains), isEmpty);
     }

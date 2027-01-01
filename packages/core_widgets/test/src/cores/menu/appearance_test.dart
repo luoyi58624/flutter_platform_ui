@@ -1,6 +1,6 @@
 import 'dart:ui' show SemanticsRole;
 
-import 'package:core_widgets/base_widgets.dart' show Tokens;
+import 'package:core_widgets/base_widgets.dart' show Components, Tokens;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/foundation.dart';
@@ -11,25 +11,37 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../support/el_test_app.dart';
 
 /// 模拟品牌只提供样式与行装饰，不触碰菜单自己的状态或事件。
-class _Preset {
-  MenuItemStyleBuilder get menuItemStyleBuilder =>
-      (_, item) => item.isGroup
+class _Preset extends Components {
+  @override
+  MenuState createMenuState() => _MenuState();
+}
+
+class _MenuState extends MenuState {
+  @override
+  Style buildItemStyle(BuildContext context, MenuItem item, MenuStyle style) => item.isGroup
       ? Style(minHeight: 32, padding: .symmetric(horizontal: 10), fontSize: 12)
       : item.isDivider
       ? Style(height: 3, margin: .symmetric(vertical: 5))
       : Style(
           minHeight: 44,
+          color: Div.of(context).getVar<Color>(#rowInk),
           padding: .symmetric(horizontal: 8),
           onSelected: Style(bgColor: Color(0xff123456)),
         );
 
-  MenuItemBuilder get menuItemBuilder => (_, item, row) {
+  @override
+  Widget decorateItem(MenuItem item, Div row) {
     assert(!item.isDivider && !item.isGroup);
     return KeyedSubtree(key: ValueKey('decorated:${item.title}'), child: row);
-  };
+  }
 }
 
 void main() {
+  setUp(() {
+    final original = Components.instance;
+    addTearDown(() => Components.instance = original);
+    Components.instance = _Preset();
+  });
   Finder label(String title) => find.byWidgetPredicate((w) => w is Text && w.data == title);
   Finder row(String title) => find
       .ancestor(
@@ -42,8 +54,6 @@ void main() {
     home: Center(
       child: Menu(
         desktop: desktop,
-        itemBuilder: _Preset().menuItemBuilder,
-        itemStyleBuilder: _Preset().menuItemStyleBuilder,
         items: items,
         onClose: close,
         style:
@@ -254,7 +264,6 @@ void main() {
               style: Style(width: 180, vars: {#rowInk: Color(0xffabcdef)}),
               itemStyle: Style(),
             ),
-            itemStyleBuilder: (context, _) => Style(color: Div.of(context).getVar<Color>(#rowInk)),
           ),
         ),
       ),

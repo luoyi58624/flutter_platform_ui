@@ -1,4 +1,4 @@
-import 'package:core_widgets/base_widgets.dart' show Button, PopupMenu, TokenExt;
+import 'package:core_widgets/base_widgets.dart' show Button, PopupMenu, TokenExt, ContextMenuState, PopupMenuState;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
@@ -9,120 +9,29 @@ import '../../components/skin/index.dart';
 part 'ios18.dart';
 part 'ios26.dart';
 
-/// 锚定菜单与上下文菜单共用的命令。含子项时进入子菜单，不调用父项回调。
-class IosMenuItem extends MenuItem {
-  /// 为 [selected] 显式传入布尔值可在叶子项末尾显示勾选状态。
-  const IosMenuItem({
-    required Object child,
-    super.onPressed,
-    super.disabled,
-    super.leading,
-    super.trailing,
-    super.selected,
-    super.autofocus,
-    super.shortcut,
-    super.style,
-    List<IosMenuItem> children = const [],
-    this.isDestructiveAction = false,
-  }) : super(title: child, children: children);
-
-  /// 分隔线不进入键盘、滑选和快捷键序列。
-  const IosMenuItem.divider() : isDestructiveAction = false, super.divider();
-
-  /// 菜单内的分组标题，不可操作。
-  const IosMenuItem.group(Object title) : isDestructiveAction = false, super.group(title: title);
-
-  /// 破坏性操作显示系统红色。
-  final bool isDestructiveAction;
-}
-
-/// 将自定义触发区域连接到弹出菜单。支持视口避让、分组、子菜单和键盘导航。
-class IosMenuAnchor extends StatelessWidget {
-  /// 默认轻点触发。设 [triggers] 为空可以只通过 [popupKey] 控制开关。
-  const IosMenuAnchor({
-    super.key,
-    required this.child,
-    required this.items,
-    this.popupKey,
-    this.placement,
-    this.triggers = const {.click},
-    this.viewportPadding = const .all(8),
-    this.spacing = 6,
-    this.onOpenChanged,
-    this.style,
-  });
-
-  /// 菜单定位和触发的区域。
-  final Widget child;
-
-  /// 空列表不打开菜单。
-  final List<IosMenuItem> items;
-
-  /// 控制弹出层，例如调用 currentState?.open()。
-  final GlobalKey<PopupState>? popupKey;
-
-  /// 展开方向，默认位于下方的阅读起始侧。
-  final PopupPlacement? placement;
-
-  /// 支持点击、长按、悬停和右键等。
-  final Set<PopupTrigger> triggers;
-
-  /// 距可用视口的最小留白和锚点间距。
-  final EdgeInsets viewportPadding;
-  final double spacing;
-
-  /// 展开或完全收起时通知。
-  final ValueChanged<bool>? onOpenChanged;
-
-  /// 自定义列表项和面板样式。
-  final MenuStyle? style;
-
-  @override
-  Widget build(BuildContext context) => PopupMenu(
-    popupKey: popupKey,
-    menus: items,
-    placement: placement ?? PopupPlacement.bottomLeading(context),
-    viewportPadding: viewportPadding,
-    triggers: triggers,
-    onOpenChanged: onOpenChanged,
-    spacing: spacing,
-    transition: MediaQuery.disableAnimationsOf(context) ? null : const .connected(),
-    menuBuilder: (context, items) => IosMenuPanel.build(context, items, viewportPadding: viewportPadding, style: style),
-    child: child,
-  );
-}
-
 /// 自带可聚焦触发按钮的下拉菜单，空菜单或显式禁用时不可操作。
-class IosMenuButton extends StatefulWidget {
-  /// 按钮支持文字、图标或自定义内容。
-  const IosMenuButton({
-    super.key,
-    required this.child,
-    required this.items,
-    this.semanticLabel,
-    this.disabled = false,
-    this.placement,
-    this.onOpenChanged,
-    this.style,
-  });
+///
+/// 按钮支持文字、图标或自定义内容。
+class const IosMenuButton({
+  super.key,
 
   /// 按钮内容，纯图标按钮应提供 [semanticLabel]。
-  final Object child;
-  final String? semanticLabel;
+  required final Object child,
 
   /// 菜单项。
-  final List<IosMenuItem> items;
+  required final List<MenuItem> items,
+  final String? semanticLabel,
 
   /// 禁用时关闭正在展示的面板。
-  final bool disabled;
+  final bool disabled = false,
 
   /// 优先展开的位置和开关回调。
-  final PopupPlacement? placement;
-  final ValueChanged<bool>? onOpenChanged;
+  final PopupPlacement? placement,
+  final ValueChanged<bool>? onOpenChanged,
 
   /// 只应用到触发按钮。
-  final Style? style;
-
+  final Style? style,
+}) extends StatefulWidget {
   @override
   State<IosMenuButton> createState() => _MenuButtonState();
 }
@@ -142,9 +51,9 @@ class _MenuButtonState extends State<IosMenuButton> {
   }
 
   @override
-  Widget build(BuildContext context) => IosMenuAnchor(
+  Widget build(BuildContext context) => PopupMenu(
     popupKey: _popup,
-    items: widget.items,
+    menus: widget.items,
     placement: widget.placement,
     triggers: const {},
     onOpenChanged: widget.onOpenChanged,
@@ -162,28 +71,13 @@ typedef _MenuSkin = ({double inset, double opacity, double radius, BorderRadius?
 
 const _shadow = <BoxShadow>[.new(color: .new(0x28000000), blurRadius: 18, offset: .new(0, 5))];
 
-/// 所有 iOS 菜单共用面板外观，命中、导航、弹层开关仍由 Menu 处理。
-abstract final class IosMenuPanel {
-  static Widget build(
-    BuildContext context,
-    List<MenuItem> items, {
-    required EdgeInsets viewportPadding,
-    MenuStyle? style,
-    VoidCallback? onClose,
-  }) => Menu(
-    items: items,
-    viewportPadding: viewportPadding,
-    backIcon: _back,
-    onClose: onClose ?? Popup.of(context).close,
-    itemStyleBuilder: _commandStyle,
-    style: styleOf(context).merge(style),
-  );
+/// 标准和玻璃菜单共享命令、焦点与触屏返回行为。
+class IosMenuState extends MenuState {
+  @override
+  Object get backIcon => widget.backIcon ?? _back;
 
-  static Style? _commandStyle(BuildContext context, MenuItem item) {
-    if (item is! IosMenuItem || !item.isDestructiveAction) return null;
-    final danger = Color(Div.of(context).isDark ? 0xffff453a : 0xffff3b30);
-    return .new(color: danger, iconColor: danger);
-  }
+  @override
+  MenuStyle buildDefaultStyle() => styleOf(context).merge(super.buildDefaultStyle());
 
   /// 弹出菜单、选区右键菜单和收纳面板使用相同的圆角、字号与按压反馈。
   static MenuStyle styleOf(BuildContext context) {
@@ -248,4 +142,25 @@ abstract final class IosMenuPanel {
     '<svg viewBox="0 0 16 16"><path d="m11 2-6 6 6 6" stroke="currentColor" stroke-width="2" fill="none"/></svg>',
     matchTextDirection: true,
   );
+}
+
+/// 右键菜单留出安全边距。
+class IosContextMenuState extends ContextMenuState {
+  @override
+  EdgeInsets get viewportPadding => widget.viewportPadding ?? const .all(8);
+
+  @override
+  PopupTransition? get defaultTransition => (MediaQuery.disableAnimationsOf(context) ? null : const .connected());
+}
+
+/// 默认从锚点的阅读起始侧展开。
+class IosPopupMenuState extends PopupMenuState {
+  @override
+  PopupPlacement get placement => widget.placement ?? .bottomLeading(context);
+
+  @override
+  double get spacing => widget.spacing ?? 6;
+
+  @override
+  PopupTransition? get defaultTransition => (MediaQuery.disableAnimationsOf(context) ? null : const .connected());
 }

@@ -11,7 +11,7 @@ part 'ios18.dart';
 part 'ios26.dart';
 
 /// 追加当前选区的编辑命令。异步操作返回后可检查 selection.isActive 再更新界面。
-typedef IosSelectionActionsBuilder = Iterable<IosMenuItem> Function(BuildContext context, SelectionMenuState selection);
+typedef IosSelectionActionsBuilder = Iterable<MenuItem> Function(BuildContext context, SelectionMenuState selection);
 
 /// 可编辑文本和可选正文共用的触摸反馈。长按使用浮动选区栏，鼠标右键使用带快捷键的纵向菜单。
 /// 剪切、复制、粘贴与全选沿用宿主的权限、命令有效期和本地化。
@@ -39,8 +39,7 @@ class const IosSelectionStyle({
     if (state.type == .contextMenu) {
       return SelectionMenuPositioned(
         state: state,
-        builder: (context, _) =>
-            IosMenuPanel.build(context, items, viewportPadding: const .all(8), onClose: state.close),
+        builder: (context, _) => Menu(items: items, viewportPadding: const .all(8), onClose: state.close),
       );
     }
     return SelectionMenus.toolbarWith(
@@ -54,7 +53,7 @@ class const IosSelectionStyle({
 /// iOS 选区浮动工具栏。由 [IosSelectionStyle] 自动安装，也可用于自定义选区布局。
 /// 空间不足时收起尾部命令。编辑命令需要直接点击，不把栏外松手投影到剪切或粘贴。
 ///
-/// [items] 可以使用 [IosMenuItem] 声明标题和回调。
+/// [items] 可以使用 [MenuItem] 声明标题和回调。
 class const IosTextSelectionToolbar({
   super.key,
 
@@ -84,7 +83,7 @@ class _ToolbarState extends State<IosTextSelectionToolbar> with GlassSurface {
     final skin = ControlSkin.of(context);
     final contrast = MediaQuery.maybeHighContrastOf(context) == true;
     final appearance = skin.liquid ? _ios26 : _ios18;
-    final menu = IosMenuPanel.styleOf(context);
+    final menu = IosMenuState.styleOf(context);
     final panel = menu.style!;
     final ink = Div.of(context).textColor;
     return FloatingToolbar(

@@ -187,9 +187,9 @@ void main() {
                 mainAxisSize: .min,
                 children: [
                   ListTile(title: '当前', selected: true, onTap: (_) {}),
-                  AndroidMenu(
+                  Menu(
                     style: .new(style: .new(bgColor: surface)),
-                    items: const [AndroidMenuItem(title: '选中', selected: true)],
+                    items: const [MenuItem(title: '选中', selected: true)],
                   ),
                 ],
               ),
@@ -227,7 +227,7 @@ void main() {
     addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
     await t.pumpWidget(
       AndroidTestHost.build(
-        AndroidPopupMenu(
+        PopupMenu(
           popupKey: key,
           builder: (_) => const ListTile(title: '打开', subtitle: '最近文件'),
           child: const SizedBox.square(dimension: 48),

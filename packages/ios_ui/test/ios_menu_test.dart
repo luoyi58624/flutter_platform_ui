@@ -25,12 +25,16 @@ void main() {
         disabled: disabled,
         onOpenChanged: changes.add,
         items: [
-          const .group('Sort'),
-          .new(child: 'Date', selected: true, onPressed: () => calls.add('date')),
-          .new(child: 'Count', disabled: true, onPressed: () => calls.add('count')),
-          .new(child: 'Title', selected: false, onPressed: () => calls.add('title')),
+          const .group(title: 'Sort'),
+          .new(title: 'Date', selected: true, onPressed: () => calls.add('date')),
+          .new(title: 'Count', disabled: true, onPressed: () => calls.add('count')),
+          .new(title: 'Title', selected: false, onPressed: () => calls.add('title')),
           const .divider(),
-          .new(child: 'Delete', isDestructiveAction: true, onPressed: () => calls.add('delete')),
+          .new(
+            title: 'Delete',
+            style: const .new(color: .new(0xffff3b30), iconColor: .new(0xffff3b30)),
+            onPressed: () => calls.add('delete'),
+          ),
         ],
         child: 'Options',
       ),
@@ -58,14 +62,14 @@ void main() {
     final key = GlobalKey<PopupState>();
     int calls = 0;
     Widget anchor(bool empty) => host(
-      IosMenuAnchor(
+      PopupMenu(
         popupKey: key,
         triggers: const {},
-        items: [
+        menus: [
           if (!empty)
             .new(
-              child: 'Move',
-              children: [.new(child: 'Work', onPressed: () => calls++)],
+              title: 'Move',
+              children: [.new(title: 'Work', onPressed: () => calls++)],
             ),
         ],
         child: const Div(child: 'Anchor'),
@@ -187,14 +191,14 @@ void main() {
       await tester.pumpWidget(bar(154));
       await tester.pumpAndSettle();
       expect(label('B'), findsNothing);
-      await tester.tap(find.byType(IosMenuAnchor));
+      await tester.tap(find.byType(PopupMenu));
       await tester.pumpAndSettle();
       await tester.tap(label('C'));
       await tester.pumpAndSettle();
       expect(calls, ['B', 'C']);
       await tester.pumpWidget(bar(320));
       await tester.pumpAndSettle();
-      expect(find.byType(IosMenuAnchor), findsNothing);
+      expect(find.byType(PopupMenu), findsNothing);
     });
 
     testWidgets('$version 工具栏默认越界跟随且收纳后不串组，更多与破坏性操作必须实际命中', (tester) async {
@@ -230,11 +234,11 @@ void main() {
       expect(calls, ['Delete']);
       await tester.pumpWidget(bar(201));
       await tester.pumpAndSettle();
-      expect(find.byType(IosMenuAnchor), findsOneWidget);
+      expect(find.byType(PopupMenu), findsOneWidget);
       expect(label('Delete'), findsNothing);
       await slide('A', center('B').translate(0, -100));
       expect(calls, ['Delete', 'A']);
-      await slide('B', tester.getCenter(find.byType(IosMenuAnchor)).translate(0, -100));
+      await slide('B', tester.getCenter(find.byType(PopupMenu)).translate(0, -100));
       expect(label('Delete'), findsNothing);
       expect(calls, ['Delete', 'A']);
     });

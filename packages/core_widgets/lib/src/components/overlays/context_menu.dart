@@ -1,4 +1,9 @@
 import 'package:core_widgets/cores.dart';
+
+import 'popup_menu.dart' show MenuTransition;
+
+import '../app/index.dart' show Components;
+
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart' hide Animation;
 
@@ -13,13 +18,13 @@ class const ContextMenu({
   final Offset offset = Offset.zero,
 
   /// 菜单与可用视口四边的最小间距。
-  final EdgeInsets viewportPadding = EdgeInsets.zero,
+  final EdgeInsets? viewportPadding,
 
   /// 覆盖默认触发方式。传空集合时只响应手动打开。
   final Set<PopupTrigger>? triggers,
 
   /// 当前菜单的过渡。
-  final PopupTransition? transition,
+  final PopupTransition? transition = const MenuTransition(),
 
   /// 面板实际打开或关闭时通知，换坐标不重复通知。
   final ValueChanged<bool>? onOpenChanged,
@@ -40,56 +45,65 @@ class const ContextMenu({
   /// 传给此实例使用的面板样式。
   final MenuStyle? style,
 
-  /// 触屏子菜单返回标记。
-  final Object? backIcon,
-
-  /// 指定 [Menu.desktop] 的交互模式。默认按平台选择；狭窄窗口可传 false 使用原位返回。
-  final bool? desktop,
-
-  /// 菜单行装饰和局部样式，由调用方提供。
-  final MenuItemBuilder? itemBuilder,
-  final MenuItemStyleBuilder? itemStyleBuilder,
-
-  /// 当前层的单字符助记键解析规则，参见 [Menu.accessKey]。自定义 [builder] 不受影响。
-  final String? Function(MenuItem)? accessKey,
-
   /// 各层子菜单的悬停展开和失焦收起延迟，见 [Menu.hoverIntent]。不改变根菜单的触发方式。
   final HoverIntent hoverIntent = Menu.defaultHoverIntent,
 
   /// 接收触发事件的区域。
   required final Widget child,
-}) extends StatelessWidget {
-  List<MenuItem> get _items => getMenus?.call() ?? menus ?? const [];
+}) extends StatefulWidget {
+  @override
+  // ignore: no_logic_in_create_state
+  ContextMenuState createState() => Components.instance.createContextMenuState();
+}
+
+/// 指针、键盘打开同一个 Popup。动态命令先做空列表检查，在面板内再读取本次内容。
+class ContextMenuState extends State<ContextMenu> {
+  @protected
+  GlobalKey<PopupState>? get popupKey => widget.popupKey;
+
+  @protected
+  EdgeInsets get viewportPadding => widget.viewportPadding ?? .zero;
+
+  @protected
+  PopupTransition? get defaultTransition => null;
+
+  @protected
+  TransitionBuilder? get popupBuilder => widget.popupBuilder;
+
+  /// 在确定有可用内容后通知平台本次打开，空列表仍允许事件交给外层。
+  @protected
+  void onOpening() {}
 
   @override
   Widget build(BuildContext context) {
+    // 退场中的浮层只读打开时绑定的命令源，不能读取下一次点击的新菜单。
+    final source = widget;
+    final padding = viewportPadding;
+    List<MenuItem> items() => source.getMenus?.call() ?? source.menus ?? const [];
     return Popup.pointer(
       key: popupKey,
-      offset: offset,
-      viewportPadding: viewportPadding,
+      offset: source.offset,
+      viewportPadding: padding,
       preventBack: true,
-      triggers: triggers ?? const {.rightClick, .longPress},
-      onOpening: (_) => builder != null || _items.isNotEmpty,
-      onOpenChanged: onOpenChanged,
-      transition: transition,
+      triggers: source.triggers ?? const {.rightClick, .longPress},
+      onOpening: (_) {
+        if (source.builder == null && items().isEmpty) return false;
+        onOpening();
+        return true;
+      },
+      onOpenChanged: source.onOpenChanged,
+      transition: source.transition is MenuTransition ? defaultTransition : source.transition,
       popupBuilder: popupBuilder,
-      builder: builder ?? (context) => buildMenu(context, _items),
-      child: child,
+      builder:
+          source.builder ??
+          (context) => Menu.popup(
+            context,
+            items: items(),
+            style: source.style,
+            hoverIntent: source.hoverIntent,
+            viewportPadding: padding,
+          ),
+      child: source.child,
     );
   }
-
-  /// 菜单数据已经过空列表检查，品牌只需提供面板样式和行装饰。
-  @protected
-  Widget buildMenu(BuildContext context, List<MenuItem> items) => Menu.popup(
-    context,
-    items: items,
-    backIcon: backIcon,
-    desktop: desktop,
-    itemBuilder: itemBuilder,
-    itemStyleBuilder: itemStyleBuilder,
-    accessKey: accessKey,
-    style: style,
-    hoverIntent: hoverIntent,
-    viewportPadding: viewportPadding,
-  );
 }

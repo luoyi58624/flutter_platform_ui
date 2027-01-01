@@ -1,3 +1,4 @@
+import 'package:core_widgets/style.dart' show PlatformMenuStyle;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/gestures.dart' show kLongPressTimeout;
@@ -30,9 +31,8 @@ void main() {
           key: UniqueKey(),
           color: Color(0xffffffff),
           builder: (_, _) => Overlay.wrap(
-            child: AndroidContextMenu(
-              usePlatformStyle: true,
-              style: style,
+            child: ContextMenu(
+              style: PlatformMenuStyle.resolve(style),
               menus: items,
               child: Div(style: Style(bgColor: Color(0xffffffff))),
             ),
@@ -54,7 +54,7 @@ void main() {
         child: WidgetsApp(
           color: const Color(0xffffffff),
           builder: (_, _) => Overlay.wrap(
-            child: AndroidContextMenu(popupKey: key, getMenus: () => items, child: const Div()),
+            child: ContextMenu(popupKey: key, getMenus: () => items, child: const Div()),
           ),
         ),
       ),
@@ -79,9 +79,9 @@ void main() {
     final items = [MenuItem(title: '编辑')];
     final local = MenuStyle(itemStyle: Style(minHeight: 52));
     final custom = await openMenu(tester, items: items, style: local);
-    expect(custom.style.style?.fontWeight, AndroidMenuStyle.mobile.style?.fontWeight);
+    expect(custom.style.style?.fontWeight, PlatformMenuStyle.mobile.style?.fontWeight);
     expect(custom.style.itemStyle?.minHeight, 52);
-    expect((await openMenu(tester, items: items)).style, AndroidMenuStyle.mobile);
+    expect((await openMenu(tester, items: items)).style, PlatformMenuStyle.mobile);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
   testWidgets('触屏菜单保留禁用行高度，快捷键不占位但可通过外接键盘执行', (tester) async {
@@ -94,7 +94,7 @@ void main() {
       ],
     );
     final menu = find.byType(Menu);
-    expect(panel.style, AndroidMenuStyle.mobile);
+    expect(panel.style, PlatformMenuStyle.mobile);
     expect(panel.style.style?.fontWeight, FontWeight.w500);
     expect(tester.getSize(menu).height, 42 * 2 + 8);
     expect(find.byWidgetPredicate((w) => w is Div && w.child == Shortcut.copy.label), findsNothing);
@@ -286,7 +286,7 @@ void main() {
           child: WidgetsApp(
             color: Color(0xffffffff),
             builder: (_, _) => Overlay.wrap(
-              child: AndroidContextMenu(
+              child: ContextMenu(
                 transition: transition ?? slide,
                 style: const .new(itemStyle: .new(minHeight: 52)),
                 menus: [MenuItem(title: '复制')],

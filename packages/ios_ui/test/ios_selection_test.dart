@@ -166,7 +166,7 @@ void main() {
           final selected = state.selectedText;
           return [
             if (state.canReplace && selected != null)
-              .new(child: 'Caps', onPressed: () => state.replace(selected.toUpperCase())),
+              .new(title: 'Caps', onPressed: () => state.replace(selected.toUpperCase())),
           ];
         },
         body: const IosTheme(
