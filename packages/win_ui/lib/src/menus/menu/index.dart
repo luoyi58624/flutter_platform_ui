@@ -1,7 +1,6 @@
 import 'package:core_widgets/base_widgets.dart' show Components, Tokens;
 import 'package:core_widgets/base_widgets.dart' as base show MenuBarState, PopupMenuState, ContextMenuState;
 import 'package:core_widgets/cores.dart';
-import 'package:core_widgets/event.dart' show Event;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/foundation.dart' show FocusUtil, Shortcut;
 import 'package:core_widgets/style.dart';
@@ -67,7 +66,7 @@ class WinMenuState extends MenuState {
   @override
   Widget build(BuildContext context) {
     _cues = context.dependOnInheritedWidgetOfExactType<_MenuCues>();
-    _skin = _MenuSkin(context, viewportPadding: widget.viewportPadding, shell: _cues?.shell ?? false);
+    _skin = .new(context, viewportPadding: widget.viewportPadding, shell: _cues?.shell ?? false);
     return super.build(context);
   }
 

@@ -64,7 +64,7 @@ class const IosAlertDialog._(
         IosDialogAction button(bool confirm) {
           final text = confirm ? confirmText : cancelText;
           final waiting = confirm ? state.confirming : state.cancelling;
-          return IosDialogAction(
+          return .new(
             semanticLabel: text,
             isDefaultAction: isDestructiveAction
                 ? !confirm && ControlSkin.of(context)._dialog.emphasizeCancel

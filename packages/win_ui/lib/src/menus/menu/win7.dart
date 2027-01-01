@@ -2,9 +2,9 @@ part of 'index.dart';
 
 /// Win7 菜单面板、图标槽及菜单栏。
 extension on _MenuSkin {
-  LinearGradient _vertical(Color top, Color bottom) => LinearGradient(angle: 180, colors: [top, bottom]);
+  LinearGradient _vertical(Color top, Color bottom) => .new(angle: 180, colors: [top, bottom]);
 
-  List<BoxShadow> get _bevel => [BoxShadow(color: _tone(0xb3ffffff, 0x2effffff), inset: true, spreadRadius: 2)];
+  List<BoxShadow> get _bevel => [.new(color: _tone(0xb3ffffff, 0x2effffff), inset: true, spreadRadius: 2)];
   Style get _win7Highlight => .new(
     gradient: _vertical(_tone(0xfff2f8fc, 0xff52738a), _tone(0xffd8eaf5, 0xff36566d)),
     border: .all(borderColor: _tone(0xff7da2ce, 0xff719bbb)),
@@ -125,15 +125,15 @@ class const _AeroCheckFrame({required final bool dark, required final bool rtl})
     if (size.width < 28 || size.height < 20) return;
     const center = 15.0;
     final icon = Rect.fromCenter(
-      center: Offset(rtl ? size.width - center : center, size.height / 2),
+      center: .new(rtl ? size.width - center : center, size.height / 2),
       width: 19,
       height: 19,
     );
     final chip = RRect.fromRectAndRadius(icon, const .circular(2));
-    final paint = Paint()..color = Color(dark ? 0xff3e596d : 0xffd1e8f8);
+    final paint = Paint()..color = .new(dark ? 0xff3e596d : 0xffd1e8f8);
     canvas.drawRRect(chip, paint);
-    paint.style = PaintingStyle.stroke;
-    paint.color = Color(dark ? 0xff7faccb : 0xff779eba);
+    paint.style = .stroke;
+    paint.color = .new(dark ? 0xff7faccb : 0xff779eba);
     canvas.drawRRect(chip, paint);
   }
 

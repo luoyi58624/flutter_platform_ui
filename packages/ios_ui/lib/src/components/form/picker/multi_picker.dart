@@ -12,7 +12,7 @@ class IosPickerState<T extends Object> extends PickerState<T> {
     _Wheel wheel(int column) {
       final options = snapshot.columns[column];
       final selected = snapshot.selected.elementAtOrNull(column);
-      return _Wheel.options(
+      return .options(
         options,
         options.indexWhere((o) => o.value == selected),
         (value) => choose(column, value),

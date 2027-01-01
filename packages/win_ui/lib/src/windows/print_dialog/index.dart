@@ -179,11 +179,8 @@ class _PrintState extends State<_PrintSheet> {
     },
   );
 
-  Widget _propertiesButton(DialogUnits? d) => Button(
-    child: '属性(P)...',
-    onTap: (_) => _properties(),
-    style: d?.buttonStyle(ControlSkin.of(context), columns: 60),
-  );
+  Widget _propertiesButton(DialogUnits? d) =>
+      Button(child: '属性(P)...', onTap: (_) => _properties(), style: d?.buttonStyle(.of(context), columns: 60));
 
   Widget _field(int i, DialogUnits? d) {
     final page = _page(i);

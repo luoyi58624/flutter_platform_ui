@@ -168,7 +168,7 @@ class MenuState extends State<Menu> {
       // 交互模式切换时连同旧平台的浮层一起卸载，不能沿用计时器或正在飞行的行。
       _interaction.dispose();
       _open = null;
-      _popup = GlobalKey<PopupState>();
+      _popup = .new();
     }
     _platform = desktop ? _DesktopMenu(this) : _MobileMenu(this);
   }

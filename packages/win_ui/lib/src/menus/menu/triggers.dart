@@ -37,8 +37,7 @@ class WinContextMenuState extends base.ContextMenuState {
 
   /// 键盘模式优先锚定真正持焦的后代；若空列表被拒绝，允许外层继续响应。
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
-    if (!const Shortcut(LogicalKeyboardKey.contextMenu).matches(event) &&
-        !const Shortcut(LogicalKeyboardKey.f10, shift: true).matches(event)) {
+    if (!const Shortcut(.contextMenu).matches(event) && !const Shortcut(.f10, shift: true).matches(event)) {
       return .ignored;
     }
     final popup = popupKey.currentState;
@@ -47,9 +46,7 @@ class WinContextMenuState extends base.ContextMenuState {
     if (_WinCommandPanel.isComposing(focus)) return .ignored;
     final render = (focus ?? context).findRenderObject();
     if (render is! RenderBox || !render.attached || !render.hasSize) return .ignored;
-    final anchor = Directionality.of(context) == .rtl
-        ? render.size.bottomRight(Offset.zero)
-        : render.size.bottomLeft(Offset.zero);
+    final anchor = Directionality.of(context) == .rtl ? render.size.bottomRight(.zero) : render.size.bottomLeft(.zero);
     popup.open(position: render.localToGlobal(anchor));
     if (!popup.isOpen) return .ignored;
     _cues = true;
@@ -77,7 +74,7 @@ class WinSelectionStyle extends SelectionStyle {
       style: _MenuSkin(context, viewportPadding: const .all(4)).selection,
       items: [
         for (final item in SelectionMenus.items(context, state)) ...[
-          if (item.shortcut == Shortcut.selectAll) const .divider(),
+          if (item.shortcut == .selectAll) const .divider(),
           item,
         ],
       ],
@@ -132,8 +129,8 @@ class _WinCommandPanelState extends State<_WinCommandPanel> {
 
   /// Home / End 只在当前命令面板内跳转，不把焦点交给底层表格或另一层菜单。
   KeyEventResult _edge(FocusNode node, KeyEvent event) {
-    final first = const Shortcut(LogicalKeyboardKey.home).matches(event);
-    if (!first && !const Shortcut(LogicalKeyboardKey.end).matches(event)) return .ignored;
+    final first = const Shortcut(.home).matches(event);
+    if (!first && !const Shortcut(.end).matches(event)) return .ignored;
     final scope = FocusManager.instance.primaryFocus?.nearestScope;
     if (scope == null || !scope.ancestors.contains(node)) return .ignored;
     final targets = scope.traversalDescendants;

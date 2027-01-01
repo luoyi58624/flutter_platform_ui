@@ -149,7 +149,7 @@ class IosTooltipState extends TooltipState {
     final high = MediaQuery.highContrastOf(context);
     return TooltipThemeData(
       arrow: skin._popup.tooltipArrow,
-      style: Style(
+      style: .new(
         padding: const .symmetric(horizontal: 13, vertical: 8),
         maxWidth: 268,
         borderRadius: .circular(skin._popup.tooltipRadius),

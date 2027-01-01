@@ -237,7 +237,7 @@ class IosSheetRoute<T>({
 
   @override
   Widget buildModalBarrier() => AnimatedBuilder(
-    animation: Listenable.merge([animation!, _extent]),
+    animation: .merge([animation!, _extent]),
     builder: (_, _) => ModalBarrier(
       color: barrierColor.withValues(alpha: barrierColor.a * _progress(animation!.value)),
       dismissible: barrierDismissible,

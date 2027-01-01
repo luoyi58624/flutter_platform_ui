@@ -36,11 +36,11 @@ class const WinKeycap({
     final edge = skin.contrast ? ink : Color(skin.dark ? 0x33000000 : 0x1b000000);
     core.Style phase(double amount) {
       final background = Color.lerp(fill, ink, amount)!;
-      return core.Style(
+      return .new(
         bgColor: background,
         color: ink,
         iconColor: ink,
-        border: core.Border.all(borderColor: edge),
+        border: .all(borderColor: edge),
         boxShadow: const [],
       );
     }
@@ -57,14 +57,14 @@ class const WinKeycap({
       color: ink,
       iconColor: ink,
       borderRadius: BorderRadius.circular(4),
-      border: core.Border.all(borderColor: edge),
+      border: .all(borderColor: edge),
       boxShadow: [core.BoxShadow(color: .new(skin.dark ? 0x55000000 : 0x14000000), offset: const .new(0, .8))],
       onHover: phase(accent ? .11 : .06),
       onTap: phase(accent ? .18 : .12),
-      onFocusVisible: core.Style(
+      onFocusVisible: .new(
         outline: skin.focus.outline?.copyWith(outlineOffset: -2, outlineColor: accent ? ink : skin.accent),
       ),
-      onDisabled: core.Style(color: skin.muted, iconColor: skin.muted, bgColor: skin.paper, opacity: .65),
+      onDisabled: .new(color: skin.muted, iconColor: skin.muted, bgColor: skin.paper, opacity: .65),
     ).merge(style);
     return repeat
         ? WinRepeatButton(

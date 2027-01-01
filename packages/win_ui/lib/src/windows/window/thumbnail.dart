@@ -165,7 +165,7 @@ class _ThumbnailState extends State<WinWindowThumbnail> {
   Widget build(BuildContext context) => ExcludeSemantics(
     child: _image == null
         ? Center(child: SizedBox.square(dimension: 36, child: widget.window.icon))
-        : RawImage(image: _image, fit: BoxFit.contain, filterQuality: FilterQuality.medium),
+        : RawImage(image: _image, fit: .contain, filterQuality: .medium),
   );
 }
 
@@ -173,7 +173,7 @@ class _PreviewBoundary extends SingleChildRenderObjectWidget {
   const _PreviewBoundary({super.key, required super.child});
 
   @override
-  _PreviewBox createRenderObject(BuildContext context) => _PreviewBox();
+  _PreviewBox createRenderObject(BuildContext context) => .new();
 }
 
 /// 记录绘制而非布局尺寸。最小化后即使工作区缩放，也只读取已有图层的有效区域。

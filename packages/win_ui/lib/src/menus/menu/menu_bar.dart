@@ -101,7 +101,7 @@ class WinMenuBarState extends base.MenuBarState {
       },
       child: Div(
         style: _MenuSkin(context).bar(compact: _bar.compact).surface,
-        event: Event(
+        event: .new(
           onPointerDown: (e) {
             // 按下后顶层项才会接管焦点；切换同一轮菜单时不能用菜单自身覆盖归还位置。
             if (widget.disabled || e.buttons != kPrimaryButton) return;
@@ -122,7 +122,7 @@ class WinMenuBarState extends base.MenuBarState {
 
   static KeyEventResult _dispatch(KeyEvent event) {
     final key = event.logicalKey;
-    final alt = key == LogicalKeyboardKey.altLeft || key == LogicalKeyboardKey.altRight;
+    final alt = key == .altLeft || key == .altRight;
     final keyboard = HardwareKeyboard.instance;
     final modified = keyboard.isControlPressed || keyboard.isMetaPressed || keyboard.isShiftPressed;
     if (event.synthesized) {
@@ -139,8 +139,8 @@ class WinMenuBarState extends base.MenuBarState {
     if (event is KeyDownEvent || alt && event is KeyUpEvent) _alt = null;
     if (modified || !bareAlt && event is! KeyDownEvent) return .ignored;
     final withAlt = keyboard.isAltPressed;
-    final toggle = bareAlt || !withAlt && key == LogicalKeyboardKey.f10;
-    final leave = !withAlt && key == LogicalKeyboardKey.escape;
+    final toggle = bareAlt || !withAlt && key == .f10;
+    final leave = !withAlt && key == .escape;
     final label = key.keyLabel;
     if (!toggle && !leave && !_letter.hasMatch(label)) return .ignored;
 

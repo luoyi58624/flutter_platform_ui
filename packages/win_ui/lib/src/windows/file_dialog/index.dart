@@ -55,8 +55,8 @@ class const WinFileDialog({
 class _FileDialogState extends State<WinFileDialog> {
   GlobalKey<InputState>? _internal;
   FocusNode? _local;
-  GlobalKey<InputState> get _input => widget.inputKey ?? (_internal ??= GlobalKey<InputState>());
-  FocusNode get _focus => widget.focusNode ?? (_local ??= FocusNode(debugLabel: '文件名称'));
+  GlobalKey<InputState> get _input => widget.inputKey ?? (_internal ??= .new());
+  FocusNode get _focus => widget.focusNode ?? (_local ??= .new(debugLabel: '文件名称'));
   bool get _folder => widget.mode == .folder;
   bool _submitting = false;
 

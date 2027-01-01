@@ -82,7 +82,7 @@ class _RebarState<T extends Object> extends State<WinRebar<T>> {
     }
 
     return WinDraggable<_DragBand<T>>(
-      data: _DragBand<T>(this, band.value),
+      data: .new(this, band.value),
       hitTestBehavior: .opaque,
       feedback: Div(
         style: .new(

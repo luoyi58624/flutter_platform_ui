@@ -6,17 +6,17 @@ extension on _Frame {
     bgColor: accent
         ? skin.accent
         : skin.dark
-        ? const Color(0xff191919)
+        ? const .new(0xff191919)
         : paper,
     gradient: accent
         ? null
         : core.LinearGradient(
             angle: 180,
             colors: skin.dark
-                ? const [Color(0xff506478), Color(0xff2d3a46)]
+                ? const [.new(0xff506478), .new(0xff2d3a46)]
                 : window.active
-                ? const [Color(0xffe2f3ff), Color(0xffb4d8f4)]
-                : const [Color(0xfff3f6f8), Color(0xffd5e1eb)],
+                ? const [.new(0xffe2f3ff), .new(0xffb4d8f4)]
+                : const [.new(0xfff3f6f8), .new(0xffd5e1eb)],
           ),
   );
   double _win7Width(bool close, double width) => close ? width : width * .68;

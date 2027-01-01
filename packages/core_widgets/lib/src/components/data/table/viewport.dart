@@ -626,7 +626,7 @@ class _RenderTableLine(super._host, var _TableLine _line) extends _RenderLazyBox
 
   int _laidGeneration = -1;
   (int, int) _laidMiddle = (0, 0);
-  final LayerHandle<ClipRectLayer> _clip = LayerHandle<ClipRectLayer>();
+  final LayerHandle<ClipRectLayer> _clip = .new();
 
   (int, int) _span(int cell) {
     final span = _line.spans?[cell];

@@ -54,8 +54,8 @@ enum WinWindowLayout {
         if (cells == null) break;
         for (final (j, w) in lane.indexed) {
           result[w] = horizontal
-              ? Rect.fromLTRB(lines[i], cells[j], lines[i + 1], cells[j + 1])
-              : Rect.fromLTRB(cells[j], lines[i], cells[j + 1], lines[i + 1]);
+              ? .fromLTRB(lines[i], cells[j], lines[i + 1], cells[j + 1])
+              : .fromLTRB(cells[j], lines[i], cells[j + 1], lines[i + 1]);
         }
       }
       if (result.length == n) return result;

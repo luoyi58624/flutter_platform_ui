@@ -67,7 +67,7 @@ class const WinTaskbar({
   final Widget? leading,
   final Widget? trailing,
   final Widget? background,
-  final WinTaskbarEdge edge = WinTaskbarEdge.bottom,
+  final WinTaskbarEdge edge = .bottom,
   final int lanes = 1,
   final bool compact = false,
   final bool dark = true,
@@ -79,7 +79,7 @@ class const WinTaskbar({
   Widget _items(BuildContext context, Color ink, double extent) {
     final vertical = edge.vertical;
     return Stack(
-      fit: StackFit.expand,
+      fit: .expand,
       children: [
         ?background,
         Div(
@@ -95,7 +95,7 @@ class const WinTaskbar({
               width: vertical ? extent * lanes : null,
               height: vertical ? null : extent * lanes,
               child: Wrap(
-                direction: vertical ? Axis.horizontal : Axis.vertical,
+                direction: vertical ? .horizontal : .vertical,
                 children: [
                   for (final item in tasks)
                     SizedBox(
@@ -180,7 +180,7 @@ class const WinTaskButton({
           width: cellWidth,
           height: height,
           child: Stack(
-            fit: StackFit.expand,
+            fit: .expand,
             children: [
               WinCommandButton(
                 onPressed: onPressed,

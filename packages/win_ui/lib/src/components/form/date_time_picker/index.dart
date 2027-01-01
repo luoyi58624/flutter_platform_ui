@@ -1,7 +1,6 @@
 import 'package:core_widgets/base_widgets.dart' as base;
 import 'package:core_widgets/base_widgets.dart' show Button, Components, PickerThemeData, Tokens;
 import 'package:core_widgets/cores.dart' show Div, Text, StyleContext;
-import 'package:core_widgets/style.dart' as core show Style;
 import 'package:core_widgets/flutter_widgets.dart';
 
 import '../../../app/index.dart';
@@ -110,7 +109,7 @@ mixin _WindowsPicker<T extends Object> on base.PickerFieldState<T> {
     final frame = InputFrame(context, widget.style, error: validationError != null, readOnly: widget.readOnly);
     return buildTrigger(
       context,
-      style: frame.frame.merge(core.Style(cursor: SystemMouseCursors.basic, userSelect: .none)),
+      style: frame.frame.merge(.new(cursor: SystemMouseCursors.basic, userSelect: .none)),
       child: ExcludeSemantics(
         child: LayoutBuilder(
           builder: (context, box) {

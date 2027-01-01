@@ -25,7 +25,7 @@ class _MenuSkin {
     final key = (surface, dark, rtl, inline);
     final skin = _recent[key];
     if (skin != null && skin.dpr == dpr) return skin;
-    return _recent[key] = _MenuSkin._(surface, dark, rtl, inline, dpr);
+    return _recent[key] = ._(surface, dark, rtl, inline, dpr);
   }
 
   final _MenuSurface surface;
@@ -57,7 +57,7 @@ class _MenuSkin {
     matchTextDirection: true,
   );
 
-  Color _tone(int light, int night) => Color(dark ? night : light);
+  Color _tone(int light, int night) => .new(dark ? night : light);
 
   Color get _ink => _tone(0xff000000, contrast ? 0xffffffff : 0xfff0f0f0);
   Color get _disabled => _tone(0xff6d6d6d, 0xffa6a6a6);
@@ -127,7 +127,7 @@ class _MenuSkin {
   // 共享菜单栏的状态组合，避免焦点变体盖住按压和展开样式。
   _BarStyle _bar(Style surface, Style item, Style hover, Style open) {
     final normal = item.merge(
-      Style(
+      .new(
         userSelect: .none,
         onHover: hover,
         onTap: open,

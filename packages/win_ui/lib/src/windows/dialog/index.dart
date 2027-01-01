@@ -50,9 +50,9 @@ class const WinDialog({
       child: Builder(builder: builder),
     ),
     dismissible: dismissible,
-    constraints: const BoxConstraints(),
-    duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 100),
-    modalColor: const Color(0x14000000),
+    constraints: const .new(),
+    duration: MediaQuery.disableAnimationsOf(context) ? .zero : const .new(milliseconds: 100),
+    modalColor: const .new(0x14000000),
     barrierLabel: '关闭对话框',
   );
 
@@ -75,9 +75,9 @@ class const WinDialog({
             Button(autofocus: destructive, onTap: (_) => Navigator.pop(context, false), child: cancel),
           ],
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: .start,
             children: [
-              icon ?? const WinIcon(.help, size: 30, color: Color(0xff0078d4)),
+              icon ?? const WinIcon(.help, size: 30, color: .new(0xff0078d4)),
               const SizedBox(width: 16),
               Expanded(child: Text(message, style: const .new(lineHeight: 1.55))),
             ],
@@ -189,8 +189,8 @@ class _PromptState extends State<_Prompt> {
         Button(onTap: (_) => Navigator.pop(context), child: widget.cancel),
       ],
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: .stretch,
+        mainAxisSize: .min,
         spacing: 10,
         children: [
           Text(widget.message, style: const .new(lineHeight: 1.4)),
@@ -228,7 +228,7 @@ class const _DialogArea({required final double width, required final bool dismis
 }
 
 class _DialogAreaState extends State<_DialogArea> {
-  Offset _offset = Offset.zero;
+  Offset _offset = .zero;
 
   void move(Size child, Offset delta) {
     final space = _Position.space(context.size!, child);
@@ -238,7 +238,7 @@ class _DialogAreaState extends State<_DialogArea> {
 
   @override
   Widget build(BuildContext context) => Stack(
-    fit: StackFit.expand,
+    fit: .expand,
     children: [
       if (widget.dismissible)
         Div(
@@ -255,10 +255,10 @@ class _DialogAreaState extends State<_DialogArea> {
 
 class _Position(final double width, final Offset offset) extends SingleChildLayoutDelegate {
   static Offset space(Size area, Size child) =>
-      Offset(math.max(0, (area.width - child.width) / 2), math.max(0, (area.height - child.height) / 2));
+      .new(math.max(0, (area.width - child.width) / 2), math.max(0, (area.height - child.height) / 2));
 
   static Offset limit(Offset offset, Offset bounds) =>
-      Offset(offset.dx.clamp(-bounds.dx, bounds.dx), offset.dy.clamp(-bounds.dy, bounds.dy));
+      .new(offset.dx.clamp(-bounds.dx, bounds.dx), offset.dy.clamp(-bounds.dy, bounds.dy));
 
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
@@ -298,7 +298,7 @@ class _WinDialogState extends State<WinDialog> {
     return FocusScope(
       autofocus: true,
       onKeyEvent: (_, event) {
-        if (event is KeyDownEvent && event.logicalKey == LogicalKeyboardKey.escape) {
+        if (event is KeyDownEvent && event.logicalKey == .escape) {
           if (widget.closeEnabled) _close();
           return .handled;
         }

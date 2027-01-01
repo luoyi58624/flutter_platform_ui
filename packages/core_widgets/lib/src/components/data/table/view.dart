@@ -928,7 +928,7 @@ class TableState extends State<Table> {
     // 提交后列配置随之变化，过程中的列宽在下一次构建时一并清掉，中间不会闪回旧宽度。
     _controller.columnWidths = widths;
     _grid.endResize();
-    _event.onColumnWidthsChanged?.call(Map<Object, double>.unmodifiable(widths));
+    _event.onColumnWidthsChanged?.call(.unmodifiable(widths));
   }
 
   Widget _rowResizeHandle(Object rowKey) => Builder(
@@ -957,7 +957,7 @@ class TableState extends State<Table> {
           _rowResize = null;
           _controller.setRowHeight(rowKey, resize.height);
           setState(() {});
-          _event.onRowHeightsChanged?.call(Map<Object, double>.unmodifiable(_controller.rowHeights));
+          _event.onRowHeightsChanged?.call(.unmodifiable(_controller.rowHeights));
         },
         onVerticalDragCancel: (_) => setState(() => _rowResize = null),
       ),

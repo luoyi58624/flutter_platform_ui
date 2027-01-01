@@ -1,6 +1,6 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:flutter/services.dart' show KeyRepeatEvent, LogicalKeyboardKey;
+import 'package:flutter/services.dart' show KeyRepeatEvent;
 
 import '../../components/skin/index.dart';
 
@@ -172,8 +172,7 @@ abstract class _PopupRoute<T>({
       child: FocusScope(
         autofocus: requestFocus,
         includeSemantics: false,
-        onKeyEvent: (_, event) =>
-            event is KeyRepeatEvent && event.logicalKey == LogicalKeyboardKey.escape ? .handled : .ignored,
+        onKeyEvent: (_, event) => event is KeyRepeatEvent && event.logicalKey == .escape ? .handled : .ignored,
         child: KeepFocusScope(child: Builder(builder: builder)),
       ),
     );

@@ -6,12 +6,12 @@ extension on _Frame {
     bgColor: accent
         ? skin.accent
         : skin.dark
-        ? const Color(0xff191919)
+        ? const .new(0xff191919)
         : paper,
   );
   // 经典窗框的投影紧贴边缘，右下略重。拖动与停下时使用同一层，不切换阴影。
   core.BoxShadow _classicShadow(WinWindow window) =>
-      core.BoxShadow(color: .new(window.active ? 0x54000000 : 0x29000000), blurRadius: 8, offset: const .new(1.25, 2));
+      .new(color: .new(window.active ? 0x54000000 : 0x29000000), blurRadius: 8, offset: const .new(1.25, 2));
 }
 
 /// 桌面窗口贴靠预览的内缩阴影。

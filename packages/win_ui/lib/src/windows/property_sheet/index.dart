@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:core_widgets/base_widgets.dart' show Button, Components, TabItem, Tabs;
 import 'package:core_widgets/cores.dart' show Div, Scroll, Text;
 import 'package:core_widgets/style.dart' show Style;
-import 'package:flutter/services.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 
 import '../../app/index.dart';
@@ -119,11 +118,11 @@ class _SheetState<T extends Object> extends State<WinPropertySheet<T>> {
     final english = (Components.instance as WinComponents).labels == .english;
     return CallbackShortcuts(
       bindings: {
-        if (widget.onApply != null) const SingleActivator(LogicalKeyboardKey.keyA, alt: true): () => widget.onApply!(),
-        const SingleActivator(LogicalKeyboardKey.tab, control: true): () => _step(1),
-        const SingleActivator(LogicalKeyboardKey.tab, control: true, shift: true): () => _step(-1),
-        const SingleActivator(LogicalKeyboardKey.pageDown, control: true): () => _step(1),
-        const SingleActivator(LogicalKeyboardKey.pageUp, control: true): () => _step(-1),
+        if (widget.onApply != null) const SingleActivator(.keyA, alt: true): () => widget.onApply!(),
+        const SingleActivator(.tab, control: true): () => _step(1),
+        const SingleActivator(.tab, control: true, shift: true): () => _step(-1),
+        const SingleActivator(.pageDown, control: true): () => _step(1),
+        const SingleActivator(.pageUp, control: true): () => _step(-1),
       },
       child: WinDialog(
         title: widget.title,

@@ -22,7 +22,7 @@ abstract final class WinFindReplaceDialog {
     bool showWrap = false,
     String Function(TextSelection selection)? describe,
   }) {
-    if (!editor.mounted || editor.disabled || editor.isComposing) return Future.value();
+    if (!editor.mounted || editor.disabled || editor.isComposing) return .value();
     if (!editor.selection.isCollapsed && editor.selection.isValid) {
       final selected = editor.selection.textInside(editor.text);
       if (selected.isNotEmpty && !selected.contains('\n') && !selected.contains('\r')) search.term = selected;

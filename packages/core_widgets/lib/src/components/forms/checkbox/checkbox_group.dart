@@ -41,7 +41,7 @@ class const CheckboxGroup<T>({
   }
 
   @override
-  CheckboxGroupState<T> createState() => CheckboxGroupState<T>();
+  CheckboxGroupState<T> createState() => .new();
 }
 
 /// 多选分组的值和表单绑定，可通过 GlobalKey 直接读写。
@@ -55,7 +55,7 @@ class CheckboxGroupState<T> extends State<CheckboxGroup<T>>
   @override
   List<T>? coerceFormValue(Object? raw) {
     if (raw is List<T>) return raw;
-    return raw is Iterable ? List<T>.from(raw) : null;
+    return raw is Iterable ? .from(raw) : null;
   }
 
   // 每批选择只建立一次按值索引，分组订阅、数量限制及批量构建时的成员查询共用。
@@ -96,7 +96,7 @@ class CheckboxGroupScope<T> {
   /// 传集合时直接替换选择；传单值时按 min / max 限制切换。
   set modelValue(Object? value) {
     if (value is Iterable) {
-      _state.setValue(List<T>.from(value));
+      _state.setValue(.from(value));
     } else {
       toggleElement(value);
     }

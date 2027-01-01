@@ -73,7 +73,7 @@ enum WinWindowMode {
     final y = (size.height / 2).floorToDouble();
     final right = this == .right || this == .topRight || this == .bottomRight;
     final bottom = this == .bottomLeft || this == .bottomRight;
-    return Rect.fromLTRB(
+    return .fromLTRB(
       right ? x : 0,
       bottom ? y : 0,
       this == .left || this == .topLeft || this == .bottomLeft ? x : size.width,
@@ -87,7 +87,7 @@ enum WinWindowMode {
 /// 由宿主持有并释放。应用可监听它更新任务栏；连续移动不通知整个应用。
 class WinWindowManager extends ChangeNotifier {
   WinWindowManager() {
-    _current = WinWorkspace._(this, '');
+    _current = ._(this, '');
     _workspaces.add(_current);
   }
 
@@ -123,7 +123,7 @@ class WinWindowManager extends ChangeNotifier {
 
   /// 从最近使用到最久未使用的快照，包含其他工作区和最小化的窗口。
   /// 与绘制次序不同，置顶只影响绘制，不会反复排到切换器最前。
-  List<WinWindow> get recent => List.unmodifiable(_history);
+  List<WinWindow> get recent => .unmodifiable(_history);
 
   /// 当前键盘目标。桌面或任务栏可以在不关闭窗口的情况下取得焦点。
   WinWindow? get active => _current._active;
@@ -144,9 +144,9 @@ class WinWindowManager extends ChangeNotifier {
     required Widget child,
     Widget? icon,
     Widget? caption,
-    WinTitleBarStyle titleBar = const WinTitleBarStyle(),
-    Size size = const Size(850, 560),
-    Size minimumSize = const Size(280, 140),
+    WinTitleBarStyle titleBar = const .new(),
+    Size size = const .new(850, 560),
+    Size minimumSize = const .new(280, 140),
     Offset? position,
     WinWindowMode mode = .normal,
     bool resizable = true,

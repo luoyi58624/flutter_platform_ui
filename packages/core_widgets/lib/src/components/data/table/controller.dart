@@ -219,7 +219,7 @@ class TableController({
   List<TableColumn> get visibleColumns => .unmodifiable(_plansByColumn.keys);
 
   /// 当前顶层列或分组的显示顺序；拖拽表头与缓存都使用这组稳定身份。
-  List<Object> get columnOrderKeys => List<Object>.unmodifiable([
+  List<Object> get columnOrderKeys => .unmodifiable([
     for (var index = 0; index < _columns.length; index++) _topLevelColumnKeyOf(_columns[index], index),
   ]);
 
@@ -302,14 +302,14 @@ class TableController({
   Set<Object> get selectedRowKeys => UnmodifiableSetView(_selectedRowKeys);
 
   /// 直接替换选中行 key。
-  set selectedRowKeys(Iterable<Object> keys) => _replaceSelection(Set<Object>.of(keys));
+  set selectedRowKeys(Iterable<Object> keys) => _replaceSelection(.of(keys));
 
   /// 当前 [data] 中的选中行数。复用选择聚合，不为计数构建 [selectedRows] 列表。
   /// 包含其他页或已被筛掉的选中键时，用 `selectedRowKeys.length` 读取总数。
   int get selectedRowCount => _selectionAggregate(null).selectedCount;
 
   /// 当前选中行快照。
-  List<TableRow> get selectedRows => _selectedRowsCache ??= List<TableRow>.unmodifiable([
+  List<TableRow> get selectedRows => _selectedRowsCache ??= .unmodifiable([
     for (final row in _data)
       if (_selectedRowKeys.contains(rowKeyOf(row))) row,
   ]);
@@ -342,7 +342,7 @@ class TableController({
   set expandedRowKeys(Iterable<Object> keys) => _replaceExpansion(keys.toSet());
 
   /// 当前展开行快照。
-  List<TableRow> get expandedRows => List<TableRow>.unmodifiable([
+  List<TableRow> get expandedRows => .unmodifiable([
     for (final row in _data)
       if (_expandedRowKeys.contains(rowKeyOf(row))) row,
   ]);
@@ -511,7 +511,7 @@ class TableController({
   List<TableRow> sortedRows(Iterable<TableRow> rows) {
     final source = List<TableRow>.of(rows, growable: false);
     final plan = _sortPlan;
-    if (plan == null || source.length < 2) return List<TableRow>.unmodifiable(source);
+    if (plan == null || source.length < 2) return .unmodifiable(source);
     final orders = _sortTableRows(source, plan);
     return _sort!.ascending ? orders.ascending : orders.descending;
   }
@@ -972,7 +972,7 @@ class TableController({
   }
 
   static List<TableRow> _freezeData(Iterable<TableRow> data) =>
-      data is List<TableRow> ? UnmodifiableListView<TableRow>(data) : List<TableRow>.unmodifiable(data);
+      data is List<TableRow> ? UnmodifiableListView<TableRow>(data) : .unmodifiable(data);
 
   /// 复制列配置：覆盖显隐、子列与固定方向，其余字段原样保留。
   ///

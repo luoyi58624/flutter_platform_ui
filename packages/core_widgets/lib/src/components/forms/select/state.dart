@@ -45,7 +45,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
   bool _isSelected(T item) => _multi?.hasElement(item) ?? _single?.modelValue == item;
 
   /// 按模型顺序返回当前选择的不可变快照。
-  List<T> get values => List<T>.unmodifiable(_selection);
+  List<T> get values => .unmodifiable(_selection);
 
   /// 单选值，多选时为第一个值。
   T? get value => _multi?.modelValue.firstOrNull ?? _single?.modelValue;

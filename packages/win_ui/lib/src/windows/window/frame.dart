@@ -13,7 +13,7 @@ class const _Frame({
       MenuItem(title: '最大化(X)', disabled: !window.resizable || window.maximized, onPressed: window.maximize),
       const MenuItem.divider(),
     ],
-    MenuItem(title: '关闭(C)', shortcut: const Shortcut(LogicalKeyboardKey.f4, alt: true), onPressed: window.close),
+    .new(title: '关闭(C)', shortcut: const .new(.f4, alt: true), onPressed: window.close),
   ];
 
   @override
@@ -108,9 +108,9 @@ class const _Frame({
                                 ),
                               ),
                               if (bar.showMinMax) ...[
-                                _button(_Caption.minimize, window.minimize, ink, width, barHeight, aero),
+                                _button(.minimize, window.minimize, ink, width, barHeight, aero),
                                 _button(
-                                  floating ? _Caption.maximize : _Caption.restore,
+                                  floating ? .maximize : .restore,
                                   !window.resizable
                                       ? null
                                       : floating
@@ -122,12 +122,12 @@ class const _Frame({
                                   aero,
                                 ),
                               ],
-                              _button(_Caption.close, window.close, ink, width, barHeight, aero),
+                              _button(.close, window.close, ink, width, barHeight, aero),
                             ],
                           );
                           if (accent || bar.background == null) return row;
                           return core.Stack(
-                            fit: StackFit.expand,
+                            fit: .expand,
                             children: [
                               IgnorePointer(child: bar.background),
                               row,
@@ -144,8 +144,7 @@ class const _Frame({
                     child: SizedBox.expand(
                       child: LayoutBuilder(
                         builder: (context, box) => MediaQuery(
-                          data: MediaQuery.of(context)
-                              .copyWith(size: box.biggest, padding: EdgeInsets.zero, viewPadding: EdgeInsets.zero),
+                          data: MediaQuery.of(context).copyWith(size: box.biggest, padding: .zero, viewPadding: .zero),
                           child: RepaintBoundary(child: window.child),
                         ),
                       ),
@@ -161,7 +160,7 @@ class const _Frame({
   }
 
   Widget _button(_Caption type, VoidCallback? onPressed, Color ink, double width, double height, bool aero) {
-    final close = type == _Caption.close;
+    final close = type == .close;
 
     return WinCommandButton(
       tooltip: type.label,
@@ -172,7 +171,7 @@ class const _Frame({
       ),
       child: Builder(
         builder: (context) => CustomPaint(
-          size: const Size.square(12),
+          size: const .square(12),
           painter: _CaptionPainter(type, Div.of(context).textStyle.color ?? ink),
         ),
       ),
@@ -197,14 +196,14 @@ class const _CaptionPainter(final _Caption type, final Color color) extends Cust
     final p = Paint()
       ..color = color
       ..strokeWidth = 1
-      ..style = PaintingStyle.stroke;
+      ..style = .stroke;
     switch (type) {
       case .minimize:
-        canvas.drawLine(const Offset(1, 6.5), const Offset(11, 6.5), p);
+        canvas.drawLine(const .new(1, 6.5), const .new(11, 6.5), p);
       case .maximize:
-        canvas.drawRect(const Rect.fromLTRB(1.5, 1.5, 10.5, 10.5), p);
+        canvas.drawRect(const .fromLTRB(1.5, 1.5, 10.5, 10.5), p);
       case .restore:
-        canvas.drawRect(const Rect.fromLTRB(1.5, 3.5, 8.5, 10.5), p);
+        canvas.drawRect(const .fromLTRB(1.5, 3.5, 8.5, 10.5), p);
         canvas.drawPath(
           Path()
             ..moveTo(3.5, 3.5)
@@ -215,8 +214,8 @@ class const _CaptionPainter(final _Caption type, final Color color) extends Cust
           p,
         );
       case .close:
-        canvas.drawLine(const Offset(1, 1), const Offset(11, 11), p);
-        canvas.drawLine(const Offset(11, 1), const Offset(1, 11), p);
+        canvas.drawLine(const .new(1, 1), const .new(11, 11), p);
+        canvas.drawLine(const .new(11, 1), const .new(1, 11), p);
     }
   }
 
@@ -230,18 +229,18 @@ extension on _Frame {
     const white = Color(0xffffffff);
     return .new(
       color: ink,
-      onHover: core.Style(
-        bgColor: close ? const Color(0xffe81123) : Color(light ? 0x25ffffff : 0x18000000),
+      onHover: .new(
+        bgColor: close ? const .new(0xffe81123) : .new(light ? 0x25ffffff : 0x18000000),
         color: close ? white : ink,
       ),
-      onTap: core.Style(
-        bgColor: close ? const Color(0xffc50f1f) : Color(light ? 0x40ffffff : 0x33000000),
+      onTap: .new(
+        bgColor: close ? const .new(0xffc50f1f) : .new(light ? 0x40ffffff : 0x33000000),
         color: close ? white : ink,
       ),
     );
   }
 
-  core.BoxShadow _floatingShadow(WinWindow window) => core.BoxShadow(
+  core.BoxShadow _floatingShadow(WinWindow window) => .new(
     color: .new(window.active ? 0x46000000 : 0x25000000),
     blurRadius: window.active ? 26 : 14,
     offset: const .new(0, 7),

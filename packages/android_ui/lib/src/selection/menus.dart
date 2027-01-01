@@ -6,7 +6,7 @@ import 'package:core_widgets/style.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, Uint8List;
 import 'package:flutter/services.dart'
     show DefaultProcessTextService, MethodChannel, MissingPluginException, PlatformException, SystemChannels;
-import 'package:url_launcher/url_launcher.dart' show LaunchMode, launchUrl;
+import 'package:url_launcher/url_launcher.dart' show launchUrl;
 
 /// 为核心选区工具栏追加打开链接、分享和系统文本处理操作。
 abstract final class AndroidSelectionMenus {
@@ -27,7 +27,7 @@ abstract final class AndroidSelectionMenus {
     final text = state.type == .floatingToolbar ? state.selectedText : null;
     if (text == null || text.trim().isEmpty) return SelectionMenus.items(context, state);
     final link = _PlatformActions.webUri(text.trim());
-    final share = defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS;
+    final share = defaultTargetPlatform == .android || defaultTargetPlatform == .iOS;
     Future<void> external(Future<void> Function() run) async {
       if (!state.isActive) return;
       state.clearSelection();
@@ -46,14 +46,14 @@ abstract final class AndroidSelectionMenus {
       state,
       leading: link == null
           ? null
-          : MenuItem(
+          : .new(
               title: link.host,
               onPressed: () => external(() async {
-                await launchUrl(link, mode: LaunchMode.externalApplication);
+                await launchUrl(link, mode: .externalApplication);
               }),
             ),
       afterCopy: share
-          ? MenuItem(
+          ? .new(
               title:
                   (Localizations.of<WidgetsLocalizations>(context, WidgetsLocalizations) ??
                           const DefaultWidgetsLocalizations())
@@ -104,16 +104,13 @@ class _ToolbarContentState extends State<_ToolbarContent> {
   void initState() {
     super.initState();
     final text = widget.state.selectedText?.trim();
-    if (defaultTargetPlatform != TargetPlatform.android ||
-        text == null ||
-        text.isEmpty ||
-        _PlatformActions.webUri(text) != null) {
+    if (defaultTargetPlatform != .android || text == null || text.isEmpty || _PlatformActions.webUri(text) != null) {
       _catalog = const [];
       return;
     }
     final owner = Overlay.maybeOf(context, rootOverlay: true) ?? context;
     final pending = _catalogs[owner] ??= _PlatformActions.loadActions();
-    _deadline = Timer(const Duration(milliseconds: 300), () {
+    _deadline = .new(const .new(milliseconds: 300), () {
       if (mounted && widget.state.isActive) setState(() => _catalog = const []);
     });
     pending.then((result) {

@@ -48,7 +48,7 @@ class _HostState extends State<WinWindowHost> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    _preview = _SnapFeedback(this);
+    _preview = .new(this);
   }
 
   Offset _local(Offset position) =>
@@ -130,7 +130,7 @@ class _HostState extends State<WinWindowHost> with TickerProviderStateMixin {
                                 borderWidth: ratio == null ? 1 : 1 / ratio,
                               ),
                               boxShadow: const [
-                                core.BoxShadow(color: .new(0x20000000), blurRadius: 7, blurStyle: BlurStyle.outer),
+                                core.BoxShadow(color: .new(0x20000000), blurRadius: 7, blurStyle: .outer),
                               ],
                             ),
                           ),
@@ -337,7 +337,7 @@ class const _Slot({
 }
 
 class _SlotState extends State<_Slot> {
-  final _focus = FocusScopeNode(traversalEdgeBehavior: TraversalEdgeBehavior.closedLoop);
+  final _focus = FocusScopeNode(traversalEdgeBehavior: .closedLoop);
   final _systemMenu = GlobalKey<PopupState>();
   final _motion = ValueNotifier<Rect?>(null);
   // 槽位按窗口身份复用。窗框自行订阅 _Scope；八个热区只在输入时读取当前布局。
@@ -409,7 +409,7 @@ class _SlotState extends State<_Slot> {
         ? (_Surface.from(window, widget.work, widget.ratio).origin - widget.work.topLeft) & bounds.size
         : bounds;
     final restored = grip == .move && window.mode != .normal ? window._normalBounds(area).size : bounds.size;
-    _drag = _Drag(grip, e.pointer, start, original, restored);
+    _drag = .new(grip, e.pointer, start, original, restored);
   }
 
   void _move(PointerMoveEvent e) {
@@ -465,15 +465,15 @@ class _SlotState extends State<_Slot> {
 
   KeyEventResult _keys(FocusNode _, KeyEvent event) {
     if (!window.active || event is! KeyDownEvent) return .ignored;
-    if (event.logicalKey == LogicalKeyboardKey.escape && _drag != null) {
+    if (event.logicalKey == .escape && _drag != null) {
       _cancel();
       return .handled;
     }
-    if (const Shortcut(LogicalKeyboardKey.f4, alt: true).matches(event)) {
+    if (const Shortcut(.f4, alt: true).matches(event)) {
       window.close();
       return .handled;
     }
-    if (const Shortcut(LogicalKeyboardKey.space, alt: true).matches(event)) {
+    if (const Shortcut(.space, alt: true).matches(event)) {
       _openSystemMenu();
       return .handled;
     }
@@ -482,7 +482,7 @@ class _SlotState extends State<_Slot> {
 
   void _openSystemMenu() {
     final box = context.findRenderObject()! as RenderBox;
-    _systemMenu.currentState?.open(position: box.localToGlobal(Offset(4, window.titleBar.height)));
+    _systemMenu.currentState?.open(position: box.localToGlobal(.new(4, window.titleBar.height)));
   }
 
   Widget _handle(_Grip grip, {Widget? child}) => Div(

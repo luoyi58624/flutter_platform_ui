@@ -91,7 +91,7 @@ class _PickerState<T extends Object> extends State<IosPicker<T>>
       style: widget.style,
       theme: ._of(context, widget.style),
       columns: [
-        _Wheel.options(
+        .options(
           items,
           index,
           setValue,
