@@ -153,7 +153,7 @@ void main() {
     await d.mount();
     d.session.launch(.controls, page: 'data');
     await d.settle();
-    final table = t.widget<WinDetailsView>(find.byType(WinDetailsView)).controller;
+    final table = t.widget<Table>(find.byType(Table)).controller;
     expect(table.data, hasLength(2048));
     expect(find.byWidgetPredicate((w) => w is Div && w.child == '音乐 2048.mp3'), findsNothing);
     await d.click(DeskLabels.text('大小 (KB)'));

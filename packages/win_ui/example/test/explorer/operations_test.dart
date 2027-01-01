@@ -40,8 +40,7 @@ void main() {
     final selected = model.rows.take(2).toList();
     model.select(selected);
     await d.settle();
-    Finder arrow(String label) =>
-        find.descendant(of: find.byType(WinDetailsView), matching: find.bySemanticsLabel(label));
+    Finder arrow(String label) => find.descendant(of: find.byType(Table), matching: find.bySemanticsLabel(label));
     await d.click(arrow('向右滚动'));
     await d.click(arrow('向下滚动'));
     expect(model.selected, selected);

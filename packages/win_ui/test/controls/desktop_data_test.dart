@@ -3,7 +3,7 @@ import 'dart:ui' as ui;
 import 'package:core_widgets/cores.dart' as core show Div, Text;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/widgets.dart' hide Table;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_ui/win_ui.dart';
 
@@ -188,7 +188,7 @@ void main() {
         SizedBox(
           width: 480,
           height: 290,
-          child: WinDetailsView(
+          child: Table(
             controller: table,
             event: TableEvent(
               onRowTap: (row) => taps.add(row.rowKey as int),
@@ -221,7 +221,7 @@ void main() {
     await t.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await t.pumpAndSettle();
     expect(table.currentRowKey, 498);
-    final view = t.getRect(find.byType(WinDetailsView));
+    final view = t.getRect(find.byType(Table));
     await t.dragFrom(view.topLeft + const Offset(208, 15), const Offset(38, 0), kind: PointerDeviceKind.mouse);
     await t.pumpAndSettle();
     expect(table.columnWidths['name'], greaterThan(225));

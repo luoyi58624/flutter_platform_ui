@@ -37,7 +37,7 @@ void main() {
 
     await tester.pumpWidget(page(760));
     await tester.pumpAndSettle();
-    final data = tester.widget<AndroidTable>(find.byType(AndroidTable)).controller;
+    final data = tester.widget<Table>(find.byType(Table)).controller;
     expect(data.selectedRowKeys, {2, 3});
     expect(data.sortState!.ascending, false);
     await click(control('选择行 2'));
@@ -91,7 +91,7 @@ void main() {
 
   testWidgets('筛选后修改待办重排；对话框期间刷新其他字段，保存不串行、不覆盖，改角色可移出筛选', (tester) async {
     final key = await Evidence.mount(tester, GalleryApp(initialPage: Exhibit.named('table')), const Size(1240, 920));
-    final data = tester.widget<AndroidTable>(find.byType(AndroidTable)).controller;
+    final data = tester.widget<Table>(find.byType(Table)).controller;
     final filter = find.byKey(const Key('developers-only'));
     final save = find.byWidgetPredicate((w) => w is Button && w.child == '保存');
     Finder edit(String name) => find.byWidgetPredicate((w) => w is IconButton && w.tooltip == '编辑$name');

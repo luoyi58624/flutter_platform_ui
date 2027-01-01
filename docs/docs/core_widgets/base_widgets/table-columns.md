@@ -26,7 +26,7 @@
 
 1. `TableColumn.children` 形成父子关系。父列只提供组标题，叶子列才读数据。`columnSpan` 是当前组跨过的可见列数，不要写死成子列总数。
 2. `headerBuilder` 只替换标题。只想加单位，用它就够了，排序和拖拽仍由表格处理。
-3. `headerCellBuilder` 会收到每一格的 `TableHeaderCellScope`。对普通列返回 `defaultCell`，对组头读 `isGroup`，对可排序列重新排列 `content` 和动作。完全替换默认格子也意味着要自己保留需要的语义、键盘和拖拽行为。若只需装饰默认排序头，用 [sortHeaderBuilder](./table-view#skin)。
+3. `headerCellBuilder` 会收到每一格的 `TableHeaderCellScope`。对普通列返回 `defaultCell`，对组头读 `isGroup`，对可排序列重新排列 `content` 和动作。完全替换默认格子也意味着要自己保留需要的语义、键盘和拖拽行为。只装饰已有表头时保留传入的 defaultCell。
 
 ## 业务标签、原始值和长文字 {#tags}
 

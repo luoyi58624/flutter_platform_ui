@@ -117,15 +117,21 @@ class _Data extends State<DataSample> {
                   style: .new(vars: {Tokens.tree: WinTreeThemeData(rowHeight: 24 * scale)}),
                   child: Tree(
                     controller: _tree,
-
                     event: .new(onSelected: (node) => _select(node.value as int)),
                   ),
                 ),
-                child: WinDetailsView(
-                  rowHeight: 24 * scale,
-                  headerHeight: 29 * scale,
-                  controller: _table,
-                  event: .new(onCurrentChanged: (row) => _name.value = row?['title'] as String? ?? ''),
+                child: Div(
+                  style: .new(
+                    vars: {
+                      Tokens.table: WinTableThemeData(
+                        styleBuilder: (skin) => skin.copyWith(rowHeight: 24 * scale, headerHeight: 29 * scale),
+                      ),
+                    },
+                  ),
+                  child: Table(
+                    controller: _table,
+                    event: .new(onCurrentChanged: (row) => _name.value = row?['title'] as String? ?? ''),
+                  ),
                 ),
               ),
             );

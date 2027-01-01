@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:core_widgets/base_widgets.dart' show TableState;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_example/src/apps/registry.dart';
 import 'package:win_example/src/desktop/session.dart';
@@ -71,7 +72,7 @@ void main() {
     d.session.openPlace(.downloads);
     d.window.setBounds(const .fromLTWH(12, 12, 1000, 350));
     await d.mount();
-    final table = t.widget<WinDetailsView>(find.byType(WinDetailsView)).controller;
+    final table = t.widget<Table>(find.byType(Table)).controller;
     table.setColumnWidth(HostOrder.type, 76);
     await d.settle();
     expect(d.key('host-file-149.xlsx'), findsNothing);
@@ -184,8 +185,8 @@ void main() {
       await mouse.moveTo(rect.center);
       await d.settle();
       // 名称的 Row 随字体收缩。按表格实际行高找顶边，避开测试方块字体和真实字形。
-      final table = find.byType(WinDetailsView);
-      final rowTop = rect.center.dy - t.widget<WinDetailsView>(table).rowHeight / 2;
+      final table = find.byType(Table);
+      final rowTop = rect.center.dy - t.state<TableState>(table).style.rowHeight / 2;
       final strip = await Pixels.read(t, d.root, region: .fromLTWH(0, rowTop + 2, t.getRect(table).right, 1));
       for (final name in ['name', 'pid', 'threads', 'cpu', 'memory', 'read', 'write']) {
         final x = t.getCenter(d.key('host-field-$name')).dx * t.view.devicePixelRatio;

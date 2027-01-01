@@ -53,7 +53,6 @@ void main() {
         'Notice',
         'PickerField',
         'PopupMenu',
-        'Table',
         'Tabs',
         'Tooltip',
       };

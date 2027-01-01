@@ -34,7 +34,7 @@ class WinDetailsExample extends HookWidget {
     );
     useEffect(() => files.dispose, [files]);
 
-    return WinDetailsView(controller: files);
+    return Table(controller: files);
     // #endregion usage
   }
 }

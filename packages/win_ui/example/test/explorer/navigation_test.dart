@@ -38,7 +38,7 @@ void main() {
     await d.save('explorer-quick');
     await d.click(file(fs.documents), twice: true);
     expect(model.folder, fs.documents);
-    expect(find.byType(WinDetailsView), findsOne);
+    expect(find.byType(Table), findsOne);
     expect(d.window.title, fs.documents.name);
     await d.save('explorer-documents');
     await d.click(d.key('explorer-back'));

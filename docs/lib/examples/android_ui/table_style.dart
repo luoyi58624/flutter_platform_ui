@@ -43,31 +43,41 @@ class _Density extends HookWidget {
       headerStyle: .new(bgColor: .new(0xffe3eefc), color: .new(0xff203b64)),
       currentRowStyle: .new(bgColor: .new(0xffd8eee7)),
     );
-    final defaults = AndroidTable.styleFor(context, themeData: theme);
     return DemoPanel(
       commands: {
         compact.value ? 'Default' : 'Compact': () =>
             compact.value = !compact.value,
       },
       status:
-          'Picked ${count.value} · row ${compact.value ? 36 : defaults.rowHeight.round()} px',
-      child: AndroidTable(
-        controller: table,
+          'Picked ${count.value} · ${compact.value ? '36 px' : 'Default row height'}',
+      child: SizedBox(
         height: 226,
-        themeData: theme,
-        event: .new(
-          onSelectionChanged: (change) =>
-              count.value = change.controller.selectedRowCount,
-        ),
-        styleBuilder: (base) => !compact.value
-            ? base
-            : base.copyWith(
-                rowHeight: 36,
-                headerHeight: 40,
-                controlHitSize: 32,
-                stripe: true,
-                stripeRow: const Style(bgColor: .new(0xfff1f5fb)),
+        child: Div(
+          style: .new(
+            vars: {
+              Tokens.table: AndroidTableThemeData(
+                headerStyle: theme.headerStyle,
+                currentRowStyle: theme.currentRowStyle,
+                styleBuilder: (base) => !compact.value
+                    ? base
+                    : base.copyWith(
+                        rowHeight: 36,
+                        headerHeight: 40,
+                        controlHitSize: 32,
+                        stripe: true,
+                        stripeRow: const Style(bgColor: .new(0xfff1f5fb)),
+                      ),
               ),
+            },
+          ),
+          child: Table(
+            controller: table,
+            event: .new(
+              onSelectionChanged: (change) =>
+                  count.value = change.controller.selectedRowCount,
+            ),
+          ),
+        ),
       ),
     );
     // #endregion usage

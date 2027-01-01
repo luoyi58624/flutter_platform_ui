@@ -1,5 +1,5 @@
 import 'package:android_ui/src/core.dart';
-import 'package:core_widgets/base_widgets.dart' show Checkbox, Table, TableController;
+import 'package:core_widgets/base_widgets.dart' show TableState, CheckboxBuilder;
 import 'package:material_ui/material_ui.dart' show Icons;
 
 import '../../../commons/ripple/index.dart';
@@ -7,78 +7,46 @@ import '../../basic/icon/index.dart';
 
 part 'm2.dart';
 part 'm3.dart';
+part 'theme.dart';
 
-/// Material 数据表。数据、排序、选择、编辑槽位和虚拟滚动均由基础 Table 管理。
-class const AndroidTable({
-  super.key,
+/// Material 表格沿用公共表格的交互、布局与语义，只提供三态标记、按压反馈和皮肤。
+class AndroidTableState extends TableState {
+  bool _customMarker = false;
 
-  /// 长期持有的基础控制器，卸载视图之后再释放。
-  required final TableController controller,
-
-  /// 整表高度；省略时沿用基础表格的自然高度与父约束。
-  final double? height,
-
-  /// 基础用户交互事件，不拦截或重复派发。
-  final TableEvent event = const TableEvent(),
-
-  /// 共享主题后的局部结构面外观。
-  final TableThemeData? themeData,
-
-  /// 在完整预设上 copyWith，例如开启斑马纹或固定列投影，不丢失其他默认值。
-  final TableStyle Function(TableStyle defaults)? styleBuilder,
-}) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) {
-    final defaults = styleFor(context, height: height, themeData: themeData);
-    final style = styleBuilder?.call(defaults) ?? defaults;
-    final icons = Components.instance.icons;
+  ({String selectAll, String select, String details, String ascending, String descending}) get labels =>
+      super.labels ?? const (selectAll: '选择所有可选行', select: '选择行', details: '行详情', ascending: '升序', descending: '降序');
+
+  @override
+  Object? get unsortedIcon =>
+      super.unsortedIcon ?? (Components.instance.icons is AndroidPlatformIcons ? Icons.unfold_more : null);
+
+  @override
+  Style get checkboxStyle {
     final hit = style.controlHitSize;
-    final checkboxStyle = Style(width: hit, height: hit, minWidth: hit, minHeight: hit);
-    // 默认和表外复选框使用同一套三态字形。仅显式换肤或使用其他图标集时替换标记。
-    final customMarker =
-        icons is! AndroidPlatformIcons ||
-        style.selection != defaults.selection ||
-        style.selectionActive != defaults.selectionActive;
-    return Table(
-      controller: controller,
-      event: event,
-      style: style,
-      checkboxBuilder: (box) => Checkbox<bool>.table(
-        value: box.value!,
-        indeterminate: box.indeterminate,
-        disabled: box.disabled,
-        label: box.label as String?,
-        onChanged: box.onChanged,
-        style: checkboxStyle,
-        builder: customMarker ? box.builder : null,
-      ),
-      expandButtonBuilder: (button) =>
-          button.withRipple(center: true, radius: context.useM3 ? 20 : 32, hoverRadius: context.useM3 ? 20 : 24),
-      sortHeaderBuilder: (header) => header.withRipple(
-        color: style.sortActive.iconColor ?? style.sortActive.color,
-        opacity: context.useM3 ? null : .12,
-      ),
-      icons: (
-        check: icons.check,
-        remove: icons.remove,
-        expand: icons.tableExpand,
-        ascending: icons.sortAscending,
-        descending: icons.sortDescending,
-      ),
-      unsortedIcon: icons is AndroidPlatformIcons ? Icons.unfold_more : null,
-      labels: const (selectAll: '选择所有可选行', select: '选择行', details: '行详情', ascending: '升序', descending: '降序'),
-    );
+    return .new(width: hit, height: hit, minWidth: hit, minHeight: hit);
   }
 
-  /// 在已安装配色的作用域中解析完整预设，可供基础 Table 或自定义组合复用。
-  static TableStyle styleFor(BuildContext context, {double? height, TableThemeData? themeData}) =>
-      _SkinTable.styleFor(context, height: height, themeData: themeData);
-}
+  @override
+  CheckboxBuilder? get checkboxBuilder =>
+      widget.style != null || _customMarker || Components.instance.icons is! AndroidPlatformIcons
+      ? super.checkboxBuilder
+      : null;
 
-abstract final class _SkinTable {
-  static TableStyle styleFor(BuildContext context, {double? height, TableThemeData? themeData}) {
+  @override
+  Widget buildExpandButton(Div button) =>
+      button.withRipple(center: true, radius: context.useM3 ? 20 : 32, hoverRadius: context.useM3 ? 20 : 24);
+
+  @override
+  Widget buildSortHeader(Div header) => header.withRipple(
+    color: style.sortActive.iconColor ?? style.sortActive.color,
+    opacity: context.useM3 ? null : .12,
+  );
+
+  @override
+  TableStyle buildDefaultStyle() {
     final vars = Div.of(context);
-    final theme = (vars.getVar<TableThemeData>(Tokens.table) ?? const TableThemeData()).merge(themeData);
+    final theme = vars.getVar<TableThemeData>(Tokens.table);
     final m3 = context.useM3;
     final (normal, current) = m3 ? vars._m3Rows() : vars._m2Rows();
     final secondary = m3 ? vars.iconColor : vars.currentColor.withValues(alpha: .60);
@@ -92,8 +60,7 @@ abstract final class _SkinTable {
         ? white
         : black;
     const cell = Style(maxLines: 1, textOverflow: .ellipsis, softWrap: false);
-    return TableStyle(
-      height: height,
+    final defaults = TableStyle(
       rowHeight: rowHeight,
       headerHeight: rowHeight + 8,
       cellPadding: .symmetric(horizontal: 16),
@@ -123,10 +90,10 @@ abstract final class _SkinTable {
               border: .only(borderBottom: line),
             ),
           )
-          .merge(theme.headerStyle),
-      row: Style(border: .only(borderBottom: line)).merge(normal).merge(theme.rowStyle),
+          .merge(theme?.headerStyle),
+      row: Style(border: .only(borderBottom: line)).merge(normal).merge(theme?.rowStyle),
       stripeRow: .new(bgColor: vars.currentColor.withValues(alpha: .04)),
-      currentRow: current.merge(theme.currentRowStyle),
+      currentRow: current.merge(theme?.currentRowStyle),
       expanded: .new(padding: .all(16), color: vars.currentColor),
       summary: .new(
         fontWeight: .w500,
@@ -166,5 +133,8 @@ abstract final class _SkinTable {
         onDisabled: const .new(opacity: .36, cursor: SystemMouseCursors.forbidden),
       ),
     );
+    final style = theme is AndroidTableThemeData ? theme.styleBuilder?.call(defaults) ?? defaults : defaults;
+    _customMarker = style.selection != defaults.selection || style.selectionActive != defaults.selectionActive;
+    return style;
   }
 }

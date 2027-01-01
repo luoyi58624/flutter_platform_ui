@@ -185,26 +185,32 @@ class _ResourceTableState extends State<_ResourceTable> {
   Widget build(BuildContext context) => Focus(
     canRequestFocus: false,
     onKeyEvent: _keys,
-    child: WinDetailsView(
-      controller: _table,
-      active: owner.window.active,
-      rowHeight: 21,
-      headerHeight: 23,
-      cellPadding: EdgeInsets.zero,
-      event: TableEvent(
-        onCurrentChanged: (row) => view.selected = row?['id'],
-        onRowTap: (row) => _select(row.row['line']! as MonitorLine),
-        onRowDoubleTap: (row) => owner._details(row.row['line']! as MonitorLine),
-        onRowSecondaryTap: (row, offset) {
-          final line = row.row['line']! as MonitorLine;
-          _select(line);
-          owner._menu(section, line, offset);
+    child: Div(
+      style: .new(
+        vars: {
+          Tokens.table: WinTableThemeData(
+            active: owner.window.active,
+            styleBuilder: (skin) => skin.copyWith(rowHeight: 21, headerHeight: 23, cellPadding: EdgeInsets.zero),
+          ),
         },
-        onSort: (sort) {
-          view.sort = sort.columnKey as int;
-          view.ascending = sort.ascending;
-        },
-        onColumnWidthsChanged: view.widths.addAll,
+      ),
+      child: Table(
+        controller: _table,
+        event: TableEvent(
+          onCurrentChanged: (row) => view.selected = row?['id'],
+          onRowTap: (row) => _select(row.row['line']! as MonitorLine),
+          onRowDoubleTap: (row) => owner._details(row.row['line']! as MonitorLine),
+          onRowSecondaryTap: (row, offset) {
+            final line = row.row['line']! as MonitorLine;
+            _select(line);
+            owner._menu(section, line, offset);
+          },
+          onSort: (sort) {
+            view.sort = sort.columnKey as int;
+            view.ascending = sort.ascending;
+          },
+          onColumnWidthsChanged: view.widths.addAll,
+        ),
       ),
     ),
   );

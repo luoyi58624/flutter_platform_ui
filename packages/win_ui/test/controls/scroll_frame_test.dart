@@ -1,6 +1,6 @@
 import 'package:core_widgets/cores.dart' as core show Div, Scroll, VirtualList, ScrollState;
 import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/widgets.dart' hide Table;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_ui/win_ui.dart';
 
@@ -276,7 +276,7 @@ void main() {
       ],
     );
     addTearDown(table.dispose);
-    await t.pumpWidget(stage(WinDetailsView(controller: table)));
+    await t.pumpWidget(stage(Table(controller: table)));
     await t.pumpAndSettle();
     for (final name in ['上', '下', '左', '右']) {
       expect(step(name), findsOne, reason: name);
@@ -373,7 +373,7 @@ void main() {
     );
     addTearDown(table.dispose);
     for (final size in [238.0, 250.0, 200.0, 270.0]) {
-      await t.pumpWidget(stage(WinDetailsView(controller: table), height: size));
+      await t.pumpWidget(stage(Table(controller: table), height: size));
       await t.pumpAndSettle();
       expect(step('上'), size < 250 ? findsOne : findsNothing);
       expect(step('右'), size < 250 ? findsOne : findsNothing);

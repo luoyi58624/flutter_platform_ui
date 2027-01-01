@@ -786,13 +786,6 @@ void main() {
   final icons = PlatformIcons.current;
   const customCheck = SizedBox.square(key: ValueKey('check'), dimension: 10);
   const customMixed = SizedBox.square(key: ValueKey('mixed'), dimension: 10);
-  final tableIcons = (
-    check: customCheck,
-    remove: customMixed,
-    expand: icons.tableExpand,
-    ascending: icons.sortAscending,
-    descending: icons.sortDescending,
-  );
   test('选择聚合按当前页的稳定行键维护，旧行副本和跨页选择不污染表头', () {
     final controller = TableController(
       rowKey: 'id',
@@ -896,6 +889,9 @@ void main() {
   });
 
   testWidgets('内置控件列不受普通内边距挤压，勾选的禁用、混合和全选状态可读', (tester) async {
+    final saved = Components.instance;
+    addTearDown(() => Components.instance = saved);
+    Components.instance = const _CustomChecks(customCheck, customMixed);
     final controller = TableController(
       rowKey: 'id',
       data: const [
@@ -913,7 +909,6 @@ void main() {
       _host(
         Table(
           controller: controller,
-          icons: tableIcons,
           style: const TableStyle(
             controlHitSize: 40,
             cellPadding: EdgeInsets.symmetric(horizontal: 18),
@@ -998,7 +993,7 @@ void main() {
       ],
     );
     addTearDown(controller.dispose);
-    await tester.pumpWidget(_host(Table(controller: controller, icons: tableIcons)));
+    await tester.pumpWidget(_host(Table(controller: controller)));
     expect(Localizations.maybeLocaleOf(tester.element(find.byType(Table))), isNull);
     await tester.tapAt(tester.getCenter(_text('Name')));
     await tester.pump();
@@ -1025,7 +1020,7 @@ void main() {
       columns: const [TableColumn(type: TableColumnType.checkbox)],
     );
     addTearDown(controller.dispose);
-    await tester.pumpWidget(_host(Table(controller: controller, icons: tableIcons)));
+    await tester.pumpWidget(_host(Table(controller: controller)));
     await tester.tapAt(_checkboxCenters(tester).last, kind: PointerDeviceKind.mouse);
     await tester.pump();
     expect(controller.selectedRowKeys, {1});
@@ -1080,4 +1075,23 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const TestBox(width: 0, height: 0));
   }, timeout: Timeout(Duration(seconds: 1)));
+}
+
+class const _CustomChecks(final Widget check, final Widget mixed) extends Components {
+  @override
+  TableState createTableState() => _TestTable(check, mixed);
+}
+
+class _TestTable(final Widget check, final Widget mixed) extends TableState {
+  @override
+  ({Object check, Object remove, Object expand, Object ascending, Object descending}) get icons {
+    final defaults = super.icons;
+    return (
+      check: check,
+      remove: mixed,
+      expand: defaults.expand,
+      ascending: defaults.ascending,
+      descending: defaults.descending,
+    );
+  }
 }

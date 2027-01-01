@@ -264,36 +264,46 @@ class _EntriesState extends State<_Entries> {
             _popup.currentState?.open(position: event.globalPosition);
           },
         ),
-        child: WinDetailsView(
-          controller: _table,
-          active: widget.active,
-          rowHeight: 24,
-          headerHeight: 32,
-          highlightCurrent: false,
-          // 让单元格直接绘制普通字段，大小列沿用列定义的右对齐。
-          styleBuilder: (style) =>
-              style.copyWith(cell: style.cell.copyWith(fontSize: 13, lineHeight: 1.25, color: owner.muted)),
-          event: .new(
-            onSort: (sort) => model.sort(sort.columnKey as HostOrder, sort.ascending),
-            onCurrentChanged: _keyboard,
-            onRowTap: (row) {
-              final item = row.row['entry']! as HostEntry;
-              owner._list.requestFocus();
-              final keys = HardwareKeyboard.instance;
-              model.select(item, extend: keys.isShiftPressed, toggle: keys.isControlPressed);
-              if (owner.session.prefs.singleClick && !keys.isControlPressed && !keys.isShiftPressed) _open(item);
+        child: Div(
+          style: .new(
+            vars: {
+              Tokens.table: WinTableThemeData(
+                active: widget.active,
+                styleBuilder: (style) => style.copyWith(
+                  rowHeight: 24,
+                  headerHeight: 32,
+                  highlightCurrentRow: false,
+                  cell: style.cell.copyWith(fontSize: 13, lineHeight: 1.25, color: owner.muted),
+                ),
+              ),
             },
-            onRowDoubleTap: owner.session.prefs.singleClick
-                ? null
-                : (row) {
-                    final keys = HardwareKeyboard.instance;
-                    if (!keys.isControlPressed && !keys.isShiftPressed) _open(row.row['entry']! as HostEntry);
-                  },
-            onRowSecondaryTap: (row, position) {
-              owner._list.requestFocus();
-              model.select(row.row['entry']! as HostEntry, contextMenu: true);
-              _popup.currentState?.open(position: position);
-            },
+          ),
+          child: Table(
+            controller: _table,
+
+            // 让单元格直接绘制普通字段，大小列沿用列定义的右对齐。
+            event: .new(
+              onSort: (sort) => model.sort(sort.columnKey as HostOrder, sort.ascending),
+              onCurrentChanged: _keyboard,
+              onRowTap: (row) {
+                final item = row.row['entry']! as HostEntry;
+                owner._list.requestFocus();
+                final keys = HardwareKeyboard.instance;
+                model.select(item, extend: keys.isShiftPressed, toggle: keys.isControlPressed);
+                if (owner.session.prefs.singleClick && !keys.isControlPressed && !keys.isShiftPressed) _open(item);
+              },
+              onRowDoubleTap: owner.session.prefs.singleClick
+                  ? null
+                  : (row) {
+                      final keys = HardwareKeyboard.instance;
+                      if (!keys.isControlPressed && !keys.isShiftPressed) _open(row.row['entry']! as HostEntry);
+                    },
+              onRowSecondaryTap: (row, position) {
+                owner._list.requestFocus();
+                model.select(row.row['entry']! as HostEntry, contextMenu: true);
+                _popup.currentState?.open(position: position);
+              },
+            ),
           ),
         ),
       ),

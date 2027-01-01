@@ -8,9 +8,9 @@
 | --- | --- |
 | TableController | 数据、列、选择 / 排序 / 展开等运行状态与全部命令，也承载表头、空态、合计等内容构建器 |
 | TableStyle | 外观与尺寸，包括表格高度、行高、网格线和各结构面的样式 |
-| Table | 把前两者画出来；`event` 接收用户交互，上层可用 `icons`、`unsortedIcon`、`labels` 注入图标与读屏文案 |
+| Table | 把前两者画出来；`event` 接收用户交互，用 `unsortedIcon` 和 `labels` 指定未排序标记与读屏文案 |
 
-选择列与展开列默认复用 `Checkbox` 和 `Button`。品牌库可通过 `checkboxBuilder` 和 `expandButtonBuilder` 接入自己的复选框和图标按钮，沿用传入的状态、读屏名称和事件。排序与拖拽共用表头热区，使用 `sortHeaderBuilder` 装饰整个表头单元格。
+选择列复用 Checkbox 的三态与键盘操作，展开和排序按钮由 TableState 统一绑定语义和事件。平台只需要装饰按压反馈，默认图标来自 Components.icons。
 
 外部控制器长期持有，先卸载表格再 dispose。
 

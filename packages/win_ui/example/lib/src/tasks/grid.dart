@@ -286,44 +286,55 @@ class _GridState extends State<_TaskGrid> {
     final scaler = MediaQuery.textScalerOf(context);
     final rowHeight = page == .details || page == .services ? 24.0 : math.max(29.0, scaler.scale(16) * 1.25 + 6);
     final header = totals ? math.max(46.0, (scaler.scale(31) * 1.2 + 8).ceilToDouble()) : 30.0;
-    return WinDetailsView(
-      controller: _table,
-      active: widget.active,
-      highlightCurrent: false,
-      cellPadding: EdgeInsets.zero,
-      headerHeight: header,
-      styleBuilder: (defaults) => TaskMetricCell.rowHighlights(defaults).copyWith(
-        header: defaults.header.copyWith(
-          border: Border.only(
-            borderBottom: .new(borderColor: .new(owner.dark ? 0xff606060 : 0xffa8a8a8), borderWidth: totals ? 2 : 1),
+    return Div(
+      style: .new(
+        vars: {
+          Tokens.table: WinTableThemeData(
+            active: widget.active,
+            styleBuilder: (defaults) => TaskMetricCell.rowHighlights(defaults).copyWith(
+              rowHeight: rowHeight,
+              headerHeight: header,
+              cellPadding: EdgeInsets.zero,
+              highlightCurrentRow: false,
+              header: defaults.header.copyWith(
+                border: Border.only(
+                  borderBottom: .new(
+                    borderColor: .new(owner.dark ? 0xff606060 : 0xffa8a8a8),
+                    borderWidth: totals ? 2 : 1,
+                  ),
+                ),
+              ),
+            ),
           ),
-        ),
+        },
       ),
-      rowHeight: rowHeight,
-      event: TableEvent(
-        onCurrentChanged: (row) {
-          if (row?['id'] case final id?) owner._choose(id);
-        },
-        onRowTap: (row) {
-          // 刚点过展开箭头时主焦点仍可能在其按钮上，单击其余区域要交还表格。
-          _focus.requestFocus();
-          final line = row.row['line']! as _Line;
-          if (line.heading) owner._toggle(line.id);
-        },
-        onRowDoubleTap: (row) {
-          final line = row.row['line']! as _Line;
-          if (!line.heading) owner._activate(line);
-        },
-        onRowSecondaryTap: (row, offset) {
-          owner._choose(row.rowKey);
-          owner._popup.currentState?.open(position: offset);
-        },
-        onSort: owner._sort,
-        onColumnWidthsChanged: (map) {
-          view.widths
-            ..clear()
-            ..addEntries(map.entries.map((e) => MapEntry(e.key as _Field, e.value)));
-        },
+      child: Table(
+        controller: _table,
+        event: TableEvent(
+          onCurrentChanged: (row) {
+            if (row?['id'] case final id?) owner._choose(id);
+          },
+          onRowTap: (row) {
+            // 刚点过展开箭头时主焦点仍可能在其按钮上，单击其余区域要交还表格。
+            _focus.requestFocus();
+            final line = row.row['line']! as _Line;
+            if (line.heading) owner._toggle(line.id);
+          },
+          onRowDoubleTap: (row) {
+            final line = row.row['line']! as _Line;
+            if (!line.heading) owner._activate(line);
+          },
+          onRowSecondaryTap: (row, offset) {
+            owner._choose(row.rowKey);
+            owner._popup.currentState?.open(position: offset);
+          },
+          onSort: owner._sort,
+          onColumnWidthsChanged: (map) {
+            view.widths
+              ..clear()
+              ..addEntries(map.entries.map((e) => MapEntry(e.key as _Field, e.value)));
+          },
+        ),
       ),
     );
   }

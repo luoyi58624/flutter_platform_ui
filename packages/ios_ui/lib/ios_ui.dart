@@ -37,6 +37,15 @@ export 'package:core_widgets/base_widgets.dart'
         TreeController,
         TreeItem,
         TreeThemeData,
+        Table,
+        TableController,
+        TableThemeData,
+        TableColumn,
+        TableColumnType,
+        TableColumnFixed,
+        TableSort,
+        TableHeaderCellScope,
+        TableRowContext,
         Button,
         ButtonThemeData,
         ButtonGroup,
@@ -95,8 +104,9 @@ export 'package:core_widgets/cores.dart'
         TapEventDetails,
         ThemeModeData,
         ThemeModeProvider;
-export 'package:core_widgets/event.dart' show Event, EventHandler, TreeEvent;
-export 'package:core_widgets/style.dart' show SelectionMenuState, SelectionMenuType, SelectionStyle, Style, TreeStyle;
+export 'package:core_widgets/event.dart' show Event, EventHandler, TreeEvent, TableEvent;
+export 'package:core_widgets/style.dart'
+    show SelectionMenuState, SelectionMenuType, SelectionStyle, Style, TreeStyle, TableStyle;
 export 'package:core_widgets/widgets.dart' show PageDriver;
 
 export 'src/app/index.dart';

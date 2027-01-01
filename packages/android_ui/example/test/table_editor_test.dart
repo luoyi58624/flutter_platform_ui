@@ -70,7 +70,7 @@ void main() {
 
   testWidgets('旋转且键盘抬起时逐项纠正姓名和待办；输入框、错误和提交键均可见', (tester) async {
     final key = await open(tester);
-    final data = tester.widget<AndroidTable>(find.byType(AndroidTable)).controller;
+    final data = tester.widget<Table>(find.byType(Table)).controller;
     final editor = tester.state<InputState>(name);
     final pending = tester.state<InputNumberState>(count);
     expect(label('*'), findsNWidgets(2));
@@ -186,7 +186,7 @@ void main() {
 
   testWidgets('键盘打开项目角色，按住 Escape 仅收起选项，再按一次取消编辑', (tester) async {
     final key = await open(tester);
-    final data = tester.widget<AndroidTable>(find.byType(AndroidTable)).controller;
+    final data = tester.widget<Table>(find.byType(Table)).controller;
     final option = find.byKey(const ValueKey('测试工程师'));
     tester.testTextInput.enterText('临时姓名');
     await tester.pumpAndSettle();

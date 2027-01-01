@@ -161,27 +161,33 @@ class _DetailsState extends State<_Details> {
   }
 
   @override
-  Widget build(BuildContext context) => WinDetailsView(
-    controller: _table,
-    rowHeight: 24,
-    headerHeight: 32,
-    active: widget.active,
-    highlightCurrent: false,
-    cellPadding: EdgeInsets.zero,
-    event: TableEvent(
-      onSort: (sort) => model.order(sort.columnKey as FileColumn, ascending: sort.ascending),
-      onCurrentChanged: _keyboard,
-      onRowTap: (row) => owner.point(row.rowKey as Entry),
-      onRowDoubleTap: owner.single
-          ? null
-          : (row) {
-              final keys = HardwareKeyboard.instance;
-              if (!keys.isControlPressed && !keys.isShiftPressed && owner.editing == null) {
-                owner.open(row.rowKey as Entry);
-              }
-            },
-      onRowSecondaryTap: (row, pos) => owner.contextMenu(row.rowKey as Entry, pos),
-      onColumnWidthsChanged: (widths) => owner._columnWidths.addAll(widths),
+  Widget build(BuildContext context) => Div(
+    style: .new(
+      vars: {
+        Tokens.table: WinTableThemeData(
+          active: widget.active,
+          styleBuilder: (skin) =>
+              skin.copyWith(rowHeight: 24, headerHeight: 32, cellPadding: EdgeInsets.zero, highlightCurrentRow: false),
+        ),
+      },
+    ),
+    child: Table(
+      controller: _table,
+      event: TableEvent(
+        onSort: (sort) => model.order(sort.columnKey as FileColumn, ascending: sort.ascending),
+        onCurrentChanged: _keyboard,
+        onRowTap: (row) => owner.point(row.rowKey as Entry),
+        onRowDoubleTap: owner.single
+            ? null
+            : (row) {
+                final keys = HardwareKeyboard.instance;
+                if (!keys.isControlPressed && !keys.isShiftPressed && owner.editing == null) {
+                  owner.open(row.rowKey as Entry);
+                }
+              },
+        onRowSecondaryTap: (row, pos) => owner.contextMenu(row.rowKey as Entry, pos),
+        onColumnWidthsChanged: (widths) => owner._columnWidths.addAll(widths),
+      ),
     ),
   );
 }

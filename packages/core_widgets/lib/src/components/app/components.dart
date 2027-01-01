@@ -14,6 +14,7 @@ import '../basic/icon_button/default.dart' show DefaultIconButtonState;
 import '../basic/icon_button/icon_button.dart' show IconButtonState, IconButtonThemeData;
 import '../basic/tag/index.dart' show TagState;
 import '../data/list_tile/index.dart' show ListTileState;
+import '../data/table/index.dart' show TableState;
 import '../data/tree/index.dart' show TreeState;
 import '../forms/checkbox/checkbox.dart' show CheckboxState;
 import '../forms/checkbox/default.dart' show DefaultCheckboxState;
@@ -146,6 +147,9 @@ class Components {
 
   /// 使用当前设计的输入框，文档、焦点和选区始终由这一份状态管理。
   InputState createInputState() => InputState();
+
+  /// 表格视口、选择和列操作共用；各端按平台绘制内置控件。
+  TableState createTableState() => .new();
 
   /// 树的输入、可见行与控制器共用，平台仅选择外观与默认手势。
   TreeState createTreeState() => .new();

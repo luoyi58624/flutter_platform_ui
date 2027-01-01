@@ -103,7 +103,7 @@ class TableController extends ChangeNotifier {
 
   int _batchDepth = 0;
   bool _batchChanged = false;
-  _TableViewState? _view;
+  TableState? _view;
 
   /// [update] 期间合并通知，结束时只通知一次。
   @override
@@ -1388,14 +1388,14 @@ class TableController extends ChangeNotifier {
     }
   }
 
-  void _attach(_TableViewState view) {
+  void _attach(TableState view) {
     if (_view != null && !identical(_view, view)) {
       throw FlutterError('一个 TableController 不能同时挂载到多个 Table。');
     }
     _view = view;
   }
 
-  void _detach(_TableViewState view) {
+  void _detach(TableState view) {
     if (identical(_view, view)) _view = null;
   }
 

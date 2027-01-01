@@ -87,4 +87,4 @@ import Directory from '../.vitepress/theme/Directory.vue'
 import { material } from '../.vitepress/catalog'
 </script>
 
-<Directory :groups="material" placeholder="搜索 android_ui 示例，例如 AndroidTable、输入" />
+<Directory :groups="material" placeholder="搜索 android_ui 示例，例如 Table、输入" />

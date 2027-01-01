@@ -123,12 +123,7 @@ class _Skin extends HookWidget {
               ascending: 'A to Z',
               descending: 'Z to A',
             ),
-            checkboxBuilder: (checkbox) => Center(child: checkbox),
-            expandButtonBuilder: (button) => Center(child: button),
-            sortHeaderBuilder: (header) => Div(
-              style: const .new(fontWeight: .w600),
-              child: header,
-            ),
+
             // #endregion controls
           ),
         ),

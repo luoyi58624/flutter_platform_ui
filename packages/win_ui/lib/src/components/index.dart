@@ -11,7 +11,7 @@ export 'basic/command/index.dart' show WinCommandButton, WinCommandLink, WinTool
 export 'navigation/command_bar/index.dart' show WinBarCommand, WinCommandBar;
 export 'navigation/command_line/index.dart' show WinCommandLine;
 export 'form/date_time_picker/index.dart' show WinPickerThemeData;
-export 'data/details/index.dart' show WinDetailsView, WinDetailsHeader;
+export 'data/details/index.dart' show WinTableThemeData, WinDetailsHeader;
 export 'layout/draggable/index.dart' show WinDraggable;
 export 'layout/expander/index.dart' show WinExpander;
 export 'feedback/flyout/index.dart' show WinFlyout, WinFlyoutBuilder, WinFlyoutState, WinTeachingTip;

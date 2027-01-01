@@ -1,9 +1,8 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/base_widgets.dart' as base show Table, TableController, TableHeaderCellScope;
+import 'package:core_widgets/base_widgets.dart' show TableState, Tokens, TableThemeData, TableHeaderCellScope;
 import 'package:core_widgets/cores.dart' show Div, Positioned, Stack, Text;
-import 'package:core_widgets/event.dart' show TableEvent;
-import 'package:core_widgets/style.dart' as core show Border, BorderSide, Style, TableStyle;
+import 'package:core_widgets/style.dart' as core show BorderSide, Style, TableStyle;
 import 'package:core_widgets/flutter_widgets.dart';
 
 import '../../basic/command/index.dart';
@@ -11,47 +10,56 @@ import '../../layout/scroll_frame/index.dart';
 import '../../skin/index.dart';
 import '../../basic/symbol/index.dart';
 
-/// Windows 详细信息视图。排序、列宽、横纵虚拟视口和键盘定位由 [base.TableController] 统一管理。
-///
-/// 选中行通过控制器的 selectedRowKeys 标记；[highlightCurrent] 额外高亮键盘当前行。
-/// 设置 \`headerCellBuilder: WinDetailsHeader.buildCell\` 可使用顶部居中的排序标记。
-class const WinDetailsView({
-  super.key,
-  required final base.TableController controller,
-  final TableEvent event = const TableEvent(),
-  final double rowHeight = 22,
-  final double headerHeight = 30,
+part 'theme.dart';
 
-  /// 表头和数据行之间的分隔线，跟随大字体撑开的实际表头高度。
-  final core.BorderSide? headerDivider,
-  final EdgeInsets cellPadding = const EdgeInsets.symmetric(horizontal: 7),
-  final bool active = true,
-  final bool highlightCurrent = true,
-  final bool resizable = true,
-  final core.TableStyle Function(core.TableStyle defaults)? styleBuilder,
-}) extends StatelessWidget {
+/// 资源管理器的详细信息视图，整表保留原生滚动步进、选区和列宽拖动。
+class WinTableState extends TableState {
   @override
-  Widget build(BuildContext context) {
+  bool get immediateTap => widget.immediateTap ?? true;
+
+  @override
+  ({Object check, Object remove, Object expand, Object ascending, Object descending}) get icons => const (
+    check: WinIcon(.check, size: 12),
+    remove: WinIcon(.remove, size: 12),
+    expand: WinIcon(.right, size: 10),
+    ascending: WinIcon(.up, size: 10),
+    descending: WinIcon(.down, size: 10),
+  );
+
+  @override
+  ({String selectAll, String select, String details, String ascending, String descending}) get labels =>
+      super.labels ?? const (selectAll: '选择所有项目', select: '选择', details: '详细信息', ascending: '升序', descending: '降序');
+
+  @override
+  Widget buildTable() => WinScrollFrame(
+    top: widget.controller.showHeader ? style.headerHeight ?? style.rowHeight : 0,
+    verticalStep: style.rowHeight,
+    child: super.buildTable(),
+  );
+
+  @override
+  core.TableStyle buildDefaultStyle() {
+    final theme = const WinTableThemeData().merge(Div.of(context).getVar<TableThemeData>(Tokens.table));
+    final active = theme.active ?? true;
     final skin = ControlSkin.of(context);
     final scaler = MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling;
     final minRow = (scaler.scale(13) * 1.35).ceilToDouble() + 4;
     final selected = core.Style(
       bgColor: Color(skin.dark ? (active ? 0xff214865 : 0xff444444) : (active ? 0xffcce8ff : 0xffe5e5e5)),
-      onHover: core.Style(bgColor: Color(skin.dark ? 0xff2d567a : 0xffb9dcfa)),
+      onHover: .new(bgColor: .new(skin.dark ? 0xff2d567a : 0xffb9dcfa)),
     );
     final line = core.BorderSide(borderColor: Color(skin.dark ? 0xff454545 : 0xffe5e5e5));
-    final divider = headerDivider;
     final headerInk = Color(skin.dark ? 0xffe8e8e8 : 0xff4c607a);
     final config = core.TableStyle(
       gridLines: false,
-      columnResizable: resizable,
+      columnResizable: true,
       resizeHitSize: 5,
-      rowHeight: math.max(rowHeight, minRow),
-      headerHeight: math.max(headerHeight, minRow),
+      rowHeight: 22,
+      headerHeight: 30,
       minColumnWidth: 36,
       controlHitSize: 20,
-      cellPadding: cellPadding,
-      table: core.Style(
+      cellPadding: const .symmetric(horizontal: 7),
+      table: .new(
         bgColor: skin.paper,
         color: skin.ink,
         fontSize: 12,
@@ -65,55 +73,41 @@ class const WinDetailsView({
         fontSize: 12,
         lineHeight: 1.3,
         bgColor: skin.paper,
-        border: .only(borderBottom: divider ?? line),
-      ),
-      headerCell: core.Style(
+        border: .only(borderBottom: line),
+      ).merge(theme.headerStyle),
+      headerCell: .new(
         options: skin.lines,
-        border: core.Border.only(borderRight: line),
-        onHover: core.Style(bgColor: Color(skin.dark ? 0xff353b42 : 0xffd9ebf9)),
+        border: .only(borderRight: line),
+        onHover: .new(bgColor: .new(skin.dark ? 0xff353b42 : 0xffd9ebf9)),
       ),
       row: core.Style(
         // 单独对齐当前行底色，不移动行内文字或表格按逻辑行高分配的命中槽。
         options: const .new(snapDecoration: true, isAntiAlias: false),
-        onHover: core.Style(bgColor: Color(skin.dark ? 0xff34414b : 0xffe5f3ff)),
+        onHover: .new(bgColor: .new(skin.dark ? 0xff34414b : 0xffe5f3ff)),
         onSelected: selected,
-      ),
-      currentRow: selected,
-      highlightCurrentRow: highlightCurrent,
-      cell: const core.Style(maxLines: 1, textOverflow: .ellipsis, softWrap: false),
-      sort: core.Style(width: 12, height: 10, alignment: .center, color: headerInk),
-      sortActive: core.Style(color: headerInk),
-      empty: core.Style(alignment: .center, color: skin.muted, fontSize: 13),
+      ).merge(theme.rowStyle),
+      currentRow: selected.merge(theme.currentRowStyle),
+      highlightCurrentRow: true,
+      cell: const .new(maxLines: 1, textOverflow: .ellipsis, softWrap: false),
+      sort: .new(width: 12, height: 10, alignment: .center, color: headerInk),
+      sortActive: .new(color: headerInk),
+      empty: .new(alignment: .center, color: skin.muted, fontSize: 13),
       fixedDividerColor: line.borderColor,
       fixedDividerWidth: skin.lineExtent(context),
       fixedColumnShadow: const [],
     );
-    final style = styleBuilder?.call(config) ?? config;
-    return WinScrollFrame(
-      top: controller.showHeader ? style.headerHeight ?? headerHeight : 0,
-      verticalStep: style.rowHeight,
-      child: base.Table(
-        controller: controller,
-        immediateTap: true,
-        event: event,
-        style: style,
-        icons: const (
-          check: WinIcon(.check, size: 12),
-          remove: WinIcon(.remove, size: 12),
-          expand: WinIcon(.right, size: 10),
-          ascending: WinIcon(.up, size: 10),
-          descending: WinIcon(.down, size: 10),
-        ),
-        labels: const (selectAll: '选择所有项目', select: '选择', details: '详细信息', ascending: '升序', descending: '降序'),
-      ),
-    );
+    final style = theme.styleBuilder?.call(config) ?? config;
+    final header = style.headerHeight ?? style.rowHeight;
+    return math.min(style.rowHeight, header) >= minRow
+        ? style
+        : style.copyWith(rowHeight: math.max(style.rowHeight, minRow), headerHeight: math.max(header, minRow));
   }
 }
 
 /// 经典 Windows 表头。可在 [child] 放置两行资源读数，而不重写排序、列宽和读屏状态。
 class const WinDetailsHeader({
   super.key,
-  required final base.TableHeaderCellScope scope,
+  required final TableHeaderCellScope scope,
   final Widget? child,
   final Color? background,
   final bool alignEnd = false,
@@ -121,7 +115,7 @@ class const WinDetailsHeader({
   /// 自定义的两行表头可把排序标记放在左上角，避开右对齐的大号读数。
   final AlignmentGeometry indicatorAlignment = Alignment.topCenter,
 }) extends StatelessWidget {
-  static Widget buildCell(BuildContext context, base.TableHeaderCellScope header) => WinDetailsHeader(scope: header);
+  static Widget buildCell(BuildContext context, TableHeaderCellScope header) => WinDetailsHeader(scope: header);
 
   @override
   Widget build(BuildContext context) {

@@ -141,11 +141,17 @@ class _TableExampleState extends State<TableExample> {
                 onChanged: (value) => _refresh(developersOnly: value),
               ),
             ),
-            AndroidTable(
-              controller: _data,
-              styleBuilder: compact
-                  ? (skin) => skin.copyWith(cellPadding: const EdgeInsets.symmetric(horizontal: 4))
-                  : null,
+            Div(
+              style: .new(
+                vars: {
+                  Tokens.table: AndroidTableThemeData(
+                    styleBuilder: compact
+                        ? (skin) => skin.copyWith(cellPadding: const EdgeInsets.symmetric(horizontal: 4))
+                        : null,
+                  ),
+                },
+              ),
+              child: Table(controller: _data),
             ),
             ListenableBuilder(
               listenable: _data,

@@ -11,9 +11,8 @@
 | `key`、`controller` | 前者是 Widget 身份；后者必传，持有配置、数据、交互状态。一个控制器同一时间只能挂一张表 |
 | `style`、`event` | [显式皮肤](#style)与[用户交互回调](#events)。不传皮肤才会读取祖先的 `Tokens.table` |
 | `immediateTap` | 默认 false，单双击互斥。true 时不为双击延迟首次单击，第二次按下即可触发行双击 |
-| `icons`、`unsortedIcon` | 前者是 `check`、`remove`（半选）、`expand`、`ascending`、`descending` 组成的记录。后者为未排序的提示，默认不画 |
+| `unsortedIcon` | 未排序的提示。其余标记由平台和应用图标集决定 |
 | `labels` | 读屏记录：`selectAll`、`select`、`details`、`ascending`、`descending`。行选择和展开文案会附加从 1 开始的展示行号 |
-| `checkboxBuilder`、`expandButtonBuilder`、`sortHeaderBuilder` | 分别接收已有的 `Checkbox`、`Button`、`Div`，返回一个 Widget。[保留事件的装饰方式](./table-view#skin) |
 
 ## TableController：数据与配置 {#controller}
 

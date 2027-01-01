@@ -68,7 +68,7 @@
 
 </flutter-preview>
 
-`AndroidTable` 复用 `controller`、`event`，`height` 约束整表。`AndroidTable.styleFor(context, height: ..., themeData: ...)` 先合入 `Tokens.table` 和局部 `themeData`，再由 `styleBuilder` 接收预设。使用 `base.copyWith` 只覆盖需要的字段，保留其他 Material 细节。
+`Table` 与其他平台共用控制器和事件。用父级约束整表高度。通过 `Tokens.table` 设置 `AndroidTableThemeData`，在其 `styleBuilder` 里用 `base.copyWith(...)` 微调 Material 预设，或者用完整的 `TableStyle` 替换。
 
 ## 树 · 展开与收起
 

@@ -18,8 +18,8 @@ void main() {
     d.session.launch(.resources, page: 'cpu');
     await d.settle();
     final cpu = d.key('res-cpu');
-    final first = find.descendant(of: cpu, matching: find.byType(WinDetailsView));
-    TableController grid() => t.widget<WinDetailsView>(first).controller;
+    final first = find.descendant(of: cpu, matching: find.byType(Table));
+    TableController grid() => t.widget<Table>(first).controller;
     final all = d.key('res-all-cpu');
     final row = d.key('res-check-cpu-4');
     await d.click(row);
@@ -167,8 +167,8 @@ void main() {
     await d.save('resources-handles');
     await d.click(found, twice: true);
     expect(d.window, same(tasks));
-    final table = find.descendant(of: find.byType(TasksApp), matching: find.byType(WinDetailsView));
-    expect(t.widget<WinDetailsView>(table).controller.currentRowKey, pid);
+    final table = find.descendant(of: find.byType(TasksApp), matching: find.byType(Table));
+    expect(t.widget<Table>(table).controller.currentRowKey, pid);
     expect(d.key('task-row-$pid').hitTestable(), findsOne);
   });
 }

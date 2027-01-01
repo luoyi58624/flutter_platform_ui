@@ -38,3 +38,4 @@
 - Card 统一卡面焦点、禁用、选中和区域语义，取消 inheritTheme。原 AndroidCard 的点击使用 event.onTap，variant 和 loading 收到 Tokens.card 的 AndroidCardThemeData，普通 Style 覆盖仍然有效。顶栏和底栏不再借用卡片绘制。
 - Tag、Tag.toggle、TagGroup 和 TagGroup.closable 由同一套模型处理。移除 Tag.builder 和 AndroidTagGroup 别名；类型、变体、关闭按钮读屏名称移入 AndroidTagThemeData。各端都能用 closeIcon 指定关闭内容。
 - Tree 统一使用 TreeController、TreeEvent。展开箭头从 Components.icons.treeExpand 读取，截断提示在平台 State 构建。Android 默认整行点开，Windows 默认首击选中、双击展开。用父约束定高，Windows 的 active、rowHeight 使用 WinTreeThemeData。
+- Table 取代 AndroidTable 和 WinDetailsView。移除 icons 及 checkboxBuilder、expandButtonBuilder、sortHeaderBuilder；应用图标和平台 State 负责标记、热区和反馈。每张表仍可指定读屏文案和未排序标记。显式 TableStyle 保留整套外观，调整平台预设使用 Tokens.table 的 AndroidTableThemeData 或 WinTableThemeData。

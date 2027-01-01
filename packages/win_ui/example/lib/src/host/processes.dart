@@ -367,48 +367,57 @@ class _ProcessesState extends State<_Processes> {
       ],
       .new(title: '立即刷新(R)', onPressed: owner.monitor.refresh),
     ],
-    child: WinDetailsView(
-      controller: _table,
-      active: widget.active,
-      highlightCurrent: false,
-      cellPadding: .zero,
-      rowHeight: widget.details ? 23 : math.max(29.0, widget.scale * 20 + 6),
-      headerHeight: widget.details ? 29 : math.max(46.0, widget.scale * 38 + 8),
-      styleBuilder: TaskMetricCell.rowHighlights,
-      event: .new(
-        onSort: (sort) {
-          _order = sort.columnKey as _Field;
-          _ascending = sort.ascending;
-          _sync();
+    child: Div(
+      style: .new(
+        vars: {
+          Tokens.table: WinTableThemeData(
+            active: widget.active,
+            styleBuilder: (skin) => TaskMetricCell.rowHighlights(skin).copyWith(
+              rowHeight: widget.details ? 23 : math.max(29.0, widget.scale * 20 + 6),
+              headerHeight: widget.details ? 29 : math.max(46.0, widget.scale * 38 + 8),
+              cellPadding: EdgeInsets.zero,
+              highlightCurrentRow: false,
+            ),
+          ),
         },
-        onCurrentChanged: (row) {
-          if (row?['id'] case final id?) _choose(id);
-        },
-        onRowTap: (row) {
-          _focus.requestFocus();
-          if (row.rowKey case final bool app) {
-            if (!_collapsed.remove(app)) _collapsed.add(app);
-            if (_current?.process.hasWindow == app && _collapsed.contains(app)) owner._choose(null);
+      ),
+      child: Table(
+        controller: _table,
+        event: .new(
+          onSort: (sort) {
+            _order = sort.columnKey as _Field;
+            _ascending = sort.ascending;
             _sync();
-          } else {
-            _choose(row.rowKey);
-          }
-        },
-        onRowDoubleTap: (row) {
-          if (row.row['item'] case final ProcessReading item) {
-            if (owner.control != null && item.process.hasWindow && item.process.manageable && !widget.details) {
-              unawaited(owner._taskAction(item, .switchTo));
+          },
+          onCurrentChanged: (row) {
+            if (row?['id'] case final id?) _choose(id);
+          },
+          onRowTap: (row) {
+            _focus.requestFocus();
+            if (row.rowKey case final bool app) {
+              if (!_collapsed.remove(app)) _collapsed.add(app);
+              if (_current?.process.hasWindow == app && _collapsed.contains(app)) owner._choose(null);
+              _sync();
             } else {
-              _properties(item);
+              _choose(row.rowKey);
             }
-          }
-        },
-        onRowSecondaryTap: (row, pos) {
-          if (row.rowKey is! ProcessKey) return;
-          _focus.requestFocus();
-          _choose(row.rowKey);
-          _popup.currentState?.open(position: pos);
-        },
+          },
+          onRowDoubleTap: (row) {
+            if (row.row['item'] case final ProcessReading item) {
+              if (owner.control != null && item.process.hasWindow && item.process.manageable && !widget.details) {
+                unawaited(owner._taskAction(item, .switchTo));
+              } else {
+                _properties(item);
+              }
+            }
+          },
+          onRowSecondaryTap: (row, pos) {
+            if (row.rowKey is! ProcessKey) return;
+            _focus.requestFocus();
+            _choose(row.rowKey);
+            _popup.currentState?.open(position: pos);
+          },
+        ),
       ),
     ),
   );

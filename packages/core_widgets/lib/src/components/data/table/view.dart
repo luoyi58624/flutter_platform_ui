@@ -26,56 +26,31 @@ class const TableThemeData({
 ///
 /// [controller] 持有数据、列与全部运行状态，[style] 决定外观与尺寸，
 /// [event] 接收用户交互。上层可替换默认矢量标记并提供读屏文案。
-class Table extends StatefulWidget {
-  /// 创建表格。
-  const Table({
-    super.key,
-    required this.controller,
-    this.icons,
-    this.unsortedIcon,
-    this.labels,
-    this.checkboxBuilder,
-    this.expandButtonBuilder,
-    this.sortHeaderBuilder,
-    this._style,
-    this.event = const TableEvent(),
-    this.immediateTap = false,
-  });
+class const Table({
+  super.key,
 
-  /// 数据、列配置、运行状态与命令 API。
-  final TableController controller;
+  /// 数据、列配置、运行状态与命令。
+  required final TableController controller,
 
-  /// 表格外观与尺寸。
-  TableStyle get style => _style ?? _defaultStyle;
-  final TableStyle? _style;
+  /// 表格外观与尺寸。省略时使用当前平台的表格预设。
+  final TableStyle? style,
 
-  /// 表格内置动作的显示标记，不改变排序和选择行为。
-  final ({Object check, Object remove, Object expand, Object ascending, Object descending})? icons;
-
-  /// 可排序但尚未排序的列提示；不传则保持仅显示当前排序方向。
-  final Object? unsortedIcon;
+  /// 可排序但尚未排序的列提示；不传时使用当前平台默认标记。
+  final Object? unsortedIcon,
 
   /// 内置控件的读屏文案；选择和展开动作后会附加从 1 开始的展示行号。
-  final ({String selectAll, String select, String details, String ascending, String descending})? labels;
-
-  /// 用品牌复选框呈现全选和行选择。沿用传入的受控值、事件、禁用状态与读屏名称。
-  final Widget Function(Checkbox checkbox)? checkboxBuilder;
-
-  /// 用品牌按钮呈现展开动作。保留 [Button.child] 中的方向图标和展开语义，以及按钮的名称、禁用状态和事件。
-  final Widget Function(Div button)? expandButtonBuilder;
-
-  /// 装饰可排序的表头，保留整格的排序、拖拽和键盘交互。
-  final Widget Function(Div header)? sortHeaderBuilder;
+  final ({String selectAll, String select, String details, String ascending, String descending})? labels,
 
   /// 用户交互事件；程序直接调用 controller 不触发这些回调。
-  final TableEvent event;
+  final TableEvent event = const .new(),
 
   /// 首击确认即切换当前行并发出单击，第二次按下即发出行双击，不再等待抬起。
-  /// 默认保持单击与双击互斥。不影响表头、行内编辑器和复选框。
-  final bool immediateTap;
-
+  /// 默认跟随平台。Windows 首击立即响应，其他端保持互斥。表头和行内控件不受影响。
+  final bool? immediateTap,
+}) extends StatefulWidget {
   @override
-  State<Table> createState() => _TableViewState();
+  // ignore: no_logic_in_create_state
+  TableState createState() => Components.instance.createTableState();
 }
 
 /// 序号列的文字环境：序号列宽按它实测，序号也按它绘制。
@@ -84,7 +59,8 @@ typedef _IndexText = ({TextSpan template, TextScaler scaler, TextDirection direc
 /// 多级表头里的一个分组单元格：覆盖的显示列范围与对应的分组列，没有分组的位置 column 为 null。
 typedef _GroupSpan = ({int start, int end, TableColumn? column});
 
-class _TableViewState extends State<Table> {
+/// 控制器、双轴虚拟化、列布局和事件共用，平台只处理外观、标记和操作反馈。
+class TableState extends State<Table> {
   final _TableGrid _grid = _TableGrid();
 
   // ── 列：显示顺序为左固定、中间、右固定 ──
@@ -99,27 +75,71 @@ class _TableViewState extends State<Table> {
 
   // ── 样式：按皮肤与列解析一次，逐列按需缓存 ──
   TableStyle? _styleSource;
-  TableThemeData? _theme;
 
-  /// 显式 TableStyle 是完整皮肤；未指定时按位置选用共享样式或内置外观。
-  TableStyle _themedStyle() {
-    if (widget._style != null) {
-      _theme = null;
-      return widget.style;
-    }
-    final theme = StyleContext(context).getVar<TableThemeData>(Tokens.table);
-    if (theme == null) {
-      _theme = null;
-      return widget.style;
-    }
-    if (identical(_theme, theme)) return _styleSource!;
-    _theme = theme;
-    return _defaultStyle.copyWith(
-      row: theme.rowStyle ?? _defaultStyle.row,
-      currentRow: theme.currentRowStyle ?? _defaultStyle.currentRow,
-      header: theme.headerStyle ?? _defaultStyle.header,
+  /// 当前视口使用的完整皮肤。
+  TableStyle get style => _styleSource!;
+
+  /// 当前平台首击是否立即派发单击。
+  @protected
+  bool get immediateTap => widget.immediateTap ?? false;
+
+  /// 默认标记跟随应用图标集。
+  @protected
+  ({Object check, Object remove, Object expand, Object ascending, Object descending}) get icons {
+    final values = Components.instance.icons;
+    return (
+      check: values.check,
+      remove: values.remove,
+      expand: values.tableExpand,
+      ascending: values.sortAscending,
+      descending: values.sortDescending,
     );
   }
+
+  /// 业务传入的读屏文案优先于平台默认文案。
+  @protected
+  ({String selectAll, String select, String details, String ascending, String descending})? get labels => widget.labels;
+
+  /// 未排序时的标记。
+  @protected
+  Object? get unsortedIcon => widget.unsortedIcon;
+
+  /// 未指定完整皮肤时按位置读取共享的行、表头外观。
+  @protected
+  TableStyle buildDefaultStyle() {
+    final theme = StyleContext(context).getVar<TableThemeData>(Tokens.table);
+    return theme == null
+        ? _defaultStyle
+        : _defaultStyle.copyWith(
+            row: theme.rowStyle ?? _defaultStyle.row,
+            currentRow: theme.currentRowStyle ?? _defaultStyle.currentRow,
+            header: theme.headerStyle ?? _defaultStyle.header,
+          );
+  }
+
+  /// 表格选择框的热区，与内部三态标记分离。
+  @protected
+  Style get checkboxStyle => style._checkboxHitStyle;
+
+  /// 返回 null 时直接使用当前平台的 Checkbox 标记。
+  @protected
+  CheckboxBuilder? get checkboxBuilder =>
+      (_, state) => Div(
+        style: style._selectionStyle(state),
+        child: switch (state) {
+          false => null,
+          null => icons.remove,
+          true => icons.check,
+        },
+      );
+
+  /// 装饰已有展开按钮，保留焦点与事件拦截。
+  @protected
+  Widget buildExpandButton(Div button) => button;
+
+  /// 装饰默认排序表头，不改变列拖拽与排序动作。
+  @protected
+  Widget buildSortHeader(Div header) => header;
 
   Style _rowStyle = const Style();
   Style _expandedStyle = const Style();
@@ -149,7 +169,7 @@ class _TableViewState extends State<Table> {
   @override
   void initState() {
     super.initState();
-    _attach(_controller);
+    _controller._attach(this);
   }
 
   @override
@@ -159,40 +179,31 @@ class _TableViewState extends State<Table> {
     _binding++;
     _revealGeneration++;
     _clearReorder();
-    _detach(oldWidget.controller);
-    _attach(_controller);
+    oldWidget.controller._detach(this);
+    _controller._attach(this);
   }
 
   @override
   void dispose() {
-    _detach(_controller);
+    _controller._detach(this);
     _grid.dispose();
     super.dispose();
   }
 
-  void _attach(TableController controller) => controller
-    .._attach(this)
-    ..addListener(_changed);
-
-  void _detach(TableController controller) => controller
-    ..removeListener(_changed)
-    .._detach(this);
-
-  void _changed() {
-    if (!mounted) return;
-    // 列配置在拖动途中变了，换序的显示列号已经失效。
-    if (_reorder != null && _reorder!.columnRevision != _controller._columnRevision) _clearReorder();
-    setState(() {});
-  }
-
-  // ───────────────────────────────── 构建 ─────────────────────────────────
-
   @override
   Widget build(BuildContext context) {
+    _resolveStyles(widget.style ?? buildDefaultStyle());
+    // 控制器通知只刷新网格，不为每次选择、编辑和拖动重新计算平台皮肤。
+    return ListenableBuilder(listenable: _controller, builder: (_, _) => buildTable());
+  }
+
+  /// 平台可在完整表格外安装滚动框，不替换表内视口或控制器。
+  @protected
+  Widget buildTable() {
     final controller = _controller;
-    final style = _themedStyle();
+    if (_reorder != null && _reorder!.columnRevision != controller._columnRevision) _clearReorder();
     _resolveColumns();
-    _resolveStyles(style);
+    final style = this.style;
     final rowHeight = _positive(style.rowHeight, 40, 'TableStyle.rowHeight');
     final hasData = controller._data.isNotEmpty;
     if (_plans.isEmpty) return _root(style, hasData ? null : _empty(style, rowHeight));
@@ -299,7 +310,7 @@ class _TableViewState extends State<Table> {
   /// 把可见叶子列排成显示顺序，并算出多级表头每一层的分组单元格。
   void _resolveColumns() {
     final source = _controller._visibleColumnPlans;
-    final rtl = (widget.style.table.direction ?? Directionality.maybeOf(context)) == .rtl;
+    final rtl = (style.table.direction ?? Directionality.maybeOf(context)) == .rtl;
     if (identical(_plansSource, source) && rtl == _rtlColumns) return;
     _plansSource = source;
     _rtlColumns = rtl;
@@ -418,7 +429,7 @@ class _TableViewState extends State<Table> {
   /// 单元格基础样式：几何与溢出 → 表头或数据单元格 → 竖线 → 列级表头样式。
   Style _cellStyle(_TableColumnPlan plan, {required bool header}) =>
       (header ? _headerCellStyles : _cellStyles)[plan] ??= () {
-        final style = _styleSource!;
+        final style = this.style;
         final align = header ? plan.headerAlign : plan.align;
         final singleLine = header || plan.column.showOverflow == true;
         // 48px 固定控件列本身已经包含留白，不能再用文本列的 padding 挤窄热区。
@@ -551,8 +562,7 @@ class _TableViewState extends State<Table> {
     if (plan.type != TableColumnType.checkbox) return column.title;
     final state = controller.selectionState(where: column.selectable);
     return _tableCheckbox(
-      style,
-      label: widget.labels?.selectAll,
+      label: labels?.selectAll,
       checked: state == TableSelectionState.all,
       indeterminate: state == TableSelectionState.partial,
       disabled: !controller.hasSelectableRows(where: column.selectable),
@@ -572,7 +582,7 @@ class _TableViewState extends State<Table> {
     final sorted = sort?.columnKey == plan.key;
     final ascending = sorted ? sort!.ascending : null;
     final reorderEvent = controller.columnReorderable ? _reorderEvent(plan) : null;
-    final child = content ?? const Div(style: Style(width: 0, height: 0));
+    final child = content ?? const Div(style: .new(width: 0, height: 0));
     var cellStyle = _cellStyle(plan, header: true);
     if (column.sort) cellStyle = style._sortableHeaderStyle(cellStyle, draggable: reorderEvent != null);
     final reorder = _reorder;
@@ -587,15 +597,15 @@ class _TableViewState extends State<Table> {
         ? Div(
             style: cellStyle,
             event: _tableCellEvent(toggleSort, stopRowTap: false).merge(reorderEvent),
-            semantics: Semantics(
+            semantics: .new(
               container: true,
               mergeDescendants: true,
               button: true,
               header: true,
               enabled: true,
               value: switch (ascending) {
-                true => widget.labels?.ascending,
-                false => widget.labels?.descending,
+                true => labels?.ascending,
+                false => labels?.descending,
                 null => null,
               },
               onTap: toggleSort,
@@ -603,7 +613,7 @@ class _TableViewState extends State<Table> {
             child: _sortableContent(style, child, plan.headerAlign, ascending),
           )
         : Div(style: cellStyle, event: reorderEvent, child: child);
-    final defaultCell = column.sort ? widget.sortHeaderBuilder?.call(cellView) ?? cellView : cellView;
+    final defaultCell = column.sort ? buildSortHeader(cellView) : cellView;
     final builder = controller.headerCellBuilder;
     Widget cell = builder == null
         ? defaultCell
@@ -745,8 +755,7 @@ class _TableViewState extends State<Table> {
         return index is _TableIndexBuilder ? index(cell) : index;
       case TableColumnType.checkbox:
         return _tableCheckbox(
-          style,
-          label: widget.labels == null ? null : '${widget.labels!.select} ${cell.rowIndex + 1}',
+          label: labels == null ? null : '${labels!.select} ${cell.rowIndex + 1}',
           checked: controller.isSelected(cell.row),
           indeterminate: false,
           disabled: !controller.isSelectable(cell.row, column),
@@ -763,7 +772,7 @@ class _TableViewState extends State<Table> {
         return _tableExpandArrow(
           context,
           style.expand,
-          label: widget.labels == null ? null : '${widget.labels!.details} ${cell.rowIndex + 1}',
+          label: labels == null ? null : '${labels!.details} ${cell.rowIndex + 1}',
           expanded: expanded,
           disabled: !(column.expandable?.call(cell.row) ?? true),
 
@@ -825,7 +834,7 @@ class _TableViewState extends State<Table> {
     final onDoubleTap = event.onRowDoubleTap;
     final onSecondaryTap = event.onRowSecondaryTap;
     if (!tap && onDoubleTap == null && onSecondaryTap == null) return null;
-    final immediate = widget.immediateTap && onDoubleTap != null;
+    final immediate = immediateTap && onDoubleTap != null;
     // 桌面打开行后可能替换整个列表，不能让这次按下继续起拖或在新内容上补发单击。
     final activate = onDoubleTap == null
         ? null
@@ -958,7 +967,7 @@ class _TableViewState extends State<Table> {
 
   Widget _columnResizeHandle(TableStyle style, _TableColumnPlan plan, int visual) => Div(
     style: style.resize,
-    semantics: Semantics(),
+    semantics: .new(),
     event: Event(
       // 行列边界都很窄，第一次移动就可能离开手柄，不能等到越过拖动阈值。
       onPointerDown: (e) => e.lockMouseDrag(),
@@ -1007,7 +1016,7 @@ class _TableViewState extends State<Table> {
   Widget _rowResizeHandle(TableStyle style, Object rowKey) => Builder(
     builder: (handle) => Div(
       style: style.rowResize,
-      semantics: Semantics(),
+      semantics: .new(),
       event: Event(
         onPointerDown: (e) => e.lockMouseDrag(),
         onTapDown: (event) => event.stopPropagation(),

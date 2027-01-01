@@ -1,7 +1,7 @@
+import 'package:core_widgets/base_widgets.dart' show TableState;
 import 'package:core_widgets/flutter_widgets.dart' show Rect;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_example/src/desktop/catalog.dart';
-import 'package:win_ui/win_ui.dart' show WinDetailsView;
 
 import '../../../test/support/pixels.dart';
 import 'fixture.dart';
@@ -36,7 +36,7 @@ void main() {
       final hover = dark ? 0x34414b : 0xe5f3ff;
       expect(await colors(), everyElement(hover));
       // 行底的最后一个物理像素也属于本行，下一行的热力底色不能渗进来。
-      final half = t.widget<WinDetailsView>(d.table).rowHeight / 2;
+      final half = t.state<TableState>(d.table).style.rowHeight / 2;
       final top = ((rect.center.dy - half) * ratio + 1e-10).round();
       final bottom = ((rect.center.dy + half) * ratio + 1e-10).round();
       final edges = await Pixels.read(

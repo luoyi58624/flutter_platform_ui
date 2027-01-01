@@ -1,10 +1,9 @@
 import 'dart:io';
 
 import 'package:core_widgets/base_widgets.dart'
-    show Button, Table, TableController;
+    show App, Button, Components, Table, TableController, TableState;
 import 'package:core_widgets/cores.dart' show Div, Editable, EditableState;
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/base_widgets.dart' show App, Components;
 import 'package:docs/gallery.dart' show ExampleGallery;
 import 'package:docs/preview.g.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -158,10 +157,13 @@ void main() {
     await show(tester, 'baseTableSkin');
     await tap(tester, 'Local style');
     await tap(tester, 'Grid');
-    expect(tester.widget<Table>(find.byType(Table)).style.gridLines, isFalse);
+    expect(
+      tester.state<TableState>(find.byType(Table)).style.gridLines,
+      isFalse,
+    );
     await show(tester, 'm2TableStyle');
     await tap(tester, 'Compact');
-    expect(tester.widget<Table>(find.byType(Table)).style.rowHeight, 36);
+    expect(tester.state<TableState>(find.byType(Table)).style.rowHeight, 36);
   });
 
   testWidgets('输入规则、程序替换和不记录历史的重置', (tester) async {

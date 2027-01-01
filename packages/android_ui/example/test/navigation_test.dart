@@ -118,7 +118,7 @@ void main() {
     await Evidence.save(tester, key, 'm2-directory-rtl');
     await tester.tap(find.byKey(const Key('search')));
     await tester.pump();
-    tester.testTextInput.enterText('AndroidTable');
+    tester.testTextInput.enterText('Table');
     await tester.pump();
     expect(find.byKey(const Key('nav-table')).hitTestable(), findsOneWidget);
     tester.testTextInput.enterText('');

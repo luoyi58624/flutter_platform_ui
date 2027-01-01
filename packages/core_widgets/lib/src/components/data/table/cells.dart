@@ -1,10 +1,10 @@
 part of 'table.dart';
 
 /// 实例图标优先；内置矢量标记跟随 TableStyle 的图标尺寸和颜色，不参与正文排版。
-extension on _TableViewState {
+extension on TableState {
   /// 排序表头允许点击冒泡，行内按钮独占点击。
-  Event _tableCellEvent(VoidCallback activate, {bool stopRowTap = true}) => Event(
-    config: const EventConfig(keyboardActivation: .button),
+  Event _tableCellEvent(VoidCallback activate, {bool stopRowTap = true}) => .new(
+    config: const .new(keyboardActivation: .button),
     onTap: (event) {
       if (stopRowTap) event.stopPropagation();
       if (!event.defaultPrevented) activate();
@@ -12,33 +12,24 @@ extension on _TableViewState {
   );
 
   /// 行选择框与表头全选框。
-  Widget _tableCheckbox(
-    TableStyle style, {
+  Widget _tableCheckbox({
     required String? label,
     required bool checked,
     required bool indeterminate,
     required bool disabled,
     required VoidCallback onPressed,
   }) {
-    final icons = widget.icons;
-    final checkbox = Checkbox.table(
+    final checkbox = Checkbox<bool>.table(
       value: checked,
       indeterminate: indeterminate,
       disabled: disabled,
       label: label,
       onChanged: disabled ? null : (_) => onPressed(),
-      style: _checkboxStyle ??= widget.style._checkboxHitStyle,
-      builder: (_, state) => Div(
-        style: style._selectionStyle(state),
-        child: switch (state) {
-          false => null,
-          null => icons?.remove ?? Components.instance.icons.remove,
-          true => icons?.check ?? Components.instance.icons.check,
-        },
-      ),
+      style: _checkboxStyle ??= checkboxStyle,
+      builder: checkboxBuilder,
     );
     // 在控件及其装饰之外截断按压，防止行也响应。
-    return StopPropagation(child: widget.checkboxBuilder?.call(checkbox) ?? checkbox);
+    return StopPropagation(child: checkbox);
   }
 
   /// 展开列的箭头按钮。
@@ -59,18 +50,18 @@ extension on _TableViewState {
       child: Div(
         style: style._expandIconStyle(context, expanded),
         semantics: .new(expanded: expanded),
-        child: widget.icons?.expand ?? Components.instance.icons.tableExpand,
+        child: icons.expand,
       ),
     );
-    return StopPropagation(child: widget.expandButtonBuilder?.call(button) ?? button);
+    return StopPropagation(child: buildExpandButton(button));
   }
 
   /// 标题和箭头组成一个整体。数值列从尾部对齐时将箭头移到标题前面，避免遮住数字。
   Object _sortableContent(TableStyle style, Object content, TextAlign? align, bool? ascending) {
     final mark = switch (ascending) {
-      true => widget.icons?.ascending ?? Components.instance.icons.sortAscending,
-      false => widget.icons?.descending ?? Components.instance.icons.sortDescending,
-      null => widget.unsortedIcon,
+      true => icons.ascending,
+      false => icons.descending,
+      null => unsortedIcon,
     };
     if (mark == null) return content;
     final title = content is Widget ? content : Div(child: content);
@@ -84,10 +75,10 @@ extension on _TableViewState {
         // 拖窄时优先保留标题，不能让箭头挤出列边界。
         if (constraints.maxWidth < width + 12) return title;
         final direction = Directionality.of(context);
-        final trailing = _TableViewState._alignmentOf(align).resolve(direction).x > 0;
+        final trailing = TableState._alignmentOf(align).resolve(direction).x > 0;
         return Row(
-          mainAxisSize: MainAxisSize.min,
-          textDirection: trailing ? TextDirection.rtl : TextDirection.ltr,
+          mainAxisSize: .min,
+          textDirection: trailing ? .rtl : .ltr,
           spacing: 4,
           children: [
             Flexible(child: title),

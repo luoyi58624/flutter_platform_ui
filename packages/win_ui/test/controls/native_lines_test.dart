@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/widgets.dart' hide Table;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:win_ui/win_ui.dart';
 
@@ -61,7 +61,7 @@ void main() {
                       onChanged: (_) {},
                       child: const SizedBox(height: 24),
                     ),
-                    SizedBox(height: 76, child: WinDetailsView(controller: table)),
+                    SizedBox(height: 76, child: Table(controller: table)),
                   ],
                 ),
               ),

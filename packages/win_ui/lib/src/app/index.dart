@@ -8,6 +8,7 @@ import '../components/basic/button/index.dart' show WinButtonState;
 import '../components/basic/button_group/index.dart' show WinButtonGroupState;
 import '../components/basic/group_box/index.dart' show WinGroupBoxState;
 import '../components/basic/icon_button/index.dart' show WinIconButtonState;
+import '../components/data/details/index.dart' show WinTableState;
 import '../components/data/list_item/index.dart' show WinListTileState;
 import '../components/data/person_picture/index.dart' show WinBadgeState;
 import '../components/data/tree/index.dart' show WinTreeState;
@@ -121,6 +122,9 @@ class WinComponents extends Components {
 
   @override
   WinInputState createInputState() => .new();
+
+  @override
+  WinTableState createTableState() => .new();
 
   @override
   WinTreeState createTreeState() => .new();

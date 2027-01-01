@@ -6,7 +6,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/scheduler.dart';
-import 'package:flutter/widgets.dart' hide Icon, TableCell, TableRow;
+import 'package:flutter/widgets.dart' hide Icon, Table, TableCell, TableRow;
 import 'package:android_ui/android_ui.dart';
 
 void main() {
@@ -124,7 +124,7 @@ class _Run {
                   height: 600,
                   child: isTree
                       ? SizedBox(height: 600, child: Tree(controller: tree))
-                      : AndroidTable(controller: table, height: 600),
+                      : SizedBox(height: 600, child: Table(controller: table)),
                 ),
               ),
             ),

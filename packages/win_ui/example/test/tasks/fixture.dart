@@ -22,8 +22,8 @@ class TaskFixture extends DeskHarness {
   Finder get primary => key('tasks-primary');
   Finder row(Object id) => key('task-row-${id is Enum ? id.name : id}');
   Finder expand(Object id) => key('task-expand-${id is Enum ? id.name : id}');
-  Finder get table => find.descendant(of: find.byType(TasksApp), matching: find.byType(WinDetailsView));
-  TableController get controller => t.widget<WinDetailsView>(table).controller;
+  Finder get table => find.descendant(of: find.byType(TasksApp), matching: find.byType(Table));
+  TableController get controller => t.widget<Table>(table).controller;
   Future<void> tab(TaskPage page) => click(key('tab-${page.name}'));
   Future<void> command(Object id, String title) async {
     await click(row(id), right: true);

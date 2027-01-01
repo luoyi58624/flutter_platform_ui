@@ -34,7 +34,7 @@ class AndroidTableExample extends HookWidget {
     );
     useEffect(() => files.dispose, [files]);
 
-    return AndroidTable(controller: files, height: 260);
+    return SizedBox(height: 260, child: Table(controller: files));
     // #endregion usage
   }
 }

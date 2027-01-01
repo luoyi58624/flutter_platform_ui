@@ -1,5 +1,5 @@
 import 'package:android_ui/src/core.dart';
-import 'package:core_widgets/base_widgets.dart' show Table;
+import 'package:core_widgets/base_widgets.dart' show TableState;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
@@ -44,7 +44,7 @@ void main() {
       await tester.pumpWidget(Div());
       data.dispose();
     });
-    await tester.pumpWidget(RippleFrame.host(AndroidTable(controller: data, height: 120)));
+    await tester.pumpWidget(RippleFrame.host(SizedBox(height: 120, child: Table(controller: data))));
 
     final mouse = await tester.createGesture(kind: .mouse);
     await mouse.addPointer();
@@ -112,7 +112,7 @@ void main() {
       await tester.pumpWidget(Div());
       data.dispose();
     });
-    await tester.pumpWidget(RippleFrame.host(AndroidTable(controller: data)));
+    await tester.pumpWidget(RippleFrame.host(Table(controller: data)));
     final before = await RippleFrame.capture(tester);
     for (final label in ['选择所有可选行', '选择行 1', '行详情 1']) {
       final center = tester.getCenter(control(label));
@@ -148,7 +148,7 @@ void main() {
       await tester.pumpWidget(Div());
       data.dispose();
     });
-    await tester.pumpWidget(AndroidTestHost.build(SizedBox(width: 280, child: AndroidTable(controller: data))));
+    await tester.pumpWidget(AndroidTestHost.build(SizedBox(width: 280, child: Table(controller: data))));
     final all = control('选择所有可选行');
     final first = control('选择行 1');
     final arrow = control('行详情 1');
@@ -214,13 +214,21 @@ void main() {
     var requests = 0;
     await tester.pumpWidget(
       AndroidTestHost.build(
-        AndroidTable(
-          controller: data,
-          styleBuilder: (skin) => skin.copyWith(selection: skin.selection.copyWith(width: 16, height: 16)),
-          event: TableEvent(
-            onSelectionChanged: (_) {
-              if (++requests == 1) data.clearSelection();
+        Div(
+          style: .new(
+            vars: {
+              Tokens.table: AndroidTableThemeData(
+                styleBuilder: (skin) => skin.copyWith(selection: skin.selection.copyWith(width: 16, height: 16)),
+              ),
             },
+          ),
+          child: Table(
+            controller: data,
+            event: TableEvent(
+              onSelectionChanged: (_) {
+                if (++requests == 1) data.clearSelection();
+              },
+            ),
           ),
         ),
       ),
@@ -263,7 +271,7 @@ void main() {
     for (final direction in [TextDirection.ltr, TextDirection.rtl]) {
       await tester.pumpWidget(
         AndroidTestHost.build(
-          SizedBox(width: 168, child: AndroidTable(controller: data)),
+          SizedBox(width: 168, child: Table(controller: data)),
           direction: direction,
         ),
       );
@@ -328,7 +336,7 @@ void main() {
       AndroidTestHost.build(
         SizedBox(
           width: 240,
-          child: AndroidTable(
+          child: Table(
             controller: data,
             event: TableEvent(
               onSelectionChanged: (change) => log.add('选择 ${change.row?.rowKey}'),
@@ -359,12 +367,11 @@ void main() {
     for (final icons in [PlatformIcons.current, const AndroidPlatformIcons()]) {
       await tester.pumpWidget(
         AndroidTestHost.build(
-          SizedBox(width: 240, child: AndroidTable(controller: data)),
+          SizedBox(width: 240, child: Table(controller: data)),
           components: TestIconPreset(icons),
         ),
       );
-      final table = tester.widget<Table>(find.byType(Table));
-      expect(table.icons?.ascending, icons.sortAscending);
+      expect(find.byWidgetPredicate((w) => w is Div && w.child == icons.sortAscending), findsOneWidget);
       expect(mark(Icons.arrow_upward), icons is AndroidPlatformIcons ? findsOneWidget : findsNothing);
     }
   });
@@ -386,16 +393,18 @@ void main() {
                 style: .new(
                   vars: {Tokens.table: TableThemeData(rowStyle: .new(bgColor: .new(0xff123456)))},
                 ),
-                child: AndroidTable(
-                  controller: data,
-                  themeData: .new(rowStyle: .new(color: .new(0xffabcdef))),
+                child: Div(
+                  style: .new(
+                    vars: {Tokens.table: TableThemeData(rowStyle: .new(color: .new(0xffabcdef)))},
+                  ),
+                  child: Table(controller: data),
                 ),
               ),
             ),
           ),
         ),
       );
-      final skin = tester.widget<Table>(find.byType(Table)).style;
+      final skin = tester.state<TableState>(find.byType(Table)).style;
       expect((skin.rowHeight, skin.headerHeight), (20 * scale + 28, 20 * scale + 36));
       expect((skin.controlHitSize, skin.minColumnWidth), (40, 48));
       expect(skin.cellPadding, EdgeInsets.symmetric(horizontal: 16));
@@ -430,7 +439,7 @@ void main() {
       AndroidTestHost.build(
         SizedBox(
           width: 320,
-          child: AndroidTable(
+          child: Table(
             controller: data,
             event: TableEvent(
               onSort: (_) => sorts++,
@@ -458,7 +467,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(data.currentRowKey, 2);
     expect(currents, 1);
-    final skin = tester.widget<Table>(find.byType(Table)).style;
+    final skin = tester.state<TableState>(find.byType(Table)).style;
     final vars = Div.of(tester.element(text('Alice')));
     expect(skin.currentRow!.bgColor, vars.primary.withValues(alpha: .08));
     expect(skin.currentRow!.onTap!.bgColor, vars.primary.withValues(alpha: .20));
@@ -488,7 +497,12 @@ void main() {
       data.dispose();
     });
     await tester.pumpWidget(
-      AndroidTestHost.build(SizedBox(width: 360, child: AndroidTable(controller: data, height: 200))),
+      AndroidTestHost.build(
+        SizedBox(
+          width: 360,
+          child: SizedBox(height: 200, child: Table(controller: data)),
+        ),
+      ),
     );
     final toTail = data.scrollTo(79);
     await tester.pumpAndSettle();
@@ -542,7 +556,15 @@ void main() {
     Widget scene(bool dark) => AndroidTestHost.build(
       SizedBox(
         width: 320,
-        child: AndroidTable(controller: data, height: 200, styleBuilder: (style) => style.copyWith(stripe: true)),
+        child: SizedBox(
+          height: 200,
+          child: Div(
+            style: .new(
+              vars: {Tokens.table: AndroidTableThemeData(styleBuilder: (style) => style.copyWith(stripe: true))},
+            ),
+            child: Table(controller: data),
+          ),
+        ),
       ),
       brightness: dark ? .dark : .light,
     );

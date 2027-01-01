@@ -85,7 +85,7 @@ void main() {
       expect(offsets, everyElement(closeTo(0, .51)), reason: '相对整行中心的垂直偏移（图标、文件名、路径）');
       expect(offsets, hasLength(recent.length * 3));
       await d.click(d.key('file-${s.files.documents.id}'), twice: true);
-      expect(find.byType(WinDetailsView), findsOne);
+      expect(find.byType(Table), findsOne);
       final file = model.rows.firstWhere((entry) => !entry.folder);
       final row = d.key('file-${file.id}');
       final center = t.getCenter(row);
