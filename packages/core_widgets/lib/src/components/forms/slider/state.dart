@@ -636,8 +636,32 @@ class SliderState<D> extends State<Slider<D>>
   /// 单值和区间共用平台轨道。自定义 builder 可调用此方法复用平台的端点和尺寸。
   @mustCallSuper
   SliderStyle buildDefaultStyle() {
+    assert(theme.settleDuration?.isNegative != true);
     const base = SliderStyle();
+    final accent = theme.color ?? StyleContext(context).textStyle.color ?? const Color(0xff808080);
     return .new(
+      buffer: widget.buffer == null ? null : Div(style: .new(bgColor: accent.withValues(alpha: .32))),
+      markBuilder: (_, _, selected) => Div(
+        style: .new(
+          width: 2,
+          height: 2,
+          borderRadius: .circular(1),
+          bgColor: selected ? const .new(0xffffffff) : accent,
+        ),
+      ),
+      valueLabelBuilder: (_, _, text) => ExcludeSemantics(
+        child: Div(
+          style: .new(
+            transform: _vertical ? const .translate(34, 0) : const .translate(0, -30),
+            padding: const .symmetric(horizontal: 7, vertical: 3),
+            borderRadius: .circular(5),
+            fontSize: 12,
+            bgColor: const .new(0xe6242424),
+            color: const .new(0xffffffff),
+          ),
+          child: text,
+        ),
+      ),
       style: theme.style,
       minHeight: theme.height ?? base.minHeight,
       trackHeight: theme.trackHeight ?? base.trackHeight,
@@ -650,7 +674,8 @@ class SliderState<D> extends State<Slider<D>>
   @override
   Widget build(BuildContext context) {
     final shared = StyleContext(context).getVar<SliderThemeData>(Tokens.slider);
-    _theme = shared?.merge(widget.themeData) ?? widget.themeData ?? const .new();
+    final local = widget.style?.vars?[Tokens.slider] as SliderThemeData?;
+    _theme = shared?.merge(local) ?? local ?? const .new();
     _skin = (widget.builder ?? theme.builder)?.call(context, this) ?? buildDefaultStyle();
     final style = _skin.style?.merge(widget.style) ?? widget.style ?? const Style();
     final single = !widget.isRange;

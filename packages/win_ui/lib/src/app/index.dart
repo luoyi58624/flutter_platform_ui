@@ -1,3 +1,4 @@
+import 'package:core_widgets/base_widgets.dart' show SliderThemeData;
 import 'package:core_widgets/base_widgets.dart'
     show
         ButtonThemeData,
@@ -273,6 +274,14 @@ class WinComponents extends Components {
   static const _choice = Style(minWidth: 0, minHeight: 24);
   static const _radio = RadioThemeData(size: 13, style: _choice, spacing: 8);
 
+  // Win10 经典指针的物理像素尺寸按设备比例在渲染时确定。
+  SliderThemeData get _slider => .new(
+    height: win7 ? 32 : 24,
+    trackHeight: win7 ? 4 : 2,
+    thumbSize: win7 ? const .square(24) : null,
+    settleDuration: const .new(milliseconds: 80),
+  );
+
   SwitchThemeData get _switch => .new(
     style: _choice,
     trackStyle: .new(width: 40, height: win7 ? 24 : 22, padding: const .symmetric(horizontal: 4)),
@@ -321,6 +330,7 @@ class WinComponents extends Components {
       Tokens.picker: const WinPickerThemeData(),
       Tokens.checkbox: _choice,
       Tokens.radio: _radio,
+      Tokens.slider: _slider,
       Tokens.switchControl: _switch,
     },
     onDark: .new(

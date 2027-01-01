@@ -6,16 +6,7 @@ import 'package:core_widgets/style.dart';
 import '../glass.dart';
 import '../index.dart';
 
-part 'ios18.dart';
 part 'ios26.dart';
-
-/// 轨道与滑钮必须采用一致的几何，避免拖动行程与视觉位置错开。
-typedef ThumbMetrics = ({Size sliderThumb, double liftX, double liftY});
-
-/// 开关和单、双端点滑块共用的滑钮参数。
-extension ThumbSkin on ControlSkin {
-  ThumbMetrics get thumbs => liquid ? _ios26 : _ios18;
-}
 
 typedef _ThumbMaterial = ({Color? fill, Filter? filter, Gradient? gradient, List<BoxShadow> shadow});
 
@@ -58,7 +49,7 @@ class _ThumbState extends State<ControlThumb> with GlassSurface {
   Widget build(BuildContext context) {
     final motion = MediaQuery.maybeDisableAnimationsOf(context) != true;
     final glass = widget.skin.canUseGlass(context);
-    final metrics = widget.skin.thumbs;
+    final (liftX, liftY) = widget.skin.liquid ? (.16, .23) : (.06, .06);
     final vars = Div.of(context);
     final travel = Directionality.of(context) == .rtl ? 1 - widget.progress : widget.progress;
     final light = Alignment((travel - .5) * 1.4, -.45);
@@ -79,7 +70,7 @@ class _ThumbState extends State<ControlThumb> with GlassSurface {
             gradient: material.gradient,
             boxShadow: material.shadow,
             outline: widget.focused ? .new(outlineColor: vars.primary, outlineWidth: 2, outlineOffset: 2) : null,
-            transform: motion && lift > .01 ? .scale(1 + lift * metrics.liftX, 1 + lift * metrics.liftY) : null,
+            transform: motion && lift > .01 ? .scale(1 + lift * liftX, 1 + lift * liftY) : null,
           ).merge(widget.style),
           child: child,
         );

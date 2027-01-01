@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:core_widgets/base_widgets.dart' show SliderState;
-import 'package:core_widgets/cores.dart' show Div, Text;
+import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/style.dart' show LinearGradient, SliderStyle, Style;
 import 'package:core_widgets/flutter_widgets.dart';
 
@@ -33,10 +33,12 @@ class WinSliderState<D> extends SliderState<D> {
     final accent = skin.contrast ? skin.ink : theme.color ?? (skin.classic ? skin.hotEdge : skin.accent);
     final rail = skin.contrast ? skin.muted : Color(skin.dark ? 0xff888888 : 0xff9a9a9a);
     return .new(
-      trackHeight: theme.trackHeight ?? (skin.aero ? _AeroThumb.trackHeight : _Thumb.trackHeight),
+      trackHeight: base.trackHeight,
+      markBuilder: base.markBuilder,
+      buffer: base.buffer,
       thumbSize: theme.thumbSize?.shortestSide ?? (skin.classic ? (dpr < 1.5 ? 27 : 39) / dpr : 24),
-      minHeight: theme.height ?? (skin.classic ? 24 : 32),
-      settleDuration: motion ? theme.settleDuration ?? const .new(milliseconds: 80) : .zero,
+      minHeight: base.minHeight,
+      settleDuration: motion ? base.settleDuration : .zero,
       settleCurve: base.settleCurve,
       style: Style(
         cursor: SystemMouseCursors.basic,
@@ -69,21 +71,19 @@ class WinSliderState<D> extends SliderState<D> {
           CustomPaint(painter: skin.aero && !skin.contrast ? _AeroThumb(tone, vertical) : _Thumb(tone, vertical)),
         );
       },
-      valueLabelBuilder: widget.valueLabelDisplay == .off
-          ? null
-          : (_, _, text) => Div(
-              style: .new(transform: vertical ? const .translate(34, 0) : const .translate(0, -30)),
-              child: Div(
-                style: .new(
-                  bgColor: skin.paper,
-                  border: .all(borderColor: skin.edge),
-                ),
-                child: Padding(
-                  padding: const .symmetric(horizontal: 7, vertical: 3),
-                  child: Text(text, style: .new(fontSize: 12, color: skin.ink)),
-                ),
-              ),
-            ),
+      valueLabelBuilder: (_, _, text) => ExcludeSemantics(
+        child: Div(
+          style: .new(
+            transform: vertical ? const .translate(34, 0) : const .translate(0, -30),
+            bgColor: skin.paper,
+            border: .all(borderColor: skin.edge),
+            padding: const .symmetric(horizontal: 7, vertical: 3),
+            fontSize: 12,
+            color: skin.ink,
+          ),
+          child: text,
+        ),
+      ),
     );
   }
 }

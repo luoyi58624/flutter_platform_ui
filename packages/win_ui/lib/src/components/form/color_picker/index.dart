@@ -1,4 +1,5 @@
-import 'package:core_widgets/base_widgets.dart' show Button, Components, Slider, Input, InputNumber;
+import 'package:core_widgets/base_widgets.dart'
+    show Button, Components, Slider, Input, InputNumber, SliderThemeData, Tokens;
 import 'package:core_widgets/cores.dart' show Div, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 
@@ -172,7 +173,7 @@ class _ColorState extends State<WinColorPicker> {
           child: Slider<double>(
             value: _hsv.value * 100,
             step: 1,
-            themeData: .new(color: _hsv.withAlpha(1).withValue(1).toColor()),
+            style: .new(vars: {Tokens.slider: SliderThemeData(color: _hsv.withAlpha(1).withValue(1).toColor())}),
             onChanged: (v) => _select(_hsv.withValue(v / 100)),
           ),
         ),

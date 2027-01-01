@@ -28,7 +28,7 @@ import '../forms/radio/default.dart' show DefaultRadioState;
 import '../forms/radio/radio.dart' show RadioState, RadioThemeData;
 import '../forms/select/select.dart' show SelectState;
 import '../forms/slider/default.dart' show DefaultSliderState;
-import '../forms/slider/slider.dart' show SliderState;
+import '../forms/slider/slider.dart' show SliderState, SliderThemeData;
 import '../forms/switch/default.dart' show DefaultSwitchState;
 import '../forms/switch/switch.dart' show SwitchState, SwitchThemeData;
 import '../navigation/layout/index.dart' show BottomTabBarState, AppBarState;
@@ -150,6 +150,7 @@ class Components {
       ),
       Tokens.checkbox: _choice,
       Tokens.radio: RadioThemeData(size: 16, style: .new(minWidth: 32, minHeight: 32), spacing: 8),
+      Tokens.slider: SliderThemeData(thumbSize: .square(20), height: 44, trackHeight: 4),
       Tokens.switchControl: SwitchThemeData(
         style: _choice,
         trackStyle: .new(

@@ -31,6 +31,7 @@ class _WinFluentElement extends InheritedElement {
       ),
       Tokens.iconButton: IconButtonThemeData(size: 32, iconSize: 16, rounded: 0),
       Tokens.checkbox: _choice,
+      Tokens.slider: SliderThemeData(height: 32, trackHeight: 2, settleDuration: .new(milliseconds: 80)),
       Tokens.radio: RadioThemeData(size: 20, style: _choice, spacing: 8),
       Tokens.switchControl: SwitchThemeData(
         style: _choice,
@@ -58,6 +59,7 @@ class _WinFluentElement extends InheritedElement {
           Tokens.iconButton: desktop._iconButton,
           Tokens.checkbox: WinComponents._choice,
           Tokens.radio: WinComponents._radio,
+          Tokens.slider: desktop._slider,
           Tokens.switchControl: desktop._switch,
         },
         onDark: .new(vars: {Tokens.button: desktop._darkButton}),

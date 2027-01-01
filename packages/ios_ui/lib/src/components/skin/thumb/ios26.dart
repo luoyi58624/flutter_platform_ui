@@ -1,8 +1,5 @@
 part of 'index.dart';
 
-/// iOS 26 的滑块尺寸和按下时的放大幅度。
-const ThumbMetrics _ios26 = (sliderThumb: .new(38, 24), liftX: .16, liftY: .23);
-
 extension on _ThumbState {
   /// 按压时逐渐透出轨道，光源沿实际移动方向扫过玻璃。
   _ThumbMaterial _litMaterial(bool dark, Alignment light, double lift) {

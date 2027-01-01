@@ -1,3 +1,4 @@
+import 'package:core_widgets/base_widgets.dart' show SliderThemeData;
 import 'package:core_widgets/base_widgets.dart'
     show
         ButtonThemeData,
@@ -30,6 +31,7 @@ import '../components/form/text_selection/index.dart';
 import '../components/navigation/navigation_bar/index.dart' show IosAppBarState;
 import '../components/navigation/tab_bar/index.dart' show IosBottomTabBarState;
 import '../components/navigation/tabs/index.dart' show IosTabsState;
+import '../components/skin/index.dart' show ControlSkin;
 import 'theme.dart' show IosColors;
 
 export 'app.dart' show IosApp, IosScrollBehavior;
@@ -210,6 +212,11 @@ class IosComponents extends Components {
         Tokens.tabs: const Style(minWidth: 68),
         Tokens.input: const IosInputThemeData(),
         Tokens.picker: const IosPickerThemeData(),
+        Tokens.slider: SliderThemeData(
+          height: 44,
+          trackHeight: ControlSkin.forVersion(version).trackThickness,
+          thumbSize: version == .ios26 ? const .new(38, 24) : const .square(28),
+        ),
         Tokens.checkbox: _choice,
         Tokens.radio: RadioThemeData(
           size: 23,

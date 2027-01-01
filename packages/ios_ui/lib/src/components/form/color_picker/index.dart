@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui show Gradient;
 
-import 'package:core_widgets/base_widgets.dart' show ButtonGroup, Slider, TokenExt, Input;
+import 'package:core_widgets/base_widgets.dart' show ButtonGroup, Slider, TokenExt, Input, SliderThemeData, Tokens;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/widgets.dart' show ModelValue, ModelValueMixin;
@@ -170,7 +170,7 @@ class _ColorPickerState extends State<IosColorPicker> with ModelValueMixin<IosCo
           max: max,
           step: 1,
           disabled: widget.disabled,
-          themeData: const .new(trackHeight: 14),
+          style: const .new(vars: {Tokens.slider: SliderThemeData(trackHeight: 14)}),
           // 只替换渐变色带，沿用当前平台的端点和拖动反馈。
           builder: (context, state) {
             final base = state.buildDefaultStyle();

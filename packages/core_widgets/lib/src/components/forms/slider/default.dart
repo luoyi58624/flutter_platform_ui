@@ -27,6 +27,8 @@ class DefaultSliderState<D> extends SliderState<D> {
       thumbSize: base.thumbSize,
       settleDuration: base.settleDuration,
       settleCurve: base.settleCurve,
+      markBuilder: base.markBuilder,
+      valueLabelBuilder: base.valueLabelBuilder,
       rail: track(accent.withValues(alpha: .15)),
       buffer: track(accent.withValues(alpha: .32)),
       fill: track(accent),

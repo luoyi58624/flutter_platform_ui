@@ -107,7 +107,7 @@ class _TrayState extends State<TrayPanel> {
                   key: const ValueKey('volume'),
                   value: prefs.volume,
                   step: 1,
-                  themeData: .new(color: link),
+                  style: .new(vars: {Tokens.slider: SliderThemeData(color: link)}),
                   valueLabelDisplay: .off,
                   onChanged: (value) => prefs.update((p) {
                     p.volume = value;
@@ -411,7 +411,7 @@ class _TrayState extends State<TrayPanel> {
                 min: 20,
                 step: 1,
                 valueLabelDisplay: .off,
-                themeData: .new(color: link),
+                style: .new(vars: {Tokens.slider: SliderThemeData(color: link)}),
                 onChanged: (v) => prefs.update((p) => p.brightness = v),
               ),
             ),
@@ -495,7 +495,7 @@ class _TrayState extends State<TrayPanel> {
                       min: 20,
                       step: 1,
                       valueLabelDisplay: .off,
-                      themeData: .new(color: link),
+                      style: .new(vars: {Tokens.slider: SliderThemeData(color: link)}),
                       onChanged: (v) => prefs.update((p) => p.brightness = v),
                     ),
                   ),

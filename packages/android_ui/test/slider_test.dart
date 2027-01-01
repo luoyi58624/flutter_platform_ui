@@ -134,7 +134,16 @@ void main() {
           modelValue: model,
           relativeDrag: true,
           commitOnEnd: true,
-          themeData: .new(thumbSize: .square(26), trackHeight: 8, height: 56, color: .new(0xff123456)),
+          style: .new(
+            vars: {
+              Tokens.slider: SliderThemeData(
+                thumbSize: .square(26),
+                trackHeight: 8,
+                height: 56,
+                color: .new(0xff123456),
+              ),
+            },
+          ),
         ),
       ),
     );

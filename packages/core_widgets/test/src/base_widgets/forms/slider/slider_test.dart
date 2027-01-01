@@ -38,7 +38,13 @@ void main() {
 
   testWidgets('默认轨道和端点跟随进度与指定颜色，空外观仍可交给外层绘制', (tester) async {
     const accent = Color(0xff087565);
-    await show(tester, const Slider<double>(value: 25, themeData: .new(color: accent)));
+    await show(
+      tester,
+      const Slider<double>(
+        value: 25,
+        style: .new(vars: {Tokens.slider: SliderThemeData(color: accent)}),
+      ),
+    );
     final fill = find.byWidgetPredicate((w) => w is Div && w.style?.bgColor == accent);
     final thumb = find.byWidgetPredicate((w) => w is Div && w.style?.border?.borderTop.borderColor == accent);
     expect(tester.getSize(fill).width, 50);

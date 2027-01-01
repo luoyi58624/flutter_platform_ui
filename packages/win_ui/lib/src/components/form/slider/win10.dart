@@ -2,7 +2,6 @@ part of 'index.dart';
 
 /// 视觉厚度独立于拖动命中框，不用在端点每次移动时重建居中、限宽和装饰节点。
 class const _Thumb(final Color tone, final bool vertical) extends CustomPainter {
-  static const trackHeight = 2.0;
   @override
   void paint(Canvas canvas, Size size) {
     final bounds = size._thumbBounds(vertical);

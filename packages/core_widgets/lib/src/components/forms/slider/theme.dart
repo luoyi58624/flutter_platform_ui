@@ -29,8 +29,7 @@ class const SliderThemeData({
 }) implements ElMergeModel<SliderThemeData> {
   this
     : assert(height == null || height >= 0 && height < double.infinity),
-      assert(trackHeight == null || trackHeight >= 0 && trackHeight < double.infinity),
-      assert(settleDuration == null || settleDuration >= Duration.zero);
+      assert(trackHeight == null || trackHeight >= 0 && trackHeight < double.infinity);
 
   @override
   SliderThemeData merge(SliderThemeData? other) => other == null

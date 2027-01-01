@@ -44,7 +44,6 @@ class Slider<D> extends ModelValue<D> {
     this.focusNode,
     this.builder,
     this.style,
-    this.themeData,
     this.onChangeStart,
     this.onChangeEnd,
     this.marks = false,
@@ -75,7 +74,6 @@ class Slider<D> extends ModelValue<D> {
     this.focusNode,
     this.builder,
     this.style,
-    this.themeData,
     this.onChangeStart,
     this.onChangeEnd,
     this.marks = false,
@@ -92,11 +90,8 @@ class Slider<D> extends ModelValue<D> {
        isRange = true,
        super(value: value == null ? null : value as D);
 
-  /// 按字段覆盖交互区样式，不影响轨道和端点。
+  /// 交互区的样式。使用 [Style.vars] 中的 [Tokens.slider] 覆盖轨道和端点预设。
   final Style? style;
-
-  /// 局部尺寸和动效，优先于 [Tokens.slider]。
-  final SliderThemeData? themeData;
 
   /// 构建轨道、滑块和数值浮层。
   final SliderBuilder? builder;

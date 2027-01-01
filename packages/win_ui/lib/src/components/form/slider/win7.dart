@@ -1,7 +1,6 @@
 part of 'index.dart';
 
 class const _AeroThumb(final Color tone, final bool vertical) extends CustomPainter {
-  static const trackHeight = 4.0;
   @override
   void paint(Canvas canvas, Size size) {
     final bounds = size._thumbBounds(vertical);

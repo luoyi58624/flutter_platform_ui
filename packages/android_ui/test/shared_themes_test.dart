@@ -98,7 +98,11 @@ void main() {
       AndroidTestHost.build(
         Div(
           style: const .new(vars: {Tokens.slider: SliderThemeData(height: 58)}),
-          child: base.Slider<List<double>>.range(key: key, value: [20, 75], themeData: const .new(trackHeight: 6)),
+          child: base.Slider<List<double>>.range(
+            key: key,
+            value: [20, 75],
+            style: const .new(vars: {Tokens.slider: SliderThemeData(trackHeight: 6)}),
+          ),
         ),
       ),
     );
