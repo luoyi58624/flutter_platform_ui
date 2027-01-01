@@ -51,7 +51,7 @@ void main() {
       final context = origin.currentContext!;
       final result = drawer
           ? AndroidDrawer.show<void>(context, child: Center(child: content))
-          : AndroidDialog.show<void>(context, builder: (_) => AndroidDialog(child: content));
+          : Dialog.show<void>(context, builder: (_) => Dialog(child: content));
       await tester.pumpAndSettle();
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pumpAndSettle();
@@ -83,9 +83,9 @@ void main() {
     final tip = GlobalKey<PopupState>();
     const anchor = SizedBox.square(dimension: 64);
     await tester.pumpWidget(AndroidTestHost.build(SizedBox(key: origin)));
-    final result = AndroidDialog.show<void>(
+    final result = Dialog.show<void>(
       origin.currentContext!,
-      builder: (_) => AndroidDialog(
+      builder: (_) => Dialog(
         child: AndroidPopupMenu(
           popupKey: menu,
           builder: (_) => Tooltip(popupKey: tip, message: '保留原件', child: anchor),
@@ -153,15 +153,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(menu.currentState!.isOpen, isFalse);
     expect(tip.currentState!.isOpen, isTrue);
-    final result = AndroidDialog.show<void>(
+    final result = Dialog.show<void>(
       tip.currentContext!,
-      builder: (_) => AndroidDialog(child: Button(child: '确认')),
+      builder: (_) => Dialog(child: Button(child: '确认')),
     );
     await tester.pumpAndSettle();
-    expect(find.byType(AndroidDialog), findsOneWidget);
+    expect(find.byType(Dialog), findsOneWidget);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
-    expect(find.byType(AndroidDialog), findsNothing);
+    expect(find.byType(Dialog), findsNothing);
     await result;
     expect(tip.currentState!.isOpen, isTrue);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);

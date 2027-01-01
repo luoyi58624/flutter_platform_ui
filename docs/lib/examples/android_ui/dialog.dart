@@ -21,7 +21,7 @@ class const AndroidDialogExample({super.key}) extends HookWidget {
     final size = useState('Medium');
 
     Future<void> choose() async {
-      final next = await AndroidDialog.show<String>(
+      final next = await Dialog.show<String>(
         context,
         builder: (_) => SizeDialog(selected: size.value),
       );
@@ -43,7 +43,7 @@ class const AndroidDialogExample({super.key}) extends HookWidget {
 class const SizeDialog({super.key, required final String selected})
     extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => AndroidDialog(
+  Widget build(BuildContext context) => Dialog(
     title: 'Text size',
     style: .new(borderRadius: .circular(16)),
     footer: Button(

@@ -1,6 +1,7 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart' show SelectionStyle, Style;
+import 'package:flutter/foundation.dart' show internal;
 
 import '../basic/badge/badge.dart' show BadgeState;
 import '../basic/button/button.dart' show ButtonState, ButtonThemeData;
@@ -31,6 +32,7 @@ import '../forms/slider/slider.dart' show SliderState;
 import '../forms/switch/default.dart' show DefaultSwitchState;
 import '../forms/switch/switch.dart' show SwitchState;
 import '../navigation/layout/index.dart' show BottomTabBarState, AppBarState;
+import '../overlays/dialog/dialog.dart' show DialogState;
 import '../overlays/tooltip/tooltip.dart' show TooltipState;
 import '../navigation/tabs/tabs.dart' show TabsState;
 import 'theme.dart' show ThemeType, Tokens;
@@ -159,6 +161,14 @@ class Components {
 
   /// 使用当前设计的输入框，文档、焦点和选区始终由这一份状态管理。
   InputState createInputState() => InputState();
+
+  /// 所有面板共用滚动、焦点、键盘及标题语义。
+  DialogState createDialogState() => .new();
+
+  /// push 之前仅确定路由默认值，不提前创建或挂载面板。宽度在布局时按最新视口计算。
+  @internal
+  ({Color modalColor, EdgeInsets insetPadding, double Function(Size)? maxWidth}) dialogDefaults(BuildContext context) =>
+      (modalColor: const .new(0x99000000), insetPadding: const .all(10), maxWidth: null);
 
   /// 提示的触发和布局共用，面板外观由平台决定。
   TooltipState createTooltipState() => .new();

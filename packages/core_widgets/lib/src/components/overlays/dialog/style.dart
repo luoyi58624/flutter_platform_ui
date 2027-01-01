@@ -1,6 +1,5 @@
 part of 'dialog.dart';
 
-const Color _defaultModalColor = .new(0x99000000);
 const Color _transparentHitColor = .new(0x00000000);
 
 const Style _defaultDialogStyle = .new(

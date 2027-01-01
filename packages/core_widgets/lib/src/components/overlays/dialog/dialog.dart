@@ -4,7 +4,7 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
-import '../../app/index.dart' show Tokens;
+import '../../app/index.dart' show Components, Tokens;
 import '../modal_barrier.dart' show ModalFocusScope, ModalScrim;
 
 part 'style.dart';
@@ -16,25 +16,16 @@ class const Dialog({
   /// 直接传入 [Scroll] 时保留其滚动策略与留白。
   required final Object child,
 
-  /// 自定义标题组件自行处理排版；文字标题使用 [titleStyle]。
+  /// 自定义组件自行排版，文字标题由平台实现排版。
   final Object? title,
   final Widget? footer,
 
   /// 整体替换面板外观。未指定时依次使用祖先 [Tokens.dialog] 和默认白底圆角面板。
   final Style? style,
-  final Style titleStyle = _defaultTitleStyle,
-  final Style? bodyStyle,
 
-  /// 正文留白。空间不足时顶部留白用作内联标题间距。
-  final EdgeInsets padding = EdgeInsets.zero,
-
-  /// 操作区单侧纵向留白。默认在短视口中减半。
-  final double? footerInset,
+  /// 是否允许用户返回。显式 pop 不受影响。
   final bool dismissible = true,
-}) extends StatelessWidget {
-  double get _titleSize => titleStyle.fontSize ?? 16;
-  double get _titleHeight => titleStyle.lineHeight ?? 1.4;
-
+}) extends StatefulWidget {
   /// 在最近的导航器展示 [builder]，显式 `Navigator.pop(context, result)` 返回业务结果。
   ///
   /// 自动捕获调用处主题与排版方向、闭环管理焦点，并避开安全区和软键盘。
@@ -45,31 +36,33 @@ class const Dialog({
     BuildContext context, {
     required WidgetBuilder builder,
     bool dismissible = true,
-    Color modalColor = _defaultModalColor,
+    Color? modalColor,
     bool ignoreModalPointer = false,
     bool useRootNavigator = false,
-    AlignmentGeometry alignment = Alignment.center,
-    EdgeInsetsGeometry insetPadding = const EdgeInsets.all(10),
-    BoxConstraints constraints = const BoxConstraints(maxWidth: 560),
-    Duration duration = const Duration(milliseconds: 150),
+    AlignmentGeometry alignment = .center,
+    EdgeInsetsGeometry? insetPadding,
+    BoxConstraints? constraints,
+    Duration duration = const .new(milliseconds: 150),
     Curve curve = Curves.decelerate,
     Curve reverseCurve = const FlippedCurve(Curves.decelerate),
     String? barrierLabel,
     RouteSettings? settings,
   }) {
     final navigator = Navigator.of(context, rootNavigator: useRootNavigator);
+    final defaults = Components.instance.dialogDefaults(context);
     return navigator.push(
       _DialogRoute<T>(
         themes: InheritedTheme.capture(from: context, to: navigator.context),
         textDirection: Directionality.of(context),
         builder: builder,
         barrierDismissible: dismissible,
-        barrierColor: modalColor,
+        barrierColor: modalColor ?? defaults.modalColor,
         barrierLabel: barrierLabel ?? 'Dismiss',
         ignoreModalPointer: ignoreModalPointer,
         alignment: alignment,
-        insetPadding: insetPadding,
+        insetPadding: insetPadding ?? defaults.insetPadding,
         constraints: constraints,
+        maxWidth: defaults.maxWidth,
         transitionDuration: duration,
         curve: curve,
         reverseCurve: reverseCurve,
@@ -79,12 +72,52 @@ class const Dialog({
   }
 
   @override
-  Widget build(BuildContext context) {
-    final headingInsets = titleStyle.padding?.resolve(Directionality.of(context)) ?? EdgeInsets.zero;
+  // ignore: no_logic_in_create_state
+  DialogState createState() => Components.instance.createDialogState();
+}
+
+/// 长标题随正文滚动，输入区不因键盘进退重新挂载。
+class DialogState extends State<Dialog> {
+  @override
+  Widget build(BuildContext context) =>
+      buildDialog(style: widget.style ?? StyleContext(context).getStyle(Tokens.dialog) ?? _defaultDialogStyle);
+
+  /// 标题、正文和操作区的留白只由当前平台决定，不向业务暴露布局细节。
+  @protected
+  Widget buildDialog({
+    required Style style,
+    Style titleStyle = _defaultTitleStyle,
+    Style? bodyStyle,
+    EdgeInsets padding = .zero,
+    double? footerInset,
+  }) {
+    final Dialog(:title, :child, :footer, :dismissible) = widget;
+    final EdgeInsets headingInsets = titleStyle.padding?.resolve(Directionality.of(context)) ?? .zero;
     final scaler = MediaQuery.textScalerOf(context);
     final line = scaler.scale(16);
     final field = math.max(56.0, scaler.scale(24) + 20);
-    final titleLine = scaler.scale(_titleSize) * _titleHeight + headingInsets.top;
+    final titleHeight = titleStyle.lineHeight ?? 1.4;
+    final titleSize = titleStyle.fontSize ?? 16;
+    final titleLine = scaler.scale(titleSize) * titleHeight + headingInsets.top;
+
+    /// 仅在标题可能占满剩余空间时排版测量，给正文留出一行输入框及顶部留白。
+    bool fitsTitle(BuildContext context, String label, BoxConstraints box) {
+      final room = box.maxHeight - field - padding.top - headingInsets.vertical;
+      if (room <= 0) return false;
+      if (room >= label.length * scaler.scale(titleSize) * titleHeight) return true;
+      final painter = TextPainter(
+        text: TextSpan(
+          text: label,
+          style: Div.of(context).textStyle
+              .copyWith(fontSize: titleSize, fontWeight: titleStyle.fontWeight, height: titleHeight),
+        ),
+        textDirection: Directionality.of(context),
+        textScaler: scaler,
+      )..layout(maxWidth: (box.maxWidth - headingInsets.horizontal).clamp(0.0, double.infinity));
+      final fits = painter.height <= room;
+      painter.dispose();
+      return fits;
+    }
 
     Widget scrollBody(Scroll body) => Div(
       style: bodyStyle,
@@ -100,7 +133,7 @@ class const Dialog({
     // 正文始终在同一个 Scroll 下，不能在键盘进退时重新挂载输入框。
     Widget content(BuildContext context, BoxConstraints box, double minimum) {
       final label = title;
-      final inline = label is String && child is! Scroll && !_fitsTitle(context, label, box, field, headingInsets);
+      final inline = label is String && child is! Scroll && !fitsTitle(context, label, box);
       final heading = label is Widget
           ? label
           : Div(
@@ -109,7 +142,7 @@ class const Dialog({
               child: label,
             );
       final body = child is Scroll
-          ? child as Scroll
+          ? child
           : Scroll(
               primary: false,
               children: [
@@ -121,7 +154,7 @@ class const Dialog({
                     children: [
                       if (inline) heading,
                       // 插入同类型的标题 Div 时，避免把编辑器原先的 Element 用作标题。
-                      Div(key: const ValueKey('dialog-body'), child: child),
+                      Div(key: const .new('dialog-body'), child: child),
                     ],
                   ),
                 ),
@@ -144,7 +177,7 @@ class const Dialog({
     return PopScope<Object?>(
       canPop: dismissible,
       child: Div(
-        style: style ?? StyleContext(context).getStyle(Tokens.dialog) ?? _defaultDialogStyle,
+        style: style,
         child: LayoutBuilder(
           builder: (context, box) {
             // 自带 Scroll 的正文不能搬到标题滚动区。即使在横屏键盘上方，也给它保留一行完整的编辑空间。
@@ -156,9 +189,7 @@ class const Dialog({
             final reserve = minimum + (fixed ? titleLine : 0);
             final framed = fixed || (footer != null && child is! Scroll);
             // 两倍字时操作文案可能是两行。多留的空间只是上限，单行按钮不占用多余高度。
-            final action = footer is PreferredSizeWidget
-                ? math.max(base, (footer as PreferredSizeWidget).preferredSize.height + 8)
-                : base;
+            final action = footer is PreferredSizeWidget ? math.max(base, footer.preferredSize.height + 8) : base;
             final height = framed ? math.max(box.maxHeight, reserve + action) : box.maxHeight;
             final panel = Column(
               mainAxisSize: .min,
@@ -168,7 +199,7 @@ class const Dialog({
                   child: Div(
                     style: .new(maxHeight: height > box.maxHeight ? math.max(reserve, box.maxHeight - base) : height),
                     child: title == null && child is Scroll
-                        ? scrollBody(child as Scroll)
+                        ? scrollBody(child)
                         : LayoutBuilder(builder: (context, box) => content(context, box, minimum)),
                   ),
                 ),
@@ -177,7 +208,7 @@ class const Dialog({
                     Padding(
                       // 一个操作区和两行输入框都放不下时，让出纵向空间，不缩小按钮。
                       padding: .symmetric(horizontal: 8, vertical: inset),
-                      child: footer!,
+                      child: footer,
                     ),
                     math.min(height * .7, math.max(base, height - reserve)),
                     end: true,
@@ -251,26 +282,6 @@ class const Dialog({
     render.showOnScreen(rect: Rect.fromLTRB(rect.left, rect.top - above, rect.right, rect.bottom + below));
   }
 
-  /// 仅在标题可能占满剩余空间时排版测量，给正文留出一行输入框及顶部留白。
-  bool _fitsTitle(BuildContext context, String label, BoxConstraints box, double field, EdgeInsets headingInsets) {
-    final room = box.maxHeight - field - padding.top - headingInsets.vertical;
-    if (room <= 0) return false;
-    final scaler = MediaQuery.textScalerOf(context);
-    if (room >= label.length * scaler.scale(_titleSize) * _titleHeight) return true;
-    final painter = TextPainter(
-      text: TextSpan(
-        text: label,
-        style: Div.of(context).textStyle
-            .copyWith(fontSize: _titleSize, fontWeight: titleStyle.fontWeight, height: _titleHeight),
-      ),
-      textDirection: Directionality.of(context),
-      textScaler: scaler,
-    )..layout(maxWidth: (box.maxWidth - headingInsets.horizontal).clamp(0.0, double.infinity));
-    final fits = painter.height <= room;
-    painter.dispose();
-    return fits;
-  }
-
   /// 操作按钮换行或自定义标题过大时允许局部滚动，不能让它们挤掉整个正文。
   static Widget _bounded(Widget content, double height, {bool end = false}) => Div(
     style: .new(maxHeight: height),
@@ -289,13 +300,14 @@ class _DialogRoute<T>({
   required final bool ignoreModalPointer,
   required final AlignmentGeometry alignment,
   required final EdgeInsetsGeometry insetPadding,
-  required final BoxConstraints constraints,
+  required final BoxConstraints? constraints,
+  required final double Function(Size)? maxWidth,
   @override required final Duration transitionDuration,
   required final Curve curve,
   required final Curve reverseCurve,
   super.settings,
 }) extends PopupRoute<T> {
-  this : super(traversalEdgeBehavior: TraversalEdgeBehavior.closedLoop);
+  this : super(traversalEdgeBehavior: .closedLoop);
 
   /// 使用 maybePop 而非强制 pop，保留异步操作和自定义内容的关闭门禁。
   void _dismiss() {
@@ -317,39 +329,44 @@ class _DialogRoute<T>({
   );
 
   @override
-  Widget buildPage(BuildContext context, animation, secondaryAnimation) => themes.wrap(
-    Directionality(
-      textDirection: textDirection,
-      child: PopScope<T>(
-        canPop: barrierDismissible,
-        child: Div(
-          semantics: const .new(explicitChildNodes: true, properties: .new(scopesRoute: true)),
+  Widget buildPage(BuildContext context, animation, secondaryAnimation) {
+    final bounds = constraints ?? BoxConstraints(maxWidth: maxWidth?.call(MediaQuery.sizeOf(context)) ?? 560);
+    final vars = StyleContext(context);
+    final bg = vars.getVar<Color>(Tokens.currentBgColor) ?? vars.getVar<Color>(Tokens.bgColor);
+    return themes.wrap(
+      Directionality(
+        textDirection: textDirection,
+        child: PopScope<T>(
+          canPop: barrierDismissible,
           child: SafeArea(
-            child: Padding(
-              padding: MediaQuery.viewInsetsOf(context) + insetPadding.resolve(textDirection),
+            child: Div(
+              semantics: const .new(explicitChildNodes: true, properties: .new(scopesRoute: true)),
+              style: .new(
+                alignment: alignment,
+                direction: textDirection,
+                padding: MediaQuery.viewInsetsOf(context) + insetPadding.resolve(textDirection),
+              ),
+              // 面板和透明区域共享命中边界，路由只向内容传递静止时的合成色。
               child: Div(
-                style: .new(alignment: alignment, direction: textDirection),
-                // 约束和命中使用同一个面板；透明面板的空白处也不能点穿。
-                child: Div(
-                  style: .new(
-                    bgColor: _transparentHitColor,
-                    minWidth: constraints.minWidth,
-                    maxWidth: constraints.maxWidth.isFinite ? constraints.maxWidth : null,
-                    minHeight: constraints.minHeight,
-                    maxHeight: constraints.maxHeight.isFinite ? constraints.maxHeight : null,
-                  ),
-                  child: ModalFocusScope(
-                    autofocus: requestFocus,
-                    child: KeepFocusScope(child: Builder(builder: builder)),
-                  ),
+                style: .new(
+                  bgColor: _transparentHitColor,
+                  minWidth: bounds.minWidth,
+                  maxWidth: bounds.hasBoundedWidth ? bounds.maxWidth : null,
+                  minHeight: bounds.minHeight,
+                  maxHeight: bounds.hasBoundedHeight ? bounds.maxHeight : null,
+                  vars: bg == null ? null : {Tokens.currentBgColor: Color.alphaBlend(barrierColor, bg)},
+                ),
+                child: ModalFocusScope(
+                  autofocus: requestFocus,
+                  child: KeepFocusScope(child: Builder(builder: builder)),
                 ),
               ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   @override
   Widget buildTransitions(BuildContext context, animation, secondaryAnimation, Widget child) => FadeTransition(

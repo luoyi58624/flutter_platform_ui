@@ -21,7 +21,7 @@ void main() {
     final edit = find.byWidgetPredicate((w) => w is IconButton && (w.tooltip?.startsWith('编辑') ?? false));
     await tester.tap(edit.first);
     await tester.pumpAndSettle();
-    final panel = tester.getRect(find.byType(AndroidDialog));
+    final panel = tester.getRect(find.byType(Dialog));
     final cancel = find.byWidgetPredicate((w) => w is Button && w.child == '取消');
     // 只量绘制底色的表面，外层事件区域包含上下点击留白。
     final face = find.descendant(
@@ -47,7 +47,7 @@ void main() {
     expect(cancel, findsOneWidget);
     await tester.tapAt(bounds.center + const .new(0, 23));
     await tester.pumpAndSettle();
-    expect(find.byType(AndroidDialog), findsNothing);
+    expect(find.byType(Dialog), findsNothing);
   }, variant: TargetPlatformVariant.only(.windows));
 
   Future<GlobalKey> open(WidgetTester tester) async {
@@ -178,7 +178,7 @@ void main() {
     expect(pending.isComposing, isTrue);
     await tester.tap(save);
     await tester.pumpAndSettle();
-    expect(find.byType(AndroidDialog), findsNothing);
+    expect(find.byType(Dialog), findsNothing);
     expect(data.rowByKey(3)!['name'], '周明');
     expect(data.rowByKey(3)!['pending'], 9);
     expect(tester.takeException(), isNull);
@@ -204,13 +204,13 @@ void main() {
     await tester.sendKeyUpEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
     expect(option, findsNothing);
-    expect(find.byType(AndroidDialog), findsOneWidget);
+    expect(find.byType(Dialog), findsOneWidget);
     expect(FocusManager.instance.primaryFocus, same(focus));
     expect(tester.state<InputState>(name).text, '临时姓名');
     await Evidence.save(tester, key, 'dlg-role-return');
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
-    expect(find.byType(AndroidDialog), findsNothing);
+    expect(find.byType(Dialog), findsNothing);
     expect(data.rowByKey(3)!['name'], '周言');
     expect(data.rowByKey(3)!['role'], '客户端开发');
     expect(tester.takeException(), isNull);

@@ -1,3 +1,5 @@
+import 'package:core_widgets/base_widgets.dart' show DialogActions;
+
 import '../widgets/demo_imports.dart';
 import '../widgets/my_card.dart';
 
@@ -53,7 +55,7 @@ class _DialogExampleState extends State<DialogExample> {
                 placeholder: '相册名称',
                 autofocus: true,
                 themeData: AndroidInputThemeData(clearable: true),
-                onSubmitted: (_) => AndroidDialogConfirm.of(context).confirm(),
+                onSubmitted: (_) => DialogActions.of(context).confirm(),
               ),
             ),
           ),
@@ -79,9 +81,9 @@ class _DialogExampleState extends State<DialogExample> {
   Future<void> _chooseCity() async {
     const cities = ['杭州', '上海', '成都', '青岛', '厦门', '北京', '大理', '广州'];
     var draft = _city;
-    final result = await AndroidDialog.show<String>(
+    final result = await Dialog.show<String>(
       context,
-      builder: (context) => AndroidDialog(
+      builder: (context) => Dialog(
         title: '选择城市',
         footer: _actions(context, () => draft),
         child: RadioGroup<String>(
@@ -110,9 +112,9 @@ class _DialogExampleState extends State<DialogExample> {
 
   Future<void> _chooseAlbums() async {
     var draft = List<String>.of(_albums);
-    final result = await AndroidDialog.show<List<String>>(
+    final result = await Dialog.show<List<String>>(
       context,
-      builder: (context) => AndroidDialog(
+      builder: (context) => Dialog(
         title: '选择相册',
         footer: _actions(context, () => draft),
         child: CheckboxGroup<String>(
@@ -140,11 +142,11 @@ class _DialogExampleState extends State<DialogExample> {
   }
 
   Future<void> _chooseAccess() async {
-    final result = await AndroidDialog.show<String>(
+    final result = await Dialog.show<String>(
       context,
       builder: (context) => PopScope<String>(
         canPop: false,
-        child: AndroidDialog(
+        child: Dialog(
           title: '谁可以查看？',
           footer: Wrap(
             alignment: .end,

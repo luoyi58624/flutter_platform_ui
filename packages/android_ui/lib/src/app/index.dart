@@ -21,6 +21,7 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/extensions.dart' show ColorExt;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
+import 'package:flutter/foundation.dart' show internal;
 import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 
 import '../commons/color.dart';
@@ -36,6 +37,7 @@ import '../components/data/table/index.dart' show AndroidTableState;
 import '../components/data/tag/index.dart' show AndroidTagState;
 import '../components/data/tree/index.dart' show AndroidTreeState;
 import '../components/desktop/group_box/index.dart' show AndroidGroupBoxState;
+import '../components/feedback/dialog/index.dart' show AndroidDialogState;
 import '../components/feedback/tooltip/index.dart' show AndroidTooltipState;
 import '../components/form/checkbox/index.dart' show AndroidCheckboxState;
 import '../components/form/date_picker/index.dart' show AndroidDatePickerState;
@@ -126,6 +128,20 @@ class AndroidComponents extends Components {
 
   @override
   AndroidInputState createInputState() => .new();
+
+  @override
+  AndroidDialogState createDialogState() => .new();
+
+  @internal
+  @override
+  ({Color modalColor, EdgeInsets insetPadding, double Function(Size)? maxWidth}) dialogDefaults(BuildContext context) =>
+      context.useM3
+      ? (modalColor: const .new(0x52000000), insetPadding: const .all(24), maxWidth: null)
+      : (
+          modalColor: const .new(0x99000000),
+          insetPadding: const .all(10),
+          maxWidth: (size) => (size.width * (size.width > size.height ? .65 : .95) - 20).clamp(0.0, 560.0),
+        );
 
   @override
   AndroidTooltipState createTooltipState() => .new();

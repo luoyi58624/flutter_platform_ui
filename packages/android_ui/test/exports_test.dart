@@ -43,7 +43,6 @@ void main() {
         'Preview',
         'LoadingWidget',
         'Watermark',
-        'Dialog',
         'DialogActions',
         'Drawer',
         'Dropdown',

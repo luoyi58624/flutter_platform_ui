@@ -4,7 +4,7 @@ import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
-import 'package:android_ui/android_ui.dart' show Scroll, Div, AndroidDialog, Tooltip;
+import 'package:android_ui/android_ui.dart' show Scroll, Div, Dialog, Tooltip;
 
 import 'support/evidence.dart';
 
@@ -36,13 +36,13 @@ void main() {
     await tester.tap(action);
     await mouse.moveTo(Offset.zero);
     await tester.pumpAndSettle();
-    expect(find.byType(AndroidDialog), findsOneWidget);
+    expect(find.byType(Dialog), findsOneWidget);
     expect(text, findsOneWidget);
     await tester.pump(const Duration(seconds: 4));
     expect(text, findsOneWidget);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
-    expect(find.byType(AndroidDialog), findsNothing);
+    expect(find.byType(Dialog), findsNothing);
     expect(action, findsOneWidget);
     expect(text, findsNothing);
   }, variant: TargetPlatformVariant.only(.windows));

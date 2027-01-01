@@ -88,7 +88,7 @@ class _TableExampleState extends State<TableExample> {
   Future<void> _edit(TableRow member) async {
     final id = member['id']!;
     final draft = <String, dynamic>{'name': member['name'], 'role': member['role'], 'pending': member['pending']};
-    final saved = await AndroidDialog.show<bool>(context, builder: (_) => _MemberEditor(draft));
+    final saved = await Dialog.show<bool>(context, builder: (_) => _MemberEditor(draft));
     if (!mounted || saved != true) return;
     // 弹窗开启期间行序可能已变；只写本次修改的字段，不用旧快照覆盖其他更新。
     final latest = _data.rowByKey(id);

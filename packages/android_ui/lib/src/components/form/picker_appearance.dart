@@ -1,11 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:android_ui/src/core.dart';
-import 'package:core_widgets/base_widgets.dart' show PickerFieldState, PickerSession;
+import 'package:core_widgets/base_widgets.dart' show Dialog, PickerFieldState, PickerSession;
 import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 
 import '../../commons/contrast.dart';
-import '../feedback/dialog/index.dart';
 import '../feedback/dialog_confirm/index.dart';
 import 'input/index.dart' show InputAppearance;
 
@@ -52,7 +51,7 @@ abstract final class PickerAppearance {
       ),
       children: [session.build((context, _) => field.buildPanel(context, session))],
     );
-    return await AndroidDialog.show<bool>(
+    return await Dialog.show<bool>(
           context,
           builder: (context) {
             final size = MediaQuery.sizeOf(context);

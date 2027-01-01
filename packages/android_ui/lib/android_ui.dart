@@ -33,6 +33,7 @@ export 'package:core_widgets/base_widgets.dart'
         BottomTabBar,
         AppBar,
         Tooltip,
+        Dialog,
         Button,
         ButtonThemeData,
         ButtonGroup,
@@ -186,7 +187,6 @@ export 'src/components/data/progress/index.dart' show AndroidProgress;
 export 'src/components/data/table/index.dart' show AndroidTableThemeData;
 export 'src/components/data/tag/index.dart' show AndroidTagThemeData;
 export 'src/components/desktop/menu_bar/index.dart' show AndroidMenuBar;
-export 'src/components/feedback/dialog/index.dart' show AndroidDialog;
 export 'src/components/feedback/dialog_confirm/index.dart' show AndroidDialogConfirm;
 export 'src/components/feedback/drawer/index.dart' show AndroidDrawer;
 export 'src/components/feedback/dropdown/index.dart' show AndroidDropdown;

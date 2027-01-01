@@ -9,7 +9,7 @@ export 'src/components/basic/card/card.dart' show Card, CardState;
 export 'src/components/forms/checkbox/index.dart';
 export 'src/components/overlays/dialog/actions.dart'
     show DialogActions, DialogActionsState, DialogActionsBuilder, DialogActionCallback;
-export 'src/components/overlays/dialog/dialog.dart' show Dialog;
+export 'src/components/overlays/dialog/dialog.dart' show Dialog, DialogState;
 export 'src/components/overlays/drawer/index.dart';
 export 'src/components/overlays/dropdown.dart' show Dropdown;
 export 'src/components/basic/group_box/group_box.dart' show GroupBox, GroupBoxState, GroupBoxThemeData;

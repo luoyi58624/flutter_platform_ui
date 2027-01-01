@@ -52,3 +52,4 @@
 - 删除纯转发的 IosPageScaffold。用公共 Scaffold 的 appBar、body、footer 和 style.bgColor，不再重复一套 navigationBar、child、bottomBar、backgroundColor。移除既不布局也不绘制的 sidebar 和 hasSidebar，实际分栏仍由 IosNavigationSplitView 提供。
 - 提示：AndroidTooltip、IosTooltip、WinTooltip 统一使用 Tooltip。复用 Popup 和 TooltipThemeData，树预览、滑块、命令按钮和 IconButton 直接使用同一入口，不再逐个转发消息、触发方式或弹层控制参数。
 - 搜索和密码字段直接用 Input。iOS 搜索框使用 inputConfiguration: const .new(inputAction: .search, autocorrect: false)，placeholder 由调用者本地化。Windows 密码输入始终声明 obscureText: true；原允许按住查看的开关改为 themeData: WinInputThemeData(allowReveal: true)，不再隐式允许查看。
+- 对话框：统一用 Dialog.show 和 Dialog，旧 placement 直接用已有 alignment。标题、正文和底部按钮留白转为平台布局职责，Material 2/3 共用一份计算。确认和取消沿用 DialogActions.of；定制停靠、根导航器、遮罩名称和路由设置直接交给 Dialog.show，不再由 AndroidDialogConfirm.show 重复转发。仍支持异步否决、焦点恢复和独立的系统警告框或可拖动窗口。

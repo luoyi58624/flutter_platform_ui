@@ -52,7 +52,7 @@ void main() {
       expect(tester.getSize(target), const Size(64, 36));
       expect(tester.getSize(face), const Size(64, 36));
       expect(tester.getCenter(target), tester.getCenter(face));
-      expect(tester.getBottomLeft(find.byType(AndroidDialog)).dy - tester.getBottomLeft(face).dy, 8);
+      expect(tester.getBottomLeft(find.byType(Dialog)).dy - tester.getBottomLeft(face).dy, 8);
       final semantics = tester.getSemantics(
         find.descendant(
           of: target,

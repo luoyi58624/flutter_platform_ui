@@ -22,9 +22,9 @@ class _TooltipExampleState extends State<TooltipExample> {
   /// 提示只作快速预览。单击或键盘激活时提供可持续阅读的同一份说明。
   void _showDetails() {
     _details.currentState?.close(immediate: true);
-    AndroidDialog.show<void>(
+    Dialog.show<void>(
       context,
-      builder: (context) => AndroidDialog(
+      builder: (context) => Dialog(
         title: '链接权限',
         footer: Button(variant: .text, type: .primary, onTap: (_) => Navigator.pop(context), child: '知道了'),
         child: const Div(

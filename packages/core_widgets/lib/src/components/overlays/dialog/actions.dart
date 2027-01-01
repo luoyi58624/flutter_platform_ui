@@ -28,22 +28,22 @@ class const DialogActions({
   }
 
   @override
-  DialogActionsState createState() => DialogActionsState();
+  DialogActionsState createState() => .new();
 }
 
 /// 同时供操作区读取加载状态和触发确认/取消。
 class DialogActionsState extends State<DialogActions> {
-  bool _confirming = false;
-  bool _cancelling = false;
+  // 空闲为 null；非空时只允许一个确认或取消操作拥有当前路由。
+  bool? _pending;
 
   /// 确认回调正在执行，取消按钮此时也应禁用。
-  bool get confirming => _confirming;
+  bool get confirming => _pending == true;
 
   /// 取消回调正在执行，确认按钮此时也应禁用。
-  bool get cancelling => _cancelling;
+  bool get cancelling => _pending == false;
 
   /// 任意操作待完成时，不能再次提交或通过用户返回关闭。
-  bool get busy => _confirming || _cancelling;
+  bool get busy => _pending != null;
 
   /// 执行确认，获准后以 true 关闭本对话框。
   Future<void> confirm() => _run(true);
@@ -56,21 +56,13 @@ class DialogActionsState extends State<DialogActions> {
     if (!mounted || busy) return;
     final route = ModalRoute.of(context);
     if (route == null || !route.isCurrent) return;
-    setState(() {
-      _confirming = confirm;
-      _cancelling = !confirm;
-    });
+    setState(() => _pending = confirm);
     try {
       final callback = confirm ? widget.onConfirm : widget.onCancel;
       final allowed = callback == null || await callback();
       if (allowed && mounted && route.isActive && route.isCurrent) route.navigator!.pop(confirm);
     } finally {
-      if (mounted) {
-        setState(() {
-          _confirming = false;
-          _cancelling = false;
-        });
-      }
+      if (mounted) setState(() => _pending = null);
     }
   }
 

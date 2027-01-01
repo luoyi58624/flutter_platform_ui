@@ -1,9 +1,7 @@
 import 'package:android_ui/src/core.dart';
-import 'package:core_widgets/base_widgets.dart' show DialogActionCallback, DialogActions, DialogActionsState;
+import 'package:core_widgets/base_widgets.dart' show Dialog, DialogActionCallback, DialogActions;
 
 import '../dialog/index.dart';
-
-part 'm3.dart';
 
 /// 带确认/取消操作的 Material 对话框。
 ///
@@ -28,15 +26,12 @@ class const AndroidDialogConfirm({
   /// 返回 false 否决关闭；Future 未完成时取消按钮加载，确认按钮禁用。
   final DialogActionCallback? onCancel,
 
-  /// 面板实例样式，与 AndroidDialog 保持一致。
+  /// 面板实例样式，与 Dialog 保持一致。
   final Style? style,
 
   /// 静止时是否允许遮罩/返回键关闭；等待操作期间始终阻止用户关闭。
   final bool dismissible = true,
 }) extends StatelessWidget {
-  /// 从对话框正文触发同一套确认或取消逻辑，例如在输入法完成键上调用 `of(context).confirm()`。
-  static DialogActionsState of(BuildContext context) => DialogActions.of(context);
-
   /// 展示确认框，仅确认获准关闭时返回 true；取消、遮罩或返回键均返回 false。
   ///
   /// 回调抛错时恢复按钮状态并把异常交给调用方的异步错误处理器，不自动关闭。
@@ -51,22 +46,14 @@ class const AndroidDialogConfirm({
     DialogActionCallback? onCancel,
     Style? style,
     bool dismissible = true,
-    AxisDirection? placement,
     Color? modalColor,
     bool ignoreModalPointer = false,
-    bool useRootNavigator = false,
-    String? barrierLabel,
-    RouteSettings? settings,
   }) async =>
-      await AndroidDialog.show<bool>(
+      await Dialog.show<bool>(
         context,
-        placement: placement,
         dismissible: dismissible,
         modalColor: modalColor,
         ignoreModalPointer: ignoreModalPointer,
-        useRootNavigator: useRootNavigator,
-        barrierLabel: barrierLabel,
-        settings: settings,
         builder: (_) => AndroidDialogConfirm(
           title: title,
           confirmText: confirmText,
@@ -95,7 +82,11 @@ class const AndroidDialogConfirm({
             .getVar<ButtonThemeData>(Tokens.button)!
             .merge(style?.vars?[Tokens.button] as ButtonThemeData?);
         final m3 = context.useM3;
-        final inset = m3 && !compact ? _m3ActionInset(box, panel) : 8.0;
+        final inset = !m3 || panel || compact
+            ? 8.0
+            : box.maxHeight < 280
+            ? 12.0
+            : 24.0;
         var rowHeight = theme.minHeight!;
         if (compact) {
           final size = MediaQuery.textScalerOf(context).scale(theme.fontSize!);
@@ -128,7 +119,7 @@ class const AndroidDialogConfirm({
               ),
           ],
         );
-        return AndroidDialog(
+        return Dialog(
           title: title,
           style: style,
           dismissible: dismissible,

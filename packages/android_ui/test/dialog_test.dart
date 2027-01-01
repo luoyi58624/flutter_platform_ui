@@ -6,7 +6,7 @@ import 'support/host.dart';
 
 void main() {
   final origin = GlobalKey();
-  final dialog = find.byType(AndroidDialog);
+  final dialog = find.byType(Dialog);
 
   Future<BuildContext> mount(WidgetTester tester, {Style? style, Brightness brightness = .light}) async {
     tester.view.devicePixelRatio = 1;
@@ -27,9 +27,9 @@ void main() {
   testWidgets('旧版 322 宽、4 圆角和 24 海拔，150ms 原位进退透明度逐帧一致', (tester) async {
     final context = await mount(tester);
     var builds = 0;
-    final result = AndroidDialog.show<int>(
+    final result = Dialog.show<int>(
       context,
-      builder: (_) => AndroidDialog(
+      builder: (_) => Dialog(
         title: '标题',
         child: Builder(
           builder: (_) {
@@ -63,9 +63,9 @@ void main() {
 
   testWidgets('标题区分于 16 号输入内容并标注标题语义，保留正文留白、操作区和独立 Scroll', (tester) async {
     final context = await mount(tester);
-    final result = AndroidDialog.show<void>(
+    final result = Dialog.show<void>(
       context,
-      builder: (_) => AndroidDialog(title: '标题', child: '正文', footer: SizedBox(height: 36)),
+      builder: (_) => Dialog(title: '标题', child: '正文', footer: SizedBox(height: 36)),
     );
     await tester.pumpAndSettle();
     final heading = find.byWidgetPredicate((w) => w is Div && w.child == '标题');
@@ -84,7 +84,7 @@ void main() {
       primary: false,
       children: [Padding(padding: .all(3), child: SizedBox(height: 60))],
     );
-    final second = AndroidDialog.show<void>(context, builder: (_) => AndroidDialog(child: custom));
+    final second = Dialog.show<void>(context, builder: (_) => Dialog(child: custom));
     await tester.pumpAndSettle();
     expect(find.descendant(of: dialog, matching: find.byType(Scroll)), findsOneWidget);
     expect((tester.widget<Scroll>(find.byWidget(custom)).children.single as Padding).padding, EdgeInsets.all(3));
@@ -95,9 +95,9 @@ void main() {
 
   testWidgets('旋转时键盘变矮但视口更短，末尾编辑器不丢组字；主动滚动不会被拽回', (tester) async {
     final context = await mount(tester);
-    final result = AndroidDialog.show<void>(
+    final result = Dialog.show<void>(
       context,
-      builder: (_) => AndroidDialog(
+      builder: (_) => Dialog(
         title: '编辑资料',
         footer: const SizedBox(height: 48),
         child: const Column(mainAxisSize: .min, children: [SizedBox(height: 190), Input(autofocus: true)]),
@@ -141,9 +141,9 @@ void main() {
     final space = ValueNotifier(300.0);
     addTearDown(focus.dispose);
     addTearDown(space.dispose);
-    final result = AndroidDialog.show<void>(
+    final result = Dialog.show<void>(
       context,
-      builder: (_) => AndroidDialog(
+      builder: (_) => Dialog(
         child: Scroll(
           key: outer,
           children: [
@@ -191,10 +191,10 @@ void main() {
       ),
     );
     const marker = SizedBox(key: ValueKey('marker'), height: 30);
-    final result = AndroidDialog.show<void>(
+    final result = Dialog.show<void>(
       context,
       useRootNavigator: true,
-      builder: (_) => AndroidDialog(
+      builder: (_) => Dialog(
         style: .new(bgColor: .new(0x80000000), boxShadow: [], color: .new(0xffabcdef)),
         child: marker,
       ),
@@ -215,9 +215,9 @@ void main() {
   testWidgets('小屏键盘收缩时正文滚动，横屏限宽和停靠响应尺寸变化', (tester) async {
     final context = await mount(tester);
     tester.view.viewInsets = FakeViewPadding(bottom: 420);
-    final result = AndroidDialog.show<void>(
+    final result = Dialog.show<void>(
       context,
-      builder: (_) => AndroidDialog(title: '长正文', child: '内容\n' * 100),
+      builder: (_) => Dialog(title: '长正文', child: '内容\n' * 100),
     );
     await tester.pumpAndSettle();
     final rect = tester.getRect(dialog);
@@ -231,10 +231,10 @@ void main() {
     tester.view.viewInsets = FakeViewPadding();
     tester.view.physicalSize = Size(900, 600);
     await tester.pump();
-    final side = AndroidDialog.show<void>(
+    final side = Dialog.show<void>(
       context,
-      placement: .left,
-      builder: (_) => AndroidDialog(child: '停靠'),
+      alignment: .centerLeft,
+      builder: (_) => Dialog(child: '停靠'),
     );
     await tester.pumpAndSettle();
     expect(tester.getSize(dialog).width, 560);
