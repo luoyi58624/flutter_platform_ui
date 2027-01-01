@@ -77,3 +77,4 @@
 - TableColumn.title 负责表头内容；格式化和自定义组件都从 slotBuilder 返回，不再同时提供 headerBuilder、formatter。TableSort 只保留列身份和方向两项记录。控制器用非空 id 显式启用列配置缓存，取消 cacheEnabled；切换 id 不删除存档。修复恢复列序时丢失同名列、手动取消固定后再次变回固定的问题。清空尺寸用空映射，批量更新保留数据、行列和排序等联动项。
 - 日历：WinCalendar / WinRangeCalendar 不再声明 today、firstWeekday、rowHeight、foreground、accent。改在祖先的 Tokens.picker 配 WinPickerThemeData，格子行高、文字色、强调色分别取 itemStyle.height、color、onSelected.bgColor。WinUniformGrid 排列固定月/年格与日期；保留每月 42 格缓存、键盘和拖选。IosCalendar 的 weekStart 及翻月与星期文案移回 IosPickerThemeData；Android 与 iOS 由基础 Calendar 同步外部日期，不再为选日记录额外修订号。
 - 表格视口：绝对槽位交给 Flutter 的 updateChildren 按行列业务键复用；滚动只处理进入和离开窗口的元素。删除 _RowExtents 的重复测量表，ExtentIndex 统一估算、显露和前缀查询。解析列时保留共享祖先路径和顶层位置，不再让同名列的字符串键决定拖拽所属分组。
+- Windows 导航：WinNavigationView.items 使用 SelectOption，title / icon / badge 改 label / leading / trailing。移除 paneFooter、paneColor、WinNavigationTile.style。侧栏用 ButtonGroup 的焦点显露，WinNavigationTile 继承 WinCommandLink，不再复制整行激活与读屏。

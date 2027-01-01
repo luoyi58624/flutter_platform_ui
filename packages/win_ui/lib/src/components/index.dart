@@ -8,7 +8,7 @@ export 'form/calendar/index.dart' show WinCalendar, WinRangeCalendar, WinDateRan
 export 'form/color_palette/index.dart' show WinColorPalette;
 export 'form/color_picker/index.dart' show WinColorPicker;
 export 'form/color_spectrum/index.dart' show WinColorSpectrum, WinSpectrumShape;
-export 'basic/command/index.dart' show WinCommandButton, WinCommandLink;
+export 'basic/command/index.dart' show WinCommandButton, WinCommandLink, WinNavigationTile;
 export 'navigation/command_bar/index.dart' show WinBarCommand, WinCommandBar;
 export 'navigation/command_line/index.dart' show WinCommandLine;
 export 'form/date_time_picker/index.dart' show WinPickerThemeData;
@@ -26,8 +26,7 @@ export 'basic/keycap/index.dart' show WinKeycap, WinKeyTone;
 export 'data/list_box/index.dart'
     show WinListBox, WinListMode, WinGridView, WinListSource, WinSimpleComboBox, WinDragListBox;
 export 'layout/magnifier/index.dart' show WinMagnifier;
-export 'navigation/navigation_view/index.dart' show WinNavigationView, WinNavigationViewState, WinNavigationItem;
-export 'navigation/navigation_tile/index.dart' show WinNavigationTile;
+export 'navigation/navigation_view/index.dart' show WinNavigationView, WinNavigationViewState;
 export 'data/page_preview/index.dart' show WinPaperSize, WinPageSettings, WinPagePreview;
 export 'navigation/pager/index.dart' show WinFlipView, WinPagerControl, WinPipsPager;
 export 'data/person_picture/index.dart' show WinPersonPicture;

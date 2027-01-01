@@ -200,7 +200,7 @@ class const ControlSample(
       '导航视图',
       .home,
       '侧栏和折叠面板',
-      ['WinNavigationView', 'WinNavigationViewState', 'WinNavigationItem', 'WinNavigationTile', 'WinExpander'],
+      ['WinNavigationView', 'WinNavigationViewState', 'WinNavigationTile', 'WinExpander'],
       NavigationSample(),
       size: .new(692, 464),
       modern: true,

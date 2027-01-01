@@ -24,12 +24,12 @@ class WinNavigationExample extends HookWidget {
       collapseAt: 420,
       onChanged: (v) => page.value = v,
       items: const [
-        .new(value: 'Profile', title: 'Profile', icon: WinIcon(.person)),
+        .new(value: 'Profile', label: 'Profile', leading: WinIcon(.person)),
         .new(
           value: 'Alerts',
-          title: 'Alerts',
-          icon: WinIcon(.bell),
-          badge: Badge(value: 3),
+          label: 'Alerts',
+          leading: WinIcon(.bell),
+          trailing: Badge(value: 3),
         ),
       ],
       child: Center(

@@ -30,7 +30,7 @@ void main() {
           paneHeader: const SizedBox(height: 56, child: Center(child: Text('主页'))),
           items: [
             for (int i = 0; i < 20; ++i)
-              WinNavigationItem(value: i, title: '选项 $i', icon: const WinIcon(.settings), disabled: i == 1),
+              SelectOption(value: i, label: '选项 $i', leading: const WinIcon(.settings), disabled: i == 1),
           ],
           header: SizedBox(height: 48, child: Text('页面 $chosen')),
           child: SizedBox.expand(

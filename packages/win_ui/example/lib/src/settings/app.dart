@@ -339,7 +339,7 @@ class _SettingsAppState extends State<SettingsApp> {
         );
       },
     ),
-    items: [for (final p in page.group.pages) WinNavigationItem(value: p, icon: WinIcon(p.icon), title: p.title)],
+    items: [for (final p in page.group.pages) SelectOption(value: p, leading: WinIcon(p.icon), label: p.title)],
     child: SettingsBody(key: ValueKey(page), model: model, page: page),
   );
 

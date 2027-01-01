@@ -1,23 +1,13 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/base_widgets.dart' as base show ButtonGroup;
-import 'package:core_widgets/cores.dart' show Div, Scroll, ScrollState, Semantics, Stack, Text;
-import 'package:core_widgets/style.dart' show Style;
+import 'package:core_widgets/base_widgets.dart' show ButtonGroup, SelectOption;
+import 'package:core_widgets/cores.dart' show Div, Scroll, Stack, Text;
 import 'package:flutter/services.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 
 import '../../basic/command/index.dart';
 import '../../skin/index.dart';
 import '../../basic/symbol/index.dart';
-
-/// 左侧导航中的一条命令。唯一的 [value] 用于保持选中项和键盘焦点。
-class const WinNavigationItem<T extends Object>({
-  required final T value,
-  required final String title,
-  final Widget? icon,
-  final Widget? badge,
-  final bool disabled = false,
-});
 
 /// Windows 应用的分栏导航。宽窗口常驻侧栏，窄窗口显示可关闭的覆盖面板。
 ///
@@ -26,15 +16,15 @@ class const WinNavigationItem<T extends Object>({
 class const WinNavigationView<T extends Object>({
   super.key,
   required final T value,
-  required final List<WinNavigationItem<T>> items,
+
+  /// value 是导航身份，leading / trailing 用于图标和徽标。
+  required final List<SelectOption<T>> items,
   required final ValueChanged<T> onChanged,
   required final Widget child,
   final Widget? paneHeader,
-  final Widget? paneFooter,
   final Widget? header,
   final double paneWidth = 320,
   final double collapseAt = 800,
-  final Color? paneColor,
   final String openLabel = '打开导航',
   final String closeLabel = '关闭导航',
   final bool autofocus = false,
@@ -48,14 +38,13 @@ class const WinNavigationView<T extends Object>({
 
 /// 可选命令入口，例如窄窗口中搜索快捷键先展开导航，再交给输入框。
 class WinNavigationViewState<T extends Object> extends State<WinNavigationView<T>> {
-  final _scroll = GlobalKey<ScrollState>();
   final _menu = FocusNode(debugLabel: '导航菜单');
-  final _scope = FocusScopeNode(debugLabel: '导航栏', traversalEdgeBehavior: TraversalEdgeBehavior.closedLoop);
-  final _anchors = <T, GlobalKey>{};
+  final _scope = FocusScopeNode(debugLabel: '导航栏', traversalEdgeBehavior: .closedLoop);
+  // ButtonGroup 自己管理每项的焦点；侧栏只记住选中项和本次要显露的焦点。
+  FocusNode? _selected;
   bool _open = false;
   bool _wide = false;
   bool _measured = false;
-  T? _target;
 
   /// 当前侧栏是常驻的，还是需要用导航按钮唤出。
   bool get isInline => _wide;
@@ -65,7 +54,7 @@ class WinNavigationViewState<T extends Object> extends State<WinNavigationView<T
   void openPane() {
     if (isPaneOpen) return;
     setState(() => _open = true);
-    _reveal(widget.value);
+    _reveal();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _open && !_scope.hasFocus) _scope.requestFocus();
     });
@@ -86,24 +75,15 @@ class WinNavigationViewState<T extends Object> extends State<WinNavigationView<T
   @override
   void didUpdateWidget(WinNavigationView<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final keys = widget.items.map((item) => item.value).toSet();
-    assert(keys.length == widget.items.length, '导航项必须有唯一的值');
-    _anchors.removeWhere((key, _) => !keys.contains(key));
-    if (widget.value != oldWidget.value || widget.items.length != oldWidget.items.length) _reveal(widget.value);
+    if (widget.value != oldWidget.value || widget.items.length != oldWidget.items.length) _reveal();
   }
 
-  /// 只移动导航栏自己的视口，不滚动右侧内容、外层应用或整个桌面。
-  void _reveal(T value) {
-    final queued = _target != null;
-    _target = value;
-    if (queued) return;
+  /// 获焦时显露对应行，外部跳转到另一页时只滚动、不从正文取走焦点。
+  void _reveal([FocusNode? node]) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final key = _target;
-      _target = null;
-      if (!mounted || !isPaneOpen || _scroll.currentState == null || key == null) return;
-      final target = _anchors[key]?.currentContext?.findRenderObject();
-      if (target is! RenderBox || !target.hasSize) return;
-      target.showOnScreen();
+      if (!mounted || !isPaneOpen) return;
+      final target = (node ?? _selected)?.context;
+      if (target != null && target.mounted) target.findRenderObject()?.showOnScreen();
     });
   }
 
@@ -116,113 +96,97 @@ class WinNavigationViewState<T extends Object> extends State<WinNavigationView<T
 
   Widget _row(BuildContext context, int index, Div row) {
     final item = widget.items[index];
-    final key = item.value;
+    if (row.selected) _selected = row.focusNode;
     // 重复点击当前项也要收起窄屏导航。
-    void activate() => _select(key);
+    void activate() => _select(item.value);
     // 不另建焦点或命中层，键盘索引和移动方向仍由基础按钮组管理。
     return Div(
-      key: _anchors.putIfAbsent(key, GlobalKey.new),
       autofocus: row.autofocus,
       focusNode: row.focusNode,
       event: row.event?.copyWith(
         onTap: (_) => activate(),
         onFocus: (event) {
           row.event?.onFocus?.call(event);
-          _reveal(key);
+          _reveal(row.focusNode);
         },
       ),
       disabled: row.disabled,
       selected: row.selected,
       style: row.style,
-      semantics: Semantics(
+      semantics: .new(
+        exclude: true,
         container: true,
         button: true,
         selected: row.selected,
         enabled: !row.disabled,
-        label: item.title,
+        label: item.text,
         onTap: row.disabled ? null : activate,
       ),
       child: row.child,
     );
   }
 
-  Widget _items(ControlSkin skin, double rowHeight) => base.ButtonGroup<T>.single(
-    value: widget.value,
-    axis: .vertical,
-    block: true,
-    autofocus: widget.autofocus && _wide,
-    itemBuilder: _row,
-    itemStyle: Style(
-      height: rowHeight,
-      alignment: AlignmentDirectional.centerStart,
-      userSelect: .none,
-      cursor: SystemMouseCursors.basic,
-      onHover: Style(bgColor: Color(skin.dark ? 0x19ffffff : 0x19000000)),
-      onTap: Style(bgColor: Color(skin.dark ? 0x30ffffff : 0x30000000)),
-      onDisabled: const Style(opacity: .48),
-      onFocusVisible: Style(outline: skin.focus.outline?.copyWith(outlineOffset: -2)),
-    ),
-    children: [
-      for (final item in widget.items)
-        .new(
-          value: item.value,
-          disabled: item.disabled,
-          label: ExcludeSemantics(
-            child: Row(
+  Widget _items(ControlSkin skin, double height) {
+    _selected = null;
+    return ButtonGroup<T>.single(
+      value: widget.value,
+      axis: .vertical,
+      block: true,
+      autofocus: widget.autofocus && _wide,
+      itemBuilder: _row,
+      itemStyle: .new(
+        height: height,
+        alignment: AlignmentDirectional.centerStart,
+        userSelect: .none,
+        cursor: SystemMouseCursors.basic,
+        color: skin.ink,
+        fontSize: 14,
+        lineHeight: 1.35,
+        padding: const EdgeInsetsDirectional.only(end: 16),
+        onHover: .new(bgColor: .new(skin.dark ? 0x19ffffff : 0x19000000)),
+        onTap: .new(bgColor: .new(skin.dark ? 0x30ffffff : 0x30000000)),
+        onDisabled: const .new(opacity: .48),
+        onFocusVisible: .new(outline: skin.focus.outline?.copyWith(outlineOffset: -2)),
+      ),
+      children: [
+        for (final item in widget.items)
+          .new(
+            value: item.value,
+            disabled: item.disabled,
+            label: Row(
               children: [
-                SizedBox(
-                  width: 4,
-                  height: 24,
-                  child: item.value == widget.value ? Div(style: .new(bgColor: skin.accent)) : null,
-                ),
-                if (item.icon != null)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(start: 4),
-                    child: SizedBox(width: 32, child: Center(child: item.icon)),
+                Div(style: .new(width: 4, height: 24, bgColor: item.value == widget.value ? skin.accent : null)),
+                if (item.leading != null)
+                  Div(
+                    style: const .new(width: 36, padding: EdgeInsetsDirectional.only(start: 4), alignment: .center),
+                    child: item.leading,
                   ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(
-                    item.title,
-                    style: .new(color: skin.ink, fontSize: 14, lineHeight: 1.35, maxLines: 1, textOverflow: .ellipsis),
-                  ),
+                  child: Text(item.label ?? item.value, style: const .new(maxLines: 1, textOverflow: .ellipsis)),
                 ),
-                if (item.badge case final badge?)
+                if (item.trailing != null)
                   Div(
                     style: .new(maxWidth: widget.paneWidth * .25),
-                    child: badge,
+                    child: item.trailing,
                   ),
-                const SizedBox(width: 16),
               ],
             ),
           ),
-        ),
-    ],
-  );
+      ],
+    );
+  }
 
   Widget _pane(ControlSkin skin, double rowHeight) => Div(
-    style: .new(bgColor: widget.paneColor ?? WinNavigationView.paneColorOf(context)),
+    style: .new(bgColor: WinNavigationView.paneColorOf(context)),
     child: FocusScope(
       node: _scope,
       onKeyEvent: (_, e) {
-        if (!_open || e is! KeyDownEvent || e.logicalKey != LogicalKeyboardKey.escape) return .ignored;
+        if (!_open || e is! KeyDownEvent || e.logicalKey != .escape) return .ignored;
         closePane();
         return .handled;
       },
-      child: Scroll(
-        key: _scroll,
-
-        children: [
-          Padding(
-            padding: const .only(bottom: 8),
-            child: Column(
-              mainAxisSize: .min,
-              crossAxisAlignment: .stretch,
-              children: [?widget.paneHeader, _items(skin, rowHeight), ?widget.paneFooter],
-            ),
-          ),
-        ],
-      ),
+      child: Scroll(padding: const .only(bottom: 8), children: [?widget.paneHeader, _items(skin, rowHeight)]),
     ),
   );
 
@@ -236,15 +200,15 @@ class WinNavigationViewState<T extends Object> extends State<WinNavigationView<T
         final wide = box.maxWidth >= widget.collapseAt && box.maxWidth >= widget.paneWidth + 220;
         if (!_measured || _wide != wide) {
           _wide = wide;
-          _scope.traversalEdgeBehavior = wide ? TraversalEdgeBehavior.parentScope : TraversalEdgeBehavior.closedLoop;
+          _scope.traversalEdgeBehavior = wide ? .parentScope : .closedLoop;
           _measured = true;
           _open = false;
-          if (_wide) _reveal(widget.value);
+          if (_wide) _reveal();
         }
         final overlay = !_wide && _open;
         final pane = math.min(widget.paneWidth, _wide ? box.maxWidth : math.max(0.0, box.maxWidth - 40));
         return Stack(
-          fit: StackFit.expand,
+          fit: .expand,
           children: [
             Padding(
               padding: EdgeInsetsDirectional.only(start: _wide ? pane : 0),
@@ -253,7 +217,7 @@ class WinNavigationViewState<T extends Object> extends State<WinNavigationView<T
                 child: ExcludeSemantics(
                   excluding: overlay,
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    crossAxisAlignment: .stretch,
                     children: [
                       if (widget.header != null || !_wide)
                         Row(
@@ -287,13 +251,7 @@ class WinNavigationViewState<T extends Object> extends State<WinNavigationView<T
               top: 0,
               bottom: 0,
               width: pane,
-              child: Offstage(
-                offstage: !isPaneOpen,
-                child: TickerMode(
-                  enabled: isPaneOpen,
-                  child: ExcludeFocus(excluding: !isPaneOpen, child: _pane(skin, rowHeight)),
-                ),
-              ),
+              child: Visibility(visible: isPaneOpen, maintainState: true, child: _pane(skin, rowHeight)),
             ),
           ],
         );

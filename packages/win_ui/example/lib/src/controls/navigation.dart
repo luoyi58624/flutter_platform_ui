@@ -27,14 +27,14 @@ class _Navigation extends State<NavigationSample> {
         paneWidth: 184,
         collapseAt: 506,
         items: [
-          const .new(value: 0, title: '主页', icon: WinIcon(.home)),
+          const .new(value: 0, label: '主页', leading: WinIcon(.home)),
           .new(
             value: 1,
-            title: '通知',
-            icon: const WinIcon(.bell),
-            badge: Badge(value: _count, hidden: _count <= 0),
+            label: '通知',
+            leading: const WinIcon(.bell),
+            trailing: Badge(value: _count, hidden: _count <= 0),
           ),
-          const .new(value: 2, title: '帐户', icon: WinIcon(.person)),
+          const .new(value: 2, label: '帐户', leading: WinIcon(.person)),
         ],
         header: Padding(
           padding: const .symmetric(horizontal: 14, vertical: 9),
