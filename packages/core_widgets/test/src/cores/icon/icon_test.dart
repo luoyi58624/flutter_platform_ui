@@ -88,7 +88,12 @@ void main() {
       '甲',
       Text([Icon(glyph), '乙'], style: Style(fontWeight: .bold)),
       glyph,
-      Icon(glyph, size: 13, color: Color(0xff123456), weight: 500),
+      Icon(
+        glyph,
+        size: 13,
+        color: const .new(0xff123456),
+        style: const .new(fontVariationSettings: [.weight(500)]),
+      ),
     ]);
     for (final size in [18.0, 26.0]) {
       final color = size == 18 ? Color(0xff345678) : Color(0xffabcdef);

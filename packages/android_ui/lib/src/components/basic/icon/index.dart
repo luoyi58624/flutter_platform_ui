@@ -12,22 +12,10 @@ class AndroidPlatformIcons extends PlatformIcons {
   IconData get back => Icons.arrow_back;
 
   @override
-  IconData get forward => Icons.navigate_next;
-
-  @override
   IconData get close => Icons.close;
 
   @override
-  IconData get menu => Icons.menu;
-
-  @override
   IconData get more => Icons.more_vert;
-
-  @override
-  IconData get search => Icons.search;
-
-  @override
-  IconData get add => Icons.add;
 
   @override
   IconData get check => Icons.check;

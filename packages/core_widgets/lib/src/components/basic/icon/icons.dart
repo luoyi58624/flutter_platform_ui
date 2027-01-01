@@ -22,14 +22,8 @@ abstract class PlatformIcons {
   /// 返回上一页。
   Object get back;
 
-  /// 前往下一层，例如列表行尾的导航箭头。
-  Object get forward;
-
   /// 关闭当前窗口、面板或弹层。
   Object get close;
-
-  /// 打开导航菜单或抽屉。
-  Object get menu;
 
   /// 显示更多操作。
   Object get more;
@@ -40,12 +34,6 @@ abstract class PlatformIcons {
     'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     matchTextDirection: true,
   );
-
-  /// 搜索内容。
-  Object get search;
-
-  /// 新增一项。
-  Object get add;
 
   /// 移除一项或减少数量。减号也用于复选框的部分选中状态，区别于关闭用的 [close]。
   Object get remove => const Icon.svg('<svg viewBox="0 0 12 12"><path fill="currentColor" d="M2 5h8v2H2z"/></svg>');
@@ -92,13 +80,7 @@ class _DesktopPlatformIcons extends PlatformIcons {
   Icon get back => const .iconify('fluent:arrow-left-16-regular', matchTextDirection: true);
 
   @override
-  Icon get forward => const .iconify('fluent:chevron-right-16-regular', matchTextDirection: true);
-
-  @override
   Icon get close => const .iconify('fluent:dismiss-16-regular');
-
-  @override
-  Icon get menu => const .iconify('fluent:navigation-16-regular');
 
   @override
   Icon get more => const .svg(
@@ -107,19 +89,13 @@ class _DesktopPlatformIcons extends PlatformIcons {
   );
 
   @override
-  Icon get search => const .iconify('fluent:search-16-regular');
-
-  @override
-  Icon get add => const .iconify('fluent:add-16-regular');
-
-  @override
   Icon get expand => const .iconify('fluent:chevron-down-16-regular');
 
   @override
   Icon get collapse => const .iconify('fluent:chevron-up-16-regular');
 }
 
-/// 移动端使用 Ionicons，前进和返回箭头随文字方向翻转。
+/// 移动端使用 Ionicons，返回箭头随文字方向翻转。
 class _MobilePlatformIcons extends PlatformIcons {
   const _MobilePlatformIcons();
 
@@ -127,13 +103,7 @@ class _MobilePlatformIcons extends PlatformIcons {
   Icon get back => const .iconify('ion:chevron-back-outline', matchTextDirection: true);
 
   @override
-  Icon get forward => const .iconify('ion:chevron-forward-outline', matchTextDirection: true);
-
-  @override
   Icon get close => const .iconify('ion:close-outline');
-
-  @override
-  Icon get menu => const .iconify('ion:menu-outline');
 
   @override
   Icon get more => const .svg(
@@ -146,12 +116,6 @@ class _MobilePlatformIcons extends PlatformIcons {
     '<svg viewBox="0 0 16 16"><path d="M4 6 8 2 12 6 M4 10 8 14 12 10" fill="none" stroke="currentColor" '
     'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   );
-
-  @override
-  Icon get search => const .iconify('ion:search-outline');
-
-  @override
-  Icon get add => const .iconify('ion:add-outline');
 
   @override
   Icon get expand => const .iconify('ion:chevron-down-outline');

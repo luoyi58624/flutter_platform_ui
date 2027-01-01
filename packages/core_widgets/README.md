@@ -26,7 +26,7 @@
 - [Menu](lib/src/cores/menu/index.dart)：桌面级联和触屏滑选菜单。
 - [Selection](lib/src/cores/selection/README.md)：选区交互、命令、右键菜单、浮动工具栏、句柄和放大镜。[Editable](lib/src/cores/editable/README.md) 复用同一套协议。
 - [ModelValue](lib/src/widgets/model_value.dart) 和 `ModelValueMixin` 用于组件双向绑定。
-- [Icon](lib/src/cores/icon/icon.dart) 支持字体图标、Iconify 和内联 SVG。[PlatformIcons](lib/src/cores/icon/icons.dart) 提供桌面和移动图标集，均可从 `cores.dart` 导入。
+- [Icon](lib/src/components/basic/icon/icon.dart) 支持字体图标、Iconify 和内联 SVG。[PlatformIcons](lib/src/components/basic/icon/icons.dart) 提供桌面和移动图标集，均可从 `cores.dart` 导入。
 - [PageView](lib/src/widgets/page_view.md) 负责分页与滚动接力，`Text` 复用 Div 文本引擎，`TouchAction` 处理触屏按压和滑选。
 
 ```dart

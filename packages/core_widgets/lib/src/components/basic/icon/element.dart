@@ -17,9 +17,9 @@ class _IconElement extends DivElement {
       alignment: .center,
       widthFactor: vector ? 1 : null,
       heightFactor: vector ? 1 : null,
-      direction: icon.textDirection,
-      fontWeight: vector ? null : icon.fontWeight ?? .normal,
-      fontVariationSettings: vector ? null : icon._variations,
+      // 字体图标不继承正文的粗体和变体轴，显式配置由下方的 style 覆盖。
+      fontWeight: vector ? null : .normal,
+      fontVariationSettings: vector ? null : const [],
       textOptions: .new(textScaler: scaler ?? .noScaling),
     ).merge(icon.style);
   }
