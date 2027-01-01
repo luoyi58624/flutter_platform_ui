@@ -52,7 +52,7 @@ class _InputExampleState extends State<InputExample> {
               // 地址还没输入域名时，段尾的 @ 也要跟在用户名后面。前后缀仍随页面布局。
               style: .new(direction: .ltr, textAlign: Directionality.of(context) == .rtl ? .right : .left),
               themeData: AndroidInputThemeData(
-                prefixIcon: Icons.email,
+                prefix: Icons.email,
                 suffix: _emailError ? Icon(Icons.error, style: .new(iconColor: vars.error)) : null,
                 error: _emailError,
               ),
@@ -84,14 +84,14 @@ class _InputExampleState extends State<InputExample> {
             options: _cities,
             filter: (city, query) => city.text.startsWith(query),
             placeholder: '搜索城市',
-            style: const .new(vars: {Tokens.input: AndroidInputThemeData(prefixIcon: Icons.search)}),
+            style: const .new(vars: {Tokens.input: AndroidInputThemeData(prefix: Icons.search)}),
           ),
           Divider(),
           Div(child: '报名编号 · 只读'),
           Input(
             value: 'EVT-2026-0318',
             readOnly: true,
-            themeData: AndroidInputThemeData(filled: true, compact: true, prefixIcon: Icons.receipt_long),
+            themeData: AndroidInputThemeData(filled: true, compact: true, prefix: Icons.receipt_long),
           ),
           Divider(),
           Div(child: '课前提问'),

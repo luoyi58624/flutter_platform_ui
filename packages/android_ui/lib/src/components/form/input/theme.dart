@@ -12,17 +12,11 @@ class const AndroidInputThemeData({
   /// 紧凑高度与按钮对齐。
   final bool? compact,
 
-  /// 正文前面的文字、图标或组件。
+  /// 正文前面的文字、图标或组件。图文可直接用混排列表示。
   final Object? prefix,
 
-  /// 正文末尾的附属内容。
+  /// 正文末尾的文字、图标或组件。
   final Object? suffix,
-
-  /// 前缀旁的图标，窄屏时优先保留图标。
-  final IconData? prefixIcon,
-
-  /// 后缀旁的图标。
-  final IconData? suffixIcon,
 
   /// 编辑非空文本时允许清除。
   final bool? clearable,
@@ -55,8 +49,6 @@ class const AndroidInputThemeData({
       compact: local?.compact ?? compact,
       prefix: local?.prefix ?? prefix,
       suffix: local?.suffix ?? suffix,
-      prefixIcon: local?.prefixIcon ?? prefixIcon,
-      suffixIcon: local?.suffixIcon ?? suffixIcon,
       clearable: local?.clearable ?? clearable,
       showPassword: local?.showPassword ?? showPassword,
       showWordLimit: local?.showWordLimit ?? showWordLimit,

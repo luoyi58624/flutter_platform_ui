@@ -115,4 +115,32 @@ void main() {
     expect(key.currentState, same(editor));
     expect(editor.text, 'C\nD\nE');
   });
+
+  testWidgets('清除的旧读屏回调在只读、禁用或卸载后不能写回', (tester) async {
+    final model = ValueNotifier('草稿');
+    addTearDown(model.dispose);
+    Widget field({bool readOnly = false, bool disabled = false}) => host(
+      Input(
+        modelValue: model,
+        autofocus: true,
+        readOnly: readOnly,
+        disabled: disabled,
+        themeData: const IosInputThemeData(clearable: true),
+      ),
+    );
+    await tester.pumpWidget(field());
+    await tester.pumpAndSettle();
+    await tester.tap(clear);
+    await tester.pumpAndSettle();
+    expect(model.value, isEmpty);
+    model.value = '草稿';
+    await tester.pumpAndSettle();
+    final action = tester.widget<Div>(clear).semantics!.properties.onTap!;
+    for (final next in [field(readOnly: true), field(disabled: true), const SizedBox.shrink()]) {
+      await tester.pumpWidget(next);
+      action();
+      await tester.pump();
+      expect(model.value, '草稿');
+    }
+  });
 }

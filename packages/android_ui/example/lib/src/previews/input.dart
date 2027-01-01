@@ -19,7 +19,7 @@ class InputPreview extends StatelessWidget {
           key: Key('name'),
           // 居中时将 1px 描边对齐到像素。
           style: Style(options: .new(pixelSnap: true)),
-          themeData: AndroidInputThemeData(prefixIcon: Icons.folder_open, clearable: true),
+          themeData: AndroidInputThemeData(prefix: Icons.folder_open, clearable: true),
           placeholder: '输入项目名称',
         ),
       ],

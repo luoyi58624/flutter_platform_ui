@@ -417,7 +417,7 @@ class _NavigationState extends State<_Navigation> {
               placeholder: '搜索组件',
               inputConfiguration: const TextInputConfiguration(inputAction: .search),
               onSubmitted: _submit,
-              themeData: AndroidInputThemeData(prefixIcon: Icons.search, clearable: true),
+              themeData: AndroidInputThemeData(prefix: Icons.search, clearable: true),
               onChanged: (v) {
                 widget.memory?.search = v;
                 _scroll.currentState?.jumpTo(0);

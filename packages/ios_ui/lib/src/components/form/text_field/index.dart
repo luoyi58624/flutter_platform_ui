@@ -110,10 +110,12 @@ class IosInputState extends InputState with GlassSurface {
   Widget buildContent(BuildContext context, Widget editable) {
     if (!_hasSlots) return editable;
     if (!_clearable) return _row(editable);
-    return ValueListenableBuilder(
-      valueListenable: editingValue,
+    // 选区与组字本身不改变附件布局，避免每次通知都读取整份编辑值。
+    Widget? empty, filled;
+    return ListenableBuilder(
+      listenable: editingValue,
       child: editable,
-      builder: (context, _, editor) => _row(editor!),
+      builder: (_, editor) => _showClear ? filled ??= _row(editor!) : empty ??= _row(editor!),
     );
   }
 
@@ -146,6 +148,7 @@ class IosInputState extends InputState with GlassSurface {
   Widget _clearButton(double width) {
     final activation = Button.wrapEvent(
       onTap: (_) {
+        if (!mounted || !_showClear) return;
         clear();
         requestEditorFocus();
       },

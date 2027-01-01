@@ -259,7 +259,7 @@ class _GalleryHome extends HookWidget {
                 child: Input(
                   modelValue: search,
                   themeData: AndroidInputThemeData(
-                    prefixIcon: Icons.search,
+                    prefix: Icons.search,
                     clearable: true,
                   ),
                   placeholder: 'Search ${tab.label} examples',

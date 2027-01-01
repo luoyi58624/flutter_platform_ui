@@ -23,10 +23,7 @@ class const AndroidFieldsExample({super.key}) extends StatelessWidget {
       children: [
         // #region usage
         Input(
-          themeData: AndroidInputThemeData(
-            prefixIcon: Icons.mail,
-            clearable: true,
-          ),
+          themeData: AndroidInputThemeData(prefix: Icons.mail, clearable: true),
           placeholder: 'Email',
         ),
         // #endregion usage
@@ -36,7 +33,7 @@ class const AndroidFieldsExample({super.key}) extends StatelessWidget {
           obscureText: true,
           themeData: AndroidInputThemeData(
             showPassword: true,
-            prefixIcon: Icons.lock,
+            prefix: Icons.lock,
           ),
         ),
         // #endregion password

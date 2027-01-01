@@ -30,8 +30,8 @@ class AndroidInputState extends InputState {
   bool get _showPassword => widget.obscureText && _input.showPassword == true;
   bool get _clearable => _input.clearable == true;
   bool get _canClear => _clearable && focused && !disabled && !readOnly && buffer.length > 0;
-  bool get _hasPrefix => _input.prefix != null || _input.prefixIcon != null;
-  bool get _hasTrailingSlot => _input.suffix != null || _input.suffixIcon != null;
+  bool get _hasPrefix => _input.prefix != null;
+  bool get _hasTrailingSlot => _input.suffix != null;
   bool get _hasSuffix => _hasTrailingSlot || _canClear || _showPassword;
 
   @override
@@ -74,9 +74,9 @@ class AndroidInputState extends InputState {
       crossAxisAlignment: .stretch,
       children: [
         editor,
-        ValueListenableBuilder(
-          valueListenable: editingValue,
-          builder: (context, _, _) => Div(
+        ListenableBuilder(
+          listenable: editingValue,
+          builder: (context, _) => Div(
             style: .new(
               direction: Directionality.maybeOf(context),
               padding: EdgeInsetsDirectional.only(end: 12, top: 4),
@@ -96,10 +96,13 @@ class AndroidInputState extends InputState {
   @override
   Widget buildContent(BuildContext context, Widget editable) {
     if (!_clearable) return _decorate(context, editable);
-    return ValueListenableBuilder(
-      valueListenable: editingValue,
+    // 选区移动、组字和连续输入都可能触发通知。只在清空与非空之间切换附件。
+    Widget? empty, filled;
+    return ListenableBuilder(
+      listenable: editingValue,
       child: editable,
-      builder: (context, _, editor) => _decorate(context, editor!),
+      builder: (context, editor) =>
+          _canClear ? filled ??= _decorate(context, editor!) : empty ??= _decorate(context, editor!),
     );
   }
 
@@ -124,9 +127,9 @@ class AndroidInputState extends InputState {
     return Row(
       crossAxisAlignment: widget.singleLine ? .center : .start,
       children: [
-        if (_hasPrefix) _slot(context, _input.prefix, _input.prefixIcon, true, slotWidth),
+        if (_hasPrefix) _slot(context, _input.prefix!, true, slotWidth),
         Expanded(child: editor),
-        if (_hasTrailingSlot) _slot(context, _input.suffix, _input.suffixIcon, false, slotWidth),
+        if (_hasTrailingSlot) _slot(context, _input.suffix!, false, slotWidth),
         if (canClear)
           action('清除', Icons.clear, () {
             clear();
@@ -140,43 +143,29 @@ class AndroidInputState extends InputState {
       ],
     );
   }
-}
 
-extension on AndroidInputState {
-  Widget _slot(BuildContext context, Object? child, IconData? icon, bool start, double slotWidth) {
-    final padding = style?.padding?.resolve(Directionality.of(context)) ?? EdgeInsets.zero;
-    final rtl = Directionality.of(context) == .rtl;
-    final size = icon == null ? 0.0 : math.min(slotWidth, style?.iconSize ?? 24);
+  /// 图标和文字共享同一槽位，窄屏按槽宽裁分，不额外占一个固定宽度。
+  Widget _slot(BuildContext context, Object child, bool start, double width) {
+    final direction = Directionality.of(context);
+    final padding = style?.padding?.resolve(direction) ?? EdgeInsets.zero;
+    final size = child is IconData ? math.min(width, style?.iconSize ?? 24) : 0.0;
     final (:edge, :gap) = InputAppearance.slotInsets(
-      slotWidth,
-      start != rtl ? padding.left : padding.right,
+      width,
+      start == (direction == .ltr) ? padding.left : padding.right,
       icon: size,
     );
-    final hasRoom = icon == null || slotWidth >= size + edge + gap + 16;
-    final content = Padding(
-      padding: EdgeInsetsDirectional.only(
-        start: start ? edge : gap,
-        end: start ? gap : edge,
-        top: widget.singleLine ? 0 : padding.top,
-      ),
-      child: Row(
-        mainAxisSize: .min,
-        spacing: 8,
-        children: [
-          if (child != null && hasRoom)
-            Flexible(
-              child: Div(
-                style: child is String ? const .new(maxLines: 1, textOverflow: .ellipsis) : null,
-                child: child,
-              ),
-            ),
-          if (icon != null) Icon(icon, size: size),
-        ],
-      ),
-    );
     return Div(
-      style: .new(maxWidth: slotWidth),
-      child: content,
+      style: .new(
+        maxWidth: width,
+        maxLines: 1,
+        textOverflow: .ellipsis,
+        padding: EdgeInsetsDirectional.only(
+          start: start ? edge : gap,
+          end: start ? gap : edge,
+          top: widget.singleLine ? 0 : padding.top,
+        ),
+      ),
+      child: child is IconData ? Icon(child, size: size) : child,
     );
   }
 }

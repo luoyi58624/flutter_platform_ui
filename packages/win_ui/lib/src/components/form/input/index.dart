@@ -116,6 +116,7 @@ class WinInputState extends InputState {
     final activation = Button.wrapEvent(
       onTap: (e) {
         e.stopPropagation();
+        if (!mounted || disabled || readOnly || !_clearable || buffer.length == 0) return;
         clear();
         requestEditorFocus();
       },

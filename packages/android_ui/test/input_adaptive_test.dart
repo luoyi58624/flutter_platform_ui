@@ -131,9 +131,8 @@ void main() {
               value: '密码',
               obscureText: true,
               themeData: AndroidInputThemeData(
-                prefixIcon: Icons.lock,
-                prefix: '账户',
-                suffixIcon: Icons.info,
+                prefix: const [Icons.lock, ' 账户'],
+                suffix: Icons.info,
                 clearable: true,
                 showPassword: true,
               ),

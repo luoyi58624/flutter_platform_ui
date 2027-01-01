@@ -72,9 +72,7 @@ class _Session extends HookWidget {
             const Text('Focus', style: .new(fontSize: 22)),
             Input(
               modelValue: task,
-              themeData: AndroidInputThemeData(
-                prefixIcon: Icons.bookmark_border,
-              ),
+              themeData: AndroidInputThemeData(prefix: Icons.bookmark_border),
               placeholder: 'Task name',
             ),
             Row(

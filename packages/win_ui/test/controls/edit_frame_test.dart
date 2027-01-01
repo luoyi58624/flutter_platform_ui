@@ -147,4 +147,33 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byType(WinDialog), findsNothing);
   });
+
+  testWidgets('清除的旧读屏回调在只读、禁用或卸载后不能写回', (tester) async {
+    final model = ValueNotifier('草稿');
+    addTearDown(model.dispose);
+    Widget field({bool readOnly = false, bool disabled = false}) => WinStage.build(
+      Input(
+        modelValue: model,
+        autofocus: true,
+        readOnly: readOnly,
+        disabled: disabled,
+        themeData: const WinInputThemeData(clearable: true),
+      ),
+    );
+    await tester.pumpWidget(field());
+    await tester.pumpAndSettle();
+    final clear = find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.label == '清除');
+    await tester.tap(clear);
+    await tester.pumpAndSettle();
+    expect(model.value, isEmpty);
+    model.value = '草稿';
+    await tester.pumpAndSettle();
+    final action = tester.widget<Div>(clear).semantics!.properties.onTap!;
+    for (final next in [field(readOnly: true), field(disabled: true), const SizedBox.shrink()]) {
+      await tester.pumpWidget(next);
+      action();
+      await tester.pump();
+      expect(model.value, '草稿');
+    }
+  });
 }
