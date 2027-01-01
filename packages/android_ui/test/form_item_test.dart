@@ -92,7 +92,7 @@ void main() {
                 ),
                 FormItem(
                   prop: 'city',
-                  child: AndroidSelect<int>(
+                  child: Select<int>(
                     focusNode: city,
                     clearable: true,
                     searchable: true,

@@ -68,7 +68,7 @@ class _SelectExampleState extends State<SelectExample> {
               ),
             ],
           ),
-          AndroidSelect<String>(
+          Select<String>(
             key: const Key('teams-lead'),
             semanticLabel: '负责团队',
             placeholder: '搜索团队',
@@ -89,7 +89,7 @@ class _SelectExampleState extends State<SelectExample> {
               ),
             ],
           ),
-          AndroidSelect<String>.multi(
+          Select<String>.multi(
             key: const Key('teams-partners'),
             semanticLabel: '协作团队，最多三项',
             placeholder: '选择协作团队',

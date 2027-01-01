@@ -32,7 +32,7 @@ void main() {
       AndroidTestHost.build(
         SizedBox(
           width: 280,
-          child: AndroidSelect(key: key, value: 'a', options: options),
+          child: Select(key: key, value: 'a', options: options),
         ),
       ),
     );
@@ -69,7 +69,7 @@ void main() {
       AndroidTestHost.build(
         SizedBox(
           width: 280,
-          child: AndroidSelect(
+          child: Select(
             key: key,
             value: 'a',
             options: options,
@@ -97,7 +97,7 @@ void main() {
     final key = GlobalKey<SelectState<String>>();
     final field = SizedBox(
       width: 280,
-      child: AndroidSelect(key: key, value: 'a', options: options),
+      child: Select(key: key, value: 'a', options: options),
     );
     final label = find.byWidgetPredicate((w) => w is Div && w.child == 'Alpha');
     final arrow = find.byWidgetPredicate((w) => w is Div && w.child == Icons.arrow_drop_down);
@@ -122,7 +122,7 @@ void main() {
       AndroidTestHost.build(
         SizedBox(
           width: 280,
-          child: AndroidSelect(value: 'a', options: options, clearable: true, clearLabel: '移除目的地'),
+          child: Select(value: 'a', options: options, clearable: true, clearLabel: '移除目的地'),
         ),
       ),
     );
@@ -135,7 +135,7 @@ void main() {
       AndroidTestHost.build(
         SizedBox(
           width: 280,
-          child: AndroidSelect(key: key, value: 'a', searchable: true, clearable: true, options: options),
+          child: Select(key: key, value: 'a', searchable: true, clearable: true, options: options),
         ),
       ),
     );
@@ -181,7 +181,7 @@ void main() {
               },
               child: FormItem(
                 prop: 'city',
-                child: AndroidSelect<String>(key: key, options: options),
+                child: Select<String>(key: key, options: options),
               ),
             ),
           ),
@@ -217,7 +217,7 @@ void main() {
           ),
           child: SizedBox(
             width: 240,
-            child: AndroidSelect<int>(
+            child: Select<int>(
               key: key,
               searchable: true,
               options: [for (var i = 0; i < 100; i++) SelectOption(value: i, label: 'Item $i')],
@@ -259,7 +259,7 @@ void main() {
         AndroidTestHost.build(
           SizedBox(
             width: 256,
-            child: AndroidSelect<String>.multi(
+            child: Select<String>.multi(
               key: key,
               modelValues: model,
               max: 3,
@@ -348,7 +348,7 @@ void main() {
       AndroidTestHost.build(
         SizedBox(
           width: 320,
-          child: AndroidSelect<int>(
+          child: Select<int>(
             key: key,
             menuWidth: 180,
             menuMaxHeight: 160,
@@ -386,7 +386,7 @@ void main() {
               data: const MediaQueryData(textScaler: TextScaler.linear(2)),
               child: SizedBox(
                 width: 120,
-                child: AndroidSelect(key: key, options: options, value: 'a', clearable: true, searchable: searchable),
+                child: Select(key: key, options: options, value: 'a', clearable: true, searchable: searchable),
               ),
             ),
             direction: direction,
@@ -426,14 +426,13 @@ void main() {
     Widget scene({bool disabled = false, bool readOnly = false}) => AndroidTestHost.build(
       SizedBox(
         width: 280,
-        child: AndroidSelect(
+        child: Select(
           key: key,
           modelValue: model,
           options: options,
           searchable: true,
           clearable: true,
-          themeData: const AndroidInputThemeData(compact: true),
-          error: true,
+          style: const .new(vars: {Tokens.input: AndroidInputThemeData(compact: true, error: true)}),
           disabled: disabled,
           readOnly: readOnly,
         ),
@@ -478,7 +477,7 @@ void main() {
     Widget scene(PlatformIcons icons) => AndroidTestHost.build(
       SizedBox(
         width: 280,
-        child: AndroidSelect(key: key, value: 'a', options: options, searchable: true, clearable: true),
+        child: Select(key: key, value: 'a', options: options, searchable: true, clearable: true),
       ),
       components: TestIconPreset(icons),
     );
@@ -519,7 +518,7 @@ void main() {
           data: const MediaQueryData(textScaler: TextScaler.linear(1.5)),
           child: SizedBox(
             width: 264,
-            child: AndroidSelect<String>.multi(
+            child: Select<String>.multi(
               key: key,
               values: const ['design', 'dev', 'test'],
               options: const [

@@ -21,12 +21,12 @@ void main() {
     const option = SelectOption(value: 1, label: '首页');
     expect(const AndroidTabs<int>(tabs: [tab]).tabs.single.value, 1);
     expect(const ButtonGroup<int>(children: [item]).children.single.value, 1);
-    expect(const AndroidSelect<int>(options: [option]).options.single.value, 1);
+    expect(const Select<int>(options: [option]).options.single.value, 1);
     expect([RadioGroup, CheckboxGroup, AndroidTagGroup, AndroidListGroup], hasLength(4));
   });
 
   test('所有基础组件转导都显式限定名称，不暴露 M2 已包装的实现', () {
-    // 公共 Button 和 ButtonGroup 已通过 Components 分派，不再是需要隐藏的另一份实现。
+    // 公共按钮和字段已通过 Components 分派，不再是需要隐藏的另一份实现。
     expect(const Button(), isNot(isA<Div>()));
     final entry = File('lib/android_ui.dart').readAsStringSync();
     final exports = RegExp(r"export 'package:core_widgets/([^']+)'([^;]*);").allMatches(entry);
@@ -46,13 +46,10 @@ void main() {
         'Preview',
         'LoadingWidget',
         'Watermark',
-        'RadioGroup',
-        'CheckboxGroup',
         'ListGroup',
         'TagGroup',
         'BottomTabBar',
         'Card',
-        'Checkbox',
         'DatePicker',
         'Dialog',
         'DialogActions',
@@ -65,10 +62,6 @@ void main() {
         'Picker',
         'PickerField',
         'PopupMenu',
-        'Radio',
-        'Select',
-        'Slider',
-        'Switch',
         'Table',
         'Tabs',
         'Tag',

@@ -4,17 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
 import 'package:android_ui/android_ui.dart'
-    show
-        Div,
-        Icons,
-        AndroidListTile,
-        AndroidMenu,
-        AndroidPopupMenu,
-        AndroidSelect,
-        Switch,
-        Popup,
-        PopupPlacement,
-        Scroll;
+    show Div, Icons, AndroidListTile, AndroidMenu, AndroidPopupMenu, Select, Switch, Popup, PopupPlacement, Scroll;
 
 import 'support/evidence.dart';
 
@@ -80,7 +70,7 @@ void main() {
 
   testWidgets('覆盖行尾的菜单在原处退场，文件可以连续下移和上移', (t) async {
     await Evidence.mount(t, GalleryApp(initialPage: Exhibit.named('popup_menu')), const Size(1085, 720));
-    await t.tapAt(t.getCenter(find.byType(AndroidSelect<PopupPlacement>)));
+    await t.tapAt(t.getCenter(find.byType(Select<PopupPlacement>)));
     await t.pumpAndSettle();
     await t.tap(find.byKey(const ValueKey(PopupPlacement.bottomStart)));
     await t.pumpAndSettle();

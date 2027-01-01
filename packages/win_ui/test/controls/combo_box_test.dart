@@ -23,7 +23,7 @@ void main() {
     addTearDown(model.dispose);
     await t.pumpWidget(
       WinStage.build(
-        WinComboBox(
+        Select(
           options: choices,
           modelValue: model,
           clearable: true,
@@ -36,7 +36,7 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    final button = find.byType(WinComboBox<int>);
+    final button = find.byType(Select<int>);
     final rect = t.getRect(button);
     expect(rect.size, const Size(180, 32));
     expect(caption('5 分钟'), findsOne);
@@ -75,12 +75,12 @@ void main() {
     t.view.physicalSize = const .new(1400, 1050);
     addTearDown(t.view.reset);
     final scales = [for (int i = 100; i <= 250; i += 25) SelectOption(value: i, label: '$i%')];
-    final field = find.byType(WinComboBox<int>);
+    final field = find.byType(Select<int>);
     final mouse = await t.createGesture(kind: .mouse);
     await mouse.addPointer();
     addTearDown(mouse.removePointer);
     for (final value in [175, 250, 125, 100]) {
-      await t.pumpWidget(WinStage.build(WinComboBox(options: scales, value: value), fluent: true, width: 280));
+      await t.pumpWidget(WinStage.build(Select(options: scales, value: value), fluent: true, width: 280));
       await t.pumpAndSettle();
       final rect = t.getRect(field);
       final text = t.getTopLeft(caption('$value%'));
@@ -109,7 +109,7 @@ void main() {
     t.view.physicalSize = const .new(500, 250);
     addTearDown(t.view.reset);
     final entries = List.generate(1000, (i) => SelectOption(value: i, label: '$i'));
-    final field = find.byType(WinComboBox<int>);
+    final field = find.byType(Select<int>);
     for (final top in [true, false]) {
       await t.pumpWidget(
         WinStage.build(
@@ -118,7 +118,7 @@ void main() {
             crossAxisAlignment: .stretch,
             children: [
               if (top) const SizedBox(height: 12),
-              WinComboBox(options: entries, value: 742, menuWidth: top ? null : 190),
+              Select(options: entries, value: 742, menuWidth: top ? null : 190),
               if (!top) const SizedBox(height: 12),
             ],
           ),
@@ -166,13 +166,13 @@ void main() {
         const Column(
           mainAxisAlignment: .end,
           crossAxisAlignment: .stretch,
-          children: [WinComboBox<int>(options: choices, value: 30, menuWidth: 240)],
+          children: [Select<int>(options: choices, value: 30, menuWidth: 240)],
         ),
         width: 188,
         rtl: true,
       ),
     );
-    final field = find.byType(WinComboBox<int>);
+    final field = find.byType(Select<int>);
     await t.tap(field);
     await t.pump();
     expect(option(30).hitTestable(), findsOne);
@@ -191,10 +191,8 @@ void main() {
   });
 
   testWidgets('显式指定居中时保留覆盖式面板', (t) async {
-    await t.pumpWidget(
-      WinStage.build(const WinComboBox<int>(options: choices, placement: .center, value: 5), fluent: true),
-    );
-    final field = find.byType(WinComboBox<int>);
+    await t.pumpWidget(WinStage.build(const Select<int>(options: choices, placement: .center, value: 5), fluent: true));
+    final field = find.byType(Select<int>);
     await t.tap(field);
     await t.pumpAndSettle();
     expect(Popup.of(t.element(option(5))).geometry!.panelRect.center, t.getCenter(field));
@@ -202,10 +200,10 @@ void main() {
 
   testWidgets('经典文件类型组合框采用 24 像素紧凑行，能在原控件下方展开', (t) async {
     await t.pumpWidget(
-      WinStage.build(const WinComboBox<int>(options: choices, placement: .bottomStart, value: 5), width: 188),
+      WinStage.build(const Select<int>(options: choices, placement: .bottomStart, value: 5), width: 188),
     );
     await t.pumpAndSettle();
-    final field = find.byType(WinComboBox<int>);
+    final field = find.byType(Select<int>);
     expect(t.getSize(field), const Size(188, 24));
     await t.tap(field);
     await t.pumpAndSettle();
@@ -221,9 +219,7 @@ void main() {
     final focus = FocusNode();
     addTearDown(focus.dispose);
     await t.pumpWidget(
-      WinStage.build(
-        WinComboBox(options: choices, focusNode: focus, autofocus: true, value: 5, onChanged: changes.add),
-      ),
+      WinStage.build(Select(options: choices, focusNode: focus, autofocus: true, value: 5, onChanged: changes.add)),
     );
     await t.pumpAndSettle();
     Future<void> key(LogicalKeyboardKey key, {bool alt = false}) async {
@@ -260,7 +256,7 @@ void main() {
     addTearDown(focus.dispose);
     await t.pumpWidget(
       WinStage.build(
-        WinComboBox<String>(
+        Select<String>(
           options: const [
             SelectOption(value: 'en', label: '英语'),
             SelectOption(value: 'zh', label: '简体中文'),
@@ -304,7 +300,7 @@ void main() {
     final changes = <int?>[];
     await t.pumpWidget(
       WinStage.build(
-        WinComboBox<int>(
+        Select<int>(
           options: List.generate(1000, (i) => SelectOption(value: i, label: 'Windows 设备 $i')),
           onChanged: changes.add,
           autofocus: true,
@@ -333,7 +329,7 @@ void main() {
     final changes = <List<int>>[];
     const initial = [5];
     Widget field(bool readOnly) => WinStage.build(
-      WinComboBox<int>.multi(
+      Select<int>.multi(
         options: choices,
         values: initial,
         onValuesChanged: changes.add,
@@ -344,7 +340,7 @@ void main() {
     );
     await t.pumpWidget(field(false));
     await t.pumpAndSettle();
-    await t.tap(find.byType(WinComboBox<int>));
+    await t.tap(find.byType(Select<int>));
     await t.pumpAndSettle();
     await t.tap(option(15));
     await t.pumpAndSettle();
@@ -359,7 +355,7 @@ void main() {
     await t.pumpAndSettle();
     expect(option(15), findsNothing);
     expect(initial, [5]);
-    await t.tap(find.byType(WinComboBox<int>));
+    await t.tap(find.byType(Select<int>));
     await t.pumpAndSettle();
     expect(option(5), findsNothing);
   });

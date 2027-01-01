@@ -156,7 +156,7 @@ class _Dialogs extends State<DialogSample> {
       DemoGroup('消息框', [
         DemoField(
           '按钮',
-          WinComboBox<WinMessageButtons>(
+          Select<WinMessageButtons>(
             value: _buttons,
             options: [for (final pair in _options.entries) .new(value: pair.key, label: pair.value)],
             onChanged: (v) => setState(() => _buttons = v ?? .ok),
@@ -164,7 +164,7 @@ class _Dialogs extends State<DialogSample> {
         ),
         DemoField(
           '图标',
-          WinComboBox<WinStockSymbol>(
+          Select<WinStockSymbol>(
             value: _icon,
             options: [
               for (final pair in _icons.entries)

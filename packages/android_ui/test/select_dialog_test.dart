@@ -54,7 +54,7 @@ void main() {
               valueListenable: shift,
               builder: (_, s, _) => SizedBox(height: 20 + s),
             ),
-            AndroidSelect<int>(
+            Select<int>(
               key: key,
               value: 1,
               options: options,
@@ -138,7 +138,7 @@ void main() {
     final result = AndroidDialogConfirm.show(
       context,
       title: '团队成员\n选择活动地点',
-      child: AndroidSelect<int>(key: key, options: options, onChanged: changes.add),
+      child: Select<int>(key: key, options: options, onChanged: changes.add),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(key));
@@ -167,7 +167,7 @@ void main() {
       AndroidTestHost.build(
         SizedBox(
           width: 240,
-          child: AndroidSelect<int>(
+          child: Select<int>(
             key: key,
             options: options,
             menuMaxHeight: 48,

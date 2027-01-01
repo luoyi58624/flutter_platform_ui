@@ -39,7 +39,7 @@ void main() {
 | `WinContextMenu` | 右键、长按、后代持焦时的菜单键或 Shift+F10。靠近视口边缘时翻转。 |
 | 按钮与选择 | `Button`、`IconButton`、`WinSplitButton`、`WinToggleSplitButton`、`WinRepeatButton`、`Checkbox`、`WinRadioButtons`、`Switch`、`WinSelectorBar`。 |
 | 输入与编辑 | `Input`、`WinPasswordBox`、`WinIpAddressBox`、`WinHotKeyBox`、`WinSimpleComboBox`、`WinTextEditor`、`WinRichEditBox`。 |
-| `WinComboBox` | 在 `WinFluent` 中，非编辑单选框展开时，当前选项原位覆盖触发框。经典窗口、搜索和多选默认沿边展开。显式 `placement` 优先；`.center` 居中的是整个面板，不是选中行。 |
+| `Select` | 在 `WinFluent` 中，非编辑单选框展开时，当前选项原位覆盖触发框。经典窗口、搜索和多选默认沿边展开。显式 `placement` 优先；`.center` 居中的是整个面板，不是选中行。 |
 | 列表与导航 | `WinListBox`、`WinGridView` 和 `WinDragListBox` 支持按需读取；`WinNavigationView`、`WinFlipView`、`WinPagerControl` 管理导航和翻页。 |
 | 数值、日期和颜色 | `Slider`、`Slider.range`、`WinRatingControl`、`WinProgressBar`、`WinRangeCalendar`、`WinDatePicker`、`WinTimePicker`、`WinColorSpectrum`。 |
 | 命令 | `WinCommandButton` 提供平面工具栏按钮。无回调即禁用；纯图标可提供 `tooltip` 和读屏标签。`WinTooltip` 可单独用于其他目标。 |

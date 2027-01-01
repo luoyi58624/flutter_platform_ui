@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:android_ui/src/core.dart';
-import 'package:core_widgets/base_widgets.dart' show Select, SelectOptionState, SelectState, Input;
+import 'package:core_widgets/base_widgets.dart' show SelectOptionState, SelectState, Input;
 import 'package:flutter/services.dart' show TextInputConfiguration;
 import 'package:material_ui/material_ui.dart' show Icons;
 
@@ -11,93 +11,19 @@ import '../../data/menu/index.dart';
 import '../../data/menu_item/index.dart';
 import '../input/index.dart';
 
-part 'm2.dart';
-part 'm3.dart';
-
 /// Material 下拉选择。高度跟随输入框，大字号按正文增高；业务值、搜索、键盘、虚拟列表和表单由基础 Select 统一管理。
-class AndroidSelect<T extends Object> extends Select<T> {
-  const AndroidSelect({
-    super.key,
-    required super.options,
-    super.value,
-    super.modelValue,
-    super.onChanged,
-    super.searchable,
-    super.clearable,
-    super.clearLabel = '清除选择',
-    super.disabled,
-    super.readOnly,
-    super.focusNode,
-    super.autofocus,
-    super.placeholder,
-    super.semanticLabel,
-    super.emptyText,
-    super.filter,
-    super.triggerBuilder,
-    super.style,
-    super.panelStyle,
-    super.optionStyle,
-    super.optionExtent,
-    super.menuMaxHeight,
-    super.menuWidth,
-    super.placement,
-    super.transition = const _SelectTransition(),
-    super.onQueryChanged,
-    super.onOpenChanged,
-    this.themeData,
-    this.error = false,
-  });
-
-  const AndroidSelect.multi({
-    super.key,
-    required super.options,
-    super.values,
-    super.modelValues,
-    super.onValuesChanged,
-    super.min,
-    super.max,
-    super.searchable,
-    super.clearable,
-    super.clearLabel = '清除选择',
-    super.disabled,
-    super.readOnly,
-    super.focusNode,
-    super.autofocus,
-    super.placeholder,
-    super.semanticLabel,
-    super.emptyText,
-    super.filter,
-    super.triggerBuilder,
-    super.style,
-    super.panelStyle,
-    super.optionStyle,
-    super.optionExtent,
-    super.menuMaxHeight,
-    super.menuWidth,
-    super.placement,
-    super.transition = const _SelectTransition(),
-    super.onQueryChanged,
-    super.onOpenChanged,
-    this.themeData,
-    this.error = false,
-  }) : super.multi();
-
-  /// 和文本、数字输入共享填充/描边设置。
-  final InputThemeData? themeData;
-
-  /// 只改变描边；错误文案仍由外部 FormItem 的唯一错误槽展示。
-  final bool error;
+class AndroidSelectState<T extends Object> extends SelectState<T> {
+  @override
+  String get clearLabel => widget.clearLabel ?? '清除选择';
 
   @override
-  SelectState<T> createState() => _AndroidSelectState<T>();
+  PopupTransition get transition => super.transition ?? const _SelectTransition();
 
   @override
-  Widget buildTrigger(BuildContext context, SelectState<T> state) {
-    if (triggerBuilder != null) return triggerBuilder!(context, state);
-    final view = state is _AndroidSelectState<T> ? state : null;
+  Widget buildDefaultTrigger(BuildContext context) {
     final vars = Div.of(context);
-    final local = vars.getStyle(Tokens.select, style);
-    final input = InputAppearance.of(context, themeData);
+    final local = vars.getStyle(Tokens.select, widget.style);
+    final input = InputAppearance.of(context, local?.vars?[Tokens.input] as InputThemeData?);
     final compact = input.compact ?? false;
     final inputPadding = input.style?.padding;
     final fieldStyle = Style(
@@ -115,65 +41,63 @@ class AndroidSelect<T extends Object> extends Select<T> {
                 : 12,
           ),
     ).merge(local);
-    final invalid = error || InputAppearance.hasError(context, state.validationError);
-    if (searchable) {
+    final invalid = input.error == true || InputAppearance.hasError(context, validationError);
+    if (widget.searchable) {
       Widget editor(String? hint) => ListenableBuilder(
-        listenable: state.triggerFocusNode,
+        listenable: triggerFocusNode,
         builder: (context, _) => Input(
-          key: state.searchInputKey,
-          inlineRules: state.isOpen || state.triggerFocusNode.hasFocus || state.value == null ? null : view?._summary,
-          modelValue: state.queryModel,
-          focusNode: state.triggerFocusNode,
-          autofocus: autofocus,
-          readOnly: readOnly,
-          disabled: disabled,
+          key: searchInputKey,
+          inlineRules: isOpen || triggerFocusNode.hasFocus || value == null ? null : _summary,
+          modelValue: queryModel,
+          focusNode: triggerFocusNode,
+          autofocus: widget.autofocus,
+          readOnly: widget.readOnly,
+          disabled: widget.disabled,
           placeholder: hint,
           themeData: input.merge(
             AndroidInputThemeData(
               error: invalid,
-              suffix: LayoutBuilder(
-                builder: (context, constraints) => _actions(context, state, constraints.maxWidth, compact),
-              ),
+              suffix: LayoutBuilder(builder: (context, constraints) => _actions(constraints.maxWidth, compact)),
             ),
           ),
           style: fieldStyle,
           inputConfiguration: TextInputConfiguration(inputAction: .search),
-          onPressed: (_) => state.open(),
-          onChanged: state.setQuery,
-          onKeyEvent: state.handleKey,
-          onSubmitted: (_) => state.chooseActive(),
+          onPressed: (_) => open(),
+          onChanged: setQuery,
+          onKeyEvent: handleKey,
+          onSubmitted: (_) => chooseActive(),
         ),
       );
-      final showSelection = state.isOpen && (!multiple || state.query.isEmpty) && state.value != null;
-      final hint = showSelection ? state.displayText : placeholder;
-      if (!multiple || view == null) return editor(hint);
+      final showSelection = isOpen && (!widget.multiple || query.isEmpty) && value != null;
+      final hint = showSelection ? displayText : widget.placeholder;
+      if (!widget.multiple) return editor(hint);
       // 保持编辑根稳定。只在打开且无检索草稿时按当帧约束计算占位摘要，不监听滚动或修改输入值。
       return LayoutBuilder(
         builder: (context, constraints) =>
-            editor(showSelection ? view._searchHint(context, constraints, fieldStyle, themeData, compact, hint) : hint),
+            editor(showSelection ? _searchHint(context, constraints, fieldStyle, input, compact, hint) : hint),
       );
     }
-    final appearance = input.resolve(context, style: fieldStyle, error: invalid, disabled: disabled);
-    final text = state.displayText;
-    return state.buildTriggerBox(
+    final appearance = input.resolve(context, style: fieldStyle, error: invalid, disabled: widget.disabled);
+    final text = displayText;
+    return buildTriggerBox(
       style: appearance.style!,
       child: LayoutBuilder(
         builder: (context, constraints) => Row(
           children: [
             Expanded(
               child: ExcludeSemantics(
-                child: view != null && text.length >= 3
-                    ? view._summaryLine(text)
+                child: text.length >= 3
+                    ? _summaryLine(text)
                     : Div(
                         style: Style(
                           maxLines: 1,
                           textOverflow: .ellipsis,
-                        ).merge(state.value == null ? appearance.placeholderStyle : null),
-                        child: text.isEmpty ? placeholder : text,
+                        ).merge(value == null ? appearance.placeholderStyle : null),
+                        child: text.isEmpty ? widget.placeholder : text,
                       ),
               ),
             ),
-            _actions(context, state, constraints.maxWidth, appearance.compact!),
+            _actions(constraints.maxWidth, appearance.compact!),
           ],
         ),
       ),
@@ -187,41 +111,44 @@ class AndroidSelect<T extends Object> extends Select<T> {
   }
 
   /// 搜索框已为编辑器留出空间；普通触发器则在扣除留白后按整行宽度分配操作区。
-  Widget _actions(BuildContext context, SelectState<T> state, double available, bool compact) {
+  Widget _actions(double available, bool compact) {
     final icons = Components.instance.icons;
-    final clear = state.canClear;
-    final arrow = identical(icons, const AndroidPlatformIcons())
-        ? (state.isOpen ? Icons.arrow_drop_up : Icons.arrow_drop_down)
-        : (state.isOpen ? icons.collapse : icons.expand);
-    final width = searchable
-        ? _searchActionWidth(available, clear, compact)
-        : InputAppearance.actionWidth(available, count: clear ? 2 : 1, compact: compact);
-    Style action(double size) => Style(width: size, height: size, iconSize: compact ? 20 : 24);
+    final custom = widget.icons;
+    final showClear = canClear;
+    final arrow = custom != null
+        ? (isOpen ? custom.collapse : custom.expand)
+        : identical(icons, const AndroidPlatformIcons())
+        ? (isOpen ? Icons.arrow_drop_up : Icons.arrow_drop_down)
+        : (isOpen ? icons.collapse : icons.expand);
+    final width = widget.searchable
+        ? _searchActionWidth(available, showClear, compact)
+        : InputAppearance.actionWidth(available, count: showClear ? 2 : 1, compact: compact);
+    Style action(double size) => .new(width: size, height: size, iconSize: compact ? 20 : 24);
     return Row(
       mainAxisSize: .min,
       children: [
-        if (clear)
+        if (showClear)
           StopPropagation(
             child: IconButton(
-              icon: icons.close,
+              icon: custom?.close ?? icons.close,
               tooltip: clearLabel,
               style: action(math.min(width, 40)),
               onTap: (event) {
                 event.stopPropagation();
-                state.clear();
+                clear();
               },
             ),
           ),
-        if (searchable)
+        if (widget.searchable)
           IconButton(
             key: const ValueKey('select-toggle'),
             style: action(width),
             icon: arrow,
-            tooltip: state.isOpen ? '收起选项' : '展开选项',
-            disabled: !state.enabled,
+            tooltip: isOpen ? '收起选项' : '展开选项',
+            disabled: !enabled,
             onTap: (event) {
               event.stopPropagation();
-              state.toggle();
+              toggle();
             },
           )
         else
@@ -238,15 +165,16 @@ class AndroidSelect<T extends Object> extends Select<T> {
   @override
   Widget buildPanel(BuildContext context, Widget child) {
     // 在选色前就带入局部面板底色。选择器按触发器定宽，不继承命令菜单的宽度下限。
-    final style = AndroidMenu.styleFor(
-      context,
-      style: .new(style: panelStyle),
-    ).style!.copyWith(width: panelStyle?.width, minWidth: panelStyle?.minWidth, maxWidth: panelStyle?.maxWidth);
+    final style = AndroidMenu.styleFor(context, style: .new(style: widget.panelStyle)).style!.copyWith(
+      width: widget.panelStyle?.width,
+      minWidth: widget.panelStyle?.minWidth,
+      maxWidth: widget.panelStyle?.maxWidth,
+    );
     // 不改业务指定的内边距。横屏软键盘上方只够展示一项时，优先留给选项本身。
-    if (panelStyle?.padding != null || style.padding != const EdgeInsets.symmetric(vertical: 8)) {
+    if (widget.panelStyle?.padding != null || style.padding != const EdgeInsets.symmetric(vertical: 8)) {
       return Div(style: style, child: child);
     }
-    final extent = math.max(optionExtent, MediaQuery.textScalerOf(context).scale(24) + 24);
+    final extent = resolveOptionExtent(context);
     return LayoutBuilder(
       builder: (context, constraints) {
         final inset = ((constraints.maxHeight - extent) / 2).clamp(0.0, 8.0);
@@ -264,42 +192,36 @@ class AndroidSelect<T extends Object> extends Select<T> {
       title: option.option.label,
       selected: option.selected,
       disabled: option.disabled,
-      style: optionStyle,
+      style: widget.optionStyle,
     );
     final base = AndroidMenuItem.styleFor(context, item);
     // 选项本身不接收键盘焦点，使用菜单已校正过的同一层焦点色。
     final active = option.active ? base.onFocusVisible?.bgColor : null;
-    return base.copyWith(onSelected: null, bgColor: active ?? base.bgColor).merge(optionStyle);
+    return base.copyWith(onSelected: null, bgColor: active ?? base.bgColor).merge(widget.optionStyle);
   }
 
   @override
   Widget decorateOption(BuildContext context, SelectOptionState<T> option, Div row) => AndroidRowInk.ripple(row);
 
-  @override
-  Object? selectedMark(BuildContext context) => Components.instance.icons.check;
-}
-
-/// 默认配色安装在整个选择器外，触发器和根 Overlay 的候选使用同一份环境。
-class _AndroidSelectState<T extends Object> extends SelectState<T> {
   /// 仅搜索器自身的操作有确定尺寸；自定义触发器、用户的前后缀不经过此路径。
   String _searchHint(
     BuildContext context,
     BoxConstraints constraints,
     Style style,
-    InputThemeData? theme,
+    AndroidInputThemeData theme,
     bool compact,
     String text,
   ) {
-    final appearance = InputAppearance.of(context, theme).resolve(context, style: style);
+    final appearance = theme.resolve(context, style: style);
     final direction = Directionality.of(context);
     final width = appearance.availableWidth(constraints, direction);
     final padding = appearance.style!.padding!.resolve(direction);
     final (start, end) = direction == .rtl ? (padding.right, padding.left) : (padding.left, padding.right);
     final slot = width - InputAppearance.contentReserve(width);
     final (:edge, :gap) = InputAppearance.slotInsets(slot, end);
-    final clear = canClear;
-    final button = AndroidSelect._searchActionWidth(slot - edge - gap, clear, compact);
-    final budget = width - start - edge - gap - (clear ? 2 : 1) * button - (appearance.caretStyle!.width ?? 1.5);
+    final showClear = canClear;
+    final button = _searchActionWidth(slot - edge - gap, showClear, compact);
+    final budget = width - start - edge - gap - (showClear ? 2 : 1) * button - (appearance.caretStyle!.width ?? 1.5);
     return selectedCaption(context, text, budget, field: appearance.style!);
   }
 
@@ -341,7 +263,7 @@ class _SelectTransition extends PopupTransition {
       opacity: progress,
       child: ScaleTransition(
         alignment: Popup.watch(context)?.geometry?.origin ?? Alignment.topCenter,
-        scale: progress.drive(Tween(begin: context.useM3 ? _m3Scale : _m2Scale, end: 1.0)),
+        scale: progress.drive(Tween(begin: context.useM3 ? .96 : .92, end: 1.0)),
         child: child,
       ),
     );

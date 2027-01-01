@@ -32,7 +32,7 @@ extension _SelectPanel<T extends Object> on SelectState<T> {
     if (!_open || value == null || widget.multiple || widget.searchable || widget.placement != null) return null;
     final index = _indices[value];
     if (index == null) return null;
-    final insets = widget.selectedItemInsets(context);
+    final insets = selectedItemInsets(context);
     if (insets == null) return null;
     final direction = Directionality.of(context);
     return _SelectAnchor(
@@ -40,7 +40,7 @@ extension _SelectPanel<T extends Object> on SelectState<T> {
       _options.length,
       _extent(context),
       insets.resolve(direction),
-      widget.menuMaxHeight,
+      menuMaxHeight,
       direction == .rtl,
     );
   }
@@ -50,7 +50,7 @@ extension _SelectPanel<T extends Object> on SelectState<T> {
     builder: (context, _, _) {
       final extent = _anchor?.extent ?? _extent(context);
       final options = _visible;
-      final showLeading = _hasLeading || (widget.multiple || value != null) && widget.selectedMark(context) != null;
+      final showLeading = _hasLeading || (widget.multiple || value != null) && selectedMark(context) != null;
       final height = math.max(1, options.length) * extent;
       return LayoutBuilder(
         builder: (context, constraints) {
@@ -59,7 +59,7 @@ extension _SelectPanel<T extends Object> on SelectState<T> {
           final content = options.isEmpty
               ? Div(
                   style: const Style(alignment: .center),
-                  child: widget.emptyText,
+                  child: emptyText,
                 )
               : LayoutBuilder(
                   builder: (context, constraints) {
@@ -87,9 +87,9 @@ extension _SelectPanel<T extends Object> on SelectState<T> {
                 );
           return Div(
             // 先约束整张面板，再让品牌外壳扣除内边距；内部滚动视口获得真实的剩余高度。
-            style: .new(minWidth: width, maxWidth: width, maxHeight: widget.menuMaxHeight),
+            style: .new(minWidth: width, maxWidth: width, maxHeight: menuMaxHeight),
             child: ExcludeFocus(
-              child: widget.buildPanel(
+              child: buildPanel(
                 context,
                 Div(
                   semantics: Semantics(container: true, explicitChildNodes: true, role: .menu),
@@ -114,7 +114,7 @@ extension _SelectPanel<T extends Object> on SelectState<T> {
       active: index == _active,
       disabled: isOptionDisabled(option),
     );
-    final style = widget.buildOptionStyle(context, state);
+    final style = buildOptionStyle(context, state);
     const leadingWidth = 24.0, spacing = 12.0;
     final labelWidth = showLeading ? width - leadingWidth - spacing : width;
     final row = Div(
@@ -147,7 +147,7 @@ extension _SelectPanel<T extends Object> on SelectState<T> {
             if (showLeading)
               Div(
                 style: Style(width: leadingWidth, height: 24, iconSize: 24, alignment: .center),
-                child: option.leading ?? (state.selected ? widget.selectedMark(context) : null),
+                child: option.leading ?? (state.selected ? selectedMark(context) : null),
               ),
             Expanded(child: _OptionCaption.build(context, options, index, style, labelWidth)),
             if (option.trailing != null) Div(child: option.trailing),
@@ -155,6 +155,6 @@ extension _SelectPanel<T extends Object> on SelectState<T> {
         ),
       ),
     );
-    return TouchAction(enabled: !state.disabled, child: widget.decorateOption(context, state, row));
+    return TouchAction(enabled: !state.disabled, child: decorateOption(context, state, row));
   }
 }

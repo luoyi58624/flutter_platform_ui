@@ -83,11 +83,7 @@ class const ControlSample(
       FieldSample(),
       size: .new(550, 496),
     ),
-    .new('choices', '组合框和搜索', .search, '单选、多选和搜索建议', [
-      'WinComboBox',
-      'WinSearchBox',
-      'WinSearchBoxState',
-    ], ChoiceSample()),
+    .new('choices', '组合框和搜索', .search, '单选、多选和搜索建议', ['Select', 'WinSearchBox', 'WinSearchBoxState'], ChoiceSample()),
     .new(
       'lists',
       '列表框',

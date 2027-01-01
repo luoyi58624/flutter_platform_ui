@@ -40,7 +40,7 @@ void main() {
             valueListenable: width,
             builder: (context, w, _) => SizedBox(
               width: w,
-              child: AndroidSelect<int>.multi(
+              child: Select<int>.multi(
                 key: select,
                 modelValues: model,
                 options: options,
@@ -128,7 +128,7 @@ void main() {
       AndroidTestHost.build(
         SizedBox(
           width: 320,
-          child: AndroidSelect<int>.multi(
+          child: Select<int>.multi(
             key: key,
             modelValues: model,
             clearable: true,
@@ -164,13 +164,7 @@ void main() {
     Widget scene(double width) => AndroidTestHost.build(
       SizedBox(
         width: width,
-        child: AndroidSelect<int>.multi(
-          key: key,
-          options: options,
-          values: chosen,
-          clearable: true,
-          semanticLabel: '团队',
-        ),
+        child: Select<int>.multi(key: key, options: options, values: chosen, clearable: true, semanticLabel: '团队'),
       ),
       direction: .rtl,
     );

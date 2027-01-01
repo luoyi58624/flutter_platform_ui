@@ -368,7 +368,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
   }
 
   double _extent(BuildContext context) {
-    final extent = widget.resolveOptionExtent(context);
+    final extent = resolveOptionExtent(context);
     assert(extent.isFinite && extent > 0);
     return extent;
   }
@@ -520,6 +520,50 @@ class SelectState<T extends Object> extends State<Select<T>> {
     return .ignored;
   }
 
+  /// 未显式配置的读屏文案、菜单尺寸和动效由当前设计提供。
+  @protected
+  String get clearLabel => widget.clearLabel ?? 'Clear';
+
+  @protected
+  Object get emptyText => widget.emptyText ?? 'No options';
+
+  @protected
+  double get menuMaxHeight => widget.menuMaxHeight ?? 320;
+
+  @protected
+  PopupTransition? get transition => widget.transition;
+
+  /// 面板外壳不参与命令或焦点管理。
+  @protected
+  Widget buildPanel(BuildContext context, Widget child) =>
+      Div(style: widget.panelStyle ?? _defaultPanelStyle, child: child);
+
+  /// 非编辑单选框可返回 [buildPanel] 中列表外的留白，让当前选项在触发器原位展开。
+  /// 默认返回 null，沿用方向定位。显式 [Select.placement]、没有匹配值、搜索和多选时不启用。
+  @protected
+  EdgeInsetsGeometry? selectedItemInsets(BuildContext context) => null;
+
+  /// 计算一个候选实际占用的高度。品牌可调整行密度；虚拟列表和键盘定位共用该结果。
+  /// 结果必须是有限正数，并能容纳当前字号的文字、图标及内边距。
+  @protected
+  double resolveOptionExtent(BuildContext context) => math.max(
+    widget.optionExtent ?? 48,
+    (MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling).scale(24) + 24,
+  );
+
+  /// 行外观与行装饰独立于基础激活入口。
+  @protected
+  Style buildOptionStyle(BuildContext context, SelectOptionState<T> option) =>
+      widget.optionStyle ?? option._defaultStyle;
+
+  /// 装饰已经包含选择、键盘和语义的行，不要再创建激活入口。
+  @protected
+  Widget decorateOption(BuildContext context, SelectOptionState<T> option, Div row) => row;
+
+  /// 业务选中标记。只用背景色表示选中的品牌可返回 null；没有前缀时不再预留空列。
+  @protected
+  Object? selectedMark(BuildContext context) => widget.icons?.check ?? Components.instance.icons.check;
+
   /// 非搜索触发器只换外观，焦点、键盘和点击共用基础选择器的事件入口。
   /// 需要长按方向键连续导航时开启 [repeatKeys]，默认只处理按下与松开。
   Widget buildTriggerBox({required Style style, required Widget child, bool repeatKeys = false}) => Div(
@@ -540,7 +584,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
     child: child,
   );
 
-  /// 无品牌默认触发器；品牌构建器可替换卡面，但应使用同一状态入口。
+  /// 默认触发器。平台只覆写外观，自定义触发器优先且共用焦点、搜索模型和按键。
   Widget buildDefaultTrigger(BuildContext context) {
     final icons = widget.icons;
     final style = widget.style ?? StyleContext(context).getStyle(Tokens.select);
@@ -577,7 +621,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
             Div(
               key: const ValueKey('select-clear'),
               style: Style(width: 40, height: 40, alignment: .center),
-              semantics: Semantics(button: true, label: widget.clearLabel, onTap: clear),
+              semantics: Semantics(button: true, label: clearLabel, onTap: clear),
               event: Button.wrapEvent(
                 event: Event(onTapDown: (e) => e.stopPropagation()),
                 onTap: (e) {
@@ -585,7 +629,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
                   clear();
                 },
               ),
-              child: icons?.close ?? widget.clearLabel,
+              child: icons?.close ?? clearLabel,
             ),
           if (icons != null || style == null && !widget.searchable)
             ExcludeSemantics(
@@ -610,6 +654,8 @@ class SelectState<T extends Object> extends State<Select<T>> {
   }
 
   Widget _body(BuildContext context) {
+    _multi = widget.multiple ? CheckboxGroup.of(context) as CheckboxGroupScope<T> : null;
+    _single = widget.multiple ? null : RadioGroup.of(context) as RadioGroupScope<T>;
     final item = FormItem.maybeOf(context);
     _error =
         item?.error ??
@@ -655,7 +701,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
             anchorPolicy: const (hideWhenClipped: true, sideWidthFloor: null, minPanelHeight: 0.0),
             viewportPadding: anchor == null ? const .all(8) : .zero,
             dismissOn: const {},
-            transition: widget.transition,
+            transition: transition,
             onOpening: (_) => enabled,
             onOpenChanged: _opened,
             popupBuilder: (context, child) => TapRegion(groupId: KeepFocusScope.groupOf(context), child: child),
@@ -673,7 +719,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
                 expanded: _open,
                 onTap: enabled ? toggle : null,
               ),
-              child: widget.buildTrigger(context, this),
+              child: widget.triggerBuilder?.call(context, this) ?? buildDefaultTrigger(context),
             ),
           ),
         ),
@@ -682,33 +728,19 @@ class SelectState<T extends Object> extends State<Select<T>> {
   }
 
   @override
-  Widget build(BuildContext context) => widget.multiple
-      ? CheckboxGroup<T>(
-          value: widget.values,
-          modelValue: widget.modelValues,
-          onChanged: widget.onValuesChanged,
-          min: widget.min,
-          max: widget.max,
-          child: Builder(
-            builder: (context) {
-              _single = null;
-              _multi = CheckboxGroup.of(context) as CheckboxGroupScope<T>;
-              return _body(context);
-            },
-          ),
-        )
-      : RadioGroup<T>(
-          value: widget.value,
-          modelValue: widget.modelValue,
-          onChanged: widget.onChanged,
-          child: Builder(
-            builder: (context) {
-              _multi = null;
-              _single = RadioGroup.of(context) as RadioGroupScope<T>;
-              return _body(context);
-            },
-          ),
-        );
+  Widget build(BuildContext context) {
+    final child = Builder(builder: _body);
+    return widget.multiple
+        ? CheckboxGroup<T>(
+            value: widget.values,
+            modelValue: widget.modelValues,
+            onChanged: widget.onValuesChanged,
+            min: widget.min,
+            max: widget.max,
+            child: child,
+          )
+        : RadioGroup<T>(value: widget.value, modelValue: widget.modelValue, onChanged: widget.onChanged, child: child);
+  }
 
   @override
   void dispose() {

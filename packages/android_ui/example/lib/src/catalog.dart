@@ -94,7 +94,7 @@ class Exhibit {
     Exhibit('操作', 'dropdown', '下拉面板', 'AndroidDropdown', Icons.arrow_drop_down_circle, DropdownExample()),
     Exhibit('表单', 'input', '输入框', 'Input', Icons.text_fields, InputExample()),
     Exhibit('表单', 'input_number', '数字输入', 'InputNumber', Icons.pin, InputNumberExample()),
-    Exhibit('表单', 'select', '下拉选择', 'AndroidSelect', Icons.list_alt, SelectExample()),
+    Exhibit('表单', 'select', '下拉选择', 'Select', Icons.list_alt, SelectExample()),
     Exhibit('表单', 'checkbox', '复选框', 'Checkbox', Icons.check_box, CheckboxExample()),
     Exhibit('表单', 'radio', '单选框', 'Radio', Icons.radio_button_checked, RadioExample()),
     Exhibit(

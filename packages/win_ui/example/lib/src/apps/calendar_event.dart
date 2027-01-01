@@ -163,7 +163,7 @@ class _AppointmentState extends State<_Appointment> {
               ),
               SizedBox(
                 width: 176,
-                child: WinComboBox<int>(
+                child: Select<int>(
                   value: length.inMinutes,
                   semanticLabel: '持续时间',
                   options: [for (final entry in lengths.entries) SelectOption(value: entry.key, label: entry.value)],

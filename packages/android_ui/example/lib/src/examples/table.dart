@@ -239,7 +239,7 @@ class _MemberEditorState extends State<_MemberEditor> {
               FormItem(
                 label: '项目角色',
                 prop: 'role',
-                child: AndroidSelect<String>(
+                child: Select<String>(
                   options: [for (final role in _roles) SelectOption(value: role, label: role)],
                 ),
               ),

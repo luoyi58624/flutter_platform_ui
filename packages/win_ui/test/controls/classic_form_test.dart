@@ -29,9 +29,9 @@ void main() {
                 children: [
                   Button(block: true, focusNode: focus, onTap: (_) {}, child: '应用'),
                   const Button(block: true, child: '已禁用', disabled: true),
-                  const WinComboBox<int>(options: choices, value: 1),
-                  const WinComboBox<int>(options: choices, value: 1, disabled: true),
-                  const WinComboBox<int>(options: choices, value: 1, searchable: true),
+                  const Select<int>(options: choices, value: 1),
+                  const Select<int>(options: choices, value: 1, disabled: true),
+                  const Select<int>(options: choices, value: 1, searchable: true),
                 ],
               ),
             ),
@@ -108,12 +108,12 @@ void main() {
               style: .new(bgColor: fill),
               child: '新建',
             ),
-            WinComboBox<int>(
+            Select<int>(
               options: choices,
               value: 1,
               style: .new(bgColor: fill),
             ),
-            WinFluent(child: WinComboBox<int>(options: choices, value: 1)),
+            WinFluent(child: Select<int>(options: choices, value: 1)),
           ],
         ),
       ),

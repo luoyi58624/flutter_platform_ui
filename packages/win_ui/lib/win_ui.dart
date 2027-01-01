@@ -81,6 +81,8 @@ export 'package:core_widgets/base_widgets.dart'
         SwitchThemeData,
         MenuBarState,
         InputState,
+        Select,
+        SelectState,
         SelectOption,
         TabItem,
         TreeController,

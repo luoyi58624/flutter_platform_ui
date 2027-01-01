@@ -186,7 +186,7 @@ class _Page extends State<SettingsBody> {
         if (label.isNotEmpty) note(label, bottom: 6),
         SizedBox(
           width: width,
-          child: WinComboBox<T>(
+          child: Select<T>(
             key: ValueKey(id ?? label),
             value: value,
             semanticLabel: label.isEmpty ? null : label,

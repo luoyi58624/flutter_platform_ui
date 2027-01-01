@@ -59,7 +59,7 @@ void main() {
     await tester.pump();
     tester.testTextInput.enterText('陆小七');
     await tester.pump();
-    await click(find.byType(AndroidSelect<String>));
+    await click(find.byType(Select<String>));
     await click(find.byKey(const ValueKey('测试工程师')));
     await click(action('保存'));
     expect(data.rowByKey(3)!['name'], '陆小七');
@@ -133,7 +133,7 @@ void main() {
     expect(tester.getCenter(edit('周明')).dy, greaterThan(tester.getCenter(edit('方远')).dy));
     await Evidence.save(tester, key, 'tbl-ranked');
     await click(edit('周明'));
-    await click(find.byType(AndroidSelect<String>));
+    await click(find.byType(Select<String>));
     await click(find.byKey(const ValueKey('测试工程师')));
     await click(save);
     expect(data.rowByKey(3), isNull);

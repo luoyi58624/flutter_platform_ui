@@ -38,12 +38,17 @@ class _DenseSelect extends Select<int> {
     super.transition,
   }) : super(optionExtent: 32, menuMaxHeight: 96);
   @override
-  EdgeInsetsGeometry? selectedItemInsets(BuildContext context) => panelStyle?.padding;
+  SelectState<int> createState() => _DenseSelectState();
+}
+
+class _DenseSelectState extends SelectState<int> {
+  @override
+  EdgeInsetsGeometry? selectedItemInsets(BuildContext context) => widget.panelStyle?.padding;
 
   @override
   Object? selectedMark(BuildContext context) => null;
   @override
-  double resolveOptionExtent(BuildContext context) => optionExtent;
+  double resolveOptionExtent(BuildContext context) => widget.optionExtent!;
 }
 
 void main() {

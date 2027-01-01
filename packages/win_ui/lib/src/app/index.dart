@@ -7,6 +7,7 @@ import 'package:core_widgets/style.dart';
 import '../components/basic/button/index.dart' show WinButtonState;
 import '../components/basic/button_group/index.dart' show WinButtonGroupState;
 import '../components/basic/icon_button/index.dart' show WinIconButtonState;
+import '../components/form/combo_box/index.dart' show WinSelectState;
 import '../components/form/input/index.dart' show WinInputState, WinInputThemeData;
 import '../components/form/number_box/index.dart' show WinInputNumberState;
 import '../components/form/slider/index.dart' show WinSliderState;
@@ -118,6 +119,9 @@ class WinComponents extends Components {
 
   @override
   WinInputNumberState createInputNumberState() => .new();
+
+  @override
+  WinSelectState<T> createSelectState<T extends Object>() => .new();
 
   @override
   WinSliderState<D> createSliderState<D>() => .new();

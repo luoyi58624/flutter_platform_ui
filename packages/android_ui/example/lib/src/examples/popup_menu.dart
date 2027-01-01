@@ -117,7 +117,7 @@ class _PopupMenuExampleState extends State<PopupMenuExample> {
         ),
         Padding(
           padding: const .symmetric(horizontal: 16),
-          child: AndroidSelect<PopupPlacement>(
+          child: Select<PopupPlacement>(
             value: _placement,
             options: _options,
             onChanged: (value) {

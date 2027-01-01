@@ -24,7 +24,7 @@ class AndroidSelectExample extends HookWidget {
       spacing: 14,
       children: [
         // #region usage
-        AndroidSelect<String>(
+        Select<String>(
           searchable: true,
           clearable: true,
           placeholder: 'Find a city',
@@ -38,7 +38,7 @@ class AndroidSelectExample extends HookWidget {
         ),
         // #endregion usage
         // #region multi
-        AndroidSelect<String>.multi(
+        Select<String>.multi(
           placeholder: 'Travel by',
           max: 2,
           values: travel.value,

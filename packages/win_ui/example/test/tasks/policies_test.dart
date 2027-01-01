@@ -99,7 +99,7 @@ void main() {
     expect(system.startType(service), ServiceStart.disabled);
     expect(t.widget<Button>(d.primary).disabled, isTrue);
     await d.command(TaskService.network, '属性(R)');
-    expect(t.widget<WinComboBox<ServiceStart>>(d.key('service-start-type')).disabled, isTrue);
+    expect(t.widget<Select<ServiceStart>>(d.key('service-start-type')).disabled, isTrue);
     expect(t.widget<Button>(d.key('service-stop')).disabled, isTrue);
   });
 

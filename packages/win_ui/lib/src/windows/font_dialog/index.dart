@@ -1,9 +1,8 @@
-import 'package:core_widgets/base_widgets.dart' show Checkbox, Button, SelectOption;
+import 'package:core_widgets/base_widgets.dart' show Checkbox, Button, SelectOption, Select;
 import 'package:core_widgets/cores.dart' show Div, Stack, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 
 import '../../components/form/color_palette/index.dart';
-import '../../components/form/combo_box/index.dart';
 import '../../components/basic/group_box/index.dart';
 import '../../components/data/list_box/index.dart';
 import '../../components/skin/index.dart';
@@ -197,7 +196,7 @@ class _FontState extends State<_FontDialog> {
               final fields = [for (var i = 0; i < 3; i++) _field(i, compact ? d : null)];
               final effects = _effects(skin, paper, compact ? d : null);
               final sample = _preview(skin, paper, format, compact ? d : null);
-              final script = WinComboBox<String>(
+              final script = Select<String>(
                 value: _script,
                 options: [for (final name in _examples.keys) .new(value: name)],
                 onChanged: (v) {
@@ -342,9 +341,8 @@ class _FontState extends State<_FontDialog> {
               onChanged: (v) => setState(() => _underline = v),
             ),
             const Text('颜色(C):'),
-            WinComboBox<int>(
+            Select<int>(
               value: color ?? -1,
-              selectedLeadingWidth: swatch,
               semanticLabel: '字体颜色',
               options: [
                 for (final entry in entries.entries)
@@ -360,7 +358,9 @@ class _FontState extends State<_FontDialog> {
                     ),
                   ),
               ],
-              style: d == null ? null : .new(bgColor: skin.paper, minHeight: 0, height: d.editHeight),
+              style: d == null
+                  ? .new(iconSize: swatch)
+                  : .new(iconSize: swatch, bgColor: skin.paper, minHeight: 0, height: d.editHeight),
               onChanged: (v) => setState(() => _ink = v == null || v == -1 ? null : .new(v)),
             ),
           ],

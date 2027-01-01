@@ -37,7 +37,7 @@ class _Choices extends State<ChoiceSample> {
       DemoGroup('组合框', [
         DemoField(
           '出发城市',
-          WinComboBox<String>(
+          Select<String>(
             key: const ValueKey('origin'),
             options: _places,
             value: _from,
@@ -47,7 +47,7 @@ class _Choices extends State<ChoiceSample> {
         ),
         DemoField(
           '到达城市',
-          WinComboBox<String>(
+          Select<String>(
             key: const ValueKey('destination'),
             options: _places,
             value: _to,
@@ -60,7 +60,7 @@ class _Choices extends State<ChoiceSample> {
         ),
         DemoField(
           '途经城市',
-          WinComboBox<String>.multi(
+          Select<String>.multi(
             key: const ValueKey('stops'),
             options: _places,
             values: _stops,

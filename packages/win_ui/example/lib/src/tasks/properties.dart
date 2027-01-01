@@ -115,7 +115,7 @@ class _ServicePropertiesState extends State<_ServiceProperties> {
                 const SizedBox(height: 10),
                 WinPropertyRow(
                   '启动类型(E):',
-                  WinComboBox<ServiceStart>(
+                  Select<ServiceStart>(
                     key: const ValueKey('service-start-type'),
                     value: _draft,
                     disabled: service.locked,

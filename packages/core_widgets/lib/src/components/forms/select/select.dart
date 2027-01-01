@@ -19,7 +19,7 @@ import '../radio/radio.dart' show RadioGroup, RadioGroupScope;
 part 'state.dart';
 part 'panel.dart';
 part 'caption.dart';
-part 'style.dart';
+part 'default.dart';
 
 /// 选择器的扁平候选项。业务值必须唯一且非空，空值留给单选清除操作。
 @immutable
@@ -79,22 +79,22 @@ class Select<T extends Object> extends StatefulWidget {
     this.onChanged,
     this.searchable = false,
     this.clearable = false,
-    this.clearLabel = 'Clear',
+    this.clearLabel,
     this.disabled = false,
     this.readOnly = false,
     this.focusNode,
     this.autofocus = false,
     this.placeholder = '',
     this.semanticLabel,
-    this.emptyText = 'No options',
+    this.emptyText,
     this.filter,
     this.triggerBuilder,
     this.style,
     this.icons,
     this.panelStyle,
     this.optionStyle,
-    this.optionExtent = 48,
-    this.menuMaxHeight = 320,
+    this.optionExtent,
+    this.menuMaxHeight,
     this.menuWidth,
     this.placement,
     this.transition,
@@ -107,8 +107,8 @@ class Select<T extends Object> extends StatefulWidget {
        min = null,
        max = null,
        assert(value == null || modelValue == null),
-       assert(optionExtent > 0 && optionExtent < double.infinity),
-       assert(menuMaxHeight > 0 && menuMaxHeight < double.infinity),
+       assert(optionExtent == null || optionExtent > 0 && optionExtent < double.infinity),
+       assert(menuMaxHeight == null || menuMaxHeight > 0 && menuMaxHeight < double.infinity),
        assert(menuWidth == null || menuWidth > 0 && menuWidth < double.infinity);
 
   const Select.multi({
@@ -121,22 +121,22 @@ class Select<T extends Object> extends StatefulWidget {
     this.max,
     this.searchable = false,
     this.clearable = false,
-    this.clearLabel = 'Clear',
+    this.clearLabel,
     this.disabled = false,
     this.readOnly = false,
     this.focusNode,
     this.autofocus = false,
     this.placeholder = '',
     this.semanticLabel,
-    this.emptyText = 'No options',
+    this.emptyText,
     this.filter,
     this.triggerBuilder,
     this.style,
     this.icons,
     this.panelStyle,
     this.optionStyle,
-    this.optionExtent = 48,
-    this.menuMaxHeight = 320,
+    this.optionExtent,
+    this.menuMaxHeight,
     this.menuWidth,
     this.placement,
     this.transition,
@@ -147,8 +147,8 @@ class Select<T extends Object> extends StatefulWidget {
        modelValue = null,
        onChanged = null,
        assert(values == null || modelValues == null),
-       assert(optionExtent > 0 && optionExtent < double.infinity),
-       assert(menuMaxHeight > 0 && menuMaxHeight < double.infinity),
+       assert(optionExtent == null || optionExtent > 0 && optionExtent < double.infinity),
+       assert(menuMaxHeight == null || menuMaxHeight > 0 && menuMaxHeight < double.infinity),
        assert(menuWidth == null || menuWidth > 0 && menuWidth < double.infinity),
        assert(min == null || min >= 0),
        assert(max == null || max >= 0),
@@ -180,7 +180,7 @@ class Select<T extends Object> extends StatefulWidget {
   final bool clearable;
 
   /// 清除按钮的读屏名称，未配置平台图标时也作为按钮文字。
-  final String clearLabel;
+  final String? clearLabel;
 
   /// 禁用不能聚焦；只读可以聚焦但不可打开或改值。
   final bool disabled, readOnly;
@@ -196,7 +196,7 @@ class Select<T extends Object> extends StatefulWidget {
   final String? semanticLabel;
 
   /// 搜索无结果时仍展示该文案，不改变选中值。
-  final Object emptyText;
+  final Object? emptyText;
 
   /// 默认按候选 text 忽略大小写包含匹配。
   final bool Function(SelectOption<T> option, String query)? filter;
@@ -211,10 +211,10 @@ class Select<T extends Object> extends StatefulWidget {
   final ({Object check, Object close, Object expand, Object collapse})? icons;
 
   /// 固定选项行高的下限；默认在文字缩放时至少为 scale(24)+24。
-  final double optionExtent;
+  final double? optionExtent;
 
   /// 含品牌外壳与留白的面板高度上限；仍受安全视口与键盘避让限制。
-  final double menuMaxHeight;
+  final double? menuMaxHeight;
 
   /// 默认与触发器等宽，显式宽度仍被安全视口钳制。
   final double? menuWidth;
@@ -231,31 +231,7 @@ class Select<T extends Object> extends StatefulWidget {
   /// 面板打开或关闭时通知。
   final ValueChanged<bool>? onOpenChanged;
 
-  /// 品牌层只替换触发器，不复制值、搜索或键盘状态机。
-  Widget buildTrigger(BuildContext context, SelectState<T> state) =>
-      triggerBuilder?.call(context, state) ?? state.buildDefaultTrigger(context);
-
-  /// 面板外壳不参与命令或焦点管理。
-  Widget buildPanel(BuildContext context, Widget child) => Div(style: panelStyle ?? _defaultPanelStyle, child: child);
-
-  /// 非编辑单选框可返回 [buildPanel] 中列表外的留白，让当前选项在触发器原位展开。
-  /// 默认返回 null，沿用方向定位。显式 [placement]、没有匹配值、搜索和多选时不启用。
-  EdgeInsetsGeometry? selectedItemInsets(BuildContext context) => null;
-
-  /// 计算一个候选实际占用的高度。品牌可调整行密度；虚拟列表和键盘定位共用该结果。
-  /// 结果必须是有限正数，并能容纳当前字号的文字、图标及内边距。
-  double resolveOptionExtent(BuildContext context) =>
-      math.max(optionExtent, (MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling).scale(24) + 24);
-
-  /// 行外观与行装饰独立于基础激活入口。
-  Style buildOptionStyle(BuildContext context, SelectOptionState<T> option) => optionStyle ?? option._defaultStyle;
-
-  /// 装饰已经包含选择、键盘和语义的行，不要再创建激活入口。
-  Widget decorateOption(BuildContext context, SelectOptionState<T> option, Div row) => row;
-
-  /// 业务选中标记。只用背景色表示选中的品牌可返回 null；没有前缀时不再预留空列。
-  Object? selectedMark(BuildContext context) => icons?.check ?? Components.instance.icons.check;
-
   @override
-  SelectState<T> createState() => SelectState<T>();
+  // ignore: no_logic_in_create_state
+  SelectState<T> createState() => Components.instance.createSelectState<T>();
 }

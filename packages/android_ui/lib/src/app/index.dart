@@ -31,6 +31,7 @@ import '../components/form/form_item/index.dart' show AndroidFormItemState;
 import '../components/form/radio/index.dart' show AndroidRadioState;
 import '../components/form/input/index.dart' show AndroidInputState, AndroidInputThemeData;
 import '../components/form/input_number/index.dart' show AndroidInputNumberState;
+import '../components/form/select/index.dart' show AndroidSelectState;
 import '../components/form/slider/index.dart' show AndroidSliderState;
 import '../components/form/switch/index.dart' show AndroidSwitchState;
 import '../commons/color.dart';
@@ -108,6 +109,9 @@ class AndroidComponents extends Components {
 
   @override
   AndroidInputNumberState createInputNumberState() => .new();
+
+  @override
+  AndroidSelectState<T> createSelectState<T extends Object>() => .new();
 
   @override
   AndroidSliderState<D> createSliderState<D>() => .new();

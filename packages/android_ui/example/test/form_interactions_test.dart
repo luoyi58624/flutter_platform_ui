@@ -133,7 +133,7 @@ void main() {
     await tester.pumpWidget(page(const InputExample(), width: 326));
     await tester.pumpAndSettle();
     final search = find.byWidgetPredicate((w) => w is Input && w.placeholder == '搜索城市');
-    final state = tester.state<SelectState<String>>(find.byType(AndroidSelect<String>).last);
+    final state = tester.state<SelectState<String>>(find.byType(Select<String>).last);
     await Scroll.reveal(tester.element(search));
     await tester.pumpAndSettle();
     for (final query in ['青', '不存在']) {
@@ -170,7 +170,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('厦门')));
     await tester.pumpAndSettle();
-    final state = tester.state<SelectState<String>>(find.byType(AndroidSelect<String>).last);
+    final state = tester.state<SelectState<String>>(find.byType(Select<String>).last);
     expect(state.value, '厦门');
     await tester.tap(search);
     await tester.pumpAndSettle();

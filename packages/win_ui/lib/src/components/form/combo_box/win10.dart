@@ -1,6 +1,6 @@
 part of 'index.dart';
 
-extension<T extends Object> on WinComboBox<T> {
+extension<T extends Object> on WinSelectState<T> {
   Style _win10Panel(BuildContext context, ControlSkin skin) {
     final edge = skin.dark
         ? 0xff636363
@@ -9,14 +9,14 @@ extension<T extends Object> on WinComboBox<T> {
         : 0xffbfbfbf;
     return .new(
       options: skin.fluent
-          ? WinComboBox._fluentEdges
+          ? WinSelectState._fluentEdges
           : skin.classic
           ? ControlSkin.nativeEdges
           : null,
       bgColor: skin.fluent && !skin.contrast ? Color(skin.dark ? 0xff303030 : 0xfff2f2f2) : skin.paper,
       color: skin.controlInk,
       border: .all(borderColor: skin.classic || skin.contrast ? skin.editEdge : .new(edge)),
-      padding: skin.fluent ? WinComboBox._fluentInsets(context) : const .all(1),
+      padding: skin.fluent ? WinSelectState._fluentInsets(context) : const .all(1),
       fontSize: skin.controlFontSize,
       lineHeight: 1.3,
     );
@@ -24,7 +24,7 @@ extension<T extends Object> on WinComboBox<T> {
 
   Style _win10Trigger(ControlSkin skin, bool open) {
     // 可编辑框保留白底，非编辑框才使用与普通按钮相同的灰底。展开时保持按压反馈。
-    if (searchable) {
+    if (widget.searchable) {
       final active = Style(border: .all(borderColor: skin.hotEdge));
       return .new(
         options: ControlSkin.nativeEdges,

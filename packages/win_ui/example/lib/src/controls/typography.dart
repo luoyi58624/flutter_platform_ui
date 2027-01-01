@@ -195,7 +195,7 @@ class _FontSample extends State<FontSample> {
           spacing: 8,
           children: [
             const Text('预览文字'),
-            WinComboBox<String>(
+            Select<String>(
               value: _sample,
               options: [for (final name in _examples) .new(value: name)],
               onChanged: (v) {

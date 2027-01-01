@@ -76,10 +76,10 @@ class _InputExampleState extends State<InputExample> {
           ),
           AndroidDivider(),
           Div(child: '目的地'),
-          AndroidSelect<String>(value: '杭州', options: _cities),
+          Select<String>(value: '杭州', options: _cities),
           AndroidDivider(),
           Div(child: '搜索'),
-          AndroidSelect<String>(
+          Select<String>(
             searchable: true,
             options: _cities,
             filter: (city, query) => city.text.startsWith(query),

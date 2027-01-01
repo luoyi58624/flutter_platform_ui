@@ -273,7 +273,7 @@ class _PickerState extends State<_Picker> {
     onToggleNavigation: () => _explorer.currentState?.toggleTree(),
     fileType: folder
         ? null
-        : WinComboBox<FileFilter>(
+        : Select<FileFilter>(
             key: const ValueKey('picker-type'),
             placement: .bottomStart,
             value: filter,

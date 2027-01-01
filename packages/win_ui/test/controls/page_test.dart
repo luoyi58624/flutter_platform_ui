@@ -50,7 +50,7 @@ void main() {
       expect((left.left - box.left - 1) * ratio, closeTo(x, .01));
       expect((left.top - box.top - 31) * ratio, closeTo(y, .01));
       expect(preview(t).millimeters, const Size(210, 297));
-      expect(t.widget<WinComboBox<String>>(find.byType(WinComboBox<String>)).disabled, isTrue);
+      expect(t.widget<Select<String>>(find.byType(Select<String>)).disabled, isTrue);
       await t.sendKeyEvent(.escape);
       await t.pumpAndSettle();
       expect(result, [null]);

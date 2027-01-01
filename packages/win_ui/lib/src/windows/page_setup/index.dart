@@ -1,8 +1,7 @@
-import 'package:core_widgets/base_widgets.dart' show Radio, Input;
+import 'package:core_widgets/base_widgets.dart' show Radio, Input, Select;
 import 'package:core_widgets/cores.dart' show Div, Text;
 import 'package:core_widgets/flutter_widgets.dart';
 
-import '../../components/form/combo_box/index.dart';
 import '../../components/form/input/index.dart';
 import '../../components/data/page_preview/index.dart';
 import '../../components/skin/index.dart';
@@ -100,7 +99,7 @@ class _PageSetupState extends State<_PageSetup> {
     }
   }
 
-  Widget _paperBox(DialogUnits? d) => WinComboBox<WinPaperSize>(
+  Widget _paperBox(DialogUnits? d) => Select<WinPaperSize>(
     value: _paper,
     focusNode: _focus[0],
     semanticLabel: '纸张大小',
@@ -110,7 +109,7 @@ class _PageSetupState extends State<_PageSetup> {
       if (v != null) _change(() => _paper = v);
     },
   );
-  Widget _sourceBox(DialogUnits? d) => WinComboBox<String>(
+  Widget _sourceBox(DialogUnits? d) => Select<String>(
     focusNode: _focus[1],
     semanticLabel: '纸张来源',
     disabled: widget.trays.isEmpty,

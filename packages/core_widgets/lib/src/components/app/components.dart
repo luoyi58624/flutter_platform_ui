@@ -14,6 +14,7 @@ import '../forms/form/form.dart' show DefaultFormItemState, FormItemState, FormS
 import '../forms/input/index.dart' show InputNumberState, InputState;
 import '../forms/radio/radio.dart' show RadioState, RadioThemeData;
 import '../forms/radio/default.dart' show DefaultRadioState;
+import '../forms/select/select.dart' show SelectState;
 import '../forms/switch/switch.dart' show SwitchState;
 import '../forms/switch/default.dart' show DefaultSwitchState;
 import '../forms/slider/slider.dart' show SliderState;
@@ -138,6 +139,9 @@ class Components {
 
   /// 各端共用数值草稿、校验、步进和表单提交。
   InputNumberState createInputNumberState() => InputNumberState();
+
+  /// 选择、过滤、键盘与表单绑定在各端共用。
+  SelectState<T> createSelectState<T extends Object>() => .new();
 
   /// 创建开关状态，平台共用表单、拖动和异步确认逻辑。
   SwitchState createSwitchState() => DefaultSwitchState();

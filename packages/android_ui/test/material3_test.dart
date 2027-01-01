@@ -150,7 +150,7 @@ void main() {
               const Input(placeholder: '填充'),
               const Input(themeData: AndroidInputThemeData(filled: false), placeholder: '描边'),
               const InputNumber(value: 1),
-              const AndroidSelect<int>(value: 1, options: [.new(value: 1, label: '选项')]),
+              const Select<int>(value: 1, options: [.new(value: 1, label: '选项')]),
               Checkbox<bool>.toggle(label: '开启', modelValue: checked),
               const Radio<bool>.toggle(label: '单选'),
               Slider<double>(modelValue: amount),
@@ -161,7 +161,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(tester.getSize(find.byType(Input).first).height, 56);
-    expect(tester.getSize(find.byType(AndroidSelect<int>)).height, 56);
+    expect(tester.getSize(find.byType(Select<int>)).height, 56);
     expect(tester.getSize(find.byType(InputNumber)).height, 40);
     final fields = tester.widgetList<Div>(
       find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.textField == true),

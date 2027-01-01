@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/base_widgets.dart' show Button, Select, SelectOptionState, SelectState, Input;
+import 'package:core_widgets/base_widgets.dart' show Button, SelectOptionState, SelectState, Input;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
@@ -16,79 +16,20 @@ part 'win7.dart';
 part 'win10.dart';
 
 /// Windows 组合框。经典窗口使用 24 像素高度和细边，`WinFluent` 区域使用 32 像素高度和粗边。
-/// 用 [options] 传入有独立业务值的候选。Fluent 非编辑单选框展开时，选中行原位覆盖触发器；
-/// 经典窗口、搜索和多选沿边下拉，空间不足时自动翻转。显式 [placement] 优先。
+/// 用 [Select.options] 传入有独立业务值的候选。Fluent 非编辑单选框展开时，选中行原位覆盖触发器；
+/// 经典窗口、搜索和多选沿边下拉，空间不足时自动翻转。显式 [Select.placement] 优先。
 ///
-/// [searchable] 为真时，编辑器一直保持焦点，输入只过滤候选，Enter 才提交。
+/// [Select.searchable] 为真时，编辑器一直保持焦点，输入只过滤候选，Enter 才提交。
 /// F4 或 Alt+↓ 展开；上下键移动候选，Esc 取消。列表滚动、输入法及表单状态由基础选择器管理。
-class WinComboBox<T extends Object> extends Select<T> {
-  const WinComboBox({
-    super.key,
-    required super.options,
-    super.value,
-    super.modelValue,
-    super.onChanged,
-    super.searchable,
-    super.disabled,
-    super.readOnly,
-    super.clearable,
-    super.clearLabel = '清除选择',
-    super.placeholder,
-    super.semanticLabel,
-    super.emptyText = '没有匹配的项目',
-    super.focusNode,
-    super.autofocus,
-    super.filter,
-    super.onQueryChanged,
-    super.onOpenChanged,
-    super.style,
-    super.panelStyle,
-    super.optionStyle,
-    super.optionExtent = 24,
-    super.menuMaxHeight = 490,
-    super.menuWidth,
-    this.selectedLeadingWidth,
-    super.placement,
-  }) : assert(selectedLeadingWidth == null || selectedLeadingWidth > 0 && selectedLeadingWidth < double.infinity);
-
-  /// 单选框收起时保留前导图形的宽度（例如颜色样本）。默认只显示文字；
-  /// 搜索输入和多选摘要不添加图形，空间不足时优先保留文字。
-  final double? selectedLeadingWidth;
-
-  /// 多选列表不在每次选择时关闭。触发器显示已选内容摘要，[min] 和 [max] 约束用户操作。
-  const WinComboBox.multi({
-    super.key,
-    required super.options,
-    super.values,
-    super.modelValues,
-    super.onValuesChanged,
-    super.min,
-    super.max,
-    super.searchable,
-    super.disabled,
-    super.readOnly,
-    super.clearable,
-    super.clearLabel = '清除选择',
-    super.placeholder,
-    super.semanticLabel,
-    super.emptyText = '没有匹配的项目',
-    super.focusNode,
-    super.autofocus,
-    super.filter,
-    super.onQueryChanged,
-    super.onOpenChanged,
-    super.style,
-    super.panelStyle,
-    super.optionStyle,
-    super.optionExtent = 24,
-    super.menuMaxHeight = 390,
-    super.menuWidth,
-    super.placement,
-  }) : selectedLeadingWidth = null,
-       super.multi();
+class WinSelectState<T extends Object> extends SelectState<T> {
+  @override
+  String get clearLabel => widget.clearLabel ?? '清除选择';
 
   @override
-  SelectState<T> createState() => _ComboState<T>();
+  Object get emptyText => widget.emptyText ?? '没有匹配的项目';
+
+  @override
+  double get menuMaxHeight => widget.menuMaxHeight ?? (widget.multiple ? 390 : 490);
 
   // 只对齐直角装饰，不能让触发框和候选各自取整后带着文字错开。
   static const _fluentEdges = StyleOptions(snapDecoration: true, isAntiAlias: false);
@@ -102,36 +43,37 @@ class WinComboBox<T extends Object> extends Select<T> {
   @override
   EdgeInsetsGeometry? selectedItemInsets(BuildContext context) {
     if (!ControlSkin.of(context).fluent) return null;
-    final padding = panelStyle?.padding ?? _fluentInsets(context);
-    return panelStyle?.margin?.add(padding) ?? padding;
+    final padding = widget.panelStyle?.padding ?? _fluentInsets(context);
+    return widget.panelStyle?.margin?.add(padding) ?? padding;
   }
 
   @override
   double resolveOptionExtent(BuildContext context) {
+    final optionExtent = widget.optionExtent ?? 24;
     final scaler = MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling;
     final skin = ControlSkin.of(context);
     // 标题采用经典 12 号字体，放大后的选择热区仍保留原来的 13 号行高预算。
     final size =
-        scaler.scale(optionStyle?.fontSize ?? (skin.fluent ? 14 : 13)) *
-        (optionStyle?.lineHeight ?? (skin.fluent ? 1.35 : 1.3));
+        scaler.scale(widget.optionStyle?.fontSize ?? (skin.fluent ? 14 : 13)) *
+        (widget.optionStyle?.lineHeight ?? (skin.fluent ? 1.35 : 1.3));
     return math.max(skin.fluent ? math.max(32.0, optionExtent) : optionExtent, size + (skin.fluent ? 10 : 7));
   }
 
   @override
   Object? selectedMark(BuildContext context) =>
-      multiple ? WinIcon(.check, size: 15, color: ControlSkin.of(context).ink) : null;
+      widget.icons?.check ?? (widget.multiple ? WinIcon(.check, size: 15, color: ControlSkin.of(context).ink) : null);
 
   @override
   Widget buildPanel(BuildContext context, Widget child) {
     final skin = ControlSkin.of(context);
     final panel = skin.aero ? skin._win7Panel : _win10Panel(context, skin);
-    return Div(style: panel.merge(panelStyle), child: child);
+    return Div(style: panel.merge(widget.panelStyle), child: child);
   }
 
   @override
   Style buildOptionStyle(BuildContext context, SelectOptionState<T> option) {
     final skin = ControlSkin.of(context);
-    final selected = option.selected && (multiple || !skin.classic);
+    final selected = option.selected && (widget.multiple || !skin.classic);
     final shade = selected
         ? Color.lerp(skin.accent, skin.paper, skin.dark ? .42 : .60)
         : option.active
@@ -156,7 +98,7 @@ class WinComboBox<T extends Object> extends Select<T> {
       options: skin.fluent ? _fluentEdges : null,
       direction: Directionality.of(context),
       alignment: AlignmentDirectional.centerStart,
-      padding: .symmetric(horizontal: skin.fluent ? (multiple ? 6 : 12) - inset : 4),
+      padding: .symmetric(horizontal: skin.fluent ? (widget.multiple ? 6 : 12) - inset : 4),
       margin: skin.fluent ? .symmetric(horizontal: inset, vertical: ratio.round() / ratio) : EdgeInsets.zero,
       fontSize: skin.controlFontSize,
       lineHeight: 1.3,
@@ -169,26 +111,27 @@ class WinComboBox<T extends Object> extends Select<T> {
           ? .new(bgColor: highlight, color: foreground)
           : .new(bgColor: .new(skin.dark ? 0xff666666 : 0xffbdbdbd)),
       onDisabled: .new(color: skin.disabledInk, iconColor: skin.disabledInk),
-    ).merge(optionStyle);
+    ).merge(widget.optionStyle);
   }
 
   /// 尾部操作与列表共用选择器的唯一焦点，清除时不冒泡成再次展开。
   /// 有清除按钮时才分配第二个槽；同时把实际占宽返回给摘要排版，避免对标题再做一次布局回调。
-  ({Widget child, double width}) _suffix(BuildContext context, SelectState<T> state, ControlSkin skin, double space) {
+  ({Widget child, double width}) _suffix(BuildContext context, ControlSkin skin, double space) {
     Widget glyph(WinSymbol icon, double size) =>
-        WinIcon(icon, size: size, color: disabled ? skin.disabledInk : skin.controlInk);
-    final clear = state.canClear && space >= 50;
-    final actionArrow = space >= 24 && searchable && state.enabled;
+        WinIcon(icon, size: size, color: widget.disabled ? skin.disabledInk : skin.controlInk);
+    final showClear = canClear && space >= 50;
+    final actionArrow = space >= 24 && widget.searchable && enabled;
     final width = space < 12 ? 0.0 : math.min(actionArrow || !skin.classic ? 24.0 : 16.0, space);
     if (width == 0) return (child: const SizedBox.shrink(), width: 0);
     Widget arrow() {
-      if (!skin.classic) return glyph(state.isOpen ? .up : .down, 12);
+      if (widget.icons case final icons?) return Div(child: isOpen ? icons.collapse : icons.expand);
+      if (!skin.classic) return glyph(isOpen ? .up : .down, 12);
       // 原生箭头按小图标档位而非字号放大，175% 下也只约 11 个物理像素宽。
       final ratio = MediaQuery.devicePixelRatioOf(context);
       return WinIcon(
         .down,
         size: (ratio < 1.5 ? 10 : 14) / ratio,
-        color: skin.dark ? (disabled ? skin.muted : skin.ink) : .new(disabled ? 0xffa4a4a4 : 0xff333333),
+        color: skin.dark ? (widget.disabled ? skin.muted : skin.ink) : .new(widget.disabled ? 0xffa4a4a4 : 0xff333333),
       );
     }
 
@@ -211,15 +154,21 @@ class WinComboBox<T extends Object> extends Select<T> {
       child: icon,
     );
     final drop = actionArrow
-        ? action(state.isOpen ? '折叠列表' : '展开列表', arrow(), state.toggle)
+        ? action(isOpen ? '折叠列表' : '展开列表', arrow(), toggle)
         : SizedBox(
             width: width,
             child: Center(child: arrow()),
           );
-    if (!clear) return (child: drop, width: width);
+    if (!showClear) return (child: drop, width: width);
     return (
       width: width + 24,
-      child: Row(mainAxisSize: .min, children: [action(clearLabel, glyph(.close, 12), state.clear), drop]),
+      child: Row(
+        mainAxisSize: .min,
+        children: [
+          action(clearLabel, widget.icons == null ? glyph(.close, 12) : Div(child: widget.icons!.close), clear),
+          drop,
+        ],
+      ),
     );
   }
 
@@ -242,49 +191,52 @@ class WinComboBox<T extends Object> extends Select<T> {
         end: skin.fluent ? 5 : 1,
       ),
       alignment: AlignmentDirectional.centerStart,
-      cursor: searchable ? SystemMouseCursors.text : SystemMouseCursors.basic,
-      userSelect: searchable ? null : UserSelect.none,
+      cursor: widget.searchable ? SystemMouseCursors.text : SystemMouseCursors.basic,
+      userSelect: widget.searchable ? null : UserSelect.none,
     );
   }
 
   @override
-  Widget buildTrigger(BuildContext context, SelectState<T> state) {
+  Widget buildDefaultTrigger(BuildContext context) {
     final skin = ControlSkin.of(context);
     final scaler = MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling;
+    final style = widget.style;
     final size = scaler.scale(style?.fontSize ?? skin.controlFontSize);
     final height = math.max(skin.controlHeight, size * 1.35 + (skin.fluent ? 10 : 6));
-    final cache = _surfaces[(searchable ? 2 : 0) + (state.isOpen ? 1 : 0)];
-    final base = cache[skin] ??= _triggerStyle(skin, state.isOpen);
+    final cache = _surfaces[(widget.searchable ? 2 : 0) + (isOpen ? 1 : 0)];
+    final base = cache[skin] ??= _triggerStyle(skin, isOpen);
     final appearance = (height == base.height ? base : base.copyWith(height: height)).merge(style);
-    if (searchable) {
+    if (widget.searchable) {
       return Input(
-        key: state.searchInputKey,
-        modelValue: state.queryModel,
-        focusNode: state.triggerFocusNode,
-        autofocus: autofocus,
-        readOnly: readOnly,
-        disabled: disabled,
-        placeholder: state.isOpen && state.value != null ? state.displayText : placeholder,
+        key: searchInputKey,
+        modelValue: queryModel,
+        focusNode: triggerFocusNode,
+        autofocus: widget.autofocus,
+        readOnly: widget.readOnly,
+        disabled: widget.disabled,
+        placeholder: isOpen && value != null ? displayText : widget.placeholder,
         style: appearance,
-        onPressed: (_) => state.open(),
-        onChanged: state.setQuery,
-        onKeyEvent: state.handleKey,
-        onSubmitted: (_) => state.chooseActive(),
+        onPressed: (_) => open(),
+        onChanged: setQuery,
+        onKeyEvent: handleKey,
+        onSubmitted: (_) => chooseActive(),
         themeData: WinInputThemeData(
-          suffix: LayoutBuilder(builder: (context, box) => _suffix(context, state, skin, box.maxWidth).child),
+          suffix: LayoutBuilder(builder: (context, box) => _suffix(context, skin, box.maxWidth).child),
         ),
       );
     }
 
-    final label = state.displayText;
-    final field = state as _ComboState<T>;
-    final leading = selectedLeadingWidth == null ? null : state.selectedOption?.leading;
-    return state.buildTriggerBox(
+    final label = displayText;
+
+    // 只在调用者指定了图形尺寸时为收起的单选框保留前导位置。
+    final selectedLeadingWidth = widget.style?.iconSize;
+    final leading = widget.multiple || selectedLeadingWidth == null ? null : selectedOption?.leading;
+    return buildTriggerBox(
       style: appearance,
       repeatKeys: true,
       child: LayoutBuilder(
         builder: (context, box) {
-          final tail = _suffix(context, state, skin, (box.maxWidth - 12).clamp(0, 52));
+          final tail = _suffix(context, skin, (box.maxWidth - 12).clamp(0, 52));
           final space = box.maxWidth - tail.width;
           final showLeading = leading != null && space >= selectedLeadingWidth! + size + 2;
           return Row(
@@ -292,7 +244,7 @@ class WinComboBox<T extends Object> extends Select<T> {
               if (showLeading)
                 ExcludeSemantics(
                   child: Div(
-                    style: .new(width: selectedLeadingWidth! + 2, padding: const .only(right: 2), alignment: .center),
+                    style: .new(width: selectedLeadingWidth + 2, padding: const .only(right: 2), alignment: .center),
                     child: leading,
                   ),
                 ),
@@ -301,12 +253,12 @@ class WinComboBox<T extends Object> extends Select<T> {
                   child: Div(
                     style: label.isEmpty ? _caption.copyWith(color: skin.muted) : _caption,
                     child: label.isEmpty
-                        ? placeholder
-                        : field.caption(
+                        ? widget.placeholder
+                        : selectedCaption(
                             context,
                             label,
-                            showLeading ? space - selectedLeadingWidth! - 2 : space,
-                            appearance,
+                            showLeading ? space - selectedLeadingWidth - 2 : space,
+                            field: appearance,
                           ),
                   ),
                 ),
@@ -318,13 +270,8 @@ class WinComboBox<T extends Object> extends Select<T> {
       ),
     );
   }
-}
 
-/// 桌面快捷键不拦截组字、只读值或窗口的 Alt+F4。
-class _ComboState<T extends Object> extends SelectState<T> {
-  String caption(BuildContext context, String source, double width, Style field) =>
-      selectedCaption(context, source, width, field: field);
-
+  /// 桌面快捷键不拦截组字、只读值或窗口的 Alt+F4。
   @override
   KeyEventResult handleKey(FocusNode node, KeyEvent event) {
     if (enabled && event is KeyDownEvent && node.hasFocus && searchInputKey.currentState?.isComposing != true) {
@@ -345,14 +292,14 @@ class _ComboState<T extends Object> extends SelectState<T> {
   }
 }
 
-extension<T extends Object> on WinComboBox<T> {
+extension<T extends Object> on WinSelectState<T> {
   // 自绘触发器用于 Aero、Fluent 和高对比度，桌面 Win10 使用系统按钮表面。
   Style _customTrigger(ControlSkin skin, bool open) {
     final weight = skin.fluent || skin.contrast ? 2.0 : 1.0;
     final line = Border.all(borderWidth: weight, borderColor: skin.stroke);
     final active = Style(border: line);
     return .new(
-      options: skin.fluent ? WinComboBox._fluentEdges : null,
+      options: skin.fluent ? WinSelectState._fluentEdges : null,
       color: skin.ink,
       bgColor: skin.paper,
       border: open

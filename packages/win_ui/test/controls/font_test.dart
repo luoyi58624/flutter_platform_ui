@@ -46,7 +46,7 @@ void main() {
       final first = find.byKey(const ValueKey('系统默认'));
       expect(first.hitTestable(), findsOne);
       expect((t.getTopLeft(first).dy - t.getBottomLeft(edit(0)).dy) * dpr, closeTo(1, 1.5));
-      expect(t.widget<WinComboBox<int>>(find.byType(WinComboBox<int>)).selectedLeadingWidth, isPositive);
+      expect(t.widget<Select<int>>(find.byType(Select<int>)).style?.iconSize, isPositive);
       await t.sendKeyEvent(.escape);
       await t.pumpAndSettle();
       expect(results, [null]);

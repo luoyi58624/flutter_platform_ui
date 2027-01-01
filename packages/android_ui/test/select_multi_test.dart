@@ -12,7 +12,7 @@ void main() {
     Widget scene(bool dark) => AndroidTestHost.build(
       SizedBox(
         width: 280,
-        child: AndroidSelect<int>.multi(
+        child: Select<int>.multi(
           key: key,
           modelValues: model,
           max: 2,

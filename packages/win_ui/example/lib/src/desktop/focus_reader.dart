@@ -54,7 +54,7 @@ class _ReaderState extends State<FocusReader> {
               role = '开关 ${name(w.label) ?? ''}';
             case Slider<double>():
               summary = '滑块 ${(w.modelValue?.value ?? w.value ?? w.min).round()}';
-            case WinComboBox():
+            case Select():
               summary = '${w.semanticLabel ?? ''} 组合框';
             case WinNavigationTile():
               summary = '${w.title} 导航';

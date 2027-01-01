@@ -33,7 +33,7 @@ class WinFieldsExample extends HookWidget {
         ),
         // #endregion usage
         // #region combo
-        WinComboBox<String>(
+        Select<String>(
           value: format.value,
           options: const [
             .new(value: 'jpg'),

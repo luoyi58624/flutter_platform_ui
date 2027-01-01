@@ -27,7 +27,7 @@ void main() {
         AndroidTestHost.build(
           SizedBox(
             width: 236,
-            child: AndroidSelect<int>(
+            child: Select<int>(
               key: select,
               value: 1,
               searchable: true,
@@ -91,7 +91,7 @@ void main() {
     Widget scene(double width, String place) => AndroidTestHost.build(
       SizedBox(
         width: width,
-        child: AndroidSelect<int>(
+        child: Select<int>(
           key: key,
           value: 29,
           clearable: true,
@@ -130,7 +130,7 @@ void main() {
       AndroidTestHost.build(
         SizedBox(
           width: 216,
-          child: AndroidSelect<int>(key: key, options: options),
+          child: Select<int>(key: key, options: options),
         ),
       ),
     );

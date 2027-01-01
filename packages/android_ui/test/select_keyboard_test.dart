@@ -38,7 +38,7 @@ void main() {
             prop: 'city',
             label: '活动地点',
             labelPosition: .top,
-            child: AndroidSelect<int>(
+            child: Select<int>(
               key: select,
               searchable: true,
               clearable: true,

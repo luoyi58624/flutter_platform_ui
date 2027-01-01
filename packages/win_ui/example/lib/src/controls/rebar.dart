@@ -27,7 +27,7 @@ class _Rebar extends State<RebarSample> {
     final Widget child = switch (id) {
       '字重' => Padding(
         padding: const .only(right: 10),
-        child: WinComboBox<String>(
+        child: Select<String>(
           options: [for (final name in _weights.keys) .new(value: name)],
           value: _weight,
           onChanged: (v) {

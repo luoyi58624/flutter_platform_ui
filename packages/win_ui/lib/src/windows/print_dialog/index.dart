@@ -1,9 +1,8 @@
-import 'package:core_widgets/base_widgets.dart' show Checkbox, Radio, Button, Input, InputNumber;
+import 'package:core_widgets/base_widgets.dart' show Checkbox, Radio, Button, Input, InputNumber, Select;
 import 'package:core_widgets/style.dart' show Style;
 import 'package:core_widgets/cores.dart' show Text, TextPainter;
 import 'package:core_widgets/flutter_widgets.dart';
 
-import '../../components/form/combo_box/index.dart';
 import '../../components/form/input/index.dart';
 import '../../components/data/page_preview/index.dart';
 import '../../components/skin/index.dart';
@@ -169,7 +168,7 @@ class _PrintState extends State<_PrintSheet> {
     },
   );
 
-  Widget _printers(DialogUnits? d) => WinComboBox<String>(
+  Widget _printers(DialogUnits? d) => Select<String>(
     value: _printer.name,
     focusNode: _focus[0],
     semanticLabel: '打印机名称',

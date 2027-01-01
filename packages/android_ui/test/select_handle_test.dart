@@ -23,7 +23,7 @@ void main() {
             children: [
               Input(focusNode: outside),
               const SizedBox(height: 48),
-              AndroidSelect<String>(
+              Select<String>(
                 key: key,
                 searchable: true,
                 clearable: true,
