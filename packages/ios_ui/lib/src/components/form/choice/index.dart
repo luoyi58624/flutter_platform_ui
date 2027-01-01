@@ -8,7 +8,7 @@ import '../../skin/index.dart';
 /// iOS 复选标记，半选、表单和组选项直接由公共状态管理。
 class IosCheckboxState<T> extends CheckboxState<T> {
   @override
-  Style buildDefaultStyle() => super.buildDefaultStyle().merge(_ChoiceBody.styleOf(context));
+  Style buildDefaultStyle() => _ChoiceBody.styleOf(context).merge(super.buildDefaultStyle());
 
   @override
   Widget buildContent(BuildContext context) =>
@@ -25,25 +25,16 @@ class IosRadioState<T> extends RadioState<T> {
 }
 
 /// 外层 Div 承担焦点、键盘与单次点击，动画只更新标记，不复制语义动作。
-class _ChoiceBody extends StatelessWidget {
-  const _ChoiceBody({required this.checked, this.label, this.size, this.marker, this.radio = false});
-  final bool? checked;
-  final Object? label, marker;
-  final double? size;
-  final bool radio;
-
+class const _ChoiceBody({
+  required final bool? checked,
+  final Object? label,
+  final Widget? marker,
+  final double? size,
+  final bool radio = false,
+}) extends StatelessWidget {
   static Style styleOf(BuildContext context) => .new(
-    minWidth: 44,
-    minHeight: 44,
-    padding: const .symmetric(horizontal: 10, vertical: 6),
     direction: Directionality.of(context),
-    cursor: SystemMouseCursors.click,
-    userSelect: .none,
-    fontSize: 17,
-    borderRadius: .circular(12),
     onFocusVisible: .new(outline: .new(outlineColor: Div.of(context).primary, outlineWidth: 2)),
-    onTap: const .new(opacity: .65),
-    onDisabled: const .new(opacity: .38, cursor: SystemMouseCursors.basic),
   );
 
   @override
@@ -52,24 +43,24 @@ class _ChoiceBody extends StatelessWidget {
     final skin = ControlSkin.of(context);
     final ink = vars.textColor;
     final contrast = MediaQuery.highContrastOf(context);
-    final indicator = marker == null
-        ? TweenAnimationBuilder<double>(
-            duration: MediaQuery.disableAnimationsOf(context) ? .zero : const .new(milliseconds: 150),
-            curve: Curves.easeOutCubic,
-            tween: Tween(end: checked == false ? 0 : 1),
-            builder: (context, t, _) => CustomPaint(
-              size: .square(radio ? size! : 23),
-              painter: _Mark(
-                t,
-                radio,
-                checked == null,
-                skin.checkboxRadius,
-                vars.primary,
-                ink.withValues(alpha: contrast ? .85 : .31),
-              ),
+    final indicator =
+        marker ??
+        TweenAnimationBuilder<double>(
+          duration: MediaQuery.disableAnimationsOf(context) ? .zero : const .new(milliseconds: 150),
+          curve: Curves.easeOutCubic,
+          tween: Tween(end: checked == false ? 0 : 1),
+          builder: (context, t, _) => CustomPaint(
+            size: .square(radio ? size! : 23),
+            painter: _Mark(
+              t,
+              radio,
+              checked == null,
+              skin.checkboxRadius,
+              vars.primary,
+              ink.withValues(alpha: contrast ? .85 : .31),
             ),
-          )
-        : Div(child: marker);
+          ),
+        );
     if (label == null) return indicator;
     return Row(
       mainAxisSize: .min,

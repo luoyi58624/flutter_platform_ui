@@ -10,7 +10,7 @@ part 'ios18.dart';
 part 'ios26.dart';
 
 /// 轨道与滑钮必须采用一致的几何，避免拖动行程与视觉位置错开。
-typedef ThumbMetrics = ({Size switchTrack, Size switchThumb, Size sliderThumb, double liftX, double liftY});
+typedef ThumbMetrics = ({Size sliderThumb, double liftX, double liftY});
 
 /// 开关和单、双端点滑块共用的滑钮参数。
 extension ThumbSkin on ControlSkin {
@@ -24,7 +24,7 @@ class const ControlThumb({
   super.key,
   required final ControlSkin skin,
   required final bool pressed,
-  required final Size size,
+  required final Style style,
 
   /// 轨道内的逻辑进度，光源沿物理移动方向扫过滑钮。
   required final double progress,
@@ -60,7 +60,6 @@ class _ThumbState extends State<ControlThumb> with GlassSurface {
     final glass = widget.skin.canUseGlass(context);
     final metrics = widget.skin.thumbs;
     final vars = Div.of(context);
-    final size = widget.size;
     final travel = Directionality.of(context) == .rtl ? 1 - widget.progress : widget.progress;
     final light = Alignment((travel - .5) * 1.4, -.45);
     return TweenAnimationBuilder<double>(
@@ -72,9 +71,7 @@ class _ThumbState extends State<ControlThumb> with GlassSurface {
         // 抬起时由实色逐渐透出轨道，松开过程可以被下一次按压直接反向接管。
         final material = glass && lift > .01 ? _litMaterial(vars.isDark, light, lift) : _solid;
         return Div(
-          style: .new(
-            width: size.width,
-            height: size.height,
+          style: Style(
             alignment: .center,
             borderRadius: .circular(999),
             bgColor: material.fill,
@@ -83,7 +80,7 @@ class _ThumbState extends State<ControlThumb> with GlassSurface {
             boxShadow: material.shadow,
             outline: widget.focused ? .new(outlineColor: vars.primary, outlineWidth: 2, outlineOffset: 2) : null,
             transform: motion && lift > .01 ? .scale(1 + lift * metrics.liftX, 1 + lift * metrics.liftY) : null,
-          ),
+          ).merge(widget.style),
           child: child,
         );
       },

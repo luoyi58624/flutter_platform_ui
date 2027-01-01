@@ -113,7 +113,9 @@ void main() {
           child: FormItem(
             prop: 'enabled',
             child: Switch(
-              themeData: .new(trackStyle: .new(bgColor: .new(0xff123456))),
+              style: .new(
+                vars: {Tokens.switchControl: SwitchThemeData(trackStyle: .new(bgColor: .new(0xff123456)))},
+              ),
             ),
           ),
         ),
@@ -134,8 +136,12 @@ void main() {
         Switch(
           disabled: true,
           value: true,
-          themeData: .new(
-            thumbStyle: .new(onDisabled: .new(bgColor: .new(0xff112233))),
+          style: .new(
+            vars: {
+              Tokens.switchControl: SwitchThemeData(
+                thumbStyle: .new(onDisabled: .new(bgColor: .new(0xff112233))),
+              ),
+            },
           ),
         ),
       ),
@@ -159,7 +165,11 @@ void main() {
               child: SizedBox(
                 width: width,
                 child: Switch(
-                  themeData: .new(thumbStyle: .new(width: 34, onSelected: .new(width: 43))),
+                  style: .new(
+                    vars: {
+                      Tokens.switchControl: SwitchThemeData(thumbStyle: .new(width: 34, onSelected: .new(width: 43))),
+                    },
+                  ),
                   onChanged: changes.add,
                 ),
               ),

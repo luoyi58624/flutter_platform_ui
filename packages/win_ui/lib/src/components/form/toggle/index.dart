@@ -19,7 +19,7 @@ class WinCheckboxState<T> extends CheckboxState<T> {
   @override
   Style buildDefaultStyle() {
     _face = _Face(context, label);
-    return super.buildDefaultStyle().merge(_face.root);
+    return _face.root.merge(super.buildDefaultStyle());
   }
 
   @override
@@ -52,13 +52,8 @@ class WinSwitchState extends SwitchState {
   @override
   Style buildDefaultStyle() {
     _face = _Face(context, widget.label);
-    return super.buildDefaultStyle().merge(_face.root);
+    return _face.root.merge(super.buildDefaultStyle());
   }
-
-  @override
-  double Function(Size) get dragExtent => super.dragExtent ?? _travel;
-
-  double _travel(Size size) => _face.travel(size.width);
 
   @override
   Widget buildLabel(Widget indicator) => _face._content(indicator, gap: _face.skin.fluent ? 12 : 6);
@@ -70,6 +65,7 @@ class WinSwitchState extends SwitchState {
     final enabled = !loading && !disabled;
     final state = (
       skin: _face.skin,
+      theme: (track: themeData!.trackStyle!, thumb: themeData!.thumbStyle!),
       on: host.isSelected,
       loading: loading,
       disabled: disabled,
@@ -86,7 +82,16 @@ class WinSwitchState extends SwitchState {
   }
 }
 
-typedef _TrackState = ({ControlSkin skin, bool on, bool loading, bool disabled, bool down, bool hover, bool motion});
+typedef _TrackState = ({
+  ControlSkin skin,
+  _SwitchFace theme,
+  bool on,
+  bool loading,
+  bool disabled,
+  bool down,
+  bool hover,
+  bool motion,
+});
 
 /// 三类布尔控件只共用几何和调色；状态由基础控件在自己的 Div 内分发。
 class _Face(BuildContext context, final Object? label) {
@@ -99,7 +104,6 @@ class _Face(BuildContext context, final Object? label) {
 
   // 不把标签、焦点或用户样式放入共享外观。实例样式由外层控件最后合并。
   Style get root => _roots[skin] ??= .new(
-    minHeight: skin.controlHeight,
     widthFactor: 1,
     heightFactor: 1,
     alignment: .center,
@@ -167,20 +171,13 @@ class _Face(BuildContext context, final Object? label) {
     );
   }
 
-  double get _width => skin.fluent ? 44 : 40;
-  double get _inset => skin.fluent ? 5 : 4;
-  double get _thumb => skin.fluent
-      ? 10
-      : skin.aero
-      ? 16
-      : 14;
-  double travel(double width) => width.clamp(0.0, _width) - 2 * _inset - _thumb;
-
   Widget track(_TrackState state, ValueNotifier<double?> drag) {
     final on = state.on;
     final face = skin.aero && !skin.contrast ? _win7Switch(state) : _win10Switch(state);
     return Div(
-      style: face.track,
+      selected: on,
+      disabled: state.disabled,
+      style: face.track.merge(state.theme.track),
       child: ValueListenableBuilder<double?>(
         valueListenable: drag,
         builder: (context, preview, child) {
@@ -196,7 +193,7 @@ class _Face(BuildContext context, final Object? label) {
             child: child,
           );
         },
-        child: Div(style: face.thumb),
+        child: Div(selected: on, disabled: state.disabled, style: face.thumb.merge(state.theme.thumb)),
       ),
     );
   }

@@ -1,13 +1,7 @@
 part of 'index.dart';
 
-/// iOS 26 的轨道和滑钮几何。拖动行程和绘制尺寸取自同一组值。
-const ThumbMetrics _ios26 = (
-  switchTrack: .new(64, 28),
-  switchThumb: .new(38, 24),
-  sliderThumb: .new(38, 24),
-  liftX: .16,
-  liftY: .23,
-);
+/// iOS 26 的滑块尺寸和按下时的放大幅度。
+const ThumbMetrics _ios26 = (sliderThumb: .new(38, 24), liftX: .16, liftY: .23);
 
 extension on _ThumbState {
   /// 按压时逐渐透出轨道，光源沿实际移动方向扫过玻璃。

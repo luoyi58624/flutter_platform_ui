@@ -30,7 +30,7 @@ import '../forms/select/select.dart' show SelectState;
 import '../forms/slider/default.dart' show DefaultSliderState;
 import '../forms/slider/slider.dart' show SliderState;
 import '../forms/switch/default.dart' show DefaultSwitchState;
-import '../forms/switch/switch.dart' show SwitchState;
+import '../forms/switch/switch.dart' show SwitchState, SwitchThemeData;
 import '../navigation/layout/index.dart' show BottomTabBarState, AppBarState;
 import '../overlays/context_menu.dart' show ContextMenuState;
 import '../overlays/dialog/dialog.dart' show DialogState;
@@ -73,6 +73,22 @@ class Components {
 
   /// 在 main 中选择应用实现。赋值不会重建已挂载的组件。
   static Components instance = const .new();
+
+  // 只属于基础实现。各端独立指定交互区，组件内部不再猜测是否传了 style。
+  static const _choice = Style(
+    minWidth: 32,
+    minHeight: 32,
+    widthFactor: 1,
+    heightFactor: 1,
+    alignment: .center,
+    borderRadius: .all(.circular(6)),
+    userSelect: .none,
+    cursor: SystemMouseCursors.click,
+    onHover: .new(bgColor: .new(0x102861dd)),
+    onTap: .new(bgColor: .new(0x202861dd)),
+    onFocusVisible: .new(outline: .new(outlineWidth: 2, outlineOffset: 2, outlineColor: .new(0xff2861dd))),
+    onDisabled: .new(opacity: .45, cursor: SystemMouseCursors.forbidden),
+  );
 
   /// 根样式。覆写时可用 `super.style.merge(...)` 保留默认变量和暗色覆盖。
   Style get style => const .new(
@@ -132,7 +148,20 @@ class Components {
         onFocusVisible: .new(outline: .new(outlineWidth: 2, outlineOffset: -2, outlineColor: .new(0xff2861dd))),
         onDisabled: .new(opacity: .4),
       ),
+      Tokens.checkbox: _choice,
       Tokens.radio: RadioThemeData(size: 16, style: .new(minWidth: 32, minHeight: 32), spacing: 8),
+      Tokens.switchControl: SwitchThemeData(
+        style: _choice,
+        trackStyle: .new(
+          width: 40,
+          height: 22,
+          padding: .all(3),
+          borderRadius: .all(.circular(11)),
+          bgColor: .new(0xff78869b),
+          onSelected: .new(bgColor: .new(0xff2861dd)),
+        ),
+        thumbStyle: .new(width: 16, height: 16, borderRadius: .all(.circular(8)), bgColor: .new(0xffffffff)),
+      ),
     },
     onDark: .new(
       vars: {

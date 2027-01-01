@@ -189,11 +189,15 @@ void main() {
       scene(
         Switch(
           modelValue: model,
-          themeData: const .new(
-            thumbStyle: .new(
-              bgColor: off,
-              onSelected: .new(bgColor: on),
-            ),
+          style: .new(
+            vars: {
+              Tokens.switchControl: const SwitchThemeData(
+                thumbStyle: .new(
+                  bgColor: off,
+                  onSelected: .new(bgColor: on),
+                ),
+              ),
+            },
           ),
         ),
       ),

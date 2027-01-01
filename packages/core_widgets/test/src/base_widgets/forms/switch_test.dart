@@ -12,12 +12,15 @@ import '../../../support/el_test_app.dart';
 
 void main() {
   final control = find.byType(Switch);
-  const style = Style(width: 42, height: 24);
+  const style = Style(width: 42, height: 24, minHeight: 0);
+  Widget scene({required Widget home}) => App(child: ElTestApp(home: home));
 
-  testWidgets('默认开关在 RTL 下从右向左打开，单独指定样式时不叠加轨道', (tester) async {
+  testWidgets('默认开关在 RTL 下从右向左打开，显式自绘时不叠加轨道', (tester) async {
     Widget page(Switch item) => Directionality(
       textDirection: .rtl,
-      child: Center(child: item),
+      child: Center(
+        child: Div(style: const Components().style, child: item),
+      ),
     );
     await tester.pumpWidget(page(const .new()));
     final thumb = find.byWidgetPredicate((w) => w is Div && w.style?.bgColor == const Color(0xffffffff));
@@ -26,7 +29,7 @@ void main() {
     await tester.tap(control);
     await tester.pumpAndSettle();
     expect(tester.getCenter(thumb).dx, lessThan(center));
-    await tester.pumpWidget(page(const .new(style: style)));
+    await tester.pumpWidget(page(.new(style: style, builder: (_, _) => const SizedBox.shrink())));
     expect(thumb, findsNothing);
     expect(tester.getSize(control), const Size(42, 24));
   });
@@ -38,7 +41,7 @@ void main() {
     final previews = <double?>[];
     var pages = 0;
     await tester.pumpWidget(
-      ElTestApp(
+      scene(
         home: Center(
           child: Div(
             event: Event(onHorizontalDragUpdate: (_) => pages++),
@@ -101,18 +104,14 @@ void main() {
     final pending = Completer<void>();
     final calls = <bool>[];
     late (bool, bool) state;
-    Div? decorated;
+    RenderDiv decorated() => tester.renderObject<RenderDiv>(control);
     await tester.pumpWidget(
-      ElTestApp(
+      scene(
         home: Center(
           child: Switch(
             modelValue: model,
             focusNode: focus,
             style: style,
-            itemBuilder: (item) {
-              decorated = item;
-              return item;
-            },
             onChanged: (next) {
               calls.add(next);
               return pending.future;
@@ -130,8 +129,8 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
     await tester.pump();
     expect(state, (false, true));
-    expect(decorated!.semantics!.properties.enabled, isFalse);
-    expect(decorated!.semantics!.properties.onTap, isNull);
+    expect(decorated().semantics!.properties.enabled, isFalse);
+    expect(decorated().semantics!.properties.onTap, isNull);
     expect(model.value, isFalse);
     expect(focus.hasPrimaryFocus, isTrue);
     await tester.tap(control);
@@ -141,7 +140,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(model.value, isTrue);
     expect(state, (true, false));
-    expect(decorated!.semantics!.properties.enabled, isTrue);
+    expect(decorated().semantics!.properties.enabled, isTrue);
     expect(calls, [true]);
   });
 
@@ -150,7 +149,7 @@ void main() {
     addTearDown(first.dispose);
     addTearDown(second.dispose);
     var pending = Completer<void>();
-    Widget host(ValueNotifier<bool> model) => ElTestApp(
+    Widget host(ValueNotifier<bool> model) => scene(
       home: Center(
         child: Switch(style: style, modelValue: model, onChanged: (_) => pending.future),
       ),
@@ -173,7 +172,7 @@ void main() {
     final model = <String, dynamic>{'sync': true};
     final calls = <bool>[];
     await tester.pumpWidget(
-      ElTestApp(
+      scene(
         home: Form(
           model: model,
           child: FormItem(
@@ -200,7 +199,7 @@ void main() {
     var requests = 0;
     final positions = <double?>[];
     await tester.pumpWidget(
-      ElTestApp(
+      scene(
         home: Form(
           model: data,
           child: FormItem(
@@ -251,7 +250,7 @@ void main() {
     addTearDown(second.dispose);
     final old = Completer<void>(), fresh = Completer<void>();
     var calls = 0;
-    Widget host(ValueNotifier<bool> model, Future<void> result) => ElTestApp(
+    Widget host(ValueNotifier<bool> model, Future<void> result) => scene(
       home: Center(
         child: Switch(
           style: style,
@@ -287,7 +286,7 @@ void main() {
       final changes = <bool>[];
       final positions = <double?>[];
       await tester.pumpWidget(
-        ElTestApp(
+        scene(
           home: Directionality(
             textDirection: rtl ? .rtl : .ltr,
             child: Center(
@@ -317,7 +316,7 @@ void main() {
       var builds = 0;
       final measured = <Size>[];
       await tester.pumpWidget(
-        ElTestApp(
+        scene(
           home: Directionality(
             textDirection: rtl ? .rtl : .ltr,
             child: Center(
@@ -379,7 +378,7 @@ void main() {
     final positions = <double?>[];
     final calls = <bool>[];
     final scroll = GlobalKey<ScrollState>();
-    Widget host(bool disabled) => ElTestApp(
+    Widget host(bool disabled) => scene(
       home: Scroll(
         key: scroll,
         children: [
@@ -417,7 +416,7 @@ void main() {
       final preview = <double?>[];
       final changes = <bool>[];
       await tester.pumpWidget(
-        ElTestApp(
+        scene(
           home: Center(
             child: Switch(
               key: ValueKey(releaseFirst),

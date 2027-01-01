@@ -1,38 +1,29 @@
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
-import 'package:core_widgets/style.dart';
 
-import '../../foundation/toggle/style.dart' show defaultToggleStyle;
 import 'switch.dart' show SwitchState;
 
 /// 默认开关的外观，不参与其他平台的绘制。
 class DefaultSwitchState extends SwitchState {
   @override
-  Style buildDefaultStyle() {
-    final base = super.buildDefaultStyle();
-    return widget.style == null && widget.builder == null ? defaultToggleStyle.merge(base) : base;
-  }
-
-  @override
   Widget buildIndicator(BuildContext context) {
-    if (widget.style != null && widget.label == null && widget.labelBuilder == null) return const SizedBox.shrink();
     final theme = themeData;
-    return Div(
-      style: _trackStyle(context).merge(theme?.trackStyle),
-      child: Div(style: _thumbStyle.merge(theme?.thumbStyle)),
+    assert(theme?.trackStyle != null && theme?.thumbStyle != null, '请在 Tokens.switchControl 配置轨道和滑块。');
+    final direction = Directionality.of(context);
+    return ValueListenableBuilder<double?>(
+      valueListenable: dragPosition,
+      child: Div(selected: value, disabled: widget.disabled, style: theme!.thumbStyle),
+      builder: (_, preview, child) => Div(
+        selected: value,
+        disabled: widget.disabled,
+        style: theme.trackStyle!.merge(
+          .new(
+            alignment: AlignmentDirectional((preview ?? (value ? 1 : 0)) * 2 - 1, 0).resolve(direction),
+            opacity: loading ? .6 : null,
+          ),
+        ),
+        child: child,
+      ),
     );
   }
-
-  Style _trackStyle(BuildContext context) => .new(
-    width: 40,
-    height: 22,
-    padding: const .all(3),
-    borderRadius: const .all(.circular(11)),
-    direction: Directionality.maybeOf(context),
-    alignment: value ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
-    bgColor: .new(value ? 0xff2861dd : 0xff78869b),
-    opacity: loading ? .6 : 1,
-  );
 }
-
-const _thumbStyle = Style(width: 16, height: 16, borderRadius: .all(.circular(8)), bgColor: .new(0xffffffff));

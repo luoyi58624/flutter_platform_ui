@@ -1,10 +1,4 @@
 part of 'index.dart';
 
-/// iOS 18 的轨道和滑钮几何。拖动行程和绘制尺寸取自同一组值。
-const ThumbMetrics _ios18 = (
-  switchTrack: .new(51, 31),
-  switchThumb: .square(27),
-  sliderThumb: .square(28),
-  liftX: .06,
-  liftY: .06,
-);
+/// iOS 18 的滑块尺寸和按下时的放大幅度。
+const ThumbMetrics _ios18 = (sliderThumb: .square(28), liftX: .06, liftY: .06);

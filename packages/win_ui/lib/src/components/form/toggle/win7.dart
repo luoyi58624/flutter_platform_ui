@@ -29,9 +29,6 @@ extension on _Face {
     final fill = state.on ? skin.accent : Color(skin.dark ? 0xff525252 : 0xff767676);
     return (
       track: .new(
-        width: _width,
-        height: 24,
-        padding: .symmetric(horizontal: _inset),
         bgColor: fill,
         borderRadius: .circular(3),
         border: .all(borderColor: state.hover ? skin.ink : skin.edge),
@@ -42,8 +39,6 @@ extension on _Face {
         cursor: state.loading ? SystemMouseCursors.progress : null,
       ),
       thumb: .new(
-        width: _thumb,
-        height: 14,
         bgColor: const .new(0xffffffff),
         borderRadius: .circular(2),
         border: const .all(borderColor: .new(0xff707070)),

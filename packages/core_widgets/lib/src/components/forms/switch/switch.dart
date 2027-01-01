@@ -53,13 +53,10 @@ class const Switch({
   /// 仅供读屏使用的名称。
   final String? semanticLabel,
 
-  /// 按字段覆盖当前开关的主题。
-  final SwitchThemeData? themeData,
-
   /// 可选的外部焦点节点。
   final FocusNode? focusNode,
 
-  /// 交互区域的样式，支持 [Style.onSelected] 等状态变体。
+  /// 交互区样式。用 [Style.vars] 的 [Tokens.switchControl] 覆盖轨道或滑块。
   final Style? style,
 
   /// 替换默认轨道和滑块。
@@ -69,14 +66,10 @@ class const Switch({
   /// 提供时仅指示器接收水平拖动；不要把第二个按钮或手势放进标签。
   final Widget Function(Widget indicator)? labelBuilder,
 
-  /// 装饰已配置交互和语义的开关，例如让波纹跟随滑块。
-  /// 异步等待时语义 enabled 为 false，装饰器应跳过新的按压反馈。
-  final Widget Function(Div item)? itemBuilder,
-
-  /// 为有滑块的外观启用水平拖动。extent 由实际拖动区域尺寸求两端的中心间距。
+  /// 自绘滑块的水平拖动。extent 按实际拖动区域计算两端的中心间距。
   /// 仅在横向拖动开始时测量一次；返回 0 表示当前宽度没有可拖动空间。
   /// preview 只在水平手势获胜后接收逻辑位置（关为 0、开为 1），结束或取消传 null。
-  /// 松手越过中点才走一次正常切换；不提供时不注册拖动事件。
+  /// 松手越过中点才走一次正常切换；内置滑块由平台计算行程。
   final ({double Function(Size size) extent, ValueChanged<double?> preview})? drag,
 
   /// 用户请求切换时接收目标值；返回 Future 时先加载，成功后才提交值。

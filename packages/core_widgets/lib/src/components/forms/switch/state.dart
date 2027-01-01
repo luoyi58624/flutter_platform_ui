@@ -5,9 +5,6 @@ abstract class SwitchState extends State<Switch> with ModelValueMixin<Switch, bo
   @override
   bool get defaultValue => false;
 
-  /// 已确认的选中状态，不包含拖动预览。
-  bool get checked => value;
-
   /// 平台轨道和滑块读取的交互区样式。
   Style get style => _style;
   late Style _style;
@@ -41,9 +38,18 @@ abstract class SwitchState extends State<Switch> with ModelValueMixin<Switch, bo
   @protected
   final dragPosition = ValueNotifier<double?>(null);
 
-  /// 拖动开始时测量两个端点之间的距离；没有滑块的实现不注册横拖。
+  /// 自绘手势优先；内置开关按轨道内宽和滑块宽度计算行程。
   @protected
-  double Function(Size)? get dragExtent => widget.drag?.extent;
+  double Function(Size)? get dragExtent => widget.drag?.extent ?? (widget.builder == null ? _travel : null);
+
+  double _travel(Size size) {
+    final track = themeData?.trackStyle?.resolveEnvironment(context, selected: value);
+    final width = Style.resolveLength(track?.width, size.width) ?? size.width;
+    final inner = width.clamp(0.0, size.width) - (track?.padding?.horizontal ?? 0);
+    if (inner <= 0) return 0;
+    final thumb = themeData?.thumbStyle?.resolveEnvironment(context, selected: value);
+    return inner - (Style.resolveLength(thumb?.width, inner) ?? inner);
+  }
 
   bool get _hasLabel => widget.label != null || widget.labelBuilder != null;
 
@@ -133,7 +139,7 @@ abstract class SwitchState extends State<Switch> with ModelValueMixin<Switch, bo
     final revision = _valueRevision;
     final result = widget.onChanged?.call(next);
     if (result is Future<void>) {
-      _trackChange(result, next: next, revision: revision);
+      unawaited(_trackChange(result, next: next, revision: revision));
     } else if (mounted && revision == _valueRevision && _stillBound) {
       commitValue(next);
     }
@@ -142,15 +148,12 @@ abstract class SwitchState extends State<Switch> with ModelValueMixin<Switch, bo
   @override
   void notifyChanged(bool next) {
     final result = widget.onChanged?.call(next);
-    if (result is Future<void>) _trackChange(result);
+    if (result is Future<void>) unawaited(_trackChange(result));
   }
 
-  void _trackChange(Future<void> result, {bool? next, int? revision}) {
+  Future<void> _trackChange(Future<void> result, {bool? next, int? revision}) async {
+    final binding = _bindingRevision;
     if (_pendingChanges++ == 0 && mounted) setState(() {});
-    unawaited(_waitForChange(_bindingRevision, result, next, revision));
-  }
-
-  Future<void> _waitForChange(int binding, Future<void> result, bool? next, int? revision) async {
     try {
       await result;
       if (mounted &&
@@ -203,12 +206,10 @@ abstract class SwitchState extends State<Switch> with ModelValueMixin<Switch, bo
     }
   }
 
-  /// 合并组件主题与局部配置，轨道和滑块共用该配置。
+  /// 构建时合并一次，外观、反馈和拖动读取同一份配置。
   @protected
-  SwitchThemeData? get themeData {
-    final inherited = StyleContext(context).getVar<SwitchThemeData>(Tokens.switchControl);
-    return inherited?.merge(widget.themeData) ?? widget.themeData;
-  }
+  SwitchThemeData? get themeData => _themeData;
+  SwitchThemeData? _themeData;
 
   /// 交互区域样式。平台只补充自己的布局和反馈。
   @protected
@@ -250,6 +251,9 @@ abstract class SwitchState extends State<Switch> with ModelValueMixin<Switch, bo
   @override
   Widget build(BuildContext context) {
     final active = !widget.disabled && !loading;
+    final inherited = StyleContext(context).getVar<SwitchThemeData>(Tokens.switchControl);
+    final local = widget.style?.vars?[Tokens.switchControl] as SwitchThemeData?;
+    _themeData = inherited?.merge(local) ?? local;
     _style = buildDefaultStyle().merge(widget.style);
     final item = Div(
       focusNode: widget.focusNode,
@@ -267,6 +271,6 @@ abstract class SwitchState extends State<Switch> with ModelValueMixin<Switch, bo
       ),
       child: Builder(builder: _buildIndicator),
     );
-    return widget.itemBuilder?.call(item) ?? buildFeedback(item);
+    return buildFeedback(item);
   }
 }

@@ -1,5 +1,13 @@
 import 'package:core_widgets/base_widgets.dart'
-    show ButtonThemeData, Components, IconButtonThemeData, RadioThemeData, ThemeType, Tokens, transparent;
+    show
+        ButtonThemeData,
+        Components,
+        IconButtonThemeData,
+        RadioThemeData,
+        SwitchThemeData,
+        ThemeType,
+        Tokens,
+        transparent;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
@@ -135,6 +143,18 @@ class IosComponents extends Components {
     throw FlutterError('请在 main 中将 Components.instance 设为 IosComponents。');
   }
 
+  static const _choice = Style(
+    minWidth: 44,
+    minHeight: 44,
+    padding: .symmetric(horizontal: 10, vertical: 6),
+    cursor: SystemMouseCursors.click,
+    userSelect: .none,
+    fontSize: 17,
+    borderRadius: .all(.circular(12)),
+    onTap: .new(opacity: .65),
+    onDisabled: .new(opacity: .38, cursor: SystemMouseCursors.basic),
+  );
+
   @override
   Style get style {
     final palette = switch (version) {
@@ -190,10 +210,31 @@ class IosComponents extends Components {
         Tokens.tabs: const Style(minWidth: 68),
         Tokens.input: const IosInputThemeData(),
         Tokens.picker: const IosPickerThemeData(),
-        Tokens.radio: const RadioThemeData(
+        Tokens.checkbox: _choice,
+        Tokens.radio: RadioThemeData(
           size: 23,
-          style: .new(minWidth: 44, minHeight: 44, alignment: .center, widthFactor: 1, heightFactor: 1),
+          style: _choice.copyWith(alignment: Alignment.center, widthFactor: 1, heightFactor: 1),
           spacing: 8,
+        ),
+        Tokens.switchControl: SwitchThemeData(
+          style: const .new(
+            minHeight: 44,
+            widthFactor: 1,
+            heightFactor: 1,
+            alignment: .center,
+            cursor: SystemMouseCursors.click,
+            onDisabled: .new(opacity: .42, cursor: SystemMouseCursors.basic),
+          ),
+          trackStyle: .new(
+            width: version == .ios26 ? 64 : 51,
+            height: version == .ios26 ? 28 : 31,
+            padding: const .all(2),
+            borderRadius: .circular(999),
+            clipBehavior: .none,
+            bgColor: const .new(0xffe9e9ea),
+            onSelected: const .new(bgColor: .new(0xff34c759)),
+          ),
+          thumbStyle: version == .ios26 ? const .new(width: 38, height: 24) : const .new(width: 27, height: 27),
         ),
       },
       onDark: .new(
@@ -208,6 +249,12 @@ class IosComponents extends Components {
           Tokens.cardColor: IosColors.secondarySystemBackground.darkColor,
           Tokens.dividerColor: IosColors.separator.darkColor,
           Tokens.text: Style(color: IosColors.label.darkColor, iconColor: IosColors.label.darkColor),
+          Tokens.switchControl: const SwitchThemeData(
+            trackStyle: .new(
+              bgColor: .new(0xff39393d),
+              onSelected: .new(bgColor: .new(0xff30d158)),
+            ),
+          ),
         },
       ),
     );

@@ -1,5 +1,13 @@
 import 'package:core_widgets/base_widgets.dart'
-    show ButtonThemeData, Components, IconButtonThemeData, RadioThemeData, ThemeType, Tokens, transparent;
+    show
+        ButtonThemeData,
+        Components,
+        IconButtonThemeData,
+        RadioThemeData,
+        SwitchThemeData,
+        ThemeType,
+        Tokens,
+        transparent;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
@@ -262,7 +270,14 @@ class WinComponents extends Components {
 
   IconButtonThemeData get _iconButton => .new(size: 24, iconSize: 16, rounded: win7 ? 3 : 0);
 
-  static const _radio = RadioThemeData(size: 13, style: .new(minWidth: 0, minHeight: 24), spacing: 8);
+  static const _choice = Style(minWidth: 0, minHeight: 24);
+  static const _radio = RadioThemeData(size: 13, style: _choice, spacing: 8);
+
+  SwitchThemeData get _switch => .new(
+    style: _choice,
+    trackStyle: .new(width: 40, height: win7 ? 24 : 22, padding: const .symmetric(horizontal: 4)),
+    thumbStyle: .new(width: win7 ? 16 : 14, height: 14),
+  );
 
   Style _palette({required double font, required Color primary, Style? selection}) => .new(
     onSelection: selection,
@@ -304,7 +319,9 @@ class WinComponents extends Components {
       Tokens.tabs: const Style(minWidth: 30, maxWidth: 288),
       Tokens.input: const WinInputThemeData(),
       Tokens.picker: const WinPickerThemeData(),
+      Tokens.checkbox: _choice,
       Tokens.radio: _radio,
+      Tokens.switchControl: _switch,
     },
     onDark: .new(
       vars: {

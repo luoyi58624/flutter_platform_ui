@@ -48,8 +48,10 @@ void main() {
     await tester.pumpWidget(
       scene(
         const Switch(
-          style: hostStyle,
-          themeData: .new(thumbStyle: .new(boxShadow: [])),
+          style: .new(
+            bgColor: .new(0xffeeeeee),
+            vars: {Tokens.switchControl: SwitchThemeData(thumbStyle: .new(boxShadow: []))},
+          ),
         ),
       ),
     );

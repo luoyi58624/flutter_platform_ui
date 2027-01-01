@@ -63,3 +63,4 @@
 - 表格序号只在 Table 行内按绝对序号绘制。删去未导出的编辑器多行模式、相对行号、快照回调及成组的配置转发，保留单行 RenderBox。普通行共用控制器已按真实序号范围测好的宽度，局部排版变化或系统字体替换才重测。
 - TableController 的 summaryBuilder、rowStyleBuilder、headerCellBuilder、rowResizable、columnReorderable 只在初始化时设置，不再重复提供 setter 和 update 参数。数据、行键、固定行、焦点、空态、排序和尺寸仍能动态更新。分组换序、固定和显隐共用列身份索引，批量换行键与数据不会用新键查询旧数据。表头作用域的 sorted、sortable 和 isGroup 由方向、切换动作和列下标推导，仍可读取，不再重复传入。
 - Preview 的双击和滚轮各保留一个参数：原 enableDoubleTap: false 改用 doubleTapScale: 1，enableWheelZoom: false 改用 wheelZoomSensitivity: 0。手势、翻页时钟和矩阵由 State 直接持有。animateToPage 返回实际动画的 Future，换控制器也会结束旧动画。
+- SwitchState 已确认值直接读 value，不再绕经 checked。Switch 的局部 themeData 归入 style.vars 的 Tokens.switchControl；去掉仅为包裹交互节点而暴露的 itemBuilder，平台反馈仍用原有 buildFeedback。默认、iOS、Windows 与 Fluent 分别指定轨道和滑块，绘制和拖动使用同一份尺寸。Android 保留 M2、M3 各自的行程与波纹。Checkbox 和 Switch 传 style 不再隐式移除内置标记；完全自绘使用 builder。

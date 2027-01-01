@@ -17,7 +17,9 @@ void main() {
     final mixed = find.byWidget(icons.remove as Icon);
     Widget host(Checkbox box) => Directionality(
       textDirection: .ltr,
-      child: Center(child: box),
+      child: Center(
+        child: Div(style: const Components().style, child: box),
+      ),
     );
     await tester.pumpWidget(host(const .toggle(label: '选择')));
     expect(tester.getSize(checkbox).height, greaterThanOrEqualTo(32));
@@ -28,7 +30,15 @@ void main() {
     await tester.pumpWidget(host(const .toggle(indeterminate: true)));
     expect(check, findsNothing);
     expect(tester.getCenter(mixed), tester.getCenter(checkbox));
-    await tester.pumpWidget(host(.toggle(value: true, builder: (_, _) => const SizedBox.square(dimension: 24))));
+    await tester.pumpWidget(
+      host(
+        .toggle(
+          value: true,
+          style: const .new(minWidth: 0, minHeight: 0),
+          builder: (_, _) => const SizedBox.square(dimension: 24),
+        ),
+      ),
+    );
     expect(find.byType(Icon), findsNothing);
     expect(tester.getSize(checkbox), const Size.square(24));
   });

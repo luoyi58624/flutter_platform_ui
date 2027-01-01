@@ -16,7 +16,7 @@ class AndroidSwitchState extends SwitchState {
   final _link = LayerLink();
 
   @override
-  double Function(Size) get dragExtent => super.dragExtent ?? _travel;
+  double Function(Size)? get dragExtent => widget.builder == null ? widget.drag?.extent ?? _travel : super.dragExtent;
 
   double _travel(Size size) => context.useM3 ? _m3Travel(size) : _dragExtent(size, _link);
 

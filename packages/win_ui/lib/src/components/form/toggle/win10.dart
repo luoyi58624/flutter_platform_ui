@@ -91,9 +91,6 @@ extension on _Face {
     }
     return (
       track: .new(
-        width: _width,
-        height: skin.fluent ? 20 : 22,
-        padding: .symmetric(horizontal: _inset),
         bgColor: fill,
         borderRadius: .circular(11),
         border: .all(borderColor: edge, borderWidth: 2),
@@ -101,7 +98,7 @@ extension on _Face {
         opacity: state.loading && !skin.contrast ? .6 : 1,
         cursor: state.loading ? SystemMouseCursors.progress : null,
       ),
-      thumb: .new(width: _thumb, height: skin.fluent ? 10 : 14, bgColor: knob, borderRadius: .circular(7)),
+      thumb: .new(bgColor: knob, borderRadius: .circular(7)),
     );
   }
 }

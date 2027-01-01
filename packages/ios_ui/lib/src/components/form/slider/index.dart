@@ -13,7 +13,7 @@ class IosSliderState<D> extends SliderState<D> {
     final base = super.buildDefaultStyle();
     final skin = ControlSkin.of(context);
     final vars = Div.of(context);
-    final thumb = skin.thumbs.sliderThumb;
+    final thumb = theme.thumbSize ?? skin.thumbs.sliderThumb;
     final reduce = MediaQuery.maybeDisableAnimationsOf(context) == true;
     final min = widget.min;
     final max = widget.max;
@@ -23,7 +23,7 @@ class IosSliderState<D> extends SliderState<D> {
         cursor: disabled ? SystemMouseCursors.basic : SystemMouseCursors.click,
         onDisabled: .new(opacity: .42),
       ).merge(base.style),
-      thumbSize: theme.thumbSize?.shortestSide ?? thumb.width,
+      thumbSize: thumb.width,
       trackHeight: theme.trackHeight ?? skin.trackThickness,
       minHeight: base.minHeight,
       settleDuration: reduce ? .zero : base.settleDuration,
@@ -40,7 +40,7 @@ class IosSliderState<D> extends SliderState<D> {
           pressed: isThumbPressed(index),
           progress: min == max ? 0 : (preview[index] - min) / (max - min),
           focused: isThumbFocused(index),
-          size: thumb,
+          style: .new(width: thumb.width, height: thumb.height),
         ),
       ),
     );
