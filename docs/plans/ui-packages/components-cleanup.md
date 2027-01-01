@@ -128,3 +128,4 @@
 - WinCommandLine 删除 color、fontSize，不再用两个字段和两个 getter 缓存输入样式。提示符和命令正文共用 Tokens.input 与祖先文字样式，命令窗口在外层设置一次输出和输入的颜色。通过历史回退、组字、Tab 补全、中断、示例清屏和窄屏长路径操作检查。
 - ListTile 删除逐行重复的 spacing、leadingWidth，按组间距和空前缀占位统一由 ListGroup 配置；刷新示例按组设置一次，Android 设置页说明修正为现有的方向内缩，iOS 导航箭头不另设 size。列表行焦点与读屏、尾部独立点击、折叠行和刷新取消/切换物理操作共 14 项通过。
 - TableController 不再并列提供完全相同的 clearSelection() 和 unselectAll()，统一使用后者。传 where 时只增减本页匹配行，不传条件取消时包括隐藏与跨页键。批量选择和展开行快照分别共用计算，查询计数只保留列规则和最近一次外部条件，不再不断累积旧闭包。12 项选择、受控撤销、翻页与编辑操作检查通过。
+- Notice 由已有 OverlayEntry 的挂载通知直接开始计时和清理，不用另挂 _NoticeHost 及其 State。删除没有调用方的内部 OverlayTransitions.forward，保留动画登记、退场完成和整棵浮层卸载等待。基础通知和 Android、iOS 的替换、关闭、键盘避让、动作失效等 20 项检查通过。

@@ -51,7 +51,7 @@ abstract final class Notice {
     final content = themes.wrap(
       Directionality(
         textDirection: direction,
-        child: _NoticeHost(notice: notice, builder: builder),
+        child: notice._transitions.wrap(Builder(builder: (context) => builder(context, notice))),
       ),
     );
     final entry = OverlayEntry(
@@ -65,10 +65,10 @@ abstract final class Notice {
         ),
       ),
     );
-    notice._entry = entry;
+    notice._entry = entry..addListener(notice._mountChanged);
     pool.add(notice);
     overlay.insert(entry);
-    // 插入和首次构建之间可能销毁整个 Overlay，未挂载的宿主不会收到 dispose。
+    // 插入和首次构建之间可能销毁整个 Overlay，未挂载的 Entry 不会发出卸载通知。
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (notice._entry != null && !entry.mounted) notice._remove();
     });
@@ -165,8 +165,16 @@ final class NoticeController {
     _transitions.reverse().then((_) => _remove());
   }
 
-  void _start() {
-    if (!_closing && !isClosed && _duration > Duration.zero) _timer = .new(_duration, close);
+  /// 挂载后才计时。整棵 Overlay 被移除时先结束等待，离开卸载阶段再释放 Entry。
+  void _mountChanged() {
+    final entry = _entry;
+    if (entry == null) return;
+    if (!entry.mounted) {
+      _finish();
+      scheduleMicrotask(_remove);
+    } else if (!_closing && !isClosed && _duration > Duration.zero) {
+      _timer = .new(_duration, close);
+    }
   }
 
   /// 移除和销毁各做一次，兼容挂载前关闭、正常退场与整棵 Overlay 销毁。
@@ -174,6 +182,7 @@ final class NoticeController {
     final entry = _entry;
     _entry = null;
     if (entry != null) {
+      entry.removeListener(_mountChanged);
       entry.remove();
       entry.dispose();
     }
@@ -187,36 +196,6 @@ final class NoticeController {
     _pool?.remove(this);
     _pool = null;
     if (!isClosed) _closed.complete();
-  }
-
-  /// 根浮层卸载时先停止计时和释放等待，再离开卸载阶段清理 Entry。
-  void _hostDisposed() {
-    _finish();
-    if (_entry != null) scheduleMicrotask(_remove);
-  }
-}
-
-class const _NoticeHost({required final NoticeController notice, required final NoticeBuilder builder})
-    extends StatefulWidget {
-  @override
-  State<_NoticeHost> createState() => _NoticeHostState();
-}
-
-class _NoticeHostState extends State<_NoticeHost> {
-  @override
-  void initState() {
-    super.initState();
-    widget.notice._start();
-  }
-
-  @override
-  Widget build(BuildContext context) =>
-      widget.notice._transitions.wrap(Builder(builder: (context) => widget.builder(context, widget.notice)));
-
-  @override
-  void dispose() {
-    widget.notice._hostDisposed();
-    super.dispose();
   }
 }
 
