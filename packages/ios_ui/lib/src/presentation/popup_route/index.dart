@@ -7,21 +7,18 @@ import '../../components/skin/index.dart';
 /// 居中的自定义弹窗路由。可直接 push 或通过 [show] 保留发起位置的主题与阅读方向。
 ///
 /// 只提供路由行为和尺寸约束，不强制绘制背景。通常搭配 IosAlertDialog 或 IosPopupSurface。
-class IosDialogRoute<T> extends _PopupRoute<T> {
-  /// 默认必须通过内容操作显式退出。使用 [settings] 可为路由设置名称。
-  IosDialogRoute({
-    required super.builder,
-    super.barrierDismissible = false,
-    super.barrierLabel = '关闭对话框',
-    super.barrierColor,
-    super.insetPadding = const .all(16),
-    super.maxWidth = 300,
-    super.settings,
-    super.requestFocus,
-    super.reduceMotion,
-    super.themes,
-    super.textDirection,
-  }) : super(bottom: false);
+/// 默认必须通过内容操作显式退出。使用 [settings] 可为路由设置名称。
+class IosDialogRoute<T>({
+  required super.builder,
+  super.barrierDismissible = false,
+  super.barrierLabel = '关闭对话框',
+  super.barrierColor,
+  super.insetPadding = const .all(16),
+  super.maxWidth = 300,
+  super.settings,
+  super.requestFocus,
+}) extends _PopupRoute<T> {
+  this : super(bottom: false);
 
   /// 通过 Navigator.pop 返回任意类型的值。用户取消时返回 null。
   static Future<T?> show<T>(
@@ -35,43 +32,31 @@ class IosDialogRoute<T> extends _PopupRoute<T> {
     double? maxWidth,
     bool? requestFocus,
     RouteSettings? settings,
-  }) {
-    final nav = Navigator.of(context, rootNavigator: useRootNavigator);
-    final skin = ControlSkin.of(context);
-    return nav.push<T>(
-      IosDialogRoute<T>(
-        builder: builder,
-        barrierDismissible: dismissible,
-        barrierLabel: barrierLabel,
-        barrierColor: barrierColor,
-        insetPadding: insetPadding,
-        maxWidth: maxWidth ?? skin.dialogWidth,
-        requestFocus: requestFocus,
-        settings: settings,
-        reduceMotion: MediaQuery.disableAnimationsOf(context),
-        themes: InheritedTheme.capture(from: context, to: nav.context),
-        textDirection: Directionality.of(context),
-      ),
-    );
-  }
+  }) => IosDialogRoute<T>(
+    builder: builder,
+    barrierDismissible: dismissible,
+    barrierLabel: barrierLabel,
+    barrierColor: barrierColor,
+    insetPadding: insetPadding,
+    maxWidth: maxWidth ?? ControlSkin.of(context).dialogWidth,
+    requestFocus: requestFocus,
+    settings: settings,
+  )._push(context, useRootNavigator);
 }
 
 /// 从底部滑入的轻量模态内容。与 IosSheetRoute 不同，不缩小上一页，也不接管子控件拖动。
-class IosModalPopupRoute<T> extends _PopupRoute<T> {
-  /// 宽屏居中并限制宽度。底部自动避开安全区和键盘。
-  IosModalPopupRoute({
-    required super.builder,
-    super.barrierDismissible = true,
-    super.barrierLabel = '关闭面板',
-    super.barrierColor,
-    super.insetPadding = .zero,
-    super.maxWidth = 540,
-    super.settings,
-    super.requestFocus,
-    super.reduceMotion,
-    super.themes,
-    super.textDirection,
-  }) : super(bottom: true);
+/// 宽屏居中并限制宽度。底部自动避开安全区和键盘。
+class IosModalPopupRoute<T>({
+  required super.builder,
+  super.barrierDismissible = true,
+  super.barrierLabel = '关闭面板',
+  super.barrierColor,
+  super.insetPadding = .zero,
+  super.maxWidth = 540,
+  super.settings,
+  super.requestFocus,
+}) extends _PopupRoute<T> {
+  this : super(bottom: true);
 
   /// 适合临时操作、选择面板或媒体控制。默认点击背景或系统返回时以 null 退出。
   static Future<T?> show<T>(
@@ -85,24 +70,16 @@ class IosModalPopupRoute<T> extends _PopupRoute<T> {
     double maxWidth = 540,
     bool? requestFocus,
     RouteSettings? settings,
-  }) {
-    final nav = Navigator.of(context, rootNavigator: useRootNavigator);
-    return nav.push<T>(
-      IosModalPopupRoute<T>(
-        builder: builder,
-        barrierDismissible: dismissible,
-        barrierLabel: barrierLabel,
-        barrierColor: barrierColor,
-        insetPadding: insetPadding,
-        maxWidth: maxWidth,
-        requestFocus: requestFocus,
-        settings: settings,
-        reduceMotion: MediaQuery.disableAnimationsOf(context),
-        themes: InheritedTheme.capture(from: context, to: nav.context),
-        textDirection: Directionality.of(context),
-      ),
-    );
-  }
+  }) => IosModalPopupRoute<T>(
+    builder: builder,
+    barrierDismissible: dismissible,
+    barrierLabel: barrierLabel,
+    barrierColor: barrierColor,
+    insetPadding: insetPadding,
+    maxWidth: maxWidth,
+    requestFocus: requestFocus,
+    settings: settings,
+  )._push(context, useRootNavigator);
 }
 
 /// 自定义路由共享遮罩、焦点环、键盘避让和 PopScope；动画只作用在自然高度的内容上。
@@ -117,22 +94,32 @@ abstract class _PopupRoute<T>({
   required final EdgeInsetsGeometry insetPadding,
   required final double maxWidth,
   @override final Color barrierColor = const .new(0x66000000),
-
-  /// 不播放入场和退场动画。
-  final bool reduceMotion = false,
-  final TextDirection? textDirection,
-
-  /// 通过 show 打开时自动带入触发位置的主题和排版方向。
-  final CapturedThemes? themes,
   super.settings,
   super.requestFocus,
 }) extends PopupRoute<T> {
   this : assert(maxWidth > 0), super(traversalEdgeBehavior: .closedLoop);
 
+  CapturedThemes? _themes;
+  TextDirection? _direction;
+  bool? _capturedMotion;
+  bool get _reduceMotion =>
+      _capturedMotion ??
+      navigator?.context.getInheritedWidgetOfExactType<MediaQuery>()?.data.disableAnimations ??
+      false;
+
+  /// show 只在发起处捕获一次环境；直接 push 的路由继承导航器环境。
+  Future<T?> _push(BuildContext context, bool root) {
+    final navigator = Navigator.of(context, rootNavigator: root);
+    _themes = InheritedTheme.capture(from: context, to: navigator.context);
+    _direction = Directionality.of(context);
+    _capturedMotion = MediaQuery.disableAnimationsOf(context);
+    return navigator.push<T>(this);
+  }
+
   @override
-  Duration get transitionDuration => reduceMotion ? .zero : .new(milliseconds: _bottom ? 310 : 220);
+  Duration get transitionDuration => _reduceMotion ? .zero : .new(milliseconds: _bottom ? 310 : 220);
   @override
-  Duration get reverseTransitionDuration => reduceMotion ? .zero : const .new(milliseconds: 200);
+  Duration get reverseTransitionDuration => _reduceMotion ? .zero : const .new(milliseconds: 200);
 
   @override
   Widget buildModalBarrier() => AnimatedBuilder(
@@ -150,7 +137,7 @@ abstract class _PopupRoute<T>({
 
   @override
   Widget buildPage(BuildContext context, animation, secondaryAnimation) {
-    final direction = textDirection ?? Directionality.of(context);
+    final direction = _direction ?? Directionality.of(context);
     final page = Directionality(
       textDirection: direction,
       child: PopScope<T>(
@@ -164,19 +151,19 @@ abstract class _PopupRoute<T>({
             removeLeft: true,
             removeRight: true,
             child: SafeArea(
-              child: Padding(
-                padding: MediaQuery.viewInsetsOf(context) + insetPadding.resolve(direction),
-                child: Div(
-                  style: .new(alignment: _bottom ? .bottomCenter : .center),
-                  child: Builder(builder: _panel),
+              child: Div(
+                style: .new(
+                  padding: MediaQuery.viewInsetsOf(context) + insetPadding.resolve(direction),
+                  alignment: _bottom ? .bottomCenter : .center,
                 ),
+                child: Builder(builder: _panel),
               ),
             ),
           ),
         ),
       ),
     );
-    return themes?.wrap(page) ?? page;
+    return _themes?.wrap(page) ?? page;
   }
 
   Widget _panel(BuildContext context) {
@@ -190,7 +177,7 @@ abstract class _PopupRoute<T>({
         child: KeepFocusScope(child: Builder(builder: builder)),
       ),
     );
-    if (reduceMotion || MediaQuery.disableAnimationsOf(context)) return panel;
+    if (_reduceMotion || MediaQuery.disableAnimationsOf(context)) return panel;
     final progress = animation!.drive(CurveTween(curve: Curves.easeOutCubic));
     if (_bottom) {
       return SlideTransition(

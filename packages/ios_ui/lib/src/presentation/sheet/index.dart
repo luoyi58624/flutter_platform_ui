@@ -55,22 +55,22 @@ abstract final class IosSheet {
     final navigator = Navigator.of(context, rootNavigator: useRootNavigator);
     return navigator.push<T>(
       IosSheetRoute<T>(
-        settings: settings,
-        builder: builder,
-        detents: detents,
-        initialDetent: initialDetent,
-        onDetentChanged: onDetentChanged,
-        topGap: topGap,
-        enableDrag: enableDrag,
-        dismissible: dismissible,
-        showDragHandle: showDragHandle,
-        barrierLabel: barrierLabel,
-        dragHandleLabel: dragHandleLabel,
-        style: style,
-        themes: InheritedTheme.capture(from: context, to: navigator.context),
-        textDirection: Directionality.of(context),
-        reduceMotion: MediaQuery.maybeDisableAnimationsOf(context) == true,
-      ),
+          settings: settings,
+          builder: builder,
+          detents: detents,
+          initialDetent: initialDetent,
+          onDetentChanged: onDetentChanged,
+          topGap: topGap,
+          enableDrag: enableDrag,
+          dismissible: dismissible,
+          showDragHandle: showDragHandle,
+          barrierLabel: barrierLabel,
+          dragHandleLabel: dragHandleLabel,
+          style: style,
+        )
+        .._themes = InheritedTheme.capture(from: context, to: navigator.context)
+        .._direction = Directionality.of(context)
+        .._capturedMotion = MediaQuery.maybeDisableAnimationsOf(context) == true,
     );
   }
 
@@ -90,71 +90,57 @@ abstract final class IosSheet {
 
 /// 可直接推入 Navigator 的半屏或全高面板。上一页通过 delegatedTransition 实时退到后方，
 /// 不截图、不复制页面，也不要求上一页手动安装过渡组件。
-class IosSheetRoute<T> extends PageRoute<T> {
-  /// 指定可停靠高度和面板正文。一般通过 [IosSheet.show] 自动捕获主题。
-  IosSheetRoute({
-    required this.builder,
-    super.settings,
-    Set<IosSheetDetent> detents = const {.large},
-    IosSheetDetent? initialDetent,
-    this.onDetentChanged,
-    this.topGap = .08,
-    this.enableDrag = true,
-    bool dismissible = true,
-    this.showDragHandle = true,
-    this.barrierLabel = '关闭',
-    this.dragHandleLabel = '调整面板高度',
-    this.style,
-    this.themes,
-    this.textDirection,
-    this.reduceMotion = false,
-  }) : detents = .unmodifiable(detents),
-       _detent = initialDetent ?? (detents.contains(IosSheetDetent.medium) ? .medium : .large),
-       super(
-         barrierDismissible: dismissible,
-         allowSnapshotting: false,
-         fullscreenDialog: true,
-         traversalEdgeBehavior: .closedLoop,
-       ) {
+class IosSheetRoute<T>({
+  /// 面板正文；推荐使用 core_widgets 的 Scroll，以便在列表边缘连续交接拖动。
+  required final WidgetBuilder builder,
+  super.settings,
+  Set<IosSheetDetent> detents = const {.large},
+  IosSheetDetent? initialDetent,
+
+  /// 档位改变时通知一次；手指移动途中不触发。
+  final ValueChanged<IosSheetDetent>? onDetentChanged,
+
+  /// 展开时顶部留白与视口高度的比值，范围为 0 到 0.9。仍会避开状态栏。
+  final double topGap = .08,
+
+  /// 是否允许纵向拖动。dismissible 为 false 时仍可调整高度，但不会拖动退出。
+  final bool enableDrag = true,
+  bool dismissible = true,
+
+  /// 是否显示顶部抓手。多档时轻点抓手也能切换高度。
+  final bool showDragHandle = true,
+  @override final String barrierLabel = '关闭',
+
+  /// 抓手读屏名称。
+  final String dragHandleLabel = '调整面板高度',
+
+  /// 覆盖面板背景、圆角等局部外观。
+  final Style? style,
+}) extends PageRoute<T> {
+  this
+    : detents = .unmodifiable(detents),
+      _detent = initialDetent ?? (detents.contains(IosSheetDetent.medium) ? .medium : .large),
+      super(
+        barrierDismissible: dismissible,
+        allowSnapshotting: false,
+        fullscreenDialog: true,
+        traversalEdgeBehavior: .closedLoop,
+      ) {
     if (!detents.contains(_detent)) throw ArgumentError('detents 不能为空，且必须包含初始档位。');
     if (!topGap.isFinite || topGap < 0 || topGap > .9) throw ArgumentError.value(topGap, 'topGap');
   }
 
-  /// 面板正文；推荐使用 core_widgets 的 Scroll，以便在列表边缘连续交接拖动。
-  final WidgetBuilder builder;
-
   /// 可用档位。没有指定初始值时，从最小档位打开。
   final Set<IosSheetDetent> detents;
 
-  /// 档位改变时通知一次；手指移动途中不触发。
-  final ValueChanged<IosSheetDetent>? onDetentChanged;
-
-  /// 展开时顶部留白与视口高度的比值，范围为 0 到 0.9。仍会避开状态栏。
-  final double topGap;
-
-  /// 是否允许纵向拖动。dismissible 为 false 时仍可调整高度，但不会拖动退出。
-  final bool enableDrag;
-
-  /// 是否显示顶部抓手。多档时轻点抓手也能切换高度。
-  final bool showDragHandle;
-
-  /// 抓手读屏名称。
-  final String dragHandleLabel;
-
-  /// 覆盖面板背景、圆角等局部外观。
-  final Style? style;
-
-  /// 从发起位置捕获的主题与排版方向，直接创建路由时默认继承导航器环境。
-  final CapturedThemes? themes;
-
-  /// 可选的局部排版方向。
-  final TextDirection? textDirection;
-
-  /// 省略进出和吸附动画；手动拖动仍与手指同步。
-  final bool reduceMotion;
-
-  @override
-  final String barrierLabel;
+  // 只有 IosSheet.show 需要跨过导航器边界，直接 push 使用当前环境。
+  CapturedThemes? _themes;
+  TextDirection? _direction;
+  bool? _capturedMotion;
+  bool get _reduceMotion =>
+      _capturedMotion ??
+      navigator?.context.getInheritedWidgetOfExactType<MediaQuery>()?.data.disableAnimations ??
+      false;
 
   @override
   Color get barrierColor => const .new(0x55000000);
@@ -166,10 +152,10 @@ class IosSheetRoute<T> extends PageRoute<T> {
   bool get maintainState => true;
 
   @override
-  Duration get transitionDuration => reduceMotion ? .zero : const .new(milliseconds: 390);
+  Duration get transitionDuration => _reduceMotion ? .zero : const .new(milliseconds: 390);
 
   @override
-  Duration get reverseTransitionDuration => reduceMotion ? .zero : const .new(milliseconds: 290);
+  Duration get reverseTransitionDuration => _reduceMotion ? .zero : const .new(milliseconds: 290);
 
   /// 最近一次确定的停靠位置，拖动中的预览不改变它。
   IosSheetDetent get currentDetent => _detent;
@@ -197,7 +183,7 @@ class IosSheetRoute<T> extends PageRoute<T> {
     _detent = target;
     _extent.animateTo(
       target.fraction,
-      duration: reduceMotion ? .zero : const .new(milliseconds: 275),
+      duration: _reduceMotion ? .zero : const .new(milliseconds: 275),
       curve: Curves.easeOutCubic,
     );
     if (changed) onDetentChanged?.call(target);
@@ -265,7 +251,7 @@ class IosSheetRoute<T> extends PageRoute<T> {
   @override
   Widget buildPage(BuildContext context, animation, secondaryAnimation) {
     return Directionality(
-      textDirection: textDirection ?? Directionality.of(context),
+      textDirection: _direction ?? Directionality.of(context),
       child: _SheetHost(
         route: this,
         child: PopScope<T>(
@@ -338,7 +324,7 @@ class IosSheetRoute<T> extends PageRoute<T> {
         );
       },
     );
-    return themes?.wrap(frame) ?? frame;
+    return _themes?.wrap(frame) ?? frame;
   }
 
   /// 抓手可用键盘和读屏激活；单档时只作为视觉提示。

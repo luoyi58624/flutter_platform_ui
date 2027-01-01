@@ -15,6 +15,34 @@ void main() {
     );
   }
 
+  testWidgets('直接 push 和 show 都遵守系统的减少动画设置，不延迟交接路由结果', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await tester.pumpWidget(host());
+    await tester.pumpAndSettle();
+    final home = tester.element(label('Home'));
+    final nav = Navigator.of(home);
+    Widget panel(BuildContext context) => const Div(child: 'Body');
+    for (final open in <Future<int?> Function()>[
+      () => nav.push(IosDialogRoute<int>(builder: panel)),
+      () => nav.push(IosModalPopupRoute<int>(builder: panel)),
+      () => nav.push(IosSheetRoute<int>(builder: panel)),
+      () => IosDialogRoute.show<int>(home, builder: panel),
+      () => IosModalPopupRoute.show<int>(home, builder: panel),
+      () => IosSheet.show<int>(home, builder: panel),
+    ]) {
+      final result = open();
+      await tester.pump();
+      final route = ModalRoute.of(tester.element(label('Body')))!;
+      expect(route.transitionDuration, Duration.zero);
+      expect(route.reverseTransitionDuration, Duration.zero);
+      nav.pop(42);
+      await tester.pumpAndSettle();
+      expect(await result, 42);
+      expect(label('Body'), findsNothing);
+    }
+  });
+
   for (final version in IosVersion.values) {
     testWidgets('$version 自定义弹窗不接受隐式退出，禁用与滑选共用门禁，带业务结果返回', (tester) async {
       await tester.pumpWidget(host(version: version));
