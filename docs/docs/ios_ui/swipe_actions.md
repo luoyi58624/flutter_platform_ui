@@ -28,6 +28,6 @@
 
 ## 展开状态和列表附件
 
-`IosExpansionTile` 默认折叠时释放子树。需要保留输入内容时设 `maintainState: true`。通过 `IosExpansionTileController` 展开、折叠或切换；控制器由创建者释放。
+`IosExpansionTile` 默认折叠时释放子树。需要保留输入内容时设 `maintainState: true`。通过 Flutter 的 `ExpansibleController` 展开、折叠或切换；控制器由创建者释放。
 
 `Badge` 默认隐藏零，超过 99 显示 99+；`.dot` 是状态点。`Divider` 支持起止缩进与竖向分隔。`IosListTileChevron` 可单独放在自定义导航行末尾。

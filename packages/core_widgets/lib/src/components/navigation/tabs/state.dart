@@ -227,18 +227,13 @@ class TabsState<T> extends State<Tabs<T>> with SingleTickerProviderStateMixin, M
       children: [
         for (final tab in widget.tabs)
           if (tab.child != null && (tab == selected || widget.keepAlive && _visited.contains(tab.value)))
-            Offstage(
+            Visibility(
               key: ValueKey(tab.value),
-              offstage: tab != selected,
-              child: TickerMode(
-                enabled: tab == selected,
-                child: ExcludeFocus(
-                  excluding: tab != selected,
-                  child: Div(
-                    semantics: Semantics(container: true, explicitChildNodes: true, role: .tabPanel),
-                    child: tab.child,
-                  ),
-                ),
+              visible: tab == selected,
+              maintainState: true,
+              child: Div(
+                semantics: const .new(container: true, explicitChildNodes: true, role: .tabPanel),
+                child: tab.child,
               ),
             ),
         if (selected?.child == null) const SizedBox.shrink(),

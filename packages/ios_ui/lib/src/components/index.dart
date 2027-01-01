@@ -2,7 +2,7 @@
 library;
 
 export 'basic/content/index.dart' show IosLabel, IosLabelStyle, IosContentUnavailableView;
-export 'data/expansion_tile/index.dart' show IosExpansionTile, IosExpansionTileController;
+export 'data/expansion_tile/index.dart' show IosExpansionTile;
 export 'data/list_section/index.dart' show IosListSection, IosListTileChevron;
 export 'data/swipe_actions/index.dart' show IosSwipeActions, IosSwipeAction, IosSwipeActionsController, IosSwipeSide;
 export 'feedback/activity_indicator/index.dart' show IosActivityIndicator;
@@ -31,6 +31,6 @@ export 'layout/sliver_refresh/index.dart' show IosSliverRefreshControl;
 export 'navigation/navigation_bar/index.dart' show IosAppBarThemeData, IosNavigationBarBackButton;
 export 'navigation/page_control/index.dart' show IosPageControl, IosPageControlBackgroundStyle, IosPageView;
 export 'navigation/split_view/index.dart' show IosNavigationSplitView, IosSidebarItem;
-export 'navigation/tab_scaffold/index.dart' show IosTabController, IosTabScaffold, IosTabView;
+export 'navigation/tab_scaffold/index.dart' show IosTabScaffold, IosTabView;
 export 'navigation/tabs/index.dart' show IosTabsThemeData;
 export 'navigation/toolbar/index.dart' show IosToolbar, IosToolbarItem;

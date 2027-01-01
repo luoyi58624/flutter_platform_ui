@@ -21,14 +21,14 @@ void main() {
   }
 
   testWidgets('标题和控制器可中断折叠，保活的内容不接受焦点；更换控制器时解绑', (tester) async {
-    final control = IosExpansionTileController();
-    final other = IosExpansionTileController(initiallyExpanded: true);
+    final control = ExpansibleController();
+    final other = ExpansibleController()..expand();
     final node = FocusNode();
     addTearDown(control.dispose);
     addTearDown(other.dispose);
     addTearDown(node.dispose);
     final calls = <bool>[];
-    Widget item(IosExpansionTileController controller) => host(
+    Widget item(ExpansibleController controller) => host(
       IosExpansionTile(
         title: 'Inbox',
         controller: controller,

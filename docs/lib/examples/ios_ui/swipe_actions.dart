@@ -87,9 +87,14 @@ class _Inbox extends HookWidget {
     final messages = IosListSection.insetGrouped(
       children: [
         IosExpansionTile(
-          title: 'Inbox',
+          title: Row(
+            spacing: 6,
+            children: [
+              const Expanded(child: Div(child: 'Inbox')),
+              Badge(value: unread),
+            ],
+          ),
           initiallyExpanded: true,
-          additionalInfo: Badge(value: unread),
           children: [
             for (final name in active) ...[
               const Padding(

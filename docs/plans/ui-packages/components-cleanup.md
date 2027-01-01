@@ -78,3 +78,4 @@
 - 日历：WinCalendar / WinRangeCalendar 不再声明 today、firstWeekday、rowHeight、foreground、accent。改在祖先的 Tokens.picker 配 WinPickerThemeData，格子行高、文字色、强调色分别取 itemStyle.height、color、onSelected.bgColor。WinUniformGrid 排列固定月/年格与日期；保留每月 42 格缓存、键盘和拖选。IosCalendar 的 weekStart 及翻月与星期文案移回 IosPickerThemeData；Android 与 iOS 由基础 Calendar 同步外部日期，不再为选日记录额外修订号。
 - 表格视口：绝对槽位交给 Flutter 的 updateChildren 按行列业务键复用；滚动只处理进入和离开窗口的元素。删除 _RowExtents 的重复测量表，ExtentIndex 统一估算、显露和前缀查询。解析列时保留共享祖先路径和顶层位置，不再让同名列的字符串键决定拖拽所属分组。
 - Windows 导航：WinNavigationView.items 使用 SelectOption，title / icon / badge 改 label / leading / trailing。移除 paneFooter、paneColor、WinNavigationTile.style。侧栏用 ButtonGroup 的焦点显露，WinNavigationTile 继承 WinCommandLink，不再复制整行激活与读屏。
+- iOS 展开行使用 Flutter 现成的 ExpansibleController，移除 IosExpansionTileController 和 additionalInfo（徽章直接组合到 title）。IosTabScaffold.controller 改用 ValueNotifier<int>，不再需要 IosTabController；通过 value 切换，负数、越界和禁用下标统一回到第一项可用页。骨架屏和标签正文用 Visibility 保留隐藏子树、停止动画并排除焦点。

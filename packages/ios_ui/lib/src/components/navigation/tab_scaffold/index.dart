@@ -3,19 +3,6 @@ import 'package:core_widgets/flutter_widgets.dart';
 
 import '../../../presentation/page_route/index.dart';
 
-/// 外部控制标签栏。控制器由创建方释放，可在不进入标签页的情况下切换标签。
-class IosTabController extends ValueNotifier<int> {
-  /// 初始下标从 0 开始。
-  IosTabController({int initialIndex = 0}) : assert(initialIndex >= 0), super(initialIndex);
-
-  /// 当前页下标，设置相同值不会重复通知。
-  int get index => value;
-  set index(int next) {
-    if (next < 0) throw RangeError.value(next, 'index');
-    value = next;
-  }
-}
-
 /// 按需创建并保留每个标签的子树。隐藏的页面不会响应焦点、动画或系统返回。
 ///
 /// [tabBuilder] 可返回普通页面，或为每个标签提供独立的 [IosTabView]。
@@ -28,8 +15,8 @@ class const IosTabScaffold({
   /// 按下标构建页面，不会提前创建未访问的页面。
   required final IndexedWidgetBuilder tabBuilder,
 
-  /// 要指定初始页或从外部切换时，传入由调用方持有的控制器。
-  final IosTabController? controller,
+  /// 从外部切换时传入当前下标。下标无效或被禁用时回到首个可用页，控制器由传入方释放。
+  final ValueNotifier<int>? controller,
 
   /// 用户操作回调，包括再点同一标签。
   final ValueChanged<int>? onTap,
@@ -43,13 +30,13 @@ class const IosTabScaffold({
 
 class _TabScaffoldState extends State<IosTabScaffold> {
   final _visited = <int>{};
-  IosTabController? _local;
-  IosTabController get _controller => widget.controller ?? (_local ??= .new());
+  ValueNotifier<int>? _local;
+  ValueNotifier<int> get _controller => widget.controller ?? (_local ??= .new(0));
 
   @override
   void didUpdateWidget(IosTabScaffold oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.controller == null && oldWidget.controller != null) _controller.index = oldWidget.controller!.index;
+    if (widget.controller == null && oldWidget.controller != null) _controller.value = oldWidget.controller!.value;
     _visited.removeWhere((i) => i >= widget.items.length);
   }
 
@@ -73,7 +60,7 @@ class _TabScaffoldState extends State<IosTabScaffold> {
     if (index != requested) {
       // 恢复有效索引时，不能在 build 中通知其他观察者，也不能覆盖同一帧内的新选择。
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && controller == _controller && controller.index == requested) controller.index = index;
+        if (mounted && controller == _controller && controller.value == requested) controller.value = index;
       });
     }
     _visited.add(index);
@@ -83,8 +70,8 @@ class _TabScaffoldState extends State<IosTabScaffold> {
         selectedIndex: index,
         children: items,
         onChanged: (next) {
-          final reselect = next == controller.index;
-          controller.index = next;
+          final reselect = next == controller.value;
+          controller.value = next;
           widget.onTap?.call(next);
           if (reselect) widget.onReselect?.call(next);
         },
@@ -97,12 +84,9 @@ class _TabScaffoldState extends State<IosTabScaffold> {
             if (!_visited.contains(i))
               const SizedBox.shrink()
             else
-              ExcludeFocus(
-                excluding: index != i,
-                child: TickerMode(
-                  enabled: index == i,
-                  child: Builder(builder: (context) => widget.tabBuilder(context, i)),
-                ),
+              TickerMode(
+                enabled: index == i,
+                child: Builder(builder: (context) => widget.tabBuilder(context, i)),
               ),
         ],
       ),

@@ -35,5 +35,5 @@
 - 常规页面从阅读结束侧进入，后页稍向另一侧让位。用 `PopScope` 或 `enablePopGesture: false` 可阻止边缘返回。全屏对话框从底部进入并显示关闭按钮；要让后页缩小并保留圆角，请使用 [Sheet](./sheet)。
 - `IosPageTransition` 和 `IosFullscreenDialogTransition` 可独立使用。手势接管时使用线性进度，普通切换使用缓动。
 - 每个 `IosTabView` 都有独立的 Navigator，内层页面可直接用 `Navigator.of(context)` 跳转。要跨整个标签栏打开页面则选择根导航器。
-- `IosTabScaffold` 首次访问时才构建页面。初始页由 `IosTabController(initialIndex: 1)` 指定，挂载后设置 `index` 切换；由创建方释放控制器。`onReselect` 仅在用户再次点击选中项时触发。
+- `IosTabScaffold` 首次访问时才构建页面。初始页由 `controller: ValueNotifier(1)` 指定，挂载后设置 `value` 切换。越界或禁用时回退到第一个可用项；由创建方释放控制器。`onReselect` 仅在用户再次点击选中项时触发。
 - [底栏](./navigation)默认在移出后继续跟随手指，松手再切页。iOS 18 保留经典按压反馈，iOS 26 显示移动的玻璃。需要移出取消时，在 `Tokens.bottomTabBar` 设置 `IosTabsThemeData(followFinger: false)`。

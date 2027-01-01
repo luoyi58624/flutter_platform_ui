@@ -12,7 +12,7 @@ void main() {
   final keys = [for (var i = 0; i < 3; i++) GlobalKey<NavigatorState>()];
   Finder label(String text) => find.byWidgetPredicate((w) => w is Div && w.child == text);
 
-  Widget app({IosTabController? controller, ValueChanged<int>? onReselect, IosVersion version = .ios26}) {
+  Widget app({ValueNotifier<int>? controller, ValueChanged<int>? onReselect, IosVersion version = .ios26}) {
     Components.instance = IosComponents(version: version);
     return App(
       child: IosApp(
@@ -35,7 +35,7 @@ void main() {
   }
 
   testWidgets('标签按需创建，各自保留返回历史，只有当前栈接收系统返回', (tester) async {
-    final controller = IosTabController();
+    final controller = ValueNotifier(0);
     addTearDown(controller.dispose);
     await tester.pumpWidget(app(controller: controller));
     await tester.pumpAndSettle();
@@ -46,7 +46,7 @@ void main() {
     expect(label('Page 0'), findsOneWidget);
     await tester.tapAt(tester.getCenter(label('Saved').first));
     await tester.pumpAndSettle();
-    expect(controller.index, 1);
+    expect(controller.value, 1);
     expect(label('Tab 1'), findsWidgets);
     keys[1].currentState!.pushNamed<void>('/details');
     await tester.pumpAndSettle();
@@ -55,7 +55,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(label('Root 1'), findsWidgets);
     expect(first.canPop(), isTrue);
-    controller.index = 0;
+    controller.value = 0;
     await tester.pumpAndSettle();
     expect(label('Page 0'), findsOneWidget);
     expect(keys[0].currentState, same(first));
@@ -68,8 +68,8 @@ void main() {
   });
 
   testWidgets('外部控制器可替换，重选不创建页面，切换版本不丢子导航器', (tester) async {
-    final a = IosTabController();
-    final b = IosTabController(initialIndex: 1);
+    final a = ValueNotifier(0);
+    final b = ValueNotifier(1);
     addTearDown(a.dispose);
     addTearDown(b.dispose);
     final hits = <int>[];
@@ -80,15 +80,17 @@ void main() {
     expect(hits, [0]);
     await tester.pumpWidget(app(controller: b, version: .ios18));
     await tester.pumpAndSettle();
-    a.index = 1;
-    a.index = 0;
+    a.value = 1;
+    a.value = 0;
     await tester.pumpAndSettle();
     expect(label('Root 1'), findsWidgets);
     expect(keys[0].currentState, same(first));
-    expect(() => b.index = -1, throwsRangeError);
-    b.index = 2;
+    b.value = -1;
     await tester.pumpAndSettle();
-    expect(b.index, 0);
+    expect(b.value, 0);
+    b.value = 2;
+    await tester.pumpAndSettle();
+    expect(b.value, 0);
     expect(keys[2].currentState, isNull);
   });
 

@@ -2,7 +2,17 @@ import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 
-part 'style.dart';
+const _pulseStyle = Style(
+  padding: .symmetric(vertical: 12),
+  animation: [
+    .new(
+      animationDuration: .new(milliseconds: 1500),
+      animationTimingFunction: Curves.easeInOut,
+      animationIterationCount: double.infinity,
+      keyframes: {0: .new(opacity: 1), 50: .new(opacity: .45), 100: .new(opacity: 1)},
+    ),
+  ],
+);
 
 /// 加载时展示占位骨架，保留正文状态。
 class const Skeleton({
@@ -43,13 +53,7 @@ class const Skeleton({
         crossAxisAlignment: .stretch,
         children: [
           if (loading) Builder(builder: _buildPlaceholder),
-          ExcludeFocus(
-            excluding: loading,
-            child: TickerMode(
-              enabled: !loading,
-              child: Offstage(offstage: loading, child: child ?? const SizedBox.shrink()),
-            ),
-          ),
+          if (child != null) Visibility(visible: !loading, maintainState: true, child: child!),
         ],
       ),
     );
@@ -57,15 +61,17 @@ class const Skeleton({
 
   /// 在根 Div 内订阅背景色，让局部变量只刷新占位部分。
   Widget _buildPlaceholder(BuildContext context) {
-    final fill = _fillColor(context);
+    final fill = color ?? Color(ThemeModeProvider.isDark(context) ? 0x22ffffff : 0x15000000);
     final count = _rowCount;
-    Widget block(Object width, double height, [double? radius]) => Div(style: _blockStyle(fill, width, height, radius));
+    Widget block(Object width, double height, [double radius = 6]) => Div(
+      style: .new(width: width, height: height, bgColor: fill, borderRadius: .circular(radius)),
+    );
 
     return Div(
       style: _pulseStyle,
       child: Row(
         crossAxisAlignment: .start,
-        spacing: avatar ? 14 : 0,
+        spacing: 14,
         children: [
           if (avatar) block(42, 42, 999),
           Expanded(

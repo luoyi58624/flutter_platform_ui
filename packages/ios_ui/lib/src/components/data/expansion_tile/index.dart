@@ -4,38 +4,22 @@ import 'package:core_widgets/flutter_widgets.dart';
 
 import '../list_section/index.dart';
 
-/// 控制分组的展开状态，可共享给多个折叠行。由创建者负责释放。
-class IosExpansionTileController extends ValueNotifier<bool> {
-  /// 默认折叠。
-  IosExpansionTileController({bool initiallyExpanded = false}) : super(initiallyExpanded);
-
-  /// 展开并显示内容。
-  void expand() => value = true;
-
-  /// 折叠并移除内容的焦点和可访问性节点。
-  void collapse() => value = false;
-
-  /// 反转展开状态。
-  void toggle() => value = !value;
-}
-
 /// 带旋转箭头的可折叠列表行。标题使用设置行原有的键盘、语义和禁用逻辑。
 ///
 /// [controller] 优先于 [initiallyExpanded]。默认折叠后释放子树。
 class const IosExpansionTile({
   super.key,
 
-  /// 主标题、副标题、前缀和箭头前的补充内容。
+  /// 主标题可直接放包含徽章等补充信息的行。
   required final Object title,
 
   /// 从上到下排列，不再创建嵌套滚动区域。
   required final List<Widget> children,
   final Object? subtitle,
   final Object? leading,
-  final Object? additionalInfo,
 
   /// 外部控制器。切换控制器时直接采用新值，不触发业务回调。
-  final IosExpansionTileController? controller,
+  final ExpansibleController? controller,
 
   /// 默认展开状态；折叠后是否保留输入值等子树状态。
   final bool initiallyExpanded = false,
@@ -51,128 +35,75 @@ class const IosExpansionTile({
   State<IosExpansionTile> createState() => _ExpansionState();
 }
 
-class _ExpansionState extends State<IosExpansionTile> with SingleTickerProviderStateMixin {
-  late bool _open;
-  late final AnimationController _progress;
-  late final CurvedAnimation _motion;
+class _ExpansionState extends State<IosExpansionTile> {
+  late ExpansibleController _controller;
 
   @override
   void initState() {
     super.initState();
-    _open = widget.controller?.value ?? widget.initiallyExpanded;
-    _progress = .new(vsync: this, value: _open ? 1 : 0, duration: const .new(milliseconds: 250));
-    _motion = .new(parent: _progress, curve: Curves.easeInOutCubic);
-    widget.controller?.addListener(_read);
+    _attach(widget.initiallyExpanded);
   }
+
+  /// 外部控制器优先；切回内置控制器时沿用当前展开值，不重放回调。
+  void _attach(bool open) {
+    _controller = widget.controller ?? .new();
+    if (widget.controller == null && open) _controller.expand();
+    _controller.addListener(_changed);
+  }
+
+  void _changed() => widget.onExpansionChanged?.call(_controller.isExpanded);
 
   @override
   void didUpdateWidget(IosExpansionTile oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.controller == widget.controller) return;
-    oldWidget.controller?.removeListener(_read);
-    widget.controller?.addListener(_read);
-    _open = widget.controller?.value ?? _open;
-    _progress.value = _open ? 1 : 0;
-  }
-
-  void _read() => _setOpen(widget.controller!.value);
-
-  void _setOpen(bool next) {
-    if (next == _open) return;
-    setState(() => _open = next);
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _progress.value = _open ? 1 : 0;
-    } else if (_open) {
-      _progress.forward();
-    } else {
-      _progress.reverse();
-    }
-    widget.onExpansionChanged?.call(next);
+    final open = _controller.isExpanded;
+    _controller.removeListener(_changed);
+    if (oldWidget.controller == null) _controller.dispose();
+    _attach(open);
   }
 
   @override
   void dispose() {
-    widget.controller?.removeListener(_read);
-    _motion.dispose();
-    _progress.dispose();
+    _controller.removeListener(_changed);
+    if (widget.controller == null) _controller.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) {
-    final turns = Directionality.of(context) == .rtl ? -.25 : .25;
-    return Column(
-      mainAxisSize: .min,
-      crossAxisAlignment: .stretch,
-      children: [
-        Div(
-          semantics: .new(expanded: _open),
-          child: ListTile(
-            title: widget.additionalInfo == null
-                ? widget.title
-                : Row(
-                    mainAxisAlignment: .spaceBetween,
-                    spacing: 6,
-                    children: [
-                      Expanded(child: Div(child: widget.title)),
-                      Flexible(
-                        child: Div(
-                          style: .new(
-                            maxLines: 1,
-                            textOverflow: .ellipsis,
-                            fontSize: 16,
-                            color: Div.of(context).textColor
-                                .withValues(alpha: MediaQuery.highContrastOf(context) ? .85 : .58),
-                          ),
-                          child: widget.additionalInfo,
-                        ),
-                      ),
-                    ],
-                  ),
-            subtitle: widget.subtitle,
-            leading: widget.leading,
-
-            disabled: widget.disabled,
-            trailing: RotationTransition(
-              turns: _motion.drive(Tween<double>(begin: 0, end: turns)),
-              child: IosListTileChevron(color: Div.of(context).primary),
-            ),
-            onTap: (_) {
-              final controller = widget.controller;
-              if (controller == null) {
-                _setOpen(!_open);
-              } else {
-                controller.toggle();
-              }
-            },
-          ),
+  Widget build(BuildContext context) => Expansible(
+    controller: _controller,
+    maintainState: widget.maintainState,
+    animationStyle: .new(
+      duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const .new(milliseconds: 250),
+      curve: Curves.easeInOutCubic,
+    ),
+    headerBuilder: (context, animation) => Div(
+      semantics: .new(expanded: _controller.isExpanded),
+      child: ListTile(
+        title: widget.title,
+        subtitle: widget.subtitle,
+        leading: widget.leading,
+        disabled: widget.disabled,
+        trailing: RotationTransition(
+          turns: animation
+              .drive(CurveTween(curve: Curves.easeInOutCubic))
+              .drive(Tween<double>(begin: 0, end: Directionality.of(context) == .rtl ? -.25 : .25)),
+          child: IosListTileChevron(color: Div.of(context).primary),
         ),
-        // 仅在折叠动画结束后卸载。收起时立即停止命中、聚焦和读屏。
-        AnimatedBuilder(
-          animation: _progress,
-          child: ExcludeFocus(
-            excluding: !_open,
-            child: ExcludeSemantics(
-              excluding: !_open,
-              child: IgnorePointer(
-                ignoring: !_open,
-                child: Column(mainAxisSize: .min, crossAxisAlignment: .stretch, children: widget.children),
-              ),
-            ),
-          ),
-          builder: (context, child) {
-            final hidden = !_open && _progress.isDismissed;
-            if (hidden && !widget.maintainState) return const SizedBox.shrink();
-            return Offstage(
-              offstage: hidden,
-              child: TickerMode(
-                enabled: !hidden,
-                child: SizeTransition(sizeFactor: _motion, alignment: .topCenter, child: child),
-              ),
-            );
-          },
+        onTap: (_) => _controller.toggle(),
+      ),
+    ),
+    // 收起立即禁止交互，动画结束后再由 Expansible 暂停或卸载正文。
+    bodyBuilder: (context, _) => ExcludeFocus(
+      excluding: !_controller.isExpanded,
+      child: ExcludeSemantics(
+        excluding: !_controller.isExpanded,
+        child: IgnorePointer(
+          ignoring: !_controller.isExpanded,
+          child: Column(mainAxisSize: .min, crossAxisAlignment: .stretch, children: widget.children),
         ),
-      ],
-    );
-  }
+      ),
+    ),
+  );
 }
