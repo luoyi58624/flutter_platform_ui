@@ -45,28 +45,14 @@ class IosFormItemState extends FormItemState {
 }
 
 /// 将表单行组织为整宽或内缩分组。本身不创建滚动视口，也不会隔离外层表单模型。
-class IosFormSection extends StatelessWidget {
-  /// 整宽分组。
-  const IosFormSection({super.key, required this.children, this.header, this.footer, this.style}) : _inset = false;
+class IosFormSection extends IosListSection {
+  /// 整宽分组，可混用表单行、输入行和自定义内容。
+  const IosFormSection({super.key, required super.children, super.header, super.footer, super.style});
 
   /// 内缩圆角分组。
-  const IosFormSection.insetGrouped({super.key, required this.children, this.header, this.footer, this.style})
-    : _inset = true;
-
-  final bool _inset;
-
-  /// 可混用表单行、输入行和自定义内容。
-  final List<Widget> children;
-
-  /// 区块名称、补充说明和额外样式。
-  final Object? header, footer;
-  final Style? style;
+  const IosFormSection.insetGrouped({super.key, required super.children, super.header, super.footer, super.style})
+    : super.insetGrouped();
 
   @override
-  Widget build(BuildContext context) {
-    final section = _inset ? IosListSection.insetGrouped : IosListSection.new;
-    return FocusTraversalGroup(
-      child: section(header: header, footer: footer, style: style, children: children),
-    );
-  }
+  Widget build(BuildContext context) => FocusTraversalGroup(child: super.build(context));
 }

@@ -24,10 +24,10 @@ class IosListSection extends StatelessWidget {
     required this.children,
     this.header,
     this.footer,
-    this.dividerInset = 16,
+    this._dividerInset = 16,
     this.style,
   }) : _inset = false,
-       assert(dividerInset >= 0);
+       assert(_dividerInset >= 0);
 
   /// 带圆角和水平留白的设置分组。
   const IosListSection.insetGrouped({
@@ -35,10 +35,10 @@ class IosListSection extends StatelessWidget {
     required this.children,
     this.header,
     this.footer,
-    this.dividerInset = 16,
+    this._dividerInset = 16,
     this.style,
   }) : _inset = true,
-       assert(dividerInset >= 0);
+       assert(_dividerInset >= 0);
 
   final bool _inset;
 
@@ -49,7 +49,7 @@ class IosListSection extends StatelessWidget {
   final Object? header, footer;
 
   /// 分隔线在阅读起始侧的留白。带前缀时可增大以对齐标题。
-  final double dividerInset;
+  final double _dividerInset;
 
   /// 覆盖列表卡面，标题和说明不受此样式影响。
   final Style? style;
@@ -90,7 +90,7 @@ class IosListSection extends StatelessWidget {
             ).merge(style),
             child: ListGroup(
               divider: Padding(
-                padding: EdgeInsetsDirectional.only(start: dividerInset),
+                padding: EdgeInsetsDirectional.only(start: _dividerInset),
                 child: const Divider(),
               ),
               children: children,

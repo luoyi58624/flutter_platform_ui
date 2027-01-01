@@ -85,3 +85,4 @@
 - 树的 RenderTreeRow 挂载和复用时直接读取当前 TreeRow，不再复制和传递两套配置。保留按页测宽、分支平移和离屏宽度缓存；展开与收起由行暴露给读屏，去掉已经被 ExcludeSemantics 隐藏的箭头语义。
 - 选择器：删除 Select 和 Select.multi 的 transition，默认动效直接由各端 SelectState 决定。默认端和 Windows 也按字段读取 Tokens.select 与实例 style。面板随当前候选重建，移除手动版本号和帧尾通知。已被过滤掉的旧行不能提交，结束搜索模式不再残留过滤。
 - Icon：移除 fill / weight / grade / opticalSize，改用已有的 Style.fontVariationSettings（FILL / wght / GRAD / opsz）；fontWeight、textDirection 分别走 style.fontWeight、style.direction。字体图标未指定轴时仍隔离正文可变轴与字重，保留 size、color、按方向镜像及缩放。PlatformIcons 不再要求实现组件从未读取的 forward、menu、search、add。
+- iOS 表单分区：IosFormSection 直接复用 IosListSection 的分组与布局，只在外层保留字段焦点组；不再用一套重复的字段和构造分支重新拼装列表。列表 dividerInset 仍是构造参数，不再作为表单可读的配置。
