@@ -17,14 +17,16 @@ void main() {
     addTearDown(tester.view.reset);
     final key = GlobalKey<PopupState>();
     await tester.pumpWidget(
-      ElTestApp(
-        home: Scaffold(
-          style: const .new(),
-          body: Center(
-            child: Dropdown(
-              popupKey: key,
-              builder: (_) => const Scroll(primary: false, children: [SizedBox(height: 224)]),
-              child: target,
+      App(
+        child: ElTestApp(
+          home: Scaffold(
+            style: const .new(),
+            body: Center(
+              child: Dropdown(
+                popupKey: key,
+                builder: (_) => const Scroll(primary: false, children: [SizedBox(height: 224)]),
+                child: target,
+              ),
             ),
           ),
         ),
@@ -52,8 +54,10 @@ void main() {
   testWidgets('默认不加动画，独立实例可替换和关闭过渡', (tester) async {
     Future<PopupTransition?> resolve([PopupTransition? transition]) async {
       await tester.pumpWidget(
-        ElTestApp(
-          home: Dropdown(transition: transition, builder: (_) => const SizedBox(), child: target),
+        App(
+          child: ElTestApp(
+            home: Dropdown(transition: transition, builder: (_) => const SizedBox(), child: target),
+          ),
         ),
       );
       return tester.widget<Popup>(find.byType(Popup)).transition;
@@ -72,15 +76,17 @@ void main() {
     var presses = 0;
     var built = false;
     await tester.pumpWidget(
-      ElTestApp(
-        home: Center(
-          child: Dropdown(
-            onOpenChanged: changes.add,
-            builder: (context) {
-              built = true;
-              return Button(onTap: (_) => presses++, child: '操作');
-            },
-            child: target,
+      App(
+        child: ElTestApp(
+          home: Center(
+            child: Dropdown(
+              onOpenChanged: changes.add,
+              builder: (context) {
+                built = true;
+                return Button(onTap: (_) => presses++, child: '操作');
+              },
+              child: target,
+            ),
           ),
         ),
       ),
@@ -104,20 +110,22 @@ void main() {
   testWidgets('手动触发可按内容宽度在 RTL 起始边对齐，系统返回只关闭下拉', (tester) async {
     final key = GlobalKey<PopupState>();
     await tester.pumpWidget(
-      ElTestApp(
-        home: Directionality(
-          textDirection: .rtl,
-          child: Center(
-            child: Dropdown(
-              popupKey: key,
-              triggers: const {},
-              matchMinWidth: false,
-              spacing: 8,
-              builder: (context) {
-                expect(Popup.of(context), same(key.currentState));
-                return const SizedBox(width: 100, height: 80);
-              },
-              child: target,
+      App(
+        child: ElTestApp(
+          home: Directionality(
+            textDirection: .rtl,
+            child: Center(
+              child: Dropdown(
+                popupKey: key,
+                triggers: const {},
+                matchMinWidth: false,
+                spacing: 8,
+                builder: (context) {
+                  expect(Popup.of(context), same(key.currentState));
+                  return const SizedBox(width: 100, height: 80);
+                },
+                child: target,
+              ),
             ),
           ),
         ),
@@ -143,14 +151,16 @@ void main() {
     final editor = FocusNode();
     addTearDown(editor.dispose);
     String? selected;
-    Widget host(String candidate) => ElTestApp(
-      home: Center(
-        child: Dropdown(
-          popupKey: key,
-          triggers: const {},
-          popupBuilder: (_, child) => Padding(padding: const EdgeInsets.all(16), child: child),
-          builder: (_) => Button(onTap: (_) => selected = candidate, child: candidate),
-          child: SizedBox(width: 240, child: Editable(focusNode: editor, autofocus: true, maxLine: 1)),
+    Widget host(String candidate) => App(
+      child: ElTestApp(
+        home: Center(
+          child: Dropdown(
+            popupKey: key,
+            triggers: const {},
+            popupBuilder: (_, child) => Padding(padding: const EdgeInsets.all(16), child: child),
+            builder: (_) => Button(onTap: (_) => selected = candidate, child: candidate),
+            child: SizedBox(width: 240, child: Editable(focusNode: editor, autofocus: true, maxLine: 1)),
+          ),
         ),
       ),
     );

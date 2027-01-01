@@ -48,14 +48,16 @@ void main() {
       final main = GlobalKey<NavigatorState>();
       final current = GlobalKey<InputState>();
       await tester.pumpWidget(
-        ElTestApp(
-          navigatorKey: main,
-          home: nested
-              ? Navigator(
-                  onGenerateRoute: (settings) =>
-                      PageRouteBuilder(settings: settings, pageBuilder: (_, _, _) => old.view),
-                )
-              : old.view,
+        App(
+          child: ElTestApp(
+            navigatorKey: main,
+            home: nested
+                ? Navigator(
+                    onGenerateRoute: (settings) =>
+                        PageRouteBuilder(settings: settings, pageBuilder: (_, _, _) => old.view),
+                  )
+                : old.view,
+          ),
         ),
       );
       old.scroll.jumpTo(42);
@@ -90,7 +92,11 @@ void main() {
     final old = panel(radio: true);
     final main = GlobalKey<NavigatorState>();
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(ElTestApp(navigatorKey: main, home: old.view));
+    await tester.pumpWidget(
+      App(
+        child: ElTestApp(navigatorKey: main, home: old.view),
+      ),
+    );
     expect(old.key.currentState!.submit(), isFalse);
     await tester.pumpAndSettle();
     expect(old.focus.hasPrimaryFocus, isTrue);
@@ -128,12 +134,14 @@ void main() {
       addTearDown(pages.dispose);
       final views = [old.view, current.view];
       await tester.pumpWidget(
-        ElTestApp(
-          home: switch (fraction) {
-            null => IndexedStack(index: 1, children: views),
-            1.0 => flutter.PageView(controller: native, allowImplicitScrolling: true, children: views),
-            _ => PageView(controller: pages, allowImplicitScrolling: true, children: views),
-          },
+        App(
+          child: ElTestApp(
+            home: switch (fraction) {
+              null => IndexedStack(index: 1, children: views),
+              1.0 => flutter.PageView(controller: native, allowImplicitScrolling: true, children: views),
+              _ => PageView(controller: pages, allowImplicitScrolling: true, children: views),
+            },
+          ),
         ),
       );
       if (fraction == 1) {
@@ -163,11 +171,13 @@ void main() {
       addTearDown(pages.dispose);
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        ElTestApp(
-          home: PageView(
-            controller: pages,
-            allowImplicitScrolling: true,
-            children: [old.view, const SizedBox.expand()],
+        App(
+          child: ElTestApp(
+            home: PageView(
+              controller: pages,
+              allowImplicitScrolling: true,
+              children: [old.view, const SizedBox.expand()],
+            ),
           ),
         ),
       );
@@ -193,12 +203,14 @@ void main() {
     final first = panel(radio: true);
     final second = panel(radio: true);
     await tester.pumpWidget(
-      ElTestApp(
-        home: Row(
-          children: [
-            Expanded(child: first.view),
-            Expanded(child: TickerMode(enabled: false, child: second.view)),
-          ],
+      App(
+        child: ElTestApp(
+          home: Row(
+            children: [
+              Expanded(child: first.view),
+              Expanded(child: TickerMode(enabled: false, child: second.view)),
+            ],
+          ),
         ),
       ),
     );

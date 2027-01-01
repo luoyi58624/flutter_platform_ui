@@ -13,9 +13,11 @@ void main() {
 
   testWidgets('默认单选框有独立热区，文字和圆点共用同一个开关', (tester) async {
     await tester.pumpWidget(
-      const Directionality(
-        textDirection: .rtl,
-        child: Center(child: Radio.toggle(label: '选项')),
+      App(
+        child: const Directionality(
+          textDirection: .rtl,
+          child: Center(child: Radio.toggle(label: '选项')),
+        ),
       ),
     );
     final label = find.byWidgetPredicate((w) => w is Div && w.child == '选项');
@@ -36,9 +38,11 @@ void main() {
     expect(props.semantics!.properties.toggled, isFalse);
     expect(dot, findsNothing);
     await tester.pumpWidget(
-      const Directionality(
-        textDirection: .ltr,
-        child: Center(child: Radio.toggle()),
+      App(
+        child: const Directionality(
+          textDirection: .ltr,
+          child: Center(child: Radio.toggle()),
+        ),
       ),
     );
     expect(tester.getSize(radio), const Size.square(32));
@@ -52,30 +56,32 @@ void main() {
     final selection = ValueNotifier<int?>(1);
     addTearDown(selection.dispose);
     final changes = <int?>[];
-    Widget host(List<int> layout, {bool replace = false}) => ElTestApp(
-      home: Center(
-        child: Row(
-          mainAxisSize: .min,
-          children: [
-            Button(focusNode: nodes[0], style: size, onTap: (_) {}),
-            RadioGroup<int>(
-              modelValue: selection,
-              onChanged: changes.add,
-              child: Row(
-                mainAxisSize: .min,
-                children: [
-                  for (final id in layout)
-                    Radio<int>(
-                      key: ValueKey(id),
-                      value: id,
-                      style: size,
-                      focusNode: nodes[replace && id == 2 ? 5 : id],
-                    ),
-                ],
+    Widget host(List<int> layout, {bool replace = false}) => App(
+      child: ElTestApp(
+        home: Center(
+          child: Row(
+            mainAxisSize: .min,
+            children: [
+              Button(focusNode: nodes[0], style: size, onTap: (_) {}),
+              RadioGroup<int>(
+                modelValue: selection,
+                onChanged: changes.add,
+                child: Row(
+                  mainAxisSize: .min,
+                  children: [
+                    for (final id in layout)
+                      Radio<int>(
+                        key: ValueKey(id),
+                        value: id,
+                        style: size,
+                        focusNode: nodes[replace && id == 2 ? 5 : id],
+                      ),
+                  ],
+                ),
               ),
-            ),
-            Button(focusNode: nodes[6], style: size, onTap: (_) {}),
-          ],
+              Button(focusNode: nodes[6], style: size, onTap: (_) {}),
+            ],
+          ),
         ),
       ),
     );
@@ -114,11 +120,13 @@ void main() {
     addTearDown(focus.dispose);
     final values = <bool>[];
     await tester.pumpWidget(
-      ElTestApp(
-        home: Center(
-          child: Padding(
-            padding: const .all(4),
-            child: Radio.toggle(focusNode: focus, style: size, onChanged: values.add),
+      App(
+        child: ElTestApp(
+          home: Center(
+            child: Padding(
+              padding: const .all(4),
+              child: Radio.toggle(focusNode: focus, style: size, onChanged: values.add),
+            ),
           ),
         ),
       ),
@@ -140,16 +148,18 @@ void main() {
     final model = ValueNotifier(false);
     addTearDown(model.dispose);
     final changes = <bool>[];
-    Widget host({bool disabled = false}) => ElTestApp(
-      home: Center(
-        child: Radio.toggle(
-          modelValue: model,
-          onChanged: changes.add,
-          style: size,
-          disabled: disabled,
-          builder: disabled
-              ? (context) => Text(Div.of(context).isDisabled ? '禁用' : '可用')
-              : (context) => Text(Div.of(context).isSelected ? '已选' : '未选'),
+    Widget host({bool disabled = false}) => App(
+      child: ElTestApp(
+        home: Center(
+          child: Radio.toggle(
+            modelValue: model,
+            onChanged: changes.add,
+            style: size,
+            disabled: disabled,
+            builder: disabled
+                ? (context) => Text(Div.of(context).isDisabled ? '禁用' : '可用')
+                : (context) => Text(Div.of(context).isSelected ? '已选' : '未选'),
+          ),
         ),
       ),
     );
@@ -172,9 +182,11 @@ void main() {
   testWidgets('独立 Radio 仅在空格松开时切换，读屏激活走同一条路径', (tester) async {
     final changes = <bool>[];
     await tester.pumpWidget(
-      ElTestApp(
-        home: Center(
-          child: Radio.toggle(style: size, onChanged: changes.add),
+      App(
+        child: ElTestApp(
+          home: Center(
+            child: Radio.toggle(style: size, onChanged: changes.add),
+          ),
         ),
       ),
     );
@@ -193,11 +205,13 @@ void main() {
   testWidgets('Radio 不隐式绑定分组，允许取消时重复选值写回 null', (tester) async {
     final model = ValueNotifier<String?>('A');
     addTearDown(model.dispose);
-    Widget host(bool required) => ElTestApp(
-      home: RadioGroup<String>(
-        modelValue: model,
-        required: required,
-        child: const Center(child: Radio.toggle(style: size)),
+    Widget host(bool required) => App(
+      child: ElTestApp(
+        home: RadioGroup<String>(
+          modelValue: model,
+          required: required,
+          child: const Center(child: Radio.toggle(style: size)),
+        ),
       ),
     );
     await tester.pumpWidget(host(true));
@@ -217,14 +231,16 @@ void main() {
     final data = <String, dynamic>{'size': 1};
     final changes = <int?>[];
     await tester.pumpWidget(
-      ElTestApp(
-        home: Form(
-          model: data,
-          child: FormItem(
-            prop: 'size',
-            child: RadioGroup<int>(
-              onChanged: changes.add,
-              child: Builder(builder: (context) => Text(RadioGroup.of(context).modelValue)),
+      App(
+        child: ElTestApp(
+          home: Form(
+            model: data,
+            child: FormItem(
+              prop: 'size',
+              child: RadioGroup<int>(
+                onChanged: changes.add,
+                child: Builder(builder: (context) => Text(RadioGroup.of(context).modelValue)),
+              ),
             ),
           ),
         ),
@@ -266,8 +282,10 @@ void main() {
         ),
       ],
     );
-    Widget group(bool required) => ElTestApp(
-      home: RadioGroup<int>(modelValue: model, required: required, child: rows),
+    Widget group(bool required) => App(
+      child: ElTestApp(
+        home: RadioGroup<int>(modelValue: model, required: required, child: rows),
+      ),
     );
     await tester.pumpWidget(group(true));
     final before = all;
@@ -286,11 +304,13 @@ void main() {
   });
 
   testWidgets('同一节点切换模式时，布尔业务值、独立选中态和组值互不串用', (tester) async {
-    Widget host(bool grouped) => ElTestApp(
-      home: RadioGroup<bool>(
-        value: false,
-        child: Center(
-          child: grouped ? Radio(value: true, style: size) : Radio<bool>.toggle(style: size),
+    Widget host(bool grouped) => App(
+      child: ElTestApp(
+        home: RadioGroup<bool>(
+          value: false,
+          child: Center(
+            child: grouped ? Radio(value: true, style: size) : Radio<bool>.toggle(style: size),
+          ),
         ),
       ),
     );
