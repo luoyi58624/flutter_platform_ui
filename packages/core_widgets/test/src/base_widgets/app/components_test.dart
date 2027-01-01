@@ -23,6 +23,16 @@ class _DesktopComponents extends Components {
   );
 }
 
+class const _CustomComponents() extends _DesktopComponents {
+  @override
+  FloatingToolbarState createFloatingToolbarState() => _CustomToolbar();
+}
+
+class _CustomToolbar extends FloatingToolbarState {
+  @override
+  Object get moreIcon => const PlatformIcons.mobile().more;
+}
+
 void main() {
   testWidgets('核心预设合并局部变量后映射根颜色，明暗层分别生效', (tester) async {
     const ink = Color(0xff345678);
@@ -245,11 +255,13 @@ void main() {
     entry.dispose();
   });
 
-  testWidgets('工具栏跟随子树图标，显式图标优先', (tester) async {
+  testWidgets('工具栏使用当前设计的图标，定制工具栏可单独替换更多图标', (tester) async {
     const desktop = PlatformIcons.desktop();
     const mobile = PlatformIcons.mobile();
     expect(const Components().icons, same(mobile));
-    Future<void> mount(Components components, {Object? moreIcon}) async {
+    final original = Components.instance;
+    addTearDown(() => Components.instance = original);
+    Future<void> mount(Components components) async {
       Components.instance = components;
       await tester.pumpWidget(
         App(
@@ -260,7 +272,7 @@ void main() {
                 child: SizedBox(
                   width: 72,
                   child: FloatingToolbar(
-                    moreIcon: moreIcon,
+                    key: ObjectKey(components),
                     items: const [
                       MenuItem(title: '复制'),
                       MenuItem(title: '粘贴'),
@@ -279,7 +291,7 @@ void main() {
     expect(find.byWidget(desktop.more as Icon), findsOneWidget);
     await mount(const Components());
     expect(find.byWidget(mobile.more as Icon), findsOneWidget);
-    await mount(const _DesktopComponents(), moreIcon: mobile.more);
+    await mount(const _CustomComponents());
     expect(find.byWidget(mobile.more as Icon), findsOneWidget);
   }, variant: TargetPlatformVariant.only(.android));
 }

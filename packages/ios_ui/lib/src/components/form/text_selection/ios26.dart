@@ -1,6 +1,6 @@
 part of 'index.dart';
 
-extension on _ToolbarState {
+extension on IosFloatingToolbarState {
   /// 胶囊工具栏的折射随对应实例的着色器生命周期更新。
   _ToolbarSkin get _ios26 => (radius: 24, inset: 3, actionRadius: 21, filter: glassFilter);
 }

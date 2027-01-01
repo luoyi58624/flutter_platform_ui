@@ -1,6 +1,6 @@
 part of 'index.dart';
 
-extension on AndroidFloatingToolbar {
+extension on AndroidFloatingToolbarState {
   /// 浮动操作栏使用不透明的高层表面，避免底下的选区文字透到命令上。
   Style _m3Surface(StyleContext vars) => .new(
     bgColor: vars.surfaceContainerHigh,

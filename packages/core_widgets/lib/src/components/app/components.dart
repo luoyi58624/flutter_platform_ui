@@ -165,6 +165,9 @@ class Components {
   /// 使用当前设计的输入框，文档、焦点和选区始终由这一份状态管理。
   InputState createInputState() => InputState();
 
+  /// 选区宿主负责定位，平台只决定工具条外观与更多面板的操作方式。
+  FloatingToolbarState createFloatingToolbarState() => .new();
+
   /// 共用顶层命令索引、互斥弹层与菜单键盘导航。
   MenuBarState createMenuBarState() => .new();
 

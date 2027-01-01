@@ -8,18 +8,13 @@ import 'package:flutter/services.dart'
     show DefaultProcessTextService, MethodChannel, MissingPluginException, PlatformException, SystemChannels;
 import 'package:url_launcher/url_launcher.dart' show LaunchMode, launchUrl;
 
-import '../components/mobile/floating_toolbar/index.dart';
-
 /// 为核心选区工具栏追加打开链接、分享和系统文本处理操作。
 abstract final class AndroidSelectionMenus {
   /// 右键菜单直接使用核心实现。
   static SelectionMenuBuilder get contextMenu => SelectionMenus.contextMenu;
 
   /// 浮动菜单只展示可用项，可通过 builder 替换整条工具栏。
-  static Widget toolbar(BuildContext context, SelectionMenuState state) => toolbarWith(
-    state,
-    builder: (context, items, {required isAbove}) => AndroidFloatingToolbar(items: items, isAbove: isAbove),
-  );
+  static Widget toolbar(BuildContext context, SelectionMenuState state) => toolbarWith(state);
 
   /// 复用标准命令、平台扩展与锚点定位，只替换按钮呈现方式。
   static Widget toolbarWith(SelectionMenuState state, {FloatingToolbarBuilder? builder}) =>

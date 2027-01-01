@@ -23,7 +23,7 @@ class AndroidToolbarExample extends HookWidget {
       spacing: 16,
       children: [
         // #region usage
-        AndroidFloatingToolbar(
+        FloatingToolbar(
           items: [
             .new(
               title: 'Smaller',

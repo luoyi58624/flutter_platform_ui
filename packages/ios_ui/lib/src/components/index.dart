@@ -24,8 +24,7 @@ export 'form/picker/index.dart'
 export 'form/picker_field/index.dart' show IosColorWell, IosPickerField;
 export 'form/stepper/index.dart' show IosStepper;
 export 'form/text_field/index.dart' show IosInputThemeData;
-export 'form/text_selection/index.dart'
-    show IosSelectionStyle, IosSelectionActionsBuilder, IosTextSelectionToolbar, IosMagnifier;
+export 'form/text_selection/index.dart' show IosSelectionStyle, IosSelectionActionsBuilder, IosMagnifier;
 export 'layout/scroll_view/index.dart' show IosScrollView, IosSliverNavigationBar, IosSliverScrollView;
 export 'layout/scrollbar/index.dart' show IosScrollbar;
 export 'layout/sliver_refresh/index.dart' show IosSliverRefreshControl;

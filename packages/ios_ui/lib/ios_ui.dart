@@ -111,6 +111,7 @@ export 'package:core_widgets/cores.dart'
         Progress,
         ProgressValue,
         ProgressShape,
+        FloatingToolbar,
         Menu,
         MenuItem,
         PopupPlacement,

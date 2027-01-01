@@ -1,6 +1,6 @@
 part of 'index.dart';
 
-extension on AndroidFloatingToolbar {
+extension on AndroidFloatingToolbarState {
   Style _m2Surface(StyleContext vars) {
     final ink = vars.isDark ? const Color(0xffe8eaed) : const Color(0xff222222);
     return .new(

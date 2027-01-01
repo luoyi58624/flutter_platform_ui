@@ -44,7 +44,7 @@ void main() {
       final editor = find.byWidgetPredicate((w) => w is Editable);
       await tester.longPressAt(tester.getTopLeft(editor) + Offset(20, 15));
       await tester.pumpAndSettle();
-      expect(find.byType(AndroidFloatingToolbar), findsOneWidget);
+      expect(find.byType(FloatingToolbar), findsOneWidget);
       expect(state.selection.isCollapsed, false);
     }
 

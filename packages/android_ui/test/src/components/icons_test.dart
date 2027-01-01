@@ -1,8 +1,12 @@
 import 'package:core_widgets/style.dart' show PlatformMenuStyle;
-import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:android_ui/android_ui.dart';
+
+class const _Icons(this.icons) extends Components {
+  @override
+  final PlatformIcons icons;
+}
 
 void main() {
   testWidgets('桌面预设转发到 Fluent 图标集', (tester) async {
@@ -54,7 +58,6 @@ void main() {
         SizedBox(
           width: 72,
           child: FloatingToolbar(
-            moreIcon: icons.more,
             items: [
               MenuItem(title: '复制'),
               MenuItem(title: '粘贴'),
@@ -63,7 +66,10 @@ void main() {
         ),
       ],
     );
+    final original = Components.instance;
+    addTearDown(() => Components.instance = original);
     for (final icons in [desktop, mobile]) {
+      Components.instance = _Icons(icons);
       await tester.pumpWidget(
         WidgetsApp(
           color: const Color(0xffffffff),

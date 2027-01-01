@@ -4,7 +4,7 @@ library;
 export 'src/cores/div/index.dart';
 export 'src/cores/editable/index.dart';
 export 'src/components/overlays/floating_toolbar/index.dart'
-    show FloatingToolbar, FloatingToolbarBuilder, FloatingToolbarInteraction;
+    show FloatingToolbar, FloatingToolbarBuilder, FloatingToolbarState;
 export 'src/components/basic/icon/index.dart';
 export 'src/cores/image/index.dart' show Image, ImageLoadInfo;
 export 'src/components/data/menu/index.dart';

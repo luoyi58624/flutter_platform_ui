@@ -1,4 +1,5 @@
 import 'package:android_ui/src/core.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:android_ui/android_ui.dart';
@@ -30,7 +31,7 @@ void main() {
         Center(
           child: SizedBox(
             width: 180,
-            child: AndroidFloatingToolbar(
+            child: FloatingToolbar(
               items: [
                 MenuItem(title: 'Copy', onPressed: () {}),
                 for (var i = 0; i < count; i++) MenuItem(title: 'Long action $i', onPressed: () {}),
@@ -47,15 +48,14 @@ void main() {
   testWidgets('旧版卡面、字号和明暗交互色；更多行不被普通 M2 菜单污染', (tester) async {
     for (final dark in [false, true]) {
       await tester.pumpWidget(scene(brightness: dark ? .dark : .light));
-      final toolbar = tester.widget<FloatingToolbar>(find.byType(FloatingToolbar));
-      final surface = toolbar.style!;
+      final surface = tester.widget<Div>(find.descendant(of: bar, matching: find.byType(Div)).first).style!;
       expect(surface.bgColor, dark ? Color(0xe82c2c2c) : Color(0xeafdfdfd));
       expect(surface.borderRadius, BorderRadius.circular(10));
       expect(surface.backdropFilter!.blur, 13);
       expect(surface.boxShadow, AndroidShadow.menu);
       expect((surface.fontSize, surface.fontWeight), (14, FontWeight.w600));
       expect(tester.getSize(bar).height, 42);
-      final action = toolbar.actionStyle!;
+      final action = tester.widget<Div>(row('Copy')).style!;
       expect(action.onHover!.bgColor, dark ? Color(0x14ffffff) : Color(0x0f000000));
       expect(action.onTap!.bgColor, dark ? Color(0x24ffffff) : Color(0x1a000000));
       expect(action.onDisabled!.opacity, .36);
@@ -76,7 +76,7 @@ void main() {
     final semantics = tester.ensureSemantics();
     await tester.pumpWidget(scene(direction: .rtl, outside: () => outside++));
     final original = tester.getRect(bar);
-    final nativeAndroid = tester.widget<FloatingToolbar>(find.byType(FloatingToolbar)).interaction == .touch;
+    final nativeAndroid = !kIsWeb && defaultTargetPlatform == .android;
     final moreSemantics = find
         .ancestor(
           of: more,
@@ -108,7 +108,7 @@ void main() {
       AndroidTestHost.build(
         Div(
           style: .new(vars: {Tokens.floatingToolbar: Style(fontSize: 18, borderRadius: .circular(16))}),
-          child: AndroidFloatingToolbar(
+          child: FloatingToolbar(
             style: .new(borderRadius: .circular(12)),
             actionStyle: Style(fontWeight: .w700),
             items: [
@@ -120,9 +120,10 @@ void main() {
         ),
       ),
     );
-    final toolbar = tester.widget<FloatingToolbar>(find.byType(FloatingToolbar));
-    expect(toolbar.style!.borderRadius, BorderRadius.circular(12));
-    expect((toolbar.actionStyle!.fontSize, toolbar.actionStyle!.fontWeight), (18, FontWeight.w700));
+    final surface = tester.widget<Div>(find.ancestor(of: row('Paste'), matching: find.byType(Div)).first).style!;
+    final action = tester.widget<Div>(row('Paste')).style!;
+    expect(surface.borderRadius, BorderRadius.circular(12));
+    expect((action.fontSize, action.fontWeight), (18, FontWeight.w700));
     // Flutter 的 Ahem 字体和设备字体字宽不同；两个操作各留 12×2，分隔线仅占 1。
     final textWidth = tester.getSize(label('Copy')).width + tester.getSize(label('Paste')).width;
     expect(tester.getSize(find.byType(FloatingToolbar)).width, closeTo(textWidth + 2 * 24 + 1, .001));

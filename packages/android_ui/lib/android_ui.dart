@@ -161,6 +161,7 @@ export 'package:core_widgets/cores.dart'
         ProgressValue,
         ProgressShape,
         PlatformIcons,
+        FloatingToolbar,
         Menu,
         MenuItem,
         Popup,
@@ -195,6 +196,5 @@ export 'src/components/feedback/message/index.dart' show AndroidMessage;
 export 'src/components/feedback/toast/index.dart' show AndroidToast;
 export 'src/components/form/input/index.dart' show AndroidInputThemeData;
 export 'src/components/layout/app_bar/index.dart' show AndroidAppBarThemeData;
-export 'src/components/mobile/floating_toolbar/index.dart' show AndroidFloatingToolbar;
 export 'src/components/navigation/tabs/index.dart' show AndroidTabsThemeData;
 export 'src/components/overlays/transitions.dart' show AndroidMenuTransitions;

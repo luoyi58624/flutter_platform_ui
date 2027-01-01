@@ -7,7 +7,7 @@ import 'package:ios_ui/ios_ui.dart';
 
 void main() {
   final field = find.byType(Input);
-  final bar = find.byType(IosTextSelectionToolbar);
+  final bar = find.byType(FloatingToolbar);
   final lens = find.byType(IosMagnifier);
   final menu = find.byType(Menu);
   const text = 'hello world again';

@@ -25,7 +25,7 @@ void main() {
     await tester.longPressAt(at);
     await tester.pumpAndSettle();
     expect(state.selection.textInside(start), 'marina');
-    final bar = find.byType(IosTextSelectionToolbar);
+    final bar = find.byType(FloatingToolbar);
     final bounds = tester.getRect(bar);
     expect(bounds.left, greaterThanOrEqualTo(0));
     expect(bounds.right, lessThanOrEqualTo(232));

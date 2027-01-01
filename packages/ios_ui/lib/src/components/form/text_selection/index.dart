@@ -42,61 +42,39 @@ class const IosSelectionStyle({
         builder: (context, _) => Menu(items: items, viewportPadding: const .all(8), onClose: state.close),
       );
     }
-    return SelectionMenus.toolbarWith(
-      state,
-      items: items,
-      builder: (context, items, {required isAbove}) => IosTextSelectionToolbar(items: items, isAbove: isAbove),
-    );
+    return SelectionMenus.toolbarWith(state, items: items);
   }
-}
-
-/// iOS 选区浮动工具栏。由 [IosSelectionStyle] 自动安装，也可用于自定义选区布局。
-/// 空间不足时收起尾部命令。编辑命令需要直接点击，不把栏外松手投影到剪切或粘贴。
-///
-/// [items] 可以使用 [MenuItem] 声明标题和回调。
-class const IosTextSelectionToolbar({
-  super.key,
-
-  /// 单层命令，禁用或没有回调的操作不可执行。
-  required final List<MenuItem> items,
-
-  /// 工具栏是否在选区上方，影响更多面板的展开方向。
-  final bool isAbove = true,
-
-  /// 面板和命令的外观。
-  final Style? style,
-  final Style? actionStyle,
-}) extends StatefulWidget {
-  @override
-  State<IosTextSelectionToolbar> createState() => _ToolbarState();
 }
 
 typedef _ToolbarSkin = ({double radius, double inset, double actionRadius, Filter filter});
 typedef _LensSkin = ({double width, Style? reflection});
 
-class _ToolbarState extends State<IosTextSelectionToolbar> with GlassSurface {
+/// iOS 更多面板锚定在箭头旁，只允许直接点按编辑命令。
+class IosFloatingToolbarState extends FloatingToolbarState with GlassSurface {
   @override
   bool get needsLens => true;
 
   @override
-  Widget build(BuildContext context) {
+  bool get touchSelection => false;
+
+  @override
+  Object get moreIcon => const Icon.svg(
+    '<svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" '
+    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    matchTextDirection: true,
+  );
+
+  @override
+  (Style, Style, MenuStyle) buildDefaultStyle() {
+    final (style, actionStyle, _) = super.buildDefaultStyle();
     final skin = ControlSkin.of(context);
     final contrast = MediaQuery.maybeHighContrastOf(context) == true;
     final appearance = skin.liquid ? _ios26 : _ios18;
     final menu = IosMenuState.styleOf(context);
     final panel = menu.style!;
     final ink = Div.of(context).textColor;
-    return FloatingToolbar(
-      items: widget.items,
-      isAbove: widget.isAbove,
-      interaction: .anchored,
-      overflowStyle: menu,
-      moreIcon: const Icon.svg(
-        '<svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" '
-        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-        matchTextDirection: true,
-      ),
-      style: Style(
+    return (
+      Style(
         borderRadius: .circular(appearance.radius),
         padding: .all(appearance.inset),
         bgColor: panel.bgColor,
@@ -104,14 +82,15 @@ class _ToolbarState extends State<IosTextSelectionToolbar> with GlassSurface {
         boxShadow: panel.boxShadow,
         color: ink,
         onDark: .new(color: ink, bgColor: panel.bgColor),
-      ).merge(widget.style),
-      actionStyle: Style(
+      ).merge(style),
+      Style(
         color: ink,
         fontSize: 15,
         fontWeight: .w500,
         borderRadius: .circular(appearance.actionRadius),
         onTap: .new(bgColor: ink.withValues(alpha: .12)),
-      ).merge(widget.actionStyle),
+      ).merge(actionStyle),
+      menu,
     );
   }
 }

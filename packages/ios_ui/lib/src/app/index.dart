@@ -71,6 +71,9 @@ class IosComponents extends Components {
   IosInputState createInputState() => .new();
 
   @override
+  IosFloatingToolbarState createFloatingToolbarState() => .new();
+
+  @override
   IosProgressState createProgressState() => .new();
 
   @override

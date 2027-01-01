@@ -1,11 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:core_widgets/cores.dart';
-
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/rendering.dart' show RenderFlex;
 
-import '../../app/index.dart' show Components, TokenExt;
+import '../../app/index.dart' show Components, TokenExt, Tokens;
 import '../../../foundation/viewport_bounds.dart';
 import '../../../styles/menu.dart';
 import '../../../styles/menu/platform.dart';
@@ -27,15 +26,6 @@ import '../../../cores/popup/popup.dart' show PassiveEscape;
 /// ```
 typedef FloatingToolbarBuilder = Widget Function(BuildContext context, List<MenuItem> items, {required bool isAbove});
 
-/// 更多面板与主栏如何交接触屏操作。
-enum FloatingToolbarInteraction {
-  /// 主栏缩小，更多面板覆盖尾侧，支持按住滑选，外部首次点击仅关闭面板。
-  touch,
-
-  /// 主栏保持原位，面板锚定三点，使用普通点击，外部点击可继续落到正文。
-  anchored,
-}
-
 /// 移动端选区工具条。选区宿主决定何时显示，放不下的命令使用触屏 [Menu]，
 /// 展开时保留主栏和当前选区焦点。
 class const FloatingToolbar({
@@ -55,35 +45,40 @@ class const FloatingToolbar({
 
   /// 按钮外观和文字样式。文字测量与实际绘制使用同一份解析结果。
   final Style? actionStyle,
-
-  /// 更多菜单的外观，未指定时沿用基础移动菜单，不继承普通命令菜单的品牌行装饰。
-  final MenuStyle? overflowStyle,
-
-  /// 收纳按钮图标。
-  final Object? moreIcon,
-
-  /// 默认为触屏滑选模式；品牌组件可为 iOS、Web 选择普通锚点模式。
-  final FloatingToolbarInteraction interaction = .touch,
 }) extends StatefulWidget {
   @override
-  State<FloatingToolbar> createState() => _FloatingToolbarState();
+  // ignore: no_logic_in_create_state
+  FloatingToolbarState createState() => Components.instance.createFloatingToolbarState();
 }
 
-/// 控制选区工具条的更多操作面板。
-class _FloatingToolbarState extends State<FloatingToolbar> {
+/// 测量、命令分发和更多面板共用。平台只决定面板外观和是否按住滑选。
+class FloatingToolbarState extends State<FloatingToolbar> {
+  /// 开启时主栏缩小，按住滑选，外部首次点击仅关闭；否则锚定三点并保留正文点击。
+  @protected
+  bool get touchSelection => true;
+
+  /// 默认使用当前设计的更多图标。
+  @protected
+  Object get moreIcon => Components.instance.icons.more;
+
+  /// 工具条、按钮和更多面板的样式。测量和显示共享同一份按钮样式。
+  @protected
+  (Style, Style?, MenuStyle?) buildDefaultStyle() =>
+      (StyleContext(context).getStyle(Tokens.floatingToolbar, widget.style) ?? const .new(), widget.actionStyle, null);
+
   static const _row = MobileActionStyle.rowHeight;
   static const _moreWidth = 44.0;
 
   final _probe = GlobalKey();
   final _more = GlobalKey<_OverflowState>();
-  bool get _touch => widget.interaction == .touch;
 
   @override
   Widget build(BuildContext context) {
     final items = widget.items;
     if (items.isEmpty) return const Div();
-    final panelStyle = MobileActionStyle.toolbar.merge(widget.style).resolveEnvironment(context);
-    final actionStyle = widget.actionStyle?.resolveEnvironment(context);
+    final (surface, actionPreset, menu) = buildDefaultStyle();
+    final panelStyle = MobileActionStyle.toolbar.merge(surface).resolveEnvironment(context);
+    final actionStyle = actionPreset?.resolveEnvironment(context);
     final dark = ThemeModeProvider.isDark(context);
     final ink = dark ? MobileActionStyle.darkInk : MobileActionStyle.ink;
     Widget panel(Widget child) => Div(style: panelStyle, child: child);
@@ -91,13 +86,13 @@ class _FloatingToolbarState extends State<FloatingToolbar> {
     Widget action(MenuItem item, {double? moreWidth, bool measuring = false}) {
       final more = moreWidth != null;
       if (item.isDivider) {
-        return Div(style: Style(width: 1, height: 20, bgColor: Div.of(context).dividerColor));
+        return Div(style: .new(width: 1, height: 20, bgColor: Div.of(context).dividerColor));
       }
       final run = item.disabled ? null : item.onPressed;
       void invoke() {
         if (run == null) return;
         final overflow = _more.currentState;
-        if (_touch && overflow != null && overflow.isOpen) {
+        if (touchSelection && overflow != null && overflow.isOpen) {
           overflow.hide();
         } else {
           run();
@@ -108,8 +103,8 @@ class _FloatingToolbarState extends State<FloatingToolbar> {
         width: moreWidth,
         widthFactor: more ? null : 1,
         height: _row,
-        borderRadius: _touch ? (more ? BorderRadius.circular(_row / 2) : null) : panelStyle.borderRadius,
-        alignment: Alignment.center,
+        borderRadius: touchSelection ? (more ? BorderRadius.circular(_row / 2) : null) : panelStyle.borderRadius,
+        alignment: .center,
         padding: more ? EdgeInsets.zero : const EdgeInsets.symmetric(horizontal: 12),
         opacity: run == null ? MobileActionStyle.disabledOpacity : 1,
         onHover: run == null ? null : Style(bgColor: ink.withValues(alpha: dark ? .08 : .06)),
@@ -118,8 +113,8 @@ class _FloatingToolbarState extends State<FloatingToolbar> {
       final content = more
           ? Div(
               key: const ValueKey('floating-toolbar-more'),
-              style: Style(width: 18, height: 18, iconSize: 18, iconColor: ink, alignment: .center),
-              child: widget.moreIcon ?? Components.instance.icons.more,
+              style: .new(width: 18, height: 18, iconSize: 18, iconColor: ink, alignment: .center),
+              child: moreIcon,
             )
           : Row(
               mainAxisSize: .min,
@@ -127,10 +122,10 @@ class _FloatingToolbarState extends State<FloatingToolbar> {
               children: [
                 for (final part in _parts(item))
                   if (part is String)
-                    Text(part, style: const Style(maxLines: 1, softWrap: false))
+                    Text(part, style: const .new(maxLines: 1, softWrap: false))
                   else
                     // 自定义图标只挂载一次，测量时保留同尺寸的空位。
-                    Div(style: const Style(width: 20, height: 20), child: measuring ? null : part),
+                    Div(style: const .new(width: 20, height: 20), child: measuring ? null : part),
               ],
             );
       if (measuring) return Div(disabled: run == null, style: style, child: content);
@@ -138,7 +133,7 @@ class _FloatingToolbarState extends State<FloatingToolbar> {
         disabled: run == null,
         style: style,
         event: run == null ? null : .new(onTap: (_) => invoke()),
-        semantics: Semantics(
+        semantics: .new(
           container: true,
           mergeDescendants: true,
           button: true,
@@ -149,7 +144,7 @@ class _FloatingToolbarState extends State<FloatingToolbar> {
         ),
         child: content,
       );
-      return _touch ? TouchAction(enabled: run != null, child: button) : button;
+      return touchSelection ? TouchAction(enabled: run != null, child: button) : button;
     }
 
     // 两行按顺序参与同一次布局。测量行保留面板内宽，但不撑大工具条，也不参与交互。
@@ -162,7 +157,7 @@ class _FloatingToolbarState extends State<FloatingToolbar> {
         TickerMode(
           enabled: false,
           child: Div(
-            style: const Style(widthFactor: 0, heightFactor: 0),
+            style: const .new(widthFactor: 0, heightFactor: 0),
             child: panel(
               Row(key: _probe, mainAxisSize: .min, children: [for (final item in items) action(item, measuring: true)]),
             ),
@@ -179,7 +174,7 @@ class _FloatingToolbarState extends State<FloatingToolbar> {
             final widths = [
               for (var child = row.firstChild; child != null; child = row.childAfter(child)) child.size.width,
             ];
-            return _arrange(context, row.constraints.maxWidth, widths, panel, action);
+            return _arrange(context, row.constraints.maxWidth, widths, panel, action, menu);
           },
         ),
       ],
@@ -193,6 +188,7 @@ class _FloatingToolbarState extends State<FloatingToolbar> {
     List<double> widths,
     Widget Function(Widget) panel,
     Widget Function(MenuItem, {double? moreWidth}) action,
+    MenuStyle? menu,
   ) {
     final items = widget.items;
     var count = items.length;
@@ -206,7 +202,7 @@ class _FloatingToolbarState extends State<FloatingToolbar> {
     if (count < items.length && Overlay.maybeOf(context) == null) {
       return panel(
         Div(
-          style: const Style(height: _row),
+          style: const .new(height: _row),
           child: Scroll(
             primary: false,
             scrollAxis: .horizontal,
@@ -220,7 +216,7 @@ class _FloatingToolbarState extends State<FloatingToolbar> {
     final buttons = [for (final item in items.take(count)) action(item)];
     if (count == items.length) {
       final row = Row(mainAxisSize: .min, children: buttons);
-      return panel(_touch ? TouchActionScope(child: row) : row);
+      return panel(touchSelection ? TouchActionScope(child: row) : row);
     }
 
     final moreWidth = math.min(limit, _moreWidth);
@@ -241,10 +237,10 @@ class _FloatingToolbarState extends State<FloatingToolbar> {
           ),
     ];
     final zh = Localizations.maybeLocaleOf(context)?.languageCode == 'zh';
-    final menuStyle = widget.overflowStyle == null ? PlatformMenuStyle.mobile : SystemMenuStyle(widget.overflowStyle!);
+    final menuStyle = menu == null ? PlatformMenuStyle.mobile : SystemMenuStyle(menu);
     return _Overflow(
       key: _more,
-      interaction: widget.interaction,
+      touch: touchSelection,
       menuStyle: menuStyle,
       enabled: items.any((item) => !item.disabled && item.onPressed != null),
       isAbove: widget.isAbove,
@@ -273,7 +269,7 @@ class _FloatingToolbarState extends State<FloatingToolbar> {
             ),
           ],
         );
-        return _touch ? TouchActionScope(child: row) : row;
+        return touchSelection ? TouchActionScope(child: row) : row;
       },
       items: rest,
     );
@@ -311,7 +307,7 @@ class const _Overflow({
   required final Widget Function(Widget) surface,
   required final Widget Function(bool open) row,
   required final List<MenuItem> items,
-  required final FloatingToolbarInteraction interaction,
+  required final bool touch,
   required final MenuStyle menuStyle,
 }) extends StatefulWidget {
   @override
@@ -321,20 +317,19 @@ class const _Overflow({
 const _barScale = .9;
 
 class _OverflowState extends State<_Overflow> with SingleTickerProviderStateMixin {
-  bool get _touch => widget.interaction == .touch;
   final _portal = OverlayPortalController();
   final _link = LayerLink();
   final _anchor = GlobalKey();
   Key? _menuKey;
   late final _motion = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 190),
-    reverseDuration: Duration(milliseconds: _touch ? 180 : 115),
+    duration: const .new(milliseconds: 190),
+    reverseDuration: .new(milliseconds: widget.touch ? 180 : 115),
   );
   late final _progress = CurvedAnimation(
     parent: _motion,
     curve: Curves.easeOutCubic,
-    reverseCurve: _touch ? Curves.easeInOutSine : Curves.easeOutCubic,
+    reverseCurve: widget.touch ? Curves.easeInOutSine : Curves.easeOutCubic,
   );
   bool _expanded = false;
   bool get isOpen => _expanded && widget.enabled;
@@ -370,8 +365,8 @@ class _OverflowState extends State<_Overflow> with SingleTickerProviderStateMixi
   @override
   void didUpdateWidget(_Overflow oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _motion.reverseDuration = Duration(milliseconds: _touch ? 180 : 115);
-    _progress.reverseCurve = _touch ? Curves.easeInOutSine : Curves.easeOutCubic;
+    _motion.reverseDuration = .new(milliseconds: widget.touch ? 180 : 115);
+    _progress.reverseCurve = widget.touch ? Curves.easeInOutSine : Curves.easeOutCubic;
     if (_expanded && !widget.enabled) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && !widget.enabled) hide();
@@ -401,13 +396,13 @@ class _OverflowState extends State<_Overflow> with SingleTickerProviderStateMixi
         key: _anchor,
         link: _link,
         child: ScaleTransition(
-          scale: _progress.drive(Tween(begin: 1.0, end: _touch ? _barScale : 1.0)),
+          scale: _progress.drive(Tween(begin: 1.0, end: widget.touch ? _barScale : 1.0)),
           child: KeyedSubtree(
             key: const ValueKey('floating-toolbar-bar'),
             // 只淡化按钮，保留主栏的背景模糊。
             child: widget.surface(
               FadeTransition(
-                opacity: _progress.drive(Tween(begin: 1.0, end: _touch ? .65 : 1.0)),
+                opacity: _progress.drive(Tween(begin: 1.0, end: widget.touch ? .65 : 1.0)),
                 child: widget.row(isOpen),
               ),
             ),
@@ -435,30 +430,30 @@ class _OverflowState extends State<_Overflow> with SingleTickerProviderStateMixi
         final bounds = MatrixUtils.transformRect(transform, Offset.zero & anchor.size);
         final moreX = rtl ? widget.moreWidth / 2 : anchor.size.width - widget.moreWidth / 2;
         final more = MatrixUtils.transformPoint(transform, Offset(moreX, anchor.size.height / 2));
-        final bar = _touch
+        final bar = widget.touch
             ? Rect.fromCenter(center: bounds.center, width: bounds.width * _barScale, height: bounds.height * _barScale)
             : Rect.fromCenter(center: more, width: widget.moreWidth, height: bounds.height);
         final width = math.min(widget.width, safe.width);
-        final trailing = _touch ? (rtl ? bar.left : bar.right) : more.dx + (rtl ? -8 : 8);
+        final trailing = widget.touch ? (rtl ? bar.left : bar.right) : more.dx + (rtl ? -8 : 8);
         final left = (rtl ? trailing : trailing - width)
             .clamp(safe.left, math.max(safe.left, safe.right - width))
             .toDouble();
-        final overlap = _touch ? bar.height * .8 : bar.height - 4;
+        final overlap = widget.touch ? bar.height * .8 : bar.height - 4;
         final bottom = (bar.top + overlap).clamp(safe.top, safe.bottom);
         final start = (bar.bottom - overlap).clamp(safe.top, safe.bottom);
         final up = bottom - safe.top, down = safe.bottom - start;
-        final preferred = _touch
+        final preferred = widget.touch
             ? widget.height
             : math.min(widget.height, 2 * MobileActionStyle.rowHeight + 2 * MobileActionStyle.edge);
         final above = widget.isAbove ? up >= preferred || up >= down : down < preferred && up > down;
-        final height = math.min(widget.height, _touch ? safe.height : (above ? up : down));
+        final height = math.min(widget.height, widget.touch ? safe.height : (above ? up : down));
         if (width <= 0 || height <= 0) return const Div();
-        final top = _touch
+        final top = widget.touch
             ? (above ? bottom - height : start).clamp(safe.top, math.max(safe.top, safe.bottom - height)).toDouble()
             : (above ? bottom - height : start);
         final pivot = Alignment(
           2 * ((more.dx - left) / width).clamp(0.0, 1.0) - 1,
-          _touch
+          widget.touch
               ? 2 * ((more.dy - top) / height).clamp(0.0, 1.0) - 1
               : above
               ? 1
@@ -470,7 +465,7 @@ class _OverflowState extends State<_Overflow> with SingleTickerProviderStateMixi
           autofocus: false,
           items: widget.items,
           style: widget.menuStyle,
-          touchSelection: _touch,
+          touchSelection: widget.touch,
           onClose: hide,
         );
         return IgnorePointer(
@@ -484,7 +479,7 @@ class _OverflowState extends State<_Overflow> with SingleTickerProviderStateMixi
                   groupId: group,
                   child: Stack(
                     children: [
-                      if (_touch)
+                      if (widget.touch)
                         // 弹层外的第一次点击只收回本层，不能落到主栏或下面的正文。
                         Positioned.fill(
                           child: Div(event: .new(onTap: (_) => hide())),
@@ -502,9 +497,9 @@ class _OverflowState extends State<_Overflow> with SingleTickerProviderStateMixi
                             opacity: _motion.drive(CurveTween(curve: const Interval(0, .7, curve: Curves.easeOut))),
                             child: ScaleTransition(
                               alignment: pivot,
-                              scale: _progress.drive(Tween(begin: _touch ? .18 : .62, end: 1.0)),
+                              scale: _progress.drive(Tween(begin: widget.touch ? .18 : .62, end: 1.0)),
                               child: TapRegion(
-                                onTapOutside: _touch || !isOpen ? null : (_) => hide(),
+                                onTapOutside: widget.touch || !isOpen ? null : (_) => hide(),
                                 child: KeyedSubtree(key: const ValueKey('floating-toolbar-overflow'), child: panel),
                               ),
                             ),
