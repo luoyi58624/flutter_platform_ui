@@ -27,10 +27,9 @@ controller.resetTransform();
 | --- | --- |
 | itemCount / itemBuilder | 项目数量与内容构建，内容按视口尺寸布局 |
 | pageSpacing | 相邻项间距，默认 16 |
-| maxScale / doubleTapScale | 最大缩放与双击目标，默认 4 / 2.5 |
+| maxScale / doubleTapScale | 最大缩放与双击目标，默认 4 / 2.5；双击目标设为 1 时不等待双击 |
 | enableRotation | 是否允许双指旋转，默认 true |
-| enableDoubleTap | 是否启用双击放大或还原，默认 true |
-| enableWheelZoom / wheelZoomSensitivity | 鼠标滚轮缩放，默认启用，敏感度 0.002 |
+| wheelZoomSensitivity | 鼠标滚轮缩放，默认 0.002，设为 0 时保留给外层滚动 |
 | onPressed | 单击回调；启用双击后等待双击判定窗口结束 |
 | onIndexChanged | 当前项切换回调 |
 | onVerticalDragStart / Update / End | 未缩放时的纵向拖动，可用于上层下拉关闭；未声明时留给祖先处理 |
@@ -43,7 +42,7 @@ controller.resetTransform();
 | index | 当前项索引，变化时通知控制器监听者 |
 | page | 连续翻页位置的 ValueListenable，整数表示停在对应项 |
 | scale / rotation / translation | 读取当前项的缩放、旋转和中心偏移 |
-| jumpToPage / animateToPage | 立即或动画切换项目 |
+| jumpToPage / animateToPage | 立即或动画切换项目；动画完成或被打断后返回的 Future 才完成 |
 | resetTransform | 还原当前项变换，可传 animate: false |
 | zoomTo | 围绕视口中心缩放，限制在 1 到 maxScale，可传 animate: false |
 | rotateBy | 旋转指定弧度，默认顺时针九十度 |

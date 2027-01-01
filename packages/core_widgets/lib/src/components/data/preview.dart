@@ -17,7 +17,7 @@ class PreviewController extends ChangeNotifier {
 
   int _index;
   final ValueNotifier<double> _page;
-  _PreviewEngine? _engine;
+  _PreviewState? _state;
 
   /// 当前项：手势越过整页、第二指落下切换操作项或松手吸附完成时更新，并通知监听者。
   int get index => _index;
@@ -26,47 +26,47 @@ class PreviewController extends ChangeNotifier {
   ValueListenable<double> get page => _page;
 
   /// 当前项的缩放倍数。
-  double get scale => _engine?._active.scale ?? 1;
+  double get scale => _state?._active.scale ?? 1;
 
   /// 当前项的旋转弧度。
-  double get rotation => _engine?._active.rotation ?? 0;
+  double get rotation => _state?._active.rotation ?? 0;
 
   /// 当前项中心相对视口中心的平移。
-  Offset get translation => _engine?._active.offset ?? Offset.zero;
+  Offset get translation => _state?._active.offset ?? Offset.zero;
 
   /// 立即切换到 [index] 并还原变换。
   void jumpToPage(int index) {
-    final engine = _engine;
-    if (engine != null) return engine.jumpToPage(index);
+    final state = _state;
+    if (state != null) return state._jumpToPage(index);
     _setIndex(index);
     _page.value = index.toDouble();
   }
 
-  /// 以动画切换到 [index]。
+  /// 以动画切换到 [index]；动画结束或被下一次操作中断时完成。
   Future<void> animateToPage(
     int index, {
-    Duration duration = const Duration(milliseconds: 300),
+    Duration duration = const .new(milliseconds: 300),
     Curve curve = Curves.easeOutCubic,
   }) {
-    final engine = _engine;
-    if (engine != null) return engine.animateToPage(index, duration, curve);
+    final state = _state;
+    if (state != null) return state._animateToPage(index, duration, curve);
     jumpToPage(index);
     return Future.value();
   }
 
   /// 还原当前项的缩放、旋转与平移。
-  void resetTransform({bool animate = true}) => _engine?.resetTransform(animate: animate);
+  void resetTransform({bool animate = true}) => _state?._applyTransform(1, 0, .zero, animate: animate);
 
   /// 围绕视口中心缩放当前项，倍数限制在视图允许的范围内。
   void zoomTo(double scale, {bool animate = true}) {
     assert(scale.isFinite && scale > 0);
-    _engine?.transformTo(scale: scale, animate: animate);
+    _state?._transformTo(scale, rotation, animate: animate);
   }
 
   /// 将当前项旋转指定弧度，默认顺时针旋转九十度。
   void rotateBy([double radians = math.pi / 2]) {
     assert(radians.isFinite);
-    _engine?.transformTo(rotation: rotation + radians, animate: true);
+    _state?._transformTo(scale, rotation + radians);
   }
 
   void _setIndex(int value) {
@@ -106,19 +106,13 @@ class const Preview({
   /// 最大缩放倍数，捏合越界时带阻尼，松手回弹。
   final double maxScale = 4,
 
-  /// 双击放大的目标倍数；已缩放或旋转时双击还原。
+  /// 双击的目标倍数；已变换时双击还原。设为 1 可关闭双击，单击无需等待。
   final double doubleTapScale = 2.5,
 
   /// 是否允许双指旋转。
   final bool enableRotation = true,
 
-  /// 是否启用双击缩放；启用后单击回调延迟到双击判定窗口结束。
-  final bool enableDoubleTap = true,
-
-  /// 是否响应鼠标滚轮缩放。
-  final bool enableWheelZoom = true,
-
-  /// 滚轮每逻辑像素对应的缩放指数。
+  /// 每逻辑像素的滚轮缩放指数。设为 0 时滚轮交给祖先。
   final double wheelZoomSensitivity = 0.002,
 
   /// 单击回调，常用于切换上层外观。
@@ -137,110 +131,117 @@ class const Preview({
   final GestureDragEndCallback? onVerticalDragEnd,
 
   /// 视口裁剪行为。
-  final Clip clipBehavior = Clip.hardEdge,
+  final Clip clipBehavior = .hardEdge,
 }) extends StatefulWidget {
-  this : assert(maxScale >= 1), assert(doubleTapScale >= 1), assert(pageSpacing >= 0);
+  this : assert(itemCount >= 0), assert(maxScale >= 1), assert(doubleTapScale >= 1), assert(pageSpacing >= 0);
 
   @override
   State<Preview> createState() => _PreviewState();
 }
 
-// 引擎自己持有 Ticker，用 State 管理生命周期，保证停止与释放顺序可控。
-class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
-  late final _PreviewEngine _engine = _PreviewEngine(this, widget);
-  PreviewController? _fallback;
+/// 平移、缩放与翻页只刷新变换节点，不重新构建内容。
+final class _Signal extends ChangeNotifier {
+  void notify() => notifyListeners();
+}
 
-  PreviewController get _controller => widget.controller ?? (_fallback ??= PreviewController());
+/// offset 为当前项中心相对视口中心的偏移。
+typedef _ItemState = ({double scale, double rotation, Offset offset});
+
+enum _Mode { idle, ignored, pan, vertical }
+
+class _PreviewState extends State<Preview> with SingleTickerProviderStateMixin {
+  late final Ticker _ticker;
+  late PreviewController _controller;
+  final _changed = _Signal();
+  Size _size = .zero;
 
   @override
   void initState() {
     super.initState();
-    _engine
-      ..attach(_controller)
-      ..structure.addListener(_rebuild);
+    _ticker = createTicker(_tick);
+    _attach();
   }
 
   @override
   void didUpdateWidget(Preview oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _engine
-      ..widget = widget
-      ..attach(_controller);
+    if (oldWidget.controller != widget.controller) {
+      _detach(oldWidget);
+      _attach();
+    } else if (_count < oldWidget.itemCount) {
+      _stopMotion();
+      _items.removeWhere((index, _) => index >= _count);
+      _restorePage();
+    }
+  }
+
+  void _attach() {
+    _controller = widget.controller ?? PreviewController();
+    assert(_controller._state == null, '一个 PreviewController 不能同时挂载多个 Preview。');
+    _controller._state = this;
+    _restorePage();
+  }
+
+  /// 项目缩减或重新挂载时只保留有效页。控制器还可能供祖先监听，布局中不直接通知。
+  void _restorePage() {
+    final controller = _controller;
+    _anchor = controller.index.clamp(0, math.max(0, _count - 1));
+    if (controller.index == _anchor && _page == _anchor) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _controller != controller || _frame != null) return;
+      controller._setIndex(_anchor);
+      _setPage(_anchor.toDouble());
+    });
+  }
+
+  /// 换控制器和离树都必须停止原会话；只释放自己创建的控制器。
+  void _detach(Preview previous) {
+    _stopMotion();
+    _doubleTapTimer?.cancel();
+    _points.clear();
+    _items.clear();
+    _panZoomPointer = null;
+    _controller._state = null;
+    if (previous.controller == null) _controller.dispose();
   }
 
   @override
   void dispose() {
-    _engine.dispose();
-    _fallback?.dispose();
+    _detach(widget);
+    _ticker.dispose();
+    _changed.dispose();
     super.dispose();
   }
 
-  void _rebuild() => setState(() {});
-
   @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        _engine.size = constraints.biggest;
-        return Div(
-          style: Style(clipBehavior: widget.clipBehavior),
-          event: _engine.event,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              for (final index in _engine.mounted)
-                KeyedSubtree(
-                  key: ValueKey(index),
-                  child: _ItemTransform(engine: _engine, index: index, child: widget.itemBuilder(context, index)),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      _size = constraints.biggest;
+      _mountedKey = _visible;
+      return Div(
+        style: .new(clipBehavior: widget.clipBehavior),
+        event: _event,
+        child: Stack(
+          fit: .expand,
+          children: [
+            for (final index in _mountedKey)
+              ListenableBuilder(
+                key: ValueKey(index),
+                listenable: _changed,
+                builder: (_, child) => Div(
+                  style: .new(transform: Transform.matrix4(_matrixFor(index), origin: .topLeft)),
+                  child: child,
                 ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-}
-
-// 翻页位移与该项自身变换合成一个矩阵，每帧只重建变换节点，内容子树保持原实例。
-class const _ItemTransform({
-  required final _PreviewEngine engine,
-  required final int index,
-  required final Widget child,
-}) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: engine.changed,
-    builder: (context, child) => Div(
-      style: Style(transform: Transform.matrix4(engine.matrixFor(index), origin: .topLeft)),
-      child: child,
-    ),
-    child: child,
+                child: widget.itemBuilder(context, index),
+              ),
+          ],
+        ),
+      );
+    },
   );
-}
-
-final class _Signal extends ChangeNotifier {
-  void notify() => notifyListeners();
-}
-
-/// 单项的缩放、旋转与平移；平移为该项中心相对视口中心的偏移。
-final class _ItemState {
-  double scale = 1;
-  double rotation = 0;
-  Offset offset = Offset.zero;
-}
-
-enum _Mode { idle, ignored, pan, vertical }
-
-/// 预览手势与变换状态机：多指跟踪、模式锁定、位移分配（当前项 → 翻页）、松手惯性与吸附。
-final class _PreviewEngine {
-  _PreviewEngine(TickerProvider vsync, this.widget) {
-    _ticker = vsync.createTicker(_tick);
-  }
-
-  late final Ticker _ticker;
 
   /// 整个会话只接收同一条原始输入路线；内容的绘制变换不改变视口坐标。
-  late final event = Event(
+  late final _event = Event(
     onPointerDown: _down,
     onPointerMove: _move,
     onPointerUp: _up,
@@ -250,16 +251,6 @@ final class _PreviewEngine {
     onPointerPanZoomEnd: _panZoomEnd,
     onPointerSignal: _pointerSignal,
   );
-  Preview widget;
-  PreviewController? _controller;
-  Size size = Size.zero;
-
-  /// 挂载项集合变化时通知组件重建。
-  final structure = _Signal();
-
-  /// 翻页位置或任一项变换变化时通知变换节点。
-  final changed = _Signal();
-
   // 当前操作项；每项各自保存变换，离开视口或吸附到其他项后复位。
   int _anchor = 0;
   final _items = <int, _ItemState>{};
@@ -269,7 +260,7 @@ final class _PreviewEngine {
   final _points = <int, Offset>{};
   int? _sharedPointer;
   Offset _localDown = Offset.zero, _globalDown = Offset.zero;
-  PointerDeviceKind _kind = PointerDeviceKind.touch;
+  PointerDeviceKind _kind = .touch;
   _Mode _mode = _Mode.idle;
   bool get _claimed => _mode == _Mode.pan || _mode == _Mode.vertical;
   bool? _rotating;
@@ -301,36 +292,18 @@ final class _PreviewEngine {
 
   // 动画：一个 Ticker 承载吸附、惯性、双击与翻页动画，返回 false 表示结束。
   bool Function(double seconds)? _frame;
-  Completer<void>? _pageAnimation;
 
-  double get _page => _controller!._page.value;
+  double get _page => _controller._page.value;
   int get _count => widget.itemCount;
-  Offset get _center => size.center(Offset.zero);
+  Offset get _center => _size.center(Offset.zero);
   double get _slop => computeHitSlop(_kind, null);
-  double get _stride => size.width + widget.pageSpacing;
-  _ItemState get _active => _items.putIfAbsent(_anchor, _ItemState.new);
-
-  void attach(PreviewController controller) {
-    if (identical(_controller, controller)) return;
-    _controller?._engine = null;
-    _controller = controller.._engine = this;
-    _anchor = controller._index;
-    _items.clear();
-  }
-
-  void dispose() {
-    _stopMotion();
-    _doubleTapTimer?.cancel();
-    _ticker.dispose();
-    if (_controller?._engine == this) _controller!._engine = null;
-    structure.dispose();
-    changed.dispose();
-  }
+  double get _stride => _size.width + widget.pageSpacing;
+  _ItemState get _active => _items[_anchor] ?? (scale: 1.0, rotation: 0.0, offset: Offset.zero);
 
   // ───────────────────────── 挂载与翻页 ─────────────────────────
 
   /// 需要挂载的项：当前项及其两侧，再加翻页位置跨越的两项。
-  List<int> get mounted {
+  List<int> get _visible {
     if (_count <= 0) return const [];
     final page = _page;
     final indices = {_anchor - 1, _anchor, _anchor + 1, page.floor(), page.ceil()}.toList()..sort();
@@ -341,23 +314,23 @@ final class _PreviewEngine {
   }
 
   void _setPage(double value) {
-    _controller!._page.value = value;
-    changed.notify();
+    _controller._page.value = value;
+    _changed.notify();
     _syncStructure();
   }
 
   void _syncStructure() {
-    final next = mounted;
+    final next = _visible;
     if (listEquals(next, _mountedKey)) return;
     _mountedKey = next;
     _items.removeWhere((index, _) => !next.contains(index));
-    structure.notify();
+    setState(() {});
   }
 
   void _setAnchor(int index) {
     if (index == _anchor) return;
     _anchor = index;
-    _controller!._setIndex(index);
+    _controller._setIndex(index);
     widget.onIndexChanged?.call(index);
     _syncStructure();
   }
@@ -365,9 +338,8 @@ final class _PreviewEngine {
   // 停到某一项后，其余项的变换复位。
   void _settleAt(int index) {
     _setAnchor(index);
-    _setPage(index.toDouble());
     _items.removeWhere((key, _) => key != index);
-    changed.notify();
+    _setPage(index.toDouble());
   }
 
   double _shiftOf(int index) => (index - _page) * _stride;
@@ -377,7 +349,7 @@ final class _PreviewEngine {
 
   // ───────────────────────── 变换几何 ─────────────────────────
 
-  Matrix4 matrixFor(int index) {
+  Matrix4 _matrixFor(int index) {
     final shift = _shiftOf(index);
     final item = _items[index];
     if (item == null) return Matrix4.translationValues(shift, 0, 0);
@@ -389,20 +361,17 @@ final class _PreviewEngine {
   }
 
   void _setTransform(double scale, double rotation, Offset offset) {
-    _active
-      ..scale = scale
-      ..rotation = rotation
-      ..offset = offset;
-    changed.notify();
+    _items[_anchor] = (scale: scale, rotation: rotation, offset: offset);
+    _changed.notify();
   }
 
   /// 旋转缩放后的内容外接框超出视口的一半，即各轴可平移的范围。
   Offset _range(double scale, double rotation) {
     final cos = math.cos(rotation).abs();
     final sin = math.sin(rotation).abs();
-    final width = size.width * scale * cos + size.height * scale * sin;
-    final height = size.width * scale * sin + size.height * scale * cos;
-    return Offset(math.max(0, (width - size.width) / 2), math.max(0, (height - size.height) / 2));
+    final width = _size.width * scale * cos + _size.height * scale * sin;
+    final height = _size.width * scale * sin + _size.height * scale * cos;
+    return Offset(math.max(0, (width - _size.width) / 2), math.max(0, (height - _size.height) / 2));
   }
 
   Offset _clampOffset(Offset offset, double scale, double rotation) {
@@ -434,29 +403,14 @@ final class _PreviewEngine {
   }
 
   static double _angleDelta(double to, double from) {
-    var delta = to - from;
-    while (delta > math.pi) {
-      delta -= 2 * math.pi;
-    }
-    while (delta < -math.pi) {
-      delta += 2 * math.pi;
-    }
-    return delta;
+    final delta = (to - from).remainder(2 * math.pi);
+    return delta.abs() <= math.pi ? delta : delta - delta.sign * 2 * math.pi;
   }
 
   // 捏合越界阻尼：边界处连续，越界越远越难拉。
-  double _resist(double raw) {
-    final max = widget.maxScale;
-    if (raw < 1) return math.pow(raw, 0.4).toDouble();
-    if (raw > max) return max * math.pow(raw / max, 0.4);
-    return raw;
-  }
-
-  double _unresist(double scale) {
-    final max = widget.maxScale;
-    if (scale < 1) return math.pow(scale, 1 / 0.4).toDouble();
-    if (scale > max) return max * math.pow(scale / max, 1 / 0.4);
-    return scale;
+  double _resist(double scale, {bool inverse = false}) {
+    final bound = scale.clamp(1.0, widget.maxScale);
+    return scale == bound ? scale : bound * math.pow(scale / bound, inverse ? 2.5 : 0.4);
   }
 
   void _scaleAround(Offset focal, double scale) {
@@ -470,28 +424,12 @@ final class _PreviewEngine {
 
   // ───────────────────────── 指针输入 ─────────────────────────
 
-  Offset get _focal {
-    var sum = Offset.zero;
-    for (final point in _points.values) {
-      sum += point;
-    }
-    return sum / _points.length.toDouble();
-  }
+  Offset get _focal => _points.values.reduce((a, b) => a + b) / _points.length.toDouble();
 
-  double get _span {
-    final focal = _focal;
-    var sum = 0.0;
-    for (final point in _points.values) {
-      sum += (point - focal).distance;
-    }
-    return sum / _points.length;
-  }
+  double _span(Offset focus) =>
+      _points.values.fold<double>(0, (sum, point) => sum + (point - focus).distance) / _points.length;
 
-  double get _angle {
-    final points = _points.values.take(2).toList();
-    final v = points[1] - points[0];
-    return math.atan2(v.dy, v.dx);
-  }
+  double get _angle => (_points.values.elementAt(1) - _points.values.first).direction;
 
   void _down(PointerEventDetails event) {
     final kind = event.pointerEvent.kind;
@@ -525,13 +463,7 @@ final class _PreviewEngine {
     if (displacement.abs() <= 1e-4 || _count <= 0) return;
     final target = _page.round().clamp(0, _count - 1);
     _setAnchor(target);
-    final simulation = SpringSimulation(
-      _spring,
-      _page,
-      target.toDouble(),
-      0,
-      tolerance: Tolerance(distance: 1e-3, velocity: 1e-2),
-    );
+    final simulation = _pageSpring(target, 0);
     _startMotion((t) {
       if (simulation.isDone(t)) {
         _settleAt(target);
@@ -548,7 +480,7 @@ final class _PreviewEngine {
     _tracker = VelocityTracker.withKind(_kind);
     if (_points.isEmpty) return;
     _lastFocal = _focal;
-    if (_points.length >= 2) _rebaseMulti(_focal, _span, _angle);
+    if (_points.length >= 2) _rebaseMulti(_lastFocal, _span(_lastFocal), _angle);
   }
 
   void _rebaseMulti(Offset focal, double span, double angle) {
@@ -557,7 +489,7 @@ final class _PreviewEngine {
     _span0 = span;
     _lastAngle = angle;
     _turn = 0;
-    _rawScale0 = _unresist(item.scale);
+    _rawScale0 = _resist(item.scale, inverse: true);
     _s0 = item.scale;
     _r0 = item.rotation;
     _o0 = item.offset;
@@ -567,21 +499,21 @@ final class _PreviewEngine {
     if (!_points.containsKey(event.pointer)) return;
     _points[event.pointer] = event.localPosition;
     if (_sharedPointer == event.pointer && !_tryClaim(event)) return;
-    _tracker?.addPosition(event.timeStamp, _focal);
+    final focal = _focal;
+    _tracker?.addPosition(event.timeStamp, focal);
     if (_points.length >= 2) {
-      _updateMulti();
+      _updateMulti(focal);
       return;
     }
-    final focal = _focal;
     final delta = focal - _lastFocal;
     _lastFocal = focal;
     if (_mode == _Mode.vertical) {
       widget.onVerticalDragUpdate?.call(
-        DragUpdateDetails(
+        .new(
           globalPosition: event.globalPosition,
           localPosition: event.localPosition,
           sourceTimeStamp: event.timeStamp,
-          delta: Offset(0, delta.dy),
+          delta: .new(0, delta.dy),
           primaryDelta: delta.dy,
         ),
       );
@@ -614,22 +546,17 @@ final class _PreviewEngine {
     _mode = vertical ? _Mode.vertical : _Mode.pan;
     if (vertical) {
       widget.onVerticalDragStart?.call(
-        DragStartDetails(
-          globalPosition: _globalDown,
-          localPosition: _localDown,
-          sourceTimeStamp: event.timeStamp,
-          kind: _kind,
-        ),
+        .new(globalPosition: _globalDown, localPosition: _localDown, sourceTimeStamp: event.timeStamp, kind: _kind),
       );
     }
     return true;
   }
 
-  void _updateMulti() {
-    final span = _span;
+  void _updateMulti(Offset focal) {
+    final span = _span(focal);
     final angle = _angle;
     if (_span0 <= 1) {
-      _rebaseMulti(_focal, span, angle);
+      _rebaseMulti(focal, span, angle);
       return;
     }
     _turn += _angleDelta(angle, _lastAngle);
@@ -640,7 +567,7 @@ final class _PreviewEngine {
       } else if (_turn.abs() * _span0 > _slop) {
         // 旋转从判定这一刻开始，不补回阈值内的角度，避免跳变。
         _rotating = true;
-        _rebaseMulti(_focal, span, angle);
+        _rebaseMulti(focal, span, angle);
       } else if ((span - _span0).abs() > _slop) {
         _rotating = false;
       }
@@ -649,7 +576,7 @@ final class _PreviewEngine {
     final rotation = _rotating == true ? _r0 + _turn : _r0;
     final c = _center;
     final local = _rotate(_f0 - c - _o0, -_r0) / _s0;
-    _setTransform(scale, rotation, _toActive(_focal) - c - _rotate(local, rotation) * scale);
+    _setTransform(scale, rotation, _toActive(focal) - c - _rotate(local, rotation) * scale);
   }
 
   // 单指位移分配：翻页偏离时先收回，其次平移当前项，到边缘后的余量进入翻页。
@@ -680,18 +607,11 @@ final class _PreviewEngine {
     if (rest.abs() > 1e-6) _movePage(-rest / stride);
   }
 
+  /// 沿拖动方向先用完当前项的可平移距离，剩余量交给翻页。
   static (double, double) _axisPan(double value, double delta, double range) {
-    if (delta > 0) {
-      if (value >= range) return (value, delta);
-      final room = range - value;
-      return delta <= room ? (value + delta, 0) : (range, delta - room);
-    }
-    if (delta < 0) {
-      if (value <= -range) return (value, delta);
-      final room = -range - value;
-      return delta >= room ? (value + delta, 0) : (-range, delta - room);
-    }
-    return (value, 0);
+    final room = math.max(0.0, range - value * delta.sign);
+    final used = delta.sign * math.min(delta.abs(), room);
+    return (value + used, delta - used);
   }
 
   void _movePage(double delta) {
@@ -765,8 +685,8 @@ final class _PreviewEngine {
     _mode = _Mode.pan;
     final dy = velocity.pixelsPerSecond.dy;
     widget.onVerticalDragEnd?.call(
-      DragEndDetails(
-        velocity: Velocity(pixelsPerSecond: Offset(0, dy)),
+      .new(
+        velocity: .new(pixelsPerSecond: .new(0, dy)),
         primaryVelocity: dy,
       ),
     );
@@ -775,40 +695,32 @@ final class _PreviewEngine {
   // ───────────────────────── 点击、滚轮与触控板 ─────────────────────────
 
   void _commitTap(Offset position) {
-    if (!widget.enableDoubleTap) {
+    if (widget.doubleTapScale == 1) {
       widget.onPressed?.call();
       return;
     }
     final timer = _doubleTapTimer;
-    if (timer != null && timer.isActive && (position - _firstTap).distance <= _doubleTapSlop) {
-      timer.cancel();
-      _doubleTapTimer = null;
-      _toggleZoom(position);
-      return;
-    }
     if (timer != null && timer.isActive) {
       timer.cancel();
+      if ((position - _firstTap).distance <= _doubleTapSlop) return _toggleZoom(position);
       widget.onPressed?.call();
     }
     _firstTap = position;
-    _doubleTapTimer = Timer(kDoubleTapTimeout, () {
-      _doubleTapTimer = null;
-      widget.onPressed?.call();
-    });
+    _doubleTapTimer = Timer(kDoubleTapTimeout, () => widget.onPressed?.call());
   }
 
   void _toggleZoom(Offset position) {
     if (_isTransformed) {
-      _animateTransform(1, 0, Offset.zero);
+      _applyTransform(1, 0, Offset.zero);
       return;
     }
     final scale = widget.doubleTapScale.clamp(1.0, widget.maxScale);
-    _animateTransform(scale, 0, _clampOffset((_toActive(position) - _center) * (1 - scale), scale, 0));
+    _applyTransform(scale, 0, _clampOffset((_toActive(position) - _center) * (1 - scale), scale, 0));
   }
 
   /// 只消费实际用于缩放的纵向滚轮位移；不支持缩放或已到边界时交给外层。
   void _pointerSignal(PointerEventDetails event) {
-    if (!widget.enableWheelZoom || event.pointerEvent is! PointerScrollEvent || event.defaultPrevented) return;
+    if (widget.wheelZoomSensitivity == 0 || event.pointerEvent is! PointerScrollEvent || event.defaultPrevented) return;
     final dy = event.remainingDelta.dy;
     if (dy == 0) return;
     final factor = math.exp(-dy * widget.wheelZoomSensitivity);
@@ -852,9 +764,12 @@ final class _PreviewEngine {
   static const _pageFlingVelocity = 300.0;
   static const _transformSeconds = 0.22;
 
+  SpringSimulation _pageSpring(int page, double velocity) =>
+      .new(_spring, _page, page.toDouble(), velocity, tolerance: .new(distance: 1e-3, velocity: 1e-2));
+
   // 松手：旋转吸附到最近直角、缩放与平移收回范围；翻页未归位时按速度或过半决定目标并弹簧吸附；否则按速度做惯性平移。
   void _settle(Offset velocity) {
-    if (size.isEmpty || _count <= 0) return;
+    if (_size.isEmpty || _count <= 0) return;
     final item = _active;
     final targetScale = item.scale.clamp(1.0, widget.maxScale);
     final targetRotation = _snapRotation(item.rotation);
@@ -873,13 +788,7 @@ final class _PreviewEngine {
         target += displacement > 0 ? 1 : -1;
       }
       target = target.clamp(0, _count - 1);
-      final simulation = SpringSimulation(
-        _spring,
-        _page,
-        target.toDouble(),
-        pageVelocity,
-        tolerance: Tolerance(distance: 1e-3, velocity: 1e-2),
-      );
+      final simulation = _pageSpring(target, pageVelocity);
       final transform = needTransform && target == _anchor
           ? _transformFrame(targetScale, targetRotation, targetOffset)
           : null;
@@ -896,7 +805,7 @@ final class _PreviewEngine {
       return;
     }
     if (needTransform) {
-      _animateTransform(targetScale, targetRotation, targetOffset);
+      _applyTransform(targetScale, targetRotation, targetOffset);
       return;
     }
     if (_canPan && velocity.distance > kMinFlingVelocity) {
@@ -911,36 +820,31 @@ final class _PreviewEngine {
 
   bool Function(double seconds) _transformFrame(double scale, double rotation, Offset offset) {
     final item = _active;
-    final fromScale = item.scale;
-    final fromRotation = item.rotation;
-    final fromOffset = item.offset;
-    final turn = _angleDelta(rotation, fromRotation);
+    final turn = _angleDelta(rotation, item.rotation);
     return (t) {
       final k = Curves.easeOutCubic.transform((t / _transformSeconds).clamp(0.0, 1.0));
-      _setTransform(fromScale + (scale - fromScale) * k, fromRotation + turn * k, Offset.lerp(fromOffset, offset, k)!);
+      _setTransform(
+        item.scale + (scale - item.scale) * k,
+        item.rotation + turn * k,
+        Offset.lerp(item.offset, offset, k)!,
+      );
       return k < 1;
     };
   }
 
-  void _animateTransform(double scale, double rotation, Offset offset) =>
-      _startMotion(_transformFrame(scale, rotation, offset));
-
-  void jumpToPage(int index) {
+  void _jumpToPage(int index) {
     if (_count <= 0) return;
     _stopMotion();
-    _settleAt(index.clamp(0, _count - 1));
     _items.clear();
-    changed.notify();
+    _settleAt(index.clamp(0, _count - 1));
   }
 
-  Future<void> animateToPage(int index, Duration duration, Curve curve) {
+  Future<void> _animateToPage(int index, Duration duration, Curve curve) {
     if (_count <= 0) return Future.value();
-    _stopMotion();
     final target = index.clamp(0, _count - 1);
     final from = _page;
     final seconds = duration.inMicroseconds / Duration.microsecondsPerSecond;
-    final completer = _pageAnimation = Completer<void>();
-    _startMotion((t) {
+    return _startMotion((t) {
       final k = seconds <= 0 ? 1.0 : curve.transform((t / seconds).clamp(0.0, 1.0));
       if (k < 1) {
         _setPage(from + (target - from) * k);
@@ -949,43 +853,34 @@ final class _PreviewEngine {
       _settleAt(target);
       return false;
     });
-    return completer.future;
   }
 
-  void transformTo({double? scale, double? rotation, required bool animate}) {
+  void _transformTo(double scale, double rotation, {bool animate = true}) {
     final item = _active;
-    final targetScale = (scale ?? item.scale).clamp(1.0, widget.maxScale);
-    final targetRotation = rotation ?? item.rotation;
-    final offset = _clampOffset(item.offset * (targetScale / item.scale), targetScale, targetRotation);
+    final target = scale.clamp(1.0, widget.maxScale);
+    final offset = _clampOffset(item.offset * (target / item.scale), target, rotation);
+    _applyTransform(target, rotation, offset, animate: animate);
+  }
+
+  void _applyTransform(double scale, double rotation, Offset offset, {bool animate = true}) {
     if (animate) {
-      _animateTransform(targetScale, targetRotation, offset);
+      _startMotion(_transformFrame(scale, rotation, offset));
     } else {
       _stopMotion();
-      _setTransform(targetScale, targetRotation, offset);
+      _setTransform(scale, rotation, offset);
     }
   }
 
-  void resetTransform({required bool animate}) {
-    if (animate) {
-      _animateTransform(1, 0, Offset.zero);
-    } else {
-      _stopMotion();
-      _setTransform(1, 0, Offset.zero);
-    }
-  }
-
-  void _startMotion(bool Function(double seconds) frame) {
+  /// 直接用 Ticker 的完成信号，停止上一段动画时不会提前完成新命令。
+  TickerFuture _startMotion(bool Function(double seconds) frame) {
     _stopMotion();
     _frame = frame;
-    _ticker.start();
+    return _ticker.start();
   }
 
   void _stopMotion() {
     _frame = null;
     if (_ticker.isActive) _ticker.stop();
-    final completer = _pageAnimation;
-    _pageAnimation = null;
-    if (completer != null && !completer.isCompleted) completer.complete();
   }
 
   void _tick(Duration elapsed) {

@@ -103,6 +103,48 @@ Future<void> _zoomAtCenter(WidgetTester tester, _Harness h) async {
 }
 
 void main() {
+  testWidgets('关闭双击和滚轮缩放后单击立即生效，滚轮不改变变换', (tester) async {
+    final controller = PreviewController();
+    addTearDown(controller.dispose);
+    var taps = 0;
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: .ltr,
+        child: TestFrame(
+          child: Preview(
+            controller: controller,
+            itemCount: 1,
+            itemBuilder: (_, _) => const Div(),
+            onPressed: () => taps++,
+            doubleTapScale: 1,
+            wheelZoomSensitivity: 0,
+          ),
+        ),
+      ),
+    );
+    await tester.tapAt(_center(tester));
+    expect(taps, 1);
+    final pointer = TestPointer(1, .mouse);
+    await tester.sendEventToBinding(pointer.hover(_center(tester)));
+    await tester.sendEventToBinding(pointer.scroll(const .new(0, -200)));
+    await tester.pump();
+    expect(controller.scale, 1);
+  });
+
+  testWidgets('翻页途中缩减项目数量不会落在已删除的页', (tester) async {
+    final h = await _pump(tester);
+    h.controller.jumpToPage(1);
+    final motion = h.controller.animateToPage(2);
+    await tester.pump();
+    await tester.pump(const .new(milliseconds: 50));
+    await tester.pumpWidget(h.build(count: 1));
+    await tester.pumpAndSettle();
+    await motion;
+    expect(h.controller.index, 0);
+    expect(h.controller.page.value, 0);
+    expect(find.byKey(const ValueKey('item-0')), findsOneWidget);
+  });
+
   testWidgets('未缩放单指横滑过半，停住松手吸附到下一项', (tester) async {
     final h = await _pump(tester);
     final gesture = await tester.startGesture(_center(tester));
@@ -354,15 +396,37 @@ void main() {
 
   testWidgets('控制器动画与跳转只驱动翻页位置并更新当前项', (tester) async {
     final h = await _pump(tester);
-    final done = h.controller.animateToPage(2);
+    var completed = false;
+    final done = h.controller.animateToPage(2)..then((_) => completed = true);
+    await tester.pump();
+    await tester.pump(const .new(milliseconds: 70));
+    expect(completed, isFalse);
     await tester.pumpAndSettle();
     await done;
+    expect(completed, isTrue);
     expect(h.controller.index, 2);
     expect(h.controller.page.value, 2);
     h.controller.jumpToPage(0);
     await tester.pump();
     expect(h.controller.index, 0);
     expect(h.indexLog, [2, 0]);
+  });
+
+  testWidgets('原位更换控制器时旧动画完成，但不会再驱动新控制器', (tester) async {
+    final previous = await _pump(tester);
+    final next = _Harness();
+    addTearDown(next.controller.dispose);
+    var finished = false;
+    previous.controller.animateToPage(2).then((_) => finished = true);
+    await tester.pump();
+    await tester.pump(const .new(milliseconds: 70));
+    await tester.pumpWidget(next.build());
+    await tester.pumpAndSettle();
+    expect(finished, isTrue);
+    expect(next.indexLog, isEmpty);
+    expect(next.controller.page.value, 0);
+    previous.controller.jumpToPage(1);
+    expect(next.controller.page.value, 0);
   });
 
   group('松手旋转按最近直角、沿最短方向吸附', () {
