@@ -15,13 +15,9 @@ part 'm2.dart';
 part 'm3.dart';
 
 /// Material 时间字段。输入卡面与日期字段一致，双圈 24 小时表盘只编辑本次草稿。
-class AndroidTimePickerState extends TimePickerState {
+class AndroidTimePickerState extends TimePickerState with PickerAppearance<Duration> {
   @override
-  Widget build(BuildContext context) => PickerAppearance.build(context, this, icon: Icons.access_time);
-
-  @override
-  Future<bool> showPicker(BuildContext context, PickerSession<Duration> session) =>
-      PickerAppearance.show(context, this, session);
+  Future<bool> showPicker(BuildContext context, PickerSession<Duration> session) => show(context, session);
 
   @override
   Widget buildPanel(BuildContext context, PickerSession<Duration> session) => _Clock(picker: widget, session: session);

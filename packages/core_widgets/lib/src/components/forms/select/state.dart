@@ -423,6 +423,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
   }
 
   /// 供默认与定制 Input 使用的前置按键入口；组字和修饰键不抢占候选导航。
+  @protected
   KeyEventResult handleKey(FocusNode node, KeyEvent event) {
     if (!enabled || !triggerFocusNode.hasFocus || searchInputKey.currentState?.isComposing == true) return .ignored;
     final key = event.logicalKey;
@@ -530,6 +531,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
 
   /// 非搜索触发器只换外观，焦点、键盘和点击共用基础选择器的事件入口。
   /// 需要长按方向键连续导航时开启 [repeatKeys]，默认只处理按下与松开。
+  @protected
   Widget buildTriggerBox({required Style style, required Widget child, bool repeatKeys = false}) => Div(
     focusNode: widget.searchable ? null : triggerFocusNode,
     autofocus: !widget.searchable && widget.autofocus,
@@ -549,6 +551,7 @@ class SelectState<T extends Object> extends State<Select<T>> {
   );
 
   /// 默认触发器。平台只覆写外观，共用焦点、搜索模型和按键。
+  @protected
   Widget buildDefaultTrigger(BuildContext context) {
     final icons = Components.instance.icons;
     final style = StyleContext(context).getStyle(Tokens.select, widget.style);

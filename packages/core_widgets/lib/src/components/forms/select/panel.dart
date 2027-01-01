@@ -111,7 +111,7 @@ extension _SelectPanel<T extends Object> on SelectState<T> {
   /// 选项本身统一处理点击、悬停和语义。前缀占位按整列决定，不随滚动变化。
   Widget _buildOption(BuildContext context, List<SelectOption<T>> options, int index, bool showLeading, double width) {
     final option = options[index];
-    final state = SelectOptionState<T>(
+    final state = (
       option: option,
       selected: _isSelected(option.value),
       active: index == _active,

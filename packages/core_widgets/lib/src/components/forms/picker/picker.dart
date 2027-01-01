@@ -206,9 +206,11 @@ class PickerState<T extends Object> extends State<Picker<T>>
   }
 
   /// 列标题与行外观由当前组件的主题统一提供。
+  @protected
   Style buildLabelStyle(BuildContext context) => _defaultLabelStyle.merge(themeData?.labelStyle);
 
   /// 裸用时区分选中、键盘焦点与禁用；平台提供行外观时共用布局约束。
+  @protected
   Style buildOptionStyle(BuildContext context, PickerOptionState<T> option) {
     final item = themeData?.itemStyle;
     return item == null
@@ -217,6 +219,7 @@ class PickerState<T extends Object> extends State<Picker<T>>
   }
 
   /// 装饰已有交互的选项，例如波纹，不建立第二个点击或焦点节点。
+  @protected
   Widget decorateOption(BuildContext context, PickerOptionState<T> option, Div row) => row;
 
   @override

@@ -12,13 +12,10 @@ part 'm2.dart';
 part 'm3.dart';
 
 /// Material 日期字段。版本只改变标题、日期格和输入外观，确认才写回业务值。
-class AndroidDatePickerState extends DatePickerState {
-  @override
-  Widget build(BuildContext context) => PickerAppearance.build(context, this, icon: material.Icons.date_range);
-
+class AndroidDatePickerState extends DatePickerState with PickerAppearance<DateTime> {
   @override
   Future<bool> showPicker(BuildContext context, PickerSession<DateTime> session) =>
-      PickerAppearance.show(context, this, session, sideHeader: (context, day) => _header(context, day, side: true));
+      show(context, session, sideHeader: (context, day) => _header(context, day, side: true));
 
   Widget _header(BuildContext context, DateTime day, {bool side = false}) =>
       context.useM3 ? _m3Header(context, day, side: side) : _m2Header(context, day, side: side);

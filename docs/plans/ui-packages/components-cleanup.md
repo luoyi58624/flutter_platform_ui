@@ -35,6 +35,13 @@
 - 每个 Widget 各构造器内同名的命名参数只计一次，包含 key：2,429 → 1,421。AppBar.buildToolbar 从静态方法改为同名构造器，原参数沿用。对照原构造器和同名静态方法，没有新业务参数。这个比率不能用来宣称实现代码也减少了三分之一。
 - 组件目录：451 → 399 个文件，54,926 → 48,837 行，非空非整行注释 45,332 → 40,205 行。四个 lib 的其他手写 Dart 净增 234 行，扣回后净减 5,855 行。对照四个 lib 的非空非整行注释总量，94,128 → 89,223 行。生成文件未计入。
 
+### 八小时复核（a2dd02ef）
+
+- 同一份组件清单：基础 22,204、Android 5,674、iOS 7,450、Windows 13,178，合计 48,506 行，399 个文件；非空非整行注释 39,891 行。四个包 lib 合计 110,799 行，其余目录净减 10 行。另把 benchmarks/lib 适配增加的 6 行扣回，合计净减 6,424 行。距离目标还差 11,885 行。
+- 仍按组件范围，公开 Widget 226 → 164，构造器命名参数按组件去重 2,429 → 1,399。从 Dart 库导出表再向外检查，包含 windows、presentation、平台菜单和底层导出在内，四包公开的可直接构造 Widget 总计 279 → 208，命名参数 2,972 → 1,852。两次统计范围不同，不能相加。对照组件全部原始入口，未新增 Widget 及业务命名参数。
+- 逐入口检查有一处形态变化：AppBar.buildToolbar 以前构建内容，再由外层 AppBar 接收 key、style、scrolledUnderStyle、statusBarScrim 和 ignoreStatusBar；合成同名构造器后直接沿用这些外层参数。没有新字段。State 的工厂和端内主题子类不是业务参数，单独复核。
+- 补充行为检查：Windows 旧确认动作不能再退出父页面；iOS 连发按钮不能覆盖刚重置的表单；日历退出年份层后不能因重复激活又提交日期。以上三处均先复现错误再修复。
+
 ## 已迁移使用方式
 
 - 表单：AndroidForm、IosForm 和相关状态统一使用 Form、FormState。AndroidFormItem、IosFormRow 改用 FormItem。紧凑模式用 Tokens.formItem 中原有的 FormItemThemeData.compact，不给 FormItem 追加参数。
@@ -113,3 +120,4 @@
 - Windows 单条提示使用已有的 WinMessageBox.show（默认只有确定），移除 WinDialog.alert。确认和输入仍走各自的返回类型。复用 Dialog.show 捕获的主题和路由的关闭规则，退场期间不再把重复的确认、取消或关闭操作交给下层路由。
 - IosStepper 的两侧操作复用 Button.wrapEvent 和现有语义字段。长按只从上一次确认写入的值继续；替换模型、外部回填或表单 reset 后，定时器和松手事件都不能覆盖新值。
 - Calendar 和 WinCalendar 的旧年份激活只属于原网格；换层、翻月或重新限定日期后不得把旧回调当成确认。iOS 禁用时命中与读屏复用同一条件。
+- SelectOptionState 与 PickerOptionState 一致，用只读记录表示单个选项的渲染状态。两类字段的触发器、选项样式和弹层构建只供 State 覆写，标为 protected；Android 的日期和时间 State 也直接读 widget，共用触发器和确认布局，不再把 State 自己传进静态方法。

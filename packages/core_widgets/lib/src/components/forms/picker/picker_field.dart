@@ -111,9 +111,11 @@ abstract class PickerFieldState<T extends Object> extends State<PickerField<T>>
   Object? get pickerConfiguration => widget.pickerConfiguration;
 
   /// 草稿面板。只能调用 session.select，不能直接修改业务值。
+  @protected
   Widget buildPanel(BuildContext context, PickerSession<T> session);
 
   /// 默认使用基础对话框。品牌只组合面板和确认操作，不复制路由/草稿生命周期。
+  @protected
   Future<bool> showPicker(BuildContext context, PickerSession<T> session) async {
     final field = widget;
     return await Dialog.show<bool>(
@@ -192,6 +194,7 @@ abstract class PickerFieldState<T extends Object> extends State<PickerField<T>>
   }
 
   /// 建立默认按钮语义、Enter/空格激活和唯一焦点边界，品牌只提供 style/child。
+  @protected
   Widget buildTrigger(BuildContext context, {Style? style, Object? child}) {
     // 在平台读完本帧主题后比较。只改颜色不取消，范围或面板输入模式变化才作废草稿。
     final session = _session;

@@ -45,21 +45,9 @@ class const SelectOption<T extends Object>({
   String get text => searchText ?? (label is String || label is num ? '$label' : '$value');
 }
 
-/// 候选的业务选择与键盘高亮彼此独立；禁用还包含多选数量限制。
-@immutable
-class const SelectOptionState<T extends Object>({
-  /// 当前候选。
-  required final SelectOption<T> option,
-
-  /// 业务模型是否已包含该值。
-  required final bool selected,
-
-  /// 正在由键盘或指针定位的候选，不代表已选择。
-  required final bool active,
-
-  /// 合并只读、禁用及数量限制后的交互状态。
-  required final bool disabled,
-});
+/// 选项构建时的快照。selected 表示已选择，active 表示指针或键盘定位；
+/// disabled 包含组件禁用、只读、选项禁用和多选数量限制。
+typedef SelectOptionState<T extends Object> = ({SelectOption<T> option, bool selected, bool active, bool disabled});
 
 /// 基础下拉选择。单/多选和表单分别复用 RadioGroup、CheckboxGroup。
 /// 搜索只改变候选，不隐式提交业务值；选择、清除、外部模型同步沿用基础值契约。
