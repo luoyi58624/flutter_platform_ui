@@ -40,7 +40,7 @@ class AndroidNavigationExample extends HookWidget {
       body: Center(
         child: Text(index.value == 0 ? '3 unread messages' : 'No stars yet'),
       ),
-      footer: AndroidBottomTabBar(
+      footer: BottomTabBar(
         selectedIndex: index.value,
         onChanged: (i) => index.value = i,
         children: const [

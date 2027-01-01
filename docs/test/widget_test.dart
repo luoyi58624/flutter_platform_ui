@@ -26,7 +26,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:android_ui/android_ui.dart'
     show
         AndroidAppBar,
-        AndroidBottomTabBar,
+        BottomTabBar,
         AndroidComponents,
         Form,
         IconButton,
@@ -91,7 +91,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    expect(find.byType(AndroidBottomTabBar), findsOneWidget);
+    expect(find.byType(BottomTabBar), findsOneWidget);
     expect(find.byType(ListGroup), findsAtLeastNWidgets(2));
     final group = find.ancestor(
       of: label('Shapes and motion'),
@@ -110,7 +110,7 @@ void main() {
     expect(label('First Material button'), findsOneWidget);
     expect(label('Add to cart'), findsOneWidget);
     await tap('Add to cart');
-    expect(find.byType(AndroidBottomTabBar), findsNothing);
+    expect(find.byType(BottomTabBar), findsNothing);
     await tester.tap(
       find.descendant(
         of: find.byType(AndroidAppBar),

@@ -1,10 +1,9 @@
-import 'package:core_widgets/base_widgets.dart' show BottomTabBarItem;
+import 'package:core_widgets/base_widgets.dart' show BottomTabBar, BottomTabBarItem;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart' show Style;
 
 import '../../../presentation/page_route/index.dart';
 import '../../layout/page_scaffold/index.dart';
-import '../tab_bar/index.dart';
 
 /// 外部控制标签栏。控制器由创建方释放，可在不进入标签页的情况下切换标签。
 class IosTabController extends ValueNotifier<int> {
@@ -20,54 +19,40 @@ class IosTabController extends ValueNotifier<int> {
 }
 
 /// 按需创建并保留每个标签的子树。隐藏的页面不会响应焦点、动画或系统返回。
-class IosTabScaffold extends StatefulWidget {
-  /// [tabBuilder] 可返回普通页面，或为每个标签提供独立的 [IosTabView]。
-  const IosTabScaffold({
-    super.key,
-    required this.items,
-    required this.tabBuilder,
-    this.controller,
-    this.initialIndex = 0,
-    this.onTap,
-    this.onReselect,
-    this.activeColor,
-    this.inactiveColor,
-    this.backgroundColor,
-    this.tabBarStyle,
-    this.followFinger = true,
-    this.resizeToAvoidBottomInset = true,
-    this.extendBody = false,
-  }) : assert(initialIndex >= 0);
+///
+/// [tabBuilder] 可返回普通页面，或为每个标签提供独立的 [IosTabView]。
+class const IosTabScaffold({
+  super.key,
 
-  /// 标签定义，与 IosTabBar 共用。
-  final List<BottomTabBarItem> items;
+  /// 标签定义，与 BottomTabBar 共用。
+  required final List<BottomTabBarItem> items,
 
   /// 按下标构建页面，不会提前创建未访问的页面。
-  final IndexedWidgetBuilder tabBuilder;
+  required final IndexedWidgetBuilder tabBuilder,
 
   /// 可选的外部控制器。提供时优先于 [initialIndex]。
-  final IosTabController? controller;
+  final IosTabController? controller,
 
   /// 无控制器时的初始页。
-  final int initialIndex;
+  final int initialIndex = 0,
 
   /// 用户操作回调，包括再点同一标签。
-  final ValueChanged<int>? onTap;
+  final ValueChanged<int>? onTap,
 
   /// 再点当前标签时额外通知，可用于回到该标签的根路由。
-  final ValueChanged<int>? onReselect;
+  final ValueChanged<int>? onReselect,
 
-  /// 选中、未选中图标和整页底色。
-  final Color? activeColor, inactiveColor, backgroundColor;
+  /// 整页底色。
+  final Color? backgroundColor,
 
   /// 底栏的额外样式。
-  final Style? tabBarStyle;
+  final Style? tabBarStyle,
 
   /// 是否避让键盘或让正文延伸至底栏背后。
-  final bool resizeToAvoidBottomInset, extendBody;
-
-  /// 传给 [IosTabBar.followFinger]，控制底栏能否在栏外继续滑选。
-  final bool followFinger;
+  final bool resizeToAvoidBottomInset = true,
+  final bool extendBody = false,
+}) extends StatefulWidget {
+  this : assert(initialIndex >= 0);
 
   @override
   State<IosTabScaffold> createState() => _TabScaffoldState();
@@ -141,14 +126,11 @@ class _TabScaffoldState extends State<IosTabScaffold> {
       backgroundColor: widget.backgroundColor,
       resizeToAvoidBottomInset: widget.resizeToAvoidBottomInset,
       extendBody: widget.extendBody,
-      bottomBar: IosTabBar(
-        currentIndex: _index,
-        followFinger: widget.followFinger,
-        items: widget.items,
-        activeColor: widget.activeColor,
-        inactiveColor: widget.inactiveColor,
+      bottomBar: BottomTabBar(
+        selectedIndex: _index,
+        children: widget.items,
         style: widget.tabBarStyle,
-        onTap: _select,
+        onChanged: _select,
       ),
       child: IndexedStack(
         index: _index,
@@ -172,41 +154,33 @@ class _TabScaffoldState extends State<IosTabScaffold> {
 }
 
 /// 标签内部的独立导航器。仅可见的标签响应系统返回，详情页退出后底栏仍然可用。
-class IosTabView extends StatefulWidget {
-  /// 每个标签应使用不同的导航器 key 和观察者。可用 Navigator.of(context) 在本标签内跳转。
-  const IosTabView({
-    super.key,
-    required this.builder,
-    this.navigatorKey,
-    this.defaultTitle,
-    this.routes = const {},
-    this.onGenerateRoute,
-    this.onUnknownRoute,
-    this.navigatorObservers = const [],
-    this.restorationScopeId,
-  });
+///
+/// 每个标签应使用不同的导航器 key 和观察者。可用 Navigator.of(context) 在本标签内跳转。
+class const IosTabView({
+  super.key,
 
   /// 标签根页面。
-  final WidgetBuilder builder;
+  required final WidgetBuilder builder,
 
   /// 外部导航器 key，可配合 onReselect 回到标签首页。
-  final GlobalKey<NavigatorState>? navigatorKey;
+  final GlobalKey<NavigatorState>? navigatorKey,
 
   /// 标签根页面的导航标题。
-  final String? defaultTitle;
+  final String? defaultTitle,
 
   /// 本标签的命名路由。
-  final Map<String, WidgetBuilder> routes;
+  final Map<String, WidgetBuilder> routes = const {},
 
   /// 命名路由未匹配时的路由工厂。
-  final RouteFactory? onGenerateRoute, onUnknownRoute;
+  final RouteFactory? onGenerateRoute,
+  final RouteFactory? onUnknownRoute,
 
   /// 仅观察本标签的路由。
-  final List<NavigatorObserver> navigatorObservers;
+  final List<NavigatorObserver> navigatorObservers = const [],
 
   /// 标签内的状态恢复作用域。
-  final String? restorationScopeId;
-
+  final String? restorationScopeId,
+}) extends StatefulWidget {
   @override
   State<IosTabView> createState() => _TabViewState();
 }
@@ -252,10 +226,7 @@ class _TabViewState extends State<IosTabView> {
 }
 
 /// Navigator 缓存了首页路由，外层替换构建器时仍要让原页面读到新参数。
-class _RootBuilder extends InheritedWidget {
-  const _RootBuilder({required this.builder, required super.child});
-  final WidgetBuilder builder;
-
+class const _RootBuilder({required final WidgetBuilder builder, required super.child}) extends InheritedWidget {
   @override
   bool updateShouldNotify(_RootBuilder oldWidget) => builder != oldWidget.builder;
 }

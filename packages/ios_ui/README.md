@@ -46,7 +46,7 @@
 | `Input` | 单行、密码与多行编辑，支持前后缀、长度限制和清除按钮 |
 | `IosSearchTextField` | 带放大镜和清除按钮的搜索框，支持键盘确认 |
 | `IosNavigationBar` | 居中标题、自动返回或关闭按钮、状态栏安全区 |
-| `IosTabBar` | 受控的底部标签栏，支持选中图标和单项禁用 |
+| `BottomTabBar` | 受控的底部标签栏，支持选中图标和单项禁用 |
 | [`IosSheet`、`IosSheetRoute<T>`](../../docs/docs/ios_ui/sheet.md) | 可拖动的半高或全高页面，联动后页缩放，支持列表接力、键盘避让与结果回传 |
 | `IosActionSheet` | 通过 `show<T>` 弹出底部操作菜单，选中返回业务值，取消返回 null |
 | `IosDatePicker` | 年月日联动，按月末和指定日期范围调整选择 |

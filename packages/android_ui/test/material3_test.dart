@@ -70,7 +70,7 @@ void main() {
             mainAxisSize: .min,
             children: [
               const AndroidAppBar(title: '邮件', ignoreStatusBar: true),
-              AndroidBottomTabBar(
+              BottomTabBar(
                 selectedIndex: index,
                 onChanged: (next) => setState(() => index = next),
                 children: const [
@@ -85,7 +85,7 @@ void main() {
       ),
     );
     final top = find.byType(AndroidAppBar);
-    final bottom = find.byType(AndroidBottomTabBar);
+    final bottom = find.byType(BottomTabBar);
     final pill = find.byWidgetPredicate((w) => w is Div && w.style?.bgColor == const Color(0xffe8def8));
     expect(tester.getSize(top).height, 64);
     expect(tester.widget<base.AppBar>(find.byType(base.AppBar)).style!.bgColor, const Color(0xfffef7ff));

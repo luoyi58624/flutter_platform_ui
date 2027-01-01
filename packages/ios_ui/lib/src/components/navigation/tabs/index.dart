@@ -9,7 +9,7 @@ import '../../skin/selection/index.dart';
 part 'ios18.dart';
 part 'ios26.dart';
 
-/// 固定标题栏的越界滑选只属于 iOS，使用 [Tokens.tabs] 配置。
+/// iOS 标题栏和底栏的越界滑选，分别使用 [Tokens.tabs] 和 [Tokens.bottomTabBar] 配置。
 class const IosTabsThemeData({
   /// 手指移出标题栏后继续跟随横坐标，松手才提交。
   final bool followFinger = true,

@@ -6,7 +6,7 @@ import 'package:el_annotation/el_annotation.dart' show ElMergeModel;
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 
-import '../../app/index.dart' show Tokens;
+import '../../app/index.dart' show Components, Tokens;
 import '../../basic/button/button.dart' show Button;
 import '../scaffold.dart' show Scaffold;
 

@@ -61,7 +61,7 @@ class _NavigationExampleState extends State<NavigationExample> {
             ],
           ),
         ),
-        AndroidBottomTabBar(
+        BottomTabBar(
           selectedIndex: _index,
           onChanged: (next) => _pages.animateToPage(
             next,

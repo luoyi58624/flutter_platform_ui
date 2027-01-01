@@ -311,7 +311,7 @@ void main() {
 
   testWidgets('底栏整项从中心播放波纹，选中切换保留波纹，禁用和安全区不响应', (tester) async {
     final changes = <int>[];
-    Widget footer(int index) => AndroidBottomTabBar(
+    Widget footer(int index) => BottomTabBar(
       selectedIndex: index,
       onChanged: changes.add,
       children: const [
@@ -323,8 +323,11 @@ void main() {
     await tester.pumpWidget(page(footer: footer(0)));
     final bottom = find.byType(BottomTabBar);
     expect(tester.getSize(bottom).height, 76);
-    expect(tester.widget<BottomTabBar>(bottom).style?.boxShadow, AndroidShadow.bottomTabBar);
-    expect(tester.widget<BottomTabBar>(bottom).spacing, 1);
+    expect(
+      tester.widget<Div>(find.descendant(of: bottom, matching: find.byType(Div)).first).style?.boxShadow,
+      AndroidShadow.bottomTabBar,
+    );
+    expect(tester.widget<Column>(find.descendant(of: items.first, matching: find.byType(Column)).first).spacing, 1);
     expect(tester.widgetList<Div>(items).map((item) => item.style?.clipBehavior), everyElement(Clip.none));
     expect(tester.getSemantics(items.first), isSemantics(label: '首页', isSelected: true, hasTapAction: true));
     final rect = tester.getRect(items.at(1));
@@ -361,7 +364,7 @@ void main() {
               data: const MediaQueryData(textScaler: TextScaler.linear(2)),
               child: Div(
                 style: const .new(vars: {ThemeType.primary: primary}),
-                child: AndroidBottomTabBar(
+                child: BottomTabBar(
                   selectedIndex: 1,
                   onChanged: (_) {},
                   children: const [
@@ -391,7 +394,7 @@ void main() {
     await tester.pumpWidget(
       AndroidTestHost.build(
         Scaffold(
-          footer: AndroidBottomTabBar(
+          footer: BottomTabBar(
             selectedIndex: 0,
             onChanged: changes.add,
             children: const [BottomTabBarItem(icon: null, label: '首页')],

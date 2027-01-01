@@ -115,14 +115,15 @@ void main() {
     final calls = <int>[];
     await tester.pumpWidget(
       host(
-        IosTabBar(
-          items: const [
+        BottomTabBar(
+          selectedIndex: 0,
+          children: const [
             .new(icon: null, label: '甲'),
             .new(icon: null, label: '乙'),
             .new(icon: null, label: '丙', enabled: false),
             .new(icon: null, label: '丁'),
           ],
-          onTap: calls.add,
+          onChanged: calls.add,
         ),
       ),
     );

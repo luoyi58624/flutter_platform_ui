@@ -85,10 +85,10 @@ void main() {
     final page = ValueListenableBuilder(
       valueListenable: selected,
       builder: (_, index, _) => Scaffold(
-        footer: IosTabBar(
-          currentIndex: index,
-          onTap: (i) => selected.value = i,
-          items: const [
+        footer: BottomTabBar(
+          selectedIndex: index,
+          onChanged: (i) => selected.value = i,
+          children: const [
             .new(icon: null, label: '列表'),
             .new(icon: null, label: '禁用', enabled: false),
             .new(icon: null, label: '收藏'),
@@ -99,7 +99,8 @@ void main() {
     final bar = find.byType(BottomTabBar);
     await tester.pumpWidget(host(page, padding: const .only(bottom: 23)));
     await tester.pumpAndSettle();
-    expect(tester.getBottomLeft(bar).dy, 577);
+    final rail = find.descendant(of: bar, matching: find.byType(Div)).first;
+    expect(tester.getBottomLeft(rail).dy, 577);
     await tester.tap(label('禁用'), warnIfMissed: false);
     expect(selected.value, 0);
     Future<void> mouseAcross(String from, String to) async {

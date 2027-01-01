@@ -44,7 +44,6 @@ void main() {
         'Preview',
         'LoadingWidget',
         'Watermark',
-        'BottomTabBar',
         'Dialog',
         'DialogActions',
         'Drawer',

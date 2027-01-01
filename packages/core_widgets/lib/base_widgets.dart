@@ -15,7 +15,7 @@ export 'src/components/overlays/dropdown.dart' show Dropdown;
 export 'src/components/basic/group_box/group_box.dart' show GroupBox, GroupBoxState, GroupBoxThemeData;
 export 'src/components/forms/input/index.dart';
 export 'src/components/navigation/layout/index.dart'
-    show AppBar, AppBarThemeData, BackButtonBuilder, BottomTabBar, BottomTabBarItem;
+    show AppBar, AppBarThemeData, BackButtonBuilder, BottomTabBar, BottomTabBarItem, BottomTabBarState;
 export 'src/components/data/list_tile/index.dart' show ListGroup, ListTile, ListTileState;
 export 'src/components/overlays/menu_bar/menu_bar.dart' show MenuBar, MenuBarState, MenuBarItemState;
 export 'src/components/overlays/notice.dart' show Notice, NoticeController, NoticeBuilder;

@@ -89,10 +89,10 @@ class _Trips extends HookWidget {
           ),
         ),
       ),
-      footer: IosTabBar(
-        currentIndex: index.value,
-        onTap: (i) => index.value = i,
-        items: const [
+      footer: BottomTabBar(
+        selectedIndex: index.value,
+        onChanged: (i) => index.value = i,
+        children: const [
           .new(icon: _map, label: 'Explore'),
           .new(icon: _heart, selectedIcon: _favorite, label: 'Favorites'),
         ],

@@ -4,7 +4,7 @@ import 'package:core_widgets/widgets.dart' show PageView;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m2_example/main.dart';
 import 'package:m2_example/src/catalog.dart';
-import 'package:android_ui/android_ui.dart' show AndroidBottomTabBar, IconButton, ListTile, Scroll, ScrollState;
+import 'package:android_ui/android_ui.dart' show BottomTabBar, IconButton, ListTile, Scroll, ScrollState;
 
 import 'support/gallery_find.dart';
 import 'support/evidence.dart';
@@ -17,11 +17,11 @@ void main() {
       GalleryApp(initialPage: Exhibit.named('navigation')),
       const .new(390, 844),
     );
-    final bar = find.byType(AndroidBottomTabBar);
+    final bar = find.byType(BottomTabBar);
     expect(tester.getSize(bar).height, 56);
     await tester.tapAt(tester.getCenter(bar), kind: .mouse);
     await tester.pumpAndSettle();
-    expect(tester.widget<AndroidBottomTabBar>(bar).selectedIndex, 1);
+    expect(tester.widget<BottomTabBar>(bar).selectedIndex, 1);
     expect(tester.widget<ListTile>(find.byType(ListTile)).title, '暂无收藏');
     await tester.tap(find.byWidgetPredicate((w) => w is IconButton && w.tooltip == '收藏节目'));
     await tester.pumpAndSettle();
@@ -29,19 +29,19 @@ void main() {
     await tester.tap(find.byKey(const Key('version')));
     await tester.pumpAndSettle();
     expect(tester.getSize(bar).height, 80);
-    expect(tester.widget<AndroidBottomTabBar>(bar).selectedIndex, 1);
+    expect(tester.widget<BottomTabBar>(bar).selectedIndex, 1);
     expect(tester.widget<ListTile>(find.byType(ListTile)).title, '漫步湖畔');
     await Evidence.save(tester, key, 'm3-navigation');
     await tester.drag(find.byType(PageView), const .new(-260, 0), kind: .mouse);
     await tester.pumpAndSettle();
-    expect(tester.widget<AndroidBottomTabBar>(bar).selectedIndex, 1);
+    expect(tester.widget<BottomTabBar>(bar).selectedIndex, 1);
     await tester.drag(find.byType(PageView), const .new(-260, 0));
     await tester.pumpAndSettle();
-    expect(tester.widget<AndroidBottomTabBar>(bar).selectedIndex, 2);
+    expect(tester.widget<BottomTabBar>(bar).selectedIndex, 2);
     expect(tester.widget<ListTile>(find.byType(ListTile)).title, '清晨的街道');
     await tester.drag(find.byType(PageView), const .new(260, 0));
     await tester.pumpAndSettle();
-    expect(tester.widget<AndroidBottomTabBar>(bar).selectedIndex, 1);
+    expect(tester.widget<BottomTabBar>(bar).selectedIndex, 1);
     expect(tester.widget<ListTile>(find.byType(ListTile)).title, '漫步湖畔');
   });
 

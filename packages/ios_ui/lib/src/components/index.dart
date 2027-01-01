@@ -34,7 +34,6 @@ export 'layout/sliver_refresh/index.dart' show IosSliverRefreshControl;
 export 'navigation/navigation_bar/index.dart' show IosNavigationBar, IosNavigationBarBackButton;
 export 'navigation/page_control/index.dart' show IosPageControl, IosPageControlBackgroundStyle, IosPageView;
 export 'navigation/split_view/index.dart' show IosNavigationSplitView, IosSidebar, IosSidebarItem;
-export 'navigation/tab_bar/index.dart' show IosTabBar;
 export 'navigation/tab_scaffold/index.dart' show IosTabController, IosTabScaffold, IosTabView;
 export 'navigation/tabs/index.dart' show IosTabsThemeData;
 export 'navigation/toolbar/index.dart' show IosToolbar, IosToolbarItem;

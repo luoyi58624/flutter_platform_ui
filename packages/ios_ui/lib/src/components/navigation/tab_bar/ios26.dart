@@ -1,6 +1,6 @@
 part of 'index.dart';
 
-extension on _TabBarState {
+extension on IosBottomTabBarState {
   /// 外壳承担背景采样；把内边距交给标签栏，使透镜和真实命中范围对齐。
   _TabBarSkin _ios26(StyleContext vars, Color active, Color surface, bool contrast, List<TransitionStyle>? transition) {
     const label = 11.0;
@@ -11,14 +11,14 @@ extension on _TabBarState {
       borderRadius: .circular(999),
       backdropFilter: contrast ? null : (needsLens ? glassFilter : GlassSurface.fallback),
       boxShadow: contrast ? null : GlassSurface.reflections,
-    ).merge(widget.style);
+    ).merge(_surface);
     return (
       label: label,
       shell: rail.copyWith(padding: null),
       bar: .new(height: '100%', padding: rail.padding),
       item: _itemStyle(
         active,
-        widget.inactiveColor ?? vars.textColor,
+        widget.itemStyle?.color ?? vars.textColor,
         radius: 999,
         pressed: .new(color: active, iconColor: active, transform: transition != null ? .scale(1.055) : null),
         transition: transition,

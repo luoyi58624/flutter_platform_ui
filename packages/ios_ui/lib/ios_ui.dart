@@ -47,6 +47,7 @@ export 'package:core_widgets/base_widgets.dart'
         TableHeaderCellScope,
         TableRowContext,
         Tabs,
+        BottomTabBar,
         Button,
         ButtonThemeData,
         ButtonGroup,

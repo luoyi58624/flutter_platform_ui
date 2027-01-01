@@ -46,6 +46,7 @@ import '../components/form/select/index.dart' show AndroidSelectState;
 import '../components/form/slider/index.dart' show AndroidSliderState;
 import '../components/form/switch/index.dart' show AndroidSwitchState;
 import '../components/form/time_picker/index.dart' show AndroidTimePickerState;
+import '../components/layout/bottom_tab_bar/index.dart' show AndroidBottomTabBarState;
 import '../components/mobile/picker/index.dart' show AndroidPickerState;
 import '../components/navigation/tabs/index.dart' show AndroidTabsState;
 import '../selection/menus.dart';
@@ -117,6 +118,9 @@ class AndroidComponents extends Components {
 
   @override
   AndroidInputState createInputState() => .new();
+
+  @override
+  AndroidBottomTabBarState createBottomTabBarState() => .new();
 
   @override
   AndroidTabsState<T> createTabsState<T>() => .new();

@@ -1,10 +1,11 @@
 part of 'index.dart';
 
-extension on _TabBarState {
+extension on IosBottomTabBarState {
   /// 通栏底色延伸到屏幕边缘，保留顶部发丝线和按压淡化。
   _TabBarSkin _ios18(StyleContext vars, Color active, Color surface, bool contrast) {
     const label = 10.0;
-    final inactive = widget.inactiveColor ?? (contrast ? vars.textColor : Color(vars.isDark ? 0xffaeaeb2 : 0xff74747a));
+    final inactive =
+        widget.itemStyle?.color ?? (contrast ? vars.textColor : Color(vars.isDark ? 0xffaeaeb2 : 0xff74747a));
     return (
       label: label,
       shell: null,
@@ -13,7 +14,7 @@ extension on _TabBarState {
         bgColor: contrast ? surface : surface.withValues(alpha: .88),
         border: .only(borderTop: .new(borderColor: vars.textColor.withValues(alpha: .22), borderWidth: .5)),
         backdropFilter: contrast ? null : GlassSurface.fallback,
-      ).merge(widget.style),
+      ).merge(_surface),
       item: _itemStyle(
         active,
         inactive,

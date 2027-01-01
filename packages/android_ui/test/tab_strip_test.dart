@@ -24,7 +24,7 @@ void main() {
               child: Div(
                 style: const .new(width: 300, padding: .symmetric(vertical: 12), bgColor: .new(0xffffffff)),
                 child: bottom
-                    ? AndroidBottomTabBar(
+                    ? BottomTabBar(
                         selectedIndex: 1,
                         onChanged: (_) {},
                         children: [for (final tab in tabs.take(3)) .new(label: tab.label, icon: null)],

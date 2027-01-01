@@ -8,6 +8,25 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/el_test_app.dart' show ElTestApp;
 
+/// 通过平台状态观察已完成语义和事件绑定的节点。
+class _Decorated extends BottomTabBar {
+  const _Decorated({
+    required super.selectedIndex,
+    required super.children,
+    required super.onChanged,
+    super.spacing,
+    super.itemStyle,
+  });
+
+  @override
+  BottomTabBarState createState() => _DecoratedState();
+}
+
+class _DecoratedState extends BottomTabBarState {
+  @override
+  Widget buildItem(Div item) => item.selected ? KeyedSubtree(key: const ValueKey('selected'), child: item) : item;
+}
+
 void main() {
   const icon = SizedBox.square(dimension: 16);
   const selectedIcon = SizedBox.square(dimension: 20);
@@ -95,18 +114,17 @@ void main() {
     expect(fontSize('我的'), 12);
   });
 
-  testWidgets('itemBuilder 收到当前状态的配色，图标默认跟随文字色', (tester) async {
+  testWidgets('平台状态收到当前状态的配色，图标默认跟随文字色', (tester) async {
     const selectedKey = ValueKey('selected');
     const active = Color(0xff243abc);
     const inactive = Color(0xff626262);
     const disabledIcon = Color(0xffcccccc);
     final changes = <int>[];
-    final styles = <Style>[];
     await tester.pumpWidget(
       ElTestApp(
         home: Scaffold(
           style: const .new(),
-          footer: BottomTabBar(
+          footer: _Decorated(
             selectedIndex: 0,
             children: items,
             onChanged: changes.add,
@@ -116,15 +134,12 @@ void main() {
               onSelected: Style(color: active),
               onDisabled: Style(iconColor: disabledIcon),
             ),
-            itemBuilder: (item) {
-              styles.add(item.style!);
-              return item.selected ? KeyedSubtree(key: selectedKey, child: item) : item;
-            },
           ),
         ),
       ),
     );
     expect(find.descendant(of: find.byKey(selectedKey), matching: buttons), findsOneWidget);
+    final styles = tester.widgetList<Div>(buttons).map((item) => item.style!);
     expect(styles.map((style) => style.color), [active, inactive, inactive]);
     expect(styles.map((style) => style.iconColor), [active, disabledIcon, inactive]);
     final label = find.byWidgetPredicate((w) => w is Div && w.child == '首页');

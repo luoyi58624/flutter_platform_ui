@@ -29,11 +29,7 @@ class const BottomTabBar({
   final Style? labelStyle,
 
   /// 图标与标签之间的垂直间距。
-  final double spacing = 2,
-
-  /// 装饰已配置好交互和语义的整项，例如为 [Div] 添加波纹。
-  /// [Div.style] 已合并当前环境、选中和禁用样式，无需重新绑定 [onChanged]。
-  final Widget Function(Div item)? itemBuilder,
+  final double? spacing,
 
   /// 当前选中项的下标，由调用方维护。
   required final int selectedIndex,
@@ -43,42 +39,66 @@ class const BottomTabBar({
 
   /// 点击或通过键盘激活可用项时，通知调用方切换页面。
   required final ValueChanged<int> onChanged,
-}) extends StatelessWidget {
+}) extends StatefulWidget {
   @override
-  Widget build(BuildContext context) {
-    final surface = style ?? StyleContext(context).getStyle(Tokens.bottomTabBar) ?? _defaultBottomTabBarStyle;
-    final base = surface.height == null ? surface.copyWith(height: _defaultBottomTabBarStyle.height) : surface;
+  // ignore: no_logic_in_create_state
+  BottomTabBarState createState() => Components.instance.createBottomTabBarState();
+}
+
+/// 底栏共享等分布局、安全区、禁用语义和激活动作。平台只装饰同一个交互节点。
+class BottomTabBarState extends State<BottomTabBar> {
+  /// 合并容器、项目和文字时保持三个槽相互独立。
+  @override
+  Widget build(BuildContext context) => buildBar(
+    style: StyleContext(context).getStyle(Tokens.bottomTabBar, widget.style) ?? _defaultBottomTabBarStyle,
+    itemStyle: _defaultBottomTabItemStyle,
+    labelStyle: _defaultBottomTabLabelStyle,
+  );
+
+  /// 给已绑定交互的整项附加反馈，不接管激活。
+  @protected
+  Widget buildItem(Div item) => item;
+
+  /// 允许平台替换图标的外层装饰，选中、禁用和读屏仍由底栏处理。
+  @protected
+  BottomTabBarItem itemAt(int index) => widget.children[index];
+
+  /// 数值栏高不包含底部安全区。浮动外壳可先消费安全区再放入本栏。
+  @protected
+  Widget buildBar({required Style style, required Style itemStyle, required Style labelStyle, double spacing = 2}) {
+    final item = widget.itemStyle ?? itemStyle;
+    final label = widget.labelStyle ?? labelStyle;
+    final gap = widget.spacing ?? spacing;
+    final surface = style.height == null ? style.copyWith(height: _defaultBottomTabBarStyle.height) : style;
     return Div(
       semantics: const .new(container: true, explicitChildNodes: true),
-      style: base._withInset(context, MediaQuery.paddingOf(context).bottom),
-      child: SafeArea(top: false, child: Builder(builder: _buildRow)),
-    );
-  }
-
-  /// 选中外观由 itemStyle.onSelected 提供。
-  Widget _buildRow(BuildContext context) {
-    final effectiveItemStyle = itemStyle ?? _defaultBottomTabItemStyle;
-    final effectiveLabelStyle = labelStyle ?? _defaultBottomTabLabelStyle;
-    return Div(
-      style: const Style(clipBehavior: .hardEdge),
-      child: Row(
-        crossAxisAlignment: .stretch,
-        children: [
-          for (final (index, item) in children.indexed)
-            Expanded(child: _buildItem(context, index, item, effectiveItemStyle, effectiveLabelStyle)),
-        ],
+      style: surface._withInset(context, MediaQuery.paddingOf(context).bottom),
+      child: SafeArea(
+        top: false,
+        child: Div(
+          style: const .new(clipBehavior: .hardEdge),
+          child: Row(
+            crossAxisAlignment: .stretch,
+            children: [
+              for (var index = 0; index < widget.children.length; index++)
+                Expanded(child: buildItem(_button(index, item, label, gap))),
+            ],
+          ),
+        ),
       ),
     );
   }
 
-  Widget _buildItem(BuildContext context, int index, BottomTabBarItem item, Style itemStyle, Style labelStyle) {
-    final selected = index == selectedIndex;
+  Div _button(int index, Style itemStyle, Style labelStyle, double spacing) {
+    final item = itemAt(index);
+    final selected = index == widget.selectedIndex;
     final icon = selected ? item.selectedIcon ?? item.icon : item.icon;
     final style = itemStyle.resolveEnvironment(context, selected: selected, disabled: !item.enabled);
-    void activate() => onChanged(index);
+    void activate() {
+      if (mounted && index < widget.children.length && widget.children[index].enabled) widget.onChanged(index);
+    }
 
-    final button = Div(
-      // 居中和跨项绘制由栏负责，图标默认跟随当前项的文字色。
+    return .new(
       style: style.copyWith(
         alignment: style.alignment ?? Alignment.center,
         userSelect: style.userSelect ?? UserSelect.none,
@@ -94,7 +114,7 @@ class const BottomTabBar({
               },
             )
           : null,
-      semantics: Semantics(
+      semantics: .new(
         container: true,
         mergeDescendants: true,
         button: true,
@@ -112,6 +132,5 @@ class const BottomTabBar({
         ],
       ),
     );
-    return itemBuilder?.call(button) ?? button;
   }
 }

@@ -24,13 +24,14 @@ void main() {
     final calls = <int>[];
     await tester.pumpWidget(
       host(
-        IosTabBar(
-          items: const [
+        BottomTabBar(
+          selectedIndex: 0,
+          children: const [
             .new(icon: null, label: 'Explore'),
             .new(icon: null, label: 'Map'),
             .new(icon: null, label: 'Saved'),
           ],
-          onTap: calls.add,
+          onChanged: calls.add,
         ),
       ),
     );
@@ -305,14 +306,14 @@ void main() {
     final calls = <int>[];
     await tester.pumpWidget(
       host(
-        IosTabBar(
-          currentIndex: 2,
-          items: const [
+        BottomTabBar(
+          selectedIndex: 2,
+          children: const [
             .new(icon: null, label: 'Explore'),
             .new(icon: null, label: 'Map'),
             .new(icon: null, label: 'Saved'),
           ],
-          onTap: calls.add,
+          onChanged: calls.add,
         ),
       ),
     );
@@ -388,14 +389,15 @@ void main() {
     for (final follow in [true, false]) {
       await tester.pumpWidget(
         host(
-          IosTabBar(
-            followFinger: follow,
-            items: const [
+          BottomTabBar(
+            selectedIndex: 0,
+            style: .new(vars: {Tokens.bottomTabBar: IosTabsThemeData(followFinger: follow)}),
+            children: const [
               .new(icon: null, label: 'A'),
               .new(icon: null, label: 'B'),
               .new(icon: null, label: 'C', enabled: false),
             ],
-            onTap: calls.add,
+            onChanged: calls.add,
           ),
         ),
       );

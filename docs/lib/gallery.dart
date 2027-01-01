@@ -269,7 +269,7 @@ class _GalleryHome extends HookWidget {
           ),
         ),
       ),
-      footer: AndroidBottomTabBar(
+      footer: BottomTabBar(
         selectedIndex: tab.index,
         children: [
           for (final platform in _Platform.values)

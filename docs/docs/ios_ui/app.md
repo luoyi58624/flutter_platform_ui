@@ -36,4 +36,4 @@
 - `IosPageTransition` 和 `IosFullscreenDialogTransition` 可独立使用。手势接管时使用线性进度，普通切换使用缓动。
 - 每个 `IosTabView` 都有独立的 Navigator，内层页面可直接用 `Navigator.of(context)` 跳转。要跨整个标签栏打开页面则选择根导航器。
 - `IosTabScaffold` 首次访问时才构建页面。可以传入 `IosTabController` 后设置 `index` 切换；由创建方释放控制器。`onReselect` 仅在用户再次点击选中项时触发。
-- [底栏](./navigation)默认在移出后继续跟随手指，松手再切页。iOS 18 保留经典按压反馈，iOS 26 显示移动的玻璃。需要移出取消时，给 `IosTabScaffold` 传入 `followFinger: false`。
+- [底栏](./navigation)默认在移出后继续跟随手指，松手再切页。iOS 18 保留经典按压反馈，iOS 26 显示移动的玻璃。需要移出取消时，在 `Tokens.bottomTabBar` 设置 `IosTabsThemeData(followFinger: false)`。

@@ -30,6 +30,7 @@ import '../forms/slider/default.dart' show DefaultSliderState;
 import '../forms/slider/slider.dart' show SliderState;
 import '../forms/switch/default.dart' show DefaultSwitchState;
 import '../forms/switch/switch.dart' show SwitchState;
+import '../navigation/layout/index.dart' show BottomTabBarState;
 import '../navigation/tabs/tabs.dart' show TabsState;
 import 'theme.dart' show ThemeType, Tokens;
 
@@ -157,6 +158,9 @@ class Components {
 
   /// 使用当前设计的输入框，文档、焦点和选区始终由这一份状态管理。
   InputState createInputState() => InputState();
+
+  /// 共享底栏安全区和激活规则。
+  BottomTabBarState createBottomTabBarState() => .new();
 
   /// 页签共用模型、键盘与翻页，只替换标题和轨道。
   TabsState<T> createTabsState<T>() => .new();
