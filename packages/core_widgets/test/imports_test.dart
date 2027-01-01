@@ -80,7 +80,9 @@ void main() {
   test('基础组件直接从 base_widgets 获取', () {
     expect(const base.Button(), isA<flutter.StatefulWidget>());
     expect(const base.Button(), isNot(isA<core.Div>()));
-    expect(const base.Card(), isA<core.Div>());
+    expect(const base.Card(), isA<flutter.StatefulWidget>());
+    expect(const base.Card(), isNot(isA<core.Div>()));
+    expect(const base.Card().createState(), isA<base.CardState>());
     expect(const base.Input(), isA<widgets.ModelValue<String>>());
     expect(const base.ContextMenu(child: core.Div()).style, isNull);
   });
