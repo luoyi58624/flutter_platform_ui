@@ -121,3 +121,4 @@
 - IosStepper 的两侧操作复用 Button.wrapEvent 和现有语义字段。长按只从上一次确认写入的值继续；替换模型、外部回填或表单 reset 后，定时器和松手事件都不能覆盖新值。
 - Calendar 和 WinCalendar 的旧年份激活只属于原网格；换层、翻月或重新限定日期后不得把旧回调当成确认。iOS 禁用时命中与读屏复用同一条件。
 - SelectOptionState 与 PickerOptionState 一致，用只读记录表示单个选项的渲染状态。两类字段的触发器、选项样式和弹层构建只供 State 覆写，标为 protected；Android 的日期和时间 State 也直接读 widget，共用触发器和确认布局，不再把 State 自己传进静态方法。
+- IosToolbar 从 style.padding 读取内边距，不再另包 Padding；溢出分组与命令一一保存，滑选、读屏和键盘共用按钮激活逻辑。IosContentUnavailableView.search 只接收 query、actions、key，自定义内容走普通构造器；去掉空态的 padding 与 IosLabel.spacing。

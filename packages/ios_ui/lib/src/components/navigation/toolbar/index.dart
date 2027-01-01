@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:core_widgets/base_widgets.dart' show TokenExt, PopupMenu;
+import 'package:core_widgets/base_widgets.dart' show Button, TokenExt, PopupMenu;
 import 'package:core_widgets/cores.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
@@ -71,8 +71,7 @@ class const IosToolbar({
   /// 设为 false 可让所有操作在移出组时取消。
   final bool followFinger = true,
 
-  /// 工具栏整体留白和外观。
-  final EdgeInsetsGeometry padding = const .symmetric(horizontal: 14, vertical: 8),
+  /// 工具栏整体外观，默认内边距为水平 14、垂直 8。
   final Style? style,
 }) extends StatefulWidget {
   this : assert(itemExtent >= 44 && itemExtent < double.infinity);
@@ -93,89 +92,85 @@ class _ToolbarState extends State<IosToolbar> {
   @override
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
-    final commands = <IosToolbarItem>[];
-    final groupIds = <int>[];
-    var separate = false;
+    final commands = <({int group, IosToolbarItem item})>[];
+    var group = 0;
     for (final item in widget.items) {
       if (item._spacer) {
-        separate = true;
-        continue;
+        if (commands.isNotEmpty) group = commands.last.group + 1;
+      } else {
+        commands.add((group: group, item: item));
       }
-      groupIds.add(groupIds.isEmpty ? 0 : groupIds.last + (separate ? 1 : 0));
-      commands.add(item);
-      separate = false;
     }
     if (commands.isEmpty) return const SizedBox.shrink();
     final appearance = skin.liquid ? _ios26 : _ios18(Div.of(context));
     return Div(
-      style: appearance.background.merge(widget.style),
-      child: Padding(
-        padding: widget.padding,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            // 先保证每项至少 44 点、每组边缘 8 点及组间留白。宽度不够就收纳，不合并滑选区域。
-            // 先合并调用方的局部样式，再从栏内读取操作颜色。
-            final normal = appearance.normal(Div.of(context));
-            final width = constraints.maxWidth;
-            final slots = width.isFinite ? math.max(1, ((width - 8) / widget.itemExtent).floor()) : commands.length;
-            var visible = slots >= commands.length ? commands.length : slots - 1;
-            while (visible > 0) {
-              final count = visible + (visible < commands.length ? 1 : 0);
-              final groups = groupIds[visible - 1] + 1;
-              if (count * 44 + groups * 8 + (groups - 1) * 10 <= width) break;
-              visible--;
-            }
-            final groups = <List<Widget>>[];
-            for (var i = 0; i < visible; i++) {
-              if (groupIds[i] == groups.length) groups.add([]);
-              groups.last.add(_action(context, commands[i], normal));
-            }
-            final overflow = visible < commands.length;
-            if (overflow) {
-              final danger = IosColors.systemRed.resolveFrom(context);
-              if (groups.isEmpty) groups.add([]);
-              groups.last.add(
-                PopupMenu(
-                  popupKey: _more,
-                  placement: .top,
-                  triggers: const {},
-                  menus: [
-                    for (final item in commands.skip(visible))
-                      .new(
-                        title: item.label,
-                        leading: item.icon,
-                        selected: item.selected ? true : null,
-                        style: item.isDestructiveAction ? .new(color: danger, iconColor: danger) : null,
-                        disabled: item.onPressed == null,
-                        onPressed: item.onPressed,
-                      ),
-                  ],
-                  child: _action(
-                    context,
-                    .new(label: widget.moreLabel, icon: _ellipsis, onPressed: () => _more.currentState?.toggle()),
-                    normal,
-                    more: true,
-                  ),
+      style: appearance.background
+          .copyWith(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8))
+          .merge(widget.style),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // 先保证每项至少 44 点、每组边缘 8 点及组间留白。宽度不够就收纳，不合并滑选区域。
+          // 先合并调用方的局部样式，再从栏内读取操作颜色。
+          final normal = appearance.normal(Div.of(context));
+          final width = constraints.maxWidth;
+          final slots = width.isFinite ? math.max(1, ((width - 8) / widget.itemExtent).floor()) : commands.length;
+          var visible = slots >= commands.length ? commands.length : slots - 1;
+          while (visible > 0) {
+            final count = visible + (visible < commands.length ? 1 : 0);
+            final groups = commands[visible - 1].group + 1;
+            if (count * 44 + groups * 8 + (groups - 1) * 10 <= width) break;
+            visible--;
+          }
+          final groups = <List<Widget>>[];
+          for (var i = 0; i < visible; i++) {
+            if (commands[i].group == groups.length) groups.add([]);
+            groups.last.add(_action(context, commands[i].item, normal));
+          }
+          final overflow = visible < commands.length;
+          if (overflow) {
+            final danger = IosColors.systemRed.resolveFrom(context);
+            if (groups.isEmpty) groups.add([]);
+            groups.last.add(
+              PopupMenu(
+                popupKey: _more,
+                placement: .top,
+                triggers: const {},
+                menus: [
+                  for (final (:item, group: _) in commands.skip(visible))
+                    .new(
+                      title: item.label,
+                      leading: item.icon,
+                      selected: item.selected ? true : null,
+                      style: item.isDestructiveAction ? .new(color: danger, iconColor: danger) : null,
+                      disabled: item.onPressed == null,
+                      onPressed: item.onPressed,
+                    ),
+                ],
+                child: _action(
+                  context,
+                  .new(label: widget.moreLabel, icon: _ellipsis, onPressed: () => _more.currentState?.toggle()),
+                  normal,
+                  more: true,
                 ),
-              );
-            }
-            final count = visible + (overflow ? 1 : 0);
-            final extent = width.isFinite
-                ? math.max(0.0, (width - groups.length * 8 - (groups.length - 1) * 10) / count)
-                : widget.itemExtent;
-            return Row(
-              mainAxisSize: .min,
-              spacing: 10,
-              children: [
-                for (final actions in groups)
-                  SizedBox(
-                    width: math.min(width, actions.length * extent + 8),
-                    child: _ToolsGroup(skin: skin, followFinger: widget.followFinger, children: actions),
-                  ),
-              ],
+              ),
             );
-          },
-        ),
+          }
+          final count = visible + (overflow ? 1 : 0);
+          final extent = width.isFinite
+              ? math.max(0.0, (width - groups.length * 8 - (groups.length - 1) * 10) / count)
+              : widget.itemExtent;
+          return Row(
+            mainAxisSize: .min,
+            spacing: 10,
+            children: [
+              for (final actions in groups)
+                SizedBox(
+                  width: math.min(width, actions.length * extent + 8),
+                  child: _ToolsGroup(skin: skin, followFinger: widget.followFinger, children: actions),
+                ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -184,6 +179,13 @@ class _ToolbarState extends State<IosToolbar> {
   Widget _action(BuildContext context, IosToolbarItem item, Color normal, {bool more = false}) {
     final vars = Div.of(context);
     final enabled = item.onPressed != null;
+    final event = !enabled
+        ? null
+        : Button.wrapEvent(
+            onTap: (_) {
+              if (mounted && (more || widget.items.contains(item))) item.onPressed!();
+            },
+          );
     final tint = item.isDestructiveAction
         ? IosColors.systemRed.resolveFrom(context)
         : item.selected
@@ -192,21 +194,13 @@ class _ToolbarState extends State<IosToolbar> {
     return GlassSelection.item(
       .new(
         disabled: !enabled,
-        semantics: .new(
-          container: true,
-          button: true,
+        event: event,
+        semantics: Button.wrapSemantics(
+          disabled: !enabled,
           label: item.label,
-          enabled: enabled,
           selected: item.selected ? true : null,
-          onTap: item.onPressed,
+          onTap: event?.onTap,
         ),
-        event: enabled
-            ? .new(
-                behavior: .opaque,
-                config: const .new(keyboardActivation: .button),
-                onTap: (_) => item.onPressed!(),
-              )
-            : null,
         style: .new(
           height: 44,
           padding: const .symmetric(horizontal: 5),

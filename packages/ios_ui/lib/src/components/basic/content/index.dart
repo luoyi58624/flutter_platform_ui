@@ -19,15 +19,12 @@ class const IosLabel({
   /// 图标。
   required final Widget icon,
 
-  /// 图文排列方式和间距。
+  /// 图文排列方式。
   final IosLabelStyle style = .titleAndIcon,
-  final double spacing = 7,
 
   /// 显式读屏名称。
   final String? semanticLabel,
 }) extends StatelessWidget {
-  this : assert(spacing >= 0);
-
   @override
   Widget build(BuildContext context) {
     final name = semanticLabel ?? (style == .iconOnly && title is String ? title as String : null);
@@ -40,7 +37,7 @@ class const IosLabel({
       .titleOnly => text,
       .titleAndIcon => Row(
         mainAxisSize: .min,
-        spacing: spacing,
+        spacing: 7,
         children: [
           ExcludeSemantics(child: icon),
           Flexible(child: text),
@@ -57,40 +54,26 @@ class const IosLabel({
 }
 
 /// 内容为空、找不到结果或请求失败时的占位视图，不占用路由或滚动控制器。
-class IosContentUnavailableView extends StatelessWidget {
-  /// [actions] 适合传入刷新按钮或筛选入口。
-  const IosContentUnavailableView({
-    super.key,
-    required this.title,
-    this.description,
-    this.image,
-    this.actions = const [],
-    this.padding = const .all(24),
-  }) : _query = null;
-
-  /// 搜索结果为空。未提供 [description] 时根据搜索词生成说明。
-  const IosContentUnavailableView.search({
-    super.key,
-    String this._query = '',
-    this.title = '没有搜索结果',
-    this.description,
-    this.image = _search,
-    this.actions = const [],
-    this.padding = const .all(24),
-  });
-
-  final String? _query;
+class const IosContentUnavailableView({
+  super.key,
 
   /// 标题、说明、装饰图或图标。
-  final Object title;
-  final Object? description;
-  final Widget? image;
+  required final Object title,
+  final Object? description,
+  final Widget? image,
 
-  /// 一组可选操作，宽度不足时换行。
-  final List<Widget> actions;
-
-  /// 整体留白。
-  final EdgeInsetsGeometry padding;
+  /// 重试、筛选等操作，空间不足时换行。
+  final List<Widget> actions = const [],
+}) extends StatelessWidget {
+  /// 搜索无结果的预设。自定义标题、说明或插图使用普通构造器。
+  const IosContentUnavailableView.search({Key? key, String query = '', List<Widget> actions = const []})
+    : this(
+        key: key,
+        title: '没有搜索结果',
+        description: query == '' ? '试试其他关键词。' : '找不到与“$query”匹配的内容。',
+        image: _search,
+        actions: actions,
+      );
 
   static const _search = Icon.svg(
     '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.2">'
@@ -101,15 +84,8 @@ class IosContentUnavailableView extends StatelessWidget {
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
     final secondary = IosColors.secondaryLabel.resolveFrom(context);
-    final detail =
-        description ??
-        (_query == null
-            ? null
-            : _query.isEmpty
-            ? '试试其他关键词。'
-            : '找不到与“$_query”匹配的内容。');
     final body = Div(
-      style: .new(maxWidth: 420, padding: padding, textAlign: .center),
+      style: const .new(maxWidth: 420, padding: .all(24), textAlign: .center),
       child: Column(
         mainAxisSize: .min,
         children: [
@@ -125,7 +101,7 @@ class IosContentUnavailableView extends StatelessWidget {
             style: .new(fontSize: skin.emptyTitleSize, fontWeight: .w700, textAlign: .center),
             child: title,
           ),
-          if (detail != null)
+          if (description != null)
             Div(
               style: .new(
                 fontSize: 15,
@@ -134,7 +110,7 @@ class IosContentUnavailableView extends StatelessWidget {
                 textAlign: .center,
                 padding: const .only(top: 6),
               ),
-              child: detail,
+              child: description,
             ),
           if (actions.isNotEmpty)
             Padding(
