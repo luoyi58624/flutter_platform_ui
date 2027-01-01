@@ -55,89 +55,104 @@ class WinExpander extends StatelessWidget {
   final bool showChevron, _panel;
   final FocusNode? focusNode;
 
+  /// 只包围标题本身，方向键和读屏激活不影响工具区或已展开的正文。
+  Widget _heading(BuildContext context, Style style, Widget content) {
+    final rtl = Directionality.of(context) == .rtl;
+    final key = expanded != rtl ? LogicalKeyboardKey.arrowLeft : LogicalKeyboardKey.arrowRight;
+    void toggle() => onChanged!(!expanded);
+    return Div(
+      semantics: .new(expanded: expanded),
+      child: CallbackShortcuts(
+        bindings: {if (onChanged != null) SingleActivator(key): toggle},
+        child: WinCommandButton(
+          semanticLabel: [title, ?description, ?detail].join('，'),
+          focusNode: focusNode,
+          onPressed: onChanged == null ? null : toggle,
+          style: style,
+          child: ExcludeSemantics(child: content),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final skin = ControlSkin.of(context);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    Widget heading(Widget button) => Div(
-      semantics: .new(expanded: expanded),
-      child: CallbackShortcuts(
-        bindings: {
-          if (onChanged != null)
-            SingleActivator(expanded != rtl ? LogicalKeyboardKey.arrowLeft : LogicalKeyboardKey.arrowRight): () =>
-                onChanged!(!expanded),
-        },
-        child: button,
-      ),
-    );
-    if (_panel) return _classic(context, skin, heading);
+    if (_panel) return _classic(context, skin);
     final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
-    final label = <String>[title, ?description, ?detail].join('，');
     final small = Style(fontSize: 12, lineHeight: 1.5, color: .new(skin.dark ? 0xffc6c6c6 : 0xff606060));
     return Div(
       style: .new(bgColor: expanded ? .new(skin.dark ? 0xff353535 : 0xffe6e6e6) : const .new(0x00000000)),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: .min,
+        crossAxisAlignment: .stretch,
         children: [
-          heading(
-            WinCommandButton(
-              semanticLabel: label,
-              focusNode: focusNode,
-              onPressed: onChanged == null ? null : () => onChanged!(!expanded),
-              style: const Style(width: '100%', minHeight: 48, padding: EdgeInsets.all(8)),
-              child: ExcludeSemantics(
-                child: LayoutBuilder(
-                  builder: (context, box) {
-                    final aside = detail != null && box.maxWidth >= 320 * scale;
-                    return Row(
-                      children: [
-                        if (leading != null && box.maxWidth >= 120) ...[
-                          SizedBox.square(dimension: 32, child: Center(child: leading)),
-                          const SizedBox(width: 12),
+          _heading(
+            context,
+            const .new(width: '100%', minHeight: 48, padding: .all(8)),
+            LayoutBuilder(
+              builder: (_, box) {
+                final aside = detail != null && box.maxWidth >= 320 * scale;
+                return Row(
+                  spacing: 10,
+                  children: [
+                    if (leading != null && box.maxWidth >= 120)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(end: 2),
+                        child: SizedBox.square(dimension: 32, child: Center(child: leading)),
+                      ),
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: .min,
+                        crossAxisAlignment: .start,
+                        children: [
+                          Text(title, style: const .new(fontSize: 14, lineHeight: 1.45)),
+                          if (description != null) Text(description!, style: small),
+                          if (detail != null && !aside) Text(detail!, style: small),
                         ],
-                        Expanded(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(title, style: const .new(fontSize: 14, lineHeight: 1.45)),
-                              if (description != null) Text(description!, style: small),
-                              if (detail != null && !aside) Text(detail!, style: small),
-                            ],
-                          ),
-                        ),
-                        if (aside) ...[
-                          const SizedBox(width: 10),
-                          Div(
-                            style: .new(maxWidth: box.maxWidth * .36),
-                            child: Text(detail!, style: small.merge(.new(textAlign: .end))),
-                          ),
-                        ],
-                        if (showChevron && box.maxWidth >= 56) ...[
-                          const SizedBox(width: 10),
-                          WinIcon(expanded ? .up : .down, size: 13),
-                        ],
-                      ],
-                    );
-                  },
-                ),
-              ),
+                      ),
+                    ),
+                    if (aside)
+                      Div(
+                        style: .new(maxWidth: box.maxWidth * .36),
+                        child: Text(detail!, style: small.merge(.new(textAlign: .end))),
+                      ),
+                    if (showChevron && box.maxWidth >= 56) WinIcon(expanded ? .up : .down, size: 13),
+                  ],
+                );
+              },
             ),
           ),
-          if (expanded) Padding(padding: const EdgeInsets.fromLTRB(12, 4, 12, 12), child: child),
+          if (expanded) Padding(padding: const .fromLTRB(12, 4, 12, 12), child: child),
         ],
       ),
     );
   }
 
-  Widget _classic(BuildContext context, ControlSkin skin, Widget Function(Widget) heading) {
+  Widget _classic(BuildContext context, ControlSkin skin) {
     final edge = skin.contrast ? skin.ink : Color(skin.dark ? 0xff727272 : 0xff858585);
     final light = Color(skin.dark ? 0xff525252 : 0xffffffff);
     final shade = Color(skin.dark ? 0xff2d2d2d : 0xffb6b6b6);
     final size = MediaQuery.textScalerOf(context).scale(15);
     final extent = math.max(27.0, size * 1.35 + 6);
     final line = skin.lineExtent(context);
+    final chevron = Div(
+      style: .new(
+        width: 18,
+        height: 18,
+        alignment: .center,
+        border: .all(borderColor: edge),
+        gradient: skin.contrast
+            ? null
+            : LinearGradient(angle: 180, colors: [light, shade, light], stops: const [0, .66, 1]),
+        borderRadius: .circular(999),
+      ),
+      child: WinIcon(expanded ? .up : .down, size: 11, color: skin.ink),
+    );
+    final caption = Text(
+      title,
+      style: .new(color: skin.ink, fontSize: 15, lineHeight: 1.2, maxLines: 1, textOverflow: .ellipsis),
+    );
     return Div(
       style: .new(
         options: skin.lines,
@@ -146,8 +161,8 @@ class WinExpander extends StatelessWidget {
         border: .all(borderColor: edge),
       ),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: .min,
+        crossAxisAlignment: .stretch,
         children: [
           Div(
             style: .new(
@@ -156,79 +171,40 @@ class WinExpander extends StatelessWidget {
             ),
             child: LayoutBuilder(
               builder: (context, box) {
-                final inset = math.max(96.0, size * title.runes.length + 22);
-                final stacked = tools != null && box.maxWidth < inset + 32 + 11 * size;
-                final button = heading(
-                  WinCommandButton(
-                    semanticLabel: title,
-                    focusNode: focusNode,
-                    onPressed: onChanged == null ? null : () => onChanged!(!expanded),
-                    style: .new(height: extent, width: box.maxWidth, padding: const .symmetric(horizontal: 6)),
-                    child: ExcludeSemantics(
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              title,
-                              style: .new(
-                                color: skin.ink,
-                                fontSize: 15,
-                                lineHeight: 1.2,
-                                maxLines: 1,
-                                textOverflow: .ellipsis,
-                              ),
-                            ),
-                          ),
-                          if (box.maxWidth >= 40)
-                            Div(
-                              style: .new(
-                                width: 18,
-                                height: 18,
-                                alignment: .center,
-                                border: .all(borderColor: edge),
-                                gradient: skin.contrast
-                                    ? null
-                                    : LinearGradient(
-                                        angle: 180,
-                                        colors: [light, shade, light],
-                                        stops: const [0, .66, 1],
-                                      ),
-                                borderRadius: .circular(999),
-                              ),
-                              child: WinIcon(expanded ? .up : .down, size: 11, color: skin.ink),
-                            ),
-                        ],
-                      ),
-                    ),
+                final button = _heading(
+                  context,
+                  .new(height: extent, width: box.maxWidth, padding: const .symmetric(horizontal: 6)),
+                  Row(
+                    children: [
+                      Expanded(child: caption),
+                      if (box.maxWidth >= 40) chevron,
+                    ],
                   ),
                 );
                 if (tools == null) return button;
-                if (stacked) {
+                final inset = math.max(96.0, size * title.runes.length + 22);
+                if (box.maxWidth < inset + 32 + 11 * size) {
                   return Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: .min,
+                    crossAxisAlignment: .stretch,
                     children: [
                       button,
-                      Padding(padding: const EdgeInsets.fromLTRB(6, 0, 6, 4), child: tools),
+                      Padding(padding: const .fromLTRB(6, 0, 6, 4), child: tools),
                     ],
                   );
                 }
                 return Stack(
-                  alignment: Alignment.center,
+                  alignment: .center,
                   children: [
                     Positioned.fill(child: button),
                     Div(
-                      style: .new(minHeight: extent),
-                      child: Padding(
+                      style: .new(
+                        minHeight: extent,
                         padding: EdgeInsetsDirectional.only(start: inset, end: 32),
-                        child: Div(
-                          style: .new(
-                            alignment: AlignmentDirectional.centerStart.resolve(Directionality.of(context)),
-                            heightFactor: 1,
-                          ),
-                          child: tools,
-                        ),
+                        alignment: AlignmentDirectional.centerStart,
+                        heightFactor: 1,
                       ),
+                      child: tools,
                     ),
                   ],
                 );
