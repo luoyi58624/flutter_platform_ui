@@ -33,6 +33,21 @@ void main() {
     expect(box.size.width, lessThan(size.width));
   });
 
+  testWidgets('独立标签从关闭回调决定操作，撤销或卸载后旧读屏操作无效', (tester) async {
+    var calls = 0;
+    final close = find.byKey(const ValueKey(#tagClose));
+    await tester.pumpWidget(host(Tag(label: '保存', onClose: () => calls++)));
+    final action = tester.widget<Div>(close).semantics!.properties.onTap!;
+    action();
+    expect(calls, 1);
+    await tester.pumpWidget(host(const Tag(label: '保存')));
+    expect(close, findsNothing);
+    action();
+    await tester.pumpWidget(const SizedBox.shrink());
+    action();
+    expect(calls, 1);
+  });
+
   testWidgets('键盘移除按声明顺序接力、跳过禁用，删除末项回前一项，回调移焦不被抢回', (tester) async {
     final visible = ValueNotifier<List<String>>(['戊', '丁', '丙', '乙', '甲']);
     final editor = FocusNode();
@@ -156,7 +171,7 @@ void main() {
           modelValue: model,
           child: Tag(
             label: '甲',
-            closable: true,
+            onClose: () {},
             onPressed: () => presses++,
             event: Event(
               onTap: (event) {

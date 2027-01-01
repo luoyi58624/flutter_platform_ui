@@ -54,7 +54,6 @@ void main() {
             width: 140,
             child: Tag(
               label: '只显示本周已完成的任务',
-              closable: true,
               onClose: () => closed++,
               style: .new(vars: {Tokens.tag: AndroidTagThemeData(closeSemanticLabel: '清除筛选条件')}),
             ),
@@ -201,7 +200,7 @@ void main() {
             child: Tag.toggle(
               label: '收藏',
               focusNode: focus,
-              closable: true,
+              onClose: () {},
               style: .new(vars: {Tokens.tag: AndroidTagThemeData(closeSemanticLabel: '删除收藏')}),
               onPressed: () {},
               event: Event(

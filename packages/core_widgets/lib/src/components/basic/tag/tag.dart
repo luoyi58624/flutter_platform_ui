@@ -42,7 +42,6 @@ class Tag extends ModelValue<Object> {
     super.key,
     Object? value,
     this.label,
-    this.closable = false,
     this.closeIcon,
     this.onClose,
     this.disabled = false,
@@ -62,7 +61,6 @@ class Tag extends ModelValue<Object> {
     ValueNotifier<bool>? modelValue,
     this._onChanged,
     this.label,
-    this.closable = false,
     this.closeIcon,
     this.onClose,
     this.disabled = false,
@@ -95,10 +93,7 @@ class Tag extends ModelValue<Object> {
   final bool isToggle;
   final ValueChanged<bool>? _onChanged;
 
-  /// 独立标签的关闭按钮。组内由 [TagGroup.closable] 统一控制。
-  final bool closable;
-
-  /// 关闭后通知，独立标签由调用方负责移除。
+  /// 独立标签声明此回调才显示关闭按钮，调用方负责移除；组内由 [TagGroup.closable] 控制。
   final VoidCallback? onClose;
 
   /// 用户激活主体后触发。可选标签先更新选择，关闭和编程切换不会触发此回调。

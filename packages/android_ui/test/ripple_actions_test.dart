@@ -115,7 +115,6 @@ void main() {
       host(
         Tag(
           label: 'Favorite',
-          closable: true,
           style: .new(vars: {Tokens.tag: AndroidTagThemeData(closeSemanticLabel: '删除收藏')}),
           onClose: () => removed++,
           onPressed: () => pressed++,

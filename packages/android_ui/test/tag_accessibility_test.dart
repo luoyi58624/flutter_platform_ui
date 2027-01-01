@@ -63,7 +63,6 @@ void main() {
         AndroidTestHost.build(
           Tag.toggle(
             label: '草稿',
-            closable: true,
             style: .new(vars: {Tokens.tag: AndroidTagThemeData(closeSemanticLabel: '删除草稿')}),
             onPressed: () => pressed++,
             onClose: () => removed++,
@@ -97,7 +96,6 @@ void main() {
               child: Tag.toggle(
                 value: true,
                 label: '草稿',
-                closable: true,
                 style: .new(vars: {Tokens.tag: AndroidTagThemeData(closeSemanticLabel: '删除草稿')}),
                 onClose: () => removed++,
               ),
@@ -167,10 +165,10 @@ void main() {
   testWidgets('标签和关闭按钮显式尺寸优先，选中态按实际合成底色校正，指定前景色不变', (t) async {
     await t.pumpWidget(
       AndroidTestHost.build(
-        const Tag.toggle(
+        Tag.toggle(
           label: '草稿',
           value: true,
-          style: .new(
+          style: const .new(
             width: 128,
             height: 28,
             onSelected: .new(bgColor: .new(0xddffffff)),
@@ -182,7 +180,7 @@ void main() {
               ),
             },
           ),
-          closable: true,
+          onClose: () {},
         ),
         direction: .rtl,
       ),
@@ -226,7 +224,6 @@ void main() {
         Tag.toggle(
           focusNode: node,
           label: '草稿',
-          closable: true,
           style: .new(vars: {Tokens.tag: AndroidTagThemeData(closeSemanticLabel: '删除草稿')}),
           onPressed: () => pressed++,
           onClose: () => removed++,

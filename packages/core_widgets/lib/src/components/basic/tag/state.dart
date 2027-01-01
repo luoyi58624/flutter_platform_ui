@@ -19,7 +19,7 @@ class TagState extends State<Tag> with ModelValueMixin<Tag, Object>, FormModelVa
   CheckboxGroupScope? _group;
 
   /// 关闭模式由标签组统一决定，组外使用实例设置。
-  bool get closable => (_group?.widget as TagGroup?)?.closable ?? widget.closable;
+  bool get closable => (_group?.widget as TagGroup?)?.closable ?? (widget.onClose != null);
 
   /// 是否可切换选中状态。
   bool get selectable => widget.isToggle || (_group != null && !closable);
@@ -44,9 +44,11 @@ class TagState extends State<Tag> with ModelValueMixin<Tag, Object>, FormModelVa
   // 组模型同步更新，Wrap 下一帧才卸载旧节点。这段间隔内不能重复通知或激活已移除项。
   bool get _removed => closable && _group?.hasElement(value) == false;
 
+  bool get _canPress => mounted && interactive && !disabled && !_removed;
+
   /// 指针、键盘和辅助技术共用同一激活入口。
   void press() {
-    if (!interactive || disabled || _removed) return;
+    if (!_canPress) return;
     if (selectable) toggle();
     widget.onPressed?.call();
   }
@@ -67,12 +69,13 @@ class TagState extends State<Tag> with ModelValueMixin<Tag, Object>, FormModelVa
 
   /// 关闭组内标签会更新列表。独立标签仅发出关闭通知。
   void close() {
-    if (!closable || closeDisabled || _removed) return;
+    if (!mounted || !closable || closeDisabled || _removed) return;
     _group?.removeElement(value);
     widget.onClose?.call();
   }
 
   void _press(TapEventDetails event) {
+    if (!_canPress) return;
     widget.event?.onTap?.call(event);
     if (!event.defaultPrevented) press();
   }
@@ -83,7 +86,7 @@ class TagState extends State<Tag> with ModelValueMixin<Tag, Object>, FormModelVa
   /// 用户在回调里指定的焦点、数量下限和禁用项优先于自动移焦。
   void _activateClose(TapEventDetails event) {
     event.stopPropagation();
-    if (event.defaultPrevented || _removed) return;
+    if (!mounted || event.defaultPrevented || _removed) return;
     final source = event.keyEvent == null ? null : FocusManager.instance.primaryFocus;
     close();
     final scope = _group;
@@ -167,7 +170,7 @@ class TagState extends State<Tag> with ModelValueMixin<Tag, Object>, FormModelVa
   /// 用已解析的分组状态创建标签热区，集中保留键盘、事件取消和读屏动作。
   @protected
   Div buildItem({Style? style, required Object? child}) {
-    final active = interactive && !disabled;
+    final active = _canPress;
     var event = widget.event;
     if (active) {
       final config = EventConfig(
