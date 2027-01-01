@@ -63,6 +63,7 @@ class _IosPickerFieldState<T extends Object> extends PickerFieldState<T> with Io
     value: session.value,
     onChanged: session.select,
     semanticLabel: widget.semanticLabel,
+    style: .new(vars: {Tokens.picker: themeData}),
   );
 }
 
@@ -90,7 +91,13 @@ class IosDatePickerState extends DatePickerState with IosPickerSheet<DateTime> {
         onChanged: session.select,
       );
     }
-    return IosDatePicker(minimumDate: first, maximumDate: last, value: session.value, onChanged: session.select);
+    return IosDatePicker(
+      minimumDate: first,
+      maximumDate: last,
+      value: session.value,
+      onChanged: session.select,
+      style: .new(vars: {Tokens.picker: themeData}),
+    );
   }
 }
 

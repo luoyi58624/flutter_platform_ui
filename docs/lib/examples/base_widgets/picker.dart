@@ -1,4 +1,5 @@
-import 'package:core_widgets/base_widgets.dart' show Picker, PickerOption;
+import 'package:core_widgets/base_widgets.dart'
+    show Picker, PickerOption, PickerThemeData, Tokens;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:flutter/widget_previews.dart' show Preview;
@@ -68,13 +69,19 @@ class const CityPicker({
     visibleItemCount: 3,
     columnLabels: const ['Region', 'City'],
     options: options,
-    itemStyle: .new(
-      borderRadius: .circular(8),
-      onSelected: const .new(
-        bgColor: .new(0xffdbf4e9),
-        color: .new(0xff086457),
-        fontWeight: .w600,
-      ),
+    style: .new(
+      vars: {
+        Tokens.picker: PickerThemeData(
+          itemStyle: .new(
+            borderRadius: .circular(8),
+            onSelected: const .new(
+              bgColor: .new(0xffdbf4e9),
+              color: .new(0xff086457),
+              fontWeight: .w600,
+            ),
+          ),
+        ),
+      },
     ),
     onChanged: onChanged,
   );

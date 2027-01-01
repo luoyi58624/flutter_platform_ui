@@ -66,7 +66,14 @@ void main() {
     final date = ValueNotifier(DateTime(2024, 2, 29, 12, 30));
     addTearDown(date.dispose);
     await tester.pumpWidget(
-      host(IosDatePicker(mode: .time, modelValue: date, minuteInterval: 15, use24hFormat: false)),
+      host(
+        IosDatePicker(
+          mode: .time,
+          modelValue: date,
+          minuteInterval: 15,
+          style: const .new(vars: {Tokens.picker: IosPickerThemeData(use24hFormat: false)}),
+        ),
+      ),
     );
     expect(row(0, '12'), findsOneWidget);
     await select(tester, 2, '上午');

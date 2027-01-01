@@ -62,9 +62,6 @@ class const IosPicker<T extends Object>({
   /// 可见行数，使用奇数使选中行始终居中。
   final int visibleItemCount = 5,
 
-  /// 选中行的底色或装饰。设为 null 不绘制，装饰不会拦截滚动。
-  final Widget? selectionOverlay = const IosPickerDefaultSelectionOverlay(),
-
   /// 滚轮外观，文字与图标样式由行继承。
   final Style? style,
 }) extends ModelValue<T> {
@@ -95,7 +92,7 @@ class _PickerState<T extends Object> extends State<IosPicker<T>>
       itemExtent: widget.itemExtent,
       visibleItemCount: widget.visibleItemCount,
       style: widget.style,
-      selectionOverlay: widget.selectionOverlay,
+      theme: IosPickerThemeData._of(context, widget.style),
       columns: [
         .new(
           index: math.max(0, index),
@@ -114,32 +111,15 @@ class _PickerState<T extends Object> extends State<IosPicker<T>>
   }
 }
 
-/// 定高滚轮的选中带。组合多个独立滚轮时可分别关闭内侧圆角。
-///
-/// 首尾圆角按照阅读方向解析。
-class const IosPickerDefaultSelectionOverlay({
-  super.key,
-
-  /// 覆盖选中带的填充色。
-  final Color? background,
-
-  /// 是否保留起点和终点的圆角。
-  final bool capStartEdge = true,
-  final bool capEndEdge = true,
-}) extends StatelessWidget {
+/// 多列共用的默认选中带。自定义装饰使用 [IosPickerThemeData.selectionOverlay]。
+class const IosPickerDefaultSelectionOverlay({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final skin = ControlSkin.of(context);
     final vars = Div.of(context);
-    final radius = Radius.circular(skin.pickerRadius);
-    final rtl = Directionality.of(context) == .rtl;
     return Div(
       style: .new(
-        borderRadius: .horizontal(
-          left: (rtl ? capEndEdge : capStartEdge) ? radius : .zero,
-          right: (rtl ? capStartEdge : capEndEdge) ? radius : .zero,
-        ),
-        bgColor: background ?? vars.textColor.withValues(alpha: vars.isDark ? .15 : .075),
+        borderRadius: .circular(ControlSkin.of(context).pickerRadius),
+        bgColor: vars.textColor.withValues(alpha: vars.isDark ? .15 : .075),
         border: MediaQuery.highContrastOf(context) ? .all(borderColor: vars.textColor) : null,
       ),
     );
@@ -148,18 +128,21 @@ class const IosPickerDefaultSelectionOverlay({
 
 /// 日期、时长和普通滚轮共用一条选中带；它不随滚动内容移动，也不参与命中。
 class const _WheelGroup({
-  required final double itemExtent,
-  required final int visibleItemCount,
   required final List<_Wheel> columns,
+  required final IosPickerThemeData theme,
   final Style? style,
-  final Style? itemStyle,
-  final Widget? selectionOverlay = const IosPickerDefaultSelectionOverlay(),
+  final double? itemExtent,
+  final int visibleItemCount = 5,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     IosComponents.of(context);
     final vars = Div.of(context);
-    final extent = math.max(itemExtent, MediaQuery.textScalerOf(context).scale(style?.fontSize ?? 21) * 1.25 + 6);
+    final itemStyle = theme.itemStyle;
+    final height = itemStyle?.height;
+    final min = itemExtent ?? (height is num && height.isFinite ? height.toDouble() : 36.0);
+    final fontSize = itemStyle?.fontSize ?? style?.fontSize ?? 21;
+    final extent = math.max(min, MediaQuery.textScalerOf(context).scale(fontSize) * 1.25 + 6);
     final contrast = MediaQuery.highContrastOf(context);
     return Div(
       style: Style(fontSize: 21, color: vars.textColor, lineHeight: 1.15).merge(style),
@@ -168,12 +151,15 @@ class const _WheelGroup({
         child: Stack(
           fit: .expand,
           children: [
-            if (selectionOverlay != null)
-              Center(
-                child: IgnorePointer(
-                  child: SizedBox(width: double.infinity, height: extent, child: selectionOverlay),
+            Center(
+              child: IgnorePointer(
+                child: SizedBox(
+                  width: double.infinity,
+                  height: extent,
+                  child: theme.selectionOverlay ?? const IosPickerDefaultSelectionOverlay(),
                 ),
               ),
+            ),
             Row(
               children: [
                 for (final column in columns)

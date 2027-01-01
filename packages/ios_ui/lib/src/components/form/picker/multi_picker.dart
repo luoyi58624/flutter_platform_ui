@@ -4,9 +4,7 @@ part of 'index.dart';
 class IosPickerState<T extends Object> extends PickerState<T> {
   @override
   Widget build(BuildContext context) {
-    final theme = const IosPickerThemeData()
-        .merge(StyleContext(context).getVar<PickerThemeData>(Tokens.picker))
-        .merge(widget.style?.vars?[Tokens.picker] as PickerThemeData?);
+    final theme = IosPickerThemeData._of(context, widget.style);
     themeData = theme;
     final snapshot = resolved;
     if (snapshot.columns.isEmpty) return const SizedBox.shrink();
@@ -33,11 +31,10 @@ class IosPickerState<T extends Object> extends PickerState<T> {
     }
 
     final wheels = _WheelGroup(
-      itemExtent: widget.itemExtent ?? 36,
+      itemExtent: widget.itemExtent,
       visibleItemCount: widget.visibleItemCount,
       style: widget.style,
-      selectionOverlay: theme.selectionOverlay ?? const IosPickerDefaultSelectionOverlay(),
-      itemStyle: widget.itemStyle ?? theme.itemStyle,
+      theme: theme,
       columns: [for (var i = 0; i < snapshot.columns.length; i++) wheel(i)],
     );
     if (widget.columnLabels.isEmpty) return wheels;

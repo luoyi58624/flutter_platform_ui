@@ -76,14 +76,20 @@ class WinTimePickerState extends base.TimePickerState with _WindowsPicker<Durati
       autofocus: true,
       visibleItemCount: short ? 3 : 5,
       onChanged: (values) => session.select(base.TimePicker.duration(values)),
-      labelStyle: core.Style(color: skin.ink, fontSize: 14),
-      itemStyle: core.Style(
-        color: skin.ink,
-        fontSize: 18,
-        onHover: core.Style(bgColor: skin.ink.withValues(alpha: .09)),
-        onTap: core.Style(bgColor: skin.ink.withValues(alpha: .18)),
-        onSelected: core.Style(color: skin.onAccent, bgColor: skin.accent),
-        onFocusVisible: skin.focus,
+      style: .new(
+        vars: {
+          Tokens.picker: PickerThemeData(
+            labelStyle: .new(color: skin.ink, fontSize: 14),
+            itemStyle: .new(
+              color: skin.ink,
+              fontSize: 18,
+              onHover: .new(bgColor: skin.ink.withValues(alpha: .09)),
+              onTap: .new(bgColor: skin.ink.withValues(alpha: .18)),
+              onSelected: .new(color: skin.onAccent, bgColor: skin.accent),
+              onFocusVisible: skin.focus,
+            ),
+          ),
+        },
       ),
     );
   }

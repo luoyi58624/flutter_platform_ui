@@ -45,19 +45,29 @@ class _Clocks extends HookWidget {
         maximumDate: DateTime(2027, 1, 2, 18),
         minuteInterval: 15,
         labels: const (year: 'Year', month: 'Month', day: 'Date'),
-        timeLabels: labels,
+        style: const .new(
+          vars: {Tokens.picker: IosPickerThemeData(labels: labels)},
+        ),
       ),
       1 => IosTimePicker(
         modelValue: time,
-        use24hFormat: false,
+        style: const .new(
+          vars: {
+            Tokens.picker: IosPickerThemeData(
+              use24hFormat: false,
+              labels: labels,
+            ),
+          },
+        ),
         minuteInterval: 5,
-        labels: labels,
       ),
       _ => IosTimerPicker(
         modelValue: length,
         minuteInterval: 5,
         secondInterval: 15,
-        labels: labels,
+        style: const .new(
+          vars: {Tokens.picker: IosPickerThemeData(labels: labels)},
+        ),
       ),
     };
     // #endregion usage

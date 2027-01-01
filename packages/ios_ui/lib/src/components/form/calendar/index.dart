@@ -9,25 +9,32 @@ import 'package:core_widgets/widgets.dart' show ModelValue, ModelValueMixin;
 import '../../skin/index.dart';
 
 /// 可横滑翻月、切换年份网格和用键盘选日的内嵌月历。浏览月份不会修改已选日期。
-class IosCalendar extends ModelValue<DateTime> {
-  /// 日期范围包含两端。星期标签始终从周日开始提供，按 weekStart 自动旋转。
-  IosCalendar({
-    super.key,
-    super.value,
-    super.modelValue,
-    super.onChanged,
-    DateTime? minimumDate,
-    DateTime? maximumDate,
-    this.weekStart = 0,
-    this.weekdayLabels = const ['日', '一', '二', '三', '四', '五', '六'],
-    this.previousLabel = '上个月',
-    this.nextLabel = '下个月',
-    this.monthLabelBuilder,
-    this.selectableDayPredicate,
-    this.disabled = false,
-    this.style,
-  }) : minimumDate = DatePicker.day(minimumDate ?? DateTime(1)),
-       maximumDate = DatePicker.day(maximumDate ?? DateTime(9999, 12, 31)) {
+/// 日期范围包含两端。星期标签始终从周日开始提供，按 weekStart 自动旋转。
+class IosCalendar({
+  super.key,
+  super.value,
+  super.modelValue,
+  super.onChanged,
+  DateTime? minimumDate,
+  DateTime? maximumDate,
+
+  /// 每周首日，0 表示周日，1 表示周一。
+  final int weekStart = 0,
+  final List<String> weekdayLabels = const ['日', '一', '二', '三', '四', '五', '六'],
+
+  /// 翻月的读屏标签和月份标题。
+  final String previousLabel = '上个月',
+  final String nextLabel = '下个月',
+  final String Function(DateTime month)? monthLabelBuilder,
+
+  /// 返回 false 的日期不能通过指针、键盘或读屏服务提交。
+  final bool Function(DateTime date)? selectableDayPredicate,
+  final bool disabled = false,
+  final Style? style,
+}) extends ModelValue<DateTime> {
+  this
+    : minimumDate = DatePicker.day(minimumDate ?? DateTime(1)),
+      maximumDate = DatePicker.day(maximumDate ?? DateTime(9999, 12, 31)) {
     if (this.minimumDate.isAfter(this.maximumDate)) throw ArgumentError('日期上下界不能倒置。');
     RangeError.checkValueInInterval(weekStart, 0, 6, 'weekStart');
     if (weekdayLabels.length != 7) throw ArgumentError.value(weekdayLabels, 'weekdayLabels');
@@ -35,25 +42,6 @@ class IosCalendar extends ModelValue<DateTime> {
 
   /// 可选日期范围，按本地日历日期比较。
   final DateTime minimumDate, maximumDate;
-
-  /// 每周首日，0 表示周日，1 表示周一。
-  final int weekStart;
-
-  /// 七个星期标签，从周日开始。
-  final List<String> weekdayLabels;
-
-  /// 翻月的读屏标签和月份标题。
-  final String previousLabel, nextLabel;
-  final String Function(DateTime month)? monthLabelBuilder;
-
-  /// 返回 false 的日期不能通过指针、键盘或读屏服务提交。
-  final bool Function(DateTime date)? selectableDayPredicate;
-
-  /// 是否禁用交互。
-  final bool disabled;
-
-  /// 整体外观。
-  final Style? style;
 
   @override
   State<IosCalendar> createState() => _CalendarState();

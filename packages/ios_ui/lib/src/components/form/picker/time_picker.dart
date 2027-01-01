@@ -39,57 +39,61 @@ class IosTimePickerState extends TimePickerState with IosPickerSheet<Duration> {
       onChanged: session.select,
       disabled: false,
       autofocus: false,
-      use24hFormat: theme.use24hFormat ?? true,
-      labels: theme.labels ?? const .new(),
+      theme: theme,
     );
-    return _WheelGroup(columns: clock.columns, itemExtent: 36, visibleItemCount: 5, itemStyle: theme.itemStyle);
+    return _WheelGroup(columns: clock.columns, theme: theme);
   }
 }
 
-/// 一天之内的时间，使用距零点的 Duration 表达。支持时段、秒列和有效范围。
-///
-/// 未提供初值时从第一个合法刻度开始，分钟与秒间隔需整除 60。
-class IosTimePicker({
+/// 时刻和时长只在刻度范围与列组合上有区别，同一套状态负责表单和滚轮同步。
+sealed class _DurationPicker({
   super.key,
   super.value,
   super.modelValue,
   super.onChanged,
 
-  /// 包含两端的可选时间，不能跨越零点。
-  final Duration? minimumTime,
-  final Duration? maximumTime,
-
-  /// 使用 24 小时制，或增加秒列。
-  final bool use24hFormat = true,
-  final bool showSeconds = false,
-
-  /// 从零开始的分钟和秒步长。
+  /// 分钟与秒步长，须整除 60。
   final int minuteInterval = 1,
   final int secondInterval = 1,
-
-  /// 禁止修改，或首次挂载时聚焦首列。
   final bool disabled = false,
   final bool autofocus = false,
-
-  /// 每行最小高度与可见的奇数行数。
-  final double itemExtent = 36,
-  final int visibleItemCount = 5,
-
-  /// 本地化列名称与整体样式。
-  final IosTimePickerLabels labels = const .new(),
   final Style? style,
 }) extends ModelValue<Duration> {
-  this
-    : assert(itemExtent > 0 && itemExtent < double.infinity), assert(visibleItemCount > 0 && visibleItemCount.isOdd) {
+  this {
     _Clock.validate(minuteInterval, secondInterval);
-    const day = Duration(days: 1);
+  }
+
+  TimePicker get _picker;
+
+  @override
+  State<_DurationPicker> createState() => _DurationPickerState();
+}
+
+/// 一天之内的时间，使用距零点的 Duration 表达。时制与列名称使用 [IosPickerThemeData]。
+/// 未提供初值时从第一个合法刻度开始，时间范围包含两端，不能跨越零点。
+class IosTimePicker({
+  super.key,
+  super.value,
+  super.modelValue,
+  super.onChanged,
+  final Duration? minimumTime,
+  final Duration? maximumTime,
+  final bool showSeconds = false,
+  super.minuteInterval,
+  super.secondInterval,
+  super.disabled,
+  super.autofocus,
+  super.style,
+}) extends _DurationPicker {
+  this {
     final first = minimumTime ?? Duration.zero;
     final last = maximumTime ?? const Duration(hours: 23, minutes: 59, seconds: 59);
-    if (first < Duration.zero || last >= day || first > last || _picker.resolve(null) == null) {
+    if (first < Duration.zero || last >= const Duration(days: 1) || first > last || _picker.resolve(null) == null) {
       throw ArgumentError('当天时间范围内必须存在可选的刻度。');
     }
   }
 
+  @override
   TimePicker get _picker => .new(
     min: minimumTime,
     max: maximumTime,
@@ -97,33 +101,6 @@ class IosTimePicker({
     secondStep: secondInterval,
     showSeconds: showSeconds,
   );
-
-  @override
-  State<IosTimePicker> createState() => _TimePickerState();
-}
-
-class _TimePickerState extends State<IosTimePicker>
-    with ModelValueMixin<IosTimePicker, Duration>, FormModelValueMixin<IosTimePicker, Duration> {
-  @override
-  Duration get defaultValue => widget._picker.resolve(null)!;
-
-  @override
-  Widget build(BuildContext context) {
-    final clock = _Clock(
-      source: () => (picker: widget._picker, time: value),
-      onChanged: setValue,
-      disabled: widget.disabled,
-      autofocus: widget.autofocus,
-      use24hFormat: widget.use24hFormat,
-      labels: widget.labels,
-    );
-    return _WheelGroup(
-      columns: clock.columns,
-      itemExtent: widget.itemExtent,
-      visibleItemCount: widget.visibleItemCount,
-      style: widget.style,
-    );
-  }
 }
 
 /// 计时器可见的单位。
@@ -150,59 +127,41 @@ class IosTimerPicker({
   /// 可见的单位。
   final IosTimerPickerMode mode = .hms,
 
-  /// 分钟与秒步长，须整除 60。
-  final int minuteInterval = 1,
-  final int secondInterval = 1,
-
-  /// 禁用、自动聚焦与是否在滚轮旁显示固定单位。
-  final bool disabled = false,
-  final bool autofocus = false,
+  /// 数字旁是否显示固定的单位。
   final bool showUnits = true,
-
-  /// 单位名称、行高、可见行数和样式。
-  final IosTimePickerLabels labels = const .new(),
-  final double itemExtent = 36,
-  final int visibleItemCount = 5,
-  final Style? style,
-}) extends ModelValue<Duration> {
-  this
-    : assert(itemExtent > 0 && itemExtent < double.infinity), assert(visibleItemCount > 0 && visibleItemCount.isOdd) {
-    _Clock.validate(minuteInterval, secondInterval);
-  }
-
+  super.minuteInterval,
+  super.secondInterval,
+  super.disabled,
+  super.autofocus,
+  super.style,
+}) extends _DurationPicker {
   @override
-  State<IosTimerPicker> createState() => _TimerPickerState();
+  TimePicker get _picker => .new(
+    max: mode == .ms ? const .new(minutes: 59, seconds: 59) : null,
+    minuteStep: minuteInterval,
+    secondStep: secondInterval,
+    showSeconds: mode != .hm,
+  );
 }
 
-class _TimerPickerState extends State<IosTimerPicker>
-    with ModelValueMixin<IosTimerPicker, Duration>, FormModelValueMixin<IosTimerPicker, Duration> {
+class _DurationPickerState extends State<_DurationPicker>
+    with ModelValueMixin<_DurationPicker, Duration>, FormModelValueMixin<_DurationPicker, Duration> {
   @override
-  Duration get defaultValue => .zero;
+  Duration get defaultValue => widget._picker.resolve(null)!;
 
   @override
   Widget build(BuildContext context) {
-    final hideHours = widget.mode == .ms;
-    final picker = TimePicker(
-      max: hideHours ? const .new(minutes: 59, seconds: 59) : null,
-      minuteStep: widget.minuteInterval,
-      secondStep: widget.secondInterval,
-      showSeconds: widget.mode != .hm,
-    );
+    final theme = IosPickerThemeData._of(context, widget.style);
+    final picker = widget._picker;
     final clock = _Clock(
       source: () => (picker: picker, time: value),
       onChanged: setValue,
       disabled: widget.disabled,
       autofocus: widget.autofocus,
-      labels: widget.labels,
-      hideHours: hideHours,
-      units: widget.showUnits,
+      theme: theme,
+      timer: widget is IosTimerPicker ? widget as IosTimerPicker : null,
     );
-    return _WheelGroup(
-      columns: clock.columns,
-      itemExtent: widget.itemExtent,
-      visibleItemCount: widget.visibleItemCount,
-      style: widget.style,
-    );
+    return _WheelGroup(columns: clock.columns, style: widget.style, theme: theme);
   }
 }
 
@@ -214,11 +173,14 @@ class const _Clock({
   required final ValueChanged<Duration> onChanged,
   required final bool disabled,
   required final bool autofocus,
-  required final IosTimePickerLabels labels,
-  final bool hideHours = false,
-  final bool units = false,
-  final bool use24hFormat = true,
+  required final IosPickerThemeData theme,
+  final IosTimerPicker? timer,
 }) {
+  IosTimePickerLabels get labels => theme.labels ?? const .new();
+
+  /// 时长不受 12/24 小时制影响。
+  bool get use24hFormat => timer != null || theme.use24hFormat != false;
+
   static void validate(int minutes, int seconds) {
     if (minutes <= 0 || 60 % minutes != 0) throw ArgumentError.value(minutes, 'minuteInterval');
     if (seconds <= 0 || 60 % seconds != 0) throw ArgumentError.value(seconds, 'secondInterval');
@@ -228,11 +190,10 @@ class const _Clock({
     final current = source();
     final parts = current.picker.resolveParts(current.time)!;
     final selected = parts.selected;
-    final periods = parts.columns.first.map((hour) => hour ~/ 12).toSet().toList();
     final half = selected.first ~/ 12;
     final fields = [labels.hour, labels.minute, labels.second];
     final output = <_Wheel>[];
-    for (var i = hideHours ? 1 : 0; i < parts.columns.length; i++) {
+    for (var i = timer?.mode == .ms ? 1 : 0; i < parts.columns.length; i++) {
       final values = !use24hFormat && i == 0
           ? parts.columns.first.where((hour) => hour ~/ 12 == half).toList()
           : parts.columns[i];
@@ -243,7 +204,7 @@ class const _Clock({
           disabled: disabled,
           autofocus: autofocus && output.isEmpty,
           semanticLabel: fields[i],
-          unit: units ? fields[i] : null,
+          unit: timer?.showUnits == true ? fields[i] : null,
           textAt: (index) {
             final number = values[index];
             if (!use24hFormat && i == 0) return (number % 12 == 0 ? 12 : number % 12).toString();
@@ -254,6 +215,7 @@ class const _Clock({
       );
     }
     if (!use24hFormat) {
+      final periods = parts.columns.first.map((hour) => hour ~/ 12).toSet().toList();
       output.add(
         .new(
           index: periods.indexOf(half),

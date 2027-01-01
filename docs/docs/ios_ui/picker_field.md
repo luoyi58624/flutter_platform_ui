@@ -26,4 +26,4 @@
 
 `Picker<T>` 提交完整路径。用 `options` 和 PickerOption.children 定义级联选项，或用 `columns` 传互相独立的列，二者不可同时提供。独立列切换时不会改写其他列，级联父项变化时重新选取下游可用项。
 
-用 `selectionOverlay` 替换选中带，或传 null 隐藏。若要拼合多个独立[滚轮](./picker)，可通过 `IosPickerDefaultSelectionOverlay` 的 `capStartEdge`、`capEndEdge` 分别关闭内侧圆角。
+多列[滚轮](./picker)共用一条选中带。通过 `Tokens.picker` 的 `IosPickerThemeData.selectionOverlay` 替换它；传入 `SizedBox.shrink()` 可隐藏。

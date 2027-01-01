@@ -114,10 +114,8 @@ class const Picker<T extends Object>({
   final int visibleItemCount = 5,
   final double? itemExtent,
 
-  /// 容器、标题和行的局部外观，优先于品牌默认值。
+  /// 容器外观；标题和选项通过 [Tokens.picker] 覆盖。
   final Style? style,
-  final Style? labelStyle,
-  final Style? itemStyle,
 }) extends ModelValue<List<T>> {
   this
     : assert((options == null) != (columns == null), 'options 与 columns 必须提供且只提供一个'),
@@ -248,27 +246,15 @@ class PickerState<T extends Object> extends State<Picker<T>>
     event.stopPropagation();
   }
 
-  /// 标题的实例样式整份替换主题或默认外观。
-  Style buildLabelStyle(BuildContext context) {
-    if (widget.labelStyle case final style?) return style;
-    final label = themeData?.labelStyle;
-    return label?.copyWith(minHeight: label.minHeight ?? 32, alignment: label.alignment ?? Alignment.center) ??
-        _defaultLabelStyle;
-  }
+  /// 列标题与行外观由当前组件的主题统一提供。
+  Style buildLabelStyle(BuildContext context) => _defaultLabelStyle.merge(themeData?.labelStyle);
 
-  /// 裸用时区分选中、键盘焦点与禁用；品牌自绘行只复用滚轮布局。
+  /// 裸用时区分选中、键盘焦点与禁用；平台提供行外观时共用布局约束。
   Style buildOptionStyle(BuildContext context, PickerOptionState<T> option) {
-    if (widget.itemStyle case final style?) return style;
     final item = themeData?.itemStyle;
-    if (item != null) {
-      return item.copyWith(
-        alignment: item.alignment ?? Alignment.center,
-        userSelect: item.userSelect ?? UserSelect.none,
-        textOverflow: item.textOverflow ?? TextOverflow.ellipsis,
-        maxLines: item.maxLines ?? 1,
-      );
-    }
-    return option._defaultStyle;
+    return item == null
+        ? option._defaultStyle
+        : const Style(alignment: .center, userSelect: .none, textOverflow: .ellipsis, maxLines: 1).merge(item);
   }
 
   /// 装饰已有交互的选项，例如波纹，不建立第二个点击或焦点节点。

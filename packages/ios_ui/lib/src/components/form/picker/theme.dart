@@ -25,6 +25,11 @@ class const IosPickerThemeData({
 }) extends PickerThemeData {
   this : assert(weekStart == null || weekStart >= 0 && weekStart <= 6);
 
+  /// 在当前滚轮构建时读取，以便局部覆盖和祖先变更同时生效。
+  static IosPickerThemeData _of(BuildContext context, Style? style) => const IosPickerThemeData()
+      .merge(StyleContext(context).getVar<PickerThemeData>(Tokens.picker))
+      .merge(style?.vars?[Tokens.picker] as PickerThemeData?);
+
   @override
   IosPickerThemeData merge(PickerThemeData? other) {
     if (other == null) return this;
