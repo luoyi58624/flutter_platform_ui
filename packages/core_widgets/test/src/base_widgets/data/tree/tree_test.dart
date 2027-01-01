@@ -274,7 +274,7 @@ void main() {
     expect(childBuilds, 0);
     final arrow = find.descendant(
       of: _row('root'),
-      matching: find.byWidgetPredicate((widget) => widget is Div && widget.semantics?.properties.button == true),
+      matching: find.byWidgetPredicate((widget) => widget is Div && widget.event?.onTapDown != null),
     );
     await tester.tap(arrow);
     // 箭头注册了双击以隔离父行，单击按现有多击规则等待判定窗口。

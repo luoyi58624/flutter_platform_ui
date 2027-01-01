@@ -87,7 +87,7 @@ void main() {
       log.clear();
       final arrow = find.descendant(
         of: find.byKey(const ValueKey<Object>(1)),
-        matching: find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.button == true),
+        matching: find.byWidgetPredicate((w) => w is Div && w.event?.onTapDown != null),
       );
       await click(tester, arrow);
       expect(log, immediate ? ['expand:false'] : isEmpty);

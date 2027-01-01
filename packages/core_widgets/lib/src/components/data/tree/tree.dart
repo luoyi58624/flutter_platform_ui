@@ -6,7 +6,6 @@ import 'package:core_widgets/event.dart';
 import 'package:core_widgets/flutter_widgets.dart';
 import 'package:core_widgets/style.dart';
 import 'package:el_annotation/el_annotation.dart' show ElMergeModel;
-import 'package:flutter/semantics.dart' show SemanticsProperties;
 import 'package:flutter/services.dart' show KeyDownEvent, LogicalKeyboardKey;
 
 import 'controller.dart';

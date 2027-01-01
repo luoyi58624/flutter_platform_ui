@@ -198,19 +198,10 @@ class TreeRow extends MultiChildRenderObjectWidget {
   final TextDirection textDirection;
 
   @override
-  RenderTreeRow createRenderObject(BuildContext context) =>
-      RenderTreeRow(widths: widths, index: index, padding: padding, labelFit: labelFit, textDirection: textDirection);
+  RenderTreeRow createRenderObject(BuildContext context) => .new(this);
 
   @override
-  void updateRenderObject(BuildContext context, RenderTreeRow renderObject) {
-    renderObject.configure(
-      widths: widths,
-      index: index,
-      padding: padding,
-      labelFit: labelFit,
-      textDirection: textDirection,
-    );
-  }
+  void updateRenderObject(BuildContext context, RenderTreeRow renderObject) => renderObject._update(this);
 }
 
 class _TreeRowParentData extends ContainerBoxParentData<RenderBox> {}
@@ -218,23 +209,14 @@ class _TreeRowParentData extends ContainerBoxParentData<RenderBox> {}
 typedef _RowLayout = ({Size size, Size lead, Size label, double reported});
 
 /// 前缀按自然宽度排在起始侧，标签紧随其后；两者在行高内垂直居中。
-class RenderTreeRow extends RenderBox
+class RenderTreeRow(this._row)
+    extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _TreeRowParentData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _TreeRowParentData> {
-  RenderTreeRow({
-    required this._widths,
-    required this._index,
-    required this._padding,
-    required this._labelFit,
-    required this._textDirection,
-  });
-
-  TreeWidths _widths;
-  int _index;
-  EdgeInsets _padding;
-  TreeLabelFit? _labelFit;
-  TextDirection _textDirection;
+  TreeRow _row;
+  TreeWidths get _widths => _row.widths;
+  EdgeInsets get _padding => _row.padding;
   double _lastPeak = 0;
   bool _scheduled = false;
 
@@ -260,33 +242,23 @@ class RenderTreeRow extends RenderBox
     super.detach();
   }
 
-  void configure({
-    required TreeWidths widths,
-    required int index,
-    required EdgeInsets padding,
-    required TreeLabelFit? labelFit,
-    required TextDirection textDirection,
-  }) {
-    if (_widths == widths &&
-        _index == index &&
-        _padding == padding &&
-        _labelFit == labelFit &&
-        _textDirection == textDirection &&
-        widths._end(index) != null &&
-        _lastPeak == widths._peak) {
-      return;
+  /// 行复用时只交换不可变的配置。投影重新登记宽度时，即便内容相同也要重新测量。
+  void _update(TreeRow row) {
+    final old = _row;
+    _row = row;
+    if (attached && old.widths != row.widths) {
+      old.widths.removeListener(_syncWidth);
+      row.widths.addListener(_syncWidth);
     }
-    if (attached && _widths != widths) {
-      _widths.removeListener(_syncWidth);
-      widths.addListener(_syncWidth);
+    if (old.widths != row.widths ||
+        old.index != row.index ||
+        old.padding != row.padding ||
+        old.labelFit != row.labelFit ||
+        old.textDirection != row.textDirection ||
+        _widths._end(row.index) == null ||
+        _lastPeak != _widths._peak) {
+      markNeedsLayout();
     }
-    _widths = widths;
-    _index = index;
-    _padding = padding;
-    _labelFit = labelFit;
-    _textDirection = textDirection;
-    // 结构投影变化后即使内容相同，也需要向新的宽度缓存登记。
-    markNeedsLayout();
   }
 
   @override
@@ -299,7 +271,7 @@ class RenderTreeRow extends RenderBox
     final lead = layoutChild(firstChild!, inner);
     final fixed = _padding.horizontal + lead.width;
     // overflowX 放开行宽上限；截断仍以树的有限窗口为准。
-    final fit = _labelFit;
+    final fit = _row.labelFit;
     final label = layoutChild(
       lastChild!,
       fit != null
@@ -327,15 +299,15 @@ class RenderTreeRow extends RenderBox
   void performLayout() {
     final layout = _compute(constraints, ChildLayoutHelper.layoutChild);
     // 先登记自然宽，再套用当前峰值；不能把其他行撑出的宽度重新记到本行。
-    final end = _labelFit != null
+    final end = _row.labelFit != null
         ? layout.reported
         : math.min(layout.reported, _padding.horizontal + layout.lead.width + 48.0);
-    _widths.report(_index, layout.reported, end);
+    _widths.report(_row.index, layout.reported, end);
     _lastPeak = _widths._peak;
     size = _rowSize(constraints, layout.size);
     final inner = size.height - _padding.vertical;
     double top(Size child) => _padding.top + (inner - child.height) / 2;
-    final ltr = _textDirection == TextDirection.ltr;
+    final ltr = _row.textDirection == .ltr;
     final leadX = ltr ? _padding.left : size.width - _padding.right - layout.lead.width;
     final labelX = ltr ? leadX + layout.lead.width : leadX - layout.label.width;
     (firstChild!.parentData! as _TreeRowParentData).offset = Offset(leadX, top(layout.lead));

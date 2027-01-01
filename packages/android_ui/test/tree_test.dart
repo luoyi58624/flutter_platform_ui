@@ -102,7 +102,7 @@ void main() {
     expect(resolved.textStyle.color, vars.primary);
     final arrow = find.descendant(
       of: row('root'),
-      matching: find.byWidgetPredicate((w) => w is Div && w.semantics?.properties.button == true),
+      matching: find.byWidgetPredicate((w) => w is Div && w.event?.onTapDown != null),
     );
     await tester.tap(arrow);
     await tester.pump(kDoubleTapTimeout);

@@ -108,7 +108,7 @@ class TreeState extends State<Tree> {
   /// 行样式声明省略或裁剪时，行内容限制在视口宽度内截断。
   static bool _fits(TreeStyle style) {
     final overflow = style.row.textOverflow ?? style.tree.textOverflow;
-    return overflow != null && overflow != TextOverflow.visible;
+    return overflow != null && overflow != .visible;
   }
 
   /// 只改颜色等绘制属性时保留已测宽度，焦点或主题切换不会让横向范围先缩回视口再长出。
@@ -130,7 +130,7 @@ class TreeState extends State<Tree> {
           x.aspectRatio != y.aspectRatio) {
         return true;
       }
-      if (Style.toTextStyle(x).compareTo(Style.toTextStyle(y)) == RenderComparison.layout) return true;
+      if (Style.toTextStyle(x).compareTo(Style.toTextStyle(y)) == .layout) return true;
     }
     return false;
   }
@@ -160,7 +160,7 @@ class TreeState extends State<Tree> {
     _dismissPreview();
     if (labelTooltip == null || node.label is! String || !_fits(_style)) return;
     if (hover) _hovered = node.value;
-    _delay = Timer(const Duration(milliseconds: 500), () {
+    _delay = Timer(const .new(milliseconds: 500), () {
       _delay = null;
       if (!mounted || (!hover && !_focusNode.hasPrimaryFocus)) return;
       setState(() => _preview = node.value);
@@ -239,11 +239,7 @@ class TreeState extends State<Tree> {
   void _expand(TreeItem node, bool expanded) {
     if (node.disabled || node.children.isEmpty || _controller.isExpanded(node.value) == expanded) return;
     _focusNode.requestFocus();
-    if (expanded) {
-      _controller.expand(node.value);
-    } else {
-      _controller.collapse(node.value);
-    }
+    (expanded ? _controller.expand : _controller.collapse)(node.value);
     widget.event.onExpansionChanged?.call(node, expanded);
   }
 
@@ -251,12 +247,8 @@ class TreeState extends State<Tree> {
     final scroll = _scroll.currentState;
     if (scroll == null || !scroll.hasDimensions) return;
     final top = index * _style.rowHeight;
-    final bottom = top + _style.rowHeight;
-    final target = top < scroll.offset
-        ? top
-        : bottom > scroll.offset + scroll.viewportDimension
-        ? bottom - scroll.viewportDimension
-        : scroll.offset;
+    final end = top + _style.rowHeight - scroll.viewportDimension;
+    final target = top < scroll.offset ? top : math.max(scroll.offset, end);
     final offset = target.clamp(scroll.minScrollExtent, scroll.maxScrollExtent);
     if (offset != scroll.offset) scroll.jumpTo(offset);
 
@@ -289,17 +281,14 @@ class TreeState extends State<Tree> {
 
   void _handleKey(KeyEventDetails event) {
     if (!_focusNode.hasPrimaryFocus) return;
-    if (event.logicalKey == LogicalKeyboardKey.escape && _delay != null) _dismissPreview();
+    if (event.logicalKey == .escape && _delay != null) _dismissPreview();
     final rows = _controller.visibleNodes;
     if (rows.isEmpty) return;
     final key = event.logicalKey;
-    final selected = _controller.selectedKey;
-    var index = selected == null ? null : _controller.visibleIndexOf(selected);
     // 收起分支保留隐藏子节点的选择，键盘导航从最近的可见祖先继续。
-    var ancestor = selected == null ? null : _controller.parentOf(selected);
-    while (index == null && ancestor != null) {
-      index = _controller.visibleIndexOf(ancestor.value);
-      ancestor = _controller.parentOf(ancestor.value);
+    int? index;
+    for (var at = _controller.selectedKey; at != null && index == null; at = _controller.parentOf(at)?.value) {
+      index = _controller.visibleIndexOf(at);
     }
     final current = index == null ? null : rows[index].node;
     int? available(int start, int step) {
@@ -310,16 +299,16 @@ class TreeState extends State<Tree> {
     }
 
     int? target;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final rtl = Directionality.of(context) == .rtl;
     final expandKey = rtl ? LogicalKeyboardKey.arrowLeft : LogicalKeyboardKey.arrowRight;
     final collapseKey = rtl ? LogicalKeyboardKey.arrowRight : LogicalKeyboardKey.arrowLeft;
-    if (key == LogicalKeyboardKey.arrowDown) {
+    if (key == .arrowDown) {
       target = available(math.min((index ?? -1) + 1, rows.length - 1), 1);
-    } else if (key == LogicalKeyboardKey.arrowUp) {
+    } else if (key == .arrowUp) {
       target = available(math.max((index ?? 1) - 1, 0), -1);
-    } else if (key == LogicalKeyboardKey.home) {
+    } else if (key == .home) {
       target = available(0, 1);
-    } else if (key == LogicalKeyboardKey.end) {
+    } else if (key == .end) {
       target = available(rows.length - 1, -1);
     } else if (key == expandKey && current != null) {
       if (!_controller.isExpanded(current.value)) {
@@ -339,7 +328,7 @@ class TreeState extends State<Tree> {
         }
         if (parent != null) target = _controller.visibleIndexOf(parent.value);
       }
-    } else if ((key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.space) && current != null) {
+    } else if ((key == .enter || key == .space) && current != null) {
       if (event.originalEvent is KeyDownEvent) _activate(current);
     } else {
       return;
@@ -513,7 +502,7 @@ class TreeState extends State<Tree> {
         container: true,
         // 不能只清空行自己的动作：自定义编辑器可能另有独立语义节点。
         blockUserActions: node.disabled,
-        properties: SemanticsProperties(
+        properties: .new(
           label:
               node.semanticLabel ??
               switch (node.label) {
@@ -543,13 +532,6 @@ class TreeState extends State<Tree> {
                   ? Div(
                       disabled: node.disabled,
                       selected: selected,
-                      semantics: .new(
-                        container: true,
-                        mergeDescendants: true,
-                        button: true,
-                        enabled: !node.disabled,
-                        onTap: node.disabled ? null : toggle,
-                      ),
                       event: .new(
                         config: tapConfig,
                         onTapDown: (event) => event.stopPropagation(),
