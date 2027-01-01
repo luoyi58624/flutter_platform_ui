@@ -26,55 +26,30 @@ enum IosPageControlBackgroundStyle {
 
 /// 横向分页视口，使用内核的 [PageView] 处理拖动、回弹、按需构建和历史位置。
 /// 圆点随分数页码移动，点击或按住圆点滑选可以反向驱动页面。
-class IosPageView extends StatefulWidget {
-  /// 显示已有的页面列表。控制器由外部传入时采用它的初始页。
-  const IosPageView({
-    super.key,
-    required this.children,
-    this.controller,
-    this.onPageChanged,
-    this.showPageControl = true,
-    this.overlayPageControl = false,
-    this.semanticLabel,
-    this.restorationId,
-  }) : itemBuilder = null,
-       itemCount = null;
+class const IosPageView.builder({
+  super.key,
 
-  /// 只构建视口需要的页面。
-  const IosPageView.builder({
-    super.key,
-    required IndexedWidgetBuilder this.itemBuilder,
-    required int this.itemCount,
-    this.controller,
-    this.onPageChanged,
-    this.showPageControl = true,
-    this.overlayPageControl = false,
-    this.semanticLabel,
-    this.restorationId,
-  }) : children = const [],
-       assert(itemCount >= 0);
+  /// 仅在视口需要时按索引构建页面。
+  required final IndexedWidgetBuilder itemBuilder,
+  required final int itemCount,
 
-  /// 现成页面。按需构建时为空。
-  final List<Widget> children;
+  /// 外部控制器可切换或读取分数页码，由创建者释放。
+  final PageDriver? controller,
 
-  /// 按索引构建的页面与总数。
-  final IndexedWidgetBuilder? itemBuilder;
-  final int? itemCount;
+  /// 滑动经过中线时报告最接近的页码。
+  final ValueChanged<int>? onPageChanged,
 
-  /// 外部控制器，可共享、跳转或读取分数页码；由创建者释放。
-  final PageDriver? controller;
-
-  /// 实际翻页经过中线时报告最接近的页码。
-  final ValueChanged<int>? onPageChanged;
-
-  /// 显示内置圆点。默认在正文下方，开启覆盖时浮在页面底部。
-  final bool showPageControl, overlayPageControl;
+  /// 默认在正文下方显示圆点，开启覆盖时浮在页面底部。
+  final bool showPageControl = true,
+  final bool overlayPageControl = false,
 
   /// 指示器的读屏名称。
-  final String? semanticLabel;
+  final String? semanticLabel,
 
-  /// 传给分页视口的状态恢复标识。
-  final String? restorationId;
+  /// 分页视口的状态恢复标识。
+  final String? restorationId,
+}) extends StatefulWidget {
+  this : assert(itemCount >= 0);
 
   @override
   State<IosPageView> createState() => _PageViewState();
@@ -92,13 +67,13 @@ class _PageViewState extends State<IosPageView> {
 
   @override
   Widget build(BuildContext context) {
-    final count = widget.itemCount ?? widget.children.length;
+    final count = widget.itemCount;
     if (count == 0) return const SizedBox.shrink();
     final driver = _driver;
     final body = PageView.builder(
       controller: driver,
       itemCount: count,
-      itemBuilder: widget.itemBuilder ?? (_, index) => widget.children[index],
+      itemBuilder: widget.itemBuilder,
       onPageChanged: widget.onPageChanged,
       restorationId: widget.restorationId,
     );
@@ -207,22 +182,21 @@ class _ControlState extends State<IosPageControl> with GlassSurface {
   }
 
   void _select(int page) {
-    if (!_interactive || page < 0 || page > _end || page == _current) return;
+    if (!mounted || !_interactive || page < 0 || page > _end || page == _current) return;
     widget.onPageChanged!(page);
   }
 
   void _key(KeyEventDetails event) {
     if (!_interactive || event.defaultPrevented) return;
-    final key = event.logicalKey;
-    if (key == .home) {
-      _select(0);
-    } else if (key == .end) {
-      _select(_end);
-    } else if (key == .arrowLeft || key == .arrowRight) {
-      _select(_current + ((key == .arrowRight) != _rtl ? 1 : -1));
-    } else {
-      return;
-    }
+    final page = switch (event.logicalKey) {
+      .home => 0,
+      .end => _end,
+      .arrowLeft => _current + (_rtl ? 1 : -1),
+      .arrowRight => _current + (_rtl ? -1 : 1),
+      _ => null,
+    };
+    if (page == null) return;
+    _select(page);
     event.preventDefault();
   }
 

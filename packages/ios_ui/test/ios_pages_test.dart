@@ -43,13 +43,10 @@ void main() {
       PageStorage(
         bucket: bucket,
         child: show
-            ? const IosPageView(
-                key: PageStorageKey('posters'),
-                children: [
-                  Div(child: 'One'),
-                  Div(child: 'Two'),
-                  Div(child: 'Three'),
-                ],
+            ? IosPageView.builder(
+                key: const PageStorageKey('posters'),
+                itemCount: 3,
+                itemBuilder: (_, i) => Div(child: const ['One', 'Two', 'Three'][i]),
               )
             : const SizedBox.shrink(),
       ),
@@ -205,8 +202,9 @@ void main() {
 
   testWidgets('减少动画时立即翻页；页数缩减或为空不越界', (tester) async {
     Widget app(int n) => host(
-      IosPageView(
-        children: [for (var i = 0; i < n; i++) Center(child: Div(child: 'P$i'))],
+      IosPageView.builder(
+        itemCount: n,
+        itemBuilder: (_, i) => Center(child: Div(child: 'P$i')),
       ),
       reduce: true,
     );
