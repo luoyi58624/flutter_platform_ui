@@ -296,6 +296,24 @@ void main() {
     expect(controller.columnOrderKeys, ['group', 'c', 'b']);
     await dragToEnd('甲');
     expect(controller.columnOrderKeys, ['c', 'b', 'group']);
+
+    // 叶子和另一个顶层分组同名时，拖动仍应依据实际所属分组，而非重新按字符串查找。
+    controller.columns = const [
+      .new(
+        key: 'first',
+        title: '甲组',
+        children: [.new(prop: 'same', title: '甲', width: 80)],
+      ),
+      .new(
+        key: 'same',
+        title: '乙组',
+        children: [.new(prop: 'b', title: '乙', width: 80)],
+      ),
+      .new(key: 'last', title: '丙', width: 80),
+    ];
+    await tester.pumpAndSettle();
+    await dragToEnd('甲');
+    expect(controller.columnOrderKeys, ['same', 'last', 'first']);
     await tester.pumpWidget(const TestBox(width: 0, height: 0));
   });
 

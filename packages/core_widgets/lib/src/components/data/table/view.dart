@@ -61,14 +61,13 @@ class TableState extends State<Table> {
   final _TableGrid _grid = _TableGrid();
 
   // ── 列：显示顺序为左固定、中间、右固定 ──
-  List<_TableColumnPlan>? _plansSource;
+  Map<TableColumn, _TableColumnPlan>? _plansSource;
   bool _rtlColumns = false;
   List<_TableColumnPlan> _plans = const [];
   int _leftCount = 0;
   int _rightCount = 0;
   _TableColumnPlan? _detailPlan;
   List<List<_GroupSpan>> _groups = const [];
-  List<List<(int, int)>> _groupSpans = const [];
 
   // ── 样式：按皮肤与列解析一次，逐列按需缓存 ──
   TableStyle? _styleSource;
@@ -262,8 +261,9 @@ class TableState extends State<Table> {
             given: _givenExtents(pinned),
             revision: _revision,
             focusIndex: focusIndex,
-            placeholder: hasData ? null : _empty(style, rowHeight),
-            builder: (_, i) => _dataRow(style, rows.body[i], pinned + i, rowHeight),
+            placeholder: !hasData,
+            builder: (_, i) =>
+                hasData ? _dataRow(style, rows.body[i], pinned + i, rowHeight) : _empty(style, rowHeight),
           ),
           builder: (context, viewport) {
             final scroll = Scroll.of(context);
@@ -314,51 +314,37 @@ class TableState extends State<Table> {
 
   /// 把可见叶子列排成显示顺序，并算出多级表头每一层的分组单元格。
   void _resolveColumns() {
-    final source = _controller._visibleColumnPlans;
+    final source = _controller._plansByColumn;
     final rtl = (style.table.direction ?? Directionality.maybeOf(context)) == .rtl;
     if (identical(_plansSource, source) && rtl == _rtlColumns) return;
     _plansSource = source;
     _rtlColumns = rtl;
     // 视口坐标从物理左侧起算；仅镜像每个固定带内部的显示顺序，不修改列键和持久化顺序。
-    final ordered = rtl ? source.reversed : source;
-    final left = [
-      for (final plan in ordered)
-        if (plan.column.fixed == TableColumnFixed.left) plan,
-    ];
-    final right = [
-      for (final plan in ordered)
-        if (plan.column.fixed == TableColumnFixed.right) plan,
-    ];
-    _plans = [
-      ...left,
-      for (final plan in ordered)
-        if (plan.column.fixed == null) plan,
-      ...right,
-    ];
+    final ordered = rtl ? source.values.toList().reversed : source.values;
+    final left = <_TableColumnPlan>[], middle = <_TableColumnPlan>[], right = <_TableColumnPlan>[];
+    var depth = 0;
+    for (final plan in ordered) {
+      final band = switch (plan.column.fixed) {
+        .left => left,
+        .right => right,
+        null => middle,
+      };
+      band.add(plan);
+      depth = math.max(depth, plan.groups.length);
+    }
+    _plans = [...left, ...middle, ...right];
     _leftCount = left.length;
     _rightCount = right.length;
-    _detailPlan = null;
-    for (final plan in _plans) {
-      if (plan.type == TableColumnType.expanded && plan.column.slotBuilder != null) {
-        _detailPlan = plan;
-        break;
-      }
-    }
+    _detailPlan = _plans.where((plan) => plan.type == .expanded && plan.column.slotBuilder != null).firstOrNull;
     _cellStyles.clear();
     _headerCellStyles.clear();
 
     // 分组表头：同一层里相邻且属于同一个分组、同一个固定带的列合并成一个单元格。
-    final paths = _controller._visibleColumnPaths;
-    var depth = 0;
-    for (final path in paths) {
-      depth = math.max(depth, path.length - 1);
-    }
     final groups = <List<_GroupSpan>>[];
     for (var level = 0; level < depth; level++) {
       final spans = <_GroupSpan>[];
       for (var column = 0; column < _plans.length; column++) {
-        final path = paths[_plans[column].index];
-        final group = level < path.length - 1 ? path[level] : null;
+        final group = _plans[column].groups.elementAtOrNull(level);
         final last = spans.isEmpty ? null : spans.last;
         if (last != null && identical(last.column, group) && _bandOf(last.start) == _bandOf(column)) {
           spans[spans.length - 1] = (start: last.start, end: column + 1, column: group);
@@ -369,9 +355,6 @@ class TableState extends State<Table> {
       groups.add(spans);
     }
     _groups = groups;
-    _groupSpans = [
-      for (final spans in groups) [for (final span in spans) (span.start, span.end)],
-    ];
   }
 
   /// 显示列所在的固定带：-1 左固定，0 中间，1 右固定。
@@ -381,10 +364,10 @@ class TableState extends State<Table> {
     // 内置列由表格统一定宽，列声明与列宽状态都不参与。
     if (plan.builtIn) {
       final width = _controller.columnWidthOf(plan.column)!;
-      return _TableColumnSpec(width: width, minWidth: width);
+      return (width: width, minWidth: width, flex: 1);
     }
     final column = plan.column;
-    return _TableColumnSpec(
+    return (
       width: _controller._columnWidths[plan.key] ?? column.width,
       minWidth: column.minWidth ?? minColumnWidth,
       flex: column.flex ?? 1,
@@ -486,12 +469,7 @@ class TableState extends State<Table> {
 
   Widget _headerLine(TableStyle style, double height) => Div(
     style: style.header,
-    child: _TableLine(
-      grid: _grid,
-      height: height,
-      count: _plans.length,
-      builder: (_, column) => _headerCell(style, _plans[column], column),
-    ),
+    child: _TableLine(grid: _grid, height: height, builder: (_, column) => _headerCell(style, _plans[column], column)),
   );
 
   Widget _groupLine(TableStyle style, int level, double height) => Div(
@@ -499,8 +477,7 @@ class TableState extends State<Table> {
     child: _TableLine(
       grid: _grid,
       height: height,
-      count: _groups[level].length,
-      spans: _groupSpans[level],
+      spans: _groups[level],
       builder: (_, cell) => _groupCell(style, _groups[level][cell]),
     ),
   );
@@ -519,7 +496,7 @@ class TableState extends State<Table> {
     final key = ValueKey<int>(span.start);
     if (column == null) return Div(key: key, style: cellStyle);
     final reorder = _reorder;
-    if (reorder != null && reorder.sourceTopLevel == controller._columnIndex.byGroup[column]) {
+    if (reorder != null && reorder.source.topLevel == _plans[span.start].root) {
       cellStyle = style.draggingHeaderCell.merge(cellStyle);
     }
     final header = TableHeaderCell(
@@ -578,9 +555,7 @@ class TableState extends State<Table> {
     var cellStyle = _cellStyle(plan, header: true);
     if (column.sort) cellStyle = style._sortableHeaderStyle(cellStyle, draggable: reorderEvent != null);
     final reorder = _reorder;
-    if (reorderEvent != null &&
-        reorder != null &&
-        reorder.sourceTopLevel == controller._columnIndex.byKey[plan.key]?.root) {
+    if (reorderEvent != null && reorder != null && reorder.source.topLevel == plan.root) {
       cellStyle = style.draggingHeaderCell.merge(cellStyle);
     }
 
@@ -659,7 +634,6 @@ class TableState extends State<Table> {
       grid: _grid,
       height: height,
       minHeight: rowHeight,
-      count: _plans.length,
       builder: (_, column) => _dataCell(rowContext, _plans[column]),
     );
     if (controller.rowResizable) {
@@ -771,7 +745,6 @@ class TableState extends State<Table> {
       child: _TableLine(
         grid: _grid,
         height: height,
-        count: _plans.length,
         builder: (_, column) {
           final plan = _plans[column];
           return Div(
@@ -1030,7 +1003,7 @@ class TableState extends State<Table> {
       final session = _beginReorder(plan, event.globalPosition.dx);
       if (session == null) return;
       if (!event.eagerGesture(cancelSelfTap: true)) return;
-      _grid.beginReorder(session.start, session.end);
+      _grid.beginReorder(session.source.start, session.source.end);
       setState(() => _reorder = session);
       _updateReorder(event.globalPosition.dx);
     },
@@ -1039,7 +1012,7 @@ class TableState extends State<Table> {
       final session = _reorder;
       if (session == null) return;
       _updateReorder(event.globalPosition.dx);
-      final moved = session.target.topLevel != session.sourceTopLevel;
+      final moved = session.target.topLevel != session.source.topLevel;
       void finish() => _finishReorder(session, commit: moved);
       moved ? _grid.settleReorder(finish) : _grid.cancelReorder(finish);
     },
@@ -1052,16 +1025,13 @@ class TableState extends State<Table> {
   /// 建立换序会话：拖动的是源列所属的顶层列或分组，落点只能是同一固定带里的其他顶层列或分组。
   _ColumnReorder? _beginReorder(_TableColumnPlan source, double pointer) {
     final controller = _controller;
-    final byKey = controller._columnIndex.byKey;
-    final sourceTopLevel = byKey[source.key]?.root;
-    if (sourceTopLevel == null) return null;
+    final sourceTopLevel = source.root;
     final sourceBand = _bandOf(_plans.indexOf(source));
     // 每个顶层列或分组覆盖的显示列范围；叶子列分散在多个固定带里的分组不参与换序。
     final ranges = <int, (int, int)>{};
     final split = <int>{};
     for (var column = 0; column < _plans.length; column++) {
-      final topLevel = byKey[_plans[column].key]?.root;
-      if (topLevel == null) continue;
+      final topLevel = _plans[column].root;
       final range = ranges[topLevel];
       if (range == null) {
         ranges[topLevel] = (column, column + 1);
@@ -1075,14 +1045,11 @@ class TableState extends State<Table> {
       for (final entry in ranges.entries)
         if (!split.contains(entry.key) && _bandOf(entry.value.$1) == sourceBand)
           (topLevel: entry.key, start: entry.value.$1, end: entry.value.$2),
-    ]..sort((a, b) => a.start.compareTo(b.start));
+    ];
     final origin = targets.where((target) => target.topLevel == sourceTopLevel).firstOrNull;
     if (origin == null || targets.length < 2) return null;
     return _ColumnReorder(
-      sourceKey: controller._topLevelColumnKeyOf(controller._columns[sourceTopLevel], sourceTopLevel),
-      sourceTopLevel: sourceTopLevel,
-      start: origin.start,
-      end: origin.end,
+      source: origin,
       pointer: pointer,
       minShift: _grid.contentX(targets.first.start) - _grid.contentX(origin.start),
       maxShift: _grid.contentX(targets.last.end) - _grid.contentX(origin.end),
@@ -1096,7 +1063,7 @@ class TableState extends State<Table> {
     final session = _reorder;
     if (session == null) return;
     final shift = (pointer - session.pointer).clamp(session.minShift, session.maxShift);
-    final center = (_grid.contentX(session.start) + _grid.contentX(session.end)) / 2 + shift;
+    final center = (_grid.contentX(session.source.start) + _grid.contentX(session.source.end)) / 2 + shift;
     var target = session.targets.first;
     var nearest = double.infinity;
     for (final candidate in session.targets) {
@@ -1113,7 +1080,10 @@ class TableState extends State<Table> {
   void _finishReorder(_ColumnReorder session, {required bool commit}) {
     if (!identical(_reorder, session)) return;
     _clearReorder();
-    final moved = commit && _controller.moveColumnTo(session.sourceKey, session.target.topLevel);
+    final moved =
+        commit &&
+        session.columnRevision == _controller._columnRevision &&
+        _controller._move(_controller._columns, session.source.topLevel, session.target.topLevel);
     if (moved) {
       _event.onColumnOrderChanged?.call(_controller.columnOrderKeys);
     } else if (mounted) {
@@ -1132,13 +1102,8 @@ typedef _ReorderTarget = ({int topLevel, int start, int end});
 
 /// 一次表头换序拖拽。
 class _ColumnReorder({
-  /// 被拖动的顶层列或分组的身份与下标。
-  required final Object sourceKey,
-  required final int sourceTopLevel,
-
-  /// 被拖动的显示列范围。
-  required final int start,
-  required final int end,
+  /// 被拖动的顶层列或分组及其实际显示范围。
+  required final _ReorderTarget source,
 
   /// 拖动开始时的指针位置。
   required final double pointer,
@@ -1151,7 +1116,7 @@ class _ColumnReorder({
   /// 开始拖动时的列配置版本。
   required final int columnRevision,
 }) {
-  this : target = targets.firstWhere((target) => target.topLevel == sourceTopLevel);
+  this : target = source;
 
   _ReorderTarget target;
 }

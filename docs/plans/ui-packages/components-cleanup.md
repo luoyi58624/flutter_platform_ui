@@ -75,3 +75,5 @@
 - Windows 命令按钮和菜单按钮的尺寸只由 style 决定，命令语义复用 Button.wrapSemantics。WinMenuButton 与 WinDropDownButton、两种分割按钮共用同一弹层和键盘状态，不再另挂一套开合逻辑。去掉没有调用点的单独定位及按住连发计时参数，保留短按、长按、取消的时序。
 - Slider 的主题与 Switch 一样：局部尺寸、颜色和动效走 style.vars 中的 Tokens.slider，不再暴露另一个同义的 themeData 参数。iOS 18/26 和 Win7/10、局部 Fluent 各自给出预设；经典游标照旧按设备像素比计算。默认和 iOS 端点补上已有的数值提示，Windows 与 iOS 补齐缓冲段和刻度；定制 builder 返回空样式仍然只留下交互。
 - TableColumn.title 负责表头内容；格式化和自定义组件都从 slotBuilder 返回，不再同时提供 headerBuilder、formatter。TableSort 只保留列身份和方向两项记录。控制器用非空 id 显式启用列配置缓存，取消 cacheEnabled；切换 id 不删除存档。修复恢复列序时丢失同名列、手动取消固定后再次变回固定的问题。清空尺寸用空映射，批量更新保留数据、行列和排序等联动项。
+- 日历：WinCalendar / WinRangeCalendar 不再声明 today、firstWeekday、rowHeight、foreground、accent。改在祖先的 Tokens.picker 配 WinPickerThemeData，格子行高、文字色、强调色分别取 itemStyle.height、color、onSelected.bgColor。WinUniformGrid 排列固定月/年格与日期；保留每月 42 格缓存、键盘和拖选。IosCalendar 的 weekStart 及翻月与星期文案移回 IosPickerThemeData；Android 与 iOS 由基础 Calendar 同步外部日期，不再为选日记录额外修订号。
+- 表格视口：绝对槽位交给 Flutter 的 updateChildren 按行列业务键复用；滚动只处理进入和离开窗口的元素。删除 _RowExtents 的重复测量表，ExtentIndex 统一估算、显露和前缀查询。解析列时保留共享祖先路径和顶层位置，不再让同名列的字符串键决定拖拽所属分组。

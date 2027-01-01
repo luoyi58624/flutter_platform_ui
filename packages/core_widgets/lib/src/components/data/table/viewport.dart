@@ -13,38 +13,19 @@ part of 'table.dart';
 // ───────────────────────────── 按下标惰性挂载 ─────────────────────────────
 
 /// 子项按整数下标惰性挂载的宿主：渲染对象在布局期声明需要哪些下标。
-abstract class _LazyHost extends RenderObjectWidget {
-  const _LazyHost();
-
-  /// 构建 [index] 处的子项；返回 null 表示该下标不挂载。
-  Widget? buildSlot(BuildContext context, int index);
-
+abstract class const _LazyHost({required final IndexedWidgetBuilder builder}) extends RenderObjectWidget {
   @override
   _LazyElement createElement() => _LazyElement(this);
 }
 
-class _LazyElement extends RenderObjectElement {
-  _LazyElement(_LazyHost super.widget);
+class _LazyElement(_LazyHost super.widget) extends RenderObjectElement {
+  final _children = SplayTreeMap<int, Element>();
 
-  final SplayTreeMap<int, Element> _children = SplayTreeMap<int, Element>();
-
-  /// 宿主配置更新后，已挂载的子项要在下一次布局时用新配置重建。
+  /// 更新配置时才按业务键重排；连续滚动仅处理进出窗口的槽位。
   bool _stale = true;
 
   @override
   _RenderLazyBox get renderObject => super.renderObject as _RenderLazyBox;
-
-  @override
-  void mount(Element? parent, Object? newSlot) {
-    super.mount(parent, newSlot);
-    renderObject._host = this;
-  }
-
-  @override
-  void unmount() {
-    renderObject._host = null;
-    super.unmount();
-  }
 
   @override
   void update(_LazyHost newWidget) {
@@ -63,54 +44,27 @@ class _LazyElement extends RenderObjectElement {
     renderObject.markNeedsLayout();
   }
 
-  /// 把挂载集对齐到 [wanted]。同一业务 Key 在新挂载集里移位时复用原元素，
-  /// 排序、固定行和列重排不会把仍可见的编辑器当成另一个下标重新挂载。
+  /// 编辑器挂业务行键，列挂字段键。配置变动时把绝对槽位交给框架的 keyed diff，
+  /// 无须在表格中再维护候选、占用和待挂载三份状态。
   void sync(Set<int> wanted) {
     owner!.buildScope(this, () {
-      final host = widget as _LazyHost;
-      // 单纯滚动不需要按 Key 重排或逐项调用 updateChild，只处理进出窗口的单元格。
-      if (!_stale || _children.isEmpty) {
-        _stale = false;
+      final build = (widget as _LazyHost).builder;
+      if (_stale && _children.isNotEmpty) {
+        final slots = wanted.toList(growable: false);
+        final next = updateChildren(_children.values.toList(growable: false), [
+          for (final i in slots) build(this, i),
+        ], slots: slots);
+        _children
+          ..clear()
+          ..addEntries(next.map((child) => MapEntry(child.slot! as int, child)));
+      } else {
         _children.removeWhere((i, child) {
           if (wanted.contains(i)) return false;
           updateChild(child, null, i);
           return true;
         });
         for (final i in wanted) {
-          if (_children.containsKey(i)) continue;
-          final child = host.buildSlot(this, i);
-          if (child != null) _children[i] = updateChild(null, child, i)!;
-        }
-        return;
-      }
-      final previous = Map<int, Element>.of(_children);
-      final keyed = <Key, Element>{
-        for (final child in previous.values)
-          if (child.widget.key != null) child.widget.key!: child,
-      };
-      final claimed = <Element>{};
-      final pending = <int, (Element?, Widget)>{};
-      for (final index in wanted) {
-        final child = host.buildSlot(this, index);
-        if (child == null) continue;
-        final candidate = child.key == null ? previous[index] : keyed[child.key];
-        final current = candidate != null && Widget.canUpdate(candidate.widget, child) && claimed.add(candidate)
-            ? candidate
-            : null;
-        pending[index] = (current, child);
-      }
-      for (final entry in previous.entries) {
-        if (!claimed.contains(entry.value)) updateChild(entry.value, null, entry.key);
-      }
-      _children.clear();
-      for (final entry in pending.entries) {
-        final index = entry.key;
-        final (current, child) = entry.value;
-        final next = updateChild(current, child, index);
-        if (next == null) {
-          _children.remove(index);
-        } else {
-          _children[index] = next;
+          if (!_children.containsKey(i)) _children[i] = updateChild(null, build(this, i), i)!;
         }
       }
       _stale = false;
@@ -122,7 +76,7 @@ class _LazyElement extends RenderObjectElement {
 
   @override
   void forgetChild(Element child) {
-    _children.remove(child.slot);
+    if (identical(_children[child.slot], child)) _children.remove(child.slot);
     super.forgetChild(child);
   }
 
@@ -141,18 +95,11 @@ class _SlotData extends BoxParentData {
 }
 
 /// 按下标持有子项的渲染对象；子项的位置由子类在绘制与命中时给出。
-abstract class _RenderLazyBox extends RenderBox {
-  _LazyElement? _host;
+abstract class _RenderLazyBox(final _LazyElement _host) extends RenderBox {
+  final _slots = SplayTreeMap<int, RenderBox>();
 
-  final SplayTreeMap<int, RenderBox> _slots = SplayTreeMap<int, RenderBox>();
-
-  /// 在布局回调里对齐挂载集；[before] 在同一个回调里先执行，可以标脏后代。
-  void syncSlots(Set<int> wanted, [VoidCallback? before]) {
-    invokeLayoutCallback<BoxConstraints>((_) {
-      before?.call();
-      _host?.sync(wanted);
-    });
-  }
+  /// 只能在布局回调里增删元素，两个轴使用同一个窗口同步过程。
+  void syncSlots(Set<int> wanted) => invokeLayoutCallback<BoxConstraints>((_) => _host.sync(wanted));
 
   /// 子项在本对象坐标系里的绘制位置。
   Offset slotOffset(int slot, RenderBox child);
@@ -222,25 +169,8 @@ abstract class _RenderLazyBox extends RenderBox {
 
 // ───────────────────────────────── 列几何 ─────────────────────────────────
 
-/// 一列的宽度输入。
-@immutable
-class const _TableColumnSpec({
-  /// 定宽；null 表示在表格比视口窄时按 [flex] 分配剩余宽度。
-  final double? width,
-
-  /// 未定宽时的最小宽度，表格溢出视口时就取这个值。
-  required final double minWidth,
-
-  /// 分配剩余宽度的权重。
-  final double flex = 1,
-}) {
-  @override
-  bool operator ==(Object other) =>
-      other is _TableColumnSpec && other.width == width && other.minWidth == minWidth && other.flex == flex;
-
-  @override
-  int get hashCode => Object.hash(width, minWidth, flex);
-}
+/// 定宽列优先使用 width。其余列从 minWidth 起，按 flex 分配剩余宽度。
+typedef _TableColumnSpec = ({double? width, double minWidth, double flex});
 
 /// 全表共享的列几何与横向状态：列宽、固定带、横向偏移、拖拽中的列宽与换序位移。
 ///
@@ -686,93 +616,42 @@ class const _TableLine({
   /// 按内容实测时的最小行高。
   final double minHeight = 0,
 
-  /// 单元格数量。
-  required final int count,
-
-  /// 每个单元格覆盖的显示列范围（半开区间）；null 表示第 n 个单元格就是第 n 列。
-  final List<(int, int)>? spans,
-
-  /// 构建第 n 个单元格。
-  required final IndexedWidgetBuilder builder,
+  /// 多级表头才有跨列范围；普通行由当前列数直接确定。
+  final List<_GroupSpan>? spans,
+  required super.builder,
 }) extends _LazyHost {
   @override
-  Widget? buildSlot(BuildContext context, int index) => builder(context, index);
+  _RenderTableLine createRenderObject(BuildContext context) => .new(context as _LazyElement, this);
 
   @override
-  RenderObject createRenderObject(BuildContext context) => _RenderTableLine(grid)
-    ..height = height
-    ..minHeight = minHeight
-    ..count = count
-    ..spans = spans;
-
-  @override
-  void updateRenderObject(BuildContext context, _RenderTableLine renderObject) {
-    renderObject
-      ..grid = grid
-      ..height = height
-      ..minHeight = minHeight
-      ..count = count
-      ..spans = spans;
-  }
+  void updateRenderObject(BuildContext context, _RenderTableLine renderObject) => renderObject.update(this);
 }
 
-class _RenderTableLine extends _RenderLazyBox {
-  _RenderTableLine(this._grid);
+class _RenderTableLine(super._host, var _TableLine _line) extends _RenderLazyBox {
+  _TableGrid get _grid => _line.grid;
 
-  _TableGrid _grid;
-
-  set grid(_TableGrid value) {
-    if (identical(_grid, value)) return;
-    if (attached) {
+  // _LazyElement 会统一请求布局，不为每个配置字段再标脏一次。
+  void update(_TableLine next) {
+    if (attached && !identical(_grid, next.grid)) {
       _grid.lines.remove(this);
-      value.lines.add(this);
+      next.grid.lines.add(this);
     }
-    _grid = value;
-    markNeedsLayout();
-  }
-
-  double? _height;
-
-  set height(double? value) {
-    if (_height == value) return;
-    _height = value;
-    markNeedsLayout();
-  }
-
-  double _minHeight = 0;
-
-  set minHeight(double value) {
-    if (_minHeight == value) return;
-    _minHeight = value;
-    markNeedsLayout();
-  }
-
-  int _count = 0;
-
-  set count(int value) {
-    if (_count == value) return;
-    _count = value;
-    markNeedsLayout();
-  }
-
-  List<(int, int)>? _spans;
-
-  set spans(List<(int, int)>? value) {
-    if (identical(_spans, value)) return;
-    _spans = value;
-    markNeedsLayout();
+    _line = next;
   }
 
   int _laidGeneration = -1;
   (int, int) _laidMiddle = (0, 0);
   final LayerHandle<ClipRectLayer> _clip = LayerHandle<ClipRectLayer>();
 
-  (int, int) _span(int cell) => _spans?[cell] ?? (cell, cell + 1);
+  (int, int) _span(int cell) {
+    final span = _line.spans?[cell];
+    return span == null ? (cell, cell + 1) : (span.start, span.end);
+  }
 
   bool _inMiddle(int start, int end) => start >= _grid.leftCount && end <= _grid.middleEnd;
 
   /// 列几何或可见列是否在上次布局之后变过。
-  bool get stale => _laidGeneration != _grid.generation || (_height != null && _laidMiddle != _grid.visibleMiddle);
+  bool get stale => _laidGeneration != _grid.generation || (_line.height != null && _laidMiddle != _grid.visibleMiddle);
 
   @override
   bool get isRepaintBoundary => true;
@@ -805,12 +684,12 @@ class _RenderTableLine extends _RenderLazyBox {
   void performLayout() {
     final grid = _grid;
     final middle = grid.visibleMiddle;
-    final measured = _height == null;
-    final cells = math.min(_count, _spans?.length ?? grid.columnCount);
+    final measured = _line.height == null;
+    final cells = _line.spans?.length ?? grid.columnCount;
     if (measured) {
       // 自适应行高必须看到每个单元格。
       syncSlots({for (var i = 0; i < cells; i++) i});
-    } else if (_spans == null && cells == grid.columnCount) {
+    } else if (_line.spans == null) {
       syncSlots(grid.visibleColumns(middle));
     } else {
       // 固定列和当前可见列组成至多三个连续区间；不遍历中间被裁掉的列。
@@ -822,13 +701,13 @@ class _RenderTableLine extends _RenderLazyBox {
     }
     _laidGeneration = grid.generation;
     _laidMiddle = middle;
-    var height = _height ?? _minHeight;
+    var height = _line.height ?? _line.minHeight;
     if (measured) {
       for (final entry in _slots.entries) {
         final (start, end) = _span(entry.key);
         final width = grid.widthOf(start, end);
         entry.value.layout(
-          BoxConstraints(minWidth: width, maxWidth: width, minHeight: _minHeight),
+          BoxConstraints(minWidth: width, maxWidth: width, minHeight: _line.minHeight),
           parentUsesSize: true,
         );
         height = math.max(height, entry.value.size.height);
@@ -845,12 +724,12 @@ class _RenderTableLine extends _RenderLazyBox {
   int _from(int column, int count) => _bound(column, count, true);
   int _until(int column, int count) => _bound(column, count, false);
   int _bound(int column, int count, bool first) {
-    final spans = _spans;
+    final spans = _line.spans;
     if (spans == null) return math.min(column, count);
     var low = 0, high = count;
     while (low < high) {
       final mid = (low + high) >> 1;
-      if (first ? spans[mid].$2 <= column : spans[mid].$1 < column) {
+      if (first ? spans[mid].end <= column : spans[mid].start < column) {
         low = mid + 1;
       } else {
         high = mid;
@@ -860,10 +739,10 @@ class _RenderTableLine extends _RenderLazyBox {
   }
 
   @override
-  double computeMinIntrinsicHeight(double width) => _height ?? _minHeight;
+  double computeMinIntrinsicHeight(double width) => _line.height ?? _line.minHeight;
 
   @override
-  double computeMaxIntrinsicHeight(double width) => _height ?? _minHeight;
+  double computeMaxIntrinsicHeight(double width) => _line.height ?? _line.minHeight;
 
   @override
   void paint(PaintingContext context, Offset offset) {
@@ -972,74 +851,6 @@ class _RenderTableLine extends _RenderLazyBox {
 }
 
 // ───────────────────────────────── 行高模型 ─────────────────────────────────
-
-/// 数据行的纵向位置：绝大多数行等高，只记录与默认行高不同的行。
-///
-/// 高度不同的行有两个来源：调用方给定的行高，以及布局后实测出的行高（自动行高、展开详情）。
-class _RowExtents {
-  double _base = 1;
-  bool _autoRowHeight = false;
-  Map<int, double> _given = const {};
-  final _measured = <int, double>{};
-  ExtentIndex? _cache;
-
-  /// 实测变化只更新一条树状数组路径，不再排序、重算所有变高行的前缀和。
-  void configure({
-    required int count,
-    required double base,
-    required bool autoRowHeight,
-    required Map<int, double> given,
-  }) {
-    final changed = _autoRowHeight != autoRowHeight || _base != base;
-    if (!changed && _cache?.length == count && mapEquals(_given, given)) return;
-    // 切换行高规则时，离窗行也不能沿用旧实测；单行调高只使对应的实测失效。
-    if (changed) {
-      _measured.clear();
-    } else {
-      _measured.removeWhere((i, _) => i >= count || _given[i] != given[i]);
-    }
-    _given = given;
-    _base = base;
-    _autoRowHeight = autoRowHeight;
-    final index = _cache = ExtentIndex(count, estimate: base);
-    for (final source in [given, _measured]) {
-      source.forEach((i, extent) {
-        if (i < count) index.measure(i, extent);
-      });
-    }
-  }
-
-  void forget() {
-    if (_measured.isEmpty) return;
-    _measured.clear();
-    _cache = null;
-  }
-
-  double extentOf(int i) => _cache!.extentAt(i);
-  double offsetOf(int i) => _cache!.prefix(i);
-  double get total => _cache!.total;
-
-  double measure(int i, double height) {
-    final delta = height - extentOf(i);
-    if (delta.abs() < .01) return 0;
-    if ((height - (_given[i] ?? _base)).abs() < .01) {
-      _measured.remove(i);
-    } else {
-      _measured[i] = height;
-    }
-    _cache!.measure(i, height);
-    return delta;
-  }
-
-  /// 半开区间：恰好落在下一行起点的下边缘不额外挂载一行。
-  (int, int) range(double start, double end) {
-    final index = _cache!;
-    if (index.length == 0 || end <= start || end <= 0) return (0, 0);
-    final first = index.indexAt(start);
-    final last = index.indexAt(end);
-    return (first, offsetOf(last) < end ? last + 1 : last);
-  }
-}
 
 // ───────────────────────── 固定区与正文 ─────────────────────────
 
@@ -1212,45 +1023,59 @@ class const _TableRows({
   required final Map<int, double> given,
   required final (int, int) revision,
   required final int focusIndex,
-  required final Widget? placeholder,
-  required final IndexedWidgetBuilder builder,
+  required final bool placeholder,
+  required super.builder,
 }) extends _LazyHost {
   @override
-  Widget buildSlot(BuildContext context, int index) => placeholder ?? builder(context, index);
-
-  @override
-  _RenderTableRows createRenderObject(BuildContext context) => .new(grid, scroll)..update(this);
+  _RenderTableRows createRenderObject(BuildContext context) => .new(context as _LazyElement, this);
 
   @override
   void updateRenderObject(BuildContext context, _RenderTableRows renderObject) => renderObject.update(this);
 }
 
 class _RenderTableRows extends _RenderLazyBox implements RenderAbstractViewport {
-  _RenderTableRows(this.grid, this.scroll);
-  final _TableGrid grid;
-  ScrollState scroll;
-  final _extents = _RowExtents();
-  (int, int)? revision;
-  int _revealIndex = -1, _count = 0, _anchor = 0;
-  bool _placeholder = false;
+  _RenderTableRows(super._host, this._view) : _extents = ExtentIndex(_view.count, estimate: _view.rowExtent) {
+    _revealIndex = _view.focusIndex;
+    _view.given.forEach(_extents.measure);
+  }
+  _TableRows _view;
+  _TableGrid get grid => _view.grid;
+  ScrollState get scroll => _view.scroll;
+  (int, int) get revision => _view.revision;
+  int get _count => _view.count;
+  bool get _placeholder => _view.placeholder;
+
+  ExtentIndex _extents;
+  int _revealIndex = -1, _anchor = 0;
   (int, int) _range = (0, 0);
 
-  void update(_TableRows widget) {
-    if (!identical(scroll, widget.scroll)) {
-      if (attached) scroll.offsetListenable.removeListener(_scrolled);
-      scroll = widget.scroll;
-      if (attached) scroll.offsetListenable.addListener(_scrolled);
+  /// ExtentIndex 本身已稀疏保存预置与实测尺寸，不另抄一份行高。
+  /// 数据换序或行高规则改变时重置；手动拖动只使改过的行失去旧实测。
+  void update(_TableRows next) {
+    if (attached && !identical(scroll, next.scroll)) {
+      scroll.offsetListenable.removeListener(_scrolled);
+      next.scroll.offsetListenable.addListener(_scrolled);
     }
-    _count = widget.count;
-    _placeholder = widget.placeholder != null;
-    if (revision != widget.revision) {
-      revision = widget.revision;
-      _revealIndex = widget.focusIndex;
-      _extents.forget();
+    final reset = revision != next.revision;
+    if (reset) {
+      _revealIndex = next.focusIndex;
       _anchor = 0;
     }
-    _extents.configure(count: _count, base: widget.rowExtent, autoRowHeight: widget.autoRowHeight, given: widget.given);
-    markNeedsLayout();
+    if (reset ||
+        _view.rowExtent != next.rowExtent ||
+        _view.autoRowHeight != next.autoRowHeight ||
+        _count != next.count) {
+      _extents = .new(next.count, estimate: next.rowExtent);
+      next.given.forEach(_extents.measure);
+    } else if (!identical(_view.given, next.given)) {
+      for (final i in _view.given.keys) {
+        if (!next.given.containsKey(i)) _extents.measure(i, next.rowExtent);
+      }
+      next.given.forEach((i, value) {
+        if (_view.given[i] != value) _extents.measure(i, value);
+      });
+    }
+    _view = next;
   }
 
   @override
@@ -1274,7 +1099,11 @@ class _RenderTableRows extends _RenderLazyBox implements RenderAbstractViewport 
   (int, int) _window(double height) {
     if (height >= _extents.total) return (0, _count);
     final start = scroll.offset.clamp(0.0, _extents.total - height);
-    return _extents.range(start, start + height);
+    if (height <= 0) return (0, 0);
+    // 恰好落在下一行起点的下边缘不额外挂载一行。
+    final end = start + height;
+    final last = _extents.indexAt(end);
+    return (_extents.indexAt(start), _extents.prefix(last) < end ? last + 1 : last);
   }
 
   void _scrolled() {
@@ -1311,9 +1140,9 @@ class _RenderTableRows extends _RenderLazyBox implements RenderAbstractViewport 
   }
 
   double _targetOffset(int index, double origin, {required bool nearest}) {
-    final top = _extents.offsetOf(index);
+    final top = _extents.prefix(index);
     if (!nearest || top < origin) return top;
-    final height = _extents.extentOf(index);
+    final height = _extents.extentAt(index);
     return height > size.height ? top : math.max(origin, top + height - size.height);
   }
 
@@ -1345,7 +1174,10 @@ class _RenderTableRows extends _RenderLazyBox implements RenderAbstractViewport 
       for (final entry in _slots.entries) {
         entry.value.layout(line, parentUsesSize: true);
         if (_placeholder) continue;
-        final delta = _extents.measure(entry.key, entry.value.size.height);
+        final extent = entry.value.size.height;
+        final delta = extent - _extents.extentAt(entry.key);
+        if (delta.abs() < .01) continue;
+        _extents.measure(entry.key, extent);
         if (entry.key < anchor) origin += delta;
       }
       final height = _placeholder ? _slots[0]!.size.height : _extents.total;
@@ -1380,8 +1212,7 @@ class _RenderTableRows extends _RenderLazyBox implements RenderAbstractViewport 
 
   /// 正文只平移行的纵坐标；横移由行线分别投影中间列和固定列。
   @override
-  Offset slotOffset(int slot, RenderBox child) =>
-      .new(0, (_placeholder ? 0.0 : _extents.offsetOf(slot)) - scroll.offset);
+  Offset slotOffset(int slot, RenderBox child) => .new(0, (_placeholder ? 0.0 : _extents.prefix(slot)) - scroll.offset);
 
   @override
   void paint(PaintingContext context, Offset offset) {

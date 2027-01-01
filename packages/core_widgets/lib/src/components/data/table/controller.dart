@@ -4,11 +4,11 @@ part of 'table.dart';
 typedef _TableDisplay = ({List<TableRow> pinned, List<TableRow> body});
 
 /// 列身份对应的兄弟列表和位置。列表来自已冻结的列树，只在列配置变化后重建。
-class _ColumnSlot(final List<TableColumn> siblings, final int index, final int root, final Object key) {
+class _ColumnSlot(final List<TableColumn> siblings, final int index, final Object key) {
   TableColumn get column => siblings[index];
 }
 
-typedef _ColumnIndex = ({List<_ColumnSlot> entries, Map<Object, _ColumnSlot> byKey, Map<TableColumn, int> byGroup});
+typedef _ColumnIndex = ({List<_ColumnSlot> entries, Map<Object, _ColumnSlot> byKey});
 
 /// 表格数据、列配置与交互状态。一次替换多项数据使用 [update]，仅发出一次通知。
 class TableController({
@@ -76,9 +76,7 @@ class TableController({
   List<TableRow>? _selectedRowsCache;
   final Map<TableRowPredicate?, _TableSelectionAggregate> _selectionAggregates =
       HashMap<TableRowPredicate?, _TableSelectionAggregate>.identity();
-  late List<TableColumn> _visibleColumns;
-  late List<List<TableColumn>> _visibleColumnPaths;
-  late List<_TableColumnPlan> _visibleColumnPlans;
+  // 声明顺序与按列对象定位共用同一张有序表。不同位置可以使用相同常量声明。
   late Map<TableColumn, _TableColumnPlan> _plansByColumn;
   _ColumnIndex? _slots;
   _TableDisplay? _display;
@@ -174,7 +172,7 @@ class TableController({
   /// 当前生效的本地排序列；未排序、关闭本地排序或排序列不可见时为 null。
   _TableColumnPlan? get _sortPlan {
     final key = _localSort ? _sort?.columnKey : null;
-    return key == null ? null : _visibleColumnPlans.where((plan) => plan.key == key).firstOrNull;
+    return key == null ? null : _plansByColumn.values.where((plan) => plan.key == key).firstOrNull;
   }
 
   /// 按当前排序返回 [rows] 的展示顺序；同一份数据切换方向时复用上一次排序的结果。
@@ -235,7 +233,7 @@ class TableController({
   }
 
   /// 当前可见叶子列快照，多级表头会展开为参与数据区域布局的列。
-  List<TableColumn> get visibleColumns => _visibleColumns;
+  List<TableColumn> get visibleColumns => .unmodifiable(_plansByColumn.keys);
 
   /// 当前顶层列或分组的显示顺序；拖拽表头与缓存都使用这组稳定身份。
   List<Object> get columnOrderKeys => List<Object>.unmodifiable([
@@ -249,12 +247,15 @@ class TableController({
   /// 移到同级目标位置。顶层列用 [columnOrderKeys]，子列还支持声明键或「父键/子键」。
   bool moveColumnTo(Object columnKey, int targetIndex) {
     final slot = _columnIndex.byKey[columnKey];
-    if (slot == null) return false;
-    final target = targetIndex.clamp(0, slot.siblings.length - 1);
-    if (slot.index == target) return false;
-    final next = slot.siblings.toList();
-    next.insert(target, next.removeAt(slot.index));
-    return _editColumns({slot.siblings: next});
+    return slot != null && _move(slot.siblings, slot.index, targetIndex);
+  }
+
+  bool _move(List<TableColumn> siblings, int index, int targetIndex) {
+    final target = targetIndex.clamp(0, siblings.length - 1);
+    if (index == target) return false;
+    final next = siblings.toList();
+    next.insert(target, next.removeAt(index));
+    return _editColumns({siblings: next});
   }
 
   /// 请求内的列在各自分组内排到前面，未列出者按原顺序追加。
@@ -490,8 +491,10 @@ class TableController({
   }
 
   /// 读取单元格原始值，按 prop 点路径读取。
-  Object? valueOf(TableRow row, TableColumn column) =>
-      (_plansByColumn[column] ?? _TableColumnPlan(column, -1, _columnKeyCandidate(column, -1))).valueOf(row);
+  Object? valueOf(TableRow row, TableColumn column) {
+    if (_plansByColumn[column] case final plan?) return plan.valueOf(row);
+    return column.prop == null ? null : _TablePathReader(column.prop!).read(row);
+  }
 
   /// 解析列宽：普通列读取声明的 width；内置列由表格统一定宽，其中序号列按最大序号的实测宽度加单元格内边距。
   double? columnWidthOf(TableColumn column) => switch (column.type) {
@@ -692,13 +695,12 @@ class TableController({
     final entries = <_ColumnSlot>[];
     final byKey = <Object, _ColumnSlot>{};
     final paths = <String, _ColumnSlot>{};
-    final byGroup = HashMap<TableColumn, int>.identity();
     var leaf = 0;
 
-    void visit(List<TableColumn> siblings, [int? root, String? parent]) {
+    void visit(List<TableColumn> siblings, [String? parent]) {
       for (final (i, column) in siblings.indexed) {
         final key = _plansByColumn[column]?.key ?? _columnKeyCandidate(column, leaf);
-        final slot = _ColumnSlot(siblings, i, root ?? i, key);
+        final slot = _ColumnSlot(siblings, i, key);
         entries.add(slot);
         final own = _topLevelColumnKeyOf(column, i);
         if (parent == null) byKey[own] ??= slot;
@@ -707,8 +709,7 @@ class TableController({
         if (column.children.isEmpty) {
           leaf++;
         } else {
-          byGroup[column] = slot.root;
-          visit(column.children, slot.root, path);
+          visit(column.children, path);
         }
       }
     }
@@ -718,7 +719,7 @@ class TableController({
       byKey[slot.key] ??= slot;
     }
     paths.forEach((path, slot) => byKey[path] ??= slot);
-    return (entries: entries, byKey: byKey, byGroup: byGroup);
+    return (entries: entries, byKey: byKey);
   }
 
   Object _topLevelColumnKeyOf(TableColumn column, int index) {
@@ -850,42 +851,30 @@ class TableController({
     // 列可携带闭包，换列后不能保留旧选择条件和比较器。
     _selectionAggregates.clear();
     _sortCache = null;
-    final grouped = _columns.any((column) => column.visible && column.children.isNotEmpty);
-    final paths = <List<TableColumn>>[];
-    final List<TableColumn> leaves;
-    if (grouped) {
-      _collectVisibleColumnPaths(_columns, const [], paths);
-      leaves = [for (final path in paths) path.last];
-    } else {
-      leaves = [
-        for (final column in _columns)
-          if (column.visible) column,
-      ];
-    }
-    final plans = <_TableColumnPlan>[];
-    final byColumn = HashMap<TableColumn, _TableColumnPlan>.identity();
+    final plans = LinkedHashMap<TableColumn, _TableColumnPlan>.identity();
     final usedKeys = <Object>{};
-    for (var index = 0; index < leaves.length; index++) {
-      final column = leaves[index];
-      final candidate = _columnKeyCandidate(column, index);
-      Object key = candidate;
-      if (!usedKeys.add(key)) {
-        if (column.key != null) throw ArgumentError.value(column.key, 'columns', '显式列 key 必须唯一。');
-        key = (candidate, index);
-        while (!usedKeys.add(key)) {
-          key = (key, index);
+    void visit(TableColumn column, int root, List<TableColumn> groups) {
+      if (!column.visible) return;
+      if (column.children.isNotEmpty) {
+        final path = [...groups, column];
+        for (final child in column.children) {
+          visit(child, root, path);
         }
+        return;
       }
-      final plan = _TableColumnPlan(column, index, key);
-      plans.add(plan);
-      byColumn[column] = plan;
+      final index = plans.length;
+      var key = _columnKeyCandidate(column, index);
+      while (!usedKeys.add(key)) {
+        if (column.key != null) throw ArgumentError.value(column.key, 'columns', '显式列 key 必须唯一。');
+        key = (key, index);
+      }
+      plans[column] = .new(column, index, key, root, groups);
     }
-    _visibleColumns = List<TableColumn>.unmodifiable(leaves);
-    _visibleColumnPaths = List<List<TableColumn>>.unmodifiable([
-      for (final path in paths) List<TableColumn>.unmodifiable(path),
-    ]);
-    _visibleColumnPlans = List<_TableColumnPlan>.unmodifiable(plans);
-    _plansByColumn = byColumn;
+
+    for (final (i, column) in _columns.indexed) {
+      visit(column, i, const []);
+    }
+    _plansByColumn = plans;
   }
 
   void _replaceExpansion(Set<Object> next) {
@@ -907,7 +896,7 @@ class TableController({
     if (_selectionAggregates.isNotEmpty && next.length * 2 < _data.length) {
       // selectionState(where: ...) 可传临时闭包，不能在下次赋值时继续调用。
       _selectionAggregates.removeWhere(
-        (where, _) => where != null && !_visibleColumns.any((column) => identical(column.selectable, where)),
+        (where, _) => where != null && !_plansByColumn.keys.any((column) => identical(column.selectable, where)),
       );
       for (final aggregate in _selectionAggregates.values) {
         aggregate.selectedCount = 0;
@@ -1045,22 +1034,6 @@ class TableController({
     children: children ?? column.children,
   );
 
-  static void _collectVisibleColumnPaths(
-    List<TableColumn> columns,
-    List<TableColumn> ancestors,
-    List<List<TableColumn>> result,
-  ) {
-    for (final column in columns) {
-      if (!column.visible) continue;
-      final path = <TableColumn>[...ancestors, column];
-      if (column.children.isEmpty) {
-        result.add(path);
-      } else {
-        _collectVisibleColumnPaths(column.children, path, result);
-      }
-    }
-  }
-
   static Map<Object, double> _copyExtents(Map<Object, double> extents, String name) {
     final next = <Object, double>{};
     for (final entry in extents.entries) {
@@ -1121,6 +1094,10 @@ class _TableColumnPlan(
 
   /// 列的稳定身份。
   final Object key,
+
+  /// 顶层声明下标与共享的分组路径。不靠字段名反查，避免同名列拖错分组。
+  final int root,
+  final List<TableColumn> groups,
 ) {
   this : _reader = column.prop == null ? null : _TablePathReader(column.prop!);
 
