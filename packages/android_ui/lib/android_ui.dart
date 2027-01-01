@@ -102,7 +102,6 @@ export 'package:core_widgets/base_widgets.dart'
         TableSort,
         TableSummaryCell,
         TableSummaryCellBuilder,
-        TableTagOption,
         TagState,
         TimePickerResolution,
         TimePickerState,

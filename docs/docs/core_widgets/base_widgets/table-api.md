@@ -51,7 +51,7 @@ table.emptyBuilder = null;
 | --- | --- |
 | `key`、`prop`、`title` | 依次是业务身份、数据路径、表头显示内容。列键优先显式 key，其次非空 prop，否则可能依赖标题和位置。重排和缓存请给稳定身份 |
 | `type` | null 为普通列。`TableColumnType` 提供 `.index`、`.checkbox`、`.expanded`，可用 `values` 和 `name` 枚举；它不是 Dart enum |
-| `index`、`indexTextAlign` | 序号默认从 1 开始，整数指定起始值，也可传 `(TableCell cell) => ...`。数字在测量宽度内默认居中。`align` 决定整体位置 |
+| `index`、`indexTextAlign` | 序号默认从 1 开始，整数指定起始值，自定义内容走 `slotBuilder`。数字在测量宽度内默认居中。`align` 决定整体位置 |
 | `width`、`minWidth`、`flex` | 正数。固定宽、最小宽和剩余空间权重。普通列需要自适应时用 `flex` 配合下限；内置列由表格定宽 |
 | `fixed`、`visible`、`resizable` | `TableColumnFixed.left` 或 `.right`，null 不固定；默认可见。普通列调宽开关默认跟随皮肤，内置列不可调宽 |
 | `align`、`headerAlign` | 正文对齐；表头未声明时沿用正文策略。内置列默认居中 |
@@ -59,10 +59,9 @@ table.emptyBuilder = null;
 | `headerStyle`、`headerBuilder` | 该列表头附加样式与内容。自定义标题优先于内置表头与 `title`；接管复选框表头时要自行保留全选 |
 | `showOverflow`、`cellStyleBuilder` | true 让正文单行省略；动态样式按格叠加。需要长文字增高时配合 `autoRowHeight` |
 | `slotBuilder`、`formatter` | 自定义单元格优先于文本格式化；展开列的插槽是详情区，保留箭头。格式化不修改原值 |
-| `tagOptions` | `List<TableTagOption>`。`value` 必传，`label`、`type`、`color`、`style`、`meta` 为业务元数据。需自行匹配和渲染，见[状态列](./table-columns#tags) |
 | `selectable`、`expandable` | `TableRowPredicate`，只限制对应行内控件，不替程序命令做鉴权 |
 | `sort`、`initialSortAscending` | 默认 false、true。开启表头排序及指定首次点击方向；初始方向不会主动执行一次排序 |
-| `sorter`、`sortField` | `Comparator<TableRow>` 比较整行，优先于默认原值比较。`sortField` 供应用映射远程字段，不自动查询 |
+| `sorter` | `Comparator<TableRow>` 比较整行，优先于默认原值比较。远程字段可直接用列键 |
 
 ### 列信息、排列与尺寸
 
@@ -70,8 +69,7 @@ table.emptyBuilder = null;
 | --- | --- |
 | `visibleColumns`、`columnOrderKeys`、`columnVisibility` | 可见叶子、顶层顺序、全部声明列的显隐映射；不要按同一套下标解读 |
 | `columnKeyOf(column, index)`、`valueOf(row, column)` | 解析列键和原始值。字段按点路径读取，不经过格式化器 |
-| `columnWidthOf`、`columnMinWidthOf` | 声明或内置宽度、声明下限；不等于布局后的弹性宽度。内置列最小宽查询返回 null |
-| `columnAlignOf`、`columnResizableOf` | 读取列自身及内置类型的对齐、调宽策略，普通列返回 null 时仍可能由皮肤补足 |
+| `columnWidthOf` | 声明或内置宽度；不等于布局后的弹性宽度。普通列的最小宽度、对齐和调宽设置直接读 `minWidth`、`align`、`resizable` |
 | `moveColumnTo(key, index)`、`setColumnOrder(keys)` | 移至目标下标或按给定身份排序，其余追加。同组子列可用 `父键/子键`。返回是否有变化 |
 | `setColumnVisible(key, visible)`、`toggleColumnVisible(key)` | 设置或翻转列、整组的可见性。隐藏不等于删除定义 |
 | `setColumnFixed(key, direction)` | 只改叶子列，传 null 取消固定。对组头或无效身份返回 false。[列管理](./table-state#columns) |
@@ -83,7 +81,7 @@ table.emptyBuilder = null;
 
 | 成员 | 行为 |
 | --- | --- |
-| `sortState`、`sortColumnKey`、`sortAscending` | 没排序时均为 null。`TableSort` 含 `columnKey` 和 `ascending` |
+| `sortState` | 没排序时为 null。`TableSort` 含 `columnKey` 和 `ascending` |
 | `sort(key, ascending: true)`、`clearSort()` | 设置方向或清除。`sortRequired` 只拦清除，不会自动选列。程序命令不会触发事件 |
 | `sortedRows(rows)` | 返回排序后的只读快照。无排序、关闭本地排序或目标列不可见时保持输入顺序。升降序都稳定；默认按数字、同类型可比较值或字符串比较，升序时 null 在最后。[服务端排序](./table-columns#sort) |
 | `currentRowKey`、`currentRow` | 可按键或按行设置，传 null 清除。和复选框不是同一状态 |

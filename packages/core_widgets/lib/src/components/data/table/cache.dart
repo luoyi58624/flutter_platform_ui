@@ -91,31 +91,22 @@ abstract final class _TableCacheBackend {
 }
 
 @immutable
-class _TableCachedState {
-  const _TableCachedState({
-    required this.order,
-    required this.visibility,
-    required this.widths,
-    this.fixed = const {},
-    this.sortKey,
-    this.sortAscending,
-  });
-
-  final List<String> order;
-  final Map<String, bool> visibility;
-  final Map<String, double> widths;
+class const _TableCachedState({
+  required final List<String> order,
+  required final Map<String, bool> visibility,
+  required final Map<String, double> widths,
 
   /// 已固定列的固定方向快照：列 token → `left` / `right`；未固定的列不出现。
-  final Map<String, TableColumnFixed> fixed;
-  final String? sortKey;
-  final bool? sortAscending;
-
+  final Map<String, TableColumnFixed> fixed = const {},
+  final String? sortKey,
+  final bool? sortAscending,
+}) {
   Map<String, Object?> toMap() => <String, Object?>{
     'schema': _tableCacheSchema,
     'order': order,
     'visibility': visibility,
     'widths': widths,
-    'fixed': <String, String>{for (final entry in fixed.entries) entry.key: _tableFixedToken(entry.value)},
+    'fixed': <String, String>{for (final entry in fixed.entries) entry.key: entry.value.name},
     'sortKey': sortKey,
     'sortAscending': sortAscending,
   };
@@ -126,49 +117,32 @@ class _TableCachedState {
     final visibilityRaw = raw['visibility'];
     final widthsRaw = raw['widths'];
     if (orderRaw is! List || visibilityRaw is! Map || widthsRaw is! Map) return null;
-    final order = <String>[];
-    for (final value in orderRaw) {
-      if (value is String && !order.contains(value)) order.add(value);
-    }
-    final visibility = <String, bool>{};
-    visibilityRaw.forEach((key, value) {
-      if (key is String && value is bool) visibility[key] = value;
-    });
-    final widths = <String, double>{};
-    widthsRaw.forEach((key, value) {
-      if (key is String && value is num && value.isFinite && value > 0) {
-        widths[key] = value.toDouble();
-      }
-    });
-    // 版本兼容：旧负载没有 fixed 字段时按「全部未固定」处理，不能因为缺字段就当缓存损坏；
-    // 字段存在但内容不合法时同样只忽略这一条，不影响顺序 / 显隐 / 列宽的恢复。
-    final fixed = <String, TableColumnFixed>{};
-    final fixedRaw = raw['fixed'];
-    if (fixedRaw is Map) {
-      fixedRaw.forEach((key, value) {
-        final direction = _tableFixedFromToken(value);
-        if (key is String && direction != null) fixed[key] = direction;
-      });
-    }
+    // 未提供 fixed 的旧负载仍可恢复，其余字段逐项过滤无效值。
+    final fixed = raw['fixed'];
+    final directions = TableColumnFixed.values.asNameMap();
     final sortKey = raw['sortKey'];
     final sortAscending = raw['sortAscending'];
     return _TableCachedState(
-      order: List<String>.unmodifiable(order),
-      visibility: Map<String, bool>.unmodifiable(visibility),
-      widths: Map<String, double>.unmodifiable(widths),
-      fixed: Map<String, TableColumnFixed>.unmodifiable(fixed),
+      order: orderRaw.whereType<String>().toSet().toList(),
+      visibility: {
+        for (final entry in visibilityRaw.entries)
+          if (entry case MapEntry(key: String key, value: bool value)) key: value,
+      },
+      widths: {
+        for (final entry in widthsRaw.entries)
+          if (entry case MapEntry(key: String key, value: num value) when value.isFinite && value > 0)
+            key: value.toDouble(),
+      },
+      fixed: {
+        if (fixed is Map)
+          for (final entry in fixed.entries)
+            if (entry.key is String && directions[entry.value] != null) entry.key as String: directions[entry.value]!,
+      },
       sortKey: sortKey is String ? sortKey : null,
       sortAscending: sortAscending is bool ? sortAscending : null,
     );
   }
 }
-
-/// 固定方向的缓存取值（枚举名），与解析端 [_tableFixedFromToken] 成对。
-String _tableFixedToken(TableColumnFixed value) => value.name;
-
-/// 缓存取值 → 固定方向；不认识的值返回 null（该列按未固定处理）。
-TableColumnFixed? _tableFixedFromToken(Object? value) =>
-    value is String ? TableColumnFixed.values.asNameMap()[value] : null;
 
 String? _tableColumnToken(TableColumn column) {
   final key = column.key;

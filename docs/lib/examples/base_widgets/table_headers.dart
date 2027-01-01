@@ -63,7 +63,7 @@ class _Headers extends HookWidget {
         'Header': () => table.showHeader = !table.showHeader,
       },
       status:
-          'Visible: ${table.visibleColumns.length} · Sort: ${table.sortColumnKey ?? "none"}',
+          'Visible: ${table.visibleColumns.length} · Sort: ${table.sortState?.columnKey ?? "none"}',
       child: Table(
         controller: table,
         style: const .new(

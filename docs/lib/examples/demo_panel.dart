@@ -26,7 +26,10 @@ class const DemoPanel({
               Button(
                 disabled: entry.value == null,
                 style: .new(
-                  padding: const .symmetric(horizontal: 8, vertical: 6),
+                  // Keep short commands together in the narrow documentation preview.
+                  minWidth: 0,
+                  minHeight: 30,
+                  padding: const .symmetric(horizontal: 8, vertical: 4),
                   borderRadius: .circular(7),
                   fontSize: 13,
                   fontWeight: .w600,

@@ -89,16 +89,13 @@ enum TableSelectionState {
 
 /// 排序状态对象，事件层用它避免散落的列键和方向参数。
 @immutable
-class TableSort {
-  /// 创建排序状态。
-  const TableSort({required this.columnKey, required this.ascending});
-
+class const TableSort({
   /// 排序列身份，通常来自 [TableColumn.key] 或 [TableColumn.prop]。
-  final Object columnKey;
+  required final Object columnKey,
 
   /// true 表示升序，false 表示降序。
-  final bool ascending;
-
+  required final bool ascending,
+}) {
   @override
   bool operator ==(Object other) =>
       identical(this, other) || other is TableSort && other.columnKey == columnKey && other.ascending == ascending;
@@ -107,166 +104,94 @@ class TableSort {
   int get hashCode => Object.hash(columnKey, ascending);
 }
 
-/// 标签列常用的值到展示配置映射，底层只保存配置不绑定具体视觉组件。
-@immutable
-class TableTagOption {
-  /// 创建标签映射项。
-  const TableTagOption({required this.value, this.label, this.type, this.color, this.style, this.meta});
-
-  /// 与单元格原始值匹配的业务值。
-  final Object? value;
-
-  /// 展示内容，通常是文本，也可以由上层渲染策略解释成其他内容。
-  final Object? label;
-
-  /// 标签语义类型，具体含义由上层组件库决定。
-  final Object? type;
-
-  /// 标签颜色，底层不强制使用。
-  final Color? color;
-
-  /// 标签样式，底层不强制使用。
-  final Style? style;
-
-  /// 业务侧保留的扩展数据。
-  final Object? meta;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is TableTagOption &&
-          other.value == value &&
-          other.label == label &&
-          other.type == type &&
-          other.color == color &&
-          other.style == style &&
-          other.meta == meta;
-
-  @override
-  int get hashCode => Object.hash(value, label, type, color, style, meta);
-}
-
 /// 表格列配置对象；扩展靠 [type]、[slotBuilder]、[formatter] 与 [children] 完成。
+///
+/// 创建列配置；不提供命名构造，避免把业务列类型锁死在底层包里。
 @immutable
-final class TableColumn {
-  /// 创建列配置；不提供命名构造，避免把业务列类型锁死在底层包里。
-  const TableColumn({
-    this.key,
-    this.type,
-    this.prop,
-    this.title,
-    this.width,
-    this.minWidth,
-    this.flex,
-    this.fixed,
-    this.visible = true,
-    this.sort = false,
-    this.initialSortAscending = true,
-    this.sortField,
-    this.showOverflow,
-    this.align,
-    this.indexTextAlign = TextAlign.center,
-    this.headerAlign,
-    this.cellStyleBuilder,
-    this.headerStyle,
-    this.headerBuilder,
-    this.resizable,
-    this.selectable,
-    this.expandable,
-    this.index,
-    this.slotBuilder,
-    this.formatter,
-    this.sorter,
-    this.tagOptions,
-    this.children = const [],
-  }) : assert(width == null || width > 0, 'width 必须是正数。'),
-       assert(minWidth == null || minWidth > 0, 'minWidth 必须是正数。'),
-       assert(flex == null || flex > 0, 'flex 必须是正数。');
-
+final class const TableColumn({
   /// 列稳定身份；不传时 controller 会按字段、标题与位置推导。
-  final Object? key;
+  final Object? key,
 
   /// 内置列类型；null 表示普通数据列，按 prop / slotBuilder / formatter 渲染。
-  final TableColumnType? type;
+  final TableColumnType? type,
 
   /// 单元格取值字段，默认 Map 行会按它读取值。
-  final String? prop;
+  final String? prop,
 
   /// 表头内容。
-  final Object? title;
+  final Object? title,
 
   /// 普通列的固定宽度，仅 type 为 null 时生效；内置列由组件统一定宽。
-  final double? width;
+  final double? width,
 
   /// 普通弹性列或未定宽列的最小宽度，仅 type 为 null 时生效。
-  final double? minWidth;
+  final double? minWidth,
 
   /// 普通列未声明固定宽度时分配剩余宽度的权重，默认 1，内置列忽略。
-  final double? flex;
+  final double? flex,
 
   /// 固定列方向；null 表示参与普通横向滚动区域。
-  final TableColumnFixed? fixed;
+  final TableColumnFixed? fixed,
 
   /// 是否参与表格可见列解析。
-  final bool visible;
+  final bool visible = true,
 
   /// 是否允许用户对该列发起排序。
-  final bool sort;
+  final bool sort = false,
 
   /// 首次点击可排序表头时使用的方向；数值资源列通常设为 false。
-  final bool initialSortAscending;
-
-  /// 排序提交给外部系统时使用的字段名，不声明时通常回退到 [prop]。
-  final String? sortField;
+  final bool initialSortAscending = true,
 
   /// 内容溢出策略开关，具体展示由上层组件库决定。
-  final bool? showOverflow;
+  final bool? showOverflow,
 
   /// 数据单元格对齐方式。
-  final TextAlign? align;
+  final TextAlign? align,
 
   /// 内置行号在总序号测量宽度内的数字对齐，默认居中；整体位置仍由 [align] 控制。
-  final TextAlign indexTextAlign;
+  final TextAlign indexTextAlign = .center,
 
   /// 表头单元格对齐方式，null 时跟随 [align] 或默认策略。
-  final TextAlign? headerAlign;
+  final TextAlign? headerAlign,
 
   /// 按行动态生成的数据单元格附加样式，适合热力色、告警色等数据驱动外观；
   /// 这是列级单元格外观的唯一入口（列类型默认样式 → 本构建器 → 单元格实际样式）。
-  final TableCellStyleBuilder? cellStyleBuilder;
+  final TableCellStyleBuilder? cellStyleBuilder,
 
   /// 当前列表头单元格叠加到表格默认表头单元格样式之上的样式。
-  final Style? headerStyle;
+  final Style? headerStyle,
 
   /// 当前列表头内容构建器；优先于列类型的 headerBuilder 与 title。
-  final TableHeaderBuilder? headerBuilder;
+  final TableHeaderBuilder? headerBuilder,
 
   /// 普通列是否允许拖拽调宽，null 时跟随表格默认策略；内置列始终不可调宽。
-  final bool? resizable;
+  final bool? resizable,
 
   /// 当前行是否允许被本列选择；null 表示允许。
-  final TableRowPredicate? selectable;
+  final TableRowPredicate? selectable,
 
   /// 当前行是否允许被本列展开；null 表示允许。
-  final TableRowPredicate? expandable;
+  final TableRowPredicate? expandable,
 
-  /// 序号列配置，允许上层决定起始值、偏移或展示规则。
-  final Object? index;
+  /// 序号列首个数字；自定义序号内容用 [slotBuilder]。
+  final int index = 1,
 
   /// 单元格渲染函数；普通列用它接管单元格，expand 列用它构建展开详情，箭头仍由内置类型渲染。
-  final TableCellBuilder? slotBuilder;
+  final TableCellBuilder? slotBuilder,
 
   /// 单元格格式化函数，通常在默认数据列渲染前执行。
-  final TableCellFormatter? formatter;
+  final TableCellFormatter? formatter,
 
   /// 当前列的本地行比较器，本地排序优先使用它。
-  final Comparator<TableRow>? sorter;
-
-  /// 标签列选项，底层不绑定具体 Tag 组件。
-  final List<TableTagOption>? tagOptions;
+  final Comparator<TableRow>? sorter,
 
   /// 子列配置，用于多级表头；布局时叶子列参与数据区域。
-  final List<TableColumn> children;
+  final List<TableColumn> children = const [],
+}) {
+  this
+    : assert(width == null || width > 0, 'width 必须是正数。'),
+      assert(minWidth == null || minWidth > 0, 'minWidth 必须是正数。'),
+      assert(flex == null || flex > 0, 'flex 必须是正数。');
 
   @override
   bool operator ==(Object other) =>
@@ -283,7 +208,6 @@ final class TableColumn {
           other.visible == visible &&
           other.sort == sort &&
           other.initialSortAscending == initialSortAscending &&
-          other.sortField == sortField &&
           other.showOverflow == showOverflow &&
           other.align == align &&
           other.indexTextAlign == indexTextAlign &&
@@ -298,201 +222,125 @@ final class TableColumn {
           identical(other.slotBuilder, slotBuilder) &&
           identical(other.formatter, formatter) &&
           identical(other.sorter, sorter) &&
-          listEquals(other.tagOptions, tagOptions) &&
           listEquals(other.children, children);
 
   @override
-  int get hashCode => Object.hashAll(<Object?>[
-    key,
-    type,
-    prop,
-    title,
-    width,
-    minWidth,
-    flex,
-    fixed,
-    visible,
-    sort,
-    initialSortAscending,
-    sortField,
-    showOverflow,
-    align,
-    indexTextAlign,
-    headerAlign,
-    cellStyleBuilder,
-    headerStyle,
-    headerBuilder,
-    resizable,
-    selectable,
-    expandable,
-    index,
-    slotBuilder,
-    formatter,
-    sorter,
-    Object.hashAll(tagOptions ?? const <TableTagOption>[]),
-    Object.hashAll(children),
-  ]);
+  // 用列身份和布局属性分桶，不递归遍历子列或访问业务回调。
+  int get hashCode => Object.hash(key, type, prop, title, width, minWidth, flex, fixed, visible, sort);
 }
 
 /// 表头单元格上下文，列类型通过它拿到 controller、列、位置和列身份。
 @immutable
-class TableHeaderCell {
-  /// 创建表头单元格上下文。
-  const TableHeaderCell({
-    required this.controller,
-    required this.column,
-    required this.columnKey,
-    required this.columnIndex,
-  });
-
+class const TableHeaderCell({
   /// 所属表格控制器。
-  final TableController controller;
+  required final TableController controller,
 
   /// 当前列配置。
-  final TableColumn column;
+  required final TableColumn column,
 
   /// 当前列稳定身份。
-  final Object columnKey;
+  required final Object columnKey,
 
   /// 当前展示序列号。
-  final int columnIndex;
-}
+  required final int columnIndex,
+});
 
 /// 完整表头单元格上下文，给上层皮肤保留默认实现、分组信息与排序命令。
 @immutable
-class TableHeaderCellScope {
-  /// 创建完整表头单元格上下文。
-  const TableHeaderCellScope({
-    required this.header,
-    required this.content,
-    required this.defaultCell,
-    required this.sortable,
-    required this.sorted,
-    required this.ascending,
-    required this.toggleSort,
-    required this.sort,
-    required this.clearSort,
-    this.isGroup = false,
-    this.columnSpan = 1,
-  });
-
+class const TableHeaderCellScope({
   /// 当前列、稳定身份与展示位置。
-  final TableHeaderCell header;
+  required final TableHeaderCell header,
 
   /// 已解析的表头内容，不含默认排序指示图形。
-  final Widget content;
+  required final Widget content,
 
   /// 底层完整默认单元格，包含样式、整块点击排序和当前方向指示。
-  final Widget defaultCell;
+  required final Widget defaultCell,
 
   /// 当前列是否允许排序。
-  final bool sortable;
+  required final bool sortable,
 
   /// 当前列是否是控制器正在使用的排序列。
-  final bool sorted;
+  required final bool sorted,
 
   /// 当前排序方向；未排序时为 null。
-  final bool? ascending;
+  required final bool? ascending,
 
   /// 按列配置的初始方向开始排序，之后在升序与降序之间切换。
-  final VoidCallback? toggleSort;
+  required final VoidCallback? toggleSort,
 
   /// 显式设置当前列的排序方向。
-  final ValueChanged<bool>? sort;
+  required final ValueChanged<bool>? sort,
 
   /// 清除当前表格排序状态。
-  final VoidCallback? clearSort;
+  required final VoidCallback? clearSort,
 
   /// 是否为跨越多个叶子列的分组表头。
-  final bool isGroup;
+  final bool isGroup = false,
 
   /// 当前表头横跨的叶子列数量，普通叶子表头固定为 1。
-  final int columnSpan;
-}
+  final int columnSpan = 1,
+});
 
 /// 单元格上下文，列类型和事件通过它拿到行、列、位置和值。
 @immutable
-class TableCell {
-  /// 创建单元格上下文。
-  const TableCell({
-    required this.controller,
-    required this.row,
-    required this.rowKey,
-    required this.rowIndex,
-    required this.column,
-    required this.columnKey,
-    required this.columnIndex,
-    required this.value,
-  });
-
+class const TableCell({
   /// 所属表格控制器。
-  final TableController controller;
+  required final TableController controller,
 
   /// 原始业务行。
-  final TableRow row;
+  required final TableRow row,
 
   /// 当前行稳定身份。
-  final Object rowKey;
+  required final Object rowKey,
 
   /// 当前展示序行号。
-  final int rowIndex;
+  required final int rowIndex,
 
   /// 当前列配置。
-  final TableColumn column;
+  required final TableColumn column,
 
   /// 当前列稳定身份。
-  final Object columnKey;
+  required final Object columnKey,
 
   /// 当前展示序列号。
-  final int columnIndex;
+  required final int columnIndex,
 
   /// 单元格原始值，来自 prop 点路径。
-  final Object? value;
-}
+  required final Object? value,
+});
 
 /// 展示行上下文，行事件与行样式通过它共享稳定身份和排序后的展示序号。
 @immutable
-class TableRowContext {
-  /// 创建展示行上下文。
-  const TableRowContext({required this.controller, required this.row, required this.rowKey, required this.rowIndex});
-
+class const TableRowContext({
   /// 所属表格控制器。
-  final TableController controller;
+  required final TableController controller,
 
   /// 原始业务行。
-  final TableRow row;
+  required final TableRow row,
 
   /// 当前行稳定身份。
-  final Object rowKey;
+  required final Object rowKey,
 
   /// 包含固定行偏移在内的当前展示序号。
-  final int rowIndex;
-}
+  required final int rowIndex,
+});
 
 /// 合计单元格上下文，汇总函数可访问列身份与原始全量数据。
 @immutable
-class TableSummaryCell {
-  /// 创建合计单元格上下文。
-  const TableSummaryCell({
-    required this.controller,
-    required this.column,
-    required this.columnKey,
-    required this.columnIndex,
-    required this.data,
-  });
-
+class const TableSummaryCell({
   /// 所属表格控制器。
-  final TableController controller;
+  required final TableController controller,
 
   /// 当前可见叶子列。
-  final TableColumn column;
+  required final TableColumn column,
 
   /// 当前列稳定身份。
-  final Object columnKey;
+  required final Object columnKey,
 
   /// 当前列在声明序中的序号。
-  final int columnIndex;
+  required final int columnIndex,
 
   /// controller 中未经固定行拆分与本地排序的完整数据。
-  final List<TableRow> data;
-}
+  required final List<TableRow> data,
+});

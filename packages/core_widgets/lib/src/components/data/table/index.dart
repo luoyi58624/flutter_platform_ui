@@ -18,7 +18,6 @@ export 'column.dart'
         TableColumnFixed,
         TableSelectionState,
         TableSort,
-        TableTagOption,
         TableHeaderCell,
         TableHeaderCellScope,
         TableCell,

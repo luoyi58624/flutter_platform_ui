@@ -72,8 +72,8 @@ class _States extends HookWidget {
 
     // #region commands
     final qty = table.columns.last;
-    final align = table.columnAlignOf(qty)?.name;
-    final resize = table.columnResizableOf(qty) == true ? 'resizable' : 'fixed';
+    final align = qty.align?.name;
+    final resize = qty.resizable == true ? 'resizable' : 'fixed';
     bool soldOut(TableRow row) => row['qty'] == 0;
     return DemoPanel(
       commands: {

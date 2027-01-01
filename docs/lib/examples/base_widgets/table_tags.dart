@@ -2,6 +2,7 @@ import 'package:core_widgets/base_widgets.dart'
     show Table, TableController, TableCell;
 import 'package:core_widgets/cores.dart' show Div;
 import 'package:core_widgets/flutter_widgets.dart';
+import 'package:core_widgets/style.dart' show Style;
 import 'package:flutter/widget_previews.dart' show Preview;
 import 'package:flutter_hooks/flutter_hooks.dart'
     show HookWidget, useMemoized, useEffect, useState;
@@ -36,23 +37,6 @@ class _Tags extends HookWidget {
             title: 'Status',
             width: 105,
             headerAlign: .center,
-            tagOptions: const [
-              .new(
-                value: 1,
-                label: 'Ready',
-                type: 'ok',
-                color: .new(0xff087565),
-                meta: 'publish',
-              ),
-              .new(
-                value: 2,
-                label: 'Retry',
-                type: 'warn',
-                color: .new(0xffad4c14),
-                style: .new(fontWeight: .w700),
-                meta: 'rebuild',
-              ),
-            ],
             slotBuilder: (_, cell) => _Status(cell: cell),
           ),
           .new(
@@ -128,15 +112,22 @@ class _Tags extends HookWidget {
 class const _Status({required final TableCell cell}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final tag = cell.column.tagOptions!
-        .where((it) => it.value == cell.value)
-        .firstOrNull;
+    final tag = switch (cell.value) {
+      1 => ('Ready', 'ok: publish', const Style(color: .new(0xff087565))),
+      2 => (
+        'Retry',
+        'warn: rebuild',
+        const Style(color: .new(0xffad4c14), fontWeight: .w700),
+      ),
+      _ => null,
+    };
     if (tag == null) return const Div(child: 'Unknown');
+    final (label, description, style) = tag;
     return Center(
       child: Div(
-        semantics: .new(label: '${tag.type}: ${tag.meta}'),
-        style: tag.style?.copyWith(color: tag.color) ?? .new(color: tag.color),
-        child: tag.label,
+        semantics: .new(label: description),
+        style: style,
+        child: label,
       ),
     );
   }

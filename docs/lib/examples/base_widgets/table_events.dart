@@ -56,7 +56,7 @@ class _Events extends HookWidget {
         immediate.value ? 'Delayed' : 'Immediate': () =>
             immediate.value = !immediate.value,
         'Sort in code': () =>
-            table.sort('name', ascending: table.sortAscending != true),
+            table.sort('name', ascending: table.sortState?.ascending != true),
         'Clear log': () => log.value = [],
       },
       child: Table(

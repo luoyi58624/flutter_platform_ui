@@ -41,6 +41,3 @@ part 'viewport.dart';
 // - table_cells         表头与数据单元格、内置控件的构建
 // - viewport.dart       固定区排版与正文稀疏行列，滚动范围由 Scroll 统一计算
 // - table_sort / table_cache  稳定排序与配置持久化
-
-/// 序号列自定义值生成器，适合分页偏移或业务序号。
-typedef _TableIndexBuilder = Object? Function(TableCell cell);

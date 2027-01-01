@@ -34,7 +34,7 @@ class TableController extends ChangeNotifier {
        _cacheEnabled = cacheEnabled,
        _data = _freezeData(data),
        _columns = _copyColumns(columns),
-       _rowKey = rowKey,
+       _rowKey = rowKey == null ? null : _TablePathReader(rowKey),
        _columnWidths = _copyExtents(columnWidths, 'columnWidths'),
        _rowHeights = _copyExtents(rowHeights, 'rowHeights'),
        _showHeader = showHeader,
@@ -48,8 +48,7 @@ class TableController extends ChangeNotifier {
        _localSort = localSort,
        _sortRequired = sortRequired,
        _focusNode = focusNode {
-    _rowKeyReader = _rowKey == null ? null : _TablePathReader(_rowKey!);
-    _validateRows(_data, rowKey: _rowKey, reader: _rowKeyReader);
+    if (_data.isNotEmpty) rowKeyOf(_data.first);
     _rebuildColumnPlans();
     _restoreCachedConfiguration();
     _scheduleCacheReadyRestore();
@@ -61,9 +60,8 @@ class TableController extends ChangeNotifier {
   bool _usesStorage = false;
   List<TableRow> _data;
   List<TableColumn> _columns;
-  String? _rowKey;
-  Object? _sortColumnKey;
-  bool? _sortAscending;
+  _TablePathReader? _rowKey;
+  TableSort? _sort;
   final Set<Object> _selectedRowKeys = <Object>{};
   Object? _currentRowKey;
   final Set<Object> _expandedRowKeys = <Object>{};
@@ -81,7 +79,6 @@ class TableController extends ChangeNotifier {
   bool _sortRequired;
   FocusNode? _focusNode;
 
-  late _TablePathReader? _rowKeyReader;
   Map<Object, TableRow>? _rowsByKey;
   List<TableRow>? _selectedRowsCache;
   final Map<TableRowPredicate?, _TableSelectionAggregate> _selectionAggregates =
@@ -164,7 +161,7 @@ class TableController extends ChangeNotifier {
   set data(Iterable<TableRow> value) {
     final next = _freezeData(value);
     if (listEquals(_data, next)) return;
-    _validateRows(next, rowKey: _rowKey, reader: _rowKeyReader);
+    if (next.isNotEmpty) rowKeyOf(next.first);
     final currentKey = _currentRowKey;
     final previousIndex = currentKey == null ? -1 : _displayIndexOf(currentKey);
     _data = next;
@@ -195,12 +192,8 @@ class TableController extends ChangeNotifier {
 
   /// 当前生效的本地排序列；未排序、关闭本地排序或排序列不可见时为 null。
   _TableColumnPlan? get _sortPlan {
-    final key = _localSort ? _sortColumnKey : null;
-    if (key == null || _sortAscending == null) return null;
-    for (final plan in _visibleColumnPlans) {
-      if (plan.key == key) return plan;
-    }
-    return null;
+    final key = _localSort ? _sort?.columnKey : null;
+    return key == null ? null : _visibleColumnPlans.where((plan) => plan.key == key).firstOrNull;
   }
 
   /// 按当前排序返回 [rows] 的展示顺序；同一份数据切换方向时复用上一次排序的结果。
@@ -211,7 +204,7 @@ class TableController extends ChangeNotifier {
     if (cache == null || !identical(cache.rows, rows) || !identical(cache.plan, plan)) {
       cache = _sortCache = (rows: rows, plan: plan, orders: _sortTableRows(rows, plan));
     }
-    return _sortAscending! ? cache.orders.ascending : cache.orders.descending;
+    return _sort!.ascending ? cache.orders.ascending : cache.orders.descending;
   }
 
   /// 展示顺序里第 [index] 行，固定行排在前面。
@@ -396,32 +389,23 @@ class TableController extends ChangeNotifier {
   }
 
   /// 行键字段路径；null 时优先读取 Map 的 id 字段，否则使用行对象本身。
-  String? get rowKey => _rowKey;
+  String? get rowKey => _rowKey?.path;
 
   /// 替换行键字段路径，选择、当前行、展开、行高和滚动定位都会改用新身份。
   set rowKey(String? value) {
-    if (_rowKey != value) _replaceRowKey(value, _data);
+    if (rowKey != value) _replaceRowKey(value, _data);
   }
 
   void _replaceRowKey(String? value, List<TableRow> rows) {
     final reader = value == null ? null : _TablePathReader(value);
-    _validateRows(rows, rowKey: value, reader: reader);
-    _rowKey = value;
-    _rowKeyReader = reader;
+    if (rows.isNotEmpty) reader?.keyOf(rows.first);
+    _rowKey = reader;
     _invalidateRows();
     notifyListeners();
   }
 
   /// 当前排序状态；null 表示未排序。
-  TableSort? get sortState => _sortColumnKey == null || _sortAscending == null
-      ? null
-      : TableSort(columnKey: _sortColumnKey!, ascending: _sortAscending!);
-
-  /// 当前排序列身份；null 表示未排序。
-  Object? get sortColumnKey => _sortColumnKey;
-
-  /// 当前排序方向；true 为升序、false 为降序、null 表示未排序。
-  bool? get sortAscending => _sortAscending;
+  TableSort? get sortState => _sort;
 
   /// 是否必须保持排序；true 时排序不可清除，表头重复点击只在升序与降序之间切换。
   ///
@@ -452,7 +436,7 @@ class TableController extends ChangeNotifier {
   ]);
 
   /// 直接替换选中行。
-  set selectedRows(Iterable<TableRow> rows) => _setSelectedRows(rows);
+  set selectedRows(Iterable<TableRow> rows) => selectedRowKeys = rows.map(rowKeyOf);
 
   /// 当前行 key；null 表示没有当前行。
   Object? get currentRowKey => _currentRowKey;
@@ -476,7 +460,7 @@ class TableController extends ChangeNotifier {
   Set<Object> get expandedRowKeys => UnmodifiableSetView<Object>(_expandedRowKeys);
 
   /// 直接替换展开行 key。
-  set expandedRowKeys(Iterable<Object> keys) => _replaceSet(_expandedRowKeys, Set<Object>.of(keys));
+  set expandedRowKeys(Iterable<Object> keys) => _replaceExpansion(keys.toSet());
 
   /// 当前展开行快照。
   List<TableRow> get expandedRows => List<TableRow>.unmodifiable([
@@ -485,7 +469,7 @@ class TableController extends ChangeNotifier {
   ]);
 
   /// 直接替换展开行。
-  set expandedRows(Iterable<TableRow> rows) => _setExpandedRows(rows);
+  set expandedRows(Iterable<TableRow> rows) => expandedRowKeys = rows.map(rowKeyOf);
 
   /// 普通列的宽度覆盖状态，key 通常来自 [columnKeyOf]；内置列忽略对应记录。
   Map<Object, double> get columnWidths => UnmodifiableMapView<Object, double>(_columnWidths);
@@ -639,7 +623,7 @@ class TableController extends ChangeNotifier {
     try {
       // 行键与数据一起换时，新行键按新数据校验。
       final nextData = data == null ? _data : _freezeData(data);
-      if (rowKey != null && rowKey != _rowKey) _replaceRowKey(rowKey, nextData);
+      if (rowKey != null && rowKey != this.rowKey) _replaceRowKey(rowKey, nextData);
       if (data != null) this.data = nextData;
       if (columns != null) this.columns = columns;
       if (columnWidths != null) this.columnWidths = columnWidths;
@@ -665,7 +649,7 @@ class TableController extends ChangeNotifier {
   }
 
   /// 解析业务行的稳定身份。
-  Object rowKeyOf(TableRow row) => _rowKeyOf(row, _rowKey, _rowKeyReader);
+  Object rowKeyOf(TableRow row) => _rowKey?.keyOf(row) ?? row['id'] ?? row;
 
   /// 按稳定身份查找当前数据行。
   TableRow? rowByKey(Object key) => (_rowsByKey ??= _buildRowIndex())[key];
@@ -694,18 +678,9 @@ class TableController extends ChangeNotifier {
   /// 解析列宽：普通列读取声明的 width；内置列由表格统一定宽，其中序号列按最大序号的实测宽度加单元格内边距。
   double? columnWidthOf(TableColumn column) => switch (column.type) {
     null => column.width,
-    TableColumnType.index => _indexWidthOf(column.index is int ? column.index! as int : 1),
+    TableColumnType.index => _indexWidthOf(column.index),
     _ => _TableColumnPlan.controlWidth,
   };
-
-  /// 解析普通列最小宽度；内置列忽略 minWidth 并返回 null。
-  double? columnMinWidthOf(TableColumn column) => column.type == null ? column.minWidth : null;
-
-  /// 解析数据单元格对齐方式；内置列默认居中。
-  TextAlign? columnAlignOf(TableColumn column) => column.align ?? (column.type == null ? null : TextAlign.center);
-
-  /// 解析列是否允许拖拽调整宽度；内置列始终不允许，普通列未声明时返回 null 表示跟随皮肤。
-  bool? columnResizableOf(TableColumn column) => column.type == null ? column.resizable : false;
 
   // 序号列测宽用的文字环境与单元格左右内边距，由表格视图按生效样式同步；
   // 未挂载视图时按文本初值、零内边距估算。
@@ -749,29 +724,28 @@ class TableController extends ChangeNotifier {
     final plan = _sortPlan;
     if (plan == null || source.length < 2) return List<TableRow>.unmodifiable(source);
     final orders = _sortTableRows(source, plan);
-    return _sortAscending! ? orders.ascending : orders.descending;
+    return _sort!.ascending ? orders.ascending : orders.descending;
   }
 
   /// 按指定列身份排序，默认升序；这里只记录状态，不内置业务查询。
   /// [sortRequired] 为 true 时仍可用（它只挡清除，不挡设置）。
-  void sort(Object columnKey, {bool ascending = true}) {
-    if (_sortColumnKey == columnKey && _sortAscending == ascending) return;
-    _sortColumnKey = columnKey;
-    _sortAscending = ascending;
-    _invalidateDisplay();
+  void sort(Object columnKey, {bool ascending = true}) => _setSort(.new(columnKey: columnKey, ascending: ascending));
+
+  /// 清除排序。必须保持排序时忽略。
+  void clearSort() => _setSort(null);
+
+  void _setSort(TableSort? value) {
+    if (!_replaceSort(value)) return;
     _persistCachedConfiguration();
     notifyListeners();
   }
 
-  /// 清除排序；[sortRequired] 为 true 时整个不生效（排序状态必须保留）。
-  void clearSort() {
-    if (_sortRequired) return;
-    if (_sortColumnKey == null && _sortAscending == null) return;
-    _sortColumnKey = null;
-    _sortAscending = null;
+  /// 恢复缓存和交互共用校验；恢复期间不能回写存储或重复通知。
+  bool _replaceSort(TableSort? value) {
+    if (_sort == value || (_sortRequired && value == null)) return false;
+    _sort = value;
     _invalidateDisplay();
-    _persistCachedConfiguration();
-    notifyListeners();
+    return true;
   }
 
   /// 判断指定数据行是否已选择。
@@ -792,30 +766,22 @@ class TableController extends ChangeNotifier {
   bool hasSelectableRows({TableRowPredicate? where}) => _selectionAggregate(where).selectableCount > 0;
 
   /// 选择指定行。
-  void select(TableRow row) {
-    final key = rowKeyOf(row);
-    if (_selectedRowKeys.add(key)) {
-      _selectionChanged(key, 1);
-      notifyListeners();
-    }
-  }
+  void select(TableRow row) => _select(rowKeyOf(row), true);
 
   /// 取消选择指定行。
-  void unselect(TableRow row) {
-    final key = rowKeyOf(row);
-    if (_selectedRowKeys.remove(key)) {
-      _selectionChanged(key, -1);
-      notifyListeners();
-    }
-  }
+  void unselect(TableRow row) => _select(rowKeyOf(row), false);
 
   /// 切换指定行的选择状态。
   void toggleSelection(TableRow row) {
     final key = rowKeyOf(row);
-    final removed = _selectedRowKeys.remove(key);
-    if (!removed) _selectedRowKeys.add(key);
-    _selectionChanged(key, removed ? -1 : 1);
-    notifyListeners();
+    _select(key, !_selectedRowKeys.contains(key));
+  }
+
+  void _select(Object key, bool selected) {
+    if (selected ? _selectedRowKeys.add(key) : _selectedRowKeys.remove(key)) {
+      _selectionChanged(key, selected ? 1 : -1);
+      notifyListeners();
+    }
   }
 
   /// 选择当前数据中符合条件的全部行。
@@ -873,7 +839,7 @@ class TableController extends ChangeNotifier {
   bool isExpanded(TableRow row) => _expandedRowKeys.contains(rowKeyOf(row));
 
   /// 收起全部展开行。
-  void collapseAll() => _replaceSet(_expandedRowKeys, const <Object>{});
+  void collapseAll() => _replaceExpansion(const {});
 
   /// 设置列宽覆盖，key 通常来自 [columnKeyOf]；仅普通列在布局时读取。
   void setColumnWidth(Object columnKey, double width) {
@@ -1159,17 +1125,10 @@ class TableController extends ChangeNotifier {
       _columnWidths = nextWidths;
       changed = true;
     }
-    final nextSortKey = state.sortKey == null ? null : maps.tokenToKey[state.sortKey!];
-    final nextSortAscending = nextSortKey == null ? null : state.sortAscending;
-    // sortRequired 下缓存里没有排序（或列身份对不上）也不能清掉当前排序，保持「必须有排序」不变式。
-    final applySort = nextSortKey != null || !_sortRequired;
-    if (applySort && (_sortColumnKey != nextSortKey || _sortAscending != nextSortAscending)) {
-      _sortColumnKey = nextSortKey;
-      _sortAscending = nextSortAscending;
-      _invalidateDisplay();
-      changed = true;
-    }
-    return changed;
+    final key = maps.tokenToKey[state.sortKey];
+    final ascending = state.sortAscending;
+    return _replaceSort(key != null && ascending != null ? .new(columnKey: key, ascending: ascending) : null) ||
+        changed;
   }
 
   List<TableColumn> _prepareColumns(Iterable<TableColumn> columns) {
@@ -1234,39 +1193,26 @@ class TableController extends ChangeNotifier {
     final currentId = _id;
     if (!_cacheEnabled || currentId == null) return;
     final maps = _persistentColumnMaps();
-    final order = <String>[];
-    for (final column in _columns) {
-      final token = _tableColumnToken(column);
-      if (token != null && !order.contains(token)) order.add(token);
-    }
     final visibility = <String, bool>{};
-    for (final entry in _declaredColumnEntries()) {
-      final token = _tableColumnToken(entry.column);
-      if (token != null) visibility[token] = entry.column.visible;
-    }
-    final widths = <String, double>{};
-    for (final entry in _columnWidths.entries) {
-      final token = maps.keyToToken[entry.key];
-      if (token != null) widths[token] = entry.value;
-    }
-    // 只存已固定的叶子列：固定方向按叶子列分带，没有记录即「未固定」。
     final fixed = <String, TableColumnFixed>{};
     for (final entry in _declaredColumnEntries()) {
-      if (entry.column.children.isNotEmpty) continue;
-      final token = _tableColumnToken(entry.column);
-      final direction = entry.column.fixed;
-      if (token != null && direction != null) fixed[token] = direction;
+      final column = entry.column;
+      final token = _tableColumnToken(column);
+      if (token == null) continue;
+      visibility[token] = column.visible;
+      // 分组不参与固定。只记录已固定的叶子列，缺省仍表示未固定。
+      if (column.children.isEmpty && column.fixed != null) fixed[token] = column.fixed!;
     }
-    final sortToken = _sortColumnKey == null ? null : maps.keyToToken[_sortColumnKey];
+    final sortToken = maps.keyToToken[_sort?.columnKey];
     _TableCacheBackend.write(
       _cacheStorageKey(currentId),
       _TableCachedState(
-        order: List<String>.unmodifiable(order),
-        visibility: Map<String, bool>.unmodifiable(visibility),
-        widths: Map<String, double>.unmodifiable(widths),
-        fixed: Map<String, TableColumnFixed>.unmodifiable(fixed),
+        order: _columns.map(_tableColumnToken).nonNulls.toSet().toList(),
+        visibility: visibility,
+        widths: {for (final entry in _columnWidths.entries) ?maps.keyToToken[entry.key]: entry.value},
+        fixed: fixed,
         sortKey: sortToken,
-        sortAscending: sortToken == null ? null : _sortAscending,
+        sortAscending: sortToken == null ? null : _sort?.ascending,
       ).toMap(),
     );
   }
@@ -1319,17 +1265,9 @@ class TableController extends ChangeNotifier {
     _plansByColumn = byColumn;
   }
 
-  void _setSelectedRows(Iterable<TableRow> rows) {
-    _replaceSelection({for (final row in rows) rowKeyOf(row)});
-  }
-
-  void _setExpandedRows(Iterable<TableRow> rows) {
-    _replaceSet(_expandedRowKeys, {for (final row in rows) rowKeyOf(row)});
-  }
-
-  void _replaceSet(Set<Object> target, Set<Object> next) {
-    if (setEquals(target, next)) return;
-    target
+  void _replaceExpansion(Set<Object> next) {
+    if (setEquals(_expandedRowKeys, next)) return;
+    _expandedRowKeys
       ..clear()
       ..addAll(next);
     notifyListeners();
@@ -1440,7 +1378,6 @@ class TableController extends ChangeNotifier {
     visible: visible ?? column.visible,
     sort: column.sort,
     initialSortAscending: column.initialSortAscending,
-    sortField: column.sortField,
     showOverflow: column.showOverflow,
     align: column.align,
     indexTextAlign: column.indexTextAlign,
@@ -1455,7 +1392,6 @@ class TableController extends ChangeNotifier {
     slotBuilder: column.slotBuilder,
     formatter: column.formatter,
     sorter: column.sorter,
-    tagOptions: column.tagOptions == null ? null : List<TableTagOption>.unmodifiable(column.tagOptions!),
     children: children ?? _copyColumns(column.children),
   );
 
@@ -1490,10 +1426,6 @@ class TableController extends ChangeNotifier {
     }
   }
 
-  static void _validateRows(List<TableRow> rows, {required String? rowKey, required _TablePathReader? reader}) {
-    if (rows.isNotEmpty) _rowKeyOf(rows.first, rowKey, reader);
-  }
-
   Map<Object, TableRow> _buildRowIndex() {
     final result = <Object, TableRow>{};
     for (final row in _data) {
@@ -1502,17 +1434,6 @@ class TableController extends ChangeNotifier {
       result[key] = row;
     }
     return result;
-  }
-
-  static Object _rowKeyOf(TableRow row, String? rowKey, _TablePathReader? reader) {
-    if (reader != null) {
-      final key = reader.read(row);
-      if (key != null) return key;
-      throw ArgumentError.value(rowKey, 'rowKey', '指定的行键字段在数据行中不存在或为 null。');
-    }
-    final id = row['id'];
-    if (id != null) return id;
-    return row;
   }
 }
 
@@ -1523,22 +1444,18 @@ class _TableSelectionAggregate {
   int selectedCount;
 }
 
-class _TablePathReader {
-  _TablePathReader(String path)
-    : _direct = path.isNotEmpty && !path.contains('.') ? path : null,
-      _segments = path.isEmpty || !path.contains('.') ? null : List<String>.unmodifiable(path.split('.')),
-      _empty = path.isEmpty;
+/// 行键和数据列共用字段解析。普通字段只查一次 Map，点路径只在配置变化时切分。
+class _TablePathReader(final String path) {
+  this : _segments = path.contains('.') ? path.split('.') : null;
 
-  final String? _direct;
   final List<String>? _segments;
-  final bool _empty;
 
-  Object? read(Object? source) {
-    if (_empty) return null;
-    final direct = _direct;
-    if (direct != null) return source is Map ? source[direct] : null;
-    Object? current = source;
-    for (final segment in _segments!) {
+  Object keyOf(TableRow row) => read(row) ?? (throw ArgumentError.value(path, 'rowKey', '指定的行键字段在数据行中不存在或为 null。'));
+
+  Object? read(TableRow row) {
+    if (_segments == null) return path.isEmpty ? null : row[path];
+    Object? current = row;
+    for (final segment in _segments) {
       if (current is! Map) return null;
       current = current[segment];
     }
@@ -1547,25 +1464,20 @@ class _TablePathReader {
 }
 
 /// 一个可见叶子列的解析结果：稳定身份、声明序下标与取值方式。
-class _TableColumnPlan {
-  _TableColumnPlan(this.column, this.index, this.key)
-    : _field = _isDirect(column.prop) ? column.prop : null,
-      _reader = column.prop == null || _isDirect(column.prop) ? null : _TablePathReader(column.prop!);
+class _TableColumnPlan(
+  final TableColumn column,
+
+  /// 可见叶子列在声明顺序里的下标。
+  final int index,
+
+  /// 列的稳定身份。
+  final Object key,
+) {
+  this : _reader = column.prop == null ? null : _TablePathReader(column.prop!);
 
   /// 内置 checkbox / expanded 控件列的宽度。
   static const double controlWidth = 48;
 
-  static bool _isDirect(String? field) => field != null && field.isNotEmpty && !field.contains('.');
-
-  final TableColumn column;
-
-  /// 可见叶子列在声明顺序里的下标。
-  final int index;
-
-  /// 列的稳定身份。
-  final Object key;
-
-  final String? _field;
   final _TablePathReader? _reader;
 
   TableColumnType? get type => column.type;
@@ -1577,14 +1489,7 @@ class _TableColumnPlan {
 
   TextAlign? get headerAlign => column.headerAlign ?? align;
 
-  /// 序号列的起始序号。
-  int get firstOrdinal => column.index is int ? column.index! as int : 1;
-
-  /// 序号可以直接按数字绘制：没有接管内容的 slotBuilder，起始值缺省或是整数。
-  bool get plainOrdinal =>
-      type == TableColumnType.index && column.slotBuilder == null && (column.index == null || column.index is int);
-
-  Object? valueOf(TableRow row) => _field == null ? _reader?.read(row) : row[_field];
+  Object? valueOf(TableRow row) => _reader?.read(row);
 
   TableHeaderCell headerOf(TableController controller) =>
       TableHeaderCell(controller: controller, column: column, columnKey: key, columnIndex: index);

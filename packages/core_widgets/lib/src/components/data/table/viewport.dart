@@ -224,18 +224,16 @@ abstract class _RenderLazyBox extends RenderBox {
 
 /// 一列的宽度输入。
 @immutable
-class _TableColumnSpec {
-  const _TableColumnSpec({this.width, required this.minWidth, this.flex = 1});
-
+class const _TableColumnSpec({
   /// 定宽；null 表示在表格比视口窄时按 [flex] 分配剩余宽度。
-  final double? width;
+  final double? width,
 
   /// 未定宽时的最小宽度，表格溢出视口时就取这个值。
-  final double minWidth;
+  required final double minWidth,
 
   /// 分配剩余宽度的权重。
-  final double flex;
-
+  final double flex = 1,
+}) {
   @override
   bool operator ==(Object other) =>
       other is _TableColumnSpec && other.width == width && other.minWidth == minWidth && other.flex == flex;
@@ -679,33 +677,24 @@ class _TableGrid {
 // ───────────────────────────────── 行线 ─────────────────────────────────
 
 /// 一行单元格：按共享列几何摆放，横向只挂载固定列与可见的中间列。
-class _TableLine extends _LazyHost {
-  const _TableLine({
-    required this.grid,
-    required this.height,
-    this.minHeight = 0,
-    required this.count,
-    this.spans,
-    required this.builder,
-  });
-
-  final _TableGrid grid;
+class const _TableLine({
+  required final _TableGrid grid,
 
   /// 行高；null 表示按内容实测，此时全部列都要挂载，行高取最高的单元格。
-  final double? height;
+  required final double? height,
 
   /// 按内容实测时的最小行高。
-  final double minHeight;
+  final double minHeight = 0,
 
   /// 单元格数量。
-  final int count;
+  required final int count,
 
   /// 每个单元格覆盖的显示列范围（半开区间）；null 表示第 n 个单元格就是第 n 列。
-  final List<(int, int)>? spans;
+  final List<(int, int)>? spans,
 
   /// 构建第 n 个单元格。
-  final IndexedWidgetBuilder builder;
-
+  required final IndexedWidgetBuilder builder,
+}) extends _LazyHost {
   @override
   Widget? buildSlot(BuildContext context, int index) => builder(context, index);
 
@@ -1055,11 +1044,8 @@ class _RowExtents {
 // ───────────────────────── 固定区与正文 ─────────────────────────
 
 /// 跨固定区和正文搬迁同一行，保留编辑器与焦点。下标只用作定位提示，不参与身份比较。
-class _RowKey extends GlobalKey {
-  const _RowKey(this.grid, this.value, this.index) : super.constructor();
-  final _TableGrid grid;
-  final Object value;
-  final int index;
+class const _RowKey(final _TableGrid grid, final Object value, final int index) extends GlobalKey {
+  this : super.constructor();
 
   @override
   bool operator ==(Object other) => other is _RowKey && identical(grid, other.grid) && value == other.value;
@@ -1069,20 +1055,13 @@ class _RowKey extends GlobalKey {
 }
 
 /// 上下固定行占用真实空间。中间的子项就是 Scroll 交给 builder 的视口，轨道也只覆盖它。
-class _TableFrame extends MultiChildRenderObjectWidget {
-  const _TableFrame({
-    required this.grid,
-    required this.scroll,
-    required this.fill,
-    required this.topCount,
-    required super.children,
-  });
-
-  final _TableGrid grid;
-  final ScrollState scroll;
-  final bool fill;
-  final int topCount;
-
+class const _TableFrame({
+  required final _TableGrid grid,
+  required final ScrollState scroll,
+  required final bool fill,
+  required final int topCount,
+  required super.children,
+}) extends MultiChildRenderObjectWidget {
   @override
   _RenderTableFrame createRenderObject(BuildContext context) => _RenderTableFrame(grid, scroll)..update(this);
 
@@ -1224,30 +1203,18 @@ class _RenderTableFrame extends RenderBox
 }
 
 /// 正文视口自身只占固定带之间的空间，另向 Scroll 提交全表宽度与正文总高度。
-class _TableRows extends _LazyHost {
-  const _TableRows({
-    required this.grid,
-    required this.scroll,
-    required this.count,
-    required this.rowExtent,
-    required this.autoRowHeight,
-    required this.given,
-    required this.revision,
-    required this.focusIndex,
-    required this.placeholder,
-    required this.builder,
-  });
-
-  final _TableGrid grid;
-  final ScrollState scroll;
-  final int count, focusIndex;
-  final (int, int) revision;
-  final double rowExtent;
-  final bool autoRowHeight;
-  final Map<int, double> given;
-  final Widget? placeholder;
-  final IndexedWidgetBuilder builder;
-
+class const _TableRows({
+  required final _TableGrid grid,
+  required final ScrollState scroll,
+  required final int count,
+  required final double rowExtent,
+  required final bool autoRowHeight,
+  required final Map<int, double> given,
+  required final (int, int) revision,
+  required final int focusIndex,
+  required final Widget? placeholder,
+  required final IndexedWidgetBuilder builder,
+}) extends _LazyHost {
   @override
   Widget buildSlot(BuildContext context, int index) => placeholder ?? builder(context, index);
 

@@ -64,7 +64,7 @@ void main() {
     await tap(tester, 'Reverse');
     expect(table(tester).visibleColumns[1].prop, 'high');
     await tap(tester, '↓');
-    expect(table(tester).sortAscending, isFalse);
+    expect(table(tester).sortState?.ascending, isFalse);
     await tap(tester, '×');
     expect(table(tester).sortState, isNull);
     await show(tester, 'baseTableColumns');
@@ -87,7 +87,7 @@ void main() {
     await tap(tester, 'Required');
     await tap(tester, 'Priority');
     await tap(tester, 'Priority');
-    expect(table(tester).sortAscending, isFalse);
+    expect(table(tester).sortState?.ascending, isFalse);
     await tap(tester, 'Optional');
     await tap(tester, 'Clear');
     expect(table(tester).data.first['task'], 'Pack');

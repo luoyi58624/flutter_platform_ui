@@ -105,7 +105,7 @@ checkbox 列的 selectable、expanded 列的 expandable 控制每行是否允许
 final controller = TableController(
   rowKey: 'id', localSort: false,
   data: [{'id': 1, 'name': 'Alice'}],
-  columns: [TableColumn(prop: 'name', title: '姓名', sort: true, sortField: 'user_name')],
+  columns: [.new(key: 'user_name', prop: 'name', title: '姓名', sort: true)],
 );
 Table(
   controller: controller,

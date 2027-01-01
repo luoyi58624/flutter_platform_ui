@@ -213,7 +213,7 @@ class TableState extends State<Table> {
     _resolveIndexText(style);
     _grid
       ..configure(
-        [for (final plan in _plans) _columnSpec(style, plan, minColumnWidth)],
+        [for (final plan in _plans) _columnSpec(plan, minColumnWidth)],
         leftCount: _leftCount,
         rightCount: _rightCount,
       )
@@ -372,7 +372,7 @@ class TableState extends State<Table> {
   /// 显示列所在的固定带：-1 左固定，0 中间，1 右固定。
   int _bandOf(int column) => column < _leftCount ? -1 : (column >= _plans.length - _rightCount ? 1 : 0);
 
-  _TableColumnSpec _columnSpec(TableStyle style, _TableColumnPlan plan, double minColumnWidth) {
+  _TableColumnSpec _columnSpec(_TableColumnPlan plan, double minColumnWidth) {
     // 内置列由表格统一定宽，列声明与列宽状态都不参与。
     if (plan.builtIn) {
       final width = _controller.columnWidthOf(plan.column)!;
@@ -566,7 +566,6 @@ class TableState extends State<Table> {
       checked: state == TableSelectionState.all,
       indeterminate: state == TableSelectionState.partial,
       disabled: !controller.hasSelectableRows(where: column.selectable),
-
       onPressed: () {
         controller.toggleAllSelection(where: column.selectable);
         _event.onSelectionChanged?.call(TableSelectionChange(controller: controller));
@@ -733,33 +732,28 @@ class TableState extends State<Table> {
   Object? _cellContent(TableStyle style, _TableColumnPlan plan, TableRowContext row, TableCell cell, Style cellStyle) {
     final controller = _controller;
     final column = plan.column;
-    if (plan.plainOrdinal) {
-      final text = _indexText!;
-      return OrdinalGutterHost.single(
-        totalRows: controller._data.length,
-        firstNumber: plan.firstOrdinal,
-        rowIndex: cell.rowIndex,
-        textAlign: column.indexTextAlign,
-        template: .new(style: text.template.style!.merge(Style.toTextStyle(cellStyle))),
-        textDirection: text.direction,
-        textScaler: text.scaler,
-        locale: text.locale,
-      );
-    }
     final slot = column.slotBuilder;
     // 展开列的 slotBuilder 构建的是行详情，单元格里仍是内置箭头。
     if (slot != null && plan.type != TableColumnType.expanded) return slot(context, cell);
     switch (plan.type) {
       case TableColumnType.index:
-        final index = column.index;
-        return index is _TableIndexBuilder ? index(cell) : index;
+        final text = _indexText!;
+        return OrdinalGutterHost.single(
+          totalRows: controller._data.length,
+          firstNumber: column.index,
+          rowIndex: cell.rowIndex,
+          textAlign: column.indexTextAlign,
+          template: .new(style: text.template.style!.merge(Style.toTextStyle(cellStyle))),
+          textDirection: text.direction,
+          textScaler: text.scaler,
+          locale: text.locale,
+        );
       case TableColumnType.checkbox:
         return _tableCheckbox(
           label: labels == null ? null : '${labels!.select} ${cell.rowIndex + 1}',
           checked: controller.isSelected(cell.row),
           indeterminate: false,
           disabled: !controller.isSelectable(cell.row, column),
-
           onPressed: () {
             controller.toggleSelection(cell.row);
             _event.onSelectionChanged?.call(
@@ -775,7 +769,6 @@ class TableState extends State<Table> {
           label: labels == null ? null : '${labels!.details} ${cell.rowIndex + 1}',
           expanded: expanded,
           disabled: !(column.expandable?.call(cell.row) ?? true),
-
           onPressed: () {
             controller.toggleExpansion(cell.row);
             _event.onExpansionChanged?.call(cell.row, controller.isExpanded(cell.row));
@@ -1154,38 +1147,27 @@ class TableState extends State<Table> {
 typedef _ReorderTarget = ({int topLevel, int start, int end});
 
 /// 一次表头换序拖拽。
-class _ColumnReorder {
-  _ColumnReorder({
-    required this.sourceKey,
-    required this.sourceTopLevel,
-    required this.start,
-    required this.end,
-    required this.pointer,
-    required this.minShift,
-    required this.maxShift,
-    required this.targets,
-    required this.columnRevision,
-  }) : target = targets.firstWhere((target) => target.topLevel == sourceTopLevel);
-
+class _ColumnReorder({
   /// 被拖动的顶层列或分组的身份与下标。
-  final Object sourceKey;
-  final int sourceTopLevel;
+  required final Object sourceKey,
+  required final int sourceTopLevel,
 
   /// 被拖动的显示列范围。
-  final int start;
-  final int end;
+  required final int start,
+  required final int end,
 
   /// 拖动开始时的指针位置。
-  final double pointer;
+  required final double pointer,
 
   /// 跟手位移的范围，保证拖动的列组不离开所在的固定带。
-  final double minShift;
-  final double maxShift;
-
-  final List<_ReorderTarget> targets;
+  required final double minShift,
+  required final double maxShift,
+  required final List<_ReorderTarget> targets,
 
   /// 开始拖动时的列配置版本。
-  final int columnRevision;
+  required final int columnRevision,
+}) {
+  this : target = targets.firstWhere((target) => target.topLevel == sourceTopLevel);
 
   _ReorderTarget target;
 }

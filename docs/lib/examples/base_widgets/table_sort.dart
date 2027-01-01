@@ -44,7 +44,7 @@ class _Sort extends HookWidget {
             width: 126,
             sort: true,
             initialSortAscending: false,
-            sortField: 'priority_id',
+            key: 'priority_id',
             sorter: compare,
           ),
         ],
@@ -73,8 +73,8 @@ class _Sort extends HookWidget {
     }
 
     final first = table.sortedRows(table.data).first['task'];
-    final field = table.columns.last.sortField;
-    final direction = switch (table.sortAscending) {
+    final field = table.columns.last.key;
+    final direction = switch (table.sortState?.ascending) {
       true => 'asc',
       false => 'desc',
       null => 'none',
@@ -91,7 +91,7 @@ class _Sort extends HookWidget {
         table.sortRequired ? 'Optional' : 'Required': () {
           table.sortRequired = !table.sortRequired;
           if (table.sortRequired && table.sortState == null) {
-            table.sort('rank', ascending: false);
+            table.sort('priority_id', ascending: false);
             load(table.sortState);
           }
         },

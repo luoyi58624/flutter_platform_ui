@@ -93,7 +93,7 @@ class const _Session({
           },
       },
       status:
-          'Session $number · Box ${width.round()} px (min ${table.columnMinWidthOf(box)?.round()})\nRow 21: ${height.round()} px',
+          'Session $number · Box ${width.round()} px (min ${box.minWidth?.round()})\nRow 21: ${height.round()} px',
       child: Table(
         controller: table,
         style: const .new(
